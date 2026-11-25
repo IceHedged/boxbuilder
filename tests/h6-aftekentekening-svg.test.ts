@@ -49,6 +49,14 @@ describe("H6 aftekentekening (SVG-snapshots)", () => {
     );
   });
 
+  it("kleine schaal: alle lagen op één vel 1000 × 700", async () => {
+    const r = ontwerp([{ breedte: 1000, hoogte: 700, aantal: 1 }], ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem", "binnen-deksel"]);
+    const [a] = aftekeningen(r);
+    await expect(tekenAftekening(a!, teksten("Alles – vel 1 van 1 – 1000 × 700 mm"), "#7fb3d5")).toMatchFileSnapshot(
+      "./__snapshots__/aftekening-klein.svg",
+    );
+  });
+
   it("geldige XML: geen dubbele attributen in één element", () => {
     const r = ontwerp([{ breedte: 300, hoogte: 300, aantal: 1 }], ["kraag", "binnenbodem", "binnen-deksel"]);
     for (const a of aftekeningen(r)) {
