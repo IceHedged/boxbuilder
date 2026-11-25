@@ -35,6 +35,31 @@ export interface Nagemeten {
   kraagBuiten?: { lengte?: number; breedte?: number };
 }
 
+// H9.1: Vel = breedte, hoogte, aantal, looprichting (optioneel; uitwerking in M5).
+export interface Vel {
+  breedte: number;
+  hoogte: number;
+  aantal: number;
+  looprichting?: string;
+}
+
+// H9.1: Papiersoort = id, naam, kleur in app, vellen (lijst, mag leeg zijn).
+export interface Papiersoort {
+  id: string;
+  naam: string;
+  kleur: string;
+  vellen: Vel[];
+}
+
+// H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f.
+export interface Bekledingslaag {
+  papier: string;
+  vlakken: string;
+  methode: "automatisch" | "kruis" | "band" | "strook" | "stuk";
+  o?: number;
+  f?: number;
+}
+
 export interface Ontwerp {
   schema: number;
   naam: string;
@@ -44,7 +69,34 @@ export interface Ontwerp {
   instellingen: Partial<Instellingen>;
   parameters: Partial<Record<ParameterNaam, Parameter>> &
     Record<"Li" | "Wi" | "Hi", Parameter>;
+  papiersoorten?: Papiersoort[];
+  bekleding?: Bekledingslaag[];
   nagemeten?: Nagemeten;
+}
+
+// H9: huidige schemaversie van een .boxbuilder-bestand.
+export const SCHEMAVERSIE = 1;
+
+/** Nieuw ontwerp "doosje met kraag" met de maten uit het voorbeeld van het bouwplan. */
+export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {
+  return {
+    schema: SCHEMAVERSIE,
+    naam: taal === "nl" ? "Doosje met kraag" : "Box with collar",
+    template: "kraagdoos",
+    modus: "parametrisch",
+    taal,
+    instellingen: { ...standaardInstellingen },
+    parameters: {
+      Li: { waarde: 112, bron: "gebruiker", status: "vastgezet" },
+      Wi: { waarde: 72, bron: "gebruiker", status: "vastgezet" },
+      Hi: { waarde: 66, bron: "gebruiker", status: "vastgezet" },
+      u: { waarde: standaardParameters.u, bron: "template", status: "vastgezet" },
+      s: { waarde: standaardParameters.s, bron: "template", status: "vastgezet" },
+      hd: { waarde: 18, bron: "template", status: "afgeleid" },
+    },
+    papiersoorten: [],
+    bekleding: [],
+  };
 }
 
 // H7: één papierdikte, p = 0,2 (papier + lijm per laag).
