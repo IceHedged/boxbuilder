@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="296mm" height="98mm" viewBox="-5 -5 296 98">
+<title>Band – buiten bak</title>
+<path d="M0 0 L286 0 L286 88 L0 88 Z M201 0 L269 0 L271 2 L286 2 L286 74 L271 74 L269 76 L268 76 L268 88 L213 88 L201 76 L85 76 L73 88 L18 88 L18 76 L17 76 L15 74 L0 74 L0 2 L15 2 L17 0 L85 0 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M85 0 L85 76 M201 0 L201 76 M269 0 L269 76 M271 2 L271 74 M201 76 L268 76 M17 76 L17 0 M15 74 L15 2 M85 76 L18 76" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M201 0 L269 0 L271 2 L286 2 L286 74 L271 74 L269 76 L268 76 L268 88 L213 88 L201 76 L85 76 L73 88 L18 88 L18 76 L17 76 L15 74 L0 74 L0 2 L15 2 L17 0 L85 0 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<text x="143" y="44" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">Band – buiten bak</text>
+</svg>
