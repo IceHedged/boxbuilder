@@ -1,0 +1,124 @@
+// Eigen isometrische projectie naar SVG (bouwplan H1): scherpe lijntekeningen, vaste kijkhoek (H6).
+// Assen: x = lengte, y = omhoog, z = breedte. De kijker staat aan de kant van +x, +y, +z.
+import type { Blok3D, Vec3 } from "../drie-d/blokken";
+import type { Punt } from "../kern/uitslag";
+import type { Kader } from "./labels";
+
+const COS30 = Math.cos(Math.PI / 6);
+
+/** Isometrische projectie (mm in het model → mm op papier, vóór schalen). */
+export function iso([x, y, z]: Vec3): Punt {
+  return { x: (x - z) * COS30, y: (x + z) * 0.5 - y };
+}
+
+export interface Vlak {
+  punten: Vec3[];
+  vulling: string;
+  rand?: string;
+  /** H6: verborgen flappen als gestippelde lijn. */
+  streep?: boolean;
+  dekking?: number;
+  diepte?: number;
+}
+
+export interface IsoBlok {
+  min: Vec3;
+  max: Vec3;
+  kleur: string;
+}
+
+/** Kleur lichter of donkerder maken (zichtbare vlakken van een blok: boven licht, zijkanten donkerder). */
+export function tint(kleur: string, factor: number): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(kleur);
+  if (!m) return kleur;
+  const c = [m[1], m[2], m[3]].map((h) => parseInt(h!, 16));
+  const nieuw = c.map((v) => Math.round(factor >= 1 ? v + (255 - v) * (factor - 1) : v * factor));
+  return `#${nieuw.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** De drie zichtbare vlakken van een blok (+y boven, +x en +z zijkanten). */
+function blokVlakken(b: IsoBlok): Vlak[] {
+  const [x0, y0, z0] = b.min;
+  const [x1, y1, z1] = b.max;
+  return [
+    { punten: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], vulling: tint(b.kleur, 1.25) },
+    { punten: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], vulling: tint(b.kleur, 0.88) },
+    { punten: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], vulling: tint(b.kleur, 0.75) },
+  ];
+}
+
+/** Volgorde van tekenen: blokken achteraan eerst (gescheiden langs een as → het lagere blok staat achter). */
+export function tekenvolgorde(blokken: IsoBlok[]): IsoBlok[] {
+  const n = blokken.length;
+  const achter = (a: IsoBlok, b: IsoBlok) => [0, 1, 2].some((k) => a.max[k]! <= b.min[k]! + 1e-9);
+  const ingraad = new Array<number>(n).fill(0);
+  const na: number[][] = blokken.map(() => []);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i !== j && achter(blokken[i]!, blokken[j]!) && !achter(blokken[j]!, blokken[i]!)) {
+        na[i]!.push(j);
+        ingraad[j]!++;
+      }
+    }
+  }
+  const som = (b: IsoBlok) => b.min[0] + b.max[0] + b.min[1] + b.max[1] + b.min[2] + b.max[2];
+  const klaar: IsoBlok[] = [];
+  const gedaan = new Array<boolean>(n).fill(false);
+  while (klaar.length < n) {
+    // kies het blok zonder voorgangers dat het verst weg ligt; bij een kring het verste blok
+    let beste = -1;
+    for (let i = 0; i < n; i++) {
+      if (gedaan[i] || ingraad[i]! > 0) continue;
+      if (beste < 0 || som(blokken[i]!) < som(blokken[beste]!)) beste = i;
+    }
+    if (beste < 0) {
+      for (let i = 0; i < n; i++) if (!gedaan[i] && (beste < 0 || som(blokken[i]!) < som(blokken[beste]!))) beste = i;
+    }
+    gedaan[beste] = true;
+    klaar.push(blokken[beste]!);
+    for (const j of na[beste]!) ingraad[j]!--;
+  }
+  return klaar;
+}
+
+export function vlakkenVanBlokken(blokken: IsoBlok[]): Vlak[] {
+  return tekenvolgorde(blokken).flatMap(blokVlakken);
+}
+
+export function vanBlok3D(b: Blok3D, kleur: string, verschuiving: Vec3 = [0, 0, 0]): IsoBlok {
+  return {
+    min: [b.min[0] + verschuiving[0], b.min[1] + verschuiving[1], b.min[2] + verschuiving[2]],
+    max: [b.max[0] + verschuiving[0], b.max[1] + verschuiving[1], b.max[2] + verschuiving[2]],
+    kleur,
+  };
+}
+
+const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
+
+/** Schaal en verschuiving zodat alle vlakken in het kader passen. */
+export function pasIn(vlakken: Vlak[], kader: Kader, marge = 2): (p: Vec3) => Punt {
+  const pts = vlakken.flatMap((v) => v.punten.map(iso));
+  const minX = Math.min(...pts.map((p) => p.x));
+  const maxX = Math.max(...pts.map((p) => p.x));
+  const minY = Math.min(...pts.map((p) => p.y));
+  const maxY = Math.max(...pts.map((p) => p.y));
+  const s = Math.min((kader.b - 2 * marge) / Math.max(maxX - minX, 1e-6), (kader.h - 2 * marge) / Math.max(maxY - minY, 1e-6));
+  const ox = kader.x + (kader.b - (maxX - minX) * s) / 2 - minX * s;
+  const oy = kader.y + (kader.h - (maxY - minY) * s) / 2 - minY * s;
+  return (p) => {
+    const q = iso(p);
+    return { x: ox + q.x * s, y: oy + q.y * s };
+  };
+}
+
+export function vlakkenSvg(vlakken: Vlak[], P: (p: Vec3) => Punt): string {
+  return vlakken
+    .map((v) => {
+      const d = v.punten.map((p, i) => `${i ? "L" : "M"}${n3(P(p).x)} ${n3(P(p).y)}`).join(" ") + " Z";
+      const vul = v.streep ? "none" : v.vulling;
+      const dek = v.dekking !== undefined ? ` fill-opacity="${v.dekking}"` : "";
+      const streep = v.streep ? ' stroke-dasharray="1.2 0.8"' : "";
+      return `<path d="${d}" fill="${vul}"${dek} stroke="${v.rand ?? "#333"}" stroke-width="${v.streep ? 0.3 : 0.25}"${streep} stroke-linejoin="round"/>`;
+    })
+    .join("\n");
+}

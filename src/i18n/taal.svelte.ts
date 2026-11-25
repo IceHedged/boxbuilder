@@ -1,5 +1,5 @@
 // Huidige taal van de app, onthouden tussen sessies.
-import { isTaal, starttaal, vertaal, type Sleutel, type Taal } from "./index";
+import { isTaal, starttaal, vertaal, vul, type Sleutel, type Taal } from "./index";
 
 const OPSLAGSLEUTEL = "boxbuilder.taal";
 
@@ -16,6 +16,7 @@ export function zetTaal(nieuw: Taal): void {
   document.documentElement.lang = nieuw;
 }
 
-export function t(sleutel: Sleutel): string {
-  return vertaal(taal.huidig, sleutel);
+export function t(sleutel: Sleutel, waarden?: Record<string, string>): string {
+  const tekst = vertaal(taal.huidig, sleutel);
+  return waarden ? vul(tekst, waarden) : tekst;
 }

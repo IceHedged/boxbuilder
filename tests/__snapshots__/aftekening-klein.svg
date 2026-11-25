@@ -291,67 +291,67 @@
 <line x1="26" y1="152.08" x2="28" y2="152.08" stroke="#111" stroke-width="0.2"/>
 <line x1="26" y1="153.456" x2="28" y2="153.456" stroke="#111" stroke-width="0.2"/>
 <text x="49.156" y="66.596" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P1</text>
-<circle cx="67.445" cy="56.735" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="67.445" y="56.735" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">1</text>
-<circle cx="67.445" cy="76.457" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="67.445" y="76.457" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">2</text>
-<circle cx="55.52" cy="88.44" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="55.52" y="88.44" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">3</text>
-<circle cx="42.792" cy="88.44" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="42.792" y="88.44" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">4</text>
-<circle cx="30.867" cy="76.457" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="30.867" y="76.457" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">5</text>
-<circle cx="30.867" cy="56.735" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="30.867" y="56.735" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">6</text>
-<circle cx="42.792" cy="44.752" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="42.792" y="44.752" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">7</text>
-<circle cx="55.52" cy="44.752" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="55.52" y="44.752" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">8</text>
+<circle cx="67.445" cy="56.735" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="67.445" y="56.735" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">1</text>
+<circle cx="67.445" cy="76.457" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="67.445" y="76.457" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">2</text>
+<circle cx="55.52" cy="88.44" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="55.52" y="88.44" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">3</text>
+<circle cx="42.792" cy="88.44" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="42.792" y="88.44" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">4</text>
+<circle cx="30.867" cy="76.457" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="30.867" y="76.457" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">5</text>
+<circle cx="30.867" cy="56.735" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="30.867" y="56.735" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">6</text>
+<circle cx="42.792" cy="44.752" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="42.792" y="44.752" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">7</text>
+<circle cx="55.52" cy="44.752" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="55.52" y="44.752" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">8</text>
 <text x="42.835" y="102.931" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P2</text>
-<circle cx="32.931" cy="93.199" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="32.931" y="93.199" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">9</text>
-<circle cx="52.739" cy="93.199" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="52.739" y="93.199" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">10</text>
-<circle cx="56.122" cy="96.524" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="56.122" y="96.524" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">11</text>
-<circle cx="56.122" cy="109.338" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="56.122" y="109.338" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">12</text>
-<circle cx="52.739" cy="112.663" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="52.739" y="112.663" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">13</text>
-<circle cx="32.931" cy="112.663" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="32.931" y="112.663" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">14</text>
-<circle cx="29.548" cy="109.338" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="29.548" y="109.338" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">15</text>
-<circle cx="29.548" cy="96.524" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="29.548" y="96.524" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">16</text>
+<circle cx="32.931" cy="93.199" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="32.931" y="93.199" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">9</text>
+<circle cx="52.739" cy="93.199" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="52.739" y="93.199" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">10</text>
+<circle cx="56.122" cy="96.524" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="56.122" y="96.524" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">11</text>
+<circle cx="56.122" cy="109.338" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="56.122" y="109.338" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">12</text>
+<circle cx="52.739" cy="112.663" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="52.739" y="112.663" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">13</text>
+<circle cx="32.931" cy="112.663" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="32.931" y="112.663" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">14</text>
+<circle cx="29.548" cy="109.338" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="29.548" y="109.338" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">15</text>
+<circle cx="29.548" cy="96.524" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="29.548" y="96.524" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">16</text>
 <text x="39.395" y="122.625" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P8</text>
-<circle cx="29.72" cy="114.756" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="29.72" y="114.756" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">17</text>
-<circle cx="49.07" cy="114.756" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="49.07" y="114.756" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">18</text>
-<circle cx="49.07" cy="130.494" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="49.07" y="130.494" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">19</text>
-<circle cx="29.72" cy="130.494" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="29.72" y="130.494" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">20</text>
+<circle cx="29.72" cy="114.756" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="29.72" y="114.756" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">17</text>
+<circle cx="49.07" cy="114.756" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="49.07" y="114.756" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">18</text>
+<circle cx="49.07" cy="130.494" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="49.07" y="130.494" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">19</text>
+<circle cx="29.72" cy="130.494" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="29.72" y="130.494" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">20</text>
 <text x="35.826" y="142.19" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P7</text>
 <text x="54.015" y="139.567" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P3</text>
-<circle cx="63.776" cy="134.622" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="63.776" y="134.622" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">21</text>
-<circle cx="63.776" cy="137.013" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="63.776" y="137.013" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">22</text>
-<circle cx="44.254" cy="137.013" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="44.254" y="137.013" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">23</text>
-<circle cx="44.254" cy="134.622" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="44.254" y="134.622" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">24</text>
+<circle cx="63.776" cy="134.622" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="63.776" y="134.622" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">21</text>
+<circle cx="63.776" cy="137.013" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="63.776" y="137.013" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">22</text>
+<circle cx="44.254" cy="137.013" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="44.254" y="137.013" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">23</text>
+<circle cx="44.254" cy="134.622" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="44.254" y="134.622" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">24</text>
 <text x="79.385" y="52.019" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P4</text>
-<circle cx="84.33" cy="61.78" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="84.33" y="61.78" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">25</text>
-<circle cx="81.939" cy="61.78" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="81.939" y="61.78" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">26</text>
-<circle cx="81.939" cy="42.258" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="81.939" y="42.258" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">27</text>
-<circle cx="84.33" cy="42.258" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>
-<text x="84.33" y="42.258" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a">28</text>
+<circle cx="84.33" cy="61.78" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="84.33" y="61.78" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">25</text>
+<circle cx="81.939" cy="61.78" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="81.939" y="61.78" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">26</text>
+<circle cx="81.939" cy="42.258" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="81.939" y="42.258" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">27</text>
+<circle cx="84.33" cy="42.258" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<text x="84.33" y="42.258" font-family="sans-serif" font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300">28</text>
 <text x="79.385" y="68.144" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P5</text>
 <text x="79.385" y="79.84" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P6</text>
 <line x1="28.172" y1="40" x2="27.155" y2="35.5" stroke="#777" stroke-width="0.12"/>
@@ -896,57 +896,57 @@
 <text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok</text>
 <text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P1</text>
 <text x="217" y="35" font-family="sans-serif" font-size="2.3" >246 × 286</text>
-<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#666">x 0 · y 0</text>
-<text x="217" y="38.4" font-family="sans-serif" fill="#666" font-size="2">P1</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">P1</text>
 <text x="208" y="42.4" font-family="sans-serif" font-size="2.3" font-weight="bold">P2</text>
 <text x="217" y="42.4" font-family="sans-serif" font-size="2.3" >172,5 × 132,5</text>
-<text x="248" y="42.4" font-family="sans-serif" font-size="2.3" fill="#666">x 0 · y 288</text>
-<text x="217" y="45.8" font-family="sans-serif" fill="#666" font-size="2">P2</text>
+<text x="248" y="42.4" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 288</text>
+<text x="217" y="45.8" font-family="sans-serif" fill="#444" font-size="2">P2</text>
 <text x="208" y="49.8" font-family="sans-serif" font-size="2.3" font-weight="bold">P8</text>
 <text x="217" y="49.8" font-family="sans-serif" font-size="2.3" >132,5 × 92,5</text>
-<text x="248" y="49.8" font-family="sans-serif" font-size="2.3" fill="#666">x 0 · y 422,5</text>
-<text x="217" y="53.2" font-family="sans-serif" fill="#666" font-size="2">P8</text>
+<text x="248" y="49.8" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 422,5</text>
+<text x="217" y="53.2" font-family="sans-serif" fill="#444" font-size="2">P8</text>
 <text x="208" y="57.2" font-family="sans-serif" font-size="2.3" font-weight="bold">P7</text>
 <text x="217" y="57.2" font-family="sans-serif" font-size="2.3" >91 × 131</text>
-<text x="248" y="57.2" font-family="sans-serif" font-size="2.3" fill="#666">x 0 · y 517</text>
-<text x="217" y="60.6" font-family="sans-serif" fill="#666" font-size="2">P7</text>
+<text x="248" y="57.2" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 517</text>
+<text x="217" y="60.6" font-family="sans-serif" fill="#444" font-size="2">P7</text>
 <text x="208" y="64.6" font-family="sans-serif" font-size="2.3" font-weight="bold">P3</text>
 <text x="217" y="64.6" font-family="sans-serif" font-size="2.3" >116,5 × 100,5</text>
-<text x="248" y="64.6" font-family="sans-serif" font-size="2.3" fill="#666">x 93 · y 517</text>
-<text x="217" y="68" font-family="sans-serif" fill="#666" font-size="2">P3</text>
+<text x="248" y="64.6" font-family="sans-serif" font-size="2.3" fill="#444">x 93 · y 517</text>
+<text x="217" y="68" font-family="sans-serif" fill="#444" font-size="2">P3</text>
 <text x="208" y="72" font-family="sans-serif" font-size="2.3" font-weight="bold">P4</text>
 <text x="217" y="72" font-family="sans-serif" font-size="2.3" >100,5 × 116,5</text>
-<text x="248" y="72" font-family="sans-serif" font-size="2.3" fill="#666">x 248,5 · y 0</text>
-<text x="217" y="75.4" font-family="sans-serif" fill="#666" font-size="2">P4</text>
+<text x="248" y="72" font-family="sans-serif" font-size="2.3" fill="#444">x 248,5 · y 0</text>
+<text x="217" y="75.4" font-family="sans-serif" fill="#444" font-size="2">P4</text>
 <text x="208" y="79.4" font-family="sans-serif" font-size="2.3" font-weight="bold">P5</text>
 <text x="217" y="79.4" font-family="sans-serif" font-size="2.3" >100,5 × 66</text>
-<text x="248" y="79.4" font-family="sans-serif" font-size="2.3" fill="#666">x 248,5 · y 119</text>
-<text x="217" y="82.8" font-family="sans-serif" fill="#666" font-size="2">P5</text>
+<text x="248" y="79.4" font-family="sans-serif" font-size="2.3" fill="#444">x 248,5 · y 119</text>
+<text x="217" y="82.8" font-family="sans-serif" fill="#444" font-size="2">P5</text>
 <text x="208" y="86.8" font-family="sans-serif" font-size="2.3" font-weight="bold">P6</text>
 <text x="217" y="86.8" font-family="sans-serif" font-size="2.3" >100,5 × 66</text>
-<text x="248" y="86.8" font-family="sans-serif" font-size="2.3" fill="#666">x 248,5 · y 187</text>
-<text x="217" y="90.2" font-family="sans-serif" fill="#666" font-size="2">P6</text>
+<text x="248" y="86.8" font-family="sans-serif" font-size="2.3" fill="#444">x 248,5 · y 187</text>
+<text x="217" y="90.2" font-family="sans-serif" fill="#444" font-size="2">P6</text>
 <text x="208" y="97.2" font-family="sans-serif" font-weight="bold" font-size="3">Details</text>
-<rect x="208" y="100.2" width="37" height="32" fill="white" stroke="#b0601a" stroke-width="0.25"/>
+<rect x="208" y="100.2" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
 <path d="M216 107.2 L223 107.2 L237 121.2" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="219.5" y="105.303" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 1</text>
 <text x="234.327" y="109.873" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">2 × 2 schuin</text>
-<text x="209.5" y="130.7" font-family="sans-serif" font-size="1.9" fill="#b0601a">1, 2, 5, 6 (4×, 8×)</text>
-<rect x="248" y="100.2" width="37" height="32" fill="white" stroke="#b0601a" stroke-width="0.25"/>
+<text x="209.5" y="130.7" font-family="sans-serif" font-size="1.9" fill="#8a4300">1, 2, 5, 6 (4×, 8×)</text>
+<rect x="248" y="100.2" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
 <path d="M274.5 106.2 L258.5 122.2" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="270.827" y="118.527" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">2 × 2 schuin</text>
-<text x="249.5" y="130.7" font-family="sans-serif" font-size="1.9" fill="#b0601a">3, 4, 7, 8, 11, 12, 15, 16 (8×, 8×)</text>
-<rect x="208" y="135.2" width="37" height="32" fill="white" stroke="#b0601a" stroke-width="0.25"/>
+<text x="249.5" y="130.7" font-family="sans-serif" font-size="1.9" fill="#8a4300">3, 4, 7, 8, 11, 12, 15, 16 (8×, 8×)</text>
+<rect x="208" y="135.2" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
 <path d="M221.167 157.2 L221.167 151.867 L231.833 141.2" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="216.543" y="154.533" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 1</text>
 <text x="222.173" y="142.206" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">2 × 2 schuin</text>
-<text x="209.5" y="165.7" font-family="sans-serif" font-size="1.9" fill="#b0601a">9, 10, 13, 14 (4×, 8×)</text>
-<rect x="248" y="135.2" width="37" height="32" fill="white" stroke="#b0601a" stroke-width="0.25"/>
+<text x="209.5" y="165.7" font-family="sans-serif" font-size="1.9" fill="#8a4300">9, 10, 13, 14 (4×, 8×)</text>
+<rect x="248" y="135.2" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
 <path d="M266.5 153.2 L266.5 145.2" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="261.876" y="149.2" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 1</text>
-<text x="249.5" y="165.7" font-family="sans-serif" font-size="1.9" fill="#b0601a">17, 18, 19, 20 (4×, 8×)</text>
-<rect x="208" y="170.2" width="37" height="32" fill="white" stroke="#b0601a" stroke-width="0.25"/>
+<text x="249.5" y="165.7" font-family="sans-serif" font-size="1.9" fill="#8a4300">17, 18, 19, 20 (4×, 8×)</text>
+<rect x="208" y="170.2" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
 <path d="M218.5 176.2 L234.5 192.2" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="230.827" y="179.873" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">3 × 3 schuin</text>
-<text x="209.5" y="200.7" font-family="sans-serif" font-size="1.9" fill="#b0601a">21, 22, 23, 24, 25, 26, 27, 28 (8×, 8×)</text>
+<text x="209.5" y="200.7" font-family="sans-serif" font-size="1.9" fill="#8a4300">21, 22, 23, 24, 25, 26, 27, 28 (8×, 8×)</text>
 </svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>1. Karton snijden</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="13" font-family="sans-serif" font-size="3.2" fill="#444">Stap 1 van 9</text>
+<text x="10" y="23" font-family="sans-serif" font-size="7" font-weight="bold">1. Karton snijden</text>
+<text x="10" y="31" font-family="sans-serif" font-size="3.6" >Snijd alleen de onderbak: bodem A, twee lange wanden B en twee korte wanden C. Kraag en deksel pas na meten op het werkstuk.</text>
+<path d="M223.222 46.323 L283 80.836 L244.571 103.023 L184.794 68.51 Z" fill="#cbc8c2" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M283 82.068 L283 80.836 L244.571 103.023 L244.571 104.255 Z" fill="#a3a099" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M184.794 69.742 L244.571 104.255 L244.571 103.023 L184.794 68.51 Z" fill="#8b8983" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M178.389 72.208 L240.302 107.953 L204.008 128.907 L142.095 93.162 Z" fill="#cbc8c2" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M240.302 109.186 L240.302 107.953 L204.008 128.907 L204.008 130.14 Z" fill="#a3a099" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M142.095 94.394 L204.008 130.14 L204.008 128.907 L142.095 93.162 Z" fill="#8b8983" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M135.69 96.86 L197.603 132.605 L161.31 153.559 L99.397 117.814 Z" fill="#cbc8c2" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M197.603 133.837 L197.603 132.605 L161.31 153.559 L161.31 154.792 Z" fill="#a3a099" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M99.397 119.046 L161.31 154.792 L161.31 153.559 L99.397 117.814 Z" fill="#8b8983" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M92.992 121.511 L131.421 143.698 L95.127 164.652 L56.698 142.466 Z" fill="#cbc8c2" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M131.421 144.931 L131.421 143.698 L95.127 164.652 L95.127 165.885 Z" fill="#a3a099" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M56.698 143.698 L95.127 165.885 L95.127 164.652 L56.698 142.466 Z" fill="#8b8983" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M50.294 146.163 L88.722 168.35 L52.429 189.304 L14 167.118 Z" fill="#cbc8c2" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M88.722 169.583 L88.722 168.35 L52.429 189.304 L52.429 190.537 Z" fill="#a3a099" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M14 168.35 L52.429 190.537 L52.429 189.304 L14 167.118 Z" fill="#8b8983" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<text x="233.897" y="74.673" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle">A</text>
+<text x="233.897" y="79.173" font-family="sans-serif" font-size="3.2" text-anchor="middle">112 × 72</text>
+<text x="191.198" y="100.557" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle">B</text>
+<text x="191.198" y="105.057" font-family="sans-serif" font-size="3.2" text-anchor="middle">116 × 68</text>
+<text x="148.5" y="125.209" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle">B</text>
+<text x="148.5" y="129.709" font-family="sans-serif" font-size="3.2" text-anchor="middle">116 × 68</text>
+<text x="94.06" y="143.082" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle">C</text>
+<text x="94.06" y="147.582" font-family="sans-serif" font-size="3.2" text-anchor="middle">72 × 68</text>
+<text x="51.361" y="167.734" font-family="sans-serif" font-size="5" font-weight="bold" text-anchor="middle">C</text>
+<text x="51.361" y="172.234" font-family="sans-serif" font-size="3.2" text-anchor="middle">72 × 68</text>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Doosje met kraag · Boxbuilder · pagina 2 van 17</text>
+</svg>

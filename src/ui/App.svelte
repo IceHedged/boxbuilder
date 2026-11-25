@@ -6,7 +6,7 @@
   import Uitslagen from "./Uitslagen.svelte";
   import Papierpaneel from "./Papierpaneel.svelte";
   import { staat } from "./staat.svelte";
-  import { kiesEnLees, kiesEnSchrijf } from "./bestanden";
+  import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
   import type { Sleutel } from "../i18n";
   import { berekenMaten } from "../kern/maten";
@@ -74,6 +74,26 @@
     }
   }
 
+  // Bouwplan M7: handleiding als PDF, in de taal van de app. De PDF-code laadt pas als hij nodig is.
+  let pdfBezig = $state(false);
+  async function pdf() {
+    pdfBezig = true;
+    try {
+      const [{ maakHandleiding }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
+      const ontwerp = $state.snapshot(staat.ontwerp);
+      const h = maakHandleiding(ontwerp, maten, papier, taal.huidig);
+      const data = await maakPdf(h.paginas, ontwerp.naam);
+      await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
+      if (h.pastNiet.length > 0) {
+        staat.fout = { kop: t("handleiding.pastNiet", { soorten: h.pastNiet.join(", ") }), regels: [] };
+      }
+    } catch (e) {
+      staat.fout = { kop: t("handleiding.fout"), regels: [String(e)] };
+    } finally {
+      pdfBezig = false;
+    }
+  }
+
   function nieuw() {
     staat.ontwerp = nieuwOntwerp(taal.huidig);
     staat.fout = null;
@@ -89,6 +109,7 @@
     <button onclick={nieuw}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
+    <button onclick={pdf} disabled={pdfBezig}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
   </nav>
   <Taalkeuze />
 </header>

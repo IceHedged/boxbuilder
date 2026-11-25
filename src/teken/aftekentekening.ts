@@ -310,8 +310,8 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     uit.push(tekst(midden.x, midden.y, d.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
     for (const det of d.details) {
       const p = P(det.midden);
-      uit.push(`<circle cx="${n3(p.x)}" cy="${n3(p.y)}" r="1.6" fill="white" stroke="#b0601a" stroke-width="0.25"/>`);
-      uit.push(tekst(p.x, p.y, String(det.nummer), 'font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#b0601a"'));
+      uit.push(`<circle cx="${n3(p.x)}" cy="${n3(p.y)}" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>`);
+      uit.push(tekst(p.x, p.y, String(det.nummer), 'font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300"'));
     }
   }
 
@@ -330,9 +330,9 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
   for (const c of a.controle) {
     uit.push(tekst(KOLOM.x, ky, c.label, 'font-weight="bold"'));
     uit.push(tekst(KOLOM.x + 9, ky, `${g(c.breedte)} × ${g(c.hoogte)}`));
-    uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#666"'));
+    uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444"'));
     ky += 3.4;
-    uit.push(tekst(KOLOM.x + 9, ky, t.deelnaam(c.label), 'fill="#666" font-size="2"'));
+    uit.push(tekst(KOLOM.x + 9, ky, t.deelnaam(c.label), 'fill="#444" font-size="2"'));
     ky += 4;
   }
 
@@ -361,7 +361,7 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
         ky += kh + 3;
       }
     }
-    if (verborgen > 0) uit.push(tekst(KOLOM.x, PAGINA.h - 4, `+ ${verborgen}`, 'fill="#b0601a"'));
+    if (verborgen > 0) uit.push(tekst(KOLOM.x, PAGINA.h - 4, `+ ${verborgen}`, 'fill="#8a4300"'));
   }
 
   uit.push(`</svg>`);
@@ -395,12 +395,12 @@ function tekenInzet(groep: Detail[], k: Kader, t: AftekenTeksten): string[] {
   const det = groep[0]!;
   const { labels, Q } = opmaakInzet(det, k, t);
   const uit = [
-    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" stroke="#b0601a" stroke-width="0.25"/>`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
     `<path d="${det.punten.map((p, i) => `${i ? "L" : "M"}${n3(Q(p).x)} ${n3(Q(p).y)}`).join(" ")}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`,
   ];
   for (const l of labels) uit.push(leiderSvg(l));
   for (const l of labels) uit.push(labelSvg(l));
   // één regel per detail: nummers en aantal
-  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, `${groep.map((x) => x.nummer).join(", ")} (${groep.length}×, ${INZET_VERGROTING}×)`, 'font-size="1.9" fill="#b0601a"'));
+  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, `${groep.map((x) => x.nummer).join(", ")} (${groep.length}×, ${INZET_VERGROTING}×)`, 'font-size="1.9" fill="#8a4300"'));
   return uit;
 }
