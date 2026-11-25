@@ -27,3 +27,18 @@ describe("taalbestanden", () => {
     expect(starttaal(undefined)).toBe("nl");
   });
 });
+
+describe("getallen en invullen", () => {
+  it("decimaalteken per taal", async () => {
+    const { getal } = await import("../src/i18n");
+    expect(getal("nl", 112.5)).toBe("112,5");
+    expect(getal("en", 112.5)).toBe("112.5");
+    expect(getal("nl", 1000)).toBe("1000");
+    expect(getal("nl", 110.900000001)).toBe("110,9");
+  });
+
+  it("vult velden in", async () => {
+    const { vul } = await import("../src/i18n");
+    expect(vul("min. {minimum} mm", { minimum: "18" })).toBe("min. 18 mm");
+  });
+});

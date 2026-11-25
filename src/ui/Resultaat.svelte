@@ -1,0 +1,105 @@
+<script lang="ts">
+  // Berekende kartondelen en buitenmaten (H1, H4, H9.2). "Meet na" volgens H5 en A10.
+  import { getal, vul, type Sleutel } from "../i18n";
+  import { taal, t } from "../i18n/taal.svelte";
+  import type { Blok, Maten, Rechthoek } from "../kern/maten";
+
+  let { maten }: { maten: Maten } = $props();
+
+  const g = (w: number) => getal(taal.huidig, w);
+  const r = (m: Rechthoek) => `${g(m.lengte)} × ${g(m.breedte)}`;
+  const b = (m: Blok) => `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`;
+  const delen = $derived(Object.values(maten.delen));
+</script>
+
+<section>
+  <h2>{t("paneel.resultaat")}</h2>
+  <table>
+    <tbody>
+      {#each delen as d (d.code)}
+        <tr>
+          <th>{d.code}</th>
+          <td>{t(`deel.${d.code}` as Sleutel)}</td>
+          <td class="getal">{d.aantal}×</td>
+          <td class="getal">{r(d)}</td>
+          <td>{#if d.meetNa}<span class="meetna" title={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
+        </tr>
+      {/each}
+      {#if maten.binnenbodem.plaat}
+        <tr>
+          <th></th>
+          <td>{t("deel.binnenbodem")}</td>
+          <td class="getal">1×</td>
+          <td class="getal">{r(maten.binnenbodem.plaat)}</td>
+          <td></td>
+        </tr>
+      {/if}
+    </tbody>
+  </table>
+  <dl>
+    <dt>{t("resultaat.buitenmaatBak")}</dt>
+    <dd>{b(maten.buitenmaatBak)}</dd>
+    <dt>{t("resultaat.nuttig")}</dt>
+    <dd>{b(maten.nuttigeMaatKraag)}</dd>
+    <dt>{t("resultaat.deksel")}</dt>
+    <dd>{b(maten.buitenmaatDeksel)}</dd>
+  </dl>
+  {#each maten.meldingen as m, i (i)}
+    <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}`), { minimum: g(m.minimum) })}</p>
+  {/each}
+</section>
+
+<style>
+  h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b6358;
+    margin: 0 0 0.4rem;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    width: 100%;
+  }
+  th {
+    text-align: left;
+    width: 1.4rem;
+  }
+  td,
+  th {
+    padding: 0.15rem 0.3rem 0.15rem 0;
+  }
+  .getal {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .meetna {
+    color: #b0601a;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.15rem 0.8rem;
+    font-size: 0.82rem;
+    margin: 0.6rem 0 0;
+  }
+  dt {
+    color: #666;
+  }
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .melding {
+    font-size: 0.82rem;
+    background: #fff4e0;
+    border-left: 3px solid #e0a030;
+    padding: 0.35rem 0.5rem;
+    margin: 0.6rem 0 0;
+  }
+</style>

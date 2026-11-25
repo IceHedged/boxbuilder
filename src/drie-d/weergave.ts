@@ -1,0 +1,199 @@
+// Interactieve 3D-weergave (bouwplan H1: Three.js, alleen in de app).
+// Draaien, zoomen, deksel open en dicht. Eén neutrale kleur per materiaal;
+// een kleur per papiersoort volgt met het papierpaneel (M5).
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { omhulling, type Blok3D } from "./blokken";
+
+// H6: grijsbord grijs.
+const KLEUR_KARTON = 0x9a9a96;
+const KLEUR_PAPIER = 0xe8dcc8;
+const KLEUR_RAND = 0x3a3a3a;
+
+export class Weergave {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
+  private readonly controls: OrbitControls;
+  private readonly model = new THREE.Group();
+  private readonly deksel = new THREE.Group();
+  private readonly waarneming: ResizeObserver;
+  private dekselOpen = 0; // 0 = dicht, 1 = open
+  private dekselDoel = 0;
+  private dekselHoogte = 0;
+  private dekselOpzij = 0;
+  private dekselMidden = new THREE.Vector3();
+  private readonly kader = { midden: new THREE.Vector3(), straal: 0 };
+  /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
+  private zelfBewogen = false;
+  private frame = 0;
+  private eersteKeer = true;
+
+  constructor(private readonly houder: HTMLElement) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setClearColor(0xfaf8f4);
+    houder.appendChild(this.renderer.domElement);
+
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb0a890, 2.2));
+    const zon = new THREE.DirectionalLight(0xffffff, 1.6);
+    zon.position.set(300, 600, 400);
+    this.scene.add(zon);
+    this.scene.add(this.model);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.addEventListener("start", () => (this.zelfBewogen = true));
+
+    this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
+    this.waarneming.observe(houder);
+    this.pasGrootteAan();
+    this.teken();
+  }
+
+  /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
+  toon(blokken: Blok3D[]): void {
+    for (const groep of [this.model, this.deksel]) {
+      for (const kind of [...groep.children]) {
+        if (kind === this.deksel) continue;
+        groep.remove(kind);
+        kind.traverse((o) => {
+          if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+            o.geometry.dispose();
+            (o.material as THREE.Material).dispose();
+          }
+        });
+      }
+    }
+    this.model.add(this.deksel);
+
+    const dekselBlokken = blokken.filter((b) => b.groep === "deksel");
+    const dekselOm = dekselBlokken.length > 0 ? omhulling(dekselBlokken) : null;
+    this.dekselMidden.set(
+      0,
+      dekselOm ? (dekselOm.min[1] + dekselOm.max[1]) / 2 : 0,
+      0,
+    );
+    this.dekselHoogte = dekselOm ? dekselOm.max[1] - dekselOm.min[1] : 0;
+
+    for (const b of blokken) {
+      const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+      const geometrie = new THREE.BoxGeometry(maat.x, maat.y, maat.z);
+      const vlak = new THREE.Mesh(
+        geometrie,
+        new THREE.MeshStandardMaterial({
+          color: b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER,
+          roughness: 0.9,
+        }),
+      );
+      const rand = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geometrie),
+        new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
+      );
+      const deel = new THREE.Group();
+      deel.add(vlak, rand);
+      deel.name = b.id;
+      deel.position.set(
+        (b.min[0] + b.max[0]) / 2,
+        (b.min[1] + b.max[1]) / 2,
+        (b.min[2] + b.max[2]) / 2,
+      );
+      if (b.groep === "deksel") {
+        deel.position.sub(this.dekselMidden);
+        this.deksel.add(deel);
+      } else {
+        this.model.add(deel);
+      }
+    }
+
+    if (blokken.length === 0) return;
+    const bak = omhulling(blokken.filter((b) => b.groep !== "deksel"));
+    const alles = omhulling(blokken);
+    this.dekselOpzij = bak.max[0] - bak.min[0] + 30;
+    this.zetDekselStand();
+
+    if (this.eersteKeer) {
+      this.eersteKeer = false;
+      this.kader.midden.set(0, (alles.max[1] + alles.min[1]) / 2, 0);
+      this.kader.straal =
+        0.5 *
+        Math.hypot(
+          alles.max[0] - alles.min[0],
+          alles.max[1] - alles.min[1],
+          alles.max[2] - alles.min[2],
+        );
+      this.kaderIn();
+    }
+  }
+
+  /**
+   * Camera zo plaatsen dat het model in beeld past, ook in een smal venster.
+   * Met open deksel schuift het kader mee, zodat bak en deksel allebei te zien zijn.
+   */
+  private kaderIn(): void {
+    if (this.kader.straal === 0) return;
+    const zacht = this.zacht();
+    const midden = this.kader.midden.clone();
+    midden.x += (zacht * this.dekselOpzij) / 2;
+    const straal = this.kader.straal + (zacht * this.dekselOpzij) / 2;
+    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.camera.aspect);
+    const afstand = (straal * 1.15) / Math.sin(Math.min(vfov, hfov) / 2);
+    const richting = new THREE.Vector3(1.6, 1.2, 2.2).normalize();
+    this.controls.target.copy(midden);
+    this.camera.position.copy(midden).addScaledVector(richting, afstand);
+    this.controls.update();
+  }
+
+  private zacht(): number {
+    const f = this.dekselOpen;
+    return f * f * (3 - 2 * f);
+  }
+
+  zetDeksel(open: boolean): void {
+    this.dekselDoel = open ? 1 : 0;
+  }
+
+  vernietig(): void {
+    cancelAnimationFrame(this.frame);
+    this.waarneming.disconnect();
+    this.controls.dispose();
+    this.toon([]);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+
+  /** Open: deksel boogt omhoog, draait een halve slag en ligt ondersteboven naast de bak. */
+  private zetDekselStand(): void {
+    const zacht = this.zacht();
+    const dicht = this.dekselMidden;
+    const open = new THREE.Vector3(this.dekselOpzij, this.dekselHoogte / 2, 0);
+    this.deksel.position.lerpVectors(dicht, open, zacht);
+    this.deksel.position.y += Math.sin(Math.PI * zacht) * this.dekselHoogte * 2;
+    this.deksel.rotation.z = -Math.PI * zacht;
+  }
+
+  private pasGrootteAan(): void {
+    const { clientWidth: b, clientHeight: h } = this.houder;
+    if (b === 0 || h === 0) return;
+    this.renderer.setSize(b, h, false);
+    this.camera.aspect = b / h;
+    this.camera.updateProjectionMatrix();
+    if (!this.zelfBewogen) this.kaderIn();
+  }
+
+  private teken = (): void => {
+    this.frame = requestAnimationFrame(this.teken);
+    if (this.dekselOpen !== this.dekselDoel) {
+      const stap = 0.05;
+      this.dekselOpen =
+        this.dekselDoel > this.dekselOpen
+          ? Math.min(this.dekselDoel, this.dekselOpen + stap)
+          : Math.max(this.dekselDoel, this.dekselOpen - stap);
+      this.zetDekselStand();
+      if (!this.zelfBewogen) this.kaderIn();
+    }
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  };
+}

@@ -22,3 +22,16 @@ export function starttaal(systeemtaal: string | undefined): Taal {
   const code = systeemtaal?.slice(0, 2).toLowerCase();
   return isTaal(code) ? code : "nl";
 }
+
+/** Vult {naam}-velden in een tekst, bijv. vul("min. {m}", { m: "18" }). */
+export function vul(tekst: string, waarden: Record<string, string>): string {
+  return tekst.replace(/\{(\w+)\}/g, (heel, naam: string) => waarden[naam] ?? heel);
+}
+
+/** Getal in de schrijfwijze van de taal (nl: 112,5; en: 112.5), max. 2 decimalen. */
+export function getal(taal: Taal, waarde: number): string {
+  return new Intl.NumberFormat(taal === "nl" ? "nl-NL" : "en-GB", {
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  }).format(waarde);
+}

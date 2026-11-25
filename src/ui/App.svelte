@@ -1,24 +1,104 @@
 <script lang="ts">
   import Taalkeuze from "./Taalkeuze.svelte";
+  import Parameterpaneel from "./Parameterpaneel.svelte";
+  import Resultaat from "./Resultaat.svelte";
+  import Weergave3D from "./Weergave3D.svelte";
+  import { staat } from "./staat.svelte";
+  import { kiesEnLees, kiesEnSchrijf } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
+  import type { Sleutel } from "../i18n";
+  import { berekenMaten } from "../kern/maten";
+  import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../kern/bestand";
+  import { nieuwOntwerp } from "../kern/ontwerp";
+  import { bouwBlokken } from "../drie-d/blokken";
+
+  // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
+  const maten = $derived(berekenMaten(staat.ontwerp));
+  const blokken = $derived(bouwBlokken(maten));
 
   $effect(() => {
     document.documentElement.lang = taal.huidig;
-    document.title = t("app.titel");
+    document.title = `${staat.ontwerp.naam} – ${t("app.titel")}`;
   });
+
+  function foutregel(f: Bestandsfout): string {
+    const tekst = t(`bestand.fout.${f.code}` as Sleutel);
+    return f.pad && f.code !== "nieuwere-versie" ? `${f.pad}: ${tekst}` : tekst;
+  }
+
+  async function openen() {
+    try {
+      const tekst = await kiesEnLees(t("bestand.gefilterd"));
+      if (tekst === null) return;
+      const gelezen = leesOntwerp(tekst);
+      if (gelezen.ok) {
+        staat.ontwerp = gelezen.ontwerp;
+        staat.fout = null;
+      } else {
+        staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
+      }
+    } catch (e) {
+      staat.fout = { kop: t("bestand.fout"), regels: [String(e)] };
+    }
+  }
+
+  async function opslaan() {
+    try {
+      await kiesEnSchrijf(
+        schrijfOntwerp($state.snapshot(staat.ontwerp)),
+        staat.ontwerp.naam,
+        t("bestand.gefilterd"),
+      );
+    } catch (e) {
+      staat.fout = { kop: t("bestand.foutSchrijven"), regels: [String(e)] };
+    }
+  }
+
+  function nieuw() {
+    staat.ontwerp = nieuwOntwerp(taal.huidig);
+    staat.fout = null;
+  }
 </script>
 
 <header>
-  <div>
+  <div class="titel">
     <strong>{t("app.titel")}</strong>
     <span class="ondertitel">{t("app.ondertitel")}</span>
   </div>
+  <nav>
+    <button onclick={nieuw}>{t("knop.nieuw")}</button>
+    <button onclick={openen}>{t("knop.openen")}</button>
+    <button onclick={opslaan}>{t("knop.opslaan")}</button>
+  </nav>
   <Taalkeuze />
 </header>
 
-<main>
-  <p class="leeg">{t("leeg.melding")}</p>
-</main>
+{#if staat.fout}
+  <div class="fout" role="alert">
+    <div>
+      <strong>{staat.fout.kop}</strong>
+      <ul>
+        {#each staat.fout.regels as regel, i (i)}<li>{regel}</li>{/each}
+      </ul>
+    </div>
+    <button onclick={() => (staat.fout = null)}>{t("knop.sluiten")}</button>
+  </div>
+{/if}
+
+<div class="werkvlak">
+  <aside>
+    <Parameterpaneel {maten} />
+  </aside>
+  <main>
+    <Weergave3D {blokken} dekselOpen={staat.dekselOpen} />
+    <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
+      {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
+    </button>
+  </main>
+  <aside class="rechts">
+    <Resultaat {maten} />
+  </aside>
+</div>
 
 <style>
   :global(html, body) {
@@ -28,24 +108,84 @@
     background: #faf8f4;
     color: #222;
   }
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(#app) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  :global(button) {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #cfc8ba;
+    border-radius: 3px;
+    background: white;
+    cursor: pointer;
+  }
+  :global(button:hover) {
+    background: #f3efe7;
+  }
   header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1rem;
+    gap: 1.5rem;
+    padding: 0.6rem 1rem;
     border-bottom: 1px solid #e2ddd3;
+  }
+  .titel {
+    flex: 1;
   }
   .ondertitel {
     margin-left: 0.75rem;
     color: #777;
     font-size: 0.9rem;
   }
-  main {
-    display: grid;
-    place-items: center;
-    height: calc(100vh - 3.5rem);
+  nav {
+    display: flex;
+    gap: 0.4rem;
   }
-  .leeg {
-    color: #999;
+  .fout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    background: #fdf0ee;
+    border-bottom: 1px solid #e6b8b0;
+    color: #7a2218;
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+  }
+  .fout ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.2rem;
+  }
+  .werkvlak {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 19rem 1fr 20rem;
+  }
+  aside {
+    overflow-y: auto;
+    padding: 1rem;
+    border-right: 1px solid #e2ddd3;
+  }
+  aside.rechts {
+    border-right: none;
+    border-left: 1px solid #e2ddd3;
+  }
+  main {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  .deksel {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
   }
 </style>
