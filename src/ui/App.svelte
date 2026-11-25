@@ -3,6 +3,7 @@
   import Parameterpaneel from "./Parameterpaneel.svelte";
   import Resultaat from "./Resultaat.svelte";
   import Weergave3D from "./Weergave3D.svelte";
+  import Uitslagen from "./Uitslagen.svelte";
   import { staat } from "./staat.svelte";
   import { kiesEnLees, kiesEnSchrijf } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
@@ -11,10 +12,12 @@
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../kern/bestand";
   import { nieuwOntwerp } from "../kern/ontwerp";
   import { bouwBlokken } from "../drie-d/blokken";
+  import { berekenUitslagen } from "../kern/uitslag";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
   const maten = $derived(berekenMaten(staat.ontwerp));
   const blokken = $derived(bouwBlokken(maten));
+  const uitslagen = $derived(berekenUitslagen(maten));
 
   $effect(() => {
     document.documentElement.lang = taal.huidig;
@@ -90,13 +93,25 @@
     <Parameterpaneel {maten} />
   </aside>
   <main>
-    <Weergave3D {blokken} dekselOpen={staat.dekselOpen} />
-    <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
-      {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
-    </button>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected={staat.weergave === "3d"} class:actief={staat.weergave === "3d"}
+        onclick={() => (staat.weergave = "3d")}>{t("knop.weergave3d")}</button>
+      <button role="tab" aria-selected={staat.weergave === "uitslagen"} class:actief={staat.weergave === "uitslagen"}
+        onclick={() => (staat.weergave = "uitslagen")}>{t("knop.uitslagen")}</button>
+    </div>
+    <div class="vlak">
+      {#if staat.weergave === "3d"}
+        <Weergave3D {blokken} dekselOpen={staat.dekselOpen} />
+        <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
+          {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
+        </button>
+      {:else}
+        <Uitslagen {uitslagen} />
+      {/if}
+    </div>
   </main>
   <aside class="rechts">
-    <Resultaat {maten} />
+    <Resultaat {maten} uitslagMeldingen={uitslagen.meldingen} />
   </aside>
 </div>
 
@@ -179,8 +194,29 @@
     border-left: 1px solid #e2ddd3;
   }
   main {
-    position: relative;
     min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem 0;
+    border-bottom: 1px solid #e2ddd3;
+  }
+  .tabs button {
+    border-bottom: none;
+    border-radius: 3px 3px 0 0;
+    background: #f3efe7;
+  }
+  .tabs button.actief {
+    background: white;
+    font-weight: 600;
+  }
+  .vlak {
+    position: relative;
+    flex: 1;
     min-height: 0;
   }
   .deksel {

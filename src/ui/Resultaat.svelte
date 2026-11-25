@@ -3,8 +3,20 @@
   import { getal, vul, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
   import type { Blok, Maten, Rechthoek } from "../kern/maten";
+  import type { UitslagMelding } from "../kern/uitslag";
 
-  let { maten }: { maten: Maten } = $props();
+  let { maten, uitslagMeldingen = [] }: { maten: Maten; uitslagMeldingen?: UitslagMelding[] } = $props();
+
+  function uitslagTekst(m: UitslagMelding): string {
+    const waarden: Record<string, string> = {};
+    for (const [k, w] of Object.entries(m)) {
+      if (typeof w === "number") waarden[k] = g(w);
+      else if (k === "laag") waarden[k] = t(`uitslag.laag.${w}` as Sleutel);
+      else if (k === "methode") waarden[k] = t(`uitslag.methode.${w}` as Sleutel);
+      else waarden[k] = String(w);
+    }
+    return vul(t(`melding.${m.code}`), waarden);
+  }
 
   const g = (w: number) => getal(taal.huidig, w);
   const r = (m: Rechthoek) => `${g(m.lengte)} × ${g(m.breedte)}`;
@@ -46,6 +58,9 @@
   </dl>
   {#each maten.meldingen as m, i (i)}
     <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}`), { minimum: g(m.minimum) })}</p>
+  {/each}
+  {#each uitslagMeldingen as m, i (i)}
+    <p class="melding" role="status">⚠ {uitslagTekst(m)}</p>
   {/each}
 </section>
 

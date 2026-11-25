@@ -27,15 +27,21 @@ export async function kiesEnLees(filternaam: string): Promise<string | null> {
 }
 
 /** Laat de gebruiker een plaats kiezen en schrijft de tekst; false bij annuleren. */
-export async function kiesEnSchrijf(tekst: string, naam: string, filternaam: string): Promise<boolean> {
-  const bestandsnaam = `${naam.replace(/[\/:*?"<>|]/g, "_") || "ontwerp"}.${EXTENSIE}`;
+export async function kiesEnSchrijf(
+  tekst: string,
+  naam: string,
+  filternaam: string,
+  extensie = EXTENSIE,
+  mime = "application/json",
+): Promise<boolean> {
+  const bestandsnaam = `${naam.replace(/[\\/:*?"<>|]/g, "_") || "ontwerp"}.${extensie}`;
   if (inTauri()) {
-    const pad = await save({ defaultPath: bestandsnaam, filters: [{ name: filternaam, extensions: [EXTENSIE] }] });
+    const pad = await save({ defaultPath: bestandsnaam, filters: [{ name: filternaam, extensions: [extensie] }] });
     if (!pad) return false;
     await writeTextFile(pad, tekst);
     return true;
   }
-  const url = URL.createObjectURL(new Blob([tekst], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([tekst], { type: mime }));
   const link = document.createElement("a");
   link.href = url;
   link.download = bestandsnaam;

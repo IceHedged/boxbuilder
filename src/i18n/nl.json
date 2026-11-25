@@ -5,21 +5,18 @@
   "taal.nl": "Nederlands",
   "taal.en": "English",
   "leeg.melding": "Nog geen ontwerp.",
-
   "knop.nieuw": "Nieuw",
   "knop.openen": "Openen…",
   "knop.opslaan": "Opslaan…",
   "knop.dekselOpen": "Deksel open",
   "knop.dekselDicht": "Deksel dicht",
   "knop.sluiten": "Sluiten",
-
   "paneel.bak": "Bak (binnenmaat)",
   "paneel.kraagDeksel": "Kraag en deksel",
   "paneel.instellingen": "Instellingen",
   "paneel.nagemeten": "Nagemeten",
   "paneel.nagemetenUitleg": "Leeg laten = berekende maat.",
   "paneel.resultaat": "Kartondelen",
-
   "param.Li": "Lengte Li",
   "param.Wi": "Breedte Wi",
   "param.Hi": "Hoogte Hi",
@@ -40,7 +37,6 @@
   "nagemeten.Wb": "Binnenbreedte bak Wb",
   "nagemeten.kraagL": "Kraag buiten, lengte",
   "nagemeten.kraagB": "Kraag buiten, breedte",
-
   "deel.A": "Bodem",
   "deel.B": "Lange wand",
   "deel.C": "Korte wand",
@@ -54,9 +50,7 @@
   "resultaat.buitenmaatBak": "Buitenmaat bak",
   "resultaat.nuttig": "Nuttige maat binnen kraag",
   "resultaat.deksel": "Buitenmaat deksel",
-
   "melding.hd-onder-minimum": "hd is lager dan u + 1 + t ({minimum}): het deksel rust op de kraag.",
-
   "bestand.gefilterd": "Boxbuilder-ontwerp",
   "bestand.fout": "Dit bestand kan niet worden geopend.",
   "bestand.foutSchrijven": "Opslaan is mislukt.",
@@ -66,5 +60,21 @@
   "bestand.fout.verkeerd-type": "verkeerd soort waarde",
   "bestand.fout.te-klein": "waarde is te klein",
   "bestand.fout.onbekende-waarde": "onbekende waarde",
-  "bestand.fout.ongeldig": "ongeldige waarde"
+  "bestand.fout.ongeldig": "ongeldige waarde",
+  "knop.weergave3d": "3D",
+  "knop.uitslagen": "Uitslagen",
+  "uitslag.uitleg": "Buitenbekleding van bak en deksel. Opgeslagen SVG-bestanden zijn op ware grootte: druk af op 100 %.",
+  "uitslag.opslaanSvg": "SVG opslaan…",
+  "uitslag.laag.buiten-bak": "Buiten bak",
+  "uitslag.laag.buiten-deksel": "Buiten deksel",
+  "uitslag.methode.kruis": "Kruis",
+  "uitslag.methode.band": "Band + 2 stroken",
+  "uitslag.deel.kruis": "Kruis",
+  "uitslag.deel.band": "Band",
+  "uitslag.deel.S1": "Strook S1",
+  "uitslag.deel.S2": "Strook S2",
+  "melding.o-deksel-verlaagd": "Omslag in het deksel verlaagd van {van} naar {naar}: de omslag mag niet op de dekselplaat komen.",
+  "melding.o-onder-minimum": "Omslag {o} is kleiner dan het minimum {minimum} ({laag}).",
+  "melding.f-onder-minimum": "Zijflap {f} is kleiner dan het minimum {minimum}.",
+  "melding.naad-zonder-flap": "Naad {naad} heeft {flappen} flappen in plaats van één ({laag}, {methode})."
 }

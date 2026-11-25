@@ -7,8 +7,14 @@ export interface Foutmelding {
   regels: string[];
 }
 
-export const staat = $state<{ ontwerp: Ontwerp; dekselOpen: boolean; fout: Foutmelding | null }>({
+export const staat = $state<{
+  ontwerp: Ontwerp;
+  dekselOpen: boolean;
+  weergave: "3d" | "uitslagen";
+  fout: Foutmelding | null;
+}>({
   ontwerp: nieuwOntwerp(taal.huidig),
   dekselOpen: false,
+  weergave: "3d",
   fout: null,
 });
