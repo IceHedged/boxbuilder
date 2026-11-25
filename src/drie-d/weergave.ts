@@ -1,6 +1,5 @@
 // Interactieve 3D-weergave (bouwplan H1: Three.js, alleen in de app).
-// Draaien, zoomen, deksel open en dicht. Eén neutrale kleur per materiaal;
-// een kleur per papiersoort volgt met het papierpaneel (M5).
+// Draaien, zoomen, deksel open en dicht, een kleur per papiersoort (bouwplan H2).
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
@@ -52,7 +51,7 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
-  toon(blokken: Blok3D[]): void {
+  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}): void {
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -82,7 +81,8 @@ export class Weergave {
       const vlak = new THREE.Mesh(
         geometrie,
         new THREE.MeshStandardMaterial({
-          color: b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER,
+          // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
+          color: kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER),
           roughness: 0.9,
         }),
       );

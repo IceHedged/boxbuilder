@@ -4,6 +4,7 @@
   import Resultaat from "./Resultaat.svelte";
   import Weergave3D from "./Weergave3D.svelte";
   import Uitslagen from "./Uitslagen.svelte";
+  import Papierpaneel from "./Papierpaneel.svelte";
   import { staat } from "./staat.svelte";
   import { kiesEnLees, kiesEnSchrijf } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
@@ -13,11 +14,24 @@
   import { nieuwOntwerp } from "../kern/ontwerp";
   import { bouwBlokken } from "../drie-d/blokken";
   import { berekenUitslagen } from "../kern/uitslag";
+  import { berekenPapier, lagenVan } from "../kern/papier";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
   const maten = $derived(berekenMaten(staat.ontwerp));
   const blokken = $derived(bouwBlokken(maten));
   const uitslagen = $derived(berekenUitslagen(maten));
+  const papier = $derived(berekenPapier(staat.ontwerp, maten));
+  // Bouwplan H2: in 3D een kleur per papiersoort.
+  const GROEP = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" } as const;
+  const kleuren = $derived.by(() => {
+    const uit: Record<string, string> = {};
+    for (const b of staat.ontwerp.bekleding ?? []) {
+      const kleur = staat.ontwerp.papiersoorten?.find((p) => p.id === b.papier)?.kleur;
+      if (!kleur) continue;
+      for (const laag of lagenVan(b.vlakken)) uit[GROEP[laag]] = kleur;
+    }
+    return uit;
+  });
 
   $effect(() => {
     document.documentElement.lang = taal.huidig;
@@ -98,15 +112,19 @@
         onclick={() => (staat.weergave = "3d")}>{t("knop.weergave3d")}</button>
       <button role="tab" aria-selected={staat.weergave === "uitslagen"} class:actief={staat.weergave === "uitslagen"}
         onclick={() => (staat.weergave = "uitslagen")}>{t("knop.uitslagen")}</button>
+      <button role="tab" aria-selected={staat.weergave === "papier"} class:actief={staat.weergave === "papier"}
+        onclick={() => (staat.weergave = "papier")}>{t("knop.papier")}</button>
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
-        <Weergave3D {blokken} dekselOpen={staat.dekselOpen} />
+        <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} />
         <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
           {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
         </button>
-      {:else}
+      {:else if staat.weergave === "uitslagen"}
         <Uitslagen {uitslagen} />
+      {:else}
+        <Papierpaneel resultaten={papier} />
       {/if}
     </div>
   </main>

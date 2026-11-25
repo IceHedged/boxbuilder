@@ -3,7 +3,11 @@
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
 
-  let { blokken, dekselOpen }: { blokken: Blok3D[]; dekselOpen: boolean } = $props();
+  let {
+    blokken,
+    kleuren = {},
+    dekselOpen,
+  }: { blokken: Blok3D[]; kleuren?: Record<string, string>; dekselOpen: boolean } = $props();
 
   let houder: HTMLDivElement;
   let weergave = $state<Weergave | null>(null);
@@ -16,7 +20,7 @@
 
   // Li wijzigen → model wijzigt direct (bouwplan M3).
   $effect(() => {
-    weergave?.toon(blokken);
+    weergave?.toon(blokken, kleuren);
   });
 
   $effect(() => {

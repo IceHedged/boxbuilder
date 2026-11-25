@@ -10,7 +10,7 @@ export interface Foutmelding {
 export const staat = $state<{
   ontwerp: Ontwerp;
   dekselOpen: boolean;
-  weergave: "3d" | "uitslagen";
+  weergave: "3d" | "uitslagen" | "papier";
   fout: Foutmelding | null;
 }>({
   ontwerp: nieuwOntwerp(taal.huidig),
