@@ -6,6 +6,55 @@
   import { taal, t } from "../i18n/taal.svelte";
   import type { Bekledingslaag, Papiersoort, Vel } from "../kern/ontwerp";
   import { LAGEN, lagenVan, type Alternatief, type LaagId, type PapierResultaat, type Reden } from "../kern/papier";
+  import { aftekeningen, type Aftekening } from "../kern/aftekenen";
+  import { tekenAftekening } from "../teken/aftekentekening";
+  import { kiesEnSchrijf } from "./bestanden";
+
+  // H6: aftekentekening per vel (of per deel zonder velmaat).
+  let open = $state<string | null>(null);
+
+  function aftekenTitel(r: PapierResultaat, a: Aftekening, i: number, totaal: number): string {
+    const w = { soort: r.papier.naam, breedte: g(a.vel.breedte), hoogte: g(a.vel.hoogte) };
+    if (r.status === "geen-maat") {
+      const d = a.delen[0];
+      return vul(t("afteken.deel"), { ...w, deel: d ? `${d.label} ${laagNaam(d.deel.laag)} – ${d.deel.naam}` : "" });
+    }
+    return vul(t("afteken.vel"), { ...w, nr: String(i + 1), totaal: String(totaal) });
+  }
+
+  function aftekenSvg(r: PapierResultaat, a: Aftekening, i: number, totaal: number): string {
+    const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(d.deel.laag)} – ${d.deel.naam}`]));
+    return tekenAftekening(
+      a,
+      {
+        titel: aftekenTitel(r, a, i, totaal),
+        vanafLinks: t("afteken.vanafLinks"),
+        vanafBoven: t("afteken.vanafBoven"),
+        controleblok: t("afteken.controleblok"),
+        details: t("afteken.details"),
+        recht: t("afteken.recht"),
+        schuin: t("afteken.schuin"),
+        legenda: [
+          [t("afteken.snij"), "snij"],
+          [t("afteken.vouw"), "vouw"],
+          [t("afteken.naDrogen"), "naDrogen"],
+          [t("afteken.afval"), "afval"],
+          [r.papier.naam, "papier"],
+        ],
+        getal: g,
+        deelnaam: (label) => namen.get(label) ?? label,
+      },
+      r.papier.kleur,
+    );
+  }
+
+  async function bewaarAftekening(r: PapierResultaat, a: Aftekening, i: number, totaal: number) {
+    try {
+      await kiesEnSchrijf(aftekenSvg(r, a, i, totaal), aftekenTitel(r, a, i, totaal), "SVG", "svg", "image/svg+xml");
+    } catch (e) {
+      staat.fout = { kop: t("bestand.foutSchrijven"), regels: [String(e)] };
+    }
+  }
 
   let { resultaten }: { resultaten: PapierResultaat[] } = $props();
 
@@ -222,6 +271,28 @@
             </figure>
           {/each}
         </div>
+
+        {#if r.status !== "past-niet"}
+          {@const lijst = aftekeningen(r)}
+          {#if lijst.length > 0}
+            <p class="sub">{t("afteken.titel")}</p>
+            <ul class="afteken">
+              {#each lijst as a, i (i)}
+                {@const sleutel = `${r.papier.id}-${i}`}
+                <li>
+                  <span>{aftekenTitel(r, a, i, lijst.length)}</span>
+                  <button class="klein" onclick={() => (open = open === sleutel ? null : sleutel)}>
+                    {open === sleutel ? t("afteken.verberg") : t("afteken.bekijk")}
+                  </button>
+                  <button class="klein" onclick={() => bewaarAftekening(r, a, i, lijst.length)}>{t("afteken.opslaan")}</button>
+                  {#if open === sleutel}
+                    <div class="aftekening">{@html aftekenSvg(r, a, i, lijst.length)}</div>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        {/if}
       </div>
     {/each}
   </section>
@@ -383,6 +454,27 @@
   figure svg {
     display: block;
     max-width: 100%;
+    height: auto;
+  }
+  .afteken {
+    list-style: none;
+    padding: 0;
+    margin: 0.2rem 0;
+  }
+  .afteken li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin-bottom: 0.3rem;
+  }
+  .aftekening {
+    flex-basis: 100%;
+    border: 1px solid #e2ddd3;
+  }
+  .aftekening :global(svg) {
+    display: block;
+    width: 100%;
     height: auto;
   }
   figcaption {

@@ -53,6 +53,10 @@ export interface Maten {
   Wb: number;
   binnenbodem: { soort: Binnenbodem; plaat?: KartonDeelZonderCode; papier: Rechthoek };
   kraagpapier: { D: Rechthoek; E: Rechthoek };
+  /** H4: papier op de buitenzijde van de kraag: 20 mm, minstens u + 5. */
+  kraagBuitenzijde: number;
+  /** Werkelijke uitsteek: bovenkant kraag boven de bovenkant van de wand (na afronden). */
+  uitsteekWerkelijk: number;
   nuttigeMaatKraag: Blok;
   kraagBuitenVerwacht: Rechthoek;
   /** Werkelijke buitenmaat kraag: nagemeten, anders verwacht. */
@@ -143,10 +147,12 @@ export function berekenMaten(ontwerp: Ontwerp): Maten {
   // H4, A2: E = Wb − 2k − sk (past tussen beide D)
   const E = deel("E", karton(Wb - 2 * k - sk, kraaghoogte, "in", 2, true));
 
-  // H4, A5: papierhoogte = hoogte kraagplaat + t + 20; D krijgt 2 × 3 flap.
+  // H4, A5: papierhoogte = hoogte kraagplaat + t + 20 (20 ≥ u + 5); D krijgt 2 × 3 flap.
+  const kraagBuitenzijde = Math.max(20, u + 5);
+  const uitsteekWerkelijk = db + D.breedte - HiWerkelijk;
   const kraagpapier = {
-    D: { lengte: D.lengte + 2 * 3, breedte: D.breedte + t + 20 },
-    E: { lengte: E.lengte, breedte: E.breedte + t + 20 },
+    D: { lengte: D.lengte + 2 * 3, breedte: D.breedte + t + kraagBuitenzijde },
+    E: { lengte: E.lengte, breedte: E.breedte + t + kraagBuitenzijde },
   };
 
   // H1: nuttige binnenmaat kraag = (Lb − 2k) × (Wb − 2k − sk), hoogte Hi − db.
@@ -201,6 +207,8 @@ export function berekenMaten(ontwerp: Ontwerp): Maten {
     Wb,
     binnenbodem,
     kraagpapier,
+    kraagBuitenzijde,
+    uitsteekWerkelijk,
     nuttigeMaatKraag,
     kraagBuitenVerwacht,
     kraagBuiten,

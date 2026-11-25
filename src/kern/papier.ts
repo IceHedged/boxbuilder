@@ -6,6 +6,8 @@ import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
 import {
   binnenDekselMaat,
   bouwBand,
+  bouwBinnenbodemPapier,
+  bouwKraagpapier,
   bouwKruis,
   F_MINIMUM,
   O_MINIMUM,
@@ -34,6 +36,8 @@ export type OptieMethode = "kruis" | "band" | "rechthoek";
 export interface PapierDeel extends TePlaatsen {
   laag: LaagId;
   naam: string;
+  /** Legenda: P1, P2… label van een papier-uitslagdeel in de handleiding. */
+  label?: string;
   uitslag?: Uitslagdeel;
 }
 
@@ -116,25 +120,13 @@ export function optiesVoorLaag(
   const t = maten.instellingen.t;
   if (laag === "kraag") {
     // H4: papier D (met 2 × 3 flap) en E, elk 2×; H5: looprichting langs de hoogte van de kraag.
-    const { D, E } = maten.kraagpapier;
-    const rh = (naam: string, b: number, h: number): PapierDeel => ({ id: `kraag:${naam}`, laag, naam, b, h, looprichting: "y" });
-    return [
-      {
-        methode: "rechthoek",
-        verlaagd: false,
-        delen: [rh("D1", D.lengte, D.breedte), rh("D2", D.lengte, D.breedte), rh("E1", E.lengte, E.breedte), rh("E2", E.lengte, E.breedte)],
-      },
-    ];
+    const D = bouwKraagpapier(maten, "D");
+    const E = bouwKraagpapier(maten, "E");
+    const deel = (u: Uitslagdeel, nr: number): PapierDeel => ({ ...alsDeel(laag, u), id: `kraag:${u.naam}${nr}`, naam: `${u.naam}${nr}` });
+    return [{ methode: "rechthoek", verlaagd: false, delen: [deel(D, 1), deel(D, 2), deel(E, 1), deel(E, 2)] }];
   }
   if (laag === "binnenbodem") {
-    const p = maten.binnenbodem.papier;
-    return [
-      {
-        methode: "rechthoek",
-        verlaagd: false,
-        delen: [{ id: "binnenbodem:papier", laag, naam: "binnenbodem", b: p.lengte, h: p.breedte, looprichting: null }],
-      },
-    ];
+    return [{ methode: "rechthoek", verlaagd: false, delen: [alsDeel(laag, bouwBinnenbodemPapier(maten))] }];
   }
 
   if (laag === "binnen-deksel") {
@@ -351,10 +343,16 @@ export function berekenPapiersoort(
 /** H9.3: status voor elke papiersoort van het ontwerp. */
 export function berekenPapier(ontwerp: Ontwerp, maten: Maten): PapierResultaat[] {
   const bekleding = ontwerp.bekleding ?? [];
-  return (ontwerp.papiersoorten ?? []).map((papier) => {
+  const resultaten = (ontwerp.papiersoorten ?? []).map((papier) => {
     const lagen = bekleding
       .filter((b) => b.papier === papier.id)
       .flatMap((instelling) => lagenVan(instelling.vlakken).map((laag) => ({ laag, instelling })));
     return berekenPapiersoort(papier, lagen, maten);
   });
+  // Legenda: P1, P2… in de volgorde van de papiersoorten en lagen.
+  let nummer = 1;
+  for (const r of resultaten) {
+    for (const k of r.keuzes) for (const d of k.optie.delen) d.label = `P${nummer++}`;
+  }
+  return resultaten;
 }

@@ -24,9 +24,9 @@ export interface Flap {
   vorm: Punt[];
 }
 
-export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel";
-export type Methode = "kruis" | "band";
-export type DeelNaam = "kruis" | "band" | "S1" | "S2";
+export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem";
+export type Methode = "kruis" | "band" | "rechthoek";
+export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem";
 
 export interface Uitslagdeel {
   naam: DeelNaam;
@@ -40,8 +40,8 @@ export interface Uitslagdeel {
   /** H3: rand met overmaat; deze lijn is de plaats waar na drogen gelijk gesneden wordt. */
   naDrogenSnijden: Lijn[];
   flappen: Flap[];
-  /** H5, A11: looprichting evenwijdig aan de verticale ribben. */
-  looprichting: "x" | "y";
+  /** H5, A11: looprichting evenwijdig aan de verticale ribben; null als het niet uitmaakt. */
+  looprichting: "x" | "y" | null;
 }
 
 export interface Bekledingsuitslag {
@@ -409,4 +409,110 @@ export function binnenDekselMaat(maten: Maten, f: number): { Lo: number; Wo: num
 export function bouwBinnenDeksel(maten: Maten, f: number): Uitslagdeel {
   const { Lo, Wo, m } = binnenDekselMaat(maten, f);
   return bouwKruis("binnen-deksel", Lo, Wo, m);
+}
+
+/**
+ * H4: papier voor de kraag. D: plaat + 2 × 3 flap om de kopse kant, alleen in het uitstekende deel (u + t),
+ * flaphoek 45°. E: zonder flap. Van boven naar beneden: buitenzijde (20, ≥ u + 5), bovenrand (t), binnenzijde.
+ * H5: looprichting langs de hoogte van de kraag (y).
+ */
+export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
+  const t = maten.instellingen.t;
+  const plaat = maten.delen[naam];
+  const buiten = maten.kraagBuitenzijde;
+  const H = buiten + t + plaat.breedte;
+  const flap = naam === "D" ? 3 : 0;
+  const L = plaat.lengte;
+  const zone = Math.min(maten.uitsteekWerkelijk, plaat.breedte) + t; // H4: u + t
+  const x0 = flap;
+  const x1 = flap + L;
+  const contour: Punt[] = [{ x: x0, y: 0 }, { x: x1, y: 0 }];
+  if (flap > 0) {
+    // H4: flaphoek 45° aan beide einden van de flap.
+    const f = Math.min(flap, zone / 2);
+    contour.push(
+      { x: x1, y: buiten },
+      { x: x1 + f, y: buiten + f },
+      { x: x1 + f, y: buiten + zone - f },
+      { x: x1, y: buiten + zone },
+    );
+  }
+  contour.push({ x: x1, y: H }, { x: x0, y: H });
+  if (flap > 0) {
+    const f = Math.min(flap, zone / 2);
+    contour.push(
+      { x: x0, y: buiten + zone },
+      { x: x0 - f, y: buiten + zone - f },
+      { x: x0 - f, y: buiten + f },
+      { x: x0, y: buiten },
+    );
+  }
+  const vouwlijnen: Lijn[] = [
+    { van: { x: x0, y: buiten }, naar: { x: x1, y: buiten } },
+    { van: { x: x0, y: buiten + t }, naar: { x: x1, y: buiten + t } },
+  ];
+  if (flap > 0) {
+    vouwlijnen.push(
+      { van: { x: x0, y: buiten }, naar: { x: x0, y: buiten + zone } },
+      { van: { x: x1, y: buiten }, naar: { x: x1, y: buiten + zone } },
+    );
+  }
+  return normaliseer({
+    naam,
+    laag: "kraag",
+    methode: "rechthoek",
+    contour: zonderDubbel(contour),
+    vouwlijnen,
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
+  });
+}
+
+/**
+ * H4: papier voor de binnenbodem. Karton: plaat + 2 × (t + 8), hoeken in verstek, omslag onder de plaat.
+ * H3 (buitenhoek, bol): schuine hoek, 45°, punt t buiten het hoekpunt van de plaat.
+ * Papier: alleen papier, Li − 1 × Wi − 1.
+ */
+export function bouwBinnenbodemPapier(maten: Maten): Uitslagdeel {
+  const t = maten.instellingen.t;
+  const { lengte: B, breedte: H } = maten.binnenbodem.papier;
+  if (maten.binnenbodem.soort === "papier") {
+    return normaliseer({
+      naam: "binnenbodem",
+      laag: "binnenbodem",
+      methode: "rechthoek",
+      contour: [{ x: 0, y: 0 }, { x: B, y: 0 }, { x: B, y: H }, { x: 0, y: H }],
+      vouwlijnen: [],
+      naDrogenSnijden: [],
+      flappen: [],
+      looprichting: null,
+    });
+  }
+  const onder = 8; // H4: omslag onder de plaat
+  const m = onder + t; // afstand papierrand → plaatrand
+  const k = 2 * (m - t); // verstek: lijn x + y = 2(m − t) door het punt t buiten het plaathoekpunt
+  const contour: Punt[] = [
+    { x: k, y: 0 }, { x: B - k, y: 0 },
+    { x: B, y: k }, { x: B, y: H - k },
+    { x: B - k, y: H }, { x: k, y: H },
+    { x: 0, y: H - k }, { x: 0, y: k },
+  ];
+  const rand = (d: number): Lijn[] => [
+    { van: { x: d, y: d }, naar: { x: B - d, y: d } },
+    { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
+    { van: { x: B - d, y: H - d }, naar: { x: d, y: H - d } },
+    { van: { x: d, y: H - d }, naar: { x: d, y: d } },
+  ];
+  return normaliseer({
+    naam: "binnenbodem",
+    laag: "binnenbodem",
+    methode: "rechthoek",
+    contour,
+    // vouw op de plaatrand (bovenkant) en op de onderkant van de plaat (t verder)
+    vouwlijnen: [...rand(m), ...rand(onder)],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: null,
+  });
 }
