@@ -1,0 +1,343 @@
+// Papier: keuzelogica per bekledingslaag (H2), indeling op de vellen (H5) en status per papiersoort (H9.3).
+// Zuivere functies, geen DOM. Alle maten in mm.
+import { deelIn, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
+import type { Maten } from "./maten";
+import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
+import { bouwBand, bouwKruis, F_MINIMUM, O_MINIMUM, vrijeHoekenKruis, type Maat, type Uitslagdeel } from "./uitslag";
+
+/** Bekledingslagen in versie 0.1 (bouwplan H2), behalve binnen deksel (nog geen maatregel, zie H4). */
+export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem";
+export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem"];
+/** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
+const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem"];
+
+/** H9.1 "vlakken" van een bekledingslaag → lagen. "buitenkant"/"binnenkant" uit het voorbeeld in H9.4. */
+export function lagenVan(vlakken: string): LaagId[] {
+  if (vlakken === "buitenkant") return ["buiten-bak", "buiten-deksel"];
+  if (vlakken === "binnenkant") return ["kraag", "binnenbodem"];
+  return (LAGEN as readonly string[]).includes(vlakken) ? [vlakken as LaagId] : [];
+}
+
+export type OptieMethode = "kruis" | "band" | "rechthoek";
+
+/** Eén deel om te plaatsen, met de uitslag als die er is (kruis, band, S1, S2). */
+export interface PapierDeel extends TePlaatsen {
+  laag: LaagId;
+  naam: string;
+  uitslag?: Uitslagdeel;
+}
+
+export interface Optie {
+  methode: OptieMethode;
+  o?: number;
+  f?: number;
+  /** H2: o en f verlaagd tot hun minimum. */
+  verlaagd: boolean;
+  delen: PapierDeel[];
+}
+
+export type Reden =
+  | { code: "te-groot"; laag: LaagId; methode: OptieMethode; deel: string; nodig: number; beschikbaar: number }
+  | { code: "verlaagd"; laag: LaagId; methode: OptieMethode; o: number; f: number }
+  | { code: "laag-aangepast"; laag: LaagId; van: OptieMethode; naar: OptieMethode; verlaagd: boolean }
+  | { code: "tussenruimte-krap"; tussenruimte: number }
+  | { code: "speling-krap"; speling: number }
+  | { code: "samen-past-niet"; delen: string[] }
+  | { code: "methode-niet-beschikbaar"; laag: LaagId; methode: string };
+
+/** H9.3: alternatieven bij "past niet". */
+export type Alternatief =
+  | { code: "andere-methode"; laag: LaagId }
+  | { code: "andere-papiersoort"; laag: LaagId }
+  | { code: "kleinste-vel"; laag: LaagId; breedte: number; hoogte: number }
+  | { code: "extra-vel" };
+
+export interface LaagKeuze {
+  laag: LaagId;
+  optie: Optie;
+}
+
+export interface VelIndeling {
+  vel: VelMaat;
+  plaatsingen: (Indeling["plaatsingen"][number] & { deel: PapierDeel })[];
+  speling: number;
+}
+
+export type Papierstatus = "past" | "krap" | "past-niet" | "geen-maat";
+
+export interface PapierResultaat {
+  papier: Papiersoort;
+  status: Papierstatus;
+  /** Kleinste speling over de gebruikte vellen (alleen met velmaat). */
+  speling?: number;
+  keuzes: LaagKeuze[];
+  redenen: Reden[];
+  alternatieven: Alternatief[];
+  vellen: VelIndeling[];
+  /** H9.3 zonder velmaat: kleinste vel per deel (hele mm). */
+  kleinsteVellen: { deel: PapierDeel; breedte: number; hoogte: number }[];
+  /** H9.3 zonder velmaat: minimale velmaat voor deze papiersoort (grootste deel). */
+  minimaleVelmaat?: { breedte: number; hoogte: number };
+}
+
+// H1.1: papier op hele millimeters waar dat kan.
+const heleMm = (n: number) => Math.ceil(n - 1e-9);
+const oppervlak = (o: Optie) => o.delen.reduce((som, d) => som + d.b * d.h, 0);
+
+function alsDeel(laag: LaagId, u: Uitslagdeel, vrij?: TePlaatsen["vrij"]): PapierDeel {
+  return {
+    id: `${laag}:${u.naam}`,
+    laag,
+    naam: u.naam,
+    b: u.breedte,
+    h: u.hoogte,
+    looprichting: u.looprichting,
+    uitslag: u,
+    ...(vrij ? { vrij } : {}),
+  };
+}
+
+/** H2: mogelijke vormen voor een laag, in de volgorde van de keuzelogica. */
+export function optiesVoorLaag(
+  laag: LaagId,
+  maten: Maten,
+  instelling: Pick<Bekledingslaag, "methode" | "o" | "f">,
+): Optie[] {
+  const t = maten.instellingen.t;
+  if (laag === "kraag") {
+    // H4: papier D (met 2 × 3 flap) en E, elk 2×; H5: looprichting langs de hoogte van de kraag.
+    const { D, E } = maten.kraagpapier;
+    const rh = (naam: string, b: number, h: number): PapierDeel => ({ id: `kraag:${naam}`, laag, naam, b, h, looprichting: "y" });
+    return [
+      {
+        methode: "rechthoek",
+        verlaagd: false,
+        delen: [rh("D1", D.lengte, D.breedte), rh("D2", D.lengte, D.breedte), rh("E1", E.lengte, E.breedte), rh("E2", E.lengte, E.breedte)],
+      },
+    ];
+  }
+  if (laag === "binnenbodem") {
+    const p = maten.binnenbodem.papier;
+    return [
+      {
+        methode: "rechthoek",
+        verlaagd: false,
+        delen: [{ id: "binnenbodem:papier", laag, naam: "binnenbodem", b: p.lengte, h: p.breedte, looprichting: null }],
+      },
+    ];
+  }
+
+  const blok = laag === "buiten-bak" ? maten.buitenmaatBak : maten.buitenmaatDeksel;
+  const oStandaard = instelling.o ?? maten.instellingen.o;
+  const fStandaard = instelling.f ?? maten.instellingen.f;
+  // H3, A12: in een deksel o ≤ binnenhoogte deksel − 1.
+  const oMax = laag === "buiten-deksel" ? maten.binnenhoogteDeksel - 1 : Infinity;
+  const o = Math.min(oStandaard, oMax);
+  const f = fStandaard;
+  // H2: verlaagd tot het minimum (H1: o min. 8, f min. 3). Mag hier: de omslag van de buitenbekleding
+  // wordt later bedekt door de kraag (bak) en de binnenbekleding (deksel) (H3).
+  const oMin = Math.min(o, O_MINIMUM);
+  const fMin = Math.min(f, F_MINIMUM);
+
+  const kruis = (m: Maat, verlaagd: boolean): Optie => {
+    const u = bouwKruis(laag, blok.lengte, blok.breedte, m);
+    return { methode: "kruis", o: m.o, f: m.f, verlaagd, delen: [alsDeel(laag, u, vrijeHoekenKruis(blok.lengte, blok.breedte, m))] };
+  };
+  const band = (m: Maat, verlaagd: boolean): Optie => ({
+    methode: "band",
+    o: m.o,
+    f: m.f,
+    verlaagd,
+    delen: bouwBand(laag, blok.lengte, blok.breedte, m).map((u) => alsDeel(laag, u)),
+  });
+
+  const standaard: Maat = { Ho: blok.hoogte, t, o, f };
+  const laag_: Maat = { Ho: blok.hoogte, t, o: oMin, f: fMin };
+  const kanVerlagen = oMin < o || fMin < f;
+  const kruisen = [kruis(standaard, false), ...(kanVerlagen ? [kruis(laag_, true)] : [])];
+  const banden = [band(standaard, false), ...(kanVerlagen ? [band(laag_, true)] : [])];
+
+  // H2 keuzelogica, A7: kruis, kruis verlaagd, band, band verlaagd.
+  if (instelling.methode === "kruis") return kruisen;
+  if (instelling.methode === "band") return banden;
+  return [...kruisen, ...banden];
+}
+
+/** Indeling met 2 mm tussenruimte, anders 1 mm (H5). */
+function probeer(delen: PapierDeel[], vellen: VelMaat[]): Indeling | null {
+  for (const g of [TUSSENRUIMTE, TUSSENRUIMTE_KRAP]) {
+    const res = deelIn(delen, vellen, g);
+    if (res.gelukt) return res;
+  }
+  return null;
+}
+
+/** H2: waarom past dit deel niet? Kleinste overschrijding over alle vellen en toegestane oriëntaties. */
+function teGroot(optie: Optie, vellen: VelMaat[]): Reden | null {
+  let beste: Extract<Reden, { code: "te-groot" }> | null = null;
+  let besteOver = Infinity;
+  for (const deel of optie.delen) {
+    let deelBeste: { over: number; nodig: number; beschikbaar: number } | null = null;
+    for (const vel of vellen) {
+      for (const gedraaid of oriëntaties(deel, vel)) {
+        const b = gedraaid ? deel.h : deel.b;
+        const h = gedraaid ? deel.b : deel.h;
+        const overB = b - vel.breedte;
+        const overH = h - vel.hoogte;
+        const over = Math.max(overB, overH);
+        if (!deelBeste || over < deelBeste.over) {
+          deelBeste = overB >= overH ? { over, nodig: b, beschikbaar: vel.breedte } : { over, nodig: h, beschikbaar: vel.hoogte };
+        }
+      }
+    }
+    if (deelBeste && deelBeste.over > 1e-9 && deelBeste.over < besteOver) {
+      besteOver = deelBeste.over;
+      beste = { code: "te-groot", laag: deel.laag, methode: optie.methode, deel: deel.naam, nodig: deelBeste.nodig, beschikbaar: deelBeste.beschikbaar };
+    }
+  }
+  return beste;
+}
+
+function velIndelingen(indeling: Indeling, vellen: VelMaat[], delen: PapierDeel[]): VelIndeling[] {
+  const perId = new Map(delen.map((d) => [d.id, d]));
+  return vellen
+    .map((vel, i) => ({
+      vel,
+      plaatsingen: indeling.plaatsingen.filter((p) => p.vel === i).map((p) => ({ ...p, deel: perId.get(p.id)! })),
+      speling: speling(indeling, vel, i) ?? 0,
+    }))
+    .filter((v) => v.plaatsingen.length > 0);
+}
+
+/** H9.3: status van één papiersoort met de lagen die er bekleed worden. */
+export function berekenPapiersoort(
+  papier: Papiersoort,
+  lagen: { laag: LaagId; instelling: Bekledingslaag }[],
+  maten: Maten,
+): PapierResultaat {
+  const redenen: Reden[] = [];
+  const alternatieven: Alternatief[] = [];
+  for (const { laag, instelling } of lagen) {
+    if (instelling.methode === "strook" || instelling.methode === "stuk") {
+      redenen.push({ code: "methode-niet-beschikbaar", laag, methode: instelling.methode });
+    }
+  }
+  const opties = lagen.map(({ laag, instelling }) => ({
+    laag,
+    opties: optiesVoorLaag(laag, maten, {
+      methode: instelling.methode === "strook" || instelling.methode === "stuk" ? "automatisch" : instelling.methode,
+      ...(instelling.o !== undefined ? { o: instelling.o } : {}),
+      ...(instelling.f !== undefined ? { f: instelling.f } : {}),
+    }),
+  }));
+  const basis = { papier, keuzes: [] as LaagKeuze[], redenen, alternatieven, vellen: [] as VelIndeling[], kleinsteVellen: [] as PapierResultaat["kleinsteVellen"] };
+
+  // H9.3 zonder velmaat: simpelste en mooiste vorm (eerste optie), kleinste vel per deel.
+  const vellen: VelMaat[] = papier.vellen.flatMap((v) =>
+    Array.from({ length: v.aantal }, () => ({
+      breedte: v.breedte,
+      hoogte: v.hoogte,
+      ...(v.looprichting ? { looprichting: v.looprichting } : {}),
+    })),
+  );
+  if (vellen.length === 0) {
+    const keuzes = opties.map(({ laag, opties }) => ({ laag, optie: opties[0]! }));
+    const kleinsteVellen = keuzes.flatMap((k) =>
+      k.optie.delen.map((deel) => ({ deel, breedte: heleMm(deel.b), hoogte: heleMm(deel.h) })),
+    );
+    const lang = Math.max(0, ...kleinsteVellen.map((k) => Math.max(k.breedte, k.hoogte)));
+    const kort = Math.max(0, ...kleinsteVellen.map((k) => Math.min(k.breedte, k.hoogte)));
+    return {
+      ...basis,
+      status: "geen-maat",
+      keuzes,
+      kleinsteVellen,
+      ...(kleinsteVellen.length > 0 ? { minimaleVelmaat: { breedte: lang, hoogte: kort } } : {}),
+    };
+  }
+
+  // Stap 1 (H2): per laag de eerste vorm die op de vellen past.
+  const index = new Map<LaagId, number>();
+  let pastNiet = false;
+  for (const { laag, opties: lijst } of opties) {
+    const i = lijst.findIndex((o) => probeer(o.delen, vellen) !== null);
+    if (i === -1) {
+      pastNiet = true;
+      const reden = teGroot(lijst[0]!, vellen) ?? teGroot(lijst[lijst.length - 1]!, vellen);
+      if (reden) redenen.push(reden);
+      else redenen.push({ code: "samen-past-niet", delen: lijst[0]!.delen.map((d) => d.id) });
+      // H9.3: alternatieven
+      if (lijst.length > 1 || laag === "buiten-bak" || laag === "buiten-deksel") alternatieven.push({ code: "andere-methode", laag });
+      alternatieven.push({ code: "andere-papiersoort", laag });
+      const eerste = lijst[0]!;
+      const b = Math.max(...eerste.delen.map((d) => d.b));
+      const h = eerste.delen.reduce((s, d) => s + d.h, 0) + TUSSENRUIMTE * (eerste.delen.length - 1);
+      alternatieven.push({ code: "kleinste-vel", laag, breedte: heleMm(b), hoogte: heleMm(h) });
+      continue;
+    }
+    if (i > 0) {
+      // H2 punt 2: melden waarom de eerste keuze niet past.
+      const reden = teGroot(lijst[0]!, vellen);
+      if (reden) redenen.push(reden);
+    }
+    index.set(laag, i);
+  }
+  if (pastNiet) return { ...basis, status: "past-niet" };
+
+  // Stap 2 (H9.3, H5): alle delen samen. A8: anders eerst binnenlagen, dan de laag met de grootste winst.
+  const keuze = () => opties.map(({ laag, opties: lijst }) => ({ laag, optie: lijst[index.get(laag)!]! }));
+  const alleDelen = () => keuze().flatMap((k) => k.optie.delen);
+  let indeling = probeer(alleDelen(), vellen);
+  while (!indeling) {
+    const kandidaten = opties
+      .filter(({ laag, opties: lijst }) => {
+        const i = index.get(laag)!;
+        return i + 1 < lijst.length && probeer(lijst[i + 1]!.delen, vellen) !== null;
+      })
+      .map(({ laag, opties: lijst }) => {
+        const i = index.get(laag)!;
+        return { laag, winst: oppervlak(lijst[i]!) - oppervlak(lijst[i + 1]!), van: lijst[i]!, naar: lijst[i + 1]! };
+      })
+      .sort((a, b) => {
+        const binnen = Number(BINNENLAGEN.includes(b.laag)) - Number(BINNENLAGEN.includes(a.laag));
+        return binnen !== 0 ? binnen : b.winst - a.winst;
+      });
+    const gekozen = kandidaten[0];
+    if (!gekozen) break;
+    index.set(gekozen.laag, index.get(gekozen.laag)! + 1);
+    redenen.push({ code: "laag-aangepast", laag: gekozen.laag, van: gekozen.van.methode, naar: gekozen.naar.methode, verlaagd: gekozen.naar.verlaagd });
+    indeling = probeer(alleDelen(), vellen);
+  }
+
+  const keuzes = keuze();
+  if (!indeling) {
+    // H5 stap 3: pas daarna een extra vel vragen.
+    const res = deelIn(alleDelen(), vellen, TUSSENRUIMTE_KRAP);
+    redenen.push({ code: "samen-past-niet", delen: res.nietGeplaatst });
+    alternatieven.push({ code: "extra-vel" });
+    return { ...basis, status: "past-niet", keuzes, vellen: velIndelingen(res, vellen, alleDelen()) };
+  }
+
+  const gebruikt = velIndelingen(indeling, vellen, alleDelen());
+  const minSpeling = Math.min(...gebruikt.map((v) => v.speling));
+  // H9.3 krap: speling onder 2 mm, of o/f verlaagd naar het minimum. H5: tussenruimte 1 mm bij krap.
+  for (const k of keuzes) {
+    if (k.optie.verlaagd) redenen.push({ code: "verlaagd", laag: k.laag, methode: k.optie.methode, o: k.optie.o!, f: k.optie.f! });
+  }
+  if (indeling.tussenruimte < TUSSENRUIMTE) redenen.push({ code: "tussenruimte-krap", tussenruimte: indeling.tussenruimte });
+  if (minSpeling < 2) redenen.push({ code: "speling-krap", speling: minSpeling });
+  const krap =
+    keuzes.some((k) => k.optie.verlaagd) || indeling.tussenruimte < TUSSENRUIMTE || minSpeling < 2;
+  return { ...basis, status: krap ? "krap" : "past", speling: minSpeling, keuzes, vellen: gebruikt };
+}
+
+/** H9.3: status voor elke papiersoort van het ontwerp. */
+export function berekenPapier(ontwerp: Ontwerp, maten: Maten): PapierResultaat[] {
+  const bekleding = ontwerp.bekleding ?? [];
+  return (ontwerp.papiersoorten ?? []).map((papier) => {
+    const lagen = bekleding
+      .filter((b) => b.papier === papier.id)
+      .flatMap((instelling) => lagenVan(instelling.vlakken).map((laag) => ({ laag, instelling })));
+    return berekenPapiersoort(papier, lagen, maten);
+  });
+}

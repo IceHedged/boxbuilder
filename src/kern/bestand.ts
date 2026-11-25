@@ -50,7 +50,7 @@ const ontwerpSchema = z.object({
             breedte: positief,
             hoogte: positief,
             aantal: z.number().int().positive(),
-            looprichting: z.string().optional(),
+            looprichting: z.enum(["breedte", "hoogte"]).optional(),
           }),
         ),
       }),

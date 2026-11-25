@@ -35,12 +35,13 @@ export interface Nagemeten {
   kraagBuiten?: { lengte?: number; breedte?: number };
 }
 
-// H9.1: Vel = breedte, hoogte, aantal, looprichting (optioneel; uitwerking in M5).
+// H9.1: Vel = breedte, hoogte, aantal, looprichting (optioneel).
+// Looprichting: evenwijdig aan de breedte of aan de hoogte van het vel.
 export interface Vel {
   breedte: number;
   hoogte: number;
   aantal: number;
-  looprichting?: string;
+  looprichting?: "breedte" | "hoogte";
 }
 
 // H9.1: Papiersoort = id, naam, kleur in app, vellen (lijst, mag leeg zijn).
@@ -94,8 +95,17 @@ export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {
       s: { waarde: standaardParameters.s, bron: "template", status: "vastgezet" },
       hd: { waarde: 18, bron: "template", status: "afgeleid" },
     },
-    papiersoorten: [],
-    bekleding: [],
+    // H9.4: twee papiersoorten, nog zonder velmaat (H9.3: "geen maat").
+    papiersoorten: [
+      { id: "p1", naam: taal === "nl" ? "Sierpapier" : "Decorative paper", kleur: "#7fb3d5", vellen: [] },
+      { id: "p2", naam: taal === "nl" ? "Binnenpapier" : "Lining paper", kleur: "#e8dcc8", vellen: [] },
+    ],
+    bekleding: [
+      { papier: "p1", vlakken: "buiten-bak", methode: "automatisch" },
+      { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" },
+      { papier: "p2", vlakken: "kraag", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnenbodem", methode: "automatisch" },
+    ],
   };
 }
 

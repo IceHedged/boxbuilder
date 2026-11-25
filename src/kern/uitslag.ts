@@ -81,7 +81,7 @@ const schoon = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
 type UV = [number, number];
 
-interface Maat {
+export interface Maat {
   Ho: number;
   t: number;
   o: number;
@@ -301,6 +301,23 @@ export function bouwBand(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagde
   };
 
   return [band, strook("S1"), strook("S2")];
+}
+
+/**
+ * H5: vrije hoeken van een kruis (buiten de armen en de zijflappen), voor kleine delen.
+ * Coördinaten binnen de omhullende rechthoek van het kruis.
+ */
+export function vrijeHoekenKruis(Lo: number, Wo: number, m: Maat): { x: number; y: number; b: number; h: number }[] {
+  const A = m.Ho + m.t + m.o;
+  const fe = flapbreedte(m);
+  const b = A - fe;
+  if (b <= 0) return [];
+  return [
+    { x: 0, y: 0, b, h: A },
+    { x: A + Lo + fe, y: 0, b, h: A },
+    { x: 0, y: A + Wo, b, h: A },
+    { x: A + Lo + fe, y: A + Wo, b, h: A },
+  ];
 }
 
 /** H3: aantal zijflappen per verticale naad. */
