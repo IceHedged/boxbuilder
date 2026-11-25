@@ -156,14 +156,13 @@
                   <option value="band">{methodeNaam("band")}</option>
                 </select>
               {:else}
-                <span class="vast">{methodeNaam("rechthoek")}</span>
+                <span class="vast">{methodeNaam(laag === "binnen-deksel" ? "kruis" : "rechthoek")}</span>
               {/if}
             </td>
           </tr>
         {/each}
       </tbody>
     </table>
-    <p class="noot">{t("papier.binnenDekselNoot")}</p>
   </section>
 
   <section>

@@ -22,13 +22,16 @@
   const uitslagen = $derived(berekenUitslagen(maten));
   const papier = $derived(berekenPapier(staat.ontwerp, maten));
   // Bouwplan H2: in 3D een kleur per papiersoort.
-  const GROEP = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" } as const;
+  const GROEP: Record<string, string> = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" };
   const kleuren = $derived.by(() => {
     const uit: Record<string, string> = {};
     for (const b of staat.ontwerp.bekleding ?? []) {
       const kleur = staat.ontwerp.papiersoorten?.find((p) => p.id === b.papier)?.kleur;
       if (!kleur) continue;
-      for (const laag of lagenVan(b.vlakken)) uit[GROEP[laag]] = kleur;
+      for (const laag of lagenVan(b.vlakken)) {
+        const groep = GROEP[laag];
+        if (groep) uit[groep] = kleur;
+      }
     }
     return uit;
   });

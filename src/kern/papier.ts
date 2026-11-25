@@ -3,18 +3,28 @@
 import { deelIn, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
-import { bouwBand, bouwKruis, F_MINIMUM, O_MINIMUM, vrijeHoekenKruis, type Maat, type Uitslagdeel } from "./uitslag";
+import {
+  binnenDekselMaat,
+  bouwBand,
+  bouwKruis,
+  F_MINIMUM,
+  O_MINIMUM,
+  omslagDeksel,
+  vrijeHoekenKruis,
+  type Maat,
+  type Uitslagdeel,
+} from "./uitslag";
 
-/** Bekledingslagen in versie 0.1 (bouwplan H2), behalve binnen deksel (nog geen maatregel, zie H4). */
-export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem";
-export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem"];
+/** Bekledingslagen in versie 0.1 (bouwplan H2). */
+export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
+export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem", "binnen-deksel"];
 /** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
-const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem"];
+const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem", "binnen-deksel"];
 
 /** H9.1 "vlakken" van een bekledingslaag → lagen. "buitenkant"/"binnenkant" uit het voorbeeld in H9.4. */
 export function lagenVan(vlakken: string): LaagId[] {
   if (vlakken === "buitenkant") return ["buiten-bak", "buiten-deksel"];
-  if (vlakken === "binnenkant") return ["kraag", "binnenbodem"];
+  if (vlakken === "binnenkant") return ["kraag", "binnenbodem", "binnen-deksel"];
   return (LAGEN as readonly string[]).includes(vlakken) ? [vlakken as LaagId] : [];
 }
 
@@ -127,16 +137,23 @@ export function optiesVoorLaag(
     ];
   }
 
+  if (laag === "binnen-deksel") {
+    // H4: binnenbekleding deksel als kruis zonder omslag.
+    const { Lo, Wo, m } = binnenDekselMaat(maten, instelling.f ?? maten.instellingen.f);
+    const u = bouwKruis(laag, Lo, Wo, m);
+    return [{ methode: "kruis", f: m.f, verlaagd: false, delen: [alsDeel(laag, u, vrijeHoekenKruis(Lo, Wo, m))] }];
+  }
+
   const blok = laag === "buiten-bak" ? maten.buitenmaatBak : maten.buitenmaatDeksel;
   const oStandaard = instelling.o ?? maten.instellingen.o;
   const fStandaard = instelling.f ?? maten.instellingen.f;
-  // H3, A12: in een deksel o ≤ binnenhoogte deksel − 1.
-  const oMax = laag === "buiten-deksel" ? maten.binnenhoogteDeksel - 1 : Infinity;
-  const o = Math.min(oStandaard, oMax);
+  // H3, H4: in het deksel is o altijd de helft van de binnenhoogte (de binnenbekleding bedekt de rest).
+  const deksel = laag === "buiten-deksel";
+  const o = deksel ? omslagDeksel(maten) : oStandaard;
   const f = fStandaard;
   // H2: verlaagd tot het minimum (H1: o min. 8, f min. 3). Mag hier: de omslag van de buitenbekleding
-  // wordt later bedekt door de kraag (bak) en de binnenbekleding (deksel) (H3).
-  const oMin = Math.min(o, O_MINIMUM);
+  // wordt later bedekt door de kraag (bak) en de binnenbekleding (deksel) (H3). In het deksel ligt o vast.
+  const oMin = deksel ? o : Math.min(o, O_MINIMUM);
   const fMin = Math.min(f, F_MINIMUM);
 
   const kruis = (m: Maat, verlaagd: boolean): Optie => {

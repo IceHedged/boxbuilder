@@ -16,6 +16,7 @@ describe("H6 SVG van de uitslagen (bouwplan voorbeeld)", () => {
     ["S2-bak", u.buitenBak.band[2]!, "S2 – buiten bak"],
     ["kruis-deksel", u.buitenDeksel.kruis, "Kruis – buiten deksel"],
     ["band-deksel", u.buitenDeksel.band[0]!, "Band – buiten deksel"],
+    ["binnen-deksel", u.binnenDeksel, "Kruis – binnen deksel"],
   ] as const;
 
   for (const [naam, deel, titel] of gevallen) {

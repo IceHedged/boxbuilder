@@ -159,7 +159,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 | Zijflap, eind bij omslag | 1 mm onder de omslagvouw stoppen | – |
 | Omslag zichtbaar binnen | volle omslag | o = 15 |
 | Omslag later bedekt (kraag, binnenbekleding) | kortere omslag toegestaan | o ≥ 8 |
-| Omslag in een deksel | omslag mag niet op de binnenkant van de dekselplaat komen | o ≤ binnenhoogte deksel − 1 (= u). Is o groter: de app verlaagt o en geeft een melding. Onder 8: waarschuwing. |
+| Omslag in een deksel | omslag bedekt de onderste helft van de binnenwand; de binnenbekleding de bovenste helft (H4) | o = (hd − t) / 2, de helft van de binnenhoogte van het deksel. Onder 8: waarschuwing. |
 
 **Regels:**
 
@@ -210,7 +210,10 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 
 **Binnenbekleding deksel:**
 
-- Binnenkant deksel: bodem + wanden tot over de omslag, zodat de omslagrand bedekt is.
+- De binnenwand van het deksel (hoogte hd − t) is in twee helften bedekt: de onderste helft (vanaf de rand) door de omslag van de buitenbekleding, o = (hd − t) / 2; de bovenste helft (tegen de dekselplaat) door de binnenbekleding.
+- Binnenbekleding = kruis: midden = binnenkant dekselplaat (F-lengte × F-breedte); armen (hd − t) / 2 + 2 hoog (2 mm overlap over de omslagrand, zodat die bedekt is).
+- Lange armen met zijflap f om de binnenhoek: 45° vanaf het hoekpunt van de plaat, stopt 1 mm voor de rand van de arm. Korte armen zonder flap, rand precies op de hoekrib (zoals H2).
+- Looprichting evenwijdig aan de hoogte van de lange armen (zoals het kruis, H5).
 - Binnenbekleding mag een andere papiersoort zijn; de app kleurt elke papiersoort apart.
 
 ## 5. Bouwvolgorde, aftekenen en vel-indeling
@@ -544,3 +547,10 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | # | Besluit | Hoofdstuk |
 | --- | --- | --- |
 | – | Nieuw object "Nagemeten" in het datamodel: binnenmaat bak en buitenmaat kraag. Lagere kraag = parameter u met bron "nagemeten". | H9.1 |
+
+**25 nov 2026 – binnenbekleding deksel (M5):**
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| – | Omslag in het deksel = de helft van de binnenhoogte: o = (hd − t) / 2. Vervangt A12 (o ≤ binnenhoogte − 1). | H3, H4 |
+| – | Binnenbekleding deksel = kruis: plaat + armen (hd − t) / 2 + 2 mm overlap over de omslagrand; lange armen met zijflap. | H4 |

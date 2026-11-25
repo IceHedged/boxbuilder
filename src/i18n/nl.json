@@ -73,7 +73,6 @@
   "uitslag.deel.band": "Band",
   "uitslag.deel.S1": "Strook S1",
   "uitslag.deel.S2": "Strook S2",
-  "melding.o-deksel-verlaagd": "Omslag in het deksel verlaagd van {van} naar {naar}: de omslag mag niet op de dekselplaat komen.",
   "melding.o-onder-minimum": "Omslag {o} is kleiner dan het minimum {minimum} ({laag}).",
   "melding.f-onder-minimum": "Zijflap {f} is kleiner dan het minimum {minimum}.",
   "melding.naad-zonder-flap": "Naad {naad} heeft {flappen} flappen in plaats van één ({laag}, {methode}).",
@@ -103,7 +102,6 @@
   "papier.laag": "Laag",
   "papier.methode": "Methode",
   "papier.geen": "geen",
-  "papier.binnenDekselNoot": "Binnenbekleding deksel volgt later: daar staan nog geen maten voor in de regels (H4).",
   "papier.status": "Status per papiersoort",
   "papier.geenLagen": "Geen laag met dit papier.",
   "papier.speling": "speling {speling} mm",
@@ -124,5 +122,8 @@
   "alternatief.andere-methode": "Kies een andere methode voor {laag}.",
   "alternatief.andere-papiersoort": "Gebruik een andere papiersoort voor {laag}.",
   "alternatief.kleinste-vel": "Kleinste vel dat past voor {laag}: {breedte} × {hoogte} mm.",
-  "alternatief.extra-vel": "Voeg een vel toe."
+  "alternatief.extra-vel": "Voeg een vel toe.",
+  "laag.binnen-deksel": "Binnen deksel",
+  "uitslag.laag.binnen-deksel": "Binnen deksel",
+  "uitslag.binnenUitleg": "Plaat + halve binnenwand + 2 mm over de omslag (H4)."
 }

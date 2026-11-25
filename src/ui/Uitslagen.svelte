@@ -64,6 +64,23 @@
       {/each}
     </section>
   {/each}
+  <section>
+    <h2>
+      {t("uitslag.laag.binnen-deksel")}
+      <span class="maat">{t("uitslag.binnenUitleg")}</span>
+    </h2>
+    <div class="rij">
+      <figure>
+        <div class="tekening" style:width="{(uitslagen.binnenDeksel.breedte + 10) * SCHAAL}px">
+          {@html tekenUitslag(uitslagen.binnenDeksel, titel(uitslagen.binnenDeksel))}
+        </div>
+        <figcaption>
+          <span>{titel(uitslagen.binnenDeksel)} · {g(uitslagen.binnenDeksel.breedte)} × {g(uitslagen.binnenDeksel.hoogte)}</span>
+          <button onclick={() => bewaar(uitslagen.binnenDeksel)}>{t("uitslag.opslaanSvg")}</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 </div>
 
 <style>

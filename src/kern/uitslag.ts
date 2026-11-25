@@ -24,7 +24,7 @@ export interface Flap {
   vorm: Punt[];
 }
 
-export type Laag = "buiten-bak" | "buiten-deksel";
+export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel";
 export type Methode = "kruis" | "band";
 export type DeelNaam = "kruis" | "band" | "S1" | "S2";
 
@@ -58,7 +58,6 @@ export interface Bekledingsuitslag {
 }
 
 export type UitslagMelding =
-  | { code: "o-deksel-verlaagd"; van: number; naar: number }
   | { code: "o-onder-minimum"; laag: Laag; o: number; minimum: number }
   | { code: "f-onder-minimum"; f: number; minimum: number }
   | { code: "naad-zonder-flap"; laag: Laag; methode: Methode; naad: Naad; flappen: number };
@@ -66,6 +65,8 @@ export type UitslagMelding =
 export interface Uitslagen {
   buitenBak: Bekledingsuitslag;
   buitenDeksel: Bekledingsuitslag;
+  /** H4: binnenbekleding deksel (kruis zonder omslag). */
+  binnenDeksel: Uitslagdeel;
   meldingen: UitslagMelding[];
 }
 
@@ -86,6 +87,16 @@ export interface Maat {
   t: number;
   o: number;
   f: number;
+  /** false: geen omslag over een rand (binnenbekleding); de arm eindigt op hoogte Ho. */
+  omslag?: boolean;
+}
+
+// H4: binnenbekleding deksel valt 2 mm over de omslagrand.
+export const OVERLAP_BINNEN = 2;
+
+/** H3, H4: omslag in het deksel = de helft van de binnenhoogte (hd − t) / 2. */
+export function omslagDeksel(maten: Maten): number {
+  return maten.binnenhoogteDeksel / 2;
 }
 
 /**
@@ -105,6 +116,11 @@ function zijprofiel(m: Maat, flap: boolean, overmaat: number): UV[] {
     p.push([-fe, fe]);
     // H3: flap stopt 1 mm onder de omslagvouw (alleen in de wandzone).
     p.push([-fe, eind], [0, eind]);
+  }
+  if (m.omslag === false) {
+    // H4: binnenbekleding zonder omslag; de arm eindigt recht op hoogte Ho.
+    p.push([0, Ho]);
+    return p;
   }
   // H3: V-inkeping bij de omslag (binnenhoek): punt op de vouwlijn,
   // t breed op t boven de vouw, dan recht naar de rand.
@@ -157,11 +173,14 @@ function armOmtrek(arm: Arm, m: Maat, overmaat = 0): Punt[] {
 function armVouwen(arm: Arm, m: Maat): Lijn[] {
   const { Ho, t } = m;
   const lijn = (a: UV, b: UV): Lijn => ({ van: naarXY(arm, a), naar: naarXY(arm, b) });
-  const vouwen = [
-    // H2: bovenrib (begin omslag) en binnenvouw (na de dikte t).
-    lijn([0, Ho], [arm.w, Ho]),
-    lijn([t, Ho + t], [arm.w - t, Ho + t]),
-  ];
+  const vouwen =
+    m.omslag === false
+      ? []
+      : [
+          // H2: bovenrib (begin omslag) en binnenvouw (na de dikte t).
+          lijn([0, Ho], [arm.w, Ho]),
+          lijn([t, Ho + t], [arm.w - t, Ho + t]),
+        ];
   const eind = Ho - FLAP_ONDER_OMSLAG;
   if (arm.flapLinks) vouwen.push(lijn([0, 0], [0, eind]));
   if (arm.flapRechts) vouwen.push(lijn([arm.w, 0], [arm.w, eind]));
@@ -358,10 +377,8 @@ export function berekenUitslagen(maten: Maten): Uitslagen {
   const bak = maten.buitenmaatBak;
   const buitenBak = bekleding("buiten-bak", bak.lengte, bak.breedte, { Ho: bak.hoogte, t, o, f }, meldingen);
 
-  // H3, A12: in een deksel o ≤ binnenhoogte deksel − 1; anders verlaagt de app o met een melding.
-  const oMax = maten.binnenhoogteDeksel - 1;
-  const oDeksel = Math.min(o, oMax);
-  if (oDeksel < o) meldingen.push({ code: "o-deksel-verlaagd", van: o, naar: oDeksel });
+  // H3, H4: omslag in het deksel = de helft van de binnenhoogte; de binnenbekleding bedekt de andere helft.
+  const oDeksel = omslagDeksel(maten);
   const deksel = maten.buitenmaatDeksel;
   const buitenDeksel = bekleding(
     "buiten-deksel",
@@ -371,5 +388,25 @@ export function berekenUitslagen(maten: Maten): Uitslagen {
     meldingen,
   );
 
-  return { buitenBak, buitenDeksel, meldingen };
+  const binnenDeksel = bouwBinnenDeksel(maten, f);
+
+  return { buitenBak, buitenDeksel, binnenDeksel, meldingen };
+}
+
+/**
+ * H4: binnenbekleding deksel = kruis: midden = binnenkant dekselplaat (F), armen (hd − t) / 2 + 2 hoog,
+ * lange armen met zijflap om de binnenhoek, geen omslag.
+ */
+export function binnenDekselMaat(maten: Maten, f: number): { Lo: number; Wo: number; m: Maat } {
+  const { F } = maten.delen;
+  return {
+    Lo: F.lengte,
+    Wo: F.breedte,
+    m: { Ho: maten.binnenhoogteDeksel / 2 + OVERLAP_BINNEN, t: 0, o: 0, f, omslag: false },
+  };
+}
+
+export function bouwBinnenDeksel(maten: Maten, f: number): Uitslagdeel {
+  const { Lo, Wo, m } = binnenDekselMaat(maten, f);
+  return bouwKruis("binnen-deksel", Lo, Wo, m);
 }

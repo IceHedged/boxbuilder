@@ -73,7 +73,6 @@
   "uitslag.deel.band": "Band",
   "uitslag.deel.S1": "Strip S1",
   "uitslag.deel.S2": "Strip S2",
-  "melding.o-deksel-verlaagd": "Turn-in in the lid reduced from {van} to {naar}: the turn-in must not reach the lid panel.",
   "melding.o-onder-minimum": "Turn-in {o} is less than the minimum {minimum} ({laag}).",
   "melding.f-onder-minimum": "Side flap {f} is less than the minimum {minimum}.",
   "melding.naad-zonder-flap": "Seam {naad} has {flappen} flaps instead of one ({laag}, {methode}).",
@@ -103,7 +102,6 @@
   "papier.laag": "Layer",
   "papier.methode": "Method",
   "papier.geen": "none",
-  "papier.binnenDekselNoot": "Lid lining follows later: the rules do not give its sizes yet (H4).",
   "papier.status": "Status per paper type",
   "papier.geenLagen": "No layer uses this paper.",
   "papier.speling": "clearance {speling} mm",
@@ -124,5 +122,8 @@
   "alternatief.andere-methode": "Choose another method for {laag}.",
   "alternatief.andere-papiersoort": "Use another paper type for {laag}.",
   "alternatief.kleinste-vel": "Smallest sheet that fits {laag}: {breedte} × {hoogte} mm.",
-  "alternatief.extra-vel": "Add a sheet."
+  "alternatief.extra-vel": "Add a sheet.",
+  "laag.binnen-deksel": "Lid lining",
+  "uitslag.laag.binnen-deksel": "Lid lining",
+  "uitslag.binnenUitleg": "Panel + half the inner wall + 2 mm over the turn-in (H4)."
 }

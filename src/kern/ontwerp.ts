@@ -105,6 +105,7 @@ export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {
       { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" },
       { papier: "p2", vlakken: "kraag", methode: "automatisch" },
       { papier: "p2", vlakken: "binnenbodem", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnen-deksel", methode: "automatisch" },
     ],
   };
 }

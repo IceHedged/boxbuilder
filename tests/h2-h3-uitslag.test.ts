@@ -6,6 +6,7 @@ import {
   bouwKruis,
   flappenPerNaad,
   NADEN,
+  OVERLAP_BINNEN,
   OVERMAAT,
   type Punt,
   type Uitslagdeel,
@@ -48,16 +49,22 @@ function zelfsnijdend(p: Punt[]): boolean {
 const heeftPunt = (deel: Uitslagdeel, x: number, y: number) =>
   deel.contour.some((p) => Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9);
 
-const alleDelen = [u.buitenBak.kruis, ...u.buitenBak.band, u.buitenDeksel.kruis, ...u.buitenDeksel.band];
+const alleDelen = [
+  u.buitenBak.kruis,
+  ...u.buitenBak.band,
+  u.buitenDeksel.kruis,
+  ...u.buitenDeksel.band,
+  u.binnenDeksel,
+];
 
 describe("H2 buitenmaat van de uitslag = formule", () => {
   it("kruis bak, o = 15: Lo + 2(Ho + t + o) = 286 × 246", () => {
     expect([u.buitenBak.kruis.breedte, u.buitenBak.kruis.hoogte]).toEqual([286, 246]);
   });
 
-  it("kruis deksel, o = 15 (≤ u): 186,5 × 146,5", () => {
-    expect(u.buitenDeksel.o).toBe(15);
-    expect([u.buitenDeksel.kruis.breedte, u.buitenDeksel.kruis.hoogte]).toEqual([186.5, 146.5]);
+  it("kruis deksel, o = (hd − t) / 2 = 8: 172,5 × 132,5", () => {
+    expect(u.buitenDeksel.o).toBe(8);
+    expect([u.buitenDeksel.kruis.breedte, u.buitenDeksel.kruis.hoogte]).toEqual([172.5, 132.5]);
   });
 
   it("band bak: Lo + 2(Ho + t + o) lang, Wo + f breed", () => {
@@ -73,9 +80,9 @@ describe("H2 buitenmaat van de uitslag = formule", () => {
 
   it("band en stroken deksel", () => {
     const [band, S1, S2] = u.buitenDeksel.band;
-    expect([band!.breedte, band!.hoogte]).toEqual([186.5, 76.5 + 12]);
-    expect([S1!.breedte, S1!.hoogte]).toEqual([116.5 + 24, 35 + OVERMAAT]);
-    expect([S2!.breedte, S2!.hoogte]).toEqual([116.5, 35 + OVERMAAT]);
+    expect([band!.breedte, band!.hoogte]).toEqual([172.5, 76.5 + 12]);
+    expect([S1!.breedte, S1!.hoogte]).toEqual([116.5 + 24, 28 + OVERMAAT]);
+    expect([S2!.breedte, S2!.hoogte]).toEqual([116.5, 28 + OVERMAAT]);
   });
 });
 
@@ -136,32 +143,69 @@ describe("H3 inkepingen en flappen (kruis bak: Ho 68, t 2, o 15, f 12)", () => {
   });
 });
 
-describe("H3, A12 omslag in het deksel: o ≤ binnenhoogte deksel − 1", () => {
-  it("o = 20 met binnenhoogte 16: deksel o = 15, met melding", () => {
+describe("H3, H4 omslag in het deksel = de helft van de binnenhoogte (hd − t) / 2", () => {
+  it("instelling o = 20 geldt voor de bak; het deksel houdt o = 8", () => {
     const o = voorbeeldOntwerp();
     o.instellingen.o = 20;
     const uu = berekenUitslagen(berekenMaten(o));
     expect(uu.buitenBak.o).toBe(20);
-    expect(uu.buitenDeksel.o).toBe(15);
-    expect(uu.meldingen).toContainEqual({ code: "o-deksel-verlaagd", van: 20, naar: 15 });
+    expect(uu.buitenDeksel.o).toBe(8);
   });
 
-  it("kraag lager (u = 5): deksel o = 5, waarschuwing onder minimum 8", () => {
+  it("kraag lager (u = 5): binnenhoogte 6, o = 3, waarschuwing onder minimum 8", () => {
     const o = voorbeeldOntwerp({ u: { waarde: 5, bron: "gebruiker", status: "vastgezet" } });
     const uu = berekenUitslagen(berekenMaten(o));
-    expect(uu.buitenDeksel.o).toBe(5);
-    expect(uu.meldingen).toContainEqual({ code: "o-onder-minimum", laag: "buiten-deksel", o: 5, minimum: 8 });
+    expect(uu.buitenDeksel.o).toBe(3);
+    expect(uu.meldingen).toContainEqual({ code: "o-onder-minimum", laag: "buiten-deksel", o: 3, minimum: 8 });
   });
 
-  it("in elk deksel blijft o ≤ binnenhoogte − 1", () => {
+  it("omslag en binnenbekleding bedekken samen de binnenwand, met 2 mm overlap", () => {
     for (const uw of [5, 10, 15, 25]) {
       for (const ow of [8, 15, 30]) {
         const o = voorbeeldOntwerp({ u: { waarde: uw, bron: "gebruiker", status: "vastgezet" } });
         o.instellingen.o = ow;
         const m = berekenMaten(o);
-        expect(berekenUitslagen(m).buitenDeksel.o).toBeLessThanOrEqual(m.binnenhoogteDeksel - 1);
+        const uu = berekenUitslagen(m);
+        const armBinnen = (uu.binnenDeksel.hoogte - m.delen.F.breedte) / 2;
+        expect(uu.buitenDeksel.o).toBe(m.binnenhoogteDeksel / 2);
+        expect(uu.buitenDeksel.o + armBinnen).toBeCloseTo(m.binnenhoogteDeksel + OVERLAP_BINNEN, 9);
+        expect(uu.buitenDeksel.o).toBeLessThanOrEqual(m.binnenhoogteDeksel - 1);
       }
     }
+  });
+});
+
+describe("H4 binnenbekleding deksel", () => {
+  const b = u.buitenDeksel && u.binnenDeksel;
+
+  it("kruis: F + 2 × ((hd − t) / 2 + 2) = 132,5 × 92,5", () => {
+    expect([b.breedte, b.hoogte]).toEqual([112.5 + 20, 72.5 + 20]);
+    expect(b.laag).toBe("binnen-deksel");
+    expect(b.looprichting).toBe("y");
+  });
+
+  it("elke binnenhoek heeft precies één flap (lange armen)", () => {
+    expect(flappenPerNaad([b])).toEqual(Object.fromEntries(NADEN.map((n) => [n, 1])));
+  });
+
+  it("geen omslag: alleen vouwlijnen rond de plaat en aan de flappen", () => {
+    // 4 ribben van de plaat + 4 flapvouwen
+    expect(b.vouwlijnen).toHaveLength(8);
+    // arm eindigt recht op 10 hoog (8 + 2 overlap): achterarm bij y = 0, linkerarm bij x = 0
+    expect(heeftPunt(b, 10, 0)).toBe(true);
+    expect(heeftPunt(b, 122.5, 0)).toBe(true);
+    expect(heeftPunt(b, 0, 10)).toBe(true);
+    expect(heeftPunt(b, 0, 82.5)).toBe(true);
+  });
+
+  it("zijflap: 45° vanaf het hoekpunt, stopt 1 mm voor de rand van de arm", () => {
+    const flap = b.flappen.find((f) => f.naad === "achter-links")!;
+    expect(flap.vorm).toEqual([
+      { x: 10, y: 10 },
+      { x: 1, y: 1 },
+      { x: 1, y: 1 },
+      { x: 10, y: 1 },
+    ]);
   });
 });
 

@@ -155,7 +155,7 @@ tests/        tests, gegroepeerd per hoofdstuk van het regeldocument
 | M1 | Skelet | Git-repository, Tauri + Svelte + TypeScript, Vitest, CI, taalbestanden. | `npm test` is groen. CI geeft een .msi. De app start, in NL en EN. |
 | M2 | Rekenkern maten | Delen A–H, k, Lb, Wb, hd, binnenbodem (karton/papier), nagemeten maten, afronden (H1.1). | Tests met het voorbeeld hieronder, voor karton en papier. Nagemeten kraag lager: deksel rekent mee. |
 | M3 | 3D, parameters, opslaan | Parameterpaneel, Three.js-model, opslaan en openen. | Li wijzigen: het model wijzigt direct. Opslaan → openen geeft hetzelfde ontwerp. Een fout bestand geeft een melding. |
-| M4 | Uitslagen | Kruis en band + 2 stroken als 2D-vormen met snij-, vouw- en overmaatlijnen. | Tests: buitenmaat = formule H2, elke verticale naad heeft één flap, inkepingen volgens H3, o ≤ u in het deksel. SVG-snapshots. Vouwproef: printen, snijden, om een kartonmodel vouwen. |
+| M4 | Uitslagen | Kruis en band + 2 stroken als 2D-vormen met snij-, vouw- en overmaatlijnen. | Tests: buitenmaat = formule H2, elke verticale naad heeft één flap, inkepingen volgens H3, o in het deksel = (hd − t) / 2. SVG-snapshots. Vouwproef: printen, snijden, om een kartonmodel vouwen. |
 | M5 | Papier en indeling | Papierpaneel, keuzelogica H2, indeling H5, status per papiersoort. | Testtabel met vellen en verwachte status + reden. Vel 385 × 245, o = 15: kruis bak past niet (246 > 245); app kiest kruis met lagere o → "krap". Zonder velmaat: kleinste vel per deel. |
 | M6 | Aftekentekening | Tekening per vel volgens H6. | SVG-snapshot. Atelierproef: iemand tekent een uitslag af met alleen de tekening. Het controleblok klopt binnen 0,5. |
 | M7 | Bouwstappen en PDF | Isometrische stappen 1–9, stuklijst, "meet na", PDF in NL en EN. | De PDF opent in Acrobat en Edge. Geen tekst buiten de pagina. Alle 9 stappen staan erin. |
@@ -182,7 +182,8 @@ tests/        tests, gegroepeerd per hoofdstuk van het regeldocument
 | G / H dekselwand | (F-lengte + 2t) × hd / F-breedte × hd | 116,5 × 18 / 72,5 × 18 |
 | hd / binnenhoogte deksel | u + 1 + t / u + 1 | 18 / 16 |
 | Kruis bak, o = 15 | Lo + 2(Ho + t + o) | 286 × 246 |
-| Kruis deksel, o = 15 (≤ u) | idem, Ho = hd | 186,5 × 146,5 |
+| Kruis deksel, o = (hd − t) / 2 = 8 | idem, Ho = hd | 172,5 × 132,5 |
+| Binnenbekleding deksel | F + 2 × ((hd − t) / 2 + 2) | 132,5 × 92,5 |
 
 **Na 0.1 (richting):**
 
@@ -212,7 +213,7 @@ Later besloten: de papierstroken heten S1 en S2 (eerst G1 en G2). Zo is er geen 
 | A9 | **Afronden.** | H1 | Intern exact. Karton naar 0,5: ín iets naar beneden, óm iets naar boven. Papier op hele mm waar dat kan. |
 | A10 | **"Eerst meten" in een PDF die vóór het bouwen komt.** | H5 | Verwachte maat + icoon "meet na" + formule. Na meten een nieuwe PDF. |
 | A11 | **Looprichting is niet eenduidig.** | H5 | Evenwijdig aan de verticale ribben, per deel uitgeschreven. |
-| A12 | **Omslag langer dan het deksel hoog is.** | H3, H4 | o ≤ binnenhoogte deksel − 1. Anders verlaagt de app o met een melding. |
+| A12 | **Omslag langer dan het deksel hoog is.** | H3, H4 | o ≤ binnenhoogte deksel − 1. Anders verlaagt de app o met een melding. *Later vervangen: o = (hd − t) / 2 (regeldocument H10).* |
 | A13 | **Kleine punten** (flap per hoekpunt, tussenruimte, 20 px, print 1:1). | H3, H5, H6 | Elke verticale naad één flap; tussenruimte 2 (krap 1); 4 mm; 1:1 vanaf 0.2. |
 
 ### Blok B – later (vóór 0.3 t/m 0.5)

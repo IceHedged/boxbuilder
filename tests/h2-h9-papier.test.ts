@@ -108,9 +108,9 @@ const tabel: {
     methode: "band",
   },
   {
-    naam: "kraag en binnenbodem op één vel 300 × 250",
-    vellen: [{ breedte: 300, hoogte: 250, aantal: 1 }],
-    lagen: ["kraag", "binnenbodem"],
+    naam: "kraag, binnenbodem en binnen deksel op één vel 300 × 300",
+    vellen: [{ breedte: 300, hoogte: 300, aantal: 1 }],
+    lagen: ["kraag", "binnenbodem", "binnen-deksel"],
     status: "past",
     methode: "rechthoek",
   },
@@ -143,7 +143,7 @@ describe("H9.3 status per papiersoort (testtabel)", () => {
     expect(r.alternatieven).toContainEqual({ code: "kleinste-vel", laag: "buiten-bak", breedte: 286, hoogte: 246 });
   });
 
-  it("deksel: o volgt binnenhoogte − 1 (A12)", () => {
+  it("deksel: o = de helft van de binnenhoogte, ook als o hoger is ingesteld (H4)", () => {
     const o = voorbeeldOntwerp();
     o.instellingen.o = 20;
     const r = berekenPapiersoort(
@@ -151,13 +151,13 @@ describe("H9.3 status per papiersoort (testtabel)", () => {
       [{ laag: "buiten-deksel", instelling: { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" } }],
       berekenMaten(o),
     );
-    expect(r.keuzes[0]!.optie.o).toBe(15);
+    expect(r.keuzes[0]!.optie.o).toBe(8);
   });
 });
 
 describe("H5, A8 alles samen past niet: eerst grootste winst, met melding", () => {
-  it("bak en deksel op één vel 380 × 300 (gedraaid naast elkaar: 246 + 2 + 146,5 > 380)", () => {
-    const r = reken([{ breedte: 380, hoogte: 300, aantal: 1 }], ["buiten-bak", "buiten-deksel"]);
+  it("bak en deksel op één vel 370 × 300 (gedraaid naast elkaar: 246 + 2 + 132,5 > 370)", () => {
+    const r = reken([{ breedte: 370, hoogte: 300, aantal: 1 }], ["buiten-bak", "buiten-deksel"]);
     expect(r.redenen.some((x) => x.code === "laag-aangepast")).toBe(true);
     expect(r.status).not.toBe("geen-maat");
     controleerIndeling(r);
@@ -176,7 +176,7 @@ describe("H5, A8 alles samen past niet: eerst grootste winst, met melding", () =
   });
 
   it("met twee vellen past alles zonder aanpassing", () => {
-    const r = reken([{ breedte: 380, hoogte: 300, aantal: 2 }], ["buiten-bak", "buiten-deksel"]);
+    const r = reken([{ breedte: 370, hoogte: 300, aantal: 2 }], ["buiten-bak", "buiten-deksel"]);
     expect(r.status).toBe("past");
     expect(r.redenen.some((x) => x.code === "laag-aangepast")).toBe(false);
     expect(r.vellen).toHaveLength(2);
@@ -193,7 +193,7 @@ describe("H9.3 zonder velmaat", () => {
     ]);
     expect(r.kleinsteVellen.map((k) => [k.deel.id, k.breedte, k.hoogte])).toEqual([
       ["buiten-bak:kruis", 286, 246],
-      ["buiten-deksel:kruis", 187, 147], // 186,5 × 146,5 → hele mm
+      ["buiten-deksel:kruis", 173, 133], // 172,5 × 132,5 → hele mm
     ]);
     expect(r.minimaleVelmaat).toEqual({ breedte: 286, hoogte: 246 });
   });
@@ -203,7 +203,7 @@ describe("H9 bekledingslagen in het ontwerp", () => {
   it("vlakken: laagnamen en de korte namen uit het voorbeeld H9.4", () => {
     expect(lagenVan("buiten-bak")).toEqual(["buiten-bak"]);
     expect(lagenVan("buitenkant")).toEqual(["buiten-bak", "buiten-deksel"]);
-    expect(lagenVan("binnenkant")).toEqual(["kraag", "binnenbodem"]);
+    expect(lagenVan("binnenkant")).toEqual(["kraag", "binnenbodem", "binnen-deksel"]);
     expect(lagenVan("onbekend")).toEqual([]);
   });
 
@@ -217,7 +217,7 @@ describe("H9 bekledingslagen in het ontwerp", () => {
     const r = berekenPapier(o, berekenMaten(o));
     expect(r.map((x) => [x.papier.id, x.status, x.keuzes.map((k) => k.laag)])).toEqual([
       ["p1", "geen-maat", ["buiten-bak", "buiten-deksel"]],
-      ["p2", "geen-maat", ["kraag", "binnenbodem"]],
+      ["p2", "geen-maat", ["kraag", "binnenbodem", "binnen-deksel"]],
     ]);
   });
 });
