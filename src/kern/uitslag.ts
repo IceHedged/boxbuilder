@@ -1,0 +1,358 @@
+// Uitslagen voor de buitenbekleding: kruis en band + 2 stroken (H2, H3).
+// Zuivere functies, geen DOM. Alle maten in mm.
+// Coördinaten: x naar rechts, y naar beneden, oorsprong linksboven van de omhullende rechthoek
+// (H5: aftekenen vanaf linker- en bovenrand).
+import type { Maten } from "./maten";
+
+export interface Punt {
+  x: number;
+  y: number;
+}
+
+export interface Lijn {
+  van: Punt;
+  naar: Punt;
+}
+
+/** Verticale rib van bak of deksel. "Voor" en "achter" zijn de lange wanden (B, G). */
+export type Naad = "achter-links" | "achter-rechts" | "voor-rechts" | "voor-links";
+export const NADEN: readonly Naad[] = ["achter-links", "achter-rechts", "voor-rechts", "voor-links"];
+
+export interface Flap {
+  /** H3: de verticale naad waar deze zijflap onder ligt. */
+  naad: Naad;
+  vorm: Punt[];
+}
+
+export type Laag = "buiten-bak" | "buiten-deksel";
+export type Methode = "kruis" | "band";
+export type DeelNaam = "kruis" | "band" | "S1" | "S2";
+
+export interface Uitslagdeel {
+  naam: DeelNaam;
+  laag: Laag;
+  methode: Methode;
+  breedte: number;
+  hoogte: number;
+  /** Snijlijn: gesloten veelhoek, met de klok mee. */
+  contour: Punt[];
+  vouwlijnen: Lijn[];
+  /** H3: rand met overmaat; deze lijn is de plaats waar na drogen gelijk gesneden wordt. */
+  naDrogenSnijden: Lijn[];
+  flappen: Flap[];
+  /** H5, A11: looprichting evenwijdig aan de verticale ribben. */
+  looprichting: "x" | "y";
+}
+
+export interface Bekledingsuitslag {
+  laag: Laag;
+  /** Buitenmaat van het beklede deel: Lo × Wo × Ho. */
+  Lo: number;
+  Wo: number;
+  Ho: number;
+  o: number;
+  f: number;
+  kruis: Uitslagdeel;
+  /** Band, S1, S2. */
+  band: Uitslagdeel[];
+}
+
+export type UitslagMelding =
+  | { code: "o-deksel-verlaagd"; van: number; naar: number }
+  | { code: "o-onder-minimum"; laag: Laag; o: number; minimum: number }
+  | { code: "f-onder-minimum"; f: number; minimum: number }
+  | { code: "naad-zonder-flap"; laag: Laag; methode: Methode; naad: Naad; flappen: number };
+
+export interface Uitslagen {
+  buitenBak: Bekledingsuitslag;
+  buitenDeksel: Bekledingsuitslag;
+  meldingen: UitslagMelding[];
+}
+
+// H1, H3: minimum omslag 8, minimum zijflap 3.
+export const O_MINIMUM = 8;
+export const F_MINIMUM = 3;
+// H3: "na drogen gelijk snijden" krijgt 1–2 mm overmaat; de app neemt 2 (zoals B7).
+export const OVERMAAT = 2;
+// H3: zijflap stopt 1 mm onder de omslagvouw.
+const FLAP_ONDER_OMSLAG = 1;
+
+const schoon = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+type UV = [number, number];
+
+interface Maat {
+  Ho: number;
+  t: number;
+  o: number;
+  f: number;
+}
+
+/**
+ * Zijprofiel van een arm of strook aan de kant u = 0, van de middenrib (v = 0) naar buiten.
+ * u > 0 is de arm in, u < 0 is naar buiten (flap).
+ */
+function zijprofiel(m: Maat, flap: boolean, overmaat: number): UV[] {
+  const { Ho, t, o } = m;
+  const A = Ho + t + o;
+  const p: UV[] = [];
+  if (overmaat > 0) p.push([0, -overmaat]);
+  p.push([0, 0]);
+  if (flap) {
+    const fe = flapbreedte(m);
+    const eind = Ho - FLAP_ONDER_OMSLAG;
+    // H2, H3: flap eindigt 45° schuin naar het hoekpunt van bodem/bovenkant.
+    p.push([-fe, fe]);
+    // H3: flap stopt 1 mm onder de omslagvouw (alleen in de wandzone).
+    p.push([-fe, eind], [0, eind]);
+  }
+  // H3: V-inkeping bij de omslag (binnenhoek): punt op de vouwlijn,
+  // t breed op t boven de vouw, dan recht naar de rand.
+  p.push([0, Ho], [t, Ho + t], [t, A]);
+  return p;
+}
+
+/** Zijflap breedte f, maar nooit langer dan de wandzone toelaat (45° en 1 mm onder de omslag). */
+function flapbreedte(m: Maat): number {
+  return Math.min(m.f, m.Ho - FLAP_ONDER_OMSLAG);
+}
+
+function flapvorm(m: Maat): UV[] {
+  const fe = flapbreedte(m);
+  const eind = m.Ho - FLAP_ONDER_OMSLAG;
+  return [
+    [0, 0],
+    [-fe, fe],
+    [-fe, eind],
+    [0, eind],
+  ];
+}
+
+/** Arm of strook met breedte w; zijkant 0 en zijkant w, elk met of zonder flap. */
+interface Arm {
+  oorsprong: Punt;
+  eu: Punt;
+  ev: Punt;
+  w: number;
+  flapLinks?: Naad;
+  flapRechts?: Naad;
+}
+
+function naarXY(arm: Arm, [u, v]: UV): Punt {
+  return {
+    x: arm.oorsprong.x + u * arm.eu.x + v * arm.ev.x,
+    y: arm.oorsprong.y + u * arm.eu.y + v * arm.ev.y,
+  };
+}
+
+const spiegel = (w: number, p: UV[]): UV[] => p.map(([u, v]) => [w - u, v] as UV);
+
+/** Omtrek van een arm, van hoekpunt (u = 0, v = 0) naar buiten en terug naar (u = w, v = 0). */
+function armOmtrek(arm: Arm, m: Maat, overmaat = 0): Punt[] {
+  const links = zijprofiel(m, arm.flapLinks !== undefined, overmaat);
+  const rechts = spiegel(arm.w, zijprofiel(m, arm.flapRechts !== undefined, overmaat)).reverse();
+  return [...links, ...rechts].map((p) => naarXY(arm, p));
+}
+
+function armVouwen(arm: Arm, m: Maat): Lijn[] {
+  const { Ho, t } = m;
+  const lijn = (a: UV, b: UV): Lijn => ({ van: naarXY(arm, a), naar: naarXY(arm, b) });
+  const vouwen = [
+    // H2: bovenrib (begin omslag) en binnenvouw (na de dikte t).
+    lijn([0, Ho], [arm.w, Ho]),
+    lijn([t, Ho + t], [arm.w - t, Ho + t]),
+  ];
+  const eind = Ho - FLAP_ONDER_OMSLAG;
+  if (arm.flapLinks) vouwen.push(lijn([0, 0], [0, eind]));
+  if (arm.flapRechts) vouwen.push(lijn([arm.w, 0], [arm.w, eind]));
+  return vouwen;
+}
+
+function armFlappen(arm: Arm, m: Maat): Flap[] {
+  const flappen: Flap[] = [];
+  if (arm.flapLinks) flappen.push({ naad: arm.flapLinks, vorm: flapvorm(m).map((p) => naarXY(arm, p)) });
+  if (arm.flapRechts) {
+    flappen.push({
+      naad: arm.flapRechts,
+      vorm: spiegel(arm.w, flapvorm(m)).map((p) => naarXY(arm, p)),
+    });
+  }
+  return flappen;
+}
+
+function zonderDubbel(punten: Punt[]): Punt[] {
+  const uit: Punt[] = [];
+  for (const p of punten) {
+    const vorige = uit[uit.length - 1];
+    if (!vorige || Math.abs(vorige.x - p.x) > 1e-9 || Math.abs(vorige.y - p.y) > 1e-9) uit.push(p);
+  }
+  const eerste = uit[0];
+  const laatste = uit[uit.length - 1];
+  if (eerste && laatste && uit.length > 1 && Math.abs(eerste.x - laatste.x) < 1e-9 && Math.abs(eerste.y - laatste.y) < 1e-9) {
+    uit.pop();
+  }
+  return uit;
+}
+
+/** Verschuift alles zodat de omhullende rechthoek bij (0, 0) begint; rondt rekenruis weg. */
+function normaliseer(
+  basis: Omit<Uitslagdeel, "breedte" | "hoogte">,
+): Uitslagdeel {
+  const xs = basis.contour.map((p) => p.x);
+  const ys = basis.contour.map((p) => p.y);
+  const dx = Math.min(...xs);
+  const dy = Math.min(...ys);
+  const p = (q: Punt): Punt => ({ x: schoon(q.x - dx), y: schoon(q.y - dy) });
+  const l = (q: Lijn): Lijn => ({ van: p(q.van), naar: p(q.naar) });
+  return {
+    ...basis,
+    contour: basis.contour.map(p),
+    vouwlijnen: basis.vouwlijnen.map(l),
+    naDrogenSnijden: basis.naDrogenSnijden.map(l),
+    flappen: basis.flappen.map((f) => ({ naad: f.naad, vorm: f.vorm.map(p) })),
+    breedte: schoon(Math.max(...xs) - dx),
+    hoogte: schoon(Math.max(...ys) - dy),
+  };
+}
+
+/**
+ * H2 kruis: midden Lo × Wo, lange armen (B) met zijflap aan beide kanten,
+ * korte armen (C) zonder flap, rand precies op de hoekrib.
+ */
+export function bouwKruis(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel {
+  const A = m.Ho + m.t + m.o;
+  const armen: Arm[] = [
+    // achter (B), van links naar rechts, naar boven
+    { oorsprong: { x: A, y: A }, eu: { x: 1, y: 0 }, ev: { x: 0, y: -1 }, w: Lo, flapLinks: "achter-links", flapRechts: "achter-rechts" },
+    // rechts (C), naar beneden, naar rechts
+    { oorsprong: { x: A + Lo, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wo },
+    // voor (B), van rechts naar links, naar beneden
+    { oorsprong: { x: A + Lo, y: A + Wo }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Lo, flapLinks: "voor-rechts", flapRechts: "voor-links" },
+    // links (C), naar boven, naar links
+    { oorsprong: { x: A, y: A + Wo }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wo },
+  ];
+  const hoeken = armen.map((a) => a.oorsprong);
+  return normaliseer({
+    naam: "kruis",
+    laag,
+    methode: "kruis",
+    contour: zonderDubbel(armen.flatMap((a) => armOmtrek(a, m))),
+    // H2: vouwlijnen op de ribben van bodem/bovenkant, en in de armen.
+    vouwlijnen: [
+      ...hoeken.map((van, i) => ({ van, naar: hoeken[(i + 1) % 4]! })),
+      ...armen.flatMap((a) => armVouwen(a, m)),
+    ],
+    naDrogenSnijden: [],
+    flappen: armen.flatMap((a) => armFlappen(a, m)),
+    // H5, A11: kruis evenwijdig aan de hoogte van de lange armen (B).
+    looprichting: "y",
+  });
+}
+
+/**
+ * H2 band + 2 stroken: band = bovenkant + beide korte armen, elk met een zijflap aan één kant;
+ * S1 met flap aan beide einden, S2 zonder flap. Zo ligt onder elke verticale naad één flap.
+ */
+export function bouwBand(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel[] {
+  const A = m.Ho + m.t + m.o;
+  const armen: Arm[] = [
+    // rechts (C): zijkant w ligt aan de voorkant → flap voor-rechts
+    { oorsprong: { x: A + Lo, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wo, flapRechts: "voor-rechts" },
+    // links (C): zijkant 0 ligt aan de voorkant → flap voor-links
+    { oorsprong: { x: A, y: A + Wo }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wo, flapLinks: "voor-links" },
+  ];
+  const band = normaliseer({
+    naam: "band",
+    laag,
+    methode: "band",
+    contour: zonderDubbel(armen.flatMap((a) => armOmtrek(a, m))),
+    vouwlijnen: [
+      { van: { x: A, y: A }, naar: { x: A, y: A + Wo } },
+      { van: { x: A + Lo, y: A }, naar: { x: A + Lo, y: A + Wo } },
+      ...armen.flatMap((a) => armVouwen(a, m)),
+    ],
+    naDrogenSnijden: [],
+    flappen: armen.flatMap((a) => armFlappen(a, m)),
+    // H5, A11: band evenwijdig aan de hoogte van de korte armen.
+    looprichting: "x",
+  });
+
+  const strook = (naam: "S1" | "S2"): Uitslagdeel => {
+    // Van rechts naar links langs de rib, naar beneden: zo blijft de snijlijn met de klok mee.
+    const arm: Arm = {
+      oorsprong: { x: Lo, y: 0 },
+      eu: { x: -1, y: 0 },
+      ev: { x: 0, y: 1 },
+      w: Lo,
+      ...(naam === "S1" ? { flapLinks: "achter-links" as const, flapRechts: "achter-rechts" as const } : {}),
+    };
+    return normaliseer({
+      naam,
+      laag,
+      methode: "band",
+      contour: zonderDubbel(armOmtrek(arm, m, OVERMAAT)),
+      vouwlijnen: armVouwen(arm, m),
+      // H2, H3: rand precies op de bovenrib; overmaat, na drogen gelijk snijden.
+      naDrogenSnijden: [{ van: naarXY(arm, [Lo, 0]), naar: naarXY(arm, [0, 0]) }],
+      flappen: armFlappen(arm, m),
+      // H5, A11: strook evenwijdig aan de korte zijde.
+      looprichting: "y",
+    });
+  };
+
+  return [band, strook("S1"), strook("S2")];
+}
+
+/** H3: aantal zijflappen per verticale naad. */
+export function flappenPerNaad(delen: Uitslagdeel[]): Record<Naad, number> {
+  const telling = Object.fromEntries(NADEN.map((n) => [n, 0])) as Record<Naad, number>;
+  for (const deel of delen) for (const flap of deel.flappen) telling[flap.naad]++;
+  return telling;
+}
+
+function bekleding(
+  laag: Laag,
+  Lo: number,
+  Wo: number,
+  m: Maat,
+  meldingen: UitslagMelding[],
+): Bekledingsuitslag {
+  const kruis = bouwKruis(laag, Lo, Wo, m);
+  const band = bouwBand(laag, Lo, Wo, m);
+  // H3: elke verticale naad krijgt precies één flap; de app meldt naden zonder flap.
+  for (const [methode, delen] of [["kruis", [kruis]], ["band", band]] as const) {
+    const telling = flappenPerNaad([...delen]);
+    for (const naad of NADEN) {
+      if (telling[naad] !== 1) {
+        meldingen.push({ code: "naad-zonder-flap", laag, methode, naad, flappen: telling[naad] });
+      }
+    }
+  }
+  if (m.o < O_MINIMUM) meldingen.push({ code: "o-onder-minimum", laag, o: m.o, minimum: O_MINIMUM });
+  return { laag, Lo, Wo, Ho: m.Ho, o: m.o, f: m.f, kruis, band };
+}
+
+/** Uitslagen van de buitenbekleding van bak en deksel, uit de berekende maten. */
+export function berekenUitslagen(maten: Maten): Uitslagen {
+  const { t, o, f } = maten.instellingen;
+  const meldingen: UitslagMelding[] = [];
+  if (f < F_MINIMUM) meldingen.push({ code: "f-onder-minimum", f, minimum: F_MINIMUM });
+
+  const bak = maten.buitenmaatBak;
+  const buitenBak = bekleding("buiten-bak", bak.lengte, bak.breedte, { Ho: bak.hoogte, t, o, f }, meldingen);
+
+  // H3, A12: in een deksel o ≤ binnenhoogte deksel − 1; anders verlaagt de app o met een melding.
+  const oMax = maten.binnenhoogteDeksel - 1;
+  const oDeksel = Math.min(o, oMax);
+  if (oDeksel < o) meldingen.push({ code: "o-deksel-verlaagd", van: o, naar: oDeksel });
+  const deksel = maten.buitenmaatDeksel;
+  const buitenDeksel = bekleding(
+    "buiten-deksel",
+    deksel.lengte,
+    deksel.breedte,
+    { Ho: deksel.hoogte, t, o: oDeksel, f },
+    meldingen,
+  );
+
+  return { buitenBak, buitenDeksel, meldingen };
+}
