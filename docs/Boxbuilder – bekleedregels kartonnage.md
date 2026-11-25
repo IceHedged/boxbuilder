@@ -447,6 +447,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | Vel | breedte, hoogte, aantal, looprichting (optioneel) | Beschikbaar papier van de gebruiker |
 | Bekledingslaag | papiersoort-id, vlakken, methode (automatisch / kruis / band / strook / stuk), o, f | Buiten, binnen, kraag, binnenbodem, schotten elk een laag |
 | Linnen | onderdelen of hoeken, breedte | Standaard 15 |
+| Nagemeten | binnenmaat bak (lengte, breedte: Lb, Wb bij de bovenrand), buitenmaat kraag (lengte, breedte) | Elk veld optioneel; leeg = berekende maat. Een lagere kraag is parameter u met bron "nagemeten" (H8.2: u → hd). |
 | Wijzigingslog | onderdeel, vlak, as, verschuiving, tijdstip | Alleen tijdens vrij boetseren. Wordt mee opgeslagen. Gewist na "Parameters aanpassen" of "Vorm terugzetten". |
 
 ### 9.2 Berekende gegevens (niet opgeslagen)
@@ -537,3 +538,9 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | B6 | Maatregels per template uit te werken vóór 0.5; waarschuwing deksel over bak gecorrigeerd. | H7, H8 |
 | B7 | Strook rondom: lengte 2(Lo + Wo) + 5 overlap + 2 overmaat. | H2 |
 | – | Papierstroken G1, G2 heten nu S1, S2 (niet te verwarren met dekselwand G). | Legenda, H2, H6, H9 |
+
+**25 nov 2026 – na M2:**
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| – | Nieuw object "Nagemeten" in het datamodel: binnenmaat bak en buitenmaat kraag. Lagere kraag = parameter u met bron "nagemeten". | H9.1 |
