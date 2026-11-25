@@ -1,0 +1,48 @@
+# Bouwplan H1: GitHub Actions (windows-latest, tauri-action); elke versie geeft een .msi.
+name: Bouwen en testen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  bouwen:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Afhankelijkheden installeren
+        run: npm ci
+
+      - name: Typecontrole
+        run: npm run check
+
+      - name: Tests
+        run: npm test
+
+      - name: App bouwen (.msi)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --bundles msi
+
+      - name: .msi bewaren
+        uses: actions/upload-artifact@v5
+        with:
+          name: boxbuilder-msi
+          path: src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
