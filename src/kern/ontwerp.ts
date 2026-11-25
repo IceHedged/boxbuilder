@@ -1,0 +1,64 @@
+// H9.1: opgeslagen gegevens van een ontwerp (deel dat de rekenkern nodig heeft).
+// Alle maten in mm.
+
+export type Binnenbodem = "karton" | "papier";
+export type ParameterStatus = "afgeleid" | "vastgezet";
+export type ParameterBron = "template" | "gebruiker" | "nagemeten";
+
+// H9.1: Parameter = naam, waarde, bron, status.
+export interface Parameter {
+  waarde: number;
+  bron: ParameterBron;
+  status: ParameterStatus;
+}
+
+export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
+
+// H9.1: Instellingen, overschrijfbaar per ontwerp. p staat niet hierin: p is vast 0,2 (H7).
+export interface Instellingen {
+  t: number;
+  l: number;
+  sk: number;
+  o: number;
+  f: number;
+  binnenbodem: Binnenbodem;
+}
+
+/**
+ * Nagemeten maten uit het atelier (H1, H4, A10).
+ * Een nagemeten uitsteek staat niet hier: dat is parameter u met bron "nagemeten".
+ */
+export interface Nagemeten {
+  /** H4: binnenmaat van de beklede bak, gemeten bij de bovenrand (Lb, Wb). */
+  binnenmaatBak?: { lengte?: number; breedte?: number };
+  /** H4: buitenmaat van de beklede kraag, gemeten op het werkstuk (basis voor F). */
+  kraagBuiten?: { lengte?: number; breedte?: number };
+}
+
+export interface Ontwerp {
+  schema: number;
+  naam: string;
+  template: "kraagdoos";
+  modus: "parametrisch" | "vrij";
+  taal: "nl" | "en";
+  instellingen: Partial<Instellingen>;
+  parameters: Partial<Record<ParameterNaam, Parameter>> &
+    Record<"Li" | "Wi" | "Hi", Parameter>;
+  nagemeten?: Nagemeten;
+}
+
+// H7: één papierdikte, p = 0,2 (papier + lijm per laag).
+export const P = 0.2;
+
+// H1: standaardwaarden.
+export const standaardInstellingen: Instellingen = {
+  t: 2,
+  l: 0.3,
+  sk: 0.2,
+  o: 15,
+  f: 12,
+  binnenbodem: "karton",
+};
+
+// H1: standaard u = 15, s = 0,5 (template "doosje met kraag").
+export const standaardParameters = { u: 15, s: 0.5 } as const;
