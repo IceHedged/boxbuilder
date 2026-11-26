@@ -4,6 +4,9 @@ import { berekenMaten } from "./kraagdoos";
 import { bouwBlokken } from "./kraagdoos3d";
 import { O1 } from "./o1-vakkenbak";
 import { O2 } from "./o2-scharnierdoos";
+import { O3 } from "./o3-clamshell";
+import { O4 } from "./o4-kabinet";
+import { O5 } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 
 export type { Preset, SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
@@ -35,10 +38,13 @@ const KRAAGDOOS: TemplateInfo = {
 };
 
 /** Templates die in deze versie gebouwd zijn, in de volgorde van de templatekeuze. */
-export const TEMPLATE_INFO: Partial<Record<TemplateId, TemplateInfo>> & Record<"kraagdoos" | "o1" | "o2", TemplateInfo> = {
+export const TEMPLATE_INFO: Partial<Record<TemplateId, TemplateInfo>> & Record<"kraagdoos" | "o1" | "o2" | "o3" | "o4" | "o5", TemplateInfo> = {
   kraagdoos: KRAAGDOOS,
   o1: O1,
   o2: O2,
+  o3: O3,
+  o4: O4,
+  o5: O5,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {

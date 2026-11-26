@@ -1,10 +1,12 @@
 // Gedeelde hulpmiddelen van de templates: parameters lezen, bak en schotten in 3D.
 import type { Bak } from "../bouwstenen/bak";
+import type { Lade } from "../bouwstenen/lade";
+import type { Romp } from "../bouwstenen/romp";
 import type { Karton, Plaat, Rechthoek } from "../bouwstenen/karton";
 import { bouwSchotten, schotDikte, schotHoogte, type Schotten } from "../bouwstenen/schotten";
 import { controleer, kanKruis, vakMaten, type Vakregels } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp, type Vakindeling } from "../ontwerp";
-import { blokTussen, type Blok3D } from "../ruimte";
+import { blokTussen, type Blok3D, type Vec3 } from "../ruimte";
 import type { SegmentResultaat, TemplateMelding } from "./type";
 
 /** Instellingen t en p van een ontwerp (H1, H7). */
@@ -118,5 +120,70 @@ export function schotBlokken(s: SegmentResultaat, t: number, segment: string, zM
       b += maten.ts;
     }
   });
+  return uit;
+}
+
+/** Stuklijst: gelijke delen (code en maat) samenvoegen tot één regel met een aantal. */
+export function voegSamen(platen: Plaat[]): Plaat[] {
+  const uit: Plaat[] = [];
+  for (const p of platen) {
+    const zelfde = uit.find((u) => u.code === p.code && u.lengte === p.lengte && u.breedte === p.breedte);
+    if (zelfde) zelfde.aantal += p.aantal;
+    else uit.push({ ...p });
+  }
+  return uit;
+}
+
+/** H11.5: delen van een lade in de stuklijst (LB bodem, LV voor/achter, LZ zij, LF frontplaat). */
+export function ladeDelen(lade: Lade): Plaat[] {
+  return [
+    metCode("LB", lade.bodem),
+    metCode("LV", lade.voorAchter),
+    metCode("LZ", lade.zij),
+    ...(lade.front ? [metCode("LF", lade.front)] : []),
+  ];
+}
+
+/** H11.4: delen van een romp in de stuklijst. */
+export function rompDelen(romp: Romp): Plaat[] {
+  return [metCode("A", romp.A), metCode("T", romp.T), metCode("RA", romp.achter), metCode("RV", romp.voorBoven), metCode("RZ", romp.zij)];
+}
+
+/**
+ * H11.4: romp in 3D op hoogte y0, achterkant op z = zAchter (−z = rug), midden op x = 0.
+ * Met de lade in het ladevak (groep "lade") en het segment "bakBoven" boven de tussenbodem.
+ */
+export function rompBlokken(romp: Romp, lade: Lade, t: number, y0: number, zAchter: number): Blok3D[] {
+  const L = romp.A.lengte;
+  const W = romp.A.breedte;
+  const Hr = romp.Hr;
+  const Hk = romp.ladevak.hoogte;
+  const zA = zAchter + t; // binnenkant achterwand
+  const zV = zA + W; // voorkant zijwanden / binnenkant voorwand
+  const seg = "bakBoven";
+  const b = (id: string, code: string, groep: string, a: Vec3, c: Vec3, segment?: string): Blok3D => ({
+    ...blokTussen(id, code, groep, a, c),
+    ...(segment ? { segment } : {}),
+  });
+  const uit: Blok3D[] = [
+    b("RA", "RA", "romp", [-L / 2 - t, y0, zAchter], [L / 2 + t, y0 + Hr, zA], seg),
+    b("RZ1", "RZ", "romp", [-L / 2 - t, y0, zA], [-L / 2, y0 + Hr, zV], seg),
+    b("RZ2", "RZ", "romp", [L / 2, y0, zA], [L / 2 + t, y0 + Hr, zV], seg),
+    b("A", "A", "romp", [-L / 2, y0, zA], [L / 2, y0 + t, zV]),
+    b("T", "T", "romp", [-L / 2, y0 + t + Hk, zA], [L / 2, y0 + 2 * t + Hk, zV], seg),
+    b("RV", "RV", "romp", [-L / 2 - t, y0 + Hr - (romp.voorBoven.breedte), zV], [L / 2 + t, y0 + Hr, zV + t], seg),
+  ];
+  // H11.5: lade in het ladevak, tegen de voorkant (r = terugligging zit in de diepte)
+  const ly = y0 + t + (Hk - lade.hoogte) / 2;
+  const lz1 = zV + t;
+  const lz0 = lz1 - lade.diepte;
+  const lx = lade.lengte / 2;
+  uit.push(
+    b("LB", "LB", "lade", [-lx + t, ly, lz0 + t], [lx - t, ly + t, lz1 - t]),
+    b("LV1", "LV", "lade", [-lx, ly, lz0], [lx, ly + lade.hoogte, lz0 + t]),
+    b("LV2", "LV", "lade", [-lx, ly, lz1 - t], [lx, ly + lade.hoogte, lz1]),
+    b("LZ1", "LZ", "lade", [-lx, ly, lz0 + t], [-lx + t, ly + lade.hoogte, lz1 - t]),
+    b("LZ2", "LZ", "lade", [lx - t, ly, lz0 + t], [lx, ly + lade.hoogte, lz1 - t]),
+  );
   return uit;
 }

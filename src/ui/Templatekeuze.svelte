@@ -79,7 +79,7 @@
     background: #faf8f4;
     border-radius: 6px;
     padding: 1.2rem 1.4rem;
-    max-width: 52rem;
+    width: min(52rem, 92vw);
     max-height: 85vh;
     overflow-y: auto;
     box-shadow: 0 6px 30px rgba(0, 0, 0, 0.2);

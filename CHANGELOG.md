@@ -10,6 +10,7 @@ Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vak
 - T3: templates O1 vakkenbak (met preset pennenbak) en O2 scharnierdoos (preset speelkaarten); register `kern/templates`; templatekeuze bij "Nieuw" met een tekening, naam en buitenmaat per template; parameterpaneel met afgeleide maten die je kunt vastzetten; 3D toont bak, schotten en kast.
 - T4: vakindeling in de kern (H12): generator V1–V8 (hoogstens 8 varianten, deterministisch), controle V4 met rij en vak, bewerkingen (vak/rij erbij en weg, draai, gelijk verdelen, vastzetten), schotten slepen SL2–SL7, methode kruis alleen bij een regelmatig raster.
 - T5: paneel "Vakken" (H12.3): aantal intypen → varianten ("Huidig" eerst), kiezen, bewerken met − / + per rij, Rij erbij/weg, Draai, Gelijk verdelen, Terug naar varianten, slotjes voor vastgezette maten, keuze doorlopend/kruis; segment kiezen in 3D of in de lijst "Onderdelen"; schotten slepen in het diagram en in 3D in het bovenaanzicht (SL1–SL9). Schermafdrukken in [docs/0.2](docs/0.2/).
+- T6: templates O3 clamshell (romp, dekselbak met 3 wanden, kast, lade), O4 kabinet (romp, kast met K0 en K4, lade met r = 4) en O5 ladekast (zijwanden, legplanken, achterwand, lades met frontplaat); Hk per lade; meldingen Hd < romp + 0,5, c < 0,5, r < trekker + 1, lade te laag.
 
 ## 0.1.1 – 26 november 2026
 
