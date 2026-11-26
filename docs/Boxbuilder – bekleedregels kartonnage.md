@@ -1,6 +1,6 @@
 # Boxbuilder – bekleedregels kartonnage
 
-Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) plan 0.3 (F1–F5, G1–G8, H14–H16) en plan 0.4 (K1–K15, L1–L3, M1–M12, H17–H19; zie hoofdstuk 10)
+Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) plan 0.3 (F1–F5, G1–G8, H14–H16) en plan 0.4 (K1–K15, L1–L3, M1–M12, H17–H19) en plan 0.5 (N1–N10, Q1–Q5, H20–H22; zie hoofdstuk 10)
 
 Regels die de app toepast om een kartonnage-ontwerp om te zetten in karton- en papierdelen, uitslagen en een bouwvolgorde. Afgeleid van het doosje met kraag (Atelier Zadoks, nov 2026). Alle maten in mm.
 
@@ -196,8 +196,9 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 ### 2.1 Kastbekleding (O2, O3, O4, chitsu)
 
 - Platen op linnen in één stuk, met spleet g tussen de platen en omslag 15 rondom.
-- Chitsu B en C: kruisvorm. Twee stukken linnen: één voor de rij P1 … P3, één voor de kolom E – F – P2 – E – F. Overlap 15 op P2 (onder P2 verborgen).
-- Binnenbekleding per plaat: plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 15.
+- Chitsu met kopkleppen (vanaf 0.5, N6): kruisvorm **in één stuk** (rij P1 … P3 en kolom F – E – P2 – E – F). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2; de flappen vouwen om. (Tot 0.4: twee stukken met overlap 15 op P2.)
+- **Hoekmarge (vanaf 0.5, N10):** elke buitenhoek van het linnen wordt op 45° geknipt, met hm = 1,5 × t + 0,5 tussen de knip en het hoekpunt van het grijsbord (t = 2 → 3,5; t = 3 → 5). Geldt voor alle kast- en platenrij-bekleding (O2, O3a, O3b, O4, chitsu).
+- Binnenbekleding per plaat: plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 15. Chitsu: binnenlinnen over elke dunne plaat, zie H11.7.
 - Looprichting van linnen en papier evenwijdig aan de scharnieren (A11).
 - Schotpapier (H11.2): (lengte + 2 × 8) × (2 × hs + t); flappen van 8 op de wanden.
 
@@ -799,6 +800,31 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | M11 | Grijsbordindeling van polygonen (risico in plan 0.4, 6). | Elke polygoon krijgt zijn omvattende rechthoek; gedeelde sneden (R6) alleen langs rechte randen. Twee driehoeken met dezelfde schuine zijde worden (nog) niet samengevoegd. |
 | M12 | Bakkentoren: bakken in de bekleding. | Eén vlak bak.buiten (groep Buiten) en één vlak bak.binnen (groep Binnen) voor alle bakken samen, zoals "Alle lades" (G2). Een knop "Per bak" is (nog) niet gebouwd. |
 
+**26 nov 2026 – plan 0.5: handleidingen, penseel, scharnieren, sluitingen en herziene templates** (zie "Boxbuilder – plan 0.5 handleidingen, penseel, scharnieren en templates"):
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| N1 | Alle handleidingen behalve de bakkentoren worden opnieuw gemaakt volgens H20. Norm: "Doosje met kraag.pdf". | H20 |
+| N2 | Clamshell wordt twee templates: **O3a clamshell** (klassieke drop-spine) en **O3b clamshell met lade** (de vroegere O3). | H11.3, H11.6 |
+| N3 | Kabinet O4: K3 en K4 zijn samen één **L-deksel**. Scharnier op de rug (K2–K3). K0 valt naar voren. | H11.3, H11.6 |
+| N4 | Penseel: vast palet van 5 + gum, plus "Papier toevoegen". Hetzelfde in elk ontwerp. | H16.6 |
+| N5 | Bronfoto's in `img/` gelden voor chitsu, O3a, O4 en D7. | H11, H18 |
+| N6 | Chitsu A, B, C worden één familie **chitsu** met drie presets. | H11.7 |
+| N7 | D7 opnieuw gebouwd: vaste bovenplaten, middenklep, kappen schuiven ov = 10 over de klep. | H18.5 |
+| N8 | Veelhoekbak: n = 5–12, hoek "strook" standaard. Bovenkant geen, opgezet deksel of kraag + deksel. | H18.6 |
+| N9 | Aantal-velden hebben een eigen veldtype zonder "mm". | H22 |
+| N10 | Hoekmarge bij een hoek van 45° in linnen op platen: hm = 1,5 × t + 0,5. Geldt voor alle kast- en platenrij-bekleding. | H2.1, H11.7 |
+
+**Verschillen in plan 0.5 (besloten 26 nov 2026, zoals voorgesteld):**
+
+| # | Verschil | Besluit |
+| --- | --- | --- |
+| Q1 | Plan 0.5, hoofdstuk 7: "O5, lade 2 → 3 vakken, kopieer naar alle lades → 9 korte schotten". Met H11.2 geeft 3 vakken in één rij 2 korte schotten per lade (rijen 1 + 2: 1 doorlopend + 1 kort). 3 lades → 6, nooit 9. | Testwaarde: 3 vakken → **6 korte schotten**. |
+| Q2 | Plan 0.5, 2.3: "× 6 bij lade voor/achter". De frontplaat LF van O5 (tf = t, 3×) heeft dezelfde maat 158 × 40 als voor/achter LV (6×). HL3: elk uniek formaat één keer. | Eén tekening **× 9**; in de tabel één regel "lade voor/achter/front 158 × 40". |
+| Q3 | Foto's chitsu B en C (gemeten, met correctie voor perspectief): bij B ligt de naad dicht op ongeveer 0,44 : 0,56 (net als C dicht); in b1 en c1 is de E-plaat naast de grootste klep ongeveer 1,3 × zo breed als de andere. Plan 0.5 zegt B 0,5 : 0,5 en "de kleppen vormen één laag" (gelijke E). | B blijft **0,5 : 0,5**, beide E gelijk (N6). Foto wijkt af; na te meten in de atelierproef. |
+| Q4 | Plan 0.5, 8.1 (O3a): "buitenbak binnen = binnenbak buiten + 2p + c". De vroegere O3 rekent met de beklede buitenmaat van de romp; plan 0.5 definieert "Buiten" van de binnenbak als kartonmaat. | Zo uitgewerkt: binnenbak buiten = **kartonmaat** (letterlijk plan 0.5). Ruimte in de lengte na bekleden: c − 2p = 0,6, na afronden 0,7. |
+| Q5 | Plan 0.5, 8.7: de testwaarden van de wand (49,7) en de kraag (114,6; 47,5; 72,6; 119,4) zijn exacte maten op 0,1, niet op 0,5 (H1.1). | De testwaarden gelden voor de exacte maat. De stuklijst rondt af volgens H1.1 (wand 49,5; kraag ín: 47; kraaghoogte 72,5). |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.
@@ -822,7 +848,9 @@ A = Li × Wi; B = (Li + 2t) × (Hi + t), 2×; C = Wi × (Hi + t), 2×. Wanden st
 - Platen naar boven op 0,5 (ze liggen óm de inhoud).
 - **O2** (zonder klep), L × W = beklede buitenmaat bak: K1 = K3 = (Lo + 2uk) × (Wo + t + uk); K2 = (Lo + 2uk) × Ho.
 - **O3**, L × W = kartonbuitenmaat dekselbak: K1 = K3 = (L + 2uk) × (W + t + uk); K2 = (L + 2uk) × (Hd + t).
+- **O3a** (vanaf 0.5, N2), L × W = kartonbuitenmaat buitenbak: K1 = K3 = (L + 2uk) × (W + t + uk); K2 = (L + 2uk) × (Ho buitenbak + 0,5), Ho = bekleed buiten (H11.1). Binnenbak op K1, buitenbak op K3, beide met de open kant tegen de rug; uk aan 3 kanten.
 - **O4**, L × W = kartonbuitenmaat romp: K1 = K3 = (L + 2uk) × (W + 2p + 2t); K2 = (L + 2uk) × Hr; K0 = (L + 2uk) × (2t + Hk); K4 = (L + 2uk) × (Hr − K0 − 0,5).
+- **O4 L-deksel (vanaf 0.5, N3):** K3 en K4 zijn één rigide groep. K4 staat onder de voorrand van K3, verlijmd; binnen een linnen hoekversterking 2 × 15 breed, lengte plaatlengte − 4. Op het buitenlinnen is de afstand K3–K4 gelijk aan t (de rand van K3), niet g. Scharnier deksel: op de rug (K2–K3). Scharnier voorklep: K1–K0. KB: deksel vrij van 0 tot ten minste 180°, K0 van 0 tot 90° (plat op tafel). Sluiting blijft: pen aan K4, lus op K0.
 - Spleet tussen platen g = t + 1. Linnen in één stuk, omslag 15 (H2.1).
 - **Overslaande platen:** een plaat die later sluit, ligt over de rand van de vorige laag. Elke volgende wand is één t hoger; de buitenste klep is één t breder. De app leidt dit af uit het aantal lagen.
 
@@ -853,9 +881,11 @@ Vak (karton) B × H × D, bekleed met p.
 | Template | Kern van de regel | Testwaarden (standaard) |
 | --- | --- | --- |
 | O1 vakkenbak | bak + schotten | 225 × 150 × 35 → buiten 229 × 154 × 37; hs = 33,5; lang schot 224,5 × 33,5; kort schot 73,5 × 33,5 (4×) |
+| O1 met deksel (vanaf 0.5) | schakelaar "Heeft deksel" (standaard uit): opgezet deksel over de bak. F = karton bak buiten + 2p + s, s = 1,0 totaal, naar boven op 0,5. G = (F-lengte + 2t) × hd, 2×; H = F-breedte × hd, 2×. hd = max(15, 0,35 × Ho), naar boven op 1; vast te zetten. Vlakken deksel.buiten, deksel.binnen | 225 × 150 × 35 → F 230,5 × 155,5; G 234,5 × 15; H 155,5 × 15 |
+| O3a clamshell (vanaf 0.5, N2) | inhoud L × W × T; ruimte Li = L + 2, Wi = W + 1, Ti = T + 1. Binnenbak (3 wanden, open aan de rug): bodem Li × Wi; kop/voet Wi × (Ti + t), 2×; voorwand (Li + 2t) × (Ti + t); buiten (karton) (Li + 2t) × (Wi + t) × (Ti + t). Buitenbak binnen = binnenbak buiten (karton, Q4) + 2p + c in lengte en breedte, hoogte = binnenbak hoogte + p + 0,5; naar boven op 0,5. Zelfde opbouw met 3 wanden. Kast H11.3 | 210 × 148 × 20 → binnenbak 216 × 151 × 23 (bodem 212 × 149; kop/voet 149 × 23; voorwand 216 × 23); buitenbak binnen 217,5 × 152,5 × 24, buiten 221,5 × 154,5 × 26 (bodem 217,5 × 152,5; kop/voet 152,5 × 26; voorwand 221,5 × 26); K1 = K3 = 227,5 × 159,5; K2 = 227,5 × 27; doos 227,5 × 159,5 × 31 |
 | O2 scharnierdoos | bak op kast | bak 135 × 92,5 × 24; K1 = K3 = 145,5 × 102; K2 = 145,5 × 26,5; doos 145,5 × 102 × 30,5 |
-| O3 clamshell | romp op K1; dekselbak met 3 wanden (open aan de rugkant) op K3 valt over de romp tot op K1. Dekselbak binnen = romp buiten (bekleed) + 2p + c, naar boven; Hd = Hr + 0,5. G = (L + 2t) × (Hd + t); H = W × (Hd + t), 2× | Li 210, Wi 144,5, Hk 45, Hb 45,5 → dekselbak 216 × 150,5 × 95; G 220 × 97; H 150,5 × 97 (2×); K1 = K3 = 226 × 157,5; K2 = 226 × 97; doos 226 × 157,5 × 101 |
-| O4 kabinet | romp + kast: K0 onderklep (scharnier aan K1), K4 bovenklep (scharnier aan K3); naad op de tussenbodem | Li 170, Wi 130, Hk 45, Hb 80 → K1 = K3 = 180 × 138,5; K2 = 180 × 129; K0 = 180 × 49; K4 = 180 × 79,5; lade zonder frontplaat, r = 4 → 168 × 43, bodem 164 × 122; doos 180 × 138,5 × 133 |
+| O3b clamshell met lade (tot 0.4: O3) | romp op K1; dekselbak met 3 wanden (open aan de rugkant) op K3 valt over de romp tot op K1. Dekselbak binnen = romp buiten (bekleed) + 2p + c, naar boven; Hd = Hr + 0,5. G = (L + 2t) × (Hd + t); H = W × (Hd + t), 2× | Li 210, Wi 144,5, Hk 45, Hb 45,5 → dekselbak 216 × 150,5 × 95; G 220 × 97; H 150,5 × 97 (2×); K1 = K3 = 226 × 157,5; K2 = 226 × 97; doos 226 × 157,5 × 101 |
+| O4 kabinet | romp + kast: K0 onderklep (scharnier aan K1), K3 + K4 L-deksel (scharnier op de rug, vanaf 0.5; tot 0.4: K4 scharnier aan K3); naad op de tussenbodem | Li 170, Wi 130, Hk 45, Hb 80 → K1 = K3 = 180 × 138,5; K2 = 180 × 129; K0 = 180 × 49; K4 = 180 × 79,5; lade zonder frontplaat, r = 4 → 168 × 43, bodem 164 × 122; doos 180 × 138,5 × 133 |
 | O5 ladekast | zijwanden Z over de volle hoogte; bodem, legplanken en top P tussen de zijwanden; achterwand R achter alles. Z = D × (nHk + (n + 1)t); P = Bi × D, (n + 1)×; R = (Bi + 2t) × Z-hoogte | Bi 160, D 125, n 3, Hk 42 → Z 125 × 134 (2×); P 160 × 125 (4×); R 164 × 134; lade 158 × 40, bodem 154 × 117 (3×); kast 164 × 127 × 134 |
 
 Presets: O1 "pennenbak" (120 × 46 × 72, 1 schot op 78), O2 "speelkaarten" (2 vakken 66 × 92), chitsu "3 × A5 × 5".
@@ -871,6 +901,43 @@ Invoer: inhoud W × H × T (of aantal × dikte). Wc = W + 2, Hc = H + 2, Tc = T 
 | A | Kopse kanten open. P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht: (Wc + 2t) × Hc × S2. Linnen: (som + 4g + 2 × 15) × (lengte + 2 × 15) | 150 × 212 / 20 / 150 / 22 / 152; dicht 154 × 212 × 22; linnen 536 × 242 |
 | B | A + kopwanden E + stofkleppen F zonder bord. Lengte P1, S1, S2, P3 = Hc + 2t. E = Wc × (Tc + t). F = (Wc − 2) × 0,3Hc, naar boven (D4) | lengte 216; E 150 × 18; F 148 × 64; dicht 154 × 216 × 22 |
 | C | B met kopkleppen van bord die samen een volle laag vormen. S1 = Tc + 3t, S2 = Tc + 4t, E = Wc × (Tc + 2t), F1 = 0,37Hc naar beneden, F2 = Hc − F1 − 1 (breedte Wc − 2) | S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24 |
+
+De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met de presets A, B en C (standaard handboekbindmethode, bron: foto's `img/chitsua1–4`, `chitsub1–3`, `chitsuc1–3`).
+
+**Opbouw (alle presets):**
+
+| # | Regel |
+| --- | --- |
+| CH1 | Platen in een rij P1 – S1 – P2 – S2 – P3. S1 en S2 zijn de **dunne platen** (zijwanden). Met kopkleppen ook in de kolom F1 – E – P2 – E – F2. |
+| CH2 | **Buitenlinnen in één stuk** (met kopkleppen: kruisvorm in één stuk, H2.1). Spleet g tussen de platen, omslag 15. |
+| CH3 | **Hoeken 45°:** elke buitenhoek op 45° geknipt, met hoekmarge hm = 1,5 × t + 0,5 (N10). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2. |
+| CH4 | **Binnenlinnen** op elke dunne plaat (S1, S2, E): één strook over de plaat en beide spleten, 15 op de buurplaten. Breedte = S + 2g + 2 × 15, lengte = plaatlengte − 2. Dit is de verbinding en het scharnier. |
+| CH5 | **Sluiting** (S8): pennen aan P3, lussen op S1. Ná het buitenlinnen, vóór het binnenpapier. |
+| CH6 | **Binnenpapier** per plaat, plaat − 2 rondom, óver het binnenlinnen. Optie "Dunne platen in linnen laten": geen papier op S en E. |
+| CH7 | **Lagenregel:** elke laag die later sluit, ligt over de rand van de vorige. Volgorde F → P1 → P3. Elke volgende wand is één t hoger; P3 is één t breder. |
+
+**Presets en formules** (Wc = W + 2, Hc = H + 2, Tc = T + 1):
+
+| Preset | Kopkleppen | Maten |
+| --- | --- | --- |
+| A | geen | P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht (Wc + 2t) × Hc × S2 |
+| B | van bord, F1 : F2 = 0,5 : 0,5 (naad in het midden; Q3) | lengte Hc + 2t; S1 = Tc + 3t, S2 = Tc + 4t; E = Wc × (Tc + 2t), 2×; F1 = 0,5 Hc naar beneden op 0,5, F2 = Hc − F1 − 1, breedte Wc − 2 |
+| C | van bord, F1 : F2 = 0,37 : 0,63 | als B met F1 = 0,37 Hc |
+
+- F1 + F2 + 1 = Hc: de kleppen sluiten tegen elkaar en vormen één laag; beide E zijn gelijk (Q3).
+- Buitenlinnen A: (som platen + 4g + 2 × 15) × (lengte + 2 × 15). Kruis: rij als A met lengte Hc + 2t; kolom (Wc + 2 × 15) × (F1 + E + Hc + 2t + E + F2 + 4g + 2 × 15).
+- Vrije lengte lipje (S4) = S1 / 2 + t + 12.
+
+**Testwaarden (3 × A5 × 5: W 148, H 210, T 15, g = 3):**
+
+| Preset | Verwacht |
+| --- | --- |
+| A, t = 2 | platen 150 × 212 / 20 / 150 / 22 / 152; linnen 536 × 242; binnenlinnen S1 = 20 + 6 + 30 = 56 × 210, S2 = 58 × 210; hoekmarge 3,5 |
+| A, t = 3 | hoekmarge 5 |
+| B, t = 2 | lengte 216; S1 22, S2 24; E 150 × 20 (2×); F1 106, F2 105 (breedte 148); kruis in één stuk 540 × 509; binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×); dicht 154 × 216 × 24 |
+| C, t = 2 | als B met F1 78, F2 133 |
+
+**Migratie (plan 0.5, risico's):** een bestand van chitsu B (stofkleppen zonder bord) of C opent als preset B of C van de familie, met de melding "Chitsu {B/C} is herzien in 0.5: controleer de maten."
 
 **Melding:** Tc > 0,4 × Wc → "Inhoud te dik voor een chitsu. Kies O2 of O3."
 
@@ -940,6 +1007,16 @@ De schothoogte is een parameter per segment (standaard Hi − p − 1 of Hb − 
 
 Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5). Een vakdiagram met maten in de handleiding, bij de bouwstap "schotten plaatsen". De volgorde volgt H11.2.
 
+### 12.8 Lades bewerken (vanaf 0.5)
+
+| # | Regel |
+| --- | --- |
+| LD1 | Templates met lades: O3b, O4, O5, D2, D6 (de bakkentoren heeft dit al per laag). Elke lade is een segment "lade1" … "ladeN" (standaard 1 vak). |
+| LD2 | Klik op een lade in 3D of in de lijst = paneel **"Lade"**: hoogte (waar de template dat toelaat, O5: Hk per lade), lusje (plaats, H13 SG), papier (Alle lades / Per lade, K14), vakindeling (paneel "Vakken", H12.3). |
+| LD3 | Knop **"Kopieer naar alle lades"**: dezelfde vakindeling in elke lade. |
+| LD4 | Netto maat van het segment = lade binnen (karton) − 2p. Schothoogte in een lade = lade binnenhoogte − p − 1 (H11.2), naar beneden op 0,5. |
+| LD5 | Test (Q1): O5, lade 2 → 3 vakken, kopieer naar alle lades → 6 korte schotten in de stuklijst. |
+
 ## 13. Sluiting met pen en lus (vanaf 0.2)
 
 | # | Regel |
@@ -958,6 +1035,18 @@ Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5).
 Toepassing: O4: pen aan K4, lus op K0, 12 onder de naad, vrije lengte 24,5. Chitsu: pen aan P3, lus op S1, midden van S1; vrije lengte = S1 / 2 + t + 12 = 24 (A, B) of 25 (C).
 
 In de app is de sluiting een bouwsteen. In de handleiding staat stap S8 na "buitenbekleding" en vóór "binnenbekleding". In de stuklijst staan pen, lipje en lus.
+
+**Pen, lus en lusje in 3D (vanaf 0.5, regel SG):**
+
+| # | Regel |
+| --- | --- |
+| SG1 | 3D toont elke sluiting: pen (staaf 30 × 7 × 3, kleur been), lipje (band 8, linnen), lus (band 6, boog van pendikte + 1). Dicht: de pen zit in de lus. |
+| SG2 | Elk lusje van een lade is zichtbaar (band 6, vrije lengte 25). |
+| SG3 | **Verslepen:** hover toont een greep (bolletje). Slepen beweegt de sluiting alleen langs zijn rand (1 as). Stap 1 mm; Alt = 0,1. De camera staat stil tijdens het slepen. |
+| SG4 | **Symmetrie** standaard aan: de andere sluitingen spiegelen om het midden van de rand. Shift tijdens slepen = alleen deze sluiting. |
+| SG5 | Grenzen: ≥ 30 van het eind (S3); afstand tussen twee sluitingen ≥ 40. Lusje: binnen het front, ≥ 10 van de rand. |
+| SG6 | Na loslaten: plaats "vastgezet" (slotje) in het paneel "Sluiting". Dubbelklik op de greep = terug naar automatisch (S3). |
+| SG7 | De plaatsen komen uit de kern (`sluiting.posities`, `lusjes`). Stuklijst, vrije lengte lipje (S4), 3D en handleiding (HL7) lezen dezelfde lijst. |
 
 ## 14. Effectieve stuklijst (vanaf 0.3)
 
@@ -1011,6 +1100,11 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | D4 | middenbak.buiten, schaal.buiten (buiten); middenbak.binnen, schaal.binnen (binnen); scharnier (kast, linnen) |
 | D6 | koker.buiten (buiten); lades (lade, K14) |
 | D7 | onderbak.buiten, kap.buiten, middenklep.buiten (buiten); onderbak.binnen, kap.binnen, middenklep.binnen (binnen); scharnier (kast, linnen) |
+| O1 met deksel (vanaf 0.5) | als O1, plus deksel.buiten (buiten) en deksel.binnen (binnen) |
+| O3a (vanaf 0.5) | binnenbak.buiten, buitenbak.buiten (buiten, wand-3); binnenbak.binnen, buitenbak.binnen (binnen); kast.buiten, kast.binnen (kast) |
+| chitsu (vanaf 0.5) | kast.buiten (kast, linnen in één stuk); binnenlinnen (kast, linnen, per dunne plaat); kast.binnen (binnen, per plaat; optie dunne platen in linnen) |
+| D7 (vanaf 0.5) | doos.buiten, bovenplaat, middenklep.buiten, kap.buiten (buiten); doos.binnen, middenklep.binnen, kap.binnen (binnen); scharnier (kast, linnen) |
+| veelhoekbak (vanaf 0.5) | bak.buiten (strook rondom), bak.bodem (polygoon), bak.binnen; deksel.buiten, deksel.binnen; kraag (bij kraag + deksel) |
 | vrije delen | vrij.V1 … (vrij, standaard geen bekleding) |
 
 "Schotten" bestaat alleen als de vakindeling schotten heeft. `zichtbaar = "nooit"` (bijv. de onderkant van een bak op K1) krijgt geen papier, tenzij de gebruiker dat kiest.
@@ -1093,6 +1187,20 @@ Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak �
 
 **Linnen op rol (vanaf 0.4, K15, vervangt G2 voor linnen):** een papiersoort linnen heeft standaard **rol** met een breedte (standaard 1000). De indeling legt alle delen op één baan van die breedte; de app geeft de benodigde lengte in cm, naar boven op 5 cm. Keuze **"vel"** met een eigen maat blijft mogelijk. Een bestaand bestand met linnen op vel 1000 × 700 blijft "vel". Testgeval: chitsu A, linnen rol 1000 → lengte in cm.
 
+### 16.6 Palet en penseel (vanaf 0.5, N4)
+
+| # | Regel |
+| --- | --- |
+| PS1 | Vast palet in elk ontwerp: **Sierpapier 1, Sierpapier 2, Sierpapier 3, Binnenpapier, Linnen**, plus **Gum** (geen bekleding). Knop "Papier toevoegen" maakt extra rollen (Sierpapier 4 …). |
+| PS2 | Elke rol is een papiersoort (naam, kleur, vellen of rol). De gebruiker kan naam en kleur veranderen. |
+| PS3 | Eén component `Palet.svelte` voor alle templates, ook kraagdoos en bakkentoren. Plaats: boven de 3D-weergave, altijd zichtbaar. |
+| PS4 | Klik op een rol = penseel aan. Klik op een vlak in 3D = het bekledingsvlak krijgt die rol. Hover toont de vlaknaam. Sneltoetsen 1–5 = rollen, 0 = gum, Esc = penseel uit. |
+| PS5 | Het penseel werkt ook in de lijst "Toewijzen" en op de uitslagen. |
+| PS6 | Scharnieren zijn altijd linnen (F3). Het penseel verandert ze niet. |
+| PS7 | **Migratie:** "Sierpapier" → Sierpapier 1, "Binnenpapier" → Binnenpapier, soort linnen → Linnen, andere soorten → extra rollen in de bestaande volgorde. Kleuren blijven gelijk. Test: elk bestand van 0.4 opent met dezelfde kleuren. |
+
+De standaardtoewijzing (16.2) gebruikt Sierpapier 1 waar "Sierpapier" staat.
+
 ## 17. Bakkentoren (vanaf 0.4)
 
 Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. Presets: "D1 draaitoren" en "D5 deksel met vouwwand".
@@ -1132,7 +1240,8 @@ Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. P
 - Bak = bouwsteen bak (H11.1) met Li = Ab − 2t − 2p, Wi = Db − 2t − 2p, Hi = hb − t − p. De bak staat in de hoek van zijn helft, tegen de binnenkant van beide wanden.
 - Wanden per helft: lange wand Sx × H en korte wand (Sy − 2t) × H (L3).
 - Bodem- en daldriehoek (dak, per helft): polygoon binnen de wanden van de helft. De rechte hoek ligt in de binnenhoek van de helft; de schuine zijde ligt j/2 terug van de diagonaal. In de stuklijst: driehoek met de omvattende rechthoek, naar beneden op 0,5.
-- Deksel (D5): dekselbak binnen = (Sx + 1,5) × (Sy + 1,5); dekselhoogte hd = 0,45 × H, naar beneden op 1. Dekselbak = bouwsteen bak met Hi = hd.
+- Deksel (D5): dekselbak binnen = (Sx + sd) × (Sy + sd), speling sd standaard 1,5 (veld, vanaf 0.5); dekselhoogte hd = 0,45 × H, naar beneden op 1, afgeleid en vast te zetten (veld, vanaf 0.5). Dekselbak = bouwsteen bak met Hi = hd.
+- Grens (vanaf 0.5): hd ≤ H (de app zet hd op H). Waarschuwing bij hd < 15: "Deksel lager dan 15 mm." Het veld "aantal bakken" is een aantal-veld (H22).
 - **Waarschuwing (K3, M1):** binnenhoogte hb − t < 20 → "Bak te laag. Kies minder lagen of maak de toren hoger."
 - n buiten 2–12 → de app zet n op de grens.
 
@@ -1265,6 +1374,45 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 
 **Bekleding:** onderbak.buiten (bak-buiten), kap.buiten (vrij-plaat met uitsparing, BK4), middenklep.buiten, onderbak.binnen, kap.binnen, middenklep.binnen, scharnier.
 
+**Vanaf 0.5 (N7) vervangt de volgende opbouw de tekst hierboven** (bron: foto `img/box7.jpg`):
+
+- **Binnendoos:** bodem, 4 wanden en bovenaan twee **vaste bovenplaten** aan de uiteinden. In het midden een **middenklep**, gelijk met de vaste platen, scharnier aan de achterrand (linnen). Lintje (trekker) aan de voorrand.
+- **Kopkappen (2×):** een koker met één dicht eind (boven, onder, voor, achter, kopse kant). Binnenmaat = doos buiten + 2p + 1, naar boven op 0,5. De kap schuift over het eind van de doos. Kap = bouwsteen bak (liggend): bodem = kopse kant, binnenhoogte e − t.
+- **Slot:** dicht schuiven de kappen ov = 10 over de randen van de middenklep; dan kan de klep niet open. Schuif de kappen ≥ ov naar buiten (of eraf): de klep is vrij.
+- **Uitsparing:** halve cirkel (straal ru) in de bovenkant van elke kap, aan de binnenrand (M7). Optioneel, standaard aan.
+- **Invoer:** doos binnen Li × Wi × Hi = 220 × 110 × 50; e = 70 (kaplengte buiten); ov = 10; ru = 25; j = 1.
+- **Formules** (t = 2): Lo = Li + 2t, Wo = Wi + 2t, Ho = Hi + 2t (bodem en bovenplaten). Lengte middenklep Lm = Lo − 2(e − t) + 2·ov. Vaste bovenplaat = (Lo − Lm)/2 − j/2, 2×, breedte Wo. Middenklep Lm × Wo. Bodem Li × Wi; lange wand Lo × (Hi + t), 2×; korte wand Wi × (Hi + t), 2× (H1: wanden om de bodem; de bovenplaten liggen op de wanden).
+- Kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1), naar boven op 0,5; diepte e − t.
+- Scharnier middenklep: linnen (Lm − 4) × (2 × 15 + j).
+- **Testgeval:** doos binnen 220 × 110 × 50, e = 70, ov = 10 → Lo 224; Lm 108; vaste plaat 57,5 (2×).
+- **3D:** schuif "kappen" (0 = dicht, ov + 5 = vrij), daarna schuif "klep" 0–110°. **KB:** de klep botst bij kappen dicht en is vrij bij kappen open (≥ ov).
+- **Bekleding:** doos.buiten (bak-buiten zonder de bovenkant), bovenplaat (vrij-plaat), middenklep.buiten, middenklep.binnen, doos.binnen (binnen-kruis), kap.buiten (bak-buiten met uitsparing, BK4), kap.binnen, scharnier (linnen).
+
+### 18.6 Veelhoekbak (vanaf 0.5, N8)
+
+**Invoer:** aantal zijden n (5–12, standaard 8), W binnen over de vlakken, Hi. Bovenkant: **geen**, **opgezet deksel** of **kraag + deksel**. Hoekmethode: **strook** (standaard), **verstek**, **V-groef**.
+
+| # | Regel |
+| --- | --- |
+| VH1 | Zijde binnen a = W · tan(180°/n). Bodem: regelmatige n-hoek, W over de vlakken (polygoonplaat, X1). |
+| VH2 | **Strook:** wanden a × (Hi + t), n×, om de bodem, rechte kanten; spleet aan de buitenhoek g = 2t · tan(180°/n); een strook (linnen of papier) over elke buitenhoek. |
+| VH3 | **Verstek:** elke kant 180°/n schuin; wand buiten ao × (Hi + t), binnen a; geen spleet. |
+| VH4 | **V-groef:** één strook bord, lengte n · ao, V-groeven van 360°/n vanaf de binnenkant, 0,3 bord heel; één naad. |
+| VH5 | Buitenzijde ao = (W + 2t) · tan(180°/n). |
+| VH6 | **Opgezet deksel:** binnen over de vlakken Wd = W + 2t + 2p + s (s = 1,0), naar boven op 0,5; hd = max(15, 0,35 × Ho), naar boven op 1 (zoals O1 met deksel). Dekselwanden met dezelfde hoekmethode. |
+| VH7 | **Kraag + deksel** (H1, H4 toegepast op de n-hoek): Wb = W − 2p. Kraag: n stroken (zelfde hoekmethode), dikte k = t + 2p. Kraag binnen Wk = Wb − 2k − sk (sk = 0,2); zijde ak = Wk · tan(180°/n); hoogte Hi + u − db. Kraag buiten = Wk + 2k. Dekselplaat over de vlakken = kraag buiten + s + 4p (A3, s = 0,5), naar boven op 0,5; dekselwanden om de plaat, hd = u + 1 + t. Kraag en deksel krijgen "meet na" (A10). |
+| VH8 | **Bekleding:** strook rondom (lengte n · ao + 15); V-inkepingen van 45° boven en onder bij elke hoek; bodem en dekselplaat als polygoon met omslag en inkeping op de bissectrice tot t van het hoekpunt (BK4). |
+| VH9 | Afronden (Q5): de rekenkern rekent exact; de stuklijst rondt af volgens H1.1 (wand: dichtstbijzijnde 0,5; kraag: naar beneden; deksel: naar boven). |
+
+**Testwaarden** (exacte maten, Q5):
+
+| # | Invoer | Verwacht |
+| --- | --- | --- |
+| VH-a | n = 8, W = 120, Hi = 60, t = 2, strook | a = 49,7 (exact 49,706); g = 1,66; wand 49,7 × 62 (8×); buitenzijde 51,36; strook buiten 425,9 lang; opgezet deksel binnen 125,5 |
+| VH-b | VH-a met kraag: u = 15, p = 0,2, db = 2,4 | Wk = 114,6; ak = 47,5; kraaghoogte 72,6; kraag buiten 119,4; dekselplaat 121 |
+| VH-c | VH-a, verstek | wand binnen 49,7, buiten 51,36, kant 22,5° |
+| VH-d | n = 5 en n = 12 | rekenen zonder fout |
+
 ## 19. Deellijn (vanaf 0.4)
 
 ### 19.1 Begrip
@@ -1311,3 +1459,59 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 | DL-c | a = 57, b = 57 | hoek 0° → DL1 |
 | DL-d | D2: S = 84, P_L = 0, P_R = 168 (grondvlak 168 × 129, L2) | beide deuren vrij tot 110° |
 | DL-e | bakkentoren met dak, D1-maten | daldriehoek per helft is een polygoon met 3 punten; naad j = 1 langs de diagonaal |
+
+## 20. Handleiding (vanaf 0.5)
+
+Norm: de PDF "Doosje met kraag" (export van de kraagdoos, N1).
+
+### 20.1 Regels
+
+| # | Regel |
+| --- | --- |
+| HL1 | **Eén generator.** Alle templates gebruiken de route van de kraagdoos (`teken/handleiding.ts`). `templatehandleiding.ts` vervalt. De bakkentoren behoudt zijn PDF van 0.4. |
+| HL2 | **Voorblad:** isometrie dicht en open, buitenmaat, stuklijst karton, papier per paletrol, linnen (rol of vel), overige materialen (pennen, lint, lusjes). |
+| HL3 | **Snijoverzicht grijsbord** (pagina 2): elk uniek formaat één keer getekend, alle delen op dezelfde schaal. Label: code en maat in het deel. Bij aantal > 1: groot "× n" naast het deel. Naast de tekening een tabel: code, naam, maat, aantal, dikte, looprichting. Delen met dezelfde maat en dikte (ook uit verschillende bouwstenen) zijn één regel (Q2). Polygonen tonen hun vorm. |
+| HL4 | **Bouwstap = eigen tekening.** Elke stap toont het werkstuk in de toestand van die stap. Nieuwe delen in de accentkleur, eerdere delen grijs, lijmvlakken gearceerd. Alleen de laatste stap toont het eindresultaat. |
+| HL5 | **Bekleedstap per bekledingsvlak.** Tekening met het vlak in de kleur van zijn paletrol; naam van het papier en de P-code van de uitslag; volgorde bodem → wanden → flappen → omslag; detailinzetten zoals stap 5 van de kraagdoos (a. plooi, b. omslag, c. over de flap). |
+| HL6 | **Scharnierstap.** Elk linnen scharnier (buiten en binnen) staat in een stap met tekening, stripmaat en plaats (uit `scharnieren`, H21, SZ6). |
+| HL7 | **Sluiting en lusje.** Eigen stap met inzet: sneden, lus, lipje, pen, maten langs de rand (uit S3 of de versleepte plaats, SG7). Lusje van een lade: gleuf in het front, uiteinden binnen verlijmd (LT4). |
+| HL8 | **Herhaalde bouwstenen** (n lades, n bakken): de stappen één keer, met "× n" en een tabel met de verschillen. |
+| HL9 | **Dekkingstest.** Elk kartondeel komt in ten minste één bouwstap. Elk bekledingsvlak met papier staat in precies één bekleedstap. Elk scharnier, elke sluiting en elk lusje staat in een stap. Geen stap toont alleen het eindresultaat, behalve "Klaar". De test noemt elk ontbrekend item. |
+| HL10 | **Volgorde in de PDF:** voorblad → snijoverzicht → bouw- en bekleedstappen → aftekentekeningen grijsbord → papier → linnen → print 1:1. |
+
+### 20.2 Stappenbibliotheek per bouwsteen
+
+Elke bouwsteen levert zijn stappen met tekening. Een template zet ze in volgorde (H15.4).
+
+| Bouwsteen | Stappen |
+| --- | --- |
+| bak | karton snijden → karkas lijmen → linnen in de binnenhoeken → schuren → buiten bekleden → binnen bekleden |
+| schotten | bekleden → (kruis: inkepen) → plaatsen, met vakdiagram |
+| kast / platenrij | platen op linnen → hoeken 45° → omslag → binnenscharnieren → sluiting → binnenpapier |
+| romp | als bak, plus tussenbodem en voorwand boven |
+| lade | karkas → buiten → binnen → front → gleuf + lusje → passen + stopstrook |
+| deksel | karkas → buiten → binnen → passen |
+| sluiting | HL7 |
+
+### 20.3 Tests
+
+- Snapshot van het snijoverzicht voor O5 (3 lades): één tekening per uniek formaat, "× 9" bij lade voor/achter/front 158 × 40 (Q2).
+- HL9 groen voor alle templates behalve de bakkentoren.
+- Chitsu A: de stappen tonen de platen op het linnen, de hoeken van 45°, het binnenlinnen op S1 en S2, de pen met lipje en de lus.
+
+## 21. Scharnieren tonen (vanaf 0.5, regel SZ)
+
+| # | Regel |
+| --- | --- |
+| SZ1 | Schakelaar **"Scharnieren"** in de werkbalk van de 3D-weergave (icoon + sneltoets S). |
+| SZ2 | Aan: het grijsbord wordt 35 % doorzichtig. Elk linnen scharnier wordt een vlakke strook in een vaste accentkleur. Buitenscharnier = vol; binnenscharnier = gearceerd. De draaias is een stippellijn. |
+| SZ3 | Hover op een strook: "Binnenscharnier S1–P2 · linnen 36 × 210". Klik: de strook licht op en de lijst toont de bekleedstap. |
+| SZ4 | Een legenda rechtsonder (buiten / binnen / as). |
+| SZ5 | Knop "Half open" naast de schakelaar: zet de schuif open – dicht op 45°, zodat de scharnieren te zien zijn. |
+| SZ6 | De stroken komen uit de kern (`scharnieren: Scharnier[]` in `TemplateResultaat`: platen, as, zijde, maat). Dezelfde lijst geeft de stuklijst (linnen) en HL6. Elke spleet tussen twee platen heeft een scharnier; het linnen van de binnenscharnieren in de stuklijst is de som van de stroken. |
+
+## 22. Aantal-velden (vanaf 0.5, N9)
+
+- Een invulveld heeft een soort: maat, aantal of hoek. Een aantal is een heel getal met knoppen − / + en een eenheid als woord ("bakken", "lades", "vakken", "zijden"); nooit "mm".
+- Aantal-velden staan in een eigen groep "Aantal", boven de maten.
+- Test: geen aantal-veld toont "mm" (Playwright, alle templates).
