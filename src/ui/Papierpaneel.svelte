@@ -140,7 +140,17 @@
             </select>
             <button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>
           </div>
-          {#if p.vellen.length === 0}
+          {#if p.soort === "linnen"}
+            <!-- K15: linnen op rol (breedte; de app geeft de lengte) of op vel met een eigen maat -->
+            <div class="vel" data-testid={`rol-${p.id}`}>
+              <label><input type="radio" name={`rol-${p.id}`} checked={p.rol !== undefined} onchange={() => { p.rol = 1000; p.vellen = []; }} /> {t("papier.rol")}</label>
+              <label><input type="radio" name={`rol-${p.id}`} checked={p.rol === undefined} onchange={() => { delete p.rol; }} /> {t("papier.vel")}</label>
+              {#if p.rol !== undefined}
+                <Getalveld id={`${p.id}-rol`} label={t("papier.rolBreedte")} waarde={p.rol} onwijzig={(w) => w !== undefined && (p.rol = w)} />
+              {/if}
+            </div>
+          {/if}
+          {#if p.vellen.length === 0 && p.rol === undefined}
             <p class="geen">{t("papier.vel")}: {t("papier.geenMaat")}</p>
           {/if}
           {#each p.vellen as v, i (i)}
@@ -163,7 +173,9 @@
               <button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>
             </div>
           {/each}
-          <button class="klein" onclick={() => velToevoegen(p)}>{t("papier.velToevoegen")}</button>
+          {#if p.rol === undefined}
+            <button class="klein" onclick={() => velToevoegen(p)}>{t("papier.velToevoegen")}</button>
+          {/if}
         </div>
       {/each}
     </div>

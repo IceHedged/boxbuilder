@@ -21,7 +21,9 @@
           <td><span class="stip" style:background={r.papier.kleur}></span>{r.papier.naam}{#if r.papier.soort === "linnen"} <span class="soort">({t("papier.soortLinnen")})</span>{/if}</td>
           <td class="getal">{vul(t("stuklijst.oppervlak"), { cm2: g(oppervlak(r)) })}</td>
           <td class="getal">
-            {#if r.status === "geen-maat"}
+            {#if r.rol}
+              {vul(t("stuklijst.rol"), { b: g(r.rol.breedte), cm: g(r.rol.lengteCm) })}
+            {:else if r.status === "geen-maat"}
               {r.minimaleVelmaat ? vul(t("stuklijst.minVel"), { b: g(r.minimaleVelmaat.breedte), h: g(r.minimaleVelmaat.hoogte) }) : ""}
             {:else}
               {vul(t("stuklijst.vellen"), { n: String(r.vellen.length) })}

@@ -51,8 +51,9 @@ export function maakTemplateHandleiding(
       kleur: x.papier.kleur,
       linnen: x.papier.soort === "linnen",
       oppervlak: Math.ceil(x.keuzes.reduce((s, k) => s + k.optie.delen.reduce((a, d) => a + d.b * d.h, 0), 0) / 100),
-      vellen:
-        x.status === "geen-maat"
+      vellen: x.rol
+        ? tk.t("stuklijst.rol", { b: tk.g(x.rol.breedte), cm: tk.g(x.rol.lengteCm) })
+        : x.status === "geen-maat"
           ? x.minimaleVelmaat
             ? tk.t("stuklijst.minVel", { b: tk.g(x.minimaleVelmaat.breedte), h: tk.g(x.minimaleVelmaat.hoogte) })
             : ""

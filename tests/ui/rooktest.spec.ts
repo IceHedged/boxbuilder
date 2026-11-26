@@ -227,3 +227,15 @@ test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen na
   await page.mouse.up();
   await expect(paneel.locator("#dl-b")).toHaveValue("57");
 });
+
+test("papier (X10, K14): O5 \"Per lade\" geeft elke lade een eigen regel; \"Alle lades\" terug", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="o5"][data-preset=""]').click();
+  const toewijzing = page.getByTestId("toewijzing");
+  await expect(toewijzing.locator('li[data-vlak="lade.buiten"]')).toHaveCount(1);
+  await toewijzing.getByTestId("per-lade").click();
+  await expect(toewijzing.locator('li[data-vlak^="lade"]')).toHaveCount(9);
+  await expect(toewijzing.locator('li[data-vlak="lade3.front"]')).toBeVisible();
+  await toewijzing.getByTestId("per-lade").click();
+  await expect(toewijzing.locator('li[data-vlak^="lade"]')).toHaveCount(3);
+});

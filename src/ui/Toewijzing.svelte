@@ -6,7 +6,7 @@
   import type { Sleutel } from "../i18n";
   import type { Bekledingslaag } from "../kern/ontwerp";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
-  import { laagVoor, pasSjabloonToe, sjablonenVoor, wijsToe, type Sjabloon } from "../kern/bekleding/toewijzing";
+  import { aantalLades, alleLades, laagVoor, pasSjabloonToe, perLade, sjablonenVoor, wijsToe, type Sjabloon } from "../kern/bekleding/toewijzing";
   import { VLAKGROEPEN, type Bekledingsvlak } from "../kern/bekleding/vlakken";
   import type { Papierstatus } from "../kern/papier";
   import { vlakNaam } from "./namen";
@@ -49,6 +49,12 @@
     staat.ontwerp = pasSjabloonToe($state.snapshot(staat.ontwerp) as typeof o, s);
   }
 
+  // K14: "Per lade" / "Alle lades"
+  function wisselLades() {
+    const huidig = $state.snapshot(staat.ontwerp) as typeof o;
+    staat.ontwerp = huidig.ladesApart ? alleLades(huidig) : perLade(huidig);
+  }
+
   const groepen = $derived(VLAKGROEPEN.map((g) => ({ groep: g, vlakken: vlakken.filter((v) => v.groep === g) })).filter((g) => g.vlakken.length > 0));
   const methodeKeuze = (v: Bekledingsvlak) => v.type === "bak-buiten" || v.type === "bak-buiten-zonder-bodem" || v.type === "deksel-buiten";
 </script>
@@ -73,7 +79,12 @@
   </div>
 
   {#each groepen as g (g.groep)}
-    <h3>{t(`vlakgroep.${g.groep}` as Sleutel)}</h3>
+    <h3>{t(`vlakgroep.${g.groep}` as Sleutel)}
+      {#if g.groep === "lade" && (o.ladesApart || aantalLades(vlakken) > 1)}
+        <!-- K14: standaard "Alle lades"; "Per lade" geeft elke lade een eigen toewijzing -->
+        <button class="lades" data-testid="per-lade" onclick={wisselLades}>{o.ladesApart ? t("papier.alleLades") : t("papier.perLade")}</button>
+      {/if}
+    </h3>
     <ul>
       {#each g.vlakken as v (v.id)}
         {@const laag = laagVoor(o, v.id)}
@@ -202,5 +213,12 @@
   .meer {
     color: #6b6358;
     margin: 0;
+  }
+  .lades {
+    margin-left: 0.5rem;
+    font-size: 0.7rem;
+    padding: 0.05rem 0.4rem;
+    text-transform: none;
+    letter-spacing: 0;
   }
 </style>

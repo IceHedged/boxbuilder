@@ -154,6 +154,8 @@ export interface Papiersoort {
   vellen: Vel[];
   /** F3: linnen is een papiersoort (dikte l, vel = baan). Ontbreekt = papier (H16.3). */
   soort?: "papier" | "linnen";
+  /** K15: linnen op rol: de breedte in mm (standaard 1000); de app geeft de lengte. Ontbreekt = vel. */
+  rol?: number;
 }
 
 // H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.
@@ -186,6 +188,8 @@ export interface Ontwerp {
   wijzigingslog?: Wijziging[];
   /** B5: alleen uitzonderingen en vrije delen. */
   onderdelen?: Record<string, Onderdeel>;
+  /** K14: elke lade een eigen toewijzing ("Per lade"); ontbreekt = "Alle lades". */
+  ladesApart?: boolean;
 }
 
 /** Waarde van een parameter; de standaard als hij ontbreekt. */

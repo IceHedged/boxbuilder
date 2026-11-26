@@ -65,6 +65,8 @@ const ontwerpSchema = z.object({
         kleur: z.string(),
         // H16.1, F3
         soort: z.enum(["papier", "linnen"]).optional(),
+        // K15: linnen op rol (breedte)
+        rol: positief.optional(),
         vellen: z.array(
           z.object({
             breedte: positief,
@@ -76,6 +78,8 @@ const ontwerpSchema = z.object({
       }),
     )
     .optional(),
+  // K14: "Per lade"
+  ladesApart: z.boolean().optional(),
   bekleding: z
     .array(
       z.object({

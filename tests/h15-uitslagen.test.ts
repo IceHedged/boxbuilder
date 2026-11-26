@@ -108,22 +108,31 @@ describe("H15.3: nieuwe vlaktypen", () => {
   });
 });
 
-describe("H15.6, F5: uitzonderingen en bekleding", () => {
+describe("H15.6, K13 (vervangt F5): uitzonderingen en bekleding", () => {
   const vlakW = (onderdeel: string, zijde: string, as: "x" | "y" | "z", verschuiving: number): Wijziging => ({ onderdeel, vlak: zijde, as, verschuiving, tijdstip: "2026-11-26T12:00:00Z" });
   function o1MetUitzondering(): Ontwerp {
     const o = { ...nieuwOntwerpVan("o1", "nl"), modus: "vrij" as const, wijzigingslog: [vlakW("B2", "rechts", "x", 5)] };
     return pasToe(o, vertaalOntwerp(o), { 0: "uitzondering" });
   }
 
-  it("kruis rekent met de grootste maat van het vlak, met een melding", () => {
+  const metMethode = (o: Ontwerp, methode: "kruis" | "strook"): Ontwerp => ({ ...o, bekleding: (o.bekleding ?? []).map((b) => (b.vlakken === "bak.buiten" ? { ...b, methode } : b)) });
+
+  it("K13: O1 met kruis, één wand 5 hoger als uitzondering → stuk per stuk, met een melding", () => {
     const r = opties(o1MetUitzondering(), "bak.buiten");
+    expect(r.opties[0]!.methode).toBe("stuk");
+    expect(r.opties.every((x) => x.methode === "stuk")).toBe(true);
+    expect(r.meldingen).toEqual([{ code: "methode-stuk-uitzondering", waarden: { deel: "B2" } }]);
+  });
+
+  it("K13: terug naar kruis → de grootste maat van het vlak, met de oude melding (F5)", () => {
+    const r = opties(metMethode(o1MetUitzondering(), "kruis"), "bak.buiten");
     expect(r.opties[0]!.methode).toBe("kruis");
     expect(maat(r.opties[0]!.delen[0]!)).toEqual([342, 262]);
     expect(r.meldingen).toEqual([{ code: "bekleding-grootste-maat", waarden: { deel: "B2" } }]);
   });
 
-  it("strook rondom rekent met de eigen maat van elke wand", () => {
-    const r = opties(o1MetUitzondering(), "bak.buiten");
+  it("strook rondom (gekozen) rekent met de eigen maat van elke wand", () => {
+    const r = opties(metMethode(o1MetUitzondering(), "strook"), "bak.buiten");
     const strook = r.opties.find((x) => x.methode === "strook")!.delen[0]!;
     // 5 + 229 (achter) + 154 + 234 (voor) + 154 + 2
     expect(strook.b).toBe(5 + 229 + 154 + 234 + 154 + 2);

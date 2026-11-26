@@ -27,7 +27,56 @@ export function vlakIdsVan(vlakken: string): string[] {
 
 /** H15.2: alle bekledingsvlakken van een ontwerp, met de vrije delen (vrij.V1 …). */
 export function alleVlakken(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Bekledingsvlak[] {
-  return [...r.bekleding, ...vrijeVlakken(ontwerp.onderdelen, r.blokken)];
+  const vlakken = ontwerp.ladesApart ? splitsLades(r.bekleding) : r.bekleding;
+  return [...vlakken, ...vrijeVlakken(ontwerp.onderdelen, r.blokken)];
+}
+
+/** K15: standaard breedte van een linnenrol. */
+export const ROL = 1000;
+
+/** K14: hoeveel lades hebben de lade-vlakken samen (1 als er geen of één lade is)? */
+export function aantalLades(vlakken: Bekledingsvlak[]): number {
+  return vlakken.find((v) => v.id === "lade.buiten")?.extra?.lades?.length ?? 1;
+}
+
+/**
+ * K14, "Per lade": elk lade-vlak met meer lades wordt per lade een eigen vlak (lade1.buiten … ladeN.front),
+ * met de blokzijden en de maat van die lade.
+ */
+export function splitsLades(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
+  return vlakken.flatMap((v) => {
+    const lades = v.extra?.lades;
+    if (v.groep !== "lade" || !lades || lades.length < 2) return [v];
+    const per = v.blokken.length / lades.length;
+    return lades.map((l, i) => ({
+      ...v,
+      id: v.id.replace(/^lade\./, `lade${i + 1}.`),
+      blokken: v.blokken.slice(i * per, (i + 1) * per),
+      extra: { ...v.extra, lades: [l], ...(v.extra?.front ? { front: { ...v.extra.front, aantal: 1 } } : {}) },
+    }));
+  });
+}
+
+/** K14: knop "Per lade": elke lade krijgt een eigen toewijzing, met eerst hetzelfde papier als "Alle lades". */
+export function perLade(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
+  const n = aantalLades(r.bekleding);
+  const bekleding = [...(ontwerp.bekleding ?? [])];
+  for (const soort of ["buiten", "binnen", "front"]) {
+    const oud = laagVoor(ontwerp, `lade.${soort}`);
+    for (let i = 1; i <= n; i++) bekleding.push({ ...(oud ?? { methode: "automatisch" as const, papier: null }), vlakken: `lade${i}.${soort}` });
+  }
+  return { ...ontwerp, ladesApart: true, bekleding };
+}
+
+/** K14: terug naar "Alle lades": het papier van lade 1 geldt voor alle lades. */
+export function alleLades(ontwerp: Ontwerp): Ontwerp {
+  const bekleding = (ontwerp.bekleding ?? []).filter((b) => !/^lade\d+\./.test(b.vlakken));
+  for (const soort of ["buiten", "binnen", "front"]) {
+    const eerste = laagVoor(ontwerp, `lade1.${soort}`);
+    if (eerste) bekleding.push({ ...eerste, vlakken: `lade.${soort}` });
+  }
+  const { ladesApart: _, ...rest } = ontwerp;
+  return { ...rest, bekleding };
 }
 
 /** De laag die nu voor een vlak geldt (de laatste die het vlak noemt), of undefined. */
@@ -53,8 +102,8 @@ function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
   if (v.id === "kast.buiten" || v.id === "scharnier") return "linnen";
   if (v.id === "kast.binnen") return "binnen";
-  if (v.id === "lade.front" || v.id === "lade.buiten") return "sier";
-  if (v.id === "lade.binnen") return "binnen";
+  if (/^lade\d*\.(front|buiten)$/.test(v.id)) return "sier";
+  if (/^lade\d*\.binnen$/.test(v.id)) return "binnen";
   if (v.groep === "buiten") return "sier";
   return "binnen";
 }
@@ -66,8 +115,8 @@ function soortMet(papiersoorten: Papiersoort[], r: "sier" | "binnen" | "linnen",
     const l = papiersoorten.find((p) => p.soort === "linnen");
     if (l) return l.id;
     const id = vrijeId(papiersoorten, "linnen");
-    // G2: linnen op banen van 1000 × 700 is de standaard bij het indelen; de baan zelf geeft de gebruiker op
-    papiersoorten.push({ id, naam: n.linnen, kleur: "#9c8f7a", vellen: [], soort: "linnen" });
+    // K15 (vervangt G2): nieuw linnen staat standaard op een rol van 1000 breed; de app geeft de lengte
+    papiersoorten.push({ id, naam: n.linnen, kleur: "#9c8f7a", vellen: [], soort: "linnen", rol: ROL });
     return id;
   }
   const papier = papiersoorten.filter((p) => (p.soort ?? "papier") === "papier");

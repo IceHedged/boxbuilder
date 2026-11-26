@@ -124,7 +124,16 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const u = metUitzonderingen(v, ctx);
       const lades = v.extra?.lades;
       if (!u && kraag) return { opties: optiesVoorLaag(kraag.laag, kraag.maten, instelling), meldingen };
-      if (u) meldingen.push({ code: "bekleding-grootste-maat", waarden: { deel: u.delen.join(", ") } });
+      // K13 (vervangt F5): een uitzondering zet de automatische keuze (kruis, band) op stuk per stuk, met
+      // een melding; kiest de gebruiker zelf kruis of band, dan geldt de grootste maat (oude F5)
+      let methode = instelling.methode;
+      const vrijeKeuze = methode === "automatisch" && v.randen.onder !== "verborgen" && !v.openingen?.length;
+      if (u && vrijeKeuze) {
+        methode = "stuk";
+        meldingen.push({ code: "methode-stuk-uitzondering", waarden: { deel: u.delen.join(", ") } });
+      } else if (u && (methode === "kruis" || methode === "band" || methode === "automatisch")) {
+        meldingen.push({ code: "bekleding-grootste-maat", waarden: { deel: u.delen.join(", ") } });
+      }
       const deksel = v.type === "deksel-buiten" && kraag;
       const oV = deksel ? omslagDeksel(kraag.maten) : o;
       const invoer = {
@@ -133,7 +142,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         oMin: deksel ? oV : Math.min(oV, O_MINIMUM),
         f,
         fMin: Math.min(f, F_MINIMUM),
-        methode: instelling.methode,
+        methode,
         ...(u ? { wanden: u.wanden } : {}),
         ...(v.randen.onder === "verborgen" ? { onder: "verborgen" as const } : {}),
         ...(v.openingen?.length ? { openingen: v.openingen } : {}),
@@ -244,7 +253,9 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
   const ctx = contextVan(ontwerp, blokken, papier("lade.front") !== papier("lade.buiten"));
   return vlakken.map((v) => {
     const l = laag(v.id);
-    const r = optiesVoorVlak(v, l ?? { methode: "automatisch" }, ctx);
+    // BK2, K14: het front vergelijkt met de buitenkant van dezelfde lade
+    const eigen = v.type === "lade-front" ? { ...ctx, anderFrontpapier: papier(v.id) !== papier(v.id.replace(/front$/, "buiten")) } : ctx;
+    const r = optiesVoorVlak(v, l ?? { methode: "automatisch" }, eigen);
     const gezien = new Set<string>();
     const opties = r.opties.filter((o) => !o.verlaagd && o.delen.length > 0 && !gezien.has(o.methode) && gezien.add(o.methode));
     return { vlak: v, papier: l?.papier ?? null, opties, meldingen: r.meldingen };

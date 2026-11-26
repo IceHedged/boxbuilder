@@ -618,5 +618,11 @@
   "tstap.kappenBouwen.uitleg": "Cover the caps (also the cut-out) and glue them on the walls at each end. Cover the middle flap with the front flap.",
   "resultaat.band": "Tape and ribbon",
   "band.lusje": "Pull loop (linen or ribbon)",
-  "band.lint": "Ribbon (closure)"
+  "band.lint": "Ribbon (closure)",
+  "papier.perLade": "Per drawer",
+  "papier.alleLades": "All drawers",
+  "papier.rol": "Roll",
+  "papier.rolBreedte": "Roll width",
+  "stuklijst.rol": "roll {b} mm: {cm} cm",
+  "melding.methode-stuk-uitzondering": "Method changed to piece by piece because of an exception on {deel}."
 }

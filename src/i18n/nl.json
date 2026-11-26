@@ -618,5 +618,11 @@
   "tstap.kappenBouwen.uitleg": "Bekleed de kappen (ook de uitsparing) en lijm ze op de wanden aan elk eind. Bekleed de middenklep met de voorklep.",
   "resultaat.band": "Band en lint",
   "band.lusje": "Lusje (linnen of lint)",
-  "band.lint": "Lint (sluiting)"
+  "band.lint": "Lint (sluiting)",
+  "papier.perLade": "Per lade",
+  "papier.alleLades": "Alle lades",
+  "papier.rol": "Rol",
+  "papier.rolBreedte": "Rolbreedte",
+  "stuklijst.rol": "rol {b} mm: {cm} cm",
+  "melding.methode-stuk-uitzondering": "Methode veranderd naar stuk per stuk door een uitzondering op {deel}."
 }

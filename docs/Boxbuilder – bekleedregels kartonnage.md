@@ -797,7 +797,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | M9 | Bakkentoren: scharnierhoek "voor". | Spiegelbeeld van "achter": de scharnier ligt in de voorhoek, de achterhoek gaat open. |
 | M10 | D5: het deksel in 3D. | Het deksel gaat bij de schuif "open" recht omhoog (geen scharnier); de helften draaien pas als het deksel van de toren is. |
 | M11 | Grijsbordindeling van polygonen (risico in plan 0.4, 6). | Elke polygoon krijgt zijn omvattende rechthoek; gedeelde sneden (R6) alleen langs rechte randen. Twee driehoeken met dezelfde schuine zijde worden (nog) niet samengevoegd. |
-| M12 | Bakkentoren: bakken in de bekleding. | Eén groep "Bakken" zoals de lades (K14): standaard één toewijzing voor alle bakken, "Per bak" geeft elke bak een eigen toewijzing. |
+| M12 | Bakkentoren: bakken in de bekleding. | Eén vlak bak.buiten (groep Buiten) en één vlak bak.binnen (groep Binnen) voor alle bakken samen, zoals "Alle lades" (G2). Een knop "Per bak" is (nog) niet gebouwd. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
@@ -1005,7 +1005,7 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | O4 | romp.buiten (buiten, opening voor de lade); bak.binnen (binnen); lade.buiten, lade.binnen, lade.front (lade); schotten; kast.buiten, kast.binnen (kast) |
 | O5 | korpus.buiten (buiten); korpus.binnen (binnen, optioneel); lade.buiten, lade.binnen, lade.front (lade, één toewijzing voor alle lades, G2) |
 | chitsu A, B, C | kast.buiten (kast, standaard linnen); kast.binnen (binnen, per plaat) |
-| bakkentoren (D1, D5) | helftA.buiten, helftB.buiten (buiten, omslag 10 om de open diagonale rand, K8); helftA.binnen, helftB.binnen (binnen); bak.buiten, bak.binnen (lade-groep "Bakken": één toewijzing voor alle bakken, K14); deksel.buiten, deksel.binnen (D5); scharnier (kast, linnen) |
+| bakkentoren (D1, D5) | helftA.buiten, helftB.buiten (buiten, omslag 10 om de open diagonale rand, K8); helftA.binnen, helftB.binnen (binnen); bak.buiten (buiten), bak.binnen (binnen): één toewijzing voor alle bakken (M12); deksel.buiten, deksel.binnen (D5); scharnier (kast, linnen) |
 | D2 | korpus.buiten, korpus.binnen, lades (zoals O5); deur.buiten (beide deuren, buiten); deur.binnen (binnen); middendriehoek (buiten); scharnier (kast, linnen) |
 | D3 | bak.buiten, deksel.buiten (buiten); bak.binnen, deksel.binnen, kraag (binnen); scharnier (kast, linnen) |
 | D4 | middenbak.buiten, schaal.buiten (buiten); middenbak.binnen, schaal.binnen (binnen); scharnier (kast, linnen) |
