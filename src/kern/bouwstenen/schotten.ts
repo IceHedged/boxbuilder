@@ -1,0 +1,85 @@
+// H11.2: bouwsteen schotten, uit een vakindeling met maten in mm (H12).
+import { rondKarton } from "../afronden";
+import { plaat, type Plaat } from "./karton";
+
+/** H11.2: hs = Hi − p − 1, naar beneden (schot 1 lager dan de wand, staat op de beklede bodem). */
+export function schotHoogte(Hi: number, p: number): number {
+  return rondKarton(Hi - p - 1, "in");
+}
+
+/** H11.2: dikte bekleed schot ts = t + 2p. */
+export const schotDikte = (t: number, p: number) => t + 2 * p;
+
+/** Vakindeling met netto maten (H12, V3). */
+export interface Schotindeling {
+  richting: "lengte" | "breedte";
+  methode: "doorlopend" | "kruis";
+  /** Netto lengte van de doorlopende schotten. */
+  A: number;
+  /** Netto maat in de andere richting. */
+  B: number;
+  /** Per rij: rijmaat en de vakmaten in de rij. */
+  rijen: { maat: number; vakken: number[] }[];
+}
+
+export interface Schotpapier {
+  code: string;
+  lengte: number;
+  breedte: number;
+  aantal: number;
+}
+
+export interface Schotten {
+  hs: number;
+  /** Doorlopende schotten (code SL). */
+  lang: Plaat[];
+  /** Korte schotten (code SK); bij "kruis" de schotten in de andere richting, ook doorlopend. */
+  kort: Plaat[];
+  papier: Schotpapier[];
+  /** H11.2, H12.6: alleen bij methode "kruis". */
+  inkeping?: { breedte: number; diepte: number };
+}
+
+/** Voegt gelijke maten samen tot één regel met een aantal. */
+function groepeer(lengtes: number[], code: string, hs: number): Plaat[] {
+  const uit: Plaat[] = [];
+  for (const l of lengtes) {
+    // H1.1: een schot past ín de bak → naar beneden
+    const d = plaat(code, l, hs, "in");
+    const zelfde = uit.find((u) => u.lengte === d.lengte);
+    if (zelfde) zelfde.aantal += 1;
+    else uit.push(d);
+  }
+  return uit;
+}
+
+const herhaal = <T>(n: number, w: T): T[] => Array.from({ length: Math.max(0, n) }, () => w);
+
+export function bouwSchotten(ind: Schotindeling, hs: number, t: number, p: number): Schotten {
+  // H11.2: doorlopend: aantal = rijen − 1, over de netto lengte A
+  const lang = groepeer(herhaal(ind.rijen.length - 1, ind.A), "SL", hs);
+  let kort: Plaat[];
+  let inkeping: Schotten["inkeping"];
+  if (ind.methode === "kruis") {
+    // H12.6: regelmatig raster; elk schot loopt door over de netto maat B
+    const k = ind.rijen[0]?.vakken.length ?? 1;
+    kort = groepeer(herhaal(k - 1, ind.B), "SK", hs);
+    // H11.2, H7, C2: inkeping ts + 0,3 breed, hs / 2 diep
+    if (lang.length > 0 && kort.length > 0) inkeping = { breedte: schotDikte(t, p) + 0.3, diepte: hs / 2 };
+  } else {
+    // H11.2: korte schotten per rij: lengte = rijmaat, aantal = vakken − 1
+    kort = groepeer(
+      ind.rijen.flatMap((rij) => herhaal(rij.vakken.length - 1, rij.maat)),
+      "SK",
+      hs,
+    );
+  }
+  // H11.2: schotpapier = (lengte + 2 × 8) × (2hs + t); flappen van 8 op de wanden
+  const papier = [...lang, ...kort].map((d) => ({
+    code: d.code,
+    lengte: d.lengte + 2 * 8,
+    breedte: 2 * hs + t,
+    aantal: d.aantal,
+  }));
+  return { hs, lang, kort, papier, ...(inkeping ? { inkeping } : {}) };
+}

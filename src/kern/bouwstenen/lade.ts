@@ -1,0 +1,47 @@
+// H11.5: bouwsteen lade (O3, O4, O5).
+import { rondKarton } from "../afronden";
+import { karton, type Karton } from "./karton";
+
+export interface LadeInvoer {
+  /** Vak (karton) B × H × D, bekleed met p. */
+  B: number;
+  H: number;
+  D: number;
+  t: number;
+  p: number;
+  /** Ladespeling, totaal per richting. */
+  sl: number;
+  /** Dikte frontplaat (0 = geen). */
+  tf: number;
+  /** Terugligging van de front. */
+  r: number;
+}
+
+export interface Lade {
+  lengte: number;
+  hoogte: number;
+  diepte: number;
+  bodem: Karton;
+  voorAchter: Karton;
+  zij: Karton;
+  front?: Karton;
+}
+
+export function bouwLade(l: LadeInvoer): Lade {
+  const { t, p } = l;
+  // H11.5: lade buiten = vak − 2p − sl − 2p, naar beneden (de lade past ín het vak)
+  const lengte = rondKarton(l.B - 2 * p - l.sl - 2 * p, "in");
+  const hoogte = rondKarton(l.H - 2 * p - l.sl - 2 * p, "in");
+  // H11.5: diepte = D − p − 1 − tf − 3p − r, naar beneden; de 1 mm vult een stopstrook (A10)
+  const diepte = rondKarton(l.D - p - 1 - l.tf - 3 * p - l.r, "in");
+  // H11.5: bodem (L − 2t) × (D − 2t); voor/achter L × H, 2×; zij (D − 2t) × H, 2×; front L × H
+  return {
+    lengte,
+    hoogte,
+    diepte,
+    bodem: karton(lengte - 2 * t, diepte - 2 * t, "in", 1),
+    voorAchter: karton(lengte, hoogte, "in", 2),
+    zij: karton(diepte - 2 * t, hoogte, "in", 2),
+    ...(l.tf > 0 ? { front: karton(lengte, hoogte, "in", 1) } : {}),
+  };
+}
