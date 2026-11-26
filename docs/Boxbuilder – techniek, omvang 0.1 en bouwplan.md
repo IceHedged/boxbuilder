@@ -185,12 +185,7 @@ tests/        tests, gegroepeerd per hoofdstuk van het regeldocument
 | Kruis deksel, o = (hd − t) / 2 = 8 | idem, Ho = hd | 172,5 × 132,5 |
 | Binnenbekleding deksel | F + 2 × ((hd − t) / 2 + 2) | 132,5 × 92,5 |
 
-**Na 0.1 (richting):**
-
-- 0.2: strook rondom, stuk per stuk, print 1:1.
-- 0.3: vrij boetseren en H8. Eerst de 18 testgevallen als automatische tests (H8.6), dan de functie.
-- 0.4: lijmen, uitneembare bakjes, tussenschotten.
-- 0.5: maatregels per template uitwerken (H7), dan de drie andere templates.
+**Na 0.1:** vervangen door "Boxbuilder – plan 0.2 templates, vakindeling en sluiting" (26 nov 2026). Dat document is het bouwplan voor 0.2 (stappen T0–T13).
 
 ## 4. Tegenstrijdigheden en gaten
 

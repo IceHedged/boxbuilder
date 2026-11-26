@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.2.0 – in ontwikkeling
+
+Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vakindeling%20en%20sluiting.md), stappen T0–T13.
+
+- T0: regeldocument aangevuld: H11 bouwstenen en templates, H12 vakindeling, H13 sluiting, strook rondom en stuk per stuk (H2), kastbekleding (H2.1), print 1:1 (H6, P1–P7), inkeping ts + 0,3 (H7), eigenaarstabellen en testgevallen 19–30 (H8), besluiten C1–C5 en D1–D4 (H10).
+
 ## 0.1.1 – 26 november 2026
 
 Eenvoudige potloodtekening (zie [update 0.1.1](docs/Boxbuilder%20%E2%80%93%20update%200.1.1%20potloodtekening.md), regels R1–R8 in H6):
