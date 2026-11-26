@@ -8,40 +8,8 @@
 <text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
 <line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
 <text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
-<rect x="87.25" y="17" width="8" height="4" fill="#d0302b" fill-opacity="0.12"/>
-<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >afval</text>
-<rect x="105.5" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
-<text x="115.5" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
-<line x1="33.333" y1="42" x2="33.333" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="70.933" y1="42" x2="70.933" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="81.6" y1="42" x2="81.6" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="83.2" y1="42" x2="83.2" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="93.333" y1="42" x2="93.333" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="98.667" y1="42" x2="98.667" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="104" y1="42" x2="104" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="142.133" y1="42" x2="142.133" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="143.733" y1="42" x2="143.733" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="145.867" y1="42" x2="145.867" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="163.2" y1="42" x2="163.2" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="168.533" y1="42" x2="168.533" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="181.067" y1="42" x2="181.067" y2="202" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="47.333" x2="188" y2="47.333" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="85.2" x2="188" y2="85.2" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="86" x2="188" y2="86" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="90.533" x2="188" y2="90.533" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="91.333" x2="188" y2="91.333" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="92.4" x2="188" y2="92.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="92.667" x2="188" y2="92.667" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="92.933" x2="188" y2="92.933" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="103.067" x2="188" y2="103.067" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="103.333" x2="188" y2="103.333" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="146" x2="188" y2="146" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="146.267" x2="188" y2="146.267" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="151.867" x2="188" y2="151.867" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="153.467" x2="188" y2="153.467" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="155.6" x2="188" y2="155.6" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="190.8" x2="188" y2="190.8" stroke="#c9d3e0" stroke-width="0.08"/>
-<rect x="28" y="42" width="160" height="160" fill="#d0302b" fill-opacity="0.12"/>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
 <path d="M33.333 47.333 L28.533 42.533 L33.333 42.533 L33.333 42 L93.333 42 L93.333 42.533 L98.133 42.533 L93.333 47.333 L98.667 47.333 L98.667 86 L93.333 86 L98.133 90.8 L93.333 90.8 L93.333 91.333 L33.333 91.333 L33.333 90.8 L28.533 90.8 L33.333 86 L28 86 L28 47.333 Z" fill="white"/>
 <path d="M33.333 47.333 L28.533 42.533 L33.333 42.533 L33.333 42 L93.333 42 L93.333 42.533 L98.133 42.533 L93.333 47.333 L98.667 47.333 L98.667 86 L93.333 86 L98.133 90.8 L93.333 90.8 L93.333 91.333 L33.333 91.333 L33.333 90.8 L28.533 90.8 L33.333 86 L28 86 L28 47.333 Z" fill="#e8dcc8" fill-opacity="0.35"/>
 <path d="M107.2 42 L160 42 L168.533 50.533 L168.533 82 L160 90.533 L107.2 90.533 L98.667 82 L98.667 50.533 Z" fill="white"/>

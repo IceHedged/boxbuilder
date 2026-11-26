@@ -8,55 +8,8 @@
 <text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
 <line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
 <text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
-<rect x="87.25" y="17" width="8" height="4" fill="#d0302b" fill-opacity="0.12"/>
-<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >afval</text>
-<rect x="105.5" y="17" width="8" height="4" fill="#7fb3d5" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
-<text x="115.5" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
-<line x1="29.72" y1="42" x2="29.72" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="30.924" y1="42" x2="30.924" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="32.816" y1="42" x2="32.816" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="41.932" y1="42" x2="41.932" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="42.62" y1="42" x2="42.62" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="43.652" y1="42" x2="43.652" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="44.168" y1="42" x2="44.168" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="49.07" y1="42" x2="49.07" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="50.79" y1="42" x2="50.79" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="52.854" y1="42" x2="52.854" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="55.692" y1="42" x2="55.692" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="55.95" y1="42" x2="55.95" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="57.67" y1="42" x2="57.67" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="63.174" y1="42" x2="63.174" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="63.69" y1="42" x2="63.69" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="67.388" y1="42" x2="67.388" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="70.312" y1="42" x2="70.312" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="84.158" y1="42" x2="84.158" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="87.598" y1="42" x2="87.598" y2="162.4" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="42.516" x2="200" y2="42.516" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="44.924" x2="200" y2="44.924" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="56.62" x2="200" y2="56.62" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="61.522" x2="200" y2="61.522" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="62.038" x2="200" y2="62.038" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="73.39" x2="200" y2="73.39" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="74.078" x2="200" y2="74.078" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="76.572" x2="200" y2="76.572" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="85.43" x2="200" y2="85.43" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="88.268" x2="200" y2="88.268" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="91.192" x2="200" y2="91.192" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="92.912" x2="200" y2="92.912" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="96.008" x2="200" y2="96.008" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="109.166" x2="200" y2="109.166" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="112.262" x2="200" y2="112.262" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="113.982" x2="200" y2="113.982" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="114.67" x2="200" y2="114.67" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="116.39" x2="200" y2="116.39" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="128.86" x2="200" y2="128.86" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="130.58" x2="200" y2="130.58" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="132.3" x2="200" y2="132.3" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="134.02" x2="200" y2="134.02" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="147.866" x2="200" y2="147.866" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="151.392" x2="200" y2="151.392" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="153.112" x2="200" y2="153.112" stroke="#c9d3e0" stroke-width="0.08"/>
-<rect x="28" y="42" width="172" height="120.4" fill="#d0302b" fill-opacity="0.12"/>
+<rect x="87.25" y="17" width="8" height="4" fill="#7fb3d5" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
 <path d="M55.692 56.62 L57.756 54.556 L67.216 54.556 L67.216 56.62 L67.388 56.62 L67.732 56.964 L70.312 56.964 L70.312 76.228 L67.732 76.228 L67.388 76.572 L67.216 76.572 L67.216 78.636 L57.756 78.636 L55.692 76.572 L55.692 88.268 L55.348 88.612 L55.348 91.192 L42.964 91.192 L42.964 88.612 L42.62 88.268 L42.62 76.572 L40.556 78.636 L31.096 78.636 L31.096 76.572 L30.924 76.572 L30.58 76.228 L28 76.228 L28 56.964 L30.58 56.964 L30.924 56.62 L31.096 56.62 L31.096 54.556 L40.556 54.556 L42.62 56.62 L42.62 44.924 L42.964 44.58 L42.964 42 L55.348 42 L55.348 44.58 L55.692 44.924 Z" fill="white"/>
 <path d="M55.692 56.62 L57.756 54.556 L67.216 54.556 L67.216 56.62 L67.388 56.62 L67.732 56.964 L70.312 56.964 L70.312 76.228 L67.732 76.228 L67.388 76.572 L67.216 76.572 L67.216 78.636 L57.756 78.636 L55.692 76.572 L55.692 88.268 L55.348 88.612 L55.348 91.192 L42.964 91.192 L42.964 88.612 L42.62 88.268 L42.62 76.572 L40.556 78.636 L31.096 78.636 L31.096 76.572 L30.924 76.572 L30.58 76.228 L28 76.228 L28 56.964 L30.58 56.964 L30.924 56.62 L31.096 56.62 L31.096 54.556 L40.556 54.556 L42.62 56.62 L42.62 44.924 L42.964 44.58 L42.964 42 L55.348 42 L55.348 44.58 L55.692 44.924 Z" fill="#7fb3d5" fill-opacity="0.35"/>
 <path d="M32.816 96.008 L30.752 93.944 L30.752 93.084 L32.816 93.084 L32.816 92.912 L33.16 92.568 L33.16 91.192 L52.51 91.192 L52.51 92.568 L52.854 92.912 L52.854 93.084 L54.918 93.084 L54.918 93.944 L52.854 96.008 L55.95 96.008 L56.294 96.352 L57.67 96.352 L57.67 108.822 L56.294 108.822 L55.95 109.166 L52.854 109.166 L54.918 111.23 L54.918 112.09 L52.854 112.09 L52.854 112.262 L52.51 112.606 L52.51 113.982 L33.16 113.982 L33.16 112.606 L32.816 112.262 L32.816 112.09 L30.752 112.09 L30.752 111.23 L32.816 109.166 L29.72 109.166 L29.376 108.822 L28 108.822 L28 96.352 L29.376 96.352 L29.72 96.008 Z" fill="white"/>

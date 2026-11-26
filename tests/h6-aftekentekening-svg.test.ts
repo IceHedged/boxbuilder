@@ -21,7 +21,6 @@ const teksten = (titel: string): AftekenTeksten => ({
     ["snijlijn", "snij"],
     ["vouwlijn", "vouw"],
     ["na drogen snijden", "naDrogen"],
-    ["afval", "afval"],
     ["Sierpapier", "papier"],
   ],
   getal: (n) => String(Math.round(n * 100) / 100).replace(".", ","),

@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 0.1.1 – nog niet uitgebracht (na de atelierproef, U7)
+
+Eenvoudige potloodtekening (zie [update 0.1.1](docs/Boxbuilder%20%E2%80%93%20update%200.1.1%20potloodtekening.md), regels R1–R8 in H6):
+
+- Liniaal alleen met het raster per deel: buitenranden, ribben, eerste omslagvouw (R1).
+- Alleen de eerste omslagvouw; de vouw t verder staat alleen nog in de uitslagweergave van de app (R2).
+- Lijnen in elkaars verlengde zijn één lijn: bodemrib en flapvouw van omslag tot omslag (R3).
+- Maten op de hoofdtekening alleen bij snijlijnen van 20 mm of langer (R4).
+- Inzetten per type vorm, vanaf een rasterpunt ("x 80, y 16"), met "4×" of "andere hoeken: gespiegeld"; geen nummers of rondjes meer (R5).
+- Gedeelde snee: delen met rechte randen liggen tegen elkaar; het controleblok noemt de snee (R6, R8).
+- Geen afvalvlak en geen rasterlijnen over het vel (R7).
+- Voorbeeld 112 × 72 × 66 op vellen 297 × 210: [docs/0.1.1](docs/0.1.1/).
+
 ## 0.1.0 – 26 november 2026
 
 Eerste versie (bouwplan M1–M8). Doel: een gebruiker bouwt met alleen de PDF een echt doosje met kraag.

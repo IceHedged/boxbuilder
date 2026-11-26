@@ -22,8 +22,8 @@ export interface AftekenTeksten {
   inzetAantal: (aantal: number, gespiegeld: boolean) => string;
   /** R6, R8: gedeelde snee in het controleblok, bijv. "x 154 is één snee (P1, P2)". */
   gedeeldeSnee: (as: "x" | "y", waarde: string, delen: string) => string;
-  /** Legenda: [naam, soort] met soort snij | vouw | naDrogen | afval | papier */
-  legenda: [string, "snij" | "vouw" | "naDrogen" | "afval" | "papier"][];
+  /** Legenda: [naam, soort] met soort snij | vouw | naDrogen | papier (R7: geen afvalvlak). */
+  legenda: [string, "snij" | "vouw" | "naDrogen" | "papier"][];
   /** Getal in de schrijfwijze van de taal. */
   getal: (n: number) => string;
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
@@ -258,20 +258,12 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     if (soort === "snij") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`);
     if (soort === "vouw") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
     if (soort === "naDrogen") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.naDrogen.kleur}" stroke-width="0.35" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
-    if (soort === "afval") uit.push(`<rect x="${lx}" y="${y - 2}" width="8" height="4" fill="${STIJL.afval.kleur}" fill-opacity="${STIJL.afval.dekking}"/>`);
     if (soort === "papier") uit.push(`<rect x="${lx}" y="${y - 2}" width="8" height="4" fill="${papierKleur}" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>`);
     uit.push(tekst(lx + 10, y + 0.8, naam));
     lx += 12 + naam.length * 1.25;
   }
 
-  // Raster: lichte hulplijnen vanaf de linialen (H5: eerst hulplijnen, dan snijlijnen vanaf het raster).
-  const x1 = P({ x: a.vel.breedte, y: 0 }).x;
-  const y1 = P({ x: 0, y: a.vel.hoogte }).y;
-  for (const x of a.xLiniaal) uit.push(`<line x1="${n3(P({ x, y: 0 }).x)}" y1="${VLAK.y}" x2="${n3(P({ x, y: 0 }).x)}" y2="${n3(y1)}" stroke="#c9d3e0" stroke-width="0.08"/>`);
-  for (const y of a.yLiniaal) uit.push(`<line x1="${VLAK.x}" y1="${n3(P({ x: 0, y }).y)}" x2="${n3(x1)}" y2="${n3(P({ x: 0, y }).y)}" stroke="#c9d3e0" stroke-width="0.08"/>`);
-
-  // H6: afval rood vlak met lage dekking; delen in de kleur van het papier.
-  uit.push(`<rect x="${VLAK.x}" y="${VLAK.y}" width="${n3(a.vel.breedte * s)}" height="${n3(a.vel.hoogte * s)}" fill="${STIJL.afval.kleur}" fill-opacity="${STIJL.afval.dekking}"/>`);
+  // H6, R7: geen afvalvlak en geen rasterlijnen over het vel; delen in een lichte kleur van het papier.
   for (const d of a.delen) {
     uit.push(`<path d="${pad(d.contour)}" fill="white"/>`);
     uit.push(`<path d="${pad(d.contour)}" fill="${papierKleur}" fill-opacity="0.35"/>`);

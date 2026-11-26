@@ -165,3 +165,37 @@ describe("H5, H6 R6: gedeelde snee", () => {
     expect(met.plaatsingen.map((p) => p.x)).toEqual([0, 50]);
   });
 });
+
+describe("H6, R7: geen opvulling over het vel", () => {
+  test("geen afvalvlak en geen rasterlijnen over het hele vel", () => {
+    const a = referentie();
+    const svg = tekenAftekening(a, {
+      titel: "P1",
+      vanafLinks: "vanaf linkerrand",
+      vanafBoven: "vanaf bovenrand",
+      controleblok: "Controleblok",
+      details: "Details",
+      recht: "recht",
+      schuin: "schuin",
+      inzetPunt: (x, y) => `x ${x}, y ${y}`,
+      inzetAantal: (n) => `${n}×`,
+      gedeeldeSnee: (as, w, d) => `${as} ${w} is één snee (${d})`,
+      legenda: [],
+      getal: teksten.getal,
+      deelnaam: (l) => l,
+    }, "#7fb3d5");
+    // geen rood afvalvlak
+    expect(svg).not.toMatch(/fill="#d0302b"/);
+    // geen lijn over de hele hoogte of breedte van het vel (alleen de velrand zelf)
+    const opmaak = opmaakAftekening(a, teksten);
+    const velB = a.vel.breedte * opmaak.schaal;
+    const velH = a.vel.hoogte * opmaak.schaal;
+    for (const m of svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)) {
+      const [x1, y1, x2, y2] = m.slice(1).map(Number) as [number, number, number, number];
+      expect(Math.abs(y2 - y1)).toBeLessThan(velH - 1);
+      expect(Math.abs(x2 - x1)).toBeLessThan(velB - 1);
+    }
+    // wel: velrand dik
+    expect(svg).toContain('stroke="#111" stroke-width="0.9"');
+  });
+});

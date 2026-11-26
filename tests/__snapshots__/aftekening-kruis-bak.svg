@@ -8,21 +8,8 @@
 <text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
 <line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
 <text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
-<rect x="87.25" y="17" width="8" height="4" fill="#d0302b" fill-opacity="0.12"/>
-<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >afval</text>
-<rect x="105.5" y="17" width="8" height="4" fill="#7fb3d5" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
-<text x="115.5" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
-<line x1="32.468" y1="42" x2="32.468" y2="151.455" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="62.847" y1="42" x2="62.847" y2="151.455" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="114.67" y1="42" x2="114.67" y2="151.455" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="145.049" y1="42" x2="145.049" y2="151.455" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="149.517" y1="42" x2="149.517" y2="151.455" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="46.468" x2="200" y2="46.468" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="76.847" x2="200" y2="76.847" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="110.8" x2="200" y2="110.8" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="141.179" x2="200" y2="141.179" stroke="#c9d3e0" stroke-width="0.08"/>
-<line x1="28" y1="145.647" x2="200" y2="145.647" stroke="#c9d3e0" stroke-width="0.08"/>
-<rect x="28" y="42" width="172" height="109.455" fill="#d0302b" fill-opacity="0.12"/>
+<rect x="87.25" y="17" width="8" height="4" fill="#7fb3d5" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier</text>
 <path d="M62.847 76.847 L61.506 75.506 L61.506 46.914 L62.847 46.914 L62.847 46.468 L63.74 45.574 L63.74 42 L113.777 42 L113.777 45.574 L114.67 46.468 L114.67 46.914 L116.01 46.914 L116.01 75.506 L114.67 76.847 L145.049 76.847 L145.943 77.74 L149.517 77.74 L149.517 109.906 L145.943 109.906 L145.049 110.8 L114.67 110.8 L116.01 112.14 L116.01 140.732 L114.67 140.732 L114.67 141.179 L113.777 142.073 L113.777 145.647 L63.74 145.647 L63.74 142.073 L62.847 141.179 L62.847 140.732 L61.506 140.732 L61.506 112.14 L62.847 110.8 L32.468 110.8 L31.574 109.906 L28 109.906 L28 77.74 L31.574 77.74 L32.468 76.847 Z" fill="white"/>
 <path d="M62.847 76.847 L61.506 75.506 L61.506 46.914 L62.847 46.914 L62.847 46.468 L63.74 45.574 L63.74 42 L113.777 42 L113.777 45.574 L114.67 46.468 L114.67 46.914 L116.01 46.914 L116.01 75.506 L114.67 76.847 L145.049 76.847 L145.943 77.74 L149.517 77.74 L149.517 109.906 L145.943 109.906 L145.049 110.8 L114.67 110.8 L116.01 112.14 L116.01 140.732 L114.67 140.732 L114.67 141.179 L113.777 142.073 L113.777 145.647 L63.74 145.647 L63.74 142.073 L62.847 141.179 L62.847 140.732 L61.506 140.732 L61.506 112.14 L62.847 110.8 L32.468 110.8 L31.574 109.906 L28 109.906 L28 77.74 L31.574 77.74 L32.468 76.847 Z" fill="#7fb3d5" fill-opacity="0.35"/>
 <path d="M62.847 76.847 L114.67 76.847" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>

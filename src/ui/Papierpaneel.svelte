@@ -41,7 +41,6 @@
           [t("afteken.snij"), "snij"],
           [t("afteken.vouw"), "vouw"],
           [t("afteken.naDrogen"), "naDrogen"],
-          [t("afteken.afval"), "afval"],
           [r.papier.naam, "papier"],
         ],
         getal: g,

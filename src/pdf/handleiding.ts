@@ -83,7 +83,6 @@ export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierRe
                 [tk.t("afteken.snij"), "snij"],
                 [tk.t("afteken.vouw"), "vouw"],
                 [tk.t("afteken.naDrogen"), "naDrogen"],
-                [tk.t("afteken.afval"), "afval"],
                 [r.papier.naam, "papier"],
               ],
               getal: tk.g,
