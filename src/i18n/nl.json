@@ -531,5 +531,7 @@
   "bt.c": "Speling c",
   "bt.v": "Speling tussen lagen v",
   "drie-d.deksel": "Deksel",
-  "bt.maten": "Maten"
+  "bt.maten": "Maten",
+  "melding.naad-te-vlak": "Schuine naad te vlak ({hoek}° < {min}°).",
+  "melding.eindpunt-bij-hoek": "Eindpunt te dicht bij de hoek ({afstand} mm, minder dan {min} mm)."
 }

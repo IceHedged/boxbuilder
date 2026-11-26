@@ -6,7 +6,8 @@ import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { bouwSluiting } from "../bouwstenen/sluiting";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { Ontwerp, Vakindeling } from "../ontwerp";
-import { knip, rechthoekPoly, type P2 } from "../polygoon";
+import { rechthoekPoly, type P2 } from "../polygoon";
+import { deelPlaat } from "../deellijn";
 import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import type { SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
@@ -95,7 +96,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
       [-X, -Z],
       [X, Z],
     ];
-    const driehoek = { A: knip(binnen, diag[0], diag[1], -1, j / 2), B: knip(binnen, diag[0], diag[1], 1, j / 2) };
+    const deel = deelPlaat(binnen, diag[0], diag[1], j);
+    const driehoek = { A: deel.rechts, B: deel.links };
     karton.push(polygoonPlaat("DD", driehoek.A, "in", 4));
     for (const h of ["A", "B"] as const) {
       blokken.push(prismaBlok(`D${h}1`, "DD", "helft", 1, driehoek[h], 0, t), prismaBlok(`D${h}2`, "DD", "helft", 1, driehoek[h], H - t, H));

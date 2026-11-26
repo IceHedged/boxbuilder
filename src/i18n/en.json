@@ -531,5 +531,7 @@
   "bt.c": "Clearance c",
   "bt.v": "Clearance between layers v",
   "drie-d.deksel": "Lid",
-  "bt.maten": "Dimensions"
+  "bt.maten": "Dimensions",
+  "melding.naad-te-vlak": "Slanted seam too flat ({hoek}° < {min}°).",
+  "melding.eindpunt-bij-hoek": "End point too close to the corner ({afstand} mm, less than {min} mm)."
 }
