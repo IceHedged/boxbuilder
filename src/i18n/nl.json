@@ -234,5 +234,8 @@
   "resultaat.volgt": "Uitslagen, papier en handleiding voor deze template volgen in een volgende stap van versie 0.2.",
   "melding.schot-te-hoog": "Het schot is hoger dan de wand min p ({max}).",
   "melding.schot-raakt-deksel": "Schot raakt het deksel (hs {hs} > {max}).",
-  "bestand.fout.template-volgt": "Deze template zit nog niet in deze versie van Boxbuilder."
+  "bestand.fout.template-volgt": "Deze template zit nog niet in deze versie van Boxbuilder.",
+  "melding.kruis-niet-regelmatig": "Kruis kan alleen bij een regelmatig raster; de schotten zijn doorlopend.",
+  "melding.vak-te-klein": "Rij {rij}, vak {vak} is kleiner dan het kleinste vak.",
+  "melding.vak-verhouding": "Rij {rij}, vak {vak} is te smal (verhouding groter dan 1 : 4)."
 }

@@ -234,5 +234,8 @@
   "resultaat.volgt": "Nets, paper and instructions for this template follow in a later step of version 0.2.",
   "melding.schot-te-hoog": "The divider is higher than the wall minus p ({max}).",
   "melding.schot-raakt-deksel": "Divider touches the lid (hs {hs} > {max}).",
-  "bestand.fout.template-volgt": "This template is not yet in this version of Boxbuilder."
+  "bestand.fout.template-volgt": "This template is not yet in this version of Boxbuilder.",
+  "melding.kruis-niet-regelmatig": "Cross joints need a regular grid; the dividers are continuous.",
+  "melding.vak-te-klein": "Row {rij}, compartment {vak} is smaller than the smallest compartment.",
+  "melding.vak-verhouding": "Row {rij}, compartment {vak} is too narrow (ratio above 1 : 4)."
 }

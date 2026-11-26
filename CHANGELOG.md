@@ -8,6 +8,7 @@ Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vak
 - T1: datamodel schema 2 (templates, segmenten met vakindeling, sluiting, wijzigingslog, onderdelen); bestanden van 0.1 (schema 1) openen als schema 2 met dezelfde maten; verplichte invoer per template.
 - T2: bouwstenen in de kern (`src/kern/bouwstenen/`): bak, schotten (doorlopend en kruis), kast, romp, lade, platenrij (chitsu), sluiting. De kraagdoos (`templates/kraagdoos.ts`) gebruikt de bouwsteen bak.
 - T3: templates O1 vakkenbak (met preset pennenbak) en O2 scharnierdoos (preset speelkaarten); register `kern/templates`; templatekeuze bij "Nieuw" met een tekening, naam en buitenmaat per template; parameterpaneel met afgeleide maten die je kunt vastzetten; 3D toont bak, schotten en kast.
+- T4: vakindeling in de kern (H12): generator V1–V8 (hoogstens 8 varianten, deterministisch), controle V4 met rij en vak, bewerkingen (vak/rij erbij en weg, draai, gelijk verdelen, vastzetten), schotten slepen SL2–SL7, methode kruis alleen bij een regelmatig raster.
 
 ## 0.1.1 – 26 november 2026
 

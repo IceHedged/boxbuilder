@@ -2,7 +2,7 @@
 import type { Bak } from "../bouwstenen/bak";
 import type { Karton, Plaat, Rechthoek } from "../bouwstenen/karton";
 import { bouwSchotten, schotDikte, schotHoogte, type Schotten } from "../bouwstenen/schotten";
-import { vakMaten } from "../bouwstenen/vakindeling";
+import { controleer, kanKruis, STANDAARD_VAKREGELS, vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp, type Vakindeling } from "../ontwerp";
 import { blokTussen, type Blok3D } from "../ruimte";
 import type { SegmentResultaat, TemplateMelding } from "./type";
@@ -50,11 +50,20 @@ export function bouwSegment(
   const seg = o.segmenten?.[id];
   const vakindeling = seg?.vakindeling ?? standaard;
   const ts = schotDikte(t, p);
-  const maten = vakMaten(vakindeling, netto, ts);
+  const meldingen: TemplateMelding[] = [];
+  // H12.6: kruis alleen bij een regelmatig raster; anders doorlopend met een melding
+  let maten = vakMaten(vakindeling, netto, ts);
+  if (maten.methode === "kruis" && !kanKruis(vakindeling, netto, ts)) {
+    maten = { ...maten, methode: "doorlopend" };
+    meldingen.push({ code: "kruis-niet-regelmatig" });
+  }
+  // H12.3, punt 6: past de indeling niet meer, dan noemt de app de rij
+  for (const f of controleer(vakindeling, netto, ts, STANDAARD_VAKREGELS)) {
+    meldingen.push({ code: `vak-${f.reden}`, waarden: { rij: f.rij + 1, vak: f.vak + 1 } });
+  }
   // H11.2: hs = Hi − p − 1 (afgeleid) of vastgezet
   const hs = seg?.schotHoogte?.status === "vastgezet" ? seg.schotHoogte.waarde : schotHoogte(binnenhoogte, p);
   const schotten = bouwSchotten(maten, hs, t, p);
-  const meldingen: TemplateMelding[] = [];
   // H8.2 (O1): waarschuwing als hs > Hi − p
   if (hs > binnenhoogte - p) meldingen.push({ code: "schot-te-hoog", waarden: { hs, max: binnenhoogte - p } });
   return { segment: { netto, vakindeling, maten, hs, voet }, schotten, meldingen };
