@@ -1,6 +1,6 @@
 # Wijzigingen
 
-## 0.2.0 – in ontwikkeling
+## 0.2.0 – 26 november 2026
 
 Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vakindeling%20en%20sluiting.md), stappen T0–T13.
 
@@ -17,6 +17,9 @@ Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vak
 - T10: 3D generiek: elk scharnier heeft een as; één schuif "open – dicht" draait de kleppen in de goede volgorde (chitsu: E → F → S1/P1 → S2/P3; O4: K0 dan K4); lades schuiven uit met een eigen schuif; in het bovenaanzicht staan de kleppen open. Aftekening van de kartondelen als rechthoeken op grijsbord 1000 × 700 met gedeelde sneden (R6). Snapshots per template. Niet gedaan: de vouwproef met een geprinte uitslag van chitsu A.
 - T11: handleiding per template (PDF): titelpagina met stuklijst (karton, linnen, sluiting) en tekening; vaste stappenreeks uit de bouwstenen (bak, schotten, kast, sluiting S8 tussen buiten- en binnenbekleding, binnenbekleding, romp vastlijmen na het drogen, lade passen met stopstrook als "meet na"); vakdiagram met maten bij "schotten plaatsen"; aftekentekening van het karton en de print 1:1. Compact controleblok bij veel kartondelen.
 - T12: vrij boetseren (H8) voor alle templates: testgevallen 1–30 als automatische tests (H8.5, H8.6); wijzigingslog in het bestand (H8.1, met verplaatsen, toevoegen, verwijderen, lijmen en dikte); eigenaarstabellen voor alle templates (H8.2); vertaalregels 1–8 (H8.3); toggle "Vrij boetseren", oranje pijlen op de vlakken van het gekozen deel, deel verslepen, diktegreep (B3), nieuw los deel, verwijderen; pop-up bij uitschakelen met voor/na, één regel per wijziging, Doorvoeren/Uitzondering en de drie keuzes (H8.4); uitzonderingen (goud) en vrije onderdelen (groen) in 3D (B5). Nog niet: een uitzondering verandert de stuklijst niet; die toont de parametrische maten.
+- T13: versie 0.2.0. De atelierproeven (O1 met 6 vakken doorlopend, O1 met kruis, chitsu A, één doos met print 1:1, met alleen de PDF) zijn nog niet gedaan.
+
+Open punten om te bevestigen (H10): E1 plaats van de sluitingen bij O4 (S3: 39,6 in plaats van 45), E2 vrije lengte lipje bij testgeval 28 (+1,5 in plaats van +3), E3 grijsbordvel 1000 × 700. Uitslagen en papier in de app zijn er nog alleen voor de kraagdoos; voor de nieuwe templates staan de stappen, het karton en de print 1:1 in de handleiding.
 
 ## 0.1.1 – 26 november 2026
 
