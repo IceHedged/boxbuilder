@@ -1,0 +1,91 @@
+// Plan 0.2, hoofdstuk 9 (T11): handleiding per template. De stappen komen uit de bouwstenen:
+// bak bouwen, bak bekleden, schotten, kast bekleden, sluiting (H13, S8), binnenbekleding,
+// romp vastlijmen, lade passen + stopstrook. Geen DOM.
+import type { TemplateId } from "../ontwerp";
+import type { TemplateResultaat } from "./type";
+
+export type StapId =
+  | "karton"
+  | "bakBouwen"
+  | "bakBekleden"
+  | "bakBinnen"
+  | "schottenBekleden"
+  | "schottenPlaatsen"
+  | "kastBouwen"
+  | "kastBekleden"
+  | "kastBinnen"
+  | "bakOpKast"
+  | "rompBouwen"
+  | "rompBekleden"
+  | "dekselbakBouwen"
+  | "rompVastlijmen"
+  | "ladeBouwen"
+  | "ladeBekleden"
+  | "ladePassen"
+  | "sluiting"
+  | "drogen"
+  | "drogenOpen";
+
+export interface TemplateStap {
+  nummer: number;
+  id: StapId;
+  /** Codes van de kartondelen die in deze stap aan de beurt zijn (gemarkeerd in de tekening). */
+  codes: string[];
+  /** H12.7: vakdiagram met maten bij "schotten plaatsen". */
+  segment?: string;
+  /** H13, S8: sluiting tussen buiten- en binnenbekleding. */
+  sluiting?: boolean;
+  /** A10: maat pas bekend na passen (stopstrook). */
+  meetNa?: boolean;
+}
+
+/** Vaste stappenreeks per template (plan 0.2, hoofdstuk 9). */
+const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
+  o1: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schottenBekleden", "schottenPlaatsen", "drogen"],
+  o2: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kastBekleden", "kastBinnen", "bakOpKast", "schottenBekleden", "schottenPlaatsen", "drogen"],
+  o3: ["karton", "rompBouwen", "rompBekleden", "dekselbakBouwen", "kastBekleden", "kastBinnen", "rompVastlijmen", "schottenBekleden", "schottenPlaatsen", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
+  // S6, S10: sluiting ná de buitenbekleding en vóór de binnenbekleding; de romp pas na het drogen vastlijmen
+  o4: ["karton", "rompBouwen", "rompBekleden", "kastBekleden", "sluiting", "kastBinnen", "rompVastlijmen", "schottenBekleden", "schottenPlaatsen", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
+  o5: ["karton", "kastBouwen", "rompBekleden", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
+  chitsuA: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
+  chitsuB: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
+  chitsuC: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
+};
+
+const CODES: Partial<Record<StapId, string[]>> = {
+  bakBouwen: ["A", "B", "C"],
+  bakBekleden: ["A", "B", "C"],
+  bakBinnen: ["A", "B", "C"],
+  schottenBekleden: ["SL", "SK"],
+  schottenPlaatsen: ["SL", "SK"],
+  kastBouwen: ["Z", "P", "R"],
+  kastBekleden: ["K0", "K1", "K2", "K3", "K4", "P1", "S1", "P2", "S2", "P3", "E", "F1", "F2"],
+  kastBinnen: ["K0", "K1", "K2", "K3", "K4", "P1", "S1", "P2", "S2", "P3", "E", "F1", "F2"],
+  bakOpKast: ["A", "B", "C", "K1"],
+  rompBouwen: ["A", "T", "RA", "RV", "RZ"],
+  rompBekleden: ["A", "T", "RA", "RV", "RZ", "Z", "P", "R"],
+  dekselbakBouwen: ["G", "H"],
+  rompVastlijmen: ["A", "T", "RA", "RV", "RZ", "K1"],
+  ladeBouwen: ["LB", "LV", "LZ", "LF"],
+  ladeBekleden: ["LB", "LV", "LZ", "LF"],
+  ladePassen: ["LB", "LV", "LZ", "LF"],
+  sluiting: ["K0", "K4", "P3", "S1"],
+};
+
+export function templateStappen(r: TemplateResultaat): TemplateStap[] {
+  if (r.template === "kraagdoos") return [];
+  const codes = new Set(r.karton.map((d) => d.code));
+  const heeftSchotten = codes.has("SL") || codes.has("SK");
+  const segment = Object.keys(r.segmenten).find((id) => r.segmenten[id]!.maten.rijen.some((rij) => rij.vakken.length > 1) || r.segmenten[id]!.maten.rijen.length > 1);
+  return REEKS[r.template]
+    .filter((id) => (id === "schottenBekleden" || id === "schottenPlaatsen" ? heeftSchotten : true))
+    .filter((id) => (id === "sluiting" ? r.sluiting !== undefined : true))
+    .map((id, i) => ({
+      nummer: i + 1,
+      id,
+      codes: id === "karton" ? [...codes] : (CODES[id] ?? []).filter((c) => codes.has(c)),
+      ...(id === "schottenPlaatsen" && segment ? { segment } : {}),
+      ...(id === "sluiting" ? { sluiting: true } : {}),
+      ...(id === "ladePassen" ? { meetNa: true } : {}),
+    }));
+}

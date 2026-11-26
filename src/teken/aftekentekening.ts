@@ -26,6 +26,8 @@ export interface AftekenTeksten {
   legenda: [string, "snij" | "vouw" | "naDrogen" | "papier"][];
   /** Getal in de schrijfwijze van de taal. */
   getal: (n: number) => string;
+  /** R8: compact controleblok zonder tweede regel per deel (kartondelen, waar het label de naam is). */
+  kompact?: boolean;
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
   deelnaam: (label: string) => string;
 }
@@ -309,13 +311,34 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
   let ky = KOLOM.y;
   uit.push(tekst(KOLOM.x, ky, t.controleblok, 'font-weight="bold" font-size="3"'));
   ky += 5;
-  for (const c of a.controle) {
-    uit.push(tekst(KOLOM.x, ky, c.label, 'font-weight="bold"'));
-    uit.push(tekst(KOLOM.x + 9, ky, `${g(c.breedte)} × ${g(c.hoogte)}`));
-    uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444"'));
-    ky += 3.4;
-    uit.push(tekst(KOLOM.x + 9, ky, t.deelnaam(c.label), 'fill="#444" font-size="2"'));
-    ky += 4;
+  // R8: bij veel delen (kartondelen) een compact blok: geen tweede regel als de naam gelijk is aan het label,
+  // en zo nodig in twee kolommen met kleinere letters, zodat alles op de pagina blijft.
+  const tweedeRegel = (_label: string) => !t.kompact;
+  const nodig = a.controle.reduce((s, c) => s + (tweedeRegel(c.label) ? 7.4 : 3.4), 0);
+  const beschikbaar = PAGINA.h - 12 - ky - 4 * a.gedeeldeSneden.length - (a.inzetten.length > 0 ? 40 : 0);
+  if (t.kompact && nodig > beschikbaar) {
+    const kolommen = 2;
+    const perKolom = Math.ceil(a.controle.length / kolommen);
+    const regel = Math.min(3.4, Math.max(2.4, beschikbaar / perKolom));
+    a.controle.forEach((c, i) => {
+      const kx = KOLOM.x + Math.floor(i / perKolom) * (KOLOM.b / kolommen);
+      const y = ky + (i % perKolom) * regel;
+      uit.push(tekst(kx, y, c.label, 'font-weight="bold" font-size="1.9"'));
+      uit.push(tekst(kx + 6, y, `${g(c.breedte)} × ${g(c.hoogte)}`, 'font-size="1.9"'));
+      uit.push(tekst(kx + 20, y, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444" font-size="1.7"'));
+    });
+    ky += perKolom * regel + 1;
+  } else {
+    for (const c of a.controle) {
+      uit.push(tekst(KOLOM.x, ky, c.label, 'font-weight="bold"'));
+      uit.push(tekst(KOLOM.x + 9, ky, `${g(c.breedte)} × ${g(c.hoogte)}`));
+      uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444"'));
+      ky += 3.4;
+      if (tweedeRegel(c.label)) {
+        uit.push(tekst(KOLOM.x + 9, ky, t.deelnaam(c.label), 'fill="#444" font-size="2"'));
+        ky += 4;
+      }
+    }
   }
   // H6, R6, R8: gedeelde sneden
   for (const s of a.gedeeldeSneden) {

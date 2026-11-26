@@ -97,13 +97,17 @@
     exportOpen = false;
     pdfBezig = true;
     try {
-      const [{ maakHandleiding }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
-      const ontwerp = $state.snapshot(staat.ontwerp);
-      if (!maten) return;
-      const h = maakHandleiding(ontwerp, maten, papier, taal.huidig, {
-        aftekening: exportKeuze !== "print",
-        print: exportKeuze !== "aftekening",
-      });
+      const [{ maakHandleiding }, { maakTemplateHandleiding }, { maakPdf }] = await Promise.all([
+        import("../pdf/handleiding"),
+        import("../pdf/templatehandleiding"),
+        import("../pdf/pdf"),
+      ]);
+      const ontwerp = $state.snapshot(staat.ontwerp) as Ontwerp;
+      const keuze = { aftekening: exportKeuze !== "print", print: exportKeuze !== "aftekening" };
+      // T11: de kraagdoos heeft zijn eigen handleiding; de andere templates een handleiding uit de bouwstenen
+      const h = maten
+        ? maakHandleiding(ontwerp, maten, papier, taal.huidig, keuze)
+        : maakTemplateHandleiding(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
       const data = await maakPdf(h.paginas, ontwerp.naam);
       await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
       if (h.pastNiet.length > 0) {
@@ -164,7 +168,7 @@
     <button onclick={() => (keuzeOpen = true)}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
-    <button onclick={() => (exportOpen = !exportOpen)} disabled={pdfBezig || !kraagdoos}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
+    <button onclick={() => (exportOpen = !exportOpen)} disabled={pdfBezig}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
   </nav>
   <Taalkeuze />
 </header>

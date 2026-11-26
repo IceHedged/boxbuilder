@@ -51,13 +51,13 @@ export function breek(inhoud: string, breedte: number, grootte: number): string[
   return regels;
 }
 
-function alinea(x: number, y: number, inhoud: string, breedte: number, grootte: number, extra = ""): { svg: string; y: number } {
+export function alinea(x: number, y: number, inhoud: string, breedte: number, grootte: number, extra = ""): { svg: string; y: number } {
   const regels = breek(inhoud, breedte, grootte);
   const svg = regels.map((r, i) => tekst(x, y + i * grootte * 1.35, r, grootte, extra)).join("\n");
   return { svg, y: y + regels.length * grootte * 1.35 };
 }
 
-function pagina(inhoud: string[], titel: string): string {
+export function pagina(inhoud: string[], titel: string): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGINA.b}mm" height="${PAGINA.h}mm" viewBox="0 0 ${PAGINA.b} ${PAGINA.h}">`,
     `<title>${escape(titel)}</title>`,
