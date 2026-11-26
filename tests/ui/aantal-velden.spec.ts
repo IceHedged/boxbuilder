@@ -1,7 +1,7 @@
 // H22 (plan 0.5, Y1): geen aantal-veld toont "mm", in alle templates. Aantallen staan in de groep "Aantal", boven de maten.
 import { expect, test } from "@playwright/test";
 
-const TEMPLATES = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren", "d2", "d3", "d4", "d6", "d7"];
+const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren", "d2", "d3", "d4", "d6", "d7"];
 
 for (const id of TEMPLATES) {
   test(`aantal-velden zonder mm: ${id}`, async ({ page }) => {

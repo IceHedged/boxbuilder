@@ -5,6 +5,7 @@ import { bouwBlokken } from "./kraagdoos3d";
 import { O1 } from "./o1-vakkenbak";
 import { O2 } from "./o2-scharnierdoos";
 import { O3 } from "./o3-clamshell";
+import { O3A } from "./o3a-clamshell";
 import { O4 } from "./o4-kabinet";
 import { O5 } from "./o5-ladekast";
 import { CHITSU_A, CHITSU_B, CHITSU_C } from "./chitsu";
@@ -83,6 +84,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   kraagdoos: KRAAGDOOS,
   o1: O1,
   o2: O2,
+  o3a: O3A,
   o3: O3,
   o4: O4,
   o5: O5,

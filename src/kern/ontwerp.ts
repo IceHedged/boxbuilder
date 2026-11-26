@@ -17,7 +17,8 @@ export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
 
 // Plan 0.2, 2.2: templates in 0.2.
 // Plan 0.4: bakkentoren (H17).
-export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren", "d2", "d3", "d4", "d6", "d7"] as const;
+// Plan 0.5: O3a clamshell (N2).
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren", "d2", "d3", "d4", "d6", "d7"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 // H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
@@ -25,6 +26,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   kraagdoos: ["Li", "Wi", "Hi"],
   o1: ["Li", "Wi", "Hi"],
   o2: ["Li", "Wi", "Hi"],
+  // H11.6 (O3a): inhoud L × W × T
+  o3a: ["L", "W", "T"],
   o3: ["Li", "Wi", "Hb", "Hk"],
   o4: ["Li", "Wi", "Hb", "Hk"],
   o5: ["Bi", "D", "n", "Hk"],

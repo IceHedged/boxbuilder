@@ -65,6 +65,8 @@ const BEKLEEDSTAPPEN: ReadonlySet<StapId> = new Set(["bakBekleden", "bakBinnen",
 const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   o1: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schottenBekleden", "schottenPlaatsen", "drogen"],
   o2: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kastBekleden", "kastBinnen", "bakOpKast", "schottenBekleden", "schottenPlaatsen", "drogen"],
+  // H11.6 (O3a): binnenbak en buitenbak → kast → bakken op K1 en K3
+  o3a: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kastBekleden", "bakOpKast", "drogen"],
   o3: ["karton", "rompBouwen", "rompBekleden", "dekselbakBouwen", "kastBekleden", "kastBinnen", "rompVastlijmen", "schottenBekleden", "schottenPlaatsen", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
   // S6, S10: sluiting ná de buitenbekleding en vóór de binnenbekleding; de romp pas na het drogen vastlijmen
   o4: ["karton", "rompBouwen", "rompBekleden", "kastBekleden", "sluiting", "kastBinnen", "rompVastlijmen", "schottenBekleden", "schottenPlaatsen", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
@@ -87,15 +89,15 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
 };
 
 const CODES: Partial<Record<StapId, string[]>> = {
-  bakBouwen: ["A", "B", "C"],
-  bakBekleden: ["A", "B", "C"],
-  bakBinnen: ["A", "B", "C"],
+  bakBouwen: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
+  bakBekleden: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
+  bakBinnen: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
   schottenBekleden: ["SL", "SK"],
   schottenPlaatsen: ["SL", "SK"],
   kastBouwen: ["Z", "P", "R"],
   kastBekleden: ["K0", "K1", "K2", "K3", "K4", "P1", "S1", "P2", "S2", "P3", "E", "F1", "F2"],
   kastBinnen: ["K0", "K1", "K2", "K3", "K4", "P1", "S1", "P2", "S2", "P3", "E", "F1", "F2"],
-  bakOpKast: ["A", "B", "C", "K1"],
+  bakOpKast: ["A", "B", "C", "K1", "A1", "B1", "C1", "A2", "B2", "C2", "K3"],
   rompBouwen: ["A", "T", "RA", "RV", "RZ"],
   rompBekleden: ["A", "T", "RA", "RV", "RZ", "Z", "P", "R"],
   dekselbakBouwen: ["G", "H"],
