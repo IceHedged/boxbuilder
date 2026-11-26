@@ -422,5 +422,7 @@
   "stuklijst.vrij": "Free parts",
   "stuklijst.eigenMaat": "Own size (exception)",
   "afteken.grijsbordDikte": "board {dikte} mm",
-  "melding.deel-verwijderd": "{deel} has been removed. Check that the box still closes and is sturdy without this part."
+  "melding.deel-verwijderd": "{deel} has been removed. Check that the box still closes and is sturdy without this part.",
+  "melding.bekleding-grootste-maat": "The covering follows the largest size of {deel}. Check after building.",
+  "methode.kast": "boards on cloth"
 }

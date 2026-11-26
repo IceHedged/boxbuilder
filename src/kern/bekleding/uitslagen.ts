@@ -1,0 +1,220 @@
+// H15.3: de uitslag van elk bekledingsvlak: per vlaktype de mogelijke vormen, in de volgorde van de
+// keuzelogica (H2). H15.6, F5: uitzonderingen. Zuiver, geen DOM. Alle maten in mm.
+import { rechteRanden, type TePlaatsen } from "../indeling";
+import { standaardInstellingen, type Bekledingslaag, type Ontwerp } from "../ontwerp";
+import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papier";
+import { omhulling, type Blok3D } from "../ruimte";
+import type { TemplateMelding } from "../templates/type";
+import { bouwKastbekleding, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
+import type { Bekledingsvlak } from "./vlakken";
+import {
+  binnenKruis,
+  binnenscharnier,
+  opleg,
+  plaatMetOmslag,
+  rechthoekDeel,
+  schotpapier,
+  spiegel,
+  wand3,
+  type Wandmaten,
+} from "./vormen";
+
+/** Wat een vlak nodig heeft buiten zichzelf. */
+export interface VlakContext {
+  t: number;
+  o: number;
+  f: number;
+  /** H15.6: de blokken zoals ze nu zijn (met uitzonderingen, B5). */
+  blokken?: Blok3D[];
+  /** BK2: heeft lade.front een ander papier dan lade.buiten? */
+  anderFrontpapier?: boolean;
+}
+
+export function contextVan(o: Ontwerp, blokken?: Blok3D[], anderFrontpapier?: boolean): VlakContext {
+  return {
+    t: o.instellingen.t ?? standaardInstellingen.t,
+    o: o.instellingen.o ?? standaardInstellingen.o,
+    f: o.instellingen.f ?? standaardInstellingen.f,
+    ...(blokken ? { blokken } : {}),
+    ...(anderFrontpapier !== undefined ? { anderFrontpapier } : {}),
+  };
+}
+
+export interface VlakOpties {
+  opties: Optie[];
+  meldingen: TemplateMelding[];
+}
+
+function alsDeel(laag: string, u: Uitslagdeel, naam: string, vrij?: TePlaatsen["vrij"]): PapierDeel {
+  return {
+    id: `${laag}:${naam}`,
+    laag,
+    naam,
+    b: u.breedte,
+    h: u.hoogte,
+    looprichting: u.looprichting,
+    uitslag: u,
+    randen: rechteRanden(u.contour, u.breedte, u.hoogte),
+    ...(vrij ? { vrij } : {}),
+  };
+}
+
+/** Delen met dezelfde naam krijgen een volgnummer (zoals in papier.ts). */
+function genummerd(laag: string, delen: Uitslagdeel[], voorvoegsel = ""): PapierDeel[] {
+  const teller = new Map<string, number>();
+  return delen.map((u) => {
+    const n = (teller.get(u.naam) ?? 0) + 1;
+    teller.set(u.naam, n);
+    const dubbel = delen.filter((d) => d.naam === u.naam).length > 1;
+    return alsDeel(laag, u, `${voorvoegsel}${dubbel ? `${u.naam}${n}` : u.naam}`);
+  });
+}
+
+const enkel = (methode: Optie["methode"], delen: PapierDeel[], extra: Partial<Optie> = {}): Optie[] => [{ methode, verlaagd: false, delen, ...extra }];
+
+/**
+ * H15.6, F5: wandmaten van een bak met uitzonderingen. Kruis en band rekenen met de omvattende maat;
+ * strook rondom en stuk per stuk met de eigen maat per wand. Geeft null als niets afwijkt.
+ */
+function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; Wo: number; Ho: number; wanden: Wandmaten; delen: string[] } | null {
+  const w = v.extra?.wanden;
+  if (!w || !ctx.blokken) return null;
+  const perId = new Map(ctx.blokken.map((b) => [b.id, b]));
+  const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
+  const afwijkend = leden.filter((b) => b.uitzondering).map((b) => b.id);
+  if (afwijkend.length === 0) return null;
+  const maat = (id: string, as: 0 | 1 | 2) => {
+    const b = perId.get(id);
+    return b ? b.max[as] - b.min[as] : 0;
+  };
+  const t = ctx.t;
+  // achter en voor: lengte langs x; links en rechts: langs z, met de dikte van de lange wanden erbij
+  const wanden: Wandmaten = [maat(w.achter, 0), maat(w.rechts, 2) + 2 * t, maat(w.voor, 0), maat(w.links, 2) + 2 * t];
+  const om = omhulling(leden);
+  return {
+    Lo: Math.max(v.maat.Lo, wanden[0], wanden[2]),
+    Wo: Math.max(v.maat.Wo, wanden[1], wanden[3]),
+    Ho: Math.max(v.maat.Ho, om.max[1] - om.min[1]),
+    wanden,
+    delen: afwijkend,
+  };
+}
+
+/** H15.3: de mogelijke vormen van één vlak, met meldingen (F5). */
+export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaag, "methode" | "o" | "f">, ctx: VlakContext): VlakOpties {
+  const meldingen: TemplateMelding[] = [];
+  const t = ctx.t;
+  const o = instelling.o ?? ctx.o;
+  const f = instelling.f ?? ctx.f;
+  const laag = v.id;
+  const kraag = v.extra?.laag && v.extra.maten ? { laag: v.extra.laag, maten: v.extra.maten } : null;
+
+  switch (v.type) {
+    case "kraag":
+    case "binnenbodem":
+    case "binnen-deksel":
+      // H4: de bestaande lagen van de kraagdoos
+      return { opties: optiesVoorLaag(kraag!.laag, kraag!.maten, instelling), meldingen };
+
+    case "bak-buiten":
+    case "bak-buiten-zonder-bodem":
+    case "deksel-buiten": {
+      const u = metUitzonderingen(v, ctx);
+      const lades = v.extra?.lades;
+      if (!u && kraag) return { opties: optiesVoorLaag(kraag.laag, kraag.maten, instelling), meldingen };
+      if (u) meldingen.push({ code: "bekleding-grootste-maat", waarden: { deel: u.delen.join(", ") } });
+      const deksel = v.type === "deksel-buiten" && kraag;
+      const oV = deksel ? omslagDeksel(kraag.maten) : o;
+      const invoer = {
+        t,
+        o: oV,
+        oMin: deksel ? oV : Math.min(oV, O_MINIMUM),
+        f,
+        fMin: Math.min(f, F_MINIMUM),
+        methode: instelling.methode,
+        ...(u ? { wanden: u.wanden } : {}),
+        ...(v.randen.onder === "verborgen" ? { onder: "verborgen" as const } : {}),
+        ...(v.openingen?.length ? { openingen: v.openingen } : {}),
+      };
+      const laagNaam = kraag?.laag ?? laag;
+      if (lades && lades.length > 1) {
+        // G2: alle lades van O5 samen; per vorm de delen van elke lade
+        const perLade = lades.map((l) => bakOpties(laagNaam, { lengte: l.lengte, breedte: l.diepte, hoogte: l.hoogte }, invoer));
+        const opties = perLade[0]!.map((eerste, i) => ({
+          ...eerste,
+          delen: perLade.flatMap((lijst, li) => (lijst[i]?.delen ?? []).map((d) => ({ ...d, id: `${d.id}:${li + 1}`, naam: `${d.naam} (${li + 1})` }))),
+        }));
+        return { opties, meldingen };
+      }
+      const blok = u ? { lengte: u.Lo, breedte: u.Wo, hoogte: u.Ho } : { lengte: v.maat.Lo, breedte: v.maat.Wo, hoogte: v.maat.Ho };
+      return { opties: bakOpties(laagNaam, blok, invoer), meldingen };
+    }
+
+    case "wand-3": {
+      const { Lo: Ld, Wo: Wd, Ho: Hd } = v.maat;
+      return { opties: enkel("strook", [alsDeel(laag, wand3(laag, Ld, Wd, Hd, t, o), "wand3")], { o }), meldingen };
+    }
+
+    case "binnen-kruis": {
+      const lades = v.extra?.lades;
+      const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
+      const delen = maten.map((m, i) => {
+        const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm);
+        const hoeken = v.extra?.zonderArm ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
+        return alsDeel(laag, u, maten.length > 1 ? `kruis (${i + 1})` : "kruis", hoeken);
+      });
+      return { opties: enkel("kruis", delen, { f }), meldingen };
+    }
+
+    case "kast-buiten": {
+      const x = v.extra!;
+      const g = x.g ?? t + 1;
+      const delen: Uitslagdeel[] = (x.stukken ?? []).map((s) => ({ ...bouwKastbekleding(laag, s.rij, s.lengte, g), naam: s.naam }));
+      // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast
+      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, g));
+      for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
+      return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
+    }
+
+    case "kast-binnen": {
+      const delen: PapierDeel[] = [];
+      for (const p of v.extra?.platen ?? []) {
+        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, spiegel(laag, p.lengte, p.breedte), p.aantal > 1 ? `${p.code}.${i + 1}` : p.code));
+      }
+      return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "schotpapier": {
+      const delen: PapierDeel[] = [];
+      for (const s of v.extra?.schotten ?? []) {
+        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, schotpapier(laag, s.lengte, s.breedte, t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
+      }
+      return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "lade-front": {
+      const fr = v.extra!.front!;
+      const lades = v.extra?.lades ?? [{ lengte: fr.lengte, diepte: 0, hoogte: fr.hoogte }];
+      // BK2: met frontplaat apart bekleden (omslag 12, hoek 45°); zonder frontplaat een opleg (front − 1
+      // rondom), alleen als het papier anders is dan dat van lade.buiten
+      if (fr.tf === 0 && !ctx.anderFrontpapier) return { opties: enkel("rechthoek", []), meldingen };
+      const delen = lades.map((l, i) => {
+        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte);
+        return alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front");
+      });
+      return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "vrij-plaat": {
+      const p = v.extra!.plaat!;
+      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, 15, v.maat.Ho || t), "plaat")]), meldingen };
+    }
+  }
+}
+
+/** De standaarduitslag van een vlak (eerste vorm van de keuzelogica), voor het uitslagen-scherm. */
+export function uitslagVanVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaag, "methode" | "o" | "f">, ctx: VlakContext): { optie: Optie | undefined; meldingen: TemplateMelding[] } {
+  const r = optiesVoorVlak(v, instelling, ctx);
+  return { optie: r.opties[0], meldingen: r.meldingen };
+}
+

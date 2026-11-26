@@ -24,9 +24,10 @@ export interface Flap {
   vorm: Punt[];
 }
 
-export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem" | "karton";
+/** Laag van 0.1, of (vanaf 0.3, H15) de id van een bekledingsvlak. */
+export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem" | "karton" | (string & {});
 export type Methode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast";
-export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen" | "plaat";
+export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen" | "plaat" | (string & {});
 
 export interface Uitslagdeel {
   naam: DeelNaam;
@@ -48,6 +49,8 @@ export interface Uitslagdeel {
   flappen: Flap[];
   /** H5, A11: looprichting evenwijdig aan de verticale ribben; null als het niet uitmaakt. */
   looprichting: "x" | "y" | null;
+  /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
+  sneden?: Lijn[];
 }
 
 export interface Bekledingsuitslag {
@@ -82,11 +85,11 @@ export const F_MINIMUM = 3;
 // H3: "na drogen gelijk snijden" krijgt 1–2 mm overmaat; de app neemt 2 (zoals B7).
 export const OVERMAAT = 2;
 // H3: zijflap stopt 1 mm onder de omslagvouw.
-const FLAP_ONDER_OMSLAG = 1;
+export const FLAP_ONDER_OMSLAG = 1;
 
 const schoon = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
-type UV = [number, number];
+export type UV = [number, number];
 
 export interface Maat {
   Ho: number;
@@ -109,7 +112,7 @@ export function omslagDeksel(maten: Maten): number {
  * Zijprofiel van een arm of strook aan de kant u = 0, van de middenrib (v = 0) naar buiten.
  * u > 0 is de arm in, u < 0 is naar buiten (flap).
  */
-function zijprofiel(m: Maat, flap: boolean, overmaat: number): UV[] {
+export function zijprofiel(m: Maat, flap: boolean, overmaat: number): UV[] {
   const { Ho, t, o } = m;
   const A = Ho + t + o;
   const p: UV[] = [];
@@ -135,11 +138,11 @@ function zijprofiel(m: Maat, flap: boolean, overmaat: number): UV[] {
 }
 
 /** Zijflap breedte f, maar nooit langer dan de wandzone toelaat (45° en 1 mm onder de omslag). */
-function flapbreedte(m: Maat): number {
+export function flapbreedte(m: Maat): number {
   return Math.min(m.f, m.Ho - FLAP_ONDER_OMSLAG);
 }
 
-function flapvorm(m: Maat): UV[] {
+export function flapvorm(m: Maat): UV[] {
   const fe = flapbreedte(m);
   const eind = m.Ho - FLAP_ONDER_OMSLAG;
   return [
@@ -151,7 +154,7 @@ function flapvorm(m: Maat): UV[] {
 }
 
 /** Arm of strook met breedte w; zijkant 0 en zijkant w, elk met of zonder flap. */
-interface Arm {
+export interface Arm {
   oorsprong: Punt;
   eu: Punt;
   ev: Punt;
@@ -160,23 +163,23 @@ interface Arm {
   flapRechts?: Naad;
 }
 
-function naarXY(arm: Arm, [u, v]: UV): Punt {
+export function naarXY(arm: Arm, [u, v]: UV): Punt {
   return {
     x: arm.oorsprong.x + u * arm.eu.x + v * arm.ev.x,
     y: arm.oorsprong.y + u * arm.eu.y + v * arm.ev.y,
   };
 }
 
-const spiegel = (w: number, p: UV[]): UV[] => p.map(([u, v]) => [w - u, v] as UV);
+export const spiegel = (w: number, p: UV[]): UV[] => p.map(([u, v]) => [w - u, v] as UV);
 
 /** Omtrek van een arm, van hoekpunt (u = 0, v = 0) naar buiten en terug naar (u = w, v = 0). */
-function armOmtrek(arm: Arm, m: Maat, overmaat = 0): Punt[] {
+export function armOmtrek(arm: Arm, m: Maat, overmaat = 0): Punt[] {
   const links = zijprofiel(m, arm.flapLinks !== undefined, overmaat);
   const rechts = spiegel(arm.w, zijprofiel(m, arm.flapRechts !== undefined, overmaat)).reverse();
   return [...links, ...rechts].map((p) => naarXY(arm, p));
 }
 
-function armVouwen(arm: Arm, m: Maat): Lijn[] {
+export function armVouwen(arm: Arm, m: Maat): Lijn[] {
   const { Ho } = m;
   const lijn = (a: UV, b: UV): Lijn => ({ van: naarXY(arm, a), naar: naarXY(arm, b) });
   // H2: bovenrib (begin omslag). H6, R2: alleen deze eerste omslagvouw.
@@ -189,13 +192,13 @@ function armVouwen(arm: Arm, m: Maat): Lijn[] {
 }
 
 /** H2: binnenvouw na de dikte t. H6, R2: alleen in de uitslagweergave. */
-function armHulpvouwen(arm: Arm, m: Maat): Lijn[] {
+export function armHulpvouwen(arm: Arm, m: Maat): Lijn[] {
   if (m.omslag === false) return [];
   const { Ho, t } = m;
   return [{ van: naarXY(arm, [t, Ho + t]), naar: naarXY(arm, [arm.w - t, Ho + t]) }];
 }
 
-function armFlappen(arm: Arm, m: Maat): Flap[] {
+export function armFlappen(arm: Arm, m: Maat): Flap[] {
   const flappen: Flap[] = [];
   if (arm.flapLinks) flappen.push({ naad: arm.flapLinks, vorm: flapvorm(m).map((p) => naarXY(arm, p)) });
   if (arm.flapRechts) {
@@ -207,7 +210,7 @@ function armFlappen(arm: Arm, m: Maat): Flap[] {
   return flappen;
 }
 
-function zonderDubbel(punten: Punt[]): Punt[] {
+export function zonderDubbel(punten: Punt[]): Punt[] {
   const uit: Punt[] = [];
   for (const p of punten) {
     const vorige = uit[uit.length - 1];
@@ -287,7 +290,7 @@ export function voegSamen(lijnen: Lijn[]): Lijn[] {
 }
 
 /** Verschuift alles zodat de omhullende rechthoek bij (0, 0) begint; rondt rekenruis weg. */
-function normaliseer(
+export function normaliseer(
   basis: Omit<Uitslagdeel, "breedte" | "hoogte" | "hulpvouwen"> & { hulpvouwen?: Lijn[] },
 ): Uitslagdeel {
   const xs = basis.contour.map((p) => p.x);
@@ -606,7 +609,7 @@ export const STROOK_OVERMAAT = 2;
 const BODEM_KLEINER = 1;
 
 /** H2: losse bodem (of bovenstuk), 1 mm kleiner rondom, over de omgevouwen flappen. */
-function bouwBodem(laag: Laag, methode: Methode, Lo: number, Wo: number): Uitslagdeel {
+export function bouwBodem(laag: Laag, methode: Methode, Lo: number, Wo: number): Uitslagdeel {
   const b = Lo - 2 * BODEM_KLEINER;
   const h = Wo - 2 * BODEM_KLEINER;
   return normaliseer({

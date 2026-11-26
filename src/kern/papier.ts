@@ -3,6 +3,8 @@
 import { deelIn, rechteRanden, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
+import { strookRondom, stukPerStuk, type Wandmaten } from "./bekleding/vormen";
+import type { Opening } from "./bekleding/vlakken";
 import {
   binnenDekselMaat,
   bouwBand,
@@ -22,7 +24,8 @@ import {
 
 /** Bekledingslagen in versie 0.1 (bouwplan H2). */
 /** "karton": aftekening van de kartondelen (plan 0.2, T10); geen bekledingslaag. */
-export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel" | "karton";
+/** Laag van 0.1, of (vanaf 0.3, H15) de id van een bekledingsvlak. */
+export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel" | "karton" | (string & {});
 export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem", "binnen-deksel"];
 /** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
 const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem", "binnen-deksel"];
@@ -44,7 +47,7 @@ export function lagenVan(vlakken: string): LaagId[] {
   return (LAGEN as readonly string[]).includes(vlakken) ? [vlakken as LaagId] : [];
 }
 
-export type OptieMethode = "kruis" | "band" | "rechthoek" | "strook" | "stuk";
+export type OptieMethode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast";
 
 /** Eén deel om te plaatsen, met de uitslag als die er is (kruis, band, S1, S2). */
 export interface PapierDeel extends TePlaatsen {
@@ -164,6 +167,33 @@ export function optiesVoorLaag(
   // wordt later bedekt door de kraag (bak) en de binnenbekleding (deksel) (H3). In het deksel ligt o vast.
   const oMin = deksel ? o : Math.min(o, O_MINIMUM);
   const fMin = Math.min(f, F_MINIMUM);
+  return bakOpties(laag, blok, { t, o, oMin, f, fMin, methode: instelling.methode });
+}
+
+/** Opties voor de vorm van een bak (H2): buitenmaat, o en f (standaard en minimum), methode. */
+export interface BakInvoer {
+  t: number;
+  o: number;
+  oMin: number;
+  f: number;
+  fMin: number;
+  methode: Bekledingslaag["methode"];
+  /** H15.6, F5: eigen lengte per wand (achter, rechts, voor, links) voor strook rondom en stuk per stuk. */
+  wanden?: Wandmaten;
+  /** H15.3: verborgen onderrand (op K1): strook zonder omslag onder en zonder losse bodem. */
+  onder?: "omslag" | "verborgen";
+  /** H15.3, BK1: openingen in een wand (alleen in de strook rondom). */
+  openingen?: Opening[];
+}
+
+/**
+ * H2: mogelijke vormen voor een bak, in de volgorde van de keuzelogica (A7): kruis, kruis verlaagd, band,
+ * band verlaagd, strook rondom, stuk per stuk. H15.3: met een verborgen onderrand eerst de strook rondom;
+ * met een opening (BK1) alleen de strook rondom.
+ */
+export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number; hoogte: number }, b: BakInvoer): Optie[] {
+  const { t, o, oMin, f, fMin } = b;
+  const instelling = { methode: b.methode };
 
   const kruis = (m: Maat, verlaagd: boolean): Optie => {
     const u = bouwKruis(laag, blok.lengte, blok.breedte, m);
@@ -192,14 +222,22 @@ export function optiesVoorLaag(
     o: m.o,
     f: m.f,
     verlaagd,
-    delen: genummerd(bouwStrook(laag, blok.lengte, blok.breedte, m)),
+    delen: genummerd(
+      b.wanden || b.onder === "verborgen" || b.openingen?.length
+        ? strookRondom(laag, blok.lengte, blok.breedte, m, {
+            ...(b.wanden ? { wanden: b.wanden } : {}),
+            ...(b.onder ? { onder: b.onder } : {}),
+            ...(b.openingen ? { openingen: b.openingen } : {}),
+          })
+        : bouwStrook(laag, blok.lengte, blok.breedte, m),
+    ),
   });
   const stuk = (m: Maat, verlaagd: boolean): Optie => ({
     methode: "stuk",
     o: m.o,
     f: m.f,
     verlaagd,
-    delen: genummerd(bouwStukPerStuk(laag, blok.lengte, blok.breedte, m)),
+    delen: genummerd(b.wanden ? stukPerStuk(laag, blok.lengte, blok.breedte, m, b.wanden) : bouwStukPerStuk(laag, blok.lengte, blok.breedte, m)),
   });
 
   const standaard: Maat = { Ho: blok.hoogte, t, o, f };
@@ -212,10 +250,14 @@ export function optiesVoorLaag(
 
   // H2 keuzelogica, A7: kruis, kruis verlaagd, band, band verlaagd; H2 stap 5 (0.2): strook rondom,
   // dan stuk per stuk (zelfde volgorde: eerst standaard, dan verlaagd).
+  // H15.3, BK1: met een opening alleen de strook rondom
+  if (b.openingen?.length) return stroken;
   if (instelling.methode === "kruis") return kruisen;
   if (instelling.methode === "band") return banden;
   if (instelling.methode === "strook") return stroken;
   if (instelling.methode === "stuk") return stukken;
+  // H15.3: verborgen onderrand: strook rondom (standaard), kruis mag ook
+  if (b.onder === "verborgen") return [...stroken, ...kruisen, ...stukken];
   return [...kruisen, ...banden, ...stroken, ...stukken];
 }
 

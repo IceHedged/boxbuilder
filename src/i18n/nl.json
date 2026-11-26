@@ -422,5 +422,7 @@
   "stuklijst.vrij": "Vrije delen",
   "stuklijst.eigenMaat": "Eigen maat (uitzondering)",
   "afteken.grijsbordDikte": "grijsbord {dikte} mm",
-  "melding.deel-verwijderd": "{deel} is verwijderd. Controleer of de doos zonder dit deel nog sluit en stevig is."
+  "melding.deel-verwijderd": "{deel} is verwijderd. Controleer of de doos zonder dit deel nog sluit en stevig is.",
+  "melding.bekleding-grootste-maat": "Bekleding volgt de grootste maat van {deel}. Controleer na het bouwen.",
+  "methode.kast": "platen op linnen"
 }
