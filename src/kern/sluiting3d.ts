@@ -1,0 +1,131 @@
+// H13, SG1–SG2 (plan 0.5, Y4): pen, lipje en lus van elke sluiting en het lusje van elke lade als blokken in 3D.
+// De plaatsen komen uit de kern (sluiting.posities, ontwerp.lusjes); stuklijst en handleiding lezen dezelfde (SG7).
+import { LUSJE } from "./bouwstenen/lade";
+import { sleepLusje } from "./bouwstenen/sluiting";
+import { omhulling, type Blok3D, type SleepAs, type Vec3 } from "./ruimte";
+import type { TemplateResultaat } from "./templates/type";
+
+/** Dikte van linnen band in 3D (dubbel linnen, LT3/M2). */
+const BAND = 0.6;
+
+type As = 0 | 1 | 2;
+
+function lengte(b: Blok3D, i: number): number {
+  return b.max[i]! - b.min[i]!;
+}
+
+function dikteAs(b: Blok3D): As {
+  const m = [0, 1, 2].map((i) => lengte(b, i));
+  return m.indexOf(Math.min(...m)) as As;
+}
+
+/** Blok uit een midden en een maat per as. */
+function doos(id: string, code: string, volgt: string, midden: Vec3, maat: Vec3, materiaal: Blok3D["materiaal"] = "papier"): Blok3D {
+  return {
+    id,
+    code,
+    groep: code === "pen" ? "pen" : "band",
+    materiaal,
+    min: [0, 1, 2].map((i) => midden[i]! - maat[i]! / 2) as Vec3,
+    max: [0, 1, 2].map((i) => midden[i]! + maat[i]! / 2) as Vec3,
+    volgt,
+  };
+}
+
+export type { SleepAs };
+
+/** Ruimte van een sluiting: vlak van de lus, as van de rand, richting naar de lus en naar buiten. */
+function ruimte(r: TemplateResultaat) {
+  const s = r.sluiting;
+  if (!s) return null;
+  const L = r.blokken.find((b) => b.id === s.lusOp);
+  const P = r.blokken.find((b) => b.id === s.penAan);
+  if (!L || !P) return null;
+  const karton = r.blokken.filter((b) => b.materiaal === "karton");
+  const om = omhulling(karton);
+  const midden = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]! ) / 2);
+  const d = dikteAs(L);
+  // de as van de rand: de as in het vlak van de lus waarvan de lengte het dichtst bij de rand ligt
+  const vlak = ([0, 1, 2] as As[]).filter((i) => i !== d);
+  const randAs = vlak.sort((a, b) => Math.abs(lengte(L, a) - s.rand) - Math.abs(lengte(L, b) - s.rand))[0]!;
+  const neerAs = ([0, 1, 2] as As[]).find((i) => i !== d && i !== randAs)!;
+  // buitenkant van het vlak van de lus
+  const buitenMax = Math.abs(L.max[d]! - midden[d]!) >= Math.abs(L.min[d]! - midden[d]!);
+  const vlakWaarde = buitenMax ? L.max[d]! : L.min[d]!;
+  const normaal = buitenMax ? 1 : -1;
+  // klepkant: een klep die over de lus valt (haaks) → zijn buitenkant; een klep in hetzelfde vlak → zijn rand bij de lus
+  const Lmidden = (L.min[neerAs]! + L.max[neerAs]!) / 2;
+  const haaks = dikteAs(P) === neerAs;
+  const verst = Math.abs(P.max[neerAs]! - Lmidden) >= Math.abs(P.min[neerAs]! - Lmidden) ? P.max[neerAs]! : P.min[neerAs]!;
+  const dichtst = verst === P.max[neerAs]! ? P.min[neerAs]! : P.max[neerAs]!;
+  const klepkant = haaks ? verst : dichtst;
+  const neer = Lmidden < klepkant ? -1 : 1;
+  // S3: de plaatsen langs de rand vanaf het begin van de rand (de kleinste waarde op de as)
+  const begin = Math.min(L.min[randAs]!, P.min[randAs]!);
+  return { s, L, P, d, randAs, neerAs, vlakWaarde, normaal, klepkant, neer, begin };
+}
+
+/** SG1: pen (30 × 7 × 3, been), lipje (band 8) en lus (band 6, boog van pendikte + 1) van elke sluiting. */
+export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
+  const x = ruimte(r);
+  if (!x) return [];
+  const { s, d, randAs, neerAs, vlakWaarde, normaal, klepkant, neer, begin } = x;
+  const uit: Blok3D[] = [];
+  const vec = (rand: number, nr: number, uitw: number): Vec3 => {
+    const v: Vec3 = [0, 0, 0];
+    v[randAs] = rand;
+    v[neerAs] = nr;
+    v[d] = uitw;
+    return v;
+  };
+  s.posities.forEach((pos, i) => {
+    const n = i + 1;
+    const langs = begin + pos;
+    const lus = klepkant + neer * s.vrijeLengte - neer * 12; // S4: vrije lengte = afstand + 12 → het midden van de lus
+    const pen = s.pen;
+    const sleep: SleepAs = { soort: "sluiting", sleutel: i, as: randAs, begin };
+    // pen: evenwijdig aan de rand, in de lus, op de buitenkant
+    uit.push({ ...doos(`pen${n}`, "pen", s.penAan, vec(langs, lus, vlakWaarde + normaal * (pen.dikte / 2 + BAND)), vec(pen.lengte, pen.breedte, pen.dikte), "karton"), sleep });
+    // lipje: van de klepkant naar de pen, band 8
+    const lipLengte = Math.abs(lus - klepkant);
+    uit.push(doos(`lipje${n}`, "lipje", s.penAan, vec(langs, (lus + klepkant) / 2, vlakWaarde + normaal * (BAND / 2)), vec(s.lipje.breedte, lipLengte, BAND)));
+    // lus: haaks op de rand, over de pen: bovenstuk op pendikte + 1 en twee pootjes
+    const hoog = s.lus.hoogte;
+    const span = s.lus.afstandSneden;
+    uit.push({ ...doos(`lus${n}`, "lus", s.lusOp, vec(langs, lus, vlakWaarde + normaal * (hoog + BAND / 2)), vec(s.lus.breedte, span, BAND)), sleep });
+    for (const kant of [-1, 1]) {
+      uit.push(doos(`lus${n}${kant < 0 ? "a" : "b"}`, "lus", s.lusOp, vec(langs, lus + (kant * span) / 2, vlakWaarde + (normaal * hoog) / 2), vec(s.lus.breedte, BAND, hoog)));
+    }
+  });
+  return uit;
+}
+
+/** SG2: het lusje van elke lade (band 6, vrije lengte 25), op halve fronthoogte; plaats uit `lusjes` (SG5). */
+export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number> = {}): Blok3D[] {
+  const uit: Blok3D[] = [];
+  for (const l of r.lades ?? []) {
+    if (l.id === "deksel") continue;
+    const blokken = r.blokken.filter((b) => l.blokken.includes(b.id));
+    if (blokken.length === 0) continue;
+    const r3 = l.richting;
+    const proj = (b: Blok3D) => [0, 1, 2].reduce((s, i) => s + r3[i]! * (r3[i]! > 0 ? b.max[i]! : b.min[i]!), 0);
+    const front = [...blokken].sort((a, b) => proj(b) - proj(a))[0]!;
+    const voor = r3.findIndex((v) => v !== 0) as As;
+    const teken = r3[voor]! > 0 ? 1 : -1;
+    const breedteAs = ([0, 2] as As[]).find((i) => i !== voor)!;
+    const frontLengte = lengte(front, breedteAs);
+    const plaats = lusjes[l.id] !== undefined ? sleepLusje(frontLengte, lusjes[l.id]!) : frontLengte / 2;
+    const m: Vec3 = [0, 0, 0];
+    m[breedteAs] = front.min[breedteAs]! + plaats;
+    m[1] = (front.min[1]! + front.max[1]!) / 2;
+    // LT1: het lusje steekt uit het front (de helft van de vrije lengte, als een lus)
+    const uitsteek = LUSJE.vrij / 2;
+    m[voor] = (teken > 0 ? front.max[voor]! : front.min[voor]!) + (teken * uitsteek) / 2;
+    const maat: Vec3 = [0, 0, 0];
+    maat[breedteAs] = LUSJE.breedte;
+    maat[1] = BAND;
+    maat[voor] = uitsteek;
+    uit.push({ ...doos(`lusje-${l.id}`, "lusje", front.id, m, maat), sleep: { soort: "lusje", sleutel: l.id, as: breedteAs, begin: front.min[breedteAs]! } });
+  }
+  return uit;
+}

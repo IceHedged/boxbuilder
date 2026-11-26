@@ -30,6 +30,10 @@ export interface SluitingResultaat {
   lusOp: string;
   /** S3: plaats van elke sluiting langs de rand (vanaf het begin). */
   posities: number[];
+  /** SG6: de plaatsen zijn versleept (slotje). */
+  vastgezet: boolean;
+  /** Lengte van de rand waarlangs de sluitingen liggen. */
+  rand: number;
   /** S4 */
   vrijeLengte: number;
   pen: { lengte: number; breedte: number; dikte: number };

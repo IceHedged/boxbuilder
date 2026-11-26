@@ -74,6 +74,8 @@ export interface Sluiting {
   penLengte: number;
   /** S7: lusplaats, bron "nagemeten" na proefvouw. */
   lusPositie?: Parameter;
+  /** SG6: versleepte plaatsen langs de rand (vastgezet); ontbreekt = automatisch (S3). */
+  posities?: number[];
 }
 
 // H8.1, H9.1: wijzigingslog.
@@ -193,6 +195,8 @@ export interface Ontwerp {
   wijzigingslog?: Wijziging[];
   /** B5: alleen uitzonderingen en vrije delen. */
   onderdelen?: Record<string, Onderdeel>;
+  /** SG2, SG5: versleepte plaats van het lusje per lade (midden van de band, vanaf de linkerrand van het front). */
+  lusjes?: Record<string, number>;
   /** K14: elke lade een eigen toewijzing ("Per lade"); ontbreekt = "Alle lades". */
   ladesApart?: boolean;
 }

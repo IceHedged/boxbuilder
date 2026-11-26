@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
-import { scharnierHoeken, type Ladebeweging, type Scharnier, type Vec3 } from "../kern/ruimte";
+import { scharnierHoeken, type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 
 /** H16.4, punt 5: kleur per blokzijde (blok-id → zijde → kleur). */
@@ -69,6 +69,12 @@ export class Weergave {
   onVlak?: (id: string, vlak: string, as: "x" | "y" | "z", deltaMm: number, klaar: boolean) => void;
   onVerplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
   onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
+  // SG3–SG6: pen, lus en lusje verslepen langs één as; dubbelklik = terug naar automatisch
+  private greep = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1f6feb, depthTest: false }));
+  private sluitSleep: { blok: Blok3D; start: THREE.Vector2; perMm: THREE.Vector2 } | null = null;
+  onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
+  onSluitingAuto?: (s: SleepAs) => void;
+  private vorigeGreep: { id: string; tijd: number } | null = null;
 
   constructor(private readonly houder: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -82,6 +88,9 @@ export class Weergave {
     this.scene.add(zon);
     this.scene.add(this.model);
     this.scene.add(this.grepen);
+    this.greep.visible = false;
+    this.greep.renderOrder = 5;
+    this.scene.add(this.greep);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -92,6 +101,7 @@ export class Weergave {
     doek.addEventListener("pointerdown", this.neer);
     doek.addEventListener("pointermove", this.beweeg);
     doek.addEventListener("pointerup", this.op);
+    doek.addEventListener("dblclick", this.dubbel);
 
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
     this.waarneming.observe(houder);
@@ -304,6 +314,8 @@ export class Weergave {
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
     this.tekenGrepen();
     this.zetRood(this.rood);
+    // direct na het opbouwen kloppen de wereldmatrices (een klik vóór het volgende beeld raakt anders niets)
+    this.scene.updateMatrixWorld(true);
 
     if (this.eersteKeer) {
       this.eersteKeer = false;
@@ -391,6 +403,41 @@ export class Weergave {
     this.vraagTeken();
   }
 
+  /** SG3: midden (wereld) van een blok en de wereldrichting van een as van dat blok (volgt open kleppen). */
+  private blokInWereld(id: string, as: 0 | 1 | 2): { punt: THREE.Vector3; richting: THREE.Vector3 } | null {
+    let deel: THREE.Object3D | undefined;
+    this.model.traverse((o) => {
+      if (!deel && o.name === id) deel = o;
+    });
+    if (!deel) return null;
+    deel.updateWorldMatrix(true, false);
+    const punt = deel.localToWorld(new THREE.Vector3());
+    const richting = new THREE.Vector3().setComponent(as, 1).transformDirection(deel.matrixWorld);
+    return { punt, richting };
+  }
+
+  /** Schermrichting (px per mm) langs een wereldrichting door een punt. */
+  private schermLangs(punt: THREE.Vector3, richting: THREE.Vector3): THREE.Vector2 {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const scherm = (p: THREE.Vector3) => {
+      const q = p.clone().project(this.camera);
+      return new THREE.Vector2(((q.x + 1) / 2) * r.width, ((1 - q.y) / 2) * r.height);
+    };
+    return scherm(punt.clone().addScaledVector(richting, 10)).sub(scherm(punt)).divideScalar(10);
+  }
+
+  /** Rooktest (SG3): schermpunt van een blok en de px per mm langs zijn sleepas. */
+  sleepInfo(id: string): { x: number; y: number; perMm: { x: number; y: number } } | null {
+    const b = this.blokPerId.get(id);
+    if (!b?.sleep) return null;
+    const w = this.blokInWereld(id, b.sleep.as);
+    if (!w) return null;
+    const q = w.punt.clone().project(this.camera);
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const per = this.schermLangs(w.punt, w.richting);
+    return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height, perMm: { x: per.x, y: per.y } };
+  }
+
   /** Schermrichting (px per mm) van een as door een punt. */
   private schermPerMm(punt: THREE.Vector3, as: 0 | 1 | 2): THREE.Vector2 {
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -467,6 +514,18 @@ export class Weergave {
     const r = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
+  }
+
+  /** SG3: een pen, lus of lusje onder de muis, ook als hij achter het grijsbord ligt (ze zijn klein). */
+  private trefSleep(e: PointerEvent): Blok3D | null {
+    this.straalVan(e);
+    for (const i of this.raycaster.intersectObjects(this.model.children, true)) {
+      let o: THREE.Object3D | null = i.object;
+      while (o && !this.blokPerId.has(o.name)) o = o.parent;
+      const b = o ? this.blokPerId.get(o.name) : undefined;
+      if (b?.sleep) return b;
+    }
+    return null;
   }
 
   private treffer(e: PointerEvent): Blok3D | null {
@@ -582,6 +641,24 @@ export class Weergave {
         return;
       }
     }
+    const greep = !this.vrij && !this.penseel && !this.boven ? this.trefSleep(e) : null;
+    // SG6: dubbelklik op de greep (twee keer neer binnen 400 ms) = terug naar automatisch
+    if (greep?.sleep && this.vorigeGreep && this.vorigeGreep.id === greep.id && e.timeStamp - this.vorigeGreep.tijd < 400) {
+      this.vorigeGreep = null;
+      this.onSluitingAuto?.(greep.sleep);
+      return;
+    }
+    if (greep) this.vorigeGreep = { id: greep.id, tijd: e.timeStamp };
+    // SG3: een pen, lus of lusje verslepen langs zijn rand; de camera staat stil
+    if (greep?.sleep) {
+      const w = this.blokInWereld(greep.id, greep.sleep.as);
+      if (w) {
+        this.sluitSleep = { blok: greep, start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermLangs(w.punt, w.richting) };
+        this.controls.enabled = false;
+        this.renderer.domElement.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
     const b = this.treffer(e);
     if (this.vrij && b && b.id === this.selectie) {
       // H8: het gekozen deel verslepen in het horizontale vlak (verplaatsen, H8.1)
@@ -619,7 +696,27 @@ export class Weergave {
     return p ? { dx: p.x - s.start.x, dz: p.z - s.start.z } : { dx: 0, dz: 0 };
   }
 
+  private sluitDelta(e: PointerEvent): number {
+    const s = this.sluitSleep!;
+    const muis = new THREE.Vector2(e.clientX, e.clientY).sub(s.start);
+    const l = s.perMm.lengthSq();
+    return l > 1e-9 ? muis.dot(s.perMm) / l : 0;
+  }
+
   private beweeg = (e: PointerEvent): void => {
+    if (this.sluitSleep) {
+      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), false, { fijn: e.altKey, alleen: e.shiftKey });
+      return;
+    }
+    // SG3: hover toont een greep (bolletje) op een pen, lus of lusje
+    if (!this.vrij && !this.penseel && !this.boven) {
+      const b = this.trefSleep(e);
+      const w = b?.sleep ? this.blokInWereld(b.id, b.sleep.as) : null;
+      this.greep.visible = w !== null;
+      if (w) this.greep.position.copy(w.punt);
+      this.renderer.domElement.style.cursor = w ? "grab" : "";
+      this.vraagTeken();
+    }
     if (this.vlakSleep) {
       this.onVlak?.(this.vlakSleep.id, this.vlakSleep.vlak, (["x", "y", "z"] as const)[this.vlakSleep.as], this.vlakDelta(e), false);
       return;
@@ -647,6 +744,12 @@ export class Weergave {
   };
 
   private op = (e: PointerEvent): void => {
+    if (this.sluitSleep) {
+      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), true, { fijn: e.altKey, alleen: e.shiftKey });
+      this.sluitSleep = null;
+      this.controls.enabled = true;
+      return;
+    }
     if (this.vlakSleep) {
       this.onVlak?.(this.vlakSleep.id, this.vlakSleep.vlak, (["x", "y", "z"] as const)[this.vlakSleep.as], this.vlakDelta(e), true);
       this.vlakSleep = null;
@@ -672,6 +775,12 @@ export class Weergave {
     this.klik = null;
   };
 
+  /** SG6: dubbelklik op de greep = terug naar automatisch (S3). */
+  private dubbel = (e: MouseEvent): void => {
+    // (de dubbelklik zelf wordt in "neer" herkend; hier alleen de standaardactie tegenhouden)
+    if (this.trefSleep(e as PointerEvent)) e.preventDefault();
+  };
+
   zetDeksel(open: boolean): void {
     this.dekselDoel = open ? 1 : 0;
     this.vraagTeken();
@@ -686,6 +795,7 @@ export class Weergave {
     doek.removeEventListener("pointerdown", this.neer);
     doek.removeEventListener("pointermove", this.beweeg);
     doek.removeEventListener("pointerup", this.op);
+    doek.removeEventListener("dblclick", this.dubbel);
     this.toon([]);
     this.renderer.dispose();
     this.renderer.domElement.remove();

@@ -653,5 +653,12 @@
   "scharnier.legenda.buiten": "outer hinge",
   "scharnier.legenda.binnen": "inner hinge",
   "scharnier.legenda.as": "hinge axis",
-  "scharnier.stap": "Covering step: {stap}"
+  "scharnier.stap": "Covering step: {stap}",
+  "sluitingpaneel.titel": "Closure",
+  "sluitingpaneel.plaatsen": "Position along the edge",
+  "sluitingpaneel.vast": "Fixed: dragged in 3D",
+  "sluitingpaneel.symmetrie": "Symmetry (Shift while dragging = this one only)",
+  "sluitingpaneel.automatisch": "Automatic",
+  "sluitingpaneel.uitleg": "Drag a pin or loop along the edge in 3D (step 1 mm, Alt = 0.1). Double-click = automatic.",
+  "sluitingpaneel.lusje": "Pull loop"
 }

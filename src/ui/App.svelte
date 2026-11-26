@@ -41,6 +41,10 @@
   import Palet from "./Palet.svelte";
   import { GUM, penseelOpVlak, zorgVoorPalet } from "../kern/bekleding/palet";
   import { scharnierTekst } from "../kern/scharnieren";
+  import { lusjeBlokken, sluitingBlokken } from "../kern/sluiting3d";
+  import { sleepLusje, sleepSluiting } from "../kern/bouwstenen/sluiting";
+  import type { SleepAs } from "../kern/ruimte";
+  import Sluitingpaneel from "./Sluitingpaneel.svelte";
   import { vlakNaam } from "./namen";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
@@ -139,6 +143,38 @@
   let gekozenScharnier = $state<string | null>(null);
   const linnenScharnieren = $derived(resultaat.linnenScharnieren ?? []);
   const toonScharnieren = $derived(scharnierAan && !vrij && linnenScharnieren.length > 0);
+  // SG1, SG2: pen, lipje, lus en lusjes in 3D (niet in vrij boetseren)
+  const sluitDelen = $derived(vrij ? [] : [...sluitingBlokken(resultaat), ...lusjeBlokken(resultaat, staat.ontwerp.lusjes)]);
+  let symmetrie = $state(true);
+  let sluitStart: number[] | number | null = null;
+  // SG3–SG5: slepen langs de rand; de kern bewaakt stap, symmetrie en grenzen
+  function opSluiting(x: SleepAs, delta: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) {
+    if (x.soort === "sluiting" && resultaat.sluiting) {
+      const sl = resultaat.sluiting;
+      const start = (Array.isArray(sluitStart) ? sluitStart : (sluitStart = [...sl.posities])) as number[];
+      const i = x.sleutel as number;
+      const nieuw = sleepSluiting(start, i, start[i]! + delta, sl.rand, { symmetrie: symmetrie && !opties.alleen, fijn: opties.fijn });
+      staat.ontwerp.sluiting = { ...(staat.ontwerp.sluiting ?? { aantal: "auto", penLengte: sl.pen.lengte }), posities: nieuw };
+    } else if (x.soort === "lusje") {
+      const id = x.sleutel as string;
+      const blok = sluitDelen.find((b) => b.sleep?.soort === "lusje" && b.sleep.sleutel === id);
+      const front = blok ? resultaat.blokken.find((b) => b.id === blok.volgt) : undefined;
+      if (!blok || !front) return;
+      const lengte = front.max[x.as]! - front.min[x.as]!;
+      const start = typeof sluitStart === "number" ? sluitStart : (sluitStart = (blok.min[x.as]! + blok.max[x.as]!) / 2 - x.begin);
+      staat.ontwerp.lusjes = { ...(staat.ontwerp.lusjes ?? {}), [id]: sleepLusje(lengte, start + delta, opties.fijn) };
+    }
+    if (klaar) sluitStart = null;
+  }
+  // SG6: dubbelklik = terug naar automatisch
+  function opSluitingAuto(x: SleepAs) {
+    if (x.soort === "sluiting" && staat.ontwerp.sluiting) delete staat.ontwerp.sluiting.posities;
+    if (x.soort === "lusje" && staat.ontwerp.lusjes) {
+      delete staat.ontwerp.lusjes[x.sleutel as string];
+      if (Object.keys(staat.ontwerp.lusjes).length === 0) delete staat.ontwerp.lusjes;
+    }
+  }
+  const linnenKleur = $derived(staat.ontwerp.papiersoorten?.find((p) => p.soort === "linnen")?.kleur ?? "#9c8f7a");
   const scharnierVan = (b: Blok3D | null) => (b && b.groep.startsWith("scharnier-") ? (linnenScharnieren.find((s) => b.id.startsWith(`${s.id}:`)) ?? null) : null);
   function opZweef(b: Blok3D | null, zijde: Zijde6 | null) {
     const s = scharnierAan ? scharnierVan(b) : null;
@@ -354,6 +390,7 @@
       {#if ["d3", "d2", "bakkentoren"].includes(staat.ontwerp.template)}
         <Deellijnpaneel {resultaat} {botsing} open={openStand} onopen={(v) => (openStand = v)} />
       {/if}
+      <Sluitingpaneel {resultaat} bind:symmetrie />
       <Onderdelenlijst {resultaat} />
       {#if staat.segment && resultaat.segmenten[staat.segment]}
         <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
@@ -376,7 +413,8 @@
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
-        <Weergave3D blokken={toonScharnieren ? [...blokken, ...linnenScharnieren.flatMap((x) => x.stroken)] : blokken} {zijden} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+        <Weergave3D blokken={[...blokken, ...sluitDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
+          kleuren={{ pen: "#efe6cf", band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
           scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
           vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
           beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}

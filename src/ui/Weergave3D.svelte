@@ -4,6 +4,7 @@
   import type { Blok3D } from "../drie-d/blokken";
   import type { Beweging, ScharnierWeergave, Zijdekleuren } from "../drie-d/weergave";
   import type { Zijde6 } from "../kern/bekleding/vlakken";
+  import type { SleepAs } from "../kern/ruimte";
   import { t } from "../i18n/taal.svelte";
 
   let {
@@ -27,6 +28,8 @@
     rood = [],
     scharnierWeergave,
     vasteHoek = null,
+    onsluiting,
+    onsluitingauto,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -55,6 +58,9 @@
     scharnierWeergave?: ScharnierWeergave;
     /** SZ5: "Half open" (graden) of null. */
     vasteHoek?: number | null;
+    /** SG3–SG6: pen, lus of lusje verslepen; dubbelklik = automatisch. */
+    onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
+    onsluitingauto?: (s: SleepAs) => void;
   } = $props();
 
   let houder: HTMLDivElement;
@@ -74,6 +80,8 @@
     weergave = w;
     // rooktest (H16.4): schermpunt van een blokzijde, voor een klik met het penseel
     (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
+    // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
+    (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
     return () => w.vernietig();
   });
 
@@ -132,6 +140,8 @@
     weergave.onVlak = onvlak;
     weergave.onVerplaats = onverplaats;
     weergave.onZweef = onzweef;
+    weergave.onSluiting = onsluiting;
+    weergave.onSluitingAuto = onsluitingauto;
   });
 </script>
 

@@ -28,3 +28,26 @@ test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.5/y3-chitsu-a-half-open-scharnieren.png" });
 });
+
+test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
+  await nieuw(page, "chitsuA", "");
+  // camera rond: kijk op de kant van S1 (de lussen)
+  const doek = (await page.locator("canvas").boundingBox())!;
+  await page.mouse.move(doek.x + doek.width - 40, doek.y + doek.height - 60);
+  await page.mouse.down();
+  await page.mouse.move(doek.x + doek.width - 40 + 330, doek.y + doek.height - 80, { steps: 12 });
+  await page.mouse.up();
+  type Info = { x: number; y: number; perMm: { x: number; y: number } };
+  const info = (id: string) => page.getByTestId("weergave3d").evaluate((el, id) => (el as HTMLElement & { sleepinfo: (id: string) => Info }).sleepinfo(id), id);
+  const a = await info("pen1");
+  const b = await info("pen2");
+  const teken = Math.sign((b.x - a.x) * a.perMm.x + (b.y - a.y) * a.perMm.y);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + teken * 20 * a.perMm.x, a.y + teken * 20 * a.perMm.y, { steps: 8 });
+  await page.mouse.up();
+  const n = await info("pen1");
+  await page.mouse.move(n.x, n.y);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "docs/0.5/y4-pen-slepen.png" });
+});

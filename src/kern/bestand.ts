@@ -110,8 +110,12 @@ const ontwerpSchema = z.object({
       aantal: z.union([z.literal("auto"), z.number().int().positive()]),
       penLengte: positief,
       lusPositie: parameter(nietNegatief).optional(),
+      // SG6: versleepte plaatsen
+      posities: z.array(nietNegatief).optional(),
     })
     .optional(),
+  // SG2, SG5: plaats van de lusjes
+  lusjes: z.record(z.string(), nietNegatief).optional(),
   // H8.1
   wijzigingslog: z
     .array(

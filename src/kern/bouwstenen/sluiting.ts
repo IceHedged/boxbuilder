@@ -29,12 +29,17 @@ export function vrijeLengte(afstandKlepkantLus: number): number {
  */
 export function bouwSluiting(s: { penAan: string; lusOp: string; rand: number; afstand: number; ontwerp?: Sluiting }) {
   const penLengte = s.ontwerp?.penLengte ?? PEN.lengte;
+  // S3 automatisch; SG6: een versleepte plaats is vastgezet (zolang het aantal gelijk is)
+  const auto = sluitingen(s.rand, s.ontwerp?.aantal ?? "auto");
+  const vast = s.ontwerp?.posities && s.ontwerp.posities.length === auto.length ? s.ontwerp.posities : undefined;
   const afstand = s.ontwerp?.lusPositie?.waarde ?? s.afstand;
   const vrij = vrijeLengte(afstand);
   return {
     penAan: s.penAan,
     lusOp: s.lusOp,
-    posities: sluitingen(s.rand, s.ontwerp?.aantal ?? "auto"),
+    posities: vast ?? auto,
+    vastgezet: vast !== undefined,
+    rand: s.rand,
     vrijeLengte: vrij,
     pen: { lengte: penLengte, breedte: PEN.breedte, dikte: PEN.dikte },
     // S1, S4: lipje van linnen band 8 breed: vrije lengte + lijmvlak
@@ -50,4 +55,42 @@ export function lus(pen: { breedte: number; dikte: number } = PEN, lusBreedte = 
     snedeLengte: lusBreedte + 1,
     hoogte: pen.dikte + 1,
   };
+}
+
+/** SG5: grenzen: ≥ 30 van het eind (S3), ≥ 40 tussen twee sluitingen; lusje ≥ 10 van de rand van het front. */
+export const GRENS = { eind: 30, tussen: 40, lusjeRand: 10 } as const;
+
+const opStap = (x: number, fijn: boolean) => (fijn ? Math.round(x * 10) / 10 : Math.round(x));
+
+function geldig(posities: number[], rand: number): boolean {
+  const s = [...posities].sort((a, b) => a - b);
+  if (s[0]! < GRENS.eind - 1e-9 || s[s.length - 1]! > rand - GRENS.eind + 1e-9) return false;
+  return s.every((p, i) => i === 0 || p - s[i - 1]! >= GRENS.tussen - 1e-9);
+}
+
+/**
+ * SG3–SG5: sluiting i naar `doel` slepen langs de rand. Stap 1 mm (fijn = Alt: 0,1). Met symmetrie (SG4) spiegelt
+ * de sluiting aan de andere kant om het midden; Shift = alleen deze. Een plaats die de grenzen breekt, schuift terug
+ * tot hij past.
+ */
+export function sleepSluiting(posities: number[], i: number, doel: number, rand: number, opties: { symmetrie: boolean; fijn: boolean }): number[] {
+  const n = posities.length;
+  const j = n - 1 - i;
+  const stap = opties.fijn ? 0.1 : 1;
+  const zet = (x: number): number[] => {
+    const uit = [...posities];
+    uit[i] = x;
+    if (opties.symmetrie && j !== i) uit[j] = opStap(rand - x, opties.fijn);
+    return uit;
+  };
+  let x = opStap(doel, opties.fijn);
+  const terug = Math.sign(posities[i]! - x) || 1;
+  for (let k = 0; k < 100000 && !geldig(zet(x), rand); k++) x = opStap(x + terug * stap, opties.fijn);
+  return geldig(zet(x), rand) ? zet(x) : [...posities];
+}
+
+/** SG5: plaats van een lusje langs het front (midden van de band, vanaf de linkerrand); stap 1 of 0,1. */
+export function sleepLusje(frontLengte: number, doel: number, fijn = false): number {
+  const rand = GRENS.lusjeRand + 6 / 2;
+  return Math.min(frontLengte - rand, Math.max(rand, opStap(doel, fijn)));
 }

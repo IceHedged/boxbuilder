@@ -29,6 +29,18 @@ export interface Blok3D {
   prisma?: { as: 0 | 1 | 2; punten: [number, number][] };
   /** SZ2: dit blok beweegt mee met dat blok (een strook van een scharnier op zijn plaat). */
   volgt?: string;
+  /** SG3: dit blok (pen, lus, lusje) is te verslepen langs één as. */
+  sleep?: SleepAs;
+}
+
+/** SG3: de as waarlangs een sluiting (of lusje) schuift, met het begin van de rand (gesloten stand). */
+export interface SleepAs {
+  soort: "sluiting" | "lusje";
+  /** sluiting: index; lusje: lade-id. */
+  sleutel: number | string;
+  /** Wereldas (0 = x, 1 = y, 2 = z) en het begin van de rand op die as. */
+  as: 0 | 1 | 2;
+  begin: number;
 }
 
 /** H19.1: de twee assen van het vlak loodrecht op `as`, in de volgorde van Blok3D.prisma. */
