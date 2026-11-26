@@ -720,6 +720,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | E1 | Plan 0.2 (H13, toepassing O4) noemt "45 van de zijkanten"; regel S3 geeft 0,22 × 180 = 39,6. | S3 geldt: 39,6. |
 | E2 | Testgeval 28 (chitsu A, S1 en S2 3 hoger) noemt "vrije lengte lipje +3"; met de lus in het midden van S1 (H13) wordt dat +1,5. | H13 geldt: +1,5. |
+| E3 | Plan 0.2 noemt geen velmaat voor grijsbord bij de aftekening van de kartondelen. | Standaard 1000 × 700 (70 × 100 cm); delen die niet passen gaan naar een volgend vel. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 

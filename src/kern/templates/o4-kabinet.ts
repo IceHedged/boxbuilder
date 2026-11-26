@@ -13,6 +13,8 @@ import type { TemplateInfo, TemplateResultaat } from "./type";
 /** S1: dikte van de trekker (lintje, knop of ring), standaard 3. */
 export const TREKKER_DIKTE = 3;
 
+const GRAAD = Math.PI / 180;
+
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
   const Li = waarde(o, "Li");
@@ -69,6 +71,12 @@ function bereken(o: Ontwerp): TemplateResultaat {
     segmenten: { bakBoven: segment },
     meldingen,
     linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
+    // Hoofdstuk 9: K0 (onderklep) sluit eerst, K4 (bovenklep) erover; de lade schuift uit
+    scharnieren: [
+      { id: "K0", blokken: ["K0"], punt: [0, t, zVoor], as: [1, 0, 0], hoek: 90 * GRAAD, volgorde: 1 },
+      { id: "K4", blokken: ["K4"], punt: [0, top, zVoor], as: [1, 0, 0], hoek: -175 * GRAAD, volgorde: 2 },
+    ],
+    lades: [{ id: "lade", blokken: ["LB", "LV1", "LV2", "LZ1", "LZ2"], richting: [0, 0, 1], afstand: lade.diepte * 0.75 }],
     // H13: pen aan K4, lus op K0, 12 onder de naad; de klepkant van K4 ligt 0,5 boven de naad
     sluiting: bouwSluiting({ penAan: "K4", lusOp: "K0", rand: K4.lengte, afstand: 12 + 0.5, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }),
   };

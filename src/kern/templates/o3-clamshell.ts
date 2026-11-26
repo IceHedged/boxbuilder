@@ -11,6 +11,8 @@ import { blokTussen } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, ladeDelen, rompBlokken, rompDelen, schotBlokken, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 
+const GRAAD = Math.PI / 180;
+
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
   const Li = waarde(o, "Li");
@@ -72,6 +74,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     segmenten: { bakBoven: segment },
     meldingen,
     linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
+    // Hoofdstuk 9: K3 met de dekselbak draait om het scharnier aan de rug; de lade schuift uit
+    scharnieren: [{ id: "K3", blokken: ["K3", "G", "H1", "H2"], punt: [0, top, zAchter], as: [1, 0, 0], hoek: -105 * GRAAD, volgorde: 1 }],
+    lades: [{ id: "lade", blokken: ["LB", "LV1", "LV2", "LZ1", "LZ2"], richting: [0, 0, 1], afstand: lade.diepte * 0.75 }],
   };
 }
 

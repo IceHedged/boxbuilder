@@ -7,6 +7,8 @@ import { blokTussen, verschuif } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 
+const GRAAD = Math.PI / 180;
+
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
   const Li = waarde(o, "Li");
@@ -45,6 +47,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     segmenten: { bak: segment },
     meldingen,
     linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
+    // Hoofdstuk 9: K3 draait om het scharnier aan de rug
+    scharnieren: [{ id: "K3", blokken: ["K3"], punt: [0, hoog, zAchter], as: [1, 0, 0], hoek: -105 * GRAAD, volgorde: 1 }],
   };
 }
 

@@ -21,7 +21,8 @@ import {
 } from "./uitslag";
 
 /** Bekledingslagen in versie 0.1 (bouwplan H2). */
-export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
+/** "karton": aftekening van de kartondelen (plan 0.2, T10); geen bekledingslaag. */
+export type LaagId = "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel" | "karton";
 export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag", "binnenbodem", "binnen-deksel"];
 /** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
 const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem", "binnen-deksel"];

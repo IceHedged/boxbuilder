@@ -74,3 +74,46 @@ export function omhulling(blokken: Blok3D[]): { min: Vec3; max: Vec3 } {
   }
   return { min, max };
 }
+
+/**
+ * Plan 0.2, H9 (3D): een scharnier draait een groep blokken om een as door een punt.
+ * Bij open = 0 is alles dicht (de blokken staan zoals gegeven); bij open = 1 staat elke klep op `hoek`.
+ */
+export interface Scharnier {
+  id: string;
+  /** Blokken die met dit scharnier meedraaien (en de scharnieren met dit scharnier als ouder). */
+  blokken: string[];
+  punt: Vec3;
+  /** Eenheidsvector van de as. */
+  as: Vec3;
+  /** Hoek in radialen bij helemaal open. */
+  hoek: number;
+  /** Scharnier waaraan dit scharnier vastzit (chitsu: P1 aan S1). */
+  ouder?: string;
+  /** Volgorde van sluiten (1 = eerst dicht). Openen gaat andersom. */
+  volgorde: number;
+}
+
+/** Een lade die uitschuift langs een richting. */
+export interface Ladebeweging {
+  id: string;
+  blokken: string[];
+  richting: Vec3;
+  afstand: number;
+}
+
+/**
+ * Hoek van elk scharnier bij een stand van de schuif "open – dicht" (0 = dicht, 1 = open).
+ * Kleppen sluiten in de volgorde van `volgorde`; bij openen gaat de laatste het eerst open.
+ */
+export function scharnierHoeken(scharnieren: Scharnier[], open: number): Record<string, number> {
+  const stappen = [...new Set(scharnieren.map((s) => s.volgorde))].sort((a, b) => a - b);
+  const n = stappen.length;
+  const uit: Record<string, number> = {};
+  for (const s of scharnieren) {
+    const i = stappen.indexOf(s.volgorde);
+    const deel = Math.min(1, Math.max(0, open * n - (n - 1 - i)));
+    uit[s.id] = s.hoek * deel + 0; // + 0: geen -0
+  }
+  return uit;
+}

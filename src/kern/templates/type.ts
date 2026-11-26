@@ -2,7 +2,7 @@
 import type { Blok, Plaat, Rechthoek } from "../bouwstenen/karton";
 import type { VakMaten } from "../bouwstenen/vakindeling";
 import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
-import type { Blok3D } from "../ruimte";
+import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -56,6 +56,9 @@ export interface TemplateResultaat {
   meldingen: TemplateMelding[];
   linnen?: Linnendeel[];
   sluiting?: SluitingResultaat;
+  /** Plan 0.2, hoofdstuk 9: scharnieren met as (schuif "open – dicht") en lades (eigen schuif). */
+  scharnieren?: Scharnier[];
+  lades?: Ladebeweging[];
 }
 
 export interface Preset {

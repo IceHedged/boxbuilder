@@ -122,6 +122,9 @@
   }
   // H12.5, SL9: schot slepen in 3D (alleen in het bovenaanzicht); zelfde rekenregel als in het diagram.
   let sleepStart: Vakindeling | null = null;
+  // Hoofdstuk 9: schuif "open – dicht" en een schuif per lade
+  let openStand = $state(0);
+  let ladeStand = $state<Record<string, number>>({});
   function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
@@ -144,6 +147,8 @@
     // H12.3 punt 1: bij O1 is het segment direct gekozen
     staat.segment = o.template === "o1" ? "bak" : null;
     staat.bovenaanzicht = false;
+    openStand = 0;
+    ladeStand = {};
     staat.weergave = "3d";
     staat.fout = null;
     keuzeOpen = false;
@@ -217,13 +222,28 @@
     <div class="vlak">
       {#if staat.weergave === "3d"}
         <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
+          beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
+          open={openStand} {ladeStand}
           kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d} onsleep={sleep3d} />
         {#if Object.keys(resultaat.segmenten).length > 0}
           <button class="boven" onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)}>
             {staat.bovenaanzicht ? t("knop.vrijAanzicht") : t("knop.bovenaanzicht")}
           </button>
         {/if}
-        {#if blokken.some((b) => b.groep === "deksel")}
+        {#if resultaat.scharnieren?.length || resultaat.lades?.length}
+          <div class="schuiven">
+            {#if resultaat.scharnieren?.length}
+              <label>{t("drie-d.dicht")}
+                <input type="range" min="0" max="1" step="0.01" bind:value={openStand} aria-label={t("drie-d.openDicht")} />
+                {t("drie-d.open")}</label>
+            {/if}
+            {#each resultaat.lades ?? [] as l, i (l.id)}
+              <label>{(resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}
+                <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0}
+                  oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={t("drie-d.lade")} /></label>
+            {/each}
+          </div>
+        {:else if blokken.some((b) => b.groep === "deksel")}
         <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
           {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
         </button>
@@ -373,6 +393,23 @@
     margin: 0;
     color: #777;
     font-size: 0.75rem;
+  }
+  .schuiven {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+  }
+  .schuiven label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
   }
   .boven {
     position: absolute;

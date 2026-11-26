@@ -328,5 +328,12 @@
   "export.print": "Print 1:1 on A4",
   "export.beide": "Both",
   "export.maak": "Make PDF",
-  "export.uitleg": "The 1:1 print follows the marking-out drawings: each tile is one A4 at actual size."
+  "export.uitleg": "The 1:1 print follows the marking-out drawings: each tile is one A4 at actual size.",
+  "drie-d.dicht": "closed",
+  "drie-d.open": "open",
+  "drie-d.openDicht": "Open – closed",
+  "drie-d.lade": "Drawer",
+  "laag.karton": "Board",
+  "uitslag.laag.karton": "Board",
+  "uitslag.deel.plaat": "Board"
 }

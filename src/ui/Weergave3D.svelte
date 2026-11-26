@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
+  import type { Beweging } from "../drie-d/weergave";
   import { t } from "../i18n/taal.svelte";
 
   let {
@@ -10,6 +11,9 @@
     dekselOpen,
     bovenaanzicht = false,
     kader = "",
+    beweging,
+    open = 0,
+    ladeStand = {},
     onkies,
     onsleep,
   }: {
@@ -19,6 +23,10 @@
     bovenaanzicht?: boolean;
     /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
     kader?: string;
+    /** Hoofdstuk 9: scharnieren en lades, de schuif "open – dicht" en de stand van elke lade. */
+    beweging?: Beweging;
+    open?: number;
+    ladeStand?: Record<string, number>;
     onkies?: (b: Blok3D) => void;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
   } = $props();
@@ -43,7 +51,7 @@
 
   // Li wijzigen → model wijzigt direct (bouwplan M3).
   $effect(() => {
-    weergave?.toon(blokken, kleuren);
+    weergave?.toon(blokken, kleuren, beweging);
   });
 
   $effect(() => {
@@ -52,6 +60,14 @@
 
   $effect(() => {
     weergave?.zetBovenaanzicht(bovenaanzicht);
+  });
+
+  $effect(() => {
+    weergave?.zetOpen(open);
+  });
+
+  $effect(() => {
+    for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
   });
 
   let vorigKader = "";

@@ -328,5 +328,12 @@
   "export.print": "Print 1:1 over A4",
   "export.beide": "Beide",
   "export.maak": "PDF maken",
-  "export.uitleg": "De print 1:1 komt na de aftekentekeningen: elke tegel is één A4 op ware grootte."
+  "export.uitleg": "De print 1:1 komt na de aftekentekeningen: elke tegel is één A4 op ware grootte.",
+  "drie-d.dicht": "dicht",
+  "drie-d.open": "open",
+  "drie-d.openDicht": "Open – dicht",
+  "drie-d.lade": "Lade",
+  "laag.karton": "Karton",
+  "uitslag.laag.karton": "Karton",
+  "uitslag.deel.plaat": "Plaat"
 }

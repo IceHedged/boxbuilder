@@ -24,9 +24,9 @@ export interface Flap {
   vorm: Punt[];
 }
 
-export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem";
+export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem" | "karton";
 export type Methode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast";
-export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen";
+export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen" | "plaat";
 
 export interface Uitslagdeel {
   naam: DeelNaam;

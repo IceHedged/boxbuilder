@@ -2,7 +2,7 @@
 import { bouwChitsu, type ChitsuVariant } from "../bouwstenen/platenrij";
 import { bouwSluiting } from "../bouwstenen/sluiting";
 import { waarde, type Ontwerp, type TemplateId } from "../ontwerp";
-import { blokTussen, type Blok3D } from "../ruimte";
+import { blokTussen, type Blok3D, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, metCode } from "./gemeen";
 import type { Linnendeel, TemplateInfo, TemplateResultaat } from "./type";
 
@@ -76,6 +76,25 @@ function maak(variant: ChitsuVariant): TemplateInfo {
       meldingen: c.meldingen.map((code) => ({ code })),
       linnen,
       sluiting,
+      // Hoofdstuk 9: dicht in de volgorde E → F → S1/P1 → S2/P3; open ligt alles plat
+      scharnieren: [
+        ...(E
+          ? [
+              { id: "E1", blokken: ["E1"], punt: [0, t, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, volgorde: 1 },
+              { id: "E2", blokken: ["E2"], punt: [0, t, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, volgorde: 1 },
+            ]
+          : []),
+        ...(kartonKop.some((d) => d.code === "F1")
+          ? [
+              { id: "F1", blokken: ["F1"], punt: [0, h1 - t, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, ouder: "E1", volgorde: 2 },
+              { id: "F2", blokken: ["F2"], punt: [0, h1 - t, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, ouder: "E2", volgorde: 2 },
+            ]
+          : []),
+        { id: "S1", blokken: ["S1"], punt: [x0 - t, 0, 0], as: [0, 0, 1], hoek: Math.PI / 2, volgorde: 3 },
+        { id: "P1", blokken: ["P1"], punt: [x0 - t, h1, 0], as: [0, 0, 1], hoek: Math.PI / 2, ouder: "S1", volgorde: 3 },
+        { id: "S2", blokken: ["S2"], punt: [x1 + t, 0, 0], as: [0, 0, 1], hoek: -Math.PI / 2, volgorde: 4 },
+        { id: "P3", blokken: ["P3"], punt: [x1 + t, h2, 0], as: [0, 0, 1], hoek: -Math.PI / 2, ouder: "S2", volgorde: 4 },
+      ],
     };
   }
 

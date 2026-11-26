@@ -66,6 +66,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // H11.6: kast (Bi + 2t) × (D + t) × Z-hoogte
     buitenmaat: { lengte: R.lengte, breedte: D + t, hoogte: Z.breedte },
     afgeleid: {},
+    // Hoofdstuk 9: elke lade schuift uit met een eigen schuif
+    lades: lades.map((l, i) => ({
+      id: `lade${i + 1}`,
+      blokken: [`LF${i + 1}`, `LB${i + 1}`, `LV${i + 1}a`, `LV${i + 1}b`, `LZ${i + 1}a`, `LZ${i + 1}b`],
+      richting: [0, 0, 1] as [number, number, number],
+      afstand: l.diepte * 0.75,
+    })),
     segmenten: {},
     meldingen,
   };

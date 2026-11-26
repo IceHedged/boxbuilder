@@ -3,6 +3,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
+import { scharnierHoeken, type Ladebeweging, type Scharnier } from "../kern/ruimte";
+
+/** Plan 0.2, hoofdstuk 9: scharnieren en lades van het model. */
+export interface Beweging {
+  scharnieren?: Scharnier[];
+  lades?: Ladebeweging[];
+}
 
 // H6: grijsbord grijs.
 const KLEUR_KARTON = 0x9a9a96;
@@ -66,17 +73,21 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
-  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string> } = { blokken: [], kleuren: {} };
+  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging } = { blokken: [], kleuren: {} };
+  private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
+  private ladeGroepen = new Map<string, { groep: THREE.Group; l: Ladebeweging }>();
+  private openStand = 0;
+  private ladeStand: Record<string, number> = {};
 
   /** Camera opnieuw om het model zetten (bijv. na een andere template). */
   herkader(): void {
     this.eersteKeer = true;
     this.zelfBewogen = false;
-    this.toon(this.laatste.blokken, this.laatste.kleuren);
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging);
   }
 
-  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}): void {
-    this.laatste = { blokken, kleuren };
+  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging): void {
+    this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}) };
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -91,6 +102,35 @@ export class Weergave {
     }
     this.model.add(this.deksel);
     this.blokPerId = new Map(blokken.map((b) => [b.id, b]));
+
+    // Hoofdstuk 9: elk scharnier is een draaipunt (THREE.Group) op zijn as; ouders eerst.
+    this.scharnierGroepen.clear();
+    this.ladeGroepen.clear();
+    const scharnieren = beweging?.scharnieren ?? [];
+    const metScharnieren = scharnieren.length > 0;
+    const blokNaarScharnier = new Map<string, Scharnier>();
+    const gedaan = new Set<string>();
+    while (gedaan.size < scharnieren.length) {
+      const volgende = scharnieren.find((s) => !gedaan.has(s.id) && (!s.ouder || gedaan.has(s.ouder)));
+      if (!volgende) break;
+      gedaan.add(volgende.id);
+      const groep = new THREE.Group();
+      groep.name = `scharnier:${volgende.id}`;
+      const ouder = volgende.ouder ? this.scharnierGroepen.get(volgende.ouder) : undefined;
+      const basis = ouder ? ouder.s.punt : [0, 0, 0];
+      groep.position.set(volgende.punt[0] - basis[0]!, volgende.punt[1] - basis[1]!, volgende.punt[2] - basis[2]!);
+      (ouder ? ouder.groep : this.model).add(groep);
+      this.scharnierGroepen.set(volgende.id, { groep, s: volgende });
+      for (const b of volgende.blokken) blokNaarScharnier.set(b, volgende);
+    }
+    const blokNaarLade = new Map<string, THREE.Group>();
+    for (const l of beweging?.lades ?? []) {
+      const groep = new THREE.Group();
+      groep.name = `lade:${l.id}`;
+      this.model.add(groep);
+      this.ladeGroepen.set(l.id, { groep, l });
+      for (const b of l.blokken) blokNaarLade.set(b, groep);
+    }
 
     const dekselBlokken = blokken.filter((b) => b.groep === "deksel");
     const dekselOm = dekselBlokken.length > 0 ? omhulling(dekselBlokken) : null;
@@ -124,7 +164,14 @@ export class Weergave {
         (b.min[1] + b.max[1]) / 2,
         (b.min[2] + b.max[2]) / 2,
       );
-      if (b.groep === "deksel") {
+      const scharnier = blokNaarScharnier.get(b.id);
+      const lade = blokNaarLade.get(b.id);
+      if (scharnier) {
+        deel.position.sub(new THREE.Vector3(...scharnier.punt));
+        this.scharnierGroepen.get(scharnier.id)!.groep.add(deel);
+      } else if (lade) {
+        lade.add(deel);
+      } else if (b.groep === "deksel" && !metScharnieren) {
         deel.position.sub(this.dekselMidden);
         this.deksel.add(deel);
       } else {
@@ -135,8 +182,10 @@ export class Weergave {
     if (blokken.length === 0) return;
     const bak = omhulling(blokken.filter((b) => b.groep !== "deksel"));
     const alles = omhulling(blokken);
-    this.dekselOpzij = bak.max[0] - bak.min[0] + 30;
+    this.dekselOpzij = metScharnieren ? 0 : bak.max[0] - bak.min[0] + 30;
     this.zetDekselStand();
+    this.zetOpen(this.openStand);
+    for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
 
     if (this.eersteKeer) {
       this.eersteKeer = false;
@@ -177,11 +226,43 @@ export class Weergave {
     return f * f * (3 - 2 * f);
   }
 
+  /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
+  zetOpen(stand: number): void {
+    this.openStand = stand;
+    const scharnieren = [...this.scharnierGroepen.values()].map((x) => x.s);
+    const hoeken = scharnierHoeken(scharnieren, stand);
+    for (const { groep, s } of this.scharnierGroepen.values()) {
+      groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoeken[s.id] ?? 0);
+    }
+    // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
+    if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
+      this.model.updateMatrixWorld(true);
+      const doos = new THREE.Box3().setFromObject(this.model);
+      if (!doos.isEmpty()) {
+        doos.getCenter(this.kader.midden);
+        this.kader.straal = doos.getSize(new THREE.Vector3()).length() / 2;
+        this.kaderIn();
+      }
+    }
+    this.vraagTeken();
+  }
+
+  /** Hoofdstuk 9: een lade schuift uit met een eigen schuif (0 = dicht, 1 = uit). */
+  zetLade(id: string, stand: number): void {
+    this.ladeStand[id] = stand;
+    const x = this.ladeGroepen.get(id);
+    if (!x) return;
+    x.groep.position.set(...(x.l.richting.map((r) => r * x.l.afstand * stand) as [number, number, number]));
+    this.vraagTeken();
+  }
+
   /** SL9: camera loodrecht boven het segment; draaien uit, deksel verborgen. */
   zetBovenaanzicht(aan: boolean): void {
     this.boven = aan;
     this.controls.enableRotate = !aan;
     this.deksel.visible = !aan;
+    // SL9: in het bovenaanzicht zijn de kleppen open, zodat de vakken te zien zijn
+    if (aan && this.scharnierGroepen.size > 0) this.zetOpen(1);
     if (aan) {
       const midden = this.kader.midden.clone();
       const vfov = THREE.MathUtils.degToRad(this.camera.fov);
