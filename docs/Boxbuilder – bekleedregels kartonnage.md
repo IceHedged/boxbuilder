@@ -1,6 +1,6 @@
 # Boxbuilder – bekleedregels kartonnage
 
-Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, en 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13; zie hoofdstuk 10)
+Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) en plan 0.3 (F1–F5, G1–G2, H14–H16; zie hoofdstuk 10)
 
 Regels die de app toepast om een kartonnage-ontwerp om te zetten in karton- en papierdelen, uitslagen en een bouwvolgorde. Afgeleid van het doosje met kraag (Atelier Zadoks, nov 2026). Alle maten in mm.
 
@@ -579,14 +579,14 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | Sluiting | aantal (auto of getal), penlengte, lusplaats (bron "nagemeten") | H13 |
 | Instellingen | t (standaard bordikte), p (papierdikte, vast 0,2), l, sk, standaard o, f, s, binnenbodem (karton / papier) | Overschrijfbaar per ontwerp |
 | Parameter | naam (Li, Wi, Hi, u, hd, s, g, hl), waarde, bron (template / gebruiker / nagemeten), status (afgeleid / vastgezet) | "Nagemeten" = werkelijke maat uit het atelier |
-| Onderdeel | id, code (A, B, D…), lengte, breedte, dikte, positie, rotatie, status (uitzondering / vrij) | Alleen opgeslagen bij status uitzondering of vrij. Gekoppelde delen berekent de app. |
+| Onderdeel | id, code (A, B, D…), lengte, breedte, dikte, positie, rotatie, status (uitzondering / vrij / verwijderd) | Alleen opgeslagen bij status uitzondering, vrij of verwijderd (H14, E8). Gekoppelde delen berekent de app. |
 | Vlak | onderdeel-id, zijde (boven, onder, voor, achter, links, rechts), eigenaar-parameter, zichtbaarheid (buiten / binnen / verborgen) | 6 per onderdeel; eigenaar volgt uit de eigenaarstabel (hoofdstuk 8) |
 | Lijmnaad | rand van onderdeel X, vlak van onderdeel Y, bevestigd (ja/nee) | Alleen rand-op-vlak |
 | Groep | id, onderdelen, lijmnaden | Ontstaat na lijmen; beweegt en schaalt als geheel |
-| Papiersoort | id, naam, kleur in app, vellen (lijst, mag leeg zijn) | Kleur alleen voor weergave |
+| Papiersoort | id, naam, kleur in app, vellen (lijst, mag leeg zijn), soort (papier / linnen) | Kleur alleen voor weergave. Soort ontbreekt = papier (H16.3). Linnen: dikte l, vel = baan. |
 | Vel | breedte, hoogte, aantal, looprichting (optioneel) | Beschikbaar papier van de gebruiker |
-| Bekledingslaag | papiersoort-id, vlakken, methode (automatisch / kruis / band / strook / stuk), o, f | Buiten, binnen, kraag, binnenbodem, schotten elk een laag |
-| Linnen | onderdelen of hoeken, breedte | Standaard 15 |
+| Bekledingslaag | papiersoort-id (of leeg: niet bekleden), vlakken, methode (automatisch / kruis / band / strook / stuk), o, f | Vanaf 0.3: één laag per bekledingsvlak (H15); `vlakken` is een vlak-id. Oude ids en "buitenkant" / "binnenkant" blijven aliassen (H16.3). |
+| Linnen | onderdelen of hoeken, breedte | Standaard 15. Vanaf 0.3 is linnen voor de kast een papiersoort met soort linnen (F3). |
 | Nagemeten | binnenmaat bak (lengte, breedte: Lb, Wb bij de bovenrand), buitenmaat kraag (lengte, breedte) | Elk veld optioneel; leeg = berekende maat. Een lagere kraag is parameter u met bron "nagemeten" (H8.2: u → hd). |
 | Wijzigingslog | onderdeel, vlak, as, verschuiving, tijdstip | Alleen tijdens vrij boetseren. Wordt mee opgeslagen. Gewist na "Parameters aanpassen" of "Vorm terugzetten". |
 
@@ -598,7 +598,8 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | Uitslagdeel | Contour (snijlijnen), vouwlijnen, flappen, inkepingen, "na drogen snijden"-randen, label (P1, S1…) |
 | Vel-indeling | Per vel: geplaatste uitslagdelen met x/y vanaf linker- en bovenrand, gedeelde sneden, resterende speling |
 | Status per papiersoort | Past / krap / past niet, met reden en alternatief |
-| Stuklijst | Karton per onderdeel, papier per soort, linnen in mm |
+| Stuklijst | Effectieve stuklijst (H14): karton per onderdeel na uitzonderingen en vrije delen, papier per soort (linnen is een soort) |
+| Bekledingsvlakken | Per template de vlakken met type, maat, randen en 3D-blokzijden (H15) |
 | Stappenplan | Geordende stappen met 3D-paneel, uitslagen en aftekentekeningen |
 
 ### 9.3 Papiermaat opgeven en ermee rekenen
@@ -721,6 +722,18 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | E1 | Plan 0.2 (H13, toepassing O4) noemt "45 van de zijkanten"; regel S3 geeft 0,22 × 180 = 39,6. | S3 geldt: 39,6. |
 | E2 | Testgeval 28 (chitsu A, S1 en S2 3 hoger) noemt "vrije lengte lipje +3"; met de lus in het midden van S1 (H13) wordt dat +1,5. | H13 geldt: +1,5. |
 | E3 | Plan 0.2 noemt geen velmaat voor grijsbord bij de aftekening van de kartondelen. | Standaard 1000 × 700 (70 × 100 cm); delen die niet passen gaan naar een volgend vel. |
+
+**26 nov 2026 – plan 0.3: stuklijst, bekleding en papier** (zie "Boxbuilder – plan 0.3 stuklijst, bekleding en papier"):
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| F1 | Eén effectieve stuklijst in de kern. Stuklijst in de app, grijsbordindeling, handleiding, PDF en print 1:1 lezen dezelfde functie. | H14 |
+| F2 | Bekledingsvlak is het basisbegrip voor papier. Elke template geeft zijn bekledingsvlakken; elk vlak krijgt één papiersoort en één methode. | H15, H16 |
+| F3 | Linnen is een papiersoort met soort "linnen" (dikte l). Binnenscharnieren blijven altijd linnen. | H9, H16 |
+| F4 | Toewijzen per vlak in de lijst, met een sjabloon (één klik) en met een penseel in 3D. | H16.4 |
+| F5 | Een uitzondering verandert de bekleding niet stil: kruis en band rekenen met de grootste maat van het vlak, met een melding. | H15.6 |
+| G1 | Een uitzondering heet in de stuklijst zoals het blok in 3D (B2, H1, P3, V1). ES1 wordt daarom "B2 121 × 68" (plan 0.3 noemde B1; de voorwand heet in 3D B2). | H14 |
+| G2 | Open punten van plan 0.3, hoofdstuk 8, zoals voorgesteld: omvattende maat bij kruis en band (F5); één toewijzing voor alle lades van O5; linnen op banen van 1000 × 700. Plan 0.3 (4.2) noemt lade.buiten niet: standaard Sierpapier (voorstel). | H15, H16 |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
@@ -873,3 +886,126 @@ Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5).
 Toepassing: O4: pen aan K4, lus op K0, 12 onder de naad, vrije lengte 24,5. Chitsu: pen aan P3, lus op S1, midden van S1; vrije lengte = S1 / 2 + t + 12 = 24 (A, B) of 25 (C).
 
 In de app is de sluiting een bouwsteen. In de handleiding staat stap S8 na "buitenbekleding" en vóór "binnenbekleding". In de stuklijst staan pen, lipje en lus.
+
+## 14. Effectieve stuklijst (vanaf 0.3)
+
+De stuklijst na uitzonderingen en vrije delen uit vrij boetseren (B5). Elke uitvoer leest deze stuklijst (F1): de stuklijst in de app, de grijsbordindeling, de handleiding, de PDF en print 1:1.
+
+| # | Regel |
+| --- | --- |
+| E1 | **Functie.** `effectieveStuklijst(ontwerp, resultaat)` geeft de stuklijst na uitzonderingen en vrije delen. |
+| E2 | **Van blok naar plaat.** Een kartondeel (code, lengte × breedte) hoort bij één of meer 3D-blokken met dezelfde code. De plaatmaten zijn de twee maten van het blok die niet de dikte-as zijn. Dikte-as = de as met maat t (of de maat van de diktegreep). De app koppelt elke as aan "lengte" of "breedte" door de parametrische blokmaat te vergelijken met de plaatmaat (verschil < 0,01). |
+| E3 | **Uitzondering splitst de regel.** Een uitzondering op één exemplaar haalt dat exemplaar uit de regel. De nieuwe regel heet zoals het blok in 3D (G1). Voorbeeld: "H 150,5 × 97, 2×" wordt "H 150,5 × 97, 1×" en "H1 150,5 × 100, 1×, eigen maat". |
+| E4 | **Weergave.** Een regel met eigen maat krijgt het icoon van de uitzondering (goud, zoals in 3D). Kleine grijze tekst: de parametrische maat ("parameter: 97"). |
+| E5 | **Afronden.** Een eigen maat wordt afgerond zoals het deel zelf (H1.1: ín of óm). Intern blijft de maat exact. |
+| E6 | **Andere dikte** (diktegreep). De regel toont de dikte. In de grijsbordindeling komt het deel op een eigen vel met die dikte ("grijsbord 3 mm"). |
+| E7 | **Vrije delen** komen in een eigen groep "Vrije delen", met de code uit het log (bijv. "V1") en de maat. Ze komen ook in de grijsbordindeling. |
+| E8 | **Verwijderd deel** (H8.1): de regel telt één exemplaar minder. Bij aantal 0 staat de regel doorgestreept, met de melding uit H8.3, regel 5. Een verwijderd deel wordt bewaard als onderdeel met status "verwijderd". |
+| E9 | **Gevolgen voor de bekleding:** H15.6. |
+
+**Tests:**
+
+| # | Geval | Verwacht |
+| --- | --- | --- |
+| ES1 | Kraagdoos, testgeval 2 uit H8.5 (B-voor +5, Uitzondering) | B 116 × 68 1×; B2 121 × 68 1× eigen maat (G1) |
+| ES2 | O3: H1 3 hoger, Uitzondering | H 150,5 × 97 1×; H1 150,5 × 100 1× eigen maat (parameter 97) |
+| ES3 | O1: nieuw los schot, Uitzondering (testgeval 21) | groep "Vrije delen": V1 met de maat uit het log |
+| ES4 | O5: diktegreep P3 → 3 | P 160 × 125 3× (t 2); P3 160 × 125 1× (t 3); grijsbordindeling met een vel van 3 mm |
+| ES5 | Uitzondering daarna opgeheven | stuklijst gelijk aan de parametrische stuklijst |
+| ES6 | Handleiding en grijsbordindeling na ES2 | dezelfde maten als de stuklijst in de app |
+
+## 15. Bekledingsvlakken (vanaf 0.3)
+
+### 15.1 Begrip
+
+Een **bekledingsvlak** is een samenhangend deel van de buiten- of binnenkant dat met één papiersoort bekleed wordt. Het heeft: id (bijv. "deksel.buiten", "bak.binnen", "lade.front"), groep (buiten, binnen, lade, schotten, kast, vrij), type (bepaalt de uitslag, 15.3), maat Lo × Wo × Ho (karton-buitenmaat of binnenmaat, volgens het type), randen (boven: omslag / verborgen; onder: omslag / bodem / verborgen), openingen (wand, z0, z1), zichtbaar (dicht / open / nooit), de 3D-blokzijden die het vlak kleurt, en de bouwstap waarin het bekleed wordt.
+
+Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 5 lagen zijn bekledingsvlakken. Elke zichtbare blokzijde hoort bij precies één vlak.
+
+### 15.2 Vlakken per template
+
+| Template | Bekledingsvlakken (groep) |
+| --- | --- |
+| kraagdoos | bak.buiten, deksel.buiten (buiten); kraag, bak.binnenbodem, deksel.binnen (binnen) |
+| O1 | bak.buiten (buiten); bak.binnen (binnen); schotten |
+| O2 | bak.buiten (buiten, onder = verborgen op K1); bak.binnen (binnen); schotten; kast.buiten, kast.binnen (kast) |
+| O3 | dekselbak.buiten (buiten); romp.buiten, bak.binnen, dekselbak.binnen (binnen); lade.buiten, lade.binnen, lade.front (lade); schotten; kast.buiten (kast) |
+| O4 | romp.buiten (buiten, opening voor de lade); bak.binnen (binnen); lade.buiten, lade.binnen, lade.front (lade); schotten; kast.buiten, kast.binnen (kast) |
+| O5 | korpus.buiten (buiten); korpus.binnen (binnen, optioneel); lade.buiten, lade.binnen, lade.front (lade, één toewijzing voor alle lades, G2) |
+| chitsu A, B, C | kast.buiten (kast, standaard linnen); kast.binnen (binnen, per plaat) |
+| vrije delen | vrij.V1 … (vrij, standaard geen bekleding) |
+
+"Schotten" bestaat alleen als de vakindeling schotten heeft. `zichtbaar = "nooit"` (bijv. de onderkant van een bak op K1) krijgt geen papier, tenzij de gebruiker dat kiest.
+
+### 15.3 Vlaktypen en hun uitslag
+
+| Type | Uitslag | Regel |
+| --- | --- | --- |
+| bak-buiten | keuzelogica H2: kruis → band + 2 stroken → strook rondom → stuk per stuk | H2, H3 |
+| bak-buiten-zonder-bodem | strook rondom (standaard), kruis mag ook | onderrand verborgen: omslag 0, alleen 2 mm overmaat, na drogen gelijk snijden |
+| wand-3 (dekselbak O3) | strook om 3 wanden | lengte = 2(Wd + t) + (Ld + 2t) + 2 × 2 overmaat (gelijk snijden aan de rugkant); hoogte = (Hd + t) + o; bovenrand onder K3 zonder omslag. Wd, Ld = binnenmaat dekselbak. |
+| opening (BK1) | in elke uitslag: een opening in een wand krijgt dezelfde omslag o naar binnen als een bovenrand; hoeken van de opening volgens H3 (inkeping 45°) | BK1 |
+| binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. |
+| kast-buiten | kastbekleding (H2.1) | chitsu B/C: twee stukken, overlap 15 op P2 |
+| kast-binnen | spiegel per plaat = plaat − 2 rondom; binnenscharnier linnen g + 2 × 15 | H2.1 |
+| schotpapier | (lengte + 2 × 8) × (2 × hs + t) | H11.2 |
+| lade-front (BK2) | met frontplaat (tf > 0): frontplaat apart bekleden, omslag 12 rondom, hoek 45°, daarna op de lade lijmen; zonder frontplaat: opleg = front − 1 rondom, alleen als het papier anders is dan lade.buiten | BK2 |
+| vrij-plaat (BK3) | plaat + omslag 15 rondom, één zijde, hoeken 45° | BK3 |
+
+**Testwaarden** (o = 15, t = 2):
+
+| Vlak | Verwacht |
+| --- | --- |
+| O1 bak.buiten, kruis | 337 × 262 (229 + 2(37 + 2 + 15); 154 + 108) |
+| O1 bak.binnen, binnen-kruis | 269 × 194 (225 + 2 × 22; 150 + 2 × 22) |
+| O2 kast.buiten | 266,5 × 175,5 (102 + 3 + 26,5 + 3 + 102 + 30; 145,5 + 30) |
+| O3 dekselbak.buiten, wand-3 | 529 × 112 (2 × 152,5 + 220 + 4; 97 + 15) |
+| chitsu A kast.buiten | 536 × 242 |
+| kraagdoos | alle uitslagen gelijk aan 0.2 |
+
+### 15.4 Bouwvolgorde
+
+Elk vlak heeft een bouwstap. De handleiding zet de bekleedstap op die plek. Vaste volgorde per bouwsteen:
+
+- bak buiten → bak binnen → schotten;
+- kast buiten → sluiting (S8) → kast binnen;
+- dekselbak buiten en binnen vóór het vastlijmen op K3;
+- lade buiten → lade binnen → front.
+
+### 15.5 Binnen-kruis met schotten
+
+Binnen eerst bekleden, dan de schotten (15.4). De handleiding toont dat in die volgorde.
+
+### 15.6 Uitzonderingen en bekleding (F5)
+
+- Bij kruis en band rekent het vlak met de omvattende maat (de grootste maat van de delen in het vlak). Melding: "Bekleding volgt de grootste maat van {deel}. Controleer na het bouwen."
+- Bij strook rondom en stuk per stuk rekent elk wanddeel met zijn eigen maat (exact).
+- Een vrij deel heeft standaard geen bekleding. De gebruiker kan een papier kiezen (type vrij-plaat).
+
+## 16. Papier per onderdeel (vanaf 0.3)
+
+### 16.1 Datamodel
+
+Papiersoort krijgt het veld soort (papier / linnen; F3). Een bekledingslaag hoort bij één vlak-id; papier leeg = niet bekleden (H9.1).
+
+### 16.2 Standaardtoewijzing
+
+Bij een nieuw ontwerp: groep "buiten" en lade.front = Sierpapier; groep "binnen", "schotten" en lade.binnen = Binnenpapier; lade.buiten = Sierpapier; groep "kast": kast.buiten = Linnen, kast.binnen = Binnenpapier. Vrije delen en vlakken met zichtbaar "nooit": niet bekleden. Een nieuwe template krijgt dus nooit meer een lege bekleding.
+
+### 16.3 Migratie
+
+Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak → bak.buiten, buiten-deksel → deksel.buiten, binnenbodem → bak.binnenbodem, binnen-deksel → deksel.binnen; kraag blijft kraag. "buitenkant" en "binnenkant" (H9.4) blijven aliassen. Een bestand van 0.2.0 met een lege bekleding krijgt de standaardtoewijzing (16.2), met een papiersoort "Linnen" (soort linnen) voor kast.buiten. Test: elk bestand van 0.2.0 opent met dezelfde uitslagen.
+
+### 16.4 Paneel "Papier" (alle templates)
+
+1. **Papiersoorten:** naam, kleur, soort (papier / linnen), vellen. Knop "Papier toevoegen". Geen grens aan het aantal.
+2. **Toewijzen:** de vlakken van de template, gegroepeerd (Buiten, Binnen, Lade, Schotten, Kast, Vrij). Per vlak: naam, keuzelijst papiersoort (met kleurstip), methode, status (past / krap / past niet). Meer vlakken tegelijk kiezen (Shift / Ctrl) en één papier geven.
+3. **Sjablonen** (één klik, daarna vrij aan te passen): "Eén papier overal"; "Buiten + binnen"; "Deksel / bak / binnen" (deksel buiten = papier 1, bak buiten = papier 2, binnenkant deksel en bak = papier 3; valt weg bij templates zonder deksel); "Linnen buiten + papier binnen" (kast-templates, chitsu). Een sjabloon maakt ontbrekende papiersoorten aan ("Papier 1", "Papier 2", "Papier 3") en vraagt niets.
+4. **Penseel in 3D:** kies een papiersoort, klik op een vlak in 3D. Alle blokzijden van dat bekledingsvlak krijgen het papier. Bij hover toont de app de vlaknaam. Esc = penseel uit.
+5. **3D-kleur per vlak:** elke blokzijde krijgt de kleur van zijn papiersoort. Niet beklede zijden tonen de kleur van grijsbord.
+6. **Controle:** een vlak met zichtbaar "dicht" of "open" zonder papier → melding "Niet bekleed: {vlak}". Dit is geen fout.
+7. **Status per papiersoort** (H9.3): past / krap / past niet, met reden; zonder velmaat het kleinste vel per deel.
+
+### 16.5 Papierindeling
+
+`berekenPapier(ontwerp, resultaat)` werkt met de bekledingsvlakken. Per papiersoort: alle delen van alle vlakken met dat papier, keuzelogica H2 per vlak, indeling H5 op de vellen, A8 bij te weinig ruimte. Linnen volgt dezelfde indeling op linnenbanen (vel = baan, standaard 1000 × 700, looprichting A11; G2).
