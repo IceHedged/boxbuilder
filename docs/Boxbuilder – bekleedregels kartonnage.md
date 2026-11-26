@@ -788,7 +788,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | M1 | K3 noemt "bakhoogte binnen"; BT-d geeft 16. | Binnenhoogte in de waarschuwing = hb − t (karton, zonder papier). BT-d: 18 − 2 = 16. |
 | M2 | LT3 noemt de dikte van het lusje niet. | dl = 2l = 0,6 (dubbel linnen); r = 1,6. O3: de dekselbak sluit voor de lade → r = 1,6 (de lade wordt 1,6 korter). O4 houdt r = 4 (knop/ring, dikte 3). O5, D6: geen klep → r = 0. |
-| M3 | D3: "kraaghoogte" (98) en de grens 100. | hk = hoogte van de bovenkant van de kraag, gemeten vanaf de onderkant van de doos. Kraagdelen zijn hk − t − p hoog. De maximale kraag is de grootste vrije hk volgens KB, naar beneden op 1 mm. |
+| M3 | D3: "kraaghoogte" (98) en de grens 100. | hk = hoogte van de bovenkant van de kraag, gemeten vanaf de onderkant van de doos. Kraagdelen zijn hk − t − p hoog. De maximale kraag (DL3) is het laagste punt van het deksel boven de kraag: b + j/2 aan de hoge kant, naar beneden op 1 mm (100). Dat is veilig: in stappen van 1° (KB2) botst een kraag pas boven ongeveer 101. |
 | M4 | D3: zijwanden aan de deellijn. | De zijwanden zijn rechthoeken; ze worden horizontaal gedeeld op de hoogte van de deellijn aan de buitenkant (a links, b rechts), elk deel j/2 terug. Voor- en achterwand zijn polygonen. |
 | M5 | D4: plaats van de scharnieras en de sluiting "lint". | As op de onderste buitenribbe van de zijwand. Lint 10 breed, lengte 2 × hoogte dicht + breedte dicht + 2 × 150 (strik), onder de middenbak gelijmd. |
 | M6 | D6: dikte van het kruisschot en de halve wanden. | Kruisschot onbekleed (ts = t, de vakken zijn niet zichtbaar), 2× S × (H − 2t) met halve inkeping (t + 0,3). Halve wand (S/2 − t/2) × (H − 2t), 4×. Bodem en top S × S. |
@@ -1205,7 +1205,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - Voor- en achterwand L × H, gedeeld langs de deellijn. Bak: polygoon (0, 0), (L, 0), (L, b − e), (0, a − e); deksel: (0, a + e), (L, b + e), (L, H), (0, H), met e = j / (2 cos α) (j/2 loodrecht op de lijn). 2× elk.
 - Zijwanden (W − 2t) × hoogte, horizontaal gedeeld (M4): links bak a − j/2, deksel H − a − j/2; rechts bak b − j/2, deksel H − b − j/2.
 - Kraag (M3): hk = bovenkant kraag vanaf de onderkant. Kraagdelen KV = (L − 2t − 2p) × (hk − t − p), 2×; KZ = (W − 2t − 2p − 2(t + 2p)) × (hk − t − p), 2×; naar beneden op 0,5. Standaard hk = b − 2.
-- Maximale kraag: de grootste hk zonder botsing (KB) bij openen tot 120°, naar beneden op 1 mm.
+- Maximale kraag (M3, DL3): het laagste punt van het deksel boven de kraag, b + j/2, naar beneden op 1 mm. Een kraag die hoger is, toetst de app met KB.
 - Scharnier: linnen W × (2 × 15 + j) op de lage zijwand.
 
 **Testwaarden:** hoek deellijn 37,0°; naad 142,8; kraag hk = H − r − 2 = 98; kraag 106 → botsing (KB), de app stelt max. 100 voor.
