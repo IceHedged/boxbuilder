@@ -25,6 +25,17 @@ const vakindeling = z.object({
   rijen: z.array(z.object({ aandeel: positief, vastMm: positief.optional(), vakken: z.array(vak).min(1) })),
 });
 
+// H9.1, B5: onderdeel (uitzondering of vrij)
+const onderdeel = z.object({
+  code: z.string(),
+  lengte: positief,
+  breedte: positief,
+  dikte: positief,
+  positie: punt3,
+  rotatie: punt3,
+  status: z.enum(["uitzondering", "vrij"]),
+});
+
 const ontwerpSchema = z.object({
   // Plan 0.2, 2.2: schema 1 (0.1) en 2 (0.2) worden gelezen; schema 1 wordt omgezet.
   schema: z.union([z.literal(1), z.literal(SCHEMAVERSIE)]),
@@ -100,24 +111,14 @@ const ontwerpSchema = z.object({
         as: z.enum(["x", "y", "z"]),
         verschuiving: maat,
         tijdstip: z.string(),
+        soort: z.enum(["vlak", "verplaatst", "toegevoegd", "verwijderd", "gelijmd", "dikte"]).optional(),
+        dikte: positief.optional(),
+        nieuw: onderdeel.optional(),
       }),
     )
     .optional(),
   // B5
-  onderdelen: z
-    .record(
-      z.string(),
-      z.object({
-        code: z.string(),
-        lengte: positief,
-        breedte: positief,
-        dikte: positief,
-        positie: punt3,
-        rotatie: punt3,
-        status: z.enum(["uitzondering", "vrij"]),
-      }),
-    )
-    .optional(),
+  onderdelen: z.record(z.string(), onderdeel).optional(),
 }).superRefine((o, ctx) => {
   // H11: de invoer van de template is verplicht en groter dan 0.
   for (const naam of INVOER[o.template]) {

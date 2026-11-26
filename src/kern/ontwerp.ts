@@ -69,10 +69,21 @@ export interface Sluiting {
 // H8.1, H9.1: wijzigingslog.
 export interface Wijziging {
   onderdeel: string;
+  /** H9.1 zijde: links, rechts, onder, boven, achter, voor (leeg bij verplaatsen, toevoegen …). */
   vlak: string;
   as: "x" | "y" | "z";
+  /** Verschuiving langs de as, in mm (positief = in de richting van de as). */
   verschuiving: number;
   tijdstip: string;
+  /**
+   * H8.1: soort handeling. "vlak" (standaard): één vlak verschoven; "verplaatst": deel verplaatst zonder
+   * maatwijziging; "toegevoegd", "verwijderd", "gelijmd"; "dikte": diktegreep (B3).
+   */
+  soort?: "vlak" | "verplaatst" | "toegevoegd" | "verwijderd" | "gelijmd" | "dikte";
+  /** Bij "dikte": de nieuwe dikte. */
+  dikte?: number;
+  /** Bij "toegevoegd": het nieuwe deel. */
+  nieuw?: Onderdeel;
 }
 
 export interface Punt3 {

@@ -19,6 +19,9 @@ export interface Blok3D {
   segment?: string;
   /** H12.5, SL9: dit blok is een schot dat je in het bovenaanzicht kunt slepen. */
   greep?: Schotgreep;
+  /** B5: dit onderdeel houdt een eigen maat (uitzondering, met icoon) of staat los (vrij onderdeel). */
+  uitzondering?: boolean;
+  vrij?: boolean;
 }
 
 /** Blok uit midden en maat. */
