@@ -4,6 +4,7 @@ import type { VakMaten } from "../bouwstenen/vakindeling";
 import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
 import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
+import type { LinnenScharnier } from "../scharnieren";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -57,6 +58,8 @@ export interface TemplateResultaat {
   afgeleid: Record<string, number>;
   segmenten: Record<string, SegmentResultaat>;
   meldingen: TemplateMelding[];
+  /** H21, SZ6: elk linnen scharnier (buiten en binnen); 3D, stuklijst en handleiding lezen deze lijst. */
+  linnenScharnieren?: LinnenScharnier[];
   /** Linnen van de kast (H2.1). Vanaf 0.3 alleen nog invoer voor het vlak kast.buiten (F3). */
   linnen?: Linnendeel[];
   sluiting?: SluitingResultaat;

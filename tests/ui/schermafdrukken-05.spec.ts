@@ -15,8 +15,16 @@ async function nieuw(page: import("@playwright/test").Page, template: string, pr
 test("Y2: palet en penseel (O3, sjabloon Deksel / bak / binnen, penseel 2)", async ({ page }) => {
   await nieuw(page, "o3");
   await page.getByTestId("toewijzing").getByRole("button", { name: "Deksel / bak / binnen" }).click();
-  await page.locator("canvas").click({ position: { x: 5, y: 5 } });
+  await page.getByRole("button", { name: "Deksel / bak / binnen" }).blur();
   await page.keyboard.press("2");
   await page.waitForTimeout(500);
   await page.screenshot({ path: "docs/0.5/y2-palet-penseel.png" });
+});
+
+test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
+  await nieuw(page, "chitsuA", "");
+  await page.getByRole("button", { name: "Scharnieren" }).click();
+  await page.getByRole("button", { name: "Half open" }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/0.5/y3-chitsu-a-half-open-scharnieren.png" });
 });

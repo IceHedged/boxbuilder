@@ -27,6 +27,8 @@ export interface Blok3D {
    * assen (as 1: (x, z); as 0: (y, z); as 2: (x, y)), van min[as] tot max[as]. min/max = omvattende doos.
    */
   prisma?: { as: 0 | 1 | 2; punten: [number, number][] };
+  /** SZ2: dit blok beweegt mee met dat blok (een strook van een scharnier op zijn plaat). */
+  volgt?: string;
 }
 
 /** H19.1: de twee assen van het vlak loodrecht op `as`, in de volgorde van Blok3D.prisma. */

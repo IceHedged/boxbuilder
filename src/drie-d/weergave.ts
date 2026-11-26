@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
-import { scharnierHoeken, type Ladebeweging, type Scharnier } from "../kern/ruimte";
+import { scharnierHoeken, type Ladebeweging, type Scharnier, type Vec3 } from "../kern/ruimte";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 
 /** H16.4, punt 5: kleur per blokzijde (blok-id → zijde → kleur). */
@@ -14,6 +14,20 @@ export interface Beweging {
   scharnieren?: Scharnier[];
   lades?: Ladebeweging[];
 }
+
+/** H21, SZ1–SZ5: weergave "Scharnieren": grijsbord doorzichtig, stroken in de accentkleur, assen gestippeld. */
+export interface ScharnierWeergave {
+  aan: boolean;
+  assen: { punt: Vec3; richting: Vec3; lengte: number; draai?: string }[];
+  /** SZ3: de aangeklikte strook licht op. */
+  gekozen?: string | null;
+}
+
+// SZ2: vaste accentkleur van de linnen scharnieren; een gekozen strook licht op
+const KLEUR_SCHARNIER = 0xd6336c;
+const KLEUR_SCHARNIER_GEKOZEN = 0xff9f1c;
+// SZ2: het grijsbord wordt 35 % doorzichtig
+const DOORZICHTIG = 0.35;
 
 // H6: grijsbord grijs.
 const KLEUR_KARTON = 0x9a9a96;
@@ -86,7 +100,10 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
-  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging; zijden?: Zijdekleuren } = { blokken: [], kleuren: {} };
+  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging; zijden?: Zijdekleuren; scharnierWeergave?: ScharnierWeergave } = { blokken: [], kleuren: {} };
+  /** SZ5: "Half open": elke klep op deze hoek (radialen); null = de schuif "open – dicht" geldt. */
+  private vasteHoek: number | null = null;
+  private scharnierAan = false;
   /** H16.4, punt 4: penseel aan; bij hover meldt de weergave blok en zijde. */
   private penseel = false;
   onZweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
@@ -115,17 +132,39 @@ export class Weergave {
   herkader(): void {
     this.eersteKeer = true;
     this.zelfBewogen = false;
-    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden);
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
   }
 
-  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging, zijden?: Zijdekleuren): void {
-    this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}), ...(zijden ? { zijden } : {}) };
+  /** SZ2: arcering voor een binnenscharnier (schuine strepen in de accentkleur). */
+  private static arcering(): THREE.CanvasTexture {
+    const doek = document.createElement("canvas");
+    doek.width = doek.height = 32;
+    const c = doek.getContext("2d")!;
+    c.fillStyle = "#ffffff";
+    c.fillRect(0, 0, 32, 32);
+    c.strokeStyle = "#d6336c";
+    c.lineWidth = 6;
+    for (let i = -32; i <= 64; i += 12) {
+      c.beginPath();
+      c.moveTo(i, 0);
+      c.lineTo(i + 32, 32);
+      c.stroke();
+    }
+    const tex = new THREE.CanvasTexture(doek);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    return tex;
+  }
+
+  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging, zijden?: Zijdekleuren, scharnierWeergave?: ScharnierWeergave): void {
+    this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}), ...(zijden ? { zijden } : {}), ...(scharnierWeergave ? { scharnierWeergave } : {}) };
+    this.scharnierAan = scharnierWeergave?.aan ?? false;
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
         groep.remove(kind);
         kind.traverse((o) => {
-          if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+          if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
             o.geometry.dispose();
             for (const m of [o.material].flat() as THREE.Material[]) m.dispose();
           }
@@ -182,8 +221,17 @@ export class Weergave {
       const basis = b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER));
       const perZijde = zijden?.[b.id];
       // H16.4, punt 5: elke blokzijde de kleur van haar papiersoort; niet bekleed: grijsbord
-      const materiaal =
-        perZijde && !b.uitzondering && !b.vrij && !b.prisma
+      const isStrook = b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen";
+      const gekozenStrook = isStrook && scharnierWeergave?.gekozen && b.id.startsWith(`${scharnierWeergave.gekozen}:`);
+      const materiaal = isStrook
+        ? new THREE.MeshStandardMaterial({
+            // SZ2: buitenscharnier vol, binnenscharnier gearceerd; SZ3: gekozen strook licht op
+            color: gekozenStrook ? KLEUR_SCHARNIER_GEKOZEN : b.groep === "scharnier-binnen" ? 0xffffff : KLEUR_SCHARNIER,
+            ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: Weergave.arcering() } : {}),
+            roughness: 0.8,
+            side: THREE.DoubleSide,
+          })
+        : perZijde && !b.uitzondering && !b.vrij && !b.prisma
           ? ZIJDEN6.map((z) => new THREE.MeshStandardMaterial({ color: perZijde[z] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
           : new THREE.MeshStandardMaterial({
               // H19.1: een prisma krijgt één kleur (de eerste beklede zijde), dubbelzijdig
@@ -191,7 +239,16 @@ export class Weergave {
               roughness: 0.9,
               side: b.prisma ? THREE.DoubleSide : THREE.FrontSide,
             });
+      // SZ2: met "Scharnieren" aan is het grijsbord 35 % doorzichtig
+      if (this.scharnierAan && !isStrook) {
+        for (const m of [materiaal].flat()) {
+          m.transparent = true;
+          m.opacity = DOORZICHTIG;
+          m.depthWrite = false;
+        }
+      }
       const vlak = new THREE.Mesh(geometrie, materiaal);
+      if (isStrook) vlak.renderOrder = 2;
       this.vlakPerId.set(b.id, vlak);
       const rand = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometrie),
@@ -205,8 +262,9 @@ export class Weergave {
         (b.min[1] + b.max[1]) / 2,
         (b.min[2] + b.max[2]) / 2,
       );
-      const scharnier = blokNaarScharnier.get(b.id);
-      const lade = blokNaarLade.get(b.id);
+      // SZ2: een strook volgt zijn plaat
+      const scharnier = blokNaarScharnier.get(b.volgt ?? b.id);
+      const lade = blokNaarLade.get(b.volgt ?? b.id);
       if (scharnier) {
         deel.position.sub(new THREE.Vector3(...scharnier.punt));
         this.scharnierGroepen.get(scharnier.id)!.groep.add(deel);
@@ -217,6 +275,23 @@ export class Weergave {
         this.deksel.add(deel);
       } else {
         this.model.add(deel);
+      }
+    }
+
+    // SZ2: de draaias als stippellijn; een as van een beweging draait mee met zijn ouder
+    if (scharnierWeergave?.aan) {
+      for (const a of scharnierWeergave.assen) {
+        const r = new THREE.Vector3(...a.richting).multiplyScalar(a.lengte / 2 + 6);
+        const groep = a.draai ? this.scharnierGroepen.get(a.draai) : undefined;
+        const basis = groep ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(...a.punt);
+        const lijn = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([basis.clone().sub(r), basis.clone().add(r)]),
+          new THREE.LineDashedMaterial({ color: 0x222222, dashSize: 4, gapSize: 3, depthTest: false }),
+        );
+        lijn.computeLineDistances();
+        lijn.renderOrder = 3;
+        lijn.name = "as";
+        (groep ? groep.groep : this.model).add(lijn);
       }
     }
 
@@ -334,7 +409,9 @@ export class Weergave {
     const scharnieren = [...this.scharnierGroepen.values()].map((x) => x.s);
     const hoeken = scharnierHoeken(scharnieren, stand);
     for (const { groep, s } of this.scharnierGroepen.values()) {
-      groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoeken[s.id] ?? 0);
+      // SZ5: "Half open": elke klep op de vaste hoek (niet verder dan helemaal open)
+      const hoek = this.vasteHoek !== null ? Math.sign(s.hoek) * Math.min(Math.abs(s.hoek), this.vasteHoek) : (hoeken[s.id] ?? 0);
+      groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoek);
     }
     // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
     if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
@@ -347,6 +424,12 @@ export class Weergave {
       }
     }
     this.vraagTeken();
+  }
+
+  /** SZ5: "Half open" (hoek in graden) of terug naar de schuif (null). */
+  zetVasteHoek(graden: number | null): void {
+    this.vasteHoek = graden === null ? null : (graden * Math.PI) / 180;
+    this.zetOpen(this.openStand);
   }
 
   /** Hoofdstuk 9: een lade schuift uit met een eigen schuif (0 = dicht, 1 = uit). */
@@ -393,7 +476,10 @@ export class Weergave {
   /** Blok en zijde onder de muis (de zijde uit de materiaalgroep van de doos: +x, −x, +y, −y, +z, −z). */
   private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: Zijde6 | null } | null {
     this.straalVan(e);
-    for (const i of this.raycaster.intersectObjects(this.model.children, true)) {
+    const treffers = this.raycaster.intersectObjects(this.model.children, true);
+    // SZ3: met "Scharnieren" aan gaan de stroken voor (het grijsbord is doorzichtig)
+    if (this.scharnierAan) treffers.sort((x, y) => Number(!Weergave.isStrook(x.object)) - Number(!Weergave.isStrook(y.object)));
+    for (const i of treffers) {
       if (!i.object.visible || !(i.object instanceof THREE.Mesh)) continue;
       let o: THREE.Object3D | null = i.object;
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
@@ -473,6 +559,12 @@ export class Weergave {
     return g;
   }
 
+  private static isStrook(o: THREE.Object3D): boolean {
+    let p: THREE.Object3D | null = o;
+    while (p && !p.name.includes(".buiten:") && !p.name.includes(".binnen:")) p = p.parent;
+    return p !== null;
+  }
+
   private static as(b: Blok3D): 0 | 2 {
     return b.max[0] - b.min[0] < b.max[2] - b.min[2] ? 0 : 2;
   }
@@ -542,7 +634,7 @@ export class Weergave {
       if (p) this.onSleep?.(this.sleep.blok, (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start, false, e.altKey);
       return;
     }
-    if (this.penseel) {
+    if (this.penseel || this.scharnierAan) {
       const raak = this.trefZijde(e);
       this.onZweef?.(raak?.blok ?? null, raak?.zijde ?? null);
       return;

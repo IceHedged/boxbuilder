@@ -642,5 +642,16 @@
   "palet.titel": "Palet",
   "palet.gum": "Gum",
   "palet.toevoegen": "Papier toevoegen",
-  "palet.gumAan": "Gum: klik op een vlak = niet bekleden"
+  "palet.gumAan": "Gum: klik op een vlak = niet bekleden",
+  "scharnier.buiten": "Buitenscharnier",
+  "scharnier.binnen": "Binnenscharnier",
+  "scharnier.linnen": "linnen",
+  "scharnier.inKast": "in het linnen van de kast",
+  "scharnier.knop": "Scharnieren",
+  "scharnier.knopUitleg": "Scharnieren tonen (S)",
+  "scharnier.halfOpen": "Half open",
+  "scharnier.legenda.buiten": "buitenscharnier",
+  "scharnier.legenda.binnen": "binnenscharnier",
+  "scharnier.legenda.as": "draaias",
+  "scharnier.stap": "Bekleedstap: {stap}"
 }

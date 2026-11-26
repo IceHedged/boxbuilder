@@ -1508,7 +1508,7 @@ Elke bouwsteen levert zijn stappen met tekening. Een template zet ze in volgorde
 | SZ3 | Hover op een strook: "Binnenscharnier S1–P2 · linnen 36 × 210". Klik: de strook licht op en de lijst toont de bekleedstap. |
 | SZ4 | Een legenda rechtsonder (buiten / binnen / as). |
 | SZ5 | Knop "Half open" naast de schakelaar: zet de schuif open – dicht op 45°, zodat de scharnieren te zien zijn. |
-| SZ6 | De stroken komen uit de kern (`scharnieren: Scharnier[]` in `TemplateResultaat`: platen, as, zijde, maat). Dezelfde lijst geeft de stuklijst (linnen) en HL6. Elke spleet tussen twee platen heeft een scharnier; het linnen van de binnenscharnieren in de stuklijst is de som van de stroken. |
+| SZ6 | De stroken komen uit de kern (`linnenScharnieren: LinnenScharnier[]` in `TemplateResultaat`: platen, as, zijde, maat; plan 0.5 noemt het veld `scharnieren`, maar die naam is sinds 0.2 in gebruik voor de draaiassen van hoofdstuk 9). Dezelfde lijst geeft de stuklijst (linnen) en HL6. Elke spleet tussen twee platen heeft een scharnier; het linnen van de binnenscharnieren in de stuklijst is de som van de stroken. |
 
 ## 22. Aantal-velden (vanaf 0.5, N9)
 

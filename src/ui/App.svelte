@@ -40,6 +40,7 @@
   import Toewijzing from "./Toewijzing.svelte";
   import Palet from "./Palet.svelte";
   import { GUM, penseelOpVlak, zorgVoorPalet } from "../kern/bekleding/palet";
+  import { scharnierTekst } from "../kern/scharnieren";
   import { vlakNaam } from "./namen";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
@@ -131,12 +132,26 @@
     return () => clearTimeout(klok);
   });
   let zweef = $state<string | null>(null);
+  // H21, SZ1–SZ5: weergave "Scharnieren", hover en klik op een strook, "Half open"
+  let scharnierAan = $state(false);
+  let halfOpen = $state(false);
+  let zweefScharnier = $state<string | null>(null);
+  let gekozenScharnier = $state<string | null>(null);
+  const linnenScharnieren = $derived(resultaat.linnenScharnieren ?? []);
+  const toonScharnieren = $derived(scharnierAan && !vrij && linnenScharnieren.length > 0);
+  const scharnierVan = (b: Blok3D | null) => (b && b.groep.startsWith("scharnier-") ? (linnenScharnieren.find((s) => b.id.startsWith(`${s.id}:`)) ?? null) : null);
   function opZweef(b: Blok3D | null, zijde: Zijde6 | null) {
-    zweef = b ? vlakVan(b, zijde) : null;
+    const s = scharnierAan ? scharnierVan(b) : null;
+    zweefScharnier = s?.id ?? null;
+    zweef = b && !s ? vlakVan(b, zijde) : null;
   }
   function toets(e: KeyboardEvent) {
     // H16.4, punt 4: Esc = penseel uit (het palet zet het penseel uit, PS4)
     if (e.key === "Escape") zweef = null;
+    // SZ1: sneltoets S = scharnieren tonen (niet tijdens typen)
+    const doel = e.target as HTMLElement | null;
+    const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT");
+    if (!typen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "s" || e.key === "S")) scharnierAan = !scharnierAan;
   }
 
   $effect(() => {
@@ -214,6 +229,12 @@
 
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
   function kies3d(b: Blok3D, zijde?: Zijde6) {
+    // SZ3: klik op een strook: de strook licht op en de lijst toont de bekleedstap
+    const s = scharnierAan ? scharnierVan(b) : null;
+    if (s) {
+      gekozenScharnier = gekozenScharnier === s.id ? null : s.id;
+      return;
+    }
     if (staat.penseel && !vrij) {
       // H16.4, punt 4: penseel: alle blokzijden van dat bekledingsvlak krijgen het papier
       const id = vlakVan(b, zijde);
@@ -355,7 +376,9 @@
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
-        <Weergave3D {blokken} {zijden} penseel={staat.penseel !== null && !vrij} onzweef={opZweef} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
+        <Weergave3D blokken={toonScharnieren ? [...blokken, ...linnenScharnieren.flatMap((x) => x.stroken)] : blokken} {zijden} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+          scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
+          vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
           beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
           open={openStand} {ladeStand} rood={rood}
           kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
@@ -367,6 +390,32 @@
           </div>
         {/if}
         <button class="vrijknop" class:aan={vrij} aria-pressed={vrij} onclick={wisselVrij}>{t("knop.vrij")}</button>
+        {#if linnenScharnieren.length > 0 && !vrij}
+          <!-- H21, SZ1: schakelaar "Scharnieren" (sneltoets S) en SZ5 "Half open" -->
+          <div class="scharnierbalk">
+            <button class:aan={scharnierAan} aria-pressed={scharnierAan} title={t("scharnier.knopUitleg")} onclick={() => (scharnierAan = !scharnierAan)}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="3" width="6" height="10" fill="none" stroke="currentColor" /><rect x="9" y="3" width="6" height="10" fill="none" stroke="currentColor" /><rect x="6" y="3" width="4" height="10" fill="#d6336c" /></svg>
+              {t("scharnier.knop")}</button>
+            {#if scharnierAan}
+              <button class:aan={halfOpen} aria-pressed={halfOpen} onclick={() => (halfOpen = !halfOpen)}>{t("scharnier.halfOpen")}</button>
+            {/if}
+          </div>
+          {#if toonScharnieren}
+            <!-- SZ4: legenda rechtsonder -->
+            <div class="legenda" data-testid="scharnier-legenda">
+              <span><i class="vol"></i>{t("scharnier.legenda.buiten")}</span>
+              <span><i class="arcering"></i>{t("scharnier.legenda.binnen")}</span>
+              <span><i class="as"></i>{t("scharnier.legenda.as")}</span>
+            </div>
+            {@const info = linnenScharnieren.find((x) => x.id === (zweefScharnier ?? gekozenScharnier))}
+            {#if info}
+              <div class="scharnierinfo" role="status" data-testid="scharnier-info">
+                {scharnierTekst(info, taal.huidig)}
+                {#if gekozenScharnier === info.id}<br />{t("scharnier.stap").replace("{stap}", t(`tstap.${info.stap}.kop` as Sleutel))}{/if}
+              </div>
+            {/if}
+          {/if}
+        {/if}
         {#if Object.keys(resultaat.segmenten).length > 0 && !vrij}
           <button class="boven" onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)}>
             {staat.bovenaanzicht ? t("knop.vrijAanzicht") : t("knop.bovenaanzicht")}
@@ -376,7 +425,7 @@
           <div class="schuiven">
             {#if resultaat.scharnieren?.length}
               <label>{t("drie-d.dicht")}
-                <input type="range" min="0" max="1" step="0.01" bind:value={openStand} aria-label={t("drie-d.openDicht")} />
+                <input type="range" min="0" max="1" step="0.01" bind:value={openStand} oninput={() => (halfOpen = false)} aria-label={t("drie-d.openDicht")} />
                 {t("drie-d.open")}</label>
             {/if}
             {#each resultaat.lades ?? [] as l, i (l.id)}
@@ -572,6 +621,64 @@
     background: #d9822b;
     color: white;
     border-color: #a0581a;
+  }
+  .scharnierbalk {
+    position: absolute;
+    left: 1rem;
+    top: 3.2rem;
+    display: flex;
+    gap: 0.3rem;
+  }
+  .scharnierbalk button {
+    font: inherit;
+    font-size: 0.8rem;
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  .scharnierbalk button.aan {
+    background: #2b2b2b;
+    color: white;
+  }
+  .legenda {
+    position: absolute;
+    right: 1rem;
+    bottom: 5.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ddd5c6;
+    border-radius: 3px;
+    padding: 0.3rem 0.5rem;
+  }
+  .legenda i {
+    display: inline-block;
+    width: 1.4rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+  }
+  .legenda .vol {
+    background: #d6336c;
+  }
+  .legenda .arcering {
+    background: repeating-linear-gradient(45deg, #d6336c 0 3px, #fff 3px 6px);
+  }
+  .legenda .as {
+    height: 0;
+    border-top: 2px dashed #222;
+  }
+  .scharnierinfo {
+    position: absolute;
+    left: 1rem;
+    top: 5.6rem;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #d6336c;
+    border-radius: 3px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
   }
   .boven {
     position: absolute;

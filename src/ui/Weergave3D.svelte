@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
-  import type { Beweging, Zijdekleuren } from "../drie-d/weergave";
+  import type { Beweging, ScharnierWeergave, Zijdekleuren } from "../drie-d/weergave";
   import type { Zijde6 } from "../kern/bekleding/vlakken";
   import { t } from "../i18n/taal.svelte";
 
@@ -25,6 +25,8 @@
     penseel = false,
     onzweef,
     rood = [],
+    scharnierWeergave,
+    vasteHoek = null,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -49,6 +51,10 @@
     onzweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
     /** KB3: onderdelen die bij de huidige stand botsen (rood). */
     rood?: string[];
+    /** H21, SZ1–SZ4: weergave "Scharnieren". */
+    scharnierWeergave?: ScharnierWeergave;
+    /** SZ5: "Half open" (graden) of null. */
+    vasteHoek?: number | null;
   } = $props();
 
   let houder: HTMLDivElement;
@@ -73,7 +79,7 @@
 
   // Li wijzigen → model wijzigt direct (bouwplan M3).
   $effect(() => {
-    weergave?.toon(blokken, kleuren, beweging, zijden);
+    weergave?.toon(blokken, kleuren, beweging, zijden, scharnierWeergave);
     if (weergave) houder.dataset.kleuren = weergave.kleurenInBeeld().join(" ");
   });
 
@@ -92,6 +98,11 @@
 
   $effect(() => {
     weergave?.zetOpen(open);
+  });
+
+  $effect(() => {
+    weergave?.zetVasteHoek(vasteHoek);
+    if (houder) houder.dataset.halfOpen = vasteHoek === null ? "" : String(vasteHoek);
   });
 
   $effect(() => {

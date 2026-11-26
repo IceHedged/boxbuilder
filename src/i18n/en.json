@@ -642,5 +642,16 @@
   "palet.titel": "Palette",
   "palet.gum": "Eraser",
   "palet.toevoegen": "Add paper",
-  "palet.gumAan": "Eraser: click a surface = no covering"
+  "palet.gumAan": "Eraser: click a surface = no covering",
+  "scharnier.buiten": "Outer hinge",
+  "scharnier.binnen": "Inner hinge",
+  "scharnier.linnen": "cloth",
+  "scharnier.inKast": "part of the case cloth",
+  "scharnier.knop": "Hinges",
+  "scharnier.knopUitleg": "Show hinges (S)",
+  "scharnier.halfOpen": "Half open",
+  "scharnier.legenda.buiten": "outer hinge",
+  "scharnier.legenda.binnen": "inner hinge",
+  "scharnier.legenda.as": "hinge axis",
+  "scharnier.stap": "Covering step: {stap}"
 }
