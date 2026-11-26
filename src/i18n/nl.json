@@ -363,7 +363,7 @@
   "tstap.ladeBouwen.kop": "Lade lijmen",
   "tstap.ladeBouwen.uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten; met frontplaat als de tekening die heeft.",
   "tstap.ladeBekleden.kop": "Lade bekleden",
-  "tstap.ladeBekleden.uitleg": "Bekleed de lade buiten en binnen. Maak de trekker vast: lintje, knop of ring.",
+  "tstap.ladeBekleden.uitleg": "Snijd vóór het bekleden een gleufje van 7 mm breed in het midden van het front, op halve hoogte. Steek het lusje (linnen of lint, 6 mm breed) erdoor: 25 mm vrij aan de buitenkant, de uiteinden 15 mm binnen verlijmen. Bekleed daarna de lade buiten en binnen; de binnenbekleding dekt de uiteinden. Een knop of ring mag erbij.",
   "tstap.ladePassen.kop": "Lade passen",
   "tstap.ladePassen.uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
   "tstap.ladePassen.meetNa": "meet na: dikte stopstrook = ruimte achter de lade",
@@ -615,5 +615,8 @@
   "tstap.kokerBekleden.kop": "Koker bekleden",
   "tstap.kokerBekleden.uitleg": "Bekleed de buitenkant van de koker: bodem, top en de halve wanden.",
   "tstap.kappenBouwen.kop": "Kappen en middenklep",
-  "tstap.kappenBouwen.uitleg": "Bekleed de kappen (ook de uitsparing) en lijm ze op de wanden aan elk eind. Bekleed de middenklep met de voorklep."
+  "tstap.kappenBouwen.uitleg": "Bekleed de kappen (ook de uitsparing) en lijm ze op de wanden aan elk eind. Bekleed de middenklep met de voorklep.",
+  "resultaat.band": "Band en lint",
+  "band.lusje": "Lusje (linnen of lint)",
+  "band.lint": "Lint (sluiting)"
 }

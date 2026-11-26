@@ -1,7 +1,7 @@
 // H11.6: O4 kabinet: romp met ladevak in een kast met onderklep K0 (scharnier aan K1) en bovenklep K4
 // (scharnier aan K3); de naad ligt op de tussenbodem (C5). Sluiting met pen en lus (H13, T7).
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwLade } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE } from "../bouwstenen/lade";
 import { bouwRomp } from "../bouwstenen/romp";
 import { bouwSluiting } from "../bouwstenen/sluiting";
 import type { Vakindeling } from "../ontwerp";
@@ -25,7 +25,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const uk = afgeleidOf(o, "uk", 1.5 * t);
   const g = afgeleidOf(o, "g", t + 1);
   // H11.5: een klep sluit voor de lade → r = dikte trekker + 1
-  const r = afgeleidOf(o, "r", TREKKER_DIKTE + 1);
+  // LT2, LT3: het lusje blijft; met een knop of ring telt de grootste dikte (O4: 3 → r = 4)
+  const r = afgeleidOf(o, "r", Math.max(TREKKER_DIKTE, DIKTE_LUSJE) + 1);
   const romp = bouwRomp(Li, Wi, Hk, Hb, t, p);
   // H11.3: K0 = 2t + Hk (naadhoogte, afgeleid); K4 = Hr − K0 − 0,5
   const naad = afgeleidOf(o, "naad", 2 * t + Hk);

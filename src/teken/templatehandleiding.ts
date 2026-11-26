@@ -123,6 +123,16 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
     const b = alinea(MARGE, a.y, tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) }), 120, 2.8);
     uit.push(b.svg);
   }
+  if (r.band?.length) {
+    // LT5, M5: lusjes en lint in de stuklijst
+    y += 3;
+    uit.push(tekst(MARGE, y, tk.t("resultaat.band"), 4, 'font-weight="bold"'));
+    y += 6;
+    for (const b of r.band) {
+      uit.push(tekst(MARGE, y, `${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`, 2.8));
+      y += 4.1;
+    }
+  }
   uit.push(aanzicht(r, [], { x: 150, y: 40, b: 135, h: 140 }));
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, naam);

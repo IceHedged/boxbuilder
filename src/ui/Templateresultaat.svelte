@@ -40,6 +40,15 @@
       {vul(t("sluiting.delen"), { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) })}
     </p>
   {/if}
+  {#if resultaat.band?.length}
+    <!-- LT5, M5: lusjes en lint -->
+    <h3>{t("resultaat.band")}</h3>
+    <ul class="band" data-testid="band">
+      {#each resultaat.band as b (b.code)}
+        <li>{t(`band.${b.code}` as Sleutel)}: {b.aantal}× {g(b.lengte)} × {g(b.breedte)}</li>
+      {/each}
+    </ul>
+  {/if}
   <dl>
     <dt>{t("resultaat.buitenmaat")}</dt>
     <dd>{g(m.lengte)} × {g(m.breedte)} × {g(m.hoogte)}</dd>
@@ -74,6 +83,11 @@
     font-size: 0.75rem;
     color: #6b6358;
     margin: 0.8rem 0 0.3rem;
+  }
+  .band {
+    font-size: 0.8rem;
+    margin: 0 0 0.5rem;
+    padding-left: 1rem;
   }
   .sluiting {
     font-size: 0.8rem;

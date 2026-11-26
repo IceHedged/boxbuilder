@@ -363,7 +363,7 @@
   "tstap.ladeBouwen.kop": "Glue the drawer",
   "tstap.ladeBouwen.uitleg": "Glue the drawer: bottom, front and back, sides; with a front board if the drawing has one.",
   "tstap.ladeBekleden.kop": "Cover the drawer",
-  "tstap.ladeBekleden.uitleg": "Cover the drawer outside and inside. Attach the pull: ribbon, knob or ring.",
+  "tstap.ladeBekleden.uitleg": "Before covering, cut a slot of 7 mm wide in the middle of the front, at half height. Put the pull loop (linen or ribbon, 6 mm wide) through it: 25 mm free on the outside, glue the ends 15 mm inside. Then cover the drawer outside and inside; the inside covering hides the ends. A knob or ring may be added.",
   "tstap.ladePassen.kop": "Fit the drawer",
   "tstap.ladePassen.uitleg": "Slide the drawer into its space. 1 mm stays free at the back: fill it with a stop strip after fitting.",
   "tstap.ladePassen.meetNa": "measure: stop strip thickness = space behind the drawer",
@@ -615,5 +615,8 @@
   "tstap.kokerBekleden.kop": "Cover the sleeve",
   "tstap.kokerBekleden.uitleg": "Cover the outside of the sleeve: bottom, top and the half walls.",
   "tstap.kappenBouwen.kop": "Caps and middle flap",
-  "tstap.kappenBouwen.uitleg": "Cover the caps (also the cut-out) and glue them on the walls at each end. Cover the middle flap with the front flap."
+  "tstap.kappenBouwen.uitleg": "Cover the caps (also the cut-out) and glue them on the walls at each end. Cover the middle flap with the front flap.",
+  "resultaat.band": "Tape and ribbon",
+  "band.lusje": "Pull loop (linen or ribbon)",
+  "band.lint": "Ribbon (closure)"
 }

@@ -25,6 +25,8 @@ export interface Lade {
   voorAchter: Karton;
   zij: Karton;
   front?: Karton;
+  /** LT1: elke lade heeft een lusje in het midden van het front, op 0,5 × fronthoogte (vanaf de onderkant). */
+  lusje: { breedte: number; vrij: number; lengte: number; hoogte: number };
 }
 
 export function bouwLade(l: LadeInvoer): Lade {
@@ -43,6 +45,8 @@ export function bouwLade(l: LadeInvoer): Lade {
     voorAchter: karton(lengte, hoogte, "in", 2),
     zij: karton(diepte - 2 * t, hoogte, "in", 2),
     ...(l.tf > 0 ? { front: karton(lengte, hoogte, "in", 1) } : {}),
+    // LT1, LT5: lusje 6 breed, 25 vrij; lengte 2 × 25 + 2 × 15
+    lusje: { breedte: LUSJE.breedte, vrij: LUSJE.vrij, lengte: 2 * LUSJE.vrij + 2 * LUSJE.lijm, hoogte: hoogte / 2 },
   };
 }
 

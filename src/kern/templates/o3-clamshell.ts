@@ -3,7 +3,8 @@
 import { rondKarton } from "../afronden";
 import { plaat } from "../bouwstenen/karton";
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwLade } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE } from "../bouwstenen/lade";
+// LT3, M2: de dekselbak sluit voor de lade → r = dikte lusje + 1 = 1,6
 import { bouwRomp } from "../bouwstenen/romp";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import { waarde, type Ontwerp } from "../ontwerp";
@@ -38,7 +39,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const Wd = H.lengte + t;
   const kast = bouwKast({ L: Ld, uk, diepte: Wd + t + uk, rug: Hd + t, t, g });
   // H11.5: lade in het ladevak; front gelijk met de voorkant
-  const lade = bouwLade({ B: romp.ladevak.lengte, H: Hk, D: romp.ladevak.diepte, t, p, sl: afgeleidOf(o, "sl", 1), tf: 0, r: 0 });
+  const lade = bouwLade({ B: romp.ladevak.lengte, H: Hk, D: romp.ladevak.diepte, t, p, sl: afgeleidOf(o, "sl", 1), tf: 0, r: DIKTE_LUSJE + 1 });
   const voet = t + t + Hk + t + p;
   const { segment, schotten, meldingen } = bouwSegment(o, "bakBoven", O3.segmenten.bakBoven!, { lengte: Li - 2 * p, breedte: Wi - 2 * p }, Hb, voet);
   // H8.2 (O3): waarschuwingen

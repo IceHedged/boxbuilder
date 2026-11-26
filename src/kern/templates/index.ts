@@ -18,6 +18,7 @@ import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
 import { vulBekleding } from "../bekleding/toewijzing";
+import { LUSJE } from "../bouwstenen/lade";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
 function kraagdoosVlakken(m: Maten): Bekledingsvlak[] {
@@ -101,7 +102,17 @@ export function templateInfo(id: TemplateId): TemplateInfo {
 }
 
 export function berekenTemplate(o: Ontwerp): TemplateResultaat {
-  return templateInfo(o.template).bereken(o);
+  return metLusjes(templateInfo(o.template).bereken(o));
+}
+
+/**
+ * K10, LT1, LT5: elke lade heeft altijd een lusje; het staat in de stuklijst (band). Eén lade = één bodem LB,
+ * dus geen lade zonder lusje (O3, O4, O5, D2, D6).
+ */
+function metLusjes(r: TemplateResultaat): TemplateResultaat {
+  const lades = r.karton.filter((p) => p.code === "LB").reduce((s, p) => s + p.aantal, 0);
+  if (lades === 0) return r;
+  return { ...r, band: [...(r.band ?? []), { code: "lusje", lengte: 2 * LUSJE.vrij + 2 * LUSJE.lijm, breedte: LUSJE.breedte, aantal: lades }] };
 }
 
 const gebruiker = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });

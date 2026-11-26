@@ -438,13 +438,13 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis 328 × 264.5",
+          "kruis 328 × 263",
         ],
         "methode": "kruis",
       },
       {
         "delen": [
-          "band 328 × 156.5",
+          "band 328 × 155",
           "S1 232 × 62",
           "S2 208 × 62",
         ],
@@ -452,8 +452,8 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
       },
       {
         "delen": [
-          "strook 712 × 75",
-          "bodem 206 × 142.5",
+          "strook 709 × 75",
+          "bodem 206 × 141",
         ],
         "methode": "strook",
       },
@@ -461,9 +461,9 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
         "delen": [
           "wandB1 232 × 75",
           "wandB2 232 × 75",
-          "wandC1 144.5 × 75",
-          "wandC2 144.5 × 75",
-          "bodem 206 × 142.5",
+          "wandC1 143 × 75",
+          "wandC2 143 × 75",
+          "bodem 206 × 141",
         ],
         "methode": "stuk",
       },
@@ -474,7 +474,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis 260 × 196.5",
+          "kruis 260 × 195",
         ],
         "methode": "kruis",
       },
