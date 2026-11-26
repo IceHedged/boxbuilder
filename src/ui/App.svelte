@@ -10,6 +10,11 @@
   import Templateresultaat from "./Templateresultaat.svelte";
   import Vakkenpaneel from "./Vakkenpaneel.svelte";
   import Onderdelenlijst from "./Onderdelenlijst.svelte";
+  import Vrijpaneel from "./Vrijpaneel.svelte";
+  import VrijPopup from "./VrijPopup.svelte";
+  import { blokkenMetLog } from "../kern/vrij/log";
+  import { pasOnderdelenToe } from "../kern/vrij/vertaal";
+  import type { Wijziging } from "../kern/ontwerp";
   import type { Blok3D } from "../drie-d/blokken";
   import { sleepSchot } from "../kern/bouwstenen/vakindeling";
   import { standaardInstellingen, type Vakindeling } from "../kern/ontwerp";
@@ -30,7 +35,52 @@
   const resultaat = $derived(berekenTemplate(staat.ontwerp));
   const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
   const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
-  const blokken = $derived(resultaat.blokken);
+  // H8: vrij boetseren: de vorm volgt het log (en een handeling die nog bezig is); B5: uitzonderingen en vrije delen
+  const vrij = $derived(staat.ontwerp.modus === "vrij");
+  let selectie = $state<string | null>(null);
+  let bezig = $state<Wijziging[]>([]);
+  let popup = $state(false);
+  const blokken = $derived(
+    vrij
+      ? blokkenMetLog(pasOnderdelenToe(resultaat.blokken, staat.ontwerp.onderdelen), [...(staat.ontwerp.wijzigingslog ?? []), ...bezig])
+      : pasOnderdelenToe(resultaat.blokken, staat.ontwerp.onderdelen),
+  );
+  const op05 = (v: number) => Math.round(v * 2) / 2;
+  function handeling(w: Omit<Wijziging, "tijdstip">[], klaar: boolean) {
+    const tijdstip = new Date().toISOString();
+    const lijst = w.filter((x) => x.verschuiving !== 0).map((x) => ({ ...x, tijdstip }));
+    if (klaar) {
+      bezig = [];
+      if (lijst.length) staat.ontwerp.wijzigingslog = [...(staat.ontwerp.wijzigingslog ?? []), ...lijst];
+    } else bezig = lijst;
+  }
+  function opVlak(id: string, vlak: string, as: "x" | "y" | "z", delta: number, klaar: boolean) {
+    handeling([{ onderdeel: id, vlak, as, verschuiving: op05(delta) }], klaar);
+  }
+  function opVerplaats(id: string, dx: number, dz: number, klaar: boolean) {
+    handeling(
+      [
+        { onderdeel: id, vlak: "", as: "x", verschuiving: op05(dx), soort: "verplaatst" },
+        { onderdeel: id, vlak: "", as: "z", verschuiving: op05(dz), soort: "verplaatst" },
+      ],
+      klaar,
+    );
+  }
+  // H7, H8.4: toggle "vrij boetseren"; bij uitschakelen met wijzigingen verschijnt de pop-up
+  function wisselVrij() {
+    if (!vrij) {
+      staat.ontwerp.modus = "vrij";
+      staat.ontwerp.wijzigingslog ??= [];
+      staat.bovenaanzicht = false;
+      openStand = 0;
+      return;
+    }
+    if ((staat.ontwerp.wijzigingslog ?? []).length === 0) {
+      staat.ontwerp.modus = "parametrisch";
+      delete staat.ontwerp.wijzigingslog;
+      selectie = null;
+    } else popup = true;
+  }
   const uitslagen = $derived(maten ? berekenUitslagen(maten) : null);
   const papier = $derived(maten ? berekenPapier(staat.ontwerp, maten) : []);
   // Bouwplan H2: in 3D een kleur per papiersoort.
@@ -122,6 +172,10 @@
 
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
   function kies3d(b: Blok3D) {
+    if (vrij) {
+      selectie = b.id;
+      return;
+    }
     if (b.segment) staat.segment = b.segment;
   }
   // H12.5, SL9: schot slepen in 3D (alleen in het bovenaanzicht); zelfde rekenregel als in het diagram.
@@ -184,6 +238,18 @@
   </div>
 {/if}
 
+{#if popup}
+  <VrijPopup
+    ontwerp={$state.snapshot(staat.ontwerp) as Ontwerp}
+    onklaar={(o) => {
+      staat.ontwerp = o;
+      popup = false;
+      selectie = null;
+    }}
+    onblijf={() => (popup = false)}
+  />
+{/if}
+
 {#if keuzeOpen}
   <Templatekeuze onkies={nieuw} onannuleer={() => (keuzeOpen = false)} />
 {/if}
@@ -202,7 +268,9 @@
 
 <div class="werkvlak">
   <aside class:breed={!kraagdoos}>
-    {#if maten}
+    {#if vrij}
+      <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
+    {:else if maten}
       <Parameterpaneel {maten} />
     {:else}
       <Templatepaneel {resultaat} />
@@ -228,8 +296,10 @@
         <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
           beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
           open={openStand} {ladeStand}
-          kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d} onsleep={sleep3d} />
-        {#if Object.keys(resultaat.segmenten).length > 0}
+          kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
+          {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} />
+        <button class="vrijknop" class:aan={vrij} aria-pressed={vrij} onclick={wisselVrij}>{t("knop.vrij")}</button>
+        {#if Object.keys(resultaat.segmenten).length > 0 && !vrij}
           <button class="boven" onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)}>
             {staat.bovenaanzicht ? t("knop.vrijAanzicht") : t("knop.bovenaanzicht")}
           </button>
@@ -414,6 +484,16 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
+  }
+  .vrijknop {
+    position: absolute;
+    left: 1rem;
+    top: 0.8rem;
+  }
+  .vrijknop.aan {
+    background: #d9822b;
+    color: white;
+    border-color: #a0581a;
   }
   .boven {
     position: absolute;

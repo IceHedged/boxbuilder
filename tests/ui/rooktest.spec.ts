@@ -126,3 +126,21 @@ test("vakken: ongeldige bewerking → melding, ontwerp gelijk (H12.3 punt 7)", a
   const aantal = await page.locator(".rij .getal").first().textContent();
   expect(Number(aantal)).toBeLessThan(11);
 });
+
+// H8, plan 0.2 T12: vrij boetseren: aan, handeling vastleggen, pop-up bij uitschakelen.
+test("vrij boetseren: aan, deel kiezen, pop-up met drie keuzes; vorm terugzetten", async ({ page }) => {
+  await page.getByRole("button", { name: "Vrij boetseren" }).first().click();
+  await expect(page.getByTestId("vrijpaneel")).toBeVisible();
+  // een handeling vastleggen via "Nieuw los deel"
+  await page.getByRole("button", { name: "Nieuw los deel" }).click();
+  await expect(page.getByTestId("vrijpaneel")).toContainText("1 handelingen");
+  await page.getByRole("button", { name: "Klaar met vrij boetseren" }).click();
+  const popup = page.getByRole("dialog", { name: "Vrij boetseren uitschakelen" });
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("vrij onderdeel");
+  await expect(popup.getByRole("button", { name: "Parameters aanpassen" })).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Blijf in vrij boetseren" })).toBeVisible();
+  await popup.getByRole("button", { name: "Vorm terugzetten" }).click();
+  await expect(popup).not.toBeVisible();
+  await expect(page.getByRole("row", { name: /Bodem/ })).toContainText("112 × 72");
+});

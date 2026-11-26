@@ -16,6 +16,10 @@
     ladeStand = {},
     onkies,
     onsleep,
+    vrij = false,
+    selectie = null,
+    onvlak,
+    onverplaats,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -29,6 +33,11 @@
     ladeStand?: Record<string, number>;
     onkies?: (b: Blok3D) => void;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
+    /** H8: vrij boetseren, gekozen deel en de handelingen. */
+    vrij?: boolean;
+    selectie?: string | null;
+    onvlak?: (id: string, vlak: string, as: "x" | "y" | "z", deltaMm: number, klaar: boolean) => void;
+    onverplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
   } = $props();
 
   let houder: HTMLDivElement;
@@ -67,6 +76,10 @@
   });
 
   $effect(() => {
+    weergave?.zetVrij(vrij, selectie);
+  });
+
+  $effect(() => {
     for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
   });
 
@@ -82,6 +95,8 @@
     if (!weergave) return;
     weergave.onKies = onkies;
     weergave.onSleep = onsleep;
+    weergave.onVlak = onvlak;
+    weergave.onVerplaats = onverplaats;
   });
 </script>
 

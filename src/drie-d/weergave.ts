@@ -42,6 +42,14 @@ export class Weergave {
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
   private klik: { blok: Blok3D; x: number; y: number } | null = null;
   onKies?: (b: Blok3D) => void;
+  // H8, plan 0.2 hoofdstuk 8: vrij boetseren: vlak verschuiven met pijlen, deel verslepen
+  private vrij = false;
+  private selectie: string | null = null;
+  private readonly grepen = new THREE.Group();
+  private vlakSleep: { id: string; vlak: string; as: 0 | 1 | 2; start: THREE.Vector2; perMm: THREE.Vector2 } | null = null;
+  private deelSleep: { id: string; y: number; start: THREE.Vector3 } | null = null;
+  onVlak?: (id: string, vlak: string, as: "x" | "y" | "z", deltaMm: number, klaar: boolean) => void;
+  onVerplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
   onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
 
   constructor(private readonly houder: HTMLElement) {
@@ -55,6 +63,7 @@ export class Weergave {
     zon.position.set(300, 600, 400);
     this.scene.add(zon);
     this.scene.add(this.model);
+    this.scene.add(this.grepen);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -148,7 +157,8 @@ export class Weergave {
         geometrie,
         new THREE.MeshStandardMaterial({
           // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
-          color: kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER),
+          // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
+          color: b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER)),
           roughness: 0.9,
         }),
       );
@@ -186,6 +196,7 @@ export class Weergave {
     this.zetDekselStand();
     this.zetOpen(this.openStand);
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
+    this.tekenGrepen();
 
     if (this.eersteKeer) {
       this.eersteKeer = false;
@@ -224,6 +235,65 @@ export class Weergave {
   private zacht(): number {
     const f = this.dekselOpen;
     return f * f * (3 - 2 * f);
+  }
+
+  /** H8: vrij boetseren aan of uit; in vrij boetseren krijgt het gekozen deel pijlen op zijn vlakken. */
+  zetVrij(aan: boolean, selectie: string | null): void {
+    this.vrij = aan;
+    this.selectie = aan ? selectie : null;
+    this.tekenGrepen();
+  }
+
+  private static readonly VLAKKEN: { vlak: string; as: 0 | 1 | 2; teken: 1 | -1 }[] = [
+    { vlak: "rechts", as: 0, teken: 1 },
+    { vlak: "links", as: 0, teken: -1 },
+    { vlak: "boven", as: 1, teken: 1 },
+    { vlak: "onder", as: 1, teken: -1 },
+    { vlak: "voor", as: 2, teken: 1 },
+    { vlak: "achter", as: 2, teken: -1 },
+  ];
+
+  /** Zes pijlen (kegels) op de middens van de vlakken van het gekozen deel. */
+  private tekenGrepen(): void {
+    for (const kind of [...this.grepen.children]) {
+      this.grepen.remove(kind);
+      if (kind instanceof THREE.Mesh) {
+        kind.geometry.dispose();
+        (kind.material as THREE.Material).dispose();
+      }
+    }
+    const b = this.selectie ? this.blokPerId.get(this.selectie) : undefined;
+    if (!this.vrij || !b) {
+      this.vraagTeken();
+      return;
+    }
+    const midden = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+    const grootte = Math.max(4, Math.min(10, this.kader.straal / 15));
+    for (const v of Weergave.VLAKKEN) {
+      const kegel = new THREE.Mesh(new THREE.ConeGeometry(grootte * 0.4, grootte, 16), new THREE.MeshBasicMaterial({ color: 0xd9822b }));
+      const plek = [...midden] as [number, number, number];
+      plek[v.as] = (v.teken > 0 ? b.max[v.as] : b.min[v.as]) + v.teken * grootte * 0.9;
+      kegel.position.set(...plek);
+      // de kegel wijst naar buiten langs de as
+      const richting = new THREE.Vector3(0, 0, 0);
+      richting.setComponent(v.as, v.teken);
+      kegel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), richting);
+      kegel.name = `greep:${b.id}:${v.vlak}`;
+      this.grepen.add(kegel);
+    }
+    this.vraagTeken();
+  }
+
+  /** Schermrichting (px per mm) van een as door een punt. */
+  private schermPerMm(punt: THREE.Vector3, as: 0 | 1 | 2): THREE.Vector2 {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const scherm = (p: THREE.Vector3) => {
+      const q = p.clone().project(this.camera);
+      return new THREE.Vector2(((q.x + 1) / 2) * r.width, ((1 - q.y) / 2) * r.height);
+    };
+    const verder = punt.clone();
+    verder.setComponent(as, verder.getComponent(as) + 10);
+    return scherm(verder).sub(scherm(punt)).divideScalar(10);
   }
 
   /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
@@ -307,7 +377,29 @@ export class Weergave {
   }
 
   private neer = (e: PointerEvent): void => {
+    if (this.vrij && this.grepen.children.length > 0) {
+      this.straalVan(e);
+      const raak = this.raycaster.intersectObjects(this.grepen.children, false)[0];
+      if (raak) {
+        const [, id, vlak] = raak.object.name.split(":") as [string, string, string];
+        const as = Weergave.VLAKKEN.find((v) => v.vlak === vlak)!.as;
+        this.vlakSleep = { id, vlak, as, start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermPerMm(raak.object.position.clone(), as) };
+        this.controls.enabled = false;
+        this.renderer.domElement.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
     const b = this.treffer(e);
+    if (this.vrij && b && b.id === this.selectie) {
+      // H8: het gekozen deel verslepen in het horizontale vlak (verplaatsen, H8.1)
+      const p = this.punt(e, b.max[1]);
+      if (p) {
+        this.deelSleep = { id: b.id, y: b.max[1], start: p };
+        this.controls.enabled = false;
+        this.renderer.domElement.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
     if (!b) return;
     if (this.boven && b.greep) {
       const as = Weergave.as(b);
@@ -321,7 +413,29 @@ export class Weergave {
     }
   };
 
+  private vlakDelta(e: PointerEvent): number {
+    const s = this.vlakSleep!;
+    const muis = new THREE.Vector2(e.clientX, e.clientY).sub(s.start);
+    const lengte = s.perMm.lengthSq();
+    return lengte > 1e-9 ? muis.dot(s.perMm) / lengte : 0;
+  }
+
+  private deelDelta(e: PointerEvent): { dx: number; dz: number } {
+    const s = this.deelSleep!;
+    const p = this.punt(e, s.y);
+    return p ? { dx: p.x - s.start.x, dz: p.z - s.start.z } : { dx: 0, dz: 0 };
+  }
+
   private beweeg = (e: PointerEvent): void => {
+    if (this.vlakSleep) {
+      this.onVlak?.(this.vlakSleep.id, this.vlakSleep.vlak, (["x", "y", "z"] as const)[this.vlakSleep.as], this.vlakDelta(e), false);
+      return;
+    }
+    if (this.deelSleep) {
+      const d = this.deelDelta(e);
+      this.onVerplaats?.(this.deelSleep.id, d.dx, d.dz, false);
+      return;
+    }
     if (this.sleep) {
       const p = this.punt(e, this.sleep.y);
       if (p) this.onSleep?.(this.sleep.blok, (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start, false, e.altKey);
@@ -335,6 +449,19 @@ export class Weergave {
   };
 
   private op = (e: PointerEvent): void => {
+    if (this.vlakSleep) {
+      this.onVlak?.(this.vlakSleep.id, this.vlakSleep.vlak, (["x", "y", "z"] as const)[this.vlakSleep.as], this.vlakDelta(e), true);
+      this.vlakSleep = null;
+      this.controls.enabled = true;
+      return;
+    }
+    if (this.deelSleep) {
+      const d = this.deelDelta(e);
+      this.onVerplaats?.(this.deelSleep.id, d.dx, d.dz, true);
+      this.deelSleep = null;
+      this.controls.enabled = true;
+      return;
+    }
     if (this.sleep) {
       const p = this.punt(e, this.sleep.y);
       const delta = p ? (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start : 0;
