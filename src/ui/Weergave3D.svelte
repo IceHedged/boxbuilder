@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
-  import type { Beweging } from "../drie-d/weergave";
+  import type { Beweging, Zijdekleuren } from "../drie-d/weergave";
+  import type { Zijde6 } from "../kern/bekleding/vlakken";
   import { t } from "../i18n/taal.svelte";
 
   let {
@@ -20,6 +21,9 @@
     selectie = null,
     onvlak,
     onverplaats,
+    zijden,
+    penseel = false,
+    onzweef,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -31,13 +35,17 @@
     beweging?: Beweging;
     open?: number;
     ladeStand?: Record<string, number>;
-    onkies?: (b: Blok3D) => void;
+    onkies?: (b: Blok3D, zijde?: Zijde6) => void;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
     /** H8: vrij boetseren, gekozen deel en de handelingen. */
     vrij?: boolean;
     selectie?: string | null;
     onvlak?: (id: string, vlak: string, as: "x" | "y" | "z", deltaMm: number, klaar: boolean) => void;
     onverplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
+    /** H16.4, punt 5: kleur per blokzijde; punt 4: penseel en hover. */
+    zijden?: Zijdekleuren;
+    penseel?: boolean;
+    onzweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
   } = $props();
 
   let houder: HTMLDivElement;
@@ -55,12 +63,15 @@
       return;
     }
     weergave = w;
+    // rooktest (H16.4): schermpunt van een blokzijde, voor een klik met het penseel
+    (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
     return () => w.vernietig();
   });
 
   // Li wijzigen → model wijzigt direct (bouwplan M3).
   $effect(() => {
-    weergave?.toon(blokken, kleuren, beweging);
+    weergave?.toon(blokken, kleuren, beweging, zijden);
+    if (weergave) houder.dataset.kleuren = weergave.kleurenInBeeld().join(" ");
   });
 
   $effect(() => {
@@ -77,6 +88,10 @@
 
   $effect(() => {
     weergave?.zetVrij(vrij, selectie);
+  });
+
+  $effect(() => {
+    weergave?.zetPenseel(penseel);
   });
 
   $effect(() => {
@@ -97,6 +112,7 @@
     weergave.onSleep = onsleep;
     weergave.onVlak = onvlak;
     weergave.onVerplaats = onverplaats;
+    weergave.onZweef = onzweef;
   });
 </script>
 

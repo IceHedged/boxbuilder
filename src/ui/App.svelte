@@ -27,8 +27,13 @@
   import type { Ontwerp } from "../kern/ontwerp";
   import { berekenTemplate, TEMPLATE_INFO } from "../kern/templates";
   import { berekenUitslagen } from "../kern/uitslag";
-  import { berekenPapier, lagenVan } from "../kern/papier";
   import { effectieveStuklijst } from "../kern/stuklijst";
+  import { berekenPapier, nietBekleed } from "../kern/bekleding/papier";
+  import { alleVlakken, toewijzing, wijsToe } from "../kern/bekleding/toewijzing";
+  import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
+  import type { Zijdekleuren } from "../drie-d/weergave";
+  import Toewijzing from "./Toewijzing.svelte";
+  import { vlakNaam } from "./namen";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
   // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
@@ -86,21 +91,39 @@
     } else popup = true;
   }
   const uitslagen = $derived(maten ? berekenUitslagen(maten) : null);
-  const papier = $derived(maten ? berekenPapier(staat.ontwerp, maten) : []);
-  // Bouwplan H2: in 3D een kleur per papiersoort.
-  const GROEP: Record<string, string> = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" };
-  const kleuren = $derived.by(() => {
-    const uit: Record<string, string> = {};
-    for (const b of staat.ontwerp.bekleding ?? []) {
-      const kleur = staat.ontwerp.papiersoorten?.find((p) => p.id === b.papier)?.kleur;
-      if (!kleur) continue;
-      for (const laag of lagenVan(b.vlakken)) {
-        const groep = GROEP[laag];
-        if (groep) uit[groep] = kleur;
+  // H15, H16: bekledingsvlakken en papier voor alle templates (H16.5)
+  const vlakken = $derived(alleVlakken(staat.ontwerp, resultaat));
+  const papier = $derived(berekenPapier(staat.ontwerp, resultaat));
+  const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken));
+  // H16.4, punt 5: in 3D de kleur van het papier op elke blokzijde
+  const zijden = $derived.by(() => {
+    const uit: Zijdekleuren = {};
+    const papierVan = toewijzing(staat.ontwerp, vlakken);
+    for (const v of vlakken) {
+      const kleur = staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[v.id])?.kleur;
+      for (const z of blokzijden(v, blokken)) {
+        uit[z.id] ??= {};
+        for (const zijde of z.zijden) if (kleur) uit[z.id]![zijde] = kleur;
       }
     }
     return uit;
   });
+  /** H16.4, punt 4: het vlak waar een blokzijde bij hoort. */
+  function vlakVan(b: Blok3D, zijde: Zijde6 | null | undefined): string | null {
+    if (!zijde) return null;
+    return vlakken.find((v) => blokzijden(v, blokken).some((z) => z.id === b.id && z.zijden.includes(zijde)))?.id ?? null;
+  }
+  let zweef = $state<string | null>(null);
+  function opZweef(b: Blok3D | null, zijde: Zijde6 | null) {
+    zweef = b ? vlakVan(b, zijde) : null;
+  }
+  function toets(e: KeyboardEvent) {
+    // H16.4, punt 4: Esc = penseel uit
+    if (e.key === "Escape" && staat.penseel) {
+      staat.penseel = null;
+      zweef = null;
+    }
+  }
 
   $effect(() => {
     document.documentElement.lang = taal.huidig;
@@ -175,7 +198,13 @@
   }
 
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
-  function kies3d(b: Blok3D) {
+  function kies3d(b: Blok3D, zijde?: Zijde6) {
+    if (staat.penseel && !vrij) {
+      // H16.4, punt 4: penseel: alle blokzijden van dat bekledingsvlak krijgen het papier
+      const id = vlakVan(b, zijde);
+      if (id) staat.ontwerp = wijsToe($state.snapshot(staat.ontwerp) as Ontwerp, [id], staat.penseel);
+      return;
+    }
     if (vrij) {
       selectie = b.id;
       return;
@@ -216,6 +245,8 @@
     keuzeOpen = false;
   }
 </script>
+
+<svelte:window onkeydown={toets} />
 
 <header>
   <div class="titel">
@@ -283,6 +314,9 @@
         <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
       {/if}
     {/if}
+    {#if !vrij}
+      <Toewijzing {vlakken} resultaten={papier} nietBekleed={onbekleed} />
+    {/if}
   </aside>
   <main>
     <div class="tabs" role="tablist">
@@ -291,17 +325,23 @@
       {#if kraagdoos}
       <button role="tab" aria-selected={staat.weergave === "uitslagen"} class:actief={staat.weergave === "uitslagen"}
         onclick={() => (staat.weergave = "uitslagen")}>{t("knop.uitslagen")}</button>
+      {/if}
       <button role="tab" aria-selected={staat.weergave === "papier"} class:actief={staat.weergave === "papier"}
         onclick={() => (staat.weergave = "papier")}>{t("knop.papier")}</button>
-      {/if}
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
-        <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
+        <Weergave3D {blokken} {zijden} penseel={staat.penseel !== null && !vrij} onzweef={opZweef} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
           beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
           open={openStand} {ladeStand}
           kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
           {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} />
+        {#if staat.penseel && !vrij}
+          {@const p = staat.ontwerp.papiersoorten?.find((x) => x.id === staat.penseel)}
+          <div class="penseelmelding" role="status">
+            {t("papier.penseelAan").replace("{papier}", p?.naam ?? "")}{#if zweef} · <strong>{vlakNaam(zweef)}</strong>{/if}
+          </div>
+        {/if}
         <button class="vrijknop" class:aan={vrij} aria-pressed={vrij} onclick={wisselVrij}>{t("knop.vrij")}</button>
         {#if Object.keys(resultaat.segmenten).length > 0 && !vrij}
           <button class="boven" onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)}>
@@ -488,6 +528,16 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
+  }
+  .penseelmelding {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.8rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #d9822b;
+    border-radius: 3px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
   }
   .vrijknop {
     position: absolute;

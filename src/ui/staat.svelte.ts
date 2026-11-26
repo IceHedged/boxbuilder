@@ -16,6 +16,8 @@ export const staat = $state<{
   segment: string | null;
   /** SL9: bovenaanzicht voor slepen in 3D. */
   bovenaanzicht: boolean;
+  /** H16.4, punt 4: penseel in 3D met deze papiersoort (null = uit). */
+  penseel: string | null;
 }>({
   ontwerp: nieuwOntwerp(taal.huidig),
   dekselOpen: false,
@@ -23,4 +25,5 @@ export const staat = $state<{
   fout: null,
   segment: null,
   bovenaanzicht: false,
+  penseel: null,
 });

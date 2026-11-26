@@ -45,3 +45,20 @@ test("een gesleept schot", async ({ page }) => {
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.2/vakken-o1-gesleept-bovenaanzicht.png" });
 });
+
+// Plan 0.3, opdracht na W6: paneel "Papier" (O3 met sjabloon "Deksel / bak / binnen") in docs/0.3/.
+test("paneel Papier: O3 met sjabloon Deksel / bak / binnen", async ({ page }) => {
+  await nieuw(page, "o3");
+  const toewijzing = page.getByTestId("toewijzing");
+  await toewijzing.getByRole("button", { name: "Deksel / bak / binnen" }).click();
+  await toewijzing.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "docs/0.3/papier-o3-sjabloon-dicht.png" });
+  const schuif = page.getByRole("slider", { name: "Open – dicht" });
+  await schuif.fill("0.8");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "docs/0.3/papier-o3-sjabloon-open.png" });
+  await page.getByRole("tab", { name: "Papier" }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "docs/0.3/papier-o3-papiersoorten.png" });
+});

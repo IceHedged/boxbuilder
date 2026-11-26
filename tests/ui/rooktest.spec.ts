@@ -144,3 +144,28 @@ test("vrij boetseren: aan, deel kiezen, pop-up met drie keuzes; vorm terugzetten
   await expect(popup).not.toBeVisible();
   await expect(page.getByRole("row", { name: /Bodem/ })).toContainText("112 × 72");
 });
+
+// Plan 0.3, W6: paneel "Papier" (H16.4): sjabloon, 3D-kleur per vlak en penseel.
+test("papier: sjabloon Deksel / bak / binnen op O3 → 3 kleuren in 3D; penseel op de voorwand van de dekselbak", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="o3"]').first().click();
+  const toewijzing = page.getByTestId("toewijzing");
+  await toewijzing.getByRole("button", { name: "Deksel / bak / binnen" }).click();
+  // drie papiersoorten in gebruik, elk met een eigen kleur in 3D
+  const weergave = page.getByTestId("weergave3d");
+  for (const kleur of ["#7fb3d5", "#e8dcc8", "#c98b6b"]) {
+    await expect(weergave).toHaveAttribute("data-kleuren", new RegExp(kleur));
+  }
+  const dekselbak = toewijzing.getByRole("combobox", { name: "Papier Dekselbak buiten" });
+  const papier3 = await dekselbak.locator("option", { hasText: "Papier 3" }).getAttribute("value");
+  await expect(dekselbak).not.toHaveValue(papier3!);
+  // penseel "Papier 3", klik op de voorwand van de dekselbak (blok G, zijde voor)
+  await toewijzing.getByRole("button", { name: "Papier 3" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Penseel Papier 3" })).toBeVisible();
+  const punt = await weergave.evaluate((el) => (el as HTMLElement & { schermpunt: (id: string, z: string) => { x: number; y: number } }).schermpunt("G", "voor"));
+  await page.mouse.click(punt.x, punt.y);
+  await expect(dekselbak).toHaveValue(papier3!);
+  // Esc = penseel uit
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("status").filter({ hasText: "Penseel" })).toHaveCount(0);
+});

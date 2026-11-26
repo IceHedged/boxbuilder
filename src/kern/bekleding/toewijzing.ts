@@ -136,7 +136,9 @@ export function pasSjabloonToe(ontwerp: Ontwerp, sjabloon: Sjabloon, r: Template
   const vlakken = alleVlakken(ontwerp, r).filter((v) => v.groep !== "vrij");
   const papiersoorten = (ontwerp.papiersoorten ?? []).map((p) => ({ ...p }));
   const n = NAMEN[ontwerp.taal];
-  const KLEUREN = ["#7fb3d5", "#c98b6b", "#e8dcc8", "#9fbf8f"];
+  const KLEUREN = ["#7fb3d5", "#c98b6b", "#e8dcc8", "#9fbf8f", "#b39ddb", "#f2c57c", "#8fb8b0"];
+  // een nieuw papier krijgt een kleur die nog niet gebruikt wordt (anders zijn de vlakken in 3D niet te onderscheiden)
+  const vrijeKleur = () => KLEUREN.find((k) => !papiersoorten.some((p) => p.kleur.toLowerCase() === k)) ?? KLEUREN[papiersoorten.length % KLEUREN.length]!;
   /** Het i-de papier (soort papier), aangemaakt als het er niet is. */
   const papier = (i: number): string => {
     const lijst = papiersoorten.filter((p) => (p.soort ?? "papier") === "papier");
@@ -144,7 +146,7 @@ export function pasSjabloonToe(ontwerp: Ontwerp, sjabloon: Sjabloon, r: Template
     let id = "";
     for (let k = lijst.length; k <= i; k++) {
       id = vrijeId(papiersoorten, `p${papiersoorten.length + 1}`);
-      papiersoorten.push({ id, naam: `${n.papier} ${k + 1}`, kleur: KLEUREN[k % KLEUREN.length]!, vellen: [], soort: "papier" });
+      papiersoorten.push({ id, naam: `${n.papier} ${k + 1}`, kleur: vrijeKleur(), vellen: [], soort: "papier" });
     }
     return id;
   };

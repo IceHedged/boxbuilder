@@ -4,6 +4,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
 import { scharnierHoeken, type Ladebeweging, type Scharnier } from "../kern/ruimte";
+import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
+
+/** H16.4, punt 5: kleur per blokzijde (blok-id → zijde → kleur). */
+export type Zijdekleuren = Record<string, Partial<Record<Zijde6, string>>>;
 
 /** Plan 0.2, hoofdstuk 9: scharnieren en lades van het model. */
 export interface Beweging {
@@ -40,8 +44,8 @@ export class Weergave {
   private blokPerId = new Map<string, Blok3D>();
   private boven = false;
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
-  private klik: { blok: Blok3D; x: number; y: number } | null = null;
-  onKies?: (b: Blok3D) => void;
+  private klik: { blok: Blok3D; x: number; y: number; zijde?: Zijde6 | null } | null = null;
+  onKies?: (b: Blok3D, zijde?: Zijde6) => void;
   // H8, plan 0.2 hoofdstuk 8: vrij boetseren: vlak verschuiven met pijlen, deel verslepen
   private vrij = false;
   private selectie: string | null = null;
@@ -82,7 +86,10 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
-  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging } = { blokken: [], kleuren: {} };
+  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging; zijden?: Zijdekleuren } = { blokken: [], kleuren: {} };
+  /** H16.4, punt 4: penseel aan; bij hover meldt de weergave blok en zijde. */
+  private penseel = false;
+  onZweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
   private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
   private ladeGroepen = new Map<string, { groep: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
@@ -92,11 +99,11 @@ export class Weergave {
   herkader(): void {
     this.eersteKeer = true;
     this.zelfBewogen = false;
-    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging);
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden);
   }
 
-  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging): void {
-    this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}) };
+  toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging, zijden?: Zijdekleuren): void {
+    this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}), ...(zijden ? { zijden } : {}) };
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -104,7 +111,7 @@ export class Weergave {
         kind.traverse((o) => {
           if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
             o.geometry.dispose();
-            (o.material as THREE.Material).dispose();
+            for (const m of [o.material].flat() as THREE.Material[]) m.dispose();
           }
         });
       }
@@ -153,15 +160,16 @@ export class Weergave {
     for (const b of blokken) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
       const geometrie = new THREE.BoxGeometry(maat.x, maat.y, maat.z);
-      const vlak = new THREE.Mesh(
-        geometrie,
-        new THREE.MeshStandardMaterial({
-          // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
-          // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
-          color: b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER)),
-          roughness: 0.9,
-        }),
-      );
+      // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
+      // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
+      const basis = b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER));
+      const perZijde = zijden?.[b.id];
+      // H16.4, punt 5: elke blokzijde de kleur van haar papiersoort; niet bekleed: grijsbord
+      const materiaal =
+        perZijde && !b.uitzondering && !b.vrij
+          ? ZIJDEN6.map((z) => new THREE.MeshStandardMaterial({ color: perZijde[z] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
+          : new THREE.MeshStandardMaterial({ color: basis, roughness: 0.9 });
+      const vlak = new THREE.Mesh(geometrie, materiaal);
       const rand = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometrie),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
@@ -355,14 +363,58 @@ export class Weergave {
   }
 
   private treffer(e: PointerEvent): Blok3D | null {
+    return this.trefZijde(e)?.blok ?? null;
+  }
+
+  /** Blok en zijde onder de muis (de zijde uit de materiaalgroep van de doos: +x, −x, +y, −y, +z, −z). */
+  private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: Zijde6 | null } | null {
     this.straalVan(e);
     for (const i of this.raycaster.intersectObjects(this.model.children, true)) {
       if (!i.object.visible || !(i.object instanceof THREE.Mesh)) continue;
       let o: THREE.Object3D | null = i.object;
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
-      if (o) return this.blokPerId.get(o.name)!;
+      if (o) {
+        const index = i.face?.materialIndex;
+        return { blok: this.blokPerId.get(o.name)!, zijde: index !== undefined ? (ZIJDEN6[index] ?? null) : null };
+      }
     }
     return null;
+  }
+
+  /** H16.4, punt 5: de kleuren van de zichtbare vlakken in beeld (voor de rooktest). */
+  kleurenInBeeld(): string[] {
+    const set = new Set<string>();
+    this.model.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !o.visible) return;
+      for (const m of [o.material].flat()) if (m instanceof THREE.MeshStandardMaterial) set.add(`#${m.color.getHexString()}`);
+    });
+    return [...set].sort();
+  }
+
+  /** Schermpunt (clientX, clientY) van het midden van een zijde van een blok (voor de rooktest van het penseel). */
+  schermpuntVan(id: string, zijde: Zijde6): { x: number; y: number } | null {
+    const b = this.blokPerId.get(id);
+    let deel: THREE.Object3D | undefined;
+    this.model.traverse((o) => {
+      if (!deel && o.name === id) deel = o;
+    });
+    if (!b || !deel) return null;
+    const i = ZIJDEN6.indexOf(zijde);
+    const as = Math.floor(i / 2);
+    const teken = i % 2 === 0 ? 1 : -1;
+    const p = new THREE.Vector3();
+    p.setComponent(as, (teken * (b.max[as]! - b.min[as]!)) / 2);
+    deel.updateWorldMatrix(true, false);
+    const q = deel.localToWorld(p).project(this.camera);
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
+  }
+
+  /** H16.4, punt 4: penseel aan of uit. */
+  zetPenseel(aan: boolean): void {
+    this.penseel = aan;
+    this.renderer.domElement.style.cursor = aan ? "crosshair" : "";
+    if (!aan) this.onZweef?.(null, null);
   }
 
   /** Snijpunt van de muisstraal met het vlak y = hoogte (wereldmaat in mm). */
@@ -409,7 +461,7 @@ export class Weergave {
       this.controls.enabled = false;
       this.renderer.domElement.setPointerCapture(e.pointerId);
     } else {
-      this.klik = { blok: b, x: e.clientX, y: e.clientY };
+      this.klik = { blok: b, x: e.clientX, y: e.clientY, zijde: this.trefZijde(e)?.zijde ?? null };
     }
   };
 
@@ -441,6 +493,11 @@ export class Weergave {
       if (p) this.onSleep?.(this.sleep.blok, (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start, false, e.altKey);
       return;
     }
+    if (this.penseel) {
+      const raak = this.trefZijde(e);
+      this.onZweef?.(raak?.blok ?? null, raak?.zijde ?? null);
+      return;
+    }
     // SL1: de cursor verandert boven een schot
     if (this.boven) {
       const b = this.treffer(e);
@@ -470,7 +527,7 @@ export class Weergave {
       this.controls.enabled = true;
       return;
     }
-    if (this.klik && Math.hypot(e.clientX - this.klik.x, e.clientY - this.klik.y) < 4) this.onKies?.(this.klik.blok);
+    if (this.klik && Math.hypot(e.clientX - this.klik.x, e.clientY - this.klik.y) < 4) this.onKies?.(this.klik.blok, this.klik.zijde ?? undefined);
     this.klik = null;
   };
 

@@ -4,8 +4,10 @@
   import { staat } from "./staat.svelte";
   import { getal, vul, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
-  import type { Bekledingslaag, Papiersoort, Vel } from "../kern/ontwerp";
-  import { LAGEN, lagenVan, type Alternatief, type LaagId, type PapierResultaat, type Reden } from "../kern/papier";
+  import type { Papiersoort, Vel } from "../kern/ontwerp";
+  import type { Alternatief, PapierResultaat, Reden } from "../kern/papier";
+  import type { PapierPerVlak } from "../kern/bekleding/papier";
+  import { vlakNaam } from "./namen";
   import { aftekeningen, type Aftekening } from "../kern/aftekenen";
   import { tekenAftekening } from "../teken/aftekentekening";
   import { kiesEnSchrijf } from "./bestanden";
@@ -58,11 +60,16 @@
     }
   }
 
-  let { resultaten }: { resultaten: PapierResultaat[] } = $props();
+  let { resultaten }: { resultaten: PapierPerVlak[] } = $props();
 
   const o = $derived(staat.ontwerp);
   const g = (n: number) => getal(taal.huidig, n);
-  const laagNaam = (l: string) => t(`laag.${l}` as Sleutel);
+  // de kraagdoos houdt zijn laagnamen; de andere vlakken heten zoals hun vlak (H15.2)
+  const laagNaam = (l: string) => {
+    const tekst = t(`laag.${l}` as Sleutel);
+    return tekst === `laag.${l}` ? vlakNaam(l) : tekst;
+  };
+  const waarden = (w: Record<string, number | string> = {}) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]));
   const methodeNaam = (m: string) => t(`methode.${m}` as Sleutel);
 
   // --- papiersoorten ---
@@ -70,12 +77,14 @@
     o.papiersoorten ??= [];
     const nummers = o.papiersoorten.map((p) => Number(p.id.replace(/^p/, "")) || 0);
     const id = `p${Math.max(0, ...nummers) + 1}`;
-    o.papiersoorten.push({ id, naam: `${t("papier.soort")} ${o.papiersoorten.length + 1}`, kleur: "#c8b49a", vellen: [] });
+    o.papiersoorten.push({ id, naam: `${t("papier.soort")} ${o.papiersoorten.length + 1}`, kleur: "#c8b49a", vellen: [], soort: "papier" });
   }
 
   function soortVerwijderen(p: Papiersoort) {
     o.papiersoorten = (o.papiersoorten ?? []).filter((x) => x.id !== p.id);
-    o.bekleding = (o.bekleding ?? []).filter((b) => b.papier !== p.id);
+    // H16.1: de vlakken van deze soort worden niet bekleed (papier leeg)
+    o.bekleding = (o.bekleding ?? []).map((b) => (b.papier === p.id ? { ...b, papier: null } : b));
+    if (staat.penseel === p.id) staat.penseel = null;
   }
 
   function velToevoegen(p: Papiersoort) {
@@ -85,31 +94,6 @@
   function zetLooprichting(v: Vel, waarde: string) {
     if (waarde === "breedte" || waarde === "hoogte") v.looprichting = waarde;
     else delete v.looprichting;
-  }
-
-  // --- bekleding per laag ---
-  /** Schrijft gecombineerde lagen ("buitenkant", H9.4) uit naar één regel per laag. */
-  function perLaag(): Bekledingslaag[] {
-    return (o.bekleding ?? []).flatMap((b) => lagenVan(b.vlakken).map((laag) => ({ ...b, vlakken: laag })));
-  }
-
-  function instellingVan(laag: LaagId): Bekledingslaag | undefined {
-    return (o.bekleding ?? []).find((b) => lagenVan(b.vlakken).includes(laag));
-  }
-
-  function zetLaag(laag: LaagId, wijziging: { papier?: string | null; methode?: Bekledingslaag["methode"] }) {
-    const lijst = perLaag();
-    const huidig = lijst.find((b) => b.vlakken === laag);
-    const rest = lijst.filter((b) => b.vlakken !== laag);
-    const papier = wijziging.papier === undefined ? huidig?.papier : wijziging.papier;
-    if (papier) {
-      rest.push({
-        ...(huidig ?? { vlakken: laag, methode: "automatisch" }),
-        papier,
-        ...(wijziging.methode ? { methode: wijziging.methode } : {}),
-      } as Bekledingslaag);
-    }
-    o.bekleding = LAGEN.flatMap((l) => rest.filter((b) => b.vlakken === l));
   }
 
   // --- teksten ---
@@ -149,6 +133,11 @@
           <div class="kop">
             <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} />
             <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} />
+            <!-- F3: linnen is een papiersoort -->
+            <select value={p.soort ?? "papier"} aria-label={t("papier.soortKeuze")} onchange={(e) => (p.soort = e.currentTarget.value as "papier" | "linnen")}>
+              <option value="papier">{t("papier.soortPapier")}</option>
+              <option value="linnen">{t("papier.soortLinnen")}</option>
+            </select>
             <button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>
           </div>
           {#if p.vellen.length === 0}
@@ -182,43 +171,6 @@
   </section>
 
   <section>
-    <h2>{t("papier.lagen")}</h2>
-    <table class="lagen">
-      <thead>
-        <tr><th>{t("papier.laag")}</th><th>{t("papier.soort")}</th><th>{t("papier.methode")}</th></tr>
-      </thead>
-      <tbody>
-        {#each LAGEN as laag (laag)}
-          {@const inst = instellingVan(laag)}
-          <tr>
-            <td>{laagNaam(laag)}</td>
-            <td>
-              <select value={inst?.papier ?? ""} onchange={(e) => zetLaag(laag, { papier: e.currentTarget.value || null })}>
-                <option value="">{t("papier.geen")}</option>
-                {#each o.papiersoorten ?? [] as p (p.id)}<option value={p.id}>{p.naam}</option>{/each}
-              </select>
-            </td>
-            <td>
-              {#if laag === "buiten-bak" || laag === "buiten-deksel"}
-                <select value={inst?.methode ?? "automatisch"} disabled={!inst}
-                  onchange={(e) => zetLaag(laag, { methode: e.currentTarget.value as Bekledingslaag["methode"] })}>
-                  <option value="automatisch">{methodeNaam("automatisch")}</option>
-                  <option value="kruis">{methodeNaam("kruis")}</option>
-                  <option value="band">{methodeNaam("band")}</option>
-                  <option value="strook">{methodeNaam("strook")}</option>
-                  <option value="stuk">{methodeNaam("stuk")}</option>
-                </select>
-              {:else}
-                <span class="vast">{methodeNaam(laag === "binnen-deksel" ? "kruis" : "rechthoek")}</span>
-              {/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </section>
-
-  <section>
     <h2>{t("papier.status")}</h2>
     {#each resultaten as r (r.papier.id)}
       <div class="resultaat">
@@ -239,6 +191,7 @@
           {/each}
         </ul>
         {#each r.redenen as reden, i (i)}<p class="reden">{redenTekst(reden)}</p>{/each}
+        {#each r.meldingen as m, i (i)}<p class="reden">⚠ {vul(t(`melding.${m.code}` as Sleutel), waarden(m.waarden))}</p>{/each}
         {#each r.alternatieven as a, i (i)}<p class="alternatief">→ {alternatiefTekst(a)}</p>{/each}
 
         {#if r.status === "geen-maat" && r.kleinsteVellen.length > 0}
@@ -389,18 +342,6 @@
     color: #888;
     margin: 0.2rem 0;
     font-size: 0.8rem;
-  }
-  table.lagen {
-    border-collapse: collapse;
-  }
-  .lagen th {
-    text-align: left;
-    font-weight: normal;
-    color: #888;
-    padding-right: 1rem;
-  }
-  .lagen td {
-    padding: 0.15rem 1rem 0.15rem 0;
   }
   .vast {
     color: #888;
