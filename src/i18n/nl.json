@@ -474,5 +474,8 @@
   "stuklijst.vellen": "{n} vel(len)",
   "stuklijst.minVel": "min. vel {b} × {h}",
   "handleiding.vlakPapier": "{vlak}: {papier} ({methode})",
-  "handleiding.vlakNietBekleed": "{vlak}: niet bekleed"
+  "handleiding.vlakNietBekleed": "{vlak}: niet bekleed",
+  "vorm.driehoek": "driehoek",
+  "vorm.vierhoek": "vierhoek",
+  "vorm.veelhoek": "veelhoek"
 }

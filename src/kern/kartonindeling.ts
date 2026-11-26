@@ -1,4 +1,4 @@
-// Plan 0.2, hoofdstuk 9 (T10): aftekentekening van de kartondelen. Kartondelen zijn rechthoeken;
+// Plan 0.2, hoofdstuk 9 (T10): aftekentekening van de kartondelen. Kartondelen zijn rechthoeken of (H19.1) polygonen;
 // R1–R8 blijven gelden. Rechte randen geven een gedeelde snee (R6): P-platen van O5, K1 = K3.
 import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
@@ -11,12 +11,15 @@ import type { Uitslagdeel } from "./uitslag";
 export const GRIJSBORD: VelMaat = { breedte: 1000, hoogte: 700 };
 
 function rechthoek(p: Plaat, label: string): PapierDeel {
-  const contour = [
-    { x: 0, y: 0 },
-    { x: p.lengte, y: 0 },
-    { x: p.lengte, y: p.breedte },
-    { x: 0, y: p.breedte },
-  ];
+  // H19.1, M11: een polygoon ligt met zijn omvattende rechthoek op het vel; de snijlijn is de polygoon
+  const contour = p.vorm
+    ? p.vorm.map(([x, y]) => ({ x, y }))
+    : [
+        { x: 0, y: 0 },
+        { x: p.lengte, y: 0 },
+        { x: p.lengte, y: p.breedte },
+        { x: 0, y: p.breedte },
+      ];
   const uitslag: Uitslagdeel = {
     naam: "plaat",
     laag: "karton",

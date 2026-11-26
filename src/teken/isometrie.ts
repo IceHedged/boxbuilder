@@ -1,6 +1,7 @@
 // Eigen isometrische projectie naar SVG (bouwplan H1): scherpe lijntekeningen, vaste kijkhoek (H6).
 // Assen: x = lengte, y = omhoog, z = breedte. De kijker staat aan de kant van +x, +y, +z.
 import type { Blok3D, Vec3 } from "../drie-d/blokken";
+import { verschuif } from "../kern/ruimte";
 import type { Punt } from "../kern/uitslag";
 import type { Kader } from "./labels";
 
@@ -25,6 +26,43 @@ export interface IsoBlok {
   min: Vec3;
   max: Vec3;
   kleur: string;
+  /** H19.1: prisma (polygoon loodrecht op een as). */
+  prisma?: Blok3D["prisma"];
+}
+
+/** H19.1: zichtbare vlakken van een prisma (kijker aan de kant van +x, +y, +z). */
+function prismaVlakken(b: IsoBlok): Vlak[] {
+  const { as, punten } = b.prisma!;
+  const [a, c] = as === 0 ? [1, 2] : as === 1 ? [0, 2] : [0, 1];
+  const punt = (u: number, v: number, w: number): Vec3 => {
+    const p: Vec3 = [0, 0, 0];
+    p[a] = u;
+    p[c] = v;
+    p[as] = w;
+    return p;
+  };
+  const midden = punten.reduce((s, p) => [s[0] + p[0] / punten.length, s[1] + p[1] / punten.length], [0, 0]);
+  const factor = (n: Vec3) => (n[1] > 0.5 ? 1.25 : Math.abs(n[0]) >= Math.abs(n[2]) ? 0.88 : 0.75);
+  const uit: Vlak[] = [];
+  // zijvlakken: buitennormaal in het vlak, zichtbaar als die naar de kijker wijst
+  punten.forEach((p, i) => {
+    const q = punten[(i + 1) % punten.length]!;
+    let nu = q[1] - p[1];
+    let nv = -(q[0] - p[0]);
+    if (nu * ((p[0] + q[0]) / 2 - midden[0]!) + nv * ((p[1] + q[1]) / 2 - midden[1]!) < 0) [nu, nv] = [-nu, -nv];
+    const n: Vec3 = punt(nu, nv, 0);
+    const l = Math.hypot(...n) || 1;
+    if (n[0] + n[1] + n[2] <= 1e-9) return;
+    uit.push({
+      punten: [punt(p[0], p[1], b.min[as]!), punt(q[0], q[1], b.min[as]!), punt(q[0], q[1], b.max[as]!), punt(p[0], p[1], b.max[as]!)],
+      vulling: tint(b.kleur, factor([n[0] / l, n[1] / l, n[2] / l])),
+    });
+  });
+  // kapvlak aan de kant van de kijker
+  const kapNormaal: Vec3 = [0, 0, 0];
+  kapNormaal[as] = 1;
+  uit.push({ punten: punten.map((p) => punt(p[0], p[1], b.max[as]!)), vulling: tint(b.kleur, factor(kapNormaal)) });
+  return uit;
 }
 
 /** Kleur lichter of donkerder maken (zichtbare vlakken van een blok: boven licht, zijkanten donkerder). */
@@ -38,6 +76,7 @@ export function tint(kleur: string, factor: number): string {
 
 /** De drie zichtbare vlakken van een blok (+y boven, +x en +z zijkanten). */
 function blokVlakken(b: IsoBlok): Vlak[] {
+  if (b.prisma) return prismaVlakken(b);
   const [x0, y0, z0] = b.min;
   const [x1, y1, z1] = b.max;
   return [
@@ -90,6 +129,7 @@ export function vanBlok3D(b: Blok3D, kleur: string, verschuiving: Vec3 = [0, 0, 
     min: [b.min[0] + verschuiving[0], b.min[1] + verschuiving[1], b.min[2] + verschuiving[2]],
     max: [b.max[0] + verschuiving[0], b.max[1] + verschuiving[1], b.max[2] + verschuiving[2]],
     kleur,
+    ...(b.prisma ? { prisma: verschuif([b], verschuiving)[0]!.prisma! } : {}),
   };
 }
 

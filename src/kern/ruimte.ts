@@ -22,6 +22,30 @@ export interface Blok3D {
   /** B5: dit onderdeel houdt een eigen maat (uitzondering, met icoon) of staat los (vrij onderdeel). */
   uitzondering?: boolean;
   vrij?: boolean;
+  /**
+   * H19.1: prisma (gedeelde plaat): polygoon loodrecht op as `as`, in wereldcoördinaten van de twee andere
+   * assen (as 1: (x, z); as 0: (y, z); as 2: (x, y)), van min[as] tot max[as]. min/max = omvattende doos.
+   */
+  prisma?: { as: 0 | 1 | 2; punten: [number, number][] };
+}
+
+/** H19.1: de twee assen van het vlak loodrecht op `as`, in de volgorde van Blok3D.prisma. */
+export function vlakAssen(as: 0 | 1 | 2): [0 | 1 | 2, 0 | 1 | 2] {
+  return as === 0 ? [1, 2] : as === 1 ? [0, 2] : [0, 1];
+}
+
+/** H19.1: prisma-blok uit een polygoon (wereldcoördinaten) en de zone langs de as. */
+export function prismaBlok(id: string, code: string, groep: string, as: 0 | 1 | 2, punten: [number, number][], van: number, tot: number): Blok3D {
+  const [a, b] = vlakAssen(as);
+  const min: Vec3 = [0, 0, 0];
+  const max: Vec3 = [0, 0, 0];
+  min[as] = Math.min(van, tot);
+  max[as] = Math.max(van, tot);
+  min[a] = Math.min(...punten.map((p) => p[0]));
+  max[a] = Math.max(...punten.map((p) => p[0]));
+  min[b] = Math.min(...punten.map((p) => p[1]));
+  max[b] = Math.max(...punten.map((p) => p[1]));
+  return { id, code, groep, materiaal: "karton", min, max, prisma: { as, punten: punten.map((p) => [p[0], p[1]]) } };
 }
 
 /** Blok uit midden en maat. */
@@ -60,6 +84,7 @@ export function blokTussen(id: string, code: string, groep: string, a: Vec3, b: 
 export function verschuif(blokken: Blok3D[], d: Vec3): Blok3D[] {
   return blokken.map((b) => ({
     ...b,
+    ...(b.prisma ? { prisma: { as: b.prisma.as, punten: b.prisma.punten.map(([u, v]) => [u + d[vlakAssen(b.prisma!.as)[0]], v + d[vlakAssen(b.prisma!.as)[1]]] as [number, number]) } } : {}),
     min: [b.min[0] + d[0], b.min[1] + d[1], b.min[2] + d[2]],
     max: [b.max[0] + d[0], b.max[1] + d[1], b.max[2] + d[2]],
   }));

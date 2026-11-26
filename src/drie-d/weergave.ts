@@ -159,16 +159,21 @@ export class Weergave {
 
     for (const b of blokken) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
-      const geometrie = new THREE.BoxGeometry(maat.x, maat.y, maat.z);
+      const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
       // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
       const basis = b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER));
       const perZijde = zijden?.[b.id];
       // H16.4, punt 5: elke blokzijde de kleur van haar papiersoort; niet bekleed: grijsbord
       const materiaal =
-        perZijde && !b.uitzondering && !b.vrij
+        perZijde && !b.uitzondering && !b.vrij && !b.prisma
           ? ZIJDEN6.map((z) => new THREE.MeshStandardMaterial({ color: perZijde[z] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
-          : new THREE.MeshStandardMaterial({ color: basis, roughness: 0.9 });
+          : new THREE.MeshStandardMaterial({
+              // H19.1: een prisma krijgt één kleur (de eerste beklede zijde), dubbelzijdig
+              color: b.prisma && perZijde ? (Object.values(perZijde)[0] ?? basis) : basis,
+              roughness: 0.9,
+              side: b.prisma ? THREE.DoubleSide : THREE.FrontSide,
+            });
       const vlak = new THREE.Mesh(geometrie, materiaal);
       const rand = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometrie),
@@ -424,6 +429,31 @@ export class Weergave {
   }
 
   /** De as waarlangs een schot schuift: zijn dunste richting (x of z). */
+  /** H19.1: prisma rond het midden van zijn omvattende doos (polygoon loodrecht op `as`, geëxtrudeerd). */
+  private static prisma(b: Blok3D): THREE.BufferGeometry {
+    const { as, punten } = b.prisma!;
+    const [a, c] = as === 0 ? [1, 2] : as === 1 ? [0, 2] : [0, 1];
+    const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
+    const vorm = new THREE.Shape(punten.map(([u, v]) => new THREE.Vector2(u - m[a]!, v - m[c]!)));
+    const diepte = b.max[as]! - b.min[as]!;
+    const g = new THREE.ExtrudeGeometry(vorm, { depth: diepte, bevelEnabled: false });
+    g.translate(0, 0, -diepte / 2);
+    // vormvlak (u, v, w) → wereldassen (a, c, as)
+    const pos = g.attributes.position!;
+    const p = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i);
+      const w = [0, 0, 0];
+      w[a] = p.x;
+      w[c] = p.y;
+      w[as] = p.z;
+      pos.setXYZ(i, w[0]!, w[1]!, w[2]!);
+    }
+    // spiegelen kan de omloop omdraaien: normalen opnieuw en dubbelzijdig tekenen
+    g.computeVertexNormals();
+    return g;
+  }
+
   private static as(b: Blok3D): 0 | 2 {
     return b.max[0] - b.min[0] < b.max[2] - b.min[2] ? 0 : 2;
   }

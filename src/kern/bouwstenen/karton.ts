@@ -23,6 +23,8 @@ export interface Karton extends Rechthoek {
 /** Een kartondeel van een bouwsteen, met code (A, B, K1, P2 …). */
 export interface Plaat extends Karton {
   code: string;
+  /** H19.1: polygoon (gedeelde plaat); zonder vorm een rechthoek lengte × breedte. */
+  vorm?: Punt2[];
 }
 
 /** H1.1: intern exact, afronden op één plaats (hier) naar 0,5. */
@@ -45,4 +47,28 @@ export function karton(
 
 export function plaat(code: string, lengte: number, breedte: number, afronding: Afronding, aantal = 1, meetNa = false): Plaat {
   return { code, ...karton(lengte, breedte, afronding, aantal, meetNa) };
+}
+
+/** H19.1: punt van een polygoonplaat, in de assen van de plaat (x langs de lengte, y langs de breedte). */
+export type Punt2 = [number, number];
+
+/** H19.1: naam van een vorm voor de stuklijst. */
+export function vormNaam(vorm?: Punt2[]): "rechthoek" | "driehoek" | "vierhoek" | "veelhoek" {
+  if (!vorm) return "rechthoek";
+  return vorm.length === 3 ? "driehoek" : vorm.length === 4 ? "vierhoek" : "veelhoek";
+}
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/**
+ * H19.1: een gedeelde plaat als polygoon. Lengte × breedte is de omvattende rechthoek (afgerond, H1.1);
+ * de vorm begint in de oorsprong (exact, intern). Een rechthoek blijft een gewone plaat zonder vorm.
+ */
+export function polygoonPlaat(code: string, punten: Punt2[], afronding: Afronding, aantal = 1): Plaat {
+  const xs = punten.map((p) => p[0]);
+  const ys = punten.map((p) => p[1]);
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  const vorm = punten.map(([x, y]) => [r6(x - x0), r6(y - y0)] as Punt2);
+  return { code, ...karton(r6(Math.max(...xs) - x0), r6(Math.max(...ys) - y0), afronding, aantal), vorm };
 }

@@ -474,5 +474,8 @@
   "stuklijst.vellen": "{n} sheet(s)",
   "stuklijst.minVel": "min. sheet {b} × {h}",
   "handleiding.vlakPapier": "{vlak}: {papier} ({methode})",
-  "handleiding.vlakNietBekleed": "{vlak}: not covered"
+  "handleiding.vlakNietBekleed": "{vlak}: not covered",
+  "vorm.driehoek": "triangle",
+  "vorm.vierhoek": "quadrilateral",
+  "vorm.veelhoek": "polygon"
 }
