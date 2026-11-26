@@ -23,13 +23,14 @@ const laadLetters: LetterLader = async () => {
   return { regulier, vet };
 };
 
-/** Zet SVG-pagina's (A4 liggend, 297 × 210 mm) om naar één PDF. */
+/** Zet SVG-pagina's (A4, standaard liggend 297 × 210 mm; P2: tegels ook staand) om naar één PDF. */
 export async function maakPdf(
-  paginas: { titel: string; svg: string }[],
+  paginas: { titel: string; svg: string; formaat?: "staand" | "liggend" }[],
   titel: string,
   letters: LetterLader = laadLetters,
 ): Promise<Uint8Array> {
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+  const eerste = paginas[0]?.formaat === "staand" ? "portrait" : "landscape";
+  const doc = new jsPDF({ orientation: eerste, unit: "mm", format: "a4", compress: true });
   const { regulier, vet } = await letters();
   doc.addFileToVFS("DejaVuSans.ttf", regulier);
   doc.addFont("DejaVuSans.ttf", LETTER, "normal");
@@ -40,13 +41,15 @@ export async function maakPdf(
 
   const parser = new DOMParser();
   for (const [i, p] of paginas.entries()) {
-    if (i > 0) doc.addPage("a4", "landscape");
+    const staand = p.formaat === "staand";
+    if (i > 0) doc.addPage("a4", staand ? "portrait" : "landscape");
     const svg = p.svg
       .replace(/font-family="sans-serif"/g, `font-family="${LETTER}"`)
       // svg2pdf leest korte kleurcodes (#777) niet goed; schrijf ze voluit (#777777).
       .replace(/"#([0-9a-f])([0-9a-f])([0-9a-f])"/gi, '"#$1$1$2$2$3$3"');
     const element = parser.parseFromString(svg, "image/svg+xml").documentElement;
-    await doc.svg(element, { x: 0, y: 0, width: 297, height: 210 });
+    // P1: schaal 1:1; de SVG is in mm, de pagina ook
+    await doc.svg(element, { x: 0, y: 0, width: staand ? 210 : 297, height: staand ? 297 : 210 });
     // bladwijzer per pagina
     doc.outline.add(null, p.titel, { pageNumber: i + 1 });
   }

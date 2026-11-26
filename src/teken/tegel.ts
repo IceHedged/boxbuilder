@@ -1,0 +1,149 @@
+// H6, P1–P7: print 1:1 over A4. Elke tegel is een A4-pagina op ware grootte (1 eenheid = 1 mm).
+// De lijnen komen uit de potloodtekening (R1–R8): snijlijnen dik, vouwlijnen gestippeld, maten ≥ 20 mm.
+import { MAAT_GRENS, type Aftekening } from "../kern/aftekenen";
+import { CONTROLE, MARGE, plaatsControle, tegelVoorLabel, type Rechthoek, type Tegel, type Tegelindeling } from "../kern/tegels";
+import type { Lijn, Punt } from "../kern/uitslag";
+import { STIJL } from "./uitslag";
+
+export interface TegelTeksten {
+  /** P1: "Print op werkelijke grootte (100 %)". */
+  printinstructie: string;
+  /** P4: "Meet: 50 × 50 mm". */
+  controle: string;
+  /** P5: titel van de overzichtspagina. */
+  overzicht: string;
+  titel: string;
+  getal: (n: number) => string;
+}
+
+const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
+const LETTER = 3;
+const MAAT = 2.8;
+
+function escape(tekst: string): string {
+  return tekst.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+const tekst = (x: number, y: number, inhoud: string, extra = "") =>
+  `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif" font-size="${LETTER}" ${extra}>${escape(inhoud)}</text>`;
+const pad = (p: Punt[]) => p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + " Z";
+const lijnen = (l: Lijn[]) => l.map((q) => `M${n3(q.van.x)} ${n3(q.van.y)} L${n3(q.naar.x)} ${n3(q.naar.y)}`).join(" ");
+
+/** Omhullende rechthoeken van de delen op het vel (P5, P4). */
+export function inhoudVan(a: Aftekening): Rechthoek[] {
+  return a.delen.map((d) => {
+    const xs = d.contour.map((p) => p.x);
+    const ys = d.contour.map((p) => p.y);
+    return { x: Math.min(...xs), y: Math.min(...ys), b: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  });
+}
+
+/** H6, R4: maatlabels (lengte van snijlijnen ≥ 20 mm, niet op de velrand), met hun middelpunt op het vel. */
+function maatlabels(a: Aftekening, getal: (n: number) => string) {
+  return a.delen.flatMap((d) =>
+    d.segmenten
+      .filter((s) => !s.opRand && s.lengte >= MAAT_GRENS - 1e-9)
+      .map((s) => {
+        const tekstInhoud = getal(Math.round(s.lengte * 10) / 10);
+        const midden = { x: (s.van.x + s.naar.x) / 2, y: (s.van.y + s.naar.y) / 2 };
+        return { tekst: tekstInhoud, midden, b: tekstInhoud.length * MAAT * 0.6 + 1, h: MAAT + 1 };
+      }),
+  );
+}
+
+/** P1–P6: één tegel als A4-pagina op ware grootte. */
+export function tegelSvg(
+  a: Aftekening,
+  ind: Tegelindeling,
+  tegel: Tegel,
+  kleur: string,
+  t: TegelTeksten,
+  /** P5: codes van de tegels die geprint worden; pijlen alleen naar die buren. */
+  geprint?: Set<string>,
+): string {
+  const { pagina } = ind;
+  const ox = MARGE - tegel.x;
+  const oy = MARGE - tegel.y;
+  const clip = `tegel-${tegel.code}`;
+  const delen: string[] = [];
+  delen.push(`<defs><clipPath id="${clip}"><rect x="${MARGE}" y="${MARGE}" width="${tegel.b}" height="${tegel.h}"/></clipPath></defs>`);
+  // vel en delen (R7: velrand dik, delen licht, vouwlijnen gestippeld, snijlijnen dik)
+  const inhoud: string[] = [
+    `<rect x="0" y="0" width="${n3(a.vel.breedte)}" height="${n3(a.vel.hoogte)}" fill="none" stroke="#111" stroke-width="0.9"/>`,
+  ];
+  for (const d of a.delen) {
+    inhoud.push(`<path d="${pad(d.contour)}" fill="${kleur}" fill-opacity="0.18" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}"/>`);
+    if (d.vouwlijnen.length) {
+      inhoud.push(`<path d="${lijnen(d.vouwlijnen)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="${STIJL.vouw.dikte}" stroke-dasharray="${STIJL.vouw.streep}"/>`);
+    }
+    if (d.naDrogenSnijden.length) {
+      inhoud.push(`<path d="${lijnen(d.naDrogenSnijden)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="${STIJL.naDrogen.dikte}" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
+    }
+  }
+  delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
+
+  // P6: maatlabels alleen op hun eigen tegel, helemaal binnen die tegel
+  for (const l of maatlabels(a, t.getal)) {
+    const plaats = tegelVoorLabel(ind, l.midden, l);
+    if (plaats.tegel.code !== tegel.code) continue;
+    const x = plaats.x + ox;
+    const y = plaats.y + oy;
+    delen.push(
+      `<rect x="${n3(x)}" y="${n3(y)}" width="${n3(l.b)}" height="${n3(l.h)}" fill="#fff" fill-opacity="0.85"/>`,
+      `<text x="${n3(x + l.b / 2)}" y="${n3(y + l.h - 1.1)}" font-family="sans-serif" font-size="${MAAT}" text-anchor="middle" fill="#111" data-maat="${escape(l.tekst)}">${escape(l.tekst)}</text>`,
+    );
+  }
+
+  // P3: kruisjes op de hoeken van de overlap; zelfde plaats op de buurtegel
+  const kruis = (x: number, y: number) => `M${n3(x - 3)} ${n3(y)} L${n3(x + 3)} ${n3(y)} M${n3(x)} ${n3(y - 3)} L${n3(x)} ${n3(y + 3)}`;
+  const kx = [0, ind.stap.b];
+  const ky = [0, ind.stap.h];
+  const kruisen = kx.flatMap((x) => ky.map((y) => kruis(MARGE + x, MARGE + y))).join(" ");
+  delen.push(`<path d="${kruisen}" stroke="#111" stroke-width="0.25" fill="none" data-kruisjes="${kx.length * ky.length}"/>`);
+  // overlapstrook rechts en onder licht grijs
+  if (tegel.buren.rechts) delen.push(`<rect x="${MARGE + ind.stap.b}" y="${MARGE}" width="${tegel.b - ind.stap.b}" height="${tegel.h}" fill="#000" fill-opacity="0.05"/>`);
+  if (tegel.buren.onder) delen.push(`<rect x="${MARGE}" y="${MARGE + ind.stap.h}" width="${tegel.b}" height="${tegel.h - ind.stap.h}" fill="#000" fill-opacity="0.05"/>`);
+
+  // P4: controlevierkant 50 × 50
+  const c = plaatsControle(tegel, a.delen.map((d) => d.contour));
+  const cx = c.x + ox;
+  const cy = c.y + oy;
+  delen.push(
+    `<rect x="${n3(cx)}" y="${n3(cy)}" width="${CONTROLE}" height="${CONTROLE}" fill="#fff" stroke="#111" stroke-width="0.3" data-controle="1"/>`,
+    tekst(cx + CONTROLE / 2, cy + CONTROLE / 2 + 1, t.controle, 'text-anchor="middle"'),
+  );
+
+  // P1, P3: tegelcode, printinstructie, pijlen naar de buren (in de marge)
+  delen.push(tekst(MARGE, MARGE - 3, `${tegel.code} · ${t.titel}`, 'font-weight="bold"'));
+  delen.push(tekst(pagina.b - MARGE, MARGE - 3, t.printinstructie, 'text-anchor="end"'));
+  const telt = (code?: string) => (code && (!geprint || geprint.has(code)) ? code : undefined);
+  const b = { rechts: telt(tegel.buren.rechts), links: telt(tegel.buren.links), boven: telt(tegel.buren.boven), onder: telt(tegel.buren.onder) };
+  if (b.rechts) delen.push(tekst(pagina.b - 1.5, pagina.h / 2, `→ ${b.rechts}`, 'text-anchor="end"'));
+  if (b.links) delen.push(tekst(1.5, pagina.h / 2, `← ${b.links}`));
+  if (b.boven) delen.push(tekst(pagina.b / 2, MARGE - 3, `↑ ${b.boven}`, 'text-anchor="middle"'));
+  if (b.onder) delen.push(tekst(pagina.b / 2, pagina.h - 3, `↓ ${b.onder}`, 'text-anchor="middle"'));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${pagina.b}mm" height="${pagina.h}mm" viewBox="0 0 ${pagina.b} ${pagina.h}">${delen.join("\n")}</svg>`;
+}
+
+/** P5: overzichtspagina (A4 liggend): het tegelraster op het vel; geprinte tegels gemarkeerd. */
+export function overzichtSvg(a: Aftekening, ind: Tegelindeling, geprint: Tegel[], kleur: string, t: TegelTeksten): string {
+  const vlak = { x: 20, y: 30, b: 257, h: 160 };
+  const breed = (ind.kolommen - 1) * ind.stap.b + ind.bruikbaar.b;
+  const hoog = (ind.rijen - 1) * ind.stap.h + ind.bruikbaar.h;
+  const s = Math.min(vlak.b / Math.max(breed, a.vel.breedte), vlak.h / Math.max(hoog, a.vel.hoogte));
+  const p = (x: number, y: number) => `${n3(vlak.x + x * s)} ${n3(vlak.y + y * s)}`;
+  const delen: string[] = [tekst(20, 18, `${t.overzicht} – ${t.titel}`, 'font-size="5" font-weight="bold"'), tekst(20, 25, t.printinstructie)];
+  delen.push(`<rect x="${vlak.x}" y="${vlak.y}" width="${n3(a.vel.breedte * s)}" height="${n3(a.vel.hoogte * s)}" fill="none" stroke="#111" stroke-width="0.6"/>`);
+  for (const d of a.delen) {
+    delen.push(`<path d="${d.contour.map((q, i) => `${i ? "L" : "M"}${p(q.x, q.y)}`).join(" ")} Z" fill="${kleur}" fill-opacity="0.25" stroke="${STIJL.snij.kleur}" stroke-width="0.3"/>`);
+  }
+  const codes = new Set(geprint.map((g) => g.code));
+  for (const tg of ind.tegels) {
+    const aan = codes.has(tg.code);
+    delen.push(
+      `<rect x="${n3(vlak.x + tg.x * s)}" y="${n3(vlak.y + tg.y * s)}" width="${n3(tg.b * s)}" height="${n3(tg.h * s)}" fill="none" stroke="${aan ? "#a0581a" : "#bbb"}" stroke-width="${aan ? 0.5 : 0.25}" stroke-dasharray="${aan ? "" : "1 1"}" data-tegel="${tg.code}" data-geprint="${aan}"/>`,
+      tekst(vlak.x + (tg.x + 4) * s, vlak.y + (tg.y + 4) * s + 3, tg.code, `fill="${aan ? "#a0581a" : "#999"}" font-weight="bold"`),
+    );
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">${delen.join("\n")}</svg>`;
+}

@@ -319,5 +319,14 @@
   "uitslag.deel.linnen": "Linnen",
   "uitslag.methode.strook": "Strook rondom",
   "uitslag.methode.stuk": "Stuk per stuk",
-  "uitslag.methode.kast": "Kastbekleding"
+  "uitslag.methode.kast": "Kastbekleding",
+  "print.instructie": "Print op werkelijke grootte (100 %)",
+  "print.controle": "Meet: 50 × 50 mm",
+  "print.overzicht": "Print 1:1 – tegels",
+  "export.titel": "PDF maken",
+  "export.aftekening": "Aftekentekening",
+  "export.print": "Print 1:1 over A4",
+  "export.beide": "Beide",
+  "export.maak": "PDF maken",
+  "export.uitleg": "De print 1:1 komt na de aftekentekeningen: elke tegel is één A4 op ware grootte."
 }

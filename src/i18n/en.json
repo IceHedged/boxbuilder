@@ -319,5 +319,14 @@
   "uitslag.deel.linnen": "Cloth",
   "uitslag.methode.strook": "Wrap-around strip",
   "uitslag.methode.stuk": "Piece by piece",
-  "uitslag.methode.kast": "Case covering"
+  "uitslag.methode.kast": "Case covering",
+  "print.instructie": "Print at actual size (100 %)",
+  "print.controle": "Measure: 50 × 50 mm",
+  "print.overzicht": "Print 1:1 – tiles",
+  "export.titel": "Make PDF",
+  "export.aftekening": "Marking-out drawing",
+  "export.print": "Print 1:1 on A4",
+  "export.beide": "Both",
+  "export.maak": "Make PDF",
+  "export.uitleg": "The 1:1 print follows the marking-out drawings: each tile is one A4 at actual size."
 }

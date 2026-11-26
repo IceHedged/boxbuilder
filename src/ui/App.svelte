@@ -90,13 +90,20 @@
 
   // Bouwplan M7: handleiding als PDF, in de taal van de app. De PDF-code laadt pas als hij nodig is.
   let pdfBezig = $state(false);
+  // P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide
+  let exportOpen = $state(false);
+  let exportKeuze = $state<"aftekening" | "print" | "beide">("aftekening");
   async function pdf() {
+    exportOpen = false;
     pdfBezig = true;
     try {
       const [{ maakHandleiding }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
       const ontwerp = $state.snapshot(staat.ontwerp);
       if (!maten) return;
-      const h = maakHandleiding(ontwerp, maten, papier, taal.huidig);
+      const h = maakHandleiding(ontwerp, maten, papier, taal.huidig, {
+        aftekening: exportKeuze !== "print",
+        print: exportKeuze !== "aftekening",
+      });
       const data = await maakPdf(h.paginas, ontwerp.naam);
       await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
       if (h.pastNiet.length > 0) {
@@ -152,10 +159,21 @@
     <button onclick={() => (keuzeOpen = true)}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
-    <button onclick={pdf} disabled={pdfBezig || !kraagdoos}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
+    <button onclick={() => (exportOpen = !exportOpen)} disabled={pdfBezig || !kraagdoos}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
   </nav>
   <Taalkeuze />
 </header>
+
+{#if exportOpen}
+  <div class="export" role="dialog" aria-label={t("export.titel")}>
+    <strong>{t("export.titel")}</strong>
+    {#each ["aftekening", "print", "beide"] as const as k (k)}
+      <label><input type="radio" name="export" value={k} bind:group={exportKeuze} /> {t(`export.${k}`)}</label>
+    {/each}
+    <p>{t("export.uitleg")}</p>
+    <button onclick={pdf}>{t("export.maak")}</button>
+  </div>
+{/if}
 
 {#if keuzeOpen}
   <Templatekeuze onkies={nieuw} onannuleer={() => (keuzeOpen = false)} />
@@ -334,6 +352,27 @@
     position: absolute;
     right: 1rem;
     bottom: 1rem;
+  }
+  .export {
+    position: absolute;
+    right: 9rem;
+    top: 3rem;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.8rem 1rem;
+    background: white;
+    border: 1px solid #cfc8ba;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    font-size: 0.85rem;
+    max-width: 20rem;
+  }
+  .export p {
+    margin: 0;
+    color: #777;
+    font-size: 0.75rem;
   }
   .boven {
     position: absolute;

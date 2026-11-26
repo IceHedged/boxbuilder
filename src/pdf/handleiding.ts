@@ -7,10 +7,18 @@ import type { Ontwerp } from "../kern/ontwerp";
 import { lagenVan, type PapierResultaat } from "../kern/papier";
 import { bouwStappen, maakStuklijst } from "../kern/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
+import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
+import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { stapPagina, titelPagina, type HandleidingTeksten, type Kleuren } from "../teken/handleiding";
 
+/** P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide. */
+export interface Exportkeuze {
+  aftekening: boolean;
+  print: boolean;
+}
+
 export interface Handleiding {
-  paginas: { titel: string; svg: string }[];
+  paginas: { titel: string; svg: string; formaat?: "staand" | "liggend" }[];
   /** Papiersoorten die niet passen: daarvoor ontbreekt de aftekentekening. */
   pastNiet: string[];
 }
@@ -22,7 +30,13 @@ export function teksten(taal: Taal): HandleidingTeksten {
   };
 }
 
-export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierResultaat[], taal: Taal): Handleiding {
+export function maakHandleiding(
+  ontwerp: Ontwerp,
+  maten: Maten,
+  papier: PapierResultaat[],
+  taal: Taal,
+  keuze: Exportkeuze = { aftekening: true, print: false },
+): Handleiding {
   const tk = teksten(taal);
   const kleuren: Kleuren = {};
   const groep = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" } as const;
@@ -36,7 +50,9 @@ export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierRe
   const stappen = bouwStappen(maten, methodeBak);
   const lijst = maakStuklijst(maten, papier);
 
-  const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
+  const inhoud: { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" }[] = [];
+  // P7: de print 1:1 is een eigen hoofdstuk, na de aftekentekeningen
+  const print: typeof inhoud = [];
   inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPagina(ontwerp.naam, maten, lijst, tk, voet) });
   for (const stap of stappen) {
     inhoud.push({
@@ -63,6 +79,24 @@ export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierRe
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
       const namen = new Map(a.delen.map((d) => [d.label, `${tk.t(`laag.${d.deel.laag}`)} – ${d.deel.naam}`]));
+      if (keuze.print) {
+        // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
+        const ind = verdeelInTegels(a.vel);
+        const tegels = tegelsMetInhoud(ind, inhoudVan(a));
+        const tt: TegelTeksten = {
+          printinstructie: tk.t("print.instructie"),
+          controle: tk.t("print.controle"),
+          overzicht: tk.t("print.overzicht"),
+          titel,
+          getal: tk.g,
+        };
+        print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, r.papier.kleur, tt) });
+        for (const tegel of tegels) {
+          const codes = new Set(tegels.map((x) => x.code));
+          print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, r.papier.kleur, tt, codes) });
+        }
+      }
+      if (!keuze.aftekening) return;
       inhoud.push({
         titel,
         maak: () =>
@@ -93,11 +127,13 @@ export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierRe
       });
     });
   }
+  inhoud.push(...print);
   const totaal = inhoud.length;
   return {
     paginas: inhoud.map((p, i) => ({
       titel: p.titel,
       svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
+      ...(p.formaat ? { formaat: p.formaat } : {}),
     })),
     pastNiet,
   };
