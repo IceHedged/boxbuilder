@@ -5,14 +5,15 @@ export default defineConfig({
   testDir: "tests/ui",
   timeout: 30_000,
   use: {
-    baseURL: "http://localhost:1420",
+    baseURL: "http://localhost:4173",
     channel: "msedge",
     locale: "nl-NL",
   },
+  // De gebouwde app (zoals in de .msi), niet de ontwikkelserver: die herlaadt de pagina bij de eerste keer.
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:1420",
-    reuseExistingServer: true,
-    timeout: 60_000,
+    command: "npm run build && npm run preview -- --port 4173 --strictPort",
+    url: "http://localhost:4173",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
   },
 });

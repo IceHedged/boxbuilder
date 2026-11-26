@@ -1,10 +1,9 @@
 // Bouwplan H1: UI-rooktest. Start de app in de browser en loopt de hoofdschermen langs.
 import { expect, test } from "@playwright/test";
 
+// Elke test krijgt een nieuwe browsercontext: lege opslag, dus de taal volgt de locale (nl-NL).
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
 });
 
 test("start in het Nederlands met een doosje met kraag", async ({ page }) => {
