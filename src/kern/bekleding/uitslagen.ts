@@ -180,9 +180,10 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     case "kast-buiten": {
       const x = v.extra!;
       const g = x.g ?? t + 1;
-      const delen: Uitslagdeel[] = (x.stukken ?? []).map((s) => ({ ...bouwKastbekleding(laag, s.rij, s.lengte, g), naam: s.naam }));
-      // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast
-      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, g));
+      const delen: Uitslagdeel[] = (x.stukken ?? []).map((s) => ({ ...bouwKastbekleding(laag, s.rij, s.lengte, g, 15, s.spleten), naam: s.naam }));
+      // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast.
+      // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6)
+      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 30) - 30));
       for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
       return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
     }

@@ -15,6 +15,8 @@ export interface KastInvoer {
   /** O4: hoogte van de onderklep K0 en de bovenklep K4, exact. */
   K0?: number;
   K4?: number;
+  /** H11.3 (vanaf 0.5, N3): K4 vast onder de voorrand van K3 (L-deksel): op het linnen afstand t i.p.v. g. */
+  vasteK4?: boolean;
 }
 
 export interface Kast {
@@ -24,6 +26,10 @@ export interface Kast {
   K0?: Plaat;
   K4?: Plaat;
   g: number;
+  /** Afstand op het linnen tussen plaat i en i + 1 (g; bij een vaste hoek t). */
+  spleten: number[];
+  /** Index van de spleten die een vaste hoek zijn (L-deksel O4). */
+  hoeken: number[];
   /** H2.1: linnen in één stuk, spleet g tussen de platen, omslag 15 rondom. */
   linnen: Rechthoek;
   /** Buitenmaat gesloten: K1 × (t + K2 + t). */
@@ -43,9 +49,12 @@ export function bouwKast(k: KastInvoer): Kast {
   const K4 = k.K4 !== undefined ? plaat("K4", B, k.K4, "om") : undefined;
   // H2.1: rij K0 – K1 – K2 – K3 – K4 op het linnen
   const rij = [K0, K1, K2, K3, K4].filter((d): d is Plaat => d !== undefined);
+  // H11.3, N3: K3–K4 is bij het L-deksel een vaste hoek: het linnen gaat om de rand van K3 (afstand t)
+  const hoeken = k.vasteK4 && K4 ? [rij.length - 2] : [];
+  const spleten = rij.slice(1).map((_, i) => (hoeken.includes(i) ? k.t : k.g));
   const linnen = {
     lengte: K1.lengte + 2 * LINNEN_OMSLAG,
-    breedte: rij.reduce((som, d) => som + d.breedte, 0) + (rij.length - 1) * k.g + 2 * LINNEN_OMSLAG,
+    breedte: rij.reduce((som, d) => som + d.breedte, 0) + spleten.reduce((s, x) => s + x, 0) + 2 * LINNEN_OMSLAG,
   };
   return {
     K1,
@@ -54,6 +63,8 @@ export function bouwKast(k: KastInvoer): Kast {
     ...(K0 ? { K0 } : {}),
     ...(K4 ? { K4 } : {}),
     g: k.g,
+    spleten,
+    hoeken,
     linnen,
     dicht: { lengte: K1.lengte, breedte: K1.breedte, hoogte: k.t + K2.breedte + k.t },
   };

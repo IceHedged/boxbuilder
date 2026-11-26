@@ -63,13 +63,13 @@ export interface VlakExtra {
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
   zonderArm?: "achter";
   /** H2.1: kast-buiten: platen op linnen in één stuk (chitsu B, C: twee stukken). */
-  stukken?: { naam: string; rij: number[]; lengte: number }[];
+  stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[] }[];
   /** Chitsu B: stofkleppen van linnen zonder bord. */
   linnenDelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
   g?: number;
   /** H2.1: kast-binnen: spiegel per plaat; binnenscharnier van linnen over elke spleet. */
   platen?: { code: string; lengte: number; breedte: number; aantal: number }[];
-  scharnieren?: { lengte: number; aantal: number };
+  scharnieren?: { lengte: number; aantal: number; breedtes?: number[] };
   /** H11.2: schotpapier. */
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
@@ -173,10 +173,14 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
   const platen = codes.map((c) => kast[c as "K1"]!).filter(Boolean);
   const rij = platen.map((p) => p.breedte);
   const lengte = platen[0]!.lengte;
+  // H11.3, N3: een vaste hoek (L-deksel) heeft afstand t op het linnen en binnen een hoekversterking 2 × 15
+  const spleten = kast.spleten.length === rij.length - 1 ? kast.spleten : rij.slice(1).map(() => kast.g);
+  const breedtes = spleten.map((_, i) => (kast.hoeken.includes(i) ? 2 * 15 : kast.g + 2 * 15));
+  const scharnieren = { lengte, aantal: rij.length - 1, ...(kast.hoeken.length > 0 ? { breedtes } : {}) };
   const uit = [
-    vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * kast.g, Ho: 0 }, buiten(...codes), "kastBekleden", {
+    vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + spleten.reduce((s, x) => s + x, 0), Ho: 0 }, buiten(...codes), "kastBekleden", {
       randen: { boven: "omslag", onder: "omslag" },
-      extra: { stukken: [{ naam: "linnen", rij, lengte }], g: kast.g, scharnieren: { lengte, aantal: rij.length - 1 } },
+      extra: { stukken: [{ naam: "linnen", rij, lengte, ...(kast.hoeken.length > 0 ? { spleten } : {}) }], g: kast.g, scharnieren },
     }),
   ];
   if (opties.binnen) {
@@ -184,7 +188,7 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
     uit.push(
       vlak("kast.binnen", "kast", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...ids), "kastBinnen", {
         zichtbaar: "open",
-        extra: { platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })), g: kast.g, scharnieren: { lengte, aantal: rij.length - 1 } },
+        extra: { platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })), g: kast.g, scharnieren },
       }),
     );
   }

@@ -749,8 +749,10 @@ export const NADEN_STUK_PER_STUK = 8;
  * rij = breedtes van de platen naast elkaar (in volgorde), lengte = lengte van de platen.
  * Looprichting evenwijdig aan de scharnieren (A11).
  */
-export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: number, omslag = 15): Uitslagdeel {
-  const b = rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * g + 2 * omslag;
+export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: number, omslag = 15, spleten?: number[]): Uitslagdeel {
+  // N3: een spleet per paar platen (een vaste hoek heeft afstand t); zonder lijst overal g
+  const sp = (i: number) => spleten?.[i] ?? g;
+  const b = rij.reduce((s, w) => s + w, 0) + rij.slice(1).reduce((s, _, i) => s + sp(i), 0) + 2 * omslag;
   const h = lengte + 2 * omslag;
   const vouwlijnen: Lijn[] = [
     { van: { x: omslag, y: 0 }, naar: { x: omslag, y: h } },
@@ -764,8 +766,8 @@ export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: 
   rij.forEach((w, i) => {
     x += w;
     if (i < rij.length - 1) {
-      hulpvouwen.push({ van: { x, y: omslag }, naar: { x, y: h - omslag } }, { van: { x: x + g, y: omslag }, naar: { x: x + g, y: h - omslag } });
-      x += g;
+      hulpvouwen.push({ van: { x, y: omslag }, naar: { x, y: h - omslag } }, { van: { x: x + sp(i), y: omslag }, naar: { x: x + sp(i), y: h - omslag } });
+      x += sp(i);
     }
   });
   return normaliseer({

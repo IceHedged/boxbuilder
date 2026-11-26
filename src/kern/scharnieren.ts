@@ -165,12 +165,14 @@ function kastParen(kast: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
   for (let i = 0; i + 1 < codes.length; i++) {
     const [a, b] = [codes[i]!, codes[i + 1]!];
     // H2.1: buitenscharnier = het linnen in één stuk over de spleet g
-    paren.push({ a, b, zijde: "buiten", breedte: g + 2 * SCHARNIER_OMSLAG, lengte: rijStuk.lengte, apart: false, vlak: kast.id, stap: kast.stap });
+    paren.push({ a, b, zijde: "buiten", breedte: (rijStuk.spleten?.[i] ?? g) + 2 * SCHARNIER_OMSLAG, lengte: rijStuk.lengte, apart: false, vlak: kast.id, stap: kast.stap });
   }
   // G5: binnenscharnier (g + 2 × 15) × (plaatlengte − 4), één per spleet van de rij
+  // N3: een vaste hoek (L-deksel O4) heeft binnen een hoekversterking van 2 × 15
   const aantal = x.scharnieren?.aantal ?? 0;
   for (let i = 0; i < aantal && i + 1 < codes.length; i++) {
-    paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte: g + 2 * SCHARNIER_OMSLAG, lengte: x.scharnieren!.lengte - 4, apart: true, vlak: kast.id, stap: kast.stap });
+    const breedte = x.scharnieren!.breedtes?.[i] ?? g + 2 * SCHARNIER_OMSLAG;
+    paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte, lengte: x.scharnieren!.lengte - 4, apart: true, vlak: kast.id, stap: kast.stap });
   }
   // chitsu B, C: kolom F – E – P2 – E – F
   if (x.stukken?.[1]) {

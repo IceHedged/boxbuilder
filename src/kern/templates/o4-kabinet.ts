@@ -1,5 +1,6 @@
-// H11.6: O4 kabinet: romp met ladevak in een kast met onderklep K0 (scharnier aan K1) en bovenklep K4
-// (scharnier aan K3); de naad ligt op de tussenbodem (C5). Sluiting met pen en lus (H13, T7).
+// H11.6: O4 kabinet: romp met ladevak in een kast met onderklep K0 (scharnier aan K1); de naad ligt op de
+// tussenbodem (C5). Sluiting met pen en lus (H13, T7). Vanaf 0.5 (N3, plan 0.5 8.2, bron img/box1.png): K3 en K4
+// zijn één L-deksel met het scharnier op de rug (K2–K3); K4 staat vast onder de voorrand van K3.
 import { bouwKast } from "../bouwstenen/kast";
 import { bouwLade, DIKTE_LUSJE } from "../bouwstenen/lade";
 import { bouwRomp } from "../bouwstenen/romp";
@@ -40,6 +41,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     g,
     K0: naad,
     K4: romp.Hr - naad - 0.5,
+    // N3: L-deksel
+    vasteK4: true,
   });
   const lade = bouwLade({ B: romp.ladevak.lengte, H: Hk, D: romp.ladevak.diepte, t, p, sl: afgeleidOf(o, "sl", 1), tf: 0, r });
   const voet = t + t + Hk + t + p;
@@ -57,7 +60,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const blokken = [
     blokTussen("K1", "K1", "kast", [-xh, 0, zAchter], [xh, t, zVoor]),
     blokTussen("K2", "K2", "kast", [-xh, t, zAchter], [xh, top, zAchter + t]),
-    blokTussen("K3", "K3", "kast", [-xh, top, zAchter], [xh, top + t, zVoor]),
+    blokTussen("K3", "K3", "deksel", [-xh, top, zAchter], [xh, top + t, zVoor]),
     blokTussen("K0", "K0", "deksel", [-xh, t, zVoor - t], [xh, t + K0.breedte, zVoor]),
     blokTussen("K4", "K4", "deksel", [-xh, top - K4.breedte, zVoor - t], [xh, top, zVoor]),
     ...rompBlokken(romp, lade, t, t, zAchter + t),
@@ -81,11 +84,14 @@ function bereken(o: Ontwerp): TemplateResultaat {
     segmenten: { bakBoven: segment },
     meldingen,
     linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
-    // Hoofdstuk 9: K0 (onderklep) sluit eerst, K4 (bovenklep) erover; de lade schuift uit
+    // Hoofdstuk 9: K0 (onderklep) sluit eerst, het L-deksel (K3 + K4) erover; de lade schuift uit.
+    // N3, KB: het deksel draait om de buitenhoek van rug en deksel tot 180° (plat achter de doos), K0 tot 90° (plat op tafel)
     scharnieren: [
       { id: "K0", blokken: ["K0"], punt: [0, t, zVoor], as: [1, 0, 0], hoek: 90 * GRAAD, volgorde: 1 },
-      { id: "K4", blokken: ["K4"], punt: [0, top, zVoor], as: [1, 0, 0], hoek: -175 * GRAAD, volgorde: 2 },
+      { id: "deksel", blokken: ["K3", "K4"], punt: [0, top + t, zAchter], as: [1, 0, 0], hoek: -180 * GRAAD, volgorde: 2 },
     ],
+    // H17.6, KB: botsingscontrole (in 3D rood bij een botsing)
+    botsing: true,
     lades: [{ id: "lade", blokken: ["LB", "LV1", "LV2", "LZ1", "LZ2"], richting: [0, 0, 1], afstand: lade.diepte * 0.75 }],
     // H13: pen aan K4, lus op K0, 12 onder de naad; de klepkant van K4 ligt 0,5 boven de naad
     sluiting: bouwSluiting({ penAan: "K4", lusOp: "K0", rand: K4.lengte, afstand: 12 + 0.5, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }),

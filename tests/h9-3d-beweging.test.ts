@@ -47,9 +47,10 @@ describe("scharnieren", () => {
     expect(kwart.E1).toBe(0);
   });
 
-  it("O4: K0 sluit eerst, K4 erover", () => {
+  // plan 0.5, N3: K4 is een deel van het L-deksel (K3 + K4)
+  it("O4: K0 sluit eerst, het L-deksel erover", () => {
     const s = berekenTemplate(nieuwOntwerpVan("o4", "nl")).scharnieren!;
-    expect(s.find((x) => x.id === "K0")!.volgorde).toBeLessThan(s.find((x) => x.id === "K4")!.volgorde);
+    expect(s.find((x) => x.id === "K0")!.volgorde).toBeLessThan(s.find((x) => x.id === "deksel")!.volgorde);
   });
 
   it("lades: O3 en O4 één, O5 één per lade", () => {
