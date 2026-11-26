@@ -5,22 +5,29 @@
   import Weergave3D from "./Weergave3D.svelte";
   import Uitslagen from "./Uitslagen.svelte";
   import Papierpaneel from "./Papierpaneel.svelte";
+  import Templatekeuze from "./Templatekeuze.svelte";
+  import Templatepaneel from "./Templatepaneel.svelte";
+  import Templateresultaat from "./Templateresultaat.svelte";
   import { staat } from "./staat.svelte";
   import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
   import type { Sleutel } from "../i18n";
   import { berekenMaten } from "../kern/maten";
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../kern/bestand";
-  import { nieuwOntwerp } from "../kern/ontwerp";
-  import { bouwBlokken } from "../drie-d/blokken";
+  import type { Ontwerp } from "../kern/ontwerp";
+  import { berekenTemplate, TEMPLATE_INFO } from "../kern/templates";
   import { berekenUitslagen } from "../kern/uitslag";
   import { berekenPapier, lagenVan } from "../kern/papier";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
-  const maten = $derived(berekenMaten(staat.ontwerp));
-  const blokken = $derived(bouwBlokken(maten));
-  const uitslagen = $derived(berekenUitslagen(maten));
-  const papier = $derived(berekenPapier(staat.ontwerp, maten));
+  // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
+  // uitslagen, papier en handleiding (de andere templates volgen in T8–T11).
+  const resultaat = $derived(berekenTemplate(staat.ontwerp));
+  const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
+  const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
+  const blokken = $derived(resultaat.blokken);
+  const uitslagen = $derived(maten ? berekenUitslagen(maten) : null);
+  const papier = $derived(maten ? berekenPapier(staat.ontwerp, maten) : []);
   // Bouwplan H2: in 3D een kleur per papiersoort.
   const GROEP: Record<string, string> = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" };
   const kleuren = $derived.by(() => {
@@ -51,7 +58,9 @@
       const tekst = await kiesEnLees(t("bestand.gefilterd"));
       if (tekst === null) return;
       const gelezen = leesOntwerp(tekst);
-      if (gelezen.ok) {
+      if (gelezen.ok && !TEMPLATE_INFO[gelezen.ontwerp.template]) {
+        staat.fout = { kop: t("bestand.fout"), regels: [t("bestand.fout.template-volgt")] };
+      } else if (gelezen.ok) {
         staat.ontwerp = gelezen.ontwerp;
         staat.fout = null;
       } else {
@@ -81,6 +90,7 @@
     try {
       const [{ maakHandleiding }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
       const ontwerp = $state.snapshot(staat.ontwerp);
+      if (!maten) return;
       const h = maakHandleiding(ontwerp, maten, papier, taal.huidig);
       const data = await maakPdf(h.paginas, ontwerp.naam);
       await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
@@ -94,9 +104,13 @@
     }
   }
 
-  function nieuw() {
-    staat.ontwerp = nieuwOntwerp(taal.huidig);
+  // Plan 0.2, 2.4: "Nieuw" opent de templatekeuze.
+  let keuzeOpen = $state(false);
+  function nieuw(o: Ontwerp) {
+    staat.ontwerp = o;
+    staat.weergave = "3d";
     staat.fout = null;
+    keuzeOpen = false;
   }
 </script>
 
@@ -106,13 +120,17 @@
     <span class="ondertitel">{t("app.ondertitel")}</span>
   </div>
   <nav>
-    <button onclick={nieuw}>{t("knop.nieuw")}</button>
+    <button onclick={() => (keuzeOpen = true)}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
-    <button onclick={pdf} disabled={pdfBezig}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
+    <button onclick={pdf} disabled={pdfBezig || !kraagdoos}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
   </nav>
   <Taalkeuze />
 </header>
+
+{#if keuzeOpen}
+  <Templatekeuze onkies={nieuw} onannuleer={() => (keuzeOpen = false)} />
+{/if}
 
 {#if staat.fout}
   <div class="fout" role="alert">
@@ -128,16 +146,22 @@
 
 <div class="werkvlak">
   <aside>
-    <Parameterpaneel {maten} />
+    {#if maten}
+      <Parameterpaneel {maten} />
+    {:else}
+      <Templatepaneel {resultaat} />
+    {/if}
   </aside>
   <main>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={staat.weergave === "3d"} class:actief={staat.weergave === "3d"}
         onclick={() => (staat.weergave = "3d")}>{t("knop.weergave3d")}</button>
+      {#if kraagdoos}
       <button role="tab" aria-selected={staat.weergave === "uitslagen"} class:actief={staat.weergave === "uitslagen"}
         onclick={() => (staat.weergave = "uitslagen")}>{t("knop.uitslagen")}</button>
       <button role="tab" aria-selected={staat.weergave === "papier"} class:actief={staat.weergave === "papier"}
         onclick={() => (staat.weergave = "papier")}>{t("knop.papier")}</button>
+      {/if}
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
@@ -145,7 +169,7 @@
         <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
           {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
         </button>
-      {:else if staat.weergave === "uitslagen"}
+      {:else if staat.weergave === "uitslagen" && uitslagen}
         <Uitslagen {uitslagen} />
       {:else}
         <Papierpaneel resultaten={papier} />
@@ -153,7 +177,11 @@
     </div>
   </main>
   <aside class="rechts">
-    <Resultaat {maten} uitslagMeldingen={uitslagen.meldingen} />
+    {#if maten && uitslagen}
+      <Resultaat {maten} uitslagMeldingen={uitslagen.meldingen} />
+    {:else}
+      <Templateresultaat {resultaat} />
+    {/if}
   </aside>
 </div>
 

@@ -51,3 +51,22 @@ test("deksel open en dicht", async ({ page }) => {
   await page.getByRole("button", { name: "Deksel open" }).click();
   await expect(page.getByRole("button", { name: "Deksel dicht" })).toBeVisible();
 });
+
+test("templatekeuze: O1 vakkenbak (plan 0.2, 2.4)", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await expect(page.getByRole("dialog", { name: "Kies een template" })).toBeVisible();
+  await page.locator('button[data-template="o1"][data-preset=""]').click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  // H11.6: O1 buiten 229 × 154 × 37; kort schot 73,5 × 33,5 (4×)
+  await expect(page.getByText("229 × 154 × 37")).toBeVisible();
+  await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("73,5 × 33,5");
+  await page.locator("#Li").fill("250");
+  await expect(page.getByRole("row", { name: /Doorlopend schot/ })).toContainText("249,5 × 33,5");
+});
+
+test("templatekeuze: O2 scharnierdoos", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="o2"]').first().click();
+  await expect(page.getByText("145,5 × 102 × 30,5")).toBeVisible();
+});
