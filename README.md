@@ -1,0 +1,39 @@
+# Boxbuilder
+
+Windows-app voor kartonnage: ontwerp een **doosje met kraag** en krijg alle karton- en papierdelen, uitslagen, aftekentekeningen en een bouwhandleiding als PDF. In het Nederlands en het Engels.
+
+De regels staan in [docs/](docs/):
+
+- [Bekleedregels kartonnage](docs/Boxbuilder%20%E2%80%93%20bekleedregels%20kartonnage.md) – elke maat en formule (H1 … H10)
+- [Techniek, omvang 0.1 en bouwplan](docs/Boxbuilder%20%E2%80%93%20techniek%2C%20omvang%200.1%20en%20bouwplan.md) – wat versie 0.1 kan en hoe het gebouwd is
+
+## Installeren
+
+Download `Boxbuilder_0.1.0_x64_en-US.msi` bij de [release v0.1.0](../../releases) en start het. De app gebruikt WebView2; dat zit al in Windows 10 en 11.
+
+## Gebruik
+
+1. **Bak (binnenmaat):** vul Li, Wi en Hi in. Het 3D-model en de kartondelen volgen direct.
+2. **Papier:** geef per papiersoort de vellen die je hebt (of laat leeg: dan noemt de app het kleinste vel per deel). Kies per laag welk papier. De app kiest kruis of band + 2 stroken en meldt "past", "krap" of "past niet" met de reden.
+3. **PDF…:** maakt de handleiding: stuklijst, bouwstappen 1–9 en per vel een aftekentekening. De taal volgt de taalkeuze van de app.
+4. **Na meten:** kraag en deksel pas snijden na meten op het werkstuk (⟲ meet na). Vul de gemeten maat in bij **Nagemeten** en maak een nieuwe PDF.
+5. **Opslaan…** bewaart het ontwerp als `.boxbuilder`-bestand.
+
+## Afwijking gevonden?
+
+Klopt een maat, tekening of stap niet bij het bouwen? Maak een issue met het sjabloon **Afwijking bij het bouwen** en voeg het `.boxbuilder`-bestand en de PDF toe.
+
+## Ontwikkelen
+
+```
+npm install
+npm test             # Vitest: rekenkern, tekeningen, PDF
+npm run test:ui      # Playwright: rooktest van het scherm
+npm run check        # svelte-check / TypeScript
+npm run tauri dev    # app starten
+npm run tauri build  # .msi bouwen
+```
+
+Werkafspraken staan in [CLAUDE.md](CLAUDE.md). CI ([build.yml](.github/workflows/build.yml)) draait de tests en bouwt een `.msi`; een tag `v*` maakt een release.
+
+Lettertype in de PDF: DejaVu Sans (vrije licentie, zie `node_modules/dejavu-fonts-ttf/LICENSE`).
