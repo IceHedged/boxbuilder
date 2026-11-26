@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
+  import { t } from "../i18n/taal.svelte";
 
   let {
     blokken,
@@ -12,8 +13,17 @@
   let houder: HTMLDivElement;
   let weergave = $state<Weergave | null>(null);
 
+  let geen3d = $state(false);
+
   onMount(() => {
-    const w = new Weergave(houder);
+    let w: Weergave;
+    try {
+      w = new Weergave(houder);
+    } catch {
+      // Geen WebGL (bijv. zonder grafische kaart): de rest van de app werkt gewoon.
+      geen3d = true;
+      return;
+    }
     weergave = w;
     return () => w.vernietig();
   });
@@ -28,9 +38,16 @@
   });
 </script>
 
-<div class="weergave" bind:this={houder} data-testid="weergave3d"></div>
+<div class="weergave" bind:this={houder} data-testid="weergave3d">
+  {#if geen3d}<p class="geen3d">{t("drie-d.geen")}</p>{/if}
+</div>
 
 <style>
+  .geen3d {
+    padding: 2rem;
+    color: #777;
+    text-align: center;
+  }
   .weergave {
     width: 100%;
     height: 100%;

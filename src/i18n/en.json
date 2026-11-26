@@ -188,5 +188,6 @@
   "handleiding.vellen": "Sheets: {vellen}",
   "handleiding.voet": "{naam} · Boxbuilder · page {n} of {totaal}",
   "handleiding.fout": "The PDF could not be made.",
-  "handleiding.pastNiet": "Not all paper types fit: the marking-out drawing is missing for {soorten}."
+  "handleiding.pastNiet": "Not all paper types fit: the marking-out drawing is missing for {soorten}.",
+  "drie-d.geen": "The 3D view is not available on this computer (no WebGL). Sizes, patterns and PDF still work."
 }

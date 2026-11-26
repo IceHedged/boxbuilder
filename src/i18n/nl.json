@@ -188,5 +188,6 @@
   "handleiding.vellen": "Vellen: {vellen}",
   "handleiding.voet": "{naam} · Boxbuilder · pagina {n} van {totaal}",
   "handleiding.fout": "De PDF kon niet worden gemaakt.",
-  "handleiding.pastNiet": "Niet alle papiersoorten passen: de aftekentekening ontbreekt voor {soorten}."
+  "handleiding.pastNiet": "Niet alle papiersoorten passen: de aftekentekening ontbreekt voor {soorten}.",
+  "drie-d.geen": "De 3D-weergave is niet beschikbaar op deze computer (geen WebGL). Maten, uitslagen en PDF werken gewoon."
 }

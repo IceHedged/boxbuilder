@@ -8,6 +8,8 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     channel: "msedge",
     locale: "nl-NL",
+    // Zoals op de CI-runner: geen grafische kaart (software-rendering).
+    launchOptions: { args: ["--disable-gpu"] },
   },
   // De gebouwde app (zoals in de .msi), niet de ontwikkelserver: die herlaadt de pagina bij de eerste keer.
   webServer: {

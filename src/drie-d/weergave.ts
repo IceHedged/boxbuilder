@@ -26,6 +26,7 @@ export class Weergave {
   /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
   private zelfBewogen = false;
   private frame = 0;
+  private weg = false;
   private eersteKeer = true;
 
   constructor(private readonly houder: HTMLElement) {
@@ -43,11 +44,12 @@ export class Weergave {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.addEventListener("start", () => (this.zelfBewogen = true));
+    this.controls.addEventListener("change", () => this.vraagTeken());
 
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
     this.waarneming.observe(houder);
     this.pasGrootteAan();
-    this.teken();
+    this.vraagTeken();
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
@@ -124,6 +126,7 @@ export class Weergave {
         );
       this.kaderIn();
     }
+    this.vraagTeken();
   }
 
   /**
@@ -152,9 +155,11 @@ export class Weergave {
 
   zetDeksel(open: boolean): void {
     this.dekselDoel = open ? 1 : 0;
+    this.vraagTeken();
   }
 
   vernietig(): void {
+    this.weg = true;
     cancelAnimationFrame(this.frame);
     this.waarneming.disconnect();
     this.controls.dispose();
@@ -180,11 +185,19 @@ export class Weergave {
     this.camera.aspect = b / h;
     this.camera.updateProjectionMatrix();
     if (!this.zelfBewogen) this.kaderIn();
+    this.vraagTeken();
+  }
+
+  /** Alleen tekenen als er iets verandert (zuinig, en snel genoeg zonder grafische kaart). */
+  private vraagTeken(): void {
+    if (this.frame === 0 && !this.weg) this.frame = requestAnimationFrame(this.teken);
   }
 
   private teken = (): void => {
-    this.frame = requestAnimationFrame(this.teken);
+    this.frame = 0;
+    let bezig = false;
     if (this.dekselOpen !== this.dekselDoel) {
+      bezig = true;
       const stap = 0.05;
       this.dekselOpen =
         this.dekselDoel > this.dekselOpen
@@ -193,7 +206,9 @@ export class Weergave {
       this.zetDekselStand();
       if (!this.zelfBewogen) this.kaderIn();
     }
-    this.controls.update();
+    // met demping blijft de camera nog even uitlopen; update() meldt dat
+    if (this.controls.update()) bezig = true;
     this.renderer.render(this.scene, this.camera);
+    if (bezig) this.vraagTeken();
   };
 }
