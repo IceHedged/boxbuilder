@@ -16,3 +16,10 @@ export function segmentNaam(id: string): string {
   if (laag) return vul(t("bt.laag"), { i: laag[1]! });
   return t(`segment.${id}` as Sleutel);
 }
+
+/** Naam van een parameter; per template mag een parameter een eigen naam hebben (param.<template>.<naam>). */
+export function paramNaam(template: string, naam: string): string {
+  const eigen = `param.${template}.${naam}`;
+  const tekst = t(eigen as Sleutel);
+  return tekst !== eigen ? tekst : t(`param.${naam}` as Sleutel);
+}

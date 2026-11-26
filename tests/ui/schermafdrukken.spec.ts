@@ -70,3 +70,16 @@ test("bakkentoren D1 met 5 lagen half open", async ({ page }) => {
   await page.waitForTimeout(400);
   await page.screenshot({ path: "docs/0.4/bakkentoren-d1-half-open.png" });
 });
+
+// Plan 0.4, opdracht na X6: paneel Deellijn met D3, in docs/0.4/.
+test("paneel Deellijn met D3", async ({ page }) => {
+  await nieuw(page, "d3");
+  const paneel = page.getByTestId("deellijn");
+  await paneel.scrollIntoViewIfNeeded();
+  await paneel.getByRole("slider", { name: "Open" }).fill("45");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "docs/0.4/deellijn-d3.png" });
+  await paneel.locator("#dl-hk").fill("106");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "docs/0.4/deellijn-d3-botsing.png" });
+});

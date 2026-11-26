@@ -31,7 +31,10 @@ export type StapId =
   | "scharnierMaken"
   | "bakkenVerlijmen"
   | "helftBinnen"
-  | "dekselBouwen";
+  | "dekselBouwen"
+  // H18: nieuwe templates
+  | "kubusBouwen"
+  | "kraagPlaatsen";
 
 export interface TemplateStap {
   nummer: number;
@@ -64,6 +67,8 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   chitsuC: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
   // H17.5: helft A → helft B → buiten bekleden → scharnier → bakken → verlijmen per laag → binnen → sluiting of deksel
   bakkentoren: ["karton", "helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakBinnen", "bakkenVerlijmen", "helftBinnen", "sluiting", "dekselBouwen", "drogen"],
+  // H18.2: bak en deksel → buiten bekleden → scharnier → binnen → kraag
+  d3: ["karton", "kubusBouwen", "bakBekleden", "scharnierMaken", "bakBinnen", "kraagPlaatsen", "drogen"],
 };
 
 const CODES: Partial<Record<StapId, string[]>> = {
@@ -87,10 +92,12 @@ const CODES: Partial<Record<StapId, string[]>> = {
   // H17.5: bakkentoren
   helftBouwen: ["WL", "WK", "DD"],
   helftBekleden: ["WL", "WK", "DD"],
-  scharnierMaken: ["WL", "WK"],
+  scharnierMaken: ["WL", "WK", "BZL", "DZL", "BZR", "DZR"],
   bakkenVerlijmen: ["A", "B", "C"],
   helftBinnen: ["WL", "WK", "DD"],
   dekselBouwen: ["F", "G", "H"],
+  kubusBouwen: ["A", "T", "BV", "DV", "BZL", "BZR", "DZL", "DZR"],
+  kraagPlaatsen: ["KV", "KZ"],
 };
 
 export function templateStappen(r: TemplateResultaat): TemplateStap[] {

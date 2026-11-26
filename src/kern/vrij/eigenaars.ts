@@ -87,4 +87,5 @@ export const EIGENAARS: Record<string, Eigenaarsregel[]> = {
   chitsuC: [m(["P2"], "x", "W"), m(["P1"], "x", "W", false), m(["P1", "P2", "P3"], "z", "H"), m(["S1", "S2"], "y", "T")],
   // Plan 0.4: vrij boetseren heeft (nog) geen eigenaars voor de nieuwe templates; elke wijziging is een uitzondering
   bakkentoren: [],
+  d3: [],
 };

@@ -17,7 +17,7 @@ export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
 
 // Plan 0.2, 2.2: templates in 0.2.
 // Plan 0.4: bakkentoren (H17).
-export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren"] as const;
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC", "bakkentoren", "d3"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 // H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
@@ -33,6 +33,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   chitsuC: ["W", "H", "T"],
   // H17.2: H of hb volgt uit de schakelaar (K2); keuzes (bovenkant, scharnierhoek, helft per laag) zijn 0/1
   bakkentoren: ["Ab", "Db", "n"],
+  // H18.2: karton buitenmaat; a, b, hk en de scharnierkant komen uit het paneel "Deellijn" (H19.2)
+  d3: ["L", "W", "H"],
 };
 
 // H12, plan 0.2 2.2: vakindeling van één segment.

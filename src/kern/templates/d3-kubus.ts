@@ -1,0 +1,116 @@
+// H18.2: D3 diagonale kubus. Bak met schuine voor- en achterwand; het deksel is de rest van de kubus.
+// Deellijn in het vooraanzicht van (0, a) naar (L, b); scharnier op de buitenribbe aan de kant van a (links)
+// of b (rechts). Kraag binnen in de bak, dikte t + 2p. Assen: x = L, y omhoog, z = W (−z = achter).
+import { karton, plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
+import { controleerDeellijn, deelPlaat, hoekVan, naadVan, NAAD } from "../deellijn";
+import { waarde, type Ontwerp } from "../ontwerp";
+import { rechthoekPoly, type P2 } from "../polygoon";
+import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
+import { afgeleidOf, dikten, metCode, voegSamen } from "./gemeen";
+import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+
+const OPEN = 120;
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  const { t, p } = dikten(o);
+  const L = waarde(o, "L");
+  const W = waarde(o, "W");
+  const H = waarde(o, "H");
+  const j = afgeleidOf(o, "j", NAAD);
+  // H18.2: a = r, b = H − r (r = 14); de gebruiker verschuift a en b in het paneel "Deellijn" (H19.2)
+  const a = afgeleidOf(o, "a", 14);
+  const b = afgeleidOf(o, "b", H - 14);
+  const rechts = (o.parameters.scharnier?.waarde ?? 0) === 1;
+  // M3: hk = bovenkant van de kraag vanaf de onderkant; standaard b − 2
+  const hk = afgeleidOf(o, "hk", (rechts ? a : b) - 2);
+  const meldingen: TemplateMelding[] = [];
+  const x0 = -L / 2;
+  const z0 = -W / 2;
+
+  // H19.2: DL1, DL2
+  meldingen.push(...controleerDeellijn([0, a], [L, b], [{ plaats: a, lengte: H }, { plaats: b, lengte: H }]));
+  // M3, DL3: de kraag mag niet hoger dan het laagste punt van het deksel aan de kant tegenover de scharnier
+  const hkMax = Math.floor((rechts ? a : b) + j / 2 + 1e-9);
+  if (hk > hkMax) meldingen.push({ code: "kraag-te-hoog", waarden: { max: hkMax } });
+
+  // H18.2: voor- en achterwand L × H, gedeeld langs de deellijn (H19.3, naad j)
+  const wand = deelPlaat(rechthoekPoly(0, 0, L, H), [0, a], [L, b], j);
+  const naarX = (pts: P2[]): P2[] => pts.map(([u, y]) => [u + x0, y]);
+  const delen: Plaat[] = [];
+  const blokken: Blok3D[] = [];
+  const deksel: string[] = [];
+  const voeg = (b: Blok3D, inDeksel: boolean) => {
+    blokken.push(b);
+    if (inDeksel) deksel.push(b.id);
+  };
+  // H1: bodem en top binnen de wanden
+  const A = plaat("A", L - 2 * t, W - 2 * t, "overig");
+  const T = plaat("T", L - 2 * t, W - 2 * t, "overig");
+  delen.push(A, T);
+  voeg(blokTussen("A", "A", "bak", [x0 + t, 0, z0 + t], [-x0 - t, t, -z0 - t]), false);
+  voeg(blokTussen("T", "T", "deksel", [x0 + t, H - t, z0 + t], [-x0 - t, H, -z0 - t]), true);
+  for (const [deel, code, inDeksel] of [
+    [wand.rechts, "BV", false],
+    [wand.links, "DV", true],
+  ] as const) {
+    if (deel.length === 0) continue;
+    delen.push(polygoonPlaat(code, deel, "overig", 2));
+    voeg({ ...prismaBlok(`${code}1`, code, inDeksel ? "deksel" : "bak", 2, naarX(deel), -z0 - t, -z0) }, inDeksel);
+    voeg({ ...prismaBlok(`${code}2`, code, inDeksel ? "deksel" : "bak", 2, naarX(deel), z0, z0 + t) }, inDeksel);
+  }
+  // M4: zijwanden horizontaal gedeeld op de hoogte van de deellijn aan de buitenkant, elk deel j/2 terug
+  const zijden: [string, number, number, number, boolean][] = [
+    ["BZL", x0, 0, a - j / 2, false],
+    ["DZL", x0, a + j / 2, H, true],
+    ["BZR", -x0 - t, 0, b - j / 2, false],
+    ["DZR", -x0 - t, b + j / 2, H, true],
+  ];
+  for (const [code, x, y0, y1, inDeksel] of zijden) {
+    if (y1 - y0 <= 0) continue;
+    delen.push(plaat(code, W - 2 * t, y1 - y0, "overig"));
+    voeg(blokTussen(code, code, inDeksel ? "deksel" : "bak", [x, y0, z0 + t], [x + t, y1, -z0 - t]), inDeksel);
+  }
+  // M3: kraag binnen in de bak, dikte kt = t + 2p, delen hk − t − p hoog, naar beneden op 0,5
+  const kt = t + 2 * p;
+  const kh = hk - t - p;
+  const KV = karton(L - 2 * t - 2 * p, kh, "in", 2);
+  const KZ = karton(W - 2 * t - 2 * p - 2 * kt, kh, "in", 2);
+  delen.push(metCode("KV", KV), metCode("KZ", KZ));
+  const kx = -x0 - t - p;
+  const kz = -z0 - t - p;
+  voeg(blokTussen("KV1", "KV", "kraag", [-kx, t + p, kz - kt], [kx, hk, kz]), false);
+  voeg(blokTussen("KV2", "KV", "kraag", [-kx, t + p, -kz], [kx, hk, -kz + kt]), false);
+  voeg(blokTussen("KZ1", "KZ", "kraag", [-kx, t + p, -kz + kt], [-kx + kt, hk, kz - kt]), false);
+  voeg(blokTussen("KZ2", "KZ", "kraag", [kx - kt, t + p, -kz + kt], [kx, hk, kz - kt]), false);
+
+  // H18.2: scharnier op de buitenribbe aan de lage kant (a), as langs z; rechts: aan de kant van b
+  const scharnieren = [
+    rechts
+      ? { id: "deksel", blokken: deksel, punt: [-x0, b, 0] as [number, number, number], as: [0, 0, -1] as [number, number, number], hoek: (OPEN * Math.PI) / 180, volgorde: 1 }
+      : { id: "deksel", blokken: deksel, punt: [x0, a, 0] as [number, number, number], as: [0, 0, 1] as [number, number, number], hoek: (OPEN * Math.PI) / 180, volgorde: 1 },
+  ];
+
+  return {
+    template: "d3",
+    karton: voegSamen(delen),
+    bekleding: [],
+    blokken,
+    buitenmaat: { lengte: L, breedte: W, hoogte: H },
+    afgeleid: { a, b, hk, hkMax, hoek: hoekVan([0, a], [L, b]), naad: naadVan([0, a], [L, b]) },
+    segmenten: {},
+    meldingen,
+    scharnieren,
+    botsing: true,
+  };
+}
+
+export const D3: TemplateInfo = {
+  id: "d3",
+  // H18.2: L = W = H = 114 (karton buiten), r = 14
+  invoer: { L: 114, W: 114, H: 114 },
+  // H19.2: a, b en hk staan in het paneel "Deellijn"
+  afgeleid: [],
+  segmenten: {},
+  presets: [],
+  bereken,
+};

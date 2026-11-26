@@ -199,3 +199,30 @@ test("bakkentoren (X4): n van 5 naar 6 (totale hoogte vast) → hb 24,5; per laa
   await paneel.locator("#hb").fill("30");
   await expect(paneel.locator("#H")).toHaveValue("191");
 });
+
+test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen naar het midden → vastgeklikt op H/2", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="d3"][data-preset=""]').click();
+  const paneel = page.getByTestId("deellijn");
+  await expect(paneel.getByTestId("dl-hoek")).toHaveText("37°");
+  await expect(paneel.getByTestId("dl-naad")).toHaveText("142,8 mm");
+  await expect(paneel).toContainText("vrij tot 120°");
+  // DL-b: kraag 106 → botsing; bij 30° open zijn kraag en deksel rood; voorstel 100 (DL3)
+  await paneel.locator("#dl-hk").fill("106");
+  await expect(paneel).toContainText("Maak de kraag maximaal 100 mm hoog");
+  await paneel.getByRole("slider", { name: "Open" }).fill("30");
+  await expect(page.getByTestId("weergave3d")).toHaveAttribute("data-rood", /DZR/);
+  // b slepen naar ongeveer het midden (57 + 2) → vastklikken op 57
+  await paneel.locator("#dl-hk").fill("50");
+  const b = paneel.locator('circle[data-punt="b"]');
+  const svg = paneel.locator("svg");
+  const doos = (await svg.boundingBox())!;
+  const p = (await b.boundingBox())!;
+  const schaal = doos.width / 272; // viewBox 240 + 2 × 16
+  const doelY = doos.y + (16 + (114 - 59) * (240 / 114)) * schaal;
+  await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(p.x + p.width / 2, doelY, { steps: 6 });
+  await page.mouse.up();
+  await expect(paneel.locator("#dl-b")).toHaveValue("57");
+});

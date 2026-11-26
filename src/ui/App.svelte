@@ -8,6 +8,7 @@
   import Templatekeuze from "./Templatekeuze.svelte";
   import Templatepaneel from "./Templatepaneel.svelte";
   import Bakkentorenpaneel from "./Bakkentorenpaneel.svelte";
+  import Deellijnpaneel from "./Deellijnpaneel.svelte";
   import { botsingVan, rodeDelen } from "../kern/botsing";
   import { scharnierHoeken } from "../kern/ruimte";
   import Templateresultaat from "./Templateresultaat.svelte";
@@ -327,6 +328,9 @@
         <Bakkentorenpaneel {resultaat} {botsing} />
       {:else}
         <Templatepaneel {resultaat} />
+      {/if}
+      {#if ["d3", "d2", "bakkentoren"].includes(staat.ontwerp.template)}
+        <Deellijnpaneel {resultaat} {botsing} open={openStand} onopen={(v) => (openStand = v)} />
       {/if}
       <Onderdelenlijst {resultaat} />
       {#if staat.segment && resultaat.segmenten[staat.segment]}

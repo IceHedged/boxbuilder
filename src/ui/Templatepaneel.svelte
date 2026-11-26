@@ -1,6 +1,7 @@
 <script lang="ts">
   // Plan 0.2, 2.3: parameters van een template: invoer (bron "gebruiker") en afgeleid (vast te zetten, B2).
   import Getalveld from "./Getalveld.svelte";
+  import { paramNaam } from "./namen";
   import { staat } from "./staat.svelte";
   import { t } from "../i18n/taal.svelte";
   import type { Sleutel } from "../i18n";
@@ -50,7 +51,7 @@
   <section>
     <h2>{t("paneel.maten")}</h2>
     {#each Object.keys(info.invoer) as naam (naam)}
-      <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} waarde={o.parameters[naam]?.waarde}
+      <Getalveld id={naam} label={paramNaam(o.template, naam)} waarde={o.parameters[naam]?.waarde}
         uit={naam === "T" && extraVol} onwijzig={(w) => zet(naam, w)} />
     {/each}
     {#each info.extra ?? [] as naam (naam)}
@@ -62,7 +63,7 @@
     <section>
       <h2>{t("paneel.afgeleid")}</h2>
       {#each info.afgeleid as naam (naam)}
-        <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} waarde={resultaat.afgeleid[naam]} uit={!isVast(naam)}
+        <Getalveld id={naam} label={paramNaam(o.template, naam)} waarde={resultaat.afgeleid[naam]} uit={!isVast(naam)}
           onwijzig={(w) => zetAfgeleid(naam, w)} />
         <label class="vink">
           <input type="checkbox" checked={isVast(naam)} onchange={(e) => zetAfgeleid(naam, undefined, e.currentTarget.checked)} />
