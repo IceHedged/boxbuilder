@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Boxbuilder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "dev.boxbuilder.app",
   "build": {
     "beforeDevCommand": "npm run dev",

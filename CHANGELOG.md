@@ -1,6 +1,6 @@
 # Wijzigingen
 
-## 0.1.1 – nog niet uitgebracht (na de atelierproef, U7)
+## 0.1.1 – 26 november 2026
 
 Eenvoudige potloodtekening (zie [update 0.1.1](docs/Boxbuilder%20%E2%80%93%20update%200.1.1%20potloodtekening.md), regels R1–R8 in H6):
 
@@ -12,6 +12,8 @@ Eenvoudige potloodtekening (zie [update 0.1.1](docs/Boxbuilder%20%E2%80%93%20upd
 - Gedeelde snee: delen met rechte randen liggen tegen elkaar; het controleblok noemt de snee (R6, R8).
 - Geen afvalvlak en geen rasterlijnen over het vel (R7).
 - Voorbeeld 112 × 72 × 66 op vellen 297 × 210: [docs/0.1.1](docs/0.1.1/).
+
+U7: de tekeningen zijn op het oog goedgekeurd; een atelierproef met alleen de nieuwe tekening is niet gedaan.
 
 ## 0.1.0 – 26 november 2026
 
