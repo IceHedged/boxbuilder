@@ -76,6 +76,20 @@
     </fieldset>
   </section>
 
+  {#if keuze("bovenkant") === 1}
+    <!-- plan 0.5, 8.4: dekselhoogte hd (afgeleid 0,45 × H, vast te zetten) en speling sd -->
+    <section data-testid="bt-deksel">
+      <h2>{t("bt.dekselKop")}</h2>
+      <Getalveld id="bt-hd" label={t("bt.hd")} waarde={resultaat.afgeleid.hd} uit={o.parameters.hd?.status !== "vastgezet"} onwijzig={(w) => zet("hd", w)} />
+      <label class="vink">
+        <input type="checkbox" checked={o.parameters.hd?.status === "vastgezet"}
+          onchange={(e) => (e.currentTarget.checked ? zet("hd", resultaat.afgeleid.hd) : delete o.parameters.hd)} />
+        {t("param.vast")}
+      </label>
+      <Getalveld id="bt-sd" label={t("bt.sd")} waarde={resultaat.afgeleid.sd} groter={false} onwijzig={(w) => zet("sd", w)} />
+    </section>
+  {/if}
+
   <section>
     <h2>{t("bt.lagenKop")}</h2>
     <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
@@ -122,6 +136,14 @@
 </div>
 
 <style>
+  .vink {
+    font-size: 0.8rem;
+    color: #555;
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    justify-content: flex-end;
+  }
   .paneel {
     display: flex;
     flex-direction: column;

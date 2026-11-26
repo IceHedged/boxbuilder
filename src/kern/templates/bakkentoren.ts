@@ -139,14 +139,18 @@ function bereken(o: Ontwerp): TemplateResultaat {
     if (helft === "B") inB.push(...delen.map((b) => b.id));
   }
 
-  // H17.3: deksel (D5): dekselbak binnen (Sx + 1,5) × (Sy + 1,5), hd = 0,45 H naar beneden op 1
+  // H17.3: deksel (D5): dekselbak binnen (Sx + sd) × (Sy + sd), sd standaard 1,5; hd = 0,45 H naar beneden op 1,
+  // vast te zetten (plan 0.5, 8.4); grens hd ≤ H, waarschuwing bij hd < 15
   const afgeleid: Record<string, number> = { Sx, Sy, hb, H };
   const dekselIds: string[] = [];
   let buitenmaat = { lengte: Sx, breedte: Sy, hoogte: H };
   if (!dak) {
-    const hd = Math.floor(0.45 * H + 1e-9);
-    const deksel = bouwBak(Sx + 1.5, Sy + 1.5, hd, t, p);
+    const hd = Math.min(H, afgeleidOf(o, "hd", Math.floor(0.45 * H + 1e-9)));
+    const sd = o.parameters.sd?.waarde ?? 1.5;
+    if (hd < 15) meldingen.push({ code: "deksel-te-laag", waarden: { hd } });
+    const deksel = bouwBak(Sx + sd, Sy + sd, hd, t, p);
     afgeleid.hd = hd;
+    afgeleid.sd = sd;
     karton.push(metCode("F", deksel.A), metCode("G", deksel.B), metCode("H", deksel.C));
     // het deksel ligt omgekeerd op de toren: bovenkant van de bodem op H + t
     const dek = bakBlokken(deksel, t, 0, 0, "deksel").map((b) => ({
@@ -195,7 +199,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     );
   }
   if (!dak && dekselIds.length) {
-    const deksel = bouwBak(Sx + 1.5, Sy + 1.5, afgeleid.hd!, t, p);
+    const deksel = bouwBak(Sx + afgeleid.sd!, Sy + afgeleid.sd!, afgeleid.hd!, t, p);
     const ids = ["KA", "KB1", "KB2", "KC1", "KC2"];
     bekleding.push(
       { ...bakBuiten(deksel, { id: "deksel.buiten", stap: "dekselBouwen" }), blokken: buiten(...ids) },

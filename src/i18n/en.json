@@ -684,5 +684,11 @@
   "vlak.binnenbak.buiten": "Inner tray outside",
   "vlak.buitenbak.buiten": "Outer tray outside",
   "vlak.binnenbak.binnen": "Inner tray inside",
-  "vlak.buitenbak.binnen": "Outer tray inside"
+  "vlak.buitenbak.binnen": "Outer tray inside",
+  "schakelaar.deksel": "Has lid",
+  "param.o1.hd": "Lid height hd",
+  "bt.dekselKop": "Lid",
+  "bt.hd": "Lid height hd",
+  "bt.sd": "Lid clearance sd",
+  "melding.deksel-te-laag": "Lid lower than 15 mm (hd = {hd})."
 }

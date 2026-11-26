@@ -76,10 +76,23 @@
     {#each maten as v (v.naam)}{@render veld(v)}{/each}
   </section>
 
-  {#if info.afgeleid.length > 0}
+  {#if (info.schakelaars ?? []).length > 0}
+    <!-- plan 0.5, 8.3: schakelaars (bijv. O1 "Heeft deksel") -->
+    <section data-testid="schakelaars">
+      {#each info.schakelaars ?? [] as naam (naam)}
+        <label class="schakelaar">
+          <input type="checkbox" checked={(o.parameters[naam]?.waarde ?? 0) === 1} onchange={(e) => zet(naam, e.currentTarget.checked ? 1 : 0)} />
+          {t(`schakelaar.${naam}` as Sleutel)}
+        </label>
+      {/each}
+    </section>
+  {/if}
+
+  {#if info.afgeleid.some((n) => resultaat.afgeleid[n] !== undefined)}
     <section>
       <h2>{t("paneel.afgeleid")}</h2>
-      {#each info.afgeleid as naam (naam)}
+      <!-- alleen de afgeleide maten die de template nu heeft (O1: hd alleen met deksel) -->
+      {#each info.afgeleid.filter((n) => resultaat.afgeleid[n] !== undefined) as naam (naam)}
         <Getalveld id={naam} label={paramNaam(o.template, naam)} waarde={resultaat.afgeleid[naam]} uit={!isVast(naam)}
           onwijzig={(w) => zetAfgeleid(naam, w)} />
         <label class="vink">
@@ -114,6 +127,12 @@
     letter-spacing: 0.04em;
     color: #6b6358;
     margin: 0 0 0.2rem;
+  }
+  .schakelaar {
+    font-size: 0.85rem;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
   }
   .vink {
     font-size: 0.8rem;

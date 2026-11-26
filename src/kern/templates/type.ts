@@ -85,6 +85,8 @@ export interface Preset {
 }
 
 export interface TemplateInfo {
+  /** Plan 0.5, 8.3: schakelaars (parameter 0/1), bijv. O1 "Heeft deksel". */
+  schakelaars?: string[];
   id: TemplateId;
   /** H11.6: invoer (bron "gebruiker") met de standaardwaarde. */
   invoer: Record<string, number>;

@@ -63,7 +63,8 @@ const BEKLEEDSTAPPEN: ReadonlySet<StapId> = new Set(["bakBekleden", "bakBinnen",
 
 /** Vaste stappenreeks per template (plan 0.2, hoofdstuk 9). */
 const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
-  o1: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schottenBekleden", "schottenPlaatsen", "drogen"],
+  // plan 0.5, 8.3: met deksel een stap "Deksel bouwen" (alleen als er een deksel is)
+  o1: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "dekselBouwen", "schottenBekleden", "schottenPlaatsen", "drogen"],
   o2: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kastBekleden", "kastBinnen", "bakOpKast", "schottenBekleden", "schottenPlaatsen", "drogen"],
   // H11.6 (O3a): binnenbak en buitenbak → kast → bakken op K1 en K3
   o3a: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kastBekleden", "bakOpKast", "drogen"],

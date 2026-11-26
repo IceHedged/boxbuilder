@@ -684,5 +684,11 @@
   "vlak.binnenbak.buiten": "Binnenbak buiten",
   "vlak.buitenbak.buiten": "Buitenbak buiten",
   "vlak.binnenbak.binnen": "Binnenbak binnen",
-  "vlak.buitenbak.binnen": "Buitenbak binnen"
+  "vlak.buitenbak.binnen": "Buitenbak binnen",
+  "schakelaar.deksel": "Heeft deksel",
+  "param.o1.hd": "Hoogte deksel hd",
+  "bt.dekselKop": "Deksel",
+  "bt.hd": "Dekselhoogte hd",
+  "bt.sd": "Speling deksel sd",
+  "melding.deksel-te-laag": "Deksel lager dan 15 mm (hd = {hd})."
 }
