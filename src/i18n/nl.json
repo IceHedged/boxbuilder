@@ -628,5 +628,15 @@
   "handleiding.hoek": "hoek {hoek}° ter controle",
   "handleiding.laag": "Laag {i}: helft {helft}, onderkant op {z} mm",
   "handleiding.deellijn": "Deellijn: {maten}",
-  "handleiding.diagonaal": "De diagonaal loopt van de scharnierhoek naar de open hoek, door de buitenhoeken. De schuine zijde van elke driehoek ligt 0,5 mm terug: samen een naad van 1 mm."
+  "handleiding.diagonaal": "De diagonaal loopt van de scharnierhoek naar de open hoek, door de buitenhoeken. De schuine zijde van elke driehoek ligt 0,5 mm terug: samen een naad van 1 mm.",
+  "paneel.aantal": "Aantal",
+  "eenheid.mm": "mm",
+  "eenheid.lades": "lades",
+  "eenheid.bakken": "bakken",
+  "eenheid.stuks": "stuks",
+  "eenheid.vakken": "vakken",
+  "eenheid.zijden": "zijden",
+  "eenheid.graden": "°",
+  "veld.minder": "Eén minder",
+  "veld.meer": "Eén meer"
 }

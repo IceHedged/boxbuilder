@@ -7,6 +7,7 @@
   import type { Sleutel } from "../i18n";
   import { standaardInstellingen } from "../kern/ontwerp";
   import { templateInfo, type TemplateResultaat } from "../kern/templates";
+  import { isAantal, veldSoort } from "../kern/velden";
 
   let { resultaat }: { resultaat: TemplateResultaat } = $props();
 
@@ -23,6 +24,10 @@
     if (waarde === undefined) delete o.parameters[naam];
     else zet(naam, waarde);
   }
+  // H22: aantallen in een eigen groep "Aantal", boven de maten
+  const invoerNamen = $derived([...Object.keys(info.invoer).map((naam) => ({ naam, extra: false })), ...(info.extra ?? []).map((naam) => ({ naam, extra: true }))]);
+  const aantallen = $derived(invoerNamen.filter((v) => isAantal(o.template, v.naam)));
+  const maten = $derived(invoerNamen.filter((v) => !isAantal(o.template, v.naam)));
   const extraVol = $derived((info.extra ?? []).length > 0 && (info.extra ?? []).every((n) => o.parameters[n] !== undefined));
 
   // B2: hs hoort bij het segment; de andere afgeleide parameters bij het ontwerp.
@@ -48,15 +53,27 @@
 </script>
 
 <div class="paneel">
+  {#snippet veld(v: { naam: string; extra: boolean })}
+    {@const soort = veldSoort(o.template, v.naam)}
+    {#if v.extra}
+      <Getalveld id={v.naam} label={t(`param.${v.naam}` as Sleutel)} leegMag soort={soort.soort} eenheid={soort.eenheid}
+        min={soort.soort === "aantal" ? 1 : 0} groter={soort.soort !== "aantal"} waarde={o.parameters[v.naam]?.waarde} onwijzig={(w) => zetExtra(v.naam, w)} />
+    {:else}
+      <Getalveld id={v.naam} label={paramNaam(o.template, v.naam)} waarde={o.parameters[v.naam]?.waarde} soort={soort.soort} eenheid={soort.eenheid}
+        min={soort.soort === "aantal" ? 1 : 0} groter={soort.soort !== "aantal"} uit={v.naam === "T" && extraVol} onwijzig={(w) => zet(v.naam, w)} />
+    {/if}
+  {/snippet}
+
+  {#if aantallen.length > 0}
+    <section data-testid="groep-aantal">
+      <h2>{t("paneel.aantal")}</h2>
+      {#each aantallen as v (v.naam)}{@render veld(v)}{/each}
+    </section>
+  {/if}
+
   <section>
     <h2>{t("paneel.maten")}</h2>
-    {#each Object.keys(info.invoer) as naam (naam)}
-      <Getalveld id={naam} label={paramNaam(o.template, naam)} waarde={o.parameters[naam]?.waarde}
-        uit={naam === "T" && extraVol} onwijzig={(w) => zet(naam, w)} />
-    {/each}
-    {#each info.extra ?? [] as naam (naam)}
-      <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} leegMag waarde={o.parameters[naam]?.waarde} onwijzig={(w) => zetExtra(naam, w)} />
-    {/each}
+    {#each maten as v (v.naam)}{@render veld(v)}{/each}
   </section>
 
   {#if info.afgeleid.length > 0}

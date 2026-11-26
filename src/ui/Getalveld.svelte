@@ -1,7 +1,10 @@
 <script lang="ts">
-  // Invoerveld voor een maat in mm. Accepteert komma en punt als decimaalteken.
+  // Invoerveld voor een maat in mm, een aantal of een hoek (H22). Accepteert komma en punt als decimaalteken.
+  // Een aantal: alleen hele getallen, knoppen − / +, eenheid als woord (nooit "mm").
   import { taal } from "../i18n/taal.svelte";
   import { getal } from "../i18n";
+  import { t } from "../i18n/taal.svelte";
+  import type { Eenheid, VeldSoort } from "../kern/velden";
 
   interface Props {
     label: string;
@@ -12,11 +15,19 @@
     leegMag?: boolean;
     uit?: boolean;
     id: string;
+    /** H22: maat (standaard), aantal of hoek. */
+    soort?: VeldSoort;
+    eenheid?: Eenheid;
+    /** Grootste toegestane waarde (aantal). */
+    max?: number;
     onwijzig: (waarde: number | undefined) => void;
   }
 
-  let { label, waarde, min = 0, groter = true, leegMag = false, uit = false, id, onwijzig }: Props =
+  let { label, waarde, min = 0, groter = true, leegMag = false, uit = false, id, soort = "maat", eenheid, max, onwijzig }: Props =
     $props();
+
+  const isAantal = $derived(soort === "aantal");
+  const eenheidTekst = $derived(eenheid ? t(`eenheid.${eenheid}`) : soort === "hoek" ? "°" : "mm");
 
   const opmaak = (w: number | undefined) => (w === undefined ? "" : getal(taal.huidig, w));
 
@@ -42,18 +53,18 @@
       return;
     }
     const n = Number(schoon);
-    const geldig = Number.isFinite(n) && (groter ? n > min : n >= min);
+    // H22: een aantal is een heel getal
+    const geldig = Number.isFinite(n) && (groter ? n > min : n >= min) && (!isAantal || Number.isInteger(n)) && (max === undefined || n <= max);
     fout = !geldig;
     if (geldig) onwijzig(n);
   }
 </script>
 
-<label class="veld" class:fout for={id}>
-  <span>{label}</span>
+{#snippet invoer()}
   <input
     {id}
     type="text"
-    inputmode="decimal"
+    inputmode={isAantal ? "numeric" : "decimal"}
     autocomplete="off"
     disabled={uit}
     value={tekst}
@@ -65,8 +76,23 @@
     }}
     oninput={(e) => verwerk(e.currentTarget.value)}
   />
-  <span class="eenheid">mm</span>
-</label>
+{/snippet}
+
+<div class="veld" class:fout class:aantal={isAantal} data-soort={soort}>
+  <label for={id}>{label}</label>
+  {#if isAantal}
+    <span class="stapper">
+      <button type="button" title={t("veld.minder")} disabled={uit || waarde === undefined || (groter ? waarde - 1 <= min : waarde - 1 < min)}
+        onclick={() => waarde !== undefined && onwijzig(waarde - 1)}>−</button>
+      {@render invoer()}
+      <button type="button" title={t("veld.meer")} disabled={uit || waarde === undefined || (max !== undefined && waarde + 1 > max)}
+        onclick={() => waarde !== undefined && onwijzig(waarde + 1)}>+</button>
+    </span>
+  {:else}
+    {@render invoer()}
+  {/if}
+  <span class="eenheid">{eenheidTekst}</span>
+</div>
 
 <style>
   .veld {
@@ -91,6 +117,26 @@
   .fout input {
     border-color: #c0392b;
     background: #fdf0ee;
+  }
+  .veld.aantal {
+    grid-template-columns: 1fr 7.5rem 3.2rem;
+  }
+  .stapper {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr 1.6rem;
+    gap: 0.15rem;
+  }
+  .stapper input {
+    min-width: 0;
+    text-align: center;
+  }
+  .stapper button {
+    font: inherit;
+    padding: 0;
+    border: 1px solid #cfc8ba;
+    border-radius: 3px;
+    background: #f7f4ee;
+    cursor: pointer;
   }
   .eenheid {
     color: #999;

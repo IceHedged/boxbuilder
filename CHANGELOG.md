@@ -5,6 +5,7 @@
 Volgens [plan 0.5](docs/Boxbuilder%20%E2%80%93%20plan%200.5%20handleidingen%2C%20penseel%2C%20scharnieren%20en%20templates.md), stappen Y0–Y14.
 
 - Y0: regeldocument aangevuld: H20 handleiding (HL1–HL10, stappenbibliotheek), H21 scharnieren tonen (SZ1–SZ6), H22 aantal-velden, palet en penseel (H16.6, PS1–PS7), pen, lus en lusje in 3D (H13, SG1–SG7), lades bewerken (H12.8, LD1–LD5), O3a clamshell en O3b clamshell met lade, O4 L-deksel, O1 met deksel, bakkentoren met deksel (hd, sd), chitsu als één familie (H11.7, CH1–CH7), hoekmarge hm = 1,5 × t + 0,5 (H2.1), D7 herbouw (H18.5), veelhoekbak (H18.6, VH1–VH9); besluiten N1–N10 in H10. Verschillen in plan 0.5 besloten zoals voorgesteld: Q1 (6 korte schotten, niet 9), Q2 (snijoverzicht O5: × 9 voor voor/achter/front), Q3 (chitsu B blijft 0,5 : 0,5; foto wijkt af, na te meten). Uitgewerkt zonder testwaarde in het plan: Q4 (O3a rekent met de kartonmaat van de binnenbak), Q5 (testwaarden veelhoekbak zijn exacte maten; de stuklijst rondt af volgens H1.1).
+- Y1: aantal-velden (H22, N9): `Getalveld` heeft een soort (maat, aantal, hoek); een aantal is een heel getal met knoppen − / + en een eenheid als woord (lades, bakken, stuks), nooit "mm". Aantallen staan in een eigen groep "Aantal" boven de maten (O5, D2, bakkentoren, chitsu aantal × dikte). Playwright: geen aantal-veld met "mm" in alle templates.
 
 ## 0.4.0 – 26 november 2026
 

@@ -46,11 +46,15 @@
 </script>
 
 <div class="paneel" data-testid="bakkentoren">
+  <!-- H22: het aantal bakken staat in de groep "Aantal", boven de maten (plan 0.5, 8.4) -->
+  <section data-testid="groep-aantal">
+    <h2>{t("paneel.aantal")}</h2>
+    <Getalveld id="n" label={t("bt.lagen")} soort="aantal" eenheid="bakken" min={2} groter={false} max={12} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
+  </section>
   <section>
     <h2>{t("bt.maten")}</h2>
     <Getalveld id="Ab" label={t("param.Ab")} waarde={o.parameters.Ab?.waarde} onwijzig={(w) => zet("Ab", w)} />
     <Getalveld id="Db" label={t("param.Db")} waarde={o.parameters.Db?.waarde} onwijzig={(w) => zet("Db", w)} />
-    <Getalveld id="n" label={t("bt.lagen")} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
 
     <fieldset>
       <legend>{t("bt.gelijk")}</legend>
