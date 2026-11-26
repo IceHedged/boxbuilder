@@ -715,7 +715,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | D4 | Chitsu B: stofklep F naar boven op 0,5. Chitsu C: kopklep F1 naar beneden op 0,5, F2 vult aan. O5-lades hebben een frontplaat tf = t. | H11.5, H11.7 |
 | – | Bouwplan 0.1 "Na 0.1" vervalt; plan 0.2 is het bouwplan voor 0.2. | – |
 
-**Open punten bij T7 (voorstel, te bevestigen):**
+**Open punten bij T7 (bevestigd 26 nov 2026):**
 
 | # | Punt | Voorstel (zo gebouwd) |
 | --- | --- | --- |
@@ -733,9 +733,9 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | F4 | Toewijzen per vlak in de lijst, met een sjabloon (één klik) en met een penseel in 3D. | H16.4 |
 | F5 | Een uitzondering verandert de bekleding niet stil: kruis en band rekenen met de grootste maat van het vlak, met een melding. | H15.6 |
 | G1 | Een uitzondering heet in de stuklijst zoals het blok in 3D (B2, H1, P3, V1). ES1 wordt daarom "B2 121 × 68" (plan 0.3 noemde B1; de voorwand heet in 3D B2). | H14 |
-| G2 | Open punten van plan 0.3, hoofdstuk 8, zoals voorgesteld: omvattende maat bij kruis en band (F5); één toewijzing voor alle lades van O5; linnen op banen van 1000 × 700. Plan 0.3 (4.2) noemt lade.buiten niet: standaard Sierpapier (voorstel). | H15, H16 |
+| G2 | Open punten van plan 0.3, hoofdstuk 8, zoals voorgesteld: omvattende maat bij kruis en band (F5); één toewijzing voor alle lades van O5; linnen op banen van 1000 × 700. Plan 0.3 (4.2) noemt lade.buiten niet: standaard Sierpapier (bevestigd). | H15, H16 |
 
-**Open punten bij W3–W8 (voorstel, te bevestigen):** plan 0.3 laat deze punten open; zo is het gebouwd.
+**Open punten bij W3–W8 (bevestigd 26 nov 2026):** plan 0.3 liet deze punten open; zo is het gebouwd en zo blijft het.
 
 | # | Punt | Voorstel (zo gebouwd) |
 | --- | --- | --- |

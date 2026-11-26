@@ -15,7 +15,7 @@ Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bek
 - W8: handleiding per template: elk vlak staat in de bekleedstap van zijn bouwsteen (H15.4: bak buiten → binnen → schotten; kast buiten → sluiting → kast binnen; dekselbak vóór het vastlijmen; lade buiten → binnen → front), met papiernaam, kleurstip en methode; een bekleedstap zonder vlak vervalt (O3: de kast binnen is verborgen). De titelpagina heeft een stuklijst per papiersoort (oppervlak, vellen, vlakken) in plaats van de linnenlijst; eigen maten met icoon en parametrische maat (E4).
 - W9: versie 0.3.0. De atelierproeven (O2 met papier 1 / 2 / 3 en linnen; O3 met lade en ander frontpapier; één doos met een uitzondering) zijn nog niet gedaan.
 
-Open punten om te bevestigen (H10): G3 binnenbekleding van de dekselbak (O3), G4 romp met de opening van het ladevak (alleen strook rondom), G5 binnenscharnieren bij het linnen van de kast, G6 korpus van O5, G7 hoogte van de strook bij een uitzondering, G8 zichtbaarheid "nooit". Ook E1–E3 van 0.2 staan nog open.
+Na de release bevestigd (H10): G3 binnenbekleding van de dekselbak (O3), G4 romp met de opening van het ladevak (alleen strook rondom), G5 binnenscharnieren bij het linnen van de kast, G6 korpus van O5, G7 hoogte van de strook bij een uitzondering, G8 zichtbaarheid "nooit", lade buiten standaard Sierpapier, en E1–E3 van 0.2.
 
 ## 0.2.0 – 26 november 2026
 
