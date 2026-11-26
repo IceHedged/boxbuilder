@@ -282,3 +282,28 @@ describe("H8.5 nieuwe templates (19–30)", () => {
     expect(viaVrij).toEqual(viaPaneel);
   });
 });
+
+describe("H8.1: het log in 3D", () => {
+  it("vlak, verplaatst, dikte, toegevoegd en verwijderd", async () => {
+    const { blokkenMetLog } = await import("../src/kern/vrij/log");
+    const blokken = berekenTemplate(kraagdoos()).blokken;
+    const nieuw = { code: "schot", lengte: 70, breedte: 2, dikte: 50, positie: { x: 0, y: 4, z: 0 }, rotatie: { x: 0, y: 0, z: 0 }, status: "vrij" as const };
+    const uit = blokkenMetLog(blokken, [
+      vlak("B2", "rechts", "x", 5),
+      verplaatst("E1", "x", 6),
+      { ...vlak("A", "", "y", 0), soort: "dikte", dikte: 3 },
+      { ...vlak("s1", "", "x", 0), soort: "toegevoegd", nieuw },
+      { ...vlak("F", "", "x", 0), soort: "verwijderd" },
+    ]);
+    const maat = (id: string, i: number) => {
+      const b = uit.find((x) => x.id === id)!;
+      return b.max[i]! - b.min[i]!;
+    };
+    expect(maat("B2", 0)).toBe(121);
+    expect(uit.find((b) => b.id === "E1")!.min[0]).toBe(blokken.find((b) => b.id === "E1")!.min[0] + 6);
+    expect(maat("A", 1)).toBe(3);
+    expect(uit.find((b) => b.id === "s1")).toBeDefined();
+    expect(uit.find((b) => b.id === "F")).toBeUndefined();
+    expect(blokken.find((b) => b.id === "B2")!.max[0] - blokken.find((b) => b.id === "B2")!.min[0]).toBe(116);
+  });
+});
