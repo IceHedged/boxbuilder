@@ -8,7 +8,20 @@
     blokken,
     kleuren = {},
     dekselOpen,
-  }: { blokken: Blok3D[]; kleuren?: Record<string, string>; dekselOpen: boolean } = $props();
+    bovenaanzicht = false,
+    kader = "",
+    onkies,
+    onsleep,
+  }: {
+    blokken: Blok3D[];
+    kleuren?: Record<string, string>;
+    dekselOpen: boolean;
+    bovenaanzicht?: boolean;
+    /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
+    kader?: string;
+    onkies?: (b: Blok3D) => void;
+    onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
+  } = $props();
 
   let houder: HTMLDivElement;
   let weergave = $state<Weergave | null>(null);
@@ -35,6 +48,24 @@
 
   $effect(() => {
     weergave?.zetDeksel(dekselOpen);
+  });
+
+  $effect(() => {
+    weergave?.zetBovenaanzicht(bovenaanzicht);
+  });
+
+  let vorigKader = "";
+  $effect(() => {
+    if (!weergave || kader === vorigKader) return;
+    const eerste = vorigKader === "";
+    vorigKader = kader;
+    if (!eerste) weergave.herkader();
+  });
+
+  $effect(() => {
+    if (!weergave) return;
+    weergave.onKies = onkies;
+    weergave.onSleep = onsleep;
   });
 </script>
 

@@ -100,6 +100,9 @@ export interface Instellingen {
   o: number;
   f: number;
   binnenbodem: Binnenbodem;
+  /** C3, H12: kleinste vakzijde (standaard 20) en grootste verhouding (standaard 4). */
+  vmin: number;
+  vmax: number;
 }
 
 /**
@@ -214,6 +217,8 @@ export const standaardInstellingen: Instellingen = {
   o: 15,
   f: 12,
   binnenbodem: "karton",
+  vmin: 20,
+  vmax: 4,
 };
 
 // H1: standaard u = 15, s = 0,5 (template "doosje met kraag").

@@ -6,6 +6,9 @@ import type { Schotindeling } from "./schotten";
 
 export type VakMaten = Schotindeling & { ts: number };
 
+/** Diepe kopie van gewone gegevens (werkt ook met objecten van de UI). */
+const kloon = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
 /** C3: kleinste vakzijde en grootste verhouding (instellingen). */
 export interface Vakregels {
   vmin: number;
@@ -110,7 +113,7 @@ export interface Variant {
   vakindeling: Vakindeling;
   maten: VakMaten;
   /** Onderschrift: "rijen 3 + 3" (richting lengte) of "kolommen 2 + 1" (richting breedte). */
-  label: { soort: "rijen" | "kolommen"; aantallen: number[] };
+  label: { soort: "rijen" | "kolommen"; aantallen: number[]; dubbel: boolean };
   /** V5: vakken op dezelfde plaats (na spiegelen) geven dezelfde sleutel. */
   sleutel: string;
   /** V6: kleiner = regelmatiger. */
@@ -227,7 +230,11 @@ export function varianten(n: number, netto: Rechthoek, ts: number, regels: Vakre
     geldig.push({
       vakindeling: vi,
       maten: m,
-      label: { soort: vi.richting === "lengte" ? "rijen" : "kolommen", aantallen: vi.rijen.map((r) => r.vakken.length) },
+      label: {
+        soort: vi.richting === "lengte" ? "rijen" : "kolommen",
+        aantallen: vi.rijen.map((r) => r.vakken.length),
+        dubbel: vi.rijen.some((r) => r.vakken.some((v) => v.aandeel === 2)),
+      },
       sleutel,
       score: k.score,
       vector: k.vector,
@@ -272,7 +279,7 @@ export type Bewerking =
 
 /** H12.3, punt 5 en 6: een bewerking geeft een nieuwe vakindeling (het origineel blijft gelijk). */
 export function bewerk(vi: Vakindeling, op: Bewerking): Vakindeling {
-  const n: Vakindeling = structuredClone(vi);
+  const n: Vakindeling = kloon(vi);
   switch (op.soort) {
     case "vak-erbij":
       n.rijen[op.rij]?.vakken.push({ aandeel: 1 });
@@ -390,7 +397,7 @@ export function verschuifSchot(
     begrensd = true;
   }
   d = Math.round(d * 10) / 10 || 0;
-  const n: Vakindeling = structuredClone(vi);
+  const n: Vakindeling = kloon(vi);
   if (greep.soort === "vak") {
     const vakken = n.rijen[greep.rij]!.vakken;
     vakken[greep.na]!.vastMm = s1 + d;
@@ -404,7 +411,7 @@ export function verschuifSchot(
 
 /** SL7: dubbelklik op een schot: de twee buren weer gelijk en afgeleid. */
 export function herstelSchot(vi: Vakindeling, greep: Schotgreep): Vakindeling {
-  const n: Vakindeling = structuredClone(vi);
+  const n: Vakindeling = kloon(vi);
   const [a, b] =
     greep.soort === "vak"
       ? [n.rijen[greep.rij]!.vakken[greep.na]!, n.rijen[greep.rij]!.vakken[greep.na + 1]!]
@@ -424,4 +431,33 @@ export function kanKruis(vi: Vakindeling, netto: Rechthoek, ts: number): boolean
   const m = vakMaten(vi, netto, ts);
   const eerste = m.rijen[0]?.vakken ?? [];
   return m.rijen.every((r) => r.vakken.length === eerste.length && r.vakken.every((v, i) => Math.abs(v - eerste[i]!) < 1e-6));
+}
+
+/**
+ * H12.5: schot slepen zoals in het diagram en in 3D. SL8: bij methode "kruis" schuift een
+ * doorlopend kort schot in alle rijen tegelijk (de inkepingen schuiven mee).
+ */
+export function sleepSchot(
+  vi: Vakindeling,
+  netto: Rechthoek,
+  ts: number,
+  regels: Vakregels,
+  greep: Schotgreep,
+  delta: number,
+  fijn = false,
+): Sleepresultaat {
+  if (vi.methode !== "kruis" || greep.soort !== "vak") return verschuifSchot(vi, netto, ts, regels, greep, delta, fijn);
+  // eerst de kleinste toegestane verschuiving over alle rijen bepalen, dan die in elke rij toepassen
+  let d = delta;
+  let begrensd = false;
+  for (let rij = 0; rij < vi.rijen.length; rij++) {
+    const r = verschuifSchot(vi, netto, ts, regels, { soort: "vak", rij, na: greep.na }, d, fijn);
+    if (Math.abs(r.verschuiving) < Math.abs(d)) d = r.verschuiving;
+    begrensd ||= r.begrensd;
+  }
+  let n = vi;
+  for (let rij = 0; rij < vi.rijen.length; rij++) {
+    n = verschuifSchot(n, netto, ts, regels, { soort: "vak", rij, na: greep.na }, d, fijn).vakindeling;
+  }
+  return { vakindeling: n, verschuiving: d, begrensd };
 }

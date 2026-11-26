@@ -70,3 +70,59 @@ test("templatekeuze: O2 scharnierdoos", async ({ page }) => {
   await page.locator('button[data-template="o2"]').first().click();
   await expect(page.getByText("145,5 × 102 × 30,5")).toBeVisible();
 });
+
+// Plan 0.2 T5: paneel "Vakken" (H12.3) en schotten slepen (H12.5).
+async function o1(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="o1"][data-preset=""]').click();
+  await expect(page.getByTestId("vakkenpaneel")).toBeVisible();
+}
+
+test("vakken: getal typen → varianten; klik → stuklijst en 3D veranderen", async ({ page }) => {
+  await o1(page);
+  await page.locator("#aantal-vakken").fill("4");
+  // H12.3 punt 2: na 150 ms varianten, zonder knop; "Huidig" is de eerste kaart
+  await expect(page.locator(".variant").first()).toContainText("Huidig");
+  await expect(page.locator(".variant")).not.toHaveCount(1);
+  await page.locator('.variant[data-variant="rijen 2 + 2"]').click();
+  // 2 + 2: 1 lang schot, 2 korte schotten
+  await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("2×");
+});
+
+test("vakken: + en − per rij", async ({ page }) => {
+  await o1(page);
+  await page.locator('[data-actie="vak-erbij-0"]').click();
+  await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("5×");
+  await page.locator('[data-actie="vak-weg-1"]').click();
+  await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("4×");
+});
+
+test("vakken: slepen verandert twee vakken en zet ze vast (SL2, SL6)", async ({ page }) => {
+  await o1(page);
+  const schot = page.locator("rect.schot").first();
+  await schot.scrollIntoViewIfNeeded();
+  const b = (await schot.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 20, b.y + b.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const teksten = await page.locator(".diagram text").allTextContents();
+  expect(teksten[0]).toContain("🔒");
+  expect(teksten[1]).toContain("🔒");
+  expect(teksten[2]).not.toContain("🔒");
+  expect(teksten[0]).not.toContain("73 × 73,5");
+  // de andere rij blijft gelijk
+  expect(teksten[3]).toContain("73 × 73,5");
+});
+
+test("vakken: ongeldige bewerking → melding, ontwerp gelijk (H12.3 punt 7)", async ({ page }) => {
+  await o1(page);
+  const voor = await page.getByRole("row", { name: /Kort schot/ }).textContent();
+  // rij 1 is 73,6 mm diep: vanaf 10 vakken is elk vak smaller dan 1 : 4 (V4)
+  for (let i = 0; i < 8; i++) await page.locator('[data-actie="vak-erbij-0"]').click();
+  await expect(page.locator(".vakken .fout[role=alert]")).toContainText("Gaat niet");
+  const na = await page.getByRole("row", { name: /Kort schot/ }).textContent();
+  expect(na).not.toBe(voor); // eerdere geldige stappen gingen wel door
+  const aantal = await page.locator(".rij .getal").first().textContent();
+  expect(Number(aantal)).toBeLessThan(11);
+});

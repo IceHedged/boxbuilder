@@ -1,0 +1,47 @@
+// Plan 0.2, opdracht na T5: schermafdrukken van het paneel "Vakken" in docs/0.2/.
+// Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken), anders overgeslagen.
+import { expect, test } from "@playwright/test";
+
+test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
+test.use({ viewport: { width: 1400, height: 900 } });
+
+async function nieuw(page: import("@playwright/test").Page, template: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator(`button[data-template="${template}"][data-preset=""]`).click();
+}
+
+async function typ(page: import("@playwright/test").Page, n: number) {
+  await page.locator("#aantal-vakken").fill(String(n));
+  await page.waitForTimeout(400);
+}
+
+test("n = 6 op O1", async ({ page }) => {
+  await nieuw(page, "o1");
+  await typ(page, 6);
+  await expect(page.locator(".variant")).toHaveCount(8);
+  await page.screenshot({ path: "docs/0.2/vakken-o1-n6.png" });
+});
+
+test("n = 3 op O2", async ({ page }) => {
+  await nieuw(page, "o2");
+  await page.locator('[data-segment="bak"]').click();
+  await typ(page, 3);
+  await page.locator(".variant").nth(1).click();
+  await page.screenshot({ path: "docs/0.2/vakken-o2-n3.png" });
+});
+
+test("een gesleept schot", async ({ page }) => {
+  await nieuw(page, "o1");
+  const schot = page.locator("rect.schot").first();
+  await schot.scrollIntoViewIfNeeded();
+  const b = (await schot.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 25, b.y + b.height / 2, { steps: 5 });
+  await page.screenshot({ path: "docs/0.2/vakken-o1-slepen.png" });
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Bovenaanzicht" }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "docs/0.2/vakken-o1-gesleept-bovenaanzicht.png" });
+});

@@ -16,7 +16,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   return {
     template: "o1",
     karton: [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C), ...schotten.lang, ...schotten.kort],
-    blokken: [...bakBlokken(bak, t), ...schotBlokken(segment, t)],
+    blokken: [...bakBlokken(bak, t, 0, 0, "bak", "bak"), ...schotBlokken(segment, t, "bak")],
     buitenmaat: bak.karton,
     afgeleid: { hs: segment.hs },
     segmenten: { bak: segment },

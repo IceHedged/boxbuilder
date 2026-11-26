@@ -28,6 +28,14 @@ export class Weergave {
   private frame = 0;
   private weg = false;
   private eersteKeer = true;
+  // H12.3, H12.5: segment kiezen door te klikken; schot slepen in het bovenaanzicht (SL9).
+  private readonly raycaster = new THREE.Raycaster();
+  private blokPerId = new Map<string, Blok3D>();
+  private boven = false;
+  private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
+  private klik: { blok: Blok3D; x: number; y: number } | null = null;
+  onKies?: (b: Blok3D) => void;
+  onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
 
   constructor(private readonly houder: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -46,6 +54,11 @@ export class Weergave {
     this.controls.addEventListener("start", () => (this.zelfBewogen = true));
     this.controls.addEventListener("change", () => this.vraagTeken());
 
+    const doek = this.renderer.domElement;
+    doek.addEventListener("pointerdown", this.neer);
+    doek.addEventListener("pointermove", this.beweeg);
+    doek.addEventListener("pointerup", this.op);
+
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
     this.waarneming.observe(houder);
     this.pasGrootteAan();
@@ -53,7 +66,17 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
+  private laatste: { blokken: Blok3D[]; kleuren: Record<string, string> } = { blokken: [], kleuren: {} };
+
+  /** Camera opnieuw om het model zetten (bijv. na een andere template). */
+  herkader(): void {
+    this.eersteKeer = true;
+    this.zelfBewogen = false;
+    this.toon(this.laatste.blokken, this.laatste.kleuren);
+  }
+
   toon(blokken: Blok3D[], kleuren: Record<string, string> = {}): void {
+    this.laatste = { blokken, kleuren };
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -67,6 +90,7 @@ export class Weergave {
       }
     }
     this.model.add(this.deksel);
+    this.blokPerId = new Map(blokken.map((b) => [b.id, b]));
 
     const dekselBlokken = blokken.filter((b) => b.groep === "deksel");
     const dekselOm = dekselBlokken.length > 0 ? omhulling(dekselBlokken) : null;
@@ -153,6 +177,95 @@ export class Weergave {
     return f * f * (3 - 2 * f);
   }
 
+  /** SL9: camera loodrecht boven het segment; draaien uit, deksel verborgen. */
+  zetBovenaanzicht(aan: boolean): void {
+    this.boven = aan;
+    this.controls.enableRotate = !aan;
+    this.deksel.visible = !aan;
+    if (aan) {
+      const midden = this.kader.midden.clone();
+      const vfov = THREE.MathUtils.degToRad(this.camera.fov);
+      const afstand = (this.kader.straal * 1.1) / Math.sin(vfov / 2);
+      this.controls.target.copy(midden);
+      // klein beetje +z zodat de rugkant (−z) boven in beeld staat
+      this.camera.position.set(midden.x, midden.y + afstand, midden.z + 0.001);
+      this.controls.update();
+    } else {
+      this.zelfBewogen = false;
+      this.kaderIn();
+    }
+    this.vraagTeken();
+  }
+
+  private straalVan(e: PointerEvent): void {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+  }
+
+  private treffer(e: PointerEvent): Blok3D | null {
+    this.straalVan(e);
+    for (const i of this.raycaster.intersectObjects(this.model.children, true)) {
+      if (!i.object.visible || !(i.object instanceof THREE.Mesh)) continue;
+      let o: THREE.Object3D | null = i.object;
+      while (o && !this.blokPerId.has(o.name)) o = o.parent;
+      if (o) return this.blokPerId.get(o.name)!;
+    }
+    return null;
+  }
+
+  /** Snijpunt van de muisstraal met het vlak y = hoogte (wereldmaat in mm). */
+  private punt(e: PointerEvent, hoogte: number): THREE.Vector3 | null {
+    this.straalVan(e);
+    return this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -hoogte), new THREE.Vector3());
+  }
+
+  /** De as waarlangs een schot schuift: zijn dunste richting (x of z). */
+  private static as(b: Blok3D): 0 | 2 {
+    return b.max[0] - b.min[0] < b.max[2] - b.min[2] ? 0 : 2;
+  }
+
+  private neer = (e: PointerEvent): void => {
+    const b = this.treffer(e);
+    if (!b) return;
+    if (this.boven && b.greep) {
+      const as = Weergave.as(b);
+      const p = this.punt(e, b.max[1]);
+      if (!p) return;
+      this.sleep = { blok: b, as, start: as === 0 ? p.x : p.z, y: b.max[1] };
+      this.controls.enabled = false;
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    } else {
+      this.klik = { blok: b, x: e.clientX, y: e.clientY };
+    }
+  };
+
+  private beweeg = (e: PointerEvent): void => {
+    if (this.sleep) {
+      const p = this.punt(e, this.sleep.y);
+      if (p) this.onSleep?.(this.sleep.blok, (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start, false, e.altKey);
+      return;
+    }
+    // SL1: de cursor verandert boven een schot
+    if (this.boven) {
+      const b = this.treffer(e);
+      this.renderer.domElement.style.cursor = b?.greep ? (Weergave.as(b) === 0 ? "ew-resize" : "ns-resize") : "";
+    }
+  };
+
+  private op = (e: PointerEvent): void => {
+    if (this.sleep) {
+      const p = this.punt(e, this.sleep.y);
+      const delta = p ? (this.sleep.as === 0 ? p.x : p.z) - this.sleep.start : 0;
+      this.onSleep?.(this.sleep.blok, delta, true, e.altKey);
+      this.sleep = null;
+      this.controls.enabled = true;
+      return;
+    }
+    if (this.klik && Math.hypot(e.clientX - this.klik.x, e.clientY - this.klik.y) < 4) this.onKies?.(this.klik.blok);
+    this.klik = null;
+  };
+
   zetDeksel(open: boolean): void {
     this.dekselDoel = open ? 1 : 0;
     this.vraagTeken();
@@ -163,6 +276,10 @@ export class Weergave {
     cancelAnimationFrame(this.frame);
     this.waarneming.disconnect();
     this.controls.dispose();
+    const doek = this.renderer.domElement;
+    doek.removeEventListener("pointerdown", this.neer);
+    doek.removeEventListener("pointermove", this.beweeg);
+    doek.removeEventListener("pointerup", this.op);
     this.toon([]);
     this.renderer.dispose();
     this.renderer.domElement.remove();

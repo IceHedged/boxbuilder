@@ -27,7 +27,7 @@ describe("H12.2 generator", () => {
   it("V6: n = 6 op O1 (225 × 150) geeft 8 varianten; de eerste is 3 + 3", () => {
     const v = varianten(6, O1, ts, regels);
     expect(v).toHaveLength(8);
-    expect(v[0]!.label).toEqual({ soort: "rijen", aantallen: [3, 3] });
+    expect(v[0]!.label).toEqual({ soort: "rijen", aantallen: [3, 3], dubbel: false });
     expect(v[0]!.vakindeling.richting).toBe("lengte");
   });
 
@@ -187,5 +187,17 @@ describe("H12.6 methode kruis", () => {
     const r = berekenTemplate(o);
     expect(r.meldingen.map((m) => m.code)).toContain("kruis-niet-regelmatig");
     expect(r.karton.filter((d) => d.code === "SK").reduce((s, d) => s + d.aantal, 0)).toBe(3);
+  });
+});
+
+describe("H12.5 SL8: slepen bij kruis", () => {
+  it("een kort schot schuift in alle rijen; het raster blijft regelmatig", async () => {
+    const { sleepSchot } = await import("../src/kern/bouwstenen/vakindeling");
+    const vi = { ...gelijkeIndeling("lengte", [3, 3]), methode: "kruis" as const };
+    const r = sleepSchot(vi, O1, ts, regels, { soort: "vak", rij: 0, na: 1 }, 7);
+    expect(r.verschuiving).toBe(7);
+    expect(kanKruis(r.vakindeling, O1, ts)).toBe(true);
+    const m = vakMaten(r.vakindeling, O1, ts);
+    expect(m.rijen[1]!.vakken[1]).toBeCloseTo(m.rijen[0]!.vakken[1]!);
   });
 });

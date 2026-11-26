@@ -1,4 +1,6 @@
 // Delen als blokken in de ruimte, voor 3D en de isometrische tekeningen (zonder Three.js, zonder DOM).
+import type { Schotgreep } from "./bouwstenen/vakindeling";
+
 // Assen: x = lengte, y = omhoog, z = breedte (−z = rugkant). Oorsprong: midden onder de doos. Alle maten in mm.
 
 export type Vec3 = [number, number, number];
@@ -13,6 +15,10 @@ export interface Blok3D {
   materiaal: "karton" | "papier";
   min: Vec3;
   max: Vec3;
+  /** H12.3: klik op dit blok kiest dit segment. */
+  segment?: string;
+  /** H12.5, SL9: dit blok is een schot dat je in het bovenaanzicht kunt slepen. */
+  greep?: Schotgreep;
 }
 
 /** Blok uit midden en maat. */

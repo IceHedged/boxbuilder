@@ -8,6 +8,11 @@
   import Templatekeuze from "./Templatekeuze.svelte";
   import Templatepaneel from "./Templatepaneel.svelte";
   import Templateresultaat from "./Templateresultaat.svelte";
+  import Vakkenpaneel from "./Vakkenpaneel.svelte";
+  import Onderdelenlijst from "./Onderdelenlijst.svelte";
+  import type { Blok3D } from "../drie-d/blokken";
+  import { sleepSchot } from "../kern/bouwstenen/vakindeling";
+  import { standaardInstellingen, type Vakindeling } from "../kern/ontwerp";
   import { staat } from "./staat.svelte";
   import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
@@ -104,10 +109,34 @@
     }
   }
 
+  // H12.3: klik in 3D op een segment opent het paneel "Vakken".
+  function kies3d(b: Blok3D) {
+    if (b.segment) staat.segment = b.segment;
+  }
+  // H12.5, SL9: schot slepen in 3D (alleen in het bovenaanzicht); zelfde rekenregel als in het diagram.
+  let sleepStart: Vakindeling | null = null;
+  function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
+    const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
+    if (!seg || !b.greep || !b.segment) return;
+    sleepStart ??= $state.snapshot(seg.vakindeling) as Vakindeling;
+    const regels = {
+      vmin: staat.ontwerp.instellingen.vmin ?? standaardInstellingen.vmin,
+      vmax: staat.ontwerp.instellingen.vmax ?? standaardInstellingen.vmax,
+    };
+    const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, regels, b.greep, delta, fijn);
+    staat.ontwerp.segmenten ??= {};
+    staat.ontwerp.segmenten[b.segment] = { ...(staat.ontwerp.segmenten[b.segment] ?? {}), vakindeling: r.vakindeling };
+    staat.segment = b.segment;
+    if (klaar) sleepStart = null;
+  }
+
   // Plan 0.2, 2.4: "Nieuw" opent de templatekeuze.
   let keuzeOpen = $state(false);
   function nieuw(o: Ontwerp) {
     staat.ontwerp = o;
+    // H12.3 punt 1: bij O1 is het segment direct gekozen
+    staat.segment = o.template === "o1" ? "bak" : null;
+    staat.bovenaanzicht = false;
     staat.weergave = "3d";
     staat.fout = null;
     keuzeOpen = false;
@@ -145,11 +174,15 @@
 {/if}
 
 <div class="werkvlak">
-  <aside>
+  <aside class:breed={!kraagdoos}>
     {#if maten}
       <Parameterpaneel {maten} />
     {:else}
       <Templatepaneel {resultaat} />
+      <Onderdelenlijst {resultaat} />
+      {#if staat.segment && resultaat.segmenten[staat.segment]}
+        <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
+      {/if}
     {/if}
   </aside>
   <main>
@@ -165,10 +198,18 @@
     </div>
     <div class="vlak">
       {#if staat.weergave === "3d"}
-        <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} />
+        <Weergave3D {blokken} {kleuren} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
+          kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d} onsleep={sleep3d} />
+        {#if Object.keys(resultaat.segmenten).length > 0}
+          <button class="boven" onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)}>
+            {staat.bovenaanzicht ? t("knop.vrijAanzicht") : t("knop.bovenaanzicht")}
+          </button>
+        {/if}
+        {#if blokken.some((b) => b.groep === "deksel")}
         <button class="deksel" onclick={() => (staat.dekselOpen = !staat.dekselOpen)}>
           {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
         </button>
+        {/if}
       {:else if staat.weergave === "uitslagen" && uitslagen}
         <Uitslagen {uitslagen} />
       {:else}
@@ -293,5 +334,13 @@
     position: absolute;
     right: 1rem;
     bottom: 1rem;
+  }
+  .boven {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+  .werkvlak:has(aside.breed) {
+    grid-template-columns: 22rem 1fr 20rem;
   }
 </style>

@@ -32,8 +32,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("K1", "K1", "kast", [-xHalf, 0, zAchter], [xHalf, t, zVoor]),
     blokTussen("K2", "K2", "kast", [-xHalf, t, zAchter], [xHalf, hoog, zAchter + t]),
     blokTussen("K3", "K3", "deksel", [-xHalf, hoog, zAchter], [xHalf, hoog + t, zVoor]),
-    ...verschuif(bakBlokken(bak, t), [0, t, 0]),
-    ...schotBlokken(segment, t),
+    ...verschuif(bakBlokken(bak, t, 0, 0, "bak", "bak"), [0, t, 0]),
+    ...schotBlokken(segment, t, "bak"),
   ];
 
   return {
