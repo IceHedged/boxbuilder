@@ -138,6 +138,30 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
   return pagina(uit, naam);
 }
 
+/**
+ * X11 (plan 0.4): extra regels in een stap. H17.5: bakken verlijmen per laag, onder naar boven, met de helft
+ * en de hoogte van de onderkant. H19.4: de deellijn met de maten van beide eindpunten ("a 14 – b 100"), de
+ * hoek klein erbij ter controle.
+ */
+export function extraRegels(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten): string[] {
+  const g = tk.g;
+  const a = r.afgeleid;
+  const hoek = (h: number | undefined) => (h === undefined ? "" : ` (${tk.t("handleiding.hoek", { hoek: g(Math.round(h * 10) / 10) })})`);
+  if (stap.id === "bakkenVerlijmen" && r.lagen) {
+    return r.lagen.map((l) => tk.t("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(Math.round(l.y0 * 10) / 10) }));
+  }
+  if (stap.id === "kubusBouwen" && a.a !== undefined && a.b !== undefined) {
+    return [tk.t("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }) + hoek(a.hoek)];
+  }
+  if (stap.id === "deurenBouwen" && a.S !== undefined) {
+    return [tk.t("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` })];
+  }
+  if (stap.id === "helftBouwen" && r.template === "bakkentoren") {
+    return [tk.t("handleiding.diagonaal")];
+  }
+  return [];
+}
+
 export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2, bekleding: Record<string, VlakPapier> = {}): string {
   const g = tk.g;
   const uit: string[] = [];
@@ -173,6 +197,12 @@ export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk:
   if (stap.meetNa) {
     uit.push(tekst(MARGE, y + 2, `⟲ ${tk.t("tstap.ladePassen.meetNa")}`, 3, `fill="${MEETNA}"`));
     y += 7;
+  }
+  // X11, H17.5, H19.4: bakken per laag (onder naar boven) en de deellijn als maten van de eindpunten
+  for (const regel of extraRegels(stap, r, tk)) {
+    const b = alinea(MARGE, y + 1, regel, 110, 3);
+    uit.push(b.svg);
+    y = b.y + 1;
   }
   if (stap.sluiting && r.sluiting) {
     // H13, S8: volgorde van de sluiting

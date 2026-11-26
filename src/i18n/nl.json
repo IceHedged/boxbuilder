@@ -624,5 +624,9 @@
   "papier.rol": "Rol",
   "papier.rolBreedte": "Rolbreedte",
   "stuklijst.rol": "rol {b} mm: {cm} cm",
-  "melding.methode-stuk-uitzondering": "Methode veranderd naar stuk per stuk door een uitzondering op {deel}."
+  "melding.methode-stuk-uitzondering": "Methode veranderd naar stuk per stuk door een uitzondering op {deel}.",
+  "handleiding.hoek": "hoek {hoek}° ter controle",
+  "handleiding.laag": "Laag {i}: helft {helft}, onderkant op {z} mm",
+  "handleiding.deellijn": "Deellijn: {maten}",
+  "handleiding.diagonaal": "De diagonaal loopt van de scharnierhoek naar de open hoek, door de buitenhoeken. De schuine zijde van elke driehoek ligt 0,5 mm terug: samen een naad van 1 mm."
 }
