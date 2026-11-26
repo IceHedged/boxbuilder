@@ -424,5 +424,6 @@
   "afteken.grijsbordDikte": "grijsbord {dikte} mm",
   "melding.deel-verwijderd": "{deel} is verwijderd. Controleer of de doos zonder dit deel nog sluit en stevig is.",
   "melding.bekleding-grootste-maat": "Bekleding volgt de grootste maat van {deel}. Controleer na het bouwen.",
-  "methode.kast": "platen op linnen"
+  "methode.kast": "platen op linnen",
+  "melding.scharnier-niet-linnen": "De binnenscharnieren horen van linnen te zijn (H2.1). Kies voor de kast buiten een papiersoort van linnen."
 }

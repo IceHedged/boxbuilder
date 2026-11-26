@@ -313,26 +313,49 @@ export function berekenPapiersoort(
   lagen: { laag: LaagId; instelling: Bekledingslaag }[],
   maten: Maten,
 ): PapierResultaat {
+  return berekenMetOpties(
+    papier,
+    lagen.map(({ laag, instelling }) => ({
+      laag,
+      opties: optiesVoorLaag(laag, maten, {
+        methode: instelling.methode,
+        ...(instelling.o !== undefined ? { o: instelling.o } : {}),
+        ...(instelling.f !== undefined ? { f: instelling.f } : {}),
+      }),
+      binnen: BINNENLAGEN.includes(laag),
+      buiten: laag === "buiten-bak" || laag === "buiten-deksel",
+    })),
+  );
+}
+
+/** De vormen van één laag (of vlak, H15) in de volgorde van de keuzelogica. */
+export interface LaagOpties {
+  laag: LaagId;
+  opties: Optie[];
+  /** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
+  binnen: boolean;
+  /** H9.3: bij "past niet" altijd het alternatief "andere methode". */
+  buiten: boolean;
+}
+
+/**
+ * H9.3, H5: status van één papiersoort uit de vormen van zijn lagen of vlakken.
+ * H16.5, G2: zonder vellen geldt `standaardVel` als die er is (linnen: baan 1000 × 700).
+ */
+export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], standaardVel?: VelMaat): PapierResultaat {
   const redenen: Reden[] = [];
   const alternatieven: Alternatief[] = [];
-  const opties = lagen.map(({ laag, instelling }) => ({
-    laag,
-    opties: optiesVoorLaag(laag, maten, {
-      methode: instelling.methode,
-      ...(instelling.o !== undefined ? { o: instelling.o } : {}),
-      ...(instelling.f !== undefined ? { f: instelling.f } : {}),
-    }),
-  }));
   const basis = { papier, keuzes: [] as LaagKeuze[], redenen, alternatieven, vellen: [] as VelIndeling[], kleinsteVellen: [] as PapierResultaat["kleinsteVellen"] };
 
   // H9.3 zonder velmaat: simpelste en mooiste vorm (eerste optie), kleinste vel per deel.
-  const vellen: VelMaat[] = papier.vellen.flatMap((v) =>
+  const eigen: VelMaat[] = papier.vellen.flatMap((v) =>
     Array.from({ length: v.aantal }, () => ({
       breedte: v.breedte,
       hoogte: v.hoogte,
       ...(v.looprichting ? { looprichting: v.looprichting } : {}),
     })),
   );
+  const vellen: VelMaat[] = eigen.length === 0 && standaardVel ? [standaardVel] : eigen;
   if (vellen.length === 0) {
     const keuzes = opties.map(({ laag, opties }) => ({ laag, optie: opties[0]! }));
     const kleinsteVellen = keuzes.flatMap((k) =>
@@ -352,7 +375,7 @@ export function berekenPapiersoort(
   // Stap 1 (H2): per laag de eerste vorm die op de vellen past.
   const index = new Map<LaagId, number>();
   let pastNiet = false;
-  for (const { laag, opties: lijst } of opties) {
+  for (const { laag, opties: lijst, buiten } of opties) {
     const i = lijst.findIndex((o) => probeer(o.delen, vellen) !== null);
     if (i === -1) {
       pastNiet = true;
@@ -360,7 +383,7 @@ export function berekenPapiersoort(
       if (reden) redenen.push(reden);
       else redenen.push({ code: "samen-past-niet", delen: lijst[0]!.delen.map((d) => d.id) });
       // H9.3: alternatieven
-      if (lijst.length > 1 || laag === "buiten-bak" || laag === "buiten-deksel") alternatieven.push({ code: "andere-methode", laag });
+      if (lijst.length > 1 || buiten) alternatieven.push({ code: "andere-methode", laag });
       alternatieven.push({ code: "andere-papiersoort", laag });
       const eerste = lijst[0]!;
       const b = Math.max(...eerste.delen.map((d) => d.b));
@@ -387,12 +410,12 @@ export function berekenPapiersoort(
         const i = index.get(laag)!;
         return i + 1 < lijst.length && probeer(lijst[i + 1]!.delen, vellen) !== null;
       })
-      .map(({ laag, opties: lijst }) => {
+      .map(({ laag, opties: lijst, binnen }) => {
         const i = index.get(laag)!;
-        return { laag, winst: oppervlak(lijst[i]!) - oppervlak(lijst[i + 1]!), van: lijst[i]!, naar: lijst[i + 1]! };
+        return { laag, binnen, winst: oppervlak(lijst[i]!) - oppervlak(lijst[i + 1]!), van: lijst[i]!, naar: lijst[i + 1]! };
       })
       .sort((a, b) => {
-        const binnen = Number(BINNENLAGEN.includes(b.laag)) - Number(BINNENLAGEN.includes(a.laag));
+        const binnen = Number(b.binnen) - Number(a.binnen);
         return binnen !== 0 ? binnen : b.winst - a.winst;
       });
     const gekozen = kandidaten[0];
