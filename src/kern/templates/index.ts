@@ -19,6 +19,7 @@ import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken"
 import type { Maten } from "../maten";
 import { vulBekleding } from "../bekleding/toewijzing";
 import { linnenScharnierenVan } from "../scharnieren";
+import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
@@ -103,7 +104,8 @@ export function templateInfo(id: TemplateId): TemplateInfo {
 }
 
 export function berekenTemplate(o: Ontwerp): TemplateResultaat {
-  const r = metLusjes(templateInfo(o.template).bereken(o));
+  // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
+  const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern
   return { ...r, linnenScharnieren: linnenScharnierenVan(r) };
 }

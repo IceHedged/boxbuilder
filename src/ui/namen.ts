@@ -17,6 +17,9 @@ export function vlakNaam(id: string): string {
 export function segmentNaam(id: string): string {
   const laag = /^laag(\d+)$/.exec(id);
   if (laag) return vul(t("bt.laag"), { i: laag[1]! });
+  // H12.8, LD1: elke lade is een segment
+  const lade = /^lade(\d+)$/.exec(id);
+  if (lade) return vul(t("segment.lade"), { i: lade[1]! });
   return t(`segment.${id}` as Sleutel);
 }
 

@@ -660,5 +660,14 @@
   "sluitingpaneel.symmetrie": "Symmetry (Shift while dragging = this one only)",
   "sluitingpaneel.automatisch": "Automatic",
   "sluitingpaneel.uitleg": "Drag a pin or loop along the edge in 3D (step 1 mm, Alt = 0.1). Double-click = automatic.",
-  "sluitingpaneel.lusje": "Pull loop"
+  "sluitingpaneel.lusje": "Pull loop",
+  "segment.lade": "Drawer {i}",
+  "ladepaneel.titel": "Drawer {i}",
+  "ladepaneel.hoogte": "Drawer space height Hk",
+  "ladepaneel.lusje": "Pull loop",
+  "ladepaneel.lusjeMidden": "in the middle of the front",
+  "ladepaneel.lusjeVast": "{x} mm from the left (dragged)",
+  "ladepaneel.papier": "Paper",
+  "ladepaneel.kopieer": "Copy to all drawers",
+  "ladepaneel.uitleg": "Compartments: see the panel below. Drag the pull loop in 3D to move it."
 }

@@ -45,6 +45,7 @@
   import { sleepLusje, sleepSluiting } from "../kern/bouwstenen/sluiting";
   import type { SleepAs } from "../kern/ruimte";
   import Sluitingpaneel from "./Sluitingpaneel.svelte";
+  import Ladepaneel from "./Ladepaneel.svelte";
   import { vlakNaam } from "./namen";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
@@ -392,6 +393,9 @@
       {/if}
       <Sluitingpaneel {resultaat} bind:symmetrie />
       <Onderdelenlijst {resultaat} />
+      {#if staat.segment && /^lade\d+$/.test(staat.segment) && resultaat.segmenten[staat.segment]}
+        <Ladepaneel {resultaat} segment={staat.segment} />
+      {/if}
       {#if staat.segment && resultaat.segmenten[staat.segment]}
         <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
       {/if}

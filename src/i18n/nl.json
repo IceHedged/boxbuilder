@@ -660,5 +660,14 @@
   "sluitingpaneel.symmetrie": "Symmetrie (Shift tijdens slepen = alleen deze)",
   "sluitingpaneel.automatisch": "Automatisch",
   "sluitingpaneel.uitleg": "Sleep een pen of lus in 3D langs de rand (stap 1 mm, Alt = 0,1). Dubbelklik = automatisch.",
-  "sluitingpaneel.lusje": "Lusje"
+  "sluitingpaneel.lusje": "Lusje",
+  "segment.lade": "Lade {i}",
+  "ladepaneel.titel": "Lade {i}",
+  "ladepaneel.hoogte": "Hoogte ladevak Hk",
+  "ladepaneel.lusje": "Lusje",
+  "ladepaneel.lusjeMidden": "in het midden van het front",
+  "ladepaneel.lusjeVast": "{x} mm vanaf links (versleept)",
+  "ladepaneel.papier": "Papier",
+  "ladepaneel.kopieer": "Kopieer naar alle lades",
+  "ladepaneel.uitleg": "Vakken: zie het paneel hieronder. Sleep het lusje in 3D om het te verplaatsen."
 }
