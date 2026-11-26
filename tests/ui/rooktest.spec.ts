@@ -216,6 +216,7 @@ test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen na
   await paneel.locator("#dl-hk").fill("50");
   const b = paneel.locator('circle[data-punt="b"]');
   const svg = paneel.locator("svg");
+  await svg.scrollIntoViewIfNeeded();
   const doos = (await svg.boundingBox())!;
   const p = (await b.boundingBox())!;
   const schaal = doos.width / 272; // viewBox 240 + 2 × 16
