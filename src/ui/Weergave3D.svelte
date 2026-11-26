@@ -24,6 +24,7 @@
     zijden,
     penseel = false,
     onzweef,
+    rood = [],
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -46,6 +47,8 @@
     zijden?: Zijdekleuren;
     penseel?: boolean;
     onzweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
+    /** KB3: onderdelen die bij de huidige stand botsen (rood). */
+    rood?: string[];
   } = $props();
 
   let houder: HTMLDivElement;
@@ -76,6 +79,11 @@
 
   $effect(() => {
     weergave?.zetDeksel(dekselOpen);
+  });
+
+  $effect(() => {
+    weergave?.zetRood(rood);
+    houder.dataset.rood = rood.join(" ");
   });
 
   $effect(() => {

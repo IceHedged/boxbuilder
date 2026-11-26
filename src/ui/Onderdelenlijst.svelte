@@ -2,7 +2,7 @@
   // H12.3 punt 1: lijst "Onderdelen": een segment kiezen opent het paneel "Vakken".
   import { staat } from "./staat.svelte";
   import { t } from "../i18n/taal.svelte";
-  import type { Sleutel } from "../i18n";
+  import { segmentNaam } from "./namen";
   import type { TemplateResultaat } from "../kern/templates";
 
   let { resultaat }: { resultaat: TemplateResultaat } = $props();
@@ -16,7 +16,7 @@
       {#each segmenten as id (id)}
         <li>
           <button class:actief={staat.segment === id} data-segment={id} onclick={() => (staat.segment = staat.segment === id ? null : id)}>
-            {t(`segment.${id}` as Sleutel)} · {t("vakken.titel").toLowerCase()}
+            {segmentNaam(id)} · {t("vakken.titel").toLowerCase()}
           </button>
         </li>
       {/each}

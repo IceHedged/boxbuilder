@@ -180,3 +180,22 @@ test("uitslagen: O3 dekselbak (strook om 3 wanden) en kast; klik licht het vlak 
   await page.locator('section[data-vlak="dekselbak.buiten"] button.tekening').first().click();
   await expect(page.getByTestId("weergave3d")).toHaveAttribute("data-kleuren", /#ff7a00/);
 });
+
+test("bakkentoren (X4): n van 5 naar 6 (totale hoogte vast) → hb 24,5; per laag A/B wisselen", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="bakkentoren"][data-preset=""]').click();
+  const paneel = page.getByTestId("bakkentoren");
+  await expect(paneel.locator("#hb")).toHaveValue("30");
+  await paneel.locator("#n").fill("6");
+  await expect(paneel.locator("#hb")).toHaveValue("24,5");
+  await expect(paneel.locator("li[data-laag]")).toHaveCount(6);
+  const laag2 = paneel.locator('li[data-laag="2"]');
+  await expect(laag2.getByRole("button", { name: "B", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await laag2.getByRole("button", { name: "A", exact: true }).click();
+  await expect(laag2.getByRole("button", { name: "A", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(paneel.getByTestId("botsing")).toContainText("vrij tot 120°");
+  // K2: bakhoogte vast → H volgt
+  await paneel.getByRole("radio", { name: "Bakhoogte" }).check();
+  await paneel.locator("#hb").fill("30");
+  await expect(paneel.locator("#H")).toHaveValue("191");
+});

@@ -39,7 +39,7 @@
           <td>{naam(d.code)}</td>
           <td class="getal">{d.aantal}×</td>
           <td class="getal">
-            {g(d.lengte)} × {g(d.breedte)}{#if d.vorm}<span class="vorm" data-vorm={vormNaam(d.vorm)}> ({t(`vorm.${vormNaam(d.vorm)}` as Sleutel)})</span>{/if}{#if d.dikte !== dikte}<span class="dikte"> (t {g(d.dikte)})</span>{/if}
+            {g(d.lengte)} × {g(d.breedte)}{#if d.vorm}<span class="vorm" data-vorm={vormNaam(d.vorm)}>&nbsp;({t(`vorm.${vormNaam(d.vorm)}` as Sleutel)})</span>{/if}{#if d.dikte !== dikte}<span class="dikte"> (t {g(d.dikte)})</span>{/if}
             {#if d.eigenMaat && d.parameter}
               <br /><span class="parameter">{vul(t("stuklijst.parameter"), { maat: `${g(d.parameter.lengte)} × ${g(d.parameter.breedte)}` })}</span>
             {/if}

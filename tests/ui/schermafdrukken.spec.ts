@@ -62,3 +62,11 @@ test("paneel Papier: O3 met sjabloon Deksel / bak / binnen", async ({ page }) =>
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.3/papier-o3-papiersoorten.png" });
 });
+
+// Plan 0.4, opdracht na X4: bakkentoren D1 met 5 lagen half open, in docs/0.4/.
+test("bakkentoren D1 met 5 lagen half open", async ({ page }) => {
+  await nieuw(page, "bakkentoren");
+  await page.getByRole("slider", { name: "Open – dicht" }).fill("0.5");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "docs/0.4/bakkentoren-d1-half-open.png" });
+});

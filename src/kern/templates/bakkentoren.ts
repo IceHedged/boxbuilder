@@ -134,6 +134,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
 
   // H17.3: deksel (D5): dekselbak binnen (Sx + 1,5) × (Sy + 1,5), hd = 0,45 H naar beneden op 1
   const afgeleid: Record<string, number> = { Sx, Sy, hb, H };
+  const dekselIds: string[] = [];
   let buitenmaat = { lengte: Sx, breedte: Sy, hoogte: H };
   if (!dak) {
     const hd = Math.floor(0.45 * H + 1e-9);
@@ -149,6 +150,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       max: [b.max[0], H + t - b.min[1], b.max[2]] as [number, number, number],
     }));
     blokken.push(...dek);
+    dekselIds.push(...dek.map((b) => b.id));
     buitenmaat = { lengte: deksel.karton.lengte, breedte: deksel.karton.breedte, hoogte: H + t };
   }
 
@@ -174,6 +176,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     segmenten,
     meldingen,
     scharnieren,
+    // M10: het deksel (D5) gaat bij openen recht omhoog
+    ...(dekselIds.length ? { lades: [{ id: "deksel", blokken: dekselIds, richting: [0, 1, 0] as [number, number, number], afstand: (afgeleid.hd ?? 0) + 30 }] } : {}),
     botsing: true,
     lagen,
     ...(sluiting ? { sluiting } : {}),

@@ -95,6 +95,22 @@ export class Weergave {
   private openStand = 0;
   private ladeStand: Record<string, number> = {};
 
+  private vlakPerId = new Map<string, THREE.Mesh>();
+  private rood: string[] = [];
+
+  /** KB3: onderdelen die bij de huidige stand botsen, worden rood. */
+  zetRood(ids: string[]): void {
+    this.rood = ids;
+    const set = new Set(ids);
+    for (const [id, vlak] of this.vlakPerId) {
+      for (const m of [vlak.material].flat() as THREE.MeshStandardMaterial[]) {
+        m.userData.basis ??= m.color.getHex();
+        m.color.setHex(set.has(id) ? 0xd03030 : (m.userData.basis as number));
+      }
+    }
+    this.vraagTeken();
+  }
+
   /** Camera opnieuw om het model zetten (bijv. na een andere template). */
   herkader(): void {
     this.eersteKeer = true;
@@ -118,6 +134,7 @@ export class Weergave {
     }
     this.model.add(this.deksel);
     this.blokPerId = new Map(blokken.map((b) => [b.id, b]));
+    this.vlakPerId.clear();
 
     // Hoofdstuk 9: elk scharnier is een draaipunt (THREE.Group) op zijn as; ouders eerst.
     this.scharnierGroepen.clear();
@@ -175,6 +192,7 @@ export class Weergave {
               side: b.prisma ? THREE.DoubleSide : THREE.FrontSide,
             });
       const vlak = new THREE.Mesh(geometrie, materiaal);
+      this.vlakPerId.set(b.id, vlak);
       const rand = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometrie),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
@@ -210,6 +228,7 @@ export class Weergave {
     this.zetOpen(this.openStand);
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
     this.tekenGrepen();
+    this.zetRood(this.rood);
 
     if (this.eersteKeer) {
       this.eersteKeer = false;

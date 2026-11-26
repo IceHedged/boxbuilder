@@ -3,6 +3,7 @@
   import { staat } from "./staat.svelte";
   import { getal, vul, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
+  import { segmentNaam } from "./namen";
   import {
     bewerk,
     controleer,
@@ -146,7 +147,7 @@
 </script>
 
 <section class="vakken" data-testid="vakkenpaneel">
-  <h2>{t("vakken.titel")} · {t(`segment.${id}` as Sleutel)}</h2>
+  <h2>{t("vakken.titel")} · {segmentNaam(id)}</h2>
   <label class="aantal">
     <span>{t("vakken.aantal")}</span>
     <input id="aantal-vakken" type="number" min="1" max="24" value={aantalTekst} oninput={(e) => typ(e.currentTarget.value)} />

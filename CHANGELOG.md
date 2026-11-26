@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 0.4.0 – in ontwikkeling
+
+Volgens [plan 0.4](docs/Boxbuilder%20%E2%80%93%20plan%200.4%20bakkentoren%2C%20nieuwe%20templates%20en%20deellijn.md), stappen X0–X12.
+
+- X0: regeldocument aangevuld: H17 bakkentoren (BT1–BT3, botsingscontrole KB1–KB4), H18 nieuwe templates D2, D3, D4, D6, D7 met formules, H19 deellijn (DL1–DL3, BK4), lusje aan elke lade (LT1–LT5), K13–K15 (H15.6, H16); besluiten K1–K15 in H10. Verschillen in de testwaarden van plan 0.4 besloten: L1 (D2 met Hk 42), L2 (D2 grondvlak 168 × 129), L3 (bakkentoren met stompe hoeken: wanden 122 en 118, driehoek 117 × 117). Open punten M1–M12 staan als voorstel in H10.
+- X1: polygoonplaten: een gedeelde plaat heeft een vorm (`Plaat.vorm`); de stuklijst toont de omvattende rechthoek met de vorm (driehoek, vierhoek, veelhoek); de grijsbordindeling legt de omvattende rechthoek en tekent de polygoon als snijlijn (M11); 3D en de isometrische tekeningen tonen een prisma. Rechthoekige platen en bestaande bestanden veranderen niet.
+- X2: botsingscontrole (`kern/botsing.ts`, KB1–KB4): rigide groepen draaien per 1° om hun scharnier; SAT op de doorsneden loodrecht op de as, tolerantie 0,3; "samen" en "één groep open"; per onderdeel "vrij" of "botst bij x°". Een bak aan één losse wand geeft de melding "Deze bak zit aan één wand".
+- X3: template **bakkentoren** (H17): twee L-helften met een linnen scharnier in de achter- of voorhoek, dak (D1) of deksel (D5), 2–12 lagen, schakelaar totale hoogte of bakhoogte vast, elke bak in de hoek van zijn helft (oneven A, even B, per laag om te wisselen), elke bak een segment met eigen vakindeling, sluiting pen met lus bij D1. Presets "D1 draaitoren" en "D5 deksel met vouwwand".
+- X4: paneel Bakkentoren: maten, lagen, schakelaar, bovenkant, scharnierhoek, per laag A/B en vakken (met "Naar alle lagen"), uitslag van de botsingscontrole. In 3D wordt een onderdeel rood als het bij de stand van de schuif botst (de controle rekent één keer per wijziging). Het deksel van D5 heeft een eigen schuif. Schermafdruk in [docs/0.4](docs/0.4/).
+
 ## 0.3.0 – 26 november 2026
 
 Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bekleding%20en%20papier.md), stappen W0–W9.

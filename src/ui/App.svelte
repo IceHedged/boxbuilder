@@ -7,6 +7,9 @@
   import Papierpaneel from "./Papierpaneel.svelte";
   import Templatekeuze from "./Templatekeuze.svelte";
   import Templatepaneel from "./Templatepaneel.svelte";
+  import Bakkentorenpaneel from "./Bakkentorenpaneel.svelte";
+  import { botsingVan, rodeDelen } from "../kern/botsing";
+  import { scharnierHoeken } from "../kern/ruimte";
   import Templateresultaat from "./Templateresultaat.svelte";
   import Vakkenpaneel from "./Vakkenpaneel.svelte";
   import Onderdelenlijst from "./Onderdelenlijst.svelte";
@@ -40,6 +43,8 @@
   // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
   // uitslagen, papier en handleiding (de andere templates volgen in T8–T11).
   const resultaat = $derived(berekenTemplate(staat.ontwerp));
+  // H17.6, KB3: botsingshoeken één keer per wijziging; rood volgt de schuif "open – dicht"
+  const botsing = $derived(botsingVan(resultaat));
   const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
   const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
   // H14, F1: één effectieve stuklijst voor alle uitvoer
@@ -224,6 +229,7 @@
   let sleepStart: Vakindeling | null = null;
   // Hoofdstuk 9: schuif "open – dicht" en een schuif per lade
   let openStand = $state(0);
+  const rood = $derived(rodeDelen(botsing, scharnierHoeken(resultaat.scharnieren ?? [], openStand)));
   let ladeStand = $state<Record<string, number>>({});
   function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
@@ -317,7 +323,11 @@
     {:else if maten}
       <Parameterpaneel {maten} />
     {:else}
-      <Templatepaneel {resultaat} />
+      {#if staat.ontwerp.template === "bakkentoren"}
+        <Bakkentorenpaneel {resultaat} {botsing} />
+      {:else}
+        <Templatepaneel {resultaat} />
+      {/if}
       <Onderdelenlijst {resultaat} />
       {#if staat.segment && resultaat.segmenten[staat.segment]}
         <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
@@ -340,7 +350,7 @@
       {#if staat.weergave === "3d"}
         <Weergave3D {blokken} {zijden} penseel={staat.penseel !== null && !vrij} onzweef={opZweef} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
           beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
-          open={openStand} {ladeStand}
+          open={openStand} {ladeStand} rood={rood}
           kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
           {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} />
         {#if staat.penseel && !vrij}
@@ -363,7 +373,7 @@
                 {t("drie-d.open")}</label>
             {/if}
             {#each resultaat.lades ?? [] as l, i (l.id)}
-              <label>{(resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}
+              <label>{l.id === "deksel" ? t("drie-d.deksel") : (resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}
                 <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0}
                   oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={t("drie-d.lade")} /></label>
             {/each}

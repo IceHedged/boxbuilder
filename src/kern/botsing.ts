@@ -2,7 +2,7 @@
 // Elke rigide groep draait om zijn scharnieras; de app test per 1° de overlap van de doorsneden loodrecht
 // op de as (SAT, convexe polygonen, tolerantie 0,3) van onderdelen die langs de as dezelfde zone hebben.
 import { vlakAssen, type Blok3D, type Scharnier } from "./ruimte";
-import type { TemplateMelding } from "./templates/type";
+import type { TemplateMelding, TemplateResultaat } from "./templates/type";
 
 import type { P2 } from "./polygoon";
 export type { P2 };
@@ -198,6 +198,26 @@ export function controleerBotsing(blokken: Blok3D[], scharnieren: Scharnier[], o
     }
   }
   return { samen, apart, maxHoek: Object.fromEntries(groepen.map((g) => [g.s.id, g.max])), meldingen };
+}
+
+/**
+ * H17.6: botsingscontrole van een template (alleen als de template dat aangeeft). Delen die schuiven
+ * (het deksel van D5, M10) tellen niet mee: de helften draaien pas als het deksel eraf is.
+ */
+export function botsingVan(r: TemplateResultaat): Botsresultaat | null {
+  if (!r.botsing || !r.scharnieren?.length) return null;
+  const schuift = new Set((r.lades ?? []).flatMap((l) => l.blokken));
+  return controleerBotsing(
+    r.blokken.filter((b) => !schuift.has(b.id)),
+    r.scharnieren,
+  );
+}
+
+/** KB3: rode onderdelen bij de huidige hoeken van de scharnieren (radialen, zoals scharnierHoeken). */
+export function rodeDelen(r: Botsresultaat | null, hoeken: Record<string, number>): string[] {
+  if (!r) return [];
+  const graden = Object.fromEntries(Object.entries(hoeken).map(([k, h]) => [k, (Math.abs(h) * 180) / Math.PI]));
+  return Object.keys(r.samen).filter((id) => botstNu(r, id, graden));
 }
 
 /** KB3: is een onderdeel rood bij de huidige hoeken (graden per scharnier)? */
