@@ -24,7 +24,14 @@ export type StapId =
   | "ladePassen"
   | "sluiting"
   | "drogen"
-  | "drogenOpen";
+  | "drogenOpen"
+  // H17.5: bakkentoren
+  | "helftBouwen"
+  | "helftBekleden"
+  | "scharnierMaken"
+  | "bakkenVerlijmen"
+  | "helftBinnen"
+  | "dekselBouwen";
 
 export interface TemplateStap {
   nummer: number;
@@ -55,6 +62,8 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   chitsuA: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
   chitsuB: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
   chitsuC: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
+  // H17.5: helft A → helft B → buiten bekleden → scharnier → bakken → verlijmen per laag → binnen → sluiting of deksel
+  bakkentoren: ["karton", "helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakBinnen", "bakkenVerlijmen", "helftBinnen", "sluiting", "dekselBouwen", "drogen"],
 };
 
 const CODES: Partial<Record<StapId, string[]>> = {
@@ -74,7 +83,14 @@ const CODES: Partial<Record<StapId, string[]>> = {
   ladeBouwen: ["LB", "LV", "LZ", "LF"],
   ladeBekleden: ["LB", "LV", "LZ", "LF"],
   ladePassen: ["LB", "LV", "LZ", "LF"],
-  sluiting: ["K0", "K4", "P3", "S1"],
+  sluiting: ["K0", "K4", "P3", "S1", "WK", "WL"],
+  // H17.5: bakkentoren
+  helftBouwen: ["WL", "WK", "DD"],
+  helftBekleden: ["WL", "WK", "DD"],
+  scharnierMaken: ["WL", "WK"],
+  bakkenVerlijmen: ["A", "B", "C"],
+  helftBinnen: ["WL", "WK", "DD"],
+  dekselBouwen: ["F", "G", "H"],
 };
 
 export function templateStappen(r: TemplateResultaat): TemplateStap[] {
@@ -89,6 +105,8 @@ export function templateStappen(r: TemplateResultaat): TemplateStap[] {
   return REEKS[r.template]
     .filter((id) => (id === "schottenBekleden" || id === "schottenPlaatsen" ? heeftSchotten : true))
     .filter((id) => (id === "sluiting" ? r.sluiting !== undefined : true))
+    // H17.5: deksel alleen bij D5
+    .filter((id) => (id === "dekselBouwen" ? codes.has("F") : true))
     .filter((id) => !BEKLEEDSTAPPEN.has(id) || (perStap.get(id)?.length ?? 0) > 0)
     .map((id, i) => ({
       nummer: i + 1,

@@ -1,0 +1,195 @@
+// H17: bakkentoren (D1 met dak, D5 met deksel). Twee L-helften met één linnen scharnier in een hoek;
+// elke bak zit in de hoek van één helft (BT1). Assen: x = Sx, z = Sy (−z = achter), y omhoog.
+import { rondKarton } from "../afronden";
+import { bouwBak, type Bak } from "../bouwstenen/bak";
+import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
+import { bouwSluiting } from "../bouwstenen/sluiting";
+import { gelijkeIndeling } from "../bouwstenen/vakindeling";
+import type { Ontwerp, Vakindeling } from "../ontwerp";
+import { knip, rechthoekPoly, type P2 } from "../polygoon";
+import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
+import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
+import type { SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+
+/** K3: grenzen van het aantal lagen. */
+export const LAGEN = { min: 2, max: 12 } as const;
+/** K3, M1: minimale binnenhoogte van een bak (vmin). */
+const BAK_MIN = 20;
+/** KB2: standaard maximale hoek van de scharnier. */
+const OPEN = 120;
+
+export type Helft = "A" | "B";
+
+/** BT1, BT3: helft van laag i (1 = onder): oneven A, even B, tenzij de gebruiker het omwisselde. */
+export function helftVan(o: Ontwerp, i: number): Helft {
+  const eigen = o.parameters[`helft${i}`]?.waarde;
+  if (eigen !== undefined) return eigen === 1 ? "B" : "A";
+  return i % 2 === 1 ? "A" : "B";
+}
+
+export const EEN_VAK: Vakindeling = gelijkeIndeling("lengte", [1]);
+
+/** Spiegel in z (scharnierhoek "voor", M9). */
+function spiegelZ(b: Blok3D): Blok3D {
+  const uit: Blok3D = { ...b, min: [b.min[0], b.min[1], -b.max[2] + 0], max: [b.max[0], b.max[1], -b.min[2] + 0] };
+  if (b.prisma) {
+    const z = b.prisma.as === 1 ? 1 : b.prisma.as === 0 ? 1 : -1;
+    uit.prisma = { as: b.prisma.as, punten: b.prisma.punten.map(([u, v]) => (z === 1 ? [u, -v + 0] : [u, v]) as [number, number]).reverse() };
+  }
+  return uit;
+}
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  const { t, p } = dikten(o);
+  const meldingen: TemplateMelding[] = [];
+  const c = afgeleidOf(o, "c", 1);
+  const v = afgeleidOf(o, "v", 1);
+  const j = afgeleidOf(o, "j", 1);
+  const Ab = o.parameters.Ab!.waarde;
+  const Db = o.parameters.Db!.waarde;
+  const dak = (o.parameters.bovenkant?.waarde ?? 0) === 0;
+  const achter = (o.parameters.scharnierhoek?.waarde ?? 0) === 0;
+  // K3: 2 ≤ n ≤ 12; daarbuiten zet de app n op de grens
+  const nGevraagd = Math.round(o.parameters.n!.waarde);
+  const n = Math.min(LAGEN.max, Math.max(LAGEN.min, nGevraagd));
+  if (n !== nGevraagd) meldingen.push({ code: "lagen-grens", waarden: { n, min: LAGEN.min, max: LAGEN.max } });
+
+  // H17.3: Sx = Ab + c + 2t; Sy = Db + c + 2t
+  const Sx = Ab + c + 2 * t;
+  const Sy = Db + c + 2 * t;
+  // K2, H17.3: totale hoogte vast (standaard) → hb volgt, naar beneden op 0,5; bakhoogte vast → H volgt
+  const bakhoogteVast = (o.parameters.vast?.waarde ?? 0) === 1;
+  const rest = dak ? 2 * t + (n + 1) * v : (n - 1) * v;
+  let hb: number;
+  let H: number;
+  if (bakhoogteVast) {
+    hb = o.parameters.hb?.waarde ?? 30;
+    H = rest + n * hb;
+  } else {
+    H = o.parameters.H?.waarde ?? 160;
+    hb = rondKarton((H - rest) / n, "in");
+  }
+  // K3, M1: binnenhoogte hb − t < 20 → waarschuwing
+  if (hb - t < BAK_MIN) meldingen.push({ code: "bak-te-laag", waarden: { hb, binnen: hb - t, min: BAK_MIN } });
+
+  const X = Sx / 2;
+  const Z = Sy / 2;
+  const blokken: Blok3D[] = [];
+  const inB: string[] = [];
+  // H17.1, L3: per helft een lange wand Sx × H en een korte wand (Sy − 2t) × H (stompe hoeken)
+  const WL = plaat("WL", Sx, H, "overig", 2);
+  const WK = plaat("WK", Sy - 2 * t, H, "overig", 2);
+  blokken.push(
+    blokTussen("WA1", "WL", "helft", [-X, 0, -Z], [X, H, -Z + t]),
+    blokTussen("WA2", "WK", "helft", [X - t, 0, -Z + t], [X, H, Z - t]),
+    blokTussen("WB1", "WL", "helft", [-X, 0, Z - t], [X, H, Z]),
+    blokTussen("WB2", "WK", "helft", [-X, 0, -Z + t], [-X + t, H, Z - t]),
+  );
+  inB.push("WB1", "WB2");
+  const karton: Plaat[] = [WL, WK];
+
+  // H17.3, H19.3: bodem- en daldriehoek binnen de wanden, schuine zijde j/2 terug van de diagonaal
+  if (dak) {
+    const binnen = rechthoekPoly(-X + t, -Z + t, X - t, Z - t);
+    const diag: [P2, P2] = [
+      [-X, -Z],
+      [X, Z],
+    ];
+    const driehoek = { A: knip(binnen, diag[0], diag[1], -1, j / 2), B: knip(binnen, diag[0], diag[1], 1, j / 2) };
+    karton.push(polygoonPlaat("DD", driehoek.A, "in", 4));
+    for (const h of ["A", "B"] as const) {
+      blokken.push(prismaBlok(`D${h}1`, "DD", "helft", 1, driehoek[h], 0, t), prismaBlok(`D${h}2`, "DD", "helft", 1, driehoek[h], H - t, H));
+    }
+    inB.push("DB1", "DB2");
+  }
+
+  // BT1: bak laag i in de hoek van zijn helft; bouwsteen bak met Li = Ab − 2t − 2p (H17.3)
+  const bak: Bak = bouwBak(Ab - 2 * t - 2 * p, Db - 2 * t - 2 * p, hb - t - p, t, p);
+  karton.push(metCode("A", { ...bak.A, aantal: n }), metCode("B", { ...bak.B, aantal: 2 * n }), metCode("C", { ...bak.C, aantal: 2 * n }));
+  const segmenten: Record<string, SegmentResultaat> = {};
+  const lagen: { i: number; helft: Helft; y0: number }[] = [];
+  for (let i = 1; i <= n; i++) {
+    const helft = helftVan(o, i);
+    // H17.3: onderkant met dak z = t + v + (i − 1)(hb + v); met deksel z = (i − 1)(hb + v)
+    const y0 = (dak ? t + v : 0) + (i - 1) * (hb + v);
+    lagen.push({ i, helft, y0 });
+    // de beklede bak (karton + p) staat tegen de binnenkant van beide wanden
+    const Lk = bak.karton.lengte / 2 + p;
+    const Wk = bak.karton.breedte / 2 + p;
+    const bx = helft === "A" ? X - t - Lk : -X + t + Lk;
+    const bz = helft === "A" ? -Z + t + Wk : Z - t - Wk;
+    const id = `laag${i}`;
+    // K6: elke bak is een segment
+    const seg = bouwSegment(o, id, EEN_VAK, bak.netto, bak.B.breedte - t, y0 + t + p);
+    segmenten[id] = seg.segment;
+    meldingen.push(...seg.meldingen);
+    karton.push(...seg.schotten.lang, ...seg.schotten.kort);
+    const delen = verschuif([...bakBlokken(bak, t, y0, 0, `bak${i}`, id), ...schotBlokken(seg.segment, t, id)], [bx, 0, bz]).map((b) => ({
+      ...b,
+      id: `L${i}${b.id}`,
+    }));
+    blokken.push(...delen);
+    if (helft === "B") inB.push(...delen.map((b) => b.id));
+  }
+
+  // H17.3: deksel (D5): dekselbak binnen (Sx + 1,5) × (Sy + 1,5), hd = 0,45 H naar beneden op 1
+  const afgeleid: Record<string, number> = { Sx, Sy, hb, H };
+  let buitenmaat = { lengte: Sx, breedte: Sy, hoogte: H };
+  if (!dak) {
+    const hd = Math.floor(0.45 * H + 1e-9);
+    const deksel = bouwBak(Sx + 1.5, Sy + 1.5, hd, t, p);
+    afgeleid.hd = hd;
+    karton.push(metCode("F", deksel.A), metCode("G", deksel.B), metCode("H", deksel.C));
+    // het deksel ligt omgekeerd op de toren: bovenkant van de bodem op H + t
+    const dek = bakBlokken(deksel, t, 0, 0, "deksel").map((b) => ({
+      ...b,
+      id: `K${b.id}`,
+      code: b.code === "A" ? "F" : b.code === "B" ? "G" : "H",
+      min: [b.min[0], H + t - b.max[1], b.min[2]] as [number, number, number],
+      max: [b.max[0], H + t - b.min[1], b.max[2]] as [number, number, number],
+    }));
+    blokken.push(...dek);
+    buitenmaat = { lengte: deksel.karton.lengte, breedte: deksel.karton.breedte, hoogte: H + t };
+  }
+
+  // H17.1: helft B draait om de buitenribbe van de scharnierhoek (achter: −Sx/2, −Sy/2), weg van A
+  let scharnieren: Scharnier[] = [{ id: "helftB", blokken: inB, punt: [-X, 0, -Z], as: [0, -1, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 }];
+  let alle = blokken;
+  if (!achter) {
+    // M9: scharnierhoek voor = spiegelbeeld in z
+    alle = blokken.map(spiegelZ);
+    scharnieren = scharnieren.map((s) => ({ ...s, punt: [s.punt[0], s.punt[1], -s.punt[2] + 0], as: [0, 1, 0] }));
+  }
+
+  // K7, H17.5: D1 pen met lus bij de open hoek (pen op de korte wand van A, lus op de lange wand van B)
+  const sluiting = dak ? bouwSluiting({ penAan: "WA2", lusOp: "WB1", rand: H, afstand: 12, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;
+
+  return {
+    template: "bakkentoren",
+    karton: voegSamen(karton),
+    bekleding: [],
+    blokken: alle,
+    buitenmaat,
+    afgeleid,
+    segmenten,
+    meldingen,
+    scharnieren,
+    botsing: true,
+    lagen,
+    ...(sluiting ? { sluiting } : {}),
+  };
+}
+
+export const BAKKENTOREN: TemplateInfo = {
+  id: "bakkentoren",
+  // H17.2: standaard D1: Ab = Db = 117, n = 5, dak, H = 160
+  invoer: { Ab: 117, Db: 117, n: 5, H: 160 },
+  afgeleid: [],
+  segmenten: {},
+  presets: [
+    { id: "d1", parameters: {} },
+    // BT-e: D5: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast)
+    { id: "d5", parameters: { Ab: 124, Db: 124, n: 2, bovenkant: 1, vast: 1, hb: 62 } },
+  ],
+  bereken,
+};

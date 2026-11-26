@@ -8,6 +8,7 @@ import { O3 } from "./o3-clamshell";
 import { O4 } from "./o4-kabinet";
 import { O5 } from "./o5-ladekast";
 import { CHITSU_A, CHITSU_B, CHITSU_C } from "./chitsu";
+import { BAKKENTOREN } from "./bakkentoren";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -80,6 +81,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   chitsuA: CHITSU_A,
   chitsuB: CHITSU_B,
   chitsuC: CHITSU_C,
+  bakkentoren: BAKKENTOREN,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {

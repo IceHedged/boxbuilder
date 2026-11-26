@@ -63,6 +63,10 @@ export interface TemplateResultaat {
   /** Plan 0.2, hoofdstuk 9: scharnieren met as (schuif "open – dicht") en lades (eigen schuif). */
   scharnieren?: Scharnier[];
   lades?: Ladebeweging[];
+  /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
+  botsing?: boolean;
+  /** H17, BT1: bakkentoren: per laag de helft en de onderkant van de bak. */
+  lagen?: { i: number; helft: "A" | "B"; y0: number }[];
 }
 
 export interface Preset {
