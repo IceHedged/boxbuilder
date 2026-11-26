@@ -8,6 +8,9 @@ import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { Ontwerp, Vakindeling } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { deelPlaat } from "../deellijn";
+import { standaardInstellingen } from "../ontwerp";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schuineRand, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import type { SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
@@ -90,6 +93,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const karton: Plaat[] = [WL, WK];
 
   // H17.3, H19.3: bodem- en daldriehoek binnen de wanden, schuine zijde j/2 terug van de diagonaal
+  let driehoeken: Record<Helft, P2[]> | null = null;
   if (dak) {
     const binnen = rechthoekPoly(-X + t, -Z + t, X - t, Z - t);
     const diag: [P2, P2] = [
@@ -98,6 +102,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     ];
     const deel = deelPlaat(binnen, diag[0], diag[1], j);
     const driehoek = { A: deel.rechts, B: deel.links };
+    driehoeken = driehoek;
     karton.push(polygoonPlaat("DD", driehoek.A, "in", 4));
     for (const h of ["A", "B"] as const) {
       blokken.push(prismaBlok(`D${h}1`, "DD", "helft", 1, driehoek[h], 0, t), prismaBlok(`D${h}2`, "DD", "helft", 1, driehoek[h], H - t, H));
@@ -165,13 +170,48 @@ function bereken(o: Ontwerp): TemplateResultaat {
     scharnieren = scharnieren.map((s) => ({ ...s, punt: [s.punt[0], s.punt[1], -s.punt[2] + 0], as: [0, 1, 0] }));
   }
 
+  // H17.7: bekledingsvlakken (H15) met polygonen en omslag 10 om de open diagonale rand (K8)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const binnenH = H - (dak ? 2 * t : 0);
+  const bekleding: Bekledingsvlak[] = [];
+  for (const h of ["A", "B"] as const) {
+    const delen: PolyDeel[] = [rechthoekDeel("wanden", Sx + Sy - t, H, [om, 10, om, 10])];
+    if (driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: schuineRand(driehoeken[h]), aantal: 2 });
+    const ids = [`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])];
+    bekleding.push(polyVlak(`helft${h}.buiten`, "buiten", delen, buiten(...ids), "helftBekleden"));
+  }
+  const bakIds = lagen.flatMap((l) => ["A", "B1", "B2", "C1", "C2"].map((x) => `L${l.i}${x}`));
+  const alleBakken = lagen.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte }));
+  bekleding.push(
+    { ...bakBuiten(bak), blokken: buiten(...bakIds), extra: { lades: alleBakken } },
+    bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, binnen(...bakIds), "bakBinnen", "bak.binnen", { lades: lagen.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t })) }),
+  );
+  for (const h of ["A", "B"] as const) {
+    bekleding.push(
+      vlak(`helft${h}.binnen`, "binnen", "kast-binnen", { Lo: Sx - t, Wo: 0, Ho: binnenH }, binnen(`W${h}1`, `W${h}2`), "helftBinnen", {
+        zichtbaar: "open",
+        extra: { platen: [{ code: "WL", lengte: Sx - t, breedte: binnenH, aantal: 1 }, { code: "WK", lengte: Sy - 2 * t, breedte: binnenH, aantal: 1 }], scharnieren: { lengte: 0, aantal: 0 } },
+      }),
+    );
+  }
+  if (!dak && dekselIds.length) {
+    const deksel = bouwBak(Sx + 1.5, Sy + 1.5, afgeleid.hd!, t, p);
+    const ids = ["KA", "KB1", "KB2", "KC1", "KC2"];
+    bekleding.push(
+      { ...bakBuiten(deksel, { id: "deksel.buiten", stap: "dekselBouwen" }), blokken: buiten(...ids) },
+      bakBinnen(deksel.A.lengte, deksel.A.breedte, afgeleid.hd!, binnen(...ids), "dekselBouwen", "deksel.binnen"),
+    );
+  }
+  // M8: linnen scharnier over de volle hoogte, buiten op de scharnierhoek
+  bekleding.push(polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * 15 + t, H, [0, 0, 0, 0])], [], "scharnierMaken"));
+
   // K7, H17.5: D1 pen met lus bij de open hoek (pen op de korte wand van A, lus op de lange wand van B)
   const sluiting = dak ? bouwSluiting({ penAan: "WA2", lusOp: "WB1", rand: H, afstand: 12, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;
 
   return {
     template: "bakkentoren",
     karton: voegSamen(karton),
-    bekleding: [],
+    bekleding,
     blokken: alle,
     buitenmaat,
     afgeleid,

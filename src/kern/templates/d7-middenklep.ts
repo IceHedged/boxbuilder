@@ -2,11 +2,13 @@
 // cirkel als uitsparing (straal ru, middelpunt op de binnenrand, M7); middenklep met voorklep, scharnier achter.
 import { bouwBak } from "../bouwstenen/bak";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
-import { waarde, type Ontwerp } from "../ontwerp";
+import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import type { P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel } from "../bekleding/schuin";
 
 const OPEN = 120;
 /** H18.5: speling tussen kap en middenklep (2 × 1). */
@@ -47,10 +49,26 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("MK", "MK", "klep", [-lm / 2, Ho, -W / 2], [lm / 2, Ho + t, W / 2]),
     blokTussen("VK", "VK", "klep", [-lm / 2, Ho + t - hv, W / 2], [lm / 2, Ho + t, W / 2 + t]),
   );
+  // H18.5: bekleding; de kap met uitsparing als polygoon: omslag 10 langs de binnenrand en de boog (BK4)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const kapOmslag = vorm.map((p, i) => {
+    const q = vorm[(i + 1) % vorm.length]!;
+    const buitenrand = (p[0] === 0 && q[0] === 0) || (Math.abs(p[1]) === W / 2 && Math.abs(q[1]) === W / 2);
+    return buitenrand ? om : 10;
+  });
+  const bekleding: Bekledingsvlak[] = [
+    bakBuiten(bak, { id: "onderbak.buiten" }),
+    bakBinnen(bak.A.lengte, bak.A.breedte, Ho - t, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "onderbak.binnen"),
+    polyVlak("kap.buiten", "buiten", [{ naam: "kap", punten: vorm, omslag: kapOmslag, aantal: 2 }], buiten("KK1", "KK2"), "kappenBouwen"),
+    polyVlak("middenklep.buiten", "buiten", [rechthoekDeel("middenklep", lm, W, [om, om, om, om]), rechthoekDeel("voorklep", lm, hv, [om, om, om, om])], buiten("MK", "VK"), "kappenBouwen"),
+    polyVlak("kap.binnen", "binnen", [{ naam: "kap", punten: vorm, omslag: vorm.map(() => -2), aantal: 2 }], binnen("KK1", "KK2"), "kappenBouwen", { zichtbaar: "open" }),
+    polyVlak("middenklep.binnen", "binnen", [rechthoekDeel("middenklep", lm, W, [-2, -2, -2, -2])], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", lm - 4, 2 * 15 + t, [0, 0, 0, 0])], [], "scharnierMaken"),
+  ];
   return {
     template: "d7",
     karton: voegSamen(delen),
-    bekleding: [],
+    bekleding,
     blokken,
     buitenmaat: { lengte: L, breedte: W + t, hoogte: Ho + t },
     afgeleid: { lm, hv },

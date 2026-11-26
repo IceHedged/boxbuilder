@@ -4,10 +4,12 @@ import { bouwBak } from "../bouwstenen/bak";
 import { plaat, type Plaat } from "../bouwstenen/karton";
 import { bouwSluiting } from "../bouwstenen/sluiting";
 import { NAAD } from "../deellijn";
-import { waarde, type Ontwerp } from "../ontwerp";
+import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel } from "../bekleding/schuin";
 
 /** H18.3: schalen open tot 180°. */
 const OPEN = 180;
@@ -51,10 +53,34 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // M5: lint 2 × hoogte dicht + breedte dicht + 2 × 150; of pen met lus op de halve daken (H13)
   const band = pen ? [] : [{ code: "lint", lengte: 2 * Hd + (Mx + 2 * t) + 2 * LINT.strik, breedte: LINT.breedte, aantal: 1 }];
   const sluiting = pen ? bouwSluiting({ penAan: "SDR", lusOp: "SDL", rand: Mz + 2 * t, afstand: 12, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;
+  // H18.3: bekleding: middenbak als bak; schalen stuk per stuk, omslag 10 om de open middenrand (K8)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const schaalIds = ["SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2"];
+  const bekleding: Bekledingsvlak[] = [
+    bakBuiten(bak, { id: "middenbak.buiten" }),
+    bakBinnen(bak.A.lengte, bak.A.breedte, Mh - t, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "middenbak.binnen"),
+    polyVlak("schaal.buiten", "buiten", [
+      rechthoekDeel("zijwand", Mz + 2 * t, Hd, [0, om, om, om], 2),
+      rechthoekDeel("halve dak", X - j / 2, Mz + 2 * t, [om, 10, om, 0], 2),
+      rechthoekDeel("halve wand", X - j / 2, Mh + s, [om, 10, 0, 0], 4),
+    ], buiten(...schaalIds), "schalenBekleden"),
+    vlak("schaal.binnen", "binnen", "kast-binnen", { Lo: Mz, Wo: 0, Ho: Mh + s }, binnen(...schaalIds), "schalenBekleden", {
+      zichtbaar: "open",
+      extra: {
+        platen: [
+          { code: "SZ", lengte: Mz, breedte: Mh + s, aantal: 2 },
+          { code: "SD", lengte: X - j / 2 - t, breedte: Mz, aantal: 2 },
+          { code: "SV", lengte: X - j / 2 - t, breedte: Mh + s - t, aantal: 4 },
+        ],
+        scharnieren: { lengte: 0, aantal: 0 },
+      },
+    }),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", Mz + 2 * t - 4, 2 * 15 + t, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+  ];
   return {
     template: "d4",
     karton: voegSamen(delen),
-    bekleding: [],
+    bekleding,
     blokken,
     // H18.3: dicht (Mx + 2t) × (Mz + 2t) × (Mh + s + t)
     buitenmaat: { lengte: Mx + 2 * t, breedte: Mz + 2 * t, hoogte: Hd },

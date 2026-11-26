@@ -4,12 +4,14 @@
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { DIKTE_LUSJE } from "../bouwstenen/lade";
 import { controleerDeellijn, deelPlaat, NAAD } from "../deellijn";
-import { waarde, type Ontwerp } from "../ontwerp";
+import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
 import { berekenKorpus } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { binnen, buiten, polyVlak, schuineRand, schuineRanden, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 /** H18.1: deuren open tot 110°. */
 const OPEN = 110;
@@ -40,11 +42,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
   for (const P of [PL, PR]) meldingen.push(...controleerDeellijn([S, 0], [P, Mz], [{ plaats: S, lengte: Mx }, { plaats: P, lengte: Mx }]));
 
   // H18.1: driehoeken binnen de zijwanden en achter de voorwanden (u t … Mx − t, v t … Mz)
-  const binnen = rechthoekPoly(t, t, Mx - t, Mz);
-  const links = deelPlaat(binnen, [S, 0], [PL, Mz], j);
+  const grond = rechthoekPoly(t, t, Mx - t, Mz);
+  const links = deelPlaat(grond, [S, 0], [PL, Mz], j);
   const rest = links.rechts;
   const rechts = deelPlaat(rest, [S, 0], [PR, Mz], j);
-  const vlakken = { L: links.links, M: rechts.links, R: deelPlaat(binnen, [S, 0], [PR, Mz], j).rechts };
+  const vlakken = { L: links.links, M: rechts.links, R: deelPlaat(grond, [S, 0], [PR, Mz], j).rechts };
 
   const delen: Plaat[] = [...korpus.karton];
   const blokken: Blok3D[] = [...korpus.blokken];
@@ -72,9 +74,35 @@ function bereken(o: Ontwerp): TemplateResultaat {
     if (groep) deur[groep].push(`${id}1`, `${id}2`);
   }
 
+  // H18.1: bekleding: korpus.binnen en lades zoals O5 (korpus.buiten is verborgen achter de mantel);
+  // deuren met omslag 10 om de open randen (K8); middendriehoek; linnen scharnieren (M8)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const g = t + 1;
+  const deurDelen: PolyDeel[] = [];
+  const binnenPlaten: { code: string; lengte: number; breedte: number; aantal: number }[] = [];
+  for (const [kant, voor, poly] of [
+    ["L", S - j / 2, vlakken.L],
+    ["R", Mx - S - j / 2, vlakken.R],
+  ] as const) {
+    deurDelen.push(rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]));
+    if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2 });
+    binnenPlaten.push({ code: `DZ${kant}`, lengte: Mz - t, breedte: Mh - 2 * t, aantal: 1 }, { code: `DV${kant}`, lengte: voor - t, breedte: Mh - 2 * t, aantal: 1 });
+  }
+  const bekleding: Bekledingsvlak[] = [
+    ...korpus.bekleding.filter((v) => v.id !== "korpus.buiten"),
+    polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
+    ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
+    vlak("deur.binnen", "binnen", "kast-binnen", { Lo: Mz - t, Wo: 0, Ho: Mh - 2 * t }, binnen("DZL", "DVL", "DZR", "DVR"), "deurenBekleden", {
+      zichtbaar: "open",
+      extra: { platen: binnenPlaten, scharnieren: { lengte: 0, aantal: 0 } },
+    }),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * 15, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+  ];
+
   return {
     ...korpus,
     template: "d2",
+    bekleding,
     karton: voegSamen(delen),
     blokken,
     buitenmaat: { lengte: Mx, breedte: Mz, hoogte: Mh },

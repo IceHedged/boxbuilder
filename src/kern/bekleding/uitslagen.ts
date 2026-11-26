@@ -7,6 +7,7 @@ import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
+import { polygoonUitslag } from "./schuin";
 import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
@@ -204,6 +205,15 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         return alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front");
       });
       return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "polygoon": {
+      // H19.4, BK4: elk deel met zijn omslag per rand; inkepingen op de bissectrice, bogen om de 10°
+      const delen: PapierDeel[] = [];
+      for (const p of v.extra?.polygonen ?? []) {
+        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
+      }
+      return { opties: enkel("stuk", delen), meldingen };
     }
 
     case "vrij-plaat": {

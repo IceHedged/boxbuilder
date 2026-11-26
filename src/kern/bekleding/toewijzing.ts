@@ -50,7 +50,8 @@ const NAMEN = {
 /** H16.2: rol van een vlak in de standaardtoewijzing. */
 function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
-  if (v.id === "kast.buiten") return "linnen";
+  // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
+  if (v.id === "kast.buiten" || v.id === "scharnier") return "linnen";
   if (v.id === "kast.binnen") return "binnen";
   if (v.id === "lade.front" || v.id === "lade.buiten") return "sier";
   if (v.id === "lade.binnen") return "binnen";
@@ -164,7 +165,7 @@ export function pasSjabloonToe(ontwerp: Ontwerp, sjabloon: Sjabloon, r: Template
         if (binnenkant(v)) return papier(2);
         return isDeksel(v.id) || v.id === "kast.buiten" ? papier(0) : papier(1);
       case "linnenBinnen":
-        if (v.id === "kast.buiten") return linnen();
+        if (v.id === "kast.buiten" || v.id === "scharnier") return linnen();
         return binnenkant(v) ? papier(1) : papier(0);
     }
   };

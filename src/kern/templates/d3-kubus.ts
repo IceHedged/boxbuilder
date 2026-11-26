@@ -3,11 +3,13 @@
 // of b (rechts). Kraag binnen in de bak, dikte t + 2p. Assen: x = L, y omhoog, z = W (−z = achter).
 import { karton, plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { controleerDeellijn, deelPlaat, hoekVan, naadVan, NAAD } from "../deellijn";
-import { waarde, type Ontwerp } from "../ontwerp";
+import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { bakBinnen, binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 const OPEN = 120;
 
@@ -90,10 +92,48 @@ function bereken(o: Ontwerp): TemplateResultaat {
       : { id: "deksel", blokken: deksel, punt: [x0, a, 0] as [number, number, number], as: [0, 0, 1] as [number, number, number], hoek: (OPEN * Math.PI) / 180, volgorde: 1 },
   ];
 
+  // H18.2: bekleding stuk per stuk; voor- en achterwand als polygoon met omslag langs de schuine rand (BK4)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const alleOm = (pts: P2[], w: number) => pts.map(() => w);
+  const zij = (naam: string, h: number): PolyDeel => rechthoekDeel(naam, W - 2 * t, h, [om, 0, om, 0]);
+  const binnenZij = (naam: string, h: number): PolyDeel => rechthoekDeel(naam, W - 2 * t, Math.max(h - t, 1), [-2, -2, -2, -2]);
+  const bekleding: Bekledingsvlak[] = [
+    polyVlak("bak.buiten", "buiten", [
+      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2 },
+      zij("zijwand links", a - j / 2),
+      zij("zijwand rechts", b - j / 2),
+      rechthoekDeel("bodem", L - 2, W - 2, [0, 0, 0, 0]),
+    ], buiten("BV1", "BV2", "BZL", "BZR", "A"), "bakBekleden"),
+    polyVlak("deksel.buiten", "buiten", [
+      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, om), aantal: 2 },
+      zij("zijwand links", H - a - j / 2),
+      zij("zijwand rechts", H - b - j / 2),
+      rechthoekDeel("top", L - 2, W - 2, [0, 0, 0, 0]),
+    ], buiten("DV1", "DV2", "DZL", "DZR", "T"), "bakBekleden"),
+    polyVlak("bak.binnen", "binnen", [
+      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, -2), aantal: 2 },
+      binnenZij("zijwand links", a - j / 2),
+      binnenZij("zijwand rechts", b - j / 2),
+      rechthoekDeel("bodem", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]),
+    ], binnen("BV1", "BV2", "BZL", "BZR", "A"), "bakBinnen", { zichtbaar: "open" }),
+    polyVlak("deksel.binnen", "binnen", [
+      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, -2), aantal: 2 },
+      binnenZij("zijwand links", H - a - j / 2),
+      binnenZij("zijwand rechts", H - b - j / 2),
+      rechthoekDeel("top", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]),
+    ], binnen("DV1", "DV2", "DZL", "DZR", "T"), "bakBinnen", { zichtbaar: "open" }),
+    // M3: kraag als schotpapier (over de bovenrand, beide zijden)
+    vlak("kraag", "binnen", "schotpapier", { Lo: KV.lengte, Wo: kt, Ho: kh }, buiten("KV1", "KV2", "KZ1", "KZ2"), "kraagPlaatsen", {
+      zichtbaar: "open",
+      extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2 }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2 }] },
+    }),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", W - 4, 2 * 15 + j, [0, 0, 0, 0])], [], "scharnierMaken"),
+  ];
+
   return {
     template: "d3",
     karton: voegSamen(delen),
-    bekleding: [],
+    bekleding,
     blokken,
     buitenmaat: { lengte: L, breedte: W, hoogte: H },
     afgeleid: { a, b, hk, hkMax, hoek: hoekVan([0, a], [L, b]), naad: naadVan([0, a], [L, b]) },

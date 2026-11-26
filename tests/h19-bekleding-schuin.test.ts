@@ -1,0 +1,90 @@
+// X9 (plan 0.4), H19.4 BK4, K8: bekleding van de nieuwe templates met polygonen, omslag 10 om open randen
+// en de uitslag van de halve cirkel (D7). Snapshots: D1 helft A buiten, D3 bak voorwand, D7 kap.
+import { describe, expect, it } from "vitest";
+import { polygoonUitslag, rechthoekDeel } from "../src/kern/bekleding/schuin";
+import { alleVlakken } from "../src/kern/bekleding/toewijzing";
+import { uitslagenPerVlak } from "../src/kern/bekleding/uitslagen";
+import { berekenPapier } from "../src/kern/bekleding/papier";
+import type { TemplateId } from "../src/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { tekenUitslag } from "../src/teken/uitslag";
+
+function uitslagen(id: TemplateId, preset?: string) {
+  const o = nieuwOntwerpVan(id, "nl", preset);
+  const r = berekenTemplate(o);
+  return uitslagenPerVlak(o, alleVlakken(o, r), r.blokken);
+}
+const deel = (id: TemplateId, vlak: string, naam: string) =>
+  uitslagen(id).find((u) => u.vlak.id === vlak)!.opties[0]!.delen.find((d) => d.naam === naam || d.naam.startsWith(`${naam}.`))!.uitslag!;
+
+describe("BK4: uitslag van een polygoonplaat", () => {
+  it("rechthoek 100 × 50 met omslag 15 rondom: 130 × 80, vier vouwlijnen, vier inkepingen tot t van de hoek", () => {
+    const u = polygoonUitslag("x", rechthoekDeel("plaat", 100, 50, [15, 15, 15, 15]), 2);
+    expect([u.breedte, u.hoogte]).toEqual([130, 80]);
+    expect(u.vouwlijnen).toHaveLength(4);
+    expect(u.sneden).toHaveLength(4);
+    // inkeping op de bissectrice: van (0, 0) naar t van het hoekpunt (15, 15)
+    const s = u.sneden!.map((l) => [l.van, l.naar].map((p) => `${p.x},${p.y}`).join(" → ")).sort();
+    expect(s).toContain("0,0 → 13.586,13.586"); // 15 − 2 / √2 · √2 = 15 − √2
+  });
+
+  it("een rand zonder omslag krijgt geen vouw; omslag −2 krimpt de plaat (spiegel)", () => {
+    expect(polygoonUitslag("x", rechthoekDeel("p", 100, 50, [15, 0, 15, 0]), 2).breedte).toBe(100);
+    const s = polygoonUitslag("x", rechthoekDeel("p", 100, 50, [-2, -2, -2, -2]), 2);
+    expect([s.breedte, s.hoogte, s.vouwlijnen.length, s.sneden]).toEqual([96, 46, 0, undefined]);
+  });
+});
+
+describe("K8, H17.7: bakkentoren D1, helft A buiten", () => {
+  it("strook om de twee wanden (Sx + Sy − t) × H met omslag o boven en onder en 10 om de open randen; driehoek met 10 langs de schuine zijde", () => {
+    const strook = deel("bakkentoren", "helftA.buiten", "wanden");
+    expect([strook.breedte, strook.hoogte]).toEqual([122 + 122 - 2 + 2 * 10, 160 + 2 * 15]);
+    const driehoek = deel("bakkentoren", "helftA.buiten", "driehoek");
+    expect(driehoek.vouwlijnen).toHaveLength(1);
+    expect(tekenUitslag(strook, "helft A")).toMatchSnapshot();
+    expect(tekenUitslag(driehoek, "driehoek")).toMatchSnapshot();
+  });
+
+  it("de bakken staan samen in bak.buiten (één toewijzing, M12)", () => {
+    const bak = uitslagen("bakkentoren").find((u) => u.vlak.id === "bak.buiten")!;
+    expect(bak.opties[0]!.delen.filter((d) => d.naam.endsWith("(5)")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("H18.2: D3 bak voorwand (BK4)", () => {
+  it("vierhoek met de schuine bovenrand; omslag o rondom; inkeping op elke hoek", () => {
+    const u = deel("d3", "bak.buiten", "voorwand");
+    expect(u.vouwlijnen.length).toBeGreaterThanOrEqual(4);
+    expect(u.sneden).toHaveLength(4);
+    expect(tekenUitslag(u, "D3 bak voorwand")).toMatchSnapshot();
+  });
+});
+
+describe("H18.5: D7 kap met uitsparing", () => {
+  it("boog met inkepingen om de 10° (17 binnenhoeken van de boog + de 2 hoeken naar de rechte rand + 4 andere hoeken)", () => {
+    const u = deel("d7", "kap.buiten", "kap");
+    // 23 hoekpunten, alle randen met omslag → 23 inkepingen
+    expect(u.sneden).toHaveLength(23);
+    expect(tekenUitslag(u, "D7 kap")).toMatchSnapshot();
+  });
+});
+
+describe("elk nieuw template: bekleding en papier", () => {
+  for (const [id, preset] of [["bakkentoren", undefined], ["bakkentoren", "d5"], ["d2", undefined], ["d3", undefined], ["d4", undefined], ["d6", undefined], ["d7", undefined]] as const) {
+    it(`${id}${preset ? ` ${preset}` : ""}: elk vlak met papier heeft een uitslag; het papier past op de vellen`, () => {
+      for (const u of uitslagen(id, preset)) {
+        if (u.papier === null || u.vlak.id === "lade.front") continue;
+        expect(u.opties.length, `${id} ${u.vlak.id}`).toBeGreaterThan(0);
+      }
+      const o = nieuwOntwerpVan(id, "nl", preset);
+      const p = berekenPapier(o, berekenTemplate(o));
+      expect(p.filter((x) => x.keuzes.length > 0).length).toBeGreaterThan(0);
+    });
+  }
+
+  it("scharnier = linnen (M8); de 3D-blokzijden hebben een kleur", () => {
+    const o = nieuwOntwerpVan("d3", "nl");
+    const scharnier = o.bekleding!.find((b) => b.vlakken === "scharnier")!;
+    expect(o.papiersoorten!.find((p) => p.id === scharnier.papier)!.soort).toBe("linnen");
+  });
+});

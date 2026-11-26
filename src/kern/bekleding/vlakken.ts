@@ -9,6 +9,7 @@ import type { Maten } from "../maten";
 import type { Onderdeel } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
 import { omhulling } from "../ruimte";
+import type { PolyDeel } from "./schuin";
 
 export type VlakGroep = "buiten" | "binnen" | "lade" | "schotten" | "kast" | "vrij";
 export const VLAKGROEPEN: readonly VlakGroep[] = ["buiten", "binnen", "lade", "schotten", "kast", "vrij"];
@@ -23,6 +24,8 @@ export type VlakType =
   | "schotpapier"
   | "lade-front"
   | "vrij-plaat"
+  // H19.4, BK4 (vanaf 0.4): stuk per stuk met polygoonplaten, omslag per rand
+  | "polygoon"
   // kraagdoos (H4): de bestaande lagen
   | "deksel-buiten"
   | "kraag"
@@ -75,6 +78,8 @@ export interface VlakExtra {
   lades?: { lengte: number; diepte: number; hoogte: number }[];
   /** BK3: vrije plaat. */
   plaat?: { lengte: number; breedte: number };
+  /** H19.4, BK4: polygoondelen met omslag per rand (nieuwe templates van 0.4). */
+  polygonen?: PolyDeel[];
 }
 
 export interface Bekledingsvlak {
@@ -323,4 +328,36 @@ export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; 
     if (zijden.length > 0) uit.push({ id: z.id, zijden });
   }
   return uit;
+}
+
+// ------------------------------------------------------------------ 0.4: polygoonvlakken (H19.4, BK4)
+
+/** H19.4: een vlak van polygoondelen (stuk per stuk) met omslag per rand. Ho = 0: platte delen. */
+export function polyVlak(
+  id: string,
+  groep: VlakGroep,
+  delen: PolyDeel[],
+  blokken: Blokzijde[],
+  stap: string,
+  opties: Omit<Opties, "extra"> = {},
+): Bekledingsvlak {
+  const xs = delen.flatMap((d) => d.punten.map((p) => p[0]));
+  const ys = delen.flatMap((d) => d.punten.map((p) => p[1]));
+  const maat = { Lo: Math.max(...xs) - Math.min(...xs), Wo: Math.max(...ys) - Math.min(...ys), Ho: 0 };
+  return vlak(id, groep, "polygoon", maat, blokken, stap, { randen: { boven: "omslag", onder: "omslag" }, ...opties, extra: { polygonen: delen } });
+}
+
+/** H19.4: omslag per rand: `open` (10, K8) op de langste rand (de schuine zijde van een driehoek), anders `rest`. */
+export function schuineRand(punten: [number, number][], open = 10, rest = 0): number[] {
+  const l = punten.map((p, i) => Math.hypot(punten[(i + 1) % punten.length]![0] - p[0], punten[(i + 1) % punten.length]![1] - p[1]));
+  const max = Math.max(...l);
+  return l.map((x) => (x === max ? open : rest));
+}
+
+/** H19.4: omslag `open` op elke rand die niet langs een as loopt (de schuine randen), anders `rest`. */
+export function schuineRanden(punten: [number, number][], open = 10, rest = 0): number[] {
+  return punten.map((p, i) => {
+    const q = punten[(i + 1) % punten.length]!;
+    return Math.abs(q[0] - p[0]) > 1e-6 && Math.abs(q[1] - p[1]) > 1e-6 ? open : rest;
+  });
 }

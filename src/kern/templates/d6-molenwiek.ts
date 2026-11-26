@@ -3,10 +3,12 @@
 // voren; elk volgend kwadrant is 90° gedraaid (2: links, 3: achter, 4: rechts).
 import { plaat, type Plaat } from "../bouwstenen/karton";
 import { bouwLade, type Lade } from "../bouwstenen/lade";
-import { waarde, type Ontwerp } from "../ontwerp";
+import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { buiten, ladeVlakken, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { rechthoekDeel } from "../bekleding/schuin";
 
 /** Draai een blok een kwartslag om de y-as: (x, z) → (−z, x). */
 function kwart(b: Blok3D): Blok3D {
@@ -69,10 +71,17 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokken.push(draai(wand, k), ...l.map((b) => draai(b, k)));
     lades.push({ id: `lade${n}`, blokken: l.map((b) => b.id), richting: draaiV([0, 0, 1], k), afstand: lade.diepte * 0.75 });
   }
+  // H18.4: koker stuk per stuk (bodem, top, halve wanden met omslag 10 om de open kopse kanten, K8); lades (K14)
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
+  const bekleding: Bekledingsvlak[] = [
+    polyVlak("koker.buiten", "buiten", [rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4)], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
+    ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0),
+  ];
   return {
     template: "d6",
     karton: voegSamen(delen),
-    bekleding: [],
+    bekleding,
     blokken,
     buitenmaat: { lengte: S, breedte: S, hoogte: H },
     afgeleid: { vak, ladeB: lade.lengte, ladeD: lade.diepte, ladeH: lade.hoogte },
