@@ -3,7 +3,7 @@
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
 import type { Aftekening, Inzet, Segment } from "../kern/aftekenen";
-import { INZET_VERGROTING } from "../kern/aftekenen";
+import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { nieuwePlaatser, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
@@ -192,10 +192,11 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   }
   pl.vast.push(...vast);
   const segmentTekst = (sg: Segment) => (sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))}` : g(sg.lengte));
-  // korte lijnen eerst: die hebben de minste ruimte
+  // H6, R4: alleen lange snijlijnen (20 mm of langer) krijgen hun maat op de hoofdtekening; korte stukken
+  // staan in een inzet. Korte lijnen eerst: die hebben de minste ruimte.
   const teLabelen = a.delen
     .flatMap((d) => d.segmenten)
-    .filter((sg) => !sg.opRand && sg.lengte >= 5)
+    .filter((sg) => !sg.opRand && sg.lengte >= MAAT_GRENS - 1e-9)
     .sort((p, q) => p.lengte - q.lengte);
   for (const sg of teLabelen) {
     const van = P(sg.van);

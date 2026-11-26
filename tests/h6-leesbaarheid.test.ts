@@ -1,6 +1,6 @@
 // H6: alle maten in de aftekentekening blijven leesbaar en wijzen naar de juiste lijn.
 import { describe, expect, it } from "vitest";
-import { aftekeningen, type Aftekening } from "../src/kern/aftekenen";
+import { aftekeningen, MAAT_GRENS, type Aftekening } from "../src/kern/aftekenen";
 import { berekenMaten } from "../src/kern/maten";
 import { berekenPapier } from "../src/kern/papier";
 import { opmaakAftekening, opmaakInzet, type Maatlabel } from "../src/teken/aftekentekening";
@@ -79,9 +79,13 @@ describe("H6 leesbaarheid van de aftekentekening", () => {
         }
         // elk label wijst naar de juiste lijn
         for (const l of labels) expect(wijstNaarLijn(l), `${l.soort} ${l.tekst}`).toBe(true);
-        // elke snijlijn van 5 mm of meer (niet op de velrand) heeft precies één maat
-        const verwacht = a.delen.flatMap((d) => d.segmenten).filter((sg) => !sg.opRand && sg.lengte >= 5).length;
-        expect(labels.filter((l) => l.soort === "segment")).toHaveLength(verwacht);
+        // R4: elke snijlijn van 20 mm of meer (niet op de velrand) heeft precies één maat, en geen maat is korter
+        const verwacht = a.delen.flatMap((d) => d.segmenten).filter((sg) => !sg.opRand && sg.lengte >= MAAT_GRENS).length;
+        const segmentlabels = labels.filter((l) => l.soort === "segment");
+        expect(segmentlabels).toHaveLength(verwacht);
+        for (const l of segmentlabels) {
+          expect(Math.hypot(l.lijn[1].x - l.lijn[0].x, l.lijn[1].y - l.lijn[0].y) / opmaakAftekening(a, teksten).schaal).toBeGreaterThanOrEqual(MAAT_GRENS - 1e-6);
+        }
         // elke liniaalmaat staat erop
         expect(labels.filter((l) => l.soort === "liniaal-x")).toHaveLength(a.xLiniaal.length);
         expect(labels.filter((l) => l.soort === "liniaal-y")).toHaveLength(a.yLiniaal.length);

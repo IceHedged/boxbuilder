@@ -26,7 +26,7 @@ function referentie() {
 }
 
 describe("H6 referentie: kruis P1 van het origineel", () => {
-  test.fails("raster, 8 vouwlijnen, 2 typen inzet, maten 112, 55, 68, 72", () => {
+  test("raster, 8 vouwlijnen, 2 typen inzet, maten 112, 55, 68, 72", () => {
     const a = referentie();
     // R1: liniaal alleen uit het raster (x 0 is de velrand)
     expect([0, ...a.xLiniaal]).toEqual([0, 12, 80, 196, 264, 276]);
