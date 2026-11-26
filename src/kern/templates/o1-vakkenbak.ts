@@ -3,6 +3,7 @@ import { bouwBak } from "../bouwstenen/bak";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import { waarde, type Ontwerp } from "../ontwerp";
 import { bakBlokken, bouwSegment, dikten, metCode, schotBlokken } from "./gemeen";
+import { bakBinnen, bakBuiten, binnen, schotVlak } from "../bekleding/vlakken";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 
 function bereken(o: Ontwerp): TemplateResultaat {
@@ -13,10 +14,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const bak = bouwBak(Li, Wi, Hi, t, p);
   // H12.4: segment "bak", standaard 3 + 3; de schotten staan op de beklede bodem
   const { segment, schotten, meldingen } = bouwSegment(o, "bak", O1.segmenten.bak!, bak.netto, Hi, t + p);
+  const blokken = [...bakBlokken(bak, t, 0, 0, "bak", "bak"), ...schotBlokken(segment, t, "bak")];
   return {
     template: "o1",
     karton: [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C), ...schotten.lang, ...schotten.kort],
-    blokken: [...bakBlokken(bak, t, 0, 0, "bak", "bak"), ...schotBlokken(segment, t, "bak")],
+    blokken,
+    // H15.2: bak.buiten, bak.binnen, schotten
+    bekleding: [bakBuiten(bak), bakBinnen(Li, Wi, Hi, binnen("A", "B1", "B2", "C1", "C2")), ...schotVlak(schotten, blokken, t + 2 * p)],
     buitenmaat: bak.karton,
     afgeleid: { hs: segment.hs },
     segmenten: { bak: segment },

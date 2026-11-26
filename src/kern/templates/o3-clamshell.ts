@@ -10,6 +10,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, ladeDelen, rompBlokken, rompDelen, schotBlokken, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { bakBinnen, binnen, buiten, kastVlakken, ladeVlakken, rompBuiten, schotVlak, vlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
 
@@ -69,6 +70,19 @@ function bereken(o: Ontwerp): TemplateResultaat {
     template: "o3",
     karton: voegSamen([...rompDelen(romp), G, H, kast.K1, kast.K2, kast.K3, ...ladeDelen(lade), ...schotten.lang, ...schotten.kort]),
     blokken,
+    bekleding: [
+      // H15.3 wand-3: strook om de 3 wanden van de dekselbak; de bovenrand zit onder K3 (geen omslag)
+      vlak("dekselbak.buiten", "buiten", "wand-3", { Lo: L, Wo: W, Ho: Hd }, buiten("G", "H1", "H2"), "dekselbakBouwen", {
+        randen: { boven: "verborgen", onder: "omslag" },
+      }),
+      rompBuiten(romp, t, "binnen"),
+      bakBinnen(Li, Wi, Hb, [{ id: "T", zijde: "binnen", alleen: ["boven"] }, ...binnen("RA", "RZ1", "RZ2", "RV")], "rompBekleden"),
+      // H2 punt 5: dekselbak met 3 wanden: binnen een kruis zonder arm aan de open kant, midden op K3
+      bakBinnen(L, W, Hd + t, [...binnen("G", "H1", "H2"), { id: "K3", zijde: "binnen", alleen: ["onder"] }], "dekselbakBouwen", "dekselbak.binnen", { zonderArm: "achter" }),
+      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0),
+      ...schotVlak(schotten, blokken, t + 2 * p),
+      ...kastVlakken(kast, ["K1", "K2", "K3"], { binnen: false }),
+    ],
     buitenmaat: kast.dicht,
     afgeleid: { Hd, c, uk, g, Hr: romp.Hr, hs: segment.hs, dekselbakL: L, dekselbakW: W },
     segmenten: { bakBoven: segment },

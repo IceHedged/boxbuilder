@@ -136,17 +136,20 @@ export interface Vel {
   looprichting?: "breedte" | "hoogte";
 }
 
-// H9.1: Papiersoort = id, naam, kleur in app, vellen (lijst, mag leeg zijn).
+// H9.1: Papiersoort = id, naam, kleur in app, vellen (lijst, mag leeg zijn), soort (H16.1, F3).
 export interface Papiersoort {
   id: string;
   naam: string;
   kleur: string;
   vellen: Vel[];
+  /** F3: linnen is een papiersoort (dikte l, vel = baan). Ontbreekt = papier (H16.3). */
+  soort?: "papier" | "linnen";
 }
 
-// H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f.
+// H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.
 export interface Bekledingslaag {
-  papier: string;
+  papier: string | null;
+  /** Vlak-id (H15.2); oude laag-ids en "buitenkant" / "binnenkant" blijven aliassen (H16.3). */
   vlakken: string;
   methode: "automatisch" | "kruis" | "band" | "strook" | "stuk";
   o?: number;
@@ -204,15 +207,16 @@ export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {
     },
     // H9.4: twee papiersoorten, nog zonder velmaat (H9.3: "geen maat").
     papiersoorten: [
-      { id: "p1", naam: taal === "nl" ? "Sierpapier" : "Decorative paper", kleur: "#7fb3d5", vellen: [] },
-      { id: "p2", naam: taal === "nl" ? "Binnenpapier" : "Lining paper", kleur: "#e8dcc8", vellen: [] },
+      { id: "p1", naam: taal === "nl" ? "Sierpapier" : "Decorative paper", kleur: "#7fb3d5", vellen: [], soort: "papier" },
+      { id: "p2", naam: taal === "nl" ? "Binnenpapier" : "Lining paper", kleur: "#e8dcc8", vellen: [], soort: "papier" },
     ],
+    // H16.2: één laag per bekledingsvlak (H15.2)
     bekleding: [
-      { papier: "p1", vlakken: "buiten-bak", methode: "automatisch" },
-      { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" },
+      { papier: "p1", vlakken: "bak.buiten", methode: "automatisch" },
+      { papier: "p1", vlakken: "deksel.buiten", methode: "automatisch" },
       { papier: "p2", vlakken: "kraag", methode: "automatisch" },
-      { papier: "p2", vlakken: "binnenbodem", methode: "automatisch" },
-      { papier: "p2", vlakken: "binnen-deksel", methode: "automatisch" },
+      { papier: "p2", vlakken: "bak.binnenbodem", methode: "automatisch" },
+      { papier: "p2", vlakken: "deksel.binnen", methode: "automatisch" },
     ],
   };
 }

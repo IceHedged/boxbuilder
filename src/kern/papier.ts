@@ -27,10 +27,20 @@ export const LAGEN: readonly LaagId[] = ["buiten-bak", "buiten-deksel", "kraag",
 /** H5, A8: binnenlagen krijgen eerst een eenvoudiger methode. */
 const BINNENLAGEN: readonly LaagId[] = ["kraag", "binnenbodem", "binnen-deksel"];
 
+/** H16.3: vlak-ids van de kraagdoos → de lagen van 0.1. */
+const LAAG_VAN_VLAK: Record<string, LaagId> = {
+  "bak.buiten": "buiten-bak",
+  "deksel.buiten": "buiten-deksel",
+  kraag: "kraag",
+  "bak.binnenbodem": "binnenbodem",
+  "deksel.binnen": "binnen-deksel",
+};
+
 /** H9.1 "vlakken" van een bekledingslaag → lagen. "buitenkant"/"binnenkant" uit het voorbeeld in H9.4. */
 export function lagenVan(vlakken: string): LaagId[] {
   if (vlakken === "buitenkant") return ["buiten-bak", "buiten-deksel"];
   if (vlakken === "binnenkant") return ["kraag", "binnenbodem", "binnen-deksel"];
+  if (LAAG_VAN_VLAK[vlakken]) return [LAAG_VAN_VLAK[vlakken]!];
   return (LAGEN as readonly string[]).includes(vlakken) ? [vlakken as LaagId] : [];
 }
 

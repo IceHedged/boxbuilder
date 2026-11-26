@@ -5,6 +5,7 @@ import { waarde, type Ontwerp, type TemplateId } from "../ontwerp";
 import { blokTussen, type Blok3D, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, metCode } from "./gemeen";
 import type { Linnendeel, TemplateInfo, TemplateResultaat } from "./type";
+import { binnen, buiten, vlak } from "../bekleding/vlakken";
 
 function maak(variant: ChitsuVariant): TemplateInfo {
   const id = `chitsu${variant}` as TemplateId;
@@ -66,10 +67,39 @@ function maak(variant: ChitsuVariant): TemplateInfo {
       );
     }
 
+    // H15.2: kast.buiten (linnen, H2.1: A één stuk, B en C rij en kolom) en kast.binnen (spiegel per plaat)
+    const lengte = P1.breedte;
+    const rij = c.rij.map((d) => d.lengte);
+    const stukken = [{ naam: "linnen", rij, lengte }];
+    if (variant !== "A") {
+      const Ek = c.kop[0]!;
+      const kleppen = variant === "B" ? [c.kop[1]!.breedte, c.kop[1]!.breedte] : [c.kop[1]!.breedte, c.kop[2]!.breedte];
+      // H2.1: kolom F – E – P2 – E – F, overlap 15 op P2
+      stukken.push({ naam: "linnenKolom", rij: [kleppen[0]!, Ek.breedte, lengte, Ek.breedte, kleppen[1]!], lengte: c.Wc });
+    }
+    const kopIds = blokken.filter((b) => ["E", "F1", "F2"].includes(b.code)).map((b) => b.id);
+    const scharnieren = { lengte, aantal: rij.length - 1 };
+    const bekleding = [
+      vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * g, Ho: 0 }, buiten("P1", "S1", "P2", "S2", "P3", ...kopIds), "kastBekleden", {
+        randen: { boven: "omslag", onder: "omslag" },
+        extra: {
+          stukken,
+          g,
+          scharnieren,
+          ...(variant === "B" ? { linnenDelen: linnen.filter((l) => l.code === "F") } : {}),
+        },
+      }),
+      vlak("kast.binnen", "binnen", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen("P1", "S1", "P2", "S2", "P3", ...kopIds), "kastBinnen", {
+        zichtbaar: "open",
+        extra: { platen: [...c.rij, ...kartonKop].map((d) => ({ code: d.code, lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })), g, scharnieren },
+      }),
+    ];
+
     return {
       template: id,
       karton: [...c.rij, ...kartonKop.map((d) => metCode(d.code, d))],
       blokken,
+      bekleding,
       buitenmaat: c.dicht,
       afgeleid: { g, Wc: c.Wc, Hc: c.Hc, Tc: c.Tc },
       segmenten: {},

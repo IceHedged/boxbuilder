@@ -1,0 +1,326 @@
+// H15: bekledingsvlakken. Een samenhangend deel van de buiten- of binnenkant dat met één papiersoort
+// bekleed wordt (F2). Elke template geeft de lijst van zijn vlakken (H15.2). Zuiver, geen DOM. Alle maten in mm.
+import type { Bak } from "../bouwstenen/bak";
+import type { Kast } from "../bouwstenen/kast";
+import type { Lade } from "../bouwstenen/lade";
+import type { Romp } from "../bouwstenen/romp";
+import type { Schotten, Schotpapier } from "../bouwstenen/schotten";
+import type { Maten } from "../maten";
+import type { Onderdeel } from "../ontwerp";
+import type { Blok3D } from "../ruimte";
+import { omhulling } from "../ruimte";
+
+export type VlakGroep = "buiten" | "binnen" | "lade" | "schotten" | "kast" | "vrij";
+export const VLAKGROEPEN: readonly VlakGroep[] = ["buiten", "binnen", "lade", "schotten", "kast", "vrij"];
+
+export type VlakType =
+  | "bak-buiten"
+  | "bak-buiten-zonder-bodem"
+  | "wand-3"
+  | "binnen-kruis"
+  | "kast-buiten"
+  | "kast-binnen"
+  | "schotpapier"
+  | "lade-front"
+  | "vrij-plaat"
+  // kraagdoos (H4): de bestaande lagen
+  | "deksel-buiten"
+  | "kraag"
+  | "binnenbodem"
+  | "binnen-deksel";
+
+/** De zes zijden van een blok: −x links, +x rechts, −y onder, +y boven, −z achter (rug), +z voor. */
+export type Zijde6 = "links" | "rechts" | "onder" | "boven" | "achter" | "voor";
+/** Volgorde van de materialen van een doos in Three.js: +x, −x, +y, −y, +z, −z. */
+export const ZIJDEN6: readonly Zijde6[] = ["rechts", "links", "boven", "onder", "voor", "achter"];
+
+export interface Blokzijde {
+  id: string;
+  zijde: "buiten" | "binnen";
+  /** Alleen deze zijden (bijv. de bovenkant van de binnenbodem). */
+  alleen?: Zijde6[];
+  /** Deze zijden niet (bijv. het front van een lade hoort bij lade.front). */
+  zonder?: Zijde6[];
+}
+
+/** H15.3, BK1: opening in een wand, z0 … z1 vanaf de onderrand. */
+export interface Opening {
+  wand: "voor" | "achter" | "links" | "rechts";
+  z0: number;
+  z1: number;
+}
+
+/** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
+export interface VlakExtra {
+  /** Kraagdoos: de oude laag-id (H16.3) en de maten (H4). */
+  laag?: "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
+  maten?: Maten;
+  /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
+  wanden?: { achter: string; voor: string; links: string; rechts: string };
+  /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
+  zonderArm?: "achter";
+  /** H2.1: kast-buiten: platen op linnen in één stuk (chitsu B, C: twee stukken). */
+  stukken?: { naam: string; rij: number[]; lengte: number }[];
+  /** Chitsu B: stofkleppen van linnen zonder bord. */
+  linnenDelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
+  g?: number;
+  /** H2.1: kast-binnen: spiegel per plaat; binnenscharnier van linnen over elke spleet. */
+  platen?: { code: string; lengte: number; breedte: number; aantal: number }[];
+  scharnieren?: { lengte: number; aantal: number };
+  /** H11.2: schotpapier. */
+  schotten?: Schotpapier[];
+  /** BK2: front van de lade(s). */
+  front?: { lengte: number; hoogte: number; tf: number; aantal: number };
+  /** O5: alle lades samen (G2). */
+  lades?: { lengte: number; diepte: number; hoogte: number }[];
+  /** BK3: vrije plaat. */
+  plaat?: { lengte: number; breedte: number };
+}
+
+export interface Bekledingsvlak {
+  /** Bijv. "deksel.buiten", "bak.binnen", "lade.front". */
+  id: string;
+  groep: VlakGroep;
+  type: VlakType;
+  /** Karton-buitenmaat of binnenmaat, volgens het type. */
+  maat: { Lo: number; Wo: number; Ho: number };
+  randen: { boven: "omslag" | "verborgen"; onder: "omslag" | "bodem" | "verborgen" };
+  openingen?: Opening[];
+  zichtbaar: "dicht" | "open" | "nooit";
+  /** 3D: welke blokzijden dit vlak kleurt. */
+  blokken: Blokzijde[];
+  /** Bouwstap in de handleiding (H15.4). */
+  stap: string;
+  extra?: VlakExtra;
+}
+
+type Opties = Partial<Pick<Bekledingsvlak, "randen" | "openingen" | "zichtbaar" | "extra">>;
+
+export function vlak(
+  id: string,
+  groep: VlakGroep,
+  type: VlakType,
+  maat: Bekledingsvlak["maat"],
+  blokken: Blokzijde[],
+  stap: string,
+  opties: Opties = {},
+): Bekledingsvlak {
+  return {
+    id,
+    groep,
+    type,
+    maat,
+    randen: opties.randen ?? { boven: "omslag", onder: "bodem" },
+    ...(opties.openingen ? { openingen: opties.openingen } : {}),
+    zichtbaar: opties.zichtbaar ?? "dicht",
+    blokken,
+    stap,
+    ...(opties.extra ? { extra: opties.extra } : {}),
+  };
+}
+
+export const buiten = (...ids: string[]): Blokzijde[] => ids.map((id) => ({ id, zijde: "buiten" }));
+export const binnen = (...ids: string[]): Blokzijde[] => ids.map((id) => ({ id, zijde: "binnen" }));
+
+// ------------------------------------------------------------------ bouwstenen → vlakken
+
+/** H15.2: bak buiten (H11.1), blokken A, B1, B2, C1, C2 zoals in bakBlokken. */
+export function bakBuiten(bak: Bak, opties: { zonderBodem?: boolean; id?: string; stap?: string } = {}): Bekledingsvlak {
+  const m = bak.karton;
+  return vlak(
+    opties.id ?? "bak.buiten",
+    "buiten",
+    opties.zonderBodem ? "bak-buiten-zonder-bodem" : "bak-buiten",
+    { Lo: m.lengte, Wo: m.breedte, Ho: m.hoogte },
+    buiten("A", "B1", "B2", "C1", "C2"),
+    opties.stap ?? "bakBekleden",
+    {
+      randen: { boven: "omslag", onder: opties.zonderBodem ? "verborgen" : "bodem" },
+      extra: { wanden: { achter: "B1", voor: "B2", links: "C1", rechts: "C2" } },
+    },
+  );
+}
+
+/** H15.3 binnen-kruis: midden Li × Wi, armen Hi − o + 2. */
+export function bakBinnen(Li: number, Wi: number, Hi: number, blokken: Blokzijde[], stap = "bakBinnen", id = "bak.binnen", extra?: VlakExtra): Bekledingsvlak {
+  return vlak(id, "binnen", "binnen-kruis", { Lo: Li, Wo: Wi, Ho: Hi }, blokken, stap, {
+    randen: { boven: "verborgen", onder: "bodem" },
+    zichtbaar: "open",
+    ...(extra ? { extra } : {}),
+  });
+}
+
+/** H11.2: schotpapier, alleen als er schotten zijn. */
+export function schotVlak(schotten: Schotten, blokken: Blok3D[], ts: number): Bekledingsvlak[] {
+  const ids = blokken.filter((b) => b.groep === "schot").map((b) => b.id);
+  if (ids.length === 0 || schotten.papier.length === 0) return [];
+  const eerste = schotten.lang[0] ?? schotten.kort[0]!;
+  return [
+    vlak("schotten", "schotten", "schotpapier", { Lo: eerste.lengte, Wo: ts, Ho: schotten.hs }, ids.map((id) => ({ id, zijde: "buiten", alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
+      zichtbaar: "open",
+      extra: { schotten: schotten.papier },
+    }),
+  ];
+}
+
+/** H2.1: kast buiten (linnen) en binnen (spiegel per plaat + binnenscharnieren). */
+export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boolean; zonderBinnen?: string[] }): Bekledingsvlak[] {
+  const platen = codes.map((c) => kast[c as "K1"]!).filter(Boolean);
+  const rij = platen.map((p) => p.breedte);
+  const lengte = platen[0]!.lengte;
+  const uit = [
+    vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * kast.g, Ho: 0 }, buiten(...codes), "kastBekleden", {
+      randen: { boven: "omslag", onder: "omslag" },
+      extra: { stukken: [{ naam: "linnen", rij, lengte }], g: kast.g, scharnieren: { lengte, aantal: rij.length - 1 } },
+    }),
+  ];
+  if (opties.binnen) {
+    const ids = codes.filter((c) => !(opties.zonderBinnen ?? []).includes(c));
+    uit.push(
+      vlak("kast.binnen", "kast", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...ids), "kastBinnen", {
+        zichtbaar: "open",
+        extra: { platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })), g: kast.g, scharnieren: { lengte, aantal: rij.length - 1 } },
+      }),
+    );
+  }
+  return uit;
+}
+
+/** H11.4: romp buiten (onderkant op K1 verborgen) met de opening van het ladevak in de voorwand (BK1). */
+export function rompBuiten(romp: Romp, t: number, groep: VlakGroep): Bekledingsvlak {
+  const m = romp.karton;
+  return vlak(
+    "romp.buiten",
+    groep,
+    "bak-buiten-zonder-bodem",
+    { Lo: m.lengte, Wo: m.breedte, Ho: m.hoogte },
+    [...buiten("RA", "RZ1", "RZ2", "RV"), { id: "A", zijde: "buiten", alleen: [] }],
+    "rompBekleden",
+    {
+      randen: { boven: "omslag", onder: "verborgen" },
+      // BK1: het ladevak is open aan de voorkant, van de onderrand tot onder de voorwand boven
+      openingen: [{ wand: "voor", z0: 0, z1: t + romp.ladevak.hoogte }],
+      zichtbaar: groep === "buiten" ? "dicht" : "open",
+      extra: { wanden: { achter: "RA", voor: "RV", links: "RZ1", rechts: "RZ2" } },
+    },
+  );
+}
+
+/**
+ * H11.5: lade buiten, binnen en front. `ids` per lade: front-, achter-, zij- en bodemblok.
+ * Zonder frontplaat (tf = 0) is de voorwand het front; met frontplaat (O5) de plaat LF.
+ */
+export function ladeVlakken(
+  lades: Lade[],
+  ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[],
+  t: number,
+  tf: number,
+): Bekledingsvlak[] {
+  const l = lades[0]!;
+  const blokBuiten: Blokzijde[] = [];
+  const blokBinnen: Blokzijde[] = [];
+  const blokFront: Blokzijde[] = [];
+  for (const i of ids) {
+    blokBuiten.push({ id: i.achter, zijde: "buiten" }, { id: i.zij[0], zijde: "buiten" }, { id: i.zij[1], zijde: "buiten" }, { id: i.bodem, zijde: "buiten", alleen: ["onder"] });
+    blokBinnen.push({ id: i.achter, zijde: "binnen" }, { id: i.zij[0], zijde: "binnen" }, { id: i.zij[1], zijde: "binnen" }, { id: i.bodem, zijde: "binnen", alleen: ["boven"] });
+    if (tf > 0) {
+      blokBuiten.push({ id: i.voorwand, zijde: "buiten", alleen: ["boven", "onder"] });
+      blokBinnen.push({ id: i.voorwand, zijde: "binnen" });
+      blokFront.push({ id: i.front, zijde: "buiten", zonder: ["achter"] });
+    } else {
+      blokBuiten.push({ id: i.voorwand, zijde: "buiten", zonder: ["voor"] });
+      blokBinnen.push({ id: i.voorwand, zijde: "binnen" });
+      blokFront.push({ id: i.front, zijde: "buiten", alleen: ["voor"] });
+    }
+  }
+  const maten = lades.map((x) => ({ lengte: x.lengte, diepte: x.diepte, hoogte: x.hoogte }));
+  return [
+    vlak("lade.buiten", "lade", "bak-buiten", { Lo: l.lengte, Wo: l.diepte, Ho: l.hoogte }, blokBuiten, "ladeBekleden", {
+      zichtbaar: "open",
+      extra: { lades: maten, wanden: { achter: ids[0]!.achter, voor: ids[0]!.voorwand, links: ids[0]!.zij[0], rechts: ids[0]!.zij[1] } },
+    }),
+    vlak("lade.binnen", "lade", "binnen-kruis", { Lo: l.lengte - 2 * t, Wo: l.diepte - 2 * t, Ho: l.hoogte - t }, blokBinnen, "ladeBekleden", {
+      randen: { boven: "verborgen", onder: "bodem" },
+      zichtbaar: "open",
+      extra: { lades: maten.map((x) => ({ lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t })) },
+    }),
+    vlak("lade.front", "lade", "lade-front", { Lo: l.lengte, Wo: tf, Ho: l.hoogte }, blokFront, "ladeBekleden", {
+      extra: { front: { lengte: l.lengte, hoogte: l.hoogte, tf, aantal: lades.length }, lades: maten },
+    }),
+  ];
+}
+
+/** H15.2: vrije delen: vrij.V1 …, standaard geen bekleding (BK3). */
+export function vrijeVlakken(onderdelen: Record<string, Onderdeel> | undefined, blokken: Blok3D[]): Bekledingsvlak[] {
+  const uit: Bekledingsvlak[] = [];
+  for (const [id, o] of Object.entries(onderdelen ?? {})) {
+    if (o.status !== "vrij") continue;
+    const d = [o.lengte, o.dikte, o.breedte].sort((a, b) => b - a);
+    void blokken;
+    uit.push(
+      vlak(`vrij.${id}`, "vrij", "vrij-plaat", { Lo: d[0]!, Wo: d[1]!, Ho: d[2]! }, [{ id, zijde: "buiten" }], "drogen", {
+        randen: { boven: "omslag", onder: "omslag" },
+        extra: { plaat: { lengte: d[0]!, breedte: d[1]! } },
+      }),
+    );
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ 3D: blokzijden van een vlak
+
+const AS: Record<Zijde6, { as: 0 | 1 | 2; plus: boolean }> = {
+  links: { as: 0, plus: false },
+  rechts: { as: 0, plus: true },
+  onder: { as: 1, plus: false },
+  boven: { as: 1, plus: true },
+  achter: { as: 2, plus: false },
+  voor: { as: 2, plus: true },
+};
+const ZIJDE: Record<string, Zijde6> = { "0+": "rechts", "0-": "links", "1+": "boven", "1-": "onder", "2+": "voor", "2-": "achter" };
+const zijdeVan = (as: number, plus: boolean): Zijde6 => ZIJDE[`${as}${plus ? "+" : "-"}`]!;
+
+function dunste(b: Blok3D): 0 | 1 | 2 {
+  const m = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]];
+  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
+}
+
+/**
+ * H15.1: welke zijden van welk blok dit vlak kleurt. Buiten: de zijde van de dikte-as die van het midden
+ * van het vlak af ligt, met de randen op de omhulling en de bovenrand (omslag); binnen: de andere zijde.
+ */
+export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; zijden: Zijde6[] }[] {
+  const perId = new Map(blokken.map((b) => [b.id, b]));
+  const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
+  if (leden.length === 0) return [];
+  const om = omhulling(leden);
+  const midden = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2);
+  const uit: { id: string; zijden: Zijde6[] }[] = [];
+  for (const z of v.blokken) {
+    const b = perId.get(z.id);
+    if (!b) continue;
+    let zijden: Zijde6[];
+    if (z.alleen) zijden = [...z.alleen];
+    else {
+      const d = dunste(b);
+      const c = (b.min[d] + b.max[d]) / 2;
+      const naarPlus = c >= midden[d]! - 1e-9;
+      if (z.zijde === "binnen") zijden = [zijdeVan(d, !naarPlus)];
+      else {
+        zijden = [zijdeVan(d, naarPlus)];
+        for (const [naam, { as, plus }] of Object.entries(AS) as [Zijde6, (typeof AS)[Zijde6]][]) {
+          if (as === d || zijden.includes(naam)) continue;
+          const rand = plus ? Math.abs(b.max[as] - om.max[as]!) < 1e-6 : Math.abs(b.min[as] - om.min[as]!) < 1e-6;
+          // H3: de bovenrand van een wand krijgt de omslag
+          if (rand || (naam === "boven" && d !== 1 && v.randen.boven === "omslag")) zijden.push(naam);
+        }
+      }
+    }
+    if (v.randen.onder === "verborgen") zijden = zijden.filter((x) => x !== "onder");
+    // H15.3 (wand-3): een bovenrand onder K3 is verborgen
+    if (v.randen.boven === "verborgen" && z.zijde === "buiten" && !z.alleen) zijden = zijden.filter((x) => x !== "boven");
+    if (z.zonder) zijden = zijden.filter((x) => !z.zonder!.includes(x));
+    if (zijden.length > 0) uit.push({ id: z.id, zijden });
+  }
+  return uit;
+}

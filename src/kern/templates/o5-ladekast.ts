@@ -6,6 +6,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
@@ -59,8 +60,33 @@ function bereken(o: Ontwerp): TemplateResultaat {
     }
   }
 
+  // H15.2: korpus buiten (als bak met de achterwand als bodem, open aan de voorkant), korpus binnen
+  // (spiegel per vlak van elk vak, H2.1), lades (één toewijzing voor alle lades, G2)
+  const middenP: Blokzijde[] = Array.from({ length: n - 1 }, (_, i) => ({ id: `P${i + 2}`, zijde: "binnen", alleen: ["boven", "onder"] }));
+  const bekleding = [
+    vlak("korpus.buiten", "buiten", "bak-buiten", { Lo: R.lengte, Wo: Z.breedte, Ho: D + t }, [...buiten("Z1", "Z2", "R"), { id: "P1", zijde: "buiten", alleen: ["onder"] }, { id: `P${n + 1}`, zijde: "buiten", alleen: ["boven"] }], "rompBekleden"),
+    vlak("korpus.binnen", "binnen", "kast-binnen", { Lo: Bi, Wo: D, Ho: binnen }, [
+      ...binnenZijden("Z1", "Z2", "R"),
+      { id: "P1", zijde: "binnen", alleen: ["boven"] },
+      ...middenP,
+      { id: `P${n + 1}`, zijde: "binnen", alleen: ["onder"] },
+    ], "rompBekleden", {
+      zichtbaar: "open",
+      extra: {
+        platen: hoogten.flatMap((h, i) => [
+          { code: `R${i + 1}`, lengte: Bi, breedte: h, aantal: 1 },
+          { code: `Z${i + 1}`, lengte: D, breedte: h, aantal: 2 },
+          { code: `P${i + 1}`, lengte: Bi, breedte: D, aantal: 2 },
+        ]),
+        scharnieren: { lengte: 0, aantal: 0 },
+      },
+    }),
+    ...ladeVlakken(lades, lades.map((_, i) => ({ front: `LF${i + 1}`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, t),
+  ];
+
   return {
     template: "o5",
+    bekleding,
     karton: voegSamen([metCode("Z", Z), metCode("P", P), metCode("R", R), ...lades.flatMap(ladeDelen)]),
     blokken,
     // H11.6: kast (Bi + 2t) × (D + t) × Z-hoogte

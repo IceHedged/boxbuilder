@@ -6,6 +6,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { bakBinnen, bakBuiten, binnen, kastVlakken, schotVlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
 
@@ -42,6 +43,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
     template: "o2",
     karton: [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C), kast.K1, kast.K2, kast.K3, ...schotten.lang, ...schotten.kort],
     blokken,
+    // H15.2: bak.buiten (onderkant op K1 verborgen), bak.binnen, schotten, kast.buiten, kast.binnen
+    bekleding: [
+      bakBuiten(bak, { zonderBodem: true }),
+      bakBinnen(Li, Wi, Hi, binnen("A", "B1", "B2", "C1", "C2")),
+      ...schotVlak(schotten, blokken, t + 2 * p),
+      ...kastVlakken(kast, ["K1", "K2", "K3"], { binnen: true }),
+    ],
     buitenmaat: kast.dicht,
     afgeleid: { hs: segment.hs, uk, g },
     segmenten: { bak: segment },

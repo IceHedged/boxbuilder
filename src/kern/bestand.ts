@@ -2,6 +2,7 @@
 // Bouwplan H1: zod controleert het bestand bij openen; bij een fout een duidelijke melding.
 import { z } from "zod";
 import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
+import { migreerBekleding } from "./bekleding/toewijzing";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -62,6 +63,8 @@ const ontwerpSchema = z.object({
         id: z.string(),
         naam: z.string(),
         kleur: z.string(),
+        // H16.1, F3
+        soort: z.enum(["papier", "linnen"]).optional(),
         vellen: z.array(
           z.object({
             breedte: positief,
@@ -76,7 +79,8 @@ const ontwerpSchema = z.object({
   bekleding: z
     .array(
       z.object({
-        papier: z.string(),
+        // H16.1: null = niet bekleden
+        papier: z.string().nullable(),
         vlakken: z.string(),
         methode: z.enum(["automatisch", "kruis", "band", "strook", "stuk"]),
         o: positief.optional(),
@@ -189,7 +193,8 @@ export function leesOntwerp(tekst: string): Leesresultaat {
   const resultaat = ontwerpSchema.safeParse(data, { reportInput: true });
   // Het gelezen object moet een Ontwerp zijn; TypeScript controleert dat hier.
   // Plan 0.2, 2.2: migratie schema 1 → 2 (schema 1 is altijd de kraagdoos).
-  if (resultaat.success) return { ok: true, ontwerp: { ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp };
+  // H16.3: migratie van 0.2.0: oude laag-ids, soort papier, standaardtoewijzing voor de nieuwe templates.
+  if (resultaat.success) return { ok: true, ontwerp: migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp) };
   return {
     ok: false,
     fouten: resultaat.error.issues.map((issue) => ({

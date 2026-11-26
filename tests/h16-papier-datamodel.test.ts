@@ -1,0 +1,110 @@
+// H16.1–H16.3: datamodel (soort papier/linnen, bekleding per vlak-id, papier null), migratie van 0.2.0
+// en de standaardtoewijzing (W2).
+import { describe, expect, it } from "vitest";
+import { alleVlakken, laagVoor, migreerBekleding } from "../src/kern/bekleding/toewijzing";
+import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
+import { berekenMaten } from "../src/kern/maten";
+import { nieuwOntwerp, type Ontwerp, type TemplateId } from "../src/kern/ontwerp";
+import { berekenPapier } from "../src/kern/papier";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { berekenUitslagen } from "../src/kern/uitslag";
+
+/** Zoals 0.2.0 een kraagdoos opsloeg: oude laag-ids, geen soort. */
+function kraagdoos020(): Ontwerp {
+  const o = nieuwOntwerp("nl");
+  return {
+    ...o,
+    papiersoorten: o.papiersoorten!.map(({ soort: _soort, ...p }) => ({ ...p, vellen: [{ breedte: 500, hoogte: 350, aantal: 1 }] })),
+    bekleding: [
+      { papier: "p1", vlakken: "buiten-bak", methode: "automatisch" },
+      { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" },
+      { papier: "p2", vlakken: "kraag", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnenbodem", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnen-deksel", methode: "automatisch" },
+    ],
+  };
+}
+
+/** Zoals 0.2.0 een nieuwe template opsloeg: papiersoorten p1, p2 en een lege bekleding. */
+function template020(id: TemplateId): Ontwerp {
+  const o = nieuwOntwerpVan(id, "nl");
+  return { ...o, papiersoorten: nieuwOntwerp("nl").papiersoorten!.map(({ soort: _s, ...p }) => p), bekleding: [] };
+}
+
+const lees = (o: Ontwerp): Ontwerp => {
+  const r = leesOntwerp(schrijfOntwerp(o));
+  if (!r.ok) throw new Error(JSON.stringify(r.fouten));
+  return r.ontwerp;
+};
+
+describe("H16.3: migratie van 0.2.0", () => {
+  it("kraagdoos: oude laag-ids → vlak-ids, soort papier; dezelfde uitslagen en hetzelfde papier", () => {
+    const oud = kraagdoos020();
+    const nieuw = lees(oud);
+    expect(nieuw.bekleding!.map((b) => b.vlakken)).toEqual(["bak.buiten", "deksel.buiten", "kraag", "bak.binnenbodem", "deksel.binnen"]);
+    expect(nieuw.papiersoorten!.every((p) => p.soort === "papier")).toBe(true);
+    const m = berekenMaten(nieuw);
+    expect(berekenUitslagen(m)).toEqual(berekenUitslagen(berekenMaten(oud)));
+    const zonderSoort = (r: ReturnType<typeof berekenPapier>) => r.map((x) => ({ ...x, papier: { ...x.papier, soort: undefined } }));
+    expect(zonderSoort(berekenPapier(nieuw, m))).toEqual(zonderSoort(berekenPapier(oud, berekenMaten(oud))));
+  });
+
+  it("\"buitenkant\" en \"binnenkant\" blijven aliassen (H9.4)", () => {
+    const o = { ...nieuwOntwerp("nl"), bekleding: [{ papier: "p1", vlakken: "buitenkant", methode: "automatisch" as const }, { papier: "p2", vlakken: "binnenkant", methode: "automatisch" as const }] };
+    const n = lees(o);
+    expect(n.bekleding!.map((b) => b.vlakken)).toEqual(["buitenkant", "binnenkant"]);
+    expect(laagVoor(n, "deksel.buiten")?.papier).toBe("p1");
+    expect(laagVoor(n, "bak.binnenbodem")?.papier).toBe("p2");
+  });
+
+  it("elk bestand van 0.2.0 opent; een lege bekleding krijgt de standaardtoewijzing met linnen voor kast.buiten", () => {
+    for (const id of ["o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+      const n = lees(template020(id));
+      const vlakken = alleVlakken(n);
+      for (const v of vlakken) expect(laagVoor(n, v.id), `${id} ${v.id}`).toBeDefined();
+      const kast = laagVoor(n, "kast.buiten");
+      if (kast) expect(n.papiersoorten!.find((p) => p.id === kast.papier)?.soort).toBe("linnen");
+    }
+  });
+
+  it("migratie verandert een bestand van 0.3 niet", () => {
+    const o = nieuwOntwerpVan("o2", "nl");
+    expect(migreerBekleding(o)).toEqual(o);
+    expect(lees(o)).toEqual(o);
+  });
+});
+
+describe("H16.1: papier null = niet bekleden", () => {
+  it("een laag zonder papier is geldig in het bestand", () => {
+    const o = nieuwOntwerpVan("o1", "nl");
+    o.bekleding = o.bekleding!.map((b) => (b.vlakken === "schotten" ? { ...b, papier: null } : b));
+    expect(laagVoor(lees(o), "schotten")?.papier).toBeNull();
+  });
+});
+
+describe("H16.2: standaardtoewijzing", () => {
+  it("een nieuwe O3 heeft een bekleding voor elk vlak uit H15.2", () => {
+    const o = nieuwOntwerpVan("o3", "nl");
+    const ids = alleVlakken(o).map((v) => v.id);
+    expect(o.bekleding!.map((b) => b.vlakken).sort()).toEqual([...ids].sort());
+    const naam = (vlak: string) => o.papiersoorten!.find((p) => p.id === laagVoor(o, vlak)!.papier)!.naam;
+    expect(naam("dekselbak.buiten")).toBe("Sierpapier");
+    expect(naam("lade.front")).toBe("Sierpapier");
+    expect(naam("bak.binnen")).toBe("Binnenpapier");
+    expect(naam("lade.binnen")).toBe("Binnenpapier");
+    expect(naam("kast.buiten")).toBe("Linnen");
+  });
+
+  it("geen template krijgt nog een lege bekleding", () => {
+    for (const id of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+      expect(nieuwOntwerpVan(id, "nl").bekleding!.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("O2: kast.binnen = Binnenpapier; vrije delen standaard niet bekleed", () => {
+    const o = nieuwOntwerpVan("o2", "nl");
+    expect(o.papiersoorten!.find((p) => p.id === laagVoor(o, "kast.binnen")!.papier)!.naam).toBe("Binnenpapier");
+    const r = berekenTemplate(o);
+    expect(r.bekleding.some((v) => v.groep === "vrij")).toBe(false);
+  });
+});

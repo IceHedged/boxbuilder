@@ -9,6 +9,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, ladeDelen, rompBlokken, rompDelen, schotBlokken, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { bakBinnen, binnen, kastVlakken, ladeVlakken, rompBuiten, schotVlak } from "../bekleding/vlakken";
 
 /** S1: dikte van de trekker (lintje, knop of ring), standaard 3. */
 export const TREKKER_DIKTE = 3;
@@ -66,6 +67,14 @@ function bereken(o: Ontwerp): TemplateResultaat {
     template: "o4",
     karton: voegSamen([...rompDelen(romp), kast.K0!, kast.K1, kast.K2, kast.K3, kast.K4!, ...ladeDelen(lade), ...schotten.lang, ...schotten.kort]),
     blokken,
+    // H15.2: romp.buiten met de opening voor de lade (BK1), bak.binnen, lade, schotten, kast
+    bekleding: [
+      rompBuiten(romp, t, "buiten"),
+      bakBinnen(Li, Wi, Hb, [{ id: "T", zijde: "binnen", alleen: ["boven"] }, ...binnen("RA", "RZ1", "RZ2", "RV")], "rompBekleden"),
+      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0),
+      ...schotVlak(schotten, blokken, t + 2 * p),
+      ...kastVlakken(kast, ["K0", "K1", "K2", "K3", "K4"], { binnen: true }),
+    ],
     buitenmaat: kast.dicht,
     afgeleid: { naad, r, uk, g, Hr: romp.Hr, hs: segment.hs },
     segmenten: { bakBoven: segment },

@@ -3,6 +3,7 @@ import type { Blok, Plaat, Rechthoek } from "../bouwstenen/karton";
 import type { VakMaten } from "../bouwstenen/vakindeling";
 import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
 import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
+import type { Bekledingsvlak } from "../bekleding/vlakken";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -45,8 +46,10 @@ export interface Linnendeel {
 
 export interface TemplateResultaat {
   template: TemplateId;
-  /** Stuklijst karton (H9.2). */
+  /** Parametrische stuklijst karton (H9.2). Uitvoer leest de effectieve stuklijst (H14, F1). */
   karton: Plaat[];
+  /** H15: de bekledingsvlakken van deze template. */
+  bekleding: Bekledingsvlak[];
   blokken: Blok3D[];
   /** Buitenmaat van de gesloten doos. */
   buitenmaat: Blok;
@@ -54,6 +57,7 @@ export interface TemplateResultaat {
   afgeleid: Record<string, number>;
   segmenten: Record<string, SegmentResultaat>;
   meldingen: TemplateMelding[];
+  /** Linnen van de kast (H2.1). Vanaf 0.3 alleen nog invoer voor het vlak kast.buiten (F3). */
   linnen?: Linnendeel[];
   sluiting?: SluitingResultaat;
   /** Plan 0.2, hoofdstuk 9: scharnieren met as (schuif "open – dicht") en lades (eigen schuif). */

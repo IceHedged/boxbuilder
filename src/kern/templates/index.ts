@@ -9,6 +9,36 @@ import { O4 } from "./o4-kabinet";
 import { O5 } from "./o5-ladekast";
 import { CHITSU_A, CHITSU_B, CHITSU_C } from "./chitsu";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import type { Maten } from "../maten";
+import { vulBekleding } from "../bekleding/toewijzing";
+
+/** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
+function kraagdoosVlakken(m: Maten): Bekledingsvlak[] {
+  const b = m.buitenmaatBak;
+  const d = m.buitenmaatDeksel;
+  const kraagZijden = ["links", "rechts", "boven", "voor", "achter"] as const;
+  return [
+    vlak("bak.buiten", "buiten", "bak-buiten", { Lo: b.lengte, Wo: b.breedte, Ho: b.hoogte }, buiten("A", "B1", "B2", "C1", "C2"), "buitenbekleding", {
+      extra: { laag: "buiten-bak", maten: m, wanden: { achter: "B1", voor: "B2", links: "C1", rechts: "C2" } },
+    }),
+    vlak("deksel.buiten", "buiten", "deksel-buiten", { Lo: d.lengte, Wo: d.breedte, Ho: d.hoogte }, buiten("F", "G1", "G2", "H1", "H2"), "deksel", {
+      extra: { laag: "buiten-deksel", maten: m, wanden: { achter: "G1", voor: "G2", links: "H1", rechts: "H2" } },
+    }),
+    vlak("kraag", "binnen", "kraag", { Lo: m.delen.D.lengte, Wo: m.delen.E.lengte, Ho: m.delen.D.breedte }, ["D1", "D2", "E1", "E2"].map((id) => ({ id, zijde: "buiten" as const, alleen: [...kraagZijden] })), "kraag", {
+      zichtbaar: "open",
+      extra: { laag: "kraag", maten: m },
+    }),
+    vlak("bak.binnenbodem", "binnen", "binnenbodem", { Lo: m.binnenbodem.papier.lengte, Wo: m.binnenbodem.papier.breedte, Ho: 0 }, [{ id: "binnenbodem", zijde: "binnen", alleen: ["boven"] }], "binnenbodem", {
+      zichtbaar: "open",
+      extra: { laag: "binnenbodem", maten: m },
+    }),
+    vlak("deksel.binnen", "binnen", "binnen-deksel", { Lo: m.delen.F.lengte, Wo: m.delen.F.breedte, Ho: m.hd }, binnen("F", "G1", "G2", "H1", "H2"), "deksel", {
+      zichtbaar: "open",
+      extra: { laag: "binnen-deksel", maten: m },
+    }),
+  ];
+}
 
 export type { Preset, SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
 
@@ -25,6 +55,7 @@ const KRAAGDOOS: TemplateInfo = {
       template: "kraagdoos",
       karton: Object.values(m.delen),
       blokken: bouwBlokken(m),
+      bekleding: kraagdoosVlakken(m),
       // H4: het deksel rust op de buitenwand; dicht = bak + hd
       buitenmaat: {
         lengte: Math.max(m.buitenmaatBak.lengte, m.buitenmaatDeksel.lengte),
@@ -76,7 +107,6 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
     naam: naam ?? template,
     template,
     parameters: Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, gebruiker(w)])),
-    // Plan 0.2 T8: de bekleding van de nieuwe templates volgt in T8.
     bekleding: [],
   };
   if (Object.keys(segmentIndeling).length > 0) {
@@ -84,5 +114,6 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
     );
   }
-  return ontwerp;
+  // H16.2: elk vlak krijgt de standaard papiersoort; een nieuwe template heeft nooit een lege bekleding
+  return vulBekleding(ontwerp);
 }
