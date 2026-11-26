@@ -118,7 +118,6 @@
   "reden.tussenruimte-krap": "Gap reduced to {tussenruimte} mm.",
   "reden.speling-krap": "Only {speling} mm clearance.",
   "reden.samen-past-niet": "Not all parts fit on the sheets ({delen}).",
-  "reden.methode-niet-beschikbaar": "{laag}: method {methode} comes in a later version; the app chooses.",
   "alternatief.andere-methode": "Choose another method for {laag}.",
   "alternatief.andere-papiersoort": "Use another paper type for {laag}.",
   "alternatief.kleinste-vel": "Smallest sheet that fits {laag}: {breedte} × {hoogte} mm.",
@@ -309,5 +308,16 @@
   "melding.inhoud-te-dik": "Contents too thick for a chitsu. Choose O2 or O3.",
   "deel.chitsu.E": "End wall",
   "deel.o3.G": "Lid tray front wall",
-  "deel.o3.H": "Lid tray side wall"
+  "deel.o3.H": "Lid tray side wall",
+  "reden.stuk-per-stuk": "{laag}: piece by piece ({naden} seams); cross, band and wrap-around strip do not fit.",
+  "methode.strook": "wrap-around strip",
+  "methode.stuk": "piece by piece",
+  "uitslag.deel.strook": "Wrap-around strip",
+  "uitslag.deel.bodem": "Loose base",
+  "uitslag.deel.wandB": "Long wall",
+  "uitslag.deel.wandC": "Short wall",
+  "uitslag.deel.linnen": "Cloth",
+  "uitslag.methode.strook": "Wrap-around strip",
+  "uitslag.methode.stuk": "Piece by piece",
+  "uitslag.methode.kast": "Case covering"
 }

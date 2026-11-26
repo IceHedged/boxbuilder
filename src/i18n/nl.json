@@ -118,7 +118,6 @@
   "reden.tussenruimte-krap": "Tussenruimte verkleind naar {tussenruimte} mm.",
   "reden.speling-krap": "Speling maar {speling} mm.",
   "reden.samen-past-niet": "Alle delen samen passen niet op de vellen ({delen}).",
-  "reden.methode-niet-beschikbaar": "{laag}: methode {methode} komt in een latere versie; de app kiest zelf.",
   "alternatief.andere-methode": "Kies een andere methode voor {laag}.",
   "alternatief.andere-papiersoort": "Gebruik een andere papiersoort voor {laag}.",
   "alternatief.kleinste-vel": "Kleinste vel dat past voor {laag}: {breedte} × {hoogte} mm.",
@@ -309,5 +308,16 @@
   "melding.inhoud-te-dik": "Inhoud te dik voor een chitsu. Kies O2 of O3.",
   "deel.chitsu.E": "Kopwand",
   "deel.o3.G": "Voorwand dekselbak",
-  "deel.o3.H": "Zijwand dekselbak"
+  "deel.o3.H": "Zijwand dekselbak",
+  "reden.stuk-per-stuk": "{laag}: stuk per stuk ({naden} naden); kruis, band en strook rondom passen niet.",
+  "methode.strook": "strook rondom",
+  "methode.stuk": "stuk per stuk",
+  "uitslag.deel.strook": "Strook rondom",
+  "uitslag.deel.bodem": "Losse bodem",
+  "uitslag.deel.wandB": "Lange wand",
+  "uitslag.deel.wandC": "Korte wand",
+  "uitslag.deel.linnen": "Linnen",
+  "uitslag.methode.strook": "Strook rondom",
+  "uitslag.methode.stuk": "Stuk per stuk",
+  "uitslag.methode.kast": "Kastbekleding"
 }

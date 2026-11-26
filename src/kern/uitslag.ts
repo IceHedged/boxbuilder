@@ -25,8 +25,8 @@ export interface Flap {
 }
 
 export type Laag = "buiten-bak" | "buiten-deksel" | "binnen-deksel" | "kraag" | "binnenbodem";
-export type Methode = "kruis" | "band" | "rechthoek";
-export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem";
+export type Methode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast";
+export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen";
 
 export interface Uitslagdeel {
   naam: DeelNaam;
@@ -593,5 +593,192 @@ export function bouwBinnenbodemPapier(maten: Maten): Uitslagdeel {
     naDrogenSnijden: [],
     flappen: [],
     looprichting: null,
+  });
+}
+
+// ---------------------------------------------------------------- vanaf 0.2: strook rondom, stuk per stuk, kast
+
+/** H2: de strook rondom begint 5 mm om een achterhoek. */
+export const STROOK_OVERLAP = 5;
+/** H2, B7: het einde krijgt 2 mm overmaat; na drogen op dezelfde hoekrib snijden. */
+export const STROOK_OVERMAAT = 2;
+/** H2: losse bodem en bovenstuk 1 mm kleiner rondom. */
+const BODEM_KLEINER = 1;
+
+/** H2: losse bodem (of bovenstuk), 1 mm kleiner rondom, over de omgevouwen flappen. */
+function bouwBodem(laag: Laag, methode: Methode, Lo: number, Wo: number): Uitslagdeel {
+  const b = Lo - 2 * BODEM_KLEINER;
+  const h = Wo - 2 * BODEM_KLEINER;
+  return normaliseer({
+    naam: "bodem",
+    laag,
+    methode,
+    contour: [
+      { x: 0, y: 0 },
+      { x: b, y: 0 },
+      { x: b, y: h },
+      { x: 0, y: h },
+    ],
+    vouwlijnen: [],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: null,
+  });
+}
+
+/**
+ * H2 strook rondom: 2(Lo + Wo) + 5 overlap + 2 overmaat lang, Ho + t + 2o hoog; begint 5 mm om een
+ * achterhoek; inkepingen bij de hoeken volgens H3 (boven V-inkeping, onder verstek); losse bodem.
+ * y = 0 is de rand van de omslag binnen; daarna o, t (bovenrand), Ho (wand) en o onder de bodem.
+ */
+export function bouwStrook(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel[] {
+  const { Ho, t, o } = m;
+  const rand = o + t; // H6, R2: eerste omslagvouw (buitenkant bovenrand)
+  const rib = rand + Ho; // onderrib
+  const eind = rib + o;
+  const ribben = [0, Lo, Lo + Wo, 2 * Lo + Wo].map((x) => STROOK_OVERLAP + x);
+  const sluit = STROOK_OVERLAP + 2 * (Lo + Wo);
+  const lengte = sluit + STROOK_OVERMAAT;
+  const d = Math.max(0, o - t);
+  const contour: Punt[] = [{ x: 0, y: 0 }];
+  // boven: V-inkeping bij elke hoek (H3: punt op de vouwlijn, t breed op t boven de vouw, recht naar de rand)
+  for (const x of ribben) contour.push({ x: x - t, y: 0 }, { x: x - t, y: o }, { x, y: rand }, { x: x + t, y: o }, { x: x + t, y: 0 });
+  contour.push({ x: lengte, y: 0 }, { x: lengte, y: eind });
+  // onder: verstek (H3: punt t onder de vouwlijn, 45° naar de rand), van rechts naar links
+  let links: Punt = { x: 0, y: eind };
+  for (const x of [...ribben].reverse()) {
+    contour.push({ x: x + d, y: eind }, { x, y: rib + t });
+    if (x - d >= 0) contour.push({ x: x - d, y: eind });
+    else links = { x: 0, y: rib + t + x };
+  }
+  contour.push(links);
+  const strook = normaliseer({
+    naam: "strook",
+    laag,
+    methode: "strook",
+    contour: zonderDubbel(contour),
+    vouwlijnen: [
+      { van: { x: 0, y: rand }, naar: { x: lengte, y: rand } },
+      { van: { x: 0, y: rib }, naar: { x: lengte, y: rib } },
+      ...ribben.map((x) => ({ van: { x, y: rand }, naar: { x, y: rib } })),
+    ],
+    hulpvouwen: [{ van: { x: 0, y: o }, naar: { x: lengte, y: o } }],
+    // H2: einde na drogen precies op dezelfde hoekrib snijden
+    naDrogenSnijden: [{ van: { x: sluit, y: 0 }, naar: { x: sluit, y: eind } }],
+    // H3: de overlap van 5 mm ligt onder de enige verticale naad
+    flappen: [
+      {
+        naad: "achter-links",
+        vorm: [
+          { x: 0, y: rand },
+          { x: STROOK_OVERLAP, y: rand },
+          { x: STROOK_OVERLAP, y: rib },
+          { x: 0, y: rib },
+        ],
+      },
+    ],
+    // H5, A11: strook evenwijdig aan de korte zijde (de hoogte van de wand)
+    looprichting: "y",
+  });
+  return [strook, bouwBodem(laag, "strook", Lo, Wo)];
+}
+
+/**
+ * H2 stuk per stuk: elk vlak los. Lange wanden (B) met een zijflap aan beide kanten (A13: elke verticale
+ * naad één flap, bij de lange wanden); korte wanden (C) zonder flap. Boven half V-inkeping, onder verstek.
+ */
+export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel[] {
+  const { Ho, t, o } = m;
+  const fe = flapbreedte(m);
+  const rand = o + t;
+  const rib = rand + Ho;
+  const eind = rib + o;
+  const boven = rand + FLAP_ONDER_OMSLAG;
+  const d = Math.max(0, o - t);
+  const wand = (naam: "wandB" | "wandC", w: number, naden?: [Naad, Naad]): Uitslagdeel => {
+    const contour: Punt[] = [
+      { x: t, y: 0 },
+      { x: w - t, y: 0 },
+      { x: w - t, y: o },
+      { x: w, y: rand },
+    ];
+    const flappen: Flap[] = [];
+    const vouwlijnen: Lijn[] = [
+      { van: { x: 0, y: rand }, naar: { x: w, y: rand } },
+      { van: { x: 0, y: rib }, naar: { x: w, y: rib } },
+    ];
+    if (naden) {
+      // H3: flap stopt 1 mm onder de omslagvouw; eindigt 45° schuin naar het hoekpunt bij de bodem
+      contour.push({ x: w, y: boven }, { x: w + fe, y: boven }, { x: w + fe, y: rib - fe });
+      flappen.push({ naad: naden[1], vorm: [{ x: w, y: boven }, { x: w + fe, y: boven }, { x: w + fe, y: rib - fe }, { x: w, y: rib }] });
+      flappen.push({ naad: naden[0], vorm: [{ x: 0, y: boven }, { x: -fe, y: boven }, { x: -fe, y: rib - fe }, { x: 0, y: rib }] });
+      vouwlijnen.push({ van: { x: 0, y: boven }, naar: { x: 0, y: rib } }, { van: { x: w, y: boven }, naar: { x: w, y: rib } });
+    }
+    contour.push({ x: w, y: rib }, { x: w, y: rib + t }, { x: w - d, y: eind }, { x: d, y: eind }, { x: 0, y: rib + t }, { x: 0, y: rib });
+    if (naden) contour.push({ x: -fe, y: rib - fe }, { x: -fe, y: boven }, { x: 0, y: boven });
+    contour.push({ x: 0, y: rand }, { x: t, y: o });
+    return normaliseer({
+      naam,
+      laag,
+      methode: "stuk",
+      contour: zonderDubbel(contour),
+      vouwlijnen: voegSamen(vouwlijnen),
+      hulpvouwen: [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],
+      naDrogenSnijden: [],
+      flappen,
+      looprichting: "y",
+    });
+  };
+  return [
+    wand("wandB", Lo, ["achter-links", "achter-rechts"]),
+    wand("wandB", Lo, ["voor-rechts", "voor-links"]),
+    wand("wandC", Wo),
+    wand("wandC", Wo),
+    bouwBodem(laag, "stuk", Lo, Wo),
+  ];
+}
+
+/** H2: zichtbare naden van stuk per stuk bij een bak: 4 verticale ribben en de 4 onderribben. */
+export const NADEN_STUK_PER_STUK = 8;
+
+/**
+ * H2.1 kastbekleding: platen op linnen in één stuk, met spleet g tussen de platen en omslag 15 rondom.
+ * rij = breedtes van de platen naast elkaar (in volgorde), lengte = lengte van de platen.
+ * Looprichting evenwijdig aan de scharnieren (A11).
+ */
+export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: number, omslag = 15): Uitslagdeel {
+  const b = rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * g + 2 * omslag;
+  const h = lengte + 2 * omslag;
+  const vouwlijnen: Lijn[] = [
+    { van: { x: omslag, y: 0 }, naar: { x: omslag, y: h } },
+    { van: { x: b - omslag, y: 0 }, naar: { x: b - omslag, y: h } },
+    { van: { x: 0, y: omslag }, naar: { x: b, y: omslag } },
+    { van: { x: 0, y: h - omslag }, naar: { x: b, y: h - omslag } },
+  ];
+  // plaatsen van de platen (hulplijnen): elke plaatrand aan een spleet
+  const hulpvouwen: Lijn[] = [];
+  let x = omslag;
+  rij.forEach((w, i) => {
+    x += w;
+    if (i < rij.length - 1) {
+      hulpvouwen.push({ van: { x, y: omslag }, naar: { x, y: h - omslag } }, { van: { x: x + g, y: omslag }, naar: { x: x + g, y: h - omslag } });
+      x += g;
+    }
+  });
+  return normaliseer({
+    naam: "linnen",
+    laag,
+    methode: "kast",
+    contour: [
+      { x: 0, y: 0 },
+      { x: b, y: 0 },
+      { x: b, y: h },
+      { x: 0, y: h },
+    ],
+    vouwlijnen,
+    hulpvouwen,
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
   });
 }

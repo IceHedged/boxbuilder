@@ -9,6 +9,9 @@ import {
   bouwBinnenbodemPapier,
   bouwKraagpapier,
   bouwKruis,
+  bouwStrook,
+  bouwStukPerStuk,
+  NADEN_STUK_PER_STUK,
   F_MINIMUM,
   O_MINIMUM,
   omslagDeksel,
@@ -30,7 +33,7 @@ export function lagenVan(vlakken: string): LaagId[] {
   return (LAGEN as readonly string[]).includes(vlakken) ? [vlakken as LaagId] : [];
 }
 
-export type OptieMethode = "kruis" | "band" | "rechthoek";
+export type OptieMethode = "kruis" | "band" | "rechthoek" | "strook" | "stuk";
 
 /** Eén deel om te plaatsen, met de uitslag als die er is (kruis, band, S1, S2). */
 export interface PapierDeel extends TePlaatsen {
@@ -57,7 +60,8 @@ export type Reden =
   | { code: "tussenruimte-krap"; tussenruimte: number }
   | { code: "speling-krap"; speling: number }
   | { code: "samen-past-niet"; delen: string[] }
-  | { code: "methode-niet-beschikbaar"; laag: LaagId; methode: string };
+  /** H2 (0.2): stuk per stuk is altijd de laatste keuze; de app noemt het aantal naden. */
+  | { code: "stuk-per-stuk"; laag: LaagId; naden: number };
 
 /** H9.3: alternatieven bij "past niet". */
 export type Alternatief =
@@ -161,17 +165,47 @@ export function optiesVoorLaag(
     verlaagd,
     delen: bouwBand(laag, blok.lengte, blok.breedte, m).map((u) => alsDeel(laag, u)),
   });
+  // H2 (0.2): strook rondom en stuk per stuk; delen met dezelfde naam krijgen een volgnummer
+  const genummerd = (delen: Uitslagdeel[]): PapierDeel[] => {
+    const teller = new Map<string, number>();
+    return delen.map((u) => {
+      const n = (teller.get(u.naam) ?? 0) + 1;
+      teller.set(u.naam, n);
+      const dubbel = delen.filter((d) => d.naam === u.naam).length > 1;
+      const naam = dubbel ? `${u.naam}${n}` : u.naam;
+      return { ...alsDeel(laag, u), id: `${laag}:${naam}`, naam };
+    });
+  };
+  const strook = (m: Maat, verlaagd: boolean): Optie => ({
+    methode: "strook",
+    o: m.o,
+    f: m.f,
+    verlaagd,
+    delen: genummerd(bouwStrook(laag, blok.lengte, blok.breedte, m)),
+  });
+  const stuk = (m: Maat, verlaagd: boolean): Optie => ({
+    methode: "stuk",
+    o: m.o,
+    f: m.f,
+    verlaagd,
+    delen: genummerd(bouwStukPerStuk(laag, blok.lengte, blok.breedte, m)),
+  });
 
   const standaard: Maat = { Ho: blok.hoogte, t, o, f };
   const laag_: Maat = { Ho: blok.hoogte, t, o: oMin, f: fMin };
   const kanVerlagen = oMin < o || fMin < f;
   const kruisen = [kruis(standaard, false), ...(kanVerlagen ? [kruis(laag_, true)] : [])];
   const banden = [band(standaard, false), ...(kanVerlagen ? [band(laag_, true)] : [])];
+  const stroken = [strook(standaard, false), ...(kanVerlagen ? [strook(laag_, true)] : [])];
+  const stukken = [stuk(standaard, false), ...(kanVerlagen ? [stuk(laag_, true)] : [])];
 
-  // H2 keuzelogica, A7: kruis, kruis verlaagd, band, band verlaagd.
+  // H2 keuzelogica, A7: kruis, kruis verlaagd, band, band verlaagd; H2 stap 5 (0.2): strook rondom,
+  // dan stuk per stuk (zelfde volgorde: eerst standaard, dan verlaagd).
   if (instelling.methode === "kruis") return kruisen;
   if (instelling.methode === "band") return banden;
-  return [...kruisen, ...banden];
+  if (instelling.methode === "strook") return stroken;
+  if (instelling.methode === "stuk") return stukken;
+  return [...kruisen, ...banden, ...stroken, ...stukken];
 }
 
 /** Indeling met 2 mm tussenruimte, anders 1 mm (H5). */
@@ -228,15 +262,10 @@ export function berekenPapiersoort(
 ): PapierResultaat {
   const redenen: Reden[] = [];
   const alternatieven: Alternatief[] = [];
-  for (const { laag, instelling } of lagen) {
-    if (instelling.methode === "strook" || instelling.methode === "stuk") {
-      redenen.push({ code: "methode-niet-beschikbaar", laag, methode: instelling.methode });
-    }
-  }
   const opties = lagen.map(({ laag, instelling }) => ({
     laag,
     opties: optiesVoorLaag(laag, maten, {
-      methode: instelling.methode === "strook" || instelling.methode === "stuk" ? "automatisch" : instelling.methode,
+      methode: instelling.methode,
       ...(instelling.o !== undefined ? { o: instelling.o } : {}),
       ...(instelling.f !== undefined ? { f: instelling.f } : {}),
     }),
@@ -321,6 +350,10 @@ export function berekenPapiersoort(
   }
 
   const keuzes = keuze();
+  // H2 (0.2): stuk per stuk altijd melden, met het aantal naden
+  for (const k of keuzes) {
+    if (k.optie.methode === "stuk") redenen.push({ code: "stuk-per-stuk", laag: k.laag, naden: NADEN_STUK_PER_STUK });
+  }
   if (!indeling) {
     // H5 stap 3: pas daarna een extra vel vragen.
     const res = deelIn(alleDelen(), vellen, TUSSENRUIMTE_KRAP);

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="401mm" height="110mm" viewBox="-5 -5 401 110">
+<title>Strook</title>
+<path d="M0 0 L391 0 L391 100 L0 100 Z M0 0 L3 0 L3 15 L5 17 L7 15 L7 0 L119 0 L119 15 L121 17 L123 15 L123 0 L195 0 L195 15 L197 17 L199 15 L199 0 L311 0 L311 15 L313 17 L315 15 L315 0 L391 0 L391 100 L326 100 L313 87 L300 100 L210 100 L197 87 L184 100 L134 100 L121 87 L108 100 L18 100 L5 87 L0 92 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M0 17 L391 17 M0 85 L391 85 M5 17 L5 85 M121 17 L121 85 M197 17 L197 85 M313 17 L313 85 M0 15 L391 15" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M389 0 L389 100" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M0 0 L3 0 L3 15 L5 17 L7 15 L7 0 L119 0 L119 15 L121 17 L123 15 L123 0 L195 0 L195 15 L197 17 L199 15 L199 0 L311 0 L311 15 L313 17 L315 15 L315 0 L391 0 L391 100 L326 100 L313 87 L300 100 L210 100 L197 87 L184 100 L134 100 L121 87 L108 100 L18 100 L5 87 L0 92 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<text x="195.5" y="50" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">Strook</text>
+</svg>

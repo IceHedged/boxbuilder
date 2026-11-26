@@ -205,6 +205,8 @@
                   <option value="automatisch">{methodeNaam("automatisch")}</option>
                   <option value="kruis">{methodeNaam("kruis")}</option>
                   <option value="band">{methodeNaam("band")}</option>
+                  <option value="strook">{methodeNaam("strook")}</option>
+                  <option value="stuk">{methodeNaam("stuk")}</option>
                 </select>
               {:else}
                 <span class="vast">{methodeNaam(laag === "binnen-deksel" ? "kruis" : "rechthoek")}</span>
