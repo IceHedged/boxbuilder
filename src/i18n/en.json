@@ -463,5 +463,19 @@
   "papier.nietBekleed": "Not covered: {vlak}",
   "papier.soortKeuze": "Kind",
   "papier.soortPapier": "paper",
-  "papier.soortLinnen": "cloth"
+  "papier.soortLinnen": "cloth",
+  "uitslag.licht": "Click: this surface lights up in 3D",
+  "uitslag.deel.wand3": "Strip around 3 walls",
+  "uitslag.deel.binnenkruis": "Inner cross",
+  "uitslag.deel.spiegel": "Panel lining",
+  "uitslag.deel.scharnier": "Inner hinge",
+  "uitslag.deel.schot": "Divider paper",
+  "uitslag.deel.front": "Front",
+  "uitslag.deel.opleg": "Front overlay",
+  "uitslag.deel.linnenKolom": "Cloth column",
+  "uitslag.deel.F": "Dust flap (cloth)",
+  "stuklijst.papier": "Paper",
+  "stuklijst.oppervlak": "{cm2} cm²",
+  "stuklijst.vellen": "{n} sheet(s)",
+  "stuklijst.minVel": "min. sheet {b} × {h}"
 }

@@ -1,0 +1,770 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuA: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 536 × 242",
+          "scharnier1 208 × 33",
+          "scharnier2 208 × 33",
+          "scharnier3 208 × 33",
+          "scharnier4 208 × 33",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "P1 146 × 208",
+          "S1 16 × 208",
+          "P2 146 × 208",
+          "S2 18 × 208",
+          "P3 148 × 208",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuB: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 536 × 246",
+          "linnenKolom 422 × 180",
+          "scharnier1 212 × 33",
+          "scharnier2 212 × 33",
+          "scharnier3 212 × 33",
+          "scharnier4 212 × 33",
+          "F1 148 × 64",
+          "F2 148 × 64",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "P1 146 × 212",
+          "S1 16 × 212",
+          "P2 146 × 212",
+          "S2 18 × 212",
+          "P3 148 × 212",
+          "E.1 146 × 14",
+          "E.2 146 × 14",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuC: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 540 × 246",
+          "linnenKolom 509 × 180",
+          "scharnier1 212 × 33",
+          "scharnier2 212 × 33",
+          "scharnier3 212 × 33",
+          "scharnier4 212 × 33",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "P1 146 × 212",
+          "S1 18 × 212",
+          "P2 146 × 212",
+          "S2 20 × 212",
+          "P3 148 × 212",
+          "E.1 146 × 16",
+          "E.2 146 × 16",
+          "F1 144 × 74",
+          "F2 144 × 129",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > de SVG van een uitslag toont snij-, vouw- en overmaatlijnen (O3 dekselbak, wand-3) 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" width="539mm" height="122mm" viewBox="-5 -5 539 122">
+<title>Strook om 3 wanden</title>
+<path d="M0 0 L529 0 L529 112 L0 112 Z M0 0 L529 0 L529 112 L376.5 112 L376.5 99 L374.5 97 L372.5 99 L372.5 112 L156.5 112 L156.5 99 L154.5 97 L152.5 99 L152.5 112 L0 112 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M0 97 L529 97 M154.5 0 L154.5 97 M374.5 0 L374.5 97" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M2 0 L2 112 M527 0 L527 112" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M0 0 L529 0 L529 112 L376.5 112 L376.5 99 L374.5 97 L372.5 99 L372.5 112 L156.5 112 L156.5 99 L154.5 97 L152.5 99 L152.5 112 L0 112 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<text x="264.5" y="56" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">Strook om 3 wanden</text>
+</svg>
+"
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > kraagdoos: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "bak.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 286 × 246",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 286 × 88",
+          "S1 140 × 87",
+          "S2 116 × 87",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 391 × 100",
+          "bodem 114 × 74",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 140 × 100",
+          "wandB2 140 × 100",
+          "wandC1 76 × 100",
+          "wandC2 76 × 100",
+          "bodem 114 × 74",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "deksel.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 172.5 × 132.5",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 172.5 × 88.5",
+          "S1 140.5 × 30",
+          "S2 116.5 × 30",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 393 × 36",
+          "bodem 114.5 × 74.5",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 140.5 × 36",
+          "wandB2 140.5 × 36",
+          "wandC1 76.5 × 36",
+          "wandC2 76.5 × 36",
+          "bodem 114.5 × 74.5",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "kraag",
+    "vormen": [
+      {
+        "delen": [
+          "D1 116.5 × 100.5",
+          "D2 116.5 × 100.5",
+          "E1 66 × 100.5",
+          "E2 66 × 100.5",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+  {
+    "vlak": "bak.binnenbodem",
+    "vormen": [
+      {
+        "delen": [
+          "binnenbodem 131 × 91",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+  {
+    "vlak": "deksel.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 132.5 × 92.5",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > o1: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "bak.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 337 × 262",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 337 × 166",
+          "S1 253 × 56",
+          "S2 229 × 56",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 773 × 69",
+          "bodem 227 × 152",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 253 × 69",
+          "wandB2 253 × 69",
+          "wandC1 154 × 69",
+          "wandC2 154 × 69",
+          "bodem 227 × 152",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "bak.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 269 × 194",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "schotten",
+    "vormen": [
+      {
+        "delen": [
+          "SL 240.5 × 69",
+          "SK.1 89.5 × 69",
+          "SK.2 89.5 × 69",
+          "SK.3 89.5 × 69",
+          "SK.4 89.5 × 69",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > o2: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "bak.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "strook 478 × 45",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "kruis 225 × 182.5",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "wandB1 163 × 58",
+          "wandB2 163 × 58",
+          "wandC1 96.5 × 58",
+          "wandC2 96.5 × 58",
+          "bodem 137 × 94.5",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "bak.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 157 × 114.5",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "schotten",
+    "vormen": [
+      {
+        "delen": [
+          "SK 108 × 47",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 266.5 × 175.5",
+          "scharnier1 141.5 × 33",
+          "scharnier2 141.5 × 33",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "K1 141.5 × 98",
+          "K2 141.5 × 22.5",
+          "K3 141.5 × 98",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "dekselbak.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "wand3 529 × 112",
+        ],
+        "methode": "strook",
+      },
+    ],
+  },
+  {
+    "vlak": "romp.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "strook 732 × 113.5",
+        ],
+        "methode": "strook",
+      },
+    ],
+  },
+  {
+    "vlak": "bak.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 275 × 209.5",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "dekselbak.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 384 × 234.5",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 328 × 264.5",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 328 × 156.5",
+          "S1 232 × 62",
+          "S2 208 × 62",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 712 × 75",
+          "bodem 206 × 142.5",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 232 × 75",
+          "wandB2 232 × 75",
+          "wandC1 144.5 × 75",
+          "wandC2 144.5 × 75",
+          "bodem 206 × 142.5",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 260 × 196.5",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.front",
+    "vormen": [],
+  },
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 448 × 256",
+          "scharnier1 222 × 33",
+          "scharnier2 222 × 33",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > o4: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "romp.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "strook 623 × 148",
+        ],
+        "methode": "strook",
+      },
+    ],
+  },
+  {
+    "vlak": "bak.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 304 × 264",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 288 × 246",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 288 × 138",
+          "S1 192 × 62",
+          "S2 168 × 62",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 595 × 75",
+          "bodem 166 × 124",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 192 × 75",
+          "wandB2 192 × 75",
+          "wandC1 126 × 75",
+          "wandC2 126 × 75",
+          "bodem 166 × 124",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 220 × 178",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.front",
+    "vormen": [],
+  },
+  {
+    "vlak": "schotten",
+    "vormen": [
+      {
+        "delen": [
+          "SK 145.5 × 159",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "linnen 576.5 × 210",
+          "scharnier1 176 × 33",
+          "scharnier2 176 × 33",
+          "scharnier3 176 × 33",
+          "scharnier4 176 × 33",
+        ],
+        "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "kast.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "K0 176 × 45",
+          "K1 176 × 134.5",
+          "K2 176 × 125",
+          "K3 176 × 134.5",
+          "K4 176 × 75.5",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;
+
+exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snapshot) 1`] = `
+[
+  {
+    "vlak": "korpus.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis 452 × 422",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band 452 × 146",
+          "S1 188 × 146",
+          "S2 164 × 146",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook 603 × 159",
+          "bodem 162 × 132",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 188 × 159",
+          "wandB2 188 × 159",
+          "wandC1 134 × 159",
+          "wandC2 134 × 159",
+          "bodem 162 × 132",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "korpus.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "R1 156 × 38",
+          "Z1.1 121 × 38",
+          "Z1.2 121 × 38",
+          "P1.1 156 × 121",
+          "P1.2 156 × 121",
+          "R2 156 × 38",
+          "Z2.1 121 × 38",
+          "Z2.2 121 × 38",
+          "P2.1 156 × 121",
+          "P2.2 156 × 121",
+          "R3 156 × 38",
+          "Z3.1 121 × 38",
+          "Z3.2 121 × 38",
+          "P3.1 156 × 121",
+          "P3.2 156 × 121",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.buiten",
+    "vormen": [
+      {
+        "delen": [
+          "kruis (1) 272 × 235",
+          "kruis (2) 272 × 235",
+          "kruis (3) 272 × 235",
+        ],
+        "methode": "kruis",
+      },
+      {
+        "delen": [
+          "band (1) 272 × 133",
+          "S1 (1) 182 × 59",
+          "S2 (1) 158 × 59",
+          "band (2) 272 × 133",
+          "S1 (2) 182 × 59",
+          "S2 (2) 158 × 59",
+          "band (3) 272 × 133",
+          "S1 (3) 182 × 59",
+          "S2 (3) 158 × 59",
+        ],
+        "methode": "band",
+      },
+      {
+        "delen": [
+          "strook (1) 565 × 72",
+          "bodem (1) 156 × 119",
+          "strook (2) 565 × 72",
+          "bodem (2) 156 × 119",
+          "strook (3) 565 × 72",
+          "bodem (3) 156 × 119",
+        ],
+        "methode": "strook",
+      },
+      {
+        "delen": [
+          "wandB1 (1) 182 × 72",
+          "wandB2 (1) 182 × 72",
+          "wandC1 (1) 121 × 72",
+          "wandC2 (1) 121 × 72",
+          "bodem (1) 156 × 119",
+          "wandB1 (2) 182 × 72",
+          "wandB2 (2) 182 × 72",
+          "wandC1 (2) 121 × 72",
+          "wandC2 (2) 121 × 72",
+          "bodem (2) 156 × 119",
+          "wandB1 (3) 182 × 72",
+          "wandB2 (3) 182 × 72",
+          "wandC1 (3) 121 × 72",
+          "wandC2 (3) 121 × 72",
+          "bodem (3) 156 × 119",
+        ],
+        "methode": "stuk",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.binnen",
+    "vormen": [
+      {
+        "delen": [
+          "kruis (1) 204 × 167",
+          "kruis (2) 204 × 167",
+          "kruis (3) 204 × 167",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "lade.front",
+    "vormen": [
+      {
+        "delen": [
+          "front (1) 182 × 64",
+          "front (2) 182 × 64",
+          "front (3) 182 × 64",
+        ],
+        "methode": "rechthoek",
+      },
+    ],
+  },
+]
+`;

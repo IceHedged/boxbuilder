@@ -11,7 +11,8 @@ import { templateStappen } from "../kern/templates/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../teken/tegel";
 import { stapPaginaTemplate, titelPaginaTemplate } from "../teken/templatehandleiding";
-import { teksten, type Exportkeuze, type Handleiding } from "./handleiding";
+import { papierPaginas, teksten, type Exportkeuze, type Handleiding } from "./handleiding";
+import { berekenPapier } from "../kern/bekleding/papier";
 
 const KARTON = "#b9b6ae";
 
@@ -78,7 +79,10 @@ export function maakTemplateHandleiding(
       }
     }
   });
-  inhoud.push(...print);
+  // H16.5, plan 0.3 hoofdstuk 5: aftekentekening en print 1:1 van elke papiersoort, ook linnen
+  const papierDeel = papierPaginas(berekenPapier(ontwerp, r), tk, keuze);
+  inhoud.push(...papierDeel.inhoud);
+  inhoud.push(...print, ...papierDeel.print);
   const totaal = inhoud.length;
   return {
     paginas: inhoud.map((p, i) => ({
@@ -86,6 +90,6 @@ export function maakTemplateHandleiding(
       svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
       ...(p.formaat ? { formaat: p.formaat } : {}),
     })),
-    pastNiet: [],
+    pastNiet: papierDeel.pastNiet,
   };
 }

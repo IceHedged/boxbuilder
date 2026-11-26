@@ -78,6 +78,8 @@ export function tegelSvg(
     if (d.naDrogenSnijden.length) {
       inhoud.push(`<path d="${lijnen(d.naDrogenSnijden)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="${STIJL.naDrogen.dikte}" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
     }
+    // BK1: inkeping 45° bij de hoeken van een opening
+    if (d.sneden?.length) inhoud.push(`<path d="${lijnen(d.sneden)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}"/>`);
   }
   delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
 

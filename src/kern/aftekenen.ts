@@ -55,6 +55,8 @@ export interface AftekenDeel {
   contour: Punt[];
   vouwlijnen: Lijn[];
   naDrogenSnijden: Lijn[];
+  /** H15.3, BK1: losse sneden (inkeping 45° bij een opening). */
+  sneden: Lijn[];
   segmenten: Segment[];
   raster: Raster;
   details: Detail[];
@@ -369,6 +371,7 @@ export function maakAftekening(
     const segs = segmenten(contour, vel);
     const vouwlijnen = u.vouwlijnen.map(lijn);
     const naDrogenSnijden = u.naDrogenSnijden.map(lijn);
+    const sneden = (u.sneden ?? []).map(lijn);
     const raster = rasterVan(contour, [...vouwlijnen, ...naDrogenSnijden]);
     delen.push({
       label: p.deel.label ?? p.deel.naam,
@@ -381,6 +384,7 @@ export function maakAftekening(
       contour,
       vouwlijnen,
       naDrogenSnijden,
+      sneden,
       segmenten: segs,
       raster,
       details: zoekDetails(contour, raster, vel),

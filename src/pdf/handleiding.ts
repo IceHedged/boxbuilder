@@ -61,6 +61,39 @@ export function maakHandleiding(
     });
   }
   // H6: aftekentekening per vel (of per deel zonder velmaat).
+  const papierDeel = papierPaginas(papier, tk, keuze);
+  inhoud.push(...papierDeel.inhoud);
+  print.push(...papierDeel.print);
+  const pastNiet = papierDeel.pastNiet;
+  inhoud.push(...print);
+  const totaal = inhoud.length;
+  return {
+    paginas: inhoud.map((p, i) => ({
+      titel: p.titel,
+      svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
+      ...(p.formaat ? { formaat: p.formaat } : {}),
+    })),
+    pastNiet,
+  };
+}
+
+type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" };
+
+/** Naam van een laag (kraagdoos) of een bekledingsvlak (H15.2). */
+export function laagNaam(tk: HandleidingTeksten, laag: string): string {
+  const tekst = tk.t(`laag.${laag}`);
+  if (tekst !== `laag.${laag}`) return tekst;
+  const vlak = tk.t(`vlak.${laag}`);
+  return vlak !== `vlak.${laag}` ? vlak : laag;
+}
+
+/**
+ * H6: aftekentekening per vel (of per deel zonder velmaat) van elke papiersoort, ook linnen (H16.5);
+ * P7: de print 1:1 als eigen hoofdstuk. Gedeeld door de handleiding van de kraagdoos en van de templates.
+ */
+export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
+  const inhoud: Pagina[] = [];
+  const print: Pagina[] = [];
   const pastNiet: string[] = [];
   for (const r of papier) {
     if (r.status === "past-niet") {
@@ -73,12 +106,12 @@ export function maakHandleiding(
         r.status === "geen-maat"
           ? tk.t("afteken.deel", {
               soort: r.papier.naam,
-              deel: `${a.delen[0]?.label ?? ""} ${tk.t(`laag.${a.delen[0]?.deel.laag}`)} – ${a.delen[0]?.deel.naam ?? ""}`,
+              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0]?.deel.naam ?? ""}`,
               breedte: tk.g(a.vel.breedte),
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${tk.t(`laag.${d.deel.laag}`)} – ${d.deel.naam}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${d.deel.naam}`]));
       if (keuze.print) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);
@@ -127,14 +160,5 @@ export function maakHandleiding(
       });
     });
   }
-  inhoud.push(...print);
-  const totaal = inhoud.length;
-  return {
-    paginas: inhoud.map((p, i) => ({
-      titel: p.titel,
-      svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
-      ...(p.formaat ? { formaat: p.formaat } : {}),
-    })),
-    pastNiet,
-  };
+  return { inhoud, print, pastNiet };
 }

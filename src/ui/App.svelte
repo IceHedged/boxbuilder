@@ -3,7 +3,7 @@
   import Parameterpaneel from "./Parameterpaneel.svelte";
   import Resultaat from "./Resultaat.svelte";
   import Weergave3D from "./Weergave3D.svelte";
-  import Uitslagen from "./Uitslagen.svelte";
+  import VlakUitslagen from "./VlakUitslagen.svelte";
   import Papierpaneel from "./Papierpaneel.svelte";
   import Templatekeuze from "./Templatekeuze.svelte";
   import Templatepaneel from "./Templatepaneel.svelte";
@@ -31,6 +31,7 @@
   import { berekenPapier, nietBekleed } from "../kern/bekleding/papier";
   import { alleVlakken, toewijzing, wijsToe } from "../kern/bekleding/toewijzing";
   import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
+  import { uitslagenPerVlak } from "../kern/bekleding/uitslagen";
   import type { Zijdekleuren } from "../drie-d/weergave";
   import Toewijzing from "./Toewijzing.svelte";
   import { vlakNaam } from "./namen";
@@ -100,7 +101,8 @@
     const uit: Zijdekleuren = {};
     const papierVan = toewijzing(staat.ontwerp, vlakken);
     for (const v of vlakken) {
-      const kleur = staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[v.id])?.kleur;
+      // plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op
+      const kleur = staat.oplichten === v.id ? "#ff7a00" : staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[v.id])?.kleur;
       for (const z of blokzijden(v, blokken)) {
         uit[z.id] ??= {};
         for (const zijde of z.zijden) if (kleur) uit[z.id]![zijde] = kleur;
@@ -113,6 +115,13 @@
     if (!zijde) return null;
     return vlakken.find((v) => blokzijden(v, blokken).some((z) => z.id === b.id && z.zijden.includes(zijde)))?.id ?? null;
   }
+  // plan 0.3, hoofdstuk 5: uitslagen voor elk vlak; een opgelicht vlak dooft na een paar seconden
+  const vlakUitslagen = $derived(uitslagenPerVlak(staat.ontwerp, vlakken, blokken));
+  $effect(() => {
+    if (!staat.oplichten) return;
+    const klok = setTimeout(() => (staat.oplichten = null), 2500);
+    return () => clearTimeout(klok);
+  });
   let zweef = $state<string | null>(null);
   function opZweef(b: Blok3D | null, zijde: Zijde6 | null) {
     zweef = b ? vlakVan(b, zijde) : null;
@@ -322,10 +331,8 @@
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={staat.weergave === "3d"} class:actief={staat.weergave === "3d"}
         onclick={() => (staat.weergave = "3d")}>{t("knop.weergave3d")}</button>
-      {#if kraagdoos}
       <button role="tab" aria-selected={staat.weergave === "uitslagen"} class:actief={staat.weergave === "uitslagen"}
         onclick={() => (staat.weergave = "uitslagen")}>{t("knop.uitslagen")}</button>
-      {/if}
       <button role="tab" aria-selected={staat.weergave === "papier"} class:actief={staat.weergave === "papier"}
         onclick={() => (staat.weergave = "papier")}>{t("knop.papier")}</button>
     </div>
@@ -366,8 +373,8 @@
           {staat.dekselOpen ? t("knop.dekselDicht") : t("knop.dekselOpen")}
         </button>
         {/if}
-      {:else if staat.weergave === "uitslagen" && uitslagen}
-        <Uitslagen {uitslagen} />
+      {:else if staat.weergave === "uitslagen"}
+        <VlakUitslagen uitslagen={vlakUitslagen} />
       {:else}
         <Papierpaneel resultaten={papier} />
       {/if}
@@ -375,9 +382,9 @@
   </main>
   <aside class="rechts">
     {#if maten && uitslagen}
-      <Resultaat {maten} {stuklijst} uitslagMeldingen={uitslagen.meldingen} />
+      <Resultaat {maten} {stuklijst} {papier} uitslagMeldingen={uitslagen.meldingen} />
     {:else}
-      <Templateresultaat {resultaat} {stuklijst} {dikte} />
+      <Templateresultaat {resultaat} {stuklijst} {dikte} {papier} />
     {/if}
   </aside>
 </div>

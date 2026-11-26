@@ -54,6 +54,8 @@ export function tekenUitslag(deel: Uitslagdeel, titel: string): string {
       ? `<path d="${naDrogen}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="${STIJL.naDrogen.dikte}" stroke-dasharray="${STIJL.naDrogen.streep}"/>`
       : "",
     `<path d="${pad(deel.contour)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}" stroke-linejoin="miter"/>`,
+    // BK1: inkeping 45° bij de hoeken van een opening
+    deel.sneden?.length ? `<path d="${deel.sneden.map(lijn).join(" ")}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}"/>` : "",
     `<text x="${g(deel.breedte / 2)}" y="${g(deel.hoogte / 2)}" font-family="sans-serif" font-size="${STIJL.tekst.grootte}" fill="${STIJL.tekst.kleur}" text-anchor="middle" dominant-baseline="middle">${escape(titel)}</text>`,
     `</svg>`,
   ];

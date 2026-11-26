@@ -5,8 +5,10 @@
   import type { TemplateResultaat } from "../kern/templates";
   import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
   import Stuklijst from "./Stuklijst.svelte";
+  import Papierlijst from "./Papierlijst.svelte";
+  import type { PapierPerVlak } from "../kern/bekleding/papier";
 
-  let { resultaat, stuklijst, dikte }: { resultaat: TemplateResultaat; stuklijst: StuklijstData; dikte: number } = $props();
+  let { resultaat, stuklijst, dikte, papier }: { resultaat: TemplateResultaat; stuklijst: StuklijstData; dikte: number; papier: PapierPerVlak[] } = $props();
 
   const g = (w: number) => getal(taal.huidig, w);
   const waarden = (w: Record<string, number | string> = {}) =>
@@ -28,20 +30,8 @@
   {#each stuklijst.meldingen as melding, i (i)}
     <p class="melding" role="status">⚠ {vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}</p>
   {/each}
-  {#if resultaat.linnen?.length}
-    <h3>{t("resultaat.linnen")}</h3>
-    <table>
-      <tbody>
-        {#each resultaat.linnen as l, i (i)}
-          <tr>
-            <td>{t(`linnen.${l.code}` as Sleutel)}</td>
-            <td class="getal">{l.aantal}×</td>
-            <td class="getal">{g(l.lengte)} × {g(l.breedte)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  {/if}
+  <!-- plan 0.3, hoofdstuk 5: papier per soort; linnen is een papiersoort (F3) -->
+  <Papierlijst resultaten={papier} />
   {#if resultaat.sluiting}
     {@const s = resultaat.sluiting}
     <h3>{t("resultaat.sluiting")}</h3>
@@ -57,7 +47,6 @@
   {#each resultaat.meldingen as melding, i (i)}
     <p class="melding" role="status">⚠ {vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}</p>
   {/each}
-  <p class="volgt">{t("resultaat.volgt")}</p>
 </section>
 
 <style>
@@ -67,18 +56,6 @@
     letter-spacing: 0.04em;
     color: #6b6358;
     margin: 0 0 0.5rem;
-  }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    font-size: 0.82rem;
-  }
-  td {
-    padding: 0.15rem 0.3rem;
-  }
-  .getal {
-    text-align: right;
-    white-space: nowrap;
   }
   dl {
     font-size: 0.82rem;
@@ -101,9 +78,5 @@
   .sluiting {
     font-size: 0.8rem;
     margin: 0;
-  }
-  .volgt {
-    color: #888;
-    font-size: 0.78rem;
   }
 </style>

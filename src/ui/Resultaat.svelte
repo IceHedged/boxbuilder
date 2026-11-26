@@ -6,8 +6,10 @@
   import type { UitslagMelding } from "../kern/uitslag";
   import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
   import Stuklijst from "./Stuklijst.svelte";
+  import Papierlijst from "./Papierlijst.svelte";
+  import type { PapierPerVlak } from "../kern/bekleding/papier";
 
-  let { maten, stuklijst, uitslagMeldingen = [] }: { maten: Maten; stuklijst: StuklijstData; uitslagMeldingen?: UitslagMelding[] } = $props();
+  let { maten, stuklijst, papier = [], uitslagMeldingen = [] }: { maten: Maten; stuklijst: StuklijstData; papier?: PapierPerVlak[]; uitslagMeldingen?: UitslagMelding[] } = $props();
 
   function uitslagTekst(m: UitslagMelding): string {
     const waarden: Record<string, string> = {};
@@ -45,6 +47,7 @@
       {/if}
     </tbody>
   </table>
+  <Papierlijst resultaten={papier} />
   <dl>
     <dt>{t("resultaat.buitenmaatBak")}</dt>
     <dd>{b(maten.buitenmaatBak)}</dd>

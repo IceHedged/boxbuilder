@@ -463,5 +463,19 @@
   "papier.nietBekleed": "Niet bekleed: {vlak}",
   "papier.soortKeuze": "Soort",
   "papier.soortPapier": "papier",
-  "papier.soortLinnen": "linnen"
+  "papier.soortLinnen": "linnen",
+  "uitslag.licht": "Klik: dit vlak licht op in 3D",
+  "uitslag.deel.wand3": "Strook om 3 wanden",
+  "uitslag.deel.binnenkruis": "Binnenkruis",
+  "uitslag.deel.spiegel": "Spiegel",
+  "uitslag.deel.scharnier": "Binnenscharnier",
+  "uitslag.deel.schot": "Schotpapier",
+  "uitslag.deel.front": "Front",
+  "uitslag.deel.opleg": "Opleg front",
+  "uitslag.deel.linnenKolom": "Linnen kolom",
+  "uitslag.deel.F": "Stofklep (linnen)",
+  "stuklijst.papier": "Papier",
+  "stuklijst.oppervlak": "{cm2} cm²",
+  "stuklijst.vellen": "{n} vel(len)",
+  "stuklijst.minVel": "min. vel {b} × {h}"
 }

@@ -7,6 +7,7 @@ import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
+import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
   binnenscharnier,
@@ -218,3 +219,24 @@ export function uitslagVanVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
   return { optie: r.opties[0], meldingen: r.meldingen };
 }
 
+
+/** Plan 0.3, hoofdstuk 5 (uitslagen-scherm): per vlak de vormen (de eerste van elke methode) en meldingen. */
+export interface VlakUitslag {
+  vlak: Bekledingsvlak;
+  papier: string | null;
+  opties: Optie[];
+  meldingen: TemplateMelding[];
+}
+
+export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], blokken: Blok3D[]): VlakUitslag[] {
+  const laag = (id: string) => (ontwerp.bekleding ?? []).filter((b) => b.vlakken === id || vlakIds(b.vlakken).includes(id)).at(-1);
+  const papier = (id: string) => laag(id)?.papier ?? null;
+  const ctx = contextVan(ontwerp, blokken, papier("lade.front") !== papier("lade.buiten"));
+  return vlakken.map((v) => {
+    const l = laag(v.id);
+    const r = optiesVoorVlak(v, l ?? { methode: "automatisch" }, ctx);
+    const gezien = new Set<string>();
+    const opties = r.opties.filter((o) => !o.verlaagd && o.delen.length > 0 && !gezien.has(o.methode) && gezien.add(o.methode));
+    return { vlak: v, papier: l?.papier ?? null, opties, meldingen: r.meldingen };
+  });
+}

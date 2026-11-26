@@ -18,6 +18,8 @@ export const staat = $state<{
   bovenaanzicht: boolean;
   /** H16.4, punt 4: penseel in 3D met deze papiersoort (null = uit). */
   penseel: string | null;
+  /** Plan 0.3, hoofdstuk 5: klik op een uitslag = dit vlak licht op in 3D. */
+  oplichten: string | null;
 }>({
   ontwerp: nieuwOntwerp(taal.huidig),
   dekselOpen: false,
@@ -26,4 +28,5 @@ export const staat = $state<{
   segment: null,
   bovenaanzicht: false,
   penseel: null,
+  oplichten: null,
 });

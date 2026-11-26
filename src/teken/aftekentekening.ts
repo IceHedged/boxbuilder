@@ -274,6 +274,8 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     for (const l of d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
     for (const l of d.naDrogenSnijden) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="0.35" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
     uit.push(`<path d="${pad(d.contour)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linejoin="miter"/>`);
+    // BK1: inkeping 45° bij de hoeken van een opening
+    for (const l of d.sneden ?? []) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`);
   }
 
   // H6: velranden dik, met "vanaf linkerrand" en "vanaf bovenrand".

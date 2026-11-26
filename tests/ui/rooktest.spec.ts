@@ -169,3 +169,14 @@ test("papier: sjabloon Deksel / bak / binnen op O3 → 3 kleuren in 3D; penseel 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("status").filter({ hasText: "Penseel" })).toHaveCount(0);
 });
+
+// Plan 0.3, W7: uitslagen voor elk vlak, per groep; klik = het vlak licht op in 3D.
+test("uitslagen: O3 dekselbak (strook om 3 wanden) en kast; klik licht het vlak op in 3D", async ({ page }) => {
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  await page.locator('button[data-template="o3"]').first().click();
+  await page.getByRole("tab", { name: "Uitslagen" }).click();
+  await expect(page.getByText("Strook om 3 wanden – Dekselbak buiten · 529 × 112")).toBeVisible();
+  await expect(page.locator('section[data-vlak="kast.buiten"]')).toBeVisible();
+  await page.locator('section[data-vlak="dekselbak.buiten"] button.tekening').first().click();
+  await expect(page.getByTestId("weergave3d")).toHaveAttribute("data-kleuren", /#ff7a00/);
+});
