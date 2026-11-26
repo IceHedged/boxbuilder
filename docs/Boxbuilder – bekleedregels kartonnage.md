@@ -1,6 +1,6 @@
 # Boxbuilder – bekleedregels kartonnage
 
-Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) en plan 0.3 (F1–F5, G1–G8, H14–H16; zie hoofdstuk 10)
+Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) plan 0.3 (F1–F5, G1–G8, H14–H16) en plan 0.4 (K1–K15, L1–L3, M1–M12, H17–H19; zie hoofdstuk 10)
 
 Regels die de app toepast om een kartonnage-ontwerp om te zetten in karton- en papierdelen, uitslagen en een bouwvolgorde. Afgeleid van het doosje met kraag (Atelier Zadoks, nov 2026). Alle maten in mm.
 
@@ -87,6 +87,13 @@ Regels die de app toepast om een kartonnage-ontwerp om te zetten in karton- en p
 | segment | een vlak van een doos dat vakken kan krijgen (bijv. "bak" van O1) |
 | vakindeling | richting, methode, rijen en vakken van één segment |
 | tegel | één A4-pagina van een vel dat op ware grootte (1:1) geprint wordt |
+| L-helft | rigide groep van twee wanden die in een hoek aan elkaar vastzitten, met eventueel een bodem- en een daldriehoek (H17) |
+| scharnierhoek | de ribbe waar de twee helften van de bakkentoren met linnen verbonden zijn (achter of voor) (H17) |
+| n, Ab, Db, hb | aantal lagen, buitenmaat van een bak (na bekleden) en buitenhoogte van een bak (H17) |
+| v, j | verticale speling tussen lagen (standaard 1); naad langs een deellijn (standaard 1) (H17, H19) |
+| deellijn | rechte lijn waarlangs een vlak schuin gedeeld wordt, in het vooraanzicht of het bovenaanzicht (H19) |
+| lusje | lus van lint of linnen aan het front van een lade, om de lade open te trekken (H11.5, LT1–LT5) |
+| rigide groep | onderdelen die samen om één scharnieras draaien (helft, deur, deksel, romp) (H17.6, KB1) |
 
 ## 1. Begrippen en maatregels
 
@@ -373,7 +380,7 @@ Tekst minimaal: alleen maten, namen van delen (A, B, S1…) en één regel per i
 
 **Beslist op de open punten:**
 
-- **Lijmen:** alleen snap rand-op-vlak; geen schuine hoeken in de eerste versie.
+- **Lijmen:** alleen snap rand-op-vlak; geen schuine hoeken in de eerste versie. (Vanaf 0.4 zijn schuine randen toegestaan, alleen via de deellijn, H19. De lijmfunctie zelf blijft schuin-vrij.)
 - **Terugschakelen van vrij boetseren:** parametrische koppelingen blijven bewaard. Na bewerkingen in vrij boetseren verschijnt bij uitschakelen een pop-up met drie keuzes:
   - parameters aanpassen aan de nieuwe vorm;
   - vorm terugzetten naar de parameters;
@@ -746,6 +753,52 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | G7 | F5 bij strook rondom en stuk per stuk: "elk wanddeel met zijn eigen maat". | De lengte per wand is exact; de hoogte van de strook volgt de hoogste wand (een strook met trappen is niet gebouwd). |
 | G8 | Een vlak met zichtbaar "nooit" (H15.2). | Nu heeft geen vlak "nooit": de onderkant op K1 valt weg via de rand "verborgen" (bak.buiten van O2, romp.buiten). |
 
+**26 nov 2026 – plan 0.4: bakkentoren, nieuwe templates en deellijn** (zie "Boxbuilder – plan 0.4 bakkentoren, nieuwe templates en deellijn"):
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| K1 | D1 en D5 worden één template **bakkentoren**: twee L-helften met één scharnier in een hoek. Elke bak zit vast in de hoek van één helft. Bovenkant: dak (D1) of deksel (D5). | H17 |
+| K2 | Aantal lagen n is een invulveld. Schakelaar: totale hoogte vast (standaard) of bakhoogte vast. | H17.2 |
+| K3 | 2 ≤ n ≤ 12. Bakhoogte binnen ≥ 20 (vmin); daaronder een waarschuwing. | H17.3 |
+| K4 | Scharnierhoek achter (standaard) of voor. | H17.1 |
+| K5 | Grondvlak mag rechthoekig zijn (botsingscontrole H17.6). | H17 |
+| K6 | Per laag mag de bak een vakindeling krijgen (H12). Elke bak is een segment. | H17.2 |
+| K7 | Sluiting D1: pen met lus (kohaze). D5: geen sluiting. | H17.5 |
+| K8 | Open diagonale rand van een L-helft: de bekleding slaat om de rand, omslag 10. | H17.7, H19.4 |
+| K9 | D2, D3, D4, D5, D6, D7 bevestigd. | H18 |
+| K10 | Elke lade heeft altijd een lusje (O3, O4, O5, D2, D6). | H11.5 (LT1–LT5) |
+| K11 | De deellijn-editor is een paneel in de template (vooraanzicht of bovenaanzicht, schuif "open – dicht", botsingscontrole). | H19.2 |
+| K12 | Alles in één versie 0.4.0. | – |
+| K13 | Vervangt F5: een uitzondering in een vlak met kruis of band zet de methode op stuk per stuk, met een melding; terug naar kruis = grootste maat met de oude melding. | H15.6 |
+| K14 | Vervangt G2 (lades): standaard één toewijzing "Alle lades"; knop "Per lade". | H16.2, H16.4 |
+| K15 | Vervangt G2 (linnen): standaard rol (breedte, standaard 1000; de app geeft de lengte); keuze "vel" blijft. | H16.5 |
+| – | Vervalt: de regel "geen schuine hoeken" (plan 0.2, "Niet in 0.2"). Schuine randen alleen via de deellijn (H19). | H19 |
+
+**Verschillen in de testwaarden van plan 0.4 (besloten 26 nov 2026):**
+
+| # | Verschil | Besluit |
+| --- | --- | --- |
+| L1 | D2: korpus 164 × 127 × 134 volgt uit O5 met Hk 42 (de O5-standaard), niet met Hk 40 (dat geeft 164 × 127 × 128). | Hk 42. Testwaarden korpus 164 × 127 × 134 en buiten 168 × 129 × 138 blijven. |
+| L2 | D2: DL-d noemt een grondvlak 168 × 131; de buitenmaat is 168 × 129 (korpus 127 + voorwand van de deur t). | 129: geen mantelwand aan de achterkant. DL-d rekent met 168 × 129. |
+| L3 | Bakkentoren BT-a: wanden 122 en 120 per helft en driehoeken 120 × 120 passen niet in een gesloten toren (in de scharnierhoek en de open hoek liggen dan twee wanden over elkaar; de driehoeken van de helften overlappen 2,8). | Stompe hoeken: per helft een lange wand Sx × H en een korte wand (Sy − 2t) × H. De lange wand van A dekt de scharnierhoek, die van B de open hoek. Driehoek binnen de wanden, schuine zijde j/2 terug van de diagonaal. BT-a wordt: wanden 122 × 160 en 118 × 160; driehoek 117 × 117 (omvattend, naar beneden op 0,5). |
+
+**Open punten bij X0 (voorstel, zo gebouwd, te bevestigen):** plan 0.4 laat deze punten open.
+
+| # | Punt | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| M1 | K3 noemt "bakhoogte binnen"; BT-d geeft 16. | Binnenhoogte in de waarschuwing = hb − t (karton, zonder papier). BT-d: 18 − 2 = 16. |
+| M2 | LT3 noemt de dikte van het lusje niet. | dl = 2l = 0,6 (dubbel linnen); r = 1,6. O3: de dekselbak sluit voor de lade → r = 1,6 (de lade wordt 1,6 korter). O4 houdt r = 4 (knop/ring, dikte 3). O5, D6: geen klep → r = 0. |
+| M3 | D3: "kraaghoogte" (98) en de grens 100. | hk = hoogte van de bovenkant van de kraag, gemeten vanaf de onderkant van de doos. Kraagdelen zijn hk − t − p hoog. De maximale kraag is de grootste vrije hk volgens KB, naar beneden op 1 mm. |
+| M4 | D3: zijwanden aan de deellijn. | De zijwanden zijn rechthoeken; ze worden horizontaal gedeeld op de hoogte van de deellijn aan de buitenkant (a links, b rechts), elk deel j/2 terug. Voor- en achterwand zijn polygonen. |
+| M5 | D4: plaats van de scharnieras en de sluiting "lint". | As op de onderste buitenribbe van de zijwand. Lint 10 breed, lengte 2 × hoogte dicht + breedte dicht + 2 × 150 (strik), onder de middenbak gelijmd. |
+| M6 | D6: dikte van het kruisschot en de halve wanden. | Kruisschot onbekleed (ts = t, de vakken zijn niet zichtbaar), 2× S × (H − 2t) met halve inkeping (t + 0,3). Halve wand (S/2 − t/2) × (H − 2t), 4×. Bodem en top S × S. |
+| M7 | D7: hoogte van de voorklep en plaats van de uitsparing. | Voorklep hv = 20 (invoer). De halve cirkel ligt in het midden van de binnenrand van elke kap (middelpunt op de rand). |
+| M8 | D2: scharnier van de deuren. | Linnen strook per deur (g + 2 × 15) × (Mh − 4) op de achterste verticale ribbe, zoals G5. |
+| M9 | Bakkentoren: scharnierhoek "voor". | Spiegelbeeld van "achter": de scharnier ligt in de voorhoek, de achterhoek gaat open. |
+| M10 | D5: het deksel in 3D. | Het deksel gaat bij de schuif "open" recht omhoog (geen scharnier); de helften draaien pas als het deksel van de toren is. |
+| M11 | Grijsbordindeling van polygonen (risico in plan 0.4, 6). | Elke polygoon krijgt zijn omvattende rechthoek; gedeelde sneden (R6) alleen langs rechte randen. Twee driehoeken met dezelfde schuine zijde worden (nog) niet samengevoegd. |
+| M12 | Bakkentoren: bakken in de bekleding. | Eén groep "Bakken" zoals de lades (K14): standaard één toewijzing voor alle bakken, "Per bak" geeft elke bak een eigen toewijzing. |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.
@@ -785,7 +838,15 @@ Vak (karton) B × H × D, bekleed met p.
 - Diepte = D − p − 1 − tf − 3p − r, naar beneden. tf = dikte frontplaat (0 als er geen is; O5: tf = t, D4). r = terugligging (0 als de front gelijk ligt met de voorkant).
 - Delen: bodem (L − 2t) × (D − 2t); voor/achter L × H, 2×; zij (D − 2t) × H, 2×; frontplaat L × H (als tf > 0).
 - De 1 mm achter vult de gebruiker na passen met een stopstrook ("meet na", A10).
-- Trekker: lintje, knop of ring. Als een klep voor de lade sluit: r = dikte van de trekker + 1 (O4: r = 4).
+- Trekker (vanaf 0.4, K10): elke lade heeft altijd een lusje (LT1–LT5). Een knop of ring mag erbij.
+
+| # | Regel (lusje, vanaf 0.4) |
+| --- | --- |
+| LT1 | Elke lade krijgt een lusje in het midden van het front, op 0,5 × fronthoogte. Standaard: linnen of lint, breedte 6, vrije lengte 25. |
+| LT2 | De trekker "knop" of "ring" mag erbij, maar het lusje blijft. Het veld "geen trekker" vervalt. |
+| LT3 | Als een deur of klep voor de lade sluit: r = dikte van de trekker + 1. Dikte lusje dl = 2l = 0,6 (M2); met alleen een lusje is r = 1,6. Met een knop of ring geldt de grootste dikte (O4: r = 4). |
+| LT4 | Handleiding: een gleufje in het front (6 + 1 breed) vóór het bekleden; de uiteinden van het lusje binnen verlijmen, onder de binnenbekleding. |
+| LT5 | Het lusje staat in de stuklijst: lint of linnen, breedte 6, lengte = 2 × 25 + 2 × 15 = 80. |
 
 ### 11.6 Templates
 
@@ -944,6 +1005,12 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | O4 | romp.buiten (buiten, opening voor de lade); bak.binnen (binnen); lade.buiten, lade.binnen, lade.front (lade); schotten; kast.buiten, kast.binnen (kast) |
 | O5 | korpus.buiten (buiten); korpus.binnen (binnen, optioneel); lade.buiten, lade.binnen, lade.front (lade, één toewijzing voor alle lades, G2) |
 | chitsu A, B, C | kast.buiten (kast, standaard linnen); kast.binnen (binnen, per plaat) |
+| bakkentoren (D1, D5) | helftA.buiten, helftB.buiten (buiten, omslag 10 om de open diagonale rand, K8); helftA.binnen, helftB.binnen (binnen); bak.buiten, bak.binnen (lade-groep "Bakken": één toewijzing voor alle bakken, K14); deksel.buiten, deksel.binnen (D5); scharnier (kast, linnen) |
+| D2 | korpus.buiten, korpus.binnen, lades (zoals O5); deur.buiten (beide deuren, buiten); deur.binnen (binnen); middendriehoek (buiten); scharnier (kast, linnen) |
+| D3 | bak.buiten, deksel.buiten (buiten); bak.binnen, deksel.binnen, kraag (binnen); scharnier (kast, linnen) |
+| D4 | middenbak.buiten, schaal.buiten (buiten); middenbak.binnen, schaal.binnen (binnen); scharnier (kast, linnen) |
+| D6 | koker.buiten (buiten); lades (lade, K14) |
+| D7 | onderbak.buiten, kap.buiten, middenklep.buiten (buiten); onderbak.binnen, kap.binnen, middenklep.binnen (binnen); scharnier (kast, linnen) |
 | vrije delen | vrij.V1 … (vrij, standaard geen bekleding) |
 
 "Schotten" bestaat alleen als de vakindeling schotten heeft. `zichtbaar = "nooit"` (bijv. de onderkant van een bak op K1) krijgt geen papier, tenzij de gebruiker dat kiest.
@@ -989,7 +1056,8 @@ Binnen eerst bekleden, dan de schotten (15.4). De handleiding toont dat in die v
 
 ### 15.6 Uitzonderingen en bekleding (F5)
 
-- Bij kruis en band rekent het vlak met de omvattende maat (de grootste maat van de delen in het vlak). Melding: "Bekleding volgt de grootste maat van {deel}. Controleer na het bouwen."
+- **Vanaf 0.4 (K13, vervangt F5):** een uitzondering in een vlak met methode kruis of band zet de methode automatisch op **stuk per stuk**. Melding: "Methode veranderd naar stuk per stuk door een uitzondering op {deel}." De gebruiker kan terug naar kruis (of band); dan rekent het vlak met de omvattende maat (de grootste maat van de delen in het vlak), met de oude melding: "Bekleding volgt de grootste maat van {deel}. Controleer na het bouwen."
+- Testgeval K13: O1 met kruis, één wand 5 hoger als uitzondering → stuk per stuk + melding; terug naar kruis → grootste maat + oude melding.
 - Bij strook rondom en stuk per stuk rekent elk wanddeel met zijn eigen maat (exact).
 - Een vrij deel heeft standaard geen bekleding. De gebruiker kan een papier kiezen (type vrij-plaat).
 
@@ -1003,6 +1071,8 @@ Papiersoort krijgt het veld soort (papier / linnen; F3). Een bekledingslaag hoor
 
 Bij een nieuw ontwerp: groep "buiten" en lade.front = Sierpapier; groep "binnen", "schotten" en lade.binnen = Binnenpapier; lade.buiten = Sierpapier; groep "kast": kast.buiten = Linnen, kast.binnen = Binnenpapier. Vrije delen en vlakken met zichtbaar "nooit": niet bekleden. Een nieuwe template krijgt dus nooit meer een lege bekleding.
 
+**Lades (vanaf 0.4, K14, vervangt G2 voor lades):** standaard is er één toewijzing "Alle lades" (lade.buiten, lade.binnen, lade.front). De knop **"Per lade"** geeft elke lade een eigen toewijzing (lade1.buiten … ladeN.front), met eerst hetzelfde papier. Terug naar "Alle lades" neemt het papier van lade 1. Geldt voor O3, O4, O5, D2 en D6 (en de bakken van de bakkentoren).
+
 ### 16.3 Migratie
 
 Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak → bak.buiten, buiten-deksel → deksel.buiten, binnenbodem → bak.binnenbodem, binnen-deksel → deksel.binnen; kraag blijft kraag. "buitenkant" en "binnenkant" (H9.4) blijven aliassen. Een bestand van 0.2.0 met een lege bekleding krijgt de standaardtoewijzing (16.2), met een papiersoort "Linnen" (soort linnen) voor kast.buiten. Test: elk bestand van 0.2.0 opent met dezelfde uitslagen.
@@ -1010,7 +1080,7 @@ Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak �
 ### 16.4 Paneel "Papier" (alle templates)
 
 1. **Papiersoorten:** naam, kleur, soort (papier / linnen), vellen. Knop "Papier toevoegen". Geen grens aan het aantal.
-2. **Toewijzen:** de vlakken van de template, gegroepeerd (Buiten, Binnen, Lade, Schotten, Kast, Vrij). Per vlak: naam, keuzelijst papiersoort (met kleurstip), methode, status (past / krap / past niet). Meer vlakken tegelijk kiezen (Shift / Ctrl) en één papier geven.
+2. **Toewijzen:** de vlakken van de template, gegroepeerd (Buiten, Binnen, Lade, Schotten, Kast, Vrij). Per vlak: naam, keuzelijst papiersoort (met kleurstip), methode, status (past / krap / past niet). Meer vlakken tegelijk kiezen (Shift / Ctrl) en één papier geven. Groep Lade: regel "Alle lades" en knop "Per lade" (K14).
 3. **Sjablonen** (één klik, daarna vrij aan te passen): "Eén papier overal"; "Buiten + binnen"; "Deksel / bak / binnen" (deksel buiten = papier 1, bak buiten = papier 2, binnenkant deksel en bak = papier 3; valt weg bij templates zonder deksel); "Linnen buiten + papier binnen" (kast-templates, chitsu). Een sjabloon maakt ontbrekende papiersoorten aan ("Papier 1", "Papier 2", "Papier 3") en vraagt niets.
 4. **Penseel in 3D:** kies een papiersoort, klik op een vlak in 3D. Alle blokzijden van dat bekledingsvlak krijgen het papier. Bij hover toont de app de vlaknaam. Esc = penseel uit.
 5. **3D-kleur per vlak:** elke blokzijde krijgt de kleur van zijn papiersoort. Niet beklede zijden tonen de kleur van grijsbord.
@@ -1020,3 +1090,224 @@ Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak �
 ### 16.5 Papierindeling
 
 `berekenPapier(ontwerp, resultaat)` werkt met de bekledingsvlakken. Per papiersoort: alle delen van alle vlakken met dat papier, keuzelogica H2 per vlak, indeling H5 op de vellen, A8 bij te weinig ruimte. Linnen volgt dezelfde indeling op linnenbanen (vel = baan, standaard 1000 × 700, looprichting A11; G2).
+
+**Linnen op rol (vanaf 0.4, K15, vervangt G2 voor linnen):** een papiersoort linnen heeft standaard **rol** met een breedte (standaard 1000). De indeling legt alle delen op één baan van die breedte; de app geeft de benodigde lengte in cm, naar boven op 5 cm. Keuze **"vel"** met een eigen maat blijft mogelijk. Een bestaand bestand met linnen op vel 1000 × 700 blijft "vel". Testgeval: chitsu A, linnen rol 1000 → lengte in cm.
+
+## 17. Bakkentoren (vanaf 0.4)
+
+Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. Presets: "D1 draaitoren" en "D5 deksel met vouwwand".
+
+### 17.1 Bouw
+
+- De toren is een balk met buitenmaat **Sx × Sy × H**. Een verticaal diagonaal vlak deelt de toren van de scharnierhoek naar de tegenoverliggende (open) hoek. De diagonaal loopt door de buitenhoeken.
+- Elke helft is een **L-helft**: twee wanden die in de hoek van de helft vastzitten (helft A: hoek Rc; helft B: hoek Lc). Met dak: plus een bodemdriehoek en een daldriehoek. Het diagonale vlak heeft geen wand; het is open.
+- **Wanden (L3, stompe hoeken):** per helft een lange wand Sx × H en een korte wand (Sy − 2t) × H. De korte wand staat tegen de binnenkant van de lange wand (H1). De lange wand van A dekt de scharnierhoek, de lange wand van B de open hoek. De helften zijn gelijk (180° gedraaid).
+- Scharnierhoek (K4): **achter** (standaard; de voorhoek gaat open) of **voor** (spiegelbeeld, M9).
+- De helften zijn verbonden met een **linnen scharnier** over de volle hoogte, buiten op de scharnierhoek. Het scharnier draait om de buitenribbe.
+- **BT1:** elke bak zit verlijmd in de hoek van één helft, tegen de twee wanden van die helft. Laag 1 (onder) zit in helft A, laag 2 in helft B, enz. (oneven = A, even = B).
+- **BT2:** in gesloten stand ligt een deel van elke bak in de andere helft. Dat mag: op die hoogte heeft de andere helft geen bak.
+- **BT3:** de gebruiker kan per laag de helft omwisselen (A ↔ B). De app controleert daarna de botsing (17.6).
+
+### 17.2 Invoer
+
+| Veld | Standaard | Opmerking |
+| --- | --- | --- |
+| Ab × Db (bak buiten, bekleed) | 117 × 117 | |
+| n (lagen) | 5 (dak), 2 (deksel) | 2–12 (K3) |
+| Schakelaar | totale hoogte vast | of bakhoogte vast (K2) |
+| H (totaal) of hb | H = 160 (dak) | het andere veld is afgeleid |
+| Bovenkant | dak | of deksel |
+| Scharnierhoek | achter | of voor |
+| c, v, j | 1, 1, 1 | instellingen |
+| helft per laag | oneven A, even B | BT3 |
+| vakindeling per laag | 1 vak | K6; elke bak is een segment ("laag1" … "laagN"); "kopiëren naar alle lagen" |
+
+### 17.3 Formules
+
+- Sx = Ab + c + 2t; Sy = Db + c + 2t.
+- **Met dak:** H = 2t + n·hb + (n + 1)·v. Totale hoogte vast → hb = (H − 2t − (n + 1)·v) / n, naar beneden op 0,5 (H1.1).
+- **Met deksel:** H = n·hb + (n − 1)·v. De onderste bak staat op tafel; zijn bodem is de bodem van de toren. Totale hoogte vast → hb = (H − (n − 1)·v) / n, naar beneden op 0,5.
+- Bakhoogte vast → H volgt uit de formule.
+- Bak laag i (i = 1 … n), onderkant: met dak z = t + v + (i − 1)(hb + v); met deksel z = (i − 1)(hb + v).
+- Bak = bouwsteen bak (H11.1) met Li = Ab − 2t − 2p, Wi = Db − 2t − 2p, Hi = hb − t − p. De bak staat in de hoek van zijn helft, tegen de binnenkant van beide wanden.
+- Wanden per helft: lange wand Sx × H en korte wand (Sy − 2t) × H (L3).
+- Bodem- en daldriehoek (dak, per helft): polygoon binnen de wanden van de helft. De rechte hoek ligt in de binnenhoek van de helft; de schuine zijde ligt j/2 terug van de diagonaal. In de stuklijst: driehoek met de omvattende rechthoek, naar beneden op 0,5.
+- Deksel (D5): dekselbak binnen = (Sx + 1,5) × (Sy + 1,5); dekselhoogte hd = 0,45 × H, naar beneden op 1. Dekselbak = bouwsteen bak met Hi = hd.
+- **Waarschuwing (K3, M1):** binnenhoogte hb − t < 20 → "Bak te laag. Kies minder lagen of maak de toren hoger."
+- n buiten 2–12 → de app zet n op de grens.
+
+### 17.4 Testwaarden (t = 2, c = 1, v = 1, j = 1)
+
+| # | Invoer | Verwacht |
+| --- | --- | --- |
+| BT-a | D1: Ab = Db = 117, n = 5, dak, H = 160 | Sx = Sy = 122; hb = 30; wanden 122 × 160 en 118 × 160 per helft (L3); driehoek 117 × 117 (L3); laag 1 in A, laag 2 in B |
+| BT-b | als BT-a, n = 6, totale hoogte vast | hb = (160 − 4 − 7) / 6 = 24,8 → 24,5 |
+| BT-c | als BT-a, n = 6, bakhoogte vast | hb = 30; H = 4 + 180 + 7 = 191 |
+| BT-d | als BT-a, n = 8, totale hoogte vast | hb = (160 − 4 − 9) / 8 = 18,4 → 18; binnenhoogte 16 < 20 → waarschuwing |
+| BT-e | D5: Ab = Db = 124, n = 2, deksel, hb = 62 | Sx = Sy = 129; H = 125; dekselbak binnen 130,5 × 130,5; hd = 56 |
+| BT-f | rechthoekig: Ab = 155, Db = 95, n = 3, dak | Sx = 160, Sy = 100; botsingscontrole vrij tot 120° |
+
+### 17.5 Sluiting en handleiding
+
+- D1 (dak): pen met lus (kohaze, H13). Pen op de korte wand van helft A, lus op de lange wand van helft B, bij de open hoek. De rand is de hoogte H; aantal en plaats volgens S3.
+- D5 (deksel): geen sluiting.
+- Bouwvolgorde in de handleiding: helft A bouwen (wanden, driehoeken) → helft B → buiten bekleden (omslag 10 om de open diagonale rand, K8) → linnen scharnier → bakken bouwen en bekleden → bakken verlijmen per laag (onder naar boven, met afstandsstrookjes van v) → binnen bekleden → sluiting (D1) of deksel (D5).
+
+### 17.6 Botsingscontrole (algemeen, regel KB)
+
+- **KB1:** elk onderdeel hoort bij één rigide groep (helft, deur, deksel, romp). Een groep draait om zijn scharnieras.
+- **KB2:** de app draait de groep in stappen van 1° van 0 tot de maximale hoek (standaard 120°). Bij elke stap test de app de overlap van de doorsneden loodrecht op de as (bovenaanzicht bij een verticale as, vooraanzicht bij een horizontale as) van elk onderdeel met elk onderdeel van een andere groep dat langs de as dezelfde zone heeft (SAT, convexe polygonen, tolerantie 0,3).
+- **KB3:** het resultaat is per onderdeel "vrij" of "botst bij x°". In 3D wordt een onderdeel dat botst rood bij de huidige stand van de schuif. De app rekent de botsingshoek één keer per wijziging, niet bij elke beweging van de schuif.
+- **KB4:** test "samen openen" (alle groepen dezelfde hoek) en "één groep open, de rest dicht".
+- **Bewezen regel (bakkentoren):** een bak die in de hoek van zijn helft zit, botst nooit met de wanden van de andere helft; die draaien om dezelfde scharnier weg. Controle: BT-a en BT-f vrij tot 120°, samen en apart.
+- **Fout die de app meldt:** een bak die vastzit aan één losse wand (een deur zonder tweede wand) botst met de wand aan de open kant. Melding: "Deze bak zit aan één wand. Zet hem in de hoek van een helft."
+
+### 17.7 Bekleding
+
+- helftA.buiten, helftB.buiten: strook om de twee wanden (buitenkant), omslag 10 om de open diagonale rand (K8), boven en onder omslag o.
+- helftA.binnen, helftB.binnen: spiegel per wand (− 2 rondom, H2.1), na het verlijmen van de bakken.
+- Bakken: bak.buiten en bak.binnen als bij een bak (H15.3), één groep "Bakken" (M12).
+- scharnier: linnen strook H × (2 × 15 + t) buiten op de scharnierhoek.
+- D5: deksel.buiten (bak-buiten), deksel.binnen (binnen-kruis).
+
+## 18. Nieuwe templates (vanaf 0.4)
+
+Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT1–LT5). Maten in mm; t = 2, p = 0,2, l = 0,3, j = 1.
+
+### 18.1 D2 ladekast met diagonale deuren
+
+**Bouw:** O5-korpus met n lades (H11.6) en een mantel van 2 deuren. Elke deur = halve voorwand + één zijwand + een driehoek in dak en bodem (van het midden van de voorrand S naar de achterhoek P_L of P_R). De middendriehoeken (S – P_L – P_R) zijn vast op het korpus. Scharnieren op de achterste verticale ribben.
+
+**Invoer:** zoals O5: Bi 160, D 125, n 3, Hk 42 (L1). Deellijn in het bovenaanzicht: S (op de voorrand, standaard het midden), P_L en P_R (op de achterrand, standaard de hoeken).
+
+**Formules:**
+
+- Korpus = O5 (H11.6): Kx = Bi + 2t, Kz = D + t, Kh = nHk + (n + 1)t. Lades: O5-lade met r = dl + 1 = 1,6 (LT3: de deuren sluiten voor de lades).
+- Mantel buiten: Mx = Kx + 2t; Mz = Kz + t (L2); Mh = Kh + 2t. Het korpus staat op de bodemdriehoeken (op hoogte t).
+- Deur (2×, gespiegeld): zijwand DZ = Mz × Mh; halve voorwand DV = (Mx/2 − t − j/2) × Mh. De zijwand dekt de kopse kant van de voorwand.
+- Driehoeken (bovenaanzicht, polygonen): deurdriehoek (dak en bodem, 2 per deur) binnen de zijwand en de voorwand van de deur, schuine zijde j/2 terug van de deellijn S–P. Middendriehoek (dak en bodem) tussen de deellijnen S–P_L en S–P_R (elk j/2 terug), van de achterrand tot de binnenkant van de voorwanden.
+- Scharnier per deur: linnen (g + 2 × 15) × (Mh − 4) (M8).
+
+**Testwaarden:** korpus 164 × 127 × 134; buiten 168 × 129 × 138; deur open 0–110° vrij (KB); r ladefront = 0,6 + 1 = 1,6; DL-d (H19.5).
+
+**Bekleding:** korpus en lades als O5; deur.buiten (beide deuren); deur.binnen; middendriehoek; scharnier (linnen).
+
+### 18.2 D3 diagonale kubus
+
+**Bouw:** bak met schuine voor- en achterwand; het deksel is de rest van de kubus. Deellijn op voor- en achterwand van hoogte a (scharnierkant, links) naar b. Scharnier op de buitenribbe aan de lage kant, op hoogte a. Kraag binnen in de bak, dikte t + 2p.
+
+**Invoer:** L = W = H = 114 (karton buitenmaat), r = 14 → a = r, b = H − r. Scharnier links (standaard) of rechts. Kraag hk (standaard b − 2).
+
+**Formules:**
+
+- Hoek α = atan((b − a) / L); naad = √((b − a)² + L²).
+- Bodem A en top T = (L − 2t) × (W − 2t) (binnen de wanden, H1).
+- Voor- en achterwand L × H, gedeeld langs de deellijn. Bak: polygoon (0, 0), (L, 0), (L, b − e), (0, a − e); deksel: (0, a + e), (L, b + e), (L, H), (0, H), met e = j / (2 cos α) (j/2 loodrecht op de lijn). 2× elk.
+- Zijwanden (W − 2t) × hoogte, horizontaal gedeeld (M4): links bak a − j/2, deksel H − a − j/2; rechts bak b − j/2, deksel H − b − j/2.
+- Kraag (M3): hk = bovenkant kraag vanaf de onderkant. Kraagdelen KV = (L − 2t − 2p) × (hk − t − p), 2×; KZ = (W − 2t − 2p − 2(t + 2p)) × (hk − t − p), 2×; naar beneden op 0,5. Standaard hk = b − 2.
+- Maximale kraag: de grootste hk zonder botsing (KB) bij openen tot 120°, naar beneden op 1 mm.
+- Scharnier: linnen W × (2 × 15 + j) op de lage zijwand.
+
+**Testwaarden:** hoek deellijn 37,0°; naad 142,8; kraag hk = H − r − 2 = 98; kraag 106 → botsing (KB), de app stelt max. 100 voor.
+
+**Bekleding:** bak.buiten, deksel.buiten (stuk per stuk; voor- en achterwand als polygoon met BK4); bak.binnen, deksel.binnen; kraag; scharnier.
+
+### 18.3 D4 vleugelkubus
+
+**Bouw:** middenbak + 2 halve schalen. Elke schaal = één zijwand + halve dak + halve voor- en achterwand. Scharnier op de onderste buitenribbe van de zijwand (M5). Sluiting: lint (standaard) of pen met lus.
+
+**Invoer:** middenbak buiten (karton) Mx × Mz × Mh = 94 × 94 × 92; s = 1 (speling boven de middenbak).
+
+**Formules:**
+
+- Middenbak = bouwsteen bak met Li = Mx − 2t, Wi = Mz − 2t, Hi = Mh − t.
+- Dicht: (Mx + 2t) × (Mz + 2t) × (Mh + s + t).
+- Schaal (2×, gespiegeld): zijwand SZ = (Mz + 2t) × (Mh + s + t); halve dak SD = (Mx/2 − j/2) × (Mz + 2t); halve voor- en achterwand SV = (Mx/2 − j/2) × (Mh + s), 2×. De zijwand dekt de kopse kanten; het dak ligt op de halve wanden.
+- Lint (M5): 10 breed, lengte 2 × (Mh + s + t) + (Mx + 2t) + 2 × 150. Pen met lus: pen op de halve dak van de rechterschaal, lus op de linker (H13, rand = Mz + 2t).
+- Scharnier per schaal: linnen (Mz + 2t − 4) × (2 × 15 + t).
+
+**Testwaarden:** dicht 98 × 98 × 95; schalen open 0–180° vrij.
+
+**Bekleding:** middenbak.buiten (bak-buiten), schaal.buiten (beide schalen), middenbak.binnen, schaal.binnen, scharnier.
+
+### 18.4 D6 molenwiek
+
+**Bouw:** vierkante koker met kruisschot (H12, methode kruis). 4 lades van 2 × 2; elke lade gaat naar een andere kant open (molenwiek). Elke zijkant heeft één halve wand (achter de lade van de buurman).
+
+**Invoer:** S = 168 (buiten), H = 53.
+
+**Formules:**
+
+- Bodem en top: S × S. Wanden en schotten staan ertussen, hoogte H − 2t.
+- Kruisschot (M6): 2× S × (H − 2t), halve inkeping t + 0,3, onbekleed (ts = t).
+- Halve wand: (S/2 − t/2) × (H − 2t), 4×; elke halve wand dekt één buitenhoek.
+- Vak = (S − 2t − t) / 2.
+- Lade (4×) = bouwsteen lade met B = vak, H = H − 2t, D = vak + t (geen wand aan de open kant), tf = 0, r = 0.
+
+**Testwaarden:** vak 81 × 81; lade 79 × 81 × 47 (4×), elk met lusje.
+
+**Bekleding:** koker.buiten (stuk per stuk: bodem, top, halve wanden); lades (K14).
+
+### 18.5 D7 middenklep met kopkappen
+
+**Bouw:** lange onderbak; aan elk eind een vaste kap (lengte e) op de wanden. Elke kap heeft een halve cirkel als uitsparing (straal ru) in het midden van de binnenrand (M7). Middenklep met voorklep, scharnier achter.
+
+**Invoer:** onderbak (karton buiten) L × W × Ho = 224 × 114 × 52; e = 70; ru = 25; voorklep hv = 20 (M7).
+
+**Formules:**
+
+- Onderbak = bouwsteen bak met Li = L − 2t, Wi = W − 2t, Hi = Ho − t.
+- Kap KK = e × W, 2×, met uitsparing (halve cirkel, straal ru, middelpunt op de binnenrand, midden van W).
+- Middenklep MK = (L − 2e − 2 × 1) × W; voorklep VK = (L − 2e − 2 × 1) × hv, voor de voorwand.
+- Scharnier: linnen (MK-lengte − 4) × (2 × 15 + t) op de achterrand van MK.
+
+**Testwaarden:** middenklep lengte 224 − 2·70 − 2·1 = 82; uitsparing in de uitslag als boog met inkepingen om de 10°.
+
+**Bekleding:** onderbak.buiten (bak-buiten), kap.buiten (vrij-plaat met uitsparing, BK4), middenklep.buiten, onderbak.binnen, kap.binnen, middenklep.binnen, scharnier.
+
+## 19. Deellijn (vanaf 0.4)
+
+### 19.1 Begrip
+
+- Een **deellijn** deelt één of meer vlakken schuin. Ze heeft twee eindpunten op de rand van het vlak, een aanzicht (voor of boven) en een scharnier (welke kant draait).
+- Gebruik: D3 (vooraanzicht), bakkentoren met dak, D2 (bovenaanzicht). Andere templates krijgen de functie niet in 0.4.
+- Een gedeelde plaat wordt een **polygoon** (`Plaat.vorm: [x, y][]`, in de assen van de plaat: x langs de lengte, y langs de breedte). Een rechthoekige plaat blijft een rechthoek (geen verandering in bestaande bestanden).
+- Stuklijst: een polygoon staat er met zijn omvattende rechthoek en zijn vorm (driehoek, vierhoek, veelhoek). Grijsbordindeling: de omvattende rechthoek (M11). 3D: een prisma.
+- Naad j = 1 tussen twee platen langs dezelfde deellijn: elke plaat ligt j/2 terug (loodrecht op de lijn).
+
+### 19.2 Paneel "Deellijn" (K11)
+
+- **Vooraanzicht** (D3): rechthoek L × H. Twee blauwe punten (a links, b rechts) zijn te slepen. Velden voor a en b. Keuze scharnier: links (lage kant) of rechts. Veld kraaghoogte.
+- **Bovenaanzicht** (D2): het grondvlak met de voorrand onder. Punt S op de voorrand, P_L en P_R op de achterrand. Bakkentoren: de diagonaal ligt vast (scharnierhoek → open hoek); alleen de keuze van de hoek.
+- **Vastklikken:** midden, rand 10, hoekpunt (binnen 3 mm).
+- **Voorbeelden:** knoppen met vaste instellingen (D3 standaard, horizontaal, hoek tot hoek).
+- **Schuif "open"** 0–120°. 3D toont de stand live.
+- **Uitlezing:** hoek, lengte van de naad, kraaghoogte; per onderdeel "vrij" of "botst bij x°" (KB).
+- **DL1:** hoek < 15° → "Schuine naad te vlak."
+- **DL2:** een eindpunt ligt minder dan 10 van een hoekpunt (maar niet op het hoekpunt) → "Eindpunt te dicht bij de hoek (minder dan 10 mm)."
+- **DL3:** botsing → de app geeft een oplossing met een getal ("Maak de kraag maximaal 100 mm hoog of zet de scharnier aan de andere kant.").
+- Wijzigingen in het paneel zijn parametrisch (vastgezet); vrij boetseren mag de deellijn niet verplaatsen (alleen het paneel).
+
+### 19.3 Rekenregels
+
+- Deling van een plaat: de plaat (polygoon) wordt gesneden met de halfvlakken links en rechts van de deellijn, elk j/2 verschoven. Elke helft blijft een convexe polygoon.
+- Hoek van de deellijn: met de horizontale rand (vooraanzicht) of de voorrand (bovenaanzicht).
+- Naad: lengte van de deellijn binnen het vlak.
+
+### 19.4 Uitslag langs een schuine rand (BK4)
+
+- Langs een schuine rand: omslag o (of 10 bij een open rand, K8) evenwijdig aan de rand.
+- Op een hoek tussen twee randen met omslag: inkeping op de bissectrice van de hoek, tot t van het hoekpunt.
+- Een uitsparing (D7, halve cirkel): de rand van de uitsparing is een boog; de omslag naar binnen krijgt inkepingen om de 10°, tot t van de boog.
+- Naad j = 1 tussen twee platen langs dezelfde deellijn (elke plaat j/2 terug).
+- Aftekentekening en print 1:1: de schuine lijn met de maten van beide eindpunten vanaf een rechte rand ("a 14 – b 100"), niet de hoek. De hoek staat er klein bij ter controle.
+
+### 19.5 Testwaarden
+
+| # | Situatie | Verwacht |
+| --- | --- | --- |
+| DL-a | D3, a = 14, b = 100, scharnier links, kraag 98 | hoek 37,0°; naad 142,8; vrij tot 120° |
+| DL-b | als DL-a, kraag 106 | botst bij 1°; voorstel kraag max. 100 |
+| DL-c | a = 57, b = 57 | hoek 0° → DL1 |
+| DL-d | D2: S = 84, P_L = 0, P_R = 168 (grondvlak 168 × 129, L2) | beide deuren vrij tot 110° |
+| DL-e | bakkentoren met dak, D1-maten | daldriehoek per helft is een polygoon met 3 punten; naad j = 1 langs de diagonaal |
