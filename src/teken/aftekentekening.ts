@@ -20,6 +20,8 @@ export interface AftekenTeksten {
   inzetPunt: (x: string, y: string) => string;
   /** R5: één regel per inzet, bijv. "4×" of "8× – andere hoeken: gespiegeld". */
   inzetAantal: (aantal: number, gespiegeld: boolean) => string;
+  /** R6, R8: gedeelde snee in het controleblok, bijv. "x 154 is één snee (P1, P2)". */
+  gedeeldeSnee: (as: "x" | "y", waarde: string, delen: string) => string;
   /** Legenda: [naam, soort] met soort snij | vouw | naDrogen | afval | papier */
   legenda: [string, "snij" | "vouw" | "naDrogen" | "afval" | "papier"][];
   /** Getal in de schrijfwijze van de taal. */
@@ -321,6 +323,11 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444"'));
     ky += 3.4;
     uit.push(tekst(KOLOM.x + 9, ky, t.deelnaam(c.label), 'fill="#444" font-size="2"'));
+    ky += 4;
+  }
+  // H6, R6, R8: gedeelde sneden
+  for (const s of a.gedeeldeSneden) {
+    uit.push(tekst(KOLOM.x, ky, t.gedeeldeSnee(s.as, g(s.waarde), s.delen.join(", ")), 'font-weight="bold" fill="#1d4e89"'));
     ky += 4;
   }
 

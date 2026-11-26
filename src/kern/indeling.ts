@@ -27,6 +27,43 @@ export interface TePlaatsen {
   looprichting: "x" | "y" | null;
   /** Vrije stukken binnen de omhullende rechthoek (de hoeken van een kruis), niet gedraaid. */
   vrij?: Rechthoek[];
+  /** H5, H6 R6: rechte stukken snijlijn op de randen van de omhullende rechthoek, niet gedraaid. */
+  randen?: Randen;
+}
+
+/** Stukken [van, tot] langs elke rand: links en rechts langs y, boven en onder langs x. */
+export interface Randen {
+  links: [number, number][];
+  rechts: [number, number][];
+  boven: [number, number][];
+  onder: [number, number][];
+}
+
+/** H6, R6: de rechte stukken van een snijlijn die op de omhullende rechthoek b × h liggen. */
+export function rechteRanden(contour: { x: number; y: number }[], b: number, h: number): Randen {
+  const r: Randen = { links: [], rechts: [], boven: [], onder: [] };
+  const is = (a: number, w: number) => Math.abs(a - w) < 1e-6;
+  contour.forEach((p, i) => {
+    const q = contour[(i + 1) % contour.length]!;
+    const langsY: [number, number] = [Math.min(p.y, q.y), Math.max(p.y, q.y)];
+    const langsX: [number, number] = [Math.min(p.x, q.x), Math.max(p.x, q.x)];
+    if (is(p.x, 0) && is(q.x, 0) && langsY[1] - langsY[0] > EPS) r.links.push(langsY);
+    if (is(p.x, b) && is(q.x, b) && langsY[1] - langsY[0] > EPS) r.rechts.push(langsY);
+    if (is(p.y, 0) && is(q.y, 0) && langsX[1] - langsX[0] > EPS) r.boven.push(langsX);
+    if (is(p.y, h) && is(q.y, h) && langsX[1] - langsX[0] > EPS) r.onder.push(langsX);
+  });
+  return r;
+}
+
+/** Randen na 90° draaien met de klok mee (zoals opVel): (x, y) → (h − y, x). */
+export function draaiRanden(r: Randen, h: number): Randen {
+  const spiegel = (lijst: [number, number][]) => lijst.map(([a, b]) => [h - b, h - a] as [number, number]);
+  return { boven: spiegel(r.links), rechts: r.boven, onder: spiegel(r.rechts), links: r.onder };
+}
+
+/** Overlappen twee lijsten stukken (na verschuiven) over een lengte groter dan 0? */
+function overlapt(a: [number, number][], da: number, b: [number, number][], db: number): boolean {
+  return a.some(([p, q]) => b.some(([s, t]) => Math.min(q + da, t + db) - Math.max(p + da, s + db) > 1e-6));
 }
 
 export interface Plaatsing {
@@ -138,7 +175,68 @@ export function deelIn(delen: TePlaatsen[], vellen: VelMaat[], tussenruimte = TU
     lijst.push(...stukken.filter((s) => s.b > EPS && s.h > EPS));
   }
 
+  if (g > EPS) sluitAan(plaatsingen, delen, g);
   return { gelukt: nietGeplaatst.length === 0, plaatsingen, nietGeplaatst, tussenruimte };
+}
+
+/** Randen van een geplaatst deel, op het vel gedraaid zoals het ligt. */
+function randenOpVel(p: Plaatsing, deel: TePlaatsen | undefined): Randen | null {
+  if (!deel?.randen) return null;
+  return p.gedraaid ? draaiRanden(deel.randen, deel.h) : deel.randen;
+}
+
+/** Ruimte tussen twee rechthoeken (negatief als ze overlappen). */
+function ruimte(a: Rechthoek, b: Rechthoek): number {
+  return Math.max(b.x - (a.x + a.b), a.x - (b.x + b.b), b.y - (a.y + a.h), a.y - (b.y + b.h));
+}
+
+/** H6, R6: liggen p en q tegen elkaar met een gedeelde rechte snee? */
+export function gedeeldeRand(
+  p: Rechthoek,
+  rp: Randen,
+  q: Rechthoek,
+  rq: Randen,
+): { as: "x" | "y"; waarde: number } | null {
+  const is = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  if (is(p.x + p.b, q.x) && overlapt(rp.rechts, p.y, rq.links, q.y)) return { as: "x", waarde: q.x };
+  if (is(q.x + q.b, p.x) && overlapt(rq.rechts, q.y, rp.links, p.y)) return { as: "x", waarde: p.x };
+  if (is(p.y + p.h, q.y) && overlapt(rp.onder, p.x, rq.boven, q.x)) return { as: "y", waarde: q.y };
+  if (is(q.y + q.h, p.y) && overlapt(rq.onder, q.x, rp.boven, p.x)) return { as: "y", waarde: p.y };
+  return null;
+}
+
+/**
+ * H5, H6 R6: delen met een rechte buitenrand schuiven tegen elkaar, zonder tussenruimte: de gedeelde rand
+ * is één snee. Alleen als beide delen de rand op dezelfde x of y hebben en de rechte stukken elkaar raken;
+ * bij alle andere delen blijft de tussenruimte.
+ */
+function sluitAan(plaatsingen: Plaatsing[], delen: TePlaatsen[], g: number): void {
+  const perId = new Map(delen.map((d) => [d.id, d]));
+  const randen = (p: Plaatsing) => randenOpVel(p, perId.get(p.id));
+  for (const as of ["x", "y"] as const) {
+    const volgorde = [...plaatsingen].sort((a, b) => (as === "x" ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x));
+    for (const p of volgorde) {
+      const rp = randen(p);
+      if (!rp) continue;
+      const anderen = plaatsingen.filter((q) => q !== p && q.vel === p.vel);
+      // alleen een los deel (niet in de hoek van een kruis)
+      if (anderen.some((q) => ruimte(p, q) < g - EPS && !gedeeldeRandTussen(p, q))) continue;
+      const nieuw = as === "x" ? { ...p, x: p.x - g } : { ...p, y: p.y - g };
+      const buur = anderen.find((q) => {
+        const rq = randen(q);
+        return rq !== null && gedeeldeRand(nieuw, rp, q, rq)?.as === as;
+      });
+      if (!buur) continue;
+      const kan = anderen.every((q) => ruimte(nieuw, q) >= g - EPS || gedeeldeRandTussen(nieuw, q));
+      if (kan) Object.assign(p, nieuw);
+    }
+  }
+
+  function gedeeldeRandTussen(p: Plaatsing, q: Plaatsing): boolean {
+    const rp = randen(p);
+    const rq = randen(q);
+    return rp !== null && rq !== null && gedeeldeRand(p, rp, q, rq) !== null;
+  }
 }
 
 /** H5: resterende speling op een vel (kleinste rest rechts of onder), of null als het vel leeg is. */

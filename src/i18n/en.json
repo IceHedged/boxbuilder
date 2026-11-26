@@ -138,6 +138,7 @@
   "afteken.details": "Details",
   "afteken.recht": "straight",
   "afteken.schuin": "diagonal",
+  "afteken.gedeeldeSnee": "{as} {waarde} is one cut ({delen})",
   "afteken.inzetPunt": "x {x}, y {y}",
   "afteken.inzetAantal": "{n}×",
   "afteken.inzetGespiegeld": "{n}× – other corners: mirrored",

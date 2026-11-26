@@ -77,6 +77,7 @@ export function maakHandleiding(ontwerp: Ontwerp, maten: Maten, papier: PapierRe
               recht: tk.t("afteken.recht"),
               schuin: tk.t("afteken.schuin"),
               inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
+              gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
               inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
               legenda: [
                 [tk.t("afteken.snij"), "snij"],

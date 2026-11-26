@@ -1,6 +1,6 @@
 // Papier: keuzelogica per bekledingslaag (H2), indeling op de vellen (H5) en status per papiersoort (H9.3).
 // Zuivere functies, geen DOM. Alle maten in mm.
-import { deelIn, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
+import { deelIn, rechteRanden, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
 import {
@@ -107,6 +107,8 @@ function alsDeel(laag: LaagId, u: Uitslagdeel, vrij?: TePlaatsen["vrij"]): Papie
     h: u.hoogte,
     looprichting: u.looprichting,
     uitslag: u,
+    // H6, R6: rechte randen voor een gedeelde snee
+    randen: rechteRanden(u.contour, u.breedte, u.hoogte),
     ...(vrij ? { vrij } : {}),
   };
 }

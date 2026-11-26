@@ -171,7 +171,8 @@ describe("H5, A8 alles samen past niet: eerst grootste winst, met melding", () =
     expect(r.status).toBe("past");
     expect(r.vellen[0]!.plaatsingen.map((p) => [p.id, p.x, p.gedraaid])).toEqual([
       ["buiten-bak:kruis", 0, true],
-      ["buiten-deksel:kruis", 248, true],
+      // H6, R6: de rechte armeinden liggen tegen elkaar: x 246 is één snee (zonder tussenruimte)
+      ["buiten-deksel:kruis", 246, true],
     ]);
   });
 

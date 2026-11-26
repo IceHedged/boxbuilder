@@ -70,6 +70,8 @@ export interface Aftekening {
   inzetten: Inzet[];
   /** H5, H6: controleblok per uitslag: totale breedte en hoogte, plaats op het vel. */
   controle: { label: string; breedte: number; hoogte: number; x: number; y: number }[];
+  /** H6, R6, R8: gedeelde sneden, ook in het controleblok. */
+  gedeeldeSneden: GedeeldeSnee[];
 }
 
 // H6, R4: maten op de hoofdtekening alleen bij snijlijnen van 20 mm of langer.
@@ -89,38 +91,91 @@ function alleCoördinaten(u: Uitslagdeel): Punt[] {
   return [...u.contour, ...u.vouwlijnen.flatMap((l) => [l.van, l.naar]), ...u.naDrogenSnijden.flatMap((l) => [l.van, l.naar])];
 }
 
+type Plaats = { deel: PapierDeel; x: number; y: number; b: number; h: number; gedraaid: boolean };
+
 /**
  * H1.1: aftekenmaten op hele millimeters waar dat kan; de app verschuift de uitslag op het vel.
  * Een deel tegen de velrand blijft daar liggen (H5: de rechte velrand is een snijlijn).
+ * H6, R6: delen met een gedeelde snee schuiven samen, zodat de gedeelde rand heel blijft.
  */
 function verschuiving(
-  u: Uitslagdeel,
-  p: { x: number; y: number; b: number; h: number; gedraaid: boolean },
+  groep: Plaats[],
   vel: VelMaat,
   anderen: { x: number; y: number; b: number; h: number }[],
 ): { dx: number; dy: number } {
-  const punten = alleCoördinaten(u).map((q) => opVel(q, u, p.x, p.y, p.gedraaid));
+  const punten = groep.flatMap((p) => alleCoördinaten(p.deel.uitslag!).map((q) => opVel(q, p.deel.uitslag!, p.x, p.y, p.gedraaid)));
   const kosten = (dx: number, dy: number) =>
     punten.filter((q) => !isHeel(q.x + dx)).length + punten.filter((q) => !isHeel(q.y + dy)).length;
   const vrij = (dx: number, dy: number) =>
-    p.x + dx + p.b <= vel.breedte + 1e-9 &&
-    p.y + dy + p.h <= vel.hoogte + 1e-9 &&
-    anderen.every(
-      (a) =>
-        p.x + dx >= a.x + a.b + 1 - 1e-9 ||
-        a.x >= p.x + dx + p.b + 1 - 1e-9 ||
-        p.y + dy >= a.y + a.h + 1 - 1e-9 ||
-        a.y >= p.y + dy + p.h + 1 - 1e-9,
+    groep.every(
+      (p) =>
+        p.x + dx + p.b <= vel.breedte + 1e-9 &&
+        p.y + dy + p.h <= vel.hoogte + 1e-9 &&
+        anderen.every(
+          (a) =>
+            p.x + dx >= a.x + a.b + 1 - 1e-9 ||
+            a.x >= p.x + dx + p.b + 1 - 1e-9 ||
+            p.y + dy >= a.y + a.h + 1 - 1e-9 ||
+            a.y >= p.y + dy + p.h + 1 - 1e-9,
+        ),
     );
   let beste = { dx: 0, dy: 0, k: kosten(0, 0) };
   const stappen = [0, 0.25, 0.5, 0.75];
-  for (const dx of p.x < 1e-9 ? [0] : stappen) {
-    for (const dy of p.y < 1e-9 ? [0] : stappen) {
+  for (const dx of groep.some((p) => p.x < 1e-9) ? [0] : stappen) {
+    for (const dy of groep.some((p) => p.y < 1e-9) ? [0] : stappen) {
       const k = kosten(dx, dy);
       if (k < beste.k && vrij(dx, dy)) beste = { dx, dy, k };
     }
   }
   return beste;
+}
+
+/** H6, R6: een snee die twee of meer delen scheidt, met één liniaalwaarde. */
+export interface GedeeldeSnee {
+  as: "x" | "y";
+  waarde: number;
+  delen: string[];
+}
+
+/** H6, R6: liggen twee delen tegen elkaar met een rechte snee op dezelfde x of y? */
+function gedeeld(a: Punt[], b: Punt[]): { as: "x" | "y"; waarde: number } | null {
+  const rand = (c: Punt[], as: "x" | "y", w: number): [number, number][] => {
+    const ander = as === "x" ? "y" : "x";
+    const uit: [number, number][] = [];
+    c.forEach((p, i) => {
+      const q = c[(i + 1) % c.length]!;
+      if (Math.abs(p[as] - w) < 1e-6 && Math.abs(q[as] - w) < 1e-6) uit.push([Math.min(p[ander], q[ander]), Math.max(p[ander], q[ander])]);
+    });
+    return uit;
+  };
+  const max = (c: Punt[], as: "x" | "y") => Math.max(...c.map((p) => p[as]));
+  const min = (c: Punt[], as: "x" | "y") => Math.min(...c.map((p) => p[as]));
+  for (const as of ["x", "y"] as const) {
+    for (const [p, q] of [[a, b], [b, a]] as const) {
+      const w = max(p, as);
+      if (Math.abs(w - min(q, as)) > 1e-6) continue;
+      const rp = rand(p, as, w);
+      const rq = rand(q, as, w);
+      if (rp.some(([s, t]) => rq.some(([u, v]) => Math.min(t, v) - Math.max(s, u) > 1e-6))) return { as, waarde: r(w) };
+    }
+  }
+  return null;
+}
+
+/** H6, R6, R8: de gedeelde sneden op een vel, voor het controleblok. */
+function zoekGedeeldeSneden(delen: AftekenDeel[]): GedeeldeSnee[] {
+  const sneden: GedeeldeSnee[] = [];
+  for (let i = 0; i < delen.length; i++) {
+    for (let j = i + 1; j < delen.length; j++) {
+      const s = gedeeld(delen[i]!.contour, delen[j]!.contour);
+      if (!s) continue;
+      const bestaand = sneden.find((x) => x.as === s.as && Math.abs(x.waarde - s.waarde) < 1e-6);
+      const labels = [delen[i]!.label, delen[j]!.label];
+      if (bestaand) bestaand.delen = [...new Set([...bestaand.delen, ...labels])];
+      else sneden.push({ ...s, delen: labels });
+    }
+  }
+  return sneden.sort((p, q) => (p.as === q.as ? p.waarde - q.waarde : p.as < q.as ? -1 : 1));
 }
 
 function segmenten(contour: Punt[], vel: VelMaat): Segment[] {
@@ -278,19 +333,36 @@ const uniek = (waarden: number[], max: number) =>
 /** Aftekening van één vel uit de vel-indeling. */
 export function maakAftekening(
   vel: VelMaat,
-  plaatsingen: { deel: PapierDeel; x: number; y: number; b: number; h: number; gedraaid: boolean }[],
+  plaatsingen: Plaats[],
 ): Aftekening {
   const delen: AftekenDeel[] = [];
+  // H6, R6: delen met een gedeelde snee vormen een groep en schuiven samen.
+  const omtrek = (p: Plaats) => p.deel.uitslag!.contour.map((q) => opVel(q, p.deel.uitslag!, p.x, p.y, p.gedraaid));
+  const metUitslag = plaatsingen.map((p, i) => i).filter((i) => plaatsingen[i]!.deel.uitslag);
+  const groepVan = plaatsingen.map((_, i) => i);
+  const wortel = (i: number): number => (groepVan[i] === i ? i : (groepVan[i] = wortel(groepVan[i]!)));
+  for (const i of metUitslag) {
+    for (const j of metUitslag) {
+      if (j <= i) continue;
+      if (gedeeld(omtrek(plaatsingen[i]!), omtrek(plaatsingen[j]!))) groepVan[wortel(j)] = wortel(i);
+    }
+  }
   // Plaats van elk deel; wordt bijgewerkt na verschuiven, zodat delen elkaar nooit raken.
   const posities = plaatsingen.map((q) => ({ x: q.x, y: q.y, b: q.b, h: q.h }));
+  const klaar = new Set<number>();
+  for (const i of metUitslag) {
+    const w = wortel(i);
+    if (klaar.has(w)) continue;
+    klaar.add(w);
+    const leden = metUitslag.filter((j) => wortel(j) === w);
+    const anderen = posities.filter((_, j) => !leden.includes(j));
+    const { dx, dy } = verschuiving(leden.map((j) => plaatsingen[j]!), vel, anderen);
+    for (const j of leden) posities[j] = { ...posities[j]!, x: r(plaatsingen[j]!.x + dx), y: r(plaatsingen[j]!.y + dy) };
+  }
   for (const [i, p] of plaatsingen.entries()) {
     const u = p.deel.uitslag;
     if (!u) continue;
-    const anderen = posities.filter((_, j) => j !== i);
-    const { dx, dy } = verschuiving(u, p, vel, anderen);
-    const x = r(p.x + dx);
-    const y = r(p.y + dy);
-    posities[i] = { x, y, b: p.b, h: p.h };
+    const { x, y } = posities[i]!;
     const naarVel = (q: Punt) => opVel(q, u, x, y, p.gedraaid);
     const lijn = (l: Lijn): Lijn => ({ van: naarVel(l.van), naar: naarVel(l.naar) });
     const contour = u.contour.map(naarVel);
@@ -333,6 +405,7 @@ export function maakAftekening(
         y: r(Math.min(...ys)),
       };
     }),
+    gedeeldeSneden: zoekGedeeldeSneden(delen),
   };
 }
 

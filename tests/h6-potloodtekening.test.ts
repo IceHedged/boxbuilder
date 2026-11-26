@@ -2,10 +2,11 @@
 // "Potloodlijnen voor kruis P1", waarmee het doosje echt gebouwd is.
 import { describe, expect, test } from "vitest";
 import { aftekeningen, maakAftekening } from "../src/kern/aftekenen";
+import { deelIn, type Randen } from "../src/kern/indeling";
 import { berekenMaten } from "../src/kern/maten";
 import { berekenPapier } from "../src/kern/papier";
 import { berekenUitslagen, bouwBinnenbodemPapier, bouwKruis } from "../src/kern/uitslag";
-import { opmaakAftekening } from "../src/teken/aftekentekening";
+import { opmaakAftekening, tekenAftekening } from "../src/teken/aftekentekening";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const teksten = { getal: (n: number) => String(Math.round(n * 100) / 100).replace(".", ","), recht: "recht", schuin: "schuin" };
@@ -95,5 +96,72 @@ describe("H6, R5: inzetten", () => {
     const p = a.inzetten[0]!.punt;
     expect([0, 131]).toContain(p.x);
     expect([0, 91]).toContain(p.y);
+  });
+});
+
+describe("H5, H6 R6: gedeelde snee", () => {
+  function vel(breedte: number, hoogte: number, bekleding: { vlakken: string; methode: "automatisch" | "band"; f?: number }[]) {
+    const o = voorbeeldOntwerp();
+    o.papiersoorten = [{ id: "p1", naam: "Papier", kleur: "#7fb3d5", vellen: [{ breedte, hoogte, aantal: 1 }] }];
+    o.bekleding = bekleding.map((b) => ({ papier: "p1", ...b }));
+    const r = berekenPapier(o, berekenMaten(o))[0]!;
+    return { r, a: aftekeningen(r)[0]! };
+  }
+
+  test("twee kruisen op A4 (export 0.1.0 nagebouwd): de armeinden zijn één x-snee", () => {
+    const { r, a } = vel(297, 210, [
+      { vlakken: "buiten-deksel", methode: "automatisch" },
+      { vlakken: "binnen-deksel", methode: "automatisch" },
+    ]);
+    expect(r.status).not.toBe("past-niet");
+    expect(a.delen.map((d) => d.deel.naam)).toEqual(["kruis", "kruis"]);
+    expect(a.gedeeldeSneden).toEqual([{ as: "x", waarde: 132.5, delen: ["P1", "P2"] }]);
+    // één liniaalwaarde voor de gedeelde rand
+    expect(a.xLiniaal.filter((x) => x === 132.5)).toHaveLength(1);
+    // de delen raken elkaar alleen langs de gedeelde rand
+    const [p, q] = a.delen;
+    expect(p!.x + p!.breedte).toBe(q!.x);
+  });
+
+  test("band + S1 van het deksel (flap 3) delen x 79,5 zoals in het origineel; S2 ligt tegen de band", () => {
+    const { a } = vel(120, 250, [{ vlakken: "buiten-deksel", methode: "band", f: 3 }]);
+    const naam = (label: string) => a.delen.find((d) => d.label === label)!.deel.naam;
+    const x = a.gedeeldeSneden.find((s) => s.as === "x")!;
+    expect(x.waarde).toBe(79.5);
+    expect(x.delen.map(naam).sort()).toEqual(["S1", "band"]);
+    const y = a.gedeeldeSneden.find((s) => s.as === "y")!;
+    expect(y.delen.map(naam).sort()).toEqual(["S2", "band"]);
+  });
+
+  test("controleblok noemt de gedeelde snee", () => {
+    const { a } = vel(297, 210, [
+      { vlakken: "buiten-deksel", methode: "automatisch" },
+      { vlakken: "binnen-deksel", methode: "automatisch" },
+    ]);
+    const svg = tekenAftekening(a, {
+      titel: "A4",
+      vanafLinks: "vanaf linkerrand",
+      vanafBoven: "vanaf bovenrand",
+      controleblok: "Controleblok",
+      details: "Details",
+      recht: "recht",
+      schuin: "schuin",
+      inzetPunt: (x, y) => `x ${x}, y ${y}`,
+      inzetAantal: (n) => `${n}×`,
+      gedeeldeSnee: (as, waarde, delen) => `${as} ${waarde} is één snee (${delen})`,
+      legenda: [],
+      getal: teksten.getal,
+      deelnaam: (l) => l,
+    }, "#7fb3d5");
+    expect(svg).toContain("x 132,5 is één snee (P1, P2)");
+  });
+
+  test("delen zonder rechte rand tegen elkaar houden hun tussenruimte 2", () => {
+    const leeg = { links: [], rechts: [], boven: [], onder: [] };
+    const recht = { links: [[0, 50]], rechts: [[0, 50]], boven: [[0, 50]], onder: [[0, 50]] } as Randen;
+    const zonder = deelIn([{ id: "a", b: 50, h: 50, looprichting: null, randen: leeg }, { id: "b", b: 40, h: 40, looprichting: null, randen: leeg }], [{ breedte: 100, hoogte: 50 }]);
+    expect(zonder.plaatsingen.map((p) => p.x)).toEqual([0, 52]);
+    const met = deelIn([{ id: "a", b: 50, h: 50, looprichting: null, randen: recht }, { id: "b", b: 40, h: 40, looprichting: null, randen: recht }], [{ breedte: 100, hoogte: 50 }]);
+    expect(met.plaatsingen.map((p) => p.x)).toEqual([0, 50]);
   });
 });
