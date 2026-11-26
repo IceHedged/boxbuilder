@@ -62,9 +62,9 @@
 <div class="paneel">
   <section>
     <h2>{t("paneel.bak")}</h2>
-    <Getalveld id="Li" label={t("param.Li")} waarde={o.parameters.Li.waarde} onwijzig={(w) => zetParameter("Li", w)} />
-    <Getalveld id="Wi" label={t("param.Wi")} waarde={o.parameters.Wi.waarde} onwijzig={(w) => zetParameter("Wi", w)} />
-    <Getalveld id="Hi" label={t("param.Hi")} waarde={o.parameters.Hi.waarde} onwijzig={(w) => zetParameter("Hi", w)} />
+    <Getalveld id="Li" label={t("param.Li")} waarde={o.parameters.Li?.waarde} onwijzig={(w) => zetParameter("Li", w)} />
+    <Getalveld id="Wi" label={t("param.Wi")} waarde={o.parameters.Wi?.waarde} onwijzig={(w) => zetParameter("Wi", w)} />
+    <Getalveld id="Hi" label={t("param.Hi")} waarde={o.parameters.Hi?.waarde} onwijzig={(w) => zetParameter("Hi", w)} />
     <label class="keuze">
       <span>{t("inst.binnenbodem")}</span>
       <select

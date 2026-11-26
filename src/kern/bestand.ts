@@ -1,7 +1,7 @@
 // H9: een ontwerp wordt opgeslagen als één JSON-bestand (.boxbuilder, met schemaversie).
 // Bouwplan H1: zod controleert het bestand bij openen; bij een fout een duidelijke melding.
 import { z } from "zod";
-import { SCHEMAVERSIE, type Ontwerp } from "./ontwerp";
+import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -15,11 +15,21 @@ const parameter = (waarde: z.ZodNumber) =>
     status: z.enum(["afgeleid", "vastgezet"]),
   });
 
+const punt3 = z.object({ x: maat, y: maat, z: maat });
+
+// H12, plan 0.2 2.2: vakindeling.
+const vak = z.object({ aandeel: positief, vastMm: positief.optional() });
+const vakindeling = z.object({
+  richting: z.enum(["lengte", "breedte"]),
+  methode: z.enum(["doorlopend", "kruis"]),
+  rijen: z.array(z.object({ aandeel: positief, vastMm: positief.optional(), vakken: z.array(vak).min(1) })),
+});
+
 const ontwerpSchema = z.object({
-  schema: z.literal(SCHEMAVERSIE),
+  // Plan 0.2, 2.2: schema 1 (0.1) en 2 (0.2) worden gelezen; schema 1 wordt omgezet.
+  schema: z.union([z.literal(1), z.literal(SCHEMAVERSIE)]),
   naam: z.string(),
-  // Bouwplan H2: in 0.1 alleen het template "doosje met kraag".
-  template: z.literal("kraagdoos"),
+  template: z.enum(TEMPLATES),
   modus: z.enum(["parametrisch", "vrij"]),
   taal: z.enum(["nl", "en"]),
   // H9.1: instellingen, overschrijfbaar per ontwerp; p is vast en wordt niet gelezen (H7).
@@ -31,14 +41,8 @@ const ontwerpSchema = z.object({
     f: positief.optional(),
     binnenbodem: z.enum(["karton", "papier"]).optional(),
   }),
-  parameters: z.object({
-    Li: parameter(positief),
-    Wi: parameter(positief),
-    Hi: parameter(positief),
-    u: parameter(positief).optional(),
-    s: parameter(nietNegatief).optional(),
-    hd: parameter(positief).optional(),
-  }),
+  // Plan 0.2, 2.3: namen per template; de invoer wordt hieronder per template gecontroleerd.
+  parameters: z.record(z.string(), parameter(nietNegatief)),
   papiersoorten: z
     .array(
       z.object({
@@ -74,6 +78,52 @@ const ontwerpSchema = z.object({
       kraagBuiten: z.object({ lengte: positief.optional(), breedte: positief.optional() }).optional(),
     })
     .optional(),
+  segmenten: z
+    .record(z.string(), z.object({ vakindeling: vakindeling.optional(), schotHoogte: parameter(positief).optional() }))
+    .optional(),
+  // H13
+  sluiting: z
+    .object({
+      aantal: z.union([z.literal("auto"), z.number().int().positive()]),
+      penLengte: positief,
+      lusPositie: parameter(nietNegatief).optional(),
+    })
+    .optional(),
+  // H8.1
+  wijzigingslog: z
+    .array(
+      z.object({
+        onderdeel: z.string(),
+        vlak: z.string(),
+        as: z.enum(["x", "y", "z"]),
+        verschuiving: maat,
+        tijdstip: z.string(),
+      }),
+    )
+    .optional(),
+  // B5
+  onderdelen: z
+    .record(
+      z.string(),
+      z.object({
+        code: z.string(),
+        lengte: positief,
+        breedte: positief,
+        dikte: positief,
+        positie: punt3,
+        rotatie: punt3,
+        status: z.enum(["uitzondering", "vrij"]),
+      }),
+    )
+    .optional(),
+}).superRefine((o, ctx) => {
+  // H11: de invoer van de template is verplicht en groter dan 0.
+  for (const naam of INVOER[o.template]) {
+    const par = o.parameters[naam];
+    if (!par) ctx.addIssue({ code: "custom", path: ["parameters", naam], params: { fout: "ontbreekt" } });
+    else if (par.waarde === 0) // negatief meldt het schema zelf al
+      ctx.addIssue({ code: "custom", path: ["parameters", naam, "waarde"], params: { fout: "te-klein" } });
+  }
 });
 
 /** Soort fout; de UI zet die om naar een tekst in nl of en. */
@@ -104,6 +154,10 @@ function foutcode(issue: z.core.$ZodIssue): BestandsfoutCode {
       return "te-klein";
     case "invalid_value":
       return "onbekende-waarde";
+    case "custom": {
+      const fout = (issue.params as { fout?: BestandsfoutCode } | undefined)?.fout;
+      return fout ?? "ongeldig";
+    }
     default:
       return "ongeldig";
   }
@@ -131,7 +185,8 @@ export function leesOntwerp(tekst: string): Leesresultaat {
   // reportInput: nodig om "ontbreekt" en "verkeerd type" uit elkaar te houden.
   const resultaat = ontwerpSchema.safeParse(data, { reportInput: true });
   // Het gelezen object moet een Ontwerp zijn; TypeScript controleert dat hier.
-  if (resultaat.success) return { ok: true, ontwerp: resultaat.data satisfies Ontwerp };
+  // Plan 0.2, 2.2: migratie schema 1 → 2 (schema 1 is altijd de kraagdoos).
+  if (resultaat.success) return { ok: true, ontwerp: { ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp };
   return {
     ok: false,
     fouten: resultaat.error.issues.map((issue) => ({

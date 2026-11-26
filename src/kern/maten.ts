@@ -8,6 +8,7 @@ import {
   type Binnenbodem,
   type Instellingen,
   type Ontwerp,
+  waarde,
 } from "./ontwerp";
 
 export type DeelCode = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
@@ -95,9 +96,9 @@ export function berekenMaten(ontwerp: Ontwerp): Maten {
   const { t, l, sk } = ins;
   const p = P; // H7: p vast 0,2
   const par = ontwerp.parameters;
-  const Li = par.Li.waarde;
-  const Wi = par.Wi.waarde;
-  const Hi = par.Hi.waarde;
+  const Li = waarde(ontwerp, "Li");
+  const Wi = waarde(ontwerp, "Wi");
+  const Hi = waarde(ontwerp, "Hi");
   // H8.2: een nagemeten uitsteek is parameter u met bron "nagemeten"; deksel rekent mee.
   const u = par.u?.waarde ?? standaardParameters.u;
   const s = par.s?.waarde ?? standaardParameters.s;

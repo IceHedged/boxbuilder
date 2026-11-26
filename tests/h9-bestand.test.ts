@@ -45,7 +45,7 @@ describe("H9 opslaan en openen", () => {
     const gelezen = leesOntwerp(voorbeeldUitRegeldocument());
     expect(gelezen.ok).toBe(true);
     if (gelezen.ok) {
-      expect(gelezen.ontwerp.parameters.Li.waarde).toBe(112);
+      expect(gelezen.ontwerp.parameters.Li?.waarde).toBe(112);
       expect(berekenMaten(gelezen.ontwerp).delen.F).toMatchObject({ lengte: 112.5, breedte: 72.5 });
     }
   });
@@ -63,7 +63,7 @@ describe("H9 fout bestand geeft een melding", () => {
   });
 
   it("nieuwere schemaversie", () => {
-    expect(lees({ ...geldig(), schema: 2 })).toEqual({
+    expect(lees({ ...geldig(), schema: 3 })).toEqual({
       ok: false,
       fouten: [{ code: "nieuwere-versie", pad: "schema" }],
     });

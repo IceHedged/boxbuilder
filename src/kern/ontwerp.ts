@@ -12,7 +12,85 @@ export interface Parameter {
   status: ParameterStatus;
 }
 
+/** Parameters van de kraagdoos (H1, H4). Andere templates gebruiken andere namen (plan 0.2, 2.3). */
 export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
+
+// Plan 0.2, 2.2: templates in 0.2.
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const;
+export type TemplateId = (typeof TEMPLATES)[number];
+
+// H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
+export const INVOER: Record<TemplateId, readonly string[]> = {
+  kraagdoos: ["Li", "Wi", "Hi"],
+  o1: ["Li", "Wi", "Hi"],
+  o2: ["Li", "Wi", "Hi"],
+  o3: ["Li", "Wi", "Hb", "Hk"],
+  o4: ["Li", "Wi", "Hb", "Hk"],
+  o5: ["Bi", "D", "n", "Hk"],
+  chitsuA: ["W", "H", "T"],
+  chitsuB: ["W", "H", "T"],
+  chitsuC: ["W", "H", "T"],
+};
+
+// H12, plan 0.2 2.2: vakindeling van één segment.
+export interface Vak {
+  aandeel: number;
+  /** H12.3 punt 6: vastgezette netto vakmaat. */
+  vastMm?: number;
+}
+export interface Rij {
+  aandeel: number;
+  vastMm?: number;
+  vakken: Vak[];
+}
+export interface Vakindeling {
+  /** Richting van de doorlopende schotten. */
+  richting: "lengte" | "breedte";
+  /** H12.1, H12.6 */
+  methode: "doorlopend" | "kruis";
+  rijen: Rij[];
+}
+export interface Segment {
+  vakindeling?: Vakindeling;
+  /** H11.2: hs, afgeleid of vastgezet. */
+  schotHoogte?: Parameter;
+}
+
+// H13: sluiting met pen en lus.
+export interface Sluiting {
+  /** S3: "auto" of een vast aantal. */
+  aantal: "auto" | number;
+  /** S1: standaard 30. */
+  penLengte: number;
+  /** S7: lusplaats, bron "nagemeten" na proefvouw. */
+  lusPositie?: Parameter;
+}
+
+// H8.1, H9.1: wijzigingslog.
+export interface Wijziging {
+  onderdeel: string;
+  vlak: string;
+  as: "x" | "y" | "z";
+  verschuiving: number;
+  tijdstip: string;
+}
+
+export interface Punt3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+// H9.1, B5: onderdeel, alleen opgeslagen bij status uitzondering of vrij.
+export interface Onderdeel {
+  code: string;
+  lengte: number;
+  breedte: number;
+  dikte: number;
+  positie: Punt3;
+  rotatie: Punt3;
+  status: "uitzondering" | "vrij";
+}
 
 // H9.1: Instellingen, overschrijfbaar per ontwerp. p staat niet hierin: p is vast 0,2 (H7).
 export interface Instellingen {
@@ -64,19 +142,34 @@ export interface Bekledingslaag {
 export interface Ontwerp {
   schema: number;
   naam: string;
-  template: "kraagdoos";
+  template: TemplateId;
   modus: "parametrisch" | "vrij";
   taal: "nl" | "en";
   instellingen: Partial<Instellingen>;
-  parameters: Partial<Record<ParameterNaam, Parameter>> &
-    Record<"Li" | "Wi" | "Hi", Parameter>;
+  /** Per template andere namen (plan 0.2, 2.3); de invoer staat in INVOER. */
+  parameters: Partial<Record<string, Parameter>>;
   papiersoorten?: Papiersoort[];
   bekleding?: Bekledingslaag[];
   nagemeten?: Nagemeten;
+  /** H12: sleutel = segment-id van de template. */
+  segmenten?: Record<string, Segment>;
+  /** H13: O4 en chitsu. */
+  sluiting?: Sluiting;
+  /** H8.1, B4 */
+  wijzigingslog?: Wijziging[];
+  /** B5: alleen uitzonderingen en vrije delen. */
+  onderdelen?: Record<string, Onderdeel>;
+}
+
+/** Waarde van een parameter; de standaard als hij ontbreekt. */
+export function waarde(ontwerp: Ontwerp, naam: string, standaard?: number): number {
+  const w = ontwerp.parameters[naam]?.waarde ?? standaard;
+  if (w === undefined) throw new Error(`parameter ${naam} ontbreekt`);
+  return w;
 }
 
 // H9: huidige schemaversie van een .boxbuilder-bestand.
-export const SCHEMAVERSIE = 1;
+export const SCHEMAVERSIE = 2;
 
 /** Nieuw ontwerp "doosje met kraag" met de maten uit het voorbeeld van het bouwplan. */
 export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {

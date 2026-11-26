@@ -12,7 +12,7 @@ export function voorbeeldOntwerp(
   } = {},
 ): Ontwerp {
   return {
-    schema: 1,
+    schema: 2,
     naam: "Doosje met kraag",
     template: "kraagdoos",
     modus: "parametrisch",
