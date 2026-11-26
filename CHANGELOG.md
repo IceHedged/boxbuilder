@@ -6,6 +6,8 @@ Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bek
 
 - W0: regeldocument aangevuld: H14 effectieve stuklijst, H15 bekledingsvlakken (met BK1–BK3), H16 papier per onderdeel; H9 datamodel (soort papier/linnen, onderdeel "verwijderd", bekleding per vlak); besluiten F1–F5, G1 (een uitzondering heet zoals het blok in 3D) en G2 (open punten van plan 0.3 zoals voorgesteld) in H10.
 - W1: effectieve stuklijst in de kern (`kern/stuklijst.ts`, E1–E8): een uitzondering splitst de regel (eigen maat, icoon, parametrische maat in grijs), andere dikte, vrije delen in een eigen groep, verwijderde delen doorgestreept met een melding. De stuklijst in de app (alle templates, ook de kraagdoos), de handleiding en de grijsbordindeling (een eigen vel per dikte) gebruiken hem. Diktegreep op een wand groeit nu langs de dikte-as van het deel. Nieuwe losse delen heten V1, V2 …
+- W2: datamodel: papiersoort met soort papier of linnen (F3), één bekledingslaag per vlak-id, papier leeg = niet bekleden. Bestanden van 0.2.0 openen: de oude laag-ids van de kraagdoos worden vlak-ids (zelfde uitslagen en papier), "buitenkant"/"binnenkant" blijven aliassen, een lege bekleding van een nieuwe template krijgt de standaardtoewijzing met een papiersoort Linnen voor kast.buiten (H16.2, H16.3). Een nieuwe template krijgt nooit meer een lege bekleding.
+- W3: bekledingsvlakken per template in de kern (`kern/bekleding/vlakken.ts`, H15.1, H15.2), met type, maat, randen, opening van het ladevak (BK1), zichtbaarheid en bouwstap, en de koppeling aan de 3D-blokzijden (elke zijde hoort bij hoogstens één vlak).
 
 ## 0.2.0 – 26 november 2026
 
