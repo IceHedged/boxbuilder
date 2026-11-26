@@ -1,6 +1,6 @@
 // H6: alle maten in de aftekentekening blijven leesbaar en wijzen naar de juiste lijn.
 import { describe, expect, it } from "vitest";
-import { aftekeningen, DETAIL_GRENS, type Aftekening } from "../src/kern/aftekenen";
+import { aftekeningen, type Aftekening } from "../src/kern/aftekenen";
 import { berekenMaten } from "../src/kern/maten";
 import { berekenPapier } from "../src/kern/papier";
 import { opmaakAftekening, opmaakInzet, type Maatlabel } from "../src/teken/aftekentekening";
@@ -38,6 +38,11 @@ function wijstNaarLijn(l: Maatlabel): boolean {
     { x: l.kader.x + l.kader.b, y: l.kader.y + l.kader.h },
     { x: l.kader.x, y: l.kader.y + l.kader.h },
     { x: l.kader.x + l.kader.b / 2, y: l.kader.y + l.kader.h / 2 },
+    // middens van de randen
+    { x: l.kader.x + l.kader.b / 2, y: l.kader.y },
+    { x: l.kader.x + l.kader.b / 2, y: l.kader.y + l.kader.h },
+    { x: l.kader.x, y: l.kader.y + l.kader.h / 2 },
+    { x: l.kader.x + l.kader.b, y: l.kader.y + l.kader.h / 2 },
   ];
   const direct = Math.min(...randpunten.map((p) => afstandTotLijn(p, a, b))) <= 1.5;
   if (!l.leider) return direct;
@@ -75,7 +80,7 @@ describe("H6 leesbaarheid van de aftekentekening", () => {
         // elk label wijst naar de juiste lijn
         for (const l of labels) expect(wijstNaarLijn(l), `${l.soort} ${l.tekst}`).toBe(true);
         // elke snijlijn van 5 mm of meer (niet op de velrand) heeft precies één maat
-        const verwacht = a.delen.flatMap((d) => d.segmenten).filter((sg) => !sg.opRand && sg.lengte >= DETAIL_GRENS).length;
+        const verwacht = a.delen.flatMap((d) => d.segmenten).filter((sg) => !sg.opRand && sg.lengte >= 5).length;
         expect(labels.filter((l) => l.soort === "segment")).toHaveLength(verwacht);
         // elke liniaalmaat staat erop
         expect(labels.filter((l) => l.soort === "liniaal-x")).toHaveLength(a.xLiniaal.length);
@@ -107,12 +112,12 @@ describe("H6 leesbaarheid van de aftekentekening", () => {
   it("inzetten: labels overlappen niet en wijzen naar hun lijn", () => {
     for (const [, lijst] of gevallen) {
       for (const a of lijst) {
-        for (const det of a.delen.flatMap((d) => d.details)) {
+        for (const det of a.inzetten) {
           const kader: Kader = { x: 0, y: 0, b: 37, h: 32 };
           const { labels } = opmaakInzet(det, kader, teksten);
           for (let i = 0; i < labels.length; i++) {
-            expect(wijstNaarLijn(labels[i]!)).toBe(true);
-            for (let j = i + 1; j < labels.length; j++) expect(overlappen(labels[i]!.kader, labels[j]!.kader)).toBe(false);
+            expect(wijstNaarLijn(labels[i]!), `${labels[i]!.tekst} ${JSON.stringify(labels[i]!.kader)} ${JSON.stringify(labels[i]!.lijn)} ${JSON.stringify(labels[i]!.leider)}`).toBe(true);
+            for (let j = i + 1; j < labels.length; j++) expect(overlappen(labels[i]!.kader, labels[j]!.kader), `${labels[i]!.tekst} / ${labels[j]!.tekst}`).toBe(false);
           }
         }
       }

@@ -2,8 +2,8 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
-import type { Aftekening, Detail, Segment } from "../kern/aftekenen";
-import { DETAIL_GRENS, INZET_VERGROTING } from "../kern/aftekenen";
+import type { Aftekening, Inzet, Segment } from "../kern/aftekenen";
+import { INZET_VERGROTING } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { nieuwePlaatser, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
@@ -16,6 +16,10 @@ export interface AftekenTeksten {
   details: string;
   recht: string;
   schuin: string;
+  /** R5: het rasterpunt waar een inzet begint, bijv. "x 80, y 16". */
+  inzetPunt: (x: string, y: string) => string;
+  /** R5: één regel per inzet, bijv. "4×" of "8× – andere hoeken: gespiegeld". */
+  inzetAantal: (aantal: number, gespiegeld: boolean) => string;
   /** Legenda: [naam, soort] met soort snij | vouw | naDrogen | afval | papier */
   legenda: [string, "snij" | "vouw" | "naDrogen" | "afval" | "papier"][];
   /** Getal in de schrijfwijze van de taal. */
@@ -42,14 +46,6 @@ function tekst(x: number, y: number, inhoud: string, extra = ""): string {
   return `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif"${grootte} ${extra}>${escape(inhoud)}</text>`;
 }
 
-/** Handtekening van een detail, om gelijke details één keer te tonen. */
-function vorm(d: Detail): string {
-  return d.segmenten
-    .map((s) => `${n3(Math.abs(s.dx))}x${n3(Math.abs(s.dy))}`)
-    .sort()
-    .join("|");
-}
-
 /** Een label in de tekening, met de lijn waar het bij hoort (voor de tests: wijst het naar de juiste lijn?). */
 export interface Maatlabel extends GeplaatstLabel {
   soort: "segment" | "liniaal-x" | "liniaal-y" | "inzet";
@@ -66,7 +62,7 @@ export interface Opmaak {
   /** Tekenvlak van het vel op de pagina. */
   vlak: Kader;
   labels: Maatlabel[];
-  /** Overige tekst die niet mag overlappen met maatlabels (namen van delen, detailnummers). */
+  /** Overige tekst die niet mag overlappen met maatlabels (namen van delen). */
   vast: Kader[];
 }
 
@@ -193,17 +189,13 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const ys = d.contour.map((p) => p.y);
     const m = P({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
     vast.push(tekstKader(m.x, m.y, d.label, 4, true));
-    for (const det of d.details) {
-      const p = P(det.midden);
-      vast.push({ x: p.x - 1.7, y: p.y - 1.7, b: 3.4, h: 3.4 });
-    }
   }
   pl.vast.push(...vast);
   const segmentTekst = (sg: Segment) => (sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))}` : g(sg.lengte));
   // korte lijnen eerst: die hebben de minste ruimte
   const teLabelen = a.delen
     .flatMap((d) => d.segmenten)
-    .filter((sg) => !sg.opRand && sg.lengte >= DETAIL_GRENS)
+    .filter((sg) => !sg.opRand && sg.lengte >= 5)
     .sort((p, q) => p.lengte - q.lengte);
   for (const sg of teLabelen) {
     const van = P(sg.van);
@@ -302,17 +294,12 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     uit.push(`<line x1="${VLAK.x - 2}" y1="${n3(py)}" x2="${VLAK.x}" y2="${n3(py)}" stroke="#111" stroke-width="0.2"/>`);
   }
 
-  // namen van delen en verwijzingen naar de details
+  // namen van delen; R5: geen nummers of rondjes op de hoofdtekening
   for (const d of a.delen) {
     const xs = d.contour.map((p) => p.x);
     const ys = d.contour.map((p) => p.y);
     const midden = P({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
     uit.push(tekst(midden.x, midden.y, d.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
-    for (const det of d.details) {
-      const p = P(det.midden);
-      uit.push(`<circle cx="${n3(p.x)}" cy="${n3(p.y)}" r="1.6" fill="white" stroke="#8a4300" stroke-width="0.25"/>`);
-      uit.push(tekst(p.x, p.y, String(det.nummer), 'font-size="1.8" text-anchor="middle" dominant-baseline="central" fill="#8a4300"'));
-    }
   }
 
   // H6: alle maten (linialen en snijlijnen), met verwijslijnen waar nodig.
@@ -336,25 +323,22 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     ky += 4;
   }
 
-  // H6: details kleiner dan 5 mm in een inzet, 7–8× vergroot, met "recht" en "a × b schuin".
-  const alle = a.delen.flatMap((d) => d.details);
-  if (alle.length > 0) {
+  // H6, R5: inzetten, elk type één keer, vanaf een rasterpunt, met "recht" en "a × b schuin".
+  if (a.inzetten.length > 0) {
     ky += 3;
     uit.push(tekst(KOLOM.x, ky, t.details, 'font-weight="bold" font-size="3"'));
     ky += 3;
-    const groepen = new Map<string, Detail[]>();
-    for (const det of alle) groepen.set(vorm(det), [...(groepen.get(vorm(det)) ?? []), det]);
     const kb = 37;
     const kh = 32;
     let kolom = 0;
     let verborgen = 0;
-    for (const groep of groepen.values()) {
+    for (const inzet of a.inzetten) {
       if (ky + kh > PAGINA.h - 6) {
-        verborgen += groep.length;
+        verborgen++;
         continue;
       }
       const bx = KOLOM.x + kolom * (kb + 3);
-      uit.push(...tekenInzet(groep, { x: bx, y: ky, b: kb, h: kh }, t));
+      uit.push(...tekenInzet(inzet, { x: bx, y: ky, b: kb, h: kh }, t));
       kolom++;
       if (kolom === 2) {
         kolom = 0;
@@ -368,39 +352,114 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
   return uit.filter(Boolean).join("\n") + "\n";
 }
 
-/** Labels van een inzet (paginacoördinaten); los te testen. */
-export function opmaakInzet(det: Detail, kader: Kader, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin">) {
-  const g = t.getal;
-  const xs = det.punten.map((p) => p.x);
-  const ys = det.punten.map((p) => p.y);
-  const bb = { x: Math.min(...xs), y: Math.min(...ys), b: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-  // H6: 7–8× vergroot; kleiner als het detail anders niet in de inzet past (met ruimte voor de labels)
-  const v = Math.min(INZET_VERGROTING, (kader.b - 16) / Math.max(bb.b, 0.1), (kader.h - 16) / Math.max(bb.h, 0.1));
-  const Q = (p: Punt): Punt => ({
-    x: kader.x + kader.b / 2 + (p.x - bb.x - bb.b / 2) * v,
-    y: kader.y + (kader.h - 4) / 2 + (p.y - bb.y - bb.h / 2) * v,
-  });
-  const lijnen: [Punt, Punt][] = det.segmenten.map((sg) => [Q(sg.van), Q(sg.naar)]);
-  const pl = nieuwePlaatser({ x: kader.x + 0.5, y: kader.y + 0.5, b: kader.b - 1, h: kader.h - 4.5 }, lijnen, 0.3);
-  const labels: Maatlabel[] = det.segmenten.map((sg, i) => {
-    const tekstInzet = sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))} ${t.schuin}` : `${t.recht} ${g(sg.lengte)}`;
-    const normaal = { x: sg.dy / sg.lengte, y: -sg.dx / sg.lengte };
-    const l = plaatsBijLijn(pl, lijnen[i]![0], lijnen[i]![1], tekstInzet, 1.9, false, normaal);
-    return { ...l, soort: "inzet" as const, staand: false, vet: false, grootte: 1.9, kleur: "#222", lijn: lijnen[i]! };
-  });
-  return { labels, Q, v };
+// R5: in een inzet worden lange stukken ingekort getekend (met een onderbreking), zodat de kleine vorm
+// groot genoeg blijft; de echte maat staat erbij.
+const INKORTEN_VANAF = 5;
+const INGEKORT = 4;
+const KOP = 4; // ruimte boven in de inzet voor het rasterpunt
+
+/** Een stuk van een inzet in paginacoördinaten. */
+interface InzetStuk {
+  lijn: [Punt, Punt];
+  /** Hulplijn van het rasterpunt naar het begin van de vorm (geen snijlijn). */
+  hulp: boolean;
+  ingekort: boolean;
 }
 
-function tekenInzet(groep: Detail[], k: Kader, t: AftekenTeksten): string[] {
-  const det = groep[0]!;
-  const { labels, Q } = opmaakInzet(det, k, t);
+/** Labels en lijnen van een inzet (paginacoördinaten); los te testen. */
+export function opmaakInzet(
+  det: Pick<Inzet, "punt" | "punten" | "segmenten">,
+  kader: Kader,
+  t: Pick<AftekenTeksten, "getal" | "recht" | "schuin">,
+) {
+  const g = t.getal;
+  const zelfde = (p: Punt, q: Punt) => Math.abs(p.x - q.x) < 1e-9 && Math.abs(p.y - q.y) < 1e-9;
+  const metHulp = !zelfde(det.punt, det.punten[0]!);
+  const echt = metHulp ? [det.punt, ...det.punten] : det.punten;
+  // weergave: richting blijft, lange stukken korter
+  const weer: Punt[] = [{ x: 0, y: 0 }];
+  for (let i = 1; i < echt.length; i++) {
+    const a = echt[i - 1]!;
+    const b = echt[i]!;
+    const lengte = Math.hypot(b.x - a.x, b.y - a.y);
+    const f = lengte > INKORTEN_VANAF ? INGEKORT / lengte : 1;
+    const vorige = weer[i - 1]!;
+    weer.push({ x: vorige.x + (b.x - a.x) * f, y: vorige.y + (b.y - a.y) * f });
+  }
+  const xs = weer.map((p) => p.x);
+  const ys = weer.map((p) => p.y);
+  const bb = { x: Math.min(...xs), y: Math.min(...ys), b: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  // R5: 7–8× vergroot; kleiner als de vorm anders niet in de inzet past (met ruimte voor de labels)
+  const v = Math.min(INZET_VERGROTING, (kader.b - 16) / Math.max(bb.b, 0.1), (kader.h - KOP - 16) / Math.max(bb.h, 0.1));
+  const Q = (p: Punt): Punt => ({
+    x: kader.x + kader.b / 2 + (p.x - bb.x - bb.b / 2) * v,
+    y: kader.y + KOP + (kader.h - KOP - 4) / 2 + (p.y - bb.y - bb.h / 2) * v,
+  });
+  const pagina = weer.map(Q);
+  const stukken: InzetStuk[] = pagina.slice(1).map((p, i) => {
+    const a = echt[i]!;
+    const b = echt[i + 1]!;
+    return { lijn: [pagina[i]!, p], hulp: metHulp && i === 0, ingekort: Math.hypot(b.x - a.x, b.y - a.y) > INKORTEN_VANAF };
+  });
+  const pl = nieuwePlaatser({ x: kader.x + 0.5, y: kader.y + KOP, b: kader.b - 1, h: kader.h - KOP - 4 }, stukken.map((s) => s.lijn), 0.3);
+  const labels: Maatlabel[] = stukken.map((s, i) => {
+    const a = echt[i]!;
+    const b = echt[i + 1]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const lengte = Math.hypot(dx, dy);
+    const schuin = Math.abs(dx) > 1e-9 && Math.abs(dy) > 1e-9;
+    const tekstInzet = s.hulp
+      ? g(lengte)
+      : schuin
+        ? `${g(Math.abs(dx))} × ${g(Math.abs(dy))} ${t.schuin}`
+        : `${t.recht} ${g(lengte)}`;
+    const normaal = { x: dy / lengte, y: -dx / lengte };
+    const l = plaatsBijLijn(pl, s.lijn[0], s.lijn[1], tekstInzet, 1.9, false, normaal);
+    return { ...l, soort: "inzet" as const, staand: false, vet: false, grootte: 1.9, kleur: "#222", lijn: s.lijn };
+  });
+  return { labels, stukken, punt: pagina[0]!, v };
+}
+
+function tekenInzet(inzet: Inzet, k: Kader, t: AftekenTeksten): string[] {
+  const g = t.getal;
+  const { labels, stukken, punt } = opmaakInzet(inzet, k, t);
   const uit = [
     `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
-    `<path d="${det.punten.map((p, i) => `${i ? "L" : "M"}${n3(Q(p).x)} ${n3(Q(p).y)}`).join(" ")}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`,
+    // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
+    `<line x1="${n3(k.x + 1)}" y1="${n3(punt.y)}" x2="${n3(k.x + k.b - 1)}" y2="${n3(punt.y)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
+    `<line x1="${n3(punt.x)}" y1="${n3(k.y + KOP)}" x2="${n3(punt.x)}" y2="${n3(k.y + k.h - 4)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
+    tekst(k.x + 1.5, k.y + 3, t.inzetPunt(g(inzet.punt.x), g(inzet.punt.y)), 'font-size="2.2" font-weight="bold" fill="#111"'),
   ];
+  for (const s of stukken) {
+    const [a, b] = s.lijn;
+    const stijl = s.hulp
+      ? `stroke="${STIJL.vouw.kleur}" stroke-width="0.2" stroke-dasharray="${STIJL.vouw.streep}"`
+      : `stroke="${STIJL.snij.kleur}" stroke-width="0.5"`;
+    uit.push(`<line x1="${n3(a.x)}" y1="${n3(a.y)}" x2="${n3(b.x)}" y2="${n3(b.y)}" ${stijl} stroke-linecap="round"/>`);
+    if (s.ingekort && !s.hulp) uit.push(onderbreking(a, b));
+  }
+  uit.push(`<circle cx="${n3(punt.x)}" cy="${n3(punt.y)}" r="0.6" fill="#111"/>`);
   for (const l of labels) uit.push(leiderSvg(l));
   for (const l of labels) uit.push(labelSvg(l));
-  // één regel per detail: nummers en aantal
-  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, `${groep.map((x) => x.nummer).join(", ")} (${groep.length}×, ${INZET_VERGROTING}×)`, 'font-size="1.9" fill="#8a4300"'));
+  // R5: één regel per inzet
+  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, t.inzetAantal(inzet.aantal, inzet.gespiegeld), 'font-size="1.9" fill="#8a4300"'));
   return uit;
+}
+
+/** Onderbreking midden op een ingekort getekend stuk: twee schuine streepjes. */
+function onderbreking(a: Punt, b: Punt): string {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  const ux = (b.x - a.x) / l;
+  const uy = (b.y - a.y) / l;
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  // streepje schuin over de lijn: richting (normaal + raaklijn)
+  const sx = -uy + ux * 0.6;
+  const sy = ux + uy * 0.6;
+  const streep = (d: number) => {
+    const c = { x: m.x + ux * d, y: m.y + uy * d };
+    return `<line x1="${n3(c.x - sx)}" y1="${n3(c.y - sy)}" x2="${n3(c.x + sx)}" y2="${n3(c.y + sy)}" stroke="#111" stroke-width="0.2"/>`;
+  };
+  const gat = `<line x1="${n3(m.x - ux * 0.5)}" y1="${n3(m.y - uy * 0.5)}" x2="${n3(m.x + ux * 0.5)}" y2="${n3(m.y + uy * 0.5)}" stroke="white" stroke-width="0.8"/>`;
+  return gat + streep(-0.5) + streep(0.5);
 }

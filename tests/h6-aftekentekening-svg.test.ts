@@ -14,6 +14,8 @@ const teksten = (titel: string): AftekenTeksten => ({
   details: "Details",
   recht: "recht",
   schuin: "schuin",
+  inzetPunt: (x, y) => `x ${x}, y ${y}`,
+  inzetAantal: (n, gespiegeld) => (gespiegeld ? `${n}× – andere hoeken: gespiegeld` : `${n}×`),
   legenda: [
     ["snijlijn", "snij"],
     ["vouwlijn", "vouw"],

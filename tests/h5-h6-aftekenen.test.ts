@@ -1,6 +1,6 @@
 // H5 aftekenen en H6 aftekentekening; H4 kraag- en binnenbodempapier; H1.1 hele millimeters.
 import { describe, expect, it } from "vitest";
-import { aftekeningen, maakAftekening, DETAIL_GRENS } from "../src/kern/aftekenen";
+import { aftekeningen, maakAftekening } from "../src/kern/aftekenen";
 import { berekenMaten } from "../src/kern/maten";
 import { berekenPapier, berekenPapiersoort, type LaagId } from "../src/kern/papier";
 import { bouwBinnenbodemPapier, bouwKraagpapier } from "../src/kern/uitslag";
@@ -85,11 +85,12 @@ describe("H5, H6 aftekening per vel", () => {
     }
   });
 
-  it("liniaal bevat elke x en y van snijlijn en vouwlijnen, en niets anders", () => {
+  it("H6, R1: liniaal bevat alleen de rasterwaarden (buitenranden, ribben, eerste omslagvouw)", () => {
     const d = a!.delen[0]!;
-    const xs = new Set([...d.contour, ...d.vouwlijnen.flatMap((l) => [l.van, l.naar])].map((p) => p.x));
-    xs.delete(0);
-    expect(a!.xLiniaal).toEqual([...xs].sort((p, q) => p - q));
+    // kruis verlaagd (o 8, f 3): A = 68 + 2 + 8 = 78; x 0, 10, 78, 194, 262, 272 (0 is de velrand)
+    expect(d.raster.x).toEqual([0, 10, 78, 194, 262, 272]);
+    expect(a!.xLiniaal).toEqual([10, 78, 194, 262, 272]);
+    expect(a!.yLiniaal).toEqual([10, 78, 154, 222, 232]);
   });
 
   it("H1.1: maten op hele millimeters", () => {
@@ -97,12 +98,14 @@ describe("H5, H6 aftekening per vel", () => {
     expect(a!.yLiniaal.every(heel)).toBe(true);
   });
 
-  it("H6: details zijn de korte segmenten (< 5 mm), lange segmenten krijgen hun maat", () => {
+  it("H6, R5: inzetten beginnen op een rasterpunt; elk type één keer", () => {
     const d = a!.delen[0]!;
-    for (const det of d.details) for (const s of det.segmenten) expect(s.lengte).toBeLessThan(DETAIL_GRENS);
-    const kort = d.segmenten.filter((s) => s.lengte < DETAIL_GRENS).length;
-    expect(d.details.reduce((n, det) => n + det.segmenten.length, 0)).toBe(kort);
-    expect(d.details.length).toBeGreaterThan(0);
+    for (const det of d.details) {
+      expect(d.raster.x).toContain(det.punt.x);
+      expect(d.raster.y).toContain(det.punt.y);
+    }
+    expect(a!.inzetten.length).toBe(new Set(d.details.map((x) => x.sleutel)).size);
+    expect(a!.inzetten.reduce((n, i) => n + i.aantal, 0)).toBe(d.details.length);
   });
 
   it("H5: snijlijn op de velrand is gemarkeerd (rechte rand is al gesneden)", () => {

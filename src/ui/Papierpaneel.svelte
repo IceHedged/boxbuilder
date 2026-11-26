@@ -34,6 +34,8 @@
         details: t("afteken.details"),
         recht: t("afteken.recht"),
         schuin: t("afteken.schuin"),
+        inzetPunt: (x, y) => vul(t("afteken.inzetPunt"), { x, y }),
+        inzetAantal: (n, gespiegeld) => vul(t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal"), { n: String(n) }),
         legenda: [
           [t("afteken.snij"), "snij"],
           [t("afteken.vouw"), "vouw"],

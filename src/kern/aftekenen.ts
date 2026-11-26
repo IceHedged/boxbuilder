@@ -15,13 +15,32 @@ export interface Segment {
   opRand: boolean;
 }
 
-/** H6: detail kleiner dan 5 mm, in een inzet vergroot. */
+/** H6, R5: een vorm die niet op het raster ligt (flap, V-inkeping, schuine hoek); hoort in een inzet. */
 export interface Detail {
-  nummer: number;
+  /** R5: rasterpunt waar de inzet begint, absoluut vanaf de velranden (H5). */
+  punt: Punt;
+  /** Hoekpunten van de vorm, vanaf het rasterpunt (of het punt het dichtst erbij). */
   punten: Punt[];
   segmenten: Segment[];
-  /** Middelpunt op het vel (voor de verwijzing in de tekening). */
-  midden: Punt;
+  /** Vorm, gelijk voor gedraaide en gespiegelde exemplaren. */
+  sleutel: string;
+  /** Gespiegeld ten opzichte van de standaardvorm (alleen bij een vorm die niet zelf symmetrisch is). */
+  gespiegeld: boolean;
+}
+
+/** H6, R5: één inzet per type vorm, met het aantal en of andere exemplaren gespiegeld zijn. */
+export interface Inzet {
+  punt: Punt;
+  punten: Punt[];
+  segmenten: Segment[];
+  aantal: number;
+  gespiegeld: boolean;
+}
+
+/** H6, R1: raster van een deel: buitenranden, ribben, eerste omslagvouw. */
+export interface Raster {
+  x: number[];
+  y: number[];
 }
 
 export interface AftekenDeel {
@@ -37,22 +56,25 @@ export interface AftekenDeel {
   vouwlijnen: Lijn[];
   naDrogenSnijden: Lijn[];
   segmenten: Segment[];
+  raster: Raster;
   details: Detail[];
 }
 
 export interface Aftekening {
   vel: VelMaat;
   delen: AftekenDeel[];
-  /** H6: liniaal boven (x) en links (y): alleen de coördinaten die getekend moeten worden. */
+  /** H6, R1: liniaal boven (x) en links (y): alleen de waarden van het raster. */
   xLiniaal: number[];
   yLiniaal: number[];
+  /** H6, R5: elk type vorm één keer. */
+  inzetten: Inzet[];
   /** H5, H6: controleblok per uitslag: totale breedte en hoogte, plaats op het vel. */
   controle: { label: string; breedte: number; hoogte: number; x: number; y: number }[];
 }
 
-// H6: details kleiner dan 5 mm in een inzet.
-export const DETAIL_GRENS = 5;
-// H6: inzet 7–8× vergroot.
+// H6, R4: maten op de hoofdtekening alleen bij snijlijnen van 20 mm of langer.
+export const MAAT_GRENS = 20;
+// H6, R5: inzet 7–8× vergroot.
 export const INZET_VERGROTING = 8;
 
 const r = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
@@ -120,34 +142,134 @@ function segmenten(contour: Punt[], vel: VelMaat): Segment[] {
   return uit;
 }
 
-/** H6: aaneengesloten korte segmenten (< 5 mm) vormen samen één detail. */
-function zoekDetails(segs: Segment[], start: number): Detail[] {
-  const kort = segs.map((s) => s.lengte < DETAIL_GRENS - 1e-9);
-  const details: Detail[] = [];
-  const n = segs.length;
-  if (n === 0 || kort.every(Boolean)) return details;
-  // begin bij een lang segment, zodat een reeks niet over het begin van de lijst breekt
-  const eerste = kort.findIndex((k) => !k);
-  let huidig: Segment[] = [];
-  for (let j = 1; j <= n; j++) {
-    const i = (eerste + j) % n;
-    if (kort[i]) {
-      huidig.push(segs[i]!);
-    } else if (huidig.length > 0) {
-      details.push(maakDetail(huidig, start + details.length));
-      huidig = [];
-    }
+const opWaarde = (w: number, lijst: number[]) => lijst.some((v) => Math.abs(v - w) < 1e-6);
+const gesorteerd = (waarden: number[]) => [...new Set(waarden.map((w) => r(w)))].sort((a, b) => a - b);
+
+/**
+ * H6, R1: raster van een deel = lijnen over het hele deel: de buitenranden (snijlijn), de ribben (vouwlijn)
+ * en de eerste omslagvouw (R2). Ook de lijn "na drogen snijden" loopt over het hele deel.
+ */
+export function rasterVan(contour: Punt[], lijnen: Lijn[]): Raster {
+  const xs = contour.map((p) => p.x);
+  const ys = contour.map((p) => p.y);
+  const x = [Math.min(...xs), Math.max(...xs)];
+  const y = [Math.min(...ys), Math.max(...ys)];
+  for (const l of lijnen) {
+    if (Math.abs(l.van.x - l.naar.x) < 1e-9) x.push(l.van.x);
+    if (Math.abs(l.van.y - l.naar.y) < 1e-9) y.push(l.van.y);
   }
-  return details;
+  return { x: gesorteerd(x), y: gesorteerd(y) };
 }
 
-function maakDetail(segs: Segment[], nummer: number): Detail {
-  const punten = [segs[0]!.van, ...segs.map((s) => s.naar)];
-  const midden = {
-    x: r(punten.reduce((s, p) => s + p.x, 0) / punten.length),
-    y: r(punten.reduce((s, p) => s + p.y, 0) / punten.length),
+// De acht draaiingen en spiegelingen van het vlak: eerst de vier draaiingen, dan de vier spiegelingen.
+const SYMMETRIEËN: [number, number, number, number][] = [
+  [1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0],
+  [-1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, -1, 0],
+];
+
+/** R5: sleutel van een vorm, dezelfde voor gedraaide en gespiegelde exemplaren. */
+function vormSleutel(weergaven: Punt[][]): { sleutel: string; gespiegeld: boolean } {
+  let recht = "";
+  let spiegel = "";
+  for (const w of weergaven) {
+    const stappen = w.slice(1).map((p, i) => ({ x: p.x - w[i]!.x, y: p.y - w[i]!.y }));
+    SYMMETRIEËN.forEach(([a, b, c, d], k) => {
+      const s = stappen.map((v) => `${r(a * v.x + b * v.y)},${r(c * v.x + d * v.y)}`).join(";");
+      if (k < 4) recht = recht === "" || s < recht ? s : recht;
+      else spiegel = spiegel === "" || s < spiegel ? s : spiegel;
+    });
+  }
+  const sleutel = recht < spiegel ? recht : spiegel;
+  return { sleutel, gespiegeld: spiegel === sleutel && recht !== sleutel };
+}
+
+function segmentenVan(punten: Punt[], vel: VelMaat): Segment[] {
+  return segmenten(punten, vel).slice(0, Math.max(0, punten.length - 1));
+}
+
+/**
+ * H6, R5: vormen die niet op het raster liggen. Een vorm loopt langs de snijlijn tussen twee rasterpunten,
+ * of tot een lange snijlijn (R4) op een rasterlijn. Een stuk snijlijn op een rasterlijn tussen twee
+ * rasterpunten is al met de liniaal te tekenen en hoort niet in een inzet.
+ */
+function zoekDetails(contour: Punt[], raster: Raster, vel: VelMaat): Detail[] {
+  const n = contour.length;
+  const rasterpunt = (p: Punt) => opWaarde(p.x, raster.x) && opWaarde(p.y, raster.y);
+  const opRasterlijn = (a: Punt, b: Punt) =>
+    (Math.abs(a.x - b.x) < 1e-9 && opWaarde(a.x, raster.x)) || (Math.abs(a.y - b.y) < 1e-9 && opWaarde(a.y, raster.y));
+  const inInzet = (i: number) => {
+    const a = contour[i]!;
+    const b = contour[(i + 1) % n]!;
+    const lang = Math.hypot(b.x - a.x, b.y - a.y) >= MAAT_GRENS - 1e-9;
+    return !(opRasterlijn(a, b) && (lang || (rasterpunt(a) && rasterpunt(b))));
   };
-  return { nummer, punten, segmenten: segs, midden };
+  // begin op een grens, zodat geen vorm over het begin van de lijst breekt
+  let start = 0;
+  for (let i = 0; i < n; i++) {
+    if (rasterpunt(contour[i]!) || !inInzet((i + n - 1) % n)) {
+      start = i;
+      break;
+    }
+  }
+  const reeksen: number[][] = [];
+  let huidig: number[] = [];
+  const sluit = () => {
+    if (huidig.length > 0) reeksen.push(huidig);
+    huidig = [];
+  };
+  for (let k = 0; k < n; k++) {
+    const i = (start + k) % n;
+    if (rasterpunt(contour[i]!)) sluit();
+    if (inInzet(i)) huidig.push(i);
+    else sluit();
+  }
+  sluit();
+
+  return reeksen.map((reeks) => {
+    let punten = [...reeks.map((i) => contour[i]!), contour[(reeks[reeks.length - 1]! + 1) % n]!];
+    const eersteR = rasterpunt(punten[0]!);
+    const laatsteR = rasterpunt(punten[punten.length - 1]!);
+    if (!eersteR && laatsteR) punten = punten.reverse();
+    let punt = punten[0]!;
+    const weergaven: Punt[][] = [];
+    if (eersteR || laatsteR) {
+      weergaven.push(punten);
+      if (eersteR && laatsteR) weergaven.push([...punten].reverse());
+    } else {
+      // R5: geen rasterpunt op de vorm (bijv. een schuine hoek): het rasterpunt dat met beide einden
+      // een x of y deelt, anders het dichtstbijzijnde.
+      const a = punten[0]!;
+      const b = punten[punten.length - 1]!;
+      let beste = { score: -1, afstand: Infinity, p: a };
+      for (const x of raster.x) {
+        for (const y of raster.y) {
+          const deelt = (q: Punt) => Number(Math.abs(q.x - x) < 1e-6 || Math.abs(q.y - y) < 1e-6);
+          const score = deelt(a) + deelt(b);
+          const afstand = Math.hypot(a.x - x, a.y - y) + Math.hypot(b.x - x, b.y - y);
+          if (score > beste.score || (score === beste.score && afstand < beste.afstand - 1e-9)) beste = { score, afstand, p: { x, y } };
+        }
+      }
+      punt = beste.p;
+      weergaven.push([punt, ...punten], [punt, ...[...punten].reverse()]);
+    }
+    return { punt, punten, segmenten: segmentenVan(punten, vel), ...vormSleutel(weergaven) };
+  });
+}
+
+/** H6, R5: elk type vorm één keer, met het aantal; "gespiegeld" als er gespiegelde exemplaren bij zijn. */
+function groepeerInzetten(details: Detail[]): Inzet[] {
+  const groepen = new Map<string, Detail[]>();
+  for (const d of details) groepen.set(d.sleutel, [...(groepen.get(d.sleutel) ?? []), d]);
+  return [...groepen.values()].map((groep) => {
+    const eerste = groep[0]!;
+    return {
+      punt: eerste.punt,
+      punten: eerste.punten,
+      segmenten: eerste.segmenten,
+      aantal: groep.length,
+      gespiegeld: groep.some((d) => d.gespiegeld !== eerste.gespiegeld),
+    };
+  });
 }
 
 const uniek = (waarden: number[], max: number) =>
@@ -161,7 +283,6 @@ export function maakAftekening(
   const delen: AftekenDeel[] = [];
   // Plaats van elk deel; wordt bijgewerkt na verschuiven, zodat delen elkaar nooit raken.
   const posities = plaatsingen.map((q) => ({ x: q.x, y: q.y, b: q.b, h: q.h }));
-  let detailNummer = 1;
   for (const [i, p] of plaatsingen.entries()) {
     const u = p.deel.uitslag;
     if (!u) continue;
@@ -174,8 +295,9 @@ export function maakAftekening(
     const lijn = (l: Lijn): Lijn => ({ van: naarVel(l.van), naar: naarVel(l.naar) });
     const contour = u.contour.map(naarVel);
     const segs = segmenten(contour, vel);
-    const details = zoekDetails(segs, detailNummer);
-    detailNummer += details.length;
+    const vouwlijnen = u.vouwlijnen.map(lijn);
+    const naDrogenSnijden = u.naDrogenSnijden.map(lijn);
+    const raster = rasterVan(contour, [...vouwlijnen, ...naDrogenSnijden]);
     delen.push({
       label: p.deel.label ?? p.deel.naam,
       deel: p.deel,
@@ -185,23 +307,21 @@ export function maakAftekening(
       hoogte: p.h,
       gedraaid: p.gedraaid,
       contour,
-      vouwlijnen: u.vouwlijnen.map(lijn),
-      naDrogenSnijden: u.naDrogenSnijden.map(lijn),
+      vouwlijnen,
+      naDrogenSnijden,
       segmenten: segs,
-      details,
+      raster,
+      details: zoekDetails(contour, raster, vel),
     });
   }
 
-  const punten = delen.flatMap((d) => [
-    ...d.contour,
-    ...d.vouwlijnen.flatMap((l) => [l.van, l.naar]),
-    ...d.naDrogenSnijden.flatMap((l) => [l.van, l.naar]),
-  ]);
   return {
     vel,
     delen,
-    xLiniaal: uniek(punten.map((p) => p.x), vel.breedte),
-    yLiniaal: uniek(punten.map((p) => p.y), vel.hoogte),
+    // H6, R1: de liniaal toont alleen de rasterwaarden; de velranden zelf niet (H5: daar meet je vanaf).
+    xLiniaal: uniek(delen.flatMap((d) => d.raster.x), vel.breedte),
+    yLiniaal: uniek(delen.flatMap((d) => d.raster.y), vel.hoogte),
+    inzetten: groepeerInzetten(delen.flatMap((d) => d.details)),
     controle: delen.map((d) => {
       const xs = d.contour.map((p) => p.x);
       const ys = d.contour.map((p) => p.y);
