@@ -1,0 +1,96 @@
+// H11.7: chitsu A, B, C (bouwsteen platenrij) met sluiting (H13).
+import { bouwChitsu, type ChitsuVariant } from "../bouwstenen/platenrij";
+import { bouwSluiting } from "../bouwstenen/sluiting";
+import { waarde, type Ontwerp, type TemplateId } from "../ontwerp";
+import { blokTussen, type Blok3D } from "../ruimte";
+import { afgeleidOf, dikten, metCode } from "./gemeen";
+import type { Linnendeel, TemplateInfo, TemplateResultaat } from "./type";
+
+function maak(variant: ChitsuVariant): TemplateInfo {
+  const id = `chitsu${variant}` as TemplateId;
+
+  function bereken(o: Ontwerp): TemplateResultaat {
+    const { t } = dikten(o);
+    const W = waarde(o, "W");
+    const H = waarde(o, "H");
+    // H11.7: inhoud T of aantal × dikte
+    const aantal = o.parameters.aantal?.waarde;
+    const dikte = o.parameters.dikte?.waarde;
+    const T = aantal !== undefined && dikte !== undefined ? aantal * dikte : waarde(o, "T");
+    const g = afgeleidOf(o, "g", t + 1);
+    const c = bouwChitsu(variant, W, H, T, t, g);
+    const [P1, S1, P2, S2, P3] = c.rij as [typeof c.rij[0], typeof c.rij[0], typeof c.rij[0], typeof c.rij[0], typeof c.rij[0]];
+    // C5: chitsu B: stofkleppen zonder bord → linnen, geen karton
+    const kartonKop = c.kop.filter((d) => !(variant === "B" && d.code === "F"));
+    const linnen: Linnendeel[] = [
+      ...c.linnen.map((l, i) => ({ code: i === 0 ? "linnen" : "linnenKolom", ...l, aantal: 1 })),
+      ...c.kop.filter((d) => variant === "B" && d.code === "F").map((d) => ({ code: "F", lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })),
+    ];
+    // H13: pen aan P3, lus op S1, midden van S1; afstand klepkant → lus = S1 / 2 + (P3 − P1)
+    const sluiting = bouwSluiting({
+      penAan: "P3",
+      lusOp: "S1",
+      rand: P3.breedte,
+      afstand: S1.lengte / 2 + (P3.lengte - P1.lengte),
+      ...(o.sluiting ? { ontwerp: o.sluiting } : {}),
+    });
+
+    // 3D (dicht): P2 onder, S1 links, S2 rechts, P1 en P3 boven; lengte langs z.
+    const L = P2.breedte;
+    const z0 = -L / 2;
+    const z1 = L / 2;
+    const x0 = -c.Wc / 2;
+    const x1 = c.Wc / 2;
+    const h1 = S1.lengte;
+    const h2 = S2.lengte;
+    const blokken: Blok3D[] = [
+      blokTussen("P2", "P2", "kast", [x0, 0, z0], [x1, t, z1]),
+      blokTussen("S1", "S1", "kast", [x0 - t, 0, z0], [x0, h1, z1]),
+      blokTussen("S2", "S2", "kast", [x1, 0, z0], [x1 + t, h2, z1]),
+      blokTussen("P1", "P1", "deksel", [x0 - t, h1 - t, z0], [x0 - t + P1.lengte, h1, z1]),
+      blokTussen("P3", "P3", "deksel", [x1 + t - P3.lengte, h2 - t, z0], [x1 + t, h2, z1]),
+    ];
+    const E = kartonKop.find((d) => d.code === "E");
+    if (E) {
+      blokken.push(
+        blokTussen("E1", "E", "kast", [x0, t, z0], [x1, t + E.breedte - t, z0 + t]),
+        blokTussen("E2", "E", "kast", [x0, t, z1 - t], [x1, t + E.breedte - t, z1]),
+      );
+    }
+    for (const F of kartonKop.filter((d) => d.code === "F1" || d.code === "F2")) {
+      const y = h1 - 2 * t;
+      blokken.push(
+        F.code === "F1"
+          ? blokTussen("F1", "F1", "kast", [x0 + 1, y, z0 + t], [x1 - 1, y + t, z0 + t + F.breedte])
+          : blokTussen("F2", "F2", "kast", [x0 + 1, y, z1 - t - F.breedte], [x1 - 1, y + t, z1 - t]),
+      );
+    }
+
+    return {
+      template: id,
+      karton: [...c.rij, ...kartonKop.map((d) => metCode(d.code, d))],
+      blokken,
+      buitenmaat: c.dicht,
+      afgeleid: { g, Wc: c.Wc, Hc: c.Hc, Tc: c.Tc },
+      segmenten: {},
+      meldingen: c.meldingen.map((code) => ({ code })),
+      linnen,
+      sluiting,
+    };
+  }
+
+  return {
+    id,
+    // H11.7: inhoud W × H × T; standaard = preset 3 × A5 × 5
+    invoer: { W: 148, H: 210, T: 15 },
+    afgeleid: ["g"],
+    extra: ["aantal", "dikte"],
+    segmenten: {},
+    presets: [{ id: "a5x3", parameters: { W: 148, H: 210, T: 15, aantal: 3, dikte: 5 } }],
+    bereken,
+  };
+}
+
+export const CHITSU_A = maak("A");
+export const CHITSU_B = maak("B");
+export const CHITSU_C = maak("C");

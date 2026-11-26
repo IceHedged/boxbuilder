@@ -20,6 +20,29 @@ export interface SegmentResultaat {
   voet: number;
 }
 
+/** H13: sluiting met pen en lus, zoals de stuklijst en de handleiding hem nodig hebben. */
+export interface SluitingResultaat {
+  /** S2: de klep die als laatste sluit. */
+  penAan: string;
+  /** S2: het vlak waar die klep op valt. */
+  lusOp: string;
+  /** S3: plaats van elke sluiting langs de rand (vanaf het begin). */
+  posities: number[];
+  /** S4 */
+  vrijeLengte: number;
+  pen: { lengte: number; breedte: number; dikte: number };
+  lipje: { breedte: number; lengte: number };
+  lus: { afstandSneden: number; snedeLengte: number; hoogte: number; breedte: number };
+}
+
+/** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */
+export interface Linnendeel {
+  code: string;
+  lengte: number;
+  breedte: number;
+  aantal: number;
+}
+
 export interface TemplateResultaat {
   template: TemplateId;
   /** Stuklijst karton (H9.2). */
@@ -31,6 +54,8 @@ export interface TemplateResultaat {
   afgeleid: Record<string, number>;
   segmenten: Record<string, SegmentResultaat>;
   meldingen: TemplateMelding[];
+  linnen?: Linnendeel[];
+  sluiting?: SluitingResultaat;
 }
 
 export interface Preset {
@@ -45,6 +70,8 @@ export interface TemplateInfo {
   invoer: Record<string, number>;
   /** Afgeleide parameters die de gebruiker kan vastzetten (plan 0.2, 2.3). */
   afgeleid: string[];
+  /** Extra invoer die leeg mag blijven (chitsu: aantal × dikte in plaats van T). */
+  extra?: string[];
   /** H12.4: segmenten met hun standaard vakindeling. */
   segmenten: Record<string, Vakindeling>;
   presets: Preset[];

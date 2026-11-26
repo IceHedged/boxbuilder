@@ -1,4 +1,5 @@
 // H13: bouwsteen sluiting met pen en lus.
+import type { Sluiting } from "../ontwerp";
 
 /** S1: standaardmaten van pen, lipje en lus. */
 export const PEN = { lengte: 30, breedte: 7, dikte: 3 } as const;
@@ -20,6 +21,26 @@ export function sluitingen(rand: number, aantal: "auto" | number = "auto"): numb
 /** S4: vrije lengte lipje = afstand van de klepkant tot het midden van de lus + 12. */
 export function vrijeLengte(afstandKlepkantLus: number): number {
   return afstandKlepkantLus + 12;
+}
+
+/**
+ * H13: sluiting als geheel. `afstand` = afstand van de klepkant tot het midden van de lus (S4);
+ * een nagemeten lusplaats (S7) gaat voor.
+ */
+export function bouwSluiting(s: { penAan: string; lusOp: string; rand: number; afstand: number; ontwerp?: Sluiting }) {
+  const penLengte = s.ontwerp?.penLengte ?? PEN.lengte;
+  const afstand = s.ontwerp?.lusPositie?.waarde ?? s.afstand;
+  const vrij = vrijeLengte(afstand);
+  return {
+    penAan: s.penAan,
+    lusOp: s.lusOp,
+    posities: sluitingen(s.rand, s.ontwerp?.aantal ?? "auto"),
+    vrijeLengte: vrij,
+    pen: { lengte: penLengte, breedte: PEN.breedte, dikte: PEN.dikte },
+    // S1, S4: lipje van linnen band 8 breed: vrije lengte + lijmvlak
+    lipje: { breedte: LIPJE_BREEDTE, lengte: vrij + LIJMVLAK },
+    lus: { ...lus(), breedte: LUS_BREEDTE },
+  };
 }
 
 /** S5: lus: 2 sneden evenwijdig aan de rand. */

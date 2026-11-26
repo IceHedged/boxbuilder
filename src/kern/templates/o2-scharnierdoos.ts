@@ -44,6 +44,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     afgeleid: { hs: segment.hs, uk, g },
     segmenten: { bak: segment },
     meldingen,
+    linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
   };
 }
 

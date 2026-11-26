@@ -17,6 +17,13 @@
     o.parameters[naam] = { waarde, bron: "gebruiker", status: "vastgezet" };
   }
 
+  // H11.7: extra invoer (aantal × dikte) mag leeg; leeg = de parameter weg
+  function zetExtra(naam: string, waarde: number | undefined) {
+    if (waarde === undefined) delete o.parameters[naam];
+    else zet(naam, waarde);
+  }
+  const extraVol = $derived((info.extra ?? []).length > 0 && (info.extra ?? []).every((n) => o.parameters[n] !== undefined));
+
   // B2: hs hoort bij het segment; de andere afgeleide parameters bij het ontwerp.
   function isVast(naam: string): boolean {
     if (naam === "hs") return Object.values(o.segmenten ?? {}).some((s) => s.schotHoogte?.status === "vastgezet");
@@ -43,7 +50,11 @@
   <section>
     <h2>{t("paneel.maten")}</h2>
     {#each Object.keys(info.invoer) as naam (naam)}
-      <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} waarde={o.parameters[naam]?.waarde} onwijzig={(w) => zet(naam, w)} />
+      <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} waarde={o.parameters[naam]?.waarde}
+        uit={naam === "T" && extraVol} onwijzig={(w) => zet(naam, w)} />
+    {/each}
+    {#each info.extra ?? [] as naam (naam)}
+      <Getalveld id={naam} label={t(`param.${naam}` as Sleutel)} leegMag waarde={o.parameters[naam]?.waarde} onwijzig={(w) => zetExtra(naam, w)} />
     {/each}
   </section>
 

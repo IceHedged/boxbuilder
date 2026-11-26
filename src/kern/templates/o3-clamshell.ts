@@ -71,6 +71,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     afgeleid: { Hd, c, uk, g, Hr: romp.Hr, hs: segment.hs, dekselbakL: L, dekselbakW: W },
     segmenten: { bakBoven: segment },
     meldingen,
+    linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
   };
 }
 

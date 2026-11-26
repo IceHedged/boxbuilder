@@ -21,8 +21,11 @@
     const uit: Kaart[] = [];
     const g = (w: number) => getal(taal.huidig, w);
     for (const info of Object.values(TEMPLATE_INFO)) {
-      // Een preset die gelijk is aan de standaard (O2 "speelkaarten") krijgt geen eigen kaart.
-      const anders = info.presets.filter((p) => JSON.stringify(p.parameters) !== JSON.stringify(info.invoer));
+      // Een preset met dezelfde doos als de standaard (O2 "speelkaarten", chitsu "3 × A5 × 5") krijgt geen eigen kaart.
+      const standaard = JSON.stringify(berekenTemplate(nieuwOntwerpVan(info.id, taal.huidig)).buitenmaat);
+      const anders = info.presets.filter(
+        (p) => JSON.stringify(berekenTemplate(nieuwOntwerpVan(info.id, taal.huidig, p.id)).buitenmaat) !== standaard,
+      );
       const varianten: (string | undefined)[] = [undefined, ...anders.map((p) => p.id)];
       for (const preset of varianten) {
         const naam = t(`template.${info.id}` as Sleutel) + (preset ? ` – ${t(`preset.${preset}` as Sleutel)}` : "");

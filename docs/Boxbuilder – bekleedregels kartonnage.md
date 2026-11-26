@@ -714,6 +714,13 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | D4 | Chitsu B: stofklep F naar boven op 0,5. Chitsu C: kopklep F1 naar beneden op 0,5, F2 vult aan. O5-lades hebben een frontplaat tf = t. | H11.5, H11.7 |
 | – | Bouwplan 0.1 "Na 0.1" vervalt; plan 0.2 is het bouwplan voor 0.2. | – |
 
+**Open punten bij T7 (voorstel, te bevestigen):**
+
+| # | Punt | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| E1 | Plan 0.2 (H13, toepassing O4) noemt "45 van de zijkanten"; regel S3 geeft 0,22 × 180 = 39,6. | S3 geldt: 39,6. |
+| E2 | Testgeval 28 (chitsu A, S1 en S2 3 hoger) noemt "vrije lengte lipje +3"; met de lus in het midden van S1 (H13) wordt dat +1,5. | H13 geldt: +1,5. |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.

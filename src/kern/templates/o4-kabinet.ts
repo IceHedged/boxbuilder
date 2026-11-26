@@ -3,6 +3,7 @@
 import { bouwKast } from "../bouwstenen/kast";
 import { bouwLade } from "../bouwstenen/lade";
 import { bouwRomp } from "../bouwstenen/romp";
+import { bouwSluiting } from "../bouwstenen/sluiting";
 import type { Vakindeling } from "../ontwerp";
 import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen } from "../ruimte";
@@ -67,6 +68,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     afgeleid: { naad, r, uk, g, Hr: romp.Hr, hs: segment.hs },
     segmenten: { bakBoven: segment },
     meldingen,
+    linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
+    // H13: pen aan K4, lus op K0, 12 onder de naad; de klepkant van K4 ligt 0,5 boven de naad
+    sluiting: bouwSluiting({ penAan: "K4", lusOp: "K0", rand: K4.lengte, afstand: 12 + 0.5, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }),
   };
 }
 
