@@ -9,7 +9,7 @@ De regels staan in [docs/](docs/):
 
 ## Installeren
 
-Download `Boxbuilder_0.2.0_x64_en-US.msi` bij de [release v0.2.0](../../releases) en start het. De app gebruikt WebView2; dat zit al in Windows 10 en 11.
+Download `Boxbuilder_0.3.0_x64_en-US.msi` bij de [release v0.3.0](../../releases) en start het. De app gebruikt WebView2; dat zit al in Windows 10 en 11.
 
 ## Gebruik
 

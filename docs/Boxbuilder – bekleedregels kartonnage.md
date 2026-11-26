@@ -1,6 +1,6 @@
 # Boxbuilder – bekleedregels kartonnage
 
-Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) en plan 0.3 (F1–F5, G1–G2, H14–H16; zie hoofdstuk 10)
+Nov 25, 2026 · @Ice · bijgewerkt 25 nov 2026 met besluiten A1–A13 en B1–B7, 26 nov 2026 met plan 0.2 (C1–C5, D1–D4, H11–H13) en plan 0.3 (F1–F5, G1–G8, H14–H16; zie hoofdstuk 10)
 
 Regels die de app toepast om een kartonnage-ontwerp om te zetten in karton- en papierdelen, uitslagen en een bouwvolgorde. Afgeleid van het doosje met kraag (Atelier Zadoks, nov 2026). Alle maten in mm.
 
@@ -734,6 +734,17 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | F5 | Een uitzondering verandert de bekleding niet stil: kruis en band rekenen met de grootste maat van het vlak, met een melding. | H15.6 |
 | G1 | Een uitzondering heet in de stuklijst zoals het blok in 3D (B2, H1, P3, V1). ES1 wordt daarom "B2 121 × 68" (plan 0.3 noemde B1; de voorwand heet in 3D B2). | H14 |
 | G2 | Open punten van plan 0.3, hoofdstuk 8, zoals voorgesteld: omvattende maat bij kruis en band (F5); één toewijzing voor alle lades van O5; linnen op banen van 1000 × 700. Plan 0.3 (4.2) noemt lade.buiten niet: standaard Sierpapier (voorstel). | H15, H16 |
+
+**Open punten bij W3–W8 (voorstel, te bevestigen):** plan 0.3 laat deze punten open; zo is het gebouwd.
+
+| # | Punt | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| G3 | O3 dekselbak.binnen heeft in H15.3 geen type. | Binnen-kruis zonder arm aan de open kant (H2 punt 5), midden L × W op K3, armen (Hd + t) − o + 2. |
+| G4 | Romp buiten (O3, O4) en de opening van het ladevak (BK1). | Type bak-buiten-zonder-bodem (onderkant op K1). De opening loopt tussen de zijwanden (t van elke hoek), vanaf de onderrand; alleen de strook rondom krijgt de opening; kruis en stuk per stuk vallen dan weg. |
+| G5 | Binnenscharnieren van linnen (H2.1) horen bij de binnenbekleding, maar zijn altijd linnen. | Ze staan bij kast.buiten (het linnen); een melding als kast.buiten geen linnen is. Maat: (g + 2 × 15) × (plaatlengte − 4). |
+| G6 | O5 korpus.binnen heeft geen type. | Kast-binnen: spiegel (− 2 rondom) voor achterwand, zijwanden, bodem en plafond van elk vak. Korpus.buiten: bak-buiten met de achterwand als bodem, open aan de voorkant. |
+| G7 | F5 bij strook rondom en stuk per stuk: "elk wanddeel met zijn eigen maat". | De lengte per wand is exact; de hoogte van de strook volgt de hoogste wand (een strook met trappen is niet gebouwd). |
+| G8 | Een vlak met zichtbaar "nooit" (H15.2). | Nu heeft geen vlak "nooit": de onderkant op K1 valt weg via de rand "verborgen" (bak.buiten van O2, romp.buiten). |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 

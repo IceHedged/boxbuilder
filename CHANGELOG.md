@@ -1,6 +1,6 @@
 # Wijzigingen
 
-## 0.3.0 – in arbeid
+## 0.3.0 – 26 november 2026
 
 Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bekleding%20en%20papier.md), stappen W0–W9.
 
@@ -13,6 +13,9 @@ Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bek
 - W6: paneel "Papier per vlak" in de zijbalk voor alle templates (H16.4): vlakken gegroepeerd (Buiten, Binnen, Lade, Schotten, Kast, Vrij) met papiersoort, methode en status; meer vlakken tegelijk kiezen (Shift / Ctrl); sjablonen "Eén papier overal", "Buiten + binnen", "Deksel / bak / binnen" en "Linnen buiten + papier binnen" (maken ontbrekende papiersoorten aan, elk met een eigen kleur); penseel in 3D (klik op een vlak; bij hover de vlaknaam; Esc = uit); in 3D de kleur van het papier op elke blokzijde, niet bekleed = grijsbord; melding "Niet bekleed". Het tabblad Papier (papiersoorten met soort papier/linnen, vellen, status en indeling) is er voor alle templates. Schermafdrukken in [docs/0.3](docs/0.3/).
 - W7: uitslagen-scherm voor alle templates: voor elk vlak de vormen (per methode) met snij-, vouw- en overmaatlijnen, per groep in te klappen; klik op een uitslag = het vlak licht op in 3D. Aftekentekening en print 1:1 voor elke papiersoort, ook linnen (vel = baan), in de app en in de PDF van elke template. De stuklijst in de app toont papier per soort (oppervlak, aantal vellen of kleinste vel) met linnen als papiersoort; de aparte linnenlijst en de tekst "volgt later" zijn weg. De inkeping van een opening (BK1) staat in de uitslag, de aftekentekening en de tegels.
 - W8: handleiding per template: elk vlak staat in de bekleedstap van zijn bouwsteen (H15.4: bak buiten → binnen → schotten; kast buiten → sluiting → kast binnen; dekselbak vóór het vastlijmen; lade buiten → binnen → front), met papiernaam, kleurstip en methode; een bekleedstap zonder vlak vervalt (O3: de kast binnen is verborgen). De titelpagina heeft een stuklijst per papiersoort (oppervlak, vellen, vlakken) in plaats van de linnenlijst; eigen maten met icoon en parametrische maat (E4).
+- W9: versie 0.3.0. De atelierproeven (O2 met papier 1 / 2 / 3 en linnen; O3 met lade en ander frontpapier; één doos met een uitzondering) zijn nog niet gedaan.
+
+Open punten om te bevestigen (H10): G3 binnenbekleding van de dekselbak (O3), G4 romp met de opening van het ladevak (alleen strook rondom), G5 binnenscharnieren bij het linnen van de kast, G6 korpus van O5, G7 hoogte van de strook bij een uitzondering, G8 zichtbaarheid "nooit". Ook E1–E3 van 0.2 staan nog open.
 
 ## 0.2.0 – 26 november 2026
 
