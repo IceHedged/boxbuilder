@@ -477,5 +477,7 @@
   "stuklijst.papier": "Paper",
   "stuklijst.oppervlak": "{cm2} cm²",
   "stuklijst.vellen": "{n} sheet(s)",
-  "stuklijst.minVel": "min. sheet {b} × {h}"
+  "stuklijst.minVel": "min. sheet {b} × {h}",
+  "handleiding.vlakPapier": "{vlak}: {papier} ({methode})",
+  "handleiding.vlakNietBekleed": "{vlak}: not covered"
 }

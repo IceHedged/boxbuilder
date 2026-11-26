@@ -37,7 +37,12 @@ export interface TemplateStap {
   sluiting?: boolean;
   /** A10: maat pas bekend na passen (stopstrook). */
   meetNa?: boolean;
+  /** H15.4: de bekledingsvlakken die in deze stap bekleed worden, in de bouwvolgorde. */
+  vlakken?: string[];
 }
+
+/** H15.4: stappen waarin bekleed wordt; zonder vlak vervalt zo'n stap (bijv. O3: de kast binnen is verborgen). */
+const BEKLEEDSTAPPEN: ReadonlySet<StapId> = new Set(["bakBekleden", "bakBinnen", "schottenBekleden", "kastBekleden", "kastBinnen", "rompBekleden", "ladeBekleden"]);
 
 /** Vaste stappenreeks per template (plan 0.2, hoofdstuk 9). */
 const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
@@ -77,9 +82,14 @@ export function templateStappen(r: TemplateResultaat): TemplateStap[] {
   const codes = new Set(r.karton.map((d) => d.code));
   const heeftSchotten = codes.has("SL") || codes.has("SK");
   const segment = Object.keys(r.segmenten).find((id) => r.segmenten[id]!.maten.rijen.some((rij) => rij.vakken.length > 1) || r.segmenten[id]!.maten.rijen.length > 1);
+  // H15.4: elk vlak in de stap van zijn bouwsteen (bak buiten → bak binnen → schotten; kast buiten →
+  // sluiting → kast binnen; dekselbak vóór het vastlijmen op K3; lade buiten → binnen → front)
+  const perStap = new Map<string, string[]>();
+  for (const v of r.bekleding ?? []) perStap.set(v.stap, [...(perStap.get(v.stap) ?? []), v.id]);
   return REEKS[r.template]
     .filter((id) => (id === "schottenBekleden" || id === "schottenPlaatsen" ? heeftSchotten : true))
     .filter((id) => (id === "sluiting" ? r.sluiting !== undefined : true))
+    .filter((id) => !BEKLEEDSTAPPEN.has(id) || (perStap.get(id)?.length ?? 0) > 0)
     .map((id, i) => ({
       nummer: i + 1,
       id,
@@ -87,5 +97,6 @@ export function templateStappen(r: TemplateResultaat): TemplateStap[] {
       ...(id === "schottenPlaatsen" && segment ? { segment } : {}),
       ...(id === "sluiting" ? { sluiting: true } : {}),
       ...(id === "ladePassen" ? { meetNa: true } : {}),
+      ...(perStap.has(id) ? { vlakken: perStap.get(id)! } : {}),
     }));
 }

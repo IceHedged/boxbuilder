@@ -14,6 +14,24 @@ const KARTON = "#c9c6be";
 const GEMARKEERD = "#d9a441";
 const MEETNA = "#8a4300";
 
+/** H15.4, H16: papier van een vlak in de handleiding. */
+export interface VlakPapier {
+  naam: string;
+  papier: string | null;
+  kleur: string | null;
+  methode: string | null;
+}
+
+/** H9.2, plan 0.3 hoofdstuk 5: stuklijst per papiersoort. */
+export interface PapierRegel {
+  naam: string;
+  kleur: string;
+  linnen: boolean;
+  oppervlak: number;
+  vellen: string;
+  vlakken: string[];
+}
+
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
 export function deelNaam(tk: HandleidingTeksten, template: string, code: string): string {
   const groep = template.startsWith("chitsu") ? "chitsu" : template;
@@ -53,7 +71,7 @@ function stukregelSvg(d: Stukregel, x: number, y: number, tk: HandleidingTeksten
   return uit;
 }
 
-export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2): string {
+export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2, papier: PapierRegel[] = []): string {
   const g = tk.g;
   const uit: string[] = [];
   uit.push(tekst(MARGE, 24, naam, 9, 'font-weight="bold"'));
@@ -80,15 +98,20 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
       y += 4.1;
     }
   }
-  if (r.linnen?.length) {
+  if (papier.length) {
+    // plan 0.3, hoofdstuk 5: stuklijst per papiersoort; linnen is een papiersoort (F3)
     y += 3;
-    uit.push(tekst(MARGE, y, tk.t("resultaat.linnen"), 4, 'font-weight="bold"'));
+    uit.push(tekst(MARGE, y, tk.t("stuklijst.papier"), 4, 'font-weight="bold"'));
     y += 6;
-    for (const l of r.linnen) {
-      uit.push(tekst(MARGE, y, tk.t(`linnen.${l.code}`), 2.8));
-      uit.push(tekst(MARGE + 62, y, `${l.aantal}×`, 2.8));
-      uit.push(tekst(MARGE + 72, y, `${g(l.lengte)} × ${g(l.breedte)}`, 2.8));
-      y += 4.1;
+    for (const p of papier) {
+      uit.push(`<circle cx="${MARGE + 1.2}" cy="${y - 1}" r="1.2" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      uit.push(tekst(MARGE + 4, y, `${p.naam}${p.linnen ? ` (${tk.t("papier.soortLinnen")})` : ""}`, 2.8, 'font-weight="bold"'));
+      uit.push(tekst(MARGE + 62, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.8));
+      uit.push(tekst(MARGE + 88, y, p.vellen, 2.8));
+      y += 3.6;
+      const a = alinea(MARGE + 4, y, p.vlakken.join(", "), 120, 2.4, 'fill="#555"');
+      uit.push(a.svg);
+      y = a.y + 1;
     }
   }
   if (r.sluiting) {
@@ -105,7 +128,7 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
   return pagina(uit, naam);
 }
 
-export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2): string {
+export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2, bekleding: Record<string, VlakPapier> = {}): string {
   const g = tk.g;
   const uit: string[] = [];
   const kop = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`;
@@ -120,6 +143,21 @@ export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk:
     for (const d of delen) {
       uit.push(tekst(MARGE, y, `${d.label}  ${deelNaam(tk, r.template, d.code)}  ${d.aantal}×  ${regelMaat(d, tk, t)}${d.eigenMaat ? " ◆" : ""}`, 2.8));
       y += 4.1;
+    }
+  }
+  // H15.4: de vlakken van deze bekleedstap, elk met zijn papier (naam en kleur) en methode
+  if (stap.vlakken?.length) {
+    y += 2;
+    for (const id of stap.vlakken) {
+      const v = bekleding[id];
+      if (!v) continue;
+      if (v.kleur) uit.push(`<circle cx="${MARGE + 1.4}" cy="${y - 1.1}" r="1.4" fill="${v.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      const regel = v.papier
+        ? tk.t("handleiding.vlakPapier", { vlak: v.naam, papier: v.papier, methode: v.methode ?? "" })
+        : tk.t("handleiding.vlakNietBekleed", { vlak: v.naam });
+      const a = alinea(MARGE + 4.5, y, regel, 106, 3);
+      uit.push(a.svg);
+      y = a.y + 1;
     }
   }
   if (stap.meetNa) {

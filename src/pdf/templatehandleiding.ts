@@ -10,8 +10,9 @@ import type { TemplateResultaat } from "../kern/templates";
 import { templateStappen } from "../kern/templates/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../teken/tegel";
-import { stapPaginaTemplate, titelPaginaTemplate } from "../teken/templatehandleiding";
-import { papierPaginas, teksten, type Exportkeuze, type Handleiding } from "./handleiding";
+import { stapPaginaTemplate, titelPaginaTemplate, type PapierRegel, type VlakPapier } from "../teken/templatehandleiding";
+import { laagNaam, papierPaginas, teksten, type Exportkeuze, type Handleiding } from "./handleiding";
+import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
 import { berekenPapier } from "../kern/bekleding/papier";
 
 const KARTON = "#b9b6ae";
@@ -27,9 +28,40 @@ export function maakTemplateHandleiding(
   // H14, F1: één effectieve stuklijst voor stuklijst, stappen en grijsbordindeling
   const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
   const stuklijst = effectieveStuklijst(ontwerp, r);
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPaginaTemplate(ontwerp.naam, r, tk, voet, stuklijst, t) });
+  // H16: papier per vlak en per soort (stuklijst, bekleedstappen, aftekentekening)
+  const papier = berekenPapier(ontwerp, r);
+  const vlakken = alleVlakken(ontwerp, r);
+  const papierVan = toewijzing(ontwerp, vlakken);
+  const bekleding: Record<string, VlakPapier> = {};
+  for (const v of vlakken) {
+    const soort = ontwerp.papiersoorten?.find((p) => p.id === papierVan[v.id]);
+    const laag = v.extra?.laag ?? v.id;
+    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === laag);
+    bekleding[v.id] = {
+      naam: laagNaam(tk, v.id),
+      papier: soort?.naam ?? null,
+      kleur: soort?.kleur ?? null,
+      methode: keuze ? tk.t(`methode.${keuze.optie.methode}`) : null,
+    };
+  }
+  const papierLijst: PapierRegel[] = papier
+    .filter((x) => x.keuzes.length > 0)
+    .map((x) => ({
+      naam: x.papier.naam,
+      kleur: x.papier.kleur,
+      linnen: x.papier.soort === "linnen",
+      oppervlak: Math.ceil(x.keuzes.reduce((s, k) => s + k.optie.delen.reduce((a, d) => a + d.b * d.h, 0), 0) / 100),
+      vellen:
+        x.status === "geen-maat"
+          ? x.minimaleVelmaat
+            ? tk.t("stuklijst.minVel", { b: tk.g(x.minimaleVelmaat.breedte), h: tk.g(x.minimaleVelmaat.hoogte) })
+            : ""
+          : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
+      vlakken: x.vlakken.map((v) => laagNaam(tk, v.vlak)),
+    }));
+  inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPaginaTemplate(ontwerp.naam, r, tk, voet, stuklijst, t, papierLijst) });
   for (const stap of templateStappen(r)) {
-    inhoud.push({ titel: `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`, maak: (voet) => stapPaginaTemplate(stap, r, tk, voet, stuklijst, t) });
+    inhoud.push({ titel: `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`, maak: (voet) => stapPaginaTemplate(stap, r, tk, voet, stuklijst, t, bekleding) });
   }
   // Hoofdstuk 9: aftekentekening van de kartondelen (rechthoeken, R1–R8); H14, E6: per dikte eigen vellen
   const reeksen = grijsbordPerDikte(stuklijst);
@@ -80,7 +112,7 @@ export function maakTemplateHandleiding(
     }
   });
   // H16.5, plan 0.3 hoofdstuk 5: aftekentekening en print 1:1 van elke papiersoort, ook linnen
-  const papierDeel = papierPaginas(berekenPapier(ontwerp, r), tk, keuze);
+  const papierDeel = papierPaginas(papier, tk, keuze);
   inhoud.push(...papierDeel.inhoud);
   inhoud.push(...print, ...papierDeel.print);
   const totaal = inhoud.length;
