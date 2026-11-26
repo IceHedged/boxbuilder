@@ -28,6 +28,7 @@
   import { berekenTemplate, TEMPLATE_INFO } from "../kern/templates";
   import { berekenUitslagen } from "../kern/uitslag";
   import { berekenPapier, lagenVan } from "../kern/papier";
+  import { effectieveStuklijst } from "../kern/stuklijst";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
   // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
@@ -35,6 +36,9 @@
   const resultaat = $derived(berekenTemplate(staat.ontwerp));
   const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
   const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
+  // H14, F1: één effectieve stuklijst voor alle uitvoer
+  const stuklijst = $derived(effectieveStuklijst(staat.ontwerp, resultaat));
+  const dikte = $derived(staat.ontwerp.instellingen.t ?? standaardInstellingen.t);
   // H8: vrij boetseren: de vorm volgt het log (en een handeling die nog bezig is); B5: uitzonderingen en vrije delen
   const vrij = $derived(staat.ontwerp.modus === "vrij");
   let selectie = $state<string | null>(null);
@@ -331,9 +335,9 @@
   </main>
   <aside class="rechts">
     {#if maten && uitslagen}
-      <Resultaat {maten} uitslagMeldingen={uitslagen.meldingen} />
+      <Resultaat {maten} {stuklijst} uitslagMeldingen={uitslagen.meldingen} />
     {:else}
-      <Templateresultaat {resultaat} />
+      <Templateresultaat {resultaat} {stuklijst} {dikte} />
     {/if}
   </aside>
 </div>

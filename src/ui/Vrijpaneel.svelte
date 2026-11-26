@@ -26,7 +26,8 @@
   function nieuwDeel() {
     // H8.3 regel 5: een nieuw deel is een vrij onderdeel (los karton 50 × 30, dikte t)
     const tt = staat.ontwerp.instellingen.t ?? 2;
-    const id = `vrij${log.filter((w) => w.soort === "toegevoegd").length + 1}`;
+    // H14, E7: een vrij deel heet V1, V2 … (de code uit het log)
+    const id = `V${log.filter((w) => w.soort === "toegevoegd").length + Object.values(staat.ontwerp.onderdelen ?? {}).filter((o) => o.status === "vrij" && o.code === "vrij").length + 1}`;
     leg({
       onderdeel: id,
       vlak: "",

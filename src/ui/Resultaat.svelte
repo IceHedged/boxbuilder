@@ -4,8 +4,10 @@
   import { taal, t } from "../i18n/taal.svelte";
   import type { Blok, Maten, Rechthoek } from "../kern/maten";
   import type { UitslagMelding } from "../kern/uitslag";
+  import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
+  import Stuklijst from "./Stuklijst.svelte";
 
-  let { maten, uitslagMeldingen = [] }: { maten: Maten; uitslagMeldingen?: UitslagMelding[] } = $props();
+  let { maten, stuklijst, uitslagMeldingen = [] }: { maten: Maten; stuklijst: StuklijstData; uitslagMeldingen?: UitslagMelding[] } = $props();
 
   function uitslagTekst(m: UitslagMelding): string {
     const waarden: Record<string, string> = {};
@@ -21,22 +23,17 @@
   const g = (w: number) => getal(taal.huidig, w);
   const r = (m: Rechthoek) => `${g(m.lengte)} × ${g(m.breedte)}`;
   const b = (m: Blok) => `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`;
-  const delen = $derived(Object.values(maten.delen));
 </script>
 
 <section>
   <h2>{t("paneel.resultaat")}</h2>
+  <!-- H14, F1: de effectieve stuklijst -->
+  <Stuklijst {stuklijst} template="kraagdoos" dikte={maten.instellingen.t} />
+  {#each stuklijst.meldingen as m, i (i)}
+    <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, String(v)])))}</p>
+  {/each}
   <table>
     <tbody>
-      {#each delen as d (d.code)}
-        <tr>
-          <th>{d.code}</th>
-          <td>{t(`deel.${d.code}` as Sleutel)}</td>
-          <td class="getal">{d.aantal}×</td>
-          <td class="getal">{r(d)}</td>
-          <td>{#if d.meetNa}<span class="meetna" title={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
-        </tr>
-      {/each}
       {#if maten.binnenbodem.plaat}
         <tr>
           <th></th>
@@ -88,11 +85,6 @@
   .getal {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .meetna {
-    color: #b0601a;
-    font-size: 0.72rem;
     white-space: nowrap;
   }
   dl {

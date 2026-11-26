@@ -4,6 +4,7 @@ import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
 import { deelIn, rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
 import type { PapierDeel } from "./papier";
+import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
 import type { Uitslagdeel } from "./uitslag";
 
 /** E3 (voorstel): standaard vel grijsbord 1000 × 700 (70 × 100 cm). */
@@ -42,11 +43,17 @@ function rechthoek(p: Plaat, label: string): PapierDeel {
   };
 }
 
+/** Label per exemplaar: blok-id als de regel gesplitst is (H14, G1), anders code + volgnummer. */
+function labels(p: Plaat | Stukregel): string[] {
+  const s = p as Partial<Stukregel>;
+  if (s.blokken && s.blokken.length === p.aantal) return s.blokken;
+  const naam = s.label ?? p.code;
+  return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${i + 1}` : naam));
+}
+
 /** Alle kartondelen (aantal uitgeschreven) op zo weinig mogelijk vellen grijsbord; één aftekening per vel. */
-export function kartonAftekeningen(platen: Plaat[], vel: VelMaat = GRIJSBORD): Aftekening[] {
-  const delen = platen.flatMap((p) =>
-    Array.from({ length: p.aantal }, (_, i) => rechthoek(p, p.aantal > 1 ? `${p.code}${i + 1}` : p.code)),
-  );
+export function kartonAftekeningen(platen: (Plaat | Stukregel)[], vel: VelMaat = GRIJSBORD): Aftekening[] {
+  const delen = platen.flatMap((p) => labels(p).map((label) => rechthoek(p, label)));
   if (delen.length === 0) return [];
   for (let n = 1; n <= 12; n++) {
     const vellen = Array.from({ length: n }, () => vel);
@@ -63,4 +70,11 @@ export function kartonAftekeningen(platen: Plaat[], vel: VelMaat = GRIJSBORD): A
       .filter((a) => a.delen.length > 0);
   }
   return [];
+}
+
+/** H14, E6, E7: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */
+export function grijsbordPerDikte(s: Stuklijst, vel: VelMaat = GRIJSBORD): { dikte: number; aftekeningen: Aftekening[] }[] {
+  const delen = teSnijden(s);
+  const dikten = [...new Set(delen.map((d) => d.dikte))].sort((a, b) => a - b);
+  return dikten.map((dikte) => ({ dikte, aftekeningen: kartonAftekeningen(delen.filter((d) => d.dikte === dikte), vel) }));
 }

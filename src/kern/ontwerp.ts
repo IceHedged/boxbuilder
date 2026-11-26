@@ -92,7 +92,7 @@ export interface Punt3 {
   z: number;
 }
 
-// H9.1, B5: onderdeel, alleen opgeslagen bij status uitzondering of vrij.
+// H9.1, B5: onderdeel, alleen opgeslagen bij status uitzondering, vrij of verwijderd (H14, E8).
 export interface Onderdeel {
   code: string;
   lengte: number;
@@ -100,7 +100,7 @@ export interface Onderdeel {
   dikte: number;
   positie: Punt3;
   rotatie: Punt3;
-  status: "uitzondering" | "vrij";
+  status: "uitzondering" | "vrij" | "verwijderd";
 }
 
 // H9.1: Instellingen, overschrijfbaar per ontwerp. p staat niet hierin: p is vast 0,2 (H7).

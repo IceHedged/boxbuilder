@@ -3,8 +3,10 @@
   import { getal, vul, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
   import type { TemplateResultaat } from "../kern/templates";
+  import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
+  import Stuklijst from "./Stuklijst.svelte";
 
-  let { resultaat }: { resultaat: TemplateResultaat } = $props();
+  let { resultaat, stuklijst, dikte }: { resultaat: TemplateResultaat; stuklijst: StuklijstData; dikte: number } = $props();
 
   const g = (w: number) => getal(taal.huidig, w);
   const waarden = (w: Record<string, number | string> = {}) =>
@@ -21,18 +23,11 @@
 
 <section>
   <h2>{t("paneel.resultaat")}</h2>
-  <table>
-    <tbody>
-      {#each resultaat.karton as d, i (i)}
-        <tr>
-          <th>{d.code}</th>
-          <td>{naam(d.code)}</td>
-          <td class="getal">{d.aantal}×</td>
-          <td class="getal">{g(d.lengte)} × {g(d.breedte)}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
+  <!-- H14, F1: de effectieve stuklijst -->
+  <Stuklijst {stuklijst} template={resultaat.template} {dikte} />
+  {#each stuklijst.meldingen as melding, i (i)}
+    <p class="melding" role="status">⚠ {vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}</p>
+  {/each}
   {#if resultaat.linnen?.length}
     <h3>{t("resultaat.linnen")}</h3>
     <table>
@@ -77,10 +72,6 @@
     border-collapse: collapse;
     width: 100%;
     font-size: 0.82rem;
-  }
-  th {
-    text-align: left;
-    padding-right: 0.4rem;
   }
   td {
     padding: 0.15rem 0.3rem;

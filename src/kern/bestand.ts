@@ -33,7 +33,7 @@ const onderdeel = z.object({
   dikte: positief,
   positie: punt3,
   rotatie: punt3,
-  status: z.enum(["uitzondering", "vrij"]),
+  status: z.enum(["uitzondering", "vrij", "verwijderd"]),
 });
 
 const ontwerpSchema = z.object({

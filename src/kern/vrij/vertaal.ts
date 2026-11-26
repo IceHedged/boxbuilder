@@ -6,6 +6,7 @@ import { standaardInstellingen, type Onderdeel, type Ontwerp, type Parameter, ty
 import type { Blok3D } from "../ruimte";
 import { berekenTemplate } from "../templates";
 import { EIGENAARS, type As, type Eigenaarsregel } from "./eigenaars";
+import { dunsteAs } from "./log";
 
 // H8.1: verschuivingen kleiner dan 0,25 tellen als 0.
 export const DREMPEL = 0.25;
@@ -322,7 +323,14 @@ export function pasToe(o: Ontwerp, v: Vertaling, keuzes: Record<number, Keuze> =
       case "dikte":
         // B3: dikte groeit naar buiten, de binnenmaat blijft
         if (keuze === "doorvoeren") n.instellingen.t = vs.waarde;
-        else for (const id of vs.onderdelen) uitzondering(n, ctx, id, "y", vs.waarde - (n.instellingen.t ?? standaardInstellingen.t));
+        else {
+          // B3, H14 E2: de dikte groeit langs de dikte-as van het blok (bij een wand niet in de hoogte)
+          for (const id of vs.onderdelen) {
+            const b = blokVan(ctx, id);
+            const as = b ? (["x", "y", "z"] as const)[dunsteAs(b)] : "y";
+            uitzondering(n, ctx, id, as, vs.waarde - (n.instellingen.t ?? standaardInstellingen.t));
+          }
+        }
         break;
       case "vrij": {
         const b = blokVan(ctx, vs.onderdeel);
@@ -340,7 +348,10 @@ export function pasToe(o: Ontwerp, v: Vertaling, keuzes: Record<number, Keuze> =
                 status: "vrij",
               }
             : undefined;
+        // H14, E8: een verwijderd deel wordt bewaard met status "verwijderd" (een nieuw deel verdwijnt gewoon)
         if (deel && vs.reden !== "verwijderd") n.onderdelen = { ...(n.onderdelen ?? {}), [vs.onderdeel]: deel };
+        else if (deel && b && !vs.nieuw) n.onderdelen = { ...(n.onderdelen ?? {}), [vs.onderdeel]: { ...deel, status: "verwijderd" } };
+        else if (n.onderdelen?.[vs.onderdeel]) delete n.onderdelen[vs.onderdeel];
         break;
       }
     }
@@ -413,7 +424,8 @@ export function vertaal(ctx: Context, log: Wijziging[]): Vertaling {
  */
 export function pasOnderdelenToe(blokken: Blok3D[], onderdelen: Record<string, Onderdeel> | undefined): Blok3D[] {
   if (!onderdelen) return blokken;
-  const uit = blokken.map((b) => {
+  // H14, E8: een verwijderd deel staat niet meer in 3D
+  const uit = blokken.filter((b) => onderdelen[b.id]?.status !== "verwijderd").map((b) => {
     const o = onderdelen[b.id];
     if (!o) return b;
     // de uitzondering houdt haar maat; ze blijft op haar plaats aan de min-kant van het deel
@@ -426,7 +438,7 @@ export function pasOnderdelenToe(blokken: Blok3D[], onderdelen: Record<string, O
     };
   });
   for (const [id, o] of Object.entries(onderdelen)) {
-    if (blokken.some((b) => b.id === id)) continue;
+    if (blokken.some((b) => b.id === id) || o.status === "verwijderd") continue;
     uit.push({
       id,
       code: o.code,

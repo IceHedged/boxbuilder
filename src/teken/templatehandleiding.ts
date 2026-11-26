@@ -3,6 +3,7 @@
 // het vakdiagram bij "schotten plaatsen" en de sluiting (H13, S8).
 import type { TemplateStap } from "../kern/templates/stappen";
 import type { TemplateResultaat } from "../kern/templates";
+import type { Stuklijst, Stukregel } from "../kern/stuklijst";
 import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
 import { alinea, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
 import { pasIn, vanBlok3D, vlakkenSvg, vlakkenVanBlokken } from "./isometrie";
@@ -28,7 +29,31 @@ function aanzicht(r: TemplateResultaat, codes: string[], kader: { x: number; y: 
   return vlakkenSvg(vlakken, pasIn(vlakken, kader, 4));
 }
 
-export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: HandleidingTeksten, voet: string): string {
+/** H14, E4: maat van een regel; met eigen maat het icoon en de parametrische maat, met andere dikte de dikte. */
+function regelMaat(d: Stukregel, tk: HandleidingTeksten, t: number): string {
+  const g = tk.g;
+  let s = `${g(d.lengte)} × ${g(d.breedte)}`;
+  if (d.dikte !== t) s += ` (t ${g(d.dikte)})`;
+  return s;
+}
+
+/** Eén regel van de stuklijst als SVG-tekst (H14, E4, E8). */
+function stukregelSvg(d: Stukregel, x: number, y: number, tk: HandleidingTeksten, template: string, t: number): string[] {
+  const uit: string[] = [];
+  const doorstreep = d.doorgestreept ? ' text-decoration="line-through" fill="#888"' : "";
+  uit.push(tekst(x, y, d.label, 2.8, `font-weight="bold"${doorstreep}`));
+  uit.push(tekst(x + 9, y, deelNaam(tk, template, d.code), 2.8, doorstreep));
+  uit.push(tekst(x + 62, y, `${d.aantal}×`, 2.8, doorstreep));
+  uit.push(tekst(x + 72, y, regelMaat(d, tk, t), 2.8, doorstreep));
+  if (d.eigenMaat && d.parameter) {
+    // E4: icoon van de uitzondering (goud) en de parametrische maat in klein grijs
+    uit.push(tekst(x - 4, y, "◆", 2.8, `fill="${GEMARKEERD}"`));
+    uit.push(tekst(x + 104, y, tk.t("stuklijst.parameter", { maat: `${tk.g(d.parameter.lengte)} × ${tk.g(d.parameter.breedte)}` }), 2.3, 'fill="#888"'));
+  }
+  return uit;
+}
+
+export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2): string {
   const g = tk.g;
   const uit: string[] = [];
   uit.push(tekst(MARGE, 24, naam, 9, 'font-weight="bold"'));
@@ -39,12 +64,21 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
   let y = 54;
   uit.push(tekst(MARGE, y, tk.t("handleiding.karton"), 4, 'font-weight="bold"'));
   y += 6;
-  for (const d of r.karton) {
-    uit.push(tekst(MARGE, y, d.code, 2.8, 'font-weight="bold"'));
-    uit.push(tekst(MARGE + 9, y, deelNaam(tk, r.template, d.code), 2.8));
-    uit.push(tekst(MARGE + 62, y, `${d.aantal}×`, 2.8));
-    uit.push(tekst(MARGE + 72, y, `${g(d.lengte)} × ${g(d.breedte)}`, 2.8));
+  // H14, F1: de effectieve stuklijst
+  const regels: Stukregel[] = stuklijst?.karton ?? r.karton.map((d) => ({ ...d, label: d.code, dikte: t }));
+  for (const d of regels) {
+    uit.push(...stukregelSvg(d, MARGE, y, tk, r.template, t));
     y += 4.1;
+  }
+  if (stuklijst?.vrij.length) {
+    // H14, E7: groep "Vrije delen"
+    y += 3;
+    uit.push(tekst(MARGE, y, tk.t("stuklijst.vrij"), 4, 'font-weight="bold"'));
+    y += 6;
+    for (const d of stuklijst.vrij) {
+      uit.push(...stukregelSvg(d, MARGE, y, tk, r.template, t));
+      y += 4.1;
+    }
   }
   if (r.linnen?.length) {
     y += 3;
@@ -71,7 +105,7 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
   return pagina(uit, naam);
 }
 
-export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string): string {
+export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2): string {
   const g = tk.g;
   const uit: string[] = [];
   const kop = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`;
@@ -80,9 +114,11 @@ export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk:
   uit.push(a.svg);
   let y = a.y + 4;
   if (stap.codes.length > 0 && stap.id !== "karton") {
-    const delen = r.karton.filter((d) => stap.codes.includes(d.code));
+    // H14, F1: de delen van deze stap uit de effectieve stuklijst
+    const regels: Stukregel[] = stuklijst?.karton ?? r.karton.map((d) => ({ ...d, label: d.code, dikte: t }));
+    const delen = regels.filter((d) => stap.codes.includes(d.code) && d.aantal > 0);
     for (const d of delen) {
-      uit.push(tekst(MARGE, y, `${d.code}  ${deelNaam(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}`, 2.8));
+      uit.push(tekst(MARGE, y, `${d.label}  ${deelNaam(tk, r.template, d.code)}  ${d.aantal}×  ${regelMaat(d, tk, t)}${d.eigenMaat ? " ◆" : ""}`, 2.8));
       y += 4.1;
     }
   }

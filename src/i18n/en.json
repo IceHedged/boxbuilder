@@ -417,5 +417,10 @@
   "melding.meer-ruimte-boven-kraag": "More room above the collar (hd {hd} > {minimum}); not an error.",
   "melding.deksel-hoger-dan-bak": "The inside height of the lid is greater than the outside height of the tray.",
   "melding.huls-te-kort": "The sleeve is shorter than 0.8 × the drawer length.",
-  "melding.lade-klemt": "Clearance s is below 0.5: the drawer will bind."
+  "melding.lade-klemt": "Clearance s is below 0.5: the drawer will bind.",
+  "stuklijst.parameter": "parameter: {maat}",
+  "stuklijst.vrij": "Free parts",
+  "stuklijst.eigenMaat": "Own size (exception)",
+  "afteken.grijsbordDikte": "board {dikte} mm",
+  "melding.deel-verwijderd": "{deel} has been removed. Check that the box still closes and is sturdy without this part."
 }

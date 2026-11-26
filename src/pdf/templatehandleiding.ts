@@ -1,7 +1,9 @@
 // Plan 0.2, hoofdstuk 9 (T11): handleiding voor de nieuwe templates: titelpagina met stuklijst,
 // vaste stappenreeks uit de bouwstenen, aftekentekening van de kartondelen en (P7) de print 1:1.
 import type { Taal } from "../i18n";
-import { kartonAftekeningen } from "../kern/kartonindeling";
+import { grijsbordPerDikte } from "../kern/kartonindeling";
+import { effectieveStuklijst } from "../kern/stuklijst";
+import { standaardInstellingen } from "../kern/ontwerp";
 import type { Ontwerp } from "../kern/ontwerp";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import type { TemplateResultaat } from "../kern/templates";
@@ -21,15 +23,20 @@ export function maakTemplateHandleiding(
 ): Handleiding {
   const tk = teksten(taal);
   const inhoud: { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" }[] = [];
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPaginaTemplate(ontwerp.naam, r, tk, voet) });
+  // H14, F1: één effectieve stuklijst voor stuklijst, stappen en grijsbordindeling
+  const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
+  const stuklijst = effectieveStuklijst(ontwerp, r);
+  inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPaginaTemplate(ontwerp.naam, r, tk, voet, stuklijst, t) });
   for (const stap of templateStappen(r)) {
-    inhoud.push({ titel: `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`, maak: (voet) => stapPaginaTemplate(stap, r, tk, voet) });
+    inhoud.push({ titel: `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`, maak: (voet) => stapPaginaTemplate(stap, r, tk, voet, stuklijst, t) });
   }
-  // Hoofdstuk 9: aftekentekening van de kartondelen (rechthoeken, R1–R8)
-  const vellen = kartonAftekeningen(r.karton);
+  // Hoofdstuk 9: aftekentekening van de kartondelen (rechthoeken, R1–R8); H14, E6: per dikte eigen vellen
+  const reeksen = grijsbordPerDikte(stuklijst);
+  const vellen = reeksen.flatMap((reeks) => reeks.aftekeningen.map((a) => ({ a, dikte: reeks.dikte })));
   const print: typeof inhoud = [];
-  vellen.forEach((a, i) => {
-    const titel = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
+  vellen.forEach(({ a, dikte }, i) => {
+    const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
+    const titel = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
     if (keuze.aftekening) {
       inhoud.push({
         titel,

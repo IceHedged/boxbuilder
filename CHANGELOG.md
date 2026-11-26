@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.3.0 – in arbeid
+
+Volgens [plan 0.3](docs/Boxbuilder%20%E2%80%93%20plan%200.3%20stuklijst%2C%20bekleding%20en%20papier.md), stappen W0–W9.
+
+- W0: regeldocument aangevuld: H14 effectieve stuklijst, H15 bekledingsvlakken (met BK1–BK3), H16 papier per onderdeel; H9 datamodel (soort papier/linnen, onderdeel "verwijderd", bekleding per vlak); besluiten F1–F5, G1 (een uitzondering heet zoals het blok in 3D) en G2 (open punten van plan 0.3 zoals voorgesteld) in H10.
+- W1: effectieve stuklijst in de kern (`kern/stuklijst.ts`, E1–E8): een uitzondering splitst de regel (eigen maat, icoon, parametrische maat in grijs), andere dikte, vrije delen in een eigen groep, verwijderde delen doorgestreept met een melding. De stuklijst in de app (alle templates, ook de kraagdoos), de handleiding en de grijsbordindeling (een eigen vel per dikte) gebruiken hem. Diktegreep op een wand groeit nu langs de dikte-as van het deel. Nieuwe losse delen heten V1, V2 …
+
 ## 0.2.0 – 26 november 2026
 
 Volgens [plan 0.2](docs/Boxbuilder%20%E2%80%93%20plan%200.2%20templates%2C%20vakindeling%20en%20sluiting.md), stappen T0–T13.

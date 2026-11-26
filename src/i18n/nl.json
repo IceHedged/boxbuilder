@@ -417,5 +417,10 @@
   "melding.meer-ruimte-boven-kraag": "Meer ruimte boven de kraag (hd {hd} > {minimum}); geen fout.",
   "melding.deksel-hoger-dan-bak": "De binnenhoogte van het deksel is groter dan de buitenhoogte van de bak.",
   "melding.huls-te-kort": "De huls is korter dan 0,8 × de ladelengte.",
-  "melding.lade-klemt": "Speling s is kleiner dan 0,5: de lade klemt."
+  "melding.lade-klemt": "Speling s is kleiner dan 0,5: de lade klemt.",
+  "stuklijst.parameter": "parameter: {maat}",
+  "stuklijst.vrij": "Vrije delen",
+  "stuklijst.eigenMaat": "Eigen maat (uitzondering)",
+  "afteken.grijsbordDikte": "grijsbord {dikte} mm",
+  "melding.deel-verwijderd": "{deel} is verwijderd. Controleer of de doos zonder dit deel nog sluit en stevig is."
 }
