@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "naam": "o1",
+  "template": "o1",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "Li": {
+      "waarde": 225,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Wi": {
+      "waarde": 150,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Hi": {
+      "waarde": 35,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier"
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p1",
+      "vlakken": "bak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "bak.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "schotten",
+      "methode": "automatisch"
+    }
+  ],
+  "segmenten": {
+    "bak": {
+      "vakindeling": {
+        "richting": "lengte",
+        "methode": "doorlopend",
+        "rijen": [
+          {
+            "aandeel": 1,
+            "vakken": [
+              {
+                "aandeel": 1
+              },
+              {
+                "aandeel": 1
+              },
+              {
+                "aandeel": 1
+              }
+            ]
+          },
+          {
+            "aandeel": 1,
+            "vakken": [
+              {
+                "aandeel": 1
+              },
+              {
+                "aandeel": 1
+              },
+              {
+                "aandeel": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

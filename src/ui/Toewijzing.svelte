@@ -10,11 +10,13 @@
   import { VLAKGROEPEN, type Bekledingsvlak } from "../kern/bekleding/vlakken";
   import type { Papierstatus } from "../kern/papier";
   import { vlakNaam } from "./namen";
+  import { palet, penseelOpVlak } from "../kern/bekleding/palet";
 
   let { vlakken, resultaten, nietBekleed }: { vlakken: Bekledingsvlak[]; resultaten: PapierPerVlak[]; nietBekleed: string[] } = $props();
 
   const o = $derived(staat.ontwerp);
-  const soorten = $derived(o.papiersoorten ?? []);
+  // H16.6: de keuzelijst volgt het palet (vaste rollen eerst)
+  const soorten = $derived(palet(o));
   let gekozen = $state<string[]>([]);
   let laatste: string | null = null;
 
@@ -24,6 +26,11 @@
 
   /** H16.4, punt 2: klik = één vlak; Ctrl = erbij of eraf; Shift = een reeks. */
   function kies(id: string, e: MouseEvent) {
+    // PS5: het penseel werkt ook in de lijst "Toewijzen"
+    if (staat.penseel) {
+      staat.ontwerp = penseelOpVlak($state.snapshot(staat.ontwerp) as typeof o, id, staat.penseel);
+      return;
+    }
     const ids = vlakken.map((v) => v.id);
     if (e.shiftKey && laatste) {
       const [a, b] = [ids.indexOf(laatste), ids.indexOf(id)].sort((x, y) => x - y);
@@ -68,15 +75,6 @@
     {/each}
   </div>
 
-  <div class="penseel">
-    <span>{t("papier.penseel")}</span>
-    {#each soorten as p (p.id)}
-      <button class="klein stipknop" class:aan={staat.penseel === p.id} aria-pressed={staat.penseel === p.id}
-        title={t("papier.penseelUitleg")} onclick={() => (staat.penseel = staat.penseel === p.id ? null : p.id)}>
-        <span class="stip" style:background={p.kleur}></span>{p.naam}
-      </button>
-    {/each}
-  </div>
 
   {#each groepen as g (g.groep)}
     <h3>{t(`vlakgroep.${g.groep}` as Sleutel)}

@@ -454,7 +454,8 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
 /** H9.3: status voor elke papiersoort van het ontwerp. */
 export function berekenPapier(ontwerp: Ontwerp, maten: Maten): PapierResultaat[] {
   const bekleding = ontwerp.bekleding ?? [];
-  const resultaten = (ontwerp.papiersoorten ?? []).map((papier) => {
+  // H16.6: een rol van het palet die niets bekleedt, staat niet in de uitvoer
+  const resultaten = (ontwerp.papiersoorten ?? []).filter((p) => !p.palet || bekleding.some((b) => b.papier === p.id)).map((papier) => {
     const lagen = bekleding
       .filter((b) => b.papier === papier.id)
       .flatMap((instelling) => lagenVan(instelling.vlakken).map((laag) => ({ laag, instelling })));

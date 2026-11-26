@@ -4,7 +4,8 @@
   import { staat } from "./staat.svelte";
   import { getal, vul, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
-  import type { Papiersoort, Vel } from "../kern/ontwerp";
+  import type { Ontwerp, Papiersoort, Vel } from "../kern/ontwerp";
+  import { palet, voegPapierToe, zorgVoorPalet } from "../kern/bekleding/palet";
   import type { Alternatief, PapierResultaat, Reden } from "../kern/papier";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
   import { vlakNaam } from "./namen";
@@ -73,11 +74,9 @@
   const methodeNaam = (m: string) => t(`methode.${m}` as Sleutel);
 
   // --- papiersoorten ---
+  // H16.6, PS1: "Papier toevoegen" maakt een extra rol (Sierpapier 4 …)
   function soortToevoegen() {
-    o.papiersoorten ??= [];
-    const nummers = o.papiersoorten.map((p) => Number(p.id.replace(/^p/, "")) || 0);
-    const id = `p${Math.max(0, ...nummers) + 1}`;
-    o.papiersoorten.push({ id, naam: `${t("papier.soort")} ${o.papiersoorten.length + 1}`, kleur: "#c8b49a", vellen: [], soort: "papier" });
+    staat.ontwerp = voegPapierToe(zorgVoorPalet($state.snapshot(staat.ontwerp) as Ontwerp)).ontwerp;
   }
 
   function soortVerwijderen(p: Papiersoort) {
@@ -128,7 +127,7 @@
   <section>
     <h2>{t("papier.soorten")}</h2>
     <div class="soorten">
-      {#each o.papiersoorten ?? [] as p (p.id)}
+      {#each palet(o) as p (p.id)}
         <div class="soort">
           <div class="kop">
             <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} />
@@ -138,7 +137,8 @@
               <option value="papier">{t("papier.soortPapier")}</option>
               <option value="linnen">{t("papier.soortLinnen")}</option>
             </select>
-            <button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>
+            <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
+            {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
           {#if p.soort === "linnen"}
             <!-- K15: linnen op rol (breedte; de app geeft de lengte) of op vel met een eigen maat -->

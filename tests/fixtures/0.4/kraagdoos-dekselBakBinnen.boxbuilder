@@ -1,0 +1,99 @@
+{
+  "schema": 2,
+  "naam": "Doosje met kraag",
+  "template": "kraagdoos",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "Li": {
+      "waarde": 112,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Wi": {
+      "waarde": 72,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Hi": {
+      "waarde": 66,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "u": {
+      "waarde": 15,
+      "bron": "template",
+      "status": "vastgezet"
+    },
+    "s": {
+      "waarde": 0.5,
+      "bron": "template",
+      "status": "vastgezet"
+    },
+    "hd": {
+      "waarde": 18,
+      "bron": "template",
+      "status": "afgeleid"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "p3",
+      "naam": "Papier 3",
+      "kleur": "#c98b6b",
+      "vellen": [],
+      "soort": "papier"
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p2",
+      "vlakken": "bak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "deksel.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p3",
+      "vlakken": "kraag",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p3",
+      "vlakken": "bak.binnenbodem",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p3",
+      "vlakken": "deksel.binnen",
+      "methode": "automatisch"
+    }
+  ]
+}

@@ -29,12 +29,12 @@ describe("H16.4, punt 3: sjablonen", () => {
     expect(ids[2]).not.toBe(ids[1]);
   });
 
-  it("maakt ontbrekende papiersoorten aan (\"Papier 1\" …) en vraagt niets", () => {
+  it("gebruikt de rollen van het vaste palet (H16.6, vanaf 0.5) en vraagt niets", () => {
     const o = { ...nieuwOntwerpVan("o1", "nl"), papiersoorten: [], bekleding: [] };
     const n = pasSjabloonToe(o, "buitenBinnen");
-    expect(n.papiersoorten!.map((p) => p.naam)).toEqual(["Papier 1", "Papier 2"]);
-    expect(papierVan(n, "bak.buiten")!.naam).toBe("Papier 1");
-    expect(papierVan(n, "schotten")!.naam).toBe("Papier 2");
+    expect(n.papiersoorten!.map((p) => p.naam)).toEqual(["Sierpapier 1", "Sierpapier 2", "Sierpapier 3", "Binnenpapier", "Linnen"]);
+    expect(papierVan(n, "bak.buiten")!.naam).toBe("Sierpapier 1");
+    expect(papierVan(n, "schotten")!.naam).toBe("Binnenpapier");
   });
 
   it("\"Eén papier overal\" en \"Linnen buiten + papier binnen\"", () => {

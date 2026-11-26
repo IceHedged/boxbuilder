@@ -10,6 +10,8 @@
   import { kiesEnSchrijf } from "./bestanden";
   import { vlakNaam } from "./namen";
   import { staat } from "./staat.svelte";
+  import { penseelOpVlak } from "../kern/bekleding/palet";
+  import type { Ontwerp } from "../kern/ontwerp";
 
   let { uitslagen }: { uitslagen: VlakUitslag[] } = $props();
 
@@ -42,6 +44,11 @@
 
   /** Klik op een uitslag: het vlak licht op in 3D. */
   function licht(id: string) {
+    // PS5: met het penseel aan krijgt het vlak de rol van het penseel
+    if (staat.penseel) {
+      staat.ontwerp = penseelOpVlak($state.snapshot(staat.ontwerp) as Ontwerp, id, staat.penseel);
+      return;
+    }
     staat.oplichten = id;
     staat.weergave = "3d";
   }

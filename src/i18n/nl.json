@@ -638,5 +638,9 @@
   "eenheid.zijden": "zijden",
   "eenheid.graden": "°",
   "veld.minder": "Eén minder",
-  "veld.meer": "Eén meer"
+  "veld.meer": "Eén meer",
+  "palet.titel": "Palet",
+  "palet.gum": "Gum",
+  "palet.toevoegen": "Papier toevoegen",
+  "palet.gumAan": "Gum: klik op een vlak = niet bekleden"
 }

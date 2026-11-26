@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "naam": "d2",
+  "template": "d2",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "Bi": {
+      "waarde": 160,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "D": {
+      "waarde": 125,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "n": {
+      "waarde": 3,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Hk": {
+      "waarde": 42,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "linnen",
+      "naam": "Linnen",
+      "kleur": "#9c8f7a",
+      "vellen": [],
+      "soort": "linnen",
+      "rol": 1000
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p2",
+      "vlakken": "korpus.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "lade.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade.front",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "deur.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "middendriehoek",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "deur.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "scharnier",
+      "methode": "automatisch"
+    }
+  ]
+}

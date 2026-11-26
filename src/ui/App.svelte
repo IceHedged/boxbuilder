@@ -33,11 +33,13 @@
   import { berekenUitslagen } from "../kern/uitslag";
   import { effectieveStuklijst } from "../kern/stuklijst";
   import { berekenPapier, nietBekleed } from "../kern/bekleding/papier";
-  import { alleVlakken, toewijzing, wijsToe } from "../kern/bekleding/toewijzing";
+  import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
   import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
   import { uitslagenPerVlak } from "../kern/bekleding/uitslagen";
   import type { Zijdekleuren } from "../drie-d/weergave";
   import Toewijzing from "./Toewijzing.svelte";
+  import Palet from "./Palet.svelte";
+  import { GUM, penseelOpVlak, zorgVoorPalet } from "../kern/bekleding/palet";
   import { vlakNaam } from "./namen";
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
@@ -133,11 +135,8 @@
     zweef = b ? vlakVan(b, zijde) : null;
   }
   function toets(e: KeyboardEvent) {
-    // H16.4, punt 4: Esc = penseel uit
-    if (e.key === "Escape" && staat.penseel) {
-      staat.penseel = null;
-      zweef = null;
-    }
+    // H16.4, punt 4: Esc = penseel uit (het palet zet het penseel uit, PS4)
+    if (e.key === "Escape") zweef = null;
   }
 
   $effect(() => {
@@ -158,7 +157,8 @@
       if (gelezen.ok && !TEMPLATE_INFO[gelezen.ontwerp.template]) {
         staat.fout = { kop: t("bestand.fout"), regels: [t("bestand.fout.template-volgt")] };
       } else if (gelezen.ok) {
-        staat.ontwerp = gelezen.ontwerp;
+        // H16.6, PS1: elk ontwerp heeft het vaste palet (ook een bestand zonder papiersoorten)
+        staat.ontwerp = zorgVoorPalet(gelezen.ontwerp);
         staat.fout = null;
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
@@ -217,7 +217,8 @@
     if (staat.penseel && !vrij) {
       // H16.4, punt 4: penseel: alle blokzijden van dat bekledingsvlak krijgen het papier
       const id = vlakVan(b, zijde);
-      if (id) staat.ontwerp = wijsToe($state.snapshot(staat.ontwerp) as Ontwerp, [id], staat.penseel);
+      // PS4, PS6: gum = niet bekleden; een scharnier blijft linnen
+      if (id) staat.ontwerp = penseelOpVlak($state.snapshot(staat.ontwerp) as Ontwerp, id, staat.penseel);
       return;
     }
     if (vrij) {
@@ -342,6 +343,8 @@
     {/if}
   </aside>
   <main>
+    <!-- H16.6, PS3: het palet staat boven de weergave, altijd zichtbaar -->
+    {#if !vrij}<Palet />{/if}
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={staat.weergave === "3d"} class:actief={staat.weergave === "3d"}
         onclick={() => (staat.weergave = "3d")}>{t("knop.weergave3d")}</button>
@@ -360,7 +363,7 @@
         {#if staat.penseel && !vrij}
           {@const p = staat.ontwerp.papiersoorten?.find((x) => x.id === staat.penseel)}
           <div class="penseelmelding" role="status">
-            {t("papier.penseelAan").replace("{papier}", p?.naam ?? "")}{#if zweef} · <strong>{vlakNaam(zweef)}</strong>{/if}
+            {staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", p?.naam ?? "")}{#if zweef} · <strong>{vlakNaam(zweef)}</strong>{/if}
           </div>
         {/if}
         <button class="vrijknop" class:aan={vrij} aria-pressed={vrij} onclick={wisselVrij}>{t("knop.vrij")}</button>
@@ -553,7 +556,7 @@
   .penseelmelding {
     position: absolute;
     left: 1rem;
-    bottom: 0.8rem;
+    bottom: 3.2rem;
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid #d9822b;
     border-radius: 3px;

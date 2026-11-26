@@ -9,12 +9,18 @@ import { berekenPapier } from "../src/kern/papier";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
 import { berekenUitslagen } from "../src/kern/uitslag";
 
+/** De papiersoorten van een nieuw ontwerp in 0.2.0 (vóór het palet van 0.5): Sierpapier en Binnenpapier, zonder soort. */
+const PAPIER_020 = [
+  { id: "p1", naam: "Sierpapier", kleur: "#7fb3d5", vellen: [] },
+  { id: "p2", naam: "Binnenpapier", kleur: "#e8dcc8", vellen: [] },
+];
+
 /** Zoals 0.2.0 een kraagdoos opsloeg: oude laag-ids, geen soort. */
 function kraagdoos020(): Ontwerp {
   const o = nieuwOntwerp("nl");
   return {
     ...o,
-    papiersoorten: o.papiersoorten!.map(({ soort: _soort, ...p }) => ({ ...p, vellen: [{ breedte: 500, hoogte: 350, aantal: 1 }] })),
+    papiersoorten: PAPIER_020.map((p) => ({ ...p, vellen: [{ breedte: 500, hoogte: 350, aantal: 1 }] })),
     bekleding: [
       { papier: "p1", vlakken: "buiten-bak", methode: "automatisch" },
       { papier: "p1", vlakken: "buiten-deksel", methode: "automatisch" },
@@ -28,7 +34,7 @@ function kraagdoos020(): Ontwerp {
 /** Zoals 0.2.0 een nieuwe template opsloeg: papiersoorten p1, p2 en een lege bekleding. */
 function template020(id: TemplateId): Ontwerp {
   const o = nieuwOntwerpVan(id, "nl");
-  return { ...o, papiersoorten: nieuwOntwerp("nl").papiersoorten!.map(({ soort: _s, ...p }) => p), bekleding: [] };
+  return { ...o, papiersoorten: PAPIER_020.map((p) => ({ ...p })), bekleding: [] };
 }
 
 const lees = (o: Ontwerp): Ontwerp => {
@@ -42,10 +48,12 @@ describe("H16.3: migratie van 0.2.0", () => {
     const oud = kraagdoos020();
     const nieuw = lees(oud);
     expect(nieuw.bekleding!.map((b) => b.vlakken)).toEqual(["bak.buiten", "deksel.buiten", "kraag", "bak.binnenbodem", "deksel.binnen"]);
-    expect(nieuw.papiersoorten!.every((p) => p.soort === "papier")).toBe(true);
+    // de soorten van 0.2.0 krijgen soort papier; het palet van 0.5 voegt Linnen toe (PS1)
+    expect(nieuw.papiersoorten!.filter((p) => ["p1", "p2"].includes(p.id)).every((p) => p.soort === "papier")).toBe(true);
     const m = berekenMaten(nieuw);
     expect(berekenUitslagen(m)).toEqual(berekenUitslagen(berekenMaten(oud)));
-    const zonderSoort = (r: ReturnType<typeof berekenPapier>) => r.map((x) => ({ ...x, papier: { ...x.papier, soort: undefined } }));
+    // H16.6, PS7 (0.5): "Sierpapier" heet nu Sierpapier 1 en hoort bij het palet; verder is het papier gelijk
+    const zonderSoort = (r: ReturnType<typeof berekenPapier>) => r.map((x) => ({ ...x, papier: { ...x.papier, soort: undefined, naam: x.papier.naam.replace(/ 1$/, ""), palet: undefined } }));
     expect(zonderSoort(berekenPapier(nieuw, m))).toEqual(zonderSoort(berekenPapier(oud, berekenMaten(oud))));
   });
 
@@ -88,8 +96,9 @@ describe("H16.2: standaardtoewijzing", () => {
     const ids = alleVlakken(o).map((v) => v.id);
     expect(o.bekleding!.map((b) => b.vlakken).sort()).toEqual([...ids].sort());
     const naam = (vlak: string) => o.papiersoorten!.find((p) => p.id === laagVoor(o, vlak)!.papier)!.naam;
-    expect(naam("dekselbak.buiten")).toBe("Sierpapier");
-    expect(naam("lade.front")).toBe("Sierpapier");
+    // H16.6 (0.5): de standaardrol heet Sierpapier 1 (PS1)
+    expect(naam("dekselbak.buiten")).toBe("Sierpapier 1");
+    expect(naam("lade.front")).toBe("Sierpapier 1");
     expect(naam("bak.binnen")).toBe("Binnenpapier");
     expect(naam("lade.binnen")).toBe("Binnenpapier");
     expect(naam("kast.buiten")).toBe("Linnen");

@@ -638,5 +638,9 @@
   "eenheid.zijden": "sides",
   "eenheid.graden": "°",
   "veld.minder": "One less",
-  "veld.meer": "One more"
+  "veld.meer": "One more",
+  "palet.titel": "Palette",
+  "palet.gum": "Eraser",
+  "palet.toevoegen": "Add paper",
+  "palet.gumAan": "Eraser: click a surface = no covering"
 }

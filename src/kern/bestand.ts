@@ -67,6 +67,8 @@ const ontwerpSchema = z.object({
         soort: z.enum(["papier", "linnen"]).optional(),
         // K15: linnen op rol (breedte)
         rol: positief.optional(),
+        // H16.6, PS1: vaste rol in het palet
+        palet: z.enum(["sier1", "sier2", "sier3", "binnen", "linnen"]).optional(),
         vellen: z.array(
           z.object({
             breedte: positief,

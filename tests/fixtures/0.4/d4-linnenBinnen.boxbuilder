@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "naam": "d4",
+  "template": "d4",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "Mx": {
+      "waarde": 94,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Mz": {
+      "waarde": 94,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Mh": {
+      "waarde": 92,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier"
+    },
+    {
+      "id": "linnen",
+      "naam": "Linnen",
+      "kleur": "#9c8f7a",
+      "vellen": [],
+      "soort": "linnen",
+      "rol": 1000
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p1",
+      "vlakken": "middenbak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "middenbak.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "schaal.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "schaal.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "linnen",
+      "vlakken": "scharnier",
+      "methode": "automatisch"
+    }
+  ]
+}

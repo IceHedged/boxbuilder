@@ -146,6 +146,9 @@ export interface Vel {
   looprichting?: "breedte" | "hoogte";
 }
 
+/** H16.6, PS1: de vaste rollen van het palet. */
+export type PaletRol = "sier1" | "sier2" | "sier3" | "binnen" | "linnen";
+
 // H9.1: Papiersoort = id, naam, kleur in app, vellen (lijst, mag leeg zijn), soort (H16.1, F3).
 export interface Papiersoort {
   id: string;
@@ -156,6 +159,8 @@ export interface Papiersoort {
   soort?: "papier" | "linnen";
   /** K15: linnen op rol: de breedte in mm (standaard 1000); de app geeft de lengte. Ontbreekt = vel. */
   rol?: number;
+  /** H16.6, PS1: vaste rol in het palet; ontbreekt = extra rol (Sierpapier 4 …) of een bestand van 0.4. */
+  palet?: PaletRol;
 }
 
 // H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.
@@ -219,10 +224,13 @@ export function nieuwOntwerp(taal: "nl" | "en" = "nl"): Ontwerp {
       s: { waarde: standaardParameters.s, bron: "template", status: "vastgezet" },
       hd: { waarde: 18, bron: "template", status: "afgeleid" },
     },
-    // H9.4: twee papiersoorten, nog zonder velmaat (H9.3: "geen maat").
+    // H9.4: papiersoorten nog zonder velmaat (H9.3: "geen maat"). H16.6, PS1: het vaste palet.
     papiersoorten: [
-      { id: "p1", naam: taal === "nl" ? "Sierpapier" : "Decorative paper", kleur: "#7fb3d5", vellen: [], soort: "papier" },
-      { id: "p2", naam: taal === "nl" ? "Binnenpapier" : "Lining paper", kleur: "#e8dcc8", vellen: [], soort: "papier" },
+      { id: "p1", naam: taal === "nl" ? "Sierpapier 1" : "Decorative paper 1", kleur: "#7fb3d5", vellen: [], soort: "papier", palet: "sier1" },
+      { id: "p3", naam: taal === "nl" ? "Sierpapier 2" : "Decorative paper 2", kleur: "#c98b6b", vellen: [], soort: "papier", palet: "sier2" },
+      { id: "p4", naam: taal === "nl" ? "Sierpapier 3" : "Decorative paper 3", kleur: "#9fbf8f", vellen: [], soort: "papier", palet: "sier3" },
+      { id: "p2", naam: taal === "nl" ? "Binnenpapier" : "Lining paper", kleur: "#e8dcc8", vellen: [], soort: "papier", palet: "binnen" },
+      { id: "linnen", naam: taal === "nl" ? "Linnen" : "Cloth", kleur: "#9c8f7a", vellen: [], soort: "linnen", rol: 1000, palet: "linnen" },
     ],
     // H16.2: één laag per bekledingsvlak (H15.2)
     bekleding: [

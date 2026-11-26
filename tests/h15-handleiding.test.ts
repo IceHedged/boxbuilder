@@ -70,9 +70,12 @@ describe("W8: PDF per template", () => {
   });
 
   it("sjabloon Deksel / bak / binnen op O3: elke stap noemt het papier van het sjabloon", () => {
+    // H16.6 (0.5): het sjabloon gebruikt de rollen van het palet: deksel Sierpapier 1, binnen Binnenpapier
     const o = pasSjabloonToe(nieuwOntwerpVan("o3", "nl"), "dekselBakBinnen");
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
-    expect(tekst(h.paginas.find((p) => p.titel.endsWith("Dekselbak lijmen"))!.svg)).toContain("Papier 3");
+    const stap = tekst(h.paginas.find((p) => p.titel.endsWith("Dekselbak lijmen"))!.svg);
+    expect(stap).toContain("Dekselbak buiten: Sierpapier 1");
+    expect(stap).toContain("Dekselbak binnen: Binnenpapier");
   });
 
   it("E4: een eigen maat staat in de stuklijst van de handleiding, met icoon en parametrische maat", () => {

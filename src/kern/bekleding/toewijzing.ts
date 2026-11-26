@@ -4,6 +4,7 @@ import type { Bekledingslaag, Ontwerp, Papiersoort } from "../ontwerp";
 import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vrijeVlakken, type Bekledingsvlak } from "./vlakken";
+import { isScharnierVlak, rolId, zorgVoorPalet } from "./palet";
 
 /** H16.3: oude laag-ids van de kraagdoos → vlak-ids. "buitenkant" en "binnenkant" blijven aliassen. */
 export const OUDE_LAAG: Record<string, string> = {
@@ -108,23 +109,9 @@ function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   return "binnen";
 }
 
-/** Zoekt of maakt een papiersoort met een rol; geeft de id. */
-function soortMet(papiersoorten: Papiersoort[], r: "sier" | "binnen" | "linnen", taal: "nl" | "en"): string {
-  const n = NAMEN[taal];
-  if (r === "linnen") {
-    const l = papiersoorten.find((p) => p.soort === "linnen");
-    if (l) return l.id;
-    const id = vrijeId(papiersoorten, "linnen");
-    // K15 (vervangt G2): nieuw linnen staat standaard op een rol van 1000 breed; de app geeft de lengte
-    papiersoorten.push({ id, naam: n.linnen, kleur: "#9c8f7a", vellen: [], soort: "linnen", rol: ROL });
-    return id;
-  }
-  const papier = papiersoorten.filter((p) => (p.soort ?? "papier") === "papier");
-  const gekozen = r === "sier" ? papier[0] : papier[1];
-  if (gekozen) return gekozen.id;
-  const id = vrijeId(papiersoorten, r === "sier" ? "p1" : "p2");
-  papiersoorten.push(r === "sier" ? { id, naam: n.sier, kleur: "#7fb3d5", vellen: [], soort: "papier" } : { id, naam: n.binnen, kleur: "#e8dcc8", vellen: [], soort: "papier" });
-  return id;
+/** H16.2, H16.6: de rol van het vaste palet voor een standaardrol (Sierpapier 1, Binnenpapier, Linnen). */
+function soortMet(ontwerp: Ontwerp, r: "sier" | "binnen" | "linnen"): string {
+  return rolId(ontwerp, r === "sier" ? "sier1" : r);
 }
 
 function vrijeId(papiersoorten: Papiersoort[], voorkeur: string): string {
@@ -138,14 +125,16 @@ function vrijeId(papiersoorten: Papiersoort[], voorkeur: string): string {
  * H16.2: geeft elk vlak zonder laag de standaard papiersoort (een nieuw ontwerp krijgt nooit een lege
  * bekleding). Bestaande lagen blijven. Vrije delen en vlakken die nooit zichtbaar zijn: niet bekleden.
  */
-export function vulBekleding(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
-  const papiersoorten = (ontwerp.papiersoorten ?? []).map((p) => ({ ...p }));
+export function vulBekleding(origineel: Ontwerp, r: TemplateResultaat = berekenTemplate(origineel)): Ontwerp {
+  // H16.6, PS1: elk ontwerp heeft het vaste palet
+  const ontwerp = zorgVoorPalet(origineel);
+  const papiersoorten = ontwerp.papiersoorten!;
   const bekleding = [...(ontwerp.bekleding ?? [])];
   for (const v of alleVlakken(ontwerp, r)) {
     if (laagVoor({ ...ontwerp, bekleding }, v.id)) continue;
     const ro = rol(v);
     if (ro === null) continue;
-    bekleding.push({ papier: soortMet(papiersoorten, ro, ontwerp.taal), vlakken: v.id, methode: "automatisch" });
+    bekleding.push({ papier: soortMet(ontwerp, ro), vlakken: v.id, methode: "automatisch" });
   }
   return { ...ontwerp, papiersoorten, bekleding };
 }
@@ -157,7 +146,10 @@ export function vulBekleding(ontwerp: Ontwerp, r: TemplateResultaat = berekenTem
 export function migreerBekleding(ontwerp: Ontwerp): Ontwerp {
   const papiersoorten = ontwerp.papiersoorten?.map((p) => ({ ...p, soort: p.soort ?? ("papier" as const) }));
   const bekleding = ontwerp.bekleding?.map((b) => ({ ...b, vlakken: OUDE_LAAG[b.vlakken] ?? b.vlakken }));
-  const n: Ontwerp = { ...ontwerp, ...(papiersoorten ? { papiersoorten } : {}), ...(bekleding ? { bekleding } : {}) };
+  const basis: Ontwerp = { ...ontwerp, ...(papiersoorten ? { papiersoorten } : {}), ...(bekleding ? { bekleding } : {}) };
+  // H16.6, PS7: het vaste palet; de soorten van 0.4 krijgen hun rol (ids en kleuren blijven).
+  // Een bestand zonder papiersoorten blijft zo (H9.4); de app maakt het palet bij het openen.
+  const n = papiersoorten ? zorgVoorPalet(basis) : basis;
   // een bestand zonder veld "bekleding" blijft zo; 0.2.0 schreef een lege lijst
   if (ontwerp.template !== "kraagdoos" && bekleding !== undefined && bekleding.length === 0) return vulBekleding(n);
   return n;
@@ -182,50 +174,35 @@ export function sjablonenVoor(vlakken: Bekledingsvlak[]): Sjabloon[] {
  * H16.4: een sjabloon toepassen (één klik, daarna vrij aan te passen). Ontbrekende papiersoorten worden
  * aangemaakt ("Papier 1", "Papier 2", "Papier 3"); het sjabloon vraagt niets.
  */
-export function pasSjabloonToe(ontwerp: Ontwerp, sjabloon: Sjabloon, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
+export function pasSjabloonToe(origineel: Ontwerp, sjabloon: Sjabloon, r: TemplateResultaat = berekenTemplate(origineel)): Ontwerp {
+  // H16.6 (vanaf 0.5): de sjablonen gebruiken de rollen van het vaste palet; er wordt niets meer aangemaakt
+  const ontwerp = zorgVoorPalet(origineel);
   const vlakken = alleVlakken(ontwerp, r).filter((v) => v.groep !== "vrij");
-  const papiersoorten = (ontwerp.papiersoorten ?? []).map((p) => ({ ...p }));
-  const n = NAMEN[ontwerp.taal];
-  const KLEUREN = ["#7fb3d5", "#c98b6b", "#e8dcc8", "#9fbf8f", "#b39ddb", "#f2c57c", "#8fb8b0"];
-  // een nieuw papier krijgt een kleur die nog niet gebruikt wordt (anders zijn de vlakken in 3D niet te onderscheiden)
-  const vrijeKleur = () => KLEUREN.find((k) => !papiersoorten.some((p) => p.kleur.toLowerCase() === k)) ?? KLEUREN[papiersoorten.length % KLEUREN.length]!;
-  /** Het i-de papier (soort papier), aangemaakt als het er niet is. */
-  const papier = (i: number): string => {
-    const lijst = papiersoorten.filter((p) => (p.soort ?? "papier") === "papier");
-    if (lijst[i]) return lijst[i]!.id;
-    let id = "";
-    for (let k = lijst.length; k <= i; k++) {
-      id = vrijeId(papiersoorten, `p${papiersoorten.length + 1}`);
-      papiersoorten.push({ id, naam: `${n.papier} ${k + 1}`, kleur: vrijeKleur(), vellen: [], soort: "papier" });
-    }
-    return id;
-  };
-  const linnen = () => soortMet(papiersoorten, "linnen", ontwerp.taal);
+  const rol = (x: Parameters<typeof rolId>[1]) => rolId(ontwerp, x);
   // binnenkant: de binnenvlakken, kraag, binnenbodem en schotten (romp.buiten van O3 is de buitenkant van de bak)
-  const binnenkant = (v: Bekledingsvlak) => /\.binnen/.test(v.id) || v.id === "kraag" || v.groep === "schotten";
+  const binnenkant = (v: Bekledingsvlak) => /.binnen/.test(v.id) || v.id === "kraag" || v.groep === "schotten";
   const keuze = (v: Bekledingsvlak): string | null => {
+    // PS6: scharnieren zijn altijd linnen
+    if (isScharnierVlak(v.id)) return rol("linnen");
     switch (sjabloon) {
       case "een":
-        return papier(0);
+        return rol("sier1");
       case "buitenBinnen":
-        return binnenkant(v) ? papier(1) : papier(0);
+        return binnenkant(v) ? rol("binnen") : rol("sier1");
       case "dekselBakBinnen":
-        // het voorbeeld van de gebruiker: deksel buiten = papier 1, bak buiten = papier 2, binnenkant = papier 3
-        if (binnenkant(v)) return papier(2);
-        return isDeksel(v.id) || v.id === "kast.buiten" ? papier(0) : papier(1);
+        // het voorbeeld van de gebruiker: deksel buiten = Sierpapier 1, bak buiten = Sierpapier 2, binnenkant = Binnenpapier
+        if (binnenkant(v)) return rol("binnen");
+        return isDeksel(v.id) || v.id === "kast.buiten" ? rol("sier1") : rol("sier2");
       case "linnenBinnen":
-        if (v.id === "kast.buiten" || v.id === "scharnier") return linnen();
-        return binnenkant(v) ? papier(1) : papier(0);
+        if (v.id === "kast.buiten") return rol("linnen");
+        return binnenkant(v) ? rol("binnen") : rol("sier1");
     }
   };
-  // vaste volgorde: eerst de papiersoorten in de volgorde 1, 2, 3 aanmaken
-  if (sjabloon === "dekselBakBinnen") [0, 1, 2].forEach(papier);
-  if (sjabloon === "buitenBinnen" || sjabloon === "linnenBinnen") [0, 1].forEach(papier);
   const bekleding: Bekledingslaag[] = vlakken.map((v) => {
     const oud = laagVoor(ontwerp, v.id);
     return { ...(oud ?? { methode: "automatisch" as const }), papier: keuze(v), vlakken: v.id };
   });
-  return { ...ontwerp, papiersoorten, bekleding };
+  return { ...ontwerp, bekleding };
 }
 
 /** H16.4, punt 2 en 4: één papier (of geen) voor één of meer vlakken. */
