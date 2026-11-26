@@ -1,0 +1,143 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots per nieuwe template > bakkentoren: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 122,
+    "hoogte": 160,
+    "lengte": 122,
+  },
+  "karton": [
+    "WL 122 × 160 2×",
+    "WK 118 × 160 2×",
+    "DD 117 × 117 4× (3 punten)",
+    "A 112.5 × 112.5 5×",
+    "B 116.5 × 30 10×",
+    "C 112.5 × 30 10×",
+  ],
+  "lades": 0,
+  "scharnieren": [
+    "helftB 14 delen",
+  ],
+}
+`;
+
+exports[`snapshots per nieuwe template > d2: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 129,
+    "hoogte": 138,
+    "lengte": 168,
+  },
+  "karton": [
+    "Z 125 × 134 2×",
+    "P 160 × 125 4×",
+    "R 164 × 134 1×",
+    "LB 154 × 115.5 3×",
+    "LV 158 × 40 6×",
+    "LZ 115.5 × 40 6×",
+    "LF 158 × 40 3×",
+    "DZ 129 × 138 2×",
+    "DV 81.5 × 138 2×",
+    "DD 80 × 123 4× (3 punten)",
+    "MD 164 × 127 2× (6 punten)",
+  ],
+  "lades": 3,
+  "scharnieren": [
+    "deurL 4 delen",
+    "deurR 4 delen",
+  ],
+}
+`;
+
+exports[`snapshots per nieuwe template > d3: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 114,
+    "hoogte": 114,
+    "lengte": 114,
+  },
+  "karton": [
+    "A 110 × 110 1×",
+    "T 110 × 110 1×",
+    "BV 114 × 99.5 2× (4 punten)",
+    "DV 114 × 99.5 2× (4 punten)",
+    "BZL 110 × 13.5 1×",
+    "DZL 110 × 99.5 1×",
+    "BZR 110 × 99.5 1×",
+    "DZR 110 × 13.5 1×",
+    "KV 109.5 × 95.5 2×",
+    "KZ 104.5 × 95.5 2×",
+  ],
+  "lades": 0,
+  "scharnieren": [
+    "deksel 5 delen",
+  ],
+}
+`;
+
+exports[`snapshots per nieuwe template > d4: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 98,
+    "hoogte": 95,
+    "lengte": 98,
+  },
+  "karton": [
+    "A 90 × 90 1×",
+    "B 94 × 92 2×",
+    "C 90 × 92 2×",
+    "SZ 98 × 95 2×",
+    "SD 46.5 × 98 2×",
+    "SV 46.5 × 93 4×",
+  ],
+  "lades": 0,
+  "scharnieren": [
+    "schaalL 4 delen",
+    "schaalR 4 delen",
+  ],
+}
+`;
+
+exports[`snapshots per nieuwe template > d6: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 168,
+    "hoogte": 53,
+    "lengte": 168,
+  },
+  "karton": [
+    "A 168 × 168 1×",
+    "T 168 × 168 1×",
+    "KS 168 × 49 2×",
+    "HW 83 × 49 4×",
+    "LB 75 × 77 4×",
+    "LV 79 × 47 8×",
+    "LZ 77 × 47 8×",
+  ],
+  "lades": 4,
+  "scharnieren": [],
+}
+`;
+
+exports[`snapshots per nieuwe template > d7: stuklijst, buitenmaat, scharnieren 1`] = `
+{
+  "buitenmaat": {
+    "breedte": 116,
+    "hoogte": 54,
+    "lengte": 224,
+  },
+  "karton": [
+    "A 220 × 110 1×",
+    "B 224 × 52 2×",
+    "C 110 × 52 2×",
+    "KK 70 × 114 2× (23 punten)",
+    "MK 82 × 114 1×",
+    "VK 82 × 20 1×",
+  ],
+  "lades": 0,
+  "scharnieren": [
+    "middenklep 2 delen",
+  ],
+}
+`;

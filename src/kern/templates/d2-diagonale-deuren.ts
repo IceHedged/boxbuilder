@@ -1,0 +1,100 @@
+// H18.1: D2 ladekast met diagonale deuren. O5-korpus (L1: Hk 42) in een mantel van 2 deuren; elke deur =
+// zijwand + halve voorwand + een driehoek in dak en bodem (van S naar de achterhoek); de middendriehoeken
+// liggen vast op het korpus. Scharnieren op de achterste verticale ribben. Assen: x breedte, z diepte (+z voor).
+import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
+import { DIKTE_LUSJE } from "../bouwstenen/lade";
+import { controleerDeellijn, deelPlaat, NAAD } from "../deellijn";
+import { waarde, type Ontwerp } from "../ontwerp";
+import { rechthoekPoly, type P2 } from "../polygoon";
+import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
+import { afgeleidOf, dikten, voegSamen } from "./gemeen";
+import { berekenKorpus } from "./o5-ladekast";
+import type { TemplateInfo, TemplateResultaat } from "./type";
+
+/** H18.1: deuren open tot 110°. */
+const OPEN = 110;
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  const { t } = dikten(o);
+  const j = afgeleidOf(o, "j", NAAD);
+  // H18.1, LT3, M2: de deuren sluiten voor de lades → r = dikte lusje + 1
+  const r = DIKTE_LUSJE + 1;
+  const korpus = berekenKorpus(o, { r, y0: t });
+  const Kx = korpus.buitenmaat.lengte;
+  const Kz = korpus.buitenmaat.breedte;
+  const Kh = korpus.buitenmaat.hoogte;
+  // H18.1: Mx = Kx + 2t; Mz = Kz + t (L2); Mh = Kh + 2t
+  const Mx = Kx + 2 * t;
+  const Mz = Kz + t;
+  const Mh = Kh + 2 * t;
+  // deellijn in het bovenaanzicht (u langs x vanaf links, v vanaf de voorrand): S op de voorrand, P_L en P_R achter
+  const S = afgeleidOf(o, "S", Mx / 2);
+  const PL = afgeleidOf(o, "PL", 0);
+  const PR = afgeleidOf(o, "PR", Mx);
+  const D = waarde(o, "D");
+  const zf = D / 2 + t; // voorkant van de mantel
+  const zb = zf - Mz; // achterkant
+  const wereld = (pts: P2[]): P2[] => pts.map(([u, v]) => [u - Mx / 2, zf - v]);
+
+  const meldingen = [...korpus.meldingen];
+  for (const P of [PL, PR]) meldingen.push(...controleerDeellijn([S, 0], [P, Mz], [{ plaats: S, lengte: Mx }, { plaats: P, lengte: Mx }]));
+
+  // H18.1: driehoeken binnen de zijwanden en achter de voorwanden (u t … Mx − t, v t … Mz)
+  const binnen = rechthoekPoly(t, t, Mx - t, Mz);
+  const links = deelPlaat(binnen, [S, 0], [PL, Mz], j);
+  const rest = links.rechts;
+  const rechts = deelPlaat(rest, [S, 0], [PR, Mz], j);
+  const vlakken = { L: links.links, M: rechts.links, R: deelPlaat(binnen, [S, 0], [PR, Mz], j).rechts };
+
+  const delen: Plaat[] = [...korpus.karton];
+  const blokken: Blok3D[] = [...korpus.blokken];
+  const deur: Record<"L" | "R", string[]> = { L: [], R: [] };
+  // deur: zijwand Mz × Mh, halve voorwand (tot S − j/2 of vanaf S + j/2) × Mh
+  for (const kant of ["L", "R"] as const) {
+    const x = kant === "L" ? -Mx / 2 : Mx / 2 - t;
+    const vw = kant === "L" ? [t, S - j / 2] : [S + j / 2, Mx - t];
+    delen.push(plaat("DZ", Mz, Mh, "overig"), plaat("DV", vw[1]! - vw[0]!, Mh, "overig"));
+    blokken.push(
+      blokTussen(`DZ${kant}`, "DZ", "deur", [x, 0, zb], [x + t, Mh, zf]),
+      blokTussen(`DV${kant}`, "DV", "deur", [vw[0]! - Mx / 2, 0, zf - t], [vw[1]! - Mx / 2, Mh, zf]),
+    );
+    deur[kant].push(`DZ${kant}`, `DV${kant}`);
+  }
+  for (const [naam, poly, groep] of [
+    ["DD", vlakken.L, "L"],
+    ["DD", vlakken.R, "R"],
+    ["MD", vlakken.M, ""],
+  ] as const) {
+    if (poly.length < 3) continue;
+    delen.push(polygoonPlaat(naam, poly, "in", 2));
+    const id = groep ? `${naam}${groep}` : naam;
+    blokken.push(prismaBlok(`${id}1`, naam, groep ? "deur" : "korpus", 1, wereld(poly), 0, t), prismaBlok(`${id}2`, naam, groep ? "deur" : "korpus", 1, wereld(poly), Mh - t, Mh));
+    if (groep) deur[groep].push(`${id}1`, `${id}2`);
+  }
+
+  return {
+    ...korpus,
+    template: "d2",
+    karton: voegSamen(delen),
+    blokken,
+    buitenmaat: { lengte: Mx, breedte: Mz, hoogte: Mh },
+    afgeleid: { ...korpus.afgeleid, Kx, Kz, Kh, Mx, Mz, Mh, r, S, PL, PR },
+    meldingen,
+    // H18.1: scharnieren op de achterste verticale ribben; deur L draait naar links, deur R naar rechts
+    scharnieren: [
+      { id: "deurL", blokken: deur.L, punt: [-Mx / 2, 0, zb], as: [0, -1, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 },
+      { id: "deurR", blokken: deur.R, punt: [Mx / 2, 0, zb], as: [0, 1, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 },
+    ],
+    botsing: true,
+  };
+}
+
+export const D2: TemplateInfo = {
+  id: "d2",
+  // H18.1, L1: korpus als O5 (Bi 160, D 125, n 3, Hk 42)
+  invoer: { Bi: 160, D: 125, n: 3, Hk: 42 },
+  afgeleid: [],
+  segmenten: {},
+  presets: [],
+  bereken,
+};

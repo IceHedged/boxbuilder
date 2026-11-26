@@ -10,6 +10,10 @@ import { O5 } from "./o5-ladekast";
 import { CHITSU_A, CHITSU_B, CHITSU_C } from "./chitsu";
 import { BAKKENTOREN } from "./bakkentoren";
 import { D3 } from "./d3-kubus";
+import { D2 } from "./d2-diagonale-deuren";
+import { D4 } from "./d4-vleugelkubus";
+import { D6 } from "./d6-molenwiek";
+import { D7 } from "./d7-middenklep";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -83,7 +87,11 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   chitsuB: CHITSU_B,
   chitsuC: CHITSU_C,
   bakkentoren: BAKKENTOREN,
+  d2: D2,
   d3: D3,
+  d4: D4,
+  d6: D6,
+  d7: D7,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {

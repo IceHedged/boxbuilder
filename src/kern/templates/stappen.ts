@@ -34,7 +34,14 @@ export type StapId =
   | "dekselBouwen"
   // H18: nieuwe templates
   | "kubusBouwen"
-  | "kraagPlaatsen";
+  | "kraagPlaatsen"
+  | "deurenBouwen"
+  | "deurenBekleden"
+  | "schalenBouwen"
+  | "schalenBekleden"
+  | "kokerBouwen"
+  | "kokerBekleden"
+  | "kappenBouwen";
 
 export interface TemplateStap {
   nummer: number;
@@ -69,6 +76,14 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   bakkentoren: ["karton", "helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakBinnen", "bakkenVerlijmen", "helftBinnen", "sluiting", "dekselBouwen", "drogen"],
   // H18.2: bak en deksel → buiten bekleden → scharnier → binnen → kraag
   d3: ["karton", "kubusBouwen", "bakBekleden", "scharnierMaken", "bakBinnen", "kraagPlaatsen", "drogen"],
+  // H18.1: korpus (O5) → deuren → scharnieren → lades
+  d2: ["karton", "kastBouwen", "rompBekleden", "deurenBouwen", "deurenBekleden", "scharnierMaken", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
+  // H18.3: middenbak → schalen → scharnieren → sluiting
+  d4: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schalenBouwen", "schalenBekleden", "scharnierMaken", "sluiting", "drogen"],
+  // H18.4: koker met kruisschot → lades
+  d6: ["karton", "kokerBouwen", "kokerBekleden", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
+  // H18.5: onderbak → kappen en middenklep → scharnier
+  d7: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kappenBouwen", "scharnierMaken", "drogen"],
 };
 
 const CODES: Partial<Record<StapId, string[]>> = {
@@ -88,16 +103,23 @@ const CODES: Partial<Record<StapId, string[]>> = {
   ladeBouwen: ["LB", "LV", "LZ", "LF"],
   ladeBekleden: ["LB", "LV", "LZ", "LF"],
   ladePassen: ["LB", "LV", "LZ", "LF"],
-  sluiting: ["K0", "K4", "P3", "S1", "WK", "WL"],
+  sluiting: ["K0", "K4", "P3", "S1", "WK", "WL", "SD"],
   // H17.5: bakkentoren
   helftBouwen: ["WL", "WK", "DD"],
   helftBekleden: ["WL", "WK", "DD"],
-  scharnierMaken: ["WL", "WK", "BZL", "DZL", "BZR", "DZR"],
+  scharnierMaken: ["WL", "WK", "BZL", "DZL", "BZR", "DZR", "DZ", "SZ", "MK", "B"],
   bakkenVerlijmen: ["A", "B", "C"],
   helftBinnen: ["WL", "WK", "DD"],
   dekselBouwen: ["F", "G", "H"],
   kubusBouwen: ["A", "T", "BV", "DV", "BZL", "BZR", "DZL", "DZR"],
   kraagPlaatsen: ["KV", "KZ"],
+  deurenBouwen: ["DZ", "DV", "DD", "MD"],
+  deurenBekleden: ["DZ", "DV", "DD", "MD"],
+  schalenBouwen: ["SZ", "SD", "SV"],
+  schalenBekleden: ["SZ", "SD", "SV"],
+  kokerBouwen: ["A", "T", "KS", "HW"],
+  kokerBekleden: ["A", "T", "HW"],
+  kappenBouwen: ["KK", "MK", "VK"],
 };
 
 export function templateStappen(r: TemplateResultaat): TemplateStap[] {

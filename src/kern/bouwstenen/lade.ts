@@ -45,3 +45,8 @@ export function bouwLade(l: LadeInvoer): Lade {
     ...(l.tf > 0 ? { front: karton(lengte, hoogte, "in", 1) } : {}),
   };
 }
+
+/** LT1, LT5: lusje van linnen of lint: breedte 6, vrije lengte 25, aan elke kant 15 binnen verlijmd. */
+export const LUSJE = { breedte: 6, vrij: 25, lijm: 15 } as const;
+/** LT3, M2: dikte van het lusje = 2l (dubbel linnen, l = 0,3). */
+export const DIKTE_LUSJE = 0.6;

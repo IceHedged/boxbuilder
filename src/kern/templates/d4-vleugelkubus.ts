@@ -1,0 +1,79 @@
+// H18.3: D4 vleugelkubus. Middenbak + 2 halve schalen; elke schaal = zijwand + halve dak + halve voor- en
+// achterwand; scharnier op de onderste buitenribbe van de zijwand (M5). Sluiting: lint (standaard) of pen met lus.
+import { bouwBak } from "../bouwstenen/bak";
+import { plaat, type Plaat } from "../bouwstenen/karton";
+import { bouwSluiting } from "../bouwstenen/sluiting";
+import { NAAD } from "../deellijn";
+import { waarde, type Ontwerp } from "../ontwerp";
+import { blokTussen, type Blok3D, type Scharnier } from "../ruimte";
+import { afgeleidOf, bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
+import type { TemplateInfo, TemplateResultaat } from "./type";
+
+/** H18.3: schalen open tot 180°. */
+const OPEN = 180;
+/** M5: lint 10 breed, 2 × 150 voor de strik. */
+export const LINT = { breedte: 10, strik: 150 } as const;
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  const { t, p } = dikten(o);
+  const Mx = waarde(o, "Mx");
+  const Mz = waarde(o, "Mz");
+  const Mh = waarde(o, "Mh");
+  const s = afgeleidOf(o, "s", 1);
+  const j = afgeleidOf(o, "j", NAAD);
+  const pen = (o.parameters.sluiting?.waarde ?? 0) === 1;
+  // H18.3: middenbak = bak met Li = Mx − 2t, Wi = Mz − 2t, Hi = Mh − t
+  const bak = bouwBak(Mx - 2 * t, Mz - 2 * t, Mh - t, t, p);
+  const delen: Plaat[] = [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C)];
+  const blokken: Blok3D[] = bakBlokken(bak, t, 0, 0, "bak");
+  // H18.3: zijwand (Mz + 2t) × (Mh + s + t); halve dak (Mx/2 − j/2) × (Mz + 2t); halve wand (Mx/2 − j/2) × (Mh + s)
+  const Hd = Mh + s + t;
+  const X = Mx / 2;
+  const Z = Mz / 2;
+  const scharnieren: Scharnier[] = [];
+  for (const [kant, teken] of [
+    ["L", -1],
+    ["R", 1],
+  ] as const) {
+    const ids = [`SZ${kant}`, `SD${kant}`, `SV${kant}1`, `SV${kant}2`];
+    delen.push(plaat("SZ", Mz + 2 * t, Hd, "overig"), plaat("SD", X - j / 2, Mz + 2 * t, "overig"), plaat("SV", X - j / 2, Mh + s, "overig", 2));
+    const x0 = teken * X;
+    const x1 = teken * (j / 2);
+    blokken.push(
+      blokTussen(ids[0]!, "SZ", "schaal", [x0, 0, -Z - t], [x0 + teken * t, Hd, Z + t]),
+      blokTussen(ids[1]!, "SD", "schaal", [x0, Mh + s, -Z - t], [x1, Hd, Z + t]),
+      blokTussen(ids[2]!, "SV", "schaal", [x0, 0, Z], [x1, Mh + s, Z + t]),
+      blokTussen(ids[3]!, "SV", "schaal", [x0, 0, -Z - t], [x1, Mh + s, -Z]),
+    );
+    // M5: as op de onderste buitenribbe; de schaal kantelt naar buiten
+    scharnieren.push({ id: `schaal${kant}`, blokken: ids, punt: [teken * (X + t), 0, 0], as: [0, 0, -teken], hoek: (OPEN * Math.PI) / 180, volgorde: 1 });
+  }
+  // M5: lint 2 × hoogte dicht + breedte dicht + 2 × 150; of pen met lus op de halve daken (H13)
+  const band = pen ? [] : [{ code: "lint", lengte: 2 * Hd + (Mx + 2 * t) + 2 * LINT.strik, breedte: LINT.breedte, aantal: 1 }];
+  const sluiting = pen ? bouwSluiting({ penAan: "SDR", lusOp: "SDL", rand: Mz + 2 * t, afstand: 12, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;
+  return {
+    template: "d4",
+    karton: voegSamen(delen),
+    bekleding: [],
+    blokken,
+    // H18.3: dicht (Mx + 2t) × (Mz + 2t) × (Mh + s + t)
+    buitenmaat: { lengte: Mx + 2 * t, breedte: Mz + 2 * t, hoogte: Hd },
+    afgeleid: { s },
+    segmenten: {},
+    meldingen: [],
+    scharnieren,
+    botsing: true,
+    band,
+    ...(sluiting ? { sluiting } : {}),
+  };
+}
+
+export const D4: TemplateInfo = {
+  id: "d4",
+  // H18.3: middenbak buiten 94 × 94 × 92
+  invoer: { Mx: 94, Mz: 94, Mh: 92 },
+  afgeleid: [],
+  segmenten: {},
+  presets: [],
+  bereken,
+};

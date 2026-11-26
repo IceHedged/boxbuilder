@@ -3,12 +3,22 @@
 import { karton } from "../bouwstenen/karton";
 import { bouwLade, type Lade } from "../bouwstenen/lade";
 import { waarde, type Ontwerp } from "../ontwerp";
-import { blokTussen, type Blok3D } from "../ruimte";
+import { blokTussen, verschuif, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
 import { binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
 
+/** H18.1: het O5-korpus, ook voor D2 (lades met terugligging r, korpus op hoogte y0). */
+export interface KorpusOpties {
+  r: number;
+  y0: number;
+}
+
 function bereken(o: Ontwerp): TemplateResultaat {
+  return berekenKorpus(o, { r: 0, y0: 0 });
+}
+
+export function berekenKorpus(o: Ontwerp, opties: KorpusOpties): TemplateResultaat {
   const { t, p } = dikten(o);
   const Bi = waarde(o, "Bi");
   const D = waarde(o, "D");
@@ -22,7 +32,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const Z = karton(D, binnen, "overig", 2);
   const P = karton(Bi, D, "overig", n + 1);
   const R = karton(Bi + 2 * t, Z.breedte, "overig", 1);
-  const lades: Lade[] = hoogten.map((h) => bouwLade({ B: Bi, H: h, D, t, p, sl, tf: t, r: 0 }));
+  const lades: Lade[] = hoogten.map((h) => bouwLade({ B: Bi, H: h, D, t, p, sl, tf: t, r: opties.r }));
   const meldingen: TemplateMelding[] = [];
   // H11.6: melding als Hk < 20
   hoogten.forEach((h, i) => {
@@ -45,7 +55,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     if (i < n) {
       const l = lades[i]!;
       const ly = y + (hoogten[i]! - l.hoogte) / 2;
-      const lz1 = z1;
+      const lz1 = z1 - opties.r; // LT3: terugligging r van de front
       const lz0 = lz1 - t - l.diepte;
       const lx = l.lengte / 2;
       blokken.push(
@@ -88,7 +98,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     template: "o5",
     bekleding,
     karton: voegSamen([metCode("Z", Z), metCode("P", P), metCode("R", R), ...lades.flatMap(ladeDelen)]),
-    blokken,
+    blokken: opties.y0 ? verschuif(blokken, [0, opties.y0, 0]) : blokken,
     // H11.6: kast (Bi + 2t) × (D + t) × Z-hoogte
     buitenmaat: { lengte: R.lengte, breedte: D + t, hoogte: Z.breedte },
     afgeleid: {},
