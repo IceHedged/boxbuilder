@@ -36,7 +36,13 @@ export interface Uitslagdeel {
   hoogte: number;
   /** Snijlijn: gesloten veelhoek, met de klok mee. */
   contour: Punt[];
+  /** H6, R2, R3: alleen de eerste omslagvouw; lijnen in elkaars verlengde zijn één lijn. */
   vouwlijnen: Lijn[];
+  /**
+   * H6, R2: de vouw t verder (binnenkant van de bovenrand). Niet op de potloodtekening: het papier vouwt
+   * zelf om de rand van het karton. Alleen de uitslagweergave in de app toont hem.
+   */
+  hulpvouwen: Lijn[];
   /** H3: rand met overmaat; deze lijn is de plaats waar na drogen gelijk gesneden wordt. */
   naDrogenSnijden: Lijn[];
   flappen: Flap[];
@@ -171,20 +177,22 @@ function armOmtrek(arm: Arm, m: Maat, overmaat = 0): Punt[] {
 }
 
 function armVouwen(arm: Arm, m: Maat): Lijn[] {
-  const { Ho, t } = m;
+  const { Ho } = m;
   const lijn = (a: UV, b: UV): Lijn => ({ van: naarXY(arm, a), naar: naarXY(arm, b) });
-  const vouwen =
-    m.omslag === false
-      ? []
-      : [
-          // H2: bovenrib (begin omslag) en binnenvouw (na de dikte t).
-          lijn([0, Ho], [arm.w, Ho]),
-          lijn([t, Ho + t], [arm.w - t, Ho + t]),
-        ];
+  // H2: bovenrib (begin omslag). H6, R2: alleen deze eerste omslagvouw.
+  const vouwen = m.omslag === false ? [] : [lijn([0, Ho], [arm.w, Ho])];
   const eind = Ho - FLAP_ONDER_OMSLAG;
+  // H6, R3: de flapvouw ligt in het verlengde van de bodemrib; voegSamen maakt er één lijn van.
   if (arm.flapLinks) vouwen.push(lijn([0, 0], [0, eind]));
   if (arm.flapRechts) vouwen.push(lijn([arm.w, 0], [arm.w, eind]));
   return vouwen;
+}
+
+/** H2: binnenvouw na de dikte t. H6, R2: alleen in de uitslagweergave. */
+function armHulpvouwen(arm: Arm, m: Maat): Lijn[] {
+  if (m.omslag === false) return [];
+  const { Ho, t } = m;
+  return [{ van: naarXY(arm, [t, Ho + t]), naar: naarXY(arm, [arm.w - t, Ho + t]) }];
 }
 
 function armFlappen(arm: Arm, m: Maat): Flap[] {
@@ -213,9 +221,74 @@ function zonderDubbel(punten: Punt[]): Punt[] {
   return uit;
 }
 
+const kruisproduct = (a: Punt, b: Punt) => a.x * b.y - a.y * b.x;
+const verschil = (a: Punt, b: Punt): Punt => ({ x: b.x - a.x, y: b.y - a.y });
+
+/** H6, R3 (snee met snee): een hoekpunt midden op een rechte snijlijn vervalt. */
+function zonderTussenpunten(punten: Punt[]): Punt[] {
+  let uit = punten;
+  let veranderd = true;
+  while (veranderd && uit.length > 3) {
+    veranderd = false;
+    for (let i = 0; i < uit.length; i++) {
+      const a = uit[(i + uit.length - 1) % uit.length]!;
+      const p = uit[i]!;
+      const b = uit[(i + 1) % uit.length]!;
+      const u = verschil(a, p);
+      const v = verschil(p, b);
+      if (Math.abs(kruisproduct(u, v)) < 1e-9 && u.x * v.x + u.y * v.y > 0) {
+        uit = uit.filter((_, j) => j !== i);
+        veranderd = true;
+        break;
+      }
+    }
+  }
+  return uit;
+}
+
+/**
+ * H6, R3: lijnen in elkaars verlengde die elkaar raken of overlappen, zijn één lijn
+ * (vouw met vouw; bijvoorbeeld bodemrib en flapvouw samen van omslag tot omslag).
+ */
+export function voegSamen(lijnen: Lijn[]): Lijn[] {
+  const uit = lijnen.map((l) => ({ van: { ...l.van }, naar: { ...l.naar } }));
+  let veranderd = true;
+  while (veranderd) {
+    veranderd = false;
+    zoek: for (let i = 0; i < uit.length; i++) {
+      for (let j = i + 1; j < uit.length; j++) {
+        const a = uit[i]!;
+        const b = uit[j]!;
+        const r = verschil(a.van, a.naar);
+        const lengte = Math.hypot(r.x, r.y);
+        if (lengte < 1e-9) continue;
+        // op dezelfde rechte?
+        if (Math.abs(kruisproduct(r, verschil(a.van, b.van))) / lengte > 1e-6) continue;
+        if (Math.abs(kruisproduct(r, verschil(a.van, b.naar))) / lengte > 1e-6) continue;
+        // plaats langs de lijn: 0 = a.van, lengte = a.naar
+        const t = (p: Punt) => ((p.x - a.van.x) * r.x + (p.y - a.van.y) * r.y) / lengte;
+        const punten = [
+          { t: 0, p: a.van },
+          { t: lengte, p: a.naar },
+          { t: t(b.van), p: b.van },
+          { t: t(b.naar), p: b.naar },
+        ].sort((x, y) => x.t - y.t);
+        const bMin = Math.min(t(b.van), t(b.naar));
+        const bMax = Math.max(t(b.van), t(b.naar));
+        if (bMin > lengte + 1e-9 || bMax < -1e-9) continue; // raken elkaar niet
+        uit[i] = { van: punten[0]!.p, naar: punten[3]!.p };
+        uit.splice(j, 1);
+        veranderd = true;
+        break zoek;
+      }
+    }
+  }
+  return uit;
+}
+
 /** Verschuift alles zodat de omhullende rechthoek bij (0, 0) begint; rondt rekenruis weg. */
 function normaliseer(
-  basis: Omit<Uitslagdeel, "breedte" | "hoogte">,
+  basis: Omit<Uitslagdeel, "breedte" | "hoogte" | "hulpvouwen"> & { hulpvouwen?: Lijn[] },
 ): Uitslagdeel {
   const xs = basis.contour.map((p) => p.x);
   const ys = basis.contour.map((p) => p.y);
@@ -225,8 +298,9 @@ function normaliseer(
   const l = (q: Lijn): Lijn => ({ van: p(q.van), naar: p(q.naar) });
   return {
     ...basis,
-    contour: basis.contour.map(p),
-    vouwlijnen: basis.vouwlijnen.map(l),
+    contour: zonderTussenpunten(basis.contour.map(p)),
+    vouwlijnen: voegSamen(basis.vouwlijnen.map(l)),
+    hulpvouwen: (basis.hulpvouwen ?? []).map(l),
     naDrogenSnijden: basis.naDrogenSnijden.map(l),
     flappen: basis.flappen.map((f) => ({ naad: f.naad, vorm: f.vorm.map(p) })),
     breedte: schoon(Math.max(...xs) - dx),
@@ -261,6 +335,7 @@ export function bouwKruis(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagd
       ...hoeken.map((van, i) => ({ van, naar: hoeken[(i + 1) % 4]! })),
       ...armen.flatMap((a) => armVouwen(a, m)),
     ],
+    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
     naDrogenSnijden: [],
     flappen: armen.flatMap((a) => armFlappen(a, m)),
     // H5, A11: kruis evenwijdig aan de hoogte van de lange armen (B).
@@ -290,6 +365,7 @@ export function bouwBand(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagde
       { van: { x: A + Lo, y: A }, naar: { x: A + Lo, y: A + Wo } },
       ...armen.flatMap((a) => armVouwen(a, m)),
     ],
+    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
     naDrogenSnijden: [],
     flappen: armen.flatMap((a) => armFlappen(a, m)),
     // H5, A11: band evenwijdig aan de hoogte van de korte armen.
@@ -311,6 +387,7 @@ export function bouwBand(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagde
       methode: "band",
       contour: zonderDubbel(armOmtrek(arm, m, OVERMAAT)),
       vouwlijnen: armVouwen(arm, m),
+      hulpvouwen: armHulpvouwen(arm, m),
       // H2, H3: rand precies op de bovenrib; overmaat, na drogen gelijk snijden.
       naDrogenSnijden: [{ van: naarXY(arm, [Lo, 0]), naar: naarXY(arm, [0, 0]) }],
       flappen: armFlappen(arm, m),
@@ -447,10 +524,9 @@ export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
       { x: x0, y: buiten },
     );
   }
-  const vouwlijnen: Lijn[] = [
-    { van: { x: x0, y: buiten }, naar: { x: x1, y: buiten } },
-    { van: { x: x0, y: buiten + t }, naar: { x: x1, y: buiten + t } },
-  ];
+  // H6, R2: alleen de eerste vouw op de bovenrand van de kraag; de vouw t verder alleen in de uitslagweergave.
+  const vouwlijnen: Lijn[] = [{ van: { x: x0, y: buiten }, naar: { x: x1, y: buiten } }];
+  const hulpvouwen: Lijn[] = [{ van: { x: x0, y: buiten + t }, naar: { x: x1, y: buiten + t } }];
   if (flap > 0) {
     vouwlijnen.push(
       { van: { x: x0, y: buiten }, naar: { x: x0, y: buiten + zone } },
@@ -463,6 +539,7 @@ export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
     methode: "rechthoek",
     contour: zonderDubbel(contour),
     vouwlijnen,
+    hulpvouwen,
     naDrogenSnijden: [],
     flappen: [],
     looprichting: "y",
@@ -509,8 +586,10 @@ export function bouwBinnenbodemPapier(maten: Maten): Uitslagdeel {
     laag: "binnenbodem",
     methode: "rechthoek",
     contour,
-    // vouw op de plaatrand (bovenkant) en op de onderkant van de plaat (t verder)
-    vouwlijnen: [...rand(m), ...rand(onder)],
+    // vouw op de plaatrand (bovenkant); H6, R2: de vouw op de onderkant van de plaat (t verder)
+    // alleen in de uitslagweergave
+    vouwlijnen: rand(m),
+    hulpvouwen: rand(onder),
     naDrogenSnijden: [],
     flappen: [],
     looprichting: null,

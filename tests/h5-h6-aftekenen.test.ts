@@ -36,8 +36,9 @@ describe("H4 kraagpapier", () => {
     expect(D.contour).toContainEqual({ x: 3, y: 100.5 });
   });
 
-  it("vouwlijnen op de bovenrand van de kraag (20 en 20 + t)", () => {
-    expect(E.vouwlijnen.map((l) => l.van.y)).toEqual([20, 22]);
+  it("vouwlijn op de bovenrand van de kraag (20); H6, R2: de vouw op 20 + t alleen in de uitslagweergave", () => {
+    expect(E.vouwlijnen.map((l) => l.van.y)).toEqual([20]);
+    expect(E.hulpvouwen.map((l) => l.van.y)).toEqual([22]);
   });
 
   it("buitenzijde minstens u + 5 (u = 25 → 30)", () => {
@@ -53,7 +54,9 @@ describe("H4 binnenbodempapier", () => {
     expect([b.breedte, b.hoogte]).toEqual([131, 91]);
     expect(b.contour[0]).toEqual({ x: 16, y: 0 });
     expect(b.contour[7]).toEqual({ x: 0, y: 16 });
-    expect(b.vouwlijnen).toHaveLength(8);
+    // H6, R2: vouw op de plaatrand; die op de onderkant van de plaat (t verder) alleen in de uitslagweergave
+    expect(b.vouwlijnen).toHaveLength(4);
+    expect(b.hulpvouwen).toHaveLength(4);
   });
 
   it("papier: alleen een rechthoek 111 × 71", () => {

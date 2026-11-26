@@ -189,8 +189,8 @@ describe("H4 binnenbekleding deksel", () => {
   });
 
   it("geen omslag: alleen vouwlijnen rond de plaat en aan de flappen", () => {
-    // 4 ribben van de plaat + 4 flapvouwen
-    expect(b.vouwlijnen).toHaveLength(8);
+    // H6, R3: 4 ribben van de plaat; de flapvouwen liggen in het verlengde van de ribben en tellen mee
+    expect(b.vouwlijnen).toHaveLength(4);
     // arm eindigt recht op 10 hoog (8 + 2 overlap): achterarm bij y = 0, linkerarm bij x = 0
     expect(heeftPunt(b, 10, 0)).toBe(true);
     expect(heeftPunt(b, 122.5, 0)).toBe(true);
@@ -243,6 +243,51 @@ describe("vorm van de uitslagen", () => {
   it("H5, A11 looprichting: kruis en strook langs y, band langs x", () => {
     expect(u.buitenBak.kruis.looprichting).toBe("y");
     expect(u.buitenBak.band.map((d) => d.looprichting)).toEqual(["x", "y", "y"]);
+  });
+
+  it("H6, R2, R3: kruis heeft 8 vouwlijnen (4 ribben met flapvouw, 4 eerste omslagvouwen)", () => {
+    expect(u.buitenBak.kruis.vouwlijnen).toHaveLength(8);
+    expect(u.buitenDeksel.kruis.vouwlijnen).toHaveLength(8);
+    // de vouw t verder staat alleen in de uitslagweergave
+    expect(u.buitenBak.kruis.hulpvouwen).toHaveLength(4);
+  });
+
+  it("H6, R3: bodemrib en flapvouw zijn één lijn van omslag tot omslag", () => {
+    const k = bouwKruis("buiten-bak", 116, 76, { Ho: 68, t: 2, o: 10, f: 12 });
+    // rib op x = 80: van 1 mm onder de bovenste omslagvouw (y 12 + 1) tot 1 mm boven de onderste (y 224 − 1)
+    const rib = k.vouwlijnen.filter((l) => l.van.x === 80 && l.naar.x === 80);
+    expect(rib).toHaveLength(1);
+    expect([rib[0]!.van.y, rib[0]!.naar.y].sort((a, b) => a - b)).toEqual([13, 223]);
+  });
+
+  it("H6, R2: geen twee evenwijdige vouwlijnen op t afstand", () => {
+    const t = 2;
+    for (const deel of alleDelen) {
+      const lijnen = deel.vouwlijnen;
+      for (const a of lijnen) {
+        for (const b of lijnen) {
+          if (a === b) continue;
+          const horizontaal = (l: typeof a) => l.van.y === l.naar.y;
+          if (horizontaal(a) && horizontaal(b)) expect(Math.abs(Math.abs(a.van.y - b.van.y) - t) > 1e-9, deel.naam).toBe(true);
+          if (!horizontaal(a) && !horizontaal(b) && a.van.x === a.naar.x && b.van.x === b.naar.x) {
+            expect(Math.abs(Math.abs(a.van.x - b.van.x) - t) > 1e-9, deel.naam).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("H6, R3: geen hoekpunt midden op een rechte snijlijn", () => {
+    for (const deel of alleDelen) {
+      const c = deel.contour;
+      for (let i = 0; i < c.length; i++) {
+        const a = c[(i + c.length - 1) % c.length]!;
+        const p = c[i]!;
+        const b = c[(i + 1) % c.length]!;
+        const kruis = (p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x);
+        expect(Math.abs(kruis) > 1e-9, `${deel.naam} punt ${i}`).toBe(true);
+      }
+    }
   });
 
   it("stroken: na-drogen-snijden-lijn op de rib, overmaat erbuiten", () => {

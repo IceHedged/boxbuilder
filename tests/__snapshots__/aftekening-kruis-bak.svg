@@ -40,21 +40,13 @@
 <path d="M62.847 76.847 L61.506 75.506 L61.506 46.914 L62.847 46.914 L62.847 46.468 L63.74 45.574 L63.74 42 L113.777 42 L113.777 45.574 L114.67 46.468 L114.67 46.914 L116.01 46.914 L116.01 75.506 L114.67 76.847 L145.049 76.847 L145.943 77.74 L149.517 77.74 L149.517 109.906 L145.943 109.906 L145.049 110.8 L114.67 110.8 L116.01 112.14 L116.01 140.732 L114.67 140.732 L114.67 141.179 L113.777 142.073 L113.777 145.647 L63.74 145.647 L63.74 142.073 L62.847 141.179 L62.847 140.732 L61.506 140.732 L61.506 112.14 L62.847 110.8 L32.468 110.8 L31.574 109.906 L28 109.906 L28 77.74 L31.574 77.74 L32.468 76.847 Z" fill="white"/>
 <path d="M62.847 76.847 L61.506 75.506 L61.506 46.914 L62.847 46.914 L62.847 46.468 L63.74 45.574 L63.74 42 L113.777 42 L113.777 45.574 L114.67 46.468 L114.67 46.914 L116.01 46.914 L116.01 75.506 L114.67 76.847 L145.049 76.847 L145.943 77.74 L149.517 77.74 L149.517 109.906 L145.943 109.906 L145.049 110.8 L114.67 110.8 L116.01 112.14 L116.01 140.732 L114.67 140.732 L114.67 141.179 L113.777 142.073 L113.777 145.647 L63.74 145.647 L63.74 142.073 L62.847 141.179 L62.847 140.732 L61.506 140.732 L61.506 112.14 L62.847 110.8 L32.468 110.8 L31.574 109.906 L28 109.906 L28 77.74 L31.574 77.74 L32.468 76.847 Z" fill="#7fb3d5" fill-opacity="0.35"/>
 <path d="M62.847 76.847 L114.67 76.847" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M114.67 76.847 L114.67 110.8" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M114.67 46.914 L114.67 140.732" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M114.67 110.8 L62.847 110.8" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M62.847 110.8 L62.847 76.847" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M62.847 140.732 L62.847 46.914" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M62.847 46.468 L114.67 46.468" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M63.74 45.574 L113.777 45.574" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M62.847 76.847 L62.847 46.914" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M114.67 76.847 L114.67 46.914" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M145.049 76.847 L145.049 110.8" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M145.943 77.74 L145.943 109.906" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M114.67 141.179 L62.847 141.179" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M113.777 142.073 L63.74 142.073" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M114.67 110.8 L114.67 140.732" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M62.847 110.8 L62.847 140.732" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M32.468 110.8 L32.468 76.847" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M31.574 109.906 L31.574 77.74" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
 <path d="M62.847 76.847 L61.506 75.506 L61.506 46.914 L62.847 46.914 L62.847 46.468 L63.74 45.574 L63.74 42 L113.777 42 L113.777 45.574 L114.67 46.468 L114.67 46.914 L116.01 46.914 L116.01 75.506 L114.67 76.847 L145.049 76.847 L145.943 77.74 L149.517 77.74 L149.517 109.906 L145.943 109.906 L145.049 110.8 L114.67 110.8 L116.01 112.14 L116.01 140.732 L114.67 140.732 L114.67 141.179 L113.777 142.073 L113.777 145.647 L63.74 145.647 L63.74 142.073 L62.847 141.179 L62.847 140.732 L61.506 140.732 L61.506 112.14 L62.847 110.8 L32.468 110.8 L31.574 109.906 L28 109.906 L28 77.74 L31.574 77.74 L32.468 76.847 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
 <rect x="28" y="42" width="172" height="109.455" fill="none" stroke="#111" stroke-width="0.9"/>
 <text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>

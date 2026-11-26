@@ -38,7 +38,8 @@ export function tekenUitslag(deel: Uitslagdeel, titel: string): string {
     { x: deel.breedte, y: deel.hoogte },
     { x: 0, y: deel.hoogte },
   ];
-  const vouwen = deel.vouwlijnen.map(lijn).join(" ");
+  // H6: de uitslagweergave toont alle lijnen, ook de vouw t verder (R2 geldt alleen voor de potloodtekening).
+  const vouwen = [...deel.vouwlijnen, ...deel.hulpvouwen].map(lijn).join(" ");
   const naDrogen = deel.naDrogenSnijden.map(lijn).join(" ");
 
   const regels = [

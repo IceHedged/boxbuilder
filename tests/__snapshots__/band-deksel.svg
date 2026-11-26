@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="182.5mm" height="98.5mm" viewBox="-5 -5 182.5 98.5">
 <title>Band – buiten deksel</title>
-<path d="M0 0 L172.5 0 L172.5 88.5 L0 88.5 Z M144.5 0 L162.5 0 L164.5 2 L172.5 2 L172.5 74.5 L164.5 74.5 L162.5 76.5 L161.5 76.5 L161.5 88.5 L156.5 88.5 L144.5 76.5 L28 76.5 L16 88.5 L11 88.5 L11 76.5 L10 76.5 L8 74.5 L0 74.5 L0 2 L8 2 L10 0 L28 0 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
-<path d="M28 0 L28 76.5 M144.5 0 L144.5 76.5 M162.5 0 L162.5 76.5 M164.5 2 L164.5 74.5 M144.5 76.5 L161.5 76.5 M10 76.5 L10 0 M8 74.5 L8 2 M28 76.5 L11 76.5" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M144.5 0 L162.5 0 L164.5 2 L172.5 2 L172.5 74.5 L164.5 74.5 L162.5 76.5 L161.5 76.5 L161.5 88.5 L156.5 88.5 L144.5 76.5 L28 76.5 L16 88.5 L11 88.5 L11 76.5 L10 76.5 L8 74.5 L0 74.5 L0 2 L8 2 L10 0 L28 0 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<path d="M0 0 L172.5 0 L172.5 88.5 L0 88.5 Z M162.5 0 L164.5 2 L172.5 2 L172.5 74.5 L164.5 74.5 L162.5 76.5 L161.5 76.5 L161.5 88.5 L156.5 88.5 L144.5 76.5 L28 76.5 L16 88.5 L11 88.5 L11 76.5 L10 76.5 L8 74.5 L0 74.5 L0 2 L8 2 L10 0 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M28 0 L28 76.5 M144.5 0 L144.5 76.5 M162.5 0 L162.5 76.5 M144.5 76.5 L161.5 76.5 M10 76.5 L10 0 M28 76.5 L11 76.5 M164.5 2 L164.5 74.5 M8 74.5 L8 2" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M162.5 0 L164.5 2 L172.5 2 L172.5 74.5 L164.5 74.5 L162.5 76.5 L161.5 76.5 L161.5 88.5 L156.5 88.5 L144.5 76.5 L28 76.5 L16 88.5 L11 88.5 L11 76.5 L10 76.5 L8 74.5 L0 74.5 L0 2 L8 2 L10 0 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
 <text x="86.25" y="44.25" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">Band – buiten deksel</text>
 </svg>
