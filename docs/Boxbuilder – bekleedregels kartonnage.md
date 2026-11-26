@@ -248,7 +248,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 **Indeling op vel (nesting):**
 
 - Invoer: vellen van de gebruiker (maat, papiersoort, looprichting).
-- Tussenruimte standaard 2 mm; bij krap 1 mm. Rechte randen van twee delen mogen één gedeelde snee zijn.
+- Tussenruimte standaard 2 mm; bij krap 1 mm. Rechte randen van twee delen zijn één gedeelde snee, zonder tussenruimte (H6, R6): alleen bij rechte randen, en alleen waar beide delen de rand op dezelfde x of y hebben.
 - **Looprichting** evenwijdig aan de verticale ribben (de hoogte van de wand):
   - strook: evenwijdig aan de korte zijde;
   - kruis: evenwijdig aan de hoogte van de lange armen (B);
@@ -267,21 +267,27 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 | --- | --- |
 | Snijlijn | dik, accentkleur |
 | Vouwlijn / hulplijn | dun gestippeld grijs |
-| Wegknippen / afval | rood vlak, lage dekking |
+| Wegknippen / afval | rood vlak, lage dekking (alleen in de uitslagweergave; niet op de aftekentekening, R7) |
 | Na drogen snijden | rode stippellijn |
 | Grijsbord | grijs |
 | Papiersoort 1, 2, … | eigen kleur per soort, legenda bovenaan |
 | Linnen | donkergrijs/blauw |
 | Maat na meten | icoon "meet na" + formule in één regel |
 
-**Per uitslag (aftekentekening):**
+**Per uitslag (aftekentekening, de potloodtekening in de PDF):** zo weinig mogelijk lijnen en maten; minimaal gaat vóór volledig (update 0.1.1).
 
-- Velranden dik getekend, met "vanaf linkerrand" en "vanaf bovenrand".
-- Liniaal boven (x) en links (y) met alleen de coördinaten die getekend moeten worden; labels draaien als ze dichter dan 4 mm bij elkaar staan.
-- Lengte van elk snijsegment vet bij het segment.
-- Details kleiner dan 5 mm in een inzet, 7–8× vergroot, met "recht" en "a × b schuin".
-- Controleblok met totaalmaten.
-- Tekst minimaal: alleen maten, namen van delen (A, B, S1…) en één regel per detail.
+| # | Regel |
+| --- | --- |
+| R1 | **Raster.** Per deel alleen lijnen die over het hele deel lopen: buitenranden van de armen (snijlijn), ribben van bodem of bovenkant (vouwlijn), eerste omslagvouw. De liniaal boven (x) en links (y) toont alleen deze waarden; labels draaien als ze dichter dan 4 mm bij elkaar staan. |
+| R2 | **Omslag: alleen de eerste vouwlijn.** De vouw t verder (binnenkant van de bovenrand) teken je niet; het papier vouwt zelf om de rand van het karton. Dit geldt ook voor binnenbodem en kraagpapier. De maat van de omslag blijft volgens H2 (Ho + t + o). |
+| R3 | **Samenvoegen.** Lijnen in elkaars verlengde zijn één lijn: vouw met vouw, snee met snee, ook over twee delen. Bijvoorbeeld: bodemrib en flapvouw zijn samen één vouwlijn van omslag tot omslag. |
+| R4 | **Maten op de hoofdtekening:** alleen de lengte van lange snijlijnen (20 mm of langer). Korte stukken krijgen hun maat in een inzet. |
+| R5 | **Inzetten.** Elke vorm die niet op het raster ligt, staat in een inzet, 7–8× vergroot, met "recht" en "a × b schuin". De inzet begint op een rasterpunt en noemt dat punt ("x 80, y 16"). Elk type één keer, met één regel: "andere hoeken: gespiegeld" of "4×". Geen nummers of rondjes op de hoofdtekening. |
+| R6 | **Gedeelde snee.** Twee delen met een rechte buitenrand komen tegen elkaar, zonder tussenruimte. De gedeelde rand is één snijlijn met één liniaalwaarde. Het controleblok noemt hem: "x 154 is één snee". Bij randen die niet recht zijn, blijft de tussenruimte 2 (krap 1). |
+| R7 | **Geen opvulling over het vel.** Geen afvalvlak en geen rasterlijnen over het hele vel. Wel: velrand dik (met "vanaf linkerrand" en "vanaf bovenrand"), delen in een lichte kleur, vouwlijnen gestippeld, snijlijnen dik. |
+| R8 | **Controleblok** blijft: totaalmaten en plaats per deel, plus de gedeelde sneden. |
+
+Tekst minimaal: alleen maten, namen van delen (A, B, S1…) en één regel per inzet. De uitslagweergave in de app (scherm "Uitslagen") mag alle lijnen blijven tonen; R1–R8 gelden voor de potloodtekening in de PDF.
 
 **Per bouwstap (3D):**
 
@@ -554,3 +560,10 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | – | Omslag in het deksel = de helft van de binnenhoogte: o = (hd − t) / 2. Vervangt A12 (o ≤ binnenhoogte − 1). | H3, H4 |
 | – | Binnenbekleding deksel = kruis: plaat + armen (hd − t) / 2 + 2 mm overlap over de omslagrand; lange armen met zijflap. | H4 |
+
+**26 nov 2026 – update 0.1.1: eenvoudige potloodtekening** (zie "Boxbuilder – update 0.1.1 potloodtekening"):
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| R1–R8 | Aftekentekening minimaal: raster per deel, alleen de eerste omslagvouw, lijnen in elkaars verlengde samengevoegd, maten alleen bij snijlijnen ≥ 20 mm, inzetten per type vanaf een rasterpunt, gedeelde snee bij rechte randen, geen afvalvlak en geen rasterlijnen. Vervangt "Per uitslag (aftekentekening)". | H6 |
+| – | Rechte randen van twee delen: gedeelde snee zonder tussenruimte (R6). | H5 |
