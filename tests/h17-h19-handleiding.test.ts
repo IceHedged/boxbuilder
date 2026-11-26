@@ -28,7 +28,7 @@ describe("H15.4: elk vlak in precies één stap", () => {
 
 describe("H17.5: bouwvolgorde bakkentoren", () => {
   it("helft A en B → buiten bekleden → scharnier → bakken → verlijmen per laag → binnen → sluiting (D1) of deksel (D5)", () => {
-    const ids = templateStappen(berekenTemplate(nieuwOntwerpVan("bakkentoren", "nl"))).map((s) => s.id);
+    const ids: string[] = templateStappen(berekenTemplate(nieuwOntwerpVan("bakkentoren", "nl"))).map((s) => s.id);
     const volgorde = ["helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakkenVerlijmen", "helftBinnen", "sluiting"];
     expect(volgorde.map((s) => ids.indexOf(s))).toEqual([...volgorde.map((s) => ids.indexOf(s))].sort((a, b) => a - b));
     expect(ids).not.toContain("dekselBouwen");
