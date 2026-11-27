@@ -1,7 +1,7 @@
 // H11.6, plan 0.2 T3: templates O1 vakkenbak en O2 scharnierdoos, met presets.
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 
 const stuk = (r: ReturnType<typeof berekenTemplate>, code: string) =>
   r.karton.filter((d) => d.code === code).map((d) => [d.lengte, d.breedte, d.aantal]);

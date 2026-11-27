@@ -1,13 +1,13 @@
 // X9 (plan 0.4), H19.4 BK4, K8: bekleding van de nieuwe templates met polygonen, omslag 10 om open randen
 // en de uitslag van de halve cirkel (D7). Snapshots: D1 helft A buiten, D3 bak voorwand, D7 kap.
 import { describe, expect, it } from "vitest";
-import { polygoonUitslag, rechthoekDeel } from "../src/kern/bekleding/schuin";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { uitslagenPerVlak } from "../src/kern/bekleding/uitslagen";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import type { TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { tekenUitslag } from "../src/teken/uitslag";
+import { polygoonUitslag, rechthoekDeel } from "../src/boxbuilder/kern/bekleding/schuin";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { tekenUitslag } from "../src/boxbuilder/teken/uitslag";
 
 function uitslagen(id: TemplateId, preset?: string) {
   const o = nieuwOntwerpVan(id, "nl", preset);

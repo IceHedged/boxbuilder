@@ -1,9 +1,9 @@
 // H5 aftekenen en H6 aftekentekening; H4 kraag- en binnenbodempapier; H1.1 hele millimeters.
 import { describe, expect, it } from "vitest";
-import { aftekeningen, maakAftekening } from "../src/kern/aftekenen";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier, berekenPapiersoort, type LaagId } from "../src/kern/papier";
-import { bouwBinnenbodemPapier, bouwKraagpapier } from "../src/kern/uitslag";
+import { aftekeningen, maakAftekening } from "../src/boxbuilder/kern/aftekenen";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier, berekenPapiersoort, type LaagId } from "../src/boxbuilder/kern/papier";
+import { bouwBinnenbodemPapier, bouwKraagpapier } from "../src/boxbuilder/kern/uitslag";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const maten = berekenMaten(voorbeeldOntwerp());

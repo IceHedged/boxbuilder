@@ -1,12 +1,12 @@
 // H6, R1–R8 (update 0.1.1): de potloodtekening is minimaal. Referentie: de originele tekening
 // "Potloodlijnen voor kruis P1", waarmee het doosje echt gebouwd is.
 import { describe, expect, test } from "vitest";
-import { aftekeningen, maakAftekening } from "../src/kern/aftekenen";
-import { deelIn, type Randen } from "../src/kern/indeling";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier } from "../src/kern/papier";
-import { berekenUitslagen, bouwBinnenbodemPapier, bouwKruis } from "../src/kern/uitslag";
-import { opmaakAftekening, tekenAftekening } from "../src/teken/aftekentekening";
+import { aftekeningen, maakAftekening } from "../src/boxbuilder/kern/aftekenen";
+import { deelIn, type Randen } from "../src/boxbuilder/kern/indeling";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { berekenUitslagen, bouwBinnenbodemPapier, bouwKruis } from "../src/boxbuilder/kern/uitslag";
+import { opmaakAftekening, tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const teksten = { getal: (n: number) => String(Math.round(n * 100) / 100).replace(".", ","), recht: "recht", schuin: "schuin" };

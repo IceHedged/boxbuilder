@@ -1,0 +1,169 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { Weergave } from "../drie-d/weergave";
+  import type { Blok3D } from "../drie-d/blokken";
+  import type { Beweging, ScharnierWeergave, Zijdekleuren } from "../drie-d/weergave";
+  import type { Zijde6 } from "../kern/bekleding/vlakken";
+  import type { SleepAs } from "../kern/ruimte";
+  import { t } from "../../i18n/taal.svelte";
+
+  let {
+    blokken,
+    kleuren = {},
+    dekselOpen,
+    bovenaanzicht = false,
+    kader = "",
+    beweging,
+    open = 0,
+    ladeStand = {},
+    onkies,
+    onsleep,
+    vrij = false,
+    selectie = null,
+    onvlak,
+    onverplaats,
+    zijden,
+    penseel = false,
+    onzweef,
+    rood = [],
+    scharnierWeergave,
+    vasteHoek = null,
+    onsluiting,
+    onsluitingauto,
+  }: {
+    blokken: Blok3D[];
+    kleuren?: Record<string, string>;
+    dekselOpen: boolean;
+    bovenaanzicht?: boolean;
+    /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
+    kader?: string;
+    /** Hoofdstuk 9: scharnieren en lades, de schuif "open – dicht" en de stand van elke lade. */
+    beweging?: Beweging;
+    open?: number;
+    ladeStand?: Record<string, number>;
+    onkies?: (b: Blok3D, zijde?: number) => void;
+    onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
+    /** H8: vrij boetseren, gekozen deel en de handelingen. */
+    vrij?: boolean;
+    selectie?: string | null;
+    onvlak?: (id: string, vlak: string, as: "x" | "y" | "z", deltaMm: number, klaar: boolean) => void;
+    onverplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
+    /** H16.4, punt 5: kleur per blokzijde; punt 4: penseel en hover. */
+    zijden?: Zijdekleuren;
+    penseel?: boolean;
+    onzweef?: (b: Blok3D | null, zijde: number | null) => void;
+    /** KB3: onderdelen die bij de huidige stand botsen (rood). */
+    rood?: string[];
+    /** H21, SZ1–SZ4: weergave "Scharnieren". */
+    scharnierWeergave?: ScharnierWeergave;
+    /** SZ5: "Half open" (graden) of null. */
+    vasteHoek?: number | null;
+    /** SG3–SG6: pen, lus of lusje verslepen; dubbelklik = automatisch. */
+    onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
+    onsluitingauto?: (s: SleepAs) => void;
+  } = $props();
+
+  let houder: HTMLDivElement;
+  let weergave = $state<Weergave | null>(null);
+
+  let geen3d = $state(false);
+
+  onMount(() => {
+    let w: Weergave;
+    try {
+      w = new Weergave(houder);
+    } catch {
+      // Geen WebGL (bijv. zonder grafische kaart): de rest van de app werkt gewoon.
+      geen3d = true;
+      return;
+    }
+    weergave = w;
+    // rooktest (H16.4): schermpunt van een blokzijde, voor een klik met het penseel
+    (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
+    // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
+    (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
+    return () => w.vernietig();
+  });
+
+  // Li wijzigen → model wijzigt direct (bouwplan M3).
+  $effect(() => {
+    weergave?.toon(blokken, kleuren, beweging, zijden, scharnierWeergave);
+    if (weergave) houder.dataset.kleuren = weergave.kleurenInBeeld().join(" ");
+  });
+
+  $effect(() => {
+    weergave?.zetDeksel(dekselOpen);
+  });
+
+  $effect(() => {
+    weergave?.zetRood(rood);
+    houder.dataset.rood = rood.join(" ");
+  });
+
+  $effect(() => {
+    weergave?.zetBovenaanzicht(bovenaanzicht);
+  });
+
+  $effect(() => {
+    weergave?.zetOpen(open);
+  });
+
+  $effect(() => {
+    weergave?.zetVasteHoek(vasteHoek);
+    if (houder) houder.dataset.halfOpen = vasteHoek === null ? "" : String(vasteHoek);
+  });
+
+  $effect(() => {
+    weergave?.zetVrij(vrij, selectie);
+  });
+
+  $effect(() => {
+    weergave?.zetPenseel(penseel);
+  });
+
+  $effect(() => {
+    for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
+  });
+
+  let vorigKader = "";
+  $effect(() => {
+    if (!weergave || kader === vorigKader) return;
+    const eerste = vorigKader === "";
+    vorigKader = kader;
+    if (!eerste) weergave.herkader();
+  });
+
+  $effect(() => {
+    if (!weergave) return;
+    weergave.onKies = onkies;
+    weergave.onSleep = onsleep;
+    weergave.onVlak = onvlak;
+    weergave.onVerplaats = onverplaats;
+    weergave.onZweef = onzweef;
+    weergave.onSluiting = onsluiting;
+    weergave.onSluitingAuto = onsluitingauto;
+  });
+</script>
+
+<div class="weergave" bind:this={houder} data-testid="weergave3d">
+  {#if geen3d}<p class="geen3d">{t("drie-d.geen")}</p>{/if}
+</div>
+
+<style>
+  .geen3d {
+    padding: 2rem;
+    color: #777;
+    text-align: center;
+  }
+  .weergave {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .weergave :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

@@ -1,8 +1,8 @@
 // H16.4, punt 2–4: toewijzen per vlak, sjablonen (één klik) (W6, kern).
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor, pasSjabloonToe, sjablonenVoor, wijsToe } from "../src/kern/bekleding/toewijzing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { nieuwOntwerpVan } from "../src/kern/templates";
+import { alleVlakken, laagVoor, pasSjabloonToe, sjablonenVoor, wijsToe } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const papierVan = (o: Ontwerp, vlak: string) => o.papiersoorten!.find((p) => p.id === laagVoor(o, vlak)?.papier);
 // N34 (plan 0.6.1): de linnen stroken van een kast in sierpapier (kast.scharnieren) blijven linnen; die tellen hier niet

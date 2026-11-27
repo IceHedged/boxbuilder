@@ -1,12 +1,12 @@
 // X1 (plan 0.4), H19.1: polygoonplaten. Een gedeelde plaat is een polygoon (Plaat.vorm); stuklijst met de
 // omvattende rechthoek en de vorm; grijsbordindeling met de omvattende rechthoek (M11); 3D-prisma.
 import { describe, expect, it } from "vitest";
-import { polygoonPlaat, vormNaam } from "../src/kern/bouwstenen/karton";
-import { kartonAftekeningen } from "../src/kern/kartonindeling";
-import { prismaBlok } from "../src/kern/ruimte";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import { nieuwOntwerpVan } from "../src/kern/templates";
-import type { TemplateResultaat } from "../src/kern/templates/type";
+import { polygoonPlaat, vormNaam } from "../src/boxbuilder/kern/bouwstenen/karton";
+import { kartonAftekeningen } from "../src/boxbuilder/kern/kartonindeling";
+import { prismaBlok } from "../src/boxbuilder/kern/ruimte";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 
 const driehoek = polygoonPlaat("BD", [[0, 0], [120, 0], [0, 120]], "in", 2);
 

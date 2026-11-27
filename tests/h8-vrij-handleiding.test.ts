@@ -1,14 +1,14 @@
 // H8.7 (plan 0.6.1, W8, N31): vrij boetseren naar handleiding (VB1–VB6), met het bestand uit exports_0.6.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { leesOntwerp } from "../src/kern/bestand";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import { berekenTemplate } from "../src/kern/templates";
-import { blokkenMetLog } from "../src/kern/vrij/log";
-import { effectiefOntwerp, effectiefResultaat, pasOnderdelenToe, pasToe, vertaalOntwerp, zoalsIn3D } from "../src/kern/vrij/vertaal";
-import { maakHandleidingVan } from "../src/pdf/handleiding";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { blokkenMetLog } from "../src/boxbuilder/kern/vrij/log";
+import { effectiefOntwerp, effectiefResultaat, pasOnderdelenToe, pasToe, vertaalOntwerp, zoalsIn3D } from "../src/boxbuilder/kern/vrij/vertaal";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
 function bestand(): Ontwerp {
   const r = leesOntwerp(readFileSync("tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder", "utf8"));

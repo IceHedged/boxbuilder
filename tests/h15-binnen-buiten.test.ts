@@ -1,11 +1,11 @@
 // H15.7 (plan 0.6.1, W2, N25): binnen en buiten per exemplaar (BZ1–BZ6).
 import { describe, expect, it } from "vitest";
-import { blokzijden, type Bekledingsvlak, type Zijde6 } from "../src/kern/bekleding/vlakken";
-import { onderdelenVan } from "../src/kern/onderdelen";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { omhulling, type Blok3D } from "../src/kern/ruimte";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
-import type { TemplateResultaat } from "../src/kern/templates/type";
+import { blokzijden, type Bekledingsvlak, type Zijde6 } from "../src/boxbuilder/kern/bekleding/vlakken";
+import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { omhulling, type Blok3D } from "../src/boxbuilder/kern/ruimte";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 const zijdenVan = (r: TemplateResultaat, vlak: string, blok: string): Zijde6[] => {

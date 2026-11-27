@@ -1,9 +1,9 @@
 // X2 (plan 0.4), H17.6: botsingscontrole KB1–KB4 met de geometrie van DL-a, DL-b, DL-d, BT-a en BT-f
 // (handgemaakt uit de formules van H17–H19; de templates zelf testen dit opnieuw in X3 en X7).
 import { describe, expect, it } from "vitest";
-import { botstNu, controleerBotsing, overlap } from "../src/kern/botsing";
-import { knip, rechthoekPoly, type P2 } from "../src/kern/polygoon";
-import { blokTussen, prismaBlok, type Blok3D, type Scharnier } from "../src/kern/ruimte";
+import { botstNu, controleerBotsing, overlap } from "../src/boxbuilder/kern/botsing";
+import { knip, rechthoekPoly, type P2 } from "../src/boxbuilder/kern/polygoon";
+import { blokTussen, prismaBlok, type Blok3D, type Scharnier } from "../src/boxbuilder/kern/ruimte";
 
 const graad = Math.PI / 180;
 const doos = (id: string, a: [number, number, number], b: [number, number, number], groep = "deel") => blokTussen(id, id, groep, a, b);

@@ -1,12 +1,12 @@
 // H24 (plan 0.6, Z8): grijsbord in vellen A5 en A4 met eigen formaten (GB1–GB5).
 import { describe, expect, it } from "vitest";
-import type { Plaat } from "../src/kern/bouwstenen/karton";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { grijsbordKeuze, grijsbordPerDikte, grijsbordVellen, STANDAARD_FORMATEN } from "../src/kern/kartonindeling";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { effectieveStuklijst, teSnijden } from "../src/kern/stuklijst";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
-import { maakHandleidingVan } from "../src/pdf/handleiding";
+import type { Plaat } from "../src/boxbuilder/kern/bouwstenen/karton";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { grijsbordKeuze, grijsbordPerDikte, grijsbordVellen, STANDAARD_FORMATEN } from "../src/boxbuilder/kern/kartonindeling";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
 const plaat = (code: string, lengte: number, breedte: number, aantal = 1): Plaat => ({ code, lengte, breedte, aantal, dikte: 2, rol: "overig" }) as unknown as Plaat;
 const kraagdoos = () => berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")).karton;

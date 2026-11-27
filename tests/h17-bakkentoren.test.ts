@@ -1,8 +1,8 @@
 // X3 (plan 0.4), H17: template bakkentoren. Testwaarden BT-a … BT-f (H17.4, met L3), BT1–BT3, DL-e.
 import { describe, expect, it } from "vitest";
-import { controleerBotsing } from "../src/kern/botsing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { controleerBotsing } from "../src/boxbuilder/kern/botsing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 function toren(extra: Record<string, number> = {}, preset?: string): Ontwerp {

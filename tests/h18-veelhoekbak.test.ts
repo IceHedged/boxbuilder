@@ -1,12 +1,12 @@
 // H18.6 (vanaf 0.5, N8, plan 0.5, 8.7): veelhoekbak. Testwaarden VH-a … VH-d letterlijk (exacte maten, Q5).
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor } from "../src/kern/bekleding/toewijzing";
-import { contextVan, optiesVoorVlak } from "../src/kern/bekleding/uitslagen";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { bouwVeelhoek, veelhoekKraag } from "../src/kern/bouwstenen/veelhoek";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
+import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { contextVan, optiesVoorVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { bouwVeelhoek, veelhoekKraag } from "../src/boxbuilder/kern/bouwstenen/veelhoek";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const r2 = (x: number) => Math.round(x * 100) / 100;

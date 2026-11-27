@@ -1,13 +1,13 @@
 // H16.1–H16.3: datamodel (soort papier/linnen, bekleding per vlak-id, papier null), migratie van 0.2.0
 // en de standaardtoewijzing (W2).
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor, migreerBekleding } from "../src/kern/bekleding/toewijzing";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenMaten } from "../src/kern/maten";
-import { nieuwOntwerp, type Ontwerp, type TemplateId } from "../src/kern/ontwerp";
-import { berekenPapier } from "../src/kern/papier";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { berekenUitslagen } from "../src/kern/uitslag";
+import { alleVlakken, laagVoor, migreerBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { nieuwOntwerp, type Ontwerp, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { berekenUitslagen } from "../src/boxbuilder/kern/uitslag";
 
 /** De papiersoorten van een nieuw ontwerp in 0.2.0 (vóór het palet van 0.5): Sierpapier en Binnenpapier, zonder soort. */
 const PAPIER_020 = [

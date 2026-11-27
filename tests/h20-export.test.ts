@@ -1,17 +1,17 @@
 // Plan 0.5, Y13; plan 0.6, Z10; plan 0.6.1, W9: PDF van elke template naar docs/0.6.1/pdf/, en de pagina's tot en met de stappen als SVG (voor de PNG's,
 // tests/ui/pdf-paginas.spec.ts). Alleen met EXPORT=1 (npx vitest run tests/h20-export.test.ts), anders overgeslagen.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { berekenMaten } from "../src/kern/maten";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { vertaal, type Sleutel } from "../src/i18n";
-import { maakHandleiding, maakHandleidingVan } from "../src/pdf/handleiding";
-import { maakPdf } from "../src/pdf/pdf";
+import { maakHandleiding, maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { gevallen } from "./exports-061";
 
 const MAP = "docs/0.6.1/pdf";
@@ -30,9 +30,7 @@ describe.skipIf(!process.env.EXPORT)("Y13: PDF van elke template", () => {
     };
     mkdirSync(`${MAP}/svg`, { recursive: true });
   });
-  const require = createRequire(import.meta.url);
-  const letter = (naam: string) => readFileSync(require.resolve(`dejavu-fonts-ttf/ttf/${naam}`)).toString("base64");
-  const letters = async () => ({ regulier: letter("DejaVuSans.ttf"), vet: letter("DejaVuSans-Bold.ttf") });
+  const letters = testLetters;
 
   for (const { naam, o } of gevallen()) {
     it(naam, async () => {

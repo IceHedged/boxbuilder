@@ -1,16 +1,16 @@
 // H2 (vanaf 0.2): strook rondom, stuk per stuk, kastbekleding (H2.1) en keuzelogica stap 5.
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapiersoort, optiesVoorLaag } from "../src/kern/papier";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { tekenUitslag } from "../src/teken/uitslag";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapiersoort, optiesVoorLaag } from "../src/boxbuilder/kern/papier";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { tekenUitslag } from "../src/boxbuilder/teken/uitslag";
 import {
   bouwKastbekleding,
   bouwStrook,
   bouwStukPerStuk,
   flappenPerNaad,
   NADEN,
-} from "../src/kern/uitslag";
+} from "../src/boxbuilder/kern/uitslag";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const m = { Ho: 68, t: 2, o: 15, f: 12 };

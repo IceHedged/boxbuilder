@@ -1,13 +1,13 @@
 // H15.3, H15.6: uitslagen per vlaktype (testwaarden uit H15.3, o = 15, t = 2) en uitzonderingen (F5) (W4).
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor } from "../src/kern/bekleding/toewijzing";
-import { contextVan, optiesVoorVlak } from "../src/kern/bekleding/uitslagen";
-import type { Ontwerp, TemplateId, Wijziging } from "../src/kern/ontwerp";
-import { berekenMaten } from "../src/kern/maten";
-import { optiesVoorLaag } from "../src/kern/papier";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
+import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { contextVan, optiesVoorVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontwerp";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { optiesVoorLaag } from "../src/boxbuilder/kern/papier";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
 
 const AUTO = { methode: "automatisch" as const };
 

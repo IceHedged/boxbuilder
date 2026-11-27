@@ -1,7 +1,7 @@
 // Bouwplan M3: het 3D-model volgt de maten (H1, H4).
 import { describe, expect, it } from "vitest";
-import { bouwBlokken, omhulling, type Blok3D } from "../src/drie-d/blokken";
-import { berekenMaten } from "../src/kern/maten";
+import { bouwBlokken, omhulling, type Blok3D } from "../src/boxbuilder/drie-d/blokken";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const groep = (blokken: Blok3D[], g: Blok3D["groep"]) => blokken.filter((b) => b.groep === g);

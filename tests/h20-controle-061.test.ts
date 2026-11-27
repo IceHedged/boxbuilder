@@ -2,15 +2,15 @@
 // (dezelfde ontwerpen als tests/h20-export.test.ts). Met CONTROLE=1 schrijft de test de tabel in docs/0.6.1/controle-tabel.md.
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { gvFouten, handleidingStappen } from "../src/kern/handleiding";
-import { grijsbordKeuze, grijsbordPerDikte } from "../src/kern/kartonindeling";
-import { eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { effectieveStuklijst, teSnijden } from "../src/kern/stuklijst";
-import { berekenTemplate } from "../src/kern/templates";
-import { vlakIndexen, vlakkenVan } from "../src/kern/zicht";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { gvFouten, handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
+import { eigenBlokken, onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { vlakIndexen, vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
 import { gevallen } from "./exports-061";
 

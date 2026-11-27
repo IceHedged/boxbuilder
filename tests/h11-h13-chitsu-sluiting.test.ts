@@ -1,8 +1,8 @@
 // H11.7 chitsu A, B, C en H13 sluiting: testwaarden 3 × A5 × 5 (W 148, H 210, T = 3 × 5).
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
-import type { TemplateResultaat } from "../src/kern/templates";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../src/boxbuilder/kern/templates";
 
 const stuk = (r: TemplateResultaat, code: string) => r.karton.filter((d) => d.code === code).map((d) => [d.lengte, d.breedte, d.aantal]);
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

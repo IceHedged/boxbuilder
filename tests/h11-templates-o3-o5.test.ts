@@ -1,9 +1,9 @@
 // H11.6, plan 0.2 T6: templates O3 clamshell, O4 kabinet, O5 ladekast.
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import type { TemplateResultaat } from "../src/kern/templates";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../src/boxbuilder/kern/templates";
 
 const stuk = (r: TemplateResultaat, code: string) => r.karton.filter((d) => d.code === code).map((d) => [d.lengte, d.breedte, d.aantal]);
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

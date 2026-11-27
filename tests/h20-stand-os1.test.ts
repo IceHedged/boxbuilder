@@ -1,12 +1,12 @@
 // H20.5 (plan 0.6, Z4): AZ4 "open = één bron" (test OS1) en AZ7 "dunne platen blijven dun".
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren } from "../src/drie-d/boom";
-import { handleidingBlokken } from "../src/kern/handleiding";
-import { TEMPLATES, type TemplateId } from "../src/kern/ontwerp";
-import { blokMaten, hoekenVan, type Blok3D } from "../src/kern/ruimte";
-import { standBij, standVan } from "../src/kern/stand";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
+import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren } from "../src/boxbuilder/drie-d/boom";
+import { handleidingBlokken } from "../src/boxbuilder/kern/handleiding";
+import { TEMPLATES, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { blokMaten, hoekenVan, type Blok3D } from "../src/boxbuilder/kern/ruimte";
+import { standBij, standVan } from "../src/boxbuilder/kern/stand";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 
 const gevallen: [TemplateId, string | undefined][] = TEMPLATES.flatMap((id) => [[id, undefined] as [TemplateId, undefined], ...TEMPLATE_INFO[id].presets.map((p) => [id, p.id] as [TemplateId, string])]);
 

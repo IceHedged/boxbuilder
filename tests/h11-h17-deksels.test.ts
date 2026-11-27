@@ -1,8 +1,8 @@
 // Plan 0.5, 8.3 en 8.4 (Y8): O1 vakkenbak met "Heeft deksel"; bakkentoren met deksel: hd en sd.
 import { describe, expect, it } from "vitest";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { alleVlakken, pasSjabloonToe, laagVoor, sjablonenVoor } from "../src/kern/bekleding/toewijzing";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { alleVlakken, pasSjabloonToe, laagVoor, sjablonenVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const zet = (o: Ontwerp, p: Record<string, number>): Ontwerp => ({
   ...o,

@@ -1,13 +1,13 @@
 // H23 (plan 0.6, Z6): vouwreeks per bekledingsvlak (VR1–VR6) en de testwaarden van plan 0.6, 3.4.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { vlakIndexen } from "../src/kern/zicht";
-import { panelen, VOUWSOORT, vouwreeks, type VouwFase } from "../src/kern/bekleding/vouwreeks";
-import { context, handleidingBlokken, handleidingStappen, stapBlokken } from "../src/kern/handleiding";
-import { TEMPLATES, type Ontwerp, type TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { vlakIndexen } from "../src/boxbuilder/kern/zicht";
+import { panelen, VOUWSOORT, vouwreeks, type VouwFase } from "../src/boxbuilder/kern/bekleding/vouwreeks";
+import { context, handleidingBlokken, handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
+import { TEMPLATES, type Ontwerp, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 

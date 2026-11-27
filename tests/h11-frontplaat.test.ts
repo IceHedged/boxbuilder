@@ -1,8 +1,8 @@
 // H11.5, N14 (plan 0.6, 6.7): de frontplaat van een lade is optioneel en standaard uit; oude bestanden houden hem.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { leesOntwerp } from "../src/kern/bestand";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { metFrontplaat } from "./voorbeeld";
 
 describe("N14: frontplaat", () => {

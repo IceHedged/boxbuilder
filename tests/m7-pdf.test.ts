@@ -1,17 +1,15 @@
 // Bouwplan M7: de PDF bevat alle pagina's, met ingebed lettertype. (Openen in Acrobat en Edge: handmatig.)
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
-import { nieuwOntwerp } from "../src/kern/ontwerp";
-import { berekenPapier } from "../src/kern/papier";
-import { maakHandleiding } from "../src/pdf/handleiding";
-import { maakPdf } from "../src/pdf/pdf";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { nieuwOntwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { maakHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 
-const require = createRequire(import.meta.url);
-const letter = (naam: string) => readFileSync(require.resolve(`dejavu-fonts-ttf/ttf/${naam}`)).toString("base64");
-const letters = async () => ({ regulier: letter("DejaVuSans.ttf"), vet: letter("DejaVuSans-Bold.ttf") });
+const letters = testLetters;
 
 describe("bouwplan M7: PDF", () => {
   beforeAll(() => {
@@ -43,7 +41,7 @@ describe("bouwplan M7: PDF", () => {
       expect(kader?.[2]).toBeCloseTo(841.89, 1);
       expect(kader?.[3]).toBeCloseTo(595.28, 1);
       expect(tekst).toContain("/FontFile2");
-      expect(tekst).toContain("DejaVuSans");
+      expect(tekst).toContain("Libron");
     }, 30000);
   }
 });

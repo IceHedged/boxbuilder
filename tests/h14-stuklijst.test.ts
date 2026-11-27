@@ -1,11 +1,11 @@
 // H14: effectieve stuklijst na uitzonderingen en vrije delen (E1–E8, testgevallen ES1–ES6).
 import { describe, expect, it } from "vitest";
-import type { Ontwerp, Wijziging } from "../src/kern/ontwerp";
-import { grijsbordPerDikte } from "../src/kern/kartonindeling";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
+import type { Ontwerp, Wijziging } from "../src/boxbuilder/kern/ontwerp";
+import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const vlak = (onderdeel: string, zijde: string, as: "x" | "y" | "z", verschuiving: number): Wijziging => ({

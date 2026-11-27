@@ -1,8 +1,8 @@
 // H22 (plan 0.5, hoofdstuk 6, N9): aantal-velden hebben een eigen veldtype zonder "mm".
 import { describe, expect, it } from "vitest";
-import { veldSoort } from "../src/kern/velden";
-import { TEMPLATES } from "../src/kern/ontwerp";
-import { templateInfo } from "../src/kern/templates";
+import { veldSoort } from "../src/boxbuilder/kern/velden";
+import { TEMPLATES } from "../src/boxbuilder/kern/ontwerp";
+import { templateInfo } from "../src/boxbuilder/kern/templates";
 
 describe("H22: veldsoort per parameter", () => {
   it("aantallen: lades, bakken, stuks", () => {

@@ -1,10 +1,10 @@
 // H15.1, H15.2: bekledingsvlakken per template, maten per vlak en de koppeling aan 3D-blokzijden (W3).
 import { describe, expect, it } from "vitest";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { blokzijden } from "../src/kern/bekleding/vlakken";
-import type { Ontwerp, TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { blokzijden } from "../src/boxbuilder/kern/bekleding/vlakken";
+import type { Ontwerp, TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 
 const ids = (id: TemplateId, o: Ontwerp = nieuwOntwerpVan(id, "nl")) => alleVlakken(o).map((v) => `${v.id} (${v.groep})`);
 

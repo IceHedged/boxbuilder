@@ -1,11 +1,11 @@
 // W8: handleiding per template: bekleedstappen per vlak (H15.4), stuklijst per papiersoort, eigen maten (E4).
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor, pasSjabloonToe } from "../src/kern/bekleding/toewijzing";
-import type { Ontwerp, TemplateId, Wijziging } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { handleidingStappen, vlakkenMetPapier } from "../src/kern/handleiding";
-import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
+import { alleVlakken, laagVoor, pasSjabloonToe } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/handleiding";
+import { pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");

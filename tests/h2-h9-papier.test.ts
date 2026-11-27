@@ -1,8 +1,8 @@
 // H2 keuzelogica, H5 indeling, H9.3 status per papiersoort. Testtabel uit het bouwplan (M5).
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
-import type { Bekledingslaag, Papiersoort, Vel } from "../src/kern/ontwerp";
-import { berekenPapier, berekenPapiersoort, lagenVan, type LaagId, type PapierResultaat } from "../src/kern/papier";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import type { Bekledingslaag, Papiersoort, Vel } from "../src/boxbuilder/kern/ontwerp";
+import { berekenPapier, berekenPapiersoort, lagenVan, type LaagId, type PapierResultaat } from "../src/boxbuilder/kern/papier";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const maten = berekenMaten(voorbeeldOntwerp());

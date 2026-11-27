@@ -1,16 +1,16 @@
 // H6, P1–P7: print 1:1 over A4.
 import { readFileSync } from "node:fs";
+import { testLetters } from "./helpers/letters";
 import { inflateSync } from "node:zlib";
-import { createRequire } from "node:module";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { aftekeningen } from "../src/kern/aftekenen";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier } from "../src/kern/papier";
-import { plaatsControle, tegelsMetInhoud, tegelVoorLabel, verdeelInTegels } from "../src/kern/tegels";
-import { maakHandleiding } from "../src/pdf/handleiding";
-import { maakPdf } from "../src/pdf/pdf";
-import { inhoudVan, overzichtSvg, tegelSvg } from "../src/teken/tegel";
+import { aftekeningen } from "../src/boxbuilder/kern/aftekenen";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { plaatsControle, tegelsMetInhoud, tegelVoorLabel, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
+import { maakHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakPdf } from "../src/boxbuilder/pdf/pdf";
+import { inhoudVan, overzichtSvg, tegelSvg } from "../src/boxbuilder/teken/tegel";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const tt = { printinstructie: "Print op werkelijke grootte (100 %)", controle: "Meet: 50 × 50 mm", overzicht: "Tegels", titel: "vel 1", getal: (n: number) => String(n).replace(".", ",") };
@@ -130,10 +130,8 @@ describe("P7: hoofdstuk in de PDF", () => {
 
   it("PDF-pagina van een tegel: A4 en het controlevierkant 50,0 ± 0,5 mm", async () => {
     const h = maakHandleiding(o, m, papier, "nl", { aftekening: false, print: true });
-    const require = createRequire(import.meta.url);
-    const letter = (naam: string) => readFileSync(require.resolve(`dejavu-fonts-ttf/ttf/${naam}`)).toString("base64");
     const tegel = h.paginas.find((p) => /^A1 /.test(p.titel))!;
-    const data = await maakPdf([tegel], "test", async () => ({ regulier: letter("DejaVuSans.ttf"), vet: letter("DejaVuSans-Bold.ttf") }));
+    const data = await maakPdf([tegel], "test", testLetters);
     const tekst = Buffer.from(data).toString("latin1");
     const kader = /\/MediaBox \[([^\]]*)\]/.exec(tekst)![1]!.trim().split(/\s+/).map(Number);
     const mm = (pt: number) => (pt * 25.4) / 72;

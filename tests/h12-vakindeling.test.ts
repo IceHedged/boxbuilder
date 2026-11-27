@@ -9,9 +9,9 @@ import {
   vakMaten,
   verschuifSchot,
   herstelSchot,
-} from "../src/kern/bouwstenen/vakindeling";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import type { Vakindeling } from "../src/kern/ontwerp";
+} from "../src/boxbuilder/kern/bouwstenen/vakindeling";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { Vakindeling } from "../src/boxbuilder/kern/ontwerp";
 
 const ts = 2.4;
 const O1 = { lengte: 224.6, breedte: 149.6 };
@@ -198,7 +198,7 @@ describe("H12.6 methode kruis", () => {
 
 describe("H12.5 SL8: slepen bij kruis", () => {
   it("een kort schot schuift in alle rijen; het raster blijft regelmatig", async () => {
-    const { sleepSchot } = await import("../src/kern/bouwstenen/vakindeling");
+    const { sleepSchot } = await import("../src/boxbuilder/kern/bouwstenen/vakindeling");
     const vi = { ...gelijkeIndeling("lengte", [3, 3]), methode: "kruis" as const };
     const r = sleepSchot(vi, O1, ts, regels, { soort: "vak", rij: 0, na: 1 }, 7);
     expect(r.verschuiving).toBe(7);

@@ -1,7 +1,7 @@
 // H11.3, H11.6 (plan 0.5, 8.1, Y6): O3a clamshell (drop-spine) en O3b clamshell met lade.
 import { describe, expect, it } from "vitest";
-import { TEMPLATES } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan, templateInfo } from "../src/kern/templates";
+import { TEMPLATES } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan, templateInfo } from "../src/boxbuilder/kern/templates";
 import { vertaal } from "../src/i18n";
 
 const plaat = (r: ReturnType<typeof berekenTemplate>, code: string) => {

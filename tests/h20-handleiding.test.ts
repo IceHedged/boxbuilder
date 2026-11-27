@@ -2,12 +2,12 @@
 // templates (vanaf 0.6 ook de bakkentoren, N16); AZ5 unieke koppen; AZ1 het vlak ≥ 40 % zichtbaar; AZ3 deksel binnen
 // omgedraaid; BV1 onderdelen eerst los; 20.3 chitsu A.
 import { describe, expect, it } from "vitest";
-import { dekking, handleidingStappen, stapBlokken, volgordeFouten, type HStap } from "../src/kern/handleiding";
-import { TEMPLATES, type TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
-import { teksten } from "../src/pdf/handleiding";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { tekstVan } from "../src/teken/handleiding";
+import { dekking, handleidingStappen, stapBlokken, volgordeFouten, type HStap } from "../src/boxbuilder/kern/handleiding";
+import { TEMPLATES, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { tekstVan } from "../src/boxbuilder/teken/handleiding";
 
 // HL1: de kraagdoos heeft zijn eigen stappen (de norm)
 const TEMPLATES_H20 = TEMPLATES.filter((id) => id !== "kraagdoos");

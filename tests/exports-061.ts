@@ -1,12 +1,12 @@
 // Plan 0.6.1, W9: de exports van 27 nov (boxbuilder.dev/exports_0.6) opnieuw, met dezelfde instellingen. De instellingen
 // zijn afgeleid uit de PDF's (buitenmaat en stuklijst); het vrij-bestand is het bestand zelf (exportkeuze: Doorvoeren).
 import { readFileSync } from "node:fs";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { leesOntwerp } from "../src/kern/bestand";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { vertaal, type Sleutel } from "../src/i18n";
-import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
+import { pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
 
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 const ind = (r: number, v: number) => ({ vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: r }, () => ({ aandeel: 1, vakken: Array.from({ length: v }, () => ({ aandeel: 1 })) })) } });

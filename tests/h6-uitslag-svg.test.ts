@@ -1,9 +1,9 @@
 // H6: tekening van de uitslagen (SVG-snapshots, bouwplan M4).
 // De snapshots in tests/__snapshots__/ zijn gewone SVG-bestanden: open ze om ze te bekijken.
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenUitslagen } from "../src/kern/uitslag";
-import { STIJL, tekenUitslag } from "../src/teken/uitslag";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenUitslagen } from "../src/boxbuilder/kern/uitslag";
+import { STIJL, tekenUitslag } from "../src/boxbuilder/teken/uitslag";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const u = berekenUitslagen(berekenMaten(voorbeeldOntwerp()));

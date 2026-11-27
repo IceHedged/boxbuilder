@@ -1,11 +1,11 @@
 // H20.9 (plan 0.6.1, W5): gebruiksvriendelijke bouwvolgorde (GV1–GV9) en teksten van de stappen (TX1–TX4).
 import { describe, expect, it } from "vitest";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/kern/handleiding";
-import { onderdelenVan } from "../src/kern/onderdelen";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
 
 const indeling = (rijen: number, vakken: number) => ({

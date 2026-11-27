@@ -968,5 +968,19 @@
   "export.vrijDoorvoeren": "Apply and export",
   "export.vrijZoals3d": "Export as shown in 3D",
   "export.vrijAnnuleren": "Cancel",
-  "melding.papier-past-niet-meer": "Paper of {vlak} no longer fits: check the layout."
+  "melding.papier-past-niet-meer": "Paper of {vlak} no longer fits: check the layout.",
+  "app.naam": "Bound",
+  "app.ondertitelBound": "Design and editing for bookbinders",
+  "start.vraag": "What are you making?",
+  "start.stab": "StabApp Studio",
+  "start.stabUitleg": "Japanese stab binding: patterns, templates, sequences and guides",
+  "start.boxbuilder": "Boxbuilder 3D Suite",
+  "start.boxbuilderUitleg": "Cartonnage: boxes, layouts, paper and building guide",
+  "start.onthoud": "Remember my choice",
+  "start.terug": "Back to the start window",
+  "start.terugKort": "← Bound",
+  "start.binnenkort": "coming soon",
+  "start.andereBinding": "Other bindings",
+  "start.bestandOnbekend": "Bound does not recognise this file: {naam}",
+  "stab.inOpbouw": "StabApp Studio is being built in version 0.7. The Studio, the Library and Export follow."
 }

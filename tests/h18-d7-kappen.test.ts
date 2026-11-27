@@ -1,10 +1,10 @@
 // H18.5 (vanaf 0.5, N7, plan 0.5, 8.6): D7 opnieuw volgens foto img/box7.jpg: binnendoos met vaste bovenplaten en
 // middenklep, kopkappen die ov = 10 over de klep schuiven. Testwaarden letterlijk uit 8.6.
 import { describe, expect, it } from "vitest";
-import { leesOntwerp } from "../src/kern/bestand";
-import { botsingVan } from "../src/kern/botsing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import { botsingVan } from "../src/boxbuilder/kern/botsing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 function ontwerp(extra: Record<string, number> = {}): Ontwerp {

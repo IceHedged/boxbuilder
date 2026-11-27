@@ -2,11 +2,11 @@
 // Onderdelen heten zoals de blokken in 3D: B1 = B-achter (−z), B2 = B-voor (+z), C1 links, C2 rechts,
 // D1/D2 en E1/E2 de kraagplaten, G1/G2 en H1/H2 de dekselwanden.
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
-import { vakMaten, verschuifSchot } from "../src/kern/bouwstenen/vakindeling";
-import type { Ontwerp, Wijziging } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe, pasToe, vertaal, vertaalOntwerp, zetTerug } from "../src/kern/vrij/vertaal";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { vakMaten, verschuifSchot } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
+import type { Ontwerp, Wijziging } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe, pasToe, vertaal, vertaalOntwerp, zetTerug } from "../src/boxbuilder/kern/vrij/vertaal";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const vlak = (onderdeel: string, zijde: string, as: "x" | "y" | "z", verschuiving: number): Wijziging => ({
@@ -285,7 +285,7 @@ describe("H8.5 nieuwe templates (19–30)", () => {
 
 describe("H8.1: het log in 3D", () => {
   it("vlak, verplaatst, dikte, toegevoegd en verwijderd", async () => {
-    const { blokkenMetLog } = await import("../src/kern/vrij/log");
+    const { blokkenMetLog } = await import("../src/boxbuilder/kern/vrij/log");
     const blokken = berekenTemplate(kraagdoos()).blokken;
     const nieuw = { code: "schot", lengte: 70, breedte: 2, dikte: 50, positie: { x: 0, y: 4, z: 0 }, rotatie: { x: 0, y: 0, z: 0 }, status: "vrij" as const };
     const uit = blokkenMetLog(blokken, [

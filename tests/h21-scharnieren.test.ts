@@ -1,10 +1,10 @@
 // H21 (plan 0.5, Y3): scharnieren in de kern (SZ6): elke spleet heeft een scharnier; het linnen van de losse
 // stroken in de stuklijst is de som van de stroken; 3D toont elke strook als twee helften die hun plaat volgen.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { TEMPLATES } from "../src/kern/ontwerp";
-import { scharnierTekst, type LinnenScharnier } from "../src/kern/scharnieren";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { TEMPLATES } from "../src/boxbuilder/kern/ontwerp";
+import { scharnierTekst, type LinnenScharnier } from "../src/boxbuilder/kern/scharnieren";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const lijst = (id: (typeof TEMPLATES)[number], preset?: string) => {
   const o = nieuwOntwerpVan(id, "nl", preset);

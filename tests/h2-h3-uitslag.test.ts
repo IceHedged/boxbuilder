@@ -1,6 +1,6 @@
 // H2 en H3: uitslagen kruis en band + 2 stroken, met het voorbeeld uit het bouwplan.
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import {
   berekenUitslagen,
   bouwKruis,
@@ -10,7 +10,7 @@ import {
   OVERMAAT,
   type Punt,
   type Uitslagdeel,
-} from "../src/kern/uitslag";
+} from "../src/boxbuilder/kern/uitslag";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const maten = berekenMaten(voorbeeldOntwerp());

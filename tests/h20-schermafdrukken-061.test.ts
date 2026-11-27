@@ -1,13 +1,13 @@
 // Plan 0.6.1, hoofdstuk 12: pagina's van de handleiding als SVG in docs/0.6.1/svg/ (daarna als PNG met
 // SCHERMAFDRUK=1 npx playwright test schermafdrukken-061). Alleen met SCHERMAFDRUK=1, anders overgeslagen.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { leesOntwerp } from "../src/kern/bestand";
-import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import { pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
 import { describe, it } from "vitest";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { maakHandleidingVan } from "../src/pdf/handleiding";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
 const MAP = "docs/0.6.1/svg";
 const indeling = (rijen: number, vakken: number) => ({

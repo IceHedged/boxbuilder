@@ -1,11 +1,11 @@
 // Plan 0.6, hoofdstuk 6 (Z7): correcties per template. Elk punt een test (de overige staan in h20-handleiding,
 // h11-frontplaat, h18-d7-kappen, h11-chitsu-sierpapier, h17-h19-handleiding en h20-stand-os1).
 import { describe, expect, it } from "vitest";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { context, handleidingStappen, stapBlokken } from "../src/kern/handleiding";
-import { omhulling } from "../src/kern/ruimte";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { maakHandleidingVan } from "../src/pdf/handleiding";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { context, handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
+import { omhulling } from "../src/boxbuilder/kern/ruimte";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

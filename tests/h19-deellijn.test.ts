@@ -1,8 +1,8 @@
 // X5 (plan 0.4), H19: deellijn in de kern: deling van platen, polygonen, naad j, hoek, DL1, DL2, vastklikken.
 import { describe, expect, it } from "vitest";
-import { controleerDeellijn, deelPlaat, hoekVan, naadVan, vastklikken, voorbeelden } from "../src/kern/deellijn";
-import { oppervlak, rechthoekPoly } from "../src/kern/polygoon";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { controleerDeellijn, deelPlaat, hoekVan, naadVan, vastklikken, voorbeelden } from "../src/boxbuilder/kern/deellijn";
+import { oppervlak, rechthoekPoly } from "../src/boxbuilder/kern/polygoon";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const rond = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 

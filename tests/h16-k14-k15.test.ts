@@ -1,11 +1,11 @@
 // X10 (plan 0.4): K14 "Alle lades" / "Per lade" (vervangt G2 voor lades) en K15 linnen op rol (vervangt G2
 // voor linnen). K13 staat in h15-uitslagen.test.ts.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleLades, alleVlakken, laagVoor, perLade } from "../src/kern/bekleding/toewijzing";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleLades, alleVlakken, laagVoor, perLade } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 function o5PerLadeMetDriePapieren(): Ontwerp {
   const o = perLade(nieuwOntwerpVan("o5", "nl"));

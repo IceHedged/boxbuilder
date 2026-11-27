@@ -1,13 +1,13 @@
 // Plan 0.2, hoofdstuk 9 (T11): handleiding per template.
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { handleidingStappen } from "../src/kern/handleiding";
-import { maakPdf } from "../src/pdf/pdf";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { maakPdf } from "../src/boxbuilder/pdf/pdf";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 
@@ -120,9 +120,7 @@ describe("T11: PDF per template opent", () => {
       return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
     };
   });
-  const require = createRequire(import.meta.url);
-  const letter = (naam: string) => readFileSync(require.resolve(`dejavu-fonts-ttf/ttf/${naam}`)).toString("base64");
-  const letters = async () => ({ regulier: letter("DejaVuSans.ttf"), vet: letter("DejaVuSans-Bold.ttf") });
+  const letters = testLetters;
 
   for (const id of TEMPLATES) {
     it(id, async () => {

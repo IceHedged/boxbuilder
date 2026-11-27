@@ -1,11 +1,11 @@
 // H16.5: papierindeling met bekledingsvlakken voor alle templates; linnen als papiersoort (W5).
 import { describe, expect, it } from "vitest";
-import { berekenPapier, LINNENBAAN, nietBekleed } from "../src/kern/bekleding/papier";
-import { alleVlakken, wijsToe } from "../src/kern/bekleding/toewijzing";
-import { berekenMaten } from "../src/kern/maten";
-import type { Ontwerp, Papiersoort, Vel } from "../src/kern/ontwerp";
-import { berekenPapier as berekenPapier01 } from "../src/kern/papier";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { berekenPapier, LINNENBAAN, nietBekleed } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken, wijsToe } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import type { Ontwerp, Papiersoort, Vel } from "../src/boxbuilder/kern/ontwerp";
+import { berekenPapier as berekenPapier01 } from "../src/boxbuilder/kern/papier";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const vel = (breedte: number, hoogte: number): Vel => ({ breedte, hoogte, aantal: 1 });
 

@@ -1,10 +1,10 @@
 // H5 bouwvolgorde, H6 bouwstappen, H9.2 stuklijst; bouwplan M7: alle 9 stappen, geen tekst buiten de pagina.
 import { describe, expect, it } from "vitest";
 import { vertaal, type Sleutel } from "../src/i18n";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier } from "../src/kern/papier";
-import { bouwStappen, maakStuklijst } from "../src/kern/stappen";
-import { maakHandleiding } from "../src/pdf/handleiding";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { bouwStappen, maakStuklijst } from "../src/boxbuilder/kern/stappen";
+import { maakHandleiding } from "../src/boxbuilder/pdf/handleiding";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 function ontwerp(vellen: { breedte: number; hoogte: number; aantal: number }[] = []) {

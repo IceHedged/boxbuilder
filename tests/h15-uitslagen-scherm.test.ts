@@ -1,15 +1,15 @@
 // Plan 0.3, hoofdstuk 5 en W7: uitslagen voor elk vlak (snapshots per template), aftekentekening en
 // print 1:1 voor elke papiersoort, ook linnen.
 import { describe, expect, it } from "vitest";
-import { aftekeningen } from "../src/kern/aftekenen";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { uitslagenPerVlak } from "../src/kern/bekleding/uitslagen";
-import type { TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
-import { tekenUitslag } from "../src/teken/uitslag";
+import { aftekeningen } from "../src/boxbuilder/kern/aftekenen";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { tekenUitslag } from "../src/boxbuilder/teken/uitslag";
 
 const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"];
 

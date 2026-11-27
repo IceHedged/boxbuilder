@@ -1,10 +1,10 @@
 // H6: alle maten in de aftekentekening blijven leesbaar en wijzen naar de juiste lijn.
 import { describe, expect, it } from "vitest";
-import { aftekeningen, MAAT_GRENS, type Aftekening } from "../src/kern/aftekenen";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier } from "../src/kern/papier";
-import { opmaakAftekening, opmaakInzet, type Maatlabel } from "../src/teken/aftekentekening";
-import { afstandTotLijn, lijnRaaktKader, overlappen, spreid, type Kader } from "../src/teken/labels";
+import { aftekeningen, MAAT_GRENS, type Aftekening } from "../src/boxbuilder/kern/aftekenen";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { opmaakAftekening, opmaakInzet, type Maatlabel } from "../src/boxbuilder/teken/aftekentekening";
+import { afstandTotLijn, lijnRaaktKader, overlappen, spreid, type Kader } from "../src/boxbuilder/teken/labels";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const teksten = { getal: (n: number) => String(Math.round(n * 100) / 100).replace(".", ","), recht: "recht", schuin: "schuin" };

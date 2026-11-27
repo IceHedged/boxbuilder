@@ -2,11 +2,11 @@
 // lade voor/achter/front 158 × 40.
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { snijoverzicht } from "../src/kern/snijoverzicht";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { snijoverzichtPagina } from "../src/teken/handleiding";
-import { teksten } from "../src/pdf/handleiding";
+import { snijoverzicht } from "../src/boxbuilder/kern/snijoverzicht";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { snijoverzichtPagina } from "../src/boxbuilder/teken/handleiding";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
 
 const o5 = () => {
   const o = metFrontplaat(nieuwOntwerpVan("o5", "nl"));

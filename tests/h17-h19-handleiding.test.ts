@@ -1,10 +1,10 @@
 // X11 (plan 0.4): handleiding voor de nieuwe templates: bouwvolgorde H17.5, bakken verlijmen per laag,
 // deellijn als maten van de eindpunten (H19.4), elk vlak in één bekleedstap (H15.4), PDF per template.
 import { describe, expect, it } from "vitest";
-import type { TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { handleidingStappen, vlakkenMetPapier } from "../src/kern/handleiding";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 
 const NIEUW: [TemplateId, string?][] = [["bakkentoren"], ["bakkentoren", "d5"], ["d2"], ["d3"], ["d4"], ["d6"], ["d7"]];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");

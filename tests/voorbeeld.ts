@@ -1,5 +1,5 @@
 // Bouwplan hoofdstuk 3: voorbeeld voor de tests in M2.
-import type { Binnenbodem, Nagemeten, Ontwerp, Parameter } from "../src/kern/ontwerp";
+import type { Binnenbodem, Nagemeten, Ontwerp, Parameter } from "../src/boxbuilder/kern/ontwerp";
 
 const gebruiker = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
 

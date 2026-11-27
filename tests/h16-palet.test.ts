@@ -1,11 +1,11 @@
 // H16.6 (plan 0.5, Y2): vast palet en één penseel in alle templates (PS1–PS7).
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GUM, palet, penseelVoorToets, voegPapierToe, penseelOpVlak } from "../src/kern/bekleding/palet";
-import { alleVlakken, laagVoor } from "../src/kern/bekleding/toewijzing";
-import { leesOntwerp } from "../src/kern/bestand";
-import { TEMPLATES, type Ontwerp } from "../src/kern/ontwerp";
-import { nieuwOntwerpVan } from "../src/kern/templates";
+import { GUM, palet, penseelVoorToets, voegPapierToe, penseelOpVlak } from "../src/boxbuilder/kern/bekleding/palet";
+import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import { TEMPLATES, type Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const PALET_NL = ["Sierpapier 1", "Sierpapier 2", "Sierpapier 3", "Binnenpapier", "Linnen"];
 

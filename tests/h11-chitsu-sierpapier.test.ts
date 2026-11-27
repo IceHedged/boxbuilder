@@ -1,13 +1,13 @@
 // H11.7, N22 (plan 0.6, 6.8): chitsu met sierpapier buiten: linnen scharnierstroken over elke spleet vóór het
 // sierpapier (BV5), daarna het sierpapier met een vouwreeks; BV6 groen.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import { vouwreeks } from "../src/kern/bekleding/vouwreeks";
-import { context, handleidingBlokken, handleidingStappen, stapBlokken, volgordeFouten, dekking } from "../src/kern/handleiding";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { vlakIndexen } from "../src/kern/zicht";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { vouwreeks } from "../src/boxbuilder/kern/bekleding/vouwreeks";
+import { context, handleidingBlokken, handleidingStappen, stapBlokken, volgordeFouten, dekking } from "../src/boxbuilder/kern/handleiding";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { vlakIndexen } from "../src/boxbuilder/kern/zicht";
 
 /** Chitsu A met Sierpapier 1 op kast.buiten. */
 function metSierpapier(preset = "A", template: "chitsu" | "o2" | "o4" = "chitsu"): Ontwerp {

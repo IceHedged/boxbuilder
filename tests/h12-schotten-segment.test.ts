@@ -1,14 +1,14 @@
 // H12.9 (plan 0.6.1, W4, N23, N24): schotten per segment, met hun gastheer uit de geometrie (SC1–SC8), OD1 als harde fout.
 import { describe, expect, it } from "vitest";
-import { dekking, handleidingStappen, stapBlokken, volgordeFouten } from "../src/kern/handleiding";
-import { onderdelenVan } from "../src/kern/onderdelen";
-import { vulBekleding } from "../src/kern/bekleding/toewijzing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { omhulling } from "../src/kern/ruimte";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
-import type { TemplateResultaat } from "../src/kern/templates/type";
+import { dekking, handleidingStappen, stapBlokken, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { omhulling } from "../src/boxbuilder/kern/ruimte";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
-import { maakHandleidingVan } from "../src/pdf/handleiding";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
 const indeling = (rijen: number, vakken: number) => ({
   vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: rijen }, () => ({ aandeel: 1, vakken: Array.from({ length: vakken }, () => ({ aandeel: 1 })) })) },

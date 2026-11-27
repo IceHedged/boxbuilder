@@ -1,6 +1,10 @@
-# Boxbuilder
+# Bound
 
-Windows-app voor kartonnage: ontwerp een **doosje met kraag** en krijg alle karton- en papierdelen, uitslagen, aftekentekeningen en een bouwhandleiding als PDF. In het Nederlands en het Engels.
+Ontwerp- en bewerkingspakket voor boekbinders (Windows). Bij de start kies je een module: **StabApp Studio** (Japanse steekbinding; in opbouw in versie 0.7, zie [plan 0.7](docs/Bound%20%E2%80%93%20plan%200.7%20StabApp%20Studio%20in%20Bound%20%28audit%20en%20nieuwbouw%29.md)) of **Boxbuilder 3D Suite**.
+
+## Boxbuilder 3D Suite
+
+Kartonnage: ontwerp een **doosje met kraag** en krijg alle karton- en papierdelen, uitslagen, aftekentekeningen en een bouwhandleiding als PDF. In het Nederlands en het Engels.
 
 De regels staan in [docs/](docs/):
 

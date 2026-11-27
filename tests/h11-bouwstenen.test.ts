@@ -1,12 +1,12 @@
 // H11 bouwstenen, H13 sluiting: testwaarden uit plan 0.2 (3.6) en H11.6, H11.7.
 import { describe, expect, it } from "vitest";
-import { bouwBak } from "../src/kern/bouwstenen/bak";
-import { bouwKast } from "../src/kern/bouwstenen/kast";
-import { bouwLade } from "../src/kern/bouwstenen/lade";
-import { bouwChitsu, hoekmarge, presetOpties } from "../src/kern/bouwstenen/platenrij";
-import { bouwRomp } from "../src/kern/bouwstenen/romp";
-import { bouwSchotten, schotHoogte } from "../src/kern/bouwstenen/schotten";
-import { lus, sluitingen, vrijeLengte } from "../src/kern/bouwstenen/sluiting";
+import { bouwBak } from "../src/boxbuilder/kern/bouwstenen/bak";
+import { bouwKast } from "../src/boxbuilder/kern/bouwstenen/kast";
+import { bouwLade } from "../src/boxbuilder/kern/bouwstenen/lade";
+import { bouwChitsu, hoekmarge, presetOpties } from "../src/boxbuilder/kern/bouwstenen/platenrij";
+import { bouwRomp } from "../src/boxbuilder/kern/bouwstenen/romp";
+import { bouwSchotten, schotHoogte } from "../src/boxbuilder/kern/bouwstenen/schotten";
+import { lus, sluitingen, vrijeLengte } from "../src/boxbuilder/kern/bouwstenen/sluiting";
 
 const t = 2;
 const p = 0.2;

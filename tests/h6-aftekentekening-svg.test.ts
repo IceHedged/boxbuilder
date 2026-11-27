@@ -1,9 +1,9 @@
 // H6: aftekentekening per vel (SVG-snapshot, bouwplan M6).
 import { describe, expect, it } from "vitest";
-import { aftekeningen } from "../src/kern/aftekenen";
-import { berekenMaten } from "../src/kern/maten";
-import { berekenPapier } from "../src/kern/papier";
-import { tekenAftekening, type AftekenTeksten } from "../src/teken/aftekentekening";
+import { aftekeningen } from "../src/boxbuilder/kern/aftekenen";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenPapier } from "../src/boxbuilder/kern/papier";
+import { tekenAftekening, type AftekenTeksten } from "../src/boxbuilder/teken/aftekentekening";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const teksten = (titel: string): AftekenTeksten => ({

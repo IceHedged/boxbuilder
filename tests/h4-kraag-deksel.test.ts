@@ -1,6 +1,6 @@
 // H4: kraag, deksel en binnenbodem, met het voorbeeld uit het bouwplan (hoofdstuk 3).
 import { describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/kern/maten";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 describe("H4 binnenbodem karton (bouwplan voorbeeld)", () => {

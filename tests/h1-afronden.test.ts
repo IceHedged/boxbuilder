@@ -1,6 +1,6 @@
 // H1.1: afronden van kartonmaten naar 0,5.
 import { describe, expect, it } from "vitest";
-import { rondKarton } from "../src/kern/afronden";
+import { rondKarton } from "../src/boxbuilder/kern/afronden";
 
 describe("H1.1 afronden karton", () => {
   it("ín iets: naar beneden", () => {

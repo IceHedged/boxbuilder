@@ -1,9 +1,9 @@
 // X8 (plan 0.4), K10, H11.5 LT1–LT5: elke lade heeft altijd een lusje (O3, O4, O5, D2, D6).
 import { describe, expect, it } from "vitest";
-import { bouwLade } from "../src/kern/bouwstenen/lade";
-import type { TemplateId } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { handleidingStappen } from "../src/kern/handleiding";
+import { bouwLade } from "../src/boxbuilder/kern/bouwstenen/lade";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 
 describe("LT1–LT5: lusje", () => {
   it("LT1: de bouwsteen lade heeft altijd een lusje: 6 breed, 25 vrij, op halve fronthoogte", () => {

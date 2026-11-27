@@ -1,7 +1,7 @@
 // H11.3 (plan 0.5, 8.2, N3, Y7): O4 kabinet met L-deksel: K3 en K4 één rigide groep, scharnier op de rug.
 import { describe, expect, it } from "vitest";
-import { controleerBotsing } from "../src/kern/botsing";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { controleerBotsing } from "../src/boxbuilder/kern/botsing";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const r = berekenTemplate(nieuwOntwerpVan("o4", "nl"));
 const plaat = (code: string) => {

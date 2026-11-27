@@ -1,12 +1,12 @@
 [package]
-name = "boxbuilder"
-version = "0.6.1"
-description = "Boxbuilder – ontwerpen en bouwen van kartonnage"
+name = "bound"
+version = "0.7.0"
+description = "Bound – ontwerp- en bewerkingspakket voor boekbinders (StabApp Studio en Boxbuilder 3D Suite)"
 authors = ["IceHedged"]
 edition = "2021"
 
 [lib]
-name = "boxbuilder_lib"
+name = "bound_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

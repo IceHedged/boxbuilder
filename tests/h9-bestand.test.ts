@@ -1,9 +1,9 @@
 // H9: datamodel en .boxbuilder-bestand (opslaan en openen).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenMaten } from "../src/kern/maten";
-import { nieuwOntwerp } from "../src/kern/ontwerp";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { nieuwOntwerp } from "../src/boxbuilder/kern/ontwerp";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 function voorbeeldUitRegeldocument(): string {

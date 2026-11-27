@@ -1,6 +1,6 @@
 // H5: indeling op het vel (rechthoeken, twee oriëntaties, looprichting, tussenruimte, hoeken van een kruis).
 import { describe, expect, it } from "vitest";
-import { deelIn, draai, oriëntaties, speling, type Plaatsing, type TePlaatsen, type VelMaat } from "../src/kern/indeling";
+import { deelIn, draai, oriëntaties, speling, type Plaatsing, type TePlaatsen, type VelMaat } from "../src/boxbuilder/kern/indeling";
 
 const overlapt = (a: Plaatsing, b: Plaatsing, g: number) =>
   a.vel === b.vel &&

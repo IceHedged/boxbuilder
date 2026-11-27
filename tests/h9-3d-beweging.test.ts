@@ -1,10 +1,10 @@
 // Plan 0.2, hoofdstuk 9 (T10): 3D generiek: scharnieren met een as, één schuif "open – dicht" in de goede
 // volgorde, lades met een eigen schuif. Snapshots van de tekening per template.
 import { describe, expect, it } from "vitest";
-import { scharnierHoeken } from "../src/kern/ruimte";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
-import { templatekaartSvg } from "../src/teken/templatekaart";
-import type { TemplateId } from "../src/kern/ontwerp";
+import { scharnierHoeken } from "../src/boxbuilder/kern/ruimte";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
+import { templatekaartSvg } from "../src/boxbuilder/teken/templatekaart";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 
 describe("scharnieren", () => {
   it("elk scharnier verwijst naar bestaande blokken en een bestaande ouder", () => {
@@ -71,7 +71,7 @@ describe("snapshots: tekening per template (dicht)", () => {
 
 describe("aftekening van de kartondelen (rechthoeken, R1–R8)", () => {
   it("O5: alle platen op het grijsbord, met gedeelde sneden (P-platen)", async () => {
-    const { kartonAftekeningen } = await import("../src/kern/kartonindeling");
+    const { kartonAftekeningen } = await import("../src/boxbuilder/kern/kartonindeling");
     const r = berekenTemplate(nieuwOntwerpVan("o5", "nl"));
     const a = kartonAftekeningen(r.karton);
     const aantal = r.karton.reduce((s, p) => s + p.aantal, 0);
@@ -87,7 +87,7 @@ describe("aftekening van de kartondelen (rechthoeken, R1–R8)", () => {
   });
 
   it("O2: K1 en K3 (gelijk) delen een snee", async () => {
-    const { kartonAftekeningen } = await import("../src/kern/kartonindeling");
+    const { kartonAftekeningen } = await import("../src/boxbuilder/kern/kartonindeling");
     const r = berekenTemplate(nieuwOntwerpVan("o2", "nl"));
     const a = kartonAftekeningen(r.karton);
     const labels = a.flatMap((x) => x.gedeeldeSneden.flatMap((s) => s.delen));

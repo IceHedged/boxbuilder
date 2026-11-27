@@ -1,9 +1,9 @@
 // X6/X7 (plan 0.4), H18: nieuwe templates met hun testwaarden (hoofdstuk 3 van plan 0.4) en snapshots.
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { botsingVan, controleerBotsing } from "../src/kern/botsing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { botsingVan, controleerBotsing } from "../src/boxbuilder/kern/botsing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 function ontwerp(id: Ontwerp["template"], extra: Record<string, number> = {}): Ontwerp {

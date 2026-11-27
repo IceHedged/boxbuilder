@@ -1,10 +1,10 @@
 // H12.8 (plan 0.5, hoofdstuk 7, Y5): lades bewerken: elke lade is een segment met een eigen vakindeling.
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { kopieerNaarAlleLades } from "../src/kern/templates/lades";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import type { Ontwerp, Vakindeling } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { kopieerNaarAlleLades } from "../src/boxbuilder/kern/templates/lades";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import type { Ontwerp, Vakindeling } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
 const drieVakken: Vakindeling = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }, { aandeel: 1 }] }] };
 

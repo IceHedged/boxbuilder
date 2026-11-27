@@ -1,9 +1,9 @@
 // H20.8 (plan 0.6, Z2): terminologie skelet, romp, kast (N18) met migratie van oude bestanden.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { leesOntwerp } from "../src/kern/bestand";
-import { alleVlakken, toewijzing } from "../src/kern/bekleding/toewijzing";
-import { berekenTemplate } from "../src/kern/templates";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import { alleVlakken, toewijzing } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 
 describe("TM1: geen karkas of korpus in de teksten", () => {
   it.each(["nl", "en"])("%s.json", (taal) => {

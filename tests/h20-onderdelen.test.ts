@@ -1,9 +1,9 @@
 // H20.4 (plan 0.6, Z3): OD1 elk blok in precies één onderdeel; OD4 de onderdelen per template; OD2 eigen assenstelsel.
 import { describe, expect, it } from "vitest";
-import { TEMPLATES, type TemplateId } from "../src/kern/ontwerp";
-import { alleBlokken, eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
-import { blokMaten, omhulling } from "../src/kern/ruimte";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
+import { TEMPLATES, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
+import { alleBlokken, eigenBlokken, onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import { blokMaten, omhulling } from "../src/boxbuilder/kern/ruimte";
+import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 
 const gevallen: [TemplateId, string | undefined][] = TEMPLATES.flatMap((id) => [[id, undefined] as [TemplateId, undefined], ...TEMPLATE_INFO[id].presets.map((p) => [id, p.id] as [TemplateId, string])]);
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

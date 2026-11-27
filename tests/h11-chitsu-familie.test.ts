@@ -1,11 +1,11 @@
 // H11.7 (plan 0.5, 8.5, N6, N10): chitsu als één familie met de presets A, B, C. Testwaarden 3 × A5 × 5 letterlijk uit 8.5.
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor } from "../src/kern/bekleding/toewijzing";
-import { contextVan, optiesVoorVlak } from "../src/kern/bekleding/uitslagen";
-import { leesOntwerp } from "../src/kern/bestand";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
+import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { contextVan, optiesVoorVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 
 const AUTO = { methode: "automatisch" as const };
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

@@ -1,8 +1,8 @@
 // H9.1, plan 0.2 (2.2, T1): datamodel schema 2, migratie van schema 1.
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { berekenMaten } from "../src/kern/maten";
-import { SCHEMAVERSIE, type Ontwerp } from "../src/kern/ontwerp";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { SCHEMAVERSIE, type Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 /** Het voorbeeld van 0.1.0, zoals 0.1.0 het opsloeg (schema 1). */

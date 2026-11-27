@@ -1,11 +1,11 @@
 // H16.6 (plan 0.6.1, W3, N26): elke zichtbare kartonzijde hoort bij een bekledingsvlak (PZ3); één bron voor zijden (PZ1, PZ2).
 import { describe, expect, it } from "vitest";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { standVan } from "../src/kern/stand";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
-import { VERBORGEN, verborgenZijvlakken } from "../src/kern/verborgen";
-import { KIJKEN, vlakIndexen, vlakkenVan, zichtPerZijvlak, zijdenVan, type Vlak3 } from "../src/kern/zicht";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { standVan } from "../src/boxbuilder/kern/stand";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { VERBORGEN, verborgenZijvlakken } from "../src/boxbuilder/kern/verborgen";
+import { KIJKEN, vlakIndexen, vlakkenVan, zichtPerZijvlak, zijdenVan, type Vlak3 } from "../src/boxbuilder/kern/zicht";
 
 /** Een plaatrand: een vierhoek met een zijde ≤ 3,5 mm (onder de omslag, H3; AF3). */
 const isRand = (v: Vlak3) =>

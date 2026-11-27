@@ -968,5 +968,19 @@
   "export.vrijDoorvoeren": "Doorvoeren en exporteren",
   "export.vrijZoals3d": "Exporteren zoals in 3D",
   "export.vrijAnnuleren": "Annuleren",
-  "melding.papier-past-niet-meer": "Papier van {vlak} past niet meer: controleer de uitslag."
+  "melding.papier-past-niet-meer": "Papier van {vlak} past niet meer: controleer de uitslag.",
+  "app.naam": "Bound",
+  "app.ondertitelBound": "Ontwerpen en bewerken voor boekbinders",
+  "start.vraag": "Wat ga je maken?",
+  "start.stab": "StabApp Studio",
+  "start.stabUitleg": "Japanse steekbinding: patronen, sjablonen, reeksen en handleidingen",
+  "start.boxbuilder": "Boxbuilder 3D Suite",
+  "start.boxbuilderUitleg": "Kartonnage: dozen, uitslagen, papier en bouwhandleiding",
+  "start.onthoud": "Onthoud mijn keuze",
+  "start.terug": "Terug naar het startvenster",
+  "start.terugKort": "← Bound",
+  "start.binnenkort": "binnenkort",
+  "start.andereBinding": "Andere bindingen",
+  "start.bestandOnbekend": "Bound herkent dit bestand niet: {naam}",
+  "stab.inOpbouw": "StabApp Studio wordt opgebouwd in versie 0.7. De Studio, de Bibliotheek en Export volgen."
 }

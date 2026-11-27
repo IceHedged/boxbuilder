@@ -8,6 +8,8 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     channel: "msedge",
     locale: "nl-NL",
+    // Plan 0.7, 3.1: de Boxbuilder-tests starten direct in Boxbuilder (keuze onthouden); tests/ui/start.spec.ts test het startvenster.
+    storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "boxbuilder" }] }] },
     // Zoals op de CI-runner: geen grafische kaart (software-rendering).
     launchOptions: { args: ["--disable-gpu"] },
   },

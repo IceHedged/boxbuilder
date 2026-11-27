@@ -1,11 +1,11 @@
 // H13, SG1–SG7 (plan 0.5, Y4): pen, lus en lusje in 3D en verslepen; de plaats komt uit de kern.
 import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
-import { sleepLusje, sleepSluiting } from "../src/kern/bouwstenen/sluiting";
-import { lusjeBlokken, sluitingBlokken } from "../src/kern/sluiting3d";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
+import { sleepLusje, sleepSluiting } from "../src/boxbuilder/kern/bouwstenen/sluiting";
+import { lusjeBlokken, sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 
 const maat = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => +(b.max[i]! - b.min[i]!).toFixed(3));
 const midden = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);

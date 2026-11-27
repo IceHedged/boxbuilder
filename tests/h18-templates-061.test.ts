@@ -1,16 +1,16 @@
 // Plan 0.6.1, W6: correcties per template (hoofdstuk 6), testgevallen letterlijk.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleBakken, alleVlakken, perBak, toewijzing, vulBekleding } from "../src/kern/bekleding/toewijzing";
-import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
-import { dekking, handleidingStappen, stapBlokken, volgordeFouten } from "../src/kern/handleiding";
-import { vouwreeks } from "../src/kern/bekleding/vouwreeks";
-import type { Ontwerp } from "../src/kern/ontwerp";
-import { effectieveStuklijst } from "../src/kern/stuklijst";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { vlakIndexen, vlakkenVan } from "../src/kern/zicht";
-import { botsingVan } from "../src/kern/botsing";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleBakken, alleVlakken, perBak, toewijzing, vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { eigenBlokken, onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import { dekking, handleidingStappen, stapBlokken, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { vouwreeks } from "../src/boxbuilder/kern/bekleding/vouwreeks";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { vlakIndexen, vlakkenVan } from "../src/boxbuilder/kern/zicht";
+import { botsingVan } from "../src/boxbuilder/kern/botsing";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
 
 const tekst = (t: { sleutel: string; sleutels?: Record<string, string>; waarden?: Record<string, string> }) =>
