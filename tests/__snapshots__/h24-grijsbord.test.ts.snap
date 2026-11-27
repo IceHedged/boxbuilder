@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GB5: indeling over vellen > kraagdoos standaard: aantal vellen en indeling (snapshot) 1`] = `
+[
+  "A5: D1 D2 E1 H1",
+  "A5: A B1 F H2",
+  "A5: B2 C1 C2 E2",
+  "A5: G1 G2",
+]
+`;

@@ -424,7 +424,7 @@ function uitslagDetail(u: Uitslagdeel, x: number, y: number, b: number, h: numbe
 }
 
 /** HL3: snijoverzicht grijsbord: elk uniek formaat één keer op dezelfde schaal, code en maat in het deel, × n ernaast. */
-export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string): string {
+export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string, vellen?: Map<string, number[]>): string {
   const g = tk.g;
   const uit: string[] = [];
   const kop = tk.t("snijoverzicht.kop");
@@ -482,14 +482,17 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
   // HL3: tabel code, naam, maat, aantal, dikte, looprichting
   const tx = 186;
   let y = 36;
-  const kol = [0, 20, 58, 80, 89, 97];
-  const koppen = ["code", "naam", "maat", "aantal", "dikte", "loop"].map((k) => tk.t(`snijoverzicht.${k}`));
+  // GB4: een kolom "Vel" met de nummers van de vellen waar het deel op ligt
+  const kol = vellen ? [0, 16, 48, 70, 78, 85, 93] : [0, 20, 58, 80, 89, 97];
+  const koppen = (vellen ? ["code", "naam", "maat", "aantal", "dikte", "vel", "loop"] : ["code", "naam", "maat", "aantal", "dikte", "loop"]).map((k) => tk.t(`snijoverzicht.${k}`));
   koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
   y += 4;
   for (const r of regels) {
     const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c)))].join(" / ");
     const naamRegels = breek(namen, kol[2]! - kol[1]! - 1, 2.2);
-    const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–"];
+    const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
+    const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
+    const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), ...(vel !== null ? [vel] : []), loop];
     cellen.forEach((c, i) => {
       if (c) uit.push(tekst(tx + kol[i]!, y, c, 2.2));
     });
@@ -509,6 +512,7 @@ export function voorbladTemplate(
   voet: string,
   stuklijst: KernStuklijst,
   papier: PapierInfo[],
+  grijsbord: string[] = [],
 ): string {
   const g = tk.g;
   const uit: string[] = [];
@@ -541,6 +545,15 @@ export function voorbladTemplate(
       uit.push(tekst(MARGE + 52, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.6));
       uit.push(tekst(MARGE + 76, y, p.vellen, 2.6));
       y += 3.6;
+    }
+  }
+  // GB4: de vellen grijsbord ("Grijsbord: 4 × A5, 1 × A4, dikte 2") en een melding voor een te groot deel
+  if (grijsbord.length) {
+    y += 2;
+    for (const regel of grijsbord) {
+      const a = alinea(MARGE, y, regel, 125, 2.6, 'font-weight="bold"');
+      uit.push(a.svg);
+      y = a.y + 0.6;
     }
   }
   // HL2: overige materialen (pennen, lint, lusjes)

@@ -204,6 +204,8 @@ export interface Ontwerp {
   lusjes?: Record<string, number>;
   /** K14: elke lade een eigen toewijzing ("Per lade"); ontbreekt = "Alle lades". */
   ladesApart?: boolean;
+  /** H24, GB2 (vanaf 0.6): de gekozen formaten grijsbord; ontbreekt = A5 en A4. */
+  grijsbord?: { formaten: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[] };
 }
 
 /** Waarde van een parameter; de standaard als hij ontbreekt. */

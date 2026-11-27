@@ -82,6 +82,14 @@ const ontwerpSchema = z.object({
     .optional(),
   // K14: "Per lade"
   ladesApart: z.boolean().optional(),
+  // H24, GB2: de gekozen formaten grijsbord
+  grijsbord: z
+    .object({
+      formaten: z.array(
+        z.object({ naam: z.string(), breedte: z.number().positive(), hoogte: z.number().positive(), looprichting: z.enum(["lang", "kort"]).optional(), voorraad: z.number().int().nonnegative().optional() }),
+      ),
+    })
+    .optional(),
   bekleding: z
     .array(
       z.object({

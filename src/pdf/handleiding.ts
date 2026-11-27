@@ -20,7 +20,7 @@ import { inzettenVan, vouwInzetten } from "./inzetten";
 import { vouwreeks } from "../kern/bekleding/vouwreeks";
 import type { Uitslagdeel } from "../kern/uitslag";
 import { berekenTemplate } from "../kern/templates";
-import { grijsbordPerDikte } from "../kern/kartonindeling";
+import { grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
 import type { LinnenScharnier } from "../kern/scharnieren";
 import { snijoverzicht } from "../kern/snijoverzicht";
@@ -200,13 +200,14 @@ const KARTON_VEL = "#b9b6ae";
  * Hoofdstuk 9, H14 E6: aftekentekening van het grijsbord (per dikte eigen vellen) en de print 1:1 daarvan (P7).
  * Gebruikt door de generator (H20).
  */
-export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number): { inhoud: Pagina[]; print: Pagina[] } {
+export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN): { inhoud: Pagina[]; print: Pagina[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
-  const reeksen = grijsbordPerDikte(stuklijst);
-  const vellen = reeksen.flatMap((reeks) => reeks.aftekeningen.map((a) => ({ a, dikte: reeks.dikte })));
-  vellen.forEach(({ a, dikte }, i) => {
-    const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
+  const reeksen = grijsbordPerDikte(stuklijst, formaten);
+  const vellen = reeksen.flatMap((reeks) => reeks.vellen.map((v) => ({ a: v.aftekening, naam: v.naam, dikte: reeks.dikte })));
+  vellen.forEach(({ a, naam, dikte }, i) => {
+    // GB4: "Grijsbord – vel 2 van 5 (A5, 148 × 210)"
+    const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), naam, breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
     const titel = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
     if (keuze.aftekening) {
       inhoud.push({
@@ -293,10 +294,27 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
     }));
   const dicht = standVan(r, 0, werkstukBlokken(r));
   const open = standVan(r, 1, werkstukBlokken(r));
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst) });
+  // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
+  const formaten = ontwerp.grijsbord?.formaten?.length ? ontwerp.grijsbord.formaten : STANDAARD_FORMATEN;
+  const reeksen = grijsbordPerDikte(stuklijst, formaten);
+  const grijsbordRegel = reeksen
+    .map((x) => {
+      const tel = new Map<string, number>();
+      for (const v of x.vellen) tel.set(v.naam, (tel.get(v.naam) ?? 0) + 1);
+      return tk.t("grijsbord.voorblad", { vellen: [...tel].map(([n, k]) => `${k} × ${n}`).join(", "), dikte: tk.g(x.dikte) });
+    })
+    .join(" · ");
+  const velVan = new Map<string, number[]>();
+  let nr = 0;
+  for (const x of reeksen) for (const v of x.vellen) {
+    nr++;
+    for (const d of v.aftekening.delen) velVan.set(d.deel.naam, [...new Set([...(velVan.get(d.deel.naam) ?? []), nr])]);
+  }
+  const grijsMeldingen = reeksen.flatMap((x) => x.meldingen).map((m) => tk.t(`melding.${m.code}`, m.waarden));
+  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen]) });
   // HL3: snijoverzicht grijsbord (pagina 2)
   const snij = snijoverzicht(stuklijst);
-  inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet) });
+  inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan) });
 
   // HL4–HL8, plan 0.6: elke stap met een eigen tekening (los onderdeel of samenvoeging, in zijn kijkhoek)
   const scharnieren = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
@@ -355,7 +373,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
   }
 
   // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
-  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t);
+  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten);
   inhoud.push(...grijs.inhoud);
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
   const papierDeel = papierPaginas(gesorteerd, tk, keuze);

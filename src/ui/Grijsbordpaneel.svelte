@@ -1,0 +1,120 @@
+<script lang="ts">
+  // H24, GB2 (plan 0.6): paneel "Grijsbord": de beschikbare formaten (standaard A5 en A4), "Formaat toevoegen" met
+  // breedte × hoogte, naam, looprichting en voorraad. Het ontwerp bewaart de gekozen lijst; de app onthoudt de
+  // eigen formaten (localStorage) als begin voor een volgend ontwerp. Daaronder de indeling: aantal vellen per formaat.
+  import { getal, vul } from "../i18n";
+  import { taal, t } from "../i18n/taal.svelte";
+  import { grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
+  import type { Stuklijst } from "../kern/stuklijst";
+  import { staat } from "./staat.svelte";
+
+  let { stuklijst }: { stuklijst: Stuklijst } = $props();
+  const g = (w: number) => getal(taal.huidig, w);
+  const SLEUTEL = "boxbuilder.grijsbordFormaten";
+
+  function appLijst(): Grijsbordformaat[] {
+    try {
+      const x = JSON.parse(localStorage.getItem(SLEUTEL) ?? "null") as Grijsbordformaat[] | null;
+      return Array.isArray(x) && x.length ? x : [...STANDAARD_FORMATEN];
+    } catch {
+      return [...STANDAARD_FORMATEN];
+    }
+  }
+
+  const formaten = $derived<Grijsbordformaat[]>(staat.ontwerp.grijsbord?.formaten?.length ? staat.ontwerp.grijsbord.formaten : [...STANDAARD_FORMATEN]);
+  const indeling = $derived(grijsbordPerDikte(stuklijst, formaten));
+  const telling = $derived(
+    indeling.map((x) => {
+      const tel = new Map<string, number>();
+      for (const v of x.vellen) tel.set(v.naam, (tel.get(v.naam) ?? 0) + 1);
+      return { dikte: x.dikte, vellen: [...tel].map(([n, k]) => `${k} × ${n}`).join(", "), meldingen: x.meldingen };
+    }),
+  );
+
+  function zet(lijst: Grijsbordformaat[]): void {
+    staat.ontwerp = { ...staat.ontwerp, grijsbord: { formaten: lijst } };
+    try {
+      localStorage.setItem(SLEUTEL, JSON.stringify(lijst));
+    } catch {
+      /* geen opslag: alleen in het ontwerp */
+    }
+  }
+
+  let naam = $state("");
+  let breedte = $state(500);
+  let hoogte = $state(350);
+  let looprichting = $state<"lang" | "kort">("lang");
+  let voorraad = $state<number | null>(null);
+
+  function voegToe(): void {
+    if (!(breedte > 0 && hoogte > 0)) return;
+    const basis = staat.ontwerp.grijsbord?.formaten?.length ? staat.ontwerp.grijsbord.formaten : appLijst();
+    const nieuw: Grijsbordformaat = { naam: naam.trim() || `${g(breedte)} × ${g(hoogte)}`, breedte, hoogte, ...(looprichting === "kort" ? { looprichting } : {}), ...(voorraad ? { voorraad } : {}) };
+    zet([...basis, nieuw]);
+    naam = "";
+  }
+</script>
+
+<section class="grijsbord" data-testid="grijsbord">
+  <h3>{t("grijsbord.kop")}</h3>
+  <p class="uitleg">{t("grijsbord.uitleg")}</p>
+  <ul>
+    {#each formaten as f, i (i)}
+      <li data-formaat={f.naam}>
+        <span>{f.naam} – {g(f.breedte)} × {g(f.hoogte)}{f.looprichting === "kort" ? ` (${t("grijsbord.kort")})` : ""}{f.voorraad ? ` · ${t("grijsbord.voorraad")} ${f.voorraad}` : ""}</span>
+        {#if formaten.length > 1}
+          <button type="button" onclick={() => zet(formaten.filter((_, j) => j !== i))}>{t("grijsbord.weg")}</button>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+  {#if staat.ontwerp.grijsbord}
+    <button type="button" onclick={() => (staat.ontwerp = { ...staat.ontwerp, grijsbord: undefined })}>{t("grijsbord.standaard")}</button>
+  {/if}
+  <form onsubmit={(e) => (e.preventDefault(), voegToe())}>
+    <label>{t("grijsbord.naam")} <input bind:value={naam} data-testid="grijsbord-naam" /></label>
+    <label>{t("grijsbord.breedte")} <input type="number" min="1" bind:value={breedte} data-testid="grijsbord-breedte" /></label>
+    <label>{t("grijsbord.hoogte")} <input type="number" min="1" bind:value={hoogte} data-testid="grijsbord-hoogte" /></label>
+    <label
+      >{t("grijsbord.looprichting")}
+      <select bind:value={looprichting}>
+        <option value="lang">{t("grijsbord.lang")}</option>
+        <option value="kort">{t("grijsbord.kort")}</option>
+      </select></label
+    >
+    <label>{t("grijsbord.voorraad")} <input type="number" min="0" bind:value={voorraad} /></label>
+    <button type="submit" data-testid="grijsbord-toevoegen">{t("grijsbord.toevoegen")}</button>
+  </form>
+  {#each telling as x (x.dikte)}
+    <p class="telling" data-testid="grijsbord-telling">{vul(t("grijsbord.voorblad"), { vellen: x.vellen, dikte: g(x.dikte) })}</p>
+    {#each x.meldingen as m, i (i)}
+      <p class="melding" role="status">⚠ {vul(t("melding.groter-vel"), m.waarden)}</p>
+    {/each}
+  {/each}
+</section>
+
+<style>
+  .grijsbord ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.3em 0;
+  }
+  .grijsbord li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5em;
+  }
+  .grijsbord form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3em;
+    margin: 0.4em 0;
+  }
+  .grijsbord input {
+    width: 6em;
+  }
+  .uitleg {
+    font-size: 0.85em;
+    color: #555;
+  }
+</style>

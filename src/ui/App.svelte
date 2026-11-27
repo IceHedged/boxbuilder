@@ -12,6 +12,7 @@
   import { botsingVan, rodeDelen } from "../kern/botsing";
   import { scharnierHoeken } from "../kern/ruimte";
   import Templateresultaat from "./Templateresultaat.svelte";
+  import Grijsbordpaneel from "./Grijsbordpaneel.svelte";
   import Vakkenpaneel from "./Vakkenpaneel.svelte";
   import Onderdelenlijst from "./Onderdelenlijst.svelte";
   import Vrijpaneel from "./Vrijpaneel.svelte";
@@ -496,6 +497,8 @@
     {:else}
       <Templateresultaat {resultaat} {stuklijst} {dikte} {papier} />
     {/if}
+    <!-- H24, GB2: paneel Grijsbord bij de stuklijst -->
+    <Grijsbordpaneel {stuklijst} />
   </aside>
 </div>
 
