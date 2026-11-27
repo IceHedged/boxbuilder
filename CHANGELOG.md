@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.6.1 – in ontwikkeling
+
+Volgens [plan 0.6.1](docs/Boxbuilder%20%E2%80%93%20plan%200.6.1%20schotten%2C%20binnen%20en%20buiten%2C%20bouwvolgorde%20en%20grijsbord.md), stappen W0–W10. Open punt V5 (veelhoekbak, kraag in één stuk): variant B, gekozen 27 nov.
+
+- W0: regeldocument aangevuld: H8.7 vrij boetseren naar handleiding (VB1–VB6; AF1: plan 0.6.1 noemt H8.5, dat bestaat al), H12.9 schotten in een bestaande bak (SC1–SC8), H15.7 binnen en buiten per exemplaar (BZ1–BZ6), H16.6 zijden en penseel (PZ1–PZ4) en linnen blijft linnen (N34), H17.7 schakelaar "Bekleed alle bakken" (N35), H18.5 hele bovenkant als klep (N32), H18.6 kraag in één stuk papier (VK1–VK7, variant B), H20.1 teksten (TX1–TX4), H20.9 gebruiksvriendelijke bouwvolgorde (GV1–GV9), H24 GB6–GB13; besluiten N23–N35 en de correctie van plan 0.6 (6.9) in H10. Fixture `tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder`.
+- W1: grijsbord (GB6, GB7). Oorzaken F14 en F15 bevestigd met rode tests (O3 en D7 verloren delen; LV2–LV3 4 mm uit elkaar). Nieuwe guillotine-indeling in `kern/kartonindeling.ts`: een vel komt erbij zolang een deel nergens past (geen deel kwijt), de delen die een groter formaat nodig hebben eerst en de kleine vullen de rest (GB10), tussenruimte 0 tussen rechthoeken en 2 naast een polygoon (N30), 30 combinaties van volgorde, keuzeregel en splitsing, de beste op aantal vellen, oppervlak en gedeelde sneden (GB11); `sluitAan()` wordt niet meer gebruikt voor het grijsbord. Clamshell met lade: 4 × A4 (K1 + RV + LV1, K3 + LV2 + LZ1, K2 + G, RA + H1 + RZ1) en 5 × A5, alle 17 delen op een vel. Veranderde snapshot: `h24-grijsbord` (kraagdoos, nog steeds 4 × A5, andere verdeling: GB7). Nieuwe tests GB6 (elke kaart), F14, LV (x = 40 en 80), tussenruimte bij een polygoon.
+
 ## 0.6.0 – 27 november 2026
 
 Volgens [plan 0.6](docs/Boxbuilder%20%E2%80%93%20plan%200.6%20handleidingen%20per%20onderdeel%2C%20vouwreeksen%20en%20grijsbord.md), stappen Z0–Z11. Hoofdstuk 10 van het plan (raster in Edge) is niet uitgevoerd: door de gebruiker zelf opgelost (H10, U6).

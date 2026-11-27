@@ -2,7 +2,7 @@
 // R1–R8 blijven gelden. Rechte randen geven een gedeelde snee (R6): P-platen van O5, K1 = K3.
 import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
-import { deelIn, rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
+import { rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
 import type { PapierDeel } from "./papier";
 import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
 import type { Uitslagdeel } from "./uitslag";
@@ -58,21 +58,8 @@ function labels(p: Plaat | Stukregel): string[] {
 export function kartonAftekeningen(platen: (Plaat | Stukregel)[], vel: VelMaat = GRIJSBORD): Aftekening[] {
   const delen = platen.flatMap((p) => labels(p).map((label) => rechthoek(p, label)));
   if (delen.length === 0) return [];
-  for (let n = 1; n <= 12; n++) {
-    const vellen = Array.from({ length: n }, () => vel);
-    const indeling = deelIn(delen, vellen, TUSSENRUIMTE);
-    if (!indeling.gelukt) continue;
-    const perId = new Map(delen.map((d) => [d.id, d]));
-    return vellen
-      .map((v, i) =>
-        maakAftekening(
-          v,
-          indeling.plaatsingen.filter((p) => p.vel === i).map((p) => ({ deel: perId.get(p.id)!, x: p.x, y: p.y, b: p.b, h: p.h, gedraaid: p.gedraaid })),
-        ),
-      )
-      .filter((a) => a.delen.length > 0);
-  }
-  return [];
+  const f: Grijsbordformaat = { naam: "vel", breedte: vel.breedte, hoogte: vel.hoogte };
+  return beste(delen, [f], 0).vellen.map((v) => naarAftekening(v, vel));
 }
 
 // ------------------------------------------------------------------ H24 (plan 0.6): grijsbord in vellen
@@ -100,6 +87,10 @@ export interface Grijsbordvel {
   breedte: number;
   hoogte: number;
   aftekening: Aftekening;
+  /** GB12: het grootste restdeel (b × h), bruikbaar voor een volgend werk. */
+  rest: { b: number; h: number } | null;
+  /** GB8: de velrand die eerst recht gesneden wordt. */
+  velrand: number;
 }
 
 export interface GrijsbordIndeling {
@@ -118,54 +109,268 @@ function velMaat(f: Grijsbordformaat): VelMaat {
 /** Past een deel (in een van beide richtingen) op een vel? */
 const past = (d: { b: number; h: number }, f: { breedte: number; hoogte: number }) => (d.b <= f.breedte + 1e-9 && d.h <= f.hoogte + 1e-9) || (d.h <= f.breedte + 1e-9 && d.b <= f.hoogte + 1e-9);
 
+// ------------------------------------------------------------------ H24, GB6–GB11 (plan 0.6.1): guillotine-indeling
+
+/** Een vrije rechthoek op een vel. */
+interface Vrij {
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+}
+
+/** Een deel op een vel: linkerbovenhoek en maat op het vel (na draaien). */
+interface Geplaatst {
+  deel: PapierDeel;
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+  gedraaid: boolean;
+}
+
+/** Een vel van de indeling in aanbouw. */
+interface OpenVel {
+  f: Grijsbordformaat;
+  vrij: Vrij[];
+  delen: Geplaatst[];
+}
+
+type Volgorde = "oppervlak" | "lang" | "kort" | "hoogte" | "omtrek";
+type Keuze = "korte-zijde" | "oppervlak" | "lange-zijde";
+type Splitsing = "kort" | "lang";
+
+const EPS = 1e-9;
+
+/** GB7, N30, H19.1: een polygoon houdt tussenruimte 2 rondom; tussen twee rechthoeken is de rand één snee. */
+function isPolygoon(d: PapierDeel): boolean {
+  const c = d.uitslag!.contour;
+  const op = (a: number, w: number) => Math.abs(a) < 1e-6 || Math.abs(a - w) < 1e-6;
+  return c.length !== 4 || !c.every((q) => op(q.x, d.b) && op(q.y, d.h));
+}
+
+/** GB8: het bruikbare deel van een vel na het bijsnijden van de velrand (rondom). */
+function nuttig(f: { breedte: number; hoogte: number }, rand: number) {
+  return { breedte: f.breedte - 2 * rand, hoogte: f.hoogte - 2 * rand };
+}
+
+/** Ruimte die een deel in een vrije rechthoek inneemt: een polygoon met tussenruimte, niet aan de (bijgesneden) velrand. */
+function ruimteVoor(d: PapierDeel, gedraaid: boolean, r: Vrij, vel: OpenVel, rand: number, poly: boolean) {
+  const b = gedraaid ? d.h : d.b;
+  const h = gedraaid ? d.b : d.h;
+  if (!poly) return { dx: 0, dy: 0, w: b, hh: h, b, h };
+  const g = TUSSENRUIMTE;
+  const dx = r.x > rand + EPS ? g : 0;
+  const dy = r.y > rand + EPS ? g : 0;
+  const w = dx + b + (r.x + dx + b < vel.f.breedte - rand - EPS ? g : 0);
+  const hh = dy + h + (r.y + dy + h < vel.f.hoogte - rand - EPS ? g : 0);
+  return { dx, dy, w, hh, b, h };
+}
+
+/** Score van een vrije rechthoek voor een deel (lager = beter). */
+function score(k: Keuze, r: Vrij, w: number, h: number): number {
+  const rb = r.b - w;
+  const rh = r.h - h;
+  if (k === "korte-zijde") return Math.min(rb, rh) * 1e4 + Math.max(rb, rh);
+  if (k === "lange-zijde") return Math.max(rb, rh) * 1e4 + Math.min(rb, rh);
+  return (r.b * r.h - w * h) * 1e4 + Math.min(rb, rh);
+}
+
+/** Guillotine (H5): de rest van een vrije rechthoek in twee rechthoeken, langs de korte of de lange rest. */
+function splits(r: Vrij, w: number, h: number, s: Splitsing): Vrij[] {
+  const rb = r.b - w;
+  const rh = r.h - h;
+  const horizontaal = s === "kort" ? rb < rh : rb >= rh;
+  const stukken = horizontaal
+    ? [
+        { x: r.x + w, y: r.y, b: rb, h },
+        { x: r.x, y: r.y + h, b: r.b, h: rh },
+      ]
+    : [
+        { x: r.x + w, y: r.y, b: rb, h: r.h },
+        { x: r.x, y: r.y + h, b: w, h: rh },
+      ];
+  return stukken.filter((q) => q.b > EPS && q.h > EPS);
+}
+
+/** Voeg naast elkaar liggende vrije rechthoeken met dezelfde rand samen (minder versnippering). */
+function voegSamen(lijst: Vrij[]): void {
+  const is = (p: number, q: number) => Math.abs(p - q) < EPS;
+  let veranderd = true;
+  while (veranderd) {
+    veranderd = false;
+    zoek: for (let i = 0; i < lijst.length; i++) {
+      for (let j = 0; j < lijst.length; j++) {
+        if (i === j) continue;
+        const a = lijst[i]!;
+        const c = lijst[j]!;
+        if (is(a.y, c.y) && is(a.h, c.h) && is(a.x + a.b, c.x)) lijst[i] = { ...a, b: a.b + c.b };
+        else if (is(a.x, c.x) && is(a.b, c.b) && is(a.y + a.h, c.y)) lijst[i] = { ...a, h: a.h + c.h };
+        else continue;
+        lijst.splice(j, 1);
+        veranderd = true;
+        break zoek;
+      }
+    }
+  }
+}
+
+/** Sorteersleutel van een deel (groter eerst). */
+function sleutel(v: Volgorde, d: PapierDeel): number {
+  const l = Math.max(d.b, d.h);
+  const k = Math.min(d.b, d.h);
+  if (v === "oppervlak") return d.b * d.h;
+  if (v === "lang") return l * 1e4 + k;
+  if (v === "kort") return k * 1e4 + l;
+  if (v === "hoogte") return d.h * 1e4 + d.b;
+  return (l + k) * 1e4 + l;
+}
+
 /**
- * H24, GB1–GB3: de kartondelen over vellen van de beschikbare formaten. Elk deel op het kleinste formaat waar het op
- * past (standaard A5, anders A4); doel 1: zo weinig mogelijk vellen (de grootste vellen eerst gevuld, de kleine
- * delen ook in hun restruimte); doel 2: kleine vellen eerst in de lijst. Past een deel op geen formaat: een melding
- * en een vel op maat (het grootste formaat waar het op past, anders de kleinste rechthoek om het deel).
+ * Eén indeling met één volgorde, keuzeregel en splitsing. Elk deel gaat op de vrije plaats met de beste score op het
+ * eerste open vel waar het past; past het nergens, dan komt er een vel bij van het kleinste formaat waar het op past
+ * (GB6: geen deel kwijt). GB10: de delen die een groter formaat nodig hebben eerst; de kleinere vullen daarna de
+ * rest van die vellen. GB11: gelijke delen staan in de volgorde naast elkaar en komen zo in een blok.
  */
-export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN): GrijsbordIndeling {
+function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgorde, k: Keuze, s: Splitsing, rand: number): OpenVel[] {
+  const klasse = (d: PapierDeel) => lijst.findIndex((f) => past(d, nuttig(f, rand)));
+  const volgorde = [...delen].sort(
+    (a, b) => klasse(b) - klasse(a) || sleutel(v, b) - sleutel(v, a) || a.naam.localeCompare(b.naam) || (a.label ?? "").localeCompare(b.label ?? "", undefined, { numeric: true }),
+  );
+  const vellen: OpenVel[] = [];
+  for (const d of volgorde) {
+    const poly = isPolygoon(d);
+    const zoek = (vel: OpenVel) => {
+      let keus: { ri: number; gedraaid: boolean; sc: number } | null = null;
+      vel.vrij.forEach((r, ri) => {
+        for (const gedraaid of [false, true]) {
+          const m = ruimteVoor(d, gedraaid, r, vel, rand, poly);
+          if (m.w > r.b + EPS || m.hh > r.h + EPS) continue;
+          const sc = score(k, r, m.w, m.hh);
+          if (!keus || sc < keus.sc - EPS) keus = { ri, gedraaid, sc };
+        }
+      });
+      return keus as { ri: number; gedraaid: boolean; sc: number } | null;
+    };
+    let vel: OpenVel | undefined;
+    let keus: { ri: number; gedraaid: boolean } | null = null;
+    for (const w of vellen) {
+      keus = zoek(w);
+      if (keus) {
+        vel = w;
+        break;
+      }
+    }
+    if (!vel || !keus) {
+      const f = lijst[klasse(d)]!;
+      const n = nuttig(f, rand);
+      vel = { f, vrij: [{ x: rand, y: rand, b: n.breedte, h: n.hoogte }], delen: [] };
+      vellen.push(vel);
+      keus = zoek(vel)!;
+    }
+    const r = vel.vrij[keus.ri]!;
+    const m = ruimteVoor(d, keus.gedraaid, r, vel, rand, poly);
+    vel.vrij.splice(keus.ri, 1);
+    vel.delen.push({ deel: d, x: r.x + m.dx, y: r.y + m.dy, b: m.b, h: m.h, gedraaid: keus.gedraaid });
+    vel.vrij.push(...splits(r, m.w, m.hh, s));
+    voegSamen(vel.vrij);
+  }
+  return vellen;
+}
+
+/** GB9, doel 3: lengte van de gedeelde sneden (randen van twee rechthoeken tegen elkaar). */
+function gedeeldeLengte(vellen: OpenVel[]): number {
+  const is = (p: number, q: number) => Math.abs(p - q) < 1e-6;
+  let som = 0;
+  for (const v of vellen) {
+    const r = v.delen.filter((d) => !isPolygoon(d.deel));
+    for (let i = 0; i < r.length; i++) {
+      for (let j = i + 1; j < r.length; j++) {
+        const a = r[i]!;
+        const c = r[j]!;
+        if (is(a.x + a.b, c.x) || is(c.x + c.b, a.x)) som += Math.max(0, Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y));
+        if (is(a.y + a.h, c.y) || is(c.y + c.h, a.y)) som += Math.max(0, Math.min(a.x + a.b, c.x + c.b) - Math.max(a.x, c.x));
+      }
+    }
+  }
+  return som;
+}
+
+/** GB12: de grootste vrije rechthoek van een vel (b × h). */
+function grootsteRest(v: OpenVel): { b: number; h: number } | null {
+  const r = [...v.vrij].sort((a, c) => c.b * c.h - a.b * a.h)[0];
+  return r ? { b: Math.round(r.b * 10) / 10, h: Math.round(r.h * 10) / 10 } : null;
+}
+
+/** GB11: tijdslimiet voor de zoektocht (ms); daarna de beste tot dan. */
+const TIJDSLIMIET = 250;
+
+/**
+ * GB9–GB11: probeer de volgordes, keuzeregels en splitsingen en neem de beste: 1. elk deel op een vel (altijd, GB6),
+ * 2. zo weinig mogelijk vellen (en het kleinste oppervlak: geen A4 waar A5 kan), 3. zo veel mogelijk gedeelde sneden.
+ */
+function beste(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], rand: number): { vellen: OpenVel[] } {
+  const begin = Date.now();
+  let top: { vellen: OpenVel[]; n: number; opp: number; snee: number } | null = null;
+  for (const v of ["oppervlak", "lang", "kort", "hoogte", "omtrek"] as Volgorde[]) {
+    for (const k of ["korte-zijde", "oppervlak", "lange-zijde"] as Keuze[]) {
+      for (const s of ["kort", "lang"] as Splitsing[]) {
+        if (top && Date.now() - begin > TIJDSLIMIET) return top;
+        const vellen = pak(delen, lijst, v, k, s, rand);
+        const n = vellen.length;
+        const opp = vellen.reduce((t, x) => t + x.f.breedte * x.f.hoogte, 0);
+        const snee = gedeeldeLengte(vellen);
+        const beter = !top || n < top.n || (n === top.n && (opp < top.opp - EPS || (Math.abs(opp - top.opp) < EPS && snee > top.snee + EPS)));
+        if (beter) top = { vellen, n, opp, snee };
+      }
+    }
+  }
+  return top!;
+}
+
+function naarAftekening(v: OpenVel, maat: VelMaat): Aftekening {
+  return maakAftekening(
+    maat,
+    v.delen.map((d) => ({ deel: d.deel, x: d.x, y: d.y, b: d.b, h: d.h, gedraaid: d.gedraaid })),
+  );
+}
+
+/** Instellingen van de indeling (GB8). */
+export interface GrijsbordInstelling {
+  /** GB8: velrand die eerst recht gesneden wordt (0, 2 of 5). */
+  velrand?: number;
+}
+
+/**
+ * H24, GB1, GB6–GB11: de kartondelen over vellen van de beschikbare formaten. Elk deel komt op een vel (GB6). Een deel
+ * dat op geen formaat past: een melding en een vel op maat (het grootste formaat waar het op past, anders de kleinste
+ * rechthoek om het deel). Kleine vellen eerst in de lijst (GB9, doel 4).
+ */
+export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): GrijsbordIndeling {
   const delen = platen.flatMap((p) => labels(p).map((label) => rechthoek(p, label)));
   const meldingen: GrijsbordIndeling["meldingen"] = [];
   if (delen.length === 0) return { vellen: [], meldingen };
+  const rand = instelling.velrand ?? 0;
   const lijst = [...(formaten.length ? formaten : STANDAARD_FORMATEN)].sort((a, b) => a.breedte * a.hoogte - b.breedte * b.hoogte);
-  const perId = new Map(delen.map((d) => [d.id, d]));
   // GB1: te groot voor elk formaat: een eigen vel op maat
-  const opMaat = delen.filter((d) => !lijst.some((f) => past(d, f)));
+  const opMaat = delen.filter((d) => !lijst.some((f) => past(d, nuttig(f, rand))));
   const gewoon = delen.filter((d) => !opMaat.includes(d));
   for (const d of opMaat) meldingen.push({ code: "groter-vel", waarden: { code: d.naam } });
-  // het kleinste formaat per deel
-  const klasse = (d: PapierDeel) => lijst.findIndex((f) => past(d, f));
-  const aantallen = lijst.map(() => 0);
-  // GB3: van het grootste formaat naar het kleinste: zo weinig vellen als nodig voor de delen die minstens dat formaat
-  // nodig hebben (met de kleinere delen erbij in de restruimte)
-  const vellenVan = (n: number[]) => lijst.flatMap((f, i) => Array.from({ length: n[i]! }, () => ({ f, v: velMaat(f) })));
-  for (let i = lijst.length - 1; i >= 0; i--) {
-    const nodig = gewoon.filter((d) => klasse(d) >= i);
-    if (nodig.length === 0) continue;
-    for (let k = 0; k <= 60; k++) {
-      aantallen[i] = k;
-      // de grote vellen eerst (in deelIn), zodat de grote delen daar komen
-      const v = vellenVan(aantallen).reverse();
-      if (v.length && deelIn(nodig, v.map((x) => x.v), TUSSENRUIMTE).gelukt) break;
-    }
-  }
-  // de uiteindelijke indeling: grote vellen eerst gevuld, daarna in de lijst kleine vellen eerst (GB3, doel 2)
-  const vellen = vellenVan(aantallen).reverse();
-  const indeling = deelIn(gewoon, vellen.map((x) => x.v), TUSSENRUIMTE);
-  const uit: Grijsbordvel[] = vellen
-    .map((x, i) => ({
-      naam: x.f.naam,
-      breedte: x.f.breedte,
-      hoogte: x.f.hoogte,
-      aftekening: maakAftekening(x.v, indeling.plaatsingen.filter((p) => p.vel === i).map((p) => ({ deel: perId.get(p.id)!, x: p.x, y: p.y, b: p.b, h: p.h, gedraaid: p.gedraaid }))),
-    }))
-    .filter((v) => v.aftekening.delen.length > 0);
+  const uit: Grijsbordvel[] = gewoon.length
+    ? beste(gewoon, lijst, rand).vellen.map((v) => ({
+        naam: v.f.naam,
+        breedte: v.f.breedte,
+        hoogte: v.f.hoogte,
+        aftekening: naarAftekening(v, velMaat(v.f)),
+        rest: grootsteRest(v),
+        velrand: rand,
+      }))
+    : [];
   for (const d of opMaat) {
     const groot = [...lijst].reverse().find((f) => past(d, f));
     const f = groot ?? { naam: "op maat", breedte: Math.ceil(d.b), hoogte: Math.ceil(d.h) };
     const v = { breedte: f.breedte, hoogte: f.hoogte };
-    uit.push({ naam: f.naam, breedte: f.breedte, hoogte: f.hoogte, aftekening: maakAftekening(v, [{ deel: d, x: 0, y: 0, b: d.b, h: d.h, gedraaid: false }]) });
+    uit.push({ naam: f.naam, breedte: f.breedte, hoogte: f.hoogte, aftekening: maakAftekening(v, [{ deel: d, x: 0, y: 0, b: d.b, h: d.h, gedraaid: false }]), rest: null, velrand: 0 });
   }
   uit.sort((a, b) => a.breedte * a.hoogte - b.breedte * b.hoogte);
   return { vellen: uit, meldingen };
