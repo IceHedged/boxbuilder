@@ -579,6 +579,19 @@ Een wijziging aan alleen volgende delen (bijv. alleen D langer) is lokaal: regel
 2. Per testgeval vastleggen wat de pop-up precies toont.
 3. De tabel overnemen als automatische test in de code, vóór de functie gebouwd wordt.
 
+### 8.7 Vrij boetseren naar handleiding (vanaf 0.6.1, N31, AF1)
+
+Na vrij boetseren blijven de wijzigingen in het log staan tot de gebruiker "Parameters aanpassen" kiest. Het open log telt mee voor alles wat de app toont en exporteert.
+
+| # | Regel |
+| --- | --- |
+| VB1 | **Eén effectief ontwerp** (N31): `effectiefResultaat(o)` = template(parameters) → uitzonderingen en vrije onderdelen (`pasOnderdelenToe`) → open log (`blokkenMetLog`). 3D, stuklijst, handleiding, papier, grijsbord, vakdiagram en voorblad gebruiken alleen deze functie. |
+| VB2 | **Export met open log**: een dialoog vóór de export: "Er zijn wijzigingen uit vrij boetseren die nog niet zijn doorgevoerd." Knoppen: **Doorvoeren en exporteren** (standaard; `pasToe` met de standaardkeuzes) · **Exporteren zoals in 3D** (het log wordt per blok een uitzondering) · **Annuleren**. Nooit stil negeren. |
+| VB3 | **Maten uit de blokken.** Een kartondeel met een uitzondering of uit het log krijgt zijn maat uit zijn blok: de twee grootste maten = lengte × breedte, de kleinste = dikte (B3). Test: voor elk blok is `dikte` = kleinste blokmaat. |
+| VB4 | **Papier volgt.** Een vlak met ten minste één gewijzigd blok krijgt zijn maat (Lo, Wo, Ho) uit de omhulling van zijn blokken per exemplaar (BZ1). Past de uitslag dan niet bij de regels van het vlaktype (bijv. wanden met een verschillende hoogte): melding "Papier van <vlak> past niet meer: controleer de uitslag" en een uitslag stuk per stuk (BK3) per gewijzigd blok. |
+| VB5 | **Schotten en vakken volgen.** Het vakdiagram rekent met de effectieve schotmaten en de effectieve binnenmaat. |
+| VB6 | **Bestandstest** `tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder`: met "Doorvoeren" is de romp 11 lager (RA 69 × 35, RZ 32 × 35), SK 9,5 lager, en het voorblad toont dezelfde hoogte als de 3D-weergave (OS1). Met "Zoals in 3D": dezelfde maten als uitzonderingen. In beide gevallen past het papier van de romp bij de nieuwe hoogte. |
+
 ## 9. Datamodel
 
 Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemaversie). Alles in mm. Het bestand bevat alleen wat de gebruiker bepaalt; uitslagen, vel-indeling en stappenplan worden altijd opnieuw berekend. Sleutels zijn voluit geschreven (bijv. `breedte`, niet `b`).
@@ -871,6 +884,32 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | U10 | Plan 0.6, 6.9 (bakkentoren): "… helften binnen → sluiting of deksel"; BV4 zegt: lus en pen ná buiten, vóór binnen. | **BV4 geldt** (volgordetest BV6): de sluiting komt ná de buitenbekleding van de helften en vóór hun binnenbekleding. |
 | U8 | Kast van platen op linnen (O2, O3a, O3, O4): de stand "open" van de 3D-weergave ligt niet plat (K3 op 105°). | Het eigen assenstelsel van een kast is **plat op het linnen** (alle platen uitgeklapt om hun linnen scharnier, H20.4). De samenvoegstap toont de kast in de gesloten stand van het geheel. |
 
+**27 nov 2026 – plan 0.6.1: schotten, binnen en buiten, bouwvolgorde, grijsbord en vrij boetseren** (zie "Boxbuilder – plan 0.6.1 schotten, binnen en buiten, bouwvolgorde en grijsbord"):
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| N23 | **Schotten per segment.** Elk segment met schotten is een eigen onderdeel `schotten.<segment>`; het hoort bij zijn eigen bak (romp, dekselbak, lade, laag). | H12.9 |
+| N24 | **Schotten vóór samenvoegen.** Schotten komen in de bak direct na "binnen bekleden" van die bak, vóór de bak op de kast komt en vóór de lade in de romp schuift. | H12.9 |
+| N25 | **Binnen en buiten per exemplaar.** "Binnen" van een blokzijde wijst naar het midden van zijn eigen exemplaar (één bak, één lade). | H15.7 |
+| N26 | **Elke zichtbare zijde heeft een vlak.** Een test bewaakt dit. | H16.6 |
+| N27 | **Inzetten los bekleden** (GV): legplanken, schotten en kraag los bekleed en daarna in de al beklede romp of bak gezet; eerst de romp binnen in één stuk. Bevestigd 27 nov voor de ladekast. | H20.9 |
+| N28 | **Bakkentoren: helft binnen vóór bakken.** | H20.9 |
+| N29 | **Grijsbord: A5 standaard**, A4 alleen als een deel niet op A5 past of als de gebruiker A4 kiest (vervangt GB3). Bevestigd 27 nov. | H24 |
+| N30 | **Gedeelde snede tussen rechthoeken**: tussenruimte 0; 2 alleen naast een polygoon. | H24 |
+| N31 | **Vrij boetseren: één effectief ontwerp** (template + parameters + uitzonderingen + open log). | H8.7 |
+| N32 | **D7 "Hele bovenkant als klep"** (schakelaar, standaard uit). Bevestigd 27 nov. | H18.5 |
+| N33 | **Veelhoekbak: kraagpapier in één stuk**; variant B van V5 (papier buiten als scharnier, binnen tot de bodem). Bevestigd 27 nov. | H18.6 |
+| N34 | **Linnen blijft linnen.** Een scharnierstrook heeft altijd de rol Linnen, ook onder sierpapier. | H16.6 |
+| N35 | **Bakkentoren: schakelaar "Bekleed alle bakken"** (standaard aan); uit: per bak eigen vlakken `bak<i>.buiten`, `bak<i>.binnen`. Bevestigd 27 nov. | H17.7 |
+
+**Correctie van plan 0.6, 6.9 (bakkentoren):** plan 0.6 zette "Bakken verlijmen" vóór "Helft binnen bekleden". Een helft met bakken erin is niet goed meer te bekleden. Vanaf 0.6.1 (N28): helften binnen vóór de bakken.
+
+**Verschillen en voorstellen bij de uitvoering van plan 0.6.1 (te bevestigen):**
+
+| # | Verschil of ontbrekende regel | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| AF1 | Plan 0.6.1 noemt "nieuw H8.5" voor vrij boetseren naar handleiding; H8.5 bestaat al (testgevallen). | Het nieuwe hoofdstuk heet **H8.7**. De regelcodes (VB) blijven. |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.
@@ -1065,6 +1104,21 @@ Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5).
 | LD4 | Netto maat van het segment = lade binnen (karton) − 2p. Schothoogte in een lade = lade binnenhoogte − p − 1 (H11.2), naar beneden op 0,5. |
 | LD5 | Test (Q1): O5, lade 2 → 3 vakken, kopieer naar alle lades → 6 korte schotten in de stuklijst. |
 
+### 12.9 Schotten in een bestaande bak (vanaf 0.6.1, N23, N24)
+
+| # | Regel |
+| --- | --- |
+| SC1 | **Eén onderdeel per segment** (N23). Elk segment met ten minste één schot geeft een onderdeel `schotten.<segment>` (soort "schotten"). Het onderdeel weet zijn **gastheer**: het onderdeel waarin het segment ligt (bak, romp, dekselbak, lade × n, bak × n van de bakkentoren). |
+| SC2 | **Gastheer uit de geometrie.** De gastheer is het onderdeel waarvan de binnenruimte het segment bevat. Geen vaste naam per template. Test: elk schot ligt binnen de omhulling van zijn gastheer. |
+| SC3 | **Volgorde** (N24, BV2 fase 6b): skelet gastheer → buiten → binnen → **schotten bekleden** → **schotten plaatsen** → daarna pas samenvoegen (op de kast, in de romp, in de toren). Bij herhaling (lades, bakken): schotten × n, direct na "binnen bekleden (× n)". |
+| SC4 | **Schotten bekleden**: tekening van één schot per soort (SL, SK), los, plat op de tafel, met "× n". Geen samengesteld kruis. Bij methode "kruis": tweede tekening met de inkeping. |
+| SC5 | **Schotten plaatsen**: tekening van de gastheer **alleen**, open, binnen bekleed (AZ2), de schotten in de accentkleur met een pijl van boven. Het vakdiagram van **dit** segment staat ernaast. Kop: "Schotten in de <gastheer> plaatsen". |
+| SC6 | **Vouwreeks schotpapier** (H23.3): a. papier plat, schot op de middellijn · b. papier over de bovenrand naar de andere zijde · c. flappen van 8 aan de uiteinden omvouwen · d. (methode kruis) inkeping door papier en karton snijden. |
+| SC7 | **Geen "schotten"-tekst zonder schotten** (TX2). |
+| SC8 | **Lade met schotten**: zelfde regels. Gastheer = de lade (× n). De stap komt vóór "Lade passen". |
+
+Tests: SC-a (clamshell met lade, schotten in romp en dekselbak: twee onderdelen, elk vóór zijn samenvoeging met de kast), SC-b (ladekast met schotten in de lades: stap vóór "Lade passen"), SC-c (bakkentoren met vakken in laag 2: vóór "Bakken verlijmen"), SC-d (OD1 is een harde fout: een blok zonder onderdeel geeft een melding in de app en een rode test).
+
 ## 13. Sluiting met pen en lus (vanaf 0.2)
 
 | # | Regel |
@@ -1203,6 +1257,19 @@ Binnen eerst bekleden, dan de schotten (15.4). De handleiding toont dat in die v
 - Bij strook rondom en stuk per stuk rekent elk wanddeel met zijn eigen maat (exact).
 - Een vrij deel heeft standaard geen bekleding. De gebruiker kan een papier kiezen (type vrij-plaat).
 
+### 15.7 Binnen en buiten per exemplaar (vanaf 0.6.1, N25)
+
+| # | Regel |
+| --- | --- |
+| BZ1 | **Exemplaar als referentie.** Een blokzijde kan een exemplaar hebben (bijv. "lade3", "bak2"). De zijde "binnen" wijst naar het midden van de omhulling van de blokken van **dat exemplaar**, niet naar het midden van het hele vlak. Zonder exemplaar: het hele vlak is één exemplaar. |
+| BZ2 | **Vlakken met herhaling vullen het exemplaar**: lades, de bakken van de bakkentoren, de kappen van D7, de deuren van D2, de schalen van D4. Bron: de exemplaren van de onderdelen (H20.4). |
+| BZ3 | **Bodem en plaat expliciet.** Een bodem, dak of plaat in een bak krijgt een expliciete zijde: bij een bak binnen = boven, buiten = onder; bij een deksel dat omgekeerd ligt omgekeerd. |
+| BZ4 | **Randen per exemplaar.** De omslag op de randen rekent met de omhulling van het exemplaar. |
+| BZ5 | **Geen overlap**: voor elke template en preset staat geen blokzijde in twee vlakken met een verschillende zijde (binnen en buiten), behalve de bewuste lagen (CH6: binnenpapier óver binnenlinnen). |
+| BZ6 | **Richting**: voor elke blokzijde "binnen" wijst de normaal van de gekozen zijde naar het midden van haar exemplaar; voor "buiten" ervan weg. |
+
+Testgevallen: BZ-a (bakkentoren D1, 5 lagen: bodem van laag 5 binnen = boven), BZ-b (D6: LZ1a binnen = +x, LZ1b binnen = −x), BZ-c (lades boven elkaar, O5 en O3: ongewijzigd).
+
 ## 16. Papier per onderdeel (vanaf 0.3)
 
 ### 16.1 Datamodel
@@ -1248,6 +1315,17 @@ Schema 2 blijft. Het veld soort ontbreekt → "papier". Kraagdoos: buiten-bak �
 | PS7 | **Migratie:** "Sierpapier" → Sierpapier 1, "Binnenpapier" → Binnenpapier, soort linnen → Linnen, andere soorten → extra rollen in de bestaande volgorde. Kleuren blijven gelijk. Test: elk bestand van 0.4 opent met dezelfde kleuren. |
 
 De standaardtoewijzing (16.2) gebruikt Sierpapier 1 waar "Sierpapier" staat.
+
+**Vanaf 0.6.1 (N26): zijden en penseel**
+
+| # | Regel |
+| --- | --- |
+| PZ1 | **Eén bron voor zijden.** Het penseel, de kleuren in 3D, de handleiding en de vouwreeks gebruiken dezelfde functie `vlakIndexen()` (`kern/zicht.ts`). Die kent doos en prisma. |
+| PZ2 | **Prisma per zijvlak.** Een prisma krijgt in 3D een kleur per zijvlak, niet één kleur dubbelzijdig. Een klik geeft het zijvlak terug. |
+| PZ3 | **Dekking zichtbare zijden.** Voor elke template en preset, dicht en open (`standVan`, t = 0 en t = 1): elk zijvlak van een kartonblok dat voor ≥ 5 % zichtbaar is uit een van de 6 kijkhoeken, hoort bij een vlak. Uitzondering: een lijst bewust verborgen zijden per template, met een reden in de code. De test noemt blok, zijde en stand. |
+| PZ4 | **Rooktest penseel** (Playwright): bakkentoren D1, D5 en D6: een klik met Binnenpapier op de binnenkant van de bovenste bak of van een lade verandert alleen zijden van het binnenvlak. |
+
+**Linnen blijft linnen (vanaf 0.6.1, N34):** een scharnierstrook (buiten of binnen, ook de stroken onder sierpapier, N22) heeft altijd de rol Linnen, in een eigen vlak (bijv. `kast.scharnieren`), en staat op de pagina "Linnen".
 
 ## 17. Bakkentoren (vanaf 0.4)
 
@@ -1326,6 +1404,8 @@ Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. P
 - Bakken: bak.buiten en bak.binnen als bij een bak (H15.3), één groep "Bakken" (M12).
 - scharnier: linnen strook H × (2 × 15 + t) buiten op de scharnierhoek.
 - D5: deksel.buiten (bak-buiten), deksel.binnen (binnen-kruis).
+
+**Vanaf 0.6.1:** binnen en buiten per bak (BZ1). `helftA.binnen` en `helftB.binnen` bevatten ook de binnenzijde van dak en bodem (DA, DB; polygoon met spiegel − 2). Schakelaar **"Bekleed alle bakken"** (N35, paneel Bakkentoren, standaard aan): aan = één vlak `bak.buiten` en `bak.binnen` voor alle bakken; uit = per bak `bak<i>.buiten` en `bak<i>.binnen`, met de toewijzing van "alle bakken" als start; het penseel kleurt alleen de bak waarop de gebruiker klikt (zoals "Alle lades / Per lade", K14). Handleiding: aan = één reeks "Bak … (× n)"; uit = bakken met een eigen papier een eigen reeks, gelijke bakken samen (GV5). Een bestand van 0.6 opent met de schakelaar aan. Bouwvolgorde: H20.9 (N28).
 
 ## 18. Nieuwe templates (vanaf 0.4)
 
@@ -1438,6 +1518,8 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - **3D:** schuif "kappen" (0 = dicht, ov + 5 = vrij), daarna schuif "klep" 0–110°. **KB:** de klep botst bij kappen dicht en is vrij bij kappen open (≥ ov).
 - **Bekleding:** doos.buiten (bak-buiten zonder de bovenkant), bovenplaat (vrij-plaat), middenklep.buiten, middenklep.binnen, doos.binnen (binnen-kruis), kap.buiten (bak-buiten met uitsparing, BK4), kap.binnen, scharnier (linnen).
 
+- **Hele bovenkant als klep (vanaf 0.6.1, N32):** schakelaar in het paneel (naast "Uitsparing"), standaard uit; bestanden van 0.6 houden "uit". **Aan:** geen vaste bovenplaten; de klep MK = Lo × Wo, op de wanden. Scharnier achter langs de hele lengte: linnen (Lo − 4) × (2 × 15 + j), op de achterwand. Openen: eerst de kappen eraf (schuif "kappen" tot ekb + 5, de kap is los), daarna de klep 0–110° (`standVan`). De invoer e en ov vervallen (geen Lm; de kappen gebruiken e niet, N15); de velden zijn grijs. **KB:** de klep botst zolang een kap op de doos zit; vrij als beide kappen eraf zijn. De uitsparing in de kappen blijft optioneel (greep om de kappen eraf te trekken). **Testgeval** (t = 2, p = 0,2; doos binnen 220 × 110 × 50): Lo 224, Wo 114; MK 224 × 114; scharnier 220 × 31; geen BP in de stuklijst; KB vrij pas bij kappen eraf. Voorblad open en templatekaart: kappen eraf (naast de doos), klep open.
+
 ### 18.6 Veelhoekbak (vanaf 0.5, N8)
 
 **Invoer:** aantal zijden n (5–12, standaard 8), W binnen over de vlakken, Hi. Bovenkant: **geen**, **opgezet deksel** of **kraag + deksel**. Hoekmethode: **strook** (standaard), **verstek**, **V-groef**.
@@ -1462,6 +1544,20 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 | VH-b | VH-a met kraag: u = 15, p = 0,2, db = 2,4 | Wk = 114,6; ak = 47,5; kraaghoogte 72,6; kraag buiten 119,4; dekselplaat 121 |
 | VH-c | VH-a, verstek | wand binnen 49,7, buiten 51,36, kant 22,5° |
 | VH-d | n = 5 en n = 12 | rekenen zonder fout |
+
+**Kraag in één stuk papier (vanaf 0.6.1, N33, variant B van V5, bevestigd 27 nov).** De kraag is n losse kraagdelen. Het papier houdt ze samen; het is uit één stuk en meteen de bekleding van de kraag. Het papier ligt **buiten** en is het scharnier (zoals de strook rondom van de bak): de kraagdelen liggen met de buitenkant op het papier, met spleet g = 2k · tan(180°/n) tussen twee delen, zodat ze in de n-hoek aan de binnenkant stomp tegen elkaar komen. Het papier gaat over de bovenrand en loopt binnen tot de bodem van de kraag. Binnen is de omtrek kleiner: per hoek een V-inkeping op de bovenrand en daaronder een strook van g breed eruit.
+
+| # | Regel |
+| --- | --- |
+| VK1 | **Vlaktype `veelhoek-kraag`.** Eén strook, lengte = n × akb (buitenzijde van een kraagdeel) + (n − 1) × g + overlap 15; hoogte = kraaghoogte (buiten) + k + kraaghoogte (binnen) − 2. akb = (Wk + 2k) · tan(180°/n). |
+| VK2 | **Vouwlijnen in de uitslag**: een vouwlijn per hoek (n − 1, de spleten g) over de buitenhoogte; de vouwlijnen van de bovenrand (twee: buitenrand en binnenrand van het kartondeel, afstand k). |
+| VK3 | **Per hoek in het binnendeel**: een V-inkeping op de bovenrand (aan de binnenkant komen de panelen tegen elkaar) en daaronder een strook van g breed eruit, tot de onderrand. |
+| VK4 | **Bouwvolgorde** (vervangt "Kraag bouwen"): a. papier plat, lijmkant boven · b. kraagdelen op het papier, buitenkant op het papier, spleet g, de bovenrand op de eerste vouwlijn · c. rollen tot een n-hoek, overlap 15 vastlijmen · d. papier over de bovenrand naar binnen, per hoek de strook g eruit · e. kraag in de bak. |
+| VK5 | **Eén stap** "Kraag maken en bekleden" met deze vouwreeks (VR1), daarna "Kraag in de bak". Geen aparte stap "Kraag bouwen" zonder papier. |
+| VK6 | **3D**: het vlak bekleedt de binnenzijde, de bovenrand en de buitenzijde van de kraagdelen. |
+| VK7 | **Label**: "Kraag: Binnenpapier (strook rondom)", niet "stuk per stuk". |
+
+Bij variant B wordt de kraag buiten 2p dikker (het papier buiten): Wk wordt met H4 gecontroleerd (de kraag past in de bak binnen Wb met de bekleding; zie H10, AF5).
 
 ## 19. Deellijn (vanaf 0.4)
 
@@ -1528,6 +1624,15 @@ Norm: de PDF "Doosje met kraag" (export van de kraagdoos, N1).
 | HL8 | **Herhaalde bouwstenen** (n lades, n bakken): de stappen één keer, met "× n" en een tabel met de verschillen. |
 | HL9 | **Dekkingstest.** Elk kartondeel komt in ten minste één bouwstap. Elk bekledingsvlak met papier staat in precies één bekleedstap. Elk scharnier, elke sluiting en elk lusje staat in een stap. Geen stap toont alleen het eindresultaat, behalve "Klaar". De test noemt elk ontbrekend item. |
 | HL10 | **Volgorde in de PDF** (vanaf 0.6): voorblad → snijoverzicht grijsbord (met vel A5/A4) → per onderdeel (volgorde BV1): bouw-, scharnier-, bekleed- en lusjestappen → samenvoegstappen → Klaar (dicht en open) → aftekentekeningen grijsbord, één pagina per vel → papier → linnen → print 1:1. Elk onderdeel begint op een nieuwe pagina met een tussenkop ("Onderdeel: Lade (× 3)") en een kleine tekening van het onderdeel los. Het voorblad toont dicht en open (AZ4); lades open = 60 % uit; D7 open = kappen uit, klep open. |
+
+**Teksten van de stappen (vanaf 0.6.1):**
+
+| # | Regel |
+| --- | --- |
+| TX1 | De tekst van een stap volgt uit **stapsoort × vlaktype × onderdeel × eigenschappen** (heeft schotten, heeft lusje, heeft scharnieren, omgedraaid). Geen vaste zin per stapsoort. |
+| TX2 | Een zin over schotten, lussen, lusjes of scharnieren staat er alleen als het onderdeel ze heeft. |
+| TX3 | De werkwoorden passen bij het vlak: "binnenlinnen" → "Lijm het linnen over de spleet …", niet "Bekleed de buitenkant". Kraag → "kraag", niet "schot". |
+| TX4 | Test: voor elke template en preset bevat geen staptekst het woord "schot" als het onderdeel geen schotten heeft; "binnen bekleden" bevat niet "buitenkant"; een kraagstap bevat niet "schot". |
 
 ### 20.2 Stappenbibliotheek per bouwsteen
 
@@ -1627,6 +1732,28 @@ De kaarten en de PDF-titels gebruiken vaste namen (i18n `template.*`): Doosje me
 | TM3 | Het regeldocument gebruikt skelet, romp en kast (legenda); karkas en korpus staan alleen nog in H10. |
 | TM4 | De naam "Ladekast" (template) blijft; dat is geen onderdeelnaam. |
 
+### 20.9 Gebruiksvriendelijke bouwvolgorde (vanaf 0.6.1, regel GV)
+
+Echte mensen bouwen deze dozen. Efficiëntie en handigheid gaan voor. BV1–BV7 blijven gelden; GV voegt deze regels toe.
+
+| # | Regel |
+| --- | --- |
+| GV1 | **Groot vóór klein.** Bekleed een romp, bak of helft binnen in zo weinig mogelijk stukken, **vóór** er een inzet in komt. Een inzet = legplank, schot, kraag, tussenbodem. |
+| GV2 | **Inzetten los** (N27). Een inzet wordt los bekleed (alle zichtbare zijden en de voorkant) en daarna in de al beklede gastheer gezet. De inzet is een eigen onderdeel. |
+| GV3 | **Mal bij plaatsen.** Een stap die een inzet op hoogte zet, geeft een mal: een strook grijsbord met de vakhoogte. Tekst: "Zet een mal van <h> mm op de bodem; zet de legplank erop." De mal staat in de stuklijst bij "Hulpmiddelen". |
+| GV4 | **Binnenwerk vóór samenvoegen.** Alles in een bak (schotten, kraag, binnenpapier) komt vóór de bak aan de kast, de toren of de romp vastzit. Uitzondering: wat pas na het passen bekend is (A10, "meet na"). |
+| GV5 | **Gelijke delen in één reeks.** Gelijke onderdelen (n lades, n bakken, 2 deuren) doen elke stap samen (× n). |
+| GV6 | **Droogtijd.** Elke stap heeft een droogtijd (kort: 10 min onder gewicht; lang: 24 uur). Na een lange droogtijd volgt, als het kan, een stap aan een ander onderdeel: "Laat drogen; ga intussen verder met <onderdeel>". |
+| GV7 | **Minder stukken papier.** Per vlak het minste aantal stukken dat H2 toestaat. Test: het aantal stukken per template stijgt niet ten opzichte van 0.6.0 en daalt voor de ladekast en D2. |
+| GV8 | **Minder omdraaien.** Opeenvolgende stappen aan hetzelfde onderdeel staan bij elkaar. Een onderdeel wordt niet opnieuw opgepakt na een samenvoeging, behalve voor GV4 (meet na). |
+| GV9 | **Volgordetest** (naast BV6): GV1 (geen binnen bekleden ná het plaatsen van een inzet in die gastheer), GV2, GV4 en GV5. De test noemt elke fout. |
+
+Bron: in cartonnage worden vakken en schotten los bekleed en pas daarna in de beklede doos gelijmd; binnen bekleden na het plaatsen van schotten geeft veel kleine stukken en slechte hoeken (H4: kraag los bekleed, daarna in de bak; H11.2 schotpapier).
+
+**Ladekast en ladekast met diagonale deuren (N27):** romp = zijwanden, achterwand, bodem en top (geen legplanken) → romp buiten → romp binnen in één stuk → legplanken (× (n − 1)) los bekleed (beide zijden en de voorkant) → legplanken plaatsen met een mal (GV3), van onder naar boven → lades.
+
+**Bakkentoren (N28):** helften skelet → scharnier (linnen) → helften buiten → sluiting (BV4) → **helften binnen** → bakken (× n): skelet → buiten → binnen → schotten → bakken verlijmen → deksel (D5). Correctie van plan 0.6, 6.9 (zie H10).
+
 ## 21. Scharnieren tonen (vanaf 0.5, regel SZ)
 
 | # | Regel |
@@ -1691,3 +1818,18 @@ De uitslag van het vlak wordt een **boom van panelen**: elk paneel is een polygo
 | GB3 | Indeling over **meer vellen**. Doel 1: zo weinig mogelijk vellen; doel 2: kleine vellen eerst. Guillotine-sneden (rechte doorlopende sneden), looprichting volgens H5. Delen met dezelfde maat liggen bij elkaar. |
 | GB4 | PDF: elk vel een eigen aftekenpagina "Grijsbord – vel 2 van 5 (A5, 148 × 210)", 1:1 als het op de pagina past. Het snijoverzicht krijgt een kolom "Vel". Het voorblad toont "Grijsbord: 4 × A5, 1 × A4, dikte t". |
 | GB5 | Tests: kraagdoos standaard → aantal vellen en indeling (snapshot); een deel 200 × 160 gaat op A4; een deel 320 × 220 geeft de melding; met een eigen formaat 500 × 350 komt alles op één vel. |
+
+**Vanaf 0.6.1 (N29, N30; GB3 vervalt, zie GB9–GB11):**
+
+| # | Regel |
+| --- | --- |
+| GB6 | **Geen deel kwijt.** De indeling controleert of alle delen geplaatst zijn. Lukt de laatste indeling niet: één vel meer van het kleinste passende formaat en opnieuw. Test: voor elke template en preset staat elk deel uit de stuklijst op precies één vel. De kolom "Vel" heeft nooit "–". |
+| GB7 | **Gedeelde snede** (N30). Tussen twee rechthoekige delen is de tussenruimte 0: de rand is één snee. Tussenruimte 2 alleen naast een polygoon (H19.1). De plaatsing zelf legt rechthoeken tegen elkaar. |
+| GB8 | **Velrand.** Instelling "Velrand bijsnijden" (standaard 0, keuze 0 / 2 / 5): een rand die eerst recht gesneden wordt. Het snijoverzicht noemt hem. |
+| GB9 | **Doelen**: 1. elk deel op een vel · 2. zo weinig mogelijk vellen van het gekozen formaat · 3. zo veel mogelijk gedeelde sneden · 4. kleine vellen eerst in de lijst. |
+| GB10 | **A4 alleen als nodig.** Eerst de delen die niet op A5 passen: zo weinig mogelijk A4. Vul de rest van die A4-vellen met andere delen. Daarna A5 voor wat over is. Een A4 alleen voor delen die op A5 passen, komt er niet. |
+| GB11 | **Methode**: guillotine (rechte doorlopende sneden, H5). Meer volgordes (oppervlak, lange zijde, korte zijde, hoogte) en keuzeregels (beste korte zijde, beste oppervlak, beste lange zijde), beide richtingen met looprichting (A11). De beste volgens GB9. Gelijke delen in een blok met gedeelde sneden. Rekentijd < 300 ms per template, met een tijdslimiet. |
+| GB12 | **Rest tonen.** Elk vel noemt het grootste restdeel (b × h) als "Rest (bruikbaar)". |
+| GB13 | **Paneel Grijsbord**: keuze "Formaat" = A5 (A4 als nodig) (standaard) / A4 / een eigen formaat uit GB2. Met A4 gekozen: alle delen op A4. |
+
+Testwaarden (t = 2, tussenruimte 0): ladekast standaard 13 × A5 (met A4 gekozen ≤ 6 × A4); clamshell met lade: alle delen op een vel, 4 × A4 voor de delen die niet op A5 passen (met A4 gekozen ≤ 7 × A4); LV1, LV2, LV3 naast elkaar met 2 gedeelde sneden; kraagdoos ≤ 4 × A5.
