@@ -7,10 +7,11 @@ De regels staan in [docs/](docs/):
 - [Bekleedregels kartonnage](docs/Boxbuilder%20%E2%80%93%20bekleedregels%20kartonnage.md) – elke maat en formule (H1 … H10)
 - [Techniek, omvang 0.1 en bouwplan](docs/Boxbuilder%20%E2%80%93%20techniek%2C%20omvang%200.1%20en%20bouwplan.md) – wat versie 0.1 kan en hoe het gebouwd is
 - [Plan 0.4: bakkentoren, nieuwe templates en deellijn](docs/Boxbuilder%20%E2%80%93%20plan%200.4%20bakkentoren%2C%20nieuwe%20templates%20en%20deellijn.md) – wat versie 0.4 toevoegt (H17–H19)
+- [Plan 0.5: handleidingen, penseel, scharnieren en templates](docs/Boxbuilder%20%E2%80%93%20plan%200.5%20handleidingen%2C%20penseel%2C%20scharnieren%20en%20templates.md) – wat versie 0.5 toevoegt (H20–H22)
 
 ## Installeren
 
-Download `Boxbuilder_0.4.0_x64_en-US.msi` bij de [release v0.4.0](../../releases) en start het. De app gebruikt WebView2; dat zit al in Windows 10 en 11.
+Download `Boxbuilder_0.5.0_x64_en-US.msi` bij de [release v0.5.0](../../releases) en start het. De app gebruikt WebView2; dat zit al in Windows 10 en 11.
 
 ## Gebruik
 
