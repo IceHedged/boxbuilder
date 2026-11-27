@@ -48,6 +48,15 @@ export interface Blokzijde {
   alleen?: Zijde6[];
   /** Deze zijden niet (bijv. het front van een lade hoort bij lade.front). */
   zonder?: Zijde6[];
+  /**
+   * Alleen het vlak van de dikte-as ("vlak": bijv. het front van een lade zonder frontplaat) of juist alleen de randen
+   * zonder dat vlak ("randen": de voorwand onder het front). Werkt ook voor een gedraaide lade (D6).
+   */
+  deel?: "vlak" | "randen";
+  /** Blokken die het midden bepalen als het vlak zelf geen midden heeft (het front van een lade: front en achterwand). */
+  ref?: string[];
+  /** H15.7, BZ1: het exemplaar (één bak, één lade) waarvan het midden "binnen" bepaalt; zonder: het hele vlak. */
+  exemplaar?: string;
 }
 
 /** H15.3, BK1: opening in een wand, z0 … z1 vanaf de onderrand. */
@@ -245,11 +254,11 @@ export function ladeVlakken(
     if (tf > 0) {
       blokBuiten.push({ id: i.voorwand, zijde: "buiten", alleen: ["boven", "onder"] });
       blokBinnen.push({ id: i.voorwand, zijde: "binnen" });
-      blokFront.push({ id: i.front, zijde: "buiten", zonder: ["achter"] });
+      blokFront.push({ id: i.front, zijde: "buiten", ref: [i.front, i.achter] });
     } else {
-      blokBuiten.push({ id: i.voorwand, zijde: "buiten", zonder: ["voor"] });
+      blokBuiten.push({ id: i.voorwand, zijde: "buiten", deel: "randen" });
       blokBinnen.push({ id: i.voorwand, zijde: "binnen" });
-      blokFront.push({ id: i.front, zijde: "buiten", alleen: ["voor"] });
+      blokFront.push({ id: i.front, zijde: "buiten", deel: "vlak", ref: [i.front, i.achter] });
     }
   }
   const maten = lades.map((x) => ({ lengte: x.lengte, diepte: x.diepte, hoogte: x.hoogte }));
@@ -312,12 +321,19 @@ export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; 
   const perId = new Map(blokken.map((b) => [b.id, b]));
   const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
   if (leden.length === 0) return [];
-  const om = omhulling(leden);
-  const midden = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2);
+  // H15.7, BZ1, BZ4: midden en randen per exemplaar (één bak, één lade), niet van het hele vlak
+  const omPer = new Map<string, ReturnType<typeof omhulling>>();
+  for (const sleutel of new Set(v.blokken.map((z) => z.exemplaar ?? ""))) {
+    const groep = v.blokken.filter((z) => (z.exemplaar ?? "") === sleutel).map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
+    if (groep.length) omPer.set(sleutel, omhulling(groep));
+  }
   const uit: { id: string; zijden: Zijde6[] }[] = [];
   for (const z of v.blokken) {
     const b = perId.get(z.id);
     if (!b) continue;
+    const refs = (z.ref ?? []).map((id) => perId.get(id)).filter((x): x is Blok3D => x !== undefined);
+    const om = refs.length ? omhulling(refs) : omPer.get(z.exemplaar ?? "")!;
+    const midden = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2);
     let zijden: Zijde6[];
     if (z.alleen) zijden = [...z.alleen];
     else {
@@ -325,8 +341,9 @@ export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; 
       const c = (b.min[d] + b.max[d]) / 2;
       const naarPlus = c >= midden[d]! - 1e-9;
       if (z.zijde === "binnen") zijden = [zijdeVan(d, !naarPlus)];
+      else if (z.deel === "vlak") zijden = [zijdeVan(d, naarPlus)];
       else {
-        zijden = [zijdeVan(d, naarPlus)];
+        zijden = z.deel === "randen" ? [] : [zijdeVan(d, naarPlus)];
         for (const [naam, { as, plus }] of Object.entries(AS) as [Zijde6, (typeof AS)[Zijde6]][]) {
           if (as === d || zijden.includes(naam)) continue;
           const rand = plus ? Math.abs(b.max[as] - om.max[as]!) < 1e-6 : Math.abs(b.min[as] - om.min[as]!) < 1e-6;

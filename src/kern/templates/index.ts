@@ -19,6 +19,7 @@ import { VEELHOEK } from "./veelhoekbak";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
+import { metExemplaren } from "../onderdelen";
 import { vulBekleding } from "../bekleding/toewijzing";
 import { linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
 import { metLadeSegmenten } from "./lades";
@@ -108,8 +109,8 @@ export function templateInfo(id: TemplateId): TemplateInfo {
 export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
-  // H21, SZ6: de linnen scharnieren uit de kern
-  return { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) };
+  // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
+  return metExemplaren({ ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) });
 }
 
 /**

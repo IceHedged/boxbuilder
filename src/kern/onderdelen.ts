@@ -391,3 +391,22 @@ export function eigenBlokken(r: TemplateResultaat, o: Onderdeel, alle: Blok3D[] 
   }
   return opTafel(blokken);
 }
+
+/**
+ * H15.7, BZ1, BZ2 (plan 0.6.1, N25): elke blokzijde van een onderdeel met herhaling (n lades, n bakken, 2 deuren,
+ * 2 kappen, 2 schalen) krijgt haar exemplaar, zodat "binnen" naar het midden van die ene lade of bak wijst. Bron: de
+ * exemplaren van de onderdelen (één bron). Een blokzijde met een eigen exemplaar houdt dat.
+ */
+export function metExemplaren(r: TemplateResultaat): TemplateResultaat {
+  const { onderdelen } = onderdelenVan(r);
+  const vanBlok = new Map<string, string>();
+  for (const o of onderdelen) {
+    if (o.exemplaren.length < 2) continue;
+    o.exemplaren.forEach((ex, i) => ex.forEach((id) => vanBlok.set(id, `${o.id}${i + 1}`)));
+  }
+  if (vanBlok.size === 0) return r;
+  const bekleding = r.bekleding.map((v) =>
+    v.blokken.some((z) => !z.exemplaar && vanBlok.has(z.id)) ? { ...v, blokken: v.blokken.map((z) => (z.exemplaar || !vanBlok.has(z.id) ? z : { ...z, exemplaar: vanBlok.get(z.id)! })) } : v,
+  );
+  return { ...r, bekleding };
+}

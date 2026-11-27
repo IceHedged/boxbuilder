@@ -9,7 +9,7 @@ import type { Ontwerp, Vakindeling } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { deelPlaat } from "../deellijn";
 import { standaardInstellingen } from "../ontwerp";
-import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schuineRand, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schuineRand, vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
@@ -186,9 +186,12 @@ function bereken(o: Ontwerp): TemplateResultaat {
   }
   const bakIds = lagen.flatMap((l) => ["A", "B1", "B2", "C1", "C2"].map((x) => `L${l.i}${x}`));
   const alleBakken = lagen.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte }));
+  // H15.7, BZ3: de bodem van elke bak expliciet: binnen = boven, buiten = onder (de bak staat rechtop in zijn helft)
+  const bakZijden = (zijde: "buiten" | "binnen"): Blokzijde[] =>
+    bakIds.map((id) => (/A$/.test(id) ? { id, zijde, alleen: [zijde === "binnen" ? "boven" : "onder"] } : { id, zijde }));
   bekleding.push(
-    { ...bakBuiten(bak), blokken: buiten(...bakIds), extra: { lades: alleBakken } },
-    bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, binnen(...bakIds), "bakBinnen", "bak.binnen", { lades: lagen.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t })) }),
+    { ...bakBuiten(bak), blokken: bakZijden("buiten"), extra: { lades: alleBakken } },
+    bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, bakZijden("binnen"), "bakBinnen", "bak.binnen", { lades: lagen.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t })) }),
   );
   for (const h of ["A", "B"] as const) {
     bekleding.push(
