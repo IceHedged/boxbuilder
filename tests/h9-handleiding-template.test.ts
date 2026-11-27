@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { templateStappen } from "../src/kern/templates/stappen";
+import { handleidingStappen } from "../src/kern/handleiding";
 import { maakPdf } from "../src/pdf/pdf";
 import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
@@ -24,6 +24,13 @@ function tekstKaders(svg: string, pagina: { b: number; h: number }) {
     const y = num("y");
     const f = num("font-size");
     if (attr.includes("rotate(")) continue;
+    // AZ6: een code in het vlak van een zijde (matrix): het midden moet op de pagina liggen
+    const mx = /matrix\(([-\d. ]+)\)/.exec(attr);
+    if (mx) {
+      const [, , , , e, f2] = mx[1]!.split(" ").map(Number);
+      uit.push({ tekst: inhoud, x0: e!, x1: e!, y0: f2!, y1: f2! });
+      continue;
+    }
     const breed = [...inhoud].length * f * (attr.includes('font-weight="bold"') ? 0.62 : 0.58);
     const anker = /text-anchor="(\w+)"/.exec(attr)?.[1] ?? "start";
     const x0 = anker === "middle" ? x - breed / 2 : anker === "end" ? x - breed : x;
@@ -33,34 +40,35 @@ function tekstKaders(svg: string, pagina: { b: number; h: number }) {
   return uit;
 }
 
-describe("T11: stappenreeks per template", () => {
-  it("stap 'sluiting' staat tussen buiten- en binnenbekleding (O4, chitsu)", () => {
+describe("T11, BV2: stappenreeks per template (plan 0.6: per onderdeel)", () => {
+  const stappen = (id: TemplateId) => {
+    const o = nieuwOntwerpVan(id, "nl");
+    return handleidingStappen(o, berekenTemplate(o));
+  };
+  it("de sluiting staat tussen buiten- en binnenbekleding van de kast (O4, chitsu)", () => {
     for (const id of ["o4", "chitsu"] as const) {
-      const ids = templateStappen(berekenTemplate(nieuwOntwerpVan(id, "nl"))).map((s) => s.id);
-      const buiten = ids.indexOf("kastBekleden");
-      const sluiting = ids.indexOf("sluiting");
-      const binnen = ids.indexOf("kastBinnen");
+      const s = stappen(id);
+      const buiten = s.findIndex((x) => x.id === "kast.buiten:kast.buiten");
+      const sluiting = s.findIndex((x) => x.soort === "sluiting");
+      const binnen = s.findIndex((x) => x.id === "kast.binnen:kast.binnen");
       expect(buiten, id).toBeGreaterThanOrEqual(0);
       expect(sluiting, id).toBeGreaterThan(buiten);
       expect(binnen, id).toBeGreaterThan(sluiting);
     }
   });
 
-  it("O4: romp pas vastlijmen na de sluiting en de binnenbekleding (S10)", () => {
-    const ids = templateStappen(berekenTemplate(nieuwOntwerpVan("o4", "nl"))).map((s) => s.id);
-    expect(ids.indexOf("rompVastlijmen")).toBeGreaterThan(ids.indexOf("kastBinnen"));
+  it("O4: romp pas op K1 na de sluiting en de binnenbekleding van de kast (S10)", () => {
+    const s = stappen("o4");
+    expect(s.findIndex((x) => x.id === "samen.rompOpK1")).toBeGreaterThan(s.findIndex((x) => x.id === "kast.binnen:kast.binnen"));
   });
 
-  it("vakdiagram bij 'schotten plaatsen' (O1); geen schotstappen zonder schotten (O3)", () => {
-    const o1 = templateStappen(berekenTemplate(nieuwOntwerpVan("o1", "nl")));
-    expect(o1.find((s) => s.id === "schottenPlaatsen")?.segment).toBe("bak");
-    const o3 = templateStappen(berekenTemplate(nieuwOntwerpVan("o3", "nl"))).map((s) => s.id);
-    expect(o3).not.toContain("schottenPlaatsen");
+  it("vakdiagram bij schotten plaatsen (O1); geen schotstappen zonder schotten (O3)", () => {
+    expect(stappen("o1").find((s) => s.id === "samen.schottenPlaatsen")?.segment).toBe("bak");
+    expect(stappen("o3").map((s) => s.id)).not.toContain("samen.schottenPlaatsen");
   });
 
-  it("lade passen met stopstrook als 'meet na' (A10)", () => {
-    const s = templateStappen(berekenTemplate(nieuwOntwerpVan("o5", "nl"))).find((x) => x.id === "ladePassen");
-    expect(s?.meetNa).toBe(true);
+  it("lade passen met stopstrook als meet na (A10)", () => {
+    expect(stappen("o5").find((x) => x.id === "samen.ladePassen")?.meetNa).toBe(true);
   });
 });
 
@@ -71,7 +79,7 @@ describe("T11: handleiding per template", () => {
         const o = nieuwOntwerpVan(id, taal);
         const r = berekenTemplate(o);
         const h = maakTemplateHandleiding(o, r, taal, { aftekening: true, print: true });
-        const stappen = templateStappen(r);
+        const stappen = handleidingStappen(o, r);
         expect(h.paginas.length).toBeGreaterThan(1 + stappen.length);
         for (const p of h.paginas) {
           const staand = p.formaat === "staand";

@@ -30,6 +30,8 @@ export interface LinnenScharnier {
   /** Draaias in de gesloten stand; `draai` = het scharnier van de beweging (hoofdstuk 9) dat om deze as draait. */
   as: { punt: Vec3; richting: Vec3 };
   draai?: string;
+  /** BV5, N22: buitenstrook die onder het sierpapier ligt (vóór de buitenbekleding gelijmd). */
+  onderPapier?: boolean;
   /** SZ2: de strook in 3D als twee helften; elke helft volgt zijn plaat (`volgt`). */
   stroken: [Blok3D, Blok3D];
 }

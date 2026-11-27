@@ -9,18 +9,20 @@ import { bouwStappen, maakStuklijst } from "../kern/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
-import { snijoverzichtPagina, stapPagina, stapPaginaH20, titelPagina, voorbladTemplate, type HandleidingTeksten, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
+import { snijoverzichtPagina, stapPagina, stapPaginaH20, tekstVan, titelPagina, voorbladTemplate, type HandleidingTeksten, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
 import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
 import { berekenPapier } from "../kern/bekleding/papier";
-import { blokkenVanStap, handleidingBlokken, handleidingStappen } from "../kern/handleiding";
+import { context, handleidingBlokken, handleidingStappen, stapBlokken, werkstukBlokken } from "../kern/handleiding";
+import { eigenBlokken } from "../kern/onderdelen";
+import { standVan } from "../kern/stand";
+import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
+import { inzettenVan } from "./inzetten";
 import { grijsbordPerDikte } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
-import { blokkenInStand } from "../kern/ruimte";
 import type { LinnenScharnier } from "../kern/scharnieren";
 import { snijoverzicht } from "../kern/snijoverzicht";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
-import { maakBakkentorenHandleiding } from "./bakkentoren";
 
 /** P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide. */
 export interface Exportkeuze {
@@ -181,7 +183,7 @@ const KARTON_VEL = "#b9b6ae";
 
 /**
  * Hoofdstuk 9, H14 E6: aftekentekening van het grijsbord (per dikte eigen vellen) en de print 1:1 daarvan (P7).
- * Gedeeld door de generator (H20) en de handleiding van de bakkentoren (HL1, ongewijzigd).
+ * Gebruikt door de generator (H20).
  */
 export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number): { inhoud: Pagina[]; print: Pagina[] } {
   const inhoud: Pagina[] = [];
@@ -274,17 +276,20 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
           : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
       vlakken: x.vlakken.map((v) => laagNaam(tk, v.vlak)),
     }));
-  const dicht = handleidingBlokken(r);
-  const open = blokkenVanStap(r, { open: true });
+  const dicht = standVan(r, 0, werkstukBlokken(r));
+  const open = standVan(r, 1, werkstukBlokken(r));
   inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst) });
   // HL3: snijoverzicht grijsbord (pagina 2)
   const snij = snijoverzicht(stuklijst);
   inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet) });
 
-  // HL4–HL8: elke stap met een eigen tekening
+  // HL4–HL8, plan 0.6: elke stap met een eigen tekening (los onderdeel of samenvoeging, in zijn kijkhoek)
   const scharnieren = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
+  const ctx = context(r, vlakken.filter((v) => v.groep !== "vrij"));
+  const dichtBlokken = handleidingBlokken(r);
   for (const stap of stappen) {
     let vlak: VlakInfo | undefined;
+    let vlakZijden: Map<string, Zijde6[]> | undefined;
     if (stap.vlak) {
       const soort = ontwerp.papiersoorten?.find((p) => p.id === papierVan[stap.vlak!]);
       const k = papier.flatMap((x) => x.keuzes).find((x) => x.laag === stap.vlak);
@@ -296,22 +301,41 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
         codes: (k?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x),
         ...(k?.optie.delen[0]?.uitslag ? { detail: k.optie.delen[0].uitslag } : {}),
       };
+      const def = vlakken.find((v) => v.id === stap.vlak);
+      if (def) vlakZijden = new Map(blokzijden(def, dichtBlokken).map((z) => [z.id, z.zijden]));
     }
-    const stroken = stap.scharnieren.flatMap((id) => scharnieren.get(id)?.stroken ?? []).map((b) => ({ ...b, groep: "linnenstrook" }));
-    const zichtbaar = new Set(stap.zichtbaar);
-    const blokken = [...blokkenVanStap(r, stap).filter((b) => zichtbaar.has(b.id)), ...(stap.open ? blokkenInStand(stroken, r.scharnieren ?? [], 1) : stroken)];
+    const blokken = stap.soort === "klaar" || stap.soort === "karton" ? [] : stapBlokken(r, stap, ctx);
     // HL8: de verschillen per lade (Hk van O5 en D2)
     const verschillen =
-      stap.herhaling && stap.id === "ladeBouwen"
+      stap.herhaling && stap.id === "lade.skelet"
         ? Object.keys(r.segmenten)
             .filter((id) => /^lade\d+$/.test(id))
             .map((id) => `${id.replace("lade", tk.t("drie-d.lade") + " ")}: ${tk.g(r.segmenten[id]!.netto.lengte)} × ${tk.g(r.segmenten[id]!.netto.breedte)}`)
         : undefined;
     const regels = stap.scharnieren.map((id) => scharnieren.get(id)).filter((s): s is LinnenScharnier => s !== undefined).map((s) => scharnierRegel(s, tk));
-    const titel = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`;
+    const titel = `${stap.nummer}. ${tekstVan(tk, stap.kop)}`;
+    const onderdeel = stap.nieuwOnderdeel && stap.onderdeel ? ctx.onderdelen.find((x) => x.id === stap.onderdeel) : undefined;
+    const inzetten = inzettenVan(ontwerp, r, stap, blokken, ctx, papier, tk);
     inhoud.push({
       titel,
-      maak: (voet) => stapPaginaH20({ stap, r, blokken, stuklijst, ...(vlak ? { vlak } : {}), scharnieren: regels, ...(verschillen?.length ? { verschillen } : {}) }, tk, voet),
+      maak: (voet) =>
+        stapPaginaH20(
+          {
+            stap,
+            r,
+            blokken,
+            ...(vlakZijden ? { vlakZijden } : {}),
+            stuklijst,
+            ...(vlak ? { vlak } : {}),
+            scharnieren: regels,
+            ...(verschillen?.length ? { verschillen } : {}),
+            ...(onderdeel ? { onderdeel: { naam: tk.t(`onderdeel.${onderdeel.id}`), blokken: eigenBlokken(r, onderdeel, ctx.blokken) } } : {}),
+            ...(inzetten.length ? { inzetten } : {}),
+            ...(stap.soort === "klaar" ? { klaar: { dicht, open } } : {}),
+          },
+          tk,
+          voet,
+        ),
     });
   }
 
@@ -334,9 +358,8 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
 
 /**
  * H20, HL1: één ingang voor de handleiding van elk ontwerp. De kraagdoos heeft zijn eigen stappen (de norm); de
- * bakkentoren behoudt zijn PDF van 0.4; alle andere templates gebruiken de generator van H20.
+ * vanaf 0.6 (N16) ook de bakkentoren: alle templates gebruiken de generator van H20.
  */
 export function maakHandleidingVan(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
-  if (ontwerp.template === "bakkentoren") return maakBakkentorenHandleiding(ontwerp, r, taal, keuze);
   return maakTemplateHandleiding(ontwerp, r, taal, keuze);
 }

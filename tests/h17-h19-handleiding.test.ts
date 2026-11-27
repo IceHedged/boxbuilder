@@ -1,11 +1,9 @@
 // X11 (plan 0.4): handleiding voor de nieuwe templates: bouwvolgorde H17.5, bakken verlijmen per laag,
 // deellijn als maten van de eindpunten (H19.4), elk vlak in één bekleedstap (H15.4), PDF per template.
 import { describe, expect, it } from "vitest";
-import { alleVlakken } from "../src/kern/bekleding/toewijzing";
 import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { handleidingStappen } from "../src/kern/handleiding";
-import { templateStappen } from "../src/kern/templates/stappen";
+import { handleidingStappen, vlakkenMetPapier } from "../src/kern/handleiding";
 import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
 const NIEUW: [TemplateId, string?][] = [["bakkentoren"], ["bakkentoren", "d5"], ["d2"], ["d3"], ["d4"], ["d6"], ["d7"]];
@@ -21,21 +19,24 @@ describe("H15.4: elk vlak in precies één stap", () => {
     it(`${id}${preset ? ` ${preset}` : ""}`, () => {
       const o = nieuwOntwerpVan(id, "nl", preset);
       const r = berekenTemplate(o);
-      const inStappen = templateStappen(r).flatMap((s) => s.vlakken ?? []);
-      expect([...inStappen].sort()).toEqual(alleVlakken(o, r).map((v) => v.id).sort());
+      const inStappen = handleidingStappen(o, r).flatMap((s) => (s.vlak ? [s.vlak] : []));
+      expect([...inStappen].sort()).toEqual(vlakkenMetPapier(o, r).map((v) => v.id).sort());
     });
   }
 });
 
 describe("H17.5: bouwvolgorde bakkentoren", () => {
-  it("helft A en B → buiten bekleden → scharnier → bakken → verlijmen per laag → binnen → sluiting (D1) of deksel (D5)", () => {
-    const ids: string[] = templateStappen(berekenTemplate(nieuwOntwerpVan("bakkentoren", "nl"))).map((s) => s.id);
-    const volgorde = ["helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakkenVerlijmen", "helftBinnen", "sluiting"];
-    expect(volgorde.map((s) => ids.indexOf(s))).toEqual([...volgorde.map((s) => ids.indexOf(s))].sort((a, b) => a - b));
-    expect(ids).not.toContain("dekselBouwen");
-    const d5 = templateStappen(berekenTemplate(nieuwOntwerpVan("bakkentoren", "nl", "d5"))).map((s) => s.id);
-    expect(d5).toContain("dekselBouwen");
-    expect(d5).not.toContain("sluiting");
+  it("6.9: helften skelet → scharnier (vóór buiten, BV5) → helften buiten → sluiting → bakken los → verlijmen → helften binnen; D5 met deksel", () => {
+    const o = nieuwOntwerpVan("bakkentoren", "nl");
+    const ids: string[] = handleidingStappen(o, berekenTemplate(o)).map((s) => s.id);
+    const volgorde = ["helftA.skelet", "helftB.skelet", "samen.helftenScharnier", "helftA.buiten:helftA.buiten", "helftB.buiten:helftB.buiten", "helftA.sluiting", "bak.skelet", "bak.buiten:bak.buiten", "bak.binnen:bak.binnen", "samen.bakkenVerlijmen", "helftA.binnen:helftA.binnen", "helftB.binnen:helftB.binnen"];
+    expect(volgorde.map((s) => ids.indexOf(s))).toEqual(volgorde.map((_, i) => ids.indexOf(volgorde[0]!) + i));
+    expect(ids).not.toContain("deksel.skelet");
+    const d5o = nieuwOntwerpVan("bakkentoren", "nl", "d5");
+    const d5 = handleidingStappen(d5o, berekenTemplate(d5o)).map((s) => s.id);
+    expect(d5).toContain("deksel.skelet");
+    expect(d5).toContain("samen.dekselPassen");
+    expect(d5.some((x) => x.endsWith(".sluiting"))).toBe(false);
   });
 
   it("bakken verlijmen per laag, onder naar boven, met de helft en de hoogte", () => {
@@ -48,10 +49,10 @@ describe("H17.5: bouwvolgorde bakkentoren", () => {
 
 describe("H19.4: deellijn als maten van de eindpunten", () => {
   it("D3: a 14 – b 100, de hoek klein ter controle", () => {
-    expect(pagina("d3", "Bak en deksel lijmen")).toContain("Deellijn: a 14 – b 100 (hoek 37° ter controle)");
+    expect(pagina("d3", "Bak bouwen")).toContain("Deellijn: a 14 – b 100 (hoek 37° ter controle)");
   });
   it("D2: S – P_L en S – P_R", () => {
-    expect(pagina("d2", "Deuren lijmen")).toContain("Deellijn: S 84 – P_L 0, S 84 – P_R 168");
+    expect(pagina("d2", "Deur bouwen")).toContain("Deellijn: S 84 – P_L 0, S 84 – P_R 168");
   });
 });
 
@@ -61,8 +62,8 @@ describe("PDF per nieuwe template", () => {
       const o = nieuwOntwerpVan(id, "nl", preset);
       const r = berekenTemplate(o);
       const h = maakTemplateHandleiding(o, r, "nl", { aftekening: true, print: true });
-      // H20 (0.5): de bakkentoren houdt zijn stappen van 0.4 (HL1); de andere templates de stappen van H20
-      const stappen = id === "bakkentoren" ? templateStappen(r) : handleidingStappen(o, r);
+      // H20: vanaf 0.6 ook de bakkentoren (N16)
+      const stappen = handleidingStappen(o, r);
       for (const s of stappen) expect(h.paginas.some((p) => p.titel.startsWith(`${s.nummer}. `)), `${id} ${s.id}`).toBe(true);
       expect(tekst(h.paginas[0]!.svg)).toContain("Papier");
       expect(h.pastNiet).toEqual([]);

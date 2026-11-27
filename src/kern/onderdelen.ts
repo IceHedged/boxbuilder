@@ -212,14 +212,15 @@ export function alleBlokken(r: TemplateResultaat): Blok3D[] {
 
 /** Vlak-id → binnen, buiten, binnenlinnen (BV2: fase 4) of front (na binnen). */
 export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 {
-  if (v.type === "binnenlinnen") return 4;
+  // een linnen strook binnen een onderdeel (D7: de klep) is een binnenscharnier
+  if (v.type === "binnenlinnen" || v.id === "scharnier") return 4;
   if (v.type === "lade-front") return 7;
   if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
   return 3;
 }
 
 /** OD1–OD4: de onderdelen en samenvoegingen van een ontwerp. */
-export function onderdelenVan(r: TemplateResultaat): { onderdelen: Onderdeel[]; samenvoegingen: Samenvoeging[]; fouten: string[] } {
+export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): { onderdelen: Onderdeel[]; samenvoegingen: Samenvoeging[]; fouten: string[] } {
   const { delen, samen } = definities(r);
   const fouten: string[] = [];
   const blokken = alleBlokken(r);
@@ -260,7 +261,10 @@ export function onderdelenVan(r: TemplateResultaat): { onderdelen: Onderdeel[]; 
   const samenvoegingen: Samenvoeging[] = samen.map((s) => ({ ...s, scharnieren: [] }));
   for (const s of r.linnenScharnieren ?? []) {
     const [a, b] = s.platen.map((p) => vanBlok.get(p));
-    if (a && a === b) onderdelen.find((o) => o.id === a)!.scharnieren.push(s.id);
+    // een strook van een samenvoeging (vlak "scharnier") hoort bij die samenvoeging
+    const viaVlak = samenvoegingen.find((x) => x.vlak && x.vlak === s.vlak);
+    if (viaVlak) viaVlak.scharnieren.push(s.id);
+    else if (a && a === b) onderdelen.find((o) => o.id === a)!.scharnieren.push(s.id);
     else {
       const sv = samenvoegingen.find((x) => x.verbinding === "linnen" && x.delen.includes(a ?? "") && x.delen.includes(b ?? ""));
       if (sv) sv.scharnieren.push(s.id);
@@ -269,7 +273,7 @@ export function onderdelenVan(r: TemplateResultaat): { onderdelen: Onderdeel[]; 
     }
   }
   // vlakken: bij het onderdeel van de meeste blokken; de linnen strook "scharnier" bij zijn samenvoeging
-  for (const v of r.bekleding) {
+  for (const v of bekleding) {
     const sv = samenvoegingen.find((x) => x.vlak === v.id);
     if (sv) continue;
     const telling = new Map<string, number>();
@@ -283,7 +287,7 @@ export function onderdelenVan(r: TemplateResultaat): { onderdelen: Onderdeel[]; 
     if (beste) onderdelen.find((o) => o.id === beste)!.vlakken.push(v.id);
     else fouten.push(`vlak ${v.id} zonder onderdeel`);
   }
-  for (const sv of samenvoegingen) if (sv.vlak && !r.bekleding.some((v) => v.id === sv.vlak)) delete sv.vlak;
+  for (const sv of samenvoegingen) if (sv.vlak && !bekleding.some((v) => v.id === sv.vlak)) delete sv.vlak;
   return { onderdelen: onderdelen.filter((o) => o.blokken.length > 0), samenvoegingen: samenvoegingen.filter((s) => s.delen.every((d) => onderdelen.some((o) => o.id === d && o.blokken.length > 0))), fouten };
 }
 

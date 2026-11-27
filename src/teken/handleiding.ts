@@ -5,7 +5,10 @@ import { bouwBlokken, type Blok3D, type Vec3 } from "../drie-d/blokken";
 import type { Maten } from "../kern/maten";
 import type { MeetNa, Stap, Stuklijst } from "../kern/stappen";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
-import type { HStap } from "../kern/handleiding";
+import type { HStap, Tekst } from "../kern/handleiding";
+import type { Zijde6 } from "../kern/bekleding/vlakken";
+import { omhulling, type Vec3 as KernVec3 } from "../kern/ruimte";
+import { tafereelSvg, type Pijl, type TekenBlok } from "./tafereel";
 import type { Snijregel } from "../kern/snijoverzicht";
 import type { Blok3D as KernBlok } from "../kern/ruimte";
 import type { Stuklijst as KernStuklijst } from "../kern/stuklijst";
@@ -366,6 +369,7 @@ export type { Punt };
 const ACCENT = "#d9a441"; // HL4: nieuwe delen
 const GRIJS = "#c9c6be"; // HL4: eerdere delen
 const LINNEN_STROOK = "#3b4f7a";
+const ACCENT_DONKER = "#8a5a00";
 
 /** HL2, HL5: papier van een vlak in de handleiding (naam, kleur, P-codes van de uitslag). */
 export interface VlakInfo {
@@ -395,13 +399,6 @@ export function deelNaamVan(tk: HandleidingTeksten, template: string, code: stri
   return tekstEigen === eigen ? tk.t(`deel.${code}`) : tekstEigen;
 }
 
-/** HL4: isometrisch aanzicht van de blokken; nieuw in de accentkleur, de rest grijs, een vlak in zijn kleur. */
-function werkstuk(blokken: KernBlok[], kleur: (b: KernBlok) => string, kader: Kader): string {
-  if (blokken.length === 0) return "";
-  const iso = blokken.map((b) => vanBlok3D(b, kleur(b)));
-  const vlakken = vlakkenVanBlokken(iso);
-  return vlakkenSvg(vlakken, pasIn(vlakken, kader, 4));
-}
 
 /** HL5: een uitslag (detail van een bekleedstap) geschaald in een kader. */
 function uitslagDetail(u: Uitslagdeel, x: number, y: number, b: number, h: number): string {
@@ -559,24 +556,39 @@ export function voorbladTemplate(
   // HL2: isometrie dicht en open
   const kleur = (b: KernBlok) => (b.groep === "deksel" ? "#d8d3c8" : GRIJS);
   uit.push(tekst(150, 30, tk.t("handleiding.dicht"), 3, 'fill="#555"'));
-  uit.push(werkstuk(blokken.dicht, kleur, { x: 150, y: 32, b: 135, h: 75 }));
+  uit.push(tafereelSvg(blokken.dicht.map((b) => ({ blok: b, kleur: kleur(b) })), "boven-voor-rechts", { x: 150, y: 32, b: 135, h: 75 }, { codes: false }).svg);
   uit.push(tekst(150, 115, tk.t("handleiding.open"), 3, 'fill="#555"'));
-  uit.push(werkstuk(blokken.open, kleur, { x: 150, y: 117, b: 135, h: 78 }));
+  uit.push(tafereelSvg(blokken.open.map((b) => ({ blok: b, kleur: kleur(b) })), "boven-voor-rechts", { x: 150, y: 117, b: 135, h: 78 }, { codes: false }).svg);
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, naam);
+}
+
+/** Een kleine tekening naast de hoofdtekening (vouwreeks H23, scharnier per spleet 6.3). */
+export interface Inzet {
+  titel: string;
+  /** Tekent de inzet in een kader. */
+  teken: (kader: Kader) => string;
 }
 
 export interface StapInhoud {
   stap: HStap;
   r: TemplateResultaat;
-  /** HL4: de blokken in de stand van de stap (open of dicht), met de stroken van de scharnieren. */
+  /** HL4: de blokken van de stap (stapBlokken: los onderdeel of samenvoeging), zonder kijkdraaiing. */
   blokken: KernBlok[];
+  /** H15: per blok de zijden van het vlak van deze stap (in de kleur van zijn papier). */
+  vlakZijden?: Map<string, Zijde6[]>;
   stuklijst: KernStuklijst;
   vlak?: VlakInfo;
   /** HL6: tekst per scharnier (naam, stripmaat, plaats). */
   scharnieren: string[];
   /** HL8: verschillen per herhaling (bijv. Hk per lade). */
   verschillen?: string[];
+  /** HL10: tussenkop en een kleine tekening van het onderdeel los. */
+  onderdeel?: { naam: string; blokken: KernBlok[] };
+  /** H23 (vouwreeks) of 6.3 (scharnier per spleet): inzetten naast de hoofdtekening. */
+  inzetten?: Inzet[];
+  /** Klaar: dicht en open (AZ4). */
+  klaar?: { dicht: KernBlok[]; open: KernBlok[] };
 }
 
 /** Stap "Karton snijden": elk deel één keer, plat op tafel in rijen (x langs de lengte, z naar achteren). */
@@ -605,14 +617,47 @@ function losseDelen(stuklijst: KernStuklijst): KernBlok[] {
   return uit;
 }
 
-/** HL4–HL8: een bouw-, bekleed-, scharnier-, sluiting- of lusjestap met een eigen tekening van het werkstuk. */
+/** Tekst van een stap (kop, uitleg) uit i18n, met plaatshouders die zelf een sleutel zijn. */
+export function tekstVan(tk: HandleidingTeksten, t: Tekst): string {
+  const waarden: Record<string, string> = { ...(t.waarden ?? {}) };
+  for (const [k, s] of Object.entries(t.sleutels ?? {})) {
+    const v = tk.t(s);
+    waarden[k] = v === s ? s.replace(/^[a-z]+\./, "") : v;
+  }
+  return tk.t(t.sleutel, waarden);
+}
+
+/** De blokken als tekenblokken: nieuw in de accentkleur, het vlak in zijn kleur, de rest grijs; codes op karton. */
+export function tekenBlokken(blokken: KernBlok[], opties: { nieuw?: Set<string>; vlakZijden?: Map<string, Zijde6[]>; vlakKleur?: string | null; codes?: boolean; codeGrijs?: boolean }): TekenBlok[] {
+  return blokken.map((b) => {
+    const strook = b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen" || b.groep === "linnenstrook";
+    const nieuw = opties.nieuw?.has(b.id) ?? false;
+    const kleur = strook ? LINNEN_STROOK : nieuw ? ACCENT : b.materiaal === "papier" ? "#efe7d6" : GRIJS;
+    const zijden = opties.vlakZijden?.get(b.id);
+    const code = opties.codes !== false && b.materiaal === "karton" && !b.volgt && !strook && b.groep !== "pen" ? b.code : undefined;
+    return {
+      blok: b,
+      kleur,
+      ...(zijden && opties.vlakKleur ? { zijden: Object.fromEntries(zijden.map((z) => [z, opties.vlakKleur!])) } : {}),
+      ...(code ? { code, codeKleur: opties.codeGrijs ? "#777" : "#222" } : {}),
+    };
+  });
+}
+
+/** HL4–HL8, plan 0.6: een stap met een eigen tekening in de kijkhoek van de stap, inzetten en codes op de vlakken. */
 export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: string): string {
   const { stap, r } = x;
   const g = tk.g;
   const uit: string[] = [];
-  const kop = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}${stap.herhaling ? ` (× ${stap.herhaling})` : ""}`;
-  uit.push(tekst(MARGE, 20, kop, 6.5, 'font-weight="bold"'));
-  const a = alinea(MARGE, 29, tk.t(`tstap.${stap.id}.uitleg`), 128, 3.2);
+  const kop = `${stap.nummer}. ${tekstVan(tk, stap.kop)}${stap.herhaling ? ` (× ${stap.herhaling})` : ""}`;
+  // HL10: tussenkop bij het eerste blad van een onderdeel
+  let top = 20;
+  if (x.onderdeel) {
+    uit.push(tekst(MARGE, 11, tk.t("onderdeel.kop", { onderdeel: x.onderdeel.naam }) + (stap.herhaling ? ` (× ${stap.herhaling})` : ""), 3.4, `fill="${ACCENT_DONKER}" font-weight="bold"`));
+    top = 21;
+  }
+  uit.push(tekst(MARGE, top, kop, 6, 'font-weight="bold"'));
+  const a = alinea(MARGE, top + 8, tekstVan(tk, stap.uitleg), 128, 3.1);
   uit.push(a.svg);
   let y = a.y + 3;
   const regel = (inhoud: string, grootte = 2.8, extra = "") => {
@@ -620,27 +665,18 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
     uit.push(b.svg);
     y = b.y + 0.8;
   };
-  // de kartondelen die in deze stap gebouwd worden (of samenkomen); bij "Karton snijden" alle delen
-  const toon = stap.soort === "bouw" || stap.soort === "schotten" || stap.soort === "karton" || stap.bouw.length > 0;
-  const codes = toon ? (stap.bouw.length ? stap.bouw : stap.codes) : [];
+  // de kartondelen die in deze stap gebouwd worden; bij "Karton snijden" alle delen
+  const codes = stap.soort === "karton" ? stap.codes : stap.bouw;
   for (const d of x.stuklijst.karton.filter((d) => codes.includes(d.code) && d.aantal > 0)) {
     regel(`${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${d.meetNa ? " ⟲" : ""}`);
   }
-  // HL5: het vlak met zijn papier, de P-codes van de uitslag en de volgorde
+  // HL5: het vlak met zijn papier en de P-codes van de uitslag
   if (x.vlak) {
     y += 1;
     if (x.vlak.kleur) uit.push(`<circle cx="${MARGE + 1.4}" cy="${n3(y - 1.1)}" r="1.4" fill="${x.vlak.kleur}" stroke="#555" stroke-width="0.15"/>`);
-    const b = alinea(
-      MARGE + 4.5,
-      y,
-      tk.t("handleiding.vlakUitslag", { vlak: x.vlak.naam, papier: x.vlak.papier ?? "–", methode: x.vlak.methode ?? "", codes: x.vlak.codes.join(", ") || "–" }),
-      124,
-      3,
-      'font-weight="bold"',
-    );
+    const b = alinea(MARGE + 4.5, y, tk.t("handleiding.vlakUitslag", { vlak: x.vlak.naam, papier: x.vlak.papier ?? "–", methode: x.vlak.methode ?? "", codes: x.vlak.codes.join(", ") || "–" }), 124, 3, 'font-weight="bold"');
     uit.push(b.svg);
     y = b.y + 0.6;
-    regel(tk.t("handleiding.volgorde"), 2.6, 'fill="#444"');
   }
   // HL6: elk scharnier met stripmaat en plaats
   if (x.scharnieren.length) {
@@ -648,17 +684,17 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
     regel(tk.t("handleiding.scharnieren"), 3, 'font-weight="bold"');
     for (const s of x.scharnieren) regel(s, 2.6);
   }
-  // HL7: sluiting (S3 of de versleepte plaats, SG7) en lusje (LT4)
+  // HL7: sluiting (S3 of de versleepte plaats, SG7) en lusje (BV3)
   if (stap.sluiting && r.sluiting) {
     const s = r.sluiting;
-    const teksten = [
+    for (const t of [
       tk.t("sluiting.regel", { n: String(s.posities.length), pen: s.penAan, lus: s.lusOp, vrij: g(s.vrijeLengte) }),
       tk.t("tstap.sluiting.plaats", { posities: s.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }),
       tk.t("tstap.sluiting.lus", { afstand: g(s.lus.afstandSneden), snede: g(s.lus.snedeLengte), hoogte: g(s.lus.hoogte) }),
       tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) }),
       tk.t("tstap.sluiting.s8"),
-    ];
-    for (const t of teksten) regel(t, 2.7);
+    ])
+      regel(t, 2.7);
     regel(`⟲ ${tk.t("tstap.sluiting.meetNa")}`, 2.7, `fill="${MEETNA}"`);
   }
   if (stap.lusjes) {
@@ -666,32 +702,66 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
     if (l) regel(`${tk.t("band.lusje")}: ${l.aantal}× ${g(l.lengte)} × ${g(l.breedte)}`, 2.7);
   }
   if (stap.meetNa) regel(`⟲ ${tk.t("tstap.ladePassen.meetNa")}`, 2.8, `fill="${MEETNA}"`);
-  // HL8: de verschillen per herhaling
   for (const v of x.verschillen ?? []) regel(v, 2.6);
-  // X11, H17.5, H19.4: bakken per laag en de deellijn als maten van de eindpunten
   for (const v of extraRegels(stap, r, tk)) regel(v, 3);
 
-  // HL5: detail: de uitslag van het vlak (vouwen, inkepingen en hoeken)
+  // HL5: de uitslag van het vlak (de printpagina) klein linksonder
   if (x.vlak?.detail && y < 148) {
-    const d = x.vlak.detail;
-    uit.push(tekst(MARGE, 152, `a. ${tk.t("handleiding.detailUitslag")} ${x.vlak.codes[0] ?? ""}`, 2.8, 'font-weight="bold"'));
-    uit.push(uitslagDetail(d, MARGE, 155, 128, PAGINA.h - 155 - 12));
+    uit.push(tekst(MARGE, 152, `${tk.t("handleiding.detailUitslag")} ${x.vlak.codes[0] ?? ""}`, 2.8, 'font-weight="bold"'));
+    uit.push(uitslagDetail(x.vlak.detail, MARGE, 155, 128, PAGINA.h - 155 - 12));
   }
-  // HL4: het werkstuk in de toestand van deze stap
+  // HL10: het onderdeel los, klein (tussenkop)
+  if (x.onderdeel && x.onderdeel.blokken.length && y < 140 && !x.vlak?.detail) {
+    uit.push(tafereelSvg(tekenBlokken(x.onderdeel.blokken, { codes: false }), "boven-voor-rechts", { x: MARGE, y: 150, b: 60, h: 45 }, { codes: false }).svg);
+  }
+
   const nieuw = new Set(stap.nieuw);
-  const vlakBlokken = new Set(stap.vlak ? (r.bekleding.find((v) => v.id === stap.vlak)?.blokken.map((z) => z.id) ?? []) : []);
-  const kleur = (b: KernBlok) => (b.groep === "linnenstrook" ? LINNEN_STROOK : nieuw.has(b.id) ? ACCENT : vlakBlokken.has(b.id) && x.vlak?.kleur ? x.vlak.kleur : GRIJS);
+  const inzetten = x.inzetten ?? [];
+  const hoofd: Kader = inzetten.length ? { x: 142, y: 26, b: 88, h: 168 } : { x: 148, y: 28, b: 140, h: 165 };
   const segment = stap.segment ? r.segmenten[stap.segment] : undefined;
-  if (segment && stap.soort === "schotten") {
-    // H12.7: vakdiagram met de netto vakmaten (naast een kleine tekening van de bak met de schotten)
-    const svg = vakdiagramSvg(segment.maten, segment.netto, { breedte: 135, hoogte: 110, getal: g });
-    uit.push(tekst(150, 36, tk.t("tstap.schottenPlaatsen.diagram", { n: String(vakRechthoeken(segment.maten).length) }), 3, 'font-weight="bold"'));
-    uit.push(`<g transform="translate(150 40)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
-    uit.push(werkstuk(x.blokken, kleur, { x: 160, y: 152, b: 120, h: 45 }));
-  } else if (stap.soort === "karton") {
-    // zoals stap 1 van de kraagdoos: de delen liggen los, plat naast elkaar
-    uit.push(werkstuk(losseDelen(x.stuklijst), () => ACCENT, { x: 148, y: 28, b: 140, h: 165 }));
-  } else uit.push(werkstuk(x.blokken, kleur, { x: 148, y: 28, b: 140, h: 165 }));
+  if (stap.soort === "karton") {
+    uit.push(tafereelSvg(tekenBlokken(losseDelen(x.stuklijst), { nieuw: new Set(losseDelen(x.stuklijst).map((b) => b.id)) }), "boven-voor-rechts", hoofd).svg);
+  } else if (x.klaar) {
+    uit.push(tekst(150, 30, tk.t("handleiding.klaarDicht"), 3, 'fill="#555"'));
+    uit.push(tafereelSvg(tekenBlokken(x.klaar.dicht, { codes: false }), "boven-voor-rechts", { x: 148, y: 32, b: 140, h: 78 }, { codes: false }).svg);
+    uit.push(tekst(150, 116, tk.t("handleiding.klaarOpen"), 3, 'fill="#555"'));
+    uit.push(tafereelSvg(tekenBlokken(x.klaar.open, { codes: false }), "boven-voor-rechts", { x: 148, y: 118, b: 140, h: 78 }, { codes: false }).svg);
+  } else {
+    let kader = hoofd;
+    if (segment && stap.soort === "samenvoegen") {
+      // H12.7: vakdiagram met de netto vakmaten, met een kleine tekening van de bak met de schotten eronder
+      const svg = vakdiagramSvg(segment.maten, segment.netto, { breedte: 135, hoogte: 105, getal: g });
+      uit.push(tekst(150, 32, tk.t("tstap.schottenPlaatsen.diagram", { n: String(vakRechthoeken(segment.maten).length) }), 3, 'font-weight="bold"'));
+      uit.push(`<g transform="translate(150 36)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
+      kader = { x: 160, y: 145, b: 120, h: 52 };
+    }
+    const pijlen: Pijl[] = [];
+    const v = stap.aanzicht.verschuiving;
+    if (v) {
+      // OD3: pijl van de losse plaats naar de eindplaats
+      const ids = new Set(v.blokken);
+      const los = x.blokken.filter((b) => ids.has(b.id));
+      if (los.length) {
+        const h = omhulling(los);
+        const c: KernVec3 = [(h.min[0] + h.max[0]) / 2, (h.min[1] + h.max[1]) / 2, (h.min[2] + h.max[2]) / 2];
+        pijlen.push({ van: c, naar: [c[0] - v.d[0] * 0.8, c[1] - v.d[1] * 0.8, c[2] - v.d[2] * 0.8] });
+      }
+    }
+    const t = tafereelSvg(tekenBlokken(x.blokken, { nieuw, ...(x.vlakZijden ? { vlakZijden: x.vlakZijden } : {}), vlakKleur: x.vlak?.kleur ?? null, codeGrijs: stap.soort === "bekleed" }), stap.aanzicht.kijk, kader, { pijlen });
+    uit.push(t.svg);
+    // inzetten in een kolom rechts (VR1: a, b, c …)
+    if (inzetten.length) {
+      const kx = 234;
+      const kb = PAGINA.b - MARGE - kx + 4;
+      const hoogte = Math.min(44, (PAGINA.h - 26 - 14) / inzetten.length);
+      inzetten.forEach((z, i) => {
+        const ky = 26 + i * hoogte;
+        const t1 = breek(`${String.fromCharCode(97 + i)}. ${z.titel}`, kb, 2.3);
+        t1.slice(0, 2).forEach((r1, j) => uit.push(tekst(kx, ky + 2.4 + j * 2.8, r1, 2.3, j === 0 ? 'font-weight="bold"' : "")));
+        uit.push(z.teken({ x: kx, y: ky + 2.8 + Math.min(2, t1.length) * 2.8, b: kb, h: hoogte - 4.5 - Math.min(2, t1.length) * 2.8 }));
+      });
+    }
+  }
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, kop);
 }
@@ -705,16 +775,16 @@ export function extraRegels(stap: { id: string }, r: TemplateResultaat, tk: Hand
   const g = tk.g;
   const a = r.afgeleid;
   const hoek = (h: number | undefined) => (h === undefined ? "" : ` (${tk.t("handleiding.hoek", { hoek: g(Math.round(h * 10) / 10) })})`);
-  if (stap.id === "bakkenVerlijmen" && r.lagen) {
+  if (stap.id === "samen.bakkenVerlijmen" && r.lagen) {
     return r.lagen.map((l) => tk.t("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(Math.round(l.y0 * 10) / 10) }));
   }
-  if (stap.id === "kubusBouwen" && a.a !== undefined && a.b !== undefined) {
+  if (r.template === "d3" && stap.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) {
     return [tk.t("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }) + hoek(a.hoek)];
   }
-  if (stap.id === "deurenBouwen" && a.S !== undefined) {
+  if (stap.id === "deur.skelet" && a.S !== undefined) {
     return [tk.t("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` })];
   }
-  if (stap.id === "helftBouwen" && r.template === "bakkentoren") {
+  if (stap.id === "helftA.skelet" && r.template === "bakkentoren") {
     return [tk.t("handleiding.diagonaal")];
   }
   return [];

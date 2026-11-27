@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bouwLade } from "../src/kern/bouwstenen/lade";
 import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { templateStappen } from "../src/kern/templates/stappen";
+import { handleidingStappen } from "../src/kern/handleiding";
 
 describe("LT1–LT5: lusje", () => {
   it("LT1: de bouwsteen lade heeft altijd een lusje: 6 breed, 25 vrij, op halve fronthoogte", () => {
@@ -32,11 +32,12 @@ describe("LT1–LT5: lusje", () => {
     expect(berekenTemplate(nieuwOntwerpVan("o4", "nl")).afgeleid.r).toBe(4);
   });
 
-  it("LT4: de handleiding noemt het gleufje en het lusje bij het bekleden van de lade", async () => {
+  it("BV3 (vervangt LT4): gleuf in het skelet, lusje ná buiten en vóór binnen bekleden", async () => {
     const nl = (await import("../src/i18n/nl.json")).default as Record<string, string>;
-    const r = berekenTemplate(nieuwOntwerpVan("o5", "nl"));
-    expect(templateStappen(r).some((s) => s.id === "ladeBekleden")).toBe(true);
-    expect(nl["tstap.ladeBekleden.uitleg"]).toContain("gleufje");
-    expect(nl["tstap.ladeBekleden.uitleg"]).toContain("lusje");
+    const o = nieuwOntwerpVan("o5", "nl");
+    const s = handleidingStappen(o, berekenTemplate(o)).filter((x) => x.onderdeel === "lade");
+    expect(s.map((x) => x.id)).toEqual(["lade.skelet", "lade.buiten:lade.buiten", "lade.lusje", "lade.binnen:lade.binnen", "lade.front:lade.front"]);
+    expect(nl["huitleg.skelet.lade"]).toContain("gleuf");
+    expect(nl["huitleg.lusje"]).toContain("lusje");
   });
 });

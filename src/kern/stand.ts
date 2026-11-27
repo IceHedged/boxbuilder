@@ -11,6 +11,8 @@ export interface Stand {
   lades: Record<string, number>;
   /** Het losse deksel (kraagdoos, O1, veelhoekbak): 0 = dicht, 1 = naast de bak, omgedraaid. */
   deksel: number;
+  /** AZ2: per scharnier-id een eigen stand (0 … 1), in plaats van de schuif. */
+  scharnieren?: Record<string, number>;
 }
 
 /** De bewegingen van een ontwerp: de blokken, de scharnieren en de lades (zoals TemplateResultaat). */
@@ -85,6 +87,10 @@ export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
   const uit = new Map<string, Mat>();
   const scharnieren = r.scharnieren ?? [];
   const hoeken = scharnierHoeken(scharnieren, stand.open);
+  for (const [id, f] of Object.entries(stand.scharnieren ?? {})) {
+    const s = scharnieren.find((x) => x.id === id);
+    if (s) hoeken[id] = s.hoek * f;
+  }
   const perId = new Map(scharnieren.map((s) => [s.id, s]));
   const vanBlok = new Map<string, Scharnier>();
   for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);
