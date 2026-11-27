@@ -15,6 +15,7 @@ import { D2 } from "./d2-diagonale-deuren";
 import { D4 } from "./d4-vleugelkubus";
 import { D6 } from "./d6-molenwiek";
 import { D7 } from "./d7-middenklep";
+import { VEELHOEK } from "./veelhoekbak";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -95,6 +96,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   d4: D4,
   d6: D6,
   d7: D7,
+  veelhoek: VEELHOEK,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {

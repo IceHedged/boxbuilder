@@ -8,6 +8,7 @@
   import { standaardInstellingen } from "../kern/ontwerp";
   import { templateInfo, type TemplateResultaat } from "../kern/templates";
   import { isAantal, veldSoort } from "../kern/velden";
+  import { vulBekleding } from "../kern/bekleding/toewijzing";
 
   let { resultaat }: { resultaat: TemplateResultaat } = $props();
 
@@ -17,6 +18,12 @@
   function zet(naam: string, waarde: number | undefined) {
     if (waarde === undefined) return;
     o.parameters[naam] = { waarde, bron: "gebruiker", status: "vastgezet" };
+  }
+
+  // H16.2: een keuze of schakelaar kan nieuwe vlakken geven (deksel, kraag); die krijgen de standaardtoewijzing
+  function zetVorm(naam: string, waarde: number) {
+    zet(naam, waarde);
+    o.bekleding = vulBekleding(o).bekleding ?? [];
   }
 
   // H11.7: extra invoer (aantal × dikte) mag leeg; leeg = de parameter weg
@@ -76,12 +83,26 @@
     {#each maten as v (v.naam)}{@render veld(v)}{/each}
   </section>
 
+  {#if Object.keys(info.keuzes ?? {}).length > 0}
+    <!-- plan 0.5, 8.7 (N8): keuzes (bijv. bovenkant en hoekmethode van de veelhoekbak); de parameter is de index -->
+    <section data-testid="keuzes">
+      {#each Object.entries(info.keuzes ?? {}) as [naam, opties] (naam)}
+        <label class="keuze">
+          <span>{t(`keuze.${naam}` as Sleutel)}</span>
+          <select value={o.parameters[naam]?.waarde ?? 0} onchange={(e) => zetVorm(naam, Number(e.currentTarget.value))}>
+            {#each opties as optie, i (optie)}<option value={i}>{t(`keuze.${naam}.${optie}` as Sleutel)}</option>{/each}
+          </select>
+        </label>
+      {/each}
+    </section>
+  {/if}
+
   {#if (info.schakelaars ?? []).length > 0}
     <!-- plan 0.5, 8.3: schakelaars (bijv. O1 "Heeft deksel") -->
     <section data-testid="schakelaars">
       {#each info.schakelaars ?? [] as naam (naam)}
         <label class="schakelaar">
-          <input type="checkbox" checked={(o.parameters[naam]?.waarde ?? info.schakelaarStandaard?.[naam] ?? 0) === 1} onchange={(e) => zet(naam, e.currentTarget.checked ? 1 : 0)} />
+          <input type="checkbox" checked={(o.parameters[naam]?.waarde ?? info.schakelaarStandaard?.[naam] ?? 0) === 1} onchange={(e) => zetVorm(naam, e.currentTarget.checked ? 1 : 0)} />
           {t(`schakelaar.${naam}` as Sleutel)}
         </label>
       {/each}
@@ -142,5 +163,12 @@
     align-items: center;
     justify-content: flex-end;
     margin-right: 2.2rem;
+  }
+  .keuze {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
   }
 </style>

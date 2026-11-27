@@ -22,6 +22,8 @@ export type VlakType =
   | "kast-buiten"
   // CH4 (plan 0.5): binnenlinnen op de dunne platen van een chitsu
   | "binnenlinnen"
+  // VH8 (plan 0.5, 8.7): strook rondom een n-hoek met V-inkepingen, plus de plaat (bodem of dekselplaat)
+  | "veelhoek-buiten"
   | "kast-binnen"
   | "schotpapier"
   | "lade-front"
@@ -68,6 +70,8 @@ export interface VlakExtra {
   stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[]; kolom?: number[]; kolomBreedte?: number }[];
   /** N10, CH3: hoekmarge van de knip van 45° (standaard 1,5 × t + 0,5). */
   hm?: number;
+  /** VH8: strook rondom een n-hoek (zijde buiten, hoogte, omslag boven en onder) en de plaat met zijn omslag (− 2 = spiegel). */
+  veelhoek?: { n: number; zijde: number; hoogte: number; boven: number; onder: number; plaat: [number, number][]; plaatOmslag: number };
   /** CH4: stroken binnenlinnen (breedte S + 2g + 2 × 15, lengte plaatlengte − 2). */
   stroken?: { code: string; breedte: number; lengte: number; aantal: number }[];
   /** Chitsu B: stofkleppen van linnen zonder bord. */

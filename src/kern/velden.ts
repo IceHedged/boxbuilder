@@ -17,7 +17,7 @@ const AANTALLEN: Partial<Record<TemplateId, Record<string, Eenheid>>> = {
   bakkentoren: { n: "bakken" },
   chitsu: { aantal: "stuks" },
   veelhoek: { n: "zijden" },
-} as Partial<Record<TemplateId, Record<string, Eenheid>>>;
+};
 
 export function veldSoort(template: TemplateId, naam: string): Veld {
   const eenheid = AANTALLEN[template]?.[naam];

@@ -89,6 +89,8 @@ export interface TemplateInfo {
   schakelaars?: string[];
   /** 8.6: standaardstand van een schakelaar als het ontwerp hem niet heeft (anders 0 = uit). */
   schakelaarStandaard?: Record<string, number>;
+  /** 8.7 (N8): keuzes (parameter = index in de lijst, standaard 0), bijv. bovenkant en hoekmethode van de veelhoekbak. */
+  keuzes?: Record<string, string[]>;
   id: TemplateId;
   /** H11.6: invoer (bron "gebruiker") met de standaardwaarde. */
   invoer: Record<string, number>;

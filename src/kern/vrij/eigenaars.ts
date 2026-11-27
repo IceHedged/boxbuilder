@@ -90,4 +90,5 @@ export const EIGENAARS: Record<string, Eigenaarsregel[]> = {
   d4: [],
   d6: [],
   d7: [],
+  veelhoek: [],
 };

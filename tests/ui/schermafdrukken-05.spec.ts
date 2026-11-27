@@ -66,3 +66,11 @@ test("Y10: D7 kappen open, klep open", async ({ page }) => {
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.5/y10-d7-kappen-open.png" });
 });
+
+test("Y11: veelhoekbak, 8 zijden, kraag + deksel, deksel open", async ({ page }) => {
+  await nieuw(page, "veelhoek");
+  await page.getByRole("combobox", { name: "Bovenkant" }).selectOption("2");
+  await page.getByRole("button", { name: "Deksel open" }).click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "docs/0.5/y11-veelhoekbak-kraag.png" });
+});

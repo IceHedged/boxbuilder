@@ -18,7 +18,7 @@ export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
 // Plan 0.2, 2.2: templates in 0.2.
 // Plan 0.4: bakkentoren (H17).
 // Plan 0.5: O3a clamshell (N2).
-export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7"] as const;
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7", "veelhoek"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 // H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
@@ -43,6 +43,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   d6: ["S", "H"],
   // 8.6 (N7): doos binnen Li × Wi × Hi, kaplengte e, overlap ov, straal ru
   d7: ["Li", "Wi", "Hi", "e", "ov", "ru"],
+  // 8.7 (N8): veelhoekbak: aantal zijden, W over de vlakken, Hi
+  veelhoek: ["n", "W", "Hi"],
 };
 
 // H12, plan 0.2 2.2: vakindeling van één segment.

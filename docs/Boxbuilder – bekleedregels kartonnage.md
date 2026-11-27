@@ -831,6 +831,8 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | Q6 | Plan 0.5, 8.6 (D7): "Lintje (trekker) aan de voorrand" zonder maat. | Trekker van lint **10 breed, 40 lang** (15 verlijmd onder de voorrand van de klep + 25 vrij, zoals het lusje LT1); in de stuklijst onder "Band en lint". |
 | Q7 | Plan 0.5, 8.6 (D7): kap.buiten is "bak-buiten met uitsparing (BK4)"; de kruis- en strookuitslag van een bak kennen geen uitsparing. | kap.buiten **stuk per stuk** (vlaktype polygoon, H19.4): bovenwand met de boog (omslag 10 langs de binnenrand en de boog, inkepingen om de 10°), onderwand, 2 zijwanden en de kopse kant, elk met omslag o; kap.binnen idem met − 2 rondom. |
+| Q8 | Plan 0.5, 8.7 (VH7): "Wb = W − 2p". H1 rekent Wb = Wi − 2p − 2l (l = 0,3, linnen in de binnenhoeken); dan zou Wk = 114,0 zijn in plaats van 114,6. De testwaarde 114,6 volgt uit Wb = W − 2p. | Gebouwd zoals plan 0.5 (**Wb = W − 2p**): de veelhoekbak (strook) heeft linnen óver de buitenhoeken, niet in de binnenhoeken. Te bevestigen; bij linnen in de binnenhoeken − 2l. |
+| Q9 | Plan 0.5, 8.7 (VH7, VH8) noemt de binnenbodem en de onderkant van de bodem niet. | Binnenbodem karton (A6, db = t + 2p) als n-hoek **W − 1** over de vlakken (H4: Li − 1 × Wi − 1). bak.buiten = strook rondom (omslag o boven en onder, V-inkepingen) + de bodem als losse n-hoek W + 2t met − 2 rondom (zoals de losse bodem bij strook rondom, H2); de dekselplaat met omslag o en inkeping BK4 (VH8). |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 

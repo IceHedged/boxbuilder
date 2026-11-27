@@ -832,6 +832,30 @@ export function bouwKruisLinnen(laag: Laag, rij: number[], lengte: number, kolom
   return normaliseer({ naam: "linnen", laag, methode: "kast", contour, vouwlijnen, hulpvouwen, naDrogenSnijden: [], flappen: [], looprichting: "y" });
 }
 
+/**
+ * VH8 (plan 0.5, 8.7): strook rondom een regelmatige n-hoek: lengte n · zijde + 15 (overlap), hoogte = omslag boven +
+ * wand + omslag onder. De strook begint op een hoek; bij elke hoek (k · zijde, k = 1 … n) een V-inkeping van 45° in
+ * elke omslag, met de punt op de vouw.
+ */
+export function bouwVeelhoekStrook(laag: Laag, n: number, zijde: number, hoogte: number, boven: number, onder: number, overlap = 15): Uitslagdeel {
+  const L = n * zijde + overlap;
+  const H = boven + hoogte + onder;
+  // VH8: V van 45° (halve hoek 22,5°)
+  const half = Math.tan(Math.PI / 8);
+  const hoeken = Array.from({ length: n }, (_, i) => (i + 1) * zijde);
+  const contour: Punt[] = [{ x: 0, y: 0 }];
+  if (boven > 0) for (const x of hoeken) contour.push({ x: x - boven * half, y: 0 }, { x, y: boven }, { x: x + boven * half, y: 0 });
+  contour.push({ x: L, y: 0 }, { x: L, y: H });
+  if (onder > 0) for (const x of [...hoeken].reverse()) contour.push({ x: x + onder * half, y: H }, { x, y: H - onder }, { x: x - onder * half, y: H });
+  contour.push({ x: 0, y: H });
+  const vouwlijnen: Lijn[] = [];
+  if (boven > 0) vouwlijnen.push({ van: { x: 0, y: boven }, naar: { x: L, y: boven } });
+  if (onder > 0) vouwlijnen.push({ van: { x: 0, y: H - onder }, naar: { x: L, y: H - onder } });
+  // de hoeken van de n-hoek: hier buigt de strook om de wand
+  const hulpvouwen: Lijn[] = hoeken.map((x) => ({ van: { x, y: boven }, naar: { x, y: H - onder } }));
+  return normaliseer({ naam: "strook", laag, methode: "strook", contour, vouwlijnen, hulpvouwen, naDrogenSnijden: [], flappen: [], looprichting: "y" });
+}
+
 /** H2: zichtbare naden van stuk per stuk bij een bak: 4 verticale ribben en de 4 onderribben. */
 export const NADEN_STUK_PER_STUK = 8;
 

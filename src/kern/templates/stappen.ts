@@ -88,12 +88,14 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   d6: ["karton", "kokerBouwen", "kokerBekleden", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
   // 8.6: binnendoos → kappen, bovenplaten en middenklep → scharnier
   d7: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kappenBouwen", "scharnierMaken", "drogen"],
+  // 8.7: bak → buiten → binnen (binnenbodem) → kraag → deksel
+  veelhoek: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kraagPlaatsen", "dekselBouwen", "drogen"],
 };
 
 const CODES: Partial<Record<StapId, string[]>> = {
   bakBouwen: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
   bakBekleden: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
-  bakBinnen: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2"],
+  bakBinnen: ["A", "B", "C", "A1", "B1", "C1", "A2", "B2", "C2", "BB"],
   schottenBekleden: ["SL", "SK"],
   schottenPlaatsen: ["SL", "SK"],
   kastBouwen: ["Z", "P", "R"],
@@ -116,7 +118,7 @@ const CODES: Partial<Record<StapId, string[]>> = {
   helftBinnen: ["WL", "WK", "DD"],
   dekselBouwen: ["F", "G", "H"],
   kubusBouwen: ["A", "T", "BV", "DV", "BZL", "BZR", "DZL", "DZR"],
-  kraagPlaatsen: ["KV", "KZ"],
+  kraagPlaatsen: ["KV", "KZ", "D"],
   deurenBouwen: ["DZ", "DV", "DD", "MD"],
   deurenBekleden: ["DZ", "DV", "DD", "MD"],
   schalenBouwen: ["SZ", "SD", "SV"],
@@ -141,6 +143,8 @@ export function templateStappen(r: TemplateResultaat): TemplateStap[] {
     .filter((id) => (id === "sluiting" ? r.sluiting !== undefined : true))
     // H17.5: deksel alleen bij D5
     .filter((id) => (id === "dekselBouwen" ? codes.has("F") : true))
+    // 8.7: de kraag alleen als er kraagdelen zijn (veelhoekbak met kraag + deksel)
+    .filter((id) => (id === "kraagPlaatsen" ? (CODES.kraagPlaatsen ?? []).some((c) => codes.has(c)) : true))
     .filter((id) => !BEKLEEDSTAPPEN.has(id) || (perStap.get(id)?.length ?? 0) > 0)
     .map((id, i) => ({
       nummer: i + 1,

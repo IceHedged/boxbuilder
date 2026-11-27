@@ -5,7 +5,7 @@ import { standaardInstellingen, type Bekledingslaag, type Ontwerp } from "../ont
 import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papier";
 import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
-import { bouwKastbekleding, bouwKruisLinnen, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
+import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
 import { polygoonUitslag } from "./schuin";
 import { vlakIdsVan as vlakIds } from "./toewijzing";
@@ -192,6 +192,14 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 30) - 30));
       for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
       return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
+    }
+
+    case "veelhoek-buiten": {
+      // VH8: strook rondom (n · ao + 15) met V-inkepingen boven en onder bij elke hoek; de plaat als polygoon (BK4)
+      const x = v.extra!.veelhoek!;
+      const strook = { ...bouwVeelhoekStrook(laag, x.n, x.zijde, x.hoogte, x.boven, x.onder), naam: "strook" as const };
+      const plaat = polygoonUitslag(laag, { naam: "plaat", punten: x.plaat, omslag: x.plaat.map(() => x.plaatOmslag), aantal: 1 }, t);
+      return { opties: enkel("strook", [alsDeel(laag, strook, "strook"), alsDeel(laag, plaat, "plaat")]), meldingen };
     }
 
     case "binnenlinnen": {
