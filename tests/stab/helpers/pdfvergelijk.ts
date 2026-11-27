@@ -21,6 +21,8 @@ export interface SvgTekst {
   vet: boolean;
   cursief: boolean;
   gedraaid: boolean;
+  /** Deels buiten een uitsnede: PyMuPDF geeft dan alleen het zichtbare deel, of niets. */
+  rand: boolean;
 }
 
 const ontsnap = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -39,6 +41,7 @@ export function svgTeksten(svg: string): SvgTekst[] {
       vet: a.includes('font-weight="bold"'),
       cursief: a.includes('font-style="italic"'),
       gedraaid: a.includes("rotate("),
+      rand: a.includes('data-rand="1"'),
     });
   }
   return uit;
@@ -80,6 +83,13 @@ export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3): string[
       const i = over.findIndex(
         (s) => s[0].split(" ").includes(t.tekst) && Math.abs(s[4] - DAAL * s[5] - t.y) <= tol && (Number.isNaN(s[1]) || s[1] - tol <= t.x) && t.x <= s[3] + tol,
       );
+      // tekst die de uitsnede van een kaartje gedeeltelijk afknipt: PyMuPDF geeft alleen het zichtbare deel ("18" → "8")
+      const j = i >= 0 ? -1 : over.findIndex((s) => s[0].length < t.tekst.length && t.tekst.includes(s[0]) && Math.abs(s[4] - DAAL * s[5] - t.y) <= tol && s[1] >= t.x - tol && s[1] <= t.x + 6);
+      if (j >= 0) {
+        over.splice(j, 1);
+        continue;
+      }
+      if (i < 0 && t.rand) continue;
       if (i < 0) {
         if (beste < 0) fouten.push(`tekst niet in de referentie: "${t.tekst}"`);
         else {

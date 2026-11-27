@@ -24,6 +24,8 @@ const letterAttr = (l: Letter) =>
 /** Een pagina: verzamelt SVG-elementen. Breedte en hoogte in mm. */
 export class Pagina {
   delen: string[] = [];
+  defs: string[] = [];
+  private teller = 0;
   constructor(
     public breedte: number,
     public hoogte: number,
@@ -33,7 +35,8 @@ export class Pagina {
     return this.hoogte - y;
   }
   svg(extra = ""): string {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.breedte}mm" height="${this.hoogte}mm" viewBox="0 0 ${this.breedte} ${this.hoogte}"${extra}>${this.delen.join("")}</svg>`;
+    const defs = this.defs.length ? `<defs>${this.defs.join("")}</defs>` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.breedte}mm" height="${this.hoogte}mm" viewBox="0 0 ${this.breedte} ${this.hoogte}"${extra}>${defs}${this.delen.join("")}</svg>`;
   }
   lijn(x1: number, y1: number, x2: number, y2: number, w: number, kleur: Kleur = ZWART, dash?: number[], kap?: "round") {
     this.delen.push(
@@ -55,12 +58,24 @@ export class Pagina {
     );
   }
   /** Tekst met de basislijn op (x, y), links uitgelijnd (we rekenen de breedte zelf: geen DOM nodig). */
-  tekst(x: number, y: number, s: string, grootte: number, l: Letter = "Libron", kleur: Kleur = ZWART, rot = 0) {
+  tekst(x: number, y: number, s: string, grootte: number, l: Letter = "Libron", kleur: Kleur = ZWART, rot = 0, extra = "") {
     const ys = this.Y(y);
     const tr = rot ? ` transform="rotate(${n3(-rot)} ${n3(x)} ${n3(ys)})"` : "";
     this.delen.push(
-      `<text x="${n3(x)}" y="${n3(ys)}" ${letterAttr(l)} font-size="${n3(grootte / MM)}"${kleur !== ZWART ? ` fill="${kleur}"` : ""}${tr} xml:space="preserve">${esc(s)}</text>`,
+      `<text x="${n3(x)}" y="${n3(ys)}" ${letterAttr(l)} font-size="${n3(grootte / MM)}"${kleur !== ZWART ? ` fill="${kleur}"` : ""}${tr}${extra} xml:space="preserve">${esc(s)}</text>`,
     );
+  }
+  /** Tekent f binnen een uitsnede (SVG-element(en) in paginacoördinaten, y omlaag). */
+  knip(vorm: string, f: () => void) {
+    const id = `k${++this.teller}`;
+    this.defs.push(`<clipPath id="${id}">${vorm}</clipPath>`);
+    this.delen.push(`<g clip-path="url(#${id})">`);
+    f();
+    this.delen.push("</g>");
+  }
+  /** Ruwe SVG toevoegen (al in paginacoördinaten). */
+  ruw(s: string) {
+    this.delen.push(s);
   }
   /** Een groep met een eigen (data-)attribuut, voor tests en het voorbeeld in de app. */
   groep(attr: string, f: () => void) {

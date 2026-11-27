@@ -8,7 +8,7 @@ Gebruik (Windows, vanuit de map van Bound):
     set STAB=C:\\Users\\Gebruiker\\stab-binding.dev\\stab-binding
     %LOCALAPPDATA%\\Python\\pythoncore-3.15-64\\python.exe tests\\stab\\referentie\\maak_referentie.py %STAB% [--snel]
 
-`--snel` slaat de PDF's over (alleen de kerngegevens); `--knippen` maakt alleen de knip-referenties. De Python-repo wordt alleen gelezen; de PDF's
+`--snel` slaat de PDF's over (alleen de kerngegevens); `--knippen` maakt alleen de knip- en schetsreferenties. De Python-repo wordt alleen gelezen; de PDF's
 gaan naar een tijdelijke map, alleen hun tekst (per pagina, met plaats in mm) en een PNG per pagina
 (36 dpi, grijs) komen in deze map. pdftoppm (poppler) moet op PATH staan.
 
@@ -169,6 +169,14 @@ def main():
                 uit["module:" + namen[0]] = {"fout": "%s: %s" % (type(e).__name__, e)}
         _json({"maat": inst["spine"], "keuzes": CUT.choices(p), "uitkomsten": uit}, os.path.join(HIER, "knippen", naam + ".json"))
     print("knippen klaar", flush=True)
+    # schets (`jsb sketch`): de SVG per maat, met en zonder nummers
+    from jsb import sketch as SK
+    for naam, p in patronen.items():
+        for maat in PT.sizes_of(p):
+            inst = PT.expand(p, maat)
+            _tekst(SK.svg(inst), os.path.join(HIER, naam, str(maat), "sketch.svg"))
+            _tekst(SK.svg(inst, numbers=False), os.path.join(HIER, naam, str(maat), "sketch_zonder_nummers.svg"))
+    print("schetsen klaar", flush=True)
     if "--knippen" in sys.argv:
         return
 

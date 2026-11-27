@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { validate, tinyPattern } from "../../src/stab/kern/motief";
 import { choices, cutModule, cutMotifEntry } from "../../src/stab/kern/knippen";
 import { expand, isInstance, leesPatroon, renumber, sizesOf, type Patroon } from "../../src/stab/kern/patroon";
-import "../../src/stab/kern/reeks";
 
 const REF = "tests/stab/referentie";
 const lees = <T = unknown>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;

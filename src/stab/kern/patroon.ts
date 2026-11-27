@@ -5,6 +5,8 @@
 import { z } from "zod";
 import { pyRound } from "./py";
 import { kloonJson, leesJson, sleutels } from "./json";
+// kringverwijzing met reeks.ts: walk wordt pas bij het aanroepen gebruikt (functiedeclaratie, veilig in ES-modules)
+import { walk } from "./reeks";
 
 export type Punt = [number, number];
 export type Lijn = [number, number];
@@ -503,17 +505,11 @@ export function remap(inst: Instance, m: Map<number, number>): Instance {
   return out;
 }
 
-// walk staat in reeks.ts; renumber importeert hem lui om een kringverwijzing te vermijden
-let loop: ((inst: Instance) => number[]) | null = null;
-export const zetWalk = (f: (inst: Instance) => number[]) => {
-  loop = f;
-};
-
 /** Nummert de gaten in de volgorde van eerste gebruik door de reeksschrijver (gat 1 = knoop). */
 export function renumber(inst: Instance): Instance {
   let cur = inst;
   for (let n = 0; n < 3; n++) {
-    const order = loop!(cur);
+    const order = walk(cur);
     const seen: number[] = [];
     for (const h of order) if (!seen.includes(h)) seen.push(h);
     const m = new Map(seen.map((h, i) => [h, i + 1]));

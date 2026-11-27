@@ -6,6 +6,7 @@ import { expand, leesPatroon } from "../../src/stab/kern/patroon";
 import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
 import { maakTemplate } from "../../src/stab/teken/template";
+import { maakStappenblad } from "../../src/stab/teken/stappenblad";
 import { maakStabPdf } from "../../src/stab/pdf/pdf";
 import { leesBijlage } from "../../src/stab/pdf/bijlage";
 import { testLetters } from "../helpers/letters";
@@ -36,4 +37,22 @@ describe("K6: patroon in de PDF en eruit", () => {
     // K4-achtig: klein bestand
     expect(pdf.length).toBeLessThan(400_000);
   }, 20_000);
+});
+
+describe("K4: stappenblad als PDF", () => {
+  // 3.4: lotus < 1 MB (StabApp: 8,0 MB); dom-tower, het uiterste geval met 181 vakjes: < 1,2 MB (StabApp: 11,6 MB)
+  for (const [naam, max] of [["lotus", 1_000_000], ["dom-tower_pattern", 1_200_000]] as const)
+    it(`${naam} 210: < ${max / 1e6} MB en < 1 s voor de tekening`, async () => {
+      const r = leesPatroon(readFileSync(`${REF}/patronen/${naam}.json`, "utf8"));
+      if (!r.ok) throw new Error();
+      const inst = expand(r.patroon, 210);
+      const steps = write(inst);
+      const begin = performance.now();
+      const s = maakStappenblad(inst, steps, calc(inst, steps), 2, false);
+      expect(performance.now() - begin).toBeLessThan(1000);
+      const pdf = await maakStabPdf(s.paginas.map((svg) => ({ svg, formaat: "staand" as const })), s.titel, null, testLetters);
+      const tekst = new TextDecoder("latin1").decode(pdf);
+      expect((tekst.match(/\/Type \/Page\b/g) ?? []).length).toBe(s.paginas.length);
+      expect(pdf.length).toBeLessThan(max);
+    }, 120_000);
 });

@@ -10,6 +10,9 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    // Plan 0.7, W1: npm test blijft snel; de zware tests (PDF's opbouwen via jsdom, > 1 s) draaien met
+    // `npm run test:zwaar` (ook in CI).
+    exclude: process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"],
     environment: "node",
   },
 });

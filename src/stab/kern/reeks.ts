@@ -11,7 +11,7 @@
 // - Schuine omslagen naar één punt: de eerste met de duim vasthouden; elke volgende onder de hele twist door,
 //   naald terug naar de kant waar de omslag vandaan komt (RIGHT/LEFT, gezien op de voorkant).
 // - Weven: moet een lijn onder een draad door die er al ligt, dan zegt de stap dat.
-import { holesOf, itemKey, itemKeyStr, modulesRepeat, segments, sleutel, zetWalk, type Instance, type ItemKey, type Lijn, type Omslag, type Punt } from "./patroon";
+import { holesOf, itemKey, itemKeyStr, modulesRepeat, segments, sleutel, type Instance, type ItemKey, type Lijn, type Omslag, type Punt } from "./patroon";
 import { describe } from "./punten";
 
 export const START_NOTE = "(leave a tail on the front, don't knot it)";
@@ -104,7 +104,6 @@ export function walk(inst: Instance): number[] {
   if (missend.length) throw new Error(`holes not reachable from the knot hole: [${missend.join(", ")}]`);
   return order;
 }
-zetWalk(walk);
 
 /** Vergelijkt twee itemsleutels zoals Python tupels vergelijkt. */
 export function vergelijkSleutels(a: readonly (string | number)[], b: readonly (string | number)[]): number {

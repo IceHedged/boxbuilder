@@ -38,6 +38,10 @@ jobs:
       - name: Tests
         run: npm test
 
+      # Plan 0.7, W1/W6: de zware tests (PDF's van de steekbinding, K4) in CI
+      - name: Zware tests
+        run: npm run test:zwaar
+
       # Bouwplan H1: Playwright voor de UI-rooktest, met de Edge van de runner.
       - name: UI-rooktest
         run: npm run test:ui

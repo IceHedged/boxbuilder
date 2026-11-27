@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
+    "test:zwaar": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/stab', {stdio: 'inherit', env: process.env})\"",
     "test:watch": "vitest",
     "test:ui": "playwright test",
     "tauri": "tauri"
