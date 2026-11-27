@@ -1,0 +1,305 @@
+{
+ "name": "marionette-reconstructed",
+ "title": "Marionette (reconstruction)",
+ "designer": "reconstructed from a photo of Becca Hirsbrunner's Marionette (2011), checked against her sequence",
+ "status": "draft",
+ "grid": 5,
+ "block": 5,
+ "unit": {
+  "297": 12.5,
+  "210": 9
+ },
+ "motifs": {
+  "group": {
+   "holes": {
+    "1": [
+     -1.5,
+     4
+    ],
+    "2": [
+     -0.5,
+     4
+    ],
+    "3": [
+     0.5,
+     4
+    ],
+    "4": [
+     1.5,
+     4
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 1,
+     "kind": "angled",
+     "point": -4.0,
+     "only": "not_first"
+    },
+    {
+     "hole": 1,
+     "kind": "angled",
+     "point": 1.5,
+     "only": "not_last"
+    },
+    {
+     "hole": 2,
+     "kind": "angled",
+     "point": -3.1666667,
+     "only": "not_first"
+    },
+    {
+     "hole": 2,
+     "kind": "angled",
+     "point": 2.3333333,
+     "only": "not_last"
+    },
+    {
+     "hole": 3,
+     "kind": "angled",
+     "point": -2.3333333,
+     "only": "not_first"
+    },
+    {
+     "hole": 3,
+     "kind": "angled",
+     "point": 3.1666667,
+     "only": "not_last"
+    },
+    {
+     "hole": 4,
+     "kind": "angled",
+     "point": -1.5,
+     "only": "not_first"
+    },
+    {
+     "hole": 4,
+     "kind": "angled",
+     "point": 4.0,
+     "only": "not_last"
+    },
+    {
+     "hole": 4,
+     "kind": "tail",
+     "only": "last"
+    }
+   ],
+   "weave": [
+    {
+     "over": {
+      "wrap": [
+       2,
+       -3.1666667
+      ]
+     },
+     "under": {
+      "wrap": [
+       1,
+       1.5
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       1,
+       1.5
+      ]
+     },
+     "under": {
+      "wrap": [
+       3,
+       -2.3333333
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       4,
+       -1.5
+      ]
+     },
+     "under": {
+      "wrap": [
+       1,
+       1.5
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       1,
+       -4.0
+      ],
+      "pl": 1
+     },
+     "under": {
+      "wrap": [
+       2,
+       2.3333333
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       3,
+       -2.3333333
+      ]
+     },
+     "under": {
+      "wrap": [
+       2,
+       2.3333333
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       2,
+       2.3333333
+      ]
+     },
+     "under": {
+      "wrap": [
+       4,
+       -1.5
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       3,
+       3.1666667
+      ]
+     },
+     "under": {
+      "wrap": [
+       1,
+       -4.0
+      ],
+      "pl": 1
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       2,
+       -3.1666667
+      ],
+      "pl": 1
+     },
+     "under": {
+      "wrap": [
+       3,
+       3.1666667
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       4,
+       -1.5
+      ]
+     },
+     "under": {
+      "wrap": [
+       3,
+       3.1666667
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       1,
+       -4.0
+      ],
+      "pl": 1
+     },
+     "under": {
+      "wrap": [
+       4,
+       4.0
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       4,
+       4.0
+      ]
+     },
+     "under": {
+      "wrap": [
+       2,
+       -3.1666667
+      ],
+      "pl": 1
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       3,
+       -2.3333333
+      ],
+      "pl": 1
+     },
+     "under": {
+      "wrap": [
+       4,
+       4.0
+      ]
+     }
+    }
+   ],
+   "entry": 1,
+   "exit": 4,
+   "point_name": "bridge point",
+   "wrap_first": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "layout": {
+  "mode": "pitch",
+  "motifs": [
+   "group"
+  ],
+  "count": {
+   "297": 4,
+   "210": 4
+  },
+  "pitch": 5.5
+ },
+ "tie_wrap": "head",
+ "return_name": "back along the rail",
+ "notes": {
+  "reading": "16 holes in one row in four groups of 4. In each gap between groups, four bridge points from below the last hole of the left group to below the first hole of the right group, in thirds. Hole k of the left group wraps right to bridge point k; hole k of the right group wraps left to it, weaves through the loops it crosses and hooks the loop. Rail through all holes; tail edge wrap at hole 16, head edge wrap at hole 1 completed by the tie-off. Depth (4 pitches) and gap (2.5 pitches) are estimates."
+ },
+ "hook_style": "loop"
+}

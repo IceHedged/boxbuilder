@@ -1,0 +1,10 @@
+{
+ "name": "example-figure", "title": "Example figure (arrow)", "designer": "own design", "status": "draft",
+ "spine": 210, "grid": 5, "block": 5,
+ "holes": {"1": [100, 10], "2": [120, 10], "3": [140, 10], "4": [150, 20], "5": [140, 30], "6": [120, 30], "7": [80, 10], "8": [60, 10]},
+ "lines": [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [1, 7], [7, 8], [2, 6]],
+ "knot": 1, "tie": [1, 2],
+ "wraps": [{"hole": 8, "kind": "spine"}, {"hole": 8, "kind": "head"}, {"hole": 3, "kind": "spine"}, {"hole": 1, "kind": "spine"}],
+ "modules": [{"name": "shaft", "holes": [1, 7, 8]}, {"name": "head", "holes": [2, 3, 4, 5, 6]}],
+ "return_name": "back to the knot"
+}

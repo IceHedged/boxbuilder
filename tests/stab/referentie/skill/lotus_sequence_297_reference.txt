@@ -1,0 +1,256 @@
+LOTUS STAB BINDING – 297 mm spine, 10 flowers, 80 holes
+Every flower is numbered the same way: centre, then the tail-side petal holes around to the head side.
+Flower k: centre = 8k-7. "wrap around the spine" = the stalk. The tie-off at the end forms line 1-8 on the front.
+
+— flower 1 —
+enter 1 (leave a tail on the front, don't knot it)
+-wrap around the spine, enter 1 again
+-wrap around the head edge, enter 1 again
+exit 2
+enter 3
+exit 4
+enter 5
+exit 6
+enter 7
+exit 8
+enter 7
+exit 6
+enter 1
+exit 6
+enter 5
+exit 4
+enter 1
+exit 4
+enter 3
+exit 2
+enter 1
+
+— flower 2 —
+exit 9
+enter 10
+exit 11
+enter 12
+exit 13
+enter 14
+exit 15
+enter 16
+exit 9
+enter 16
+exit 15
+enter 14
+exit 9
+enter 14
+exit 13
+enter 12
+exit 9
+enter 12
+exit 11
+enter 10
+exit 9
+-wrap around the spine, exit 9 again
+
+— flower 3 —
+enter 17
+exit 18
+enter 19
+exit 20
+enter 21
+exit 22
+enter 23
+exit 24
+enter 17
+exit 24
+enter 23
+exit 22
+enter 17
+exit 22
+enter 21
+exit 20
+enter 17
+exit 20
+enter 19
+exit 18
+enter 17
+-wrap around the spine, enter 17 again
+
+— flower 4 —
+exit 25
+enter 26
+exit 27
+enter 28
+exit 29
+enter 30
+exit 31
+enter 32
+exit 25
+enter 32
+exit 31
+enter 30
+exit 25
+enter 30
+exit 29
+enter 28
+exit 25
+enter 28
+exit 27
+enter 26
+exit 25
+-wrap around the spine, exit 25 again
+
+— flower 5 —
+enter 33
+exit 34
+enter 35
+exit 36
+enter 37
+exit 38
+enter 39
+exit 40
+enter 33
+exit 40
+enter 39
+exit 38
+enter 33
+exit 38
+enter 37
+exit 36
+enter 33
+exit 36
+enter 35
+exit 34
+enter 33
+-wrap around the spine, enter 33 again
+
+— flower 6 —
+exit 41
+enter 42
+exit 43
+enter 44
+exit 45
+enter 46
+exit 47
+enter 48
+exit 41
+enter 48
+exit 47
+enter 46
+exit 41
+enter 46
+exit 45
+enter 44
+exit 41
+enter 44
+exit 43
+enter 42
+exit 41
+-wrap around the spine, exit 41 again
+
+— flower 7 —
+enter 49
+exit 50
+enter 51
+exit 52
+enter 53
+exit 54
+enter 55
+exit 56
+enter 49
+exit 56
+enter 55
+exit 54
+enter 49
+exit 54
+enter 53
+exit 52
+enter 49
+exit 52
+enter 51
+exit 50
+enter 49
+-wrap around the spine, enter 49 again
+
+— flower 8 —
+exit 57
+enter 58
+exit 59
+enter 60
+exit 61
+enter 62
+exit 63
+enter 64
+exit 57
+enter 64
+exit 63
+enter 62
+exit 57
+enter 62
+exit 61
+enter 60
+exit 57
+enter 60
+exit 59
+enter 58
+exit 57
+-wrap around the spine, exit 57 again
+
+— flower 9 —
+enter 65
+exit 66
+enter 67
+exit 68
+enter 69
+exit 70
+enter 71
+exit 72
+enter 65
+exit 72
+enter 71
+exit 70
+enter 65
+exit 70
+enter 69
+exit 68
+enter 65
+exit 68
+enter 67
+exit 66
+enter 65
+-wrap around the spine, enter 65 again
+
+— flower 10 —
+exit 73
+enter 74
+exit 75
+enter 76
+exit 77
+enter 78
+exit 79
+enter 80
+exit 73
+enter 80
+exit 79
+enter 78
+exit 73
+enter 78
+exit 77
+enter 76
+exit 73
+enter 76
+exit 75
+enter 74
+exit 73
+-wrap around the spine, exit 73 again
+-wrap around the tail edge, exit 73 again
+
+— back up the stem —
+enter 65
+exit 57
+enter 49
+exit 41
+enter 33
+exit 25
+enter 17
+exit 9
+enter 1
+exit 8
+on the front, take the thread from 8 to 1 and tie off with the beginning tail (the knot sits in hole 1, the tie forms the line 1–8)

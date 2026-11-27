@@ -177,6 +177,33 @@ def main():
             _tekst(SK.svg(inst), os.path.join(HIER, naam, str(maat), "sketch.svg"))
             _tekst(SK.svg(inst, numbers=False), os.path.join(HIER, naam, str(maat), "sketch_zonder_nummers.svg"))
     print("schetsen klaar", flush=True)
+    # S3b: de uitvoer van de opdrachtregel `jsb` (check, thread, sequence; motif), om `bound stab` mee te vergelijken
+    import contextlib, io
+    from jsb import cli as CLI
+    opdrachten = []
+    for naam, p in patronen.items():
+        pad = os.path.join(HIER, "patronen", naam + ".json")
+        for maat in PT.sizes_of(p):
+            opdrachten += [["check", pad, "--size", str(maat)], ["thread", pad, "--size", str(maat), "--block", "3", "5", "9.5"],
+                           ["sequence", pad, "--size", str(maat), "--lang", "nl"]]
+    opdrachten.append(["thread", os.path.join(HIER, "patronen", "tortoise-99.json"), "--block", "3", "--cut", "100", "--left", "45"])
+    mm_ = os.path.join(stab, "scripts", "tests", "fixtures", "motifs")
+    for f in [os.path.join(stab, "examples", "lotus-blossom_motif.json")] + [os.path.join(mm_, x) for x in sorted(os.listdir(mm_))]:
+        opdrachten.append(["motif", f])
+    cli_uit = []
+    for o in opdrachten:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                code = CLI.main(o)
+            except SystemExit as e:
+                code = e.code
+        # motiefbestanden staan in de Python-repo: alleen de naam (de test zoekt ze in referentie/motieven)
+        rel = [("motieven/" + os.path.basename(x)) if x.endswith("_motif.json") or os.sep + "motifs" + os.sep in x else
+               os.path.relpath(x, HIER).replace(os.sep, "/") if os.path.exists(x) else x for x in o]
+        cli_uit.append({"args": rel, "code": code, "stdout": buf.getvalue()})
+    _json(cli_uit, os.path.join(HIER, "cli.json"))
+    print("cli klaar", flush=True)
     if "--knippen" in sys.argv:
         return
 

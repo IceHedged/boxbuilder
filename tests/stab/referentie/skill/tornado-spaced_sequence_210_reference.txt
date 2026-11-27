@@ -1,0 +1,128 @@
+TORNADO STAB BINDING – 210 mm spine, 3 funnels, 2 zigzags, 36 holes
+Reconstructed from a photo (designer unknown). Sequence checked by script: every segment sewn once on each cover, every wrap once, needle sides consistent. Hooks rewritten 15 Oct 2026 to the way it was sewn: under the whole twist.
+Every funnel and zigzag is sewn and numbered the same way: funnel k = holes 14k-13 to 14k-6, zigzag k = holes 14k-5 to 14k.
+"funnel point" / "zigzag point" = the point on the spine edge level with the centre of that motif (grey triangle on the template).
+Every wrap after the first at a point passes under the whole twist there (all the wraps already made at that point), with the needle pointing back towards the side the wrap comes from: RIGHT or LEFT as seen on the front cover. Pull tight each time; the wraps build up a twisted knot on the spine, so the point cannot slide.
+The tie-off at the end forms the front line 1–5. Cut 420 cm of thread for a 5 mm book block (recalculated after the sewn test).
+
+
+— funnel 1 —
+enter 1 (leave a tail on the front, but don't knot it)
+-wrap around the head edge, enter 1 again
+-wrap around the spine at an angle to the funnel point, hold with thumb, enter 1 again
+exit 2
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 2 again
+enter 3
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 3 again
+exit 4
+-wrap around the spine, exit 4 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 4 again
+enter 3
+exit 2
+enter 1
+exit 5
+enter 6
+exit 7
+enter 8
+-wrap around the spine, enter 8 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 8 again
+-wrap around the head edge, enter 8 again
+exit 7
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 7 again
+enter 6
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 6 again
+exit 5
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 5 again
+
+— zigzag 1 —
+enter 9
+exit 10
+enter 11
+-wrap around the spine at an angle to the zigzag point, hold with thumb, enter 11 again
+exit 10
+enter 9
+exit 12
+enter 13
+exit 14
+-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 14 again
+enter 13
+exit 12
+
+— funnel 2 —
+enter 15
+-wrap around the spine at an angle to the funnel point, hold with thumb, enter 15 again
+exit 16
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 16 again
+enter 17
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 17 again
+exit 18
+-wrap around the spine, exit 18 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 18 again
+enter 17
+exit 16
+enter 15
+exit 19
+enter 20
+exit 21
+enter 22
+-wrap around the spine, enter 22 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 22 again
+exit 21
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 21 again
+enter 20
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 20 again
+exit 19
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 19 again
+
+— zigzag 2 —
+enter 23
+exit 24
+enter 25
+-wrap around the spine at an angle to the zigzag point, hold with thumb, enter 25 again
+exit 24
+enter 23
+exit 26
+enter 27
+exit 28
+-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 28 again
+enter 27
+exit 26
+
+— funnel 3 —
+enter 29
+-wrap around the spine at an angle to the funnel point, hold with thumb, enter 29 again
+exit 30
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 30 again
+enter 31
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 31 again
+exit 32
+-wrap around the spine, exit 32 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 32 again
+-wrap around the tail edge, exit 32 again
+enter 31
+exit 30
+enter 29
+exit 33
+enter 34
+exit 35
+enter 36
+-wrap around the spine, enter 36 again
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 36 again
+exit 35
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 35 again
+enter 34
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 34 again
+exit 33
+-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 33 again
+-wrap around the tail edge, exit 33 again
+
+— back along the stem —
+enter 29
+exit 26
+enter 23
+exit 19
+enter 15
+exit 12
+enter 9
+exit 5
+on the front, take the thread from 5 to 1 and tie off with the beginning tail (the knot sits in hole 1; the tie forms the line 1–5)

@@ -1,0 +1,676 @@
+[
+ {
+  "args": [
+   "check",
+   "patronen/dom-tower_pattern.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Dom tower, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 71 holes, 90 lines, 8 wraps; tightest spacing 3.5 mm (holes 5–55); busiest hole 1 with 4 passes; holes 5.0–40.0 mm from the spine; 5.0 mm from the head, 7.5 mm from the tail\n  ! tightest spacing 3.5 mm between holes 5 and 55 (aim for at least 5)\n- thread: cut 435 cm (20.7 × spine) at 10 mm sewn thickness (assumed); 290 cm at 3 mm, 330 cm at 5 mm, 395 cm at 8 mm\n- thread breakdown: binding 395 cm (cover 190, 188 passes 188, wraps 17, hooks 0) + slack 20 + tails 16 + rounding 4 = cut 435 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/dom-tower_pattern.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 290 cm (13.8 × spine); binding 258 cm (cover 190, 188 passes 56, wraps 12, hooks 0) + slack 13 + tails 16 + rounding 3 = cut 290 cm\nsewn    5 mm: cut 330 cm (15.7 × spine); binding 297 cm (cover 190, 188 passes 94, wraps 13, hooks 0) + slack 15 + tails 16 + rounding 2 = cut 330 cm\nsewn  9.5 mm: cut 425 cm (20.2 × spine); binding 386 cm (cover 190, 188 passes 179, wraps 17, hooks 0) + slack 19 + tails 16 + rounding 4 = cut 425 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/dom-tower_pattern.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "DOM TOWER STAB BINDING – 210 mm spine, 71 holes, 8 wraps\nModules: outline = 1–13, cross = 14–18, gate = 19–33, base = 34–52, clock = 53–67, lantern = 68–71.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–33.\n\n\n— outline —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the tail edge, enter 1 again\nStep 2: uit 2\n-wrap around the spine, exit 2 again\nStep 3: in 3\n-wrap around the spine, enter 3 again\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\n-wrap around the spine, exit 6 again\nStep 7: in 7\nStep 8: uit 8\nStep 9: in 9\nStep 10: uit 10\nStep 11: in 11\nStep 12: uit 12\nStep 13: in 13\n-wrap around the spine, enter 13 again\n\n— cross —\nStep 14: uit 14\nStep 15: in 15\nStep 16: uit 16\n-wrap around the head edge, exit 16 again\nStep 17: in 15\nStep 18: uit 17\nStep 19: in 15\nStep 20: uit 18\nStep 21: in 15\nStep 22: uit 14\n\n— gate —\nStep 23: in 19\nStep 24: uit 20\nStep 25: in 21\nStep 26: uit 22\nStep 27: in 23\nStep 28: uit 24\nStep 29: in 25\nStep 30: uit 26\nStep 31: in 27\nStep 32: uit 28\nStep 33: in 29\nStep 34: uit 30\nStep 35: in 31\nStep 36: uit 32\nStep 37: in 33\nStep 38: uit 32\nStep 39: in 31\nStep 40: uit 30\nStep 41: in 29\nStep 42: uit 28\n-wrap around the tail edge, exit 28 again\nStep 43: in 27\n\n— base —\nStep 44: uit 34\nStep 45: in 35\nStep 46: uit 36\nStep 47: in 37\nStep 48: uit 38\nStep 49: in 39\nStep 50: uit 40\nStep 51: in 41\nStep 52: uit 42\nStep 53: in 38\nStep 54: uit 42\nStep 55: in 41\nStep 56: uit 40\nStep 57: in 39\nStep 58: uit 43\nStep 59: in 44\nStep 60: uit 38\nStep 61: in 44\nStep 62: uit 43\nStep 63: in 39\nStep 64: uit 2\nStep 65: in 39\nStep 66: uit 38\nStep 67: in 37\nStep 68: uit 45\nStep 69: in 46\nStep 70: uit 47\nStep 71: in 36\nStep 72: uit 47\nStep 73: in 46\nStep 74: uit 45\nStep 75: in 37\nStep 76: uit 36\nStep 77: in 35\nStep 78: uit 48\nStep 79: in 49\nStep 80: uit 50\nStep 81: in 34\nStep 82: uit 50\nStep 83: in 49\nStep 84: uit 48\nStep 85: in 35\nStep 86: uit 51\nStep 87: in 52\nStep 88: uit 34\nStep 89: in 52\nStep 90: uit 51\nStep 91: in 35\nStep 92: uit 34\nStep 93: in 27\nStep 94: uit 26\nStep 95: in 3\nStep 96: uit 26\nStep 97: in 25\nStep 98: uit 24\n\n— clock —\nStep 99: in 53\nStep 100: uit 54\nStep 101: in 55\nStep 102: uit 56\nStep 103: in 57\nStep 104: uit 58\nStep 105: in 59\nStep 106: uit 60\nStep 107: in 61\nStep 108: uit 62\nStep 109: in 63\nStep 110: uit 56\nStep 111: in 63\nStep 112: uit 62\nStep 113: in 64\nStep 114: uit 61\nStep 115: in 64\nStep 116: uit 62\nStep 117: in 61\nStep 118: uit 60\nStep 119: in 65\nStep 120: uit 66\nStep 121: in 67\nStep 122: uit 56\nStep 123: in 67\nStep 124: uit 66\nStep 125: in 54\nStep 126: uit 66\nStep 127: in 65\nStep 128: uit 60\nStep 129: in 53\nStep 130: uit 60\nStep 131: in 59\nStep 132: uit 58\nStep 133: in 57\nStep 134: uit 56\nStep 135: in 55\nStep 136: uit 5\nStep 137: in 55\nStep 138: uit 54\nStep 139: in 53\nStep 140: uit 24\nStep 141: in 23\nStep 142: uit 6\nStep 143: in 23\nStep 144: uit 22\nStep 145: in 21\n\n— lantern —\nStep 146: uit 68\nStep 147: in 69\nStep 148: uit 70\nStep 149: in 10\nStep 150: uit 70\nStep 151: in 69\nStep 152: uit 71\n\n— back to the knot —\nStep 153: in 20\nStep 154: uit 71\nStep 155: in 69\nStep 156: uit 68\nStep 157: in 9\nStep 158: uit 68\nStep 159: in 21\nStep 160: uit 20\nStep 161: in 19\nStep 162: uit 13\nStep 163: in 19\nStep 164: uit 14\nStep 165: in 13\nStep 166: uit 12\nStep 167: in 8\nStep 168: uit 12\nStep 169: in 11\nStep 170: uit 10\nStep 171: in 9\nStep 172: uit 8\nStep 173: in 7\nStep 174: uit 6\nStep 175: in 5\nStep 176: uit 4\nStep 177: in 3\nStep 178: uit 2\nStep 179: in 1\nStep 180: uit 33\nleg aan de voorkant de draad van 33 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–33)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/example-figure.json",
+   "--size",
+   "210"
+  ],
+  "code": 1,
+  "stdout": "Checks for Example figure (arrow), 210 mm spine:\n- sequence: FAILED\n  ! holes are not numbered in order of first use (first wrong: [7, 8, 2])\n- geometry: 8 holes, 8 lines, 4 wraps; tightest spacing 14.1 mm (holes 3–4); busiest hole 1 with 3 passes; holes 10.0–30.0 mm from the spine; 60.0 mm from the head, 60.0 mm from the tail\n- thread: cut 75 cm (3.6 × spine) at 5 mm sewn thickness (assumed); 70 cm at 3 mm, 75 cm at 5 mm, 80 cm at 8 mm\n- thread breakdown: binding 54 cm (cover 25, 20 passes 10, wraps 19, hooks 0) + slack 3 + tails 16 + rounding 3 = cut 75 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/example-figure.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 70 cm (3.3 × spine); binding 49 cm (cover 25, 20 passes 6, wraps 18, hooks 0) + slack 2 + tails 16 + rounding 3 = cut 70 cm\nsewn    5 mm: cut 75 cm (3.6 × spine); binding 54 cm (cover 25, 20 passes 10, wraps 19, hooks 0) + slack 3 + tails 16 + rounding 3 = cut 75 cm\nsewn  9.5 mm: cut 85 cm (4.0 × spine); binding 64 cm (cover 25, 20 passes 19, wraps 21, hooks 0) + slack 3 + tails 16 + rounding 1 = cut 85 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/example-figure.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "EXAMPLE FIGURE (ARROW) STAB BINDING – 210 mm spine, 8 holes, 4 wraps\nModules: shaft = 1, 7, 8, head = 2–6.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–2.\n\n\n— shaft —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\nStep 2: uit 7\nStep 3: in 8\n-wrap around the spine, enter 8 again\n-wrap around the head edge, enter 8 again\nStep 4: uit 7\nStep 5: in 1\n\n— head —\nStep 6: uit 2\nStep 7: in 3\nStep 8: uit 4\nStep 9: in 5\nStep 10: uit 6\nStep 11: in 2\nStep 12: uit 6\nStep 13: in 5\nStep 14: uit 4\nStep 15: in 3\n-wrap around the spine, enter 3 again\nStep 16: uit 2\nleg aan de voorkant de draad van 2 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–2)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Lotus blossom, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 49 holes, 75 lines, 21 wraps; tightest spacing 5.0 mm (holes 2–4); busiest hole 3 with 8 passes; holes 5.0–25.0 mm from the spine; 5.0 mm from the head, 5.0 mm from the tail\n- passes: hole 3 takes 8 passes, allowed by notes.passes: Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm.\n- thread: cut 340 cm (16.2 × spine) at 5 mm sewn thickness (assumed); 295 cm at 3 mm, 340 cm at 5 mm, 400 cm at 8 mm\n- thread breakdown: binding 304 cm (cover 171, 172 passes 86, wraps 39, hooks 8) + slack 15 + tails 16 + rounding 4 = cut 340 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 295 cm (14.0 × spine); binding 266 cm (cover 171, 172 passes 52, wraps 35, hooks 8) + slack 13 + tails 16 + rounding 0 = cut 295 cm\nsewn    5 mm: cut 340 cm (16.2 × spine); binding 304 cm (cover 171, 172 passes 86, wraps 39, hooks 8) + slack 15 + tails 16 + rounding 4 = cut 340 cm\nsewn  9.5 mm: cut 430 cm (20.5 × spine); binding 392 cm (cover 171, 172 passes 163, wraps 49, hooks 8) + slack 20 + tails 16 + rounding 3 = cut 430 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "LOTUS BLOSSOM STAB BINDING – 210 mm spine, 49 holes, 21 wraps\nModules: blossom 1 = 1–13, blossom 2 = 14–25, blossom 3 = 26–37, blossom 4 = 38–49. Elke module wordt op dezelfde manier genaaid en genummerd.\n\n\n— blossom 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 3\nStep 8: uit 6\n-wrap around the spine at an angle to the blossom point below hole 3, hold with thumb, exit 6 again\nStep 9: in 5\n-wrap around the head edge, enter 5 again\n-wrap around the spine, enter 5 again\nStep 10: uit 4\nStep 11: in 7\nStep 12: uit 2\nStep 13: in 7\n-wrap around the head edge, enter 7 again\nStep 14: uit 4\nStep 15: in 3\nStep 16: uit 8\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 8 again\nStep 17: in 9\n-wrap around the spine, enter 9 again\nStep 18: uit 10\nStep 19: in 11\nStep 20: uit 12\nStep 21: in 13\n\n— blossom 2 —\nStep 22: uit 14\nStep 23: in 15\nStep 24: uit 16\nStep 25: in 17\nStep 26: uit 18\nStep 27: in 19\nStep 28: uit 16\nStep 29: in 19\n-wrap around the spine at an angle to the blossom point below hole 16, hold with thumb, enter 19 again\nStep 30: uit 18\n-wrap around the spine, exit 18 again\nStep 31: in 17\nStep 32: uit 11\nStep 33: in 17\nStep 34: uit 16\nStep 35: in 20\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 20 again\nStep 36: uit 21\n-wrap around the spine, exit 21 again\nStep 37: in 22\nStep 38: uit 23\nStep 39: in 24\nStep 40: uit 25\n\n— blossom 3 —\nStep 41: in 26\nStep 42: uit 27\nStep 43: in 28\nStep 44: uit 29\nStep 45: in 30\nStep 46: uit 31\nStep 47: in 28\nStep 48: uit 31\n-wrap around the spine at an angle to the blossom point below hole 28, hold with thumb, exit 31 again\nStep 49: in 30\n-wrap around the spine, enter 30 again\nStep 50: uit 29\nStep 51: in 23\nStep 52: uit 29\nStep 53: in 28\nStep 54: uit 32\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 32 again\nStep 55: in 33\n-wrap around the spine, enter 33 again\nStep 56: uit 34\nStep 57: in 35\nStep 58: uit 36\nStep 59: in 37\n\n— blossom 4 —\nStep 60: uit 38\nStep 61: in 39\nStep 62: uit 40\nStep 63: in 41\nStep 64: uit 42\nStep 65: in 43\nStep 66: uit 40\nStep 67: in 43\n-wrap around the spine at an angle to the blossom point below hole 40, hold with thumb, enter 43 again\nStep 68: uit 42\n-wrap around the spine, exit 42 again\nStep 69: in 41\nStep 70: uit 35\nStep 71: in 41\nStep 72: uit 40\nStep 73: in 44\nStep 74: uit 45\nStep 75: in 46\nStep 76: uit 47\nStep 77: in 48\nStep 78: uit 49\nStep 79: in 40\nStep 80: uit 49\n-wrap around the tail edge, exit 49 again\nStep 81: in 48\nStep 82: uit 40\nStep 83: in 48\nStep 84: uit 47\n-wrap around the tail edge, exit 47 again\nStep 85: in 46\nStep 86: uit 40\nStep 87: in 46\nStep 88: uit 45\n-wrap around the spine, exit 45 again\n-wrap around the tail edge, exit 45 again\nStep 89: in 44\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 44 again\nStep 90: uit 40\nStep 91: in 38\nStep 92: uit 40\nStep 93: in 39\n\n— back along the stem —\nStep 94: uit 35\nStep 95: in 39\nStep 96: uit 38\nStep 97: in 37\nStep 98: uit 28\nStep 99: in 37\nStep 100: uit 36\nStep 101: in 28\nStep 102: uit 36\nStep 103: in 35\nStep 104: uit 34\nStep 105: in 28\nStep 106: uit 34\nStep 107: in 33\nStep 108: uit 32\nStep 109: in 28\nStep 110: uit 26\nStep 111: in 28\nStep 112: uit 27\nStep 113: in 23\nStep 114: uit 27\nStep 115: in 26\nStep 116: uit 25\nStep 117: in 16\nStep 118: uit 25\nStep 119: in 24\nStep 120: uit 16\nStep 121: in 24\nStep 122: uit 23\nStep 123: in 22\nStep 124: uit 16\nStep 125: in 22\nStep 126: uit 21\nStep 127: in 20\nStep 128: uit 16\nStep 129: in 14\nStep 130: uit 16\nStep 131: in 15\nStep 132: uit 11\nStep 133: in 15\nStep 134: uit 14\nStep 135: in 13\nStep 136: uit 3\nStep 137: in 13\nStep 138: uit 12\nStep 139: in 3\nStep 140: uit 12\nStep 141: in 11\nStep 142: uit 10\nStep 143: in 3\nStep 144: uit 10\nStep 145: in 9\nStep 146: uit 8\nStep 147: in 3\nStep 148: uit 1\nStep 149: in 3\nStep 150: uit 2\nStep 151: in 1\n-omslag om de kopkant naar de voorkant en hecht af met de begindraad (de knoop zit bij gat 1; het afhechten maakt de omslag af)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "297"
+  ],
+  "code": 0,
+  "stdout": "Checks for Lotus blossom, 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 61 holes, 94 lines, 25 wraps; tightest spacing 5.0 mm (holes 2–4); busiest hole 3 with 8 passes; holes 5.0–25.0 mm from the spine; 23.5 mm from the head, 23.5 mm from the tail\n- passes: hole 3 takes 8 passes, allowed by notes.passes: Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm.\n- thread: cut 440 cm (14.8 × spine) at 5 mm sewn thickness (assumed); 390 cm at 3 mm, 440 cm at 5 mm, 515 cm at 8 mm\n- thread breakdown: binding 400 cm (cover 214, 214 passes 107, wraps 69, hooks 10) + slack 20 + tails 16 + rounding 4 = cut 440 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "297",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 390 cm (13.1 × spine); binding 352 cm (cover 214, 214 passes 64, wraps 64, hooks 10) + slack 18 + tails 16 + rounding 5 = cut 390 cm\nsewn    5 mm: cut 440 cm (14.8 × spine); binding 400 cm (cover 214, 214 passes 107, wraps 69, hooks 10) + slack 20 + tails 16 + rounding 4 = cut 440 cm\nsewn  9.5 mm: cut 550 cm (18.5 × spine); binding 508 cm (cover 214, 214 passes 203, wraps 80, hooks 10) + slack 25 + tails 16 + rounding 1 = cut 550 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/lotus-blossom-reconstructed.json",
+   "--size",
+   "297",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "LOTUS BLOSSOM STAB BINDING – 297 mm spine, 61 holes, 25 wraps\nModules: blossom 1 = 1–13, blossom 2 = 14–25, blossom 3 = 26–37, blossom 4 = 38–49, blossom 5 = 50–61. Elke module wordt op dezelfde manier genaaid en genummerd.\n\n\n— blossom 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 3\nStep 8: uit 6\n-wrap around the spine at an angle to the blossom point below hole 3, hold with thumb, exit 6 again\nStep 9: in 5\n-wrap around the head edge, enter 5 again\n-wrap around the spine, enter 5 again\nStep 10: uit 4\nStep 11: in 7\nStep 12: uit 2\nStep 13: in 7\n-wrap around the head edge, enter 7 again\nStep 14: uit 4\nStep 15: in 3\nStep 16: uit 8\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 8 again\nStep 17: in 9\n-wrap around the spine, enter 9 again\nStep 18: uit 10\nStep 19: in 11\nStep 20: uit 12\nStep 21: in 13\n\n— blossom 2 —\nStep 22: uit 14\nStep 23: in 15\nStep 24: uit 16\nStep 25: in 17\nStep 26: uit 18\nStep 27: in 19\nStep 28: uit 16\nStep 29: in 19\n-wrap around the spine at an angle to the blossom point below hole 16, hold with thumb, enter 19 again\nStep 30: uit 18\n-wrap around the spine, exit 18 again\nStep 31: in 17\nStep 32: uit 11\nStep 33: in 17\nStep 34: uit 16\nStep 35: in 20\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 20 again\nStep 36: uit 21\n-wrap around the spine, exit 21 again\nStep 37: in 22\nStep 38: uit 23\nStep 39: in 24\nStep 40: uit 25\n\n— blossom 3 —\nStep 41: in 26\nStep 42: uit 27\nStep 43: in 28\nStep 44: uit 29\nStep 45: in 30\nStep 46: uit 31\nStep 47: in 28\nStep 48: uit 31\n-wrap around the spine at an angle to the blossom point below hole 28, hold with thumb, exit 31 again\nStep 49: in 30\n-wrap around the spine, enter 30 again\nStep 50: uit 29\nStep 51: in 23\nStep 52: uit 29\nStep 53: in 28\nStep 54: uit 32\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 32 again\nStep 55: in 33\n-wrap around the spine, enter 33 again\nStep 56: uit 34\nStep 57: in 35\nStep 58: uit 36\nStep 59: in 37\n\n— blossom 4 —\nStep 60: uit 38\nStep 61: in 39\nStep 62: uit 40\nStep 63: in 41\nStep 64: uit 42\nStep 65: in 43\nStep 66: uit 40\nStep 67: in 43\n-wrap around the spine at an angle to the blossom point below hole 40, hold with thumb, enter 43 again\nStep 68: uit 42\n-wrap around the spine, exit 42 again\nStep 69: in 41\nStep 70: uit 35\nStep 71: in 41\nStep 72: uit 40\nStep 73: in 44\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 44 again\nStep 74: uit 45\n-wrap around the spine, exit 45 again\nStep 75: in 46\nStep 76: uit 47\nStep 77: in 48\nStep 78: uit 49\n\n— blossom 5 —\nStep 79: in 50\nStep 80: uit 51\nStep 81: in 52\nStep 82: uit 53\nStep 83: in 54\nStep 84: uit 55\nStep 85: in 52\nStep 86: uit 55\n-wrap around the spine at an angle to the blossom point below hole 52, hold with thumb, exit 55 again\nStep 87: in 54\n-wrap around the spine, enter 54 again\nStep 88: uit 53\nStep 89: in 47\nStep 90: uit 53\nStep 91: in 52\nStep 92: uit 56\nStep 93: in 57\nStep 94: uit 58\nStep 95: in 59\nStep 96: uit 60\nStep 97: in 61\nStep 98: uit 52\nStep 99: in 61\n-wrap around the tail edge, enter 61 again\nStep 100: uit 60\nStep 101: in 52\nStep 102: uit 60\nStep 103: in 59\n-wrap around the tail edge, enter 59 again\nStep 104: uit 58\nStep 105: in 52\nStep 106: uit 58\nStep 107: in 57\n-wrap around the spine, enter 57 again\n-wrap around the tail edge, enter 57 again\nStep 108: uit 56\n-wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 56 again\nStep 109: in 52\nStep 110: uit 50\nStep 111: in 52\nStep 112: uit 51\n\n— back along the stem —\nStep 113: in 47\nStep 114: uit 51\nStep 115: in 50\nStep 116: uit 49\nStep 117: in 40\nStep 118: uit 49\nStep 119: in 48\nStep 120: uit 40\nStep 121: in 48\nStep 122: uit 47\nStep 123: in 46\nStep 124: uit 40\nStep 125: in 46\nStep 126: uit 45\nStep 127: in 44\nStep 128: uit 40\nStep 129: in 38\nStep 130: uit 40\nStep 131: in 39\nStep 132: uit 35\nStep 133: in 39\nStep 134: uit 38\nStep 135: in 37\nStep 136: uit 28\nStep 137: in 37\nStep 138: uit 36\nStep 139: in 28\nStep 140: uit 36\nStep 141: in 35\nStep 142: uit 34\nStep 143: in 28\nStep 144: uit 34\nStep 145: in 33\nStep 146: uit 32\nStep 147: in 28\nStep 148: uit 26\nStep 149: in 28\nStep 150: uit 27\nStep 151: in 23\nStep 152: uit 27\nStep 153: in 26\nStep 154: uit 25\nStep 155: in 16\nStep 156: uit 25\nStep 157: in 24\nStep 158: uit 16\nStep 159: in 24\nStep 160: uit 23\nStep 161: in 22\nStep 162: uit 16\nStep 163: in 22\nStep 164: uit 21\nStep 165: in 20\nStep 166: uit 16\nStep 167: in 14\nStep 168: uit 16\nStep 169: in 15\nStep 170: uit 11\nStep 171: in 15\nStep 172: uit 14\nStep 173: in 13\nStep 174: uit 3\nStep 175: in 13\nStep 176: uit 12\nStep 177: in 3\nStep 178: uit 12\nStep 179: in 11\nStep 180: uit 10\nStep 181: in 3\nStep 182: uit 10\nStep 183: in 9\nStep 184: uit 8\nStep 185: in 3\nStep 186: uit 1\nStep 187: in 3\nStep 188: uit 2\nStep 189: in 1\n-omslag om de kopkant naar de voorkant en hecht af met de begindraad (de knoop zit bij gat 1; het afhechten maakt de omslag af)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/lotus.json",
+   "--size",
+   "297"
+  ],
+  "code": 0,
+  "stdout": "Checks for Lotus, 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 80 holes, 109 lines, 12 wraps; tightest spacing 7.1 mm (holes 2–4); busiest hole 1 with 7 passes; holes 8.0–23.0 mm from the spine; 4.8 mm from the head, 4.8 mm from the tail\n  ! busiest hole 1 has 7 passes (aim for at most 5)\n- thread: cut 350 cm (11.8 × spine) at 5 mm sewn thickness (assumed); 295 cm at 3 mm, 350 cm at 5 mm, 425 cm at 8 mm\n- thread breakdown: binding 313 cm (cover 174, 230 passes 115, wraps 24, hooks 0) + slack 16 + tails 16 + rounding 5 = cut 350 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/lotus.json",
+   "--size",
+   "297",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 295 cm (9.9 × spine); binding 265 cm (cover 174, 230 passes 69, wraps 22, hooks 0) + slack 13 + tails 16 + rounding 1 = cut 295 cm\nsewn    5 mm: cut 350 cm (11.8 × spine); binding 313 cm (cover 174, 230 passes 115, wraps 24, hooks 0) + slack 16 + tails 16 + rounding 5 = cut 350 cm\nsewn  9.5 mm: cut 460 cm (15.5 × spine); binding 422 cm (cover 174, 230 passes 218, wraps 30, hooks 0) + slack 21 + tails 16 + rounding 1 = cut 460 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/lotus.json",
+   "--size",
+   "297",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "LOTUS STAB BINDING – 297 mm spine, 80 holes, 12 wraps\nModules: flower 1 = 1–8, flower 2 = 9–16, flower 3 = 17–24, flower 4 = 25–32, flower 5 = 33–40, flower 6 = 41–48, flower 7 = 49–56, flower 8 = 57–64, flower 9 = 65–72, flower 10 = 73–80. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–8.\n\n\n— flower 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the head edge, enter 1 again\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 7\nStep 8: uit 8\nStep 9: in 7\nStep 10: uit 6\nStep 11: in 1\nStep 12: uit 6\nStep 13: in 5\nStep 14: uit 4\nStep 15: in 1\nStep 16: uit 4\nStep 17: in 3\nStep 18: uit 2\nStep 19: in 1\n\n— flower 2 —\nStep 20: uit 9\nStep 21: in 10\nStep 22: uit 11\nStep 23: in 12\nStep 24: uit 13\nStep 25: in 14\nStep 26: uit 15\nStep 27: in 16\nStep 28: uit 9\nStep 29: in 16\nStep 30: uit 15\nStep 31: in 14\nStep 32: uit 9\nStep 33: in 14\nStep 34: uit 13\nStep 35: in 12\nStep 36: uit 9\nStep 37: in 12\nStep 38: uit 11\nStep 39: in 10\nStep 40: uit 9\n-wrap around the spine, exit 9 again\n\n— flower 3 —\nStep 41: in 17\nStep 42: uit 18\nStep 43: in 19\nStep 44: uit 20\nStep 45: in 21\nStep 46: uit 22\nStep 47: in 23\nStep 48: uit 24\nStep 49: in 17\nStep 50: uit 24\nStep 51: in 23\nStep 52: uit 22\nStep 53: in 17\nStep 54: uit 22\nStep 55: in 21\nStep 56: uit 20\nStep 57: in 17\nStep 58: uit 20\nStep 59: in 19\nStep 60: uit 18\nStep 61: in 17\n-wrap around the spine, enter 17 again\n\n— flower 4 —\nStep 62: uit 25\nStep 63: in 26\nStep 64: uit 27\nStep 65: in 28\nStep 66: uit 29\nStep 67: in 30\nStep 68: uit 31\nStep 69: in 32\nStep 70: uit 25\nStep 71: in 32\nStep 72: uit 31\nStep 73: in 30\nStep 74: uit 25\nStep 75: in 30\nStep 76: uit 29\nStep 77: in 28\nStep 78: uit 25\nStep 79: in 28\nStep 80: uit 27\nStep 81: in 26\nStep 82: uit 25\n-wrap around the spine, exit 25 again\n\n— flower 5 —\nStep 83: in 33\nStep 84: uit 34\nStep 85: in 35\nStep 86: uit 36\nStep 87: in 37\nStep 88: uit 38\nStep 89: in 39\nStep 90: uit 40\nStep 91: in 33\nStep 92: uit 40\nStep 93: in 39\nStep 94: uit 38\nStep 95: in 33\nStep 96: uit 38\nStep 97: in 37\nStep 98: uit 36\nStep 99: in 33\nStep 100: uit 36\nStep 101: in 35\nStep 102: uit 34\nStep 103: in 33\n-wrap around the spine, enter 33 again\n\n— flower 6 —\nStep 104: uit 41\nStep 105: in 42\nStep 106: uit 43\nStep 107: in 44\nStep 108: uit 45\nStep 109: in 46\nStep 110: uit 47\nStep 111: in 48\nStep 112: uit 41\nStep 113: in 48\nStep 114: uit 47\nStep 115: in 46\nStep 116: uit 41\nStep 117: in 46\nStep 118: uit 45\nStep 119: in 44\nStep 120: uit 41\nStep 121: in 44\nStep 122: uit 43\nStep 123: in 42\nStep 124: uit 41\n-wrap around the spine, exit 41 again\n\n— flower 7 —\nStep 125: in 49\nStep 126: uit 50\nStep 127: in 51\nStep 128: uit 52\nStep 129: in 53\nStep 130: uit 54\nStep 131: in 55\nStep 132: uit 56\nStep 133: in 49\nStep 134: uit 56\nStep 135: in 55\nStep 136: uit 54\nStep 137: in 49\nStep 138: uit 54\nStep 139: in 53\nStep 140: uit 52\nStep 141: in 49\nStep 142: uit 52\nStep 143: in 51\nStep 144: uit 50\nStep 145: in 49\n-wrap around the spine, enter 49 again\n\n— flower 8 —\nStep 146: uit 57\nStep 147: in 58\nStep 148: uit 59\nStep 149: in 60\nStep 150: uit 61\nStep 151: in 62\nStep 152: uit 63\nStep 153: in 64\nStep 154: uit 57\nStep 155: in 64\nStep 156: uit 63\nStep 157: in 62\nStep 158: uit 57\nStep 159: in 62\nStep 160: uit 61\nStep 161: in 60\nStep 162: uit 57\nStep 163: in 60\nStep 164: uit 59\nStep 165: in 58\nStep 166: uit 57\n-wrap around the spine, exit 57 again\n\n— flower 9 —\nStep 167: in 65\nStep 168: uit 66\nStep 169: in 67\nStep 170: uit 68\nStep 171: in 69\nStep 172: uit 70\nStep 173: in 71\nStep 174: uit 72\nStep 175: in 65\nStep 176: uit 72\nStep 177: in 71\nStep 178: uit 70\nStep 179: in 65\nStep 180: uit 70\nStep 181: in 69\nStep 182: uit 68\nStep 183: in 65\nStep 184: uit 68\nStep 185: in 67\nStep 186: uit 66\nStep 187: in 65\n-wrap around the spine, enter 65 again\n\n— flower 10 —\nStep 188: uit 73\nStep 189: in 74\nStep 190: uit 75\nStep 191: in 76\nStep 192: uit 77\nStep 193: in 78\nStep 194: uit 79\nStep 195: in 80\nStep 196: uit 73\nStep 197: in 80\nStep 198: uit 79\nStep 199: in 78\nStep 200: uit 73\nStep 201: in 78\nStep 202: uit 77\nStep 203: in 76\nStep 204: uit 73\nStep 205: in 76\nStep 206: uit 75\nStep 207: in 74\nStep 208: uit 73\n-wrap around the spine, exit 73 again\n-wrap around the tail edge, exit 73 again\n\n— back along the stem —\nStep 209: in 65\nStep 210: uit 57\nStep 211: in 49\nStep 212: uit 41\nStep 213: in 33\nStep 214: uit 25\nStep 215: in 17\nStep 216: uit 9\nStep 217: in 1\nStep 218: uit 8\nleg aan de voorkant de draad van 8 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–8)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/lotus.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Lotus, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 56 holes, 76 lines, 9 wraps; tightest spacing 7.1 mm (holes 2–4); busiest hole 1 with 7 passes; holes 8.0–23.0 mm from the spine; 5.0 mm from the head, 5.0 mm from the tail\n  ! busiest hole 1 has 7 passes (aim for at most 5)\n- thread: cut 250 cm (11.9 × spine) at 5 mm sewn thickness (assumed); 215 cm at 3 mm, 250 cm at 5 mm, 305 cm at 8 mm\n- thread breakdown: binding 220 cm (cover 121, 161 passes 80, wraps 19, hooks 0) + slack 11 + tails 16 + rounding 3 = cut 250 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/lotus.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 215 cm (10.2 × spine); binding 186 cm (cover 121, 161 passes 48, wraps 17, hooks 0) + slack 9 + tails 16 + rounding 4 = cut 215 cm\nsewn    5 mm: cut 250 cm (11.9 × spine); binding 220 cm (cover 121, 161 passes 80, wraps 19, hooks 0) + slack 11 + tails 16 + rounding 3 = cut 250 cm\nsewn  9.5 mm: cut 330 cm (15.7 × spine); binding 297 cm (cover 121, 161 passes 153, wraps 23, hooks 0) + slack 15 + tails 16 + rounding 3 = cut 330 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/lotus.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "LOTUS STAB BINDING – 210 mm spine, 56 holes, 9 wraps\nModules: flower 1 = 1–8, flower 2 = 9–16, flower 3 = 17–24, flower 4 = 25–32, flower 5 = 33–40, flower 6 = 41–48, flower 7 = 49–56. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–8.\n\n\n— flower 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the head edge, enter 1 again\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 7\nStep 8: uit 8\nStep 9: in 7\nStep 10: uit 6\nStep 11: in 1\nStep 12: uit 6\nStep 13: in 5\nStep 14: uit 4\nStep 15: in 1\nStep 16: uit 4\nStep 17: in 3\nStep 18: uit 2\nStep 19: in 1\n\n— flower 2 —\nStep 20: uit 9\nStep 21: in 10\nStep 22: uit 11\nStep 23: in 12\nStep 24: uit 13\nStep 25: in 14\nStep 26: uit 15\nStep 27: in 16\nStep 28: uit 9\nStep 29: in 16\nStep 30: uit 15\nStep 31: in 14\nStep 32: uit 9\nStep 33: in 14\nStep 34: uit 13\nStep 35: in 12\nStep 36: uit 9\nStep 37: in 12\nStep 38: uit 11\nStep 39: in 10\nStep 40: uit 9\n-wrap around the spine, exit 9 again\n\n— flower 3 —\nStep 41: in 17\nStep 42: uit 18\nStep 43: in 19\nStep 44: uit 20\nStep 45: in 21\nStep 46: uit 22\nStep 47: in 23\nStep 48: uit 24\nStep 49: in 17\nStep 50: uit 24\nStep 51: in 23\nStep 52: uit 22\nStep 53: in 17\nStep 54: uit 22\nStep 55: in 21\nStep 56: uit 20\nStep 57: in 17\nStep 58: uit 20\nStep 59: in 19\nStep 60: uit 18\nStep 61: in 17\n-wrap around the spine, enter 17 again\n\n— flower 4 —\nStep 62: uit 25\nStep 63: in 26\nStep 64: uit 27\nStep 65: in 28\nStep 66: uit 29\nStep 67: in 30\nStep 68: uit 31\nStep 69: in 32\nStep 70: uit 25\nStep 71: in 32\nStep 72: uit 31\nStep 73: in 30\nStep 74: uit 25\nStep 75: in 30\nStep 76: uit 29\nStep 77: in 28\nStep 78: uit 25\nStep 79: in 28\nStep 80: uit 27\nStep 81: in 26\nStep 82: uit 25\n-wrap around the spine, exit 25 again\n\n— flower 5 —\nStep 83: in 33\nStep 84: uit 34\nStep 85: in 35\nStep 86: uit 36\nStep 87: in 37\nStep 88: uit 38\nStep 89: in 39\nStep 90: uit 40\nStep 91: in 33\nStep 92: uit 40\nStep 93: in 39\nStep 94: uit 38\nStep 95: in 33\nStep 96: uit 38\nStep 97: in 37\nStep 98: uit 36\nStep 99: in 33\nStep 100: uit 36\nStep 101: in 35\nStep 102: uit 34\nStep 103: in 33\n-wrap around the spine, enter 33 again\n\n— flower 6 —\nStep 104: uit 41\nStep 105: in 42\nStep 106: uit 43\nStep 107: in 44\nStep 108: uit 45\nStep 109: in 46\nStep 110: uit 47\nStep 111: in 48\nStep 112: uit 41\nStep 113: in 48\nStep 114: uit 47\nStep 115: in 46\nStep 116: uit 41\nStep 117: in 46\nStep 118: uit 45\nStep 119: in 44\nStep 120: uit 41\nStep 121: in 44\nStep 122: uit 43\nStep 123: in 42\nStep 124: uit 41\n-wrap around the spine, exit 41 again\n\n— flower 7 —\nStep 125: in 49\nStep 126: uit 50\nStep 127: in 51\nStep 128: uit 52\nStep 129: in 53\nStep 130: uit 54\nStep 131: in 55\nStep 132: uit 56\nStep 133: in 49\nStep 134: uit 56\nStep 135: in 55\nStep 136: uit 54\nStep 137: in 49\nStep 138: uit 54\nStep 139: in 53\nStep 140: uit 52\nStep 141: in 49\nStep 142: uit 52\nStep 143: in 51\nStep 144: uit 50\nStep 145: in 49\n-wrap around the spine, enter 49 again\n-wrap around the tail edge, enter 49 again\n\n— back along the stem —\nStep 146: uit 41\nStep 147: in 33\nStep 148: uit 25\nStep 149: in 17\nStep 150: uit 9\nStep 151: in 1\nStep 152: uit 8\nleg aan de voorkant de draad van 8 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–8)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "297"
+  ],
+  "code": 0,
+  "stdout": "Checks for Marionette (reconstruction), 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 16 holes, 15 lines, 25 wraps; tightest spacing 12.5 mm (holes 1–2); busiest hole 5 with 4 passes; holes 50.0–50.0 mm from the spine; 26.6 mm from the head, 26.6 mm from the tail\n- crossings without a hole: 30\n- thread: cut 435 cm (14.6 × spine) at 5 mm sewn thickness (assumed); 420 cm at 3 mm, 435 cm at 5 mm, 465 cm at 8 mm\n- thread breakdown: binding 399 cm (cover 40, 56 passes 28, wraps 307, hooks 24) + slack 20 + tails 16 + rounding 0 = cut 435 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "297",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 420 cm (14.1 × spine); binding 383 cm (cover 40, 56 passes 17, wraps 302, hooks 24) + slack 19 + tails 16 + rounding 2 = cut 420 cm\nsewn    5 mm: cut 435 cm (14.6 × spine); binding 399 cm (cover 40, 56 passes 28, wraps 307, hooks 24) + slack 20 + tails 16 + rounding 0 = cut 435 cm\nsewn  9.5 mm: cut 475 cm (16.0 × spine); binding 436 cm (cover 40, 56 passes 53, wraps 319, hooks 24) + slack 22 + tails 16 + rounding 1 = cut 475 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "297",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "MARIONETTE (RECONSTRUCTION) STAB BINDING – 297 mm spine, 16 holes, 25 wraps\nModules: group 1 = 1–4, group 2 = 5–8, group 3 = 9–12, group 4 = 13–16. Elke module wordt op dezelfde manier genaaid en genummerd.\n\n\n— group 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine at an angle to the bridge point below hole 4, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, exit 2 again\nStep 3: in 3\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, enter 3 again\nStep 4: uit 4\n-wrap around the spine at an angle to the bridge point below hole 5, exit 4 again\n\n— group 2 —\nStep 5: in 5\n-wrap around the spine at an angle to the bridge point below hole 4, weaving through loops from 4, 3 and 2 (over, under, over), cross under the loop from 1, pull tight, on the other cover back through loops from 2, 3 and 4 (over, under, over), enter 5 again\n-wrap around the spine at an angle to the bridge point below hole 8, enter 5 again\nStep 6: uit 6\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, weaving through loops from 5, 4 and 3 (over, under, over), cross under the loop from 2, pull tight, on the other cover back through loops from 3, 4 and 5 (over, under, over), exit 6 again\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, exit 6 again\nStep 7: in 7\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, weaving through loops from 6, 5 and 4 (over, under, over), cross under the loop from 3, pull tight, on the other cover back through loops from 4, 5 and 6 (over, under, over), enter 7 again\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, enter 7 again\nStep 8: uit 8\n-wrap around the spine at an angle to the bridge point below hole 5, weaving through loops from 7, 6 and 5 (over, under, over), cross under the loop from 4, pull tight, on the other cover back through loops from 5, 6 and 7 (over, under, over), exit 8 again\n-wrap around the spine at an angle to the bridge point below hole 9, exit 8 again\n\n— group 3 —\nStep 9: in 9\n-wrap around the spine at an angle to the bridge point below hole 8, weaving through loops from 8, 7 and 6 (over, under, over), cross under the loop from 5, pull tight, on the other cover back through loops from 6, 7 and 8 (over, under, over), enter 9 again\n-wrap around the spine at an angle to the bridge point below hole 12, enter 9 again\nStep 10: uit 10\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, weaving through loops from 9, 8 and 7 (over, under, over), cross under the loop from 6, pull tight, on the other cover back through loops from 7, 8 and 9 (over, under, over), exit 10 again\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 12 to hole 13, exit 10 again\nStep 11: in 11\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, weaving through loops from 10, 9 and 8 (over, under, over), cross under the loop from 7, pull tight, on the other cover back through loops from 8, 9 and 10 (over, under, over), enter 11 again\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 12 to hole 13, enter 11 again\nStep 12: uit 12\n-wrap around the spine at an angle to the bridge point below hole 9, weaving through loops from 11, 10 and 9 (over, under, over), cross under the loop from 8, pull tight, on the other cover back through loops from 9, 10 and 11 (over, under, over), exit 12 again\n-wrap around the spine at an angle to the bridge point below hole 13, exit 12 again\n\n— group 4 —\nStep 13: in 13\n-wrap around the spine at an angle to the bridge point, weaving through loops from 12, 11 and 10 (over, under, over), cross under the loop from 9, pull tight, on the other cover back through loops from 10, 11 and 12 (over, under, over), enter 13 again\nStep 14: uit 14\n-wrap around the spine at an angle to the bridge point, weaving through loops from 12 and 11 (under, over), cross under the loop from 10, pull tight, on the other cover back through loops from 11 and 12 (over, under), exit 14 again\nStep 15: in 15\n-wrap around the spine at an angle to the bridge point, cross under the loop from 11, pull tight, enter 15 again\nStep 16: uit 16\n-wrap around the spine at an angle to the bridge point, cross under the loop from 12, pull tight, exit 16 again\n-wrap around the tail edge, exit 16 again\nStep 17: in 15\nStep 18: uit 14\nStep 19: in 13\n\n— back along the rail —\nStep 20: uit 12\nStep 21: in 11\nStep 22: uit 10\nStep 23: in 9\nStep 24: uit 8\nStep 25: in 7\nStep 26: uit 6\nStep 27: in 5\nStep 28: uit 4\nStep 29: in 3\nStep 30: uit 2\nStep 31: in 1\n-omslag om de kopkant naar de voorkant en hecht af met de begindraad (de knoop zit bij gat 1; het afhechten maakt de omslag af)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Marionette (reconstruction), 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 16 holes, 15 lines, 25 wraps; tightest spacing 9.0 mm (holes 1–2); busiest hole 5 with 4 passes; holes 36.0–36.0 mm from the spine; 17.2 mm from the head, 17.2 mm from the tail\n- crossings without a hole: 30\n- thread: cut 335 cm (16.0 × spine) at 5 mm sewn thickness (assumed); 315 cm at 3 mm, 335 cm at 5 mm, 360 cm at 8 mm\n- thread breakdown: binding 300 cm (cover 26, 56 passes 28, wraps 222, hooks 24) + slack 15 + tails 16 + rounding 4 = cut 335 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 315 cm (15.0 × spine); binding 284 cm (cover 26, 56 passes 17, wraps 217, hooks 24) + slack 14 + tails 16 + rounding 1 = cut 315 cm\nsewn    5 mm: cut 335 cm (16.0 × spine); binding 300 cm (cover 26, 56 passes 28, wraps 222, hooks 24) + slack 15 + tails 16 + rounding 4 = cut 335 cm\nsewn  9.5 mm: cut 370 cm (17.6 × spine); binding 337 cm (cover 26, 56 passes 53, wraps 234, hooks 24) + slack 17 + tails 16 + rounding 0 = cut 370 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/marionette-reconstructed.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "MARIONETTE (RECONSTRUCTION) STAB BINDING – 210 mm spine, 16 holes, 25 wraps\nModules: group 1 = 1–4, group 2 = 5–8, group 3 = 9–12, group 4 = 13–16. Elke module wordt op dezelfde manier genaaid en genummerd.\n\n\n— group 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine at an angle to the bridge point below hole 4, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, exit 2 again\nStep 3: in 3\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, enter 3 again\nStep 4: uit 4\n-wrap around the spine at an angle to the bridge point below hole 5, exit 4 again\n\n— group 2 —\nStep 5: in 5\n-wrap around the spine at an angle to the bridge point below hole 4, weaving through loops from 4, 3 and 2 (over, under, over), cross under the loop from 1, pull tight, on the other cover back through loops from 2, 3 and 4 (over, under, over), enter 5 again\n-wrap around the spine at an angle to the bridge point below hole 8, enter 5 again\nStep 6: uit 6\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, weaving through loops from 5, 4 and 3 (over, under, over), cross under the loop from 2, pull tight, on the other cover back through loops from 3, 4 and 5 (over, under, over), exit 6 again\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, exit 6 again\nStep 7: in 7\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, weaving through loops from 6, 5 and 4 (over, under, over), cross under the loop from 3, pull tight, on the other cover back through loops from 4, 5 and 6 (over, under, over), enter 7 again\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, enter 7 again\nStep 8: uit 8\n-wrap around the spine at an angle to the bridge point below hole 5, weaving through loops from 7, 6 and 5 (over, under, over), cross under the loop from 4, pull tight, on the other cover back through loops from 5, 6 and 7 (over, under, over), exit 8 again\n-wrap around the spine at an angle to the bridge point below hole 9, exit 8 again\n\n— group 3 —\nStep 9: in 9\n-wrap around the spine at an angle to the bridge point below hole 8, weaving through loops from 8, 7 and 6 (over, under, over), cross under the loop from 5, pull tight, on the other cover back through loops from 6, 7 and 8 (over, under, over), enter 9 again\n-wrap around the spine at an angle to the bridge point below hole 12, enter 9 again\nStep 10: uit 10\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, weaving through loops from 9, 8 and 7 (over, under, over), cross under the loop from 6, pull tight, on the other cover back through loops from 7, 8 and 9 (over, under, over), exit 10 again\n-wrap around the spine at an angle to the bridge point 1/3 of the way from hole 12 to hole 13, exit 10 again\nStep 11: in 11\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, weaving through loops from 10, 9 and 8 (over, under, over), cross under the loop from 7, pull tight, on the other cover back through loops from 8, 9 and 10 (over, under, over), enter 11 again\n-wrap around the spine at an angle to the bridge point 2/3 of the way from hole 12 to hole 13, enter 11 again\nStep 12: uit 12\n-wrap around the spine at an angle to the bridge point below hole 9, weaving through loops from 11, 10 and 9 (over, under, over), cross under the loop from 8, pull tight, on the other cover back through loops from 9, 10 and 11 (over, under, over), exit 12 again\n-wrap around the spine at an angle to the bridge point below hole 13, exit 12 again\n\n— group 4 —\nStep 13: in 13\n-wrap around the spine at an angle to the bridge point, weaving through loops from 12, 11 and 10 (over, under, over), cross under the loop from 9, pull tight, on the other cover back through loops from 10, 11 and 12 (over, under, over), enter 13 again\nStep 14: uit 14\n-wrap around the spine at an angle to the bridge point, weaving through loops from 12 and 11 (under, over), cross under the loop from 10, pull tight, on the other cover back through loops from 11 and 12 (over, under), exit 14 again\nStep 15: in 15\n-wrap around the spine at an angle to the bridge point, cross under the loop from 11, pull tight, enter 15 again\nStep 16: uit 16\n-wrap around the spine at an angle to the bridge point, cross under the loop from 12, pull tight, exit 16 again\n-wrap around the tail edge, exit 16 again\nStep 17: in 15\nStep 18: uit 14\nStep 19: in 13\n\n— back along the rail —\nStep 20: uit 12\nStep 21: in 11\nStep 22: uit 10\nStep 23: in 9\nStep 24: uit 8\nStep 25: in 7\nStep 26: uit 6\nStep 27: in 5\nStep 28: uit 4\nStep 29: in 3\nStep 30: uit 2\nStep 31: in 1\n-omslag om de kopkant naar de voorkant en hecht af met de begindraad (de knoop zit bij gat 1; het afhechten maakt de omslag af)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/running-fret-210.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Running fret, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 73 holes, 72 lines, 11 wraps; tightest spacing 5.0 mm (holes 3–11); busiest hole 1 with 4 passes; holes 5.0–25.0 mm from the spine; 5.0 mm from the head, 5.0 mm from the tail\n- thread: cut 280 cm (13.3 × spine) at 5 mm sewn thickness (assumed); 245 cm at 3 mm, 280 cm at 5 mm, 330 cm at 8 mm\n- thread breakdown: binding 248 cm (cover 157, 155 passes 78, wraps 13, hooks 0) + slack 12 + tails 16 + rounding 4 = cut 280 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/running-fret-210.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 245 cm (11.7 × spine); binding 214 cm (cover 157, 155 passes 46, wraps 11, hooks 0) + slack 11 + tails 16 + rounding 4 = cut 245 cm\nsewn    5 mm: cut 280 cm (13.3 × spine); binding 248 cm (cover 157, 155 passes 78, wraps 13, hooks 0) + slack 12 + tails 16 + rounding 4 = cut 280 cm\nsewn  9.5 mm: cut 355 cm (16.9 × spine); binding 322 cm (cover 157, 155 passes 147, wraps 18, hooks 0) + slack 16 + tails 16 + rounding 1 = cut 355 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/running-fret-210.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "RUNNING FRET STAB BINDING – 210 mm spine, 73 holes, 11 wraps\nModules: hook 1 = 1–9, hook 2 = 10–18, hook 3 = 19–27, hook 4 = 28–36, hook 5 = 37–45, hook 6 = 46–54, hook 7 = 55–63, hook 8 = 64–72, tail end = 73–73. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–10.\n\n\n— hook 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the head edge, enter 1 again\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 7\nStep 8: uit 8\nStep 9: in 9\nStep 10: uit 8\nStep 11: in 7\nStep 12: uit 6\nStep 13: in 5\nStep 14: uit 4\nStep 15: in 3\nStep 16: uit 2\nStep 17: in 1\n\n— hook 2 —\nStep 18: uit 10\nStep 19: in 11\nStep 20: uit 12\nStep 21: in 13\nStep 22: uit 14\nStep 23: in 15\nStep 24: uit 16\nStep 25: in 17\nStep 26: uit 18\nStep 27: in 17\nStep 28: uit 16\nStep 29: in 15\nStep 30: uit 14\nStep 31: in 13\nStep 32: uit 12\nStep 33: in 11\nStep 34: uit 10\n-wrap around the spine, exit 10 again\n\n— hook 3 —\nStep 35: in 19\nStep 36: uit 20\nStep 37: in 21\nStep 38: uit 22\nStep 39: in 23\nStep 40: uit 24\nStep 41: in 25\nStep 42: uit 26\nStep 43: in 27\nStep 44: uit 26\nStep 45: in 25\nStep 46: uit 24\nStep 47: in 23\nStep 48: uit 22\nStep 49: in 21\nStep 50: uit 20\nStep 51: in 19\n-wrap around the spine, enter 19 again\n\n— hook 4 —\nStep 52: uit 28\nStep 53: in 29\nStep 54: uit 30\nStep 55: in 31\nStep 56: uit 32\nStep 57: in 33\nStep 58: uit 34\nStep 59: in 35\nStep 60: uit 36\nStep 61: in 35\nStep 62: uit 34\nStep 63: in 33\nStep 64: uit 32\nStep 65: in 31\nStep 66: uit 30\nStep 67: in 29\nStep 68: uit 28\n-wrap around the spine, exit 28 again\n\n— hook 5 —\nStep 69: in 37\nStep 70: uit 38\nStep 71: in 39\nStep 72: uit 40\nStep 73: in 41\nStep 74: uit 42\nStep 75: in 43\nStep 76: uit 44\nStep 77: in 45\nStep 78: uit 44\nStep 79: in 43\nStep 80: uit 42\nStep 81: in 41\nStep 82: uit 40\nStep 83: in 39\nStep 84: uit 38\nStep 85: in 37\n-wrap around the spine, enter 37 again\n\n— hook 6 —\nStep 86: uit 46\nStep 87: in 47\nStep 88: uit 48\nStep 89: in 49\nStep 90: uit 50\nStep 91: in 51\nStep 92: uit 52\nStep 93: in 53\nStep 94: uit 54\nStep 95: in 53\nStep 96: uit 52\nStep 97: in 51\nStep 98: uit 50\nStep 99: in 49\nStep 100: uit 48\nStep 101: in 47\nStep 102: uit 46\n-wrap around the spine, exit 46 again\n\n— hook 7 —\nStep 103: in 55\nStep 104: uit 56\nStep 105: in 57\nStep 106: uit 58\nStep 107: in 59\nStep 108: uit 60\nStep 109: in 61\nStep 110: uit 62\nStep 111: in 63\nStep 112: uit 62\nStep 113: in 61\nStep 114: uit 60\nStep 115: in 59\nStep 116: uit 58\nStep 117: in 57\nStep 118: uit 56\nStep 119: in 55\n-wrap around the spine, enter 55 again\n\n— hook 8 —\nStep 120: uit 64\nStep 121: in 65\nStep 122: uit 66\nStep 123: in 67\nStep 124: uit 68\nStep 125: in 69\nStep 126: uit 70\nStep 127: in 71\nStep 128: uit 72\nStep 129: in 71\nStep 130: uit 70\nStep 131: in 69\nStep 132: uit 68\nStep 133: in 67\nStep 134: uit 66\nStep 135: in 65\nStep 136: uit 64\n-wrap around the spine, exit 64 again\n\n— tail end —\nStep 137: in 73\n-wrap around the spine, enter 73 again\n-wrap around the tail edge, enter 73 again\n\n— back along the baseline —\nStep 138: uit 64\nStep 139: in 55\nStep 140: uit 46\nStep 141: in 37\nStep 142: uit 28\nStep 143: in 19\nStep 144: uit 10\nleg aan de voorkant de draad van 10 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–10)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "297"
+  ],
+  "code": 0,
+  "stdout": "Checks for Stars, 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 22 holes, 34 lines, 26 wraps; tightest spacing 12.5 mm (holes 1–6); busiest hole 3 with 5 passes; holes 12.5–35.0 mm from the spine; 17.2 mm from the head, 17.2 mm from the tail\n- crossings without a hole: 35\n- thread: cut 435 cm (14.6 × spine) at 5 mm sewn thickness (assumed); 410 cm at 3 mm, 435 cm at 5 mm, 475 cm at 8 mm\n- thread breakdown: binding 396 cm (cover 190, 94 passes 47, wraps 146, hooks 14) + slack 20 + tails 16 + rounding 3 = cut 435 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "297",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 410 cm (13.8 × spine); binding 372 cm (cover 190, 94 passes 28, wraps 140, hooks 14) + slack 19 + tails 16 + rounding 3 = cut 410 cm\nsewn    5 mm: cut 435 cm (14.6 × spine); binding 396 cm (cover 190, 94 passes 47, wraps 146, hooks 14) + slack 20 + tails 16 + rounding 3 = cut 435 cm\nsewn  9.5 mm: cut 490 cm (16.5 × spine); binding 450 cm (cover 190, 94 passes 89, wraps 157, hooks 14) + slack 22 + tails 16 + rounding 1 = cut 490 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "297",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "STARS STAB BINDING – 297 mm spine, 22 holes, 26 wraps\nModules: star 1 = 1–4, star 2 = 5–7, star 3 = 8–10, star 4 = 11–13, star 5 = 14–16, star 6 = 17–19, star 7 = 20–22. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–4.\n\n\n— star 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine at an angle to the star point halfway between holes 4 and 1, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the head edge, exit 2 again\n-wrap around the spine, exit 2 again\nStep 3: in 3\nStep 4: uit 4 (on the back, under the loop from 1)\n-wrap around the head edge, exit 4 again\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, exit 4 again\nStep 5: in 3 (under the loop from 1)\n-wrap around the spine, enter 3 again\n\n— star 2 —\nStep 6: uit 5\n-wrap around the spine at an angle to the star point halfway between holes 6 and 5, hold with thumb, exit 5 again\nStep 7: in 6\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 6 again\nStep 8: uit 7 (on the back, under the loop from 5)\n-wrap around the spine, exit 7 again\n\n— star 3 —\nStep 9: in 8\n-wrap around the spine at an angle to the star point halfway between holes 9 and 8, hold with thumb, enter 8 again\nStep 10: uit 9\n-wrap around the spine at an angle to the star point, weaving through the 7–8 line (under), thread needle under the twist, point needle LEFT, on the other cover back through the 7–8 line (under), exit 9 again\nStep 11: in 10 (under the loop from 8)\n-wrap around the spine, enter 10 again\n\n— star 4 —\nStep 12: uit 11\n-wrap around the spine at an angle to the star point halfway between holes 12 and 11, hold with thumb, exit 11 again\nStep 13: in 12\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 12 again\nStep 14: uit 13 (on the back, under the loop from 11)\n-wrap around the spine, exit 13 again\n\n— star 5 —\nStep 15: in 14\n-wrap around the spine at an angle to the star point halfway between holes 15 and 14, hold with thumb, enter 14 again\nStep 16: uit 15\n-wrap around the spine at an angle to the star point, weaving through the 13–14 line (under), thread needle under the twist, point needle LEFT, on the other cover back through the 13–14 line (under), exit 15 again\nStep 17: in 16 (under the loop from 14)\n-wrap around the spine, enter 16 again\n\n— star 6 —\nStep 18: uit 17\n-wrap around the spine at an angle to the star point halfway between holes 18 and 17, hold with thumb, exit 17 again\nStep 19: in 18\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 18 again\nStep 20: uit 19 (on the back, under the loop from 17)\n-wrap around the spine, exit 19 again\n\n— star 7 —\nStep 21: in 20\nStep 22: uit 21\nStep 23: in 22\n\n— back along the stem —\nStep 24: uit 19\nStep 25: in 22\n-wrap around the spine, enter 22 again\n-wrap around the tail edge, enter 22 again\nStep 26: uit 21\nStep 27: in 17\nStep 28: uit 21\n-wrap around the spine at an angle to the star point halfway between holes 21 and 20, weaving through the 19–20 line and the 19–22 line (under, over), hold with thumb, on the other cover back through the 19–22 line and the 19–20 line (over, under), exit 21 again\nStep 29: in 20\n-wrap around the spine at an angle to the star point, weaving through the 21–22 line and the 19–22 line (over, under), thread needle under the twist, point needle RIGHT, on the other cover back through the 19–22 line and the 21–22 line (under, over), enter 20 again\n-wrap around the tail edge, enter 20 again\nStep 30: uit 19 (on the back, under the 21–22 line)\nStep 31: in 16 (under the loop from 18)\nStep 32: uit 19 (on the back, under the loop from 18)\nStep 33: in 18 (under the loop from 17)\nStep 34: uit 14\nStep 35: in 18\nStep 36: uit 17\nStep 37: in 16 (under the 18–19 line)\nStep 38: uit 13 (on the back, under the loop from 15)\nStep 39: in 16 (under the loop from 15)\nStep 40: uit 15 (on the back, under the loop from 14)\nStep 41: in 11\nStep 42: uit 15\nStep 43: in 14\nStep 44: uit 13 (on the back, under the 15–16 line)\nStep 45: in 10 (under the loop from 12)\nStep 46: uit 13 (on the back, under the loop from 12)\nStep 47: in 12 (under the loop from 11)\nStep 48: uit 8\nStep 49: in 12\nStep 50: uit 11\nStep 51: in 10 (under the 12–13 line)\nStep 52: uit 7 (on the back, under the loop from 9)\nStep 53: in 10 (under the loop from 9)\nStep 54: uit 9 (on the back, under the loop from 8)\nStep 55: in 5\nStep 56: uit 9\nStep 57: in 8\nStep 58: uit 7 (on the back, under the 9–10 line)\nStep 59: in 3 (under the loop from 6)\nStep 60: uit 7 (on the back, under the loop from 6)\nStep 61: in 6 (under the loop from 5)\nStep 62: uit 1\nStep 63: in 6\nStep 64: uit 5\nStep 65: in 3 (under the 6–7 line)\nStep 66: uit 2 (on the back, under the loop from 4)\nStep 67: in 1 (under the 3–4 line)\nStep 68: uit 4\nleg aan de voorkant de draad van 4 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–4)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Stars, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 16 holes, 24 lines, 20 wraps; tightest spacing 12.5 mm (holes 1–6); busiest hole 3 with 5 passes; holes 12.5–35.0 mm from the spine; 11.2 mm from the head, 11.2 mm from the tail\n- crossings without a hole: 25\n- thread: cut 315 cm (15.0 × spine) at 5 mm sewn thickness (assumed); 300 cm at 3 mm, 315 cm at 5 mm, 345 cm at 8 mm\n- thread breakdown: binding 284 cm (cover 135, 68 passes 34, wraps 105, hooks 10) + slack 14 + tails 16 + rounding 1 = cut 315 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 300 cm (14.3 × spine); binding 266 cm (cover 135, 68 passes 20, wraps 101, hooks 10) + slack 13 + tails 16 + rounding 4 = cut 300 cm\nsewn    5 mm: cut 315 cm (15.0 × spine); binding 284 cm (cover 135, 68 passes 34, wraps 105, hooks 10) + slack 14 + tails 16 + rounding 1 = cut 315 cm\nsewn  9.5 mm: cut 360 cm (17.1 × spine); binding 324 cm (cover 135, 68 passes 65, wraps 114, hooks 10) + slack 16 + tails 16 + rounding 4 = cut 360 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/stars-reconstructed.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "STARS STAB BINDING – 210 mm spine, 16 holes, 20 wraps\nModules: star 1 = 1–4, star 2 = 5–7, star 3 = 8–10, star 4 = 11–13, star 5 = 14–16. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–4.\n\n\n— star 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine at an angle to the star point halfway between holes 4 and 1, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the head edge, exit 2 again\n-wrap around the spine, exit 2 again\nStep 3: in 3\nStep 4: uit 4 (on the back, under the loop from 1)\n-wrap around the head edge, exit 4 again\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, exit 4 again\nStep 5: in 3 (under the loop from 1)\n-wrap around the spine, enter 3 again\n\n— star 2 —\nStep 6: uit 5\n-wrap around the spine at an angle to the star point halfway between holes 6 and 5, hold with thumb, exit 5 again\nStep 7: in 6\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 6 again\nStep 8: uit 7 (on the back, under the loop from 5)\n-wrap around the spine, exit 7 again\n\n— star 3 —\nStep 9: in 8\n-wrap around the spine at an angle to the star point halfway between holes 9 and 8, hold with thumb, enter 8 again\nStep 10: uit 9\n-wrap around the spine at an angle to the star point, weaving through the 7–8 line (under), thread needle under the twist, point needle LEFT, on the other cover back through the 7–8 line (under), exit 9 again\nStep 11: in 10 (under the loop from 8)\n-wrap around the spine, enter 10 again\n\n— star 4 —\nStep 12: uit 11\n-wrap around the spine at an angle to the star point halfway between holes 12 and 11, hold with thumb, exit 11 again\nStep 13: in 12\n-wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 12 again\nStep 14: uit 13 (on the back, under the loop from 11)\n-wrap around the spine, exit 13 again\n\n— star 5 —\nStep 15: in 14\nStep 16: uit 15\nStep 17: in 16\n\n— back along the stem —\nStep 18: uit 13\nStep 19: in 16\n-wrap around the spine, enter 16 again\n-wrap around the tail edge, enter 16 again\nStep 20: uit 15\nStep 21: in 11\nStep 22: uit 15\n-wrap around the spine at an angle to the star point halfway between holes 15 and 14, weaving through the 13–14 line and the 13–16 line (under, over), hold with thumb, on the other cover back through the 13–16 line and the 13–14 line (over, under), exit 15 again\nStep 23: in 14\n-wrap around the spine at an angle to the star point, weaving through the 15–16 line and the 13–16 line (over, under), thread needle under the twist, point needle RIGHT, on the other cover back through the 13–16 line and the 15–16 line (under, over), enter 14 again\n-wrap around the tail edge, enter 14 again\nStep 24: uit 13 (on the back, under the 15–16 line)\nStep 25: in 10 (under the loop from 12)\nStep 26: uit 13 (on the back, under the loop from 12)\nStep 27: in 12 (under the loop from 11)\nStep 28: uit 8\nStep 29: in 12\nStep 30: uit 11\nStep 31: in 10 (under the 12–13 line)\nStep 32: uit 7 (on the back, under the loop from 9)\nStep 33: in 10 (under the loop from 9)\nStep 34: uit 9 (on the back, under the loop from 8)\nStep 35: in 5\nStep 36: uit 9\nStep 37: in 8\nStep 38: uit 7 (on the back, under the 9–10 line)\nStep 39: in 3 (under the loop from 6)\nStep 40: uit 7 (on the back, under the loop from 6)\nStep 41: in 6 (under the loop from 5)\nStep 42: uit 1\nStep 43: in 6\nStep 44: uit 5\nStep 45: in 3 (under the 6–7 line)\nStep 46: uit 2 (on the back, under the loop from 4)\nStep 47: in 1 (under the 3–4 line)\nStep 48: uit 4\nleg aan de voorkant de draad van 4 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–4)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/tornado-210.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Tornado (210 mm, editable), 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 36 holes, 35 lines, 38 wraps; tightest spacing 5.0 mm (holes 1–5); busiest hole 1 with 4 passes; holes 10.0–25.0 mm from the spine; 7.5 mm from the head, 7.5 mm from the tail\n- crossings without a hole: 67; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (5, 6, ''), (1, 2, ''), (5, 25.0, 'w'), (2, 3, ''), (6, 7, ''), (2, 3, ''), (1, 25.0, 'w')]\n- thread: cut 395 cm (18.8 × spine) at 5 mm sewn thickness (assumed); 365 cm at 3 mm, 395 cm at 5 mm, 440 cm at 8 mm\n- thread breakdown: binding 359 cm (cover 112, 108 passes 54, wraps 147, hooks 46) + slack 18 + tails 16 + rounding 2 = cut 395 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/tornado-210.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 365 cm (17.4 × spine); binding 330 cm (cover 112, 108 passes 32, wraps 140, hooks 46) + slack 16 + tails 16 + rounding 2 = cut 365 cm\nsewn    5 mm: cut 395 cm (18.8 × spine); binding 359 cm (cover 112, 108 passes 54, wraps 147, hooks 46) + slack 18 + tails 16 + rounding 2 = cut 395 cm\nsewn  9.5 mm: cut 465 cm (22.1 × spine); binding 425 cm (cover 112, 108 passes 103, wraps 164, hooks 46) + slack 21 + tails 16 + rounding 3 = cut 465 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/tornado-210.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "TORNADO (210 MM, EDITABLE) STAB BINDING – 210 mm spine, 36 holes, 38 wraps\nModules: funnel 1 = 1–8, zigzag 1 = 9–14, funnel 2 = 15–22, zigzag 2 = 23–28, funnel 3 = 29–36. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–5.\n\n\n— funnel 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the head edge, enter 1 again\n-wrap around the spine at an angle to the funnel point halfway between holes 1 and 5, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 2 again\nStep 3: in 3\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 3 again\nStep 4: uit 4\n-wrap around the spine, exit 4 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 4 again\nStep 5: in 3\nStep 6: uit 2\nStep 7: in 1\nStep 8: uit 5\nStep 9: in 6\nStep 10: uit 7\nStep 11: in 8\n-wrap around the spine, enter 8 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 8 again\n-wrap around the head edge, enter 8 again\nStep 12: uit 7\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 7 again\nStep 13: in 6\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 6 again\nStep 14: uit 5\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 5 again\n\n— zigzag 1 —\nStep 15: in 9\nStep 16: uit 10\nStep 17: in 11\n-wrap around the spine at an angle to the zigzag point halfway between holes 11 and 14, hold with thumb, enter 11 again\nStep 18: uit 10\nStep 19: in 9\nStep 20: uit 12\nStep 21: in 13\nStep 22: uit 14\n-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 14 again\nStep 23: in 13\nStep 24: uit 12\n\n— funnel 2 —\nStep 25: in 15\n-wrap around the spine at an angle to the funnel point halfway between holes 15 and 19, hold with thumb, enter 15 again\nStep 26: uit 16\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 16 again\nStep 27: in 17\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 17 again\nStep 28: uit 18\n-wrap around the spine, exit 18 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 18 again\nStep 29: in 17\nStep 30: uit 16\nStep 31: in 15\nStep 32: uit 19\nStep 33: in 20\nStep 34: uit 21\nStep 35: in 22\n-wrap around the spine, enter 22 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 22 again\nStep 36: uit 21\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 21 again\nStep 37: in 20\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 20 again\nStep 38: uit 19\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 19 again\n\n— zigzag 2 —\nStep 39: in 23\nStep 40: uit 24\nStep 41: in 25\n-wrap around the spine at an angle to the zigzag point halfway between holes 25 and 28, hold with thumb, enter 25 again\nStep 42: uit 24\nStep 43: in 23\nStep 44: uit 26\nStep 45: in 27\nStep 46: uit 28\n-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 28 again\nStep 47: in 27\nStep 48: uit 26\n\n— funnel 3 —\nStep 49: in 29\n-wrap around the spine at an angle to the funnel point halfway between holes 29 and 33, hold with thumb, enter 29 again\nStep 50: uit 30\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 30 again\nStep 51: in 31\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 31 again\nStep 52: uit 32\n-wrap around the spine, exit 32 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 32 again\n-wrap around the tail edge, exit 32 again\nStep 53: in 31\nStep 54: uit 30\nStep 55: in 29\nStep 56: uit 33\nStep 57: in 34\nStep 58: uit 35\nStep 59: in 36\n-wrap around the spine, enter 36 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 36 again\nStep 60: uit 35\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 35 again\nStep 61: in 34\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 34 again\nStep 62: uit 33\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 33 again\n-wrap around the tail edge, exit 33 again\nStep 63: in 29\n\n— back along the stem —\nStep 64: uit 26\nStep 65: in 23\nStep 66: uit 19\nStep 67: in 15\nStep 68: uit 12\nStep 69: in 9\nStep 70: uit 5\nleg aan de voorkant de draad van 5 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–5)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/tornado-spaced.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Tornado, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 36 holes, 35 lines, 38 wraps; tightest spacing 5.0 mm (holes 1–5); busiest hole 1 with 4 passes; holes 10.0–25.0 mm from the spine; 7.5 mm from the head, 7.5 mm from the tail\n- crossings without a hole: 67; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (5, 6, ''), (1, 2, ''), (5, 25.0, 'w'), (2, 3, ''), (6, 7, ''), (2, 3, ''), (1, 25.0, 'w')]\n- thread: cut 395 cm (18.8 × spine) at 5 mm sewn thickness (assumed); 365 cm at 3 mm, 395 cm at 5 mm, 440 cm at 8 mm\n- thread breakdown: binding 359 cm (cover 112, 108 passes 54, wraps 147, hooks 46) + slack 18 + tails 16 + rounding 2 = cut 395 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/tornado-spaced.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 365 cm (17.4 × spine); binding 330 cm (cover 112, 108 passes 32, wraps 140, hooks 46) + slack 16 + tails 16 + rounding 2 = cut 365 cm\nsewn    5 mm: cut 395 cm (18.8 × spine); binding 359 cm (cover 112, 108 passes 54, wraps 147, hooks 46) + slack 18 + tails 16 + rounding 2 = cut 395 cm\nsewn  9.5 mm: cut 465 cm (22.1 × spine); binding 425 cm (cover 112, 108 passes 103, wraps 164, hooks 46) + slack 21 + tails 16 + rounding 3 = cut 465 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/tornado-spaced.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "TORNADO STAB BINDING – 210 mm spine, 36 holes, 38 wraps\nModules: funnel 1 = 1–8, zigzag 1 = 9–14, funnel 2 = 15–22, zigzag 2 = 23–28, funnel 3 = 29–36. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–5.\n\n\n— funnel 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the head edge, enter 1 again\n-wrap around the spine at an angle to the funnel point halfway between holes 1 and 5, hold with thumb, enter 1 again\nStep 2: uit 2\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 2 again\nStep 3: in 3\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 3 again\nStep 4: uit 4\n-wrap around the spine, exit 4 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 4 again\nStep 5: in 3\nStep 6: uit 2\nStep 7: in 1\nStep 8: uit 5\nStep 9: in 6\nStep 10: uit 7\nStep 11: in 8\n-wrap around the spine, enter 8 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 8 again\n-wrap around the head edge, enter 8 again\nStep 12: uit 7\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 7 again\nStep 13: in 6\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 6 again\nStep 14: uit 5\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 5 again\n\n— zigzag 1 —\nStep 15: in 9\nStep 16: uit 10\nStep 17: in 11\n-wrap around the spine at an angle to the zigzag point halfway between holes 11 and 14, hold with thumb, enter 11 again\nStep 18: uit 10\nStep 19: in 9\nStep 20: uit 12\nStep 21: in 13\nStep 22: uit 14\n-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 14 again\nStep 23: in 13\nStep 24: uit 12\n\n— funnel 2 —\nStep 25: in 15\n-wrap around the spine at an angle to the funnel point halfway between holes 15 and 19, hold with thumb, enter 15 again\nStep 26: uit 16\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 16 again\nStep 27: in 17\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 17 again\nStep 28: uit 18\n-wrap around the spine, exit 18 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 18 again\nStep 29: in 17\nStep 30: uit 16\nStep 31: in 15\nStep 32: uit 19\nStep 33: in 20\nStep 34: uit 21\nStep 35: in 22\n-wrap around the spine, enter 22 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 22 again\nStep 36: uit 21\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 21 again\nStep 37: in 20\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 20 again\nStep 38: uit 19\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 19 again\n\n— zigzag 2 —\nStep 39: in 23\nStep 40: uit 24\nStep 41: in 25\n-wrap around the spine at an angle to the zigzag point halfway between holes 25 and 28, hold with thumb, enter 25 again\nStep 42: uit 24\nStep 43: in 23\nStep 44: uit 26\nStep 45: in 27\nStep 46: uit 28\n-wrap around the spine at an angle to the zigzag point, thread needle under the twist, point needle RIGHT, exit 28 again\nStep 47: in 27\nStep 48: uit 26\n\n— funnel 3 —\nStep 49: in 29\n-wrap around the spine at an angle to the funnel point halfway between holes 29 and 33, hold with thumb, enter 29 again\nStep 50: uit 30\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 30 again\nStep 51: in 31\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 31 again\nStep 52: uit 32\n-wrap around the spine, exit 32 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 32 again\n-wrap around the tail edge, exit 32 again\nStep 53: in 31\nStep 54: uit 30\nStep 55: in 29\nStep 56: uit 33\nStep 57: in 34\nStep 58: uit 35\nStep 59: in 36\n-wrap around the spine, enter 36 again\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 36 again\nStep 60: uit 35\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 35 again\nStep 61: in 34\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle LEFT, enter 34 again\nStep 62: uit 33\n-wrap around the spine at an angle to the funnel point, thread needle under the twist, point needle RIGHT, exit 33 again\n-wrap around the tail edge, exit 33 again\nStep 63: in 29\n\n— back along the stem —\nStep 64: uit 26\nStep 65: in 23\nStep 66: uit 19\nStep 67: in 15\nStep 68: uit 12\nStep 69: in 9\nStep 70: uit 5\nleg aan de voorkant de draad van 5 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–5)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/woven-reconstructed.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Woven, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 20 holes, 19 lines, 32 wraps; tightest spacing 6.0 mm (holes 1–17); busiest hole 12 with 5 passes; holes 8.0–32.0 mm from the spine; 10.0 mm from the head, 10.0 mm from the tail\n- thread: cut 420 cm (20.0 × spine) at 5 mm sewn thickness (assumed); 395 cm at 3 mm, 420 cm at 5 mm, 455 cm at 8 mm\n- thread breakdown: binding 383 cm (cover 36, 80 passes 40, wraps 288, hooks 18) + slack 19 + tails 16 + rounding 2 = cut 420 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/woven-reconstructed.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 395 cm (18.8 × spine); binding 360 cm (cover 36, 80 passes 24, wraps 282, hooks 18) + slack 18 + tails 16 + rounding 1 = cut 395 cm\nsewn    5 mm: cut 420 cm (20.0 × spine); binding 383 cm (cover 36, 80 passes 40, wraps 288, hooks 18) + slack 19 + tails 16 + rounding 2 = cut 420 cm\nsewn  9.5 mm: cut 475 cm (22.6 × spine); binding 433 cm (cover 36, 80 passes 76, wraps 303, hooks 18) + slack 22 + tails 16 + rounding 4 = cut 475 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/woven-reconstructed.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "WOVEN STAB BINDING – 210 mm spine, 20 holes, 32 wraps\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–17.\n\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the tail edge, enter 1 again\nStep 2: uit 2\n-wrap around the spine, exit 2 again\nStep 3: in 3\n-wrap around the spine, enter 3 again\nStep 4: uit 4\n-wrap around the spine, exit 4 again\nStep 5: in 5\n-wrap around the spine, enter 5 again\nStep 6: uit 6\n-wrap around the spine, exit 6 again\nStep 7: in 7\n-wrap around the spine, enter 7 again\nStep 8: uit 8\n-wrap around the spine, exit 8 again\nStep 9: in 9\n-wrap around the spine, enter 9 again\nStep 10: uit 10\n-wrap around the spine, exit 10 again\nStep 11: in 11\n-wrap around the spine, enter 11 again\nStep 12: uit 12\n-wrap around the head edge, exit 12 again\nStep 13: in 13\n-wrap around the head edge, enter 13 again\nStep 14: uit 14\n-wrap around the head edge, exit 14 again\nStep 15: in 15\n-wrap around the head edge, enter 15 again\nStep 16: uit 16\n-wrap around the head edge, exit 16 again\n-wrap around the spine, exit 16 again\nStep 17: in 15\nStep 18: uit 14\nStep 19: in 13\nStep 20: uit 12\nStep 21: in 11\nStep 22: uit 10\nStep 23: in 9\nStep 24: uit 8\nStep 25: in 7\nStep 26: uit 6\nStep 27: in 5\nStep 28: uit 4\nStep 29: in 3\nStep 30: uit 2\nStep 31: in 1\n-wrap around the spine at an angle to the twist point halfway between holes 7 and 6, weaving through the spine wraps of 2, 3, 4, 5 and 6 (under, over, under, over, under), hold with thumb, on the other cover weaving through the spine wraps of 7, 8, 9, 10 and 11 (under, over, under, over, under) to 12\nStep 32: in 12\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 11, 10, 9, 8 and 7 (under, over, under, over, under), thread needle under the twist, point needle LEFT, on the other cover weaving through the spine wraps of 6, 5, 4, 3 and 2 (under, over, under, over, under) to 1\nStep 33: in 1\nStep 34: uit 17\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 2, 3, 4, 5 and 6 (over, under, over, under, over), thread needle under the twist, point needle RIGHT, on the other cover weaving through the spine wraps of 7, 8, 9, 10 and 11 (over, under, over, under, over) to 13\nStep 35: uit 13\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 11, 10, 9, 8 and 7 (over, under, over, under, over), thread needle under the twist, point needle LEFT, on the other cover weaving through the spine wraps of 6, 5, 4, 3 and 2 (over, under, over, under, over) to 17\nStep 36: uit 17\nStep 37: in 18\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 2, 3, 4, 5 and 6 (under, over, under, over, under), thread needle under the twist, point needle RIGHT, on the other cover weaving through the spine wraps of 7, 8, 9, 10 and 11 (under, over, under, over, under) to 14\nStep 38: in 14\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 11, 10, 9, 8 and 7 (under, over, under, over, under), thread needle under the twist, point needle LEFT, on the other cover weaving through the spine wraps of 6, 5, 4, 3 and 2 (under, over, under, over, under) to 18\nStep 39: in 18\nStep 40: uit 19\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 2, 3, 4, 5 and 6 (over, under, over, under, over), thread needle under the twist, point needle RIGHT, on the other cover weaving through the spine wraps of 7, 8, 9, 10 and 11 (over, under, over, under, over) to 15\nStep 41: uit 15\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 11, 10, 9, 8 and 7 (over, under, over, under, over), thread needle under the twist, point needle LEFT, on the other cover weaving through the spine wraps of 6, 5, 4, 3 and 2 (over, under, over, under, over) to 19\nStep 42: uit 19\nStep 43: in 20\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 2, 3, 4, 5 and 6 (under, over, under, over, under), thread needle under the twist and carry on, without wrapping it, on the other cover weaving through the spine wraps of 7, 8, 9, 10 and 11 (under, over, under, over, under) to 16\nStep 44: in 16\n-wrap around the spine at an angle to the twist point, weaving through the spine wraps of 11, 10, 9, 8 and 7 (under, over, under, over, under), thread needle under the twist and carry on, without wrapping it, on the other cover weaving through the spine wraps of 6, 5, 4, 3 and 2 (under, over, under, over, under) to 20\nStep 45: in 20\n-wrap around the spine, enter 20 again\n-wrap around the tail edge, enter 20 again\nStep 46: uit 19\n-wrap around the tail edge, exit 19 again\nStep 47: in 18\n-wrap around the tail edge, enter 18 again\nStep 48: uit 17\n-wrap around the tail edge, exit 17 again\nleg aan de voorkant de draad van 17 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–17)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/kraakteken-210.json",
+   "--size",
+   "210"
+  ],
+  "code": 0,
+  "stdout": "Checks for Kraakteken, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 18 holes, 19 lines, 6 wraps; tightest spacing 4.0 mm (holes 3–14); busiest hole 2 with 4 passes; holes 5.7–30.0 mm from the spine; 76.4 mm from the head, 76.4 mm from the tail\n  ! tightest spacing 4.0 mm between holes 3 and 14 (aim for at least 5)\n- thread: cut 170 cm (8.1 × spine) at 10 mm sewn thickness (assumed); 135 cm at 3 mm, 145 cm at 5 mm, 160 cm at 8 mm\n- thread breakdown: binding 145 cm (cover 22, 44 passes 44, wraps 79, hooks 0) + slack 7 + tails 16 + rounding 2 = cut 170 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/kraakteken-210.json",
+   "--size",
+   "210",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 135 cm (6.4 × spine); binding 110 cm (cover 22, 44 passes 13, wraps 75, hooks 0) + slack 6 + tails 16 + rounding 4 = cut 135 cm\nsewn    5 mm: cut 145 cm (6.9 × spine); binding 120 cm (cover 22, 44 passes 22, wraps 76, hooks 0) + slack 6 + tails 16 + rounding 3 = cut 145 cm\nsewn  9.5 mm: cut 170 cm (8.1 × spine); binding 142 cm (cover 22, 44 passes 42, wraps 79, hooks 0) + slack 7 + tails 16 + rounding 4 = cut 170 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/kraakteken-210.json",
+   "--size",
+   "210",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "KRAAKTEKEN STAB BINDING – 210 mm spine, 18 holes, 6 wraps\nModules: bolt and arrowhead = 1–8, circle and rails = 9–18.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–2.\n\n\n— bolt and arrowhead —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 7\nStep 8: uit 6\nStep 9: in 8\nStep 10: uit 6\nStep 11: in 5\n\n— circle and rails —\nStep 12: uit 9\nStep 13: in 10\nStep 14: uit 11\nStep 15: in 12\nStep 16: uit 13\n-wrap around the spine, exit 13 again\n-wrap around the tail edge, exit 13 again\nStep 17: in 12\nStep 18: uit 2\nStep 19: in 12\nStep 20: uit 11\n-wrap around the tail edge, exit 11 again\nStep 21: in 10\nStep 22: uit 9\nStep 23: in 5\nStep 24: uit 14\nStep 25: in 15\nStep 26: uit 16\nStep 27: in 17\nStep 28: uit 2\nStep 29: in 17\nStep 30: uit 16\nStep 31: in 15\nStep 32: uit 18\n-wrap around the spine, exit 18 again\n-wrap around the head edge, exit 18 again\nStep 33: in 15\nStep 34: uit 14\n-wrap around the head edge, exit 14 again\n\n— back to the knot —\nStep 35: in 5\nStep 36: uit 4\nStep 37: in 3\nStep 38: uit 2\nleg aan de voorkant de draad van 2 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–2)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/tortoise-99.json",
+   "--size",
+   "99"
+  ],
+  "code": 0,
+  "stdout": "Checks for Thirds - tortoise shell, 99 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 12 holes, 11 lines, 14 wraps; tightest spacing 7.1 mm (holes 1–2); busiest hole 1 with 5 passes; holes 5.0–10.0 mm from the spine; 5.0 mm from the head, 5.0 mm from the tail\n- thread: cut 85 cm (8.6 × spine) at 5 mm sewn thickness (assumed); 70 cm at 3 mm, 85 cm at 5 mm, 100 cm at 8 mm\n- thread breakdown: binding 61 cm (cover 20, 36 passes 18, wraps 23, hooks 0) + slack 3 + tails 16 + rounding 5 = cut 85 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/tortoise-99.json",
+   "--size",
+   "99",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 70 cm (7.1 × spine); binding 51 cm (cover 20, 36 passes 11, wraps 20, hooks 0) + slack 3 + tails 16 + rounding 0 = cut 70 cm\nsewn    5 mm: cut 85 cm (8.6 × spine); binding 61 cm (cover 20, 36 passes 18, wraps 23, hooks 0) + slack 3 + tails 16 + rounding 5 = cut 85 cm\nsewn  9.5 mm: cut 105 cm (10.6 × spine); binding 84 cm (cover 20, 36 passes 34, wraps 29, hooks 0) + slack 4 + tails 16 + rounding 1 = cut 105 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/tortoise-99.json",
+   "--size",
+   "99",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "THIRDS - TORTOISE SHELL STAB BINDING – 99 mm spine, 12 holes, 14 wraps\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–4.\n\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the head edge, enter 1 again\nStep 2: uit 2\n-wrap around the spine, exit 2 again\nStep 3: in 1\nStep 4: uit 3\n-wrap around the spine, exit 3 again\nStep 5: in 1\nStep 6: uit 4\nStep 7: in 5\nStep 8: uit 6\nStep 9: in 7\n-wrap around the spine, enter 7 again\nStep 10: uit 6\nStep 11: in 8\n-wrap around the spine, enter 8 again\nStep 12: uit 6\n-wrap around the spine, exit 6 again\n-wrap around the tail edge, exit 6 again\nStep 13: in 5\nStep 14: uit 9\n-wrap around the spine, exit 9 again\nStep 15: in 5\nStep 16: uit 10\n-wrap around the spine, exit 10 again\nStep 17: in 5\n-wrap around the spine, enter 5 again\nStep 18: uit 4\nStep 19: in 11\n-wrap around the spine, enter 11 again\nStep 20: uit 4\nStep 21: in 12\n-wrap around the spine, enter 12 again\nStep 22: uit 4\n-wrap around the spine, exit 4 again\nleg aan de voorkant de draad van 4 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–4)\n"
+ },
+ {
+  "args": [
+   "check",
+   "patronen/lotus-148.json",
+   "--size",
+   "148"
+  ],
+  "code": 0,
+  "stdout": "Checks for Lotus, 148 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 40 holes, 54 lines, 7 wraps; tightest spacing 7.1 mm (holes 38–39); busiest hole 1 with 7 passes; holes 8.0–23.0 mm from the spine; 4.8 mm from the head, 4.8 mm from the tail\n  ! busiest hole 1 has 7 passes (aim for at most 5)\n- thread: cut 185 cm (12.5 × spine) at 5 mm sewn thickness (assumed); 160 cm at 3 mm, 185 cm at 5 mm, 220 cm at 8 mm\n- thread breakdown: binding 157 cm (cover 84, 115 passes 58, wraps 15, hooks 0) + slack 8 + tails 16 + rounding 4 = cut 185 cm\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/lotus-148.json",
+   "--size",
+   "148",
+   "--block",
+   "3",
+   "5",
+   "9.5"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 160 cm (10.8 × spine); binding 133 cm (cover 84, 115 passes 34, wraps 14, hooks 0) + slack 7 + tails 16 + rounding 5 = cut 160 cm\nsewn    5 mm: cut 185 cm (12.5 × spine); binding 157 cm (cover 84, 115 passes 58, wraps 15, hooks 0) + slack 8 + tails 16 + rounding 4 = cut 185 cm\nsewn  9.5 mm: cut 240 cm (16.2 × spine); binding 212 cm (cover 84, 115 passes 109, wraps 18, hooks 0) + slack 11 + tails 16 + rounding 1 = cut 240 cm\n"
+ },
+ {
+  "args": [
+   "sequence",
+   "patronen/lotus-148.json",
+   "--size",
+   "148",
+   "--lang",
+   "nl"
+  ],
+  "code": 0,
+  "stdout": "LOTUS STAB BINDING – 148 mm spine, 40 holes, 7 wraps\nModules: flower 1 = 1–8, flower 2 = 9–16, flower 3 = 17–24, flower 4 = 25–32, flower 5 = 33–40. Elke module wordt op dezelfde manier genaaid en genummerd.\nDe knoop zit in gat 1; het afhechten vormt de lijn 1–8.\n\n\n— flower 1 —\nStep 1: in 1 (laat aan de voorkant een begindraad hangen, niet knopen)\n-wrap around the spine, enter 1 again\n-wrap around the head edge, enter 1 again\nStep 2: uit 2\nStep 3: in 3\nStep 4: uit 4\nStep 5: in 5\nStep 6: uit 6\nStep 7: in 7\nStep 8: uit 8\nStep 9: in 7\nStep 10: uit 6\nStep 11: in 1\nStep 12: uit 6\nStep 13: in 5\nStep 14: uit 4\nStep 15: in 1\nStep 16: uit 4\nStep 17: in 3\nStep 18: uit 2\nStep 19: in 1\n\n— flower 2 —\nStep 20: uit 9\nStep 21: in 10\nStep 22: uit 11\nStep 23: in 12\nStep 24: uit 13\nStep 25: in 14\nStep 26: uit 15\nStep 27: in 16\nStep 28: uit 9\nStep 29: in 16\nStep 30: uit 15\nStep 31: in 14\nStep 32: uit 9\nStep 33: in 14\nStep 34: uit 13\nStep 35: in 12\nStep 36: uit 9\nStep 37: in 12\nStep 38: uit 11\nStep 39: in 10\nStep 40: uit 9\n-wrap around the spine, exit 9 again\n\n— flower 3 —\nStep 41: in 17\nStep 42: uit 18\nStep 43: in 19\nStep 44: uit 20\nStep 45: in 21\nStep 46: uit 22\nStep 47: in 23\nStep 48: uit 24\nStep 49: in 17\nStep 50: uit 24\nStep 51: in 23\nStep 52: uit 22\nStep 53: in 17\nStep 54: uit 22\nStep 55: in 21\nStep 56: uit 20\nStep 57: in 17\nStep 58: uit 20\nStep 59: in 19\nStep 60: uit 18\nStep 61: in 17\n-wrap around the spine, enter 17 again\n\n— flower 4 —\nStep 62: uit 25\nStep 63: in 26\nStep 64: uit 27\nStep 65: in 28\nStep 66: uit 29\nStep 67: in 30\nStep 68: uit 31\nStep 69: in 32\nStep 70: uit 25\nStep 71: in 32\nStep 72: uit 31\nStep 73: in 30\nStep 74: uit 25\nStep 75: in 30\nStep 76: uit 29\nStep 77: in 28\nStep 78: uit 25\nStep 79: in 28\nStep 80: uit 27\nStep 81: in 26\nStep 82: uit 25\n-wrap around the spine, exit 25 again\n\n— flower 5 —\nStep 83: in 33\nStep 84: uit 34\nStep 85: in 35\nStep 86: uit 36\nStep 87: in 37\nStep 88: uit 38\nStep 89: in 39\nStep 90: uit 40\nStep 91: in 33\nStep 92: uit 40\nStep 93: in 39\nStep 94: uit 38\nStep 95: in 33\nStep 96: uit 38\nStep 97: in 37\nStep 98: uit 36\nStep 99: in 33\nStep 100: uit 36\nStep 101: in 35\nStep 102: uit 34\nStep 103: in 33\n-wrap around the spine, enter 33 again\n-wrap around the tail edge, enter 33 again\n\n— back along the stem —\nStep 104: uit 25\nStep 105: in 17\nStep 106: uit 9\nStep 107: in 1\nStep 108: uit 8\nleg aan de voorkant de draad van 8 naar 1 en knoop hem vast aan de begindraad (de knoop zit in gat 1; het afhechten vormt de lijn 1–8)\n"
+ },
+ {
+  "args": [
+   "thread",
+   "patronen/tortoise-99.json",
+   "--block",
+   "3",
+   "--cut",
+   "100",
+   "--left",
+   "45"
+  ],
+  "code": 0,
+  "stdout": "sewn    3 mm: cut 70 cm (7.1 × spine); binding 51 cm (cover 20, 36 passes 11, wraps 20, hooks 0) + slack 3 + tails 16 + rounding 0 = cut 70 cm\ncalibration: used 55 cm; implied slack -0.240 (current 0.05); predicted cut 70 cm\nindex line: cut 100 cm, 45 cm left, so about 55 cm used (5.6 × spine); formula predicted 70 cm at 3 mm sewn.\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/lotus-blossom_motif.json"
+  ],
+  "code": 0,
+  "stdout": "Motif lotus-blossom (draft): valid\n  - rule 2: hole 3 takes 8 passes (allowed by notes.passes)\n- size 50 x 25 mm; features: angled, twist, edge, shared\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Lotus blossom, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 37 holes, 56 lines, 17 wraps; tightest spacing 5.0 mm (holes 2–4); busiest hole 3 with 8 passes; holes 5.0–25.0 mm from the spine; 30.0 mm from the head, 30.0 mm from the tail\n  - passes: hole 3 takes 8 passes, allowed by notes.passes: Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm.\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/fret-hook_motif.json"
+  ],
+  "code": 0,
+  "stdout": "Motif fret-hook (draft): valid\n- size 20 x 25 mm; features: edge\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Fret hook, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 27 holes, 26 lines, 4 wraps; tightest spacing 5.0 mm (holes 3–11); busiest hole 1 with 4 passes; holes 5.0–25.0 mm from the spine; 70.0 mm from the head, 70.0 mm from the tail\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/lotus-flower_motif.json"
+  ],
+  "code": 1,
+  "stdout": "Motif lotus-flower (sewn): NOT valid\n  ! rule 1: holes off the 5 mm grid: [1, 2, 3, 4, 5, 6, 7, 8]\n  - rule 2: hole 1 takes 7 passes (allowed by notes.passes)\n- size 20 x 23 mm; features: edge\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Lotus flower, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 24 holes, 32 lines, 5 wraps; tightest spacing 7.1 mm (holes 2–4); busiest hole 1 with 7 passes; holes 8.0–23.0 mm from the spine; 65.0 mm from the head, 65.0 mm from the tail\n  - passes: hole 1 takes 7 passes, allowed by notes.passes: Centre hole 1 takes 7 passes (3 petal lines, 2 stem lines, stalk wrap); sewn and verified that way.\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/stars_motif.json"
+  ],
+  "code": 0,
+  "stdout": "Motif stars (draft): valid\n- size 37.5 x 35 mm; features: angled, twist, weave, edge, shared\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Stars, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 10 holes, 14 lines, 14 wraps; tightest spacing 12.5 mm (holes 1–6); busiest hole 3 with 5 passes; holes 12.5–35.0 mm from the spine; 48.8 mm from the head, 48.8 mm from the tail\n  - crossings without a hole: 15\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/tornado-funnel_motif.json"
+  ],
+  "code": 1,
+  "stdout": "Motif tornado-funnel (sewn): NOT valid\n  ! rule 1: holes off the 5 mm grid: [1, 2, 3, 4, 5, 6, 7, 8]\n  ! rule 7: 63 crossings without a hole have no weave entry\n- size 35 x 25 mm; features: angled, twist, edge\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Tornado funnel, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 24 holes, 23 lines, 34 wraps; tightest spacing 5.0 mm (holes 1–5); busiest hole 1 with 4 passes; holes 10.0–25.0 mm from the spine; 7.5 mm from the head, 7.5 mm from the tail\n  - crossings without a hole: 63; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (5, 6, ''), (1, 2, ''), (5, 25.0, 'w'), (2, 3, ''), (6, 7, ''), (2, 3, ''), (1, 25.0, 'w')]\n"
+ },
+ {
+  "args": [
+   "motif",
+   "motieven/tornado-zigzag_motif.json"
+  ],
+  "code": 1,
+  "stdout": "Motif tornado-zigzag (sewn): NOT valid\n  ! rule 1: holes off the 5 mm grid: [1, 2, 3, 4, 5, 6]\n  ! rule 7: 6 crossings without a hole have no weave entry\n- size 25 x 25 mm; features: angled, twist\n- 3 copies at pitch.preferred on a 210 mm spine:\n  Checks for Tornado zigzag, 210 mm spine:\n  - sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n  - geometry: 18 holes, 17 lines, 6 wraps; tightest spacing 5.0 mm (holes 3–6); busiest hole 1 with 3 passes; holes 15.0–25.0 mm from the spine; 12.5 mm from the head, 12.5 mm from the tail\n  - crossings without a hole: 6; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (4, 5, ''), (2, 3, ''), (5, 6, ''), (7, 8, ''), (10, 11, ''), (8, 9, ''), (11, 12, '')]\n"
+ }
+]
