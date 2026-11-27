@@ -4,7 +4,14 @@
 import { bouwBlokken, type Blok3D, type Vec3 } from "../drie-d/blokken";
 import type { Maten } from "../kern/maten";
 import type { MeetNa, Stap, Stuklijst } from "../kern/stappen";
-import type { Punt } from "../kern/uitslag";
+import type { Punt, Uitslagdeel } from "../kern/uitslag";
+import type { HStap } from "../kern/handleiding";
+import type { Snijregel } from "../kern/snijoverzicht";
+import type { Blok3D as KernBlok } from "../kern/ruimte";
+import type { Stuklijst as KernStuklijst } from "../kern/stuklijst";
+import type { TemplateResultaat } from "../kern/templates";
+import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
+import { vakdiagramSvg } from "./vakdiagram";
 import { pasIn, vanBlok3D, vlakkenSvg, vlakkenVanBlokken, type IsoBlok, type Vlak } from "./isometrie";
 import type { Kader } from "./labels";
 
@@ -353,3 +360,362 @@ export function titelPagina(naam: string, maten: Maten, lijst: Stuklijst, tk: Ha
 
 /** Alle punten van een pagina die tekst bevatten, voor de controle "geen tekst buiten de pagina". */
 export type { Punt };
+
+// ---------- H20 (plan 0.5, Y12): één generator voor alle templates ----------
+
+const ACCENT = "#d9a441"; // HL4: nieuwe delen
+const GRIJS = "#c9c6be"; // HL4: eerdere delen
+const LINNEN_STROOK = "#3b4f7a";
+
+/** HL2, HL5: papier van een vlak in de handleiding (naam, kleur, P-codes van de uitslag). */
+export interface VlakInfo {
+  naam: string;
+  papier: string | null;
+  kleur: string | null;
+  methode: string | null;
+  /** HL5: de P-codes van de uitslag (P1, P2 …) en het eerste deel als detail. */
+  codes: string[];
+  detail?: Uitslagdeel;
+}
+
+/** HL2: papier per paletrol, linnen (rol of vel). */
+export interface PapierInfo {
+  naam: string;
+  kleur: string;
+  linnen: boolean;
+  oppervlak: number;
+  vellen: string;
+  vlakken: string[];
+}
+
+/** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
+export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string): string {
+  const eigen = `deel.${template}.${code}`;
+  const tekstEigen = tk.t(eigen);
+  return tekstEigen === eigen ? tk.t(`deel.${code}`) : tekstEigen;
+}
+
+/** HL4: isometrisch aanzicht van de blokken; nieuw in de accentkleur, de rest grijs, een vlak in zijn kleur. */
+function werkstuk(blokken: KernBlok[], kleur: (b: KernBlok) => string, kader: Kader): string {
+  if (blokken.length === 0) return "";
+  const iso = blokken.map((b) => vanBlok3D(b, kleur(b)));
+  const vlakken = vlakkenVanBlokken(iso);
+  return vlakkenSvg(vlakken, pasIn(vlakken, kader, 4));
+}
+
+/** HL5: een uitslag (detail van een bekleedstap) geschaald in een kader. */
+function uitslagDetail(u: Uitslagdeel, x: number, y: number, b: number, h: number): string {
+  const s = Math.min(b / u.breedte, h / u.hoogte);
+  const pad = (p: { x: number; y: number }[]) => p.map((q, i) => `${i === 0 ? "M" : "L"}${n3(x + q.x * s)} ${n3(y + q.y * s)}`).join(" ") + " Z";
+  const lijn = (l: { van: { x: number; y: number }; naar: { x: number; y: number } }) =>
+    `M${n3(x + l.van.x * s)} ${n3(y + l.van.y * s)} L${n3(x + l.naar.x * s)} ${n3(y + l.naar.y * s)}`;
+  return [
+    `<path d="${pad(u.contour)}" fill="#f3efe6" stroke="#1d4e89" stroke-width="0.35" data-detail="uitslag"/>`,
+    ...u.vouwlijnen.map((l) => `<path d="${lijn(l)}" stroke="#8a8a8a" stroke-width="0.2" stroke-dasharray="1.5 1"/>`),
+    ...u.hulpvouwen.map((l) => `<path d="${lijn(l)}" stroke="#b5b5b5" stroke-width="0.15" stroke-dasharray="0.6 0.8"/>`),
+    ...(u.sneden ?? []).map((l) => `<path d="${lijn(l)}" stroke="#1d4e89" stroke-width="0.3"/>`),
+  ].join("\n");
+}
+
+/** HL3: snijoverzicht grijsbord: elk uniek formaat één keer op dezelfde schaal, code en maat in het deel, × n ernaast. */
+export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string): string {
+  const g = tk.g;
+  const uit: string[] = [];
+  const kop = tk.t("snijoverzicht.kop");
+  uit.push(tekst(MARGE, 18, kop, 7, 'font-weight="bold"'));
+  uit.push(tekst(MARGE, 25, tk.t("snijoverzicht.uitleg"), 3, 'fill="#444"'));
+  // tekening links (x 10 … 180), tabel rechts (x 186 … 287); één schaal voor alle delen (rijen van links naar rechts)
+  const vak = { x: MARGE, y: 32, b: 158, h: PAGINA.h - 32 - 14 };
+  const ruimte = 14; // plaats voor "× n" en tussenruimte
+  const leg = (s: number) => {
+    const plek: { x: number; y: number }[] = [];
+    let x = 0;
+    let y = 0;
+    let rij = 0;
+    for (const r of regels) {
+      const b = r.lengte * s;
+      const h = r.breedte * s;
+      if (x > 0 && x + b > vak.b) {
+        x = 0;
+        y += rij + 4;
+        rij = 0;
+      }
+      plek.push({ x, y });
+      x += b + ruimte;
+      rij = Math.max(rij, h);
+    }
+    return { plek, hoogte: y + rij };
+  };
+  let s = Math.min(1, vak.b / Math.max(1, ...regels.map((r) => r.lengte)));
+  for (let i = 0; i < 60 && leg(s).hoogte > vak.h; i++) s *= 0.92;
+  const { plek } = leg(s);
+  regels.forEach((r, i) => {
+    const p = plek[i]!;
+    const x = vak.x + p.x;
+    const y = vak.y + p.y;
+    const b = r.lengte * s;
+    const h = r.breedte * s;
+    const deel = r.codes.join(", ");
+    if (r.vorm) {
+      // HL3: een polygoon toont zijn vorm (x langs de lengte; staat hij op zijn kant, dan gedraaid)
+      const lang = Math.max(...r.vorm.map((q) => q[0])) >= Math.max(...r.vorm.map((q) => q[1]));
+      const punten = r.vorm
+        .map(([u, v]) => (lang ? [u, v] : [v, u]) as [number, number])
+        .map(([u, v]) => `${n3(x + u * s)},${n3(y + v * s)}`)
+        .join(" ");
+      uit.push(`<polygon points="${punten}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
+    } else {
+      uit.push(`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(b)}" height="${n3(h)}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
+    }
+    const label = `${g(r.lengte)} × ${g(r.breedte)}`;
+    const grootte = Math.max(1.4, Math.min(3, h / 3.2, b / Math.max(6, Math.max(deel.length, label.length) * 0.62)));
+    uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, 'text-anchor="middle" font-weight="bold"'));
+    uit.push(tekst(x + b / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, 'text-anchor="middle"'));
+    if (r.aantal > 1) uit.push(tekst(x + b + 1.5, y + Math.min(h, 8) / 2 + 2.5, `× ${r.aantal}`, 5, 'font-weight="bold"'));
+  });
+  // HL3: tabel code, naam, maat, aantal, dikte, looprichting
+  const tx = 186;
+  let y = 36;
+  const kol = [0, 20, 58, 80, 89, 97];
+  const koppen = ["code", "naam", "maat", "aantal", "dikte", "loop"].map((k) => tk.t(`snijoverzicht.${k}`));
+  koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
+  y += 4;
+  for (const r of regels) {
+    const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c)))].join(" / ");
+    const naamRegels = breek(namen, kol[2]! - kol[1]! - 1, 2.2);
+    const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–"];
+    cellen.forEach((c, i) => {
+      if (c) uit.push(tekst(tx + kol[i]!, y, c, 2.2));
+    });
+    naamRegels.forEach((n, i) => uit.push(tekst(tx + kol[1]!, y + i * 2.8, n, 2.2)));
+    y += Math.max(1, naamRegels.length) * 2.8 + 1.4;
+  }
+  uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
+  return pagina(uit, `${naam} – ${kop}`);
+}
+
+/** HL2: voorblad: isometrie dicht en open, buitenmaat, stuklijst karton, papier per paletrol, linnen, overige materialen. */
+export function voorbladTemplate(
+  naam: string,
+  r: TemplateResultaat,
+  blokken: { dicht: KernBlok[]; open: KernBlok[] },
+  tk: HandleidingTeksten,
+  voet: string,
+  stuklijst: KernStuklijst,
+  papier: PapierInfo[],
+): string {
+  const g = tk.g;
+  const uit: string[] = [];
+  uit.push(tekst(MARGE, 22, naam, 9, 'font-weight="bold"'));
+  uit.push(tekst(MARGE, 30, tk.t(`template.${r.template}`), 4, 'fill="#444"'));
+  const m = r.buitenmaat;
+  uit.push(tekst(MARGE, 38, `${tk.t("resultaat.buitenmaat")}: ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} mm`, 3.2));
+  let y = 48;
+  uit.push(tekst(MARGE, y, tk.t("handleiding.karton"), 3.6, 'font-weight="bold"'));
+  y += 5;
+  const regels = [...stuklijst.karton, ...stuklijst.vrij].filter((d) => d.aantal > 0);
+  const grootte = regels.length > 22 ? 2.2 : 2.6;
+  for (const d of regels) {
+    const vorm = d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
+    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
+    if (d.eigenMaat && d.parameter) {
+      // H14, E4: icoon van de uitzondering en de parametrische maat
+      uit.push(tekst(MARGE - 4, y, "◆", grootte, `fill="${ACCENT}"`));
+      uit.push(tekst(MARGE + 95, y, tk.t("stuklijst.parameter", { maat: `${g(d.parameter.lengte)} × ${g(d.parameter.breedte)}` }), grootte * 0.85, 'fill="#888"'));
+    }
+    y += grootte * 1.4;
+  }
+  if (papier.length) {
+    y += 2;
+    uit.push(tekst(MARGE, y, tk.t("stuklijst.papier"), 3.6, 'font-weight="bold"'));
+    y += 5;
+    for (const p of papier) {
+      uit.push(`<circle cx="${MARGE + 1.2}" cy="${n3(y - 1)}" r="1.2" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      uit.push(tekst(MARGE + 4, y, `${p.naam}${p.linnen ? ` (${tk.t("papier.soortLinnen")})` : ""}`, 2.6, 'font-weight="bold"'));
+      uit.push(tekst(MARGE + 52, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.6));
+      uit.push(tekst(MARGE + 76, y, p.vellen, 2.6));
+      y += 3.6;
+    }
+  }
+  // HL2: overige materialen (pennen, lint, lusjes)
+  const overig: string[] = [];
+  if (r.sluiting) {
+    const s = r.sluiting;
+    overig.push(`${tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) })} (${s.posities.length}×)`);
+  }
+  // LT5, M5: band en lint
+  if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);
+  for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
+  if (overig.length) {
+    y += 2;
+    uit.push(tekst(MARGE, y, tk.t("handleiding.overig"), 3.6, 'font-weight="bold"'));
+    y += 5;
+    for (const o of overig) {
+      const a = alinea(MARGE, y, o, 125, 2.6);
+      uit.push(a.svg);
+      y = a.y + 0.6;
+    }
+  }
+  // HL2: isometrie dicht en open
+  const kleur = (b: KernBlok) => (b.groep === "deksel" ? "#d8d3c8" : GRIJS);
+  uit.push(tekst(150, 30, tk.t("handleiding.dicht"), 3, 'fill="#555"'));
+  uit.push(werkstuk(blokken.dicht, kleur, { x: 150, y: 32, b: 135, h: 75 }));
+  uit.push(tekst(150, 115, tk.t("handleiding.open"), 3, 'fill="#555"'));
+  uit.push(werkstuk(blokken.open, kleur, { x: 150, y: 117, b: 135, h: 78 }));
+  uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
+  return pagina(uit, naam);
+}
+
+export interface StapInhoud {
+  stap: HStap;
+  r: TemplateResultaat;
+  /** HL4: de blokken in de stand van de stap (open of dicht), met de stroken van de scharnieren. */
+  blokken: KernBlok[];
+  stuklijst: KernStuklijst;
+  vlak?: VlakInfo;
+  /** HL6: tekst per scharnier (naam, stripmaat, plaats). */
+  scharnieren: string[];
+  /** HL8: verschillen per herhaling (bijv. Hk per lade). */
+  verschillen?: string[];
+}
+
+/** Stap "Karton snijden": elk deel één keer, plat op tafel in rijen (x langs de lengte, z naar achteren). */
+function losseDelen(stuklijst: KernStuklijst): KernBlok[] {
+  const delen = [...stuklijst.karton, ...stuklijst.vrij].filter((d) => d.aantal > 0).sort((a, b) => b.lengte * b.breedte - a.lengte * a.breedte);
+  const totaal = delen.reduce((s, d) => s + d.lengte * d.breedte, 0);
+  const rijBreedte = Math.max(Math.sqrt(totaal) * 1.6, ...delen.map((d) => d.lengte));
+  const uit: KernBlok[] = [];
+  let x = 0;
+  let z = 0;
+  let rij = 0;
+  delen.forEach((d, i) => {
+    if (x > 0 && x + d.lengte > rijBreedte) {
+      x = 0;
+      z += rij + 15;
+      rij = 0;
+    }
+    const id = `los${i}`;
+    if (d.vorm) {
+      const punten = d.vorm.map(([u, v]) => [x + u, z + v] as [number, number]);
+      uit.push({ id, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, d.dikte, z + d.breedte], prisma: { as: 1, punten } });
+    } else uit.push({ id, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, d.dikte, z + d.breedte] });
+    x += d.lengte + 15;
+    rij = Math.max(rij, d.breedte);
+  });
+  return uit;
+}
+
+/** HL4–HL8: een bouw-, bekleed-, scharnier-, sluiting- of lusjestap met een eigen tekening van het werkstuk. */
+export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: string): string {
+  const { stap, r } = x;
+  const g = tk.g;
+  const uit: string[] = [];
+  const kop = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}${stap.herhaling ? ` (× ${stap.herhaling})` : ""}`;
+  uit.push(tekst(MARGE, 20, kop, 6.5, 'font-weight="bold"'));
+  const a = alinea(MARGE, 29, tk.t(`tstap.${stap.id}.uitleg`), 128, 3.2);
+  uit.push(a.svg);
+  let y = a.y + 3;
+  const regel = (inhoud: string, grootte = 2.8, extra = "") => {
+    const b = alinea(MARGE, y, inhoud, 128, grootte, extra);
+    uit.push(b.svg);
+    y = b.y + 0.8;
+  };
+  // de kartondelen die in deze stap gebouwd worden (of samenkomen); bij "Karton snijden" alle delen
+  const toon = stap.soort === "bouw" || stap.soort === "schotten" || stap.soort === "karton" || stap.bouw.length > 0;
+  const codes = toon ? (stap.bouw.length ? stap.bouw : stap.codes) : [];
+  for (const d of x.stuklijst.karton.filter((d) => codes.includes(d.code) && d.aantal > 0)) {
+    regel(`${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${d.meetNa ? " ⟲" : ""}`);
+  }
+  // HL5: het vlak met zijn papier, de P-codes van de uitslag en de volgorde
+  if (x.vlak) {
+    y += 1;
+    if (x.vlak.kleur) uit.push(`<circle cx="${MARGE + 1.4}" cy="${n3(y - 1.1)}" r="1.4" fill="${x.vlak.kleur}" stroke="#555" stroke-width="0.15"/>`);
+    const b = alinea(
+      MARGE + 4.5,
+      y,
+      tk.t("handleiding.vlakUitslag", { vlak: x.vlak.naam, papier: x.vlak.papier ?? "–", methode: x.vlak.methode ?? "", codes: x.vlak.codes.join(", ") || "–" }),
+      124,
+      3,
+      'font-weight="bold"',
+    );
+    uit.push(b.svg);
+    y = b.y + 0.6;
+    regel(tk.t("handleiding.volgorde"), 2.6, 'fill="#444"');
+  }
+  // HL6: elk scharnier met stripmaat en plaats
+  if (x.scharnieren.length) {
+    y += 1;
+    regel(tk.t("handleiding.scharnieren"), 3, 'font-weight="bold"');
+    for (const s of x.scharnieren) regel(s, 2.6);
+  }
+  // HL7: sluiting (S3 of de versleepte plaats, SG7) en lusje (LT4)
+  if (stap.sluiting && r.sluiting) {
+    const s = r.sluiting;
+    const teksten = [
+      tk.t("sluiting.regel", { n: String(s.posities.length), pen: s.penAan, lus: s.lusOp, vrij: g(s.vrijeLengte) }),
+      tk.t("tstap.sluiting.plaats", { posities: s.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }),
+      tk.t("tstap.sluiting.lus", { afstand: g(s.lus.afstandSneden), snede: g(s.lus.snedeLengte), hoogte: g(s.lus.hoogte) }),
+      tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) }),
+      tk.t("tstap.sluiting.s8"),
+    ];
+    for (const t of teksten) regel(t, 2.7);
+    regel(`⟲ ${tk.t("tstap.sluiting.meetNa")}`, 2.7, `fill="${MEETNA}"`);
+  }
+  if (stap.lusjes) {
+    const l = r.band?.find((b) => b.code === "lusje");
+    if (l) regel(`${tk.t("band.lusje")}: ${l.aantal}× ${g(l.lengte)} × ${g(l.breedte)}`, 2.7);
+  }
+  if (stap.meetNa) regel(`⟲ ${tk.t("tstap.ladePassen.meetNa")}`, 2.8, `fill="${MEETNA}"`);
+  // HL8: de verschillen per herhaling
+  for (const v of x.verschillen ?? []) regel(v, 2.6);
+  // X11, H17.5, H19.4: bakken per laag en de deellijn als maten van de eindpunten
+  for (const v of extraRegels(stap, r, tk)) regel(v, 3);
+
+  // HL5: detail: de uitslag van het vlak (vouwen, inkepingen en hoeken)
+  if (x.vlak?.detail && y < 148) {
+    const d = x.vlak.detail;
+    uit.push(tekst(MARGE, 152, `a. ${tk.t("handleiding.detailUitslag")} ${x.vlak.codes[0] ?? ""}`, 2.8, 'font-weight="bold"'));
+    uit.push(uitslagDetail(d, MARGE, 155, 128, PAGINA.h - 155 - 12));
+  }
+  // HL4: het werkstuk in de toestand van deze stap
+  const nieuw = new Set(stap.nieuw);
+  const vlakBlokken = new Set(stap.vlak ? (r.bekleding.find((v) => v.id === stap.vlak)?.blokken.map((z) => z.id) ?? []) : []);
+  const kleur = (b: KernBlok) => (b.groep === "linnenstrook" ? LINNEN_STROOK : nieuw.has(b.id) ? ACCENT : vlakBlokken.has(b.id) && x.vlak?.kleur ? x.vlak.kleur : GRIJS);
+  const segment = stap.segment ? r.segmenten[stap.segment] : undefined;
+  if (segment && stap.soort === "schotten") {
+    // H12.7: vakdiagram met de netto vakmaten (naast een kleine tekening van de bak met de schotten)
+    const svg = vakdiagramSvg(segment.maten, segment.netto, { breedte: 135, hoogte: 110, getal: g });
+    uit.push(tekst(150, 36, tk.t("tstap.schottenPlaatsen.diagram", { n: String(vakRechthoeken(segment.maten).length) }), 3, 'font-weight="bold"'));
+    uit.push(`<g transform="translate(150 40)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
+    uit.push(werkstuk(x.blokken, kleur, { x: 160, y: 152, b: 120, h: 45 }));
+  } else if (stap.soort === "karton") {
+    // zoals stap 1 van de kraagdoos: de delen liggen los, plat naast elkaar
+    uit.push(werkstuk(losseDelen(x.stuklijst), () => ACCENT, { x: 148, y: 28, b: 140, h: 165 }));
+  } else uit.push(werkstuk(x.blokken, kleur, { x: 148, y: 28, b: 140, h: 165 }));
+  uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
+  return pagina(uit, kop);
+}
+
+/**
+ * X11 (plan 0.4): extra regels in een stap. H17.5: bakken verlijmen per laag, onder naar boven, met de helft
+ * en de hoogte van de onderkant. H19.4: de deellijn met de maten van beide eindpunten ("a 14 – b 100"), de
+ * hoek klein erbij ter controle.
+ */
+export function extraRegels(stap: { id: string }, r: TemplateResultaat, tk: HandleidingTeksten): string[] {
+  const g = tk.g;
+  const a = r.afgeleid;
+  const hoek = (h: number | undefined) => (h === undefined ? "" : ` (${tk.t("handleiding.hoek", { hoek: g(Math.round(h * 10) / 10) })})`);
+  if (stap.id === "bakkenVerlijmen" && r.lagen) {
+    return r.lagen.map((l) => tk.t("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(Math.round(l.y0 * 10) / 10) }));
+  }
+  if (stap.id === "kubusBouwen" && a.a !== undefined && a.b !== undefined) {
+    return [tk.t("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }) + hoek(a.hoek)];
+  }
+  if (stap.id === "deurenBouwen" && a.S !== undefined) {
+    return [tk.t("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` })];
+  }
+  if (stap.id === "helftBouwen" && r.template === "bakkentoren") {
+    return [tk.t("handleiding.diagonaal")];
+  }
+  return [];
+}

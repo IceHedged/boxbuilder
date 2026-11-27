@@ -9,7 +9,18 @@ import { bouwStappen, maakStuklijst } from "../kern/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
-import { stapPagina, titelPagina, type HandleidingTeksten, type Kleuren } from "../teken/handleiding";
+import { snijoverzichtPagina, stapPagina, stapPaginaH20, titelPagina, voorbladTemplate, type HandleidingTeksten, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
+import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
+import { berekenPapier } from "../kern/bekleding/papier";
+import { blokkenVanStap, handleidingBlokken, handleidingStappen } from "../kern/handleiding";
+import { grijsbordPerDikte } from "../kern/kartonindeling";
+import { standaardInstellingen } from "../kern/ontwerp";
+import { blokkenInStand } from "../kern/ruimte";
+import type { LinnenScharnier } from "../kern/scharnieren";
+import { snijoverzicht } from "../kern/snijoverzicht";
+import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
+import type { TemplateResultaat } from "../kern/templates";
+import { maakBakkentorenHandleiding } from "./bakkentoren";
 
 /** P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide. */
 export interface Exportkeuze {
@@ -161,4 +172,171 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
     });
   }
   return { inhoud, print, pastNiet };
+}
+
+
+// ---------- H20 (plan 0.5, Y12): één generator voor alle templates ----------
+
+const KARTON_VEL = "#b9b6ae";
+
+/**
+ * Hoofdstuk 9, H14 E6: aftekentekening van het grijsbord (per dikte eigen vellen) en de print 1:1 daarvan (P7).
+ * Gedeeld door de generator (H20) en de handleiding van de bakkentoren (HL1, ongewijzigd).
+ */
+export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number): { inhoud: Pagina[]; print: Pagina[] } {
+  const inhoud: Pagina[] = [];
+  const print: Pagina[] = [];
+  const reeksen = grijsbordPerDikte(stuklijst);
+  const vellen = reeksen.flatMap((reeks) => reeks.aftekeningen.map((a) => ({ a, dikte: reeks.dikte })));
+  vellen.forEach(({ a, dikte }, i) => {
+    const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
+    const titel = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
+    if (keuze.aftekening) {
+      inhoud.push({
+        titel,
+        maak: () =>
+          tekenAftekening(
+            a,
+            {
+              titel,
+              vanafLinks: tk.t("afteken.vanafLinks"),
+              vanafBoven: tk.t("afteken.vanafBoven"),
+              controleblok: tk.t("afteken.controleblok"),
+              details: tk.t("afteken.details"),
+              recht: tk.t("afteken.recht"),
+              schuin: tk.t("afteken.schuin"),
+              inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
+              gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
+              inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
+              legenda: [
+                [tk.t("afteken.snij"), "snij"],
+                [tk.t("laag.karton"), "papier"],
+              ],
+              getal: tk.g,
+              deelnaam: (label) => label,
+              kompact: true,
+            },
+            KARTON_VEL,
+          ),
+      });
+    }
+    if (keuze.print) {
+      // P2, P5, P7: tegels met inhoud, na de aftekentekeningen
+      const ind = verdeelInTegels(a.vel);
+      const tegels = tegelsMetInhoud(ind, inhoudVan(a));
+      const codes = new Set(tegels.map((x) => x.code));
+      const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
+      print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
+      for (const tegel of tegels) {
+        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes) });
+      }
+    }
+  });
+  return { inhoud, print };
+}
+
+/** HL6: tekst van een linnen scharnier in de handleiding: naam, stripmaat en plaats. */
+function scharnierRegel(s: LinnenScharnier, tk: HandleidingTeksten): string {
+  const naam = `${tk.t(s.zijde === "buiten" ? "scharnier.buiten" : "scharnier.binnen")} ${s.platen[0]}–${s.platen[1]}`;
+  if (s.strook) return `${naam} · ${tk.t("scharnier.binnenlinnen")} ${s.strook} ${tk.g(s.breedte)} × ${tk.g(s.lengte)}`;
+  return s.apart ? `${naam} · ${tk.t("scharnier.linnen")} ${tk.g(s.breedte)} × ${tk.g(s.lengte)}` : `${naam} · ${tk.t("scharnier.inKast")}`;
+}
+
+/**
+ * H20 (HL1–HL10): handleiding van een template uit de stappenbibliotheek. Volgorde (HL10): voorblad → snijoverzicht →
+ * bouw- en bekleedstappen → aftekentekeningen grijsbord → papier → linnen → print 1:1.
+ */
+export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
+  const tk = teksten(taal);
+  const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
+  // H14, F1: één effectieve stuklijst voor voorblad, snijoverzicht, stappen en grijsbordindeling
+  const stuklijst = effectieveStuklijst(ontwerp, r);
+  const papier = berekenPapier(ontwerp, r);
+  const vlakken = alleVlakken(ontwerp, r);
+  const papierVan = toewijzing(ontwerp, vlakken);
+  const stappen = handleidingStappen(ontwerp, r);
+  const inhoud: Pagina[] = [];
+
+  // HL2: voorblad met papier per paletrol (linnen als rol of vel)
+  const papierLijst: PapierInfo[] = papier
+    .filter((x) => x.keuzes.length > 0)
+    .map((x) => ({
+      naam: x.papier.naam,
+      kleur: x.papier.kleur,
+      linnen: x.papier.soort === "linnen",
+      oppervlak: Math.ceil(x.keuzes.reduce((s, k) => s + k.optie.delen.reduce((a, d) => a + d.b * d.h, 0), 0) / 100),
+      vellen: x.rol
+        ? tk.t("stuklijst.rol", { b: tk.g(x.rol.breedte), cm: tk.g(x.rol.lengteCm) })
+        : x.status === "geen-maat"
+          ? x.minimaleVelmaat
+            ? tk.t("stuklijst.minVel", { b: tk.g(x.minimaleVelmaat.breedte), h: tk.g(x.minimaleVelmaat.hoogte) })
+            : ""
+          : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
+      vlakken: x.vlakken.map((v) => laagNaam(tk, v.vlak)),
+    }));
+  const dicht = handleidingBlokken(r);
+  const open = blokkenVanStap(r, { open: true });
+  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst) });
+  // HL3: snijoverzicht grijsbord (pagina 2)
+  const snij = snijoverzicht(stuklijst);
+  inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet) });
+
+  // HL4–HL8: elke stap met een eigen tekening
+  const scharnieren = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
+  for (const stap of stappen) {
+    let vlak: VlakInfo | undefined;
+    if (stap.vlak) {
+      const soort = ontwerp.papiersoorten?.find((p) => p.id === papierVan[stap.vlak!]);
+      const k = papier.flatMap((x) => x.keuzes).find((x) => x.laag === stap.vlak);
+      vlak = {
+        naam: laagNaam(tk, stap.vlak),
+        papier: soort?.naam ?? null,
+        kleur: soort?.kleur ?? null,
+        methode: k ? tk.t(`methode.${k.optie.methode}`) : null,
+        codes: (k?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x),
+        ...(k?.optie.delen[0]?.uitslag ? { detail: k.optie.delen[0].uitslag } : {}),
+      };
+    }
+    const stroken = stap.scharnieren.flatMap((id) => scharnieren.get(id)?.stroken ?? []).map((b) => ({ ...b, groep: "linnenstrook" }));
+    const zichtbaar = new Set(stap.zichtbaar);
+    const blokken = [...blokkenVanStap(r, stap).filter((b) => zichtbaar.has(b.id)), ...(stap.open ? blokkenInStand(stroken, r.scharnieren ?? [], 1) : stroken)];
+    // HL8: de verschillen per lade (Hk van O5 en D2)
+    const verschillen =
+      stap.herhaling && stap.id === "ladeBouwen"
+        ? Object.keys(r.segmenten)
+            .filter((id) => /^lade\d+$/.test(id))
+            .map((id) => `${id.replace("lade", tk.t("drie-d.lade") + " ")}: ${tk.g(r.segmenten[id]!.netto.lengte)} × ${tk.g(r.segmenten[id]!.netto.breedte)}`)
+        : undefined;
+    const regels = stap.scharnieren.map((id) => scharnieren.get(id)).filter((s): s is LinnenScharnier => s !== undefined).map((s) => scharnierRegel(s, tk));
+    const titel = `${stap.nummer}. ${tk.t(`tstap.${stap.id}.kop`)}`;
+    inhoud.push({
+      titel,
+      maak: (voet) => stapPaginaH20({ stap, r, blokken, stuklijst, ...(vlak ? { vlak } : {}), scharnieren: regels, ...(verschillen?.length ? { verschillen } : {}) }, tk, voet),
+    });
+  }
+
+  // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
+  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t);
+  inhoud.push(...grijs.inhoud);
+  const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
+  const papierDeel = papierPaginas(gesorteerd, tk, keuze);
+  inhoud.push(...papierDeel.inhoud, ...grijs.print, ...papierDeel.print);
+  const totaal = inhoud.length;
+  return {
+    paginas: inhoud.map((p, i) => ({
+      titel: p.titel,
+      svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
+      ...(p.formaat ? { formaat: p.formaat } : {}),
+    })),
+    pastNiet: papierDeel.pastNiet,
+  };
+}
+
+/**
+ * H20, HL1: één ingang voor de handleiding van elk ontwerp. De kraagdoos heeft zijn eigen stappen (de norm); de
+ * bakkentoren behoudt zijn PDF van 0.4; alle andere templates gebruiken de generator van H20.
+ */
+export function maakHandleidingVan(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
+  if (ontwerp.template === "bakkentoren") return maakBakkentorenHandleiding(ontwerp, r, taal, keuze);
+  return maakTemplateHandleiding(ontwerp, r, taal, keuze);
 }

@@ -1,0 +1,41 @@
+// H20, HL3 (plan 0.5, Y12): snijoverzicht grijsbord. Elk uniek formaat één keer; delen met dezelfde maat en dikte
+// (ook uit verschillende bouwstenen) zijn één regel (Q2). Polygonen houden hun vorm. Geen DOM.
+import type { Punt2 } from "./bouwstenen/karton";
+import type { Stuklijst } from "./stuklijst";
+
+export interface Snijregel {
+  /** Codes van de delen met dit formaat, in de volgorde van de stuklijst (bijv. LV, LF). */
+  codes: string[];
+  /** Lengte ≥ breedte (de maat staat zo in de tabel). */
+  lengte: number;
+  breedte: number;
+  dikte: number;
+  /** Totaal aantal (alle codes samen). */
+  aantal: number;
+  /** H19.1: polygoon (in de assen van de plaat). */
+  vorm?: Punt2[];
+  /** Looprichting van het karton; null = geen voorkeur (de stuklijst kent er geen). */
+  looprichting: "lengte" | "breedte" | null;
+}
+
+const sleutelVorm = (v?: Punt2[]) => (v ? v.map(([x, y]) => `${x},${y}`).join(";") : "");
+
+export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
+  const regels = new Map<string, Snijregel>();
+  for (const d of [...stuklijst.karton, ...stuklijst.vrij]) {
+    if (d.aantal <= 0 || d.doorgestreept) continue;
+    const lengte = Math.max(d.lengte, d.breedte);
+    const breedte = Math.min(d.lengte, d.breedte);
+    // HL3, Q2: zelfde maat en dikte = één regel; een polygoon alleen met dezelfde vorm
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}`;
+    const r = regels.get(sleutel);
+    if (r) {
+      if (!r.codes.includes(d.label)) r.codes.push(d.label);
+      r.aantal += d.aantal;
+    } else {
+      regels.set(sleutel, { codes: [d.label], lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), looprichting: null });
+    }
+  }
+  // grootste eerst (zo legt de tekening ze ook neer)
+  return [...regels.values()].sort((a, b) => b.lengte * b.breedte - a.lengte * a.breedte || b.lengte - a.lengte);
+}

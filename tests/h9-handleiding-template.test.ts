@@ -7,7 +7,7 @@ import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
 import { templateStappen } from "../src/kern/templates/stappen";
 import { maakPdf } from "../src/pdf/pdf";
-import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 

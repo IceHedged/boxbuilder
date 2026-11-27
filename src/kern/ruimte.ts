@@ -163,3 +163,44 @@ export function scharnierHoeken(scharnieren: Scharnier[], open: number): Record<
   }
   return uit;
 }
+
+/** Draait punt p om de as (punt q, eenheidsrichting a) over hoek h (rechterhand, Rodrigues). */
+function draaiPunt(p: Vec3, q: Vec3, a: Vec3, h: number): Vec3 {
+  const v: Vec3 = [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+  const c = Math.cos(h);
+  const s = Math.sin(h);
+  const d = a[0] * v[0] + a[1] * v[1] + a[2] * v[2];
+  const x: Vec3 = [a[1] * v[2] - a[2] * v[1], a[2] * v[0] - a[0] * v[2], a[0] * v[1] - a[1] * v[0]];
+  return [0, 1, 2].map((i) => q[i]! + v[i]! * c + x[i]! * s + a[i]! * d * (1 - c)) as Vec3;
+}
+
+/**
+ * H20, HL4: de blokken in een stand van de schuif "open – dicht" (0 = dicht, 1 = open), voor de tekeningen van de
+ * handleiding (chitsu: de platen plat op het linnen). Elk blok draait met de keten van zijn scharnieren (eerst het
+ * eigen scharnier, dan de ouders). Het resultaat is de omvattende doos; bij hoeken van 90° is die exact.
+ * Een prisma dat draait, wordt een doos.
+ */
+export function blokkenInStand(blokken: Blok3D[], scharnieren: Scharnier[], open: number): Blok3D[] {
+  if (open === 0 || scharnieren.length === 0) return blokken;
+  const hoeken = scharnierHoeken(scharnieren, open);
+  const perId = new Map(scharnieren.map((s) => [s.id, s]));
+  const vanBlok = new Map<string, Scharnier>();
+  for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);
+  const keten = (s: Scharnier | undefined): Scharnier[] => {
+    const uit: Scharnier[] = [];
+    for (let x = s; x; x = x.ouder ? perId.get(x.ouder) : undefined) uit.push(x);
+    return uit;
+  };
+  return blokken.map((b) => {
+    const k = keten(vanBlok.get(b.volgt ?? b.id));
+    if (k.length === 0 || k.every((s) => (hoeken[s.id] ?? 0) === 0)) return b;
+    const hoeken8: Vec3[] = [];
+    for (const x of [b.min[0], b.max[0]]) for (const y of [b.min[1], b.max[1]]) for (const z of [b.min[2], b.max[2]]) hoeken8.push([x, y, z]);
+    const gedraaid = hoeken8.map((p) => k.reduce((q, s) => draaiPunt(q, s.punt, s.as, hoeken[s.id] ?? 0), p));
+    const rond = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+    const min = [0, 1, 2].map((i) => rond(Math.min(...gedraaid.map((p) => p[i]!)))) as Vec3;
+    const max = [0, 1, 2].map((i) => rond(Math.max(...gedraaid.map((p) => p[i]!)))) as Vec3;
+    const { prisma: _p, ...rest } = b;
+    return { ...rest, min, max };
+  });
+}

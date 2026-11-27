@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { alleVlakken } from "../src/kern/bekleding/toewijzing";
 import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { handleidingStappen } from "../src/kern/handleiding";
 import { templateStappen } from "../src/kern/templates/stappen";
-import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
 const NIEUW: [TemplateId, string?][] = [["bakkentoren"], ["bakkentoren", "d5"], ["d2"], ["d3"], ["d4"], ["d6"], ["d7"]];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
@@ -60,7 +61,8 @@ describe("PDF per nieuwe template", () => {
       const o = nieuwOntwerpVan(id, "nl", preset);
       const r = berekenTemplate(o);
       const h = maakTemplateHandleiding(o, r, "nl", { aftekening: true, print: true });
-      const stappen = templateStappen(r);
+      // H20 (0.5): de bakkentoren houdt zijn stappen van 0.4 (HL1); de andere templates de stappen van H20
+      const stappen = id === "bakkentoren" ? templateStappen(r) : handleidingStappen(o, r);
       for (const s of stappen) expect(h.paginas.some((p) => p.titel.startsWith(`${s.nummer}. `)), `${id} ${s.id}`).toBe(true);
       expect(tekst(h.paginas[0]!.svg)).toContain("Papier");
       expect(h.pastNiet).toEqual([]);

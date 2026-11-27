@@ -8,7 +8,7 @@ import { uitslagenPerVlak } from "../src/kern/bekleding/uitslagen";
 import type { TemplateId } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
 import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
-import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 import { tekenUitslag } from "../src/teken/uitslag";
 
 const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"];

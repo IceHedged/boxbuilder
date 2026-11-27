@@ -4,7 +4,7 @@ import { sleepLusje, sleepSluiting } from "../src/kern/bouwstenen/sluiting";
 import { lusjeBlokken, sluitingBlokken } from "../src/kern/sluiting3d";
 import type { Ontwerp } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
-import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
 const maat = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => +(b.max[i]! - b.min[i]!).toFixed(3));
 const midden = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);

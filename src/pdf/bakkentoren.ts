@@ -1,5 +1,6 @@
-// Plan 0.2, hoofdstuk 9 (T11): handleiding voor de nieuwe templates: titelpagina met stuklijst,
-// vaste stappenreeks uit de bouwstenen, aftekentekening van de kartondelen en (P7) de print 1:1.
+// H20, HL1 (plan 0.5): de bakkentoren behoudt zijn handleiding van 0.4 (plan 0.2 T11, plan 0.4 X11): titelpagina met
+// stuklijst, vaste stappenreeks uit de bouwstenen, aftekentekening van de kartondelen en (P7) de print 1:1.
+// Alle andere templates gebruiken de generator van H20 (pdf/handleiding.ts).
 import type { Taal } from "../i18n";
 import { grijsbordPerDikte } from "../kern/kartonindeling";
 import { effectieveStuklijst } from "../kern/stuklijst";
@@ -10,14 +11,14 @@ import type { TemplateResultaat } from "../kern/templates";
 import { templateStappen } from "../kern/templates/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../teken/tegel";
-import { stapPaginaTemplate, titelPaginaTemplate, type PapierRegel, type VlakPapier } from "../teken/templatehandleiding";
+import { stapPaginaTemplate, titelPaginaTemplate, type PapierRegel, type VlakPapier } from "../teken/bakkentoren";
 import { laagNaam, papierPaginas, teksten, type Exportkeuze, type Handleiding } from "./handleiding";
 import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
 import { berekenPapier } from "../kern/bekleding/papier";
 
 const KARTON = "#b9b6ae";
 
-export function maakTemplateHandleiding(
+export function maakBakkentorenHandleiding(
   ontwerp: Ontwerp,
   r: TemplateResultaat,
   taal: Taal,

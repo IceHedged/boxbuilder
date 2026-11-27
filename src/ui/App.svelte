@@ -247,17 +247,13 @@
     exportOpen = false;
     pdfBezig = true;
     try {
-      const [{ maakHandleiding }, { maakTemplateHandleiding }, { maakPdf }] = await Promise.all([
-        import("../pdf/handleiding"),
-        import("../pdf/templatehandleiding"),
-        import("../pdf/pdf"),
-      ]);
+      const [{ maakHandleiding, maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
       const ontwerp = $state.snapshot(staat.ontwerp) as Ontwerp;
       const keuze = { aftekening: exportKeuze !== "print", print: exportKeuze !== "aftekening" };
-      // T11: de kraagdoos heeft zijn eigen handleiding; de andere templates een handleiding uit de bouwstenen
+      // H20, HL1: de kraagdoos heeft zijn eigen handleiding (de norm); de andere templates de generator van H20
       const h = maten
         ? maakHandleiding(ontwerp, maten, papier, taal.huidig, keuze)
-        : maakTemplateHandleiding(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
+        : maakHandleidingVan(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
       const data = await maakPdf(h.paginas, ontwerp.naam);
       await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
       if (h.pastNiet.length > 0) {

@@ -1,11 +1,11 @@
-// Plan 0.2, hoofdstuk 9 (T11): pagina's van de handleiding per template, als SVG (A4 liggend).
+// H20, HL1 (plan 0.5): pagina's van de handleiding van de bakkentoren (de route van 0.4, plan 0.2 T11), als SVG.
 // Titelpagina met stuklijst; per stap een isometrisch aanzicht met de delen van die stap gemarkeerd,
 // het vakdiagram bij "schotten plaatsen" en de sluiting (H13, S8).
 import type { TemplateStap } from "../kern/templates/stappen";
 import type { TemplateResultaat } from "../kern/templates";
 import type { Stuklijst, Stukregel } from "../kern/stuklijst";
 import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
-import { alinea, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
+import { alinea, extraRegels, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
 import { pasIn, vanBlok3D, vlakkenSvg, vlakkenVanBlokken } from "./isometrie";
 import { vakdiagramSvg } from "./vakdiagram";
 
@@ -136,30 +136,6 @@ export function titelPaginaTemplate(naam: string, r: TemplateResultaat, tk: Hand
   uit.push(aanzicht(r, [], { x: 150, y: 40, b: 135, h: 140 }));
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, naam);
-}
-
-/**
- * X11 (plan 0.4): extra regels in een stap. H17.5: bakken verlijmen per laag, onder naar boven, met de helft
- * en de hoogte van de onderkant. H19.4: de deellijn met de maten van beide eindpunten ("a 14 – b 100"), de
- * hoek klein erbij ter controle.
- */
-export function extraRegels(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten): string[] {
-  const g = tk.g;
-  const a = r.afgeleid;
-  const hoek = (h: number | undefined) => (h === undefined ? "" : ` (${tk.t("handleiding.hoek", { hoek: g(Math.round(h * 10) / 10) })})`);
-  if (stap.id === "bakkenVerlijmen" && r.lagen) {
-    return r.lagen.map((l) => tk.t("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(Math.round(l.y0 * 10) / 10) }));
-  }
-  if (stap.id === "kubusBouwen" && a.a !== undefined && a.b !== undefined) {
-    return [tk.t("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }) + hoek(a.hoek)];
-  }
-  if (stap.id === "deurenBouwen" && a.S !== undefined) {
-    return [tk.t("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` })];
-  }
-  if (stap.id === "helftBouwen" && r.template === "bakkentoren") {
-    return [tk.t("handleiding.diagonaal")];
-  }
-  return [];
 }
 
 export function stapPaginaTemplate(stap: TemplateStap, r: TemplateResultaat, tk: HandleidingTeksten, voet: string, stuklijst?: Stuklijst, t = 2, bekleding: Record<string, VlakPapier> = {}): string {

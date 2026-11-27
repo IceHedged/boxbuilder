@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { alleVlakken, laagVoor, pasSjabloonToe } from "../src/kern/bekleding/toewijzing";
 import type { Ontwerp, TemplateId, Wijziging } from "../src/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { handleidingStappen } from "../src/kern/handleiding";
 import { templateStappen } from "../src/kern/templates/stappen";
 import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
-import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "../src/pdf/handleiding";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
@@ -48,7 +49,8 @@ describe("W8: PDF per template", () => {
       const o = nieuwOntwerpVan(id, "nl");
       const r = berekenTemplate(o);
       const h = maakTemplateHandleiding(o, r, "nl");
-      const stappen = templateStappen(r);
+      // H20, HL5 (0.5): één bekleedstap per vlak; de bakkentoren houdt zijn stappen van 0.4 (HL1)
+      const stappen = id === "bakkentoren" ? templateStappen(r) : handleidingStappen(o, r).map((s) => ({ ...s, vlakken: s.vlak ? [s.vlak] : [] }));
       for (const s of stappen.filter((x) => x.vlakken?.length)) {
         const pagina = h.paginas.find((p) => p.titel.startsWith(`${s.nummer}. `))!;
         for (const vlak of s.vlakken!) {
@@ -73,7 +75,8 @@ describe("W8: PDF per template", () => {
     // H16.6 (0.5): het sjabloon gebruikt de rollen van het palet: deksel Sierpapier 1, binnen Binnenpapier
     const o = pasSjabloonToe(nieuwOntwerpVan("o3", "nl"), "dekselBakBinnen");
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
-    const stap = tekst(h.paginas.find((p) => p.titel.endsWith("Dekselbak lijmen"))!.svg);
+    // H20, HL5: één bekleedstap per vlak; samen noemen de pagina's van "Dekselbak lijmen" beide papieren
+    const stap = h.paginas.filter((p) => p.titel.endsWith("Dekselbak lijmen")).map((p) => tekst(p.svg)).join(" | ");
     expect(stap).toContain("Dekselbak buiten: Sierpapier 1");
     expect(stap).toContain("Dekselbak binnen: Binnenpapier");
   });

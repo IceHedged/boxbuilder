@@ -104,7 +104,8 @@ export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
 export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number> = {}): Blok3D[] {
   const uit: Blok3D[] = [];
   for (const l of r.lades ?? []) {
-    if (l.id === "deksel") continue;
+    // alleen lades: het deksel van D5 en de kappen van D7 (8.6) schuiven ook, maar hebben geen lusje
+    if (l.id === "deksel" || l.id === "kappen") continue;
     const blokken = r.blokken.filter((b) => l.blokken.includes(b.id));
     if (blokken.length === 0) continue;
     const r3 = l.richting;
