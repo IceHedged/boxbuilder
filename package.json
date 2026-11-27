@@ -33,6 +33,7 @@
     "@tauri-apps/plugin-dialog": "^2.8.4",
     "@tauri-apps/plugin-fs": "^2.7.1",
     "dejavu-fonts-ttf": "^2.37.3",
+    "fflate": "^0.8.3",
     "jspdf": "^4.2.1",
     "svg2pdf.js": "^2.9.0",
     "three": "^0.187.0",

@@ -9,4 +9,6 @@ export const testLetters = async (): Promise<Letters> => ({
   vet: letter("Libron-Bold.ttf"),
   reserveRegulier: letter("DejaVuSans.ttf"),
   reserveVet: letter("DejaVuSans-Bold.ttf"),
+  cursief: letter("Libron-Italic.ttf"),
+  vetCursief: letter("Libron-BoldItalic.ttf"),
 });

@@ -3,6 +3,8 @@
 import type { jsPDF } from "jspdf";
 import regulierUrl from "../lettertype/Libron-Regular.ttf?url";
 import vetUrl from "../lettertype/Libron-Bold.ttf?url";
+import cursiefUrl from "../lettertype/Libron-Italic.ttf?url";
+import vetCursiefUrl from "../lettertype/Libron-BoldItalic.ttf?url";
 import reserveRegulierUrl from "../lettertype/DejaVuSans.ttf?url";
 import reserveVetUrl from "../lettertype/DejaVuSans-Bold.ttf?url";
 import { tekensVan } from "../lettertype/cmap";
@@ -10,8 +12,8 @@ import { tekensVan } from "../lettertype/cmap";
 export const LETTER = "Libron";
 export const RESERVE = "DejaVuSans";
 
-/** Lettertypen als base64. */
-export type Letters = { regulier: string; vet: string; reserveRegulier: string; reserveVet: string };
+/** Lettertypen als base64 (cursief en vet-cursief: de steekbinding gebruikt ze). */
+export type Letters = { regulier: string; vet: string; reserveRegulier: string; reserveVet: string; cursief?: string; vetCursief?: string };
 /** In de app via fetch, in tests van schijf. */
 export type LetterLader = () => Promise<Letters>;
 
@@ -24,8 +26,10 @@ async function alsBase64(url: string): Promise<string> {
 }
 
 export const laadLetters: LetterLader = async () => {
-  const [regulier, vet, reserveRegulier, reserveVet] = await Promise.all([regulierUrl, vetUrl, reserveRegulierUrl, reserveVetUrl].map(alsBase64));
-  return { regulier: regulier!, vet: vet!, reserveRegulier: reserveRegulier!, reserveVet: reserveVet! };
+  const [regulier, vet, reserveRegulier, reserveVet, cursief, vetCursief] = await Promise.all(
+    [regulierUrl, vetUrl, reserveRegulierUrl, reserveVetUrl, cursiefUrl, vetCursiefUrl].map(alsBase64),
+  );
+  return { regulier: regulier!, vet: vet!, reserveRegulier: reserveRegulier!, reserveVet: reserveVet!, cursief, vetCursief };
 };
 
 const vanBase64 = (b: string): Uint8Array => {
@@ -41,6 +45,14 @@ export function registreerLetters(doc: jsPDF, l: Letters): Set<number> {
   doc.addFont("Libron-Regular.ttf", LETTER, "normal");
   doc.addFileToVFS("Libron-Bold.ttf", l.vet);
   doc.addFont("Libron-Bold.ttf", LETTER, "bold");
+  if (l.cursief) {
+    doc.addFileToVFS("Libron-Italic.ttf", l.cursief);
+    doc.addFont("Libron-Italic.ttf", LETTER, "italic");
+  }
+  if (l.vetCursief) {
+    doc.addFileToVFS("Libron-BoldItalic.ttf", l.vetCursief);
+    doc.addFont("Libron-BoldItalic.ttf", LETTER, "bolditalic");
+  }
   doc.addFileToVFS("DejaVuSans.ttf", l.reserveRegulier);
   doc.addFont("DejaVuSans.ttf", RESERVE, "normal");
   doc.addFileToVFS("DejaVuSans-Bold.ttf", l.reserveVet);
