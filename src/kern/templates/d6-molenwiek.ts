@@ -7,7 +7,7 @@ import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
-import { buiten, ladeVlakken, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { buiten, ladeVlakken, polyVlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
 /** Draai een blok een kwartslag om de y-as: (x, z) → (−z, x). */
@@ -76,6 +76,27 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
   const bekleding: Bekledingsvlak[] = [
     polyVlak("koker.buiten", "buiten", [rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4)], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
+    // F7b, 6.7 (plan 0.6.1): koker.binnen: bovenkant van A, onderkant van T, binnenkant van de halve wanden en beide
+    // zijden van het kruisschot, per vak een spiegel (− 2 rondom); AF6: per vak door de opening bekleed
+    polyVlak(
+      "koker.binnen",
+      "binnen",
+      [
+        rechthoekDeel("bodem vak", vak, vak + t / 2, [-2, -2, -2, -2], 4),
+        rechthoekDeel("top vak", vak, vak + t / 2, [-2, -2, -2, -2], 4),
+        rechthoekDeel("halve wand", X - t / 2 - t, h, [-2, -2, -2, -2], 4),
+        rechthoekDeel("kruisschot", X - t / 2, h, [-2, -2, -2, -2], 8),
+      ],
+      [
+        { id: "A", zijde: "binnen", alleen: ["boven"] },
+        { id: "T", zijde: "binnen", alleen: ["onder"] },
+        ...[1, 2, 3, 4].map((n): Blokzijde => ({ id: `HW${n}`, zijde: "binnen" })),
+        { id: "KS1", zijde: "binnen", alleen: ["voor", "achter"] },
+        { id: "KS2", zijde: "binnen", alleen: ["links", "rechts"] },
+      ],
+      "kokerBekleden",
+      { zichtbaar: "open" },
+    ),
     ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0),
   ];
   return {

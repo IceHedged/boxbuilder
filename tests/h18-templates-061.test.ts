@@ -168,3 +168,48 @@ describe("6.6 kubus – diagonale klep (D3) en vleugelkubus (D4): vakken (F11)",
     expect(koppen(o)).toContain("Schotten in de middenbak plaatsen");
   });
 });
+
+describe("6.7 molenwiek (D6)", () => {
+  it("koker.binnen (F7b): A boven, T onder, de halve wanden binnen en beide zijden van het kruisschot; standaard binnenpapier", () => {
+    const o = nieuwOntwerpVan("d6", "nl");
+    const r = berekenTemplate(o);
+    const vlakken = alleVlakken(o, r);
+    const v = vlakken.find((x) => x.id === "koker.binnen")!;
+    const ix = vlakIndexen(v, r.blokken);
+    expect([...ix.keys()].sort()).toEqual(["A", "HW1", "HW2", "HW3", "HW4", "KS1", "KS2", "T"]);
+    expect(ix.get("KS1")!.size).toBe(2);
+    expect(ix.get("KS2")!.size).toBe(2);
+    expect(toewijzing(o, vlakken)["koker.binnen"]).toBe(o.papiersoorten!.find((x) => x.naam === "Binnenpapier")!.id);
+  });
+});
+
+describe("6.8 middenklep met kopkappen (D7): “Hele bovenkant als klep” (N32)", () => {
+  const met = (aan: boolean) => {
+    const o = nieuwOntwerpVan("d7", "nl");
+    o.instellingen = { ...o.instellingen, t: 2, p: 0.2 };
+    if (aan) o.parameters.heleKlep = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
+    return o;
+  };
+  it("testgeval: Lo 224, Wo 114; MK 224 × 114; scharnier 220 × 31; geen BP in de stuklijst", () => {
+    const o = met(true);
+    const r = berekenTemplate(o);
+    expect([r.afgeleid.Lo, r.afgeleid.Wo]).toEqual([224, 114]);
+    const s = effectieveStuklijst(o, r).karton;
+    const mk = s.find((d) => d.code === "MK")!;
+    expect([mk.lengte, mk.breedte]).toEqual([224, 114]);
+    expect(s.some((d) => d.code === "BP")).toBe(false);
+    const sch = r.linnenScharnieren!.find((x) => x.platen.includes("MK"))!;
+    expect([sch.lengte, sch.breedte]).toEqual([220, 31]);
+  });
+  it("KB: de klep botst zolang een kap op de doos zit; vrij pas als de kappen eraf zijn", () => {
+    const r = berekenTemplate(met(true));
+    expect(Object.keys(botsingVan(r, { kappen: 0.5 })!.samen)).toContain("MK");
+    expect(botsingVan(r, { kappen: 1 })!.samen).toEqual({});
+    // open: de kappen staan naast de doos (helemaal eraf)
+    expect(r.lades![0]!.afstand).toBeGreaterThan(r.afgeleid.ekb!);
+  });
+  it("standaard uit; een bestand van 0.6 houdt de vaste bovenplaten", () => {
+    const r = berekenTemplate(met(false));
+    expect(effectieveStuklijst(met(false), r).karton.some((d) => d.code === "BP")).toBe(true);
+  });
+});

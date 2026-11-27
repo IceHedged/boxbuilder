@@ -67,7 +67,7 @@
         min={soort.soort === "aantal" ? 1 : 0} groter={soort.soort !== "aantal"} waarde={o.parameters[v.naam]?.waarde} onwijzig={(w) => zetExtra(v.naam, w)} />
     {:else}
       <Getalveld id={v.naam} label={paramNaam(o.template, v.naam)} waarde={o.parameters[v.naam]?.waarde} soort={soort.soort} eenheid={soort.eenheid}
-        min={soort.soort === "aantal" ? 1 : 0} groter={soort.soort !== "aantal"} uit={v.naam === "T" && extraVol} onwijzig={(w) => zet(v.naam, w)} />
+        min={soort.soort === "aantal" ? 1 : 0} groter={soort.soort !== "aantal"} uit={(v.naam === "T" && extraVol) || (o.template === "d7" && (v.naam === "e" || v.naam === "ov") && o.parameters.heleKlep?.waarde === 1)} onwijzig={(w) => zet(v.naam, w)} />
     {/if}
   {/snippet}
 

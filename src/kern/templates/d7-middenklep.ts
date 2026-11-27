@@ -73,11 +73,15 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const ru = waarde(o, "ru");
   // 8.6: uitsparing optioneel, standaard aan
   const uitsparing = (o.parameters.uitsparing?.waarde ?? 1) === 1;
-  const m = d7Maten(Li, Wi, Hi, e, ov, t, p);
+  // N32, 6.8 (plan 0.6.1): "Hele bovenkant als klep" (standaard uit): geen vaste bovenplaten, de klep MK = Lo × Wo,
+  // scharnier achter langs de hele lengte; openen = de kappen eraf (schuif tot ekb + 5), daarna de klep. e en ov vervallen.
+  const heleKlep = (o.parameters.heleKlep?.waarde ?? 0) === 1;
+  const basis = d7Maten(Li, Wi, Hi, e, ov, t, p);
+  const m = heleKlep ? { ...basis, Lm: basis.Lo, vast: 0, schuif: basis.ekb + VRIJ, overlap: basis.kapD - (basis.ekb + VRIJ) } : basis;
   const meldingen: TemplateResultaat["meldingen"] = [];
-  if (m.Lm <= 0 || m.vast <= 0) meldingen.push({ code: "d7-kappen-te-lang" });
-  // N15: na het schuiven moet de kap ten minste 20 over de doos blijven
-  if (m.overlap < MIN_OVERLAP) meldingen.push({ code: "d7-overlap-klein", waarden: { overlap: Math.round(m.overlap * 10) / 10, minimum: MIN_OVERLAP } });
+  if (!heleKlep && (m.Lm <= 0 || m.vast <= 0)) meldingen.push({ code: "d7-kappen-te-lang" });
+  // N15: na het schuiven moet de kap ten minste 20 over de doos blijven (met de hele klep gaat de kap eraf)
+  if (!heleKlep && m.overlap < MIN_OVERLAP) meldingen.push({ code: "d7-overlap-klein", waarden: { overlap: Math.round(m.overlap * 10) / 10, minimum: MIN_OVERLAP } });
 
   // 8.6, H1: binnendoos = bouwsteen bak (wanden om de bodem): bodem Li × Wi, lange wand Lo × (Hi + t), korte wand Wi × (Hi + t)
   const doos = bouwBak(Li, Wi, Hi, t, p);
@@ -91,7 +95,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     metCode("A", doos.A),
     metCode("B", doos.B),
     metCode("C", doos.C),
-    plaat("BP", m.vast, m.Wo, "overig", 2),
+    ...(heleKlep ? [] : [plaat("BP", m.vast, m.Wo, "overig", 2)]),
     plaat("MK", m.Lm, m.Wo, "overig"),
     metCode("KA", { ...kap.A, aantal: 2 }),
     ...(uitsparing
@@ -104,11 +108,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const blokken: Blok3D[] = bakBlokken(doos, t, 0, 0, "bak");
   const X = m.Lo / 2;
   const yb = Hi + t;
-  blokken.push(
-    blokTussen("BP1", "BP", "bak", [-X, yb, -m.Wo / 2], [-X + m.vast, yb + t, m.Wo / 2]),
-    blokTussen("BP2", "BP", "bak", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
-    blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]),
-  );
+  if (!heleKlep) {
+    blokken.push(
+      blokTussen("BP1", "BP", "bak", [-X, yb, -m.Wo / 2], [-X + m.vast, yb + t, m.Wo / 2]),
+      blokTussen("BP2", "BP", "bak", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
+    );
+  }
+  blokken.push(blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]));
   // kappen: de binnenruimte ligt om de doos (midden in y en z); N15: de open randen raken elkaar in het midden (x = 0),
   // de kopse kant ligt 0,5 voorbij het eind van de doos
   const y0 = m.Ho / 2 - m.kapH / 2;
@@ -153,7 +159,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bakBuiten(doos, { id: "doos.buiten" }),
     bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen"),
     // 8.6: bovenplaat = vrij-plaat
-    polyVlak("bovenplaat", "buiten", [rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2)], buiten("BP1", "BP2"), "kappenBouwen"),
+    ...(heleKlep ? [] : [polyVlak("bovenplaat", "buiten", [rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2)], buiten("BP1", "BP2"), "kappenBouwen")]),
     polyVlak("middenklep.buiten", "buiten", [rechthoekDeel("middenklep", m.Lm, m.Wo, [om, om, om, om])], buiten("MK"), "kappenBouwen"),
     polyVlak("middenklep.binnen", "binnen", [rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2])], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
     // 8.6: kap.buiten (bak-buiten met uitsparing, BK4): stuk per stuk; de bovenwand met de boog (inkepingen om de 10°)
@@ -211,8 +217,8 @@ export const D7: TemplateInfo = {
   invoer: { Li: 220, Wi: 110, Hi: 50, e: 70, ov: 10, ru: 25 },
   afgeleid: [],
   // 8.6: uitsparing optioneel, standaard aan
-  schakelaars: ["uitsparing"],
-  schakelaarStandaard: { uitsparing: 1 },
+  schakelaars: ["uitsparing", "heleKlep"],
+  schakelaarStandaard: { uitsparing: 1, heleKlep: 0 },
   segmenten: {},
   presets: [],
   bereken,
