@@ -60,7 +60,7 @@ describe("H5 bouwvolgorde en H6 bouwstappen", () => {
 
   it("9 stappen in de volgorde van H5", () => {
     expect(stappen.map((s) => s.nummer)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(stappen.map((s) => s.tafereel)).toEqual(["karton-plat", "karkas", "linnen", "karkas", "bekleed", "binnenbodem", "kraag", "deksel", "dicht"]);
+    expect(stappen.map((s) => s.tafereel)).toEqual(["karton-plat", "skelet", "linnen", "skelet", "bekleed", "binnenbodem", "kraag", "deksel", "dicht"]);
   });
 
   it("H6: kop van max. 5 woorden, in NL en EN; uitleg bestaat", () => {

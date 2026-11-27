@@ -8,17 +8,17 @@ import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
 import { binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
 
-/** H18.1: het O5-korpus, ook voor D2 (lades met terugligging r, korpus op hoogte y0). */
-export interface KorpusOpties {
+/** H18.1: het O5-romp, ook voor D2 (lades met terugligging r, romp op hoogte y0). */
+export interface RompOpties {
   r: number;
   y0: number;
 }
 
 function bereken(o: Ontwerp): TemplateResultaat {
-  return berekenKorpus(o, { r: 0, y0: 0 });
+  return berekenRomp(o, { r: 0, y0: 0 });
 }
 
-export function berekenKorpus(o: Ontwerp, opties: KorpusOpties): TemplateResultaat {
+export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
   const { t, p } = dikten(o);
   const Bi = waarde(o, "Bi");
   const D = waarde(o, "D");
@@ -70,12 +70,12 @@ export function berekenKorpus(o: Ontwerp, opties: KorpusOpties): TemplateResulta
     }
   }
 
-  // H15.2: korpus buiten (als bak met de achterwand als bodem, open aan de voorkant), korpus binnen
+  // H15.2: romp buiten (als bak met de achterwand als bodem, open aan de voorkant), romp binnen
   // (spiegel per vlak van elk vak, H2.1), lades (één toewijzing voor alle lades, G2)
   const middenP: Blokzijde[] = Array.from({ length: n - 1 }, (_, i) => ({ id: `P${i + 2}`, zijde: "binnen", alleen: ["boven", "onder"] }));
   const bekleding = [
-    vlak("korpus.buiten", "buiten", "bak-buiten", { Lo: R.lengte, Wo: Z.breedte, Ho: D + t }, [...buiten("Z1", "Z2", "R"), { id: "P1", zijde: "buiten", alleen: ["onder"] }, { id: `P${n + 1}`, zijde: "buiten", alleen: ["boven"] }], "rompBekleden"),
-    vlak("korpus.binnen", "binnen", "kast-binnen", { Lo: Bi, Wo: D, Ho: binnen }, [
+    vlak("romp.buiten", "buiten", "bak-buiten", { Lo: R.lengte, Wo: Z.breedte, Ho: D + t }, [...buiten("Z1", "Z2", "R"), { id: "P1", zijde: "buiten", alleen: ["onder"] }, { id: `P${n + 1}`, zijde: "buiten", alleen: ["boven"] }], "rompBekleden"),
+    vlak("romp.binnen", "binnen", "kast-binnen", { Lo: Bi, Wo: D, Ho: binnen }, [
       ...binnenZijden("Z1", "Z2", "R"),
       { id: "P1", zijde: "binnen", alleen: ["boven"] },
       ...middenP,

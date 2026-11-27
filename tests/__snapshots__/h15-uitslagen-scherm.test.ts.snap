@@ -550,7 +550,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o4: vormen per vlak (snap
 exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snapshot) 1`] = `
 [
   {
-    "vlak": "korpus.buiten",
+    "vlak": "romp.buiten",
     "vormen": [
       {
         "delen": [
@@ -586,7 +586,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
     ],
   },
   {
-    "vlak": "korpus.binnen",
+    "vlak": "romp.binnen",
     "vormen": [
       {
         "delen": [

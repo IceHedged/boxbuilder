@@ -12,6 +12,9 @@ export const OUDE_LAAG: Record<string, string> = {
   "buiten-deksel": "deksel.buiten",
   binnenbodem: "bak.binnenbodem",
   "binnen-deksel": "deksel.binnen",
+  // TM2 (plan 0.6, N18): korpus heet romp
+  "korpus.buiten": "romp.buiten",
+  "korpus.binnen": "romp.binnen",
 };
 
 /** H9.4: aliassen voor meer vlakken tegelijk (kraagdoos). */

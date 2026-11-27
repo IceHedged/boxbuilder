@@ -52,7 +52,7 @@ describe("H18.2: D3 diagonale kubus", () => {
 });
 
 describe("H18.1: D2 ladekast met diagonale deuren", () => {
-  it("korpus 164 × 127 × 134 (L1); buiten 168 × 129 × 138 (L2); r = 0,6 + 1 = 1,6", () => {
+  it("romp 164 × 127 × 134 (L1); buiten 168 × 129 × 138 (L2); r = 0,6 + 1 = 1,6", () => {
     const r = berekenTemplate(ontwerp("d2"));
     expect(r.afgeleid).toMatchObject({ Kx: 164, Kz: 127, Kh: 134, Mx: 168, Mz: 129, Mh: 138, r: 1.6, S: 84, PL: 0, PR: 168 });
     expect(r.buitenmaat).toEqual({ lengte: 168, breedte: 129, hoogte: 138 });

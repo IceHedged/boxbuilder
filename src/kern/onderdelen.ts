@@ -148,7 +148,7 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
         delen: [
           { id: "romp", soort: "romp", bij: groep("kast") },
           { id: "deur", soort: "deur", bij: groep("deur"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
-          { id: "middendriehoek", soort: "plaat", bij: groep("korpus") },
+          { id: "middendriehoek", soort: "plaat", bij: groep("middendriehoek") },
           lade,
         ],
         samen: [

@@ -80,7 +80,7 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   bakkentoren: ["karton", "helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakBinnen", "bakkenVerlijmen", "helftBinnen", "sluiting", "dekselBouwen", "drogen"],
   // H18.2: bak en deksel → buiten bekleden → scharnier → binnen → kraag
   d3: ["karton", "kubusBouwen", "bakBekleden", "scharnierMaken", "bakBinnen", "kraagPlaatsen", "drogen"],
-  // H18.1: korpus (O5) → deuren → scharnieren → lades
+  // H18.1: romp (O5) → deuren → scharnieren → lades
   d2: ["karton", "kastBouwen", "rompBekleden", "deurenBouwen", "deurenBekleden", "scharnierMaken", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
   // H18.3: middenbak → schalen → scharnieren → sluiting
   d4: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schalenBouwen", "schalenBekleden", "scharnierMaken", "sluiting", "drogen"],

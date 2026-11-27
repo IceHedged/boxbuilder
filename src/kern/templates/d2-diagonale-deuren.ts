@@ -1,6 +1,6 @@
-// H18.1: D2 ladekast met diagonale deuren. O5-korpus (L1: Hk 42) in een mantel van 2 deuren; elke deur =
+// H18.1: D2 ladekast met diagonale deuren. O5-romp (L1: Hk 42) in een mantel van 2 deuren; elke deur =
 // zijwand + halve voorwand + een driehoek in dak en bodem (van S naar de achterhoek); de middendriehoeken
-// liggen vast op het korpus. Scharnieren op de achterste verticale ribben. Assen: x breedte, z diepte (+z voor).
+// liggen vast op de romp. Scharnieren op de achterste verticale ribben. Assen: x breedte, z diepte (+z voor).
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { DIKTE_LUSJE } from "../bouwstenen/lade";
 import { controleerDeellijn, deelPlaat, NAAD } from "../deellijn";
@@ -8,7 +8,7 @@ import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
-import { berekenKorpus } from "./o5-ladekast";
+import { berekenRomp } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, polyVlak, schuineRand, schuineRanden, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
@@ -21,10 +21,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const j = afgeleidOf(o, "j", NAAD);
   // H18.1, LT3, M2: de deuren sluiten voor de lades → r = dikte lusje + 1
   const r = DIKTE_LUSJE + 1;
-  const korpus = berekenKorpus(o, { r, y0: t });
-  const Kx = korpus.buitenmaat.lengte;
-  const Kz = korpus.buitenmaat.breedte;
-  const Kh = korpus.buitenmaat.hoogte;
+  const romp = berekenRomp(o, { r, y0: t });
+  const Kx = romp.buitenmaat.lengte;
+  const Kz = romp.buitenmaat.breedte;
+  const Kh = romp.buitenmaat.hoogte;
   // H18.1: Mx = Kx + 2t; Mz = Kz + t (L2); Mh = Kh + 2t
   const Mx = Kx + 2 * t;
   const Mz = Kz + t;
@@ -38,7 +38,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const zb = zf - Mz; // achterkant
   const wereld = (pts: P2[]): P2[] => pts.map(([u, v]) => [u - Mx / 2, zf - v]);
 
-  const meldingen = [...korpus.meldingen];
+  const meldingen = [...romp.meldingen];
   for (const P of [PL, PR]) meldingen.push(...controleerDeellijn([S, 0], [P, Mz], [{ plaats: S, lengte: Mx }, { plaats: P, lengte: Mx }]));
 
   // H18.1: driehoeken binnen de zijwanden en achter de voorwanden (u t … Mx − t, v t … Mz)
@@ -48,8 +48,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const rechts = deelPlaat(rest, [S, 0], [PR, Mz], j);
   const vlakken = { L: links.links, M: rechts.links, R: deelPlaat(grond, [S, 0], [PR, Mz], j).rechts };
 
-  const delen: Plaat[] = [...korpus.karton];
-  const blokken: Blok3D[] = [...korpus.blokken];
+  const delen: Plaat[] = [...romp.karton];
+  const blokken: Blok3D[] = [...romp.blokken];
   const deur: Record<"L" | "R", string[]> = { L: [], R: [] };
   // deur: zijwand Mz × Mh, halve voorwand (tot S − j/2 of vanaf S + j/2) × Mh
   for (const kant of ["L", "R"] as const) {
@@ -70,11 +70,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
     if (poly.length < 3) continue;
     delen.push(polygoonPlaat(naam, poly, "in", 2));
     const id = groep ? `${naam}${groep}` : naam;
-    blokken.push(prismaBlok(`${id}1`, naam, groep ? "deur" : "korpus", 1, wereld(poly), 0, t), prismaBlok(`${id}2`, naam, groep ? "deur" : "korpus", 1, wereld(poly), Mh - t, Mh));
+    blokken.push(prismaBlok(`${id}1`, naam, groep ? "deur" : "middendriehoek", 1, wereld(poly), 0, t), prismaBlok(`${id}2`, naam, groep ? "deur" : "middendriehoek", 1, wereld(poly), Mh - t, Mh));
     if (groep) deur[groep].push(`${id}1`, `${id}2`);
   }
 
-  // H18.1: bekleding: korpus.binnen en lades zoals O5 (korpus.buiten is verborgen achter de mantel);
+  // H18.1: bekleding: romp.binnen en lades zoals O5 (romp.buiten is verborgen achter de mantel);
   // deuren met omslag 10 om de open randen (K8); middendriehoek; linnen scharnieren (M8)
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const g = t + 1;
@@ -89,7 +89,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     binnenPlaten.push({ code: `DZ${kant}`, lengte: Mz - t, breedte: Mh - 2 * t, aantal: 1 }, { code: `DV${kant}`, lengte: voor - t, breedte: Mh - 2 * t, aantal: 1 });
   }
   const bekleding: Bekledingsvlak[] = [
-    ...korpus.bekleding.filter((v) => v.id !== "korpus.buiten"),
+    ...romp.bekleding.filter((v) => v.id !== "romp.buiten"),
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     vlak("deur.binnen", "binnen", "kast-binnen", { Lo: Mz - t, Wo: 0, Ho: Mh - 2 * t }, binnen("DZL", "DVL", "DZR", "DVR"), "deurenBekleden", {
@@ -100,13 +100,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   ];
 
   return {
-    ...korpus,
+    ...romp,
     template: "d2",
     bekleding,
     karton: voegSamen(delen),
     blokken,
     buitenmaat: { lengte: Mx, breedte: Mz, hoogte: Mh },
-    afgeleid: { ...korpus.afgeleid, Kx, Kz, Kh, Mx, Mz, Mh, r, S, PL, PR },
+    afgeleid: { ...romp.afgeleid, Kx, Kz, Kh, Mx, Mz, Mh, r, S, PL, PR },
     meldingen,
     // H18.1: scharnieren op de achterste verticale ribben; deur L draait naar links, deur R naar rechts
     scharnieren: [
@@ -119,7 +119,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
 
 export const D2: TemplateInfo = {
   id: "d2",
-  // H18.1, L1: korpus als O5 (Bi 160, D 125, n 3, Hk 42)
+  // H18.1, L1: romp als O5 (Bi 160, D 125, n 3, Hk 42)
   invoer: { Bi: 160, D: 125, n: 3, Hk: 42 },
   afgeleid: [],
   segmenten: {},

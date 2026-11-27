@@ -7,7 +7,7 @@ export type StapNummer = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 /** Wat de tekening van een stap laat zien. */
 export type Tafereel =
   | "karton-plat" // 1: losse kartondelen van de onderbak
-  | "karkas" // 2, 4: gelijmde onderbak
+  | "skelet" // 2, 4: gelijmde onderbak
   | "linnen" // 3: onderbak met linnen in de binnenhoeken
   | "bekleed" // 5: beklede onderbak + hoekuitsnede
   | "binnenbodem" // 6
@@ -50,10 +50,10 @@ export function bouwStappen(maten: Maten, methodeBak: "kruis" | "band" | null = 
   return [
     // H5: 1. karton snijden, alleen onderbak; kraag en deksel pas na meten op het werkstuk.
     sp(1, "karton-plat"),
-    sp(2, "karkas"),
+    sp(2, "skelet"),
     // H5: 3. linnen 15 breed in de binnenhoeken.
     sp(3, "linnen"),
-    sp(4, "karkas"),
+    sp(4, "skelet"),
     // H5: 5. buitenbekleding. Band + 2 stroken: S1 eerst, dan de band, dan S2 (H3: flap onder de naad).
     sp(5, "bekleed", methodeBak === "band" ? "stap.5.uitlegBand" : "stap.5.uitleg"),
     sp(6, "binnenbodem", maten.binnenbodem.soort === "karton" ? "stap.6.uitleg" : "stap.6.uitlegPapier"),

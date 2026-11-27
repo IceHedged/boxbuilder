@@ -48,8 +48,8 @@ describe("H15.2: vlakken per template (standaardmaten)", () => {
     // BK1: de opening van het ladevak: van de onderrand tot t + Hk
     expect(romp.openingen).toEqual([{ wand: "voor", z0: 0, z1: 47 }]);
   });
-  it("O5: korpus.buiten, korpus.binnen; lades samen (G2)", () => {
-    expect(ids("o5")).toEqual(["korpus.buiten (buiten)", "korpus.binnen (binnen)", "lade.buiten (lade)", "lade.binnen (lade)", "lade.front (lade)"]);
+  it("O5: romp.buiten, romp.binnen; lades samen (G2)", () => {
+    expect(ids("o5")).toEqual(["romp.buiten (buiten)", "romp.binnen (binnen)", "lade.buiten (lade)", "lade.binnen (lade)", "lade.front (lade)"]);
     expect(berekenTemplate(nieuwOntwerpVan("o5", "nl")).bekleding.find((v) => v.id === "lade.front")!.extra!.front!.aantal).toBe(3);
   });
   // plan 0.5, 8.5 (CH4): binnenlinnen op de dunne platen is een eigen vlak
