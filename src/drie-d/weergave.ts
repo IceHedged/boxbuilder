@@ -6,9 +6,13 @@ import { omhulling, type Blok3D } from "./blokken";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
+import { vlakkenVan } from "../kern/zicht";
 
-/** H16.4, punt 5: kleur per blokzijde (blok-id → zijde → kleur). */
-export type Zijdekleuren = Record<string, Partial<Record<Zijde6, string>>>;
+/**
+ * H16.4, punt 5; H16.6, PZ1, PZ2: kleur per zijvlak (blok-id → index uit `vlakkenVan` → kleur). Een doos: 0 … 5 in de
+ * volgorde +x, −x, +y, −y, +z, −z (ZIJDEN6); een prisma: 2 kappen en dan de zijden.
+ */
+export type Zijdekleuren = Record<string, Record<number, string>>;
 
 /** Plan 0.2, hoofdstuk 9: scharnieren en lades van het model. */
 export interface Beweging {
@@ -57,8 +61,8 @@ export class Weergave {
   private blokPerId = new Map<string, Blok3D>();
   private boven = false;
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
-  private klik: { blok: Blok3D; x: number; y: number; zijde?: Zijde6 | null } | null = null;
-  onKies?: (b: Blok3D, zijde?: Zijde6) => void;
+  private klik: { blok: Blok3D; x: number; y: number; zijde?: number | null } | null = null;
+  onKies?: (b: Blok3D, zijde?: number) => void;
   // H8, plan 0.2 hoofdstuk 8: vrij boetseren: vlak verschuiven met pijlen, deel verslepen
   private vrij = false;
   private selectie: string | null = null;
@@ -115,7 +119,7 @@ export class Weergave {
   private scharnierAan = false;
   /** H16.4, punt 4: penseel aan; bij hover meldt de weergave blok en zijde. */
   private penseel = false;
-  onZweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
+  onZweef?: (b: Blok3D | null, zijde: number | null) => void;
   private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
   private ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
@@ -208,14 +212,10 @@ export class Weergave {
             roughness: 0.8,
             side: THREE.DoubleSide,
           })
-        : perZijde && !b.uitzondering && !b.vrij && !b.prisma
-          ? ZIJDEN6.map((z) => new THREE.MeshStandardMaterial({ color: perZijde[z] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
-          : new THREE.MeshStandardMaterial({
-              // H19.1: een prisma krijgt één kleur (de eerste beklede zijde), dubbelzijdig
-              color: b.prisma && perZijde ? (Object.values(perZijde)[0] ?? basis) : basis,
-              roughness: 0.9,
-              side: b.prisma ? THREE.DoubleSide : THREE.FrontSide,
-            });
+        : perZijde && !b.uitzondering && !b.vrij
+          ? // PZ2: elk zijvlak (ook van een prisma) zijn eigen kleur
+            Array.from({ length: b.prisma ? b.prisma.punten.length + 2 : 6 }, (_, i) => new THREE.MeshStandardMaterial({ color: perZijde[i] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
+          : new THREE.MeshStandardMaterial({ color: basis, roughness: 0.9 });
       // SZ2: met "Scharnieren" aan is het grijsbord 35 % doorzichtig
       if (this.scharnierAan && !isStrook) {
         for (const m of [materiaal].flat()) {
@@ -479,8 +479,8 @@ export class Weergave {
     return this.trefZijde(e)?.blok ?? null;
   }
 
-  /** Blok en zijde onder de muis (de zijde uit de materiaalgroep van de doos: +x, −x, +y, −y, +z, −z). */
-  private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: Zijde6 | null } | null {
+  /** PZ2: blok en zijvlak onder de muis (de index van de materiaalgroep = de index uit `vlakkenVan`). */
+  private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: number | null } | null {
     this.straalVan(e);
     const treffers = this.raycaster.intersectObjects(this.model.children, true);
     // SZ3: met "Scharnieren" aan gaan de stroken voor (het grijsbord is doorzichtig)
@@ -491,7 +491,7 @@ export class Weergave {
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
       if (o) {
         const index = i.face?.materialIndex;
-        return { blok: this.blokPerId.get(o.name)!, zijde: index !== undefined ? (ZIJDEN6[index] ?? null) : null };
+        return { blok: this.blokPerId.get(o.name)!, zijde: index ?? null };
       }
     }
     return null;
@@ -540,27 +540,33 @@ export class Weergave {
   }
 
   /** De as waarlangs een schot schuift: zijn dunste richting (x of z). */
-  /** H19.1: prisma rond het midden van zijn omvattende doos (polygoon loodrecht op `as`, geëxtrudeerd). */
+  /**
+   * H19.1, PZ2: prisma rond het midden van zijn omvattende doos, met een materiaalgroep per zijvlak in de volgorde van
+   * `vlakkenVan` (2 kappen, dan de zijden), zodat elk zijvlak zijn eigen kleur krijgt en een klik het zijvlak geeft.
+   */
   private static prisma(b: Blok3D): THREE.BufferGeometry {
-    const { as, punten } = b.prisma!;
-    const [a, c] = as === 0 ? [1, 2] : as === 1 ? [0, 2] : [0, 1];
     const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
-    const vorm = new THREE.Shape(punten.map(([u, v]) => new THREE.Vector2(u - m[a]!, v - m[c]!)));
-    const diepte = b.max[as]! - b.min[as]!;
-    const g = new THREE.ExtrudeGeometry(vorm, { depth: diepte, bevelEnabled: false });
-    g.translate(0, 0, -diepte / 2);
-    // vormvlak (u, v, w) → wereldassen (a, c, as)
-    const pos = g.attributes.position!;
-    const p = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i);
-      const w = [0, 0, 0];
-      w[a] = p.x;
-      w[c] = p.y;
-      w[as] = p.z;
-      pos.setXYZ(i, w[0]!, w[1]!, w[2]!);
+    const plat: Blok3D = { ...b };
+    delete plat.vorm;
+    const posities: number[] = [];
+    const g = new THREE.BufferGeometry();
+    for (const f of vlakkenVan(plat)) {
+      const p = f.punten.map((q) => new THREE.Vector3(q[0] - m[0]!, q[1] - m[1]!, q[2] - m[2]!));
+      // driehoeken in het vlak van het zijvlak (ook een niet-bolle kap)
+      const n = new THREE.Vector3(...f.normaal);
+      const u = p[1]!.clone().sub(p[0]!).normalize();
+      const w = n.clone().cross(u);
+      const vlak2 = p.map((q) => new THREE.Vector2(q.clone().sub(p[0]!).dot(u), q.clone().sub(p[0]!).dot(w)));
+      const driehoeken = THREE.ShapeUtils.triangulateShape(vlak2, []);
+      const begin = posities.length / 3;
+      for (const [a, c, d] of driehoeken) {
+        // tegen de klok in van buiten gezien (de normaal naar buiten)
+        const rij = THREE.ShapeUtils.isClockWise([vlak2[a!]!, vlak2[c!]!, vlak2[d!]!]) ? [a!, d!, c!] : [a!, c!, d!];
+        for (const k of rij) posities.push(p[k]!.x, p[k]!.y, p[k]!.z);
+      }
+      g.addGroup(begin, posities.length / 3 - begin, f.index);
     }
-    // spiegelen kan de omloop omdraaien: normalen opnieuw en dubbelzijdig tekenen
+    g.setAttribute("position", new THREE.Float32BufferAttribute(posities, 3));
     g.computeVertexNormals();
     return g;
   }

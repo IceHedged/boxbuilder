@@ -910,6 +910,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | AF1 | Plan 0.6.1 noemt "nieuw H8.5" voor vrij boetseren naar handleiding; H8.5 bestaat al (testgevallen). | Het nieuwe hoofdstuk heet **H8.7**. De regelcodes (VB) blijven. |
 | AF2 | BZ2 noemt per template welke vlakken het exemplaar vullen; BZ3 vraagt een expliciete bodem in elke bak. | Het exemplaar komt op één plaats uit de onderdelen (`metExemplaren`), voor elk onderdeel met herhaling. Met BZ1 volgt de bodem van een doosvormige bak vanzelf (binnen = naar het midden); expliciet gemaakt bij de bakken van de bakkentoren, waar de fout zat. BZ6 bewaakt alle templates. Daarbij gevonden: het front van een gedraaide lade (D6) had een vaste zijde "voor"; nu volgt het de lade. |
+| AF3 | PZ3 zegt "elk zijvlak van een kartonblok"; dan tellen ook de randen van 2 mm van elke plaat, die in het echt onder de omslag van het vlak van die plaat liggen (H3) of een open kartonrand zijn. | Een **plaatrand** (een vierhoek met een zijde ≤ 3,5 mm) telt niet mee in PZ3. De lijst bewust verborgen zijden staat in `kern/verborgen.ts`, met een reden per zijde. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 

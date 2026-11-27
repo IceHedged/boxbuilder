@@ -99,7 +99,7 @@ describe("BZ6: binnen wijst naar het midden van het exemplaar, buiten ervan weg"
           const b = perId.get(z.id);
           const ex = exemplaar.get(z.id);
           if (!b || !ex) continue;
-          const zijden = blokzijden(v, r.blokken).find((x) => x.id === z.id)?.zijden ?? [];
+          const zijden = blokzijden(v, r.blokken).find((x) => x.id === z.id && x.zijde === z.zijde)?.zijden ?? [];
           const d = dunste(b);
           const s = zijden.find((x) => AS[x][0] === d);
           if (!s) continue;

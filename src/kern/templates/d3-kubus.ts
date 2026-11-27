@@ -123,7 +123,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       rechthoekDeel("top", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]),
     ], binnen("DV1", "DV2", "DZL", "DZR", "T"), "bakBinnen", { zichtbaar: "open" }),
     // M3: kraag als schotpapier (over de bovenrand, beide zijden)
-    vlak("kraag", "binnen", "schotpapier", { Lo: KV.lengte, Wo: kt, Ho: kh }, buiten("KV1", "KV2", "KZ1", "KZ2"), "kraagPlaatsen", {
+    vlak("kraag", "binnen", "schotpapier", { Lo: KV.lengte, Wo: kt, Ho: kh }, [...buiten("KV1", "KV2", "KZ1", "KZ2"), ...binnen("KV1", "KV2", "KZ1", "KZ2")], "kraagPlaatsen", {
       zichtbaar: "open",
       extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2 }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2 }] },
     }),

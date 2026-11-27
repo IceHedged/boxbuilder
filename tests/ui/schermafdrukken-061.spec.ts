@@ -19,3 +19,16 @@ test("W2: bakkentoren 5 lagen, bak 5 binnen in binnenpapier", async ({ page }) =
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.6.1/w2-bakkentoren-5-lagen-binnen.png" });
 });
+
+// W3: molenwiek met alle lades open, penseel Binnenpapier op de binnenkant van lade 1 (PZ1, PZ2, PZ4).
+test("W3: D6 met penseel binnen, lades open", async ({ page }) => {
+  await nieuw(page, "d6");
+  for (const lade of await page.getByRole("slider", { name: "Lade" }).all()) await lade.fill("1");
+  await page.waitForTimeout(400);
+  const p = await page.getByTestId("weergave3d").evaluate((el) => (el as HTMLElement & { schermpunt: (i: string, z: string) => { x: number; y: number } }).schermpunt("LV1a", "voor"));
+  await page.locator("canvas").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press("4");
+  await page.mouse.move(p.x, p.y);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "docs/0.6.1/w3-d6-penseel-binnen-lades-open.png" });
+});

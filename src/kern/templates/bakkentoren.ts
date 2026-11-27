@@ -193,13 +193,12 @@ function bereken(o: Ontwerp): TemplateResultaat {
     { ...bakBuiten(bak), blokken: bakZijden("buiten"), extra: { lades: alleBakken } },
     bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, bakZijden("binnen"), "bakBinnen", "bak.binnen", { lades: lagen.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t })) }),
   );
+  // F6c, 6.5 (plan 0.6.1): de binnenkant van een helft = de wanden en (D1) de binnenzijde van dak en bodem; polygonen
+  // met spiegel − 2 rondom (H19.4)
   for (const h of ["A", "B"] as const) {
-    bekleding.push(
-      vlak(`helft${h}.binnen`, "binnen", "kast-binnen", { Lo: Sx - t, Wo: 0, Ho: binnenH }, binnen(`W${h}1`, `W${h}2`), "helftBinnen", {
-        zichtbaar: "open",
-        extra: { platen: [{ code: "WL", lengte: Sx - t, breedte: binnenH, aantal: 1 }, { code: "WK", lengte: Sy - 2 * t, breedte: binnenH, aantal: 1 }], scharnieren: { lengte: 0, aantal: 0 } },
-      }),
-    );
+    const delen: PolyDeel[] = [rechthoekDeel("WL", Sx - t, binnenH, [-2, -2, -2, -2]), rechthoekDeel("WK", Sy - 2 * t, binnenH, [-2, -2, -2, -2])];
+    if (dak && driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: driehoeken[h].map(() => -2), aantal: 2 });
+    bekleding.push(polyVlak(`helft${h}.binnen`, "binnen", delen, binnen(`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])), "helftBinnen", { zichtbaar: "open" }));
   }
   if (!dak && dekselIds.length) {
     const deksel = bouwBak(Sx + afgeleid.sd!, Sy + afgeleid.sd!, afgeleid.hd!, t, p);

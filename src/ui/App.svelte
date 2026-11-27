@@ -35,7 +35,7 @@
   import { effectieveStuklijst } from "../kern/stuklijst";
   import { berekenPapier, nietBekleed } from "../kern/bekleding/papier";
   import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
-  import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
+  import { vlakIndexen } from "../kern/zicht";
   import { uitslagenPerVlak } from "../kern/bekleding/uitslagen";
   import type { Zijdekleuren } from "../drie-d/weergave";
   import Toewijzing from "./Toewijzing.svelte";
@@ -113,25 +113,27 @@
   const vlakken = $derived(alleVlakken(staat.ontwerp, resultaat));
   const papier = $derived(berekenPapier(staat.ontwerp, resultaat));
   const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken));
-  // H16.4, punt 5: in 3D de kleur van het papier op elke blokzijde
+  // H16.4, punt 5; H16.6, PZ1: in 3D de kleur van het papier op elk zijvlak, uit vlakIndexen (één bron, ook prisma's)
+  const indexen = $derived(vlakken.map((v) => ({ id: v.id, ix: vlakIndexen(v, blokken) })));
   const zijden = $derived.by(() => {
     const uit: Zijdekleuren = {};
     const papierVan = toewijzing(staat.ontwerp, vlakken);
-    for (const v of vlakken) {
+    for (const { id, ix } of indexen) {
       // plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op
-      const kleur = staat.oplichten === v.id ? "#ff7a00" : staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[v.id])?.kleur;
-      for (const z of blokzijden(v, blokken)) {
-        uit[z.id] ??= {};
-        for (const zijde of z.zijden) if (kleur) uit[z.id]![zijde] = kleur;
+      const kleur = staat.oplichten === id ? "#ff7a00" : staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[id])?.kleur;
+      if (!kleur) continue;
+      for (const [blok, set] of ix) {
+        uit[blok] ??= {};
+        for (const i of set) uit[blok]![i] = kleur;
       }
     }
     return uit;
   });
-  /** H16.4, punt 4: het vlak waar een blokzijde bij hoort. */
-  function vlakVan(b: Blok3D, zijde: Zijde6 | null | undefined): string | null {
-    if (!zijde) return null;
+  /** H16.4, punt 4; PZ1: het vlak waar een zijvlak (index uit vlakkenVan) bij hoort. */
+  function vlakVan(b: Blok3D, zijde: number | null | undefined): string | null {
+    if (zijde === null || zijde === undefined) return null;
     // CH6: bij lagen (binnenpapier óver het binnenlinnen) telt de bovenste, het laatste vlak
-    return [...vlakken].reverse().find((v) => blokzijden(v, blokken).some((z) => z.id === b.id && z.zijden.includes(zijde)))?.id ?? null;
+    return [...indexen].reverse().find((x) => x.ix.get(b.id)?.has(zijde))?.id ?? null;
   }
   // plan 0.3, hoofdstuk 5: uitslagen voor elk vlak; een opgelicht vlak dooft na een paar seconden
   const vlakUitslagen = $derived(uitslagenPerVlak(staat.ontwerp, vlakken, blokken));
@@ -181,7 +183,7 @@
   }
   const linnenKleur = $derived(staat.ontwerp.papiersoorten?.find((p) => p.soort === "linnen")?.kleur ?? "#9c8f7a");
   const scharnierVan = (b: Blok3D | null) => (b && b.groep.startsWith("scharnier-") ? (linnenScharnieren.find((s) => b.id.startsWith(`${s.id}:`)) ?? null) : null);
-  function opZweef(b: Blok3D | null, zijde: Zijde6 | null) {
+  function opZweef(b: Blok3D | null, zijde: number | null) {
     const s = scharnierAan ? scharnierVan(b) : null;
     zweefScharnier = s?.id ?? null;
     zweef = b && !s ? vlakVan(b, zijde) : null;
@@ -268,7 +270,7 @@
   }
 
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
-  function kies3d(b: Blok3D, zijde?: Zijde6) {
+  function kies3d(b: Blok3D, zijde?: number) {
     // SZ3: klik op een strook: de strook licht op en de lijst toont de bekleedstap
     const s = scharnierAan ? scharnierVan(b) : null;
     if (s) {

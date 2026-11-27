@@ -41,7 +41,7 @@
     beweging?: Beweging;
     open?: number;
     ladeStand?: Record<string, number>;
-    onkies?: (b: Blok3D, zijde?: Zijde6) => void;
+    onkies?: (b: Blok3D, zijde?: number) => void;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
     /** H8: vrij boetseren, gekozen deel en de handelingen. */
     vrij?: boolean;
@@ -51,7 +51,7 @@
     /** H16.4, punt 5: kleur per blokzijde; punt 4: penseel en hover. */
     zijden?: Zijdekleuren;
     penseel?: boolean;
-    onzweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
+    onzweef?: (b: Blok3D | null, zijde: number | null) => void;
     /** KB3: onderdelen die bij de huidige stand botsen (rood). */
     rood?: string[];
     /** H21, SZ1–SZ4: weergave "Scharnieren". */

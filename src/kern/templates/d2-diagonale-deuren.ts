@@ -79,23 +79,24 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const g = t + 1;
   const deurDelen: PolyDeel[] = [];
-  const binnenPlaten: { code: string; lengte: number; breedte: number; aantal: number }[] = [];
+  // PZ3 (plan 0.6.1): de binnenkant van een deur = de wanden en de binnenzijde van zijn driehoeken (spiegel − 2, H19.4)
+  const binnenDelen: PolyDeel[] = [];
   for (const [kant, voor, poly] of [
     ["L", S - j / 2, vlakken.L],
     ["R", Mx - S - j / 2, vlakken.R],
   ] as const) {
     deurDelen.push(rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]));
     if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2 });
-    binnenPlaten.push({ code: `DZ${kant}`, lengte: Mz - t, breedte: Mh - 2 * t, aantal: 1 }, { code: `DV${kant}`, lengte: voor - t, breedte: Mh - 2 * t, aantal: 1 });
+    binnenDelen.push(rechthoekDeel(`DZ${kant}`, Mz - t, Mh - 2 * t, [-2, -2, -2, -2]), rechthoekDeel(`DV${kant}`, voor - t, Mh - 2 * t, [-2, -2, -2, -2]));
+    if (poly.length >= 3) binnenDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: poly.map(() => -2), aantal: 2 });
   }
   const bekleding: Bekledingsvlak[] = [
-    ...romp.bekleding.filter((v) => v.id !== "romp.buiten"),
+    // F8, 6.2 (plan 0.6.1): romp.buiten blijft: bij open deuren zijn de zijwanden, de voorkanten, de top en de bodem
+    // zichtbaar, en de achterwand ook dicht (geen mantelwand achter, L2); PZ3 bewaakt dit
+    ...romp.bekleding,
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
-    vlak("deur.binnen", "binnen", "kast-binnen", { Lo: Mz - t, Wo: 0, Ho: Mh - 2 * t }, binnen("DZL", "DVL", "DZR", "DVR"), "deurenBekleden", {
-      zichtbaar: "open",
-      extra: { platen: binnenPlaten, scharnieren: { lengte: 0, aantal: 0 } },
-    }),
+    polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
     polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * 15, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
   ];
 

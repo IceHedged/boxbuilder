@@ -217,27 +217,38 @@ export function vlakIndexen(v: Bekledingsvlak, blokken: Blok3D[]): VlakIndexen {
   const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
   const uit: VlakIndexen = new Map();
   if (leden.length === 0) return uit;
-  const om = omhulling(leden);
-  const c: Vec3 = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2) as Vec3;
+  // H15.7, BZ1: het midden per exemplaar (of van de referentieblokken), zoals blokzijden()
+  const middenVan = (id: string): Vec3 => {
+    const bron = v.blokken.find((x) => x.id === id);
+    const ref = (bron?.ref ?? []).map((r) => perId.get(r)).filter((b): b is Blok3D => b !== undefined);
+    const groep = ref.length ? ref : v.blokken.filter((x) => (x.exemplaar ?? "") === (bron?.exemplaar ?? "")).map((x) => perId.get(x.id)).filter((b): b is Blok3D => b !== undefined);
+    const om = omhulling(groep.length ? groep : leden);
+    return [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2) as Vec3;
+  };
   for (const z of blokzijden(v, blokken)) {
     const b = perId.get(z.id)!;
+    const c = middenVan(z.id);
     const vlakken = vlakkenVan(b);
     const naam = (f: Vlak3) => zijdenVan(f).some((x) => z.zijden.includes(x));
+    // een blok kan twee keer in een vlak staan (binnen en buiten, bijv. de kraag): de zijvlakken samen
+    const eerder = uit.get(b.id) ?? new Set<number>();
     if (!b.prisma) {
-      uit.set(b.id, new Set(vlakken.filter(naam).map((f) => f.index)));
+      uit.set(b.id, new Set([...eerder, ...vlakken.filter(naam).map((f) => f.index)]));
       continue;
     }
     const as = b.prisma.as;
     const kap = (f: Vlak3) => Math.abs(f.eigen[as]!) > 0.99;
-    const set = new Set(vlakken.filter((f) => kap(f) && naam(f)).map((f) => f.index));
-    const bron = v.blokken.find((x) => x.id === b.id);
+    const set = new Set([...eerder, ...vlakken.filter((f) => kap(f) && naam(f)).map((f) => f.index)]);
+    const bron = { zijde: z.zijde };
     const zijden = vlakken.filter((f) => !kap(f));
     // de zijden van een prisma altijd geometrisch (een template noemt ze soms in zijn eigen assen, bijv. "rechts")
     if (zijden.length) {
       // de grote zijden; daarvan de zijde weg van (buiten) of naar (binnen) het midden van het vlak
       const opp = (f: Vlak3) => oppervlak(f.punten);
       const max = Math.max(...zijden.map(opp));
-      const groot = zijden.filter((f) => opp(f) > max * 0.6);
+      // een platte prisma (dak, driehoek): de kappen zijn de grote zijden; de zijkanten zijn randen (blokzijden)
+      const kapOpp = Math.max(0, ...vlakken.filter(kap).map(opp));
+      const groot = max < kapOpp * 0.5 ? [] : zijden.filter((f) => opp(f) > max * 0.6);
       const midden = (f: Vlak3) => f.punten.reduce<Vec3>((s, p) => [s[0] + p[0] / f.punten.length, s[1] + p[1] / f.punten.length, s[2] + p[2] / f.punten.length], [0, 0, 0]);
       const weg = (f: Vlak3) => {
         const m = midden(f);
@@ -249,5 +260,61 @@ export function vlakIndexen(v: Bekledingsvlak, blokken: Blok3D[]): VlakIndexen {
     }
     uit.set(b.id, set);
   }
+  return uit;
+}
+
+/**
+ * H16.6, PZ3 (plan 0.6.1, N26): per zijvlak het zichtbare deel in een kijkhoek (0 … 1, zoals `zichtbaarheid`: 1 = recht
+ * naar de isometrische kijker gekeerd en niet verdekt). Eén raster voor alle vlakken. Sleutel: "blok#index".
+ */
+export function zichtPerZijvlak(vlakken: Vlak3[], k: Kijk, raster = 200): Map<string, number> {
+  const alle = vlakken.map((v) => inKijk(v, k));
+  const voor = alle.filter(naarKijker);
+  const uit = new Map<string, number>();
+  const pts = voor.flatMap((v) => v.punten.map(projecteer));
+  if (pts.length === 0) return uit;
+  const minX = Math.min(...pts.map((p) => p.x));
+  const maxX = Math.max(...pts.map((p) => p.x));
+  const minY = Math.min(...pts.map((p) => p.y));
+  const maxY = Math.max(...pts.map((p) => p.y));
+  const stap = Math.max(maxX - minX, maxY - minY, 1e-6) / raster;
+  const nx = Math.ceil((maxX - minX) / stap) + 1;
+  const ny = Math.ceil((maxY - minY) / stap) + 1;
+  const best = new Float64Array(nx * ny).fill(-Infinity);
+  const wie = new Int32Array(nx * ny).fill(-1);
+  voor.forEach((v, i) => {
+    const p2 = v.punten.map(projecteer);
+    const [a, b, c] = [0, 1, 2].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
+    const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
+    const dz = (x: number, y: number) => {
+      if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
+      const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
+      const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
+      return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
+    };
+    const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - minX) / stap));
+    const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - minX) / stap));
+    const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - minY) / stap));
+    const y1 = Math.min(ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - minY) / stap));
+    for (let gy = y0; gy <= y1; gy++) {
+      for (let gx = x0; gx <= x1; gx++) {
+        const x = minX + gx * stap;
+        const y = minY + gy * stap;
+        if (!binnen(p2, x, y)) continue;
+        const d = dz(x, y);
+        const k2 = gy * nx + gx;
+        if (d > best[k2]! + 1e-6) {
+          best[k2] = d;
+          wie[k2] = i;
+        }
+      }
+    }
+  });
+  const tel = new Map<number, number>();
+  for (let k2 = 0; k2 < wie.length; k2++) if (wie[k2]! >= 0) tel.set(wie[k2]!, (tel.get(wie[k2]!) ?? 0) + 1);
+  voor.forEach((v, i) => {
+    const totaal = oppervlak(v.punten) / Math.sqrt(3);
+    if (totaal > 0) uit.set(`${v.blok}#${v.index}`, Math.min(1, ((tel.get(i) ?? 0) * stap * stap) / totaal));
+  });
   return uit;
 }

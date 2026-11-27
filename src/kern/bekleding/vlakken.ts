@@ -317,7 +317,7 @@ function dunste(b: Blok3D): 0 | 1 | 2 {
  * H15.1: welke zijden van welk blok dit vlak kleurt. Buiten: de zijde van de dikte-as die van het midden
  * van het vlak af ligt, met de randen op de omhulling en de bovenrand (omslag); binnen: de andere zijde.
  */
-export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; zijden: Zijde6[] }[] {
+export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; zijde: Blokzijde["zijde"]; zijden: Zijde6[] }[] {
   const perId = new Map(blokken.map((b) => [b.id, b]));
   const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
   if (leden.length === 0) return [];
@@ -327,7 +327,7 @@ export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; 
     const groep = v.blokken.filter((z) => (z.exemplaar ?? "") === sleutel).map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
     if (groep.length) omPer.set(sleutel, omhulling(groep));
   }
-  const uit: { id: string; zijden: Zijde6[] }[] = [];
+  const uit: { id: string; zijde: Blokzijde["zijde"]; zijden: Zijde6[] }[] = [];
   for (const z of v.blokken) {
     const b = perId.get(z.id);
     if (!b) continue;
@@ -356,7 +356,7 @@ export function blokzijden(v: Bekledingsvlak, blokken: Blok3D[]): { id: string; 
     // H15.3 (wand-3): een bovenrand onder K3 is verborgen
     if (v.randen.boven === "verborgen" && z.zijde === "buiten" && !z.alleen) zijden = zijden.filter((x) => x !== "boven");
     if (z.zonder) zijden = zijden.filter((x) => !z.zonder!.includes(x));
-    if (zijden.length > 0) uit.push({ id: z.id, zijden });
+    if (zijden.length > 0) uit.push({ id: z.id, zijde: z.zijde, zijden });
   }
   return uit;
 }
