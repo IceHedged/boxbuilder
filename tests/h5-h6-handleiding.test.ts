@@ -27,7 +27,14 @@ function tekstKaders(svg: string) {
   for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
     const attr = m[1]!;
     const inhoud = m[2]!.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
-    const num = (naam: string) => Number(new RegExp(`\\b${naam}="([-\\d.]+)"`).exec(attr)?.[1] ?? NaN);
+    // AZ6 (plan 0.6): een code in het vlak van een zijde (matrix) telt met zijn midden
+    const mx = /matrix\(([-\d. ]+)\)/.exec(attr);
+    if (mx) {
+      const [, , , , e, f2] = mx[1]!.split(" ").map(Number);
+      uit.push({ tekst: inhoud, x0: e!, x1: e!, y0: f2!, y1: f2! });
+      continue;
+    }
+    const num =(naam: string) => Number(new RegExp(`\\b${naam}="([-\\d.]+)"`).exec(attr)?.[1] ?? NaN);
     const x = num("x");
     const y = num("y");
     const f = num("font-size");

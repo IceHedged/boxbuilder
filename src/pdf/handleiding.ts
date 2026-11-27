@@ -9,14 +9,17 @@ import { bouwStappen, maakStuklijst } from "../kern/stappen";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
-import { snijoverzichtPagina, stapPagina, stapPaginaH20, tekstVan, titelPagina, voorbladTemplate, type HandleidingTeksten, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
+import { snijoverzichtPagina, stapPagina, stapPaginaH20, tekstVan, titelPagina, voorbladTemplate, type HandleidingTeksten, type Inzet, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
 import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { context, handleidingBlokken, handleidingStappen, stapBlokken, werkstukBlokken } from "../kern/handleiding";
 import { eigenBlokken } from "../kern/onderdelen";
 import { standVan } from "../kern/stand";
-import { blokzijden, type Zijde6 } from "../kern/bekleding/vlakken";
-import { inzettenVan } from "./inzetten";
+import { vlakIndexen, type VlakIndexen } from "../kern/zicht";
+import { inzettenVan, vouwInzetten } from "./inzetten";
+import { vouwreeks } from "../kern/bekleding/vouwreeks";
+import type { Uitslagdeel } from "../kern/uitslag";
+import { berekenTemplate } from "../kern/templates";
 import { grijsbordPerDikte } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
 import type { LinnenScharnier } from "../kern/scharnieren";
@@ -70,7 +73,7 @@ export function maakHandleiding(
   for (const stap of stappen) {
     inhoud.push({
       titel: `${stap.nummer}. ${tk.t(stap.kop)}`,
-      maak: (voet) => stapPagina(stap, maten, kleuren, kleuren.bak ?? "#7fb3d5", tk, voet),
+      maak: (voet) => stapPagina(stap, maten, kleuren, kleuren.bak ?? "#7fb3d5", tk, voet, stap.tafereel === "bekleed" ? kraagdoosVouw(ontwerp, bakKeuze, kleuren.bak ?? "#7fb3d5", tk) : undefined),
     });
   }
   // H6: aftekentekening per vel (of per deel zonder velmaat).
@@ -88,6 +91,18 @@ export function maakHandleiding(
     })),
     pastNiet,
   };
+}
+
+/** H23 (VR1, 3.4): de vouwreeks van bak.buiten van de kraagdoos (P1, kruis) voor stap 5. */
+function kraagdoosVouw(ontwerp: Ontwerp, keuze: { optie: { delen: { uitslag?: Uitslagdeel }[] } } | undefined, kleur: string, tk: HandleidingTeksten): Inzet[] | undefined {
+  if (!keuze) return undefined;
+  const r = berekenTemplate(ontwerp);
+  const vlak = r.bekleding.find((v) => v.id === "bak.buiten");
+  if (!vlak) return undefined;
+  const zijden = vlakIndexen(vlak, r.blokken);
+  const skelet = r.blokken.filter((b) => b.groep === "bak");
+  const fases = vouwreeks(vlak, keuze.optie.delen.map((d) => d.uitslag).filter((u): u is Uitslagdeel => u !== undefined), skelet, { t: ontwerp.instellingen.t ?? 2, zijden });
+  return vouwInzetten(fases, "boven-voor-rechts", kleur, tk);
 }
 
 type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" };
@@ -289,7 +304,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
   const dichtBlokken = handleidingBlokken(r);
   for (const stap of stappen) {
     let vlak: VlakInfo | undefined;
-    let vlakZijden: Map<string, Zijde6[]> | undefined;
+    let vlakZijden: VlakIndexen | undefined;
     if (stap.vlak) {
       const soort = ontwerp.papiersoorten?.find((p) => p.id === papierVan[stap.vlak!]);
       const k = papier.flatMap((x) => x.keuzes).find((x) => x.laag === stap.vlak);
@@ -302,7 +317,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
         ...(k?.optie.delen[0]?.uitslag ? { detail: k.optie.delen[0].uitslag } : {}),
       };
       const def = vlakken.find((v) => v.id === stap.vlak);
-      if (def) vlakZijden = new Map(blokzijden(def, dichtBlokken).map((z) => [z.id, z.zijden]));
+      if (def) vlakZijden = vlakIndexen(def, dichtBlokken);
     }
     const blokken = stap.soort === "klaar" || stap.soort === "karton" ? [] : stapBlokken(r, stap, ctx);
     // HL8: de verschillen per lade (Hk van O5 en D2)

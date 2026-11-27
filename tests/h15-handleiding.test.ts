@@ -28,7 +28,7 @@ describe("H15.4, BV2: bekleedstappen per vlak (plan 0.6: per onderdeel)", () => 
     const plek = (id: TemplateId, vlak: string) => stappenVan(id).findIndex((s) => s.vlak === vlak);
     expect(plek("o1", "bak.buiten")).toBeLessThan(plek("o1", "bak.binnen"));
     expect(plek("o1", "bak.binnen")).toBeLessThan(plek("o1", "schotten"));
-    expect(stappenVan("o3").filter((s) => s.onderdeel === "lade").map((s) => s.vlak ?? s.soort)).toEqual(["bouw", "lade.buiten", "lusje", "lade.binnen", "lade.front"]);
+    expect(stappenVan("o3").filter((s) => s.onderdeel === "lade").map((s) => s.vlak ?? s.soort)).toEqual(["bouw", "lade.buiten", "lusje", "lade.binnen"]);
     for (const id of ["o4", "chitsu"] as const) {
       const s = stappenVan(id);
       expect(s.findIndex((x) => x.vlak === "kast.binnen"), id).toBeGreaterThan(s.findIndex((x) => x.soort === "sluiting"));

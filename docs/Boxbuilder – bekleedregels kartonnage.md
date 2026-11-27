@@ -867,6 +867,8 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | U5 | OD2 ("opening naar boven") en AZ3 ("deksel binnen: omgedraaid") spreken elkaar tegen voor een deksel of klep. | Het eigen assenstelsel van een onderdeel is zijn **gesloten stand**, op de tafel gezet (onderkant op y = 0). Een deksel ligt dus met de plaat boven; bij binnen bekleden draait de tekening hem om (AZ3). |
 | U6 | Plan 0.6, hoofdstuk 10 (raster in Edge). | Niet uitgevoerd: door de gebruiker zelf opgelost (27 nov). |
 | U7 | BV3 vervangt LT4; LT4 noemt het front, BV3 de voorwand van het skelet. | Zonder frontplaat (N14) is de voorwand het front. Met frontplaat gaat de gleuf door frontplaat en voorwand. |
+| U9 | Plan 0.6, 3.4: "veelhoekbak 8-hoek: strook buiten … 5 fases". De strook rondom heeft 5 fases (H23.3, a–e); de losse bodem (Q9) is een tweede deel en krijgt volgens VR4 een eigen fase. | De strook heeft **5 fases**; met de bodem samen **6**. De test controleert de 5 fases van de strook en de 6e fase "deel 2". |
+| U10 | Plan 0.6, 6.9 (bakkentoren): "… helften binnen → sluiting of deksel"; BV4 zegt: lus en pen ná buiten, vóór binnen. | **BV4 geldt** (volgordetest BV6): de sluiting komt ná de buitenbekleding van de helften en vóór hun binnenbekleding. |
 | U8 | Kast van platen op linnen (O2, O3a, O3, O4): de stand "open" van de 3D-weergave ligt niet plat (K3 op 105°). | Het eigen assenstelsel van een kast is **plat op het linnen** (alle platen uitgeklapt om hun linnen scharnier, H20.4). De samenvoegstap toont de kast in de gesloten stand van het geheel. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)

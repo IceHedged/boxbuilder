@@ -314,7 +314,9 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
     const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((x, y) => y - x);
     return m[0]! * m[1]!;
   };
-  const basis = [...platen].sort((a, b) => opp(b) - opp(a) || a.min[1] - b.min[1])[0]!;
+  // de onderste van de grootste platen (de bodem): dan ligt de buitenkant van de kast onder, op het linnen
+  const grootste = Math.max(...platen.map(opp));
+  const basis = platen.filter((b) => opp(b) >= grootste * 0.9).sort((a, b) => a.min[1] - b.min[1] || opp(b) - opp(a))[0]!;
   uit.set(basis.id, EENHEID);
   const ids = new Set(platen.map((b) => b.id));
   const buiten = scharnieren.filter((s) => s.zijde === "buiten" && ids.has(s.platen[0]) && ids.has(s.platen[1]));

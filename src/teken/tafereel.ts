@@ -1,17 +1,17 @@
 // H20.5 (plan 0.6, Z4): isometrische tekening van een tafereel in een kijkhoek (AZ1), met gedraaide blokken in hun
 // echte vorm (AZ7), een kleur per blokzijde, de code van elk kartondeel op zijn grootste zichtbare zijde (AZ6),
 // papier als dunne veelhoeken (vouwreeks, H23) en pijlen. Zonder DOM: geeft SVG-tekst.
-import type { Zijde6 } from "../kern/bekleding/vlakken";
 import { matPunt, matRichting, type Blok3D, type Vec3 } from "../kern/ruimte";
-import { inKijk, KIJK_MAT, naarKijker, projecteer, vlakkenVan, zijdenVan, type Kijk, type Vlak3 } from "../kern/zicht";
+import { inKijk, KIJK_MAT, naarKijker, projecteer, vlakkenVan, type Kijk, type Vlak3 } from "../kern/zicht";
 import { tekenvolgorde, tint } from "./isometrie";
 import type { Kader } from "./labels";
 
 export interface TekenBlok {
   blok: Blok3D;
   kleur: string;
-  /** Een eigen kleur per zijde (H15: het vlak in de kleur van zijn papier). */
-  zijden?: Partial<Record<Zijde6, string>>;
+  /** H15: de zijvlakken (index uit vlakkenVan) van het bekledingsvlak, in de kleur van zijn papier. */
+  vlakken?: Set<number>;
+  vlakKleur?: string;
   /** AZ6: de code van het kartondeel op zijn grootste zichtbare zijde. */
   code?: string;
   codeKleur?: string;
@@ -51,6 +51,8 @@ function factor(n: Vec3): number {
 interface Item {
   min: Vec3;
   max: Vec3;
+  /** De zijvlakken als vlak (normaal, waarde) in de kijkruimte, voor de afstand van papier tot het blok. */
+  vlakken?: { n: Vec3; c: number; voor: boolean; punten: Vec3[] }[];
   teken: (P: (p: Vec3) => { x: number; y: number }) => string[];
 }
 
@@ -152,10 +154,10 @@ export function tafereelSvg(
     items.push({
       min,
       max,
+      vlakken: vlakken.map((v) => ({ n: v.normaal, c: v.normaal[0] * v.punten[0]![0] + v.normaal[1] * v.punten[0]![1] + v.normaal[2] * v.punten[0]![2], voor: naarKijker(v), punten: v.punten })),
       teken: (P) => {
         const uit = voor.map((v) => {
-          const z = zijdenVan(v)[0];
-          const basis = (z && t.zijden?.[z]) ?? t.kleur;
+          const basis = t.vlakKleur && t.vlakken?.has(v.index) ? t.vlakKleur : t.kleur;
           const dek = t.dekking !== undefined ? ` fill-opacity="${t.dekking}"` : "";
           return `<path d="${pad(v.punten.map(P))}" fill="${tint(basis, factor(v.normaal))}"${dek} stroke="#333" stroke-width="0.2"${t.streep ? ' stroke-dasharray="1.2 0.8"' : ""} stroke-linejoin="round"/>`;
         });
@@ -177,11 +179,34 @@ export function tafereelSvg(
       },
     });
   }
+  // VR3: papier dat op een blok ligt, wordt direct na dat blok getekend (dan dekt het juiste blok het af)
+  const blokItems = items.length;
+  const bijBlok = new Map<number, Item[]>();
+  const achterBlok = new Map<number, Item[]>();
+  const eerst: Item[] = [];
+  const laatst: Item[] = [];
   for (const p of opties.papier ?? []) {
     const punten = p.punten.map((q) => matPunt(m, q));
     allePunten.push(...punten);
     const { min, max } = omvat(punten);
-    items.push({
+    const c = punten.reduce<Vec3>((s2, q) => [s2[0] + q[0] / punten.length, s2[1] + q[1] / punten.length, s2[2] + q[2] / punten.length], [0, 0, 0]);
+    // VR3: het papier ligt op een zijvlak van een blok (binnen 0,8 mm van het vlak, binnen het blok)
+    let drager = -1;
+    let dragerVoor = true;
+    let afstand = 0.8;
+    for (let i = 0; i < blokItems; i++) {
+      const b = items[i]!;
+      if ([0, 1, 2].some((k) => c[k]! < b.min[k]! - 1 || c[k]! > b.max[k]! + 1)) continue;
+      for (const v of b.vlakken ?? []) {
+        const d = Math.abs(v.n[0] * c[0] + v.n[1] * c[1] + v.n[2] * c[2] - v.c);
+        if (d < afstand && binnenVlak(v, c)) {
+          afstand = d;
+          drager = i;
+          dragerVoor = v.voor;
+        }
+      }
+    }
+    const item: Item = {
       min,
       max,
       teken: (P) => {
@@ -191,21 +216,61 @@ export function tafereelSvg(
         if (l && l[0] + l[1] + l[2] > 1e-6) uit.push(arcering(q));
         return uit;
       },
-    });
+    };
+    // op een zijvlak dat van de kijker af wijst: het blok dekt het papier (eerst papier, dan blok)
+    if (drager >= 0) (dragerVoor ? bijBlok : achterBlok).set(drager, [...((dragerVoor ? bijBlok : achterBlok).get(drager) ?? []), item]);
+    else {
+      // een groot stuk (linnen over meer platen): in het vlak van een zijde van een blok eronder of erboven
+      let vlakVoor: boolean | null = null;
+      for (let i = 0; i < blokItems && vlakVoor === null; i++) {
+        const b = items[i]!;
+        if ([0, 1, 2].some((k) => max[k]! < b.min[k]! - 1 || min[k]! > b.max[k]! + 1)) continue;
+        for (const v of b.vlakken ?? []) if (Math.abs(v.n[0] * c[0] + v.n[1] * c[1] + v.n[2] * c[2] - v.c) < 0.8 && Math.abs(v.n[0] * (max[0] - min[0]) + v.n[1] * (max[1] - min[1]) + v.n[2] * (max[2] - min[2])) < 0.8) {
+          vlakVoor = v.voor;
+          break;
+        }
+      }
+      if (vlakVoor === false) eerst.push(item);
+      else if (vlakVoor === true) laatst.push(item);
+      else items.push(item);
+    }
   }
   const extra = (opties.extraPunten ?? []).map((q) => matPunt(m, q));
   const pijlen = (opties.pijlen ?? []).map((x) => ({ ...x, van: matPunt(m, x.van), naar: matPunt(m, x.naar) }));
   const P = pasIn([...allePunten, ...extra, ...pijlen.flatMap((x) => [x.van, x.naar])], kader, opties.marge ?? 4);
   const volgorde = tekenvolgorde(items.map((x) => ({ min: x.min, max: x.max, kleur: "" })));
   const svg: string[] = [];
+  for (const x of eerst) svg.push(...x.teken(P));
   const gebruikt = new Set<number>();
   for (const v of volgorde) {
     const i = items.findIndex((x, j) => !gebruikt.has(j) && x.min === v.min && x.max === v.max);
     gebruikt.add(i);
+    for (const x of achterBlok.get(i) ?? []) svg.push(...x.teken(P));
     svg.push(...items[i]!.teken(P));
+    // het papier op dit blok, van achter naar voor
+    const papier = [...(bijBlok.get(i) ?? [])].sort((a, b) => a.min[0] + a.min[1] + a.min[2] + a.max[0] + a.max[1] + a.max[2] - (b.min[0] + b.min[1] + b.min[2] + b.max[0] + b.max[1] + b.max[2]));
+    for (const x of papier) svg.push(...x.teken(P));
   }
+  for (const x of laatst) svg.push(...x.teken(P));
   for (const x of pijlen) svg.push(pijlSvg(P(x.van), P(x.naar), x.kleur ?? "#c0392b"));
   return { svg: svg.join("\n"), P: (p) => P(matPunt(m, p)) };
+}
+
+/** Ligt de loodrechte projectie van p binnen het (convexe) zijvlak? */
+function binnenVlak(v: { n: Vec3; punten: Vec3[] }, p: Vec3): boolean {
+  const k = [0, 1, 2].sort((a, b) => Math.abs(v.n[b]!) - Math.abs(v.n[a]!))[0]!;
+  const [a, b] = [0, 1, 2].filter((i) => i !== k) as [number, number];
+  const q = v.punten.map((x) => ({ x: x[a]!, y: x[b]! }));
+  let teken = 0;
+  for (let i = 0; i < q.length; i++) {
+    const r = q[i]!;
+    const t = q[(i + 1) % q.length]!;
+    const z = (t.x - r.x) * (p[b]! - r.y) - (t.y - r.y) * (p[a]! - r.x);
+    if (Math.abs(z) < 1e-9) continue;
+    if (teken === 0) teken = Math.sign(z);
+    else if (Math.sign(z) !== teken) return false;
+  }
+  return true;
 }
 
 /** Een pijl op papier met een punt. */

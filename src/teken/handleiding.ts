@@ -6,7 +6,7 @@ import type { Maten } from "../kern/maten";
 import type { MeetNa, Stap, Stuklijst } from "../kern/stappen";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { HStap, Tekst } from "../kern/handleiding";
-import type { Zijde6 } from "../kern/bekleding/vlakken";
+import type { VlakIndexen } from "../kern/zicht";
 import { omhulling, type Vec3 as KernVec3 } from "../kern/ruimte";
 import { tafereelSvg, type Pijl, type TekenBlok } from "./tafereel";
 import type { Snijregel } from "../kern/snijoverzicht";
@@ -246,6 +246,7 @@ export function stapPagina(
   papierKleurBak: string,
   tk: HandleidingTeksten,
   voet: string,
+  vouw?: Inzet[],
 ): string {
   const uit: string[] = [];
   uit.push(tekst(MARGE, 13, tk.t("handleiding.stapVan", { n: String(stap.nummer) }), 3.2, 'fill="#444"'));
@@ -280,7 +281,15 @@ export function stapPagina(
     uit.push(alinea(kx, ky, tk.t("handleiding.meetNaUitleg"), kb, 2.5, 'fill="#444"').svg);
     ky += 12;
   }
-  if (stap.tafereel === "bekleed") {
+  if (stap.tafereel === "bekleed" && vouw?.length) {
+    // H23 (plan 0.6, VR1): de vouwreeks uit de echte uitslag vervangt de vaste hoekuitsnede
+    const ph = Math.min(40, (PAGINA.h - ky - 12) / vouw.length);
+    vouw.forEach((z, i) => {
+      uit.push(tekst(kx, ky, `${String.fromCharCode(97 + i)}. ${z.titel}`, 2.5, 'font-weight="bold"'));
+      uit.push(z.teken({ x: kx, y: ky + 1.5, b: kb, h: ph - 4 }));
+      ky += ph;
+    });
+  } else if (stap.tafereel === "bekleed") {
     // H6: hoekuitsnede, plat → omhoog → over de flap
     const namen = [tk.t("handleiding.plat"), tk.t("handleiding.omhoog"), tk.t("handleiding.overFlap")];
     const ph = 46;
@@ -576,7 +585,7 @@ export interface StapInhoud {
   /** HL4: de blokken van de stap (stapBlokken: los onderdeel of samenvoeging), zonder kijkdraaiing. */
   blokken: KernBlok[];
   /** H15: per blok de zijden van het vlak van deze stap (in de kleur van zijn papier). */
-  vlakZijden?: Map<string, Zijde6[]>;
+  vlakZijden?: VlakIndexen;
   stuklijst: KernStuklijst;
   vlak?: VlakInfo;
   /** HL6: tekst per scharnier (naam, stripmaat, plaats). */
@@ -628,7 +637,7 @@ export function tekstVan(tk: HandleidingTeksten, t: Tekst): string {
 }
 
 /** De blokken als tekenblokken: nieuw in de accentkleur, het vlak in zijn kleur, de rest grijs; codes op karton. */
-export function tekenBlokken(blokken: KernBlok[], opties: { nieuw?: Set<string>; vlakZijden?: Map<string, Zijde6[]>; vlakKleur?: string | null; codes?: boolean; codeGrijs?: boolean }): TekenBlok[] {
+export function tekenBlokken(blokken: KernBlok[], opties: { nieuw?: Set<string>; vlakZijden?: VlakIndexen; vlakKleur?: string | null; codes?: boolean; codeGrijs?: boolean }): TekenBlok[] {
   return blokken.map((b) => {
     const strook = b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen" || b.groep === "linnenstrook";
     const nieuw = opties.nieuw?.has(b.id) ?? false;
@@ -638,7 +647,7 @@ export function tekenBlokken(blokken: KernBlok[], opties: { nieuw?: Set<string>;
     return {
       blok: b,
       kleur,
-      ...(zijden && opties.vlakKleur ? { zijden: Object.fromEntries(zijden.map((z) => [z, opties.vlakKleur!])) } : {}),
+      ...(zijden && opties.vlakKleur ? { vlakken: zijden, vlakKleur: opties.vlakKleur } : {}),
       ...(code ? { code, codeKleur: opties.codeGrijs ? "#777" : "#222" } : {}),
     };
   });

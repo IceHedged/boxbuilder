@@ -135,7 +135,7 @@ describe("6.5, BV1: clamshell met lade", () => {
   it("romp → dekselbak → kast → romp en dekselbak op de kast → lade (skelet, buiten, lusje, binnen) → lade passen", () => {
     const volgorde = s.map((x) => x.onderdeel ?? x.samenvoeging ?? x.soort).filter((x, i, a) => x !== a[i - 1]);
     expect(volgorde).toEqual(["karton", "romp", "dekselbak", "kast", "rompOpK1", "dekselbakOpK3", "lade", "ladePassen", "klaar"]);
-    expect(s.filter((x) => x.onderdeel === "lade").map((x) => x.soort)).toEqual(["bouw", "bekleed", "lusje", "bekleed", "bekleed"]);
+    expect(s.filter((x) => x.onderdeel === "lade").map((x) => x.soort)).toEqual(["bouw", "bekleed", "lusje", "bekleed"]);
   });
   it("de dekselbak binnen is omgedraaid; de lade staat los", () => {
     expect(s.find((x) => x.id === "dekselbak.binnen:dekselbak.binnen")!.aanzicht.omgedraaid).toBe(true);

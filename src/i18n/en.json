@@ -867,5 +867,9 @@
   "vouw.binnenEerste": "place the bottom or first wall",
   "vouw.binnenRest": "press on the other walls",
   "vouw.deel": "part {n} ({naam}) added, seam on the edge",
-  "vouw.overige": "the other parts"
+  "vouw.overige": "the other parts",
+  "vouw.strookEen": "strip glued on board 1",
+  "vouw.strookTwee": "over the gap onto board 2",
+  "vouw.strookProef": "test-fold the hinge",
+  "tstap.klaar.kop": "Done"
 }

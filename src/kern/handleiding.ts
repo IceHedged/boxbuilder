@@ -4,7 +4,6 @@
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
 import type { Bekledingsvlak } from "./bekleding/vlakken";
-import { blokzijden } from "./bekleding/vlakken";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, omdraaien, onderdelenVan, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
@@ -12,7 +11,7 @@ import { omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "./ru
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { standVan, type Stand } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { kiesKijk, vlakkenVan, zijdenVan, type Kijk, type Vlak3 } from "./zicht";
+import { kiesKijk, vlakIndexen, vlakkenVan, type Kijk, type Vlak3 } from "./zicht";
 
 export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "samenvoegen" | "klaar";
 
@@ -89,7 +88,12 @@ export function werkstukBlokken(r: TemplateResultaat): Blok3D[] {
 export function vlakkenMetPapier(o: Ontwerp, r: TemplateResultaat): Bekledingsvlak[] {
   const vlakken = alleVlakken(o, r).filter((v) => v.groep !== "vrij");
   const papier = toewijzing(o, vlakken);
-  return vlakken.filter((v) => papier[v.id] !== null && papier[v.id] !== undefined);
+  return vlakken.filter((v) => {
+    if (papier[v.id] === null || papier[v.id] === undefined) return false;
+    // BK2: een front zonder frontplaat met het papier van de lade is al bekleed (geen opleg, geen eigen stap)
+    if (v.type === "lade-front" && (v.extra?.front?.tf ?? 0) === 0 && papier[v.id] === papier[v.id.replace(/front$/, "buiten")]) return false;
+    return true;
+  });
 }
 
 // ------------------------------------------------------------------ teksten
@@ -317,7 +321,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const rest = (r.linnenScharnieren ?? []).filter((s) => !gedaan.has(s.id)).map((s) => s.id);
   if (rest.length) uit.push({ id: "scharnieren", soort: "scharnieren", kop: { sleutel: "tstap.scharnieren.kop" }, uitleg: { sleutel: "tstap.scharnieren.uitleg" }, bouw: [], codes: [], scharnieren: rest, zichtbaar: blokken.map((b) => b.id), nieuw: strokenVan(rest) });
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
-  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.drogen.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : "tstap.drogen.uitleg" }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
+  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : "tstap.drogen.uitleg" }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
   const omnummer = uit.map((s, i) => ({ nummer: i + 1, ...s }));
   return omnummer.map((s) => ({ ...s, aanzicht: aanzichtVan(o, r, s, onderdelen, samenvoegingen, vlakkenAlle) }));
 }
@@ -412,10 +416,7 @@ function doorsneden(blokken: Blok3D[]): Set<string>[] {
   return sets.filter((s) => s.length > 0 && s.length < blokken.length).map((s) => new Set(s));
 }
 
-/** H15: de zijden van de blokken die een vlak bekleedt (in de eigen coördinaten van elk blok). */
-function doelZijden(v: Bekledingsvlak, blokken: Blok3D[]): Map<string, Set<string>> {
-  return new Map(blokzijden(v, blokken).map((z) => [z.id, new Set(z.zijden)]));
-}
+
 
 /** AZ1–AZ3: het aanzicht van een stap. */
 function aanzichtVan(o: Ontwerp, r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[], vlakken: Bekledingsvlak[]): Aanzicht {
@@ -439,11 +440,15 @@ function aanzichtVan(o: Ontwerp, r: TemplateResultaat, stap: Omit<HStap, "aanzic
   const blokken = stapBlokken(r, { ...stap, aanzicht: basis }, ctx);
   // het doel: de zijden van het vlak, anders de nieuwe delen (alle zijden)
   const vlak = stap.vlak ? vlakken.find((v) => v.id === stap.vlak) : undefined;
-  const zijden = vlak ? doelZijden(vlak, ctx.blokken) : undefined;
+  const zijden = vlak ? vlakIndexen(vlak, ctx.blokken) : undefined;
   const nieuw = new Set(stap.nieuw);
   const metZijden = zijden !== undefined && zijden.size > 0;
-  const doel = (v: Vlak3) => nieuw.has(v.blok) || (metZijden && zijden!.get(v.blok) !== undefined && zijdenVan(v).some((z) => zijden!.get(v.blok)!.has(z)));
-  const voorkeur: Kijk[] = binnen ? ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"] : ["boven-voor-rechts"];
+  // het doel: de zijden van het vlak (en de nieuwe linnen stroken); zonder vlak de nieuwe delen
+  const strookIds = new Set(blokken.filter((b) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen").map((b) => b.id));
+  const doel = (v: Vlak3) => (metZijden ? (nieuw.has(v.blok) && strookIds.has(v.blok)) || (zijden!.get(v.blok)?.has(v.index) ?? false) : nieuw.has(v.blok));
+  // AZ1: voorkeur van boven (een bekleedstap buiten mag van onder als de bodem het grootste deel is)
+  const vanBoven: Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
+  const voorkeur: Kijk[] = binnen || stap.soort !== "bekleed" ? vanBoven : ["boven-voor-rechts"];
   // de dunne linnen stroken dekken het vlak niet af (ze liggen erop); alleen als ze zelf nieuw zijn tellen ze
   const strook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen";
   const vlakkenVanStap = (b: Blok3D[]) => b.filter((z) => !strook(z) || nieuw.has(z.id)).flatMap(vlakkenVan);

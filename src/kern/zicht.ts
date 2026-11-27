@@ -1,8 +1,8 @@
 // H20.5, AZ1–AZ2 (plan 0.6): kijkhoeken en zichtbaarheid. De tekeningen zijn isometrisch; een kijkhoek draait het
 // model eerst (veelvoud van 90°), zodat de kijker altijd aan de kant van +x, +y, +z staat. De zichtbaarheid van een
 // vlak telt de punten van een fijn raster die het vlak echt toont (met verdekking). Geen DOM.
-import type { Zijde6 } from "./bekleding/vlakken";
-import { matPunt, matRichting, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { blokzijden, type Bekledingsvlak, type Zijde6 } from "./bekleding/vlakken";
+import { matPunt, matRichting, omhulling, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 
 export type Kijk = "boven-voor-rechts" | "boven-voor-links" | "boven-achter-rechts" | "boven-achter-links" | "onder-voor-rechts" | "onder-voor-links";
 export const KIJKEN: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links", "onder-voor-rechts", "onder-voor-links"];
@@ -29,6 +29,8 @@ export const diepte = (p: Vec3) => p[0] + p[1] + p[2];
 
 export interface Vlak3 {
   blok: string;
+  /** Volgnummer van het zijvlak in het blok (vast, ook als het blok draait). */
+  index: number;
   /** Hoekpunten in de wereld, tegen de klok in van buiten gezien. */
   punten: Vec3[];
   /** Buitennormaal in de wereld. */
@@ -57,7 +59,7 @@ export function vlakkenVan(b: Blok3D): Vlak3[] {
   const v = vormVan(b);
   const naar = (p: Vec3) => matPunt(v.matrix, p);
   const uit: Vlak3[] = [];
-  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, punten: eigen.map(naar), normaal: norm(matRichting(v.matrix, n)), eigen: n });
+  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, index: uit.length, punten: eigen.map(naar), normaal: norm(matRichting(v.matrix, n)), eigen: n });
   if (v.prisma) {
     const { as, punten } = v.prisma;
     const [a, c] = vlakAssen(as);
@@ -192,9 +194,60 @@ function binnen(p: { x: number; y: number }[], x: number, y: number): boolean {
 
 /** AZ1: de voorkeurshoek als het doel daar ≥ 40 % zichtbaar is, anders de hoek met de meeste zichtbaarheid. */
 export function kiesKijk(vlakken: Vlak3[], doel: (v: Vlak3) => boolean, voorkeur: Kijk[] = ["boven-voor-rechts"]): { kijk: Kijk; zicht: number } {
-  for (const k of voorkeur) {
-    const z = zichtbaarheid(vlakken, doel, k);
-    if (z >= 0.4) return { kijk: k, zicht: z };
+  const pogingen = voorkeur.map((k) => ({ kijk: k, zicht: zichtbaarheid(vlakken, doel, k) }));
+  const eerste = pogingen.find((p) => p.zicht >= 0.4);
+  if (eerste) return eerste;
+  // de beste voorkeurshoek als die nog een redelijk deel toont; anders de beste van alle hoeken
+  const beste = [...pogingen].sort((a, b) => b.zicht - a.zicht)[0];
+  const alle = KIJKEN.map((k) => ({ kijk: k, zicht: zichtbaarheid(vlakken, doel, k) })).sort((a, b) => b.zicht - a.zicht)[0]!;
+  if (beste && beste.zicht >= 0.25 && beste.zicht >= alle.zicht * 0.6) return beste;
+  return alle;
+}
+
+/** H15: per blok de zijvlakken (index uit vlakkenVan) die een bekledingsvlak bekleedt. */
+export type VlakIndexen = Map<string, Set<number>>;
+
+/**
+ * H15: welke zijvlakken een bekledingsvlak bekleedt, uit de gesloten blokken. Een doos: de zijden van blokzijden. Een
+ * prisma (veelhoek, schuine plaat): de grote zijde die van het midden van het vlak af wijst (buiten) of ernaartoe
+ * (binnen), en de kappen volgens hun naam.
+ */
+export function vlakIndexen(v: Bekledingsvlak, blokken: Blok3D[]): VlakIndexen {
+  const perId = new Map(blokken.map((b) => [b.id, b]));
+  const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
+  const uit: VlakIndexen = new Map();
+  if (leden.length === 0) return uit;
+  const om = omhulling(leden);
+  const c: Vec3 = [0, 1, 2].map((i) => (om.min[i]! + om.max[i]!) / 2) as Vec3;
+  for (const z of blokzijden(v, blokken)) {
+    const b = perId.get(z.id)!;
+    const vlakken = vlakkenVan(b);
+    const naam = (f: Vlak3) => zijdenVan(f).some((x) => z.zijden.includes(x));
+    if (!b.prisma) {
+      uit.set(b.id, new Set(vlakken.filter(naam).map((f) => f.index)));
+      continue;
+    }
+    const as = b.prisma.as;
+    const kap = (f: Vlak3) => Math.abs(f.eigen[as]!) > 0.99;
+    const set = new Set(vlakken.filter((f) => kap(f) && naam(f)).map((f) => f.index));
+    const bron = v.blokken.find((x) => x.id === b.id);
+    const zijden = vlakken.filter((f) => !kap(f));
+    // de zijden van een prisma altijd geometrisch (een template noemt ze soms in zijn eigen assen, bijv. "rechts")
+    if (zijden.length) {
+      // de grote zijden; daarvan de zijde weg van (buiten) of naar (binnen) het midden van het vlak
+      const opp = (f: Vlak3) => oppervlak(f.punten);
+      const max = Math.max(...zijden.map(opp));
+      const groot = zijden.filter((f) => opp(f) > max * 0.6);
+      const midden = (f: Vlak3) => f.punten.reduce<Vec3>((s, p) => [s[0] + p[0] / f.punten.length, s[1] + p[1] / f.punten.length, s[2] + p[2] / f.punten.length], [0, 0, 0]);
+      const weg = (f: Vlak3) => {
+        const m = midden(f);
+        return f.normaal[0] * (m[0] - c[0]) + f.normaal[1] * (m[1] - c[1]) + f.normaal[2] * (m[2] - c[2]);
+      };
+      const gesorteerd = [...groot].sort((a, b2) => weg(b2) - weg(a));
+      const keuze = bron?.zijde === "binnen" ? gesorteerd.at(-1) : gesorteerd[0];
+      if (keuze) set.add(keuze.index);
+    }
+    uit.set(b.id, set);
   }
-  return KIJKEN.map((k) => ({ kijk: k, zicht: zichtbaarheid(vlakken, doel, k) })).sort((a, b) => b.zicht - a.zicht)[0]!;
+  return uit;
 }

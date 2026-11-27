@@ -867,5 +867,9 @@
   "vouw.binnenEerste": "bodem of eerste wand plaatsen",
   "vouw.binnenRest": "de andere wanden aandrukken",
   "vouw.deel": "deel {n} ({naam}) erbij, naad op de rand",
-  "vouw.overige": "de overige delen"
+  "vouw.overige": "de overige delen",
+  "vouw.strookEen": "strook gelijmd op plaat 1",
+  "vouw.strookTwee": "over de spleet op plaat 2",
+  "vouw.strookProef": "scharnier proefvouwen",
+  "tstap.klaar.kop": "Klaar"
 }
