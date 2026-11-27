@@ -31,6 +31,134 @@ export interface Blok3D {
   volgt?: string;
   /** SG3: dit blok (pen, lus, lusje) is te verslepen langs één as. */
   sleep?: SleepAs;
+  /**
+   * AZ7 (plan 0.6): de echte vorm van een gedraaid blok: de doos (of het prisma) in de gesloten stand met de
+   * matrix naar de huidige stand. min/max zijn dan de omvattende doos in de wereld. Zonder `vorm` is het blok
+   * zelf de vorm (niet gedraaid).
+   */
+  vorm?: Vorm;
+}
+
+/** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */
+export type Mat = readonly [number, number, number, number, number, number, number, number, number, number, number, number];
+
+/** AZ7: een doos of prisma in zijn eigen (gesloten) coördinaten, met de matrix naar de wereld. */
+export interface Vorm {
+  min: Vec3;
+  max: Vec3;
+  prisma?: Blok3D["prisma"];
+  matrix: Mat;
+}
+
+export const EENHEID: Mat = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+
+/** a ∘ b: eerst b, dan a. */
+export function matMaal(a: Mat, b: Mat): Mat {
+  const m = (r: number, k: number) => a[r * 4]! * b[k]! + a[r * 4 + 1]! * b[4 + k]! + a[r * 4 + 2]! * b[8 + k]!;
+  const uit: number[] = [];
+  for (let r = 0; r < 3; r++) {
+    uit.push(m(r, 0), m(r, 1), m(r, 2), m(r, 3) + a[r * 4 + 3]!);
+  }
+  return uit as unknown as Mat;
+}
+
+export function matPunt(m: Mat, p: Vec3): Vec3 {
+  return [0, 1, 2].map((r) => m[r * 4]! * p[0] + m[r * 4 + 1]! * p[1] + m[r * 4 + 2]! * p[2] + m[r * 4 + 3]!) as Vec3;
+}
+
+export function matRichting(m: Mat, p: Vec3): Vec3 {
+  return [0, 1, 2].map((r) => m[r * 4]! * p[0] + m[r * 4 + 1]! * p[1] + m[r * 4 + 2]! * p[2]) as Vec3;
+}
+
+export function schuifMat(d: Vec3): Mat {
+  return [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]];
+}
+
+/** Draaiing om de as door `punt` met eenheidsrichting `as` over `hoek` (radialen, rechterhand, Rodrigues). */
+export function draaiMat(punt: Vec3, as: Vec3, hoek: number): Mat {
+  const c = Math.cos(hoek);
+  const s = Math.sin(hoek);
+  const [x, y, z] = as;
+  const k = 1 - c;
+  const r: number[] = [c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k];
+  const m: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const t = punt[i]! - (r[i * 3]! * punt[0] + r[i * 3 + 1]! * punt[1] + r[i * 3 + 2]! * punt[2]);
+    m.push(r[i * 3]!, r[i * 3 + 1]!, r[i * 3 + 2]!, t);
+  }
+  return m as unknown as Mat;
+}
+
+/** De vorm van een blok (ook een ongedraaid blok). */
+export function vormVan(b: Blok3D): Vorm {
+  return b.vorm ?? { min: b.min, max: b.max, ...(b.prisma ? { prisma: b.prisma } : {}), matrix: EENHEID };
+}
+
+/** De hoekpunten van een vorm in zijn eigen coördinaten (doos: 8; prisma: 2 × n). */
+function hoekenEigen(v: Pick<Vorm, "min" | "max" | "prisma">): Vec3[] {
+  if (v.prisma) {
+    const { as, punten } = v.prisma;
+    const [a, b] = vlakAssen(as);
+    return [v.min[as]!, v.max[as]!].flatMap((w) =>
+      punten.map(([u, x]) => {
+        const p: Vec3 = [0, 0, 0];
+        p[a] = u;
+        p[b] = x;
+        p[as] = w;
+        return p;
+      }),
+    );
+  }
+  const uit: Vec3[] = [];
+  for (const x of [v.min[0], v.max[0]]) for (const y of [v.min[1], v.max[1]]) for (const z of [v.min[2], v.max[2]]) uit.push([x, y, z]);
+  return uit;
+}
+
+/** AZ7: de hoekpunten van een blok in de wereld. */
+export function hoekenVan(b: Blok3D): Vec3[] {
+  const v = vormVan(b);
+  return hoekenEigen(v).map((p) => matPunt(v.matrix, p));
+}
+
+/** AZ7: de drie maten van een blok langs zijn eigen assen (ook als het gedraaid is), van klein naar groot. */
+export function blokMaten(b: Blok3D): [number, number, number] {
+  const v = vormVan(b);
+  const maten = [0, 1, 2].map((i) => {
+    const r: Vec3 = [0, 0, 0];
+    r[i] = v.max[i]! - v.min[i]!;
+    return Math.hypot(...matRichting(v.matrix, r));
+  });
+  return maten.sort((a, c) => a - c) as [number, number, number];
+}
+
+const rond6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/** AZ7: een blok met een matrix toepassen; de vorm blijft (geen omvattende doos als vorm). */
+export function transformeer(b: Blok3D, m: Mat): Blok3D {
+  const v = vormVan(b);
+  const matrix = matMaal(m, v.matrix);
+  const hoeken = hoekenEigen(v).map((p) => matPunt(matrix, p));
+  const min = [0, 1, 2].map((i) => rond6(Math.min(...hoeken.map((p) => p[i]!)))) as Vec3;
+  const max = [0, 1, 2].map((i) => rond6(Math.max(...hoeken.map((p) => p[i]!)))) as Vec3;
+  // een zuivere verschuiving houdt het blok (en zijn prisma) als eigen vorm
+  if (isVerschuiving(matrix)) {
+    const d: Vec3 = [matrix[3], matrix[7], matrix[11]];
+    const basis = { ...b };
+    delete basis.vorm;
+    const plaats: Blok3D = { ...basis, min: [v.min[0] + d[0], v.min[1] + d[1], v.min[2] + d[2]], max: [v.max[0] + d[0], v.max[1] + d[1], v.max[2] + d[2]] };
+    if (v.prisma) {
+      const [a, c] = vlakAssen(v.prisma.as);
+      plaats.prisma = { as: v.prisma.as, punten: v.prisma.punten.map(([u, w]) => [u + d[a], w + d[c]] as [number, number]) };
+    } else delete plaats.prisma;
+    return plaats;
+  }
+  const { prisma: _p, ...rest } = b;
+  return { ...rest, min, max, vorm: { min: v.min, max: v.max, ...(v.prisma ? { prisma: v.prisma } : {}), matrix } };
+}
+
+function isVerschuiving(m: Mat): boolean {
+  const e = 1e-9;
+  return Math.abs(m[0] - 1) < e && Math.abs(m[5] - 1) < e && Math.abs(m[10] - 1) < e && [m[1], m[2], m[4], m[6], m[8], m[9]].every((x) => Math.abs(x) < e);
 }
 
 /** SG3: de as waarlangs een sluiting (of lusje) schuift, met het begin van de rand (gesloten stand). */
@@ -96,7 +224,7 @@ export function blokTussen(id: string, code: string, groep: string, a: Vec3, b: 
 
 /** Verschuift blokken. */
 export function verschuif(blokken: Blok3D[], d: Vec3): Blok3D[] {
-  return blokken.map((b) => ({
+  return blokken.map((b) => b.vorm ? transformeer(b, schuifMat(d)) : ({
     ...b,
     ...(b.prisma ? { prisma: { as: b.prisma.as, punten: b.prisma.punten.map(([u, v]) => [u + d[vlakAssen(b.prisma!.as)[0]], v + d[vlakAssen(b.prisma!.as)[1]]] as [number, number]) } } : {}),
     min: [b.min[0] + d[0], b.min[1] + d[1], b.min[2] + d[2]],
@@ -164,21 +292,11 @@ export function scharnierHoeken(scharnieren: Scharnier[], open: number): Record<
   return uit;
 }
 
-/** Draait punt p om de as (punt q, eenheidsrichting a) over hoek h (rechterhand, Rodrigues). */
-function draaiPunt(p: Vec3, q: Vec3, a: Vec3, h: number): Vec3 {
-  const v: Vec3 = [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-  const c = Math.cos(h);
-  const s = Math.sin(h);
-  const d = a[0] * v[0] + a[1] * v[1] + a[2] * v[2];
-  const x: Vec3 = [a[1] * v[2] - a[2] * v[1], a[2] * v[0] - a[0] * v[2], a[0] * v[1] - a[1] * v[0]];
-  return [0, 1, 2].map((i) => q[i]! + v[i]! * c + x[i]! * s + a[i]! * d * (1 - c)) as Vec3;
-}
 
 /**
  * H20, HL4: de blokken in een stand van de schuif "open – dicht" (0 = dicht, 1 = open), voor de tekeningen van de
  * handleiding (chitsu: de platen plat op het linnen). Elk blok draait met de keten van zijn scharnieren (eerst het
- * eigen scharnier, dan de ouders). Het resultaat is de omvattende doos; bij hoeken van 90° is die exact.
- * Een prisma dat draait, wordt een doos.
+ * eigen scharnier, dan de ouders). AZ7: min/max is de omvattende doos; `vorm` houdt de echte (gedraaide) doos.
  */
 export function blokkenInStand(blokken: Blok3D[], scharnieren: Scharnier[], open: number): Blok3D[] {
   if (open === 0 || scharnieren.length === 0) return blokken;
@@ -194,13 +312,8 @@ export function blokkenInStand(blokken: Blok3D[], scharnieren: Scharnier[], open
   return blokken.map((b) => {
     const k = keten(vanBlok.get(b.volgt ?? b.id));
     if (k.length === 0 || k.every((s) => (hoeken[s.id] ?? 0) === 0)) return b;
-    const hoeken8: Vec3[] = [];
-    for (const x of [b.min[0], b.max[0]]) for (const y of [b.min[1], b.max[1]]) for (const z of [b.min[2], b.max[2]]) hoeken8.push([x, y, z]);
-    const gedraaid = hoeken8.map((p) => k.reduce((q, s) => draaiPunt(q, s.punt, s.as, hoeken[s.id] ?? 0), p));
-    const rond = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
-    const min = [0, 1, 2].map((i) => rond(Math.min(...gedraaid.map((p) => p[i]!)))) as Vec3;
-    const max = [0, 1, 2].map((i) => rond(Math.max(...gedraaid.map((p) => p[i]!)))) as Vec3;
-    const { prisma: _p, ...rest } = b;
-    return { ...rest, min, max };
+    // AZ7: eerst het eigen scharnier, dan de ouders; het blok houdt zijn vorm (dun blijft dun)
+    const m = k.reduce<Mat>((acc, s) => matMaal(draaiMat(s.punt, s.as, hoeken[s.id] ?? 0), acc), EENHEID);
+    return transformeer(b, m);
   });
 }

@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
-import { scharnierHoeken, type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
+import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
+import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 
 /** H16.4, punt 5: kleur per blokzijde (blok-id → zijde → kleur). */
@@ -44,9 +45,7 @@ export class Weergave {
   private readonly waarneming: ResizeObserver;
   private dekselOpen = 0; // 0 = dicht, 1 = open
   private dekselDoel = 0;
-  private dekselHoogte = 0;
-  private dekselOpzij = 0;
-  private dekselMidden = new THREE.Vector3();
+  private dekselBoom: Boom["deksel"] = { groep: this.deksel, midden: new THREE.Vector3(), opzij: 0, hoogte: 0, ids: new Set() };
   private readonly kader = { midden: new THREE.Vector3(), straal: 0 };
   /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
   private zelfBewogen = false;
@@ -185,51 +184,11 @@ export class Weergave {
     this.blokPerId = new Map(blokken.map((b) => [b.id, b]));
     this.vlakPerId.clear();
 
-    // Hoofdstuk 9: elk scharnier is een draaipunt (THREE.Group) op zijn as; ouders eerst.
-    this.scharnierGroepen.clear();
-    this.ladeGroepen.clear();
-    const scharnieren = beweging?.scharnieren ?? [];
-    const metScharnieren = scharnieren.length > 0;
-    const blokNaarScharnier = new Map<string, Scharnier>();
-    const gedaan = new Set<string>();
-    while (gedaan.size < scharnieren.length) {
-      const volgende = scharnieren.find((s) => !gedaan.has(s.id) && (!s.ouder || gedaan.has(s.ouder)));
-      if (!volgende) break;
-      gedaan.add(volgende.id);
-      const groep = new THREE.Group();
-      groep.name = `scharnier:${volgende.id}`;
-      const ouder = volgende.ouder ? this.scharnierGroepen.get(volgende.ouder) : undefined;
-      const basis = ouder ? ouder.s.punt : [0, 0, 0];
-      groep.position.set(volgende.punt[0] - basis[0]!, volgende.punt[1] - basis[1]!, volgende.punt[2] - basis[2]!);
-      (ouder ? ouder.groep : this.model).add(groep);
-      this.scharnierGroepen.set(volgende.id, { groep, s: volgende });
-      for (const b of volgende.blokken) blokNaarScharnier.set(b, volgende);
-    }
-    const blokNaarLade = new Map<string, THREE.Group>();
-    for (const l of beweging?.lades ?? []) {
-      const groep = new THREE.Group();
-      groep.name = `lade:${l.id}`;
-      this.model.add(groep);
-      for (const b of l.blokken) blokNaarLade.set(b, groep);
-      // 8.6 (D7): de tweede kap schuift dezelfde afstand de andere kant op
-      let tegen: THREE.Group | undefined;
-      if (l.tegen?.length) {
-        tegen = new THREE.Group();
-        tegen.name = `lade:${l.id}:tegen`;
-        this.model.add(tegen);
-        for (const b of l.tegen) blokNaarLade.set(b, tegen);
-      }
-      this.ladeGroepen.set(l.id, tegen ? { groep, tegen, l } : { groep, l });
-    }
-
-    const dekselBlokken = blokken.filter((b) => b.groep === "deksel");
-    const dekselOm = dekselBlokken.length > 0 ? omhulling(dekselBlokken) : null;
-    this.dekselMidden.set(
-      0,
-      dekselOm ? (dekselOm.min[1] + dekselOm.max[1]) / 2 : 0,
-      0,
-    );
-    this.dekselHoogte = dekselOm ? dekselOm.max[1] - dekselOm.min[1] : 0;
+    // Hoofdstuk 9, AZ4: de bewegingsboom (scharnieren, lades, los deksel) komt uit boom.ts, met de maten uit de kern
+    const boom = maakBoom(this.model, this.deksel, blokken, beweging);
+    this.scharnierGroepen = boom.scharnierGroepen;
+    this.ladeGroepen = boom.ladeGroepen;
+    this.dekselBoom = boom.deksel;
 
     for (const b of blokken) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
@@ -281,19 +240,7 @@ export class Weergave {
         (b.min[2] + b.max[2]) / 2,
       );
       // SZ2: een strook volgt zijn plaat
-      const scharnier = blokNaarScharnier.get(b.volgt ?? b.id);
-      const lade = blokNaarLade.get(b.volgt ?? b.id);
-      if (scharnier) {
-        deel.position.sub(new THREE.Vector3(...scharnier.punt));
-        this.scharnierGroepen.get(scharnier.id)!.groep.add(deel);
-      } else if (lade) {
-        lade.add(deel);
-      } else if (b.groep === "deksel" && !metScharnieren) {
-        deel.position.sub(this.dekselMidden);
-        this.deksel.add(deel);
-      } else {
-        this.model.add(deel);
-      }
+      boom.plaats(b, deel);
     }
 
     // SZ2: de draaias als stippellijn; een as van een beweging draait mee met zijn ouder
@@ -314,9 +261,7 @@ export class Weergave {
     }
 
     if (blokken.length === 0) return;
-    const bak = omhulling(blokken.filter((b) => b.groep !== "deksel"));
     const alles = omhulling(blokken);
-    this.dekselOpzij = metScharnieren ? 0 : bak.max[0] - bak.min[0] + 30;
     this.zetDekselStand();
     this.zetOpen(this.openStand);
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
@@ -348,8 +293,8 @@ export class Weergave {
     if (this.kader.straal === 0) return;
     const zacht = this.zacht();
     const midden = this.kader.midden.clone();
-    midden.x += (zacht * this.dekselOpzij) / 2;
-    const straal = this.kader.straal + (zacht * this.dekselOpzij) / 2;
+    midden.x += (zacht * this.dekselBoom.opzij) / 2;
+    const straal = this.kader.straal + (zacht * this.dekselBoom.opzij) / 2;
     const vfov = THREE.MathUtils.degToRad(this.camera.fov);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.camera.aspect);
     const afstand = (straal * 1.15) / Math.sin(Math.min(vfov, hfov) / 2);
@@ -461,13 +406,7 @@ export class Weergave {
   /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
   zetOpen(stand: number): void {
     this.openStand = stand;
-    const scharnieren = [...this.scharnierGroepen.values()].map((x) => x.s);
-    const hoeken = scharnierHoeken(scharnieren, stand);
-    for (const { groep, s } of this.scharnierGroepen.values()) {
-      // SZ5: "Half open": elke klep op de vaste hoek (niet verder dan helemaal open)
-      const hoek = this.vasteHoek !== null ? Math.sign(s.hoek) * Math.min(Math.abs(s.hoek), this.vasteHoek) : (hoeken[s.id] ?? 0);
-      groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoek);
-    }
+    zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek);
     // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
     if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
       this.model.updateMatrixWorld(true);
@@ -492,8 +431,7 @@ export class Weergave {
     this.ladeStand[id] = stand;
     const x = this.ladeGroepen.get(id);
     if (!x) return;
-    x.groep.position.set(...(x.l.richting.map((r) => r * x.l.afstand * stand) as [number, number, number]));
-    x.tegen?.position.set(...(x.l.richting.map((r) => -r * x.l.afstand * stand) as [number, number, number]));
+    zetLadeGroep(x, stand);
     this.vraagTeken();
   }
 
@@ -812,12 +750,7 @@ export class Weergave {
 
   /** Open: deksel boogt omhoog, draait een halve slag en ligt ondersteboven naast de bak. */
   private zetDekselStand(): void {
-    const zacht = this.zacht();
-    const dicht = this.dekselMidden;
-    const open = new THREE.Vector3(this.dekselOpzij, this.dekselHoogte / 2, 0);
-    this.deksel.position.lerpVectors(dicht, open, zacht);
-    this.deksel.position.y += Math.sin(Math.PI * zacht) * this.dekselHoogte * 2;
-    this.deksel.rotation.z = -Math.PI * zacht;
+    zetDekselGroep(this.dekselBoom, this.dekselOpen);
   }
 
   private pasGrootteAan(): void {

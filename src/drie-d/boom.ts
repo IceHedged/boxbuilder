@@ -1,0 +1,97 @@
+// Hoofdstuk 9, AZ4 (plan 0.6): de bewegingsboom van de 3D-weergave (scharnieren, lades, los deksel) als losse
+// functies, zonder renderer. De weergave bouwt er haar model mee; de test OS1 vergelijkt hem met standVan.
+import * as THREE from "three";
+import { scharnierHoeken, type Blok3D, type Ladebeweging, type Scharnier } from "../kern/ruimte";
+import { dekselMaten, losDeksel, zacht } from "../kern/stand";
+
+export interface Boom {
+  scharnierGroepen: Map<string, { groep: THREE.Group; s: Scharnier }>;
+  ladeGroepen: Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>;
+  /** Het losse deksel (geen scharnieren): draaipunt, afstand opzij en hoogte (uit de kern). */
+  deksel: { groep: THREE.Group; midden: THREE.Vector3; opzij: number; hoogte: number; ids: Set<string> };
+  /** Zet een blok (een groep met zijn midden als positie) in de goede groep. */
+  plaats: (b: Blok3D, deel: THREE.Object3D) => void;
+}
+
+/** Hoofdstuk 9: elk scharnier is een draaipunt (THREE.Group) op zijn as; ouders eerst. Lades schuiven als groep. */
+export function maakBoom(model: THREE.Group, deksel: THREE.Group, blokken: Blok3D[], beweging?: { scharnieren?: Scharnier[]; lades?: Ladebeweging[] }): Boom {
+  const scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
+  const ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
+  const scharnieren = beweging?.scharnieren ?? [];
+  const blokNaarScharnier = new Map<string, Scharnier>();
+  const gedaan = new Set<string>();
+  while (gedaan.size < scharnieren.length) {
+    const volgende = scharnieren.find((s) => !gedaan.has(s.id) && (!s.ouder || gedaan.has(s.ouder)));
+    if (!volgende) break;
+    gedaan.add(volgende.id);
+    const groep = new THREE.Group();
+    groep.name = `scharnier:${volgende.id}`;
+    const ouder = volgende.ouder ? scharnierGroepen.get(volgende.ouder) : undefined;
+    const basis = ouder ? ouder.s.punt : [0, 0, 0];
+    groep.position.set(volgende.punt[0] - basis[0]!, volgende.punt[1] - basis[1]!, volgende.punt[2] - basis[2]!);
+    (ouder ? ouder.groep : model).add(groep);
+    scharnierGroepen.set(volgende.id, { groep, s: volgende });
+    for (const b of volgende.blokken) blokNaarScharnier.set(b, volgende);
+  }
+  const blokNaarLade = new Map<string, THREE.Group>();
+  for (const l of beweging?.lades ?? []) {
+    const groep = new THREE.Group();
+    groep.name = `lade:${l.id}`;
+    model.add(groep);
+    for (const b of l.blokken) blokNaarLade.set(b, groep);
+    // 8.6 (D7): de tweede kap schuift dezelfde afstand de andere kant op
+    let tegen: THREE.Group | undefined;
+    if (l.tegen?.length) {
+      tegen = new THREE.Group();
+      tegen.name = `lade:${l.id}:tegen`;
+      model.add(tegen);
+      for (const b of l.tegen) blokNaarLade.set(b, tegen);
+    }
+    ladeGroepen.set(l.id, tegen ? { groep, tegen, l } : { groep, l });
+  }
+  // AZ4: het losse deksel uit de kern (zelfde draaipunt en afstand als het voorblad)
+  const r = { blokken, ...(beweging?.scharnieren ? { scharnieren: beweging.scharnieren } : {}), ...(beweging?.lades ? { lades: beweging.lades } : {}) };
+  const maten = dekselMaten(r);
+  const ids = new Set(losDeksel(r));
+  const midden = new THREE.Vector3(...(maten?.midden ?? [0, 0, 0]));
+  const plaats = (b: Blok3D, deel: THREE.Object3D) => {
+    const scharnier = blokNaarScharnier.get(b.volgt ?? b.id);
+    const lade = blokNaarLade.get(b.volgt ?? b.id);
+    if (scharnier) {
+      deel.position.sub(new THREE.Vector3(...scharnier.punt));
+      scharnierGroepen.get(scharnier.id)!.groep.add(deel);
+    } else if (lade) {
+      lade.add(deel);
+    } else if (ids.has(b.volgt ?? b.id)) {
+      deel.position.sub(midden);
+      deksel.add(deel);
+    } else {
+      model.add(deel);
+    }
+  };
+  return { scharnierGroepen, ladeGroepen, deksel: { groep: deksel, midden, opzij: maten?.opzij ?? 0, hoogte: maten?.hoogte ?? 0, ids }, plaats };
+}
+
+/** Hoofdstuk 9: schuif "open – dicht"; SZ5: met een vaste hoek (radialen) staat elke klep op die hoek. */
+export function zetScharnieren(boom: Pick<Boom, "scharnierGroepen">, stand: number, vasteHoek: number | null = null): void {
+  const hoeken = scharnierHoeken([...boom.scharnierGroepen.values()].map((x) => x.s), stand);
+  for (const { groep, s } of boom.scharnierGroepen.values()) {
+    const hoek = vasteHoek !== null ? Math.sign(s.hoek) * Math.min(Math.abs(s.hoek), vasteHoek) : (hoeken[s.id] ?? 0);
+    groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoek);
+  }
+}
+
+/** Hoofdstuk 9: een lade schuift uit (0 = dicht, 1 = uit). */
+export function zetLadeGroep(x: { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }, stand: number): void {
+  x.groep.position.set(...(x.l.richting.map((r) => r * x.l.afstand * stand) as [number, number, number]));
+  x.tegen?.position.set(...(x.l.richting.map((r) => -r * x.l.afstand * stand) as [number, number, number]));
+}
+
+/** Het losse deksel bij stand f (0 … 1), zoals dekselMatrix in de kern. */
+export function zetDekselGroep(d: Boom["deksel"], f: number): void {
+  const z = zacht(f);
+  const open = new THREE.Vector3(d.opzij, d.hoogte / 2, 0);
+  d.groep.position.lerpVectors(d.midden, open, z);
+  d.groep.position.y += Math.sin(Math.PI * z) * d.hoogte * 2;
+  d.groep.rotation.z = -Math.PI * z;
+}

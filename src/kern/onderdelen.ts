@@ -1,0 +1,387 @@
+// H20.4 (plan 0.6, OD1–OD4, N12): elk ontwerp bestaat uit onderdelen die los gebouwd, bekleed en getekend
+// worden, en samenvoegingen. Elk blok (ook sluiting, lusje en scharnierstrook) hoort bij precies één onderdeel.
+// Geen DOM.
+import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { EENHEID, draaiMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
+import type { LinnenScharnier } from "./scharnieren";
+import type { TemplateResultaat } from "./templates/type";
+
+export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat";
+
+export interface Onderdeel {
+  /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
+  id: string;
+  soort: OnderdeelSoort;
+  /** OD1: alle blok-ids van dit onderdeel (ook sluiting, lusje en de stroken van zijn scharnieren). */
+  blokken: string[];
+  /** HL8: bij herhaling de blokken per exemplaar; het eerste exemplaar wordt getekend. */
+  exemplaren: string[][];
+  /** De linnen scharnieren binnen dit onderdeel (beide platen in het onderdeel). */
+  scharnieren: string[];
+  /** De bekledingsvlakken van dit onderdeel. */
+  vlakken: string[];
+  /** HL8: n lades, n bakken, 2 deuren. */
+  herhaling?: number;
+}
+
+export type Verbinding = "lijm" | "linnen" | "schuif" | "inzet";
+
+export interface Samenvoeging {
+  /** Tekstsleutel samen.<id>. */
+  id: string;
+  /** De onderdelen die samenkomen; het laatste is het nieuwe (OD3: accentkleur, pijl). */
+  delen: string[];
+  verbinding: Verbinding;
+  /** De linnen scharnieren die in deze stap gemaakt worden (tussen twee onderdelen). */
+  scharnieren: string[];
+  /** Het bekledingsvlak (linnen strook "scharnier") dat in deze stap komt. */
+  vlak?: string;
+  /** BV5: per onderdeel de fase (BV2) die klaar moet zijn; standaard het hele onderdeel (6). */
+  fase?: Record<string, number>;
+  /** BV5: deze samenvoeging komt vóór fase n van deze onderdelen (scharnier onder het papier). */
+  voor?: Record<string, number>;
+  /** H12.7: vakdiagram van dit segment (schotten plaatsen). */
+  segment?: string;
+  /** A10: maat pas na passen bekend (stopstrook). */
+  meetNa?: boolean;
+}
+
+interface Def {
+  id: string;
+  soort: OnderdeelSoort;
+  /** Het blok hoort bij dit onderdeel. */
+  bij: (b: Blok3D) => boolean;
+  /** Exemplaren (HL8): sleutel per blok; zonder: één exemplaar. */
+  exemplaar?: (b: Blok3D) => string;
+}
+
+const groep = (...g: string[]) => (b: Blok3D) => g.includes(b.groep);
+const ids = (...x: string[]) => (b: Blok3D) => x.includes(b.id);
+
+/** OD4: de onderdelen per template, in de volgorde van BV1. */
+function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeging, "scharnieren">[] } {
+  const heeft = (g: string) => r.blokken.some((b) => b.groep === g);
+  const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
+  const lade: Def = { id: "lade", soort: "lade", bij: groep("lade"), exemplaar: (b) => ladeVan.get(b.id) ?? "1" };
+  const schotten: Def = { id: "schotten", soort: "schotten", bij: groep("schot") };
+  const segment = Object.keys(r.segmenten).find((id) => r.segmenten[id]!.maten.rijen.some((rij) => rij.vakken.length > 1) || r.segmenten[id]!.maten.rijen.length > 1);
+  const schottenPlaatsen = (basis: string) =>
+    heeft("schot") ? [{ id: "schottenPlaatsen", delen: [basis, "schotten"], verbinding: "inzet" as const, ...(segment ? { segment } : {}) }] : [];
+  const ladePassen = (basis: string) => (heeft("lade") ? [{ id: "ladePassen", delen: [basis, "lade"], verbinding: "schuif" as const, meetNa: true }] : []);
+  switch (r.template) {
+    case "kraagdoos":
+      return {
+        delen: [
+          { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
+          { id: "kraag", soort: "kraag", bij: groep("kraag") },
+          { id: "deksel", soort: "deksel", bij: groep("deksel") },
+        ],
+        samen: [
+          { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
+          { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
+        ],
+      };
+    case "o1":
+      return {
+        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, schotten, { id: "deksel", soort: "deksel", bij: groep("deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
+        samen: [...schottenPlaatsen("bak"), ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", ...(heeft("schot") ? ["schotten"] : []), "deksel"], verbinding: "schuif" as const }] : [])],
+      };
+    case "o2":
+      return {
+        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }, schotten].filter((d): d is Def => r.blokken.some(d.bij)),
+        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm" }, ...schottenPlaatsen("bak")],
+      };
+    case "o3a":
+      return {
+        delen: [
+          { id: "binnenbak", soort: "bak", bij: ids("A1", "C1a", "C1b", "B1") },
+          { id: "buitenbak", soort: "bak", bij: ids("A2", "C2a", "C2b", "B2") },
+          { id: "kast", soort: "kast", bij: ids("K1", "K2", "K3") },
+        ],
+        samen: [
+          { id: "binnenbakOpK1", delen: ["kast", "binnenbak"], verbinding: "lijm" },
+          { id: "buitenbakOpK3", delen: ["kast", "binnenbak", "buitenbak"], verbinding: "lijm" },
+        ],
+      };
+    case "o3":
+    case "o4":
+      return {
+        delen: [
+          { id: "romp", soort: "romp", bij: groep("romp") },
+          ...(r.template === "o3" ? [{ id: "dekselbak", soort: "dekselbak" as const, bij: ids("G", "H1", "H2") }] : []),
+          { id: "kast", soort: "kast" as const, bij: ids("K0", "K1", "K2", "K3", "K4") },
+          schotten,
+          lade,
+        ].filter((d): d is Def => r.blokken.some(d.bij)),
+        samen: [
+          { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm" },
+          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const }] : []),
+          ...schottenPlaatsen("romp"),
+          ...ladePassen("romp"),
+        ],
+      };
+    case "o5":
+      return { delen: [{ id: "romp", soort: "romp", bij: groep("kast") }, lade], samen: ladePassen("romp") };
+    case "chitsu":
+      return { delen: [{ id: "kast", soort: "kast", bij: () => true }], samen: [] };
+    case "bakkentoren": {
+      const delen: Def[] = [
+        { id: "helftA", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]A/.test(b.id) },
+        { id: "helftB", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]B/.test(b.id) },
+        { id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep },
+        ...(heeft("deksel") ? [{ id: "deksel", soort: "deksel" as const, bij: groep("deksel") }] : []),
+      ];
+      return {
+        delen,
+        samen: [
+          // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
+          { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
+          // H17.5: de bakken per laag in hun helft, vóór de binnenbekleding van de helften
+          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", "bak"], verbinding: "lijm", fase: { helftA: 5, helftB: 5 }, voor: { helftA: 6, helftB: 6 } },
+          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", "bak", "deksel"], verbinding: "schuif" as const }] : []),
+        ],
+      };
+    }
+    case "d2":
+      return {
+        delen: [
+          { id: "romp", soort: "romp", bij: groep("kast") },
+          { id: "deur", soort: "deur", bij: groep("deur"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
+          { id: "middendriehoek", soort: "plaat", bij: groep("korpus") },
+          lade,
+        ],
+        samen: [
+          { id: "middendriehoekOpRomp", delen: ["romp", "middendriehoek"], verbinding: "lijm" },
+          { id: "deurenOpRomp", delen: ["romp", "middendriehoek", "deur"], verbinding: "linnen", vlak: "scharnier" },
+          ...ladePassen("romp"),
+        ],
+      };
+    case "d3":
+      return {
+        delen: [
+          { id: "bak", soort: "bak", bij: groep("bak") },
+          { id: "klep", soort: "deksel", bij: groep("deksel") },
+          { id: "kraag", soort: "kraag", bij: groep("kraag") },
+        ],
+        samen: [
+          { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier" },
+          { id: "kraagPlaatsen", delen: ["bak", "klep", "kraag"], verbinding: "inzet" },
+        ],
+      };
+    case "d4":
+      return {
+        delen: [
+          { id: "middenbak", soort: "bak", bij: groep("bak") },
+          { id: "schaal", soort: "schaal", bij: groep("schaal"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
+        ],
+        // 6.11, BV5: de scharnieren van de schalen vóór de buitenbekleding van de schalen
+        samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { schaal: 1 }, voor: { schaal: 3 } }],
+      };
+    case "d6":
+      return { delen: [{ id: "romp", soort: "romp", bij: groep("koker", "schot") }, lade], samen: ladePassen("romp") };
+    case "d7": {
+      const kappen = r.lades?.find((l) => l.id === "kappen");
+      return {
+        delen: [
+          { id: "binnendoos", soort: "bak", bij: groep("bak", "klep") },
+          { id: "kap", soort: "kap", bij: groep("kap"), exemplaar: (b) => (kappen?.tegen?.includes(b.id) ? "2" : "1") },
+        ],
+        samen: [{ id: "kappenSchuiven", delen: ["binnendoos", "kap"], verbinding: "schuif" }],
+      };
+    }
+    case "veelhoek":
+      return {
+        delen: [
+          { id: "bak", soort: "bak" as const, bij: groep("bak") },
+          { id: "kraag", soort: "kraag" as const, bij: groep("kraag") },
+          { id: "deksel", soort: "deksel" as const, bij: groep("deksel") },
+        ].filter((d) => r.blokken.some(d.bij)),
+        samen: [
+          ...(heeft("kraag") ? [{ id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" as const }] : []),
+          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", ...(heeft("kraag") ? ["kraag"] : []), "deksel"], verbinding: "schuif" as const }] : []),
+        ],
+      };
+  }
+}
+
+/** Alle blokken van een ontwerp: de template, de sluiting, de lusjes en de stroken van de linnen scharnieren. */
+export function alleBlokken(r: TemplateResultaat): Blok3D[] {
+  return [...r.blokken, ...(r.sluiting ? sluitingBlokken(r) : []), ...lusjeBlokken(r), ...(r.linnenScharnieren ?? []).flatMap((s) => s.stroken)];
+}
+
+/** Vlak-id → binnen, buiten, binnenlinnen (BV2: fase 4) of front (na binnen). */
+export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 {
+  if (v.type === "binnenlinnen") return 4;
+  if (v.type === "lade-front") return 7;
+  if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
+  return 3;
+}
+
+/** OD1–OD4: de onderdelen en samenvoegingen van een ontwerp. */
+export function onderdelenVan(r: TemplateResultaat): { onderdelen: Onderdeel[]; samenvoegingen: Samenvoeging[]; fouten: string[] } {
+  const { delen, samen } = definities(r);
+  const fouten: string[] = [];
+  const blokken = alleBlokken(r);
+  const perId = new Map(blokken.map((b) => [b.id, b]));
+  const vanBlok = new Map<string, string>();
+  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [] }));
+  const exemplaarSleutels = new Map<string, Map<string, string[]>>();
+  // eerst de eigen blokken; dan wat een plaat volgt (strook, pen, lusje) bij het onderdeel van die plaat
+  const volgtOp = (b: Blok3D) => b.volgt ?? b.id;
+  for (const b of blokken.filter((x) => !x.volgt)) {
+    const i = delen.findIndex((d) => d.bij(b));
+    if (i < 0) continue;
+    vanBlok.set(b.id, delen[i]!.id);
+  }
+  for (const b of blokken.filter((x) => x.volgt)) {
+    const o = vanBlok.get(volgtOp(b));
+    if (o) vanBlok.set(b.id, o);
+  }
+  for (const b of blokken) {
+    const o = vanBlok.get(b.id);
+    if (!o) {
+      fouten.push(`blok ${b.id} zonder onderdeel`);
+      continue;
+    }
+    const i = delen.findIndex((d) => d.id === o);
+    onderdelen[i]!.blokken.push(b.id);
+    const basis = perId.get(volgtOp(b)) ?? b;
+    const sleutel = delen[i]!.exemplaar?.(basis) ?? "1";
+    const kaart = exemplaarSleutels.get(o) ?? new Map<string, string[]>();
+    exemplaarSleutels.set(o, kaart);
+    kaart.set(sleutel, [...(kaart.get(sleutel) ?? []), b.id]);
+  }
+  for (const o of onderdelen) {
+    o.exemplaren = [...(exemplaarSleutels.get(o.id)?.values() ?? [])];
+    if (o.exemplaren.length > 1) o.herhaling = o.exemplaren.length;
+  }
+  // linnen scharnieren: binnen één onderdeel, anders bij de samenvoeging van beide onderdelen
+  const samenvoegingen: Samenvoeging[] = samen.map((s) => ({ ...s, scharnieren: [] }));
+  for (const s of r.linnenScharnieren ?? []) {
+    const [a, b] = s.platen.map((p) => vanBlok.get(p));
+    if (a && a === b) onderdelen.find((o) => o.id === a)!.scharnieren.push(s.id);
+    else {
+      const sv = samenvoegingen.find((x) => x.verbinding === "linnen" && x.delen.includes(a ?? "") && x.delen.includes(b ?? ""));
+      if (sv) sv.scharnieren.push(s.id);
+      else if (a) onderdelen.find((o) => o.id === a)!.scharnieren.push(s.id);
+      else fouten.push(`scharnier ${s.id} zonder onderdeel`);
+    }
+  }
+  // vlakken: bij het onderdeel van de meeste blokken; de linnen strook "scharnier" bij zijn samenvoeging
+  for (const v of r.bekleding) {
+    const sv = samenvoegingen.find((x) => x.vlak === v.id);
+    if (sv) continue;
+    const telling = new Map<string, number>();
+    for (const z of v.blokken) {
+      const o = vanBlok.get(z.id);
+      if (o) telling.set(o, (telling.get(o) ?? 0) + 1);
+    }
+    // een linnen strook zonder blokken: bij het onderdeel van de eerste plaat van zijn scharnier
+    const strook = (r.linnenScharnieren ?? []).find((x) => x.vlak === v.id);
+    const beste = [...telling.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] ?? (strook ? vanBlok.get(strook.platen[0]) : undefined);
+    if (beste) onderdelen.find((o) => o.id === beste)!.vlakken.push(v.id);
+    else fouten.push(`vlak ${v.id} zonder onderdeel`);
+  }
+  for (const sv of samenvoegingen) if (sv.vlak && !r.bekleding.some((v) => v.id === sv.vlak)) delete sv.vlak;
+  return { onderdelen: onderdelen.filter((o) => o.blokken.length > 0), samenvoegingen: samenvoegingen.filter((s) => s.delen.every((d) => onderdelen.some((o) => o.id === d && o.blokken.length > 0))), fouten };
+}
+
+// ------------------------------------------------------------------ eigen assenstelsel (OD2, U5, U8)
+
+const midden = (b: Pick<Blok3D, "min" | "max">): Vec3 => [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2) as Vec3;
+const min3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const punt3 = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const kruis3 = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a: Vec3): Vec3 => {
+  const l = Math.hypot(...a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+
+/**
+ * U8: een kast plat op het linnen: vanaf de grootste (laagste) plaat elke plaat om zijn buitenscharnier uitklappen
+ * tot hij in het vlak van zijn buur ligt, aan de andere kant van de as. Geeft per blok de matrix.
+ */
+export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): Map<string, Mat> {
+  const platen = blokken.filter((b) => b.materiaal === "karton" && !b.volgt);
+  const uit = new Map<string, Mat>();
+  if (platen.length === 0) return uit;
+  const opp = (b: Blok3D) => {
+    const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((x, y) => y - x);
+    return m[0]! * m[1]!;
+  };
+  const basis = [...platen].sort((a, b) => opp(b) - opp(a) || a.min[1] - b.min[1])[0]!;
+  uit.set(basis.id, EENHEID);
+  const ids = new Set(platen.map((b) => b.id));
+  const buiten = scharnieren.filter((s) => s.zijde === "buiten" && ids.has(s.platen[0]) && ids.has(s.platen[1]));
+  const perId = new Map(platen.map((b) => [b.id, b]));
+  const rij = [basis.id];
+  while (rij.length) {
+    const ouder = rij.shift()!;
+    for (const s of buiten) {
+      const kind = s.platen[0] === ouder ? s.platen[1] : s.platen[1] === ouder ? s.platen[0] : null;
+      if (!kind || uit.has(kind)) continue;
+      const P = perId.get(ouder)!;
+      const K = perId.get(kind)!;
+      const a = norm(s.as.richting);
+      const q = s.as.punt;
+      const loodrecht = (c: Vec3) => {
+        const v = min3(c, q);
+        const l = punt3(v, a);
+        return norm([v[0] - a[0] * l, v[1] - a[1] * l, v[2] - a[2] * l]);
+      };
+      // de normaal van het kind exact in het vlak van de ouder, aan de andere kant van de as
+      const nK = normaal(K);
+      const nP = normaal(P);
+      const basisHoek = Math.atan2(punt3(a, kruis3(nK, nP)), punt3(nK, nP));
+      const uK = loodrecht(midden(K));
+      const uP = loodrecht(midden(P));
+      const hoek = [basisHoek, basisHoek + Math.PI]
+        .map((h) => ({ h, d: punt3(matRichting(draaiMat([0, 0, 0], a, h), uK), uP) }))
+        .sort((x, y) => x.d - y.d)[0]!.h;
+      uit.set(kind, matMaal(uit.get(ouder)!, draaiMat(q, a, hoek)));
+      rij.push(kind);
+    }
+  }
+  // platen zonder buitenscharnier blijven staan
+  for (const b of platen) if (!uit.has(b.id)) uit.set(b.id, EENHEID);
+  return uit;
+}
+
+/** De normaal van een ongedraaide plaat: zijn dunste as. */
+function normaal(b: Blok3D): Vec3 {
+  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  const n: Vec3 = [0, 0, 0];
+  n[m.indexOf(Math.min(...m))] = 1;
+  return n;
+}
+
+/** OD2: blokken op de tafel: midden op x = z = 0, onderkant op y = 0. */
+export function opTafel(blokken: Blok3D[]): Blok3D[] {
+  if (blokken.length === 0) return blokken;
+  const o = omhulling(blokken);
+  const d: Vec3 = [-(o.min[0] + o.max[0]) / 2, -o.min[1], -(o.min[2] + o.max[2]) / 2];
+  return blokken.map((b) => transformeer(b, schuifMat(d)));
+}
+
+/** AZ3: 180° om de lengteas (x), daarna weer op de tafel. */
+export function omdraaien(blokken: Blok3D[]): Blok3D[] {
+  if (blokken.length === 0) return blokken;
+  const o = omhulling(blokken);
+  const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [1, 0, 0], Math.PI);
+  return opTafel(blokken.map((b) => transformeer(b, m)));
+}
+
+/**
+ * OD2: de blokken van een onderdeel (het eerste exemplaar) in zijn eigen assenstelsel: gesloten stand op de tafel
+ * (U5); een kast plat op het linnen (U8). Stroken en sluiting volgen hun plaat.
+ */
+export function eigenBlokken(r: TemplateResultaat, o: Onderdeel, alle: Blok3D[] = alleBlokken(r)): Blok3D[] {
+  const ids = new Set(o.exemplaren[0] ?? o.blokken);
+  const blokken = alle.filter((b) => ids.has(b.id));
+  if (o.soort === "kast") {
+    const m = platteKast(blokken, r.linnenScharnieren ?? []);
+    return opTafel(blokken.map((b) => transformeer(b, m.get(b.volgt ?? b.id) ?? EENHEID)));
+  }
+  return opTafel(blokken);
+}
