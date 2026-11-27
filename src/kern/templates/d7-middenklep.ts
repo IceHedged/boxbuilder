@@ -17,8 +17,12 @@ import { rechthoekDeel } from "../bekleding/schuin";
 const OPEN = 110;
 /** 8.6: naad j tussen een vaste bovenplaat en de middenklep. */
 export const NAAD = 1;
-/** 8.6: de schuif "kappen" gaat tot ov + 5 (vrij). */
+/** N15 (plan 0.6, 6.12): de schuif "kappen" gaat tot Lm/2 + 5 (vrij). */
 const VRIJ = 5;
+/** N15: na het schuiven blijft de kap ten minste 20 over de doos. */
+export const MIN_OVERLAP = 20;
+/** N15: speling tussen het eind van de doos en de kopse plaat van de kap. */
+export const KAP_SPELING = 0.5;
 /** H19.4: de boog van de uitsparing in stappen van 10°. */
 export const BOOGSTAP = 10;
 /** Voorstel Q6 (H10): trekker van lint aan de voorrand van de klep, 10 breed, 15 verlijmd onder de klep + 25 vrij. */
@@ -46,11 +50,17 @@ export function d7Maten(Li: number, Wi: number, Hi: number, e: number, ov: numbe
   // 8.6: Lm = Lo − 2(e − t) + 2·ov; vaste bovenplaat = (Lo − Lm)/2 − j/2
   const Lm = Lo - 2 * (e - t) + 2 * ov;
   const vast = (Lo - Lm) / 2 - NAAD / 2;
-  // 8.6: kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1), naar boven op 0,5 (de kap gaat óm de doos); diepte e − t
+  // 8.6: kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1), naar boven op 0,5 (de kap gaat óm de doos)
   const kapB = rondKarton(Wo + 2 * p + 1, "om");
   const kapH = rondKarton(Ho + 2 * p + 1, "om");
-  const kapD = e - t;
-  return { Lo, Wo, Ho, Lm, vast, kapB, kapH, kapD };
+  // H18.5, N15, U2 (plan 0.6): de kappen raken elkaar in het midden: binnenlengte ek = Lo/2 + 0,5, buitenlengte
+  // ekb = ek + t + 2p; de invoer e bepaalt alleen nog Lm en de vaste bovenplaten
+  const kapD = Lo / 2 + KAP_SPELING;
+  const ekb = kapD + t + 2 * p;
+  // N15: openen: elke kap schuift Lm/2 + 5 naar buiten; de overlap op de doos blijft ek − schuif
+  const schuif = Lm / 2 + VRIJ;
+  const overlap = kapD - schuif;
+  return { Lo, Wo, Ho, Lm, vast, kapB, kapH, kapD, ekb, schuif, overlap };
 }
 
 function bereken(o: Ontwerp): TemplateResultaat {
@@ -66,12 +76,14 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const m = d7Maten(Li, Wi, Hi, e, ov, t, p);
   const meldingen: TemplateResultaat["meldingen"] = [];
   if (m.Lm <= 0 || m.vast <= 0) meldingen.push({ code: "d7-kappen-te-lang" });
+  // N15: na het schuiven moet de kap ten minste 20 over de doos blijven
+  if (m.overlap < MIN_OVERLAP) meldingen.push({ code: "d7-overlap-klein", waarden: { overlap: Math.round(m.overlap * 10) / 10, minimum: MIN_OVERLAP } });
 
   // 8.6, H1: binnendoos = bouwsteen bak (wanden om de bodem): bodem Li × Wi, lange wand Lo × (Hi + t), korte wand Wi × (Hi + t)
   const doos = bouwBak(Li, Wi, Hi, t, p);
-  // 8.6: kap = bouwsteen bak, liggend: bodem = kopse kant kapB × kapH, binnenhoogte = diepte e − t
+  // 8.6: kap = bouwsteen bak, liggend: bodem = kopse kant kapB × kapH, binnenhoogte = ek (N15)
   const kap = bouwBak(m.kapB, m.kapH, m.kapD, t, p);
-  const kapDiepte = kap.B.breedte; // = e
+  const kapDiepte = kap.B.breedte; // = ek + t (karton)
   const kapBreed = kap.B.lengte; // = kapB + 2t
   // 8.6: de uitsparing in de bovenwand van de kap (B-wand), aan de binnenrand
   const vormU = kapVorm(kapDiepte, kapBreed, ru);
@@ -97,7 +109,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("BP2", "BP", "bak", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
     blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]),
   );
-  // kappen: de binnenruimte ligt om de doos (midden in y en z); de kopse kant tegen het eind van de doos
+  // kappen: de binnenruimte ligt om de doos (midden in y en z); N15: de open randen raken elkaar in het midden (x = 0),
+  // de kopse kant ligt 0,5 voorbij het eind van de doos
   const y0 = m.Ho / 2 - m.kapH / 2;
   const y1 = m.Ho / 2 + m.kapH / 2;
   const z0 = m.kapB / 2;
@@ -105,7 +118,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   for (const [i, kant] of [-1, 1].entries()) {
     const n = i + 1;
     // x van de dichte kant (u = 0) naar binnen (u = e)
-    const x = (u: number) => kant * (X + t - u);
+    const x = (u: number) => kant * (kapDiepte - u);
     const xs = (a: number, b: number): [number, number] => [Math.min(x(a), x(b)), Math.max(x(a), x(b))];
     const [xa0, xa1] = xs(0, t);
     const [xw0, xw1] = xs(0, kapDiepte);
@@ -178,16 +191,16 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bekleding,
     blokken,
     // dicht: de kappen zijn het langst, breedst en hoogst
-    buitenmaat: { lengte: m.Lo + 2 * t, breedte: kapBreed, hoogte: m.kapH + 2 * t },
-    afgeleid: { Lo: m.Lo, Wo: m.Wo, Ho: m.Ho, Lm: m.Lm, vast: m.vast, kapB: m.kapB, kapH: m.kapH, kapD: m.kapD },
+    buitenmaat: { lengte: 2 * kapDiepte, breedte: kapBreed, hoogte: m.kapH + 2 * t },
+    afgeleid: { Lo: m.Lo, Wo: m.Wo, Ho: m.Ho, Lm: m.Lm, vast: m.vast, kapB: m.kapB, kapH: m.kapH, kapD: m.kapD, ek: m.kapD, ekb: m.ekb, schuif: m.schuif, overlap: m.overlap },
     segmenten: {},
     meldingen,
     // Q6: trekker (lintje) aan de voorrand van de klep
     band: [{ code: "trekker", lengte: TREKKER.lengte, breedte: TREKKER.breedte, aantal: 1 }],
     // 8.6: scharnier op de achterrand van de middenklep; de voorkant gaat omhoog, 0–110°
     scharnieren: [{ id: "middenklep", blokken: ["MK"], punt: [0, yb + t, -m.Wo / 2], as: [-1, 0, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 }],
-    // 8.6: schuif "kappen" (0 = dicht, ov + 5 = vrij); de kappen schuiven elk naar hun eigen eind
-    lades: [{ id: "kappen", blokken: kappen[0], tegen: kappen[1], richting: [-1, 0, 0], afstand: ov + VRIJ, botsing: true }],
+    // N15: schuif "kappen" (0 = dicht, Lm/2 + 5 = vrij); de kappen schuiven elk naar hun eigen eind
+    lades: [{ id: "kappen", blokken: kappen[0], tegen: kappen[1], richting: [-1, 0, 0], afstand: m.schuif, botsing: true }],
     botsing: true,
   };
 }

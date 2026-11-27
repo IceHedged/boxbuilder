@@ -124,7 +124,7 @@ exports[`snapshots per nieuwe template > d7: stuklijst, buitenmaat, scharnieren 
   "buitenmaat": {
     "breedte": 119.5,
     "hoogte": 59.5,
-    "lengte": 228,
+    "lengte": 229,
   },
   "karton": [
     "A 220 × 110 1×",
@@ -133,9 +133,9 @@ exports[`snapshots per nieuwe template > d7: stuklijst, buitenmaat, scharnieren 
     "BP 57.5 × 114 2×",
     "MK 108 × 114 1×",
     "KA 115.5 × 55.5 2×",
-    "KB 119.5 × 70 2×",
-    "KU 70 × 119.5 2× (23 punten)",
-    "KC 55.5 × 70 4×",
+    "KB 119.5 × 114.5 2×",
+    "KU 114.5 × 119.5 2× (23 punten)",
+    "KC 55.5 × 114.5 4×",
   ],
   "lades": 1,
   "scharnieren": [

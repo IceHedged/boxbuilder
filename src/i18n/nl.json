@@ -873,5 +873,6 @@
   "vouw.strookProef": "scharnier proefvouwen",
   "tstap.klaar.kop": "Klaar",
   "schakelaar.frontplaat": "Frontplaat",
-  "bestand.waarschuwing.frontplaat-behouden": "Dit bestand is van vóór 0.6: de lades houden hun frontplaat. Zet \"Frontplaat\" uit voor lades met één voorwand."
+  "bestand.waarschuwing.frontplaat-behouden": "Dit bestand is van vóór 0.6: de lades houden hun frontplaat. Zet \"Frontplaat\" uit voor lades met één voorwand.",
+  "melding.d7-overlap-klein": "De kap blijft na het openen maar {overlap} mm over de doos (minimum {minimum}). Maak e groter of de doos langer."
 }

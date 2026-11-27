@@ -35,23 +35,37 @@ describe("8.6 testgeval: doos binnen 220 × 110 × 50, e = 70, ov = 10", () => {
     expect(2 * a.vast! + a.Lm! + 1).toBe(a.Lo);
   });
 
-  it("kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1) naar boven op 0,5 = 115,5 × 55,5; diepte e − t = 68", () => {
+  it("N15 (6.12) testgeval t = 2, p = 0,2: ek = 112,5; e = 114,9; schuif open = 59; overlap na schuiven 53,5 ≥ 20", () => {
+    const a = berekenTemplate(ontwerp()).afgeleid;
+    expect(a.ek).toBeCloseTo(112.5, 6);
+    expect(a.ekb).toBeCloseTo(114.9, 6);
+    expect(a.schuif).toBeCloseTo(59, 6);
+    expect(a.overlap).toBeCloseTo(53.5, 6);
+    expect(berekenTemplate(ontwerp()).meldingen.map((m) => m.code)).not.toContain("d7-overlap-klein");
+  });
+
+  it("N15: overlap na schuiven < 20 geeft een melding", () => {
+    // e = 30: Lm = 224 − 56 + 20 = 188; schuif 99; overlap 112,5 − 99 = 13,5
+    expect(berekenTemplate(ontwerp({ e: 30 })).meldingen.map((m) => m.code)).toContain("d7-overlap-klein");
+  });
+
+  it("kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1) naar boven op 0,5 = 115,5 × 55,5; binnenlengte ek = 112,5 (N15)", () => {
     const o = ontwerp();
     const a = berekenTemplate(o).afgeleid;
-    expect([a.kapB, a.kapH, a.kapD]).toEqual([115.5, 55.5, 68]);
-    // kap = bouwsteen bak (liggend): bodem = kopse kant, wanden om de bodem (H1)
+    expect([a.kapB, a.kapH, a.kapD]).toEqual([115.5, 55.5, 112.5]);
+    // kap = bouwsteen bak (liggend): bodem = kopse kant, wanden om de bodem (H1); wandlengte ek + t = 114,5
     expect(stuk(o, "KA")).toEqual([[115.5, 55.5, 2]]);
-    expect(stuk(o, "KC")).toEqual([[55.5, 70, 4]]);
-    expect(stuk(o, "KB")).toEqual([[119.5, 70, 2]]);
+    expect(stuk(o, "KC")).toEqual([[55.5, 114.5, 4]]);
+    expect(stuk(o, "KB")).toEqual([[119.5, 114.5, 2]]);
     // bovenwand met de uitsparing (halve cirkel ru aan de binnenrand), als polygoon
     const ku = berekenTemplate(o).karton.find((d) => d.code === "KU")!;
-    expect([ku.lengte, ku.breedte, ku.aantal]).toEqual([70, 119.5, 2]);
+    expect([ku.lengte, ku.breedte, ku.aantal]).toEqual([114.5, 119.5, 2]);
     expect(ku.vorm!.length).toBeGreaterThan(4);
   });
 
   it("uitsparing is optioneel: zonder uitsparing 4 gelijke wanden KB, geen KU", () => {
     const o = ontwerp({ uitsparing: 0 });
-    expect(stuk(o, "KB")).toEqual([[119.5, 70, 4]]);
+    expect(stuk(o, "KB")).toEqual([[119.5, 114.5, 4]]);
     expect(stuk(o, "KU")).toEqual([]);
   });
 
@@ -62,16 +76,21 @@ describe("8.6 testgeval: doos binnen 220 × 110 × 50, e = 70, ov = 10", () => {
     expect(ls.map((x) => [x.lengte, x.breedte])).toEqual([[104, 31]]);
   });
 
-  it("buitenmaat dicht: Lo × (kap buiten) — de kappen zijn het breedst en het hoogst", () => {
+  it("buitenmaat dicht: twee kappen (karton ek + t) die elkaar in het midden raken", () => {
     const r = berekenTemplate(ontwerp());
-    expect(r.buitenmaat).toEqual({ lengte: 224 + 2 * 2, breedte: 119.5, hoogte: 59.5 });
+    expect(r.buitenmaat).toEqual({ lengte: 2 * 114.5, breedte: 119.5, hoogte: 59.5 });
+    // N15: dicht raken de open randen elkaar in het midden (naad 0)
+    const ku1 = r.blokken.find((b) => b.id === "KC1a")!;
+    const ku2 = r.blokken.find((b) => b.id === "KC2a")!;
+    expect(Math.min(Math.abs(ku1.min[0]), Math.abs(ku1.max[0]))).toBeCloseTo(0, 6);
+    expect(Math.min(Math.abs(ku2.min[0]), Math.abs(ku2.max[0]))).toBeCloseTo(0, 6);
   });
 });
 
 describe("8.6 3D en KB: kappen en klep", () => {
-  it("schuif 'kappen' 0 … ov + 5 = 15; klep 0–110°", () => {
+  it("schuif 'kappen' 0 … Lm/2 + 5 = 59 (N15); klep 0–110°", () => {
     const r = berekenTemplate(ontwerp());
-    expect(r.lades).toEqual([expect.objectContaining({ id: "kappen", afstand: 15 })]);
+    expect(r.lades).toEqual([expect.objectContaining({ id: "kappen", afstand: 59 })]);
     const klep = r.scharnieren!.find((s) => s.id === "middenklep")!;
     expect(Math.round((klep.hoek * 180) / Math.PI)).toBe(110);
   });
@@ -82,13 +101,13 @@ describe("8.6 3D en KB: kappen en klep", () => {
     expect(b.samen.MK!.hoek).toBeLessThanOrEqual(2);
   });
 
-  it("KB: kappen minder dan ov naar buiten (9 mm): de klep botst nog", () => {
-    const b = botsingVan(berekenTemplate(ontwerp()), { kappen: 9 / 15 })!;
+  it("KB: kappen minder dan Lm/2 naar buiten (50 mm): de klep botst nog", () => {
+    const b = botsingVan(berekenTemplate(ontwerp()), { kappen: 50 / 59 })!;
     expect(b.samen.MK).toBeDefined();
   });
 
-  it("KB: kappen ≥ ov naar buiten: de klep is vrij", () => {
-    for (const stand of [10 / 15, 1]) {
+  it("KB: kappen Lm/2 + 5 naar buiten: de klep is vrij", () => {
+    for (const stand of [1]) {
       const b = botsingVan(berekenTemplate(ontwerp()), { kappen: stand })!;
       expect(b.samen, String(stand)).toEqual({});
     }
