@@ -6,9 +6,10 @@ import { controleerDeellijn, deelPlaat, hoekVan, naadVan, NAAD } from "../deelli
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
-import { afgeleidOf, dikten, metCode, voegSamen } from "./gemeen";
+import { afgeleidOf, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
+import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
-import { bakBinnen, binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { bakBinnen, binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 const OPEN = 120;
@@ -84,6 +85,12 @@ function bereken(o: Ontwerp): TemplateResultaat {
   voeg(blokTussen("KV2", "KV", "kraag", [-kx, t + p, -kz], [kx, hk, -kz + kt]), false);
   voeg(blokTussen("KZ1", "KZ", "kraag", [-kx, t + p, -kz + kt], [-kx + kt, hk, kz - kt]), false);
   voeg(blokTussen("KZ2", "KZ", "kraag", [kx - kt, t + p, -kz + kt], [kx, hk, kz - kt]), false);
+  // 6.6, F11 (plan 0.6.1): vakken binnen de kraag: netto = bak binnen − 2 × (kraag t + p) = kraag binnen;
+  // schothoogte ≤ de kraagrand − 1 (de schotten staan op de beklede bodem)
+  const seg = bouwSegment(o, "bak", gelijkeIndeling("lengte", [1]), { lengte: L - 2 * t - 2 * (kt + p), breedte: W - 2 * t - 2 * (kt + p) }, hk - t, t + p);
+  for (const s of schotBlokken(seg.segment, t, "bak")) voeg(s, false);
+  delen.push(...seg.schotten.lang, ...seg.schotten.kort);
+  meldingen.push(...seg.meldingen);
 
   // H18.2: scharnier op de buitenribbe aan de lage kant (a), as langs z; rechts: aan de kant van b
   const scharnieren = [
@@ -127,6 +134,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       zichtbaar: "open",
       extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2 }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2 }] },
     }),
+    ...schotVlak(seg.schotten, blokken, t + 2 * p),
     polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", W - 4, 2 * 15 + j, [0, 0, 0, 0])], [], "scharnierMaken"),
   ];
 
@@ -136,8 +144,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bekleding,
     blokken,
     buitenmaat: { lengte: L, breedte: W, hoogte: H },
-    afgeleid: { a, b, hk, hkMax, hoek: hoekVan([0, a], [L, b]), naad: naadVan([0, a], [L, b]) },
-    segmenten: {},
+    afgeleid: { a, b, hk, hkMax, hoek: hoekVan([0, a], [L, b]), naad: naadVan([0, a], [L, b]), hs: seg.segment.hs },
+    segmenten: { bak: seg.segment },
     meldingen,
     scharnieren,
     botsing: true,
@@ -150,7 +158,7 @@ export const D3: TemplateInfo = {
   invoer: { L: 114, W: 114, H: 114 },
   // H19.2: a, b en hk staan in het paneel "Deellijn"
   afgeleid: [],
-  segmenten: {},
+  segmenten: { bak: gelijkeIndeling("lengte", [1]) },
   presets: [],
   bereken,
 };

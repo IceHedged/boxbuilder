@@ -9,6 +9,7 @@ import type { Ontwerp } from "../src/kern/ontwerp";
 import { effectieveStuklijst } from "../src/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
 import { vlakIndexen, vlakkenVan } from "../src/kern/zicht";
+import { botsingVan } from "../src/kern/botsing";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
 
 const tekst = (t: { sleutel: string; sleutels?: Record<string, string>; waarden?: Record<string, string> }) =>
@@ -136,5 +137,34 @@ describe("6.5 bakkentoren: schakelaar “Bekleed alle bakken” (N35)", () => {
     const r = leesOntwerp(schrijfOntwerp(o));
     expect(r.ok && r.ontwerp.bakkenApart).toBe(true);
     expect(nieuwOntwerpVan("bakkentoren", "nl").bakkenApart).toBeUndefined();
+  });
+});
+
+describe("6.6 kubus – diagonale klep (D3) en vleugelkubus (D4): vakken (F11)", () => {
+  const vakken = { vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] } };
+  it("standaard 1 vak (geen schotten); het segment bestaat (paneel Vakken)", () => {
+    expect(Object.keys(berekenTemplate(nieuwOntwerpVan("d3", "nl")).segmenten)).toEqual(["bak"]);
+    expect(Object.keys(berekenTemplate(nieuwOntwerpVan("d4", "nl")).segmenten)).toEqual(["middenbak"]);
+    expect(berekenTemplate(nieuwOntwerpVan("d3", "nl")).blokken.some((b) => b.groep === "schot")).toBe(false);
+  });
+  it("D3 met 2 × 2 vakken: SL en SK; “Schotten in de bak plaatsen” ná de kraag; schothoogte ≤ kraagrand − 1; KB: de klep botst niet", () => {
+    const o = vulBekleding({ ...nieuwOntwerpVan("d3", "nl"), segmenten: { bak: vakken } });
+    const r = berekenTemplate(o);
+    const codes = effectieveStuklijst(o, r).karton.map((d) => d.code);
+    expect(codes).toContain("SL");
+    expect(codes).toContain("SK");
+    const k = koppen(o);
+    expect(k.indexOf("Schotten in de bak plaatsen")).toBeGreaterThan(k.indexOf("Kraag plaatsen"));
+    const hk = r.afgeleid.hk!;
+    for (const b of r.blokken.filter((x) => x.groep === "schot")) expect(b.max[1]).toBeLessThanOrEqual(hk - 1 + 1e-9);
+    const kb = botsingVan(r)!;
+    expect(kb.samen).toEqual({});
+    const h = handleidingStappen(o, r);
+    expect(dekking(o, r, h)).toEqual([]);
+    expect(volgordeFouten(o, r, h)).toEqual([]);
+  });
+  it("D4 met vakken in de middenbak: “Schotten in de middenbak plaatsen”", () => {
+    const o = vulBekleding({ ...nieuwOntwerpVan("d4", "nl"), segmenten: { middenbak: vakken } });
+    expect(koppen(o)).toContain("Schotten in de middenbak plaatsen");
   });
 });

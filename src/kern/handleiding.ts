@@ -202,10 +202,14 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
     taken.push({ taak: { soort: "samen", s }, sleutel: `samen#${s.id}`, na, prio: [Math.max(...s.delen.map((d) => idx.get(d) ?? 0)), 7.5] });
     for (const [o, f] of Object.entries(s.voor ?? {})) taken.find((t) => t.sleutel === fk(o, f))?.na.push(`samen#${s.id}`);
   }
-  // SC3, N24: schotten plaatsen vóór elke andere samenvoeging met de gastheer (op de kast, in de romp, in de toren)
+  // SC3, N24: schotten plaatsen vóór elke andere samenvoeging met de gastheer (op de kast, in de romp, in de toren);
+  // 6.6: in een bak met een kraag komen de schotten ná de kraag (de schothoogte hangt van de kraag af)
   for (const s of samen.filter((x) => x.eerst)) {
     const gastheer = s.delen[0]!;
     for (const t of taken) if (t.taak.soort === "samen" && t.taak.s !== s && !t.taak.s.eerst && t.taak.s.delen.includes(gastheer)) t.na.push(`samen#${s.id}`);
+    if (s.id.startsWith("schottenPlaatsen")) {
+      for (const k of samen.filter((x) => x.eerst && x !== s && x.delen[0] === gastheer && !x.id.startsWith("schottenPlaatsen"))) taken.find((t) => t.sleutel === `samen#${s.id}`)!.na.push(`samen#${k.id}`);
+    }
   }
   // BV4: lus en pen ná buiten (fase 4 klaar) en vóór binnen (fase 6) van elk onderdeel met een deel van de sluiting
   if (sluiting.length) {
@@ -216,7 +220,7 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
   const uit: Taak[] = [];
   while (klaar.size < taken.length) {
     const klaarVoor = taken.filter((t) => !klaar.has(t.sleutel) && t.na.every((n) => klaar.has(n) || !taken.some((x) => x.sleutel === n)));
-    if (klaarVoor.length === 0) throw new Error("BV: kring in de bouwvolgorde");
+    if (klaarVoor.length === 0) throw new Error(`BV: kring in de bouwvolgorde: ${taken.filter((t) => !klaar.has(t.sleutel)).map((t) => `${t.sleutel} na ${t.na.filter((n) => !klaar.has(n)).join("+")}`).join("; ")}`);
     klaarVoor.sort((a, b) => a.prio[0] - b.prio[0] || a.prio[1] - b.prio[1]);
     const t = klaarVoor[0]!;
     klaar.add(t.sleutel);

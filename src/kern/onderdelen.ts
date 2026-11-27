@@ -279,19 +279,25 @@ function schottenPerSegment(
   const schotten = blokken.filter((b) => b.groep === "schot" && b.segment && !vanBlok.has(b.id));
   if (schotten.length === 0) return;
   // de exemplaren van elk onderdeel (gesloten stand), met hun omhulling
-  const kandidaten: { id: string; sleutel: string; index: number; min: Vec3; max: Vec3; volume: number }[] = [];
-  for (const d of delen) {
+  const kandidaten: { id: string; sleutel: string; index: number; min: Vec3; max: Vec3; volume: number; blokken: Blok3D[] }[] = [];
+  // een kraag is geen gastheer (de schotten staan binnen de kraag in de bak, 6.6)
+  for (const d of delen.filter((x) => x.soort !== "kraag")) {
     const eigen = blokken.filter((b) => vanBlok.get(b.id) === d.id && b.materiaal === "karton" && !b.volgt);
     const sleutels = [...new Set(eigen.map((b) => d.exemplaar?.(b) ?? "1"))];
     sleutels.forEach((sleutel, index) => {
       const ex = eigen.filter((b) => (d.exemplaar?.(b) ?? "1") === sleutel);
       const h = omhulling(ex);
-      kandidaten.push({ id: d.id, sleutel, index, min: h.min, max: h.max, volume: (h.max[0] - h.min[0]) * (h.max[1] - h.min[1]) * (h.max[2] - h.min[2]) });
+      kandidaten.push({ id: d.id, sleutel, index, min: h.min, max: h.max, volume: (h.max[0] - h.min[0]) * (h.max[1] - h.min[1]) * (h.max[2] - h.min[2]), blokken: ex });
     });
   }
   const gastheerVan = (b: Blok3D) => {
     const c = midden(b);
-    return kandidaten.filter((k) => [0, 1, 2].every((i) => c[i]! >= k.min[i]! - 0.5 && c[i]! <= k.max[i]! + 0.5)).sort((a, x) => a.volume - x.volume)[0];
+    const binnen = kandidaten.filter((k) => [0, 1, 2].every((i) => c[i]! >= k.min[i]! - 0.5 && c[i]! <= k.max[i]! + 0.5));
+    // de binnenruimte: het schot staat op een plaat van de gastheer (zijn bodem of tussenbodem, hoogstens 1,5 lager)
+    const staatOp = (k: (typeof kandidaten)[number]) =>
+      k.blokken.some((p) => p.max[1] <= b.min[1] + 0.01 && p.max[1] >= b.min[1] - 1.5 && p.min[0] <= c[0]! && p.max[0] >= c[0]! && p.min[2] <= c[2]! && p.max[2] >= c[2]!);
+    const metBodem = binnen.filter(staatOp);
+    return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
   const perGastheer = new Map<string, { segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
   for (const b of schotten) {

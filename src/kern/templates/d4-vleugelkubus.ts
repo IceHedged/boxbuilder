@@ -6,9 +6,10 @@ import { bouwSluiting } from "../bouwstenen/sluiting";
 import { NAAD } from "../deellijn";
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Scharnier } from "../ruimte";
-import { afgeleidOf, bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
+import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
+import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateResultaat } from "./type";
-import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
 /** H18.3: schalen open tot 180°. */
@@ -27,7 +28,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.3: middenbak = bak met Li = Mx − 2t, Wi = Mz − 2t, Hi = Mh − t
   const bak = bouwBak(Mx - 2 * t, Mz - 2 * t, Mh - t, t, p);
   const delen: Plaat[] = [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C)];
-  const blokken: Blok3D[] = bakBlokken(bak, t, 0, 0, "bak");
+  // 6.6, F11 (plan 0.6.1): vakken in de middenbak (segment "middenbak", standaard 1 vak); de schalen niet (V4)
+  const seg = bouwSegment(o, "middenbak", gelijkeIndeling("lengte", [1]), bak.netto, Mh - t, t + p);
+  const blokken: Blok3D[] = [...bakBlokken(bak, t, 0, 0, "bak"), ...schotBlokken(seg.segment, t, "middenbak")];
+  delen.push(...seg.schotten.lang, ...seg.schotten.kort);
   // H18.3: zijwand (Mz + 2t) × (Mh + s + t); halve dak (Mx/2 − j/2) × (Mz + 2t); halve wand (Mx/2 − j/2) × (Mh + s)
   const Hd = Mh + s + t;
   const X = Mx / 2;
@@ -59,6 +63,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const bekleding: Bekledingsvlak[] = [
     bakBuiten(bak, { id: "middenbak.buiten" }),
     bakBinnen(bak.A.lengte, bak.A.breedte, Mh - t, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "middenbak.binnen"),
+    ...schotVlak(seg.schotten, blokken, t + 2 * p),
     polyVlak("schaal.buiten", "buiten", [
       rechthoekDeel("zijwand", Mz + 2 * t, Hd, [0, om, om, om], 2),
       rechthoekDeel("halve dak", X - j / 2, Mz + 2 * t, [om, 10, om, 0], 2),
@@ -85,8 +90,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // H18.3: dicht (Mx + 2t) × (Mz + 2t) × (Mh + s + t)
     buitenmaat: { lengte: Mx + 2 * t, breedte: Mz + 2 * t, hoogte: Hd },
     afgeleid: { s },
-    segmenten: {},
-    meldingen: [],
+    segmenten: { middenbak: seg.segment },
+    meldingen: seg.meldingen,
     scharnieren,
     botsing: true,
     band,
@@ -99,7 +104,7 @@ export const D4: TemplateInfo = {
   // H18.3: middenbak buiten 94 × 94 × 92
   invoer: { Mx: 94, Mz: 94, Mh: 92 },
   afgeleid: [],
-  segmenten: {},
+  segmenten: { middenbak: gelijkeIndeling("lengte", [1]) },
   presets: [],
   bereken,
 };
