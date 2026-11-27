@@ -7,7 +7,7 @@ import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
-import { buiten, ladeVlakken, polyVlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
+import { buiten, ladeVlakken, polyVlak, vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
 /** Draai een blok een kwartslag om de y-as: (x, z) → (−z, x). */
@@ -76,17 +76,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
   const bekleding: Bekledingsvlak[] = [
     polyVlak("koker.buiten", "buiten", [rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4)], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
-    // F7b, 6.7 (plan 0.6.1): koker.binnen: bovenkant van A, onderkant van T, binnenkant van de halve wanden en beide
-    // zijden van het kruisschot, per vak een spiegel (− 2 rondom); AF6: per vak door de opening bekleed
-    polyVlak(
+    // F7b, 6.7, GV7 (plan 0.6.1): koker.binnen: elk vak is een doosje dat aan één kant open is (achter een helft van
+    // het kruisschot, opzij de andere helft en de halve wand, onder A, boven T): per vak één binnen-kruis (AF6)
+    vlak(
       "koker.binnen",
       "binnen",
-      [
-        rechthoekDeel("bodem vak", vak, vak + t / 2, [-2, -2, -2, -2], 4),
-        rechthoekDeel("top vak", vak, vak + t / 2, [-2, -2, -2, -2], 4),
-        rechthoekDeel("halve wand", X - t / 2 - t, h, [-2, -2, -2, -2], 4),
-        rechthoekDeel("kruisschot", X - t / 2, h, [-2, -2, -2, -2], 8),
-      ],
+      "binnen-kruis",
+      { Lo: vak, Wo: h, Ho: vak + t },
       [
         { id: "A", zijde: "binnen", alleen: ["boven"] },
         { id: "T", zijde: "binnen", alleen: ["onder"] },
@@ -95,7 +91,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
         { id: "KS2", zijde: "binnen", alleen: ["links", "rechts"] },
       ],
       "kokerBekleden",
-      { zichtbaar: "open" },
+      { randen: { boven: "verborgen", onder: "bodem" }, zichtbaar: "open", extra: { lades: [1, 2, 3, 4].map(() => ({ lengte: vak, diepte: h, hoogte: vak + t })) } },
     ),
     ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0),
   ];

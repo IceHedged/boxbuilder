@@ -17,6 +17,7 @@ import {
   rechthoekDeel,
   schotpapier,
   legplankPapier,
+  veelhoekKraagPapier,
   spiegel,
   wand3,
   type Wandmaten,
@@ -226,6 +227,12 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, schotpapier(laag, s.lengte, s.breedte, t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
       }
       return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "veelhoek-kraag": {
+      // VK1–VK3 (plan 0.6.1): één strook om alle kraagdelen
+      const k = v.extra!.veelhoekKraag!;
+      return { opties: enkel("strook", [alsDeel(laag, veelhoekKraagPapier(laag, k.n, k.w, k.g, k.kh, k.t), "kraag")]), meldingen };
     }
 
     case "legplank": {

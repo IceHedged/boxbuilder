@@ -21,7 +21,7 @@ export interface VouwFase {
   veranderd: string[];
 }
 
-export type VouwSoort = "kruis" | "strook" | "kast" | "plaat" | "polygoon" | "binnen" | "schot";
+export type VouwSoort = "kruis" | "strook" | "kast" | "plaat" | "polygoon" | "binnen" | "schot" | "veelhoekKraag";
 
 /** VR6: elk vlaktype (H15.3) heeft een fasedefinitie. */
 export const VOUWSOORT: Record<Bekledingsvlak["type"], VouwSoort> = {
@@ -37,6 +37,8 @@ export const VOUWSOORT: Record<Bekledingsvlak["type"], VouwSoort> = {
   schotpapier: "schot",
   // 6.1: legplank: plat, over de voorrand naar de onderkant
   legplank: "schot",
+  // VK4 (plan 0.6.1): de kraag van de veelhoekbak: als een strook rondom, met eigen teksten
+  "veelhoek-kraag": "veelhoekKraag",
   "lade-front": "plaat",
   "vrij-plaat": "plaat",
   polygoon: "polygoon",
@@ -56,6 +58,8 @@ const TEKSTEN: Record<VouwSoort, string[]> = {
   binnen: ["vouw.velLos", "vouw.binnenEerste", "vouw.binnenRest"],
   // SC6: a. plat, schot op de middellijn · b. over de bovenrand · c. flappen van 8 om · d. (kruis) inkeping
   schot: ["vouw.schotPlat", "vouw.schotOver", "vouw.schotFlappen", "vouw.schotInkeping"],
+  // VK4: a. papier plat · b. kraagdelen erop, spleet g · c. rollen tot een n-hoek · d. over de bovenrand, strook g eruit · e. in de bak
+  veelhoekKraag: ["vouw.kraagPlat", "vouw.kraagDelen", "vouw.kraagRollen", "vouw.kraagOver", "vouw.kraagInBak"],
 };
 
 // ------------------------------------------------------------------ panelen uit de uitslag (vlakke graaf)
@@ -401,7 +405,7 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   const opp = (p: Paneel) => Math.abs(oppervlak2(p.punten));
   // het basispaneel: het grootste (een strook: de grootste volle wand)
   let basis = [...lijst].sort((a, b) => opp(b) - opp(a))[0]!;
-  if (soort === "strook") {
+  if (soort === "strook" || soort === "veelhoekKraag") {
     const hoogte = (p: Paneel) => Math.max(...p.punten.map((q) => q.y)) - Math.min(...p.punten.map((q) => q.y));
     const max = Math.max(...lijst.map(hoogte));
     basis = lijst.filter((p) => hoogte(p) > max - 0.5).sort((a, b) => opp(b) - opp(a))[0] ?? basis;
@@ -481,7 +485,7 @@ function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, n
     let r = 0;
     const o = x.ouder ? perId.get(x.ouder) : undefined;
     if (!o || Math.abs(x.hoek) < 1e-6) r = o ? ronde(o) : 0;
-    else if (soort === "strook") {
+    else if (soort === "strook" || soort === "veelhoekKraag") {
       const c = x.paneel.punten.reduce((s, p) => s + p.y, 0) / x.paneel.punten.length;
       const midden = u.hoogte / 2;
       if (richting(x) === "x") r = c > midden ? 3 : 4;
@@ -583,6 +587,8 @@ export function vouwreeks(
     vorige = new Map(g.map((x) => [x.paneel.id, k]));
   }
   void vorige;
+  // VK4 e: de kraag in de bak (de vouwreeks eindigt met de beklede kraag)
+  if (soort === "veelhoekKraag" && fases.length && fases.length < tekst.length) fases.push({ ...fases.at(-1)!, tekst: { sleutel: tekst[tekst.length - 1]! }, pijlen: [], veranderd: ["in de bak"] });
   // SC6 d: methode kruis: de inkeping door papier en karton
   if (soort === "schot" && opties.kruis && fases.length) fases.push({ ...fases.at(-1)!, tekst: { sleutel: tekst[3]! }, pijlen: [], veranderd: ["inkeping"] });
   // VR4: elk volgend deel als eigen fase (helemaal gevouwen), met de vorige delen erbij

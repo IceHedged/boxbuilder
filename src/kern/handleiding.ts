@@ -172,6 +172,7 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (v.type === "binnenlinnen") return "tstap.binnenlinnen.uitleg";
   // TX3: een linnen strook binnen een onderdeel (D7: de klep) is een scharnier, geen buitenkant
   if (fase === 4 || v.id === "scharnier") return "huitleg.linnenStrook";
+  if (v.type === "veelhoek-kraag") return "huitleg.kraagMaken";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
   if (v.type === "schotpapier") return "tstap.schottenBekleden.uitleg";
   if (v.type === "lade-front") return "huitleg.front";
@@ -341,7 +342,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const vanFase = (n: number) => vlakken.filter((v) => (vlakFase(v) === 7 ? 7 : vlakFase(v)) === n);
     const codes = codesVan(x);
     // een kast, schotten en legplanken: snijden en bekleden in één stap (geen skelet)
-    const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "legplank") && vanFase(3).length > 0;
+    // VK5 (plan 0.6.1): de kraag van de veelhoekbak wordt op het papier gemaakt: één stap "Kraag maken en bekleden"
+    const opPapier = x.soort === "kraag" && vlakken.some((v) => v.type === "veelhoek-kraag");
+    const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "legplank" || opPapier) && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
     const vlakKop = (v: Bekledingsvlak, basis: string, n: number) =>
       n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${v.id}` } } : { sleutel: basis, sleutels: naam(x) };
@@ -363,7 +366,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const bouw = samen && f === 3 && i === 0 ? codes : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
-        const basis = f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
+        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
         stap(x, f, {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",

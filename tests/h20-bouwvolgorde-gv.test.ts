@@ -1,6 +1,7 @@
 // H20.9 (plan 0.6.1, W5): gebruiksvriendelijke bouwvolgorde (GV1–GV9) en teksten van de stappen (TX1–TX4).
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { berekenPapier } from "../src/kern/bekleding/papier";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/kern/handleiding";
 import { onderdelenVan } from "../src/kern/onderdelen";
 import type { Ontwerp } from "../src/kern/ontwerp";
@@ -71,4 +72,23 @@ describe("GV6: droogtijd", () => {
     const lang = stappen.find((s) => s.samenvoeging === "rompOpK1")!;
     expect(tekst(lang.drogen!)).toMatch(/^Laat 24 uur drogen onder gewicht/);
   });
+});
+
+// GV7 (plan 0.6.1): aantal stukken papier per kaart, gemeten met de code van 0.6.0 (standaardontwerp van elke kaart).
+// Het aantal mag niet stijgen, behalve met de stukken van een vlak dat 0.6.0 niet had (nieuwe dekking, PZ3); het daalt
+// voor de ladekast en D2 (romp binnen in één stuk, N27).
+const STUKKEN_060: Record<string, number> = { kraagdoos: 8, o1: 7, "o1-pennenbak": 3, o2: 9, o3a: 7, o3: 9, o4: 15, o5: 22, "chitsu-A": 8, "chitsu-B": 14, "chitsu-C": 14, bakkentoren: 21, "bakkentoren-d5": 13, d2: 35, d3: 25, d4: 20, d6: 14, d7: 27, veelhoek: 4 };
+/** Nieuwe vlakken in 0.6.1: bakkentoren dak en bodem binnen (F6c, 4 driehoeken), D6 koker.binnen (F7b, 4 vakken). */
+const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4 };
+
+describe("GV7: minder stukken papier", () => {
+  for (const k of KAARTEN) {
+    const naam = `${k.template}${k.preset ? `-${k.preset}` : ""}`;
+    it(naam, () => {
+      const o = nieuwOntwerpVan(k.template, "nl", k.preset);
+      const n = berekenPapier(o, berekenTemplate(o)).flatMap((x) => x.keuzes).reduce((s, x) => s + x.optie.delen.length, 0);
+      expect(n).toBeLessThanOrEqual(STUKKEN_060[naam]! + (NIEUW[naam] ?? 0));
+      if (naam === "o5" || naam === "d2") expect(n).toBeLessThan(STUKKEN_060[naam]!);
+    });
+  }
 });

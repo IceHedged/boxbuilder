@@ -33,6 +33,32 @@ test("W3: D6 met penseel binnen, lades open", async ({ page }) => {
   await page.screenshot({ path: "docs/0.6.1/w3-d6-penseel-binnen-lades-open.png" });
 });
 
+// W6: D7 met de hele bovenkant als klep: de kappen eraf, de klep open (N32).
+test("W6: D7 hele klep open", async ({ page }) => {
+  await nieuw(page, "d7");
+  await page.getByTestId("schakelaars").getByLabel("Hele bovenkant als klep").check();
+  await page.waitForTimeout(300);
+  await page.getByRole("slider", { name: "Kappen" }).fill("1");
+  await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/0.6.1/w6-d7-hele-klep-open.png" });
+});
+
+// W6: bakkentoren met "Bekleed alle bakken" uit en Sierpapier 2 op de binnenkant van bak 3 (N35).
+test("W6: bakkentoren Bekleed alle bakken uit", async ({ page }) => {
+  await nieuw(page, "bakkentoren");
+  await page.getByTestId("alle-bakken").uncheck();
+  await page.waitForTimeout(300);
+  await page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first().selectOption({ label: "● Sierpapier 2" }).catch(async () => {
+    const s = page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first();
+    const waarde = await s.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
+    await s.selectOption(waarde!);
+  });
+  await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/0.6.1/w6-bakkentoren-alle-bakken-uit.png" });
+});
+
 // De pagina's uit docs/0.6.1/svg (tests/h20-schermafdrukken-061.test.ts) als PNG in docs/0.6.1/.
 test("pagina's van de handleiding als PNG", async ({ page }) => {
   const { existsSync, readdirSync, readFileSync } = await import("node:fs");

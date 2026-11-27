@@ -254,6 +254,54 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
 }
 
 /**
+ * H18.6, VK1–VK3 (plan 0.6.1, N33, variant B): de kraag van de veelhoekbak in één stuk papier. Het papier ligt buiten
+ * en is het scharnier: n kraagdelen (breedte w) met de buitenkant op het papier, spleet g (= 2t · tan(180°/n) bij
+ * strook) ertussen; lengte n · (w + g) + 15 (overlap). Hoogte: kraaghoogte buiten + t (bovenrand) + kraaghoogte binnen
+ * − 2. Vouwlijnen: één per hoek over de buitenhoogte (n − 1) en de bovenrand (twee). Binnen is de omtrek kleiner: per
+ * hoek een V-inkeping op de bovenrand en daaronder een strook van g breed eruit.
+ */
+export function veelhoekKraagPapier(laag: Laag, n: number, w: number, g: number, kh: number, t: number): Uitslagdeel {
+  const stap = w + g;
+  const L = n * stap + 15;
+  const yb = kh;
+  const yi = kh + t;
+  const H = kh + t + kh - 2;
+  const eindBinnen = (n - 1) * stap + w;
+  const contour: Punt[] = [
+    { x: 0, y: 0 },
+    { x: L, y: 0 },
+    { x: L, y: yb },
+    { x: eindBinnen, y: yb },
+    { x: eindBinnen, y: H },
+  ];
+  // de hoeken van rechts naar links: V-inkeping in de bovenrand en de strook g eruit
+  for (let i = n - 2; i >= 0; i--) {
+    const begin = i * stap + w;
+    const eind = begin + g;
+    if (g > 1e-9) contour.push({ x: eind, y: H }, { x: eind, y: yi }, { x: (begin + eind) / 2, y: yb }, { x: begin, y: yi }, { x: begin, y: H });
+  }
+  contour.push({ x: 0, y: H });
+  const vouwlijnen: Lijn[] = [
+    { van: { x: 0, y: yb }, naar: { x: L, y: yb } },
+    ...Array.from({ length: n - 1 }, (_, i) => {
+      const x = i * stap + w + g / 2;
+      return { van: { x, y: 0 }, naar: { x, y: yb } };
+    }),
+  ];
+  return normaliseer({
+    naam: "kraag",
+    laag,
+    methode: "strook",
+    contour,
+    vouwlijnen,
+    hulpvouwen: [{ van: { x: 0, y: yi }, naar: { x: eindBinnen, y: yi } }],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
+  });
+}
+
+/**
  * H20.9, 6.1 (plan 0.6.1): papier om een legplank: boven, over de voorrand (dikte t) en onder; de zijkanten en de
  * achterkant blijven vrij (tegen de wanden). Breedte = plaatlengte − 2 (1 mm vrij aan elke wand).
  */

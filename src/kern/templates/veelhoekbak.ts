@@ -120,8 +120,21 @@ function bereken(o: Ontwerp): TemplateResultaat {
     karton.push(plaat("D", kw.breedte, kw.hoogte, "in", kw.aantal, true));
     const kraagIds = Array.from({ length: nn }, (_, i) => `D${i + 1}`);
     blokken.push(...ring("D", "D", "kraag", nn, k.Wk + 2 * p, t, t + db, t + db + k.hoogte, methode));
-    // H4: papier van de kraag: hoogte kraagplaat + t + 20
-    bekleding.push(polyVlak("kraag", "binnen", [rechthoekDeel("kraag", nn * k.ak + OVERLAP, k.hoogte + t + 20, [0, 0, 0, 0])], zijden(kraagIds, "buiten", "links"), "kraagPlaatsen", { zichtbaar: "open" }));
+    // VK1–VK7 (plan 0.6.1, N33, variant B): de kraag in één stuk papier, buiten (het scharnier), over de bovenrand en
+    // binnen tot de bodem; spleet g tussen de kraagdelen (strook), V-inkeping en strook g per hoek binnen
+    const gk = methode === "strook" ? 2 * t * tan : 0;
+    const wk = methode === "vgroef" ? kw.breedte / nn : kw.breedte;
+    bekleding.push(
+      vlak(
+        "kraag",
+        "binnen",
+        "veelhoek-kraag",
+        { Lo: nn * (wk + gk) + OVERLAP, Wo: t, Ho: k.hoogte },
+        [...zijden(kraagIds, "buiten", "boven"), ...zijden(kraagIds, "binnen", "links")],
+        "kraagPlaatsen",
+        { zichtbaar: "open", randen: { boven: "omslag", onder: "verborgen" }, extra: { veelhoekKraag: { n: nn, w: wk, g: gk, kh: k.hoogte, t } } },
+      ),
+    );
     // H4: het deksel rust op de buitenwand: binnenhoogte u + 1
     deksel(k.dekselplaat, hd, top + u + 1, true, u + 1);
   }

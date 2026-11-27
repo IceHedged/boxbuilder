@@ -24,4 +24,13 @@ describe.skipIf(!process.env.SCHERMAFDRUK)("0.6.1: pagina's voor de schermafdruk
     const o = vulBekleding({ ...nieuwOntwerpVan("o3", "nl", undefined, "Clamshell met lade"), segmenten: { bakBoven: indeling(2, 1), lade1: indeling(2, 2) } });
     pagina("w4-clamshell-schotten-plaatsen", o, /Schotten in de/);
   });
+
+  it("W6: ladekast legplanken plaatsen, kabinet kast plat, veelhoekbak kraag", () => {
+    mkdirSync(MAP, { recursive: true });
+    pagina("w6-ladekast-legplanken-plaatsen", nieuwOntwerpVan("o5", "nl", undefined, "Ladekast"), /Legplanken plaatsen/);
+    pagina("w6-kabinet-kast-plat", nieuwOntwerpVan("o4", "nl", undefined, "Kabinet"), /Kast buiten bekleden/);
+    const v = nieuwOntwerpVan("veelhoek", "nl", undefined, "Veelhoekbak");
+    for (const [k, w] of Object.entries({ W: 100, Hi: 100, bovenkant: 2 })) v.parameters[k] = { waarde: w, bron: "gebruiker", status: "vastgezet" };
+    pagina("w6-veelhoekbak-kraag-vouwreeks", vulBekleding(v), /Kraag maken en bekleden/);
+  });
 });

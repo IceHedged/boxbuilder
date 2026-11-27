@@ -4,6 +4,7 @@
 <text x="10" y="20" font-family="sans-serif" font-size="6" font-weight="bold">6. Schotten in de romp plaatsen</text>
 <text x="10" y="28" font-family="sans-serif" font-size="3.1" >Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van</text>
 <text x="10" y="32.185" font-family="sans-serif" font-size="3.1" >8 mm komen op de wanden. Controleer de vakmaten in het diagram.</text>
+<text x="10" y="38.77" font-family="sans-serif" font-size="2.8" fill="#555" font-style="italic">Droogtijd: 10 minuten onder gewicht.</text>
 <text x="150" y="32" font-family="sans-serif" font-size="3" font-weight="bold">Netto vakmaten (2 vakken)</text>
 <g transform="translate(150 36)"><rect x="2" y="7.47" width="131" height="90.06" fill="#fffdf8" stroke="#333" stroke-width="1.2"/><rect x="2" y="51.75" width="131" height="1.5" fill="#6b6358"/><text x="67.5" y="32.61" font-size="9" text-anchor="middle" fill="#333">209,5 × 70,5</text><text x="67.5" y="78.39" font-size="9" text-anchor="middle" fill="#333">209,5 × 70,5</text></g>
 <path d="M134 152.512 L134 116.389 L133.338 116.772 L133.338 152.894 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>

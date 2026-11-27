@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>6. Legplanken plaatsen (× 2)</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="20" font-family="sans-serif" font-size="6" font-weight="bold">6. Legplanken plaatsen (× 2)</text>
+<text x="10" y="28" font-family="sans-serif" font-size="3.1" >Van onder naar boven: zet een mal van 42 mm op de bodem van het vak; zet</text>
+<text x="10" y="32.185" font-family="sans-serif" font-size="3.1" >de legplank erop, lijm de zijkanten en de achterkant tegen de beklede</text>
+<text x="10" y="36.37" font-family="sans-serif" font-size="3.1" >wanden. Haal de mal weg als de lijm pakt.</text>
+<text x="10" y="42.955" font-family="sans-serif" font-size="2.8" fill="#555" font-style="italic">Droogtijd: 10 minuten onder gewicht.</text>
+<path d="M152 80.252 L152 150.438 L152.907 150.962 L152.907 80.775 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M226.392 37.302 L152 80.252 L152.907 80.775 L227.299 37.825 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M227.299 37.825 L152.907 80.775 L152.907 150.962 L227.299 108.012 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 -0.262 0 0.524 190.103 94.394)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="R">R</text>
+<path d="M226.392 38.349 L226.392 108.536 L283.093 141.272 L283.093 71.085 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M227.299 37.825 L226.392 38.349 L283.093 71.085 L284 70.562 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M284 70.562 L283.093 71.085 L283.093 141.272 L284 140.748 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 0.262 0 0.524 254.742 89.811)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="Z">Z</text>
+<path d="M153.814 149.391 L153.814 150.438 L210.515 183.175 L210.515 182.127 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M226.392 107.488 L153.814 149.391 L210.515 182.127 L283.093 140.225 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M283.093 140.225 L210.515 182.127 L210.515 183.175 L283.093 141.272 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 -0.262 0.454 0.262 218.454 144.808)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="P">P</text>
+<path d="M153.814 135.982 L153.814 137.03 L210.515 169.766 L210.515 168.718 Z" fill="#a37b31" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M226.392 94.079 L153.814 135.982 L210.515 168.718 L283.093 126.816 Z" fill="#e3bb71" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M283.093 126.816 L210.515 168.718 L210.515 169.766 L283.093 127.863 Z" fill="#bf9039" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 -0.262 0.454 0.262 218.454 131.399)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="P">P</text>
+<path d="M153.814 112.936 L153.814 113.983 L210.515 146.72 L210.515 145.672 Z" fill="#a37b31" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M226.392 71.033 L153.814 112.936 L210.515 145.672 L283.093 103.769 Z" fill="#e3bb71" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M283.093 103.769 L210.515 145.672 L210.515 146.72 L283.093 104.817 Z" fill="#bf9039" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 -0.262 0.454 0.262 218.454 108.352)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="P">P</text>
+<path d="M153.814 80.252 L153.814 81.299 L210.515 114.036 L210.515 112.988 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M226.392 38.349 L153.814 80.252 L210.515 112.988 L283.093 71.085 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M283.093 71.085 L210.515 112.988 L210.515 114.036 L283.093 72.133 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 -0.262 0.454 0.262 218.454 75.669)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="P">P</text>
+<path d="M152.907 80.775 L152.907 150.962 L209.608 183.698 L209.608 113.512 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M153.814 80.252 L152.907 80.775 L209.608 113.512 L210.515 112.988 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M210.515 112.988 L209.608 113.512 L209.608 183.698 L210.515 183.175 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.454 0.262 0 0.524 181.258 132.237)" x="0" y="2.673" font-family="sans-serif" font-size="7.637" text-anchor="middle" fill="#222" font-weight="bold" data-code="Z">Z</text>
+<path d="M218.454 120.399 L218.454 114.449" stroke="#c0392b" stroke-width="0.45" fill="none"/><path d="M218.454 112.689 L219.554 114.889 L217.354 114.889 Z" fill="#c0392b"/>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Ladekast · Boxbuilder · pagina 8 van 14</text>
+</svg>

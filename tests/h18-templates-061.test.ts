@@ -4,7 +4,8 @@ import { berekenPapier } from "../src/kern/bekleding/papier";
 import { alleBakken, alleVlakken, perBak, toewijzing, vulBekleding } from "../src/kern/bekleding/toewijzing";
 import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
 import { eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
-import { dekking, handleidingStappen, volgordeFouten } from "../src/kern/handleiding";
+import { dekking, handleidingStappen, stapBlokken, volgordeFouten } from "../src/kern/handleiding";
+import { vouwreeks } from "../src/kern/bekleding/vouwreeks";
 import type { Ontwerp } from "../src/kern/ontwerp";
 import { effectieveStuklijst } from "../src/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
@@ -186,7 +187,7 @@ describe("6.7 molenwiek (D6)", () => {
 describe("6.8 middenklep met kopkappen (D7): “Hele bovenkant als klep” (N32)", () => {
   const met = (aan: boolean) => {
     const o = nieuwOntwerpVan("d7", "nl");
-    o.instellingen = { ...o.instellingen, t: 2, p: 0.2 };
+    o.instellingen = { ...o.instellingen, t: 2 };
     if (aan) o.parameters.heleKlep = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
     return o;
   };
@@ -211,5 +212,48 @@ describe("6.8 middenklep met kopkappen (D7): “Hele bovenkant als klep” (N32)
   it("standaard uit; een bestand van 0.6 houdt de vaste bovenplaten", () => {
     const r = berekenTemplate(met(false));
     expect(effectieveStuklijst(met(false), r).karton.some((d) => d.code === "BP")).toBe(true);
+  });
+});
+
+describe("6.9 veelhoekbak: kraag in één stuk papier (N33, variant B, AF7)", () => {
+  const ontwerp = () => {
+    const o = nieuwOntwerpVan("veelhoek", "nl");
+    for (const [k, w] of Object.entries({ W: 100, Hi: 100, bovenkant: 2 })) o.parameters[k] = { waarde: w, bron: "gebruiker", status: "vastgezet" };
+    return vulBekleding(o);
+  };
+  it("n = 8, W 100, kraag 8 × 39 × 112,5 (exact ak 39,18, hoogte 112,6), t = 2: één strook 8 × (ak + g) + 15 lang, 2 × 112,6 + 2 − 2 hoog", () => {
+    const o = ontwerp();
+    const r = berekenTemplate(o);
+    expect(r.afgeleid.ak).toBeCloseTo(39.18, 2);
+    expect(r.afgeleid.kraag).toBeCloseTo(112.6, 6);
+    const g = 2 * 2 * Math.tan(Math.PI / 8);
+    const delen = berekenPapier(o, r).flatMap((p) => p.keuzes).find((k) => k.laag === "kraag")!.optie.delen;
+    expect(delen).toHaveLength(1);
+    const u = delen[0]!.uitslag!;
+    expect(u.breedte).toBeCloseTo(8 * (r.afgeleid.ak! + g) + 15, 3);
+    expect(u.hoogte).toBeCloseTo(2 * 112.6 + 2 - 2, 3);
+    // VK2: 7 vouwlijnen per hoek + 1 bovenrand; VK3: 7 V-inkepingen met de strook g eruit (5 hoekpunten per hoek)
+    expect(u.vouwlijnen).toHaveLength(8);
+    expect(u.contour).toHaveLength(6 + 7 * 5);
+  });
+  it("VK5: één stap “Kraag maken en bekleden” met de vouwreeks (5 fases), daarna “Kraag in de bak”; geen stap “Kraag bouwen”", () => {
+    const o = ontwerp();
+    const r = berekenTemplate(o);
+    const k = koppen(o);
+    expect(k).toContain("Kraag maken en bekleden");
+    expect(k).not.toContain("Kraag bouwen");
+    expect(k.indexOf("Kraag in de bak")).toBeGreaterThan(k.indexOf("Kraag maken en bekleden"));
+    const v = r.bekleding.find((x) => x.id === "kraag")!;
+    const keuze = berekenPapier(o, r).flatMap((p) => p.keuzes).find((x) => x.laag === "kraag")!;
+    const s = handleidingStappen(o, r).find((x) => x.vlak === "kraag")!;
+    const fases = vouwreeks(v, keuze.optie.delen.map((d) => d.uitslag!), stapBlokken(r, s), { t: 2, zijden: vlakIndexen(v, r.blokken) });
+    expect(fases.map((f) => f.tekst.sleutel)).toEqual(["vouw.kraagPlat", "vouw.kraagDelen", "vouw.kraagRollen", "vouw.kraagOver", "vouw.kraagInBak"]);
+    expect(keuze.optie.methode).toBe("strook");
+  });
+  it("VK6: het vlak bekleedt de kraagdelen binnen, de bovenrand en buiten", () => {
+    const o = ontwerp();
+    const r = berekenTemplate(o);
+    const ix = vlakIndexen(r.bekleding.find((x) => x.id === "kraag")!, r.blokken);
+    for (let i = 1; i <= 8; i++) expect(ix.get(`D${i}`)!.size).toBe(3);
   });
 });
