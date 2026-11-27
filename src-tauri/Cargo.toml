@@ -1,6 +1,6 @@
 [package]
 name = "boxbuilder"
-version = "0.5.0"
+version = "0.6.0"
 description = "Boxbuilder – ontwerpen en bouwen van kartonnage"
 authors = ["IceHedged"]
 edition = "2021"
