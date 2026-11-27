@@ -88,9 +88,40 @@ export function werkstukBlokken(r: TemplateResultaat): Blok3D[] {
   return [...r.blokken, ...(r.sluiting ? sluitingBlokken(r) : []), ...lusjeBlokken(r)];
 }
 
+/**
+ * De vlakken van de handleiding (zonder vrije delen). N35, GV5 (plan 0.6.1): met "Bekleed alle bakken" uit worden de
+ * bakken met hetzelfde papier (buiten en binnen) weer één vlak per kant, met het id van hun eerste bak: gelijke bakken
+ * doen hun stappen samen (× n), een bak met een eigen papier krijgt een eigen reeks.
+ */
+export function handleidingVlakken(o: Ontwerp, r: TemplateResultaat): Bekledingsvlak[] {
+  const vlakken = alleVlakken(o, r).filter((v) => v.groep !== "vrij");
+  if (!o.bakkenApart) return vlakken;
+  const papier = toewijzing(o, vlakken);
+  const nrs = [...new Set(vlakken.map((v) => /^bak(\d+)\.(buiten|binnen)$/.exec(v.id)?.[1]).filter((x): x is string => x !== undefined))].map(Number).sort((a, b) => a - b);
+  if (nrs.length < 2) return vlakken;
+  const sleutel = (i: number) => `${papier[`bak${i}.buiten`] ?? "-"}|${papier[`bak${i}.binnen`] ?? "-"}`;
+  const groepen = new Map<string, number[]>();
+  for (const i of nrs) groepen.set(sleutel(i), [...(groepen.get(sleutel(i)) ?? []), i]);
+  const uit: Bekledingsvlak[] = [];
+  const gedaan = new Set<string>();
+  for (const v of vlakken) {
+    const m = /^bak(\d+)\.(buiten|binnen)$/.exec(v.id);
+    if (!m) {
+      uit.push(v);
+      continue;
+    }
+    if (gedaan.has(v.id)) continue;
+    const groep = groepen.get(sleutel(Number(m[1])))!;
+    const leden = groep.map((i) => vlakken.find((x) => x.id === `bak${i}.${m[2]}`)!).filter(Boolean);
+    for (const x of leden) gedaan.add(x.id);
+    uit.push({ ...v, id: `bak${groep[0]}.${m[2]}`, blokken: leden.flatMap((x) => x.blokken), extra: { ...v.extra, lades: leden.flatMap((x) => x.extra?.lades ?? []) } });
+  }
+  return uit;
+}
+
 /** H16.4: de vlakken met papier (een vlak zonder papier wordt niet bekleed en heeft geen bekleedstap). */
 export function vlakkenMetPapier(o: Ontwerp, r: TemplateResultaat): Bekledingsvlak[] {
-  const vlakken = alleVlakken(o, r).filter((v) => v.groep !== "vrij");
+  const vlakken = handleidingVlakken(o, r);
   const papier = toewijzing(o, vlakken);
   return vlakken.filter((v) => {
     if (papier[v.id] === null || papier[v.id] === undefined) return false;
@@ -201,7 +232,7 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
  * buiten, binnenscharnieren, lusjes en sluiting, binnen, front (BV2) → samenvoegingen waar ze klaar voor zijn → Klaar.
  */
 export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
-  const vlakkenAlle = alleVlakken(o, r).filter((v) => v.groep !== "vrij");
+  const vlakkenAlle = handleidingVlakken(o, r);
   const metPapier = new Set(vlakkenMetPapier(o, r).map((v) => v.id));
   const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakkenAlle);
   const perVlak = new Map(vlakkenAlle.map((v) => [v.id, v]));
@@ -598,7 +629,7 @@ export function dekking(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = han
  */
 export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
   const fouten: string[] = [];
-  const { onderdelen, samenvoegingen } = onderdelenVan(r, alleVlakken(o, r).filter((v) => v.groep !== "vrij"));
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, handleidingVlakken(o, r));
   for (const x of onderdelen) {
     const eigen = stappen.filter((s) => s.onderdeel === x.id);
     eigen.forEach((s, i) => {
@@ -645,7 +676,7 @@ export function isInzet(s: Samenvoeging, onderdelen: Onderdeel[]): boolean {
  */
 export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
   const fouten: string[] = [];
-  const { onderdelen, samenvoegingen } = onderdelenVan(r, alleVlakken(o, r).filter((v) => v.groep !== "vrij"));
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, handleidingVlakken(o, r));
   const stapVan = (id: string) => stappen.find((s) => s.samenvoeging === id);
   for (const sv of samenvoegingen) {
     const s = stapVan(sv.id);

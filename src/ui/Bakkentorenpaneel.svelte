@@ -5,7 +5,8 @@
   import { staat } from "./staat.svelte";
   import { getal, vul } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
-  import { standaardInstellingen } from "../kern/ontwerp";
+  import { standaardInstellingen, type Ontwerp } from "../kern/ontwerp";
+  import { alleBakken, perBak } from "../kern/bekleding/toewijzing";
   import type { Botsresultaat } from "../kern/botsing";
   import type { TemplateResultaat } from "../kern/templates";
 
@@ -74,6 +75,11 @@
       <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 0} onchange={() => zet("scharnierhoek", 0)} /> {t("bt.achter")}</label>
       <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 1} onchange={() => zet("scharnierhoek", 1)} /> {t("bt.voor")}</label>
     </fieldset>
+    <!-- N35 (plan 0.6.1): aan = één vlak voor alle bakken; uit = elke bak zijn eigen vlakken (penseel per bak) -->
+    <label class="vink">
+      <input type="checkbox" data-testid="alle-bakken" checked={!o.bakkenApart} onchange={(e) => (staat.ontwerp = e.currentTarget.checked ? alleBakken($state.snapshot(o) as Ontwerp) : perBak($state.snapshot(o) as Ontwerp, resultaat))} />
+      {t("bt.alleBakken")}
+    </label>
   </section>
 
   {#if keuze("bovenkant") === 1}

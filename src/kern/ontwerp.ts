@@ -204,6 +204,8 @@ export interface Ontwerp {
   lusjes?: Record<string, number>;
   /** K14: elke lade een eigen toewijzing ("Per lade"); ontbreekt = "Alle lades". */
   ladesApart?: boolean;
+  /** N35 (plan 0.6.1): bakkentoren: "Bekleed alle bakken" uit = elke bak eigen vlakken (bak1.buiten …). */
+  bakkenApart?: boolean;
   /** H24, GB2 (vanaf 0.6): de gekozen formaten grijsbord; ontbreekt = A5 en A4. */
   grijsbord?: { formaten: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[] };
 }

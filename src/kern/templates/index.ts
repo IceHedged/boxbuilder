@@ -132,7 +132,7 @@ function linnenApart(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
   if (stroken.length === 0) return r;
   const scharnieren = vlak("kast.scharnieren", "kast", "binnenlinnen", { Lo: kast.maat.Lo, Wo: 0, Ho: 0 }, [], "kastBekleden", {
     zichtbaar: "open",
-    extra: { stroken: stroken.map((s) => ({ code: s.id.replace(/\.(binnen|buiten)$/, ""), breedte: s.breedte, lengte: s.lengte, aantal: 1 })) },
+    extra: { stroken: stroken.map((s) => ({ code: s.id, breedte: s.breedte, lengte: s.lengte, aantal: 1 })) },
   });
   return {
     ...r,

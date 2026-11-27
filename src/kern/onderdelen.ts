@@ -76,7 +76,7 @@ const groep = (...g: string[]) => (b: Blok3D) => g.includes(b.groep);
 const ids = (...x: string[]) => (b: Blok3D) => x.includes(b.id);
 
 /** OD4: de onderdelen per template, in de volgorde van BV1. */
-function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeging, "scharnieren">[] } {
+function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): { delen: (Def & { naam?: string })[]; samen: Omit<Samenvoeging, "scharnieren">[] } {
   const heeft = (g: string) => r.blokken.some((b) => b.groep === g);
   const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
   const lade: Def = { id: "lade", soort: "lade", bij: groep("lade"), exemplaar: (b) => ladeVan.get(b.id) ?? "1" };
@@ -150,10 +150,25 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
     case "chitsu":
       return { delen: [{ id: "kast", soort: "kast", bij: () => true }], samen: [] };
     case "bakkentoren": {
-      const delen: Def[] = [
+      // N35, GV5 (plan 0.6.1): met "Bekleed alle bakken" uit zijn bakken met een eigen papier een eigen onderdeel
+      // (eigen reeks); bakken met hetzelfde papier blijven samen (× n). De groepen volgen uit de vlakken bakN.buiten.
+      const groepen = bekleding
+        .filter((v) => /^bak\d+\.buiten$/.test(v.id))
+        .map((v) => ({ nr: Number(/^bak(\d+)/.exec(v.id)![1]), lagen: new Set(v.blokken.map((z) => z.exemplaar).filter((x): x is string => !!x)) }));
+      const bakDefs: (Def & { naam?: string })[] =
+        groepen.length > 1
+          ? groepen.map((g, i) => ({
+              id: i === 0 ? "bak" : `bak${g.nr}`,
+              soort: "bak" as const,
+              bij: (b: Blok3D) => g.lagen.has(b.groep),
+              exemplaar: (b: Blok3D) => b.groep,
+              ...(g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
+            }))
+          : [{ id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep }];
+      const delen: (Def & { naam?: string })[] = [
         { id: "helftA", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]A/.test(b.id) },
         { id: "helftB", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]B/.test(b.id) },
-        { id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep },
+        ...bakDefs,
         ...(heeft("deksel") ? [{ id: "deksel", soort: "deksel" as const, bij: groep("deksel") }] : []),
       ];
       return {
@@ -162,8 +177,8 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
           // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
           { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
           // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
-          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", "bak"], verbinding: "lijm" },
-          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", "bak", "deksel"], verbinding: "schuif" as const }] : []),
+          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },
+          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id), "deksel"], verbinding: "schuif" as const }] : []),
         ],
       };
     }
@@ -324,7 +339,7 @@ function schottenPerSegment(
 
 /** OD1–OD4: de onderdelen en samenvoegingen van een ontwerp. */
 export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): { onderdelen: Onderdeel[]; samenvoegingen: Samenvoeging[]; fouten: string[] } {
-  const def = definities(r);
+  const def = definities(r, bekleding);
   const delen: (Def & { naam?: string; gastheer?: Onderdeel["gastheer"] })[] = [...def.delen];
   const samen: Omit<Samenvoeging, "scharnieren">[] = [...def.samen];
   const fouten: string[] = [];

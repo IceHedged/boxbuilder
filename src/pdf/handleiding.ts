@@ -12,7 +12,7 @@ import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/t
 import { snijoverzichtPagina, stapPagina, stapPaginaH20, tekstVan, titelPagina, voorbladTemplate, type HandleidingTeksten, type Inzet, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
 import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
 import { berekenPapier } from "../kern/bekleding/papier";
-import { context, handleidingBlokken, handleidingStappen, stapBlokken, werkstukBlokken } from "../kern/handleiding";
+import { context, handleidingBlokken, handleidingVlakken, handleidingStappen, stapBlokken, werkstukBlokken } from "../kern/handleiding";
 import { eigenBlokken } from "../kern/onderdelen";
 import { standVan } from "../kern/stand";
 import { vlakIndexen, type VlakIndexen } from "../kern/zicht";
@@ -318,7 +318,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
 
   // HL4–HL8, plan 0.6: elke stap met een eigen tekening (los onderdeel of samenvoeging, in zijn kijkhoek)
   const scharnieren = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
-  const ctx = context(r, vlakken.filter((v) => v.groep !== "vrij"));
+  const ctx = context(r, handleidingVlakken(ontwerp, r));
   const dichtBlokken = handleidingBlokken(r);
   for (const stap of stappen) {
     let vlak: VlakInfo | undefined;

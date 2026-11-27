@@ -31,7 +31,8 @@ export function vlakIdsVan(vlakken: string): string[] {
 
 /** H15.2: alle bekledingsvlakken van een ontwerp, met de vrije delen (vrij.V1 …). */
 export function alleVlakken(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Bekledingsvlak[] {
-  const vlakken = ontwerp.ladesApart ? splitsLades(r.bekleding) : r.bekleding;
+  const lades = ontwerp.ladesApart ? splitsLades(r.bekleding) : r.bekleding;
+  const vlakken = ontwerp.bakkenApart ? splitsBakken(lades) : lades;
   return [...vlakken, ...vrijeVlakken(ontwerp.onderdelen, r.blokken)];
 }
 
@@ -59,6 +60,48 @@ export function splitsLades(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
       extra: { ...v.extra, lades: [l], ...(v.extra?.front ? { front: { ...v.extra.front, aantal: 1 } } : {}) },
     }));
   });
+}
+
+/**
+ * N35 (plan 0.6.1): "Bekleed alle bakken" uit: bak.buiten en bak.binnen van de bakkentoren per bak een eigen vlak
+ * (bak1.buiten … bakN.binnen), met de blokzijden van die bak (het exemplaar) en de maat van die bak.
+ */
+export function splitsBakken(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
+  return vlakken.flatMap((v) => {
+    const lades = v.extra?.lades;
+    if (!/^bak\.(buiten|binnen)$/.test(v.id) || !lades || lades.length < 2) return [v];
+    return lades.map((l, i) => ({
+      ...v,
+      id: v.id.replace(/^bak\./, `bak${i + 1}.`),
+      blokken: v.blokken.filter((z) => z.exemplaar === `bak${i + 1}`),
+      extra: { ...v.extra, lades: [l] },
+    }));
+  });
+}
+
+/** N35: schakelaar uit: elke bak een eigen toewijzing, met eerst het papier van "alle bakken". */
+export function perBak(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
+  const n = r.bekleding.find((v) => v.id === "bak.buiten")?.extra?.lades?.length ?? 1;
+  const bekleding = [...(ontwerp.bekleding ?? [])];
+  for (const soort of ["buiten", "binnen"]) {
+    const oud = laagVoor(ontwerp, `bak.${soort}`);
+    for (let i = 1; i <= n; i++) {
+      if (!bekleding.some((b) => b.vlakken === `bak${i}.${soort}`)) bekleding.push({ ...(oud ?? { methode: "automatisch" as const, papier: null }), vlakken: `bak${i}.${soort}` });
+    }
+  }
+  return { ...ontwerp, bakkenApart: true, bekleding };
+}
+
+/** N35: schakelaar aan: het papier van bak 1 geldt weer voor alle bakken. */
+export function alleBakken(ontwerp: Ontwerp): Ontwerp {
+  const bekleding = (ontwerp.bekleding ?? []).filter((b) => !/^bak\d+\./.test(b.vlakken));
+  for (const soort of ["buiten", "binnen"]) {
+    const eerste = laagVoor(ontwerp, `bak1.${soort}`);
+    if (eerste) bekleding.push({ ...eerste, vlakken: `bak.${soort}` });
+  }
+  const { bakkenApart: _weg, ...rest } = ontwerp;
+  void _weg;
+  return { ...rest, bekleding };
 }
 
 /** K14: knop "Per lade": elke lade krijgt een eigen toewijzing, met eerst hetzelfde papier als "Alle lades". */
@@ -89,6 +132,8 @@ export function laagVoor(ontwerp: Ontwerp, vlakId: string): Bekledingslaag | und
   for (let i = lagen.length - 1; i >= 0; i--) if (vlakIdsVan(lagen[i]!.vlakken).includes(vlakId)) return lagen[i];
   // SC1 (plan 0.6.1): de schotten per gastheer (schotten.romp …) volgen "schotten" zolang ze geen eigen papier hebben
   if (/^schotten\./.test(vlakId)) return laagVoor(ontwerp, "schotten");
+  // N35: een bak zonder eigen keuze volgt "alle bakken"
+  if (/^bak\d+\.(buiten|binnen)$/.test(vlakId)) return laagVoor(ontwerp, vlakId.replace(/^bak\d+\./, "bak."));
   // N34: de linnen stroken van een kast in sierpapier zijn linnen, ook zonder eigen keuze
   if (vlakId === "kast.scharnieren") {
     const linnen = ontwerp.papiersoorten?.find((p) => p.soort === "linnen");

@@ -1,7 +1,8 @@
 // Plan 0.6.1, W6: correcties per template (hoofdstuk 6), testgevallen letterlijk.
 import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken, toewijzing, vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { alleBakken, alleVlakken, perBak, toewijzing, vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
 import { eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
 import { dekking, handleidingStappen, volgordeFouten } from "../src/kern/handleiding";
 import type { Ontwerp } from "../src/kern/ontwerp";
@@ -60,5 +61,80 @@ describe("6.2 ladekast met diagonale deuren (D2)", () => {
   it("romp binnen in 1 stuk (was 25) plus de legplanken", () => {
     expect(stukken(o, "romp.binnen")).toBe(1);
     expect(stukken(o, "legplank")).toBe(2);
+  });
+});
+
+describe("6.3 kabinet (O4)", () => {
+  it("F9: K4 plat op het linnen: K0–K4 in één vlak, op één as, zonder overlap; spleten g, en t tussen K3 en K4", () => {
+    const o = nieuwOntwerpVan("o4", "nl");
+    const r = berekenTemplate(o);
+    const kast = onderdelenVan(r).onderdelen.find((x) => x.id === "kast")!;
+    const platen = eigenBlokken(r, kast).filter((b) => /^K\d$/.test(b.id));
+    const y = platen.map((b) => b.min[1]);
+    for (const w of y) expect(w).toBeCloseTo(y[0]!, 2);
+    const z = [...platen].sort((a, b) => a.min[2] - b.min[2]);
+    const rij = z.map((b) => b.id);
+    expect([rij, [...rij].reverse()]).toContainEqual(["K0", "K1", "K2", "K3", "K4"]);
+    const spleten = z.slice(1).map((b, i) => Math.round((b.min[2] - z[i]!.max[2]) * 100) / 100);
+    const t = o.instellingen.t ?? 2;
+    expect(spleten).toEqual(rij[0] === "K4" ? [t, t + 1, t + 1, t + 1] : [t + 1, t + 1, t + 1, t]);
+  });
+
+  it("F10, N34: linnen stroken onder sierpapier staan bij Linnen, niet bij het sierpapier", () => {
+    const o = nieuwOntwerpVan("o4", "nl");
+    const sier = o.papiersoorten!.find((p) => p.naam === "Sierpapier 2")!.id;
+    o.bekleding = (o.bekleding ?? []).map((b) => (b.vlakken === "kast.buiten" ? { ...b, papier: sier } : b));
+    const r = berekenTemplate(o);
+    const papier = berekenPapier(o, r);
+    const sierDelen = papier.find((p) => p.papier.id === sier)!.keuzes.flatMap((k) => k.optie.delen.map((d) => `${k.laag}:${d.naam}`));
+    expect(sierDelen.filter((d) => /scharnier/.test(d))).toEqual([]);
+    const linnen = papier.find((p) => p.papier.soort === "linnen")!;
+    expect(linnen.keuzes.map((k) => k.laag)).toContain("kast.scharnieren");
+    const h = handleidingStappen(o, r);
+    expect(dekking(o, r, h)).toEqual([]);
+    expect(volgordeFouten(o, r, h)).toEqual([]);
+  });
+
+  it("schotten in de romp direct na romp binnen, vóór “Romp op K1”", () => {
+    const o = vulBekleding({ ...nieuwOntwerpVan("o4", "nl"), segmenten: { bakBoven: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] } } } });
+    const k = koppen(o);
+    expect(k.indexOf("Schotten in de romp plaatsen")).toBeGreaterThan(k.indexOf("Romp binnen bekleden"));
+    expect(k.indexOf("Schotten in de romp plaatsen")).toBeLessThan(k.indexOf("Romp op K1"));
+  });
+});
+
+describe("6.5 bakkentoren: schakelaar “Bekleed alle bakken” (N35)", () => {
+  it("uit, Sierpapier 2 op bak3.binnen: alleen bak 3 verandert; papier toont bak 3 apart; een reeks voor bak 3 en een reeks (× 4)", () => {
+    const basis = nieuwOntwerpVan("bakkentoren", "nl");
+    const apart = perBak(basis);
+    const sier = apart.papiersoorten!.find((p) => p.naam === "Sierpapier 2")!.id;
+    const o: Ontwerp = { ...apart, bekleding: [...(apart.bekleding ?? []).filter((b) => b.vlakken !== "bak3.binnen"), { vlakken: "bak3.binnen", papier: sier, methode: "automatisch" }] };
+    const r = berekenTemplate(o);
+    const vlakken = alleVlakken(o, r);
+    const papier = toewijzing(o, vlakken);
+    expect(vlakken.filter((v) => /^bak\d\.binnen$/.test(v.id)).map((v) => `${v.id}=${papier[v.id] === sier ? "sier2" : "binnen"}`)).toEqual(["bak1.binnen=binnen", "bak2.binnen=binnen", "bak3.binnen=sier2", "bak4.binnen=binnen", "bak5.binnen=binnen"]);
+    // het penseel: bak3.binnen kleurt alleen de blokken van laag 3
+    expect([...vlakIndexen(vlakken.find((v) => v.id === "bak3.binnen")!, r.blokken).keys()].every((id) => id.startsWith("L3"))).toBe(true);
+    // papier: bak 3 apart
+    const lagen = berekenPapier(o, r).find((p) => p.papier.id === sier)!.keuzes.map((k) => k.laag);
+    expect(lagen).toEqual(["bak3.binnen"]);
+    // handleiding: een reeks voor bak 3 en een reeks (× 4)
+    const k = koppen(o);
+    expect(k).toContain("Bak 3 binnen bekleden");
+    expect(k).toContain("Bak binnen bekleden (× 4)");
+    const h = handleidingStappen(o, r);
+    expect(dekking(o, r, h)).toEqual([]);
+    expect(volgordeFouten(o, r, h)).toEqual([]);
+    // terug naar aan: alle bakken één vlak met het papier van bak 1
+    const terug = alleBakken(o);
+    expect(terug.bakkenApart).toBeUndefined();
+    expect(alleVlakken(terug, berekenTemplate(terug)).some((v) => v.id === "bak.binnen")).toBe(true);
+  });
+
+  it("een bestand van 0.6 opent met de schakelaar aan; het ontwerp bewaart de keuze", () => {
+    const o = perBak(nieuwOntwerpVan("bakkentoren", "nl"));
+    const r = leesOntwerp(schrijfOntwerp(o));
+    expect(r.ok && r.ontwerp.bakkenApart).toBe(true);
+    expect(nieuwOntwerpVan("bakkentoren", "nl").bakkenApart).toBeUndefined();
   });
 });
