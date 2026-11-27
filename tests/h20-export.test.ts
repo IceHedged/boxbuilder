@@ -1,4 +1,4 @@
-// Plan 0.5, Y13: PDF van elke template naar docs/0.5/pdf/, en de pagina's tot en met de stappen als SVG (voor de PNG's,
+// Plan 0.5, Y13; plan 0.6, Z10: PDF van elke template naar docs/0.6/pdf/, en de pagina's tot en met de stappen als SVG (voor de PNG's,
 // tests/ui/pdf-paginas.spec.ts). Alleen met EXPORT=1 (npx vitest run tests/h20-export.test.ts), anders overgeslagen.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -6,29 +6,41 @@ import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/kern/bekleding/papier";
 import { berekenMaten } from "../src/kern/maten";
-import type { Ontwerp, TemplateId } from "../src/kern/ontwerp";
-import { TEMPLATES } from "../src/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/kern/templates";
+import type { Ontwerp } from "../src/kern/ontwerp";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
+import { vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { vertaal, type Sleutel } from "../src/i18n";
 import { maakHandleiding, maakHandleidingVan } from "../src/pdf/handleiding";
 import { maakPdf } from "../src/pdf/pdf";
 
-const MAP = "docs/0.5/pdf";
+const MAP = "docs/0.6/pdf";
 const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
-/** Elke template met elke preset; de veelhoekbak ook met opgezet deksel en met kraag + deksel. */
+/**
+ * Plan 0.6, Z10: elke kaart van de templatekeuze (8.1: ook Pennenbak, Chitsu A/B/C, beide bakkentorens), plus het
+ * kabinet met 2 sierpapieren, chitsu A met sierpapier buiten, O1 met deksel en de veelhoekbak met opgezet deksel en
+ * met kraag + deksel.
+ */
 function gevallen(): { naam: string; o: Ontwerp }[] {
   const uit: { naam: string; o: Ontwerp }[] = [];
-  for (const id of TEMPLATES as readonly TemplateId[]) {
-    const presets = id === "kraagdoos" ? [] : TEMPLATE_INFO[id].presets.map((p) => p.id);
-    // een preset met dezelfde doos als de standaard (chitsu a5x3 = A) krijgt geen eigen PDF
-    const eigen = presets.filter((p) => !(id === "chitsu" && p === "a5x3"));
-    if (id !== "chitsu") uit.push({ naam: id, o: nieuwOntwerpVan(id, "nl", undefined, id) });
-    for (const p of eigen) uit.push({ naam: `${id}-${p}`, o: nieuwOntwerpVan(id, "nl", p, `${id} ${p}`) });
+  for (const k of KAARTEN) {
+    const naam = k.preset ? `${k.template}-${k.preset}` : k.template;
+    uit.push({ naam, o: nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)) });
   }
+  const sier = (o: Ontwerp, vlak: string, rol: string) => {
+    const p = o.papiersoorten!.find((x) => x.naam === rol)!;
+    o.bekleding = (o.bekleding ?? []).map((b) => (b.vlakken === vlak ? { ...b, papier: p.id } : b));
+    return o;
+  };
+  uit.push({ naam: "o4-twee-sierpapieren", o: sier(nieuwOntwerpVan("o4", "nl", undefined, "Kabinet – twee sierpapieren"), "romp.buiten", "Sierpapier 2") });
+  uit.push({ naam: "chitsu-A-sierpapier-buiten", o: sier(nieuwOntwerpVan("chitsu", "nl", "A", "Chitsu A – sierpapier buiten"), "kast.buiten", "Sierpapier 1") });
+  const o1 = nieuwOntwerpVan("o1", "nl", undefined, "Vakkenbak met deksel");
+  o1.parameters.deksel = par(1);
+  uit.push({ naam: "o1-deksel", o: vulBekleding(o1) });
   for (const [naam, bovenkant] of [["veelhoek-opgezet", 1], ["veelhoek-kraag", 2]] as const) {
     const o = nieuwOntwerpVan("veelhoek", "nl", undefined, naam);
     o.parameters.bovenkant = par(bovenkant);
-    uit.push({ naam, o });
+    uit.push({ naam, o: vulBekleding(o) });
   }
   return uit;
 }

@@ -437,7 +437,15 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
       // H2.1: in kastlinnen zijn de hulplijnen de randen van de spleten; daar vouwt niets
       // en een groot paneel (een plaat) blijft plat; alleen de smalle omslag vouwt om
       const smal = Math.min(Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)), Math.max(...P.punten.map((q) => q.y)) - Math.min(...P.punten.map((q) => q.y))) <= 25;
-      if (soort === "kast" && (s.hulp || !smal)) probeer(0, 0);
+      // (de omslag ligt aan de rand van het vel: een rand van het paneel op de contour)
+      const lang = Math.max(Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)), Math.max(...P.punten.map((q) => q.y)) - Math.min(...P.punten.map((q) => q.y)));
+      const aanRand = P.punten.some((q, i) => {
+        const r2 = P.punten[(i + 1) % P.punten.length]!;
+        if (Math.hypot(r2.x - q.x, r2.y - q.y) < lang * 0.5) return false;
+        const m = { x: (q.x + r2.x) / 2, y: (q.y + r2.y) / 2 };
+        return u.contour.some((c0, j) => opLijn(c0, u.contour[(j + 1) % u.contour.length]!, m) !== null);
+      });
+      if (soort === "kast" && (s.hulp || !smal || !aanRand)) probeer(0, 0);
       else {
         for (const h of HOEKEN) probeer(h, 0);
         for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);

@@ -53,6 +53,8 @@ interface Item {
   max: Vec3;
   /** De zijvlakken als vlak (normaal, waarde) in de kijkruimte, voor de afstand van papier tot het blok. */
   vlakken?: { n: Vec3; c: number; voor: boolean; punten: Vec3[] }[];
+  /** Een linnen strook (dun, op een plaat): geen drager voor papier. */
+  strook?: boolean;
   teken: (P: (p: Vec3) => { x: number; y: number }) => string[];
 }
 
@@ -154,6 +156,7 @@ export function tafereelSvg(
     items.push({
       min,
       max,
+      strook: t.blok.groep === "scharnier-buiten" || t.blok.groep === "scharnier-binnen" || t.blok.groep === "linnenstrook",
       vlakken: vlakken.map((v) => ({ n: v.normaal, c: v.normaal[0] * v.punten[0]![0] + v.normaal[1] * v.punten[0]![1] + v.normaal[2] * v.punten[0]![2], voor: naarKijker(v), punten: v.punten })),
       teken: (P) => {
         const uit = voor.map((v) => {
@@ -196,6 +199,7 @@ export function tafereelSvg(
     let afstand = 0.8;
     for (let i = 0; i < blokItems; i++) {
       const b = items[i]!;
+      if (b.strook) continue;
       if ([0, 1, 2].some((k) => c[k]! < b.min[k]! - 1 || c[k]! > b.max[k]! + 1)) continue;
       for (const v of b.vlakken ?? []) {
         const d = Math.abs(v.n[0] * c[0] + v.n[1] * c[1] + v.n[2] * c[2] - v.c);
@@ -218,12 +222,15 @@ export function tafereelSvg(
       },
     };
     // op een zijvlak dat van de kijker af wijst: het blok dekt het papier (eerst papier, dan blok)
-    if (drager >= 0) (dragerVoor ? bijBlok : achterBlok).set(drager, [...((dragerVoor ? bijBlok : achterBlok).get(drager) ?? []), item]);
+    // (een vlak dat van de kijker af wijst, ligt achter alles wat ervoor komt: helemaal eerst tekenen)
+    if (drager >= 0 && dragerVoor) bijBlok.set(drager, [...(bijBlok.get(drager) ?? []), item]);
+    else if (drager >= 0) eerst.push(item);
     else {
       // een groot stuk (linnen over meer platen): in het vlak van een zijde van een blok eronder of erboven
       let vlakVoor: boolean | null = null;
       for (let i = 0; i < blokItems && vlakVoor === null; i++) {
         const b = items[i]!;
+        if (b.strook) continue;
         if ([0, 1, 2].some((k) => max[k]! < b.min[k]! - 1 || min[k]! > b.max[k]! + 1)) continue;
         for (const v of b.vlakken ?? []) if (Math.abs(v.n[0] * c[0] + v.n[1] * c[1] + v.n[2] * c[2] - v.c) < 0.8 && Math.abs(v.n[0] * (max[0] - min[0]) + v.n[1] * (max[1] - min[1]) + v.n[2] * (max[2] - min[2])) < 0.8) {
           vlakVoor = v.voor;
