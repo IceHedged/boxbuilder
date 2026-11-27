@@ -1,4 +1,5 @@
 // H11.6, plan 0.2 T6: templates O3 clamshell, O4 kabinet, O5 ladekast.
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
@@ -82,7 +83,7 @@ describe("H11.6 O4 kabinet (Li 170, Wi 130, Hk 45, Hb 80; D2)", () => {
 });
 
 describe("H11.6 O5 ladekast (Bi 160, D 125, n 3, Hk 42)", () => {
-  const r = berekenTemplate(nieuwOntwerpVan("o5", "nl"));
+  const r = berekenTemplate(metFrontplaat(nieuwOntwerpVan("o5", "nl")));
 
   it("Z 125 × 134 (2×); P 160 × 125 (4×); R 164 × 134", () => {
     expect(stuk(r, "Z")).toEqual([[125, 134, 2]]);

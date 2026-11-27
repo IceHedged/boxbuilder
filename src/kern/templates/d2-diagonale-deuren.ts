@@ -121,6 +121,8 @@ export const D2: TemplateInfo = {
   id: "d2",
   // H18.1, L1: romp als O5 (Bi 160, D 125, n 3, Hk 42)
   invoer: { Bi: 160, D: 125, n: 3, Hk: 42 },
+  // N14: schakelaar "Frontplaat" (standaard uit), zoals O5
+  schakelaars: ["frontplaat"],
   afgeleid: [],
   segmenten: {},
   presets: [],

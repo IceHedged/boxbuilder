@@ -1,5 +1,6 @@
 // H20, HL3 (plan 0.5, 20.3, Q2): snijoverzicht grijsbord. O5 (3 lades): één tekening per uniek formaat, "× 9" bij
 // lade voor/achter/front 158 × 40.
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { snijoverzicht } from "../src/kern/snijoverzicht";
 import { effectieveStuklijst } from "../src/kern/stuklijst";
@@ -8,7 +9,7 @@ import { snijoverzichtPagina } from "../src/teken/handleiding";
 import { teksten } from "../src/pdf/handleiding";
 
 const o5 = () => {
-  const o = nieuwOntwerpVan("o5", "nl");
+  const o = metFrontplaat(nieuwOntwerpVan("o5", "nl"));
   const r = berekenTemplate(o);
   return { o, r, s: effectieveStuklijst(o, r) };
 };

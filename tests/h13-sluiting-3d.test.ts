@@ -1,4 +1,5 @@
 // H13, SG1–SG7 (plan 0.5, Y4): pen, lus en lusje in 3D en verslepen; de plaats komt uit de kern.
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { sleepLusje, sleepSluiting } from "../src/kern/bouwstenen/sluiting";
 import { lusjeBlokken, sluitingBlokken } from "../src/kern/sluiting3d";
@@ -104,7 +105,7 @@ describe("SG6, SG7: vastgezette plaats in de kern, stuklijst en handleiding", ()
   });
 
   it("de lusjes volgen de versleepte plaats", () => {
-    const o = { ...nieuwOntwerpVan("o5", "nl"), lusjes: { lade2: 30 } };
+    const o = { ...metFrontplaat(nieuwOntwerpVan("o5", "nl")), lusjes: { lade2: 30 } };
     const r = berekenTemplate(o);
     const l = lusjeBlokken(r, o.lusjes).find((x) => x.volgt === "LF2")!;
     const front = r.blokken.find((b) => b.id === "LF2")!;

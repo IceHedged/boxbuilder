@@ -229,6 +229,16 @@ export function leesOntwerp(tekst: string): Leesresultaat {
     }
   }
 
+  // N14 (plan 0.6): de frontplaat is optioneel en standaard uit. Een bestand van vóór 0.6 (O5, D2: zonder het veld)
+  // houdt zijn frontplaat en toont een melding.
+  if (typeof data === "object" && data !== null && "template" in data && (data.template === "o5" || data.template === "d2")) {
+    const d = data as { parameters?: Record<string, unknown> };
+    if (d.parameters && !("frontplaat" in d.parameters)) {
+      d.parameters.frontplaat = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
+      waarschuwingen.push({ code: "frontplaat-behouden" });
+    }
+  }
+
   // reportInput: nodig om "ontbreekt" en "verkeerd type" uit elkaar te houden.
   const resultaat = ontwerpSchema.safeParse(data, { reportInput: true });
   // Het gelezen object moet een Ontwerp zijn; TypeScript controleert dat hier.

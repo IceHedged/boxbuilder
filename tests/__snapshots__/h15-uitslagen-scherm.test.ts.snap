@@ -615,21 +615,21 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis (1) 272 × 235",
-          "kruis (2) 272 × 235",
-          "kruis (3) 272 × 235",
+          "kruis (1) 272 × 237",
+          "kruis (2) 272 × 237",
+          "kruis (3) 272 × 237",
         ],
         "methode": "kruis",
       },
       {
         "delen": [
-          "band (1) 272 × 133",
+          "band (1) 272 × 135",
           "S1 (1) 182 × 59",
           "S2 (1) 158 × 59",
-          "band (2) 272 × 133",
+          "band (2) 272 × 135",
           "S1 (2) 182 × 59",
           "S2 (2) 158 × 59",
-          "band (3) 272 × 133",
+          "band (3) 272 × 135",
           "S1 (3) 182 × 59",
           "S2 (3) 158 × 59",
         ],
@@ -637,12 +637,12 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
       },
       {
         "delen": [
-          "strook (1) 565 × 72",
-          "bodem (1) 156 × 119",
-          "strook (2) 565 × 72",
-          "bodem (2) 156 × 119",
-          "strook (3) 565 × 72",
-          "bodem (3) 156 × 119",
+          "strook (1) 569 × 72",
+          "bodem (1) 156 × 121",
+          "strook (2) 569 × 72",
+          "bodem (2) 156 × 121",
+          "strook (3) 569 × 72",
+          "bodem (3) 156 × 121",
         ],
         "methode": "strook",
       },
@@ -650,19 +650,19 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
         "delen": [
           "wandB1 (1) 182 × 72",
           "wandB2 (1) 182 × 72",
-          "wandC1 (1) 121 × 72",
-          "wandC2 (1) 121 × 72",
-          "bodem (1) 156 × 119",
+          "wandC1 (1) 123 × 72",
+          "wandC2 (1) 123 × 72",
+          "bodem (1) 156 × 121",
           "wandB1 (2) 182 × 72",
           "wandB2 (2) 182 × 72",
-          "wandC1 (2) 121 × 72",
-          "wandC2 (2) 121 × 72",
-          "bodem (2) 156 × 119",
+          "wandC1 (2) 123 × 72",
+          "wandC2 (2) 123 × 72",
+          "bodem (2) 156 × 121",
           "wandB1 (3) 182 × 72",
           "wandB2 (3) 182 × 72",
-          "wandC1 (3) 121 × 72",
-          "wandC2 (3) 121 × 72",
-          "bodem (3) 156 × 119",
+          "wandC1 (3) 123 × 72",
+          "wandC2 (3) 123 × 72",
+          "bodem (3) 156 × 121",
         ],
         "methode": "stuk",
       },
@@ -673,9 +673,9 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis (1) 204 × 167",
-          "kruis (2) 204 × 167",
-          "kruis (3) 204 × 167",
+          "kruis (1) 204 × 169",
+          "kruis (2) 204 × 169",
+          "kruis (3) 204 × 169",
         ],
         "methode": "kruis",
       },
@@ -683,16 +683,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
   },
   {
     "vlak": "lade.front",
-    "vormen": [
-      {
-        "delen": [
-          "front (1) 182 × 64",
-          "front (2) 182 × 64",
-          "front (3) 182 × 64",
-        ],
-        "methode": "rechthoek",
-      },
-    ],
+    "vormen": [],
   },
 ]
 `;

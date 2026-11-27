@@ -871,5 +871,7 @@
   "vouw.strookEen": "strook gelijmd op plaat 1",
   "vouw.strookTwee": "over de spleet op plaat 2",
   "vouw.strookProef": "scharnier proefvouwen",
-  "tstap.klaar.kop": "Klaar"
+  "tstap.klaar.kop": "Klaar",
+  "schakelaar.frontplaat": "Frontplaat",
+  "bestand.waarschuwing.frontplaat-behouden": "Dit bestand is van vóór 0.6: de lades houden hun frontplaat. Zet \"Frontplaat\" uit voor lades met één voorwand."
 }

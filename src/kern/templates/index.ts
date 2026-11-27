@@ -136,7 +136,11 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
     ...basis,
     naam: naam ?? template,
     template,
-    parameters: Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, gebruiker(w)])),
+    parameters: {
+      ...Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, gebruiker(w)])),
+      // N14 (plan 0.6): een nieuw ontwerp legt "Frontplaat uit" vast; een bestand zonder dit veld is van vóór 0.6
+      ...(info.schakelaars?.includes("frontplaat") ? { frontplaat: { waarde: 0, bron: "template" as const, status: "vastgezet" as const } } : {}),
+    },
     bekleding: [],
   };
   if (Object.keys(segmentIndeling).length > 0) {

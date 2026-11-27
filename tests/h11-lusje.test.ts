@@ -36,7 +36,8 @@ describe("LT1–LT5: lusje", () => {
     const nl = (await import("../src/i18n/nl.json")).default as Record<string, string>;
     const o = nieuwOntwerpVan("o5", "nl");
     const s = handleidingStappen(o, berekenTemplate(o)).filter((x) => x.onderdeel === "lade");
-    expect(s.map((x) => x.id)).toEqual(["lade.skelet", "lade.buiten:lade.buiten", "lade.lusje", "lade.binnen:lade.binnen", "lade.front:lade.front"]);
+    // N14: zonder frontplaat en met hetzelfde papier geen eigen frontstap (BK2)
+    expect(s.map((x) => x.id)).toEqual(["lade.skelet", "lade.buiten:lade.buiten", "lade.lusje", "lade.binnen:lade.binnen"]);
     expect(nl["huitleg.skelet.lade"]).toContain("gleuf");
     expect(nl["huitleg.lusje"]).toContain("lusje");
   });

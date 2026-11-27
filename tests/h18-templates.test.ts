@@ -1,4 +1,5 @@
 // X6/X7 (plan 0.4), H18: nieuwe templates met hun testwaarden (hoofdstuk 3 van plan 0.4) en snapshots.
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { botsingVan, controleerBotsing } from "../src/kern/botsing";
 import type { Ontwerp } from "../src/kern/ontwerp";
@@ -53,7 +54,7 @@ describe("H18.2: D3 diagonale kubus", () => {
 
 describe("H18.1: D2 ladekast met diagonale deuren", () => {
   it("romp 164 × 127 × 134 (L1); buiten 168 × 129 × 138 (L2); r = 0,6 + 1 = 1,6", () => {
-    const r = berekenTemplate(ontwerp("d2"));
+    const r = berekenTemplate(metFrontplaat(ontwerp("d2")));
     expect(r.afgeleid).toMatchObject({ Kx: 164, Kz: 127, Kh: 134, Mx: 168, Mz: 129, Mh: 138, r: 1.6, S: 84, PL: 0, PR: 168 });
     expect(r.buitenmaat).toEqual({ lengte: 168, breedte: 129, hoogte: 138 });
     // O5-lade met frontplaat en r = 1,6: diepte 125 − 0,2 − 1 − 2 − 0,6 − 1,6 = 119,6 → 119,5

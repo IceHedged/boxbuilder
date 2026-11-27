@@ -29,3 +29,9 @@ export function voorbeeldOntwerp(
     ...(opties.nagemeten ? { nagemeten: opties.nagemeten } : {}),
   };
 }
+
+/** N14 (plan 0.6): de frontplaat aan (zoals O5 en D2 tot 0.5, tf = t); de testwaarden van H11.6 gelden zo. */
+export function metFrontplaat(o: Ontwerp): Ontwerp {
+  o.parameters.frontplaat = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
+  return o;
+}

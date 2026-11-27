@@ -1,4 +1,5 @@
 // H15.3, H15.6: uitslagen per vlaktype (testwaarden uit H15.3, o = 15, t = 2) en uitzonderingen (F5) (W4).
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { alleVlakken, laagVoor } from "../src/kern/bekleding/toewijzing";
 import { contextVan, optiesVoorVlak } from "../src/kern/bekleding/uitslagen";
@@ -89,8 +90,9 @@ describe("H15.3: nieuwe vlaktypen", () => {
   });
 
   it("BK2 lade-front: O5 met frontplaat: plaat + 12 rondom, voor elke lade", () => {
-    const delen = eerste("o5", "lade.front").delen;
-    const l = berekenTemplate(nieuwOntwerpVan("o5", "nl")).bekleding.find((v) => v.id === "lade.front")!.extra!.lades!;
+    // N14: met de schakelaar Frontplaat aan
+    const delen = opties(metFrontplaat(nieuwOntwerpVan("o5", "nl")), "lade.front").opties[0]!.delen;
+    const l = berekenTemplate(metFrontplaat(nieuwOntwerpVan("o5", "nl"))).bekleding.find((v) => v.id === "lade.front")!.extra!.lades!;
     expect(delen.map(maat)).toEqual(l.map((x) => [x.lengte + 24, x.hoogte + 24]));
   });
 

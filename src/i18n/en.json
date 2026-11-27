@@ -871,5 +871,7 @@
   "vouw.strookEen": "strip glued on board 1",
   "vouw.strookTwee": "over the gap onto board 2",
   "vouw.strookProef": "test-fold the hinge",
-  "tstap.klaar.kop": "Done"
+  "tstap.klaar.kop": "Done",
+  "schakelaar.frontplaat": "Front plate",
+  "bestand.waarschuwing.frontplaat-behouden": "This file predates 0.6: the drawers keep their front plate. Switch off \"Front plate\" for drawers with a single front wall."
 }

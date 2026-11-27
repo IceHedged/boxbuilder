@@ -1,5 +1,5 @@
 // H11.6: O5 ladekast: zijwanden Z over de volle hoogte; bodem, legplanken en top P tussen de zijwanden;
-// achterwand R achter alles. Lades met frontplaat tf = t (D4).
+// achterwand R achter alles. Lades met frontplaat tf = t alleen met de schakelaar "Frontplaat" (N14, plan 0.6).
 import { karton } from "../bouwstenen/karton";
 import { bouwLade, type Lade } from "../bouwstenen/lade";
 import { waarde, type Ontwerp } from "../ontwerp";
@@ -32,7 +32,9 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
   const Z = karton(D, binnen, "overig", 2);
   const P = karton(Bi, D, "overig", n + 1);
   const R = karton(Bi + 2 * t, Z.breedte, "overig", 1);
-  const lades: Lade[] = hoogten.map((h) => bouwLade({ B: Bi, H: h, D, t, p, sl, tf: t, r: opties.r }));
+  // H11.5, N14 (plan 0.6): frontplaat optioneel, standaard uit (tf = 0); aan: tf = t
+  const tf = (o.parameters.frontplaat?.waarde ?? 0) === 1 ? t : 0;
+  const lades: Lade[] = hoogten.map((h) => bouwLade({ B: Bi, H: h, D, t, p, sl, tf, r: opties.r }));
   const meldingen: TemplateMelding[] = [];
   // H11.6: melding als Hk < 20
   hoogten.forEach((h, i) => {
@@ -56,15 +58,17 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
       const l = lades[i]!;
       const ly = y + (hoogten[i]! - l.hoogte) / 2;
       const lz1 = z1 - opties.r; // LT3: terugligging r van de front
-      const lz0 = lz1 - t - l.diepte;
+      // N14: met frontplaat zit de plaat LF (dikte tf) vóór de voorwand; zonder is de voorwand het front
+      const zv = lz1 - tf; // voorkant van de voorwand
+      const lz0 = zv - l.diepte;
       const lx = l.lengte / 2;
+      if (tf > 0) blokken.push(blokTussen(`LF${i + 1}`, "LF", "lade", [-lx, ly, zv], [lx, ly + l.hoogte, lz1]));
       blokken.push(
-        blokTussen(`LF${i + 1}`, "LF", "lade", [-lx, ly, lz1 - t], [lx, ly + l.hoogte, lz1]),
-        blokTussen(`LB${i + 1}`, "LB", "lade", [-lx + t, ly, lz0 + t], [lx - t, ly + t, lz1 - 2 * t]),
+        blokTussen(`LB${i + 1}`, "LB", "lade", [-lx + t, ly, lz0 + t], [lx - t, ly + t, zv - t]),
         blokTussen(`LV${i + 1}a`, "LV", "lade", [-lx, ly, lz0], [lx, ly + l.hoogte, lz0 + t]),
-        blokTussen(`LV${i + 1}b`, "LV", "lade", [-lx, ly, lz1 - 2 * t], [lx, ly + l.hoogte, lz1 - t]),
-        blokTussen(`LZ${i + 1}a`, "LZ", "lade", [-lx, ly, lz0 + t], [-lx + t, ly + l.hoogte, lz1 - 2 * t]),
-        blokTussen(`LZ${i + 1}b`, "LZ", "lade", [lx - t, ly, lz0 + t], [lx, ly + l.hoogte, lz1 - 2 * t]),
+        blokTussen(`LV${i + 1}b`, "LV", "lade", [-lx, ly, zv - t], [lx, ly + l.hoogte, zv]),
+        blokTussen(`LZ${i + 1}a`, "LZ", "lade", [-lx, ly, lz0 + t], [-lx + t, ly + l.hoogte, zv - t]),
+        blokTussen(`LZ${i + 1}b`, "LZ", "lade", [lx - t, ly, lz0 + t], [lx, ly + l.hoogte, zv - t]),
       );
       y += hoogten[i]!;
     }
@@ -91,7 +95,7 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
         scharnieren: { lengte: 0, aantal: 0 },
       },
     }),
-    ...ladeVlakken(lades, lades.map((_, i) => ({ front: `LF${i + 1}`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, t),
+    ...ladeVlakken(lades, lades.map((_, i) => ({ front: tf > 0 ? `LF${i + 1}` : `LV${i + 1}b`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, tf),
   ];
 
   return {
@@ -105,7 +109,7 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
     // Hoofdstuk 9: elke lade schuift uit met een eigen schuif
     lades: lades.map((l, i) => ({
       id: `lade${i + 1}`,
-      blokken: [`LF${i + 1}`, `LB${i + 1}`, `LV${i + 1}a`, `LV${i + 1}b`, `LZ${i + 1}a`, `LZ${i + 1}b`],
+      blokken: [...(tf > 0 ? [`LF${i + 1}`] : []), `LB${i + 1}`, `LV${i + 1}a`, `LV${i + 1}b`, `LZ${i + 1}a`, `LZ${i + 1}b`],
       richting: [0, 0, 1] as [number, number, number],
       afstand: l.diepte * 0.75,
     })),
@@ -118,6 +122,8 @@ export const O5: TemplateInfo = {
   id: "o5",
   // H11.6: standaard Bi 160, D 125, n 3, Hk 42
   invoer: { Bi: 160, D: 125, n: 3, Hk: 42 },
+  // N14: schakelaar "Frontplaat" (standaard uit)
+  schakelaars: ["frontplaat"],
   afgeleid: [],
   segmenten: {},
   presets: [],

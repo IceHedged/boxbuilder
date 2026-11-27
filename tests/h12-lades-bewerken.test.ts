@@ -1,4 +1,5 @@
 // H12.8 (plan 0.5, hoofdstuk 7, Y5): lades bewerken: elke lade is een segment met een eigen vakindeling.
+import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { kopieerNaarAlleLades } from "../src/kern/templates/lades";
 import { effectieveStuklijst } from "../src/kern/stuklijst";
@@ -30,7 +31,7 @@ describe("LD1: elke lade is een segment", () => {
   });
 
   it("LD4: O5: netto = lade binnen − 2p; hs = lade binnenhoogte − p − 1", () => {
-    const r = berekenTemplate(nieuwOntwerpVan("o5", "nl"));
+    const r = berekenTemplate(metFrontplaat(nieuwOntwerpVan("o5", "nl")));
     // lade 158 × 40, diepte 117 + 2t (bodem 154 × 117): binnen 154 × 117 − 2p
     const s = r.segmenten.lade1!;
     expect(s.netto.lengte).toBeCloseTo(154 - 0.4, 6);
@@ -56,7 +57,7 @@ describe("LD3, LD5 (Q1): kopieer naar alle lades", () => {
   });
 
   it("de blokken van een lade horen bij zijn segment (klik in 3D)", () => {
-    const r = berekenTemplate(nieuwOntwerpVan("o5", "nl"));
+    const r = berekenTemplate(metFrontplaat(nieuwOntwerpVan("o5", "nl")));
     const lf2 = r.blokken.find((b) => b.id === "LF2")!;
     expect(lf2.segment).toBe("lade2");
   });
