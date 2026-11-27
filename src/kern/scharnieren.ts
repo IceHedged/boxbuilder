@@ -218,7 +218,7 @@ function binnenlinnenParen(v: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
 }
 
 /** Templates van 0.4 met een vlak "scharnier": één losse strook per draaias, met de maat uit het vlak. */
-function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnier[]): Paar[] {
+function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnier[], schuivend: Set<string> = new Set()): Paar[] {
   const maten = (vlak.extra?.polygonen ?? []).flatMap((d) => {
     const xs = d.punten.map((p) => p[0]);
     const ys = d.punten.map((p) => p[1]);
@@ -231,10 +231,16 @@ function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnie
     const maat = maten[i];
     if (!maat) return;
     const bewegend = new Set(s.blokken);
-    const dichtst = (lijst: Blok3D[]) => [...lijst].sort((x, y) => afstandTotAs(x, s.punt, s.as) - afstandTotAs(y, s.punt, s.as))[0];
+    // de plaat langs de as (de volle lengte van de strook), daarvan de dichtste bij de as (bakkentoren: de wand, niet een bak)
+    const langs = (b: Blok3D) => Math.abs(s.as[0]) * (b.max[0] - b.min[0]) + Math.abs(s.as[1]) * (b.max[1] - b.min[1]) + Math.abs(s.as[2]) * (b.max[2] - b.min[2]);
+    const dichtst = (lijst: Blok3D[]) => {
+      const max = Math.max(0, ...lijst.map(langs));
+      return [...lijst].filter((b) => langs(b) >= max * 0.5).sort((x, y) => afstandTotAs(x, s.punt, s.as) - afstandTotAs(y, s.punt, s.as))[0];
+    };
     const karton = blokken.filter((b) => b.materiaal === "karton");
     const a = dichtst(karton.filter((b) => bewegend.has(b.id)));
-    const b = dichtst(karton.filter((b) => !bewegend.has(b.id) && !beweging.some((x) => x !== s && x.blokken.includes(b.id))));
+    // de vaste plaat: niet in een ander scharnier en niet in een lade of kap (die schuift; plan 0.6: D2, D7)
+    const b = dichtst(karton.filter((b) => !bewegend.has(b.id) && !schuivend.has(b.id) && !beweging.some((x) => x !== s && x.blokken.includes(b.id))));
     if (!a || !b) return;
     paren.push({ a: a.id, b: b.id, zijde: "buiten", ...maat, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s });
   });
@@ -255,7 +261,7 @@ export function linnenScharnierenVan(r: TemplateResultaat): LinnenScharnier[] {
   const binnenlinnen = r.bekleding.find((v) => v.id === "binnenlinnen");
   if (binnenlinnen) paren.push(...binnenlinnenParen(binnenlinnen, r.blokken));
   const strook = r.bekleding.find((v) => v.id === "scharnier");
-  if (strook) paren.push(...strookParen(strook, r.blokken, beweging));
+  if (strook) paren.push(...strookParen(strook, r.blokken, beweging, new Set((r.lades ?? []).flatMap((l) => [...l.blokken, ...(l.tegen ?? [])]))));
   return paren.map((p) => maak(p, blokPerId, midden, beweging)).filter((s): s is LinnenScharnier => s !== null);
 }
 

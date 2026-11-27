@@ -987,7 +987,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 
 **Melding:** Tc > 0,4 × Wc → "Inhoud te dik voor een chitsu. Kies O2 of O3."
 
-**Sierpapier buiten (vanaf 0.6, N22):** heeft `kast.buiten` een andere rol dan Linnen, dan komt eerst over elke spleet een **buitenscharnierstrook** van linnen: breedte g + 2 × 15 (g = de spleet), lengte = plaatlengte (BV5: vóór het sierpapier). Daarna het sierpapier over de platen en de stroken, met dezelfde uitslag als het buitenlinnen (kast-buiten: in één stuk, hoeken 45° met hm, omslag o; chitsu B en C: twee stukken). Keuzevolgorde (H2): één stuk als het op het vel past; anders de stukken van de kast-buiten. De stroken staan in de stuklijst onder linnen (strook per spleet). De bekleedstap heeft een vouwreeks (H23) met de stroken als eerste fase.
+**Sierpapier buiten (vanaf 0.6, N22):** heeft `kast.buiten` een andere rol dan Linnen, dan komt eerst over elke spleet een **buitenscharnierstrook** van linnen: breedte g + 2 × 15 (g = de spleet), lengte = plaatlengte (BV5: vóór het sierpapier). Daarna het sierpapier over de platen en de stroken, met dezelfde uitslag als het buitenlinnen (kast-buiten: in één stuk, hoeken 45° met hm, omslag o; chitsu B en C: twee stukken). Keuzevolgorde (H2): één stuk als het op het vel past; anders de stukken van de kast-buiten. De stroken staan in de stuklijst onder linnen (strook per spleet). De stroken krijgen een eigen stap vóór de buitenbekleding (BV2, fase 2), met een tekening per spleet; daarna de bekleedstap met de vouwreeks (H23). Dit geldt ook voor de kast van O2, O3a, O3 en O4 met sierpapier buiten (6.6).
 
 ## 12. Vakindeling (vanaf 0.2)
 

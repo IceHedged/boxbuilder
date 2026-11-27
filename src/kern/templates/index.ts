@@ -20,7 +20,7 @@ import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
 import { vulBekleding } from "../bekleding/toewijzing";
-import { linnenScharnierenVan } from "../scharnieren";
+import { linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 
@@ -109,7 +109,18 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern
-  return { ...r, linnenScharnieren: linnenScharnierenVan(r) };
+  return { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) };
+}
+
+/**
+ * N22, BV5 (plan 0.6, 6.6, 6.8): heeft kast.buiten een andere rol dan linnen (sierpapier), dan wordt elk buitenscharnier
+ * van de kast een losse linnen strook (g + 2 × 15, lengte = plaatlengte) die vóór het sierpapier gelijmd wordt.
+ */
+function onderSierpapier(o: Ontwerp, lijst: LinnenScharnier[]): LinnenScharnier[] {
+  const keuze = (o.bekleding ?? []).find((b) => b.vlakken === "kast.buiten");
+  const soort = keuze?.papier ? o.papiersoorten?.find((p) => p.id === keuze.papier)?.soort : undefined;
+  if (!soort || soort === "linnen") return lijst;
+  return lijst.map((s) => (s.vlak === "kast.buiten" && s.zijde === "buiten" ? { ...s, apart: true, onderPapier: true } : s));
 }
 
 /**
