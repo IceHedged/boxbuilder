@@ -26,10 +26,10 @@ describe("H15.4: elk vlak in precies één stap", () => {
 });
 
 describe("H17.5: bouwvolgorde bakkentoren", () => {
-  it("6.9: helften skelet → scharnier (vóór buiten, BV5) → helften buiten → sluiting → bakken los → verlijmen → helften binnen; D5 met deksel", () => {
+  it("6.5 (plan 0.6.1, N28): helften skelet → scharnier (vóór buiten, BV5) → helften buiten → sluiting → helften binnen → bakken los → verlijmen; D5 met deksel", () => {
     const o = nieuwOntwerpVan("bakkentoren", "nl");
     const ids: string[] = handleidingStappen(o, berekenTemplate(o)).map((s) => s.id);
-    const volgorde = ["helftA.skelet", "helftB.skelet", "samen.helftenScharnier", "helftA.buiten:helftA.buiten", "helftB.buiten:helftB.buiten", "helftA.sluiting", "bak.skelet", "bak.buiten:bak.buiten", "bak.binnen:bak.binnen", "samen.bakkenVerlijmen", "helftA.binnen:helftA.binnen", "helftB.binnen:helftB.binnen"];
+    const volgorde = ["helftA.skelet", "helftB.skelet", "samen.helftenScharnier", "helftA.buiten:helftA.buiten", "helftB.buiten:helftB.buiten", "helftA.sluiting", "helftA.binnen:helftA.binnen", "helftB.binnen:helftB.binnen", "bak.skelet", "bak.buiten:bak.buiten", "bak.binnen:bak.binnen", "samen.bakkenVerlijmen"];
     expect(volgorde.map((s) => ids.indexOf(s))).toEqual(volgorde.map((_, i) => ids.indexOf(volgorde[0]!) + i));
     expect(ids).not.toContain("deksel.skelet");
     const d5o = nieuwOntwerpVan("bakkentoren", "nl", "d5");

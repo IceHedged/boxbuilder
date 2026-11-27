@@ -147,8 +147,8 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
         samen: [
           // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
           { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
-          // H17.5: de bakken per laag in hun helft, vóór de binnenbekleding van de helften
-          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", "bak"], verbinding: "lijm", fase: { helftA: 5, helftB: 5 }, voor: { helftA: 6, helftB: 6 } },
+          // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
+          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", "bak"], verbinding: "lijm" },
           ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", "bak", "deksel"], verbinding: "schuif" as const }] : []),
         ],
       };
@@ -175,8 +175,9 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
           { id: "kraag", soort: "kraag", bij: groep("kraag") },
         ],
         samen: [
+          // 6.6, GV1, GV4 (plan 0.6.1): de kraag in de binnen beklede bak, vóór de klep eraan komt
+          { id: "kraagPlaatsen", delen: ["bak", "kraag"], verbinding: "inzet", eerst: true },
           { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier" },
-          { id: "kraagPlaatsen", delen: ["bak", "klep", "kraag"], verbinding: "inzet" },
         ],
       };
     case "d4":
@@ -295,7 +296,7 @@ function schottenPerSegment(
       delen: [gastheer, id],
       verbinding: "inzet",
       segment: segmenten[0]!,
-      fase: { [gastheer]: 6 },
+      // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt
       eerst: true,
       kop: alle
         ? { sleutel: "samen.schottenPlaatsen.kop", sleutels: { gastheer: `gastheer.${gastheer}` } }

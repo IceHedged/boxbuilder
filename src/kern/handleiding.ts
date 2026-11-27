@@ -71,6 +71,8 @@ export interface HStap {
   nieuw: string[];
   /** HL8: herhaalde bouwsteen: de stap één keer, met "× n". */
   herhaling?: number;
+  /** H20.9, GV6: droogtijd (kort: 10 min onder gewicht; lang: 24 uur), met het volgende onderdeel om aan te werken. */
+  drogen?: Tekst;
   aanzicht: Aanzicht;
 }
 
@@ -117,13 +119,35 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   return vast[o.soort] ?? "huitleg.skelet.algemeen";
 }
 
-function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number): string {
+/** H20.1, TX2: de eigenschappen van een onderdeel die een zin in de tekst bepalen. */
+interface Eigenschappen {
+  schotten: boolean;
+  lusje: boolean;
+  scharnieren: boolean;
+  sluiting: boolean;
+}
+
+/**
+ * H20.1, TX1–TX3 (plan 0.6.1): de tekst van een bekleedstap volgt uit stapsoort × vlaktype × onderdeel × eigenschappen.
+ * Een zin over schotten, lusjes, scharnieren of de sluiting alleen als het onderdeel ze heeft; linnen over een spleet
+ * is geen buitenbekleding; een kraag is geen schot.
+ */
+function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigenschappen): string {
   if (v.type === "kast-buiten") return "tstap.kastBekleden.uitleg";
   if (v.type === "kast-binnen" && o.soort === "kast") return "tstap.kastBinnen.uitleg";
   if (v.type === "binnenlinnen") return "tstap.binnenlinnen.uitleg";
+  // TX3: een linnen strook binnen een onderdeel (D7: de klep) is een scharnier, geen buitenkant
+  if (fase === 4 || v.id === "scharnier") return "huitleg.linnenStrook";
+  if (o.soort === "kraag") return "huitleg.kraagBekleden";
   if (v.type === "schotpapier") return "tstap.schottenBekleden.uitleg";
   if (v.type === "lade-front") return "huitleg.front";
-  if (fase === 6) return o.soort === "bak" || o.soort === "romp" ? "tstap.bakBinnen.uitleg" : "huitleg.binnen";
+  if (fase === 6) {
+    if ((o.soort === "bak" || o.soort === "romp") && e.schotten) return "tstap.bakBinnen.uitleg";
+    if (e.lusje) return "huitleg.binnenNaLusje";
+    if (e.sluiting) return "huitleg.binnenNaSluiting";
+    if (e.scharnieren) return "huitleg.binnenNaScharnier";
+    return o.soort === "bak" || o.soort === "romp" || o.soort === "helft" ? "huitleg.bakBinnen" : "huitleg.binnen";
+  }
   return "huitleg.buiten";
 }
 
@@ -269,6 +293,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const x = onderdelen.find((d) => d.id === taak.o)!;
     const f = taak.f;
     const vlakken = x.vlakken.map((id) => perVlak.get(id)!).filter((v) => metPapier.has(v.id));
+    // TX2: wat dit onderdeel heeft
+    const eig: Eigenschappen = {
+      schotten: onderdelen.some((d) => d.gastheer?.id === x.id),
+      lusje: x.soort === "lade" && lusjes.length > 0,
+      scharnieren: x.scharnieren.some((id) => scharnierPer.get(id)?.zijde === "binnen"),
+      sluiting: sluitingDelen.includes(x.id),
+    };
     const vanFase = (n: number) => vlakken.filter((v) => (vlakFase(v) === 7 ? 7 : vlakFase(v)) === n);
     const codes = codesVan(x);
     const samen = (x.soort === "kast" || x.soort === "schotten") && vanFase(3).length > 0;
@@ -298,7 +329,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",
           kop: vlakKop(v, basis, lijst.length),
-          uitleg: { sleutel: bekleedUitleg(x, v, f) },
+          uitleg: { sleutel: bekleedUitleg(x, v, f, eig) },
           bouw,
           codes,
           vlak: v.id,
@@ -310,7 +341,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (f === 4) {
       for (const v of vanFase(4)) {
         const hier = eigen.filter((s) => s.vlak === v.id).map((s) => s.id);
-        stap(x, 4, { id: `${x.id}.binnenlinnen:${v.id}`, soort: "bekleed", kop: { sleutel: "hkop.binnenlinnen", sleutels: naam(x) }, uitleg: { sleutel: bekleedUitleg(x, v, 4) }, bouw: [], codes, vlak: v.id, scharnieren: hier, nieuw: strokenVan(hier) });
+        stap(x, 4, { id: `${x.id}.binnenlinnen:${v.id}`, soort: "bekleed", kop: { sleutel: "hkop.binnenlinnen", sleutels: naam(x) }, uitleg: { sleutel: bekleedUitleg(x, v, 4, eig) }, bouw: [], codes, vlak: v.id, scharnieren: hier, nieuw: strokenVan(hier) });
       }
       const gedaan = new Set(uit.flatMap((s) => s.scharnieren));
       const binnen = eigen.filter((s) => !gedaan.has(s.id)).map((s) => s.id);
@@ -334,6 +365,21 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   if (rest.length) uit.push({ id: "scharnieren", soort: "scharnieren", kop: { sleutel: "tstap.scharnieren.kop" }, uitleg: { sleutel: "tstap.scharnieren.uitleg" }, bouw: [], codes: [], scharnieren: rest, zichtbaar: blokken.map((b) => b.id), nieuw: strokenVan(rest) });
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
   uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : "tstap.drogen.uitleg" }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
+  // H20.9, GV6: droogtijd per stap; na een lange droogtijd: "ga intussen verder met <onderdeel>"
+  uit.forEach((s, i) => {
+    if (s.soort === "karton" || s.soort === "klaar") return;
+    const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
+    if (sv && sv.verbinding === "schuif") return;
+    const lang = (sv?.verbinding === "lijm") || (s.vlak !== undefined && perVlak.get(s.vlak)?.type === "kast-buiten");
+    if (!lang) {
+      s.drogen = { sleutel: "drogen.kort" };
+      return;
+    }
+    const hier = s.onderdeel ?? sv?.delen.at(-1);
+    const volgende = uit.slice(i + 1).find((x) => x.onderdeel && x.onderdeel !== hier);
+    const x = volgende ? onderdelen.find((d) => d.id === volgende.onderdeel) : undefined;
+    s.drogen = x ? { sleutel: "drogen.langVerder", sleutels: { onderdeel: x.naam ?? `onderdeel.${x.id}` } } : { sleutel: "drogen.lang" };
+  });
   const omnummer = uit.map((s, i) => ({ nummer: i + 1, ...s }));
   return omnummer.map((s) => ({ ...s, aanzicht: aanzichtVan(o, r, s, onderdelen, samenvoegingen, vlakkenAlle) }));
 }
@@ -563,6 +609,46 @@ export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[
       const later = stappen.filter((z) => z.onderdeel === d && (z.fase ?? 0) >= f).map((z) => z.nummer);
       if (later.length && Math.min(...later) < s.nummer) fouten.push(`samenvoeging ${sv.id} (stap ${s.nummer}) na fase ${f} van ${d}`);
     }
+  }
+  return fouten;
+}
+
+/** GV2: een samenvoeging die een inzet plaatst (schotten, kraag, legplank, tussenbodem). */
+export function isInzet(s: Samenvoeging, onderdelen: Onderdeel[]): boolean {
+  const nieuw = onderdelen.find((d) => d.id === s.delen.at(-1));
+  return s.verbinding === "inzet" || nieuw?.soort === "kraag" || nieuw?.soort === "schotten" || nieuw?.id === "legplank";
+}
+
+/**
+ * H20.9, GV9 (plan 0.6.1): volgordetest naast BV6. GV1: geen binnen bekleden van een gastheer ná het plaatsen van een
+ * inzet erin; GV2: een inzet is helemaal klaar (bekleed) vóór hij geplaatst wordt; GV4: een inzet komt in de gastheer
+ * vóór de gastheer met iets anders samengevoegd wordt (behalve "meet na"); GV5: een herhaald onderdeel doet elke stap
+ * × n; GV8: een onderdeel wordt na een samenvoeging niet opnieuw opgepakt. Geeft elke fout als tekst.
+ */
+export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
+  const fouten: string[] = [];
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, alleVlakken(o, r).filter((v) => v.groep !== "vrij"));
+  const stapVan = (id: string) => stappen.find((s) => s.samenvoeging === id);
+  for (const sv of samenvoegingen) {
+    const s = stapVan(sv.id);
+    if (!s) continue;
+    if (isInzet(sv, onderdelen)) {
+      const gastheer = sv.delen[0]!;
+      const inzet = sv.delen.at(-1)!;
+      for (const x of stappen.filter((z) => z.onderdeel === gastheer && z.fase === 6 && z.nummer > s.nummer)) fouten.push(`GV1: ${gastheer} binnen bekleden (stap ${x.nummer}) na ${sv.id} (stap ${s.nummer})`);
+      for (const x of stappen.filter((z) => z.onderdeel === inzet && z.nummer > s.nummer)) fouten.push(`GV2: ${inzet} stap ${x.nummer} na het plaatsen (stap ${s.nummer})`);
+      for (const ander of samenvoegingen.filter((a) => a !== sv && !a.meetNa && a.delen.includes(gastheer) && !isInzet(a, onderdelen))) {
+        const a = stapVan(ander.id);
+        if (a && a.nummer < s.nummer) fouten.push(`GV4: ${ander.id} (stap ${a.nummer}) vóór ${sv.id} (stap ${s.nummer})`);
+      }
+    }
+    // BV5: een scharnier onder het papier (`voor`) komt bewust vóór de verdere fases van zijn onderdelen
+    for (const d of sv.voor ? [] : sv.delen) {
+      for (const x of stappen.filter((z) => z.onderdeel === d && z.nummer > s.nummer)) fouten.push(`GV8: ${d} stap ${x.nummer} na ${sv.id} (stap ${s.nummer})`);
+    }
+  }
+  for (const x of onderdelen.filter((d) => (d.herhaling ?? 1) > 1)) {
+    for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== x.herhaling)) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${x.herhaling}`);
   }
   return fouten;
 }

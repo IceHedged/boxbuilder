@@ -684,6 +684,12 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
   const a = alinea(MARGE, top + 8, tekstVan(tk, stap.uitleg), 128, 3.1);
   uit.push(a.svg);
   let y = a.y + 3;
+  // H20.9, GV6: droogtijd
+  if (stap.drogen) {
+    const d = alinea(MARGE, y - 0.6, tekstVan(tk, stap.drogen), 128, 2.8, 'fill="#555" font-style="italic"');
+    uit.push(d.svg);
+    y = d.y + 3;
+  }
   const regel = (inhoud: string, grootte = 2.8, extra = "") => {
     const b = alinea(MARGE, y, inhoud, 128, grootte, extra);
     uit.push(b.svg);

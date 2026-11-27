@@ -51,7 +51,7 @@ describe("OD4: tabel onderdelen (H20.4)", () => {
     ["chitsu", "B", {}, ["kast"], []],
     ["bakkentoren", "d5", {}, ["helftA", "helftB", "bak×2", "deksel"], ["helftenScharnier", "bakkenVerlijmen", "dekselPassen"]],
     ["d2", undefined, {}, ["romp", "deur×2", "middendriehoek", "lade×3"], ["middendriehoekOpRomp", "deurenOpRomp", "ladePassen"]],
-    ["d3", undefined, {}, ["bak", "klep", "kraag"], ["klepScharnier", "kraagPlaatsen"]],
+    ["d3", undefined, {}, ["bak", "klep", "kraag"], ["kraagPlaatsen", "klepScharnier"]],
     ["d4", undefined, {}, ["middenbak", "schaal×2"], ["schalenScharnier"]],
     ["d6", undefined, {}, ["romp", "lade×4"], ["ladePassen"]],
     ["d7", undefined, {}, ["binnendoos", "kap×2"], ["kappenSchuiven"]],
