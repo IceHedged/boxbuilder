@@ -254,6 +254,25 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
 }
 
 /**
+ * H20.9, 6.1 (plan 0.6.1): papier om een legplank: boven, over de voorrand (dikte t) en onder; de zijkanten en de
+ * achterkant blijven vrij (tegen de wanden). Breedte = plaatlengte − 2 (1 mm vrij aan elke wand).
+ */
+export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: number): Uitslagdeel {
+  const h = 2 * diepte + t;
+  return vlakDeel(
+    laag,
+    "legplank",
+    lengte - 2,
+    h,
+    [
+      { van: { x: 0, y: diepte }, naar: { x: lengte - 2, y: diepte } },
+      { van: { x: 0, y: diepte + t }, naar: { x: lengte - 2, y: diepte + t } },
+    ],
+    "x",
+  );
+}
+
+/**
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */

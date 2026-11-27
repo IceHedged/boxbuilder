@@ -49,6 +49,15 @@
       {/each}
     </ul>
   {/if}
+  {#if resultaat.hulpmiddelen?.length}
+    <!-- GV3 (plan 0.6.1): de mal voor de legplanken -->
+    <h3>{t("stuklijst.hulpmiddelen")}</h3>
+    <ul class="band" data-testid="hulpmiddelen">
+      {#each resultaat.hulpmiddelen as h, i (i)}
+        <li>{t(`hulpmiddel.${h.code}` as Sleutel)}: {h.aantal}× {g(h.lengte)} × {g(h.breedte)}</li>
+      {/each}
+    </ul>
+  {/if}
   <dl>
     <dt>{t("resultaat.buitenmaat")}</dt>
     <dd>{g(m.lengte)} × {g(m.breedte)} × {g(m.hoogte)}</dd>

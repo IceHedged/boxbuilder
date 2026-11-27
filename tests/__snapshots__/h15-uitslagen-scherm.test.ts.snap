@@ -590,21 +590,19 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "R1 156 × 38",
-          "Z1.1 121 × 38",
-          "Z1.2 121 × 38",
-          "P1.1 156 × 121",
-          "P1.2 156 × 121",
-          "R2 156 × 38",
-          "Z2.1 121 × 38",
-          "Z2.2 121 × 38",
-          "P2.1 156 × 121",
-          "P2.2 156 × 121",
-          "R3 156 × 38",
-          "Z3.1 121 × 38",
-          "Z3.2 121 × 38",
-          "P3.1 156 × 121",
-          "P3.2 156 × 121",
+          "kruis 384 × 354",
+        ],
+        "methode": "kruis",
+      },
+    ],
+  },
+  {
+    "vlak": "legplank",
+    "vormen": [
+      {
+        "delen": [
+          "legplank.1 158 × 252",
+          "legplank.2 158 × 252",
         ],
         "methode": "rechthoek",
       },

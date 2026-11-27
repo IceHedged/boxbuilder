@@ -35,6 +35,8 @@ export const VOUWSOORT: Record<Bekledingsvlak["type"], VouwSoort> = {
   "kast-binnen": "binnen",
   // H12.9, SC6: schotpapier heeft eigen fases
   schotpapier: "schot",
+  // 6.1: legplank: plat, over de voorrand naar de onderkant
+  legplank: "schot",
   "lade-front": "plaat",
   "vrij-plaat": "plaat",
   polygoon: "polygoon",

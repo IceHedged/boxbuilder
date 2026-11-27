@@ -72,6 +72,8 @@ export interface TemplateResultaat {
   lades?: Ladebeweging[];
   /** LT5, M5, M8: band en lint (lusjes, lint van D4, linnen scharnieren) voor de stuklijst. */
   band?: Linnendeel[];
+  /** GV3 (plan 0.6.1): hulpmiddelen, bijv. een mal van grijsbord met de vakhoogte (uit de rest van het grijsbord). */
+  hulpmiddelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
   /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
   botsing?: boolean;
   /** H17, BT1: bakkentoren: per laag de helft en de onderkant van de bak. */

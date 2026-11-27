@@ -567,6 +567,9 @@ export function voorbladTemplate(
   // LT5, M5: band en lint
   if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);
   for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
+  // GV3 (plan 0.6.1): hulpmiddelen (de mal voor de legplanken)
+  if (r.hulpmiddelen?.length) overig.push(`${tk.t("stuklijst.hulpmiddelen")}:`);
+  for (const h of r.hulpmiddelen ?? []) overig.push(`${tk.t(`hulpmiddel.${h.code}`)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`);
   if (overig.length) {
     y += 2;
     uit.push(tekst(MARGE, y, tk.t("handleiding.overig"), 3.6, 'font-weight="bold"'));
@@ -698,7 +701,11 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
   // de kartondelen die in deze stap gebouwd worden; bij "Karton snijden" alle delen
   const codes = stap.soort === "karton" ? stap.codes : stap.bouw;
   for (const d of x.stuklijst.karton.filter((d) => codes.includes(d.code) && d.aantal > 0)) {
-    regel(`${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${d.meetNa ? " ⟲" : ""}`);
+    // 6.1: een code die meer onderdelen delen: alleen de eigen delen (P1, P4 bij de romp)
+    const eigen = stap.delen?.[d.code];
+    const label = eigen ? eigen.join(", ") : d.label;
+    const aantal = eigen ? eigen.length : d.aantal;
+    regel(`${label}  ${deelNaamVan(tk, r.template, d.code)}  ${aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${d.meetNa ? " ⟲" : ""}`);
   }
   // HL5: het vlak met zijn papier en de P-codes van de uitslag
   if (x.vlak) {

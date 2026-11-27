@@ -56,6 +56,8 @@ export interface HStap {
   bouw: string[];
   /** Alle kartondelen waar de stap over gaat. */
   codes: string[];
+  /** 6.1 (plan 0.6.1): bij een code die meer onderdelen delen (P: romp en legplanken) de eigen delen (P1, P4). */
+  delen?: Record<string, string[]>;
   /** HL5: precies één bekledingsvlak per bekleedstap. */
   vlak?: string;
   /** HL6: de linnen scharnieren die in deze stap gemaakt worden. */
@@ -302,7 +304,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     };
     const vanFase = (n: number) => vlakken.filter((v) => (vlakFase(v) === 7 ? 7 : vlakFase(v)) === n);
     const codes = codesVan(x);
-    const samen = (x.soort === "kast" || x.soort === "schotten") && vanFase(3).length > 0;
+    // een kast, schotten en legplanken: snijden en bekleden in één stap (geen skelet)
+    const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "legplank") && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
     const vlakKop = (v: Bekledingsvlak, basis: string, n: number) =>
       n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${v.id}` } } : { sleutel: basis, sleutels: naam(x) };
@@ -365,6 +368,19 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   if (rest.length) uit.push({ id: "scharnieren", soort: "scharnieren", kop: { sleutel: "tstap.scharnieren.kop" }, uitleg: { sleutel: "tstap.scharnieren.uitleg" }, bouw: [], codes: [], scharnieren: rest, zichtbaar: blokken.map((b) => b.id), nieuw: strokenVan(rest) });
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
   uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : "tstap.drogen.uitleg" }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
+  // 6.1: een code die bij meer onderdelen hoort (P van de ladekast): per stap de eigen delen
+  const codeOnderdelen = new Map<string, Set<string>>();
+  for (const x of onderdelen) for (const id of x.blokken) {
+    const b = perBlok.get(id)!;
+    if (!kaal(b)) continue;
+    codeOnderdelen.set(b.code, (codeOnderdelen.get(b.code) ?? new Set()).add(x.id));
+  }
+  for (const s of uit) {
+    const x = s.onderdeel ? onderdelen.find((d) => d.id === s.onderdeel) : undefined;
+    if (!x || s.bouw.length === 0) continue;
+    const gedeeld = s.bouw.filter((c) => (codeOnderdelen.get(c)?.size ?? 0) > 1);
+    if (gedeeld.length) s.delen = Object.fromEntries(gedeeld.map((c) => [c, x.blokken.filter((id) => perBlok.get(id)!.code === c && kaal(perBlok.get(id)!))]));
+  }
   // H20.9, GV6: droogtijd per stap; na een lange droogtijd: "ga intussen verder met <onderdeel>"
   uit.forEach((s, i) => {
     if (s.soort === "karton" || s.soort === "klaar") return;

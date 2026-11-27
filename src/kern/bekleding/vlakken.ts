@@ -34,7 +34,9 @@ export type VlakType =
   | "deksel-buiten"
   | "kraag"
   | "binnenbodem"
-  | "binnen-deksel";
+  | "binnen-deksel"
+  // H20.9, 6.1 (plan 0.6.1): een legplank los bekleed: boven, over de voorrand, onder
+  | "legplank";
 
 /** De zes zijden van een blok: −x links, +x rechts, −y onder, +y boven, −z achter (rug), +z voor. */
 export type Zijde6 = "links" | "rechts" | "onder" | "boven" | "achter" | "voor";
@@ -97,6 +99,8 @@ export interface VlakExtra {
   lades?: { lengte: number; diepte: number; hoogte: number }[];
   /** BK3: vrije plaat. */
   plaat?: { lengte: number; breedte: number };
+  /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */
+  legplank?: { lengte: number; diepte: number; t: number; aantal: number };
   /** H19.4, BK4: polygoondelen met omslag per rand (nieuwe templates van 0.4). */
   polygonen?: PolyDeel[];
 }

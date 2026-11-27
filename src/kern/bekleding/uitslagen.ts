@@ -16,6 +16,7 @@ import {
   plaatMetOmslag,
   rechthoekDeel,
   schotpapier,
+  legplankPapier,
   spiegel,
   wand3,
   type Wandmaten,
@@ -224,6 +225,14 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (const s of v.extra?.schotten ?? []) {
         for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, schotpapier(laag, s.lengte, s.breedte, t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
       }
+      return { opties: enkel("rechthoek", delen), meldingen };
+    }
+
+    case "legplank": {
+      // 6.1 (plan 0.6.1): één vel om elke legplank
+      const l = v.extra!.legplank!;
+      const delen: PapierDeel[] = [];
+      for (let i = 0; i < l.aantal; i++) delen.push(alsDeel(laag, legplankPapier(laag, l.lengte, l.diepte, l.t), l.aantal > 1 ? `legplank.${i + 1}` : "legplank"));
       return { opties: enkel("rechthoek", delen), meldingen };
     }
 

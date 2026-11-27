@@ -7,7 +7,7 @@ import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import type { TemplateResultaat } from "./templates/type";
 
-export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat";
+export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
@@ -80,6 +80,20 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
   const heeft = (g: string) => r.blokken.some((b) => b.groep === g);
   const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
   const lade: Def = { id: "lade", soort: "lade", bij: groep("lade"), exemplaar: (b) => ladeVan.get(b.id) ?? "1" };
+  // N27, GV2, GV3 (plan 0.6.1): legplanken los bekleed, daarna met een mal in de beklede romp (van onder naar boven)
+  const legplank: Def = { id: "legplank", soort: "legplank", bij: groep("legplank"), exemplaar: (b) => b.id };
+  const malHoogten = [...new Set((r.hulpmiddelen ?? []).filter((h) => h.code === "mal").map((h) => h.breedte))];
+  const legplankenPlaatsen = heeft("legplank")
+    ? [
+        {
+          id: "legplankenPlaatsen",
+          delen: ["romp", "legplank"],
+          verbinding: "inzet" as const,
+          eerst: true,
+          uitleg: { sleutel: "samen.legplankenPlaatsen.uitleg", waarden: { h: malHoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
+        },
+      ]
+    : [];
   const ladePassen = (basis: string) => (heeft("lade") ? [{ id: "ladePassen", delen: [basis, "lade"], verbinding: "schuif" as const, meetNa: true }] : []);
   switch (r.template) {
     case "kraagdoos":
@@ -132,7 +146,7 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
         ],
       };
     case "o5":
-      return { delen: [{ id: "romp", soort: "romp", bij: groep("kast") }, lade], samen: ladePassen("romp") };
+      return { delen: [{ id: "romp", soort: "romp" as const, bij: groep("kast") }, legplank, lade].filter((d) => r.blokken.some(d.bij)), samen: [...legplankenPlaatsen, ...ladePassen("romp")] };
     case "chitsu":
       return { delen: [{ id: "kast", soort: "kast", bij: () => true }], samen: [] };
     case "bakkentoren": {
@@ -157,11 +171,13 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
       return {
         delen: [
           { id: "romp", soort: "romp", bij: groep("kast") },
+          ...(heeft("legplank") ? [legplank] : []),
           { id: "deur", soort: "deur", bij: groep("deur"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
           { id: "middendriehoek", soort: "plaat", bij: groep("middendriehoek") },
           lade,
         ],
         samen: [
+          ...legplankenPlaatsen,
           { id: "middendriehoekOpRomp", delen: ["romp", "middendriehoek"], verbinding: "lijm" },
           { id: "deurenOpRomp", delen: ["romp", "middendriehoek", "deur"], verbinding: "linnen", vlak: "scharnier" },
           ...ladePassen("romp"),

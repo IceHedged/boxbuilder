@@ -6,7 +6,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
-import { binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
+import { bakBinnen, binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
 
 /** H18.1: het O5-romp, ook voor D2 (lades met terugligging r, romp op hoogte y0). */
 export interface RompOpties {
@@ -52,7 +52,9 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
   ];
   let y = 0;
   for (let i = 0; i <= n; i++) {
-    blokken.push(blokTussen(`P${i + 1}`, "P", "kast", [-xh, y, z0], [xh, y + t, z1]));
+    // N27, 6.1 (plan 0.6.1): de legplanken P2 … Pn zijn een eigen onderdeel (los bekleed, daarna geplaatst)
+    const legplank = i > 0 && i < n;
+    blokken.push(blokTussen(`P${i + 1}`, "P", legplank ? "legplank" : "kast", [-xh, y, z0], [xh, y + t, z1]));
     y += t;
     if (i < n) {
       const l = lades[i]!;
@@ -74,27 +76,27 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
     }
   }
 
-  // H15.2: romp buiten (als bak met de achterwand als bodem, open aan de voorkant), romp binnen
-  // (spiegel per vlak van elk vak, H2.1), lades (één toewijzing voor alle lades, G2)
-  const middenP: Blokzijde[] = Array.from({ length: n - 1 }, (_, i) => ({ id: `P${i + 2}`, zijde: "binnen", alleen: ["boven", "onder"] }));
+  // H15.2: romp buiten (als bak met de achterwand als bodem, open aan de voorkant), lades (één toewijzing, G2).
+  // N27, GV1, 6.1 (plan 0.6.1): romp binnen in één stuk vóór de legplanken: een binnen-kruis met de achterwand als
+  // midden en de bodem, de top en de zijwanden als armen (geen voorarm: de voorkant is open, V6); de legplanken
+  // los: één vel om elke plank (boven, voorkant, onder)
+  const binnenH = binnen - 2 * t;
   const bekleding = [
     vlak("romp.buiten", "buiten", "bak-buiten", { Lo: R.lengte, Wo: Z.breedte, Ho: D + t }, [...buiten("Z1", "Z2", "R"), { id: "P1", zijde: "buiten", alleen: ["onder"] }, { id: `P${n + 1}`, zijde: "buiten", alleen: ["boven"] }], "rompBekleden"),
-    vlak("romp.binnen", "binnen", "kast-binnen", { Lo: Bi, Wo: D, Ho: binnen }, [
-      ...binnenZijden("Z1", "Z2", "R"),
-      { id: "P1", zijde: "binnen", alleen: ["boven"] },
-      ...middenP,
-      { id: `P${n + 1}`, zijde: "binnen", alleen: ["onder"] },
-    ], "rompBekleden", {
-      zichtbaar: "open",
-      extra: {
-        platen: hoogten.flatMap((h, i) => [
-          { code: `R${i + 1}`, lengte: Bi, breedte: h, aantal: 1 },
-          { code: `Z${i + 1}`, lengte: D, breedte: h, aantal: 2 },
-          { code: `P${i + 1}`, lengte: Bi, breedte: D, aantal: 2 },
-        ]),
-        scharnieren: { lengte: 0, aantal: 0 },
-      },
-    }),
+    bakBinnen(Bi, binnenH, D, [...binnenZijden("Z1", "Z2", "R"), { id: "P1", zijde: "binnen", alleen: ["boven"] }, { id: `P${n + 1}`, zijde: "binnen", alleen: ["onder"] }], "rompBekleden", "romp.binnen"),
+    ...(n > 1
+      ? [
+          vlak(
+            "legplank",
+            "binnen",
+            "legplank",
+            { Lo: Bi, Wo: D, Ho: t },
+            Array.from({ length: n - 1 }, (_, i): Blokzijde => ({ id: `P${i + 2}`, zijde: "buiten", alleen: ["boven", "onder", "voor"] })),
+            "legplankBekleden",
+            { zichtbaar: "open", extra: { legplank: { lengte: Bi, diepte: D, t, aantal: n - 1 } } },
+          ),
+        ]
+      : []),
     ...ladeVlakken(lades, lades.map((_, i) => ({ front: tf > 0 ? `LF${i + 1}` : `LV${i + 1}b`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, tf),
   ];
 
@@ -115,6 +117,8 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
     })),
     segmenten: {},
     meldingen,
+    // GV3 (plan 0.6.1): een mal met de vakhoogte om de legplanken op hoogte te zetten
+    ...(n > 1 ? { hulpmiddelen: [...new Set(hoogten.slice(0, n - 1))].map((h) => ({ code: "mal", lengte: Bi - 2, breedte: h, aantal: 1 })) } : {}),
   };
 }
 
