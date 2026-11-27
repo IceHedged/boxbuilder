@@ -1,0 +1,158 @@
+{
+ "sequence": [],
+ "geometry": {
+  "holes": 49,
+  "lines": 75,
+  "wraps": 21,
+  "min_spacing_mm": 5.0,
+  "min_spacing_pair": [
+   2,
+   4
+  ],
+  "busiest_hole": 3,
+  "busiest_passes": 8,
+  "depth_min": 5.0,
+  "depth_max": 25.0,
+  "from_head": 5.0,
+  "from_tail": 5.0,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": "Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm."
+ },
+ "geometry_zonder_stappen": {
+  "holes": 49,
+  "lines": 75,
+  "wraps": 21,
+  "min_spacing_mm": 5.0,
+  "min_spacing_pair": [
+   2,
+   4
+  ],
+  "busiest_hole": 3,
+  "busiest_passes": 8,
+  "depth_min": 5.0,
+  "depth_max": 25.0,
+  "from_head": 5.0,
+  "from_tail": 5.0,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": "Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm."
+ },
+ "report": "Checks for Lotus blossom, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 49 holes, 75 lines, 21 wraps; tightest spacing 5.0 mm (holes 2–4); busiest hole 3 with 8 passes; holes 5.0–25.0 mm from the spine; 5.0 mm from the head, 5.0 mm from the tail\n- passes: hole 3 takes 8 passes, allowed by notes.passes: Centre hole 3 takes 8 passes (6 petals + the stem on both sides), as in the photo: drill it about 2.5 mm.",
+ "passes_per_hole": {
+  "1": 3,
+  "2": 3,
+  "3": 8,
+  "4": 3,
+  "5": 4,
+  "6": 3,
+  "7": 3,
+  "8": 3,
+  "9": 3,
+  "10": 3,
+  "11": 4,
+  "12": 3,
+  "13": 3,
+  "14": 3,
+  "15": 3,
+  "16": 8,
+  "17": 3,
+  "18": 3,
+  "19": 3,
+  "20": 3,
+  "21": 3,
+  "22": 3,
+  "23": 4,
+  "24": 3,
+  "25": 3,
+  "26": 3,
+  "27": 3,
+  "28": 8,
+  "29": 3,
+  "30": 3,
+  "31": 3,
+  "32": 3,
+  "33": 3,
+  "34": 3,
+  "35": 4,
+  "36": 3,
+  "37": 3,
+  "38": 3,
+  "39": 3,
+  "40": 8,
+  "41": 3,
+  "42": 3,
+  "43": 3,
+  "44": 3,
+  "45": 4,
+  "46": 3,
+  "47": 3,
+  "48": 3,
+  "49": 3
+ },
+ "min_spacing": [
+  5.0,
+  [
+   2,
+   4
+  ]
+ ],
+ "crossings": [],
+ "extent": {
+  "x_min": 5.0,
+  "x_max": 205.0,
+  "y_min": 5.0,
+  "y_max": 25.0,
+  "head": 5.0,
+  "tail": 5.0
+ },
+ "punten": [
+  {
+   "x": 30.0,
+   "en": [
+    "below hole 3",
+    true
+   ],
+   "nl": [
+    "onder gat 3",
+    true
+   ]
+  },
+  {
+   "x": 80.0,
+   "en": [
+    "below hole 16",
+    true
+   ],
+   "nl": [
+    "onder gat 16",
+    true
+   ]
+  },
+  {
+   "x": 130.0,
+   "en": [
+    "below hole 28",
+    true
+   ],
+   "nl": [
+    "onder gat 28",
+    true
+   ]
+  },
+  {
+   "x": 180.0,
+   "en": [
+    "below hole 40",
+    true
+   ],
+   "nl": [
+    "onder gat 40",
+    true
+   ]
+  }
+ ],
+ "measured_points": []
+}

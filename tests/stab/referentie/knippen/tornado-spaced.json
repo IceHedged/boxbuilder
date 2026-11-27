@@ -1,0 +1,648 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "motif",
+  [
+   "funnel",
+   "zigzag"
+  ]
+ ],
+ "uitkomsten": {
+  "motief:funnel": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "funnel",
+    "title": "Funnel",
+    "designer": "designer unknown, reconstructed from a photo",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "tornado-spaced_pattern.json",
+     "module": "funnel",
+     "date": "2026-11-28"
+    },
+    "grid": 2.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -2.5,
+       25
+      ],
+      "2": [
+       7.5,
+       20
+      ],
+      "3": [
+       -12.5,
+       15
+      ],
+      "4": [
+       17.5,
+       10
+      ],
+      "5": [
+       2.5,
+       25
+      ],
+      "6": [
+       -7.5,
+       20
+      ],
+      "7": [
+       12.5,
+       15
+      ],
+      "8": [
+       -17.5,
+       10
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 1,
+       "kind": "angled"
+      },
+      {
+       "hole": 2,
+       "kind": "angled"
+      },
+      {
+       "hole": 3,
+       "kind": "angled"
+      },
+      {
+       "hole": 4,
+       "kind": "spine"
+      },
+      {
+       "hole": 4,
+       "kind": "angled"
+      },
+      {
+       "hole": 4,
+       "kind": "tail",
+       "only": "last"
+      },
+      {
+       "hole": 8,
+       "kind": "spine"
+      },
+      {
+       "hole": 8,
+       "kind": "angled"
+      },
+      {
+       "hole": 8,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 7,
+       "kind": "angled"
+      },
+      {
+       "hole": 6,
+       "kind": "angled"
+      },
+      {
+       "hole": 5,
+       "kind": "angled"
+      },
+      {
+       "hole": 5,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "wrap_first": [
+      1,
+      2,
+      3
+     ],
+     "tie_local": [
+      1,
+      5
+     ],
+     "entry": 1,
+     "exit": 5,
+     "point_name": "funnel point"
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 25,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 80,
+      "preferred": 80
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 35.0,
+      "depth": 25.0
+     },
+     "features": [
+      "angled",
+      "twist",
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Copied unchanged from the funnel motif of tornado-spaced.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 7: 63 crossings without a hole have no weave entry"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": null,
+   "pitch": 80
+  },
+  "motief:zigzag": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "zigzag",
+    "title": "Zigzag",
+    "designer": "designer unknown, reconstructed from a photo",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "tornado-spaced_pattern.json",
+     "module": "zigzag",
+     "date": "2026-11-28"
+    },
+    "grid": 2.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -12.5,
+       25
+      ],
+      "2": [
+       7.5,
+       20
+      ],
+      "3": [
+       -2.5,
+       15
+      ],
+      "4": [
+       12.5,
+       25
+      ],
+      "5": [
+       -7.5,
+       20
+      ],
+      "6": [
+       2.5,
+       15
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 3,
+       "kind": "angled"
+      },
+      {
+       "hole": 6,
+       "kind": "angled"
+      }
+     ],
+     "entry": 1,
+     "exit": 4,
+     "point_name": "zigzag point"
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 25,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 80,
+      "preferred": 80
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 25.0,
+      "depth": 25.0
+     },
+     "features": [
+      "angled",
+      "twist"
+     ]
+    },
+    "notes": {
+     "reading": "Copied unchanged from the zigzag motif of tornado-spaced.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 7: 6 crossings without a hole have no weave entry"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": null,
+   "pitch": 80
+  },
+  "module:funnel 1": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "tornado-spaced-funnel",
+    "title": "Funnel",
+    "designer": "designer unknown, reconstructed from a photo",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "tornado-spaced_pattern.json",
+     "module": "funnel 1",
+     "date": "2026-11-28"
+    },
+    "grid": 2.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -2.5,
+       25
+      ],
+      "2": [
+       7.5,
+       20
+      ],
+      "3": [
+       -12.5,
+       15
+      ],
+      "4": [
+       17.5,
+       10
+      ],
+      "5": [
+       2.5,
+       25
+      ],
+      "6": [
+       -7.5,
+       20
+      ],
+      "7": [
+       12.5,
+       15
+      ],
+      "8": [
+       -17.5,
+       10
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 1,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 2,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 3,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 4,
+       "kind": "spine"
+      },
+      {
+       "hole": 4,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 8,
+       "kind": "spine"
+      },
+      {
+       "hole": 8,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 8,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 7,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 6,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 5,
+       "kind": "angled",
+       "point": 0
+      }
+     ],
+     "wrap_first": [
+      1,
+      2,
+      3
+     ],
+     "tie_local": [
+      1,
+      5
+     ],
+     "entry": 1,
+     "exit": 5,
+     "point_name": "funnel point",
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 25,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 80,
+      "preferred": 80
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 35.0,
+      "depth": 25.0
+     },
+     "features": [
+      "angled",
+      "twist",
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module funnel 1 of tornado-spaced.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 7: 63 crossings without a hole have no weave entry"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [
+    "no stem line on the head side: entry is the head-most hole at the stem depth"
+   ],
+   "x0": 25,
+   "pitch": 80
+  },
+  "module:zigzag 1": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "tornado-spaced-zigzag",
+    "title": "Zigzag",
+    "designer": "designer unknown, reconstructed from a photo",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "tornado-spaced_pattern.json",
+     "module": "zigzag 1",
+     "date": "2026-11-28"
+    },
+    "grid": 2.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -12.5,
+       25
+      ],
+      "2": [
+       7.5,
+       20
+      ],
+      "3": [
+       -2.5,
+       15
+      ],
+      "4": [
+       12.5,
+       25
+      ],
+      "5": [
+       -7.5,
+       20
+      ],
+      "6": [
+       2.5,
+       15
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 3,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 6,
+       "kind": "angled",
+       "point": 0
+      }
+     ],
+     "entry": 1,
+     "exit": 4,
+     "point_name": "zigzag point",
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 25,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 80,
+      "preferred": 80
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 25.0,
+      "depth": 25.0
+     },
+     "features": [
+      "angled",
+      "twist"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module zigzag 1 of tornado-spaced.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 7: 6 crossings without a hole have no weave entry"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": 65,
+   "pitch": 80
+  }
+ }
+}

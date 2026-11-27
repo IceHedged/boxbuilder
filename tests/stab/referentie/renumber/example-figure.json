@@ -1,0 +1,127 @@
+{
+ "name": "example-figure",
+ "title": "Example figure (arrow)",
+ "designer": "own design",
+ "status": "draft",
+ "spine": 210,
+ "grid": 5,
+ "block": 5,
+ "holes": {
+  "1": [
+   100,
+   10
+  ],
+  "2": [
+   80,
+   10
+  ],
+  "3": [
+   60,
+   10
+  ],
+  "4": [
+   120,
+   10
+  ],
+  "5": [
+   140,
+   10
+  ],
+  "6": [
+   150,
+   20
+  ],
+  "7": [
+   140,
+   30
+  ],
+  "8": [
+   120,
+   30
+  ]
+ },
+ "lines": [
+  [
+   1,
+   4
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   4,
+   8
+  ]
+ ],
+ "knot": 1,
+ "tie": [
+  1,
+  4
+ ],
+ "wraps": [
+  {
+   "hole": 3,
+   "kind": "spine"
+  },
+  {
+   "hole": 3,
+   "kind": "head"
+  },
+  {
+   "hole": 5,
+   "kind": "spine"
+  },
+  {
+   "hole": 1,
+   "kind": "spine"
+  }
+ ],
+ "modules": [
+  {
+   "name": "shaft",
+   "holes": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "head",
+   "holes": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ ],
+ "return_name": "back to the knot",
+ "weave": [],
+ "wrap_first": [],
+ "hook_prev": true,
+ "tie_wrap": null,
+ "links": [],
+ "rails": []
+}

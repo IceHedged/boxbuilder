@@ -1,0 +1,1401 @@
+[
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": "star 1",
+  "segment": null,
+  "via": "line",
+  "half": "start",
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 4 and 1, hold with thumb, enter 1 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 1,
+    "kind": "angled",
+    "point": 36.0,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 1"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the head edge, exit 2 again",
+   "wrap around the spine, exit 2 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 2,
+    "kind": "head"
+   },
+   {
+    "hole": 2,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 2"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 1)",
+  "header": null,
+  "segment": [
+   3,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the head edge, exit 4 again",
+   "wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, exit 4 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 4,
+    "kind": "head"
+   },
+   {
+    "hole": 4,
+    "kind": "angled",
+    "point": 36.0,
+    "point_name": "star point",
+    "hook_from": 1,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "exit 4 (on the back, under the loop from 1)"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "(under the loop from 1)",
+  "header": null,
+  "segment": [
+   4,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 3 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 3,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 3 (under the loop from 1)"
+ },
+ {
+  "hole": 5,
+  "verb": "exit",
+  "note": "",
+  "header": "star 2",
+  "segment": [
+   3,
+   5,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 6 and 5, hold with thumb, exit 5 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 5,
+    "kind": "angled",
+    "point": 73.5,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 5"
+ },
+ {
+  "hole": 6,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   6,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 6 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 6,
+    "kind": "angled",
+    "point": 73.5,
+    "point_name": "star point",
+    "hook_from": 5,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "enter 6"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 5)",
+  "header": null,
+  "segment": [
+   6,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 7 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 7,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 7 (on the back, under the loop from 5)"
+ },
+ {
+  "hole": 8,
+  "verb": "enter",
+  "note": "",
+  "header": "star 3",
+  "segment": [
+   7,
+   8,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 9 and 8, hold with thumb, enter 8 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 8,
+    "kind": "angled",
+    "point": 111.0,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 8"
+ },
+ {
+  "hole": 9,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   9,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, weaving through the 7–8 line (under), thread needle under the twist, point needle LEFT, on the other cover back through the 7–8 line (under), exit 9 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 9,
+    "kind": "angled",
+    "point": 111.0,
+    "point_name": "star point",
+    "hook_from": 8,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "exit 9"
+ },
+ {
+  "hole": 10,
+  "verb": "enter",
+  "note": "(under the loop from 8)",
+  "header": null,
+  "segment": [
+   9,
+   10,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 10 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 10,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 10 (under the loop from 8)"
+ },
+ {
+  "hole": 11,
+  "verb": "exit",
+  "note": "",
+  "header": "star 4",
+  "segment": [
+   10,
+   11,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 12 and 11, hold with thumb, exit 11 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 11,
+    "kind": "angled",
+    "point": 148.5,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 11"
+ },
+ {
+  "hole": 12,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   12,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 12 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 12,
+    "kind": "angled",
+    "point": 148.5,
+    "point_name": "star point",
+    "hook_from": 11,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "enter 12"
+ },
+ {
+  "hole": 13,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 11)",
+  "header": null,
+  "segment": [
+   12,
+   13,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 13 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 13,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 13 (on the back, under the loop from 11)"
+ },
+ {
+  "hole": 14,
+  "verb": "enter",
+  "note": "",
+  "header": "star 5",
+  "segment": [
+   13,
+   14,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 15 and 14, hold with thumb, enter 14 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 14,
+    "kind": "angled",
+    "point": 186.0,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 14"
+ },
+ {
+  "hole": 15,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   15,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, weaving through the 13–14 line (under), thread needle under the twist, point needle LEFT, on the other cover back through the 13–14 line (under), exit 15 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 15,
+    "kind": "angled",
+    "point": 186.0,
+    "point_name": "star point",
+    "hook_from": 14,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "exit 15"
+ },
+ {
+  "hole": 16,
+  "verb": "enter",
+  "note": "(under the loop from 14)",
+  "header": null,
+  "segment": [
+   15,
+   16,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 16 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 16,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 16 (under the loop from 14)"
+ },
+ {
+  "hole": 17,
+  "verb": "exit",
+  "note": "",
+  "header": "star 6",
+  "segment": [
+   16,
+   17,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 18 and 17, hold with thumb, exit 17 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 17,
+    "kind": "angled",
+    "point": 223.5,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 17"
+ },
+ {
+  "hole": 18,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   18,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, thread needle under the twist, point needle LEFT, enter 18 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 18,
+    "kind": "angled",
+    "point": 223.5,
+    "point_name": "star point",
+    "hook_from": 17,
+    "hook_kind": "twist",
+    "needle": "LEFT"
+   }
+  ],
+  "text": "enter 18"
+ },
+ {
+  "hole": 19,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 17)",
+  "header": null,
+  "segment": [
+   18,
+   19,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 19 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 19,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 19 (on the back, under the loop from 17)"
+ },
+ {
+  "hole": 20,
+  "verb": "enter",
+  "note": "",
+  "header": "star 7",
+  "segment": [
+   19,
+   20,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 20"
+ },
+ {
+  "hole": 21,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   21,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 21"
+ },
+ {
+  "hole": 22,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   22,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 22"
+ },
+ {
+  "hole": 19,
+  "verb": "exit",
+  "note": "",
+  "header": "back along the stem",
+  "segment": [
+   22,
+   19,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 19"
+ },
+ {
+  "hole": 22,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   22,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 22 again",
+   "wrap around the tail edge, enter 22 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 22,
+    "kind": "spine"
+   },
+   {
+    "hole": 22,
+    "kind": "tail"
+   }
+  ],
+  "text": "enter 22"
+ },
+ {
+  "hole": 21,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   21,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 21"
+ },
+ {
+  "hole": 17,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   17,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 17"
+ },
+ {
+  "hole": 21,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   21,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point halfway between holes 21 and 20, weaving through the 19–20 line and the 19–22 line (under, over), hold with thumb, on the other cover back through the 19–22 line and the 19–20 line (over, under), exit 21 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 21,
+    "kind": "angled",
+    "point": 261.0,
+    "point_name": "star point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 21"
+ },
+ {
+  "hole": 20,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   20,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the star point, weaving through the 21–22 line and the 19–22 line (over, under), thread needle under the twist, point needle RIGHT, on the other cover back through the 19–22 line and the 21–22 line (under, over), enter 20 again",
+   "wrap around the tail edge, enter 20 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 20,
+    "kind": "angled",
+    "point": 261.0,
+    "point_name": "star point",
+    "hook_from": 21,
+    "hook_kind": "twist",
+    "needle": "RIGHT"
+   },
+   {
+    "hole": 20,
+    "kind": "tail"
+   }
+  ],
+  "text": "enter 20"
+ },
+ {
+  "hole": 19,
+  "verb": "exit",
+  "note": "(on the back, under the 21–22 line)",
+  "header": null,
+  "segment": [
+   20,
+   19,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 19 (on the back, under the 21–22 line)"
+ },
+ {
+  "hole": 16,
+  "verb": "enter",
+  "note": "(under the loop from 18)",
+  "header": null,
+  "segment": [
+   19,
+   16,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 16 (under the loop from 18)"
+ },
+ {
+  "hole": 19,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 18)",
+  "header": null,
+  "segment": [
+   16,
+   19,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 19 (on the back, under the loop from 18)"
+ },
+ {
+  "hole": 18,
+  "verb": "enter",
+  "note": "(under the loop from 17)",
+  "header": null,
+  "segment": [
+   19,
+   18,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 18 (under the loop from 17)"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   18,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 18,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   18,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 18"
+ },
+ {
+  "hole": 17,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   18,
+   17,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 17"
+ },
+ {
+  "hole": 16,
+  "verb": "enter",
+  "note": "(under the 18–19 line)",
+  "header": null,
+  "segment": [
+   17,
+   16,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 16 (under the 18–19 line)"
+ },
+ {
+  "hole": 13,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 15)",
+  "header": null,
+  "segment": [
+   16,
+   13,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 13 (on the back, under the loop from 15)"
+ },
+ {
+  "hole": 16,
+  "verb": "enter",
+  "note": "(under the loop from 15)",
+  "header": null,
+  "segment": [
+   13,
+   16,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 16 (under the loop from 15)"
+ },
+ {
+  "hole": 15,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 14)",
+  "header": null,
+  "segment": [
+   16,
+   15,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 15 (on the back, under the loop from 14)"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 15,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   15,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 15"
+ },
+ {
+  "hole": 14,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   14,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 14"
+ },
+ {
+  "hole": 13,
+  "verb": "exit",
+  "note": "(on the back, under the 15–16 line)",
+  "header": null,
+  "segment": [
+   14,
+   13,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 13 (on the back, under the 15–16 line)"
+ },
+ {
+  "hole": 10,
+  "verb": "enter",
+  "note": "(under the loop from 12)",
+  "header": null,
+  "segment": [
+   13,
+   10,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 10 (under the loop from 12)"
+ },
+ {
+  "hole": 13,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 12)",
+  "header": null,
+  "segment": [
+   10,
+   13,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 13 (on the back, under the loop from 12)"
+ },
+ {
+  "hole": 12,
+  "verb": "enter",
+  "note": "(under the loop from 11)",
+  "header": null,
+  "segment": [
+   13,
+   12,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 12 (under the loop from 11)"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 8"
+ },
+ {
+  "hole": 12,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   12,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 12"
+ },
+ {
+  "hole": 11,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   11,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 11"
+ },
+ {
+  "hole": 10,
+  "verb": "enter",
+  "note": "(under the 12–13 line)",
+  "header": null,
+  "segment": [
+   11,
+   10,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 10 (under the 12–13 line)"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 9)",
+  "header": null,
+  "segment": [
+   10,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 7 (on the back, under the loop from 9)"
+ },
+ {
+  "hole": 10,
+  "verb": "enter",
+  "note": "(under the loop from 9)",
+  "header": null,
+  "segment": [
+   7,
+   10,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 10 (under the loop from 9)"
+ },
+ {
+  "hole": 9,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 8)",
+  "header": null,
+  "segment": [
+   10,
+   9,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 9 (on the back, under the loop from 8)"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 9,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   9,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 9"
+ },
+ {
+  "hole": 8,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   8,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 8"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "(on the back, under the 9–10 line)",
+  "header": null,
+  "segment": [
+   8,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 7 (on the back, under the 9–10 line)"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "(under the loop from 6)",
+  "header": null,
+  "segment": [
+   7,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3 (under the loop from 6)"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 6)",
+  "header": null,
+  "segment": [
+   3,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 7 (on the back, under the loop from 6)"
+ },
+ {
+  "hole": 6,
+  "verb": "enter",
+  "note": "(under the loop from 5)",
+  "header": null,
+  "segment": [
+   7,
+   6,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 6 (under the loop from 5)"
+ },
+ {
+  "hole": 1,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   1,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 1"
+ },
+ {
+  "hole": 6,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   6,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 6"
+ },
+ {
+  "hole": 5,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   5,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 5"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "(under the 6–7 line)",
+  "header": null,
+  "segment": [
+   5,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3 (under the 6–7 line)"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "(on the back, under the loop from 4)",
+  "header": null,
+  "segment": [
+   3,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2 (on the back, under the loop from 4)"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "(under the 3–4 line)",
+  "header": null,
+  "segment": [
+   2,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1 (under the 3–4 line)"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": "end",
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ }
+]

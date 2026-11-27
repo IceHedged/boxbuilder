@@ -1,0 +1,2740 @@
+[
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": "blossom 1",
+  "segment": null,
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point below hole 3, hold with thumb, exit 6 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 6,
+    "kind": "angled",
+    "point": 30.0,
+    "point_name": "blossom point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 6"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the head edge, enter 5 again",
+   "wrap around the spine, enter 5 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 5,
+    "kind": "head"
+   },
+   {
+    "hole": 5,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 5"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 7"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the head edge, enter 7 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 7,
+    "kind": "head"
+   }
+  ],
+  "text": "enter 7"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 8 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 8,
+    "kind": "angled",
+    "point": 30.0,
+    "point_name": "blossom point",
+    "hook_from": 6,
+    "hook_kind": "twist",
+    "needle": "RIGHT"
+   }
+  ],
+  "text": "exit 8"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 9 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 9,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 9"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 13"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": "blossom 2",
+  "segment": [
+   13,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 17,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   17,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 17"
+ },
+ {
+  "hole": 18,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   18,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 18"
+ },
+ {
+  "hole": 19,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   18,
+   19,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 19"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 19,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   19,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point below hole 16, hold with thumb, enter 19 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 19,
+    "kind": "angled",
+    "point": 80.0,
+    "point_name": "blossom point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 19"
+ },
+ {
+  "hole": 18,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   18,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 18 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 18,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 18"
+ },
+ {
+  "hole": 17,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   18,
+   17,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 17"
+ },
+ {
+  "hole": 11,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   11,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 11"
+ },
+ {
+  "hole": 17,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   17,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 17"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 20,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   20,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 20 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 20,
+    "kind": "angled",
+    "point": 80.0,
+    "point_name": "blossom point",
+    "hook_from": 19,
+    "hook_kind": "twist",
+    "needle": "RIGHT"
+   }
+  ],
+  "text": "enter 20"
+ },
+ {
+  "hole": 21,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   21,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 21 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 21,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 21"
+ },
+ {
+  "hole": 22,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   22,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 22"
+ },
+ {
+  "hole": 23,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   23,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 23"
+ },
+ {
+  "hole": 24,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   24,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 24"
+ },
+ {
+  "hole": 25,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   24,
+   25,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 25"
+ },
+ {
+  "hole": 26,
+  "verb": "enter",
+  "note": "",
+  "header": "blossom 3",
+  "segment": [
+   25,
+   26,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 26"
+ },
+ {
+  "hole": 27,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   27,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 27"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   27,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 29,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   29,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 29"
+ },
+ {
+  "hole": 30,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   29,
+   30,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 30"
+ },
+ {
+  "hole": 31,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   30,
+   31,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 31"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   31,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 31,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   31,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point below hole 28, hold with thumb, exit 31 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 31,
+    "kind": "angled",
+    "point": 130.0,
+    "point_name": "blossom point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 31"
+ },
+ {
+  "hole": 30,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   31,
+   30,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 30 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 30,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 30"
+ },
+ {
+  "hole": 29,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   30,
+   29,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 29"
+ },
+ {
+  "hole": 23,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   29,
+   23,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 23"
+ },
+ {
+  "hole": 29,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   29,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 29"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   29,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 32,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   32,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, exit 32 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 32,
+    "kind": "angled",
+    "point": 130.0,
+    "point_name": "blossom point",
+    "hook_from": 31,
+    "hook_kind": "twist",
+    "needle": "RIGHT"
+   }
+  ],
+  "text": "exit 32"
+ },
+ {
+  "hole": 33,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   32,
+   33,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 33 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 33,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 33"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   33,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 36,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   36,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 36"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 38,
+  "verb": "exit",
+  "note": "",
+  "header": "blossom 4",
+  "segment": [
+   37,
+   38,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 38"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 41,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   41,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 41"
+ },
+ {
+  "hole": 42,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   41,
+   42,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 42"
+ },
+ {
+  "hole": 43,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   42,
+   43,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 43"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   43,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 43,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   43,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point below hole 40, hold with thumb, enter 43 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 43,
+    "kind": "angled",
+    "point": 180.0,
+    "point_name": "blossom point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 43"
+ },
+ {
+  "hole": 42,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   43,
+   42,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 42 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 42,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 42"
+ },
+ {
+  "hole": 41,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   42,
+   41,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 41"
+ },
+ {
+  "hole": 35,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   41,
+   35,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 35"
+ },
+ {
+  "hole": 41,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   41,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 41"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   41,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 44,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   44,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 44"
+ },
+ {
+  "hole": 45,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   44,
+   45,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 45"
+ },
+ {
+  "hole": 46,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   45,
+   46,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 46"
+ },
+ {
+  "hole": 47,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   46,
+   47,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 47"
+ },
+ {
+  "hole": 48,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   47,
+   48,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 48"
+ },
+ {
+  "hole": 49,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   48,
+   49,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 49"
+ },
+ {
+  "hole": 40,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   49,
+   40,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 40"
+ },
+ {
+  "hole": 49,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   49,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the tail edge, exit 49 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 49,
+    "kind": "tail"
+   }
+  ],
+  "text": "exit 49"
+ },
+ {
+  "hole": 48,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   49,
+   48,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 48"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   48,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 48,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   48,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 48"
+ },
+ {
+  "hole": 47,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   48,
+   47,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the tail edge, exit 47 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 47,
+    "kind": "tail"
+   }
+  ],
+  "text": "exit 47"
+ },
+ {
+  "hole": 46,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   47,
+   46,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 46"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   46,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 46,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   46,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 46"
+ },
+ {
+  "hole": 45,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   46,
+   45,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 45 again",
+   "wrap around the tail edge, exit 45 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 45,
+    "kind": "spine"
+   },
+   {
+    "hole": 45,
+    "kind": "tail"
+   }
+  ],
+  "text": "exit 45"
+ },
+ {
+  "hole": 44,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   45,
+   44,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the blossom point, thread needle under the twist, point needle RIGHT, enter 44 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 44,
+    "kind": "angled",
+    "point": 180.0,
+    "point_name": "blossom point",
+    "hook_from": 43,
+    "hook_kind": "twist",
+    "needle": "RIGHT"
+   }
+  ],
+  "text": "enter 44"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   44,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 38,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   38,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 38"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 35,
+  "verb": "exit",
+  "note": "",
+  "header": "back along the stem",
+  "segment": [
+   39,
+   35,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 35"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 38,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   38,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 38"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 28,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   37,
+   28,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 28"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 36,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   37,
+   36,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 36"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 36,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   36,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 36"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 33,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   33,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 33"
+ },
+ {
+  "hole": 32,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   33,
+   32,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 32"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   32,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 26,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   26,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 26"
+ },
+ {
+  "hole": 28,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   28,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 28"
+ },
+ {
+  "hole": 27,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   27,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 27"
+ },
+ {
+  "hole": 23,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   27,
+   23,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 23"
+ },
+ {
+  "hole": 27,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   27,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 27"
+ },
+ {
+  "hole": 26,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   27,
+   26,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 26"
+ },
+ {
+  "hole": 25,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   25,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 25"
+ },
+ {
+  "hole": 16,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   25,
+   16,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 16"
+ },
+ {
+  "hole": 25,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   25,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 25"
+ },
+ {
+  "hole": 24,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   25,
+   24,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 24"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   24,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 24,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   24,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 24"
+ },
+ {
+  "hole": 23,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   24,
+   23,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 23"
+ },
+ {
+  "hole": 22,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   22,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 22"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 22,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   22,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 22"
+ },
+ {
+  "hole": 21,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   21,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 21"
+ },
+ {
+  "hole": 20,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   20,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 20"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 14,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   14,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 14"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 16"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 11,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   11,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 11"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 13"
+ },
+ {
+  "hole": 3,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   13,
+   3,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 3"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 13"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   13,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 9"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 8"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 1,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   1,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 1"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ }
+]

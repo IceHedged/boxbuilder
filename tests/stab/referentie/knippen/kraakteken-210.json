@@ -1,0 +1,28 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "module",
+  [
+   [
+    "bolt and arrowhead",
+    [
+     "bolt and arrowhead"
+    ]
+   ],
+   [
+    "circle and rails",
+    [
+     "circle and rails"
+    ]
+   ]
+  ]
+ ],
+ "uitkomsten": {
+  "module:bolt and arrowhead": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  },
+  "module:circle and rails": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  }
+ }
+}

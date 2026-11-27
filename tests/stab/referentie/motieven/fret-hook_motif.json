@@ -1,0 +1,261 @@
+{
+ "bestand": {
+  "format": "stab-motif",
+  "format_version": 3,
+  "name": "fret-hook",
+  "title": "Fret hook",
+  "designer": "own design",
+  "status": "draft",
+  "source": {
+   "kind": "pattern",
+   "file": "running-fret_pattern.json",
+   "module": "hook 1",
+   "date": "2026-10-18"
+  },
+  "grid": 5,
+  "motif": {
+   "holes": {
+    "1": [
+     -10,
+     5
+    ],
+    "2": [
+     -10,
+     25
+    ],
+    "3": [
+     10,
+     25
+    ],
+    "4": [
+     10,
+     10
+    ],
+    "5": [
+     -5,
+     10
+    ],
+    "6": [
+     -5,
+     20
+    ],
+    "7": [
+     5,
+     20
+    ],
+    "8": [
+     5,
+     15
+    ],
+    "9": [
+     0,
+     15
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 1,
+     "kind": "spine"
+    },
+    {
+     "hole": 1,
+     "kind": "head",
+     "only": "first"
+    }
+   ],
+   "entry": 1,
+   "exit": 1,
+   "tie_local": "stem",
+   "weave": []
+  },
+  "generator": {
+   "role": "main",
+   "symmetry": "none",
+   "transforms": [],
+   "stem": {
+    "depth": 5,
+    "kind": "straight"
+   },
+   "scale": {
+    "min": 1.0,
+    "max": 1.5
+   },
+   "pitch": {
+    "min": 25,
+    "preferred": 25
+   },
+   "size": {
+    "width": 20,
+    "depth": 25
+   },
+   "tags": [
+    "fret",
+    "aztec",
+    "geometric"
+   ],
+   "complexity": 2,
+   "features": [
+    "edge"
+   ]
+  },
+  "notes": {
+   "reading": "Square spiral of two turns on a baseline 5 mm from the spine; x = 0 is the middle of the hook (feet at x = -10). With fret-end 25 mm after the last hook, 8 hooks + end on 210 rebuild the uploaded pattern exactly. The tie forms the first baseline segment (tie_local stem)."
+  }
+ },
+ "problems": [],
+ "notes": [],
+ "info": {
+  "report": "Checks for Fret hook, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 27 holes, 26 lines, 4 wraps; tightest spacing 5.0 mm (holes 3–11); busiest hole 1 with 4 passes; holes 5.0–25.0 mm from the spine; 70.0 mm from the head, 70.0 mm from the tail",
+  "size": {
+   "width": 20.0,
+   "depth": 25.0
+  },
+  "features": [
+   "edge"
+  ]
+ },
+ "tiny_pattern": {
+  "name": "fret-hook-test",
+  "title": "Fret hook",
+  "designer": "own design",
+  "status": "draft",
+  "grid": 5,
+  "block": 5,
+  "motifs": {
+   "m": {
+    "holes": {
+     "1": [
+      -10,
+      5
+     ],
+     "2": [
+      -10,
+      25
+     ],
+     "3": [
+      10,
+      25
+     ],
+     "4": [
+      10,
+      10
+     ],
+     "5": [
+      -5,
+      10
+     ],
+     "6": [
+      -5,
+      20
+     ],
+     "7": [
+      5,
+      20
+     ],
+     "8": [
+      5,
+      15
+     ],
+     "9": [
+      0,
+      15
+     ]
+    },
+    "lines": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      8,
+      9
+     ]
+    ],
+    "wraps": [
+     {
+      "hole": 1,
+      "kind": "spine"
+     },
+     {
+      "hole": 1,
+      "kind": "head",
+      "only": "first"
+     }
+    ],
+    "entry": 1,
+    "exit": 1,
+    "tie_local": "stem",
+    "weave": []
+   }
+  },
+  "notes": {
+   "reading": "Square spiral of two turns on a baseline 5 mm from the spine; x = 0 is the middle of the hook (feet at x = -10). With fret-end 25 mm after the last hook, 8 hooks + end on 210 rebuild the uploaded pattern exactly. The tie forms the first baseline segment (tie_local stem)."
+  },
+  "layout": {
+   "mode": "pitch",
+   "motif": "m",
+   "count": {
+    "210": 3
+   },
+   "pitch": 25
+  }
+ }
+}

@@ -1,0 +1,231 @@
+{
+ "name": "tornado-spaced",
+ "title": "Tornado",
+ "designer": "designer unknown, reconstructed from a photo",
+ "status": "sewn",
+ "names_nl": {
+  "funnel": "trechter",
+  "funnel point": "trechterpunt",
+  "zigzag point": "zigzagpunt"
+ },
+ "grid": 5,
+ "block": 5,
+ "motifs": {
+  "funnel": {
+   "holes": {
+    "1": [
+     -2.5,
+     25
+    ],
+    "2": [
+     7.5,
+     20
+    ],
+    "3": [
+     -12.5,
+     15
+    ],
+    "4": [
+     17.5,
+     10
+    ],
+    "5": [
+     2.5,
+     25
+    ],
+    "6": [
+     -7.5,
+     20
+    ],
+    "7": [
+     12.5,
+     15
+    ],
+    "8": [
+     -17.5,
+     10
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 1,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 1,
+     "kind": "angled"
+    },
+    {
+     "hole": 2,
+     "kind": "angled"
+    },
+    {
+     "hole": 3,
+     "kind": "angled"
+    },
+    {
+     "hole": 4,
+     "kind": "spine"
+    },
+    {
+     "hole": 4,
+     "kind": "angled"
+    },
+    {
+     "hole": 4,
+     "kind": "tail",
+     "only": "last"
+    },
+    {
+     "hole": 8,
+     "kind": "spine"
+    },
+    {
+     "hole": 8,
+     "kind": "angled"
+    },
+    {
+     "hole": 8,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 7,
+     "kind": "angled"
+    },
+    {
+     "hole": 6,
+     "kind": "angled"
+    },
+    {
+     "hole": 5,
+     "kind": "angled"
+    },
+    {
+     "hole": 5,
+     "kind": "tail",
+     "only": "last"
+    }
+   ],
+   "wrap_first": [
+    1,
+    2,
+    3
+   ],
+   "tie_local": [
+    1,
+    5
+   ],
+   "entry": 1,
+   "exit": 5,
+   "point_name": "funnel point"
+  },
+  "zigzag": {
+   "holes": {
+    "1": [
+     -12.5,
+     25
+    ],
+    "2": [
+     7.5,
+     20
+    ],
+    "3": [
+     -2.5,
+     15
+    ],
+    "4": [
+     12.5,
+     25
+    ],
+    "5": [
+     -7.5,
+     20
+    ],
+    "6": [
+     2.5,
+     15
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 3,
+     "kind": "angled"
+    },
+    {
+     "hole": 6,
+     "kind": "angled"
+    }
+   ],
+   "entry": 1,
+   "exit": 4,
+   "point_name": "zigzag point"
+  }
+ },
+ "layout": {
+  "mode": "pitch",
+  "motifs": [
+   "funnel",
+   "zigzag"
+  ],
+  "count": {
+   "210": 3
+  },
+  "pitch": 80
+ },
+ "return_name": "back along the stem",
+ "notes": {}
+}

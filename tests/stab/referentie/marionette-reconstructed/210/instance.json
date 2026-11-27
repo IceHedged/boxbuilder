@@ -1,0 +1,822 @@
+{
+ "name": "marionette-reconstructed",
+ "title": "Marionette (reconstruction)",
+ "designer": "reconstructed from a photo of Becca Hirsbrunner's Marionette (2011), checked against her sequence",
+ "copyright": null,
+ "status": "draft",
+ "names_nl": {},
+ "spine": 210,
+ "grid": 5,
+ "block": 5,
+ "holes": {
+  "1": [
+   17.25,
+   36
+  ],
+  "2": [
+   26.25,
+   36
+  ],
+  "3": [
+   35.25,
+   36
+  ],
+  "4": [
+   44.25,
+   36
+  ],
+  "5": [
+   66.75,
+   36
+  ],
+  "6": [
+   75.75,
+   36
+  ],
+  "7": [
+   84.75,
+   36
+  ],
+  "8": [
+   93.75,
+   36
+  ],
+  "9": [
+   116.25,
+   36
+  ],
+  "10": [
+   125.25,
+   36
+  ],
+  "11": [
+   134.25,
+   36
+  ],
+  "12": [
+   143.25,
+   36
+  ],
+  "13": [
+   165.75,
+   36
+  ],
+  "14": [
+   174.75,
+   36
+  ],
+  "15": [
+   183.75,
+   36
+  ],
+  "16": [
+   192.75,
+   36
+  ]
+ },
+ "lines": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   9,
+   10
+  ],
+  [
+   10,
+   11
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   13,
+   14
+  ],
+  [
+   14,
+   15
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   8,
+   9
+  ],
+  [
+   12,
+   13
+  ]
+ ],
+ "links": [
+  [
+   4,
+   5
+  ],
+  [
+   8,
+   9
+  ],
+  [
+   12,
+   13
+  ]
+ ],
+ "rails": [],
+ "knot": 1,
+ "tie": null,
+ "tie_wrap": "head",
+ "wraps": [
+  {
+   "hole": 1,
+   "kind": "angled",
+   "point": 44.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 2,
+   "kind": "angled",
+   "point": 51.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 3,
+   "kind": "angled",
+   "point": 59.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 4,
+   "kind": "angled",
+   "point": 66.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 5,
+   "kind": "angled",
+   "point": 44.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 5,
+   "kind": "angled",
+   "point": 93.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 6,
+   "kind": "angled",
+   "point": 51.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 6,
+   "kind": "angled",
+   "point": 101.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 7,
+   "kind": "angled",
+   "point": 59.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 7,
+   "kind": "angled",
+   "point": 108.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 8,
+   "kind": "angled",
+   "point": 66.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 8,
+   "kind": "angled",
+   "point": 116.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 9,
+   "kind": "angled",
+   "point": 93.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 9,
+   "kind": "angled",
+   "point": 143.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 10,
+   "kind": "angled",
+   "point": 101.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 10,
+   "kind": "angled",
+   "point": 150.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 11,
+   "kind": "angled",
+   "point": 108.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 11,
+   "kind": "angled",
+   "point": 158.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 12,
+   "kind": "angled",
+   "point": 116.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 12,
+   "kind": "angled",
+   "point": 165.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 13,
+   "kind": "angled",
+   "point": 143.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 14,
+   "kind": "angled",
+   "point": 150.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 15,
+   "kind": "angled",
+   "point": 158.25,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 16,
+   "kind": "angled",
+   "point": 165.75,
+   "point_name": "bridge point"
+  },
+  {
+   "hole": 16,
+   "kind": "tail"
+  }
+ ],
+ "wrap_first": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "weave": [
+  {
+   "over": {
+    "wrap": [
+     5,
+     44.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     2,
+     51.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     3,
+     59.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     5,
+     44.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     6,
+     51.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     3,
+     59.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     5,
+     44.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     4,
+     66.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     4,
+     66.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     6,
+     51.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     7,
+     59.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     4,
+     66.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     6,
+     51.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     5,
+     93.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     5,
+     93.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     7,
+     59.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     8,
+     66.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     5,
+     93.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     9,
+     93.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     6,
+     101.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     7,
+     59.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     6,
+     101.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     6,
+     101.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     8,
+     66.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     7,
+     108.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     9,
+     93.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     10,
+     101.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     7,
+     108.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     8,
+     66.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     7,
+     108.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     9,
+     93.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     8,
+     116.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     8,
+     116.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     10,
+     101.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     11,
+     108.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     8,
+     116.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     10,
+     101.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     9,
+     143.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     9,
+     143.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     11,
+     108.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     12,
+     116.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     9,
+     143.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     13,
+     143.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     10,
+     150.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     11,
+     108.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     10,
+     150.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     10,
+     150.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     12,
+     116.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     11,
+     158.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     13,
+     143.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     14,
+     150.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     11,
+     158.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     12,
+     116.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     11,
+     158.25
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     13,
+     143.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     12,
+     165.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     12,
+     165.75
+    ]
+   },
+   "under": {
+    "wrap": [
+     14,
+     150.75
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     15,
+     158.25
+    ]
+   },
+   "under": {
+    "wrap": [
+     12,
+     165.75
+    ]
+   },
+   "back": "same"
+  }
+ ],
+ "modules": [
+  {
+   "name": "group 1",
+   "holes": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "group 2",
+   "holes": [
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "name": "group 3",
+   "holes": [
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "name": "group 4",
+   "holes": [
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ ],
+ "hook_prev": true,
+ "hook_style": "loop",
+ "notes": {
+  "reading": "16 holes in one row in four groups of 4. In each gap between groups, four bridge points from below the last hole of the left group to below the first hole of the right group, in thirds. Hole k of the left group wraps right to bridge point k; hole k of the right group wraps left to it, weaves through the loops it crosses and hooks the loop. Rail through all holes; tail edge wrap at hole 16, head edge wrap at hole 1 completed by the tie-off. Depth (4 pitches) and gap (2.5 pitches) are estimates."
+ },
+ "motif_pitch": 49.5,
+ "return_name": "back along the rail"
+}

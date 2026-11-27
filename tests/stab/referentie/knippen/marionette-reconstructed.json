@@ -1,0 +1,466 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "motif",
+  [
+   "group"
+  ]
+ ],
+ "uitkomsten": {
+  "motief:group": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "group",
+    "title": "Group",
+    "designer": "reconstructed from a photo of Becca Hirsbrunner's Marionette (2011), checked against her sequence",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "marionette-reconstructed_pattern.json",
+     "module": "group",
+     "date": "2026-11-28"
+    },
+    "grid": 0.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -1.5,
+       4
+      ],
+      "2": [
+       -0.5,
+       4
+      ],
+      "3": [
+       0.5,
+       4
+      ],
+      "4": [
+       1.5,
+       4
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "angled",
+       "point": -4.0,
+       "only": "not_first"
+      },
+      {
+       "hole": 1,
+       "kind": "angled",
+       "point": 1.5,
+       "only": "not_last"
+      },
+      {
+       "hole": 2,
+       "kind": "angled",
+       "point": -3.1666667,
+       "only": "not_first"
+      },
+      {
+       "hole": 2,
+       "kind": "angled",
+       "point": 2.3333333,
+       "only": "not_last"
+      },
+      {
+       "hole": 3,
+       "kind": "angled",
+       "point": -2.3333333,
+       "only": "not_first"
+      },
+      {
+       "hole": 3,
+       "kind": "angled",
+       "point": 3.1666667,
+       "only": "not_last"
+      },
+      {
+       "hole": 4,
+       "kind": "angled",
+       "point": -1.5,
+       "only": "not_first"
+      },
+      {
+       "hole": 4,
+       "kind": "angled",
+       "point": 4.0,
+       "only": "not_last"
+      },
+      {
+       "hole": 4,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "weave": [
+      {
+       "over": {
+        "wrap": [
+         2,
+         -3.1666667
+        ]
+       },
+       "under": {
+        "wrap": [
+         1,
+         1.5
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         1,
+         1.5
+        ]
+       },
+       "under": {
+        "wrap": [
+         3,
+         -2.3333333
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         4,
+         -1.5
+        ]
+       },
+       "under": {
+        "wrap": [
+         1,
+         1.5
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         1,
+         -4.0
+        ],
+        "pl": 1
+       },
+       "under": {
+        "wrap": [
+         2,
+         2.3333333
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         3,
+         -2.3333333
+        ]
+       },
+       "under": {
+        "wrap": [
+         2,
+         2.3333333
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         2,
+         2.3333333
+        ]
+       },
+       "under": {
+        "wrap": [
+         4,
+         -1.5
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         3,
+         3.1666667
+        ]
+       },
+       "under": {
+        "wrap": [
+         1,
+         -4.0
+        ],
+        "pl": 1
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         2,
+         -3.1666667
+        ],
+        "pl": 1
+       },
+       "under": {
+        "wrap": [
+         3,
+         3.1666667
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         4,
+         -1.5
+        ]
+       },
+       "under": {
+        "wrap": [
+         3,
+         3.1666667
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         1,
+         -4.0
+        ],
+        "pl": 1
+       },
+       "under": {
+        "wrap": [
+         4,
+         4.0
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         4,
+         4.0
+        ]
+       },
+       "under": {
+        "wrap": [
+         2,
+         -3.1666667
+        ],
+        "pl": 1
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         3,
+         -2.3333333
+        ],
+        "pl": 1
+       },
+       "under": {
+        "wrap": [
+         4,
+         4.0
+        ]
+       }
+      }
+     ],
+     "entry": 1,
+     "exit": 4,
+     "point_name": "bridge point",
+     "wrap_first": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 4,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 5.5,
+      "preferred": 5.5
+     },
+     "tags": [],
+     "complexity": 1,
+     "size": {
+      "width": 3.0,
+      "depth": 4.0
+     },
+     "features": [
+      "angled",
+      "weave",
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Copied unchanged from the group motif of marionette-reconstructed.",
+     "complexity": "complexity 1 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 1: holes 1.0 mm apart at scale.min 1.00 (at least 5 mm)"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": null,
+   "pitch": 5.5
+  },
+  "module:group 1": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "marionette-reconstructed-group",
+    "title": "Group",
+    "designer": "reconstructed from a photo of Becca Hirsbrunner's Marionette (2011), checked against her sequence",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "marionette-reconstructed_pattern.json",
+     "module": "group 1",
+     "date": "2026-11-28"
+    },
+    "grid": 0.5,
+    "motif": {
+     "holes": {
+      "1": [
+       -13.5,
+       36
+      ],
+      "2": [
+       -4.5,
+       36
+      ],
+      "3": [
+       4.5,
+       36
+      ],
+      "4": [
+       13.5,
+       36
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "angled",
+       "point": 13.5
+      },
+      {
+       "hole": 2,
+       "kind": "angled",
+       "point": 21
+      },
+      {
+       "hole": 3,
+       "kind": "angled",
+       "point": 28.5
+      },
+      {
+       "hole": 4,
+       "kind": "angled",
+       "point": 36
+      }
+     ],
+     "wrap_first": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "entry": 1,
+     "exit": 4,
+     "point_name": "bridge point",
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 36,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 49.5,
+      "preferred": 49.5
+     },
+     "tags": [],
+     "complexity": 1,
+     "size": {
+      "width": 27.0,
+      "depth": 36.0
+     },
+     "features": [
+      "angled"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module group 1 of marionette-reconstructed.",
+     "complexity": "complexity 1 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 8: an angled-wrap point is no half, third or quarter between holes"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [
+    "no stem line on the head side: entry is the head-most hole at the stem depth",
+    "30 weave entries with a thread outside the module dropped"
+   ],
+   "x0": 30.75,
+   "pitch": 49.5
+  }
+ }
+}

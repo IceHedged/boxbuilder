@@ -1,0 +1,98 @@
+{
+ "sequence": [],
+ "geometry": {
+  "holes": 20,
+  "lines": 19,
+  "wraps": 32,
+  "min_spacing_mm": 6.0,
+  "min_spacing_pair": [
+   1,
+   17
+  ],
+  "busiest_hole": 1,
+  "busiest_passes": 6,
+  "depth_min": 8.0,
+  "depth_max": 32.0,
+  "from_head": 10.0,
+  "from_tail": 10.0,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [
+   "busiest hole 1 has 6 passes (aim for at most 5)"
+  ],
+  "passes_note": null
+ },
+ "geometry_zonder_stappen": {
+  "holes": 20,
+  "lines": 19,
+  "wraps": 32,
+  "min_spacing_mm": 6.0,
+  "min_spacing_pair": [
+   1,
+   17
+  ],
+  "busiest_hole": 12,
+  "busiest_passes": 4,
+  "depth_min": 8.0,
+  "depth_max": 32.0,
+  "from_head": 10.0,
+  "from_tail": 10.0,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "report": "Checks for Woven, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 20 holes, 19 lines, 32 wraps; tightest spacing 6.0 mm (holes 1–17); busiest hole 1 with 6 passes; holes 8.0–32.0 mm from the spine; 10.0 mm from the head, 10.0 mm from the tail\n  ! busiest hole 1 has 6 passes (aim for at most 5)",
+ "passes_per_hole": {
+  "12": 4,
+  "11": 3,
+  "10": 3,
+  "9": 3,
+  "8": 3,
+  "7": 3,
+  "6": 3,
+  "5": 3,
+  "4": 3,
+  "3": 3,
+  "2": 3,
+  "1": 4,
+  "13": 4,
+  "17": 4,
+  "14": 4,
+  "18": 4,
+  "15": 4,
+  "19": 4,
+  "16": 4,
+  "20": 4
+ },
+ "min_spacing": [
+  6.0,
+  [
+   1,
+   17
+  ]
+ ],
+ "crossings": [],
+ "extent": {
+  "x_min": 10.0,
+  "x_max": 200.0,
+  "y_min": 8.0,
+  "y_max": 32.0,
+  "head": 10.0,
+  "tail": 10.0
+ },
+ "punten": [
+  {
+   "x": 105.0,
+   "en": [
+    "halfway between holes 7 and 6",
+    true
+   ],
+   "nl": [
+    "halverwege gat 7 en gat 6",
+    true
+   ]
+  }
+ ],
+ "measured_points": []
+}

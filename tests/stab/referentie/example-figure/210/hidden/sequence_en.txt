@@ -1,0 +1,30 @@
+EXAMPLE FIGURE (ARROW) STAB BINDING – 210 mm spine, 8 holes, 4 wraps
+Modules: shaft = 1, 7, 8, head = 2–6.
+Hidden knot: the binding starts and ends inside the block at hole 1; the line 1–2 is sewn.
+
+
+— shaft —
+Step 1: enter 1 from inside: open the block halfway at hole 1, push the needle from between the pages out through the back cover (leave an 8 cm tail between the pages)
+-wrap around the spine, enter 1 again
+Step 2: exit 7
+Step 3: enter 8
+-wrap around the spine, enter 8 again
+-wrap around the head edge, enter 8 again
+Step 4: exit 7
+Step 5: enter 1
+
+— head —
+Step 6: exit 2
+Step 7: enter 3
+Step 8: exit 4
+Step 9: enter 5
+Step 10: exit 6
+Step 11: enter 2
+Step 12: exit 6
+Step 13: enter 5
+Step 14: exit 4
+Step 15: enter 3
+-wrap around the spine, enter 3 again
+Step 16: exit 2
+Step 17: enter 1 halfway: push the needle into hole 1 and bring it out between the pages next to the starting tail
+tie the thread and the starting tail inside with a double knot, trim both to 5 mm, let the knot sink into the gap and close the block

@@ -1,0 +1,3129 @@
+[
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": "outline",
+  "segment": null,
+  "via": "line",
+  "half": "start",
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 1 again",
+   "wrap around the tail edge, enter 1 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 1,
+    "kind": "spine"
+   },
+   {
+    "hole": 1,
+    "kind": "tail"
+   }
+  ],
+  "text": "enter 1"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 2 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 2,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 2"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 3 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 3,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 3"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, exit 6 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 6,
+    "kind": "spine"
+   }
+  ],
+  "text": "exit 6"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 7"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 8"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 9"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 13 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 13,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 13"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": "cross",
+  "segment": [
+   13,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the head edge, exit 16 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 16,
+    "kind": "head"
+   }
+  ],
+  "text": "exit 16"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 17,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   17,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 17"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   17,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 18,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   18,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 18"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   18,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 19,
+  "verb": "enter",
+  "note": "",
+  "header": "gate",
+  "segment": [
+   14,
+   19,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 19"
+ },
+ {
+  "hole": 20,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   20,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 20"
+ },
+ {
+  "hole": 21,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   21,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 21"
+ },
+ {
+  "hole": 22,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   22,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 22"
+ },
+ {
+  "hole": 23,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   23,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 23"
+ },
+ {
+  "hole": 24,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   24,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 24"
+ },
+ {
+  "hole": 25,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   24,
+   25,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 25"
+ },
+ {
+  "hole": 26,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   25,
+   26,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 26"
+ },
+ {
+  "hole": 27,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   27,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 27"
+ },
+ {
+  "hole": 28,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   27,
+   28,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 28"
+ },
+ {
+  "hole": 29,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   29,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 29"
+ },
+ {
+  "hole": 30,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   29,
+   30,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 30"
+ },
+ {
+  "hole": 31,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   30,
+   31,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 31"
+ },
+ {
+  "hole": 32,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   31,
+   32,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 32"
+ },
+ {
+  "hole": 33,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   32,
+   33,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 33"
+ },
+ {
+  "hole": 32,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   33,
+   32,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 32"
+ },
+ {
+  "hole": 31,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   32,
+   31,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 31"
+ },
+ {
+  "hole": 30,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   31,
+   30,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 30"
+ },
+ {
+  "hole": 29,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   30,
+   29,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 29"
+ },
+ {
+  "hole": 28,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   29,
+   28,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the tail edge, exit 28 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 28,
+    "kind": "tail"
+   }
+  ],
+  "text": "exit 28"
+ },
+ {
+  "hole": 27,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   28,
+   27,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 27"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": "base",
+  "segment": [
+   27,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 36,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   36,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 36"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 38,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   37,
+   38,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 38"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 41,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   41,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 41"
+ },
+ {
+  "hole": 42,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   41,
+   42,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 42"
+ },
+ {
+  "hole": 38,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   42,
+   38,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 38"
+ },
+ {
+  "hole": 42,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   42,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 42"
+ },
+ {
+  "hole": 41,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   42,
+   41,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 41"
+ },
+ {
+  "hole": 40,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   41,
+   40,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 40"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   40,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 43,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   43,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 43"
+ },
+ {
+  "hole": 44,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   43,
+   44,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 44"
+ },
+ {
+  "hole": 38,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   44,
+   38,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 38"
+ },
+ {
+  "hole": 44,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   44,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 44"
+ },
+ {
+  "hole": 43,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   44,
+   43,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 43"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   43,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 39,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   39,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 39"
+ },
+ {
+  "hole": 38,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   39,
+   38,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 38"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   38,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 45,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   37,
+   45,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 45"
+ },
+ {
+  "hole": 46,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   45,
+   46,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 46"
+ },
+ {
+  "hole": 47,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   46,
+   47,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 47"
+ },
+ {
+  "hole": 36,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   47,
+   36,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 36"
+ },
+ {
+  "hole": 47,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   47,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 47"
+ },
+ {
+  "hole": 46,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   47,
+   46,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 46"
+ },
+ {
+  "hole": 45,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   46,
+   45,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 45"
+ },
+ {
+  "hole": 37,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   45,
+   37,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 37"
+ },
+ {
+  "hole": 36,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   37,
+   36,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 36"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   36,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 48,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   48,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 48"
+ },
+ {
+  "hole": 49,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   48,
+   49,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 49"
+ },
+ {
+  "hole": 50,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   49,
+   50,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 50"
+ },
+ {
+  "hole": 34,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   50,
+   34,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 34"
+ },
+ {
+  "hole": 50,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   50,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 50"
+ },
+ {
+  "hole": 49,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   50,
+   49,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 49"
+ },
+ {
+  "hole": 48,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   49,
+   48,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 48"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   48,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 51,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   51,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 51"
+ },
+ {
+  "hole": 52,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   51,
+   52,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 52"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   52,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 52,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   52,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 52"
+ },
+ {
+  "hole": 51,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   52,
+   51,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 51"
+ },
+ {
+  "hole": 35,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   51,
+   35,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 35"
+ },
+ {
+  "hole": 34,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   35,
+   34,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 34"
+ },
+ {
+  "hole": 27,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   34,
+   27,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 27"
+ },
+ {
+  "hole": 26,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   27,
+   26,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 26"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 26,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   26,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 26"
+ },
+ {
+  "hole": 25,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   26,
+   25,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 25"
+ },
+ {
+  "hole": 24,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   25,
+   24,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 24"
+ },
+ {
+  "hole": 53,
+  "verb": "enter",
+  "note": "",
+  "header": "clock",
+  "segment": [
+   24,
+   53,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 53"
+ },
+ {
+  "hole": 54,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   53,
+   54,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 54"
+ },
+ {
+  "hole": 55,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   54,
+   55,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 55"
+ },
+ {
+  "hole": 56,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   55,
+   56,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 56"
+ },
+ {
+  "hole": 57,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   56,
+   57,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 57"
+ },
+ {
+  "hole": 58,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   57,
+   58,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 58"
+ },
+ {
+  "hole": 59,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   58,
+   59,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 59"
+ },
+ {
+  "hole": 60,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   59,
+   60,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 60"
+ },
+ {
+  "hole": 61,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   60,
+   61,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 61"
+ },
+ {
+  "hole": 62,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   61,
+   62,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 62"
+ },
+ {
+  "hole": 63,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   62,
+   63,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 63"
+ },
+ {
+  "hole": 56,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   63,
+   56,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 56"
+ },
+ {
+  "hole": 63,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   56,
+   63,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 63"
+ },
+ {
+  "hole": 62,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   63,
+   62,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 62"
+ },
+ {
+  "hole": 64,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   62,
+   64,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 64"
+ },
+ {
+  "hole": 61,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   64,
+   61,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 61"
+ },
+ {
+  "hole": 64,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   61,
+   64,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 64"
+ },
+ {
+  "hole": 62,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   64,
+   62,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 62"
+ },
+ {
+  "hole": 61,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   62,
+   61,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 61"
+ },
+ {
+  "hole": 60,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   61,
+   60,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 60"
+ },
+ {
+  "hole": 65,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   60,
+   65,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 65"
+ },
+ {
+  "hole": 66,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   65,
+   66,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 66"
+ },
+ {
+  "hole": 67,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   66,
+   67,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 67"
+ },
+ {
+  "hole": 56,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   67,
+   56,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 56"
+ },
+ {
+  "hole": 67,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   56,
+   67,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 67"
+ },
+ {
+  "hole": 66,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   67,
+   66,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 66"
+ },
+ {
+  "hole": 54,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   66,
+   54,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 54"
+ },
+ {
+  "hole": 66,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   54,
+   66,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 66"
+ },
+ {
+  "hole": 65,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   66,
+   65,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 65"
+ },
+ {
+  "hole": 60,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   65,
+   60,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 60"
+ },
+ {
+  "hole": 53,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   60,
+   53,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 53"
+ },
+ {
+  "hole": 60,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   53,
+   60,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 60"
+ },
+ {
+  "hole": 59,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   60,
+   59,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 59"
+ },
+ {
+  "hole": 58,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   59,
+   58,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 58"
+ },
+ {
+  "hole": 57,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   58,
+   57,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 57"
+ },
+ {
+  "hole": 56,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   57,
+   56,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 56"
+ },
+ {
+  "hole": 55,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   56,
+   55,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 55"
+ },
+ {
+  "hole": 5,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   55,
+   5,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 5"
+ },
+ {
+  "hole": 55,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   55,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 55"
+ },
+ {
+  "hole": 54,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   55,
+   54,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 54"
+ },
+ {
+  "hole": 53,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   54,
+   53,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 53"
+ },
+ {
+  "hole": 24,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   53,
+   24,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 24"
+ },
+ {
+  "hole": 23,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   24,
+   23,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 23"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 23,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   23,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 23"
+ },
+ {
+  "hole": 22,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   23,
+   22,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 22"
+ },
+ {
+  "hole": 21,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   22,
+   21,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 21"
+ },
+ {
+  "hole": 68,
+  "verb": "exit",
+  "note": "",
+  "header": "lantern",
+  "segment": [
+   21,
+   68,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 68"
+ },
+ {
+  "hole": 69,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   68,
+   69,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 69"
+ },
+ {
+  "hole": 70,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   69,
+   70,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 70"
+ },
+ {
+  "hole": 10,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   70,
+   10,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 10"
+ },
+ {
+  "hole": 70,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   70,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 70"
+ },
+ {
+  "hole": 69,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   70,
+   69,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 69"
+ },
+ {
+  "hole": 71,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   69,
+   71,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 71"
+ },
+ {
+  "hole": 20,
+  "verb": "enter",
+  "note": "",
+  "header": "back to the knot",
+  "segment": [
+   71,
+   20,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 20"
+ },
+ {
+  "hole": 71,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   71,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 71"
+ },
+ {
+  "hole": 69,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   71,
+   69,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 69"
+ },
+ {
+  "hole": 68,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   69,
+   68,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 68"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   68,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 9"
+ },
+ {
+  "hole": 68,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   68,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 68"
+ },
+ {
+  "hole": 21,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   68,
+   21,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 21"
+ },
+ {
+  "hole": 20,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   21,
+   20,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 20"
+ },
+ {
+  "hole": 19,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   20,
+   19,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 19"
+ },
+ {
+  "hole": 13,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   13,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 13"
+ },
+ {
+  "hole": 19,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   13,
+   19,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 19"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   19,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 13"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   13,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 8,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   8,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 8"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 9"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 8"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 7"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ },
+ {
+  "hole": 33,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   33,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 33"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   33,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": "end",
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ }
+]

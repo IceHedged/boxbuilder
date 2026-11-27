@@ -1,0 +1,1558 @@
+{
+ "name": "woven",
+ "title": "Woven",
+ "designer": "Becca Hirsbrunner (2013), regularised reconstruction",
+ "copyright": "© 2013 Becca Hirsbrunner",
+ "status": "draft",
+ "spine": 210,
+ "grid": 1,
+ "block": 5,
+ "holes": {
+  "12": [
+   10.0,
+   32.0
+  ],
+  "11": [
+   27.27,
+   32.0
+  ],
+  "10": [
+   44.55,
+   32.0
+  ],
+  "9": [
+   61.82,
+   32.0
+  ],
+  "8": [
+   79.09,
+   32.0
+  ],
+  "7": [
+   96.36,
+   32.0
+  ],
+  "6": [
+   113.64,
+   32.0
+  ],
+  "5": [
+   130.91,
+   32.0
+  ],
+  "4": [
+   148.18,
+   32.0
+  ],
+  "3": [
+   165.45,
+   32.0
+  ],
+  "2": [
+   182.73,
+   32.0
+  ],
+  "1": [
+   200.0,
+   32.0
+  ],
+  "13": [
+   10.0,
+   26.0
+  ],
+  "17": [
+   200.0,
+   26.0
+  ],
+  "14": [
+   10.0,
+   20.0
+  ],
+  "18": [
+   200.0,
+   20.0
+  ],
+  "15": [
+   10.0,
+   14.0
+  ],
+  "19": [
+   200.0,
+   14.0
+  ],
+  "16": [
+   10.0,
+   8.0
+  ],
+  "20": [
+   200.0,
+   8.0
+  ]
+ },
+ "lines": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   8,
+   9
+  ],
+  [
+   9,
+   10
+  ],
+  [
+   10,
+   11
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   12,
+   13
+  ],
+  [
+   13,
+   14
+  ],
+  [
+   14,
+   15
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   1,
+   17
+  ],
+  [
+   17,
+   18
+  ],
+  [
+   18,
+   19
+  ],
+  [
+   19,
+   20
+  ]
+ ],
+ "knot": 1,
+ "tie": [
+  1,
+  17
+ ],
+ "wraps": [
+  {
+   "hole": 1,
+   "kind": "tail",
+   "visit": 1
+  },
+  {
+   "hole": 2,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 3,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 4,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 5,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 6,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 7,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 8,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 9,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 10,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 11,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 12,
+   "kind": "head",
+   "visit": 1
+  },
+  {
+   "hole": 13,
+   "kind": "head",
+   "visit": 1
+  },
+  {
+   "hole": 14,
+   "kind": "head",
+   "visit": 1
+  },
+  {
+   "hole": 15,
+   "kind": "head",
+   "visit": 1
+  },
+  {
+   "hole": 16,
+   "kind": "head",
+   "visit": 1
+  },
+  {
+   "hole": 16,
+   "kind": "spine",
+   "visit": 1
+  },
+  {
+   "hole": 1,
+   "kind": "bridge",
+   "to": 12,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 2
+  },
+  {
+   "hole": 12,
+   "kind": "bridge",
+   "to": 1,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 3
+  },
+  {
+   "hole": 17,
+   "kind": "bridge",
+   "to": 13,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 1
+  },
+  {
+   "hole": 13,
+   "kind": "bridge",
+   "to": 17,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 3
+  },
+  {
+   "hole": 18,
+   "kind": "bridge",
+   "to": 14,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 1
+  },
+  {
+   "hole": 14,
+   "kind": "bridge",
+   "to": 18,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 3
+  },
+  {
+   "hole": 19,
+   "kind": "bridge",
+   "to": 15,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 1
+  },
+  {
+   "hole": 15,
+   "kind": "bridge",
+   "to": 19,
+   "point": 105.0,
+   "point_name": "twist point",
+   "visit": 3
+  },
+  {
+   "hole": 20,
+   "kind": "bridge",
+   "to": 16,
+   "point": 105.0,
+   "point_name": "twist point",
+   "hook_style": "through",
+   "visit": 1
+  },
+  {
+   "hole": 16,
+   "kind": "bridge",
+   "to": 20,
+   "point": 105.0,
+   "point_name": "twist point",
+   "hook_style": "through",
+   "visit": 2
+  },
+  {
+   "hole": 20,
+   "kind": "spine",
+   "visit": 2
+  },
+  {
+   "hole": 20,
+   "kind": "tail",
+   "visit": 2
+  },
+  {
+   "hole": 19,
+   "kind": "tail",
+   "visit": 3
+  },
+  {
+   "hole": 18,
+   "kind": "tail",
+   "visit": 3
+  },
+  {
+   "hole": 17,
+   "kind": "tail",
+   "visit": 3
+  }
+ ],
+ "route": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  15,
+  14,
+  13,
+  12,
+  11,
+  10,
+  9,
+  8,
+  7,
+  6,
+  5,
+  4,
+  3,
+  2,
+  1,
+  {
+   "hole": 12,
+   "via": "bridge"
+  },
+  {
+   "hole": 1,
+   "via": "bridge"
+  },
+  17,
+  {
+   "hole": 13,
+   "via": "bridge"
+  },
+  {
+   "hole": 17,
+   "via": "bridge"
+  },
+  18,
+  {
+   "hole": 14,
+   "via": "bridge"
+  },
+  {
+   "hole": 18,
+   "via": "bridge"
+  },
+  19,
+  {
+   "hole": 15,
+   "via": "bridge"
+  },
+  {
+   "hole": 19,
+   "via": "bridge"
+  },
+  20,
+  {
+   "hole": 16,
+   "via": "bridge"
+  },
+  {
+   "hole": 20,
+   "via": "bridge"
+  },
+  19,
+  18,
+  17
+ ],
+ "weave": [
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     1,
+     12
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     1,
+     12
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     1,
+     12
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     1,
+     12
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     1,
+     12
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     12,
+     1
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     12,
+     1
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     12,
+     1
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     12,
+     1
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 2
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 3
+   },
+   "under": {
+    "bridge": [
+     17,
+     13
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 4
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 5
+   },
+   "under": {
+    "bridge": [
+     17,
+     13
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 6
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 7
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 8
+   },
+   "under": {
+    "bridge": [
+     17,
+     13
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 9
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 10
+   },
+   "under": {
+    "bridge": [
+     17,
+     13
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     17,
+     13
+    ]
+   },
+   "under": {
+    "spine_wrap": 11
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 7
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 8
+   },
+   "under": {
+    "bridge": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 9
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 10
+   },
+   "under": {
+    "bridge": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 11
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 2
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 3
+   },
+   "under": {
+    "bridge": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 4
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 5
+   },
+   "under": {
+    "bridge": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     13,
+     17
+    ]
+   },
+   "under": {
+    "spine_wrap": 6
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     18,
+     14
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     18,
+     14
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     18,
+     14
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     18,
+     14
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     18,
+     14
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     14,
+     18
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     14,
+     18
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     14,
+     18
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     14,
+     18
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 2
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 3
+   },
+   "under": {
+    "bridge": [
+     19,
+     15
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 4
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 5
+   },
+   "under": {
+    "bridge": [
+     19,
+     15
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 6
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 7
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 8
+   },
+   "under": {
+    "bridge": [
+     19,
+     15
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 9
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 10
+   },
+   "under": {
+    "bridge": [
+     19,
+     15
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     19,
+     15
+    ]
+   },
+   "under": {
+    "spine_wrap": 11
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 7
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 8
+   },
+   "under": {
+    "bridge": [
+     15,
+     19
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 9
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 10
+   },
+   "under": {
+    "bridge": [
+     15,
+     19
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 11
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 2
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 3
+   },
+   "under": {
+    "bridge": [
+     15,
+     19
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 4
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 5
+   },
+   "under": {
+    "bridge": [
+     15,
+     19
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     15,
+     19
+    ]
+   },
+   "under": {
+    "spine_wrap": 6
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     20,
+     16
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     20,
+     16
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     20,
+     16
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     20,
+     16
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     20,
+     16
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 7
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     16,
+     20
+    ]
+   },
+   "under": {
+    "spine_wrap": 8
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 9
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     16,
+     20
+    ]
+   },
+   "under": {
+    "spine_wrap": 10
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 11
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 2
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     16,
+     20
+    ]
+   },
+   "under": {
+    "spine_wrap": 3
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 4
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  },
+  {
+   "over": {
+    "bridge": [
+     16,
+     20
+    ]
+   },
+   "under": {
+    "spine_wrap": 5
+   }
+  },
+  {
+   "over": {
+    "spine_wrap": 6
+   },
+   "under": {
+    "bridge": [
+     16,
+     20
+    ]
+   }
+  }
+ ],
+ "modules": [],
+ "links": [],
+ "wrap_first": [],
+ "notes": {
+  "source": "Becca Hirsbrunner's woven binding (thread diagram 2013, woven_sequence.txt); positions regularised: row of 12 evenly spaced 10 mm from head and tail, 32 mm deep; columns at 26, 20, 14 and 8 mm; twist point halfway between 6 and 7.",
+  "bridges": "Each pair is sewn there and back: hole -> twist point -> the other hole on the other cover. The last pair (20, 16) passes straight under the twist without wrapping it."
+ }
+}

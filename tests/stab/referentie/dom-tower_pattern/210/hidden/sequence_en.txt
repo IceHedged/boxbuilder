@@ -1,0 +1,208 @@
+DOM TOWER STAB BINDING – 210 mm spine, 71 holes, 8 wraps
+Modules: outline = 1–13, cross = 14–18, gate = 19–33, base = 34–52, clock = 53–67, lantern = 68–71.
+Hidden knot: the binding starts and ends inside the block at hole 1; the line 1–33 is sewn.
+
+
+— outline —
+Step 1: enter 1 from inside: open the block halfway at hole 1, push the needle from between the pages out through the back cover (leave an 8 cm tail between the pages)
+-wrap around the spine, enter 1 again
+-wrap around the tail edge, enter 1 again
+Step 2: exit 2
+-wrap around the spine, exit 2 again
+Step 3: enter 3
+-wrap around the spine, enter 3 again
+Step 4: exit 4
+Step 5: enter 5
+Step 6: exit 6
+-wrap around the spine, exit 6 again
+Step 7: enter 7
+Step 8: exit 8
+Step 9: enter 9
+Step 10: exit 10
+Step 11: enter 11
+Step 12: exit 12
+Step 13: enter 13
+-wrap around the spine, enter 13 again
+
+— cross —
+Step 14: exit 14
+Step 15: enter 15
+Step 16: exit 16
+-wrap around the head edge, exit 16 again
+Step 17: enter 15
+Step 18: exit 17
+Step 19: enter 15
+Step 20: exit 18
+Step 21: enter 15
+Step 22: exit 14
+
+— gate —
+Step 23: enter 19
+Step 24: exit 20
+Step 25: enter 21
+Step 26: exit 22
+Step 27: enter 23
+Step 28: exit 24
+Step 29: enter 25
+Step 30: exit 26
+Step 31: enter 27
+Step 32: exit 28
+Step 33: enter 29
+Step 34: exit 30
+Step 35: enter 31
+Step 36: exit 32
+Step 37: enter 33
+Step 38: exit 32
+Step 39: enter 31
+Step 40: exit 30
+Step 41: enter 29
+Step 42: exit 28
+-wrap around the tail edge, exit 28 again
+Step 43: enter 27
+
+— base —
+Step 44: exit 34
+Step 45: enter 35
+Step 46: exit 36
+Step 47: enter 37
+Step 48: exit 38
+Step 49: enter 39
+Step 50: exit 40
+Step 51: enter 41
+Step 52: exit 42
+Step 53: enter 38
+Step 54: exit 42
+Step 55: enter 41
+Step 56: exit 40
+Step 57: enter 39
+Step 58: exit 43
+Step 59: enter 44
+Step 60: exit 38
+Step 61: enter 44
+Step 62: exit 43
+Step 63: enter 39
+Step 64: exit 2
+Step 65: enter 39
+Step 66: exit 38
+Step 67: enter 37
+Step 68: exit 45
+Step 69: enter 46
+Step 70: exit 47
+Step 71: enter 36
+Step 72: exit 47
+Step 73: enter 46
+Step 74: exit 45
+Step 75: enter 37
+Step 76: exit 36
+Step 77: enter 35
+Step 78: exit 48
+Step 79: enter 49
+Step 80: exit 50
+Step 81: enter 34
+Step 82: exit 50
+Step 83: enter 49
+Step 84: exit 48
+Step 85: enter 35
+Step 86: exit 51
+Step 87: enter 52
+Step 88: exit 34
+Step 89: enter 52
+Step 90: exit 51
+Step 91: enter 35
+Step 92: exit 34
+Step 93: enter 27
+Step 94: exit 26
+Step 95: enter 3
+Step 96: exit 26
+Step 97: enter 25
+Step 98: exit 24
+
+— clock —
+Step 99: enter 53
+Step 100: exit 54
+Step 101: enter 55
+Step 102: exit 56
+Step 103: enter 57
+Step 104: exit 58
+Step 105: enter 59
+Step 106: exit 60
+Step 107: enter 61
+Step 108: exit 62
+Step 109: enter 63
+Step 110: exit 56
+Step 111: enter 63
+Step 112: exit 62
+Step 113: enter 64
+Step 114: exit 61
+Step 115: enter 64
+Step 116: exit 62
+Step 117: enter 61
+Step 118: exit 60
+Step 119: enter 65
+Step 120: exit 66
+Step 121: enter 67
+Step 122: exit 56
+Step 123: enter 67
+Step 124: exit 66
+Step 125: enter 54
+Step 126: exit 66
+Step 127: enter 65
+Step 128: exit 60
+Step 129: enter 53
+Step 130: exit 60
+Step 131: enter 59
+Step 132: exit 58
+Step 133: enter 57
+Step 134: exit 56
+Step 135: enter 55
+Step 136: exit 5
+Step 137: enter 55
+Step 138: exit 54
+Step 139: enter 53
+Step 140: exit 24
+Step 141: enter 23
+Step 142: exit 6
+Step 143: enter 23
+Step 144: exit 22
+Step 145: enter 21
+
+— lantern —
+Step 146: exit 68
+Step 147: enter 69
+Step 148: exit 70
+Step 149: enter 10
+Step 150: exit 70
+Step 151: enter 69
+Step 152: exit 71
+
+— back to the knot —
+Step 153: enter 20
+Step 154: exit 71
+Step 155: enter 69
+Step 156: exit 68
+Step 157: enter 9
+Step 158: exit 68
+Step 159: enter 21
+Step 160: exit 20
+Step 161: enter 19
+Step 162: exit 13
+Step 163: enter 19
+Step 164: exit 14
+Step 165: enter 13
+Step 166: exit 12
+Step 167: enter 8
+Step 168: exit 12
+Step 169: enter 11
+Step 170: exit 10
+Step 171: enter 9
+Step 172: exit 8
+Step 173: enter 7
+Step 174: exit 6
+Step 175: enter 5
+Step 176: exit 4
+Step 177: enter 3
+Step 178: exit 2
+Step 179: enter 1
+Step 180: exit 33
+Step 181: enter 1 halfway: push the needle into hole 1 and bring it out between the pages next to the starting tail
+tie the thread and the starting tail inside with a double knot, trim both to 5 mm, let the knot sink into the gap and close the block

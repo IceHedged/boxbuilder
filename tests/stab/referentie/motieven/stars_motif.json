@@ -1,0 +1,419 @@
+{
+ "bestand": {
+  "format": "stab-motif",
+  "format_version": 2,
+  "name": "stars",
+  "title": "Stars",
+  "designer": "after Becca Hirsbrunner (2012), regularised reconstruction (inspiration only)",
+  "status": "draft",
+  "source": {
+   "kind": "image",
+   "image": "stars_source.png",
+   "date": "2026-10-18",
+   "notes": "motifs6a.jpg (holes, 16) + motifs6b.jpg (thread diagram), © 2012 Becca Hirsbrunner; one star = 3 holes, 5 on her box"
+  },
+  "grid": 1.25,
+  "motif": {
+   "holes": {
+    "1": [
+     12.5,
+     35
+    ],
+    "2": [
+     -12.5,
+     35
+    ],
+    "3": [
+     18.75,
+     12.5
+    ]
+   },
+   "lines": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     {
+      "prev": 3
+     },
+     1
+    ],
+    [
+     {
+      "prev": 3
+     },
+     3
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 2,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 2,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 1,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 3,
+     "kind": "spine"
+    },
+    {
+     "hole": 1,
+     "kind": "tail",
+     "only": "last"
+    },
+    {
+     "hole": 3,
+     "kind": "tail",
+     "only": "last"
+    }
+   ],
+   "lead": {
+    "holes": {
+     "3": [
+      -18.75,
+      12.5
+     ]
+    },
+    "wraps": [
+     {
+      "hole": 3,
+      "kind": "head"
+     },
+     {
+      "hole": 3,
+      "kind": "spine"
+     }
+    ]
+   },
+   "weave": [
+    {
+     "over": [
+      2,
+      3
+     ],
+     "under": [
+      {
+       "prev": 3
+      },
+      1
+     ]
+    },
+    {
+     "over": [
+      {
+       "prev": 3
+      },
+      1
+     ],
+     "under": {
+      "wrap": [
+       2,
+       0
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       1,
+       0
+      ]
+     },
+     "under": [
+      2,
+      3
+     ]
+    },
+    {
+     "over": {
+      "wrap": [
+       2,
+       0
+      ]
+     },
+     "under": [
+      {
+       "prev": 3
+      },
+      3
+     ]
+    },
+    {
+     "over": [
+      {
+       "prev": 3
+      },
+      3
+     ],
+     "under": {
+      "wrap": [
+       1,
+       0
+      ]
+     }
+    }
+   ],
+   "entry": 2,
+   "exit": 1,
+   "tie_local": [
+    1,
+    2
+   ],
+   "point_name": "star point"
+  },
+  "generator": {
+   "role": "main",
+   "symmetry": "mirror_x",
+   "transforms": [],
+   "stem": {
+    "depth": 35,
+    "kind": "straight"
+   },
+   "scale": {
+    "min": 0.8,
+    "max": 1.2
+   },
+   "pitch": {
+    "min": 37.5,
+    "preferred": 37.5
+   },
+   "size": {
+    "width": 37.5,
+    "depth": 35
+   },
+   "tags": [
+    "geometric",
+    "star",
+    "twist",
+    "weave"
+   ],
+   "complexity": 3,
+   "features": [
+    "angled",
+    "twist",
+    "weave",
+    "edge"
+   ]
+  },
+  "notes": {
+   "reading": "Read from Becca Hirsbrunner's hole schematic and thread diagram (box taken as a 210 mm spine). Her designs start at the tail; read head<->tail mirrored (the motif is symmetric, so the geometry is unchanged). Local numbers follow the skill's sewing order (first use); Becca's numbers are in becca_numbers. Pentagram point-down: top holes 12.5 mm either side of the star centre at 35 mm, bottom holes every 37.5 mm at 12.5 mm, both top holes wrap at an angle to the point halfway between the bottom holes (a twist). Neighbouring stars share their bottom holes: the diagonal and the bottom rail reach back with {\"prev\": 3}; the first star gets the head-end bottom hole as a lead hole. Every bottom hole has a straight spine wrap; both rails wrap head and tail. 5 crossings per star, plain weave guessed. Hole 1 is the tail-side top hole (the walk reaches it first in every copy); entry 2, exit 1 (the stem is the top rail).",
+   "pitch": "Fixed at 37.5 mm: the shared holes and the lead hole assume it.",
+   "becca_numbers": "star 1: local 1, 2, 3 + lead = Becca 2, 1, 4, 3 (pattern holes 1-4 = Becca 2, 3, 4, 1); star k >= 2: local 1, 2, 3 = Becca 3k, 3k-1, 3k+1"
+  }
+ },
+ "problems": [],
+ "notes": [],
+ "info": {
+  "report": "Checks for Stars, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 10 holes, 14 lines, 14 wraps; tightest spacing 12.5 mm (holes 1–6); busiest hole 3 with 5 passes; holes 12.5–35.0 mm from the spine; 48.8 mm from the head, 48.8 mm from the tail\n- crossings without a hole: 15",
+  "size": {
+   "width": 37.5,
+   "depth": 35.0
+  },
+  "features": [
+   "angled",
+   "twist",
+   "weave",
+   "edge",
+   "shared"
+  ]
+ },
+ "tiny_pattern": {
+  "name": "stars-test",
+  "title": "Stars",
+  "designer": "after Becca Hirsbrunner (2012), regularised reconstruction (inspiration only)",
+  "status": "draft",
+  "grid": 1.25,
+  "block": 5,
+  "motifs": {
+   "m": {
+    "holes": {
+     "1": [
+      12.5,
+      35
+     ],
+     "2": [
+      -12.5,
+      35
+     ],
+     "3": [
+      18.75,
+      12.5
+     ]
+    },
+    "lines": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      {
+       "prev": 3
+      },
+      1
+     ],
+     [
+      {
+       "prev": 3
+      },
+      3
+     ]
+    ],
+    "wraps": [
+     {
+      "hole": 2,
+      "kind": "head",
+      "only": "first"
+     },
+     {
+      "hole": 2,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 1,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 3,
+      "kind": "spine"
+     },
+     {
+      "hole": 1,
+      "kind": "tail",
+      "only": "last"
+     },
+     {
+      "hole": 3,
+      "kind": "tail",
+      "only": "last"
+     }
+    ],
+    "lead": {
+     "holes": {
+      "3": [
+       -18.75,
+       12.5
+      ]
+     },
+     "wraps": [
+      {
+       "hole": 3,
+       "kind": "head"
+      },
+      {
+       "hole": 3,
+       "kind": "spine"
+      }
+     ]
+    },
+    "weave": [
+     {
+      "over": [
+       2,
+       3
+      ],
+      "under": [
+       {
+        "prev": 3
+       },
+       1
+      ]
+     },
+     {
+      "over": [
+       {
+        "prev": 3
+       },
+       1
+      ],
+      "under": {
+       "wrap": [
+        2,
+        0
+       ]
+      }
+     },
+     {
+      "over": {
+       "wrap": [
+        1,
+        0
+       ]
+      },
+      "under": [
+       2,
+       3
+      ]
+     },
+     {
+      "over": {
+       "wrap": [
+        2,
+        0
+       ]
+      },
+      "under": [
+       {
+        "prev": 3
+       },
+       3
+      ]
+     },
+     {
+      "over": [
+       {
+        "prev": 3
+       },
+       3
+      ],
+      "under": {
+       "wrap": [
+        1,
+        0
+       ]
+      }
+     }
+    ],
+    "entry": 2,
+    "exit": 1,
+    "tie_local": [
+     1,
+     2
+    ],
+    "point_name": "star point"
+   }
+  },
+  "notes": {
+   "reading": "Read from Becca Hirsbrunner's hole schematic and thread diagram (box taken as a 210 mm spine). Her designs start at the tail; read head<->tail mirrored (the motif is symmetric, so the geometry is unchanged). Local numbers follow the skill's sewing order (first use); Becca's numbers are in becca_numbers. Pentagram point-down: top holes 12.5 mm either side of the star centre at 35 mm, bottom holes every 37.5 mm at 12.5 mm, both top holes wrap at an angle to the point halfway between the bottom holes (a twist). Neighbouring stars share their bottom holes: the diagonal and the bottom rail reach back with {\"prev\": 3}; the first star gets the head-end bottom hole as a lead hole. Every bottom hole has a straight spine wrap; both rails wrap head and tail. 5 crossings per star, plain weave guessed. Hole 1 is the tail-side top hole (the walk reaches it first in every copy); entry 2, exit 1 (the stem is the top rail).",
+   "pitch": "Fixed at 37.5 mm: the shared holes and the lead hole assume it.",
+   "becca_numbers": "star 1: local 1, 2, 3 + lead = Becca 2, 1, 4, 3 (pattern holes 1-4 = Becca 2, 3, 4, 1); star k >= 2: local 1, 2, 3 = Becca 3k, 3k-1, 3k+1"
+  },
+  "layout": {
+   "mode": "pitch",
+   "motif": "m",
+   "count": {
+    "210": 3
+   },
+   "pitch": 37.5
+  }
+ }
+}

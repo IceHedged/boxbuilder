@@ -1,0 +1,29 @@
+EXAMPLE FIGURE (ARROW) STAB BINDING – 210 mm spine, 8 holes, 4 wraps
+Modules: shaft = 1, 7, 8, head = 2–6.
+The knot sits in hole 1; the tie forms the line 1–2.
+
+
+— shaft —
+Step 1: enter 1 (leave a tail on the front, don't knot it)
+-wrap around the spine, enter 1 again
+Step 2: exit 7
+Step 3: enter 8
+-wrap around the spine, enter 8 again
+-wrap around the head edge, enter 8 again
+Step 4: exit 7
+Step 5: enter 1
+
+— head —
+Step 6: exit 2
+Step 7: enter 3
+Step 8: exit 4
+Step 9: enter 5
+Step 10: exit 6
+Step 11: enter 2
+Step 12: exit 6
+Step 13: enter 5
+Step 14: exit 4
+Step 15: enter 3
+-wrap around the spine, enter 3 again
+Step 16: exit 2
+on the front, take the thread from 2 to 1 and tie off with the beginning tail (the knot sits in hole 1; the tie forms the line 1–2)

@@ -1,0 +1,233 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "motif",
+  [
+   "star"
+  ]
+ ],
+ "uitkomsten": {
+  "motief:star": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "star",
+    "title": "Star",
+    "designer": "after Becca Hirsbrunner (2012), regularised reconstruction",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "stars-reconstructed_pattern.json",
+     "module": "star",
+     "date": "2026-11-28"
+    },
+    "grid": 1.25,
+    "motif": {
+     "holes": {
+      "1": [
+       12.5,
+       35
+      ],
+      "2": [
+       -12.5,
+       35
+      ],
+      "3": [
+       18.75,
+       12.5
+      ]
+     },
+     "lines": [
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       {
+        "prev": 3
+       },
+       1
+      ],
+      [
+       {
+        "prev": 3
+       },
+       3
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 2,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 2,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 1,
+       "kind": "angled",
+       "point": 0
+      },
+      {
+       "hole": 3,
+       "kind": "spine"
+      },
+      {
+       "hole": 1,
+       "kind": "tail",
+       "only": "last"
+      },
+      {
+       "hole": 3,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "lead": {
+      "holes": {
+       "3": [
+        -18.75,
+        12.5
+       ]
+      },
+      "wraps": [
+       {
+        "hole": 3,
+        "kind": "head"
+       },
+       {
+        "hole": 3,
+        "kind": "spine"
+       }
+      ]
+     },
+     "weave": [
+      {
+       "over": [
+        2,
+        3
+       ],
+       "under": [
+        {
+         "prev": 3
+        },
+        1
+       ]
+      },
+      {
+       "over": [
+        {
+         "prev": 3
+        },
+        1
+       ],
+       "under": {
+        "wrap": [
+         2,
+         0
+        ]
+       }
+      },
+      {
+       "over": {
+        "wrap": [
+         1,
+         0
+        ]
+       },
+       "under": [
+        2,
+        3
+       ]
+      },
+      {
+       "over": {
+        "wrap": [
+         2,
+         0
+        ]
+       },
+       "under": [
+        {
+         "prev": 3
+        },
+        3
+       ]
+      },
+      {
+       "over": [
+        {
+         "prev": 3
+        },
+        3
+       ],
+       "under": {
+        "wrap": [
+         1,
+         0
+        ]
+       }
+      }
+     ],
+     "entry": 2,
+     "exit": 1,
+     "tie_local": [
+      1,
+      2
+     ],
+     "point_name": "star point"
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "none",
+     "transforms": [],
+     "stem": {
+      "depth": 35,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 37.5,
+      "preferred": 37.5
+     },
+     "tags": [],
+     "complexity": 1,
+     "size": {
+      "width": 37.5,
+      "depth": 35.0
+     },
+     "features": [
+      "angled",
+      "twist",
+      "weave",
+      "edge",
+      "shared"
+     ]
+    },
+    "notes": {
+     "reading": "Copied unchanged from the star motif of stars-reconstructed.",
+     "complexity": "complexity 1 is a guess (holes / 4)"
+    }
+   },
+   "problems": [],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": null,
+   "pitch": 37.5
+  },
+  "module:star 1": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  }
+ }
+}

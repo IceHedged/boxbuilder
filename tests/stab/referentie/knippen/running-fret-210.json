@@ -1,0 +1,252 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "module",
+  [
+   [
+    "hook",
+    [
+     "hook 1",
+     "hook 2",
+     "hook 3",
+     "hook 4",
+     "hook 5",
+     "hook 6",
+     "hook 7",
+     "hook 8"
+    ]
+   ],
+   [
+    "tail end",
+    [
+     "tail end"
+    ]
+   ]
+  ]
+ ],
+ "uitkomsten": {
+  "module:hook 1": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "running-fret-hook",
+    "title": "Hook",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "running-fret_pattern.json",
+     "module": "hook 1",
+     "date": "2026-11-28"
+    },
+    "grid": 5,
+    "motif": {
+     "holes": {
+      "1": [
+       -10,
+       5
+      ],
+      "2": [
+       -10,
+       25
+      ],
+      "3": [
+       10,
+       25
+      ],
+      "4": [
+       10,
+       10
+      ],
+      "5": [
+       -5,
+       10
+      ],
+      "6": [
+       -5,
+       20
+      ],
+      "7": [
+       5,
+       20
+      ],
+      "8": [
+       5,
+       15
+      ],
+      "9": [
+       0,
+       15
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "spine"
+      },
+      {
+       "hole": 1,
+       "kind": "head",
+       "only": "first"
+      }
+     ],
+     "entry": 1,
+     "exit": 1,
+     "weave": [],
+     "tie_local": "stem"
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "none",
+     "transforms": [],
+     "stem": {
+      "depth": 5,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 25,
+      "preferred": 25
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 20.0,
+      "depth": 25.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module hook 1 of running-fret.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [],
+   "notes": [],
+   "not_cut": [],
+   "messages": [
+    "no stem line on the head side: entry is the head-most hole at the stem depth"
+   ],
+   "x0": 15,
+   "pitch": 25
+  },
+  "module:tail end": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "running-fret-tail-end",
+    "title": "Tail end",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "running-fret_pattern.json",
+     "module": "tail end",
+     "date": "2026-11-28"
+    },
+    "grid": 5,
+    "motif": {
+     "holes": {
+      "1": [
+       0,
+       5
+      ]
+     },
+     "lines": [],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "spine"
+      },
+      {
+       "hole": 1,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "entry": 1,
+     "exit": 1,
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 5,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": null,
+      "preferred": null
+     },
+     "tags": [],
+     "complexity": 1,
+     "size": {
+      "width": 0.0,
+      "depth": 5.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module tail end of running-fret.",
+     "complexity": "complexity 1 is a guess (holes / 4)"
+    }
+   },
+   "problems": [],
+   "notes": [],
+   "not_cut": [],
+   "messages": [
+    "no stem line on the tail side: exit is the tail-most hole at the stem depth",
+    "the module does not repeat: give the pitch"
+   ],
+   "x0": 205,
+   "pitch": null
+  }
+ }
+}

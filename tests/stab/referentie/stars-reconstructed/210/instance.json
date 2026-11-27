@@ -1,0 +1,670 @@
+{
+ "name": "stars-reconstructed",
+ "title": "Stars",
+ "designer": "after Becca Hirsbrunner (2012), regularised reconstruction",
+ "copyright": "© 2012 Becca Hirsbrunner",
+ "status": "draft",
+ "names_nl": {},
+ "spine": 210,
+ "grid": 1.25,
+ "block": 5,
+ "holes": {
+  "1": [
+   42.5,
+   35.0
+  ],
+  "2": [
+   11.25,
+   12.5
+  ],
+  "3": [
+   48.75,
+   12.5
+  ],
+  "4": [
+   17.5,
+   35.0
+  ],
+  "5": [
+   80.0,
+   35.0
+  ],
+  "6": [
+   55.0,
+   35.0
+  ],
+  "7": [
+   86.25,
+   12.5
+  ],
+  "8": [
+   117.5,
+   35.0
+  ],
+  "9": [
+   92.5,
+   35.0
+  ],
+  "10": [
+   123.75,
+   12.5
+  ],
+  "11": [
+   155.0,
+   35.0
+  ],
+  "12": [
+   130.0,
+   35.0
+  ],
+  "13": [
+   161.25,
+   12.5
+  ],
+  "14": [
+   192.5,
+   35.0
+  ],
+  "15": [
+   167.5,
+   35.0
+  ],
+  "16": [
+   198.75,
+   12.5
+  ]
+ },
+ "lines": [
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   6,
+   5
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   3,
+   7
+  ],
+  [
+   9,
+   8
+  ],
+  [
+   9,
+   10
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   7,
+   10
+  ],
+  [
+   12,
+   11
+  ],
+  [
+   12,
+   13
+  ],
+  [
+   10,
+   11
+  ],
+  [
+   10,
+   13
+  ],
+  [
+   15,
+   14
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   13,
+   14
+  ],
+  [
+   13,
+   16
+  ],
+  [
+   1,
+   6
+  ],
+  [
+   5,
+   9
+  ],
+  [
+   8,
+   12
+  ],
+  [
+   11,
+   15
+  ]
+ ],
+ "links": [
+  [
+   1,
+   6
+  ],
+  [
+   5,
+   9
+  ],
+  [
+   8,
+   12
+  ],
+  [
+   11,
+   15
+  ]
+ ],
+ "rails": [],
+ "knot": 1,
+ "tie": [
+  1,
+  4
+ ],
+ "tie_wrap": null,
+ "wraps": [
+  {
+   "hole": 2,
+   "kind": "head"
+  },
+  {
+   "hole": 2,
+   "kind": "spine"
+  },
+  {
+   "hole": 4,
+   "kind": "head"
+  },
+  {
+   "hole": 4,
+   "kind": "angled",
+   "point": 30.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 1,
+   "kind": "angled",
+   "point": 30.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 3,
+   "kind": "spine"
+  },
+  {
+   "hole": 6,
+   "kind": "angled",
+   "point": 67.5,
+   "point_name": "star point"
+  },
+  {
+   "hole": 5,
+   "kind": "angled",
+   "point": 67.5,
+   "point_name": "star point"
+  },
+  {
+   "hole": 7,
+   "kind": "spine"
+  },
+  {
+   "hole": 9,
+   "kind": "angled",
+   "point": 105.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 8,
+   "kind": "angled",
+   "point": 105.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 10,
+   "kind": "spine"
+  },
+  {
+   "hole": 12,
+   "kind": "angled",
+   "point": 142.5,
+   "point_name": "star point"
+  },
+  {
+   "hole": 11,
+   "kind": "angled",
+   "point": 142.5,
+   "point_name": "star point"
+  },
+  {
+   "hole": 13,
+   "kind": "spine"
+  },
+  {
+   "hole": 15,
+   "kind": "angled",
+   "point": 180.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 14,
+   "kind": "angled",
+   "point": 180.0,
+   "point_name": "star point"
+  },
+  {
+   "hole": 16,
+   "kind": "spine"
+  },
+  {
+   "hole": 14,
+   "kind": "tail"
+  },
+  {
+   "hole": 16,
+   "kind": "tail"
+  }
+ ],
+ "wrap_first": [],
+ "weave": [
+  {
+   "over": [
+    4,
+    3
+   ],
+   "under": [
+    2,
+    1
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    2,
+    1
+   ],
+   "under": {
+    "wrap": [
+     4,
+     30.0
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     1,
+     30.0
+    ]
+   },
+   "under": [
+    4,
+    3
+   ],
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     4,
+     30.0
+    ]
+   },
+   "under": [
+    2,
+    3
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    2,
+    3
+   ],
+   "under": {
+    "wrap": [
+     1,
+     30.0
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": [
+    6,
+    7
+   ],
+   "under": [
+    3,
+    5
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    3,
+    5
+   ],
+   "under": {
+    "wrap": [
+     6,
+     67.5
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     5,
+     67.5
+    ]
+   },
+   "under": [
+    6,
+    7
+   ],
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     6,
+     67.5
+    ]
+   },
+   "under": [
+    3,
+    7
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    3,
+    7
+   ],
+   "under": {
+    "wrap": [
+     5,
+     67.5
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": [
+    9,
+    10
+   ],
+   "under": [
+    7,
+    8
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    7,
+    8
+   ],
+   "under": {
+    "wrap": [
+     9,
+     105.0
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     8,
+     105.0
+    ]
+   },
+   "under": [
+    9,
+    10
+   ],
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     9,
+     105.0
+    ]
+   },
+   "under": [
+    7,
+    10
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    7,
+    10
+   ],
+   "under": {
+    "wrap": [
+     8,
+     105.0
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": [
+    12,
+    13
+   ],
+   "under": [
+    10,
+    11
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    10,
+    11
+   ],
+   "under": {
+    "wrap": [
+     12,
+     142.5
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     11,
+     142.5
+    ]
+   },
+   "under": [
+    12,
+    13
+   ],
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     12,
+     142.5
+    ]
+   },
+   "under": [
+    10,
+    13
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    10,
+    13
+   ],
+   "under": {
+    "wrap": [
+     11,
+     142.5
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": [
+    15,
+    16
+   ],
+   "under": [
+    13,
+    14
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    13,
+    14
+   ],
+   "under": {
+    "wrap": [
+     15,
+     180.0
+    ]
+   },
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     14,
+     180.0
+    ]
+   },
+   "under": [
+    15,
+    16
+   ],
+   "back": "same"
+  },
+  {
+   "over": {
+    "wrap": [
+     15,
+     180.0
+    ]
+   },
+   "under": [
+    13,
+    16
+   ],
+   "back": "same"
+  },
+  {
+   "over": [
+    13,
+    16
+   ],
+   "under": {
+    "wrap": [
+     14,
+     180.0
+    ]
+   },
+   "back": "same"
+  }
+ ],
+ "modules": [
+  {
+   "name": "star 1",
+   "holes": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "star 2",
+   "holes": [
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "name": "star 3",
+   "holes": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "star 4",
+   "holes": [
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "name": "star 5",
+   "holes": [
+    14,
+    15,
+    16
+   ]
+  }
+ ],
+ "hook_prev": true,
+ "hook_style": "twist",
+ "notes": {
+  "reading": "Neighbouring stars share their bottom holes: the diagonal and the bottom rail reach back to the previous copy ({\"prev\": 3}); the first star gets a lead hole for the head-end bottom hole."
+ },
+ "motif_pitch": 37.5,
+ "return_name": "back along the stem"
+}

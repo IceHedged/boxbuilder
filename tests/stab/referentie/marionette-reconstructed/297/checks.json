@@ -1,0 +1,574 @@
+{
+ "sequence": [],
+ "geometry": {
+  "holes": 16,
+  "lines": 15,
+  "wraps": 25,
+  "min_spacing_mm": 12.5,
+  "min_spacing_pair": [
+   1,
+   2
+  ],
+  "busiest_hole": 5,
+  "busiest_passes": 4,
+  "depth_min": 50.0,
+  "depth_max": 50.0,
+  "from_head": 26.62,
+  "from_tail": 26.62,
+  "crossings_without_hole": 30,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "geometry_zonder_stappen": {
+  "holes": 16,
+  "lines": 15,
+  "wraps": 25,
+  "min_spacing_mm": 12.5,
+  "min_spacing_pair": [
+   1,
+   2
+  ],
+  "busiest_hole": 5,
+  "busiest_passes": 4,
+  "depth_min": 50.0,
+  "depth_max": 50.0,
+  "from_head": 26.62,
+  "from_tail": 26.62,
+  "crossings_without_hole": 30,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "report": "Checks for Marionette (reconstruction), 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 16 holes, 15 lines, 25 wraps; tightest spacing 12.5 mm (holes 1–2); busiest hole 5 with 4 passes; holes 50.0–50.0 mm from the spine; 26.6 mm from the head, 26.6 mm from the tail\n- crossings without a hole: 30",
+ "passes_per_hole": {
+  "1": 3,
+  "2": 3,
+  "3": 3,
+  "4": 3,
+  "5": 4,
+  "6": 4,
+  "7": 4,
+  "8": 4,
+  "9": 4,
+  "10": 4,
+  "11": 4,
+  "12": 4,
+  "13": 3,
+  "14": 3,
+  "15": 3,
+  "16": 3
+ },
+ "min_spacing": [
+  12.5,
+  [
+   1,
+   2
+  ]
+ ],
+ "crossings": [
+  [
+   [
+    "wrap",
+    2,
+    74.542
+   ],
+   [
+    "wrap",
+    5,
+    64.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    3,
+    84.958
+   ],
+   [
+    "wrap",
+    5,
+    64.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    3,
+    84.958
+   ],
+   [
+    "wrap",
+    6,
+    74.542
+   ]
+  ],
+  [
+   [
+    "wrap",
+    4,
+    95.375
+   ],
+   [
+    "wrap",
+    5,
+    64.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    4,
+    95.375
+   ],
+   [
+    "wrap",
+    6,
+    74.542
+   ]
+  ],
+  [
+   [
+    "wrap",
+    4,
+    95.375
+   ],
+   [
+    "wrap",
+    7,
+    84.958
+   ]
+  ],
+  [
+   [
+    "wrap",
+    5,
+    132.875
+   ],
+   [
+    "wrap",
+    6,
+    74.542
+   ]
+  ],
+  [
+   [
+    "wrap",
+    5,
+    132.875
+   ],
+   [
+    "wrap",
+    7,
+    84.958
+   ]
+  ],
+  [
+   [
+    "wrap",
+    5,
+    132.875
+   ],
+   [
+    "wrap",
+    8,
+    95.375
+   ]
+  ],
+  [
+   [
+    "wrap",
+    6,
+    143.292
+   ],
+   [
+    "wrap",
+    7,
+    84.958
+   ]
+  ],
+  [
+   [
+    "wrap",
+    6,
+    143.292
+   ],
+   [
+    "wrap",
+    8,
+    95.375
+   ]
+  ],
+  [
+   [
+    "wrap",
+    6,
+    143.292
+   ],
+   [
+    "wrap",
+    9,
+    132.875
+   ]
+  ],
+  [
+   [
+    "wrap",
+    7,
+    153.708
+   ],
+   [
+    "wrap",
+    8,
+    95.375
+   ]
+  ],
+  [
+   [
+    "wrap",
+    7,
+    153.708
+   ],
+   [
+    "wrap",
+    9,
+    132.875
+   ]
+  ],
+  [
+   [
+    "wrap",
+    7,
+    153.708
+   ],
+   [
+    "wrap",
+    10,
+    143.292
+   ]
+  ],
+  [
+   [
+    "wrap",
+    8,
+    164.125
+   ],
+   [
+    "wrap",
+    9,
+    132.875
+   ]
+  ],
+  [
+   [
+    "wrap",
+    8,
+    164.125
+   ],
+   [
+    "wrap",
+    10,
+    143.292
+   ]
+  ],
+  [
+   [
+    "wrap",
+    8,
+    164.125
+   ],
+   [
+    "wrap",
+    11,
+    153.708
+   ]
+  ],
+  [
+   [
+    "wrap",
+    9,
+    201.625
+   ],
+   [
+    "wrap",
+    10,
+    143.292
+   ]
+  ],
+  [
+   [
+    "wrap",
+    9,
+    201.625
+   ],
+   [
+    "wrap",
+    11,
+    153.708
+   ]
+  ],
+  [
+   [
+    "wrap",
+    9,
+    201.625
+   ],
+   [
+    "wrap",
+    12,
+    164.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    10,
+    212.042
+   ],
+   [
+    "wrap",
+    11,
+    153.708
+   ]
+  ],
+  [
+   [
+    "wrap",
+    10,
+    212.042
+   ],
+   [
+    "wrap",
+    12,
+    164.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    10,
+    212.042
+   ],
+   [
+    "wrap",
+    13,
+    201.625
+   ]
+  ],
+  [
+   [
+    "wrap",
+    11,
+    222.458
+   ],
+   [
+    "wrap",
+    12,
+    164.125
+   ]
+  ],
+  [
+   [
+    "wrap",
+    11,
+    222.458
+   ],
+   [
+    "wrap",
+    13,
+    201.625
+   ]
+  ],
+  [
+   [
+    "wrap",
+    11,
+    222.458
+   ],
+   [
+    "wrap",
+    14,
+    212.042
+   ]
+  ],
+  [
+   [
+    "wrap",
+    12,
+    232.875
+   ],
+   [
+    "wrap",
+    13,
+    201.625
+   ]
+  ],
+  [
+   [
+    "wrap",
+    12,
+    232.875
+   ],
+   [
+    "wrap",
+    14,
+    212.042
+   ]
+  ],
+  [
+   [
+    "wrap",
+    12,
+    232.875
+   ],
+   [
+    "wrap",
+    15,
+    222.458
+   ]
+  ]
+ ],
+ "extent": {
+  "x_min": 26.625,
+  "x_max": 270.375,
+  "y_min": 50.0,
+  "y_max": 50.0,
+  "head": 26.625,
+  "tail": 26.625
+ },
+ "punten": [
+  {
+   "x": 64.125,
+   "en": [
+    "below hole 4",
+    true
+   ],
+   "nl": [
+    "onder gat 4",
+    true
+   ]
+  },
+  {
+   "x": 74.542,
+   "en": [
+    "1/3 of the way from hole 4 to hole 5",
+    true
+   ],
+   "nl": [
+    "1/3 van gat 4 naar gat 5",
+    true
+   ]
+  },
+  {
+   "x": 84.958,
+   "en": [
+    "2/3 of the way from hole 4 to hole 5",
+    true
+   ],
+   "nl": [
+    "2/3 van gat 4 naar gat 5",
+    true
+   ]
+  },
+  {
+   "x": 95.375,
+   "en": [
+    "below hole 5",
+    true
+   ],
+   "nl": [
+    "onder gat 5",
+    true
+   ]
+  },
+  {
+   "x": 132.875,
+   "en": [
+    "below hole 8",
+    true
+   ],
+   "nl": [
+    "onder gat 8",
+    true
+   ]
+  },
+  {
+   "x": 143.292,
+   "en": [
+    "1/3 of the way from hole 8 to hole 9",
+    true
+   ],
+   "nl": [
+    "1/3 van gat 8 naar gat 9",
+    true
+   ]
+  },
+  {
+   "x": 153.708,
+   "en": [
+    "2/3 of the way from hole 8 to hole 9",
+    true
+   ],
+   "nl": [
+    "2/3 van gat 8 naar gat 9",
+    true
+   ]
+  },
+  {
+   "x": 164.125,
+   "en": [
+    "below hole 9",
+    true
+   ],
+   "nl": [
+    "onder gat 9",
+    true
+   ]
+  },
+  {
+   "x": 201.625,
+   "en": [
+    "below hole 12",
+    true
+   ],
+   "nl": [
+    "onder gat 12",
+    true
+   ]
+  },
+  {
+   "x": 212.042,
+   "en": [
+    "1/3 of the way from hole 12 to hole 13",
+    true
+   ],
+   "nl": [
+    "1/3 van gat 12 naar gat 13",
+    true
+   ]
+  },
+  {
+   "x": 222.458,
+   "en": [
+    "2/3 of the way from hole 12 to hole 13",
+    true
+   ],
+   "nl": [
+    "2/3 van gat 12 naar gat 13",
+    true
+   ]
+  },
+  {
+   "x": 232.875,
+   "en": [
+    "below hole 13",
+    true
+   ],
+   "nl": [
+    "onder gat 13",
+    true
+   ]
+  }
+ ],
+ "measured_points": []
+}

@@ -1,0 +1,74 @@
+{
+ "sequence": [
+  "holes are not numbered in order of first use (first wrong: [7, 8, 2])"
+ ],
+ "geometry": {
+  "holes": 8,
+  "lines": 8,
+  "wraps": 4,
+  "min_spacing_mm": 14.14,
+  "min_spacing_pair": [
+   3,
+   4
+  ],
+  "busiest_hole": 1,
+  "busiest_passes": 4,
+  "depth_min": 10,
+  "depth_max": 30,
+  "from_head": 60,
+  "from_tail": 60,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "geometry_zonder_stappen": {
+  "holes": 8,
+  "lines": 8,
+  "wraps": 4,
+  "min_spacing_mm": 14.14,
+  "min_spacing_pair": [
+   3,
+   4
+  ],
+  "busiest_hole": 1,
+  "busiest_passes": 3,
+  "depth_min": 10,
+  "depth_max": 30,
+  "from_head": 60,
+  "from_tail": 60,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "report": "Checks for Example figure (arrow), 210 mm spine:\n- sequence: FAILED\n  ! holes are not numbered in order of first use (first wrong: [7, 8, 2])\n- geometry: 8 holes, 8 lines, 4 wraps; tightest spacing 14.1 mm (holes 3–4); busiest hole 1 with 4 passes; holes 10.0–30.0 mm from the spine; 60.0 mm from the head, 60.0 mm from the tail",
+ "passes_per_hole": {
+  "1": 3,
+  "2": 3,
+  "3": 3,
+  "4": 2,
+  "5": 2,
+  "6": 2,
+  "7": 2,
+  "8": 3
+ },
+ "min_spacing": [
+  14.142135623730951,
+  [
+   3,
+   4
+  ]
+ ],
+ "crossings": [],
+ "extent": {
+  "x_min": 60,
+  "x_max": 150,
+  "y_min": 10,
+  "y_max": 30,
+  "head": 60,
+  "tail": 60
+ },
+ "punten": [],
+ "measured_points": []
+}

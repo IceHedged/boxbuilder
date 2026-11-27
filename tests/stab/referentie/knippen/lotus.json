@@ -1,0 +1,319 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "motif",
+  [
+   "flower"
+  ]
+ ],
+ "uitkomsten": {
+  "motief:flower": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "flower",
+    "title": "Flower",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "lotus_pattern.json",
+     "module": "flower",
+     "date": "2026-11-28"
+    },
+    "grid": 1,
+    "motif": {
+     "holes": {
+      "1": [
+       0,
+       8
+      ],
+      "2": [
+       10,
+       13
+      ],
+      "3": [
+       10,
+       23
+      ],
+      "4": [
+       5,
+       18
+      ],
+      "5": [
+       0,
+       23
+      ],
+      "6": [
+       -5,
+       18
+      ],
+      "7": [
+       -10,
+       23
+      ],
+      "8": [
+       -10,
+       13
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       8
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "spine"
+      },
+      {
+       "hole": 1,
+       "kind": "head",
+       "only": "first"
+      },
+      {
+       "hole": 1,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "tie_local": [
+      1,
+      8
+     ],
+     "entry": 1,
+     "exit": 1
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 8,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 29.7,
+      "preferred": 30
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 20.0,
+      "depth": 23.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Copied unchanged from the flower motif of lotus.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 2: hole 1 takes 7 passes (at most 5, or explain it in notes.passes)"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [],
+   "x0": null,
+   "pitch": 30
+  },
+  "module:flower 1": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "lotus-flower",
+    "title": "Flower",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "lotus_pattern.json",
+     "module": "flower 1",
+     "date": "2026-11-28"
+    },
+    "grid": 1,
+    "motif": {
+     "holes": {
+      "1": [
+       0,
+       8
+      ],
+      "2": [
+       10,
+       13
+      ],
+      "3": [
+       10,
+       23
+      ],
+      "4": [
+       5,
+       18
+      ],
+      "5": [
+       0,
+       23
+      ],
+      "6": [
+       -5,
+       18
+      ],
+      "7": [
+       -10,
+       23
+      ],
+      "8": [
+       -10,
+       13
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       8
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 1,
+       "kind": "spine"
+      },
+      {
+       "hole": 1,
+       "kind": "head",
+       "only": "first"
+      }
+     ],
+     "tie_local": [
+      1,
+      8
+     ],
+     "entry": 1,
+     "exit": 1,
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "mirror_x",
+     "transforms": [],
+     "stem": {
+      "depth": 8,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": 30,
+      "preferred": 30
+     },
+     "tags": [],
+     "complexity": 2,
+     "size": {
+      "width": 20.0,
+      "depth": 23.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module flower 1 of lotus.",
+     "complexity": "complexity 2 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 2: hole 1 takes 7 passes (at most 5, or explain it in notes.passes)"
+   ],
+   "notes": [],
+   "not_cut": [],
+   "messages": [
+    "no stem line on the head side: entry is the head-most hole at the stem depth"
+   ],
+   "x0": 15,
+   "pitch": 30
+  }
+ }
+}

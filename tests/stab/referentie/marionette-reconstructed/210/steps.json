@@ -1,0 +1,778 @@
+[
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": "group 1",
+  "segment": null,
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 4, hold with thumb, enter 1 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 1,
+    "kind": "angled",
+    "point": 44.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 1"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, exit 2 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 2,
+    "kind": "angled",
+    "point": 51.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 2"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, enter 3 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 3,
+    "kind": "angled",
+    "point": 59.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 3"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 5, exit 4 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 4,
+    "kind": "angled",
+    "point": 66.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 4"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": "group 2",
+  "segment": [
+   4,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 4, weaving through loops from 4, 3 and 2 (over, under, over), cross under the loop from 1, pull tight, on the other cover back through loops from 2, 3 and 4 (over, under, over), enter 5 again",
+   "wrap around the spine at an angle to the bridge point below hole 8, enter 5 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 5,
+    "kind": "angled",
+    "point": 44.25,
+    "point_name": "bridge point",
+    "hook_from": 1,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 5,
+    "kind": "angled",
+    "point": 93.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 5"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 1/3 of the way from hole 4 to hole 5, weaving through loops from 5, 4 and 3 (over, under, over), cross under the loop from 2, pull tight, on the other cover back through loops from 3, 4 and 5 (over, under, over), exit 6 again",
+   "wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, exit 6 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 6,
+    "kind": "angled",
+    "point": 51.75,
+    "point_name": "bridge point",
+    "hook_from": 2,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 6,
+    "kind": "angled",
+    "point": 101.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 6"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 2/3 of the way from hole 4 to hole 5, weaving through loops from 6, 5 and 4 (over, under, over), cross under the loop from 3, pull tight, on the other cover back through loops from 4, 5 and 6 (over, under, over), enter 7 again",
+   "wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, enter 7 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 7,
+    "kind": "angled",
+    "point": 59.25,
+    "point_name": "bridge point",
+    "hook_from": 3,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 7,
+    "kind": "angled",
+    "point": 108.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 7"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 5, weaving through loops from 7, 6 and 5 (over, under, over), cross under the loop from 4, pull tight, on the other cover back through loops from 5, 6 and 7 (over, under, over), exit 8 again",
+   "wrap around the spine at an angle to the bridge point below hole 9, exit 8 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 8,
+    "kind": "angled",
+    "point": 66.75,
+    "point_name": "bridge point",
+    "hook_from": 4,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 8,
+    "kind": "angled",
+    "point": 116.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 8"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": "group 3",
+  "segment": [
+   8,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 8, weaving through loops from 8, 7 and 6 (over, under, over), cross under the loop from 5, pull tight, on the other cover back through loops from 6, 7 and 8 (over, under, over), enter 9 again",
+   "wrap around the spine at an angle to the bridge point below hole 12, enter 9 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 9,
+    "kind": "angled",
+    "point": 93.75,
+    "point_name": "bridge point",
+    "hook_from": 5,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 9,
+    "kind": "angled",
+    "point": 143.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 9"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 1/3 of the way from hole 8 to hole 9, weaving through loops from 9, 8 and 7 (over, under, over), cross under the loop from 6, pull tight, on the other cover back through loops from 7, 8 and 9 (over, under, over), exit 10 again",
+   "wrap around the spine at an angle to the bridge point 1/3 of the way from hole 12 to hole 13, exit 10 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 10,
+    "kind": "angled",
+    "point": 101.25,
+    "point_name": "bridge point",
+    "hook_from": 6,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 10,
+    "kind": "angled",
+    "point": 150.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 10"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point 2/3 of the way from hole 8 to hole 9, weaving through loops from 10, 9 and 8 (over, under, over), cross under the loop from 7, pull tight, on the other cover back through loops from 8, 9 and 10 (over, under, over), enter 11 again",
+   "wrap around the spine at an angle to the bridge point 2/3 of the way from hole 12 to hole 13, enter 11 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 11,
+    "kind": "angled",
+    "point": 108.75,
+    "point_name": "bridge point",
+    "hook_from": 7,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 11,
+    "kind": "angled",
+    "point": 158.25,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "enter 11"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point below hole 9, weaving through loops from 11, 10 and 9 (over, under, over), cross under the loop from 8, pull tight, on the other cover back through loops from 9, 10 and 11 (over, under, over), exit 12 again",
+   "wrap around the spine at an angle to the bridge point below hole 13, exit 12 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 12,
+    "kind": "angled",
+    "point": 116.25,
+    "point_name": "bridge point",
+    "hook_from": 8,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 12,
+    "kind": "angled",
+    "point": 165.75,
+    "point_name": "bridge point",
+    "hook_from": null
+   }
+  ],
+  "text": "exit 12"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": "group 4",
+  "segment": [
+   12,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point, weaving through loops from 12, 11 and 10 (over, under, over), cross under the loop from 9, pull tight, on the other cover back through loops from 10, 11 and 12 (over, under, over), enter 13 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 13,
+    "kind": "angled",
+    "point": 143.25,
+    "point_name": "bridge point",
+    "hook_from": 9,
+    "hook_kind": "loop",
+    "needle": null
+   }
+  ],
+  "text": "enter 13"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   13,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point, weaving through loops from 12 and 11 (under, over), cross under the loop from 10, pull tight, on the other cover back through loops from 11 and 12 (over, under), exit 14 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 14,
+    "kind": "angled",
+    "point": 150.75,
+    "point_name": "bridge point",
+    "hook_from": 10,
+    "hook_kind": "loop",
+    "needle": null
+   }
+  ],
+  "text": "exit 14"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point, cross under the loop from 11, pull tight, enter 15 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 15,
+    "kind": "angled",
+    "point": 158.25,
+    "point_name": "bridge point",
+    "hook_from": 11,
+    "hook_kind": "loop",
+    "needle": null
+   }
+  ],
+  "text": "enter 15"
+ },
+ {
+  "hole": 16,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   16,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine at an angle to the bridge point, cross under the loop from 12, pull tight, exit 16 again",
+   "wrap around the tail edge, exit 16 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 16,
+    "kind": "angled",
+    "point": 165.75,
+    "point_name": "bridge point",
+    "hook_from": 12,
+    "hook_kind": "loop",
+    "needle": null
+   },
+   {
+    "hole": 16,
+    "kind": "tail"
+   }
+  ],
+  "text": "exit 16"
+ },
+ {
+  "hole": 15,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   16,
+   15,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 15"
+ },
+ {
+  "hole": 14,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   15,
+   14,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 14"
+ },
+ {
+  "hole": 13,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   14,
+   13,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 13"
+ },
+ {
+  "hole": 12,
+  "verb": "exit",
+  "note": "",
+  "header": "back along the rail",
+  "segment": [
+   13,
+   12,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 12"
+ },
+ {
+  "hole": 11,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   12,
+   11,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 11"
+ },
+ {
+  "hole": 10,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   11,
+   10,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 10"
+ },
+ {
+  "hole": 9,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   10,
+   9,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 9"
+ },
+ {
+  "hole": 8,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   9,
+   8,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 8"
+ },
+ {
+  "hole": 7,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   7,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 7"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ }
+]

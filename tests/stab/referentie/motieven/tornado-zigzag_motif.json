@@ -1,0 +1,220 @@
+{
+ "bestand": {
+  "format": "stab-motif",
+  "format_version": 3,
+  "name": "tornado-zigzag",
+  "title": "Tornado zigzag",
+  "designer": "designer unknown, reconstructed from a photo (inspiration only)",
+  "status": "sewn",
+  "source": {
+   "kind": "pattern",
+   "file": "tornado-210-mm-editable_pattern.json",
+   "module": "zigzag 1",
+   "date": "2026-10-18"
+  },
+  "grid": 5,
+  "motif": {
+   "holes": {
+    "1": [
+     -12.5,
+     25
+    ],
+    "2": [
+     7.5,
+     20
+    ],
+    "3": [
+     -2.5,
+     15
+    ],
+    "4": [
+     12.5,
+     25
+    ],
+    "5": [
+     -7.5,
+     20
+    ],
+    "6": [
+     2.5,
+     15
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 3,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 6,
+     "kind": "angled",
+     "point": 0
+    }
+   ],
+   "entry": 1,
+   "exit": 4,
+   "point_name": "zigzag point",
+   "weave": []
+  },
+  "generator": {
+   "role": "between",
+   "symmetry": "mirror_x",
+   "transforms": [],
+   "stem": {
+    "depth": 25,
+    "kind": "straight"
+   },
+   "scale": {
+    "min": 1.0,
+    "max": 1.5
+   },
+   "pitch": {
+    "min": 80,
+    "preferred": 80
+   },
+   "size": {
+    "width": 25.0,
+    "depth": 25
+   },
+   "tags": [
+    "geometric",
+    "twist"
+   ],
+   "complexity": 2,
+   "features": [
+    "angled",
+    "twist"
+   ]
+  },
+  "notes": {
+   "reading": "Sits halfway between tornado funnels; pitch = the funnel pitch. Two angled wraps to the zigzag point (x = 0)."
+  }
+ },
+ "problems": [
+  "rule 1: holes off the 5 mm grid: [1, 2, 3, 4, 5, 6]",
+  "rule 7: 6 crossings without a hole have no weave entry"
+ ],
+ "notes": [],
+ "info": {
+  "report": "Checks for Tornado zigzag, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 18 holes, 17 lines, 6 wraps; tightest spacing 5.0 mm (holes 3–6); busiest hole 1 with 3 passes; holes 15.0–25.0 mm from the spine; 12.5 mm from the head, 12.5 mm from the tail\n- crossings without a hole: 6; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (4, 5, ''), (2, 3, ''), (5, 6, ''), (7, 8, ''), (10, 11, ''), (8, 9, ''), (11, 12, '')]",
+  "size": {
+   "width": 25.0,
+   "depth": 25.0
+  },
+  "features": [
+   "angled",
+   "twist"
+  ]
+ },
+ "tiny_pattern": {
+  "name": "tornado-zigzag-test",
+  "title": "Tornado zigzag",
+  "designer": "designer unknown, reconstructed from a photo (inspiration only)",
+  "status": "draft",
+  "grid": 5,
+  "block": 5,
+  "motifs": {
+   "m": {
+    "holes": {
+     "1": [
+      -12.5,
+      25
+     ],
+     "2": [
+      7.5,
+      20
+     ],
+     "3": [
+      -2.5,
+      15
+     ],
+     "4": [
+      12.5,
+      25
+     ],
+     "5": [
+      -7.5,
+      20
+     ],
+     "6": [
+      2.5,
+      15
+     ]
+    },
+    "lines": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    "wraps": [
+     {
+      "hole": 3,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 6,
+      "kind": "angled",
+      "point": 0
+     }
+    ],
+    "entry": 1,
+    "exit": 4,
+    "point_name": "zigzag point",
+    "weave": []
+   }
+  },
+  "notes": {
+   "reading": "Sits halfway between tornado funnels; pitch = the funnel pitch. Two angled wraps to the zigzag point (x = 0)."
+  },
+  "layout": {
+   "mode": "pitch",
+   "motif": "m",
+   "count": {
+    "210": 3
+   },
+   "pitch": 80
+  },
+  "tie_wrap": "head"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "sequence": [],
+ "geometry": {
+  "holes": 18,
+  "lines": 19,
+  "wraps": 6,
+  "min_spacing_mm": 4.04,
+  "min_spacing_pair": [
+   3,
+   14
+  ],
+  "busiest_hole": 2,
+  "busiest_passes": 4,
+  "depth_min": 5.7143,
+  "depth_max": 30,
+  "from_head": 76.43,
+  "from_tail": 76.43,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [
+   "tightest spacing 4.0 mm between holes 3 and 14 (aim for at least 5)"
+  ],
+  "passes_note": null
+ },
+ "geometry_zonder_stappen": {
+  "holes": 18,
+  "lines": 19,
+  "wraps": 6,
+  "min_spacing_mm": 4.04,
+  "min_spacing_pair": [
+   3,
+   14
+  ],
+  "busiest_hole": 2,
+  "busiest_passes": 4,
+  "depth_min": 5.7143,
+  "depth_max": 30,
+  "from_head": 76.43,
+  "from_tail": 76.43,
+  "crossings_without_hole": 0,
+  "crossings_unspecified": [],
+  "warnings": [
+   "tightest spacing 4.0 mm between holes 3 and 14 (aim for at least 5)"
+  ],
+  "passes_note": null
+ },
+ "report": "Checks for Kraakteken, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 18 holes, 19 lines, 6 wraps; tightest spacing 4.0 mm (holes 3–14); busiest hole 2 with 4 passes; holes 5.7–30.0 mm from the spine; 76.4 mm from the head, 76.4 mm from the tail\n  ! tightest spacing 4.0 mm between holes 3 and 14 (aim for at least 5)",
+ "passes_per_hole": {
+  "1": 1,
+  "2": 4,
+  "3": 2,
+  "4": 2,
+  "5": 4,
+  "6": 3,
+  "7": 1,
+  "8": 1,
+  "9": 2,
+  "10": 2,
+  "11": 3,
+  "12": 3,
+  "13": 3,
+  "14": 3,
+  "15": 3,
+  "16": 2,
+  "17": 2,
+  "18": 3
+ },
+ "min_spacing": [
+  4.0405495690561715,
+  [
+   3,
+   14
+  ]
+ ],
+ "crossings": [],
+ "extent": {
+  "x_min": 76.4286,
+  "x_max": 133.5714,
+  "y_min": 5.7143,
+  "y_max": 30,
+  "head": 76.4286,
+  "tail": 76.42859999999999
+ },
+ "punten": [],
+ "measured_points": []
+}

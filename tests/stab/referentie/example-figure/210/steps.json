@@ -1,0 +1,296 @@
+[
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": "shaft",
+  "segment": null,
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 1 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 1,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 1"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   1,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 7"
+ },
+ {
+  "hole": 8,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   8,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 8 again",
+   "wrap around the head edge, enter 8 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 8,
+    "kind": "spine"
+   },
+   {
+    "hole": 8,
+    "kind": "head"
+   }
+  ],
+  "text": "enter 8"
+ },
+ {
+  "hole": 7,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   8,
+   7,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 7"
+ },
+ {
+  "hole": 1,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   7,
+   1,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 1"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": "head",
+  "segment": [
+   1,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 3"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 2,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   2,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 2"
+ },
+ {
+  "hole": 6,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   2,
+   6,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 6"
+ },
+ {
+  "hole": 5,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   6,
+   5,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "enter 5"
+ },
+ {
+  "hole": 4,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   5,
+   4,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 4"
+ },
+ {
+  "hole": 3,
+  "verb": "enter",
+  "note": "",
+  "header": null,
+  "segment": [
+   4,
+   3,
+   "front"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [
+   "wrap around the spine, enter 3 again"
+  ],
+  "wrap_data": [
+   {
+    "hole": 3,
+    "kind": "spine"
+   }
+  ],
+  "text": "enter 3"
+ },
+ {
+  "hole": 2,
+  "verb": "exit",
+  "note": "",
+  "header": null,
+  "segment": [
+   3,
+   2,
+   "back"
+  ],
+  "via": "line",
+  "half": null,
+  "edge": null,
+  "wraps": [],
+  "wrap_data": [],
+  "text": "exit 2"
+ }
+]

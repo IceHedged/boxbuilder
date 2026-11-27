@@ -1,0 +1,585 @@
+{
+ "sequence": [],
+ "geometry": {
+  "holes": 22,
+  "lines": 34,
+  "wraps": 26,
+  "min_spacing_mm": 12.5,
+  "min_spacing_pair": [
+   1,
+   6
+  ],
+  "busiest_hole": 3,
+  "busiest_passes": 5,
+  "depth_min": 12.5,
+  "depth_max": 35.0,
+  "from_head": 17.25,
+  "from_tail": 17.25,
+  "crossings_without_hole": 35,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "geometry_zonder_stappen": {
+  "holes": 22,
+  "lines": 34,
+  "wraps": 26,
+  "min_spacing_mm": 12.5,
+  "min_spacing_pair": [
+   1,
+   6
+  ],
+  "busiest_hole": 3,
+  "busiest_passes": 5,
+  "depth_min": 12.5,
+  "depth_max": 35.0,
+  "from_head": 17.25,
+  "from_tail": 17.25,
+  "crossings_without_hole": 35,
+  "crossings_unspecified": [],
+  "warnings": [],
+  "passes_note": null
+ },
+ "report": "Checks for Stars, 297 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 22 holes, 34 lines, 26 wraps; tightest spacing 12.5 mm (holes 1–6); busiest hole 3 with 5 passes; holes 12.5–35.0 mm from the spine; 17.2 mm from the head, 17.2 mm from the tail\n- crossings without a hole: 35",
+ "passes_per_hole": {
+  "1": 4,
+  "2": 4,
+  "3": 5,
+  "4": 4,
+  "5": 4,
+  "6": 4,
+  "7": 5,
+  "8": 4,
+  "9": 4,
+  "10": 5,
+  "11": 4,
+  "12": 4,
+  "13": 5,
+  "14": 4,
+  "15": 4,
+  "16": 5,
+  "17": 4,
+  "18": 4,
+  "19": 5,
+  "20": 4,
+  "21": 4,
+  "22": 4
+ },
+ "min_spacing": [
+  12.5,
+  [
+   1,
+   6
+  ]
+ ],
+ "crossings": [
+  [
+   [
+    "line",
+    3,
+    4
+   ],
+   [
+    "line",
+    1,
+    2
+   ]
+  ],
+  [
+   [
+    "line",
+    3,
+    4
+   ],
+   [
+    "wrap",
+    1,
+    36.0
+   ]
+  ],
+  [
+   [
+    "line",
+    1,
+    2
+   ],
+   [
+    "wrap",
+    4,
+    36.0
+   ]
+  ],
+  [
+   [
+    "line",
+    2,
+    3
+   ],
+   [
+    "wrap",
+    4,
+    36.0
+   ]
+  ],
+  [
+   [
+    "line",
+    2,
+    3
+   ],
+   [
+    "wrap",
+    1,
+    36.0
+   ]
+  ],
+  [
+   [
+    "line",
+    6,
+    7
+   ],
+   [
+    "line",
+    3,
+    5
+   ]
+  ],
+  [
+   [
+    "line",
+    6,
+    7
+   ],
+   [
+    "wrap",
+    5,
+    73.5
+   ]
+  ],
+  [
+   [
+    "line",
+    3,
+    5
+   ],
+   [
+    "wrap",
+    6,
+    73.5
+   ]
+  ],
+  [
+   [
+    "line",
+    3,
+    7
+   ],
+   [
+    "wrap",
+    6,
+    73.5
+   ]
+  ],
+  [
+   [
+    "line",
+    3,
+    7
+   ],
+   [
+    "wrap",
+    5,
+    73.5
+   ]
+  ],
+  [
+   [
+    "line",
+    9,
+    10
+   ],
+   [
+    "line",
+    7,
+    8
+   ]
+  ],
+  [
+   [
+    "line",
+    9,
+    10
+   ],
+   [
+    "wrap",
+    8,
+    111.0
+   ]
+  ],
+  [
+   [
+    "line",
+    7,
+    8
+   ],
+   [
+    "wrap",
+    9,
+    111.0
+   ]
+  ],
+  [
+   [
+    "line",
+    7,
+    10
+   ],
+   [
+    "wrap",
+    9,
+    111.0
+   ]
+  ],
+  [
+   [
+    "line",
+    7,
+    10
+   ],
+   [
+    "wrap",
+    8,
+    111.0
+   ]
+  ],
+  [
+   [
+    "line",
+    12,
+    13
+   ],
+   [
+    "line",
+    10,
+    11
+   ]
+  ],
+  [
+   [
+    "line",
+    12,
+    13
+   ],
+   [
+    "wrap",
+    11,
+    148.5
+   ]
+  ],
+  [
+   [
+    "line",
+    10,
+    11
+   ],
+   [
+    "wrap",
+    12,
+    148.5
+   ]
+  ],
+  [
+   [
+    "line",
+    10,
+    13
+   ],
+   [
+    "wrap",
+    12,
+    148.5
+   ]
+  ],
+  [
+   [
+    "line",
+    10,
+    13
+   ],
+   [
+    "wrap",
+    11,
+    148.5
+   ]
+  ],
+  [
+   [
+    "line",
+    15,
+    16
+   ],
+   [
+    "line",
+    13,
+    14
+   ]
+  ],
+  [
+   [
+    "line",
+    15,
+    16
+   ],
+   [
+    "wrap",
+    14,
+    186.0
+   ]
+  ],
+  [
+   [
+    "line",
+    13,
+    14
+   ],
+   [
+    "wrap",
+    15,
+    186.0
+   ]
+  ],
+  [
+   [
+    "line",
+    13,
+    16
+   ],
+   [
+    "wrap",
+    15,
+    186.0
+   ]
+  ],
+  [
+   [
+    "line",
+    13,
+    16
+   ],
+   [
+    "wrap",
+    14,
+    186.0
+   ]
+  ],
+  [
+   [
+    "line",
+    18,
+    19
+   ],
+   [
+    "line",
+    16,
+    17
+   ]
+  ],
+  [
+   [
+    "line",
+    18,
+    19
+   ],
+   [
+    "wrap",
+    17,
+    223.5
+   ]
+  ],
+  [
+   [
+    "line",
+    16,
+    17
+   ],
+   [
+    "wrap",
+    18,
+    223.5
+   ]
+  ],
+  [
+   [
+    "line",
+    16,
+    19
+   ],
+   [
+    "wrap",
+    18,
+    223.5
+   ]
+  ],
+  [
+   [
+    "line",
+    16,
+    19
+   ],
+   [
+    "wrap",
+    17,
+    223.5
+   ]
+  ],
+  [
+   [
+    "line",
+    21,
+    22
+   ],
+   [
+    "line",
+    19,
+    20
+   ]
+  ],
+  [
+   [
+    "line",
+    21,
+    22
+   ],
+   [
+    "wrap",
+    20,
+    261.0
+   ]
+  ],
+  [
+   [
+    "line",
+    19,
+    20
+   ],
+   [
+    "wrap",
+    21,
+    261.0
+   ]
+  ],
+  [
+   [
+    "line",
+    19,
+    22
+   ],
+   [
+    "wrap",
+    21,
+    261.0
+   ]
+  ],
+  [
+   [
+    "line",
+    19,
+    22
+   ],
+   [
+    "wrap",
+    20,
+    261.0
+   ]
+  ]
+ ],
+ "extent": {
+  "x_min": 17.25,
+  "x_max": 279.75,
+  "y_min": 12.5,
+  "y_max": 35.0,
+  "head": 17.25,
+  "tail": 17.25
+ },
+ "punten": [
+  {
+   "x": 36.0,
+   "en": [
+    "halfway between holes 4 and 1",
+    true
+   ],
+   "nl": [
+    "halverwege gat 4 en gat 1",
+    true
+   ]
+  },
+  {
+   "x": 73.5,
+   "en": [
+    "halfway between holes 6 and 5",
+    true
+   ],
+   "nl": [
+    "halverwege gat 6 en gat 5",
+    true
+   ]
+  },
+  {
+   "x": 111.0,
+   "en": [
+    "halfway between holes 9 and 8",
+    true
+   ],
+   "nl": [
+    "halverwege gat 9 en gat 8",
+    true
+   ]
+  },
+  {
+   "x": 148.5,
+   "en": [
+    "halfway between holes 12 and 11",
+    true
+   ],
+   "nl": [
+    "halverwege gat 12 en gat 11",
+    true
+   ]
+  },
+  {
+   "x": 186.0,
+   "en": [
+    "halfway between holes 15 and 14",
+    true
+   ],
+   "nl": [
+    "halverwege gat 15 en gat 14",
+    true
+   ]
+  },
+  {
+   "x": 223.5,
+   "en": [
+    "halfway between holes 18 and 17",
+    true
+   ],
+   "nl": [
+    "halverwege gat 18 en gat 17",
+    true
+   ]
+  },
+  {
+   "x": 261.0,
+   "en": [
+    "halfway between holes 21 and 20",
+    true
+   ],
+   "nl": [
+    "halverwege gat 21 en gat 20",
+    true
+   ]
+  }
+ ],
+ "measured_points": []
+}

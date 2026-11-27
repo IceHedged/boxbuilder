@@ -1,0 +1,241 @@
+{
+ "name": "kraakteken-2",
+ "title": "Kraakteken",
+ "designer": "own design",
+ "status": "sewn",
+ "spine": 210,
+ "grid": 2.8571,
+ "block": 10,
+ "holes": {
+  "1": [
+   122.1429,
+   5.7143
+  ],
+  "2": [
+   110.7143,
+   11.4286
+  ],
+  "3": [
+   99.2857,
+   17.1429
+  ],
+  "4": [
+   110.7143,
+   17.1429
+  ],
+  "5": [
+   99.2857,
+   22.8571
+  ],
+  "6": [
+   87.8571,
+   28.5714
+  ],
+  "7": [
+   89.2857,
+   24.2857
+  ],
+  "8": [
+   92.1429,
+   30
+  ],
+  "9": [
+   102.1429,
+   25.7143
+  ],
+  "10": [
+   107.8571,
+   25.7143
+  ],
+  "11": [
+   113.5714,
+   20
+  ],
+  "12": [
+   113.5714,
+   14.2857
+  ],
+  "13": [
+   133.5714,
+   14.2857
+  ],
+  "14": [
+   96.4286,
+   20
+  ],
+  "15": [
+   96.4286,
+   14.2857
+  ],
+  "16": [
+   102.1429,
+   8.5714
+  ],
+  "17": [
+   107.8571,
+   8.5714
+  ],
+  "18": [
+   76.4286,
+   14.2857
+  ]
+ },
+ "lines": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   9,
+   5
+  ],
+  [
+   5,
+   14
+  ],
+  [
+   14,
+   15
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   16,
+   17
+  ],
+  [
+   17,
+   2
+  ],
+  [
+   2,
+   12
+  ],
+  [
+   12,
+   11
+  ],
+  [
+   11,
+   10
+  ],
+  [
+   10,
+   9
+  ],
+  [
+   15,
+   18
+  ],
+  [
+   12,
+   13
+  ]
+ ],
+ "knot": 1,
+ "tie": [
+  1,
+  2
+ ],
+ "wraps": [
+  {
+   "hole": 14,
+   "kind": "head"
+  },
+  {
+   "hole": 18,
+   "kind": "spine"
+  },
+  {
+   "hole": 18,
+   "kind": "head"
+  },
+  {
+   "hole": 11,
+   "kind": "tail"
+  },
+  {
+   "hole": 13,
+   "kind": "spine"
+  },
+  {
+   "hole": 13,
+   "kind": "tail"
+  }
+ ],
+ "modules": [
+  {
+   "name": "bolt and arrowhead",
+   "holes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "name": "circle and rails",
+   "holes": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ ],
+ "return_name": "back to the knot",
+ "notes": {
+  "scale": "Scaled to 4/7 of the draft: grid 2.86 mm, deepest hole 30 mm from the spine, closest holes 4.0 mm apart.",
+  "orientation": "Reads upright when the book is held with the spine on the left.",
+  "test": "Sewn (210 mm, hardcover): 5 mm block + 2 x 2 mm linen boards = 9.5 mm; 9 x spine cut, negligible left; holes drilled 2.5 mm, use 1.5-2 mm.",
+  "numbering": "Renumbered 13 Oct 2026 to the skill's sewing order (circle from hole 5). The sewn test used the earlier order: same holes, lines and wraps."
+ },
+ "links": [],
+ "wrap_first": [],
+ "studio": {
+  "grid": 2.8571,
+  "depth": 40.0,
+  "zoom": null,
+  "reference": null,
+  "drill": 1.5
+ },
+ "weave": [],
+ "hook_prev": true,
+ "tie_wrap": null
+}

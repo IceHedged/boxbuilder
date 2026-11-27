@@ -1,0 +1,88 @@
+{
+ "jsb_sha256": "062f2ab36d2272989fa6c969aa492e9410076b5b6287206c21f802a2fc036024",
+ "gemaakt": "2026-11-28 00:04",
+ "gevallen": {
+  "dom-tower_pattern": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "example-figure": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "lotus-blossom-reconstructed": {
+   "maten": [
+    210,
+    297
+   ],
+   "instance": false
+  },
+  "lotus": {
+   "maten": [
+    297,
+    210
+   ],
+   "instance": false
+  },
+  "marionette-reconstructed": {
+   "maten": [
+    297,
+    210
+   ],
+   "instance": false
+  },
+  "running-fret-210": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "stars-reconstructed": {
+   "maten": [
+    297,
+    210
+   ],
+   "instance": false
+  },
+  "tornado-210": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "tornado-spaced": {
+   "maten": [
+    210
+   ],
+   "instance": false
+  },
+  "woven-reconstructed": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "kraakteken-210": {
+   "maten": [
+    210
+   ],
+   "instance": true
+  },
+  "tortoise-99": {
+   "maten": [
+    99
+   ],
+   "instance": true
+  },
+  "lotus-148": {
+   "maten": [
+    148
+   ],
+   "instance": false
+  }
+ }
+}

@@ -1,0 +1,388 @@
+{
+ "bestand": {
+  "format": "stab-motif",
+  "format_version": 3,
+  "name": "tornado-funnel",
+  "title": "Tornado funnel",
+  "designer": "designer unknown, reconstructed from a photo (inspiration only)",
+  "status": "sewn",
+  "source": {
+   "kind": "pattern",
+   "file": "tornado-210-mm-editable_pattern.json",
+   "module": "funnel 1",
+   "date": "2026-10-18",
+   "notes": "same as the skill example tornado-spaced.json"
+  },
+  "grid": 5,
+  "motif": {
+   "holes": {
+    "1": [
+     -2.5,
+     25
+    ],
+    "2": [
+     7.5,
+     20
+    ],
+    "3": [
+     -12.5,
+     15
+    ],
+    "4": [
+     17.5,
+     10
+    ],
+    "5": [
+     2.5,
+     25
+    ],
+    "6": [
+     -7.5,
+     20
+    ],
+    "7": [
+     12.5,
+     15
+    ],
+    "8": [
+     -17.5,
+     10
+    ]
+   },
+   "lines": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 1,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 1,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 2,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 3,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 4,
+     "kind": "spine"
+    },
+    {
+     "hole": 4,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 4,
+     "kind": "tail",
+     "only": "last"
+    },
+    {
+     "hole": 8,
+     "kind": "spine"
+    },
+    {
+     "hole": 8,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 8,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 7,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 6,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 5,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 5,
+     "kind": "tail",
+     "only": "last"
+    }
+   ],
+   "wrap_first": [
+    1,
+    2,
+    3
+   ],
+   "tie_local": [
+    1,
+    5
+   ],
+   "entry": 1,
+   "exit": 5,
+   "point_name": "funnel point",
+   "weave": []
+  },
+  "generator": {
+   "role": "main",
+   "symmetry": "mirror_x",
+   "transforms": [],
+   "stem": {
+    "depth": 25,
+    "kind": "straight"
+   },
+   "scale": {
+    "min": 1.0,
+    "max": 1.5
+   },
+   "pitch": {
+    "min": 80,
+    "preferred": 80
+   },
+   "size": {
+    "width": 35.0,
+    "depth": 25
+   },
+   "tags": [
+    "geometric",
+    "twist"
+   ],
+   "complexity": 4,
+   "features": [
+    "angled",
+    "edge",
+    "twist"
+   ]
+  },
+  "notes": {
+   "reading": "Cut from the tornado instance (funnel 1). Laid out with tornado-zigzag halfway, pitch 80, 3 funnels on 210 it rebuilds the uploaded pattern exactly (holes, lines, wraps). Angled wraps meet at the funnel point (x = 0) and twist; first wrap held with the thumb."
+  }
+ },
+ "problems": [
+  "rule 1: holes off the 5 mm grid: [1, 2, 3, 4, 5, 6, 7, 8]",
+  "rule 7: 63 crossings without a hole have no weave entry"
+ ],
+ "notes": [],
+ "info": {
+  "report": "Checks for Tornado funnel, 210 mm spine:\n- sequence: passed (every line once on each cover, every wrap once, needle sides consistent, hooks and weave in order)\n- geometry: 24 holes, 23 lines, 34 wraps; tightest spacing 5.0 mm (holes 1–5); busiest hole 1 with 4 passes; holes 10.0–25.0 mm from the spine; 7.5 mm from the head, 7.5 mm from the tail\n- crossings without a hole: 63; over/under not specified (so lying on top) for e.g. [(1, 2, ''), (5, 6, ''), (1, 2, ''), (5, 25.0, 'w'), (2, 3, ''), (6, 7, ''), (2, 3, ''), (1, 25.0, 'w')]",
+  "size": {
+   "width": 35.0,
+   "depth": 25.0
+  },
+  "features": [
+   "angled",
+   "twist",
+   "edge"
+  ]
+ },
+ "tiny_pattern": {
+  "name": "tornado-funnel-test",
+  "title": "Tornado funnel",
+  "designer": "designer unknown, reconstructed from a photo (inspiration only)",
+  "status": "draft",
+  "grid": 5,
+  "block": 5,
+  "motifs": {
+   "m": {
+    "holes": {
+     "1": [
+      -2.5,
+      25
+     ],
+     "2": [
+      7.5,
+      20
+     ],
+     "3": [
+      -12.5,
+      15
+     ],
+     "4": [
+      17.5,
+      10
+     ],
+     "5": [
+      2.5,
+      25
+     ],
+     "6": [
+      -7.5,
+      20
+     ],
+     "7": [
+      12.5,
+      15
+     ],
+     "8": [
+      -17.5,
+      10
+     ]
+    },
+    "lines": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    "wraps": [
+     {
+      "hole": 1,
+      "kind": "head",
+      "only": "first"
+     },
+     {
+      "hole": 1,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 2,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 3,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 4,
+      "kind": "spine"
+     },
+     {
+      "hole": 4,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 4,
+      "kind": "tail",
+      "only": "last"
+     },
+     {
+      "hole": 8,
+      "kind": "spine"
+     },
+     {
+      "hole": 8,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 8,
+      "kind": "head",
+      "only": "first"
+     },
+     {
+      "hole": 7,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 6,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 5,
+      "kind": "angled",
+      "point": 0
+     },
+     {
+      "hole": 5,
+      "kind": "tail",
+      "only": "last"
+     }
+    ],
+    "wrap_first": [
+     1,
+     2,
+     3
+    ],
+    "tie_local": [
+     1,
+     5
+    ],
+    "entry": 1,
+    "exit": 5,
+    "point_name": "funnel point",
+    "weave": []
+   }
+  },
+  "notes": {
+   "reading": "Cut from the tornado instance (funnel 1). Laid out with tornado-zigzag halfway, pitch 80, 3 funnels on 210 it rebuilds the uploaded pattern exactly (holes, lines, wraps). Angled wraps meet at the funnel point (x = 0) and twist; first wrap held with the thumb."
+  },
+  "layout": {
+   "mode": "pitch",
+   "motif": "m",
+   "count": {
+    "210": 3
+   },
+   "pitch": 80
+  }
+ }
+}

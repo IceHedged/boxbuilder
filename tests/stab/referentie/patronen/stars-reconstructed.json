@@ -1,0 +1,185 @@
+{
+ "name": "stars-reconstructed",
+ "title": "Stars",
+ "designer": "after Becca Hirsbrunner (2012), regularised reconstruction",
+ "copyright": "© 2012 Becca Hirsbrunner",
+ "status": "draft",
+ "grid": 1.25,
+ "block": 5,
+ "motifs": {
+  "star": {
+   "holes": {
+    "1": [
+     12.5,
+     35
+    ],
+    "2": [
+     -12.5,
+     35
+    ],
+    "3": [
+     18.75,
+     12.5
+    ]
+   },
+   "lines": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     {
+      "prev": 3
+     },
+     1
+    ],
+    [
+     {
+      "prev": 3
+     },
+     3
+    ]
+   ],
+   "wraps": [
+    {
+     "hole": 2,
+     "kind": "head",
+     "only": "first"
+    },
+    {
+     "hole": 2,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 1,
+     "kind": "angled",
+     "point": 0
+    },
+    {
+     "hole": 3,
+     "kind": "spine"
+    },
+    {
+     "hole": 1,
+     "kind": "tail",
+     "only": "last"
+    },
+    {
+     "hole": 3,
+     "kind": "tail",
+     "only": "last"
+    }
+   ],
+   "lead": {
+    "holes": {
+     "3": [
+      -18.75,
+      12.5
+     ]
+    },
+    "wraps": [
+     {
+      "hole": 3,
+      "kind": "head"
+     },
+     {
+      "hole": 3,
+      "kind": "spine"
+     }
+    ]
+   },
+   "weave": [
+    {
+     "over": [
+      2,
+      3
+     ],
+     "under": [
+      {
+       "prev": 3
+      },
+      1
+     ]
+    },
+    {
+     "over": [
+      {
+       "prev": 3
+      },
+      1
+     ],
+     "under": {
+      "wrap": [
+       2,
+       0
+      ]
+     }
+    },
+    {
+     "over": {
+      "wrap": [
+       1,
+       0
+      ]
+     },
+     "under": [
+      2,
+      3
+     ]
+    },
+    {
+     "over": {
+      "wrap": [
+       2,
+       0
+      ]
+     },
+     "under": [
+      {
+       "prev": 3
+      },
+      3
+     ]
+    },
+    {
+     "over": [
+      {
+       "prev": 3
+      },
+      3
+     ],
+     "under": {
+      "wrap": [
+       1,
+       0
+      ]
+     }
+    }
+   ],
+   "entry": 2,
+   "exit": 1,
+   "tie_local": [
+    1,
+    2
+   ],
+   "point_name": "star point"
+  }
+ },
+ "layout": {
+  "mode": "pitch",
+  "motif": "star",
+  "pitch": 37.5,
+  "count": {
+   "297": 7,
+   "210": 5
+  }
+ },
+ "notes": {
+  "reading": "Neighbouring stars share their bottom holes: the diagonal and the bottom rail reach back to the previous copy ({\"prev\": 3}); the first star gets a lead hole for the head-end bottom hole."
+ }
+}

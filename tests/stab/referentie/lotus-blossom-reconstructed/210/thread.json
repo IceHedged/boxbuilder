@@ -1,0 +1,173 @@
+{
+ "standaard": {
+  "block_mm": 5,
+  "thickness_mm": 5,
+  "assumed": true,
+  "cover_cm": 171.2,
+  "covers_cm": 171.2,
+  "passes": 172,
+  "passes_cm": 86.0,
+  "wraps_cm": 39.3,
+  "hooks": 4,
+  "hooks_cm": 8.0,
+  "binding_cm": 304.5,
+  "raw_cm": 304.5,
+  "slack_cm": 15.2,
+  "tails_cm": 16.0,
+  "rounding_cm": 4.3,
+  "cut_cm": 340,
+  "x_spine": 16.2,
+  "params": {
+   "D_HOLE": 3.0,
+   "SLACK": 0.05,
+   "HOOK_CM": 2.0,
+   "START_TAIL": 6.0,
+   "END_TAIL": 10.0,
+   "ROUND_CM": 5
+  },
+  "hidden_knot": false,
+  "alts": {
+   "3": 295,
+   "5": 340,
+   "8": 400
+  }
+ },
+ "breakdown": "binding 304 cm (cover 171, 172 passes 86, wraps 39, hooks 8) + slack 15 + tails 16 + rounding 4 = cut 340 cm",
+ "table": {
+  "3": 295,
+  "5": 340,
+  "8": 400
+ },
+ "dikte_3": {
+  "block_mm": 3,
+  "thickness_mm": 3,
+  "assumed": false,
+  "cover_cm": 171.2,
+  "covers_cm": 171.2,
+  "passes": 172,
+  "passes_cm": 51.6,
+  "wraps_cm": 34.9,
+  "hooks": 4,
+  "hooks_cm": 8.0,
+  "binding_cm": 265.7,
+  "raw_cm": 265.7,
+  "slack_cm": 13.3,
+  "tails_cm": 16.0,
+  "rounding_cm": 0.0,
+  "cut_cm": 295,
+  "x_spine": 14.0,
+  "params": {
+   "D_HOLE": 3.0,
+   "SLACK": 0.05,
+   "HOOK_CM": 2.0,
+   "START_TAIL": 6.0,
+   "END_TAIL": 10.0,
+   "ROUND_CM": 5
+  },
+  "hidden_knot": false,
+  "alts": {
+   "3": 295,
+   "5": 340,
+   "8": 400
+  }
+ },
+ "dikte_5": {
+  "block_mm": 5,
+  "thickness_mm": 5,
+  "assumed": false,
+  "cover_cm": 171.2,
+  "covers_cm": 171.2,
+  "passes": 172,
+  "passes_cm": 86.0,
+  "wraps_cm": 39.3,
+  "hooks": 4,
+  "hooks_cm": 8.0,
+  "binding_cm": 304.5,
+  "raw_cm": 304.5,
+  "slack_cm": 15.2,
+  "tails_cm": 16.0,
+  "rounding_cm": 4.3,
+  "cut_cm": 340,
+  "x_spine": 16.2,
+  "params": {
+   "D_HOLE": 3.0,
+   "SLACK": 0.05,
+   "HOOK_CM": 2.0,
+   "START_TAIL": 6.0,
+   "END_TAIL": 10.0,
+   "ROUND_CM": 5
+  },
+  "hidden_knot": false,
+  "alts": {
+   "3": 295,
+   "5": 340,
+   "8": 400
+  }
+ },
+ "dikte_8": {
+  "block_mm": 8,
+  "thickness_mm": 8,
+  "assumed": false,
+  "cover_cm": 171.2,
+  "covers_cm": 171.2,
+  "passes": 172,
+  "passes_cm": 137.6,
+  "wraps_cm": 45.9,
+  "hooks": 4,
+  "hooks_cm": 8.0,
+  "binding_cm": 362.7,
+  "raw_cm": 362.7,
+  "slack_cm": 18.1,
+  "tails_cm": 16.0,
+  "rounding_cm": 3.2,
+  "cut_cm": 400,
+  "x_spine": 19.0,
+  "params": {
+   "D_HOLE": 3.0,
+   "SLACK": 0.05,
+   "HOOK_CM": 2.0,
+   "START_TAIL": 6.0,
+   "END_TAIL": 10.0,
+   "ROUND_CM": 5
+  },
+  "hidden_knot": false,
+  "alts": {
+   "3": 295,
+   "5": 340,
+   "8": 400
+  }
+ },
+ "marges": {
+  "block_mm": 5,
+  "thickness_mm": 5,
+  "assumed": false,
+  "cover_cm": 171.2,
+  "covers_cm": 171.2,
+  "passes": 172,
+  "passes_cm": 86.0,
+  "wraps_cm": 39.3,
+  "hooks": 4,
+  "hooks_cm": 8.0,
+  "binding_cm": 304.5,
+  "raw_cm": 304.5,
+  "slack_cm": 30.4,
+  "tails_cm": 20.0,
+  "rounding_cm": 0.1,
+  "cut_cm": 355,
+  "x_spine": 16.9,
+  "params": {
+   "D_HOLE": 3.0,
+   "SLACK": 0.1,
+   "HOOK_CM": 2.0,
+   "START_TAIL": 8.0,
+   "END_TAIL": 12.0,
+   "ROUND_CM": 5
+  },
+  "hidden_knot": false,
+  "alts": {
+   "3": 315,
+   "5": 355,
+   "8": 420
+  }
+ }
+}

@@ -1,0 +1,408 @@
+{
+ "maat": 210,
+ "keuzes": [
+  "module",
+  [
+   [
+    "outline",
+    [
+     "outline"
+    ]
+   ],
+   [
+    "cross",
+    [
+     "cross"
+    ]
+   ],
+   [
+    "gate",
+    [
+     "gate"
+    ]
+   ],
+   [
+    "base",
+    [
+     "base"
+    ]
+   ],
+   [
+    "clock",
+    [
+     "clock"
+    ]
+   ],
+   [
+    "lantern",
+    [
+     "lantern"
+    ]
+   ]
+  ]
+ ],
+ "uitkomsten": {
+  "module:outline": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  },
+  "module:cross": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "dom-tower-cross",
+    "title": "Cross",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "dom-tower_pattern.json",
+     "module": "cross",
+     "date": "2026-11-28"
+    },
+    "grid": 0.5,
+    "motif": {
+     "holes": {
+      "1": [
+       7.5,
+       22.5
+      ],
+      "2": [
+       -2.5,
+       22.5
+      ],
+      "3": [
+       -7.5,
+       22.5
+      ],
+      "4": [
+       -2.5,
+       18
+      ],
+      "5": [
+       -2.5,
+       27
+      ]
+     },
+     "lines": [
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 3,
+       "kind": "head",
+       "only": "first"
+      }
+     ],
+     "entry": 1,
+     "exit": 1,
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "none",
+     "transforms": [],
+     "stem": {
+      "depth": 22.5,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": null,
+      "preferred": null
+     },
+     "tags": [],
+     "complexity": 1,
+     "size": {
+      "width": 15.0,
+      "depth": 27.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module cross of dom-tower. Boundary lines 14–13, 14–19 were not cut – needs rails or prev, edit by hand.",
+     "complexity": "complexity 1 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 4: no spine, angled or bridge wrap: the motif does not hold the block",
+    "rule 1: holes 4.5 mm apart at scale.min 1.00 (at least 5 mm)"
+   ],
+   "notes": [],
+   "not_cut": [
+    [
+     14,
+     13
+    ],
+    [
+     14,
+     19
+    ]
+   ],
+   "messages": [
+    "no stem line found: entry and exit set to the first hole; set them by hand",
+    "2 boundary lines not cut – needs rails or prev, edit by hand",
+    "the module does not repeat: give the pitch"
+   ],
+   "x0": 12.5,
+   "pitch": null
+  },
+  "module:gate": {
+   "motif_file": {
+    "format": "stab-motif",
+    "format_version": 3,
+    "name": "dom-tower-gate",
+    "title": "Gate",
+    "designer": "own design",
+    "status": "draft",
+    "source": {
+     "kind": "pattern",
+     "file": "dom-tower_pattern.json",
+     "module": "gate",
+     "date": "2026-11-28"
+    },
+    "grid": 1.25,
+    "motif": {
+     "holes": {
+      "1": [
+       -83.75,
+       31.25
+      ],
+      "2": [
+       -75,
+       31.25
+      ],
+      "3": [
+       -38.75,
+       31.25
+      ],
+      "4": [
+       -38.75,
+       35
+      ],
+      "5": [
+       -35,
+       35
+      ],
+      "6": [
+       8.75,
+       35
+      ],
+      "7": [
+       8.75,
+       40
+      ],
+      "8": [
+       12.5,
+       40
+      ],
+      "9": [
+       48.75,
+       40
+      ],
+      "10": [
+       83.75,
+       40
+      ],
+      "11": [
+       83.75,
+       26.25
+      ],
+      "12": [
+       66.25,
+       26.25
+      ],
+      "13": [
+       60,
+       22.5
+      ],
+      "14": [
+       66.25,
+       18.75
+      ],
+      "15": [
+       83.75,
+       18.75
+      ]
+     },
+     "lines": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       15,
+       14
+      ],
+      [
+       14,
+       13
+      ],
+      [
+       13,
+       12
+      ],
+      [
+       12,
+       11
+      ],
+      [
+       11,
+       10
+      ]
+     ],
+     "wraps": [
+      {
+       "hole": 10,
+       "kind": "tail",
+       "only": "last"
+      }
+     ],
+     "entry": 1,
+     "exit": 1,
+     "weave": []
+    },
+    "generator": {
+     "role": "main",
+     "symmetry": "none",
+     "transforms": [],
+     "stem": {
+      "depth": 31.25,
+      "kind": "straight"
+     },
+     "scale": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "pitch": {
+      "min": null,
+      "preferred": null
+     },
+     "tags": [],
+     "complexity": 4,
+     "size": {
+      "width": 167.5,
+      "depth": 40.0
+     },
+     "features": [
+      "edge"
+     ]
+    },
+    "notes": {
+     "reading": "Cut from module gate of dom-tower. Boundary lines 14–19, 13–19, 71–20, 68–21, 6–23, 53–24, 3–26, 34–27, 1–33 were not cut – needs rails or prev, edit by hand.",
+     "complexity": "complexity 4 is a guess (holes / 4)"
+    }
+   },
+   "problems": [
+    "rule 4: no spine, angled or bridge wrap: the motif does not hold the block",
+    "rule 1: holes 3.8 mm apart at scale.min 1.00 (at least 5 mm)"
+   ],
+   "notes": [],
+   "not_cut": [
+    [
+     14,
+     19
+    ],
+    [
+     13,
+     19
+    ],
+    [
+     71,
+     20
+    ],
+    [
+     68,
+     21
+    ],
+    [
+     6,
+     23
+    ],
+    [
+     53,
+     24
+    ],
+    [
+     3,
+     26
+    ],
+    [
+     34,
+     27
+    ],
+    [
+     1,
+     33
+    ]
+   ],
+   "messages": [
+    "no stem line found: entry and exit set to the first hole; set them by hand",
+    "9 boundary lines not cut – needs rails or prev, edit by hand",
+    "the module does not repeat: give the pitch"
+   ],
+   "x0": 118.75,
+   "pitch": null
+  },
+  "module:base": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  },
+  "module:clock": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  },
+  "module:lantern": {
+   "fout": "ValueError: the motif's coordinates fit none of the grids 5, 2.5, 1.25, 1, 0.5 mm"
+  }
+ }
+}
