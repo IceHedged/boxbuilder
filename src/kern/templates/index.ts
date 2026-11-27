@@ -110,7 +110,35 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
-  return metExemplaren({ ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) });
+  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) }));
+}
+
+/** Heeft kast.buiten een andere rol dan linnen (sierpapier)? */
+function kastInSierpapier(o: Ontwerp): boolean {
+  const keuze = (o.bekleding ?? []).find((b) => b.vlakken === "kast.buiten");
+  const soort = keuze?.papier ? o.papiersoorten?.find((p) => p.id === keuze.papier)?.soort : undefined;
+  return soort !== undefined && soort !== "linnen";
+}
+
+/**
+ * N34, F10 (plan 0.6.1): linnen blijft linnen. Met sierpapier op de kast horen de linnen stroken (buiten onder het
+ * papier en de binnenscharnieren) niet bij kast.buiten, maar bij een eigen vlak "kast.scharnieren" met de rol Linnen:
+ * ze staan op de pagina Linnen, niet bij het sierpapier.
+ */
+function linnenApart(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
+  const kast = r.bekleding.find((v) => v.id === "kast.buiten");
+  if (!kast || !kastInSierpapier(o)) return r;
+  const stroken = (r.linnenScharnieren ?? []).filter((s) => s.vlak === "kast.buiten" && (s.zijde === "binnen" || s.onderPapier));
+  if (stroken.length === 0) return r;
+  const scharnieren = vlak("kast.scharnieren", "kast", "binnenlinnen", { Lo: kast.maat.Lo, Wo: 0, Ho: 0 }, [], "kastBekleden", {
+    zichtbaar: "open",
+    extra: { stroken: stroken.map((s) => ({ code: s.id.replace(/\.(binnen|buiten)$/, ""), breedte: s.breedte, lengte: s.lengte, aantal: 1 })) },
+  });
+  return {
+    ...r,
+    bekleding: r.bekleding.flatMap((v) => (v === kast ? [{ ...v, extra: { ...v.extra, scharnieren: { lengte: 0, aantal: 0 } } }, scharnieren] : [v])),
+    linnenScharnieren: (r.linnenScharnieren ?? []).map((s) => (stroken.includes(s) ? { ...s, vlak: "kast.scharnieren" } : s)),
+  };
 }
 
 /**
@@ -118,9 +146,7 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
  * van de kast een losse linnen strook (g + 2 × 15, lengte = plaatlengte) die vóór het sierpapier gelijmd wordt.
  */
 function onderSierpapier(o: Ontwerp, lijst: LinnenScharnier[]): LinnenScharnier[] {
-  const keuze = (o.bekleding ?? []).find((b) => b.vlakken === "kast.buiten");
-  const soort = keuze?.papier ? o.papiersoorten?.find((p) => p.id === keuze.papier)?.soort : undefined;
-  if (!soort || soort === "linnen") return lijst;
+  if (!kastInSierpapier(o)) return lijst;
   return lijst.map((s) => (s.vlak === "kast.buiten" && s.zijde === "buiten" ? { ...s, apart: true, onderPapier: true } : s));
 }
 

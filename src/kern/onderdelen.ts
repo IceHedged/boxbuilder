@@ -452,13 +452,34 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
       const hoek = [basisHoek, basisHoek + Math.PI]
         .map((h) => ({ h, d: punt3(matRichting(draaiMat([0, 0, 0], a, h), uK), uP) }))
         .sort((x, y) => x.d - y.d)[0]!.h;
-      uit.set(kind, matMaal(uit.get(ouder)!, draaiMat(q, a, hoek)));
+      let M = matMaal(uit.get(ouder)!, draaiMat(q, a, hoek));
+      // F9, 6.3 (plan 0.6.1): exact neerleggen: de buitenkant in het vlak van de basis (op het linnen) en de spleet van
+      // het linnen (strook − 2 × 15; bij een vaste hoek t) tot de buurplaat, aan de andere kant van de as
+      const pb = transformeer(P, uit.get(ouder)!);
+      const kb = transformeer(K, M);
+      const nAs = dikteAs(basis);
+      const asWereld = matRichting(uit.get(ouder)!, a).map(Math.abs);
+      const langs = asWereld.indexOf(Math.max(...asWereld));
+      const rijAs = [0, 1, 2].find((i) => i !== nAs && i !== langs)!;
+      const spleet = Math.max(0, s.breedte - 2 * 15);
+      const kant = (kb.min[rijAs]! + kb.max[rijAs]!) / 2 >= (pb.min[rijAs]! + pb.max[rijAs]!) / 2 ? 1 : -1;
+      const d: Vec3 = [0, 0, 0];
+      d[rijAs] = kant > 0 ? pb.max[rijAs]! + spleet - kb.min[rijAs]! : pb.min[rijAs]! - spleet - kb.max[rijAs]!;
+      d[nAs] = pb.min[nAs]! - kb.min[nAs]!;
+      M = matMaal(schuifMat(d), M);
+      uit.set(kind, M);
       rij.push(kind);
     }
   }
   // platen zonder buitenscharnier blijven staan
   for (const b of platen) if (!uit.has(b.id)) uit.set(b.id, EENHEID);
   return uit;
+}
+
+/** De dunste as van een ongedraaide plaat. */
+function dikteAs(b: Blok3D): 0 | 1 | 2 {
+  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
 }
 
 /** De normaal van een ongedraaide plaat: zijn dunste as. */

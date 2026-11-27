@@ -1,8 +1,9 @@
 // Plan 0.6.1, W6: correcties per template (hoofdstuk 6), testgevallen letterlijk.
 import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/kern/bekleding/papier";
-import { alleVlakken, toewijzing } from "../src/kern/bekleding/toewijzing";
-import { handleidingStappen } from "../src/kern/handleiding";
+import { alleVlakken, toewijzing, vulBekleding } from "../src/kern/bekleding/toewijzing";
+import { eigenBlokken, onderdelenVan } from "../src/kern/onderdelen";
+import { dekking, handleidingStappen, volgordeFouten } from "../src/kern/handleiding";
 import type { Ontwerp } from "../src/kern/ontwerp";
 import { effectieveStuklijst } from "../src/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";

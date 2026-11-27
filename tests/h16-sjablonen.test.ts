@@ -5,7 +5,8 @@ import type { Ontwerp } from "../src/kern/ontwerp";
 import { nieuwOntwerpVan } from "../src/kern/templates";
 
 const papierVan = (o: Ontwerp, vlak: string) => o.papiersoorten!.find((p) => p.id === laagVoor(o, vlak)?.papier);
-const gebruikt = (o: Ontwerp) => new Set(alleVlakken(o).map((v) => laagVoor(o, v.id)?.papier).filter(Boolean));
+// N34 (plan 0.6.1): de linnen stroken van een kast in sierpapier (kast.scharnieren) blijven linnen; die tellen hier niet
+const gebruikt = (o: Ontwerp) => new Set(alleVlakken(o).filter((v) => v.id !== "kast.scharnieren").map((v) => laagVoor(o, v.id)?.papier).filter(Boolean));
 
 describe("H16.4, punt 3: sjablonen", () => {
   it("\"Deksel / bak / binnen\" op O3: deksel buiten = papier 1, bak buiten = papier 2, binnenkant = papier 3", () => {

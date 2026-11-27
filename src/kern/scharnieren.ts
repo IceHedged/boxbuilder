@@ -79,7 +79,8 @@ function geometrischeAs(a: Blok3D, b: Blok3D): { punt: Vec3; richting: Vec3 } {
 
 /** Het scharnier van de beweging dat bij een paar platen hoort: het kind (dat zijn ouder heeft in het andere). */
 function draaiVan(beweging: Scharnier[], a: string, b: string): Scharnier | undefined {
-  const bij = beweging.filter((s) => s.blokken.includes(a) || s.blokken.includes(b));
+  // F9 (plan 0.6.1): een beweging die beide platen meeneemt (het L-deksel K3 + K4 van het kabinet) is niet hun scharnier
+  const bij = beweging.filter((s) => s.blokken.includes(a) !== s.blokken.includes(b));
   if (bij.length === 1) return bij[0];
   if (bij.length === 2) {
     const [x, y] = bij as [Scharnier, Scharnier];

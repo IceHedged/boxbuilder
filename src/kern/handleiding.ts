@@ -137,6 +137,7 @@ interface Eigenschappen {
 function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigenschappen): string {
   if (v.type === "kast-buiten") return "tstap.kastBekleden.uitleg";
   if (v.type === "kast-binnen" && o.soort === "kast") return "tstap.kastBinnen.uitleg";
+  if (v.id === "kast.scharnieren") return "huitleg.binnenScharnier";
   if (v.type === "binnenlinnen") return "tstap.binnenlinnen.uitleg";
   // TX3: een linnen strook binnen een onderdeel (D7: de klep) is een scharnier, geen buitenkant
   if (fase === 4 || v.id === "scharnier") return "huitleg.linnenStrook";
@@ -343,7 +344,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     }
     if (f === 4) {
       for (const v of vanFase(4)) {
-        const hier = eigen.filter((s) => s.vlak === v.id).map((s) => s.id);
+        // N34: de buitenstroken van "kast.scharnieren" zijn al gelijmd (fase 2, onder het papier)
+        const hier = eigen.filter((s) => s.vlak === v.id && (s.zijde === "binnen" || !s.onderPapier)).map((s) => s.id);
         stap(x, 4, { id: `${x.id}.binnenlinnen:${v.id}`, soort: "bekleed", kop: { sleutel: "hkop.binnenlinnen", sleutels: naam(x) }, uitleg: { sleutel: bekleedUitleg(x, v, 4, eig) }, bouw: [], codes, vlak: v.id, scharnieren: hier, nieuw: strokenVan(hier) });
       }
       const gedaan = new Set(uit.flatMap((s) => s.scharnieren));

@@ -89,6 +89,11 @@ export function laagVoor(ontwerp: Ontwerp, vlakId: string): Bekledingslaag | und
   for (let i = lagen.length - 1; i >= 0; i--) if (vlakIdsVan(lagen[i]!.vlakken).includes(vlakId)) return lagen[i];
   // SC1 (plan 0.6.1): de schotten per gastheer (schotten.romp …) volgen "schotten" zolang ze geen eigen papier hebben
   if (/^schotten\./.test(vlakId)) return laagVoor(ontwerp, "schotten");
+  // N34: de linnen stroken van een kast in sierpapier zijn linnen, ook zonder eigen keuze
+  if (vlakId === "kast.scharnieren") {
+    const linnen = ontwerp.papiersoorten?.find((p) => p.soort === "linnen");
+    if (linnen) return { vlakken: vlakId, methode: "automatisch", papier: linnen.id };
+  }
   return undefined;
 }
 
@@ -107,7 +112,7 @@ function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
   // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
   // CH4 (plan 0.5, 8.5): ook het binnenlinnen op de dunne platen van een chitsu
-  if (v.id === "kast.buiten" || v.id === "scharnier" || v.id === "binnenlinnen") return "linnen";
+  if (v.id === "kast.buiten" || v.id === "scharnier" || v.id === "binnenlinnen" || v.id === "kast.scharnieren") return "linnen";
   if (v.id === "kast.binnen") return "binnen";
   if (/^lade\d*\.(front|buiten)$/.test(v.id)) return "sier";
   if (/^lade\d*\.binnen$/.test(v.id)) return "binnen";

@@ -127,7 +127,8 @@ export function penseelVoorToets(ontwerp: Ontwerp, toets: string): string | unde
 
 /** PS6: scharnieren zijn altijd linnen (F3); het penseel verandert ze niet. */
 export function isScharnierVlak(vlakId: string): boolean {
-  return vlakId === "scharnier" || vlakId === "binnenlinnen" || vlakId.startsWith("scharnier.");
+  // N34: ook de linnen stroken van een kast in sierpapier
+  return vlakId === "scharnier" || vlakId === "binnenlinnen" || vlakId === "kast.scharnieren" || vlakId.startsWith("scharnier.");
 }
 
 /** PS4, PS5: het penseel op één vlak (3D, lijst of uitslag). Gum = niet bekleden; een scharnier blijft linnen. */
