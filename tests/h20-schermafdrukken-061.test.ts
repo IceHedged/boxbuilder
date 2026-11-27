@@ -13,8 +13,8 @@ const indeling = (rijen: number, vakken: number) => ({
 });
 
 /** Schrijf de pagina's waarvan de titel past bij `patroon` als `<naam>-<n>.svg`. */
-function pagina(naam: string, o: Ontwerp, patroon: RegExp): void {
-  const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
+function pagina(naam: string, o: Ontwerp, patroon: RegExp, aftekening = false): void {
+  const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening, print: false });
   h.paginas.filter((p) => patroon.test(p.titel)).forEach((p, i) => writeFileSync(`${MAP}/${naam}-${i + 1}.svg`, p.svg));
 }
 
@@ -32,5 +32,12 @@ describe.skipIf(!process.env.SCHERMAFDRUK)("0.6.1: pagina's voor de schermafdruk
     const v = nieuwOntwerpVan("veelhoek", "nl", undefined, "Veelhoekbak");
     for (const [k, w] of Object.entries({ W: 100, Hi: 100, bovenkant: 2 })) v.parameters[k] = { waarde: w, bron: "gebruiker", status: "vastgezet" };
     pagina("w6-veelhoekbak-kraag-vouwreeks", vulBekleding(v), /Kraag maken en bekleden/);
+  });
+
+  it("W7: ladekast grijsbord (snijoverzicht en een vel met gedeelde sneden)", () => {
+    mkdirSync(MAP, { recursive: true });
+    const o = vulBekleding({ ...nieuwOntwerpVan("o5", "nl", undefined, "Ladekast"), segmenten: { lade1: indeling(2, 2), lade2: indeling(2, 2), lade3: indeling(2, 2) } });
+    pagina("w7-ladekast-snijoverzicht", o, /^Snijoverzicht/);
+    pagina("w7-ladekast-grijsbord-vel", o, /^Grijsbord – vel 1[23] van/, true);
   });
 });

@@ -956,5 +956,11 @@
   "grijsbord.kort": "langs de korte zijde",
   "grijsbord.voorraad": "Op voorraad",
   "grijsbord.weg": "Weg",
-  "grijsbord.standaard": "Standaard (A5, A4)"
+  "grijsbord.standaard": "Standaard (A5, A4)",
+  "snijoverzicht.velrand": "Snijd eerst een rand van {r} mm recht.",
+  "afteken.rest": "Rest (bruikbaar) {b} × {h}",
+  "grijsbord.formaat": "Formaat",
+  "grijsbord.formaatStandaard": "A5 (A4 als nodig)",
+  "grijsbord.formaatA4": "A4",
+  "grijsbord.velrand": "Velrand bijsnijden"
 }

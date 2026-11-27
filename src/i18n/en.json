@@ -956,5 +956,11 @@
   "grijsbord.kort": "along the short side",
   "grijsbord.voorraad": "In stock",
   "grijsbord.weg": "Remove",
-  "grijsbord.standaard": "Default (A5, A4)"
+  "grijsbord.standaard": "Default (A5, A4)",
+  "snijoverzicht.velrand": "First trim an edge of {r} mm straight.",
+  "afteken.rest": "Offcut (usable) {b} × {h}",
+  "grijsbord.formaat": "Size",
+  "grijsbord.formaatStandaard": "A5 (A4 if needed)",
+  "grijsbord.formaatA4": "A4",
+  "grijsbord.velrand": "Trim sheet edge"
 }

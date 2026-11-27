@@ -86,9 +86,13 @@ const ontwerpSchema = z.object({
   // H24, GB2: de gekozen formaten grijsbord
   grijsbord: z
     .object({
-      formaten: z.array(
-        z.object({ naam: z.string(), breedte: z.number().positive(), hoogte: z.number().positive(), looprichting: z.enum(["lang", "kort"]).optional(), voorraad: z.number().int().nonnegative().optional() }),
-      ),
+      formaten: z
+        .array(
+          z.object({ naam: z.string(), breedte: z.number().positive(), hoogte: z.number().positive(), looprichting: z.enum(["lang", "kort"]).optional(), voorraad: z.number().int().nonnegative().optional() }),
+        )
+        .optional(),
+      formaat: z.string().optional(),
+      velrand: z.number().nonnegative().optional(),
     })
     .optional(),
   bekleding: z

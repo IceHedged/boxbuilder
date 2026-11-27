@@ -376,12 +376,33 @@ export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonl
   return { vellen: uit, meldingen };
 }
 
+/** H24, GB2, GB8, GB13: wat het ontwerp over het grijsbord bewaart. */
+export interface GrijsbordOntwerp {
+  formaten?: Grijsbordformaat[];
+  /** GB13: "standaard" (A5, A4 als nodig), "A4" of de naam van een eigen formaat. */
+  formaat?: string;
+  /** GB8: velrand die eerst recht gesneden wordt (0, 2 of 5). */
+  velrand?: number;
+}
+
+/** GB13 (plan 0.6.1): de formaten en de instelling voor de indeling, uit het ontwerp. Met A4 gekozen: alles op A4. */
+export function grijsbordKeuze(g?: GrijsbordOntwerp): { formaten: Grijsbordformaat[]; instelling: GrijsbordInstelling } {
+  const lijst = g?.formaten?.length ? g.formaten : [...STANDAARD_FORMATEN];
+  const keuze = g?.formaat;
+  let formaten = lijst;
+  if (keuze && keuze !== "standaard") {
+    const eigen = lijst.filter((f) => f.naam === keuze);
+    formaten = eigen.length ? eigen : keuze === "A4" ? [STANDAARD_FORMATEN[1]!] : lijst;
+  }
+  return { formaten, instelling: { velrand: g?.velrand ?? 0 } };
+}
+
 /** H14, E6, E7, H24: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */
-export function grijsbordPerDikte(s: Stuklijst, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN): { dikte: number; vellen: Grijsbordvel[]; aftekeningen: Aftekening[]; meldingen: GrijsbordIndeling["meldingen"] }[] {
+export function grijsbordPerDikte(s: Stuklijst, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): { dikte: number; vellen: Grijsbordvel[]; aftekeningen: Aftekening[]; meldingen: GrijsbordIndeling["meldingen"] }[] {
   const delen = teSnijden(s);
   const dikten = [...new Set(delen.map((d) => d.dikte))].sort((a, b) => a - b);
   return dikten.map((dikte) => {
-    const g = grijsbordVellen(delen.filter((d) => d.dikte === dikte), formaten);
+    const g = grijsbordVellen(delen.filter((d) => d.dikte === dikte), formaten, instelling);
     return { dikte, vellen: g.vellen, aftekeningen: g.vellen.map((v) => v.aftekening), meldingen: g.meldingen };
   });
 }

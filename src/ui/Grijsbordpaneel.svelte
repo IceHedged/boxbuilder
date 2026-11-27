@@ -4,7 +4,7 @@
   // eigen formaten (localStorage) als begin voor een volgend ontwerp. Daaronder de indeling: aantal vellen per formaat.
   import { getal, vul } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
-  import { grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
+  import { grijsbordKeuze, grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
   import type { Stuklijst } from "../kern/stuklijst";
   import { staat } from "./staat.svelte";
 
@@ -22,7 +22,12 @@
   }
 
   const formaten = $derived<Grijsbordformaat[]>(staat.ontwerp.grijsbord?.formaten?.length ? staat.ontwerp.grijsbord.formaten : [...STANDAARD_FORMATEN]);
-  const indeling = $derived(grijsbordPerDikte(stuklijst, formaten));
+  // GB8, GB13 (plan 0.6.1): formaat (A5 met A4 als nodig, A4 of een eigen formaat) en velrand
+  const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord));
+  const indeling = $derived(grijsbordPerDikte(stuklijst, keuze.formaten, keuze.instelling));
+  function zetKeuze(veld: "formaat" | "velrand", waarde: string | number): void {
+    staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), [veld]: waarde } };
+  }
   const telling = $derived(
     indeling.map((x) => {
       const tel = new Map<string, number>();
@@ -32,7 +37,7 @@
   );
 
   function zet(lijst: Grijsbordformaat[]): void {
-    staat.ontwerp = { ...staat.ontwerp, grijsbord: { formaten: lijst } };
+    staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), formaten: lijst } };
     try {
       localStorage.setItem(SLEUTEL, JSON.stringify(lijst));
     } catch {
@@ -58,6 +63,18 @@
 <section class="grijsbord" data-testid="grijsbord">
   <h3>{t("grijsbord.kop")}</h3>
   <p class="uitleg">{t("grijsbord.uitleg")}</p>
+  <label>{t("grijsbord.formaat")}
+    <select data-testid="grijsbord-formaat" value={staat.ontwerp.grijsbord?.formaat ?? "standaard"} onchange={(e) => zetKeuze("formaat", e.currentTarget.value)}>
+      <option value="standaard">{t("grijsbord.formaatStandaard")}</option>
+      <option value="A4">{t("grijsbord.formaatA4")}</option>
+      {#each formaten.filter((f) => f.naam !== "A5" && f.naam !== "A4") as f (f.naam)}<option value={f.naam}>{f.naam}</option>{/each}
+    </select>
+  </label>
+  <label>{t("grijsbord.velrand")}
+    <select data-testid="grijsbord-velrand" value={String(staat.ontwerp.grijsbord?.velrand ?? 0)} onchange={(e) => zetKeuze("velrand", Number(e.currentTarget.value))}>
+      {#each [0, 2, 5] as r (r)}<option value={String(r)}>{r} mm</option>{/each}
+    </select>
+  </label>
   <ul>
     {#each formaten as f, i (i)}
       <li data-formaat={f.naam}>

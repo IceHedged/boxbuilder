@@ -207,7 +207,13 @@ export interface Ontwerp {
   /** N35 (plan 0.6.1): bakkentoren: "Bekleed alle bakken" uit = elke bak eigen vlakken (bak1.buiten …). */
   bakkenApart?: boolean;
   /** H24, GB2 (vanaf 0.6): de gekozen formaten grijsbord; ontbreekt = A5 en A4. */
-  grijsbord?: { formaten: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[] };
+  grijsbord?: {
+    formaten?: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[];
+    /** GB13 (plan 0.6.1): "standaard" (A5, A4 als nodig), "A4" of de naam van een eigen formaat. */
+    formaat?: string;
+    /** GB8 (plan 0.6.1): velrand die eerst recht gesneden wordt (0, 2 of 5). */
+    velrand?: number;
+  };
 }
 
 /** Waarde van een parameter; de standaard als hij ontbreekt. */

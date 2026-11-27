@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { Plaat } from "../src/kern/bouwstenen/karton";
 import { leesOntwerp, schrijfOntwerp } from "../src/kern/bestand";
-import { grijsbordPerDikte, grijsbordVellen, STANDAARD_FORMATEN } from "../src/kern/kartonindeling";
+import { grijsbordKeuze, grijsbordPerDikte, grijsbordVellen, STANDAARD_FORMATEN } from "../src/kern/kartonindeling";
+import { vulBekleding } from "../src/kern/bekleding/toewijzing";
 import { effectieveStuklijst, teSnijden } from "../src/kern/stuklijst";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/kern/templates";
 import { maakHandleidingVan } from "../src/pdf/handleiding";
@@ -66,7 +67,8 @@ describe("GB2, GB4: bestand en PDF", () => {
     const titels = h.paginas.map((p) => p.titel);
     const vellen = titels.filter((t) => t.startsWith("Grijsbord – vel"));
     expect(vellen.length).toBeGreaterThan(0);
-    expect(vellen[0]).toMatch(/^Grijsbord – vel 1 van \d+ \(A[45], (148 × 210|210 × 297)\)$/);
+    // GB12 (plan 0.6.1): de titel kan het restdeel noemen
+    expect(vellen[0]).toMatch(/^Grijsbord – vel 1 van \d+ \(A[45], (148 × 210|210 × 297)\)( · Rest \(bruikbaar\) [\d,]+ × [\d,]+)?$/);
     expect(h.paginas[0]!.svg).toMatch(/Grijsbord: \d+ × A[45]/);
     expect(h.paginas[1]!.svg).toContain(">Vel<");
   });
@@ -120,5 +122,69 @@ describe("GB7: gedeelde snede tussen rechthoeken", () => {
     const [p, q] = [d.find((x) => x.label === "D")!, d.find((x) => x.label === "R")!];
     const afstand = Math.max(q.x - (p.x + p.breedte), p.x - (q.x + q.breedte), q.y - (p.y + p.hoogte), p.y - (q.y + q.hoogte));
     expect(afstand).toBeGreaterThanOrEqual(2 - 1e-9);
+  });
+});
+
+// Plan 0.6.1, W7: GB8–GB13 en de testwaarden van 7.3 (t = 2, tussenruimte 0).
+describe("GB9–GB13: betere indeling, formaatkeuze, velrand, rest", () => {
+  const ind = (r: number, v: number) => ({ vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: r }, () => ({ aandeel: 1, vakken: Array.from({ length: v }, () => ({ aandeel: 1 })) })) } });
+  const vellen = (o: Parameters<typeof berekenTemplate>[0], formaat?: string) => {
+    const k = grijsbordKeuze({ ...(formaat ? { formaat } : {}) });
+    return grijsbordPerDikte(effectieveStuklijst(o, berekenTemplate(o)), k.formaten, k.instelling).flatMap((x) => x.vellen);
+  };
+  const ladekast = () => vulBekleding({ ...nieuwOntwerpVan("o5", "nl"), segmenten: { lade1: ind(2, 2), lade2: ind(2, 2), lade3: ind(2, 2) } });
+  const clamshell = () => vulBekleding({ ...nieuwOntwerpVan("o3", "nl"), segmenten: { bakBoven: ind(2, 1), lade1: ind(2, 2) } });
+
+  it("7.3: ladekast standaard (3 lades, 2 × 2 vakken per lade): 13 × A5, geen A4; met A4 gekozen ten hoogste 6 × A4", () => {
+    expect(vellen(ladekast()).map((v) => v.naam)).toEqual(Array(13).fill("A5"));
+    const a4 = vellen(ladekast(), "A4");
+    expect(a4.every((v) => v.naam === "A4")).toBe(true);
+    expect(a4.length).toBeLessThanOrEqual(6);
+  });
+
+  it("7.3: clamshell met lade (export van 27 nov): alle 21 delen op een vel, 4 × A4 (K1 + RV, K3, K2 + G, RA), de rest A5; met A4 gekozen ten hoogste 7 × A4", () => {
+    const v = vellen(clamshell());
+    expect(v.flatMap((x) => x.aftekening.delen)).toHaveLength(21);
+    const a4 = v.filter((x) => x.naam === "A4").map((x) => x.aftekening.delen.map((d) => d.label));
+    expect(a4).toHaveLength(4);
+    for (const groep of [["K1", "RV"], ["K3"], ["K2", "G"], ["RA"]]) expect(a4.some((x) => groep.every((c) => x.includes(c)))).toBe(true);
+    expect(vellen(clamshell(), "A4").length).toBeLessThanOrEqual(7);
+  });
+
+  it("7.3: kraagdoos ≤ 4 × A5", () => {
+    expect(vellen(nieuwOntwerpVan("kraagdoos", "nl")).length).toBeLessThanOrEqual(4);
+  });
+
+  it("GB11: rekentijd < 300 ms per template", () => {
+    for (const k of KAARTEN) {
+      const o = nieuwOntwerpVan(k.template, "nl", k.preset);
+      const s = effectieveStuklijst(o, berekenTemplate(o));
+      const t0 = performance.now();
+      grijsbordPerDikte(s);
+      expect(performance.now() - t0, `${k.template} ${k.preset ?? ""}`).toBeLessThan(300);
+    }
+  });
+
+  it("GB8: velrand: het bruikbare deel begint na de rand; het snijoverzicht noemt hem", () => {
+    const g = grijsbordVellen([plaat("X", 100, 50)], STANDAARD_FORMATEN, { velrand: 5 });
+    const d = g.vellen[0]!.aftekening.delen[0]!;
+    expect(Math.min(d.x, d.y)).toBeGreaterThanOrEqual(5);
+    const o = { ...nieuwOntwerpVan("o1", "nl"), grijsbord: { velrand: 5 } };
+    const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
+    expect(h.paginas[1]!.svg).toContain("Snijd eerst een rand van 5 mm recht.");
+  });
+
+  it("GB12: elk vel noemt het grootste restdeel", () => {
+    const g = grijsbordVellen([plaat("X", 100, 50)]);
+    expect(g.vellen[0]!.rest).toEqual({ b: 148, h: 160 });
+    const o = nieuwOntwerpVan("o1", "nl");
+    const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: true, print: false });
+    expect(h.paginas.some((p) => /^Grijsbord – vel \d+ van \d+ .* · Rest \(bruikbaar\) \d/.test(p.titel))).toBe(true);
+  });
+
+  it("GB13: het ontwerp bewaart formaat en velrand", () => {
+    const o = { ...nieuwOntwerpVan("o1", "nl"), grijsbord: { formaat: "A4", velrand: 2 } };
+    const r = leesOntwerp(schrijfOntwerp(o));
+    expect(r.ok && r.ontwerp.grijsbord).toEqual({ formaat: "A4", velrand: 2 });
   });
 });

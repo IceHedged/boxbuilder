@@ -424,12 +424,13 @@ function uitslagDetail(u: Uitslagdeel, x: number, y: number, b: number, h: numbe
 }
 
 /** HL3: snijoverzicht grijsbord: elk uniek formaat één keer op dezelfde schaal, code en maat in het deel, × n ernaast. */
-export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string, vellen?: Map<string, number[]>): string {
+export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string, vellen?: Map<string, number[]>, velrand = 0): string {
   const g = tk.g;
   const uit: string[] = [];
   const kop = tk.t("snijoverzicht.kop");
   uit.push(tekst(MARGE, 18, kop, 7, 'font-weight="bold"'));
-  uit.push(tekst(MARGE, 25, tk.t("snijoverzicht.uitleg"), 3, 'fill="#444"'));
+  // GB8 (plan 0.6.1): de velrand die eerst recht gesneden wordt
+  uit.push(tekst(MARGE, 25, `${tk.t("snijoverzicht.uitleg")}${velrand > 0 ? ` ${tk.t("snijoverzicht.velrand", { r: g(velrand) })}` : ""}`, 3, 'fill="#444"'));
   // tekening links (x 10 … 180), tabel rechts (x 186 … 287); één schaal voor alle delen (rijen van links naar rechts)
   const vak = { x: MARGE, y: 32, b: 158, h: PAGINA.h - 32 - 14 };
   const ruimte = 14; // plaats voor "× n" en tussenruimte
