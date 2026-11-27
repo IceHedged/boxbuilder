@@ -25,7 +25,7 @@
   import { staat } from "./staat.svelte";
   import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair } from "./bestanden";
   import { taal, t } from "../i18n/taal.svelte";
-  import type { Sleutel } from "../i18n";
+  import { vul, type Sleutel } from "../i18n";
   import { berekenMaten } from "../kern/maten";
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
@@ -127,7 +127,8 @@
   /** H16.4, punt 4: het vlak waar een blokzijde bij hoort. */
   function vlakVan(b: Blok3D, zijde: Zijde6 | null | undefined): string | null {
     if (!zijde) return null;
-    return vlakken.find((v) => blokzijden(v, blokken).some((z) => z.id === b.id && z.zijden.includes(zijde)))?.id ?? null;
+    // CH6: bij lagen (binnenpapier óver het binnenlinnen) telt de bovenste, het laatste vlak
+    return [...vlakken].reverse().find((v) => blokzijden(v, blokken).some((z) => z.id === b.id && z.zijden.includes(zijde)))?.id ?? null;
   }
   // plan 0.3, hoofdstuk 5: uitslagen voor elk vlak; een opgelicht vlak dooft na een paar seconden
   const vlakUitslagen = $derived(uitslagenPerVlak(staat.ontwerp, vlakken, blokken));
@@ -211,7 +212,10 @@
       } else if (gelezen.ok) {
         // H16.6, PS1: elk ontwerp heeft het vaste palet (ook een bestand zonder papiersoorten)
         staat.ontwerp = zorgVoorPalet(gelezen.ontwerp);
-        staat.fout = null;
+        // N6: een oud bestand van chitsu B of C opent als preset, met een melding
+        staat.fout = gelezen.waarschuwingen?.length
+          ? { kop: t("bestand.waarschuwing"), regels: gelezen.waarschuwingen.map((w) => vul(t(`bestand.waarschuwing.${w.code}` as Sleutel), w.waarden ?? {})) }
+          : null;
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
       }

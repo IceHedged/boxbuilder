@@ -22,7 +22,7 @@ describe("scharnieren", () => {
   });
 
   it("dicht = alle hoeken 0; open = alle hoeken vol", () => {
-    const r = berekenTemplate(nieuwOntwerpVan("chitsuC", "nl"));
+    const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "C"));
     const dicht = scharnierHoeken(r.scharnieren!, 0);
     const open = scharnierHoeken(r.scharnieren!, 1);
     for (const s of r.scharnieren!) {
@@ -32,7 +32,7 @@ describe("scharnieren", () => {
   });
 
   it("chitsu: dicht in de volgorde E → F → S1/P1 → S2/P3; openen gaat andersom", () => {
-    const r = berekenTemplate(nieuwOntwerpVan("chitsuC", "nl"));
+    const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "C"));
     const s = r.scharnieren!;
     const volgorde = (id: string) => s.find((x) => x.id === id)!.volgorde;
     expect(volgorde("E1")).toBeLessThan(volgorde("F1"));

@@ -39,7 +39,7 @@ describe("H16.4, punt 3: sjablonen", () => {
 
   it("\"Eén papier overal\" en \"Linnen buiten + papier binnen\"", () => {
     expect(gebruikt(pasSjabloonToe(nieuwOntwerpVan("o2", "nl"), "een")).size).toBe(1);
-    const c = pasSjabloonToe(nieuwOntwerpVan("chitsuA", "nl"), "linnenBinnen");
+    const c = pasSjabloonToe(nieuwOntwerpVan("chitsu", "nl", "A"), "linnenBinnen");
     expect(papierVan(c, "kast.buiten")!.soort).toBe("linnen");
     expect(papierVan(c, "kast.binnen")!.soort).toBe("papier");
   });
@@ -49,7 +49,7 @@ describe("H16.4, punt 3: sjablonen", () => {
     expect(voor("o1")).toEqual(["een", "buitenBinnen"]);
     expect(voor("kraagdoos")).toEqual(["een", "buitenBinnen", "dekselBakBinnen"]);
     expect(voor("o3")).toEqual(["een", "buitenBinnen", "dekselBakBinnen", "linnenBinnen"]);
-    expect(voor("chitsuA")).toEqual(["een", "buitenBinnen", "linnenBinnen"]);
+    expect(voor("chitsu")).toEqual(["een", "buitenBinnen", "linnenBinnen"]);
   });
 });
 

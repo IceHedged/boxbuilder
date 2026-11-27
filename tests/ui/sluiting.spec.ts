@@ -16,7 +16,7 @@ async function info(page: import("@playwright/test").Page, id: string): Promise<
 }
 
 test("SG3, SG4, SG6: chitsu A: pen 1 20 mm naar het midden → 67 en 145, met slotje; dubbelklik = automatisch", async ({ page }) => {
-  await nieuw(page, "chitsuA");
+  await nieuw(page, "chitsu");
   const paneel = page.getByTestId("sluitingpaneel");
   await expect(paneel.getByTestId("sluiting-plaatsen")).toContainText("46,6, 165,4");
   await expect(paneel.getByTestId("sluiting-slot")).toHaveCount(0);
@@ -37,7 +37,7 @@ test("SG3, SG4, SG6: chitsu A: pen 1 20 mm naar het midden → 67 en 145, met sl
 });
 
 test("SG4: Shift tijdens slepen = alleen deze sluiting", async ({ page }) => {
-  await nieuw(page, "chitsuA");
+  await nieuw(page, "chitsu");
   const a = await info(page, "pen1");
   const b = await info(page, "pen2");
   const teken = Math.sign((b.x - a.x) * a.perMm.x + (b.y - a.y) * a.perMm.y);

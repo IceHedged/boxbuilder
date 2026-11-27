@@ -8,7 +8,7 @@ import { O3 } from "./o3-clamshell";
 import { O3A } from "./o3a-clamshell";
 import { O4 } from "./o4-kabinet";
 import { O5 } from "./o5-ladekast";
-import { CHITSU_A, CHITSU_B, CHITSU_C } from "./chitsu";
+import { CHITSU } from "./chitsu";
 import { BAKKENTOREN } from "./bakkentoren";
 import { D3 } from "./d3-kubus";
 import { D2 } from "./d2-diagonale-deuren";
@@ -88,9 +88,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   o3: O3,
   o4: O4,
   o5: O5,
-  chitsuA: CHITSU_A,
-  chitsuB: CHITSU_B,
-  chitsuC: CHITSU_C,
+  chitsu: CHITSU,
   bakkentoren: BAKKENTOREN,
   d2: D2,
   d3: D3,

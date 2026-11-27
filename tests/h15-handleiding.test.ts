@@ -7,7 +7,7 @@ import { templateStappen } from "../src/kern/templates/stappen";
 import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
 import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
 
-const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"];
+const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
 
 describe("H15.4: bekleedstappen per vlak", () => {
@@ -26,7 +26,7 @@ describe("H15.4: bekleedstappen per vlak", () => {
     expect(plek("o1", "bak.binnen")).toBeLessThan(plek("o1", "schotten"));
     const lade = templateStappen(berekenTemplate(nieuwOntwerpVan("o3", "nl"))).find((s) => s.id === "ladeBekleden")!.vlakken;
     expect(lade).toEqual(["lade.buiten", "lade.binnen", "lade.front"]);
-    for (const id of ["o4", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const id of ["o4", "chitsu"] as const) {
       const ids = templateStappen(berekenTemplate(nieuwOntwerpVan(id, "nl"))).map((s) => s.id);
       expect(ids.indexOf("kastBinnen"), id).toBeGreaterThan(ids.indexOf("sluiting"));
       expect(ids.indexOf("sluiting"), id).toBeGreaterThan(ids.indexOf("kastBekleden"));
@@ -64,7 +64,7 @@ describe("W8: PDF per template", () => {
   }
 
   it("de stap \"Binnenbekleding\" staat na \"Sluiting maken\" (chitsu A)", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const titels = maakTemplateHandleiding(o, berekenTemplate(o), "nl").paginas.map((p) => p.titel);
     expect(titels.findIndex((x) => x.endsWith("Binnenbekleding"))).toBeGreaterThan(titels.findIndex((x) => x.endsWith("Sluiting maken")));
   });

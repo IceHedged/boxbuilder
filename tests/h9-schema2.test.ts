@@ -63,7 +63,7 @@ describe("H9, plan 0.2 2.2: schema 2", () => {
   });
 
   it("alle templates zijn geldig; een onbekende niet", () => {
-    for (const template of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const template of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"] as const) {
       const v = voorbeeldOntwerp();
       const g = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
       const o: Ontwerp = {

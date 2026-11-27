@@ -11,7 +11,7 @@ import { pasOnderdelenToe } from "../src/kern/vrij/vertaal";
 import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
 import { tekenUitslag } from "../src/teken/uitslag";
 
-const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"];
+const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"];
 
 function uitslagen(id: TemplateId) {
   const o = nieuwOntwerpVan(id, "nl");
@@ -57,17 +57,18 @@ describe("uitslagen-scherm: voor elk vlak een uitslag", () => {
 
 describe("aftekentekening en print 1:1 voor alle papiersoorten", () => {
   it("chitsu A: een aftekentekening van het linnen (K15: rol 1000 breed, zo lang als nodig)", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const r = berekenPapier(o, berekenTemplate(o));
     const linnen = r.find((x) => x.papier.soort === "linnen")!;
     const a = aftekeningen(linnen);
     expect(a).toHaveLength(1);
     expect(a[0]!.vel).toEqual({ breedte: 1000, hoogte: linnen.rol!.lengteCm * 10 });
-    expect(a[0]!.delen.map((d) => d.deel.naam)).toEqual(["linnen", "scharnier1", "scharnier2", "scharnier3", "scharnier4"]);
+    // CH2, CH4 (plan 0.5, 8.5): het buitenlinnen in één stuk en de stroken binnenlinnen op S2 en S1 (groot → klein)
+    expect(a[0]!.delen.map((d) => d.deel.naam)).toEqual(["linnen", "S2", "S1"]);
   });
 
   it("chitsu A: print 1:1 van het linnenvel in de PDF (overzicht en tegels)", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl", { aftekening: true, print: true });
     const titels = h.paginas.map((p) => p.titel);
     const rol = berekenPapier(o, berekenTemplate(o)).find((x) => x.papier.soort === "linnen")!.rol!;

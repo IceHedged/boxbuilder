@@ -63,7 +63,7 @@ describe("K14: Alle lades / Per lade", () => {
 
 describe("K15: linnen op rol", () => {
   it("nieuw linnen: rol 1000 breed; de app geeft de lengte in cm, naar boven op 5 cm", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const linnen = o.papiersoorten!.find((p) => p.soort === "linnen")!;
     expect(linnen.rol).toBe(1000);
     const r = berekenPapier(o, berekenTemplate(o)).find((x) => x.papier.id === linnen.id)!;
@@ -75,7 +75,7 @@ describe("K15: linnen op rol", () => {
   });
 
   it("keuze \"vel\" met een eigen maat blijft mogelijk", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const linnen = o.papiersoorten!.find((p) => p.soort === "linnen")!;
     delete linnen.rol;
     linnen.vellen = [{ breedte: 1400, hoogte: 1000, aantal: 1 }];
@@ -85,7 +85,7 @@ describe("K15: linnen op rol", () => {
   });
 
   it("een bestaand bestand met linnen zonder rol blijft \"vel\" 1000 × 700 (G2)", () => {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     delete o.papiersoorten!.find((p) => p.soort === "linnen")!.rol;
     const terug = leesOntwerp(schrijfOntwerp(o));
     expect(terug.ok).toBe(true);

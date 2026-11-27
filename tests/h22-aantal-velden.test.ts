@@ -9,7 +9,7 @@ describe("H22: veldsoort per parameter", () => {
     expect(veldSoort("o5", "n")).toEqual({ soort: "aantal", eenheid: "lades" });
     expect(veldSoort("d2", "n")).toEqual({ soort: "aantal", eenheid: "lades" });
     expect(veldSoort("bakkentoren", "n")).toEqual({ soort: "aantal", eenheid: "bakken" });
-    expect(veldSoort("chitsuA", "aantal")).toEqual({ soort: "aantal", eenheid: "stuks" });
+    expect(veldSoort("chitsu", "aantal")).toEqual({ soort: "aantal", eenheid: "stuks" });
   });
 
   it("maten blijven mm", () => {

@@ -66,7 +66,7 @@ describe("H16.3: migratie van 0.2.0", () => {
   });
 
   it("elk bestand van 0.2.0 opent; een lege bekleding krijgt de standaardtoewijzing met linnen voor kast.buiten", () => {
-    for (const id of ["o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const id of ["o1", "o2", "o3", "o4", "o5", "chitsu"] as const) {
       const n = lees(template020(id));
       const vlakken = alleVlakken(n);
       for (const v of vlakken) expect(laagVoor(n, v.id), `${id} ${v.id}`).toBeDefined();
@@ -105,7 +105,7 @@ describe("H16.2: standaardtoewijzing", () => {
   });
 
   it("geen template krijgt nog een lege bekleding", () => {
-    for (const id of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const id of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"] as const) {
       expect(nieuwOntwerpVan(id, "nl").bekleding!.length, id).toBeGreaterThan(0);
     }
   });

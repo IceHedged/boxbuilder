@@ -22,6 +22,8 @@ export interface LinnenScharnier {
    * van een kast is een deel van het linnen in één stuk (H2.1) en staat niet apart in de stuklijst.
    */
   apart: boolean;
+  /** CH4: de strook binnenlinnen waar dit scharnier deel van is (bijv. "S1", "E1"); één strook dekt twee spleten. */
+  strook?: string;
   /** Bekledingsvlak waar de strook bij hoort en de bouwstap waarin hij gemaakt wordt (SZ3, HL6). */
   vlak: string;
   stap: string;
@@ -127,6 +129,7 @@ interface Paar {
   vlak: string;
   stap: string;
   draai?: Scharnier;
+  strook?: string;
 }
 
 function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: Scharnier[]): LinnenScharnier | null {
@@ -145,6 +148,7 @@ function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: S
     breedte: p.breedte,
     lengte: p.lengte,
     apart: p.apart,
+    ...(p.strook ? { strook: p.strook } : {}),
     vlak: p.vlak,
     stap: p.stap,
     as,
@@ -174,12 +178,38 @@ function kastParen(kast: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
     const breedte = x.scharnieren!.breedtes?.[i] ?? g + 2 * SCHARNIER_OMSLAG;
     paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte, lengte: x.scharnieren!.lengte - 4, apart: true, vlak: kast.id, stap: kast.stap });
   }
-  // chitsu B, C: kolom F – E – P2 – E – F
-  if (x.stukken?.[1]) {
+  // chitsu met kopkleppen (CH2): kolom F1 – E – P2 – E – F2 in hetzelfde stuk linnen (kruis)
+  if (rijStuk.kolom && rijStuk.kolomBreedte) {
     const ids = new Set(blokken.map((b) => b.id));
-    const kolom: [string, string][] = [["E1", "P2"], ["E2", "P2"], ["F1", "E1"], ["F2", "E2"]];
-    for (const [a, b] of kolom.filter(([a, b]) => ids.has(a) && ids.has(b))) {
-      paren.push({ a, b, zijde: "buiten", breedte: g + 2 * SCHARNIER_OMSLAG, lengte: x.stukken[1].lengte, apart: false, vlak: kast.id, stap: kast.stap });
+    for (const [a, b] of KOLOM.filter(([a, b]) => ids.has(a) && ids.has(b))) {
+      paren.push({ a, b, zijde: "buiten", breedte: g + 2 * SCHARNIER_OMSLAG, lengte: rijStuk.kolomBreedte, apart: false, vlak: kast.id, stap: kast.stap });
+    }
+  }
+  return paren;
+}
+
+/** De kolom van een chitsu met kopkleppen: paren van platen met een spleet. */
+const KOLOM: [string, string][] = [["E1", "P2"], ["E2", "P2"], ["F1", "E1"], ["F2", "E2"]];
+
+/**
+ * CH4: binnenlinnen op elke dunne plaat: één strook over de plaat en beide spleten. Per spleet een binnenscharnier;
+ * de strook staat één keer in de stuklijst (bij de eerste spleet: `apart`), de tweede spleet hoort bij dezelfde strook.
+ */
+function binnenlinnenParen(v: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
+  const ids = new Set(blokken.map((b) => b.id));
+  const paren: Paar[] = [];
+  const spleten: Record<string, [string, string][]> = {
+    S1: [["P1", "S1"], ["S1", "P2"]],
+    S2: [["P2", "S2"], ["S2", "P3"]],
+    E1: [["F1", "E1"], ["E1", "P2"]],
+    E2: [["F2", "E2"], ["E2", "P2"]],
+  };
+  for (const s of v.extra?.stroken ?? []) {
+    const platen = s.code === "E" ? ["E1", "E2"].slice(0, s.aantal) : [s.code];
+    for (const plaat of platen) {
+      (spleten[plaat] ?? []).filter(([a, b]) => ids.has(a) && ids.has(b)).forEach(([a, b], i) => {
+        paren.push({ a, b, zijde: "binnen", breedte: s.breedte, lengte: s.lengte, apart: i === 0, strook: plaat, vlak: v.id, stap: v.stap });
+      });
     }
   }
   return paren;
@@ -220,6 +250,8 @@ export function linnenScharnierenVan(r: TemplateResultaat): LinnenScharnier[] {
   const paren: Paar[] = [];
   const kast = r.bekleding.find((v) => v.id === "kast.buiten" && v.type === "kast-buiten");
   if (kast) paren.push(...kastParen(kast, r.blokken));
+  const binnenlinnen = r.bekleding.find((v) => v.id === "binnenlinnen");
+  if (binnenlinnen) paren.push(...binnenlinnenParen(binnenlinnen, r.blokken));
   const strook = r.bekleding.find((v) => v.id === "scharnier");
   if (strook) paren.push(...strookParen(strook, r.blokken, beweging));
   return paren.map((p) => maak(p, blokPerId, midden, beweging)).filter((s): s is LinnenScharnier => s !== null);
@@ -228,5 +260,7 @@ export function linnenScharnierenVan(r: TemplateResultaat): LinnenScharnier[] {
 /** SZ3: tekst bij hover, bijv. "Binnenscharnier S1–P2 · linnen 33 × 208" (teksten uit i18n). */
 export function scharnierTekst(s: LinnenScharnier, taal: Taal): string {
   const naam = `${vertaal(taal, s.zijde === "buiten" ? "scharnier.buiten" : "scharnier.binnen")} ${s.platen[0]}–${s.platen[1]}`;
+  // CH4: een binnenscharnier van een chitsu is een deel van de strook binnenlinnen op de dunne plaat
+  if (s.strook) return `${naam} · ${vertaal(taal, "scharnier.binnenlinnen")} ${s.strook} ${getal(taal, s.breedte)} × ${getal(taal, s.lengte)}`;
   return s.apart ? `${naam} · ${vertaal(taal, "scharnier.linnen")} ${getal(taal, s.breedte)} × ${getal(taal, s.lengte)}` : `${naam} · ${vertaal(taal, "scharnier.inKast")}`;
 }

@@ -259,7 +259,7 @@ describe("H8.5 nieuwe templates (19–30)", () => {
   });
 
   it("28: chitsu A: S1 en S2 3 hoger → T +3; S1, S2 +3; vrije lengte lipje mee (E2: +1,5)", () => {
-    const basis = nieuwOntwerpVan("chitsuA", "nl", "a5x3");
+    const basis = nieuwOntwerpVan("chitsu", "nl", "a5x3");
     const o = metLog(basis, [vlak("S1", "boven", "y", 3), vlak("S2", "boven", "y", 3)]);
     const n = pasToe(o, vertaalOntwerp(o));
     const r = berekenTemplate(n);
@@ -270,7 +270,7 @@ describe("H8.5 nieuwe templates (19–30)", () => {
   });
 
   it("29: chitsu B: alleen P3 2 breder → vraag: Uitzondering op P3 (regel 3)", () => {
-    const o = metLog(nieuwOntwerpVan("chitsuB", "nl"), [vlak("P3", "links", "x", -2)]);
+    const o = metLog(nieuwOntwerpVan("chitsu", "nl", "B"), [vlak("P3", "links", "x", -2)]);
     const v = vertaalOntwerp(o);
     expect(v.voorstellen).toEqual([expect.objectContaining({ soort: "lokaal", onderdelen: ["P3"], keuzes: ["uitzondering"] })]);
   });

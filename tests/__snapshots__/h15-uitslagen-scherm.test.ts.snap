@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuA: vormen per vlak (snapshot) 1`] = `
+exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsu: vormen per vlak (snapshot) 1`] = `
 [
   {
     "vlak": "kast.buiten",
@@ -8,12 +8,20 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuA: vormen per vlak 
       {
         "delen": [
           "linnen 536 × 242",
-          "scharnier1 208 × 33",
-          "scharnier2 208 × 33",
-          "scharnier3 208 × 33",
-          "scharnier4 208 × 33",
         ],
         "methode": "kast",
+      },
+    ],
+  },
+  {
+    "vlak": "binnenlinnen",
+    "vormen": [
+      {
+        "delen": [
+          "S1 210 × 56",
+          "S2 210 × 58",
+        ],
+        "methode": "rechthoek",
       },
     ],
   },
@@ -27,86 +35,6 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuA: vormen per vlak 
           "P2 146 × 208",
           "S2 18 × 208",
           "P3 148 × 208",
-        ],
-        "methode": "rechthoek",
-      },
-    ],
-  },
-]
-`;
-
-exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuB: vormen per vlak (snapshot) 1`] = `
-[
-  {
-    "vlak": "kast.buiten",
-    "vormen": [
-      {
-        "delen": [
-          "linnen 536 × 246",
-          "linnenKolom 422 × 180",
-          "scharnier1 212 × 33",
-          "scharnier2 212 × 33",
-          "scharnier3 212 × 33",
-          "scharnier4 212 × 33",
-          "F1 148 × 64",
-          "F2 148 × 64",
-        ],
-        "methode": "kast",
-      },
-    ],
-  },
-  {
-    "vlak": "kast.binnen",
-    "vormen": [
-      {
-        "delen": [
-          "P1 146 × 212",
-          "S1 16 × 212",
-          "P2 146 × 212",
-          "S2 18 × 212",
-          "P3 148 × 212",
-          "E.1 146 × 14",
-          "E.2 146 × 14",
-        ],
-        "methode": "rechthoek",
-      },
-    ],
-  },
-]
-`;
-
-exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsuC: vormen per vlak (snapshot) 1`] = `
-[
-  {
-    "vlak": "kast.buiten",
-    "vormen": [
-      {
-        "delen": [
-          "linnen 540 × 246",
-          "linnenKolom 509 × 180",
-          "scharnier1 212 × 33",
-          "scharnier2 212 × 33",
-          "scharnier3 212 × 33",
-          "scharnier4 212 × 33",
-        ],
-        "methode": "kast",
-      },
-    ],
-  },
-  {
-    "vlak": "kast.binnen",
-    "vormen": [
-      {
-        "delen": [
-          "P1 146 × 212",
-          "S1 18 × 212",
-          "P2 146 × 212",
-          "S2 20 × 212",
-          "P3 148 × 212",
-          "E.1 146 × 16",
-          "E.2 146 × 16",
-          "F1 144 × 74",
-          "F2 144 × 129",
         ],
         "methode": "rechthoek",
       },

@@ -41,7 +41,9 @@ export type StapId =
   | "schalenBekleden"
   | "kokerBouwen"
   | "kokerBekleden"
-  | "kappenBouwen";
+  | "kappenBouwen"
+  // CH4 (plan 0.5): binnenlinnen op de dunne platen
+  | "binnenlinnen";
 
 export interface TemplateStap {
   nummer: number;
@@ -59,7 +61,7 @@ export interface TemplateStap {
 }
 
 /** H15.4: stappen waarin bekleed wordt; zonder vlak vervalt zo'n stap (bijv. O3: de kast binnen is verborgen). */
-const BEKLEEDSTAPPEN: ReadonlySet<StapId> = new Set(["bakBekleden", "bakBinnen", "schottenBekleden", "kastBekleden", "kastBinnen", "rompBekleden", "ladeBekleden"]);
+const BEKLEEDSTAPPEN: ReadonlySet<StapId> = new Set(["bakBekleden", "bakBinnen", "schottenBekleden", "kastBekleden", "kastBinnen", "rompBekleden", "ladeBekleden", "binnenlinnen"]);
 
 /** Vaste stappenreeks per template (plan 0.2, hoofdstuk 9). */
 const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
@@ -72,9 +74,8 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   // S6, S10: sluiting ná de buitenbekleding en vóór de binnenbekleding; de romp pas na het drogen vastlijmen
   o4: ["karton", "rompBouwen", "rompBekleden", "kastBekleden", "sluiting", "kastBinnen", "rompVastlijmen", "schottenBekleden", "schottenPlaatsen", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
   o5: ["karton", "kastBouwen", "rompBekleden", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
-  chitsuA: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
-  chitsuB: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
-  chitsuC: ["karton", "kastBekleden", "sluiting", "kastBinnen", "drogenOpen"],
+  // CH1–CH6: platen op linnen (hoeken 45°, omslag) → binnenlinnen → sluiting → binnenpapier
+  chitsu: ["karton", "kastBekleden", "binnenlinnen", "sluiting", "kastBinnen", "drogenOpen"],
   // H17.5: helft A → helft B → buiten bekleden → scharnier → bakken → verlijmen per laag → binnen → sluiting of deksel
   bakkentoren: ["karton", "helftBouwen", "helftBekleden", "scharnierMaken", "bakBouwen", "bakBekleden", "bakBinnen", "bakkenVerlijmen", "helftBinnen", "sluiting", "dekselBouwen", "drogen"],
   // H18.2: bak en deksel → buiten bekleden → scharnier → binnen → kraag
@@ -123,6 +124,7 @@ const CODES: Partial<Record<StapId, string[]>> = {
   kokerBouwen: ["A", "T", "KS", "HW"],
   kokerBekleden: ["A", "T", "HW"],
   kappenBouwen: ["KK", "MK", "VK"],
+  binnenlinnen: ["S1", "S2", "E"],
 };
 
 export function templateStappen(r: TemplateResultaat): TemplateStap[] {

@@ -9,7 +9,7 @@ import { templateStappen } from "../src/kern/templates/stappen";
 import { maakPdf } from "../src/pdf/pdf";
 import { maakTemplateHandleiding } from "../src/pdf/templatehandleiding";
 
-const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"];
+const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 
 /** Geschatte tekstkaders (zoals in de test van de handleiding van de kraagdoos). */
 function tekstKaders(svg: string, pagina: { b: number; h: number }) {
@@ -35,7 +35,7 @@ function tekstKaders(svg: string, pagina: { b: number; h: number }) {
 
 describe("T11: stappenreeks per template", () => {
   it("stap 'sluiting' staat tussen buiten- en binnenbekleding (O4, chitsu)", () => {
-    for (const id of ["o4", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const id of ["o4", "chitsu"] as const) {
       const ids = templateStappen(berekenTemplate(nieuwOntwerpVan(id, "nl"))).map((s) => s.id);
       const buiten = ids.indexOf("kastBekleden");
       const sluiting = ids.indexOf("sluiting");

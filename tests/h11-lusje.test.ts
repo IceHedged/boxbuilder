@@ -20,7 +20,7 @@ describe("LT1–LT5: lusje", () => {
   }
 
   it("geen lade zonder lusje: templates zonder lade hebben geen lusje", () => {
-    for (const id of ["o1", "o2", "chitsuA", "bakkentoren", "d3", "d4", "d7"] as const) {
+    for (const id of ["o1", "o2", "chitsu", "bakkentoren", "d3", "d4", "d7"] as const) {
       expect(berekenTemplate(nieuwOntwerpVan(id, "nl")).band?.some((b) => b.code === "lusje") ?? false, id).toBe(false);
     }
   });

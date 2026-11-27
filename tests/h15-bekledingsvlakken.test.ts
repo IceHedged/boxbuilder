@@ -52,8 +52,9 @@ describe("H15.2: vlakken per template (standaardmaten)", () => {
     expect(ids("o5")).toEqual(["korpus.buiten (buiten)", "korpus.binnen (binnen)", "lade.buiten (lade)", "lade.binnen (lade)", "lade.front (lade)"]);
     expect(berekenTemplate(nieuwOntwerpVan("o5", "nl")).bekleding.find((v) => v.id === "lade.front")!.extra!.front!.aantal).toBe(3);
   });
-  it("chitsu A, B, C: kast.buiten (kast), kast.binnen (binnen)", () => {
-    for (const id of ["chitsuA", "chitsuB", "chitsuC"] as const) expect(ids(id)).toEqual(["kast.buiten (kast)", "kast.binnen (binnen)"]);
+  // plan 0.5, 8.5 (CH4): binnenlinnen op de dunne platen is een eigen vlak
+  it("chitsu A, B, C: kast.buiten (kast), binnenlinnen (kast), kast.binnen (binnen)", () => {
+    for (const id of ["chitsu"] as const) expect(ids(id)).toEqual(["kast.buiten (kast)", "binnenlinnen (kast)", "kast.binnen (binnen)"]);
   });
   it("vrije delen: vrij.V1 (vrij)", () => {
     const o = nieuwOntwerpVan("o1", "nl");
@@ -77,7 +78,7 @@ describe("H15.1: maten per vlak", () => {
 });
 
 describe("H15.1: koppeling aan 3D-blokzijden", () => {
-  const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"];
+  const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"];
   it("elk vlak kleurt minstens één blokzijde; elke blokzijde hoort bij hoogstens één vlak", () => {
     for (const id of TEMPLATES) {
       const o = nieuwOntwerpVan(id, "nl");
@@ -91,7 +92,9 @@ describe("H15.1: koppeling aan 3D-blokzijden", () => {
           expect(blokken.some((b) => b.id === z.id), `${id} ${v.id} ${z.id}`).toBe(true);
           for (const zijde of z.zijden) {
             const sleutel = `${z.id}:${zijde}`;
-            expect(gezien.get(sleutel), `${id}: ${sleutel} in ${v.id} en ${gezien.get(sleutel)}`).toBeUndefined();
+            // CH6 (plan 0.5, 8.5): het binnenpapier ligt óver het binnenlinnen; dat is de enige toegestane laag
+            const lagen = [gezien.get(sleutel), v.id].sort().join("+");
+            if (lagen !== "binnenlinnen+kast.binnen") expect(gezien.get(sleutel), `${id}: ${sleutel} in ${v.id} en ${gezien.get(sleutel)}`).toBeUndefined();
             gezien.set(sleutel, v.id);
           }
         }

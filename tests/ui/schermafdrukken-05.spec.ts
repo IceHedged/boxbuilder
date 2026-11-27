@@ -22,7 +22,7 @@ test("Y2: palet en penseel (O3, sjabloon Deksel / bak / binnen, penseel 2)", asy
 });
 
 test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
-  await nieuw(page, "chitsuA", "");
+  await nieuw(page, "chitsu", "");
   await page.getByRole("button", { name: "Scharnieren" }).click();
   await page.getByRole("button", { name: "Half open" }).click();
   await page.waitForTimeout(600);
@@ -30,7 +30,7 @@ test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
 });
 
 test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
-  await nieuw(page, "chitsuA", "");
+  await nieuw(page, "chitsu", "");
   // camera rond: kijk op de kant van S1 (de lussen)
   const doek = (await page.locator("canvas").boundingBox())!;
   await page.mouse.move(doek.x + doek.width - 40, doek.y + doek.height - 60);
@@ -50,4 +50,11 @@ test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
   await page.mouse.move(n.x, n.y);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.5/y4-pen-slepen.png" });
+});
+
+test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ page }) => {
+  await nieuw(page, "chitsu", "B");
+  await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "docs/0.5/y9-chitsu-b-open.png" });
 });

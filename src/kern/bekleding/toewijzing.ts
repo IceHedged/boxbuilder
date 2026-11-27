@@ -101,7 +101,8 @@ const NAMEN = {
 function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
   // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
-  if (v.id === "kast.buiten" || v.id === "scharnier") return "linnen";
+  // CH4 (plan 0.5, 8.5): ook het binnenlinnen op de dunne platen van een chitsu
+  if (v.id === "kast.buiten" || v.id === "scharnier" || v.id === "binnenlinnen") return "linnen";
   if (v.id === "kast.binnen") return "binnen";
   if (/^lade\d*\.(front|buiten)$/.test(v.id)) return "sier";
   if (/^lade\d*\.binnen$/.test(v.id)) return "binnen";

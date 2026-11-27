@@ -20,6 +20,8 @@ export type VlakType =
   | "wand-3"
   | "binnen-kruis"
   | "kast-buiten"
+  // CH4 (plan 0.5): binnenlinnen op de dunne platen van een chitsu
+  | "binnenlinnen"
   | "kast-binnen"
   | "schotpapier"
   | "lade-front"
@@ -63,7 +65,11 @@ export interface VlakExtra {
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
   zonderArm?: "achter";
   /** H2.1: kast-buiten: platen op linnen in één stuk (chitsu B, C: twee stukken). */
-  stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[] }[];
+  stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[]; kolom?: number[]; kolomBreedte?: number }[];
+  /** N10, CH3: hoekmarge van de knip van 45° (standaard 1,5 × t + 0,5). */
+  hm?: number;
+  /** CH4: stroken binnenlinnen (breedte S + 2g + 2 × 15, lengte plaatlengte − 2). */
+  stroken?: { code: string; breedte: number; lengte: number; aantal: number }[];
   /** Chitsu B: stofkleppen van linnen zonder bord. */
   linnenDelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
   g?: number;

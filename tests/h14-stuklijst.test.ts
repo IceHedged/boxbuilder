@@ -28,7 +28,7 @@ function es2(): Ontwerp {
 
 describe("H14, E1: zonder uitzonderingen is de stuklijst de parametrische stuklijst", () => {
   it("elke template: dezelfde codes, maten en aantallen; dikte t", () => {
-    for (const id of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsuA", "chitsuB", "chitsuC"] as const) {
+    for (const id of ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"] as const) {
       const o = nieuwOntwerpVan(id, "nl");
       const r = berekenTemplate(o);
       const s = effectieveStuklijst(o, r);

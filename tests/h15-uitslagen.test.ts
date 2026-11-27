@@ -35,7 +35,7 @@ describe("H15.3: testwaarden", () => {
     expect(maat(eerste("o3", "dekselbak.buiten").delen[0]!)).toEqual([529, 112]);
   });
   it("chitsu A kast.buiten: 536 × 242", () => {
-    const d = eerste("chitsuA", "kast.buiten").delen[0]!;
+    const d = eerste("chitsu", "kast.buiten").delen[0]!;
     expect([d.uitslag!.breedte, d.uitslag!.hoogte]).toEqual([536, 242]);
   });
   it("kraagdoos: elk vlak geeft dezelfde vormen als de laag van 0.2", () => {

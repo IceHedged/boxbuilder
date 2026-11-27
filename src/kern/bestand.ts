@@ -160,7 +160,7 @@ export interface Bestandsfout {
 }
 
 export type Leesresultaat =
-  | { ok: true; ontwerp: Ontwerp }
+  | { ok: true; ontwerp: Ontwerp; waarschuwingen?: { code: string; waarden?: Record<string, string> }[] }
   | { ok: false; fouten: Bestandsfout[] };
 
 function foutcode(issue: z.core.$ZodIssue): BestandsfoutCode {
@@ -199,12 +199,29 @@ export function leesOntwerp(tekst: string): Leesresultaat {
     return { ok: false, fouten: [{ code: "nieuwere-versie", pad: "schema" }] };
   }
 
+  // N6 (plan 0.5): chitsu A, B, C zijn één familie; een oud bestand opent als preset (B, C met een melding)
+  const waarschuwingen: { code: string; waarden?: Record<string, string> }[] = [];
+  if (typeof data === "object" && data !== null && "template" in data && typeof data.template === "string") {
+    const oud = /^chitsu([ABC])$/.exec(data.template);
+    if (oud) {
+      const preset = oud[1] as "A" | "B" | "C";
+      const d = data as { template: string; parameters?: Record<string, unknown> };
+      d.template = "chitsu";
+      const p = (waarde: number) => ({ waarde, bron: "template", status: "vastgezet" });
+      d.parameters = { ...(d.parameters ?? {}), kleppen: p(preset === "A" ? 0 : 1), ...(preset === "A" ? {} : { verhouding: p(preset === "B" ? 0.5 : 0.37) }) };
+      if (preset !== "A") waarschuwingen.push({ code: "chitsu-herzien", waarden: { preset } });
+    }
+  }
+
   // reportInput: nodig om "ontbreekt" en "verkeerd type" uit elkaar te houden.
   const resultaat = ontwerpSchema.safeParse(data, { reportInput: true });
   // Het gelezen object moet een Ontwerp zijn; TypeScript controleert dat hier.
   // Plan 0.2, 2.2: migratie schema 1 → 2 (schema 1 is altijd de kraagdoos).
   // H16.3: migratie van 0.2.0: oude laag-ids, soort papier, standaardtoewijzing voor de nieuwe templates.
-  if (resultaat.success) return { ok: true, ontwerp: migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp) };
+  if (resultaat.success) {
+    const ontwerp = migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp);
+    return waarschuwingen.length > 0 ? { ok: true, ontwerp, waarschuwingen } : { ok: true, ontwerp };
+  }
   return {
     ok: false,
     fouten: resultaat.error.issues.map((issue) => ({

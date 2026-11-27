@@ -11,7 +11,7 @@ async function nieuw(page: import("@playwright/test").Page, id: string) {
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 
-for (const id of ["kraagdoos", "o3", "chitsuA", "bakkentoren", "d7"]) {
+for (const id of ["kraagdoos", "o3", "chitsu", "bakkentoren", "d7"]) {
   test(`PS1, PS3: hetzelfde palet boven de 3D-weergave: ${id}`, async ({ page }) => {
     await nieuw(page, id);
     const palet = page.getByTestId("palet");

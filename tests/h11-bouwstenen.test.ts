@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bouwBak } from "../src/kern/bouwstenen/bak";
 import { bouwKast } from "../src/kern/bouwstenen/kast";
 import { bouwLade } from "../src/kern/bouwstenen/lade";
-import { bouwChitsu } from "../src/kern/bouwstenen/platenrij";
+import { bouwChitsu, hoekmarge, presetOpties } from "../src/kern/bouwstenen/platenrij";
 import { bouwRomp } from "../src/kern/bouwstenen/romp";
 import { bouwSchotten, schotHoogte } from "../src/kern/bouwstenen/schotten";
 import { lus, sluitingen, vrijeLengte } from "../src/kern/bouwstenen/sluiting";
@@ -121,9 +121,9 @@ describe("H11.5 lade", () => {
   });
 });
 
-describe("H11.7 platenrij (chitsu), 3 × A5 × 5", () => {
+describe("H11.7 platenrij (chitsu), 3 × A5 × 5 (plan 0.5, 8.5)", () => {
   it("A: 150 × 212 / 20 / 150 / 22 / 152; dicht 154 × 212 × 22; linnen 536 × 242", () => {
-    const c = bouwChitsu("A", 148, 210, 15, t, 3);
+    const c = bouwChitsu(presetOpties("A"), 148, 210, 15, t, 3);
     expect([c.Wc, c.Hc, c.Tc]).toEqual([150, 212, 16]);
     expect(c.rij.map((d) => [d.code, d.lengte, d.breedte])).toEqual([
       ["P1", 150, 212],
@@ -133,24 +133,53 @@ describe("H11.7 platenrij (chitsu), 3 × A5 × 5", () => {
       ["P3", 152, 212],
     ]);
     expect(c.dicht).toEqual({ lengte: 154, breedte: 212, hoogte: 22 });
-    expect(c.linnen).toEqual([{ lengte: 536, breedte: 242 }]);
+    // CH2: buitenlinnen in één stuk
+    expect(c.linnen).toEqual({ lengte: 536, breedte: 242 });
     expect(c.kop).toEqual([]);
     expect(c.meldingen).toEqual([]);
   });
 
-  it("B: lengte 216; E 150 × 18; F 148 × 64; dicht 154 × 216 × 22", () => {
-    const c = bouwChitsu("B", 148, 210, 15, t, 3);
-    expect(c.rij.every((d) => d.breedte === 216)).toBe(true);
-    expect(c.kop.map((d) => [d.code, d.lengte, d.breedte, d.aantal])).toEqual([
-      ["E", 150, 18, 2],
-      ["F", 148, 64, 2],
+  it("A, CH4: binnenlinnen S1 = 20 + 6 + 30 = 56 × 210; S2 = 58 × 210", () => {
+    const c = bouwChitsu(presetOpties("A"), 148, 210, 15, t, 3);
+    expect(c.binnenlinnen.map((b) => [b.code, b.breedte, b.lengte, b.aantal])).toEqual([
+      ["S1", 56, 210, 1],
+      ["S2", 58, 210, 1],
     ]);
-    expect(c.dicht).toEqual({ lengte: 154, breedte: 216, hoogte: 22 });
-    expect(c.linnen).toHaveLength(2);
+  });
+
+  it("N10, CH3: hoekmarge hm = 1,5 × t + 0,5 (t = 2 → 3,5; t = 3 → 5)", () => {
+    expect(hoekmarge(2)).toBe(3.5);
+    expect(hoekmarge(3)).toBe(5);
+    expect(bouwChitsu(presetOpties("A"), 148, 210, 15, 2, 3).hm).toBe(3.5);
+    expect(bouwChitsu(presetOpties("A"), 148, 210, 15, 3, 4).hm).toBe(5);
+  });
+
+  it("B: kopkleppen van bord; S1 22, S2 24, F1 106, F2 105; kruis 540 × 509 in één stuk", () => {
+    const c = bouwChitsu(presetOpties("B"), 148, 210, 15, t, 3);
+    expect(c.rij.every((d) => d.breedte === 216)).toBe(true);
+    expect(c.rij.map((d) => d.lengte)).toEqual([150, 22, 150, 24, 152]);
+    expect(c.kop.map((d) => [d.code, d.lengte, d.breedte, d.aantal])).toEqual([
+      ["E", 150, 20, 2],
+      ["F1", 148, 106, 1],
+      ["F2", 148, 105, 1],
+    ]);
+    // 8.5: F1 + F2 + 1 = Hc
+    expect(106 + 105 + 1).toBe(c.Hc);
+    expect(c.linnen).toEqual({ lengte: 540, breedte: 509 });
+    expect(c.dicht).toEqual({ lengte: 154, breedte: 216, hoogte: 24 });
+  });
+
+  it("B, CH4: binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×)", () => {
+    const c = bouwChitsu(presetOpties("B"), 148, 210, 15, t, 3);
+    expect(c.binnenlinnen.map((b) => [b.code, b.breedte, b.lengte, b.aantal])).toEqual([
+      ["S1", 58, 214, 1],
+      ["S2", 60, 214, 1],
+      ["E", 56, 148, 2],
+    ]);
   });
 
   it("C: S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24", () => {
-    const c = bouwChitsu("C", 148, 210, 15, t, 3);
+    const c = bouwChitsu(presetOpties("C"), 148, 210, 15, t, 3);
     expect(c.rij.map((d) => d.lengte)).toEqual([150, 22, 150, 24, 152]);
     expect(c.kop.map((d) => [d.code, d.lengte, d.breedte])).toEqual([
       ["E", 150, 20],
@@ -161,7 +190,7 @@ describe("H11.7 platenrij (chitsu), 3 × A5 × 5", () => {
   });
 
   it("melding: Tc > 0,4 × Wc → inhoud te dik", () => {
-    expect(bouwChitsu("A", 100, 150, 45, t, 3).meldingen).toEqual(["inhoud-te-dik"]);
+    expect(bouwChitsu(presetOpties("A"), 100, 150, 45, t, 3).meldingen).toEqual(["inhoud-te-dik"]);
   });
 });
 

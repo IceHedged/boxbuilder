@@ -82,9 +82,7 @@ export const EIGENAARS: Record<string, Eigenaarsregel[]> = {
   // H8.2 O5 ladekast (Bi, D, Hk per lade, t)
   o5: [m(["P"], "x", "Bi"), m(["Z", "P"], "z", "D"), pos(["P"], "y", "legplank")],
   // H8.2 chitsu A, B, C (W, H, T, t, g); "alleen P3 breder" heeft geen eigenaar (regel 3: uitzondering)
-  chitsuA: [m(["P2"], "x", "W"), m(["P1"], "x", "W", false), m(["P1", "P2", "P3"], "z", "H"), m(["S1", "S2"], "y", "T")],
-  chitsuB: [m(["P2"], "x", "W"), m(["P1"], "x", "W", false), m(["P1", "P2", "P3"], "z", "H"), m(["S1", "S2"], "y", "T")],
-  chitsuC: [m(["P2"], "x", "W"), m(["P1"], "x", "W", false), m(["P1", "P2", "P3"], "z", "H"), m(["S1", "S2"], "y", "T")],
+  chitsu: [m(["P2"], "x", "W"), m(["P1"], "x", "W", false), m(["P1", "P2", "P3"], "z", "H"), m(["S1", "S2"], "y", "T")],
   // Plan 0.4: vrij boetseren heeft (nog) geen eigenaars voor de nieuwe templates; elke wijziging is een uitzondering
   bakkentoren: [],
   d2: [],

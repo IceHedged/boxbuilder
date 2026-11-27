@@ -15,9 +15,6 @@ const AANTALLEN: Partial<Record<TemplateId, Record<string, Eenheid>>> = {
   o5: { n: "lades" },
   d2: { n: "lades" },
   bakkentoren: { n: "bakken" },
-  chitsuA: { aantal: "stuks" },
-  chitsuB: { aantal: "stuks" },
-  chitsuC: { aantal: "stuks" },
   chitsu: { aantal: "stuks" },
   veelhoek: { n: "zijden" },
 } as Partial<Record<TemplateId, Record<string, Eenheid>>>;

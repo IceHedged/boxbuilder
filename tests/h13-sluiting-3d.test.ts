@@ -11,7 +11,7 @@ const midden = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => (b.
 
 describe("SG1: sluiting in 3D", () => {
   it("chitsu A: 2 pennen 30 × 7 × 3 op S1, in de lus, lipje 8 breed aan P3", () => {
-    const r = berekenTemplate(nieuwOntwerpVan("chitsuA", "nl"));
+    const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "A"));
     const b = sluitingBlokken(r);
     const pennen = b.filter((x) => x.code === "pen");
     expect(pennen).toHaveLength(2);
@@ -85,7 +85,7 @@ describe("SG3–SG5: verslepen", () => {
 
 describe("SG6, SG7: vastgezette plaats in de kern, stuklijst en handleiding", () => {
   function metPosities(posities: number[]): Ontwerp {
-    const o = nieuwOntwerpVan("chitsuA", "nl");
+    const o = nieuwOntwerpVan("chitsu", "nl", "A");
     return { ...o, sluiting: { aantal: "auto", penLengte: 30, posities } };
   }
 
@@ -93,7 +93,7 @@ describe("SG6, SG7: vastgezette plaats in de kern, stuklijst en handleiding", ()
     const r = berekenTemplate(metPosities([67, 145]));
     expect(r.sluiting!.posities).toEqual([67, 145]);
     expect(r.sluiting!.vastgezet).toBe(true);
-    expect(berekenTemplate(nieuwOntwerpVan("chitsuA", "nl")).sluiting!.vastgezet).toBe(false);
+    expect(berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "A")).sluiting!.vastgezet).toBe(false);
   });
 
   it("de handleiding toont de nieuwe maat", () => {

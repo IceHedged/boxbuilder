@@ -741,6 +741,97 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat): Ui
   ];
 }
 
+/**
+ * N10, CH3: knip van 45° op een buitenhoek: de knip ligt hm (loodrecht) van het hoekpunt van het grijsbord, dat
+ * `omslag` van beide randen ligt. Geeft de afstand vanaf de hoek van het linnen langs elke rand.
+ */
+export function hoekKnip(omslag: number, hm: number): number {
+  return Math.max(0, 2 * omslag - hm * Math.SQRT2);
+}
+
+/**
+ * CH2, CH3 (plan 0.5, 8.5): buitenlinnen van een chitsu met kopkleppen: een kruis in één stuk. Rij P1 … P3 (breedtes
+ * `rij`, lengte `lengte`) en kolom F1 – E – P2 – E – F2 (`kolom`, breedte `kolomBreedte`), spleet g, omslag 15.
+ * Buitenhoeken 45° met hoekmarge hm; binnenhoeken ingesneden tot g/2 vóór de hoek van P2.
+ */
+export function bouwKruisLinnen(laag: Laag, rij: number[], lengte: number, kolom: number[], kolomBreedte: number, g: number, hm: number, omslag = 15): Uitslagdeel {
+  const o = omslag;
+  const Brij = rij.reduce((s, w) => s + w, 0) + (rij.length - 1) * g + 2 * o;
+  const Hk = kolom.reduce((s, w) => s + w, 0) + (kolom.length - 1) * g + 2 * o;
+  // P2 is de middelste plaat van de rij en de middelste van de kolom
+  const xP2 = o + rij[0]! + g + rij[1]! + g;
+  const xP2r = xP2 + rij[2]!;
+  const yP2 = o + kolom[0]! + g + kolom[1]! + g;
+  const yP2o = yP2 + kolom[2]!;
+  const xk0 = xP2 + (rij[2]! - kolomBreedte) / 2 - o;
+  const xk1 = xk0 + kolomBreedte + 2 * o;
+  const yr0 = yP2 - o;
+  const yr1 = yP2o + o;
+  const c = hoekKnip(o, hm);
+  // CH3: binnenhoek: een smalle V tot g/2 vóór de hoek van P2 (midden in beide spleten)
+  const v = 0.5;
+  const contour: Punt[] = [
+    { x: xk0 + c, y: 0 },
+    { x: xk1 - c, y: 0 },
+    { x: xk1, y: c },
+    { x: xk1, y: yr0 - v },
+    { x: xP2r + g / 2, y: yP2 - g / 2 },
+    { x: xk1 + v, y: yr0 },
+    { x: Brij - c, y: yr0 },
+    { x: Brij, y: yr0 + c },
+    { x: Brij, y: yr1 - c },
+    { x: Brij - c, y: yr1 },
+    { x: xk1 + v, y: yr1 },
+    { x: xP2r + g / 2, y: yP2o + g / 2 },
+    { x: xk1, y: yr1 + v },
+    { x: xk1, y: Hk - c },
+    { x: xk1 - c, y: Hk },
+    { x: xk0 + c, y: Hk },
+    { x: xk0, y: Hk - c },
+    { x: xk0, y: yr1 + v },
+    { x: xP2 - g / 2, y: yP2o + g / 2 },
+    { x: xk0 - v, y: yr1 },
+    { x: c, y: yr1 },
+    { x: 0, y: yr1 - c },
+    { x: 0, y: yr0 + c },
+    { x: c, y: yr0 },
+    { x: xk0 - v, y: yr0 },
+    { x: xP2 - g / 2, y: yP2 - g / 2 },
+    { x: xk0, y: yr0 - v },
+    { x: xk0, y: c },
+  ];
+  // omslagvouwen: rondom op o van de rand (rij boven en onder, kolom links en rechts, de vier uiteinden)
+  const vouwlijnen: Lijn[] = [
+    { van: { x: o, y: yr0 }, naar: { x: o, y: yr1 } },
+    { van: { x: Brij - o, y: yr0 }, naar: { x: Brij - o, y: yr1 } },
+    { van: { x: xk0, y: o }, naar: { x: xk1, y: o } },
+    { van: { x: xk0, y: Hk - o }, naar: { x: xk1, y: Hk - o } },
+    { van: { x: 0, y: yr0 + o }, naar: { x: Brij, y: yr0 + o } },
+    { van: { x: 0, y: yr1 - o }, naar: { x: Brij, y: yr1 - o } },
+    { van: { x: xk0 + o, y: 0 }, naar: { x: xk0 + o, y: Hk } },
+    { van: { x: xk1 - o, y: 0 }, naar: { x: xk1 - o, y: Hk } },
+  ];
+  // plaatsen van de platen (hulplijnen): elke plaatrand aan een spleet, in de rij en in de kolom
+  const hulpvouwen: Lijn[] = [];
+  let x = o;
+  rij.forEach((w, i) => {
+    x += w;
+    if (i < rij.length - 1) {
+      hulpvouwen.push({ van: { x, y: yr0 + o }, naar: { x, y: yr1 - o } }, { van: { x: x + g, y: yr0 + o }, naar: { x: x + g, y: yr1 - o } });
+      x += g;
+    }
+  });
+  let y = o;
+  kolom.forEach((w, i) => {
+    y += w;
+    if (i < kolom.length - 1) {
+      hulpvouwen.push({ van: { x: xk0 + o, y }, naar: { x: xk1 - o, y } }, { van: { x: xk0 + o, y: y + g }, naar: { x: xk1 - o, y: y + g } });
+      y += g;
+    }
+  });
+  return normaliseer({ naam: "linnen", laag, methode: "kast", contour, vouwlijnen, hulpvouwen, naDrogenSnijden: [], flappen: [], looprichting: "y" });
+}
+
 /** H2: zichtbare naden van stuk per stuk bij een bak: 4 verticale ribben en de 4 onderribben. */
 export const NADEN_STUK_PER_STUK = 8;
 
@@ -749,7 +840,7 @@ export const NADEN_STUK_PER_STUK = 8;
  * rij = breedtes van de platen naast elkaar (in volgorde), lengte = lengte van de platen.
  * Looprichting evenwijdig aan de scharnieren (A11).
  */
-export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: number, omslag = 15, spleten?: number[]): Uitslagdeel {
+export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: number, omslag = 15, spleten?: number[], hm?: number): Uitslagdeel {
   // N3: een spleet per paar platen (een vaste hoek heeft afstand t); zonder lijst overal g
   const sp = (i: number) => spleten?.[i] ?? g;
   const b = rij.reduce((s, w) => s + w, 0) + rij.slice(1).reduce((s, _, i) => s + sp(i), 0) + 2 * omslag;
@@ -770,16 +861,30 @@ export function bouwKastbekleding(laag: Laag, rij: number[], lengte: number, g: 
       x += sp(i);
     }
   });
+  // N10, CH3: elke buitenhoek op 45° geknipt, hoekmarge hm tussen de knip en het hoekpunt van het grijsbord
+  const c = hm === undefined ? 0 : hoekKnip(omslag, hm);
   return normaliseer({
     naam: "linnen",
     laag,
     methode: "kast",
-    contour: [
-      { x: 0, y: 0 },
-      { x: b, y: 0 },
-      { x: b, y: h },
-      { x: 0, y: h },
-    ],
+    contour:
+      c > 0
+        ? [
+            { x: c, y: 0 },
+            { x: b - c, y: 0 },
+            { x: b, y: c },
+            { x: b, y: h - c },
+            { x: b - c, y: h },
+            { x: c, y: h },
+            { x: 0, y: h - c },
+            { x: 0, y: c },
+          ]
+        : [
+            { x: 0, y: 0 },
+            { x: b, y: 0 },
+            { x: b, y: h },
+            { x: 0, y: h },
+          ],
     vouwlijnen,
     hulpvouwen,
     naDrogenSnijden: [],

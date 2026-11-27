@@ -9,7 +9,7 @@ async function nieuw(page: import("@playwright/test").Page, id: string) {
 }
 
 test("SZ1, SZ2, SZ4, SZ5: chitsu A: Scharnieren aan (sneltoets S), legenda, half open", async ({ page }) => {
-  await nieuw(page, "chitsuA");
+  await nieuw(page, "chitsu");
   const weergave = page.getByTestId("weergave3d");
   await expect(page.getByTestId("scharnier-legenda")).toHaveCount(0);
   await page.locator("canvas").click({ position: { x: 5, y: 5 } });
