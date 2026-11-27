@@ -4,9 +4,9 @@ import { bewerk, verschuifSchot, STANDAARD_VAKREGELS } from "../bouwstenen/vakin
 import { berekenMaten } from "../maten";
 import { standaardInstellingen, type Onderdeel, type Ontwerp, type Parameter, type Vakindeling, type Wijziging } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
-import { berekenTemplate } from "../templates";
+import { berekenTemplate, type TemplateResultaat } from "../templates";
 import { EIGENAARS, type As, type Eigenaarsregel } from "./eigenaars";
-import { dunsteAs } from "./log";
+import { blokkenMetLog, dunsteAs } from "./log";
 
 // H8.1: verschuivingen kleiner dan 0,25 tellen als 0.
 export const DREMPEL = 0.25;
@@ -207,12 +207,15 @@ function huidig(o: Ontwerp, naam: string): number {
 
 const gebruiker = (waarde: number): Parameter => ({ waarde: r6(waarde), bron: "gebruiker", status: "vastgezet" });
 
-function zetParameter(o: Ontwerp, naam: string, delta: number): void {
+function zetParameter(o: Ontwerp, naam: string, delta: number, vooraf?: { segmenten: Record<string, { hs: number }>; blokken: Blok3D[]; ids: string[] }): void {
   if (naam === "hs") {
-    // H8.2 O1: hs is een parameter van het segment
-    for (const [id, seg] of Object.entries(o.segmenten ?? {})) {
-      const nu = berekenTemplate(o).segmenten[id]?.hs ?? 0;
-      o.segmenten![id] = { ...seg, schotHoogte: gebruiker(nu + delta) };
+    // H8.2 O1: hs is een parameter van het segment. VB6 (plan 0.6.1): de hoogte van vóór de wijzigingen (niet na een
+    // eerder doorgevoerde Hb) en alleen het segment van de verschoven schotten
+    const segmenten = vooraf ? new Set(vooraf.ids.map((id) => vooraf.blokken.find((b) => b.id === id)?.segment).filter((s): s is string => !!s)) : undefined;
+    for (const id of Object.keys(vooraf?.segmenten ?? berekenTemplate(o).segmenten)) {
+      if (segmenten && segmenten.size > 0 && !segmenten.has(id)) continue;
+      const nu = vooraf?.segmenten[id]?.hs ?? berekenTemplate(o).segmenten[id]?.hs ?? 0;
+      o.segmenten = { ...(o.segmenten ?? {}), [id]: { ...(o.segmenten?.[id] ?? {}), schotHoogte: gebruiker(nu + delta) } } as Ontwerp["segmenten"];
     }
     return;
   }
@@ -296,6 +299,7 @@ export function pasToe(o: Ontwerp, v: Vertaling, keuzes: Record<number, Keuze> =
   const n: Ontwerp = JSON.parse(JSON.stringify(o)) as Ontwerp;
   const ctx = contextVan(o);
   const log = o.wijzigingslog ?? [];
+  const segmentenVooraf = berekenTemplate(o).segmenten;
   v.voorstellen.forEach((vs, i) => {
     const keuze = keuzes[i] ?? (vs.soort === "lokaal" ? vs.keuzes[0] : "doorvoeren");
     switch (vs.soort) {
@@ -303,7 +307,7 @@ export function pasToe(o: Ontwerp, v: Vertaling, keuzes: Record<number, Keuze> =
       case "tegenstrijdig":
         if (vs.eigenaar === "vakindeling") zetVakindeling(n, vs.onderdelen[0]!, vs.delta, ctx);
         else if (vs.eigenaar === "legplank") zetLegplank(n, vs.onderdelen[0]!, vs.delta);
-        else zetParameter(n, vs.eigenaar, vs.delta);
+        else zetParameter(n, vs.eigenaar, vs.delta, { segmenten: segmentenVooraf, blokken: ctx.blokken ?? [], ids: vs.onderdelen });
         if (vs.soort === "tegenstrijdig") {
           for (const u of vs.uitzonderingen) uitzondering(n, ctx, u.onderdeel, asVan(log, u.onderdeel), vs.delta + u.afwijking);
         }
@@ -313,7 +317,7 @@ export function pasToe(o: Ontwerp, v: Vertaling, keuzes: Record<number, Keuze> =
           const id = Object.keys(n.segmenten ?? {})[0];
           if (id) n.segmenten![id] = { ...n.segmenten![id], vakindeling: bewerk(n.segmenten![id]!.vakindeling as Vakindeling, { soort: "vak-erbij", rij: vs.rij }) };
         } else if (keuze === "doorvoeren" && vs.eigenaar) {
-          zetParameter(n, vs.eigenaar, vs.delta);
+          zetParameter(n, vs.eigenaar, vs.delta, { segmenten: segmentenVooraf, blokken: ctx.blokken ?? [], ids: vs.onderdelen });
         } else if (vs.nieuw) {
           n.onderdelen = { ...(n.onderdelen ?? {}), [vs.onderdelen[0]!]: { ...vs.nieuw, status: "vrij" } };
         } else {
@@ -450,4 +454,54 @@ export function pasOnderdelenToe(blokken: Blok3D[], onderdelen: Record<string, O
     });
   }
   return uit;
+}
+
+/**
+ * H8.7, VB2 (plan 0.6.1): "Exporteren zoals in 3D": elk blok dat het open log verandert, wordt een uitzondering met
+ * de maat en plaats uit 3D; een nieuw deel wordt een vrij onderdeel, een verwijderd deel blijft verwijderd. Het log
+ * is daarna leeg (het ontwerp is parametrisch met uitzonderingen). Maten langs x, y, z = lengte, dikte, breedte (B5).
+ */
+export function zoalsIn3D(o: Ontwerp): Ontwerp {
+  const log = o.wijzigingslog ?? [];
+  if (log.length === 0) return o;
+  const n: Ontwerp = JSON.parse(JSON.stringify(o)) as Ontwerp;
+  const voor = pasOnderdelenToe(berekenTemplate(o).blokken, o.onderdelen);
+  const na = blokkenMetLog(voor, log);
+  const perId = new Map(voor.map((b) => [b.id, b]));
+  const onderdelen: Record<string, Onderdeel> = { ...(n.onderdelen ?? {}) };
+  for (const b of na) {
+    const oud = perId.get(b.id);
+    const zelfde = oud && [0, 1, 2].every((i) => Math.abs(oud.min[i]! - b.min[i]!) < 1e-6 && Math.abs(oud.max[i]! - b.max[i]!) < 1e-6);
+    if (zelfde) continue;
+    onderdelen[b.id] = {
+      code: b.code,
+      lengte: r6(b.max[0] - b.min[0]),
+      dikte: r6(b.max[1] - b.min[1]),
+      breedte: r6(b.max[2] - b.min[2]),
+      positie: { x: r6(b.min[0]), y: r6(b.min[1]), z: r6(b.min[2]) },
+      rotatie: { x: 0, y: 0, z: 0 },
+      status: oud ? "uitzondering" : "vrij",
+    };
+  }
+  for (const b of voor) if (!na.some((x) => x.id === b.id)) onderdelen[b.id] = { ...(onderdelen[b.id] ?? { code: b.code, lengte: r6(b.max[0] - b.min[0]), dikte: r6(b.max[1] - b.min[1]), breedte: r6(b.max[2] - b.min[2]), positie: { x: r6(b.min[0]), y: r6(b.min[1]), z: r6(b.min[2]) }, rotatie: { x: 0, y: 0, z: 0 } }), status: "verwijderd" };
+  n.onderdelen = onderdelen;
+  delete n.wijzigingslog;
+  n.modus = "parametrisch";
+  return n;
+}
+
+/**
+ * H8.7, VB1, N31 (plan 0.6.1): één effectief ontwerp: template(parameters) → uitzonderingen en vrije onderdelen → het
+ * open log. Een open log telt mee als uitzonderingen (zoals in 3D), zodat stuklijst, handleiding, papier, grijsbord,
+ * vakdiagram en voorblad hetzelfde tonen als de 3D-weergave.
+ */
+export function effectiefOntwerp(o: Ontwerp): Ontwerp {
+  return (o.wijzigingslog ?? []).length > 0 ? zoalsIn3D(o) : o;
+}
+
+/** VB1: het resultaat van het effectieve ontwerp, met de blokken zoals in 3D (uitzonderingen en vrije delen). */
+export function effectiefResultaat(o: Ontwerp): TemplateResultaat {
+  const e = effectiefOntwerp(o);
+  const r = berekenTemplate(e);
+  return { ...r, blokken: pasOnderdelenToe(r.blokken, e.onderdelen) };
 }

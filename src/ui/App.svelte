@@ -18,6 +18,7 @@
   import Vrijpaneel from "./Vrijpaneel.svelte";
   import VrijPopup from "./VrijPopup.svelte";
   import { blokkenMetLog } from "../kern/vrij/log";
+  import { effectiefOntwerp, pasToe, vertaalOntwerp, zoalsIn3D } from "../kern/vrij/vertaal";
   import { pasOnderdelenToe } from "../kern/vrij/vertaal";
   import type { Wijziging } from "../kern/ontwerp";
   import type { Blok3D } from "../drie-d/blokken";
@@ -60,7 +61,10 @@
   const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
   const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
   // H14, F1: één effectieve stuklijst voor alle uitvoer
-  const stuklijst = $derived(effectieveStuklijst(staat.ontwerp, resultaat));
+  // H8.7, VB1 (plan 0.6.1): één effectief ontwerp: een open log uit vrij boetseren telt mee (zoals in 3D)
+  const effectief = $derived(effectiefOntwerp(staat.ontwerp));
+  const effectiefRes = $derived(effectief === staat.ontwerp ? resultaat : berekenTemplate(effectief));
+  const stuklijst = $derived(effectieveStuklijst(effectief, effectiefRes));
   const dikte = $derived(staat.ontwerp.instellingen.t ?? standaardInstellingen.t);
   // H8: vrij boetseren: de vorm volgt het log (en een handeling die nog bezig is); B5: uitzonderingen en vrije delen
   const vrij = $derived(staat.ontwerp.modus === "vrij");
@@ -111,7 +115,7 @@
   const uitslagen = $derived(maten ? berekenUitslagen(maten) : null);
   // H15, H16: bekledingsvlakken en papier voor alle templates (H16.5)
   const vlakken = $derived(alleVlakken(staat.ontwerp, resultaat));
-  const papier = $derived(berekenPapier(staat.ontwerp, resultaat));
+  const papier = $derived(berekenPapier(effectief, effectiefRes));
   const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken));
   // H16.4, punt 5; H16.6, PZ1: in 3D de kleur van het papier op elk zijvlak, uit vlakIndexen (één bron, ook prisma's)
   const indexen = $derived(vlakken.map((v) => ({ id: v.id, ix: vlakIndexen(v, blokken) })));
@@ -246,12 +250,24 @@
   // P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide
   let exportOpen = $state(false);
   let exportKeuze = $state<"aftekening" | "print" | "beide">("aftekening");
-  async function pdf() {
+  // H8.7, VB2 (plan 0.6.1): een open log uit vrij boetseren wordt nooit stil genegeerd: eerst een keuze
+  let vrijExport = $state(false);
+  async function pdf(keuzeLog?: "doorvoeren" | "zoals3d") {
     exportOpen = false;
+    if ((staat.ontwerp.wijzigingslog ?? []).length > 0 && !keuzeLog) {
+      vrijExport = true;
+      return;
+    }
+    vrijExport = false;
+    if (keuzeLog === "doorvoeren") {
+      const huidig = $state.snapshot(staat.ontwerp) as Ontwerp;
+      staat.ontwerp = pasToe(huidig, vertaalOntwerp(huidig));
+    }
     pdfBezig = true;
     try {
       const [{ maakHandleiding, maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
-      const ontwerp = $state.snapshot(staat.ontwerp) as Ontwerp;
+      const snapshot = $state.snapshot(staat.ontwerp) as Ontwerp;
+      const ontwerp = keuzeLog === "zoals3d" ? zoalsIn3D(snapshot) : snapshot;
       const keuze = { aftekening: exportKeuze !== "print", print: exportKeuze !== "aftekening" };
       // H20, HL1: de kraagdoos heeft zijn eigen handleiding (de norm); de andere templates de generator van H20
       const h = maten
@@ -349,7 +365,18 @@
       <label><input type="radio" name="export" value={k} bind:group={exportKeuze} /> {t(`export.${k}`)}</label>
     {/each}
     <p>{t("export.uitleg")}</p>
-    <button onclick={pdf}>{t("export.maak")}</button>
+    <button onclick={() => pdf()}>{t("export.maak")}</button>
+  </div>
+{/if}
+
+{#if vrijExport}
+  <!-- H8.7, VB2: wijzigingen uit vrij boetseren die nog niet zijn doorgevoerd -->
+  <div class="export" role="dialog" aria-label={t("export.vrijTitel")} data-testid="vrij-export">
+    <strong>{t("export.vrijTitel")}</strong>
+    <p>{t("export.vrijUitleg")}</p>
+    <button onclick={() => pdf("doorvoeren")}>{t("export.vrijDoorvoeren")}</button>
+    <button onclick={() => pdf("zoals3d")}>{t("export.vrijZoals3d")}</button>
+    <button onclick={() => (vrijExport = false)}>{t("export.vrijAnnuleren")}</button>
   </div>
 {/if}
 

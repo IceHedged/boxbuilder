@@ -962,5 +962,11 @@
   "grijsbord.formaat": "Formaat",
   "grijsbord.formaatStandaard": "A5 (A4 als nodig)",
   "grijsbord.formaatA4": "A4",
-  "grijsbord.velrand": "Velrand bijsnijden"
+  "grijsbord.velrand": "Velrand bijsnijden",
+  "export.vrijTitel": "Wijzigingen uit vrij boetseren",
+  "export.vrijUitleg": "Er zijn wijzigingen uit vrij boetseren die nog niet zijn doorgevoerd.",
+  "export.vrijDoorvoeren": "Doorvoeren en exporteren",
+  "export.vrijZoals3d": "Exporteren zoals in 3D",
+  "export.vrijAnnuleren": "Annuleren",
+  "melding.papier-past-niet-meer": "Papier van {vlak} past niet meer: controleer de uitslag."
 }

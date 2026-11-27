@@ -20,6 +20,7 @@ import { inzettenVan, vouwInzetten } from "./inzetten";
 import { vouwreeks } from "../kern/bekleding/vouwreeks";
 import type { Uitslagdeel } from "../kern/uitslag";
 import { berekenTemplate, kaartNaam } from "../kern/templates";
+import { pasOnderdelenToe } from "../kern/vrij/vertaal";
 import { grijsbordKeuze, grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat, type GrijsbordInstelling } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
 import type { LinnenScharnier } from "../kern/scharnieren";
@@ -265,12 +266,14 @@ function scharnierRegel(s: LinnenScharnier, tk: HandleidingTeksten): string {
  * H20 (HL1–HL10): handleiding van een template uit de stappenbibliotheek. Volgorde (HL10): voorblad → snijoverzicht →
  * bouw- en bekleedstappen → aftekentekeningen grijsbord → papier → linnen → print 1:1.
  */
-export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
+export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
   const tk = teksten(taal);
   const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
   // H14, F1: één effectieve stuklijst voor voorblad, snijoverzicht, stappen en grijsbordindeling
-  const stuklijst = effectieveStuklijst(ontwerp, r);
-  const papier = berekenPapier(ontwerp, r);
+  const stuklijst = effectieveStuklijst(ontwerp, parametrisch);
+  const papier = berekenPapier(ontwerp, parametrisch);
+  // H8.7, VB1 (plan 0.6.1): de tekeningen (voorblad, stappen) met de blokken zoals in 3D: uitzonderingen en vrije delen
+  const r: TemplateResultaat = ontwerp.onderdelen ? { ...parametrisch, blokken: pasOnderdelenToe(parametrisch.blokken, ontwerp.onderdelen) } : parametrisch;
   const vlakken = alleVlakken(ontwerp, r);
   const papierVan = toewijzing(ontwerp, vlakken);
   const stappen = handleidingStappen(ontwerp, r);

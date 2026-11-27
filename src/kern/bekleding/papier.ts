@@ -3,6 +3,7 @@
 // Linnen (F3) volgt dezelfde indeling op linnenbanen (G2: standaard 1000 × 700). Zuiver, geen DOM.
 import type { VelMaat } from "../indeling";
 import type { Ontwerp } from "../ontwerp";
+import { omhulling, type Blok3D } from "../ruimte";
 import { berekenMetOpties, type LaagOpties, type PapierResultaat, type Papierstatus } from "../papier";
 import { pasOnderdelenToe } from "../vrij/vertaal";
 import type { TemplateMelding, TemplateResultaat } from "../templates/type";
@@ -40,10 +41,43 @@ function metRolLengte(r: PapierResultaat, breedte: number): PapierResultaat & { 
 }
 
 /** H16.5: status, keuzes en vel-indeling voor elke papiersoort van het ontwerp. */
+/**
+ * H8.7, VB4 (plan 0.6.1): papier volgt. Een vlak met ten minste één gewijzigd blok (uitzondering of uit het log) krijgt
+ * zijn maat uit de omhulling van zijn blokken: elke maat (Lo, Wo, Ho) verandert met de verandering van de as die bij
+ * die maat hoort. Zijn de blokken niet even veel veranderd (bijv. wanden met een verschillende hoogte): een melding.
+ */
+function papierVolgt(vlakken: Bekledingsvlak[], oud: Blok3D[], nieuw: Blok3D[]): { vlakken: Bekledingsvlak[]; meldingen: TemplateMelding[] } {
+  const meldingen: TemplateMelding[] = [];
+  const perOud = new Map(oud.map((b) => [b.id, b]));
+  const perNieuw = new Map(nieuw.map((b) => [b.id, b]));
+  const anders = (a: Blok3D, b: Blok3D) => [0, 1, 2].some((i) => Math.abs(a.min[i]! - b.min[i]!) > 1e-6 || Math.abs(a.max[i]! - b.max[i]!) > 1e-6);
+  const uit = vlakken.map((v) => {
+    const ids = v.blokken.map((z) => z.id).filter((id) => perOud.has(id) && perNieuw.has(id));
+    const gewijzigd = ids.filter((id) => anders(perOud.get(id)!, perNieuw.get(id)!));
+    if (gewijzigd.length === 0 || v.maat.Ho === 0) return v;
+    const ho = omhulling(ids.map((id) => perOud.get(id)!));
+    const hn = omhulling(ids.map((id) => perNieuw.get(id)!));
+    const ext = (h: typeof ho, i: number) => h.max[i]! - h.min[i]!;
+    const vrij = [0, 1, 2];
+    const maat = { ...v.maat };
+    for (const k of ["Lo", "Wo", "Ho"] as const) {
+      const i = vrij.sort((a, b) => Math.abs(ext(ho, a) - maat[k]) - Math.abs(ext(ho, b) - maat[k]))[0]!;
+      vrij.splice(vrij.indexOf(i), 1);
+      maat[k] = maat[k] + ext(hn, i) - ext(ho, i);
+    }
+    // ongelijk veranderd: de maat van de omhulling past niet bij elke wand
+    const veranderingen = new Set(gewijzigd.map((id) => [0, 1, 2].map((i) => Math.round((ext(omhulling([perNieuw.get(id)!]), i) - ext(omhulling([perOud.get(id)!]), i)) * 10) / 10).join("|")));
+    if (veranderingen.size > 1) meldingen.push({ code: "papier-past-niet-meer", waarden: { vlak: v.id } });
+    return { ...v, maat };
+  });
+  return { vlakken: uit, meldingen };
+}
+
 export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): PapierPerVlak[] {
-  const vlakken = alleVlakken(ontwerp, resultaat);
-  const papier = toewijzing(ontwerp, vlakken);
   const blokken = pasOnderdelenToe(resultaat.blokken, ontwerp.onderdelen);
+  const volgt = papierVolgt(alleVlakken(ontwerp, resultaat), resultaat.blokken, blokken);
+  const vlakken = volgt.vlakken;
+  const papier = toewijzing(ontwerp, vlakken);
   // BK2: een opleg op het front alleen als het papier anders is dan dat van lade.buiten
   const anderFront = papier["lade.front"] !== papier["lade.buiten"];
   const ctx = contextVan(ontwerp, blokken, anderFront);
@@ -51,7 +85,7 @@ export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): P
   // H16.6: een rol van het palet die niets bekleedt, staat niet in de uitvoer (stuklijst, handleiding)
   const inGebruik = new Set(Object.values(papier));
   const resultaten = (ontwerp.papiersoorten ?? []).filter((p) => !p.palet || inGebruik.has(p.id)).map((soort): PapierPerVlak => {
-    const meldingen: TemplateMelding[] = [];
+    const meldingen: TemplateMelding[] = volgt.meldingen.filter((m) => papier[String(m.waarden?.vlak)] === soort.id);
     const lagen: LaagOpties[] = [];
     for (const v of vlakken.filter((x) => papier[x.id] === soort.id)) {
       const laag = laagVoor(ontwerp, v.id)!;

@@ -1,6 +1,8 @@
 // Plan 0.6.1, hoofdstuk 12: pagina's van de handleiding als SVG in docs/0.6.1/svg/ (daarna als PNG met
 // SCHERMAFDRUK=1 npx playwright test schermafdrukken-061). Alleen met SCHERMAFDRUK=1, anders overgeslagen.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { leesOntwerp } from "../src/kern/bestand";
+import { pasToe, vertaalOntwerp } from "../src/kern/vrij/vertaal";
 import { describe, it } from "vitest";
 import { vulBekleding } from "../src/kern/bekleding/toewijzing";
 import type { Ontwerp } from "../src/kern/ontwerp";
@@ -39,5 +41,15 @@ describe.skipIf(!process.env.SCHERMAFDRUK)("0.6.1: pagina's voor de schermafdruk
     const o = vulBekleding({ ...nieuwOntwerpVan("o5", "nl", undefined, "Ladekast"), segmenten: { lade1: indeling(2, 2), lade2: indeling(2, 2), lade3: indeling(2, 2) } });
     pagina("w7-ladekast-snijoverzicht", o, /^Snijoverzicht/);
     pagina("w7-ladekast-grijsbord-vel", o, /^Grijsbord – vel 1[23] van/, true);
+  });
+
+  it("W8: vrij-bestand na Doorvoeren: voorblad en stap 2", () => {
+    mkdirSync(MAP, { recursive: true });
+    const r = leesOntwerp(readFileSync("tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder", "utf8"));
+    if (!r.ok) throw new Error("bestand");
+    const n = pasToe(r.ontwerp, vertaalOntwerp(r.ontwerp));
+    const h = maakHandleidingVan(n, berekenTemplate(n), "nl", { aftekening: false, print: false });
+    writeFileSync(`${MAP}/w8-vrij-voorblad.svg`, h.paginas[0]!.svg);
+    writeFileSync(`${MAP}/w8-vrij-stap-2.svg`, h.paginas.find((p) => /^2\. /.test(p.titel))!.svg);
   });
 });
