@@ -362,7 +362,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
             ...(vlak ? { vlak } : {}),
             scharnieren: regels,
             ...(verschillen?.length ? { verschillen } : {}),
-            ...(onderdeel ? { onderdeel: { naam: tk.t(`onderdeel.${onderdeel.id}`), blokken: eigenBlokken(r, onderdeel, ctx.blokken) } } : {}),
+            ...(onderdeel ? { onderdeel: { naam: tk.t(onderdeel.naam ?? `onderdeel.${onderdeel.id}`), blokken: eigenBlokken(r, onderdeel, ctx.blokken) } } : {}),
             ...(inzetten.length ? { inzetten } : {}),
             ...(stap.soort === "klaar" ? { klaar: { dicht, open } } : {}),
           },
@@ -394,5 +394,8 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
  * vanaf 0.6 (N16) ook de bakkentoren: alle templates gebruiken de generator van H20.
  */
 export function maakHandleidingVan(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
+  // OD1, SC-d (plan 0.6.1): een blok zonder onderdeel is een harde fout; geen PDF met ontbrekende stappen
+  const fout = r.meldingen.find((m) => m.code === "blok-zonder-onderdeel");
+  if (fout) throw new Error(vul(vertaal(taal, "melding.blok-zonder-onderdeel"), { blokken: String(fout.waarden?.blokken ?? "") }));
   return maakTemplateHandleiding(ontwerp, r, taal, keuze);
 }

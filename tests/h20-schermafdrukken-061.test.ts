@@ -1,0 +1,27 @@
+// Plan 0.6.1, hoofdstuk 12: pagina's van de handleiding als SVG in docs/0.6.1/svg/ (daarna als PNG met
+// SCHERMAFDRUK=1 npx playwright test schermafdrukken-061). Alleen met SCHERMAFDRUK=1, anders overgeslagen.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { describe, it } from "vitest";
+import { vulBekleding } from "../src/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/kern/templates";
+import { maakHandleidingVan } from "../src/pdf/handleiding";
+
+const MAP = "docs/0.6.1/svg";
+const indeling = (rijen: number, vakken: number) => ({
+  vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: rijen }, () => ({ aandeel: 1, vakken: Array.from({ length: vakken }, () => ({ aandeel: 1 })) })) },
+});
+
+/** Schrijf de pagina's waarvan de titel past bij `patroon` als `<naam>-<n>.svg`. */
+function pagina(naam: string, o: Ontwerp, patroon: RegExp): void {
+  const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
+  h.paginas.filter((p) => patroon.test(p.titel)).forEach((p, i) => writeFileSync(`${MAP}/${naam}-${i + 1}.svg`, p.svg));
+}
+
+describe.skipIf(!process.env.SCHERMAFDRUK)("0.6.1: pagina's voor de schermafdrukken", () => {
+  it("W4: clamshell met lade: twee stappen schotten (romp en lade)", () => {
+    mkdirSync(MAP, { recursive: true });
+    const o = vulBekleding({ ...nieuwOntwerpVan("o3", "nl", undefined, "Clamshell met lade"), segmenten: { bakBoven: indeling(2, 1), lade1: indeling(2, 2) } });
+    pagina("w4-clamshell-schotten-plaatsen", o, /Schotten in de/);
+  });
+});

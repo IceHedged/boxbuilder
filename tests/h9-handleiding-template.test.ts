@@ -63,8 +63,8 @@ describe("T11, BV2: stappenreeks per template (plan 0.6: per onderdeel)", () => 
   });
 
   it("vakdiagram bij schotten plaatsen (O1); geen schotstappen zonder schotten (O3)", () => {
-    expect(stappen("o1").find((s) => s.id === "samen.schottenPlaatsen")?.segment).toBe("bak");
-    expect(stappen("o3").map((s) => s.id)).not.toContain("samen.schottenPlaatsen");
+    expect(stappen("o1").find((s) => s.id === "samen.schottenPlaatsen.bak")?.segment).toBe("bak");
+    expect(stappen("o3").map((s) => s.id).filter((id) => id.startsWith("samen.schottenPlaatsen"))).toEqual([]);
   });
 
   it("lade passen met stopstrook als meet na (A10)", () => {
@@ -103,7 +103,7 @@ describe("T11: handleiding per template", () => {
   it("vakdiagram met maten op de pagina 'schotten plaatsen'", () => {
     const o = nieuwOntwerpVan("o1", "nl");
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
-    const p = h.paginas.find((x) => x.titel.includes("Schotten plaatsen"))!;
+    const p = h.paginas.find((x) => x.titel.includes("Schotten in de bak plaatsen"))!;
     expect(p.svg).toContain("73 × 73,5");
   });
 });

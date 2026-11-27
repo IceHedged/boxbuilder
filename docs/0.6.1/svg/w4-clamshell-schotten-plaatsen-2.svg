@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>19. Schotten in de lade plaatsen</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="20" font-family="sans-serif" font-size="6" font-weight="bold">19. Schotten in de lade plaatsen</text>
+<text x="10" y="28" font-family="sans-serif" font-size="3.1" >Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van</text>
+<text x="10" y="32.185" font-family="sans-serif" font-size="3.1" >8 mm komen op de wanden. Controleer de vakmaten in het diagram.</text>
+<text x="150" y="32" font-family="sans-serif" font-size="3" font-weight="bold">Netto vakmaten (4 vakken)</text>
+<g transform="translate(150 36)"><rect x="2" y="7.91" width="131" height="89.18" fill="#fffdf8" stroke="#333" stroke-width="1.2"/><rect x="66.73" y="7.91" width="1.54" height="43.82" fill="#6b6358"/><rect x="2" y="51.73" width="131" height="1.54" fill="#6b6358"/><rect x="66.73" y="53.27" width="1.54" height="43.82" fill="#6b6358"/><text x="34.36" y="32.82" font-size="9" text-anchor="middle" fill="#333">100,5 × 68</text><text x="100.64" y="32.82" font-size="9" text-anchor="middle" fill="#333">100,5 × 68</text><text x="34.36" y="78.18" font-size="9" text-anchor="middle" fill="#333">100,5 × 68</text><text x="100.64" y="78.18" font-size="9" text-anchor="middle" fill="#333">100,5 × 68</text></g>
+<path d="M134 142.903 L134 125.927 L133.316 126.322 L133.316 143.297 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M62.889 84.871 L62.205 85.266 L133.316 126.322 L134 125.927 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M62.205 102.241 L133.316 143.297 L133.316 126.322 L62.205 85.266 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 0.197 0 0.395 97.761 114.282)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="LV">LV</text>
+<path d="M62.889 102.636 L62.889 85.661 L15.368 113.097 L15.368 130.073 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M62.205 85.266 L14.684 112.703 L15.368 113.097 L62.889 85.661 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M14.684 129.678 L15.368 130.073 L15.368 113.097 L14.684 112.703 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 -0.197 0 0.395 39.128 107.867)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="LZ">LZ</text>
+<path d="M132.632 142.903 L132.632 142.113 L85.111 169.549 L85.111 170.339 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M62.889 101.847 L15.368 129.283 L85.111 169.549 L132.632 142.113 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M15.368 130.073 L85.111 170.339 L85.111 169.549 L15.368 129.283 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 -0.197 0.342 0.197 74 135.698)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="LB">LB</text>
+<path d="M98.034 115.9 L98.034 100.307 L74.752 113.749 L74.752 129.342 Z" fill="#bf9039" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M97.35 99.912 L74.068 113.354 L74.752 113.749 L98.034 100.307 Z" fill="#e3bb71" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M74.068 128.947 L74.752 129.342 L74.752 113.749 L74.068 113.354 Z" fill="#a37b31" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 -0.197 0 0.395 86.393 114.825)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="SK">SK</text>
+<path d="M109.145 149.278 L109.145 133.685 L108.462 134.079 L108.462 149.673 Z" fill="#bf9039" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M39.538 93.497 L38.855 93.892 L108.462 134.079 L109.145 133.685 Z" fill="#e3bb71" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M38.855 109.485 L108.462 149.673 L108.462 134.079 L38.855 93.892 Z" fill="#a37b31" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 0.197 0 0.395 73.658 121.782)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="SL">SL</text>
+<path d="M73.932 129.816 L73.932 114.223 L50.65 127.664 L50.65 143.258 Z" fill="#bf9039" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M73.248 113.828 L49.966 127.27 L50.65 127.664 L73.932 114.223 Z" fill="#e3bb71" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M49.966 142.863 L50.65 143.258 L50.65 127.664 L49.966 127.27 Z" fill="#a37b31" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 -0.197 0 0.395 62.291 128.74)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="SK">SK</text>
+<path d="M133.316 143.297 L133.316 126.322 L85.795 153.759 L85.795 170.734 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M132.632 125.927 L85.111 153.364 L85.795 153.759 L133.316 126.322 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M85.111 170.339 L85.795 170.734 L85.795 153.759 L85.111 153.364 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 -0.197 0 0.395 109.556 148.528)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="LZ">LZ</text>
+<path d="M85.795 170.734 L85.795 153.759 L85.111 154.153 L85.111 171.129 Z" fill="#b1aea7" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M14.684 112.703 L14 113.097 L85.111 154.153 L85.795 153.759 Z" fill="#d7d4ce" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M14 130.073 L85.111 171.129 L85.111 154.153 L14 113.097 Z" fill="#97958f" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<text transform="matrix(0.342 0.197 0 0.395 49.556 142.113)" x="0" y="3.546" font-family="sans-serif" font-size="10.132" text-anchor="middle" fill="#222" font-weight="bold" data-code="LV">LV</text>
+<path d="M50.581 142.824 L50.581 142.587 L46.308 145.054 L46.308 145.291 Z" fill="#d2cbbc" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M48.53 141.402 L44.256 143.87 L46.308 145.054 L50.581 142.587 Z" fill="#f3ede0" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M44.256 144.107 L46.308 145.291 L46.308 145.054 L44.256 143.87 Z" fill="#b3ada1" stroke="#333" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M74 121.585 L74 125.244" stroke="#c0392b" stroke-width="0.45" fill="none"/><path d="M74 126.575 L73.168 124.912 L74.832 124.912 Z" fill="#c0392b"/>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Clamshell met lade · Boxbuilder · pagina 21 van 23</text>
+</svg>

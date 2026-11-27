@@ -757,7 +757,8 @@ export function stapPaginaH20(x: StapInhoud, tk: HandleidingTeksten, voet: strin
       const svg = vakdiagramSvg(segment.maten, segment.netto, { breedte: 135, hoogte: 105, getal: g });
       uit.push(tekst(150, 32, tk.t("tstap.schottenPlaatsen.diagram", { n: String(vakRechthoeken(segment.maten).length) }), 3, 'font-weight="bold"'));
       uit.push(`<g transform="translate(150 36)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
-      kader = { x: 160, y: 145, b: 120, h: 52 };
+      // SC5 (plan 0.6.1): de gastheer alleen, open, met de schotten van boven: groot naast het diagram
+      kader = { x: MARGE, y: 62, b: 128, h: 132 };
     }
     const pijlen: Pijl[] = [];
     const v = stap.aanzicht.verschuiving;

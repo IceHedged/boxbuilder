@@ -87,6 +87,8 @@ export function alleLades(ontwerp: Ontwerp): Ontwerp {
 export function laagVoor(ontwerp: Ontwerp, vlakId: string): Bekledingslaag | undefined {
   const lagen = ontwerp.bekleding ?? [];
   for (let i = lagen.length - 1; i >= 0; i--) if (vlakIdsVan(lagen[i]!.vlakken).includes(vlakId)) return lagen[i];
+  // SC1 (plan 0.6.1): de schotten per gastheer (schotten.romp …) volgen "schotten" zolang ze geen eigen papier hebben
+  if (/^schotten\./.test(vlakId)) return laagVoor(ontwerp, "schotten");
   return undefined;
 }
 

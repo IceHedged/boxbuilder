@@ -144,6 +144,11 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
     taken.push({ taak: { soort: "samen", s }, sleutel: `samen#${s.id}`, na, prio: [Math.max(...s.delen.map((d) => idx.get(d) ?? 0)), 7.5] });
     for (const [o, f] of Object.entries(s.voor ?? {})) taken.find((t) => t.sleutel === fk(o, f))?.na.push(`samen#${s.id}`);
   }
+  // SC3, N24: schotten plaatsen vóór elke andere samenvoeging met de gastheer (op de kast, in de romp, in de toren)
+  for (const s of samen.filter((x) => x.eerst)) {
+    const gastheer = s.delen[0]!;
+    for (const t of taken) if (t.taak.soort === "samen" && t.taak.s !== s && !t.taak.s.eerst && t.taak.s.delen.includes(gastheer)) t.na.push(`samen#${s.id}`);
+  }
   // BV4: lus en pen ná buiten (fase 4 klaar) en vóór binnen (fase 6) van elk onderdeel met een deel van de sluiting
   if (sluiting.length) {
     taken.push({ taak: { soort: "sluiting", delen: sluiting }, sleutel: "sluiting", na: sluiting.map((o) => fk(o, 4)), prio: [Math.max(...sluiting.map((o) => idx.get(o) ?? 0)), 5] });
@@ -214,7 +219,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     for (const id of s.scharnieren) gedaanStroken.add(id);
     uit.push({ ...s, onderdeel: x.id, fase: f, zichtbaar: zichtbaarVan(x), ...(x.herhaling ? { herhaling: x.herhaling } : {}), ...(eerste ? { nieuwOnderdeel: true } : {}) });
   };
-  const naam = (x: Onderdeel) => ({ onderdeel: `onderdeel.${x.id}` });
+  const naam = (x: Onderdeel) => ({ onderdeel: x.naam ?? `onderdeel.${x.id}` });
 
   for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen)) {
     if (taak.soort === "sluiting") {
@@ -228,7 +233,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       for (const d of s.delen) geheel.add(d);
       for (const id of s.scharnieren) gedaanStroken.add(id);
       const nieuwDeel = onderdelen.find((d) => d.id === s.delen.at(-1))!;
-      const zichtbaar = [...geheel].flatMap((d) => onderdelen.find((x) => x.id === d)!.blokken).filter((id) => {
+      // SC5: schotten plaatsen: de gastheer alleen (het exemplaar met de eerste schotten), met de schotten
+      const inzet = s.eerst && nieuwDeel.gastheer;
+      const gastheer = inzet ? onderdelen.find((d) => d.id === nieuwDeel.gastheer!.id) : undefined;
+      const delenVan = inzet
+        ? [...(gastheer!.exemplaren[nieuwDeel.gastheer!.exemplaren[0] ?? 0] ?? gastheer!.blokken), ...(nieuwDeel.exemplaren[0] ?? nieuwDeel.blokken)]
+        : [...geheel].flatMap((d) => onderdelen.find((x) => x.id === d)!.blokken);
+      const zichtbaar = delenVan.filter((id) => {
         const b = perBlok.get(id)!;
         if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
         if (sluitingIds.includes(id)) return sluitingGedaan;
@@ -240,8 +251,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         id: `samen.${s.id}`,
         soort: "samenvoegen",
         samenvoeging: s.id,
-        kop: { sleutel: `samen.${s.id}.kop` },
-        uitleg: { sleutel: `samen.${s.id}.uitleg` },
+        kop: s.kop ?? { sleutel: `samen.${s.id}.kop` },
+        uitleg: s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` },
         bouw: [],
         codes: [...new Set(s.delen.flatMap((d) => codesVan(onderdelen.find((x) => x.id === d)!)))],
         ...(vlak ? { vlak } : {}),
@@ -251,6 +262,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         ...(s.segment ? { segment: s.segment } : {}),
         ...(s.meetNa ? { meetNa: true } : {}),
         ...(nieuwDeel.herhaling && s.verbinding !== "linnen" ? { herhaling: nieuwDeel.herhaling } : {}),
+        // SC5: de gastheer is nog los (niet op de kast, niet in de romp)
       });
       continue;
     }
@@ -353,6 +365,8 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const scharnieren = Object.keys(stand).filter((id) => (r.scharnieren ?? []).some((s) => s.id === id));
     const basis = scharnieren.length ? standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: stand }, ctx.blokken) : ctx.blokken;
     let b = eigenBlokken(r, x, basis).filter((z) => zicht.has(z.id) && !(stap.aanzicht?.doorsnede ?? []).includes(z.id));
+    // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
+    if (x.soort === "schotten" && stap.fase === 3) return platteSchotten(b);
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);
     return opTafel(b);
   }
@@ -367,6 +381,22 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     return b;
   }
   return ctx.blokken.filter((z) => zicht.has(z.id));
+}
+
+/** SC4: van elke soort schot (code) het eerste, plat (de dikte omhoog), naast elkaar met 15 ertussen. */
+function platteSchotten(blokken: Blok3D[]): Blok3D[] {
+  const uit: Blok3D[] = [];
+  let z = 0;
+  for (const code of [...new Set(blokken.map((b) => b.code))]) {
+    const b = blokken.find((x) => x.code === code)!;
+    const m = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((p, q) => q - p);
+    const vorm = { min: [0, 0, z] as Vec3, max: [m[0]!, m[2]!, z + m[1]!] as Vec3 };
+    const { vorm: _weg, ...rest } = b;
+    void _weg;
+    uit.push({ ...rest, ...vorm });
+    z += m[1]! + 15;
+  }
+  return uit;
 }
 
 /** Gedeelde gegevens voor de aanzichten van één ontwerp. */

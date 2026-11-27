@@ -32,3 +32,16 @@ test("W3: D6 met penseel binnen, lades open", async ({ page }) => {
   await page.waitForTimeout(400);
   await page.screenshot({ path: "docs/0.6.1/w3-d6-penseel-binnen-lades-open.png" });
 });
+
+// De pagina's uit docs/0.6.1/svg (tests/h20-schermafdrukken-061.test.ts) als PNG in docs/0.6.1/.
+test("pagina's van de handleiding als PNG", async ({ page }) => {
+  const { existsSync, readdirSync, readFileSync } = await import("node:fs");
+  const map = "docs/0.6.1/svg";
+  if (!existsSync(map)) return;
+  await page.setViewportSize({ width: 1188, height: 840 });
+  for (const naam of readdirSync(map).filter((f) => f.endsWith(".svg"))) {
+    const svg = readFileSync(`${map}/${naam}`, "utf8").replace(/width="297mm" height="210mm"/, 'width="1188" height="840"').replace(/width="210mm" height="297mm"/, 'width="840" height="1188"');
+    await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
+    await page.screenshot({ path: `docs/0.6.1/${naam.replace(/\.svg$/, ".png")}`, fullPage: true });
+  }
+});

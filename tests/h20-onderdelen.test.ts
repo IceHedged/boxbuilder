@@ -42,11 +42,11 @@ describe("OD4: tabel onderdelen (H20.4)", () => {
   };
   it.each([
     ["kraagdoos", undefined, {}, ["bak", "kraag", "deksel"], ["kraagInBak", "dekselPassen"]],
-    ["o1", undefined, { deksel: 1 }, ["bak", "schotten", "deksel"], ["schottenPlaatsen", "dekselPassen"]],
-    ["o2", undefined, {}, ["bak", "kast", "schotten"], ["bakOpKast", "schottenPlaatsen"]],
+    ["o1", undefined, { deksel: 1 }, ["bak", "schotten.bak", "deksel"], ["dekselPassen", "schottenPlaatsen.bak"]],
+    ["o2", undefined, {}, ["bak", "schotten.bak", "kast"], ["bakOpKast", "schottenPlaatsen.bak"]],
     ["o3a", undefined, {}, ["binnenbak", "buitenbak", "kast"], ["binnenbakOpK1", "buitenbakOpK3"]],
     ["o3", undefined, {}, ["romp", "dekselbak", "kast", "lade"], ["rompOpK1", "dekselbakOpK3", "ladePassen"]],
-    ["o4", undefined, {}, ["romp", "kast", "schotten", "lade"], ["rompOpK1", "schottenPlaatsen", "ladePassen"]],
+    ["o4", undefined, {}, ["romp", "schotten.bakBoven", "kast", "lade"], ["rompOpK1", "ladePassen", "schottenPlaatsen.bakBoven"]],
     ["o5", undefined, {}, ["romp", "lade×3"], ["ladePassen"]],
     ["chitsu", "B", {}, ["kast"], []],
     ["bakkentoren", "d5", {}, ["helftA", "helftB", "bak×2", "deksel"], ["helftenScharnier", "bakkenVerlijmen", "dekselPassen"]],

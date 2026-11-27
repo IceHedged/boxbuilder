@@ -21,7 +21,7 @@ export interface VouwFase {
   veranderd: string[];
 }
 
-export type VouwSoort = "kruis" | "strook" | "kast" | "plaat" | "polygoon" | "binnen";
+export type VouwSoort = "kruis" | "strook" | "kast" | "plaat" | "polygoon" | "binnen" | "schot";
 
 /** VR6: elk vlaktype (H15.3) heeft een fasedefinitie. */
 export const VOUWSOORT: Record<Bekledingsvlak["type"], VouwSoort> = {
@@ -33,7 +33,8 @@ export const VOUWSOORT: Record<Bekledingsvlak["type"], VouwSoort> = {
   binnenlinnen: "binnen",
   "veelhoek-buiten": "strook",
   "kast-binnen": "binnen",
-  schotpapier: "binnen",
+  // H12.9, SC6: schotpapier heeft eigen fases
+  schotpapier: "schot",
   "lade-front": "plaat",
   "vrij-plaat": "plaat",
   polygoon: "polygoon",
@@ -51,6 +52,8 @@ const TEKSTEN: Record<VouwSoort, string[]> = {
   plaat: ["vouw.plaatPlat", "vouw.hoeken", "vouw.plaatLang", "vouw.plaatKort"],
   polygoon: ["vouw.plaatPlat", "vouw.inkepen", "vouw.even", "vouw.oneven"],
   binnen: ["vouw.velLos", "vouw.binnenEerste", "vouw.binnenRest"],
+  // SC6: a. plat, schot op de middellijn · b. over de bovenrand · c. flappen van 8 om · d. (kruis) inkeping
+  schot: ["vouw.schotPlat", "vouw.schotOver", "vouw.schotFlappen", "vouw.schotInkeping"],
 };
 
 // ------------------------------------------------------------------ panelen uit de uitslag (vlakke graaf)
@@ -481,6 +484,9 @@ function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, n
       const midden = u.hoogte / 2;
       if (richting(x) === "x") r = c > midden ? 3 : 4;
       else r = x.diepte <= 1 ? 1 : 2;
+    } else if (soort === "schot") {
+      // SC6: de vouw over de bovenrand (een lijn langs x) in ronde 1, de flappen aan de uiteinden in ronde 2
+      r = richting(x) === "x" ? Math.max(1, ronde(o)) : 2;
     } else if (soort === "kast" || soort === "plaat") {
       r = richting(x) === (lang ? "x" : "y") ? 2 : 3;
     } else if (soort === "polygoon") {
@@ -512,7 +518,7 @@ export function vouwreeks(
   vlak: Pick<Bekledingsvlak, "type" | "id">,
   uitslagen: Uitslagdeel[],
   blokken: Blok3D[],
-  opties: { t: number; zijden?: VlakIndexen; hm?: number; g?: number },
+  opties: { t: number; zijden?: VlakIndexen; hm?: number; g?: number; kruis?: boolean },
 ): VouwFase[] {
   const soort = VOUWSOORT[vlak.type] ?? "kruis";
   const skelet = blokken.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
@@ -575,6 +581,8 @@ export function vouwreeks(
     vorige = new Map(g.map((x) => [x.paneel.id, k]));
   }
   void vorige;
+  // SC6 d: methode kruis: de inkeping door papier en karton
+  if (soort === "schot" && opties.kruis && fases.length) fases.push({ ...fases.at(-1)!, tekst: { sleutel: tekst[3]! }, pijlen: [], veranderd: ["inkeping"] });
   // VR4: elk volgend deel als eigen fase (helemaal gevouwen), met de vorige delen erbij
   let eerder = fases.at(-1)?.papier ?? [];
   delen.slice(1).forEach((u, i) => {

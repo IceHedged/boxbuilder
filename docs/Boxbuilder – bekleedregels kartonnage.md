@@ -911,6 +911,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | AF1 | Plan 0.6.1 noemt "nieuw H8.5" voor vrij boetseren naar handleiding; H8.5 bestaat al (testgevallen). | Het nieuwe hoofdstuk heet **H8.7**. De regelcodes (VB) blijven. |
 | AF2 | BZ2 noemt per template welke vlakken het exemplaar vullen; BZ3 vraagt een expliciete bodem in elke bak. | Het exemplaar komt op één plaats uit de onderdelen (`metExemplaren`), voor elk onderdeel met herhaling. Met BZ1 volgt de bodem van een doosvormige bak vanzelf (binnen = naar het midden); expliciet gemaakt bij de bakken van de bakkentoren, waar de fout zat. BZ6 bewaakt alle templates. Daarbij gevonden: het front van een gedraaide lade (D6) had een vaste zijde "voor"; nu volgt het de lade. |
 | AF3 | PZ3 zegt "elk zijvlak van een kartonblok"; dan tellen ook de randen van 2 mm van elke plaat, die in het echt onder de omslag van het vlak van die plaat liggen (H3) of een open kartonrand zijn. | Een **plaatrand** (een vierhoek met een zijde ≤ 3,5 mm) telt niet mee in PZ3. De lijst bewust verborgen zijden staat in `kern/verborgen.ts`, met een reden per zijde. |
+| AF4 | Plan 0.6.1, SC-a: "clamshell met lade met 2 vakken in de romp en 2 vakken in de dekselbak". De dekselbak van de clamshell met lade heeft geen segment (geen vakken); de export van 27 nov heeft schotten in de romp (SL 209,5 × 44) en in de lade (SL 203,5 × 39,5, SK 68 × 39,5). | SC-a test de romp en de lade: twee onderdelen (`schotten.bakBoven` bij de romp, `schotten.lade1` bij de lade), elk vóór zijn samenvoeging. Vakken in de dekselbak zijn niet gebouwd (niet in het plan). Bij lades (× n) is er één onderdeel `schotten.<segment>` met een exemplaar per lade (SC3: × n), niet één onderdeel per lade. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
@@ -1670,7 +1671,7 @@ Elke template levert zijn **onderdelen** (`onderdelen` in het resultaat van de k
 | Template | Onderdelen (volgorde BV1) | Samenvoegen |
 | --- | --- | --- |
 | Doosje met kraag | bak, kraag, deksel | kraag in bak (lijm), deksel passen |
-| Vakkenbak, Pennenbak | bak, schotten, deksel | schotten plaatsen, deksel passen |
+| Vakkenbak, Pennenbak | bak, schotten (vanaf 0.6.1: per segment, SC1), deksel | schotten plaatsen, deksel passen |
 | Scharnierdoos | bak, kast, schotten | bak op kast (lijm), schotten |
 | Clamshell | binnenbak, buitenbak, kast | binnenbak op K1, buitenbak op K3 |
 | Clamshell met lade | romp, dekselbak, kast, lade × n | romp op K1, dekselbak op K3, lade passen |

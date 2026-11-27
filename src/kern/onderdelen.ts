@@ -23,6 +23,17 @@ export interface Onderdeel {
   vlakken: string[];
   /** HL8: n lades, n bakken, 2 deuren. */
   herhaling?: number;
+  /** i18n-sleutel van de naam (standaard onderdeel.<id>). */
+  naam?: string;
+  /** H12.9, SC1, SC2: schotten: het onderdeel waarin ze staan en de exemplaren daarvan (index) met schotten. */
+  gastheer?: { id: string; exemplaren: number[] };
+}
+
+/** Een tekst uit i18n (zoals Tekst in de handleiding). */
+export interface SamenTekst {
+  sleutel: string;
+  sleutels?: Record<string, string>;
+  waarden?: Record<string, string>;
 }
 
 export type Verbinding = "lijm" | "linnen" | "schuif" | "inzet";
@@ -45,6 +56,11 @@ export interface Samenvoeging {
   segment?: string;
   /** A10: maat pas na passen bekend (stopstrook). */
   meetNa?: boolean;
+  /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */
+  eerst?: boolean;
+  /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
+  kop?: SamenTekst;
+  uitleg?: SamenTekst;
 }
 
 interface Def {
@@ -64,10 +80,6 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
   const heeft = (g: string) => r.blokken.some((b) => b.groep === g);
   const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
   const lade: Def = { id: "lade", soort: "lade", bij: groep("lade"), exemplaar: (b) => ladeVan.get(b.id) ?? "1" };
-  const schotten: Def = { id: "schotten", soort: "schotten", bij: groep("schot") };
-  const segment = Object.keys(r.segmenten).find((id) => r.segmenten[id]!.maten.rijen.some((rij) => rij.vakken.length > 1) || r.segmenten[id]!.maten.rijen.length > 1);
-  const schottenPlaatsen = (basis: string) =>
-    heeft("schot") ? [{ id: "schottenPlaatsen", delen: [basis, "schotten"], verbinding: "inzet" as const, ...(segment ? { segment } : {}) }] : [];
   const ladePassen = (basis: string) => (heeft("lade") ? [{ id: "ladePassen", delen: [basis, "lade"], verbinding: "schuif" as const, meetNa: true }] : []);
   switch (r.template) {
     case "kraagdoos":
@@ -84,13 +96,13 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
       };
     case "o1":
       return {
-        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, schotten, { id: "deksel", soort: "deksel", bij: groep("deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: [...schottenPlaatsen("bak"), ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", ...(heeft("schot") ? ["schotten"] : []), "deksel"], verbinding: "schuif" as const }] : [])],
+        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "deksel", soort: "deksel", bij: groep("deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
+        samen: heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", "deksel"], verbinding: "schuif" as const }] : [],
       };
     case "o2":
       return {
-        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }, schotten].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm" }, ...schottenPlaatsen("bak")],
+        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
+        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm" }],
       };
     case "o3a":
       return {
@@ -111,13 +123,11 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
           { id: "romp", soort: "romp", bij: groep("romp") },
           ...(r.template === "o3" ? [{ id: "dekselbak", soort: "dekselbak" as const, bij: ids("G", "H1", "H2") }] : []),
           { id: "kast", soort: "kast" as const, bij: ids("K0", "K1", "K2", "K3", "K4") },
-          schotten,
           lade,
         ].filter((d): d is Def => r.blokken.some(d.bij)),
         samen: [
           { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm" },
           ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const }] : []),
-          ...schottenPlaatsen("romp"),
           ...ladePassen("romp"),
         ],
       };
@@ -179,7 +189,8 @@ function definities(r: TemplateResultaat): { delen: Def[]; samen: Omit<Samenvoeg
         samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { schaal: 1 }, voor: { schaal: 3 } }],
       };
     case "d6":
-      return { delen: [{ id: "romp", soort: "romp", bij: groep("koker", "schot") }, lade], samen: ladePassen("romp") };
+      // M6: het kruisschot KS hoort bij de koker (geen segment); schotten in een lade zijn een eigen onderdeel (SC1)
+      return { delen: [{ id: "romp", soort: "romp", bij: (b) => b.groep === "koker" || (b.groep === "schot" && !b.segment) }, lade], samen: ladePassen("romp") };
     case "d7": {
       const kappen = r.lades?.find((l) => l.id === "kappen");
       return {
@@ -219,15 +230,90 @@ export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 
   return 3;
 }
 
+/**
+ * H12.9, SC1–SC3 (plan 0.6.1, N23, N24): elk schot met een segment hoort bij het onderdeel waarvan de binnenruimte het
+ * bevat (SC2: de gastheer uit de geometrie, het kleinste exemplaar dat het schot omvat). Per gastheer één onderdeel
+ * `schotten.<segment>` (bij herhaling `schotten.<gastheer>`, één exemplaar per lade of bak), direct na de gastheer in
+ * de volgorde, en een samenvoeging "schotten plaatsen" ná binnen bekleden van de gastheer en vóór elke andere
+ * samenvoeging met die gastheer.
+ */
+function schottenPerSegment(
+  r: TemplateResultaat,
+  blokken: Blok3D[],
+  delen: (Def & { naam?: string; gastheer?: Onderdeel["gastheer"] })[],
+  samen: Omit<Samenvoeging, "scharnieren">[],
+  vanBlok: Map<string, string>,
+): void {
+  const schotten = blokken.filter((b) => b.groep === "schot" && b.segment && !vanBlok.has(b.id));
+  if (schotten.length === 0) return;
+  // de exemplaren van elk onderdeel (gesloten stand), met hun omhulling
+  const kandidaten: { id: string; sleutel: string; index: number; min: Vec3; max: Vec3; volume: number }[] = [];
+  for (const d of delen) {
+    const eigen = blokken.filter((b) => vanBlok.get(b.id) === d.id && b.materiaal === "karton" && !b.volgt);
+    const sleutels = [...new Set(eigen.map((b) => d.exemplaar?.(b) ?? "1"))];
+    sleutels.forEach((sleutel, index) => {
+      const ex = eigen.filter((b) => (d.exemplaar?.(b) ?? "1") === sleutel);
+      const h = omhulling(ex);
+      kandidaten.push({ id: d.id, sleutel, index, min: h.min, max: h.max, volume: (h.max[0] - h.min[0]) * (h.max[1] - h.min[1]) * (h.max[2] - h.min[2]) });
+    });
+  }
+  const gastheerVan = (b: Blok3D) => {
+    const c = midden(b);
+    return kandidaten.filter((k) => [0, 1, 2].every((i) => c[i]! >= k.min[i]! - 0.5 && c[i]! <= k.max[i]! + 0.5)).sort((a, x) => a.volume - x.volume)[0];
+  };
+  const perGastheer = new Map<string, { segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
+  for (const b of schotten) {
+    const g = gastheerVan(b);
+    if (!g) continue; // OD1: blijft zonder onderdeel en geeft een fout
+    const x = perGastheer.get(g.id) ?? { segmenten: new Set<string>(), exemplaren: new Map() };
+    perGastheer.set(g.id, x);
+    x.segmenten.add(b.segment!);
+    const ex = x.exemplaren.get(g.sleutel) ?? { index: g.index, ids: [] };
+    x.exemplaren.set(g.sleutel, ex);
+    ex.ids.push(b.id);
+  }
+  for (const [gastheer, x] of perGastheer) {
+    const segmenten = [...x.segmenten];
+    const id = segmenten.length === 1 ? `schotten.${segmenten[0]}` : `schotten.${gastheer}`;
+    const leden = new Map([...x.exemplaren.entries()].flatMap(([sleutel, ex]) => ex.ids.map((i) => [i, sleutel] as const)));
+    const exemplaren = [...x.exemplaren.values()].map((e) => e.index).sort((a, b) => a - b);
+    const gastheerDef = delen.find((d) => d.id === gastheer)!;
+    const aantalGastheer = kandidaten.filter((k) => k.id === gastheer).length;
+    delen.splice(delen.indexOf(gastheerDef) + 1, 0, {
+      id,
+      soort: "schotten",
+      bij: (b) => leden.has(b.id),
+      exemplaar: (b) => leden.get(b.id) ?? "1",
+      naam: `onderdeel.schottenVan.${gastheer}`,
+      gastheer: { id: gastheer, exemplaren },
+    });
+    for (const s of schotten) if (leden.has(s.id)) vanBlok.set(s.id, id);
+    // SC5: "Schotten in de dekselbak plaatsen"; bij een deel van de exemplaren met hun nummer ("Schotten in bak 2 plaatsen")
+    const alle = aantalGastheer <= 1 || exemplaren.length === aantalGastheer;
+    samen.push({
+      id: `schottenPlaatsen.${id.slice("schotten.".length)}`,
+      delen: [gastheer, id],
+      verbinding: "inzet",
+      segment: segmenten[0]!,
+      fase: { [gastheer]: 6 },
+      eerst: true,
+      kop: alle
+        ? { sleutel: "samen.schottenPlaatsen.kop", sleutels: { gastheer: `gastheer.${gastheer}` } }
+        : { sleutel: "samen.schottenPlaatsenNr.kop", sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
+      uitleg: { sleutel: "samen.schottenPlaatsen.uitleg" },
+    });
+  }
+}
+
 /** OD1–OD4: de onderdelen en samenvoegingen van een ontwerp. */
 export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): { onderdelen: Onderdeel[]; samenvoegingen: Samenvoeging[]; fouten: string[] } {
-  const { delen, samen } = definities(r);
+  const def = definities(r);
+  const delen: (Def & { naam?: string; gastheer?: Onderdeel["gastheer"] })[] = [...def.delen];
+  const samen: Omit<Samenvoeging, "scharnieren">[] = [...def.samen];
   const fouten: string[] = [];
   const blokken = alleBlokken(r);
   const perId = new Map(blokken.map((b) => [b.id, b]));
   const vanBlok = new Map<string, string>();
-  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [] }));
-  const exemplaarSleutels = new Map<string, Map<string, string[]>>();
   // eerst de eigen blokken; dan wat een plaat volgt (strook, pen, lusje) bij het onderdeel van die plaat
   const volgtOp = (b: Blok3D) => b.volgt ?? b.id;
   for (const b of blokken.filter((x) => !x.volgt)) {
@@ -235,6 +321,10 @@ export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] 
     if (i < 0) continue;
     vanBlok.set(b.id, delen[i]!.id);
   }
+  // H12.9, SC1–SC3 (N23, N24): de schotten van elk segment zijn een eigen onderdeel bij hun gastheer
+  schottenPerSegment(r, blokken, delen, samen, vanBlok);
+  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [], ...(d.naam ? { naam: d.naam } : {}), ...(d.gastheer ? { gastheer: d.gastheer } : {}) }));
+  const exemplaarSleutels = new Map<string, Map<string, string[]>>();
   for (const b of blokken.filter((x) => x.volgt)) {
     const o = vanBlok.get(volgtOp(b));
     if (o) vanBlok.set(b.id, o);
@@ -398,15 +488,51 @@ export function eigenBlokken(r: TemplateResultaat, o: Onderdeel, alle: Blok3D[] 
  * exemplaren van de onderdelen (één bron). Een blokzijde met een eigen exemplaar houdt dat.
  */
 export function metExemplaren(r: TemplateResultaat): TemplateResultaat {
-  const { onderdelen } = onderdelenVan(r);
+  const { onderdelen, fouten } = onderdelenVan(r);
+  // OD1, SC-d (plan 0.6.1): een blok zonder onderdeel is een harde fout: een melding in de app (en de export weigert)
+  const zonder = fouten.filter((f) => f.startsWith("blok ")).map((f) => f.split(" ")[1]!);
+  if (zonder.length) r = { ...r, meldingen: [...r.meldingen, { code: "blok-zonder-onderdeel", waarden: { blokken: zonder.join(", ") } }] };
   const vanBlok = new Map<string, string>();
   for (const o of onderdelen) {
     if (o.exemplaren.length < 2) continue;
     o.exemplaren.forEach((ex, i) => ex.forEach((id) => vanBlok.set(id, `${o.id}${i + 1}`)));
   }
+  r = schotVlakkenPerOnderdeel(r, onderdelen);
   if (vanBlok.size === 0) return r;
   const bekleding = r.bekleding.map((v) =>
     v.blokken.some((z) => !z.exemplaar && vanBlok.has(z.id)) ? { ...v, blokken: v.blokken.map((z) => (z.exemplaar || !vanBlok.has(z.id) ? z : { ...z, exemplaar: vanBlok.get(z.id)! })) } : v,
   );
   return { ...r, bekleding };
+}
+
+/**
+ * H12.9, SC1, SC4: met schotten in meer dan één gastheer krijgt elk schottenonderdeel een eigen vlak
+ * `schotten.<segment>` (eigen bekleedstap); het papier volgt uit de schotten van dat onderdeel. Het papier dat voor
+ * "schotten" gekozen is, geldt ook voor deze vlakken (laagVoor).
+ */
+function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[]): TemplateResultaat {
+  const sv = r.bekleding.find((v) => v.id === "schotten");
+  const delen = onderdelen.filter((o) => o.soort === "schotten");
+  if (!sv || delen.length < 2) return r;
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  const bron = sv.extra?.schotten ?? [];
+  const nieuw = delen.map((o) => {
+    const ids = new Set(o.blokken);
+    const groepen = new Map<string, { code: string; lengte: number; aantal: number }>();
+    for (const id of o.blokken) {
+      const b = perId.get(id);
+      if (!b || b.groep !== "schot") continue;
+      const lengte = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]);
+      const k = `${b.code}|${lengte.toFixed(2)}`;
+      const g = groepen.get(k) ?? { code: b.code, lengte, aantal: 0 };
+      g.aantal += 1;
+      groepen.set(k, g);
+    }
+    const papier = [...groepen.values()].map((g) => {
+      const gelijk = bron.filter((x) => x.code === g.code).sort((a, b) => Math.abs(a.lengte - 16 - g.lengte) - Math.abs(b.lengte - 16 - g.lengte))[0];
+      return { code: g.code, lengte: gelijk?.lengte ?? g.lengte + 16, breedte: gelijk?.breedte ?? sv.maat.Ho * 2 + sv.maat.Wo, aantal: g.aantal };
+    });
+    return { ...sv, id: `schotten.${o.id.slice("schotten.".length)}`, blokken: sv.blokken.filter((z) => ids.has(z.id)), extra: { ...sv.extra, schotten: papier } };
+  });
+  return { ...r, bekleding: r.bekleding.flatMap((v) => (v === sv ? nieuw : [v])) };
 }
