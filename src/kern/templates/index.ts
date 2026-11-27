@@ -162,3 +162,41 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   // H16.2: elk vlak krijgt de standaard papiersoort; een nieuwe template heeft nooit een lege bekleding
   return vulBekleding(ontwerp);
 }
+
+/** Plan 0.6, 8.1 (N19): de 19 kaarten van de templatekeuze, in deze volgorde, met hun naam (i18n). */
+export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: string }[] = [
+  { template: "kraagdoos", naam: "template.kraagdoos" },
+  { template: "o1", naam: "template.o1" },
+  { template: "o1", preset: "pennenbak", naam: "preset.pennenbak" },
+  { template: "o2", naam: "template.o2" },
+  { template: "o3a", naam: "template.o3a" },
+  { template: "o3", naam: "template.o3" },
+  { template: "o4", naam: "template.o4" },
+  { template: "o5", naam: "template.o5" },
+  { template: "chitsu", preset: "A", naam: "preset.A" },
+  { template: "chitsu", preset: "B", naam: "preset.B" },
+  { template: "chitsu", preset: "C", naam: "preset.C" },
+  { template: "bakkentoren", naam: "template.bakkentoren" },
+  { template: "bakkentoren", preset: "d5", naam: "preset.d5" },
+  { template: "d2", naam: "template.d2" },
+  { template: "d3", naam: "template.d3" },
+  { template: "d4", naam: "template.d4" },
+  { template: "d6", naam: "template.d6" },
+  { template: "d7", naam: "template.d7" },
+  { template: "veelhoek", naam: "template.veelhoek" },
+];
+
+/**
+ * 8.1: de naam (i18n-sleutel) van de kaart waar een ontwerp bij hoort, voor de PDF-titel: een preset als zijn
+ * parameters overeenkomen (chitsu: de kleppen; bakkentoren: het deksel), anders de template.
+ */
+export function kaartNaam(o: Ontwerp): string {
+  const p = (k: string) => o.parameters[k]?.waarde;
+  if (o.template === "chitsu") return (p("kleppen") ?? 0) === 0 ? "preset.A" : (p("verhouding") ?? 0.5) === 0.5 ? "preset.B" : "preset.C";
+  if (o.template === "bakkentoren") return (p("bovenkant") ?? 0) === 1 ? "preset.d5" : "template.bakkentoren";
+  for (const k of KAARTEN.filter((x) => x.template === o.template && x.preset)) {
+    const preset = TEMPLATE_INFO[o.template].presets.find((x) => x.id === k.preset);
+    if (preset && Object.entries(preset.parameters).every(([n, w]) => p(n) === w)) return k.naam;
+  }
+  return `template.${o.template}`;
+}

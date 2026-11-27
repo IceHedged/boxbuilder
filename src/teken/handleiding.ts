@@ -513,11 +513,13 @@ export function voorbladTemplate(
   stuklijst: KernStuklijst,
   papier: PapierInfo[],
   grijsbord: string[] = [],
+  kaart = `template.${r.template}`,
 ): string {
   const g = tk.g;
   const uit: string[] = [];
   uit.push(tekst(MARGE, 22, naam, 9, 'font-weight="bold"'));
-  uit.push(tekst(MARGE, 30, tk.t(`template.${r.template}`), 4, 'fill="#444"'));
+  // 8.1: de naam van de kaart (template of preset)
+  uit.push(tekst(MARGE, 30, tk.t(kaart), 4, 'fill="#444"'));
   const m = r.buitenmaat;
   uit.push(tekst(MARGE, 38, `${tk.t("resultaat.buitenmaat")}: ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} mm`, 3.2));
   let y = 48;

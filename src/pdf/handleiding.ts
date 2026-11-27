@@ -19,7 +19,7 @@ import { vlakIndexen, type VlakIndexen } from "../kern/zicht";
 import { inzettenVan, vouwInzetten } from "./inzetten";
 import { vouwreeks } from "../kern/bekleding/vouwreeks";
 import type { Uitslagdeel } from "../kern/uitslag";
-import { berekenTemplate } from "../kern/templates";
+import { berekenTemplate, kaartNaam } from "../kern/templates";
 import { grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
 import type { LinnenScharnier } from "../kern/scharnieren";
@@ -311,7 +311,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, r: TemplateResultaat, 
     for (const d of v.aftekening.delen) velVan.set(d.deel.naam, [...new Set([...(velVan.get(d.deel.naam) ?? []), nr])]);
   }
   const grijsMeldingen = reeksen.flatMap((x) => x.meldingen).map((m) => tk.t(`melding.${m.code}`, m.waarden));
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen]) });
+  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp)) });
   // HL3: snijoverzicht grijsbord (pagina 2)
   const snij = snijoverzicht(stuklijst);
   inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan) });

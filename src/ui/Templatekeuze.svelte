@@ -1,10 +1,13 @@
 <script lang="ts">
-  // Plan 0.2, 2.4: "Nieuw ontwerp" toont een kaart per template: tekening, naam en buitenmaat van de standaard.
+  // Plan 0.2, 2.4; plan 0.6, 8.1 (N19): "Nieuw ontwerp" toont 19 kaarten met vaste namen: tekening, naam en buitenmaat.
+  // TK1–TK4: bij hover (muis of focus) speelt de kaart één keer de beweging dicht → open (0,8 s), 0,4 s stil, open →
+  // dicht (0,8 s). De frames (24 per beweging, TK3) komen uit de kern (standVan) en worden bij de eerste hover gemaakt
+  // en bewaard. Met prefers-reduced-motion toont de kaart bij hover de open stand (TK4).
   import { getal, type Sleutel } from "../i18n";
   import { taal, t } from "../i18n/taal.svelte";
-  import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../kern/templates";
+  import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../kern/templates";
   import type { Ontwerp, TemplateId } from "../kern/ontwerp";
-  import { templatekaartSvg } from "../teken/templatekaart";
+  import { templatekaartFrames } from "../teken/templatekaart";
 
   let { onkies, onannuleer }: { onkies: (o: Ontwerp) => void; onannuleer: () => void } = $props();
 
@@ -17,32 +20,82 @@
     buiten: string;
   }
 
+  const BEWEGING = 800;
+  const STIL = 400;
+  const N = 24;
+
   const kaarten = $derived.by(() => {
-    const uit: Kaart[] = [];
     const g = (w: number) => getal(taal.huidig, w);
-    for (const info of Object.values(TEMPLATE_INFO)) {
-      // Een preset met dezelfde doos als de standaard (O2 "speelkaarten", chitsu "3 × A5 × 5") krijgt geen eigen kaart.
-      const standaard = JSON.stringify(berekenTemplate(nieuwOntwerpVan(info.id, taal.huidig)).buitenmaat);
-      const anders = info.presets.filter(
-        (p) => JSON.stringify(berekenTemplate(nieuwOntwerpVan(info.id, taal.huidig, p.id)).buitenmaat) !== standaard,
-      );
-      const varianten: (string | undefined)[] = [undefined, ...anders.map((p) => p.id)];
-      for (const preset of varianten) {
-        const naam = t(`template.${info.id}` as Sleutel) + (preset ? ` – ${t(`preset.${preset}` as Sleutel)}` : "");
-        const r = berekenTemplate(nieuwOntwerpVan(info.id, taal.huidig, preset, naam));
-        const m = r.buitenmaat;
-        uit.push({
-          sleutel: `${info.id}-${preset ?? ""}`,
-          template: info.id,
-          ...(preset ? { preset } : {}),
-          naam,
-          svg: templatekaartSvg(r.blokken),
-          buiten: t("keuze.buiten").replace("{maat}", `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`),
-        });
-      }
-    }
-    return uit;
+    return KAARTEN.map((k): Kaart => {
+      const naam = t(k.naam as Sleutel);
+      const r = berekenTemplate(nieuwOntwerpVan(k.template, taal.huidig, k.preset, naam));
+      const m = r.buitenmaat;
+      return {
+        sleutel: `${k.template}-${k.preset ?? ""}`,
+        template: k.template,
+        ...(k.preset ? { preset: k.preset } : {}),
+        naam,
+        svg: templatekaartFrames(r, 1)[0]!,
+        buiten: t("keuze.buiten").replace("{maat}", `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`),
+      };
+    });
   });
+
+  // TK3: frames per kaart, bij de eerste hover gemaakt en bewaard
+  const frames = new Map<string, string[]>();
+  let huidig = $state<Record<string, number>>({});
+  let wissels = $state<Record<string, number>>({});
+  const lopend = new Map<string, number>();
+
+  function framesVan(k: Kaart): string[] {
+    let f = frames.get(k.sleutel);
+    if (!f) {
+      f = templatekaartFrames(berekenTemplate(nieuwOntwerpVan(k.template, taal.huidig, k.preset, k.naam)), N);
+      frames.set(k.sleutel, f);
+    }
+    return f;
+  }
+
+  function zet(k: Kaart, i: number) {
+    if ((huidig[k.sleutel] ?? 0) === i) return;
+    huidig = { ...huidig, [k.sleutel]: i };
+    wissels = { ...wissels, [k.sleutel]: (wissels[k.sleutel] ?? 0) + 1 };
+  }
+
+  function speel(k: Kaart) {
+    const f = framesVan(k);
+    wissels = { ...wissels, [k.sleutel]: 0 };
+    const vorige = lopend.get(k.sleutel);
+    if (vorige) cancelAnimationFrame(vorige);
+    // TK4: zonder beweging: meteen de open stand
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      zet(k, N);
+      return;
+    }
+    const start = performance.now();
+    const stap = (nu: number) => {
+      const tijd = nu - start;
+      let i: number;
+      if (tijd < BEWEGING) i = Math.round((tijd / BEWEGING) * N);
+      else if (tijd < BEWEGING + STIL) i = N;
+      else if (tijd < 2 * BEWEGING + STIL) i = Math.round((1 - (tijd - BEWEGING - STIL) / BEWEGING) * N);
+      else i = 0;
+      zet(k, Math.max(0, Math.min(f.length - 1, i)));
+      if (tijd < 2 * BEWEGING + STIL) lopend.set(k.sleutel, requestAnimationFrame(stap));
+      else lopend.delete(k.sleutel);
+    };
+    lopend.set(k.sleutel, requestAnimationFrame(stap));
+  }
+
+  function stop(k: Kaart) {
+    // TK4: zonder beweging terug naar dicht als de muis weggaat; met beweging speelt hij zelf uit (geen lus)
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) zet(k, 0);
+  }
+
+  function tekening(k: Kaart): string {
+    const i = huidig[k.sleutel] ?? 0;
+    return i === 0 ? k.svg : (frames.get(k.sleutel)?.[i] ?? k.svg);
+  }
 
   function kies(k: Kaart) {
     onkies(nieuwOntwerpVan(k.template, taal.huidig, k.preset, k.naam));
@@ -56,9 +109,20 @@
     <p class="uitleg">{t("keuze.uitleg")}</p>
     <div class="kaarten">
       {#each kaarten as k (k.sleutel)}
-        <button class="kaart" data-template={k.template} data-preset={k.preset ?? ""} onclick={() => kies(k)}>
+        <button
+          class="kaart"
+          data-template={k.template}
+          data-preset={k.preset ?? ""}
+          data-frame={huidig[k.sleutel] ?? 0}
+          data-wissels={wissels[k.sleutel] ?? 0}
+          onclick={() => kies(k)}
+          onmouseenter={() => speel(k)}
+          onfocus={() => speel(k)}
+          onmouseleave={() => stop(k)}
+          onblur={() => stop(k)}
+        >
           <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG uit de kern -->
-          <span class="tekening">{@html k.svg}</span>
+          <span class="tekening">{@html tekening(k)}</span>
           <strong>{k.naam}</strong>
           <span class="maat">{k.buiten}</span>
         </button>

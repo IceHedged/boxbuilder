@@ -22,7 +22,7 @@ test("Y2: palet en penseel (O3, sjabloon Deksel / bak / binnen, penseel 2)", asy
 });
 
 test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
-  await nieuw(page, "chitsu", "");
+  await nieuw(page, "chitsu", "A");
   await page.getByRole("button", { name: "Scharnieren" }).click();
   await page.getByRole("button", { name: "Half open" }).click();
   await page.waitForTimeout(600);
@@ -30,7 +30,7 @@ test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
 });
 
 test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
-  await nieuw(page, "chitsu", "");
+  await nieuw(page, "chitsu", "A");
   // camera rond: kijk op de kant van S1 (de lussen)
   const doek = (await page.locator("canvas").boundingBox())!;
   await page.mouse.move(doek.x + doek.width - 40, doek.y + doek.height - 60);
