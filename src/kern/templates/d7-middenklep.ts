@@ -1,22 +1,33 @@
-// H18.5: D7 middenklep met kopkappen. Lange onderbak; aan elk eind een vaste kap (lengte e) met een halve
-// cirkel als uitsparing (straal ru, middelpunt op de binnenrand, M7); middenklep met voorklep, scharnier achter.
+// H18.5 (vanaf 0.5, N7, plan 0.5, 8.6): D7 middenklep met kopkappen, volgens foto img/box7.jpg.
+// Binnendoos met bodem, 4 wanden en twee vaste bovenplaten aan de uiteinden; in het midden een middenklep (scharnier
+// achter, linnen; trekker voor). Twee kopkappen (koker met één dicht eind) schuiven ov over de randen van de klep:
+// dan kan de klep niet open. Elke kap heeft optioneel een halve cirkel (straal ru) in de bovenkant, aan de binnenrand.
+import { rondKarton } from "../afronden";
 import { bouwBak } from "../bouwstenen/bak";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import type { P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
-import { afgeleidOf, bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
+import { bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
-const OPEN = 120;
-/** H18.5: speling tussen kap en middenklep (2 × 1). */
-const SPELING = 1;
+/** 8.6: de klep gaat 0–110° open. */
+const OPEN = 110;
+/** 8.6: naad j tussen een vaste bovenplaat en de middenklep. */
+export const NAAD = 1;
+/** 8.6: de schuif "kappen" gaat tot ov + 5 (vrij). */
+const VRIJ = 5;
 /** H19.4: de boog van de uitsparing in stappen van 10°. */
 export const BOOGSTAP = 10;
+/** Voorstel Q6 (H10): trekker van lint aan de voorrand van de klep, 10 breed, 15 verlijmd onder de klep + 25 vrij. */
+export const TREKKER = { breedte: 10, lengte: 15 + 25 };
 
-/** H18.5, M7: kap e × W met een halve cirkel (straal ru) in het midden van de binnenrand (u = e). */
+/**
+ * M7, 8.6: wand van diepte e en breedte W met een halve cirkel (straal ru) in het midden van de rand u = e.
+ * Punten (u, v): u langs de diepte (0 = dichte kant), v over de breedte (−W/2 … W/2).
+ */
 export function kapVorm(e: number, W: number, ru: number): P2[] {
   const boog: P2[] = [];
   for (let g = -90; g <= 90; g += BOOGSTAP) {
@@ -26,65 +37,169 @@ export function kapVorm(e: number, W: number, ru: number): P2[] {
   return [[0, -W / 2], [e, -W / 2], ...boog.map(([u, v]) => [Math.round(u * 1e6) / 1e6, Math.round(v * 1e6) / 1e6] as P2), [e, W / 2], [0, W / 2]];
 }
 
+/** 8.6: de maten van de binnendoos, de middenklep en de kappen (exact; afronden op één plaats). */
+export function d7Maten(Li: number, Wi: number, Hi: number, e: number, ov: number, t: number, p: number) {
+  // 8.6: Lo = Li + 2t, Wo = Wi + 2t, Ho = Hi + 2t (bodem en bovenplaten)
+  const Lo = Li + 2 * t;
+  const Wo = Wi + 2 * t;
+  const Ho = Hi + 2 * t;
+  // 8.6: Lm = Lo − 2(e − t) + 2·ov; vaste bovenplaat = (Lo − Lm)/2 − j/2
+  const Lm = Lo - 2 * (e - t) + 2 * ov;
+  const vast = (Lo - Lm) / 2 - NAAD / 2;
+  // 8.6: kap binnen = (Wo + 2p + 1) × (Ho + 2p + 1), naar boven op 0,5 (de kap gaat óm de doos); diepte e − t
+  const kapB = rondKarton(Wo + 2 * p + 1, "om");
+  const kapH = rondKarton(Ho + 2 * p + 1, "om");
+  const kapD = e - t;
+  return { Lo, Wo, Ho, Lm, vast, kapB, kapH, kapD };
+}
+
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
-  const L = waarde(o, "L");
-  const W = waarde(o, "W");
-  const Ho = waarde(o, "Ho");
+  const Li = waarde(o, "Li");
+  const Wi = waarde(o, "Wi");
+  const Hi = waarde(o, "Hi");
   const e = waarde(o, "e");
+  const ov = waarde(o, "ov");
   const ru = waarde(o, "ru");
-  const hv = afgeleidOf(o, "hv", 20);
-  // H18.5: onderbak = bak met Li = L − 2t, Wi = W − 2t, Hi = Ho − t
-  const bak = bouwBak(L - 2 * t, W - 2 * t, Ho - t, t, p);
-  // H18.5: middenklep (L − 2e − 2 × 1) × W; voorklep (L − 2e − 2 × 1) × hv
-  const lm = L - 2 * e - 2 * SPELING;
-  const vorm = kapVorm(e, W, ru);
-  const delen: Plaat[] = [metCode("A", bak.A), metCode("B", bak.B), metCode("C", bak.C), polygoonPlaat("KK", vorm, "overig", 2), plaat("MK", lm, W, "overig"), plaat("VK", lm, hv, "overig")];
-  const blokken: Blok3D[] = bakBlokken(bak, t, 0, 0, "bak");
-  const X = L / 2;
-  // kappen op de wanden: links u = x + X; rechts gespiegeld
+  // 8.6: uitsparing optioneel, standaard aan
+  const uitsparing = (o.parameters.uitsparing?.waarde ?? 1) === 1;
+  const m = d7Maten(Li, Wi, Hi, e, ov, t, p);
+  const meldingen: TemplateResultaat["meldingen"] = [];
+  if (m.Lm <= 0 || m.vast <= 0) meldingen.push({ code: "d7-kappen-te-lang" });
+
+  // 8.6, H1: binnendoos = bouwsteen bak (wanden om de bodem): bodem Li × Wi, lange wand Lo × (Hi + t), korte wand Wi × (Hi + t)
+  const doos = bouwBak(Li, Wi, Hi, t, p);
+  // 8.6: kap = bouwsteen bak, liggend: bodem = kopse kant kapB × kapH, binnenhoogte = diepte e − t
+  const kap = bouwBak(m.kapB, m.kapH, m.kapD, t, p);
+  const kapDiepte = kap.B.breedte; // = e
+  const kapBreed = kap.B.lengte; // = kapB + 2t
+  // 8.6: de uitsparing in de bovenwand van de kap (B-wand), aan de binnenrand
+  const vormU = kapVorm(kapDiepte, kapBreed, ru);
+  const delen: Plaat[] = [
+    metCode("A", doos.A),
+    metCode("B", doos.B),
+    metCode("C", doos.C),
+    plaat("BP", m.vast, m.Wo, "overig", 2),
+    plaat("MK", m.Lm, m.Wo, "overig"),
+    metCode("KA", { ...kap.A, aantal: 2 }),
+    ...(uitsparing
+      ? [metCode("KB", { ...kap.B, aantal: 2 }), polygoonPlaat("KU", vormU, "overig", 2)]
+      : [metCode("KB", { ...kap.B, aantal: 4 })]),
+    metCode("KC", { ...kap.C, aantal: 4 }),
+  ];
+
+  // 3D: x langs de lengte, y omhoog, z over de breedte (achter = −z). Doos op y = 0.
+  const blokken: Blok3D[] = bakBlokken(doos, t, 0, 0, "bak");
+  const X = m.Lo / 2;
+  const yb = Hi + t;
   blokken.push(
-    prismaBlok("KK1", "KK", "kap", 1, vorm.map(([u, v]) => [u - X, v]), Ho, Ho + t),
-    prismaBlok("KK2", "KK", "kap", 1, vorm.map(([u, v]) => [X - u, v] as P2).reverse(), Ho, Ho + t),
-    blokTussen("MK", "MK", "klep", [-lm / 2, Ho, -W / 2], [lm / 2, Ho + t, W / 2]),
-    blokTussen("VK", "VK", "klep", [-lm / 2, Ho + t - hv, W / 2], [lm / 2, Ho + t, W / 2 + t]),
+    blokTussen("BP1", "BP", "bak", [-X, yb, -m.Wo / 2], [-X + m.vast, yb + t, m.Wo / 2]),
+    blokTussen("BP2", "BP", "bak", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
+    blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]),
   );
-  // H18.5: bekleding; de kap met uitsparing als polygoon: omslag 10 langs de binnenrand en de boog (BK4)
+  // kappen: de binnenruimte ligt om de doos (midden in y en z); de kopse kant tegen het eind van de doos
+  const y0 = m.Ho / 2 - m.kapH / 2;
+  const y1 = m.Ho / 2 + m.kapH / 2;
+  const z0 = m.kapB / 2;
+  const kappen: [string[], string[]] = [[], []];
+  for (const [i, kant] of [-1, 1].entries()) {
+    const n = i + 1;
+    // x van de dichte kant (u = 0) naar binnen (u = e)
+    const x = (u: number) => kant * (X + t - u);
+    const xs = (a: number, b: number): [number, number] => [Math.min(x(a), x(b)), Math.max(x(a), x(b))];
+    const [xa0, xa1] = xs(0, t);
+    const [xw0, xw1] = xs(0, kapDiepte);
+    const nieuw: Blok3D[] = [
+      blokTussen(`KA${n}`, "KA", "kap", [xa0, y0, -z0], [xa1, y1, z0]),
+      blokTussen(`KB${n}`, "KB", "kap", [xw0, y0 - t, -z0 - t], [xw1, y0, z0 + t]),
+      uitsparing
+        ? prismaBlok(`KU${n}`, "KU", "kap", 1, (kant < 0 ? vormU : [...vormU].reverse()).map(([u, v]) => [x(u), v] as [number, number]), y1, y1 + t)
+        : blokTussen(`KU${n}`, "KB", "kap", [xw0, y1, -z0 - t], [xw1, y1 + t, z0 + t]),
+      blokTussen(`KC${n}a`, "KC", "kap", [xw0, y0, -z0 - t], [xw1, y1, -z0]),
+      blokTussen(`KC${n}b`, "KC", "kap", [xw0, y0, z0], [xw1, y1, z0 + t]),
+    ];
+    blokken.push(...nieuw);
+    kappen[i] = nieuw.map((b) => b.id);
+  }
+
+  // H15, 8.6: bekleding
   const om = o.instellingen.o ?? standaardInstellingen.o;
-  const kapOmslag = vorm.map((p, i) => {
-    const q = vorm[(i + 1) % vorm.length]!;
-    const buitenrand = (p[0] === 0 && q[0] === 0) || (Math.abs(p[1]) === W / 2 && Math.abs(q[1]) === W / 2);
-    return buitenrand ? om : 10;
-  });
+  const kapIds = [...kappen[0], ...kappen[1]];
+  const rand = (punten: P2[], w: number) =>
+    punten.map((q, i) => {
+      const r = punten[(i + 1) % punten.length]!;
+      // de rechte randen (dichte kant en zijkanten) krijgen omslag o, de binnenrand en de boog omslag 10 (K8)
+      const recht = (q[0] === 0 && r[0] === 0) || (Math.abs(q[1]) === w / 2 && Math.abs(r[1]) === w / 2);
+      return recht ? om : 10;
+    });
+  const rechthoek = (u: number, w: number): P2[] => [[0, -w / 2], [u, -w / 2], [u, w / 2], [0, w / 2]];
+  const bovenwand = uitsparing ? vormU : rechthoek(kapDiepte, kapBreed);
+  const bovenBinnen = uitsparing ? kapVorm(m.kapD, m.kapB, ru) : rechthoek(m.kapD, m.kapB);
   const bekleding: Bekledingsvlak[] = [
-    bakBuiten(bak, { id: "onderbak.buiten" }),
-    bakBinnen(bak.A.lengte, bak.A.breedte, Ho - t, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "onderbak.binnen"),
-    polyVlak("kap.buiten", "buiten", [{ naam: "kap", punten: vorm, omslag: kapOmslag, aantal: 2 }], buiten("KK1", "KK2"), "kappenBouwen"),
-    polyVlak("middenklep.buiten", "buiten", [rechthoekDeel("middenklep", lm, W, [om, om, om, om]), rechthoekDeel("voorklep", lm, hv, [om, om, om, om])], buiten("MK", "VK"), "kappenBouwen"),
-    polyVlak("kap.binnen", "binnen", [{ naam: "kap", punten: vorm, omslag: vorm.map(() => -2), aantal: 2 }], binnen("KK1", "KK2"), "kappenBouwen", { zichtbaar: "open" }),
-    polyVlak("middenklep.binnen", "binnen", [rechthoekDeel("middenklep", lm, W, [-2, -2, -2, -2])], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", lm - 4, 2 * 15 + t, [0, 0, 0, 0])], [], "scharnierMaken"),
+    // 8.6: doos.buiten = bak-buiten (de bovenkant krijgt de bovenplaten en de klep)
+    bakBuiten(doos, { id: "doos.buiten" }),
+    bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen"),
+    // 8.6: bovenplaat = vrij-plaat
+    polyVlak("bovenplaat", "buiten", [rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2)], buiten("BP1", "BP2"), "kappenBouwen"),
+    polyVlak("middenklep.buiten", "buiten", [rechthoekDeel("middenklep", m.Lm, m.Wo, [om, om, om, om])], buiten("MK"), "kappenBouwen"),
+    polyVlak("middenklep.binnen", "binnen", [rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2])], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
+    // 8.6: kap.buiten (bak-buiten met uitsparing, BK4): stuk per stuk; de bovenwand met de boog (inkepingen om de 10°)
+    polyVlak(
+      "kap.buiten",
+      "buiten",
+      [
+        { naam: "kap", punten: bovenwand, omslag: rand(bovenwand, kapBreed), aantal: 2 },
+        rechthoekDeel("kapOnder", kapDiepte, kapBreed, [10, om, om, om], 2),
+        rechthoekDeel("kapZij", kapDiepte, m.kapH + 2 * t, [10, om, om, om], 4),
+        rechthoekDeel("kapKop", kapBreed, m.kapH + 2 * t, [om, om, om, om], 2),
+      ],
+      buiten(...kapIds),
+      "kappenBouwen",
+    ),
+    polyVlak(
+      "kap.binnen",
+      "binnen",
+      [
+        { naam: "kap", punten: bovenBinnen, omslag: bovenBinnen.map(() => -2), aantal: 2 },
+        rechthoekDeel("kapOnder", m.kapD, m.kapB, [-2, -2, -2, -2], 2),
+        rechthoekDeel("kapZij", m.kapD, m.kapH, [-2, -2, -2, -2], 4),
+        rechthoekDeel("kapKop", m.kapB, m.kapH, [-2, -2, -2, -2], 2),
+      ],
+      binnen(...kapIds),
+      "kappenBouwen",
+      { zichtbaar: "open" },
+    ),
+    // 8.6: scharnier middenklep: linnen (Lm − 4) × (2 × 15 + j)
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * 15 + NAAD, [0, 0, 0, 0])], [], "scharnierMaken"),
   ];
   return {
     template: "d7",
     karton: voegSamen(delen),
     bekleding,
     blokken,
-    buitenmaat: { lengte: L, breedte: W + t, hoogte: Ho + t },
-    afgeleid: { lm, hv },
+    // dicht: de kappen zijn het langst, breedst en hoogst
+    buitenmaat: { lengte: m.Lo + 2 * t, breedte: kapBreed, hoogte: m.kapH + 2 * t },
+    afgeleid: { Lo: m.Lo, Wo: m.Wo, Ho: m.Ho, Lm: m.Lm, vast: m.vast, kapB: m.kapB, kapH: m.kapH, kapD: m.kapD },
     segmenten: {},
-    meldingen: [],
-    // H18.5: scharnier op de achterrand van de middenklep; de voorkant gaat omhoog
-    scharnieren: [{ id: "middenklep", blokken: ["MK", "VK"], punt: [0, Ho + t, -W / 2], as: [-1, 0, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 }],
+    meldingen,
+    // Q6: trekker (lintje) aan de voorrand van de klep
+    band: [{ code: "trekker", lengte: TREKKER.lengte, breedte: TREKKER.breedte, aantal: 1 }],
+    // 8.6: scharnier op de achterrand van de middenklep; de voorkant gaat omhoog, 0–110°
+    scharnieren: [{ id: "middenklep", blokken: ["MK"], punt: [0, yb + t, -m.Wo / 2], as: [-1, 0, 0], hoek: (OPEN * Math.PI) / 180, volgorde: 1 }],
+    // 8.6: schuif "kappen" (0 = dicht, ov + 5 = vrij); de kappen schuiven elk naar hun eigen eind
+    lades: [{ id: "kappen", blokken: kappen[0], tegen: kappen[1], richting: [-1, 0, 0], afstand: ov + VRIJ, botsing: true }],
     botsing: true,
   };
 }
 
 export const D7: TemplateInfo = {
   id: "d7",
-  // H18.5: onderbak 224 × 114 × 52, e = 70, ru = 25
-  invoer: { L: 224, W: 114, Ho: 52, e: 70, ru: 25 },
+  // 8.6: doos binnen 220 × 110 × 50; e = 70 (kaplengte buiten); ov = 10; ru = 25
+  invoer: { Li: 220, Wi: 110, Hi: 50, e: 70, ov: 10, ru: 25 },
   afgeleid: [],
+  // 8.6: uitsparing optioneel, standaard aan
+  schakelaars: ["uitsparing"],
+  schakelaarStandaard: { uitsparing: 1 },
   segmenten: {},
   presets: [],
   bereken,

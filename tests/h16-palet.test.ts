@@ -85,7 +85,9 @@ describe("PS7: bestanden van 0.4 openen met dezelfde kleuren", () => {
     expect(gelezen.ok).toBe(true);
     if (!gelezen.ok) return;
     const nieuw = gelezen.ontwerp;
-    const kleurOud = (vlak: string) => oud.papiersoorten?.find((p) => p.id === laagVoor(oud, vlak)?.papier)?.kleur ?? null;
+    // N7 (plan 0.5, 8.6): de vlakken onderbak.* van D7 heten vanaf 0.5 doos.*
+    const oudId = (vlak: string) => (oud.template === "d7" ? vlak.replace(/^doos\./, "onderbak.") : vlak);
+    const kleurOud = (vlak: string) => oud.papiersoorten?.find((p) => p.id === laagVoor(oud, oudId(vlak))?.papier)?.kleur ?? null;
     const kleurNieuw = (vlak: string) => nieuw.papiersoorten?.find((p) => p.id === laagVoor(nieuw, vlak)?.papier)?.kleur ?? null;
     for (const v of alleVlakken(nieuw)) expect(kleurNieuw(v.id), v.id).toBe(kleurOud(v.id));
     // het vaste palet staat vooraan; andere soorten komen erna, in de bestaande volgorde

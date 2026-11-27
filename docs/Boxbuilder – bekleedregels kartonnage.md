@@ -825,6 +825,13 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | Q4 | Plan 0.5, 8.1 (O3a): "buitenbak binnen = binnenbak buiten + 2p + c". De vroegere O3 rekent met de beklede buitenmaat van de romp; plan 0.5 definieert "Buiten" van de binnenbak als kartonmaat. | Zo uitgewerkt: binnenbak buiten = **kartonmaat** (letterlijk plan 0.5). Ruimte in de lengte na bekleden: c − 2p = 0,6, na afronden 0,7. |
 | Q5 | Plan 0.5, 8.7: de testwaarden van de wand (49,7) en de kraag (114,6; 47,5; 72,6; 119,4) zijn exacte maten op 0,1, niet op 0,5 (H1.1). | De testwaarden gelden voor de exacte maat. De stuklijst rondt af volgens H1.1 (wand 49,5; kraag ín: 47; kraaghoogte 72,5). |
 
+**Voorstellen tijdens de uitvoering van plan 0.5 (nog te bevestigen):**
+
+| # | Verschil of ontbrekende regel | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| Q6 | Plan 0.5, 8.6 (D7): "Lintje (trekker) aan de voorrand" zonder maat. | Trekker van lint **10 breed, 40 lang** (15 verlijmd onder de voorrand van de klep + 25 vrij, zoals het lusje LT1); in de stuklijst onder "Band en lint". |
+| Q7 | Plan 0.5, 8.6 (D7): kap.buiten is "bak-buiten met uitsparing (BK4)"; de kruis- en strookuitslag van een bak kennen geen uitsparing. | kap.buiten **stuk per stuk** (vlaktype polygoon, H19.4): bovenwand met de boog (omslag 10 langs de binnenrand en de boog, inkepingen om de 10°), onderwand, 2 zijwanden en de kopse kant, elk met omslag o; kap.binnen idem met − 2 rondom. |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.

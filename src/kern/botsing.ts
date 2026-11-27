@@ -1,7 +1,7 @@
 // H17.6: botsingscontrole (regel KB1–KB4). Zuiver, geen DOM. Alle maten in mm, hoeken in graden.
 // Elke rigide groep draait om zijn scharnieras; de app test per 1° de overlap van de doorsneden loodrecht
 // op de as (SAT, convexe polygonen, tolerantie 0,3) van onderdelen die langs de as dezelfde zone hebben.
-import { vlakAssen, type Blok3D, type Scharnier } from "./ruimte";
+import { verschuif, vlakAssen, type Blok3D, type Scharnier, type Vec3 } from "./ruimte";
 import type { TemplateMelding, TemplateResultaat } from "./templates/type";
 
 import type { P2 } from "./polygoon";
@@ -204,11 +204,23 @@ export function controleerBotsing(blokken: Blok3D[], scharnieren: Scharnier[], o
  * H17.6: botsingscontrole van een template (alleen als de template dat aangeeft). Delen die schuiven
  * (het deksel van D5, M10) tellen niet mee: de helften draaien pas als het deksel eraf is.
  */
-export function botsingVan(r: TemplateResultaat): Botsresultaat | null {
+export function botsingVan(r: TemplateResultaat, standen: Record<string, number> = {}): Botsresultaat | null {
   if (!r.botsing || !r.scharnieren?.length) return null;
-  const schuift = new Set((r.lades ?? []).flatMap((l) => l.blokken));
+  const weg = new Set<string>();
+  const verschoven = new Map<string, Vec3>();
+  for (const l of r.lades ?? []) {
+    const ids = [...l.blokken, ...(l.tegen ?? [])];
+    if (!l.botsing) {
+      for (const id of ids) weg.add(id);
+      continue;
+    }
+    // 8.6, KB (D7): de kappen tellen mee op de stand van hun schuif (0 = dicht, 1 = ov + 5 naar buiten)
+    const s = (standen[l.id] ?? 0) * l.afstand;
+    for (const id of l.blokken) verschoven.set(id, [l.richting[0] * s, l.richting[1] * s, l.richting[2] * s]);
+    for (const id of l.tegen ?? []) verschoven.set(id, [-l.richting[0] * s, -l.richting[1] * s, -l.richting[2] * s]);
+  }
   return controleerBotsing(
-    r.blokken.filter((b) => !schuift.has(b.id)),
+    r.blokken.filter((b) => !weg.has(b.id)).map((b) => (verschoven.has(b.id) ? verschuif([b], verschoven.get(b.id)!)[0]! : b)),
     r.scharnieren,
   );
 }

@@ -81,7 +81,7 @@
     <section data-testid="schakelaars">
       {#each info.schakelaars ?? [] as naam (naam)}
         <label class="schakelaar">
-          <input type="checkbox" checked={(o.parameters[naam]?.waarde ?? 0) === 1} onchange={(e) => zet(naam, e.currentTarget.checked ? 1 : 0)} />
+          <input type="checkbox" checked={(o.parameters[naam]?.waarde ?? info.schakelaarStandaard?.[naam] ?? 0) === 1} onchange={(e) => zet(naam, e.currentTarget.checked ? 1 : 0)} />
           {t(`schakelaar.${naam}` as Sleutel)}
         </label>
       {/each}

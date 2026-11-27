@@ -86,7 +86,7 @@ const REEKS: Record<Exclude<TemplateId, "kraagdoos">, StapId[]> = {
   d4: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "schalenBouwen", "schalenBekleden", "scharnierMaken", "sluiting", "drogen"],
   // H18.4: koker met kruisschot → lades
   d6: ["karton", "kokerBouwen", "kokerBekleden", "ladeBouwen", "ladeBekleden", "ladePassen", "drogen"],
-  // H18.5: onderbak → kappen en middenklep → scharnier
+  // 8.6: binnendoos → kappen, bovenplaten en middenklep → scharnier
   d7: ["karton", "bakBouwen", "bakBekleden", "bakBinnen", "kappenBouwen", "scharnierMaken", "drogen"],
 };
 
@@ -123,7 +123,7 @@ const CODES: Partial<Record<StapId, string[]>> = {
   schalenBekleden: ["SZ", "SD", "SV"],
   kokerBouwen: ["A", "T", "KS", "HW"],
   kokerBekleden: ["A", "T", "HW"],
-  kappenBouwen: ["KK", "MK", "VK"],
+  kappenBouwen: ["KA", "KB", "KU", "KC", "BP", "MK"],
   binnenlinnen: ["S1", "S2", "E"],
 };
 

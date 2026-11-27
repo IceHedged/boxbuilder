@@ -142,6 +142,10 @@ export interface Ladebeweging {
   blokken: string[];
   richting: Vec3;
   afstand: number;
+  /** 8.6 (D7): blokken die dezelfde afstand de andere kant op schuiven (de tweede kap). */
+  tegen?: string[];
+  /** 8.6, KB: de blokken tellen mee in de botsingscontrole, op de stand van de schuif. */
+  botsing?: boolean;
 }
 
 /**

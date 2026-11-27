@@ -41,7 +41,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   d2: ["Bi", "D", "n", "Hk"],
   d4: ["Mx", "Mz", "Mh"],
   d6: ["S", "H"],
-  d7: ["L", "W", "Ho", "e", "ru"],
+  // 8.6 (N7): doos binnen Li × Wi × Hi, kaplengte e, overlap ov, straal ru
+  d7: ["Li", "Wi", "Hi", "e", "ov", "ru"],
 };
 
 // H12, plan 0.2 2.2: vakindeling van één segment.

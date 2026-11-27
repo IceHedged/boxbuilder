@@ -106,16 +106,11 @@ describe("H18.4: D6 molenwiek", () => {
   });
 });
 
+// H18.5: D7 is in 0.5 opnieuw gebouwd (N7, plan 0.5, 8.6); de testwaarden staan in h18-d7-kappen.test.ts
 describe("H18.5: D7 middenklep met kopkappen", () => {
-  it("middenklep lengte 224 − 2·70 − 2·1 = 82; kap 70 × 114 met een boog in stappen van 10°", () => {
+  it("kap met een boog in stappen van 10°: 4 hoekpunten + 19 boogpunten", () => {
     const r = berekenTemplate(ontwerp("d7"));
-    expect(r.afgeleid.lm).toBe(82);
-    expect(r.karton.find((p) => p.code === "MK")).toMatchObject({ lengte: 82, breedte: 114 });
-    const kap = r.karton.find((p) => p.code === "KK")!;
-    expect([kap.lengte, kap.breedte, kap.aantal]).toEqual([70, 114, 2]);
-    // 4 hoekpunten + 19 boogpunten (−90° … 90°, om de 10°)
-    expect(kap.vorm).toHaveLength(23);
-    expect(botsingVan(r)!.samen).toEqual({});
+    expect(r.karton.find((p) => p.code === "KU")!.vorm).toHaveLength(23);
   });
 });
 

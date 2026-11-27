@@ -118,7 +118,7 @@ export class Weergave {
   private penseel = false;
   onZweef?: (b: Blok3D | null, zijde: Zijde6 | null) => void;
   private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
-  private ladeGroepen = new Map<string, { groep: THREE.Group; l: Ladebeweging }>();
+  private ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
   private ladeStand: Record<string, number> = {};
 
@@ -210,8 +210,16 @@ export class Weergave {
       const groep = new THREE.Group();
       groep.name = `lade:${l.id}`;
       this.model.add(groep);
-      this.ladeGroepen.set(l.id, { groep, l });
       for (const b of l.blokken) blokNaarLade.set(b, groep);
+      // 8.6 (D7): de tweede kap schuift dezelfde afstand de andere kant op
+      let tegen: THREE.Group | undefined;
+      if (l.tegen?.length) {
+        tegen = new THREE.Group();
+        tegen.name = `lade:${l.id}:tegen`;
+        this.model.add(tegen);
+        for (const b of l.tegen) blokNaarLade.set(b, tegen);
+      }
+      this.ladeGroepen.set(l.id, tegen ? { groep, tegen, l } : { groep, l });
     }
 
     const dekselBlokken = blokken.filter((b) => b.groep === "deksel");
@@ -485,6 +493,7 @@ export class Weergave {
     const x = this.ladeGroepen.get(id);
     if (!x) return;
     x.groep.position.set(...(x.l.richting.map((r) => r * x.l.afstand * stand) as [number, number, number]));
+    x.tegen?.position.set(...(x.l.richting.map((r) => -r * x.l.afstand * stand) as [number, number, number]));
     this.vraagTeken();
   }
 

@@ -213,6 +213,22 @@ export function leesOntwerp(tekst: string): Leesresultaat {
     }
   }
 
+  // N7 (plan 0.5, 8.6): D7 van 0.4 had de onderbak L × W × Ho (karton buiten, open); vanaf 0.5 de doos binnen
+  // Li × Wi × Hi (Li = L − 2t, Wi = W − 2t, Hi = Ho − t) en ov; de vlakken onderbak.* heten doos.*
+  if (typeof data === "object" && data !== null && "template" in data && data.template === "d7") {
+    const d = data as { parameters?: Record<string, { waarde: number } & Record<string, unknown>>; instellingen?: { t?: number }; bekleding?: { vlakken?: unknown }[] };
+    const par = d.parameters ?? {};
+    if (par.L && par.W && par.Ho && !par.Li) {
+      const t = d.instellingen?.t ?? 2;
+      const { L, W, Ho, ...rest } = par;
+      d.parameters = { ...rest, Li: { ...L, waarde: L.waarde - 2 * t }, Wi: { ...W, waarde: W.waarde - 2 * t }, Hi: { ...Ho, waarde: Ho.waarde - t }, ov: { waarde: 10, bron: "template", status: "afgeleid" } };
+      for (const b of d.bekleding ?? []) {
+        if (typeof b.vlakken === "string") b.vlakken = b.vlakken.replace(/onderbak\./g, "doos.");
+        else if (Array.isArray(b.vlakken)) b.vlakken = b.vlakken.map((v: unknown) => (typeof v === "string" ? v.replace(/^onderbak\./, "doos.") : v));
+      }
+    }
+  }
+
   // reportInput: nodig om "ontbreekt" en "verkeerd type" uit elkaar te houden.
   const resultaat = ontwerpSchema.safeParse(data, { reportInput: true });
   // Het gelezen object moet een Ontwerp zijn; TypeScript controleert dat hier.

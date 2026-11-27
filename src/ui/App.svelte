@@ -53,7 +53,9 @@
   // uitslagen, papier en handleiding (de andere templates volgen in T8–T11).
   const resultaat = $derived(berekenTemplate(staat.ontwerp));
   // H17.6, KB3: botsingshoeken één keer per wijziging; rood volgt de schuif "open – dicht"
-  const botsing = $derived(botsingVan(resultaat));
+  // 8.6, KB (D7): de botsing rekent met de stand van de schuiven die meetellen (kappen); alleen opnieuw als die verandert
+  const botsStand = $derived(JSON.stringify(Object.fromEntries((resultaat.lades ?? []).filter((l) => l.botsing).map((l) => [l.id, ladeStand[l.id] ?? 0]))));
+  const botsing = $derived(botsingVan(resultaat, JSON.parse(botsStand) as Record<string, number>));
   const kraagdoos = $derived(staat.ontwerp.template === "kraagdoos");
   const maten = $derived(kraagdoos ? berekenMaten(staat.ontwerp) : null);
   // H14, F1: één effectieve stuklijst voor alle uitvoer
@@ -475,9 +477,9 @@
                 {t("drie-d.open")}</label>
             {/if}
             {#each resultaat.lades ?? [] as l, i (l.id)}
-              <label>{l.id === "deksel" ? t("drie-d.deksel") : (resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}
+              <label>{l.id === "deksel" ? t("drie-d.deksel") : l.id === "kappen" ? t("drie-d.kappen") : (resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}
                 <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0}
-                  oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={t("drie-d.lade")} /></label>
+                  oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={l.id === "kappen" ? t("drie-d.kappen") : t("drie-d.lade")} /></label>
             {/each}
           </div>
         {:else if blokken.some((b) => b.groep === "deksel")}

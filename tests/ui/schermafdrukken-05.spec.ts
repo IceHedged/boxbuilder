@@ -58,3 +58,11 @@ test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ p
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.5/y9-chitsu-b-open.png" });
 });
+
+test("Y10: D7 kappen open, klep open", async ({ page }) => {
+  await nieuw(page, "d7");
+  await page.getByRole("slider", { name: "Kappen" }).fill("1");
+  await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "docs/0.5/y10-d7-kappen-open.png" });
+});
