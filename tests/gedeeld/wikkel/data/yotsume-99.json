@@ -1,0 +1,79 @@
+{
+ "name": "yotsume-99",
+ "title": "Wikkel yotsume 99",
+ "designer": "own design",
+ "status": "draft",
+ "spine": 99,
+ "grid": 0.1,
+ "block": 5,
+ "holes": {
+  "1": [
+   10,
+   10.7
+  ],
+  "2": [
+   36,
+   10.7
+  ],
+  "3": [
+   64,
+   10.7
+  ],
+  "4": [
+   89,
+   10.7
+  ]
+ },
+ "lines": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ]
+ ],
+ "knot": 1,
+ "tie": [
+  1,
+  2
+ ],
+ "wraps": [
+  {
+   "hole": 1,
+   "kind": "spine"
+  },
+  {
+   "hole": 2,
+   "kind": "spine"
+  },
+  {
+   "hole": 3,
+   "kind": "spine"
+  },
+  {
+   "hole": 4,
+   "kind": "spine"
+  },
+  {
+   "hole": 1,
+   "kind": "head"
+  },
+  {
+   "hole": 4,
+   "kind": "tail"
+  }
+ ],
+ "studio": {
+  "grid": 0.1,
+  "depth": 11,
+  "zoom": null,
+  "reference": null,
+  "drill": 1.5
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "name": "koki-99",
+ "title": "Wikkel koki 99",
+ "designer": "own design",
+ "status": "draft",
+ "spine": 99,
+ "grid": 0.1,
+ "block": 5,
+ "holes": {
+  "1": [
+   10,
+   10.7
+  ],
+  "2": [
+   36,
+   10.7
+  ],
+  "3": [
+   64,
+   10.7
+  ],
+  "4": [
+   89,
+   10.7
+  ],
+  "5": [
+   5,
+   5.6
+  ],
+  "6": [
+   94,
+   5.6
+  ]
+ },
+ "lines": [
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   4,
+   6
+  ]
+ ],
+ "knot": 1,
+ "tie": [
+  1,
+  2
+ ],
+ "wraps": [
+  {
+   "hole": 5,
+   "kind": "head"
+  },
+  {
+   "hole": 6,
+   "kind": "tail"
+  },
+  {
+   "hole": 1,
+   "kind": "spine"
+  },
+  {
+   "hole": 2,
+   "kind": "spine"
+  },
+  {
+   "hole": 3,
+   "kind": "spine"
+  },
+  {
+   "hole": 4,
+   "kind": "spine"
+  },
+  {
+   "hole": 5,
+   "kind": "spine"
+  },
+  {
+   "hole": 6,
+   "kind": "spine"
+  },
+  {
+   "hole": 1,
+   "kind": "head"
+  },
+  {
+   "hole": 4,
+   "kind": "tail"
+  }
+ ],
+ "studio": {
+  "grid": 0.1,
+  "depth": 11,
+  "zoom": null,
+  "reference": null,
+  "drill": 1.5
+ }
+}
