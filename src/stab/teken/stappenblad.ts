@@ -98,6 +98,12 @@ class Doek {
       `<path d="${this.d(pts)}" fill="none" stroke="${kleur(col)}" stroke-width="${this.f(w / mm)}" stroke-linecap="${cap === 1 ? "round" : "butt"}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash.map((v) => this.f(v / mm)).join(" ")}"` : ""}/>`,
     );
   }
+  /** Meer polylijnen met dezelfde stijl als één pad (K4). */
+  lijnen(stukken: P2[][], w: number, col: RGB) {
+    const d = stukken.filter((p) => p.length > 1).map((p) => this.d(p)).join("");
+    if (!d) return;
+    this.p.ruw(`<path d="${d}" fill="none" stroke="${kleur(col)}" stroke-width="${this.f(w / mm)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
   vlak(pts: P2[], vul: RGB | null, lijn: RGB | null = null, w = 0, join = false) {
     this.p.ruw(
       `<path d="${this.d(pts, true)}" fill="${vul ? kleur(vul) : "none"}"${lijn ? ` stroke="${kleur(lijn)}" stroke-width="${this.f(w / mm)}"${join ? ' stroke-linejoin="round"' : ""}` : ""}/>`,
@@ -467,6 +473,71 @@ function blok(c: Doek, pen: Pen, card: Kaart, sleutel: string, teken: () => void
   c.p.ruw(`<use href="#${b.id}" x="${dx}" y="${dy}"/>`);
 }
 
+/** K4: de eerdere draden groeien van vakje tot vakje met één draad aan. Per kader (zoals `blok`) houdt de pagina een
+ * keten bij: een vakje waarvan de getekende draden met die van het vorige vakje beginnen, tekent de blokken van het
+ * vorige vakje (<use>) en alleen de nieuwe draden als een nieuw blok erbij. Geen <use> binnen een blok: svg2pdf
+ * rekent het kader van een blok zonder de <use>'s erin, en knipt de rest dan weg. Er wordt vergeleken op de getekende tekst zelf (getekend alsof het
+ * vakje op de plek van het eerste vakje van de keten staat), dus het beeld is altijd gelijk aan alles opnieuw tekenen.
+ * Twee lagen: eerst `laag1` voor alle draden, dan `laag2` voor alle draden (de volgorde van het origineel). */
+let KETENS = true;
+/** Alleen voor de test die de keten vergelijkt met alles opnieuw tekenen. */
+export function zetKetens(aan: boolean) {
+  KETENS = aan;
+}
+interface Keten {
+  cx: number;
+  cy: number;
+  lagen: [string[], string[]];
+  /** Per laag de blokken van de keten, in volgorde. */
+  ids: [string[], string[]];
+}
+const ketensPerPagina = new WeakMap<Pagina, Map<string, Keten>>();
+const ketenTeller = new WeakMap<Pagina, number>();
+function keten(c: Doek, pen: Pen, card: Kaart, sleutel: string, n: number, laag1: (i: number, p: Pen) => void, laag2: (i: number, p: Pen) => void) {
+  if (!KETENS) {
+    for (let i = 0; i < n; i++) laag1(i, pen);
+    for (let i = 0; i < n; i++) laag2(i, pen);
+    return;
+  }
+  const [cx, cy, PW, PH] = card;
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  const k = [sleutel, r(pen.k), r(pen.ox - cx), r(pen.oy - cy), r(PW), r(PH)].join("|");
+  let ketens = ketensPerPagina.get(c.p);
+  if (!ketens) ketensPerPagina.set(c.p, (ketens = new Map()));
+  const oud = ketens.get(k);
+  const [bx, by] = oud ? [oud.cx, oud.cy] : [cx, cy];
+  const penB = new Pen(pen.c, pen.g, pen.ox - cx + bx, pen.oy - cy + by, pen.k);
+  const vang = (f: (i: number, p: Pen) => void) => {
+    const uit: string[] = [];
+    const echt = c.p.delen;
+    for (let i = 0; i < n; i++) {
+      c.p.delen = [];
+      f(i, penB);
+      uit.push(c.p.delen.join(""));
+    }
+    c.p.delen = echt;
+    return uit;
+  };
+  const lagen: [string[], string[]] = [vang(laag1), vang(laag2)];
+  const begint = (a: string[], b: string[]) => a.length <= b.length && a.every((x, i) => x === b[i]);
+  const verder = oud && begint(oud.lagen[0], lagen[0]) && begint(oud.lagen[1], lagen[1]);
+  const ids: [string[], string[]] = [[], []];
+  for (const l of [0, 1] as const) {
+    ids[l] = verder ? [...oud.ids[l]] : [];
+    const nieuw = lagen[l].slice(verder ? oud.lagen[l].length : 0).join("");
+    if (nieuw) {
+      const nr = (ketenTeller.get(c.p) ?? 0) + 1;
+      ketenTeller.set(c.p, nr);
+      c.p.defs.push(`<g id="o${nr}">${nieuw}</g>`);
+      ids[l].push(`o${nr}`);
+    }
+  }
+  ketens.set(k, { cx: bx, cy: by, lagen, ids });
+  const dx = Math.round(((cx - bx) / mm) * 1000) / 1000;
+  const dy = Math.round((-(cy - by) / mm) * 1000) / 1000;
+  for (const laag of ids) for (const id of laag) c.p.ruw(`<use href="#${id}" x="${dx}" y="${dy}"/>`);
+}
+
 function boek(c: Doek, pen: Pen, card: Kaart, v: string) {
   blok(c, pen, card, `boek|${v}`, () => {
     drawBook(c, pen, card);
@@ -598,11 +669,13 @@ function draadData(g: Geom, pts: P3[]): DraadData {
 /** Raster van punten (pt) om snel te tellen hoeveel er in een vak of cirkel liggen. */
 class PuntRaster<T> {
   private cel: number;
-  private vakjes = new Map<string, [number, number, T][]>();
+  private vakjes = new Map<number, [number, number, T][]>();
+  /** Getalsleutel per vakje (3.4: sneller dan tekst); ruim genoeg voor elke pagina (± 50.000 vakjes per as). */
+  private static sleutel = (i: number, j: number) => (i + 50000) * 100000 + (j + 50000);
   constructor(punten: [number, number, T][], cel: number) {
     this.cel = cel;
     for (const p of punten) {
-      const k = `${Math.floor(p[0] / cel)}|${Math.floor(p[1] / cel)}`;
+      const k = PuntRaster.sleutel(Math.floor(p[0] / cel), Math.floor(p[1] / cel));
       let v = this.vakjes.get(k);
       if (!v) this.vakjes.set(k, (v = []));
       v.push(p);
@@ -613,7 +686,7 @@ class PuntRaster<T> {
     const uit: [number, number, T][] = [];
     for (let i = Math.floor(x0 / this.cel); i <= Math.floor(x1 / this.cel); i++)
       for (let j = Math.floor(y0 / this.cel); j <= Math.floor(y1 / this.cel); j++) {
-        const v = this.vakjes.get(`${i}|${j}`);
+        const v = this.vakjes.get(PuntRaster.sleutel(i, j));
         if (v) for (const p of v) uit.push(p);
       }
     return uit;
@@ -780,23 +853,29 @@ function midArrow(c: Doek, pts: P2[], sz: number) {
   }
 }
 
-/** Eén eerdere draad: dun grijs, met een witte rand behalve op de rugkant (daar komen de draden samen). */
+/** Eén eerdere draad: dun grijs, met een witte rand behalve op de rugkant (daar komen de draden samen).
+ * K4: elke draad als één pad: eerst de witte rand van alle stukken buiten de rug, dan de draad zelf. */
 function tekenOudeDraad(c: Doek, pen: Pen, g: Geom, t: Thread, v: string, wo: number, caseO: number) {
+  const randen: P2[][] = [];
+  const draden: P2[][] = [];
   for (const [vis, run] of t.data.aanzicht(v).runs) {
-      if (!vis) continue;
-      let seg = [run[0]!];
-      let onS = g.surf(run[0]!) === "S"; // geen witte rand op de rugkant (draden komen samen)
-      for (const p of run.slice(1)) {
-        const s_ = g.surf(p) === "S";
-        seg.push(p);
-        if (s_ !== onS) {
-          stroke(c, pen, seg, wo, OLD, onS ? null : caseO);
-          seg = [p];
-          onS = s_;
-        }
+    if (!vis || run.length < 2) continue;
+    draden.push(run.map((p) => pen.xy(p)));
+    let seg = [run[0]!];
+    let onS = g.surf(run[0]!) === "S"; // geen witte rand op de rugkant (draden komen samen)
+    for (const p of run.slice(1)) {
+      const s_ = g.surf(p) === "S";
+      seg.push(p);
+      if (s_ !== onS) {
+        if (!onS) randen.push(seg.map((q) => pen.xy(q)));
+        seg = [p];
+        onS = s_;
       }
-      if (seg.length > 1) stroke(c, pen, seg, wo, OLD, onS ? null : caseO);
     }
+    if (seg.length > 1 && !onS) randen.push(seg.map((q) => pen.xy(q)));
+  }
+  c.lijnen(randen, caseO, WHITE);
+  c.lijnen(draden, wo, OLD);
 }
 
 function render(c: Doek, pen: Pen, sc: Scene, card: Kaart, kk = 1.0) {
@@ -810,8 +889,8 @@ function render(c: Doek, pen: Pen, sc: Scene, card: Kaart, kk = 1.0) {
   boek(c, pen, card, v);
   const olds: [Thread, P3[]][] = [...sc.old].sort((a, b) => a.order - b.order).map((t) => [t, t.data.aanzicht(v).pv]);
   const raws = new Map(olds.map(([t]) => [t, t.data.aanzicht(v).raw]));
-  for (const [t] of olds) tekenOudeDraad(c, pen, g, t, v, wo, caseO);
-  olds.forEach(([ta], i) => {
+  // K4: de eerdere draden (eerst alle draden, dan de stukjes waar een draad onder een eerdere doorgaat)
+  const onder = (ta: Thread, i: number, p_: Pen) => {
     if (!sc.relSleutels.has(ta.nk)) return; // K4: snel: deze draad staat in geen enkele weefregel
     const T = sc.relTabel;
     for (const [tb, pb] of olds.slice(0, i)) {
@@ -822,10 +901,11 @@ function render(c: Doek, pen: Pen, sc: Scene, card: Kaart, kk = 1.0) {
       for (const [p, s] of crossings(g, raws.get(ta)!, raws.get(tb)!))
         if (!g.hidden(p) && sc.relation(ta.key, tb.key, sc.phys(s), ta.order, tb.order) === "under") {
           const piece = localPiece(pb, p, 1.5 * g.u);
-          if (piece) stroke(c, pen, piece, wo, OLD, caseO);
+          if (piece) stroke(c, p_, piece, wo, OLD, caseO);
         }
     }
-  });
+  };
+  keten(c, pen, card, `oud|${v}|${wo}|${caseO}`, olds.length, (i, p_) => tekenOudeDraad(c, p_, g, olds[i]![0], v, wo, caseO), (i, p_) => onder(olds[i]![0], i, p_));
   if (sc.holes_shown) drawHoles(c, pen, sc, kk);
   if (sc.opening) {
     const zm = g.T / 2;
@@ -936,14 +1016,16 @@ function drawHoles(c: Doek, pen: Pen, sc: Scene, kk = 1.0) {
     if (cx - 3 * mm < q[0] && q[0] < cx + PW + 3 * mm && cy < q[1] && q[1] < cy + PH) pts.set(h, q);
   }
   const r = 0.5 * mm * Math.min(kk, 1.5) ** 0.5;
-  for (const [X, Y] of pts.values()) c.ellips(X - r, Y - r * 0.68, X + r, Y + r * 0.68, hex("#1E1E1E"));
   const f = g.lay.labf * Math.min(kk, 1.5) ** 0.5;
   const ink: P2[] = [];
   for (const t of sc.old) for (let i = 0; i < t.pts.length; i += 2) if (!g.hidden(g.tf(t.pts[i]!, v))) ink.push(pen.xy(g.tf(t.pts[i]!, v)));
   for (const [, p_] of sc.cur) for (let i = 0; i < p_.length; i += 2) ink.push(pen.xy(g.tf(p_[i]!, v)));
   const vc = -f * 0.12 * mm;
   const inkRaster = new PuntRaster(ink.map(([x, y]) => [x, y, 0] as [number, number, number]), 3 * mm);
+  // 3.4: de andere gaten in de buurt via een raster (zelfde toets als langs alle gaten, alleen sneller)
+  const gatRaster = new PuntRaster([...pts].map(([h, [x, y]]) => [x, y, h] as [number, number, number]), 3 * mm);
   const placed: [number, number, number, number][] = [];
+  const keuzes: [number, number, number, number, string, [number, number, number, number]][] = [];
   for (const [h, [X, Y]] of [...pts].sort((a, b) => a[0] - b[0])) {
     const w = f * 0.5 * 0.3528 * mm * String(h).length * 1.05;
     const hg = f * 0.72 * 0.3528 * mm;
@@ -962,17 +1044,28 @@ function drawHoles(c: Doek, pen: Pen, sc: Scene, kk = 1.0) {
       let sc_ = n_ * 0.3 + 20 * placed.filter((b) => !(box[2] < b[0] || b[2] < box[0] || box[3] < b[1] || b[3] < box[1])).length;
       const bc: P2 = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
       const own = dist(bc, [X, Y]);
-      for (const [h2, q] of pts)
-        if (h2 !== h && (dist(bc, q) < own * 1.7 || (box[0] - 0.2 * mm < q[0] && q[0] < box[2] + 0.2 * mm && box[1] - 0.2 * mm < q[1] && q[1] < box[3] + 0.2 * mm)))
+      const rd = own * 1.7;
+      for (const [qx, qy, h2] of gatRaster.in(Math.min(bc[0] - rd, box[0] - 0.2 * mm), Math.min(bc[1] - rd, box[1] - 0.2 * mm), Math.max(bc[0] + rd, box[2] + 0.2 * mm), Math.max(bc[1] + rd, box[3] + 0.2 * mm)))
+        if (h2 !== h && (dist(bc, [qx, qy]) < rd || (box[0] - 0.2 * mm < qx && qx < box[2] + 0.2 * mm && box[1] - 0.2 * mm < qy && qy < box[3] + 0.2 * mm)))
           sc_ += 20;
       for (const [qx, qy] of inkRaster.in(box[0], box[1], box[2], box[3])) if (box[0] < qx && qx < box[2] && box[1] < qy && qy < box[3]) sc_ += 0.6;
       if (best === null || sc_ < best[0]) best = [sc_, dx, dy, al, box];
     });
-    const [, dx, dy, al, box] = best!;
+    const [, dx, , al, box] = best!;
     placed.push(box);
-    if (v === "back") c.rechthoek(box[0] - 0.25 * mm, box[1] - 0.25 * mm, box[2] - box[0] + 0.5 * mm, box[3] - box[1] + 0.5 * mm, WHITE);
-    c.tekst(X + dx, Y + dy, String(h), B, f, NUM, al as "l" | "c" | "r");
+    keuzes.push([h, X, Y, dx, al, box]);
   }
+  // K4: gaten en nummers zijn in veel vakjes gelijk (zelfde plaats op het kaartje, zelfde keuze voor elk nummer):
+  // één keer per pagina tekenen als blok. De keuzes hierboven blijven per vakje berekend (ze ontwijken de draden).
+  const rr = (x: number) => Math.round(x * 1000) / 1000;
+  const sleutel = ["gaten", v, rr(r), rr(f), ...[...pts].map(([h, [X, Y]]) => `${h}:${rr(X - cx)},${rr(Y - cy)}`), ...keuzes.map((k) => `${k[0]}${k[4]}${rr(k[5][1] - k[2])}`)].join("|");
+  blok(c, pen, sc.card, sleutel, () => {
+    for (const [X, Y] of pts.values()) c.ellips(X - r, Y - r * 0.68, X + r, Y + r * 0.68, hex("#1E1E1E"));
+    for (const [h, X, Y, dx, al, box] of keuzes) {
+      if (v === "back") c.rechthoek(box[0] - 0.25 * mm, box[1] - 0.25 * mm, box[2] - box[0] + 0.5 * mm, box[3] - box[1] + 0.5 * mm, WHITE);
+      c.tekst(X + dx, box[1], String(h), B, f, NUM, al as "l" | "c" | "r");
+    }
+  });
 }
 
 function lens(c: Doek, pen: Pen, sc: Scene, card: Kaart) {

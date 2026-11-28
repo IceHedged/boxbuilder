@@ -13,6 +13,11 @@ export default defineConfig({
     // Zoals op de CI-runner: geen grafische kaart (software-rendering).
     launchOptions: { args: ["--disable-gpu"] },
   },
+  // Plan 0.7, 3.4: de snelheidstest draait als laatste en alleen (zie tests/ui/stab-snelheid.spec.ts).
+  projects: [
+    { name: "ui", testIgnore: /snelheid\.spec\.ts$/ },
+    { name: "snelheid", testMatch: /snelheid\.spec\.ts$/, dependencies: ["ui"], fullyParallel: false },
+  ],
   // De gebouwde app (zoals in de .msi), niet de ontwikkelserver: die herlaadt de pagina bij de eerste keer.
   webServer: {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",

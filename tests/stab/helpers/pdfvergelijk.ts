@@ -27,8 +27,44 @@ export interface SvgTekst {
 
 const ontsnap = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
-/** De teksten van een SVG-pagina (zonder tspans: de stab-tekenaars zetten elke tekst in één <text>). */
+/** De blokken in <defs> (K4: `<g id="bN">…</g>`), met de diepte van de <g>'s geteld. */
+function blokken(defs: string): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const m of defs.matchAll(/<g id="(b\d+)">/g)) {
+    let diep = 1;
+    const i = m.index! + m[0].length;
+    const re = /<g[\s>]|<\/g>/g;
+    re.lastIndex = i;
+    for (let t = re.exec(defs); t; t = re.exec(defs)) {
+      diep += t[0] === "</g>" ? -1 : 1;
+      if (!diep) {
+        uit.set(m[1]!, defs.slice(i, t.index));
+        break;
+      }
+    }
+  }
+  return uit;
+}
+
+/** De teksten van een SVG-pagina (zonder tspans: de stab-tekenaars zetten elke tekst in één <text>).
+ * Teksten in een blok (K4) tellen op de plaats van elke <use>, verschoven met x en y; in <defs> zelf niet. */
 export function svgTeksten(svg: string): SvgTekst[] {
+  const d = /<defs>([\s\S]*?)<\/defs>/.exec(svg);
+  if (d) {
+    const b = blokken(d[1]!);
+    const rest = svg.slice(0, d.index) + svg.slice(d.index + d[0].length);
+    const uit: SvgTekst[] = [];
+    // de volgorde van de pagina: elke <use> op zijn plaats tussen de gewone teksten
+    let vanaf = 0;
+    for (const u of rest.matchAll(/<use href="#(b\d+)" x="([-0-9.]+)" y="([-0-9.]+)"\/>/g)) {
+      uit.push(...svgTeksten(rest.slice(vanaf, u.index)));
+      vanaf = u.index! + u[0].length;
+      const inhoud = b.get(u[1]!);
+      if (inhoud) for (const t of svgTeksten(inhoud)) uit.push({ ...t, x: t.x + Number(u[2]), y: t.y + Number(u[3]) });
+    }
+    uit.push(...svgTeksten(rest.slice(vanaf)));
+    return uit;
+  }
   const uit: SvgTekst[] = [];
   for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
     const a = m[1]!;

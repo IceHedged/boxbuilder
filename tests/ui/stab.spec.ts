@@ -1,6 +1,6 @@
 // Plan 0.7, S4–S6: rooktest van StabApp Studio in Bound (Bibliotheek → Studio → Export), in de gebouwde app.
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { importeerLotus } from "./helpers/stab";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
@@ -56,14 +56,8 @@ test("Studio: nieuw ontwerp tekenen tot alle controles slagen, ongedaan maken, o
   await expect(page.locator("[data-ontwerp]")).toContainText("3 gaten");
 });
 
-test("Bibliotheek → Export: lotus importeren en alle bestanden maken", async ({ page }) => {
-  await page.goto("/");
-  const kiezer = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Importeren .json" }).click();
-  const tekst = readFileSync("tests/stab/referentie/patronen/lotus.json", "utf8");
-  await (await kiezer).setFiles({ name: "lotus.json", mimeType: "application/json", buffer: Buffer.from(tekst) });
-  await page.locator("[data-ontwerp]").first().click();
-  await page.getByRole("button", { name: "Naar Export" }).click();
+test("Bibliotheek → Export: lotus importeren en exporteren", async ({ page }) => {
+  await importeerLotus(page);
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("a[download$='.pdf']").first()).toBeVisible();

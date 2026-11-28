@@ -25,11 +25,14 @@ async function alsBase64(url: string): Promise<string> {
   return btoa(tekst);
 }
 
-export const laadLetters: LetterLader = async () => {
-  const [regulier, vet, reserveRegulier, reserveVet, cursief, vetCursief] = await Promise.all(
-    [regulierUrl, vetUrl, reserveRegulierUrl, reserveVetUrl, cursiefUrl, vetCursiefUrl].map(alsBase64),
+let geladen: Promise<Letters> | null = null;
+/** Eén keer per sessie (plan 0.7, 3.4: een export maakt veel PDF's achter elkaar). */
+export const laadLetters: LetterLader = () => {
+  geladen ??= Promise.all([regulierUrl, vetUrl, reserveRegulierUrl, reserveVetUrl, cursiefUrl, vetCursiefUrl].map(alsBase64)).then(
+    ([regulier, vet, reserveRegulier, reserveVet, cursief, vetCursief]) => ({ regulier: regulier!, vet: vet!, reserveRegulier: reserveRegulier!, reserveVet: reserveVet!, cursief, vetCursief }),
   );
-  return { regulier: regulier!, vet: vet!, reserveRegulier: reserveRegulier!, reserveVet: reserveVet!, cursief, vetCursief };
+  geladen.catch(() => (geladen = null)); // mislukt laden: de volgende keer opnieuw proberen
+  return geladen;
 };
 
 const vanBase64 = (b: string): Uint8Array => {
@@ -39,8 +42,16 @@ const vanBase64 = (b: string): Uint8Array => {
   return u;
 };
 
-/** Zet Libron en de reserve in het document; geeft de tekens die Libron heeft. */
-export function registreerLetters(doc: jsPDF, l: Letters): Set<number> {
+/** De tekens die Libron heeft (per lettertype één keer uitgerekend). */
+export function libronTekens(l: Letters): Set<number> {
+  let tekens = tekenSets.get(l.regulier);
+  if (!tekens) tekenSets.set(l.regulier, (tekens = tekensVan(vanBase64(l.regulier))));
+  return tekens;
+}
+
+/** Zet Libron en de reserve in het document; geeft de tekens die Libron heeft. Zonder `reserve` blijft DejaVu
+ * erbuiten (3.4: inlezen kost tijd; de aanroeper weet dan al dat geen teken hem nodig heeft). */
+export function registreerLetters(doc: jsPDF, l: Letters, reserve = true): Set<number> {
   doc.addFileToVFS("Libron-Regular.ttf", l.regulier);
   doc.addFont("Libron-Regular.ttf", LETTER, "normal");
   doc.addFileToVFS("Libron-Bold.ttf", l.vet);
@@ -53,13 +64,17 @@ export function registreerLetters(doc: jsPDF, l: Letters): Set<number> {
     doc.addFileToVFS("Libron-BoldItalic.ttf", l.vetCursief);
     doc.addFont("Libron-BoldItalic.ttf", LETTER, "bolditalic");
   }
-  doc.addFileToVFS("DejaVuSans.ttf", l.reserveRegulier);
-  doc.addFont("DejaVuSans.ttf", RESERVE, "normal");
-  doc.addFileToVFS("DejaVuSans-Bold.ttf", l.reserveVet);
-  doc.addFont("DejaVuSans-Bold.ttf", RESERVE, "bold");
+  if (reserve) {
+    doc.addFileToVFS("DejaVuSans.ttf", l.reserveRegulier);
+    doc.addFont("DejaVuSans.ttf", RESERVE, "normal");
+    doc.addFileToVFS("DejaVuSans-Bold.ttf", l.reserveVet);
+    doc.addFont("DejaVuSans-Bold.ttf", RESERVE, "bold");
+  }
   doc.setFont(LETTER, "normal");
-  return tekensVan(vanBase64(l.regulier));
+  return libronTekens(l);
 }
+/** De tekens van Libron, per lettertype (de base64-tekst) één keer uitgerekend. */
+const tekenSets = new Map<string, Set<number>>();
 
 /** Knipt een tekst in stukken: wat Libron heeft, en wat de reserve nodig heeft. */
 export function splitsOpReserve(tekst: string, heeft: Set<number>): { tekst: string; reserve: boolean }[] {
@@ -75,8 +90,10 @@ export function splitsOpReserve(tekst: string, heeft: Set<number>): { tekst: str
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/** Zet elk teken dat Libron niet heeft in een tspan met de reserveletter (in het SVG-element zelf). */
-export function zetReserve(svg: Element, heeft: Set<number>): void {
+/** Zet elk teken dat Libron niet heeft in een tspan met de reserveletter (in het SVG-element zelf).
+ * Geeft true als er een teken met de reserve is. */
+export function zetReserve(svg: Element, heeft: Set<number>): boolean {
+  let gebruikt = false;
   const knopen: Text[] = [];
   const loop = (e: Element) => {
     for (const k of Array.from(e.childNodes)) {
@@ -88,6 +105,7 @@ export function zetReserve(svg: Element, heeft: Set<number>): void {
   for (const k of knopen) {
     const stukken = splitsOpReserve(k.data, heeft);
     if (!stukken.some((s) => s.reserve)) continue;
+    gebruikt = true;
     const doc = k.ownerDocument;
     for (const s of stukken) {
       if (s.reserve) {
@@ -99,4 +117,5 @@ export function zetReserve(svg: Element, heeft: Set<number>): void {
     }
     k.remove();
   }
+  return gebruikt;
 }
