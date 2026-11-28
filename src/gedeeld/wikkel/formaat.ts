@@ -1,0 +1,59 @@
+// Plan 0.7.1, 3.2 en 3.3: het type van een wikkelformaat, het "boek" en de afbeeldingsbron.
+// Deze map kent geen steekbinding: een binding levert een Boek en een AfbeeldingsBron (src/stab/wikkel/).
+
+/** Een tekstvak op de voorkant; maten in mm vanaf de linkerbovenhoek van het paneel, grootte in pt. */
+export interface TekstVak {
+  top: number;
+  /** Marge links en rechts in het paneel. */
+  marge: number;
+  pt: number;
+  regelhoogte: number;
+}
+
+export interface WikkelFormaat {
+  id: string;
+  /** i18n-sleutel van de naam. */
+  naamSleutel: string;
+  bindingen: string[];
+  /** WB7: wanneer past dit formaat bij dit boek. */
+  past(boek: Boek): boolean;
+  /** M1, M2 (mm). Het paneel en de vouwen volgen hieruit. */
+  wikkel: { breedte: number; hoogte: number; rug: number };
+  /** M3 */
+  vel: { papier: "A4"; staand: boolean; kolommen: number; rijen: number; tussenruimte: number };
+  /** M4 */
+  snijlijnen: { kleur: string; dikte: number; alleenTussen: boolean };
+  /** M7 */
+  stempel: { breedte: number; hoogte: number };
+  teksten: {
+    merk: TekstVak;
+    streep: { breedte: number; dikte: number; top: number };
+    binding: TekstVak & { hoogte: number; maxPt: number; minPt: number; stapPt: number };
+    jp: TekstVak;
+  };
+  /** M12 */
+  tekening: { schaal: number; rugrandAfstand: number; lijn: number; rugLijn: number; gatStraal: number; gatRand: number; omslag: number };
+  /** M13 */
+  eigenAfbeelding: { lengte: number; maxDiepte: number };
+  /** WB6: familienamen in het SVG en de PDF. */
+  lettertype: { regulier: string; cursief: string };
+}
+
+export interface Boek {
+  binding: "steek";
+  titel: string;
+  jpNaam?: string;
+  /** mm, kop tot staart */
+  rugmaat: number;
+}
+
+export type AfbeeldingsBronId = "patroon" | "eigen" | "geen";
+
+export interface AfbeeldingsBron {
+  id: AfbeeldingsBronId;
+  /** SVG-inhoud in mm voor één paneel (breedte = paneel, hoogte = wikkelhoogte), met de rug naar de vouw. */
+  teken(formaat: WikkelFormaat, rugRechts: boolean): string;
+}
+
+/** Breedte van een paneel (achter- of voorkant): (wikkel − rug) / 2. */
+export const paneelBreedte = (f: WikkelFormaat): number => (f.wikkel.breedte - f.wikkel.rug) / 2;
