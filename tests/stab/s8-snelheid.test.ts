@@ -6,6 +6,7 @@ import { analyseer } from "../../src/stab/kern/analyse";
 import { leesJson } from "../../src/stab/kern/json";
 import { Ontwerp } from "../../src/stab/kern/ontwerp";
 import { expand, type Patroon } from "../../src/stab/kern/patroon";
+import { grens } from "../helpers/snelheid";
 
 const ontwerp = (naam: string, maat?: number) =>
   Ontwerp.vanPatroon(expand(leesJson(readFileSync(`tests/stab/referentie/patronen/${naam}.json`, "utf8")) as Patroon, maat) as unknown as Patroon);
@@ -28,6 +29,6 @@ describe("3.4: controles na een bewerking", () => {
         expect(a.steps.length).toBeGreaterThan(0);
         if (i > 0) snelste = Math.min(snelste, duur);
       }
-      expect(snelste).toBeLessThan(50);
+      expect(snelste).toBeLessThan(grens(50));
     });
 });

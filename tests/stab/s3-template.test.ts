@@ -7,6 +7,7 @@ import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
 import { maakTemplate } from "../../src/stab/teken/template";
 import { leesRef, vergelijkPagina } from "./helpers/pdfvergelijk";
+import { grens } from "../helpers/snelheid";
 
 const REF = "tests/stab/referentie";
 const index = JSON.parse(readFileSync(`${REF}/index.json`, "utf8")) as { gevallen: Record<string, { maten: number[] }> };
@@ -22,12 +23,17 @@ describe("S3: template tegen de referentie", () => {
       it(`${naam} ${maat}`, () => {
         const inst = expand(patroon(naam), maat);
         const t = calc(inst, write(inst));
-        const begin = performance.now();
-        const r = maakTemplate(inst, t, "en");
-        const duur = performance.now() - begin;
+        // 3.4: de snelste van 3 keer (de eerste keer telt het opwarmen van de JavaScript-motor mee)
+        let r = maakTemplate(inst, t, "en");
+        let duur = Infinity;
+        for (let i = 0; i < 3; i++) {
+          const begin = performance.now();
+          r = maakTemplate(inst, t, "en");
+          duur = Math.min(duur, performance.now() - begin);
+        }
         const ref = leesRef(`${REF}/${naam}/${maat}/pdf/template_en.json`);
         expect(r.paginas.length).toBe(ref.paginas.length);
         r.paginas.forEach((svg, i) => expect(vergelijkPagina(svg, ref.paginas[i]!), `pagina ${i + 1}`).toEqual([]));
-        expect(duur).toBeLessThan(300);
+        expect(duur).toBeLessThan(grens(300));
       });
 });

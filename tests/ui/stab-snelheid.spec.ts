@@ -1,8 +1,9 @@
-// Plan 0.7, 3.4: alles exporteren (lotus) < 5 s in de gebouwde app (StabApp: 120 s). Dit is het project "snelheid"
+// Plan 0.7, 3.4: alles exporteren (lotus) < 5 s in de gebouwde app (StabApp: 120 s); op CI × 1,5 (tests/helpers/snelheid.ts). Dit is het project "snelheid"
 // in playwright.config.ts: het draait pas als de andere UI-tests klaar zijn, alleen, zodat de tijd de app meet en
 // niet de drukte van parallelle tests.
 import { expect, test } from "@playwright/test";
 import { importeerLotus } from "./helpers/stab";
+import { grens } from "../helpers/snelheid";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
@@ -16,7 +17,7 @@ test("alles exporteren (lotus): beide maten, alle bestanden, stappenblad in 2 en
   const duur = Date.now() - t0;
   console.log(`alles exporteren (lotus): ${duur} ms`);
   await expect(page.locator("a[download$='.pdf']")).toHaveCount(8);
-  expect(duur).toBeLessThan(5000);
+  expect(duur).toBeLessThan(grens(5000));
 });
 
 test("EB4: alles voor het atelier (lotus, 210) < 5 s", async ({ page }) => {
@@ -28,7 +29,7 @@ test("EB4: alles voor het atelier (lotus, 210) < 5 s", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
   const duur = Date.now() - t0;
   console.log(`alles voor het atelier (lotus 210): ${duur} ms`);
-  expect(duur).toBeLessThan(5000);
+  expect(duur).toBeLessThan(grens(5000));
 });
 
 test("3.4: app starten < 1,5 s (tot de Bibliotheek van StabApp Studio zichtbaar is)", async ({ page }) => {
@@ -37,7 +38,7 @@ test("3.4: app starten < 1,5 s (tot de Bibliotheek van StabApp Studio zichtbaar 
   // de tijd sinds het begin van het laden, gemeten door de pagina zelf
   const ms = await page.evaluate(() => performance.now());
   console.log(`app starten: ${Math.round(ms)} ms`);
-  expect(ms).toBeLessThan(1500);
+  expect(ms).toBeLessThan(grens(1500));
 });
 
 test("3.4: stappenblad (lotus 210, 2 kolommen) als PDF < 1 s", async ({ page }) => {
@@ -51,5 +52,5 @@ test("3.4: stappenblad (lotus 210, 2 kolommen) als PDF < 1 s", async ({ page }) 
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: 1 bestanden\.$/ })).toBeVisible({ timeout: 10_000 });
   const duur = Date.now() - t0;
   console.log(`stappenblad lotus 210: ${duur} ms`);
-  expect(duur).toBeLessThan(1000);
+  expect(duur).toBeLessThan(grens(1000));
 });

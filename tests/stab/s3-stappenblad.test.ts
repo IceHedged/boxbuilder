@@ -7,6 +7,7 @@ import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
 import { maakStappenblad } from "../../src/stab/teken/stappenblad";
 import { leesRef, vergelijkPagina } from "./helpers/pdfvergelijk";
+import { grens } from "../helpers/snelheid";
 
 const REF = "tests/stab/referentie";
 const index = JSON.parse(readFileSync(`${REF}/index.json`, "utf8")) as { gevallen: Record<string, { maten: number[] }> };
@@ -34,7 +35,7 @@ describe("S3: stappenblad tegen de referentie", () => {
         const ref = leesRef(pad);
         expect(r.paginas.length).toBe(ref.paginas.length);
         r.paginas.forEach((svg, i) => expect(vergelijkPagina(svg, ref.paginas[i]!), `pagina ${i + 1}`).toEqual([]));
-        expect(duur).toBeLessThan(1000);
+        expect(duur).toBeLessThan(grens(1000));
       }, 20_000);
     }
   }

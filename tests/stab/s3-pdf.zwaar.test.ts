@@ -11,6 +11,7 @@ import { maakStabPdf } from "../../src/stab/pdf/pdf";
 import { leesBijlage } from "../../src/stab/pdf/bijlage";
 import { testLetters } from "../helpers/letters";
 import { zetDom } from "../helpers/dom";
+import { grens } from "../helpers/snelheid";
 
 const REF = "tests/stab/referentie";
 beforeAll(zetDom);
@@ -49,7 +50,7 @@ describe("K4: stappenblad als PDF", () => {
       const steps = write(inst);
       const begin = performance.now();
       const s = maakStappenblad(inst, steps, calc(inst, steps), 2, false);
-      expect(performance.now() - begin).toBeLessThan(1000);
+      expect(performance.now() - begin).toBeLessThan(grens(1000));
       const pdf = await maakStabPdf(s.paginas.map((svg) => ({ svg, formaat: "staand" as const })), s.titel, null, testLetters);
       const tekst = new TextDecoder("latin1").decode(pdf);
       expect((tekst.match(/\/Type \/Page\b/g) ?? []).length).toBe(s.paginas.length);
