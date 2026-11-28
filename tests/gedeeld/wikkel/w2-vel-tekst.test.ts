@@ -55,6 +55,7 @@ describe("WT-4: teksten", () => {
     expect(zonder).not.toContain("yotsume-toji");
     expect(html.indeling.zonderJp).toBe(0);
   });
+  it("het SVG is goed gevormd XML (elk attribuut een waarde)", () => expect(maakVelSvg(wikkel99, inh)).not.toMatch(/ data-w+[ >/]/));
   it("snijlijnen uit → geen <g data-snij>", () => expect(maakVelSvg(wikkel99, { ...inh, snijlijnen: false })).not.toContain("data-snij"));
 });
 

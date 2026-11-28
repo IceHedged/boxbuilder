@@ -44,11 +44,11 @@ function voorkant(f: WikkelFormaat, inh: WikkelInhoud, voorX: number): string {
 export function maakVelSvg(f: WikkelFormaat, inh: WikkelInhoud): string {
   const v = velPlan(f, inh.voorkantRechts, inh.snijlijnen);
   const wikkel = (x: number, y: number) =>
-    `<g transform="translate(${g(x)} ${g(y)})" data-wikkel>` +
-    (inh.afbeelding ? `<g transform="translate(${g(v.achterX)} 0)" data-achter>${inh.afbeelding}</g>` : "") +
-    `<g data-voor>${voorkant(f, inh, v.voorX)}</g></g>`;
+    `<g transform="translate(${g(x)} ${g(y)})" data-wikkel="">` +
+    (inh.afbeelding ? `<g transform="translate(${g(v.achterX)} 0)" data-achter="">${inh.afbeelding}</g>` : "") +
+    `<g data-voor="">${voorkant(f, inh, v.voorX)}</g></g>`;
   const snij = v.snijlijnen.length
-    ? `<g stroke="${f.snijlijnen.kleur}" stroke-width="${f.snijlijnen.dikte}" fill="none" data-snij>${v.snijlijnen.map((l) => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join("")}</g>`
+    ? `<g stroke="${f.snijlijnen.kleur}" stroke-width="${f.snijlijnen.dikte}" fill="none" data-snij="">${v.snijlijnen.map((l) => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join("")}</g>`
     : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${v.breedte}mm" height="${v.hoogte}mm" viewBox="0 0 ${v.breedte} ${v.hoogte}">` +
