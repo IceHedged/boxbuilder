@@ -1,6 +1,6 @@
 // Plan 0.7.1, WP3: tekst passend maken met de maten van het lettertype (breedte per teken), zonder DOM.
 // Zelfde uitkomst in het voorbeeld en de PDF. Maten: scripts/goudy_maten.py (geen tekenpaarcorrectie).
-import maten from "../fonts/goudy-maten.json";
+import maten from "../fonts/goudy-maten.json" with { type: "json" };
 import type { WikkelFormaat } from "./formaat";
 import { paneelBreedte } from "./formaat";
 
