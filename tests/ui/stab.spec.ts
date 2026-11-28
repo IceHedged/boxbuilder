@@ -218,3 +218,28 @@ test("Exportbundel (N9): lotus 210 NL → 6 bestanden met overzichtsblad; als zi
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: 1 bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("a[download='lotus – atelier – 210.zip']")).toHaveCount(1);
 });
+
+test("Direct afdrukken (N10): 100 %-melding, papiercontrole, afdrukvenster, vraag over de schaalbalk", async ({ page }) => {
+  // het systeemvenster kan in een test niet open: print() telt en onthoudt de paginamaten van het document
+  await page.addInitScript(() => {
+    window.print = () => {
+      const top = window.top as unknown as { __afgedrukt?: string[] };
+      top.__afgedrukt = [...(top.__afgedrukt ?? []), [...document.querySelectorAll(".pagina")].map((p) => (p as HTMLElement).style.width).join(",")];
+    };
+  });
+  await importeerLotus(page);
+  await page.getByRole("button", { name: "Afdrukken… lotus_template_210.pdf" }).click();
+  const venster = page.getByRole("dialog", { name: "Afdrukken op 100 %" });
+  await expect(venster.getByRole("note")).toContainText("Meet daarna de schaalbalk: hij moet 100 mm zijn.");
+  await venster.getByLabel("Papier").selectOption("Letter");
+  await expect(venster.getByRole("status")).toContainText("Kies A4");
+  await venster.getByLabel("Papier").selectOption("A4");
+  await expect(venster.getByRole("status")).toHaveCount(0);
+  await venster.getByRole("button", { name: "Afdrukken", exact: true }).click();
+  await expect(venster.getByRole("status")).toContainText("Is de schaalbalk op de template 100 mm?");
+  expect(await page.evaluate(() => (window as unknown as { __afgedrukt?: string[] }).__afgedrukt)).toEqual(["297mm,297mm"]);
+  await venster.getByRole("button", { name: "Nee" }).click();
+  await expect(venster.getByRole("status")).toContainText("werkelijke grootte");
+  await venster.getByRole("button", { name: "Sluiten" }).click();
+  await expect(venster).toHaveCount(0);
+});

@@ -158,17 +158,10 @@ export async function exporteer(
       else {
         const v = vb(taak.size!);
         if (taak.soort === "sequence") await schrijf.tekst(taak.bestand, formatText(v.inst, v.steps, true, o.lang));
-        else if (taak.soort === "template") {
-          const t = maakTemplate(v.inst, v.thread, o.lang);
-          res.problemen.push(...t.problemen.map((x) => `${taak.size} mm: ${x}`));
-          await schrijf.binair(taak.bestand, await maak.pdf(t.paginas.map((svg) => ({ svg, formaat: "liggend" })), t.titel, bron));
-        } else if (taak.soort === "guide") {
-          const h = maakHandleiding(v.inst, v.steps, v.thread, o.lang, o.front);
-          res.problemen.push(...h.problemen.map((x) => `${taak.size} mm: ${x}`));
-          await schrijf.binair(taak.bestand, await maak.pdf(h.paginas, h.titel, bron));
-        } else if (taak.soort === "steps") {
-          const s = maakStappenblad(v.inst, v.steps, v.thread, taak.cols!, o.simpleSteps);
-          await schrijf.binair(taak.bestand, await maak.pdf(s.paginas.map((svg) => ({ svg, formaat: "staand" })), s.titel, null));
+        else if (taak.soort === "template" || taak.soort === "guide" || taak.soort === "steps") {
+          const pp = pdfPaginas(taak, v, o);
+          res.problemen.push(...pp.problemen.map((x) => `${taak.size} mm: ${x}`));
+          await schrijf.binair(taak.bestand, await maak.pdf(pp.paginas, pp.titel, taak.soort === "steps" ? null : bron));
         } else if (taak.soort === "diagram") {
           const dg = lijndiagramSvg(v.inst, o.diagramBreedte);
           await schrijf.binair(taak.bestand, await maak.png(dg.svg, dg.breedte, dg.hoogte));
@@ -181,6 +174,24 @@ export async function exporteer(
   }
   voortgang?.(taken.length, taken.length, null);
   return res;
+}
+
+/** De pagina's van een PDF-taak (template, handleiding, stappenblad): dezelfde SVG's voor het bestand en om af te
+ * drukken (K3, N10). */
+export function pdfPaginas(taak: Taak, v: Voorbereid, o: Opties): { titel: string; paginas: { svg: string; formaat: "staand" | "liggend" }[]; problemen: string[] } {
+  if (taak.soort === "template") {
+    const t = maakTemplate(v.inst, v.thread, o.lang);
+    return { titel: t.titel, paginas: t.paginas.map((svg) => ({ svg, formaat: "liggend" })), problemen: t.problemen };
+  }
+  if (taak.soort === "guide") {
+    const h = maakHandleiding(v.inst, v.steps, v.thread, o.lang, o.front);
+    return { titel: h.titel, paginas: h.paginas, problemen: h.problemen };
+  }
+  if (taak.soort === "steps") {
+    const s = maakStappenblad(v.inst, v.steps, v.thread, taak.cols!, o.simpleSteps);
+    return { titel: s.titel, paginas: s.paginas.map((svg) => ({ svg, formaat: "staand" })), problemen: [] };
+  }
+  throw new Error(`geen PDF: ${taak.soort}`);
 }
 
 export function leesbareFout(e: unknown): string {

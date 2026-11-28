@@ -9,7 +9,7 @@
   import { breakdown, PARAMS, type Marges } from "../../kern/draad";
   import { leesBijlage } from "../../pdf/bijlage";
   import { maakStabPdf } from "../../pdf/pdf";
-  import { bereid, exporteer, planTaken, standaardOpties, type Opties, type Uitkomst } from "../../export/export";
+  import { bereid, exporteer, pdfPaginas, planTaken, standaardOpties, type Opties, type Taak, type Uitkomst } from "../../export/export";
   import { maakTemplate } from "../../teken/template";
   import { maakHandleiding } from "../../teken/handleiding";
   import { maakStappenblad } from "../../teken/stappenblad";
@@ -17,7 +17,9 @@
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
   import type { Snippet } from "svelte";
   import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
-  import { bundelMap, exporteerBundel, zipSchrijver } from "../../export/bundel";
+  import { bundelMap, bundelOpties, exporteerBundel, zipSchrijver } from "../../export/bundel";
+  import AfdrukVenster from "./AfdrukVenster.svelte";
+  import type { AfdrukPagina } from "../../export/afdrukken";
 
   let {
     bib,
@@ -235,6 +237,26 @@
       }));
   }
 
+  // N10 (DA1): afdrukken op 100 %, per PDF of alles van de bundel
+  let afdruk = $state.raw<{ paginas: AfdrukPagina[]; titel: string; template: boolean } | null>(null);
+  const isPdf = (tk: Taak) => tk.soort === "template" || tk.soort === "guide" || tk.soort === "steps";
+  function afdrukVan(tk: Taak, o: Opties) {
+    return pdfPaginas(tk, bereid(patroon!, tk.size!, o), o);
+  }
+  function drukTaak(tk: Taak) {
+    const pp = afdrukVan(tk, echteOpties);
+    afdruk = { paginas: pp.paginas, titel: tk.bestand, template: tk.soort === "template" };
+  }
+  function drukBundel() {
+    if (!patroon) return;
+    const paginas: AfdrukPagina[] = [];
+    for (const maat of opties.sizes) {
+      const bo = bundelOpties(echteOpties, maat);
+      for (const tk of planTaken(patroon.name, [maat], bo).filter(isPdf)) paginas.push(...afdrukVan(tk, bo).paginas);
+    }
+    afdruk = { paginas, titel: `${patroon.name} – ${t("stab.e.bundel")}`, template: true };
+  }
+
   const voorbeeld = $derived.by(() => {
     void rev;
     if (!toonVoorbeeld || !perMaat[0]?.v) return [];
@@ -339,12 +361,13 @@
         <h3>{t("stab.e.map")}</h3>
         <p class="pad">{map}</p>
         {#if inTauri()}<button onclick={kiesMap}>{t("stab.e.wijzig")}</button><button onclick={() => bib.fs.toon?.(map)} title="Ctrl+Shift+O">{t("stab.e.openMap")}</button>{/if}
-        <ul class="taken">{#each taken as tk (tk.bestand)}<li>{tk.bestand}</li>{/each}</ul>
+        <ul class="taken">{#each taken as tk (tk.bestand)}<li>{tk.bestand}{#if isPdf(tk)} <button class="klein" onclick={() => drukTaak(tk)} aria-label={`${t("stab.e.afdrukken")} ${tk.bestand}`}>{t("stab.e.afdrukken")}</button>{/if}</li>{/each}</ul>
         <button class="primair" disabled={!taken.length || !!bezig} onclick={exporteerNu} title="Ctrl+E">{t("stab.e.exporteer")}</button>
         <div class="bundel">
           <button disabled={!opties.sizes.length || !!bezig} onclick={() => void bundelNu()} title={t("stab.e.bundelUitleg")}>{t("stab.e.bundel")}</button>
           <label><input type="radio" name="bundel" checked={!bundelZip} onchange={() => (bundelZip = false)} /> {t("stab.e.bundelMap")}</label>
           <label><input type="radio" name="bundel" checked={bundelZip} onchange={() => (bundelZip = true)} /> {t("stab.e.bundelZip")}</label>
+          <button disabled={!opties.sizes.length || !!bezig} onclick={drukBundel}>{t("stab.e.allesAfdrukken")}</button>
         </div>
         {#if bezig}
           <progress max={bezig.totaal} value={bezig.gedaan}></progress> <span>{bezig.label}</span>
@@ -368,6 +391,8 @@
     {/if}
   </div>
 </div>
+
+{#if afdruk}<AfdrukVenster paginas={afdruk.paginas} titel={afdruk.titel} template={afdruk.template} sluit={() => (afdruk = null)} />{/if}
 
 <style>
   .export {

@@ -1,0 +1,86 @@
+<script lang="ts">
+  // Plan 0.7, S7, N10 (DA1–DA5): afdrukken op 100 % vanuit Export.
+  import { t } from "../../../i18n/taal.svelte";
+  import { vul } from "../../../i18n";
+  import { afdrukHtml, controleerPapier, PAPIER, type AfdrukPagina, type Papier } from "../../export/afdrukken";
+  import { letterCss } from "../../../gedeeld/pdf/letters";
+  import { drukAf } from "./drukaf";
+
+  let { paginas, titel, template, sluit }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void } = $props();
+
+  const PAP = "bound.stab.papier";
+  const bewaard = globalThis.localStorage?.getItem(PAP);
+  let papier = $state<Papier>(bewaard && bewaard in PAPIER ? (bewaard as Papier) : "A4");
+  $effect(() => {
+    globalThis.localStorage?.setItem(PAP, papier);
+  });
+  const controle = $derived(controleerPapier(paginas, papier));
+  let stap = $state<"kiezen" | "vraag" | "uitleg">("kiezen");
+
+  async function druk() {
+    await drukAf(afdrukHtml(paginas, papier, letterCss(), titel));
+    // DA5: na een template: klopt de schaalbalk?
+    if (template) stap = "vraag";
+    else sluit();
+  }
+</script>
+
+<div class="dialoog" role="dialog" aria-label={t("stab.da.titel")}>
+  <div>
+    <h3>{t("stab.da.titel")}</h3>
+    <p class="klein">{titel} · {vul(t(paginas.length === 1 ? "stab.da.pagina" : "stab.da.paginas"), { n: String(paginas.length) })}</p>
+    {#if stap === "kiezen"}
+      <label>{t("stab.da.papier")}
+        <select bind:value={papier}>{#each Object.keys(PAPIER) as p (p)}<option value={p}>{p}</option>{/each}</select></label>
+      {#if template}<p class="let" role="note">{t("stab.da.honderd")}</p>{/if}
+      {#if !controle.past}<p class="fout" role="status">{controle.advies ? vul(t("stab.da.pastNiet"), { papier: controle.advies }) : t("stab.da.pastNergens")}</p>{/if}
+      <p class="klein">{t("stab.da.uitleg")}</p>
+      <div class="knoppen"><button onclick={sluit}>{t("stab.annuleren")}</button><button class="primair" onclick={() => void druk()}>{t("stab.da.druk")}</button></div>
+    {:else if stap === "vraag"}
+      <p role="status">{t("stab.da.vraag")}</p>
+      <div class="knoppen"><button onclick={() => (stap = "uitleg")}>{t("stab.da.nee")}</button><button class="primair" onclick={sluit}>{t("stab.da.ja")}</button></div>
+    {:else}
+      <p role="status">{t("stab.da.hulp")}</p>
+      <div class="knoppen"><button onclick={() => (stap = "kiezen")}>{t("stab.da.opnieuw")}</button><button class="primair" onclick={sluit}>{t("stab.da.sluit")}</button></div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .dialoog {
+    position: fixed;
+    inset: 0;
+    background: rgba(40, 34, 26, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  .dialoog > div {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    width: min(30rem, 92vw);
+  }
+  h3 {
+    margin: 0 0 0.3rem;
+  }
+  .klein {
+    color: #6f685e;
+    font-size: 0.85rem;
+  }
+  .let {
+    background: #fbf3e2;
+    border-left: 3px solid #b8650b;
+    padding: 0.3rem 0.5rem;
+  }
+  .fout {
+    color: #b03a2e;
+  }
+  .knoppen {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+</style>

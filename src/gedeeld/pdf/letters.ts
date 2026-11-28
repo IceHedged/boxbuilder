@@ -25,6 +25,21 @@ async function alsBase64(url: string): Promise<string> {
   return btoa(tekst);
 }
 
+/** De @font-face-regels van Libron en de reserve, voor een los HTML-document (afdrukken, N10). */
+export function letterCss(): string {
+  const abs = (u: string) => new URL(u, globalThis.location?.href ?? "http://localhost/").href;
+  const regel = (familie: string, url: string, gewicht: string, stijl: string) =>
+    `@font-face { font-family: "${familie}"; src: url("${abs(url)}") format("truetype"); font-weight: ${gewicht}; font-style: ${stijl}; }`;
+  return [
+    regel(LETTER, regulierUrl, "normal", "normal"),
+    regel(LETTER, vetUrl, "bold", "normal"),
+    regel(LETTER, cursiefUrl, "normal", "italic"),
+    regel(LETTER, vetCursiefUrl, "bold", "italic"),
+    regel(RESERVE, reserveRegulierUrl, "normal", "normal"),
+    regel(RESERVE, reserveVetUrl, "bold", "normal"),
+  ].join("\n");
+}
+
 let geladen: Promise<Letters> | null = null;
 /** Eén keer per sessie (plan 0.7, 3.4: een export maakt veel PDF's achter elkaar). */
 export const laadLetters: LetterLader = () => {
