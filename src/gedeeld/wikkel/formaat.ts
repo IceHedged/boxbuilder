@@ -49,10 +49,23 @@ export interface Boek {
 
 export type AfbeeldingsBronId = "patroon" | "eigen" | "geen";
 
+/** Een beeld dat de PDF zelf plaatst (jsPDF.addImage): midden en maat in mm in het paneel, draaiing in graden (kloksgewijs). */
+export interface RasterPlaatsing {
+  data: Uint8Array;
+  soort: "PNG" | "JPEG";
+  cx: number;
+  cy: number;
+  b: number;
+  h: number;
+  rot: number;
+}
+
 export interface AfbeeldingsBron {
   id: AfbeeldingsBronId;
-  /** SVG-inhoud in mm voor één paneel (breedte = paneel, hoogte = wikkelhoogte), met de rug naar de vouw. */
-  teken(formaat: WikkelFormaat, rugRechts: boolean): string;
+  /** SVG-inhoud in mm voor één paneel (breedte = paneel, hoogte = wikkelhoogte), met de rug naar de vouw.
+   * "pdf": zonder rasterbeeld (dat plaatst de PDF via `raster`). */
+  teken(formaat: WikkelFormaat, rugRechts: boolean, modus?: "voorbeeld" | "pdf"): string;
+  raster?(formaat: WikkelFormaat, rugRechts: boolean): RasterPlaatsing | null;
 }
 
 /** Breedte van een paneel (achter- of voorkant): (wikkel − rug) / 2. */
