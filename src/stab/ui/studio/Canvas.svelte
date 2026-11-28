@@ -362,6 +362,8 @@
   // ------------------------------------------------------------------ tekenen
   const sw = (px: number) => px / k; // lijndikte in mm voor een dikte in px
   const voorbeeld = $derived((void studio.spook, void studio.rev, studio.spookVoorbeeld()));
+  /** N7, RK3: het spookbeeld van de rij van kopieën. */
+  const rijV = $derived(studio.rijResultaat);
   const lijnVoorbeeld = $derived.by((): [[number, number], Snap] | null => {
     if (!d || studio.gereedschap !== "line" || studio.lijnStart === null || !muis) return null;
     const st = d.holes.get(studio.lijnStart);
@@ -477,6 +479,23 @@
       {#if studio.lijnStart !== null && d.holes.has(studio.lijnStart)}
         {@const p = d.holes.get(studio.lijnStart)!}
         <circle cx={p[0]} cy={p[1]} r={sw(9)} fill="none" stroke="#c0602a" stroke-width={sw(1.5)} />
+      {/if}
+      <!-- N7, RK3: de rij als spook; rood waar een plek niet past -->
+      {#if rijV?.ok}
+        {#each rijV.v.plekken as p, i (i)}
+          {#if i > 0 || p.dx !== 0 || p.spiegel}
+            {@const clip = p.spiegel ? rijV.v.spiegelClip : rijV.v.clip}
+            {@const kleur = p.fout ? "#c0392b" : "#7a6f5d"}
+            {#each clip.lines as [a, b] (`${a}~${b}`)}
+              {@const pa = clip.holes.get(a)}
+              {@const pb = clip.holes.get(b)}
+              {#if pa && pb}<line x1={pa[0] + p.dx} y1={pa[1]} x2={pb[0] + p.dx} y2={pb[1]} stroke={kleur} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
+            {/each}
+            {#each [...clip.holes] as [h, [x, y]] (h)}
+              <circle cx={x + p.dx} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={kleur} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-rij-spook={i + 1} data-rood={p.fout ? 1 : 0} />
+            {/each}
+          {/if}
+        {/each}
       {/if}
       <!-- spook (B10) -->
       {#if voorbeeld && studio.spook}

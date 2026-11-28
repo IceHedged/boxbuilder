@@ -96,3 +96,34 @@ test("Versies (N8): twee keer opslaan, een versie bekijken, terug, en terugzette
   await page.keyboard.press("Control+z");
   await expect(ontwerp).toContainText(/Gaten\s*2/);
 });
+
+test("Rij van kopieën (N7): Ctrl+R, spookbeeld, rood als het niet past, plaatsen als één stap", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nieuw…" }).first().click();
+  const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
+  await venster.getByRole("textbox").first().fill("Rij");
+  await venster.getByRole("button", { name: "Maken" }).click();
+  const ontwerp = page.getByRole("region", { name: "Ontwerp" });
+  await page.keyboard.press("l");
+  await klikMm(page, 10, 10);
+  await klikMm(page, 20, 15);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+r");
+  const rij = page.getByRole("dialog", { name: "Rij van kopieën" });
+  await expect(rij).toBeVisible();
+  await rij.getByLabel("Aantal in de rij (met het origineel)").fill("4");
+  // 4 plekken × 2 gaten als spook (het origineel schuift ook naar zijn plek)
+  await expect(page.locator("[data-rij-spook]")).toHaveCount(8);
+  await expect(page.locator("[data-rij-spook][data-rood='1']")).toHaveCount(0);
+  await rij.getByLabel("Aantal in de rij (met het origineel)").fill("30");
+  await expect(rij.getByRole("status")).toContainText("passen niet");
+  await expect(rij.getByRole("button", { name: "Plaatsen" })).toBeDisabled();
+  await rij.getByLabel("Aantal in de rij (met het origineel)").fill("4");
+  await rij.getByRole("button", { name: "Plaatsen" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "3 kopieën geplaatst." })).toBeVisible();
+  await expect(ontwerp).toContainText(/Gaten\s*8/);
+  await expect(page.getByRole("region", { name: "Modules" })).toContainText("rij 4");
+  await page.keyboard.press("Control+z");
+  await expect(ontwerp).toContainText(/Gaten\s*2/);
+});

@@ -4,7 +4,7 @@ import { checkGeometry, checkSequence, report } from "../../kern/controles";
 import { calc } from "../../kern/draad";
 import { expand, type Patroon } from "../../kern/patroon";
 import { formatText, walk, write, type Step } from "../../kern/reeks";
-import { Ontwerp, OntwerpFout, lineKey, type DraadSleutel, type Klembord, type P, type Toestand } from "../../kern/ontwerp";
+import { Ontwerp, OntwerpFout, lineKey, type DraadSleutel, type Klembord, type P, type RijOpties, type Toestand } from "../../kern/ontwerp";
 import { validate } from "../../kern/motief";
 import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
 import { MotiefOntwerp } from "../../kern/motiefontwerp";
@@ -457,9 +457,57 @@ export class Studio {
       this.doe("copy", (o) => o.plakGroep(s.clip!, s.dx, s.dy));
     }
   }
+  // ------------------------------------------------------------------ rij van kopieën (N7, S7)
+  /** RK1: de rij die nu klaarstaat (de keuzes; het voorbeeld rekent de Canvas uit). */
+  rij = $state<{ ids: number[]; opties: RijOpties } | null>(null);
+  /** RK1 (Ctrl+R): voor de selectie (gaten, lijnen of een hele module). */
+  openRij() {
+    const d = this.ontwerp;
+    if (!d) return;
+    if (!this.bewerkbaar) {
+      this.doe("row", () => undefined);
+      return;
+    }
+    const ids = d.groepVan(this.selectie.gaten, this.selectie.lijnen);
+    if (!ids.length) {
+      this.melding = { soort: "info", code: "rijKiesEerst" };
+      return;
+    }
+    this.spook = null;
+    this.rij = { ids, opties: { n: 3, verdeling: "gelijk", afstand: 30, kop: 0, staart: 0, spiegelElkeTweede: false, spiegelMidden: false } };
+  }
+  /** RK3: het voorbeeld van de rij, of de reden dat er geen is. */
+  rijVoorbeeld(): { ok: true; v: ReturnType<Ontwerp["rijVoorbeeld"]> } | { ok: false; code: string; waarden: Record<string, string | number> } | null {
+    const d = this.ontwerp;
+    const r = this.rij;
+    if (!d || !r) return null;
+    try {
+      return { ok: true, v: d.rijVoorbeeld(r.ids, { ...r.opties }) };
+    } catch (e) {
+      if (e instanceof OntwerpFout) return { ok: false, code: e.code, waarden: e.waarden };
+      throw e;
+    }
+  }
+  /** Het voorbeeld, één keer per wijziging uitgerekend (paneel en canvas lezen het allebei). */
+  rijResultaat = $derived.by(() => {
+    void this.rev;
+    return this.rij ? this.rijVoorbeeld() : null;
+  });
+  /** RK4: plaatsen is één stap in Ongedaan maken. */
+  plaatsRij(naam: string) {
+    const r = this.rij;
+    if (!r) return;
+    let n = 0;
+    if (this.doe("row", (o) => (n = o.rijPlaatsen(r.ids, { ...r.opties, naam }).kopieen))) {
+      this.rij = null;
+      this.melding = { soort: "info", code: "rijGeplaatst", waarden: { n } };
+    }
+  }
+
   /** C9 */
   esc() {
-    if (this.hoekVraag) this.hoekVraag = null;
+    if (this.rij) this.rij = null;
+    else if (this.hoekVraag) this.hoekVraag = null;
     else if (this.spook) this.spook = null;
     else if (this.lijnStart !== null || this.randStart) {
       this.lijnStart = null;

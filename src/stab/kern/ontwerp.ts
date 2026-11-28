@@ -1129,6 +1129,110 @@ export class Ontwerp {
     }
   }
 
+  // ------------------------------------------------------------------ rij van kopieën (N7, S7)
+  /** RK2/RK5: de plekken van een rij: verschuiving van het midden van de groep, op het raster, en spiegelen. */
+  private rijPlekken(ids: number[], o: RijOpties) {
+    if (!Number.isInteger(o.n) || o.n < 1 || o.n > 99) throw fout("rijAantal", { n: o.n });
+    const xs = ids.map((h) => this.holes.get(h)![0]);
+    const midden = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const [L, R] = [o.kop, this.spine - o.staart];
+    let doelen: number[];
+    if (o.verdeling === "afstand") {
+      const a = o.afstand ?? 0;
+      if (!(a > 0)) throw fout("rijAfstand");
+      const eerste = (L + R) / 2 - (a * (o.n - 1)) / 2;
+      doelen = Array.from({ length: o.n }, (_, k) => eerste + k * a);
+    } else {
+      // zoals de layout "fill": het midden van n gelijke cellen tussen de randafstanden
+      const cel = (R - L) / o.n;
+      doelen = Array.from({ length: o.n }, (_, k) => L + cel * (k + 0.5));
+    }
+    return doelen.map((doel, k) => {
+      const dx = doel - midden;
+      const dxRaster = rond(Math.round(dx / this.grid) * this.grid, 6);
+      const spiegel = (o.spiegelElkeTweede && k % 2 === 1) !== (o.spiegelMidden && doel > this.spine / 2 + 1e-9);
+      return { midden: rond(midden + dxRaster, 6), dx: dxRaster, afwijking: rond(dxRaster - dx, 6), spiegel };
+    });
+  }
+  /** Het klembord van de groep, gespiegeld om zijn eigen midden. */
+  private gespiegeld(clip: Klembord, midden: number): Klembord {
+    return {
+      ...clip,
+      holes: new Map([...clip.holes].map(([h, [x, y]]) => [h, [rond(2 * midden - x, 6), y] as P])),
+      wraps: clip.wraps.map((w) => (w.kind === "angled" ? { ...w, point: rond(2 * midden - Number(w.point), 7) } : { ...w })),
+    };
+  }
+  /** Zet de rij neer (of probeert het, voor het voorbeeld). Plek 1 is het origineel zelf. */
+  private zetRij(ids: number[], plekken: ReturnType<Ontwerp["rijPlekken"]>, doorgaan: boolean) {
+    const xs = ids.map((h) => this.holes.get(h)![0]);
+    const midden = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const clip = this.kopieerGroep(ids);
+    const spiegelClip = this.gespiegeld(clip, midden);
+    const fouten: ([string, Record<string, string | number>] | null)[] = [];
+    const nieuw: number[][] = [];
+    plekken.forEach((p, k) => {
+      try {
+        if (k === 0) {
+          if (p.dx) this.verplaatsGroep(ids, p.dx, 0);
+          if (p.spiegel) this.spiegel(ids, p.midden);
+          nieuw.push(ids);
+        } else nieuw.push(this.plakGroep(p.spiegel ? spiegelClip : clip, p.dx, 0).new);
+        fouten.push(null);
+      } catch (e) {
+        if (!doorgaan || !(e instanceof OntwerpFout)) throw e;
+        fouten.push([e.code, e.waarden]);
+        nieuw.push([]);
+      }
+    });
+    return { fouten, nieuw, clip, spiegelClip, midden };
+  }
+  /** RK3: wat de rij zou doen, zonder iets te veranderen: per plek de verschuiving, spiegelen en of hij past. */
+  rijVoorbeeld(ids0: number[], o: RijOpties) {
+    const ids = ids0.filter((h) => this.holes.has(h));
+    if (!ids.length) throw fout("rijLeeg");
+    const plekken = this.rijPlekken(ids, o);
+    const snap = this.momentopname();
+    try {
+      const r = this.zetRij(ids, plekken, true);
+      return {
+        plekken: plekken.map((p, k) => ({ ...p, fout: r.fouten[k]! })),
+        afwijkingen: plekken.flatMap((p, k) => (Math.abs(p.afwijking) > 1e-6 ? [{ kopie: k + 1, mm: p.afwijking }] : [])),
+        clip: r.clip,
+        spiegelClip: r.spiegelClip,
+        midden: r.midden,
+      };
+    } finally {
+      this.herstel(snap);
+    }
+  }
+  /** RK4: de rij neerzetten (één stap); elke kopie wordt een module. Een plek die niet past: niets gebeurt. */
+  rijPlaatsen(ids0: number[], o: RijOpties) {
+    const v = this.rijVoorbeeld(ids0, o);
+    const mis = v.plekken.find((p) => p.fout);
+    if (mis) throw fout(mis.fout![0], mis.fout![1]);
+    const ids = ids0.filter((h) => this.holes.has(h));
+    const snap = this.momentopname();
+    try {
+      const mods = (this.pattern.modules as { name: string; holes: number[] }[]) ?? [];
+      const zelf = mods.find((m) => m.holes.length === ids.length && ids.every((h) => m.holes.includes(h)));
+      let basis = o.naam ?? "rij";
+      let eerste = 2;
+      if (zelf) {
+        const m = /^(.*\S)\s+(\d+)$/.exec(zelf.name);
+        basis = m ? m[1]! : zelf.name;
+        eerste = m ? Number(m[2]) + 1 : 2;
+      } else this.voegModuleToe(`${basis} 1`, ids);
+      const r = this.zetRij(ids, v.plekken, false);
+      r.nieuw.slice(1).forEach((hs, k) => {
+        if (hs.length) this.voegModuleToe(`${basis} ${eerste + k}`, hs);
+      });
+      return { kopieen: r.nieuw.length - 1, afwijkingen: v.afwijkingen };
+    } catch (e) {
+      this.herstel(snap);
+      throw e;
+    }
+  }
+
   /** B2/B3: de tweede klik van het lijngereedschap. `start` is een gat, `snap` waar de klik landde. */
   maakLijnAf(start: number, snap: Snap, hoekKeuze: "head" | "tail" | "spine" | null = null): ["line", [number, number]] | ["wrap", number] | ["hole+line", number, [number, number]] {
     if (snap.kind === "hole") return ["line", this.voegLijnToe(start, snap.hole!)];
@@ -1146,6 +1250,22 @@ export class Ontwerp {
       throw e;
     }
   }
+}
+
+/** N7: de keuzes van een rij van kopieën (RK2). */
+export interface RijOpties {
+  /** Aantal in de rij, het origineel meegeteld. */
+  n: number;
+  verdeling: "gelijk" | "afstand";
+  /** Bij "afstand": de afstand tussen de middens (mm). */
+  afstand?: number;
+  /** Randafstand bij kop en staart (mm). */
+  kop: number;
+  staart: number;
+  spiegelElkeTweede: boolean;
+  spiegelMidden: boolean;
+  /** De naam van de modules als de groep nog geen module is. */
+  naam?: string;
 }
 
 export interface Klembord {

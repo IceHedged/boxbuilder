@@ -10,6 +10,7 @@
   import type { Item } from "../../bibliotheek/bibliotheek";
   import Canvas from "./Canvas.svelte";
   import Panelen from "./Panelen.svelte";
+  import RijVenster from "./RijVenster.svelte";
   import MotiefPaneel from "./MotiefPaneel.svelte";
   import { AUTOSAVE_MS, GEREEDSCHAP, type Studio } from "./toestand.svelte";
 
@@ -131,6 +132,7 @@
     else if (ctrl && kl === "v") studio.plak();
     else if (ctrl && kl === "d") studio.dupliceer();
     else if (ctrl && kl === "a") studio.selecteerAlles();
+    else if (ctrl && !e.shiftKey && kl === "r") studio.openRij(); // RK1 (de browser zou anders herladen)
     else if (ctrl && kl === "s") void bewaar();
     else if (ctrl && k === "0") canvas?.passend();
     else if (ctrl && k === "1") canvas?.wareGrootte(pxPerMm());
@@ -238,6 +240,7 @@
     <button disabled={!studio.undoLabel} onclick={() => studio.undo()} title="Ctrl+Z">{t("stab.studio.ongedaan")}{studio.undoLabel ? ` (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : ""}</button>
     <button disabled={!studio.redoLabel} onclick={() => studio.redo()} title="Ctrl+Y">{t("stab.studio.opnieuw")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.spiegel()}>{t("stab.studio.spiegelen")}</button>
+    <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.verwijderSelectie()}>{t("stab.studio.verwijderen")}</button>
     <span class="tussen"></span>
     <label title={t("stab.studio.achterkantUitleg")}><input type="checkbox" bind:checked={studio.achterkant} /> {t("stab.studio.achterkant")}</label>
@@ -258,6 +261,7 @@
     <div class="vlak">
       {#if studio.ontwerp}
         <Canvas bind:this={canvas} {studio} {analyse} />
+        <RijVenster {studio} />
       {:else}
         <div class="leeg"><p>{t("stab.studio.leeg")}</p><button onclick={() => (nieuwOpen = true)}>{t("stab.studio.nieuw")}</button></div>
       {/if}
