@@ -12,7 +12,8 @@ for naam, bestand in [("regulier", "SortsMillGoudy-Regular.ttf"), ("cursief", "S
     cmap = f.getBestCmap()
     hmtx = f["hmtx"]
     breedtes = {str(k): round(hmtx[g][0] * 1000 / em, 2) for k, g in sorted(cmap.items())}
-    uit[naam] = {"standaard": round(hmtx[".notdef"][0] * 1000 / em, 2), "breedtes": breedtes}
+    h = f["hhea"]
+    uit[naam] = {"ascent": round(h.ascent * 1000 / em, 2), "descent": round(-h.descent * 1000 / em, 2), "standaard": round(hmtx[".notdef"][0] * 1000 / em, 2), "breedtes": breedtes}
 with open(os.path.join(MAP, "goudy-maten.json"), "w", encoding="utf-8", newline="\n") as fh:
     json.dump(uit, fh, separators=(",", ":"))
 print("ok", {k: len(v["breedtes"]) for k, v in uit.items()})
