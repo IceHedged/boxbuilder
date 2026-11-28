@@ -1,0 +1,446 @@
+{
+ "_bron": "stab-binding scripts/tests/fixtures/thread_calibration.json (27 nov 2026); plan 0.7, N4, NP5. Alleen de proeven met een gemeten dikte en een echte gebruikte lengte; tornado (draad te kort, ondergrens) en lotus (dikte niet gemeten) niet.",
+ "proeven": [
+  {
+   "naam": "tortoise",
+   "opmerking": "40 cm left at the end + 5 cm trimmed from the start tail",
+   "patroon": {
+    "name": "thirds-tortoise-shell",
+    "title": "Thirds - tortoise shell",
+    "designer": "own design",
+    "status": "draft",
+    "spine": 99,
+    "grid": 1.0,
+    "block": 5,
+    "holes": {
+     "1": [
+      10,
+      10
+     ],
+     "2": [
+      5,
+      5
+     ],
+     "3": [
+      15,
+      5
+     ],
+     "4": [
+      36,
+      10
+     ],
+     "5": [
+      64,
+      10
+     ],
+     "6": [
+      89,
+      10
+     ],
+     "7": [
+      84,
+      5
+     ],
+     "8": [
+      94,
+      5
+     ],
+     "9": [
+      59,
+      5
+     ],
+     "10": [
+      69,
+      5
+     ],
+     "11": [
+      31,
+      5
+     ],
+     "12": [
+      41,
+      5
+     ]
+    },
+    "lines": [
+     [
+      11,
+      4
+     ],
+     [
+      4,
+      12
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      7,
+      6
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    "knot": 1,
+    "tie": [
+     1,
+     4
+    ],
+    "wraps": [
+     {
+      "hole": 2,
+      "kind": "spine"
+     },
+     {
+      "hole": 3,
+      "kind": "spine"
+     },
+     {
+      "hole": 11,
+      "kind": "spine"
+     },
+     {
+      "hole": 12,
+      "kind": "spine"
+     },
+     {
+      "hole": 4,
+      "kind": "spine"
+     },
+     {
+      "hole": 9,
+      "kind": "spine"
+     },
+     {
+      "hole": 10,
+      "kind": "spine"
+     },
+     {
+      "hole": 5,
+      "kind": "spine"
+     },
+     {
+      "hole": 7,
+      "kind": "spine"
+     },
+     {
+      "hole": 8,
+      "kind": "spine"
+     },
+     {
+      "hole": 6,
+      "kind": "spine"
+     },
+     {
+      "hole": 1,
+      "kind": "spine"
+     },
+     {
+      "hole": 1,
+      "kind": "head"
+     },
+     {
+      "hole": 6,
+      "kind": "tail"
+     }
+    ],
+    "studio": {
+     "grid": 1.0,
+     "depth": 10.0,
+     "zoom": null,
+     "reference": null,
+     "drill": 1.5
+    }
+   },
+   "proef": {
+    "date": "2026-11-27",
+    "size": 99,
+    "thickness": 3,
+    "cut": 100,
+    "left": 40,
+    "trimmed": 5,
+    "hidden_knot": false,
+    "note": "40 cm left at the end + 5 cm trimmed from the start tail"
+   }
+  },
+  {
+   "naam": "kraakteken",
+   "opmerking": "only the used length (~187 cm, tails included) is known; edge wraps around boards",
+   "patroon": {
+    "name": "kraakteken-2",
+    "title": "Kraakteken",
+    "designer": "own design",
+    "status": "sewn",
+    "spine": 210,
+    "grid": 2.8571,
+    "block": 10,
+    "holes": {
+     "1": [
+      122.1429,
+      5.7143
+     ],
+     "2": [
+      110.7143,
+      11.4286
+     ],
+     "3": [
+      99.2857,
+      17.1429
+     ],
+     "4": [
+      110.7143,
+      17.1429
+     ],
+     "5": [
+      99.2857,
+      22.8571
+     ],
+     "6": [
+      87.8571,
+      28.5714
+     ],
+     "7": [
+      89.2857,
+      24.2857
+     ],
+     "8": [
+      92.1429,
+      30
+     ],
+     "9": [
+      102.1429,
+      25.7143
+     ],
+     "10": [
+      107.8571,
+      25.7143
+     ],
+     "11": [
+      113.5714,
+      20
+     ],
+     "12": [
+      113.5714,
+      14.2857
+     ],
+     "13": [
+      133.5714,
+      14.2857
+     ],
+     "14": [
+      96.4286,
+      20
+     ],
+     "15": [
+      96.4286,
+      14.2857
+     ],
+     "16": [
+      102.1429,
+      8.5714
+     ],
+     "17": [
+      107.8571,
+      8.5714
+     ],
+     "18": [
+      76.4286,
+      14.2857
+     ]
+    },
+    "lines": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      14,
+      15
+     ],
+     [
+      15,
+      16
+     ],
+     [
+      16,
+      17
+     ],
+     [
+      17,
+      2
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      12,
+      11
+     ],
+     [
+      11,
+      10
+     ],
+     [
+      10,
+      9
+     ],
+     [
+      15,
+      18
+     ],
+     [
+      12,
+      13
+     ]
+    ],
+    "knot": 1,
+    "tie": [
+     1,
+     2
+    ],
+    "wraps": [
+     {
+      "hole": 14,
+      "kind": "head"
+     },
+     {
+      "hole": 18,
+      "kind": "spine"
+     },
+     {
+      "hole": 18,
+      "kind": "head"
+     },
+     {
+      "hole": 11,
+      "kind": "tail"
+     },
+     {
+      "hole": 13,
+      "kind": "spine"
+     },
+     {
+      "hole": 13,
+      "kind": "tail"
+     }
+    ],
+    "modules": [
+     {
+      "name": "bolt and arrowhead",
+      "holes": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     {
+      "name": "circle and rails",
+      "holes": [
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ]
+     }
+    ],
+    "return_name": "back to the knot",
+    "notes": {
+     "scale": "Scaled to 4/7 of the draft: grid 2.86 mm, deepest hole 30 mm from the spine, closest holes 4.0 mm apart.",
+     "orientation": "Reads upright when the book is held with the spine on the left.",
+     "test": "Sewn (210 mm, hardcover): 5 mm block + 2 x 2 mm linen boards = 9.5 mm; 9 x spine cut, negligible left; holes drilled 2.5 mm, use 1.5-2 mm.",
+     "numbering": "Renumbered 13 Oct 2026 to the skill's sewing order (circle from hole 5). The sewn test used the earlier order: same holes, lines and wraps."
+    },
+    "links": [],
+    "wrap_first": [],
+    "studio": {
+     "grid": 2.8571,
+     "depth": 40.0,
+     "zoom": null,
+     "reference": null,
+     "drill": 1.5
+    }
+   },
+   "proef": {
+    "date": "2026-11-27",
+    "size": 210,
+    "thickness": 9.5,
+    "cut": 187,
+    "left": 0,
+    "trimmed": 0,
+    "hidden_knot": false,
+    "note": "only the used length (~187 cm, tails included) is known; edge wraps around boards"
+   }
+  }
+ ]
+}

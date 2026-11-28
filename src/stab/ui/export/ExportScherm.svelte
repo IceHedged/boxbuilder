@@ -16,6 +16,7 @@
   import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
   import type { Snippet } from "svelte";
+  import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
 
   let {
     bib,
@@ -26,6 +27,8 @@
   }: { bib: Bibliotheek; item: Item | null; tekst?: string | null; actief?: boolean; extra?: Snippet<[{ patroon: Patroon; opties: Opties; map: string }]> } = $props();
 
   let patroon = $state.raw<Patroon | null>(null);
+  /** N4: het Bibliotheek-item waar het geladen patroon uit komt (null: een los bestand). */
+  let bronItem = $state.raw<Item | null>(null);
   let bronNaam = $state("");
   let fout = $state<string | null>(null);
   const OPT = "bound.stab.export";
@@ -66,6 +69,7 @@
   });
   async function laadItem(it: Item) {
     laadTekst(await bib.fs.lees(it.path), it.name);
+    bronItem = it;
     map = it.exports;
   }
   function laadTekst(s: string, naam: string) {
@@ -77,6 +81,7 @@
     fout = null;
     patroon = r.patroon;
     bronNaam = naam;
+    bronItem = null;
     opties = { ...opties, sizes: sizesOf(r.patroon) };
     uitkomst = null;
     if (!map) map = `${bib.root.replace(/Patronen$/, "Export")}/${r.patroon.name}`;
@@ -234,6 +239,19 @@
         {/each}
         <p class="hint">{t("stab.e.controlesHint")}</p>
       </section>
+      <!-- N4: naaiproeven -->
+      <NaaiproefPaneel
+        {bib}
+        item={bronItem}
+        {patroon}
+        marges={margeWaarden}
+        dikte={echteOpties.block ?? Number(patroon.block ?? 5)}
+        neemOver={(m) => (marges = { SLACK: String(Math.round(m.SLACK * 1000) / 10), START_TAIL: String(m.START_TAIL), END_TAIL: String(m.END_TAIL) })}
+        herlaad={(tekst) => {
+          const r = leesPatroon(tekst);
+          if (r.ok) patroon = r.patroon;
+        }}
+      />
     {/if}
   </div>
   <div class="kolom">

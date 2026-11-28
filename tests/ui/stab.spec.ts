@@ -1,6 +1,6 @@
 // Plan 0.7, S4–S6: rooktest van StabApp Studio in Bound (Bibliotheek → Studio → Export), in de gebouwde app.
 import { expect, test, type Page } from "@playwright/test";
-import { importeerLotus, maakPng } from "./helpers/stab";
+import { importeer, importeerLotus, maakPng } from "./helpers/stab";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
@@ -171,4 +171,35 @@ test("Foto als onderlaag (N5): kiezen, schalen met twee punten als rug, tonen me
   await page.reload();
   await page.locator("[data-ontwerp='foto']").dblclick();
   await expect(page.locator("[data-foto]")).toHaveAttribute("transform", `matrix(${m.join(" ")})`);
+});
+
+test("Naaiproef (N4): toevoegen in Export, verschil met kleur, marges voorstellen en overnemen", async ({ page }) => {
+  await importeer(page, "tortoise-99");
+  const paneel = page.getByRole("region", { name: "Naaiproeven" });
+  await expect(paneel).toContainText("Nog geen naaiproeven");
+  await paneel.getByRole("button", { name: "Naaiproef toevoegen" }).click();
+  await paneel.getByLabel("Genaaide dikte").fill("3");
+  await paneel.getByLabel("Gesneden lengte").fill("100");
+  await paneel.getByLabel("Rest aan het eind").fill("40");
+  await paneel.getByLabel("Afgeknipt van de beginstaart").fill("5");
+  await paneel.getByRole("button", { name: "Proef bewaren" }).click();
+  // NP6: gebruikt 55, berekend 70, verschil rood
+  const rij = paneel.getByRole("row").nth(1);
+  await expect(rij).toContainText("55 cm");
+  await expect(rij).toContainText("70 cm");
+  await expect(rij).toContainText("-15 cm");
+  await expect(rij.locator("[data-kleur]")).toHaveAttribute("data-kleur", "rood");
+  // NP4: 2 startproeven + deze = 3 → een voorstel; pas na Overnemen veranderen de marges
+  const speling = page.getByLabel(/Speling/);
+  await expect(speling).toHaveValue("");
+  await paneel.getByRole("button", { name: "Draadmarges voorstellen" }).click();
+  await expect(paneel.getByRole("status")).toContainText("Uit 3 naaiproeven");
+  await expect(speling).toHaveValue("");
+  await paneel.getByRole("button", { name: "Overnemen" }).click();
+  await expect(speling).not.toHaveValue("");
+  // de proef staat in het patroonbestand: na herladen er nog
+  await page.reload();
+  await page.locator("[data-ontwerp]").first().click();
+  await page.getByRole("button", { name: "Naar Export" }).click();
+  await expect(page.getByRole("region", { name: "Naaiproeven" }).getByRole("row")).toHaveCount(2);
 });

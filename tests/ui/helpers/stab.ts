@@ -5,11 +5,16 @@ import { deflateSync } from "node:zlib";
 
 /** Lotus importeren in de Bibliotheek en naar Export (stab.spec.ts en stab-snelheid.spec.ts). */
 export async function importeerLotus(page: Page) {
+  await importeer(page, "lotus");
+}
+
+/** Een referentiepatroon importeren in de Bibliotheek en naar Export. */
+export async function importeer(page: Page, naam: string) {
   await page.goto("/");
   const kiezer = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Importeren .json" }).click();
-  const tekst = readFileSync("tests/stab/referentie/patronen/lotus.json", "utf8");
-  await (await kiezer).setFiles({ name: "lotus.json", mimeType: "application/json", buffer: Buffer.from(tekst) });
+  const tekst = readFileSync(`tests/stab/referentie/patronen/${naam}.json`, "utf8");
+  await (await kiezer).setFiles({ name: `${naam}.json`, mimeType: "application/json", buffer: Buffer.from(tekst) });
   await page.locator("[data-ontwerp]").first().click();
   await page.getByRole("button", { name: "Naar Export" }).click();
 }
