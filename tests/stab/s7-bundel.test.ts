@@ -23,6 +23,7 @@ function nepMaker() {
         return new Uint8Array([37, 80, 68, 70]);
       },
       png: async () => new Uint8Array([137, 80]),
+      wikkel: async () => new Uint8Array([37, 80, 68, 70]),
     },
   };
 }
@@ -68,5 +69,22 @@ describe("N9: exportbundel", () => {
     const tekst = svgTeksten(pdfs.at(-1)!.svgs[0]!).map((x) => x.tekst).join(" | ");
     expect(tekst).toContain("2026-11-27");
     expect(tekst).toMatch(/start tail \d+ cm/);
+  });
+
+  it("plan 0.7.1, WK1: staat Wikkel aan, dan zit `<naam> – wikkel 99.pdf` in de bundel (7 bestanden) en noemt het overzichtsblad hem", async () => {
+    const geschreven = new Map<string, string | Uint8Array>();
+    const sch = { tekst: async (n: string, t: string) => void geschreven.set(n, t), binair: async (n: string, d: Uint8Array) => void geschreven.set(n, d) };
+    const { pdfs, maak } = nepMaker();
+    const tortoise = leesJson(readFileSync("tests/stab/referentie/patronen/tortoise-99.json", "utf8")) as Patroon;
+    const r = await exporteerBundel(tortoise, 99, { ...standaardOpties([99]), lang: "nl", wikkel: true }, sch, maak);
+    expect(r.fout).toBeNull();
+    expect(geschreven.size).toBe(7);
+    expect(geschreven.has(`${tortoise.name} – wikkel 99.pdf`)).toBe(true);
+    const tekst = svgTeksten(pdfs.at(-1)!.svgs[0]!).map((x) => x.tekst).join(" | ");
+    expect(tekst).toMatch(/wikkel 99\.pdf · 1 pagina/);
+    // zonder het vinkje 6 bestanden
+    const zonder = new Map<string, unknown>();
+    await exporteerBundel(tortoise, 99, { ...standaardOpties([99]), lang: "nl", wikkel: false }, { tekst: async (n) => void zonder.set(n, 1), binair: async (n) => void zonder.set(n, 1) }, maak);
+    expect(zonder.size).toBe(6);
   });
 });
