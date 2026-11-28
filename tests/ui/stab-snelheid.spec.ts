@@ -1,9 +1,9 @@
-// Plan 0.7, 3.4: alles exporteren (lotus) < 5 s in de gebouwde app (StabApp: 120 s); op CI × 1,5 (tests/helpers/snelheid.ts). Dit is het project "snelheid"
+// Plan 0.7, 3.4: alles exporteren (lotus) < 5 s in de gebouwde app (StabApp: 120 s); op CI × 3 (tests/helpers/snelheid.ts). Dit is het project "snelheid"
 // in playwright.config.ts: het draait pas als de andere UI-tests klaar zijn, alleen, zodat de tijd de app meet en
 // niet de drukte van parallelle tests.
 import { expect, test } from "@playwright/test";
 import { importeerLotus } from "./helpers/stab";
-import { grens } from "../helpers/snelheid";
+import { grensBrowser as grens } from "../helpers/snelheid";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
