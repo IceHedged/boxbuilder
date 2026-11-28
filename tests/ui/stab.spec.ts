@@ -62,3 +62,37 @@ test("Bibliotheek → Export: lotus importeren en exporteren", async ({ page }) 
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("a[download$='.pdf']").first()).toBeVisible();
 });
+
+test("Versies (N8): twee keer opslaan, een versie bekijken, terug, en terugzetten", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nieuw…" }).first().click();
+  const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
+  await venster.getByRole("textbox").first().fill("Versies");
+  await venster.getByRole("button", { name: "Maken" }).click();
+  const versies = page.getByRole("region", { name: "Versies" });
+  await expect(versies).toContainText("Nog geen versies");
+  const ontwerp = page.getByRole("region", { name: "Ontwerp" });
+  await page.keyboard.press("h");
+  await klikMm(page, 40, 20);
+  await page.keyboard.press("Control+s");
+  await expect(versies.getByRole("listitem")).toHaveCount(1);
+  await klikMm(page, 80, 20);
+  await page.keyboard.press("Control+s");
+  await expect(versies.getByRole("listitem")).toHaveCount(2);
+  await expect(versies.getByRole("listitem").first()).toContainText("gaten +1");
+  await expect(ontwerp).toContainText(/Gaten\s*2/);
+  // bekijken: alleen lezen; terug geeft de eigen stand
+  await versies.getByRole("listitem").last().getByRole("button", { name: "Bekijken" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Je bekijkt de versie van" })).toBeVisible();
+  await expect(ontwerp).toContainText(/Gaten\s*1/);
+  await klikMm(page, 120, 20);
+  await expect(ontwerp).toContainText(/Gaten\s*1/);
+  await page.getByRole("button", { name: "Terug naar je ontwerp" }).first().click();
+  await expect(ontwerp).toContainText(/Gaten\s*2/);
+  // terugzetten: eerst een versie van de huidige stand
+  await versies.getByRole("listitem").last().getByRole("button", { name: "Terugzetten" }).click();
+  await expect(versies.getByRole("listitem")).toHaveCount(3);
+  await expect(ontwerp).toContainText(/Gaten\s*1/);
+  await page.keyboard.press("Control+z");
+  await expect(ontwerp).toContainText(/Gaten\s*2/);
+});

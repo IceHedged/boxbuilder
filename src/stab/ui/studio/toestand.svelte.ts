@@ -10,6 +10,7 @@ import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
 import { MotiefOntwerp } from "../../kern/motiefontwerp";
 import { taal } from "../../../i18n/taal.svelte";
 import { bewaarTekst } from "../../kern/project";
+import { Versies, type Versie } from "../../bibliotheek/versies";
 
 export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
 export const GEREEDSCHAP: [Gereedschap, string][] = [
@@ -109,6 +110,74 @@ export class Studio {
 
   constructor(public bib: Bibliotheek | null = null) {}
 
+  // ------------------------------------------------------------------ versies (N8, S7)
+  /** De versies van het open patroon (nieuwste eerst). */
+  versieLijst = $state.raw<Versie[]>([]);
+  /** VS4: een versie bekijken (alleen lezen); `terug` is de eigen stand die er weer komt. */
+  bekeken = $state.raw<{ versie: Versie; terug: { ontwerp: Ontwerp; gewijzigd: boolean; rev: number } } | null>(null);
+  get versies(): Versies | null {
+    return this.bib && this.item && !this.motiefPad ? new Versies(this.bib) : null;
+  }
+  async laadVersies() {
+    const v = this.versies;
+    this.versieLijst = v && this.item ? await v.lijst(this.item.name) : [];
+  }
+  /** VS4: Bekijken opent de versie alleen-lezen; de eigen stand (met de geschiedenis) blijft bewaard. */
+  async bekijkVersie(versie: Versie) {
+    const v = this.versies;
+    if (!v || !this.item || !this.ontwerp) return;
+    const { leesPatroon } = await import("../../kern/patroon");
+    const r = leesPatroon(await v.lees(this.item.name, versie.bestand));
+    if (!r.ok) return;
+    const d = Ontwerp.vanPatroon(r.patroon);
+    d.editable = false;
+    const terug = this.bekeken?.terug ?? { ontwerp: this.ontwerp, gewijzigd: this.gewijzigd, rev: this.rev };
+    this.bekeken = { versie, terug };
+    this.ontwerp = d;
+    this.selectie = leeg();
+    this.melding = { soort: "info", code: "versieBekijken", waarden: { tijd: new Date(versie.tijd).toLocaleString() }, actie: { code: "terug", doe: () => this.stopBekijken() } };
+    this.ververs();
+  }
+  stopBekijken() {
+    if (!this.bekeken) return;
+    const { ontwerp, gewijzigd } = this.bekeken.terug;
+    this.ontwerp = ontwerp;
+    this.gewijzigd = gewijzigd;
+    this.bekeken = null;
+    this.selectie = leeg();
+    if (this.melding?.code === "versieBekijken") this.melding = null;
+    this.ververs();
+  }
+  /** VS4: eerst een versie van de huidige stand (ook als die niet opgeslagen is), dan de oude terug.
+   * In de Studio is het één stap die ongedaan gemaakt kan worden; het patroonbestand is de oude versie. */
+  async zetVersieTerug(versie: Versie) {
+    this.stopBekijken();
+    const v = this.versies;
+    if (!v || !this.item || !this.ontwerp || !this.bib) return;
+    const huidig = this.gewijzigd ? bewaarTekst({ ...this.ontwerp.bewaarPatroon(), name: this.item.name }) : await this.bib.fs.lees(this.item.path);
+    const tekst = await v.terugzetten(this.item.name, versie.bestand, huidig);
+    const { leesPatroon } = await import("../../kern/patroon");
+    const r = leesPatroon(tekst);
+    if (!r.ok) return;
+    const voor = this.ontwerp.momentopname();
+    this.ontwerp.herstel(Ontwerp.vanPatroon(r.patroon).momentopname());
+    this.undoStapel.push({ label: "restoreVersion", voor, na: this.ontwerp.momentopname() });
+    this.redoStapel = [];
+    this.undoLabel = "restoreVersion";
+    this.redoLabel = null;
+    this.gewijzigd = false;
+    this.item = (await this.bib.item(this.item.name)) ?? this.item;
+    this.melding = { soort: "info", code: "versieTeruggezet", waarden: { tijd: new Date(versie.tijd).toLocaleString() } };
+    await this.laadVersies();
+    this.ververs();
+  }
+  async geefVersieNaam(versie: Versie, naam: string | null) {
+    const v = this.versies;
+    if (!v || !this.item) return;
+    await v.geefNaam(this.item.name, versie.bestand, naam);
+    await this.laadVersies();
+  }
+
   /** Na elke wijziging: opnieuw tekenen, controles opnieuw. */
   ververs() {
     this.rev++;
@@ -120,8 +189,10 @@ export class Studio {
 
   // ------------------------------------------------------------------ openen, nieuw, bewaren (A)
   laad(d: Ontwerp, item: Item | null = null) {
+    this.bekeken = null;
     this.ontwerp = d;
     this.item = item;
+    void this.laadVersies();
     this.undoStapel = [];
     this.redoStapel = [];
     this.undoLabel = this.redoLabel = null;
@@ -184,12 +255,18 @@ export class Studio {
   /** A3 */
   async bewaar(): Promise<boolean> {
     if (!this.ontwerp || !this.bib) return false;
+    if (this.bekeken) {
+      this.melding = { soort: "info", code: "versieAlleenLezen", actie: { code: "terug", doe: () => this.stopBekijken() } };
+      return false;
+    }
     if (this.motiefPad) return this.bewaarMotief();
     const it = await this.bib.bewaar(this.ontwerp, this.item?.name);
     await this.bib.wisReserve(it.name);
-    // N8 (S7): elke Opslaan maakt een versie
+    // N8, VS1: elke Opslaan maakt een versie (de autosave niet)
+    await new Versies(this.bib).maak(it.name, await this.bib.fs.lees(it.path));
     await this.naBewaren?.(it, this.ontwerp);
     this.item = it;
+    await this.laadVersies();
     this.gewijzigd = false;
     // de nummering kan veranderd zijn (gaten naar naaivolgorde): opnieuw laden zonder de geschiedenis te verliezen
     const d = await this.bib.open(it);
@@ -197,7 +274,7 @@ export class Studio {
     this.ververs();
     return true;
   }
-  /** Haakje voor de versies (N8), gezet door de app. */
+  /** Haakje na elke Opslaan (voor de app). */
   naBewaren: ((it: Item, d: Ontwerp) => Promise<void>) | null = null;
 
   async bewaarMotief(): Promise<boolean> {
@@ -210,7 +287,7 @@ export class Studio {
 
   /** A4 */
   async autosave() {
-    if (this.ontwerp && this.gewijzigd && this.bib && this.item && !this.motiefPad) await this.bib.bewaarReserve(this.ontwerp, this.item.name);
+    if (this.ontwerp && this.gewijzigd && this.bib && this.item && !this.motiefPad && !this.bekeken) await this.bib.bewaarReserve(this.ontwerp, this.item.name);
   }
 
   /** A6: de eerste keer sluiten met wijzigingen: waarschuwen en open laten. */
@@ -231,7 +308,9 @@ export class Studio {
     const d = this.ontwerp;
     if (!d) return false;
     if (!this.bewerkbaar) {
-      this.melding = { soort: "info", code: this.achterkant ? "achterkantAlleenKijken" : "alleenLezen" };
+      this.melding = this.bekeken
+        ? { soort: "info", code: "versieAlleenLezen", actie: { code: "terug", doe: () => this.stopBekijken() } }
+        : { soort: "info", code: this.achterkant ? "achterkantAlleenKijken" : "alleenLezen" };
       return false;
     }
     const voor = d.momentopname();

@@ -8,6 +8,7 @@
   import { expand, type Patroon } from "../../kern/patroon";
   import type { Analyse, Studio } from "./toestand.svelte";
   import { regel } from "./regeltaal";
+  import VersiePaneel from "./VersiePaneel.svelte";
 
   import type { Snippet } from "svelte";
   let { studio, analyse, ontwerpExtra }: { studio: Studio; analyse: Analyse; ontwerpExtra?: Snippet } = $props();
@@ -303,6 +304,8 @@
     </section>
   {/if}
 {/key}
+  <!-- N8 (S7): versies; buiten {#key}: de lijst en de miniaturen hoeven niet bij elke bewerking opnieuw -->
+  <VersiePaneel {studio} />
 </div>
 
 <style>
