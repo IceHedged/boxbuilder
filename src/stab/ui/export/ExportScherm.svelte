@@ -19,6 +19,17 @@
   import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
   import { bundelMap, bundelOpties, exporteerBundel, zipSchrijver } from "../../export/bundel";
   import AfdrukVenster from "./AfdrukVenster.svelte";
+  import Wikkel from "./Wikkel.svelte";
+  import { leesAfbeelding } from "../../../gedeeld/wikkel/afbeelding";
+  import { standaardInstellingen } from "../../../gedeeld/wikkel/instellingen";
+  import { wikkelLetterCss } from "../../../gedeeld/wikkel/pdf";
+  import { boekVan } from "../../wikkel/boek";
+  import { bewaarWikkel, leesWikkel } from "../../wikkel/bewaren";
+  import { afdrukSvg, formaatVoor, wikkelPdf } from "../../wikkel/maak";
+  import { wikkelStatus } from "../../wikkel/status";
+  import type { WikkelToestand } from "../../wikkel/toestand";
+  import { expand } from "../../kern/patroon";
+  import type { Instance } from "../../kern/patroon";
   import type { AfdrukPagina } from "../../export/afdrukken";
 
   let {
@@ -70,10 +81,68 @@
   $effect(() => {
     if (tekst) laadTekst(tekst, "pattern.json");
   });
+  // ------------------------------------------------------------------ plan 0.7.1: Wikkel
+  let wikkel = $state<WikkelToestand | null>(null);
+  let wikkelLading = 0;
+  /** WE2, WI1–WI3: de instellingen uit `<naam>_wikkel.json` (Bibliotheek) of de standaard (los bestand). */
+  async function initWikkel(p: Patroon, it: Item | null) {
+    const n = ++wikkelLading;
+    const st = wikkelStatus(sizesOf(p), sizesOf(p), String(p.title ?? p.name));
+    const maat = st.maten[0];
+    const f = maat === undefined ? null : formaatVoor(maat);
+    if (!f || maat === undefined) {
+      wikkel = null;
+      return;
+    }
+    const standaard = standaardInstellingen(boekVan(String(p.title ?? p.name), maat), f.id);
+    let toestand: WikkelToestand = { i: standaard, eigen: null, fout: null };
+    if (it) {
+      try {
+        const r = await leesWikkel(bib, it.name, standaard);
+        toestand = { i: r.instellingen, eigen: r.data ? leesAfbeelding(r.data) : null, fout: null };
+        if (!toestand.eigen && toestand.i.bron === "eigen") toestand.i = { ...toestand.i, bron: "patroon", afbeelding: null };
+      } catch {
+        /* de standaard */
+      }
+    }
+    if (n === wikkelLading) wikkel = toestand;
+  }
+  /** WI1: bewaren naast het patroon als het uit de Bibliotheek komt; WI3: anders alleen in het geheugen. */
+  async function wijzigWikkel(nieuw?: { data: Uint8Array; ext: string } | "wis") {
+    if (!wikkel || !bronItem) return;
+    try {
+      const uit = await bewaarWikkel(bib, bronItem.name, wikkel.i, nieuw);
+      if (wikkel) wikkel.i.afbeelding = uit.afbeelding;
+    } catch (e) {
+      wikkel.fout = String((e as Error).message ?? e);
+    }
+  }
+  const wikkelInfo = $derived(patroon ? wikkelStatus(sizesOf(patroon), opties.sizes, String(patroon.title ?? patroon.name)) : null);
+  const wikkelMaat = $derived(wikkelInfo ? (wikkelInfo.perMaat.find((m) => opties.sizes.includes(m.maat))?.maat ?? wikkelInfo.maten[0] ?? null) : null);
+  /** WE9: de wikkel-PDF van één maat, met de instellingen van het scherm. */
+  const wikkelMaker = async (inst: Instance, maat: number): Promise<Uint8Array> => {
+    const f = formaatVoor(maat, wikkel?.i.formaat);
+    if (!f) throw new Error(`no wrapper format for ${maat} mm`);
+    const w = wikkel ?? { i: standaardInstellingen(boekVan(String(patroon?.title ?? patroon?.name ?? ""), maat), f.id), eigen: null, fout: null };
+    return wikkelPdf(f, inst, w.i, w.eigen, `${w.i.naam} – ${t("wikkel.vinkje")}`, t("wikkel.afdrukUitleg"));
+  };
+  function drukWikkel() {
+    if (!patroon || !wikkel || wikkelMaat === null) return;
+    const f = formaatVoor(wikkelMaat, wikkel.i.formaat);
+    if (!f) return;
+    afdruk = {
+      paginas: [{ svg: afdrukSvg(f, expand(patroon, wikkelMaat), wikkel.i, wikkel.eigen), formaat: "staand" }],
+      titel: `${wikkel.i.naam} – ${t("wikkel.vinkje")}`,
+      template: true,
+      wikkel: wikkelLetterCss(f),
+    };
+  }
+
   async function laadItem(it: Item) {
     laadTekst(await bib.fs.lees(it.path), it.name);
     bronItem = it;
     map = it.exports;
+    if (patroon) await initWikkel(patroon, it);
   }
   function laadTekst(s: string, naam: string) {
     const r = leesPatroon(s);
@@ -87,6 +156,8 @@
     bronItem = null;
     opties = { ...opties, sizes: sizesOf(r.patroon) };
     uitkomst = null;
+    wikkel = null; // WZ6: geen oude toestand
+    void initWikkel(r.patroon, null);
     if (!map) map = `${bib.root.replace(/Patronen$/, "Export")}/${r.patroon.name}`;
     rev++;
   }
@@ -179,7 +250,7 @@
       patroon,
       echteOpties,
       schrijf,
-      { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png },
+      { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png, wikkel: wikkelMaker },
       (g, n, taak) => (bezig = taak ? { gedaan: g, totaal: n, label: taak.bestand } : null),
       () => stop,
     );
@@ -219,7 +290,7 @@
       const sub = bundelMap(patroon.name, maat);
       const z = bundelZip ? zipSchrijver(sub) : null;
       if (!z) await bib.fs.maakMap(`${map}/${sub}`);
-      laatste = await exporteerBundel(patroon, maat, echteOpties, z ? z.schrijver : naar(sub), { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png }, (g, n, taak) => (bezig = taak ? { gedaan: g, totaal: n, label: taak.bestand } : null), () => stop);
+      laatste = await exporteerBundel(patroon, maat, echteOpties, z ? z.schrijver : naar(sub), { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png, wikkel: wikkelMaker }, (g, n, taak) => (bezig = taak ? { gedaan: g, totaal: n, label: taak.bestand } : null), () => stop);
       if (laatste.fout || laatste.geannuleerd) break;
       if (z) {
         const data = z.klaar();
@@ -238,7 +309,7 @@
   }
 
   // N10 (DA1): afdrukken op 100 %, per PDF of alles van de bundel
-  let afdruk = $state.raw<{ paginas: AfdrukPagina[]; titel: string; template: boolean } | null>(null);
+  let afdruk = $state.raw<{ paginas: AfdrukPagina[]; titel: string; template: boolean; wikkel?: string } | null>(null);
   const isPdf = (tk: Taak) => tk.soort === "template" || tk.soort === "guide" || tk.soort === "steps";
   function afdrukVan(tk: Taak, o: Opties) {
     return pdfPaginas(tk, bereid(patroon!, tk.size!, o), o);
@@ -342,6 +413,10 @@
           <label title={t("stab.e.eenvoudigUitleg")}><input type="checkbox" checked={opties.simpleSteps} disabled={!opties.steps} onchange={(e) => zet("simpleSteps", e.currentTarget.checked)} /> {t("stab.e.eenvoudig")}</label></label>
         <label class="rij"><input type="checkbox" checked={opties.diagram} onchange={(e) => zet("diagram", e.currentTarget.checked)} /> {t("stab.e.diagram")}
           <select value={opties.diagramBreedte} disabled={!opties.diagram} onchange={(e) => zet("diagramBreedte", Number(e.currentTarget.value))}>{#each [1200, 2400, 4800] as b (b)}<option value={b}>{b} px</option>{/each}</select></label>
+        {#if wikkelInfo?.zichtbaar}
+          <label class="rij" data-wikkel-vinkje><input type="checkbox" checked={opties.wikkel && wikkelInfo.gekozen} disabled={!wikkelInfo.gekozen} onchange={(e) => zet("wikkel", e.currentTarget.checked)} /> {t("wikkel.vinkje")}
+            {#if !wikkelInfo.gekozen && wikkelInfo.kiesMaat !== null}<span class="stil">{vul(t("wikkel.kiesMaat"), { mm: String(wikkelInfo.kiesMaat) })}</span>{/if}</label>
+        {/if}
         <label class="rij"><input type="checkbox" checked={opties.pattern} onchange={(e) => zet("pattern", e.currentTarget.checked)} /> {t("stab.e.patroonbestand")}</label>
       </section>
       <!-- H6: draadmarges -->
@@ -352,6 +427,9 @@
         <label class="rij">{t("stab.e.eindstaart")} <input bind:value={marges.END_TAIL} size="4" placeholder={String(PARAMS.END_TAIL)} /> cm</label>
         <button class="klein" onclick={() => (marges = { SLACK: "", START_TAIL: "", END_TAIL: "" })}>{t("stab.e.standaard")}</button>
       </section>
+      {#if wikkelInfo?.zichtbaar && wikkel && wikkelMaat !== null}
+        <Wikkel {patroon} status={wikkelInfo} maat={wikkelMaat} w={wikkel} wijzig={(n) => void wijzigWikkel(n)} drukaf={drukWikkel} />
+      {/if}
       {@render extra?.({ patroon, opties: echteOpties, map })}
     {/if}
   </div>
@@ -392,7 +470,16 @@
   </div>
 </div>
 
-{#if afdruk}<AfdrukVenster paginas={afdruk.paginas} titel={afdruk.titel} template={afdruk.template} sluit={() => (afdruk = null)} />{/if}
+{#if afdruk}<AfdrukVenster
+    paginas={afdruk.paginas}
+    titel={afdruk.titel}
+    template={afdruk.template}
+    sluit={() => (afdruk = null)}
+    fontCss={afdruk.wikkel}
+    fontFamily={afdruk.wikkel ? '"Sorts Mill Goudy", serif' : undefined}
+    honderd={afdruk.wikkel ? "wikkel.da.honderd" : undefined}
+    vraag={afdruk.wikkel ? "wikkel.da.vraag" : undefined}
+  />{/if}
 
 <style>
   .export {

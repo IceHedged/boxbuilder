@@ -2,6 +2,7 @@
 // Indeling zoals StabApp (K9): <root>/<naam>/<naam>_pattern.json, <naam>_pattern.autosave.json (reservekopie, A4),
 // <naam>.versies/ (N8) en exports/. Het bestandssysteem zit achter `Bestanden` (Tauri in de app, geheugen in tests
 // en in de browser).
+import { hernoemWikkel, kopieerWikkel } from "../wikkel/bewaren";
 import { kloonJson } from "../kern/json";
 import { expand, isInstance, leesPatroon, sizesOf, type Patroon } from "../kern/patroon";
 import { bewaarTekst } from "../kern/project";
@@ -145,7 +146,9 @@ export class Bibliotheek {
     const d = await this.open(it);
     d.pattern.title = titel ?? `${it.title} copy`;
     d.pattern.status = "draft";
-    return this.nieuw(d);
+    const kopie = await this.nieuw(d);
+    await kopieerWikkel(this, it.name, kopie.name); // plan 0.7.1, WI4
+    return kopie;
   }
 
   /** Nieuwe titel en een passende naam (map, bestand, patroonnaam). */
@@ -170,6 +173,7 @@ export class Bibliotheek {
         await this.fs.schrijf(pad(this.map(nieuw), `${nieuw}_foto.json`), JSON.stringify({ ...o, bestand: foto }, null, 2));
         await this.fs.weg(fotoInfo);
       }
+      await hernoemWikkel(this, it.name, nieuw); // plan 0.7.1, WI4
     }
     return this.bewaar(d, nieuw);
   }

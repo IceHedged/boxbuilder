@@ -1,0 +1,11 @@
+/* Plan 0.7.1, WB6: Sorts Mill Goudy voor de wikkel op het scherm (voorbeeld); in de PDF zit hij ingebouwd. */
+@font-face {
+  font-family: "Sorts Mill Goudy";
+  font-style: normal;
+  src: url("../fonts/SortsMillGoudy-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Sorts Mill Goudy";
+  font-style: italic;
+  src: url("../fonts/SortsMillGoudy-Italic.ttf") format("truetype");
+}

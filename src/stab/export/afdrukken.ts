@@ -30,7 +30,7 @@ export function controleerPapier(paginas: AfdrukPagina[], papier: Papier): { pas
 }
 
 /** DA2: het HTML-document om af te drukken. `fontCss`: de @font-face-regels van Libron (en de reserve). */
-export function afdrukHtml(paginas: AfdrukPagina[], papier: Papier, fontCss: string, titel = "Bound"): string {
+export function afdrukHtml(paginas: AfdrukPagina[], papier: Papier, fontCss: string, titel = "Bound", fontFamily = "Libron, DejaVuSans, sans-serif"): string {
   const [W, H] = PAPIER[papier];
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const delen = paginas
@@ -49,7 +49,7 @@ html, body { margin: 0; padding: 0; }
 .pagina:last-child { break-after: auto; }
 .staand { page: staand; }
 .liggend { page: liggend; }
-svg text { font-family: Libron, DejaVuSans, sans-serif; }
+svg text { font-family: ${fontFamily}; }
 </style></head><body>
 ${delen}
 </body></html>`;

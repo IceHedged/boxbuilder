@@ -10,8 +10,10 @@ import { maakHandleiding } from "../teken/handleiding";
 import { lijndiagramSvg } from "../teken/schets";
 import { maakStappenblad } from "../teken/stappenblad";
 import { maakTemplate } from "../teken/template";
+import { zoekFormaten } from "../../gedeeld/wikkel/register";
+import { boekVan } from "../wikkel/boek";
 
-export type Soort = "template" | "sequence" | "guide" | "steps" | "diagram" | "pattern";
+export type Soort = "template" | "sequence" | "guide" | "steps" | "diagram" | "wikkel" | "pattern";
 
 export interface Opties {
   template: boolean;
@@ -19,6 +21,8 @@ export interface Opties {
   guide: boolean;
   steps: boolean;
   diagram: boolean;
+  /** Plan 0.7.1, WZ3: de wikkel (PDF) voor de maten waar een wikkelformaat bij past. */
+  wikkel: boolean;
   pattern: boolean;
   sizes: number[];
   cols: (2 | 3)[];
@@ -39,6 +43,7 @@ export const standaardOpties = (sizes: number[]): Opties => ({
   guide: true,
   steps: false,
   diagram: false,
+  wikkel: false,
   pattern: true,
   sizes,
   cols: [2],
@@ -59,6 +64,7 @@ export function uitvoerNaam(name: string, soort: Soort, size = 0, lang: Taal = "
   if (soort === "guide") return `${name}_${lang === "nl" ? "handleiding" : "guide"}_${hk}${size}.pdf`;
   if (soort === "steps") return `${name}_steps_${hk}${size}${cols === 2 ? "" : "_3col"}.pdf`;
   if (soort === "diagram") return `${name}_diagram_${size}.png`;
+  if (soort === "wikkel") return `${name} – wikkel ${size}.pdf`; // WE9
   return `${name}_pattern.json`;
 }
 
@@ -69,6 +75,9 @@ export interface Taak {
   bestand: string;
 }
 
+/** WZ1, WZ2: past er een wikkelformaat bij deze maat? */
+export const wikkelMaat = (size: number): boolean => zoekFormaten(boekVan("", size)).length > 0;
+
 /** Wat de export schrijft, in volgorde: per maat reeks, template, handleiding, stappenbladen, diagram; het patroon als laatste. */
 export function planTaken(name: string, sizes: number[], o: Opties): Taak[] {
   const taken: Taak[] = [];
@@ -78,6 +87,7 @@ export function planTaken(name: string, sizes: number[], o: Opties): Taak[] {
     if (o.guide) taken.push({ soort: "guide", size, cols: null, bestand: uitvoerNaam(name, "guide", size, o.lang, 2, o.hiddenKnot) });
     if (o.steps) for (const c of ([2, 3] as const).filter((c) => o.cols.includes(c))) taken.push({ soort: "steps", size, cols: c, bestand: uitvoerNaam(name, "steps", size, o.lang, c, o.hiddenKnot) });
     if (o.diagram) taken.push({ soort: "diagram", size, cols: null, bestand: uitvoerNaam(name, "diagram", size) });
+    if (o.wikkel && wikkelMaat(size)) taken.push({ soort: "wikkel", size, cols: null, bestand: uitvoerNaam(name, "wikkel", size) });
   }
   if (taken.length && o.pattern) taken.push({ soort: "pattern", size: null, cols: null, bestand: uitvoerNaam(name, "pattern") });
   return taken;
@@ -111,6 +121,8 @@ export interface Schrijver {
 export interface Makers {
   pdf(paginas: { svg: string; formaat: "staand" | "liggend" }[], titel: string, patroon: string | null): Promise<Uint8Array>;
   png(svg: string, breedte: number, hoogte: number): Promise<Uint8Array>;
+  /** De wikkel-PDF (plan 0.7.1) voor de uitgebreide instance van één maat; de instellingen zitten in de aanroeper. */
+  wikkel?(inst: Instance, size: number): Promise<Uint8Array>;
 }
 
 export interface Uitkomst {
@@ -162,6 +174,9 @@ export async function exporteer(
           const pp = pdfPaginas(taak, v, o);
           res.problemen.push(...pp.problemen.map((x) => `${taak.size} mm: ${x}`));
           await schrijf.binair(taak.bestand, await maak.pdf(pp.paginas, pp.titel, taak.soort === "steps" ? null : bron));
+        } else if (taak.soort === "wikkel") {
+          if (!maak.wikkel) throw new Error("no wikkel maker");
+          await schrijf.binair(taak.bestand, await maak.wikkel(v.inst, taak.size!));
         } else if (taak.soort === "diagram") {
           const dg = lijndiagramSvg(v.inst, o.diagramBreedte);
           await schrijf.binair(taak.bestand, await maak.png(dg.svg, dg.breedte, dg.hoogte));

@@ -51,6 +51,10 @@ export async function exporteerBundel(
       return maak.pdf(ps, titel, bron);
     },
     png: maak.png,
+    wikkel: maak.wikkel && (async (inst, size) => {
+      paginas.push(1); // WK1: de wikkel is één pagina op het overzichtsblad
+      return maak.wikkel!(inst, size);
+    }),
   };
   const lijst: { naam: string; paginas: number | null }[] = [];
   const telSchrijver: Schrijver = {

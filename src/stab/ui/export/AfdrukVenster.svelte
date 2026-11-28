@@ -6,7 +6,18 @@
   import { letterCss } from "../../../gedeeld/pdf/letters";
   import { drukAf } from "./drukaf";
 
-  let { paginas, titel, template, sluit }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void } = $props();
+  import type { Sleutel } from "../../../i18n";
+  // Plan 0.7.1, WK2: ook voor de wikkel: eigen lettertype (Sorts Mill Goudy), melding en vraag.
+  let {
+    paginas,
+    titel,
+    template,
+    sluit,
+    fontCss,
+    fontFamily,
+    honderd = "stab.da.honderd",
+    vraag = "stab.da.vraag",
+  }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void; fontCss?: string; fontFamily?: string; honderd?: Sleutel; vraag?: Sleutel } = $props();
 
   const PAP = "bound.stab.papier";
   const bewaard = globalThis.localStorage?.getItem(PAP);
@@ -18,7 +29,7 @@
   let stap = $state<"kiezen" | "vraag" | "uitleg">("kiezen");
 
   async function druk() {
-    await drukAf(afdrukHtml(paginas, papier, letterCss(), titel));
+    await drukAf(afdrukHtml(paginas, papier, fontCss ?? letterCss(), titel, fontFamily));
     // DA5: na een template: klopt de schaalbalk?
     if (template) stap = "vraag";
     else sluit();
@@ -32,12 +43,12 @@
     {#if stap === "kiezen"}
       <label>{t("stab.da.papier")}
         <select bind:value={papier}>{#each Object.keys(PAPIER) as p (p)}<option value={p}>{p}</option>{/each}</select></label>
-      {#if template}<p class="let" role="note">{t("stab.da.honderd")}</p>{/if}
+      {#if template}<p class="let" role="note">{t(honderd)}</p>{/if}
       {#if !controle.past}<p class="fout" role="status">{controle.advies ? vul(t("stab.da.pastNiet"), { papier: controle.advies }) : t("stab.da.pastNergens")}</p>{/if}
       <p class="klein">{t("stab.da.uitleg")}</p>
       <div class="knoppen"><button onclick={sluit}>{t("stab.annuleren")}</button><button class="primair" onclick={() => void druk()}>{t("stab.da.druk")}</button></div>
     {:else if stap === "vraag"}
-      <p role="status">{t("stab.da.vraag")}</p>
+      <p role="status">{t(vraag)}</p>
       <div class="knoppen"><button onclick={() => (stap = "uitleg")}>{t("stab.da.nee")}</button><button class="primair" onclick={sluit}>{t("stab.da.ja")}</button></div>
     {:else}
       <p role="status">{t("stab.da.hulp")}</p>
