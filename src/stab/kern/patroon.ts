@@ -507,14 +507,21 @@ export function remap(inst: Instance, m: Map<number, number>): Instance {
 
 /** Nummert de gaten in de volgorde van eerste gebruik door de reeksschrijver (gat 1 = knoop). */
 export function renumber(inst: Instance): Instance {
+  return renumberMet(inst).inst;
+}
+
+/** Als renumber(), met ook de totale toewijzing van de oude (interne) naar de nieuwe gatnummers. */
+export function renumberMet(inst: Instance): { inst: Instance; naar: Map<number, number> } {
   let cur = inst;
+  let naar = new Map(Object.keys(inst.holes).map((k) => [Number(k), Number(k)] as const));
   for (let n = 0; n < 3; n++) {
     const order = walk(cur);
     const seen: number[] = [];
     for (const h of order) if (!seen.includes(h)) seen.push(h);
     const m = new Map(seen.map((h, i) => [h, i + 1]));
-    if ([...m].every(([k, v]) => k === v)) return cur;
+    if ([...m].every(([k, v]) => k === v)) return { inst: cur, naar };
     cur = remap(cur, m);
+    naar = new Map([...naar].map(([o, c]) => [o, m.get(c) ?? c] as const));
   }
-  return cur;
+  return { inst: cur, naar };
 }

@@ -1,5 +1,6 @@
 // Plan 0.7, S4–S6: rooktest van StabApp Studio in Bound (Bibliotheek → Studio → Export), in de gebouwde app.
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { importeer, importeerLotus, maakPng } from "./helpers/stab";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
@@ -61,6 +62,19 @@ test("Bibliotheek → Export: lotus importeren en exporteren", async ({ page }) 
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("a[download$='.pdf']").first()).toBeVisible();
+});
+
+test("Bibliotheek: elke miniatuur is direct zichtbaar na het importeren, zonder de sortering te wijzigen", async ({ page }) => {
+  await page.goto("/");
+  for (const naam of ["lotus", "tortoise-99"]) {
+    const kiezer = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Importeren .json" }).click();
+    const tekst = readFileSync(`tests/stab/referentie/patronen/${naam}.json`, "utf8");
+    await (await kiezer).setFiles({ name: `${naam}.json`, mimeType: "application/json", buffer: Buffer.from(tekst) });
+  }
+  const kaarten = page.locator("[data-ontwerp]");
+  await expect(kaarten).toHaveCount(2);
+  for (let i = 0; i < 2; i++) await expect(kaarten.nth(i).locator(".mini svg")).toHaveCount(1);
 });
 
 test("Versies (N8): twee keer opslaan, een versie bekijken, terug, en terugzetten", async ({ page }) => {

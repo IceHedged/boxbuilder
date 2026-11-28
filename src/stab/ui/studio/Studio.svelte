@@ -85,7 +85,7 @@
   async function exporteerDiagram() {
     const d = studio.ontwerp;
     if (!d || !studio.bib || !studio.item) return;
-    const inst = expand(d.naarPatroon() as Patroon);
+    const inst = studio.analyse().inst ?? expand(d.naarPatroon() as Patroon); // dezelfde nummers als het bestand
     const { svg, breedte, hoogte } = lijndiagramSvg(inst, 2400);
     const png = await svgNaarPng(svg, breedte, hoogte);
     const pad = `${studio.item.exports}/${diagramNaam(d.name, inst.spine)}`;

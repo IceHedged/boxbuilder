@@ -6,6 +6,7 @@
   import { Ontwerp, type DraadSleutel } from "../../kern/ontwerp";
   import { maakVakje, stapVan } from "../../teken/stappenblad";
   import { expand, type Patroon } from "../../kern/patroon";
+  import { naarNieuw, nieuweSleutel } from "../../kern/analyse";
   import type { Analyse, Studio } from "./toestand.svelte";
   import { regel } from "./regeltaal";
   import VersiePaneel from "./VersiePaneel.svelte";
@@ -60,7 +61,7 @@
     if (eenPunt === null || !d) return [];
     const idx = d.punten().get(eenPunt) ?? [];
     const volgorde = (i: number) => {
-      const h = Math.trunc(d.wraps[i]!.hole);
+      const h = naarNieuw(analyse, Math.trunc(d.wraps[i]!.hole));
       const s = analyse.steps.findIndex((st) => st.hole === h && st.wrap_data.some((w) => Number(w.point) === Number(d.wraps[i]!.point)));
       return s < 0 ? 1e9 + i : s;
     };
@@ -74,13 +75,13 @@
     let nr: string | null = null;
     if (eenPunt !== null) nr = stapVan(analyse.steps, "punt", [eenPunt]);
     else if (sel.kruising) {
-      const a = stapVan(analyse.steps, "draad", sel.kruising[0]);
-      const b = stapVan(analyse.steps, "draad", sel.kruising[1]);
+      const a = stapVan(analyse.steps, "draad", nieuweSleutel(analyse, sel.kruising[0]));
+      const b = stapVan(analyse.steps, "draad", nieuweSleutel(analyse, sel.kruising[1]));
       nr = a && b ? String(Math.max(Number(a), Number(b))) : (a ?? b);
     }
     if (!nr) return null;
     try {
-      return maakVakje(expand(d.naarPatroon() as Patroon), analyse.steps, nr);
+      return maakVakje(analyse.inst ?? expand(d.naarPatroon() as Patroon), analyse.steps, nr);
     } catch {
       return null;
     }

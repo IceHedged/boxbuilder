@@ -682,7 +682,9 @@ export class Studio {
   selecteerUitTekst(t: string) {
     const d = this.ontwerp;
     if (!d) return;
-    this.selectie = { ...leeg(), gaten: genoemdeGaten(t).filter((h) => d.holes.has(h)) };
+    // de tekst noemt de nummers van de schrijver; de selectie werkt met interne nummers
+    const A = this.analyse();
+    this.selectie = { ...leeg(), gaten: genoemdeGaten(t).map((h) => A.intern.get(h) ?? h).filter((h) => d.holes.has(h)) };
   }
 }
 

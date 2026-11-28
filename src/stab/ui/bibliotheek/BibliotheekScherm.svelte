@@ -1,7 +1,8 @@
 <script lang="ts">
   import { regel } from "../studio/regeltaal";
   // Plan 0.7, S5 (lijst J1, J2, J3, K9): de Bibliotheek: patronen en motieven.
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
   import { Bibliotheek, Motieven, neemOver, type Item, type Motief, type Sortering, KENMERKEN, ROLLEN, MOTIEF_STATUSSEN } from "../../bibliotheek/bibliotheek";
@@ -107,17 +108,20 @@
       return "";
     }
   }
-  const cache = new Map<string, string>();
+  // reactief: een klaar gekomen tekening ververst de {@html miniatuur(it)} van zijn kaart zonder nieuwe items
+  const cache = new SvelteMap<string, string>();
+  /** Bestanden die al gelezen worden of zijn (niet reactief: het effect start er niet door opnieuw). */
+  const bezig = new Set<string>();
   $effect(() => {
     for (const it of items) {
       const k = `${it.name}|${it.modified}`;
-      if (cache.has(k)) continue;
+      if (untrack(() => cache.has(k)) || bezig.has(k)) continue;
+      bezig.add(k);
       void bib.fs.lees(it.path).then((tekst) => {
         const r = leesPatroon(tekst);
         if (!r.ok) return;
         try {
           cache.set(k, lijndiagramSvg(expand(r.patroon as Patroon), 600).svg);
-          items = [...items];
         } catch {
           /* geen tekening */
         }
