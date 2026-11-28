@@ -19,6 +19,12 @@
     bewaarKeuze(opslag, m, onthoud);
     module = m;
   }
+  // Plan 0.7, N6 (BD3): "Maak een doos voor dit boek" opent Boxbuilder met een nieuw ontwerp
+  let doosTekst = $state<string | null>(null);
+  function naarDoos(tekst: string) {
+    doosTekst = tekst;
+    module = "boxbuilder";
+  }
   function naarStart() {
     bewaarKeuze(opslag, module ?? "stab", false);
     module = null;
@@ -26,9 +32,11 @@
 </script>
 
 {#if module === "boxbuilder"}
-  <Boxbuilder {naarStart} startTekst={startbestand?.module === "boxbuilder" ? tekst : undefined} />
+  {#key doosTekst}
+    <Boxbuilder {naarStart} startTekst={doosTekst ?? (startbestand?.module === "boxbuilder" ? tekst : undefined)} />
+  {/key}
 {:else if module === "stab"}
-  <StabApp {naarStart} startTekst={startbestand?.module === "stab" ? tekst : undefined} />
+  <StabApp {naarStart} {naarDoos} startTekst={startbestand?.module === "stab" ? tekst : undefined} />
 {:else}
   <Startvenster {kies} />
 {/if}

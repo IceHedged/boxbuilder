@@ -29,6 +29,7 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../i18n";
   import { berekenMaten } from "../kern/maten";
+  import { controleerBoek } from "../../koppeling/controleer";
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
   import { berekenTemplate, TEMPLATE_INFO } from "../kern/templates";
@@ -241,6 +242,12 @@
         staat.fout = gelezen.waarschuwingen?.length
           ? { kop: t("bestand.waarschuwing"), regels: gelezen.waarschuwingen.map((w) => vul(t(`bestand.waarschuwing.${w.code}` as Sleutel), w.waarden ?? {})) }
           : null;
+        // Plan 0.7, N6 (BD4): een doos voor een boek: is het boek dikker of dunner geworden?
+        const bron = gelezen.ontwerp.bron;
+        if (bron)
+          void controleerBoek(bron).then((v) => {
+            if (v) staat.fout = { kop: t("koppeling.dikteKop"), regels: [vul(t("koppeling.dikteVeranderd"), { titel: bron.titel, was: String(v.was), nu: String(v.nu) })] };
+          });
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
       }

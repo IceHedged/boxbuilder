@@ -9,10 +9,25 @@
   import { Studio as StudioToestand } from "./studio/toestand.svelte";
   import BibliotheekScherm from "./bibliotheek/BibliotheekScherm.svelte";
   import ExportScherm from "./export/ExportScherm.svelte";
-  import { leesPatroon } from "../kern/patroon";
+  import { leesPatroon, sizesOf, type Patroon } from "../kern/patroon";
+  import { dikteVanPatroon } from "../../koppeling/boekdoos";
+  import type { Opties } from "../export/export";
+  import DoosVenster from "./DoosVenster.svelte";
   import { Ontwerp } from "../kern/ontwerp";
 
-  let { naarStart, startTekst }: { naarStart?: () => void; startTekst?: string } = $props();
+  let { naarStart, naarDoos, startTekst }: { naarStart?: () => void; naarDoos?: (tekst: string) => void; startTekst?: string } = $props();
+  // N6 (BD1): "Maak een doos voor dit boek" in de Studio en in Export
+  let doos = $state.raw<{ patroon: string; titel: string; maat: number; dikte: number } | null>(null);
+  function doosVoorStudio() {
+    const d = studio.ontwerp;
+    if (!d) return;
+    const p = d.naarPatroon() as Patroon;
+    doos = { patroon: studio.item?.name ?? d.name, titel: String(d.pattern.title ?? d.name), maat: d.spine, dikte: dikteVanPatroon(p, d.spine) };
+  }
+  function doosVoorExport(p: Patroon, o: Opties) {
+    const maat = o.sizes[0] ?? sizesOf(p)[0]!;
+    doos = { patroon: p.name, titel: String(p.title ?? p.name), maat, dikte: o.block ?? dikteVanPatroon(p, maat) };
+  }
 
   type Tab = "bibliotheek" | "studio" | "export";
   let tab = $state<Tab>("bibliotheek");
@@ -72,13 +87,25 @@
       <BibliotheekScherm {bib} {motiefMap} {stabapp} {studio} open={openInStudio} {naarExport} openMotief={() => (tab = "studio")} actief={tab === "bibliotheek"} />
     </div>
     <div class="paneel" class:verborgen={tab !== "studio"}>
-      <Studio {studio} {naarExport} actief={tab === "studio"} />
+      <Studio {studio} {naarExport} actief={tab === "studio"}>
+        {#snippet ontwerpExtra()}
+          {#if naarDoos && !studio.motiefPad}<button onclick={doosVoorStudio}>{t("koppeling.knop")}</button>{/if}
+        {/snippet}
+      </Studio>
     </div>
     <div class="paneel" class:verborgen={tab !== "export"}>
-      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={tab === "export"} />
+      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={tab === "export"}>
+        {#snippet extra({ patroon, opties })}
+          {#if naarDoos}<section class="kaart doos"><button onclick={() => doosVoorExport(patroon, opties)}>{t("koppeling.knop")}</button></section>{/if}
+        {/snippet}
+      </ExportScherm>
     </div>
   {/if}
 </main>
+{#if doos && naarDoos}
+  {@const naar = naarDoos}
+  <DoosVenster boek={doos} sluit={() => (doos = null)} maak={(tekst) => { doos = null; naar(tekst); }} />
+{/if}
 
 <style>
   header {

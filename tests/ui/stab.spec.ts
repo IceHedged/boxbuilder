@@ -243,3 +243,18 @@ test("Direct afdrukken (N10): 100 %-melding, papiercontrole, afdrukvenster, vraa
   await venster.getByRole("button", { name: "Sluiten" }).click();
   await expect(venster).toHaveCount(0);
 });
+
+test("Boek naar doos (N6): vanuit Export een chitsu voor lotus 210 × 148 × 5 in Boxbuilder", async ({ page }) => {
+  await importeerLotus(page);
+  await page.getByRole("button", { name: "Maak een doos voor dit boek" }).click();
+  const venster = page.getByRole("dialog", { name: "Maak een doos voor dit boek" });
+  await expect(venster).toContainText("rugmaat 210 mm");
+  await venster.getByLabel("Breedte van het boek").fill("148");
+  await venster.getByLabel("Chitsu").check();
+  await venster.getByRole("button", { name: "Doos maken in Boxbuilder" }).click();
+  // Boxbuilder opent met de chitsu voor het boek (de naam "Doos voor Lotus" staat in het bestand, zie s7-boekdoos)
+  await expect(page.getByRole("button", { name: "Opslaan…" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Inhoud breedte W" })).toHaveValue("148");
+  await expect(page.getByRole("textbox", { name: "Inhoud hoogte H" })).toHaveValue("210");
+  await expect(page.getByRole("textbox", { name: "Inhoud dikte T" })).toHaveValue("5");
+});

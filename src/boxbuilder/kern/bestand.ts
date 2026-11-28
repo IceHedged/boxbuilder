@@ -146,6 +146,10 @@ const ontwerpSchema = z.object({
     .optional(),
   // B5
   onderdelen: z.record(z.string(), onderdeel).optional(),
+  // Plan 0.7, N6 (BD4): een doos voor een boek van de steekbinding: de verwijzing naar het patroon
+  bron: z
+    .object({ soort: z.literal("steekbinding"), patroon: z.string(), titel: z.string(), maat: positief, breedte: positief, dikte: positief })
+    .optional(),
 }).superRefine((o, ctx) => {
   // H11: de invoer van de template is verplicht en groter dan 0.
   for (const naam of INVOER[o.template]) {

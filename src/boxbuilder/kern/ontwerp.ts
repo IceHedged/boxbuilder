@@ -6,6 +6,18 @@ export type ParameterStatus = "afgeleid" | "vastgezet";
 export type ParameterBron = "template" | "gebruiker" | "nagemeten";
 
 // H9.1: Parameter = naam, waarde, bron, status.
+/** Plan 0.7, N6: het boek waar de doos voor is (patroonnaam in de Bibliotheek van de steekbinding, maten in mm). */
+export interface Boekbron {
+  soort: "steekbinding";
+  patroon: string;
+  titel: string;
+  /** De rugmaat: de hoogte van het boek van kop tot staart. */
+  maat: number;
+  breedte: number;
+  /** De genaaide dikte bij het maken van de doos. */
+  dikte: number;
+}
+
 export interface Parameter {
   waarde: number;
   bron: ParameterBron;
@@ -198,6 +210,8 @@ export interface Ontwerp {
   sluiting?: Sluiting;
   /** H8.1, B4 */
   wijzigingslog?: Wijziging[];
+  /** Plan 0.7, N6 (BD4): de doos is gemaakt voor een boek van de steekbinding. */
+  bron?: Boekbron;
   /** B5: alleen uitzonderingen en vrije delen. */
   onderdelen?: Record<string, Onderdeel>;
   /** SG2, SG5: versleepte plaats van het lusje per lade (midden van de band, vanaf de linkerrand van het front). */
