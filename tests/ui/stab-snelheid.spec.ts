@@ -30,3 +30,26 @@ test("EB4: alles voor het atelier (lotus, 210) < 5 s", async ({ page }) => {
   console.log(`alles voor het atelier (lotus 210): ${duur} ms`);
   expect(duur).toBeLessThan(5000);
 });
+
+test("3.4: app starten < 1,5 s (tot de Bibliotheek van StabApp Studio zichtbaar is)", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Importeren .json" })).toBeVisible();
+  // de tijd sinds het begin van het laden, gemeten door de pagina zelf
+  const ms = await page.evaluate(() => performance.now());
+  console.log(`app starten: ${Math.round(ms)} ms`);
+  expect(ms).toBeLessThan(1500);
+});
+
+test("3.4: stappenblad (lotus 210, 2 kolommen) als PDF < 1 s", async ({ page }) => {
+  await importeerLotus(page);
+  const keuzes = page.getByRole("region", { name: "Keuzes" });
+  await keuzes.getByRole("checkbox", { name: /^297 mm$/ }).uncheck();
+  for (const naam of [/^Template/, /^Reeks/, /^Handleiding/, /^Patroonbestand/]) await keuzes.getByRole("checkbox", { name: naam }).uncheck();
+  await keuzes.getByRole("checkbox", { name: /^Stappenblad/ }).check();
+  const t0 = Date.now();
+  await page.getByRole("button", { name: "Exporteren" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Klaar: 1 bestanden\.$/ })).toBeVisible({ timeout: 10_000 });
+  const duur = Date.now() - t0;
+  console.log(`stappenblad lotus 210: ${duur} ms`);
+  expect(duur).toBeLessThan(1000);
+});

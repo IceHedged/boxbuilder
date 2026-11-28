@@ -29,3 +29,13 @@ describe("S3b: bound stab = jsb", () => {
       expect(code).toBe(c.code ?? 0);
     });
 });
+
+describe("zoals jsb: template, finalise en steps zonder -o", () => {
+  for (const cmd of ["template", "finalise", "steps"])
+    it(`${cmd}: foutcode 2 en de melding van argparse`, async () => {
+      let fout = "";
+      const code = await hoofd([cmd, `${REF}/patronen/tortoise-99.json`], { out: () => {}, err: (s) => (fout += s) }, null);
+      expect(code).toBe(2);
+      expect(fout).toContain("the following arguments are required: -o");
+    });
+});

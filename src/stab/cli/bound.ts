@@ -104,6 +104,12 @@ export async function hoofd(argv: string[], uit: Uitvoer, pdf: PdfMaker | null):
   const [cmd, ...rest] = argv;
   const { pos, opt } = parse(rest);
   const p = () => laad(pos[0]!);
+  // zoals argparse in jsb: template, finalise en steps hebben -o nodig
+  if ((cmd === "template" || cmd === "finalise" || cmd === "steps") && typeof opt.o !== "string") {
+    uit.err(`usage: bound stab ${cmd} PATTERN -o OUTDIR
+bound stab ${cmd}: error: the following arguments are required: -o`);
+    return 2;
+  }
   switch (cmd) {
     case "check": {
       const i = inst(opt, p());

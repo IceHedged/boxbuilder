@@ -1,15 +1,12 @@
 // Plan 0.7, S4: de toestand van de Studio (lijst A–I). Het ontwerpmodel (kern/ontwerp.ts) is geen Svelte-toestand;
 // na elke wijziging verhoogt `rev`, en alles wat getoond wordt leidt daarvan af.
-import { checkGeometry, checkSequence, report } from "../../kern/controles";
-import { calc } from "../../kern/draad";
-import { expand, type Patroon } from "../../kern/patroon";
-import { formatText, walk, write, type Step } from "../../kern/reeks";
 import { Ontwerp, OntwerpFout, lineKey, type DraadSleutel, type Klembord, type P, type RijOpties, type Toestand } from "../../kern/ontwerp";
 import { validate } from "../../kern/motief";
 import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
 import { MotiefOntwerp } from "../../kern/motiefontwerp";
 import { taal } from "../../../i18n/taal.svelte";
 import { bewaarTekst } from "../../kern/project";
+import { analyseer, genoemdeGaten, leegeAnalyse, type Analyse } from "../../kern/analyse";
 import { Versies, type Versie } from "../../bibliotheek/versies";
 import { bewaarFoto, leesFoto, wisFoto } from "../../bibliotheek/foto";
 import { nieuweOnderlaag, tweePunten, type Onderlaag } from "../../kern/onderlaag";
@@ -40,21 +37,6 @@ export interface Melding {
   actie?: { code: string; doe: () => void };
 }
 
-export interface Analyse {
-  /** N2: de uitgevouwen instance van de stappen (null als het ontwerp niet naaibaar is). */
-  inst: import("../../kern/patroon").Instance | null;
-  naaibaar: boolean;
-  problemen: string[];
-  waarschuwingen: string[];
-  rapport: string;
-  nummers: Map<number, number>;
-  reeks: string;
-  steps: Step[];
-  rood: Set<number>;
-  oker: Set<number>;
-  draadCm: number | null;
-  motiefRegels: string[] | null;
-}
 
 /** Spook bij Verplaatsen (M) en Kopiëren (C), en bij plakken (Ctrl+V). */
 export interface Spook {
@@ -70,16 +52,6 @@ export interface Spook {
 export const AUTOSAVE_MS = 120_000;
 
 /** Gatnummers in de tekst van een controle (om op te klikken). */
-export function genoemdeGaten(tekst: string): number[] {
-  const uit = new Set<number>();
-  for (const m of tekst.matchAll(/holes? (\d+)(?:\s*(?:and|–|-)\s*(\d+))?/g)) {
-    uit.add(Number(m[1]));
-    if (m[2]) uit.add(Number(m[2]));
-  }
-  for (const m of tekst.matchAll(/line (\d+)–(\d+)/g)) (uit.add(Number(m[1])), uit.add(Number(m[2])));
-  for (const m of tekst.matchAll(/\[([\d, ]+)\]/g)) for (const n of m[1]!.split(",")) if (n.trim()) uit.add(Number(n));
-  return [...uit];
-}
 
 export class Studio {
   ontwerp = $state.raw<Ontwerp | null>(null);
@@ -690,7 +662,7 @@ export class Studio {
   analyse(): Analyse {
     void this.rev;
     const d = this.ontwerp;
-    const leegA: Analyse = { inst: null, naaibaar: false, problemen: [], waarschuwingen: [], rapport: "", nummers: new Map(), reeks: "", steps: [], rood: new Set(), oker: new Set(), draadCm: null, motiefRegels: null };
+    const leegA = leegeAnalyse();
     if (!d) return leegA;
     if (this.motiefPad) {
       const mf = this.motiefBestand?.(d);
@@ -699,37 +671,7 @@ export class Studio {
         return { ...leegA, motiefRegels: [...c.problems, ...c.notes], rapport: c.info.report ?? "" };
       }
     }
-    const naaibaar = d.editable ? d.naaibaar() : true;
-    const p = d.naarPatroon() as Patroon;
-    const uit = { ...leegA, naaibaar };
-    if (!d.editable || naaibaar) {
-      try {
-        const inst = expand(p);
-        const steps = write(inst);
-        uit.steps = steps;
-        uit.inst = inst;
-        uit.problemen = checkSequence(inst, steps);
-        const g = checkGeometry(inst, 5, 5, steps);
-        uit.waarschuwingen = g.warnings;
-        uit.rapport = report(inst, steps, g, uit.problemen);
-        uit.reeks = formatText(inst, steps, true, taal.huidig); // de reeks in de taal van de interface
-        uit.draadCm = calc(inst, steps).cut_cm;
-        // de nummers van de schrijver: volgorde van eerste gebruik
-        let n = 0;
-        for (const h of walk(inst)) if (!uit.nummers.has(h)) uit.nummers.set(h, ++n);
-      } catch (e) {
-        uit.problemen = [String((e as Error).message)];
-      }
-    } else {
-      // niet naaibaar: wat ontbreekt
-      if (d.knot === null) uit.problemen.push("no knot hole yet (Knot tool, K)");
-      if (!d.tie) uit.problemen.push("no tie line yet (Tie tool, T)");
-      const los = [...d.holes.keys()].filter((h) => !d.bereikbaar().has(h));
-      if (d.knot !== null && los.length) uit.problemen.push(`holes not reachable from the knot: [${los.join(", ")}]`);
-    }
-    for (const t of uit.problemen) for (const h of genoemdeGaten(t)) uit.rood.add(h);
-    for (const t of uit.waarschuwingen) for (const h of genoemdeGaten(t)) if (!uit.rood.has(h)) uit.oker.add(h);
-    return uit;
+    return analyseer(d, taal.huidig);
   }
   /** Motiefmodus: het motiefbestand zoals het bewaard zou worden. */
   motiefBestand: ((d: Ontwerp) => Record<string, unknown>) | null = null;
@@ -745,3 +687,5 @@ export class Studio {
 }
 
 export type { P };
+
+export { genoemdeGaten, type Analyse };
