@@ -1,0 +1,517 @@
+// Plan 0.7, S4: de toestand van de Studio (lijst A–I). Het ontwerpmodel (kern/ontwerp.ts) is geen Svelte-toestand;
+// na elke wijziging verhoogt `rev`, en alles wat getoond wordt leidt daarvan af.
+import { checkGeometry, checkSequence, report } from "../../kern/controles";
+import { calc } from "../../kern/draad";
+import { expand, type Patroon } from "../../kern/patroon";
+import { formatText, walk, write, type Step } from "../../kern/reeks";
+import { Ontwerp, OntwerpFout, lineKey, type DraadSleutel, type Klembord, type P, type Toestand } from "../../kern/ontwerp";
+import { validate } from "../../kern/motief";
+import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
+import { MotiefOntwerp } from "../../kern/motiefontwerp";
+import { taal } from "../../../i18n/taal.svelte";
+import { bewaarTekst } from "../../kern/project";
+
+export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
+export const GEREEDSCHAP: [Gereedschap, string][] = [
+  ["select", "V"],
+  ["line", "L"],
+  ["hole", "H"],
+  ["knot", "K"],
+  ["tie", "T"],
+  ["erase", "E"],
+];
+
+export interface Selectie {
+  gaten: number[];
+  lijnen: [number, number][];
+  omslagen: number[];
+  punten: number[];
+  kruising: [DraadSleutel, DraadSleutel] | null;
+}
+const leeg = (): Selectie => ({ gaten: [], lijnen: [], omslagen: [], punten: [], kruising: null });
+
+export interface Melding {
+  soort: "info" | "waarschuwing" | "fout";
+  code: string;
+  waarden?: Record<string, string | number>;
+  actie?: { code: string; doe: () => void };
+}
+
+export interface Analyse {
+  naaibaar: boolean;
+  problemen: string[];
+  waarschuwingen: string[];
+  rapport: string;
+  nummers: Map<number, number>;
+  reeks: string;
+  steps: Step[];
+  rood: Set<number>;
+  oker: Set<number>;
+  draadCm: number | null;
+  motiefRegels: string[] | null;
+}
+
+/** Spook bij Verplaatsen (M) en Kopiëren (C), en bij plakken (Ctrl+V). */
+export interface Spook {
+  modus: "move" | "copy";
+  ids: number[];
+  clip: Klembord | null;
+  dx: number;
+  dy: number;
+  /** Shift bij Kopiëren: vrij bewegen (niet alleen langs de rug). */
+  vrij: boolean;
+}
+
+export const AUTOSAVE_MS = 120_000;
+
+/** Gatnummers in de tekst van een controle (om op te klikken). */
+export function genoemdeGaten(tekst: string): number[] {
+  const uit = new Set<number>();
+  for (const m of tekst.matchAll(/holes? (\d+)(?:\s*(?:and|–|-)\s*(\d+))?/g)) {
+    uit.add(Number(m[1]));
+    if (m[2]) uit.add(Number(m[2]));
+  }
+  for (const m of tekst.matchAll(/line (\d+)–(\d+)/g)) (uit.add(Number(m[1])), uit.add(Number(m[2])));
+  for (const m of tekst.matchAll(/\[([\d, ]+)\]/g)) for (const n of m[1]!.split(",")) if (n.trim()) uit.add(Number(n));
+  return [...uit];
+}
+
+export class Studio {
+  ontwerp = $state.raw<Ontwerp | null>(null);
+  item = $state.raw<Item | null>(null);
+  /** Motiefmodus (H): het motiefbestand en zijn pad. */
+  motiefPad = $state<string | null>(null);
+  rev = $state(0);
+  gewijzigd = $state(false);
+  gereedschap = $state<Gereedschap>("select");
+  filter = $state<"all" | "holes" | "lines">("all");
+  selectie = $state<Selectie>(leeg());
+  melding = $state<Melding | null>(null);
+  spook = $state<Spook | null>(null);
+  /** Lijngereedschap: het gat waar de lijn begint, of een rand. */
+  lijnStart = $state<number | null>(null);
+  randStart = $state<{ x: number; y: number; kind: string } | null>(null);
+  /** D1: hoekmenu bij de cursor. */
+  hoekVraag = $state<{ start: number; snap: import("../../kern/ontwerp").Snap; px: number; py: number } | null>(null);
+  achterkant = $state(false);
+  rechtop = $state(false);
+  raster = $state(true);
+  nummers = $state(true);
+  toonReeks = $state(false);
+  foutzoeken = $state(false);
+  logboek = $state<string[]>([]);
+  private undoStapel: { label: string; voor: Toestand; na: Toestand }[] = [];
+  private redoStapel: { label: string; voor: Toestand; na: Toestand }[] = [];
+  undoLabel = $state<string | null>(null);
+  redoLabel = $state<string | null>(null);
+  klembord: Klembord | null = null;
+  private sluitWaarschuwing = false;
+
+  constructor(public bib: Bibliotheek | null = null) {}
+
+  /** Na elke wijziging: opnieuw tekenen, controles opnieuw. */
+  ververs() {
+    this.rev++;
+  }
+
+  log(s: string) {
+    if (this.foutzoeken) this.logboek = [...this.logboek.slice(-199), `${new Date().toLocaleTimeString()} ${s}`];
+  }
+
+  // ------------------------------------------------------------------ openen, nieuw, bewaren (A)
+  laad(d: Ontwerp, item: Item | null = null) {
+    this.ontwerp = d;
+    this.item = item;
+    this.undoStapel = [];
+    this.redoStapel = [];
+    this.undoLabel = this.redoLabel = null;
+    this.selectie = leeg();
+    this.spook = null;
+    this.lijnStart = null;
+    this.randStart = null;
+    this.gewijzigd = false;
+    this.sluitWaarschuwing = false;
+    this.rechtop = Boolean(d.studio.upright);
+    this.melding = null;
+    this.ververs();
+  }
+
+  async nieuw(titel: string, spine: number, depth: number, grid: number, block: number) {
+    this.motiefPad = null;
+    const d = Ontwerp.nieuw(titel, spine, depth, grid, block);
+    const it = this.bib ? await this.bib.nieuw(d) : null;
+    this.laad(d, it);
+  }
+
+  async open(it: Item) {
+    if (!this.bib) return;
+    this.motiefPad = null;
+    const d = await this.bib.open(it);
+    this.laad(d, it);
+    const r = await this.bib.nieuwereReserve(it);
+    if (r) this.melding = { soort: "waarschuwing", code: "reserveNieuwer", actie: { code: "herstelReserve", doe: () => void this.herstelReserve(r) } };
+  }
+
+  /** H1: een motief openen in de motiefmodus. Vaste motieven (alleen lezen) worden getekend, niet bewerkt (H7). */
+  openMotief(pad: string, mf: Record<string, unknown>, alleenLezen = false) {
+    const d = MotiefOntwerp.vanMotief(mf);
+    if (alleenLezen) d.editable = false;
+    this.motiefPad = pad;
+    this.motiefBestand = () => d.naarMotief();
+    this.motiefBewaar = async () => {
+      if (this.bib) await this.bib.fs.schrijf(pad, bewaarTekst(d.naarMotief()));
+    };
+    this.laad(d, null);
+  }
+
+  async herstelReserve(pad: string) {
+    if (!this.bib || !this.ontwerp) return;
+    const { leesPatroon } = await import("../../kern/patroon");
+    const r = leesPatroon(await this.bib.fs.lees(pad));
+    if (!r.ok) {
+      this.melding = { soort: "fout", code: "reserveOnleesbaar" };
+      return;
+    }
+    const voor = this.ontwerp.momentopname();
+    const d = Ontwerp.vanPatroon(r.patroon);
+    this.ontwerp.herstel(d.momentopname());
+    this.undoStapel.push({ label: "restore", voor, na: this.ontwerp.momentopname() });
+    this.gewijzigd = true;
+    this.melding = null;
+    this.ververs();
+  }
+
+  /** A3 */
+  async bewaar(): Promise<boolean> {
+    if (!this.ontwerp || !this.bib) return false;
+    if (this.motiefPad) return this.bewaarMotief();
+    const it = await this.bib.bewaar(this.ontwerp, this.item?.name);
+    await this.bib.wisReserve(it.name);
+    // N8 (S7): elke Opslaan maakt een versie
+    await this.naBewaren?.(it, this.ontwerp);
+    this.item = it;
+    this.gewijzigd = false;
+    // de nummering kan veranderd zijn (gaten naar naaivolgorde): opnieuw laden zonder de geschiedenis te verliezen
+    const d = await this.bib.open(it);
+    this.ontwerp.herstel(d.momentopname());
+    this.ververs();
+    return true;
+  }
+  /** Haakje voor de versies (N8), gezet door de app. */
+  naBewaren: ((it: Item, d: Ontwerp) => Promise<void>) | null = null;
+
+  async bewaarMotief(): Promise<boolean> {
+    if (!this.bib || !this.motiefPad || !this.motiefBewaar) return false;
+    await this.motiefBewaar(this.ontwerp!);
+    this.gewijzigd = false;
+    return true;
+  }
+  motiefBewaar: ((d: Ontwerp) => Promise<void>) | null = null;
+
+  /** A4 */
+  async autosave() {
+    if (this.ontwerp && this.gewijzigd && this.bib && this.item && !this.motiefPad) await this.bib.bewaarReserve(this.ontwerp, this.item.name);
+  }
+
+  /** A6: de eerste keer sluiten met wijzigingen: waarschuwen en open laten. */
+  magSluiten(): boolean {
+    if (!this.gewijzigd || this.sluitWaarschuwing) return true;
+    this.sluitWaarschuwing = true;
+    this.melding = { soort: "waarschuwing", code: "nietBewaardSluiten" };
+    return false;
+  }
+
+  get bewerkbaar(): boolean {
+    return Boolean(this.ontwerp?.editable) && !this.achterkant;
+  }
+
+  // ------------------------------------------------------------------ ongedaan maken (C8)
+  /** Eén handeling = één stap. Een geweigerde bewerking laat geen stap achter en zegt waarom. */
+  doe(label: string, f: (d: Ontwerp) => void): boolean {
+    const d = this.ontwerp;
+    if (!d) return false;
+    if (!this.bewerkbaar) {
+      this.melding = { soort: "info", code: this.achterkant ? "achterkantAlleenKijken" : "alleenLezen" };
+      return false;
+    }
+    const voor = d.momentopname();
+    try {
+      f(d);
+    } catch (e) {
+      d.herstel(voor);
+      if (e instanceof OntwerpFout) this.melding = { soort: "fout", code: `fout.${e.code}`, waarden: e.waarden };
+      else this.melding = { soort: "fout", code: "fout.onbekend", waarden: { tekst: String((e as Error).message ?? e) } };
+      this.log(`geweigerd ${label}: ${(e as Error).message}`);
+      this.ververs();
+      return false;
+    }
+    const na = d.momentopname();
+    if (JSON.stringify(voor) === JSON.stringify(na)) return true;
+    this.undoStapel.push({ label, voor, na });
+    this.redoStapel = [];
+    this.undoLabel = label;
+    this.redoLabel = null;
+    this.gewijzigd = true;
+    this.log(`doe ${label}`);
+    this.ververs();
+    return true;
+  }
+  undo() {
+    const s = this.undoStapel.pop();
+    if (!s || !this.ontwerp) return;
+    this.spook = null;
+    this.ontwerp.herstel(s.voor);
+    this.redoStapel.push(s);
+    this.undoLabel = this.undoStapel[this.undoStapel.length - 1]?.label ?? null;
+    this.redoLabel = s.label;
+    this.gewijzigd = true;
+    this.schoonSelectie();
+    this.ververs();
+  }
+  redo() {
+    const s = this.redoStapel.pop();
+    if (!s || !this.ontwerp) return;
+    this.ontwerp.herstel(s.na);
+    this.undoStapel.push(s);
+    this.undoLabel = s.label;
+    this.redoLabel = this.redoStapel[this.redoStapel.length - 1]?.label ?? null;
+    this.gewijzigd = true;
+    this.schoonSelectie();
+    this.ververs();
+  }
+  /** Selectie zonder wat niet meer bestaat. */
+  schoonSelectie() {
+    const d = this.ontwerp;
+    if (!d) return;
+    const s = this.selectie;
+    this.selectie = {
+      gaten: s.gaten.filter((h) => d.holes.has(h)),
+      lijnen: s.lijnen.filter(([a, b]) => d.heeftLijn(a, b)),
+      omslagen: s.omslagen.filter((i) => i < d.wraps.length),
+      punten: s.punten.filter((x) => d.punten().has(x)),
+      kruising: s.kruising,
+    };
+  }
+
+  // ------------------------------------------------------------------ selecteren (C)
+  kiesNiets() {
+    this.selectie = leeg();
+  }
+  selecteerAlles() {
+    const d = this.ontwerp;
+    if (!d) return;
+    this.selectie = { gaten: [...d.holes.keys()], lijnen: d.lines.map((l) => [l[0], l[1]]), omslagen: d.wraps.map((_, i) => i), punten: [], kruising: null };
+  }
+  get heeftSelectie(): boolean {
+    const s = this.selectie;
+    return Boolean(s.gaten.length || s.lijnen.length || s.omslagen.length || s.punten.length);
+  }
+  /** C4 */
+  verwijderSelectie() {
+    const s = this.selectie;
+    const d = this.ontwerp;
+    if (!d) return;
+    const reden = d.verwijderbaar(s.gaten, s.lijnen, s.omslagen, s.punten);
+    if (reden) {
+      this.melding = { soort: "info", code: `fout.${reden}` };
+      return;
+    }
+    let r: ReturnType<Ontwerp["verwijderSelectie"]> | null = null;
+    if (this.doe("delete", (o) => (r = o.verwijderSelectie(s.gaten, s.lijnen, s.omslagen, s.punten)))) {
+      this.selectie = leeg();
+      if (r && (r as { locked: number }).locked) this.melding = { soort: "info", code: "vergrendeldBleef", waarden: { n: (r as { locked: number }).locked } };
+    }
+  }
+  /** C5 */
+  kopieer() {
+    const d = this.ontwerp;
+    if (!d) return;
+    const ids = d.groepVan(this.selectie.gaten, this.selectie.lijnen);
+    if (ids.length) this.klembord = d.kopieerGroep(ids);
+  }
+  plak() {
+    if (!this.klembord || !this.bewerkbaar) return;
+    this.spook = { modus: "copy", ids: [], clip: this.klembord, dx: 0, dy: 0, vrij: false };
+  }
+  /** C6: een kopie één rasterstap verder langs de rug. */
+  dupliceer() {
+    const d = this.ontwerp;
+    if (!d) return;
+    const ids = d.groepVan(this.selectie.gaten, this.selectie.lijnen);
+    if (!ids.length) return;
+    const clip = d.kopieerGroep(ids);
+    let nieuw: number[] = [];
+    if (this.doe("duplicate", (o) => (nieuw = o.plakGroep(clip, o.grid, 0).new))) this.selectie = { ...leeg(), gaten: nieuw };
+  }
+  /** C7: om het midden van de selectie. */
+  spiegel() {
+    const d = this.ontwerp;
+    if (!d) return;
+    const ids = d.groepVan(this.selectie.gaten, this.selectie.lijnen);
+    if (!ids.length) return;
+    const xs = ids.map((h) => d.holes.get(h)![0]);
+    const as = (Math.min(...xs) + Math.max(...xs)) / 2;
+    this.doe("mirror", (o) => o.spiegel(ids, as));
+  }
+  /** B10 */
+  startGroep(modus: "move" | "copy") {
+    const d = this.ontwerp;
+    if (!d || !this.bewerkbaar) return;
+    const ids = d.groepVan(this.selectie.gaten, this.selectie.lijnen);
+    if (!ids.length) return;
+    this.spook = { modus, ids, clip: modus === "copy" ? d.kopieerGroep(ids) : null, dx: 0, dy: 0, vrij: false };
+  }
+  /** Wat het spook nu zou doen (voorbeeld). */
+  spookVoorbeeld() {
+    const d = this.ontwerp;
+    const s = this.spook;
+    if (!d || !s) return null;
+    return s.clip ? d.voorbeeldPlakken(s.clip, s.dx, s.dy) : d.voorbeeldVerplaatsen(s.ids, s.dx, s.dy);
+  }
+  /** Enter of klik: neerzetten. Bij Kopiëren blijft het spook (stempelen); bij Verplaatsen niet. */
+  zetSpookNeer() {
+    const s = this.spook;
+    if (!s) return;
+    if (s.modus === "move") {
+      if (this.doe("move", (o) => o.verplaatsGroep(s.ids, s.dx, s.dy))) this.spook = null;
+    } else if (s.clip) {
+      this.doe("copy", (o) => o.plakGroep(s.clip!, s.dx, s.dy));
+    }
+  }
+  /** C9 */
+  esc() {
+    if (this.hoekVraag) this.hoekVraag = null;
+    else if (this.spook) this.spook = null;
+    else if (this.lijnStart !== null || this.randStart) {
+      this.lijnStart = null;
+      this.randStart = null;
+    } else this.kiesNiets();
+  }
+
+  // ------------------------------------------------------------------ het lijngereedschap (B2, B3, D1)
+  lijnKlik(x: number, y: number, tol: number, shift: boolean, px = 0, py = 0) {
+    const d = this.ontwerp;
+    if (!d) return;
+    const start = this.lijnStart;
+    const s = d.snap(x, y, tol, shift && start !== null ? d.holes.get(start)! : null, start);
+    if (start === null) {
+      if (this.randStart) {
+        // vanaf de rand: het gat dat nu geklikt wordt krijgt de omslag
+        // StabApp: zonder gat blijft de randklik staan, met een melding
+        if (s.kind !== "hole") {
+          this.melding = { soort: "info", code: "omslagHeeftGat" };
+          return;
+        }
+        const rs = this.randStart;
+        this.doe("wrap", (o) => {
+          const [k, pt] = o.omslagVanRand(s.hole!, { x: rs.x, y: rs.y, kind: rs.kind as "head" }, tol);
+          o.voegOmslagToe(s.hole!, k, pt);
+        });
+        this.randStart = null;
+        return;
+      }
+      if (s.kind === "hole") this.lijnStart = s.hole!;
+      else if (s.kind === "grid") {
+        let id = 0;
+        if (this.doe("hole", (o) => (id = o.voegGatToe(s.x, s.y)))) this.lijnStart = id;
+      } else this.randStart = { x: s.x, y: s.y, kind: s.kind === "corner" ? "spine" : s.kind };
+      return;
+    }
+    if (s.kind === "hole" && s.hole === start) return; // StabApp: hetzelfde gat nog eens doet niets
+    if (s.kind === "corner") {
+      this.hoekVraag = { start, snap: s, px, py };
+      return;
+    }
+    this.maakLijnAf(start, s, null);
+  }
+  maakLijnAf(start: number, s: import("../../kern/ontwerp").Snap, hoek: "head" | "tail" | "spine" | null) {
+    let r: ReturnType<Ontwerp["maakLijnAf"]> | null = null;
+    const ok = this.doe(s.kind === "hole" || s.kind === "grid" ? "line" : "wrap", (o) => {
+      r = o.maakLijnAf(start, s, hoek);
+      // E1: een nieuwe draad weeft om en om
+      if (r[0] === "line") o.autoWeef(lineKey(r[1][0], r[1][1]));
+      if (r[0] === "hole+line") o.autoWeef(lineKey(r[2][0], r[2][1]));
+    });
+    this.hoekVraag = null;
+    if (!ok) {
+      this.lijnStart = null; // "die lijn bestaat": de ketting stopt
+      return;
+    }
+    const res = r as unknown as ReturnType<Ontwerp["maakLijnAf"]>;
+    if (res[0] === "line") this.lijnStart = res[1][1];
+    else if (res[0] === "hole+line") this.lijnStart = res[1];
+    else this.lijnStart = null; // StabApp: na een omslag stopt het gereedschap
+    this.naRandControle();
+  }
+  /** D2: gaten op een rand met één lijn: een melding met Fix. */
+  naRandControle() {
+    const d = this.ontwerp;
+    if (!d) return;
+    const r = d.randGaten();
+    if (r.length)
+      this.melding = {
+        soort: "waarschuwing",
+        code: "randGaten",
+        waarden: { n: r.length },
+        actie: { code: "fix", doe: () => this.doe("fix", (o) => r.forEach(([h, e, a]) => o.randGatNaarOmslag(h, e, a))) },
+      };
+  }
+
+  // ------------------------------------------------------------------ controles (G2, K2: één motor)
+  analyse(): Analyse {
+    void this.rev;
+    const d = this.ontwerp;
+    const leegA: Analyse = { naaibaar: false, problemen: [], waarschuwingen: [], rapport: "", nummers: new Map(), reeks: "", steps: [], rood: new Set(), oker: new Set(), draadCm: null, motiefRegels: null };
+    if (!d) return leegA;
+    if (this.motiefPad) {
+      const mf = this.motiefBestand?.(d);
+      if (mf) {
+        const c = validate(mf);
+        return { ...leegA, motiefRegels: [...c.problems, ...c.notes], rapport: c.info.report ?? "" };
+      }
+    }
+    const naaibaar = d.editable ? d.naaibaar() : true;
+    const p = d.naarPatroon() as Patroon;
+    const uit = { ...leegA, naaibaar };
+    if (!d.editable || naaibaar) {
+      try {
+        const inst = expand(p);
+        const steps = write(inst);
+        uit.steps = steps;
+        uit.problemen = checkSequence(inst, steps);
+        const g = checkGeometry(inst, 5, 5, steps);
+        uit.waarschuwingen = g.warnings;
+        uit.rapport = report(inst, steps, g, uit.problemen);
+        uit.reeks = formatText(inst, steps, true, taal.huidig); // de reeks in de taal van de interface
+        uit.draadCm = calc(inst, steps).cut_cm;
+        // de nummers van de schrijver: volgorde van eerste gebruik
+        let n = 0;
+        for (const h of walk(inst)) if (!uit.nummers.has(h)) uit.nummers.set(h, ++n);
+      } catch (e) {
+        uit.problemen = [String((e as Error).message)];
+      }
+    } else {
+      // niet naaibaar: wat ontbreekt
+      if (d.knot === null) uit.problemen.push("no knot hole yet (Knot tool, K)");
+      if (!d.tie) uit.problemen.push("no tie line yet (Tie tool, T)");
+      const los = [...d.holes.keys()].filter((h) => !d.bereikbaar().has(h));
+      if (d.knot !== null && los.length) uit.problemen.push(`holes not reachable from the knot: [${los.join(", ")}]`);
+    }
+    for (const t of uit.problemen) for (const h of genoemdeGaten(t)) uit.rood.add(h);
+    for (const t of uit.waarschuwingen) for (const h of genoemdeGaten(t)) if (!uit.rood.has(h)) uit.oker.add(h);
+    return uit;
+  }
+  /** Motiefmodus: het motiefbestand zoals het bewaard zou worden. */
+  motiefBestand: ((d: Ontwerp) => Record<string, unknown>) | null = null;
+  /** Bibliotheek → Studio: het venster Nieuw… openen. */
+  vraagNieuw = $state(false);
+
+  /** G2: een controleregel aanklikken selecteert wat hij noemt. */
+  selecteerUitTekst(t: string) {
+    const d = this.ontwerp;
+    if (!d) return;
+    this.selectie = { ...leeg(), gaten: genoemdeGaten(t).filter((h) => d.holes.has(h)) };
+  }
+}
+
+export type { P };

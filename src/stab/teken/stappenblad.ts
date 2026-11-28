@@ -1902,3 +1902,40 @@ function maakStappenbladIn(inst: Instance, steps: Step[], thread: Draad, ncols: 
     },
   };
 }
+
+/** G6: één vakje van het stappenblad als SVG (het voorbeeld van één stap in de Studio). nr = het label ("5", "5a"). */
+export function maakVakje(inst: Instance, steps: Step[], nr: string, ncols: 2 | 3 = 2): { svg: string; label: string; onderschrift: string } | null {
+  draadCaches = new WeakMap();
+  try {
+    const g = new Geom(inst, ncols);
+    const H = holesF(inst);
+    const frames = framesOf(inst, steps, g, H);
+    const f = frames.find(([l]) => l === nr);
+    if (!f) return null;
+    const width = g.PW - 7 * mm;
+    const lines = Math.max(...frames.map(([, , r]) => wrapRuns(r, width).length));
+    const CAP = g.CAP + Math.max(0, lines - 2) * g.lay.cf1 * 1.12;
+    const PH = g.PH - g.CAP + CAP;
+    const p = new Pagina(g.PW / mm, PH / mm);
+    const c = new Doek(p);
+    frame(c, g, 0, 0, PH, CAP, f[1], f[0], f[2]);
+    return { svg: p.svg(), label: f[0], onderschrift: f[2].map(([s]) => s).join(" ") };
+  } finally {
+    draadCaches = null;
+  }
+}
+
+/** G6: in welke stap (label) een punt of een draad gemaakt wordt. */
+export function stapVan(steps: Step[], soort: "punt" | "draad", sleutel: (string | number)[]): string | null {
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i]!;
+    if (soort === "punt") {
+      if (st.wrap_data.some((w) => (w.kind === "angled" || w.kind === "bridge") && Math.abs(Number(w.point) - Number(sleutel[0])) < 0.05)) return String(i + 1);
+    } else if (sleutel[0] === "line" && st.segment) {
+      const [a, b] = [Math.min(st.segment[0], st.segment[1]), Math.max(st.segment[0], st.segment[1])];
+      if (a === sleutel[1] && b === sleutel[2]) return String(i + 1);
+    } else if (sleutel[0] === "wrap" && st.wrap_data.some((w) => w.kind === "angled" && st.hole === sleutel[1] && Math.abs(Number(w.point) - Number(sleutel[2])) < 0.05)) return String(i + 1);
+    else if (sleutel[0] === "swrap" && st.hole === sleutel[1] && st.wrap_data.some((w) => w.kind === "spine")) return String(i + 1);
+  }
+  return null;
+}

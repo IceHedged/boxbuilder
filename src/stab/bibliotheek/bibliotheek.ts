@@ -1,0 +1,420 @@
+// Plan 0.7, S4/S5: de Bibliotheek (port van stabapp/app/library.py) zonder scherm.
+// Indeling zoals StabApp (K9): <root>/<naam>/<naam>_pattern.json, <naam>_pattern.autosave.json (reservekopie, A4),
+// <naam>.versies/ (N8) en exports/. Het bestandssysteem zit achter `Bestanden` (Tauri in de app, geheugen in tests
+// en in de browser).
+import { kloonJson } from "../kern/json";
+import { expand, isInstance, leesPatroon, sizesOf, type Patroon } from "../kern/patroon";
+import { bewaarTekst } from "../kern/project";
+import { Ontwerp, slugify } from "../kern/ontwerp";
+import { validate } from "../kern/motief";
+
+export interface Bestanden {
+  /** Namen van de submappen van een map (leeg als de map niet bestaat). */
+  mappen(map: string): Promise<string[]>;
+  /** Namen van de bestanden in een map. */
+  bestandenIn(map: string): Promise<string[]>;
+  bestaat(pad: string): Promise<boolean>;
+  lees(pad: string): Promise<string>;
+  schrijf(pad: string, tekst: string): Promise<void>;
+  schrijfBinair(pad: string, data: Uint8Array): Promise<void>;
+  leesBinair(pad: string): Promise<Uint8Array>;
+  maakMap(map: string): Promise<void>;
+  hernoem(van: string, naar: string): Promise<void>;
+  /** Naar de prullenbak (in de app); in het geheugen: weg. */
+  weg(pad: string): Promise<void>;
+  /** Laatst gewijzigd, ms. */
+  gewijzigd(pad: string): Promise<number>;
+  /** Een map tonen in Verkenner (alleen in de app). */
+  toon?(pad: string): Promise<void>;
+}
+
+export const STATUSSEN = ["draft", "delivered", "sewn"];
+export const sep = "/";
+const pad = (...d: string[]) => d.join(sep);
+
+export interface Item {
+  name: string;
+  title: string;
+  spine: number;
+  holes: number;
+  status: string;
+  designer: string;
+  modified: number;
+  folder: string;
+  path: string;
+  thumbnail: string;
+  exports: string;
+  editable: boolean;
+}
+
+export type Sortering = "modified" | "title" | "status" | "spine" | "holes";
+
+export class Bibliotheek {
+  constructor(
+    public fs: Bestanden,
+    public root: string,
+  ) {}
+
+  map(naam: string) {
+    return pad(this.root, naam);
+  }
+  bestand(naam: string) {
+    return pad(this.root, naam, `${naam}_pattern.json`);
+  }
+  reservePad(naam: string) {
+    return pad(this.root, naam, `${naam}_pattern.autosave.json`);
+  }
+
+  async item(naam: string): Promise<Item | null> {
+    const p = this.bestand(naam);
+    if (!(await this.fs.bestaat(p))) return null;
+    const r = leesPatroon(await this.fs.lees(p));
+    if (!r.ok) return null;
+    const pt = r.patroon;
+    let holes: number;
+    try {
+      holes = isInstance(pt) ? Object.keys(pt.holes as object).length : Object.keys(expand(pt).holes).length;
+    } catch {
+      return null;
+    }
+    const spine = (pt.spine as number) ?? sizesOf(pt)[0]!;
+    return {
+      name: naam,
+      title: (pt.title as string) ?? naam,
+      spine: Number(spine),
+      holes,
+      status: (pt.status as string) ?? "draft",
+      designer: (pt.designer as string) ?? "",
+      modified: await this.fs.gewijzigd(p),
+      folder: this.map(naam),
+      path: p,
+      thumbnail: pad(this.map(naam), "thumbnail.svg"),
+      exports: pad(this.map(naam), "exports"),
+      editable: isInstance(pt),
+    };
+  }
+
+  /** J1: zoeken en sorteren (standaard laatst gewijzigd). */
+  async items(zoek = "", sort: Sortering = "modified"): Promise<Item[]> {
+    const out: Item[] = [];
+    for (const naam of (await this.fs.mappen(this.root)).sort()) {
+      const it = await this.item(naam);
+      if (it && (!zoek || `${it.title} ${it.name} ${it.status} ${it.designer}`.toLowerCase().includes(zoek.toLowerCase()))) out.push(it);
+    }
+    const sleutel: Record<Sortering, (a: Item, b: Item) => number> = {
+      modified: (a, b) => b.modified - a.modified,
+      title: (a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()),
+      status: (a, b) => (STATUSSEN.indexOf(a.status) + 10) % 10 - (STATUSSEN.indexOf(b.status) + 10) % 10 || a.title.localeCompare(b.title),
+      spine: (a, b) => a.spine - b.spine || a.title.localeCompare(b.title),
+      holes: (a, b) => b.holes - a.holes || a.title.localeCompare(b.title),
+    };
+    return out.sort(sleutel[sort]);
+  }
+
+  async uniekeNaam(basis: string): Promise<string> {
+    const b = slugify(basis);
+    let naam = b;
+    let n = 2;
+    while (await this.fs.bestaat(this.map(naam))) naam = `${b}-${n++}`;
+    return naam;
+  }
+
+  /** A3: het ontwerp in zijn map (nieuw: de map wordt gemaakt). */
+  async bewaar(d: Ontwerp, naam?: string): Promise<Item> {
+    naam ??= d.name;
+    await this.fs.maakMap(pad(this.map(naam), "exports"));
+    const p = d.bewaarPatroon();
+    p.name = naam;
+    d.pattern.name = naam;
+    await this.fs.schrijf(this.bestand(naam), bewaarTekst(p));
+    return (await this.item(naam))!;
+  }
+
+  async nieuw(d: Ontwerp): Promise<Item> {
+    return this.bewaar(d, await this.uniekeNaam(d.title));
+  }
+
+  async open(it: Item | string): Promise<Ontwerp> {
+    const p = typeof it === "string" ? this.bestand(it) : it.path;
+    const r = leesPatroon(await this.fs.lees(p));
+    if (!r.ok) throw new Error(r.fouten.join("; "));
+    return Ontwerp.vanPatroon(r.patroon);
+  }
+
+  async dupliceer(it: Item, titel?: string): Promise<Item> {
+    const d = await this.open(it);
+    d.pattern.title = titel ?? `${it.title} copy`;
+    d.pattern.status = "draft";
+    return this.nieuw(d);
+  }
+
+  /** Nieuwe titel en een passende naam (map, bestand, patroonnaam). */
+  async hernoem(it: Item, titel: string): Promise<Item> {
+    const nieuw = slugify(titel) !== it.name ? await this.uniekeNaam(titel) : it.name;
+    const d = await this.open(it);
+    d.pattern.title = titel;
+    if (nieuw !== it.name) {
+      await this.fs.hernoem(it.folder, this.map(nieuw));
+      for (const oud of [`${it.name}_pattern.json`, `${it.name}_pattern.autosave.json`]) {
+        const p = pad(this.map(nieuw), oud);
+        if (await this.fs.bestaat(p)) await this.fs.weg(p);
+      }
+      const versies = pad(this.map(nieuw), `${it.name}.versies`);
+      if (await this.fs.bestaat(versies)) await this.fs.hernoem(versies, pad(this.map(nieuw), `${nieuw}.versies`));
+    }
+    return this.bewaar(d, nieuw);
+  }
+
+  async verwijder(it: Item) {
+    await this.fs.weg(it.folder);
+  }
+
+  /** J1: een patroonbestand importeren (JSON-tekst). */
+  async importeer(tekst: string): Promise<Item> {
+    const r = leesPatroon(tekst);
+    if (!r.ok) throw new Error(r.fouten.join("; "));
+    const d = Ontwerp.vanPatroon(r.patroon as Patroon);
+    return this.bewaar(d, await this.uniekeNaam((r.patroon.title as string) || r.patroon.name));
+  }
+
+  /** A4: reservekopie (niet het bestand zelf). */
+  async bewaarReserve(d: Ontwerp, naam: string) {
+    await this.fs.maakMap(this.map(naam));
+    await this.fs.schrijf(this.reservePad(naam), bewaarTekst(d.naarPatroon()));
+  }
+  /** A5: een reservekopie die nieuwer is dan het bestand. */
+  async nieuwereReserve(it: Item): Promise<string | null> {
+    const r = this.reservePad(it.name);
+    if (!(await this.fs.bestaat(r))) return null;
+    return (await this.fs.gewijzigd(r)) > it.modified ? r : null;
+  }
+  async wisReserve(naam: string) {
+    const r = this.reservePad(naam);
+    if (await this.fs.bestaat(r)) await this.fs.weg(r);
+  }
+}
+
+/** Een bestandssysteem in het geheugen (tests; in de browser met localStorage eronder). */
+export class GeheugenBestanden implements Bestanden {
+  bestanden = new Map<string, { tekst?: string; data?: Uint8Array; t: number }>();
+  mapSet = new Set<string>();
+  private klok = 1;
+  constructor(private bewaar?: (b: GeheugenBestanden) => void) {}
+  private tik() {
+    return Date.now() * 1000 + this.klok++;
+  }
+  private ouders(p: string) {
+    const d = p.split(sep);
+    for (let i = 1; i < d.length; i++) this.mapSet.add(d.slice(0, i).join(sep));
+  }
+  async mappen(map: string) {
+    const pre = map + sep;
+    const s = new Set<string>();
+    for (const m of this.mapSet) if (m.startsWith(pre) && !m.slice(pre.length).includes(sep)) s.add(m.slice(pre.length));
+    return [...s];
+  }
+  async bestandenIn(map: string) {
+    const pre = map + sep;
+    return [...this.bestanden.keys()].filter((k) => k.startsWith(pre) && !k.slice(pre.length).includes(sep)).map((k) => k.slice(pre.length));
+  }
+  async bestaat(p: string) {
+    return this.bestanden.has(p) || this.mapSet.has(p);
+  }
+  async lees(p: string) {
+    const b = this.bestanden.get(p);
+    if (!b) throw new Error(`niet gevonden: ${p}`);
+    return b.tekst ?? new TextDecoder().decode(b.data);
+  }
+  async leesBinair(p: string) {
+    const b = this.bestanden.get(p);
+    if (!b) throw new Error(`niet gevonden: ${p}`);
+    return b.data ?? new TextEncoder().encode(b.tekst);
+  }
+  async schrijf(p: string, tekst: string) {
+    this.ouders(p);
+    this.bestanden.set(p, { tekst, t: this.tik() });
+    this.bewaar?.(this);
+  }
+  async schrijfBinair(p: string, data: Uint8Array) {
+    this.ouders(p);
+    this.bestanden.set(p, { data, t: this.tik() });
+    this.bewaar?.(this);
+  }
+  async maakMap(m: string) {
+    this.ouders(m + sep + "x");
+    this.bewaar?.(this);
+  }
+  async hernoem(van: string, naar: string) {
+    for (const [k, v] of [...this.bestanden]) if (k === van || k.startsWith(van + sep)) (this.bestanden.delete(k), this.bestanden.set(naar + k.slice(van.length), v));
+    for (const m of [...this.mapSet]) if (m === van || m.startsWith(van + sep)) (this.mapSet.delete(m), this.mapSet.add(naar + m.slice(van.length)));
+    this.ouders(naar + sep + "x");
+    this.bewaar?.(this);
+  }
+  async weg(p: string) {
+    for (const k of [...this.bestanden.keys()]) if (k === p || k.startsWith(p + sep)) this.bestanden.delete(k);
+    for (const m of [...this.mapSet]) if (m === p || m.startsWith(p + sep)) this.mapSet.delete(m);
+    this.bewaar?.(this);
+  }
+  async gewijzigd(p: string) {
+    return this.bestanden.get(p)?.t ?? 0;
+  }
+  /** Voor localStorage: alles als JSON (tekstbestanden; binaire als base64). */
+  naarJson(): string {
+    return JSON.stringify({
+      m: [...this.mapSet],
+      b: [...this.bestanden].map(([k, v]) => [k, v.tekst ?? null, v.data ? btoa(String.fromCharCode(...v.data)) : null, v.t]),
+    });
+  }
+  static vanJson(s: string, bewaar?: (b: GeheugenBestanden) => void): GeheugenBestanden {
+    const g = new GeheugenBestanden(bewaar);
+    const d = JSON.parse(s) as { m: string[]; b: [string, string | null, string | null, number][] };
+    for (const m of d.m) g.mapSet.add(m);
+    for (const [k, t, b, tijd] of d.b) g.bestanden.set(k, { tekst: t ?? undefined, data: b ? Uint8Array.from(atob(b), (c) => c.charCodeAt(0)) : undefined, t: tijd });
+    return g;
+  }
+}
+
+export { kloonJson };
+
+// ---------------------------------------------------------------- motieven (J2)
+
+export const MOTIEF_ACHTER = "_motif.json";
+export const KENMERKEN = ["angled", "twist", "weave", "rails", "shared", "edge", "bridge"];
+export const ROLLEN = ["main", "between", "end", "figure"];
+export const MOTIEF_STATUSSEN = ["draft", "approved", "sewn"];
+
+export interface Motief {
+  pad: string;
+  stam: string;
+  data: Record<string, unknown> | null;
+  fout: string | null;
+  geldig: boolean | null;
+  problemen: string[];
+  tags: string[];
+  kenmerken: string[];
+  rol: string | null;
+  status: string | null;
+  beoordeling: number | null;
+  titel: string;
+}
+
+export class Motieven {
+  constructor(
+    public fs: Bestanden,
+    public map: string,
+  ) {}
+
+  private async lees(naam: string): Promise<Motief> {
+    const pad = `${this.map}${sep}${naam}`;
+    const stam = naam.slice(0, -MOTIEF_ACHTER.length);
+    try {
+      const data = JSON.parse(await this.fs.lees(pad)) as Record<string, unknown>;
+      const c = validate(data);
+      const gen = (data.generator ?? {}) as Record<string, unknown>;
+      return {
+        pad,
+        stam,
+        data,
+        fout: null,
+        geldig: c.problems.length === 0,
+        problemen: c.problems,
+        tags: (gen.tags as string[]) ?? [],
+        kenmerken: (gen.features as string[]) ?? c.info.features ?? [],
+        rol: (gen.role as string) ?? null,
+        status: (data.status as string) ?? null,
+        beoordeling: (data.rating as number) ?? null,
+        titel: (data.title as string) ?? stam,
+      };
+    } catch (e) {
+      return { pad, stam, data: null, fout: String((e as Error).message), geldig: null, problemen: [], tags: [], kenmerken: [], rol: null, status: null, beoordeling: null, titel: stam };
+    }
+  }
+
+  async alle(): Promise<Motief[]> {
+    const namen = (await this.fs.bestandenIn(this.map)).filter((n) => n.endsWith(MOTIEF_ACHTER)).sort();
+    return Promise.all(namen.map((n) => this.lees(n)));
+  }
+
+  /** J2: de filters; undefined = geen filter. */
+  static past(m: Motief, f: { tag?: string; kenmerk?: string; rol?: string; status?: string; alleenGeldig?: boolean }): boolean {
+    return (
+      (!f.tag || m.tags.includes(f.tag)) &&
+      (!f.kenmerk || m.kenmerken.includes(f.kenmerk)) &&
+      (!f.rol || m.rol === f.rol) &&
+      (!f.status || m.status === f.status) &&
+      (!f.alleenGeldig || m.geldig === true)
+    );
+  }
+
+  /** B10: alleen `rating` (1–5) wordt geschreven. */
+  async beoordeel(m: Motief, n: number) {
+    if (!Number.isInteger(n) || n < 1 || n > 5) throw new Error("rating must be a whole number from 1 to 5");
+    if (!m.data) throw new Error(m.fout ?? "unreadable");
+    await this.fs.schrijf(m.pad, bewaarTekst({ ...m.data, rating: n }));
+  }
+
+  /** J2: kopie `<naam>-copy[-n]_motif.json` als concept; de rest ongewijzigd. */
+  async dupliceerAlsConcept(m: Motief): Promise<string> {
+    if (!m.data) throw new Error(m.fout ?? "unreadable");
+    let stam = "";
+    for (let n = 1; n <= 99; n++) {
+      stam = n === 1 ? `${m.stam}-copy` : `${m.stam}-copy-${n}`;
+      if (!(await this.fs.bestaat(`${this.map}${sep}${stam}${MOTIEF_ACHTER}`))) break;
+    }
+    const pad = `${this.map}${sep}${stam}${MOTIEF_ACHTER}`;
+    await this.fs.schrijf(pad, bewaarTekst({ ...m.data, name: stam, status: "draft", title: `${(m.data.title as string) || m.stam} (copy)` }));
+    return pad;
+  }
+
+  /** J2: motiefbestanden ongewijzigd in de map; een bestaande naam wordt geweigerd, nooit overschreven. */
+  async importeer(bestanden: { naam: string; tekst: string }[]): Promise<{ gedaan: string[]; geweigerd: [string, string][] }> {
+    const gedaan: string[] = [];
+    const geweigerd: [string, string][] = [];
+    for (const b of bestanden) {
+      const doel = `${this.map}${sep}${b.naam}`;
+      if (!b.naam.endsWith(MOTIEF_ACHTER)) geweigerd.push([b.naam, "name"]);
+      else if (await this.fs.bestaat(doel)) geweigerd.push([b.naam, "exists"]);
+      else {
+        await this.fs.schrijf(doel, b.tekst);
+        gedaan.push(doel);
+      }
+    }
+    return { gedaan, geweigerd };
+  }
+
+  /** J3: een geknipt motief bewaren als concept; weigert een bestaande naam. */
+  async bewaarGeknipt(mf: Record<string, unknown>): Promise<string> {
+    const pad = `${this.map}${sep}${mf.name as string}${MOTIEF_ACHTER}`;
+    if (await this.fs.bestaat(pad)) throw new Error(`a motif file named ${mf.name}${MOTIEF_ACHTER} is already in the library`);
+    await this.fs.schrijf(pad, bewaarTekst(mf));
+    return pad;
+  }
+}
+
+// ---------------------------------------------------------------- K9: de mappen van StabApp overnemen
+/** Bij de eerste start: StabApp\Library (elk ontwerp) en StabApp\Motifs (elk motief) kopiëren naar Bound.
+ * Het origineel blijft staan; wat al bestaat wordt niet overschreven. Geeft [patronen, motieven]. */
+export async function neemOver(fs: Bestanden, stabapp: string, patronen: string, motieven: string): Promise<[number, number]> {
+  let np = 0;
+  let nm = 0;
+  const lib = `${stabapp}${sep}Library`;
+  for (const naam of await fs.mappen(lib)) {
+    const bron = `${lib}${sep}${naam}${sep}${naam}_pattern.json`;
+    const doel = `${patronen}${sep}${naam}${sep}${naam}_pattern.json`;
+    if ((await fs.bestaat(bron)) && !(await fs.bestaat(doel))) {
+      await fs.maakMap(`${patronen}${sep}${naam}${sep}exports`);
+      await fs.schrijf(doel, await fs.lees(bron));
+      np++;
+    }
+  }
+  const mot = `${stabapp}${sep}Motifs`;
+  for (const naam of await fs.bestandenIn(mot)) {
+    if (!naam.endsWith(MOTIEF_ACHTER)) continue;
+    const doel = `${motieven}${sep}${naam}`;
+    if (!(await fs.bestaat(doel))) {
+      await fs.schrijf(doel, await fs.lees(`${mot}${sep}${naam}`));
+      nm++;
+    }
+  }
+  return [np, nm];
+}

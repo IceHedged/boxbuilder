@@ -1,0 +1,383 @@
+<script lang="ts">
+  import { regel } from "../studio/regeltaal";
+  // Plan 0.7, S6 (lijst J4, J5, H6): Export. Patroon laden (Bibliotheek, slepen of Ctrl+O, ook uit een template-PDF),
+  // feiten, controles (F5), draad met opbouw; maten, taal, genaaide dikte, verborgen knoop; bestanden; draadmarges;
+  // map kiezen; voorbeeld; voortgang en Annuleren; Export (Ctrl+E), map openen (Ctrl+Shift+O).
+  import { t } from "../../../i18n/taal.svelte";
+  import { vul, type Sleutel } from "../../../i18n";
+  import { leesPatroon, sizesOf, type Patroon } from "../../kern/patroon";
+  import { breakdown, PARAMS, type Marges } from "../../kern/draad";
+  import { leesBijlage } from "../../pdf/bijlage";
+  import { maakStabPdf } from "../../pdf/pdf";
+  import { bereid, exporteer, planTaken, standaardOpties, type Opties, type Uitkomst } from "../../export/export";
+  import { maakTemplate } from "../../teken/template";
+  import { maakHandleiding } from "../../teken/handleiding";
+  import { maakStappenblad } from "../../teken/stappenblad";
+  import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
+  import { inTauri } from "../../bibliotheek/tauri-bestanden";
+  import type { Snippet } from "svelte";
+
+  let {
+    bib,
+    item,
+    tekst = null,
+    actief = true,
+    extra,
+  }: { bib: Bibliotheek; item: Item | null; tekst?: string | null; actief?: boolean; extra?: Snippet<[{ patroon: Patroon; opties: Opties; map: string }]> } = $props();
+
+  let patroon = $state.raw<Patroon | null>(null);
+  let bronNaam = $state("");
+  let fout = $state<string | null>(null);
+  const OPT = "bound.stab.export";
+  const MARGES = "bound.stab.marges";
+  let opties = $state<Opties>(standaardOpties([]));
+  let marges = $state<{ SLACK: string; START_TAIL: string; END_TAIL: string }>({ SLACK: "", START_TAIL: "", END_TAIL: "" });
+  let blok = $state("");
+  let map = $state("");
+  let bezig = $state<{ gedaan: number; totaal: number; label: string } | null>(null);
+  let stop = false;
+  let uitkomst = $state.raw<Uitkomst | null>(null);
+  let downloads = $state<{ naam: string; url: string }[]>([]);
+  let voorbeeldSoort = $state<"template" | "guide" | "steps">("template");
+  let toonVoorbeeld = $state(false);
+  let rev = $state(0);
+
+  // instellingen onthouden
+  try {
+    const o = JSON.parse(globalThis.localStorage?.getItem(OPT) ?? "null");
+    // svelte-ignore state_referenced_locally
+    if (o) opties = { ...opties, ...o, sizes: [] };
+    const m = JSON.parse(globalThis.localStorage?.getItem(MARGES) ?? "null");
+    if (m) marges = m;
+  } catch {
+    /* geen */
+  }
+  $effect(() => {
+    globalThis.localStorage?.setItem(OPT, JSON.stringify({ ...opties, sizes: [], marges: {}, block: null }));
+    globalThis.localStorage?.setItem(MARGES, JSON.stringify(marges));
+  });
+
+  // een patroon uit de Bibliotheek (Studio: "Controleren en exporteren", Bibliotheek: "Naar Export")
+  $effect(() => {
+    if (item) void laadItem(item);
+  });
+  $effect(() => {
+    if (tekst) laadTekst(tekst, "pattern.json");
+  });
+  async function laadItem(it: Item) {
+    laadTekst(await bib.fs.lees(it.path), it.name);
+    map = it.exports;
+  }
+  function laadTekst(s: string, naam: string) {
+    const r = leesPatroon(s);
+    if (!r.ok) {
+      fout = vul(t("stab.e.geenPatroon"), { naam });
+      return;
+    }
+    fout = null;
+    patroon = r.patroon;
+    bronNaam = naam;
+    opties = { ...opties, sizes: sizesOf(r.patroon) };
+    uitkomst = null;
+    if (!map) map = `${bib.root.replace(/Patronen$/, "Export")}/${r.patroon.name}`;
+    rev++;
+  }
+  /** J4/J5: een bestand laden: patroon (.json) of template-PDF (patroon als bijlage). */
+  async function laadBestand(naam: string, data: Uint8Array) {
+    if (naam.toLowerCase().endsWith(".pdf")) {
+      const s = leesBijlage(data);
+      if (!s) fout = vul(t("stab.e.geenBijlage"), { naam });
+      else laadTekst(s, naam);
+    } else laadTekst(new TextDecoder().decode(data), naam);
+  }
+  async function kies() {
+    if (inTauri()) {
+      const { open } = await import("@tauri-apps/plugin-dialog");
+      const { readFile } = await import("@tauri-apps/plugin-fs");
+      const p = await open({ multiple: false, filters: [{ name: "Pattern / template", extensions: ["json", "pdf"] }] });
+      if (typeof p === "string") await laadBestand(p.split(/[\\/]/).pop()!, await readFile(p));
+      return;
+    }
+    const inv = document.createElement("input");
+    inv.type = "file";
+    inv.accept = ".json,.pdf";
+    inv.onchange = async () => {
+      const f = inv.files?.[0];
+      if (f) await laadBestand(f.name, new Uint8Array(await f.arrayBuffer()));
+    };
+    inv.click();
+  }
+  async function sleep(e: DragEvent) {
+    e.preventDefault();
+    const f = e.dataTransfer?.files?.[0];
+    if (f) await laadBestand(f.name, new Uint8Array(await f.arrayBuffer()));
+  }
+
+  const margeWaarden = $derived.by((): Marges => {
+    const n = (s: string) => (s.trim() === "" ? undefined : Number(s.replace(",", ".")));
+    return { SLACK: n(marges.SLACK) !== undefined ? n(marges.SLACK)! / 100 : undefined, START_TAIL: n(marges.START_TAIL), END_TAIL: n(marges.END_TAIL) };
+  });
+  const echteOpties = $derived<Opties>({ ...opties, lang: opties.lang, block: blok.trim() ? Number(blok.replace(",", ".")) : null, marges: margeWaarden });
+  /** De ene berekening per maat (feiten, controles, draad). */
+  const perMaat = $derived.by(() => {
+    void rev;
+    if (!patroon) return [];
+    return sizesOf(patroon).map((s) => {
+      try {
+        return { s, v: bereid(patroon!, s, echteOpties) };
+      } catch (e) {
+        return { s, v: null, fout: String((e as Error).message) };
+      }
+    });
+  });
+  const taken = $derived(patroon ? planTaken(patroon.name, sizesOf(patroon), echteOpties) : []);
+
+  async function png(svg: string, b: number, h: number): Promise<Uint8Array> {
+    const img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = b;
+    c.height = h;
+    c.getContext("2d")!.drawImage(img, 0, 0);
+    const blob = await new Promise<Blob>((ok) => c.toBlob((x) => ok(x!), "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  async function kiesMap() {
+    if (!inTauri()) return;
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const p = await open({ directory: true, defaultPath: map || undefined });
+    if (typeof p === "string") map = p.replaceAll("\\", "/");
+  }
+
+  export async function exporteerNu() {
+    if (!patroon || bezig) return;
+    stop = false;
+    downloads.forEach((d) => URL.revokeObjectURL(d.url));
+    downloads = [];
+    const opgeslagen: { naam: string; data: Uint8Array | string }[] = [];
+    const schrijf = {
+      tekst: async (n: string, s: string) => {
+        await bib.fs.schrijf(`${map}/${n}`, s);
+        opgeslagen.push({ naam: n, data: s });
+      },
+      binair: async (n: string, d: Uint8Array) => {
+        await bib.fs.schrijfBinair(`${map}/${n}`, d);
+        opgeslagen.push({ naam: n, data: d });
+      },
+    };
+    uitkomst = await exporteer(
+      patroon,
+      echteOpties,
+      schrijf,
+      { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png },
+      (g, n, taak) => (bezig = taak ? { gedaan: g, totaal: n, label: taak.bestand } : null),
+      () => stop,
+    );
+    bezig = null;
+    if (!inTauri())
+      downloads = opgeslagen.map((o) => ({
+        naam: o.naam,
+        url: URL.createObjectURL(new Blob([typeof o.data === "string" ? o.data : new Uint8Array(o.data)], { type: o.naam.endsWith(".pdf") ? "application/pdf" : "application/octet-stream" })),
+      }));
+  }
+
+  const voorbeeld = $derived.by(() => {
+    void rev;
+    if (!toonVoorbeeld || !perMaat[0]?.v) return [];
+    const v = perMaat.find((p) => opties.sizes.includes(p.s))?.v ?? perMaat[0].v;
+    if (voorbeeldSoort === "template") return maakTemplate(v.inst, v.thread, echteOpties.lang).paginas;
+    if (voorbeeldSoort === "guide") return maakHandleiding(v.inst, v.steps, v.thread, echteOpties.lang, opties.front).paginas.map((p) => p.svg);
+    return maakStappenblad(v.inst, v.steps, v.thread, opties.cols[0] ?? 2, opties.simpleSteps).paginas.slice(0, 2);
+  });
+
+  function toets(e: KeyboardEvent) {
+    if (!actief) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && e.shiftKey && e.key.toLowerCase() === "o") {
+      e.preventDefault();
+      void bib.fs.toon?.(map);
+    } else if (ctrl && e.key.toLowerCase() === "o") {
+      e.preventDefault();
+      void kies();
+    } else if (ctrl && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      void exporteerNu();
+    } else if (e.key === "F5") {
+      e.preventDefault();
+      rev++;
+    }
+  }
+  const zet = (k: keyof Opties, w: unknown) => (opties = { ...opties, [k]: w });
+  const wissel = <T,>(lijst: T[], v: T) => (lijst.includes(v) ? lijst.filter((x) => x !== v) : [...lijst, v]);
+</script>
+
+<svelte:window onkeydown={toets} />
+
+<div class="export" role="region" aria-label={t("stab.tab.export")} ondragover={(e) => e.preventDefault()} ondrop={sleep}>
+  <div class="kolom">
+    <section class="kaart">
+      <h3>{t("stab.e.patroon")}</h3>
+      <p>{patroon ? `${(patroon.title as string) ?? patroon.name} · ${bronNaam}` : t("stab.e.sleepHier")}</p>
+      <button onclick={kies} title="Ctrl+O">{t("stab.e.laad")}</button>
+      {#if fout}<p class="fout">{fout}</p>{/if}
+    </section>
+    {#if patroon}
+      <section class="kaart" aria-label={t("stab.e.controles")}>
+        <h3>{t("stab.e.controles")} <button class="klein" onclick={() => rev++} title="F5">↻</button></h3>
+        {#each perMaat as p (p.s)}
+          {#if p.v}
+            <pre class="rapport">{p.v.rapport}</pre>
+            <p><strong>{vul(t("stab.e.draad"), { mm: String(p.s), cm: String(p.v.thread.cut_cm) })}</strong>{p.v.thread.assumed ? ` ${t("stab.e.aangenomen")}` : ""}<br /><span class="stil">{breakdown(p.v.thread)}</span></p>
+          {:else}<p class="fout">{p.s} mm: {p.fout}</p>{/if}
+        {/each}
+        <p class="hint">{t("stab.e.controlesHint")}</p>
+      </section>
+    {/if}
+  </div>
+  <div class="kolom">
+    {#if patroon}
+      <section class="kaart" aria-label={t("stab.e.keuzes")}>
+        <h3>{t("stab.e.keuzes")}</h3>
+        <div class="rij">{t("stab.e.maten")}: {#each sizesOf(patroon) as s (s)}<label><input type="checkbox" checked={opties.sizes.includes(s)} onchange={() => zet("sizes", wissel(opties.sizes, s))} /> {s} mm</label>{/each}</div>
+        <div class="rij">{t("stab.e.taal")}: <label><input type="radio" name="taal" checked={opties.lang === "en"} onchange={() => zet("lang", "en")} /> EN</label><label><input type="radio" name="taal" checked={opties.lang === "nl"} onchange={() => zet("lang", "nl")} /> NL</label></div>
+        <label class="rij">{t("stab.e.dikte")} <input bind:value={blok} size="5" placeholder={String(patroon.block ?? 5)} /> mm</label>
+        <p class="hint">{t("stab.e.dikteUitleg")}</p>
+        <label class="rij"><input type="checkbox" checked={opties.hiddenKnot} onchange={(e) => zet("hiddenKnot", e.currentTarget.checked)} /> {t("stab.e.verborgen")}</label>
+        <h4>{t("stab.e.bestanden")}</h4>
+        <label class="rij"><input type="checkbox" checked={opties.template} onchange={(e) => zet("template", e.currentTarget.checked)} /> {t("stab.e.template")}</label>
+        <label class="rij"><input type="checkbox" checked={opties.sequence} onchange={(e) => zet("sequence", e.currentTarget.checked)} /> {t("stab.e.reeks")}</label>
+        <label class="rij"><input type="checkbox" checked={opties.guide} onchange={(e) => zet("guide", e.currentTarget.checked)} /> {t("stab.e.handleiding")}
+          <label><input type="checkbox" checked={opties.front} disabled={!opties.guide} onchange={(e) => zet("front", e.currentTarget.checked)} /> {t("stab.e.voorblad")}</label></label>
+        <label class="rij"><input type="checkbox" checked={opties.steps} onchange={(e) => zet("steps", e.currentTarget.checked)} /> {t("stab.e.stappenblad")}
+          {#each [2, 3] as const as c (c)}<label><input type="checkbox" checked={opties.cols.includes(c)} disabled={!opties.steps} onchange={() => zet("cols", wissel(opties.cols, c))} /> {vul(t("stab.e.kolommen"), { n: String(c) })}</label>{/each}
+          <label title={t("stab.e.eenvoudigUitleg")}><input type="checkbox" checked={opties.simpleSteps} disabled={!opties.steps} onchange={(e) => zet("simpleSteps", e.currentTarget.checked)} /> {t("stab.e.eenvoudig")}</label></label>
+        <label class="rij"><input type="checkbox" checked={opties.diagram} onchange={(e) => zet("diagram", e.currentTarget.checked)} /> {t("stab.e.diagram")}
+          <select value={opties.diagramBreedte} disabled={!opties.diagram} onchange={(e) => zet("diagramBreedte", Number(e.currentTarget.value))}>{#each [1200, 2400, 4800] as b (b)}<option value={b}>{b} px</option>{/each}</select></label>
+        <label class="rij"><input type="checkbox" checked={opties.pattern} onchange={(e) => zet("pattern", e.currentTarget.checked)} /> {t("stab.e.patroonbestand")}</label>
+      </section>
+      <!-- H6: draadmarges -->
+      <section class="kaart" aria-label={t("stab.e.marges")}>
+        <h3>{t("stab.e.marges")}</h3>
+        <label class="rij">{t("stab.e.speling")} <input bind:value={marges.SLACK} size="4" placeholder={String(PARAMS.SLACK * 100)} /> %</label>
+        <label class="rij">{t("stab.e.beginstaart")} <input bind:value={marges.START_TAIL} size="4" placeholder={String(PARAMS.START_TAIL)} /> cm</label>
+        <label class="rij">{t("stab.e.eindstaart")} <input bind:value={marges.END_TAIL} size="4" placeholder={String(PARAMS.END_TAIL)} /> cm</label>
+        <button class="klein" onclick={() => (marges = { SLACK: "", START_TAIL: "", END_TAIL: "" })}>{t("stab.e.standaard")}</button>
+      </section>
+      {@render extra?.({ patroon, opties: echteOpties, map })}
+    {/if}
+  </div>
+  <div class="kolom breed">
+    {#if patroon}
+      <section class="kaart">
+        <h3>{t("stab.e.map")}</h3>
+        <p class="pad">{map}</p>
+        {#if inTauri()}<button onclick={kiesMap}>{t("stab.e.wijzig")}</button><button onclick={() => bib.fs.toon?.(map)} title="Ctrl+Shift+O">{t("stab.e.openMap")}</button>{/if}
+        <ul class="taken">{#each taken as tk (tk.bestand)}<li>{tk.bestand}</li>{/each}</ul>
+        <button class="primair" disabled={!taken.length || !!bezig} onclick={exporteerNu} title="Ctrl+E">{t("stab.e.exporteer")}</button>
+        {#if bezig}
+          <progress max={bezig.totaal} value={bezig.gedaan}></progress> <span>{bezig.label}</span>
+          <button onclick={() => (stop = true)}>{t("stab.annuleren")}</button>
+        {/if}
+        {#if uitkomst}
+          <p class={uitkomst.fout ? "fout" : "goed"} role="status">
+            {uitkomst.fout ? uitkomst.fout : uitkomst.geannuleerd ? t("stab.e.geannuleerd") : vul(t("stab.e.klaar"), { n: String(uitkomst.bestanden.length) })}
+          </p>
+          {#each uitkomst.problemen as p (p)}<p class="fout">{regel(p)}</p>{/each}
+          {#if downloads.length}<ul class="taken">{#each downloads as d (d.naam)}<li><a href={d.url} download={d.naam}>{d.naam}</a></li>{/each}</ul>{/if}
+        {/if}
+      </section>
+      <section class="kaart">
+        <h3><label><input type="checkbox" bind:checked={toonVoorbeeld} /> {t("stab.e.voorbeeld")}</label>
+          <select bind:value={voorbeeldSoort} disabled={!toonVoorbeeld}>
+            <option value="template">{t("stab.e.template")}</option><option value="guide">{t("stab.e.handleiding")}</option><option value="steps">{t("stab.e.stappenblad")}</option>
+          </select></h3>
+        {#each voorbeeld as svg, i (i)}<div class="pagina">{@html svg}</div>{/each}
+      </section>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .export {
+    display: grid;
+    grid-template-columns: minmax(18rem, 1fr) minmax(18rem, 1fr) minmax(22rem, 1.4fr);
+    gap: 0.6rem;
+    padding: 0.6rem;
+    overflow: auto;
+    font-size: 0.85rem;
+    min-height: 0;
+  }
+  .kolom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .kaart {
+    background: white;
+    border: 1px solid #e2ddd3;
+    border-radius: 4px;
+    padding: 0.5rem 0.7rem;
+  }
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  h4 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: 0.85rem;
+  }
+  .rij {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0.2rem 0;
+  }
+  .rapport {
+    white-space: pre-wrap;
+    font-size: 0.75rem;
+    background: #faf8f4;
+    padding: 0.3rem;
+  }
+  .stil,
+  .hint {
+    color: #777;
+    font-size: 0.8rem;
+  }
+  .fout {
+    color: #b03a2e;
+  }
+  .goed {
+    color: #2d6a3e;
+  }
+  .klein {
+    padding: 0 0.4rem;
+  }
+  .primair {
+    background: #6b5a45;
+    color: white;
+  }
+  .pad {
+    word-break: break-all;
+    font-size: 0.8rem;
+  }
+  .taken {
+    font-size: 0.8rem;
+    padding-left: 1.1rem;
+  }
+  .pagina {
+    border: 1px solid #ddd;
+    margin-bottom: 0.5rem;
+  }
+  .pagina :global(svg) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

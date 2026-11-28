@@ -1,14 +1,39 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechten voor het hoofdvenster: alleen ontwerpen openen en opslaan (bouwplan H1)",
-  "windows": ["main"],
+  "description": "Rechten voor het hoofdvenster: ontwerpen openen en opslaan (bouwplan H1); de Bibliotheek van de steekbinding in Documenten\\Bound en het lezen van de oude StabApp-mappen (plan 0.7, K9)",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "dialog:allow-open",
     "dialog:allow-save",
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
-    "fs:allow-write-file"
+    "fs:allow-write-file",
+    "fs:allow-read-dir",
+    "fs:allow-exists",
+    "fs:allow-mkdir",
+    "fs:allow-rename",
+    "fs:allow-stat",
+    "fs:allow-read-file",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$DOCUMENT/Bound"
+        },
+        {
+          "path": "$DOCUMENT/Bound/**"
+        },
+        {
+          "path": "$DOCUMENT/StabApp"
+        },
+        {
+          "path": "$DOCUMENT/StabApp/**"
+        }
+      ]
+    }
   ]
 }
