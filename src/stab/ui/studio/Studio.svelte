@@ -11,6 +11,8 @@
   import Canvas from "./Canvas.svelte";
   import Panelen from "./Panelen.svelte";
   import RijVenster from "./RijVenster.svelte";
+  import { simulatie, stapZin } from "../../kern/simulatie";
+  import { taal } from "../../../i18n/taal.svelte";
   import MotiefPaneel from "./MotiefPaneel.svelte";
   import { AUTOSAVE_MS, GEREEDSCHAP, type Studio } from "./toestand.svelte";
 
@@ -113,6 +115,26 @@
   }
   function toets(e: KeyboardEvent) {
     if (!actief || nieuwOpen || kalOpen) return;
+    // NS5: de bediening van de simulatie gaat voor
+    if (studio.sim && !e.ctrlKey && !e.metaKey && !isTypen(e)) {
+      const n = simStappen.length;
+      const k = studio.sim.k;
+      const zet: Record<string, () => void> = {
+        ArrowLeft: () => studio.naarStap(k - 1, n),
+        ArrowRight: () => studio.naarStap(k + 1, n),
+        Home: () => studio.naarStap(1, n),
+        End: () => studio.naarStap(n, n),
+        " ": () => speel(!studio.sim!.speelt),
+        Escape: () => studio.stopSim(),
+        s: () => studio.stopSim(),
+        S: () => studio.stopSim(),
+      };
+      if (zet[e.key]) {
+        e.preventDefault();
+        zet[e.key]!();
+        return;
+      }
+    }
     // A3: Ctrl+S werkt overal in het venster, ook in een tekstveld (zoals de snelkoppeling van StabApp)
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "s") {
       e.preventDefault();
@@ -149,6 +171,7 @@
     else if (kl === "n") studio.nummers = !studio.nummers;
     else if (kl === "b") studio.achterkant = !studio.achterkant;
     else if (kl === "r") zetRechtop(!studio.rechtop);
+    else if (kl === "s" && !studio.sim) startSim(); // NS1
     else if (kl === "p" && studio.foto) studio.wijzigFoto({ ...studio.foto.o, zichtbaar: !studio.foto.o.zichtbaar }); // FO4
     else {
       const g = GEREEDSCHAP.find(([, toetsLetter]) => toetsLetter.toLowerCase() === kl);
@@ -184,6 +207,40 @@
     return () => {
       clearInterval(id);
       window.removeEventListener("blur", blur);
+    };
+  });
+
+  // ------------------------------------------------------------------ naaisimulatie (N2)
+  /** NS2: alleen als het ontwerp naaibaar is; anders grijs met de reden. */
+  const simKan = $derived(analyse.naaibaar && analyse.inst !== null && analyse.steps.length > 0 && !analyse.motiefRegels);
+  const simReden = $derived(simKan ? "" : analyse.problemen[0] ? regel(analyse.problemen[0]) : t("stab.sim.nietNaaibaar"));
+  const simStappen = $derived(studio.sim && analyse.inst ? simulatie(analyse.inst, analyse.steps).stappen : []);
+  function startSim() {
+    if (!simKan) {
+      studio.melding = { soort: "info", code: "simKanNiet", waarden: { reden: simReden } };
+      return;
+    }
+    studio.startSim();
+  }
+  let klok: ReturnType<typeof setInterval> | null = null;
+  function speel(aan: boolean) {
+    if (!studio.sim) return;
+    studio.sim = { ...studio.sim, speelt: aan };
+  }
+  // NS5: afspelen met 1, 2 of 4 stappen per seconde; stopt aan het eind
+  $effect(() => {
+    const s = studio.sim;
+    if (klok) clearInterval(klok);
+    klok = null;
+    if (!s?.speelt) return;
+    klok = setInterval(() => {
+      const nu = studio.sim;
+      if (!nu) return;
+      if (nu.k >= simStappen.length) studio.sim = { ...nu, speelt: false };
+      else studio.naarStap(nu.k + 1, simStappen.length);
+    }, 1000 / s.snelheid);
+    return () => {
+      if (klok) clearInterval(klok);
     };
   });
 
@@ -242,6 +299,7 @@
     <button disabled={!studio.redoLabel} onclick={() => studio.redo()} title="Ctrl+Y">{t("stab.studio.opnieuw")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.spiegel()}>{t("stab.studio.spiegelen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
+    <button class:aan={!!studio.sim} aria-pressed={!!studio.sim} disabled={!simKan && !studio.sim} title={simKan ? "S" : simReden} onclick={() => (studio.sim ? studio.stopSim() : startSim())}>{t("stab.sim.knop")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.verwijderSelectie()}>{t("stab.studio.verwijderen")}</button>
     <span class="tussen"></span>
     <label title={t("stab.studio.achterkantUitleg")}><input type="checkbox" bind:checked={studio.achterkant} /> {t("stab.studio.achterkant")}</label>
@@ -261,8 +319,22 @@
   <div class="werk">
     <div class="vlak">
       {#if studio.ontwerp}
+        {#if studio.sim && simStappen[studio.sim.k - 1]}<div class="simzin" role="status" aria-label={t("stab.sim.stap")}>{stapZin(simStappen[studio.sim.k - 1]!, taal.huidig)}</div>{/if}
         <Canvas bind:this={canvas} {studio} {analyse} />
         <RijVenster {studio} />
+        {#if studio.sim}
+          {@const n = simStappen.length}
+          <div class="simbalk" role="group" aria-label={t("stab.sim.knop")}>
+            <button onclick={() => studio.naarStap(studio.sim!.k - 1, n)} aria-label={t("stab.sim.vorige")}>◀</button>
+            <button onclick={() => speel(!studio.sim!.speelt)} aria-label={studio.sim.speelt ? t("stab.sim.pauze") : t("stab.sim.speel")}>{studio.sim.speelt ? "❚❚" : "▶"}</button>
+            <button onclick={() => studio.naarStap(studio.sim!.k + 1, n)} aria-label={t("stab.sim.volgende")}>▶▶</button>
+            <input type="range" min="1" max={n} step="1" value={studio.sim.k} oninput={(e) => studio.naarStap(Number(e.currentTarget.value), n)} aria-label={t("stab.sim.schuif")} />
+            <span>{studio.sim.k} / {n}</span>
+            <label>{t("stab.sim.snelheid")} <select value={String(studio.sim.snelheid)} onchange={(e) => (studio.sim = { ...studio.sim!, snelheid: Number(e.currentTarget.value) as 1 | 2 | 4 })}>
+              <option value="1">1/s</option><option value="2">2/s</option><option value="4">4/s</option></select></label>
+            <button onclick={() => studio.stopSim()}>{t("stab.sim.sluit")}</button>
+          </div>
+        {/if}
       {:else}
         <div class="leeg"><p>{t("stab.studio.leeg")}</p><button onclick={() => (nieuwOpen = true)}>{t("stab.studio.nieuw")}</button></div>
       {/if}
@@ -384,6 +456,34 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 1fr minmax(18rem, 22rem);
+  }
+  .simzin {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #3a3328;
+    color: white;
+    padding: 0.2rem 0.8rem;
+    border-radius: 4px;
+    z-index: 4;
+    font-size: 0.95rem;
+  }
+  .simbalk {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    background: rgba(250, 248, 244, 0.95);
+    border-top: 1px solid #e2ddd3;
+    z-index: 4;
+  }
+  .simbalk input[type="range"] {
+    flex: 1;
   }
   .vlak {
     position: relative;

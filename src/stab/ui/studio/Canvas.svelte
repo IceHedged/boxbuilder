@@ -8,6 +8,7 @@
   import type { Analyse, Studio } from "./toestand.svelte";
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
   import { fotoNaarOntwerp, ontwerpNaarFoto, svgMatrix, verschuif, type Onderlaag } from "../../kern/onderlaag";
+  import { bovenstukken, simulatie } from "../../kern/simulatie";
 
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
@@ -386,6 +387,9 @@
   const voorbeeld = $derived((void studio.spook, void studio.rev, studio.spookVoorbeeld()));
   /** N7, RK3: het spookbeeld van de rij van kopieën. */
   const rijV = $derived(studio.rijResultaat);
+  /** N2: de simulatie (stukken per stap) en de stukken die bij een kruising boven liggen (NS6). */
+  const sim = $derived(studio.sim && analyse.inst ? simulatie(analyse.inst, analyse.steps) : null);
+  const simBoven = $derived(sim && studio.sim && analyse.inst ? bovenstukken(analyse.inst, sim, studio.sim.k, studio.achterkant ? "back" : "front") : []);
   const lijnVoorbeeld = $derived.by((): [[number, number], Snap] | null => {
     if (!d || studio.gereedschap !== "line" || studio.lijnStart === null || !muis) return null;
     const st = d.holes.get(studio.lijnStart);
@@ -452,6 +456,7 @@
         {#each ov.gaten as [x, y], i (i)}<circle cx={x} cy={y} r={Math.max(0.6, 3 / k)} fill="#eee8dc" stroke="#b9b0a0" stroke-width={sw(1)} />{/each}
         <line x1={d.xOrigin} y1="0" x2={d.xOrigin} y2={depth} stroke="#d9cdb6" stroke-width={sw(1)} stroke-dasharray={`${sw(3)} ${sw(3)}`} />
       {/if}
+      {#if !studio.sim}
       <!-- omslagen -->
       {#each d.wraps as w, i (i)}
         {@const p = d.holes.get(Math.trunc(w.hole))}
@@ -487,6 +492,31 @@
         {@const gekozen = studio.selectie.kruising && sleutelStr(studio.selectie.kruising[0]) === sleutelStr(ka) && sleutelStr(studio.selectie.kruising[1]) === sleutelStr(kb)}
         <circle cx={x} cy={y} r={sw(gekozen ? 6 : 3.5)} fill={gekozen ? "none" : rel ? "#2b2520" : "#c9a227"} stroke={gekozen ? "#c0602a" : "none"} stroke-width={sw(2)} opacity={gekozen ? 1 : 0.55} data-kruising />
       {/each}
+      {:else if sim}
+        <!-- N2, NS3: stap 1 … k-1 normaal, stap k in de accentkleur, de rest niet; de andere kant gestippeld -->
+        {@const k0 = studio.sim.k}
+        {@const zicht = studio.achterkant ? "back" : "front"}
+        {#each sim.delen.filter((x) => x.stap <= k0) as dl, i (i)}
+          {@const nu = dl.stap === k0}
+          {@const anderKant = dl.kant !== "beide" && dl.kant !== zicht}
+          <line x1={dl.van[0]} y1={dl.van[1]} x2={dl.naar[0]} y2={dl.naar[1]} stroke={nu ? "#c0602a" : anderKant ? "#8f857a" : dl.soort === "omslag" ? "#8b6d3a" : "#2b2520"} stroke-width={sw(nu ? 3.4 : anderKant ? 1.6 : 2.2)} stroke-dasharray={anderKant ? `${sw(3)} ${sw(4)}` : undefined} stroke-linecap="round" data-sim-stap={dl.stap} data-sim-kant={dl.kant} data-sim-nu={nu ? 1 : 0} />
+        {/each}
+        {#each simBoven as b, i (i)}
+          {@const L = Math.hypot(b.naar[0] - b.van[0], b.naar[1] - b.van[1]) || 1}
+          {@const ux = (b.naar[0] - b.van[0]) / L}
+          {@const uy = (b.naar[1] - b.van[1]) / L}
+          {@const r = 7 / k}
+          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="#fffdf8" stroke-width={sw(7)} />
+          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="#2b2520" stroke-width={sw(2.2)} />
+        {/each}
+        <!-- NS4: de naald in het gat van stap k -->
+        {@const st = sim.stappen[k0 - 1]}
+        {#if st}
+          {@const L = 14 / k}
+          <line x1={st.naald[0]} y1={st.naald[1]} x2={st.naald[0] + L * 0.6} y2={st.naald[1] + L} stroke="#5a5048" stroke-width={sw(2.4)} stroke-linecap="round" data-naald={st.gat} />
+          <circle cx={st.naald[0]} cy={st.naald[1]} r={sw(6)} fill="none" stroke="#c0602a" stroke-width={sw(2)} />
+        {/if}
+      {/if}
       <!-- punten op de rug -->
       {#each punten as [x, idx] (x)}
         {@const xs = sleepPunt && sleepPunt.x === x ? sleepPunt.naar : x}

@@ -41,6 +41,8 @@ export interface Melding {
 }
 
 export interface Analyse {
+  /** N2: de uitgevouwen instance van de stappen (null als het ontwerp niet naaibaar is). */
+  inst: import("../../kern/patroon").Instance | null;
   naaibaar: boolean;
   problemen: string[];
   waarschuwingen: string[];
@@ -375,7 +377,25 @@ export class Studio {
   }
 
   get bewerkbaar(): boolean {
-    return Boolean(this.ontwerp?.editable) && !this.achterkant;
+    return Boolean(this.ontwerp?.editable) && !this.achterkant && !this.sim;
+  }
+
+  // ------------------------------------------------------------------ naaisimulatie (N2, S7)
+  /** NS1: aan = de schuif onder het canvas; k = de stap (1-gebaseerd); bewerken is uit tot Esc. */
+  sim = $state<{ k: number; speelt: boolean; snelheid: 1 | 2 | 4 } | null>(null);
+  startSim() {
+    this.spook = null;
+    this.rij = null;
+    this.lijnStart = null;
+    this.randStart = null;
+    this.toonReeks = true;
+    this.sim = { k: 1, speelt: false, snelheid: 2 };
+  }
+  stopSim() {
+    this.sim = null;
+  }
+  naarStap(k: number, n: number) {
+    if (this.sim) this.sim = { ...this.sim, k: Math.min(Math.max(1, Math.round(k)), Math.max(1, n)) };
   }
 
   // ------------------------------------------------------------------ ongedaan maken (C8)
@@ -384,9 +404,11 @@ export class Studio {
     const d = this.ontwerp;
     if (!d) return false;
     if (!this.bewerkbaar) {
-      this.melding = this.bekeken
-        ? { soort: "info", code: "versieAlleenLezen", actie: { code: "terug", doe: () => this.stopBekijken() } }
-        : { soort: "info", code: this.achterkant ? "achterkantAlleenKijken" : "alleenLezen" };
+      this.melding = this.sim
+        ? { soort: "info", code: "simAlleenKijken", actie: { code: "stopSim", doe: () => this.stopSim() } }
+        : this.bekeken
+          ? { soort: "info", code: "versieAlleenLezen", actie: { code: "terug", doe: () => this.stopBekijken() } }
+          : { soort: "info", code: this.achterkant ? "achterkantAlleenKijken" : "alleenLezen" };
       return false;
     }
     const voor = d.momentopname();
@@ -582,7 +604,8 @@ export class Studio {
 
   /** C9 */
   esc() {
-    if (this.fotoModus) {
+    if (this.sim) this.stopSim();
+    else if (this.fotoModus) {
       this.fotoModus = null;
       this.fotoPunten = [];
     } else if (this.rij) this.rij = null;
@@ -667,7 +690,7 @@ export class Studio {
   analyse(): Analyse {
     void this.rev;
     const d = this.ontwerp;
-    const leegA: Analyse = { naaibaar: false, problemen: [], waarschuwingen: [], rapport: "", nummers: new Map(), reeks: "", steps: [], rood: new Set(), oker: new Set(), draadCm: null, motiefRegels: null };
+    const leegA: Analyse = { inst: null, naaibaar: false, problemen: [], waarschuwingen: [], rapport: "", nummers: new Map(), reeks: "", steps: [], rood: new Set(), oker: new Set(), draadCm: null, motiefRegels: null };
     if (!d) return leegA;
     if (this.motiefPad) {
       const mf = this.motiefBestand?.(d);
@@ -684,6 +707,7 @@ export class Studio {
         const inst = expand(p);
         const steps = write(inst);
         uit.steps = steps;
+        uit.inst = inst;
         uit.problemen = checkSequence(inst, steps);
         const g = checkGeometry(inst, 5, 5, steps);
         uit.waarschuwingen = g.warnings;

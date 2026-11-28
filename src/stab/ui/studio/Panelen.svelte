@@ -242,7 +242,16 @@
   <section class="kaart" aria-label={t("stab.p.reeks")}>
     <h3>{t("stab.p.reeks")}</h3>
     <label><input type="checkbox" bind:checked={studio.toonReeks} /> {t("stab.p.toonReeks")}</label>
-    {#if studio.toonReeks}<pre class="reeks">{analyse.reeks || t("stab.p.nogNietNaaibaar")}</pre>{/if}
+    {#if studio.toonReeks && studio.sim}
+      <!-- NS5: een klik op een stap springt erheen; de lijst volgt de schuif -->
+      <div class="reeks simreeks">
+        {#each analyse.reeks.split("\n") as r, i (i)}
+          {@const m = /^(?:Step|Stap) (\d+):/.exec(r)}
+          {#if m}<button class="stapregel" class:nu={Number(m[1]) === studio.sim.k} data-stap={m[1]} onclick={() => studio.naarStap(Number(m[1]), analyse.steps.length)}>{r}</button>
+          {:else}<div>{r || "\u00a0"}</div>{/if}
+        {/each}
+      </div>
+    {:else if studio.toonReeks}<pre class="reeks">{analyse.reeks || t("stab.p.nogNietNaaibaar")}</pre>{/if}
   </section>
 
   {#if d && !studio.motiefPad}
@@ -356,6 +365,26 @@
   }
   .goed {
     color: #2d6a3e;
+  }
+  .simreeks {
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    max-height: 18rem;
+    overflow-y: auto;
+    white-space: pre;
+  }
+  .stapregel {
+    display: block;
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+  }
+  .stapregel.nu {
+    background: #f6dcc8;
   }
   .controles {
     list-style: none;

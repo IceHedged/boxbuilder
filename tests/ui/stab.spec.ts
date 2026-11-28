@@ -258,3 +258,33 @@ test("Boek naar doos (N6): vanuit Export een chitsu voor lotus 210 × 148 × 5 i
   await expect(page.getByRole("textbox", { name: "Inhoud hoogte H" })).toHaveValue("210");
   await expect(page.getByRole("textbox", { name: "Inhoud dikte T" })).toHaveValue("5");
 });
+
+test("Naaisimulatie (N2): S, de zin van de stap, pijltjes, End, klikken in de Reeks, afspelen, bewerken uit", async ({ page }) => {
+  await importeer(page, "tortoise-99");
+  await page.getByRole("tab", { name: "Bibliotheek" }).click();
+  await page.locator("[data-ontwerp]").first().click();
+  await page.getByRole("button", { name: "Openen in Studio" }).click();
+  await page.keyboard.press("s");
+  const zin = page.getByRole("status", { name: "Huidige stap" });
+  await expect(zin).toHaveText("Stap 1: in bij 1");
+  await page.keyboard.press("ArrowRight");
+  await expect(zin).toHaveText("Stap 2: uit bij 2");
+  await expect(page.locator("[data-sim-nu='1']").first()).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("group", { name: "Naaisimulatie" })).toContainText(/^.*(\d+) \/ \1/);
+  // NS5: een klik op een stap in de Reeks springt erheen; Home terug naar 1
+  await page.locator(".stapregel[data-stap='3']").click();
+  await expect(zin).toHaveText(/^Stap 3: /);
+  await expect(page.locator(".stapregel.nu")).toHaveAttribute("data-stap", "3");
+  await page.keyboard.press("Home");
+  await expect(zin).toHaveText("Stap 1: in bij 1");
+  // afspelen (4 per seconde) loopt door
+  await page.getByRole("group", { name: "Naaisimulatie" }).getByLabel("Snelheid").selectOption("4");
+  await page.keyboard.press(" ");
+  await expect(zin).not.toHaveText("Stap 1: in bij 1");
+  await page.keyboard.press(" ");
+  // NS1: bewerken is uit
+  await page.locator("svg.doek").click({ position: { x: 30, y: 30 } });
+  await page.keyboard.press("Escape");
+  await expect(zin).toHaveCount(0);
+});
