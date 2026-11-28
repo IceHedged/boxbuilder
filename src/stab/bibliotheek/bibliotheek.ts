@@ -161,6 +161,15 @@ export class Bibliotheek {
       }
       const versies = pad(this.map(nieuw), `${it.name}.versies`);
       if (await this.fs.bestaat(versies)) await this.fs.hernoem(versies, pad(this.map(nieuw), `${nieuw}.versies`));
+      // N5: de foto als onderlaag heet naar het patroon
+      const fotoInfo = pad(this.map(nieuw), `${it.name}_foto.json`);
+      if (await this.fs.bestaat(fotoInfo)) {
+        const o = JSON.parse(await this.fs.lees(fotoInfo)) as { bestand: string };
+        const foto = `${nieuw}_foto.${o.bestand.split(".").pop()}`;
+        if (await this.fs.bestaat(pad(this.map(nieuw), o.bestand))) await this.fs.hernoem(pad(this.map(nieuw), o.bestand), pad(this.map(nieuw), foto));
+        await this.fs.schrijf(pad(this.map(nieuw), `${nieuw}_foto.json`), JSON.stringify({ ...o, bestand: foto }, null, 2));
+        await this.fs.weg(fotoInfo);
+      }
     }
     return this.bewaar(d, nieuw);
   }

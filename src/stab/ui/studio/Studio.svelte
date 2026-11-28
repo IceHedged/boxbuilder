@@ -149,6 +149,7 @@
     else if (kl === "n") studio.nummers = !studio.nummers;
     else if (kl === "b") studio.achterkant = !studio.achterkant;
     else if (kl === "r") zetRechtop(!studio.rechtop);
+    else if (kl === "p" && studio.foto) studio.wijzigFoto({ ...studio.foto.o, zichtbaar: !studio.foto.o.zichtbaar }); // FO4
     else {
       const g = GEREEDSCHAP.find(([, toetsLetter]) => toetsLetter.toLowerCase() === kl);
       if (g) kiesGereedschap(g[0]);

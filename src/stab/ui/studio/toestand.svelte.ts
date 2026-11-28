@@ -11,6 +11,8 @@ import { MotiefOntwerp } from "../../kern/motiefontwerp";
 import { taal } from "../../../i18n/taal.svelte";
 import { bewaarTekst } from "../../kern/project";
 import { Versies, type Versie } from "../../bibliotheek/versies";
+import { bewaarFoto, leesFoto, wisFoto } from "../../bibliotheek/foto";
+import { nieuweOnderlaag, tweePunten, type Onderlaag } from "../../kern/onderlaag";
 
 export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
 export const GEREEDSCHAP: [Gereedschap, string][] = [
@@ -110,6 +112,78 @@ export class Studio {
 
   constructor(public bib: Bibliotheek | null = null) {}
 
+  // ------------------------------------------------------------------ foto als onderlaag (N5, S7)
+  /** De foto onder het canvas (FO1-FO6); `url` is een blob-URL van de kopie naast het patroon. */
+  foto = $state.raw<{ url: string; o: Onderlaag } | null>(null);
+  /** FO2/FO3: "verschuif" = slepen beweegt de foto; "punten" = twee klikken kiezen twee punten op de foto. */
+  fotoModus = $state<"verschuif" | "punten" | null>(null);
+  fotoPunten = $state.raw<[number, number][]>([]);
+  private fotoBewaren: ReturnType<typeof setTimeout> | null = null;
+  private static mime(ext: string) {
+    const e = ext.toLowerCase();
+    return e === "png" ? "image/png" : e === "heic" || e === "heif" ? "image/heic" : "image/jpeg";
+  }
+  private zetFotoUrl(data: Uint8Array, ext: string, o: Onderlaag) {
+    if (this.foto) URL.revokeObjectURL(this.foto.url);
+    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: Studio.mime(ext) }));
+    this.foto = { url, o };
+  }
+  async laadFoto() {
+    if (this.foto) URL.revokeObjectURL(this.foto.url);
+    this.foto = null;
+    this.fotoModus = null;
+    this.fotoPunten = [];
+    if (!this.bib || !this.item || this.motiefPad) return;
+    const f = await leesFoto(this.bib, this.item.name);
+    if (f) this.zetFotoUrl(f.data, f.onderlaag.bestand.split(".").pop() ?? "jpg", f.onderlaag);
+  }
+  /** FO1: een nieuwe foto. Kan het systeem hem niet lezen (bijv. HEIC zonder ondersteuning), dan een melding. */
+  async kiesFoto(data: Uint8Array, naam: string) {
+    if (!this.bib || !this.item || !this.ontwerp) return;
+    const ext = (naam.split(".").pop() ?? "jpg").toLowerCase();
+    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: Studio.mime(ext) }));
+    const maat = await new Promise<[number, number] | null>((ok) => {
+      const img = new Image();
+      img.onload = () => ok([img.naturalWidth, img.naturalHeight]);
+      img.onerror = () => ok(null);
+      img.src = url;
+    });
+    URL.revokeObjectURL(url);
+    if (!maat || !maat[0]) {
+      this.melding = { soort: "fout", code: "fotoOnleesbaar", waarden: { naam } };
+      return;
+    }
+    const o = await bewaarFoto(this.bib, this.item.name, data, ext, nieuweOnderlaag(naam, maat[0], maat[1], this.ontwerp.spine));
+    this.zetFotoUrl(data, ext, o);
+    this.fotoModus = "punten";
+    this.fotoPunten = [];
+    this.melding = { soort: "info", code: "fotoSchalen" };
+  }
+  /** FO3/FO4: schaal, plaats, hoek, dekking, tonen, vergrendelen; bewaard na een korte pauze. */
+  wijzigFoto(o: Onderlaag) {
+    if (!this.foto) return;
+    this.foto = { ...this.foto, o };
+    if (this.fotoBewaren) clearTimeout(this.fotoBewaren);
+    const bib = this.bib;
+    const naam = this.item?.name;
+    this.fotoBewaren = setTimeout(() => {
+      if (bib && naam) void bewaarFoto(bib, naam, null, null, o);
+    }, 400);
+  }
+  /** FO2: na twee klikken op de foto. */
+  pasPuntenToe(mm: number, alsRug: boolean) {
+    if (!this.foto || this.fotoPunten.length < 2) return;
+    const [A, B] = this.fotoPunten as [[number, number], [number, number]];
+    this.wijzigFoto(tweePunten(this.foto.o, A, B, mm, alsRug));
+    this.fotoPunten = [];
+    this.fotoModus = null;
+  }
+  async verwijderFoto() {
+    if (!this.bib || !this.item) return;
+    await wisFoto(this.bib, this.item.name);
+    await this.laadFoto();
+  }
+
   // ------------------------------------------------------------------ versies (N8, S7)
   /** De versies van het open patroon (nieuwste eerst). */
   versieLijst = $state.raw<Versie[]>([]);
@@ -190,9 +264,11 @@ export class Studio {
   // ------------------------------------------------------------------ openen, nieuw, bewaren (A)
   laad(d: Ontwerp, item: Item | null = null) {
     this.bekeken = null;
+    this.rij = null;
     this.ontwerp = d;
     this.item = item;
     void this.laadVersies();
+    void this.laadFoto();
     this.undoStapel = [];
     this.redoStapel = [];
     this.undoLabel = this.redoLabel = null;
@@ -506,7 +582,10 @@ export class Studio {
 
   /** C9 */
   esc() {
-    if (this.rij) this.rij = null;
+    if (this.fotoModus) {
+      this.fotoModus = null;
+      this.fotoPunten = [];
+    } else if (this.rij) this.rij = null;
     else if (this.hoekVraag) this.hoekVraag = null;
     else if (this.spook) this.spook = null;
     else if (this.lijnStart !== null || this.randStart) {

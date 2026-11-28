@@ -7,6 +7,7 @@
   import { itemKeyStr } from "../../kern/patroon";
   import type { Analyse, Studio } from "./toestand.svelte";
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
+  import { fotoNaarOntwerp, ontwerpNaarFoto, svgMatrix, verschuif, type Onderlaag } from "../../kern/onderlaag";
 
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
@@ -26,6 +27,8 @@
   let sleepPunt = $state<{ x: number; naar: number } | null>(null);
   let spookAnker: [number, number] | null = null;
   let shift = $state(false);
+  /** FO3: de foto slepen (het ankerpunt in ontwerp-mm en de stand bij het begin). */
+  let sleepFoto: { anker: [number, number]; o: Onderlaag } | null = null;
 
   const d = $derived((void studio.rev, studio.ontwerp));
   const spine = $derived(d?.spine ?? 210);
@@ -194,6 +197,17 @@
     }
     if (e.button !== 0) return;
     studio.hoekVraag = null;
+    // N5: de foto verschuiven of twee punten erop kiezen; zolang dat aan staat, tekent het canvas niet
+    if (studio.foto && studio.fotoModus === "verschuif") {
+      if (studio.foto.o.vergrendeld) studio.melding = { soort: "info", code: "fotoVergrendeld" };
+      else sleepFoto = { anker: [x, y], o: studio.foto.o };
+      return;
+    }
+    if (studio.foto && studio.fotoModus === "punten") {
+      const p = ontwerpNaarFoto(studio.foto.o, [x, y]);
+      studio.fotoPunten = [...studio.fotoPunten, p].slice(-2);
+      return;
+    }
     // B10: het spook neerzetten
     if (studio.spook) {
       studio.zetSpookNeer();
@@ -271,6 +285,10 @@
       kader = { ...kader, x1: sx, y1: sy };
       return;
     }
+    if (sleepFoto) {
+      studio.wijzigFoto(verschuif(sleepFoto.o, x - sleepFoto.anker[0], y - sleepFoto.anker[1]));
+      return;
+    }
     if (sleepPunt) {
       sleepPunt = { ...sleepPunt, naar: d.snapSpine(x, tol()).x };
       return;
@@ -292,6 +310,10 @@
     doek?.releasePointerCapture(e.pointerId);
     if (pannen) {
       pannen = null;
+      return;
+    }
+    if (sleepFoto) {
+      sleepFoto = null;
       return;
     }
     if (kader && d) {
@@ -406,6 +428,15 @@
     <g transform={matrix}>
       <!-- kaft -->
       <rect x="0" y="0" width={spine} height={depth} fill="#fffdf8" stroke="none" />
+      <!-- N5, FO5: de foto onder het raster -->
+      {#if studio.foto && studio.foto.o.zichtbaar}
+        {@const fo = studio.foto.o}
+        <image href={studio.foto.url} x="0" y="0" width={fo.breedtePx} height={fo.hoogtePx} preserveAspectRatio="none" transform={`matrix(${svgMatrix(fo).join(" ")})`} opacity={fo.dekking} data-foto />
+        {#each studio.fotoPunten as p, i (i)}
+          {@const q = fotoNaarOntwerp(fo, p)}
+          <circle cx={q[0]} cy={q[1]} r={sw(5)} fill="none" stroke="#c0602a" stroke-width={sw(2)} data-fotopunt />
+        {/each}
+      {/if}
       {#if studio.achterkant}<rect x="0" y="0" width={spine} height={depth} fill="url(#arcering)" opacity="0.35" />{/if}
       {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} />{/each}
       {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} />{/each}

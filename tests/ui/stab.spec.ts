@@ -1,6 +1,6 @@
 // Plan 0.7, S4–S6: rooktest van StabApp Studio in Bound (Bibliotheek → Studio → Export), in de gebouwde app.
 import { expect, test, type Page } from "@playwright/test";
-import { importeerLotus } from "./helpers/stab";
+import { importeerLotus, maakPng } from "./helpers/stab";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
@@ -126,4 +126,49 @@ test("Rij van kopieën (N7): Ctrl+R, spookbeeld, rood als het niet past, plaatse
   await expect(page.getByRole("region", { name: "Modules" })).toContainText("rij 4");
   await page.keyboard.press("Control+z");
   await expect(ontwerp).toContainText(/Gaten\s*2/);
+});
+
+test("Foto als onderlaag (N5): kiezen, schalen met twee punten als rug, tonen met P, bewaard naast het patroon", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nieuw…" }).first().click();
+  const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
+  await venster.getByRole("textbox").first().fill("Foto");
+  await venster.getByRole("button", { name: "Maken" }).click();
+  const paneel = page.getByRole("region", { name: "Foto als onderlaag" });
+  // FO1: een bestand dat het systeem niet leest
+  let kiezer = page.waitForEvent("filechooser");
+  await paneel.getByRole("button", { name: "Foto als onderlaag…" }).click();
+  await (await kiezer).setFiles({ name: "boek.heic", mimeType: "image/heic", buffer: Buffer.from("geen foto") });
+  await expect(page.getByRole("status").filter({ hasText: "kan boek.heic hier niet lezen" })).toBeVisible();
+  // een echte foto van 400 × 100 px: zo breed als de rug, onder op de rugkant
+  kiezer = page.waitForEvent("filechooser");
+  await paneel.getByRole("button", { name: "Foto als onderlaag…" }).click();
+  await (await kiezer).setFiles({ name: "boek.png", mimeType: "image/png", buffer: maakPng(400, 100) });
+  await expect(page.locator("[data-foto]")).toHaveCount(1);
+  await expect(paneel).toContainText("0 van 2 punten gekozen.");
+  await klikMm(page, 10, 5);
+  await klikMm(page, 200, 5);
+  await expect(page.locator("[data-fotopunt]")).toHaveCount(2);
+  await paneel.getByLabel("Afstand").fill("210");
+  await paneel.getByRole("button", { name: "Toepassen" }).click();
+  // het eerste punt ligt nu op (0, 0) en het tweede op (210, 0): de matrix van de foto rekent het na
+  const m = (await page.locator("[data-foto]").getAttribute("transform"))!.match(/-?[\d.e-]+/g)!.map(Number);
+  const s0 = 210 / 400;
+  const A = [10 / s0, (s0 * 100 - 5) / s0];
+  const B = [200 / s0, (s0 * 100 - 5) / s0];
+  const naar = (p: number[]) => [m[0]! * p[0]! + m[2]! * p[1]! + m[4]!, m[1]! * p[0]! + m[3]! * p[1]! + m[5]!];
+  expect(naar(A)[0]).toBeCloseTo(0, 3);
+  expect(naar(A)[1]).toBeCloseTo(0, 3);
+  expect(naar(B)[0]).toBeCloseTo(210, 3);
+  expect(naar(B)[1]).toBeCloseTo(0, 3);
+  // FO4: P verbergt en toont
+  await page.keyboard.press("p");
+  await expect(page.locator("[data-foto]")).toHaveCount(0);
+  await page.keyboard.press("p");
+  await expect(page.locator("[data-foto]")).toHaveCount(1);
+  // FO6: na herladen en openen staat de foto er weer, met dezelfde plaats
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.locator("[data-ontwerp='foto']").dblclick();
+  await expect(page.locator("[data-foto]")).toHaveAttribute("transform", `matrix(${m.join(" ")})`);
 });
