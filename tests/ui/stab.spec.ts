@@ -203,3 +203,18 @@ test("Naaiproef (N4): toevoegen in Export, verschil met kleur, marges voorstelle
   await page.getByRole("button", { name: "Naar Export" }).click();
   await expect(page.getByRole("region", { name: "Naaiproeven" }).getByRole("row")).toHaveCount(2);
 });
+
+test("Exportbundel (N9): lotus 210 NL → 6 bestanden met overzichtsblad; als zip één bestand", async ({ page }) => {
+  await importeerLotus(page);
+  const keuzes = page.getByRole("region", { name: "Keuzes" });
+  await keuzes.getByRole("checkbox", { name: /^297 mm$/ }).uncheck();
+  await keuzes.getByRole("radio", { name: "NL" }).check();
+  await page.getByRole("radio", { name: "in een map" }).check();
+  await page.getByRole("button", { name: "Alles voor het atelier" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Klaar: 6 bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("a[download='lotus_overzicht_210.pdf']")).toHaveCount(1);
+  await page.getByRole("radio", { name: "als zip" }).check();
+  await page.getByRole("button", { name: "Alles voor het atelier" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Klaar: 1 bestanden\.$/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("a[download='lotus – atelier – 210.zip']")).toHaveCount(1);
+});

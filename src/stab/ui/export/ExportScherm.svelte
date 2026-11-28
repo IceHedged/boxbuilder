@@ -17,6 +17,7 @@
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
   import type { Snippet } from "svelte";
   import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
+  import { bundelMap, exporteerBundel, zipSchrijver } from "../../export/bundel";
 
   let {
     bib,
@@ -188,6 +189,52 @@
       }));
   }
 
+  // N9 (EB1, EB2): alles voor het atelier, per gekozen maat, in een map of als zip (de keuze onthouden)
+  const BUNDEL = "bound.stab.bundel";
+  let bundelZip = $state(globalThis.localStorage?.getItem(BUNDEL) === "zip");
+  $effect(() => {
+    globalThis.localStorage?.setItem(BUNDEL, bundelZip ? "zip" : "map");
+  });
+  export async function bundelNu() {
+    if (!patroon || bezig) return;
+    stop = false;
+    downloads.forEach((d) => URL.revokeObjectURL(d.url));
+    downloads = [];
+    const opgeslagen: { naam: string; data: Uint8Array | string }[] = [];
+    const naar = (sub: string) => ({
+      tekst: async (n: string, t: string) => {
+        await bib.fs.schrijf(`${map}/${sub}/${n}`, t);
+        opgeslagen.push({ naam: `${sub}/${n}`, data: t });
+      },
+      binair: async (n: string, d: Uint8Array) => {
+        await bib.fs.schrijfBinair(`${map}/${sub}/${n}`, d);
+        opgeslagen.push({ naam: `${sub}/${n}`, data: d });
+      },
+    });
+    let laatste: Uitkomst | null = null;
+    const alle: string[] = [];
+    for (const maat of opties.sizes) {
+      const sub = bundelMap(patroon.name, maat);
+      const z = bundelZip ? zipSchrijver(sub) : null;
+      if (!z) await bib.fs.maakMap(`${map}/${sub}`);
+      laatste = await exporteerBundel(patroon, maat, echteOpties, z ? z.schrijver : naar(sub), { pdf: (p, ti, pat) => maakStabPdf(p, ti, pat), png }, (g, n, taak) => (bezig = taak ? { gedaan: g, totaal: n, label: taak.bestand } : null), () => stop);
+      if (laatste.fout || laatste.geannuleerd) break;
+      if (z) {
+        const data = z.klaar();
+        await bib.fs.schrijfBinair(`${map}/${sub}.zip`, data);
+        opgeslagen.push({ naam: `${sub}.zip`, data });
+        alle.push(`${sub}.zip`);
+      } else alle.push(...laatste.bestanden.map((b) => `${sub}/${b}`));
+    }
+    bezig = null;
+    if (laatste) uitkomst = { ...laatste, bestanden: alle };
+    if (!inTauri())
+      downloads = opgeslagen.map((o) => ({
+        naam: o.naam.split("/").pop()!,
+        url: URL.createObjectURL(new Blob([typeof o.data === "string" ? o.data : new Uint8Array(o.data)], { type: o.naam.endsWith(".pdf") ? "application/pdf" : o.naam.endsWith(".zip") ? "application/zip" : "application/octet-stream" })),
+      }));
+  }
+
   const voorbeeld = $derived.by(() => {
     void rev;
     if (!toonVoorbeeld || !perMaat[0]?.v) return [];
@@ -294,6 +341,11 @@
         {#if inTauri()}<button onclick={kiesMap}>{t("stab.e.wijzig")}</button><button onclick={() => bib.fs.toon?.(map)} title="Ctrl+Shift+O">{t("stab.e.openMap")}</button>{/if}
         <ul class="taken">{#each taken as tk (tk.bestand)}<li>{tk.bestand}</li>{/each}</ul>
         <button class="primair" disabled={!taken.length || !!bezig} onclick={exporteerNu} title="Ctrl+E">{t("stab.e.exporteer")}</button>
+        <div class="bundel">
+          <button disabled={!opties.sizes.length || !!bezig} onclick={() => void bundelNu()} title={t("stab.e.bundelUitleg")}>{t("stab.e.bundel")}</button>
+          <label><input type="radio" name="bundel" checked={!bundelZip} onchange={() => (bundelZip = false)} /> {t("stab.e.bundelMap")}</label>
+          <label><input type="radio" name="bundel" checked={bundelZip} onchange={() => (bundelZip = true)} /> {t("stab.e.bundelZip")}</label>
+        </div>
         {#if bezig}
           <progress max={bezig.totaal} value={bezig.gedaan}></progress> <span>{bezig.label}</span>
           <button onclick={() => (stop = true)}>{t("stab.annuleren")}</button>

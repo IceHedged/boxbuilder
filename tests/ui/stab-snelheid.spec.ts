@@ -18,3 +18,15 @@ test("alles exporteren (lotus): beide maten, alle bestanden, stappenblad in 2 en
   await expect(page.locator("a[download$='.pdf']")).toHaveCount(8);
   expect(duur).toBeLessThan(5000);
 });
+
+test("EB4: alles voor het atelier (lotus, 210) < 5 s", async ({ page }) => {
+  await importeerLotus(page);
+  const keuzes = page.getByRole("region", { name: "Keuzes" });
+  await keuzes.getByRole("checkbox", { name: /^297 mm$/ }).uncheck();
+  const t0 = Date.now();
+  await page.getByRole("button", { name: "Alles voor het atelier" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
+  const duur = Date.now() - t0;
+  console.log(`alles voor het atelier (lotus 210): ${duur} ms`);
+  expect(duur).toBeLessThan(5000);
+});
