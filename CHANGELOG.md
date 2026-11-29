@@ -1,5 +1,86 @@
 # Wijzigingen
 
+## 0.7.2 – 29 november 2026
+
+Volgens [plan 0.7.2](docs/Bound%20%E2%80%93%20plan%200.7.2%20wikkel-opties%20en%20drie%20plannen%20%28meer%20rugmaten%2C%20volle%20wikkel%2C%20twee%20draden%29.md) en de [splitsing in twee sessies](docs/Bound%20%E2%80%93%20plan%200.7.2%20splitsing%20in%20twee%20sessies%20%28wikkel%20en%20studio%29.md): sessie W (wikkel, stappen W-1–W-8) en sessie S (studio, stappen S-1–S-6). Samengevoegd uit `docs/changelog/0.7.2-wikkel.md` en `docs/changelog/0.7.2-studio.md`.
+
+### Sessie W: wikkel
+
+#### Nieuw in de wikkel
+
+- **Stempelvak (deel A1, WV5–WV7).** Keuzelijst "Stempelvak": boven (standaard, gelijk aan 0.7.1), onder of geen. Onder: alle tekstvakken staan 50 mm hoger (merk top 10, streep 19,5, binding 22,5, Japanse naam 37,5); het stempelvak staat op y 49–99; de ruimte tussen tekst en stempelvak is 8,5 mm. Geen: het tekstblok staat verticaal in het midden. De plaatsen staan in het formaat (`stempel.plaatsen`); de berekening staat in `src/gedeeld/wikkel/plaats.ts`.
+- **Aantal vellen (deel A2, WV1).** Veld "Aantal vellen", 1–20, standaard 1. Het veld weigert 0 en 21. Elk vel in de PDF is gelijk.
+- **Gemengd vel (deel A3, WV2–WV4, WV8, WV9).** Vinkje "Verschillende wikkels op één vel". Het paneel toont een raster van de vakken (2 × 3, uit het formaat). Elk vak kiest een patroon uit de Bibliotheek (alleen patronen met een wikkelformaat), een naam, een Japanse naam en een bron voor de afbeelding. Een vak zonder keuze krijgt het geladen patroon. "Vak kopiëren naar alle vakken" zet één vak in alle vakken. Merknaam, voorkant rechts en snijlijnen gelden voor het hele vel. Het bestand bewaart de patroonnaam per vak, niet een kopie. Een verdwenen patroon geeft de melding "Patroon … bestaat niet meer. Vak … gebruikt het geladen patroon."
+- **Dubbelzijdig met de naaivolgorde binnenin (deel E, WD1–WD12).** Vinkje "Dubbelzijdig: naaivolgorde binnenin". Elk vel krijgt twee pagina's: buiten en binnen, om en om. De binnenkant van de wikkel in kolom c staat op de binnenpagina in kolom 1 − c; de panelen ruilen ook. De tekst is de korte vorm van de reeks (`korteVorm` in `src/stab/kern/reeks.ts`, bijvoorbeeld "1 in bij 1 (rug, kop) · 2 uit bij 2 · …") in de taal van Export, onder de titel "Naaivolgorde" ("Sewing order"). Lettergrootte 6,5 pt, in stappen van 0,25 pt tot 5 pt. Past de reeks op 5 pt niet, dan een melding en geen PDF. Het voorbeeld heeft een knop Buitenkant / Binnenkant. Afdrukken: tekst "Druk dubbelzijdig af, omslaan langs de lange zijde, op 100 %." en daarna de vraag "Staat de naaivolgorde binnen de juiste wikkel?".
+
+#### Bestanden
+
+- Nieuw: `src/gedeeld/wikkel/plaats.ts`, `vellen.ts`, `binnen.ts`; `src/stab/wikkel/vakken.ts`.
+- Veranderd: `formaat.ts`, `formaten/wikkel-99.ts`, `svg.ts`, `pdf.ts`, `vel.ts`, `instellingen.ts` (nieuwe velden `stempel`, `vellen`, `gemengd`, `vakken`, `dubbelzijdig`; een oud `<naam>_wikkel.json` blijft geldig), `src/stab/wikkel/maak.ts`, `src/stab/ui/export/Wikkel.svelte`, `ExportScherm.svelte`, `AfdrukVenster.svelte` (optie `hulp`).
+- Kern (SP3): alleen een nieuwe functie `korteVorm` in `reeks.ts`. `write`, `STRINGS` en `formatText` zijn gelijk. De referentietests van de reeks zijn groen en niet aangepast.
+- Teksten (SP5): 20 nieuwe sleutels `wikkel.*` in `nl.json` en `en.json`. Geen bestaande sleutel is veranderd.
+- Geen sneltoetsen (SP7). Geen nieuwe bibliotheken (W7).
+
+#### Tests
+
+- Nieuw: `tests/gedeeld/wikkel/w7-stempel.test.ts` (WT-15), `w8-vellen.test.ts` en `w8-vellen.zwaar.test.ts` (WT-13, WT-17, WT-18, WT-22, WV4), `w9-gemengd.test.ts` (WT-14, WT-16, WD12), `w10-binnen.test.ts` (WT-18 t/m WT-23 en de korte vorm), aanvulling in `w6-status-bewaren.test.ts` (patronen voor de vakken), `tests/ui/wikkel-072.spec.ts` (rooktest).
+- Alle tests van 0.7.1 blijven groen, ook WT-10.
+- WT-24 (één vel dubbelzijdig afdrukken en vouwen) is handwerk voor de atelierproef.
+
+#### Keuzes bij onduidelijke regels
+
+- Korte vorm: "<nr> <in|uit> bij <gat>", omslagen tussen haakjes; een weefnoot staat er niet in.
+- Stempel "geen": onderkant van het tekstblok = top Japanse naam + regelhoogte × lettergrootte (zonder Japanse naam: onderkant bindingskader).
+- Een vak zonder patroonkeuze neemt de naam en de Japanse naam van het deel Wikkel. Een vak met een patroon neemt de titel van dat patroon; de Japanse naam is dan leeg (het schema heeft er geen veld voor). "Eigen afbeelding" in een vak gebruikt de eigen afbeelding van het deel Wikkel.
+- Binnenpagina: regelhoogte 1,2 × lettergrootte; elk vak gebruikt dezelfde marges (3 mm tot de buitenrand en de snijlijnen, 2,5 mm tot een vouw en de rug), zodat elke wikkel dezelfde grootte krijgt.
+- Afdrukken van een dubbelzijdig vel: één vel, twee pagina's. "Aantal vellen" geldt alleen voor de PDF.
+
+### Sessie S: studio
+
+#### Deel F: het canvas van de Studio staat vast
+
+- De balken boven het canvas hebben een vaste hoogte en breken niet meer af. Een melding en de hulptekst staan in een vaste statusrij onder de balken.
+- Een melding, een gereedschap, een filter, een selectie of een paneel verschuift het canvas niet meer (VT-1).
+
+#### Deel I: millimeters weergeven
+
+- Twee linialen langs het canvas: langs de rug (0 = kop) en in de diepte (0 = rugrand). Streepjes van 1, 5 en 10 mm met getallen bij 10 mm. Bij een kleine zoom verdwijnen eerst de 1 mm-streepjes en dan de 5 mm-streepjes.
+- Een markering toont de cursor op beide linialen; een selectie kleurt een vlak.
+- De linialen volgen Rechtop en Achterkant. De stand wordt onthouden (`bound.stab.mm`).
+- Het canvas verandert niet van plaats of maat.
+
+#### Deel H: motief invoegen
+
+- Kies een geldig motief uit de motiefbibliotheek en zet het als spook in het open ontwerp. Het spook volgt de muis langs de rug. Enter of een klik zet het neer; het motief wordt een module.
+- Een gat dat niet past, is rood. Een gat precies op een bestaand gat: de vraag of de gaten samenvoegen.
+- Gevonden en hersteld: de pijltoetsen bij een spook (Verplaatsen, Kopiëren, plakken) deden niets bij gewone zoom.
+
+#### Deel G: formaat wijzigen
+
+- Opdracht "Formaat wijzigen…" in de Studio en bij een patroon in de Bibliotheek: nieuwe rugmaat (210, 297 of eigen 50–1000 mm) en bindingsdiepte (5–200 mm).
+- Methode langs de rug: opnieuw verdelen (patroon met motieven en layout), schalen, vast vanaf de kop, in het midden of vanaf de staart. In de diepte: vast of schalen. Na schalen springen de gaten naar het raster; de grootste afwijking staat in het venster.
+- Een patroon met meer maten: kies de maat die verandert, of voeg een maat toe.
+- Voorbeeld als grijs spook op het canvas; een gat buiten de rug of de bindingsdiepte is rood. Toepassen kan altijd; de controles melden het daarna.
+- Als kopie bewaren (standaard): een nieuw patroon "<titel> <maat>". Anders: eerst een versie, dan verandert het patroon; Toepassen is één stap in Ongedaan maken.
+- Nieuw bestand `src/stab/kern/formaat.ts`. Het patroonbestand houdt zijn vorm (B4).
+
+#### Nieuwe sneltoetsen
+
+| Toets | Werking | Gecontroleerd |
+| --- | --- | --- |
+| U | Millimeters weergeven aan of uit | vrij in Studio en Export |
+| I | Motief invoegen | vrij in Studio en Export |
+
+Formaat wijzigen heeft geen sneltoets.
+
+#### Niet-zichtbare wijzigingen
+
+- `Ontwerp.momentopname` bewaart ook `spine` (voor Ongedaan maken van Formaat wijzigen).
+- Nieuwe taalsleutels: `stab.studio.mm.*`, `stab.studio.motiefInvoegen.*`, `stab.studio.hint.motief`, `stab.studio.formaat.*`, `stab.handeling.motiefInvoegen`, `stab.handeling.formaat`, `stab.melding.motief*`, `stab.melding.formaat*`, `stab.melding.fout.formaat*`. Geen sleutel is gewijzigd of verplaatst (SP5). Geen nieuwe bibliotheken (W7).
+- Nieuwe tests: `tests/stab/s9-liniaal.test.ts`, `s9-motief-invoegen.test.ts`, `s9-formaat.test.ts`, `s9-formaat-bib.test.ts`; `tests/ui/stab-vast.spec.ts`, `stab-liniaal.spec.ts`, `stab-motief.spec.ts`, `stab-formaat.spec.ts`.
+
+- Versie 0.7.2 (package, Tauri, Cargo).
+
 ## 0.7.1 – 28 november 2026
 
 Volgens [plan 0.7.1](docs/Bound%20%E2%80%93%20plan%200.7.1%20wikkel%20voor%20boekjes%20van%2099%20mm%20in%20Export.md), stappen W0–W8. De wikkel-tool voor boekjes van 99 mm zit nu in het scherm Export van StabApp Studio.
