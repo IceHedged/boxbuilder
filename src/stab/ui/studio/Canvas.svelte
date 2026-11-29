@@ -4,7 +4,7 @@
   import { onMount } from "svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { lineKey, POINT_TOL, type DraadSleutel, type Snap } from "../../kern/ontwerp";
-  import { itemKeyStr } from "../../kern/patroon";
+  import { expand, itemKeyStr } from "../../kern/patroon";
   import type { Analyse, Studio } from "./toestand.svelte";
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
   import { fotoNaarOntwerp, ontwerpNaarFoto, svgMatrix, verschuif, type Onderlaag } from "../../kern/onderlaag";
@@ -590,6 +590,15 @@
               <circle cx={x + p.dx} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={kleur} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-rij-spook={i + 1} data-rood={p.fout ? 1 : 0} />
             {/each}
           {/if}
+        {/each}
+      {/if}
+      <!-- FW6: het voorbeeld van Formaat wijzigen: grijs spook; rood buiten de rug of de bindingsdiepte -->
+      {#if studio.formaatVoorbeeld}
+        {@const fv = studio.formaatVoorbeeld}
+        {@const fi = expand(fv.patroon, fv.rug)}
+        <rect x={0} y={0} width={fv.rug} height={fv.diepte} fill="none" stroke="#7a6f5d" stroke-width={sw(1)} stroke-dasharray={`${sw(4)} ${sw(3)}`} data-formaat-kader />
+        {#each Object.entries(fi.holes) as [h, [x, y]] (h)}
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={fv.rood.has(Number(h)) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-formaat-spook data-rood={fv.rood.has(Number(h)) ? 1 : 0} />
         {/each}
       {/if}
       <!-- spook (B10) -->

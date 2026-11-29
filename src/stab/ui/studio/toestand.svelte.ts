@@ -14,6 +14,9 @@ import { bewaarMm, leesMm } from "./liniaal";
 import { motiefInvoeg, motiefVoorbeeld, plaatsMotief, standaardX, type MotiefInvoeg } from "../../kern/invoegen";
 import { t as vertaal } from "../../../i18n/taal.svelte";
 import { vul } from "../../../i18n";
+import { pasFormaatToe, type FormaatResultaat } from "../../kern/formaat";
+import { bewaarFormaat } from "../../bibliotheek/formaat";
+import type { Patroon } from "../../kern/patroon";
 
 export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
 export const GEREEDSCHAP: [Gereedschap, string][] = [
@@ -549,6 +552,45 @@ export class Studio {
     }
     this.kiesMotief = true;
   }
+  // ------------------------------------------------------------------ deel G: Formaat wijzigen (FW1–FW9)
+  formaatOpen = $state(false);
+  /** FW6: het voorbeeld als spook op het canvas. */
+  formaatVoorbeeld = $state.raw<FormaatResultaat | null>(null);
+  /** FW1: dezelfde redenen als bij Motief invoegen (geen ontwerp, motiefmodus, alleen lezen). */
+  get formaatReden() {
+    return this.motiefInvoegenReden;
+  }
+  openFormaat() {
+    if (this.formaatReden) {
+      this.melding = { soort: "info", code: `motiefInvoegenReden.${this.formaatReden}` };
+      return;
+    }
+    this.formaatOpen = true;
+  }
+  sluitFormaat() {
+    this.formaatOpen = false;
+    this.formaatVoorbeeld = null;
+  }
+  /** Het patroon zoals de Studio het nu heeft (ook met wijzigingen die nog niet bewaard zijn). */
+  formaatBron(): Patroon | null {
+    return this.ontwerp ? (this.ontwerp.naarPatroon() as Patroon) : null;
+  }
+  /** FW8: als kopie in de Bibliotheek, of in het open ontwerp: eerst een versie (N8), dan één stap in Ongedaan maken. */
+  async formaatToepassen(r: FormaatResultaat, kopie: boolean) {
+    const d = this.ontwerp;
+    const bron = this.formaatBron();
+    if (!d || !bron || !this.bib) return;
+    this.sluitFormaat();
+    if (kopie) {
+      const kopieItem = await bewaarFormaat(this.bib, this.item, bron, r, true);
+      this.melding = { soort: "info", code: "formaatKopie", waarden: { titel: kopieItem.title } };
+      return;
+    }
+    if (this.item) await new Versies(this.bib).maak(this.item.name, bewaarTekst(bron));
+    if (this.doe("formaat", (o) => pasFormaatToe(o, r)))
+      this.melding = { soort: "info", code: "formaatToegepast", waarden: { rug: String(r.rug), diepte: String(r.diepte) } };
+  }
+
   /** MI3: het motief als spook, met de middellijn in het midden van de rug; pijltoetsen en muis verplaatsen, Enter zet neer. */
   startMotiefInvoegen(data: Record<string, unknown>) {
     const d = this.ontwerp;

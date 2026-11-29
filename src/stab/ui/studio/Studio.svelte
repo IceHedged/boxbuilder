@@ -15,6 +15,7 @@
   import { taal } from "../../../i18n/taal.svelte";
   import MotiefPaneel from "./MotiefPaneel.svelte";
   import MotiefKiezer from "./MotiefKiezer.svelte";
+  import FormaatVenster from "./FormaatVenster.svelte";
   import { AUTOSAVE_MS, GEREEDSCHAP, type Studio } from "./toestand.svelte";
 
   let {
@@ -115,7 +116,7 @@
     return el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
   }
   function toets(e: KeyboardEvent) {
-    if (!actief || nieuwOpen || kalOpen || studio.kiesMotief) return;
+    if (!actief || nieuwOpen || kalOpen || studio.kiesMotief || studio.formaatOpen) return;
     // NS5: de bediening van de simulatie gaat voor
     if (studio.sim && !e.ctrlKey && !e.metaKey && !isTypen(e)) {
       const n = simStappen.length;
@@ -304,6 +305,8 @@
     <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
     <!-- MI1, MI9: uit (grijs, met de reden) in de motiefmodus -->
     <button disabled={!!studio.motiefInvoegenReden} onclick={() => studio.openMotiefKiezer()} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as Sleutel) : t("stab.studio.motiefInvoegen.uitleg")}>{t("stab.studio.motiefInvoegen.knop")}</button>
+    <!-- FW1: Formaat wijzigen; grijs met de reden als er geen bewerkbaar ontwerp open is -->
+    <button disabled={!!studio.formaatReden} data-formaat-knop onclick={() => studio.openFormaat()} title={studio.formaatReden ? t(`stab.melding.motiefInvoegenReden.${studio.formaatReden}` as Sleutel) : t("stab.studio.formaat.uitleg")}>{t("stab.studio.formaat.knop")}</button>
     <button class:aan={!!studio.sim} aria-pressed={!!studio.sim} disabled={!simKan && !studio.sim} title={simKan ? "S" : simReden} onclick={() => (studio.sim ? studio.stopSim() : startSim())}>{t("stab.sim.knop")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.verwijderSelectie()}>{t("stab.studio.verwijderen")}</button>
     <span class="tussen"></span>
@@ -360,6 +363,9 @@
 </div>
 
 <MotiefKiezer {studio} />
+{#if studio.formaatOpen && studio.formaatBron()}
+  <FormaatVenster patroon={studio.formaatBron()!} voorbeeld={(r) => (studio.formaatVoorbeeld = r)} toepassen={(r, kopie) => studio.formaatToepassen(r, kopie)} sluit={() => studio.sluitFormaat()} />
+{/if}
 
 {#if nieuwOpen}
   <div class="dialoog" role="dialog" aria-label={t("stab.nieuw.titel")}>

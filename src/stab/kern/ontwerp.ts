@@ -18,7 +18,7 @@ export const FRACTIONS: [number, number][] = [
 export const EDGE_TOL = 0.01; // mm: zo dicht bij x = 0, x = rug of y = 0 is een rand
 export const STUDIO_DEFAULTS = { grid: 2.5, depth: 40.0, zoom: null, reference: null, drill: 1.5 };
 export const GRID_CHOICES = [1.0, 1.25, 2.5, 5.0];
-const EXTRA_KEYS = ["weave", "modules", "wrap_first", "links", "notes"] as const;
+const EXTRA_KEYS = ["weave", "modules", "wrap_first", "links", "notes", "spine"] as const;
 
 type Obj = Record<string, unknown>;
 export type P = [number, number];
