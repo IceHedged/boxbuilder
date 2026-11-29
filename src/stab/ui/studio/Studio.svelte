@@ -267,7 +267,7 @@
 
 <div class="studio">
   <div class="balk">
-    <strong class="titel">{studio.ontwerp ? studio.ontwerp.title : t("stab.studio.geenOntwerp")}{studio.gewijzigd ? " •" : ""}</strong>
+    <strong class="titel" title={studio.ontwerp ? studio.ontwerp.title : ""}>{studio.ontwerp ? studio.ontwerp.title : t("stab.studio.geenOntwerp")}{studio.gewijzigd ? " •" : ""}</strong>
     {#if studio.motiefPad}<span class="label">{t("stab.studio.motiefmodus")}</span>{/if}
     <span class="ruimte"></span>
     <button onclick={bewaar} disabled={!studio.ontwerp} title="Ctrl+S">{t("stab.studio.opslaan")}</button>
@@ -304,18 +304,21 @@
     <span class="tussen"></span>
     <label title={t("stab.studio.achterkantUitleg")}><input type="checkbox" bind:checked={studio.achterkant} /> {t("stab.studio.achterkant")}</label>
     <label title={t("stab.studio.rechtopUitleg")}><input type="checkbox" checked={studio.rechtop} onchange={(e) => zetRechtop(e.currentTarget.checked)} /> {t("stab.studio.rechtop")}</label>
-    <span class="hint">{hint}</span>
   </div>
-  {#if studio.melding}
-    <div class="melding {studio.melding.soort}" role="status">
-      <span>{meldingTekst}</span>
-      {#if studio.melding.actie}
-        {@const a = studio.melding.actie}
-        <button onclick={() => { a.doe(); studio.melding = null; }}>{t(`stab.melding.actie.${a.code}` as Sleutel)}</button>
+  <!-- VF2, VF3, VF5: vaste statusrij. De ruimte is er altijd, ook zonder tekst; te lange tekst: één regel met "…" en de hele tekst in een tooltip. -->
+  <div class="statusrij" data-studio-status>
+    <div class="melding {studio.melding?.soort ?? 'leeg'}" role={studio.melding ? "status" : undefined}>
+      {#if studio.melding}
+        <span class="tekst" title={meldingTekst}>{meldingTekst}</span>
+        {#if studio.melding.actie}
+          {@const a = studio.melding.actie}
+          <button onclick={() => { a.doe(); studio.melding = null; }}>{t(`stab.melding.actie.${a.code}` as Sleutel)}</button>
+        {/if}
+        <button class="sluit" aria-label={t("knop.sluiten")} onclick={() => (studio.melding = null)}>×</button>
       {/if}
-      <button class="sluit" aria-label={t("knop.sluiten")} onclick={() => (studio.melding = null)}>×</button>
     </div>
-  {/if}
+    <span class="hint" title={hint}>{hint}</span>
+  </div>
   <div class="werk">
     <div class="vlak">
       {#if studio.ontwerp}
@@ -390,17 +393,32 @@
     height: 100%;
     min-height: 0;
   }
+  /* VF2: vaste hoogte; nooit afbreken naar een tweede regel. Past alles niet: de balk schuift zijwaarts (zonder schuifbalk). */
   .balk {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.35rem 0.8rem;
+    padding: 0 0.8rem;
+    height: 2.5rem;
+    flex: none;
+    box-sizing: border-box;
     border-bottom: 1px solid #e2ddd3;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
     font-size: 0.85rem;
+  }
+  .balk > :global(*) {
+    flex: none;
+    white-space: nowrap;
   }
   .titel {
     font-size: 1rem;
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 0 1 auto !important;
   }
   .ruimte {
     flex: 1;
@@ -422,10 +440,23 @@
     color: white;
     border-color: #6b5a45;
   }
+  .statusrij {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    height: 2.1rem;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-bottom: 1px solid #e2ddd3;
+    font-size: 0.85rem;
+  }
   .hint {
     color: #888;
     font-size: 0.8rem;
-    margin-left: auto;
+    flex: 0 1 40%;
+    text-align: right;
+    padding-right: 0.8rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -433,11 +464,25 @@
   }
   .melding {
     display: flex;
+    flex: 1 1 60%;
+    min-width: 0;
+    height: 100%;
     gap: 0.8rem;
     align-items: center;
-    padding: 0.4rem 1rem;
-    font-size: 0.85rem;
+    padding: 0 1rem;
     background: #eef3f6;
+    white-space: nowrap;
+  }
+  .melding.leeg {
+    background: transparent;
+  }
+  .melding .tekst {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .melding button {
+    flex: none;
   }
   .melding.waarschuwing {
     background: #fbf3dc;
