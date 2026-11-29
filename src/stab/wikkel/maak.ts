@@ -1,6 +1,7 @@
 // Plan 0.7.1: de instellingen van de wikkel + de uitgebreide instance van een maat → bron, SVG en PDF.
 // Gebruikt door het deel Wikkel in Export (voorbeeld) en door de export zelf (PDF).
 import { eigenBron, geenBron, type EigenAfbeelding } from "../../gedeeld/wikkel/afbeelding";
+import type { BinnenInhoud } from "../../gedeeld/wikkel/binnen";
 import type { AfbeeldingsBron, WikkelFormaat } from "../../gedeeld/wikkel/formaat";
 import { leegVak, type VakKeuze, type WikkelBestand } from "../../gedeeld/wikkel/instellingen";
 import { maakWikkelPdf, type PdfVak, type WikkelLetterLader } from "../../gedeeld/wikkel/pdf";
@@ -8,6 +9,7 @@ import { zoekFormaten } from "../../gedeeld/wikkel/register";
 import { maakVelSvg, type VakInhoud } from "../../gedeeld/wikkel/svg";
 import { aantalVakken } from "../../gedeeld/wikkel/vel";
 import type { Instance } from "../kern/patroon";
+import { korteVorm, write, type Taal } from "../kern/reeks";
 import { boekVan } from "./boek";
 import { patroonBron } from "./bron-patroon";
 
@@ -69,10 +71,30 @@ export function voorbeeldSvg(f: WikkelFormaat, inst: Instance, i: WikkelBestand,
   return maakVelSvg(f, { ...inh, afbeelding: bron.teken(f, i.voorkantRechts, "voorbeeld"), ...(vakken ? { vakken } : {}) });
 }
 
+/** WD4, WD5, WD8: de stappen in de korte vorm, uit de kern (K1), in de taal van Export, voor elk vak van zijn eigen patroon.
+ * `verborgenKnoop`: zoals bij Export. Elk vak zonder keuze, of met een verdwenen patroon, krijgt de reeks van het geladen patroon. */
+export interface BinnenOpties {
+  taal: Taal;
+  /** i18n-tekst van de titel in de taal van Export ("Naaivolgorde" / "Sewing order"). */
+  titel: string;
+  verborgenKnoop: boolean;
+}
+
+export function binnenInhoud(f: WikkelFormaat, geladen: Instance, i: WikkelBestand, o: BinnenOpties, zoek?: ZoekPatroon): Omit<BinnenInhoud, "voorkantRechts"> {
+  const reeks = (inst: Instance) => korteVorm(write(o.verborgenKnoop && !inst.hidden_knot ? { ...inst, hidden_knot: true } : inst), o.taal);
+  const vakken = Array.from({ length: aantalVakken(f) }, (_, n) => {
+    const k = i.vakken[n];
+    const gevonden = i.gemengd && zoek && k?.patroon ? zoek(k.patroon) : null;
+    return reeks(gevonden ?? geladen);
+  });
+  return { titel: o.titel, vakken };
+}
+
 /** WE9, WP1, WV1, WV2: de PDF. */
-export function wikkelPdf(f: WikkelFormaat, inst: Instance, i: WikkelBestand, eigen: EigenAfbeelding | null, titel: string, onderwerp: string, letters?: WikkelLetterLader, zoek?: ZoekPatroon): Promise<Uint8Array> {
+export function wikkelPdf(f: WikkelFormaat, inst: Instance, i: WikkelBestand, eigen: EigenAfbeelding | null, titel: string, onderwerp: string, letters?: WikkelLetterLader, zoek?: ZoekPatroon, binnen?: BinnenOpties): Promise<Uint8Array> {
   const vakken = i.gemengd && zoek ? gemengdeBronnen(f, inst, i, eigen, zoek).vakken : undefined;
-  return maakWikkelPdf(f, { ...instellingen(i), ...(vakken ? { vakken } : {}) }, bronVoor(inst, i, eigen), titel, onderwerp, letters);
+  const b = i.dubbelzijdig && binnen ? binnenInhoud(f, inst, i, binnen, zoek) : undefined;
+  return maakWikkelPdf(f, { ...instellingen(i), ...(vakken ? { vakken } : {}), ...(b ? { binnen: b } : {}) }, bronVoor(inst, i, eigen), titel, onderwerp, letters);
 }
 
 /** Het vel zoals de PDF het neemt (voor het afdrukken, WK2): SVG-pagina A4 staand. */

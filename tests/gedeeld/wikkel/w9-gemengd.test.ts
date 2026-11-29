@@ -77,3 +77,11 @@ describe("WT-16: oud bestand en verwijderd patroon", () => {
     expect(t).not.toContain("holes");
   });
 });
+
+describe("WD12: dubbelzijdig in het bestand", () => {
+  it("standaard uit; gaat heen en terug; een oud bestand krijgt de standaard", () => {
+    expect(std.dubbelzijdig).toBe(false);
+    expect(leesInstellingen(schrijfInstellingen({ ...std, dubbelzijdig: true }), std).dubbelzijdig).toBe(true);
+    expect(leesInstellingen('{"naam":"Oud"}', std).dubbelzijdig).toBe(false);
+  });
+});

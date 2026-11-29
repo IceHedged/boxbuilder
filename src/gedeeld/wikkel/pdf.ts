@@ -4,6 +4,7 @@ import { jsPDF } from "jspdf";
 import "svg2pdf.js";
 import regulierUrl from "../fonts/SortsMillGoudy-Regular.ttf?url";
 import cursiefUrl from "../fonts/SortsMillGoudy-Italic.ttf?url";
+import { NaaivolgordePastNiet, controleBinnen, maakBinnenSvg, type BinnenInhoud } from "./binnen";
 import type { AfbeeldingsBron, StempelPlaats, WikkelFormaat } from "./formaat";
 import { maakVelSvg, type WikkelInhoud } from "./svg";
 import { velPlan } from "./vel";
@@ -56,6 +57,8 @@ export interface WikkelInstellingen {
   vellen?: number;
   /** WV2, WV4: een gemengd vel; elk vel van de PDF is gelijk aan dit vel. */
   vakken?: PdfVak[];
+  /** Plan 0.7.2, WD2: dubbelzijdig; na elk vel een binnenpagina met de naaivolgorde (niet bij de buitenkant: `vakken` blijft het gemengde vel). */
+  binnen?: Omit<BinnenInhoud, "voorkantRechts">;
 }
 
 /** WP5: de tekst in de metadata. */
@@ -63,7 +66,7 @@ export const AFDRUKTEKST = "Afdrukken op 100 % / werkelijke grootte, marges geen
 
 /** Het vel als SVG, in de vorm die de PDF gebruikt (rasterbeelden laat de PDF zelf plaatsen). */
 export function velSvgVoorPdf(f: WikkelFormaat, inst: WikkelInstellingen, bron: AfbeeldingsBron): string {
-  const { vellen: _vellen, vakken, ...rest } = inst;
+  const { vellen: _vellen, vakken, binnen: _binnen, ...rest } = inst;
   const inhoud: WikkelInhoud = {
     ...rest,
     afbeelding: bron.teken(f, inst.voorkantRechts, "pdf"),
@@ -84,6 +87,12 @@ export async function maakWikkelPdf(f: WikkelFormaat, inst: WikkelInstellingen, 
   doc.setProperties({ title: titel, subject: onderwerp, creator: "Bound – StabApp Studio" });
   const vellen = inst.vellen ?? VELLEN_STANDAARD;
   if (!geldigAantalVellen(vellen)) throw new Error(`Aantal vellen ${vellen} is ongeldig (1–20).`);
+  // WD7: past de naaivolgorde niet, dan geen PDF
+  if (inst.binnen) {
+    const c = controleBinnen(f, inst.voorkantRechts, inst.binnen.titel, inst.binnen.vakken);
+    if (!c.past) throw new NaaivolgordePastNiet(c.slecht);
+  }
+  const binnenSvg = inst.binnen ? maakBinnenSvg(f, { ...inst.binnen, voorkantRechts: inst.voorkantRechts }) : null;
   const svgTekst = velSvgVoorPdf(f, inst, bron);
   // WP1, WV2: een rasterbeeld per vak (bij een gemengd vel kan elk vak een eigen beeld hebben)
   const rasters = v.wikkels.map((_, n) => (inst.vakken ? inst.vakken[n]?.bron : bron)?.raster?.(f, inst.voorkantRechts) ?? null);
@@ -105,6 +114,11 @@ export async function maakWikkelPdf(f: WikkelFormaat, inst: WikkelInstellingen, 
       const [dx, dy] = [u * Math.cos(rad) - w * Math.sin(rad), u * Math.sin(rad) + w * Math.cos(rad)];
       doc.addImage(r.data, r.soort, x + dx, y + dy - r.h, r.b, r.h, undefined, "FAST", -r.rot);
       }
+    }
+    // WD2: pagina 2 = binnenkant, met buiten en binnen om en om
+    if (binnenSvg) {
+      doc.addPage("a4", "portrait");
+      await doc.svg(new DOMParser().parseFromString(binnenSvg, "image/svg+xml").documentElement, { x: 0, y: 0, width: v.breedte, height: v.hoogte });
     }
   }
   return new Uint8Array(doc.output("arraybuffer"));

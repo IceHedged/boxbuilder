@@ -1,4 +1,5 @@
 // Plan 0.7.2, WT-13 en WT-17: meer vellen in één PDF. Zwaar (jsdom + svg2pdf): `npm run test:zwaar`.
+// (W-4: ook WT-18 en WD7)
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { geenBron } from "../../../src/gedeeld/wikkel/afbeelding";
@@ -37,5 +38,19 @@ describe("WV4: gemengd vel en meer vellen samen", () => {
     const vak = { binding: "A", jp: "", bron: geenBron };
     const pdf = await maakWikkelPdf(wikkel99, { ...inst, vellen: 2, vakken: Array(6).fill(vak) }, geenBron, "t", undefined, letters);
     expect(tel(pdf, /\/Type \/Page\b/g)).toBe(2);
+  });
+});
+
+describe("WT-18: dubbelzijdig", () => {
+  const binnen = { titel: "Naaivolgorde", vakken: Array(6).fill(["1 in bij 1 (rug)", "2 uit bij 2", "3 in bij 3"]) };
+  it("1 vel → 2 pagina's; 3 vellen → 6 pagina's (buiten en binnen om en om)", async () => {
+    const een = await maakWikkelPdf(wikkel99, { ...inst, binnen }, geenBron, "t", undefined, letters);
+    expect(tel(een, /\/Type \/Page\b/g)).toBe(2);
+    const drie = await maakWikkelPdf(wikkel99, { ...inst, vellen: 3, binnen }, geenBron, "t", undefined, letters);
+    expect(tel(drie, /\/Type \/Page\b/g)).toBe(6);
+  });
+  it("WT-22: past de naaivolgorde niet → fout, geen PDF", async () => {
+    const lang = { titel: "N", vakken: [Array.from({ length: 3000 }, (_, i) => `${i + 1} in bij 1`)] };
+    await expect(maakWikkelPdf(wikkel99, { ...inst, binnen: lang }, geenBron, "t", undefined, letters)).rejects.toThrow(/past niet/);
   });
 });

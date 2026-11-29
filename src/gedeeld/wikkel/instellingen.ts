@@ -30,6 +30,8 @@ export interface WikkelBestand {
   vellen: number;
   gemengd: boolean;
   vakken: VakKeuze[];
+  /** WD1, WD12: dubbelzijdig, met de naaivolgorde binnenin. */
+  dubbelzijdig: boolean;
 }
 
 /** WE2: de eerste keer "Atelier Zadoks"; daarna de laatst gebruikte merknaam (V3: per patroon, de laatste waarde als standaard). */
@@ -55,6 +57,7 @@ export const standaardInstellingen = (boek: Boek, formaat: string, merk = laatst
   vellen: VELLEN_STANDAARD,
   gemengd: false,
   vakken: [],
+  dubbelzijdig: false,
 });
 
 const KANTEN = ["onder", "boven", "links", "rechts"];
@@ -94,6 +97,7 @@ export function leesInstellingen(tekst: string, standaard: WikkelBestand): Wikke
     vellen: typeof o.vellen === "number" && geldigAantalVellen(o.vellen) ? o.vellen : standaard.vellen,
     gemengd: b("gemengd", standaard.gemengd),
     vakken: leesVakken(o.vakken),
+    dubbelzijdig: b("dubbelzijdig", standaard.dubbelzijdig),
   };
 }
 
