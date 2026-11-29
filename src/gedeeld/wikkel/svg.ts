@@ -1,5 +1,6 @@
 // Plan 0.7.1, K3: één vel als SVG, voor het voorbeeld en de PDF (dezelfde tekening). Maten in mm, tekst met eigen maten (WP3).
-import { paneelBreedte, type WikkelFormaat } from "./formaat";
+import { paneelBreedte, type StempelPlaats, type WikkelFormaat } from "./formaat";
+import { tekstPlan } from "./plaats";
 import { basislijn, breedteMm, pasBinding, type Snit } from "./tekst";
 import { velPlan } from "./vel";
 
@@ -12,6 +13,8 @@ export interface WikkelInhoud {
   snijlijnen: boolean;
   /** SVG-inhoud van één achterpaneel (AfbeeldingsBron.teken); leeg bij "Geen afbeelding". */
   afbeelding: string;
+  /** Plan 0.7.2, WV5: plaats van het stempelvak; weggelaten = boven (gelijk aan 0.7.1). */
+  stempel?: StempelPlaats;
 }
 
 const MM_PER_PT = 25.4 / 72;
@@ -30,14 +33,16 @@ function regel(f: WikkelFormaat, tekst: string, snit: Snit, pt: number, midden: 
 function voorkant(f: WikkelFormaat, inh: WikkelInhoud, voorX: number): string {
   const t = f.teksten;
   const m = voorX + paneelBreedte(f) / 2;
+  // WV6, WV7: de tekstvakken schuiven mee met de plaats van het stempelvak
+  const pl = tekstPlan(f, inh.stempel ?? "boven", inh.jp.trim() !== "");
   const uit: string[] = [];
-  uit.push(regel(f, inh.merk, "regulier", t.merk.pt, m, t.merk.top, t.merk.regelhoogte));
-  uit.push(`<rect x="${g(m - t.streep.breedte / 2)}" y="${t.streep.top}" width="${t.streep.breedte}" height="${t.streep.dikte}" fill="#111"/>`);
+  uit.push(regel(f, inh.merk, "regulier", t.merk.pt, m, pl.merkTop, t.merk.regelhoogte));
+  uit.push(`<rect x="${g(m - t.streep.breedte / 2)}" y="${g(pl.streepTop)}" width="${t.streep.breedte}" height="${t.streep.dikte}" fill="#111"/>`);
   const p = pasBinding(inh.binding, f);
   const lh = t.binding.regelhoogte * p.pt * MM_PER_PT;
-  const top = t.binding.top + (t.binding.hoogte - p.regels.length * lh) / 2;
+  const top = pl.bindingTop + (t.binding.hoogte - p.regels.length * lh) / 2;
   p.regels.forEach((r, i) => uit.push(regel(f, r, "cursief", p.pt, m, top + i * lh, t.binding.regelhoogte)));
-  if (inh.jp.trim()) uit.push(regel(f, inh.jp.trim(), "regulier", t.jp.pt, m, t.jp.top, t.jp.regelhoogte));
+  if (inh.jp.trim()) uit.push(regel(f, inh.jp.trim(), "regulier", t.jp.pt, m, pl.jpTop, t.jp.regelhoogte));
   return uit.join("");
 }
 

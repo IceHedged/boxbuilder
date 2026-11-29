@@ -10,6 +10,9 @@ export interface TekstVak {
   regelhoogte: number;
 }
 
+/** Plan 0.7.2, WV5: waar het stempelvak op de voorkant staat. */
+export type StempelPlaats = "boven" | "onder" | "geen";
+
 export interface WikkelFormaat {
   id: string;
   /** i18n-sleutel van de naam. */
@@ -24,7 +27,8 @@ export interface WikkelFormaat {
   /** M4 */
   snijlijnen: { kleur: string; dikte: number; alleenTussen: boolean };
   /** M7 */
-  stempel: { breedte: number; hoogte: number };
+  /** WV9: de toegestane plaatsen komen uit het formaat. */
+  stempel: { breedte: number; hoogte: number; plaatsen: readonly StempelPlaats[] };
   teksten: {
     merk: TekstVak;
     streep: { breedte: number; dikte: number; top: number };
