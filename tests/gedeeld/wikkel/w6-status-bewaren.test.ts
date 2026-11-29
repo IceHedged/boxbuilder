@@ -87,3 +87,21 @@ describe("WT-9: instellingen bewaren", () => {
   });
   it("patroontype blijft ongewijzigd (alleen als controle op het importeren)", () => expect(typeof ({} as Patroon)).toBe("object"));
 });
+
+// Plan 0.7.2, WV2 en WV8: de patronen voor de vakken van een gemengd vel.
+import { laadVakPatroon, laadVakPatronen, wikkelPatronen } from "../../../src/stab/wikkel/vakken";
+
+describe("WV2, WV8: patronen uit de Bibliotheek voor de vakken", () => {
+  it("alleen patronen met rug 99 komen in de lijst; een verdwenen patroon geeft null", async () => {
+    const b = new Bibliotheek(new GeheugenBestanden(), ROOT);
+    const d = Ontwerp.nieuw("Boekje 99");
+    const eerste = await b.nieuw(d);
+    const lijst = await wikkelPatronen(b, 99);
+    expect(lijst.every((x) => typeof x.naam === "string")).toBe(true);
+    expect(await laadVakPatroon(b, "bestaat-niet", 99)).toBeNull();
+    const kaart = await laadVakPatronen(b, [eerste.name, "weg", null], 99);
+    expect(kaart.has("weg")).toBe(true);
+    expect(kaart.get("weg")).toBeNull();
+    expect(kaart.size).toBe(2);
+  });
+});

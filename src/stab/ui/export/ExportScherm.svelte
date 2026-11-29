@@ -4,7 +4,7 @@
   // feiten, controles (F5), draad met opbouw; maten, taal, genaaide dikte, verborgen knoop; bestanden; draadmarges;
   // map kiezen; voorbeeld; voortgang en Annuleren; Export (Ctrl+E), map openen (Ctrl+Shift+O).
   import { t } from "../../../i18n/taal.svelte";
-  import { vul, type Sleutel } from "../../../i18n";
+  import { vertaal, vul, type Sleutel } from "../../../i18n";
   import { leesPatroon, sizesOf, type Patroon } from "../../kern/patroon";
   import { breakdown, PARAMS, type Marges } from "../../kern/draad";
   import { leesBijlage } from "../../pdf/bijlage";
@@ -25,7 +25,9 @@
   import { wikkelLetterCss } from "../../../gedeeld/wikkel/pdf";
   import { boekVan } from "../../wikkel/boek";
   import { bewaarWikkel, leesWikkel } from "../../wikkel/bewaren";
-  import { afdrukSvg, formaatVoor, wikkelPdf } from "../../wikkel/maak";
+  import { afdrukSvg, binnenInhoud, formaatVoor, wikkelPdf, type BinnenOpties } from "../../wikkel/maak";
+  import { NaaivolgordePastNiet, maakBinnenSvg } from "../../../gedeeld/wikkel/binnen";
+  import { laadVakPatronen, wikkelPatronen, type PatroonKeuze } from "../../wikkel/vakken";
   import { wikkelStatus } from "../../wikkel/status";
   import type { WikkelToestand } from "../../wikkel/toestand";
   import { expand } from "../../kern/patroon";
@@ -117,6 +119,22 @@
       wikkel.fout = String((e as Error).message ?? e);
     }
   }
+  /** Plan 0.7.2, WV2, WV8: de patronen van de Bibliotheek voor de vakken en de geladen patronen die de vakken noemen. */
+  let wikkelPatronenLijst = $state.raw<PatroonKeuze[]>([]);
+  let vakPatronen = $state.raw<Map<string, Instance | null>>(new Map());
+  $effect(() => {
+    const w = wikkel;
+    const maat = wikkelMaat;
+    if (!w?.i.gemengd || maat === null) return;
+    const namen = w.i.vakken.map((k) => k.patroon);
+    void (async () => {
+      const [lijst, kaart] = await Promise.all([wikkelPatronen(bib, maat), laadVakPatronen(bib, namen, maat)]);
+      wikkelPatronenLijst = lijst;
+      vakPatronen = kaart;
+    })();
+  });
+  /** WD4, WD5: taal van Export; de titel in die taal; de verborgen knoop volgens Export. */
+  const binnenOpties = $derived<BinnenOpties>({ taal: opties.lang, titel: vertaal(opties.lang, "wikkel.naaivolgorde"), verborgenKnoop: opties.hiddenKnot });
   const wikkelInfo = $derived(patroon ? wikkelStatus(sizesOf(patroon), opties.sizes, String(patroon.title ?? patroon.name)) : null);
   const wikkelMaat = $derived(wikkelInfo ? (wikkelInfo.perMaat.find((m) => opties.sizes.includes(m.maat))?.maat ?? wikkelInfo.maten[0] ?? null) : null);
   /** WE9: de wikkel-PDF van één maat, met de instellingen van het scherm. */
@@ -124,14 +142,30 @@
     const f = formaatVoor(maat, wikkel?.i.formaat);
     if (!f) throw new Error(`no wrapper format for ${maat} mm`);
     const w = wikkel ?? { i: standaardInstellingen(boekVan(String(patroon?.title ?? patroon?.name ?? ""), maat), f.id), eigen: null, fout: null };
-    return wikkelPdf(f, inst, w.i, w.eigen, `${w.i.naam} – ${t("wikkel.vinkje")}`, t("wikkel.afdrukUitleg"));
+    const kaart = w.i.gemengd ? await laadVakPatronen(bib, w.i.vakken.map((k) => k.patroon), maat) : new Map<string, Instance | null>();
+    try {
+      return await wikkelPdf(f, inst, w.i, w.eigen, `${w.i.naam} – ${t("wikkel.vinkje")}`, t("wikkel.afdrukUitleg"), undefined, (n) => kaart.get(n) ?? null, binnenOpties);
+    } catch (e) {
+      // WD7: de export van de wikkel gaat niet door
+      if (e instanceof NaaivolgordePastNiet) throw new Error(vul(t("wikkel.naaiPastNiet"), { n: e.slecht.map((x) => x.stappen).join(", ") }));
+      throw e;
+    }
   };
-  function drukWikkel() {
+  async function drukWikkel() {
     if (!patroon || !wikkel || wikkelMaat === null) return;
     const f = formaatVoor(wikkelMaat, wikkel.i.formaat);
     if (!f) return;
+    const inst = expand(patroon, wikkelMaat);
+    const kaart = wikkel.i.gemengd ? await laadVakPatronen(bib, wikkel.i.vakken.map((k) => k.patroon), wikkelMaat) : new Map<string, Instance | null>();
+    const paginas: AfdrukPagina[] = [{ svg: afdrukSvg(f, inst, wikkel.i, wikkel.eigen, (n) => kaart.get(n) ?? null), formaat: "staand" }];
+    // WD10: dubbelzijdig = een tweede pagina met de naaivolgorde; de gebruiker drukt dubbelzijdig af
+    if (wikkel.i.dubbelzijdig) {
+      const b = binnenInhoud(f, inst, wikkel.i, binnenOpties, (n) => kaart.get(n) ?? null);
+      paginas.push({ svg: maakBinnenSvg(f, { ...b, voorkantRechts: wikkel.i.voorkantRechts }), formaat: "staand" });
+    }
     afdruk = {
-      paginas: [{ svg: afdrukSvg(f, expand(patroon, wikkelMaat), wikkel.i, wikkel.eigen), formaat: "staand" }],
+      paginas,
+      dubbel: wikkel.i.dubbelzijdig,
       titel: `${wikkel.i.naam} – ${t("wikkel.vinkje")}`,
       template: true,
       wikkel: wikkelLetterCss(f),
@@ -309,7 +343,7 @@
   }
 
   // N10 (DA1): afdrukken op 100 %, per PDF of alles van de bundel
-  let afdruk = $state.raw<{ paginas: AfdrukPagina[]; titel: string; template: boolean; wikkel?: string } | null>(null);
+  let afdruk = $state.raw<{ paginas: AfdrukPagina[]; titel: string; template: boolean; wikkel?: string; dubbel?: boolean } | null>(null);
   const isPdf = (tk: Taak) => tk.soort === "template" || tk.soort === "guide" || tk.soort === "steps";
   function afdrukVan(tk: Taak, o: Opties) {
     return pdfPaginas(tk, bereid(patroon!, tk.size!, o), o);
@@ -428,7 +462,7 @@
         <button class="klein" onclick={() => (marges = { SLACK: "", START_TAIL: "", END_TAIL: "" })}>{t("stab.e.standaard")}</button>
       </section>
       {#if wikkelInfo?.zichtbaar && wikkel && wikkelMaat !== null}
-        <Wikkel {patroon} status={wikkelInfo} maat={wikkelMaat} w={wikkel} wijzig={(n) => void wijzigWikkel(n)} drukaf={drukWikkel} />
+        <Wikkel {patroon} status={wikkelInfo} maat={wikkelMaat} w={wikkel} wijzig={(n) => void wijzigWikkel(n)} drukaf={() => void drukWikkel()} patronen={wikkelPatronenLijst} {vakPatronen} {binnenOpties} />
       {/if}
       {@render extra?.({ patroon, opties: echteOpties, map })}
     {/if}
@@ -477,8 +511,9 @@
     sluit={() => (afdruk = null)}
     fontCss={afdruk.wikkel}
     fontFamily={afdruk.wikkel ? '"Sorts Mill Goudy", serif' : undefined}
-    honderd={afdruk.wikkel ? "wikkel.da.honderd" : undefined}
-    vraag={afdruk.wikkel ? "wikkel.da.vraag" : undefined}
+    honderd={afdruk.wikkel ? (afdruk.dubbel ? "wikkel.da.dubbel" : "wikkel.da.honderd") : undefined}
+    vraag={afdruk.wikkel ? (afdruk.dubbel ? "wikkel.da.vraagDubbel" : "wikkel.da.vraag") : undefined}
+    hulp={afdruk.dubbel ? "wikkel.da.hulpDubbel" : undefined}
   />{/if}
 
 <style>

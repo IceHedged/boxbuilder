@@ -17,7 +17,8 @@
     fontFamily,
     honderd = "stab.da.honderd",
     vraag = "stab.da.vraag",
-  }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void; fontCss?: string; fontFamily?: string; honderd?: Sleutel; vraag?: Sleutel } = $props();
+    hulp = "stab.da.hulp",
+  }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void; fontCss?: string; fontFamily?: string; honderd?: Sleutel; vraag?: Sleutel; hulp?: Sleutel } = $props();
 
   const PAP = "bound.stab.papier";
   const bewaard = globalThis.localStorage?.getItem(PAP);
@@ -51,7 +52,7 @@
       <p role="status">{t(vraag)}</p>
       <div class="knoppen"><button onclick={() => (stap = "uitleg")}>{t("stab.da.nee")}</button><button class="primair" onclick={sluit}>{t("stab.da.ja")}</button></div>
     {:else}
-      <p role="status">{t("stab.da.hulp")}</p>
+      <p role="status">{t(hulp)}</p>
       <div class="knoppen"><button onclick={() => (stap = "kiezen")}>{t("stab.da.opnieuw")}</button><button class="primair" onclick={sluit}>{t("stab.da.sluit")}</button></div>
     {/if}
   </div>
