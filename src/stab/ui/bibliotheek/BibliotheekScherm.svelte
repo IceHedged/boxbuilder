@@ -12,6 +12,9 @@
   import { lijndiagramSvg, schetsSvg } from "../../teken/schets";
   import type { Studio } from "../studio/toestand.svelte";
   import KnipVenster from "./KnipVenster.svelte";
+  import FormaatVenster from "../studio/FormaatVenster.svelte";
+  import { bewaarFormaat } from "../../bibliotheek/formaat";
+  import type { FormaatResultaat } from "../../kern/formaat";
 
   let {
     bib,
@@ -31,6 +34,25 @@
   let gekozen = $state<string | null>(null);
   let melding = $state<string | null>(null);
   let knip = $state<Item | null>(null);
+  // Plan 0.7.2, FW1: Formaat wijzigen bij een patroon
+  let formaat = $state.raw<{ item: Item; patroon: Patroon } | null>(null);
+  async function openFormaat(it: Item) {
+    try {
+      formaat = { item: it, patroon: (await bib.open(it)).naarPatroon() as Patroon };
+    } catch (e) {
+      melding = String((e as Error).message ?? e);
+    }
+  }
+  async function pasFormaat(r: FormaatResultaat, kopie: boolean) {
+    const f = formaat;
+    if (!f) return;
+    formaat = null;
+    await doe(async () => {
+      const nieuw = await bewaarFormaat(bib, f.item, f.patroon, r, kopie);
+      gekozen = nieuw.name;
+      melding = kopie ? vul(t("stab.melding.formaatKopie"), { titel: nieuw.title }) : vul(t("stab.melding.formaatToegepast"), { rug: String(r.rug), diepte: String(r.diepte) });
+    });
+  }
   // svelte-ignore state_referenced_locally
   const mot = new Motieven(bib.fs, motiefMap);
   let motieven = $state.raw<Motief[]>([]);
@@ -181,6 +203,7 @@
         <button onclick={() => { if (confirm(vul(t("stab.b.verwijderVraag"), { titel: item.title }))) void doe(async () => { await bib.verwijder(item); gekozen = null; }); }}>{t("stab.b.verwijder")}</button>
         {#if bib.fs.toon}<button onclick={() => bib.fs.toon?.(item.folder)}>{t("stab.b.toon")}</button>{/if}
         <button onclick={() => (knip = item)}>{t("stab.b.knip")}</button>
+        <button data-formaat-bib onclick={() => void openFormaat(item)} title={t("stab.studio.formaat.uitleg")}>{t("stab.studio.formaat.knop")}</button>
       </div>
     {/if}
     {#if !items.length}
@@ -211,6 +234,8 @@
             </span>
             <span class="knoppen">
               <button disabled={!m.data} onclick={() => { if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } }}>{t("stab.b.open")}</button>
+              <!-- MI1: in het open ontwerp; grijs met de reden als er geen bewerkbaar ontwerp open is -->
+              <button disabled={!m.data || m.geldig !== true || !!studio.motiefInvoegenReden} data-motief-invoegen={m.stam} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as never) : ""} onclick={() => { if (m.data) { studio.startMotiefInvoegen(m.data); openMotief(); } }}>{t("stab.studio.motiefInvoegen.inOntwerp")}</button>
               <button disabled={!m.data} onclick={() => (voorbeeld = m)}>{t("stab.b.voorbeeld3")}</button>
               <button disabled={!m.data} onclick={() => doe(() => mot.dupliceerAlsConcept(m))}>{t("stab.b.dupliceerConcept")}</button>
             </span>
@@ -231,6 +256,8 @@
     </div>
   </div>
 {/if}
+
+{#if formaat}<FormaatVenster patroon={formaat.patroon} toepassen={pasFormaat} sluit={() => (formaat = null)} />{/if}
 
 {#if knip}
   <KnipVenster {bib} {mot} item={knip} sluit={async () => { knip = null; await ververs(); }} />

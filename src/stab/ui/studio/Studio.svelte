@@ -14,6 +14,8 @@
   import { simulatie, stapZin } from "../../kern/simulatie";
   import { taal } from "../../../i18n/taal.svelte";
   import MotiefPaneel from "./MotiefPaneel.svelte";
+  import MotiefKiezer from "./MotiefKiezer.svelte";
+  import FormaatVenster from "./FormaatVenster.svelte";
   import { AUTOSAVE_MS, GEREEDSCHAP, type Studio } from "./toestand.svelte";
 
   let {
@@ -114,7 +116,7 @@
     return el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
   }
   function toets(e: KeyboardEvent) {
-    if (!actief || nieuwOpen || kalOpen) return;
+    if (!actief || nieuwOpen || kalOpen || studio.kiesMotief || studio.formaatOpen) return;
     // NS5: de bediening van de simulatie gaat voor
     if (studio.sim && !e.ctrlKey && !e.metaKey && !isTypen(e)) {
       const n = simStappen.length;
@@ -168,7 +170,9 @@
     else if (k === " ") canvas?.zetSpatie(true);
     else if (kl === "m") studio.startGroep("move");
     else if (kl === "c") studio.startGroep("copy");
+    else if (kl === "i") studio.openMotiefKiezer(); // MI1
     else if (kl === "n") studio.nummers = !studio.nummers;
+    else if (kl === "u") studio.zetMm(!studio.mm); // MM1
     else if (kl === "b") studio.achterkant = !studio.achterkant;
     else if (kl === "r") zetRechtop(!studio.rechtop);
     else if (kl === "s" && !studio.sim) startSim(); // NS1
@@ -252,7 +256,7 @@
   });
   const hint = $derived(
     studio.spook
-      ? t("stab.studio.hint.spook")
+      ? t(studio.spook.modus === "motief" ? "stab.studio.hint.motief" : "stab.studio.hint.spook")
       : studio.gereedschap === "line"
         ? studio.randStart
           ? t("stab.studio.hint.randOmslag")
@@ -267,7 +271,7 @@
 
 <div class="studio">
   <div class="balk">
-    <strong class="titel">{studio.ontwerp ? studio.ontwerp.title : t("stab.studio.geenOntwerp")}{studio.gewijzigd ? " •" : ""}</strong>
+    <strong class="titel" title={studio.ontwerp ? studio.ontwerp.title : ""}>{studio.ontwerp ? studio.ontwerp.title : t("stab.studio.geenOntwerp")}{studio.gewijzigd ? " •" : ""}</strong>
     {#if studio.motiefPad}<span class="label">{t("stab.studio.motiefmodus")}</span>{/if}
     <span class="ruimte"></span>
     <button onclick={bewaar} disabled={!studio.ontwerp} title="Ctrl+S">{t("stab.studio.opslaan")}</button>
@@ -295,27 +299,36 @@
     <button disabled={!studio.heeftSelectie} onclick={() => studio.startGroep("move")} title={t("stab.studio.verplaatsenUitleg")}>{t("stab.studio.verplaatsen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.startGroep("copy")} title={t("stab.studio.kopierenUitleg")}>{t("stab.studio.kopieren")}</button>
     <span class="tussen"></span>
-    <button disabled={!studio.undoLabel} onclick={() => studio.undo()} title="Ctrl+Z">{t("stab.studio.ongedaan")}{studio.undoLabel ? ` (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : ""}</button>
+    <button class="ongedaan" disabled={!studio.undoLabel} onclick={() => studio.undo()} title={studio.undoLabel ? `Ctrl+Z: ${t("stab.studio.ongedaan")} (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : "Ctrl+Z"}>{t("stab.studio.ongedaan")}{studio.undoLabel ? ` (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : ""}</button>
     <button disabled={!studio.redoLabel} onclick={() => studio.redo()} title="Ctrl+Y">{t("stab.studio.opnieuw")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.spiegel()}>{t("stab.studio.spiegelen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
+    <!-- MI1, MI9: uit (grijs, met de reden) in de motiefmodus -->
+    <button disabled={!!studio.motiefInvoegenReden} onclick={() => studio.openMotiefKiezer()} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as Sleutel) : t("stab.studio.motiefInvoegen.uitleg")}>{t("stab.studio.motiefInvoegen.knop")}</button>
+    <!-- FW1: Formaat wijzigen; grijs met de reden als er geen bewerkbaar ontwerp open is -->
+    <button disabled={!!studio.formaatReden} data-formaat-knop onclick={() => studio.openFormaat()} title={studio.formaatReden ? t(`stab.melding.motiefInvoegenReden.${studio.formaatReden}` as Sleutel) : t("stab.studio.formaat.uitleg")}>{t("stab.studio.formaat.knop")}</button>
     <button class:aan={!!studio.sim} aria-pressed={!!studio.sim} disabled={!simKan && !studio.sim} title={simKan ? "S" : simReden} onclick={() => (studio.sim ? studio.stopSim() : startSim())}>{t("stab.sim.knop")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.verwijderSelectie()}>{t("stab.studio.verwijderen")}</button>
     <span class="tussen"></span>
     <label title={t("stab.studio.achterkantUitleg")}><input type="checkbox" bind:checked={studio.achterkant} /> {t("stab.studio.achterkant")}</label>
     <label title={t("stab.studio.rechtopUitleg")}><input type="checkbox" checked={studio.rechtop} onchange={(e) => zetRechtop(e.currentTarget.checked)} /> {t("stab.studio.rechtop")}</label>
-    <span class="hint">{hint}</span>
+    <!-- MM1: schakelaar in de werkbalk (er is geen apart menu Weergave; de weergave-schakelaars staan in de balk); toets U -->
+    <label title={t("stab.studio.mm.uitleg")}><input type="checkbox" checked={studio.mm} onchange={(e) => studio.zetMm(e.currentTarget.checked)} aria-label={t("stab.studio.mm.uitleg")} /> {t("stab.studio.mm.label")}</label>
   </div>
-  {#if studio.melding}
-    <div class="melding {studio.melding.soort}" role="status">
-      <span>{meldingTekst}</span>
-      {#if studio.melding.actie}
-        {@const a = studio.melding.actie}
-        <button onclick={() => { a.doe(); studio.melding = null; }}>{t(`stab.melding.actie.${a.code}` as Sleutel)}</button>
+  <!-- VF2, VF3, VF5: vaste statusrij. De ruimte is er altijd, ook zonder tekst; te lange tekst: één regel met "…" en de hele tekst in een tooltip. -->
+  <div class="statusrij" data-studio-status>
+    <div class="melding {studio.melding?.soort ?? 'leeg'}" role={studio.melding ? "status" : undefined}>
+      {#if studio.melding}
+        <span class="tekst" title={meldingTekst}>{meldingTekst}</span>
+        {#if studio.melding.actie}
+          {@const a = studio.melding.actie}
+          <button onclick={() => { a.doe(); studio.melding = null; }}>{t(`stab.melding.actie.${a.code}` as Sleutel)}</button>
+        {/if}
+        <button class="sluit" aria-label={t("knop.sluiten")} onclick={() => (studio.melding = null)}>×</button>
       {/if}
-      <button class="sluit" aria-label={t("knop.sluiten")} onclick={() => (studio.melding = null)}>×</button>
     </div>
-  {/if}
+    <span class="hint" title={hint}>{hint}</span>
+  </div>
   <div class="werk">
     <div class="vlak">
       {#if studio.ontwerp}
@@ -348,6 +361,11 @@
     <pre class="logboek" aria-label="debug">{studio.logboek.slice(-40).join("\n")}</pre>
   {/if}
 </div>
+
+<MotiefKiezer {studio} />
+{#if studio.formaatOpen && studio.formaatBron()}
+  <FormaatVenster patroon={studio.formaatBron()!} voorbeeld={(r) => (studio.formaatVoorbeeld = r)} toepassen={(r, kopie) => studio.formaatToepassen(r, kopie)} sluit={() => studio.sluitFormaat()} />
+{/if}
 
 {#if nieuwOpen}
   <div class="dialoog" role="dialog" aria-label={t("stab.nieuw.titel")}>
@@ -390,17 +408,32 @@
     height: 100%;
     min-height: 0;
   }
+  /* VF2: de balken hebben nooit tekst die van breedte wisselt (titel en de knop Ongedaan maken hebben een vaste breedte,
+     de hulptekst en de melding staan in de vaste statusrij). Daardoor hangt het aantal regels alleen af van de breedte
+     van het venster, nooit van wat er gebeurt. */
   .balk {
     display: flex;
     align-items: center;
     gap: 0.35rem;
     padding: 0.35rem 0.8rem;
+    flex: none;
     border-bottom: 1px solid #e2ddd3;
     flex-wrap: wrap;
     font-size: 0.85rem;
   }
+  .balk > :global(*) {
+    white-space: nowrap;
+  }
   .titel {
     font-size: 1rem;
+    width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ongedaan {
+    width: 12.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ruimte {
     flex: 1;
@@ -422,10 +455,23 @@
     color: white;
     border-color: #6b5a45;
   }
+  .statusrij {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    height: 2.1rem;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-bottom: 1px solid #e2ddd3;
+    font-size: 0.85rem;
+  }
   .hint {
     color: #888;
     font-size: 0.8rem;
-    margin-left: auto;
+    flex: 0 1 40%;
+    text-align: right;
+    padding-right: 0.8rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -433,11 +479,25 @@
   }
   .melding {
     display: flex;
+    flex: 1 1 60%;
+    min-width: 0;
+    height: 100%;
     gap: 0.8rem;
     align-items: center;
-    padding: 0.4rem 1rem;
-    font-size: 0.85rem;
+    padding: 0 1rem;
     background: #eef3f6;
+    white-space: nowrap;
+  }
+  .melding.leeg {
+    background: transparent;
+  }
+  .melding .tekst {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .melding button {
+    flex: none;
   }
   .melding.waarschuwing {
     background: #fbf3dc;
@@ -459,7 +519,7 @@
   }
   .simzin {
     position: absolute;
-    top: 0.5rem;
+    top: calc(0.5rem + 18px); /* onder de liniaal (deel I) */
     left: 50%;
     transform: translateX(-50%);
     background: #3a3328;

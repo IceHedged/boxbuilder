@@ -4,11 +4,13 @@
   import { onMount } from "svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { lineKey, POINT_TOL, type DraadSleutel, type Snap } from "../../kern/ontwerp";
-  import { itemKeyStr } from "../../kern/patroon";
+  import { expand, itemKeyStr } from "../../kern/patroon";
   import type { Analyse, Studio } from "./toestand.svelte";
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
   import { fotoNaarOntwerp, ontwerpNaarFoto, svgMatrix, verschuif, type Onderlaag } from "../../kern/onderlaag";
   import { bovenstukken, simulatie } from "../../kern/simulatie";
+  import Linialen from "./Linialen.svelte";
+  import { bereik, strepen } from "./liniaal";
 
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
@@ -294,6 +296,12 @@
       sleepPunt = { ...sleepPunt, naar: d.snapSpine(x, tol()).x };
       return;
     }
+    if (studio.spook?.modus === "motief") {
+      // MI3: de middellijn van het motief volgt de cursor langs de rug, op het raster; de rugrand blijft de rugrand (dy = 0)
+      const g = d.grid;
+      studio.spook = { ...studio.spook, dx: Math.round(x / g) * g + 0, dy: 0 };
+      return;
+    }
     if (studio.spook) {
       spookAnker ??= [x, y];
       const g = d.grid;
@@ -364,8 +372,11 @@
     const [ax, ay] = naarOntwerp(0, 0);
     const [bx, by] = naarOntwerp(sx, sy);
     const g = d.grid * (groot ? 5 : 1);
-    const dx = Math.sign(Math.round(bx - ax)) * g;
-    const dy = Math.sign(Math.round(by - ay)) * g;
+    // herstel (deel H): 1 px is bij gewone zoom minder dan 0,5 mm; afronden gaf 0 en de pijltoetsen deden niets. Alleen de
+    // rekenruis van de andere as moet naar 0.
+    const teken = (v: number) => (Math.abs(v) < 1e-9 ? 0 : Math.sign(v));
+    const dx = teken(bx - ax) * g;
+    const dy = studio.spook.modus === "motief" ? 0 : teken(by - ay) * g;
     studio.spook = { ...studio.spook, dx: studio.spook.dx + dx, dy: studio.spook.dy + dy };
   }
   export function zetSpatie(aan: boolean) {
@@ -407,6 +418,29 @@
     return { xs, ys };
   });
   const sleutelStr = (k2: DraadSleutel) => itemKeyStr(k2);
+
+  // ------------------------------------------------------------------ linialen (deel I, MM2–MM8)
+  /** MM3: mm langs de rug (0 = kop) → px langs de rug-as van het scherm; volgt zoom, slepen, Rechtop en Achterkant (MM5). */
+  const rugPos = (mm: number) => naarScherm(mm, 0)[studio.rechtop ? 1 : 0];
+  /** MM3: mm in de diepte (0 = rugrand) → px. */
+  const diepPos = (mm: number) => naarScherm(0, mm)[studio.rechtop ? 0 : 1];
+  const rugStrepen = $derived(studio.mm && d ? strepen(spine, k, rugPos, [0, studio.rechtop ? hoogte : breedte]) : []);
+  const diepStrepen = $derived(studio.mm && d ? strepen(depth, k, diepPos, [0, studio.rechtop ? breedte : hoogte]) : []);
+  /** MM6: de selectie als bereik in mm (gaten, lijnen, omslagen en draaipunten). */
+  const selBereik = $derived.by(() => {
+    if (!studio.mm || !d) return null;
+    const p: [number, number][] = [];
+    for (const h of studio.selectie.gaten) if (d.holes.get(h)) p.push(d.holes.get(h)!);
+    for (const [a, b] of studio.selectie.lijnen) for (const h of [a, b]) if (d.holes.get(h)) p.push(d.holes.get(h)!);
+    for (const i of studio.selectie.omslagen) {
+      const w = d.wraps[i];
+      const h = w && d.holes.get(Math.trunc(w.hole));
+      if (h) p.push(h);
+    }
+    for (const x of studio.selectie.punten) p.push([x, 0]);
+    return bereik(p);
+  });
+  const band = (a: [number, number], pos: (mm: number) => number): [number, number] => [pos(a[0]), pos(a[1])];
 </script>
 
 <svg
@@ -442,8 +476,8 @@
         {/each}
       {/if}
       {#if studio.achterkant}<rect x="0" y="0" width={spine} height={depth} fill="url(#arcering)" opacity="0.35" />{/if}
-      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} />{/each}
-      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} />{/each}
+      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} data-raster-x={x} />{/each}
+      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} data-raster-y={y} />{/each}
       <!-- randen -->
       <line x1="0" y1="0" x2={spine} y2="0" stroke="#3a3328" stroke-width={sw(2.2)} />
       <line x1="0" y1="0" x2="0" y2={depth} stroke="#8a8170" stroke-width={sw(1.2)} />
@@ -558,17 +592,29 @@
           {/if}
         {/each}
       {/if}
+      <!-- FW6: het voorbeeld van Formaat wijzigen: grijs spook; rood buiten de rug of de bindingsdiepte -->
+      {#if studio.formaatVoorbeeld}
+        {@const fv = studio.formaatVoorbeeld}
+        {@const fi = expand(fv.patroon, fv.rug)}
+        <rect x={0} y={0} width={fv.rug} height={fv.diepte} fill="none" stroke="#7a6f5d" stroke-width={sw(1)} stroke-dasharray={`${sw(4)} ${sw(3)}`} data-formaat-kader />
+        {#each Object.entries(fi.holes) as [h, [x, y]] (h)}
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={fv.rood.has(Number(h)) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-formaat-spook data-rood={fv.rood.has(Number(h)) ? 1 : 0} />
+        {/each}
+      {/if}
       <!-- spook (B10) -->
       {#if voorbeeld && studio.spook}
         {@const sp = studio.spook}
         {@const geblokt = voorbeeld.blocked.length > 0}
+        <!-- MI6: bij Motief invoegen kleurt elk gat dat niet kan zelf rood; anders alles rood bij een blokkade -->
+        {@const rood = (voorbeeld as { rood?: Set<number> }).rood ?? null}
         {#each [...voorbeeld.pos] as [h, [x, y]] (h)}
-          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={geblokt ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook />
+          {@const gat_rood = rood ? rood.has(h) : geblokt}
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={gat_rood ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook data-rood={gat_rood ? 1 : 0} />
         {/each}
         {#each sp.clip ? sp.clip.lines : d.lines.filter(([a, b]) => sp.ids.includes(a) || sp.ids.includes(b)) as [a, b] (`${a}~${b}`)}
           {@const pa = voorbeeld.pos.get(a) ?? d.holes.get(a)}
           {@const pb = voorbeeld.pos.get(b) ?? d.holes.get(b)}
-          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={geblokt ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
+          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={(rood ? rood.has(a) || rood.has(b) : geblokt) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
         {/each}
       {/if}
     </g>
@@ -598,10 +644,24 @@
     {/if}
   {/if}
 </svg>
+{#if studio.mm && d}
+  <Linialen
+    rug={rugStrepen}
+    diepte={diepStrepen}
+    rugHorizontaal={!studio.rechtop}
+    {breedte}
+    {hoogte}
+    rugCursor={muis ? rugPos(muis[0]) : null}
+    diepteCursor={muis ? diepPos(muis[1]) : null}
+    rugBand={selBereik ? band(selBereik.x, rugPos) : null}
+    diepteBand={selBereik ? band(selBereik.y, diepPos) : null}
+  />
+{/if}
 <div class="status" aria-live="polite">
   {#if muis}{muis[0].toFixed(1)} × {muis[1].toFixed(1)} mm · {/if}{(k).toFixed(2)} px/mm
   {#if voorbeeld && studio.spook}
     · Δ {studio.spook.dx.toFixed(2)}, {studio.spook.dy.toFixed(2)} mm
+    {#if studio.spook.motief && studio.spook.motief.afwijking > 0}· <span data-afwijking>{t("stab.studio.motiefInvoegen.afwijking")} {studio.spook.motief.afwijking.toFixed(2)} mm</span>{/if}
     {#if voorbeeld.merge.size}· {t("stab.studio.samensmelten")} {voorbeeld.merge.size}{/if}
     {#if voorbeeld.edge.size}· {t("stab.studio.randOmslag")} {voorbeeld.edge.size}{/if}
     {#if voorbeeld.blocked.length}· <span class="rood">{t(`stab.melding.fout.${voorbeeld.blocked[0]![0]}` as never, Object.fromEntries(Object.entries(voorbeeld.blocked[0]![1]).map(([a, b]) => [a, String(b)])))}</span>{/if}
@@ -645,7 +705,8 @@
   }
   .status {
     position: absolute;
-    left: 0.5rem;
+    z-index: 4;
+    left: calc(0.5rem + 18px); /* naast de liniaal (deel I) */
     bottom: 0.3rem;
     font-size: 0.78rem;
     color: #6f6556;
