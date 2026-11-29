@@ -10,7 +10,7 @@ export const wikkel99: WikkelFormaat = {
   wikkel: { breedte: 105, hoogte: 99, rug: 4 }, // M1, M2
   vel: { papier: "A4", staand: true, kolommen: 2, rijen: 3, tussenruimte: 0 }, // M3
   snijlijnen: { kleur: "#808080", dikte: 0.1, alleenTussen: true }, // M4
-  stempel: { breedte: 50, hoogte: 50 }, // M7
+  stempel: { breedte: 50, hoogte: 50, plaatsen: ["boven", "onder", "geen"] }, // M7, WV5
   teksten: {
     merk: { top: 60, marge: 1, pt: 11, regelhoogte: 1 }, // M8
     streep: { breedte: 8, dikte: 0.2, top: 69.5 }, // M9

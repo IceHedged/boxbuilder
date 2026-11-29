@@ -3,10 +3,14 @@
   import { t, taal } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
   import { afbeeldingsPlan, leesAfbeelding, type Rugkant } from "../../../gedeeld/wikkel/afbeelding";
-  import { onthoudMerk, type WikkelBestand } from "../../../gedeeld/wikkel/instellingen";
-  import { expand, type Patroon } from "../../kern/patroon";
+  import { leegVak, onthoudMerk, type WikkelBestand } from "../../../gedeeld/wikkel/instellingen";
+  import { controleBinnen, maakBinnenSvg } from "../../../gedeeld/wikkel/binnen";
+  import { aantalVakken } from "../../../gedeeld/wikkel/vel";
+  import { kiesAantalVellen, VELLEN_MAX, VELLEN_MIN } from "../../../gedeeld/wikkel/vellen";
+  import { expand, type Instance, type Patroon } from "../../kern/patroon";
   import { tekeningDiepte } from "../../wikkel/bron-patroon";
-  import { formaatVoor, voorbeeldSvg } from "../../wikkel/maak";
+  import { binnenInhoud, formaatVoor, gemengdeBronnen, vakkenKopieer, voorbeeldSvg, type BinnenOpties } from "../../wikkel/maak";
+  import type { PatroonKeuze } from "../../wikkel/vakken";
   import type { WikkelStatus } from "../../wikkel/status";
   import type { WikkelToestand } from "../../wikkel/toestand";
   import "../../../gedeeld/wikkel/wikkel.css";
@@ -18,6 +22,9 @@
     w,
     wijzig,
     drukaf,
+    patronen = [],
+    vakPatronen = new Map(),
+    binnenOpties,
   }: {
     patroon: Patroon;
     status: WikkelStatus;
@@ -26,6 +33,11 @@
     /** Na elke wijziging: bewaren (WI1). `nieuw`: de afbeelding die erbij gekomen is, of "wis". */
     wijzig: (nieuw?: { data: Uint8Array; ext: string } | "wis") => void;
     drukaf: () => void;
+    /** Plan 0.7.2, WV2: de patronen van de Bibliotheek met een wikkelformaat, en de geladen patronen van de vakken (null = bestaat niet meer, WV8). */
+    patronen?: PatroonKeuze[];
+    vakPatronen?: Map<string, Instance | null>;
+    /** WD4, WD5: taal van Export, titel in die taal en de verborgen knoop volgens Export. */
+    binnenOpties: BinnenOpties;
   } = $props();
 
   const KANTEN: Rugkant[] = ["onder", "boven", "links", "rechts"];
@@ -37,7 +49,41 @@
       return null;
     }
   });
-  const svg = $derived(formaat && inst ? voorbeeldSvg(formaat, inst, w.i, w.eigen) : "");
+  const zoek = (naam: string): Instance | null => vakPatronen.get(naam) ?? null;
+  let kant = $state<"buiten" | "binnen">("buiten");
+  let vak = $state(0);
+  const n = $derived(formaat ? aantalVakken(formaat) : 6);
+  /** WV8: een vak met een patroon dat niet meer bestaat (pas als alle patronen geladen zijn). */
+  const meldingen = $derived(formaat && inst && w.i.gemengd && w.i.vakken.every((k) => !k.patroon || vakPatronen.has(k.patroon)) ? gemengdeBronnen(formaat, inst, w.i, w.eigen, zoek).meldingen : []);
+  const binnen = $derived(formaat && inst && w.i.dubbelzijdig ? binnenInhoud(formaat, inst, w.i, binnenOpties, zoek) : null);
+  /** WD7: past de naaivolgorde? */
+  const binnenControle = $derived(formaat && binnen ? controleBinnen(formaat, w.i.voorkantRechts, binnen.titel, binnen.vakken) : null);
+  const svg = $derived.by(() => {
+    if (!formaat || !inst) return "";
+    if (kant === "binnen" && binnen && binnenControle?.past) return maakBinnenSvg(formaat, { ...binnen, voorkantRechts: w.i.voorkantRechts });
+    return voorbeeldSvg(formaat, inst, w.i, w.eigen, zoek);
+  });
+  const vakTekst = (k: number) => {
+    const keuze = w.i.vakken[k];
+    return keuze?.patroon ? (patronen.find((p) => p.naam === keuze.patroon)?.titel ?? keuze.patroon) : t("wikkel.vak.geladen");
+  };
+  const vakKeuze = (k: number) => w.i.vakken[k] ?? leegVak();
+  function zetVak(k: number, deel: Partial<ReturnType<typeof leegVak>>) {
+    const lijst = Array.from({ length: n }, (_, i) => ({ ...(w.i.vakken[i] ?? leegVak()) }));
+    lijst[k] = { ...lijst[k]!, ...deel };
+    w.i.vakken = lijst;
+    wijzig();
+  }
+  const kopieerVak = () => {
+    w.i.vakken = vakkenKopieer(w.i.vakken, vak, n);
+    wijzig();
+  };
+  function zetVellen(e: Event & { currentTarget: HTMLInputElement }) {
+    const nieuw = kiesAantalVellen(e.currentTarget.value, w.i.vellen); // WV1: het veld weigert 0 en 21
+    e.currentTarget.value = String(nieuw);
+    w.i.vellen = nieuw;
+    wijzig();
+  }
   const diepte = $derived(formaat && inst && w.i.bron === "patroon" ? tekeningDiepte(inst, formaat) : null);
   const getal = (n: number) => (taal.huidig === "nl" ? n.toFixed(1).replace(".", ",") : n.toFixed(1));
   /** WA3 */
@@ -121,8 +167,59 @@
 
   <label class="rij"><input type="checkbox" checked={w.i.voorkantRechts} onchange={(e) => zet("voorkantRechts", e.currentTarget.checked)} /> {t("wikkel.voorkantRechts")}</label>
   <label class="rij"><input type="checkbox" checked={w.i.snijlijnen} onchange={(e) => zet("snijlijnen", e.currentTarget.checked)} /> {t("wikkel.snijlijnen")}</label>
+  {#if formaat && formaat.stempel.plaatsen.length > 1}
+    <label class="rij">{t("wikkel.stempel")}
+      <select value={w.i.stempel} onchange={(e) => zet("stempel", e.currentTarget.value as WikkelBestand["stempel"])}>
+        {#each formaat.stempel.plaatsen as p (p)}<option value={p}>{t(`wikkel.stempel.${p}`)}</option>{/each}
+      </select></label>
+  {/if}
+  <label class="rij">{t("wikkel.vellen")} <input type="number" min={VELLEN_MIN} max={VELLEN_MAX} step="1" value={w.i.vellen} onchange={zetVellen} data-vellen /></label>
+
+  <label class="rij"><input type="checkbox" checked={w.i.gemengd} onchange={(e) => zet("gemengd", e.currentTarget.checked)} data-gemengd /> {t("wikkel.gemengd")}</label>
+  {#if w.i.gemengd}
+    <div class="vakken" role="group" aria-label={t("wikkel.gemengd")} style:grid-template-columns={`repeat(${formaat?.vel.kolommen ?? 2}, 1fr)`} data-vakken>
+      {#each Array.from({ length: n }, (_, k) => k) as k (k)}
+        <button class="vak" class:gekozen={vak === k} aria-pressed={vak === k} onclick={() => (vak = k)} data-vak={k}>
+          <b>{vul(t("wikkel.vak"), { n: String(k + 1) })}</b><br />{vakTekst(k)}
+        </button>
+      {/each}
+    </div>
+    <fieldset class="vakinhoud">
+      <legend>{vul(t("wikkel.vak.kies"), { n: String(vak + 1) })}</legend>
+      <label class="veld">{t("wikkel.vak.patroon")}
+        <select value={vakKeuze(vak).patroon ?? ""} onchange={(e) => zetVak(vak, { patroon: e.currentTarget.value || null })}>
+          <option value="">{t("wikkel.vak.geladen")}</option>
+          {#each patronen as p (p.naam)}<option value={p.naam}>{p.titel}</option>{/each}
+        </select></label>
+      <label class="veld">{t("wikkel.naam")} <input value={vakKeuze(vak).naam ?? ""} placeholder={w.i.naam} oninput={(e) => zetVak(vak, { naam: e.currentTarget.value || null })} /></label>
+      <label class="veld">{t("wikkel.jp")} <input value={vakKeuze(vak).jp ?? ""} placeholder={w.i.jp} oninput={(e) => zetVak(vak, { jp: e.currentTarget.value || null })} /></label>
+      <label class="veld">{t("wikkel.afbeelding")}
+        <select value={vakKeuze(vak).bron ?? ""} onchange={(e) => zetVak(vak, { bron: (e.currentTarget.value || null) as WikkelBestand["bron"] | null })}>
+          <option value="">{t(`wikkel.bron.${w.i.bron}`)}</option>
+          <option value="patroon">{t("wikkel.bron.patroon")}</option>
+          {#if w.eigen}<option value="eigen">{t("wikkel.bron.eigen")}</option>{/if}
+          <option value="geen">{t("wikkel.bron.geen")}</option>
+        </select></label>
+      <button class="klein" onclick={kopieerVak}>{t("wikkel.vak.kopieer")}</button>
+    </fieldset>
+    {#each meldingen as m (m.vak)}<p class="fout" role="status">{vul(t("wikkel.vak.ontbreekt"), { naam: m.naam, n: String(m.vak) })}</p>{/each}
+  {/if}
+
+  <label class="rij"><input type="checkbox" checked={w.i.dubbelzijdig} onchange={(e) => { zet("dubbelzijdig", e.currentTarget.checked); if (!e.currentTarget.checked) kant = "buiten"; }} data-dubbelzijdig /> {t("wikkel.dubbelzijdig")}</label>
+  {#if w.i.dubbelzijdig}
+    <p class="hint">{t("wikkel.da.dubbel")}</p>
+    {#if binnenControle && !binnenControle.past}
+      <p class="fout" role="alert" data-past-niet>{vul(t("wikkel.naaiPastNiet"), { n: binnenControle.slecht.map((x) => x.stappen).join(", ") })}</p>
+    {/if}
+  {/if}
 
   <h4>{t("wikkel.voorbeeld")}</h4>
+  {#if w.i.dubbelzijdig}
+    <div class="rij" role="group" aria-label={t("wikkel.voorbeeld")}>
+      <button class="klein" aria-pressed={kant === "buiten"} onclick={() => (kant = "buiten")}>{t("wikkel.buiten")}</button>
+      <button class="klein" aria-pressed={kant === "binnen"} onclick={() => (kant = "binnen")} data-binnen>{t("wikkel.binnen")}</button>
+    </div>
+  {/if}
   <div class="vel" aria-label={t("wikkel.voorbeeld")} data-vel>{@html svg}</div>
   <p class="hint">{t("wikkel.uitleg")}</p>
   <p class="hint">{t("wikkel.afdrukUitleg")}</p>
@@ -145,6 +242,27 @@
     align-items: center;
     flex-wrap: wrap;
     margin: 0.3rem 0;
+  }
+  .vakken {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.3rem 0;
+    max-width: 22rem;
+  }
+  .vak {
+    text-align: left;
+    padding: 0.3rem;
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vak.gekozen {
+    outline: 2px solid #1f6feb;
+  }
+  .vakinhoud {
+    margin: 0.3rem 0;
+    border: 1px solid #ddd;
   }
   .verborgen {
     display: none;

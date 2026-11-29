@@ -17,6 +17,14 @@ De tekening van het patroon (`src/stab/wikkel/bron-patroon.ts`) rekent met `scha
 
 Schrijf voor die binding een `boek.ts` (patroon en maat → `Boek`) en een `bron-*.ts` (de tekening → `AfbeeldingsBron`), en zet de naam van de binding in `bindingen` van het formaat. Het scherm en de PDF veranderen niet.
 
+## Opties van plan 0.7.2 (stempelvak, vellen, gemengd vel, dubbelzijdig)
+
+Deze opties werken voor elk formaat. Het formaat levert alleen maten:
+
+- `stempel.plaatsen`: de plaatsen die het formaat toestaat (`boven`, `onder`, `geen`). `plaats.ts` rekent de verticale plaats van de tekstvakken uit de maten van het formaat. Een formaat met een ander stempelvak past `stempel.hoogte` aan.
+- `vel.kolommen` en `vel.rijen`: het aantal vakken van een gemengd vel (WV9). De code kent geen vast getal 6.
+- Dubbelzijdig (`binnen.ts`): de binnenpagina gebruikt `wikkel`, `vel` en `lettertype`. Het tekstvak volgt uit het paneel (50,5 mm bij wikkel-99), de rug en de marges `BINNEN.margeVouw` en `BINNEN.margeRand`. Een nieuw formaat hoeft niets toe te voegen. Controleer wel of de tekst op het paneel leesbaar blijft (5 pt of groter).
+
 ## Niet in dit plan
 
-Meer vellen in één PDF, een vel met verschillende wikkels, een volle wikkel (rond het hele boek) en een stempelvak op een andere plaats.
+Een volle wikkel (rond het hele boek) en wikkels voor andere rugmaten staan in de plannen voor versie 0.8 (zie `docs/`).
