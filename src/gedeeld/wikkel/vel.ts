@@ -46,3 +46,6 @@ export function velPlan(f: WikkelFormaat, voorkantRechts: boolean, snijlijnen = 
     vouwen: [paneel, paneel + rug],
   };
 }
+
+/** WV9: het aantal vakken (wikkels) op een vel komt uit het formaat. */
+export const aantalVakken = (f: WikkelFormaat): number => f.vel.kolommen * f.vel.rijen;

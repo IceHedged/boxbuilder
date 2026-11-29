@@ -31,3 +31,11 @@ describe("WT-17: één vel = 0.7.1", () => {
     expect(vier.length / 4).toBeLessThan(300_000);
   });
 });
+
+describe("WV4: gemengd vel en meer vellen samen", () => {
+  it("2 vellen met een gemengd vel → 2 pagina's", async () => {
+    const vak = { binding: "A", jp: "", bron: geenBron };
+    const pdf = await maakWikkelPdf(wikkel99, { ...inst, vellen: 2, vakken: Array(6).fill(vak) }, geenBron, "t", undefined, letters);
+    expect(tel(pdf, /\/Type \/Page\b/g)).toBe(2);
+  });
+});

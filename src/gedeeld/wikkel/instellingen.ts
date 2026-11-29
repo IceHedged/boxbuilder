@@ -1,7 +1,18 @@
 // Plan 0.7.1, 4.5 (WI1, WI2): de instellingen van de wikkel in `<naam>_wikkel.json` naast het patroon. Het patroonbestand
 // zelf verandert niet (WB4). Hier alleen de vorm en het lezen; het bestandssysteem zit in src/stab/wikkel/bewaren.ts.
 import type { Rugkant } from "./afbeelding";
-import type { AfbeeldingsBronId, Boek } from "./formaat";
+import type { AfbeeldingsBronId, Boek, StempelPlaats } from "./formaat";
+import { VELLEN_STANDAARD, geldigAantalVellen } from "./vellen";
+
+/** Plan 0.7.2, WV2, WV8: de keuze van één vak op een gemengd vel. `null` = de standaard (het geladen patroon, zijn naam, zijn bron).
+ * Het bestand bewaart de patroonnaam, niet een kopie van het patroon. */
+export interface VakKeuze {
+  patroon: string | null;
+  naam: string | null;
+  jp: string | null;
+  bron: AfbeeldingsBronId | null;
+}
+export const leegVak = (): VakKeuze => ({ patroon: null, naam: null, jp: null, bron: null });
 
 export interface WikkelBestand {
   formaat: string;
@@ -14,6 +25,11 @@ export interface WikkelBestand {
   snijlijnen: boolean;
   /** WA5: de naam van de kopie van de eigen afbeelding naast het patroon (`<naam>_wikkel.<ext>`), of null. */
   afbeelding: string | null;
+  /** Plan 0.7.2 (WV8): een oud bestand zonder deze velden krijgt de standaard. */
+  stempel: StempelPlaats;
+  vellen: number;
+  gemengd: boolean;
+  vakken: VakKeuze[];
 }
 
 /** WE2: de eerste keer "Atelier Zadoks"; daarna de laatst gebruikte merknaam (V3: per patroon, de laatste waarde als standaard). */
@@ -35,10 +51,24 @@ export const standaardInstellingen = (boek: Boek, formaat: string, merk = laatst
   voorkantRechts: true,
   snijlijnen: true,
   afbeelding: null,
+  stempel: "boven",
+  vellen: VELLEN_STANDAARD,
+  gemengd: false,
+  vakken: [],
 });
 
 const KANTEN = ["onder", "boven", "links", "rechts"];
 const BRONNEN = ["patroon", "eigen", "geen"];
+const PLAATSEN = ["boven", "onder", "geen"];
+
+const tekstOfNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
+function leesVakken(v: unknown): VakKeuze[] {
+  if (!Array.isArray(v)) return [];
+  return v.map((x) => {
+    const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    return { patroon: tekstOfNull(o.patroon), naam: tekstOfNull(o.naam), jp: tekstOfNull(o.jp), bron: BRONNEN.includes(String(o.bron)) ? (o.bron as AfbeeldingsBronId) : null };
+  });
+}
 
 /** Leest het bestand; wat ontbreekt of niet klopt valt terug op de standaard (een kapot bestand blokkeert Export niet). */
 export function leesInstellingen(tekst: string, standaard: WikkelBestand): WikkelBestand {
@@ -60,6 +90,10 @@ export function leesInstellingen(tekst: string, standaard: WikkelBestand): Wikke
     voorkantRechts: b("voorkantRechts", standaard.voorkantRechts),
     snijlijnen: b("snijlijnen", standaard.snijlijnen),
     afbeelding: typeof o.afbeelding === "string" ? o.afbeelding : null,
+    stempel: PLAATSEN.includes(s("stempel", "")) ? (o.stempel as StempelPlaats) : standaard.stempel,
+    vellen: typeof o.vellen === "number" && geldigAantalVellen(o.vellen) ? o.vellen : standaard.vellen,
+    gemengd: b("gemengd", standaard.gemengd),
+    vakken: leesVakken(o.vakken),
   };
 }
 

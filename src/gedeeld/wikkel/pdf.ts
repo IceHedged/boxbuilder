@@ -37,6 +37,13 @@ export function wikkelLetterCss(f: WikkelFormaat): string {
   return [regel(regulierUrl, "normal"), regel(cursiefUrl, "italic")].join("\n");
 }
 
+/** Plan 0.7.2, WV2: één vak van een gemengd vel in de PDF. */
+export interface PdfVak {
+  binding: string;
+  jp: string;
+  bron: AfbeeldingsBron;
+}
+
 export interface WikkelInstellingen {
   merk: string;
   binding: string;
@@ -47,6 +54,8 @@ export interface WikkelInstellingen {
   stempel?: StempelPlaats;
   /** Plan 0.7.2, WV1: aantal vellen, 1–20 (weggelaten = 1). Elk vel is gelijk. */
   vellen?: number;
+  /** WV2, WV4: een gemengd vel; elk vel van de PDF is gelijk aan dit vel. */
+  vakken?: PdfVak[];
 }
 
 /** WP5: de tekst in de metadata. */
@@ -54,8 +63,12 @@ export const AFDRUKTEKST = "Afdrukken op 100 % / werkelijke grootte, marges geen
 
 /** Het vel als SVG, in de vorm die de PDF gebruikt (rasterbeelden laat de PDF zelf plaatsen). */
 export function velSvgVoorPdf(f: WikkelFormaat, inst: WikkelInstellingen, bron: AfbeeldingsBron): string {
-  const { vellen: _vellen, ...rest } = inst;
-  const inhoud: WikkelInhoud = { ...rest, afbeelding: bron.teken(f, inst.voorkantRechts, "pdf") };
+  const { vellen: _vellen, vakken, ...rest } = inst;
+  const inhoud: WikkelInhoud = {
+    ...rest,
+    afbeelding: bron.teken(f, inst.voorkantRechts, "pdf"),
+    ...(vakken ? { vakken: vakken.map((v) => ({ binding: v.binding, jp: v.jp, afbeelding: v.bron.teken(f, inst.voorkantRechts, "pdf") })) } : {}),
+  };
   return maakVelSvg(f, inhoud);
 }
 
@@ -72,15 +85,18 @@ export async function maakWikkelPdf(f: WikkelFormaat, inst: WikkelInstellingen, 
   const vellen = inst.vellen ?? VELLEN_STANDAARD;
   if (!geldigAantalVellen(vellen)) throw new Error(`Aantal vellen ${vellen} is ongeldig (1–20).`);
   const svgTekst = velSvgVoorPdf(f, inst, bron);
-  const r = bron.raster?.(f, inst.voorkantRechts);
+  // WP1, WV2: een rasterbeeld per vak (bij een gemengd vel kan elk vak een eigen beeld hebben)
+  const rasters = v.wikkels.map((_, n) => (inst.vakken ? inst.vakken[n]?.bron : bron)?.raster?.(f, inst.voorkantRechts) ?? null);
   // WV1: elk vel is gelijk
   for (let vel = 0; vel < vellen; vel++) {
     if (vel > 0) doc.addPage("a4", "portrait");
     const svg = new DOMParser().parseFromString(svgTekst, "image/svg+xml").documentElement;
     await doc.svg(svg, { x: 0, y: 0, width: v.breedte, height: v.hoogte });
     // WP1: een rasterbeeld (PNG of JPG) als beeld, op elke achterkant
-    if (r)
-      for (const [wx, wy] of v.wikkels) {
+    for (const [n, [wx, wy]] of v.wikkels.entries()) {
+      const r = rasters[n];
+      if (!r) continue;
+      {
       const x = wx + v.achterX + r.cx;
       const y = wy + r.cy;
       // jsPDF draait om de linkeronderhoek van het (ongedraaide) beeld, tegen de klok in; wij draaien kloksgewijs om het midden.
@@ -89,6 +105,7 @@ export async function maakWikkelPdf(f: WikkelFormaat, inst: WikkelInstellingen, 
       const [dx, dy] = [u * Math.cos(rad) - w * Math.sin(rad), u * Math.sin(rad) + w * Math.cos(rad)];
       doc.addImage(r.data, r.soort, x + dx, y + dy - r.h, r.b, r.h, undefined, "FAST", -r.rot);
       }
+    }
   }
   return new Uint8Array(doc.output("arraybuffer"));
 }
