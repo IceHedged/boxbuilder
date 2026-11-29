@@ -10,6 +10,7 @@ import { analyseer, genoemdeGaten, leegeAnalyse, type Analyse } from "../../kern
 import { Versies, type Versie } from "../../bibliotheek/versies";
 import { bewaarFoto, leesFoto, wisFoto } from "../../bibliotheek/foto";
 import { nieuweOnderlaag, tweePunten, type Onderlaag } from "../../kern/onderlaag";
+import { bewaarMm, leesMm } from "./liniaal";
 
 export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
 export const GEREEDSCHAP: [Gereedschap, string][] = [
@@ -74,6 +75,12 @@ export class Studio {
   rechtop = $state(false);
   raster = $state(true);
   nummers = $state(true);
+  /** Deel I (MM1): millimeters weergeven (linialen); standaard uit, de laatste stand wordt onthouden. */
+  mm = $state(leesMm());
+  zetMm(aan: boolean) {
+    this.mm = aan;
+    bewaarMm(aan);
+  }
   toonReeks = $state(false);
   foutzoeken = $state(false);
   logboek = $state<string[]>([]);

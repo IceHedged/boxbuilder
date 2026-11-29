@@ -169,6 +169,7 @@
     else if (kl === "m") studio.startGroep("move");
     else if (kl === "c") studio.startGroep("copy");
     else if (kl === "n") studio.nummers = !studio.nummers;
+    else if (kl === "u") studio.zetMm(!studio.mm); // MM1
     else if (kl === "b") studio.achterkant = !studio.achterkant;
     else if (kl === "r") zetRechtop(!studio.rechtop);
     else if (kl === "s" && !studio.sim) startSim(); // NS1
@@ -295,7 +296,7 @@
     <button disabled={!studio.heeftSelectie} onclick={() => studio.startGroep("move")} title={t("stab.studio.verplaatsenUitleg")}>{t("stab.studio.verplaatsen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.startGroep("copy")} title={t("stab.studio.kopierenUitleg")}>{t("stab.studio.kopieren")}</button>
     <span class="tussen"></span>
-    <button disabled={!studio.undoLabel} onclick={() => studio.undo()} title="Ctrl+Z">{t("stab.studio.ongedaan")}{studio.undoLabel ? ` (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : ""}</button>
+    <button class="ongedaan" disabled={!studio.undoLabel} onclick={() => studio.undo()} title={studio.undoLabel ? `Ctrl+Z: ${t("stab.studio.ongedaan")} (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : "Ctrl+Z"}>{t("stab.studio.ongedaan")}{studio.undoLabel ? ` (${t(`stab.handeling.${studio.undoLabel}` as Sleutel)})` : ""}</button>
     <button disabled={!studio.redoLabel} onclick={() => studio.redo()} title="Ctrl+Y">{t("stab.studio.opnieuw")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.spiegel()}>{t("stab.studio.spiegelen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
@@ -304,6 +305,8 @@
     <span class="tussen"></span>
     <label title={t("stab.studio.achterkantUitleg")}><input type="checkbox" bind:checked={studio.achterkant} /> {t("stab.studio.achterkant")}</label>
     <label title={t("stab.studio.rechtopUitleg")}><input type="checkbox" checked={studio.rechtop} onchange={(e) => zetRechtop(e.currentTarget.checked)} /> {t("stab.studio.rechtop")}</label>
+    <!-- MM1: schakelaar in de werkbalk (er is geen apart menu Weergave; de weergave-schakelaars staan in de balk); toets U -->
+    <label title={t("stab.studio.mm.uitleg")}><input type="checkbox" checked={studio.mm} onchange={(e) => studio.zetMm(e.currentTarget.checked)} aria-label={t("stab.studio.mm.uitleg")} /> {t("stab.studio.mm.label")}</label>
   </div>
   <!-- VF2, VF3, VF5: vaste statusrij. De ruimte is er altijd, ook zonder tekst; te lange tekst: één regel met "…" en de hele tekst in een tooltip. -->
   <div class="statusrij" data-studio-status>
@@ -393,32 +396,32 @@
     height: 100%;
     min-height: 0;
   }
-  /* VF2: vaste hoogte; nooit afbreken naar een tweede regel. Past alles niet: de balk schuift zijwaarts (zonder schuifbalk). */
+  /* VF2: de balken hebben nooit tekst die van breedte wisselt (titel en de knop Ongedaan maken hebben een vaste breedte,
+     de hulptekst en de melding staan in de vaste statusrij). Daardoor hangt het aantal regels alleen af van de breedte
+     van het venster, nooit van wat er gebeurt. */
   .balk {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0 0.8rem;
-    height: 2.5rem;
+    padding: 0.35rem 0.8rem;
     flex: none;
-    box-sizing: border-box;
     border-bottom: 1px solid #e2ddd3;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    flex-wrap: wrap;
     font-size: 0.85rem;
   }
   .balk > :global(*) {
-    flex: none;
     white-space: nowrap;
   }
   .titel {
     font-size: 1rem;
-    max-width: 18rem;
+    width: 12rem;
     overflow: hidden;
     text-overflow: ellipsis;
-    flex: 0 1 auto !important;
+  }
+  .ongedaan {
+    width: 12.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ruimte {
     flex: 1;
@@ -504,7 +507,7 @@
   }
   .simzin {
     position: absolute;
-    top: 0.5rem;
+    top: calc(0.5rem + 18px); /* onder de liniaal (deel I) */
     left: 50%;
     transform: translateX(-50%);
     background: #3a3328;

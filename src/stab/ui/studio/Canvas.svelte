@@ -9,6 +9,8 @@
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
   import { fotoNaarOntwerp, ontwerpNaarFoto, svgMatrix, verschuif, type Onderlaag } from "../../kern/onderlaag";
   import { bovenstukken, simulatie } from "../../kern/simulatie";
+  import Linialen from "./Linialen.svelte";
+  import { bereik, strepen } from "./liniaal";
 
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
@@ -407,6 +409,29 @@
     return { xs, ys };
   });
   const sleutelStr = (k2: DraadSleutel) => itemKeyStr(k2);
+
+  // ------------------------------------------------------------------ linialen (deel I, MM2–MM8)
+  /** MM3: mm langs de rug (0 = kop) → px langs de rug-as van het scherm; volgt zoom, slepen, Rechtop en Achterkant (MM5). */
+  const rugPos = (mm: number) => naarScherm(mm, 0)[studio.rechtop ? 1 : 0];
+  /** MM3: mm in de diepte (0 = rugrand) → px. */
+  const diepPos = (mm: number) => naarScherm(0, mm)[studio.rechtop ? 0 : 1];
+  const rugStrepen = $derived(studio.mm && d ? strepen(spine, k, rugPos, [0, studio.rechtop ? hoogte : breedte]) : []);
+  const diepStrepen = $derived(studio.mm && d ? strepen(depth, k, diepPos, [0, studio.rechtop ? breedte : hoogte]) : []);
+  /** MM6: de selectie als bereik in mm (gaten, lijnen, omslagen en draaipunten). */
+  const selBereik = $derived.by(() => {
+    if (!studio.mm || !d) return null;
+    const p: [number, number][] = [];
+    for (const h of studio.selectie.gaten) if (d.holes.get(h)) p.push(d.holes.get(h)!);
+    for (const [a, b] of studio.selectie.lijnen) for (const h of [a, b]) if (d.holes.get(h)) p.push(d.holes.get(h)!);
+    for (const i of studio.selectie.omslagen) {
+      const w = d.wraps[i];
+      const h = w && d.holes.get(Math.trunc(w.hole));
+      if (h) p.push(h);
+    }
+    for (const x of studio.selectie.punten) p.push([x, 0]);
+    return bereik(p);
+  });
+  const band = (a: [number, number], pos: (mm: number) => number): [number, number] => [pos(a[0]), pos(a[1])];
 </script>
 
 <svg
@@ -442,8 +467,8 @@
         {/each}
       {/if}
       {#if studio.achterkant}<rect x="0" y="0" width={spine} height={depth} fill="url(#arcering)" opacity="0.35" />{/if}
-      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} />{/each}
-      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} />{/each}
+      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} data-raster-x={x} />{/each}
+      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} data-raster-y={y} />{/each}
       <!-- randen -->
       <line x1="0" y1="0" x2={spine} y2="0" stroke="#3a3328" stroke-width={sw(2.2)} />
       <line x1="0" y1="0" x2="0" y2={depth} stroke="#8a8170" stroke-width={sw(1.2)} />
@@ -598,6 +623,19 @@
     {/if}
   {/if}
 </svg>
+{#if studio.mm && d}
+  <Linialen
+    rug={rugStrepen}
+    diepte={diepStrepen}
+    rugHorizontaal={!studio.rechtop}
+    {breedte}
+    {hoogte}
+    rugCursor={muis ? rugPos(muis[0]) : null}
+    diepteCursor={muis ? diepPos(muis[1]) : null}
+    rugBand={selBereik ? band(selBereik.x, rugPos) : null}
+    diepteBand={selBereik ? band(selBereik.y, diepPos) : null}
+  />
+{/if}
 <div class="status" aria-live="polite">
   {#if muis}{muis[0].toFixed(1)} × {muis[1].toFixed(1)} mm · {/if}{(k).toFixed(2)} px/mm
   {#if voorbeeld && studio.spook}
@@ -645,7 +683,8 @@
   }
   .status {
     position: absolute;
-    left: 0.5rem;
+    z-index: 4;
+    left: calc(0.5rem + 18px); /* naast de liniaal (deel I) */
     bottom: 0.3rem;
     font-size: 0.78rem;
     color: #6f6556;
