@@ -42,6 +42,7 @@
     const m = await stabMappen();
     bib = new Bibliotheek(m.fs, m.patronen);
     motiefMap = m.motieven;
+    studio.motiefMap = m.motieven; // deel H: Motief invoegen leest de motiefbibliotheek
     stabapp = m.stabapp;
     studio.bib = bib;
     // 3.1: een dubbelgeklikt patroonbestand opent in de Studio (eerst in de Bibliotheek gezet)

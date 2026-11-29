@@ -14,6 +14,7 @@
   import { simulatie, stapZin } from "../../kern/simulatie";
   import { taal } from "../../../i18n/taal.svelte";
   import MotiefPaneel from "./MotiefPaneel.svelte";
+  import MotiefKiezer from "./MotiefKiezer.svelte";
   import { AUTOSAVE_MS, GEREEDSCHAP, type Studio } from "./toestand.svelte";
 
   let {
@@ -114,7 +115,7 @@
     return el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
   }
   function toets(e: KeyboardEvent) {
-    if (!actief || nieuwOpen || kalOpen) return;
+    if (!actief || nieuwOpen || kalOpen || studio.kiesMotief) return;
     // NS5: de bediening van de simulatie gaat voor
     if (studio.sim && !e.ctrlKey && !e.metaKey && !isTypen(e)) {
       const n = simStappen.length;
@@ -168,6 +169,7 @@
     else if (k === " ") canvas?.zetSpatie(true);
     else if (kl === "m") studio.startGroep("move");
     else if (kl === "c") studio.startGroep("copy");
+    else if (kl === "i") studio.openMotiefKiezer(); // MI1
     else if (kl === "n") studio.nummers = !studio.nummers;
     else if (kl === "u") studio.zetMm(!studio.mm); // MM1
     else if (kl === "b") studio.achterkant = !studio.achterkant;
@@ -253,7 +255,7 @@
   });
   const hint = $derived(
     studio.spook
-      ? t("stab.studio.hint.spook")
+      ? t(studio.spook.modus === "motief" ? "stab.studio.hint.motief" : "stab.studio.hint.spook")
       : studio.gereedschap === "line"
         ? studio.randStart
           ? t("stab.studio.hint.randOmslag")
@@ -300,6 +302,8 @@
     <button disabled={!studio.redoLabel} onclick={() => studio.redo()} title="Ctrl+Y">{t("stab.studio.opnieuw")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.spiegel()}>{t("stab.studio.spiegelen")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.openRij()} title="Ctrl+R">{t("stab.rij.knop")}</button>
+    <!-- MI1, MI9: uit (grijs, met de reden) in de motiefmodus -->
+    <button disabled={!!studio.motiefInvoegenReden} onclick={() => studio.openMotiefKiezer()} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as Sleutel) : t("stab.studio.motiefInvoegen.uitleg")}>{t("stab.studio.motiefInvoegen.knop")}</button>
     <button class:aan={!!studio.sim} aria-pressed={!!studio.sim} disabled={!simKan && !studio.sim} title={simKan ? "S" : simReden} onclick={() => (studio.sim ? studio.stopSim() : startSim())}>{t("stab.sim.knop")}</button>
     <button disabled={!studio.heeftSelectie} onclick={() => studio.verwijderSelectie()}>{t("stab.studio.verwijderen")}</button>
     <span class="tussen"></span>
@@ -354,6 +358,8 @@
     <pre class="logboek" aria-label="debug">{studio.logboek.slice(-40).join("\n")}</pre>
   {/if}
 </div>
+
+<MotiefKiezer {studio} />
 
 {#if nieuwOpen}
   <div class="dialoog" role="dialog" aria-label={t("stab.nieuw.titel")}>

@@ -296,6 +296,12 @@
       sleepPunt = { ...sleepPunt, naar: d.snapSpine(x, tol()).x };
       return;
     }
+    if (studio.spook?.modus === "motief") {
+      // MI3: de middellijn van het motief volgt de cursor langs de rug, op het raster; de rugrand blijft de rugrand (dy = 0)
+      const g = d.grid;
+      studio.spook = { ...studio.spook, dx: Math.round(x / g) * g + 0, dy: 0 };
+      return;
+    }
     if (studio.spook) {
       spookAnker ??= [x, y];
       const g = d.grid;
@@ -366,8 +372,11 @@
     const [ax, ay] = naarOntwerp(0, 0);
     const [bx, by] = naarOntwerp(sx, sy);
     const g = d.grid * (groot ? 5 : 1);
-    const dx = Math.sign(Math.round(bx - ax)) * g;
-    const dy = Math.sign(Math.round(by - ay)) * g;
+    // herstel (deel H): 1 px is bij gewone zoom minder dan 0,5 mm; afronden gaf 0 en de pijltoetsen deden niets. Alleen de
+    // rekenruis van de andere as moet naar 0.
+    const teken = (v: number) => (Math.abs(v) < 1e-9 ? 0 : Math.sign(v));
+    const dx = teken(bx - ax) * g;
+    const dy = studio.spook.modus === "motief" ? 0 : teken(by - ay) * g;
     studio.spook = { ...studio.spook, dx: studio.spook.dx + dx, dy: studio.spook.dy + dy };
   }
   export function zetSpatie(aan: boolean) {
@@ -587,13 +596,16 @@
       {#if voorbeeld && studio.spook}
         {@const sp = studio.spook}
         {@const geblokt = voorbeeld.blocked.length > 0}
+        <!-- MI6: bij Motief invoegen kleurt elk gat dat niet kan zelf rood; anders alles rood bij een blokkade -->
+        {@const rood = (voorbeeld as { rood?: Set<number> }).rood ?? null}
         {#each [...voorbeeld.pos] as [h, [x, y]] (h)}
-          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={geblokt ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook />
+          {@const gat_rood = rood ? rood.has(h) : geblokt}
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={gat_rood ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook data-rood={gat_rood ? 1 : 0} />
         {/each}
         {#each sp.clip ? sp.clip.lines : d.lines.filter(([a, b]) => sp.ids.includes(a) || sp.ids.includes(b)) as [a, b] (`${a}~${b}`)}
           {@const pa = voorbeeld.pos.get(a) ?? d.holes.get(a)}
           {@const pb = voorbeeld.pos.get(b) ?? d.holes.get(b)}
-          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={geblokt ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
+          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={(rood ? rood.has(a) || rood.has(b) : geblokt) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
         {/each}
       {/if}
     </g>
@@ -640,6 +652,7 @@
   {#if muis}{muis[0].toFixed(1)} × {muis[1].toFixed(1)} mm · {/if}{(k).toFixed(2)} px/mm
   {#if voorbeeld && studio.spook}
     · Δ {studio.spook.dx.toFixed(2)}, {studio.spook.dy.toFixed(2)} mm
+    {#if studio.spook.motief && studio.spook.motief.afwijking > 0}· <span data-afwijking>{t("stab.studio.motiefInvoegen.afwijking")} {studio.spook.motief.afwijking.toFixed(2)} mm</span>{/if}
     {#if voorbeeld.merge.size}· {t("stab.studio.samensmelten")} {voorbeeld.merge.size}{/if}
     {#if voorbeeld.edge.size}· {t("stab.studio.randOmslag")} {voorbeeld.edge.size}{/if}
     {#if voorbeeld.blocked.length}· <span class="rood">{t(`stab.melding.fout.${voorbeeld.blocked[0]![0]}` as never, Object.fromEntries(Object.entries(voorbeeld.blocked[0]![1]).map(([a, b]) => [a, String(b)])))}</span>{/if}

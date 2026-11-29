@@ -11,6 +11,9 @@ import { Versies, type Versie } from "../../bibliotheek/versies";
 import { bewaarFoto, leesFoto, wisFoto } from "../../bibliotheek/foto";
 import { nieuweOnderlaag, tweePunten, type Onderlaag } from "../../kern/onderlaag";
 import { bewaarMm, leesMm } from "./liniaal";
+import { motiefInvoeg, motiefVoorbeeld, plaatsMotief, standaardX, type MotiefInvoeg } from "../../kern/invoegen";
+import { t as vertaal } from "../../../i18n/taal.svelte";
+import { vul } from "../../../i18n";
 
 export type Gereedschap = "select" | "line" | "hole" | "knot" | "tie" | "erase";
 export const GEREEDSCHAP: [Gereedschap, string][] = [
@@ -39,9 +42,11 @@ export interface Melding {
 }
 
 
-/** Spook bij Verplaatsen (M) en Kopiëren (C), en bij plakken (Ctrl+V). */
+/** Spook bij Verplaatsen (M) en Kopiëren (C), bij plakken (Ctrl+V) en bij Motief invoegen (MI3). */
 export interface Spook {
-  modus: "move" | "copy";
+  modus: "move" | "copy" | "motief";
+  /** Deel H: het motief dat neergezet wordt (dx = de plaats van zijn middellijn langs de rug; dy blijft 0). */
+  motief?: MotiefInvoeg;
   ids: number[];
   clip: Klembord | null;
   dx: number;
@@ -522,7 +527,40 @@ export class Studio {
     const d = this.ontwerp;
     const s = this.spook;
     if (!d || !s) return null;
+    if (s.modus === "motief" && s.motief) return motiefVoorbeeld(d, s.motief, s.dx);
     return s.clip ? d.voorbeeldPlakken(s.clip, s.dx, s.dy) : d.voorbeeldVerplaatsen(s.ids, s.dx, s.dy);
+  }
+  // ------------------------------------------------------------------ motief invoegen (deel H, MI1–MI9)
+  /** Het pad van de motiefmap; StabApp zet hem bij het starten. */
+  motiefMap = "";
+  /** MI1: het venster met de motiefbibliotheek staat open. */
+  kiesMotief = $state(false);
+  /** MI9: de reden dat Motief invoegen niet kan, of null als het kan. */
+  get motiefInvoegenReden(): "geenOntwerp" | "motiefmodus" | "alleenLezen" | null {
+    if (this.motiefPad) return "motiefmodus";
+    if (!this.ontwerp) return "geenOntwerp";
+    if (!this.bewerkbaar) return "alleenLezen";
+    return null;
+  }
+  openMotiefKiezer() {
+    if (this.motiefInvoegenReden) {
+      this.melding = { soort: "info", code: `motiefInvoegenReden.${this.motiefInvoegenReden}` };
+      return;
+    }
+    this.kiesMotief = true;
+  }
+  /** MI3: het motief als spook, met de middellijn in het midden van de rug; pijltoetsen en muis verplaatsen, Enter zet neer. */
+  startMotiefInvoegen(data: Record<string, unknown>) {
+    const d = this.ontwerp;
+    if (!d || this.motiefInvoegenReden) return;
+    const mi = motiefInvoeg(data, d.grid, d.spine);
+    this.kiesMotief = false;
+    this.gereedschap = "select";
+    this.lijnStart = null;
+    this.randStart = null;
+    this.spook = { modus: "motief", motief: mi, ids: [], clip: mi.clip, dx: standaardX(d, mi), dy: 0, vrij: false };
+    // MI8: eenmaal melden
+    this.melding = mi.metOnly ? { soort: "info", code: "motiefOnly" } : null;
   }
   /** Enter of klik: neerzetten. Bij Kopiëren blijft het spook (stempelen); bij Verplaatsen niet. */
   zetSpookNeer() {
@@ -530,6 +568,17 @@ export class Studio {
     if (!s) return;
     if (s.modus === "move") {
       if (this.doe("move", (o) => o.verplaatsGroep(s.ids, s.dx, s.dy))) this.spook = null;
+    } else if (s.modus === "motief" && s.motief) {
+      // MI6: een gat precies op een bestaand gat: eerst vragen
+      const v = this.ontwerp ? motiefVoorbeeld(this.ontwerp, s.motief, s.dx) : null;
+      if (v?.merge.size && !(globalThis.confirm?.(vul(vertaal("stab.studio.motiefInvoegen.samenvoegen"), { n: String(v.merge.size) })) ?? true)) return;
+      let r: { nieuw: number[]; module: string } | null = null;
+      // MI4: één stap in Ongedaan maken
+      if (this.doe("motiefInvoegen", (o) => (r = plaatsMotief(o, s.motief!, s.dx)))) {
+        this.spook = null;
+        this.selectie = { ...leeg(), gaten: r!.nieuw };
+        this.melding = { soort: "info", code: "motiefGeplaatst", waarden: { naam: s.motief.naam, module: r!.module } };
+      }
     } else if (s.clip) {
       this.doe("copy", (o) => o.plakGroep(s.clip!, s.dx, s.dy));
     }

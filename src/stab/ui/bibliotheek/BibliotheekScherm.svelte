@@ -211,6 +211,8 @@
             </span>
             <span class="knoppen">
               <button disabled={!m.data} onclick={() => { if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } }}>{t("stab.b.open")}</button>
+              <!-- MI1: in het open ontwerp; grijs met de reden als er geen bewerkbaar ontwerp open is -->
+              <button disabled={!m.data || m.geldig !== true || !!studio.motiefInvoegenReden} data-motief-invoegen={m.stam} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as never) : ""} onclick={() => { if (m.data) { studio.startMotiefInvoegen(m.data); openMotief(); } }}>{t("stab.studio.motiefInvoegen.inOntwerp")}</button>
               <button disabled={!m.data} onclick={() => (voorbeeld = m)}>{t("stab.b.voorbeeld3")}</button>
               <button disabled={!m.data} onclick={() => doe(() => mot.dupliceerAlsConcept(m))}>{t("stab.b.dupliceerConcept")}</button>
             </span>
