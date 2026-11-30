@@ -9,7 +9,7 @@ import { omdraaien, onderdelenVan } from "../onderdelen";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
-import { stapelStroken } from "./geometrie";
+import { papierBuitenKarton, stapelStroken } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { pasCameraToe } from "./camera";
 import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
@@ -85,6 +85,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       beelden = [];
     }
     if (beelden.length === 0) beelden = reserve(c);
+    // BR5: papier nooit door karton (afronding van de uitslag)
+    for (const b of beelden) papierBuitenKarton(b.papier, b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
     // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
     const volgende = stappen[stappen.indexOf(stap) + 1];
     const laatste = beelden.at(-1);

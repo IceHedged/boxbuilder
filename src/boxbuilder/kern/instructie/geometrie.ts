@@ -207,3 +207,66 @@ export function voorPunt(blokken: Blok3D[], richting: Vec3): Vec3 {
   const half = [0, 1, 2].reduce((s, i) => s + Math.abs(richting[i]!) * (h.max[i]! - h.min[i]!) / 2, 0);
   return plus(c, maal(richting, half));
 }
+
+/**
+ * BR5 (W7): papier nooit door karton. De uitslag is afgerond (H1.1) en het papier wordt om de randen van het
+ * basispaneel gevouwen; daardoor kan een paneel tot een kartondikte in een wand vallen. Een paneel dat hoogstens
+ * `max` mm in karton steekt, schuift loodrecht op het dichtste zijvlak naar buiten (tot 0,02 mm erbuiten). Dieper:
+ * het paneel blijft staan en BC3 meldt het.
+ */
+export function papierBuitenKarton(papier: { punten: Vec3[] }[], karton: Blok3D[], max = 2.5): void {
+  const lichamen = karton.map((k) => ({ l: lichaam(k), d: doos(k) }));
+  // de diepste plek van het paneel in karton (0 = vrij), met de normaal van het dichtste zijvlak daar
+  const diepte = (pts: Vec3[]): { diep: number; n: Vec3 } => {
+    const c = middenPunten(pts);
+    const proef = [...pts.map((q) => [q[0] + (c[0] - q[0]) * 0.02, q[1] + (c[1] - q[1]) * 0.02, q[2] + (c[2] - q[2]) * 0.02] as Vec3), c];
+    let uit = { diep: 0, n: [0, 1, 0] as Vec3 };
+    for (const { l, d } of lichamen) {
+      for (const q of proef) {
+        if ([0, 1, 2].some((i) => q[i]! < d.min[i]! - 1e-9 || q[i]! > d.max[i]! + 1e-9)) continue;
+        let diep = Infinity;
+        let n: Vec3 = [0, 1, 0];
+        for (const v of l) {
+          const a = v.c - dot(v.n, q);
+          if (a < diep) {
+            diep = a;
+            n = v.n;
+          }
+        }
+        if (diep > uit.diep) uit = { diep, n };
+      }
+    }
+    return uit;
+  };
+  const schuif = (pts: Vec3[], r: Vec3, s: number) => pts.map((q) => [q[0] + r[0] * s, q[1] + r[1] * s, q[2] + r[2] * s] as Vec3);
+  for (const p of papier) {
+    if (p.punten.length < 3) continue;
+    const begin = diepte(p.punten);
+    if (begin.diep <= 0.05 || begin.diep > max) continue;
+    // kandidaten: de normaal van het vel (beide kanten) en de normaal van het dichtste zijvlak
+    const a = min(p.punten[1]!, p.punten[0]!);
+    const b = min(p.punten[2]!, p.punten[0]!);
+    const nv = eenheid([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]);
+    // (en de zes hoofdrichtingen: een flap in een hoek, tussen twee wanden)
+    const assen: Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    const kandidaten: Vec3[] = [begin.n, nv, maal(nv, -1), ...assen, ...assen.flatMap((x, i) => assen.slice(i + 1).filter((y) => dot(x, y) > -0.5).map((y) => eenheid([x[0] + y[0], x[1] + y[1], x[2] + y[2]]))), ...lichamen.flatMap(({ l }) => l.map((v) => v.n))];
+    let beste: { r: Vec3; s: number } | undefined;
+    for (const r of kandidaten) {
+      if (diepte(schuif(p.punten, r, max + 0.05)).diep > 0.05) continue;
+      // de kleinste verschuiving die vrij is (bisectie)
+      let lo = 0;
+      let hi = max + 0.05;
+      for (let i = 0; i < 20; i++) {
+        const m = (lo + hi) / 2;
+        if (diepte(schuif(p.punten, r, m)).diep > 0.05) lo = m;
+        else hi = m;
+      }
+      if (!beste || hi < beste.s) beste = { r, s: hi };
+    }
+    if (beste) p.punten = schuif(p.punten, beste.r, beste.s + 0.01);
+  }
+}
+
+function middenPunten(p: Vec3[]): Vec3 {
+  return [0, 1, 2].map((i) => p.reduce((s, q) => s + q[i]!, 0) / p.length) as Vec3;
+}
