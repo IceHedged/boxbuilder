@@ -1,5 +1,6 @@
-// Plan 0.7.2, deel E (WD3, WD6, WD7, WD9): de binnenkant van het vel, met de naaivolgorde als doorlopende tekst.
-// Geen DOM: de tekst past met de maten van het lettertype (WP3). Deze map kent geen steekbinding: de stappen komen als tekst binnen.
+// Plan 0.7.2, deel E (WD3, WD6, WD7, WD9) en plan 0.7.3 (GS1–GS10, SR1–SR8): de binnenkant van het vel, met een gatenschema
+// bovenaan en de naaivolgorde in een raster van vakken. Geen DOM: de tekst past met de maten van het lettertype (WP3).
+// Deze map kent geen steekbinding: de stappen, de gaten en de rugmaat komen als gegevens binnen (GS9).
 import { paneelBreedte, type WikkelFormaat } from "./formaat";
 import { basislijn, breedteMm } from "./tekst";
 import { velPlan } from "./vel";
@@ -47,12 +48,19 @@ export const BINNEN = {
   cijferHoogte: 0.7,
   /** SR1: de stappen in paneel 1 beginnen zoveel onder de rugkantlijn. */
   stappenOnderSchema: 4,
+  /** SR2: ruimte links en rechts van de tekst in een vak. SR3: rijhoogte als factor van de lettergrootte. */
+  rasterMarge: 0.7,
+  rasterRij: 1.45,
+  /** SR5: dikte en kleur van de scheidingslijnen; een verticale lijn is aan boven- en onderkant zoveel korter. */
+  rasterDikte: 0.06,
+  rasterKleur: "#8a8a8a",
+  rasterKort: 0.35,
 } as const;
 
 const MM_PER_PT = 25.4 / 72;
 
 export interface BinnenRegel {
-  /** Linkerkant en bovenkant van de regel, in mm vanaf de linkerbovenhoek van de wikkel op de binnenpagina. */
+  /** Linkerkant en bovenkant van de tekst van een stap, in mm vanaf de linkerbovenhoek van de wikkel op de binnenpagina. */
   x: number;
   top: number;
   breedte: number;
@@ -92,11 +100,41 @@ export interface GatenSchema {
   vak: SchemaDoos;
 }
 
+/** SR1–SR4: een vak van het raster met één stap. `kolom` en `rij` tellen vanaf 0, per vlak (paneel). */
+export interface BinnenVakje {
+  x: number;
+  y: number;
+  breedte: number;
+  hoogte: number;
+  tekst: string;
+  paneel: 0 | 1;
+  kolom: number;
+  rij: number;
+}
+
+/** SR5: een scheidingslijn; `h` = horizontaal, `v` = verticaal. */
+export interface BinnenLijn {
+  richting: "h" | "v";
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface BinnenRaster {
+  kolommen: number;
+  rijHoogte: number;
+  vakken: BinnenVakje[];
+  lijnen: BinnenLijn[];
+}
+
 export interface BinnenVak {
   pt: number;
   past: boolean;
   stappen: number;
   schema: GatenSchema | null;
+  /** SR1–SR5: de vakken en lijnen van het raster. `regels` zijn de tekstvakjes (één per stap) in die vakken. */
+  raster: BinnenRaster;
   titel: { x: number; top: number; hoogte: number; breedte: number; tekst: string; pt: number };
   regels: BinnenRegel[];
 }
@@ -203,47 +241,53 @@ function maakSchema(tv: Rechthoek, gaten: BinnenGat[], rug: number): GatenSchema
   };
 }
 
-function vulPt(f: WikkelFormaat, voorkantRechts: boolean, titel: string, items: string[], pt: number, schema: GatenSchema | null): { regels: BinnenRegel[]; past: boolean; titel: BinnenVak["titel"] } {
-  const vakken = tekstvakken(f, voorkantRechts);
-  const titelHoogte = BINNEN.regelhoogte * BINNEN.titelPt * MM_PER_PT;
-  const t = { x: vakken[0].x0, top: vakken[0].y0, hoogte: titelHoogte, breedte: breedteMm(titel, "cursief", BINNEN.titelPt), tekst: titel, pt: BINNEN.titelPt };
-  const lh = BINNEN.regelhoogte * pt * MM_PER_PT;
-  // elk item behalve het laatste draagt zijn scheiding " ·" mee: de regels aan elkaar plakken geeft "a · b · c"
-  const tokens = items.map((it, i) => (i < items.length - 1 ? `${it} ·` : it));
+/** SR1–SR8: de stappen in een raster van gelijke vakken, per rij van links naar rechts, eerst paneel 1 (onder het schema), dan paneel 2. */
+function vulPt(f: WikkelFormaat, voorkantRechts: boolean, titel: string, items: string[], pt: number, schema: GatenSchema | null): { regels: BinnenRegel[]; raster: BinnenRaster; past: boolean; titel: BinnenVak["titel"] } {
+  const B = BINNEN;
+  const tv = tekstvakken(f, voorkantRechts);
+  const titelHoogte = B.regelhoogte * B.titelPt * MM_PER_PT;
+  const t = { x: tv[0].x0, top: tv[0].y0, hoogte: titelHoogte, breedte: breedteMm(titel, "cursief", B.titelPt), tekst: titel, pt: B.titelPt };
+  // SR1: paneel 1 onder het schema (y_rug + 4), anders onder de titel; paneel 2 over de hele hoogte
+  const top0 = schema ? schema.rugLijn.y + B.stappenOnderSchema : tv[0].y0 + titelHoogte + B.titelRuimte;
+  const vlakken: Rechthoek[] = [{ ...tv[0], y0: top0 }, tv[1]];
+  // SR2: de vakbreedte volgt de breedste stap; beide panelen gebruiken dezelfde vakbreedte
+  const vlakBreedte = Math.min(...vlakken.map((v) => v.x1 - v.x0));
+  const breedste = Math.max(0, ...items.map((it) => breedteMm(it, "regulier", pt)));
+  const vakMin = breedste + 2 * B.rasterMarge;
+  const kolommen = Math.max(1, Math.floor(vlakBreedte / vakMin + 1e-9));
+  const vakBreedte = vlakBreedte / kolommen;
+  // SR3: rijhoogte
+  const rijHoogte = B.rasterRij * pt * MM_PER_PT;
+  const rijen = vlakken.map((v) => Math.max(0, Math.floor((v.y1 - v.y0) / rijHoogte + 1e-9)));
+  // SR8: een stap breder dan het vlak (één kolom) mag niet afbreken: dan past het niet
+  let past = vakMin <= vlakBreedte + 1e-9 && items.length <= rijen[0]! * kolommen + rijen[1]! * kolommen;
   const regels: BinnenRegel[] = [];
-  let p = 0;
-  // SR1 (B3, voorlopig): met een schema beginnen de stappen onder het schema, anders onder de titel
-  let y = schema ? schema.rugLijn.y + BINNEN.stappenOnderSchema : vakken[0].y0 + titelHoogte + BINNEN.titelRuimte;
-  let nu = "";
-  let past = true;
-  const breedte = () => vakken[p]!.x1 - vakken[p]!.x0;
-  const sluit = () => {
-    if (!nu) return true;
-    // past er nog een regel in dit paneel? Zo niet: naar het volgende paneel
-    if (y + lh > vakken[p]!.y1 + 1e-9) {
-      if (p === 1) return false;
-      p = 1;
-      y = vakken[1].y0;
-      if (y + lh > vakken[1].y1 + 1e-9) return false;
+  const vakken: BinnenVakje[] = [];
+  const lijnen: BinnenLijn[] = [];
+  if (past) {
+    // SR4: per rij van links naar rechts; een rij is vol: volgende rij; een vlak is vol: volgend vlak
+    items.forEach((tekst, n) => {
+      const paneel: 0 | 1 = n < rijen[0]! * kolommen ? 0 : 1;
+      const k = paneel === 0 ? n : n - rijen[0]! * kolommen;
+      const kolom = k % kolommen;
+      const rij = Math.floor(k / kolommen);
+      const v = vlakken[paneel]!;
+      const x = v.x0 + kolom * vakBreedte;
+      const y = v.y0 + rij * rijHoogte;
+      vakken.push({ x, y, breedte: vakBreedte, hoogte: rijHoogte, tekst, paneel, kolom, rij });
+      regels.push({ x: x + B.rasterMarge, top: y, breedte: breedteMm(tekst, "regulier", pt), hoogte: rijHoogte, tekst, paneel });
+    });
+    // SR5: een horizontale lijn boven elke rij behalve de eerste van een vlak (over de breedte van alle kolommen); een verticale lijn links van elk vak behalve het eerste van een rij
+    for (const p of [0, 1] as const) {
+      const v = vlakken[p]!;
+      const eigen = vakken.filter((x) => x.paneel === p);
+      const aantalRijen = eigen.length ? Math.max(...eigen.map((x) => x.rij)) + 1 : 0;
+      for (let r = 1; r < aantalRijen; r++) lijnen.push({ richting: "h", x1: v.x0, y1: v.y0 + r * rijHoogte, x2: v.x0 + kolommen * vakBreedte, y2: v.y0 + r * rijHoogte });
+      for (const x of eigen)
+        if (x.kolom > 0) lijnen.push({ richting: "v", x1: x.x, y1: x.y + B.rasterKort, x2: x.x, y2: x.y + x.hoogte - B.rasterKort });
     }
-    regels.push({ x: vakken[p]!.x0, top: y, breedte: breedteMm(nu, "regulier", pt), hoogte: lh, tekst: nu, paneel: p as 0 | 1 });
-    y += lh;
-    nu = "";
-    return true;
-  };
-  for (const tok of tokens) {
-    const probeer = nu ? `${nu} ${tok}` : tok;
-    if (nu && breedteMm(probeer, "regulier", pt) > breedte()) {
-      if (!sluit()) {
-        past = false;
-        break;
-      }
-      nu = tok;
-    } else nu = probeer;
-    if (breedteMm(nu, "regulier", pt) > breedte() + 1e-9 && nu === tok) past = false; // één stap breder dan het paneel
-  }
-  if (past && !sluit()) past = false;
-  return { regels, past, titel: t };
+  } else past = false;
+  return { regels, raster: { kolommen, rijHoogte, vakken, lijnen }, past, titel: t };
 }
 
 /** WD7: de naaivolgorde zo groot als past, van 6,5 pt naar 5 pt. Past hij op 5 pt niet: `past` is false (de PDF gaat dan niet door). */
@@ -253,7 +297,7 @@ export function binnenIndeling(f: WikkelFormaat, voorkantRechts: boolean, titel:
   let pt: number = BINNEN.startPt;
   for (;;) {
     const r = vulPt(f, voorkantRechts, titel, items, pt, schema);
-    if (r.past || pt - BINNEN.stapPt < BINNEN.minPt - 1e-9) return { pt, past: r.past, stappen: items.length, schema, titel: r.titel, regels: r.regels };
+    if (r.past || pt - BINNEN.stapPt < BINNEN.minPt - 1e-9) return { pt, past: r.past, stappen: items.length, schema, raster: r.raster, titel: r.titel, regels: r.regels };
     pt = Math.round((pt - BINNEN.stapPt) * 100) / 100;
   }
 }
@@ -322,20 +366,24 @@ function schemaSvg(sc: GatenSchema, f: WikkelFormaat, inh: BinnenInhoud): string
   return `<g data-schema="">${rug}${kruisjes}${nummers}${kop}${staart}</g>`;
 }
 
+/** SR5: de scheidingslijnen van het raster. */
+const rasterSvg = (r: BinnenRaster): string =>
+  r.lijnen.map((l) => `<line data-raster="" x1="${g(l.x1)}" y1="${g(l.y1)}" x2="${g(l.x2)}" y2="${g(l.y2)}" stroke="${BINNEN.rasterKleur}" stroke-width="${BINNEN.rasterDikte}"/>`).join("");
+
 /** De binnenpagina als SVG (mm). Geen snijlijnen, geen tekening (WD9). Vak n staat op de gespiegelde plaats (WD3). */
 export function maakBinnenSvg(f: WikkelFormaat, inh: BinnenInhoud): string {
   const v = velPlan(f, inh.voorkantRechts, false);
   const { kolommen } = f.vel;
   const snit = (cursief: boolean) => (cursief ? ' font-style="italic"' : "");
-  const tekst = (x: number, top: number, pt: number, s: string, cursief: boolean) =>
-    `<text x="${g(x)}" y="${g(top + basislijn(cursief ? "cursief" : "regulier", pt, BINNEN.regelhoogte))}" font-family="${f.lettertype[cursief ? "cursief" : "regulier"]}"${snit(cursief)} font-size="${g(pt * MM_PER_PT)}" fill="#111">${esc(s)}</text>`;
+  const tekst = (x: number, top: number, pt: number, s: string, cursief: boolean, rol = "", regelhoogte: number = BINNEN.regelhoogte) =>
+    `<text${rol ? ` ${rol}=""` : ""} x="${g(x)}" y="${g(top + basislijn(cursief ? "cursief" : "regulier", pt, regelhoogte))}" font-family="${f.lettertype[cursief ? "cursief" : "regulier"]}"${snit(cursief)} font-size="${g(pt * MM_PER_PT)}" fill="#111">${esc(s)}</text>`;
   const vakken = inh.vakken.map((vi, n) => {
     const kol = n % kolommen;
     const rij = Math.floor(n / kolommen);
     const [bk, br] = binnenPlaats(f, kol, rij);
     const [ox, oy] = v.wikkels[br * kolommen + bk]!;
     const b = binnenIndeling(f, inh.voorkantRechts, inh.titel, vi);
-    const inhoud = tekst(b.titel.x, b.titel.top, BINNEN.titelPt, inh.titel, true) + (b.schema ? schemaSvg(b.schema, f, inh) : "") + b.regels.map((r) => tekst(r.x, r.top, b.pt, r.tekst, false)).join("");
+    const inhoud = tekst(b.titel.x, b.titel.top, BINNEN.titelPt, inh.titel, true) + (b.schema ? schemaSvg(b.schema, f, inh) : "") + rasterSvg(b.raster) + b.regels.map((r) => tekst(r.x, r.top, b.pt, r.tekst, false, "data-stap", BINNEN.rasterRij)).join("");
     return `<g transform="translate(${g(ox)} ${g(oy)})" data-binnen="" data-vak="${n}">${inhoud}</g>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${v.breedte}mm" height="${v.hoogte}mm" viewBox="0 0 ${v.breedte} ${v.hoogte}"><rect width="${v.breedte}" height="${v.hoogte}" fill="#fff"/>${vakken.join("")}</svg>`;

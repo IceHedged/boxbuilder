@@ -84,7 +84,7 @@ describe("WT-20: inhoud", () => {
     const items = stappen("yotsume-99");
     const b = indeling(f, true, "Naaivolgorde", items);
     expect(b.titel.tekst).toBe("Naaivolgorde");
-    expect(b.regels.map((r) => r.tekst).join(" ").split(" · ")).toEqual(items);
+    expect(b.regels.map((r) => r.tekst)).toEqual(items);
     expect(b.stappen).toBe(write(laad("yotsume-99")).length);
   });
   it("Engelse Export → 'Sewing order' staat als titel in het SVG", () => {
@@ -92,16 +92,17 @@ describe("WT-20: inhoud", () => {
     expect(svg.match(/>Sewing order</g)).toHaveLength(6);
     expect(svg).not.toContain("Naaivolgorde");
   });
-  it("een stapnummer blijft op één regel met zijn zin (geen regel breekt binnen een stap)", () => {
+  it("elke stap staat heel in een eigen vak (SR8: geen stap breekt af)", () => {
     const items = stappen("kikko-99");
     const b = indeling(f, true, "Naaivolgorde", items);
-    for (const rg of b.regels) expect(rg.tekst.replace(/ ·$/, "").split(" · ").every((s) => items.includes(s))).toBe(true);
+    expect(b.regels).toHaveLength(items.length);
+    for (const rg of b.regels) expect(items.includes(rg.tekst)).toBe(true);
   });
   it("geen snijlijnen en geen tekening op de binnenpagina (WD9)", () => {
     const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "N", kop: "kop", staart: "staart", vakken: Array(6).fill(vak(lang(5))) });
     expect(svg).not.toContain("data-snij");
     expect(svg).not.toContain("<circle");
-    expect(svg).not.toContain("<line");
+    expect(svg.match(/<line (?!data-raster)/g)).toBeNull(); // alleen de dunne rasterlijnen (BK2), geen andere lijnen
   });
 });
 
@@ -170,8 +171,8 @@ describe("WT-23: gemengd vel, naaivolgorde per vak", () => {
       const nr = Number(d.split('"')[0]);
       expect(nr).toBe(n);
       const kol = n % 2;
-      const tekst = [...d.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).slice(1).join(" ");
-      expect(tekst.replaceAll("&amp;", "&").split(" · ")).toEqual(vakken[n]);
+      const tekst = [...d.matchAll(/<text data-stap=""[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
+      expect(tekst).toEqual(vakken[n]);
     });
     // de groep van vak n staat op kolom 1 − (n mod 2)
     namen.forEach((_, n) => expect(svg).toContain(`translate(${(1 - (n % 2)) * 105} ${Math.floor(n / 2) * 99})" data-binnen="" data-vak="${n}"`));
