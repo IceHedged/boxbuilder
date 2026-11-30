@@ -198,11 +198,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // BR4: a. het echte vel plat op de tafel, lijmkant boven; het skelet ernaast
     if (liggend && soort !== "binnen") {
       const naast = vast.length ? naastVel(vast, papier(plat)) : [0, 0, 0];
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velLijm", { code }), noemt: [code], delen: delenVan(verplaats(vast, naast as Vec3), () => "rest"), symbolen: [{ soort: "lijm" }] });
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velLijm", { code }), noemt: [code], delen: delenVan(verplaats(vast, naast as Vec3), () => "rest"), symbolen: [{ soort: "lijm" }], eigenSchaal: true }); // SH1b
       a.papier = hoeken ? heelVel(plat, { actie: true, lijm: true }) : papier(plat, { actie: () => true, lijm: true });
     } else {
       const op = opTafelNaast(g0, skelet, strookAchtig && wandenX.length >= 3 ? wandenX[0]!.x1 + 30 : undefined);
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: naam }), noemt: [code, naam], delen: delenVan(vast, () => "rest"), symbolen: [{ soort: "lijm" }] });
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: naam }), noemt: [code, naam], delen: delenVan(vast, () => "rest"), symbolen: [{ soort: "lijm" }], eigenSchaal: true }); // SH1b
       const tot = strookAchtig && wandenX.length >= 3 ? wandenX[0]!.x1 + 30 : undefined;
       a.papier = g0.flatMap((y) => {
         const pts = tot !== undefined ? knipX(y.paneel.punten, tot) : y.paneel.punten;
