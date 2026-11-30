@@ -146,3 +146,14 @@ describe("BC14, BC15", () => {
     expect(bc15(m(1.5), s(1.5))).toHaveLength(1);
   });
 });
+
+describe("BC3b: een kruis met inkepingen is geen overlap; een hoek wel", () => {
+  it("twee schotten in een kruis, een hoek", async () => {
+    const { bc3 } = await import("../src/boxbuilder/kern/instructie/controle");
+    const { nieuwBeeld } = await import("../src/boxbuilder/kern/instructie/handeling");
+    const blok = (id: string, min: [number, number, number], max: [number, number, number]) => ({ id, code: id, groep: "schot", materiaal: "karton" as const, min, max });
+    const model = (a: ReturnType<typeof blok>, b: ReturnType<typeof blok>) => ({ kaart: "k", template: "t", actiekleur: "#e85d04", lijmkleur: "#2d6a4f", patroon: [], stappen: [{ nummer: 1, id: "s", kop: { sleutel: "k" }, nodig: { karton: [], papier: [], hulp: [] }, beelden: [{ ...nieuwBeeld(1, 0, { soort: "plaatsen", camera: "boven-voor-rechts", groep: "g", zin: { sleutel: "z" } }), delen: [a, b].map((x) => ({ blok: x, rol: "rest" as const })) }] }] });
+    expect(bc3(model(blok("KS1", [-50, 0, -1], [50, 30, 1]), blok("KS2", [-1, 0, -40], [1, 30, 40])))).toEqual([]);
+    expect(bc3(model(blok("S1", [-77, 0, -10], [-75, 22, 10]), blok("P1", [-77, 20, -10], [73, 22, 10])))).toHaveLength(1);
+  });
+});

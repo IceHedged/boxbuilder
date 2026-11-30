@@ -77,6 +77,23 @@ function diepteIn(p: Vec3, l: { n: Vec3; c: number }[]): number {
 }
 
 /** BC3, BR5: geen overlap van vaste delen (< 0,01 mm³); papier niet meer dan 0,05 mm in karton. */
+/**
+ * BC3b: twee rechte platen die elkaar loodrecht kruisen (de dunne assen verschillen) en waarvan de overlap precies
+ * dikte × dikte is: een kruis met inkepingen (D6, O1: kruisschotten). Ze grijpen in elkaar; dat is geen overlap.
+ */
+function kruisMetInkeping(a: Blok3D, b: Blok3D): boolean {
+  if (a.vorm || b.vorm || a.prisma || b.prisma) return false;
+  const ma = [0, 1, 2].map((i) => a.max[i]! - a.min[i]!);
+  const mb = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  const da = ma.indexOf(Math.min(...ma));
+  const db = mb.indexOf(Math.min(...mb));
+  if (da === db || ma[da]! > 5 || mb[db]! > 5) return false;
+  const o = [0, 1, 2].map((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!));
+  // een kruis: elke plaat steekt aan beide kanten door de andere heen (een hoek is geen kruis)
+  const door = (x: Blok3D, y: Blok3D, as: number) => x.min[as]! < y.min[as]! - 0.5 && x.max[as]! > y.max[as]! + 0.5;
+  return Math.abs(o[da]! - ma[da]!) < 0.01 && Math.abs(o[db]! - mb[db]!) < 0.01 && door(a, b, db) && door(b, a, da);
+}
+
 export function bc3(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
@@ -85,6 +102,8 @@ export function bc3(m: Beeldmodel): string[] {
     for (let i = 0; i < karton.length; i++) {
       for (let j = i + 1; j < karton.length; j++) {
         if ([0, 1, 2].some((k) => dozen[i]!.max[k]! <= dozen[j]!.min[k]! + 1e-9 || dozen[j]!.max[k]! <= dozen[i]!.min[k]! + 1e-9)) continue;
+        // BC3b: twee schotten in een kruis met inkepingen (halfhoutse verbinding) grijpen in elkaar: geen fout
+        if (kruisMetInkeping(karton[i]!, karton[j]!)) continue;
         const v = overlapVolume(karton[i]!, karton[j]!);
         if (v >= 0.01) uit.push(`${fmt(b)}: ${karton[i]!.id} en ${karton[j]!.id} overlappen ${Math.round(v)} mm³`);
       }
