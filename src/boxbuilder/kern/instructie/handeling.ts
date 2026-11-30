@@ -25,6 +25,8 @@ export interface Tekst {
   sleutels?: Record<string, string>;
   /** Vaste waarden (getallen al als tekst of als getal). */
   waarden?: Record<string, string | number>;
+  /** BR8, BC11: de P-code van het vel, achter de zin ("(vel P3)") als een stap meer vellen heeft. */
+  vel?: string;
 }
 
 /** H25.4, WS1: het materiaal van een zijvlak. */

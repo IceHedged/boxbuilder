@@ -16,7 +16,7 @@ import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { kaarten08 } from "./helpers/kaarten-08";
 
 const BESTAND = "tests/fixtures/0.8/nieuw-08.json";
-const GROEN: BcCode[] = ["BC1", "BC3", "BC4", "BC5", "BC6", "BC7", "BC9", "BC10", "BC13", "BC14"];
+const GROEN: BcCode[] = ["BC1", "BC3", "BC4", "BC5", "BC6", "BC7", "BC9", "BC10", "BC11", "BC13", "BC14"];
 
 describe("W3, W4: beeldcontrole op het nieuwe pad", () => {
   it("alle kaarten", () => {

@@ -29,7 +29,9 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   const waarden: Record<string, string> = {};
   for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : v;
   for (const [k, s] of Object.entries(t.sleutels ?? {})) waarden[k] = tk.t(s);
-  return tk.t(t.sleutel, waarden);
+  const z = tk.t(t.sleutel, waarden);
+  // BR8: met meer vellen in een stap noemt de zin het vel
+  return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
 }
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */

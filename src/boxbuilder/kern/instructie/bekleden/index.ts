@@ -8,7 +8,7 @@
 import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
 import { omdraaien } from "../../onderdelen";
-import { matPunt, matRichting, omhulling, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
+import { matMaal, matPunt, matRichting, omhulling, schuifMat, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
@@ -154,6 +154,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   for (const deel of delen) {
     const u = deel.uitslag!;
     const code = deel.label ?? "";
+    const eerste = uit.lijst.length;
     const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : undefined;
     // de strook begint aan de wand aan de kant van de kijker (voor, rechts)
     const g0 = vouw(u, karton, zijden, soort, c.t, kies, [0.45, 0, 1]);
@@ -211,13 +212,22 @@ export function bekleden(c: ReceptContext): Beeld[] {
         return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
       });
     }
+    // BR6: binnen: een paneel dat nog niet is aangedrukt, staat losjes (2 mm van zijn wand, naar binnen); de bodem
+    // ligt los op de bodem
+    const LOS = 2;
+    const los = (y: Geplaatst): Mat => {
+      if (y === g0[0]) return y.gevouwen;
+      const n = eenheid(matRichting(y.gevouwen, [0, 1, 0]));
+      return matMaal(schuifMat(maal(n, LOS)), y.gevouwen);
+    };
+    const binnenStand = (k: number) => (y: Geplaatst): Mat => ((r.get(y.paneel.id) ?? 0) <= k ? y.gevouwen : los(y));
     // b. het skelet op het vel (liggend) of het vel tegen de eerste wand (staand)
     if (soort === "binnen") {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
       const h = omhulling(karton);
       const til = h.max[1] - h.min[1] + 12;
       const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
-      b.papier = [...klaar, ...papier((y) => y.gevouwen, { actie: () => true, schuif: [0, til, 0] })];
+      b.papier = [...klaar, ...papier(los, { actie: () => true, schuif: [0, til, 0] })];
       const m0 = midden(b.papier.filter((p) => p.actie).flatMap((p) => p.punten));
       const laag = Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])));
       b.pijlen.push({ soort: "recht", van: [m0[0], laag, m0[2]], naar: [m0[0], laag - 1, m0[2]], vast: "begin" });
@@ -262,11 +272,45 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (hier.length === 0) continue;
       const rollen = [...new Set(hier.map((y) => rol.get(y.paneel.id)!))];
       const hoofdRol = rollen[0]!;
-      const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol)), noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
+      // BC11, BR7: zou de zin gelijk zijn aan een eerdere zin van dit vel, dan noemt hij de wand waaraan de omslag of
+      // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
+      const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
+      let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
+      const ouderRol = hier[0]?.ouder ? rol.get(hier[0].ouder) : undefined;
+      const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
+      const hoogte = (y: Geplaatst) => midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))[1];
+      if (gelijk(zinR) && hoofdRol === "omslag") {
+        // een omslag onder of boven de wand waaraan hij vastzit (een plaat met twee omslagen, schotten)
+        const o = hier[0]?.ouder ? perId0.get(hier[0].ouder) : undefined;
+        const z = o && hoogte(hier[0]!) < hoogte(o) ? zin("beeld.omslagOnderRand") : zin("beeld.omslagBoven");
+        zinR = gelijk(z) ? zinR : z;
+      }
+      if (gelijk(zinR) && (hoofdRol === "omslag" || hoofdRol === "flap") && ouderRol && ouderRol !== "plaat" && ouderRol !== "omslag") {
+        zinR = zin(hoofdRol === "omslag" ? "beeld.vouwBinnenVan" : "beeld.vouwOmVan", {}, { rol: rolSleutel(hoofdRol), wand: rolSleutel(ouderRol) });
+      }
+      if (gelijk(zinR) && hoofdRol === "flap") zinR = zin("beeld.flapOmslag");
+      if (gelijk(zinR)) {
+        const lengte = (ys: Geplaatst[]) => Math.max(0, ...ys.map(lijnLengte));
+        const ander = g0.filter((y) => rol.get(y.paneel.id) === hoofdRol && (r.get(y.paneel.id) ?? 0) < k);
+        zinR = zin(lengte(hier) >= lengte(ander) ? "beeld.omslagLang" : "beeld.omslagKort");
+      }
+      const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinR, noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
       const tk = totNa(k);
-      b.papier = [...klaar, ...papier(stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k, ...(tk !== undefined ? { tot: tk } : {}) })];
+      b.papier = [...klaar, ...papier(soort === "binnen" ? binnenStand(k) : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k, ...(tk !== undefined ? { tot: tk } : {}) })];
       if (soort === "binnen") b.symbolen.push({ soort: "aandrukken" });
-      for (const y of hier.filter((z) => Math.abs(z.hoek) > 1e-6).slice(0, 6)) {
+      // BR6: binnen: aandrukken (zigzag op het paneel), geen vouwboog
+      if (soort === "binnen") {
+        for (const y of hier.slice(0, 4)) {
+          const pts = y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p)));
+          const m0 = midden(pts);
+          const n = eenheid(matRichting(y.gevouwen, [0, 1, 0]));
+          const langs = eenheid(min(pts[1]!, pts[0]!));
+          const l4 = Math.max(4, lengte(min(pts[1]!, pts[0]!)) * 0.2);
+          const c0 = plus(m0, maal(n, 2));
+          b.pijlen.push({ soort: "zigzag", van: plus(c0, maal(langs, -l4)), naar: plus(c0, maal(langs, l4)) });
+        }
+      }
+      for (const y of hier.filter((z) => soort !== "binnen" && Math.abs(z.hoek) > 1e-6).slice(0, 6)) {
         const van = midden(y.paneel.punten.map((p) => matPunt(platBij(y, g0, r, k - 1), lokaal(p))));
         const naar = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
         b.pijlen.push({ soort: "boog", van, naar, via: boogPunt(y, g0, van, naar) });
@@ -278,6 +322,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (k === max && soort !== "binnen") b.symbolen.push({ soort: "aandrukken" });
     }
     klaar.push(...papier((y) => y.gevouwen));
+    // BR8, BC11: met meer vellen noemt elke zin van dit vel de P-code (zinnen die de code al hebben niet)
+    if (delen.length > 1) for (const b of uit.lijst.slice(eerste)) if (!Object.values(b.zin.waarden ?? {}).includes(code)) b.zin = { ...b.zin, vel: code };
   }
   return uit.lijst;
 }
