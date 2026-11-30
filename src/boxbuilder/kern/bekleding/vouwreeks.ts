@@ -351,7 +351,7 @@ function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen): { n: Vec3; punten: 
 }
 
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skelet: Blok3D[], binnen: boolean): Mat {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3): Mat {
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
   const w = Math.max(...xs) - Math.min(...xs);
@@ -386,7 +386,8 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
           const t = matPunt(m, lokaal(c2));
           const mm: Mat = [m[0], m[1], m[2], plaats[0] - t[0], m[4], m[5], m[6], plaats[1] - t[1], m[8], m[9], m[10], plaats[2] - t[2]];
           // de lijmkant (lokaal ±y) wijst naar het karton: kies de spiegeling waarbij y van het karton af wijst
-          const s = score + (dot(ny, n) > 0 ? 0 : 1e-3);
+          // H25.6 (AR3): bij gelijke groepen de groep aan de kant van de voorkeur (de kant naar de kijker)
+          const s = score + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
       }
@@ -397,7 +398,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3): Geplaatst[] {
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
@@ -414,7 +415,7 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   basis = kiesBasis?.(lijst) ?? basis;
   const groepen = doelGroepen(skelet, zijden);
   // een kast: het hele vel (platen + omslag) gecentreerd op de platen; anders het basispaneel op zijn zijde
-  const m0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen");
+  const m0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen", voorkeur);
   const uit = new Map<string, Geplaatst>([[basis.id, { paneel: basis, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 }]]);
   const rij = [basis.id];
   const perId = new Map(lijst.map((p) => [p.id, p]));

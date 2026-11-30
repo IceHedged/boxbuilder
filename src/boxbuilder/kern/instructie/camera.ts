@@ -35,7 +35,7 @@ export const PER_PAGINA = 6;
 export const BEELD_MARGE = 6;
 
 /** SH4: de schaal 1:n met een rond getal n (de schaal is nooit groter dan wat past). */
-const RONDE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+const RONDE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50];
 export function rondeSchaal(s: number): number {
   const n = RONDE.find((x) => 1 / x <= s + 1e-9) ?? Math.ceil(1 / s);
   return 1 / n;
@@ -96,19 +96,32 @@ export function maakGeesten(b: Beeld, raster = 90): void {
   }
 }
 
-/** Alle punten van een beeld (voor de schaal). */
-function puntenVan(b: Beeld): Vec3[] {
-  return [
-    ...veelhoekenVan(b).flatMap((v) => v.punten),
-    ...b.pijlen.flatMap((p) => [p.van, p.naar, ...(p.via ? [p.via] : [])]),
-    ...b.maten.flatMap((m) => [m.van, m.naar]),
-  ];
+/** BT10: de tafel steekt zoveel mm buiten het werkstuk uit. */
+export const TAFEL_RAND = 10;
+
+/** LY3: het tekengebied in een beeld: onder de rij met letter en symbolen (8 mm), 2 mm rand. */
+export function tekenGebied(k: { x: number; y: number; b: number; h: number }): { x: number; y: number; b: number; h: number } {
+  return { x: k.x + 2, y: k.y + 8, b: k.b - 4, h: k.h - 10 };
+}
+
+/** Alle punten van een beeld (voor de schaal): de delen, het papier, de tafel, pijlen en maten. */
+export function puntenVanBeeld(b: Beeld): Vec3[] {
+  const vh = veelhoekenVan(b).flatMap((v) => v.punten);
+  const uit: Vec3[] = [...vh, ...b.pijlen.flatMap((p) => [p.van, p.naar, ...(p.via ? [p.via] : [])]), ...b.maten.flatMap((m) => [m.van, m.naar])];
+  if (vh.length) {
+    const y = Math.min(...vh.map((p) => p[1]));
+    const xs = vh.map((p) => p[0]);
+    const zs = vh.map((p) => p[2]);
+    const r = TAFEL_RAND;
+    for (const x of [Math.min(...xs) - r, Math.max(...xs) + r]) for (const z of [Math.min(...zs) - r, Math.max(...zs) + r]) uit.push([x, y, z]);
+  }
+  return uit;
 }
 
 /** De maat op papier (vóór schalen) van een beeld in zijn camera. */
 export function maatOpPapier(b: Beeld): { w: number; h: number } {
   const m = KIJK_MAT[b.camera];
-  const p = puntenVan(b).map((q) => projecteer(matPunt(m, q)));
+  const p = puntenVanBeeld(b).map((q) => projecteer(matPunt(m, q)));
   if (p.length === 0) return { w: 1, h: 1 };
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
@@ -151,7 +164,8 @@ export function pasCameraToe(m: Beeldmodel): void {
       const opPagina = Math.min(PER_PAGINA, aantal - Math.floor(i / PER_PAGINA) * PER_PAGINA);
       const kader = beeldMaat(opPagina);
       const { w, h } = maatOpPapier(b);
-      const fit = Math.min((kader.b - 2 * BEELD_MARGE) / Math.max(w, 1e-6), (kader.h - 2 * BEELD_MARGE - 4) / Math.max(h, 1e-6));
+      const g = tekenGebied({ x: 0, y: 0, ...kader });
+      const fit = Math.min(g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
       per.set(b.groep, Math.min(per.get(b.groep) ?? Infinity, fit));
     });
   }
@@ -171,7 +185,8 @@ export function zetLoep(b: Beeld): void {
     const pts = vh.flatMap((v) => v.punten.map(projecteer));
     const w = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
     const h = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
-    if (Math.min(w, h) * s < 8) {
+    // SH3, BB7: een klein detail: korte zijde < 8 mm én lange zijde < 30 mm op papier
+    if (Math.min(w, h) * s < 8 && Math.max(w, h) * s < 30) {
       klein = Math.min(w, h);
       const wereld = veelhoekenVan(b).filter((v) => v.actie).flatMap((v) => v.punten);
       midden = wereld.reduce<Vec3>((a, p) => [a[0] + p[0] / wereld.length, a[1] + p[1] / wereld.length, a[2] + p[2] / wereld.length], [0, 0, 0]);

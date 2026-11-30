@@ -90,10 +90,11 @@ function overlapInVlak(a: Vlak3, b: Vlak3): number {
 }
 
 /** HM1: alle paren zijvlakken die elkaar raken: tegengestelde normaal (cos < −0,999), in hetzelfde vlak (≤ 0,1 mm), overlap > 1 mm². */
-export function contactVlakken(actie: Blok3D[], rest: Blok3D[]): Contact[] {
+export function contactVlakken(actie: Blok3D[], rest: Blok3D[], ookStroken = false): Contact[] {
   const uit: Contact[] = [];
-  const va = actie.filter(vast).flatMap(vlakkenVan);
-  const vr = rest.filter(vast).flatMap(vlakkenVan);
+  const mee = (b: Blok3D) => vast(b) || (ookStroken && isStrook(b));
+  const va = actie.filter(mee).flatMap(vlakkenVan);
+  const vr = rest.filter(mee).flatMap(vlakkenVan);
   for (const a of va) for (const b of vr) {
     if (dot(a.normaal, b.normaal) > -0.999) continue;
     if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > 0.1) continue;
@@ -159,3 +160,39 @@ export function vrijeBaan(actie: Blok3D[], rest: Blok3D[], open: Vec3[] = []): {
 }
 
 export { isStrook, vast };
+
+/**
+ * SN4: een strook die over een eerdere strook op dezelfde plaat valt (o2: twee stroken op K2), ligt erbovenop: zijn
+ * helft op die plaat gaat zijn eigen dikte omhoog (langs de normaal van de plaat). De volgorde: die van de lijst
+ * linnenScharnieren. Geeft de blokken met de verhoogde helften (in de gesloten stand; ze volgen hun plaat).
+ */
+export function stapelStroken(alle: Blok3D[], scharnieren: { id: string; stroken: [Blok3D, Blok3D] }[]): Blok3D[] {
+  const perId = new Map(alle.map((b) => [b.id, b]));
+  const gelegd: Blok3D[] = [];
+  const nieuw = new Map<string, Blok3D>();
+  for (const s of scharnieren) {
+    for (const h of s.stroken) {
+      const b = perId.get(h.id);
+      if (!b || !b.volgt) continue;
+      const plaat = perId.get(b.volgt);
+      if (!plaat) continue;
+      const onder = gelegd.filter((x) => x.volgt === b.volgt && overlapVolume(verdik(x), verdik(b)) > 0.01);
+      let uit = b;
+      if (onder.length) {
+        const n = contactVlakken([b], [plaat], true)[0]?.normaal;
+        if (n) {
+          const dikte = Math.min(...[0, 1, 2].map((i) => b.max[i]! - b.min[i]!));
+          uit = verplaats([b], maal(n, dikte * onder.length))[0]!;
+        }
+      }
+      nieuw.set(b.id, uit);
+      gelegd.push(uit);
+    }
+  }
+  return alle.map((b) => nieuw.get(b.id) ?? b);
+}
+
+/** Een dun blok iets dikker (voor de overlaptest van twee stroken in hetzelfde vlak). */
+function verdik(b: Blok3D): Blok3D {
+  return { ...b, min: [b.min[0] - 0.01, b.min[1] - 0.01, b.min[2] - 0.01], max: [b.max[0] + 0.01, b.max[1] + 0.01, b.max[2] + 0.01] };
+}

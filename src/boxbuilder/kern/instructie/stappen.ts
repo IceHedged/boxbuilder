@@ -9,6 +9,7 @@ import { onderdelenVan } from "../onderdelen";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
+import { stapelStroken } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { pasCameraToe } from "./camera";
 import type { Beeld, Beeldmodel, Nodig, StapBeelden, Tekst } from "./handeling";
@@ -47,8 +48,11 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const papier = berekenPapier(o, r);
   const papierVan = toewijzing(o, vlakken);
   const soort = new Map((o.papiersoorten ?? []).map((p) => [p.id, p]));
-  const alle = handleidingBlokken(r);
-  const kleuren = kiesKleuren((o.papiersoorten ?? []).map((p) => p.kleur));
+  // SN4: een strook over een andere strook ligt erbovenop
+  const alle = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
+  // BT1–BT3 (BB5): alleen het papier dat het ontwerp gebruikt
+  const gebruikt = [...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k);
+  const kleuren = kiesKleuren(gebruikt);
   const fouten: string[] = [];
   // HM3: per onderdeel wat er al aan vastzit (na elke samenvoeging bijgewerkt)
   const samen = new Map(onderdelen.map((x) => [x.id, new Set([x.id])]));
@@ -134,7 +138,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     const m = c.materiaalVan(s.vlak, s.nummer);
     const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === s.vlak);
     const naam = c.o.papiersoorten?.find((p) => p.id === m?.rol)?.naam ?? "";
-    if (m) uitPapier.push({ naam, kleur: m.kleur, codes: (keuze?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x), ...(m.soort === "linnen" ? { linnen: true } : {}) });
+    const maat = (keuze?.optie.delen ?? []).map((d) => `${String(Math.round(d.b * 10) / 10).replace(".", ",")} × ${String(Math.round(d.h * 10) / 10).replace(".", ",")}`)[0];
+    if (m) uitPapier.push({ naam, kleur: m.kleur, codes: (keuze?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x), ...(maat ? { maat } : {}), ...(m.soort === "linnen" ? { linnen: true } : {}) });
   }
   if (s.scharnieren.length && s.soort !== "bekleed") {
     const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");

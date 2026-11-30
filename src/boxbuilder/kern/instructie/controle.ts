@@ -10,7 +10,7 @@ import { projecteer, vlakkenVan } from "../zicht";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doos, lichaam, overlapVolume } from "./geometrie";
-import { dot, inCamera, orakel, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import type { Staat } from "./werkstuk";
 
 export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
@@ -194,13 +194,25 @@ export function korteZijdeActie(b: Beeld): number | undefined {
   return Math.min(w, h) * b.schaal;
 }
 
+/** De lange zijde (mm op papier) van het actiedeel. */
+export function langeZijdeActie(b: Beeld): number | undefined {
+  const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
+  if (vh.length === 0 || b.schaal === undefined) return undefined;
+  const pts = vh.flatMap((v) => v.punten.map(projecteer));
+  const w = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
+  const h = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
+  return Math.max(w, h) * b.schaal;
+}
+
 /** BC7, SH3: het actiedeel of de belangrijkste maat ≥ 8 mm op papier, anders een loep. */
 export function bc7(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     if (b.loep || b.schaal === undefined) continue;
     const k = korteZijdeActie(b);
-    if (k !== undefined && k < 8) uit.push(`${fmt(b)}: actiedeel ${k.toFixed(1)} mm op papier zonder loep`);
+    const l = langeZijdeActie(b);
+    // SH3, BB7: een klein detail = korte zijde < 8 mm en lange zijde < 30 mm op papier
+    if (k !== undefined && k < 8 && (l ?? 0) < 30) uit.push(`${fmt(b)}: actiedeel ${k.toFixed(1)} mm op papier zonder loep`);
     const hoofd = b.maten.find((x) => x.hoofd);
     if (hoofd && hoofd.waarde > 0 && hoofd.waarde * b.schaal < 8) uit.push(`${fmt(b)}: maat ${hoofd.naam} ${(hoofd.waarde * b.schaal).toFixed(1)} mm op papier zonder loep`);
   }
@@ -210,12 +222,14 @@ export function bc7(m: Beeldmodel): string[] {
 // ------------------------------------------------------------------ BC8
 
 /** BC8, TV3: de tekenvolgorde van het beeld tegen het orakel (z-buffer), ≥ 99,5 %. */
-export function bc8(m: Beeldmodel, volgorde: (b: Beeld) => string[], grens = 0.995, punten = 2000): string[] {
+export function bc8(m: Beeldmodel, volgorde: (b: Beeld) => string[] | Stuk[], grens = 0.995, punten = 2000): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     const vh = veelhoekenVan(b);
     if (vh.length === 0) continue;
-    const o = orakel(vh, volgorde(b), b.camera, { punten, ...(b.schaal ? { schaal: b.schaal } : {}) });
+    const v = volgorde(b);
+    const opties = { punten, ...(b.schaal ? { schaal: b.schaal } : {}) };
+    const o = v.length && typeof v[0] !== "string" ? orakelStukken(vh, v as Stuk[], b.camera, opties) : orakel(vh, v as string[], b.camera, opties);
     if (o.deel < grens) uit.push(`${fmt(b)}: volgorde ${(o.deel * 100).toFixed(1)} % gelijk aan het orakel`);
   }
   return uit;
@@ -443,7 +457,10 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
     }
     const blok = (id: string) => laatst!.delen.find((d) => d.blok.id === id)!.blok;
     const [A, B, PA, PB] = [blok(ida), blok(idb), blok(pa), blok(pb)];
-    if (!ligtOp(A, PA, 0.1) || !ligtOp(B, PB, 0.1)) {
+    // SN4: een helft mag op een eerdere strook op dezelfde plaat liggen
+    const dikte = (x: Blok3D) => Math.min(...[0, 1, 2].map((i) => x.max[i]! - x.min[i]!));
+    const opPlaat = (x: Blok3D, p: Blok3D) => ligtOp(x, p, 0.1) || laatst!.delen.some((d) => d.blok.volgt === p.id && d.blok.id !== x.id && isStrook(d.blok) && overlapVolume({ ...d.blok, min: [d.blok.min[0] - 0.5, d.blok.min[1] - 0.5, d.blok.min[2] - 0.5], max: [d.blok.max[0] + 0.5, d.blok.max[1] + 0.5, d.blok.max[2] + 0.5] }, x) > 0 && ligtOp(x, p, 0.1 + dikte(d.blok)));
+    if (!opPlaat(A, PA) || !opPlaat(B, PB)) {
       uit.push(`scharnier ${s.id}: strook niet op beide platen (${laatst.id})`);
       continue;
     }
@@ -473,7 +490,7 @@ export function alleBeelden(m: Beeldmodel): Beeld[] {
 }
 
 /** N45: alle controles; per code de fouten. `volgorde` geeft de tekenvolgorde van een beeld (BC8). */
-export function beeldcontrole(m: Beeldmodel, ctx: ControleContext, volgorde: (b: Beeld) => string[], alleen?: readonly BcCode[]): Record<BcCode, string[]> {
+export function beeldcontrole(m: Beeldmodel, ctx: ControleContext, volgorde: (b: Beeld) => string[] | Stuk[], alleen?: readonly BcCode[]): Record<BcCode, string[]> {
   const doe = (c: BcCode, f: () => string[]) => (!alleen || alleen.includes(c) ? f() : []);
   return {
     BC1: doe("BC1", () => bc1(m)),

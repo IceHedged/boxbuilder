@@ -1,5 +1,20 @@
 # Wijzigingen
 
+## 0.8.0 – in uitvoering (STOP 1, 30 november 2026)
+
+Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%20%C3%A9%C3%A9n%20handeling%20per%20beeld.md): elke tekening toont één handeling. Uitgevoerd: W0 t/m W4. De oude stappagina's (0.7.1) blijven in de app tot W9; het nieuwe pad staat ernaast.
+
+- **W0, regeldocument**: nieuw H25 "Beeldtaal van de handleiding"; besluiten N36–N47 in H10; AZ1–AZ3, AZ6 en VR1–VR6 vervallen. Verschillen en vragen: BB1–BB13 in H10.
+- **W1, beeldcontrole** (`kern/instructie/controle.ts`, BC1–BC15) op het beeldmodel, niet op pixels. Rode start op 0.7.1 via een tijdelijke omzetting (`tests/helpers/oud-beeldmodel.ts`): BC1 23 beelden van onder (gelijk aan de analyse), BC4 11 van 28 samenvoegingen zonder vrije baan, 21 vouwreeksen met een dubbele zin (`tests/fixtures/0.8/rood-071.json`).
+- **W2, werkstukstaat en beeldmodel**: `werkstukStaat` (WS1–WS5), het beeldmodel als data (`kern/instructie/handeling.ts`), recepten per soort stap (skelet RC, bekleden BR, scharnier SN, samenvoegen HM, sluiting en lusje als basis), JSON van elke kaart in `docs/0.8/beeldmodel/` (AR5, `scripts/beeldmodel.ts`).
+- **W3, tekenen**: BSP-boom met splitsen van vlakken (`teken/bsp.ts`, TV1–TV3) met de z-buffer als orakel; één beeld → SVG (`teken/beeld.ts`): kleur = materiaal, contour = actie, arcering = lijm, geest, tafel met "VOOR", oriëntatiekubus, pijlen, richtlijnen, maten, loep; symbolen (`teken/symbolen.ts`); legenda (`teken/legenda.ts`).
+- **W4, camera en opmaak**: altijd van boven, één camera en één schaal (1:n) per onderdeel en samenvoeging, geest bij > 15 % bedekking, beeld van achter onder 60 %, loep (`kern/instructie/camera.ts`); stappagina A4 liggend met kop, locator, kolom "Nodig", raster van grote beelden, zin van 9 pt, voet met schaal en legenda-sleutel (`teken/stapblad.ts`, `pdf/handleiding08.ts`).
+- **Proefbladen** (STOP 1): `docs/0.8/proef/scharnierdoos-proef.pdf` en de PNG's in `docs/0.8/proef/png/`.
+- **Fixtures** `tests/fixtures/0.8/`: scharnierdoos Li 150 en bakkentoren 3 lagen (bak 1 binnen Sierpapier 2), gemaakt uit de beschrijving in het plan (BB1: de analyse en de PDF's ontbreken).
+- **Rekenhulp** `vouwreeks.ts` (AR3): `vouw()` neemt een keuze voor het basispaneel en een voorkeurskant; `platBij`, `rondes` en `lokaal` zijn te gebruiken door de recepten. De oude vouwreeks werkt gelijk (alle tests van 0.7.2 groen).
+- **Teksten**: nieuwe sleutels `beeld.*`, `rol.*`, `rolkort.*`, `rand.*`, `lid.*`, `nodig.*`, `hulp.*`, `stapblad.*`, `legenda.*`, `symbool.*` in `nl.json` en `en.json`. Geen bestaande sleutel veranderd.
+- **Tests**: `h25-regeldocument-08`, `h25-beeldcontrole` (elke BC vindt een gemaakte fout), `h25-werkstuk` (WS1–WS5), `h25-tekenen` (BSP, kanalen, symbolen, legenda); zwaar: `h25-rood-071`, `h25-beeldcontrole-08` (alle kaarten), `h25-proef` (PROEF=1). Geen snapshot veranderd; geen nieuwe bibliotheek.
+
 ## 0.7.2 – 29 november 2026
 
 Volgens [plan 0.7.2](docs/Bound%20%E2%80%93%20plan%200.7.2%20wikkel-opties%20en%20drie%20plannen%20%28meer%20rugmaten%2C%20volle%20wikkel%2C%20twee%20draden%29.md) en de [splitsing in twee sessies](docs/Bound%20%E2%80%93%20plan%200.7.2%20splitsing%20in%20twee%20sessies%20%28wikkel%20en%20studio%29.md): sessie W (wikkel, stappen W-1–W-8) en sessie S (studio, stappen S-1–S-6). Samengevoegd uit `docs/changelog/0.7.2-wikkel.md` en `docs/changelog/0.7.2-studio.md`.

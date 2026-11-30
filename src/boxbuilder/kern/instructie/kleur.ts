@@ -82,16 +82,25 @@ export function deltaE(c1: string, c2: string): number {
   return Math.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh));
 }
 
+/** BT1, BT2 (BB5): de reeks kandidaten; de eerste met ΔE ≥ 25 tot elk papier wint, anders de verste. */
+export const ACTIE_KANDIDATEN = [KLEUR.actie, KLEUR.actieReserve, "#c2255c", "#5f3dc4"] as const;
+export const LIJM_KANDIDATEN = [KLEUR.lijm, KLEUR.lijmReserve, "#0b7285", "#5c940d"] as const;
+
+function kies(kandidaten: readonly string[], papier: string[], ook: string[] = []): string {
+  const afstand = (k: string) => Math.min(Infinity, ...papier.map((p) => deltaE(p, k)), ...ook.map((p) => deltaE(p, k)));
+  return kandidaten.find((k) => afstand(k) >= 25) ?? [...kandidaten].sort((a, b) => afstand(b) - afstand(a))[0]!;
+}
+
 /**
- * BT1–BT3: de kleuren van een PDF uit de papierkleuren van het palet. Actiekleur oranje, tenzij een papier binnen
- * ΔE 25 ligt (dan blauw); lijmkleur groen, tenzij binnen ΔE 25 (dan paars); een papier binnen ΔE 12 van karton
- * krijgt een stippelpatroon.
+ * BT1–BT3: de kleuren van een PDF uit de papierkleuren die het ontwerp gebruikt. Actiekleur oranje, tenzij een papier
+ * binnen ΔE 25 ligt: dan de volgende uit de reeks (blauw, …); lijmkleur groen, zo ook (paars, …), en ver genoeg van
+ * de actiekleur; een papier binnen ΔE 12 van karton krijgt een stippelpatroon.
  */
 export function kiesKleuren(papier: string[]): { actie: string; lijm: string; patroon: string[] } {
-  const dichtBij = (k: string, grens: number) => papier.some((p) => deltaE(p, k) < grens);
+  const actie = kies(ACTIE_KANDIDATEN, papier);
   return {
-    actie: dichtBij(KLEUR.actie, 25) ? KLEUR.actieReserve : KLEUR.actie,
-    lijm: dichtBij(KLEUR.lijm, 25) ? KLEUR.lijmReserve : KLEUR.lijm,
+    actie,
+    lijm: kies(LIJM_KANDIDATEN, papier, [actie]),
     patroon: [...new Set(papier.filter((p) => deltaE(p, KLEUR.karton) < 12).map((p) => p.toLowerCase()))],
   };
 }

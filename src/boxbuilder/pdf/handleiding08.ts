@@ -1,0 +1,58 @@
+// Plan 0.8 (H25, N36–N47): de handleiding uit het beeldmodel: legenda (LY7) en de stappagina's (LY1–LY6). In W9
+// vervangt dit de stappagina's van 0.7.1 (AR2); voorblad, snijoverzicht en aftekentekeningen blijven van pdf/handleiding.ts.
+// Geen DOM.
+import type { Taal } from "../../i18n";
+import { nieuwBeeld, type Beeld, type Beeldmodel, type StapBeelden } from "../kern/instructie/handeling";
+import { maakBeeldmodel } from "../kern/instructie/stappen";
+import { onderdelenVan } from "../kern/onderdelen";
+import type { Ontwerp } from "../kern/ontwerp";
+import { standVan } from "../kern/stand";
+import type { TemplateResultaat } from "../kern/templates";
+import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
+import { legendaPagina } from "../teken/legenda";
+import { stapbladen } from "../teken/stapblad";
+import { teksten } from "./handleiding";
+
+/** LY1: de locator: het hele werkstuk dicht, de blokken van de stap in de actiekleur, de rest doorzichtig. */
+function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | undefined {
+  const blokken = standVan(r, 0, werkstukBlokken(r));
+  if (blokken.length === 0) return undefined;
+  const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" || d.rol === "gastheer").map((d) => d.blok.id)));
+  if (actie.size === 0) for (const b of s.beelden) for (const d of b.delen) actie.add(d.blok.id);
+  const { onderdelen } = onderdelenVan(r, handleidingVlakken(o, r));
+  const onderdeel = s.id.split(/[.:]/)[0];
+  const x = onderdelen.find((d) => d.id === onderdeel);
+  const hier = x ? new Set(x.blokken) : actie;
+  return nieuwBeeld(s.nummer, 0, { soort: "controleren", camera: "boven-voor-rechts", groep: "locator", zin: { sleutel: "" }, delen: blokken.map((b) => (hier.has(b.id) ? { blok: b, rol: "actie" as const } : { blok: b, rol: "rest" as const, geest: true })) });
+}
+
+export interface Handleiding08 {
+  model: Beeldmodel;
+  paginas: { titel: string; svg: string }[];
+  fouten: string[];
+}
+
+/** H25: legenda + stappagina's. `stappen` = alleen deze stap-id's (proefbladen, STOP 1). */
+export function maakHandleiding08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): Handleiding08 {
+  const tk = teksten(taal);
+  const { model, fouten } = maakBeeldmodel(o, r);
+  const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
+  if (opties.legenda !== false) {
+    const papier = (o.papiersoorten ?? []).map((p) => ({ kleur: p.kleur, linnen: p.soort === "linnen" }));
+    inhoud.push({ titel: tk.t("legenda.kop"), maak: (voet) => legendaPagina(model, tk, papier, voet) });
+  }
+  for (const s of model.stappen) {
+    if (opties.stappen && !opties.stappen.includes(s.id)) continue;
+    const loc = locator(o, r, s);
+    const n = Math.max(1, Math.ceil(s.beelden.length / 6));
+    for (let i = 0; i < n; i++) {
+      inhoud.push({ titel: `${s.nummer}. ${s.id}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}) }, tk, () => voet)[i]! });
+    }
+  }
+  const totaal = inhoud.length;
+  return {
+    model,
+    fouten,
+    paginas: inhoud.map((p, i) => ({ titel: p.titel, svg: p.maak(tk.t("stapblad.pagina", { naam: o.naam, n: String(i + 1), totaal: String(totaal) })) })),
+  };
+}

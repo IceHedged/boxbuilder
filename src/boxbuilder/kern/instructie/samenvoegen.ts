@@ -52,7 +52,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
   if (lijm && s.verbinding === "lijm") {
     // HM7 a: lijm op het contactvlak van de gastheer
-    const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "gastheer" : "rest")), ...delenVan(verplaats(eind, maal(baan.weg, baan.afstand * 2.2)), () => "rest")], symbolen: [{ soort: "lijm" }] });
+    const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "gastheer" : "rest")), ...delenVan(opzij(eind, rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
     a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
   }
@@ -74,7 +74,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
   const top = middenVan(eind);
   const h = omhulling(eind);
-  cc.pijlen.push({ soort: "zigzag", van: [h.min[0] + 5, h.max[1] + 4, top[2]], naar: [h.max[0] - 5, h.max[1] + 4, top[2]] });
+  const bx = (h.max[0] - h.min[0]) * 0.2;
+  cc.pijlen.push({ soort: "zigzag", van: [top[0] - bx, h.max[1] + 6, top[2]], naar: [top[0] + bx, h.max[1] + 6, top[2]] });
   // HM4: na het plaatsen op een platte kast: de kast dichtklappen
   if (plat) {
     const beweegt = rest.filter((z) => (plat!.get(z.volgt ?? z.id) ?? EENHEID) !== EENHEID).map((z) => z.id);
@@ -84,6 +85,13 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     d.pijlen.push({ soort: "boog", van, naar: naar2, via: plus(maal(plus(van, naar2), 0.5), [0, Math.hypot(van[0] - naar2[0], van[2] - naar2[2]) * 0.4, 0]) });
   }
   return uit.lijst;
+}
+
+/** HM7 a: het actiedeel wacht naast de gastheer (rechts, 20 mm vrij), zodat de lijm te zien is. */
+function opzij(actie: Blok3D[], rest: Blok3D[]): Blok3D[] {
+  const ha = omhulling(actie);
+  const hr = omhulling(rest.length ? rest : actie);
+  return verplaats(actie, [hr.max[0] + 20 - ha.min[0], hr.min[1] - ha.min[1], 0]);
 }
 
 /** HM8: aanslagmaten: de afstand van het actiedeel tot de randen van de gastheer (voor, achter, links, rechts). */

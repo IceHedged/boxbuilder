@@ -63,6 +63,10 @@ export interface BeeldPapier {
   rol?: string;
   /** Een dekking voor stroken die elkaar overlappen (SN4: 0,7). */
   dekking?: number;
+  /** Per rand (punt i → i + 1): true = een vouwlijn (dun gestreept), anders een snijrand. */
+  vouw?: boolean[];
+  /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
+  breuk?: [Vec3, Vec3];
 }
 
 /** BT6: soorten pijlen. */
@@ -173,7 +177,7 @@ export interface Beeld {
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
   karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean }[];
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string }[];
   hulp: Tekst[];
   drogen?: Tekst;
 }

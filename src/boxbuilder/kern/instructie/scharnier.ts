@@ -10,7 +10,7 @@ import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
 
 /** De buitennormaal van het zijvlak van de plaat waar de strook op ligt. */
 function plaatNormaal(strook: Blok3D, plaat: Blok3D): Vec3 {
-  const c = contactVlakken([strook], [plaat]);
+  const c = contactVlakken([strook], [plaat], true);
   return c[0]?.normaal ?? [0, 1, 0];
 }
 
@@ -55,8 +55,9 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const j = spleetTussen(PA, PB, d);
     const maten: BeeldMaat[] = [];
     // SN2: "15 · j · 15": de strook op plaat A, de spleet, de strook op plaat B
-    const wa = breedteLangs(A, d) - j / 2;
-    const wb = breedteLangs(B, d) - j / 2;
+    // de maten uit de geometrie: het deel van elke helft op zijn plaat
+    const wa = overlapLangs(A, PA, d);
+    const wb = overlapLangs(B, PB, d);
     const hoek = middenVan([A, B]);
     const randA = plus(hoek, maal(d, -(wa + j / 2)));
     maten.push({ van: randA, naar: plus(randA, maal(d, wa)), waarde: Math.round(wa * 10) / 10, naam: "strook" });
@@ -75,7 +76,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
       symbolen: [{ soort: "lijm" }],
       maten,
     });
-    b.lijm = contactVlakken([A, B], [PA, PB]).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    b.lijm = contactVlakken([A, B], [PA, PB, ...rest.filter((x) => strookIds.has(x.id))], true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     b.beweging = { actie: [ida, idb], richting: maal(nA, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
     b.pijlen.push({ soort: "recht", van: middenVan(boven), naar: middenVan([A, B]) });
     gelegd.add(ida);
@@ -83,10 +84,31 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
     const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)), symbolen: [{ soort: "aandrukken" }] });
     if (over) cc.maten = maten.filter((m) => m.naam === "overlap");
-    cc.pijlen.push({ soort: "zigzag", van: plus(middenVan([A, B]), maal(d, -j)), naar: plus(middenVan([A, B]), maal(d, j)) });
+    // aanwrijven langs de strook (zijn lange richting), boven de spleet
+    const langs = langsVan(A);
+    const l4 = breedteLangs(A, langs) * 0.2;
+    const m0 = plus(middenVan([A, B]), maal(nA, 2));
+    cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
     vorigeOp.set(ida, id);
   }
   return uit.lijst;
+}
+
+/** De lange richting van een dun blok (zijn langste ribbe). */
+function langsVan(b: Blok3D): Vec3 {
+  const h = hoekenVan(b);
+  let best: Vec3 = [1, 0, 0];
+  let l = 0;
+  for (const p of h) for (const q of h) {
+    const d = min(q, p);
+    const n = Math.hypot(...d);
+    // alleen ribben (twee van de drie coördinaten in de eigen assen gelijk); de langste afstand tussen hoeken langs één as
+    if (n > l && [0, 1, 2].filter((i) => Math.abs(d[i]!) < 1e-6).length >= 1) {
+      l = n;
+      best = eenheid(d);
+    }
+  }
+  return best;
 }
 
 function omhullingRaakt(a: Blok3D, b: Blok3D): boolean {

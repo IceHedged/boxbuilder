@@ -16,6 +16,10 @@ export interface Veelhoek {
   tweezijdig?: boolean;
   geest?: boolean;
   actie?: boolean;
+  /** TV2: papier ligt zo ver (mm) naar de kijker toe vóór zijn karton; een later vel iets hoger. */
+  lift?: number;
+  /** Per rand: true = een vouwlijn van het papier. */
+  vouw?: boolean[];
 }
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -43,17 +47,24 @@ export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   for (const d of b.delen) {
     for (const v of vlakkenVan(d.blok)) uit.push({ id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
   }
-  for (const p of b.papier) {
-    if (p.punten.length < 3) continue;
-    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}) });
-  }
+  b.papier.forEach((p, i) => {
+    if (p.punten.length < 3) return;
+    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}) });
+  });
   return uit;
 }
 
 /** Een veelhoek in de kijkruimte (na de draaiing van de camera). */
 export function inCamera(v: Veelhoek, k: Kijk): Veelhoek {
   const m = KIJK_MAT[k];
-  return { ...v, punten: v.punten.map((p) => matPunt(m, p)), normaal: matRichting(m, v.normaal) };
+  const n = matRichting(m, v.normaal);
+  let punten = v.punten.map((p) => matPunt(m, p));
+  // TV2: papier ligt `lift` mm naar de kijker toe (langs zijn normaal), dan staat het vóór zijn karton
+  if (v.tweezijdig && v.lift) {
+    const s = (n[0] + n[1] + n[2] >= 0 ? 1 : -1) * v.lift;
+    punten = punten.map((p) => [p[0] + n[0] * s, p[1] + n[1] * s, p[2] + n[2] * s] as Vec3);
+  }
+  return { ...v, punten, normaal: n };
 }
 
 const NAAR_KIJKER = norm([1, 1, 1]);
@@ -143,8 +154,7 @@ export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; m
         const x = kader.minX + gx * stap;
         const y = kader.minY + gy * stap;
         if (!binnen(p2, x, y)) continue;
-        // TV2: papier ligt 0,05 mm vóór zijn karton
-        const d = dz(x, y) + (v.tweezijdig ? 0.05 * Math.sqrt(3) : 0);
+        const d = dz(x, y);
         const c = gy * nx + gx;
         if (d > best[c]! + 1e-6) {
           best[c] = d;
@@ -241,7 +251,7 @@ export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { pu
     for (let j = 0; j < lijst.length; j++) {
       if (!binnen(p2[j]!, x, y)) continue;
       if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
-      const d = dz[j]!(x, y) + (lijst[j]!.tweezijdig ? 0.05 * Math.sqrt(3) : 0);
+      const d = dz[j]!(x, y);
       if (d > bz) {
         bz = d;
         wz = j;
@@ -261,3 +271,63 @@ export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { pu
 }
 
 export { kruis, dot, norm };
+
+/** TV3: een stuk van een veelhoek in de kijkruimte (na de draaiing), zoals een BSP-boom het tekent. */
+export interface Stuk {
+  id: string;
+  deel: string;
+  /** Een geest dekt niets af (KH5): het orakel slaat hem over. */
+  geest?: boolean;
+  normaal: Vec3;
+  punten: Vec3[];
+}
+
+/**
+ * TV3: vergelijk een lijst stukken (van achter naar voor, in de kijkruimte) met het orakel (z-buffer op de hele
+ * veelhoeken) op n punten. Een punt binnen `rand` (papier-mm) van een rand telt niet.
+ */
+export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: { punten?: number; schaal?: number; rand?: number; zaad?: number } = {}): { goed: number; getest: number; deel: number } {
+  const n = opties.punten ?? 2000;
+  const rand = (opties.rand ?? 0.3) / (opties.schaal ?? 1);
+  const lijst = vh.map((v) => inCamera(v, k)).filter((v) => !v.geest && zichtbaarVanKijker(v));
+  const p2 = lijst.map((v) => v.punten.map(projecteer));
+  const dz = lijst.map(diepteFunctie);
+  const s2 = stukken.map((s) => s.punten.map(projecteer));
+  const om = omhullingOpPapier(lijst);
+  let zaad = opties.zaad ?? 12345;
+  const willekeurig = () => {
+    zaad = (zaad * 1103515245 + 12345) % 2147483648;
+    return zaad / 2147483648;
+  };
+  let goed = 0;
+  let getest = 0;
+  for (let i = 0; i < n * 4 && getest < n; i++) {
+    const x = om.minX + (om.maxX - om.minX) * willekeurig();
+    const y = om.minY + (om.maxY - om.minY) * willekeurig();
+    let wz = -1;
+    let bz = -Infinity;
+    let opRand = false;
+    for (let j = 0; j < lijst.length; j++) {
+      if (!binnen(p2[j]!, x, y)) continue;
+      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+      const d = dz[j]!(x, y);
+      if (d > bz) {
+        bz = d;
+        wz = j;
+      }
+    }
+    if (wz < 0 || opRand) continue;
+    let wp = -1;
+    for (let j = stukken.length - 1; j >= 0; j--) {
+      if (!stukken[j]!.geest && binnen(s2[j]!, x, y)) {
+        wp = j;
+        break;
+      }
+    }
+    getest++;
+    const z = lijst[wz]!;
+    const s = wp >= 0 ? stukken[wp]! : undefined;
+    if (s && (s.id === z.id || (s.deel === z.deel && dot(s.normaal, z.normaal) > 0.999))) goed++;
+  }
+  return { goed, getest, deel: getest === 0 ? 1 : goed / getest };
+}
