@@ -1606,5 +1606,7 @@
   "wikkel.binnen": "Inside",
   "wikkel.da.dubbel": "Print double-sided, flip on the long edge, at 100 %.",
   "wikkel.da.vraagDubbel": "Is the sewing order inside the correct wrapper?",
-  "wikkel.da.hulpDubbel": "Is the sewing order not inside the correct wrapper, or is it upside down? Turn the sheet over in the other way. Print with flip on the long edge (A4 portrait). If that does not work: try flip on the short edge."
+  "wikkel.da.hulpDubbel": "Is the sewing order not inside the correct wrapper, or is it upside down? Turn the sheet over in the other way. Print with flip on the long edge (A4 portrait). If that does not work: try flip on the short edge.",
+  "wikkel.binnenKop": "head",
+  "wikkel.binnenStaart": "tail"
 }

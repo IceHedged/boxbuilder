@@ -134,7 +134,7 @@
     })();
   });
   /** WD4, WD5: taal van Export; de titel in die taal; de verborgen knoop volgens Export. */
-  const binnenOpties = $derived<BinnenOpties>({ taal: opties.lang, titel: vertaal(opties.lang, "wikkel.naaivolgorde"), verborgenKnoop: opties.hiddenKnot });
+  const binnenOpties = $derived<BinnenOpties>({ taal: opties.lang, titel: vertaal(opties.lang, "wikkel.naaivolgorde"), kop: vertaal(opties.lang, "wikkel.binnenKop"), staart: vertaal(opties.lang, "wikkel.binnenStaart"), verborgenKnoop: opties.hiddenKnot });
   const wikkelInfo = $derived(patroon ? wikkelStatus(sizesOf(patroon), opties.sizes, String(patroon.title ?? patroon.name)) : null);
   const wikkelMaat = $derived(wikkelInfo ? (wikkelInfo.perMaat.find((m) => opties.sizes.includes(m.maat))?.maat ?? wikkelInfo.maten[0] ?? null) : null);
   /** WE9: de wikkel-PDF van één maat, met de instellingen van het scherm. */
