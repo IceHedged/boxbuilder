@@ -362,3 +362,163 @@ export function opleg(laag: Laag, lengte: number, hoogte: number): Uitslagdeel {
 export function rechthoekDeel(laag: Laag, naam: string, b: number, h: number): Uitslagdeel {
   return vlakDeel(laag, naam, b, h, [], "y");
 }
+
+// ------------------------------------------------------------------ BB9: binnenbekleding van een kast als één vel
+
+/** BB9: een plaat van de rij (of de kolom) met zijn maat langs de rij (of de kolom). */
+export interface VelPlaat {
+  code: string;
+  breedte: number;
+}
+
+/**
+ * BB9 (besluit gebruiker, 30 nov 2026): de binnenkant van een kast (platen op linnen, met scharnieren ertussen) is
+ * één vel binnenpapier over alle platen en spleten. `rij` = de platen in volgorde, `spleten[i]` tussen plaat i en
+ * i + 1, `lengte` = de plaatlengte (langs de scharnieren). Chitsu met kopkleppen: de kolom door plaat `kolom.bij`.
+ */
+export interface BinnenVelSpec {
+  rij: VelPlaat[];
+  spleten: number[];
+  lengte: number;
+  kolom?: { bij: string; voor: VelPlaat[]; na: VelPlaat[]; spleet: number; breedte: number };
+}
+
+/** BB9: een stuk van het vel: zijn uitslag en per stuk van de rij de plaat (of `null` voor een gleuf), in uitslag-x. */
+export interface VelStuk {
+  uitslag: Uitslagdeel;
+  codes: string[];
+  rij: { code: string | null; x0: number; x1: number }[];
+  /** De kolom (chitsu met kopkleppen), in uitslag-y; x0 … x1 = de breedte van de band. */
+  kolom?: { x0: number; x1: number; delen: { code: string | null; y0: number; y1: number }[] };
+  /** y van de rij in de uitslag: y0 … y0 + lengte − 4. */
+  y0: number;
+}
+
+/** H2.1: 2 mm rand rondom. BB9: in een spleet zakt het papier de dikte t in, ligt g op de bodem en komt t omhoog. */
+const RAND = 2;
+
+/**
+ * BB9: de stukken van het binnenvel. `naden` = de spleten (index in `spleten`) waarin het vel gedeeld wordt; de naad
+ * ligt midden op de bodem van die spleet (daar valt hij het minst op).
+ */
+export function binnenVelStukken(laag: Laag, spec: BinnenVelSpec, t: number, naden: number[] = []): VelStuk[] {
+  const n = spec.rij.length;
+  const uit: VelStuk[] = [];
+  let begin = 0;
+  const grenzen = [...naden.filter((i) => i >= 0 && i < n - 1)].sort((a, b) => a - b);
+  for (const eind of [...grenzen, n - 1]) {
+    // het stuk: platen begin … eind
+    const rij: VelStuk["rij"] = [];
+    const vouw: Lijn[] = [];
+    let x = 0;
+    const H = spec.lengte - 2 * RAND;
+    // het begin: aan de buitenrand (2 mm) of halverwege de vorige spleet (naad)
+    if (begin > 0) {
+      const g = spec.spleten[begin - 1]!;
+      rij.push({ code: null, x0: 0, x1: g / 2 + t });
+      x = g / 2;
+      vouw.push({ van: { x, y: 0 }, naar: { x, y: H } });
+      x += t;
+      vouw.push({ van: { x, y: 0 }, naar: { x, y: H } });
+    }
+    for (let i = begin; i <= eind; i++) {
+      const p = spec.rij[i]!;
+      const w = p.breedte - (i === 0 ? RAND : 0) - (i === n - 1 ? RAND : 0);
+      rij.push({ code: p.code, x0: x, x1: x + w });
+      x += w;
+      if (i < eind) {
+        const g = spec.spleten[i]!;
+        // de gleuf: omlaag (t), de bodem (g), omhoog (t)
+        rij.push({ code: null, x0: x, x1: x + 2 * t + g });
+        for (const d of [0, t, t + g, 2 * t + g]) vouw.push({ van: { x: x + d, y: 0 }, naar: { x: x + d, y: H } });
+        x += 2 * t + g;
+      }
+    }
+    if (eind < n - 1) {
+      const g = spec.spleten[eind]!;
+      vouw.push({ van: { x, y: 0 }, naar: { x, y: H } });
+      rij.push({ code: null, x0: x, x1: x + t + g / 2 });
+      vouw.push({ van: { x: x + t, y: 0 }, naar: { x: x + t, y: H } });
+      x += t + g / 2;
+    }
+    const X = x;
+    // de kolom (chitsu met kopkleppen) door de plaat `bij`, als die in dit stuk zit
+    let contour: Punt[] = [
+      { x: 0, y: 0 },
+      { x: X, y: 0 },
+      { x: X, y: H },
+      { x: 0, y: H },
+    ];
+    let kolom: VelStuk["kolom"];
+    const k = spec.kolom;
+    const bij = k ? rij.find((r) => r.code === k.bij) : undefined;
+    if (k && bij) {
+      const bx0 = bij.x0 + RAND;
+      const bx1 = bij.x1 - RAND;
+      const delen: { code: string | null; y0: number; y1: number }[] = [];
+      // boven (y < 0): de plaatrand van `bij` ligt op y = −2
+      let y = -RAND;
+      for (const [j, p] of k.voor.entries()) {
+        delen.push({ code: null, y0: y - 2 * t - k.spleet, y1: y });
+        for (const d of [0, t, t + k.spleet, 2 * t + k.spleet]) vouw.push({ van: { x: bx0, y: y - d }, naar: { x: bx1, y: y - d } });
+        y -= 2 * t + k.spleet;
+        const w = p.breedte - (j === k.voor.length - 1 ? RAND : 0);
+        delen.push({ code: p.code, y0: y - w, y1: y });
+        y -= w;
+      }
+      const boven = y;
+      y = H + RAND;
+      for (const [j, p] of k.na.entries()) {
+        delen.push({ code: null, y0: y, y1: y + 2 * t + k.spleet });
+        for (const d of [0, t, t + k.spleet, 2 * t + k.spleet]) vouw.push({ van: { x: bx0, y: y + d }, naar: { x: bx1, y: y + d } });
+        y += 2 * t + k.spleet;
+        const w = p.breedte - (j === k.na.length - 1 ? RAND : 0);
+        delen.push({ code: p.code, y0: y, y1: y + w });
+        y += w;
+      }
+      const onder = y;
+      // de stukjes rand van `bij` tussen de rij en de kolom (2 mm): de kolom sluit aan op de rij
+      delen.push({ code: k.bij, y0: -RAND, y1: 0 }, { code: k.bij, y0: H, y1: H + RAND });
+      contour = [
+        { x: 0, y: 0 },
+        { x: bx0, y: 0 },
+        { x: bx0, y: boven },
+        { x: bx1, y: boven },
+        { x: bx1, y: 0 },
+        { x: X, y: 0 },
+        { x: X, y: H },
+        { x: bx1, y: H },
+        { x: bx1, y: onder },
+        { x: bx0, y: onder },
+        { x: bx0, y: H },
+        { x: 0, y: H },
+      ];
+      kolom = { x0: bx0, x1: bx1, delen };
+    }
+    const dy = -Math.min(...contour.map((p) => p.y));
+    const codes = rij.filter((r) => r.code).map((r) => r.code!);
+    const naam = codes.length === n ? "vel" : `vel ${codes[0]}–${codes.at(-1)}`;
+    const uitslag = normaliseer({ naam, laag, methode: "rechthoek", contour, vouwlijnen: vouw, naDrogenSnijden: [], flappen: [], looprichting: "y" });
+    uit.push({
+      uitslag,
+      codes: [...codes, ...(kolom ? kolom.delen.filter((d) => d.code && d.code !== k!.bij).map((d) => d.code!) : [])],
+      rij,
+      ...(kolom ? { kolom: { ...kolom, delen: kolom.delen.map((d) => ({ ...d, y0: d.y0 + dy, y1: d.y1 + dy })) } } : {}),
+      y0: dy,
+    });
+    begin = eind + 1;
+  }
+  return uit;
+}
+
+/**
+ * BB9: de keuzes voor het binnenvel, van mooi naar klein: één vel; twee stukken (naad in de middelste spleet); een
+ * stuk per plaat (naad in elke spleet). De keuzelogica (H2, H9.3) neemt het eerste dat op het papier past.
+ */
+export function binnenVelKeuzes(laag: Laag, spec: BinnenVelSpec, t: number): VelStuk[][] {
+  const n = spec.rij.length;
+  const uit: VelStuk[][] = [binnenVelStukken(laag, spec, t)];
+  if (n >= 3) uit.push(binnenVelStukken(laag, spec, t, [Math.floor((n - 1) / 2)]));
+  if (n >= 2) uit.push(binnenVelStukken(laag, spec, t, Array.from({ length: n - 1 }, (_, i) => i)));
+  return uit;
+}

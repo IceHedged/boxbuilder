@@ -93,7 +93,24 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // CH6: binnenpapier per plaat (plaat − 2 rondom), óver het binnenlinnen
     vlak("kast.binnen", "binnen", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...binnenIds), "kastBinnen", {
       zichtbaar: "open",
-      extra: { platen: binnenPlaten.map((d) => ({ code: d.code, lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })), g, scharnieren: { lengte, aantal: 0 } },
+      extra: {
+        platen: binnenPlaten.map((d) => ({ code: d.code, lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })),
+        g,
+        scharnieren: { lengte, aantal: 0 },
+        // BB9: één vel over de rij (en met kopkleppen een kruis door P2); met dunne platen in linnen niet (die blijven zichtbaar)
+        ...(!dunneLinnen
+          ? {
+              binnenVel: {
+                rij: ["P1", "S1", "P2", "S2", "P3"].map((code, i) => ({ code, breedte: c.rij[i]!.lengte })),
+                spleten: [g, g, g, g],
+                lengte,
+                ...(c.kolom && E && F1 && F2
+                  ? { kolom: { bij: "P2", voor: [{ code: "E1", breedte: c.kolom.rij[1]! }, { code: "F1", breedte: c.kolom.rij[0]! }], na: [{ code: "E2", breedte: c.kolom.rij[3]! }, { code: "F2", breedte: c.kolom.rij[4]! }], spleet: g, breedte: c.Wc } }
+                  : {}),
+              },
+            }
+          : {}),
+      },
     }),
   ];
 

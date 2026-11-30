@@ -14,6 +14,7 @@ import { vlakIndexen } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { eenheid, lengte, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "../recept";
+import { kastBinnenVel } from "./kastbinnen";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
@@ -106,7 +107,9 @@ function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaats
   return (x) => ((r.get(x.paneel.id) ?? 0) <= k ? x.gevouwen : platBij(x, g0, r, k));
 }
 
-const NAMEN: Partial<Record<Rol, string>> = { bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", overlap: "overlap" };
+const NAMEN: Partial<Record<Rol, string>> = {
+  // BB9: gleuf (een spleet van de kast) staat in de rollen van kastbinnen.ts
+  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", overlap: "overlap" };
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
@@ -129,6 +132,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     uit.voeg({ soort: "omdraaien", zin: zin("beeld.omdraaien", {}, { actie: naam }), noemt: [naam], delen: delenVan(skelet, () => "actie"), symbolen: [{ soort: "omdraaien" }], pijlen: [{ soort: "draai", van: [h.min[0], m[1], h.max[2] + 5], naar: [h.max[0], m[1], h.max[2] + 5], tekst: "180°" }] });
     skelet = omdraaien(skelet);
   }
+  // BB9: de binnenkant van een kast als één vel
+  // (de kast ligt dan plat op de tafel: geen scharnier open, BB9)
+  if (v.extra?.binnenVel) return kastBinnenVel(c, v, stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: {} } }, ctx), mat, uit, keuze.optie.delen.map((d) => d.label ?? ""));
   const karton = skelet.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
   const nieuw = new Set(c.stap.bouw.length ? (x?.exemplaren[0] ?? x?.blokken ?? []) : []);
   const bestaat = (b: Blok3D) => !nieuw.has(b.id) && (c.voor.blokken.has(b.id) || !c.stap.onderdeel);

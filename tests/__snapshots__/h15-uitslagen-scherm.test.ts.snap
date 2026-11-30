@@ -30,11 +30,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > chitsu: vormen per vlak (
     "vormen": [
       {
         "delen": [
-          "P1 146 × 208",
-          "S1 16 × 208",
-          "P2 146 × 208",
-          "S2 18 × 208",
-          "P3 148 × 208",
+          "vel 518 × 208",
         ],
         "methode": "rechthoek",
       },
@@ -304,9 +300,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o2: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "K1 141.5 × 98",
-          "K2 141.5 × 22.5",
-          "K3 141.5 × 98",
+          "vel 240.5 × 141.5",
         ],
         "methode": "rechthoek",
       },
@@ -534,11 +528,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o4: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "K0 176 × 45",
-          "K1 176 × 134.5",
-          "K2 176 × 125",
-          "K3 176 × 134.5",
-          "K4 176 × 75.5",
+          "vel 557.5 × 176",
         ],
         "methode": "rechthoek",
       },

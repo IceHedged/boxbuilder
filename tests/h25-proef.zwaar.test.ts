@@ -10,7 +10,7 @@ import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
 const MAP = "docs/0.8/proef";
-export const PROEF_STAPPEN = ["bak.skelet", "bak.buiten:bak.buiten", "kast.buiten:kast.buiten", "kast.binnenScharnier", "samen.bakOpKast"];
+export const PROEF_STAPPEN = ["bak.skelet", "bak.buiten:bak.buiten", "kast.buiten:kast.buiten", "kast.binnenScharnier", "kast.binnen:kast.binnen", "samen.bakOpKast"];
 
 describe.skipIf(!process.env.PROEF)("STOP 1: proefbladen", () => {
   beforeAll(() => {

@@ -1745,5 +1745,10 @@
   "beeld.velNaast": "Leg vel {code} plat naast {actie}, lijmkant boven, en smeer het in.",
   "beeld.strookAanOver": "Wrijf strook {code} aan, ook in de spleet; de overlap is {maat} mm.",
   "beeld.plaatsVoorAchter": "Zet {actie} op {gastheer}, {voor} mm van de voorrand en {achter} mm van de achterrand.",
-  "beeld.plaatsVoor": "Zet {actie} op {gastheer}, {voor} mm van de voorrand."
+  "beeld.plaatsVoor": "Zet {actie} op {gastheer}, {voor} mm van de voorrand.",
+  "beeld.velOpKast": "Leg vel {code} op de platen, 2 mm van de buitenrand.",
+  "beeld.velGlad": "Strijk vel {code} glad op de platen.",
+  "beeld.velSpleet": "Druk het papier met het vouwbeen in elke spleet.",
+  "rol.gleuf": "de spleet",
+  "rolkort.gleuf": "spleet"
 }

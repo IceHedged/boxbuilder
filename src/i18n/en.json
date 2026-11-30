@@ -1745,5 +1745,10 @@
   "beeld.velNaast": "Lay sheet {code} flat next to {actie}, glue side up, and spread the glue.",
   "beeld.strookAanOver": "Rub strip {code} down, also into the gap; the overlap is {maat} mm.",
   "beeld.plaatsVoorAchter": "Place {actie} on {gastheer}, {voor} mm from the front edge and {achter} mm from the back edge.",
-  "beeld.plaatsVoor": "Place {actie} on {gastheer}, {voor} mm from the front edge."
+  "beeld.plaatsVoor": "Place {actie} on {gastheer}, {voor} mm from the front edge.",
+  "beeld.velOpKast": "Lay sheet {code} on the boards, 2 mm from the outer edge.",
+  "beeld.velGlad": "Smooth sheet {code} onto the boards.",
+  "beeld.velSpleet": "Press the paper into each gap with the bone folder.",
+  "rol.gleuf": "the gap",
+  "rolkort.gleuf": "gap"
 }

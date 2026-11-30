@@ -93,6 +93,8 @@ export interface VlakExtra {
   g?: number;
   /** H2.1: kast-binnen: spiegel per plaat; binnenscharnier van linnen over elke spleet. */
   platen?: { code: string; lengte: number; breedte: number; aantal: number }[];
+  /** BB9: kast-binnen als één vel over alle platen en spleten (vervangt de spiegels per plaat). */
+  binnenVel?: import("./vormen").BinnenVelSpec;
   scharnieren?: { lengte: number; aantal: number; breedtes?: number[] };
   /** H11.2: schotpapier. */
   schotten?: Schotpapier[];
@@ -217,7 +219,13 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
     uit.push(
       vlak("kast.binnen", "kast", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...ids), "kastBinnen", {
         zichtbaar: "open",
-        extra: { platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })), g: kast.g, scharnieren },
+        extra: {
+          platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })),
+          g: kast.g,
+          scharnieren,
+          // BB9: één vel over alle platen en spleten (alleen als elke plaat van de rij binnenbekleding heeft)
+          ...(ids.length === codes.length ? { binnenVel: { rij: codes.map((c, i) => ({ code: c, breedte: rij[i]! })), spleten, lengte } } : {}),
+        },
       }),
     );
   }

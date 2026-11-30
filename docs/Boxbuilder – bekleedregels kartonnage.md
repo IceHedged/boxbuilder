@@ -203,7 +203,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 - Platen op linnen in één stuk, met spleet g tussen de platen en omslag 15 rondom.
 - Chitsu met kopkleppen (vanaf 0.5, N6): kruisvorm **in één stuk** (rij P1 … P3 en kolom F – E – P2 – E – F). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2; de flappen vouwen om. (Tot 0.4: twee stukken met overlap 15 op P2.)
 - **Hoekmarge (vanaf 0.5, N10):** elke buitenhoek van het linnen wordt op 45° geknipt, met hm = 1,5 × t + 0,5 tussen de knip en het hoekpunt van het grijsbord (t = 2 → 3,5; t = 3 → 5). Geldt voor alle kast- en platenrij-bekleding (O2, O3a, O3b, O4, chitsu).
-- Binnenbekleding per plaat: plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 10 (BB8; tot 0.8: 2 × 15). Chitsu: binnenlinnen over elke dunne plaat, zie H11.7.
+- Binnenbekleding (vanaf 0.8, BB9): **één vel** over alle platen en spleten, 2 mm van de buitenrand, in elke spleet gedrukt (per spleet t omlaag, g, t omhoog). Past het niet op het papier: stukken met de naad midden in een spleet. Tot 0.8: per plaat, plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 10 (BB8; tot 0.8: 2 × 15). Chitsu: binnenlinnen over elke dunne plaat, zie H11.7.
 - Looprichting van linnen en papier evenwijdig aan de scharnieren (A11).
 - Schotpapier (H11.2): (lengte + 2 × 8) × (2 × hs + t); flappen van 8 op de wanden.
 
@@ -972,6 +972,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | LY5a | **Verdeling**: de beelden van een stap gelijk over de pagina's (7 → 4 + 3), nooit één beeld alleen op een vervolgpagina. |
 | 3.3a | **Iconen**: "lijm" is een platte kwast (steel, metalen bus, haren met lijm) met een lijmstreek; "snijden" is het silhouet van een hobbymes (greep met ribbels, klembus, schuin lemmet). |
 | BB8a | **Een strook is één vel.** De twee helften van een strook (elk volgt zijn plaat) worden als één vel getekend: geen lijn op de naad, geen zijvlak tussen de helften, één doorlopende contour. Boven de spleet ligt een donkerdere band met dunne streeplijnen op de randen van de platen: het linnen dat in de gleuf zakt en het scharnier vormt. |
+| BB9 | **De binnenkant van een kast is één vel** (besluit gebruiker, 30 nov 2026). Geldt voor elke kast of platenrij met scharnieren en binnenbekleding: scharnierdoos (o2), kabinet (o4), chitsu A, B en C (met kopkleppen een kruis). Het vel ligt 2 mm van de buitenranden en wordt in elke spleet gedrukt: per spleet t omlaag, g op de bodem, t omhoog (4 vouwlijnen). Keuzes (H2, H9.3): één vel; past dat niet, twee stukken (naad in de middelste spleet); dan een stuk per plaat. **De naad ligt altijd midden op de bodem van een spleet**: daar valt hij het minst op. Niet voor scharnieren tussen twee aparte dozen (bakkentoren, D2, D3, D4, D7: elke kant een eigen binnenruimte), niet voor de schalen van D4 (geen scharnier tussen hun platen) en niet met "dunne platen in linnen". Recept: vel naast de kast · vel op de platen · glad strijken · in de spleten drukken · proefvouw. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
@@ -1061,7 +1062,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | CH3 | **Hoeken 45°:** elke buitenhoek op 45° geknipt, met hoekmarge hm = 1,5 × t + 0,5 (N10). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2. |
 | CH4 | **Binnenlinnen** op elke dunne plaat (S1, S2, E): één strook over de plaat en beide spleten, 15 op de buurplaten. Breedte = S + 2g + 2 × 15, lengte = plaatlengte − 2. Dit is de verbinding en het scharnier. |
 | CH5 | **Sluiting** (S8): pennen aan P3, lussen op S1. Ná het buitenlinnen, vóór het binnenpapier. |
-| CH6 | **Binnenpapier** per plaat, plaat − 2 rondom, óver het binnenlinnen. Optie "Dunne platen in linnen laten": geen papier op S en E. |
+| CH6 | **Binnenpapier** als één vel over alle platen (met kopkleppen een kruis door P2), óver het binnenlinnen (BB9; tot 0.8: per plaat). Optie "Dunne platen in linnen laten": geen papier op S en E; dan per plaat, plaat − 2 rondom. |
 | CH7 | **Lagenregel:** elke laag die later sluit, ligt over de rand van de vorige. Volgorde F → P1 → P3. Elke volgende wand is één t hoger; P3 is één t breder. |
 
 **Presets en formules** (Wc = W + 2, Hc = H + 2, Tc = T + 1):
@@ -1284,7 +1285,7 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | opening (BK1) | in elke uitslag: een opening in een wand krijgt dezelfde omslag o naar binnen als een bovenrand; hoeken van de opening volgens H3 (inkeping 45°) | BK1 |
 | binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. |
 | kast-buiten | kastbekleding (H2.1) | chitsu B/C: twee stukken, overlap 15 op P2 |
-| kast-binnen | spiegel per plaat = plaat − 2 rondom; binnenscharnier linnen g + 2 × 10 (BB8) | H2.1 |
+| kast-binnen | één vel over alle platen en spleten (BB9); te groot: stukken met de naad in een spleet; binnenscharnier linnen g + 2 × 10 (BB8) | H2.1 |
 | schotpapier | (lengte + 2 × 8) × (2 × hs + t) | H11.2 |
 | lade-front (BK2) | met frontplaat (tf > 0): frontplaat apart bekleden, omslag 12 rondom, hoek 45°, daarna op de lade lijmen; zonder frontplaat: opleg = front − 1 rondom, alleen als het papier anders is dan lade.buiten | BK2 |
 | vrij-plaat (BK3) | plaat + omslag 15 rondom, één zijde, hoeken 45° | BK3 |

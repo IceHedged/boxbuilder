@@ -20,6 +20,7 @@ import {
   legplankPapier,
   veelhoekKraagPapier,
   spiegel,
+  binnenVelKeuzes,
   wand3,
   type Wandmaten,
 } from "./vormen";
@@ -215,6 +216,11 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     }
 
     case "kast-binnen": {
+      // BB9: één vel over alle platen en spleten; past het niet, dan stukken met de naad in een spleet
+      if (v.extra?.binnenVel) {
+        const opties: Optie[] = binnenVelKeuzes(laag, v.extra.binnenVel, t).map((stukken) => ({ methode: "rechthoek", verlaagd: false, delen: stukken.map((s) => alsDeel(laag, s.uitslag, String(s.uitslag.naam))) }));
+        return { opties, meldingen };
+      }
       const delen: PapierDeel[] = [];
       for (const p of v.extra?.platen ?? []) {
         for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, spiegel(laag, p.lengte, p.breedte), p.aantal > 1 ? `${p.code}.${i + 1}` : p.code));
