@@ -2,6 +2,7 @@
 // onderrand en opening (BK1), strook om 3 wanden (wand-3), binnen-kruis (ook zonder arm), kast binnen,
 // schotpapier, ladefront (BK2) en vrije plaat (BK3). Zuiver, geen DOM. Alle maten in mm.
 // Coördinaten zoals in uitslag.ts: x naar rechts, y naar beneden, oorsprong linksboven.
+import { STROOK_PER_KANT } from "../scharnieren";
 import {
   armFlappen,
   armHulpvouwen,
@@ -231,9 +232,9 @@ export function spiegel(laag: Laag, lengte: number, breedte: number): Uitslagdee
   return vlakDeel(laag, "spiegel", lengte - 4, breedte - 4, [], "x");
 }
 
-/** H2.1: binnenscharnier van linnen, breedte g + 2 × 15, over de lengte van de plaat − 2 rondom. */
+/** H2.1, BB8: binnenscharnier van linnen, breedte g + 2 × 10, over de lengte van de plaat − 2 rondom. */
 export function binnenscharnier(laag: Laag, lengte: number, g: number): Uitslagdeel {
-  return vlakDeel(laag, "scharnier", lengte - 4, g + 2 * 15, [], "x");
+  return vlakDeel(laag, "scharnier", lengte - 4, g + 2 * STROOK_PER_KANT, [], "x");
 }
 
 /** H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand. */

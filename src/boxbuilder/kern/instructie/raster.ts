@@ -20,6 +20,10 @@ export interface Veelhoek {
   lift?: number;
   /** Per rand: true = een vouwlijn van het papier. */
   vouw?: boolean[];
+  /** BB8a: per rand: true = geen lijn (de naad tussen de twee helften van één strook). */
+  geenRand?: boolean[];
+  /** BB8a: de band van een strook boven de spleet (het scharnier). */
+  gleuf?: boolean;
 }
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -44,9 +48,16 @@ export function normaalVan(p: Vec3[]): Vec3 {
 /** Alle veelhoeken van een beeld (wereld): de zijvlakken van de delen en de vellen papier. */
 export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
+  const naden = strookNaden(b.delen);
   for (const d of b.delen) {
-    for (const v of vlakkenVan(d.blok)) uit.push({ id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
+    for (const v of vlakkenVan(d.blok)) {
+      const n = naden.get(`${d.blok.id}#${v.index}`);
+      // BB8a: het zijvlak waarmee een helft tegen de andere helft ligt, is binnenin het ene vel: weg
+      if (n === "binnen") continue;
+      uit.push({ ...(n ? { geenRand: n } : {}), id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
+    }
   }
+  uit.push(...gleufBanden(b.delen));
   b.papier.forEach((p, i) => {
     if (p.punten.length < 3) return;
     uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}) });
@@ -330,4 +341,126 @@ export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: 
     if (s && (s.id === z.id || (s.deel === z.deel && dot(s.normaal, z.normaal) > 0.999))) goed++;
   }
   return { goed, getest, deel: getest === 0 ? 1 : goed / getest };
+}
+
+const isStrookBlok = (b: { groep: string }) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen";
+
+/** BB8a: de twee helften van één strook (zelfde scharnier, "<id>:<plaat>"). */
+function strookParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["delen"][number]][] {
+  const per = new Map<string, Beeld["delen"]>();
+  for (const d of delen) {
+    if (!isStrookBlok(d.blok) || !d.blok.id.includes(":")) continue;
+    const k = d.blok.id.slice(0, d.blok.id.lastIndexOf(":"));
+    per.set(k, [...(per.get(k) ?? []), d]);
+  }
+  return [...per.values()].filter((x) => x.length === 2).map((x) => [x[0]!, x[1]!]);
+}
+
+/**
+ * BB8a (STOP 1): de twee helften van een strook zijn één vel. Per zijvlak: "binnen" (het vlak waarmee de ene helft
+ * tegen de andere ligt: niet tekenen) of per rand true = geen lijn (de naad op het boven- en ondervlak).
+ */
+function strookNaden(delen: Beeld["delen"]): Map<string, "binnen" | boolean[]> {
+  const uit = new Map<string, "binnen" | boolean[]>();
+  for (const [a, b] of strookParen(delen)) {
+    const va = vlakkenVan(a.blok);
+    const vb = vlakkenVan(b.blok);
+    // de raakvlakken: tegengestelde normaal, in hetzelfde vlak
+    for (const x of va) for (const y of vb) {
+      if (dot(x.normaal, y.normaal) > -0.999) continue;
+      if (Math.abs(dot(y.normaal, x.punten[0]!) - dot(y.normaal, y.punten[0]!)) > 0.02) continue;
+      uit.set(`${a.blok.id}#${x.index}`, "binnen");
+      uit.set(`${b.blok.id}#${y.index}`, "binnen");
+    }
+    // de naad: randen van het ene blok die op een rand van het andere liggen (in hetzelfde vlak, gelijke normaal)
+    for (const [p, q, vp, vq] of [[a, b, va, vb], [b, a, vb, va]] as const) {
+      for (const x of vp) {
+        if (uit.get(`${p.blok.id}#${x.index}`) === "binnen") continue;
+        const zelfde = vq.find((y) => dot(x.normaal, y.normaal) > 0.999 && Math.abs(dot(x.normaal, x.punten[0]!) - dot(x.normaal, y.punten[0]!)) < 0.02);
+        if (!zelfde) continue;
+        const geen = x.punten.map((s, i) => {
+          const e = x.punten[(i + 1) % x.punten.length]!;
+          const m: Vec3 = [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2, (s[2] + e[2]) / 2];
+          return zelfde.punten.some((t, j) => opLijnstuk(t, zelfde.punten[(j + 1) % zelfde.punten.length]!, m));
+        });
+        if (geen.some(Boolean)) uit.set(`${p.blok.id}#${x.index}`, geen);
+        void q;
+      }
+    }
+  }
+  return uit;
+}
+
+function opLijnstuk(a: Vec3, b: Vec3, p: Vec3): boolean {
+  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l2 = dot(d, d);
+  if (l2 < 1e-12) return false;
+  const t = dot([p[0] - a[0], p[1] - a[1], p[2] - a[2]], d) / l2;
+  if (t < -1e-6 || t > 1 + 1e-6) return false;
+  const q: Vec3 = [a[0] + d[0] * t - p[0], a[1] + d[1] * t - p[1], a[2] + d[2] * t - p[2]];
+  return dot(q, q) < 1e-4;
+}
+
+/**
+ * BB8a: de band van de strook boven de spleet (tussen de randen van de twee platen), op het zichtbare vlak van de
+ * strook: het linnen dat in de gleuf zakt en het scharnier vormt. Alleen als beide platen in het beeld staan.
+ */
+function gleufBanden(delen: Beeld["delen"]): Veelhoek[] {
+  const uit: Veelhoek[] = [];
+  const perId = new Map(delen.map((d) => [d.blok.id, d]));
+  for (const [a, b] of strookParen(delen)) {
+    const pa = a.blok.volgt ? perId.get(a.blok.volgt) : undefined;
+    const pb = b.blok.volgt ? perId.get(b.blok.volgt) : undefined;
+    if (!pa || !pb) continue;
+    // de bovenvlakken van de helften (van de plaat af) in één vlak?
+    const top = (x: typeof a, plaat: typeof a) => {
+      const c = midden3(vlakkenVan(plaat.blok).flatMap((v) => v.punten));
+      // het vlak langs de dunne richting van de strook (dikte < 1 mm), aan de kant van de plaat af
+      const hoeken = vlakkenVan(x.blok).flatMap((v) => v.punten);
+      const dik = (v: { normaal: Vec3 }) => Math.max(...hoeken.map((p) => dot(p, v.normaal))) - Math.min(...hoeken.map((p) => dot(p, v.normaal)));
+      return vlakkenVan(x.blok)
+        .filter((v) => dik(v) < 1)
+        .map((v) => ({ v, s: dot(v.normaal, [midden3(v.punten)[0] - c[0], midden3(v.punten)[1] - c[1], midden3(v.punten)[2] - c[2]]) }))
+        .sort((p, q) => q.s - p.s)[0]?.v;
+    };
+    const ta = top(a, pa);
+    const tb = top(b, pb);
+    if (!ta || !tb) continue;
+    if (dot(ta.normaal, tb.normaal) < 0.999 || Math.abs(dot(ta.normaal, ta.punten[0]!) - dot(ta.normaal, tb.punten[0]!)) > 0.02) continue;
+    // de richting over de spleet en de randen van de platen
+    const ca = midden3(vlakkenVan(pa.blok).flatMap((v) => v.punten));
+    const cb = midden3(vlakkenVan(pb.blok).flatMap((v) => v.punten));
+    const n = ta.normaal;
+    let over: Vec3 = [cb[0] - ca[0], cb[1] - ca[1], cb[2] - ca[2]];
+    const k = dot(over, n);
+    over = norm([over[0] - n[0] * k, over[1] - n[1] * k, over[2] - n[2] * k]);
+    const ra = Math.max(...vlakkenVan(pa.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
+    const rb = Math.min(...vlakkenVan(pb.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
+    if (rb - ra < 0.05) continue;
+    // de band: de punten van beide bovenvlakken, beperkt tot ra … rb langs `over`
+    const pts = [...ta.punten, ...tb.punten];
+    const langs = norm(kruis(n, over));
+    const l0 = Math.min(...pts.map((p) => dot(p, langs)));
+    const l1 = Math.max(...pts.map((p) => dot(p, langs)));
+    const h = dot(ta.punten[0]!, n);
+    const punt = (w: number, l: number): Vec3 => [over[0] * w + langs[0] * l + n[0] * h, over[1] * w + langs[1] * l + n[1] * h, over[2] * w + langs[2] * l + n[2] * h];
+    uit.push({
+      id: `gleuf:${a.blok.id}`,
+      deel: `gleuf:${a.blok.id}`,
+      punten: [punt(ra, l0), punt(rb, l0), punt(rb, l1), punt(ra, l1)],
+      normaal: n,
+      tweezijdig: true,
+      lift: 0.03,
+      gleuf: true,
+      // de randen langs de plaatranden: streeplijn (de scharnierlijnen); de korte kanten: geen lijn
+      vouw: [false, true, false, true],
+      geenRand: [true, false, true, false],
+      ...(a.geest ? { geest: true } : {}),
+    });
+  }
+  return uit;
+}
+
+function midden3(p: Vec3[]): Vec3 {
+  return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
 }

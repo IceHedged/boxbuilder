@@ -1,5 +1,6 @@
 // H15.3: de uitslag van elk bekledingsvlak: per vlaktype de mogelijke vormen, in de volgorde van de
 // keuzelogica (H2). H15.6, F5: uitzonderingen. Zuiver, geen DOM. Alle maten in mm.
+import { STROOK_PER_KANT } from "../scharnieren";
 import { rechteRanden, type TePlaatsen } from "../indeling";
 import { standaardInstellingen, type Bekledingslaag, type Ontwerp } from "../ontwerp";
 import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papier";
@@ -190,8 +191,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         naam: s.naam,
       }));
       // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast.
-      // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6)
-      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 30) - 30));
+      // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6); BB8: strook g + 2 × 10
+      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT) - 2 * STROOK_PER_KANT));
       for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
       return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
     }

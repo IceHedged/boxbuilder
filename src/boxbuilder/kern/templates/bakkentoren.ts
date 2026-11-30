@@ -1,5 +1,7 @@
 // H17: bakkentoren (D1 met dak, D5 met deksel). Twee L-helften met één linnen scharnier in een hoek;
 // elke bak zit in de hoek van één helft (BT1). Assen: x = Sx, z = Sy (−z = achter), y omhoog.
+// BB8: een losse scharnierstrook ligt 10 mm op elke plaat
+import { STROOK_PER_KANT } from "../scharnieren";
 import { rondKarton } from "../afronden";
 import { bouwBak, type Bak } from "../bouwstenen/bak";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
@@ -209,7 +211,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     );
   }
   // M8: linnen scharnier over de volle hoogte, buiten op de scharnierhoek
-  bekleding.push(polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * 15 + t, H, [0, 0, 0, 0])], [], "scharnierMaken"));
+  bekleding.push(polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * STROOK_PER_KANT + t, H, [0, 0, 0, 0])], [], "scharnierMaken"));
 
   // K7, H17.5: D1 pen met lus bij de open hoek (pen op de korte wand van A, lus op de lange wand van B)
   const sluiting = dak ? bouwSluiting({ penAan: "WA2", lusOp: "WB1", rand: H, afstand: 12, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;

@@ -21,7 +21,7 @@ import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken"
 import type { Maten } from "../maten";
 import { metExemplaren } from "../onderdelen";
 import { vulBekleding } from "../bekleding/toewijzing";
-import { linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
+import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 
@@ -110,7 +110,7 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
-  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r)) }));
+  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r), r) }));
 }
 
 /** Heeft kast.buiten een andere rol dan linnen (sierpapier)? */
@@ -143,11 +143,12 @@ function linnenApart(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
 
 /**
  * N22, BV5 (plan 0.6, 6.6, 6.8): heeft kast.buiten een andere rol dan linnen (sierpapier), dan wordt elk buitenscharnier
- * van de kast een losse linnen strook (g + 2 × 15, lengte = plaatlengte) die vóór het sierpapier gelijmd wordt.
+ * van de kast een losse linnen strook (g + 2 × 10, BB8; lengte = plaatlengte) die vóór het sierpapier gelijmd wordt.
  */
-function onderSierpapier(o: Ontwerp, lijst: LinnenScharnier[]): LinnenScharnier[] {
+function onderSierpapier(o: Ontwerp, lijst: LinnenScharnier[], r: TemplateResultaat): LinnenScharnier[] {
   if (!kastInSierpapier(o)) return lijst;
-  return lijst.map((s) => (s.vlak === "kast.buiten" && s.zijde === "buiten" ? { ...s, apart: true, onderPapier: true } : s));
+  // BB8: de losse strook is spleet + 2 × 10
+  return lijst.map((s) => (s.vlak === "kast.buiten" && s.zijde === "buiten" ? alsLosseStrook(s, r) : s));
 }
 
 /**

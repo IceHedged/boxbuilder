@@ -155,7 +155,7 @@ export function bspVolgorde(vh: Veelhoek[], k: Kijk): Fragment[] {
     const v = inCamera(v0, k);
     if (!zichtbaarVanKijker(v)) continue;
     const punten = v.punten;
-    lijst.push({ bron: { ...v, punten }, punten, rand: punten.map(() => true), vouw: punten.map((_, i) => v.vouw?.[i] ?? false) });
+    lijst.push({ bron: { ...v, punten }, punten, rand: punten.map((_, i) => !(v.geenRand?.[i] ?? false)), vouw: punten.map((_, i) => v.vouw?.[i] ?? false) });
   }
   const uit: Fragment[] = [];
   teken(bouw(lijst), uit);

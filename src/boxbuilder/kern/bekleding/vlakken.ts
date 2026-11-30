@@ -1,5 +1,6 @@
 // H15: bekledingsvlakken. Een samenhangend deel van de buiten- of binnenkant dat met één papiersoort
 // bekleed wordt (F2). Elke template geeft de lijst van zijn vlakken (H15.2). Zuiver, geen DOM. Alle maten in mm.
+import { STROOK_PER_KANT } from "../scharnieren";
 import type { Bak } from "../bouwstenen/bak";
 import type { Kast } from "../bouwstenen/kast";
 import type { Lade } from "../bouwstenen/lade";
@@ -202,7 +203,8 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
   const lengte = platen[0]!.lengte;
   // H11.3, N3: een vaste hoek (L-deksel) heeft afstand t op het linnen en binnen een hoekversterking 2 × 15
   const spleten = kast.spleten.length === rij.length - 1 ? kast.spleten : rij.slice(1).map(() => kast.g);
-  const breedtes = spleten.map((_, i) => (kast.hoeken.includes(i) ? 2 * 15 : kast.g + 2 * 15));
+  // BB8: binnenscharnier g + 2 × 10; de hoekversterking (vaste hoek) blijft 2 × 15
+  const breedtes = spleten.map((_, i) => (kast.hoeken.includes(i) ? 2 * 15 : kast.g + 2 * STROOK_PER_KANT));
   const scharnieren = { lengte, aantal: rij.length - 1, ...(kast.hoeken.length > 0 ? { breedtes } : {}) };
   const uit = [
     vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + spleten.reduce((s, x) => s + x, 0), Ho: 0 }, buiten(...codes), "kastBekleden", {

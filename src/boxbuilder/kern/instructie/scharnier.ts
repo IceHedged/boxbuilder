@@ -6,6 +6,7 @@ import type { Blok3D, Vec3 } from "../ruimte";
 import type { Beeld, BeeldMaat } from "./handeling";
 import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
 import { hoekenVan, omhulling } from "../ruimte";
+import { vlakkenVan } from "../zicht";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
 
 /** De buitennormaal van het zijvlak van de plaat waar de strook op ligt. */
@@ -33,6 +34,17 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
   const perId = new Map((c.r.linnenScharnieren ?? []).map((s) => [s.id, s]));
   const strookIds = new Set(scharnieren.flatMap((id) => perId.get(id)?.stroken.map((b) => b.id) ?? []));
   const gelegd = new Set<string>();
+  // de strook is linnen (N34), ook in zijn eigen stap
+  const linnen = (o: { blok: Blok3D }) => {
+    const sch = perId.get(o.blok.id.slice(0, o.blok.id.lastIndexOf(":")));
+    const rol = (sch && c.materiaalVan(sch.vlak, c.stap.nummer)) || undefined;
+    const p = rol?.soort === "linnen" ? rol : (() => {
+      const l = c.o.papiersoorten?.find((x) => x.soort === "linnen");
+      return l ? { soort: "linnen" as const, rol: l.id, kleur: l.kleur, vlak: sch?.vlak ?? "", stap: c.stap.nummer } : undefined;
+    })();
+    return p ? vlakkenVan(o.blok).map((v) => ({ index: v.index, materiaal: p })) : undefined;
+  };
+  const metLinnen = <T extends { blok: Blok3D }>(x: T): T => (strookIds.has(x.blok.id) ? { ...x, ...(linnen(x) ? { bekleed: linnen(x) } : {}) } : x);
   const vorigeOp = new Map<string, string>();
   for (const id of scharnieren) {
     const s = perId.get(id);
@@ -81,7 +93,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
       soort: "lijmen",
       zin: zin(over ? "beeld.strookOver" : "beeld.strookLijm", { code: naam, a: s.platen[0], b: s.platen[1], j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
       noemt: [s.platen[0], s.platen[1], "rol.strook"],
-      delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))],
+      delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))].map(metLinnen),
       symbolen: [{ soort: "lijm" }],
       maten,
     });
@@ -92,7 +104,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     gelegd.add(ida);
     gelegd.add(idb);
     const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
-    const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)), symbolen: [{ soort: "aandrukken" }] });
+    const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
     if (over) cc.maten = maten.filter((m) => m.naam === "overlap");
     // aanwrijven langs de strook (zijn lange richting), boven de spleet
     const langs = langsVan(A);

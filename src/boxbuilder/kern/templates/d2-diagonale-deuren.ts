@@ -1,6 +1,8 @@
 // H18.1: D2 ladekast met diagonale deuren. O5-romp (L1: Hk 42) in een mantel van 2 deuren; elke deur =
 // zijwand + halve voorwand + een driehoek in dak en bodem (van S naar de achterhoek); de middendriehoeken
 // liggen vast op de romp. Scharnieren op de achterste verticale ribben. Assen: x breedte, z diepte (+z voor).
+// BB8: een losse scharnierstrook ligt 10 mm op elke plaat
+import { STROOK_PER_KANT } from "../scharnieren";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { DIKTE_LUSJE } from "../bouwstenen/lade";
 import { controleerDeellijn, deelPlaat, NAAD } from "../deellijn";
@@ -97,7 +99,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * 15, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * STROOK_PER_KANT, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
   ];
 
   return {

@@ -69,11 +69,11 @@ describe("8.6 testgeval: doos binnen 220 × 110 × 50, e = 70, ov = 10", () => {
     expect(stuk(o, "KU")).toEqual([]);
   });
 
-  it("scharnier middenklep: linnen (Lm − 4) × (2 × 15 + j) = 104 × 31", () => {
+  it("scharnier middenklep: linnen (Lm − 4) × (2 × 10 + j) = 104 × 21 (BB8)", () => {
     const r = berekenTemplate(ontwerp());
     expect(r.bekleding.some((v) => v.id === "scharnier")).toBe(true);
     const ls = r.linnenScharnieren!.filter((x) => x.draai === "middenklep");
-    expect(ls.map((x) => [x.lengte, x.breedte])).toEqual([[104, 31]]);
+    expect(ls.map((x) => [x.lengte, x.breedte])).toEqual([[104, 21]]);
   });
 
   it("buitenmaat dicht: twee kappen (karton ek + t) die elkaar in het midden raken", () => {

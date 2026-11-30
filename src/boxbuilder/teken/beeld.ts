@@ -141,6 +141,12 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
       uit.set(v.id, { kleur: m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
     }
   }
+  // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
+  for (const v of vh.filter((x) => x.gleuf)) {
+    const helft = b.delen.find((d) => `gleuf:${d.blok.id}` === v.id);
+    const m = helft?.bekleed?.[0]?.materiaal;
+    uit.set(v.id, { kleur: tint(m && m.soort !== "karton" ? m.kleur : KLEUR.karton, 0.72), linnen: false, geest: !!helft?.geest, actie: false, lijm: false });
+  }
   for (const p of b.papier) {
     uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...(p.rol ? { label: p.rol } : {}) });
   }
@@ -194,7 +200,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
     if (randen.length) {
       const d = randen.join(" ");
-      if (s.actie) uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
+      // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
+      if (s.actie) uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
       else uit.push(`<path d="${d}" stroke="${s.geest ? KLEUR.geestLijn : KLEUR.lijn}" stroke-width="0.2" fill="none" stroke-linecap="round"${s.geest ? ' stroke-dasharray="0.8 0.5"' : ""}/>`);
     }
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel

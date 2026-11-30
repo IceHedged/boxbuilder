@@ -37,8 +37,8 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
       ]);
       return;
     }
-    // G5: binnenscharnier (g + 2 × 15) × (plaatlengte − 4); N3: een vaste hoek (O4 K3–K4) 2 × 15
-    binnen.forEach((b, i) => expect([b.breedte, b.lengte]).toEqual([kast.extra!.scharnieren!.breedtes?.[i] ?? g + 30, kast.extra!.stukken![0]!.lengte - 4]));
+    // G5, BB8: binnenscharnier (g + 2 × 10) × (plaatlengte − 4); N3: een vaste hoek (O4 K3–K4) 2 × 15
+    binnen.forEach((b, i) => expect([b.breedte, b.lengte]).toEqual([kast.extra!.scharnieren!.breedtes?.[i] ?? g + 20, kast.extra!.stukken![0]!.lengte - 4]));
   });
 
   it("chitsu C: ook de kolom E – P2 en F – E", () => {

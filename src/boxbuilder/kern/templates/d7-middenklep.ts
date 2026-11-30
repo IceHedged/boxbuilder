@@ -2,6 +2,8 @@
 // Binnendoos met bodem, 4 wanden en twee vaste bovenplaten aan de uiteinden; in het midden een middenklep (scharnier
 // achter, linnen; trekker voor). Twee kopkappen (koker met één dicht eind) schuiven ov over de randen van de klep:
 // dan kan de klep niet open. Elke kap heeft optioneel een halve cirkel (straal ru) in de bovenkant, aan de binnenrand.
+// BB8: een losse scharnierstrook ligt 10 mm op elke plaat
+import { STROOK_PER_KANT } from "../scharnieren";
 import { rondKarton } from "../afronden";
 import { bouwBak } from "../bouwstenen/bak";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
@@ -189,7 +191,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       { zichtbaar: "open" },
     ),
     // 8.6: scharnier middenklep: linnen (Lm − 4) × (2 × 15 + j)
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * 15 + NAAD, [0, 0, 0, 0])], [], "scharnierMaken"),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * STROOK_PER_KANT + NAAD, [0, 0, 0, 0])], [], "scharnierMaken"),
   ];
   return {
     template: "d7",

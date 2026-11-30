@@ -77,7 +77,7 @@ describe("H15.3: nieuwe vlaktypen", () => {
   it("kast-binnen (O2): spiegel per plaat = plaat − 2 rondom; binnenscharnieren van linnen bij kast.buiten", () => {
     expect(eerste("o2", "kast.binnen").delen.map(maat)).toEqual([[141.5, 98], [141.5, 22.5], [141.5, 98]]);
     const buiten = eerste("o2", "kast.buiten").delen;
-    expect(buiten.filter((d) => d.uitslag!.naam === "scharnier").map(maat)).toEqual([[141.5, 33], [141.5, 33]]);
+    expect(buiten.filter((d) => d.uitslag!.naam === "scharnier").map(maat)).toEqual([[141.5, 23], [141.5, 23]]); // BB8: g + 2 × 10
   });
 
   it("schotpapier (O1): (lengte + 2 × 8) × (2 × hs + t)", () => {

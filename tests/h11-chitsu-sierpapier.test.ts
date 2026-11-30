@@ -22,12 +22,13 @@ describe("N22: chitsu met sierpapier buiten", () => {
   const r = berekenTemplate(o);
   const s = handleidingStappen(o, r);
 
-  it("elke spleet een buitenscharnierstrook van linnen g + 2 × 15 × plaatlengte, los in de stuklijst, onder het papier", () => {
+  it("elke spleet een buitenscharnierstrook van linnen g + 2 × 10 (BB8) × plaatlengte, los in de stuklijst, onder het papier", () => {
     const stroken = r.linnenScharnieren!.filter((x) => x.zijde === "buiten");
     expect(stroken).toHaveLength(4);
     for (const x of stroken) {
       expect(x.apart && x.onderPapier).toBe(true);
-      expect([x.breedte, x.lengte]).toEqual([33, 212]);
+      // BB8: g + 2 × 10
+      expect([x.breedte, x.lengte]).toEqual([23, 212]);
     }
   });
 

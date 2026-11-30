@@ -482,7 +482,7 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
       const asWereld = matRichting(uit.get(ouder)!, a).map(Math.abs);
       const langs = asWereld.indexOf(Math.max(...asWereld));
       const rijAs = [0, 1, 2].find((i) => i !== nAs && i !== langs)!;
-      const spleet = Math.max(0, s.breedte - 2 * 15);
+      const spleet = s.spleet ?? Math.max(0, s.breedte - 2 * 15);
       const kant = (kb.min[rijAs]! + kb.max[rijAs]!) / 2 >= (pb.min[rijAs]! + pb.max[rijAs]!) / 2 ? 1 : -1;
       const d: Vec3 = [0, 0, 0];
       d[rijAs] = kant > 0 ? pb.max[rijAs]! + spleet - kb.min[rijAs]! : pb.min[rijAs]! - spleet - kb.max[rijAs]!;

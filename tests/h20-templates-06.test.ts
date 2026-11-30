@@ -11,13 +11,13 @@ const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)]
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
 describe("6.3 scharnierdoos: elk binnenscharnier een eigen tekening met codes en stripmaat", () => {
-  it("de pagina Kast: binnenscharnieren toont K1–K2 en K2–K3, elk 33 × 141,5 (plaatlengte − 4, G5), met de codes op de platen", () => {
+  it("de pagina Kast: binnenscharnieren toont K1–K2 en K2–K3, elk 23 × 141,5 (plaatlengte − 4, G5; g + 2 × 10, BB8), met de codes op de platen", () => {
     const o = nieuwOntwerpVan("o2", "nl");
     const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
     const p = h.paginas.find((x) => x.titel.endsWith("Kast: binnenscharnieren"))!;
     const t = tekst(p.svg);
-    expect(t).toMatch(/a\. Binnenscharnier K1–K2: linnen 33 × 141,5/);
-    expect(t).toMatch(/b\. Binnenscharnier K2–K3: linnen 33 × 141,5/);
+    expect(t).toMatch(/a\. Binnenscharnier K1–K2: linnen 23 × 141,5/);
+    expect(t).toMatch(/b\. Binnenscharnier K2–K3: linnen 23 × 141,5/);
     for (const code of ["K1", "K2", "K3"]) expect(p.svg).toContain(`data-code="${code}"`);
   });
 });
