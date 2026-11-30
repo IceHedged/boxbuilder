@@ -10,3 +10,4 @@ test-results/
 playwright-report/
 docs/0.6.1/svg/
 docs/0.6.1/pdf/svg/
+tests/kladblok/
