@@ -24,9 +24,12 @@ describe("6.3 scharnierdoos: elk binnenscharnier een eigen tekening met codes en
 
 describe("6.10 D2 en 6.12 D7: de linnen scharnieren zitten aan de vaste romp of doos", () => {
   it("D2: deur aan zijwand Z van de romp; D7: klep aan de achterwand B1", () => {
-    expect(berekenTemplate(nieuwOntwerpVan("d2", "nl")).linnenScharnieren!.map((s) => s.platen)).toEqual([
-      ["DZL", "Z1"],
-      ["DZR", "Z2"],
+    // BB16 (besluit gebruiker): per deur een buiten- en een binnenstrook
+    expect(berekenTemplate(nieuwOntwerpVan("d2", "nl")).linnenScharnieren!.map((s) => [...s.platen, s.zijde])).toEqual([
+      ["DZL", "Z1", "buiten"],
+      ["DZL", "Z1", "binnen"],
+      ["DZR", "Z2", "buiten"],
+      ["DZR", "Z2", "binnen"],
     ]);
     expect(berekenTemplate(nieuwOntwerpVan("d7", "nl")).linnenScharnieren!.map((s) => s.platen)).toEqual([["MK", "B1"]]);
   });

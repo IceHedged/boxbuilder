@@ -197,11 +197,21 @@ export function pasCameraToe(m: Beeldmodel): void {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
       maakGeesten(b);
       nieuw.push(b);
-      if (heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera, 90) < 0.6) {
-        const k = TEGENOVER[b.camera]!;
-        const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map((d) => ({ ...d, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
-        maakGeesten(achter);
-        if (zichtDeel(veelhoekenVan(achter), doelVan(achter), k, 90) > zichtDeel(veelhoekenVan(b), doelVan(b), b.camera, 90)) nieuw.push(achter);
+      // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
+      if (heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
+        // KH4: eerst de tegenovergestelde camera; is het doel daar ook niet goed te zien (een strook op een achterrand,
+        // D2), dan de camera waarin het doel het best te zien is
+        const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
+        const nu = zichtDeel(veelhoekenVan(b), doelVan(b), b.camera);
+        let beste: { achter: Beeld; zicht: number } | undefined;
+        for (const k of opties) {
+          const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map((d) => ({ ...d, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+          maakGeesten(achter);
+          const z = zichtDeel(veelhoekenVan(achter), doelVan(achter), k);
+          if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
+          if (z >= 0.6) break;
+        }
+        if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
     }
     nieuw.forEach((b, i) => {

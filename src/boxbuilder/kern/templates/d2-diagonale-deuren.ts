@@ -99,7 +99,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * STROOK_PER_KANT, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+    // BB15, BB16 (besluit gebruiker): per deur twee stroken, 10 mm op elk vlak: buiten 10 + t + 10 (om de achterrand
+    // van de deurwand op de achterwand van de romp), binnen 2 × 10 (tussen de deurwand en de zijwand van de romp)
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * STROOK_PER_KANT + t, Mh - 4, [0, 0, 0, 0], 2), rechthoekDeel("scharnier binnen", 2 * STROOK_PER_KANT, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
   ];
 
   return {

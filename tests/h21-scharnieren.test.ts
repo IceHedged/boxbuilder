@@ -81,6 +81,11 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
     }
   });
 
+  it("BB16: D2: per deur een buiten- en een binnenstrook, 10 mm op elk vlak", () => {
+    const { s } = lijst("d2");
+    expect(s.filter((x) => x.evenwijdig).map((x) => [x.id, x.breedte])).toEqual([["DZL-Z1.buiten", 22], ["DZL-Z1.binnen", 20], ["DZR-Z2.buiten", 22], ["DZR-Z2.binnen", 20]]);
+  });
+
   it("BB12: niet bij platen met binnenbekleding (o2, o4): een strook per spleet", () => {
     for (const id of ["o2", "o4"] as const) expect(lijst(id).s.filter((x) => x.zijde === "binnen" && x.strook)).toHaveLength(0);
   });

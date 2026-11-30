@@ -355,8 +355,8 @@ function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnie
     // BB15 (besluit gebruiker): twee evenwijdige platen tegen elkaar (D4: de zijwand van de schaal tegen de wand van
     // de middenbak): per as twee stroken, 10 mm op elk vlak: buiten (buitenkant deksel · onder de dikte door ·
     // onderkant bak) en binnen (zijkant bak · binnenkant deksel)
-    // (besluit gebruiker voor D4; D2 heeft dezelfde vorm: vraag open, melding BB16)
-    if (template === "d4" && evenwijdig(a, b)) {
+    // (besluiten gebruiker: D4 en D2, BB15, BB16)
+    if ((template === "d4" || template === "d2") && evenwijdig(a, b)) {
       const binnen = maten[i + beweging.length];
       paren.push({ a: a.id, b: b.id, zijde: "buiten", breedte: maat.breedte, lengte: maat.lengte, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s, evenwijdig: true });
       paren.push({ a: a.id, b: b.id, zijde: "binnen", breedte: binnen?.breedte ?? 2 * STROOK_PER_KANT, lengte: binnen?.lengte ?? maat.lengte, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s, evenwijdig: true });

@@ -219,7 +219,8 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const naam = `${s.platen[0]}–${s.platen[1]}`;
   const S = 10;
   const maten: BeeldMaat[] = [];
-  for (const h of [A, B]) {
+  // (een helft die met een open deur is meegedraaid, krijgt geen maat: zijn omhulling is schuin)
+  for (const h of [A, B].filter((x) => !x.vorm)) {
     const m = [0, 1, 2].map((i) => h.max[i]! - h.min[i]!);
     const ln = m.map((v, i) => ({ v, i })).filter((x) => x.v > 0.5).sort((x, y) => x.v - y.v)[0]!;
     const van = [...middenVan([h])] as Vec3;
@@ -238,7 +239,8 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   }
   const b = uit.voeg({
     soort: "lijmen",
-    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: s.platen[0], b: s.platen[1], maat: S }),
+    // de plaat waar de tweede helft op ligt (binnen: de wand van de bak; buiten: de bodem of de achterwand)
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: s.platen[0], b: opPlaat(B, rest, s.platen[0]) ?? s.platen[1], maat: S }),
     noemt: [s.platen[0], s.platen[1], "rol.strook"],
     delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],
@@ -256,6 +258,18 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const l4 = breedteLangs(A, langs) * 0.2;
   const m0 = plus(middenVan([A]), maal(naarBuiten, 2));
   cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
+}
+
+/** BB15: de kartonplaat (niet `niet`) waar een strookhelft het meest op ligt. */
+function opPlaat(h: Blok3D, rest: Blok3D[], niet: string): string | undefined {
+  const k = contactVlakken([h], rest.filter((x) => x.materiaal === "karton" && x.id !== niet && !x.volgt), true);
+  const opp = (pts: Vec3[]) => {
+    const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]!)));
+    const hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i]!)));
+    const m = [0, 1, 2].map((i) => hi[i]! - lo[i]!).sort((x, y) => y - x);
+    return m[0]! * m[1]!;
+  };
+  return [...k].sort((x, y) => opp(y.actie.punten) - opp(x.actie.punten))[0]?.gastheer.blok;
 }
 
 /** De lange richting van een dun blok (zijn langste ribbe). */
