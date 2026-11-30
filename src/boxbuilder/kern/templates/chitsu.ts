@@ -50,8 +50,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("P2", "P2", "kast", [x0, 0, z0], [x1, t, z1]),
     blokTussen("S1", "S1", "kast", [x0 - t, 0, z0], [x0, h1, z1]),
     blokTussen("S2", "S2", "kast", [x1, 0, z0], [x1 + t, h2, z1]),
-    blokTussen("P1", "P1", "deksel", [x0 - t, h1 - t, z0], [x0 - t + P1.lengte, h1, z1]),
-    blokTussen("P3", "P3", "deksel", [x1 + t - P3.lengte, h2 - t, z0], [x1 + t, h2, z1]),
+    // BB14: P1 ligt tussen de wanden (S1 = inhoud + beide platen); P3 (één t breder) ligt over de bovenkant van S1
+    blokTussen("P1", "P1", "deksel", [x0, h1 - t, z0], [x0 + P1.lengte, h1, z1]),
+    blokTussen("P3", "P3", "deksel", [x0 - t, h2 - t, z0], [x0 - t + P3.lengte, h2, z1]),
   ];
   const E = c.kop.find((d) => d.code === "E");
   const F1 = c.kop.find((d) => d.code === "F1");
