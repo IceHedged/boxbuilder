@@ -30,3 +30,27 @@ describe("6.3, HM4a: bakken verlijmen per laag", () => {
     for (const l of r.lagen ?? []) expect(ids.has(`L${l.i}A`), `L${l.i}A`).toBe(true);
   });
 });
+
+describe("6.3, HM2a, HM6a: geen fout 'geen vrije baan'; elke lade in haar eigen richting", () => {
+  it.each(["d2", "d6", "d7", "kraagdoos"] as const)("%s: geen fouten en geen botsing in een baan", (id) => {
+    const o = nieuwOntwerpVan(id, "nl");
+    const { model, fouten } = maakBeeldmodel(o, berekenTemplate(o));
+    expect(fouten).toEqual([]);
+    for (const b of model.stappen.flatMap((s) => s.beelden)) expect(botsingInBaan(b), b.id).toBeUndefined();
+  });
+  it("D7: de twee kappen schuiven in tegengestelde richting naar het midden", () => {
+    const o = nieuwOntwerpVan("d7", "nl");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const stap = model.stappen.find((s) => s.id === "samen.kappenSchuiven")!;
+    const r = stap.beelden.filter((b) => b.beweging).map((b) => b.beweging!.richting);
+    expect(r).toHaveLength(2);
+    expect(r[0]![0] * r[1]![0]).toBeLessThan(0);
+  });
+  it("kraagdoos: deksel passen zonder lijm: geen aandrukken of drogen", () => {
+    const o = nieuwOntwerpVan("kraagdoos", "nl");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const stap = model.stappen.find((s) => s.id === "samen.dekselPassen")!;
+    expect(stap.beelden.map((b) => b.soort)).not.toContain("aandrukken");
+    expect(stap.beelden.at(-1)!.zin.sleutel).toBe("beeld.zitOp");
+  });
+});
