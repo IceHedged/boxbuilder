@@ -488,6 +488,17 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
     // SN4: een helft mag op een eerdere strook op dezelfde plaat liggen
     const dikte = (x: Blok3D) => Math.min(...[0, 1, 2].map((i) => x.max[i]! - x.min[i]!));
     const opPlaat = (x: Blok3D, p: Blok3D) => ligtOp(x, p, 0.1) || laatst!.delen.some((d) => d.blok.volgt === p.id && d.blok.id !== x.id && isStrook(d.blok) && overlapVolume({ ...d.blok, min: [d.blok.min[0] - 0.5, d.blok.min[1] - 0.5, d.blok.min[2] - 0.5], max: [d.blok.max[0] + 0.5, d.blok.max[1] + 0.5, d.blok.max[2] + 0.5] }, x) > 0 && ligtOp(x, p, 0.1 + dikte(d.blok)));
+    // BB15: een strook tussen evenwijdige platen ligt met elke helft op karton (de buitenhelft onder de hele bak); er
+    // is geen spleet, dus geen middellijn
+    if ((s as { evenwijdig?: boolean }).evenwijdig) {
+      // (in het beeld waarin hij wordt aangedrukt: de binnenstrook wordt gelegd met de schaal open)
+      const aan = alleBeelden(m).filter((b) => beideActie(b)).at(-1);
+      if (aan) laatst = aan;
+      const opKarton = (x: Blok3D) => laatst!.delen.some((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && ligtOp(x, d.blok, 0.1));
+      const [hA, hB] = [ida, idb].map((id) => laatst!.delen.find((d) => d.blok.id === id)!.blok) as [Blok3D, Blok3D];
+      if (!opKarton(hA) || !opKarton(hB)) uit.push(`scharnier ${s.id}: strook niet op het karton (${laatst.id})`);
+      continue;
+    }
     if (!opPlaat(A, PA) || !opPlaat(B, PB)) {
       uit.push(`scharnier ${s.id}: strook niet op beide platen (${laatst.id})`);
       continue;

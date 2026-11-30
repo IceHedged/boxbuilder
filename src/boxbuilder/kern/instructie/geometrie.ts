@@ -179,7 +179,12 @@ export function stapelStroken(alle: Blok3D[], scharnieren: { id: string; stroken
       const plaat = perId.get(b.volgt);
       if (!plaat) continue;
       // BB12: een helft van hetzelfde vel ligt ernaast, niet eronder
-      const onder = gelegd.filter((x) => x.volgt === b.volgt && !(x.vel && x.vel === b.vel) && overlapVolume(verdik(x), verdik(b)) > 0.01);
+      // (alleen een evenwijdige strook ligt eronder; BB15: de buitenstrook onder de bak staat haaks op de binnenstrook)
+      const dun = (z: Blok3D) => {
+        const m = [0, 1, 2].map((i) => z.max[i]! - z.min[i]!);
+        return m.indexOf(Math.min(...m));
+      };
+      const onder = gelegd.filter((x) => x.volgt === b.volgt && !(x.vel && x.vel === b.vel) && dun(x) === dun(b) && overlapVolume(verdik(x), verdik(b)) > 0.01);
       let uit = b;
       if (onder.length) {
         const n = contactVlakken([b], [plaat], true)[0]?.normaal;

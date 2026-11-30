@@ -69,6 +69,18 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
     expect(binnen[0]!.breedte).toBeCloseTo(20 + 2 * g + (k2.max[as]! - k2.min[as]!), 6);
   });
 
+  it("BB15: D4: per schaal een buiten- en een binnenstrook, 10 mm op elk vlak", () => {
+    const { s } = lijst("d4");
+    const ev = s.filter((x) => x.evenwijdig);
+    expect(ev.map((x) => [x.id, x.breedte])).toEqual([["SZL-C1.buiten", 22], ["SZL-C1.binnen", 20], ["SZR-C2.buiten", 22], ["SZR-C2.binnen", 20]]);
+    for (const x of ev) {
+      // elke helft ligt 10 mm op zijn vlak (de buitenhelft onder de bak: 10 + de dikte van de schaal)
+      const [a, b] = x.stroken.map((h) => [0, 1, 2].map((i) => h.max[i]! - h.min[i]!).filter((v) => v > 1 && v < 50)[0]!);
+      expect(a).toBeCloseTo(10, 6);
+      expect(b).toBeCloseTo(x.zijde === "buiten" ? 12 : 10, 6);
+    }
+  });
+
   it("BB12: niet bij platen met binnenbekleding (o2, o4): een strook per spleet", () => {
     for (const id of ["o2", "o4"] as const) expect(lijst(id).s.filter((x) => x.zijde === "binnen" && x.strook)).toHaveLength(0);
   });
@@ -86,7 +98,8 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
       .filter((p) => linnen.has(p.papier.id))
       .flatMap((p) => p.keuzes.flatMap((k) => k.optie.delen))
       // CH4: ook de stroken binnenlinnen van een chitsu zijn losse stroken
-      .filter((d) => d.uitslag?.naam === "scharnier" || d.uitslag?.naam === "binnenlinnen");
+      // BB15: D4 heeft ook "scharnier binnen"
+      .filter((d) => d.uitslag?.naam.startsWith("scharnier") || d.uitslag?.naam === "binnenlinnen");
     const stuklijst = delen.reduce((som, d) => som + d.b * d.h, 0);
     const stroken = s.filter((x) => x.apart).reduce((som, x) => som + x.breedte * x.lengte, 0);
     expect(stuklijst).toBeCloseTo(stroken, 6);

@@ -55,6 +55,10 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const vel = s.stroken[0].vel;
     const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
     for (const x of groep) gedaan.add(x.id);
+    if (s.evenwijdig) {
+      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen);
+      continue;
+    }
     if (groep.length > 1) {
       doorlopendeStrook(groep, blokken, strookIds, gelegd, uit, metLinnen);
       continue;
@@ -186,6 +190,72 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
   const m0 = plus(middenVan(helften), maal(nA, 2));
   cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
   void B;
+}
+
+/**
+ * BB15: een strook tussen twee evenwijdige platen (D4). Binnen: 10 mm op de zijkant van de bak en 10 mm op de
+ * binnenkant van de deksel (de deksel open); buiten: 10 mm op de buitenkant van de deksel, onder de dikte door, en
+ * 10 mm op de onderkant van de bak (de deksel dicht). b. lijm, de strook erboven, maten 10 · 10 · c. aandrukken.
+ */
+function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T): void {
+  const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
+  const A = blokken.find((b) => b.id === ida);
+  const B = blokken.find((b) => b.id === idb);
+  if (!A || !B) return;
+  const rest = blokken.filter((b) => !strookIds.has(b.id) || gelegd.has(b.id));
+  // de strook komt van de kant waar hij zichtbaar is: van de kijker af gezien de normaal van zijn grootste vlak
+  const vlak = (x: Blok3D) => {
+    const m = [0, 1, 2].map((i) => x.max[i]! - x.min[i]!);
+    const n: Vec3 = [0, 0, 0];
+    n[m.indexOf(Math.min(...m))] = 1;
+    return n;
+  };
+  const nA = vlak(A);
+  const mA = middenVan([A]);
+  const plaat = blokken.find((b) => b.id === s.platen[0])!;
+  const naarBuiten = dot(min(mA, middenVan([plaat])), nA) >= 0 ? nA : maal(nA, -1);
+  const til = 12;
+  const boven = verplaats([A, B], maal(naarBuiten, til));
+  const naam = `${s.platen[0]}–${s.platen[1]}`;
+  const S = 10;
+  const maten: BeeldMaat[] = [];
+  for (const h of [A, B]) {
+    const m = [0, 1, 2].map((i) => h.max[i]! - h.min[i]!);
+    const ln = m.map((v, i) => ({ v, i })).filter((x) => x.v > 0.5).sort((x, y) => x.v - y.v)[0]!;
+    const van = [...middenVan([h])] as Vec3;
+    const naar = [...van] as Vec3;
+    van[ln.i] = h.min[ln.i]!;
+    naar[ln.i] = h.max[ln.i]!;
+    // de buitenstrook onder de bak: alleen het deel onder de bak (zonder de dikte van de deksel)
+    if (h === B && plaat.max[ln.i]! - plaat.min[ln.i]! < 5) {
+      if (plaat.max[ln.i]! > van[ln.i]! && plaat.max[ln.i]! < naar[ln.i]!) van[ln.i] = plaat.max[ln.i]!;
+      else if (plaat.min[ln.i]! < naar[ln.i]! && plaat.min[ln.i]! > van[ln.i]!) naar[ln.i] = plaat.min[ln.i]!;
+      ln.v = naar[ln.i]! - van[ln.i]!;
+    }
+    const opz: Vec3 = [0, 0, 0];
+    opz[[0, 1, 2].find((i) => i !== ln.i && m[i]! > 5)!] = 1;
+    maten.push({ van, naar, waarde: Math.round(ln.v * 10) / 10, naam: "strook", ...(h === A ? { hoofd: true } : {}), opzij: opz });
+  }
+  const b = uit.voeg({
+    soort: "lijmen",
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: s.platen[0], b: s.platen[1], maat: S }),
+    noemt: [s.platen[0], s.platen[1], "rol.strook"],
+    delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
+    symbolen: [{ soort: "lijm" }],
+    maten,
+  });
+  b.lijm = contactVlakken([A, B], rest, true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  b.beweging = { actie: [ida, idb], richting: maal(naarBuiten, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
+  const vp = voorPunt(boven, maal(naarBuiten, -1));
+  b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(naarBuiten, -1)), vast: "begin" });
+  gelegd.add(ida);
+  gelegd.add(idb);
+  const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
+  const cc = uit.voeg({ soort: "aandrukken", zin: zin(s.zijde === "binnen" ? "beeld.strookAanBinnen" : "beeld.strookAanBuiten", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  const langs = langsVan(A);
+  const l4 = breedteLangs(A, langs) * 0.2;
+  const m0 = plus(middenVan([A]), maal(naarBuiten, 2));
+  cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
 }
 
 /** De lange richting van een dun blok (zijn langste ribbe). */

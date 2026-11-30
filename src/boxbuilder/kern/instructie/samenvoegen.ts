@@ -22,7 +22,17 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const zicht = new Set(c.stap.zichtbaar);
   // de gesloten stand van het geheel (dicht, lades in)
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
-  if (s.verbinding === "linnen") return scharnierBeelden(c, dicht, s.scharnieren, uit);
+  if (s.verbinding === "linnen") {
+    // BB15: stroken tussen evenwijdige platen: eerst binnen (de deksel open, anders zit de strook verborgen), dan buiten
+    const perId = new Map((c.r.linnenScharnieren ?? []).map((x) => [x.id, x]));
+    const binnen = s.scharnieren.filter((id) => perId.get(id)?.evenwijdig && perId.get(id)?.zijde === "binnen");
+    if (binnen.length) {
+      const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+      scharnierBeelden(c, open, binnen, uit);
+      return scharnierBeelden(c, dicht, s.scharnieren.filter((id) => !binnen.includes(id)), uit);
+    }
+    return scharnierBeelden(c, dicht, s.scharnieren, uit);
+  }
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);

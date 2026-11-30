@@ -34,6 +34,8 @@ export interface LinnenScharnier {
   onderPapier?: boolean;
   /** BB8: de spleet tussen de platen (mm); de strook ligt met zijn midden op het midden van de spleet. */
   spleet?: number;
+  /** BB15: de platen staan evenwijdig tegen elkaar (D4): een buiten- en een binnenstrook, 10 mm op elk vlak. */
+  evenwijdig?: boolean;
   /** SZ2: de strook in 3D als twee helften; elke helft volgt zijn plaat (`volgt`). */
   stroken: [Blok3D, Blok3D];
 }
@@ -154,6 +156,58 @@ interface Paar {
   op?: [number, number];
   /** BB12: het vel waar deze strook een deel van is. */
   vel?: string;
+  /** BB15: de platen staan evenwijdig tegen elkaar (D4). */
+  evenwijdig?: boolean;
+}
+
+/** BB15: twee platen met dezelfde dunne as die met een groot vlak tegen elkaar liggen. */
+function evenwijdig(a: Blok3D, b: Blok3D): boolean {
+  const d = dikteAs(a);
+  if (dikteAs(b) !== d) return false;
+  const raak = Math.abs(a.max[d]! - b.min[d]!) < 0.05 || Math.abs(b.max[d]! - a.min[d]!) < 0.05;
+  const overlap = [0, 1, 2].filter((i) => i !== d).every((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!) > 5);
+  return raak && overlap;
+}
+
+/**
+ * BB15: de twee helften van een strook tussen evenwijdige platen. a = de deksel (draait om de as op zijn buitenste
+ * onderribbe), b = de wand van de bak. Buiten: helft op de buitenkant van a (10 hoog) en helft onder a en de bak
+ * (van de buitenkant van a tot 10 voorbij b). Binnen: helft op de binnenkant van a en op de zijkant van b (elk 10).
+ */
+function evenwijdigeHelften(id: string, A: Blok3D, B: Blok3D, as: { punt: Vec3; richting: Vec3 }, zijde: "buiten" | "binnen", lengte: number): [Blok3D, Blok3D] {
+  const d = dikteAs(A);
+  const k = as.richting.map(Math.abs).indexOf(Math.max(...as.richting.map(Math.abs))) as 0 | 1 | 2;
+  const u = ([0, 1, 2] as const).find((i) => i !== d && i !== k)!;
+  // de kant van de as (onder) en de buitenkant van a (van b af)
+  const laag = Math.abs(A.min[u]! - as.punt[u]!) <= Math.abs(A.max[u]! - as.punt[u]!) ? A.min[u]! : A.max[u]!;
+  const op = laag === A.min[u]! ? 1 : -1;
+  const n = (A.min[d]! + A.max[d]!) / 2 < (B.min[d]! + B.max[d]!) / 2 ? -1 : 1;
+  const aBuiten = n < 0 ? A.min[d]! : A.max[d]!;
+  const aBinnen = n < 0 ? A.max[d]! : A.min[d]!;
+  const m = (A.min[k]! + A.max[k]!) / 2;
+  const lk = Math.min(lengte, A.max[k]! - A.min[k]!);
+  const blok = (bid: string, volgt: string, dd: [number, number], uu: [number, number]): Blok3D => {
+    const min: Vec3 = [0, 0, 0];
+    const max: Vec3 = [0, 0, 0];
+    min[d] = Math.min(...dd);
+    max[d] = Math.max(...dd);
+    min[u] = Math.min(...uu);
+    max[u] = Math.max(...uu);
+    min[k] = m - lk / 2;
+    max[k] = m + lk / 2;
+    return { id: bid, code: "scharnier", groep: zijde === "buiten" ? "scharnier-buiten" : "scharnier-binnen", materiaal: "papier", min, max, volgt };
+  };
+  const S = STROOK_PER_KANT;
+  if (zijde === "buiten") {
+    return [
+      blok(`${id}:${A.id}`, A.id, [aBuiten, aBuiten + n * DIKTE], [laag, laag + op * S]),
+      blok(`${id}:${B.id}`, B.id, [aBuiten, aBinnen - n * S], [laag, laag - op * DIKTE]),
+    ];
+  }
+  return [
+    blok(`${id}:${A.id}`, A.id, [aBinnen, aBinnen - n * DIKTE], [laag, laag + op * S]),
+    blok(`${id}:${B.id}`, B.id, [aBinnen, aBinnen + n * DIKTE], [laag, laag + op * S]),
+  ];
 }
 
 function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: Scharnier[]): LinnenScharnier | null {
@@ -178,7 +232,8 @@ function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: S
     as,
     ...(draai ? { draai: draai.id } : {}),
     ...(p.spleet !== undefined ? { spleet: p.spleet } : {}),
-    stroken: [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[0], p.vel), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[1], p.vel)],
+    ...(p.evenwijdig ? { evenwijdig: true } : {}),
+    stroken: p.evenwijdig ? evenwijdigeHelften(id, A, B, as, p.zijde, p.lengte) : [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[0], p.vel), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[1], p.vel)],
   };
 }
 
@@ -273,7 +328,7 @@ function binnenlinnenParen(v: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
 }
 
 /** Templates van 0.4 met een vlak "scharnier": één losse strook per draaias, met de maat uit het vlak. */
-function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnier[], schuivend: Set<string> = new Set()): Paar[] {
+function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnier[], schuivend: Set<string> = new Set(), template = ""): Paar[] {
   const maten = (vlak.extra?.polygonen ?? []).flatMap((d) => {
     const xs = d.punten.map((p) => p[0]);
     const ys = d.punten.map((p) => p[1]);
@@ -297,6 +352,16 @@ function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnie
     // de vaste plaat: niet in een ander scharnier en niet in een lade of kap (die schuift; plan 0.6: D2, D7)
     const b = dichtst(karton.filter((b) => !bewegend.has(b.id) && !schuivend.has(b.id) && !beweging.some((x) => x !== s && x.blokken.includes(b.id))));
     if (!a || !b) return;
+    // BB15 (besluit gebruiker): twee evenwijdige platen tegen elkaar (D4: de zijwand van de schaal tegen de wand van
+    // de middenbak): per as twee stroken, 10 mm op elk vlak: buiten (buitenkant deksel · onder de dikte door ·
+    // onderkant bak) en binnen (zijkant bak · binnenkant deksel)
+    // (besluit gebruiker voor D4; D2 heeft dezelfde vorm: vraag open, melding BB16)
+    if (template === "d4" && evenwijdig(a, b)) {
+      const binnen = maten[i + beweging.length];
+      paren.push({ a: a.id, b: b.id, zijde: "buiten", breedte: maat.breedte, lengte: maat.lengte, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s, evenwijdig: true });
+      paren.push({ a: a.id, b: b.id, zijde: "binnen", breedte: binnen?.breedte ?? 2 * STROOK_PER_KANT, lengte: binnen?.lengte ?? maat.lengte, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s, evenwijdig: true });
+      return;
+    }
     // BB8: de strook = spleet + 2 × 10; de spleet volgt uit de breedte van de template
     paren.push({ a: a.id, b: b.id, zijde: "buiten", ...maat, spleet: Math.max(0, maat.breedte - 2 * STROOK_PER_KANT), apart: true, vlak: vlak.id, stap: vlak.stap, draai: s });
   });
@@ -329,7 +394,7 @@ export function linnenScharnierenVan(r: TemplateResultaat): LinnenScharnier[] {
   const binnenlinnen = r.bekleding.find((v) => v.id === "binnenlinnen");
   if (binnenlinnen) paren.push(...binnenlinnenParen(binnenlinnen, r.blokken));
   const strook = r.bekleding.find((v) => v.id === "scharnier");
-  if (strook) paren.push(...strookParen(strook, r.blokken, beweging, new Set((r.lades ?? []).flatMap((l) => [...l.blokken, ...(l.tegen ?? [])]))));
+  if (strook) paren.push(...strookParen(strook, r.blokken, beweging, new Set((r.lades ?? []).flatMap((l) => [...l.blokken, ...(l.tegen ?? [])])), r.template));
   return paren.map((p) => maak(p, blokPerId, midden, beweging)).filter((s): s is LinnenScharnier => s !== null);
 }
 

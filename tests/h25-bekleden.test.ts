@@ -37,6 +37,12 @@ describe("14.1, BR5–BR8: bekleden", () => {
     const onder = Math.min(...c.delen.map((d) => d.blok.min[1]));
     for (const p of c.papier) expect(Math.min(...p.punten.map((q) => q[1]))).toBeGreaterThanOrEqual(onder - 0.5);
   });
+  it("BR7b: wat later wordt aangedrukt, ligt erover: de flappen van de lange wand onder de korte wand (o2 st. 4)", () => {
+    const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    const laatst = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+    const volgorde = laatst.papier.map((p) => p.rol);
+    expect(volgorde.lastIndexOf("flap")).toBeLessThan(volgorde.indexOf("korteWand"));
+  });
   it("BR8: met meer vellen in een stap noemt elke zin het vel (D2 deur buiten)", () => {
     const s = model("d2").stappen.find((x) => x.id === "deur.buiten:deur.buiten")!;
     const z = s.beelden.map((b) => zinTekst(tk, b.zin));

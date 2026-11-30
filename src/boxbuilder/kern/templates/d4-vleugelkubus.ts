@@ -82,7 +82,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
         scharnieren: { lengte: 0, aantal: 0 },
       },
     }),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", Mz + 2 * t - 4, 2 * STROOK_PER_KANT + t, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+    // BB15 (besluit gebruiker): per schaal twee stroken, 10 mm op elk vlak: buiten 10 + t + 10 (om de onderribbe van
+    // de zijwand), binnen 2 × 10 (zijkant van de bak · binnenkant van de schaal)
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", Mz + 2 * t - 4, 2 * STROOK_PER_KANT + t, [0, 0, 0, 0], 2), rechthoekDeel("scharnier binnen", Mz + 2 * t - 4, 2 * STROOK_PER_KANT, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
   ];
   return {
     template: "d4",
