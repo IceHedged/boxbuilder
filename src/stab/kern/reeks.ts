@@ -532,19 +532,19 @@ export function bereik(gaten: number[]): string {
 
 // Plan 0.7.2, WD5: de korte vorm van de stappen, voor de naaivolgorde binnenin de wikkel (nummer en een korte zin per stap).
 // Eigen tabel (niet in STRINGS): de bestaande uitvoer van de reeks verandert niet (SP3).
-const KORT: Record<Taal, { in: string; uit: string; bij: string; soorten: Record<string, string>; binnen: string }> = {
-  en: { in: "in", uit: "out", bij: "at", soorten: { spine: "spine", head: "head", tail: "tail", angled: "angled", bridge: "bridge" }, binnen: "inside" },
-  nl: { in: "in", uit: "uit", bij: "bij", soorten: { spine: "rug", head: "kop", tail: "staart", angled: "schuin", bridge: "brug" }, binnen: "binnen" },
+const KORT: Record<Taal, { in: string; uit: string; soorten: Record<string, string>; binnen: string }> = {
+  en: { in: "in", uit: "out", soorten: { spine: "spine", head: "head", tail: "tail", angled: "angled", bridge: "bridge" }, binnen: "inside" },
+  nl: { in: "in", uit: "uit", soorten: { spine: "rug", head: "kop", tail: "staart", angled: "schuin", bridge: "brug" }, binnen: "binnen" },
 };
 
-/** WD5: "1 in bij 4 (rug, kop)": nummer, in of uit, gat, daarna de omslagen. Eén item per stap, in de volgorde van de reeks. */
+/** KV1 (plan 0.7.3, BK4): "in 4 (rug, kop)": in of uit, gat, daarna de omslagen. Geen stapnummer, geen "bij"/"at". Eén item per stap, in de volgorde van de reeks. */
 export function korteVorm(steps: Step[], lang: Taal = "en"): string[] {
   const K = KORT[lang];
-  return steps.map((st, i) => {
+  return steps.map((st) => {
     const extra = [...st.wrap_data.map((w) => K.soorten[w.kind] ?? w.kind)];
     if (st.edge) extra.push(K.soorten[st.edge]!);
     if (st.half) extra.push(K.binnen);
-    const kop = `${i + 1} ${st.verb === "enter" ? K.in : K.uit} ${K.bij} ${st.hole}`;
+    const kop = `${st.verb === "enter" ? K.in : K.uit} ${st.hole}`;
     return extra.length ? `${kop} (${extra.join(", ")})` : kop;
   });
 }

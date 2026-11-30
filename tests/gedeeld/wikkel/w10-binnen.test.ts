@@ -15,13 +15,25 @@ const laad = (n: string) => {
   return expand(r.patroon as Patroon, 99);
 };
 const stappen = (n: string, lang: "nl" | "en" = "nl") => korteVorm(write(laad(n)), lang);
-const lang = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1} ${i % 2 ? "uit" : "in"} bij ${(i % 40) + 1}`);
+const lang = (n: number) => Array.from({ length: n }, (_, i) => `${i % 2 ? "uit" : "in"} ${(i % 40) + 1}`);
 
-describe("WD5: korte vorm uit de kern (reeks.ts)", () => {
-  it("yotsume-99 in het Nederlands: nummer, korte zin, omslagen tussen haakjes", () => {
-    expect(stappen("yotsume-99")).toEqual(["1 in bij 1 (rug, kop)", "2 uit bij 2", "3 in bij 3", "4 uit bij 4 (rug, staart)", "5 in bij 3 (rug)", "6 uit bij 2 (rug)"]);
+describe("KV1, KV3, BT-1: korte vorm uit de kern (reeks.ts)", () => {
+  it("yotsume-99 in het Nederlands: in/uit, gat, omslagen tussen haakjes, geen stapnummer", () => {
+    expect(stappen("yotsume-99")).toEqual(["in 1 (rug, kop)", "uit 2", "in 3", "uit 4 (rug, staart)", "in 3 (rug)", "uit 2 (rug)"]);
   });
-  it("Engels", () => expect(stappen("yotsume-99", "en")[0]).toBe("1 in at 1 (spine, head)"));
+  it("Engels", () => expect(stappen("yotsume-99", "en")[0]).toBe("in 1 (spine, head)"));
+  it("Engels gebruikt 'out'", () => expect(stappen("yotsume-99", "en")[1]).toBe("out 2"));
+  it("kikko-99: 22 items, geen item begint met een cijfer, geen ' bij ' of ' at '", () => {
+    for (const taal of ["nl", "en"] as const) {
+      const s = stappen("kikko-99", taal);
+      expect(s).toHaveLength(22);
+      for (const it of s) {
+        expect(it).not.toMatch(/^\d/);
+        expect(it).not.toContain(" bij ");
+        expect(it).not.toContain(" at ");
+      }
+    }
+  });
   it("één item per stap van de reeks", () => {
     for (const n of ["yotsume-99", "asanoha-99", "kikko-99", "koki-99"]) expect(stappen(n)).toHaveLength(write(laad(n)).length);
   });
@@ -126,7 +138,7 @@ describe("WT-21: tekstvak", () => {
 describe("WT-22: passend maken", () => {
   it("yotsume-99 → 6,5 pt", () => expect(binnenIndeling(f, true, "Naaivolgorde", stappen("yotsume-99")).pt).toBe(6.5));
   it("veel stappen → kleiner, in stappen van 0,25, niet onder 5 pt", () => {
-    const gevonden = [20, 40, 80, 120, 160, 200, 260, 320].map((n) => binnenIndeling(f, true, "N", lang(n)));
+    const gevonden = [20, 80, 160, 260, 400, 600, 800, 1000, 1200, 1600].map((n) => binnenIndeling(f, true, "N", lang(n)));
     const klein = gevonden.find((b) => b.pt < 6.5 && b.past);
     expect(klein).toBeTruthy();
     expect((6.5 - klein!.pt) / 0.25).toBeCloseTo(Math.round((6.5 - klein!.pt) / 0.25), 9);
