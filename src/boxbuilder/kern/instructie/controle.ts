@@ -463,12 +463,22 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
   for (const s of r.linnenScharnieren ?? []) {
     const [ida, idb] = s.stroken.map((x) => x.id) as [string, string];
     const [pa, pb] = s.platen;
-    // het laatste beeld met beide helften en beide platen
+    // (de strook wordt gelegd: beide helften zijn het actiedeel; in de sluiting beweegt alleen één helft mee met P3)
+    const beideActie = (b: Beeld) => [ida, idb].every((id) => b.delen.some((d) => d.blok.id === id && d.rol === "actie"));
+    // SN5: het laatste beeld van de stap waarin de strook gelegd wordt (de helften zijn daar het actiedeel), met beide
+    // helften en beide platen; anders het laatste beeld met de strook
     let laatst: Beeld | undefined;
-    for (const b of alleBeelden(m)) {
-      const ids = new Set(b.delen.map((d) => d.blok.id));
-      if (ids.has(ida) && ids.has(idb) && ids.has(pa) && ids.has(pb)) laatst = b;
+    for (const s of m.stappen) {
+      if (!s.beelden.some((b) => beideActie(b))) continue;
+      for (const b of s.beelden) {
+        const ids = new Set(b.delen.map((d) => d.blok.id));
+        if (ids.has(ida) && ids.has(idb) && ids.has(pa) && ids.has(pb)) laatst = b;
+      }
     }
+    // SN5 gaat over een strook die de lezer legt; een strook die nooit het actiedeel is (het linnen in één stuk van
+    // een chitsu: alleen 3D, CH2), telt niet
+    const gelegd = alleBeelden(m).some((b) => beideActie(b));
+    if (!gelegd) continue;
     if (!laatst) {
       uit.push(`scharnier ${s.id}: strook in geen beeld`);
       continue;

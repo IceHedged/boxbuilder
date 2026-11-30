@@ -554,6 +554,12 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   // in de loep alleen de maten van het detail (binnen de loep)
   const binnenL = (x: BeeldMaat) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05);
   const maten = b.maten.filter(binnenL).map((x) => maatSvg(x, Pw, c, t));
+  // SU1: richtlijnen (sneden) ook in de loep
+  for (const r of b.richtlijnen) {
+    const a0 = Pw(r.van);
+    const c0 = Pw(r.naar);
+    maten.unshift(`<path d="M${n3(a0.x)} ${n3(a0.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${t.actie}" stroke-width="0.5" stroke-dasharray="1.2 0.8" fill="none" data-richtlijn="1"/>`);
+  }
   const klein = l.straal * (b.schaal ?? 1);
   const d = { x: c.x - doel.x, y: c.y - doel.y };
   const dl = Math.hypot(d.x, d.y) || 1;

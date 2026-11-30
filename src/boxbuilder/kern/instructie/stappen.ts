@@ -14,7 +14,7 @@ import { skeletBouwen } from "./bouwen";
 import { pasCameraToe } from "./camera";
 import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { kiesKleuren } from "./kleur";
-import { kartonSnijden, klaar, opPlaats, scharnierStap } from "./overig";
+import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { Beelden, delenVan, zin, type Recept, type ReceptContext } from "./recept";
 import { samenvoegen } from "./samenvoegen";
 import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
@@ -25,8 +25,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   bouw: skeletBouwen,
   bekleed: bekleden,
   scharnieren: scharnierStap,
-  sluiting: opPlaats,
-  lusje: opPlaats,
+  sluiting: sluitingStap,
+  lusje: lusjeStap,
   samenvoegen,
   klaar,
 };
@@ -90,7 +90,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
     const volgende = stappen[stappen.indexOf(stap) + 1];
     const laatste = beelden.at(-1);
-    if (stap.aanzicht.omgedraaid && laatste && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
+    if (stap.aanzicht.omgedraaid && laatste && beelden[0]?.soort === "omdraaien" && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
       const gedraaid = omdraaien(laatste.delen.map((y) => y.blok));
       const terug = laatste.delen.map((x, i) => ({ ...x, rol: "actie" as const, geest: false, blok: gedraaid[i]! }));
       const ys = terug.map((x) => x.blok);
