@@ -1,0 +1,212 @@
+// H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
+// (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
+// Geen DOM.
+import type { Blok3D, Vec3 } from "../ruimte";
+import type { Kijk } from "../zicht";
+
+/** H25.5, 6.1: de soorten handeling. */
+export type HandelingSoort =
+  | "plaatsen" // van boven neerzetten op een contactvlak
+  | "schuiven" // horizontaal in een vak of tegen een aanslag
+  | "dichtklappen" // om een scharnieras
+  | "omdraaien" // het werkstuk 180° om een horizontale as
+  | "lijmen" // lijm op een vlak (arcering)
+  | "vouwen" // papier of linnen om een vouwlijn
+  | "aandrukken" // wrijven, vouwbeen
+  | "snijden"
+  | "controleren"; // haaks, passen, meet na
+
+export const HANDELINGEN: readonly HandelingSoort[] = ["plaatsen", "schuiven", "dichtklappen", "omdraaien", "lijmen", "vouwen", "aandrukken", "snijden", "controleren"];
+
+/** Een tekst uit i18n (zoals `Tekst` van kern/handleiding.ts). */
+export interface Tekst {
+  sleutel: string;
+  /** Plaatshouders die zelf een sleutel zijn. */
+  sleutels?: Record<string, string>;
+  /** Vaste waarden (getallen al als tekst of als getal). */
+  waarden?: Record<string, string | number>;
+}
+
+/** H25.4, WS1: het materiaal van een zijvlak. */
+export type Materiaal = { soort: "karton" } | { soort: "papier" | "linnen"; rol: string; kleur: string; vlak: string; stap: number };
+
+/** H25.2: de rol van een deel in een beeld. Kanaal "contour" = actie (BT, N39); geest = doorzichtig (N41, BT5). */
+export type DeelRol = "actie" | "gastheer" | "rest";
+
+export interface BeeldDeel {
+  /** Het blok in de stand van dit beeld (wereld, na draaien en omdraaien). */
+  blok: Blok3D;
+  rol: DeelRol;
+  /** KH5: doorzichtig getekend. Het actiedeel en het doelvlak zijn nooit een geest. */
+  geest?: boolean;
+  /** WS1: per zijvlak (index uit vlakkenVan) het materiaal, alleen als het geen karton is. */
+  bekleed?: { index: number; materiaal: Materiaal }[];
+  /** De code op het deel (alleen kartondelen). */
+  code?: string;
+}
+
+/** Papier of linnen als dun vel (veelhoek in 3D). */
+export interface BeeldPapier {
+  id: string;
+  punten: Vec3[];
+  materiaal: Exclude<Materiaal, { soort: "karton" }>;
+  /** N39: dit vel is het actiedeel. */
+  actie?: boolean;
+  geest?: boolean;
+  /** N40: lijm op de kant naar de kijker (arcering). */
+  lijm?: boolean;
+  /** Normaal aan de lijmkant (de kant die op het karton komt). */
+  lijmkant?: Vec3;
+  /** BR1, BR4: de rol van het paneel ("bodem", "langeWand" …), als naam in het beeld. */
+  rol?: string;
+  /** Een dekking voor stroken die elkaar overlappen (SN4: 0,7). */
+  dekking?: number;
+}
+
+/** BT6: soorten pijlen. */
+export type PijlSoort = "recht" | "boog" | "zigzag" | "draai";
+
+export interface BeeldPijl {
+  soort: PijlSoort;
+  van: Vec3;
+  naar: Vec3;
+  /** Boog: een punt halverwege (de pijl gaat door dit punt). */
+  via?: Vec3;
+  /** Draai: "180°". */
+  tekst?: string;
+}
+
+/** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */
+export interface Richtlijn {
+  van: Vec3;
+  naar: Vec3;
+}
+
+/** BT8, HM8: een maat die de lezer voor deze handeling nodig heeft. */
+export interface BeeldMaat {
+  van: Vec3;
+  naar: Vec3;
+  /** De waarde uit de geometrie (mm). */
+  waarde: number;
+  /** De naam van de maat (template): "uk", "j", "spleet" … */
+  naam: string;
+  /** HM8: een aanslag (maat 0): "tegen de rug". Een i18n-sleutel. */
+  tegen?: string;
+  /** SH3: de belangrijkste maat van het beeld. */
+  hoofd?: boolean;
+  /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
+  opzij?: Vec3;
+}
+
+/** H25.2.3: de vaste set symbolen. */
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal";
+export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
+
+export interface BeeldSymbool {
+  soort: SymboolSoort;
+  /** Drogen: "10 min" / "24 u"; herhaal: "× 3". */
+  tekst?: string;
+}
+
+/** SH3: een loep op een klein detail. */
+export interface Loep {
+  /** Het detail (wereld). */
+  midden: Vec3;
+  /** Straal van het detail in de wereld (mm). */
+  straal: number;
+  vergroting: 2 | 3 | 4;
+}
+
+/** HM2, HM5: een beweging van het actiedeel van begin naar eind. */
+export interface Beweging {
+  actie: string[];
+  /** Eenheidsvector van begin naar eind. */
+  richting: Vec3;
+  afstand: number;
+  /** Midden van het actiedeel aan het begin en aan het eind. */
+  begin: Vec3;
+  eind: Vec3;
+}
+
+/** H25.1: één tekening in een kader, met een letter en één zin. */
+export interface Beeld {
+  /** "7a". */
+  id: string;
+  letter: string;
+  soort: HandelingSoort;
+  /** KH1: altijd een camera van boven. (Het type laat de oude kijkhoeken toe, zodat BC1 ze kan vinden.) */
+  camera: Kijk;
+  /** KH2: het werkstuk ligt omgedraaid op de tafel (de oriëntatiekubus toont "B" onder). */
+  omgedraaid?: boolean;
+  /** SH1, SH2: de schaalgroep (onderdeel of samenvoeging). */
+  groep: string;
+  /** SH1: mm op papier per mm in de wereld (camera.ts). */
+  schaal?: number;
+  delen: BeeldDeel[];
+  papier: BeeldPapier[];
+  /** N40: zijvlakken van karton met lijm (arcering). */
+  lijm: { blok: string; index: number }[];
+  /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
+  doel?: { blok: string; index: number }[];
+  pijlen: BeeldPijl[];
+  richtlijnen: Richtlijn[];
+  maten: BeeldMaat[];
+  symbolen: BeeldSymbool[];
+  loep?: Loep;
+  beweging?: Beweging;
+  /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
+  vak?: { punten: Vec3[]; nummer?: string };
+  /** KH4: dit beeld is dezelfde handeling van achter gezien. */
+  vanAchter?: boolean;
+  /** BT9: een fout-beeld (✗) naast het goede beeld. */
+  fout?: boolean;
+  /** TS1, TS2: de zin, uit de handeling. */
+  zin: Tekst;
+  /** Woorden die de zin noemt (codes en rolnamen van de actiedelen), voor TS3. */
+  noemt?: string[];
+  /** Alleen bij de omzetting van 0.7.1: de tekenvolgorde (blok-ids en papier-ids van achter naar voor). */
+  volgorde?: string[];
+}
+
+/** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
+export interface Nodig {
+  karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean }[];
+  hulp: Tekst[];
+  drogen?: Tekst;
+}
+
+export interface StapBeelden {
+  nummer: number;
+  /** Het id van de stap (kern/handleiding.ts). */
+  id: string;
+  kop: Tekst;
+  /** LY1: "Onderdeel: <naam>". */
+  onderdeel?: Tekst;
+  herhaling?: number;
+  nodig: Nodig;
+  beelden: Beeld[];
+}
+
+/** H25.1: het beeldmodel van een kaart. */
+export interface Beeldmodel {
+  kaart: string;
+  template: string;
+  /** BT1, BT2: één actiekleur en één lijmkleur per PDF. */
+  actiekleur: string;
+  lijmkleur: string;
+  /** BT3: papierkleuren met een stippelpatroon (te dicht bij karton). */
+  patroon: string[];
+  stappen: StapBeelden[];
+}
+
+/** De letter van beeld i (0 → a, 25 → z, 26 → aa). */
+export function letterVan(i: number): string {
+  return i < 26 ? String.fromCharCode(97 + i) : letterVan(Math.floor(i / 26) - 1) + String.fromCharCode(97 + (i % 26));
+}
+
+/** Een leeg beeld met de vaste velden; de recepten vullen het aan. */
+export function nieuwBeeld(stap: number, i: number, x: Partial<Beeld> & Pick<Beeld, "soort" | "camera" | "groep" | "zin">): Beeld {
+  const letter = letterVan(i);
+  return { id: `${stap}${letter}`, letter, delen: [], papier: [], lijm: [], pijlen: [], richtlijnen: [], maten: [], symbolen: [], ...x };
+}

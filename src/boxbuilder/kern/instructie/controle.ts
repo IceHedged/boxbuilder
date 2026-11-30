@@ -1,0 +1,520 @@
+// H25.10 (plan 0.8, BC1–BC15, N45): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
+// Elke controle geeft een lijst fouten (tekst); leeg = goed. De export stopt bij een fout (N45). Geen DOM.
+import { VOUWSOORT } from "../bekleding/vouwreeks";
+import type { Bekledingsvlak } from "../bekleding/vlakken";
+import type { HStap } from "../handleiding";
+import { onderdelenVan, type Onderdeel, type Samenvoeging } from "../onderdelen";
+import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
+import type { TemplateResultaat } from "../templates";
+import { projecteer, vlakkenVan } from "../zicht";
+import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
+import { deltaE, KLEUR } from "./kleur";
+import { dot, inCamera, orakel, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import type { Staat } from "./werkstuk";
+
+export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
+export const BC: readonly BcCode[] = ["BC1", "BC2", "BC3", "BC4", "BC5", "BC6", "BC7", "BC8", "BC9", "BC10", "BC11", "BC12", "BC13", "BC14", "BC15"];
+
+export interface ControleContext {
+  r: TemplateResultaat;
+  stappen: HStap[];
+  /** WS1: staat[k] = na stap k. */
+  staat: Staat[];
+  vlakken: Bekledingsvlak[];
+  /** TS: de tekst van een zin of kop (i18n). */
+  tekst: (t: Tekst) => string;
+  /** BR3, BC14: de vlaktypen met een recept. */
+  recepten: ReadonlySet<string>;
+  /** TS4: alle sleutels uit nl.json. */
+  sleutels?: ReadonlySet<string>;
+  /** De papierkleuren van het palet (BC13). */
+  papierKleuren: string[];
+}
+
+const fmt = (b: Beeld) => `beeld ${b.id}`;
+const isStrook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen" || b.groep === "linnenstrook";
+
+// ------------------------------------------------------------------ BC1
+
+/** BC1, KH1: elk beeld van boven. */
+export function bc1(m: Beeldmodel): string[] {
+  return alleBeelden(m).filter((b) => !b.camera.startsWith("boven")).map((b) => `${fmt(b)}: camera ${b.camera}`);
+}
+
+// ------------------------------------------------------------------ BC2
+
+/** De veelhoeken van het actiedeel en het doelvlak van een beeld. */
+function doelVan(b: Beeld): (v: Veelhoek) => boolean {
+  const doel = new Set((b.doel ?? []).map((d) => `${d.blok}#${d.index}`));
+  return (v) => v.actie === true || doel.has(v.id);
+}
+
+/** BC2, KH4: het actiedeel en het doelvlak zijn ≥ 60 % zichtbaar (met geest), of een tweede beeld haalt 60 %. */
+export function bc2(m: Beeldmodel, grens = 0.6): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const zicht = s.beelden.map((b) => (heeftDoel(b) ? zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) : 1));
+    s.beelden.forEach((b, i) => {
+      if (zicht[i]! >= grens) return;
+      // KH4: een beeld "van achter" met dezelfde handeling (het volgende beeld)
+      const ander = s.beelden.findIndex((x, j) => j !== i && x.vanAchter && x.soort === b.soort && zicht[j]! >= grens);
+      if (ander < 0) uit.push(`${fmt(b)}: ${Math.round(zicht[i]! * 100)} % zichtbaar`);
+    });
+  }
+  return uit;
+}
+
+function heeftDoel(b: Beeld): boolean {
+  return b.delen.some((d) => d.rol === "actie") || b.papier.some((p) => p.actie) || (b.doel?.length ?? 0) > 0;
+}
+
+// ------------------------------------------------------------------ BC3
+
+/** Een convex lichaam als vlakken (normaal, waarde). */
+function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
+  return vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
+}
+
+/** De doos om een blok (wereld). */
+function doos(b: Blok3D): { min: Vec3; max: Vec3 } {
+  const h = hoekenVan(b);
+  return { min: [0, 1, 2].map((i) => Math.min(...h.map((p) => p[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...h.map((p) => p[i]!))) as Vec3 };
+}
+
+/** BC3: het volume (mm³) dat twee blokken delen; recht: exact, gedraaid of prisma: met een raster van 8³ punten. */
+export function overlapVolume(a: Blok3D, b: Blok3D): number {
+  const da = doos(a);
+  const db = doos(b);
+  const lo = [0, 1, 2].map((i) => Math.max(da.min[i]!, db.min[i]!));
+  const hi = [0, 1, 2].map((i) => Math.min(da.max[i]!, db.max[i]!));
+  const d = [0, 1, 2].map((i) => hi[i]! - lo[i]!);
+  if (d.some((x) => x <= 1e-9)) return 0;
+  const vol = d[0]! * d[1]! * d[2]!;
+  const recht = (x: Blok3D) => !x.vorm && !x.prisma;
+  if (recht(a) && recht(b)) return vol;
+  const la = lichaam(a);
+  const lb = lichaam(b);
+  const n = 8;
+  let in_ = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+    const p: Vec3 = [lo[0]! + ((i + 0.5) / n) * d[0]!, lo[1]! + ((j + 0.5) / n) * d[1]!, lo[2]! + ((k + 0.5) / n) * d[2]!];
+    if (la.every((v) => dot(v.n, p) <= v.c + 1e-9) && lb.every((v) => dot(v.n, p) <= v.c + 1e-9)) in_++;
+  }
+  return (vol * in_) / n ** 3;
+}
+
+/** De diepte van een punt in een blok (> 0 = binnen). */
+function diepteIn(p: Vec3, l: { n: Vec3; c: number }[]): number {
+  return -Math.max(...l.map((v) => dot(v.n, p) - v.c));
+}
+
+/** BC3, BR5: geen overlap van vaste delen (< 0,01 mm³); papier niet meer dan 0,05 mm in karton. */
+export function bc3(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok)).map((d) => d.blok);
+    const dozen = karton.map(doos);
+    for (let i = 0; i < karton.length; i++) {
+      for (let j = i + 1; j < karton.length; j++) {
+        if ([0, 1, 2].some((k) => dozen[i]!.max[k]! <= dozen[j]!.min[k]! + 1e-9 || dozen[j]!.max[k]! <= dozen[i]!.min[k]! + 1e-9)) continue;
+        const v = overlapVolume(karton[i]!, karton[j]!);
+        if (v >= 0.01) uit.push(`${fmt(b)}: ${karton[i]!.id} en ${karton[j]!.id} overlappen ${Math.round(v)} mm³`);
+      }
+    }
+    const lichamen = karton.map((k) => ({ k, l: lichaam(k), d: doos(k) }));
+    for (const p of b.papier) {
+      if (p.punten.length < 3) continue;
+      const c = midden(p.punten);
+      const proef = [...p.punten.map((q) => [q[0] + (c[0] - q[0]) * 0.02, q[1] + (c[1] - q[1]) * 0.02, q[2] + (c[2] - q[2]) * 0.02] as Vec3), c];
+      let erger: string | undefined;
+      for (const { k, l, d } of lichamen) {
+        for (const q of proef) {
+          if ([0, 1, 2].some((i) => q[i]! < d.min[i]! || q[i]! > d.max[i]!)) continue;
+          if (diepteIn(q, l) > 0.05) {
+            erger = k.id;
+            break;
+          }
+        }
+        if (erger) break;
+      }
+      if (erger) uit.push(`${fmt(b)}: papier ${p.id} in karton ${erger}`);
+    }
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC4, BC5
+
+/** BC4, HM2: eind − begin = richting × afstand; het actiedeel botst nergens in zijn baan. */
+export function bc4(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const w = b.beweging;
+    if (!w) continue;
+    const d: Vec3 = [w.eind[0] - w.begin[0], w.eind[1] - w.begin[1], w.eind[2] - w.begin[2]];
+    const fout = Math.hypot(d[0] - w.richting[0] * w.afstand, d[1] - w.richting[1] * w.afstand, d[2] - w.richting[2] * w.afstand);
+    if (fout > 0.05) uit.push(`${fmt(b)}: beweging klopt niet (${fout.toFixed(2)} mm)`);
+    if (botsingInBaan(b)) uit.push(`${fmt(b)}: geen vrije baan (${botsingInBaan(b)})`);
+  }
+  return uit;
+}
+
+/** HM2: veeg het actiedeel van zijn plaats in het beeld (begin) naar het eind; de eerste botsing, of undefined. */
+export function botsingInBaan(b: Beeld): string | undefined {
+  const w = b.beweging;
+  if (!w) return undefined;
+  const ids = new Set(w.actie);
+  const actie = b.delen.filter((d) => ids.has(d.blok.id) && d.blok.materiaal === "karton" && !isStrook(d.blok)).map((d) => d.blok);
+  const rest = b.delen.filter((d) => !ids.has(d.blok.id) && d.blok.materiaal === "karton" && !isStrook(d.blok)).map((d) => d.blok);
+  if (actie.length === 0) return undefined;
+  // de plaats van het actiedeel in het beeld: begin of eind (een beeld "op zijn plaats" toont het eind)
+  const h = omhulling(actie);
+  const c: Vec3 = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as Vec3;
+  const afBegin = Math.hypot(c[0] - w.begin[0], c[1] - w.begin[1], c[2] - w.begin[2]);
+  const start = afBegin < 0.5 ? 0 : -w.afstand;
+  const n = Math.max(2, Math.ceil(w.afstand));
+  for (let i = 0; i <= n; i++) {
+    const f = start + (w.afstand * i) / n;
+    const t = schuifMat([w.richting[0] * f, w.richting[1] * f, w.richting[2] * f]);
+    for (const a of actie) {
+      const at = transformeer(a, t);
+      for (const r of rest) if (overlapVolume(at, r) >= 0.01) return `${a.id} raakt ${r.id}`;
+    }
+  }
+  return undefined;
+}
+
+/** BC5: elke rechte pijl van een beweging loopt van begin naar eind (hoek < 5°). */
+export function bc5(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const w = b.beweging;
+    if (!w) continue;
+    for (const p of b.pijlen.filter((x) => x.soort === "recht")) {
+      const d: Vec3 = [p.naar[0] - p.van[0], p.naar[1] - p.van[1], p.naar[2] - p.van[2]];
+      const l = Math.hypot(...d);
+      if (l < 1e-6) continue;
+      const cos = dot(d, w.richting) / l;
+      const hoek = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+      if (hoek >= 5) uit.push(`${fmt(b)}: pijl ${Math.round(hoek)}° naast de beweging`);
+    }
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC6, BC7
+
+/** BC6, SH1, SH2: één schaal per onderdeel en per samenvoeging. */
+export function bc6(m: Beeldmodel): string[] {
+  const per = new Map<string, Set<number>>();
+  for (const b of alleBeelden(m)) {
+    if (b.schaal === undefined || b.fout) continue;
+    const set = per.get(b.groep) ?? new Set<number>();
+    set.add(Math.round(b.schaal * 1e4) / 1e4);
+    per.set(b.groep, set);
+  }
+  return [...per].filter(([, s]) => s.size > 1).map(([g, s]) => `groep ${g}: ${s.size} schalen (${[...s].map((x) => x.toFixed(3)).join(", ")})`);
+}
+
+/** De korte zijde (mm op papier) van het actiedeel in een beeld, of undefined zonder actiedeel. */
+export function korteZijdeActie(b: Beeld): number | undefined {
+  const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
+  if (vh.length === 0 || b.schaal === undefined) return undefined;
+  const pts = vh.flatMap((v) => v.punten.map(projecteer));
+  const w = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
+  const h = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
+  return Math.min(w, h) * b.schaal;
+}
+
+/** BC7, SH3: het actiedeel of de belangrijkste maat ≥ 8 mm op papier, anders een loep. */
+export function bc7(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.loep || b.schaal === undefined) continue;
+    const k = korteZijdeActie(b);
+    if (k !== undefined && k < 8) uit.push(`${fmt(b)}: actiedeel ${k.toFixed(1)} mm op papier zonder loep`);
+    const hoofd = b.maten.find((x) => x.hoofd);
+    if (hoofd && hoofd.waarde > 0 && hoofd.waarde * b.schaal < 8) uit.push(`${fmt(b)}: maat ${hoofd.naam} ${(hoofd.waarde * b.schaal).toFixed(1)} mm op papier zonder loep`);
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC8
+
+/** BC8, TV3: de tekenvolgorde van het beeld tegen het orakel (z-buffer), ≥ 99,5 %. */
+export function bc8(m: Beeldmodel, volgorde: (b: Beeld) => string[], grens = 0.995, punten = 2000): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const vh = veelhoekenVan(b);
+    if (vh.length === 0) continue;
+    const o = orakel(vh, volgorde(b), b.camera, { punten, ...(b.schaal ? { schaal: b.schaal } : {}) });
+    if (o.deel < grens) uit.push(`${fmt(b)}: volgorde ${(o.deel * 100).toFixed(1)} % gelijk aan het orakel`);
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC9, BC10
+
+/** BC9, WS5: een zijvlak dat vóór deze stap bekleed is, heeft in elk beeld de kleur van zijn papier. */
+export function bc9(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const voor = ctx.staat[s.nummer - 1];
+    if (!voor) continue;
+    for (const b of s.beelden) {
+      if (b.fout) continue;
+      let mis = 0;
+      for (const d of b.delen) {
+        const eigen = new Map((d.bekleed ?? []).map((x) => [x.index, x.materiaal]));
+        for (const v of vlakkenVan(d.blok)) {
+          const want = voor.materiaal.get(`${d.blok.id}#${v.index}`);
+          if (!want) continue;
+          const heeft = eigen.get(v.index);
+          if (!heeft || heeft.soort === "karton" || heeft.rol !== want.rol) mis++;
+        }
+      }
+      if (mis) uit.push(`${fmt(b)}: ${mis} beklede zijvlakken zonder hun papier`);
+    }
+  }
+  return uit;
+}
+
+/**
+ * BC10: elk blok van het werkstuk staat in het beeld (vol of geest). Het werkstuk van een stap: bij een onderdeel
+ * het (eerste exemplaar van het) onderdeel; bij een samenvoeging alles wat na deze stap samen is (bij een inzet: de
+ * gastheer en de inzet). Alleen blokken die na de stap bestaan.
+ */
+export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" | "staat" | "vlakken">): string[] {
+  const uit: string[] = [];
+  const { onderdelen, samenvoegingen } = onderdelenVan(ctx.r, ctx.vlakken);
+  const verwacht = werkstukPerStap(ctx.stappen, onderdelen, samenvoegingen, ctx.staat);
+  for (const s of m.stappen) {
+    const want = verwacht.get(s.nummer);
+    if (!want) continue;
+    for (const b of s.beelden) {
+      if (b.fout || b.soort === "snijden") continue;
+      const heeft = new Set(b.delen.map((d) => d.blok.id));
+      const mist = [...want].filter((id) => !heeft.has(id));
+      if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
+    }
+  }
+  return uit;
+}
+
+/** BC10: per stap de blok-ids van het werkstuk. */
+export function werkstukPerStap(stappen: HStap[], onderdelen: Onderdeel[], samen: Samenvoeging[], staat: Staat[]): Map<number, Set<string>> {
+  const uit = new Map<number, Set<string>>();
+  const perId = new Map(onderdelen.map((o) => [o.id, o]));
+  const groep = new Map<string, Set<string>>(onderdelen.map((o) => [o.id, new Set([o.id])]));
+  const eerste = (o: Onderdeel) => new Set(o.exemplaren[0] ?? o.blokken);
+  for (const s of stappen) {
+    const na = staat[s.nummer]?.blokken ?? new Set<string>();
+    if (s.soort === "karton" || s.soort === "klaar") continue;
+    let ids: string[] = [];
+    if (s.onderdeel) {
+      const o = perId.get(s.onderdeel);
+      if (o) ids = [...eerste(o)];
+    } else if (s.samenvoeging) {
+      const sv = samen.find((x) => x.id === s.samenvoeging);
+      if (!sv) continue;
+      const inzet = sv.eerst && perId.get(sv.delen.at(-1)!)?.gastheer;
+      if (inzet) {
+        const gast = perId.get(sv.delen[0]!)!;
+        const nieuw = perId.get(sv.delen.at(-1)!)!;
+        ids = [...(gast.exemplaren[nieuw.gastheer!.exemplaren[0] ?? 0] ?? gast.blokken), ...eerste(nieuw)];
+      } else {
+        const alle = new Set<string>();
+        for (const d of sv.delen) for (const x of groep.get(d) ?? [d]) alle.add(x);
+        for (const x of alle) groep.set(x, alle);
+        ids = [...alle].flatMap((d) => perId.get(d)?.blokken ?? []);
+      }
+    }
+    uit.set(s.nummer, new Set(ids.filter((id) => na.has(id))));
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC11, BC12
+
+/** De handtekening van de staat van een beeld (delen, stand, papier). */
+function handtekening(b: Beeld): string {
+  const r = (n: number) => Math.round(n * 10) / 10;
+  const delen = b.delen.map((d) => `${d.blok.id}:${d.rol}:${d.geest ? 1 : 0}:${hoekenVan(d.blok).map((p) => p.map(r).join(",")).join(";")}:${(d.bekleed ?? []).length}`).sort();
+  const papier = b.papier.map((p) => `${p.id}:${p.punten.map((q) => q.map(r).join(",")).join(";")}:${p.lijm ? 1 : 0}`).sort();
+  return [...delen, "|", ...papier, "|", b.lijm.length, b.soort, b.omgedraaid ? 1 : 0].join("/");
+}
+
+/** BC11, BR7: geen twee opeenvolgende beelden met dezelfde staat, geen dubbele zin in een stap. */
+export function bc11(m: Beeldmodel, tekst: (t: Tekst) => string): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const goed = s.beelden.filter((b) => !b.fout && !b.vanAchter);
+    for (let i = 1; i < goed.length; i++) if (handtekening(goed[i]!) === handtekening(goed[i - 1]!)) uit.push(`${fmt(goed[i]!)}: gelijk aan ${goed[i - 1]!.id}`);
+    const zinnen = new Map<string, string>();
+    for (const b of goed) {
+      const z = tekst(b.zin);
+      if (zinnen.has(z)) uit.push(`${fmt(b)}: zin "${z}" ook in ${zinnen.get(z)}`);
+      else zinnen.set(z, b.id);
+    }
+  }
+  return uit;
+}
+
+/** TS4: interne namen in een tekst. */
+export function interneNamen(t: string, sleutels?: ReadonlySet<string>): string[] {
+  const uit: string[] = [];
+  for (const re of [/\b(onderdeel|vlak|laag|samen|tstap|huitleg|hkop)\.[\w.]+/g, /\b[a-z]+[A-Z]\w*\.(buiten|binnen)\b/g, /\bbak\d+\b/g]) for (const x of t.match(re) ?? []) uit.push(x);
+  if (sleutels) for (const w of t.split(/[\s,;:()"]+/)) if (w.includes(".") && sleutels.has(w.replace(/[.]$/, ""))) uit.push(w);
+  return [...new Set(uit)];
+}
+
+/** BC12, TS3, TS4: de zin noemt elk actiedeel en elke maat; geen interne naam in zin of kop. */
+export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleutels" | "r">): string[] {
+  const uit: string[] = [];
+  const codes = new Set(ctx.r.karton.map((d) => d.code));
+  for (const s of m.stappen) {
+    const kop = ctx.tekst(s.kop);
+    for (const x of interneNamen(kop, ctx.sleutels)) uit.push(`stap ${s.nummer}: interne naam "${x}" in de kop`);
+    const nodig = [...s.nodig.karton.map((k) => `${k.code} ${k.maat}`), ...s.nodig.papier.flatMap((p) => p.codes)].join(" ");
+    for (const b of s.beelden) {
+      const z = ctx.tekst(b.zin);
+      for (const x of interneNamen(z, ctx.sleutels)) uit.push(`${fmt(b)}: interne naam "${x}"`);
+      const noemt = (w: string) => z.includes(w) || (b.noemt ?? []).some((n) => z.includes(n));
+      const actie = [...new Set(b.delen.filter((d) => d.rol === "actie" && codes.has(d.blok.code)).map((d) => d.blok.code))];
+      const mist = actie.filter((c) => !noemt(c));
+      if (actie.length && mist.length === actie.length && !(b.noemt ?? []).some((n) => z.includes(n))) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
+      for (const maat of b.maten) {
+        if (maat.tegen) continue;
+        const g = String(Math.round(maat.waarde * 10) / 10).replace(".", ",");
+        if (!z.includes(g) && !nodig.includes(g) && !z.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
+      }
+    }
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ BC13, BC14, BC15
+
+/** BC13, BT1–BT3: papier en karton ΔE ≥ 12 of een patroon; actie- en lijmkleur ΔE ≥ 25 van elk papier. */
+export function bc13(m: Beeldmodel, papierKleuren: string[]): string[] {
+  const uit: string[] = [];
+  const patroon = new Set(m.patroon.map((p) => p.toLowerCase()));
+  for (const p of [...new Set(papierKleuren.map((x) => x.toLowerCase()))]) {
+    const dk = deltaE(p, KLEUR.karton);
+    if (dk < 12 && !patroon.has(p)) uit.push(`papier ${p}: ΔE ${dk.toFixed(1)} van karton zonder patroon`);
+    const da = deltaE(p, m.actiekleur);
+    if (da < 25) uit.push(`papier ${p}: ΔE ${da.toFixed(1)} van de actiekleur`);
+    const dl = deltaE(p, m.lijmkleur);
+    if (dl < 25) uit.push(`papier ${p}: ΔE ${dl.toFixed(1)} van de lijmkleur`);
+  }
+  return uit;
+}
+
+/** VR (0.7.1): de teksten van een opvulfase (geen handeling). */
+export const OPVUL = new Set(["vouw.velLos", "vouw.velBoven", "vouw.velGeplaatst", "vouw.overige"]);
+
+/** BC14, BR3: elk vlaktype heeft een recept; geen opvulbeeld. */
+export function bc14(m: Beeldmodel, recepten: ReadonlySet<string>): string[] {
+  const uit = Object.keys(VOUWSOORT)
+    .filter((t) => !recepten.has(t))
+    .map((t) => `vlaktype ${t} zonder recept`);
+  for (const b of alleBeelden(m)) if (OPVUL.has(b.zin.sleutel)) uit.push(`${fmt(b)}: opvulbeeld (${b.zin.sleutel})`);
+  return uit;
+}
+
+/** De hoeken van een blok die het dichtst bij een ander blok liggen (± 0,6 mm), gemiddeld. */
+function nabij(a: Blok3D, b: Blok3D): { m: Vec3; d: number } {
+  const ha = hoekenVan(a);
+  const hb = hoekenVan(b);
+  const afst = ha.map((p) => Math.min(...hb.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))));
+  const min = Math.min(...afst);
+  const sel = ha.filter((_, i) => afst[i]! <= min + 0.6);
+  return { m: midden(sel), d: min };
+}
+
+/** Ligt een dun blok (strook) met een zijde op een zijde van een plaat (binnen tol)? */
+function ligtOp(strook: Blok3D, plaat: Blok3D, tol: number): boolean {
+  const vs = vlakkenVan(strook);
+  const vp = vlakkenVan(plaat);
+  for (const a of vs) for (const b of vp) {
+    if (dot(a.normaal, b.normaal) > -0.999) continue;
+    const ca = dot(b.normaal, a.punten[0]!);
+    const cb = dot(b.normaal, b.punten[0]!);
+    if (Math.abs(ca - cb) > tol) continue;
+    // overlap: het midden van de strookzijde binnen de omhulling van de plaatzijde (in het vlak)
+    const c = midden(a.punten);
+    const lo = [0, 1, 2].map((i) => Math.min(...b.punten.map((p) => p[i]!)) - tol);
+    const hi = [0, 1, 2].map((i) => Math.max(...b.punten.map((p) => p[i]!)) + tol);
+    if ([0, 1, 2].every((i) => c[i]! >= lo[i]! && c[i]! <= hi[i]!)) return true;
+  }
+  return false;
+}
+
+/** BC15, SN5: elke strook ligt in het laatste beeld van zijn stap binnen 0,1 op beide platen; middellijn ≤ 0,5 van het midden van de spleet. */
+export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharnieren">): string[] {
+  const uit: string[] = [];
+  for (const s of r.linnenScharnieren ?? []) {
+    const [ida, idb] = s.stroken.map((x) => x.id) as [string, string];
+    const [pa, pb] = s.platen;
+    // het laatste beeld met beide helften en beide platen
+    let laatst: Beeld | undefined;
+    for (const b of alleBeelden(m)) {
+      const ids = new Set(b.delen.map((d) => d.blok.id));
+      if (ids.has(ida) && ids.has(idb) && ids.has(pa) && ids.has(pb)) laatst = b;
+    }
+    if (!laatst) {
+      uit.push(`scharnier ${s.id}: strook in geen beeld`);
+      continue;
+    }
+    const blok = (id: string) => laatst!.delen.find((d) => d.blok.id === id)!.blok;
+    const [A, B, PA, PB] = [blok(ida), blok(idb), blok(pa), blok(pb)];
+    if (!ligtOp(A, PA, 0.1) || !ligtOp(B, PB, 0.1)) {
+      uit.push(`scharnier ${s.id}: strook niet op beide platen (${laatst.id})`);
+      continue;
+    }
+    const naad = nabij(A, B).m;
+    const ka = nabij(PA, PB).m;
+    const kb = nabij(PB, PA).m;
+    const spleet = midden([ka, kb]);
+    // gemeten dwars over de spleet (van plaat A naar plaat B); langs de as en de dikte tellen niet
+    const over: Vec3 = [kb[0] - ka[0], kb[1] - ka[1], kb[2] - ka[2]];
+    const lo = Math.hypot(...over);
+    if (lo < 0.1) continue;
+    const d: Vec3 = [naad[0] - spleet[0], naad[1] - spleet[1], naad[2] - spleet[2]];
+    const naast = Math.abs(dot(d, over) / lo);
+    if (naast > 0.5) uit.push(`scharnier ${s.id}: middellijn ${naast.toFixed(2)} mm naast de spleet (${laatst.id})`);
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ alles
+
+function midden(p: Vec3[]): Vec3 {
+  return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
+}
+
+export function alleBeelden(m: Beeldmodel): Beeld[] {
+  return m.stappen.flatMap((s: StapBeelden) => s.beelden);
+}
+
+/** N45: alle controles; per code de fouten. `volgorde` geeft de tekenvolgorde van een beeld (BC8). */
+export function beeldcontrole(m: Beeldmodel, ctx: ControleContext, volgorde: (b: Beeld) => string[], alleen?: readonly BcCode[]): Record<BcCode, string[]> {
+  const doe = (c: BcCode, f: () => string[]) => (!alleen || alleen.includes(c) ? f() : []);
+  return {
+    BC1: doe("BC1", () => bc1(m)),
+    BC2: doe("BC2", () => bc2(m)),
+    BC3: doe("BC3", () => bc3(m)),
+    BC4: doe("BC4", () => bc4(m)),
+    BC5: doe("BC5", () => bc5(m)),
+    BC6: doe("BC6", () => bc6(m)),
+    BC7: doe("BC7", () => bc7(m)),
+    BC8: doe("BC8", () => bc8(m, volgorde)),
+    BC9: doe("BC9", () => bc9(m, ctx)),
+    BC10: doe("BC10", () => bc10(m, ctx)),
+    BC11: doe("BC11", () => bc11(m, ctx.tekst)),
+    BC12: doe("BC12", () => bc12(m, ctx)),
+    BC13: doe("BC13", () => bc13(m, ctx.papierKleuren)),
+    BC14: doe("BC14", () => bc14(m, ctx.recepten)),
+    BC15: doe("BC15", () => bc15(m, ctx.r)),
+  };
+}
