@@ -43,6 +43,8 @@ export interface BeeldDeel {
   bekleed?: { index: number; materiaal: Materiaal }[];
   /** De code op het deel (alleen kartondelen). */
   code?: string;
+  /** SN4: een strook over een andere strook (0,7), zodat de plaat eronder zichtbaar blijft. */
+  dekking?: number;
 }
 
 /** Papier of linnen als dun vel (veelhoek in 3D). */
@@ -144,8 +146,8 @@ export interface Beeld {
   schaal?: number;
   delen: BeeldDeel[];
   papier: BeeldPapier[];
-  /** N40: zijvlakken van karton met lijm (arcering). */
-  lijm: { blok: string; index: number }[];
+  /** N40: zijvlakken van karton met lijm (arcering); `punten` = alleen dit deel van het zijvlak (de lijmstrook). */
+  lijm: { blok: string; index: number; punten?: Vec3[] }[];
   /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
   doel?: { blok: string; index: number }[];
   pijlen: BeeldPijl[];

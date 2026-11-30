@@ -1,0 +1,152 @@
+// H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
+// bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
+// "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { berekenPapier } from "../bekleding/papier";
+import { toewijzing } from "../bekleding/toewijzing";
+import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
+import type { Ontwerp } from "../ontwerp";
+import { onderdelenVan } from "../onderdelen";
+import type { TemplateResultaat } from "../templates";
+import { vlakkenVan } from "../zicht";
+import { bekleden } from "./bekleden";
+import { skeletBouwen } from "./bouwen";
+import { pasCameraToe } from "./camera";
+import type { Beeld, Beeldmodel, Nodig, StapBeelden, Tekst } from "./handeling";
+import { kiesKleuren } from "./kleur";
+import { kartonSnijden, klaar, opPlaats, scharnierStap } from "./overig";
+import { Beelden, delenVan, zin, type Recept, type ReceptContext } from "./recept";
+import { samenvoegen } from "./samenvoegen";
+import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
+
+/** AR1: het recept per soort stap. */
+const RECEPT: Record<HStap["soort"], Recept> = {
+  karton: kartonSnijden,
+  bouw: skeletBouwen,
+  bekleed: bekleden,
+  scharnieren: scharnierStap,
+  sluiting: opPlaats,
+  lusje: opPlaats,
+  samenvoegen,
+  klaar,
+};
+
+export interface BeeldmodelUit {
+  model: Beeldmodel;
+  staat: Staat[];
+  stappen: HStap[];
+  /** HM2 en andere harde fouten van de recepten (de export stopt, N45). */
+  fouten: string[];
+}
+
+/** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
+export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean } = {}): BeeldmodelUit {
+  const stappen = handleidingStappen(o, r);
+  const staat = werkstukStaat(o, r, stappen);
+  const vlakken = handleidingVlakken(o, r);
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakken);
+  const papier = berekenPapier(o, r);
+  const papierVan = toewijzing(o, vlakken);
+  const soort = new Map((o.papiersoorten ?? []).map((p) => [p.id, p]));
+  const alle = handleidingBlokken(r);
+  const kleuren = kiesKleuren((o.papiersoorten ?? []).map((p) => p.kleur));
+  const fouten: string[] = [];
+  // HM3: per onderdeel wat er al aan vastzit (na elke samenvoeging bijgewerkt)
+  const samen = new Map(onderdelen.map((x) => [x.id, new Set([x.id])]));
+  const uit: StapBeelden[] = [];
+  for (const stap of stappen) {
+    const voor = staat[stap.nummer - 1]!;
+    const c: ReceptContext = {
+      o,
+      r,
+      stap,
+      voor,
+      onderdelen,
+      samenvoegingen,
+      alle,
+      vlakken,
+      papier,
+      t: o.instellingen.t ?? 2,
+      samen,
+      materiaalVan: (vlak, n) => {
+        const rol = papierVan[vlak];
+        const p = rol ? soort.get(rol) : undefined;
+        return rol && p ? { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak, stap: n } : undefined;
+      },
+    };
+    let beelden: Beeld[];
+    try {
+      beelden = RECEPT[stap.soort](c);
+    } catch (e) {
+      fouten.push(`stap ${stap.nummer} (${stap.id}): ${(e as Error).message}`);
+      beelden = [];
+    }
+    if (beelden.length === 0) beelden = reserve(c);
+    // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
+    for (const b of beelden) {
+      for (const d of b.delen) {
+        if (d.bekleed) continue;
+        const bekleed = vlakkenVan(d.blok)
+          .map((v) => ({ index: v.index, materiaal: materiaalVan(voor, d.blok.id, v.index) }))
+          .filter((x) => x.materiaal.soort !== "karton");
+        if (bekleed.length) d.bekleed = bekleed;
+      }
+    }
+    if (stap.samenvoeging) {
+      const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
+      if (s) {
+        const alleDelen = new Set(s.delen.flatMap((d) => [...(samen.get(d) ?? [d])]));
+        for (const d of alleDelen) samen.set(d, alleDelen);
+      }
+    }
+    const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
+    uit.push({
+      nummer: stap.nummer,
+      id: stap.id,
+      kop: stap.kop,
+      ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
+      ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
+      nodig: nodigVan(c, papier),
+      beelden,
+    });
+  }
+  const model: Beeldmodel = { kaart: o.naam, template: o.template, actiekleur: kleuren.actie, lijmkleur: kleuren.lijm, patroon: kleuren.patroon, stappen: uit };
+  if (opties.camera !== false) pasCameraToe(model);
+  return { model, staat, stappen, fouten };
+}
+
+/** Een stap zonder recept-beeld (mag niet voorkomen; de beeldcontrole meldt het): het werkstuk van de stap. */
+function reserve(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.samenvoeging ?? c.stap.id);
+  const ids = new Set(c.stap.zichtbaar);
+  uit.voeg({ soort: "controleren", zin: c.stap.uitleg as Tekst, delen: delenVan(c.alle.filter((b) => ids.has(b.id)), () => "rest") });
+  return uit.lijst;
+}
+
+/** LY2: wat de lezer nodig heeft: kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
+function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
+  const s = c.stap;
+  const codes = s.soort === "karton" ? s.codes : s.bouw;
+  const karton = c.r.karton
+    .filter((d) => codes.includes(d.code) && d.aantal > 0)
+    .map((d) => ({ code: d.code, naam: { sleutel: `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
+  const uitPapier: Nodig["papier"] = [];
+  if (s.vlak) {
+    const m = c.materiaalVan(s.vlak, s.nummer);
+    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === s.vlak);
+    const naam = c.o.papiersoorten?.find((p) => p.id === m?.rol)?.naam ?? "";
+    if (m) uitPapier.push({ naam, kleur: m.kleur, codes: (keuze?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x), ...(m.soort === "linnen" ? { linnen: true } : {}) });
+  }
+  if (s.scharnieren.length && s.soort !== "bekleed") {
+    const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");
+    if (l) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: [], linnen: true });
+  }
+  const hulp: Tekst[] = [];
+  if (s.soort === "karton") hulp.push(zin("hulp.mes"));
+  else if (s.soort !== "klaar") hulp.push(zin("hulp.lijm"));
+  if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
+  if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
+  if (s.drogen) hulp.push(zin("hulp.gewicht"));
+  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}) };
+}
+
+export { RECEPT };

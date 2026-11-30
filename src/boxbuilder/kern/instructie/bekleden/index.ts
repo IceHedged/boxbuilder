@@ -1,0 +1,365 @@
+// H25.6.2 (plan 0.8, BR1–BR9): de recepten voor bekleden. Eén recept per vlaktype (BR3), met handelingen op rollen
+// (BR1, BR2). Het eerste beeld is het echte vel (BR4); papier gaat nooit door karton (BR5); binnen bekleden met een
+// voorgevouwen vel (BR6); elk beeld verandert iets (BR7); elk vel zijn eigen beelden (BR8). Geen opvulbeeld.
+// De rondes en vouwstanden komen uit vouw() en platBij() (AR3). Geen DOM.
+//
+// Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
+// de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
+import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
+import { omdraaien } from "../../onderdelen";
+import { matPunt, matRichting, omhulling, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
+import type { Uitslagdeel } from "../../uitslag";
+import { vlakIndexen } from "../../zicht";
+import type { Beeld, BeeldPapier } from "../handeling";
+import { eenheid, lengte, maal, midden, middenVan, min, plus, verplaats } from "../geometrie";
+import { Beelden, delenVan, g, zin, type ReceptContext } from "../recept";
+
+/** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
+export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
+
+type Rol = "bodem" | "langeWand" | "korteWand" | "wand" | "flap" | "omslag" | "plaat" | "strook" | "overlap" | "inkeping" | "paneel";
+
+const graden = (h: number) => Math.abs((h * 180) / Math.PI);
+const breedteVan = (p: Paneel) => Math.max(...p.punten.map((q) => q.x)) - Math.min(...p.punten.map((q) => q.x));
+const hoogteVan = (p: Paneel) => Math.max(...p.punten.map((q) => q.y)) - Math.min(...p.punten.map((q) => q.y));
+const lijnLengte = (x: Geplaatst) => (x.scharnier ? Math.hypot(x.scharnier.naar.x - x.scharnier.van.x, x.scharnier.naar.y - x.scharnier.van.y) : 0);
+const richting = (x: Geplaatst) => (x.scharnier ? (Math.abs(x.scharnier.naar.x - x.scharnier.van.x) >= Math.abs(x.scharnier.naar.y - x.scharnier.van.y) ? "x" : "y") : "geen");
+
+/** BR1 (tijdelijk, W7): de rol van elk paneel uit de vouw. */
+export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, Rol> {
+  const perId = new Map(g0.map((x) => [x.paneel.id, x]));
+  const uit = new Map<string, Rol>();
+  const basis = g0.find((x) => !x.ouder);
+  const kinderen = g0.filter((x) => x.ouder === basis?.paneel.id && graden(x.hoek) > 45 && graden(x.hoek) < 135);
+  const langste = Math.max(0, ...kinderen.map(lijnLengte));
+  for (const x of g0) {
+    if (!x.ouder) {
+      uit.set(x.paneel.id, soort === "kruis" || soort === "binnen" ? "bodem" : soort === "strook" || soort === "veelhoekKraag" ? "wand" : "plaat");
+      continue;
+    }
+    const o = perId.get(x.ouder)!;
+    const h = graden(x.hoek);
+    if (h < 1) uit.set(x.paneel.id, uit.get(o.paneel.id) === "omslag" ? "omslag" : soort === "kast" || soort === "plaat" ? "plaat" : "paneel");
+    else if (h > 135) uit.set(x.paneel.id, "omslag");
+    else if (soort === "strook" || soort === "veelhoekKraag") {
+      const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4;
+      uit.set(x.paneel.id, hoog ? (breedteVan(x.paneel) < 20 ? "overlap" : "wand") : "omslag");
+    } else if (o === basis) uit.set(x.paneel.id, lijnLengte(x) > langste - 0.5 ? "langeWand" : "korteWand");
+    else if (richting(x) !== richting(o)) uit.set(x.paneel.id, "flap");
+    else uit.set(x.paneel.id, "omslag");
+  }
+  return uit;
+}
+
+/** BR2: de rondes van het recept per soort. Kruis: bodem · lange wanden · flappen · korte wanden · omslag. Strook: wand na wand, overlap vóór de laatste wand, dan onder en boven omslaan. */
+function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, u: Uitslagdeel): Map<string, number> {
+  const perId = new Map(g0.map((x) => [x.paneel.id, x]));
+  const ruw = new Map<string, number>();
+  if (soort === "strook" || soort === "veelhoekKraag") {
+    // wanden in volgorde langs de strook (x), vanaf het basispaneel
+    const midX = (p: Paneel) => p.punten.reduce((s, q) => s + q.x, 0) / p.punten.length;
+    const wanden = g0.filter((x) => ["wand", "overlap"].includes(rol.get(x.paneel.id)!) && x.ouder).sort((a, b) => midX(a.paneel) - midX(b.paneel));
+    const basis = g0.find((x) => !x.ouder)!;
+    const rechts = wanden.filter((x) => midX(x.paneel) > midX(basis.paneel) && rol.get(x.paneel.id) === "wand");
+    const overlap = wanden.filter((x) => rol.get(x.paneel.id) === "overlap" || midX(x.paneel) < midX(basis.paneel));
+    ruw.set(basis.paneel.id, 0);
+    // H2: de overlap om de hoek vóór de laatste wand (die bedekt hem)
+    rechts.forEach((x, i) => ruw.set(x.paneel.id, i + 1 + (i === rechts.length - 1 ? 1 : 0)));
+    for (const x of overlap) ruw.set(x.paneel.id, rechts.length);
+    const max = Math.max(0, ...ruw.values());
+    const ys = (p: Paneel) => p.punten.reduce((s, q) => s + q.y, 0) / p.punten.length;
+    for (const x of g0) {
+      if (ruw.has(x.paneel.id)) continue;
+      // een stuk zonder vouw (overmaat) met zijn buur; omslag boven (kleine y) als laatste
+      if (Math.abs(x.hoek) < 1e-6 && x.ouder) ruw.set(x.paneel.id, ruw.get(x.ouder) ?? max);
+      else ruw.set(x.paneel.id, ys(x.paneel) > u.hoogte / 2 ? max + 1 : max + 2);
+    }
+    // kinderen van een omslag of overmaat: met hun ouder
+    for (const x of g0) {
+      const o = x.ouder ? perId.get(x.ouder) : undefined;
+      if (o && Math.abs(x.hoek) < 1e-6 && ruw.get(o.paneel.id)! > ruw.get(x.paneel.id)!) ruw.set(x.paneel.id, ruw.get(o.paneel.id)!);
+    }
+  } else if (soort === "kruis" || soort === "binnen") {
+    const r0: Partial<Record<Rol, number>> = { bodem: 0, langeWand: 1, korteWand: 3, omslag: 5, paneel: 0 };
+    const ronde = (x: Geplaatst): number => {
+      if (ruw.has(x.paneel.id)) return ruw.get(x.paneel.id)!;
+      const rl = rol.get(x.paneel.id)!;
+      const o = x.ouder ? perId.get(x.ouder) : undefined;
+      let r = rl === "flap" && o ? ronde(o) + 1 : (r0[rl] ?? 0);
+      if (rl === "paneel" && o) r = ronde(o);
+      if (rl === "omslag" && o && rol.get(o.paneel.id) === "omslag") r = ronde(o);
+      ruw.set(x.paneel.id, r);
+      return r;
+    };
+    for (const x of g0) ronde(x);
+  } else {
+    for (const [k, v] of vouwRondes(g0, soort, u)) ruw.set(k, v);
+  }
+  // samendrukken: 0, 1, 2 … zonder gaten
+  const waarden = [...new Set(ruw.values())].sort((a, b) => a - b);
+  return new Map([...ruw].map(([k, v]) => [k, waarden.indexOf(v)]));
+}
+
+/** De stand van elk paneel na ronde k (k = −1: alles plat). */
+function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaatst) => Mat {
+  return (x) => ((r.get(x.paneel.id) ?? 0) <= k ? x.gevouwen : platBij(x, g0, r, k));
+}
+
+const NAMEN: Partial<Record<Rol, string>> = { bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", overlap: "overlap" };
+
+/** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
+const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
+
+export function bekleden(c: ReceptContext): Beeld[] {
+  const v = c.vlakken.find((x) => x.id === c.stap.vlak);
+  const keuze = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === c.stap.vlak);
+  const mat = c.stap.vlak ? c.materiaalVan(c.stap.vlak, c.stap.nummer) : undefined;
+  if (!v || !keuze || !mat) return [];
+  const x = c.stap.onderdeel ? c.onderdelen.find((d) => d.id === c.stap.onderdeel) : undefined;
+  const groep = c.stap.onderdeel ?? c.stap.samenvoeging ?? c.stap.id;
+  const uit = new Beelden(c, groep);
+  const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
+  let skelet = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
+  const naam = x ? `lid.${x.soort}` : "lid.bak";
+  // KH2, OM1: binnenkant van een omgekeerd deel: eerst een beeld "Draai om"
+  if (c.stap.aanzicht.omgedraaid) {
+    const h = omhulling(skelet);
+    const m = middenVan(skelet);
+    uit.voeg({ soort: "omdraaien", zin: zin("beeld.omdraaien", {}, { actie: naam }), noemt: [naam], delen: delenVan(skelet, () => "actie"), symbolen: [{ soort: "omdraaien" }], pijlen: [{ soort: "draai", van: [h.min[0], m[1], h.max[2] + 5], naar: [h.max[0], m[1], h.max[2] + 5], tekst: "180°" }] });
+    skelet = omdraaien(skelet);
+  }
+  const karton = skelet.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
+  const nieuw = new Set(c.stap.bouw.length ? (x?.exemplaren[0] ?? x?.blokken ?? []) : []);
+  const bestaat = (b: Blok3D) => !nieuw.has(b.id) && (c.voor.blokken.has(b.id) || !c.stap.onderdeel);
+  const zijden = vlakIndexen(v, handleidingBlokken(c.r));
+  const soort = VOUWSOORT[v.type] ?? "kruis";
+  // HL8, BR8: herhaalde delen één keer; elk ander vel zijn eigen beelden
+  const gezien = new Set<string>();
+  const delen = keuze.optie.delen.filter((d) => {
+    const u = d.uitslag;
+    if (!u || (u.naam === "scharnier" && v.id !== "scharnier")) return false;
+    const k = `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}`;
+    if (gezien.has(k)) return false;
+    gezien.add(k);
+    return true;
+  });
+  const klaar: BeeldPapier[] = [];
+  for (const deel of delen) {
+    const u = deel.uitslag!;
+    const code = deel.label ?? "";
+    const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : undefined;
+    const g0 = vouw(u, karton, zijden, soort, c.t, kies);
+    if (g0.length === 0) continue;
+    const rol = rolVan(g0, soort, u);
+    const r = receptRondes(g0, soort, rol, u);
+    const max = Math.max(0, ...r.values());
+    const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean } = {}): BeeldPapier[] =>
+      g0.map((y) => {
+        const m = sel(y);
+        const pts = opties.contour && y === g0[0] ? rechthoek(y.paneel.punten) : y.paneel.punten;
+        const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
+        return { id: `${code}:${y.paneel.id}`, punten, materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", lijmkant: eenheid(matRichting(m, [0, -1, 0])), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) };
+      });
+    const vast = skelet.filter(bestaat);
+    const plat = stand(g0, r, -1);
+    const basisVlak = eenheid(matRichting(g0[0]!.gevouwen, [0, 1, 0]));
+    const liggend = Math.abs(basisVlak[1]) > 0.9;
+    const kastAchtig = soort === "kast" || soort === "plaat";
+    const hoeken = kastAchtig && Math.abs(opp(u.contour)) < u.breedte * u.hoogte - 1;
+    // BR4: a. het echte vel plat op de tafel, lijmkant boven; het skelet ernaast
+    if (liggend && soort !== "binnen") {
+      const naast = vast.length ? naastVel(vast, papier(plat)) : [0, 0, 0];
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velLijm", { code }), noemt: [code], delen: delenVan(verplaats(vast, naast as Vec3), () => "rest"), symbolen: [{ soort: "lijm" }] });
+      a.papier = papier(plat, { actie: () => true, lijm: true, contour: hoeken });
+    } else {
+      const op = opTafelNaast(g0, skelet);
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: naam }), noemt: [code, naam], delen: delenVan(vast, () => "rest"), symbolen: [{ soort: "lijm" }] });
+      a.papier = g0.map((y) => ({ id: `${code}:${y.paneel.id}`, punten: y.paneel.punten.map((p) => op(p)), materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", actie: true, lijm: true }));
+    }
+    // b. het skelet op het vel (liggend) of het vel tegen de eerste wand (staand)
+    if (soort === "binnen") {
+      // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
+      const h = omhulling(karton);
+      const til = h.max[1] - h.min[1] + 12;
+      const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
+      b.papier = [...klaar, ...papier((y) => y.gevouwen, { actie: () => true, schuif: [0, til, 0] })];
+      const m0 = midden(b.papier.filter((p) => p.actie).flatMap((p) => p.punten));
+      b.pijlen.push({ soort: "recht", van: m0, naar: plus(m0, [0, -til + 4, 0]) });
+    } else if (liggend) {
+      const til = 25;
+      const doel = kastAchtig && nieuw.size ? skelet.filter((b) => nieuw.has(b.id) && b.materiaal === "karton") : karton;
+      const boven = verplaats(doel, [0, til, 0]);
+      const rest = vast.filter((b) => !doel.includes(b));
+      const b = uit.voeg({
+        soort: "plaatsen",
+        zin: kastAchtig ? zin("beeld.platenOpVel", { actie: lijstNamen(doel), j: g(spleet(doel)) }) : zin("beeld.opVelSkelet", {}, { actie: naam }),
+        noemt: kastAchtig ? doel.map((z) => z.id) : [naam],
+        delen: [...delenVan(rest, () => "rest"), ...delenVan(boven, () => "actie")],
+      });
+      b.papier = [...klaar, ...papier(plat, { lijm: true, contour: hoeken })];
+      b.beweging = { actie: doel.map((z) => z.id), richting: [0, -1, 0], afstand: til, begin: middenVan(boven), eind: middenVan(doel) };
+      b.pijlen.push({ soort: "recht", van: middenVan(boven), naar: middenVan(doel) });
+      b.richtlijnen = richtlijnenNaar(boven, doel);
+      if (kastAchtig && doel.length > 1) b.maten.push(...spleetMaten(doel));
+    } else {
+      const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.strookBegin", {}, { rol: rolSleutel(wandNr([g0[0]!], g0, rol).rol), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") });
+      b.papier = [...klaar, ...papier(plat, { actie: (y) => (r.get(y.paneel.id) ?? 0) === 0 })];
+    }
+    const alle = vast.length ? vast : skelet;
+    const doelDelen = () => delenVan(skelet.filter((b) => alle.includes(b) || nieuw.has(b.id)), () => "rest");
+    // c. hoeken afknippen (kast, plaat), met de hoekmarge
+    if (hoeken) {
+      const hm = v.extra?.hm ?? 1.5 * c.t + 0.5;
+      const b = uit.voeg({ soort: "snijden", zin: zin("beeld.hoeken", { hm: g(hm) }), delen: doelDelen(), symbolen: [{ soort: "snijden" }] });
+      b.papier = [...klaar, ...papier(plat, { actie: (y) => y === g0[0] })];
+      b.maten.push({ van: [0, 0, 0], naar: [hm, 0, 0], waarde: hm, naam: "hm", hoofd: true });
+    }
+    // de rondes: alles tot en met ronde k gevouwen
+    for (let k = soort === "binnen" ? 0 : 1; k <= max; k++) {
+      const hier = g0.filter((y) => (r.get(y.paneel.id) ?? 0) === k);
+      if (hier.length === 0) continue;
+      const rollen = [...new Set(hier.map((y) => rol.get(y.paneel.id)!))];
+      const hoofdRol = rollen[0]!;
+      const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol)), noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
+      b.papier = [...klaar, ...papier(stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k })];
+      if (soort === "binnen") b.symbolen.push({ soort: "aandrukken" });
+      for (const y of hier.filter((z) => Math.abs(z.hoek) > 1e-6).slice(0, 6)) {
+        const van = midden(y.paneel.punten.map((p) => matPunt(platBij(y, g0, r, k - 1), lokaal(p))));
+        const naar = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
+        b.pijlen.push({ soort: "boog", van, naar, via: boogPunt(y, g0, van, naar) });
+      }
+      if (soort === "strook" && hoofdRol === "overlap") {
+        const breed = Math.min(...hier.map((y) => breedteVan(y.paneel)));
+        b.zin = zin("beeld.overlap", { maat: g(breed) });
+      }
+      if (k === max && soort !== "binnen") b.symbolen.push({ soort: "aandrukken" });
+    }
+    klaar.push(...papier((y) => y.gevouwen));
+  }
+  return uit.lijst;
+}
+
+/** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */
+function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string, u: Uitslagdeel, code: string, wand: { n: number; rol: Rol }) {
+  void u;
+  if (soort === "binnen") return zin(rol === "bodem" ? "beeld.binnenBodem" : "beeld.binnenWand", { code }, { rol: rolSleutel(rol) });
+  if (soort === "kast" || soort === "plaat") return zin(k === max ? "beeld.omslagKort" : "beeld.omslagLang");
+  if (soort === "strook" || soort === "veelhoekKraag") {
+    if (rol === "omslag") return zin(k === max ? "beeld.omslagBoven" : "beeld.omslagOnder");
+    return zin("beeld.strookWand", { n: wand.n }, { rol: rolSleutel(wand.rol) });
+  }
+  if (rol === "omslag") return zin("beeld.vouwBinnen", {}, { rol: rolSleutel(rol) });
+  if (rol === "flap") return zin("beeld.vouwOm", {}, { rol: rolSleutel(rol) });
+  return zin("beeld.vouwOp", {}, { rol: rolSleutel(rol), actie: naam });
+}
+
+/** Strook: het nummer van de wand (1 = de eerste wand, het basispaneel) en lang of kort. */
+function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>): { n: number; rol: Rol } {
+  const midX = (p: Paneel) => p.punten.reduce((s, q) => s + q.x, 0) / p.punten.length;
+  const wanden = g0.filter((y) => rol.get(y.paneel.id) === "wand").sort((a, b) => midX(a.paneel) - midX(b.paneel));
+  const w = hier.find((y) => rol.get(y.paneel.id) === "wand") ?? hier[0]!;
+  const i = wanden.indexOf(w);
+  const max = Math.max(...wanden.map((y) => breedteVan(y.paneel)));
+  return { n: i + 1, rol: breedteVan(w.paneel) > max - 0.5 ? "langeWand" : "korteWand" };
+}
+
+/** De strook begint aan zijn eerste volle wand (de wand rechts van de overlap). */
+function eersteWand(p: Paneel[], u: Uitslagdeel): Paneel | undefined {
+  const hoog = p.filter((x) => hoogteVan(x) > u.hoogte * 0.4 && breedteVan(x) >= 20);
+  return [...hoog].sort((a, b) => Math.min(...a.punten.map((q) => q.x)) - Math.min(...b.punten.map((q) => q.x)))[0];
+}
+
+/** Een punt op de boog van een vouw: weg van de vouwlijn, tussen begin en eind. */
+function boogPunt(y: Geplaatst, g0: Geplaatst[], van: Vec3, naar: Vec3): Vec3 {
+  const o = g0.find((z) => z.paneel.id === y.ouder);
+  if (!y.scharnier || !o) return maal(plus(van, naar), 0.5);
+  const f = maal(plus(matPunt(o.gevouwen, lokaal(y.scharnier.van)), matPunt(o.gevouwen, lokaal(y.scharnier.naar))), 0.5);
+  const a = min(van, f);
+  const b = min(naar, f);
+  const r = (lengte(a) + lengte(b)) / 2;
+  return plus(f, maal(eenheid(plus(a, b)), r));
+}
+
+function opp(p: { x: number; y: number }[]): number {
+  let a = 0;
+  p.forEach((q, i) => {
+    const r = p[(i + 1) % p.length]!;
+    a += q.x * r.y - r.x * q.y;
+  });
+  return a / 2;
+}
+
+function rechthoek(p: { x: number; y: number }[]): { x: number; y: number }[] {
+  const xs = p.map((q) => q.x);
+  const ys = p.map((q) => q.y);
+  return [
+    { x: Math.min(...xs), y: Math.min(...ys) },
+    { x: Math.max(...xs), y: Math.min(...ys) },
+    { x: Math.max(...xs), y: Math.max(...ys) },
+    { x: Math.min(...xs), y: Math.max(...ys) },
+  ];
+}
+
+/** Het skelet naast het vel (rechts, 20 mm vrij), zodat het vel vrij ligt. */
+function naastVel(skelet: Blok3D[], vel: BeeldPapier[]): Vec3 {
+  const h = omhulling(skelet);
+  const xs = vel.flatMap((p) => p.punten.map((q) => q[0]));
+  return [Math.max(...xs) + 20 - h.min[0], -h.min[1], 0];
+}
+
+/** Een staand vel (strook) plat op de tafel vóór het skelet, lijmkant boven. */
+function opTafelNaast(g0: Geplaatst[], skelet: Blok3D[]): (p: { x: number; y: number }) => Vec3 {
+  const h = omhulling(skelet);
+  const pts = g0.flatMap((y) => y.paneel.punten);
+  const x0 = Math.min(...pts.map((p) => p.x));
+  const x1 = Math.max(...pts.map((p) => p.x));
+  const y0 = Math.min(...pts.map((p) => p.y));
+  const midX = (h.min[0] + h.max[0]) / 2;
+  return (p) => [midX + p.x - (x0 + x1) / 2, h.min[1], h.max[2] + 20 + (p.y - y0)];
+}
+
+const lijstNamen = (b: Blok3D[]) => {
+  const ids = [...new Set(b.map((x) => x.id))];
+  return ids.length <= 1 ? (ids[0] ?? "") : `${ids.slice(0, -1).join(", ")} en ${ids.at(-1)}`;
+};
+
+/** De spleet tussen naburige platen (kast plat, mm). */
+function spleet(platen: Blok3D[]): number {
+  const s = spleetMaten(platen);
+  return s.length ? s[0]!.waarde : 0;
+}
+
+/** BT8: maatlijnen van de spleten tussen naburige platen (plat op de tafel). */
+function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean }[] {
+  const uit: { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean }[] = [];
+  const dozen = platen.map((b) => omhulling([b]));
+  for (let i = 0; i < platen.length; i++) for (let j = 0; j < platen.length; j++) {
+    if (i === j) continue;
+    for (const as of [0, 2] as const) {
+      const a = dozen[i]!;
+      const b = dozen[j]!;
+      const gat = b.min[as] - a.max[as];
+      if (gat <= 0.05 || gat > 20) continue;
+      const ander = as === 0 ? 2 : 0;
+      const lo = Math.max(a.min[ander], b.min[ander]);
+      const hi = Math.min(a.max[ander], b.max[ander]);
+      if (hi - lo < 5) continue;
+      const van: Vec3 = [0, a.max[1], 0];
+      const naar: Vec3 = [0, a.max[1], 0];
+      van[as] = a.max[as];
+      naar[as] = b.min[as];
+      van[ander] = naar[ander] = hi;
+      uit.push({ van, naar, waarde: Math.round(gat * 10) / 10, naam: "j", hoofd: true });
+    }
+  }
+  return uit;
+}
+
+/** BT7: richtlijnen van de onderste hoeken van het zwevende deel naar dezelfde hoeken op zijn plaats. */
+function richtlijnenNaar(boven: Blok3D[], doel: Blok3D[]): { van: Vec3; naar: Vec3 }[] {
+  const hb = omhulling(boven);
+  const hd = omhulling(doel);
+  const hoek = (h: { min: Vec3; max: Vec3 }, i: number): Vec3 => [i & 1 ? h.max[0] : h.min[0], h.min[1], i & 2 ? h.max[2] : h.min[2]];
+  return [0, 1, 2, 3].map((i) => ({ van: hoek(hb, i), naar: hoek(hd, i) }));
+}

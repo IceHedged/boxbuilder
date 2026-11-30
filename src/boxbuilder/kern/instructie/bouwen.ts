@@ -1,0 +1,99 @@
+// H25.6.1 (plan 0.8, RC1–RC3): het recept "skelet bouwen", uit de geometrie. De plaat met het grootste contact met
+// de tafel ligt eerst (bodem); daarna de delen die de bodem raken, per code, langste eerst; daarna de delen die alleen
+// wanden raken. Per code één beeld: lijm op de plaats en de wand(en) erop met richtlijnen; gelijke wanden samen.
+// Laatste beeld: controleren met de winkelhaak. Geen DOM.
+import { eigenBlokken } from "../onderdelen";
+import { hoekenVan, type Blok3D } from "../ruimte";
+import type { Beeld } from "./handeling";
+import { contactVlakken, maal, middenVan, verplaats, vrijeBaan } from "./geometrie";
+import { Beelden, delenVan, isStrook, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
+
+const opp = (b: Blok3D) => {
+  const h = hoekenVan(b);
+  const x = Math.max(...h.map((p) => p[0])) - Math.min(...h.map((p) => p[0]));
+  const z = Math.max(...h.map((p) => p[2])) - Math.min(...h.map((p) => p[2]));
+  return x * z;
+};
+const langste = (b: Blok3D) => {
+  const h = hoekenVan(b);
+  return Math.max(...[0, 1, 2].map((i) => Math.max(...h.map((p) => p[i]!)) - Math.min(...h.map((p) => p[i]!))));
+};
+
+/** RC1: de bouwvolgorde: bodem, dan per code de delen die het geplaatste raken (eerst de bodem), langste eerst. */
+export function bouwvolgorde(blokken: Blok3D[]): Blok3D[][] {
+  if (blokken.length === 0) return [];
+  const laag = Math.min(...blokken.map((b) => Math.min(...hoekenVan(b).map((p) => p[1]))));
+  const opTafel = blokken.filter((b) => Math.min(...hoekenVan(b).map((p) => p[1])) < laag + 0.05);
+  const bodem = [...opTafel].sort((a, b) => opp(b) - opp(a))[0]!;
+  const groepen: Blok3D[][] = [[bodem]];
+  const geplaatst = new Set([bodem.id]);
+  let rest = blokken.filter((b) => b !== bodem);
+  while (rest.length) {
+    const hier = blokken.filter((b) => geplaatst.has(b.id));
+    const bodemRaak = rest.filter((b) => contactVlakken([b], [bodem]).length > 0);
+    const raak = bodemRaak.length ? bodemRaak : rest.filter((b) => contactVlakken([b], hier).length > 0);
+    const kies = raak.length ? raak : rest;
+    // per code, langste eerst (RC1: B vóór C)
+    const code = [...kies].sort((a, b) => langste(b) - langste(a) || a.code.localeCompare(b.code))[0]!.code;
+    const groep = rest.filter((b) => b.code === code && kies.includes(b));
+    groepen.push(groep);
+    for (const b of groep) geplaatst.add(b.id);
+    rest = rest.filter((b) => !groep.includes(b));
+  }
+  return groepen;
+}
+
+export function skeletBouwen(c: ReceptContext): Beeld[] {
+  const x = c.onderdelen.find((d) => d.id === c.stap.onderdeel)!;
+  const ids = new Set(c.stap.nieuw);
+  // de kartondelen van het eerste exemplaar, in het eigen assenstelsel (OD2)
+  const blokken = eigenBlokken(c.r, x, c.alle).filter((b) => ids.has(b.id) && b.materiaal === "karton" && !isStrook(b));
+  const al = eigenBlokken(c.r, x, c.alle).filter((b) => !ids.has(b.id) && c.voor.blokken.has(b.id));
+  const uit = new Beelden(c, x.id);
+  const groepen = bouwvolgorde(blokken);
+  const geplaatst: Blok3D[] = [...al];
+  groepen.forEach((groep, i) => {
+    const namen = groep.map((b) => b.id);
+    if (i === 0) {
+      const d = 15;
+      const begin = verplaats(groep, [0, d, 0]);
+      const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.bodemOpTafel", { actie: opsomming(namen) }), noemt: namen, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
+      b.pijlen.push({ soort: "recht", van: middenVan(begin), naar: maal(middenVan(groep), 1) });
+      geplaatst.push(...groep);
+      return;
+    }
+    // RC2, HM2: de wand komt van boven (de eerste vrije baan); de lijm op de plaats waar hij het geplaatste raakt
+    const baan = vrijeBaan(groep, geplaatst);
+    if ("fout" in baan) throw new Error(`RC2, HM2: ${baan.fout} voor ${namen.join(", ")} (${c.stap.id})`);
+    const begin = verplaats(groep, maal(baan.weg, baan.afstand));
+    const contact = contactVlakken(groep, geplaatst);
+    const gastheer = [...new Set(contact.map((k) => k.gastheer.blok))];
+    const b = uit.voeg({
+      soort: "plaatsen",
+      zin: zin("beeld.wandOp", { actie: opsomming(namen), gastheer: opsomming(gastheer) }),
+      noemt: namen,
+      delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
+      symbolen: [{ soort: "lijm" }],
+    });
+    b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: lijmVlak(k) }));
+    b.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+    const w = maal(baan.weg, -1);
+    b.beweging = { actie: namen, richting: w, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(groep) };
+    b.pijlen.push({ soort: "recht", van: middenVan(begin), naar: middenVan(groep) });
+    b.richtlijnen = richtlijnen(begin, groep, w);
+    geplaatst.push(...groep);
+  });
+  // RC2: laatste beeld: haaks controleren
+  uit.voeg({ soort: "controleren", zin: zin("beeld.haaks"), delen: delenVan(geplaatst, () => "rest"), symbolen: [{ soort: "haaks" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: "10 min" }] : [])] });
+  return uit.lijst;
+}
+
+/** N40: het lijmvlak: de overlap van het zijvlak van het actiedeel op het zijvlak van de gastheer. */
+function lijmVlak(k: ReturnType<typeof contactVlakken>[number]): [number, number, number][] {
+  // het zijvlak van het actiedeel ligt in het vlak van de gastheer; neem zijn hoeken, op de gastheer geknipt
+  const n = k.gastheer.normaal;
+  const lo = [0, 1, 2].map((i) => Math.min(...k.gastheer.punten.map((p) => p[i]!)));
+  const hi = [0, 1, 2].map((i) => Math.max(...k.gastheer.punten.map((p) => p[i]!)));
+  const c = (p: [number, number, number]) => p.map((v, i) => (Math.abs(n[i]!) > 0.9 ? v : Math.max(lo[i]!, Math.min(hi[i]!, v)))) as [number, number, number];
+  return k.actie.punten.map((p) => c(p));
+}

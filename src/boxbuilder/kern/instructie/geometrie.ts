@@ -1,0 +1,161 @@
+// H25.5 (plan 0.8, HM1, HM2, HM5): geometrie van de handelingen. Contactvlakken in de eindstand, een vrije baan
+// voor een beweging (met de overlap van kern/botsing: hier het volume dat twee blokken delen), en kleine hulpen.
+// Zuiver, geen DOM. Alle maten in mm.
+import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
+import { vlakkenVan, type Vlak3 } from "../zicht";
+
+export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const min = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const maal = (a: Vec3, f: number): Vec3 => [a[0] * f, a[1] * f, a[2] * f];
+export const lengte = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
+export const eenheid = (a: Vec3): Vec3 => maal(a, 1 / (lengte(a) || 1));
+
+export function midden(p: Vec3[]): Vec3 {
+  return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
+}
+
+/** Het midden van de omhulling van blokken. */
+export function middenVan(blokken: Blok3D[]): Vec3 {
+  const h = omhulling(blokken);
+  return [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as Vec3;
+}
+
+export function verplaats(blokken: Blok3D[], d: Vec3): Blok3D[] {
+  if (lengte(d) < 1e-12) return blokken;
+  const m = schuifMat(d);
+  return blokken.map((b) => transformeer(b, m));
+}
+
+/** Een convex lichaam als vlakken (normaal, waarde): binnen als n·p ≤ c. */
+export function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
+  return vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
+}
+
+/** De doos om een blok (wereld). */
+export function doos(b: Blok3D): { min: Vec3; max: Vec3 } {
+  const h = hoekenVan(b);
+  return { min: [0, 1, 2].map((i) => Math.min(...h.map((p) => p[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...h.map((p) => p[i]!))) as Vec3 };
+}
+
+/** BC3, HM2: het volume (mm³) dat twee blokken delen; recht: exact, gedraaid of prisma: een raster van 8³ punten. */
+export function overlapVolume(a: Blok3D, b: Blok3D): number {
+  const da = doos(a);
+  const db = doos(b);
+  const lo = [0, 1, 2].map((i) => Math.max(da.min[i]!, db.min[i]!));
+  const hi = [0, 1, 2].map((i) => Math.min(da.max[i]!, db.max[i]!));
+  const d = [0, 1, 2].map((i) => hi[i]! - lo[i]!);
+  if (d.some((x) => x <= 1e-9)) return 0;
+  const vol = d[0]! * d[1]! * d[2]!;
+  const recht = (x: Blok3D) => !x.vorm && !x.prisma;
+  if (recht(a) && recht(b)) return vol;
+  const la = lichaam(a);
+  const lb = lichaam(b);
+  const n = 8;
+  let in_ = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+    const p: Vec3 = [lo[0]! + ((i + 0.5) / n) * d[0]!, lo[1]! + ((j + 0.5) / n) * d[1]!, lo[2]! + ((k + 0.5) / n) * d[2]!];
+    if (la.every((v) => dot(v.n, p) <= v.c + 1e-9) && lb.every((v) => dot(v.n, p) <= v.c + 1e-9)) in_++;
+  }
+  return (vol * in_) / n ** 3;
+}
+
+const isStrook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen" || b.groep === "linnenstrook";
+const vast = (b: Blok3D) => b.materiaal === "karton" && !isStrook(b);
+
+/** HM1: een paar zijvlakken dat elkaar raakt. */
+export interface Contact {
+  actie: Vlak3;
+  gastheer: Vlak3;
+  /** Buitennormaal van het zijvlak van de gastheer (wijst naar het actiedeel). */
+  normaal: Vec3;
+  oppervlak: number;
+}
+
+/** De overlap (mm²) van twee vlakke veelhoeken in hetzelfde vlak, benaderd met hun omhullingen in dat vlak. */
+function overlapInVlak(a: Vlak3, b: Vlak3): number {
+  const n = b.normaal;
+  const hulp: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const e1 = eenheid([hulp[1] * n[2] - hulp[2] * n[1], hulp[2] * n[0] - hulp[0] * n[2], hulp[0] * n[1] - hulp[1] * n[0]]);
+  const e2: Vec3 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+  const bereik = (v: Vlak3, e: Vec3) => {
+    const w = v.punten.map((p) => dot(p, e));
+    return [Math.min(...w), Math.max(...w)] as const;
+  };
+  const [a1, a2] = bereik(a, e1);
+  const [b1, b2] = bereik(b, e1);
+  const [c1, c2] = bereik(a, e2);
+  const [d1, d2] = bereik(b, e2);
+  return Math.max(0, Math.min(a2, b2) - Math.max(a1, b1)) * Math.max(0, Math.min(c2, d2) - Math.max(c1, d1));
+}
+
+/** HM1: alle paren zijvlakken die elkaar raken: tegengestelde normaal (cos < −0,999), in hetzelfde vlak (≤ 0,1 mm), overlap > 1 mm². */
+export function contactVlakken(actie: Blok3D[], rest: Blok3D[]): Contact[] {
+  const uit: Contact[] = [];
+  const va = actie.filter(vast).flatMap(vlakkenVan);
+  const vr = rest.filter(vast).flatMap(vlakkenVan);
+  for (const a of va) for (const b of vr) {
+    if (dot(a.normaal, b.normaal) > -0.999) continue;
+    if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > 0.1) continue;
+    const o = overlapInVlak(a, b);
+    if (o > 1) uit.push({ actie: a, gastheer: b, normaal: b.normaal, oppervlak: o });
+  }
+  return uit;
+}
+
+/** HM5: de afstand van begin tot eind: max(15, 0,5 × de maat langs de richting), en de omhullingen 5 mm los. */
+export function afstandVan(actie: Blok3D[], rest: Blok3D[], richting: Vec3): number {
+  const h = omhulling(actie);
+  const maat = Math.abs(richting[0]) * (h.max[0] - h.min[0]) + Math.abs(richting[1]) * (h.max[1] - h.min[1]) + Math.abs(richting[2]) * (h.max[2] - h.min[2]);
+  let d = Math.max(15, 0.5 * maat);
+  if (rest.length === 0) return d;
+  // groot genoeg zodat de omhullingen niet overlappen + 5 mm (alleen de delen in de baan tellen)
+  const r = rest.filter(vast);
+  for (let i = 0; i < 400; i++) {
+    const a = verplaats(actie, maal(richting, d));
+    const ha = omhulling(a);
+    const raak = r.some((b) => {
+      const hb = doos(b);
+      return [0, 1, 2].every((k) => ha.max[k]! > hb.min[k]! - 5 && ha.min[k]! < hb.max[k]! + 5);
+    });
+    if (!raak) break;
+    d += 2;
+  }
+  return d;
+}
+
+/** HM2: botst het actiedeel ergens als het van `d` (verschoven langs de richting) naar 0 gaat? */
+export function baanVrij(actie: Blok3D[], rest: Blok3D[], richting: Vec3, d: number): string | undefined {
+  const a0 = actie.filter(vast);
+  const r = rest.filter(vast);
+  const n = Math.max(2, Math.ceil(d));
+  for (let i = 1; i <= n; i++) {
+    const f = (d * i) / n;
+    for (const a of verplaats(a0, maal(richting, f))) for (const b of r) if (overlapVolume(a, b) >= 0.01) return `${a.id} raakt ${b.id}`;
+  }
+  return undefined;
+}
+
+/**
+ * HM2: de richting (van het actiedeel af, dus de baan terug naar het begin) uit de contactvlakken en een vrije baan.
+ * Voorkeur: 1. omhoog (+y) · 2. de open zijden (opgegeven) · 3. de andere normalen van de contactvlakken. De eerste
+ * vrije kandidaat wint; geen vrije baan: een fout.
+ */
+export function vrijeBaan(actie: Blok3D[], rest: Blok3D[], open: Vec3[] = []): { weg: Vec3; afstand: number } | { fout: string } {
+  const contact = contactVlakken(actie, rest);
+  const kandidaten: Vec3[] = [[0, 1, 0], ...open, ...contact.map((c) => maal(c.normaal, 1))];
+  const gezien: Vec3[] = [];
+  let laatste = "";
+  for (const k of kandidaten) {
+    const e = eenheid(k);
+    if (gezien.some((g) => dot(g, e) > 0.999)) continue;
+    gezien.push(e);
+    const d = afstandVan(actie, rest, e);
+    const fout = baanVrij(actie, rest, e, d);
+    if (!fout) return { weg: e, afstand: d };
+    laatste = fout;
+  }
+  return { fout: `geen vrije baan (${laatste})` };
+}
+
+export { isStrook, vast };

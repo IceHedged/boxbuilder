@@ -64,7 +64,7 @@ const TEKSTEN: Record<VouwSoort, string[]> = {
 
 // ------------------------------------------------------------------ panelen uit de uitslag (vlakke graaf)
 
-interface Paneel {
+export interface Paneel {
   id: string;
   punten: Punt[];
 }
@@ -309,7 +309,7 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
 }
 
 /** Van een punt van de uitslag (x, y) naar het eigen vlak van het papier (x, 0, y). */
-const lokaal = (p: Punt): Vec3 => [p.x, 0, p.y];
+export const lokaal = (p: Punt): Vec3 => [p.x, 0, p.y];
 
 /** AZ7/H23: de draaihoeken die een paneel kan maken (15°-stappen en de hoeken van een n-hoek). */
 const HOEKEN = (() => {
@@ -322,7 +322,7 @@ const HOEKEN = (() => {
   return [...h].map((x) => (x * Math.PI) / 180);
 })();
 
-interface Geplaatst {
+export interface Geplaatst {
   paneel: Paneel;
   ouder?: string;
   /** Van het vlak van het papier naar de wereld, plat (fase 0) en gevouwen. */
@@ -397,7 +397,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined): Geplaatst[] {
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
@@ -410,6 +410,8 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const max = Math.max(...lijst.map(hoogte));
     basis = lijst.filter((p) => hoogte(p) > max - 0.5).sort((a, b) => opp(b) - opp(a))[0] ?? basis;
   }
+  // H25.6, AR3: een recept mag het basispaneel kiezen (een strook begint aan één kant)
+  basis = kiesBasis?.(lijst) ?? basis;
   const groepen = doelGroepen(skelet, zijden);
   // een kast: het hele vel (platen + omslag) gecentreerd op de platen; anders het basispaneel op zijn zijde
   const m0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen");
@@ -470,7 +472,7 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
 }
 
 /** H23.3: de ronde van elk paneel (0 = plat met het basispaneel). */
-function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, number> {
+export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, number> {
   const perId = new Map(g.map((x) => [x.paneel.id, x]));
   const lang = u.breedte >= u.hoogte; // lange as van het vel: x
   const richting = (x: Geplaatst) => {
@@ -647,7 +649,7 @@ function hoogteSkelet(skelet: Blok3D[]): number {
  * De stand van een paneel als alleen de vouwen tot en met ronde k gemaakt zijn: de keten van ouders, met elke vouw van
  * een latere ronde plat.
  */
-function platBij(x: Geplaatst, alle: Geplaatst[], r: Map<string, number>, k = 0): Mat {
+export function platBij(x: Geplaatst, alle: Geplaatst[], r: Map<string, number>, k = 0): Mat {
   const perId = new Map(alle.map((y) => [y.paneel.id, y]));
   const keten: Geplaatst[] = [];
   for (let y: Geplaatst | undefined = x; y; y = y.ouder ? perId.get(y.ouder) : undefined) keten.unshift(y);

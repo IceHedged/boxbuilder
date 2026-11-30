@@ -1,0 +1,121 @@
+// H25.6.3 (plan 0.8, SN1–SN5): linnen scharnieren. Per strook: b. lijm op de platen, de strook boven de spleet met
+// de maten "15 · j · 15" · c. de strook neergelegd en aangewreven, ook in de spleet. Een strook over een andere
+// strook (SN4) heeft dekking 0,7 en een maat voor de overlap. De strook ligt op de ribbe van zijn twee platen (SN3).
+// Geen DOM.
+import type { Blok3D, Vec3 } from "../ruimte";
+import type { Beeld, BeeldMaat } from "./handeling";
+import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats } from "./geometrie";
+import { hoekenVan, omhulling } from "../ruimte";
+import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
+
+/** De buitennormaal van het zijvlak van de plaat waar de strook op ligt. */
+function plaatNormaal(strook: Blok3D, plaat: Blok3D): Vec3 {
+  const c = contactVlakken([strook], [plaat]);
+  return c[0]?.normaal ?? [0, 1, 0];
+}
+
+/** De richting dwars over de spleet (van plaat A naar plaat B), in het vlak van de strook. */
+function dwars(a: Blok3D, b: Blok3D): Vec3 {
+  return eenheid(min(middenVan([b]), middenVan([a])));
+}
+
+/** De breedte van een blok langs een richting. */
+function breedteLangs(b: Blok3D, r: Vec3): number {
+  const w = hoekenVan(b).map((p) => dot(p, r));
+  return Math.max(...w) - Math.min(...w);
+}
+
+/**
+ * SN2, SN3: de beelden van de scharnieren van een stap. `blokken` = het werkstuk in de stand van de stap (met de
+ * stroken op hun plaats); de stroken van `scharnieren` worden in volgorde gelegd.
+ */
+export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharnieren: string[], uit: Beelden): Beeld[] {
+  const perId = new Map((c.r.linnenScharnieren ?? []).map((s) => [s.id, s]));
+  const strookIds = new Set(scharnieren.flatMap((id) => perId.get(id)?.stroken.map((b) => b.id) ?? []));
+  const gelegd = new Set<string>();
+  const vorigeOp = new Map<string, string>();
+  for (const id of scharnieren) {
+    const s = perId.get(id);
+    if (!s) continue;
+    const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
+    const A = blokken.find((b) => b.id === ida);
+    const B = blokken.find((b) => b.id === idb);
+    const PA = blokken.find((b) => b.id === s.platen[0]);
+    const PB = blokken.find((b) => b.id === s.platen[1]);
+    if (!A || !B || !PA || !PB) continue;
+    const rest = blokken.filter((b) => !strookIds.has(b.id) || gelegd.has(b.id));
+    // SN4: ligt deze strook op een plaat waar al een strook ligt? (o2: twee stroken op K2)
+    const over = [...gelegd].map((x) => blokken.find((b) => b.id === x)!).find((x) => x.volgt && (x.volgt === s.platen[0] || x.volgt === s.platen[1]) && omhullingRaakt(x, x.volgt === s.platen[0] ? A : B));
+    const dekking = over ? 0.7 : undefined;
+    const nA = plaatNormaal(A, PA);
+    const til = 12;
+    const boven = verplaats([A, B], maal(nA, til));
+    const naam = `${s.platen[0]}–${s.platen[1]}`;
+    const d = dwars(PA, PB);
+    const j = spleetTussen(PA, PB, d);
+    const maten: BeeldMaat[] = [];
+    // SN2: "15 · j · 15": de strook op plaat A, de spleet, de strook op plaat B
+    const wa = breedteLangs(A, d) - j / 2;
+    const wb = breedteLangs(B, d) - j / 2;
+    const hoek = middenVan([A, B]);
+    const randA = plus(hoek, maal(d, -(wa + j / 2)));
+    maten.push({ van: randA, naar: plus(randA, maal(d, wa)), waarde: Math.round(wa * 10) / 10, naam: "strook" });
+    maten.push({ van: plus(randA, maal(d, wa)), naar: plus(randA, maal(d, wa + j)), waarde: Math.round(j * 10) / 10, naam: "j", hoofd: true });
+    maten.push({ van: plus(randA, maal(d, wa + j)), naar: plus(randA, maal(d, wa + j + wb)), waarde: Math.round(wb * 10) / 10, naam: "strook" });
+    if (over) {
+      const op = over.volgt === s.platen[0] ? A : B;
+      const ov = overlapLangs(over, op, d);
+      if (ov > 0.05) maten.push({ ...overlapMaat(over, op, d), waarde: Math.round(ov * 10) / 10, naam: "overlap", hoofd: true });
+    }
+    const b = uit.voeg({
+      soort: "lijmen",
+      zin: zin(over ? "beeld.strookOver" : "beeld.strookLijm", { code: naam, a: s.platen[0], b: s.platen[1], j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
+      noemt: [s.platen[0], s.platen[1], "rol.strook"],
+      delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))],
+      symbolen: [{ soort: "lijm" }],
+      maten,
+    });
+    b.lijm = contactVlakken([A, B], [PA, PB]).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    b.beweging = { actie: [ida, idb], richting: maal(nA, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
+    b.pijlen.push({ soort: "recht", van: middenVan(boven), naar: middenVan([A, B]) });
+    gelegd.add(ida);
+    gelegd.add(idb);
+    const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
+    const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)), symbolen: [{ soort: "aandrukken" }] });
+    if (over) cc.maten = maten.filter((m) => m.naam === "overlap");
+    cc.pijlen.push({ soort: "zigzag", van: plus(middenVan([A, B]), maal(d, -j)), naar: plus(middenVan([A, B]), maal(d, j)) });
+    vorigeOp.set(ida, id);
+  }
+  return uit.lijst;
+}
+
+function omhullingRaakt(a: Blok3D, b: Blok3D): boolean {
+  const ha = omhulling([a]);
+  const hb = omhulling([b]);
+  return [0, 1, 2].every((i) => ha.max[i]! > hb.min[i]! - 0.05 && ha.min[i]! < hb.max[i]! + 0.05);
+}
+
+/** De spleet tussen twee platen langs een richting (de kleinste afstand tussen hun hoeken langs d). */
+function spleetTussen(a: Blok3D, b: Blok3D, d: Vec3): number {
+  const wa = hoekenVan(a).map((p) => dot(p, d));
+  const wb = hoekenVan(b).map((p) => dot(p, d));
+  return Math.max(0, Math.min(...wb) - Math.max(...wa));
+}
+
+function overlapLangs(a: Blok3D, b: Blok3D, d: Vec3): number {
+  const wa = hoekenVan(a).map((p) => dot(p, d));
+  const wb = hoekenVan(b).map((p) => dot(p, d));
+  return Math.min(Math.max(...wa), Math.max(...wb)) - Math.max(Math.min(...wa), Math.min(...wb));
+}
+
+function overlapMaat(a: Blok3D, b: Blok3D, d: Vec3): { van: Vec3; naar: Vec3 } {
+  const ha = hoekenVan(a);
+  const hb = hoekenVan(b);
+  const lo = Math.max(Math.min(...ha.map((p) => dot(p, d))), Math.min(...hb.map((p) => dot(p, d))));
+  const hi = Math.min(Math.max(...ha.map((p) => dot(p, d))), Math.max(...hb.map((p) => dot(p, d))));
+  const m = midden([...ha, ...hb]);
+  const top = Math.max(...[...ha, ...hb].map((p) => p[1]));
+  const basis: Vec3 = [m[0], top, m[2]];
+  const w = dot(basis, d);
+  return { van: plus(basis, maal(d, lo - w)), naar: plus(basis, maal(d, hi - w)) };
+}

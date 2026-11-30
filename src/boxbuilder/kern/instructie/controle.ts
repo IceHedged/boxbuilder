@@ -9,6 +9,7 @@ import type { TemplateResultaat } from "../templates";
 import { projecteer, vlakkenVan } from "../zicht";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
+import { doos, lichaam, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 import type { Staat } from "./werkstuk";
 
@@ -69,39 +70,6 @@ function heeftDoel(b: Beeld): boolean {
 }
 
 // ------------------------------------------------------------------ BC3
-
-/** Een convex lichaam als vlakken (normaal, waarde). */
-function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
-  return vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
-}
-
-/** De doos om een blok (wereld). */
-function doos(b: Blok3D): { min: Vec3; max: Vec3 } {
-  const h = hoekenVan(b);
-  return { min: [0, 1, 2].map((i) => Math.min(...h.map((p) => p[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...h.map((p) => p[i]!))) as Vec3 };
-}
-
-/** BC3: het volume (mm³) dat twee blokken delen; recht: exact, gedraaid of prisma: met een raster van 8³ punten. */
-export function overlapVolume(a: Blok3D, b: Blok3D): number {
-  const da = doos(a);
-  const db = doos(b);
-  const lo = [0, 1, 2].map((i) => Math.max(da.min[i]!, db.min[i]!));
-  const hi = [0, 1, 2].map((i) => Math.min(da.max[i]!, db.max[i]!));
-  const d = [0, 1, 2].map((i) => hi[i]! - lo[i]!);
-  if (d.some((x) => x <= 1e-9)) return 0;
-  const vol = d[0]! * d[1]! * d[2]!;
-  const recht = (x: Blok3D) => !x.vorm && !x.prisma;
-  if (recht(a) && recht(b)) return vol;
-  const la = lichaam(a);
-  const lb = lichaam(b);
-  const n = 8;
-  let in_ = 0;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
-    const p: Vec3 = [lo[0]! + ((i + 0.5) / n) * d[0]!, lo[1]! + ((j + 0.5) / n) * d[1]!, lo[2]! + ((k + 0.5) / n) * d[2]!];
-    if (la.every((v) => dot(v.n, p) <= v.c + 1e-9) && lb.every((v) => dot(v.n, p) <= v.c + 1e-9)) in_++;
-  }
-  return (vol * in_) / n ** 3;
-}
 
 /** De diepte van een punt in een blok (> 0 = binnen). */
 function diepteIn(p: Vec3, l: { n: Vec3; c: number }[]): number {
@@ -282,7 +250,8 @@ export function bc9(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string[
 /**
  * BC10: elk blok van het werkstuk staat in het beeld (vol of geest). Het werkstuk van een stap: bij een onderdeel
  * het (eerste exemplaar van het) onderdeel; bij een samenvoeging alles wat na deze stap samen is (bij een inzet: de
- * gastheer en de inzet). Alleen blokken die na de stap bestaan.
+ * gastheer en de inzet). In beeld i: wat vóór de stap al bestond, plus de actiedelen van de beelden tot en met i
+ * (een wand die nog niet geplaatst is, hoort nog niet bij het werkstuk).
  */
 export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" | "staat" | "vlakken">): string[] {
   const uit: string[] = [];
@@ -291,10 +260,13 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
   for (const s of m.stappen) {
     const want = verwacht.get(s.nummer);
     if (!want) continue;
+    const voor = ctx.staat[s.nummer - 1]?.blokken ?? new Set<string>();
+    const gedaan = new Set<string>();
     for (const b of s.beelden) {
+      for (const d of b.delen) if (d.rol === "actie") gedaan.add(d.blok.id);
       if (b.fout || b.soort === "snijden") continue;
       const heeft = new Set(b.delen.map((d) => d.blok.id));
-      const mist = [...want].filter((id) => !heeft.has(id));
+      const mist = [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
   }
@@ -340,7 +312,7 @@ export function werkstukPerStap(stappen: HStap[], onderdelen: Onderdeel[], samen
 function handtekening(b: Beeld): string {
   const r = (n: number) => Math.round(n * 10) / 10;
   const delen = b.delen.map((d) => `${d.blok.id}:${d.rol}:${d.geest ? 1 : 0}:${hoekenVan(d.blok).map((p) => p.map(r).join(",")).join(";")}:${(d.bekleed ?? []).length}`).sort();
-  const papier = b.papier.map((p) => `${p.id}:${p.punten.map((q) => q.map(r).join(",")).join(";")}:${p.lijm ? 1 : 0}`).sort();
+  const papier = b.papier.map((p) => `${p.id}:${p.punten.map((q) => q.map(r).join(",")).join(";")}:${p.lijm ? 1 : 0}:${p.actie ? 1 : 0}`).sort();
   return [...delen, "|", ...papier, "|", b.lijm.length, b.soort, b.omgedraaid ? 1 : 0].join("/");
 }
 
@@ -379,10 +351,13 @@ export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleute
     for (const b of s.beelden) {
       const z = ctx.tekst(b.zin);
       for (const x of interneNamen(z, ctx.sleutels)) uit.push(`${fmt(b)}: interne naam "${x}"`);
-      const noemt = (w: string) => z.includes(w) || (b.noemt ?? []).some((n) => z.includes(n));
+      const klein = z.toLowerCase();
+      // een naam in `noemt` mag een sleutel zijn ("lid.bak" → "de bak")
+      const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(ctx.tekst({ sleutel: n }).toLowerCase()));
+      const noemt = (w: string) => z.includes(w) || genoemd;
       const actie = [...new Set(b.delen.filter((d) => d.rol === "actie" && codes.has(d.blok.code)).map((d) => d.blok.code))];
       const mist = actie.filter((c) => !noemt(c));
-      if (actie.length && mist.length === actie.length && !(b.noemt ?? []).some((n) => z.includes(n))) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
+      if (actie.length && mist.length === actie.length && !genoemd) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
       for (const maat of b.maten) {
         if (maat.tegen) continue;
         const g = String(Math.round(maat.waarde * 10) / 10).replace(".", ",");
