@@ -196,3 +196,11 @@ export function stapelStroken(alle: Blok3D[], scharnieren: { id: string; stroken
 function verdik(b: Blok3D): Blok3D {
   return { ...b, min: [b.min[0] - 0.01, b.min[1] - 0.01, b.min[2] - 0.01], max: [b.max[0] + 0.01, b.max[1] + 0.01, b.max[2] + 0.01] };
 }
+
+/** BT6a: het punt op de voorkant van blokken in een richting (het midden van die kant van hun omhulling). */
+export function voorPunt(blokken: Blok3D[], richting: Vec3): Vec3 {
+  const h = omhulling(blokken);
+  const c: Vec3 = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as Vec3;
+  const half = [0, 1, 2].reduce((s, i) => s + Math.abs(richting[i]!) * (h.max[i]! - h.min[i]!) / 2, 0);
+  return plus(c, maal(richting, half));
+}

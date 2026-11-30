@@ -31,11 +31,31 @@ export function beeldMaat(n: number): { b: number; h: number; kolommen: number }
 /** LY5: beelden per pagina. */
 export const PER_PAGINA = 6;
 
+/**
+ * LY5a (STOP 1): de beelden van een stap gelijk over de pagina's verdeeld (7 → 4 + 3, niet 6 + 1), zodat geen
+ * beeld alleen op een vervolgpagina staat.
+ */
+export function verdeling(n: number): number[] {
+  const paginas = Math.max(1, Math.ceil(n / PER_PAGINA));
+  const basis = Math.floor(n / paginas);
+  return Array.from({ length: paginas }, (_, i) => basis + (i < n % paginas ? 1 : 0));
+}
+
+/** LY5a: het aantal beelden op de pagina van beeld i. */
+export function opPaginaVan(n: number, i: number): number {
+  let rest = i;
+  for (const k of verdeling(n)) {
+    if (rest < k) return k;
+    rest -= k;
+  }
+  return verdeling(n).at(-1)!;
+}
+
 /** De binnenmarge van een beeld (letter, kubus, tafelrand). */
 export const BEELD_MARGE = 6;
 
 /** SH4: de schaal 1:n met een rond getal n (de schaal is nooit groter dan wat past). */
-const RONDE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+const RONDE = [1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50];
 export function rondeSchaal(s: number): number {
   const n = RONDE.find((x) => 1 / x <= s + 1e-9) ?? Math.ceil(1 / s);
   return 1 / n;
@@ -97,11 +117,11 @@ export function maakGeesten(b: Beeld, raster = 90): void {
 }
 
 /** BT10: de tafel steekt zoveel mm buiten het werkstuk uit. */
-export const TAFEL_RAND = 10;
+export const TAFEL_RAND = 6;
 
 /** LY3: het tekengebied in een beeld: onder de rij met letter en symbolen (8 mm), 2 mm rand. */
 export function tekenGebied(k: { x: number; y: number; b: number; h: number }): { x: number; y: number; b: number; h: number } {
-  return { x: k.x + 2, y: k.y + 8, b: k.b - 4, h: k.h - 10 };
+  return { x: k.x + 1.5, y: k.y + 7, b: k.b - 3, h: k.h - 8.5 };
 }
 
 /** Alle punten van een beeld (voor de schaal): de delen, het papier, de tafel, pijlen en maten. */
@@ -156,20 +176,19 @@ export function pasCameraToe(m: Beeldmodel): void {
     });
     s.beelden = nieuw;
   }
-  // SH1, SH2: één schaal per groep: de kleinste die elk beeld in zijn kader laat passen (LY3), rond (SH4)
-  const per = new Map<string, number>();
+  // SH1a (STOP 1): één schaal per stap: de grootste die elk beeld van de stap in zijn kader laat passen (LY3, LY5a),
+  // rond (SH4). Zo vult elk beeld zijn kader zo goed als de stap toelaat.
   for (const s of m.stappen) {
     const aantal = s.beelden.length;
+    let fit = Infinity;
     s.beelden.forEach((b, i) => {
-      const opPagina = Math.min(PER_PAGINA, aantal - Math.floor(i / PER_PAGINA) * PER_PAGINA);
-      const kader = beeldMaat(opPagina);
+      const kader = beeldMaat(opPaginaVan(aantal, i));
       const { w, h } = maatOpPapier(b);
       const g = tekenGebied({ x: 0, y: 0, ...kader });
-      const fit = Math.min(g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
-      per.set(b.groep, Math.min(per.get(b.groep) ?? Infinity, fit));
+      fit = Math.min(fit, g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
     });
+    for (const b of s.beelden) b.schaal = rondeSchaal(Number.isFinite(fit) ? fit : 1);
   }
-  for (const s of m.stappen) for (const b of s.beelden) b.schaal = rondeSchaal(per.get(b.groep) ?? 1);
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
 }

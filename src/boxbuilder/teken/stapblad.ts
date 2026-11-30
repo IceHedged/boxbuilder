@@ -2,7 +2,7 @@
 // locator), kolom "Nodig" links (alleen op de eerste pagina van een stap), rechts een raster van grote beelden met
 // onder elk beeld één zin (9 pt), voet met schaal en legenda-sleutel. Een stap met meer dan 6 beelden loopt door
 // op een vervolgpagina (LY5). Zonder DOM: geeft SVG-tekst.
-import { beeldMaat, PER_PAGINA } from "../kern/instructie/camera";
+import { beeldMaat, verdeling } from "../kern/instructie/camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
 import { beeldSvg, type BeeldTeken } from "./beeld";
@@ -174,8 +174,12 @@ function voet(model: Beeldmodel, tk: HandleidingTeksten, tekstVoet: string, scha
 export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (i: number) => string): string[] {
   const s = x.stap;
   const paginas: string[] = [];
-  for (let p = 0; p * PER_PAGINA < Math.max(1, s.beelden.length); p++) {
-    const hier = s.beelden.slice(p * PER_PAGINA, (p + 1) * PER_PAGINA);
+  // LY5a: de beelden gelijk over de pagina's verdeeld
+  const verdeeld = verdeling(s.beelden.length);
+  let begin = 0;
+  for (let p = 0; p < verdeeld.length; p++) {
+    const hier = s.beelden.slice(begin, begin + verdeeld[p]!);
+    begin += verdeeld[p]!;
     const metNodig = p === 0;
     const uit: string[] = [...kop(x, tk, p > 0)];
     if (metNodig) uit.push(...nodig(x, tk));

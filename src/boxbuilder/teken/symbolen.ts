@@ -45,19 +45,23 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
   const zw = "#222";
   switch (soort) {
     case "lijm": {
-      // penseel met arcering eronder
-      const steel = lijn([[X(0.62), Y(0.05)], [X(0.42), Y(0.45)]], zw, d * 1.4);
-      const haar = `<path d="M${n3(X(0.36))} ${n3(Y(0.4))} L${n3(X(0.5))} ${n3(Y(0.48))} L${n3(X(0.34))} ${n3(Y(0.7))} Z" fill="${zw}"/>`;
-      const veeg = [0.18, 0.34, 0.5, 0.66].map((f) => lijn([[X(f), Y(0.95)], [X(f + 0.16), Y(0.79)]], k.lijm, d)).join("");
-      return `<g data-symbool="lijm">${steel}${haar}<rect x="${n3(X(0.1))}" y="${n3(Y(0.78))}" width="${n3(s * 0.8)}" height="${n3(s * 0.18)}" fill="none" stroke="${k.lijm}" stroke-width="${n3(d * 0.7)}"/>${veeg}</g>`;
+      // 3.3a (STOP 1): een platte kwast (steel, metalen bus, haren met lijm), schuin, en een lijmstreek eronder
+      const g = (inhoud: string) => `<g transform="translate(${n3(X(0.58))} ${n3(Y(0.4))}) rotate(40) scale(${n3(s / 10)})">${inhoud}</g>`;
+      const steel = `<path d="M-0.9 -6 Q-0.9 -6.8 0 -6.8 Q0.9 -6.8 0.9 -6 L0.75 -1.2 L-0.75 -1.2 Z" fill="#7a5230" stroke="${zw}" stroke-width="0.2"/>`;
+      const bus = `<rect x="-1.15" y="-1.4" width="2.3" height="1.9" fill="#b8bcc2" stroke="${zw}" stroke-width="0.2"/><path d="M-1.15 -0.6 h2.3" stroke="${zw}" stroke-width="0.12"/>`;
+      const haren = `<path d="M-1.15 0.5 L1.15 0.5 L1.5 3.2 L-1.5 3.2 Z" fill="#e8dcc0" stroke="${zw}" stroke-width="0.2"/><path d="M-1.5 2.4 L1.5 2.4 L1.5 3.2 L-1.5 3.2 Z" fill="${k.lijm}"/>`;
+      const streek = `<path d="M${n3(X(0.06))} ${n3(Y(0.93))} Q${n3(X(0.3))} ${n3(Y(0.78))} ${n3(X(0.62))} ${n3(Y(0.86))}" stroke="${k.lijm}" stroke-width="${n3(s * 0.1)}" stroke-linecap="round" fill="none"/>`;
+      return `<g data-symbool="lijm">${streek}${g(steel + bus + haren)}</g>`;
     }
-    case "aandrukken":
-      return `<g data-symbool="aandrukken">${[0.3, 0.7]
+    case "aandrukken": {
+      // BT6a: rechte aanloop, zigzag, rechte uitloop; de punt op de as
+      return `<g data-symbool="aandrukken">${[0.3, 0.72]
         .map((f) => {
-          const z = zigzag([X(0.08), Y(f)], [X(0.8), Y(f)], 3, s * 0.08);
-          return lijn(z, zw, d) + punt([X(0.95), Y(f)], [1, 0], s * 0.18, zw);
+          const z = zigzag([X(0.22), Y(f)], [X(0.68), Y(f)], 2, s * 0.08);
+          return lijn([[X(0.04), Y(f)], ...z, [X(0.8), Y(f)]], zw, d) + punt([X(0.96), Y(f)], [1, 0], s * 0.18, zw);
         })
         .join("")}</g>`;
+    }
     case "omdraaien": {
       const r = s * 0.36;
       const cx = X(0.5);
@@ -72,8 +76,14 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const gewicht = `<path d="M${n3(X(0.58))} ${n3(Y(0.55))} L${n3(X(0.92))} ${n3(Y(0.55))} L${n3(X(1))} ${n3(Y(0.72))} L${n3(X(0.5))} ${n3(Y(0.72))} Z" fill="${zw}"/>`;
       return `<g data-symbool="drogen">${klok}${gewicht}${tekst ? `<text x="${n3(X(0.5))}" y="${n3(Y(1.02))}" font-family="sans-serif" font-size="${n3(s * 0.26)}" text-anchor="middle" fill="${zw}">${tekst}</text>` : ""}</g>`;
     }
-    case "snijden":
-      return `<g data-symbool="snijden"><path d="M${n3(X(0.1))} ${n3(Y(0.85))} L${n3(X(0.55))} ${n3(Y(0.4))} L${n3(X(0.68))} ${n3(Y(0.52))} Z" fill="#9aa0a6" stroke="${zw}" stroke-width="${n3(d * 0.6)}"/>${lijn([[X(0.6), Y(0.45)], [X(0.92), Y(0.13)]], zw, d * 2.2)}</g>`;
+    case "snijden": {
+      // 3.3a (STOP 1): een hobbymes (silhouet): ribbelige greep, klembus, schuin lemmet
+      const g = (inhoud: string) => `<g transform="translate(${n3(X(0.5))} ${n3(Y(0.5))}) rotate(-40) scale(${n3(s / 10)})">${inhoud}</g>`;
+      const greep = `<rect x="-5" y="-0.8" width="5.6" height="1.6" rx="0.6" fill="${zw}"/>` + [-4.2, -3.4, -2.6, -1.8, -1].map((x) => `<path d="M${x} -0.8 v1.6" stroke="#777" stroke-width="0.18"/>`).join("");
+      const bus = `<path d="M0.6 -0.9 L2 -0.55 L2 0.55 L0.6 0.9 Z" fill="#b8bcc2" stroke="${zw}" stroke-width="0.15"/>`;
+      const lemmet = `<path d="M2 -0.45 L5.2 -0.45 L3.2 0.55 L2 0.55 Z" fill="#e6e8eb" stroke="${zw}" stroke-width="0.18" stroke-linejoin="round"/>`;
+      return `<g data-symbool="snijden">${g(greep + bus + lemmet)}</g>`;
+    }
     case "haaks":
       return `<g data-symbool="haaks">${lijn([[X(0.15), Y(0.1)], [X(0.15), Y(0.85)], [X(0.9), Y(0.85)]], zw, d * 2.2)}${lijn([[X(0.15), Y(0.65)], [X(0.35), Y(0.65)], [X(0.35), Y(0.85)]], zw, d * 0.7)}</g>`;
     case "meetNa": {

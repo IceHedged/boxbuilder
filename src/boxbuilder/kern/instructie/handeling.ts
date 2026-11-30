@@ -80,6 +80,11 @@ export interface BeeldPijl {
   via?: Vec3;
   /** Draai: "180°". */
   tekst?: string;
+  /**
+   * BT6a (STOP 1): een rechte pijl heeft een vaste lengte op papier. "begin": de pijl begint in `van` (aan het
+   * actiedeel) en wijst naar `naar`; "eind": de pijl eindigt in `naar` (op het doel).
+   */
+  vast?: "begin" | "eind";
 }
 
 /** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */

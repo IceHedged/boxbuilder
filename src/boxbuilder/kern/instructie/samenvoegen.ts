@@ -6,7 +6,7 @@ import { platteKast } from "../onderdelen";
 import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
 import type { Beeld, BeeldMaat } from "./handeling";
-import { contactVlakken, dot, maal, middenVan, plus, verplaats, vrijeBaan } from "./geometrie";
+import { contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 
@@ -67,7 +67,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     maten,
   });
   b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
-  b.pijlen.push({ soort: "recht", van: middenVan(begin), naar: middenVan(eind) });
+  const vp = voorPunt(begin, naar);
+  b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
   b.richtlijnen = richtlijnen(begin, eind, naar);
   if (lijm && s.verbinding === "lijm") b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   // HM7 c: op zijn plaats, aandrukken, drogen
@@ -125,7 +126,8 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const vak = vakVoor(actie, r);
   const a = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifVoor", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(voor, () => "actie")], vak: { punten: vak, nummer: nr } });
   a.beweging = { actie: actie.map((b) => b.id), richting: maal(r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(actie) };
-  a.pijlen.push({ soort: "recht", van: middenVan(voor), naar: plus(middenVan(voor), maal(r, -d * 0.6)) });
+  const vl = voorPunt(voor, maal(r, -1));
+  a.pijlen.push({ soort: "recht", van: vl, naar: plus(vl, maal(r, -1)), vast: "begin" });
   uit.voeg({ soort: "schuiven", zin: zin("beeld.schuif", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
   return uit.lijst;
 }

@@ -4,7 +4,7 @@
 // Geen DOM.
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Beeld, BeeldMaat } from "./handeling";
-import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats } from "./geometrie";
+import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
 import { hoekenVan, omhulling } from "../ruimte";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
 
@@ -58,15 +58,24 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     // de maten uit de geometrie: het deel van elke helft op zijn plaat
     const wa = overlapLangs(A, PA, d);
     const wb = overlapLangs(B, PB, d);
-    const hoek = middenVan([A, B]);
-    const randA = plus(hoek, maal(d, -(wa + j / 2)));
-    maten.push({ van: randA, naar: plus(randA, maal(d, wa)), waarde: Math.round(wa * 10) / 10, naam: "strook" });
-    maten.push({ van: plus(randA, maal(d, wa)), naar: plus(randA, maal(d, wa + j)), waarde: Math.round(j * 10) / 10, naam: "j", hoofd: true });
-    maten.push({ van: plus(randA, maal(d, wa + j)), naar: plus(randA, maal(d, wa + j + wb)), waarde: Math.round(wb * 10) / 10, naam: "strook" });
+    // BT8a: de maten als één ketting aan het eind van de strook, op het vlak van de platen; de hulplijnen lopen
+    // langs de strook naar buiten (in het vlak, dus onder de hoek van de plaat)
+    const langs0 = langsVan(A);
+    const eindVan = plus(middenVan([A, B]), maal(nA, -breedteLangs(A, nA) / 2));
+    const basis = plus(eindVan, maal(langs0, breedteLangs(A, langs0) / 2));
+    const randPA = Math.max(...hoekenVan(PA).map((p) => dot(p, d)));
+    const op = (w: number): Vec3 => plus(basis, maal(d, w - dot(basis, d)));
+    const kett = [randPA - wa, randPA, randPA + j, randPA + j + wb];
+    maten.push({ van: op(kett[0]!), naar: op(kett[1]!), waarde: Math.round(wa * 10) / 10, naam: "strook", opzij: langs0 });
+    maten.push({ van: op(kett[1]!), naar: op(kett[2]!), waarde: Math.round(j * 10) / 10, naam: "j", hoofd: true, opzij: langs0 });
+    maten.push({ van: op(kett[2]!), naar: op(kett[3]!), waarde: Math.round(wb * 10) / 10, naam: "strook", opzij: langs0 });
     if (over) {
-      const op = over.volgt === s.platen[0] ? A : B;
-      const ov = overlapLangs(over, op, d);
-      if (ov > 0.05) maten.push({ ...overlapMaat(over, op, d), waarde: Math.round(ov * 10) / 10, naam: "overlap", hoofd: true });
+      const opPl = over.volgt === s.platen[0] ? A : B;
+      const ha = hoekenVan(over).map((p) => dot(p, d));
+      const hb = hoekenVan(opPl).map((p) => dot(p, d));
+      const lo = Math.max(Math.min(...ha), Math.min(...hb));
+      const hi = Math.min(Math.max(...ha), Math.max(...hb));
+      if (hi - lo > 0.05) maten.push({ van: plus(op(lo), maal(langs0, 6)), naar: plus(op(hi), maal(langs0, 6)), waarde: Math.round((hi - lo) * 10) / 10, naam: "overlap", opzij: langs0 });
     }
     const b = uit.voeg({
       soort: "lijmen",
@@ -78,7 +87,8 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     });
     b.lijm = contactVlakken([A, B], [PA, PB, ...rest.filter((x) => strookIds.has(x.id))], true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     b.beweging = { actie: [ida, idb], richting: maal(nA, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
-    b.pijlen.push({ soort: "recht", van: middenVan(boven), naar: middenVan([A, B]) });
+    const vp = voorPunt(boven, maal(nA, -1));
+    b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(nA, -1)), vast: "begin" });
     gelegd.add(ida);
     gelegd.add(idb);
     const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));

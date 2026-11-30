@@ -172,16 +172,14 @@ export function bc5(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ BC6, BC7
 
-/** BC6, SH1, SH2: één schaal per onderdeel en per samenvoeging. */
+/** BC6, SH1a (STOP 1): één schaal per stap (alle beelden van een stap op dezelfde schaal). */
 export function bc6(m: Beeldmodel): string[] {
-  const per = new Map<string, Set<number>>();
-  for (const b of alleBeelden(m)) {
-    if (b.schaal === undefined || b.fout) continue;
-    const set = per.get(b.groep) ?? new Set<number>();
-    set.add(Math.round(b.schaal * 1e4) / 1e4);
-    per.set(b.groep, set);
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const set = new Set(s.beelden.filter((b) => b.schaal !== undefined && !b.fout).map((b) => Math.round(b.schaal! * 1e4) / 1e4));
+    if (set.size > 1) uit.push(`stap ${s.nummer}: ${set.size} schalen (${[...set].map((x) => x.toFixed(3)).join(", ")})`);
   }
-  return [...per].filter(([, s]) => s.size > 1).map(([g, s]) => `groep ${g}: ${s.size} schalen (${[...s].map((x) => x.toFixed(3)).join(", ")})`);
+  return uit;
 }
 
 /** De korte zijde (mm op papier) van het actiedeel in een beeld, of undefined zonder actiedeel. */

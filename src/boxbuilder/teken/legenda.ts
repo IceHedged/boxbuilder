@@ -77,8 +77,16 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const pk = (y: number) => kader(X, y, 34, 22);
   const pijl = (soort: "recht" | "boog" | "zigzag" | "draai", y: number, naam: string) => {
     const k = pk(y);
-    const p = soort === "boog" ? { soort, van: [0, 2, 30] as Vec3, naar: [0, 30, 0] as Vec3, via: [0, 26, 26] as Vec3 } : soort === "draai" ? { soort, van: [0, 10, 20] as Vec3, naar: [40, 10, 20] as Vec3, tekst: "180°" } : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
-    uit.push(beeldSvg(voorbeeld({ pijlen: [p] }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(`legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
+    // BT6a: de pijlen op hun echte grootte (vaste lengte, punt op de as)
+    const p =
+      soort === "boog"
+        ? { soort, van: [0, 2, 30] as Vec3, naar: [0, 40, 0] as Vec3, via: [0, 34, 26] as Vec3 }
+        : soort === "draai"
+          ? { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3, tekst: "180°" }
+          : soort === "recht"
+            ? { soort, van: [0, 2, 20] as Vec3, naar: [10, 2, 20] as Vec3, vast: "begin" as const }
+            : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
+    uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(`legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
   };
   pijl("recht", 33, "");
   pijl("boog", 56, "");

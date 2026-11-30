@@ -11,6 +11,7 @@ import type { TemplateResultaat } from "../kern/templates";
 import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
 import { legendaPagina } from "../teken/legenda";
 import { stapbladen } from "../teken/stapblad";
+import { verdeling } from "../kern/instructie/camera";
 import { teksten } from "./handleiding";
 
 /** LY1: de locator: het hele werkstuk dicht, de blokken van de stap in de actiekleur, de rest doorzichtig. */
@@ -44,7 +45,7 @@ export function maakHandleiding08(o: Ontwerp, r: TemplateResultaat, taal: Taal, 
   for (const s of model.stappen) {
     if (opties.stappen && !opties.stappen.includes(s.id)) continue;
     const loc = locator(o, r, s);
-    const n = Math.max(1, Math.ceil(s.beelden.length / 6));
+    const n = verdeling(s.beelden.length).length;
     for (let i = 0; i < n; i++) {
       inhoud.push({ titel: `${s.nummer}. ${s.id}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}) }, tk, () => voet)[i]! });
     }

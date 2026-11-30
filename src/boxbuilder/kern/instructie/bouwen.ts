@@ -5,7 +5,7 @@
 import { eigenBlokken } from "../onderdelen";
 import { hoekenVan, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
-import { contactVlakken, maal, middenVan, verplaats, vrijeBaan } from "./geometrie";
+import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, isStrook, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 
 const opp = (b: Blok3D) => {
@@ -58,7 +58,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       const d = 15;
       const begin = verplaats(groep, [0, d, 0]);
       const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.bodemOpTafel", { actie: opsomming(namen) }), noemt: namen, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
-      b.pijlen.push({ soort: "recht", van: middenVan(begin), naar: maal(middenVan(groep), 1) });
+      // BT6a: de pijl eindigt op het doel (de bodem ligt al op zijn plaats)
+      const top = voorPunt(groep, [0, 1, 0]);
+      b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
       geplaatst.push(...groep);
       return;
     }
@@ -79,7 +81,12 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     b.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
     const w = maal(baan.weg, -1);
     b.beweging = { actie: namen, richting: w, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(groep) };
-    b.pijlen.push({ soort: "recht", van: middenVan(begin), naar: middenVan(groep) });
+    // BT6a: de pijl begint aan de voorkant van het actiedeel en heeft een vaste lengte
+    // één pijl per deel (BT6: de pijl begint aan het actiedeel)
+    for (const x of begin) {
+      const vp = voorPunt([x], w);
+      b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, w), vast: "begin" });
+    }
     b.richtlijnen = richtlijnen(begin, groep, w);
     geplaatst.push(...groep);
   });

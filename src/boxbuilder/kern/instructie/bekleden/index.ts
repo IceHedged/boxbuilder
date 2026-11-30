@@ -12,7 +12,7 @@ import { matPunt, matRichting, omhulling, type Blok3D, type Mat, type Vec3 } fro
 import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
-import { eenheid, lengte, maal, midden, middenVan, min, plus, verplaats } from "../geometrie";
+import { eenheid, lengte, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "../recept";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
@@ -213,7 +213,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
       b.papier = [...klaar, ...papier((y) => y.gevouwen, { actie: () => true, schuif: [0, til, 0] })];
       const m0 = midden(b.papier.filter((p) => p.actie).flatMap((p) => p.punten));
-      b.pijlen.push({ soort: "recht", van: m0, naar: plus(m0, [0, -til + 4, 0]) });
+      const laag = Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])));
+      b.pijlen.push({ soort: "recht", van: [m0[0], laag, m0[2]], naar: [m0[0], laag - 1, m0[2]], vast: "begin" });
     } else if (liggend) {
       const til = 25;
       const doel = kastAchtig && nieuw.size ? skelet.filter((b) => nieuw.has(b.id) && b.materiaal === "karton") : karton;
@@ -227,7 +228,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       });
       b.papier = [...klaar, ...(hoeken ? heelVel(plat, { lijm: true }) : papier(plat, { lijm: true }))];
       b.beweging = { actie: doel.map((z) => z.id), richting: [0, -1, 0], afstand: til, begin: middenVan(boven), eind: middenVan(doel) };
-      b.pijlen.push({ soort: "recht", van: middenVan(boven), naar: middenVan(doel) });
+      const vp = voorPunt(boven, [0, -1, 0]);
+      b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
       b.richtlijnen = richtlijnenNaar(boven, doel);
       if (kastAchtig && doel.length > 1) b.maten.push(...spleetMaten(doel));
     } else {
@@ -242,7 +244,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const hm = v.extra?.hm ?? 1.5 * c.t + 0.5;
       const b = uit.voeg({ soort: "snijden", zin: zin("beeld.hoeken", { hm: g(hm) }), delen: doelDelen(), symbolen: [{ soort: "snijden" }] });
       b.papier = [...klaar, ...papier(plat, { actie: (y) => y === g0[0] })];
-      b.maten.push({ van: [0, 0, 0], naar: [hm, 0, 0], waarde: hm, naam: "hm", hoofd: true });
+      // N10, BT8a: de hoekmarge op een hoek van de platen: van de hoek van de plaat langs de diagonaal tot de knip
+      const hp = omhulling(skelet.filter((z) => z.materiaal === "karton"));
+      const hoekP: Vec3 = [hp.max[0], hp.min[1], hp.max[2]];
+      const diag: Vec3 = [Math.SQRT1_2, 0, Math.SQRT1_2];
+      b.maten.push({ van: hoekP, naar: plus(hoekP, maal(diag, hm)), waarde: hm, naam: "hm", hoofd: true, opzij: [Math.SQRT1_2, 0, -Math.SQRT1_2] });
     }
     // de rondes: alles tot en met ronde k gevouwen
     for (let k = soort === "binnen" ? 0 : 1; k <= max; k++) {
@@ -404,8 +410,8 @@ function spleet(platen: Blok3D[]): number {
 }
 
 /** BT8: maatlijnen van de spleten tussen naburige platen (plat op de tafel). */
-function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean }[] {
-  const uit: { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean }[] = [];
+function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean; opzij?: Vec3 }[] {
+  const uit: { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean; opzij?: Vec3 }[] = [];
   const dozen = platen.map((b) => omhulling([b]));
   for (let i = 0; i < platen.length; i++) for (let j = 0; j < platen.length; j++) {
     if (i === j) continue;
@@ -418,12 +424,15 @@ function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number;
       const lo = Math.max(a.min[ander], b.min[ander]);
       const hi = Math.min(a.max[ander], b.max[ander]);
       if (hi - lo < 5) continue;
+      // BT8a: aan het eind van de spleet, op het bovenvlak; de hulplijnen naar buiten, langs de spleet (in het vlak)
       const van: Vec3 = [0, a.max[1], 0];
       const naar: Vec3 = [0, a.max[1], 0];
       van[as] = a.max[as];
       naar[as] = b.min[as];
       van[ander] = naar[ander] = hi;
-      uit.push({ van, naar, waarde: Math.round(gat * 10) / 10, naam: "j", hoofd: true });
+      const opzij: Vec3 = [0, 0, 0];
+      opzij[ander] = 1;
+      uit.push({ van, naar, waarde: Math.round(gat * 10) / 10, naam: "j", hoofd: true, opzij });
     }
   }
   return uit;

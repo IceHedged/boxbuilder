@@ -13,6 +13,7 @@ Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%2
 - **Fixtures** `tests/fixtures/0.8/`: scharnierdoos Li 150 en bakkentoren 3 lagen (bak 1 binnen Sierpapier 2), gemaakt uit de beschrijving in het plan (BB1: de analyse en de PDF's ontbreken).
 - **Rekenhulp** `vouwreeks.ts` (AR3): `vouw()` neemt een keuze voor het basispaneel en een voorkeurskant; `platBij`, `rondes` en `lokaal` zijn te gebruiken door de recepten. De oude vouwreeks werkt gelijk (alle tests van 0.7.2 groen).
 - **Teksten**: nieuwe sleutels `beeld.*`, `rol.*`, `rolkort.*`, `rand.*`, `lid.*`, `nodig.*`, `hulp.*`, `stapblad.*`, `legenda.*`, `symbool.*` in `nl.json` en `en.json`. Geen bestaande sleutel veranderd.
+- **Na STOP 1 (oordeel gebruiker)**: kwast en hobbymes als iconen; pijlen met vaste lengte en de lijn op de as van de punt (BT6a); maten in het vlak van het gemeten deel, als ketting (BT8a); één schaal per stap en de beelden gelijk over de pagina's, zodat elk beeld zijn kader vult (SH1a, LY5a; de scharnierdoos van 1:6–1:7 naar 1:3–1:4); de loep op de leegste plek, niet over het detail (SH3a). Besluiten in H10 (BB6, BB7, BB10 bevestigd; BB8: 10 mm per kant, nog te bouwen).
 - **Tests**: `h25-regeldocument-08`, `h25-beeldcontrole` (elke BC vindt een gemaakte fout), `h25-werkstuk` (WS1–WS5), `h25-tekenen` (BSP, kanalen, symbolen, legenda); zwaar: `h25-rood-071`, `h25-beeldcontrole-08` (alle kaarten), `h25-proef` (PROEF=1). Geen snapshot veranderd; geen nieuwe bibliotheek.
 
 ## 0.7.2 – 29 november 2026
