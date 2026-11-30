@@ -54,3 +54,11 @@ describe("WT-18: dubbelzijdig", () => {
     await expect(maakWikkelPdf(wikkel99, { ...inst, binnen: lang }, geenBron, "t", undefined, letters)).rejects.toThrow(/past niet/);
   });
 });
+
+describe("BT-5 (plan 0.7.3, GS6): overlappende gatnummers geven een waarschuwing, de PDF wordt gemaakt", () => {
+  it("30 gaten op 1 mm: nummers op 4 pt, overlap; toch 2 pagina's met het gatenschema", async () => {
+    const dicht = { stappen: ["in 1", "uit 2", "in 3 (rug)"], gaten: Array.from({ length: 30 }, (_, i) => ({ nummer: i + 1, x: 20 + i, d: 5 })), rug: 99 };
+    const pdf = await maakWikkelPdf(wikkel99, { ...inst, binnen: { titel: "Naaivolgorde", kop: "kop", staart: "staart", vakken: Array(6).fill(dicht) } }, geenBron, "t", undefined, letters);
+    expect(tel(pdf, /\/Type \/Page\b/g)).toBe(2);
+  });
+});
