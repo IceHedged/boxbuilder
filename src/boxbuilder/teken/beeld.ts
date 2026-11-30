@@ -447,7 +447,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const s = b.schaal ?? Math.min(g.b / Math.max(maxX - minX, 1e-6), g.h / Math.max(maxY - minY, 1e-6));
   // SH3: met een loep schuift de tekening naar links en staat de loep rechts, als er plaats is
   const breed = (maxX - minX) * s;
-  const metLoep = !!b.loep && !t.klein && g.b - breed >= 2 * 22.5 + 4;
+  const metLoep = !!b.loep && !t.klein && g.b - breed >= 2 * loepStraal(k) + 4;
   const cx = metLoep ? g.x + breed / 2 + 1 : g.x + g.b / 2;
   const cy = g.y + g.h / 2;
   const ox = cx - ((minX + maxX) / 2) * s;
@@ -508,9 +508,14 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
 }
 
 /** SH3: een rond kader van 45 mm met het detail vergroot (2:1 … 4:1) en een lijn naar zijn plaats. */
+/** SH3: de loep is 45 mm op papier; in een klein kader (legenda) kleiner, zodat hij erin past. */
+function loepStraal(k: Kader): number {
+  return Math.min(22.5, (k.h - 12) / 2);
+}
+
 function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
   const l = b.loep!;
-  const r = 22.5;
+  const r = loepStraal(k);
   const doel = P(l.midden);
   const kandidaten = rechts ? [{ x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + 8), k.y + k.h - r - 2) }] : [
     { x: k.x + k.b / 2, y: k.y + r + 8 },

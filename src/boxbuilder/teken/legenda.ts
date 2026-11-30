@@ -65,9 +65,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     ...onder(k7, tk.t("legenda.richtlijn")),
   );
   const k8 = kader(BLAD.marge + 60, 147, 56, 38);
-  const a = doos("K1", [0, 0, 0], [40, 2, 30], "K1");
-  const b = doos("K2", [43, 0, 0], [70, 2, 30], "K2");
-  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [40, 2, 30], naar: [43, 2, 30], waarde: 3, naam: "j", hoofd: true }], schaal: 0.6, loep: { midden: [41.5, 2, 30], straal: 22.5 / (4 * 0.6), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
+  // SH3: een klein voorbeeld, zodat de loep ernaast past
+  const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
+  const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
+  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
   const k9 = kader(BLAD.marge + 120, 147, 27, 38);
   const k9b = kader(BLAD.marge + 149, 147, 27, 38);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));

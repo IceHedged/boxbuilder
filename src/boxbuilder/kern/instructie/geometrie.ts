@@ -55,7 +55,9 @@ export function overlapVolume(a: Blok3D, b: Blok3D): number {
   let in_ = 0;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
     const p: Vec3 = [lo[0]! + ((i + 0.5) / n) * d[0]!, lo[1]! + ((j + 0.5) / n) * d[1]!, lo[2]! + ((k + 0.5) / n) * d[2]!];
-    if (la.every((v) => dot(v.n, p) <= v.c + 1e-9) && lb.every((v) => dot(v.n, p) <= v.c + 1e-9)) in_++;
+    // BC3: alleen punten echt binnen beide blokken; een punt op een gedeeld raakvlak (gedraaide platen die tegen elkaar
+    // liggen: het raster valt dan precies op het vlak) is geen overlap
+    if (la.every((v) => dot(v.n, p) < v.c - 1e-6) && lb.every((v) => dot(v.n, p) < v.c - 1e-6)) in_++;
   }
   return (vol * in_) / n ** 3;
 }
@@ -154,7 +156,7 @@ export function vrijeBaan(actie: Blok3D[], rest: Blok3D[], open: Vec3[] = []): {
     const d = afstandVan(actie, rest, e);
     const fout = baanVrij(actie, rest, e, d);
     if (!fout) return { weg: e, afstand: d };
-    laatste = fout;
+    laatste = laatste ? `${laatste}; ${fout}` : fout;
   }
   return { fout: `geen vrije baan (${laatste})` };
 }

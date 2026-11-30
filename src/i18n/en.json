@@ -1637,6 +1637,8 @@
   "beeld.strookAan": "Rub strip {code} down, also into the gap.",
   "beeld.proef": "Fold {b} up 90°: the hinge turns easily.",
   "beeld.lijmOp": "Spread glue on {gastheer}, where {actie} goes.",
+  "beeld.laagIn": "Glue tray {n} into {helft}.",
+  "beeld.lagenAan": "Press all trays down and let them dry.",
   "beeld.plaats": "Place {actie} on {gastheer}.",
   "beeld.plaatsMaten": "Place {actie} on {gastheer}: {maten}.",
   "beeld.maat": "{waarde} mm from {rand}",

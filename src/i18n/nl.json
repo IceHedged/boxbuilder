@@ -1637,6 +1637,8 @@
   "beeld.strookAan": "Wrijf strook {code} aan, ook in de spleet.",
   "beeld.proef": "Vouw {b} 90° omhoog: het scharnier draait licht.",
   "beeld.lijmOp": "Smeer lijm op {gastheer}, op de plaats van {actie}.",
+  "beeld.laagIn": "Lijm bak {n} in {helft}.",
+  "beeld.lagenAan": "Druk alle bakken aan en laat drogen.",
   "beeld.plaats": "Zet {actie} op {gastheer}.",
   "beeld.plaatsMaten": "Zet {actie} op {gastheer}: {maten}.",
   "beeld.maat": "{waarde} mm van {rand}",
