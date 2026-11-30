@@ -29,8 +29,6 @@ export interface BeeldTeken {
   patroon: ReadonlySet<string>;
   /** BR4: de naam van een rol op een paneel ("bodem"). */
   rolLabel: (rol: string) => string;
-  /** BT10: "VOOR". */
-  voor: string;
   getal: (n: number) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
@@ -269,11 +267,11 @@ function tekstMidden(q: P2[], tekst: string, grootte: number, kleur: string, vet
 }
 
 /** BT6a (STOP 1): de vaste maten van de pijlen op papier (mm). */
-export const PIJL = { recht: 8, kop: 2.5, zigzag: 12, dikte: 0.5 } as const;
+export const PIJL = { recht: 8, kop: 2.5, zigzag: 12, boog: 8, dikte: 0.5 } as const;
 
 /** BT6, BT6a: een pijl op papier. De lijn eindigt altijd in het midden van de basis van de punt (op de as). */
 function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
-  const a = P(p.van);
+  let a = P(p.van);
   const b = P(p.naar);
   const kop = PIJL.kop;
   const lijnNaarKop = (van: P2, tot: P2, u: [number, number]) => {
@@ -293,13 +291,35 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
     return `<g data-pijl="recht"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([tot.x, tot.y], u, kop, kleur)}</g>`;
   }
   if (p.soort === "boog") {
-    const v = p.via ? P(p.via) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 5 };
+    let v = p.via ? P(p.via) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 5 };
+    // BT6a (STOP 1): een boogpijl is op papier ten minste 8 mm (koorde); een kortere boog wordt om de punt vergroot
+    if (l < PIJL.boog) {
+      const f = PIJL.boog / Math.max(l, 1e-6);
+      const schaal = (q: P2): P2 => ({ x: b.x + (q.x - b.x) * f, y: b.y + (q.y - b.y) * f });
+      if (l < 1e-6) return "";
+      v = schaal(v);
+      a = schaal(a);
+    }
+    // BT6a: een boog blijft op papier zichtbaar krom: het hoogste punt ligt ten minste 1/4 van de koorde naast de koorde
+    {
+      const k = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const n = { x: -(b.y - a.y) / k, y: (b.x - a.x) / k };
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const h = (v.x - m.x) * n.x + (v.y - m.y) * n.y;
+      const min = k / 4;
+      if (Math.abs(h) < min) {
+        // de kant van de wereld-boog; zonder kant: naar boven op papier
+        const teken = Math.abs(h) > 1e-6 ? Math.sign(h) : n.y < 0 ? 1 : -1;
+        v = { x: m.x + n.x * min * teken, y: m.y + n.y * min * teken };
+      }
+    }
     const c = { x: 2 * v.x - (a.x + b.x) / 2, y: 2 * v.y - (a.y + b.y) / 2 };
     // de raaklijn aan het eind (b − c) is de as van de punt; de kromme stopt op de basis van de punt
     const tl = Math.hypot(b.x - c.x, b.y - c.y) || 1;
     const u: [number, number] = [(b.x - c.x) / tl, (b.y - c.y) / tl];
     const e = { x: b.x - u[0] * kop * 0.95, y: b.y - u[1] * kop * 0.95 };
-    return `<g data-pijl="boog"><path d="M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}</g>`;
+    const boog = `M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}`;
+    return `<g data-pijl="boog"><path d="${boog}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${boog}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}</g>`;
   }
   if (p.soort === "zigzag") {
     // BT6a: vaste lengte, gecentreerd op het midden van van–naar; recht in en uit, zodat beide punten op de as staan
@@ -438,7 +458,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   };
   const P = (p: Vec3): P2 => Pk(matPunt(m, p));
   const uit: string[] = [`<defs><clipPath id="${id}"><rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}"/></clipPath></defs>`, `<g clip-path="url(#${id})" data-beeld="${b.id}">`];
-  // BT10: de tafel onder het werkstuk, met de rand VOOR
+  // BT10 (STOP 1): de tafel onder het werkstuk; waar voor is, toont de oriëntatiekubus (geen tekst "VOOR")
   if (wereld.length) {
     const ymin = Math.min(...vh.flatMap((v) => v.punten.map((p) => p[1])));
     const xs = vh.flatMap((v) => v.punten.map((p) => p[0]));
@@ -447,11 +467,6 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const [x0, x1, z0, z1] = [Math.min(...xs) - r, Math.max(...xs) + r, Math.min(...zs) - r, Math.max(...zs) + r];
     const hoeken: Vec3[] = [[x0, ymin - 0.3, z0], [x1, ymin - 0.3, z0], [x1, ymin - 0.3, z1], [x0, ymin - 0.3, z1]];
     uit.push(`<path d="${pad(hoeken.map(P))}" fill="${KLEUR.tafel}" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>`);
-    const voorRand = P([(x0 + x1) / 2, ymin - 0.3, z1]);
-    const binnenRand = P([(x0 + x1) / 2, ymin - 0.3, z1 - r]);
-    const d = { x: voorRand.x - binnenRand.x, y: voorRand.y - binnenRand.y };
-    const l = Math.hypot(d.x, d.y) || 1;
-    if (!t.klein) uit.push(`<text x="${n3(voorRand.x + (d.x / l) * 2.5)}" y="${n3(voorRand.y + (d.y / l) * 2.5 + 0.8)}" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#9a958c" font-weight="bold" letter-spacing="0.3" data-voor="1">${esc(t.voor)}</text>`);
   }
   uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s }));
   // HM6: het doelvak (streeplijn in de actiekleur) met het nummer

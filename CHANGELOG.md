@@ -18,6 +18,8 @@ Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%2
 - **BB8a, strook als één vel**: geen naad tussen de helften, een band boven de spleet (het scharnier); de strook in zijn eigen stap al in de linnenkleur; de witte rand van de contour met platte uiteinden (geen gaatjes).
 - **BB9, binnenkant van een kast als één vel** (besluit gebruiker): scharnierdoos, kabinet, chitsu A/B/C (kruis); de naad, als het vel niet past, midden in een spleet. Uitslag `binnenVelStukken`/`binnenVelKeuzes` (`bekleding/vormen.ts`), recept `instructie/bekleden/kastbinnen.ts`. Scharnierdoos: P4 240,5 × 141,5 in plaats van drie spiegels. Veranderd: `h15-uitslagen` (kast-binnen), snapshot `h15-uitslagen-scherm` (o2, o4, chitsu). Nieuw: `h25-binnenvel`. BC3 daalt van 1016 naar 554.
 - **SH1b** (bevestigd): het vel plat op de tafel (eerste beeld van elke bekleedstap) op een eigen schaal, in het beeld vermeld; de andere beelden van de stap vullen hun kader.
+- **BT6a, boogpijl**: ten minste 8 mm op papier (om de punt vergroot) en met een witte rand; de vouwpijlen van een bovenrand (scharnierdoos 3g) waren alleen een punt.
+- **BT10**: geen "VOOR" meer in elk beeld; de oriëntatiekubus toont de richting. Sleutel `beeld.voor` vervalt, `legenda.tafel` aangepast.
 - **LY3a**: het raster van een pagina past zich aan de vorm van de beelden aan (bijv. 2 × 2 in plaats van 3 smalle kaders); de scharnierdoos stap 3 van 1:4 naar 1:3.
 - **Tests**: `h25-regeldocument-08`, `h25-beeldcontrole` (elke BC vindt een gemaakte fout), `h25-werkstuk` (WS1–WS5), `h25-tekenen` (BSP, kanalen, symbolen, legenda); zwaar: `h25-rood-071`, `h25-beeldcontrole-08` (alle kaarten), `h25-proef` (PROEF=1). Geen snapshot veranderd; geen nieuwe bibliotheek.
 

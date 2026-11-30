@@ -79,7 +79,6 @@
 <defs><clipPath id="b1d"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
 <g clip-path="url(#b1d)" data-beeld="8a">
 <path d="M172.729 71.926 L133.758 94.426 L72.271 58.926 L111.242 36.426 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
-<text x="89.591" y="47.226" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#9a958c" font-weight="bold" letter-spacing="0.3" data-voor="1">VOOR</text>
 <path d="M136.48 52.503 L137.222 52.931 L101.221 73.717 L100.478 73.289 Z" fill="#706758" stroke="#706758" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M137.222 52.931 L101.221 73.717 M100.478 73.289 L136.48 52.503" stroke="#3e3930" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>
 <path d="M140.934 55.083 L140.934 54.969 L104.932 75.754 L104.932 75.869 Z" fill="#897e6b" stroke="#897e6b" stroke-width="0.08" stroke-linejoin="round"/>
@@ -168,7 +167,6 @@
 <defs><clipPath id="b1f"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
 <g clip-path="url(#b1f)" data-beeld="8b">
 <path d="M286.729 71.926 L247.758 94.426 L186.271 58.926 L225.242 36.426 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
-<text x="203.591" y="47.226" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#9a958c" font-weight="bold" letter-spacing="0.3" data-voor="1">VOOR</text>
 <path d="M250.48 52.503 L251.222 52.931 L215.221 73.717 L214.478 73.289 Z" fill="#706758" stroke="#706758" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M251.222 52.931 L215.221 73.717 M214.478 73.289 L250.48 52.503" stroke="#3e3930" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>
 <path d="M254.934 55.083 L254.934 54.969 L218.932 75.754 L218.932 75.869 Z" fill="#897e6b" stroke="#897e6b" stroke-width="0.08" stroke-linejoin="round"/>
@@ -252,7 +250,6 @@
 <defs><clipPath id="b1g"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
 <g clip-path="url(#b1g)" data-beeld="8c">
 <path d="M172.729 158.426 L133.758 180.926 L72.271 145.426 L111.242 122.926 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
-<text x="89.591" y="133.726" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#9a958c" font-weight="bold" letter-spacing="0.3" data-voor="1">VOOR</text>
 <path d="M136.48 139.003 L137.222 139.431 L101.221 160.217 L100.478 159.789 Z" fill="#706758" stroke="#706758" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M137.222 139.431 L101.221 160.217 M100.478 159.789 L136.48 139.003" stroke="#3e3930" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>
 <path d="M140.934 141.583 L140.934 141.469 L104.932 162.254 L104.932 162.369 Z" fill="#897e6b" stroke="#897e6b" stroke-width="0.08" stroke-linejoin="round"/>
@@ -358,7 +355,6 @@
 <defs><clipPath id="b1i"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
 <g clip-path="url(#b1i)" data-beeld="8d">
 <path d="M286.729 158.426 L247.758 180.926 L186.271 145.426 L225.242 122.926 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
-<text x="203.591" y="133.726" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#9a958c" font-weight="bold" letter-spacing="0.3" data-voor="1">VOOR</text>
 <path d="M250.48 139.003 L251.222 139.431 L215.221 160.217 L214.478 159.789 Z" fill="#706758" stroke="#706758" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M251.222 139.431 L215.221 160.217 M214.478 159.789 L250.48 139.003" stroke="#3e3930" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>
 <path d="M254.934 141.583 L254.934 141.469 L218.932 162.254 L218.932 162.369 Z" fill="#897e6b" stroke="#897e6b" stroke-width="0.08" stroke-linejoin="round"/>

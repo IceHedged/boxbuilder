@@ -15,7 +15,7 @@ const doos = (id: string, min: Vec3, max: Vec3): Blok3D => ({ id, code: id, groe
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, code: b.id, ...extra });
 const beeld = (x: Partial<Beeld>): Beeld => nieuwBeeld(1, 0, { soort: "plaatsen", camera: "boven-voor-rechts", groep: "g", zin: { sleutel: "z" }, schaal: 0.5, ...x });
 const tk = teksten("nl");
-const teken = (b: Beeld) => beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, voor: "VOOR", getal: tk.g });
+const teken = (b: Beeld) => beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, getal: tk.g });
 
 describe("TV1–TV3: BSP en orakel", () => {
   it("een bak (bodem + 4 wanden): 100 % gelijk aan het orakel", () => {
@@ -51,6 +51,23 @@ describe("N38–N41, BT: de kanalen", () => {
     const svg = teken(beeld({ delen: [deel(doos("A", [0, 0, 0], [60, 2, 40]), "rest", { bekleed: [{ index: 2, materiaal: { soort: "linnen", rol: "l", kleur: "#9c8f7a", vlak: "v", stap: 1 } }] })] }));
     expect(svg).toContain('data-linnen="1"');
     expect(svg).not.toContain(KLEUR.actie);
+  });
+  it("BT6a: een boogpijl is op papier ten minste 8 mm, ook bij een kleine vouw", () => {
+    const b = beeld({ delen: [deel(doos("A", [0, 0, 0], [40, 2, 40]))], pijlen: [{ soort: "boog", van: [0, 4, 20], naar: [0, 2, 18], via: [0, 3, 18.5] }] });
+    const svg = teken(b);
+    const g = svg.split('data-pijl="boog">')[1]!;
+    const [x0, y0] = g.match(/M([\d.-]+) ([\d.-]+)/)!.slice(1).map(Number) as [number, number];
+    const kop = g.match(/<path d="M([\d.-]+) ([\d.-]+)/g)!;
+    expect(kop.length).toBeGreaterThan(0);
+    // de punt ligt op `naar`; de boog begint ten minste 8 mm ervandaan
+    const eind = g.match(/Q[\d.-]+ [\d.-]+ ([\d.-]+) ([\d.-]+)/)!.slice(1).map(Number) as [number, number];
+    expect(Math.hypot(eind[0] - x0, eind[1] - y0)).toBeGreaterThan(8 - 2.5 - 0.5);
+    expect(g).toContain('stroke="#ffffff"');
+  });
+  it("BT10 (STOP 1): geen tekst VOOR op de tafel; de kubus toont de richting", () => {
+    const svg = teken(beeld({ delen: [deel(doos("A", [0, 0, 0], [40, 2, 40]))] }));
+    expect(svg).toContain("data-tafel");
+    expect(svg).not.toContain("data-voor");
   });
   it("BT11: na omdraaien staat B onder", () => {
     expect(teken(beeld({ delen: [deel(doos("A", [0, 0, 0], [60, 2, 40]))], omgedraaid: true }))).toContain('data-kubus="omgedraaid"');

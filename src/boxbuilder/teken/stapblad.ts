@@ -34,7 +34,7 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), voor: tk.t("beeld.voor"), getal: tk.g };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), getal: tk.g };
 }
 
 export interface StapbladInhoud {
