@@ -982,6 +982,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | BC3a | **Overlap van gedraaide delen** (W5): twee gedraaide platen die tegen elkaar liggen, overlappen niet; een rasterpunt op het gedeelde raakvlak telt niet als overlap (BC3 en de vrije baan, HM2). |
 | HM2a | **Losse stukken** (W5): heeft het hele actiedeel geen vrije baan, maar bestaat het uit losse stukken (D2: de middendriehoek onder en boven de romp), dan wordt elk stuk apart geplaatst, van onder naar boven; de stukken die nog komen, wachten naast het werkstuk. |
 | HM6a | **Elke lade in haar eigen richting** (W5): elke lade (en de tweede kap van D7) schuift langs haar eigen as vóór haar vak; lades met dezelfde richting in één beeld; daarna één beeld "helemaal in". Een samenvoeging "schuif" zonder lade (een deksel passen) is plaatsen met een vrije baan, zonder lijm: twee beelden (b, c), c zonder aandrukken en drogen (HM7). |
+| HM4b | **Dichtklappen met een tussenbeeld** (6.3, W5): heeft de kast een tweede scharnierlaag (de deksel aan de rug), dan eerst "Klap de kast half dicht: de rug rechtop" (de eerste laag dicht, 90°; de deksel in het verlengde van de rug), dan "Klap de kast dicht"; elk met een boogpijl. Een onderdeel op de kast (de romp, de bak) volgt de plaat waar het op staat, ook in de platte stand. |
 
 ## 11. Bouwstenen en templates (vanaf 0.2)
 

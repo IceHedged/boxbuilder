@@ -54,3 +54,18 @@ describe("6.3, HM2a, HM6a: geen fout 'geen vrije baan'; elke lade in haar eigen 
     expect(stap.beelden.at(-1)!.zin.sleutel).toBe("beeld.zitOp");
   });
 });
+
+describe("6.3, HM4: bak op de kast, daarna dichtklappen met een tussenbeeld op 90°", () => {
+  it.each(["o2", "o3"] as const)("%s: kast plat open; bak erboven, dan erop; twee beelden dichtklappen met een boogpijl", (id) => {
+    const o = nieuwOntwerpVan(id, "nl");
+    const { model, fouten } = maakBeeldmodel(o, berekenTemplate(o));
+    expect(fouten).toEqual([]);
+    const stap = model.stappen.find((s) => s.beelden.filter((b) => b.soort === "dichtklappen").length > 0)!;
+    const klap = stap.beelden.filter((b) => b.soort === "dichtklappen");
+    expect(klap.map((b) => b.zin.sleutel)).toEqual(["beeld.klapHalf", "beeld.klapDicht"]);
+    for (const b of klap) expect(b.pijlen.map((p) => p.soort)).toEqual(["boog"]);
+    const plaats = stap.beelden.find((b) => b.soort === "plaatsen")!;
+    // richting (0, −1, 0) van begin naar eind
+    expect(plaats.beweging!.richting[1]).toBeCloseTo(-1, 6);
+  });
+});

@@ -36,14 +36,23 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   if ((c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) return lagenVerlijmen(c, uit, actieIds, zicht);
   // HM4: een kast met scharnieren plat open op de tafel; het actiedeel volgt de plaat waar het op staat
   let plat: Map<string, Mat> | undefined;
+  let actieOpKast: Blok3D[] = actie;
   const kast = c.onderdelen.find((x) => s.delen.includes(x.id) && x.soort === "kast" && !mee.has(x.id));
+  // HM4: een blok volgt zijn plaat; een onderdeel op de kast (de romp, de bak) volgt de plaat waar het op staat
+  const kastPlaten = kast ? dicht.filter((b) => kast.blokken.includes(b.id) && !b.volgt) : [];
+  const plaatVan = new Map<string, string>();
+  for (const o of c.onderdelen.filter((x) => x.id !== kast?.id)) {
+    const blokken = dicht.filter((b) => o.blokken.includes(b.id));
+    const p = blokken.length ? contactVlakken(blokken, kastPlaten)[0]?.gastheer.blok : undefined;
+    if (p) for (const b of blokken) plaatVan.set(b.id, p);
+  }
+  const matrixOpKast = (M: Map<string, Mat>, b: Blok3D): Mat => M.get(b.volgt ?? b.id) ?? M.get(plaatVan.get(b.id) ?? "") ?? EENHEID;
   if (kast && (c.r.scharnieren?.length ?? 0) > 0 && s.verbinding === "lijm") {
     plat = platteKast(rest.filter((b) => kast.blokken.includes(b.id)), c.r.linnenScharnieren ?? []);
-    const drager = contactVlakken(actie, rest)[0]?.gastheer.blok;
-    const m = (drager ? plat.get(drager) : undefined) ?? EENHEID;
-    rest = rest.map((b) => transformeer(b, plat!.get(b.volgt ?? b.id) ?? m));
+    rest = rest.map((b) => transformeer(b, matrixOpKast(plat!, b)));
+    actieOpKast = actie.map((b) => transformeer(b, matrixOpKast(plat!, b)));
   }
-  const eind = plat ? actie.map((b) => b) : actie;
+  const eind = plat ? actieOpKast : actie;
   if (s.verbinding === "schuif") {
     const lijst = schuiven(c, uit, eind, rest, naam);
     if (lijst) return lijst;
@@ -80,7 +89,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: s.verbinding === "inzet" ? zin("beeld.inzet", {}, { actie: naam, gastheer: gastNaam }) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: s.verbinding === "inzet" ? zin("beeld.inzet", {}, { actie: naam, gastheer: gastNaam }) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
@@ -102,13 +111,27 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const bx = (h.max[0] - h.min[0]) * 0.2;
     cc.pijlen.push({ soort: "zigzag", van: [top[0] - bx, h.max[1] + 6, top[2]], naar: [top[0] + bx, h.max[1] + 6, top[2]] });
   }
-  // HM4: na het plaatsen op een platte kast: de kast dichtklappen
+  // HM4, 6.3: na het plaatsen op een platte kast: de kast dichtklappen; met een tweede scharnierlaag (de deksel
+  // aan de rug) eerst een tussenbeeld op 90° (de rug rechtop, de deksel in het verlengde), dan helemaal dicht
   if (plat) {
-    const beweegt = rest.filter((z) => (plat!.get(z.volgt ?? z.id) ?? EENHEID) !== EENHEID).map((z) => z.id);
-    const d = uit.voeg({ soort: "dichtklappen", zin: zin("beeld.klapDicht", {}, { actie: lidVan(c, kast!.id) }), noemt: [lidVan(c, kast!.id)], delen: delenVan(dicht, (z) => (beweegt.includes(z.id) ? "actie" : "rest")) });
-    const van = middenVan(rest.filter((z) => beweegt.includes(z.id)));
-    const naar2 = middenVan(dicht.filter((z) => beweegt.includes(z.id)));
-    d.pijlen.push({ soort: "boog", van, naar: naar2, via: plus(maal(plus(van, naar2), 0.5), [0, Math.hypot(van[0] - naar2[0], van[2] - naar2[2]) * 0.4, 0]) });
+    const kastIds = kast!.blokken;
+    const tussenM = platteKast(dicht.filter((b) => kastIds.includes(b.id)), c.r.linnenScharnieren ?? [], 1);
+    const tussen = dicht.filter((b) => !actieIds.has(b.id)).map((b) => transformeer(b, matrixOpKast(tussenM, b)));
+    const tussenActie = actie.map((b) => transformeer(b, matrixOpKast(tussenM, b)));
+    const anders = (a: Blok3D[], b: Blok3D[]) => a.some((x, i) => x.min.some((v, k) => Math.abs(v - b[i]!.min[k]!) > 0.01) || x.max.some((v, k) => Math.abs(v - b[i]!.max[k]!) > 0.01));
+    const dichtRest = dicht.filter((b) => !actieIds.has(b.id));
+    // (elke stand: de rest en het actiedeel, in dezelfde volgorde)
+    const [s0, s1, s2] = [[...rest, ...eind], [...tussen, ...tussenActie], [...dichtRest, ...actie]];
+    const standen = anders(s1, s0) && anders(s1, s2) ? [s0, s1, s2] : [s0, s2];
+    for (let i = 0; i + 1 < standen.length; i++) {
+      const [van0, naar0] = [standen[i]!, standen[i + 1]!];
+      const beweegt = naar0.filter((z, j) => anders([z], [van0[j]!])).map((z) => z.id);
+      const half = standen.length === 3 && i === 0;
+      const d = uit.voeg({ soort: "dichtklappen", zin: zin(half ? "beeld.klapHalf" : "beeld.klapDicht", {}, { actie: lidVan(c, kast!.id) }), noemt: [lidVan(c, kast!.id)], delen: delenVan(naar0, (z) => (beweegt.includes(z.id) ? "actie" : "rest")) });
+      const van = middenVan(van0.filter((z) => beweegt.includes(z.id)));
+      const naar2 = middenVan(naar0.filter((z) => beweegt.includes(z.id)));
+      d.pijlen.push({ soort: "boog", van, naar: naar2, via: plus(maal(plus(van, naar2), 0.5), [0, Math.hypot(van[0] - naar2[0], van[2] - naar2[2]) * 0.4, 0]) });
+    }
   }
   return uit.lijst;
 }

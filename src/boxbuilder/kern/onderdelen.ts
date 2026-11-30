@@ -434,7 +434,7 @@ const norm = (a: Vec3): Vec3 => {
  * U8: een kast plat op het linnen: vanaf de grootste (laagste) plaat elke plaat om zijn buitenscharnier uitklappen
  * tot hij in het vlak van zijn buur ligt, aan de andere kant van de as. Geeft per blok de matrix.
  */
-export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): Map<string, Mat> {
+export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[], dichtTot = 0): Map<string, Mat> {
   const platen = blokken.filter((b) => b.materiaal === "karton" && !b.volgt);
   const uit = new Map<string, Mat>();
   if (platen.length === 0) return uit;
@@ -446,6 +446,8 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
   const grootste = Math.max(...platen.map(opp));
   const basis = platen.filter((b) => opp(b) >= grootste * 0.9).sort((a, b) => a.min[1] - b.min[1] || opp(b) - opp(a))[0]!;
   uit.set(basis.id, EENHEID);
+  // HM4 (W5): `dichtTot` = de platen tot die diepte (scharnieren vanaf de basis) blijven dicht: het tussenbeeld op 90°
+  const diepte = new Map([[basis.id, 0]]);
   const ids = new Set(platen.map((b) => b.id));
   const buiten = scharnieren.filter((s) => s.zijde === "buiten" && ids.has(s.platen[0]) && ids.has(s.platen[1]));
   const perId = new Map(platen.map((b) => [b.id, b]));
@@ -455,6 +457,12 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
     for (const s of buiten) {
       const kind = s.platen[0] === ouder ? s.platen[1] : s.platen[1] === ouder ? s.platen[0] : null;
       if (!kind || uit.has(kind)) continue;
+      diepte.set(kind, diepte.get(ouder)! + 1);
+      if (diepte.get(kind)! <= dichtTot) {
+        uit.set(kind, uit.get(ouder)!);
+        rij.push(kind);
+        continue;
+      }
       const P = perId.get(ouder)!;
       const K = perId.get(kind)!;
       const a = norm(s.as.richting);
@@ -478,7 +486,9 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
       // het linnen (strook − 2 × 15; bij een vaste hoek t) tot de buurplaat, aan de andere kant van de as
       const pb = transformeer(P, uit.get(ouder)!);
       const kb = transformeer(K, M);
-      const nAs = dikteAs(basis);
+      // de dikte-as van de ouder zoals hij nu ligt (in het tussenbeeld staat de rug rechtop, HM4)
+      const maten = [0, 1, 2].map((i) => pb.max[i]! - pb.min[i]!);
+      const nAs = maten.indexOf(Math.min(...maten)) as 0 | 1 | 2;
       const asWereld = matRichting(uit.get(ouder)!, a).map(Math.abs);
       const langs = asWereld.indexOf(Math.max(...asWereld));
       const rijAs = [0, 1, 2].find((i) => i !== nAs && i !== langs)!;
