@@ -953,7 +953,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | BB11 | LY: "tekst ten minste 2,8 mm". In de tekening staan codes (2,4 mm), paneelnamen (2,2 mm) en de kubus (1,8 mm). | De regel van 2,8 mm geldt voor de tekst op de pagina (kop, "Nodig", zinnen 3,2 mm, maten 3 mm). Kleinere letters alleen ín de tekening. |
 | BB12 | KH3 kiest de camera "met geest"; met geest is bijna elk actiedeel uit elke hoek zichtbaar. | De camera komt uit de zichtbaarheid **zonder** geest (de minste geesten); gelijk (± 2 %): boven-voor-rechts. |
 | BB13 | Stand na W4 (`tests/fixtures/0.8/nieuw-08.json`): BC1, BC6, BC7, BC9, BC10, BC13 = 0 en BC8 = 0 (zonder beelden met overlap van karton) voor alle kaarten. Nog open: BC2 7 beelden (chitsu B/C, D3: binnen bekleden), BC3 980 (vooral papier in karton bij binnen bekleden, W7), BC4 3 en 4 harde fouten "geen vrije baan" (bakken verlijmen, middendriehoek D2, veelhoekbak skelet: W5, W6), BC11 43, BC12 8, BC15 44 (chitsu, W8). | Volgens het werkplan: W5–W8. |
-| BB14 | **Chitsu dicht (W5, BC3)**: P1 en P3 lagen in de stand dicht zijdelings over de wanden S1, S2 (A, B, C). **Opgelost**: P1 ligt tussen de wanden, P3 over de bovenkant van S1; open liggen ze plat op de tafel. Chitsu B: de kleppen zijn **van bord** (besluit gebruiker, 30 nov 2026); de oude tabelregel "zonder bord" is gemarkeerd als tot 0.4. **Nog open**: P1 overlapt de kleppen F (B, C): met E = Tc + 2t óp P2 komt de bovenkant van E op de hoogte van P1. | Keuze aan de gebruiker: E staat naast P2 (zoals S1 en S2; P2 = Hc) of E staat op P2 (E = Tc + t). |
+| BB14 | **Chitsu dicht (W5, BC3)**: P1 en P3 lagen in de stand dicht zijdelings over de wanden S1, S2 (A, B, C); de kopkleppen F lagen op de hoogte van P1 (B, C). Ook sprak H11.7 zichzelf tegen over chitsu B (kleppen met of zonder bord). | **Opgelost** (besluiten gebruiker, 30 nov 2026): chitsu B heeft kleppen **van bord**; de kopwand E staat **op de bodem** P2 en is inhoud + kopklep hoog: E = Wc × (Tc + t) (was Tc + 2t). Standaard B/C: E 150 × 18, kruis 540 × 505, binnenlinnen E 54 × 148. In 3D: P1 tussen de wanden, P3 over S1, F binnen de kopwanden op de inhoud; geen overlap meer, dicht en open. |
 
 **30 nov 2026 – oordeel STOP 1 en antwoorden (gebruiker):**
 
@@ -1061,7 +1061,7 @@ Invoer: inhoud W × H × T (of aantal × dikte). Wc = W + 2, Hc = H + 2, Tc = T 
 | --- | --- | --- |
 | A | Kopse kanten open. P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht: (Wc + 2t) × Hc × S2. Linnen: (som + 4g + 2 × 15) × (lengte + 2 × 15) | 150 × 212 / 20 / 150 / 22 / 152; dicht 154 × 212 × 22; linnen 536 × 242 |
 | B (tot 0.4) | A + kopwanden E + stofkleppen F zonder bord (vanaf 0.5: kleppen van bord, zie de presets hieronder; bevestigd 30 nov 2026). Lengte P1, S1, S2, P3 = Hc + 2t. E = Wc × (Tc + t). F = (Wc − 2) × 0,3Hc, naar boven (D4) | lengte 216; E 150 × 18; F 148 × 64; dicht 154 × 216 × 22 |
-| C | B met kopkleppen van bord die samen een volle laag vormen. S1 = Tc + 3t, S2 = Tc + 4t, E = Wc × (Tc + 2t), F1 = 0,37Hc naar beneden, F2 = Hc − F1 − 1 (breedte Wc − 2) | S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24 |
+| C | B met kopkleppen van bord die samen een volle laag vormen. S1 = Tc + 3t, S2 = Tc + 4t, E = Wc × (Tc + t) (BB14: E staat op de bodem), F1 = 0,37Hc naar beneden, F2 = Hc − F1 − 1 (breedte Wc − 2) | S1 22; S2 24; E 150 × 18; F1 78; F2 133; dicht 154 × 216 × 24 |
 
 De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met de presets A, B en C (standaard handboekbindmethode, bron: foto's `img/chitsua1–4`, `chitsub1–3`, `chitsuc1–3`).
 
@@ -1082,7 +1082,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | Preset | Kopkleppen | Maten |
 | --- | --- | --- |
 | A | geen | P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht (Wc + 2t) × Hc × S2 |
-| B | van bord, F1 : F2 = 0,5 : 0,5 (naad in het midden; Q3) | lengte Hc + 2t; S1 = Tc + 3t, S2 = Tc + 4t; E = Wc × (Tc + 2t), 2×; F1 = 0,5 Hc naar beneden op 0,5, F2 = Hc − F1 − 1, breedte Wc − 2 |
+| B | van bord, F1 : F2 = 0,5 : 0,5 (naad in het midden; Q3) | lengte Hc + 2t; S1 = Tc + 3t, S2 = Tc + 4t; E = Wc × (Tc + t), 2× (BB14: E staat op de bodem P2, hoogte = inhoud + kopklep); F1 = 0,5 Hc naar beneden op 0,5, F2 = Hc − F1 − 1, breedte Wc − 2 |
 | C | van bord, F1 : F2 = 0,37 : 0,63 | als B met F1 = 0,37 Hc |
 
 - F1 + F2 + 1 = Hc: de kleppen sluiten tegen elkaar en vormen één laag; beide E zijn gelijk (Q3).
@@ -1095,7 +1095,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | --- | --- |
 | A, t = 2 | platen 150 × 212 / 20 / 150 / 22 / 152; linnen 536 × 242; binnenlinnen S1 = 20 + 6 + 30 = 56 × 210, S2 = 58 × 210; hoekmarge 3,5 |
 | A, t = 3 | hoekmarge 5 |
-| B, t = 2 | lengte 216; S1 22, S2 24; E 150 × 20 (2×); F1 106, F2 105 (breedte 148); kruis in één stuk 540 × 509; binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×); dicht 154 × 216 × 24 |
+| B, t = 2 | lengte 216; S1 22, S2 24; E 150 × 18 (2×); F1 106, F2 105 (breedte 148); kruis in één stuk 540 × 505; binnenlinnen S1 58 × 214, S2 60 × 214, E 54 × 148 (2×); dicht 154 × 216 × 24 |
 | C, t = 2 | als B met F1 78, F2 133 |
 
 **Migratie (plan 0.5, risico's):** een bestand van chitsu B (stofkleppen zonder bord) of C opent als preset B of C van de familie, met de melding "Chitsu {B/C} is herzien in 0.5: controleer de maten."

@@ -58,13 +58,14 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const F1 = c.kop.find((d) => d.code === "F1");
   const F2 = c.kop.find((d) => d.code === "F2");
   if (E && F1 && F2) {
-    // de kopwanden staan op P2, binnen de platen; de kopkleppen liggen er dicht als één laag op (8.5)
-    const y = t + E.breedte - t;
+    // BB14: de kopwanden staan op P2, binnen de platen (E = inhoud + kopklep); de kopkleppen liggen dicht als één
+    // laag op de inhoud, binnen de kopwanden, met hun bovenkant gelijk aan die van E; P1 ligt erop (8.5, CH7)
+    const y = t + E.breedte;
     blokken.push(
       blokTussen("E1", "E", "kast", [x0, t, z0], [x1, y, z0 + t]),
       blokTussen("E2", "E", "kast", [x0, t, z1 - t], [x1, y, z1]),
-      blokTussen("F1", "F1", "kast", [x0 + 1, y, z0 + t], [x1 - 1, y + t, z0 + t + F1.breedte]),
-      blokTussen("F2", "F2", "kast", [x0 + 1, y, z1 - t - F2.breedte], [x1 - 1, y + t, z1 - t]),
+      blokTussen("F1", "F1", "kast", [x0 + 1, y - t, z0 + t], [x1 - 1, y, z0 + t + F1.breedte]),
+      blokTussen("F2", "F2", "kast", [x0 + 1, y - t, z1 - t - F2.breedte], [x1 - 1, y, z1 - t]),
     );
   }
 
@@ -135,8 +136,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
         ? [
             { id: "E1", blokken: ["E1"], punt: [0, t, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, volgorde: 1 },
             { id: "E2", blokken: ["E2"], punt: [0, t, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, volgorde: 1 },
-            { id: "F1", blokken: ["F1"], punt: [0, E.breedte, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, ouder: "E1", volgorde: 2 },
-            { id: "F2", blokken: ["F2"], punt: [0, E.breedte, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, ouder: "E2", volgorde: 2 },
+            { id: "F1", blokken: ["F1"], punt: [0, t + E.breedte, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, ouder: "E1", volgorde: 2 },
+            { id: "F2", blokken: ["F2"], punt: [0, t + E.breedte, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, ouder: "E2", volgorde: 2 },
           ]
         : []),
       { id: "S1", blokken: ["S1"], punt: [x0 - t, 0, 0], as: [0, 0, 1], hoek: Math.PI / 2, volgorde: 3 },

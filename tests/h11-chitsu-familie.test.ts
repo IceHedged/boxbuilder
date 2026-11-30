@@ -68,20 +68,20 @@ describe("8.5 preset B: kopkleppen van bord", () => {
     expect(106 + 105 + 1).toBe(r.afgeleid.Hc);
   });
 
-  it("CH2: uitslag kruis in één stuk 540 × 509", () => {
+  it("CH2: uitslag kruis in één stuk 540 × 505", () => {
     const d = linnen(nieuwOntwerpVan("chitsu", "nl", "B"));
     expect(d).toHaveLength(1);
-    expect([d[0]!.uitslag!.breedte, d[0]!.uitslag!.hoogte]).toEqual([540, 509]);
+    expect([d[0]!.uitslag!.breedte, d[0]!.uitslag!.hoogte]).toEqual([540, 505]);
     // een kruis: meer dan de 8 punten van een rechthoek met afgeknipte hoeken
     expect(d[0]!.uitslag!.contour.length).toBeGreaterThan(8);
   });
 
-  it("CH4: binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×)", () => {
+  it("CH4: binnenlinnen S1 58 × 214, S2 60 × 214, E 54 × 148 (2×)", () => {
     const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "B"));
     expect(r.linnen!.filter((l) => l.code.startsWith("binnenlinnen")).map((l) => [l.code, l.breedte, l.lengte, l.aantal])).toEqual([
       ["binnenlinnen S1", 58, 214, 1],
       ["binnenlinnen S2", 60, 214, 1],
-      ["binnenlinnen E", 56, 148, 2],
+      ["binnenlinnen E", 54, 148, 2],
     ]);
   });
 });
@@ -129,6 +129,26 @@ describe("N6: migratie van chitsuA/B/C", () => {
       expect(r.ontwerp.parameters.kleppen?.waarde).toBe(1);
       expect(r.ontwerp.parameters.verhouding?.waarde).toBe(v);
       expect(r.waarschuwingen).toEqual([{ code: "chitsu-herzien", waarden: { preset: id } }]);
+    }
+  });
+});
+
+describe("BB14: chitsu dicht en open zonder overlap (E op de bodem, E = Tc + t)", () => {
+  it.each(["A", "B", "C"])("%s", async (p) => {
+    const { standVan } = await import("../src/boxbuilder/kern/stand");
+    const { overlapVolume } = await import("../src/boxbuilder/kern/instructie/geometrie");
+    const { berekenTemplate: bt, nieuwOntwerpVan: nw } = await import("../src/boxbuilder/kern/templates");
+    const r = bt(nw("chitsu", "nl", p));
+    for (const f of [0, 0.5, 1]) {
+      const s = standVan(r, { open: f, lades: {}, deksel: 0 }).filter((b) => b.materiaal === "karton");
+      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) expect(overlapVolume(s[i]!, s[j]!), `${f} ${s[i]!.id}/${s[j]!.id}`).toBeLessThan(0.01);
+    }
+    if (p !== "A") {
+      // dicht: F ligt onder P1, met de bovenkant gelijk aan die van E
+      const d = standVan(r, { open: 0, lades: {}, deksel: 0 });
+      const y = (id: string) => d.find((b) => b.id === id)!;
+      expect(y("F1").max[1]).toBeCloseTo(y("E1").max[1], 6);
+      expect(y("P1").min[1]).toBeCloseTo(y("F1").max[1], 6);
     }
   });
 });
