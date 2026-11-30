@@ -42,7 +42,7 @@ describe("WV4: gemengd vel en meer vellen samen", () => {
 });
 
 describe("WT-18: dubbelzijdig", () => {
-  const binnen = { titel: "Naaivolgorde", vakken: Array(6).fill(["1 in bij 1 (rug)", "2 uit bij 2", "3 in bij 3"]) };
+  const binnen = { titel: "Naaivolgorde", vakken: Array(6).fill({ stappen: ["in 1 (rug)", "uit 2", "in 3"], gaten: [], rug: 99 }) };
   it("1 vel → 2 pagina's; 3 vellen → 6 pagina's (buiten en binnen om en om)", async () => {
     const een = await maakWikkelPdf(wikkel99, { ...inst, binnen }, geenBron, "t", undefined, letters);
     expect(tel(een, /\/Type \/Page\b/g)).toBe(2);
@@ -50,7 +50,7 @@ describe("WT-18: dubbelzijdig", () => {
     expect(tel(drie, /\/Type \/Page\b/g)).toBe(6);
   });
   it("WT-22: past de naaivolgorde niet → fout, geen PDF", async () => {
-    const lang = { titel: "N", vakken: [Array.from({ length: 3000 }, (_, i) => `${i + 1} in bij 1`)] };
+    const lang = { titel: "N", vakken: [{ stappen: Array.from({ length: 3000 }, () => "in 1"), gaten: [], rug: 99 }] };
     await expect(maakWikkelPdf(wikkel99, { ...inst, binnen: lang }, geenBron, "t", undefined, letters)).rejects.toThrow(/past niet/);
   });
 });

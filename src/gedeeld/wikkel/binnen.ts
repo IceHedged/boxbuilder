@@ -116,17 +116,31 @@ export function binnenIndeling(f: WikkelFormaat, voorkantRechts: boolean, titel:
 }
 
 /** WD7: past de naaivolgorde van elk vak? `slecht` noemt de vakken (vanaf 1) die niet passen, met hun aantal stappen. */
-export function controleBinnen(f: WikkelFormaat, voorkantRechts: boolean, titel: string, vakken: string[][]): { past: boolean; slecht: { vak: number; stappen: number }[] } {
-  const slecht = vakken.flatMap((items, n) => (binnenIndeling(f, voorkantRechts, titel, items).past ? [] : [{ vak: n + 1, stappen: items.length }]));
+export function controleBinnen(f: WikkelFormaat, voorkantRechts: boolean, titel: string, vakken: BinnenVakInhoud[]): { past: boolean; slecht: { vak: number; stappen: number }[] } {
+  const slecht = vakken.flatMap((v, n) => (binnenIndeling(f, voorkantRechts, titel, v.stappen).past ? [] : [{ vak: n + 1, stappen: v.stappen.length }]));
   return { past: slecht.length === 0, slecht };
+}
+
+/** GS9: een gat van het ponssjabloon: nummer, x langs de rug (0 = kop) en d de diepte. Komt uit de kern, via `src/stab/wikkel/maak.ts`. */
+export interface BinnenGat {
+  nummer: number;
+  x: number;
+  d: number;
+}
+
+/** B2: de inhoud van één vak: de stappen in de korte vorm, de gaten voor het gatenschema en de rugmaat binnen. */
+export interface BinnenVakInhoud {
+  stappen: string[];
+  gaten: BinnenGat[];
+  rug: number;
 }
 
 export interface BinnenInhoud {
   voorkantRechts: boolean;
   /** WD4: uit i18n ("Naaivolgorde", "Sewing order"). */
   titel: string;
-  /** Per vak (vak n = rij × kolommen + kolom, zoals op de buitenkant) de stappen in de korte vorm. */
-  vakken: string[][];
+  /** Per vak (vak n = rij × kolommen + kolom, zoals op de buitenkant) de stappen, gaten en rugmaat. */
+  vakken: BinnenVakInhoud[];
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -139,12 +153,12 @@ export function maakBinnenSvg(f: WikkelFormaat, inh: BinnenInhoud): string {
   const snit = (cursief: boolean) => (cursief ? ' font-style="italic"' : "");
   const tekst = (x: number, top: number, pt: number, s: string, cursief: boolean) =>
     `<text x="${g(x)}" y="${g(top + basislijn(cursief ? "cursief" : "regulier", pt, BINNEN.regelhoogte))}" font-family="${f.lettertype[cursief ? "cursief" : "regulier"]}"${snit(cursief)} font-size="${g(pt * MM_PER_PT)}" fill="#111">${esc(s)}</text>`;
-  const vakken = inh.vakken.map((items, n) => {
+  const vakken = inh.vakken.map((vi, n) => {
     const kol = n % kolommen;
     const rij = Math.floor(n / kolommen);
     const [bk, br] = binnenPlaats(f, kol, rij);
     const [ox, oy] = v.wikkels[br * kolommen + bk]!;
-    const b = binnenIndeling(f, inh.voorkantRechts, inh.titel, items);
+    const b = binnenIndeling(f, inh.voorkantRechts, inh.titel, vi.stappen);
     const inhoud = tekst(b.titel.x, b.titel.top, BINNEN.titelPt, inh.titel, true) + b.regels.map((r) => tekst(r.x, r.top, b.pt, r.tekst, false)).join("");
     return `<g transform="translate(${g(ox)} ${g(oy)})" data-binnen="" data-vak="${n}">${inhoud}</g>`;
   });
