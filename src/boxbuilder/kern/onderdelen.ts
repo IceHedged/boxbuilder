@@ -162,7 +162,8 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
               soort: "bak" as const,
               bij: (b: Blok3D) => g.lagen.has(b.groep),
               exemplaar: (b: Blok3D) => b.groep,
-              ...(g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
+              // TS4: een exemplaar heet "Bak 2" (ook als er meer bakken met dit papier zijn: de stap zegt × n)
+              ...(i > 0 || g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
             }))
           : [{ id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep }];
       const delen: (Def & { naam?: string })[] = [

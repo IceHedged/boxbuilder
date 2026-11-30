@@ -1657,6 +1657,7 @@
   "beeld.maat": "{waarde} mm van {rand}",
   "beeld.tegen": "tegen {rand}",
   "beeld.aandrukken": "Druk {actie} aan en laat drogen onder een gewicht.",
+  "beeld.inzetAchter": "Zet {actie} in {gastheer}, {achter} mm van de achterrand.",
   "beeld.inzet": "Zet {actie} in {gastheer}.",
   "beeld.schuifVoor": "Zet {actie} voor vak {nr}.",
   "beeld.schuifAlle": "Schuif ze helemaal in: {actie} in vak {nr}.",

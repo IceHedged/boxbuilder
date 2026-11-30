@@ -1657,6 +1657,7 @@
   "beeld.maat": "{waarde} mm from {rand}",
   "beeld.tegen": "against {rand}",
   "beeld.aandrukken": "Press {actie} down and let it dry under a weight.",
+  "beeld.inzetAchter": "Place {actie} in {gastheer}, {achter} mm from the back edge.",
   "beeld.inzet": "Put {actie} into {gastheer}.",
   "beeld.schuifVoor": "Hold {actie} in front of compartment {nr}.",
   "beeld.schuifAlle": "Push them all the way in: {actie} into compartments {nr}.",
