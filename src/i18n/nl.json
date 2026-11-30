@@ -1606,5 +1606,7 @@
   "wikkel.binnen": "Binnenkant",
   "wikkel.da.dubbel": "Druk dubbelzijdig af, omslaan langs de lange zijde, op 100 %.",
   "wikkel.da.vraagDubbel": "Staat de naaivolgorde binnen de juiste wikkel?",
-  "wikkel.da.hulpDubbel": "Staat de naaivolgorde niet binnen de juiste wikkel, of staat hij op de kop? Draai het vel anders om. Druk af met omslaan langs de lange zijde (A4 staand). Lukt dat niet: probeer omslaan langs de korte zijde."
+  "wikkel.da.hulpDubbel": "Staat de naaivolgorde niet binnen de juiste wikkel, of staat hij op de kop? Draai het vel anders om. Druk af met omslaan langs de lange zijde (A4 staand). Lukt dat niet: probeer omslaan langs de korte zijde.",
+  "wikkel.binnenKop": "kop",
+  "wikkel.binnenStaart": "staart"
 }

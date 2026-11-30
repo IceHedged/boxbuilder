@@ -77,6 +77,9 @@ export interface BinnenOpties {
   taal: Taal;
   /** i18n-tekst van de titel in de taal van Export ("Naaivolgorde" / "Sewing order"). */
   titel: string;
+  /** GS7: "kop" en "staart" in de taal van Export (i18n: `wikkel.binnenKop`, `wikkel.binnenStaart`). */
+  kop: string;
+  staart: string;
   verborgenKnoop: boolean;
 }
 
@@ -90,7 +93,7 @@ export function binnenInhoud(f: WikkelFormaat, geladen: Instance, i: WikkelBesta
     const gevonden = i.gemengd && zoek && k?.patroon ? zoek(k.patroon) : null;
     return vak(gevonden ?? geladen);
   });
-  return { titel: o.titel, vakken };
+  return { titel: o.titel, kop: o.kop, staart: o.staart, vakken };
 }
 
 /** WE9, WP1, WV1, WV2: de PDF. */
