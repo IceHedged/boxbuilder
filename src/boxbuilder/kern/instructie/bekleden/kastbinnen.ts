@@ -115,7 +115,8 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
   const vast = delenVan(skelet, () => "rest");
   stukken.forEach((s, k) => {
     const code = codesVanDelen[k] ?? "";
-    uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: "lid.kast" }), noemt: [code, "lid.kast"], delen: vast, symbolen: [{ soort: "lijm" }], papier: [...klaar, ...opTafel(s, code)] });
+    // SH1b: het grote vel naast de kast op een eigen schaal
+    uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: "lid.kast" }), noemt: [code, "lid.kast"], delen: vast, symbolen: [{ soort: "lijm" }], papier: [...klaar, ...opTafel(s, code)], eigenSchaal: true });
     const til = 20;
     const boven = opKast(s, code, { actie: () => true, til });
     const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpKast", { code }), noemt: [code], delen: vast, papier: [...klaar, ...boven] });

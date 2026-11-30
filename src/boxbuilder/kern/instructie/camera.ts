@@ -178,16 +178,22 @@ export function pasCameraToe(m: Beeldmodel): void {
   }
   // SH1a (STOP 1): één schaal per stap: de grootste die elk beeld van de stap in zijn kader laat passen (LY3, LY5a),
   // rond (SH4). Zo vult elk beeld zijn kader zo goed als de stap toelaat.
+  // SH1b: een beeld met een eigen schaal (een groot vel naast het werkstuk) telt niet mee; het krijgt zijn eigen schaal
   for (const s of m.stappen) {
     const aantal = s.beelden.length;
-    let fit = Infinity;
-    s.beelden.forEach((b, i) => {
+    const pas = (b: Beeld, i: number) => {
       const kader = beeldMaat(opPaginaVan(aantal, i));
       const { w, h } = maatOpPapier(b);
       const g = tekenGebied({ x: 0, y: 0, ...kader });
-      fit = Math.min(fit, g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
+      return Math.min(g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
+    };
+    let fit = Infinity;
+    s.beelden.forEach((b, i) => {
+      if (!b.eigenSchaal) fit = Math.min(fit, pas(b, i));
     });
-    for (const b of s.beelden) b.schaal = rondeSchaal(Number.isFinite(fit) ? fit : 1);
+    s.beelden.forEach((b, i) => {
+      b.schaal = rondeSchaal(b.eigenSchaal ? pas(b, i) : Number.isFinite(fit) ? fit : pas(b, i));
+    });
   }
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);

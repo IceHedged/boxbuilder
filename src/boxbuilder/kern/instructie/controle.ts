@@ -176,7 +176,8 @@ export function bc5(m: Beeldmodel): string[] {
 export function bc6(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const s of m.stappen) {
-    const set = new Set(s.beelden.filter((b) => b.schaal !== undefined && !b.fout).map((b) => Math.round(b.schaal! * 1e4) / 1e4));
+    // SH1b: een beeld met een eigen schaal telt niet mee
+    const set = new Set(s.beelden.filter((b) => b.schaal !== undefined && !b.fout && !b.eigenSchaal).map((b) => Math.round(b.schaal! * 1e4) / 1e4));
     if (set.size > 1) uit.push(`stap ${s.nummer}: ${set.size} schalen (${[...set].map((x) => x.toFixed(3)).join(", ")})`);
   }
   return uit;

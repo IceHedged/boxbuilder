@@ -151,6 +151,11 @@ export interface Beeld {
   omgedraaid?: boolean;
   /** SH1, SH2: de schaalgroep (onderdeel of samenvoeging). */
   groep: string;
+  /**
+   * SH1b (STOP 1, voorstel): dit beeld (een groot vel plat naast het werkstuk) heeft een eigen, kleinere schaal; de
+   * andere beelden van de stap vullen hun kader. De schaal staat dan in het beeld zelf.
+   */
+  eigenSchaal?: boolean;
   /** SH1: mm op papier per mm in de wereld (camera.ts). */
   schaal?: number;
   delen: BeeldDeel[];
