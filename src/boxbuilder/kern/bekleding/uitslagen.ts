@@ -1,6 +1,6 @@
 // H15.3: de uitslag van elk bekledingsvlak: per vlaktype de mogelijke vormen, in de volgorde van de
 // keuzelogica (H2). H15.6, F5: uitzonderingen. Zuiver, geen DOM. Alle maten in mm.
-import { STROOK_PER_KANT } from "../scharnieren";
+import { binnenKetens, STROOK_PER_KANT } from "../scharnieren";
 import { rechteRanden, type TePlaatsen } from "../indeling";
 import { standaardInstellingen, type Bekledingslaag, type Ontwerp } from "../ontwerp";
 import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papier";
@@ -193,7 +193,13 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       }));
       // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast.
       // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6); BB8: strook g + 2 × 10
-      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT) - 2 * STROOK_PER_KANT));
+      // BB12: een keten over een middelste plaat zonder binnenbekleding is één strook (10 · g · plaat · g · 10)
+      const rij0 = x.stukken?.[0];
+      for (const keten of binnenKetens(x.scharnieren?.aantal ?? 0, (rij0?.rij.length ?? 0) || (x.scharnieren?.aantal ?? 0) + 1, new Set(x.scharnieren?.doorlopend ?? []))) {
+        const i = keten[0]!;
+        if (keten.length === 1) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT) - 2 * STROOK_PER_KANT));
+        else delen.push(binnenscharnier(laag, x.scharnieren!.lengte, keten.reduce((s, k) => s + (rij0?.spleten?.[k] ?? g), 0) + keten.slice(1).reduce((s, k) => s + (rij0?.rij[k] ?? 0), 0)));
+      }
       for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
       return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
     }

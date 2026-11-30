@@ -37,8 +37,40 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
       ]);
       return;
     }
+    if (id === "o3") {
+      // BB12: K2 heeft geen binnenbekleding: één strook 10 · g · K2 · g · 10 over K2 en beide spleten
+      const rijMaten = kast.extra!.stukken![0]!.rij;
+      expect(binnen.map((b) => [b.platen.join("-"), b.strook, b.breedte, b.apart])).toEqual([
+        ["K1-K2", "K2", 20 + 2 * g + rijMaten[1]!, true],
+        ["K2-K3", "K2", 20 + 2 * g + rijMaten[1]!, false],
+      ]);
+      return;
+    }
     // G5, BB8: binnenscharnier (g + 2 × 10) × (plaatlengte − 4); N3: een vaste hoek (O4 K3–K4) 2 × 15
     binnen.forEach((b, i) => expect([b.breedte, b.lengte]).toEqual([kast.extra!.scharnieren!.breedtes?.[i] ?? g + 20, kast.extra!.stukken![0]!.lengte - 4]));
+  });
+
+  it.each(["o3", "o3a"] as const)("BB12, %s: één doorlopende strook over K2; elke helft op zijn eigen plaat, de helften op K2 sluiten aan", (id) => {
+    const { r, s } = lijst(id);
+    const binnen = s.filter((x) => x.zijde === "binnen");
+    expect(binnen.map((b) => b.strook)).toEqual(["K2", "K2"]);
+    expect(binnen.filter((b) => b.apart)).toHaveLength(1);
+    const k2 = r.blokken.find((b) => b.id === "K2")!;
+    const opK2 = binnen.flatMap((b) => b.stroken).filter((h) => h.volgt === "K2");
+    expect(opK2).toHaveLength(2);
+    expect(new Set(binnen.flatMap((b) => b.stroken).map((h) => h.vel)).size).toBe(1);
+    // samen bedekken ze K2 helemaal (en een halve spleet aan elke kant), zonder overlap
+    const as = [0, 1, 2].find((i) => opK2[0]!.max[i]! - opK2[0]!.min[i]! > 0.5 && Math.abs(opK2[0]!.max[i]! - opK2[1]!.max[i]!) > 0.5)!;
+    const [a, b] = [...opK2].sort((x, y) => x.min[as]! - y.min[as]!);
+    expect(a!.max[as]).toBeCloseTo(b!.min[as]!, 6);
+    const g = r.bekleding.find((v) => v.id === "kast.buiten")!.extra!.g!;
+    expect(b!.max[as]! - a!.min[as]!).toBeCloseTo(k2.max[as]! - k2.min[as]! + g, 6);
+    // de uitslag: één strook in plaats van twee
+    expect(binnen[0]!.breedte).toBeCloseTo(20 + 2 * g + (k2.max[as]! - k2.min[as]!), 6);
+  });
+
+  it("BB12: niet bij platen met binnenbekleding (o2, o4): een strook per spleet", () => {
+    for (const id of ["o2", "o4"] as const) expect(lijst(id).s.filter((x) => x.zijde === "binnen" && x.strook)).toHaveLength(0);
   });
 
   it("chitsu C: ook de kolom E – P2 en F – E", () => {

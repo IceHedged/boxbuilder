@@ -100,7 +100,7 @@ function draaiVan(beweging: Scharnier[], a: string, b: string): Scharnier | unde
  * SZ2: de helft van een strook op één plaat: op de buitenkant (buiten) of de binnenkant (binnen) van de plaat,
  * vanaf de rand bij de as, breedte/2 de plaat in, de lengte langs de as gecentreerd.
  */
-function halveStrook(id: string, plaat: Blok3D, as: { punt: Vec3; richting: Vec3 }, breedte: number, lengte: number, zijde: "buiten" | "binnen", midden: Vec3, spleet?: number): Blok3D {
+function halveStrook(id: string, plaat: Blok3D, as: { punt: Vec3; richting: Vec3 }, breedte: number, lengte: number, zijde: "buiten" | "binnen", midden: Vec3, spleet?: number, opVast?: number, vel?: string): Blok3D {
   const d = dikteAs(plaat);
   const k = as.richting.map(Math.abs).indexOf(Math.max(...as.richting.map(Math.abs))) as 0 | 1 | 2;
   const u = ([0, 1, 2] as const).find((i) => i !== d && i !== k) ?? ((3 - d - k) as 0 | 1 | 2);
@@ -114,7 +114,8 @@ function halveStrook(id: string, plaat: Blok3D, as: { punt: Vec3; richting: Vec3
   // over de plaat: vanaf de rand die het dichtst bij de as ligt
   // BB8: met een bekende spleet ligt (breedte − spleet)/2 op de plaat en spleet/2 over de rand (tot het midden van de
   // spleet): de twee helften sluiten op elkaar aan. Zonder spleet (CH4): breedte/2 de plaat in, zoals vóór 0.8.
-  const op = spleet === undefined ? Math.min(breedte / 2, lengteAs(plaat, u)) : Math.min((breedte - spleet) / 2, lengteAs(plaat, u));
+  // BB12: een doorlopende strook heeft per plaat een vaste maat (10 op een buitenste plaat, de helft van een middelste)
+  const op = opVast !== undefined ? Math.min(opVast, lengteAs(plaat, u)) : spleet === undefined ? Math.min(breedte / 2, lengteAs(plaat, u)) : Math.min((breedte - spleet) / 2, lengteAs(plaat, u));
   const over = spleet === undefined ? 0 : spleet / 2;
   if (Math.abs(plaat.min[u]! - as.punt[u]!) <= Math.abs(plaat.max[u]! - as.punt[u]!)) {
     min[u] = plaat.min[u]! - over;
@@ -133,7 +134,7 @@ function halveStrook(id: string, plaat: Blok3D, as: { punt: Vec3; richting: Vec3
     min[d] = plaat.min[d]! - DIKTE;
     max[d] = plaat.min[d]!;
   }
-  return { id, code: "scharnier", groep: zijde === "buiten" ? "scharnier-buiten" : "scharnier-binnen", materiaal: "papier", min, max, volgt: plaat.id };
+  return { id, code: "scharnier", groep: zijde === "buiten" ? "scharnier-buiten" : "scharnier-binnen", materiaal: "papier", min, max, volgt: plaat.id, ...(vel ? { vel } : {}) };
 }
 
 interface Paar {
@@ -149,6 +150,10 @@ interface Paar {
   strook?: string;
   /** BB8: de spleet tussen de platen. */
   spleet?: number;
+  /** BB12: de maat van de strook op plaat a en op plaat b (doorlopende strook). */
+  op?: [number, number];
+  /** BB12: het vel waar deze strook een deel van is. */
+  vel?: string;
 }
 
 function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: Scharnier[]): LinnenScharnier | null {
@@ -173,7 +178,7 @@ function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: S
     as,
     ...(draai ? { draai: draai.id } : {}),
     ...(p.spleet !== undefined ? { spleet: p.spleet } : {}),
-    stroken: [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet)],
+    stroken: [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[0], p.vel), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[1], p.vel)],
   };
 }
 
@@ -194,10 +199,27 @@ function kastParen(kast: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
   // G5, BB8: binnenscharnier (g + 2 × 10) × (plaatlengte − 4), één per spleet van de rij
   // N3: een vaste hoek (L-deksel O4) heeft binnen een hoekversterking van 2 × 15 (geen scharnier; blijft)
   const aantal = x.scharnieren?.aantal ?? 0;
-  for (let i = 0; i < aantal && i + 1 < codes.length; i++) {
-    const spleet = rijStuk.spleten?.[i] ?? g;
-    const breedte = x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT;
-    paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte, ...(breedte >= spleet ? { spleet } : {}), lengte: x.scharnieren!.lengte - 4, apart: true, vlak: kast.id, stap: kast.stap });
+  const doorlopend = new Set(x.scharnieren?.doorlopend ?? []);
+  for (const keten of binnenKetens(aantal, codes.length, doorlopend)) {
+    const lengte = x.scharnieren!.lengte - 4;
+    if (keten.length === 1) {
+      const i = keten[0]!;
+      const spleet = rijStuk.spleten?.[i] ?? g;
+      const breedte = x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT;
+      paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte, ...(breedte >= spleet ? { spleet } : {}), lengte, apart: true, vlak: kast.id, stap: kast.stap });
+      continue;
+    }
+    // BB12: één strook over de platen tussen de scharnieren van de keten: 10 · g · plaat · g · 10; elke middelste
+    // plaat half onder het ene en half onder het andere scharnier, zodat elke helft op zijn eigen plaat ligt
+    const midden = keten.slice(1).map((i) => codes[i]!);
+    const breedte = keten.reduce((s, i) => s + (rijStuk.spleten?.[i] ?? g), 0) + keten.slice(1).reduce((s, i) => s + rijStuk.rij[i]!, 0) + 2 * STROOK_PER_KANT;
+    const vel = `${kast.id}:${midden.join("+")}`;
+    keten.forEach((i, n) => {
+      const spleet = rijStuk.spleten?.[i] ?? g;
+      const opA = n === 0 ? STROOK_PER_KANT : rijStuk.rij[i]! / 2;
+      const opB = n === keten.length - 1 ? STROOK_PER_KANT : rijStuk.rij[i + 1]! / 2;
+      paren.push({ a: codes[i]!, b: codes[i + 1]!, zijde: "binnen", breedte, spleet, op: [opA, opB], vel, strook: midden.join("+"), lengte, apart: n === 0, vlak: kast.id, stap: kast.stap });
+    });
   }
   // chitsu met kopkleppen (CH2): kolom F1 – E – P2 – E – F2 in hetzelfde stuk linnen (kruis)
   if (rijStuk.kolom && rijStuk.kolomBreedte) {
@@ -207,6 +229,20 @@ function kastParen(kast: Bekledingsvlak, blokken: Blok3D[]): Paar[] {
     }
   }
   return paren;
+}
+
+/**
+ * BB12: de binnenscharnieren van een rij als ketens. Spleet i ligt tussen plaat i en i + 1; een middelste plaat in
+ * `doorlopend` (zonder binnenbekleding, tussen twee scharnieren) verbindt spleet i − 1 en i tot één strook.
+ */
+export function binnenKetens(aantal: number, platen: number, doorlopend: ReadonlySet<number>): number[][] {
+  const uit: number[][] = [];
+  for (let i = 0; i < aantal && i + 1 < platen; i++) {
+    const vorige = uit[uit.length - 1];
+    if (vorige && vorige[vorige.length - 1] === i - 1 && doorlopend.has(i)) vorige.push(i);
+    else uit.push([i]);
+  }
+  return uit;
 }
 
 /** De kolom van een chitsu met kopkleppen: paren van platen met een spleet. */

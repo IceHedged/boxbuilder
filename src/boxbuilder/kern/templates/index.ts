@@ -129,10 +129,12 @@ function linnenApart(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
   const kast = r.bekleding.find((v) => v.id === "kast.buiten");
   if (!kast || !kastInSierpapier(o)) return r;
   const stroken = (r.linnenScharnieren ?? []).filter((s) => s.vlak === "kast.buiten" && (s.zijde === "binnen" || s.onderPapier));
+  // BB12: een doorlopende strook staat één keer op de pagina Linnen (bij zijn eerste scharnier)
+  const opPagina = stroken.filter((s) => s.apart);
   if (stroken.length === 0) return r;
   const scharnieren = vlak("kast.scharnieren", "kast", "binnenlinnen", { Lo: kast.maat.Lo, Wo: 0, Ho: 0 }, [], "kastBekleden", {
     zichtbaar: "open",
-    extra: { stroken: stroken.map((s) => ({ code: s.id, breedte: s.breedte, lengte: s.lengte, aantal: 1 })) },
+    extra: { stroken: opPagina.map((s) => ({ code: s.id, breedte: s.breedte, lengte: s.lengte, aantal: 1 })) },
   });
   return {
     ...r,

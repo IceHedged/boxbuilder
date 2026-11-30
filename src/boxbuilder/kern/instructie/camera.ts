@@ -4,7 +4,7 @@
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
 import { matPunt, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, Beeldmodel } from "./handeling";
+import type { Beeld, BeeldMaat, Beeldmodel } from "./handeling";
 import { letterVan } from "./handeling";
 import { inCamera, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -233,6 +233,23 @@ export function pasCameraToe(m: Beeldmodel): void {
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
 }
 
+/** SH3b: de maten die via gedeelde eindpunten aan `hoofd` vastzitten (een maatketting), met `hoofd`. */
+function kettingVan(maten: BeeldMaat[], hoofd: BeeldMaat): BeeldMaat[] {
+  const gelijk = (a: Vec3, c: Vec3) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) < 0.01;
+  const uit = [hoofd];
+  for (let n = true; n; ) {
+    n = false;
+    for (const m of maten) {
+      if (uit.includes(m) || m.tegen) continue;
+      if (uit.some((x) => [x.van, x.naar].some((p) => gelijk(p, m.van) || gelijk(p, m.naar)))) {
+        uit.push(m);
+        n = true;
+      }
+    }
+  }
+  return uit;
+}
+
 /** SH3: de loep: 2:1, 3:1 of 4:1 (de kleinste die 8 mm haalt), op het actiedeel of de hoofdmaat. */
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
@@ -251,12 +268,24 @@ export function zetLoep(b: Beeld): void {
       midden = wereld.reduce<Vec3>((a, p) => [a[0] + p[0] / wereld.length, a[1] + p[1] / wereld.length, a[2] + p[2] / wereld.length], [0, 0, 0]);
     }
   }
+  let ketting = 0;
   if (hoofd && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {
     klein = hoofd.waarde;
-    midden = [(hoofd.van[0] + hoofd.naar[0]) / 2, (hoofd.van[1] + hoofd.naar[1]) / 2, (hoofd.van[2] + hoofd.naar[2]) / 2];
+    // SH3b (BB12): de hoofdmaat is deel van een ketting (maten die op elkaar aansluiten): de loep toont de hele ketting
+    // alleen de kleine maten (< 8 mm op papier); een grote maat staat in het beeld zelf (teken/beeld.ts)
+    const k = kettingVan(b.maten.filter((x) => x === hoofd || x.waarde * s < 8), hoofd);
+    const pts = k.flatMap((x) => [x.van, x.naar]);
+    const lijn = (a: Vec3, c: Vec3) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
+    let [p, q] = [hoofd.van, hoofd.naar];
+    for (const x of pts) for (const y of pts) if (lijn(x, y) > lijn(p, q)) [p, q] = [x, y];
+    ketting = lijn(p, q);
+    midden = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
   }
   if (klein === undefined || !midden) return;
-  const vergroting = ([2, 3, 4] as const).find((v) => klein! * s * v >= 8) ?? 4;
+  // de ketting past in de loep (40 van de 45 mm); daarbinnen de kleinste vergroting die 8 mm haalt
+  const past = ([2, 3, 4] as const).filter((v) => ketting * s * v <= 40);
+  const keuze = past.length ? past : ([2] as const);
+  const vergroting = keuze.find((v) => klein! * s * v >= 8) ?? keuze[keuze.length - 1]!;
   // de loep is 45 mm op papier; in de wereld: 22,5 / (vergroting × schaal)
   b.loep = { midden, straal: 22.5 / (vergroting * s), vergroting };
 }

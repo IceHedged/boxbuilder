@@ -176,7 +176,8 @@ export function stapelStroken(alle: Blok3D[], scharnieren: { id: string; stroken
       if (!b || !b.volgt) continue;
       const plaat = perId.get(b.volgt);
       if (!plaat) continue;
-      const onder = gelegd.filter((x) => x.volgt === b.volgt && overlapVolume(verdik(x), verdik(b)) > 0.01);
+      // BB12: een helft van hetzelfde vel ligt ernaast, niet eronder
+      const onder = gelegd.filter((x) => x.volgt === b.volgt && !(x.vel && x.vel === b.vel) && overlapVolume(verdik(x), verdik(b)) > 0.01);
       let uit = b;
       if (onder.length) {
         const n = contactVlakken([b], [plaat], true)[0]?.normaal;

@@ -412,8 +412,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
       {
         "delen": [
           "linnen 448 × 256",
-          "scharnier1 222 × 23",
-          "scharnier2 222 × 23",
+          "scharnier 222 × 123",
         ],
         "methode": "kast",
       },

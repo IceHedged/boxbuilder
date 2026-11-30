@@ -7,6 +7,7 @@ import { orakelStukken, veelhoekenVan } from "../src/boxbuilder/kern/instructie/
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
+import { zetLoep } from "../src/boxbuilder/kern/instructie/camera";
 import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
@@ -68,6 +69,21 @@ describe("N38–N41, BT: de kanalen", () => {
     const svg = teken(beeld({ delen: [deel(doos("A", [0, 0, 0], [40, 2, 40]))] }));
     expect(svg).toContain("data-tafel");
     expect(svg).not.toContain("data-voor");
+  });
+  it("SH3b: de loep toont de hele ketting van kleine maten; een grote maat staat in het beeld zelf", () => {
+    const m = (x0: number, x1: number, naam: string, hoofd = false) => ({ van: [x0, 0, 0] as Vec3, naar: [x1, 0, 0] as Vec3, waarde: x1 - x0, naam, ...(hoofd ? { hoofd } : {}) });
+    // o3a: 10 · 3 · 27 · 3 · 10 bij 1:5: de hele ketting in de loep, midden op de ketting
+    const a = beeld({ schaal: 0.2, delen: [deel(doos("A", [0, -2, -50], [53, 0, 50]))], maten: [m(0, 10, "strook"), m(10, 13, "j", true), m(13, 40, "plaat"), m(40, 43, "j"), m(43, 53, "strook")] });
+    zetLoep(a);
+    expect(a.loep!.midden[0]).toBeCloseTo(26.5, 6);
+    expect(a.loep!.straal).toBeGreaterThanOrEqual(26.5);
+    // o3: 10 · 3 · 97 · 3 · 10 bij 1:6: 97 is 16 mm op papier; de loep op 10 · 3, de 97 in het beeld
+    const b = beeld({ schaal: 1 / 6, delen: [deel(doos("A", [0, -2, -50], [123, 0, 50]))], maten: [m(0, 10, "strook"), m(10, 13, "j", true), m(13, 110, "plaat"), m(110, 113, "j"), m(113, 123, "strook")] });
+    zetLoep(b);
+    expect(b.loep!.midden[0]).toBeCloseTo(6.5, 6);
+    const svg = teken(b);
+    const [buiten] = svg.split("clip-path=\"url(#l");
+    expect(buiten).toContain(">97<");
   });
   it("BT11: na omdraaien staat B onder", () => {
     expect(teken(beeld({ delen: [deel(doos("A", [0, 0, 0], [60, 2, 40]))], omgedraaid: true }))).toContain('data-kubus="omgedraaid"');

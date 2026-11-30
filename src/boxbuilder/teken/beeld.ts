@@ -490,7 +490,9 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   for (const p of b.pijlen) uit.push(pijlSvg(p, P, t.actie));
   const midden = { x: cx, y: cy };
   // SH3: met een loep staan de maten in de loep (daar zijn ze leesbaar)
-  if (!b.loep) for (const x of b.maten) uit.push(maatSvg(x, P, midden, t));
+  // SH3b: een maat buiten de loep die op papier ten minste 8 mm is, staat in het beeld zelf
+  const inLoep = (x: BeeldMaat) => !!b.loep && [x.van, x.naar].every((p) => Math.hypot(p[0] - b.loep!.midden[0], p[1] - b.loep!.midden[1], p[2] - b.loep!.midden[2]) <= b.loep!.straal * 1.05);
+  for (const x of b.maten) if (!b.loep || (!inLoep(x) && x.waarde * s >= 8)) uit.push(maatSvg(x, P, midden, t));
   // SH3: de loep
   if (b.loep) uit.push(loepSvg(b, frags, st, P, t, k, { minX: ox + minX * s, maxX: ox + maxX * s, minY: oy + minY * s, maxY: oy + maxY * s }, metLoep, Pk));
   uit.push("</g>");

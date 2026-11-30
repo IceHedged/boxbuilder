@@ -360,9 +360,20 @@ function strookParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["del
  * BB8a (STOP 1): de twee helften van een strook zijn één vel. Per zijvlak: "binnen" (het vlak waarmee de ene helft
  * tegen de andere ligt: niet tekenen) of per rand true = geen lijn (de naad op het boven- en ondervlak).
  */
+/** BB12: helften van verschillende scharnieren die één vel zijn (een doorlopende strook) en op dezelfde plaat liggen. */
+function velParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["delen"][number]][] {
+  const v = delen.filter((d) => isStrookBlok(d.blok) && d.blok.vel);
+  const uit: [Beeld["delen"][number], Beeld["delen"][number]][] = [];
+  for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+    const [a, b] = [v[i]!, v[j]!];
+    if (a.blok.vel === b.blok.vel && a.blok.volgt === b.blok.volgt) uit.push([a, b]);
+  }
+  return uit;
+}
+
 function strookNaden(delen: Beeld["delen"]): Map<string, "binnen" | boolean[]> {
   const uit = new Map<string, "binnen" | boolean[]>();
-  for (const [a, b] of strookParen(delen)) {
+  for (const [a, b] of [...strookParen(delen), ...velParen(delen)]) {
     const va = vlakkenVan(a.blok);
     const vb = vlakkenVan(b.blok);
     // de raakvlakken: tegengestelde normaal, in hetzelfde vlak

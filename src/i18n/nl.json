@@ -1632,6 +1632,8 @@
   "beeld.spleet": "Leg {a} en {b} plat, met een spleet van {j} mm.",
   "beeld.strookLijm": "Lijm strook {code} en leg hem over de spleet tussen {a} en {b}.",
   "beeld.strookOver": "Lijm strook {code} en leg hem over de spleet tussen {a} en {b}, {maat} mm over de eerste strook.",
+  "beeld.strookDoor": "Lijm strook {code} en leg hem over {midden} ({w} mm) en de spleten van {j} mm; {per} mm op {a} en op {b}.",
+  "beeld.strookAanDoor": "Wrijf strook {code} aan, ook in beide spleten.",
   "beeld.strookAan": "Wrijf strook {code} aan, ook in de spleet.",
   "beeld.proef": "Vouw {b} 90° omhoog: het scharnier draait licht.",
   "beeld.lijmOp": "Smeer lijm op {gastheer}, op de plaats van {actie}.",

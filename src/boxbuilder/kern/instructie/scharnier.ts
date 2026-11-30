@@ -3,6 +3,7 @@
 // strook (SN4) heeft dekking 0,7 en een maat voor de overlap. De strook ligt op de ribbe van zijn twee platen (SN3).
 // Geen DOM.
 import type { Blok3D, Vec3 } from "../ruimte";
+import type { LinnenScharnier } from "../scharnieren";
 import type { Beeld, BeeldMaat } from "./handeling";
 import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
 import { hoekenVan, omhulling } from "../ruimte";
@@ -46,9 +47,18 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
   };
   const metLinnen = <T extends { blok: Blok3D }>(x: T): T => (strookIds.has(x.blok.id) ? { ...x, ...(linnen(x) ? { bekleed: linnen(x) } : {}) } : x);
   const vorigeOp = new Map<string, string>();
+  const gedaan = new Set<string>();
   for (const id of scharnieren) {
     const s = perId.get(id);
-    if (!s) continue;
+    if (!s || gedaan.has(id)) continue;
+    // BB12: een doorlopende strook (één vel over een plaat en twee spleten) is één handeling
+    const vel = s.stroken[0].vel;
+    const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
+    for (const x of groep) gedaan.add(x.id);
+    if (groep.length > 1) {
+      doorlopendeStrook(groep, blokken, strookIds, gelegd, uit, metLinnen);
+      continue;
+    }
     const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
     const A = blokken.find((b) => b.id === ida);
     const B = blokken.find((b) => b.id === idb);
@@ -114,6 +124,68 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     vorigeOp.set(ida, id);
   }
   return uit.lijst;
+}
+
+/**
+ * BB12: een doorlopende strook over de platen van een keten (K1 · K2 · K3): b. lijm op de platen, de strook erboven
+ * met de maten "10 · g · K2 · g · 10" · c. neergelegd en aangewreven, ook in beide spleten.
+ */
+function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T): void {
+  const ids = groep.flatMap((s) => s.stroken.map((b) => b.id));
+  const helften = ids.map((x) => blokken.find((b) => b.id === x)).filter((b): b is Blok3D => !!b);
+  const platenIds = [groep[0]!.platen[0], ...groep.map((s) => s.platen[1])];
+  const platen = platenIds.map((x) => blokken.find((b) => b.id === x)).filter((b): b is Blok3D => !!b);
+  if (helften.length !== ids.length || platen.length !== platenIds.length) return;
+  const A = helften[0]!;
+  const PA = platen[0]!;
+  const PB = platen[platen.length - 1]!;
+  const B = helften[helften.length - 1]!;
+  const rest = blokken.filter((b) => !strookIds.has(b.id) || gelegd.has(b.id));
+  const nA = plaatNormaal(A, PA);
+  const til = 12;
+  const boven = verplaats(helften, maal(nA, til));
+  const naam = platenIds.join("–");
+  const midden = platenIds.slice(1, -1).join(", ");
+  const d = dwars(PA, PB);
+  // BT8a: één ketting aan het eind van de strook: strook op PA · spleet · middelste plaat · spleet · strook op PB
+  const langs0 = langsVan(A);
+  const eindVan = plus(middenVan(helften), maal(nA, -breedteLangs(A, nA) / 2));
+  const basis = plus(eindVan, maal(langs0, breedteLangs(A, langs0) / 2));
+  const op = (w: number): Vec3 => plus(basis, maal(d, w - dot(basis, d)));
+  const randen = platen.flatMap((p) => {
+    const w = hoekenVan(p).map((q) => dot(q, d));
+    return [Math.min(...w), Math.max(...w)];
+  });
+  const alle = helften.flatMap((h) => hoekenVan(h).map((q) => dot(q, d)));
+  const punten = [Math.min(...alle), ...randen.slice(1, -1), Math.max(...alle)];
+  const maten: BeeldMaat[] = [];
+  for (let i = 0; i + 1 < punten.length; i++) {
+    const w = punten[i + 1]! - punten[i]!;
+    const spleet = i % 2 === 1;
+    const naamMaat = spleet ? "j" : i === 0 || i === punten.length - 2 ? "strook" : "plaat";
+    maten.push({ van: op(punten[i]!), naar: op(punten[i + 1]!), waarde: Math.round(w * 10) / 10, naam: naamMaat, ...(i === 1 ? { hoofd: true } : {}), opzij: langs0 });
+  }
+  const j = spleetTussen(platen[0]!, platen[1]!, d);
+  const b = uit.voeg({
+    soort: "lijmen",
+    zin: zin("beeld.strookDoor", { code: naam, midden, w: g(maten.filter((m) => m.naam === "plaat").reduce((s, m) => s + m.waarde, 0)), per: g(maten[0]!.waarde), a: PA.id, b: PB.id, j: g(j) }),
+    noemt: [...platenIds, "rol.strook"],
+    delen: [...delenVan(rest, (x) => (platenIds.includes(x.id) ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
+    symbolen: [{ soort: "lijm" }],
+    maten,
+  });
+  b.lijm = contactVlakken(helften, [...platen, ...rest.filter((x) => strookIds.has(x.id))], true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  b.beweging = { actie: ids, richting: maal(nA, -1), afstand: til, begin: middenVan(boven), eind: middenVan(helften) };
+  const vp = voorPunt(boven, maal(nA, -1));
+  b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(nA, -1)), vast: "begin" });
+  for (const x of ids) gelegd.add(x);
+  const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
+  const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.strookAanDoor", { code: naam }), noemt: [PA.id, "rol.strook"], delen: delenVan(nu, (x) => (ids.includes(x.id) ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  const langs = langsVan(A);
+  const l4 = breedteLangs(A, langs) * 0.2;
+  const m0 = plus(middenVan(helften), maal(nA, 2));
+  cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
+  void B;
 }
 
 /** De lange richting van een dun blok (zijn langste ribbe). */

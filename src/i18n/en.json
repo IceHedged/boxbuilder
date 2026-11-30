@@ -1632,6 +1632,8 @@
   "beeld.spleet": "Lay {a} and {b} flat, with a gap of {j} mm.",
   "beeld.strookLijm": "Glue strip {code} and lay it across the gap between {a} and {b}.",
   "beeld.strookOver": "Glue strip {code} and lay it across the gap between {a} and {b}, {maat} mm over the first strip.",
+  "beeld.strookDoor": "Glue strip {code} and lay it over {midden} ({w} mm) and the gaps of {j} mm; {per} mm on {a} and on {b}.",
+  "beeld.strookAanDoor": "Rub down strip {code}, also into both gaps.",
   "beeld.strookAan": "Rub strip {code} down, also into the gap.",
   "beeld.proef": "Fold {b} up 90°: the hinge turns easily.",
   "beeld.lijmOp": "Spread glue on {gastheer}, where {actie} goes.",
