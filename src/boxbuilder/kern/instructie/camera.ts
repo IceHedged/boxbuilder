@@ -28,6 +28,40 @@ export function beeldMaat(n: number): { b: number; h: number; kolommen: number }
   return { b: 73, h: 75, kolommen: 3 };
 }
 
+/** LY3a (STOP 1): het gebied voor de beelden op een stappagina (mm): breedte met en zonder de kolom "Nodig", hoogte. */
+export const RASTER = { metNodig: 225, zonderNodig: 285, hoogte: 172, gat: 3, rijGat: 1, zin: 3.2 * 1.3 * 2 + 2, min: 70 } as const;
+
+/** LY3a: de maat van een kader bij k kolommen en r rijen. */
+export function kaderMaat(kolommen: number, rijen: number, metNodig: boolean): { b: number; h: number } {
+  const breed = metNodig ? RASTER.metNodig : RASTER.zonderNodig;
+  return { b: (breed - (kolommen - 1) * RASTER.gat) / kolommen, h: (RASTER.hoogte - rijen * RASTER.zin - (rijen - 1) * RASTER.rijGat) / rijen };
+}
+
+/**
+ * LY3a (STOP 1): de indeling van een pagina (kolommen × rijen) die bij de vorm van de beelden past: de indeling waarin
+ * het kleinste beeld het grootst getekend kan worden, met kaders van ten minste 70 × 70 mm (LY4). Bij gelijke waarde:
+ * de minste lege kaders. `maten` = de maat op papier (vóór schalen) van elk beeld.
+ */
+export function kiesRaster(maten: { w: number; h: number }[], metNodig: boolean): { kolommen: number; rijen: number; b: number; h: number } {
+  const n = Math.max(1, maten.length);
+  let best: { kolommen: number; rijen: number; b: number; h: number; fit: number; leeg: number } | undefined;
+  for (let kol = 1; kol <= Math.min(n, 3); kol++) {
+    const rij = Math.ceil(n / kol);
+    if (rij > 3) continue;
+    const k = kaderMaat(kol, rij, metNodig);
+    if (k.b < RASTER.min || k.h < RASTER.min) continue;
+    const g = tekenGebied({ x: 0, y: 0, ...k });
+    const fit = Math.min(...maten.map((m) => Math.min(g.b / Math.max(m.w, 1e-6), g.h / Math.max(m.h, 1e-6))));
+    const leeg = kol * rij - n;
+    if (!best || fit > best.fit * 1.0001 || (Math.abs(fit - best.fit) <= best.fit * 1e-4 && leeg < best.leeg)) best = { kolommen: kol, rijen: rij, ...k, fit, leeg };
+  }
+  if (!best) {
+    const kol = Math.min(n, 3);
+    return { kolommen: kol, rijen: Math.ceil(n / kol), ...kaderMaat(kol, Math.ceil(n / kol), metNodig) };
+  }
+  return { kolommen: best.kolommen, rijen: best.rijen, b: best.b, h: best.h };
+}
+
 /** LY5: beelden per pagina. */
 export const PER_PAGINA = 6;
 
@@ -178,22 +212,22 @@ export function pasCameraToe(m: Beeldmodel): void {
   }
   // SH1a (STOP 1): één schaal per stap: de grootste die elk beeld van de stap in zijn kader laat passen (LY3, LY5a),
   // rond (SH4). Zo vult elk beeld zijn kader zo goed als de stap toelaat.
-  // SH1b: een beeld met een eigen schaal (een groot vel naast het werkstuk) telt niet mee; het krijgt zijn eigen schaal
+  // SH1a, SH1b, LY3a: per pagina het raster dat bij de beelden past; één schaal per stap (de beelden met een eigen
+  // schaal tellen niet mee en krijgen hun eigen schaal)
   for (const s of m.stappen) {
-    const aantal = s.beelden.length;
-    const pas = (b: Beeld, i: number) => {
-      const kader = beeldMaat(opPaginaVan(aantal, i));
-      const { w, h } = maatOpPapier(b);
-      const g = tekenGebied({ x: 0, y: 0, ...kader });
-      return Math.min(g.b / Math.max(w, 1e-6), g.h / Math.max(h, 1e-6));
-    };
-    let fit = Infinity;
-    s.beelden.forEach((b, i) => {
-      if (!b.eigenSchaal) fit = Math.min(fit, pas(b, i));
+    const pas = new Map<Beeld, number>();
+    let begin = 0;
+    verdeling(s.beelden.length).forEach((aantal, p) => {
+      const hier = s.beelden.slice(begin, begin + aantal);
+      begin += aantal;
+      const maten = hier.map(maatOpPapier);
+      const r = kiesRaster(maten, p === 0);
+      const g = tekenGebied({ x: 0, y: 0, b: r.b, h: r.h });
+      hier.forEach((b, i) => pas.set(b, Math.min(g.b / Math.max(maten[i]!.w, 1e-6), g.h / Math.max(maten[i]!.h, 1e-6))));
     });
-    s.beelden.forEach((b, i) => {
-      b.schaal = rondeSchaal(b.eigenSchaal ? pas(b, i) : Number.isFinite(fit) ? fit : pas(b, i));
-    });
+    const gewoon = s.beelden.filter((b) => !b.eigenSchaal).map((b) => pas.get(b)!);
+    const fit = gewoon.length ? Math.min(...gewoon) : Infinity;
+    for (const b of s.beelden) b.schaal = rondeSchaal(b.eigenSchaal || !Number.isFinite(fit) ? pas.get(b)! : fit);
   }
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);

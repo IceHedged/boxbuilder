@@ -2,7 +2,7 @@
 // locator), kolom "Nodig" links (alleen op de eerste pagina van een stap), rechts een raster van grote beelden met
 // onder elk beeld één zin (9 pt), voet met schaal en legenda-sleutel. Een stap met meer dan 6 beelden loopt door
 // op een vervolgpagina (LY5). Zonder DOM: geeft SVG-tekst.
-import { beeldMaat, verdeling } from "../kern/instructie/camera";
+import { kiesRaster, maatOpPapier, RASTER, verdeling } from "../kern/instructie/camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
 import { beeldSvg, type BeeldTeken } from "./beeld";
@@ -45,25 +45,19 @@ export interface StapbladInhoud {
   locator?: Beeld;
 }
 
-/** LY3: de kaders van n beelden op een pagina (met of zonder de kolom "Nodig"). */
-export function raster(n: number, nodig: boolean): { x: number; y: number; b: number; h: number }[] {
-  const m = beeldMaat(n);
+/** LY3, LY3a: de kaders van de beelden op een pagina (de indeling die bij hun vorm past, kiesRaster). */
+export function raster(beelden: Beeld[], nodig: boolean): { x: number; y: number; b: number; h: number }[] {
+  const n = beelden.length;
+  const r = kiesRaster(beelden.map(maatOpPapier), nodig);
   const x0 = nodig ? BLAD.rasterX : BLAD.marge;
-  const breed = nodig ? BLAD.rasterB : PAGINA.b - 2 * BLAD.marge;
-  const kol = m.kolommen;
-  const rijen = Math.ceil(n / kol);
-  // zonder "Nodig" worden de beelden breder (LY2); de schaal blijft (SH1)
-  const b = nodig ? m.b : (breed - (kol - 1) * BLAD.gat) / kol;
-  const h = m.h;
-  const zin = BLAD.zin * 1.3 * 2 + 2;
+  const breed = nodig ? RASTER.metNodig : RASTER.zonderNodig;
   const uit: { x: number; y: number; b: number; h: number }[] = [];
   for (let i = 0; i < n; i++) {
-    const r = Math.floor(i / kol);
-    const k = i % kol;
-    const totaal = kol * b + (kol - 1) * BLAD.gat;
-    uit.push({ x: x0 + (breed - totaal) / 2 + k * (b + BLAD.gat), y: BLAD.rasterY + r * (h + zin + 1), b, h });
+    const rij = Math.floor(i / r.kolommen);
+    const k = i % r.kolommen;
+    const totaal = r.kolommen * r.b + (r.kolommen - 1) * RASTER.gat;
+    uit.push({ x: x0 + (breed - totaal) / 2 + k * (r.b + RASTER.gat), y: BLAD.rasterY + rij * (r.h + RASTER.zin + RASTER.rijGat), b: r.b, h: r.h });
   }
-  void rijen;
   return uit;
 }
 
@@ -183,7 +177,7 @@ export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (
     const metNodig = p === 0;
     const uit: string[] = [...kop(x, tk, p > 0)];
     if (metNodig) uit.push(...nodig(x, tk));
-    const kaders = raster(hier.length, metNodig);
+    const kaders = raster(hier, metNodig);
     hier.forEach((b, i) => {
       const k = kaders[i]!;
       uit.push(`<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>`);
