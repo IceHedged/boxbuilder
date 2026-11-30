@@ -5,14 +5,14 @@ import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
-import { onderdelenVan } from "../onderdelen";
+import { omdraaien, onderdelenVan } from "../onderdelen";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { stapelStroken } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { pasCameraToe } from "./camera";
-import type { Beeld, Beeldmodel, Nodig, StapBeelden, Tekst } from "./handeling";
+import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, opPlaats, scharnierStap } from "./overig";
 import { Beelden, delenVan, zin, type Recept, type ReceptContext } from "./recept";
@@ -85,6 +85,22 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       beelden = [];
     }
     if (beelden.length === 0) beelden = reserve(c);
+    // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
+    const volgende = stappen[stappen.indexOf(stap) + 1];
+    const laatste = beelden.at(-1);
+    if (stap.aanzicht.omgedraaid && laatste && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
+      const gedraaid = omdraaien(laatste.delen.map((y) => y.blok));
+      const terug = laatste.delen.map((x, i) => ({ ...x, rol: "actie" as const, geest: false, blok: gedraaid[i]! }));
+      const ys = terug.map((x) => x.blok);
+      const h = { min: [0, 1, 2].map((i) => Math.min(...ys.map((b) => b.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...ys.map((b) => b.max[i]!))) };
+      const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
+      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatste.groep, zin: zin("beeld.draaiTerug", {}, { actie: naam }), noemt: [naam] });
+      b.delen = terug;
+      b.symbolen = [{ soort: "omdraaien" }];
+      b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
+      beelden = [...beelden, b];
+    }
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {

@@ -7,7 +7,7 @@ import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } fr
 import { standVan } from "../stand";
 import type { Beeld, BeeldMaat } from "./handeling";
 import { contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, g, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 
 /** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
@@ -67,10 +67,17 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const later = groepen.slice(gi + 1).flat();
     const restG = [...rest, ...geplaatst];
     const wachtend = later.length ? opzij(later, [...restG, ...groep]) : [];
-    plaatsGroep(groep, restG, wachtend, gi === 0 && !("fout" in heel) ? heel : undefined);
+    plaatsGroep(groep, restG, wachtend, gi === 0 && !("fout" in heel) ? heel : undefined, groepen.length > 1 ? opsomming(groep.map((b) => b.id)) : undefined);
     geplaatst.push(...groep);
   }
-  function plaatsGroep(eind: Blok3D[], rest: Blok3D[], wachtend: Blok3D[], vast?: { weg: Vec3; afstand: number }): void {
+  function plaatsGroep(eind: Blok3D[], rest: Blok3D[], wachtend: Blok3D[], vast?: { weg: Vec3; afstand: number }, stuk?: string): void {
+    // HM2a, BC11: bij losse stukken noemt de zin de codes van het stuk (geen twee gelijke zinnen)
+    const zin = (sleutel: string, w: Record<string, string | number> = {}, s: Record<string, string> = {}) => {
+      if (!stuk) return zinR(sleutel, w, s);
+      const { actie: _a, ...rest0 } = s;
+      void _a;
+      return zinR(sleutel, { ...w, actie: stuk }, rest0);
+    };
     const baan = vast ?? vrijeBaan(eind, rest);
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor ${s.id}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
