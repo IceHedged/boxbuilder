@@ -8,11 +8,11 @@
 import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
 import { omdraaien } from "../../onderdelen";
-import { matMaal, matPunt, matRichting, omhulling, schuifMat, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
+import { draaiMat, EENHEID, matMaal, matPunt, matRichting, omhulling, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
-import { eenheid, lengte, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
+import { dot, eenheid, lengte, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "../recept";
 import { kastBinnenVel } from "./kastbinnen";
 
@@ -216,13 +216,41 @@ export function bekleden(c: ReceptContext): Beeld[] {
     }
     // BR6: binnen: een paneel dat nog niet is aangedrukt, staat losjes (2 mm van zijn wand, naar binnen); de bodem
     // ligt los op de bodem
-    const LOS = 2;
-    const los = (y: Geplaatst): Mat => {
-      if (y === g0[0]) return y.gevouwen;
+    // BR6a, BR7b (besluit gebruiker): een paneel dat nog niet is aangedrukt, helt naar binnen (70° om zijn vouwlijn),
+    // zodat wat ervoor wordt aangedrukt (de flapjes van de lange wand) zichtbaar blijft tot het paneel erover komt.
+    // Een kind volgt zijn ouder (de flap van een losse lange wand helt mee).
+    const HELLING = (70 * Math.PI) / 180;
+    const perId = new Map(g0.map((y) => [y.paneel.id, y]));
+    const helling = (y: Geplaatst): Mat => {
+      if (!y.scharnier) return y.gevouwen;
+      const a = matPunt(y.gevouwen, lokaal(y.scharnier.van));
+      const e = matPunt(y.gevouwen, lokaal(y.scharnier.naar));
+      const as = eenheid(min(e, a));
       const n = eenheid(matRichting(y.gevouwen, [0, 1, 0]));
-      return matMaal(schuifMat(maal(n, LOS)), y.gevouwen);
+      const c0 = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
+      const kies = [HELLING, -HELLING].map((h) => draaiMat(a, as, h)).find((R) => dot(min(matPunt(R, c0), c0), n) > 0) ?? EENHEID;
+      return kies;
     };
-    const binnenStand = (k: number) => (y: Geplaatst): Mat => ((r.get(y.paneel.id) ?? 0) <= k ? y.gevouwen : los(y));
+    const standK = (k: number) => {
+      const cache = new Map<string, Mat>();
+      const M = (y: Geplaatst): Mat => {
+        const al = cache.get(y.paneel.id);
+        if (al) return al;
+        let m: Mat;
+        if ((r.get(y.paneel.id) ?? 0) <= k || y === g0[0]) m = y.gevouwen;
+        else {
+          const ouder = y.ouder ? perId.get(y.ouder) : undefined;
+          // de stand van de ouder × de helling om de eigen vouwlijn (in de gevouwen wereld)
+          const mo = ouder ? matMaal(M(ouder), inverseMat(ouder.gevouwen)) : EENHEID;
+          m = matMaal(mo, matMaal(helling(y), y.gevouwen));
+        }
+        cache.set(y.paneel.id, m);
+        return m;
+      };
+      return M;
+    };
+    const los = standK(-1);
+    const binnenStand = (k: number) => standK(k);
     // b. het skelet op het vel (liggend) of het vel tegen de eerste wand (staand)
     if (soort === "binnen") {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
@@ -302,7 +330,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (soort === "binnen") b.symbolen.push({ soort: "aandrukken" });
       // BR6: binnen: aandrukken (zigzag op het paneel), geen vouwboog
       if (soort === "binnen") {
-        for (const y of hier.slice(0, 4)) {
+        // (geen zigzag op een klein paneel, zoals de flapjes: de pijl zou het paneel bedekken; het symbool blijft)
+        for (const y of hier.filter((z) => Math.abs(opp(z.paneel.punten)) > 400).slice(0, 4)) {
           const pts = y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p)));
           const m0 = midden(pts);
           const n = eenheid(matRichting(y.gevouwen, [0, 1, 0]));
@@ -498,4 +527,12 @@ function richtlijnenNaar(boven: Blok3D[], doel: Blok3D[]): { van: Vec3; naar: Ve
   const hd = omhulling(doel);
   const hoek = (h: { min: Vec3; max: Vec3 }, i: number): Vec3 => [i & 1 ? h.max[0] : h.min[0], h.min[1], i & 2 ? h.max[2] : h.min[2]];
   return [0, 1, 2, 3].map((i) => ({ van: hoek(hb, i), naar: hoek(hd, i) }));
+}
+
+/** De inverse van een starre matrix (draaiing + verschuiving). */
+function inverseMat(m: Mat): Mat {
+  const r = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]];
+  const t = [m[3], m[7], m[11]];
+  const ti = [0, 1, 2].map((i) => -(r[i * 3]! * t[0]! + r[i * 3 + 1]! * t[1]! + r[i * 3 + 2]! * t[2]!));
+  return [r[0]!, r[1]!, r[2]!, ti[0]!, r[3]!, r[4]!, r[5]!, ti[1]!, r[6]!, r[7]!, r[8]!, ti[2]!];
 }

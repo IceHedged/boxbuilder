@@ -219,7 +219,7 @@ export function voorPunt(blokken: Blok3D[], richting: Vec3): Vec3 {
  * `max` mm in karton steekt, schuift loodrecht op het dichtste zijvlak naar buiten (tot 0,02 mm erbuiten). Dieper:
  * het paneel blijft staan en BC3 meldt het.
  */
-export function papierBuitenKarton(papier: { punten: Vec3[] }[], karton: Blok3D[], max = 2.5): void {
+export function papierBuitenKarton(papier: { punten: Vec3[]; lijmkant?: Vec3 }[], karton: Blok3D[], max = 2.5): void {
   const lichamen = karton.map((k) => ({ l: lichaam(k), d: doos(k) }));
   // de diepste plek van het paneel in karton (0 = vrij), met de normaal van het dichtste zijvlak daar
   const diepte = (pts: Vec3[]): { diep: number; n: Vec3 } => {
@@ -256,7 +256,11 @@ export function papierBuitenKarton(papier: { punten: Vec3[] }[], karton: Blok3D[
     const assen: Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
     const kandidaten: Vec3[] = [begin.n, nv, maal(nv, -1), ...assen, ...assen.flatMap((x, i) => assen.slice(i + 1).filter((y) => dot(x, y) > -0.5).map((y) => eenheid([x[0] + y[0], x[1] + y[1], x[2] + y[2]]))), ...lichamen.flatMap(({ l }) => l.map((v) => v.n))];
     let beste: { r: Vec3; s: number } | undefined;
-    for (const r of kandidaten) {
+    // het papier blijft aan zijn kant: nooit door het karton naar de andere kant (weg van de lijmkant of evenwijdig);
+    // lukt dat niet, dan als laatste uitweg elke richting
+    const eigenKant = kandidaten.filter((x) => !p.lijmkant || dot(x, p.lijmkant) < 0.3);
+    const vrij = (r: Vec3) => diepte(schuif(p.punten, r, max + 0.05)).diep <= 0.05;
+    for (const r of eigenKant.some(vrij) ? eigenKant : kandidaten) {
       if (diepte(schuif(p.punten, r, max + 0.05)).diep > 0.05) continue;
       // de kleinste verschuiving die vrij is (bisectie)
       let lo = 0;
