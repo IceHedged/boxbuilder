@@ -363,8 +363,13 @@ def _klos():
     staart = [px(445, 162), px(482, 162), px(486, 230), px(440, 252), px(405, 258), px(404, 320), px(452, 352), px(494, 412)]
     q = [f"{f(x)} {f(y)}" for x, y in staart]
     d += f"H{q[0].split()[0]}C{q[1]} {q[2]} {q[3]}C{q[4]} {q[5]} {q[6]}L{q[7]}"
-    return s + f'<path stroke-width="1.6" stroke-linecap="round" d="{d}"/>'
-I["rope"] = _klos()
+    return s, f'<path stroke-width="1.6" stroke-linecap="round" d="{d}"/>'
+_klos_lijf, _klos_draad = _klos()
+I["rope"] = _klos_lijf + _klos_draad
+# Naaiproef toevoegen: klos met een plus rechts; Naaiproeven: klos met een vinkje rechts (gebruiker, 1 dec)
+I["naaiproef-toevoegen"] = _klos_lijf + p("M19.5 9V15M16.5 12H22.5")
+I["naaiproeven"] = _klos_lijf + p("M16.6 12.3L18.8 14.5L22.4 10")
+I.pop("naaiproef", None)
 
 STIJL = '<style>path,circle,rect{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:round}.v{fill:currentColor;stroke:none}</style>'
 

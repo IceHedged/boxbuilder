@@ -17,7 +17,7 @@ Artifact: https://claude.ai/artifact/H9cMabynJuNZH6pMxRKC15 (privé; delen via S
 ## Wat klaar is
 
 - **K1** De lijst van hoofdstuk 3 naast `src/stab/ui/` en `src/i18n/nl.json` gelegd. Verschillen: zie hieronder.
-- **K2** 79 iconen in `img/icons/ui/*.svg`: de 34 omgezette PNG's (`patterrns` heet `patterns`) en 45 nieuwe. Raster 24, lijn 2,5, pijlpunt 6,5 × 4,5 (IR3). Generator: `docs/ui-mockup/iconen.py`.
+- **K2** 80 iconen in `img/icons/ui/*.svg`: de 34 omgezette PNG's (`patterrns` heet `patterns`) en 46 nieuwe, waaronder `naaiproef-toevoegen` (klos met plus) en `naaiproeven` (klos met vinkje). Raster 24, lijn 2,5, pijlpunt 6,5 × 4,5 (IR3). Generator: `docs/ui-mockup/iconen.py`.
 - **K3** De tokens van hoofdstuk 5 in één CSS-blok (bovenaan `bron.html`), plus `--schaduw`.
 - **K4** Raamwerk M1, ook op 1280 × 720. Vier rondes opmerkingen van de gebruiker verwerkt.
 - **K5** M2 t/m M14, plus M13·wikkel (het tandwielpaneel van de wikkel) en op M2 alle toestanden van de optiezone, de toasts, het hoekmenu en de vergelijking twee/drie rijen (V4).
