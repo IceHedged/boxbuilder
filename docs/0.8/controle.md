@@ -272,18 +272,18 @@ Contactblad: [contact/bakkentoren.png](contact/bakkentoren.png)
 
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 0 × "Draai om"
-- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 66 beelden; BC11, BC12 = 0
-- [x] 4. Lijm altijd als arcering, op de juiste kant: 34 beelden met arcering
+- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 71 beelden; BC11, BC12 = 0
+- [x] 4. Lijm altijd als arcering, op de juiste kant: 33 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 13 beelden met een geest
-- [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 22 bewegingen; BC4, BC5 = 0
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 17 beelden met een geest
+- [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 21 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: geen lades
 - [x] 11. Stroken op de spleet, met maat; overlap op de rug zichtbaar: 1 scharnieren; BC15 = 0
 - [x] 12. Sluiting compleet: sneden, lus, lipje, pen op de plaat: sneden, lus, lipje/pen
 - [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 6 loepen
-- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 16 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
+- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 18 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
 - [x] 15. Geen interne namen: 0 interne namen
 
 ### bakkentoren-d5
@@ -292,7 +292,7 @@ Contactblad: [contact/bakkentoren-d5.png](contact/bakkentoren-d5.png)
 
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 2 × "Draai om"
-- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 64 beelden; BC11, BC12 = 0
+- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 68 beelden; BC11, BC12 = 0
 - [x] 4. Lijm altijd als arcering, op de juiste kant: 23 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
@@ -312,18 +312,18 @@ Contactblad: [contact/d2.png](contact/d2.png)
 
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 2 × "Draai om"
-- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 96 beelden; BC11, BC12 = 0
+- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 101 beelden; BC11, BC12 = 0
 - [x] 4. Lijm altijd als arcering, op de juiste kant: 40 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 35 beelden met een geest
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 31 beelden met een geest
 - [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 24 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: 3 lades; 1 beelden met vak
 - [x] 11. Stroken op de spleet, met maat; overlap op de rug zichtbaar: 4 scharnieren; BC15 = 0
 - [x] 12. Sluiting compleet: sneden, lus, lipje, pen op de plaat: geen sluiting
-- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 12 loepen
-- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 24 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
+- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 13 loepen
+- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 25 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
 - [x] 15. Geen interne namen: 0 interne namen
 
 ### d3
@@ -396,7 +396,7 @@ Contactblad: [contact/d7.png](contact/d7.png)
 - [x] 4. Lijm altijd als arcering, op de juiste kant: 28 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 19 beelden met een geest
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 16 beelden met een geest
 - [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 16 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: 1 lades; 2 beelden met vak
@@ -452,16 +452,16 @@ Contactblad: [contact/bakkentoren-3-lagen-bak1-sier2.png](contact/bakkentoren-3-
 
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 0 × "Draai om"
-- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 78 beelden; BC11, BC12 = 0
-- [x] 4. Lijm altijd als arcering, op de juiste kant: 36 beelden met arcering
+- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 83 beelden; BC11, BC12 = 0
+- [x] 4. Lijm altijd als arcering, op de juiste kant: 35 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 4 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 15 beelden met een geest
-- [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 22 bewegingen; BC4, BC5 = 0
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 19 beelden met een geest
+- [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 21 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: geen lades
 - [x] 11. Stroken op de spleet, met maat; overlap op de rug zichtbaar: 1 scharnieren; BC15 = 0
 - [x] 12. Sluiting compleet: sneden, lus, lipje, pen op de plaat: sneden, lus, lipje/pen
 - [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 6 loepen
-- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 18 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
+- [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 20 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
 - [x] 15. Geen interne namen: 0 interne namen
