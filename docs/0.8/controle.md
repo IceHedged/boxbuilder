@@ -27,7 +27,7 @@ Nagerekend door `tests/h25-controle-08.zwaar.test.ts` op het beeldmodel en de pa
 | [o1-pennenbak](pdf/o1-pennenbak.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o2](pdf/o2.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o3a](pdf/o3a.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [o3](pdf/o3.pdf) | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [o3](pdf/o3.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o4](pdf/o4.pdf) | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o5](pdf/o5.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [chitsu-A](pdf/chitsu-A.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -152,17 +152,17 @@ Contactblad: [contact/o3.png](contact/o3.png)
 
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 2 × "Draai om"
-- [ ] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 3c (vouwen) zonder actiedeel
+- [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 74 beelden; BC11, BC12 = 0
 - [x] 4. Lijm altijd als arcering, op de juiste kant: 22 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 14 beelden met een geest
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 15 beelden met een geest
 - [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 14 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: 1 lades; 1 beelden met vak
 - [x] 11. Stroken op de spleet, met maat; overlap op de rug zichtbaar: 4 scharnieren; BC15 = 0
 - [x] 12. Sluiting compleet: sneden, lus, lipje, pen op de plaat: geen sluiting
-- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 7 loepen
+- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 8 loepen
 - [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 20 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
 - [x] 15. Geen interne namen: 0 interne namen
 
@@ -176,13 +176,13 @@ Contactblad: [contact/o4.png](contact/o4.png)
 - [ ] 4. Lijm altijd als arcering, op de juiste kant: 9d: lijmsymbool zonder arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
-- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 13 beelden met een geest
+- [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 14 beelden met een geest
 - [x] 8. Elk nieuw deel komt van boven of uit een open zijde, met richtlijnen naar zijn plaats: 19 bewegingen; BC4, BC5 = 0
 - [x] 9. Wat al vastzit, beweegt mee: BC3 = 0
 - [x] 10. Lades vóór hun eigen vak, vak gemarkeerd, daarna helemaal in: 1 lades; 1 beelden met vak
 - [x] 11. Stroken op de spleet, met maat; overlap op de rug zichtbaar: 8 scharnieren; BC15 = 0
 - [x] 12. Sluiting compleet: sneden, lus, lipje, pen op de plaat: sneden, lus, lipje/pen
-- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 15 loepen
+- [x] 13. Dezelfde camera en schaal binnen een onderdeel; loep bij kleine details: BC6, BC7 = 0; 14 loepen
 - [x] 14. Tekst ≥ 8 pt; zinnen bij beelden 9 pt; beelden ≥ 70 × 70 mm: 20 pagina's; kleinste tekst 2,8 mm; zinnen 3,2 mm
 - [x] 15. Geen interne namen: 0 interne namen
 
