@@ -66,7 +66,7 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const r = s * 0.36;
       const cx = X(0.5);
       const cy = Y(0.5);
-      return `<g data-symbool="omdraaien"><path d="M${n3(cx - r)} ${n3(cy)} A${n3(r)} ${n3(r)} 0 1 1 ${n3(cx + r * 0.2)} ${n3(cy + r * 0.98)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx - r, cy + 0.01], [0, 1], s * 0.16, zw)}<text x="${n3(cx)}" y="${n3(cy + s * 0.1)}" font-family="sans-serif" font-size="${n3(s * 0.28)}" text-anchor="middle" fill="${zw}">180°</text></g>`;
+      return `<g data-symbool="omdraaien"><path d="M${n3(cx - r)} ${n3(cy)} A${n3(r)} ${n3(r)} 0 1 1 ${n3(cx + r * 0.2)} ${n3(cy + r * 0.98)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx - r, cy + 0.01], [0, 1], s * 0.16, zw)}<text x="${n3(cx)}" y="${n3(cy + s * 0.1)}" font-family="sans-serif" font-size="${n3(Math.max(2.8, s * 0.28))}" text-anchor="middle" fill="${zw}">180°</text></g>`;
     }
     case "drogen": {
       const r = s * 0.24;
@@ -74,7 +74,7 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const cy = Y(0.32);
       const klok = `<circle cx="${n3(cx)}" cy="${n3(cy)}" r="${n3(r)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${lijn([[cx, cy - r * 0.7], [cx, cy], [cx + r * 0.55, cy]], zw, d)}`;
       const gewicht = `<path d="M${n3(X(0.58))} ${n3(Y(0.55))} L${n3(X(0.92))} ${n3(Y(0.55))} L${n3(X(1))} ${n3(Y(0.72))} L${n3(X(0.5))} ${n3(Y(0.72))} Z" fill="${zw}"/>`;
-      return `<g data-symbool="drogen">${klok}${gewicht}${tekst ? `<text x="${n3(X(0.5))}" y="${n3(Y(1.02))}" font-family="sans-serif" font-size="${n3(s * 0.26)}" text-anchor="middle" fill="${zw}">${tekst}</text>` : ""}</g>`;
+      return `<g data-symbool="drogen">${klok}${gewicht}${tekst ? `<text x="${n3(X(0.5))}" y="${n3(Y(1.02))}" font-family="sans-serif" font-size="${n3(Math.max(2.8, s * 0.26))}" text-anchor="middle" fill="${zw}">${tekst}</text>` : ""}</g>`;
     }
     case "snijden": {
       // 3.3a (STOP 1): een hobbymes (silhouet): ribbelige greep, klembus, schuin lemmet

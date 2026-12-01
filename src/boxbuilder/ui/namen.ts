@@ -3,9 +3,9 @@ import { vul, type Sleutel } from "../../i18n";
 import { t } from "../../i18n/taal.svelte";
 
 export function vlakNaam(id: string): string {
-  // K14: lade2.buiten → "Lade buiten 2"
-  const lade = /^lade(\d+)\.(.+)$/.exec(id);
-  if (lade) return `${vlakNaam(`lade.${lade[2]}`)} ${lade[1]}`;
+  // K14: lade2.buiten → "Lade buiten 2"; TS4: bak3.binnen → "Bak binnen 3" (bakkentoren)
+  const nr = /^(lade|bak)(\d+)\.(.+)$/.exec(id);
+  if (nr) return `${vlakNaam(`${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const sleutel = `vlak.${id}`;
   const tekst = t(sleutel as Sleutel);
   if (tekst !== sleutel) return tekst;

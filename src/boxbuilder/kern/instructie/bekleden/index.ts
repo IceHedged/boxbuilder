@@ -326,7 +326,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
         zinR = zin(lengte(hier) >= lengte(ander) ? "beeld.omslagLang" : "beeld.omslagKort");
       }
       const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinR, noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
-      const tk = totNa(k);
+      // BB6: afgebroken na de laatste gevouwen wand; de overlap (het eind van de strook) blijft heel (W10: actiedeel)
+      const tk = hoofdRol === "overlap" ? undefined : totNa(k);
       b.papier = [...klaar, ...papier(soort === "binnen" ? binnenStand(k) : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k, ...(tk !== undefined ? { tot: tk } : {}) })];
       if (soort === "binnen") b.symbolen.push({ soort: "aandrukken" });
       // BR6: binnen: aandrukken (zigzag op het paneel), geen vouwboog

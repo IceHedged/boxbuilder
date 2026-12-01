@@ -11,6 +11,8 @@ import { zetLoep } from "../src/boxbuilder/kern/instructie/camera";
 import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 
 const doos = (id: string, min: Vec3, max: Vec3): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, code: b.id, ...extra });
@@ -106,5 +108,19 @@ describe("3.3, LY7: symbolen en legenda", () => {
     expect(svg).toContain("data-loep");
     expect(svg).toContain('data-kubus="omgedraaid"');
     expect(svg).toContain('data-richtlijn="1"');
+  });
+});
+
+describe("H25.8: tekst ten minste 2,8 mm (8 pt), zinnen bij de beelden 3,2 mm", () => {
+  it("legenda en de stappen 'Bak bouwen' en 'Bak binnen bekleden' van de scharnierdoos", () => {
+    const o = nieuwOntwerpVan("o2", "nl");
+    const h = maakHandleiding08(o, berekenTemplate(o), "nl", { stappen: ["bak.skelet", "bak.binnen:bak.binnen"] });
+    expect(h.fouten).toEqual([]);
+    for (const p of h.paginas) {
+      for (const m of p.svg.matchAll(/<text ([^>]*)>([^<]*)</g)) {
+        const f = Number(/font-size="([\d.]+)"/.exec(m[1]!)?.[1]);
+        expect(f, `${p.titel}: ${m[2]}`).toBeGreaterThanOrEqual(2.8);
+      }
+    }
   });
 });

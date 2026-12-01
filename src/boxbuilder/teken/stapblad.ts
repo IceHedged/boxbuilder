@@ -120,7 +120,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     // SH4: schaalbalk van 50 mm op 1:5
     if (tekeningen) {
       uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
-      uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.4, 'fill="#555"'));
+      uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.8, 'fill="#555"'));
       y += 5;
     } else y += 1.5;
   }
@@ -140,7 +140,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
   // W9 (X11): korte regels onder "Let op" (laaghoogte, deellijn, sluiting)
   if (n.notities?.length) {
     regel(tk.t("nodig.letOp"), 2.9, 'font-weight="bold" fill="#555"');
-    for (const z of n.notities) regel(zinTekst(tk, z), 2.7);
+    for (const z of n.notities) regel(zinTekst(tk, z), 2.8);
     y += 1.5;
   }
   // H12.7: het vakdiagram met de netto vakmaten (schotten plaatsen)
@@ -191,7 +191,7 @@ function voet(model: Beeldmodel, tk: HandleidingTeksten, tekstVoet: string, scha
   ] as const;
   for (const [vorm, naam] of [...sleutel].reverse()) {
     x -= naam.length * 1.45 + 2;
-    uit.push(tekst(x, y, naam, 2.6, 'fill="#555"'));
+    uit.push(tekst(x, y, naam, 2.8, 'fill="#555"'));
     x -= 6.5;
     uit.push(vorm.replace(/__X1/g, n3(x + 0.5)).replace(/__X2/g, n3(x + 2.5)).replace(/__X/g, n3(x)));
     x -= 4;

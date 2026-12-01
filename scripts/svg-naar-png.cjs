@@ -14,7 +14,7 @@ try {
   fs.mkdirSync(doel, { recursive: true });
   const opties = fs.existsSync("/opt/pw-browsers/chromium") ? {} : {};
   const browser = await chromium.launch(opties).catch(() => chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }));
-  const page = await browser.newPage({ viewport: { width: 1188, height: 840 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1188, height: 840 }, deviceScaleFactor: Number(process.env.SCHAAL ?? 2) });
   for (const f of fs.readdirSync(map).filter((x) => x.endsWith(".svg")).sort()) {
     const svg = fs.readFileSync(path.join(map, f), "utf8").replace(/width="297mm" height="210mm"/, 'width="1188" height="840"');
     await page.setContent(`<html><body style="margin:0;background:#fff">${svg}</body></html>`);

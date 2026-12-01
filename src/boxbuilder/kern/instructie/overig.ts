@@ -30,7 +30,7 @@ export function kartonSnijden(c: ReceptContext): Beeld[] {
     x += d.lengte + 15;
     rij = Math.max(rij, d.breedte);
   }
-  uit.voeg({ soort: "snijden", zin: zin("beeld.snijden"), delen: delenVan(blokken, () => "rest"), symbolen: [{ soort: "snijden" }] });
+  uit.voeg({ soort: "snijden", zin: zin("beeld.snijden"), noemt: ["lid.delen"], delen: delenVan(blokken, () => "actie") /* N39: wat gesneden wordt */, symbolen: [{ soort: "snijden" }] });
   return uit.lijst;
 }
 
@@ -135,7 +135,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const sneden = poten.map((p) => snedeOp(p, plaat));
   const n = s.posities.length;
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden) }), noemt: [s.lusOp], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), symbolen: [{ soort: "snijden" }] });
+  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39: de plaat waarin gesneden wordt
   a.richtlijnen = sneden;
   if (sneden.length >= 2) {
     const [s0, s1] = sneden as [(typeof sneden)[0], (typeof sneden)[0]];
@@ -156,6 +156,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   b.pijlen.push({ soort: "recht", van: vb, naar: plus(vb, maal(baan.weg, -1)), vast: "begin" });
   // c. binnen vastlijmen
   const cc = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  // N40: lijm op de poten van de lus, de kant tegen de plaat
+  cc.lijm = contactVlakken(lus, [plaat], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
   const boog = lus.find((z) => !/[ab]$/.test(z.id));
   if (boog) {
     const d = dunsteAs(plaat);
@@ -174,7 +176,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const lipje = lip.find((z) => z.code === "lipje")!;
   const la = ([0, 1, 2] as const).reduce((x, i) => (lipje.max[i]! - lipje.min[i]! > lipje.max[x]! - lipje.min[x]! ? i : x), 0 as 0 | 1 | 2);
   const ll = lipje.max[la]! - lipje.min[la]!;
-  const contact = contactVlakken(lip, rest);
+  const contact = contactVlakken(lip, rest, "alle", 1.5);
   const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: s.penAan }), noemt: ["lipje", s.penAan], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   dd.beweging = { actie: lip.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lip) };
@@ -227,7 +229,7 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const plaats = mid[asL]! - front.min[asL]!;
   const l = Math.hypot(s0.naar[0] - s0.van[0], s0.naar[1] - s0.van[1], s0.naar[2] - s0.van[2]);
   const op: [number, number, number] = [0, 1, 0];
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats) }), noemt: [front.id], delen: delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), symbolen: [{ soort: "snijden" }] });
+  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
   a.richtlijnen = sneden;
   a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", hoofd: true, opzij: op });
   const baan = vrijeBaan(actie, rest);
@@ -238,6 +240,8 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
   const vp = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
-  uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  // N40: lijm op de uiteinden van het lusje, de kant tegen het front
+  vastBeeld.lijm = contactVlakken(actie, [front], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
   return uit.lijst;
 }

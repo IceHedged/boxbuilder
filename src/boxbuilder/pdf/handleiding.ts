@@ -43,6 +43,9 @@ type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand
 
 /** Naam van een laag (kraagdoos) of een bekledingsvlak (H15.2). */
 export function laagNaam(tk: HandleidingTeksten, laag: string): string {
+  // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
+  const nr = /^(lade|bak)(\d+)\.(.+)$/.exec(laag);
+  if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
   const vlak = tk.t(`vlak.${laag}`);

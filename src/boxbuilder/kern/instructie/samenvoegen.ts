@@ -96,8 +96,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const maten = aanslagen(eind, rest, contact.map((k) => k.gastheer.blok));
     const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
     if (lijm && s.verbinding === "lijm") {
-      // HM7 a: lijm op het contactvlak van de gastheer
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "gastheer" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+      // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
       a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
     }
@@ -277,7 +277,8 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor laag ${laag.i}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
     const naar = maal(baan.weg, -1);
-    const contact = contactVlakken(eind, rest);
+    // H17.5: de bak zit met speling in zijn helft; het lijmvlak is de wand of bodem die hij (bijna) raakt
+    const contact = contactVlakken(eind, rest, false, 1.5);
     const helft = `helft ${laag.helft}`;
     // BC10: de bakken die nog komen, staan als stapel naast het werkstuk (rechts, 20 mm vrij)
     const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && new RegExp(`^L${x.i}(?!\\d)`).test(z.id))));

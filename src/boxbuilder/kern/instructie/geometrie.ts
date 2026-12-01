@@ -92,14 +92,16 @@ function overlapInVlak(a: Vlak3, b: Vlak3): number {
 }
 
 /** HM1: alle paren zijvlakken die elkaar raken: tegengestelde normaal (cos < −0,999), in hetzelfde vlak (≤ 0,1 mm), overlap > 1 mm². */
-export function contactVlakken(actie: Blok3D[], rest: Blok3D[], ookStroken = false): Contact[] {
+/** `tol`: afstand tussen de vlakken (mm); een lijmvlak met speling (een bak in zijn helft, N39 W10) mag ruimer. */
+export function contactVlakken(actie: Blok3D[], rest: Blok3D[], ookStroken: boolean | "alle" = false, tol = 0.1): Contact[] {
   const uit: Contact[] = [];
-  const mee = (b: Blok3D) => vast(b) || (ookStroken && isStrook(b));
+  // "alle": ook band, lipje en pen (de lijmvlakken van een sluiting, N40)
+  const mee = (b: Blok3D) => ookStroken === "alle" || vast(b) || (ookStroken && isStrook(b));
   const va = actie.filter(mee).flatMap(vlakkenVan);
   const vr = rest.filter(mee).flatMap(vlakkenVan);
   for (const a of va) for (const b of vr) {
     if (dot(a.normaal, b.normaal) > -0.999) continue;
-    if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > 0.1) continue;
+    if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > tol) continue;
     const o = overlapInVlak(a, b);
     if (o > 1) uit.push({ actie: a, gastheer: b, normaal: b.normaal, oppervlak: o });
   }

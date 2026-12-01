@@ -36,6 +36,9 @@ export interface BeeldTeken {
   klein?: boolean;
 }
 
+/** H25.8: tekst ten minste 2,8 mm (8 pt), ook codes, rolnamen en de letters van de kubus. */
+export const TEKST_MIN = 2.8;
+
 function esc(t: string): string {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -205,13 +208,13 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
     if (!s.geest && opties.labels) {
       const g = perDeel.get(f.bron.deel);
-      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, 2.4, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(s.code)}" `));
+      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(s.code)}" `));
       const gl = grootste.get(f.bron.id);
       if (s.label && gl?.f === f) {
         const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));
         const h = Math.max(...q.map((p) => p.y)) - Math.min(...q.map((p) => p.y));
         const tekst = t.rolLabel(s.label);
-        if (w > tekst.length * 1.25 + 2 && h > 3.5 && gl.a > 25 && pastIn(q, tekst, 2.2)) uit.push(tekstMidden(q, tekst, 2.2, tint(s.kleur, 0.45), false));
+        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) uit.push(tekstMidden(q, tekst, TEKST_MIN, tint(s.kleur, 0.45), false));
       }
     }
   }
@@ -389,7 +392,7 @@ function opzijVan(m: BeeldMaat): Vec3 | undefined {
 /** BT11: de oriëntatiekubus (6 mm): V = voor, B = boven; na omdraaien ligt B onder (gestreept). */
 function kubusSvg(b: Beeld, x: number, y: number): string {
   const m = KIJK_MAT[b.camera];
-  const z = 6 / 1.9;
+  const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
   const hoek = (p: Vec3) => {
     const q = projecteer(matPunt(m, p));
     return { x: q.x, y: q.y };
@@ -419,7 +422,7 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
     const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
     if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
     else if (label) uit.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
-    if (label) uit.push(tekstMidden(q, label, 1.8, zicht ? "#222" : "#888", true));
+    if (label) uit.push(tekstMidden(q, label, TEKST_MIN, zicht ? "#222" : "#888", true));
   }
   return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}</g>`;
 }
@@ -503,7 +506,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
   symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 7.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
   // BT11: oriëntatiekubus linksonder
-  uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 8));
+  uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 11));
   return uit.join("\n");
 }
 
