@@ -335,23 +335,31 @@ export interface Geplaatst {
 }
 
 /** De doelzijden van het vlak als groepen per vlak in de ruimte (een kast: alle platen samen). */
-function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen): { n: Vec3; punten: Vec3[] }[] {
+function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen): { n: Vec3; punten: Vec3[]; opp: number }[] {
   const vlakken: Vlak3[] = skelet.flatMap((b) => {
     const z = zijden.get(b.id);
     return z ? vlakkenVan(b).filter((v) => z.has(v.index)) : [];
   });
-  const groepen: { n: Vec3; c: number; punten: Vec3[] }[] = [];
+  const groepen: { n: Vec3; c: number; punten: Vec3[]; opp: number }[] = [];
+  // (opp: de echte oppervlakte van de zijvlakken; de randen van wanden in één vlak hebben een grote omhulling)
+  const oppVan = (q: Vec3[]) => {
+    let c: Vec3 = [0, 0, 0];
+    for (let i = 0; i < q.length; i++) c = [0, 1, 2].map((k) => c[k]! + kruis(q[i]!, q[(i + 1) % q.length]!)[k]!) as Vec3;
+    return Math.hypot(...c) / 2;
+  };
   for (const v of vlakken) {
     const c = dot(v.normaal, v.punten[0]!);
     const g = groepen.find((x) => dot(x.n, v.normaal) > 0.999 && Math.abs(x.c - c) < 0.5);
-    if (g) g.punten.push(...v.punten);
-    else groepen.push({ n: v.normaal, c, punten: [...v.punten] });
+    if (g) {
+      g.punten.push(...v.punten);
+      g.opp += oppVan(v.punten);
+    } else groepen.push({ n: v.normaal, c, punten: [...v.punten], opp: oppVan(v.punten) });
   }
   return groepen;
 }
 
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3): Mat {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3): Mat {
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
   const w = Math.max(...xs) - Math.min(...xs);
@@ -398,7 +406,9 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
           // KH2b (STOP 2): binnen ligt het grootste paneel (de bodem van het kruis) op de zijde die naar boven wijst: de
           // bodem van een bak, de achterwand van een gekantelde kast (anders wint een even grote zijwand)
           const boven = heeftBodem && dot(n, [0, 1, 0]) < 0.9 ? 50 : 0;
-          const s = score + boven + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
+          const rand = (g.opp ?? Infinity) < 0.5 * w * h ? 30 : 0;
+          const s = score + boven + rand + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
       }

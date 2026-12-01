@@ -1791,6 +1791,7 @@
   "lid.legplank": "de legplank",
   "beeld.opVelSkelet": "Zet {actie} met de bodem op het vel, op de merktekens.",
   "beeld.opVelRug": "Zet {actie} met de achterkant op het vel, op de merktekens.",
+  "beeld.opVelMet": "Zet {actie} met {plaat} op het vel, op de merktekens.",
   "beeld.plaatOpVel": "Leg {actie} plat op het vel, op de merktekens.",
   "beeld.velNaast": "Leg vel {code} plat naast {actie}, lijmkant boven, en smeer het in.",
   "beeld.strookAanOver": "Wrijf strook {code} aan, ook in de spleet; de overlap is {maat} mm.",

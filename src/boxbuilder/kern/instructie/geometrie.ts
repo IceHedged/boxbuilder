@@ -319,3 +319,15 @@ export function doorsnedeOppervlak(a: Vec3[], b: Vec3[], n: Vec3): number {
   }
   return uit.length >= 3 ? Math.abs(opp2(uit)) : 0;
 }
+
+/** BC3, BR5: steekt een vel (veelhoek) meer dan 0,05 mm in een van de kartonblokken? */
+export function papierInKarton(punten: Vec3[], karton: Blok3D[]): boolean {
+  if (punten.length < 3) return false;
+  const c = midden(punten);
+  const proef = [...punten.map((q) => [q[0] + (c[0] - q[0]) * 0.02, q[1] + (c[1] - q[1]) * 0.02, q[2] + (c[2] - q[2]) * 0.02] as Vec3), c];
+  return karton.some((k) => {
+    const d = doos(k);
+    const l = lichaam(k);
+    return proef.some((q) => [0, 1, 2].every((i) => q[i]! >= d.min[i]! && q[i]! <= d.max[i]!) && -Math.max(...l.map((v) => dot(v.n, q) - v.c)) > 0.05);
+  });
+}

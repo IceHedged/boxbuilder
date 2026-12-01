@@ -8,7 +8,7 @@ import type { Onderdeel, Samenvoeging } from "../onderdelen";
 import { hoekenVan, type Blok3D, type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
-import type { Beeld, BeeldDeel, DeelRol, Materiaal, Tekst } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldPijl, DeelRol, Materiaal, Tekst } from "./handeling";
 import { nieuwBeeld } from "./handeling";
 import { dot, maal, midden, min, plus } from "./geometrie";
 import type { Staat } from "./werkstuk";
@@ -16,6 +16,8 @@ import type { Staat } from "./werkstuk";
 export interface ReceptContext {
   /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */
   gekanteld?: boolean;
+  /** KH2b: het onderdeel ligt al op zijn rug (de vorige stap liet het liggen): geen beeld "Leg … op de achterkant". */
+  alGekanteld?: boolean;
   o: Ontwerp;
   r: TemplateResultaat;
   stap: HStap;
@@ -111,4 +113,17 @@ export function naamOpTekening(blokken: readonly { id: string; code: string }[],
   // een exemplaar met een volgnummer: L1B2 (code B) → B2
   const nr = new RegExp(`${z.code.replace(/[^\w]/g, "")}(\\d+)$`).exec(id);
   return nr ? `${z.code}${nr[1]}` : z.code;
+}
+
+/**
+ * KH2b (STOP 2): de pijl van het kantelen. Op de rug leggen: van de bovenrand aan de open kant over de kast heen naar
+ * achter en omlaag (de kast kiept achterover). `rechtop`: andersom.
+ */
+export function kantelPijl(h: { min: readonly number[]; max: readonly number[] }, open: readonly number[], rechtop = false): BeeldPijl {
+  const c = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2);
+  const half = Math.abs(open[0]!) * (h.max[0]! - h.min[0]!) / 2 + Math.abs(open[2]!) * (h.max[2]! - h.min[2]!) / 2;
+  const H = h.max[1]! - h.min[1]!;
+  const voor: Vec3 = [c[0]! + open[0]! * half, h.max[1]! + 2, c[2]! + open[2]! * half];
+  const achter: Vec3 = [c[0]! - open[0]! * (half + 0.5 * H), h.min[1]! + 0.3 * H, c[2]! - open[2]! * (half + 0.5 * H)];
+  return rechtop ? { soort: "draai", van: achter, naar: voor, tekst: "90°" } : { soort: "draai", van: voor, naar: achter, tekst: "90°" };
 }

@@ -103,21 +103,23 @@ describe("BR7c (besluit gebruiker, STOP 2): flapjes eerst, naadloos", () => {
 
 describe("KH2b (besluit gebruiker, STOP 2): een kast is een bak op zijn zij", () => {
   const o5 = model("o5");
-  it("romp buiten en binnen: eerst op de achterkant, dan bekleden, dan rechtop; de bodem van het binnenvel ligt op R", () => {
-    for (const id of ["romp.buiten:romp.buiten", "romp.binnen:romp.binnen"]) {
-      const s = o5.stappen.find((x) => x.id === id)!;
-      expect(s.beelden[0]!.zin.sleutel, id).toBe("beeld.kantel");
-    }
-    const binnen = o5.stappen.find((x) => x.id === "romp.binnen:romp.binnen")!;
-    expect(binnen.beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
-    const glad = binnen.beelden.find((b) => b.zin.sleutel === "beeld.binnenBodem")!;
-    const bodem = glad.papier.find((p) => p.rol === "bodem")!;
-    const ys = bodem.punten.map((p) => p[1]);
+  const stap = (id: string) => o5.stappen.find((x) => x.id === id)!;
+  it("romp buiten: eerst op de achterkant; de romp blijft liggen tot de legplanken erin zitten, dan rechtop", () => {
+    expect(stap("romp.buiten:romp.buiten").beelden[0]!.zin.sleutel).toBe("beeld.kantel");
+    expect(stap("romp.buiten:romp.buiten").beelden.at(-1)!.zin.sleutel).not.toBe("beeld.rechtop");
+    expect(stap("romp.binnen:romp.binnen").beelden[0]!.zin.sleutel).not.toBe("beeld.kantel");
+    expect(stap("romp.binnen:romp.binnen").beelden.at(-1)!.zin.sleutel).not.toBe("beeld.rechtop");
+    expect(stap("samen.legplankenPlaatsen").beelden[0]!.zin.sleutel).not.toBe("beeld.kantel");
+    expect(stap("samen.legplankenPlaatsen").beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
+  });
+  it("de bodem van het binnenvel ligt op de achterwand (vlak, onder)", () => {
+    const glad = stap("romp.binnen:romp.binnen").beelden.find((b) => b.zin.sleutel === "beeld.binnenBodem")!;
+    const ys = glad.papier.find((p) => p.rol === "bodem")!.punten.map((p) => p[1]);
     expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(0.5);
   });
-  it("legplanken in de romp: op de achterkant, erin, rechtop", () => {
-    const s = o5.stappen.find((x) => x.id === "samen.legplankenPlaatsen")!;
-    expect(s.beelden[0]!.zin.sleutel).toBe("beeld.kantel");
-    expect(s.beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
+  it("de bodem van het buitenvel ligt op de achterwand, onder de romp", () => {
+    const b = stap("romp.buiten:romp.buiten").beelden.at(-1)!;
+    const ys = b.papier.find((p) => p.rol === "bodem")!.punten.map((p) => p[1]);
+    expect(Math.max(...ys)).toBeLessThan(1);
   });
 });

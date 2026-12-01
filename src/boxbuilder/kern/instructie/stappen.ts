@@ -17,7 +17,7 @@ import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, 
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
-import { Beelden, delenVan, g, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { samenvoegen } from "./samenvoegen";
 import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
 
@@ -59,7 +59,27 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   // HM3: per onderdeel wat er al aan vastzit (na elke samenvoeging bijgewerkt)
   const samen = new Map(onderdelen.map((x) => [x.id, new Set([x.id])]));
   const uit: StapBeelden[] = [];
+  // KH2b: welke stap wil welk onderdeel gekanteld (op de achterkant), en welk onderdeel ligt nu al op zijn rug
+  const samenKantel = (st: HStap) => {
+    const sv = st.samenvoeging ? samenvoegingen.find((x) => x.id === st.samenvoeging) : undefined;
+    const gast = sv && sv.verbinding !== "linnen" ? onderdelen.find((x) => x.id === sv.delen[0]) : undefined;
+    const nieuwDeel = sv ? onderdelen.find((x) => x.id === sv.delen.at(-1)) : undefined;
+    const open = gast?.soort === "romp" && (nieuwDeel?.soort === "legplank" || nieuwDeel?.soort === "schotten") ? openZijkant(eigenBlokken(r, gast)) : undefined;
+    return open && gast && nieuwDeel && sv ? { sv, gast, nieuwDeel, open } : undefined;
+  };
+  const kantelDeel = (st: HStap): string | undefined => (st.aanzicht.kantel && st.onderdeel ? st.onderdeel : samenKantel(st)?.gast.id);
+  const gebruiktDeel = (st: HStap, deel: string) => st.onderdeel === deel || (!!st.samenvoeging && !!samenvoegingen.find((x) => x.id === st.samenvoeging)?.delen.includes(deel));
+  // KH2b (STOP 2): de kast blijft op zijn rug als de volgende stap met dit onderdeel hem ook gekanteld wil
+  const blijftLiggen = (i: number, deel: string) => {
+    const j = stappen.findIndex((st, k) => k > i && gebruiktDeel(st, deel));
+    return j >= 0 && kantelDeel(stappen[j]!) === deel;
+  };
+  const ligt = new Set<string>();
   for (const stap of stappen) {
+    const index = stappen.indexOf(stap);
+    const kd = kantelDeel(stap);
+    const alGekanteld = !!kd && ligt.has(kd);
+    const blijft = !!kd && blijftLiggen(index, kd);
     const voor = staat[stap.nummer - 1]!;
     const c: ReceptContext = {
       o,
@@ -72,6 +92,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       vlakken,
       papier,
       t: o.instellingen.t ?? 2,
+      alGekanteld,
       samen,
       materiaalVan: (vlak, n) => {
         const rol = papierVan[vlak];
@@ -81,34 +102,35 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     };
     let beelden: Beeld[];
     // KH2b (besluit gebruiker, STOP 2): een legplank of schot in een kast zetten: de kast (en wat erbij hoort) eerst op
-    // zijn rug, de opening boven, zoals in een bak; daarna weer rechtop
-    const sv = stap.samenvoeging ? samenvoegingen.find((x) => x.id === stap.samenvoeging) : undefined;
-    const gast = sv && sv.verbinding !== "linnen" ? onderdelen.find((x) => x.id === sv.delen[0]) : undefined;
-    const nieuwDeel = sv ? onderdelen.find((x) => x.id === sv.delen.at(-1)) : undefined;
-    const open = gast?.soort === "romp" && (nieuwDeel?.soort === "legplank" || nieuwDeel?.soort === "schotten") ? openZijkant(eigenBlokken(r, gast)) : undefined;
-    if (open) {
-      const rond = alle.filter((b) => gast!.blokken.includes(b.id));
+    // zijn rug, de opening boven, zoals in een bak; daarna weer rechtop (tenzij de volgende stap hem gekanteld wil)
+    const sk = samenKantel(stap);
+    if (sk) {
+      const { sv, gast, nieuwDeel, open } = sk;
+      const rond = alle.filter((b) => gast.blokken.includes(b.id));
       const M = kantelMat(rond, alle, open);
       const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)) };
-      const naam = `lid.${gast!.soort}`;
+      const naam = `lid.${gast.soort}`;
       const ids = new Set(stap.zichtbaar);
-      const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel!.blokken.includes(b.id));
-      const k0 = new Beelden(c, `samen.${sv!.id}`);
+      const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel.blokken.includes(b.id));
+      const k0 = new Beelden(c, `samen.${sv.id}`);
       const h = omhulling(voorKantel);
-      // BC10: de delen die er nog in moeten, liggen ernaast op de tafel
-      const nog = alle.filter((b) => ids.has(b.id) && nieuwDeel!.blokken.includes(b.id));
-      const hn = nog.length ? omhulling(nog) : undefined;
-      const ernaast = hn ? verplaats(nog, [h.max[0] + 20 - hn.min[0], -hn.min[1], 0]) : [];
-      k0.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(voorKantel, () => "actie"), ...delenVan(ernaast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [{ soort: "draai", van: [h.min[0], h.max[1] + 6, (h.min[2] + h.max[2]) / 2], naar: [h.max[0], h.max[1] + 6, (h.min[2] + h.max[2]) / 2], tekst: "90°" }] });
+      if (!alGekanteld) {
+        // BC10: de delen die er nog in moeten, liggen ernaast op de tafel
+        const nog = alle.filter((b) => ids.has(b.id) && nieuwDeel.blokken.includes(b.id));
+        const hn = nog.length ? omhulling(nog) : undefined;
+        const ernaast = hn ? verplaats(nog, [h.max[0] + 20 - hn.min[0], -hn.min[1], 0]) : [];
+        k0.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(voorKantel, () => "actie"), ...delenVan(ernaast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, open)] });
+      }
       try {
         const kern = RECEPT[stap.soort](gekanteld);
         const laatst = kern.at(-1);
         const terug: Beeld[] = [];
-        if (laatst) {
+        if (laatst && !blijft) {
           const recht = laatst.delen.map((d) => alle.find((q) => q.id === d.blok.id) ?? d.blok);
           const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
           b.delen = laatst.delen.map((d, i) => ({ ...d, rol: "actie" as const, geest: false, blok: recht[i]! }));
           b.symbolen = [{ soort: "omdraaien" }];
+          b.pijlen = [kantelPijl(omhulling(recht), open, true)];
           terug.push(b);
         }
         beelden = [...k0.lijst, ...kern, ...terug];
@@ -145,15 +167,19 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // KH2b: na het werk aan een gekantelde kast: "Zet … weer rechtop", tenzij de volgende stap hem ook gekanteld wil
     const kantel = stap.aanzicht.kantel;
     const laatst = beelden.at(-1);
-    if (kantel && laatst && beelden[0]?.zin.sleutel === "beeld.kantel" && !(volgende?.aanzicht.kantel && volgende.onderdeel === stap.onderdeel)) {
-      const recht = kantelen(laatst.delen.map((y) => y.blok), kantel, true);
+    if (kantel && laatst && !blijft) {
+      // (een afgesneden wand is weer heel: KH5a)
+      const recht = kantelen(laatst.delen.map((y) => y.vol ?? y.blok), kantel, true);
       const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
       const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
-      b.delen = laatst.delen.map((x, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
-      const h = { min: [0, 1, 2].map((i) => Math.min(...recht.map((q) => q.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...recht.map((q) => q.max[i]!))) };
+      b.delen = laatst.delen.map(({ vol: _v, ...x }, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
       b.symbolen = [{ soort: "omdraaien" }];
-      b.pijlen = [{ soort: "draai", van: [h.min[0]!, (h.min[1]! + h.max[1]!) / 2, h.max[2]! + 5], naar: [h.max[0]!, (h.min[1]! + h.max[1]!) / 2, h.max[2]! + 5], tekst: "90°" }];
+      b.pijlen = [kantelPijl(omhulling(recht), kantel, true)];
       beelden = [...beelden, b];
+    }
+    if (kd) {
+      if (blijft) ligt.add(kd);
+      else ligt.delete(kd);
     }
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {

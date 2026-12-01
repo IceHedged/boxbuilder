@@ -35,6 +35,14 @@ Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%2
   - **BR7c flapjes eerst, naadloos:** elk paneel dat op een flapje of overlap ligt, wordt later gevouwen (`naadloos()` in `bekleden/index.ts`); een strook begint naast zijn overlap; vierkante bodem: de wanden langs één as zijn "lang" (de korte wand ontbrak bij vierkante bakken). Controle `bc16` (in de zware beeldcontrole).
   - **KH2b een kast is een bak op zijn zij:** romp en bak met een open zijkant (o5, D2, D6, o3a) worden voor buiten en binnen bekleden op de achterkant gelegd ("Leg de romp op de achterkant: de open voorkant boven.") en daarna weer rechtop gezet; legplanken en schotten in een romp idem (het hele werkstuk draait mee, `kantelMat`). Het binnenvel legt zijn bodem op de zijde die naar boven wijst (de achterwand). Nieuwe sleutels `beeld.kantel`, `beeld.rechtop`, `beeld.opVelRug`.
   - **LY8 leesbare contactbladen:** 6 px per mm, 2 × 3 pagina's per blad (`docs/0.8/contact/<kaart>-<n>.png`); kleuren 256 per beeld ná het samenvoegen (met 128 werd grijs karton olijfgroen, ook in de pagina-PNG's).
+- **STOP 2, ronde 2 (feedback gebruiker op de contactbladen):**
+  - o5 en D2, romp buiten: het buitenvel legde zijn bodem op de open kant (de voorranden van de wanden vormen na het kantelen samen één groot vlak); nu op de achterwand (`plaatsBasis` telt de echte oppervlakte van een groep). Daardoor ligt het vel plat, staat de romp op het vel en is de lijm te zien. De kantelpijl loopt over de kast naar achter (`kantelPijl`).
+  - KH2c: de romp blijft liggen van buiten bekleden tot de legplanken (geen rechtop en opnieuw kantelen tussendoor).
+  - Scharnierdoos: de strook begint bij de wand waarop de overlap zichtbaar wordt vastgezet (geen beeld "van achter"), de strook is in elk beeld op dezelfde manier afgebroken (dezelfde schaal).
+  - BR4b: bakkentoren-helften, deuren, kappen: het onderdeel ligt met de plaat op het vel (buiten) of met de plaat boven (binnen); elke zijde één vel; het geplakte papier draait mee.
+  - BR4c: bij een vouw staat het paneel ook doorzichtig in zijn stand vóór de vouw.
+  - SN6: D7 binnenlinnen: een strook binnen over de naad tussen MK en B1, met de klep open (was: de hele bak op een strookje linnen).
+  - BC10: een bekleedbeeld zonder delen (schotten o1) toont het skelet.
 - **STOP 2, kleine fouten uit de review van de contactbladen:**
   - tekst ≥ 2,8 mm ook in de legenda (drie regels per voorbeeld); "180°" uit het kleine omdraaisymbool; meer ruimte tussen de symbolen;
   - de kubus toont "V" ook als die zijde van achter is (gestippeld, bovenop);
