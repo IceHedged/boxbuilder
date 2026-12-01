@@ -5,7 +5,7 @@
 ## Wat klaar is
 
 - **Mockup** (K4–K6): `docs/ui-mockup/studio-mockup.html` (één bestand, ook als artifact gepubliceerd). Schermen M1–M16 plus een pagina MC met de controles MC1–MC7, live gemeten.
-- **Iconen** (K2): 81 SVG's in `img/icons/ui/`. De 34 bestaande zijn vectoriseringen van de PNG's in `docs/img.zip` (zelfde vormen, getraceerd en vereenvoudigd, 22 × 22 op een raster van 24). Alleen de pijlen (`repeat`, `undo`, `redo`, `turn_upright`, `export`, `import`, `move`, `fit_to_frame`, `resize`, `insert_motif`, `achterkant`) zijn opnieuw opgebouwd met één punt: gevulde gelijkbenige driehoek, breedte : lengte = 4 : 3 (de punt van `repeat`), geschaald met de schacht. De overige 47 (6.4 en interfacevormen) zijn nieuw getekend in lijndikte 2,5. De PNG's zijn niet veranderd. `patterrns` heet nu `patterns`.
+- **Iconen** (K2): 81 SVG's in `img/icons/ui/`, alle in één gevulde stijl (zoals Bibliotheek, Studio en Opslaan). Uit de PNG's van `docs/img.zip` (vectorisering, vorm ongewijzigd): Selecteren, Gat, Knoop, Gum, Naaisimulatie, Bibliotheek, Studio, Opslaan, Doos, Kalibreren, Controleren en exporteren, Lijndiagram, Tonen in map, Hernoemen, Draadlengte, Rij van kopieën, Millimeters, Bindlijn. Gevuld opnieuw getekend (voorheen omtrek): Nieuw, Kopiëren, Verwijderen, Lijn (dikker), Spiegelen, Achterkant, Patronen en alle nieuwe iconen. Alle pijlen hebben één punt (4 : 3, de verhouding van `repeat`). Exporteren heeft weer het venster van de PNG met een grotere pijl; Formaat wijzigen is veranderd zodat het niet meer op Motief invoegen lijkt. De PNG's zijn niet veranderd.
 - **Palet** (K3): tokens in de mockup en op M16. Nog niet in `src/gedeeld/thema.css` (dat is Bound-code).
 
 ## Controles (stand na K6)
@@ -36,7 +36,6 @@
 
 - De statuschip heeft geen regel voor "naaibaar met alleen waarschuwingen" (het echte lotus heeft er één: drukste gat 1, 7 steken). M1 toont zoals in het plan "naaibaar".
 - Sneltoetsen voor Hand (spatie), Zoom (Z) en Hernummeren zijn mijn voorstel, niet gecontroleerd tegen de bestaande toetsen.
-- De originele iconen hebben sterk wisselende lijndikte (1,0 tot 5,6 op 24). Ik heb die niet gelijkgetrokken, behalve bij de pijlen. De 47 nieuwe iconen zijn lichter (2,5) dan de zware originelen (`box`, `save`, `hole`).
-- Ik heb de fijne details (IR5) niet vereenvoudigd, omdat de gebruiker de vormen wil behouden.
+- Lijndikte en vulling zijn nu gelijk getrokken (gevuld, lijnen 2,4 tot 3,2). De pijl van Achterkant is een bolle boog onder de pagina's, niet meer de ellips om de pagina's.
 - Donkere modus valt buiten de mockup (KL5).
 - Bound-code wijzigen (thema.css, de Studio-schermen) is nog niet gedaan. Dat is het volgende plan.
