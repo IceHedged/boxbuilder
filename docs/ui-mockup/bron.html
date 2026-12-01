@@ -64,7 +64,6 @@ button, input, select { font: inherit; color: inherit; }
 .menus { display: flex; }
 .menu { position: relative; display: flex; }
 .menu > button { border: 0; background: transparent; padding: 0 9px; }
-.menu > button u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .titel { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 14px; }
 .titel b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nietbewaard { width: 7px; height: 7px; border-radius: 50%; background: var(--vermiljoen); flex: none; }
@@ -97,8 +96,6 @@ button, input, select { font: inherit; color: inherit; }
 .opties { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; padding-left: 4px; }
 .opties .knop { width: 24px; height: 24px; }
 .opties .ic { width: 16px; height: 16px; }
-.wissel { display: flex; align-items: center; gap: 1px; border-radius: 3px; padding: 0 2px; height: 28px; }
-.wissel:hover { background: var(--hover); }
 .groep { display: flex; gap: 1px; border: 1px solid var(--rand); border-radius: 3px; padding: 1px; }
 .meer { flex: none; }
 .primair { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 9px; border: 0; border-radius: 3px; background: var(--inkt); color: var(--papier); font-weight: 700; flex: none; margin-left: 6px; }
@@ -249,7 +246,6 @@ const MENU_STUDIO = {
   ],
   Help: [["help", "Sneltoetsen…", "F1"], [null, "Over Bound", ""], "-", [null, "Foutzoeken (ontwikkelversie)", "Ctrl+Shift+D"]],
 };
-const ONDERSTREEP = { Bestand: 0, Bewerken: 1, Beeld: 2, Ontwerp: 0, Naaien: 1, Venster: 0, Help: 0 };
 
 function regel(r, toestand) {
   if (r === "-") return h("hr");
@@ -290,8 +286,7 @@ function bouwApp(t) {
   let open = null;
   const menus = h("div", { class: "menus", role: "menubar" });
   for (const naam of Object.keys(MENU_STUDIO)) {
-    const i = ONDERSTREEP[naam];
-    const b = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, naam.slice(0, i), h("u", {}, naam[i]), naam.slice(i + 1));
+    const b = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, naam); // geen onderstreepte letters (gebruiker, 1 dec)
     const dd = h("div", { class: "dropdown", role: "menu", hidden: true }, MENU_STUDIO[naam].map((r) => regel(r, t)));
     const m = h("div", { class: "menu" }, b, dd);
     const zet = (aan) => { dd.hidden = !aan; b.setAttribute("aria-expanded", String(aan)); };
@@ -331,7 +326,6 @@ function bouwApp(t) {
     [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen"], ["omslag", "omslagen"]].map(([i, w, aan]) =>
       knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })));
   const opties = h("div", { class: "opties" },
-    h("button", { class: "wissel", type: "button", "data-tip": "Selecteren (V) – ander gereedschap kiezen", "aria-label": "Gereedschap: Selecteren" }, ic("selection"), pijltje()),
     filter);
   app.append(h("div", { class: "werkbalk", role: "toolbar", "aria-label": "Werkbalk" }, vast, opties,
     h("button", { class: "primair", type: "button", "data-tip": "Controleren en exporteren (Ctrl+E)" }, ic("check-export"), "Exporteren")));
@@ -403,9 +397,9 @@ function tekenOntwerp(t) {
 
 /* ---- gereedschapsvenster (GV1–GV7), versleepbaar met vastklikken (GV5) */
 const GEREEDSCHAP = [
-  ["selection", "Selecteren (V)"], ["move", "Verplaatsen (M)"], ["copy", "Kopiëren (C)"], ["hand", "Hand (spatie)"],
+  ["selection", "Selecteren (V)"], ["move", "Verplaatsen (M)"], ["copy", "Kopiëren (C)"],
   ["line", "Lijn (L)"], ["hole", "Gat (H)"], ["knot", "Knoop (K)"], ["tie-off", "Afhechtlijn (T)"],
-  ["eraser", "Gum (E)"], ["zoom", "Zoom (Z) – optioneel"],
+  ["eraser", "Gum (E)"], ["zoom", "Zoom (Z) – optioneel"], // Hand vervalt (gebruiker): slepen blijft met spatie
 ];
 function gereedschapsvenster(t, canvas) {
   const actief = t.gereedschap || "selection";

@@ -208,6 +208,51 @@ I["naaiproef"] = p("M5 3.5H19M5 20.5H19") + p("M8.5 3.5V20.5M15.5 3.5V20.5") + p
 I["omslag"] = '<path stroke-dasharray="2.5 2" d="M14 2V22"/>' + p("M6 12L8 7H16C19.5 7 21 9 21 12C21 15 19.5 17 16 17H8Z") + cirkel(5.5, 12, 2.4, True)
 I["zip"] = p("M3 8L6 3.5H18L21 8V20.5H3Z") + p("M3 8H21") + rect(10, 8, 4, 6, True)
 
+# --- ronde 2: opmerkingen van de gebruiker (1 dec)
+R2 = math.sqrt(0.5)
+def draai(c, d, n, pts):
+    """Punten (u langs d, v langs n) rond middelpunt c."""
+    return [(c[0] + u * d[0] + v * n[0], c[1] + u * d[1] + v * n[1]) for u, v in pts]
+def veelhoek(pts, vol=True):
+    return p("M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + "Z", vol)
+
+# Selecteren: kader met gelijke streepjes (alle stukken 3,5 lang, ook de hoeken), cursor rechtsonder
+I["selection"] = p("M3 4.75V3H4.75M8.25 3H11.75M15.25 3H17V4.75M17 8.25V11.75M3 8.25V11.75M3 15.25V17H4.75M8.25 17H11.25") + p("M12 12L21.5 15.6L17.3 17.3L15.6 21.5Z", True)
+# Afhechtlijn: draad van de knoop (gevuld) naar het gat (open), met een dwarse steek; anders dan Knoop
+I["tie-off"] = cirkel(5, 12, 2.8, True) + cirkel(19, 12, 2.6) + p("M7.5 12H16.4") + p("M12 7.5V16.5")
+# Millimeters: winkelhaak (L) zoals het origineel; streepjes gelijk verdeeld op beide armen (elke 4)
+I["ruler"] = p("M3 3H21V10H10V21H3Z") + p("M3 3L10 10") + p("M13.5 3V6.5M17.5 3V6.5M3 13.5H6.5M3 17.5H6.5")
+# Bibliotheek: drie boeken zoals het origineel (gevuld)
+I["library"] = (p("M3.2 3.5H6.8V20.5H3.2Z", True) + p("M9.2 3.5H12.8V20.5H9.2Z", True)
+                + veelhoek(draai((17.8, 12), (0.26, 0.966), (-0.966, 0.26), [(-8.6, -1.8), (8.6, -1.8), (8.6, 1.8), (-8.6, 1.8)])))
+# Studio: liniaal en potlood gekruist zoals het origineel
+_d1, _n1 = (R2, R2), (-R2, R2)          # liniaal: linksboven → rechtsonder
+_d2, _n2 = (-R2, R2), (R2, R2)          # potlood: rechtsboven → linksonder
+_c = (12, 12)
+def _liniaal(u0, u1, kerven):
+    pts = [(u0, -2.6)]
+    for k in kerven:                     # kerven in de rand v = -2,6
+        pts += [(k - 0.8, -2.6), (k - 0.8, -0.4), (k + 0.8, -0.4), (k + 0.8, -2.6)]
+    pts += [(u1, -2.6), (u1, 2.6), (u0, 2.6)]
+    return veelhoek(draai(_c, _d1, _n1, pts))
+I["studio"] = (_liniaal(-11, -4.3, [-8.6]) + _liniaal(4.3, 11, [6.6, 9.2])
+               + veelhoek(draai(_c, _d2, _n2, [(-11, -2.6), (-8.8, -2.6), (-8.8, 2.6), (-11, 2.6)]))
+               + veelhoek(draai(_c, _d2, _n2, [(-7.6, -2.6), (5, -2.6), (5, 2.6), (-7.6, 2.6)]))
+               + veelhoek(draai(_c, _d2, _n2, [(6.2, -2.6), (11.2, 0), (6.2, 2.6)])))
+# Export: open kader en een dikke boogpijl die van onder naar rechts loopt, zoals het origineel
+I["export"] = p("M10.5 4H4V20H20V13.5") + pad_pijl("M8.5 15.5V12.5C8.5 9.5 10.5 7.5 13.5 7.5", (22, 7.5), (1, 0))
+# Garen: een streng zoals het origineel: drie schuine windingen, een lus rechtsboven en een haak linksonder
+_a, _b = (R2, -R2), (R2, R2)
+def _seg(ca, cb, l):
+    (x0, y0), (x1, y1) = draai((11.5, 12.5), _a, _b, [(ca, cb - l / 2), (ca, cb + l / 2)])
+    return f"M{f(x0)} {f(y0)}L{f(x1)} {f(y1)}"
+_lus = draai((11.5, 12.5), _a, _b, [(7.2, 0)])[0]
+_haak = draai((11.5, 12.5), _a, _b, [(-6.4, 1.2)])[0]
+I["rope"] = (p(_seg(-3.6, 0, 9) + _seg(0, 0, 9) + _seg(3.6, 0, 9))
+             + f'<path d="M{f(_lus[0]-2.4)} {f(_lus[1]-2.4)}A3.4 3.4 0 1 1 {f(_lus[0]+2.4)} {f(_lus[1]+2.4)}"/>'
+             + f'<path d="M{f(_haak[0]+2.6)} {f(_haak[1]+2.6)}A3.6 3.6 0 0 1 {f(_haak[0]-2.4)} {f(_haak[1]-2.6)}"/>')
+I.pop("hand", None)  # geen functie van de app
+
 STIJL = '<style>path,circle,rect{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:round}.v{fill:currentColor;stroke:none}</style>'
 
 # Bewaar elk icoon als los bestand
