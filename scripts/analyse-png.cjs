@@ -3,6 +3,9 @@
 //   - elk beeld als PNG van 1600 px breed  → docs/0.8.1/analyse/png/<id>/<stap><letter>.png
 //   - één contactblad met alle beelden      → docs/0.8.1/analyse/contact/<id>.png
 // Gebruik: node scripts/analyse-png.cjs [id of begin van een id, ...]   (zonder argument: alle gevallen)
+//   - STAP=1: per stap één blad met de beelden van die stap, 3 naast elkaar (800 px per beeld), voor de eerste blik
+//     van de visuele controle → docs/0.8.1/analyse/stap/<id>/<stap>.png (alleen dit, geen PNG per beeld)
+//   - BLIND=1: elk beeld zonder zin en zonder letter-context (alleen het kader) → docs/0.8.1/analyse/blind/<id>/<beeld>.png
 // CONTACT=1: alleen de contactbladen. WERKERS=4: aantal pagina's tegelijk.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -26,6 +29,43 @@ async function pngVan(page, svgPad, pngPad) {
   await page.setViewportSize({ width: BREED, height: hoog });
   await page.setContent(`<html><body style="margin:0;background:#fff">${inhoud}</body></html>`);
   await page.screenshot({ path: pngPad, clip: { x: 0, y: 0, width: BREED, height: hoog } });
+}
+
+async function blindVan(page, svgPad, pngPad, kader) {
+  // alleen het kader: de zin onder het beeld valt buiten de uitsnede
+  const svg = fs.readFileSync(svgPad, "utf8");
+  const vb = [kader.x - 1, kader.y - 1, kader.b + 2, kader.h + 2];
+  const hoog = Math.round((BREED * vb[3]) / vb[2]);
+  const inhoud = svg.replace(/width="[\d.]+mm" height="[\d.]+mm" viewBox="[\d. -]+"/, `width="${BREED}" height="${hoog}" viewBox="${vb.join(" ")}"`);
+  await page.setViewportSize({ width: BREED, height: hoog });
+  await page.setContent(`<html><body style="margin:0;background:#fff">${inhoud}</body></html>`);
+  await page.screenshot({ path: pngPad, clip: { x: 0, y: 0, width: BREED, height: hoog } });
+}
+
+async function stapbladen(page, index) {
+  const doel = path.resolve(MAP, "stap", index.id);
+  fs.rmSync(doel, { recursive: true, force: true });
+  fs.mkdirSync(doel, { recursive: true });
+  const stappen = new Map();
+  for (const b of index.lijst) {
+    if (!stappen.has(b.stap)) stappen.set(b.stap, { kop: b.kop, onderdeel: b.onderdeel, lijst: [] });
+    stappen.get(b.stap).lijst.push(b);
+  }
+  for (const [nr, s] of stappen) {
+    const cellen = s.lijst.map((b) => `<figure><figcaption><b>${esc(b.id)}</b> · ${esc(b.soort)}${b.vanAchter ? " · van achter" : ""}</figcaption><img src="${pathToFileURL(path.resolve(MAP, "svg", index.id, `${b.id}.svg`)).href}"/></figure>`).join("");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+      body{margin:12px;font-family:Segoe UI,Arial,sans-serif;background:#fff;color:#111;width:2376px}
+      h1{font-size:30px;margin:0 0 8px} small{font-weight:normal;color:#555}
+      .rij{display:grid;grid-template-columns:repeat(${Math.min(3, s.lijst.length)},1fr);gap:10px}
+      figure{margin:0;border:1px solid #ccc;padding:4px} figcaption{font-size:20px;margin-bottom:2px} img{width:100%;display:block}
+    </style></head><body><h1>${esc(index.id)} · ${nr}. ${esc(s.kop)}${s.onderdeel ? ` <small>(${esc(s.onderdeel)})</small>` : ""}</h1><div class="rij">${cellen}</div></body></html>`;
+    const tijdelijk = path.join(doel, `${nr}.html`);
+    fs.writeFileSync(tijdelijk, html);
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    await page.goto(pathToFileURL(tijdelijk).href, { waitUntil: "load" });
+    await page.screenshot({ path: path.join(doel, `${String(nr).padStart(2, "0")}.png`), fullPage: true });
+    fs.rmSync(tijdelijk);
+  }
 }
 
 async function contactblad(page, index) {
@@ -79,6 +119,19 @@ async function contactblad(page, index) {
   let klaar = 0;
   for (const id of ids) {
     const index = JSON.parse(fs.readFileSync(path.join(MAP, "index", `${id}.json`), "utf8"));
+    if (process.env.STAP) {
+      await stapbladen(paginas[0], index);
+      console.log(`${id}: stapbladen`);
+      continue;
+    }
+    if (process.env.BLIND) {
+      const doel = path.join(MAP, "blind", id);
+      fs.mkdirSync(doel, { recursive: true });
+      const kies = process.env.BLIND === "1" ? null : new Set(JSON.parse(fs.readFileSync(process.env.BLIND, "utf8"))[id] ?? []);
+      for (const b of index.lijst) if (!kies || kies.has(b.id)) await blindVan(paginas[0], path.join(MAP, "svg", id, `${b.id}.svg`), path.join(doel, `${b.id}.png`), b.kader);
+      console.log(`${id}: blind`);
+      continue;
+    }
     if (!process.env.CONTACT) {
       const doel = path.join(MAP, "png", id);
       fs.rmSync(doel, { recursive: true, force: true });
