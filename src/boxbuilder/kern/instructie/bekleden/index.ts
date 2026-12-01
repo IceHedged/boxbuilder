@@ -319,9 +319,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const m = sel(y);
         const heel = opties.contour && y === g0[0] ? rechthoek(y.paneel.punten) : y.paneel.punten;
         // BB6: een lange strook afgebroken bij x = tot (de rest van de strook is nog niet gevouwen)
-        const pts = opties.tot !== undefined ? knip(heel, opties.tot) : heel;
+        // (het actiedeel wordt nooit afgebroken: de overlap van een strook, BB6)
+        const tot = opties.actie?.(y) ? undefined : opties.tot;
+        const pts = tot !== undefined ? knip(heel, tot) : heel;
         if (pts.length < 3) return [];
-        const breuk = opties.tot !== undefined && voorbij(heel, opties.tot) ? breukVan(pts, opties.tot, m, opties.schuif) : undefined;
+        const breuk = tot !== undefined && voorbij(heel, tot) ? breukVan(pts, tot, m, opties.schuif) : undefined;
         const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
         return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
       });
