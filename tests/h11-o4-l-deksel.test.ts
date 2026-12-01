@@ -39,12 +39,12 @@ describe("O4: L-deksel (N3)", () => {
     expect(b.apart).toEqual({});
   });
 
-  it("linnen: K3–K4 is een hoek (afstand t op het linnen); binnen een hoekversterking 2 × 15 × (plaatlengte − 4)", () => {
+  it("linnen: K3–K4 is een hoek (afstand t op het linnen); binnen een hoekversterking 2 × 15 × (plaatlengte − 4); scharnieren g + 2 × 10 (BB8)", () => {
     const kast = r.bekleding.find((v) => v.id === "kast.buiten")!;
     const stuk = kast.extra!.stukken![0]!;
     expect(stuk.spleten).toEqual([3, 3, 3, 2]);
     const s = r.linnenScharnieren!.filter((x) => x.zijde === "binnen");
-    expect(s.map((x) => `${x.platen.join("-")} ${x.breedte} × ${x.lengte}`)).toEqual(["K0-K1 33 × 176", "K1-K2 33 × 176", "K2-K3 33 × 176", "K3-K4 30 × 176"]);
+    expect(s.map((x) => `${x.platen.join("-")} ${x.breedte} × ${x.lengte}`)).toEqual(["K0-K1 23 × 176", "K1-K2 23 × 176", "K2-K3 23 × 176", "K3-K4 30 × 176"]);
   });
 
   it("sluiting blijft: pen aan K4, lus op K0", () => {

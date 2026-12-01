@@ -11,22 +11,26 @@ const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)]
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
 describe("6.3 scharnierdoos: elk binnenscharnier een eigen tekening met codes en stripmaat", () => {
-  it("de pagina Kast: binnenscharnieren toont K1–K2 en K2–K3, elk 33 × 141,5 (plaatlengte − 4, G5), met de codes op de platen", () => {
+  it("de pagina Kast: binnenscharnieren toont K1–K2 en K2–K3, elk 23 × 141,5 (plaatlengte − 4, G5; g + 2 × 10, BB8), met de codes op de platen", () => {
     const o = nieuwOntwerpVan("o2", "nl");
     const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
     const p = h.paginas.find((x) => x.titel.endsWith("Kast: binnenscharnieren"))!;
     const t = tekst(p.svg);
-    expect(t).toMatch(/a\. Binnenscharnier K1–K2: linnen 33 × 141,5/);
-    expect(t).toMatch(/b\. Binnenscharnier K2–K3: linnen 33 × 141,5/);
+    // W9: de kolom "Nodig" noemt de stroken met hun platen en hun maat
+    const vlak = t.replace(/\n/g, " ");
+    expect(vlak).toMatch(/K1–K2, K2–K3 · 23 × 141,5/);
     for (const code of ["K1", "K2", "K3"]) expect(p.svg).toContain(`data-code="${code}"`);
   });
 });
 
 describe("6.10 D2 en 6.12 D7: de linnen scharnieren zitten aan de vaste romp of doos", () => {
   it("D2: deur aan zijwand Z van de romp; D7: klep aan de achterwand B1", () => {
-    expect(berekenTemplate(nieuwOntwerpVan("d2", "nl")).linnenScharnieren!.map((s) => s.platen)).toEqual([
-      ["DZL", "Z1"],
-      ["DZR", "Z2"],
+    // BB16 (besluit gebruiker): per deur een buiten- en een binnenstrook
+    expect(berekenTemplate(nieuwOntwerpVan("d2", "nl")).linnenScharnieren!.map((s) => [...s.platen, s.zijde])).toEqual([
+      ["DZL", "Z1", "buiten"],
+      ["DZL", "Z1", "binnen"],
+      ["DZR", "Z2", "buiten"],
+      ["DZR", "Z2", "binnen"],
     ]);
     expect(berekenTemplate(nieuwOntwerpVan("d7", "nl")).linnenScharnieren!.map((s) => s.platen)).toEqual([["MK", "B1"]]);
   });
@@ -41,7 +45,7 @@ describe("6.13 veelhoekbak met kraag + deksel", () => {
 
   it("kraag in de bak: elke kraagwand staat binnen de bak (niet buiten of eronder)", () => {
     const stap = s.find((x) => x.samenvoeging === "kraagInBak")!;
-    const blokken = stapBlokken(r, { ...stap, aanzicht: { ...stap.aanzicht, verschuiving: undefined } } as typeof stap, context(r));
+    const blokken = stapBlokken(r, { ...stap, aanzicht: stap.aanzicht }, context(r));
     const bak = omhulling(blokken.filter((b) => /^B\d/.test(b.id)));
     for (const k of blokken.filter((b) => b.code === "D")) {
       expect(k.min[1], k.id).toBeGreaterThanOrEqual(bak.min[1] - 1e-6);

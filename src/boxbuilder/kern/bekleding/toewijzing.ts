@@ -1,6 +1,6 @@
 // H16: papier per bekledingsvlak: alle vlakken van een ontwerp, de standaardtoewijzing (H16.2),
 // de migratie van oude laag-ids (H16.3) en de sjablonen (H16.4, punt 3). Zuiver, geen DOM.
-import type { Bekledingslaag, Ontwerp, Papiersoort } from "../ontwerp";
+import type { Bekledingslaag, Ontwerp } from "../ontwerp";
 import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vrijeVlakken, type Bekledingsvlak } from "./vlakken";
@@ -147,11 +147,6 @@ export function toewijzing(ontwerp: Ontwerp, vlakken: Bekledingsvlak[]): Record<
   return Object.fromEntries(vlakken.map((v) => [v.id, laagVoor(ontwerp, v.id)?.papier ?? null]));
 }
 
-const NAMEN = {
-  nl: { sier: "Sierpapier", binnen: "Binnenpapier", linnen: "Linnen", papier: "Papier" },
-  en: { sier: "Decorative paper", binnen: "Lining paper", linnen: "Cloth", papier: "Paper" },
-};
-
 /** H16.2: rol van een vlak in de standaardtoewijzing. */
 function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
@@ -168,13 +163,6 @@ function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
 /** H16.2, H16.6: de rol van het vaste palet voor een standaardrol (Sierpapier 1, Binnenpapier, Linnen). */
 function soortMet(ontwerp: Ontwerp, r: "sier" | "binnen" | "linnen"): string {
   return rolId(ontwerp, r === "sier" ? "sier1" : r);
-}
-
-function vrijeId(papiersoorten: Papiersoort[], voorkeur: string): string {
-  if (!papiersoorten.some((p) => p.id === voorkeur)) return voorkeur;
-  let i = papiersoorten.length + 1;
-  while (papiersoorten.some((p) => p.id === `p${i}`)) i += 1;
-  return `p${i}`;
 }
 
 /**

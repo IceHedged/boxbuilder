@@ -1,6 +1,8 @@
 // H18.1: D2 ladekast met diagonale deuren. O5-romp (L1: Hk 42) in een mantel van 2 deuren; elke deur =
 // zijwand + halve voorwand + een driehoek in dak en bodem (van S naar de achterhoek); de middendriehoeken
 // liggen vast op de romp. Scharnieren op de achterste verticale ribben. Assen: x breedte, z diepte (+z voor).
+// BB8: een losse scharnierstrook ligt 10 mm op elke plaat
+import { STROOK_PER_KANT } from "../scharnieren";
 import { plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { DIKTE_LUSJE } from "../bouwstenen/lade";
 import { controleerDeellijn, deelPlaat, NAAD } from "../deellijn";
@@ -10,7 +12,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
 import { berekenRomp } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
-import { binnen, buiten, polyVlak, schuineRand, schuineRanden, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { binnen, buiten, polyVlak, schuineRand, schuineRanden, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 /** H18.1: deuren open tot 110°. */
@@ -77,7 +79,6 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.1: bekleding: romp.binnen en lades zoals O5 (romp.buiten is verborgen achter de mantel);
   // deuren met omslag 10 om de open randen (K8); middendriehoek; linnen scharnieren (M8)
   const om = o.instellingen.o ?? standaardInstellingen.o;
-  const g = t + 1;
   const deurDelen: PolyDeel[] = [];
   // PZ3 (plan 0.6.1): de binnenkant van een deur = de wanden en de binnenzijde van zijn driehoeken (spiegel − 2, H19.4)
   const binnenDelen: PolyDeel[] = [];
@@ -85,7 +86,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     ["L", S - j / 2, vlakken.L],
     ["R", Mx - S - j / 2, vlakken.R],
   ] as const) {
-    deurDelen.push(rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]));
+    // H17.7, H3 (STOP 2): het vel gaat om de buitenhoek van zijwand en voorwand: een vouw en verstekinkepingen op de
+    // hoek (gezien van de lijmkant: links eerst de voorwand, rechts eerst de zijwand)
+    deurDelen.push({ ...rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]), knikken: [kant === "L" ? voor : Mz] });
     if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2 });
     binnenDelen.push(rechthoekDeel(`DZ${kant}`, Mz - t, Mh - 2 * t, [-2, -2, -2, -2]), rechthoekDeel(`DV${kant}`, voor - t, Mh - 2 * t, [-2, -2, -2, -2]));
     if (poly.length >= 3) binnenDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: poly.map(() => -2), aantal: 2 });
@@ -97,7 +100,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", g + 2 * 15, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+    // BB15, BB16 (besluit gebruiker): per deur twee stroken, 10 mm op elk vlak: buiten 10 + t + 10 (om de achterrand
+    // van de deurwand op de achterwand van de romp), binnen 2 × 10 (tussen de deurwand en de zijwand van de romp)
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * STROOK_PER_KANT + t, Mh - 4, [0, 0, 0, 0], 2), rechthoekDeel("scharnier binnen", 2 * STROOK_PER_KANT, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
   ];
 
   return {

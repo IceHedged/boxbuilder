@@ -11,6 +11,12 @@ export interface PolyDeel {
   punten: P2[];
   omslag: number[];
   aantal: number;
+  /**
+   * H17.7, H3 (STOP 2): een strook om meer wanden (de wanden van een helft, een deur): de x van elke buitenhoek in een
+   * rechthoekig deel (0 … b). Op de hoek een vouwlijn over de hele hoogte en in de omslag onder en boven een
+   * verstekinkeping (H3, buitenhoek bol: punt t voorbij de vouwlijn, 45° naar de rand).
+   */
+  knikken?: number[];
 }
 
 const oppervlak = (p: P2[]) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2;
@@ -64,6 +70,28 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   }
   const vouwlijnen: [P2, P2][] = [];
   for (let i = 0; i < n; i++) if ((w[i] ?? 0) > 0) vouwlijnen.push([rand(i).a, rand(i).b]);
+  // H17.7, H3: de buitenhoeken van een strook om meer wanden (alleen een rechthoek, linksom vanaf (0, 0))
+  if (deel.knikken?.length && n === 4) {
+    const h = Math.max(...pts.map((q) => q[1]));
+    for (const x of deel.knikken) {
+      vouwlijnen.push([[x, 0], [x, h]]);
+      for (const [rand0, y0, teken] of [[0, 0, -1], [2, h, 1]] as const) {
+        const wo = w[rand0] ?? 0;
+        if (wo <= t + 1e-9) continue;
+        const rand1 = y0 + teken * wo;
+        const d = wo - t;
+        // de rand van het vel op y0 ± wo: de inkeping erin (in de volgorde van de contour)
+        const i = contour.findIndex((a, k) => {
+          const b = contour[(k + 1) % contour.length]!;
+          return Math.abs(a[1] - rand1) < 1e-6 && Math.abs(b[1] - rand1) < 1e-6 && Math.min(a[0], b[0]) < x - d && Math.max(a[0], b[0]) > x + d;
+        });
+        if (i < 0) continue;
+        const a = contour[i]!;
+        const r = Math.sign(contour[(i + 1) % contour.length]![0] - a[0]);
+        contour.splice(i + 1, 0, [x - r * d, rand1], [x, y0 + teken * t], [x + r * d, rand1]);
+      }
+    }
+  }
   // naar de assen van een uitslag: x naar rechts, y naar beneden, oorsprong linksboven
   const minX = Math.min(...contour.map((q) => q[0]));
   const maxY = Math.max(...contour.map((q) => q[1]));

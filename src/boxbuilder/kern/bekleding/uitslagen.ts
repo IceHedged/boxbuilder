@@ -1,5 +1,6 @@
 // H15.3: de uitslag van elk bekledingsvlak: per vlaktype de mogelijke vormen, in de volgorde van de
 // keuzelogica (H2). H15.6, F5: uitzonderingen. Zuiver, geen DOM. Alle maten in mm.
+import { binnenKetens, STROOK_PER_KANT } from "../scharnieren";
 import { rechteRanden, type TePlaatsen } from "../indeling";
 import { standaardInstellingen, type Bekledingslaag, type Ontwerp } from "../ontwerp";
 import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papier";
@@ -7,7 +8,8 @@ import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
-import { polygoonUitslag } from "./schuin";
+import { polygoonUitslag, type PolyDeel } from "./schuin";
+import type { P2 } from "../polygoon";
 import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
@@ -19,6 +21,7 @@ import {
   legplankPapier,
   veelhoekKraagPapier,
   spiegel,
+  binnenVelKeuzes,
   wand3,
   type Wandmaten,
 } from "./vormen";
@@ -190,8 +193,14 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         naam: s.naam,
       }));
       // H2.1: binnenscharnieren zijn altijd van linnen (F3): ze horen bij het linnen van de kast.
-      // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6)
-      for (let i = 0; i < (x.scharnieren?.aantal ?? 0); i++) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 30) - 30));
+      // N3: een vaste hoek krijgt een hoekversterking van 2 × 15 (breedte uit de lijst, SZ6); BB8: strook g + 2 × 10
+      // BB12: een keten over een middelste plaat zonder binnenbekleding is één strook (10 · g · plaat · g · 10)
+      const rij0 = x.stukken?.[0];
+      for (const keten of binnenKetens(x.scharnieren?.aantal ?? 0, (rij0?.rij.length ?? 0) || (x.scharnieren?.aantal ?? 0) + 1, new Set(x.scharnieren?.doorlopend ?? []))) {
+        const i = keten[0]!;
+        if (keten.length === 1) delen.push(binnenscharnier(laag, x.scharnieren!.lengte, (x.scharnieren!.breedtes?.[i] ?? g + 2 * STROOK_PER_KANT) - 2 * STROOK_PER_KANT));
+        else delen.push(binnenscharnier(laag, x.scharnieren!.lengte, keten.reduce((s, k) => s + (rij0?.spleten?.[k] ?? g), 0) + keten.slice(1).reduce((s, k) => s + (rij0?.rij[k] ?? 0), 0)));
+      }
       for (const l of x.linnenDelen ?? []) for (let i = 0; i < l.aantal; i++) delen.push(rechthoekDeel(laag, l.code, l.lengte, l.breedte));
       return { opties: enkel("kast", genummerd(laag, delen)), meldingen };
     }
@@ -214,6 +223,11 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     }
 
     case "kast-binnen": {
+      // BB9: één vel over alle platen en spleten; past het niet, dan stukken met de naad in een spleet
+      if (v.extra?.binnenVel) {
+        const opties: Optie[] = binnenVelKeuzes(laag, v.extra.binnenVel, t).map((stukken) => ({ methode: "rechthoek", verlaagd: false, delen: stukken.map((s) => alsDeel(laag, s.uitslag, String(s.uitslag.naam))) }));
+        return { opties, meldingen };
+      }
       const delen: PapierDeel[] = [];
       for (const p of v.extra?.platen ?? []) {
         for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, spiegel(laag, p.lengte, p.breedte), p.aantal > 1 ? `${p.code}.${i + 1}` : p.code));
@@ -260,7 +274,9 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // H19.4, BK4: elk deel met zijn omslag per rand; inkepingen op de bissectrice, bogen om de 10°
       const delen: PapierDeel[] = [];
       for (const p of v.extra?.polygonen ?? []) {
-        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
+        // H18.1 "2×, gespiegeld", H17.7 (STOP 2): van gelijke delen is elk tweede het spiegelbeeld (dak en bodem, links en
+        // rechts: van buiten gezien gespiegeld; sierpapier heeft één goede kant)
+        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, i % 2 === 1 ? gespiegeld(p) : p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
       }
       return { opties: enkel("stuk", delen), meldingen };
     }
@@ -300,4 +316,10 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
     const opties = r.opties.filter((o) => !o.verlaagd && o.delen.length > 0 && !gezien.has(o.methode) && gezien.add(o.methode));
     return { vlak: v, papier: l?.papier ?? null, opties, meldingen: r.meldingen };
   });
+}
+
+/** H18.1, H19.4: het spiegelbeeld van een polygoondeel (x gespiegeld; polygoonUitslag zet de draairichting terug). */
+function gespiegeld(p: PolyDeel): PolyDeel {
+  const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
+  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}) };
 }

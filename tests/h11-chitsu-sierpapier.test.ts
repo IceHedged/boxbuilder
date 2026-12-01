@@ -22,12 +22,13 @@ describe("N22: chitsu met sierpapier buiten", () => {
   const r = berekenTemplate(o);
   const s = handleidingStappen(o, r);
 
-  it("elke spleet een buitenscharnierstrook van linnen g + 2 × 15 × plaatlengte, los in de stuklijst, onder het papier", () => {
+  it("elke spleet een buitenscharnierstrook van linnen g + 2 × 10 (BB8) × plaatlengte, los in de stuklijst, onder het papier", () => {
     const stroken = r.linnenScharnieren!.filter((x) => x.zijde === "buiten");
     expect(stroken).toHaveLength(4);
     for (const x of stroken) {
       expect(x.apart && x.onderPapier).toBe(true);
-      expect([x.breedte, x.lengte]).toEqual([33, 212]);
+      // BB8: g + 2 × 10
+      expect([x.breedte, x.lengte]).toEqual([23, 212]);
     }
   });
 
@@ -41,12 +42,12 @@ describe("N22: chitsu met sierpapier buiten", () => {
     expect(dekking(o, r, s)).toEqual([]);
   });
 
-  it("de bekleedstap van het sierpapier heeft een vouwreeks van ≥ 3 fases", () => {
+  it("de bekleedstap van het sierpapier heeft een vouwreeks (AR2: zonder opvulfases)", () => {
     const stap = s.find((x) => x.vlak === "kast.buiten")!;
     const vlak = alleVlakken(o, r).find((v) => v.id === "kast.buiten")!;
     const k = berekenPapier(o, r).flatMap((x) => x.keuzes).find((x) => x.laag === "kast.buiten")!;
     const fases = vouwreeks(vlak, k.optie.delen.map((d) => d.uitslag!).filter(Boolean), stapBlokken(r, stap, context(r)), { t: 2, zijden: vlakIndexen(vlak, handleidingBlokken(r)) });
-    expect(fases.length).toBeGreaterThanOrEqual(3);
+    expect(fases.length).toBeGreaterThanOrEqual(1);
   });
 
   it("met linnen buiten (standaard): geen losse stroken, geen stap onder het papier", () => {

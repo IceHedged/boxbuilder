@@ -1,0 +1,331 @@
+// H25.5 (plan 0.8, HM1–HM9): samenvoegen. Het actiedeel = het nieuwe onderdeel met alles wat er al aan vastzit (HM3).
+// De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
+// ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
+// Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
+import { platteKast } from "../onderdelen";
+import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { standVan } from "../stand";
+import type { Beeld, BeeldMaat } from "./handeling";
+import { contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
+import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
+import { scharnierBeelden } from "./scharnier";
+
+/** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
+export function lidVan(c: ReceptContext, id: string): string {
+  const x = c.onderdelen.find((d) => d.id === id);
+  return x ? `lid.${x.soort}` : "lid.bak";
+}
+
+export function samenvoegen(c: ReceptContext): Beeld[] {
+  const s = c.samenvoegingen.find((x) => x.id === c.stap.samenvoeging)!;
+  const uit = new Beelden(c, `samen.${s.id}`);
+  const zicht = new Set(c.stap.zichtbaar);
+  // de gesloten stand van het geheel (dicht, lades in)
+  const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  if (s.verbinding === "linnen") {
+    // BB15: stroken tussen evenwijdige platen: eerst binnen (de deksel open, anders zit de strook verborgen), dan buiten
+    const perId = new Map((c.r.linnenScharnieren ?? []).map((x) => [x.id, x]));
+    const binnen = s.scharnieren.filter((id) => perId.get(id)?.evenwijdig && perId.get(id)?.zijde === "binnen");
+    if (binnen.length) {
+      const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+      scharnierBeelden(c, open, binnen, uit);
+      return scharnierBeelden(c, dicht, s.scharnieren.filter((id) => !binnen.includes(id)), uit);
+    }
+    return scharnierBeelden(c, dicht, s.scharnieren, uit);
+  }
+  const nieuw = s.delen.at(-1)!;
+  // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
+  const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);
+  const actieIds = new Set([...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
+  const actie = dicht.filter((b) => actieIds.has(b.id));
+  let rest = dicht.filter((b) => !actieIds.has(b.id));
+  if (actie.length === 0) return [];
+  const naam = lidVan(c, nieuw);
+  const gastNaam = lidVan(c, s.delen[0]!);
+  // 6.3, HM4: bakken in de helften van een bakkentoren: per laag, met de helften open
+  if ((c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) return lagenVerlijmen(c, uit, actieIds, zicht);
+  // HM4: een kast met scharnieren plat open op de tafel; het actiedeel volgt de plaat waar het op staat
+  let plat: Map<string, Mat> | undefined;
+  let actieOpKast: Blok3D[] = actie;
+  const kast = c.onderdelen.find((x) => s.delen.includes(x.id) && x.soort === "kast" && !mee.has(x.id));
+  // HM4: een blok volgt zijn plaat; een onderdeel op de kast (de romp, de bak) volgt de plaat waar het op staat
+  const kastPlaten = kast ? dicht.filter((b) => kast.blokken.includes(b.id) && !b.volgt) : [];
+  const plaatVan = new Map<string, string>();
+  for (const o of c.onderdelen.filter((x) => x.id !== kast?.id)) {
+    const blokken = dicht.filter((b) => o.blokken.includes(b.id));
+    const p = blokken.length ? contactVlakken(blokken, kastPlaten)[0]?.gastheer.blok : undefined;
+    if (p) for (const b of blokken) plaatVan.set(b.id, p);
+  }
+  const matrixOpKast = (M: Map<string, Mat>, b: Blok3D): Mat => M.get(b.volgt ?? b.id) ?? M.get(plaatVan.get(b.id) ?? "") ?? EENHEID;
+  if (kast && (c.r.scharnieren?.length ?? 0) > 0 && s.verbinding === "lijm") {
+    plat = platteKast(rest.filter((b) => kast.blokken.includes(b.id)), c.r.linnenScharnieren ?? []);
+    rest = rest.map((b) => transformeer(b, matrixOpKast(plat!, b)));
+    actieOpKast = actie.map((b) => transformeer(b, matrixOpKast(plat!, b)));
+  }
+  const eind = plat ? actieOpKast : actie;
+  if (s.verbinding === "schuif") {
+    const lijst = schuiven(c, uit, eind, rest, naam);
+    if (lijst) return lijst;
+  }
+  // HM2: geen vrije baan voor het hele actiedeel, maar bestaat het uit losse stukken (D2: de middendriehoek onder en
+  // boven de romp), dan elk stuk apart, in de volgorde van onder naar boven
+  const heel = vrijeBaan(eind, rest);
+  const groepen = "fout" in heel ? losseStukken(eind) : [eind];
+  if ("fout" in heel && groepen.length < 2) throw new Error(`HM2: ${heel.fout} voor ${s.id}`);
+  const geplaatst: Blok3D[] = [];
+  for (const [gi, groep] of groepen.entries()) {
+    const later = groepen.slice(gi + 1).flat();
+    const restG = [...rest, ...geplaatst];
+    const wachtend = later.length ? opzij(later, [...restG, ...groep]) : [];
+    plaatsGroep(groep, restG, wachtend, gi === 0 && !("fout" in heel) ? heel : undefined, groepen.length > 1 ? opsomming(groep.map((b) => b.id)) : undefined);
+    geplaatst.push(...groep);
+  }
+  function plaatsGroep(eind: Blok3D[], rest: Blok3D[], wachtend: Blok3D[], vast?: { weg: Vec3; afstand: number }, stuk?: string): void {
+    // HM2a, BC11: bij losse stukken noemt de zin de codes van het stuk (geen twee gelijke zinnen)
+    const zin = (sleutel: string, w: Record<string, string | number> = {}, s: Record<string, string> = {}) => {
+      if (!stuk) return zinR(sleutel, w, s);
+      const { actie: _a, ...rest0 } = s;
+      void _a;
+      return zinR(sleutel, { ...w, actie: stuk }, rest0);
+    };
+    const baan = vast ?? vrijeBaan(eind, rest);
+    if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor ${s.id}`);
+    const begin = verplaats(eind, maal(baan.weg, baan.afstand));
+    const naar = maal(baan.weg, -1);
+    const contact = contactVlakken(eind, rest);
+    const maten = aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
+    const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
+    if (lijm && s.verbinding === "lijm") {
+      // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+      a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+      a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+    }
+    // HM7 b: erboven, richtlijnen, pijl, aanslagmaten
+    const voor = maten.find((m) => m.naam === "voor");
+    const achter = maten.find((m) => m.naam === "achter");
+    const b = uit.voeg({
+      soort: "plaatsen",
+      zin: s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.inzet", {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      noemt: [naam, gastNaam],
+      delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
+      maten,
+    });
+    b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
+    const vp = voorPunt(begin, naar);
+    b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
+    b.richtlijnen = richtlijnen(begin, eind, naar);
+    if (lijm && s.verbinding === "lijm") b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    // HM7 c: op zijn plaats, aandrukken, drogen
+    // HM7: schuiven zonder lijm (een deksel passen): c. op zijn plaats, zonder aandrukken en drogen
+    if (s.verbinding === "schuif") {
+      uit.voeg({ soort: "schuiven", zin: zin("beeld.zitOp", {}, { actie: naam, gastheer: gastNaam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      return;
+    }
+    const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
+    const top = middenVan(eind);
+    const h = omhulling(eind);
+    const bx = (h.max[0] - h.min[0]) * 0.2;
+    cc.pijlen.push({ soort: "zigzag", van: [top[0] - bx, h.max[1] + 6, top[2]], naar: [top[0] + bx, h.max[1] + 6, top[2]] });
+  }
+  // HM4, 6.3: na het plaatsen op een platte kast: de kast dichtklappen; met een tweede scharnierlaag (de deksel
+  // aan de rug) eerst een tussenbeeld op 90° (de rug rechtop, de deksel in het verlengde), dan helemaal dicht
+  if (plat) {
+    const kastIds = kast!.blokken;
+    const tussenM = platteKast(dicht.filter((b) => kastIds.includes(b.id)), c.r.linnenScharnieren ?? [], 1);
+    const tussen = dicht.filter((b) => !actieIds.has(b.id)).map((b) => transformeer(b, matrixOpKast(tussenM, b)));
+    const tussenActie = actie.map((b) => transformeer(b, matrixOpKast(tussenM, b)));
+    const anders = (a: Blok3D[], b: Blok3D[]) => a.some((x, i) => x.min.some((v, k) => Math.abs(v - b[i]!.min[k]!) > 0.01) || x.max.some((v, k) => Math.abs(v - b[i]!.max[k]!) > 0.01));
+    const dichtRest = dicht.filter((b) => !actieIds.has(b.id));
+    // (elke stand: de rest en het actiedeel, in dezelfde volgorde)
+    const [s0, s1, s2] = [[...rest, ...eind], [...tussen, ...tussenActie], [...dichtRest, ...actie]];
+    const standen = anders(s1, s0) && anders(s1, s2) ? [s0, s1, s2] : [s0, s2];
+    for (let i = 0; i + 1 < standen.length; i++) {
+      const [van0, naar0] = [standen[i]!, standen[i + 1]!];
+      const beweegt = naar0.filter((z, j) => anders([z], [van0[j]!])).map((z) => z.id);
+      const half = standen.length === 3 && i === 0;
+      const d = uit.voeg({ soort: "dichtklappen", zin: zin(half ? "beeld.klapHalf" : "beeld.klapDicht", {}, { actie: lidVan(c, kast!.id) }), noemt: [lidVan(c, kast!.id)], delen: delenVan(naar0, (z) => (beweegt.includes(z.id) ? "actie" : "rest")) });
+      const van = middenVan(van0.filter((z) => beweegt.includes(z.id)));
+      const naar2 = middenVan(naar0.filter((z) => beweegt.includes(z.id)));
+      d.pijlen.push({ soort: "boog", van, naar: naar2, via: plus(maal(plus(van, naar2), 0.5), [0, Math.hypot(van[0] - naar2[0], van[2] - naar2[2]) * 0.4, 0]) });
+    }
+  }
+  return uit.lijst;
+}
+
+/** HM7 a: het actiedeel wacht naast de gastheer (rechts, 20 mm vrij), zodat de lijm te zien is. */
+function opzij(actie: Blok3D[], rest: Blok3D[]): Blok3D[] {
+  const ha = omhulling(actie);
+  const hr = omhulling(rest.length ? rest : actie);
+  return verplaats(actie, [hr.max[0] + 20 - ha.min[0], hr.min[1] - ha.min[1], 0]);
+}
+
+/** HM8: aanslagmaten: de afstand van het actiedeel tot de randen van de gastheer (voor, achter, links, rechts). */
+function aanslagen(actie: Blok3D[], rest: Blok3D[], gastheer: string[], gekanteld = false): BeeldMaat[] {
+  const g0 = rest.filter((b) => gastheer.includes(b.id));
+  if (g0.length === 0) return [];
+  const ha = omhulling(actie);
+  const hg = omhulling(g0);
+  const y = ha.min[1];
+  const uit: BeeldMaat[] = [];
+  const voor = hg.max[2] - ha.max[2];
+  const achter = ha.min[2] - hg.min[2];
+  const mx = (ha.min[0] + ha.max[0]) / 2;
+  if (voor > 0.05 && voor < 30) uit.push({ van: [mx, y, ha.max[2]], naar: [mx, y, hg.max[2]], waarde: Math.round(voor * 10) / 10, naam: "voor" });
+  if (achter > 0.05 && achter < 30) uit.push({ van: [mx, y, hg.min[2]], naar: [mx, y, ha.min[2]], waarde: Math.round(achter * 10) / 10, naam: "achter" });
+  // KH2b: de kast ligt op zijn rug: de afstand tot de achterwand is de hoogte boven de onderrand van de wanden
+  const onder = ha.min[1] - hg.min[1];
+  const mz = (ha.min[2] + ha.max[2]) / 2;
+  if (gekanteld && onder > 0.05 && onder < 30) uit.push({ van: [ha.max[0], hg.min[1], mz], naar: [ha.max[0], ha.min[1], mz], waarde: Math.round(onder * 10) / 10, naam: "achter" });
+  if (uit.length) uit[0]!.hoofd = true;
+  void dot;
+  return uit;
+}
+
+/**
+ * HM4, HM6: lades vóór hun eigen vak, op de as van het vak; daarna helemaal in. Elke lade (en de tweede kap van D7,
+ * `tegen`) in haar eigen richting; lades met dezelfde richting in één beeld. Zonder lade: undefined (gewoon plaatsen).
+ */
+function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[], naam: string): Beeld[] | undefined {
+  const inActie = new Set(actie.map((b) => b.id));
+  const lades = (c.r.lades ?? []).filter((l) => [...l.blokken, ...(l.tegen ?? [])].some((id) => inActie.has(id)));
+  if (lades.length === 0) return undefined;
+  const delen: { blokken: Blok3D[]; r: Vec3; nr: string }[] = [];
+  lades.forEach((l, i) => {
+    const nr = l.id.replace(/\D+/g, "") || String(i + 1);
+    delen.push({ blokken: actie.filter((b) => l.blokken.includes(b.id)), r: l.richting, nr: l.tegen?.length ? "1" : nr });
+    if (l.tegen?.length) delen.push({ blokken: actie.filter((b) => l.tegen!.includes(b.id)), r: maal(l.richting, -1), nr: "2" });
+  });
+  // wat bij geen lade hoort (een lusje), gaat mee met de lade die het raakt
+  const raakt = (a: Blok3D, b: Blok3D) => [0, 1, 2].every((i) => a.max[i]! >= b.min[i]! - 0.05 && b.max[i]! >= a.min[i]! - 0.05);
+  for (const b of actie.filter((x) => !delen.some((dl) => dl.blokken.includes(x)))) (delen.find((dl) => dl.blokken.some((x) => raakt(x, b))) ?? delen[0]!).blokken.push(b);
+  // lades met dezelfde richting samen
+  const groepen: { blokken: Blok3D[]; r: Vec3; nrs: string[] }[] = [];
+  for (const dl of delen.filter((x) => x.blokken.length)) {
+    const g0 = groepen.find((x) => dot(x.r, dl.r) > 0.999);
+    if (g0) {
+      g0.blokken.push(...dl.blokken);
+      g0.nrs.push(dl.nr);
+    } else groepen.push({ blokken: [...dl.blokken], r: dl.r, nrs: [dl.nr] });
+  }
+  const voorVan = groepen.map((gr) => {
+    const h = omhulling(gr.blokken);
+    const diepte = Math.abs(gr.r[0]) * (h.max[0] - h.min[0]) + Math.abs(gr.r[1]) * (h.max[1] - h.min[1]) + Math.abs(gr.r[2]) * (h.max[2] - h.min[2]);
+    return { d: diepte + 15, voor: verplaats(gr.blokken, maal(gr.r, diepte + 15)) };
+  });
+  groepen.forEach((gr, i) => {
+    const { d, voor } = voorVan[i]!;
+    const nr = opsomming(gr.nrs);
+    // de lades die al in zitten, staan in hun vak; de lades die nog komen, vóór hun vak
+    const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
+    const a = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifVoor", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } });
+    a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
+    const vl = voorPunt(voor, maal(gr.r, -1));
+    a.pijlen.push({ soort: "recht", van: vl, naar: plus(vl, maal(gr.r, -1)), vast: "begin" });
+  });
+  const nrs = groepen.flatMap((x) => x.nrs);
+  const alle = opsomming(nrs);
+  uit.voeg({ soort: "schuiven", zin: nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: naam }) : zin("beeld.schuif", { nr: alle }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  return uit.lijst;
+}
+
+/** HM6: het vak: de voorkant van de lade in haar eindstand (een rechthoek loodrecht op de richting). */
+function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
+  const h = omhulling(actie);
+  const as = [0, 1, 2].reduce((a, i) => (Math.abs(r[i]!) > Math.abs(r[a]!) ? i : a), 0);
+  const w = r[as]! > 0 ? h.max[as]! : h.min[as]!;
+  const [u, v] = [0, 1, 2].filter((i) => i !== as) as [number, number];
+  const p = (a: number, b: number): Vec3 => {
+    const q: Vec3 = [0, 0, 0];
+    q[as] = w;
+    q[u] = a;
+    q[v] = b;
+    return q;
+  };
+  return [p(h.min[u]!, h.min[v]!), p(h.max[u]!, h.min[v]!), p(h.max[u]!, h.max[v]!), p(h.min[u]!, h.max[v]!)];
+}
+
+/**
+ * 6.3 (bakkentoren, D5): bakken verlijmen per laag. De helften staan open (HM4); elke bak komt van boven of van de
+ * open kant van zijn helft (HM2: vrije baan), in de volgorde van de lagen; eindstand = de hoogte uit `r.lagen` (y0).
+ */
+function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, zicht: Set<string>): Beeld[] {
+  const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  const lagen = [...(c.r.lagen ?? [])].sort((a, b) => a.y0 - b.y0);
+  const geplaatst = new Set<string>();
+  for (const laag of lagen) {
+    const ids = new Set([...actieIds].filter((id) => new RegExp(`^L${laag.i}(?!\\d)`).test(id)));
+    const eind = open.filter((b) => ids.has(b.id));
+    if (eind.length === 0) continue;
+    const rest = open.filter((b) => !actieIds.has(b.id) || geplaatst.has(b.id));
+    // HM2: de open kant van de helft: horizontaal van het midden van haar wanden naar het midden van de bak
+    const helftIds = new Set(c.onderdelen.find((x) => x.id === `helft${laag.helft}`)?.blokken ?? []);
+    // (de platen van karton; geen pen, lipje of strook)
+    const wanden = rest.filter((z) => helftIds.has(z.id) && z.materiaal === "karton" && !z.volgt && Math.max(z.max[0] - z.min[0], z.max[2] - z.min[2]) >= 20 && z.max[1] - z.min[1] > Math.max(z.max[0] - z.min[0], z.max[2] - z.min[2]));
+    // (het gemiddelde van de middens van de wanden, niet het midden van hun omhulling)
+    const mw = wanden.length ? wanden.map((z) => middenVan([z])).reduce<Vec3>((a, p) => plus(a, maal(p, 1 / wanden.length)), [0, 0, 0]) : middenVan(eind);
+    const mb = middenVan(eind);
+    const som: Vec3 = [mb[0] - mw[0], 0, mb[2] - mw[2]];
+    // daarna: van elke wand af (de bak glijdt langs de andere wand naar buiten)
+    const vanWand = wanden.map((z): Vec3 => {
+      const m = middenVan([z]);
+      const dun = (z.max[0] - z.min[0]) < (z.max[2] - z.min[2]) ? 0 : 2;
+      const v: Vec3 = [0, 0, 0];
+      v[dun] = Math.sign(mb[dun]! - m[dun]!) || 1;
+      return v;
+    });
+    // tot slot: horizontale richtingen om de open kant heen (stappen van 5°, de dichtste bij de open kant eerst)
+    const basis = Math.atan2(som[2], som[0]);
+    const rond = Array.from({ length: 36 }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (5 * Math.PI) / 180).slice(1).map((h): Vec3 => [Math.cos(basis + h), 0, Math.sin(basis + h)]);
+    const baan = vrijeBaan(eind, rest, [...(Math.hypot(...som) > 1e-6 ? [som] : []), ...vanWand, ...rond]);
+    if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor laag ${laag.i}`);
+    const begin = verplaats(eind, maal(baan.weg, baan.afstand));
+    const naar = maal(baan.weg, -1);
+    // H17.5: de bak zit met speling in zijn helft; het lijmvlak is de wand of bodem die hij (bijna) raakt
+    const contact = contactVlakken(eind, rest, false, 1.5);
+    const helft = `helft ${laag.helft}`;
+    // BC10: de bakken die nog komen, staan als stapel naast het werkstuk (rechts, 20 mm vrij)
+    const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && new RegExp(`^L${x.i}(?!\\d)`).test(z.id))));
+    const b = uit.voeg({
+      soort: "plaatsen",
+      zin: zin("beeld.laagIn", { n: laag.i, helft }),
+      noemt: [helft],
+      delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
+      symbolen: [{ soort: "lijm" }],
+    });
+    b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
+    const vp = voorPunt(begin, naar);
+    b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
+    b.richtlijnen = richtlijnen(begin, eind, naar);
+    for (const id of ids) geplaatst.add(id);
+  }
+  uit.voeg({ soort: "aandrukken", zin: zin("beeld.lagenAan", {}), noemt: ["bakken"], delen: delenVan(open, (z) => (actieIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
+  return uit.lijst;
+}
+
+/** BC10: groepen (bakken) op elkaar gestapeld op de tafel, rechts naast `naast` (20 mm vrij). */
+function stapelNaast(naast: Blok3D[], groepen: Blok3D[][]): Blok3D[] {
+  const hn = omhulling(naast);
+  const uit: Blok3D[] = [];
+  let y = hn.min[1];
+  for (const g0 of groepen.filter((x) => x.length)) {
+    const h = omhulling(g0);
+    uit.push(...verplaats(g0, [hn.max[0] + 20 - h.min[0], y - h.min[1], hn.min[2] - h.min[2]]));
+    y += h.max[1] - h.min[1] + 1;
+  }
+  return uit;
+}
+
+/** HM2: de losse stukken van een actiedeel (blokken die elkaar raken, horen bij hetzelfde stuk), van onder naar boven. */
+function losseStukken(blokken: Blok3D[]): Blok3D[][] {
+  const raakt = (a: Blok3D, b: Blok3D) => [0, 1, 2].every((i) => a.max[i]! >= b.min[i]! - 0.05 && b.max[i]! >= a.min[i]! - 0.05);
+  const stukken: Blok3D[][] = [];
+  for (const b of blokken) {
+    const bij = stukken.filter((s) => s.some((x) => raakt(x, b)));
+    const samen = [...bij.flat(), b];
+    for (const s of bij) stukken.splice(stukken.indexOf(s), 1);
+    stukken.push(samen);
+  }
+  return stukken.sort((a, b) => omhulling(a).min[1] - omhulling(b).min[1]);
+}

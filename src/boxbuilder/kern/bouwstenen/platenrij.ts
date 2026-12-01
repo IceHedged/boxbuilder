@@ -68,8 +68,9 @@ export function bouwChitsu(opties: ChitsuOpties, W: number, H: number, T: number
   const kop: Plaat[] = [];
   let kolom: Chitsu["kolom"];
   if (opties.kleppen) {
-    // H11.7: E = Wc × (Tc + 2t), 2×; F1 = verhouding × Hc naar beneden op 0,5; F2 = Hc − F1 − 1 (8.5: F1 + F2 + 1 = Hc)
-    const E = plaat("E", Wc, Tc + 2 * t, "overig", 2);
+    // H11.7, BB14 (besluit gebruiker, 30 nov 2026): E staat óp de bodem: E = Wc × (Tc + t), 2× (inhoud + kopklep);
+    // F1 = verhouding × Hc naar beneden op 0,5; F2 = Hc − F1 − 1 (8.5: F1 + F2 + 1 = Hc)
+    const E = plaat("E", Wc, Tc + t, "overig", 2);
     const F1 = rondKarton(opties.verhouding * Hc, "in");
     kop.push(E, plaat("F1", Wc - 2, F1, "in"), plaat("F2", Wc - 2, Hc - F1 - 1, "in"));
     kolom = { rij: [F1, E.breedte, lengte, E.breedte, Hc - F1 - 1], breedte: Wc };

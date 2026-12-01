@@ -29,23 +29,23 @@ describe("H11.7 chitsu", () => {
   });
 
   // plan 0.5, 8.5: B heeft nu kopkleppen van bord (0,5 : 0,5), geen stofkleppen van linnen meer
-  it("B: lengte 216; S1 22, S2 24; E 150 × 20 (2×); F1 148 × 106, F2 148 × 105 van bord; dicht 154 × 216 × 24", () => {
+  it("B: lengte 216; S1 22, S2 24; E 150 × 18 (2×); F1 148 × 106, F2 148 × 105 van bord; dicht 154 × 216 × 24", () => {
     const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "B"));
     expect(stuk(r, "P2")).toEqual([[150, 216, 1]]);
     expect(stuk(r, "S1")).toEqual([[22, 216, 1]]);
     expect(stuk(r, "S2")).toEqual([[24, 216, 1]]);
-    expect(stuk(r, "E")).toEqual([[150, 20, 2]]);
+    expect(stuk(r, "E")).toEqual([[150, 18, 2]]);
     expect(stuk(r, "F1")).toEqual([[148, 106, 1]]);
     expect(stuk(r, "F2")).toEqual([[148, 105, 1]]);
     expect(r.linnen!.map((l) => l.code)).not.toContain("F");
     expect(r.buitenmaat).toEqual({ lengte: 154, breedte: 216, hoogte: 24 });
   });
 
-  it("C: S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24", () => {
+  it("C: S1 22; S2 24; E 150 × 18; F1 78; F2 133; dicht 154 × 216 × 24", () => {
     const r = berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "C"));
     expect(stuk(r, "S1")).toEqual([[22, 216, 1]]);
     expect(stuk(r, "S2")).toEqual([[24, 216, 1]]);
-    expect(stuk(r, "E")).toEqual([[150, 20, 2]]);
+    expect(stuk(r, "E")).toEqual([[150, 18, 2]]);
     expect(stuk(r, "F1")).toEqual([[148, 78, 1]]);
     expect(stuk(r, "F2")).toEqual([[148, 133, 1]]);
     expect(r.buitenmaat).toEqual({ lengte: 154, breedte: 216, hoogte: 24 });

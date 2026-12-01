@@ -35,6 +35,35 @@ describe("BK4: uitslag van een polygoonplaat", () => {
   });
 });
 
+describe("H17.7, H3 (STOP 2): een strook om twee wanden", () => {
+  it("vouwlijn op de buitenhoek over de hele hoogte; in de omslag onder en boven een verstekinkeping, punt t voorbij de vouwlijn, 45° naar de rand", () => {
+    const u = polygoonUitslag("x", { ...rechthoekDeel("wanden", 100, 50, [15, 10, 15, 10]), knikken: [60] }, 2);
+    expect(u.vouwlijnen).toHaveLength(5);
+    // de hoek ligt 10 (omslag links) + 60 van de linkerrand; het vel is 50 + 2 × 15 hoog (y naar beneden)
+    const hoek = u.vouwlijnen.find((l) => Math.abs(l.van.x - 70) < 1e-6 && Math.abs(l.naar.x - 70) < 1e-6)!;
+    expect(Math.abs(hoek.naar.y - hoek.van.y)).toBeCloseTo(50, 6);
+    const punt = (x: number, y: number) => u.contour.some((q) => Math.abs(q.x - x) < 1e-6 && Math.abs(q.y - y) < 1e-6);
+    // onder (y = 80): de rand op 70 ± 13, de punt op y = 65 + 2; boven (y = 0): de punt op y = 15 − 2
+    expect([punt(57, 80), punt(70, 67), punt(83, 80)]).toEqual([true, true, true]);
+    expect([punt(57, 0), punt(70, 13), punt(83, 0)]).toEqual([true, true, true]);
+  });
+
+  it("bakkentoren: het vel van een helft vouwt op de hoek van WL naar WK", () => {
+    const strook = deel("bakkentoren", "helftA.buiten", "wanden");
+    expect(strook.vouwlijnen.some((l) => Math.abs(l.van.x - (10 + 122)) < 1e-6 && Math.abs(l.naar.x - (10 + 122)) < 1e-6)).toBe(true);
+  });
+
+  it("H18.1 (2×, gespiegeld): van twee gelijke polygoondelen is het tweede het spiegelbeeld (dak en bodem van een deur)", () => {
+    const delen = uitslagen("d2").find((u) => u.vlak.id === "deur.buiten")!.opties[0]!.delen.filter((d) => d.naam.startsWith("driehoek L"));
+    expect(delen).toHaveLength(2);
+    const [a, b] = delen.map((d) => d.uitslag!.contour);
+    const bx = Math.max(...b!.map((q) => q.x));
+    const gespiegeld = b!.map((q) => `${Math.round((bx - q.x) * 100)},${Math.round(q.y * 100)}`).sort().join(" ");
+    expect(gespiegeld).toBe(a!.map((q) => `${Math.round(q.x * 100)},${Math.round(q.y * 100)}`).sort().join(" "));
+    expect(b!.map((q) => `${Math.round(q.x * 100)},${Math.round(q.y * 100)}`).sort().join(" ")).not.toBe(a!.map((q) => `${Math.round(q.x * 100)},${Math.round(q.y * 100)}`).sort().join(" "));
+  });
+});
+
 describe("K8, H17.7: bakkentoren D1, helft A buiten", () => {
   it("strook om de twee wanden (Sx + Sy − t) × H met omslag o boven en onder en 10 om de open randen; driehoek met 10 langs de schuine zijde", () => {
     const strook = deel("bakkentoren", "helftA.buiten", "wanden");

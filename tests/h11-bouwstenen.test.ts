@@ -154,35 +154,35 @@ describe("H11.7 platenrij (chitsu), 3 × A5 × 5 (plan 0.5, 8.5)", () => {
     expect(bouwChitsu(presetOpties("A"), 148, 210, 15, 3, 4).hm).toBe(5);
   });
 
-  it("B: kopkleppen van bord; S1 22, S2 24, F1 106, F2 105; kruis 540 × 509 in één stuk", () => {
+  it("B: kopkleppen van bord; S1 22, S2 24, F1 106, F2 105; kruis 540 × 505 in één stuk", () => {
     const c = bouwChitsu(presetOpties("B"), 148, 210, 15, t, 3);
     expect(c.rij.every((d) => d.breedte === 216)).toBe(true);
     expect(c.rij.map((d) => d.lengte)).toEqual([150, 22, 150, 24, 152]);
     expect(c.kop.map((d) => [d.code, d.lengte, d.breedte, d.aantal])).toEqual([
-      ["E", 150, 20, 2],
+      ["E", 150, 18, 2],
       ["F1", 148, 106, 1],
       ["F2", 148, 105, 1],
     ]);
     // 8.5: F1 + F2 + 1 = Hc
     expect(106 + 105 + 1).toBe(c.Hc);
-    expect(c.linnen).toEqual({ lengte: 540, breedte: 509 });
+    expect(c.linnen).toEqual({ lengte: 540, breedte: 505 });
     expect(c.dicht).toEqual({ lengte: 154, breedte: 216, hoogte: 24 });
   });
 
-  it("B, CH4: binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×)", () => {
+  it("B, CH4: binnenlinnen S1 58 × 214, S2 60 × 214, E 54 × 148 (2×)", () => {
     const c = bouwChitsu(presetOpties("B"), 148, 210, 15, t, 3);
     expect(c.binnenlinnen.map((b) => [b.code, b.breedte, b.lengte, b.aantal])).toEqual([
       ["S1", 58, 214, 1],
       ["S2", 60, 214, 1],
-      ["E", 56, 148, 2],
+      ["E", 54, 148, 2],
     ]);
   });
 
-  it("C: S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24", () => {
+  it("C: S1 22; S2 24; E 150 × 18; F1 78; F2 133; dicht 154 × 216 × 24", () => {
     const c = bouwChitsu(presetOpties("C"), 148, 210, 15, t, 3);
     expect(c.rij.map((d) => d.lengte)).toEqual([150, 22, 150, 24, 152]);
     expect(c.kop.map((d) => [d.code, d.lengte, d.breedte])).toEqual([
-      ["E", 150, 20],
+      ["E", 150, 18],
       ["F1", 148, 78],
       ["F2", 148, 133],
     ]);

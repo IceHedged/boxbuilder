@@ -1,0 +1,283 @@
+// H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
+// bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
+// "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { berekenPapier } from "../bekleding/papier";
+import { toewijzing } from "../bekleding/toewijzing";
+import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
+import type { Ontwerp } from "../ontwerp";
+import { eigenBlokken, kantelen, kantelMat, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
+import { omhulling, transformeer } from "../ruimte";
+import type { TemplateResultaat } from "../templates";
+import { vlakkenVan } from "../zicht";
+import { bekleden } from "./bekleden";
+import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
+import { skeletBouwen } from "./bouwen";
+import { pasCameraToe } from "./camera";
+import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { plaatCode, plaatNamen } from "./scharnier";
+import { kiesKleuren } from "./kleur";
+import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
+import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
+import { samenvoegen } from "./samenvoegen";
+import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
+
+/** AR1: het recept per soort stap. */
+const RECEPT: Record<HStap["soort"], Recept> = {
+  karton: kartonSnijden,
+  bouw: skeletBouwen,
+  bekleed: bekleden,
+  scharnieren: scharnierStap,
+  sluiting: sluitingStap,
+  lusje: lusjeStap,
+  samenvoegen,
+  klaar,
+};
+
+export interface BeeldmodelUit {
+  model: Beeldmodel;
+  staat: Staat[];
+  stappen: HStap[];
+  /** HM2 en andere harde fouten van de recepten (de export stopt, N45). */
+  fouten: string[];
+}
+
+/** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
+export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean } = {}): BeeldmodelUit {
+  const stappen = handleidingStappen(o, r);
+  const staat = werkstukStaat(o, r, stappen);
+  const vlakken = handleidingVlakken(o, r);
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakken);
+  const papier = berekenPapier(o, r);
+  const papierVan = toewijzing(o, vlakken);
+  const soort = new Map((o.papiersoorten ?? []).map((p) => [p.id, p]));
+  // SN4: een strook over een andere strook ligt erbovenop
+  const alle = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
+  // BT1–BT3 (BB5): alleen het papier dat het ontwerp gebruikt
+  const gebruikt = [...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k);
+  const kleuren = kiesKleuren(gebruikt);
+  const fouten: string[] = [];
+  // HM3: per onderdeel wat er al aan vastzit (na elke samenvoeging bijgewerkt)
+  const samen = new Map(onderdelen.map((x) => [x.id, new Set([x.id])]));
+  const uit: StapBeelden[] = [];
+  // KH2b: welke stap wil welk onderdeel gekanteld (op de achterkant), en welk onderdeel ligt nu al op zijn rug
+  const samenKantel = (st: HStap) => {
+    const sv = st.samenvoeging ? samenvoegingen.find((x) => x.id === st.samenvoeging) : undefined;
+    const gast = sv && sv.verbinding !== "linnen" ? onderdelen.find((x) => x.id === sv.delen[0]) : undefined;
+    const nieuwDeel = sv ? onderdelen.find((x) => x.id === sv.delen.at(-1)) : undefined;
+    const open = gast?.soort === "romp" && (nieuwDeel?.soort === "legplank" || nieuwDeel?.soort === "schotten") ? openZijkant(eigenBlokken(r, gast)) : undefined;
+    return open && gast && nieuwDeel && sv ? { sv, gast, nieuwDeel, open } : undefined;
+  };
+  const kantelDeel = (st: HStap): string | undefined => (st.aanzicht.kantel && st.onderdeel ? st.onderdeel : samenKantel(st)?.gast.id);
+  const gebruiktDeel = (st: HStap, deel: string) => st.onderdeel === deel || (!!st.samenvoeging && !!samenvoegingen.find((x) => x.id === st.samenvoeging)?.delen.includes(deel));
+  // KH2b (STOP 2): de kast blijft op zijn rug als de volgende stap met dit onderdeel hem ook gekanteld wil
+  const blijftLiggen = (i: number, deel: string) => {
+    const j = stappen.findIndex((st, k) => k > i && gebruiktDeel(st, deel));
+    return j >= 0 && kantelDeel(stappen[j]!) === deel;
+  };
+  const ligt = new Set<string>();
+  for (const stap of stappen) {
+    const index = stappen.indexOf(stap);
+    const kd = kantelDeel(stap);
+    const alGekanteld = !!kd && ligt.has(kd);
+    const blijft = !!kd && blijftLiggen(index, kd);
+    const voor = staat[stap.nummer - 1]!;
+    const c: ReceptContext = {
+      o,
+      r,
+      stap,
+      voor,
+      onderdelen,
+      samenvoegingen,
+      alle,
+      vlakken,
+      papier,
+      t: o.instellingen.t ?? 2,
+      alGekanteld,
+      samen,
+      materiaalVan: (vlak, n) => {
+        const rol = papierVan[vlak];
+        const p = rol ? soort.get(rol) : undefined;
+        return rol && p ? { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak, stap: n } : undefined;
+      },
+    };
+    let beelden: Beeld[];
+    // KH2b (besluit gebruiker, STOP 2): een legplank of schot in een kast zetten: de kast (en wat erbij hoort) eerst op
+    // zijn rug, de opening boven, zoals in een bak; daarna weer rechtop (tenzij de volgende stap hem gekanteld wil)
+    const sk = samenKantel(stap);
+    if (sk) {
+      const { sv, gast, nieuwDeel, open } = sk;
+      const rond = alle.filter((b) => gast.blokken.includes(b.id));
+      const M = kantelMat(rond, alle, open);
+      const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)) };
+      const naam = `lid.${gast.soort}`;
+      const ids = new Set(stap.zichtbaar);
+      const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel.blokken.includes(b.id));
+      const k0 = new Beelden(c, `samen.${sv.id}`);
+      const h = omhulling(voorKantel);
+      if (!alGekanteld) {
+        // BC10: de delen die er nog in moeten, liggen ernaast op de tafel
+        const nog = alle.filter((b) => ids.has(b.id) && nieuwDeel.blokken.includes(b.id));
+        const hn = nog.length ? omhulling(nog) : undefined;
+        const ernaast = hn ? verplaats(nog, [h.max[0] + 20 - hn.min[0], -hn.min[1], 0]) : [];
+        k0.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(voorKantel, () => "actie"), ...delenVan(ernaast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, open)] });
+      }
+      try {
+        const kern = RECEPT[stap.soort](gekanteld);
+        const laatst = kern.at(-1);
+        const terug: Beeld[] = [];
+        if (laatst && !blijft) {
+          const recht = laatst.delen.map((d) => alle.find((q) => q.id === d.blok.id) ?? d.blok);
+          const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
+          b.delen = laatst.delen.map((d, i) => ({ ...d, rol: "actie" as const, geest: false, blok: recht[i]! }));
+          b.symbolen = [{ soort: "omdraaien" }];
+          b.pijlen = [kantelPijl(omhulling(recht), open, true)];
+          terug.push(b);
+        }
+        beelden = [...k0.lijst, ...kern, ...terug];
+      } catch (e) {
+        fouten.push(`stap ${stap.nummer} (${stap.id}): ${(e as Error).message}`);
+        beelden = [];
+      }
+    } else
+    try {
+      beelden = RECEPT[stap.soort](c);
+    } catch (e) {
+      fouten.push(`stap ${stap.nummer} (${stap.id}): ${(e as Error).message}`);
+      beelden = [];
+    }
+    if (beelden.length === 0) beelden = reserve(c);
+    // BR5: papier nooit door karton (afronding van de uitslag)
+    for (const b of beelden) papierBuitenKarton(b.papier, b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
+    // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
+    const volgende = stappen[stappen.indexOf(stap) + 1];
+    const laatste = beelden.at(-1);
+    if (stap.aanzicht.omgedraaid && laatste && beelden[0]?.soort === "omdraaien" && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
+      const gedraaid = omdraaien(laatste.delen.map((y) => y.blok));
+      const terug = laatste.delen.map((x, i) => ({ ...x, rol: "actie" as const, geest: false, blok: gedraaid[i]! }));
+      const ys = terug.map((x) => x.blok);
+      const h = { min: [0, 1, 2].map((i) => Math.min(...ys.map((b) => b.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...ys.map((b) => b.max[i]!))) };
+      const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
+      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatste.groep, zin: zin("beeld.draaiTerug", {}, { actie: naam }), noemt: [naam] });
+      b.delen = terug;
+      b.symbolen = [{ soort: "omdraaien" }];
+      b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
+      beelden = [...beelden, b];
+    }
+    // KH2b: na het werk aan een gekantelde kast: "Zet … weer rechtop", tenzij de volgende stap hem ook gekanteld wil
+    const kantel = stap.aanzicht.kantel;
+    const laatst = beelden.at(-1);
+    if (kantel && laatst && !blijft) {
+      // (een afgesneden wand is weer heel: KH5a)
+      const recht = kantelen(laatst.delen.map((y) => y.vol ?? y.blok), kantel, true);
+      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
+      b.delen = laatst.delen.map(({ vol: _v, ...x }, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
+      b.symbolen = [{ soort: "omdraaien" }];
+      b.pijlen = [kantelPijl(omhulling(recht), kantel, true)];
+      beelden = [...beelden, b];
+    }
+    if (kd) {
+      if (blijft) ligt.add(kd);
+      else ligt.delete(kd);
+    }
+    // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
+    for (const b of beelden) {
+      for (const d of b.delen) {
+        if (d.bekleed) continue;
+        const bekleed = vlakkenVan(d.blok)
+          .map((v) => ({ index: v.index, materiaal: materiaalVan(voor, d.blok.id, v.index) }))
+          .filter((x) => x.materiaal.soort !== "karton");
+        if (bekleed.length) d.bekleed = bekleed;
+      }
+    }
+    if (stap.samenvoeging) {
+      const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
+      if (s) {
+        const alleDelen = new Set(s.delen.flatMap((d) => [...(samen.get(d) ?? [d])]));
+        for (const d of alleDelen) samen.set(d, alleDelen);
+      }
+    }
+    const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
+    uit.push({
+      nummer: stap.nummer,
+      id: stap.id,
+      kop: stap.kop,
+      ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
+      ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
+      nodig: nodigVan(c, papier),
+      beelden,
+    });
+  }
+  const model: Beeldmodel = { kaart: o.naam, template: o.template, actiekleur: kleuren.actie, lijmkleur: kleuren.lijm, patroon: kleuren.patroon, stappen: uit };
+  // TS3a: platen met dezelfde code in twee gelijke stroken heten op de tekening "DZ L" en "DZ R", zoals in de zin
+  const namen = plaatNamen(r, alle);
+  // (alleen in de beelden van de stroken: elders noemt de zin het exemplaar, Z1 en Z2)
+  if (namen.size) for (const st of uit) for (const b of st.beelden) if (/strook/i.test(b.zin.sleutel)) for (const d of b.delen) if (namen.has(d.blok.id) && d.code) d.code = namen.get(d.blok.id)!;
+  if (opties.camera !== false) pasCameraToe(model);
+  return { model, staat, stappen, fouten };
+}
+
+/** Een stap zonder recept-beeld (mag niet voorkomen; de beeldcontrole meldt het): het werkstuk van de stap. */
+function reserve(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.samenvoeging ?? c.stap.id);
+  const ids = new Set(c.stap.zichtbaar);
+  uit.voeg({ soort: "controleren", zin: c.stap.uitleg as Tekst, delen: delenVan(c.alle.filter((b) => ids.has(b.id)), () => "rest") });
+  return uit.lijst;
+}
+
+/** LY2: wat de lezer nodig heeft: kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
+function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
+  const s = c.stap;
+  const r0 = c.r;
+  const codes = s.soort === "karton" ? s.codes : s.bouw;
+  const karton = c.r.karton
+    .filter((d) => codes.includes(d.code) && d.aantal > 0)
+    .map((d) => ({ code: d.code, naam: { sleutel: `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
+  const uitPapier: Nodig["papier"] = [];
+  if (s.vlak) {
+    const m = c.materiaalVan(s.vlak, s.nummer);
+    // H16.3: de kraagdoos houdt zijn laag-ids in de papierkeuzes
+    const laag = c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak;
+    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === laag);
+    const naam = c.o.papiersoorten?.find((p) => p.id === m?.rol)?.naam ?? "";
+    const maat = (keuze?.optie.delen ?? []).map((d) => `${String(Math.round(d.b * 10) / 10).replace(".", ",")} × ${String(Math.round(d.h * 10) / 10).replace(".", ",")}`)[0];
+    if (m) uitPapier.push({ naam, kleur: m.kleur, codes: (keuze?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x), ...(maat ? { maat } : {}), ...(m.soort === "linnen" ? { linnen: true } : {}) });
+  }
+  if (s.scharnieren.length && s.soort !== "bekleed") {
+    const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");
+    // SN2, W9: de stroken met hun platen en hun maat (een doorlopende strook één keer, BB12)
+    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook));
+    const maten = [...new Set(stroken.map((x) => `${g(x.breedte)} × ${g(x.lengte)}`))];
+    // W10 (STOP 2): het linnen van deze stap één keer: de stroken vervangen het vel van het scharniervlak
+    if (l && stroken.length) {
+      for (let i = uitPapier.length - 1; i >= 0; i--) if (uitPapier[i]!.linnen) uitPapier.splice(i, 1);
+      uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
+    }
+  }
+  const hulp: Tekst[] = [];
+  if (s.soort === "karton") hulp.push(zin("hulp.mes"));
+  else if (s.soort !== "klaar") hulp.push(zin("hulp.lijm"));
+  if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
+  if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
+  if (s.drogen) hulp.push(zin("hulp.gewicht"));
+  // X11, H17.5, H19.4, H13 (W9): wat de oude stappagina als regel had, staat nu onder "Let op"
+  const r = c.r;
+  const a = r.afgeleid;
+  const notities: Tekst[] = [];
+
+  if (s.id === "samen.bakkenVerlijmen" && r.lagen) for (const l of r.lagen) notities.push(zin("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(l.y0) }));
+  if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { maten: `a ${g(a.a)} – b ${g(a.b)}`, hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }));
+  if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` }));
+  if (s.id === "helftA.skelet" && r.template === "bakkentoren") notities.push(zin("handleiding.diagonaal"));
+  if (s.soort === "sluiting" && r.sluiting) {
+    const sl = r.sluiting;
+    notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: naamOpTekening(c.alle, sl.penAan), lus: naamOpTekening(c.alle, sl.lusOp), vrij: g(sl.vrijeLengte) }));
+    notities.push(zin("tstap.sluiting.plaats", { posities: sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }));
+  }
+  const segment = s.segment && s.soort === "samenvoegen" ? r.segmenten[s.segment] : undefined;
+  const vak = segment ? { maten: segment.maten as unknown, netto: { lengte: segment.netto.lengte, breedte: segment.netto.breedte }, n: 0 } : undefined;
+  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}), ...(notities.length ? { notities } : {}), ...(vak ? { vakdiagram: vak } : {}) };
+}
+
+export { RECEPT };
