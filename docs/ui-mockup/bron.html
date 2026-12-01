@@ -752,7 +752,7 @@ function mini(data, w = 190, hh = 96) {
     else if (o.kind === "tail") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(Mx) + 4}" ${a}/>`;
     else if (o.kind === "angled" && o.point != null) s += `<path d="M${X(p[0])} ${Y(p[1])}L${X(o.point)} ${rugY + 3}" ${a}/>`;
   }
-  for (const p of pts) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="1.8" fill="var(--papier)" stroke="var(--inkt)" stroke-width="1"/>`;
+  for (const p of pts) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="1.15" fill="var(--papier)" stroke="var(--inkt)" stroke-width="0.7"/>`; // klein: drukke patronen blijven leesbaar
   return svg({ width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, "aria-hidden": "true" }, s);
 }
 const STATUS = { sewn: ["needle", "genaaid"], delivered: ["box", "afgeleverd"], draft: ["notities", "concept"], template: ["diagram", "template"] };
