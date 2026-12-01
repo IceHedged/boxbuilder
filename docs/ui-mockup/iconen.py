@@ -267,6 +267,62 @@ I["row_of_copies"] = "".join(p(f"M{f(c-3.2)} 12L{f(c)} 8.8L{f(c+3.2)} 12L{f(c)} 
 # Nieuw: het omgevouwen hoekje rechtsboven is gevuld
 I["new-document"] = p("M13.5 3H4.5V21H19.5V9") + p("M13.5 3V9H19.5Z", True) + p("M12 11.5V18.5M8.5 15H15.5")
 
+# --- ronde 4: kalibreren en gereedschap naar de voorbeelden van de gebruiker (512 px → veilige zone 2..22)
+SK = 20 / 512
+def px(x, y): return (2 + x * SK, 2 + y * SK)
+def pad_van(pts): return "M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + "Z"
+
+def _kalibreren():
+    # winkelhaak: rechte hoek linksonder, zes kerven links en zes onder (gelijke afstand), driehoekig gat
+    kw, kd = 15, 46                       # halve breedte en diepte van een kerf (px op 512)
+    links = [117, 175, 233, 292, 350, 408]
+    onder = [100, 158, 216, 274, 332, 390]
+    pts = [(0, 0)]
+    for y in links:                       # linkerrand, van boven naar onder
+        pts += [(0, y - kw), (kd, y - kw), (kd, y + kw), (0, y + kw)]
+    pts += [(0, 512)]
+    for x in onder:                       # onderrand, van links naar rechts
+        pts += [(x - kw, 512), (x - kw, 512 - kd), (x + kw, 512 - kd), (x + kw, 512)]
+    pts += [(512, 512)]
+    buiten = pad_van([px(*q) for q in pts])
+    gat = pad_van([px(*q) for q in [(102, 245), (102, 410), (268, 410)]])
+    # potlood evenwijdig aan de schuine zijde: as op afstand 98 px, breedte 74 px
+    d, n = (R2, R2), (R2, -R2)
+    def ap(u, v):                         # u langs de as, v naar rechtsboven
+        x = u * d[0] + v * n[0]; y = u * d[1] + v * n[1]; return px(x, y)
+    a, h = 98, 37
+    romp = pad_van([ap(190, a - h), ap(545, a - h), ap(545, a + h), ap(190, a + h)])
+    punt = pad_van([ap(568, a - h), ap(640, a), ap(568, a + h)])
+    kap = [ap(165, a + h)] + [ap(165 - h * math.sin(t), a + h * math.cos(t)) for t in [i * math.pi / 12 for i in range(1, 12)]] + [ap(165, a - h)]
+    return (f'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="{buiten}{gat}"/>'
+            + p(romp, True) + p(punt, True) + p(pad_van(kap), True))
+I["calibrate"] = _kalibreren()
+
+def _moersleutel():
+    C = (365, 180); R = 140
+    d = (R2, -R2); n = (R2, R2)           # d = naar de bek (rechtsboven), n loodrecht
+    def pt(t, v): return (C[0] + t * d[0] + v * n[0], C[1] + t * d[1] + v * n[1])
+    def hoek(t, v): return math.atan2(v, t)
+    def boog(a0, a1, stappen=24):
+        return [pt(R * math.cos(a0 + (a1 - a0) * i / stappen), R * math.sin(a0 + (a1 - a0) * i / stappen)) for i in range(stappen + 1)]
+    w, b = 56, 76                         # halve bekbreedte, halve steelbreedte
+    tb = math.sqrt(R * R - w * w); ts = math.sqrt(R * R - b * b)
+    eind = -395                           # middelpunt van de ronde steelkop
+    pts = []
+    pts += boog(hoek(tb, w), hoek(-ts, b) + 2 * math.pi * 0)            # van bek (+n) om de kop naar de steel
+    # hoek(tb, w) ≈ 0,38 rad; hoek(-ts, b) ≈ 2,6 rad: met de klok mee via +n
+    pts += [pt(eind, b)]
+    pts += [pt(eind - b * math.sin(t), b * math.cos(t)) for t in [i * math.pi / 12 for i in range(1, 12)]]
+    pts += [pt(eind, -b), pt(-ts, -b)]
+    pts += boog(hoek(-ts, -b), hoek(tb, -w))
+    pts += [pt(44, -w), pt(16, -26), pt(16, 26), pt(44, w)]                # bodem van de bek (zeskant)
+    return p(pad_van([px(*q) for q in pts]), True)
+I["gereedschap"] = _moersleutel()
+
+# Nieuw: één gesloten omtrek met de vouwlijn, het hoekje gevuld én omlijnd, zodat alles aansluit
+I["new-document"] = (p("M13.5 3H4.5V21H19.5V9Z").replace('V9Z"', 'V9L13.5 3Z"')
+                     + '<path fill="currentColor" d="M13.5 3V9H19.5Z"/>' + p("M12 11.5V18.5M8.5 15H15.5"))
+
 STIJL = '<style>path,circle,rect{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:round}.v{fill:currentColor;stroke:none}</style>'
 
 # Bewaar elk icoon als los bestand
