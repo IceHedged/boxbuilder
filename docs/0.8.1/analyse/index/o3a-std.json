@@ -1,0 +1,943 @@
+{
+ "id": "o3a-std",
+ "template": "o3a",
+ "kaart": "Clamshell",
+ "opties": "standaard",
+ "maten": "L 210, W 148, T 20",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 25,
+ "stappaginas": 13,
+ "stappen": 12,
+ "beelden": 52,
+ "pdfBytes": 1077095,
+ "msModel": 210,
+ "msPaginas": 259,
+ "msPdf": 942,
+ "titels": [
+  "o3a-std",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Binnenbak bouwen",
+  "3. Binnenbak buiten bekleden",
+  "4. Binnenbak binnen bekleden",
+  "5. Buitenbak bouwen",
+  "6. Buitenbak buiten bekleden",
+  "7. Buitenbak binnen bekleden",
+  "7. Buitenbak binnen bekleden",
+  "8. Kast buiten bekleden",
+  "9. Kast: binnenscharnieren",
+  "10. Binnenbak op K1",
+  "11. Buitenbak op K3",
+  "12. Klaar",
+  "Grijsbord – vel 1 van 4 (A4, 210 × 297) · Rest (bruikbaar) 57,5 × 69,5",
+  "Grijsbord – vel 2 van 4 (A4, 210 × 297) · Rest (bruikbaar) 149 × 46,5",
+  "Grijsbord – vel 3 van 4 (A4, 210 × 297) · Rest (bruikbaar) 210 × 79,5",
+  "Grijsbord – vel 4 van 4 (A4, 210 × 297) · Rest (bruikbaar) 210 × 85",
+  "Sierpapier 1 – P1 Binnenbak buiten – wand3 – kleinste vel 522 × 38 mm",
+  "Sierpapier 1 – P2 Buitenbak buiten – wand3 – kleinste vel 535 × 41 mm",
+  "Binnenpapier – P3 Binnenbak binnen – kruis – kleinste vel 232 × 159 mm",
+  "Binnenpapier – P4 Buitenbak binnen – kruis – kleinste vel 244 × 166 mm",
+  "Linnen – vel 1 van 1 – 1000 × 300 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.31,
+   "schaal": 0.2
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "binnenbak.skelet",
+   "kop": "Binnenbak bouwen",
+   "onderdeel": "Binnenbak",
+   "soort": "plaatsen",
+   "zin": "Leg A1 plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.08,
+   "schaal": 0.25
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "binnenbak.skelet",
+   "kop": "Binnenbak bouwen",
+   "onderdeel": "Binnenbak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B1 en zet B1 tegen A1.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.25
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "binnenbak.skelet",
+   "kop": "Binnenbak bouwen",
+   "onderdeel": "Binnenbak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van C1a en C1b en zet C1a en C1b tegen A1 en B1.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.19,
+   "schaal": 0.25
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "binnenbak.skelet",
+   "kop": "Binnenbak bouwen",
+   "onderdeel": "Binnenbak",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.17,
+   "schaal": 0.25
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "binnenbak.buiten:binnenbak.buiten",
+   "kop": "Binnenbak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.1
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "binnenbak.buiten:binnenbak.buiten",
+   "kop": "Binnenbak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.21,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "binnenbak.buiten:binnenbak.buiten",
+   "kop": "Binnenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.77,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "binnenbak.buiten:binnenbak.buiten",
+   "kop": "Binnenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.36,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "binnenbak.buiten:binnenbak.buiten",
+   "kop": "Binnenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.25,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P3 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 7,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.32,
+   "schaal": 0.125
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+   "pagina": 7,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.2
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P3 glad op de bodem.",
+   "pagina": 7,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.2
+  },
+  {
+   "id": "4d",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P3 aan tegen de wand.",
+   "pagina": 7,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.48,
+   "schaal": 0.2
+  },
+  {
+   "id": "4e",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P3 aan tegen de wand.",
+   "pagina": 7,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.2
+  },
+  {
+   "id": "4f",
+   "stap": 4,
+   "stapId": "binnenbak.binnen:binnenbak.binnen",
+   "kop": "Binnenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P3 aan tegen de wand.",
+   "pagina": 7,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.2
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "buitenbak.skelet",
+   "kop": "Buitenbak bouwen",
+   "onderdeel": "Buitenbak",
+   "soort": "plaatsen",
+   "zin": "Leg A2 plat op de tafel.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.08,
+   "schaal": 0.25
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "buitenbak.skelet",
+   "kop": "Buitenbak bouwen",
+   "onderdeel": "Buitenbak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B2 en zet B2 tegen A2.",
+   "pagina": 8,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.25
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "buitenbak.skelet",
+   "kop": "Buitenbak bouwen",
+   "onderdeel": "Buitenbak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van C2a en C2b en zet C2a en C2b tegen A2 en B2.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.18,
+   "schaal": 0.25
+  },
+  {
+   "id": "5d",
+   "stap": 5,
+   "stapId": "buitenbak.skelet",
+   "kop": "Buitenbak bouwen",
+   "onderdeel": "Buitenbak",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 8,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.16,
+   "schaal": 0.25
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "omdraaien",
+   "zin": "Leg de bak op de achterkant: de open voorkant boven.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.16,
+   "schaal": 0.1
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.1,
+   "schaal": 0.125
+  },
+  {
+   "id": "6c",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+   "pagina": 9,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.25,
+   "schaal": 0.1
+  },
+  {
+   "id": "6d",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.26,
+   "schaal": 0.1
+  },
+  {
+   "id": "6e",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.32,
+   "schaal": 0.1
+  },
+  {
+   "id": "6f",
+   "stap": 6,
+   "stapId": "buitenbak.buiten:buitenbak.buiten",
+   "kop": "Buitenbak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+   "pagina": 9,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.32,
+   "schaal": 0.1
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "7b",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken.",
+   "pagina": 10,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.32,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "7c",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P4 glad op de bodem.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "7d",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P4 aan tegen de wand.",
+   "pagina": 10,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.35,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "7e",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P4 aan tegen de wand.",
+   "pagina": 11,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 93,
+    "h": 161.68
+   },
+   "ms": 0.35,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "7f",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P4 aan tegen de wand.",
+   "pagina": 11,
+   "kader": {
+    "x": 102,
+    "y": 25,
+    "b": 93,
+    "h": 161.68
+   },
+   "ms": 0.36,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "7g",
+   "stap": 7,
+   "stapId": "buitenbak.binnen:buitenbak.binnen",
+   "kop": "Buitenbak binnen bekleden",
+   "soort": "omdraaien",
+   "zin": "Zet de bak weer rechtop.",
+   "pagina": 11,
+   "kader": {
+    "x": 198,
+    "y": 25,
+    "b": 93,
+    "h": 161.68
+   },
+   "ms": 0.17,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "8a",
+   "stap": 8,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.28,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "8b",
+   "stap": 8,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "plaatsen",
+   "zin": "Leg K1, K2 en K3 op het linnen, met een spleet van 3 mm.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.86,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "8c",
+   "stap": 8,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "snijden",
+   "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 3.04,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "8d",
+   "stap": 8,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "vouwen",
+   "zin": "Vouw de lange zijden om en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.98,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "8e",
+   "stap": 8,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "vouwen",
+   "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.28,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "9a",
+   "stap": 9,
+   "stapId": "kast.binnenScharnier",
+   "kop": "Kast: binnenscharnieren",
+   "soort": "lijmen",
+   "zin": "Lijm strook K1–K2–K3 en leg hem over K2 (27 mm) en de spleten van 3 mm; 10 mm op K1 en op K3.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 75.18
+   },
+   "ms": 3.3,
+   "schaal": 0.2
+  },
+  {
+   "id": "9b",
+   "stap": 9,
+   "stapId": "kast.binnenScharnier",
+   "kop": "Kast: binnenscharnieren",
+   "soort": "aandrukken",
+   "zin": "Wrijf strook K1–K2–K3 aan, ook in beide spleten.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 225,
+    "h": 75.18
+   },
+   "ms": 1.45,
+   "schaal": 0.2
+  },
+  {
+   "id": "10a",
+   "stap": 10,
+   "stapId": "samen.binnenbakOpK1",
+   "kop": "Binnenbak op K1",
+   "soort": "lijmen",
+   "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.23,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "10b",
+   "stap": 10,
+   "stapId": "samen.binnenbakOpK1",
+   "kop": "Binnenbak op K1",
+   "soort": "plaatsen",
+   "zin": "Zet de bak op de kast, 6,5 mm van de voorrand en 2 mm van de achterrand.",
+   "pagina": 14,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 3.17,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "10c",
+   "stap": 10,
+   "stapId": "samen.binnenbakOpK1",
+   "kop": "Binnenbak op K1",
+   "soort": "aandrukken",
+   "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+   "pagina": 14,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.13,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "10d",
+   "stap": 10,
+   "stapId": "samen.binnenbakOpK1",
+   "kop": "Binnenbak op K1",
+   "soort": "dichtklappen",
+   "zin": "Klap de kast half dicht: de rug rechtop.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.29,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "10e",
+   "stap": 10,
+   "stapId": "samen.binnenbakOpK1",
+   "kop": "Binnenbak op K1",
+   "soort": "dichtklappen",
+   "zin": "Klap de kast dicht.",
+   "pagina": 14,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.92,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "11a",
+   "stap": 11,
+   "stapId": "samen.buitenbakOpK3",
+   "kop": "Buitenbak op K3",
+   "soort": "lijmen",
+   "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.43,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "11b",
+   "stap": 11,
+   "stapId": "samen.buitenbakOpK3",
+   "kop": "Buitenbak op K3",
+   "soort": "plaatsen",
+   "zin": "Zet de bak op de kast, 2 mm van de voorrand en 3 mm van de achterrand.",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 4.76,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "11c",
+   "stap": 11,
+   "stapId": "samen.buitenbakOpK3",
+   "kop": "Buitenbak op K3",
+   "soort": "aandrukken",
+   "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+   "pagina": 15,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.36,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "11d",
+   "stap": 11,
+   "stapId": "samen.buitenbakOpK3",
+   "kop": "Buitenbak op K3",
+   "soort": "dichtklappen",
+   "zin": "Klap de kast half dicht: de rug rechtop.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.56,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "11e",
+   "stap": 11,
+   "stapId": "samen.buitenbakOpK3",
+   "kop": "Buitenbak op K3",
+   "soort": "dichtklappen",
+   "zin": "Klap de kast dicht.",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.28,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "12a",
+   "stap": 12,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 16,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 2.58,
+   "schaal": 0.25
+  },
+  {
+   "id": "12b",
+   "stap": 12,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 16,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 3.35,
+   "schaal": 0.25
+  }
+ ]
+}

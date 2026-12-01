@@ -1,0 +1,453 @@
+{
+ "id": "o1-pennenbak",
+ "template": "o1",
+ "kaart": "Pennenbak",
+ "opties": "preset pennenbak (1 schot op 78)",
+ "maten": "Li 120, Wi 46, Hi 72",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 16,
+ "stappaginas": 8,
+ "stappen": 7,
+ "beelden": 24,
+ "pdfBytes": 385408,
+ "msModel": 100,
+ "msPaginas": 110,
+ "msPdf": 383,
+ "titels": [
+  "o1-pennenbak",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Bak bouwen",
+  "3. Bak buiten bekleden",
+  "3. Bak buiten bekleden",
+  "4. Bak binnen bekleden",
+  "5. Schotten (bak) buiten bekleden",
+  "6. Schotten in de bak plaatsen",
+  "7. Klaar",
+  "Grijsbord – vel 1 van 2 (A5, 148 × 210) · Rest (bruikbaar) 24 × 210",
+  "Grijsbord – vel 2 van 2 (A5, 148 × 210) · Rest (bruikbaar) 74 × 210",
+  "Sierpapier 1 – P1 Bak buiten – kruis – kleinste vel 306 × 232 mm",
+  "Binnenpapier – P2 Bak binnen – kruis – kleinste vel 238 × 164 mm",
+  "Binnenpapier – P3 Schotten – SK – kleinste vel 62 × 143 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.44,
+   "schaal": 0.5
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Leg A plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.07,
+   "schaal": 0.25
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B1 en B2 en zet B1 en B2 tegen A.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.14,
+   "schaal": 0.25
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.23,
+   "schaal": 0.25
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.18,
+   "schaal": 0.25
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P1 op B, op de merktekens, en wrijf het glad.",
+   "pagina": 6,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.35,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de flap om de hoek en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.38,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "3g",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.41,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P2 glad op de bodem.",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "4d",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de omslag van vel P2 aan tegen de wand.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.61,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "4e",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P2 aan tegen de wand.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.65,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "schotten.bak.buiten:schotten",
+   "kop": "Schotten (bak) buiten bekleden",
+   "onderdeel": "Schotten (bak)",
+   "soort": "lijmen",
+   "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.27,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "schotten.bak.buiten:schotten",
+   "kop": "Schotten (bak) buiten bekleden",
+   "onderdeel": "Schotten (bak)",
+   "soort": "plaatsen",
+   "zin": "Leg SK1 plat op het vel, op de merktekens.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.5
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "schotten.bak.buiten:schotten",
+   "kop": "Schotten (bak) buiten bekleden",
+   "onderdeel": "Schotten (bak)",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.27,
+   "schaal": 0.5
+  },
+  {
+   "id": "5d",
+   "stap": 5,
+   "stapId": "schotten.bak.buiten:schotten",
+   "kop": "Schotten (bak) buiten bekleden",
+   "onderdeel": "Schotten (bak)",
+   "soort": "vouwen",
+   "zin": "Vouw de onderrand om en wrijf aan.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.5
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "samen.schottenPlaatsen.bak",
+   "kop": "Schotten in de bak plaatsen",
+   "soort": "plaatsen",
+   "zin": "Zet de schotten in de bak.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 0.56,
+   "schaal": 0.5
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "samen.schottenPlaatsen.bak",
+   "kop": "Schotten in de bak plaatsen",
+   "soort": "aandrukken",
+   "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+   "pagina": 10,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 0.59,
+   "schaal": 0.5
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "drogen",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 11,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 285,
+    "h": 161.68
+   },
+   "ms": 1.06,
+   "schaal": 0.8
+  }
+ ]
+}

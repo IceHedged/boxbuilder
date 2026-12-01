@@ -1,0 +1,1164 @@
+{
+ "id": "bakkentoren-klein",
+ "template": "bakkentoren",
+ "kaart": "Bakkentoren",
+ "opties": "standaard",
+ "maten": "Ab 60, Db 60, n 2, H 70",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 39,
+ "stappaginas": 14,
+ "stappen": 14,
+ "beelden": 64,
+ "pdfBytes": 764135,
+ "msModel": 335,
+ "msPaginas": 429,
+ "msPdf": 1178,
+ "titels": [
+  "bakkentoren-klein",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Helft A bouwen",
+  "3. Helft B bouwen",
+  "4. Helften: scharnier van linnen",
+  "5. Helft A buiten bekleden",
+  "6. Helft B buiten bekleden",
+  "7. Helft A: sluiting",
+  "8. Helft A binnen bekleden",
+  "9. Helft B binnen bekleden",
+  "10. Bak bouwen",
+  "11. Bak buiten bekleden",
+  "12. Bak binnen bekleden",
+  "13. Bakken verlijmen",
+  "14. Klaar",
+  "Grijsbord – vel 1 van 3 (A5, 148 × 210) · Rest (bruikbaar) 23 × 145",
+  "Grijsbord – vel 2 van 3 (A5, 148 × 210) · Rest (bruikbaar) 22 × 62",
+  "Grijsbord – vel 3 van 3 (A5, 148 × 210) · Rest (bruikbaar) 148 × 178,5",
+  "Sierpapier 1 – P1 Helft A buiten – wanden – kleinste vel 148 × 100 mm",
+  "Sierpapier 1 – P2 Helft A buiten – driehoek.1 – kleinste vel 68 × 68 mm",
+  "Sierpapier 1 – P3 Helft A buiten – driehoek.2 – kleinste vel 68 × 68 mm",
+  "Sierpapier 1 – P4 Helft B buiten – wanden – kleinste vel 148 × 100 mm",
+  "Sierpapier 1 – P5 Helft B buiten – driehoek.1 – kleinste vel 68 × 68 mm",
+  "Sierpapier 1 – P6 Helft B buiten – driehoek.2 – kleinste vel 68 × 68 mm",
+  "Sierpapier 1 – P7 Bak buiten – kruis (1) – kleinste vel 157 × 157 mm",
+  "Sierpapier 1 – P8 Bak buiten – kruis (2) – kleinste vel 157 × 157 mm",
+  "Binnenpapier – P9 Bak binnen – kruis (1) – kleinste vel 89 × 89 mm",
+  "Binnenpapier – P10 Bak binnen – kruis (2) – kleinste vel 89 × 89 mm",
+  "Binnenpapier – P11 Helft A binnen – WL – kleinste vel 59 × 62 mm",
+  "Binnenpapier – P12 Helft A binnen – WK – kleinste vel 57 × 62 mm",
+  "Binnenpapier – P13 Helft A binnen – driehoek.1 – kleinste vel 54 × 54 mm",
+  "Binnenpapier – P14 Helft A binnen – driehoek.2 – kleinste vel 54 × 54 mm",
+  "Binnenpapier – P15 Helft B binnen – WL – kleinste vel 59 × 62 mm",
+  "Binnenpapier – P16 Helft B binnen – WK – kleinste vel 57 × 62 mm",
+  "Binnenpapier – P17 Helft B binnen – driehoek.1 – kleinste vel 54 × 54 mm",
+  "Binnenpapier – P18 Helft B binnen – driehoek.2 – kleinste vel 54 × 54 mm",
+  "Linnen – vel 1 van 1 – 1000 × 50 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.27,
+   "schaal": 0.5
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "helftA.skelet",
+   "kop": "Helft A bouwen",
+   "onderdeel": "Helft A",
+   "soort": "plaatsen",
+   "zin": "Leg DD plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.09,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "helftA.skelet",
+   "kop": "Helft A bouwen",
+   "onderdeel": "Helft A",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van WK en zet WK tegen DD.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.13,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "helftA.skelet",
+   "kop": "Helft A bouwen",
+   "onderdeel": "Helft A",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van WL en zet WL tegen DD en WK.",
+   "pagina": 5,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.21,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "helftA.skelet",
+   "kop": "Helft A bouwen",
+   "onderdeel": "Helft A",
+   "soort": "plaatsen",
+   "zin": "Lijm DD plat op WL en WK.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2e",
+   "stap": 2,
+   "stapId": "helftA.skelet",
+   "kop": "Helft A bouwen",
+   "onderdeel": "Helft A",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.17,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "plaatsen",
+   "zin": "Leg DD plat op de tafel.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.08,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van WK en zet WK tegen DD.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.11,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van WL en zet WL tegen DD en WK.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.22,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "plaatsen",
+   "zin": "Lijm DD plat op WL en WK.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.18,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "plaatsen",
+   "zin": "Zelfde handeling, van achter gezien.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.16,
+   "schaal": 0.3333333333333333,
+   "vanAchter": true
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "helftB.skelet",
+   "kop": "Helft B bouwen",
+   "onderdeel": "Helft B",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.15,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "samen.helftenScharnier",
+   "kop": "Helften: scharnier van linnen",
+   "soort": "lijmen",
+   "zin": "Lijm strook WK–WL en leg hem over de spleet tussen WK en WL.",
+   "pagina": 7,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.93,
+   "schaal": 0.6666666666666666
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "samen.helftenScharnier",
+   "kop": "Helften: scharnier van linnen",
+   "soort": "aandrukken",
+   "zin": "Wrijf strook WK–WL aan, ook in de spleet.",
+   "pagina": 7,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 0.56,
+   "schaal": 0.6666666666666666
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.38,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de helft met WL op het vel, op de merktekens (vel P1).",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1).",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "5d",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.25,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "5e",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de helft met DD op het vel, op de merktekens (vel P2).",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "5f",
+   "stap": 5,
+   "stapId": "helftA.buiten:helftA.buiten",
+   "kop": "Helft A buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P2).",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.67,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.62,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de helft met WL op het vel, op de merktekens (vel P4).",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.39,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6c",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4).",
+   "pagina": 9,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6d",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.25,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6e",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de helft met DD op het vel, op de merktekens (vel P5).",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6f",
+   "stap": 6,
+   "stapId": "helftB.buiten:helftB.buiten",
+   "kop": "Helft B buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
+   "pagina": 9,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.31,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "helftA.sluiting",
+   "kop": "Helft A: sluiting",
+   "soort": "snijden",
+   "zin": "Snijd 4 sneden van 6 mm in WL, 10 mm uit elkaar.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.05,
+   "schaal": 0.4
+  },
+  {
+   "id": "7b",
+   "stap": 7,
+   "stapId": "helftA.sluiting",
+   "kop": "Helft A: sluiting",
+   "soort": "plaatsen",
+   "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.48,
+   "schaal": 0.4
+  },
+  {
+   "id": "7c",
+   "stap": 7,
+   "stapId": "helftA.sluiting",
+   "kop": "Helft A: sluiting",
+   "soort": "lijmen",
+   "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
+   "pagina": 10,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.26,
+   "schaal": 0.4
+  },
+  {
+   "id": "7d",
+   "stap": 7,
+   "stapId": "helftA.sluiting",
+   "kop": "Helft A: sluiting",
+   "soort": "plaatsen",
+   "zin": "Lijm het lipje met de pen op WK; het lipje is 24 mm.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.93,
+   "schaal": 0.4
+  },
+  {
+   "id": "7e",
+   "stap": 7,
+   "stapId": "helftA.sluiting",
+   "kop": "Helft A: sluiting",
+   "soort": "controleren",
+   "zin": "Sluit de doos: de lus gaat over de pen.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.81,
+   "schaal": 0.4
+  },
+  {
+   "id": "8a",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P11 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 11,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.39,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "8b",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P11 op WK, op de merktekens, en wrijf het glad.",
+   "pagina": 11,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.4
+  },
+  {
+   "id": "8c",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P12 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 11,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "8d",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P12 op DD, op de merktekens, en wrijf het glad.",
+   "pagina": 11,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.44,
+   "schaal": 0.4
+  },
+  {
+   "id": "8e",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P13 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 11,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "8f",
+   "stap": 8,
+   "stapId": "helftA.binnen:helftA.binnen",
+   "kop": "Helft A binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P13 op DD, op de merktekens, en wrijf het glad.",
+   "pagina": 11,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.4
+  },
+  {
+   "id": "9a",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P15 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.43,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "9b",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P15 op WK, op de merktekens, en wrijf het glad.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.4
+  },
+  {
+   "id": "9c",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P16 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "9d",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P16 op DD, op de merktekens, en wrijf het glad.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.48,
+   "schaal": 0.4
+  },
+  {
+   "id": "9e",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P17 plat naast de helft, lijmkant boven, en smeer het in.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "9f",
+   "stap": 9,
+   "stapId": "helftB.binnen:helftB.binnen",
+   "kop": "Helft B binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P17 op DD, op de merktekens, en wrijf het glad.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.5,
+   "schaal": 0.4
+  },
+  {
+   "id": "10a",
+   "stap": 10,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Leg A plat op de tafel.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.08,
+   "schaal": 0.4
+  },
+  {
+   "id": "10b",
+   "stap": 10,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B1 en B2 en zet B1 en B2 tegen A.",
+   "pagina": 13,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.15,
+   "schaal": 0.4
+  },
+  {
+   "id": "10c",
+   "stap": 10,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.23,
+   "schaal": 0.4
+  },
+  {
+   "id": "10d",
+   "stap": 10,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 13,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.4
+  },
+  {
+   "id": "11a",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "11b",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+   "pagina": 14,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11c",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 14,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11d",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de flap om de hoek en wrijf aan.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.44,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11e",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 14,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.41,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11f",
+   "stap": 11,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 14,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.48,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "12a",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P9 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.4,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "12b",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P9 losjes voor en laat het in de opening zakken.",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.5
+  },
+  {
+   "id": "12c",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P9 glad op de bodem.",
+   "pagina": 15,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.5
+  },
+  {
+   "id": "12d",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P9 aan tegen de wand.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.6,
+   "schaal": 0.5
+  },
+  {
+   "id": "12e",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P9 aan tegen de wand.",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.54,
+   "schaal": 0.5
+  },
+  {
+   "id": "12f",
+   "stap": 12,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P9 aan tegen de wand.",
+   "pagina": 15,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.54,
+   "schaal": 0.5
+  },
+  {
+   "id": "13a",
+   "stap": 13,
+   "stapId": "samen.bakkenVerlijmen",
+   "kop": "Bakken verlijmen",
+   "soort": "plaatsen",
+   "zin": "Lijm bak 1 in helft A.",
+   "pagina": 16,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.54,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "13b",
+   "stap": 13,
+   "stapId": "samen.bakkenVerlijmen",
+   "kop": "Bakken verlijmen",
+   "soort": "plaatsen",
+   "zin": "Lijm bak 2 in helft B.",
+   "pagina": 16,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.37,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "13c",
+   "stap": 13,
+   "stapId": "samen.bakkenVerlijmen",
+   "kop": "Bakken verlijmen",
+   "soort": "aandrukken",
+   "zin": "Druk alle bakken aan en laat drogen.",
+   "pagina": 16,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.52,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "14a",
+   "stap": 14,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 17,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.61,
+   "schaal": 0.5
+  },
+  {
+   "id": "14b",
+   "stap": 14,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 17,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.62,
+   "schaal": 0.5
+  }
+ ]
+}

@@ -11,3 +11,11 @@ playwright-report/
 docs/0.6.1/svg/
 docs/0.6.1/pdf/svg/
 tests/kladblok/
+
+# Analyse 0.8.1: renders (samen > 50 MB); opnieuw te maken met scripts/analyse-renders.ts en scripts/analyse-png.cjs
+docs/0.8.1/analyse/png/
+docs/0.8.1/analyse/svg/
+docs/0.8.1/analyse/pdf/
+docs/0.8.1/analyse/beeldmodel/
+docs/0.8.1/analyse/contact/
+docs/0.8.1/analyse/app/

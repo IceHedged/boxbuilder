@@ -1,0 +1,1087 @@
+{
+ "id": "d7-sjabloon-linnenBinnen",
+ "template": "d7",
+ "kaart": "D7 middenklep met kopkappen",
+ "opties": "papiersjabloon \"linnenBinnen\"",
+ "maten": "standaard",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 52,
+ "stappaginas": 15,
+ "stappen": 13,
+ "beelden": 59,
+ "pdfBytes": 979213,
+ "msModel": 586,
+ "msPaginas": 1388,
+ "msPdf": 1641,
+ "titels": [
+  "d7-sjabloon-linnenBinnen",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Binnendoos bouwen",
+  "3. Binnendoos buiten bekleden – Doos buiten",
+  "4. Binnendoos buiten bekleden – Vaste bovenplaten",
+  "5. Binnendoos buiten bekleden – Middenklep buiten",
+  "6. Binnendoos: binnenlinnen",
+  "7. Binnendoos binnen bekleden – Doos binnen",
+  "8. Binnendoos binnen bekleden – Middenklep binnen",
+  "9. Kap bouwen",
+  "10. Kap buiten bekleden",
+  "10. Kap buiten bekleden",
+  "11. Kap binnen bekleden",
+  "11. Kap binnen bekleden",
+  "12. Kappen over de doos schuiven",
+  "13. Klaar",
+  "Grijsbord – vel 1 van 7 (A5, 148 × 210) · Rest (bruikbaar) 148 × 36",
+  "Grijsbord – vel 2 van 7 (A5, 148 × 210) · Rest (bruikbaar) 148 × 38",
+  "Grijsbord – vel 3 van 7 (A5, 148 × 210) · Rest (bruikbaar) 148 × 46,5",
+  "Grijsbord – vel 4 van 7 (A5, 148 × 210) · Rest (bruikbaar) 148 × 43,5",
+  "Grijsbord – vel 5 van 7 (A5, 148 × 210) · Rest (bruikbaar) 148 × 102,5",
+  "Grijsbord – vel 6 van 7 (A4, 210 × 297) · Rest (bruikbaar) 48 × 224",
+  "Grijsbord – vel 7 van 7 (A4, 210 × 297) · Rest (bruikbaar) 38,5 × 229",
+  "Sierpapier 1 – P1 Doos buiten – kruis – kleinste vel 362 × 252 mm",
+  "Sierpapier 1 – P2 Vaste bovenplaten – bovenplaat.1 – kleinste vel 88 × 144 mm",
+  "Sierpapier 1 – P3 Vaste bovenplaten – bovenplaat.2 – kleinste vel 88 × 144 mm",
+  "Sierpapier 1 – P4 Middenklep buiten – middenklep – kleinste vel 138 × 144 mm",
+  "Sierpapier 1 – P5 Kappen buiten – kap.1 – kleinste vel 140 × 150 mm",
+  "Sierpapier 1 – P6 Kappen buiten – kap.2 – kleinste vel 140 × 150 mm",
+  "Sierpapier 1 – P7 Kappen buiten – kapOnder.1 – kleinste vel 145 × 145 mm",
+  "Sierpapier 1 – P8 Kappen buiten – kapOnder.2 – kleinste vel 145 × 145 mm",
+  "Sierpapier 1 – P9 Kappen buiten – kapZij.1 – kleinste vel 145 × 85 mm",
+  "Sierpapier 1 – P10 Kappen buiten – kapZij.2 – kleinste vel 145 × 85 mm",
+  "Sierpapier 1 – P11 Kappen buiten – kapZij.3 – kleinste vel 145 × 85 mm",
+  "Sierpapier 1 – P12 Kappen buiten – kapZij.4 – kleinste vel 145 × 85 mm",
+  "Sierpapier 1 – P13 Kappen buiten – kapKop.1 – kleinste vel 150 × 90 mm",
+  "Sierpapier 1 – P14 Kappen buiten – kapKop.2 – kleinste vel 150 × 90 mm",
+  "Binnenpapier – P15 Doos binnen – kruis – kleinste vel 294 × 184 mm",
+  "Binnenpapier – P16 Middenklep binnen – middenklep – kleinste vel 104 × 110 mm",
+  "Binnenpapier – P17 Kappen binnen – kap.1 – kleinste vel 109 × 112 mm",
+  "Binnenpapier – P18 Kappen binnen – kap.2 – kleinste vel 109 × 112 mm",
+  "Binnenpapier – P19 Kappen binnen – kapOnder.1 – kleinste vel 109 × 112 mm",
+  "Binnenpapier – P20 Kappen binnen – kapOnder.2 – kleinste vel 109 × 112 mm",
+  "Binnenpapier – P21 Kappen binnen – kapZij.1 – kleinste vel 109 × 52 mm",
+  "Binnenpapier – P22 Kappen binnen – kapZij.2 – kleinste vel 109 × 52 mm",
+  "Binnenpapier – P23 Kappen binnen – kapZij.3 – kleinste vel 109 × 52 mm",
+  "Binnenpapier – P24 Kappen binnen – kapZij.4 – kleinste vel 109 × 52 mm",
+  "Binnenpapier – P25 Kappen binnen – kapKop.1 – kleinste vel 112 × 52 mm",
+  "Binnenpapier – P26 Kappen binnen – kapKop.2 – kleinste vel 112 × 52 mm",
+  "Linnen – vel 1 van 1 – 1000 × 50 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.48,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "plaatsen",
+   "zin": "Leg A plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.15,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B1 en B2 en zet B1 en B2 tegen A.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "pagina": 5,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.24,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "plaatsen",
+   "zin": "Lijm BP1 en BP2 plat op B1, B2, C1 en C2.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2e",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "plaatsen",
+   "zin": "Lijm MK plat op B1 en B2.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2f",
+   "stap": 2,
+   "stapId": "binnendoos.skelet",
+   "kop": "Binnendoos bouwen",
+   "onderdeel": "Binnendoos",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.29,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "plaatsen",
+   "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.5,
+   "schaal": 0.125
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.64,
+   "schaal": 0.125
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de flap om de hoek en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.64,
+   "schaal": 0.125
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.63,
+   "schaal": 0.125
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "binnendoos.buiten:doos.buiten",
+   "kop": "Binnendoos buiten bekleden – Doos buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.55,
+   "schaal": 0.125
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "binnendoos.buiten:bovenplaat",
+   "kop": "Binnendoos buiten bekleden – Vaste bovenplaten",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+   "pagina": 7,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.44,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "binnendoos.buiten:bovenplaat",
+   "kop": "Binnendoos buiten bekleden – Vaste bovenplaten",
+   "soort": "plaatsen",
+   "zin": "Zet de bak met BP op het vel, op de merktekens.",
+   "pagina": 7,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.69,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "binnendoos.buiten:bovenplaat",
+   "kop": "Binnendoos buiten bekleden – Vaste bovenplaten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.51,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "binnendoos.buiten:middenklep.buiten",
+   "kop": "Binnendoos buiten bekleden – Middenklep buiten",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.2
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "binnendoos.buiten:middenklep.buiten",
+   "kop": "Binnendoos buiten bekleden – Middenklep buiten",
+   "soort": "plaatsen",
+   "zin": "Zet de bak met MK op het vel, op de merktekens.",
+   "pagina": 8,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.25
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "binnendoos.buiten:middenklep.buiten",
+   "kop": "Binnendoos buiten bekleden – Middenklep buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.58,
+   "schaal": 0.25
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "binnendoos.binnenlinnen:scharnier",
+   "kop": "Binnendoos: binnenlinnen",
+   "soort": "lijmen",
+   "zin": "Lijm strook P27 binnen: 10 mm op B1, 10 mm op MK.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.67,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "binnendoos.binnenlinnen:scharnier",
+   "kop": "Binnendoos: binnenlinnen",
+   "soort": "aandrukken",
+   "zin": "Wrijf de binnenstrook P27 aan, ook in de vouw.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 0.54,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P15 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.71,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "7b",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P15 losjes voor en laat het in de opening zakken.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.84,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "7c",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P15 glad op de bodem.",
+   "pagina": 10,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.83,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "7d",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P15 aan tegen de wand.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.91,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "7e",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P15 aan tegen de wand.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.84,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "7f",
+   "stap": 7,
+   "stapId": "binnendoos.binnen:doos.binnen",
+   "kop": "Binnendoos binnen bekleden – Doos binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P15 aan tegen de wand.",
+   "pagina": 10,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.89,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "8a",
+   "stap": 8,
+   "stapId": "binnendoos.binnen:middenklep.binnen",
+   "kop": "Binnendoos binnen bekleden – Middenklep binnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P16 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 11,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 0.79,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "8b",
+   "stap": 8,
+   "stapId": "binnendoos.binnen:middenklep.binnen",
+   "kop": "Binnendoos binnen bekleden – Middenklep binnen",
+   "soort": "plaatsen",
+   "zin": "Leg vel P16 op MK, op de merktekens, en wrijf het glad.",
+   "pagina": 11,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.07,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "9a",
+   "stap": 9,
+   "stapId": "kap.skelet",
+   "kop": "Kap bouwen",
+   "onderdeel": "Kap",
+   "soort": "plaatsen",
+   "zin": "Leg KB1 plat op de tafel.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.09,
+   "schaal": 0.25
+  },
+  {
+   "id": "9b",
+   "stap": 9,
+   "stapId": "kap.skelet",
+   "kop": "Kap bouwen",
+   "onderdeel": "Kap",
+   "soort": "plaatsen",
+   "zin": "Lijm de onderrand van KA1 en zet KA1 op KB1.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.13,
+   "schaal": 0.25
+  },
+  {
+   "id": "9c",
+   "stap": 9,
+   "stapId": "kap.skelet",
+   "kop": "Kap bouwen",
+   "onderdeel": "Kap",
+   "soort": "plaatsen",
+   "zin": "Lijm de onderrand van KC1a en KC1b en zet KC1a en KC1b op KB1 en KA1.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.22,
+   "schaal": 0.25
+  },
+  {
+   "id": "9d",
+   "stap": 9,
+   "stapId": "kap.skelet",
+   "kop": "Kap bouwen",
+   "onderdeel": "Kap",
+   "soort": "plaatsen",
+   "zin": "Lijm KU1 plat op KA1, KC1a en KC1b.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.25
+  },
+  {
+   "id": "9e",
+   "stap": 9,
+   "stapId": "kap.skelet",
+   "kop": "Kap bouwen",
+   "onderdeel": "Kap",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.25
+  },
+  {
+   "id": "10a",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.91,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "10b",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de kap met KC op het vel, op de merktekens (vel P5).",
+   "pagina": 13,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.22,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10c",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
+   "pagina": 13,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 10.91,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10d",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.51,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "10e",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de kap met KB op het vel, op de merktekens (vel P7).",
+   "pagina": 13,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 4.17,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10f",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P7).",
+   "pagina": 13,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 5,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10g",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
+   "pagina": 14,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.2
+  },
+  {
+   "id": "10h",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de kap met KC op het vel, op de merktekens (vel P9).",
+   "pagina": 14,
+   "kader": {
+    "x": 102,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 3.34,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10i",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P9).",
+   "pagina": 14,
+   "kader": {
+    "x": 198,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 3.82,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10j",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P13 plat, lijmkant boven, en smeer het in.",
+   "pagina": 14,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10k",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de kap met KA op het vel, op de merktekens (vel P13).",
+   "pagina": 14,
+   "kader": {
+    "x": 102,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10l",
+   "stap": 10,
+   "stapId": "kap.buiten:kap.buiten",
+   "kop": "Kap buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan (vel P13).",
+   "pagina": 14,
+   "kader": {
+    "x": 198,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.64,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11a",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P17 plat naast de kap, lijmkant boven, en smeer het in.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.48,
+   "schaal": 0.25
+  },
+  {
+   "id": "11b",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P17 op KB, op de merktekens, en wrijf het glad.",
+   "pagina": 15,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.5,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "11c",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P19 plat naast de kap, lijmkant boven, en smeer het in.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.25
+  },
+  {
+   "id": "11d",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P19 op KB, op de merktekens, en wrijf het glad.",
+   "pagina": 15,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.43,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "11e",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P21 plat naast de kap, lijmkant boven, en smeer het in.",
+   "pagina": 16,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.36,
+   "schaal": 0.25
+  },
+  {
+   "id": "11f",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P21 op KC, op de merktekens, en wrijf het glad.",
+   "pagina": 16,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.38,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "11g",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P25 plat naast de kap, lijmkant boven, en smeer het in.",
+   "pagina": 16,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.39,
+   "schaal": 0.25
+  },
+  {
+   "id": "11h",
+   "stap": 11,
+   "stapId": "kap.binnen:kap.binnen",
+   "kop": "Kap binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P25 op KC, op de merktekens, en wrijf het glad.",
+   "pagina": 16,
+   "kader": {
+    "x": 150,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.61,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "12a",
+   "stap": 12,
+   "stapId": "samen.kappenSchuiven",
+   "kop": "Kappen over de doos schuiven",
+   "soort": "schuiven",
+   "zin": "Zet de kap voor vak 1.",
+   "pagina": 17,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.41,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "12b",
+   "stap": 12,
+   "stapId": "samen.kappenSchuiven",
+   "kop": "Kappen over de doos schuiven",
+   "soort": "schuiven",
+   "zin": "Zet de kap voor vak 2.",
+   "pagina": 17,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.37,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "12c",
+   "stap": 12,
+   "stapId": "samen.kappenSchuiven",
+   "kop": "Kappen over de doos schuiven",
+   "soort": "schuiven",
+   "zin": "Schuif ze helemaal in: de kap in vak 1 en 2.",
+   "pagina": 17,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.6,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "13a",
+   "stap": 13,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 18,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.89,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "13b",
+   "stap": 13,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 18,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.84,
+   "schaal": 0.2857142857142857
+  }
+ ]
+}

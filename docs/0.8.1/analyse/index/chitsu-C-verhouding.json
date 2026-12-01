@@ -1,0 +1,519 @@
+{
+ "id": "chitsu-C-verhouding",
+ "template": "chitsu",
+ "kaart": "Chitsu C",
+ "opties": "verhouding kopkleppen 0,3",
+ "maten": "verhouding 0,3",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 16,
+ "stappaginas": 7,
+ "stappen": 6,
+ "beelden": 28,
+ "pdfBytes": 1845311,
+ "msModel": 382,
+ "msPaginas": 623,
+ "msPdf": 1906,
+ "titels": [
+  "chitsu-C-verhouding",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Kast buiten bekleden",
+  "3. Kast: binnenlinnen",
+  "3. Kast: binnenlinnen",
+  "4. Kast: sluiting",
+  "5. Kast binnen bekleden",
+  "6. Klaar",
+  "Grijsbord – vel 1 van 4 (A5, 148 × 210) · Rest (bruikbaar) 148 × 62,5",
+  "Grijsbord – vel 2 van 4 (A4, 210 × 297) · Rest (bruikbaar) 62 × 81",
+  "Grijsbord – vel 3 van 4 (A4, 210 × 297) · Rest (bruikbaar) 210 × 81",
+  "Grijsbord – vel 4 van 4 (A4, 210 × 297) · Rest (bruikbaar) 210 × 81",
+  "Binnenpapier – P1 Kast binnen – vel – kleinste vel 522 × 487 mm",
+  "Linnen – vel 1 van 1 – 1000 × 550 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.38,
+   "schaal": 0.25
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.52,
+   "schaal": 0.05
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "plaatsen",
+   "zin": "Leg P2, S1, S2, P1, P3, E1, E2, F1 en F2 op het linnen, met een spleet van 3 mm.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.73,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "snijden",
+   "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+   "pagina": 5,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 9.79,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "vouwen",
+   "zin": "Vouw de lange zijden om en wrijf aan.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.82,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "2e",
+   "stap": 2,
+   "stapId": "kast.buiten:kast.buiten",
+   "kop": "Kast buiten bekleden",
+   "onderdeel": "Kast",
+   "soort": "vouwen",
+   "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.73,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P3 plat naast de kast, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.88,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.03,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P3 glad op de bodem.",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.89,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat naast de kast, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 2.02,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken.",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.84,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P4 glad op de bodem.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 1.84,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3g",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat naast de kast, lijmkant boven, en smeer het in.",
+   "pagina": 7,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 2.02,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "3h",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 3.04,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "3i",
+   "stap": 3,
+   "stapId": "kast.binnenlinnen:binnenlinnen",
+   "kop": "Kast: binnenlinnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P5 glad op de bodem.",
+   "pagina": 7,
+   "kader": {
+    "x": 150,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 2.73,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "snijden",
+   "zin": "Snijd 4 sneden van 6 mm in S1, 10 mm uit elkaar.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 8.31,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "plaatsen",
+   "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 11.31,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "lijmen",
+   "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 7.85,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4d",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "plaatsen",
+   "zin": "Lijm het lipje met de pen op P3; het lipje is 25 mm.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 9.58,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4e",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "controleren",
+   "zin": "Sluit de doos: de lus gaat over de pen.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 8.99,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "4f",
+   "stap": 4,
+   "stapId": "kast.sluiting",
+   "kop": "Kast: sluiting",
+   "soort": "controleren",
+   "zin": "Zelfde handeling, van achter gezien.",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 8.04,
+   "schaal": 0.06666666666666667,
+   "vanAchter": true
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "kast.binnen:kast.binnen",
+   "kop": "Kast binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat naast de kast, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 5.3,
+   "schaal": 0.05
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "kast.binnen:kast.binnen",
+   "kop": "Kast binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P1 op de platen, 2 mm van de buitenrand.",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 10.34,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "kast.binnen:kast.binnen",
+   "kop": "Kast binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P1 glad op de platen.",
+   "pagina": 9,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 5.69,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "5d",
+   "stap": 5,
+   "stapId": "kast.binnen:kast.binnen",
+   "kop": "Kast binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk het papier met het vouwbeen in elke spleet.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 5.31,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "5e",
+   "stap": 5,
+   "stapId": "kast.binnen:kast.binnen",
+   "kop": "Kast binnen bekleden",
+   "soort": "controleren",
+   "zin": "Vouw P3 90° omhoog: het scharnier draait licht.",
+   "pagina": 9,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 4.89,
+   "schaal": 0.06666666666666667
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 10,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 7.15,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 10,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 5.5,
+   "schaal": 0.14285714285714285
+  }
+ ]
+}

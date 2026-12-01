@@ -1,0 +1,1129 @@
+{
+ "id": "o5-per-lade",
+ "template": "o5",
+ "kaart": "Ladekast",
+ "opties": "papier per lade",
+ "maten": "standaard",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 42,
+ "stappaginas": 17,
+ "stappen": 16,
+ "beelden": 62,
+ "pdfBytes": 1293767,
+ "msModel": 346,
+ "msPaginas": 394,
+ "msPdf": 2764,
+ "titels": [
+  "o5-per-lade",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Romp bouwen",
+  "3. Romp buiten bekleden",
+  "3. Romp buiten bekleden",
+  "4. Romp binnen bekleden",
+  "5. Legplank buiten bekleden",
+  "6. Legplanken plaatsen",
+  "7. Lade bouwen",
+  "8. Lade buiten bekleden – vlak.lade1.buiten",
+  "9. Lade buiten bekleden – vlak.lade2.buiten",
+  "10. Lade buiten bekleden – vlak.lade3.buiten",
+  "11. Lade: lusje",
+  "12. Lade binnen bekleden – vlak.lade1.binnen",
+  "13. Lade binnen bekleden – vlak.lade2.binnen",
+  "14. Lade binnen bekleden – vlak.lade3.binnen",
+  "15. Lade passen",
+  "16. Klaar",
+  "Grijsbord – vel 1 van 12 (A5, 148 × 210) · Rest (bruikbaar) 14 × 164",
+  "Grijsbord – vel 2 van 12 (A5, 148 × 210) · Rest (bruikbaar) 23 × 160",
+  "Grijsbord – vel 3 van 12 (A5, 148 × 210) · Rest (bruikbaar) 23 × 160",
+  "Grijsbord – vel 4 van 12 (A5, 148 × 210) · Rest (bruikbaar) 23 × 160",
+  "Grijsbord – vel 5 van 12 (A5, 148 × 210) · Rest (bruikbaar) 23 × 160",
+  "Grijsbord – vel 6 van 12 (A5, 148 × 210) · Rest (bruikbaar) 29 × 210",
+  "Grijsbord – vel 7 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 56",
+  "Grijsbord – vel 8 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 56",
+  "Grijsbord – vel 9 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 85",
+  "Grijsbord – vel 10 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 85",
+  "Grijsbord – vel 11 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 52",
+  "Grijsbord – vel 12 van 12 (A5, 148 × 210) · Rest (bruikbaar) 148 × 52",
+  "Sierpapier 1 – P1 Romp buiten – kruis – kleinste vel 452 × 422 mm",
+  "Sierpapier 1 – P2 Lade buiten 1 – kruis – kleinste vel 272 × 237 mm",
+  "Sierpapier 1 – P3 Lade buiten 2 – kruis – kleinste vel 272 × 237 mm",
+  "Sierpapier 1 – P4 Lade buiten 3 – kruis – kleinste vel 272 × 237 mm",
+  "Binnenpapier – P5 Romp binnen – kruis – kleinste vel 384 × 354 mm",
+  "Binnenpapier – P6 Legplanken – legplank.1 – kleinste vel 158 × 252 mm",
+  "Binnenpapier – P7 Legplanken – legplank.2 – kleinste vel 158 × 252 mm",
+  "Binnenpapier – P8 Lade binnen 1 – kruis – kleinste vel 204 × 169 mm",
+  "Binnenpapier – P9 Lade binnen 2 – kruis – kleinste vel 204 × 169 mm",
+  "Binnenpapier – P10 Lade binnen 3 – kruis – kleinste vel 204 × 169 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.24,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "romp.skelet",
+   "kop": "Romp bouwen",
+   "onderdeel": "Romp",
+   "soort": "plaatsen",
+   "zin": "Leg P1 plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.1,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "romp.skelet",
+   "kop": "Romp bouwen",
+   "onderdeel": "Romp",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van R en zet R tegen P1.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.12,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "romp.skelet",
+   "kop": "Romp bouwen",
+   "onderdeel": "Romp",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van Z1 en Z2 en zet Z1 en Z2 tegen P1 en R.",
+   "pagina": 5,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.22,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "romp.skelet",
+   "kop": "Romp bouwen",
+   "onderdeel": "Romp",
+   "soort": "plaatsen",
+   "zin": "Lijm P4 plat op Z2, Z1 en R.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.28,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "2e",
+   "stap": 2,
+   "stapId": "romp.skelet",
+   "kop": "Romp bouwen",
+   "onderdeel": "Romp",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "omdraaien",
+   "zin": "Leg de romp op de achterkant: de open voorkant boven.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.21,
+   "schaal": 0.125
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.49,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de romp met de achterkant op het vel, op de merktekens.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.48,
+   "schaal": 0.125
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de lange wand omhoog tegen de romp en wrijf aan.",
+   "pagina": 6,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.125
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de flap om de hoek en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.52,
+   "schaal": 0.125
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de korte wand omhoog tegen de romp en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.125
+  },
+  {
+   "id": "3g",
+   "stap": 3,
+   "stapId": "romp.buiten:romp.buiten",
+   "kop": "Romp buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.58,
+   "schaal": 0.125
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat naast de romp, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.42,
+   "schaal": 0.08333333333333333
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.05,
+   "schaal": 0.2
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P5 glad op de bodem.",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.77,
+   "schaal": 0.2
+  },
+  {
+   "id": "4d",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P5 aan tegen de wand.",
+   "pagina": 8,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 1.1,
+   "schaal": 0.2
+  },
+  {
+   "id": "4e",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P5 aan tegen de wand.",
+   "pagina": 8,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.95,
+   "schaal": 0.2
+  },
+  {
+   "id": "4f",
+   "stap": 4,
+   "stapId": "romp.binnen:romp.binnen",
+   "kop": "Romp binnen bekleden",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
+   "pagina": 8,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.85,
+   "schaal": 0.2
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "legplank.buiten:legplank",
+   "kop": "Legplank buiten bekleden",
+   "onderdeel": "Legplank",
+   "soort": "lijmen",
+   "zin": "Leg vel P6 plat naast de legplank, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.39,
+   "schaal": 0.2
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "legplank.buiten:legplank",
+   "kop": "Legplank buiten bekleden",
+   "onderdeel": "Legplank",
+   "soort": "plaatsen",
+   "zin": "Leg vel P6 op P, op de merktekens, en wrijf het glad.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "legplank.buiten:legplank",
+   "kop": "Legplank buiten bekleden",
+   "onderdeel": "Legplank",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.38,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "samen.legplankenPlaatsen",
+   "kop": "Legplanken plaatsen",
+   "soort": "plaatsen",
+   "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 161.68
+   },
+   "ms": 10.91,
+   "schaal": 0.25
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "samen.legplankenPlaatsen",
+   "kop": "Legplanken plaatsen",
+   "soort": "aandrukken",
+   "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 161.68
+   },
+   "ms": 0.7,
+   "schaal": 0.25
+  },
+  {
+   "id": "6c",
+   "stap": 6,
+   "stapId": "samen.legplankenPlaatsen",
+   "kop": "Legplanken plaatsen",
+   "soort": "omdraaien",
+   "zin": "Zet de romp weer rechtop.",
+   "pagina": 10,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 161.68
+   },
+   "ms": 0.7,
+   "schaal": 0.25
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "lade.skelet",
+   "kop": "Lade bouwen",
+   "onderdeel": "Lade",
+   "soort": "plaatsen",
+   "zin": "Leg LB1 plat op de tafel.",
+   "pagina": 11,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.09,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "7b",
+   "stap": 7,
+   "stapId": "lade.skelet",
+   "kop": "Lade bouwen",
+   "onderdeel": "Lade",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van LV1a en LV1b en zet LV1a en LV1b tegen LB1.",
+   "pagina": 11,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.17,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "7c",
+   "stap": 7,
+   "stapId": "lade.skelet",
+   "kop": "Lade bouwen",
+   "onderdeel": "Lade",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van LZ1a en LZ1b en zet LZ1a en LZ1b tegen LB1, LV1b en LV1a.",
+   "pagina": 11,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.26,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "7d",
+   "stap": 7,
+   "stapId": "lade.skelet",
+   "kop": "Lade bouwen",
+   "onderdeel": "Lade",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 11,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.2,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "8a",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.55,
+   "schaal": 0.1111111111111111
+  },
+  {
+   "id": "8b",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "plaatsen",
+   "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "8c",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "8d",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de flap om de hoek en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.54,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "8e",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de korte wand omhoog tegen de lade en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "8f",
+   "stap": 8,
+   "stapId": "lade.buiten:lade1.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade1.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.58,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "9a",
+   "stap": 9,
+   "stapId": "lade.buiten:lade2.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade2.buiten",
+   "soort": "lijmen",
+   "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.65,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "9b",
+   "stap": 9,
+   "stapId": "lade.buiten:lade2.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade2.buiten",
+   "soort": "plaatsen",
+   "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+   "pagina": 13,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.55,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "9c",
+   "stap": 9,
+   "stapId": "lade.buiten:lade2.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade2.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.6,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10a",
+   "stap": 10,
+   "stapId": "lade.buiten:lade3.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade3.buiten",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.65,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "10b",
+   "stap": 10,
+   "stapId": "lade.buiten:lade3.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade3.buiten",
+   "soort": "plaatsen",
+   "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+   "pagina": 14,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.32,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "10c",
+   "stap": 10,
+   "stapId": "lade.buiten:lade3.buiten",
+   "kop": "Lade buiten bekleden – vlak.lade3.buiten",
+   "soort": "vouwen",
+   "zin": "Vouw de omslag naar binnen en wrijf aan.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.6,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "11a",
+   "stap": 11,
+   "stapId": "lade.lusje",
+   "kop": "Lade: lusje",
+   "soort": "snijden",
+   "zin": "Snijd een snede van 6 mm in LV, 79 mm van de rand.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.27,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "11b",
+   "stap": 11,
+   "stapId": "lade.lusje",
+   "kop": "Lade: lusje",
+   "soort": "plaatsen",
+   "zin": "Steek het lusje door de snede.",
+   "pagina": 15,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.74,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "11c",
+   "stap": 11,
+   "stapId": "lade.lusje",
+   "kop": "Lade: lusje",
+   "soort": "lijmen",
+   "zin": "Lijm de uiteinden van het lusje aan de binnenkant vast en druk aan.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.76,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "12a",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P8 plat naast de lade, lijmkant boven, en smeer het in.",
+   "pagina": 16,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.14285714285714285
+  },
+  {
+   "id": "12b",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P8 losjes voor en laat het in de opening zakken.",
+   "pagina": 16,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.64,
+   "schaal": 0.25
+  },
+  {
+   "id": "12c",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P8 glad op de bodem.",
+   "pagina": 16,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.63,
+   "schaal": 0.25
+  },
+  {
+   "id": "12d",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de lange wand van vel P8 aan tegen de wand.",
+   "pagina": 16,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.67,
+   "schaal": 0.25
+  },
+  {
+   "id": "12e",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de flap van vel P8 aan tegen de wand.",
+   "pagina": 16,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.67,
+   "schaal": 0.25
+  },
+  {
+   "id": "12f",
+   "stap": 12,
+   "stapId": "lade.binnen:lade1.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade1.binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de korte wand van vel P8 aan tegen de wand.",
+   "pagina": 16,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.78,
+   "schaal": 0.25
+  },
+  {
+   "id": "13a",
+   "stap": 13,
+   "stapId": "lade.binnen:lade2.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade2.binnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P9 plat naast de lade, lijmkant boven, en smeer het in.",
+   "pagina": 17,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.67,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "13b",
+   "stap": 13,
+   "stapId": "lade.binnen:lade2.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade2.binnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P9 losjes voor en laat het in de opening zakken.",
+   "pagina": 17,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.1,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "13c",
+   "stap": 13,
+   "stapId": "lade.binnen:lade2.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade2.binnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P9 glad op de bodem.",
+   "pagina": 17,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.01,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "13d",
+   "stap": 13,
+   "stapId": "lade.binnen:lade2.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade2.binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de omslag van vel P9 aan tegen de wand.",
+   "pagina": 17,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "14a",
+   "stap": 14,
+   "stapId": "lade.binnen:lade3.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade3.binnen",
+   "soort": "lijmen",
+   "zin": "Leg vel P10 plat naast de lade, lijmkant boven, en smeer het in.",
+   "pagina": 18,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.65,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "14b",
+   "stap": 14,
+   "stapId": "lade.binnen:lade3.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade3.binnen",
+   "soort": "plaatsen",
+   "zin": "Vouw vel P10 losjes voor en laat het in de opening zakken.",
+   "pagina": 18,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1.12,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "14c",
+   "stap": 14,
+   "stapId": "lade.binnen:lade3.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade3.binnen",
+   "soort": "aandrukken",
+   "zin": "Strijk vel P10 glad op de bodem.",
+   "pagina": 18,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 1,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "14d",
+   "stap": 14,
+   "stapId": "lade.binnen:lade3.binnen",
+   "kop": "Lade binnen bekleden – vlak.lade3.binnen",
+   "soort": "aandrukken",
+   "zin": "Druk de omslag van vel P10 aan tegen de wand.",
+   "pagina": 18,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.94,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "15a",
+   "stap": 15,
+   "stapId": "samen.ladePassen",
+   "kop": "Lade passen",
+   "soort": "schuiven",
+   "zin": "Zet de lade voor vak 1, 2 en 3.",
+   "pagina": 19,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 2.62,
+   "schaal": 0.25
+  },
+  {
+   "id": "15b",
+   "stap": 15,
+   "stapId": "samen.ladePassen",
+   "kop": "Lade passen",
+   "soort": "schuiven",
+   "zin": "Schuif ze helemaal in: de lade in vak 1, 2 en 3.",
+   "pagina": 19,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.71,
+   "schaal": 0.25
+  },
+  {
+   "id": "16a",
+   "stap": 16,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 20,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 2.96,
+   "schaal": 0.4
+  },
+  {
+   "id": "16b",
+   "stap": 16,
+   "stapId": "klaar",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 20,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 3.05,
+   "schaal": 0.4
+  }
+ ]
+}

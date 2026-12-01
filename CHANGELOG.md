@@ -1,5 +1,16 @@
 # Wijzigingen
 
+## Analyse 0.8.1 – 1 december 2026
+
+Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).
+
+- **Matrix** ([matrix.md](docs/0.8.1/analyse/matrix.md), `scripts/analyse-matrix.ts`): 126 gevallen. Per template: de standaardkaart, elke optie die de constructie verandert (schakelaars, keuzes, vakindeling, papiersjabloon, bekleedmethode, sluiting, per bak, per lade, vrije modus), één klein en één groot geval, de fixtures van 0.8 en 0.6 en de exports uit `boxbuilder.dev\`.
+- **Renders** (`scripts/analyse-renders.ts`, `tests/analyse-081-renders.zwaar.test.ts` met `ANALYSE081=renders`): per geval de PDF, het beeldmodel per beeld (JSON), elk beeld als SVG en een index. Het script roept dezelfde functies aan als de app (`berekenTemplate` → `maakHandleidingVan` → `maakPdf`). Een beeld is een uitsnede van de pagina die de app maakt; het script tekent zelf niets.
+- **PNG en contactbladen** (`scripts/analyse-png.cjs`): elk beeld als PNG van 1600 px breed, één contactblad per geval. Met Playwright en de Edge van Windows (de Chromium van Playwright is op deze machine niet gedownload). Geen nieuwe bibliotheek.
+- **Cijfers** (`scripts/analyse-cijfers.cjs` → [cijfers.md](docs/0.8.1/analyse/cijfers.md)): pagina's, stappen, beelden en rekentijd per geval; het aantal beelden dat niet gelijk is aan een beeld van een eerder geval.
+- **Gelijkheid met de app** (`tests/ui/analyse-081-export.spec.ts` met `ANALYSE081=1`, `scripts/analyse-vergelijk.cjs`): vier PDF's via de knoppen van de gebouwde app (o2, d7, kraagdoos, bakkentoren) zijn gelijk aan de PDF's van het script: aantal pagina's, tekens per pagina, aantal paden per pagina ([vergelijking](docs/0.8.1/analyse/vergelijking/)).
+- **Niet in git** (samen > 50 MB, zie `.gitignore`): `docs/0.8.1/analyse/png/`, `svg/`, `pdf/`, `beeldmodel/`, `contact/`. Opnieuw maken: `ZWAAR=1 ANALYSE081=renders npx vitest run tests/analyse-081-renders.zwaar.test.ts` (in groepen met `GEVAL=…`: één run met alle gevallen stopt door geheugen), daarna `node scripts/analyse-png.cjs` en `node scripts/analyse-cijfers.cjs`.
+
 ## 0.8.0 – 1 december 2026
 
 Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%20%C3%A9%C3%A9n%20handeling%20per%20beeld.md): elke tekening toont één handeling. Uitgevoerd: W0 t/m W11 (STOP 1 en STOP 2 met het oordeel van de gebruiker; de controlelijst in docs/0.8/controle.md is voor alle kaarten groen). De atelierproef (W11: de scharnierdoos bouwen met alleen de PDF) doet de gebruiker met deze release; elke twijfel bij een beeld wordt een issue. Versie 0.8.0 in package.json, tauri.conf.json en Cargo.toml (test B15 in `tests/start/s0-bound.test.ts` aangepast). Vanaf W9 is het beeldmodel de enige weg voor de stappagina's; de oude stappagina's (0.7.1) zijn weg. Bevat ook plan 0.7.3 (binnenkant van de wikkel, StabApp), van main: zie [docs/changelog/0.7.3-binnenkant.md](docs/changelog/0.7.3-binnenkant.md).

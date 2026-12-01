@@ -1,0 +1,1252 @@
+{
+ "id": "veelhoek-kraag-vgroef",
+ "template": "veelhoek",
+ "kaart": "Veelhoekbak",
+ "opties": "bovenkant = kraag, hoek = V-groef",
+ "maten": "standaard",
+ "fouten": [],
+ "meldingen": [],
+ "paginas": 35,
+ "stappaginas": 17,
+ "stappen": 11,
+ "beelden": 69,
+ "pdfBytes": 802326,
+ "msModel": 366,
+ "msPaginas": 623,
+ "msPdf": 1566,
+ "titels": [
+  "veelhoek-kraag-vgroef",
+  "Snijoverzicht grijsbord",
+  "Zo lees je de tekeningen",
+  "1. Karton snijden",
+  "2. Bak bouwen",
+  "3. Bak buiten bekleden",
+  "3. Bak buiten bekleden",
+  "3. Bak buiten bekleden",
+  "4. Bak binnen bekleden",
+  "5. Kraag maken en bekleden",
+  "5. Kraag maken en bekleden",
+  "5. Kraag maken en bekleden",
+  "6. Kraag in de bak",
+  "7. Deksel bouwen",
+  "8. Deksel buiten bekleden",
+  "8. Deksel buiten bekleden",
+  "8. Deksel buiten bekleden",
+  "9. Deksel binnen bekleden (omgedraaid)",
+  "10. Deksel passen",
+  "11. Klaar",
+  "Grijsbord – vel 1 van 6 (op maat, 414 × 18)",
+  "Grijsbord – vel 2 van 6 (op maat, 411 × 62)",
+  "Grijsbord – vel 3 van 6 (op maat, 393 × 73)",
+  "Grijsbord – vel 4 van 6 (A5, 148 × 210) · Rest (bruikbaar) 148 × 87",
+  "Grijsbord – vel 5 van 6 (A5, 148 × 210) · Rest (bruikbaar) 148 × 88",
+  "Grijsbord – vel 6 van 6 (A5, 148 × 210) · Rest (bruikbaar) 148 × 89",
+  "Sierpapier 1 – P1 Bak buiten – strook – kleinste vel 426 × 92 mm",
+  "Sierpapier 1 – P2 Bak buiten – plaat – kleinste vel 120 × 120 mm",
+  "Sierpapier 1 – P3 Deksel buiten – strook – kleinste vel 430 × 33 mm",
+  "Sierpapier 1 – P4 Deksel buiten – plaat – kleinste vel 155 × 155 mm",
+  "Binnenpapier – P5 Bak binnen – strook – kleinste vel 413 × 60 mm",
+  "Binnenpapier – P6 Bak binnen – bodem – kleinste vel 116 × 116 mm",
+  "Binnenpapier – P7 Kraag – kraag – kleinste vel 409 × 146 mm",
+  "Binnenpapier – P8 Deksel binnen – plaat – kleinste vel 117 × 117 mm",
+  "Binnenpapier – P9 Deksel binnen – strook – kleinste vel 416 × 16 mm"
+ ],
+ "lijst": [
+  {
+   "id": "1a",
+   "stap": 1,
+   "stapId": "karton",
+   "kop": "Karton snijden",
+   "soort": "snijden",
+   "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+   "pagina": 4,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 225,
+    "h": 161.68
+   },
+   "ms": 0.24,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "2a",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Leg A plat op de tafel.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.09,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2b",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van B1, B2, B3, B4, B5, B6, B7 en B8 en zet B1, B2, B3, B4, B5, B6, B7 en B8 tegen A.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.38,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2c",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "plaatsen",
+   "zin": "Lijm BB plat op A.",
+   "pagina": 5,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.43,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "2d",
+   "stap": 2,
+   "stapId": "bak.skelet",
+   "kop": "Bak bouwen",
+   "onderdeel": "Bak",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 5,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.36,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "3a",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.2
+  },
+  {
+   "id": "3b",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg het begin van de strook tegen de lange wand van de bak (vel P1).",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.25
+  },
+  {
+   "id": "3c",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de overlap van 15 mm om de hoek en lijm hem vast (vel P1).",
+   "pagina": 6,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.98,
+   "schaal": 0.25
+  },
+  {
+   "id": "3d",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 7, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 6,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.53,
+   "schaal": 0.25
+  },
+  {
+   "id": "3e",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 6, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 6,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.99,
+   "schaal": 0.25
+  },
+  {
+   "id": "3f",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 5, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.55,
+   "schaal": 0.25
+  },
+  {
+   "id": "3g",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 4, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 7,
+   "kader": {
+    "x": 102,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.6,
+   "schaal": 0.25
+  },
+  {
+   "id": "3h",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 3, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 7,
+   "kader": {
+    "x": 198,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.96,
+   "schaal": 0.25
+  },
+  {
+   "id": "3i",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 7,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 2.25,
+   "schaal": 0.25
+  },
+  {
+   "id": "3j",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 1, de lange wand, en wrijf aan (vel P1).",
+   "pagina": 7,
+   "kader": {
+    "x": 102,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.68,
+   "schaal": 0.25
+  },
+  {
+   "id": "3k",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem (vel P1).",
+   "pagina": 8,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.9,
+   "schaal": 0.25
+  },
+  {
+   "id": "3l",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P1).",
+   "pagina": 8,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.89,
+   "schaal": 0.25
+  },
+  {
+   "id": "3m",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+   "pagina": 8,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.43,
+   "schaal": 0.2857142857142857
+  },
+  {
+   "id": "3n",
+   "stap": 3,
+   "stapId": "bak.buiten:bak.buiten",
+   "kop": "Bak buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
+   "pagina": 8,
+   "kader": {
+    "x": 150,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 1.16,
+   "schaal": 0.25
+  },
+  {
+   "id": "4a",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P5 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.58,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "4b",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P5 op A, op de merktekens, en wrijf het glad.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.51,
+   "schaal": 0.2
+  },
+  {
+   "id": "4c",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P6 plat naast de bak, lijmkant boven, en smeer het in.",
+   "pagina": 9,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.5,
+   "schaal": 0.25
+  },
+  {
+   "id": "4d",
+   "stap": 4,
+   "stapId": "bak.binnen:bak.binnen",
+   "kop": "Bak binnen bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg vel P6 op B, op de merktekens, en wrijf het glad.",
+   "pagina": 9,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.59,
+   "schaal": 0.2
+  },
+  {
+   "id": "5a",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "lijmen",
+   "zin": "Leg vel P7 plat naast de kraag, lijmkant boven, en smeer het in.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.41,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "5b",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "plaatsen",
+   "zin": "Leg het begin van de strook tegen de lange wand van de kraag.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.33,
+   "schaal": 0.125
+  },
+  {
+   "id": "5c",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 1, de lange wand, en wrijf aan.",
+   "pagina": 10,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.33,
+   "schaal": 0.125
+  },
+  {
+   "id": "5d",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 3, de lange wand, en wrijf aan.",
+   "pagina": 10,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.33,
+   "schaal": 0.125
+  },
+  {
+   "id": "5e",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 4, de lange wand, en wrijf aan.",
+   "pagina": 10,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.34,
+   "schaal": 0.125
+  },
+  {
+   "id": "5f",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 5, de lange wand, en wrijf aan.",
+   "pagina": 11,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.58,
+   "schaal": 0.125
+  },
+  {
+   "id": "5g",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 6, de lange wand, en wrijf aan.",
+   "pagina": 11,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.59,
+   "schaal": 0.125
+  },
+  {
+   "id": "5h",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 7, de lange wand, en wrijf aan.",
+   "pagina": 11,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.125
+  },
+  {
+   "id": "5i",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 8, de lange wand, en wrijf aan.",
+   "pagina": 11,
+   "kader": {
+    "x": 150,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.84,
+   "schaal": 0.125
+  },
+  {
+   "id": "5j",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 9, de lange wand, en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 0.47,
+   "schaal": 0.125
+  },
+  {
+   "id": "5k",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
+   "pagina": 12,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 1.47,
+   "schaal": 0.125
+  },
+  {
+   "id": "5l",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Zelfde handeling, van achter gezien.",
+   "pagina": 12,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 1.31,
+   "schaal": 0.125,
+   "vanAchter": true
+  },
+  {
+   "id": "5m",
+   "stap": 5,
+   "stapId": "kraag.buiten:kraag",
+   "kop": "Kraag maken en bekleden",
+   "onderdeel": "Kraag",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+   "pagina": 12,
+   "kader": {
+    "x": 150,
+    "y": 111.5,
+    "b": 141,
+    "h": 75.18
+   },
+   "ms": 1.18,
+   "schaal": 0.125
+  },
+  {
+   "id": "6a",
+   "stap": 6,
+   "stapId": "samen.kraagInBak",
+   "kop": "Kraag in de bak",
+   "soort": "lijmen",
+   "zin": "Smeer lijm op de bak, op de plaats van de kraag.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.81,
+   "schaal": 0.25
+  },
+  {
+   "id": "6b",
+   "stap": 6,
+   "stapId": "samen.kraagInBak",
+   "kop": "Kraag in de bak",
+   "soort": "plaatsen",
+   "zin": "Zet de kraag op de bak.",
+   "pagina": 13,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.8,
+   "schaal": 0.25
+  },
+  {
+   "id": "6c",
+   "stap": 6,
+   "stapId": "samen.kraagInBak",
+   "kop": "Kraag in de bak",
+   "soort": "aandrukken",
+   "zin": "Druk de kraag aan en laat drogen onder een gewicht.",
+   "pagina": 13,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.88,
+   "schaal": 0.25
+  },
+  {
+   "id": "7a",
+   "stap": 7,
+   "stapId": "deksel.skelet",
+   "kop": "Deksel bouwen",
+   "onderdeel": "Deksel",
+   "soort": "plaatsen",
+   "zin": "Leg F plat op de tafel.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.09,
+   "schaal": 0.4
+  },
+  {
+   "id": "7b",
+   "stap": 7,
+   "stapId": "deksel.skelet",
+   "kop": "Deksel bouwen",
+   "onderdeel": "Deksel",
+   "soort": "plaatsen",
+   "zin": "Lijm de zijrand van G1, G3, G5 en G7 en zet G1, G3, G5 en G7 tegen F.",
+   "pagina": 14,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.25,
+   "schaal": 0.4
+  },
+  {
+   "id": "7c",
+   "stap": 7,
+   "stapId": "deksel.skelet",
+   "kop": "Deksel bouwen",
+   "onderdeel": "Deksel",
+   "soort": "plaatsen",
+   "zin": "Lijm G2, G4, G6 en G8 plat op G1, G3, F, G5 en G7.",
+   "pagina": 14,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.4
+  },
+  {
+   "id": "7d",
+   "stap": 7,
+   "stapId": "deksel.skelet",
+   "kop": "Deksel bouwen",
+   "onderdeel": "Deksel",
+   "soort": "controleren",
+   "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+   "pagina": 14,
+   "kader": {
+    "x": 181,
+    "y": 111.5,
+    "b": 111,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.4
+  },
+  {
+   "id": "8a",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P3 plat naast het deksel, lijmkant boven, en smeer het in.",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.41,
+   "schaal": 0.2222222222222222
+  },
+  {
+   "id": "8b",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Leg het begin van de strook tegen de lange wand van het deksel (vel P3).",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.83,
+   "schaal": 0.25
+  },
+  {
+   "id": "8c",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de overlap van 15 mm om de hoek en lijm hem vast (vel P3).",
+   "pagina": 15,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.9,
+   "schaal": 0.25
+  },
+  {
+   "id": "8d",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 7, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 15,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.41,
+   "schaal": 0.25
+  },
+  {
+   "id": "8e",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 6, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 15,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.91,
+   "schaal": 0.25
+  },
+  {
+   "id": "8f",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 5, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 15,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.25
+  },
+  {
+   "id": "8g",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 4, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 16,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 1.44,
+   "schaal": 0.25
+  },
+  {
+   "id": "8h",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 3, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 16,
+   "kader": {
+    "x": 102,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.59,
+   "schaal": 0.25
+  },
+  {
+   "id": "8i",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 16,
+   "kader": {
+    "x": 198,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 1.64,
+   "schaal": 0.25
+  },
+  {
+   "id": "8j",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de strook om de hoek op wand 1, de lange wand, en wrijf aan (vel P3).",
+   "pagina": 16,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.6,
+   "schaal": 0.25
+  },
+  {
+   "id": "8k",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P3).",
+   "pagina": 16,
+   "kader": {
+    "x": 102,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.66,
+   "schaal": 0.25
+  },
+  {
+   "id": "8l",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "lijmen",
+   "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+   "pagina": 17,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.72,
+   "schaal": 0.2
+  },
+  {
+   "id": "8m",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "plaatsen",
+   "zin": "Zet het deksel met de bodem op het vel, op de merktekens (vel P4).",
+   "pagina": 17,
+   "kader": {
+    "x": 102,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.78,
+   "schaal": 0.25
+  },
+  {
+   "id": "8n",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem (vel P4).",
+   "pagina": 17,
+   "kader": {
+    "x": 198,
+    "y": 25,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.99,
+   "schaal": 0.25
+  },
+  {
+   "id": "8o",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Zelfde handeling, van achter gezien.",
+   "pagina": 17,
+   "kader": {
+    "x": 6,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 0.9,
+   "schaal": 0.25,
+   "vanAchter": true
+  },
+  {
+   "id": "8p",
+   "stap": 8,
+   "stapId": "deksel.buiten:deksel.buiten",
+   "kop": "Deksel buiten bekleden",
+   "soort": "vouwen",
+   "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P4).",
+   "pagina": 17,
+   "kader": {
+    "x": 102,
+    "y": 111.5,
+    "b": 93,
+    "h": 75.18
+   },
+   "ms": 1.15,
+   "schaal": 0.25
+  },
+  {
+   "id": "9a",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "omdraaien",
+   "zin": "Draai het deksel om.",
+   "pagina": 18,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.33,
+   "schaal": 0.125
+  },
+  {
+   "id": "9b",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "lijmen",
+   "zin": "Leg vel P8 plat naast het deksel, lijmkant boven, en smeer het in.",
+   "pagina": 18,
+   "kader": {
+    "x": 143,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.45,
+   "schaal": 0.16666666666666666
+  },
+  {
+   "id": "9c",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "plaatsen",
+   "zin": "Leg vel P8 op F, op de merktekens, en wrijf het glad.",
+   "pagina": 18,
+   "kader": {
+    "x": 219,
+    "y": 25,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.46,
+   "schaal": 0.125
+  },
+  {
+   "id": "9d",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "lijmen",
+   "zin": "Leg vel P9 plat naast het deksel, lijmkant boven, en smeer het in.",
+   "pagina": 18,
+   "kader": {
+    "x": 67,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.37,
+   "schaal": 0.125
+  },
+  {
+   "id": "9e",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "plaatsen",
+   "zin": "Leg vel P9 op G, op de merktekens, en wrijf het glad.",
+   "pagina": 18,
+   "kader": {
+    "x": 143,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.39,
+   "schaal": 0.125
+  },
+  {
+   "id": "9f",
+   "stap": 9,
+   "stapId": "deksel.binnen:deksel.binnen",
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "soort": "omdraaien",
+   "zin": "Draai het deksel terug.",
+   "pagina": 18,
+   "kader": {
+    "x": 219,
+    "y": 111.5,
+    "b": 73,
+    "h": 75.18
+   },
+   "ms": 0.31,
+   "schaal": 0.125
+  },
+  {
+   "id": "10a",
+   "stap": 10,
+   "stapId": "samen.dekselPassen",
+   "kop": "Deksel passen",
+   "soort": "plaatsen",
+   "zin": "Zet het deksel op de bak.",
+   "pagina": 19,
+   "kader": {
+    "x": 67,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.45,
+   "schaal": 0.4
+  },
+  {
+   "id": "10b",
+   "stap": 10,
+   "stapId": "samen.dekselPassen",
+   "kop": "Deksel passen",
+   "soort": "schuiven",
+   "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+   "pagina": 19,
+   "kader": {
+    "x": 181,
+    "y": 25,
+    "b": 111,
+    "h": 161.68
+   },
+   "ms": 1.5,
+   "schaal": 0.4
+  },
+  {
+   "id": "11a",
+   "stap": 11,
+   "stapId": "drogen",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos dicht.",
+   "pagina": 20,
+   "kader": {
+    "x": 6,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.34,
+   "schaal": 0.3333333333333333
+  },
+  {
+   "id": "11b",
+   "stap": 11,
+   "stapId": "drogen",
+   "kop": "Klaar",
+   "soort": "controleren",
+   "zin": "Klaar: de doos open.",
+   "pagina": 20,
+   "kader": {
+    "x": 150,
+    "y": 25,
+    "b": 141,
+    "h": 161.68
+   },
+   "ms": 1.51,
+   "schaal": 0.3333333333333333
+  }
+ ]
+}
