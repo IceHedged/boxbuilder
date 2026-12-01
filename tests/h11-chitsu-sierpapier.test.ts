@@ -42,12 +42,12 @@ describe("N22: chitsu met sierpapier buiten", () => {
     expect(dekking(o, r, s)).toEqual([]);
   });
 
-  it("de bekleedstap van het sierpapier heeft een vouwreeks van ≥ 3 fases", () => {
+  it("de bekleedstap van het sierpapier heeft een vouwreeks (AR2: zonder opvulfases)", () => {
     const stap = s.find((x) => x.vlak === "kast.buiten")!;
     const vlak = alleVlakken(o, r).find((v) => v.id === "kast.buiten")!;
     const k = berekenPapier(o, r).flatMap((x) => x.keuzes).find((x) => x.laag === "kast.buiten")!;
     const fases = vouwreeks(vlak, k.optie.delen.map((d) => d.uitslag!).filter(Boolean), stapBlokken(r, stap, context(r)), { t: 2, zijden: vlakIndexen(vlak, handleidingBlokken(r)) });
-    expect(fases.length).toBeGreaterThanOrEqual(3);
+    expect(fases.length).toBeGreaterThanOrEqual(1);
   });
 
   it("met linnen buiten (standaard): geen losse stroken, geen stap onder het papier", () => {

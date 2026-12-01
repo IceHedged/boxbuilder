@@ -1,21 +1,15 @@
 // Plan 0.5, Y13; plan 0.6, Z10; plan 0.6.1, W9: PDF van elke template naar docs/0.6.1/pdf/, en de pagina's tot en met de stappen als SVG (voor de PNG's,
 // tests/ui/pdf-paginas.spec.ts). Alleen met EXPORT=1 (npx vitest run tests/h20-export.test.ts), anders overgeslagen.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
-import { berekenMaten } from "../src/boxbuilder/kern/maten";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import { vertaal, type Sleutel } from "../src/i18n";
-import { maakHandleiding, maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { gevallen } from "./exports-061";
 
 const MAP = "docs/0.6.1/pdf";
-const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
 describe.skipIf(!process.env.EXPORT)("Y13: PDF van elke template", () => {
   beforeAll(() => {
@@ -35,7 +29,7 @@ describe.skipIf(!process.env.EXPORT)("Y13: PDF van elke template", () => {
   for (const { naam, o } of gevallen()) {
     it(naam, async () => {
       const r = berekenTemplate(o);
-      const h = o.template === "kraagdoos" ? maakHandleiding(o, berekenMaten(o), berekenPapier(o, r), "nl") : maakHandleidingVan(o, r, "nl");
+      const h = maakHandleidingVan(o, r, "nl");
       const data = await maakPdf(h.paginas, o.naam, letters);
       writeFileSync(`${MAP}/${naam}.pdf`, data);
       // de pagina's tot de eerste aftekentekening (voorblad, snijoverzicht, stappen) als SVG voor de PNG's

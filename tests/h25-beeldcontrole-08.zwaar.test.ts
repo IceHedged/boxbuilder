@@ -34,6 +34,8 @@ describe("W3, W4: beeldcontrole op het nieuwe pad", () => {
       f.BC8 = bc8(zonder, (b) => bspStukken(veelhoekenVan(b), b.camera), 0.995, 1000);
       perKaart[naam] = { ...Object.fromEntries(BC.map((c) => [c, f[c].length])), fouten: fouten.length };
       for (const c of [...GROEN, "BC8" as const]) for (const x of f[c]) groen.push(`${naam} ${c} ${x}`);
+      // W9: geen stap valt terug op het reservebeeld (de uitleg van 0.7.1 in plaats van een recept)
+      for (const b of alleBeelden(model)) if (/^h(uitleg|kop)\./.test(b.zin.sleutel)) groen.push(`${naam} reserve ${b.id} ${b.zin.sleutel}`);
     }
     expect(groen).toEqual([]);
     const totaal = Object.fromEntries([...BC, "fouten"].map((c) => [c, Object.values(perKaart).reduce((s, k) => s + k[c]!, 0)]));

@@ -155,7 +155,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const uitPapier: Nodig["papier"] = [];
   if (s.vlak) {
     const m = c.materiaalVan(s.vlak, s.nummer);
-    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === s.vlak);
+    // H16.3: de kraagdoos houdt zijn laag-ids in de papierkeuzes
+    const laag = c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak;
+    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === laag);
     const naam = c.o.papiersoorten?.find((p) => p.id === m?.rol)?.naam ?? "";
     const maat = (keuze?.optie.delen ?? []).map((d) => `${String(Math.round(d.b * 10) / 10).replace(".", ",")} × ${String(Math.round(d.h * 10) / 10).replace(".", ",")}`)[0];
     if (m) uitPapier.push({ naam, kleur: m.kleur, codes: (keuze?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x), ...(maat ? { maat } : {}), ...(m.soort === "linnen" ? { linnen: true } : {}) });

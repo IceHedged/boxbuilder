@@ -11,7 +11,7 @@ import type { Ontwerp, Vakindeling } from "../ontwerp";
 import { rechthoekPoly, type P2 } from "../polygoon";
 import { deelPlaat } from "../deellijn";
 import { standaardInstellingen } from "../ontwerp";
-import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schuineRand, vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
+import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schuineRand, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";

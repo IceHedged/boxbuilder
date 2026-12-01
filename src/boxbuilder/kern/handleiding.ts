@@ -7,11 +7,10 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, omdraaien, onderdelenVan, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
-import { omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "./ruimte";
+import type { Blok3D, Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
-import { standVan, type Stand } from "./stand";
+import { standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { kiesKijk, vlakIndexen, vlakkenVan, type Kijk, type Vlak3 } from "./zicht";
 
 export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "samenvoegen" | "klaar";
 
@@ -22,20 +21,13 @@ export interface Tekst {
   waarden?: Record<string, string>;
 }
 
-/** H20.5: wat de tekening van een stap toont. */
+/** H20.5: de stand van de delen in een stap (de camera, de loep en de doorsnede komen uit het beeldmodel, H25). */
 export interface Aanzicht {
   onderdelen: string[];
-  /** Per scharnier-id 0 … 1 (AZ2: eigen scharnieren open bij binnen bekleden); lades 0 … 1. */
+  /** Per scharnier-id 0 … 1 (AZ2: eigen scharnieren open bij binnen bekleden). */
   stand: Record<string, number>;
-  kijk: Kijk;
   /** AZ3: 180° om de lengteas (deksel, klep, dekselbak binnen). */
   omgedraaid: boolean;
-  /** AZ2: weggesneden blokken (doorsnede door de voorste wanden). */
-  doorsnede?: string[];
-  /** OD3: het nieuwe onderdeel staat verschoven (40 % van zijn maat) met een pijl naar zijn plaats. */
-  verschuiving?: { blokken: string[]; d: Vec3 };
-  /** AZ1: zichtbaar deel van het vlak of de nieuwe delen (0 … 1). */
-  zicht: number;
 }
 
 export interface HStap {
@@ -437,7 +429,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     s.drogen = x ? { sleutel: "drogen.langVerder", sleutels: { onderdeel: x.naam ?? `onderdeel.${x.id}` } } : { sleutel: "drogen.lang" };
   });
   const omnummer = uit.map((s, i) => ({ nummer: i + 1, ...s }));
-  return omnummer.map((s) => ({ ...s, aanzicht: aanzichtVan(o, r, s, onderdelen, samenvoegingen, vlakkenAlle) }));
+  return omnummer.map((s) => ({ ...s, aanzicht: aanzichtVan(r, s, onderdelen, samenvoegingen) }));
 }
 
 // ------------------------------------------------------------------ aanzicht (AZ1–AZ3, OD2, OD3)
@@ -448,39 +440,22 @@ function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
   return (r.scharnieren ?? []).filter((s) => s.blokken.every((b) => ids.has(b)) && x.blokken.some((b) => !s.blokken.includes(b) && !b.includes(":"))).map((s) => s.id);
 }
 
-/** De stand van een samenvoeging: kasten en deuren open zodat de delen te zien zijn, een lade half in de romp. */
-function samenStand(r: TemplateResultaat, s: Samenvoeging): Stand {
-  const open = s.verbinding === "linnen" ? 0.5 : (r.scharnieren?.length ?? 0) > 0 ? 1 : 0;
-  const lades = Object.fromEntries((r.lades ?? []).map((l) => [l.id, s.id === "ladePassen" ? 0.5 : s.id === "kappenSchuiven" ? 1 : 0]));
-  return { open, lades, deksel: 0 };
-}
-
 /**
  * De blokken van een stap zoals de tekening ze toont (OD2: een onderdeel los in zijn eigen assenstelsel; OD3: een
  * samenvoeging in het geheel, het nieuwe onderdeel verschoven). Zonder kijkdraaiing.
  */
-export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand" | "doorsnede" | "verschuiving"> }, ctx = context(r)): Blok3D[] {
+export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand"> }, ctx = context(r)): Blok3D[] {
   const zicht = new Set(stap.zichtbaar);
   if (stap.onderdeel) {
     const x = ctx.onderdelen.find((d) => d.id === stap.onderdeel)!;
     const stand = stap.aanzicht?.stand ?? {};
     const scharnieren = Object.keys(stand).filter((id) => (r.scharnieren ?? []).some((s) => s.id === id));
     const basis = scharnieren.length ? standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: stand }, ctx.blokken) : ctx.blokken;
-    let b = eigenBlokken(r, x, basis).filter((z) => zicht.has(z.id) && !(stap.aanzicht?.doorsnede ?? []).includes(z.id));
+    let b = eigenBlokken(r, x, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
     if (x.soort === "schotten" && stap.fase === 3) return platteSchotten(b);
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);
     return opTafel(b);
-  }
-  if (stap.samenvoeging) {
-    const s = ctx.samenvoegingen.find((x) => x.id === stap.samenvoeging)!;
-    let b = standVan(r, samenStand(r, s), ctx.blokken).filter((z) => zicht.has(z.id));
-    const v = stap.aanzicht?.verschuiving;
-    if (v) {
-      const ids = new Set(v.blokken);
-      b = b.map((z) => (ids.has(z.id) ? transformeer(z, schuifMat(v.d)) : z));
-    }
-    return b;
   }
   return ctx.blokken.filter((z) => zicht.has(z.id));
 }
@@ -507,98 +482,15 @@ export function context(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.be
   return { onderdelen, samenvoegingen, blokken: alleBlokken(r) };
 }
 
-/** OD3: richting en afstand (40 % van zijn maat) waarover het nieuwe onderdeel van zijn plaats staat. */
-function verschuivingVan(r: TemplateResultaat, s: Samenvoeging, blokken: Blok3D[], nieuw: string[]): Vec3 | undefined {
-  if (s.verbinding === "linnen" || nieuw.length === 0) return undefined;
-  const ids = new Set(nieuw);
-  const n = blokken.filter((b) => ids.has(b.id));
-  const rest = blokken.filter((b) => !ids.has(b.id));
-  if (n.length === 0) return undefined;
-  const hn = omhulling(n);
-  let d: Vec3 = [0, 1, 0];
-  const lade = (r.lades ?? []).find((l) => l.blokken.some((b) => ids.has(b)));
-  if (lade && s.verbinding === "schuif" && lade.id !== "deksel") d = [...lade.richting];
-  else if (s.verbinding === "lijm" && rest.length) {
-    const hr = omhulling(rest);
-    const c = [0, 1, 2].map((i) => (hn.min[i]! + hn.max[i]! - hr.min[i]! - hr.max[i]!) / 2) as Vec3;
-    const l = Math.hypot(...c);
-    if (l > 1e-6) d = [c[0] / l, c[1] / l, c[2] / l];
-  }
-  const maat = Math.abs(d[0]) * (hn.max[0] - hn.min[0]) + Math.abs(d[1]) * (hn.max[1] - hn.min[1]) + Math.abs(d[2]) * (hn.max[2] - hn.min[2]);
-  const f = 0.4 * maat;
-  return [d[0] * f, d[1] * f, d[2] * f];
-}
-
-/**
- * AZ2: mogelijke doorsneden: de buitenste wand(en) aan één kant (+x, +z, +y, −x, −z) of twee kanten (+x en +z)
- * weglaten. Een wand is een plaat die dun is langs die as en in het buitenste kwart ligt.
- */
-function doorsneden(blokken: Blok3D[]): Set<string>[] {
-  const h = omhulling(blokken);
-  const kant = (as: 0 | 1 | 2, plus: boolean) =>
-    blokken.filter((b) => {
-      if (b.materiaal !== "karton") return false;
-      const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
-      if (m[as]! > Math.min(...m) + 1e-6) return false;
-      const c = (b.min[as]! + b.max[as]!) / 2;
-      const l = h.max[as]! - h.min[as]!;
-      return plus ? c > h.max[as]! - l / 4 : c < h.min[as]! + l / 4;
-    }).map((b) => b.id);
-  const sets = [kant(0, true), kant(2, true), kant(1, true), kant(0, false), kant(2, false), [...kant(0, true), ...kant(2, true)], [...kant(1, true), ...kant(2, true)], [...kant(0, true), ...kant(1, true)], [...kant(0, true), ...kant(1, true), ...kant(2, true)]];
-  return sets.filter((s) => s.length > 0 && s.length < blokken.length).map((s) => new Set(s));
-}
-
-
-
-/** AZ1–AZ3: het aanzicht van een stap. */
-function aanzichtVan(o: Ontwerp, r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[], vlakken: Bekledingsvlak[]): Aanzicht {
-  const ctx = { onderdelen, samenvoegingen: samen, blokken: alleBlokken(r) };
+/** AZ2, AZ3: de stand van een stap (eigen scharnieren open bij binnen bekleden; deksel omgedraaid). */
+function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[]): Aanzicht {
   const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
   const s = stap.samenvoeging ? samen.find((d) => d.id === stap.samenvoeging) : undefined;
   const binnen = stap.fase === 6 || stap.fase === 7;
   const stand: Record<string, number> = {};
-  // AZ2: binnen bekleden: de eigen scharnieren van het onderdeel open
   if (x && binnen) for (const id of eigenDraaiing(r, x)) stand[id] = 1;
   const omgedraaid = !!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
-  let verschuiving: Aanzicht["verschuiving"];
-  if (s) {
-    const blokken = stapBlokken(r, { ...stap, aanzicht: { omgedraaid: false, stand } }, ctx);
-    const nieuweDelen = onderdelen.find((d) => d.id === s.delen.at(-1))!.blokken;
-    const d = verschuivingVan(r, s, blokken, nieuweDelen);
-    if (d) verschuiving = { blokken: nieuweDelen, d };
-  }
-  const basis = { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid, ...(verschuiving ? { verschuiving } : {}) };
-  if (stap.soort === "karton" || stap.soort === "klaar") return { ...basis, kijk: "boven-voor-rechts", zicht: 1 };
-  const blokken = stapBlokken(r, { ...stap, aanzicht: basis }, ctx);
-  // het doel: de zijden van het vlak, anders de nieuwe delen (alle zijden)
-  const vlak = stap.vlak ? vlakken.find((v) => v.id === stap.vlak) : undefined;
-  const zijden = vlak ? vlakIndexen(vlak, ctx.blokken) : undefined;
-  const nieuw = new Set(stap.nieuw);
-  const metZijden = zijden !== undefined && zijden.size > 0;
-  // het doel: de zijden van het vlak (en de nieuwe linnen stroken); zonder vlak de nieuwe delen
-  const strookIds = new Set(blokken.filter((b) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen").map((b) => b.id));
-  const doel = (v: Vlak3) => (metZijden ? (nieuw.has(v.blok) && strookIds.has(v.blok)) || (zijden!.get(v.blok)?.has(v.index) ?? false) : nieuw.has(v.blok));
-  // AZ1: voorkeur van boven (een bekleedstap buiten mag van onder als de bodem het grootste deel is)
-  const vanBoven: Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
-  const voorkeur: Kijk[] = binnen || stap.soort !== "bekleed" ? vanBoven : ["boven-voor-rechts"];
-  // de dunne linnen stroken dekken het vlak niet af (ze liggen erop); alleen als ze zelf nieuw zijn tellen ze
-  const strook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen";
-  const vlakkenVanStap = (b: Blok3D[]) => b.filter((z) => !strook(z) || nieuw.has(z.id)).flatMap(vlakkenVan);
-  let keuze = kiesKijk(vlakkenVanStap(blokken), doel, voorkeur);
-  let doorsnede: string[] | undefined;
-  // AZ2: binnen nog < 40 % zichtbaar: een doorsnede door de voorste wanden (de blokken aan de kant van de kijker)
-  if (binnen && keuze.zicht < 0.4 && metZijden) {
-    for (const weg of doorsneden(blokken)) {
-      const rest = blokken.filter((b) => !weg.has(b.id));
-      const k = kiesKijk(vlakkenVanStap(rest), doel, voorkeur);
-      if (k.zicht > keuze.zicht + 0.02) {
-        keuze = k;
-        doorsnede = [...weg];
-      }
-    }
-  }
-  void o;
-  return { ...basis, kijk: keuze.kijk, zicht: keuze.zicht, ...(doorsnede ? { doorsnede } : {}) };
+  return { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid };
 }
 
 // ------------------------------------------------------------------ HL9 en BV6

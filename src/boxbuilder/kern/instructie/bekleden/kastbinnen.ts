@@ -4,7 +4,7 @@
 // stukken (het vel past niet op het papier) heeft elk stuk zijn a–d; de naad ligt in een spleet. Geen DOM.
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { binnenVelKeuzes, type VelStuk } from "../../bekleding/vormen";
-import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D, type Vec3 } from "../../ruimte";
+import { draaiMat, hoekenVan, transformeer, type Blok3D, type Vec3 } from "../../ruimte";
 import type { Beeld, BeeldPapier, Materiaal } from "../handeling";
 import { dot, eenheid, maal, middenVan, plus } from "../geometrie";
 import { Beelden, delenVan, zin, type ReceptContext } from "../recept";

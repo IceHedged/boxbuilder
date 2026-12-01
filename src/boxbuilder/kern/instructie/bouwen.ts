@@ -64,8 +64,6 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
   groepen.forEach((groep, i) => {
     const namen = groep.map((b) => b.id);
     if (i === 0) {
-      const d = 15;
-      const begin = verplaats(groep, [0, d, 0]);
       // een staande plaat (een kraag of een helft zonder bodem) staat rechtop op de tafel
       const b = uit.voeg({ soort: "plaatsen", zin: zin(liggend(groep) ? "beeld.bodemOpTafel" : "beeld.wandOpTafel", { actie: opsomming(namen) }), noemt: namen, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
       // BT6a: de pijl eindigt op het doel (de bodem ligt al op zijn plaats)

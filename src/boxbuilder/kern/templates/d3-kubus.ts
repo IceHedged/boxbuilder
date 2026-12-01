@@ -11,7 +11,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
-import { bakBinnen, binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 const OPEN = 120;

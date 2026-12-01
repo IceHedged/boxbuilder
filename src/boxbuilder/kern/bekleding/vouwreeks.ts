@@ -3,7 +3,7 @@
 // vlakke stukken; elke vouwlijn is een scharnier tussen twee panelen. Het basispaneel (bodem, grootste wand, plaat)
 // gaat op zijn zijde van het skelet; elk ander paneel draait om zijn vouwlijn tot het op het karton ligt (de hoek
 // die het best past). De fases volgen H23.3. Zuiver, geen DOM. Alle maten in mm.
-import { matMaal, matPunt, matRichting, draaiMat, EENHEID, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { matMaal, matPunt, matRichting, draaiMat, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
 import type { Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
@@ -607,19 +607,6 @@ export function vouwreeks(
     const laatste = fases.pop()!;
     const voor = fases.at(-1)!;
     fases[fases.length - 1] = { ...laatste, tekst: { sleutel: "vouw.overige" }, veranderd: [...voor.veranderd, ...laatste.veranderd] };
-  }
-  // VR1: ten minste 3 fases: een enkel vel eerst los boven zijn plaats
-  if (fases.length < 3) {
-    const h = hoogteSkelet(skelet);
-    const boven = (f: number): Mat => [1, 0, 0, 0, 0, 1, 0, f, 0, 0, 1, 0];
-    const eind = fases.at(-1)!;
-    const los = (f: number) => eind.papier.map((p) => ({ ...p, punten: p.punten.map((q) => matPunt(boven(f), q)) }));
-    const extra: VouwFase[] = [
-      { tekst: { sleutel: "vouw.velLos" }, skelet, papier: los(h + 25), pijlen: [], veranderd: ["los"] },
-      { tekst: { sleutel: "vouw.velBoven" }, skelet, papier: los(h * 0.3 + 6), pijlen: eind.papier.slice(0, 1).map((p) => ({ van: matPunt(boven(h * 0.3 + 6), midden3(p.punten)), naar: midden3(p.punten) })), veranderd: ["boven"] },
-    ];
-    fases.splice(0, 0, ...extra.slice(0, 3 - fases.length));
-    if (fases.length < 3) fases.push({ ...eind, tekst: { sleutel: "vouw.velGeplaatst" }, veranderd: ["aangedrukt"] });
   }
   // H23.3: een linnen scharnierstrook: a. op plaat 1, b. over de spleet op plaat 2, c. proefvouwen
   if (vlak.id === "scharnier" && fases.length >= 3) {

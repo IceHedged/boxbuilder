@@ -1,12 +1,10 @@
 // Bouwplan M7: de PDF bevat alle pagina's, met ingebed lettertype. (Openen in Acrobat en Edge: handmatig.)
-import { readFileSync } from "node:fs";
 import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { nieuwOntwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenPapier } from "../src/boxbuilder/kern/papier";
-import { maakHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 
 const letters = testLetters;
@@ -30,8 +28,7 @@ describe("bouwplan M7: PDF", () => {
     it(`${taal}: één pagina per SVG-pagina, A4 liggend, lettertype ingebed`, async () => {
       const o = nieuwOntwerp(taal);
       o.papiersoorten![0]!.vellen = [{ breedte: 385, hoogte: 245, aantal: 1 }];
-      const m = berekenMaten(o);
-      const h = maakHandleiding(o, m, berekenPapier(o, m), taal);
+      const h = maakHandleidingVan(o, berekenTemplate(o), taal);
       const data = await maakPdf(h.paginas, o.naam, letters);
       const tekst = Buffer.from(data).toString("latin1");
       expect(tekst.startsWith("%PDF-")).toBe(true);

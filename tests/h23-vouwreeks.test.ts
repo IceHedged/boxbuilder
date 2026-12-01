@@ -28,7 +28,7 @@ function reeksen(o: Ontwerp): { vlak: string; fases: VouwFase[] }[] {
 
 const gevallen: [TemplateId, string | undefined][] = TEMPLATES.filter((id) => id !== "kraagdoos").flatMap((id) => [[id, undefined] as [TemplateId, undefined], ...TEMPLATE_INFO[id].presets.map((p) => [id, p.id] as [TemplateId, string])]);
 
-describe("VR6: elk vlaktype een fasedefinitie; elke bekleedstap 3 … 6 fases; elke fase verandert iets", () => {
+describe("VR6: elk vlaktype een fasedefinitie; elke bekleedstap 1 … 6 fases (AR2); elke fase verandert iets", () => {
   it("elk vlaktype van elke template heeft een soort", () => {
     for (const id of TEMPLATES) {
       const o = nieuwOntwerpVan(id, "nl");
@@ -38,7 +38,7 @@ describe("VR6: elk vlaktype een fasedefinitie; elke bekleedstap 3 … 6 fases; e
 
   it.each(gevallen)("%s %s", (id, preset) => {
     for (const { vlak, fases } of reeksen(nieuwOntwerpVan(id, "nl", preset))) {
-      expect(fases.length, vlak).toBeGreaterThanOrEqual(3);
+      expect(fases.length, vlak).toBeGreaterThanOrEqual(1); // AR2 (plan 0.8): geen opvulfases meer
       expect(fases.length, vlak).toBeLessThanOrEqual(6);
       for (const f of fases) {
         expect(f.veranderd.length, `${vlak} ${f.tekst.sleutel}`).toBeGreaterThan(0);
@@ -52,7 +52,7 @@ describe("VR6: elk vlaktype een fasedefinitie; elke bekleedstap 3 … 6 fases; e
     for (const [id, extra] of [["o1", { deksel: 1 }], ["veelhoek", { bovenkant: 2 }]] as const) {
       const o = nieuwOntwerpVan(id, "nl");
       for (const [k, w] of Object.entries(extra)) o.parameters[k] = vast(w);
-      for (const { vlak, fases } of reeksen(vulBekleding(o))) expect(fases.length, `${id} ${vlak}`).toBeGreaterThanOrEqual(3);
+      for (const { vlak, fases } of reeksen(vulBekleding(o))) expect(fases.length, `${id} ${vlak}`).toBeGreaterThanOrEqual(1);
     }
   });
 });

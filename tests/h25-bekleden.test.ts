@@ -7,6 +7,7 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { voorbeeldOntwerp } from "./voorbeeld";
 
 const tk = teksten("nl");
 const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
@@ -47,5 +48,27 @@ describe("14.1, BR5–BR8: bekleden", () => {
     const s = model("d2").stappen.find((x) => x.id === "deur.buiten:deur.buiten")!;
     const z = s.beelden.map((b) => zinTekst(tk, b.zin));
     expect(z.filter((x) => x.includes("(vel P")).length).toBeGreaterThan(2);
+  });
+});
+
+describe("H16.3, W9: de kraagdoos met de laag-ids van een oud bestand (buitenkant, binnenkant)", () => {
+  it("elke bekleedstap heeft beelden uit het recept, geen reservebeeld", () => {
+    const o = voorbeeldOntwerp();
+    o.papiersoorten = [
+      { id: "p1", naam: "Sierpapier", kleur: "#7fb3d5", vellen: [] },
+      { id: "p2", naam: "Binnenpapier", kleur: "#e8dcc8", vellen: [] },
+    ];
+    o.bekleding = [
+      { papier: "p1", vlakken: "buitenkant", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnenkant", methode: "automatisch" },
+    ];
+    const { model: m, fouten } = maakBeeldmodel(o, berekenTemplate(o));
+    expect(fouten).toEqual([]);
+    const bekleed = m.stappen.filter((s) => /buiten|binnen|kraag$/.test(s.id) && s.id.includes(":"));
+    expect(bekleed.map((s) => s.id)).toEqual(expect.arrayContaining(["bak.buiten:bak.buiten", "bak.binnen:bak.binnenbodem", "deksel.binnen:deksel.binnen"]));
+    for (const s of bekleed) {
+      expect(s.beelden.length, s.id).toBeGreaterThan(1);
+      for (const b of s.beelden) expect(b.zin.sleutel, s.id).not.toMatch(/^h(uitleg|kop)\./);
+    }
   });
 });

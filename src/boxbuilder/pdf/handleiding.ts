@@ -1,30 +1,21 @@
-// Handleiding samenstellen (bouwplan M7): titelpagina met stuklijst, bouwstappen 1–9 en de
+// Handleiding samenstellen (H20, plan 0.8): voorblad, snijoverzicht, de stappagina's uit het beeldmodel (H25) en de
 // aftekentekeningen, als SVG-pagina's (A4 liggend). Geen DOM; de PDF wordt gemaakt in pdf.ts.
 import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
-import type { Maten } from "../kern/maten";
 import type { Ontwerp } from "../kern/ontwerp";
-import { lagenVan, type PapierResultaat } from "../kern/papier";
-import { bouwStappen, maakStuklijst } from "../kern/stappen";
+import type { PapierResultaat } from "../kern/papier";
 import { tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
-import { snijoverzichtPagina, stapPagina, stapPaginaH20, tekstVan, titelPagina, voorbladTemplate, type HandleidingTeksten, type Inzet, type Kleuren, type PapierInfo, type VlakInfo } from "../teken/handleiding";
-import { alleVlakken, toewijzing } from "../kern/bekleding/toewijzing";
+import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo } from "../teken/handleiding";
 import { berekenPapier } from "../kern/bekleding/papier";
-import { context, handleidingBlokken, handleidingVlakken, handleidingStappen, stapBlokken, werkstukBlokken } from "../kern/handleiding";
-import { eigenBlokken } from "../kern/onderdelen";
+import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
-import { vlakIndexen, type VlakIndexen } from "../kern/zicht";
-import { inzettenVan, vouwInzetten } from "./inzetten";
-import { vouwreeks } from "../kern/bekleding/vouwreeks";
-import type { Uitslagdeel } from "../kern/uitslag";
-import { berekenTemplate, kaartNaam } from "../kern/templates";
+import { kaartNaam } from "../kern/templates";
 import { pasOnderdelenToe } from "../kern/vrij/vertaal";
 import { grijsbordKeuze, grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat, type GrijsbordInstelling } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
-import type { LinnenScharnier } from "../kern/scharnieren";
 import { snijoverzicht } from "../kern/snijoverzicht";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
@@ -46,65 +37,6 @@ export function teksten(taal: Taal): HandleidingTeksten {
     t: (sleutel, waarden) => vul(vertaal(taal, sleutel as Sleutel), waarden ?? {}),
     g: (n) => getal(taal, n),
   };
-}
-
-export function maakHandleiding(
-  ontwerp: Ontwerp,
-  maten: Maten,
-  papier: PapierResultaat[],
-  taal: Taal,
-  keuze: Exportkeuze = { aftekening: true, print: false },
-): Handleiding {
-  const tk = teksten(taal);
-  const kleuren: Kleuren = {};
-  const groep = { "buiten-bak": "bak", "buiten-deksel": "deksel", kraag: "kraag", binnenbodem: "binnenbodem" } as const;
-  for (const b of ontwerp.bekleding ?? []) {
-    const kleur = ontwerp.papiersoorten?.find((p) => p.id === b.papier)?.kleur;
-    if (!kleur) continue;
-    for (const laag of lagenVan(b.vlakken)) if (laag in groep) kleuren[groep[laag as keyof typeof groep]] = kleur;
-  }
-  const bakKeuze = papier.flatMap((r) => r.keuzes).find((k) => k.laag === "buiten-bak");
-  const methodeBak = bakKeuze?.optie.methode === "band" ? "band" : "kruis";
-  const stappen = bouwStappen(maten, methodeBak);
-  const lijst = maakStuklijst(maten, papier);
-
-  const inhoud: { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" }[] = [];
-  // P7: de print 1:1 is een eigen hoofdstuk, na de aftekentekeningen
-  const print: typeof inhoud = [];
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => titelPagina(ontwerp.naam, maten, lijst, tk, voet) });
-  for (const stap of stappen) {
-    inhoud.push({
-      titel: `${stap.nummer}. ${tk.t(stap.kop)}`,
-      maak: (voet) => stapPagina(stap, maten, kleuren, kleuren.bak ?? "#7fb3d5", tk, voet, stap.tafereel === "bekleed" ? kraagdoosVouw(ontwerp, bakKeuze, kleuren.bak ?? "#7fb3d5", tk) : undefined),
-    });
-  }
-  // H6: aftekentekening per vel (of per deel zonder velmaat).
-  const papierDeel = papierPaginas(papier, tk, keuze);
-  inhoud.push(...papierDeel.inhoud);
-  print.push(...papierDeel.print);
-  const pastNiet = papierDeel.pastNiet;
-  inhoud.push(...print);
-  const totaal = inhoud.length;
-  return {
-    paginas: inhoud.map((p, i) => ({
-      titel: p.titel,
-      svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
-      ...(p.formaat ? { formaat: p.formaat } : {}),
-    })),
-    pastNiet,
-  };
-}
-
-/** H23 (VR1, 3.4): de vouwreeks van bak.buiten van de kraagdoos (P1, kruis) voor stap 5. */
-function kraagdoosVouw(ontwerp: Ontwerp, keuze: { optie: { delen: { uitslag?: Uitslagdeel }[] } } | undefined, kleur: string, tk: HandleidingTeksten): Inzet[] | undefined {
-  if (!keuze) return undefined;
-  const r = berekenTemplate(ontwerp);
-  const vlak = r.bekleding.find((v) => v.id === "bak.buiten");
-  if (!vlak) return undefined;
-  const zijden = vlakIndexen(vlak, r.blokken);
-  const skelet = r.blokken.filter((b) => b.groep === "bak");
-  const fases = vouwreeks(vlak, keuze.optie.delen.map((d) => d.uitslag).filter((u): u is Uitslagdeel => u !== undefined), skelet, { t: ontwerp.instellingen.t ?? 2, zijden });
-  return vouwInzetten(fases, "boven-voor-rechts", kleur, tk);
 }
 
 type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" };
@@ -256,13 +188,6 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
   return { inhoud, print };
 }
 
-/** HL6: tekst van een linnen scharnier in de handleiding: naam, stripmaat en plaats. */
-function scharnierRegel(s: LinnenScharnier, tk: HandleidingTeksten): string {
-  const naam = `${tk.t(s.zijde === "buiten" ? "scharnier.buiten" : "scharnier.binnen")} ${s.platen[0]}–${s.platen[1]}`;
-  if (s.strook) return `${naam} · ${tk.t("scharnier.binnenlinnen")} ${s.strook} ${tk.g(s.breedte)} × ${tk.g(s.lengte)}`;
-  return s.apart ? `${naam} · ${tk.t("scharnier.linnen")} ${tk.g(s.breedte)} × ${tk.g(s.lengte)}` : `${naam} · ${tk.t("scharnier.inKast")}`;
-}
-
 /**
  * H20 (HL1–HL10): handleiding van een template uit de stappenbibliotheek. Volgorde (HL10): voorblad → snijoverzicht →
  * bouw- en bekleedstappen → aftekentekeningen grijsbord → papier → linnen → print 1:1.
@@ -275,9 +200,6 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
   const papier = berekenPapier(ontwerp, parametrisch);
   // H8.7, VB1 (plan 0.6.1): de tekeningen (voorblad, stappen) met de blokken zoals in 3D: uitzonderingen en vrije delen
   const r: TemplateResultaat = ontwerp.onderdelen ? { ...parametrisch, blokken: pasOnderdelenToe(parametrisch.blokken, ontwerp.onderdelen) } : parametrisch;
-  const vlakken = alleVlakken(ontwerp, r);
-  const papierVan = toewijzing(ontwerp, vlakken);
-  const stappen = handleidingStappen(ontwerp, r);
   const inhoud: Pagina[] = [];
 
   // HL2: voorblad met papier per paletrol (linnen als rol of vel)

@@ -508,12 +508,6 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[], di
   return uit;
 }
 
-/** De dunste as van een ongedraaide plaat. */
-function dikteAs(b: Blok3D): 0 | 1 | 2 {
-  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
-  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
-}
-
 /** De normaal van een ongedraaide plaat: zijn dunste as. */
 function normaal(b: Blok3D): Vec3 {
   const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);

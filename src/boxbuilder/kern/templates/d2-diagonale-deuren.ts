@@ -12,7 +12,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
 import { berekenRomp } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
-import { binnen, buiten, polyVlak, schuineRand, schuineRanden, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { binnen, buiten, polyVlak, schuineRand, schuineRanden, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 /** H18.1: deuren open tot 110°. */
@@ -79,7 +79,6 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.1: bekleding: romp.binnen en lades zoals O5 (romp.buiten is verborgen achter de mantel);
   // deuren met omslag 10 om de open randen (K8); middendriehoek; linnen scharnieren (M8)
   const om = o.instellingen.o ?? standaardInstellingen.o;
-  const g = t + 1;
   const deurDelen: PolyDeel[] = [];
   // PZ3 (plan 0.6.1): de binnenkant van een deur = de wanden en de binnenzijde van zijn driehoeken (spiegel − 2, H19.4)
   const binnenDelen: PolyDeel[] = [];

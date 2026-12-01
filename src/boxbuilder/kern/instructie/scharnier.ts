@@ -5,7 +5,7 @@
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Beeld, BeeldMaat } from "./handeling";
-import { contactVlakken, dot, eenheid, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
+import { contactVlakken, dot, eenheid, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
 import { hoekenVan, omhulling } from "../ruimte";
 import { vlakkenVan } from "../zicht";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
@@ -306,16 +306,4 @@ function overlapLangs(a: Blok3D, b: Blok3D, d: Vec3): number {
   const wa = hoekenVan(a).map((p) => dot(p, d));
   const wb = hoekenVan(b).map((p) => dot(p, d));
   return Math.min(Math.max(...wa), Math.max(...wb)) - Math.max(Math.min(...wa), Math.min(...wb));
-}
-
-function overlapMaat(a: Blok3D, b: Blok3D, d: Vec3): { van: Vec3; naar: Vec3 } {
-  const ha = hoekenVan(a);
-  const hb = hoekenVan(b);
-  const lo = Math.max(Math.min(...ha.map((p) => dot(p, d))), Math.min(...hb.map((p) => dot(p, d))));
-  const hi = Math.min(Math.max(...ha.map((p) => dot(p, d))), Math.max(...hb.map((p) => dot(p, d))));
-  const m = midden([...ha, ...hb]);
-  const top = Math.max(...[...ha, ...hb].map((p) => p[1]));
-  const basis: Vec3 = [m[0], top, m[2]];
-  const w = dot(basis, d);
-  return { van: plus(basis, maal(d, lo - w)), naar: plus(basis, maal(d, hi - w)) };
 }

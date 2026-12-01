@@ -116,7 +116,8 @@ const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
 
 export function bekleden(c: ReceptContext): Beeld[] {
   const v = c.vlakken.find((x) => x.id === c.stap.vlak);
-  const keuze = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === c.stap.vlak);
+  // H16.3: de kraagdoos houdt zijn laag-ids ("buiten-bak") in de papierkeuzes
+  const keuze = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === (v?.extra?.laag ?? c.stap.vlak));
   const mat = c.stap.vlak ? c.materiaalVan(c.stap.vlak, c.stap.nummer) : undefined;
   if (!v || !keuze || !mat) return [];
   const x = c.stap.onderdeel ? c.onderdelen.find((d) => d.id === c.stap.onderdeel) : undefined;

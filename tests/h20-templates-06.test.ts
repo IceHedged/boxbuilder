@@ -45,7 +45,7 @@ describe("6.13 veelhoekbak met kraag + deksel", () => {
 
   it("kraag in de bak: elke kraagwand staat binnen de bak (niet buiten of eronder)", () => {
     const stap = s.find((x) => x.samenvoeging === "kraagInBak")!;
-    const blokken = stapBlokken(r, { ...stap, aanzicht: { ...stap.aanzicht, verschuiving: undefined } } as typeof stap, context(r));
+    const blokken = stapBlokken(r, { ...stap, aanzicht: stap.aanzicht }, context(r));
     const bak = omhulling(blokken.filter((b) => /^B\d/.test(b.id)));
     for (const k of blokken.filter((b) => b.code === "D")) {
       expect(k.min[1], k.id).toBeGreaterThanOrEqual(bak.min[1] - 1e-6);
