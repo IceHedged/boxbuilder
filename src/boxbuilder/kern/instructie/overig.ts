@@ -11,6 +11,9 @@ import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type 
 import { scharnierBeelden } from "./scharnier";
 import { lidVan } from "./samenvoegen";
 
+/** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
+const LIJMVLAK = 25;
+
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
 export function kartonSnijden(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, "karton");
@@ -170,23 +173,60 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   }
   void cc;
   // d. het lipje met de pen op de andere plaat
-  const baan2 = vrijeBaan(lip, [...rest, ...lus]);
-  if ("fout" in baan2) throw new Error(`HM2: ${baan2.fout} (${c.stap.id})`);
-  const begin2 = verplaats(lip, maal(baan2.weg, baan2.afstand));
   const lipje = lip.find((z) => z.code === "lipje")!;
   const la = ([0, 1, 2] as const).reduce((x, i) => (lipje.max[i]! - lipje.min[i]! > lipje.max[x]! - lipje.min[x]! ? i : x), 0 as 0 | 1 | 2);
   const ll = lipje.max[la]! - lipje.min[la]!;
-  const contact = contactVlakken(lip, rest, "alle", 1.5);
+  let lipD = lip;
+  let contact = contactVlakken(lip, rest, "alle", 1.5);
+  // S4, BV4, SU1 (STOP 2): het lipje heeft een lijmvlak van ≥ 25 op de plaat met de pen (binnen, onder het
+  // binnenpapier). Raakt het vrije deel de plaat niet (o4: het lipje steekt voorbij de rand van K4), dan ligt het in
+  // dit beeld op de plaat, met een lijmdeel van 25 vanaf de rand; de lijm komt op de plaat
+  if (contact.length === 0) {
+    const dp = dunsteAs(penPlaat);
+    // (de kast ligt plat met de binnenkant boven: het lipje en de pen, die in de lus op de andere plaat haakt, liggen
+    // aan de binnenkant)
+    const boven = dp === 1 || (lipje.min[dp]! + lipje.max[dp]!) / 2 >= (penPlaat.min[dp]! + penPlaat.max[dp]!) / 2;
+    const vlak = boven ? penPlaat.max[dp]! : penPlaat.min[dp]!;
+    const r = boven ? 1 : -1;
+    const naar = (z: Blok3D, onder: number): Blok3D[] => {
+      const d: [number, number, number] = [0, 0, 0];
+      d[dp] = boven ? onder - z.min[dp]! : onder - z.max[dp]!;
+      return verplaats([z], d);
+    };
+    const lipjes = lip.filter((z) => z.code === "lipje").flatMap((z) => naar(z, vlak));
+    const dikte = Math.max(...lipjes.map((z) => z.max[dp]! - z.min[dp]!));
+    const gezakt = [...lipjes, ...lip.filter((z) => z.code !== "lipje").flatMap((z) => naar(z, vlak + r * dikte))];
+    const delen = gezakt.filter((z) => z.code === "lipje").map((lj): Blok3D => {
+      const mid = (lj.min[la]! + lj.max[la]!) / 2;
+      const rand = Math.abs(penPlaat.min[la]! - mid) < Math.abs(penPlaat.max[la]! - mid) ? penPlaat.min[la]! : penPlaat.max[la]!;
+      const naarBinnen = rand === penPlaat.min[la]! ? 1 : -1;
+      // (een rechte doos: zonder de vorm van het plat gelegde blok)
+      const { vorm: _vorm, ...kaal } = lj;
+      void _vorm;
+      const min = [...lj.min] as Blok3D["min"];
+      const max = [...lj.max] as Blok3D["max"];
+      min[la] = Math.min(rand, rand + naarBinnen * LIJMVLAK);
+      max[la] = Math.max(rand, rand + naarBinnen * LIJMVLAK);
+      return { ...kaal, id: `${lj.id}-lijmvlak`, min, max };
+    });
+    lipD = [...gezakt, ...delen];
+    contact = contactVlakken(lipD, rest, "alle", 1.5);
+  }
+  const baan2 = vrijeBaan(lipD, [...rest, ...lus]);
+  if ("fout" in baan2) throw new Error(`HM2: ${baan2.fout} (${c.stap.id})`);
+  const begin2 = verplaats(lipD, maal(baan2.weg, baan2.afstand));
   const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
-  dd.beweging = { actie: lip.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lip) };
+  dd.beweging = { actie: lipD.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lipD) };
   const vd = voorPunt(begin2, maal(baan2.weg, -1));
   dd.pijlen.push({ soort: "recht", van: vd, naar: plus(vd, maal(baan2.weg, -1)), vast: "begin" });
-  dd.richtlijnen = richtlijnen(begin2, lip, maal(baan2.weg, -1));
-  const lv = [0, 1, 2].map((i) => (lipje.min[i]! + lipje.max[i]!) / 2) as [number, number, number];
+  dd.richtlijnen = richtlijnen(begin2, lipD, maal(baan2.weg, -1));
+  // (de maat op het lipje zoals het in dit beeld ligt)
+  const lipM = lipD.find((z) => z.code === "lipje" && !z.id.endsWith("-lijmvlak"))!;
+  const lv = [0, 1, 2].map((i) => (lipM.min[i]! + lipM.max[i]!) / 2) as [number, number, number];
   const ln = [...lv] as [number, number, number];
-  lv[la] = lipje.min[la]!;
-  ln[la] = lipje.max[la]!;
+  lv[la] = lipM.min[la]!;
+  ln[la] = lipM.max[la]!;
   const dl = dunsteAs(lipje);
   const oz: [number, number, number] = [0, 0, 0];
   oz[([0, 1, 2] as const).find((i) => i !== la && i !== dl)!] = 1;

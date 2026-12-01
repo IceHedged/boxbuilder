@@ -348,6 +348,19 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     if (g0.length === 0) continue;
+    // CH4 (STOP 2): een strook binnenlinnen ligt over zijn eigen dunne plaat (de strook heet naar de plaat: S1, S2, E1),
+    // niet op het midden van alle binnenvlakken samen
+    if (v.type === "binnenlinnen") {
+      const plaat = kartonE.find((b) => b.id === deel.naam) ?? kartonE.find((b) => b.code === deel.naam);
+      if (plaat) {
+        const n = eenheid(matRichting(g0[0]!.gevouwen, [0, 1, 0]));
+        const c0 = midden(g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p))));
+        const d = min(maal(plus(plaat.min, plaat.max), 0.5), c0);
+        const schuif = min(d, maal(n, dot(d, n)));
+        const verschuif = (m: Mat): Mat => m.map((x, i) => (i === 3 ? x + schuif[0] : i === 7 ? x + schuif[1] : i === 11 ? x + schuif[2] : x)) as unknown as Mat;
+        g0 = g0.map((y) => ({ ...y, plat: verschuif(y.plat), gevouwen: verschuif(y.gevouwen) }));
+      }
+    }
     const rol = rolVan(g0, soort, u);
     const r = receptRondes(g0, soort, rol, u);
     const max = Math.max(0, ...r.values());

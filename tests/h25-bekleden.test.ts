@@ -153,3 +153,29 @@ describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
     expect(bc3(m)).toEqual([]);
   });
 });
+
+describe("CH4, S4 (STOP 2, open punten vóór de release)", () => {
+  const chitsu = (n: string) => {
+    const o = nieuwOntwerpVan("chitsu" as never, "nl", n);
+    return maakBeeldmodel(o, berekenTemplate(o)).model;
+  };
+  it("chitsu A: elke strook binnenlinnen ligt over zijn eigen dunne plaat (P3 over S1, P4 over S2)", () => {
+    const m = chitsu("A");
+    const s = m.stappen.find((x) => x.id.endsWith(":binnenlinnen"))!;
+    const midden = (code: string) => {
+      const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code).at(-1)!;
+      const p = b.papier.filter((q) => q.id.startsWith(`${code}:`) && !q.geest).flatMap((q) => q.punten);
+      return [0, 2].map((i) => p.reduce((t, q) => t + q[i]!, 0) / p.length);
+    };
+    const a = midden("P3");
+    const b = midden("P4");
+    expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeGreaterThan(20);
+  });
+  it("o4: het lipje met de pen krijgt lijm op K4; het lipje is de vrije lengte (S4)", () => {
+    const m = model("o4");
+    const b = m.stappen.flatMap((x) => x.beelden).find((x) => x.zin.sleutel === "beeld.lipjePen")!;
+    expect(b.lijm.length).toBeGreaterThan(0);
+    expect(b.lijm.every((l) => l.blok === "K4")).toBe(true);
+    expect(b.zin.waarden?.l).toBe("24,5");
+  });
+});

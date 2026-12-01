@@ -49,6 +49,9 @@ Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%2
   - HL8a: van gelijke polygoondelen is elk tweede het spiegelbeeld (`gespiegeld` in `bekleding/uitslagen.ts`): bij D2 waren de driehoeken van dak en bodem gelijk, terwijl ze van buiten gezien elkaars spiegelbeeld zijn. Het vel van de rechterdeur (D2) en de rechterschaal (D4) staat nu op dat exemplaar; BC10 telt dat niet als "blokken weg".
   - Zinnen noemen een plaat bij zijn code zoals op de tekening ("Zet de deur met DZ op het vel", "Leg vel P23 op DZ").
   - Veranderd: snapshot `h19-bekleding-schuin` (helft A buiten: vouwlijn en inkepingen op de hoek), de papierpagina's van bakkentoren (P1, P4), D2 (P5, P8; P7, P10, P22, P26 gespiegeld) en D4 (de tweede halve dak en twee van de vier halve wanden gespiegeld). Nieuwe tests in `h19-bekleding-schuin` en `h25-bekleden`.
+- **Open punten vóór de release (besluit gebruiker):**
+  - CH4a: chitsu A, B, C: de stroken binnenlinnen lagen allemaal op dezelfde plek (het midden van de binnenvlakken); nu elk over zijn eigen dunne plaat.
+  - S4a: o4 (kabinet), beeld 9d: het lipje had geen lijmvlak (het steekt voorbij de rand van K4); nu aan de binnenkant van K4 met een lijmvlak van 25 en lijm op K4. Het lipje in 3D is nu de vrije lengte van S4 (tot 12 voorbij het midden van de lus; was tot het midden): de zin noemt dezelfde lengte als "Let op" (o4 24,5 in plaats van 12,5; chitsu A 24 in plaats van 12). Tests in `h25-bekleden`.
 - **STOP 2, kleine fouten uit de review van de contactbladen:**
   - tekst ≥ 2,8 mm ook in de legenda (drie regels per voorbeeld); "180°" uit het kleine omdraaisymbool; meer ruimte tussen de symbolen;
   - de kubus toont "V" ook als die zijde van achter is (gestippeld, bovenop);
