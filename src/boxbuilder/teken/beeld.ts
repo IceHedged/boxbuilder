@@ -418,6 +418,9 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
   const bNaam = b.omgedraaid ? "onder" : "boven";
   const uit: string[] = [];
   const achter: string[] = [];
+  const zichtbaar: P2[] = [];
+  const verborgen: { q: P2[]; label: string }[] = [];
+  const midden = (q: P2[]) => ({ x: q.reduce((t, p) => t + p.x, 0) / q.length, y: q.reduce((t, p) => t + p.y, 0) / q.length });
   for (const s of zijden) {
     const n = matRichting(m, s.n);
     const zicht = n[0] + n[1] + n[2] > 1e-6;
@@ -426,8 +429,13 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
     if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
     // W10 (STOP 2): een verborgen zijde (V van achter gezien) staat gestippeld bovenop, anders dekken de zichtbare vlakken hem
     else if (label) achter.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
-    if (label) (zicht ? uit : achter).push(tekstMidden(q, label, TEKST_MIN, zicht ? "#222" : "#888", true));
+    if (label && zicht) {
+      uit.push(tekstMidden(q, label, TEKST_MIN, "#222", true));
+      zichtbaar.push(midden(q));
+    } else if (label) verborgen.push({ q, label });
   }
+  // een verborgen letter alleen als hij niet over een zichtbare letter valt (de kubus na omdraaien: B onder, V voor)
+  for (const v of verborgen) if (zichtbaar.every((c) => Math.hypot(c.x - midden(v.q).x, c.y - midden(v.q).y) > TEKST_MIN * 1.2)) achter.push(tekstMidden(v.q, v.label, TEKST_MIN, "#888", true));
   return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}${achter.join("")}</g>`;
 }
 

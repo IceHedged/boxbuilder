@@ -186,7 +186,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const model: Beeldmodel = { kaart: o.naam, template: o.template, actiekleur: kleuren.actie, lijmkleur: kleuren.lijm, patroon: kleuren.patroon, stappen: uit };
   // TS3a: platen met dezelfde code in twee gelijke stroken heten op de tekening "DZ L" en "DZ R", zoals in de zin
   const namen = plaatNamen(r, alle);
-  if (namen.size) for (const st of uit) for (const b of st.beelden) for (const d of b.delen) if (namen.has(d.blok.id) && d.code) d.code = namen.get(d.blok.id)!;
+  // (alleen in de beelden van de stroken: elders noemt de zin het exemplaar, Z1 en Z2)
+  if (namen.size) for (const st of uit) for (const b of st.beelden) if (/strook/i.test(b.zin.sleutel)) for (const d of b.delen) if (namen.has(d.blok.id) && d.code) d.code = namen.get(d.blok.id)!;
   if (opties.camera !== false) pasCameraToe(model);
   return { model, staat, stappen, fouten };
 }
