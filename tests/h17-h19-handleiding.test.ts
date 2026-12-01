@@ -7,7 +7,8 @@ import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/han
 import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 
 const NIEUW: [TemplateId, string?][] = [["bakkentoren"], ["bakkentoren", "d5"], ["d2"], ["d3"], ["d4"], ["d6"], ["d7"]];
-const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
+// (W9: de kolom "Nodig" is smal; een regel kan over twee regels lopen)
+const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join(" ");
 const pagina = (id: TemplateId, kop: string, preset?: string) => {
   const o = nieuwOntwerpVan(id, "nl", preset);
   const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");

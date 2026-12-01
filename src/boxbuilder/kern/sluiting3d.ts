@@ -86,9 +86,10 @@ export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
     const sleep: SleepAs = { soort: "sluiting", sleutel: i, as: randAs, begin };
     // pen: evenwijdig aan de rand, in de lus, op de buitenkant
     uit.push({ ...doos(`pen${n}`, "pen", s.penAan, vec(langs, lus, vlakWaarde + normaal * (pen.dikte / 2 + BAND)), vec(pen.lengte, pen.breedte, pen.dikte), "karton"), sleep });
-    // lipje: van de klepkant naar de pen, band 8
-    const lipLengte = Math.abs(lus - klepkant);
-    uit.push(doos(`lipje${n}`, "lipje", s.penAan, vec(langs, (lus + klepkant) / 2, vlakWaarde + normaal * (BAND / 2)), vec(s.lipje.breedte, lipLengte, BAND)));
+    // lipje: van de klepkant tot 12 voorbij het midden van de lus (S4: de vrije lengte), band 8
+    const eind = klepkant + neer * s.vrijeLengte;
+    const lipLengte = Math.abs(eind - klepkant);
+    uit.push(doos(`lipje${n}`, "lipje", s.penAan, vec(langs, (eind + klepkant) / 2, vlakWaarde + normaal * (BAND / 2)), vec(s.lipje.breedte, lipLengte, BAND)));
     // lus: haaks op de rand, over de pen: bovenstuk op pendikte + 1 en twee pootjes
     const hoog = s.lus.hoogte;
     const span = s.lus.afstandSneden;

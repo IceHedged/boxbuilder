@@ -1,0 +1,181 @@
+// Plan 0.8, W7 (H25.6.2, BR1–BR9, 14.1): bekleden. Papier nooit door karton (BR5, BR5a); binnen bekleden: het vel
+// losjes voorgevouwen boven de opening, de panelen die nog niet zijn aangedrukt staan losjes in de bak (BR6); elk vel
+// zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
+import { describe, expect, it } from "vitest";
+import { bc11, bc16, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { voorbeeldOntwerp } from "./voorbeeld";
+
+const tk = teksten("nl");
+const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
+  const o = nieuwOntwerpVan(id, "nl");
+  return maakBeeldmodel(o, berekenTemplate(o)).model;
+};
+
+describe("14.1, BR5–BR8: bekleden", () => {
+  const o2 = model("o2");
+  it("BR5: geen papier in karton, geen dubbele zin (o2, d2, o3)", () => {
+    for (const m of [o2, model("d2"), model("o3")]) {
+      expect(bc3(m)).toEqual([]);
+      expect(bc11(m, (t) => zinTekst(tk, t))).toEqual([]);
+    }
+  });
+  it("o2 st. 4 'Bak binnen bekleden': eerste beeld = vel P2; dan voorgevouwen boven de opening; dan aandrukken", () => {
+    const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    expect(s.beelden[0]!.papier.length).toBeGreaterThan(1);
+    expect(s.beelden[0]!.zin.waarden?.code).toBe("P2");
+    const b = s.beelden[1]!;
+    expect(b.zin.sleutel).toBe("beeld.velBoven");
+    // het hele vel boven de bak
+    const top = Math.max(...b.delen.map((d) => d.blok.max[1]));
+    expect(Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])))).toBeGreaterThan(top);
+    expect(s.beelden.slice(2).every((x) => x.soort === "aandrukken")).toBe(true);
+    // BR6: een paneel dat nog niet is aangedrukt, staat losjes in de bak (niet plat onder de wanden door)
+    const c = s.beelden[2]!;
+    const onder = Math.min(...c.delen.map((d) => d.blok.min[1]));
+    for (const p of c.papier) expect(Math.min(...p.punten.map((q) => q[1]))).toBeGreaterThanOrEqual(onder - 0.5);
+  });
+  it("BR7b: wat later wordt aangedrukt, ligt erover: de flappen van de lange wand onder de korte wand (o2 st. 4)", () => {
+    const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    const laatst = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+    const volgorde = laatst.papier.map((p) => p.rol);
+    expect(volgorde.lastIndexOf("flap")).toBeLessThan(volgorde.indexOf("korteWand"));
+  });
+  it("BR8: met meer vellen in een stap noemt elke zin het vel (D2 deur buiten)", () => {
+    const s = model("d2").stappen.find((x) => x.id === "deur.buiten:deur.buiten")!;
+    const z = s.beelden.map((b) => zinTekst(tk, b.zin));
+    expect(z.filter((x) => x.includes("(vel P")).length).toBeGreaterThan(2);
+  });
+});
+
+describe("H16.3, W9: de kraagdoos met de laag-ids van een oud bestand (buitenkant, binnenkant)", () => {
+  it("elke bekleedstap heeft beelden uit het recept, geen reservebeeld", () => {
+    const o = voorbeeldOntwerp();
+    o.papiersoorten = [
+      { id: "p1", naam: "Sierpapier", kleur: "#7fb3d5", vellen: [] },
+      { id: "p2", naam: "Binnenpapier", kleur: "#e8dcc8", vellen: [] },
+    ];
+    o.bekleding = [
+      { papier: "p1", vlakken: "buitenkant", methode: "automatisch" },
+      { papier: "p2", vlakken: "binnenkant", methode: "automatisch" },
+    ];
+    const { model: m, fouten } = maakBeeldmodel(o, berekenTemplate(o));
+    expect(fouten).toEqual([]);
+    const bekleed = m.stappen.filter((s) => /buiten|binnen|kraag$/.test(s.id) && s.id.includes(":"));
+    expect(bekleed.map((s) => s.id)).toEqual(expect.arrayContaining(["bak.buiten:bak.buiten", "bak.binnen:bak.binnenbodem", "deksel.binnen:deksel.binnen"]));
+    for (const s of bekleed) {
+      expect(s.beelden.length, s.id).toBeGreaterThan(1);
+      for (const b of s.beelden) expect(b.zin.sleutel, s.id).not.toMatch(/^h(uitleg|kop)\./);
+    }
+  });
+});
+
+describe("KH5a, SH3c (besluiten STOP 2): doorsnede bij binnen bekleden, kleine loep", () => {
+  const o2 = model("o2");
+  it("o2 'Bak binnen bekleden': een wand die de bodem bedekt is laag afgesneden, niet doorzichtig", () => {
+    const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    const snede = s.beelden.filter((b) => !b.vanAchter).flatMap((b) => b.delen.filter((d) => d.doorsnede));
+    expect(snede.length).toBeGreaterThan(0);
+    for (const d of snede) {
+      expect(d.blok.max[1] - d.blok.min[1]).toBeLessThanOrEqual(Math.max(3, (d.vol!.max[1] - d.vol!.min[1]) / 10) + 1e-6);
+      expect(d.vol!.max[1]).toBeGreaterThan(d.blok.max[1]);
+    }
+  });
+  it("de loep is 30 mm op papier", () => {
+    for (const s of o2.stappen) for (const b of s.beelden) if (b.loep) expect(b.loep.straal * b.loep.vergroting * b.schaal!).toBeCloseTo(15, 6);
+  });
+});
+
+describe("BR7c (besluit gebruiker, STOP 2): flapjes eerst, naadloos", () => {
+  it("o5 romp binnen en de strook van de veelhoekbak: geen paneel onder een flapje of overlap", () => {
+    expect(bc16(model("o5"))).toEqual([]);
+    expect(bc16(model("veelhoek"))).toEqual([]);
+  });
+  it("veelhoekbak: de strook begint bij de overlap; de overlap gaat om de hoek vóór de wanden", () => {
+    const s = model("veelhoek").stappen.find((x) => x.id === "bak.buiten:bak.buiten")!;
+    const sleutels = s.beelden.map((b) => b.zin.sleutel);
+    expect(sleutels.indexOf("beeld.overlap")).toBe(sleutels.indexOf("beeld.strookBegin") + 1);
+  });
+});
+
+describe("KH2b (besluit gebruiker, STOP 2): een kast is een bak op zijn zij", () => {
+  const o5 = model("o5");
+  const stap = (id: string) => o5.stappen.find((x) => x.id === id)!;
+  it("romp buiten: eerst op de achterkant; de romp blijft liggen tot de legplanken erin zitten, dan rechtop", () => {
+    expect(stap("romp.buiten:romp.buiten").beelden[0]!.zin.sleutel).toBe("beeld.kantel");
+    expect(stap("romp.buiten:romp.buiten").beelden.at(-1)!.zin.sleutel).not.toBe("beeld.rechtop");
+    expect(stap("romp.binnen:romp.binnen").beelden[0]!.zin.sleutel).not.toBe("beeld.kantel");
+    expect(stap("romp.binnen:romp.binnen").beelden.at(-1)!.zin.sleutel).not.toBe("beeld.rechtop");
+    expect(stap("samen.legplankenPlaatsen").beelden[0]!.zin.sleutel).not.toBe("beeld.kantel");
+    expect(stap("samen.legplankenPlaatsen").beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
+  });
+  it("de bodem van het binnenvel ligt op de achterwand (vlak, onder)", () => {
+    const glad = stap("romp.binnen:romp.binnen").beelden.find((b) => b.zin.sleutel === "beeld.binnenBodem")!;
+    const ys = glad.papier.find((p) => p.rol === "bodem")!.punten.map((p) => p[1]);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(0.5);
+  });
+  it("de bodem van het buitenvel ligt op de achterwand, onder de romp", () => {
+    const b = stap("romp.buiten:romp.buiten").beelden.at(-1)!;
+    const ys = b.papier.find((p) => p.rol === "bodem")!.punten.map((p) => p[1]);
+    expect(Math.max(...ys)).toBeLessThan(1);
+  });
+});
+
+describe("H17.7, H3 (besluit gebruiker, STOP 2): het vel van een helft gaat om de hoek", () => {
+  const m = model("bakkentoren");
+  it("helft A buiten: op WL op het vel, dan om de hoek tegen WK, dan de omslagen op DD, dan naar binnen; papier op karton", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("helftA.buiten"))!;
+    const vel = s.beelden.filter((b) => b.zin.vel === "P1" || b.zin.waarden?.code === "P1").map((b) => b.zin.sleutel);
+    expect(vel.slice(0, 5)).toEqual(["beeld.velLijm", "beeld.opVelMet", "beeld.velOmHoek", "beeld.omslagOp", "beeld.omslagOpenRand"]);
+    expect(s.beelden.find((b) => b.zin.sleutel === "beeld.velOmHoek")!.zin.waarden?.plaat).toBe("WK");
+    expect(s.beelden.find((b) => b.zin.sleutel === "beeld.omslagOp")!.zin.waarden?.plaat).toBe("DD");
+    expect(bc3(m)).toEqual([]);
+  });
+  it("de driehoek ligt met zijn echte vorm op DD (niet op de verkeerde helft van zijn omhulling): de omslag gaat om de schuine rand", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("helftA.buiten"))!;
+    const laatst = s.beelden.filter((b) => b.zin.vel === "P2" || b.zin.waarden?.code === "P2").at(-1)!;
+    expect(laatst.zin.sleutel).toBe("beeld.vouwBinnen");
+  });
+});
+
+describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
+  const m = model("d2");
+  it("het vel van de rechterdeur ligt op de rechterdeur, met die deur in de beelden", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("deur.buiten"))!;
+    for (const code of ["P8", "P9"]) {
+      const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
+      expect(b.length).toBeGreaterThan(1);
+      expect(b.every((x) => x.delen.some((d) => /R\d?$/.test(d.blok.id)) && !x.delen.some((d) => /L\d?$/.test(d.blok.id)))).toBe(true);
+    }
+    expect(bc3(m)).toEqual([]);
+  });
+});
+
+describe("CH4, S4 (STOP 2, open punten vóór de release)", () => {
+  const chitsu = (n: string) => {
+    const o = nieuwOntwerpVan("chitsu" as never, "nl", n);
+    return maakBeeldmodel(o, berekenTemplate(o)).model;
+  };
+  it("chitsu A: elke strook binnenlinnen ligt over zijn eigen dunne plaat (P3 over S1, P4 over S2)", () => {
+    const m = chitsu("A");
+    const s = m.stappen.find((x) => x.id.endsWith(":binnenlinnen"))!;
+    const midden = (code: string) => {
+      const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code).at(-1)!;
+      const p = b.papier.filter((q) => q.id.startsWith(`${code}:`) && !q.geest).flatMap((q) => q.punten);
+      return [0, 2].map((i) => p.reduce((t, q) => t + q[i]!, 0) / p.length);
+    };
+    const a = midden("P3");
+    const b = midden("P4");
+    expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeGreaterThan(20);
+  });
+  it("o4: het lipje met de pen krijgt lijm op K4; het lipje is de vrije lengte (S4)", () => {
+    const m = model("o4");
+    const b = m.stappen.flatMap((x) => x.beelden).find((x) => x.zin.sleutel === "beeld.lipjePen")!;
+    expect(b.lijm.length).toBeGreaterThan(0);
+    expect(b.lijm.every((l) => l.blok === "K4")).toBe(true);
+    expect(b.zin.waarden?.l).toBe("24,5");
+  });
+});

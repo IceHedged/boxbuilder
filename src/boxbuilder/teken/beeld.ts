@@ -1,0 +1,594 @@
+// H25.2 (plan 0.8, N38–N41, BT1–BT11): één beeld → SVG. Drie kanalen: vulkleur = materiaal, contour = actie,
+// arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
+// een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
+import type { Beeld, BeeldMaat, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
+import { KLEUR, tint } from "../kern/instructie/kleur";
+import { veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
+import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
+import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
+import { bspVolgorde, type Fragment } from "./bsp";
+import { LOEP_STRAAL, puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
+import { punt, symboolSvg, zigzag } from "./symbolen";
+
+const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
+type P2 = { x: number; y: number };
+
+export interface Kader {
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+}
+
+export interface BeeldTeken {
+  kader: Kader;
+  /** BT1, BT2: de kleuren van de PDF. */
+  actie: string;
+  lijm: string;
+  /** BT3: papierkleuren met een stippelpatroon. */
+  patroon: ReadonlySet<string>;
+  /** BR4: de naam van een rol op een paneel ("bodem"). */
+  rolLabel: (rol: string) => string;
+  getal: (n: number) => string;
+  /** LY3: de letter linksboven (standaard aan). */
+  letter?: boolean;
+  /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
+  klein?: boolean;
+}
+
+/** H25.8: tekst ten minste 2,8 mm (8 pt), ook codes, rolnamen en de letters van de kubus. */
+export const TEKST_MIN = 2.8;
+
+function esc(t: string): string {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function pad(p: P2[], sluit = true): string {
+  return p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + (sluit ? " Z" : "");
+}
+
+function opp2(p: P2[]): number {
+  let a = 0;
+  p.forEach((q, i) => {
+    const r = p[(i + 1) % p.length]!;
+    a += q.x * r.y - r.x * q.y;
+  });
+  return Math.abs(a) / 2;
+}
+
+/** Lijnen onder een hoek (graden op papier), geknipt op de veelhoek. */
+function lijnenIn(p: P2[], afstand: number, hoek: number): [P2, P2][] {
+  const c = Math.cos((hoek * Math.PI) / 180);
+  const s = Math.sin((hoek * Math.PI) / 180);
+  // w = −s·x + c·y is constant langs een lijn in richting (c, s)
+  const w = p.map((q) => -s * q.x + c * q.y);
+  const uit: [P2, P2][] = [];
+  for (let v = Math.min(...w) + afstand / 2; v < Math.max(...w); v += afstand) {
+    const pts: P2[] = [];
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length]!;
+      const fa = -s * a.x + c * a.y - v;
+      const fb = -s * b.x + c * b.y - v;
+      if (fa === fb || fa * fb > 0) return;
+      const t = fa / (fa - fb);
+      pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    });
+    pts.sort((a, b) => c * a.x + s * a.y - (c * b.x + s * b.y));
+    for (let i = 0; i + 1 < pts.length; i += 2) uit.push([pts[i]!, pts[i + 1]!]);
+  }
+  return uit;
+}
+
+/** N40, BT: arcering 45°, 0,15 mm, afstand 1,2 mm. */
+export function arcering(p: P2[], kleur: string, afstand = 1.2, dikte = 0.15): string {
+  const l = lijnenIn(p, afstand, 45);
+  return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${kleur}" stroke-width="${n3(dikte)}" fill="none" data-lijm="1"/>` : "";
+}
+
+/** BT4: weefsel van linnen: fijne kruislijnen. */
+function weefsel(p: P2[], kleur: string): string {
+  const l = [...lijnenIn(p, 0.7, 0), ...lijnenIn(p, 0.7, 90)];
+  return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${tint(kleur, 0.82)}" stroke-width="0.06" fill="none" data-linnen="1"/>` : "";
+}
+
+/** BT3: stippelpatroon (0,15 mm stippen, afstand 1,5 mm). */
+function stippels(p: P2[], kleur: string): string {
+  const uit: string[] = [];
+  const xs = p.map((q) => q.x);
+  const ys = p.map((q) => q.y);
+  for (let y = Math.min(...ys) + 0.75; y < Math.max(...ys); y += 1.5) {
+    for (let x = Math.min(...xs) + 0.75; x < Math.max(...xs); x += 1.5) if (binnen(p, x, y)) uit.push(`M${n3(x)} ${n3(y)} h0.01`);
+  }
+  return uit.length ? `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>` : "";
+}
+
+function binnen(p: P2[], x: number, y: number): boolean {
+  let in_ = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[i]!;
+    const b = p[j]!;
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) in_ = !in_;
+  }
+  return in_;
+}
+
+/** Licht van boven: bovenvlakken licht, zijvlakken donkerder (in de kijkruimte). */
+function licht(n: Vec3): number {
+  const d = n[0] + n[1] + n[2] < 0 ? -1 : 1;
+  return 0.8 + 0.08 * Math.max(0, n[0] * d) + 0.2 * Math.max(0, n[1] * d);
+}
+
+interface Stijl {
+  kleur: string;
+  linnen: boolean;
+  geest: boolean;
+  actie: boolean;
+  dekking?: number;
+  lijm: boolean;
+  label?: string;
+  code?: string;
+}
+
+/** De stijl van elke veelhoek: materiaal uit de werkstukstaat, rol uit het beeld. */
+function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
+  const uit = new Map<string, Stijl>();
+  const lijm = new Set(b.lijm.filter((l) => !l.punten).map((l) => `${l.blok}#${l.index}`));
+  const mat = (m: Materiaal | undefined) => (m && m.soort !== "karton" ? m : undefined);
+  for (const d of b.delen) {
+    const per = new Map((d.bekleed ?? []).map((x) => [x.index, mat(x.materiaal)]));
+    // KH5a: het snijvlak (de bovenkant van een afgesneden wand) is donker
+    const snede = d.doorsnede ? new Set(vlakkenVan(d.blok).filter((v) => v.normaal[1] > 0.99).map((v) => v.index)) : new Set<number>();
+    for (const v of vh.filter((x) => x.deel === d.blok.id && !x.tweezijdig)) {
+      const index = Number(v.id.split("#")[1]);
+      const m = snede.has(index) ? undefined : per.get(index);
+      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
+    }
+  }
+  // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
+  for (const v of vh.filter((x) => x.gleuf)) {
+    const helft = b.delen.find((d) => `gleuf:${d.blok.id}` === v.id);
+    const m = helft?.bekleed?.[0]?.materiaal;
+    uit.set(v.id, { kleur: tint(m && m.soort !== "karton" ? m.kleur : KLEUR.karton, 0.72), linnen: false, geest: !!helft?.geest, actie: false, lijm: false });
+  }
+  for (const p of b.papier) {
+    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...(p.rol ? { label: p.rol } : {}) });
+  }
+  return uit;
+}
+
+/** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
+function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number }): string[] {
+  const uit: string[] = [];
+  // de grootste stukken per veelhoek dragen de code en het label
+  const grootste = new Map<string, { f: Fragment; a: number }>();
+  const perDeel = new Map<string, { f: Fragment; a: number }>();
+  for (const f of frags) {
+    const a = opp2(f.punten.map(P));
+    const g = grootste.get(f.bron.id);
+    if (!g || a > g.a) grootste.set(f.bron.id, { f, a });
+    const d = perDeel.get(f.bron.deel);
+    if (!d || a > d.a) perDeel.set(f.bron.deel, { f, a });
+  }
+  const lijmGetekend = new Set<string>();
+  const m = KIJK_MAT[b.camera];
+  for (const f of frags) {
+    const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
+    const q = f.punten.map(P);
+    const vul = tint(s.kleur, licht(f.bron.normaal));
+    const dek = s.geest ? 0.12 : s.dekking;
+    const dekking = dek !== undefined ? ` fill-opacity="${n3(dek)}"` : "";
+    uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
+    if (!s.geest) {
+      if (s.linnen) uit.push(weefsel(q, s.kleur));
+      else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur));
+      if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm));
+    }
+    // N40: een lijmstrook op een deel van het zijvlak
+    if (!lijmGetekend.has(f.bron.id)) {
+      for (const l of b.lijm.filter((x) => x.punten && `${x.blok}#${x.index}` === f.bron.id)) {
+        const z = l.punten!.map((p) => P(matPunt(m, p)));
+        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15));
+      }
+      lijmGetekend.add(f.bron.id);
+    }
+    // de randen: echt (geen snede van de BSP); een vouwlijn van het papier dun gestreept
+    const randen: string[] = [];
+    const vouwen: string[] = [];
+    f.punten.forEach((_, i) => {
+      if (!f.rand[i]) return;
+      const a = q[i]!;
+      const c = q[(i + 1) % q.length]!;
+      (f.vouw[i] ? vouwen : randen).push(`M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}`);
+    });
+    if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
+    if (randen.length) {
+      const d = randen.join(" ");
+      // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
+      if (s.actie) uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
+      else uit.push(`<path d="${d}" stroke="${s.geest ? KLEUR.geestLijn : KLEUR.lijn}" stroke-width="0.2" fill="none" stroke-linecap="round"${s.geest ? ' stroke-dasharray="0.8 0.5"' : ""}/>`);
+    }
+    // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
+    if (!s.geest && opties.labels) {
+      const g = perDeel.get(f.bron.deel);
+      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(s.code)}" `));
+      const gl = grootste.get(f.bron.id);
+      if (s.label && gl?.f === f) {
+        const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));
+        const h = Math.max(...q.map((p) => p.y)) - Math.min(...q.map((p) => p.y));
+        const tekst = t.rolLabel(s.label);
+        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) uit.push(tekstMidden(q, tekst, TEKST_MIN, tint(s.kleur, 0.45), false));
+      }
+    }
+  }
+  void opties.schaal;
+  void matRichting;
+  return uit;
+}
+
+/** Past een tekst (midden op het zwaartepunt) helemaal binnen de veelhoek? */
+function pastIn(q: P2[], tekst: string, grootte: number): boolean {
+  const c = zwaartepunt(q);
+  if (!c) return false;
+  const w = tekst.length * grootte * 0.55;
+  const h = grootte;
+  return [
+    [c.x - w / 2, c.y - h / 2],
+    [c.x + w / 2, c.y - h / 2],
+    [c.x + w / 2, c.y + h / 2],
+    [c.x - w / 2, c.y + h / 2],
+  ].every(([x, y]) => binnen(q, x!, y!));
+}
+
+function zwaartepunt(q: P2[]): P2 | undefined {
+  let cx = 0;
+  let cy = 0;
+  let a = 0;
+  q.forEach((p, i) => {
+    const r = q[(i + 1) % q.length]!;
+    const k = p.x * r.y - r.x * p.y;
+    a += k;
+    cx += (p.x + r.x) * k;
+    cy += (p.y + r.y) * k;
+  });
+  if (Math.abs(a) < 1e-9) return undefined;
+  return { x: cx / (3 * a), y: cy / (3 * a) };
+}
+
+function tekstMidden(q: P2[], tekst: string, grootte: number, kleur: string, vet: boolean): string {
+  let cx = 0;
+  let cy = 0;
+  let a = 0;
+  q.forEach((p, i) => {
+    const r = q[(i + 1) % q.length]!;
+    const k = p.x * r.y - r.x * p.y;
+    a += k;
+    cx += (p.x + r.x) * k;
+    cy += (p.y + r.y) * k;
+  });
+  if (Math.abs(a) < 1e-9) return "";
+  cx /= 3 * a;
+  cy /= 3 * a;
+  return `<text x="${n3(cx)}" y="${n3(cy + grootte * 0.35)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="middle" fill="${kleur}"${vet ? ' font-weight="bold"' : ""}>${esc(tekst)}</text>`;
+}
+
+/** BT6a (STOP 1): de vaste maten van de pijlen op papier (mm). */
+export const PIJL = { recht: 8, kop: 2.5, zigzag: 12, boog: 8, dikte: 0.5 } as const;
+
+/** BT6, BT6a: een pijl op papier. De lijn eindigt altijd in het midden van de basis van de punt (op de as). */
+function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
+  let a = P(p.van);
+  const b = P(p.naar);
+  const kop = PIJL.kop;
+  const lijnNaarKop = (van: P2, tot: P2, u: [number, number]) => {
+    // de lijn stopt in het midden van de basis van de punt
+    const e = { x: tot.x - u[0] * kop * 0.95, y: tot.y - u[1] * kop * 0.95 };
+    return `M${n3(van.x)} ${n3(van.y)} L${n3(e.x)} ${n3(e.y)}`;
+  };
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (p.soort === "recht") {
+    if (l < 1e-6) return "";
+    const u: [number, number] = [(b.x - a.x) / l, (b.y - a.y) / l];
+    // BT6a: vaste lengte; aan het begin (aan het actiedeel) of aan het eind (op het doel)
+    const L = PIJL.recht;
+    const van = p.vast === "eind" ? { x: b.x - u[0] * L, y: b.y - u[1] * L } : a;
+    const tot = p.vast === "eind" ? b : p.vast === "begin" ? { x: a.x + u[0] * L, y: a.y + u[1] * L } : b;
+    const d = lijnNaarKop(van, tot, u);
+    return `<g data-pijl="recht"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([tot.x, tot.y], u, kop, kleur)}</g>`;
+  }
+  if (p.soort === "boog") {
+    let v = p.via ? P(p.via) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 5 };
+    // BT6a (STOP 1): een boogpijl is op papier ten minste 8 mm (koorde); een kortere boog wordt om de punt vergroot
+    if (l < PIJL.boog) {
+      const f = PIJL.boog / Math.max(l, 1e-6);
+      const schaal = (q: P2): P2 => ({ x: b.x + (q.x - b.x) * f, y: b.y + (q.y - b.y) * f });
+      if (l < 1e-6) return "";
+      v = schaal(v);
+      a = schaal(a);
+    }
+    // BT6a: een boog blijft op papier zichtbaar krom: het hoogste punt ligt ten minste 1/4 van de koorde naast de koorde
+    {
+      const k = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const n = { x: -(b.y - a.y) / k, y: (b.x - a.x) / k };
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const h = (v.x - m.x) * n.x + (v.y - m.y) * n.y;
+      const min = k / 4;
+      if (Math.abs(h) < min) {
+        // de kant van de wereld-boog; zonder kant: naar boven op papier
+        const teken = Math.abs(h) > 1e-6 ? Math.sign(h) : n.y < 0 ? 1 : -1;
+        v = { x: m.x + n.x * min * teken, y: m.y + n.y * min * teken };
+      }
+    }
+    const c = { x: 2 * v.x - (a.x + b.x) / 2, y: 2 * v.y - (a.y + b.y) / 2 };
+    // de raaklijn aan het eind (b − c) is de as van de punt; de kromme stopt op de basis van de punt
+    const tl = Math.hypot(b.x - c.x, b.y - c.y) || 1;
+    const u: [number, number] = [(b.x - c.x) / tl, (b.y - c.y) / tl];
+    const e = { x: b.x - u[0] * kop * 0.95, y: b.y - u[1] * kop * 0.95 };
+    const boog = `M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}`;
+    return `<g data-pijl="boog"><path d="${boog}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${boog}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}</g>`;
+  }
+  if (p.soort === "zigzag") {
+    // BT6a: vaste lengte, gecentreerd op het midden van van–naar; recht in en uit, zodat beide punten op de as staan
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const u: [number, number] = l > 1e-6 ? [(b.x - a.x) / l, (b.y - a.y) / l] : [1, 0];
+    const L = PIJL.zigzag / 2;
+    const A = { x: m.x - u[0] * L, y: m.y - u[1] * L };
+    const B = { x: m.x + u[0] * L, y: m.y + u[1] * L };
+    const r = kop * 0.95;
+    const in1 = { x: A.x + u[0] * (r + 1.2), y: A.y + u[1] * (r + 1.2) };
+    const uit1 = { x: B.x - u[0] * (r + 1.2), y: B.y - u[1] * (r + 1.2) };
+    const z = zigzag([in1.x, in1.y], [uit1.x, uit1.y], 3, 1.1);
+    const pts = [{ x: A.x + u[0] * r, y: A.y + u[1] * r }, ...z.map(([x, y]) => ({ x, y })), { x: B.x - u[0] * r, y: B.y - u[1] * r }];
+    return `<g data-pijl="zigzag"><path d="${pad(pts, false)}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linejoin="round"/><path d="${pad(pts, false)}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none" stroke-linejoin="round"/>${punt([B.x, B.y], u, kop, kleur)}${punt([A.x, A.y], [-u[0], -u[1]], kop, kleur)}</g>`;
+  }
+  // draai: een boog boven het werkstuk met "180°"; de punt volgt de raaklijn
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const h = Math.max(5, l * 0.35);
+  const c = { x: m.x, y: m.y - 2 * h };
+  const tl = Math.hypot(b.x - c.x, b.y - c.y) || 1;
+  const u: [number, number] = [(b.x - c.x) / tl, (b.y - c.y) / tl];
+  const e = { x: b.x - u[0] * kop * 0.95, y: b.y - u[1] * kop * 0.95 };
+  return `<g data-pijl="draai"><path d="M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}<text x="${n3(m.x)}" y="${n3(m.y - h - 1.5)}" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="${kleur}">${esc(p.tekst ?? "180°")}</text></g>`;
+}
+
+/**
+ * BT8, BT8a (STOP 1): een maatlijn met hulplijnen en het getal (3 mm hoog). De hulplijnen lopen in het vlak van wat
+ * gemeten wordt (`opzij`, in de wereld), dus onder dezelfde hoek als dat vlak in de tekening.
+ */
+function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken): string {
+  const a = P(m.van);
+  const b = P(m.naar);
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (l < 0.3) return "";
+  const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
+  // de richting van de hulplijnen: in het vlak (opzij), anders loodrecht op papier, van het midden af
+  let nrm = { x: -u.y, y: u.x };
+  const zij = m.opzij ?? opzijVan(m);
+  if (zij) {
+    const q = P([m.van[0] + zij[0] * 10, m.van[1] + zij[1] * 10, m.van[2] + zij[2] * 10]);
+    const ql = Math.hypot(q.x - a.x, q.y - a.y);
+    if (ql > 1e-6 && Math.abs(((q.x - a.x) * u.y - (q.y - a.y) * u.x) / ql) > 0.25) nrm = { x: (q.x - a.x) / ql, y: (q.y - a.y) / ql };
+  } else {
+    const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if ((c.x - midden.x) * nrm.x + (c.y - midden.y) * nrm.y < 0) nrm = { x: -nrm.x, y: -nrm.y };
+  }
+  const off = 3;
+  const A = { x: a.x + nrm.x * off, y: a.y + nrm.y * off };
+  const B = { x: b.x + nrm.x * off, y: b.y + nrm.y * off };
+  const hulp = `M${n3(a.x + nrm.x * 0.6)} ${n3(a.y + nrm.y * 0.6)} L${n3(A.x + nrm.x)} ${n3(A.y + nrm.y)} M${n3(b.x + nrm.x * 0.6)} ${n3(b.y + nrm.y * 0.6)} L${n3(B.x + nrm.x)} ${n3(B.y + nrm.y)}`;
+  const kop = Math.min(1.2, l / 3);
+  const binnenPijl = l > 3 ? `${punt([A.x, A.y], [-u.x, -u.y], kop, KLEUR.maat)}${punt([B.x, B.y], [u.x, u.y], kop, KLEUR.maat)}` : `${punt([A.x, A.y], [u.x, u.y], 1.2, KLEUR.maat)}${punt([B.x, B.y], [-u.x, -u.y], 1.2, KLEUR.maat)}`;
+  const tekst = m.tegen ? m.tegen : t.getal(m.waarde);
+  const T = { x: (A.x + B.x) / 2 + nrm.x * 2.6, y: (A.y + B.y) / 2 + nrm.y * 2.6 + 1 };
+  return `<g data-maat="${esc(m.naam)}"><path d="${hulp} M${n3(A.x)} ${n3(A.y)} L${n3(B.x)} ${n3(B.y)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none"/>${binnenPijl}<rect x="${n3(T.x - tekst.length * 0.9 - 0.4)}" y="${n3(T.y - 2.5)}" width="${n3(tekst.length * 1.8 + 0.8)}" height="3.3" rx="0.5" fill="#ffffff" fill-opacity="0.9"/><text x="${n3(T.x)}" y="${n3(T.y)}" font-family="sans-serif" font-size="3" text-anchor="middle" fill="${KLEUR.maat}">${esc(tekst)}</text></g>`;
+}
+
+/** BT8a: zonder opgegeven richting: horizontaal en loodrecht op de maat (een maat op een liggend vlak). */
+function opzijVan(m: BeeldMaat): Vec3 | undefined {
+  const d: Vec3 = [m.naar[0] - m.van[0], m.naar[1] - m.van[1], m.naar[2] - m.van[2]];
+  const l = Math.hypot(...d);
+  if (l < 1e-9 || Math.abs(d[1]) / l > 0.9) return undefined;
+  const z: Vec3 = [-d[2] / l, 0, d[0] / l];
+  return z;
+}
+
+/** BT11: de oriëntatiekubus (6 mm): V = voor, B = boven; na omdraaien ligt B onder (gestreept). */
+function kubusSvg(b: Beeld, x: number, y: number): string {
+  const m = KIJK_MAT[b.camera];
+  const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
+  const hoek = (p: Vec3) => {
+    const q = projecteer(matPunt(m, p));
+    return { x: q.x, y: q.y };
+  };
+  const zijden: { naam: string; n: Vec3; punten: Vec3[] }[] = [
+    { naam: "boven", n: [0, 1, 0], punten: [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]] },
+    { naam: "onder", n: [0, -1, 0], punten: [[0, 0, 0], [0, 0, 1], [1, 0, 1], [1, 0, 0]] },
+    { naam: "voor", n: [0, 0, 1], punten: [[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1]] },
+    { naam: "achter", n: [0, 0, -1], punten: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]] },
+    { naam: "rechts", n: [1, 0, 0], punten: [[1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0]] },
+    { naam: "links", n: [-1, 0, 0], punten: [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]] },
+  ];
+  const alle = zijden.flatMap((s) => s.punten.map(hoek));
+  const mx = Math.min(...alle.map((p) => p.x));
+  const my = Math.min(...alle.map((p) => p.y));
+  const P = (p: Vec3) => {
+    const q = hoek(p);
+    return { x: x + (q.x - mx) * z, y: y + (q.y - my) * z };
+  };
+  // B (boven van het werkstuk): de bovenkant, of na omdraaien de onderkant
+  const bNaam = b.omgedraaid ? "onder" : "boven";
+  const uit: string[] = [];
+  const achter: string[] = [];
+  const zichtbaar: P2[] = [];
+  const verborgen: { q: P2[]; label: string }[] = [];
+  const midden = (q: P2[]) => ({ x: q.reduce((t, p) => t + p.x, 0) / q.length, y: q.reduce((t, p) => t + p.y, 0) / q.length });
+  for (const s of zijden) {
+    const n = matRichting(m, s.n);
+    const zicht = n[0] + n[1] + n[2] > 1e-6;
+    const q = s.punten.map(P);
+    const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
+    if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
+    // W10 (STOP 2): een verborgen zijde (V van achter gezien) staat gestippeld bovenop, anders dekken de zichtbare vlakken hem
+    else if (label) achter.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
+    if (label && zicht) {
+      uit.push(tekstMidden(q, label, TEKST_MIN, "#222", true));
+      zichtbaar.push(midden(q));
+    } else if (label) verborgen.push({ q, label });
+  }
+  // een verborgen letter alleen als hij niet over een zichtbare letter valt (de kubus na omdraaien: B onder, V voor)
+  for (const v of verborgen) if (zichtbaar.every((c) => Math.hypot(c.x - midden(v.q).x, c.y - midden(v.q).y) > TEKST_MIN * 1.2)) achter.push(tekstMidden(v.q, v.label, TEKST_MIN, "#888", true));
+  return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}${achter.join("")}</g>`;
+}
+
+let teller = 0;
+
+/** H25: één beeld als SVG in zijn kader. */
+export function beeldSvg(b: Beeld, t: BeeldTeken): string {
+  const k = t.kader;
+  const id = `b${(teller++).toString(36)}`;
+  const vh = veelhoekenVan(b);
+  const st = stijlen(b, vh);
+  const frags = bspVolgorde(vh, b.camera);
+  const m = KIJK_MAT[b.camera];
+  // de omhulling op papier (vóór schalen) van alles wat getekend wordt
+  const wereld: Vec3[] = puntenVanBeeld(b);
+  const pr = wereld.map((p) => projecteer(matPunt(m, p)));
+  const minX = Math.min(...pr.map((p) => p.x));
+  const maxX = Math.max(...pr.map((p) => p.x));
+  const minY = Math.min(...pr.map((p) => p.y));
+  const maxY = Math.max(...pr.map((p) => p.y));
+  // het tekengebied (gelijk aan camera.ts): onder de rij met letter en symbolen
+  const g = t.klein ? { x: k.x + 1, y: k.y + 1, b: k.b - 2, h: k.h - 2 } : tekenGebied(k);
+  // zonder schaal (locator, legenda): passend in het kader
+  const s = b.schaal ?? Math.min(g.b / Math.max(maxX - minX, 1e-6), g.h / Math.max(maxY - minY, 1e-6));
+  // SH3: met een loep schuift de tekening naar links en staat de loep rechts, als er plaats is
+  const breed = (maxX - minX) * s;
+  const metLoep = !!b.loep && !t.klein && g.b - breed >= 2 * loepStraal(k) + 4;
+  const cx = metLoep ? g.x + breed / 2 + 1 : g.x + g.b / 2;
+  const cy = g.y + g.h / 2;
+  const ox = cx - ((minX + maxX) / 2) * s;
+  const oy = cy - ((minY + maxY) / 2) * s;
+  const Pk = (p: Vec3): P2 => {
+    const q = projecteer(p);
+    return { x: ox + q.x * s, y: oy + q.y * s };
+  };
+  const P = (p: Vec3): P2 => Pk(matPunt(m, p));
+  const uit: string[] = [`<defs><clipPath id="${id}"><rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}"/></clipPath></defs>`, `<g clip-path="url(#${id})" data-beeld="${b.id}">`];
+  // BT10 (STOP 1): de tafel onder het werkstuk; waar voor is, toont de oriëntatiekubus (geen tekst "VOOR")
+  if (wereld.length) {
+    const ymin = Math.min(...vh.flatMap((v) => v.punten.map((p) => p[1])));
+    const xs = vh.flatMap((v) => v.punten.map((p) => p[0]));
+    const zs = vh.flatMap((v) => v.punten.map((p) => p[2]));
+    const r = TAFEL_RAND;
+    const [x0, x1, z0, z1] = [Math.min(...xs) - r, Math.max(...xs) + r, Math.min(...zs) - r, Math.max(...zs) + r];
+    const hoeken: Vec3[] = [[x0, ymin - 0.3, z0], [x1, ymin - 0.3, z0], [x1, ymin - 0.3, z1], [x0, ymin - 0.3, z1]];
+    uit.push(`<path d="${pad(hoeken.map(P))}" fill="${KLEUR.tafel}" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>`);
+  }
+  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s }));
+  // HM6: het doelvak (streeplijn in de actiekleur) met het nummer
+  if (b.vak) {
+    const q = b.vak.punten.map(P);
+    uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.4" stroke-dasharray="1.5 1" data-vak="1"/>`);
+    if (b.vak.nummer) uit.push(tekstMidden(q, b.vak.nummer, 4, t.actie, true));
+  }
+  // BT7: richtlijnen
+  for (const r of b.richtlijnen) {
+    const a = P(r.van);
+    const c = P(r.naar);
+    uit.push(`<path d="M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}" stroke="${t.actie}" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>`);
+  }
+  // BB6: breuklijn van een afgebroken vel
+  for (const p of b.papier.filter((x) => x.breuk)) {
+    const [a, c] = p.breuk!.map(P) as [P2, P2];
+    const z = zigzag([a.x, a.y], [c.x, c.y], 2, 1.3);
+    uit.push(`<path d="${pad(z.map(([x, y]) => ({ x, y })), false)}" stroke="#ffffff" stroke-width="1.4" fill="none"/><path d="${pad(z.map(([x, y]) => ({ x, y })), false)}" stroke="#333" stroke-width="0.25" fill="none" data-breuk="1"/>`);
+  }
+  for (const p of b.pijlen) uit.push(pijlSvg(p, P, t.actie));
+  const midden = { x: cx, y: cy };
+  // SH3: met een loep staan de maten in de loep (daar zijn ze leesbaar)
+  // SH3b: een maat buiten de loep die op papier ten minste 8 mm is, staat in het beeld zelf
+  const inLoep = (x: BeeldMaat) => !!b.loep && [x.van, x.naar].every((p) => Math.hypot(p[0] - b.loep!.midden[0], p[1] - b.loep!.midden[1], p[2] - b.loep!.midden[2]) <= b.loep!.straal * 1.05);
+  for (const x of b.maten) if (!b.loep || (!inLoep(x) && x.waarde * s >= 8)) uit.push(maatSvg(x, P, midden, t));
+  // SH3: de loep
+  if (b.loep) uit.push(loepSvg(b, frags, st, P, t, k, { minX: ox + minX * s, maxX: ox + maxX * s, minY: oy + minY * s, maxY: oy + maxY * s }, metLoep, Pk));
+  uit.push("</g>");
+  if (t.klein) return uit.join("\n");
+  // LY3: de letter; 3.3: de symbolen rechtsboven; BT5: "doorzichtig" bij een geest
+  if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
+  const symbolen = [...b.symbolen];
+  if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
+  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
+  // BT11: oriëntatiekubus linksonder
+  uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 11));
+  return uit.join("\n");
+}
+
+/** SH3, SH3c: de loep is 30 mm op papier (LOEP_STRAAL); in een klein kader (legenda) kleiner, zodat hij erin past. */
+function loepStraal(k: Kader): number {
+  return Math.min(LOEP_STRAAL, (k.h - 12) / 2);
+}
+
+function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
+  const l = b.loep!;
+  const r = loepStraal(k);
+  const doel = P(l.midden);
+  const kandidaten = rechts ? [{ x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + 8), k.y + k.h - r - 2) }] : [
+    { x: k.x + k.b / 2, y: k.y + r + 8 },
+    { x: k.x + k.b / 2, y: k.y + k.h - r - 2 },
+    { x: k.x + k.b - r - 2, y: k.y + r + 8 },
+    { x: k.x + r + 2, y: k.y + r + 8 },
+    { x: k.x + k.b - r - 2, y: k.y + k.h - r - 2 },
+    { x: k.x + r + 2, y: k.y + k.h - r - 10 },
+  ];
+  // SH3a (STOP 1): de loep op de plaats waar hij het minst van de tekening bedekt (punten in de cirkel getest op de
+  // getekende vlakken), en niet op het detail zelf
+  void geo;
+  const vlak = frags.map((f) => f.punten.map(Pkam));
+  const bedekt = (c: P2) => {
+    let n = 0;
+    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+      const x = c.x + (i / 4) * r * 0.95;
+      const y = c.y + (j / 4) * r * 0.95;
+      if ((x - c.x) ** 2 + (y - c.y) ** 2 > r * r) continue;
+      if (vlak.some((q) => binnen(q, x, y))) n++;
+    }
+    return n + (Math.hypot(c.x - doel.x, c.y - doel.y) < r + 3 ? 1000 : 0);
+  };
+  const c = rechts ? kandidaten[0]! : [...kandidaten].sort((a, b2) => bedekt(a) - bedekt(b2))[0]!;
+  const v = l.vergroting;
+  const s = (b.schaal ?? 1) * v;
+  const m = KIJK_MAT[b.camera];
+  const md = projecteer(matPunt(m, l.midden));
+  const Pk = (p: Vec3): P2 => {
+    const q = projecteer(p);
+    return { x: c.x + (q.x - md.x) * s, y: c.y + (q.y - md.y) * s };
+  };
+  const id = `l${(teller++).toString(36)}`;
+  const binnenLoep = tekenStukken(frags, st, Pk, t, b, { labels: false, schaal: s });
+  const Pw = (p: Vec3) => Pk(matPunt(m, p));
+  // in de loep alleen de maten van het detail (binnen de loep)
+  const binnenL = (x: BeeldMaat) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05);
+  const maten = b.maten.filter(binnenL).map((x) => maatSvg(x, Pw, c, t));
+  // SU1: richtlijnen (sneden) ook in de loep
+  for (const r of b.richtlijnen) {
+    const a0 = Pw(r.van);
+    const c0 = Pw(r.naar);
+    maten.unshift(`<path d="M${n3(a0.x)} ${n3(a0.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${t.actie}" stroke-width="0.5" stroke-dasharray="1.2 0.8" fill="none" data-richtlijn="1"/>`);
+  }
+  const klein = l.straal * (b.schaal ?? 1);
+  const d = { x: c.x - doel.x, y: c.y - doel.y };
+  const dl = Math.hypot(d.x, d.y) || 1;
+  const rand = { x: c.x - (d.x / dl) * r, y: c.y - (d.y / dl) * r };
+  const plek = { x: doel.x + (d.x / dl) * klein, y: doel.y + (d.y / dl) * klein };
+  return [
+    `<g data-loep="${v}:1">`,
+    `<circle cx="${n3(doel.x)}" cy="${n3(doel.y)}" r="${n3(klein)}" fill="none" stroke="#333" stroke-width="0.25"/>`,
+    `<path d="M${n3(plek.x)} ${n3(plek.y)} L${n3(rand.x)} ${n3(rand.y)}" stroke="#333" stroke-width="0.25"/>`,
+    `<circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}" fill="#ffffff" stroke="none"/>`,
+    `<defs><clipPath id="${id}"><circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}"/></clipPath></defs>`,
+    `<g clip-path="url(#${id})"><rect x="${n3(c.x - r)}" y="${n3(c.y - r)}" width="${n3(2 * r)}" height="${n3(2 * r)}" fill="${KLEUR.tafel}"/>${binnenLoep.join("")}${maten.join("")}</g>`,
+    `<circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}" fill="none" stroke="#333" stroke-width="0.4"/>`,
+    `<rect x="${n3(c.x - 4)}" y="${n3(c.y + r - 2.6)}" width="8" height="4" rx="1" fill="#ffffff" stroke="#333" stroke-width="0.25"/>`,
+    `<text x="${n3(c.x)}" y="${n3(c.y + r + 0.4)}" font-family="sans-serif" font-size="2.8" text-anchor="middle" font-weight="bold" fill="#222">${v}:1</text>`,
+    `</g>`,
+  ].join("");
+}

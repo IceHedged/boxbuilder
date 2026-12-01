@@ -1,5 +1,4 @@
 // Plan 0.2, hoofdstuk 9 (T11): handleiding per template.
-import { readFileSync } from "node:fs";
 import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";

@@ -1,0 +1,287 @@
+// H25 (plan 0.8): de recepten zonder eigen hoofdstuk: karton snijden (LY8), sluiting en lusje (SU2, SU3: in 0.8.0
+// W8 uitgebreid met sneden en lus; nu: plaatsen met lijm), scharnierstappen van een onderdeel (SN2) en "Klaar" (WS4).
+// Geen DOM.
+import { eigenBlokken } from "../onderdelen";
+import { omhulling, type Blok3D } from "../ruimte";
+import { standVan } from "../stand";
+import { stapBlokken, context, werkstukBlokken } from "../handleiding";
+import type { Beeld } from "./handeling";
+import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
+import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type ReceptContext } from "./recept";
+import { scharnierBeelden } from "./scharnier";
+import { lidVan } from "./samenvoegen";
+
+/** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
+const LIJMVLAK = 25;
+
+/** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
+export function kartonSnijden(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, "karton");
+  const blokken: Blok3D[] = [];
+  let x = 0;
+  let z = 0;
+  let rij = 0;
+  const breed = 420;
+  for (const d of c.r.karton) {
+    if (d.aantal <= 0) continue;
+    if (x > 0 && x + d.lengte > breed) {
+      x = 0;
+      z += rij + 15;
+      rij = 0;
+    }
+    blokken.push({ id: `snij:${d.code}`, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, c.t, z + d.breedte] });
+    x += d.lengte + 15;
+    rij = Math.max(rij, d.breedte);
+  }
+  uit.voeg({ soort: "snijden", zin: zin("beeld.snijden"), noemt: ["lid.delen"], delen: delenVan(blokken, () => "actie") /* N39: wat gesneden wordt */, symbolen: [{ soort: "snijden" }] });
+  return uit.lijst;
+}
+
+/** SU2, SU3 (basis): de sluitingsdelen of de lusjes met lijm op hun plaats. */
+export function opPlaats(c: ReceptContext): Beeld[] {
+  const x = c.onderdelen.find((d) => d.id === c.stap.onderdeel);
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
+  const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
+  const blokken = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
+  const ids = new Set(c.stap.nieuw);
+  const actie = blokken.filter((b) => ids.has(b.id));
+  const rest = blokken.filter((b) => !ids.has(b.id));
+  if (actie.length === 0) return [];
+  const naam = x ? lidVan(c, x.id) : "lid.bak";
+  const baan = vrijeBaan(actie, rest);
+  if ("fout" in baan) throw new Error(`HM2: ${baan.fout} (${c.stap.id})`);
+  const begin = verplaats(actie, maal(baan.weg, baan.afstand));
+  const contact = contactVlakken(actie, rest);
+  const sleutel = c.stap.soort === "lusje" ? "beeld.lusje" : "beeld.sluitingLijm";
+  const codes = [...new Set(actie.map((b) => b.code))];
+  const b = uit.voeg({ soort: "plaatsen", zin: zin(sleutel, { actie: codes.join(", ") }, { gastheer: naam }), noemt: [...codes, naam], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
+  const r0 = maal(baan.weg, -1);
+  const vp = voorPunt(begin, r0);
+  b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, r0), vast: "begin" });
+  b.richtlijnen = richtlijnen(begin, actie, maal(baan.weg, -1));
+  uit.voeg({ soort: "aandrukken", zin: zin("beeld.sluitingAan", { actie: codes.join(", ") }), noemt: codes, delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "aandrukken" }] });
+  return uit.lijst;
+}
+
+/** SN2: de scharnierstappen van één onderdeel (kast plat, binnenscharnieren). */
+export function scharnierStap(c: ReceptContext): Beeld[] {
+  const x = c.onderdelen.find((d) => d.id === c.stap.onderdeel);
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
+  const ids = new Set([...c.stap.zichtbaar, ...c.stap.nieuw]);
+  const blokken = x ? eigenBlokken(c.r, x, c.alle).filter((b) => ids.has(b.id)) : standVan(c.r, 0, c.alle).filter((b) => ids.has(b.id));
+  return scharnierBeelden(c, blokken, c.stap.scharnieren, uit);
+}
+
+/** WS4: "Klaar": de doos dicht en open, met al het papier en linnen in kleur. */
+export function klaar(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, "klaar");
+  const w = werkstukBlokken(c.r);
+  const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
+  uit.voeg({ soort: "controleren", zin: zin("beeld.klaarDicht"), delen: delenVan(standVan(c.r, 0, [...w, ...ook]), () => "rest") });
+  if ((c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel")) {
+    uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(standVan(c.r, 1, [...w, ...ook]), () => "rest") });
+  }
+  void omhulling;
+  return uit.lijst;
+}
+
+/** De as van de kleinste maat van een blok. */
+function dunsteAs(b: Blok3D): 0 | 1 | 2 {
+  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
+}
+
+/** SU1: een snede als lijn op het zijvlak van de plaat: de voet van een poot (langs zijn langste vlakke as). */
+function snedeOp(poot: Blok3D, plaat: Blok3D): { van: [number, number, number]; naar: [number, number, number] } {
+  const d = dunsteAs(plaat);
+  const vlak = Math.abs(poot.min[d]! - plaat.max[d]!) <= Math.abs(poot.max[d]! - plaat.min[d]!) ? plaat.max[d]! : plaat.min[d]!;
+  const assen = ([0, 1, 2] as const).filter((i) => i !== d);
+  const langs = assen.reduce((a, i) => (poot.max[i]! - poot.min[i]! > poot.max[a]! - poot.min[a]! ? i : a), assen[0]!);
+  const m = [0, 1, 2].map((i) => (poot.min[i]! + poot.max[i]!) / 2) as [number, number, number];
+  m[d] = vlak;
+  const van = [...m] as [number, number, number];
+  const naar = [...m] as [number, number, number];
+  van[langs] = poot.min[langs]!;
+  naar[langs] = poot.max[langs]!;
+  return { van, naar };
+}
+
+/**
+ * SU2 (W8): de sluiting in vijf handelingen: a. sneden aftekenen en snijden (afstand van de sneden, lengte van een
+ * snede) · b. de band door de sneden (hoogte van de lus) · c. de band binnen vastlijmen · d. het lipje met de pen op
+ * de andere plaat (lengte van het lipje) · e. proef: de lus over de pen. De maten komen uit `r.sluiting` en de
+ * blokken (SU1).
+ */
+export function sluitingStap(c: ReceptContext): Beeld[] {
+  const s = c.r.sluiting;
+  if (!s || c.stap.soort !== "sluiting") return opPlaats(c);
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
+  const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
+  let blokken = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
+  // SU2: de lus zit op een plaat van een ander onderdeel (bakkentoren: WB1 van helft B, al met helft A verbonden):
+  // dan het hele werkstuk dat al bestaat, dicht
+  if (!blokken.some((b) => b.id === s.lusOp)) {
+    const ids0 = new Set(c.stap.nieuw);
+    blokken = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids0.has(b.id)) && (b.materiaal === "karton" || ids0.has(b.id) || b.volgt));
+  }
+  const ids = new Set(c.stap.nieuw);
+  const actie = blokken.filter((b) => ids.has(b.id));
+  const rest = blokken.filter((b) => !ids.has(b.id));
+  const lus = actie.filter((b) => b.code === "lus");
+  const lip = actie.filter((b) => b.code === "lipje" || b.code === "pen");
+  const plaat = rest.find((b) => b.id === s.lusOp);
+  const penPlaat = rest.find((b) => b.id === s.penAan);
+  if (!lus.length || !lip.length || !plaat || !penPlaat) return opPlaats(c);
+  const poten = lus.filter((b) => /[ab]$/.test(b.id));
+  const sneden = poten.map((p) => snedeOp(p, plaat));
+  const n = s.posities.length;
+  // a. sneden aftekenen en snijden
+  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39: de plaat waarin gesneden wordt
+  a.richtlijnen = sneden;
+  if (sneden.length >= 2) {
+    const [s0, s1] = sneden as [(typeof sneden)[0], (typeof sneden)[0]];
+    const m0 = middenVan([{ ...plaat, min: s0.van, max: s0.naar }]);
+    const m1 = middenVan([{ ...plaat, min: s1.van, max: s1.naar }]);
+    const langs = eenheidVan(s0.van, s0.naar);
+    a.maten.push({ van: m0, naar: m1, waarde: Math.round(s.lus.afstandSneden * 10) / 10, naam: "a", hoofd: true, opzij: langs });
+    a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(s.lus.breedte * 10) / 10, naam: "l", opzij: eenheidVan(m0, m1) });
+  }
+  // b. de band door de sneden
+  const baan = vrijeBaan(lus, rest);
+  if ("fout" in baan) throw new Error(`HM2: ${baan.fout} (${c.stap.id})`);
+  const begin = verplaats(lus, maal(baan.weg, baan.afstand));
+  const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lusDoor", { h: g(s.lus.hoogte) }), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  b.richtlijnen = sneden;
+  b.beweging = { actie: lus.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(lus) };
+  const vb = voorPunt(begin, maal(baan.weg, -1));
+  b.pijlen.push({ soort: "recht", van: vb, naar: plus(vb, maal(baan.weg, -1)), vast: "begin" });
+  // c. binnen vastlijmen
+  const cc = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  // N40: lijm op de poten van de lus, de kant tegen de plaat
+  cc.lijm = contactVlakken(lus, [plaat], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
+  const boog = lus.find((z) => !/[ab]$/.test(z.id));
+  if (boog) {
+    const d = dunsteAs(plaat);
+    const top = [0, 1, 2].map((i) => (boog.min[i]! + boog.max[i]!) / 2) as [number, number, number];
+    const voet = [...top] as [number, number, number];
+    voet[d] = snedeOp(poten[0] ?? boog, plaat).van[d];
+    const opz: [number, number, number] = [0, 0, 0];
+    opz[([0, 1, 2] as const).find((i) => i !== d && boog.max[i]! - boog.min[i]! > 1)!] = 1;
+    b.maten.push({ van: voet, naar: top, waarde: Math.round(s.lus.hoogte * 10) / 10, naam: "h", hoofd: true, opzij: opz });
+  }
+  void cc;
+  // d. het lipje met de pen op de andere plaat
+  const lipje = lip.find((z) => z.code === "lipje")!;
+  const la = ([0, 1, 2] as const).reduce((x, i) => (lipje.max[i]! - lipje.min[i]! > lipje.max[x]! - lipje.min[x]! ? i : x), 0 as 0 | 1 | 2);
+  const ll = lipje.max[la]! - lipje.min[la]!;
+  let lipD = lip;
+  let contact = contactVlakken(lip, rest, "alle", 1.5);
+  // S4, BV4, SU1 (STOP 2): het lipje heeft een lijmvlak van ≥ 25 op de plaat met de pen (binnen, onder het
+  // binnenpapier). Raakt het vrije deel de plaat niet (o4: het lipje steekt voorbij de rand van K4), dan ligt het in
+  // dit beeld op de plaat, met een lijmdeel van 25 vanaf de rand; de lijm komt op de plaat
+  if (contact.length === 0) {
+    const dp = dunsteAs(penPlaat);
+    // (de kast ligt plat met de binnenkant boven: het lipje en de pen, die in de lus op de andere plaat haakt, liggen
+    // aan de binnenkant)
+    const boven = dp === 1 || (lipje.min[dp]! + lipje.max[dp]!) / 2 >= (penPlaat.min[dp]! + penPlaat.max[dp]!) / 2;
+    const vlak = boven ? penPlaat.max[dp]! : penPlaat.min[dp]!;
+    const r = boven ? 1 : -1;
+    const naar = (z: Blok3D, onder: number): Blok3D[] => {
+      const d: [number, number, number] = [0, 0, 0];
+      d[dp] = boven ? onder - z.min[dp]! : onder - z.max[dp]!;
+      return verplaats([z], d);
+    };
+    const lipjes = lip.filter((z) => z.code === "lipje").flatMap((z) => naar(z, vlak));
+    const dikte = Math.max(...lipjes.map((z) => z.max[dp]! - z.min[dp]!));
+    const gezakt = [...lipjes, ...lip.filter((z) => z.code !== "lipje").flatMap((z) => naar(z, vlak + r * dikte))];
+    const delen = gezakt.filter((z) => z.code === "lipje").map((lj): Blok3D => {
+      const mid = (lj.min[la]! + lj.max[la]!) / 2;
+      const rand = Math.abs(penPlaat.min[la]! - mid) < Math.abs(penPlaat.max[la]! - mid) ? penPlaat.min[la]! : penPlaat.max[la]!;
+      const naarBinnen = rand === penPlaat.min[la]! ? 1 : -1;
+      // (een rechte doos: zonder de vorm van het plat gelegde blok)
+      const { vorm: _vorm, ...kaal } = lj;
+      void _vorm;
+      const min = [...lj.min] as Blok3D["min"];
+      const max = [...lj.max] as Blok3D["max"];
+      min[la] = Math.min(rand, rand + naarBinnen * LIJMVLAK);
+      max[la] = Math.max(rand, rand + naarBinnen * LIJMVLAK);
+      return { ...kaal, id: `${lj.id}-lijmvlak`, min, max };
+    });
+    lipD = [...gezakt, ...delen];
+    contact = contactVlakken(lipD, rest, "alle", 1.5);
+  }
+  const baan2 = vrijeBaan(lipD, [...rest, ...lus]);
+  if ("fout" in baan2) throw new Error(`HM2: ${baan2.fout} (${c.stap.id})`);
+  const begin2 = verplaats(lipD, maal(baan2.weg, baan2.afstand));
+  const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  dd.beweging = { actie: lipD.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lipD) };
+  const vd = voorPunt(begin2, maal(baan2.weg, -1));
+  dd.pijlen.push({ soort: "recht", van: vd, naar: plus(vd, maal(baan2.weg, -1)), vast: "begin" });
+  dd.richtlijnen = richtlijnen(begin2, lipD, maal(baan2.weg, -1));
+  // (de maat op het lipje zoals het in dit beeld ligt)
+  const lipM = lipD.find((z) => z.code === "lipje" && !z.id.endsWith("-lijmvlak"))!;
+  const lv = [0, 1, 2].map((i) => (lipM.min[i]! + lipM.max[i]!) / 2) as [number, number, number];
+  const ln = [...lv] as [number, number, number];
+  lv[la] = lipM.min[la]!;
+  ln[la] = lipM.max[la]!;
+  const dl = dunsteAs(lipje);
+  const oz: [number, number, number] = [0, 0, 0];
+  oz[([0, 1, 2] as const).find((i) => i !== la && i !== dl)!] = 1;
+  dd.maten.push({ van: lv, naar: ln, waarde: Math.round(ll * 10) / 10, naam: "lipje", hoofd: true, opzij: oz });
+  // e. proef: de lus over de pen
+  // e. de proef in de stand dicht (de lus over de pen)
+  const zicht = new Set([...blokken.map((z) => z.id)]);
+  const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((z) => zicht.has(z.id));
+  uit.voeg({ soort: "controleren", zin: zin("beeld.sluitProef"), noemt: ["lus"], delen: delenVan(dicht, (z) => (ids.has(z.id) ? "actie" : "rest")) });
+  return uit.lijst;
+}
+
+function eenheidVan(a: [number, number, number], b: [number, number, number]): [number, number, number] {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l = Math.hypot(...d) || 1;
+  return [d[0]! / l, d[1]! / l, d[2]! / l];
+}
+
+/**
+ * SU3 (W8): het lusje van een lade: a. de snede in het front aftekenen en snijden (plaats vanaf de rand) · b. het
+ * lusje door de snede · c. aan de binnenkant vastlijmen.
+ */
+export function lusjeStap(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
+  const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
+  const blokken = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
+  const ids = new Set(c.stap.nieuw);
+  const actie = blokken.filter((b) => ids.has(b.id));
+  const rest = blokken.filter((b) => !ids.has(b.id));
+  const front = actie[0]?.volgt ? rest.find((b) => b.id === actie[0]!.volgt) : undefined;
+  if (actie.length === 0 || !front) return opPlaats(c);
+  const sneden = actie.map((l) => snedeOp(l, front));
+  // de plaats van de snede: van de rand van het front tot het midden van de snede, langs de snede
+  const s0 = sneden[0]!;
+  const langs = eenheidVan(s0.van, s0.naar);
+  const asL = langs.findIndex((v) => Math.abs(v) > 0.9) as 0 | 1 | 2;
+  const mid = s0.van.map((v, i) => (v + s0.naar[i]!) / 2) as [number, number, number];
+  const rand = [...mid] as [number, number, number];
+  rand[asL] = front.min[asL]!;
+  const plaats = mid[asL]! - front.min[asL]!;
+  const l = Math.hypot(s0.naar[0] - s0.van[0], s0.naar[1] - s0.van[1], s0.naar[2] - s0.van[2]);
+  const op: [number, number, number] = [0, 1, 0];
+  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
+  a.richtlijnen = sneden;
+  a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", hoofd: true, opzij: op });
+  const baan = vrijeBaan(actie, rest);
+  if ("fout" in baan) throw new Error(`HM2: ${baan.fout} (${c.stap.id})`);
+  const begin = verplaats(actie, maal(baan.weg, baan.afstand));
+  const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  b.richtlijnen = sneden;
+  b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
+  const vp = voorPunt(begin, maal(baan.weg, -1));
+  b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
+  const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  // N40: lijm op de uiteinden van het lusje, de kant tegen het front
+  vastBeeld.lijm = contactVlakken(actie, [front], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
+  return uit.lijst;
+}

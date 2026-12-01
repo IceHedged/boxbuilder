@@ -3,7 +3,7 @@
 // vlakke stukken; elke vouwlijn is een scharnier tussen twee panelen. Het basispaneel (bodem, grootste wand, plaat)
 // gaat op zijn zijde van het skelet; elk ander paneel draait om zijn vouwlijn tot het op het karton ligt (de hoek
 // die het best past). De fases volgen H23.3. Zuiver, geen DOM. Alle maten in mm.
-import { matMaal, matPunt, matRichting, draaiMat, EENHEID, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { matMaal, matPunt, matRichting, draaiMat, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
 import type { Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
@@ -64,7 +64,7 @@ const TEKSTEN: Record<VouwSoort, string[]> = {
 
 // ------------------------------------------------------------------ panelen uit de uitslag (vlakke graaf)
 
-interface Paneel {
+export interface Paneel {
   id: string;
   punten: Punt[];
 }
@@ -309,7 +309,7 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
 }
 
 /** Van een punt van de uitslag (x, y) naar het eigen vlak van het papier (x, 0, y). */
-const lokaal = (p: Punt): Vec3 => [p.x, 0, p.y];
+export const lokaal = (p: Punt): Vec3 => [p.x, 0, p.y];
 
 /** AZ7/H23: de draaihoeken die een paneel kan maken (15°-stappen en de hoeken van een n-hoek). */
 const HOEKEN = (() => {
@@ -322,7 +322,7 @@ const HOEKEN = (() => {
   return [...h].map((x) => (x * Math.PI) / 180);
 })();
 
-interface Geplaatst {
+export interface Geplaatst {
   paneel: Paneel;
   ouder?: string;
   /** Van het vlak van het papier naar de wereld, plat (fase 0) en gevouwen. */
@@ -335,23 +335,33 @@ interface Geplaatst {
 }
 
 /** De doelzijden van het vlak als groepen per vlak in de ruimte (een kast: alle platen samen). */
-function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen): { n: Vec3; punten: Vec3[] }[] {
+function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen, apart = false): { n: Vec3; punten: Vec3[]; opp: number }[] {
   const vlakken: Vlak3[] = skelet.flatMap((b) => {
     const z = zijden.get(b.id);
     return z ? vlakkenVan(b).filter((v) => z.has(v.index)) : [];
   });
-  const groepen: { n: Vec3; c: number; punten: Vec3[] }[] = [];
+  const groepen: { n: Vec3; c: number; punten: Vec3[]; opp: number }[] = [];
+  // (opp: de echte oppervlakte van de zijvlakken; de randen van wanden in één vlak hebben een grote omhulling)
+  const oppVan = (q: Vec3[]) => {
+    let c: Vec3 = [0, 0, 0];
+    for (let i = 0; i < q.length; i++) c = [0, 1, 2].map((k) => c[k]! + kruis(q[i]!, q[(i + 1) % q.length]!)[k]!) as Vec3;
+    return Math.hypot(...c) / 2;
+  };
   for (const v of vlakken) {
     const c = dot(v.normaal, v.punten[0]!);
-    const g = groepen.find((x) => dot(x.n, v.normaal) > 0.999 && Math.abs(x.c - c) < 0.5);
-    if (g) g.punten.push(...v.punten);
-    else groepen.push({ n: v.normaal, c, punten: [...v.punten] });
+    // H17.7 (STOP 2): apart: elk zijvlak een eigen doel (een driehoek op DD, niet op DD met de randen van de wanden)
+    const g = apart ? undefined : groepen.find((x) => dot(x.n, v.normaal) > 0.999 && Math.abs(x.c - c) < 0.5);
+    if (g) {
+      g.punten.push(...v.punten);
+      g.opp += oppVan(v.punten);
+    } else groepen.push({ n: v.normaal, c, punten: [...v.punten], opp: oppVan(v.punten) });
   }
   return groepen;
 }
 
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skelet: Blok3D[], binnen: boolean): Mat {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet): { score: number; m: Mat }[] {
+  const alle: { score: number; m: Mat }[] = [];
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
   const w = Math.max(...xs) - Math.min(...xs);
@@ -359,6 +369,21 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
   const c2 = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
   let best: { score: number; m: Mat } | null = null;
   const kandidaten = groepen.length ? groepen : [{ n: [0, -1, 0] as Vec3, punten: skelet.flatMap((b) => vlakkenVan(b).flatMap((v) => v.punten)) }];
+  // KH2b: is er een bodem: één zijvlak van het karton naar boven, ten minste half zo groot als het paneel? (een groep
+  // telt niet: de bovenranden van een kraag liggen samen ook in één vlak)
+  const vlakOpp = (q: Vec3[]) => {
+    let c: Vec3 = [0, 0, 0];
+    for (let i = 0; i < q.length; i++) c = [0, 1, 2].map((k) => c[k]! + kruis(q[i]!, q[(i + 1) % q.length]!)[k]!) as Vec3;
+    return Math.hypot(...c) / 2;
+  };
+  // H23 (STOP 2): het paneel ligt met zijn echte vorm op de zijde, niet alleen met zijn omhullende rechthoek (een
+  // driehoek in een vierkant: de verkeerde helft ligt in de lucht): de gemiddelde afstand van zijn punten tot het karton
+  // (alleen de platen die dit vel bekleedt: een driehoek past ook op de DD van de andere helft)
+  const lichamen = doel.map(lichaamVan);
+  const cb = basis.punten.reduce((a, r) => ({ x: a.x + r.x / basis.punten.length, y: a.y + r.y / basis.punten.length }), { x: 0, y: 0 });
+  const monsters = [...basis.punten.map((q) => ({ x: q.x + (cb.x - q.x) * 0.15, y: q.y + (cb.y - q.y) * 0.15 })), cb];
+  const naast = (m: Mat) => monsters.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), lichamen), 0) / monsters.length;
+  const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
     // assen in het vlak van de groep
     const n = g.n;
@@ -386,18 +411,27 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
           const t = matPunt(m, lokaal(c2));
           const mm: Mat = [m[0], m[1], m[2], plaats[0] - t[0], m[4], m[5], m[6], plaats[1] - t[1], m[8], m[9], m[10], plaats[2] - t[2]];
           // de lijmkant (lokaal ±y) wijst naar het karton: kies de spiegeling waarbij y van het karton af wijst
-          const s = score + (dot(ny, n) > 0 ? 0 : 1e-3);
+          // H25.6 (AR3): bij gelijke groepen de groep aan de kant van de voorkeur (de kant naar de kijker)
+          // KH2b (STOP 2): binnen ligt het grootste paneel (de bodem van het kruis) op de zijde die naar boven wijst: de
+          // bodem van een bak, de achterwand van een gekantelde kast (anders wint een even grote zijwand)
+          const boven = heeftBodem && dot(n, [0, 1, 0]) < 0.9 ? 50 : 0;
+          // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
+          // (de echte oppervlakte van het paneel: een driehoek vult de helft van zijn omhulling)
+          const rand = (g.opp ?? Infinity) < 0.5 * Math.abs(oppervlak2(basis.punten)) ? 30 : 0;
+          const s = score + boven + rand + naast(mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
       }
     }
   }
   void binnen;
-  return best!.m;
+  // de beste eerst (bij gelijke score de volgorde van de kandidaten)
+  return [best!, ...alle.filter((x) => x !== best).sort((a, b) => a.score - b.score)];
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3): Geplaatst[] {
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
@@ -410,13 +444,36 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const max = Math.max(...lijst.map(hoogte));
     basis = lijst.filter((p) => hoogte(p) > max - 0.5).sort((a, b) => opp(b) - opp(a))[0] ?? basis;
   }
-  const groepen = doelGroepen(skelet, zijden);
+  // H25.6, AR3: een recept mag het basispaneel kiezen (een strook begint aan één kant)
+  basis = kiesBasis?.(lijst) ?? basis;
+  const groepen = doelGroepen(skelet, zijden, soort === "polygoon");
   // een kast: het hele vel (platen + omslag) gecentreerd op de platen; anders het basispaneel op zijn zijde
-  const m0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen");
+  const kandidaten = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel
+  // waarbij de rest van het vel het best op het karton past (vier standen van een rechthoek passen even goed)
+  // (alleen waar de stand ertoe doet: een tweede groot paneel (een wand om de hoek) of een driehoek; de kap van D7 met
+  // zijn boog houdt de eerste stand)
+  const randMaxVan = (p: Paneel) => Math.max(...p.punten.map((q, i) => Math.hypot(p.punten[(i + 1) % p.punten.length]!.x - q.x, p.punten[(i + 1) % p.punten.length]!.y - q.y)));
+  const nodig = lijst.length <= 30 && (lijst.some((p) => p !== basis && opp(p) / randMaxVan(p) > 25) || basis.punten.length === 3);
+  const proef = soort === "polygoon" && nodig && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
+  for (const k of proef) {
+    const r = vouwVanaf(k.m);
+    // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
+    r.totaal += k.score;
+    if (!gekozen || r.totaal < gekozen.totaal - 1e-4) gekozen = r;
+  }
+  return gekozen!.lijst;
+
+  function vouwVanaf(m0: Mat): { totaal: number; lijst: Geplaatst[] } {
+  let totaal = 0;
   const uit = new Map<string, Geplaatst>([[basis.id, { paneel: basis, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 }]]);
   const rij = [basis.id];
   const perId = new Map(lijst.map((p) => [p.id, p]));
   while (rij.length) {
+    // H17.7 (STOP 2): een veelhoekig vel: het grootste paneel eerst, zodat een omslag aan zijn eigen wand hangt (lange
+    // vouwlijn) en niet via het korte stukje rand van een inkeping aan de omslag van de buurwand
+    if (soort === "polygoon") rij.sort((a, b) => opp(perId.get(b)!) - opp(perId.get(a)!));
     const id = rij.shift()!;
     const ouder = uit.get(id)!;
     for (const s of scharnieren) {
@@ -456,9 +513,19 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
       });
       if (soort === "kast" && (s.hulp || !smal || !aanRand)) probeer(0, 0);
       else {
-        for (const h of HOEKEN) probeer(h, 0);
-        for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);
+        // H17.7 (STOP 2): een groot paneel van een veelhoekig vel (de tweede wand van een helft) gaat om een buitenhoek,
+        // nooit 180° om een rand (dat doet alleen een omslag)
+        // (de breedte van het paneel: oppervlakte / langste rand; een schuine omslag heeft een grote omhulling)
+        const randMax = Math.max(...P.punten.map((q, i) => Math.hypot(P.punten[(i + 1) % P.punten.length]!.x - q.x, P.punten[(i + 1) % P.punten.length]!.y - q.y)));
+        const wand = soort === "polygoon" && Math.abs(oppervlak2(P.punten)) / randMax > 25;
+        for (const h of HOEKEN) if (!wand || Math.abs(h) <= Math.PI * 0.75) probeer(h, 0);
+        const haaks = best;
+        if (!wand) for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);
+        // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
+        // driehoeken), gaat daarop en niet om de rand naar binnen
+        if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
       }
+      totaal += best.score;
       void ouder.plat;
       uit.set(kind, { paneel: P, ouder: id, plat: m0, gevouwen: best.m, scharnier: { van: s.van, naar: s.naar }, hoek: best.hoek, diepte: ouder.diepte + 1 });
       rij.push(kind);
@@ -466,11 +533,12 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   }
   // panelen zonder vouw naar de rest blijven plat bij het basispaneel
   for (const p of lijst) if (!uit.has(p.id)) uit.set(p.id, { paneel: p, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 });
-  return [...uit.values()];
+  return { totaal, lijst: [...uit.values()] };
+  }
 }
 
 /** H23.3: de ronde van elk paneel (0 = plat met het basispaneel). */
-function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, number> {
+export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, number> {
   const perId = new Map(g.map((x) => [x.paneel.id, x]));
   const lang = u.breedte >= u.hoogte; // lange as van het vel: x
   const richting = (x: Geplaatst) => {
@@ -605,19 +673,6 @@ export function vouwreeks(
     const voor = fases.at(-1)!;
     fases[fases.length - 1] = { ...laatste, tekst: { sleutel: "vouw.overige" }, veranderd: [...voor.veranderd, ...laatste.veranderd] };
   }
-  // VR1: ten minste 3 fases: een enkel vel eerst los boven zijn plaats
-  if (fases.length < 3) {
-    const h = hoogteSkelet(skelet);
-    const boven = (f: number): Mat => [1, 0, 0, 0, 0, 1, 0, f, 0, 0, 1, 0];
-    const eind = fases.at(-1)!;
-    const los = (f: number) => eind.papier.map((p) => ({ ...p, punten: p.punten.map((q) => matPunt(boven(f), q)) }));
-    const extra: VouwFase[] = [
-      { tekst: { sleutel: "vouw.velLos" }, skelet, papier: los(h + 25), pijlen: [], veranderd: ["los"] },
-      { tekst: { sleutel: "vouw.velBoven" }, skelet, papier: los(h * 0.3 + 6), pijlen: eind.papier.slice(0, 1).map((p) => ({ van: matPunt(boven(h * 0.3 + 6), midden3(p.punten)), naar: midden3(p.punten) })), veranderd: ["boven"] },
-    ];
-    fases.splice(0, 0, ...extra.slice(0, 3 - fases.length));
-    if (fases.length < 3) fases.push({ ...eind, tekst: { sleutel: "vouw.velGeplaatst" }, veranderd: ["aangedrukt"] });
-  }
   // H23.3: een linnen scharnierstrook: a. op plaat 1, b. over de spleet op plaat 2, c. proefvouwen
   if (vlak.id === "scharnier" && fases.length >= 3) {
     const sleutels = ["vouw.strookEen", "vouw.strookTwee", "vouw.strookProef"];
@@ -647,7 +702,7 @@ function hoogteSkelet(skelet: Blok3D[]): number {
  * De stand van een paneel als alleen de vouwen tot en met ronde k gemaakt zijn: de keten van ouders, met elke vouw van
  * een latere ronde plat.
  */
-function platBij(x: Geplaatst, alle: Geplaatst[], r: Map<string, number>, k = 0): Mat {
+export function platBij(x: Geplaatst, alle: Geplaatst[], r: Map<string, number>, k = 0): Mat {
   const perId = new Map(alle.map((y) => [y.paneel.id, y]));
   const keten: Geplaatst[] = [];
   for (let y: Geplaatst | undefined = x; y; y = y.ouder ? perId.get(y.ouder) : undefined) keten.unshift(y);

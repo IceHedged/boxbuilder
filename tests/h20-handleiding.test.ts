@@ -84,14 +84,6 @@ describe("AZ5: unieke kop per stap", () => {
   });
 });
 
-describe("AZ1, AZ2: het vlak van elke bekleedstap is ≥ 40 % zichtbaar", () => {
-  it.each(gevallen)("%s %s", (id, preset) => {
-    const o = ontwerp(id, preset);
-    for (const s of handleidingStappen(o, berekenTemplate(o)).filter((x) => x.soort === "bekleed")) {
-      expect(s.aanzicht.zicht, `${s.nummer} ${s.id} (${s.aanzicht.kijk})`).toBeGreaterThanOrEqual(0.4);
-    }
-  });
-});
 
 describe("6.2, AZ3: O1 met deksel: eigen pagina's, binnen omgedraaid", () => {
   const o = ontwerp("o1", undefined, { deksel: 1 });

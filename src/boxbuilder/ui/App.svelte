@@ -288,14 +288,12 @@
     }
     pdfBezig = true;
     try {
-      const [{ maakHandleiding, maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
+      const [{ maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
       const snapshot = $state.snapshot(staat.ontwerp) as Ontwerp;
       const ontwerp = keuzeLog === "zoals3d" ? zoalsIn3D(snapshot) : snapshot;
       const keuze = { aftekening: exportKeuze !== "print", print: exportKeuze !== "aftekening" };
-      // H20, HL1: de kraagdoos heeft zijn eigen handleiding (de norm); de andere templates de generator van H20
-      const h = maten
-        ? maakHandleiding(ontwerp, maten, papier, taal.huidig, keuze)
-        : maakHandleidingVan(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
+      // AR4 (plan 0.8, N47): ook de kraagdoos krijgt de handleiding uit het beeldmodel (H25)
+      const h = maakHandleidingVan(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
       const data = await maakPdf(h.paginas, ontwerp.naam);
       await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
       if (h.pastNiet.length > 0) {

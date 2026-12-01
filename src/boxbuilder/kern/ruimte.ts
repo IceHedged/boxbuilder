@@ -29,6 +29,8 @@ export interface Blok3D {
   prisma?: { as: 0 | 1 | 2; punten: [number, number][] };
   /** SZ2: dit blok beweegt mee met dat blok (een strook van een scharnier op zijn plaat). */
   volgt?: string;
+  /** BB12: stroken met hetzelfde vel zijn één stuk linnen (een doorlopende strook over een plaat tussen twee scharnieren). */
+  vel?: string;
   /** SG3: dit blok (pen, lus, lusje) is te verslepen langs één as. */
   sleep?: SleepAs;
   /**

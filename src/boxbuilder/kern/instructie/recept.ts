@@ -1,0 +1,129 @@
+// H25.6 (plan 0.8, N42): wat elk recept nodig heeft. Een recept maakt van één stap de beelden (data): de zin en het
+// beeld komen uit dezelfde handeling (TS2). Geen DOM.
+import type { PapierPerVlak } from "../bekleding/papier";
+import type { Bekledingsvlak } from "../bekleding/vlakken";
+import type { HStap } from "../handleiding";
+import type { Ontwerp } from "../ontwerp";
+import type { Onderdeel, Samenvoeging } from "../onderdelen";
+import { hoekenVan, type Blok3D, type Vec3 } from "../ruimte";
+import type { TemplateResultaat } from "../templates";
+import { vlakkenVan } from "../zicht";
+import type { Beeld, BeeldDeel, BeeldPijl, DeelRol, Materiaal, Tekst } from "./handeling";
+import { nieuwBeeld } from "./handeling";
+import { dot, maal, midden, min, plus } from "./geometrie";
+import type { Staat } from "./werkstuk";
+
+export interface ReceptContext {
+  /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */
+  gekanteld?: boolean;
+  /** KH2b: het onderdeel ligt al op zijn rug (de vorige stap liet het liggen): geen beeld "Leg … op de achterkant". */
+  alGekanteld?: boolean;
+  o: Ontwerp;
+  r: TemplateResultaat;
+  stap: HStap;
+  /** WS3: de staat vóór deze stap. */
+  voor: Staat;
+  onderdelen: Onderdeel[];
+  samenvoegingen: Samenvoeging[];
+  /** Alle blokken (gesloten stand), met stroken, sluiting en lusjes. */
+  alle: Blok3D[];
+  vlakken: Bekledingsvlak[];
+  papier: PapierPerVlak[];
+  /** Het materiaal (papier, linnen) van een vlak, of undefined zonder papier. */
+  materiaalVan: (vlak: string, stap: number) => Exclude<Materiaal, { soort: "karton" }> | undefined;
+  t: number;
+  /** HM3: per onderdeel de onderdelen die er (vóór deze stap) al aan vastzitten, het onderdeel zelf erbij. */
+  samen?: Map<string, Set<string>>;
+}
+
+/** Een recept: stap → beelden. Een fout (bijv. geen vrije baan, HM2) is een harde fout. */
+export type Recept = (c: ReceptContext) => Beeld[];
+
+/** Bouwt de beelden van een stap op, met de letters in volgorde. */
+export class Beelden {
+  readonly lijst: Beeld[] = [];
+  constructor(private readonly c: ReceptContext, private readonly groep: string) {}
+  voeg(x: Partial<Beeld> & Pick<Beeld, "soort" | "zin">): Beeld {
+    const b = nieuwBeeld(this.c.stap.nummer, this.lijst.length, { camera: "boven-voor-rechts", groep: this.groep, ...x });
+    this.lijst.push(b);
+    return b;
+  }
+}
+
+const isStrook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen" || b.groep === "linnenstrook";
+
+/** De delen van een beeld met hun rol; codes alleen op karton. */
+export function delenVan(blokken: Blok3D[], rol: (b: Blok3D) => DeelRol): BeeldDeel[] {
+  return blokken.map((b) => ({ blok: b, rol: rol(b), ...(b.materiaal === "karton" && !b.volgt && !isStrook(b) && b.groep !== "pen" ? { code: b.code } : {}) }));
+}
+
+/** TS1: een opsomming van namen: "K1, K2 en K3". */
+export function opsomming(namen: string[], en = "en"): string {
+  const u = [...new Set(namen)];
+  if (u.length <= 1) return u[0] ?? "";
+  return `${u.slice(0, -1).join(", ")} ${en} ${u.at(-1)}`;
+}
+
+/** Een zin met waarden. */
+export function zin(sleutel: string, waarden: Record<string, string | number> = {}, sleutels?: Record<string, string>): Tekst {
+  return { sleutel, waarden, ...(sleutels ? { sleutels } : {}) };
+}
+
+/** Getal voor een zin (één decimaal, komma), zoals tk.g. */
+export function g(n: number): string {
+  return String(Math.round(n * 10) / 10).replace(".", ",");
+}
+
+/** BT7: richtlijnen van 2 tot 4 onderste hoeken van het actiedeel naar dezelfde hoeken op het doel. */
+export function richtlijnen(begin: Blok3D[], eind: Blok3D[], richting: Vec3): { van: Vec3; naar: Vec3 }[] {
+  // de hoeken van de omhulling aan de kant van de beweging
+  const h = eind.flatMap(hoekenVan);
+  const w = h.map((p) => dot(p, richting));
+  const voor = Math.max(...w);
+  const kant = h.filter((_, i) => w[i]! > voor - 0.5);
+  // 4 uiterste hoeken in het vlak van die kant
+  const c = midden(kant);
+  const uit: { van: Vec3; naar: Vec3 }[] = [];
+  const gekozen: Vec3[] = [];
+  for (const p of [...kant].sort((a, b) => Math.hypot(...min(b, c)) - Math.hypot(...min(a, c)))) {
+    if (gekozen.some((q) => Math.hypot(...min(p, q)) < 8)) continue;
+    gekozen.push(p);
+    if (gekozen.length === 4) break;
+  }
+  const d = min(midden(begin.flatMap(hoekenVan)), midden(h));
+  for (const p of gekozen) uit.push({ van: plus(p, d), naar: p });
+  return uit;
+}
+
+/** De zijvlakken van blokken die van de kijker af wijzen niet; alle zijvlakken met een normaal. */
+export function zijvlakMet(b: Blok3D, n: Vec3): number | undefined {
+  const v = vlakkenVan(b).find((x) => dot(x.normaal, n) > 0.999);
+  return v?.index;
+}
+
+export { isStrook, maal };
+
+/**
+ * TS3 (W10, STOP 2): de naam van een deel in een zin zoals de tekening hem toont: het id als dat met de code begint
+ * (B1, K2), anders de code (bakkentoren: het blok WA2 heet WK op de tekening).
+ */
+export function naamOpTekening(blokken: readonly { id: string; code: string }[], id: string): string {
+  const z = blokken.find((q) => q.id === id);
+  if (!z || !z.code || id.startsWith(z.code)) return id;
+  // een exemplaar met een volgnummer: L1B2 (code B) → B2
+  const nr = new RegExp(`${z.code.replace(/[^\w]/g, "")}(\\d+)$`).exec(id);
+  return nr ? `${z.code}${nr[1]}` : z.code;
+}
+
+/**
+ * KH2b (STOP 2): de pijl van het kantelen. Op de rug leggen: van de bovenrand aan de open kant over de kast heen naar
+ * achter en omlaag (de kast kiept achterover). `rechtop`: andersom.
+ */
+export function kantelPijl(h: { min: readonly number[]; max: readonly number[] }, open: readonly number[], rechtop = false): BeeldPijl {
+  const c = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2);
+  const half = Math.abs(open[0]!) * (h.max[0]! - h.min[0]!) / 2 + Math.abs(open[2]!) * (h.max[2]! - h.min[2]!) / 2;
+  const H = h.max[1]! - h.min[1]!;
+  const voor: Vec3 = [c[0]! + open[0]! * half, h.max[1]! + 2, c[2]! + open[2]! * half];
+  const achter: Vec3 = [c[0]! - open[0]! * (half + 0.5 * H), h.min[1]! + 0.3 * H, c[2]! - open[2]! * (half + 0.5 * H)];
+  return rechtop ? { soort: "draai", van: achter, naar: voor, tekst: "90°" } : { soort: "draai", van: voor, naar: achter, tekst: "90°" };
+}

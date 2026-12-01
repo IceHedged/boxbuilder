@@ -203,7 +203,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 - Platen op linnen in één stuk, met spleet g tussen de platen en omslag 15 rondom.
 - Chitsu met kopkleppen (vanaf 0.5, N6): kruisvorm **in één stuk** (rij P1 … P3 en kolom F – E – P2 – E – F). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2; de flappen vouwen om. (Tot 0.4: twee stukken met overlap 15 op P2.)
 - **Hoekmarge (vanaf 0.5, N10):** elke buitenhoek van het linnen wordt op 45° geknipt, met hm = 1,5 × t + 0,5 tussen de knip en het hoekpunt van het grijsbord (t = 2 → 3,5; t = 3 → 5). Geldt voor alle kast- en platenrij-bekleding (O2, O3a, O3b, O4, chitsu).
-- Binnenbekleding per plaat: plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 15. Chitsu: binnenlinnen over elke dunne plaat, zie H11.7.
+- Binnenbekleding (vanaf 0.8, BB9): **één vel** over alle platen en spleten, 2 mm van de buitenrand, in elke spleet gedrukt (per spleet t omlaag, g, t omhoog). Past het niet op het papier: stukken met de naad midden in een spleet. Tot 0.8: per plaat, plaat − 2 rondom. Over scharnieren: binnenscharnier van linnen, breedte g + 2 × 10 (BB8; tot 0.8: 2 × 15). Een middelste plaat zonder binnenbekleding: één strook 10 · g · plaat · g · 10 over beide spleten (BB12). Chitsu: binnenlinnen over elke dunne plaat, zie H11.7.
 - Looprichting van linnen en papier evenwijdig aan de scharnieren (A11).
 - Schotpapier (H11.2): (lengte + 2 × 8) × (2 × hs + t); flappen van 8 op de wanden.
 
@@ -767,7 +767,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | --- | --- | --- |
 | G3 | O3 dekselbak.binnen heeft in H15.3 geen type. | Binnen-kruis zonder arm aan de open kant (H2 punt 5), midden L × W op K3, armen (Hd + t) − o + 2. |
 | G4 | Romp buiten (O3, O4) en de opening van het ladevak (BK1). | Type bak-buiten-zonder-bodem (onderkant op K1). De opening loopt tussen de zijwanden (t van elke hoek), vanaf de onderrand; alleen de strook rondom krijgt de opening; kruis en stuk per stuk vallen dan weg. |
-| G5 | Binnenscharnieren van linnen (H2.1) horen bij de binnenbekleding, maar zijn altijd linnen. | Ze staan bij kast.buiten (het linnen); een melding als kast.buiten geen linnen is. Maat: (g + 2 × 15) × (plaatlengte − 4). |
+| G5 | Binnenscharnieren van linnen (H2.1) horen bij de binnenbekleding, maar zijn altijd linnen. | Ze staan bij kast.buiten (het linnen); een melding als kast.buiten geen linnen is. Maat: (g + 2 × 10) × (plaatlengte − 4) (BB8; tot 0.8: 2 × 15). |
 | G6 | O5 korpus.binnen heeft geen type. | Kast-binnen: spiegel (− 2 rondom) voor achterwand, zijwanden, bodem en plafond van elk vak. Korpus.buiten: bak-buiten met de achterwand als bodem, open aan de voorkant. |
 | G7 | F5 bij strook rondom en stuk per stuk: "elk wanddeel met zijn eigen maat". | De lengte per wand is exact; de hoogte van de strook volgt de hoogste wand (een strook met trappen is niet gebouwd). |
 | G8 | Een vlak met zichtbaar "nooit" (H15.2). | Nu heeft geen vlak "nooit": de onderkant op K1 valt weg via de rand "verborgen" (bak.buiten van O2, romp.buiten). |
@@ -812,7 +812,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | M5 | D4: plaats van de scharnieras en de sluiting "lint". | As op de onderste buitenribbe van de zijwand. Lint 10 breed, lengte 2 × hoogte dicht + breedte dicht + 2 × 150 (strik), onder de middenbak gelijmd. |
 | M6 | D6: dikte van het kruisschot en de halve wanden. | Kruisschot onbekleed (ts = t, de vakken zijn niet zichtbaar), 2× S × (H − 2t) met halve inkeping (t + 0,3). Halve wand (S/2 − t/2) × (H − 2t), 4×. Bodem en top S × S. |
 | M7 | D7: hoogte van de voorklep en plaats van de uitsparing. | Voorklep hv = 20 (invoer). De halve cirkel ligt in het midden van de binnenrand van elke kap (middelpunt op de rand). |
-| M8 | D2: scharnier van de deuren. | Linnen strook per deur (g + 2 × 15) × (Mh − 4) op de achterste verticale ribbe, zoals G5. |
+| M8 | D2: scharnier van de deuren. | Linnen strook per deur (g + 2 × 10, BB8) × (Mh − 4) op de achterste verticale ribbe, zoals G5. |
 | M9 | Bakkentoren: scharnierhoek "voor". | Spiegelbeeld van "achter": de scharnier ligt in de voorhoek, de achterhoek gaat open. |
 | M10 | D5: het deksel in 3D. | Het deksel gaat bij de schuif "open" recht omhoog (geen scharnier); de helften draaien pas als het deksel van de toren is. |
 | M11 | Grijsbordindeling van polygonen (risico in plan 0.4, 6). | Elke polygoon krijgt zijn omvattende rechthoek; gedeelde sneden (R6) alleen langs rechte randen. Twee driehoeken met dezelfde schuine zijde worden (nog) niet samengevoegd. |
@@ -916,6 +916,108 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | AF6 | Plan 0.6.1, 6.7 (D6): koker skelet zonder kruisschot → koker binnen → kruisschot los → plaatsen → T; "anders T eerst en KS van voren". | Zonder kruisschot en zonder T staan de vier halve wanden alleen met hun onderrand (2 mm) op de bodem: niet stevig. Met T eerst kan het kruisschot met een halve inkeping niet meer geplaatst worden (de twee helften moeten verticaal in elkaar schuiven). De koker blijft één skelet met het kruisschot (zoals 0.6); `koker.binnen` (nieuw, F7b) bekleedt elk vak door zijn opening met één binnen-kruis (achter de helft van het kruisschot, opzij de andere helft en de halve wand, onder A, boven T): 4 stukken. |
 | AF7 | Plan 0.6.1, 6.9: de testwaarden (strook ≈ 8 × ak + 15, hoogte 112,5 + 2 + 20 = 134,5, 8 insnijdingen) horen bij variant A; gekozen is variant B (V5). VK1 in de eerste versie van dit hoofdstuk telde de spleet g twee keer. | Variant B, testgeval n = 8, W 100, Hi 100, u 15, t 2 (export van 27 nov): kraagdelen exact 39,18 × 112,6 (stuklijst 39 × 112,5); g = 1,66; strook 8 × (39,18 + 1,66) + 15 = 341,73 lang, 2 × 112,6 + 2 − 2 = 225,2 hoog; 7 vouwlijnen per hoek + 1 bovenrand; 7 V-inkepingen met de strook g eruit (de naad heeft de overlap); vouwreeks 5 fases. De kraagdikte k = t + 2p telt het papier aan beide kanten al mee (VH7): Wk blijft gelijk. |
 
+**30 nov 2026 – plan 0.8: handleidingen, één handeling per beeld** (zie "Boxbuilder – plan 0.8 handleidingen, één handeling per beeld"):
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| N36 | **Eén handeling per beeld.** Een stap heeft 1 tot n beelden. Elk beeld toont één handeling, met één zin. | H25 |
+| N37 | **Altijd van boven.** De camera kijkt altijd van boven op de tafel. Een tekening van onder bestaat niet meer. Moet de lezer aan de onderkant werken, dan is er een beeld "Draai om". | H25 |
+| N38 | **Kleur = materiaal.** Karton is grijs, papier en linnen hebben hun echte paletkleur, in elk beeld en in elke stap na het bekleden. De kleur zegt nooit "nieuw". | H25 |
+| N39 | **Contour = actie.** Het actiedeel krijgt een dikke contour in de actiekleur. Pijlen hebben dezelfde kleur. | H25 |
+| N40 | **Arcering = lijm.** Een lijmvlak heeft een vaste arcering. Dit geldt voor papier, linnen en karton. | H25 |
+| N41 | **Doorzicht, niet weglaten.** Een deel dat de handeling verbergt, wordt een geest. Geen enkel deel van het werkstuk verdwijnt. Dit vervangt de doorsnede (AZ2). | H25 |
+| N42 | **Handelingsmodel.** Elke samenvoeging, bekleding, scharnier en sluiting heeft een recept in data. De richting van een beweging komt uit het contactvlak en een vrije baan, niet uit middelpunten. | H25 |
+| N43 | **Eén schaal per onderdeel.** Alle beelden van één onderdeel hebben dezelfde schaal en dezelfde camera. Een klein detail krijgt een loep. | H25 |
+| N44 | **Nieuwe opmaak.** A4 liggend, kolom "Nodig" links, een raster van grote beelden rechts, ten minste 9 pt tekst. Een stap mag over meer pagina's lopen. | H25 |
+| N45 | **Beeldcontrole is een harde test.** De export stopt bij een fout van de beeldcontrole (hoofdstuk 12). | H25 |
+| N46 | **Legenda vooraan.** Na het voorblad komt een pagina met alle kleuren, lijnen en symbolen. | H25 |
+| N47 | **Eén tekenweg.** Alle templates (ook de kraagdoos van 0.1) gebruiken het nieuwe beeldmodel. De oude weg (`isometrie.ts` `tafereel()`, `stapPagina()`, `hoekuitsnede()`) verdwijnt. | H25 |
+
+---
+
+**Verschillen en voorstellen bij de uitvoering van plan 0.8 (te bevestigen):**
+
+| # | Verschil of ontbrekende regel | Voorstel (zo gebouwd) |
+| --- | --- | --- |
+| BB1 | Plan 0.8 noemt als basis `docs/Boxbuilder – analyse 0.7.1 waarom de handleidingen niet werken.md` en de PDF's `boxbuilder.dev/analyse 01 Scharnierdoos Li150.pdf` en `analyse 02 Bakkentoren 3 lagen bak1 sier2.pdf`. Geen van de drie staat in de repository of bij de opdracht. | De oorzaken R1–R23 komen uit de tabel van plan 0.8, H1 (daar staan de plaatsen in de code). De twee fixtures in `tests/fixtures/0.8/` zijn gemaakt uit de namen en de beschrijving in plan 0.8 (o2 met Li = 150, standaard verder; bakkentoren met n = 3, "Bekleed alle bakken" uit, bak 1 binnen Sierpapier 2). Graag de analyse en de PDF's toevoegen; dan vergelijk ik de fixtures met de PDF's. |
+| BB2 | BT9 verwijst naar "de lijst in H25.6"; H25.6 heeft geen lijst van valkuilen. | De lijst staat in **H25.11** (start: lijmkant, looprichting, V3). |
+| BB3 | **Rode start (W1)**: BC1–BC15 op de handleiding van 0.7.1, 18 kaarten (de kraagdoos van 0.1 heeft geen aanzicht en is niet gemeten, AR4), via een tijdelijke omzetting (`tests/helpers/oud-beeldmodel.ts`). Aantallen (`tests/fixtures/0.8/rood-071.json`): BC1 **23** beelden van onder (analyse: 23, gelijk) · BC4 **11** van 28 samenvoegstappen zonder vrije baan (analyse: 7 van 30) · vouwreeksen met een dubbele zin **21** (analyse: 22) · BC2 178 · BC3 671 (vooral papier in karton bij binnen bekleden; ook platen op elkaar bij chitsu binnen) · BC5 0 · BC6 66 (na STOP 1 per stap geteld: 113) · BC7 22 · BC8 309 · BC9 322 · BC10 162 · BC11 32 · BC12 56 · BC13 108 · BC14 367 · BC15 49. | Verschillen: (1) BC4 telt elke botsing in de baan van begin naar eind, ook een kleine (B1 raakt K1); de analyse telde "tegen de richting in". (2) 28 i.p.v. 30 samenvoegstappen: de analyse telde mogelijk ook de kraagdoos of de fixtures. (3) BC8 op 0.7.1 is een benadering: blokken in de volgorde van `tekenvolgorde()`, papier daarna (de "drager"-regels van `tafereel.ts` zijn niet nagebouwd). (4) BC5 = 0: de oude pijl volgt zijn eigen verschuiving; de fout zit in de richting zelf (BC4). (5) BC2, BC7, BC8 en BC10 zijn na W4 opnieuw geteld met de verfijnde controles (TV2-laaghoogte, BB7, BC10 per beeld). Ik ga door (plan 0.8, H12). |
+| BB4 | RC2: "lijm op de rand (arcering op de smalle zijde van de wand die de bodem raakt)". Die zijde ligt onder de zwevende wand en is van boven niet te zien. | De lijm staat als strook op de **plaats** waar de rand komt (het contactvlak van de gastheer, HM1), met een lichte vulling en arcering in de lijmkleur. |
+| BB5 | BT1/BT2 hebben één reservekleur. Bij de scharnierdoos ligt Sierpapier 2 (palet, niet gebruikt) dicht bij oranje en Sierpapier 1 dicht bij blauw: geen van beide past. | Alleen het **papier dat het ontwerp gebruikt** telt; daarna een reeks: oranje → blauw → magenta → violet (actie) en groen → paars → petrol → olijf (lijm, ook ver van de actiekleur). |
+| BB6 | **Vraag (STOP 1).** SH1 met een strook rondom: het vlakke vel P1 (478 mm) bepaalt de schaal van alle beelden van de bak: 1:10. | Een lange strook wordt **afgebroken** getekend (breuklijn, tot 30 mm na de laatst gevouwen wand); de volle maat staat in "Nodig" ("P1 · 478 × 45"). De bak komt zo op 1:6. Alternatief: het vel-beeld krijgt een eigen schaal. |
+| BB7 | **Vraag (STOP 1).** SH3 letterlijk: elke wand van 24 mm hoog is op 1:6 maar 4 mm: elk vouwbeeld kreeg een loep die het beeld bedekte. | Een loep alleen bij een **klein detail**: korte zijde < 8 mm **én** lange zijde < 30 mm op papier, of een hoofdmaat < 8 mm. De loep staat naast de tekening als er plaats is (de tekening schuift opzij); de maten van dat beeld staan dan in de loep. |
+| BB8 | **Vraag (STOP 1).** SN2 "15 · j · 15" en SN4 "overlap 3,5 (2 × 33 op K2 26,5)". In het 3D-model ligt elke strookhelft **16,5** mm op zijn plaat en ligt de spleet j = 3 tussen de helften: de overlap op K2 is **6,5**. De waarde 3,5 volgt niet uit de geometrie. | De beelden tonen de geometrie (16,5 · 3 · 16,5; overlap 6,5). Voorstel W8: de strook van 33 = 15 + j + 15 in de template (dan overlap 3,5). Graag een besluit. |
+| SH1b | **Bevestigd (30 nov 2026)**: het beeld met het vel plat op de tafel (het eerste beeld van elke bekleedstap, BR4) heeft een eigen, kleinere schaal ("Schaal 1:n" in het beeld zelf, rechtsonder); de andere beelden van de stap delen de grootste schaal die in hun kaders past (SH1a). Geldt voor alle ontwerpen. |
+| LY3a | **Raster naar de vorm van de beelden** (STOP 1): per pagina de indeling (1–3 kolommen × 1–3 rijen) waarin het kleinste beeld het grootst getekend kan worden, met kaders van ten minste 70 × 70 mm (LY4); bij gelijke waarde de minste lege kaders. Vervangt de vaste tabel van LY3 (3 brede beelden: 2 × 2 in plaats van 3 smalle naast elkaar). |
+| BB9 | 14.1 "o2 st. 3, strook P1, 508 × 45" en 6.3 "o2 st. 11 Klap de kast dicht" horen bij de app-export Li 150 (analyse 01). Bij de standaardmaten (Li 135) is P1 478 × 45 en is "Klap de kast dicht" beeld d van "Bak op de kast" (stap 10). | De testgevallen van 14.1 en 6.3 gebruiken de fixture `scharnierdoos-li150`. |
+| BB10 | Strook rondom (H2): de overlap aan het begin van de strook moet onder de laatste wand komen. 14.1 zet "f. overlap op de hoek" ná "c. tot e. rollen". | Gebouwd: de overlap om de hoek **vóór** de laatste wand (die bedekt hem). Volgt dit niet uit H2: graag bevestigen. |
+| BB11 | LY: "tekst ten minste 2,8 mm". In de tekening staan codes (2,4 mm), paneelnamen (2,2 mm) en de kubus (1,8 mm). | De regel van 2,8 mm geldt voor de tekst op de pagina (kop, "Nodig", zinnen 3,2 mm, maten 3 mm). Kleinere letters alleen ín de tekening. |
+| BB12 | KH3 kiest de camera "met geest"; met geest is bijna elk actiedeel uit elke hoek zichtbaar. | De camera komt uit de zichtbaarheid **zonder** geest (de minste geesten); gelijk (± 2 %): boven-voor-rechts. |
+| BB13 | Stand na W4 (`tests/fixtures/0.8/nieuw-08.json`): BC1, BC6, BC7, BC9, BC10, BC13 = 0 en BC8 = 0 (zonder beelden met overlap van karton) voor alle kaarten. Nog open: BC2 7 beelden (chitsu B/C, D3: binnen bekleden), BC3 980 (vooral papier in karton bij binnen bekleden, W7), BC4 3 en 4 harde fouten "geen vrije baan" (bakken verlijmen, middendriehoek D2, veelhoekbak skelet: W5, W6), BC11 43, BC12 8, BC15 44 (chitsu, W8). | Volgens het werkplan: W5–W8. |
+| BB14 | **Chitsu dicht (W5, BC3)**: P1 en P3 lagen in de stand dicht zijdelings over de wanden S1, S2 (A, B, C); de kopkleppen F lagen op de hoogte van P1 (B, C). Ook sprak H11.7 zichzelf tegen over chitsu B (kleppen met of zonder bord). | **Opgelost** (besluiten gebruiker, 30 nov 2026): chitsu B heeft kleppen **van bord**; de kopwand E staat **op de bodem** P2 en is inhoud + kopklep hoog: E = Wc × (Tc + t) (was Tc + 2t). Standaard B/C: E 150 × 18, kruis 540 × 505, binnenlinnen E 54 × 148. In 3D: P1 tussen de wanden, P3 over S1, F binnen de kopwanden op de inhoud; geen overlap meer, dicht en open. |
+| BB15 | **D4: scharnier tussen twee evenwijdige platen** (W8): de zijwand van de schaal (SZL, SZR) staat tegen de wand van de middenbak (C1, C2). | **Besluit gebruiker (1 dec 2026)**: per schaal twee stroken van linnen, 10 mm op elk vlak, geplaatst als de skeletten van bak en schalen klaar zijn. **Binnen** (2 × 10): de zijkant van de bak met de binnenkant van de schaal; gelegd met de schaal open. **Buiten** (10 + t + 10): de buitenkant van de schaal, onder de dikte door, met de onderkant van de bak; gelegd met de schaal dicht. |
+| BB16 | **D2: scharnier van de deur** (W8): de deurwand (DZL, DZR) staat evenwijdig tegen de zijwand van de romp (Z1, Z2); het scharnier staat rechtop op de achterste buitenrand. | **Besluit gebruiker (1 dec 2026)**: zoals D4 (BB15): per deur een binnenstrook (2 × 10, tussen de deurwand en de zijwand; gelegd met de deur open) en een buitenstrook (10 + t + 10, om de achterrand van de deurwand op de achterwand R van de romp; gelegd met de deur dicht, beeld van achter, KH4). |
+
+**30 nov 2026 – oordeel STOP 1 en antwoorden (gebruiker):**
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| BB6 | **Bevestigd**: een lange strook afgebroken met een breuklijn. Elk beeld mag zijn kader meer vullen (SH1a, LY5a). | H25.3 |
+| BB7 | **Akkoord**: loep alleen bij een klein detail (SH3a). | H25.3 |
+| BB10 | **Bevestigd**: de overlap om de hoek vóór de laatste wand (zo naadloos mogelijk). | H25.6 |
+| BB8 | **Een losse scharnierstrook ligt 10 mm op elke plaat**: breedte = spleet + 2 × 10. Geldt voor de losse binnenscharnieren (G5) en alle andere scharnierstroken (buitenstroken onder sierpapier N22, D2, D3, D4, bakkentoren, D7). **Blijft**: het binnenlinnen van de chitsu (CH4, 15 op de buurplaten), de omslag van het linnen in één stuk rond de kast (15) en de hoekversterking van een vaste hoek (N3, 2 × 15). In 3D ligt de strook met zijn midden op het midden van de spleet (de 16,5 per kant was een rekenfout: de spleet werd niet afgetrokken). Constante `STROOK_PER_KANT` in `kern/scharnieren.ts`. | H2.1, G5, N22, M8, H18 |
+
+**Nieuwe regels na STOP 1:**
+
+| # | Regel |
+| --- | --- |
+| BT6a | **Pijlen**: de lijn eindigt altijd in het midden van de basis van de punt (op de as van de punt). Een rechte pijl is altijd 8 mm op papier (punt 2,5 mm), dikte 0,5 mm; hij begint aan de voorkant van het actiedeel ("begin") of eindigt op het doel ("eind"); één pijl per deel. Een aandrukpijl is 12 mm: recht in, zigzag, recht uit, met aan beide kanten een punt op de as. Een boog- en draaipijl: de punt volgt de raaklijn aan het eind; een boogpijl is op papier ten minste 8 mm (koorde) en zichtbaar krom (het hoogste punt ten minste ¼ van de koorde ernaast); hij wordt om de punt vergroot als de beweging kleiner is (bijv. een bovenrand die naar binnen vouwt), met een witte rand zoals de rechte pijl. |
+| BT8a | **Maten**: de hulplijnen lopen in het vlak van wat gemeten wordt, dus onder de hoek van dat vlak in de tekening. Maten van één handeling staan als één ketting op één lijn, buiten het deel (bijv. aan het eind van een strook). De hoekmarge hm staat op de hoek van de plaat, langs de diagonaal tot de knip. |
+| SH1a | **Eén schaal per stap** (was per onderdeel): de grootste ronde schaal (1:1 … 1:50, met 1:3,5 en 1:4,5) waarbij elk beeld van de stap in zijn kader past. Het tekengebied is het kader min 1,5 mm rand en de rij voor letter en symbolen (7 mm); de tafel steekt 6 mm uit. |
+| SH3a | **Loep**: op de plaats in het kader waar hij het minst van de tekening bedekt (getest op de getekende vlakken), nooit over het detail zelf; een cirkel op het detail en een lijn ernaartoe. In de loep alleen de maten van het detail. |
+| LY5a | **Verdeling**: de beelden van een stap gelijk over de pagina's (7 → 4 + 3), nooit één beeld alleen op een vervolgpagina. |
+| 3.3a | **Iconen**: "lijm" is een platte kwast (steel, metalen bus, haren met lijm) met een lijmstreek; "snijden" is het silhouet van een hobbymes (greep met ribbels, klembus, schuin lemmet). |
+| BB8a | **Een strook is één vel.** De twee helften van een strook (elk volgt zijn plaat) worden als één vel getekend: geen lijn op de naad, geen zijvlak tussen de helften, één doorlopende contour. Boven de spleet ligt een donkerdere band met dunne streeplijnen op de randen van de platen: het linnen dat in de gleuf zakt en het scharnier vormt. |
+| SH1b | **Bevestigd (30 nov 2026)**: het beeld met het vel plat op de tafel (het eerste beeld van elke bekleedstap, BR4) heeft een eigen, kleinere schaal ("Schaal 1:n" in het beeld zelf, rechtsonder); de andere beelden van de stap delen de grootste schaal die in hun kaders past (SH1a). Geldt voor alle ontwerpen. |
+| BB9 | **De binnenkant van een kast is één vel** (besluit gebruiker, 30 nov 2026). Geldt voor elke kast of platenrij met scharnieren en binnenbekleding: scharnierdoos (o2), kabinet (o4), chitsu A, B en C (met kopkleppen een kruis). Het vel ligt 2 mm van de buitenranden en wordt in elke spleet gedrukt: per spleet t omlaag, g op de bodem, t omhoog (4 vouwlijnen). Keuzes (H2, H9.3): één vel; past dat niet, twee stukken (naad in de middelste spleet); dan een stuk per plaat. **De naad ligt altijd midden op de bodem van een spleet**: daar valt hij het minst op. Niet voor scharnieren tussen twee aparte dozen (bakkentoren, D2, D3, D4, D7: elke kant een eigen binnenruimte), niet voor de schalen van D4 (geen scharnier tussen hun platen) en niet met "dunne platen in linnen". Recept: vel naast de kast · vel op de platen · glad strijken · in de spleten drukken · proefvouw. |
+| BB12 | **Eén strook over een plaat tussen twee scharnieren zonder binnenbekleding** (besluit gebruiker, 30 nov 2026). Heeft een middelste plaat van een kast geen binnenbekleding (clamshell o3 en o3a: de rug K2), dan zijn de twee binnenscharnieren één strook linnen: 10 · g · plaat · g · 10 (o3a: 10 + 3 + 27 + 3 + 10 = 53 × 223,5; o3: 123 × 222). Eén stuk op de pagina Linnen, één handeling in de handleiding ("Lijm strook K1–K2–K3 …"), in de tekening één vel. Niet bij platen met binnenbekleding (o2, o4: BB9) en niet naast een vaste hoek (hoekversterking). |
+| SH3b | **Loep op een maatketting** (bij BB12): sluit de hoofdmaat aan op andere maten (een ketting), dan staat de loep op het midden van het deel van de ketting dat op papier kleiner is dan 8 mm; de vergroting is de kleinste die 8 mm haalt, maar de ketting past in de loep. Een maat van ten minste 8 mm op papier staat in het beeld zelf (o3: de 97 van K2 in het beeld, 10 · 3 in de loep). |
+| HM4a | **Bakken verlijmen per laag** (6.3, W5): bij de bakkentoren en D5 staan de helften open; elke laag is één beeld "Lijm bak n in helft A/B", van onder naar boven. De bak komt van boven of uit de open kant van zijn helft (horizontaal, van de wanden af); blokkeert een pen van de sluiting die baan, dan een horizontale richting zo dicht mogelijk bij de open kant (stappen van 5°). De bakken die nog komen, staan als stapel naast het werkstuk (BC10). Tot slot één beeld "Druk alle bakken aan". |
+| BC3a | **Overlap van gedraaide delen** (W5): twee gedraaide platen die tegen elkaar liggen, overlappen niet; een rasterpunt op het gedeelde raakvlak telt niet als overlap (BC3 en de vrije baan, HM2). |
+| HM2a | **Losse stukken** (W5): heeft het hele actiedeel geen vrije baan, maar bestaat het uit losse stukken (D2: de middendriehoek onder en boven de romp), dan wordt elk stuk apart geplaatst, van onder naar boven; de stukken die nog komen, wachten naast het werkstuk. |
+| HM6a | **Elke lade in haar eigen richting** (W5): elke lade (en de tweede kap van D7) schuift langs haar eigen as vóór haar vak; lades met dezelfde richting in één beeld; daarna één beeld "helemaal in". Een samenvoeging "schuif" zonder lade (een deksel passen) is plaatsen met een vrije baan, zonder lijm: twee beelden (b, c), c zonder aandrukken en drogen (HM7). |
+| HM4b | **Dichtklappen met een tussenbeeld** (6.3, W5): heeft de kast een tweede scharnierlaag (de deksel aan de rug), dan eerst "Klap de kast half dicht: de rug rechtop" (de eerste laag dicht, 90°; de deksel in het verlengde van de rug), dan "Klap de kast dicht"; elk met een boogpijl. Een onderdeel op de kast (de romp, de bak) volgt de plaat waar het op staat, ook in de platte stand. |
+| BC3b | **Kruis met inkepingen** (W5): twee rechte platen die elkaar loodrecht kruisen, elk aan beide kanten door de andere heen, met een overlap van precies dikte × dikte (kruisschotten van D6 en O1), grijpen in elkaar: BC3 telt dat niet als overlap. |
+| RC1a | **Skelet rechtop en in de goede volgorde** (W6): hangt een onderdeel in het model ondersteboven (de grootste liggende plaat boven, geen even grote onder; o3a: de buitenbak), dan wordt het rechtop gebouwd. Eerst de wanden; een liggende plaat op de bodem (binnenbodem) daarna, "plat op" gelijmd. Is het eerste deel een staande plaat (kraag, helft zonder bodem): "Zet … rechtop op de tafel"; een wand die alleen tegen een andere wand komt: "Lijm de zijrand … en zet … tegen …". Een deel dat niets raakt (D2: de tweede plaat van de middendriehoek) is een los deel: het ligt klaar naast het werkstuk; zonder lijm geen winkelhaak. |
+| OM1a | **Draai terug** (W6): na een bekleedstap aan een omgedraaid deel volgt "Draai … terug", tenzij de volgende stap hetzelfde deel omgedraaid wil. |
+| BR5a | **Papier op het karton** (W7): de uitslag is afgerond (H1.1) en het papier wordt om de randen van het basispaneel gevouwen; daardoor kan een paneel tot een kartondikte in een wand vallen. In elk beeld schuift zo'n paneel (≤ 2,5 mm diep) met de kleinste verschuiving naar buiten (richtingen: het dichtste zijvlak, de normaal van het vel, de hoofdrichtingen). Dieper blijft een fout (BC3). |
+| BR6a | **Binnen bekleden** (W7): het vel hangt voorgevouwen boven de opening (de wanden van het vel 2 mm binnen de wanden van de bak). Een paneel dat nog niet is aangedrukt, staat losjes 2 mm van zijn wand (niet plat onder de wanden door). Aandrukken met een zigzagpijl op het paneel (geen vouwboog). |
+| BR7a | **Geen dubbele zin** (W7): heeft een stap meer vellen, dan noemt elke zin het vel ("(vel P5)"). Komt dezelfde handeling twee keer voor in één vel: de omslag onder ("Vouw de onderrand om") of boven, de wand waaraan hij vastzit, "de flappen van de omslag", of de lange of korte zijden. |
+| SU2a | **Sluiting in vijf handelingen** (W8): a. sneden aftekenen en snijden (lijnen op de plaat; maten: afstand van de sneden, lengte van een snede) · b. de band door de sneden (hoogte van de lus) · c. de band binnen vastlijmen · d. het lipje met de pen op de andere plaat (lengte van het lipje) · e. proef in de stand dicht. Zit de lus op een plaat van een ander onderdeel dat al verbonden is (bakkentoren: WB1), dan toont de stap het hele werkstuk. |
+| SU3a | **Lusje in drie handelingen** (W8): a. de snede in het front aftekenen en snijden (plaats vanaf de rand) · b. het lusje door de snede · c. binnen vastlijmen. |
+| SN5a | **BC15** (W8): de strook wordt gecontroleerd in het laatste beeld van de stap waarin hij gelegd wordt (beide helften zijn het actiedeel). Een strook die nooit gelegd wordt (het linnen in één stuk van een chitsu, alleen in 3D), telt niet. |
+| BR7b | **Later ligt erover** (besluit gebruiker, 1 dec 2026): wat later wordt gevouwen of aangedrukt, ligt over wat eerder is gedaan; de vellen van een beeld staan in de volgorde van de rondes. Bij binnen bekleden helt een paneel dat nog niet is aangedrukt 70° naar binnen om zijn vouwlijn (een kind volgt zijn ouder), zodat wat ervoor wordt aangedrukt zichtbaar is: de flapjes van de lange wand zijn te zien tot de korte wand erover komt. Geen zigzagpijl op een klein paneel (< 400 mm²): die zou het paneel bedekken. BR5a schuift papier nooit door het karton naar de andere kant. |
+| KH4a | **Beeld van achter** (W8): is het doel in een beeld minder dan 60 % zichtbaar, dan eerst de tegenovergestelde camera; haalt die het niet, dan de camera waarin het doel het best te zien is. Gemeten met hetzelfde raster als BC2 (een dunne strook valt anders tussen de punten). |
+
+**1 dec 2026 – oordeel STOP 2 (gebruiker):**
+
+| # | Besluit | Hoofdstuk |
+| --- | --- | --- |
+| SH3c | **Een kleine loep**: 30 mm op papier (was 45 mm, SH3), zodat hij naast de tekening past en er minder van bedekt. In de loep past een maatketting van 26 mm. | H25.3 |
+| KH5a | **Doorsnede bij binnen bekleden** (in plaats van een geest): een staande kartonwand die het doel bedekt, wordt laag afgesneden (1/10 van de hoogte, ten minste 3 mm); de bovenkant van het afgesneden stuk is donker (het snijvlak). Dekt het afgesneden stuk nog meer dan 15 %, of haalt het beeld geen 60 % (BC2), dan is het afgesneden stuk ook doorzichtig. Een beeld van achter (KH4) toont de hele wand met geesten. Elders blijft KH5 (geest). | H25.3 |
+| TS3a | **Links en rechts bij gelijke codes**: hebben twee stroken hetzelfde codepaar (de deuren van D2: DZ–Z; de schaal van D4: SZ–C), dan krijgen die platen "L" of "R" achter hun code, van voren gezien (de kleinste x is links), in de zin én op de tekening ("Lijm strook DZ L–Z L binnen …"). De legenda noemt L en R. | H25.9 |
+| LY8 | **Contactbladen leesbaar**: een contactblad toont de pagina's zo groot dat elk detail te lezen is (6 px per mm, tekst van 2,8 mm ≥ 16 px); per blad hoogstens 6 pagina's, zo veel bladen als nodig. | W10 |
+| BR7c | **Flapjes eerst, naadloos** (besluit gebruiker, 1 dec 2026): bij elke bekleding, binnen en buiten, in elk model, worden de kleine flapjes eerst gevouwen en gelijmd; daarna het paneel dat ze bedekt. Regel: elk paneel dat in de eindstand in hetzelfde vlak op een flapje (of een overlap) ligt, wordt later gevouwen dan dat flapje; zijn kinderen gaan mee. Een strook met een overlap begint bij de wand naast de overlap: de overlap gaat eerst om de hoek, de laatste wand dekt hem af (BB10). Controle BC16: in het laatste beeld van een bekleedstap ligt geen paneel onder een flapje. Of de uitslag een flapje helemaal afdekt, bepaalt de uitslag (H3), niet het recept. | H25.6 |
+| KH2b | **Een kast is een bak op zijn zij** (besluit gebruiker, 1 dec 2026): wie in of aan een kast werkt (een romp met een open voorkant), kantelt hem eerst zodat de achterwand op de tafel ligt en de opening boven is, zoals een bak met de bodem op de tafel. Dan buiten bekleden (de achterwand midden in het kruis), binnen bekleden en delen erin zetten zoals bij een bak. Daarna weer rechtop. Elk kantelen is een eigen beeld (KH2). Echte mensen doen deze handelingen in een echte ruimte; de beelden volgen die logica. | H25.3 |
+| KH2c | **Blijft liggen** (besluit gebruiker, 1 dec 2026): een gekantelde kast blijft op zijn rug als de volgende stap met dat onderdeel hem ook gekanteld wil (o5: buiten → binnen → legplanken); pas daarna "Zet … weer rechtop". De pijl van het kantelen loopt van de bovenrand aan de open kant over de kast naar achter. | H25.3 |
+| BR4b | **Eén plaat op het vel** (besluit gebruiker, 1 dec 2026): een vel dat één plaat bekleedt (een wand of driehoek van een helft, een deur, een kap) gaat zoals een mens het doet: buiten ligt het onderdeel met die plaat op het ingelijmde vel ("Zet de helft met WL op het vel"), binnen ligt die plaat boven en komt het vel erop ("Leg vel P13 op WK"). Het onderdeel draait daarvoor (alleen rechte vlakken; een schuine wand, D3, niet); het al geplakte papier draait mee. Elke zijde krijgt één vel. | H25.6 |
+| BR4c | **Vouwen zichtbaar** (STOP 2): bij een vouw staat het paneel ook doorzichtig in zijn stand vóór de vouw, zodat de pijl bij iets begint. | H25.2 |
+| SN6 | **Binnenstrook zonder 3D-strook** (D7, middenklep): het binnenlinnen van een scharnier wordt gelegd met de klep open, binnen over de naad, 10 mm op elke plaat (BB8), lijmen en aanwrijven. | H25.7 |
+| BR4d | **Een vel om twee wanden** (STOP 2, ronde 3; H17.7 "strook om de twee wanden", H18.1 deur): het vel van een helft (bakkentoren) en van een deur (D2) heeft een vouwlijn op de buitenhoek en in de omslag onder en boven een verstekinkeping (H3, buitenhoek bol: punt t voorbij de vouwlijn, 45° naar de rand). Handleiding: het onderdeel ligt met de eerste wand op het ingelijmde vel, dan "Vouw het vel om de hoek omhoog tegen WK", dan de omslagen op de driehoeken ("Vouw de omslagen om op DD"), dan de omslagen om de open randen naar binnen (K8). Een groot paneel van een veelhoekig vel vouwt nooit 180° om een rand. | H17.7, H25.6 |
+| BR4e | **Vorm en lijmkant** (STOP 2, ronde 3): een veelhoekig vel ligt met zijn echte vorm op zijn zijde (een driehoek niet op de verkeerde helft van zijn omhullende rechthoek), met de lijmkant naar het karton, en op een zijde van zijn eigen grootte. Elk zijvlak is een eigen doel (niet samen met de randen van de wanden in hetzelfde vlak). | H25.6 |
+| HL8a | **Gespiegelde exemplaren** (STOP 2, ronde 3; H18.1 "2×, gespiegeld"): van gelijke polygoondelen is elk tweede het spiegelbeeld (dak en bodem, links en rechts; sierpapier heeft één goede kant). Een vel van het andere exemplaar (de rechterdeur van D2, de rechterschaal van D4) staat in de handleiding op dat exemplaar; BC10 telt een beeld met een volledig ander exemplaar niet als "blokken weg". Een gelijk vel ("× 2") bezet zijn eigen zijde. | H18.1, H25.6 |
+| CH4a | **Binnenlinnen op zijn eigen plaat** (STOP 2, open punt): elke strook binnenlinnen (chitsu) ligt in de handleiding over de dunne plaat waar hij naar heet (S1, S2, E), niet op het midden van alle binnenvlakken. | CH4, H25.6 |
+| S4a | **Lipje: vrije lengte en lijmvlak** (STOP 2, open punt): het lipje in 3D loopt van de klepkant tot 12 voorbij het midden van de lus (S4), zodat tekening, maat, zin en "Let op" dezelfde vrije lengte noemen. Raakt het lipje de plaat met de pen niet (o4: het steekt voorbij de rand van K4), dan toont het beeld "lipje met pen" het lipje aan de binnenkant van die plaat met een lijmvlak van 25 (S4, BV4); de lijm staat op de plaat. | S4, SU2 |
+
 ## 11. Bouwstenen en templates (vanaf 0.2)
 
 Eén rekenkern met bouwstenen. Elke template is een samenstelling van bouwstenen; een regel staat op één plaats. Afronden volgens H1.1: delen ín iets naar beneden op 0,5, delen óm iets naar boven op 0,5. Standaard t = 2, p = 0,2, l = 0,3, sl = 1,0, g = t + 1 = 3, uk = 1,5t = 3, c = 1,0.
@@ -990,8 +1092,8 @@ Invoer: inhoud W × H × T (of aantal × dikte). Wc = W + 2, Hc = H + 2, Tc = T 
 | Variant | Regel | Testwaarden (3 × A5 × 5: W 148, H 210, T 15) |
 | --- | --- | --- |
 | A | Kopse kanten open. P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht: (Wc + 2t) × Hc × S2. Linnen: (som + 4g + 2 × 15) × (lengte + 2 × 15) | 150 × 212 / 20 / 150 / 22 / 152; dicht 154 × 212 × 22; linnen 536 × 242 |
-| B | A + kopwanden E + stofkleppen F zonder bord. Lengte P1, S1, S2, P3 = Hc + 2t. E = Wc × (Tc + t). F = (Wc − 2) × 0,3Hc, naar boven (D4) | lengte 216; E 150 × 18; F 148 × 64; dicht 154 × 216 × 22 |
-| C | B met kopkleppen van bord die samen een volle laag vormen. S1 = Tc + 3t, S2 = Tc + 4t, E = Wc × (Tc + 2t), F1 = 0,37Hc naar beneden, F2 = Hc − F1 − 1 (breedte Wc − 2) | S1 22; S2 24; E 150 × 20; F1 78; F2 133; dicht 154 × 216 × 24 |
+| B (tot 0.4) | A + kopwanden E + stofkleppen F zonder bord (vanaf 0.5: kleppen van bord, zie de presets hieronder; bevestigd 30 nov 2026). Lengte P1, S1, S2, P3 = Hc + 2t. E = Wc × (Tc + t). F = (Wc − 2) × 0,3Hc, naar boven (D4) | lengte 216; E 150 × 18; F 148 × 64; dicht 154 × 216 × 22 |
+| C | B met kopkleppen van bord die samen een volle laag vormen. S1 = Tc + 3t, S2 = Tc + 4t, E = Wc × (Tc + t) (BB14: E staat op de bodem), F1 = 0,37Hc naar beneden, F2 = Hc − F1 − 1 (breedte Wc − 2) | S1 22; S2 24; E 150 × 18; F1 78; F2 133; dicht 154 × 216 × 24 |
 
 De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met de presets A, B en C (standaard handboekbindmethode, bron: foto's `img/chitsua1–4`, `chitsub1–3`, `chitsuc1–3`).
 
@@ -1004,7 +1106,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | CH3 | **Hoeken 45°:** elke buitenhoek op 45° geknipt, met hoekmarge hm = 1,5 × t + 0,5 (N10). Binnenhoeken van het kruis: insnijden tot g/2 vóór de hoek van P2. |
 | CH4 | **Binnenlinnen** op elke dunne plaat (S1, S2, E): één strook over de plaat en beide spleten, 15 op de buurplaten. Breedte = S + 2g + 2 × 15, lengte = plaatlengte − 2. Dit is de verbinding en het scharnier. |
 | CH5 | **Sluiting** (S8): pennen aan P3, lussen op S1. Ná het buitenlinnen, vóór het binnenpapier. |
-| CH6 | **Binnenpapier** per plaat, plaat − 2 rondom, óver het binnenlinnen. Optie "Dunne platen in linnen laten": geen papier op S en E. |
+| CH6 | **Binnenpapier** als één vel over alle platen (met kopkleppen een kruis door P2), óver het binnenlinnen (BB9; tot 0.8: per plaat). Optie "Dunne platen in linnen laten": geen papier op S en E; dan per plaat, plaat − 2 rondom. |
 | CH7 | **Lagenregel:** elke laag die later sluit, ligt over de rand van de vorige. Volgorde F → P1 → P3. Elke volgende wand is één t hoger; P3 is één t breder. |
 
 **Presets en formules** (Wc = W + 2, Hc = H + 2, Tc = T + 1):
@@ -1012,7 +1114,7 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | Preset | Kopkleppen | Maten |
 | --- | --- | --- |
 | A | geen | P1 = P2 = Wc, S1 = Tc + 2t, S2 = Tc + 3t, P3 = Wc + t; lengte Hc. Dicht (Wc + 2t) × Hc × S2 |
-| B | van bord, F1 : F2 = 0,5 : 0,5 (naad in het midden; Q3) | lengte Hc + 2t; S1 = Tc + 3t, S2 = Tc + 4t; E = Wc × (Tc + 2t), 2×; F1 = 0,5 Hc naar beneden op 0,5, F2 = Hc − F1 − 1, breedte Wc − 2 |
+| B | van bord, F1 : F2 = 0,5 : 0,5 (naad in het midden; Q3) | lengte Hc + 2t; S1 = Tc + 3t, S2 = Tc + 4t; E = Wc × (Tc + t), 2× (BB14: E staat op de bodem P2, hoogte = inhoud + kopklep); F1 = 0,5 Hc naar beneden op 0,5, F2 = Hc − F1 − 1, breedte Wc − 2 |
 | C | van bord, F1 : F2 = 0,37 : 0,63 | als B met F1 = 0,37 Hc |
 
 - F1 + F2 + 1 = Hc: de kleppen sluiten tegen elkaar en vormen één laag; beide E zijn gelijk (Q3).
@@ -1025,14 +1127,14 @@ De tabel hierboven geldt tot 0.4. **Vanaf 0.5 (N6) is chitsu één familie** met
 | --- | --- |
 | A, t = 2 | platen 150 × 212 / 20 / 150 / 22 / 152; linnen 536 × 242; binnenlinnen S1 = 20 + 6 + 30 = 56 × 210, S2 = 58 × 210; hoekmarge 3,5 |
 | A, t = 3 | hoekmarge 5 |
-| B, t = 2 | lengte 216; S1 22, S2 24; E 150 × 20 (2×); F1 106, F2 105 (breedte 148); kruis in één stuk 540 × 509; binnenlinnen S1 58 × 214, S2 60 × 214, E 56 × 148 (2×); dicht 154 × 216 × 24 |
+| B, t = 2 | lengte 216; S1 22, S2 24; E 150 × 18 (2×); F1 106, F2 105 (breedte 148); kruis in één stuk 540 × 505; binnenlinnen S1 58 × 214, S2 60 × 214, E 54 × 148 (2×); dicht 154 × 216 × 24 |
 | C, t = 2 | als B met F1 78, F2 133 |
 
 **Migratie (plan 0.5, risico's):** een bestand van chitsu B (stofkleppen zonder bord) of C opent als preset B of C van de familie, met de melding "Chitsu {B/C} is herzien in 0.5: controleer de maten."
 
 **Melding:** Tc > 0,4 × Wc → "Inhoud te dik voor een chitsu. Kies O2 of O3."
 
-**Sierpapier buiten (vanaf 0.6, N22):** heeft `kast.buiten` een andere rol dan Linnen, dan komt eerst over elke spleet een **buitenscharnierstrook** van linnen: breedte g + 2 × 15 (g = de spleet), lengte = plaatlengte (BV5: vóór het sierpapier). Daarna het sierpapier over de platen en de stroken, met dezelfde uitslag als het buitenlinnen (kast-buiten: in één stuk, hoeken 45° met hm, omslag o; chitsu B en C: twee stukken). Keuzevolgorde (H2): één stuk als het op het vel past; anders de stukken van de kast-buiten. De stroken staan in de stuklijst onder linnen (strook per spleet). De stroken krijgen een eigen stap vóór de buitenbekleding (BV2, fase 2), met een tekening per spleet; daarna de bekleedstap met de vouwreeks (H23). Dit geldt ook voor de kast van O2, O3a, O3 en O4 met sierpapier buiten (6.6).
+**Sierpapier buiten (vanaf 0.6, N22):** heeft `kast.buiten` een andere rol dan Linnen, dan komt eerst over elke spleet een **buitenscharnierstrook** van linnen: breedte g + 2 × 10 (g = de spleet; BB8), lengte = plaatlengte (BV5: vóór het sierpapier). Daarna het sierpapier over de platen en de stroken, met dezelfde uitslag als het buitenlinnen (kast-buiten: in één stuk, hoeken 45° met hm, omslag o; chitsu B en C: twee stukken). Keuzevolgorde (H2): één stuk als het op het vel past; anders de stukken van de kast-buiten. De stroken staan in de stuklijst onder linnen (strook per spleet). De stroken krijgen een eigen stap vóór de buitenbekleding (BV2, fase 2), met een tekening per spleet; daarna de bekleedstap met de vouwreeks (H23). Dit geldt ook voor de kast van O2, O3a, O3 en O4 met sierpapier buiten (6.6).
 
 ## 12. Vakindeling (vanaf 0.2)
 
@@ -1227,7 +1329,7 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | opening (BK1) | in elke uitslag: een opening in een wand krijgt dezelfde omslag o naar binnen als een bovenrand; hoeken van de opening volgens H3 (inkeping 45°) | BK1 |
 | binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. |
 | kast-buiten | kastbekleding (H2.1) | chitsu B/C: twee stukken, overlap 15 op P2 |
-| kast-binnen | spiegel per plaat = plaat − 2 rondom; binnenscharnier linnen g + 2 × 15 | H2.1 |
+| kast-binnen | één vel over alle platen en spleten (BB9); te groot: stukken met de naad in een spleet; binnenscharnier linnen g + 2 × 10 (BB8) | H2.1 |
 | schotpapier | (lengte + 2 × 8) × (2 × hs + t) | H11.2 |
 | lade-front (BK2) | met frontplaat (tf > 0): frontplaat apart bekleden, omslag 12 rondom, hoek 45°, daarna op de lade lijmen; zonder frontplaat: opleg = front − 1 rondom, alleen als het papier anders is dan lade.buiten | BK2 |
 | vrij-plaat (BK3) | plaat + omslag 15 rondom, één zijde, hoeken 45° | BK3 |
@@ -1408,7 +1510,7 @@ Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. P
 - helftA.buiten, helftB.buiten: strook om de twee wanden (buitenkant), omslag 10 om de open diagonale rand (K8), boven en onder omslag o.
 - helftA.binnen, helftB.binnen: spiegel per wand (− 2 rondom, H2.1), na het verlijmen van de bakken.
 - Bakken: bak.buiten en bak.binnen als bij een bak (H15.3), één groep "Bakken" (M12).
-- scharnier: linnen strook H × (2 × 15 + t) buiten op de scharnierhoek.
+- scharnier: linnen strook H × (2 × 10 + t) buiten op de scharnierhoek (BB8).
 - D5: deksel.buiten (bak-buiten), deksel.binnen (binnen-kruis).
 
 **Vanaf 0.6.1:** binnen en buiten per bak (BZ1). `helftA.binnen` en `helftB.binnen` bevatten ook de binnenzijde van dak en bodem (DA, DB; polygoon met spiegel − 2). Schakelaar **"Bekleed alle bakken"** (N35, paneel Bakkentoren, standaard aan): aan = één vlak `bak.buiten` en `bak.binnen` voor alle bakken; uit = per bak `bak<i>.buiten` en `bak<i>.binnen`, met de toewijzing van "alle bakken" als start; het penseel kleurt alleen de bak waarop de gebruiker klikt (zoals "Alle lades / Per lade", K14). Handleiding: aan = één reeks "Bak … (× n)"; uit = bakken met een eigen papier een eigen reeks, gelijke bakken samen (GV5). Een bestand van 0.6 opent met de schakelaar aan. Bouwvolgorde: H20.9 (N28).
@@ -1429,7 +1531,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - Mantel buiten: Mx = Kx + 2t; Mz = Kz + t (L2); Mh = Kh + 2t. De romp staat op de bodemdriehoeken (op hoogte t).
 - Deur (2×, gespiegeld): zijwand DZ = Mz × Mh; halve voorwand DV = (Mx/2 − t − j/2) × Mh. De zijwand dekt de kopse kant van de voorwand.
 - Driehoeken (bovenaanzicht, polygonen): deurdriehoek (dak en bodem, 2 per deur) binnen de zijwand en de voorwand van de deur, schuine zijde j/2 terug van de deellijn S–P. Middendriehoek (dak en bodem) tussen de deellijnen S–P_L en S–P_R (elk j/2 terug), van de achterrand tot de binnenkant van de voorwanden.
-- Scharnier per deur: linnen (g + 2 × 15) × (Mh − 4) (M8).
+- Scharnier per deur: linnen (g + 2 × 10) × (Mh − 4) (M8, BB8).
 
 **Testwaarden:** romp 164 × 127 × 134; buiten 168 × 129 × 138; deur open 0–110° vrij (KB); r ladefront = 0,6 + 1 = 1,6; DL-d (H19.5).
 
@@ -1449,7 +1551,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - Zijwanden (W − 2t) × hoogte, horizontaal gedeeld (M4): links bak a − j/2, deksel H − a − j/2; rechts bak b − j/2, deksel H − b − j/2.
 - Kraag (M3): hk = bovenkant kraag vanaf de onderkant. Kraagdelen KV = (L − 2t − 2p) × (hk − t − p), 2×; KZ = (W − 2t − 2p − 2(t + 2p)) × (hk − t − p), 2×; naar beneden op 0,5. Standaard hk = b − 2.
 - Maximale kraag (M3, DL3): het laagste punt van het deksel boven de kraag, b + j/2, naar beneden op 1 mm. Een kraag die hoger is, toetst de app met KB.
-- Scharnier: linnen W × (2 × 15 + j) op de lage zijwand.
+- Scharnier: linnen W × (2 × 10 + j) op de lage zijwand (BB8).
 
 **Testwaarden:** hoek deellijn 37,0°; naad 142,8; kraag hk = H − r − 2 = 98; kraag 106 → botsing (KB), de app stelt max. 100 voor.
 
@@ -1467,7 +1569,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - Dicht: (Mx + 2t) × (Mz + 2t) × (Mh + s + t).
 - Schaal (2×, gespiegeld): zijwand SZ = (Mz + 2t) × (Mh + s + t); halve dak SD = (Mx/2 − j/2) × (Mz + 2t); halve voor- en achterwand SV = (Mx/2 − j/2) × (Mh + s), 2×. De zijwand dekt de kopse kanten; het dak ligt op de halve wanden.
 - Lint (M5): 10 breed, lengte 2 × (Mh + s + t) + (Mx + 2t) + 2 × 150. Pen met lus: pen op de halve dak van de rechterschaal, lus op de linker (H13, rand = Mz + 2t).
-- Scharnier per schaal: linnen (Mz + 2t − 4) × (2 × 15 + t).
+- Scharnier per schaal: linnen (Mz + 2t − 4) × (2 × 10 + t) (BB8).
 
 **Testwaarden:** dicht 98 × 98 × 95; schalen open 0–180° vrij.
 
@@ -1502,7 +1604,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 - Onderbak = bouwsteen bak met Li = L − 2t, Wi = W − 2t, Hi = Ho − t.
 - Kap KK = e × W, 2×, met uitsparing (halve cirkel, straal ru, middelpunt op de binnenrand, midden van W).
 - Middenklep MK = (L − 2e − 2 × 1) × W; voorklep VK = (L − 2e − 2 × 1) × hv, voor de voorwand.
-- Scharnier: linnen (MK-lengte − 4) × (2 × 15 + t) op de achterrand van MK.
+- Scharnier: linnen (MK-lengte − 4) × (2 × 10 + t) op de achterrand van MK (BB8).
 
 **Testwaarden:** middenklep lengte 224 − 2·70 − 2·1 = 82; uitsparing in de uitslag als boog met inkepingen om de 10°.
 
@@ -1691,6 +1793,8 @@ Elke template levert zijn **onderdelen** (`onderdelen` in het resultaat van de k
 
 ### 20.5 Aanzicht van een stap (vanaf 0.6)
 
+> **Vanaf 0.8:** AZ1, AZ2, AZ3 en AZ6 vervallen; zie H25 (KH1–KH5, BT, N37, N41). AZ4, AZ5 en AZ7 blijven.
+
 Elke stap heeft een **aanzicht**: welke onderdelen de tekening toont, de stand (scharnier → 0 dicht … 1 open; lade → uitschuif 0 … 1), de kijkhoek (6 hoeken: boven-voor-rechts, boven-voor-links, boven-achter-rechts, boven-achter-links, onder-voor-rechts, onder-voor-links), omgedraaid (onderdeel 180° om de lengteas) en optioneel een doorsnede.
 
 | # | Regel |
@@ -1781,6 +1885,8 @@ Bron: in cartonnage worden vakken en schotten los bekleed en pas daarna in de be
 
 ### 23.1 Regels
 
+> **Vanaf 0.8:** VR1–VR6 vervallen; zie H25.6 (recepten BR1–BR9). H23.2 (boom van panelen) blijft als rekenhulp (AR3).
+
 | # | Regel |
 | --- | --- |
 | VR1 | Elke bekleedstap krijgt een **vouwreeks**: ten minste 3 inzetten (a, b, c …, hoogstens 6), in een kolom naast de hoofdtekening, zoals stap 5 van de kraagdoos. |
@@ -1839,3 +1945,302 @@ De uitslag van het vlak wordt een **boom van panelen**: elk paneel is een polygo
 | GB13 | **Paneel Grijsbord**: keuze "Formaat" = A5 (A4 als nodig) (standaard) / A4 / een eigen formaat uit GB2. Met A4 gekozen: alle delen op A4. |
 
 Testwaarden (t = 2, tussenruimte 0): ladekast standaard 13 × A5 (met A4 gekozen ≤ 6 × A4); clamshell met lade: alle delen op een vel, 4 × A4 voor de delen die niet op A5 passen (met A4 gekozen ≤ 7 × A4); LV1, LV2, LV3 naast elkaar met 2 gedeelde sneden; kraagdoos ≤ 4 × A5.
+
+## 25. Beeldtaal van de handleiding (vanaf 0.8, N36–N47)
+
+Bron: plan 0.8 ("Boxbuilder – plan 0.8 handleidingen, één handeling per beeld"). Dit hoofdstuk vervangt AZ1–AZ3 en AZ6 (H20.5) en VR1–VR6 (H23.1). Regelcodes: BT, KH, SH, WS, HM, RC, BR, SN, SU, OM, TV, LY, TS, BC.
+
+### 25.1 Begrippen
+
+Gebruik deze woorden in de code, de tests en de documenten. Gebruik geen synoniemen.
+
+| Begrip | Betekenis |
+| --- | --- |
+| **Stap** | Een genummerde taak in de handleiding (bijv. "7. Kast buiten bekleden"). Een stap heeft één of meer beelden. |
+| **Beeld** | Eén tekening in een kader, met een letter (7a, 7b …) en één zin. Eén beeld = één handeling. |
+| **Handeling** | Wat de lezer in één beeld doet: plaatsen, schuiven, vouwen, lijmen, omdraaien, snijden, aandrukken, dichtklappen, controleren. |
+| **Actiedeel** | Het deel (of de groep delen) dat in het beeld beweegt of bewerkt wordt. |
+| **Gastheer** | Het deel waarop of waarin het actiedeel komt. |
+| **Werkstukstaat** | Per stap: welke delen bestaan, waar ze staan, welke zijden bekleed zijn en met welk papier. |
+| **Geest** | Een deel dat doorzichtig getekend is (lichte vulling, dunne lijn), zodat de lezer erachter kan kijken. |
+| **Loep** | Een rond kader met een vergroting van een klein detail (bijv. 2:1), met een lijn naar zijn plaats. |
+| **Recept** | De vaste reeks handelingen voor een soort stap (een bekleding, een skelet, een scharnier, een sluiting). |
+| **Beeldmodel** | De gegevens van een beeld (camera, delen met hun rol, papier, pijlen, maten, symbolen, zin). Het beeldmodel is data. De tekening en de tests lezen hetzelfde beeldmodel. |
+
+---
+
+### 25.2 Beeldtaal
+
+#### 25.2.1 Drie kanalen
+
+Een beeld gebruikt drie kanalen. Elk kanaal heeft één betekenis. Een kanaal heeft nooit twee betekenissen.
+
+| Kanaal | Betekenis | Waarde |
+| --- | --- | --- |
+| **Vulkleur** | Het materiaal | Karton `#cfccc4` (grijsbord). Papier en linnen: de kleur uit het palet. Elke zijde heeft de kleur van haar bekleding volgens de werkstukstaat. |
+| **Contour** | De handeling: "dit deel" | Actiedeel: contour 0,6 mm in de actiekleur, met een witte rand van 0,3 mm erbuiten. Andere delen: lijn 0,2 mm `#333`. |
+| **Arcering** | Lijm | Lijnen onder 45°, 0,15 mm, afstand 1,2 mm, kleur lijm. Alleen op het vlak waar de lezer lijm aanbrengt. |
+
+#### 25.2.2 Regels
+
+| # | Regel |
+| --- | --- |
+| BT1 | **Actiekleur** `#e8590c` (oranje). Ligt een papierkleur van het palet binnen ΔE 25 (CIEDE2000) van de actiekleur, dan gebruikt de hele PDF `#1971c2` (blauw). Eén actiekleur per PDF. |
+| BT2 | **Lijmkleur** `#2b8a3e` (groen). Zelfde regel: binnen ΔE 25 van een papierkleur → `#7048e8` (paars). Eén lijmkleur per PDF. |
+| BT3 | **Contrast papier en karton.** Ligt een papierkleur binnen ΔE 12 van de kartonkleur, dan krijgt dat papier een fijn stippelpatroon (0,15 mm stippen, afstand 1,5 mm). Zo ziet de lezer altijd: bekleed of niet. |
+| BT4 | **Linnen** heeft de kleur van zijn paletrol (N34), in alle beelden. Geen vaste kleur `#3b4f7a`. Linnen krijgt een patroon van fijne kruislijnen (weefsel), zodat het van papier te onderscheiden is. |
+| BT5 | **Geest:** vulling in de eigen kleur met dekking 0,12; lijn 0,2 mm `#8a8a8a`. Een beeld met een geest heeft rechtsboven het symbool "doorzichtig". |
+| BT6 | **Pijlen** in de actiekleur, 0,5 mm, met een gevulde punt van 2,5 mm. Soorten: rechte pijl (verplaatsen), boogpijl om een as (vouwen, klappen), dubbele zigzag (aandrukken, wrijven), ronde pijl met "180°" (omdraaien). Een pijl begint aan het actiedeel en eindigt op het doel. |
+| BT7 | **Richtlijnen:** bij plaatsen lopen dunne streeplijnen (0,15 mm, actiekleur, 1 / 1) van 2 tot 4 hoeken van het actiedeel naar dezelfde hoeken op het doel. Zo ziet de lezer de precieze plaats. |
+| BT8 | **Maatlijnen** zwart, 0,15 mm, getal 3 mm hoog. Alleen een maat die de lezer nodig heeft voor deze handeling (aanslag, uitsteek, spleet, overlap, mal). |
+| BT9 | **Fout-beeld (✗)** alleen voor een valkuil uit de lijst in H25.6 (start: lijm op de verkeerde kant van het papier; looprichting dwars). Het fout-beeld is klein (de helft van een beeld), met een rood ✗ en naast het goede beeld met een groen ✓. |
+| BT10 | **Tafel.** Elk beeld heeft een tafelvlak: een lichte rechthoek `#f4f2ee` onder het werkstuk, zonder tekst; waar voor is, toont de oriëntatiekubus linksonder (STOP 1: geen "VOOR" meer in elk beeld). |
+| BT11 | **Oriëntatiekubus.** Elk beeld heeft linksonder een kubus van 6 mm. De zijde "V" (voor) en de zijde "B" (boven) zijn gemarkeerd. Na "Draai om" staat "B" onder; dat is te zien. |
+
+#### 25.2.3 Symbolen
+
+Een vaste set, in `teken/symbolen.ts`. Geen ander symbool zonder een regel in H25.
+
+| Symbool | Betekenis |
+| --- | --- |
+| Penseel met arcering | Lijm aanbrengen |
+| Twee zigzagpijlen | Aandrukken, wrijven met het vouwbeen |
+| Ronde pijl "180°" | Werkstuk omdraaien |
+| Klok + gewicht | Drogen (kort: "10 min"; lang: "24 u") |
+| Mes | Snijden |
+| Winkelhaak | Controleren of het haaks is |
+| ⟲ | Meet na |
+| Oog met streeplijn | Doorzichtig getekend (geest) |
+| × n | Herhaal voor n gelijke delen |
+
+---
+
+### 25.3 Kijkhoek, oriëntatie, schaal en loep
+
+| # | Regel |
+| --- | --- |
+| KH1 | **Alleen van boven.** De camera is een van de vier kijkhoeken "boven-…" (N37). `onder-voor-rechts` en `onder-voor-links` verdwijnen uit `KIJKEN`. Een test faalt als een beeldmodel een andere camera heeft. |
+| KH2 | **Werkstuk draait, camera blijft.** Moet de lezer aan de onderkant of de binnenkant van een omgekeerd deel werken, dan heeft de stap een beeld "Draai om" (symbool 180°, de as van de draaiing getekend). In de beelden daarna ligt het deel omgedraaid op de tafel. De oriëntatiekubus toont dat. Dit vervangt `omgedraaid` zonder melding (AZ3). |
+| KH3 | **Eén camera per onderdeel.** Alle beelden van een onderdeel (skelet, bekleden, scharnieren, sluiting) hebben dezelfde camera. De keuze: de camera "boven-…" waarin de som van de zichtbaarheid van alle actiedelen van dat onderdeel het grootst is (met geest, KH5). Bij gelijke waarde: `boven-voor-rechts`. Een samenvoeging heeft de camera van de gastheer. |
+| KH4 | **Tweede beeld van een andere kant.** Haalt een actiedeel minder dan 60 % zichtbaarheid (ook met geest), dan krijgt de stap een extra beeld van de tegenovergestelde camera ("boven-achter-…"). Titel: "Zelfde handeling, van achter gezien". De oriëntatiekubus toont de draaiing. |
+| KH5 | **Geest in plaats van weglaten.** Elk deel dat meer dan 15 % van de geprojecteerde oppervlakte van het actiedeel of van het doelvlak bedekt, wordt een geest (BT5). Het actiedeel en het doelvlak zijn nooit een geest. `doorsneden()` en `doorsnede` verdwijnen. |
+| SH1 | **Eén schaal per onderdeel** (N43). De schaal komt uit de grootste omhulling van het onderdeel in al zijn beelden (ook met het papier plat ernaast). Alle beelden van het onderdeel gebruiken die schaal. |
+| SH2 | **Een samenvoeging** heeft één schaal voor al haar beelden, uit de omhulling van de begin- en de eindstand. |
+| SH3 | **Loep.** Is het actiedeel of de belangrijkste maat in het beeld kleiner dan 8 mm op papier (korte zijde), dan krijgt het beeld een loep: diameter 30 mm (SH3c; was 45 mm), vergroting 2:1, 3:1 of 4:1 (de kleinste die 8 mm haalt), een dunne lijn naar de plaats, de vergroting in de rand ("3:1"). Voorbeelden: linnen strook, spleet j, overlap op K2, lusje, pen, sneden van de lus. |
+| SH4 | **Schaal op de pagina.** Rechtsonder op elke stappagina: "Schaal 1:n" voor de beelden van die pagina. Op de pagina "Nodig" (LY3) staan de delen op een vaste schaal met een schaalbalk van 50 mm. |
+
+---
+
+### 25.4 Werkstukstaat
+
+| # | Regel |
+| --- | --- |
+| WS1 | **Nieuwe functie** `werkstukStaat(o, r, stappen): Staat[]` in `kern/instructie/werkstuk.ts`. Per stap (vóór en na): de bestaande blokken, hun matrix, hun stand, en per zijvlak (blok-id + index uit `vlakkenVan`) het materiaal: `karton`, of `{ papier: rol-id, vlak: vlak-id, stap: n }`. |
+| WS2 | **Eén bron.** Na een bekleedstap van vlak v zijn alle zijvlakken van `vlakIndexen(v)` bekleed met het papier van v. Na een scharnierstap is de strook een blok met materiaal linnen. Na een sluitingstap bestaan pen, lus en lipje. |
+| WS3 | **Elk beeld leest de staat.** Een beeld van stap n toont de staat vóór stap n plus de handeling. Het eindbeeld van stap n is gelijk aan de staat na stap n. |
+| WS4 | **Voorblad en Klaar** tonen de staat na de laatste stap: alle papier en linnen in kleur (dicht en open). |
+| WS5 | **Test:** voor elke template en preset: een zijvlak dat in stap k bekleed is, heeft in elk beeld van stap > k de kleur van zijn papier (behalve als het geest is: dan dezelfde kleur, met lage dekking). |
+
+---
+
+### 25.5 Handelingsmodel (samenvoegen)
+
+#### 25.5.1 Gegevens
+
+```ts
+// kern/instructie/handeling.ts
+type HandelingSoort =
+  | "plaatsen"      // van boven neerzetten op een contactvlak
+  | "schuiven"      // horizontaal in een vak of tegen een aanslag
+  | "dichtklappen"  // om een scharnieras
+  | "omdraaien"     // het werkstuk 180° om een horizontale as
+  | "lijmen"        // lijm op een vlak (arcering)
+  | "vouwen"        // papier of linnen om een vouwlijn
+  | "aandrukken"    // wrijven, vouwbeen
+  | "snijden"
+  | "controleren";  // haaks, passen, meet na
+
+interface Handeling {
+  soort: HandelingSoort;
+  actie: string[];            // blok-ids van het actiedeel (met alles wat er al aan vastzit, HM3)
+  gastheer?: string[];        // blok-ids
+  richting?: Vec3;            // eenheidsvector (plaatsen, schuiven)
+  afstand?: number;           // mm, begin → eind
+  as?: { punt: Vec3; richting: Vec3; hoek: number }; // vouwen, klappen, omdraaien
+  lijm?: { blok: string; index: number }[];          // zijvlakken met arcering
+  aanslag?: { van: Vec3; naar: Vec3; maat: number; naam: string }[]; // maatlijnen (uk, mal, spleet)
+  stand?: Stand;              // stand van de gastheer in dit beeld (HM4)
+  zin: Tekst;                 // TS1–TS4
+}
+```
+
+#### 25.5.2 Regels
+
+| # | Regel |
+| --- | --- |
+| HM1 | **Contactvlak.** In de eindstand zoekt `contactVlakken(actie, rest)` alle paren zijvlakken die elkaar raken: tegengestelde normaal (cos < −0,999), in hetzelfde vlak (≤ 0,1 mm), overlap > 1 mm². |
+| HM2 | **Richting uit een vrije baan.** Kandidaten voor de richting: de normalen van de contactvlakken van de gastheer, van het actiedeel af gezien (dus de richting waarin het actiedeel weg kan). Volgorde van voorkeur: 1. omhoog (+y: de lezer zet het deel van boven neer); 2. de richting van een open zijde van de gastheer (een vak, een lade-opening, de open kant van een helft); 3. de andere normalen. Voor elke kandidaat: veeg het actiedeel over afstand d (HM5) en controleer met `kern/botsing.ts` dat het geen ander blok raakt. De eerste vrije kandidaat wint. Geen vrije baan: harde fout "geen vrije baan voor <samenvoeging>" in test en export. |
+| HM3 | **Wat vastzit, beweegt mee.** Het actiedeel = de blokken van het nieuwe onderdeel plus alle blokken die in eerdere samenvoegingen aan dat onderdeel zijn vastgezet (transitieve sluiting). Voorbeeld: romp + schot SK (o4 st. 11). |
+| HM4 | **Stand van de gastheer per soort.** `plaatsen` op een kast met scharnieren: de kast plat open op de tafel (alle platen in één vlak, scharnieren op 180° of de vlakke stand). `dichtklappen`: begin open (zoals de vorige stap), eind dicht, met tussenbeelden op 90° als de hoek > 120°. `schuiven` van een lade: de lade vóór haar eigen vak, op de as van het vak, daarna helemaal in (stand 0). Een kap van D7: de klep dicht. Een template mag een andere stand opgeven met een reden in de code. `samenStand()` verdwijnt. |
+| HM5 | **Afstand.** Beginstand = eindstand + richting × d, met d = max(15, 0,5 × de maat van het actiedeel langs de richting), en groot genoeg zodat de omhullingen niet overlappen + 5 mm. |
+| HM6 | **Doelvak markeren.** Bij `schuiven` in een vak (lade, kap): het vak krijgt een contour in de actiekleur (streeplijn) en het nummer van de lade. Bij n lades: n beelden "Lade k in vak k", of één beeld met alle lades als ze gelijk zijn, met de nummers. |
+| HM7 | **Drie beelden per samenvoeging met lijm.** a. lijm op het contactvlak van de gastheer (arcering, symbool penseel) · b. het actiedeel boven of vóór zijn plaats, richtlijnen (BT7), pijl, aanslagmaten · c. op zijn plaats, aandrukken (zigzag), droogsymbool. Bij `schuiven` zonder lijm: twee beelden (b, c). |
+| HM8 | **Aanslag uit de geometrie.** Een contactvlak dat geen lijm krijgt, maar de plaats bepaalt (tegen de rug, tegen een wand), wordt een aanslag: maatlijn 0 met het woord "tegen …". Een afstand tot een rand (uitsteek uk, mal) wordt een maatlijn met het getal. De template geeft de naam van de maat; de waarde komt uit de geometrie. |
+| HM9 | **Mal (GV3).** Bij een legplank: de mal staat getekend op de bodem van het vak (grijs, met de maat), de legplank erop. Na het plaatsen: beeld "Haal de mal weg". |
+
+#### 25.5.3 Testgevallen (standaardmaten van elke kaart)
+
+- **o2 st. 10 "Bak op de kast"**: kast plat open; beeld b: bak.min.y > K1.max.y; de voetafdruk van de bak (x, z) ligt binnen K1 met de uitsteek uk aan de voorkant en de rug als aanslag; beeld c: bak.min.y = K1.max.y (± 0,05). Richting = (0, −1, 0) van begin naar eind.
+- **o3 st. 10, o3a st. 10, o4 st. 11 "Romp op K1"**: zoals o2; bij o4 beweegt SK mee (HM3).
+- **o2 st. 11 / o3 st. 11 "Klap de kast dicht"**: begin open, eind dicht, tussenbeeld 90°; boogpijl om de as K1–K2.
+- **Bakkentoren st. 13, D5 st. 12, app-export 3 lagen "Bakken verlijmen"**: per laag een beeld; elke bak komt van de open kant van zijn helft (of van boven als die baan vrij is); geen botsing in de hele baan; eindstand = de hoogte uit `r.lagen` (y0).
+- **D2 st. 18, D6 st. 9, o3 st. 16 lades**: elke lade vóór haar eigen vak, vak gemarkeerd met het nummer, eind: lade helemaal in.
+- **D7 st. 12 "Kappen schuiven"**: middenklep dicht; kappen van de kop naar het midden.
+- Voor alle 30 samenvoegstappen van de 19 kaarten: 0 botsingen in de baan, 0 bewegingen tegen de richting in (analyse: 7 van 30).
+
+---
+
+### 25.6 Recepten per soort stap
+
+Een recept is data: een lijst handelingen met rollen. De zin en het beeld komen uit hetzelfde recept. Geen vaste tekstlijst per index.
+
+#### 25.6.1 Skelet bouwen
+
+| # | Regel |
+| --- | --- |
+| RC1 | **Bouwrecept uit de geometrie.** De plaat die het grootste contact met de tafel heeft, ligt eerst (bodem). Daarna komen de delen die de bodem raken, per code, langste eerst (B vóór C). Daarna de delen die alleen wanden raken (dak, schuine plaat). |
+| RC2 | **Beelden:** a. bodem op de tafel · per code: lijm op de rand (arcering op de smalle zijde van de wand die de bodem raakt) en de wand(en) op hun plaats met richtlijnen (HM7, zonder apart lijmbeeld als de lijm op de wand zelf zit) · laatste: controleren met de winkelhaak. Gelijke wanden (2 × B) in één beeld. |
+| RC3 | **Volgorde en aanslag uit het regeldocument** (H1: lange wanden over de kopse kanten van de korte wanden) staan als maatlijn of als aanslag in het beeld. |
+
+#### 25.6.2 Bekleden (vervangt VR1–VR6)
+
+| # | Regel |
+| --- | --- |
+| BR1 | **Panelen met een rol.** De uitslaggenerator (`kern/bekleding/uitslagen.ts`, `vormen.ts`) geeft elk paneel een rol: `bodem`, `langeWand`, `korteWand`, `flap`, `omslag`, `plaat`, `rug`, `strook`, `overlap`, `inkeping`. De generator maakt de panelen zelf, dus hij kent de rol. `panelen()` in `vouwreeks.ts` zoekt de rol niet meer uit de geometrie. |
+| BR2 | **Recept per vlaktype.** Elk vlaktype (H15.3) heeft een recept: een lijst handelingen op rollen. Voorbeeld `bak-buiten` (kruis): 1. vel plat, lijmkant boven, lijm (arcering) · 2. zet de bak met de bodem op het vel, op de merktekens (richtlijnen naar de hoeken van het bodempaneel) · 3. vouw de lange wanden omhoog (boogpijlen) · 4. vouw de flappen om de hoek · 5. vouw de korte wanden omhoog · 6. vouw de omslag naar binnen en druk aan. Een recept heeft geen opvulstap. |
+| BR3 | **Recepten in 0.8:** kruis (bak buiten, deksel buiten), strook rondom (met overlap op een hoek), binnen-kruis, binnen stuk per stuk, kast plat (platen op het linnen, spleten, hoeken, omslag), plaat met omslag (legplank, front, vrije plaat), schot, polygoon, veelhoek-kraag (VK4), binnenlinnen, kast binnen (plaat per plaat). Elk vlaktype in `VOUWSOORT` heeft een recept. Test: geen vlaktype zonder recept. |
+| BR4 | **Eerste beeld: het vel.** Het eerste beeld van een bekleedstap is het echte vel (de uitslag, zelfde P-code als de printpagina), plat op de tafel, op de schaal van het onderdeel (SH1). De panelen hebben hun rolnaam in kleine letters ("bodem", "lange wand"). Dezelfde namen staan op de 3D-panelen in de volgende beelden. Dit vervangt het losse detail "Uitslag P…" (R22). |
+| BR5 | **Papier nooit door karton.** In elk beeld ligt elk paneel op of buiten het karton. Test: geen punt van papier meer dan 0,05 mm binnen een kartonblok (`afstand()` in `vouwreeks.ts` geeft al de diepte). |
+| BR6 | **Binnen bekleden.** Het vel gaat niet "zwevend boven de bak". Beelden: a. vel plat, lijm · b. het vel losjes voorgevouwen (wanden van het vel op de hoek waarbij het vel juist door de opening past, min. 2 mm vrij), boven de opening, pijl omlaag; de voorste wanden van de bak zijn geest · c. bodem aandrukken · d. lange wanden aandrukken · e. korte wanden aandrukken. De voorvouwhoek komt uit een berekening (vrij van het karton), niet uit een vaste lift. |
+| BR7 | **Elk beeld verandert iets.** Twee opeenvolgende beelden met dezelfde staat bestaan niet. Twee beelden met dezelfde zin in één stap bestaan niet. |
+| BR8 | **Gedeelde vellen.** Heeft een vlak meer vellen (P4, P5, P6), dan heeft elk vel zijn eigen beelden met zijn P-code en zijn plaats. Geen "deel 2/3/4 (spiegel) erbij". |
+| BR9 | **Aantal beelden.** Geen maximum van 6 en geen minimum van 3 meer. Het recept bepaalt het aantal. Een stap met meer dan 6 beelden loopt door op de volgende pagina (LY5). |
+
+#### 25.6.3 Linnen scharnieren
+
+| # | Regel |
+| --- | --- |
+| SN1 | **Strook als vel, niet als blok.** Een strook is een dun vel (dikte 0,3 in de tekening) met een vouwlijn op de as van de spleet. |
+| SN2 | **Recept buitenscharnier (platen plat):** a. platen op de tafel met spleet j, maatlijn j (loep als j < 8 mm op papier) · b. lijm op de strook (arcering), strook boven de spleet, de middellijn van de strook boven het midden van de spleet, maten "15 · j · 15" · c. strook neerleggen en aandrukken, ook in de spleet (zigzag) · d. proefvouwen: de plaat 90° omhoog (boogpijl), de strook volgt. |
+| SN3 | **Recept scharnier tussen staande delen** (bakkentoren helften, D-templates): de delen in de stand waarin de lezer werkt (meestal dicht, naast elkaar), de camera van het onderdeel; de strook verticaal over de ribbe; beelden zoals SN2 b–d. De strook staat op de ribbe die het scharnier vormt, niet op een dak of een andere groep (R11). |
+| SN4 | **Binnenscharnieren met overlap.** Overlappen twee stroken op een plaat (o2: 2 × 33 op een rug K2 van 26,5 → overlap 3,5), dan: K2 blijft zichtbaar (de stroken met dekking 0,7), een loep met de maat van de overlap, en de volgorde: eerst strook K1–K2, dan strook K2–K3 erover. |
+| SN5 | **Test:** elke strook ligt in zijn eindbeeld binnen 0,1 mm op beide platen; de middellijn ligt binnen 0,5 mm van het midden van de spleet; geen strook "los boven". |
+
+#### 25.6.4 Sluiting en lusje
+
+| # | Regel |
+| --- | --- |
+| SU1 | **Geometrie.** `sluiting3d.ts` maakt ook: de twee sneden van de lus (lijnen op de plaat), de lus als gebogen band (3 segmenten: door snede 1, over de plaat, door snede 2), het lipje en de pen op de plaat (geen zwevende pen, R17). |
+| SU2 | **Recept sluiting:** a. sneden aftekenen en snijden (mes, maten: afstand sneden, lengte snede) · b. band door de sneden halen (lus, hoogte als maat) · c. band aan de binnenkant vastlijmen · d. lipje met pen aan de andere plaat lijmen (vrije lengte als maat) · e. proef: lus over de pen. Loep bij elk detail < 8 mm. |
+| SU3 | **Recept lusje:** a. plaats op het front (maat) · b. snede · c. lusje door de snede, aan de binnenkant vastlijmen. |
+
+#### 25.6.5 Omdraaien
+
+| # | Regel |
+| --- | --- |
+| OM1 | Een recept dat aan de onderkant of de binnenkant van een omgekeerd deel werkt, begint met een beeld `omdraaien` (KH2). Na het werk volgt, als de volgende stap het nodig heeft, een beeld "Draai terug". |
+
+---
+
+### 25.7 Tekenvolgorde
+
+| # | Regel |
+| --- | --- |
+| TV1 | **BSP-boom.** `teken/bsp.ts` zet alle zijvlakken (blokken, papier, linnen, geesten) in een BSP-boom en tekent van achter naar voor, met splitsing van vlakken die elkaar snijden. Dit vervangt `tekenvolgorde()` en de "drager"-regels in `tafereel.ts` (R15). Aantal vlakken per beeld < 3000: de rekentijd blijft klein. |
+| TV2 | **Papier op een zijvlak** krijgt een verschuiving van 0,05 mm langs de normaal (naar buiten), zodat het altijd vóór zijn karton ligt. |
+| TV3 | **Orakeltest.** Het raster van `zichtbaarheid()` (z-buffer) is het orakel. Voor elk beeld van elke kaart: op 2000 punten is het vlak dat de BSP-volgorde bovenaan tekent, gelijk aan de winnaar van de z-buffer, in ≥ 99,5 % van de punten. Randen tellen niet (een punt binnen 0,3 mm van een rand slaat de test over). |
+
+---
+
+### 25.8 Opmaak van de pagina
+
+A4 liggend (297 × 210). Tekst ten minste 2,8 mm (8 pt); zinnen bij beelden 3,2 mm (9 pt).
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ [7]  Kast buiten bekleden              Onderdeel: Kast   [locator]    │ kop 22 mm
+├──────────────┬───────────────────────────────────────────────────────┤
+│ NODIG        │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
+│ K1 K2 K3     │  │ 7a           │ │ 7b           │ │ 7c           │    │
+│ (mini, 1:4)  │  │   beeld      │ │   beeld      │ │   beeld      │    │
+│ ● Linnen P7  │  │              │ │              │ │              │    │
+│ lijm, vouw-  │  └──────────────┘ └──────────────┘ └──────────────┘    │
+│ been         │   zin 7a           zin 7b           zin 7c             │
+│              │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
+│ ⏱ 24 u       │  │ 7d           │ │ 7e           │ │ 7f           │    │
+│              │  └──────────────┘ └──────────────┘ └──────────────┘    │
+│              │   zin 7d           zin 7e           zin 7f             │
+├──────────────┴───────────────────────────────────────────────────────┤
+│ voet: naam · pagina · Schaal 1:3 · legenda-sleutel                    │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+| # | Regel |
+| --- | --- |
+| LY1 | **Kop** (22 mm): stapnummer in een zwart vak (12 × 12, cijfer wit 8 mm), kop (6 mm, vet), "Onderdeel: <naam>" (3,4 mm), rechts een locator: het hele werkstuk klein (30 × 18), het onderdeel in de actiekleur, de rest geest. |
+| LY2 | **Kolom "Nodig"** (links, 58 mm breed) alleen op de eerste pagina van een stap: de kartondelen met code, naam, aantal en maat en een mini-tekening op de vaste schaal (SH4); het papier met een kleurstip, rol en P-code; linnen; hulpmiddelen (mal, gewicht, vouwbeen); de droogtijd met het symbool. Op een vervolgpagina is de kolom er niet; de beelden worden breder. |
+| LY3 | **Raster van beelden** (rechts). Aantal beelden op de pagina → raster: 1 → 1 × 1 (225 × 160); 2 → 2 × 1 (110 × 160); 3 → 3 × 1 (73 × 150); 4 → 2 × 2 (110 × 75); 5–6 → 3 × 2 (73 × 75). Onder elk beeld de zin (ten hoogste 2 regels, 3,2 mm). De letter (7a) staat linksboven in het beeld, vet 4 mm. |
+| LY4 | **Grootte.** Een beeld is ten minste 70 × 70 mm. Past dat niet, dan gaat het volgende beeld naar een nieuwe pagina. |
+| LY5 | **Vervolg.** Heeft een stap meer dan 6 beelden, dan volgt een pagina "7. Kast buiten bekleden (vervolg)" met de beelden 7g … Het stapnummer blijft gelijk. |
+| LY6 | **Voet:** naam, pagina "n van m", schaal, en een kleine legenda-sleutel (actiekleur = "doe dit", arcering = "lijm", geest = "doorzichtig"). |
+| LY7 | **Legenda-pagina** (N46) na het voorblad: alle kanalen (3.1), alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn en de oriëntatiekubus. Op de schaal van een echt beeld. |
+| LY8 | **Karton snijden** (stap 1): verwijst naar het snijoverzicht en toont de delen in de kartonkleur, met dezelfde codes en dezelfde schaal als het snijoverzicht (R20). |
+| LY9 | **Samenvoegstap met vakdiagram** (schotten plaatsen, SC5): het vakdiagram vervangt de kolom "Nodig" niet; het staat als eerste beeld (beeld a) op beeldgrootte. |
+
+---
+
+### 25.9 Teksten bij de beelden
+
+| # | Regel |
+| --- | --- |
+| TS1 | **Eén zin per beeld**, gebiedende wijs, werkwoord eerst, ten hoogste 15 woorden. Vorm: werkwoord + actiedeel + plaats (+ maat). Voorbeeld: "Zet de bak op K1, tegen de rug, 3 mm van de voorrand." |
+| TS2 | **De zin komt uit de handeling:** `zin` = sleutel per `HandelingSoort` + rol van het actiedeel + rol of code van de gastheer + aanslagmaten. Geen vaste lijst per index. |
+| TS3 | **De zin noemt wat het beeld toont.** Test: elk actiedeel met een contour staat in de zin (code of rolnaam); elke maatlijn in het beeld staat in de zin of in de kolom "Nodig". |
+| TS4 | **Geen interne namen** (R18). Test op de tekst van elke PDF: geen woord dat past op `/\b(onderdeel|vlak|laag|samen|tstap|huitleg|hkop)\.[\w.]+/`, `/\b[a-z]+[A-Z]\w*\.(buiten|binnen)\b/`, `/\bbak\d+\b/` of een andere sleutel uit `nl.json`. Exemplaren krijgen een naam uit een sleutel met een getal: "Bak 2", "Lade 3", "Laag 2 (helft B)". |
+| TS5 | **Taal:** korte zinnen, actieve vorm, één handeling per zin, vaste woorden uit hoofdstuk 0 (zie de regels ASD-STE100, toegepast op het Nederlands). Beide taalbestanden (`nl.json`, `en.json`) krijgen dezelfde sleutels. |
+
+---
+
+### 25.10 Beeldcontrole (tests)
+
+Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` snel (W1 van CLAUDE.md). De tests draaien voor alle 19 kaarten met de standaardmaten, plus de twee app-exports uit de analyse (scharnierdoos Li 150; bakkentoren 3 lagen, "Bekleed alle bakken" uit, bak 1 binnen Sierpapier 2), als fixtures in `tests/fixtures/0.8/`.
+
+| # | Test | Grens |
+| --- | --- | --- |
+| BC1 | Camera van boven (KH1) | 0 beelden van onder |
+| BC2 | Zichtbaarheid van het actiedeel en het doelvlak, met geest | ≥ 60 % per beeld, of een tweede beeld (KH4) met ≥ 60 % |
+| BC3 | Geen overlap van vaste delen: twee kartonblokken overlappen < 0,01 mm³; papier niet in karton (BR5) | 0 fouten |
+| BC4 | Beweging: eind − begin = richting × afstand; vrije baan (HM2) | 0 fouten |
+| BC5 | Pijl van begin naar eind (hoek tussen pijl en beweging < 5°) | 0 fouten |
+| BC6 | Eén schaal per onderdeel en per samenvoeging (SH1, SH2) | 0 fouten |
+| BC7 | Actiedeel of belangrijkste maat ≥ 8 mm op papier, anders een loep (SH3) | 0 fouten |
+| BC8 | Tekenvolgorde gelijk aan het orakel (TV3) | ≥ 99,5 % |
+| BC9 | Werkstukstaat: bekleed blijft bekleed (WS5) | 0 fouten |
+| BC10 | Elk blok van het werkstuk in het beeld (vol of geest); geen blok weggelaten | 0 fouten |
+| BC11 | Geen dubbel beeld, geen dubbele zin in een stap (BR7) | 0 fouten |
+| BC12 | Zin noemt elk actiedeel en elke maat (TS3); geen interne naam (TS4) | 0 fouten |
+| BC13 | Contrast: papier en karton ΔE ≥ 12 of patroon; actie- en lijmkleur ΔE ≥ 25 van elk papier (BT1–BT3) | 0 fouten |
+| BC14 | Elk vlaktype heeft een recept (BR3); geen opvulbeeld | 0 fouten |
+| BC15 | Strook op de spleet (SN5) | 0 fouten |
+
+De oude tests HL9 (dekking), BV6, GV9 blijven groen.
+
+**Rode start.** Schrijf BC1–BC15 eerst en draai ze op de code van 0.7.1. De aantallen moeten de analyse bevestigen (bijv. BC1: 23 beelden van onder; BC4: 7 van 30 samenvoegingen; BC11: 22 vouwreeksen met een dubbele zin). Wijkt een aantal af: noem het verschil in H10 en ga door.
+
+**Blinde lezer (W10).** Een aparte agent zonder deze context krijgt alleen de PNG van een beeld, zonder zin. De agent schrijft in één zin wat hij moet doen. Vergelijk met de zin van het beeld. Steekproef: alle samenvoegbeelden, alle scharnierbeelden, en per recept 2 bekleedstappen. Elk verschil is een issue in `docs/0.8/blinde-lezer.md` met beeld, verwachte zin en gelezen zin. Doel: 0 verschillen in de handeling, de plaats en het actiedeel.
+
+---
+
+### 25.11 Valkuilen voor een fout-beeld (BT9)
+
+Start (V3): 1. lijm op de verkeerde kant van het papier; 2. looprichting dwars. De atelierproef (plan 0.8, W11) vult de lijst aan.

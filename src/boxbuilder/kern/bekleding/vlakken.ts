@@ -1,5 +1,6 @@
 // H15: bekledingsvlakken. Een samenhangend deel van de buiten- of binnenkant dat met één papiersoort
 // bekleed wordt (F2). Elke template geeft de lijst van zijn vlakken (H15.2). Zuiver, geen DOM. Alle maten in mm.
+import { STROOK_PER_KANT } from "../scharnieren";
 import type { Bak } from "../bouwstenen/bak";
 import type { Kast } from "../bouwstenen/kast";
 import type { Lade } from "../bouwstenen/lade";
@@ -92,7 +93,10 @@ export interface VlakExtra {
   g?: number;
   /** H2.1: kast-binnen: spiegel per plaat; binnenscharnier van linnen over elke spleet. */
   platen?: { code: string; lengte: number; breedte: number; aantal: number }[];
-  scharnieren?: { lengte: number; aantal: number; breedtes?: number[] };
+  /** BB9: kast-binnen als één vel over alle platen en spleten (vervangt de spiegels per plaat). */
+  binnenVel?: import("./vormen").BinnenVelSpec;
+  /** BB12: `doorlopend` = indexen van middelste platen (in de rij) zonder binnenbekleding: één strook over die plaat. */
+  scharnieren?: { lengte: number; aantal: number; breedtes?: number[]; doorlopend?: number[] };
   /** H11.2: schotpapier. */
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
@@ -202,8 +206,13 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
   const lengte = platen[0]!.lengte;
   // H11.3, N3: een vaste hoek (L-deksel) heeft afstand t op het linnen en binnen een hoekversterking 2 × 15
   const spleten = kast.spleten.length === rij.length - 1 ? kast.spleten : rij.slice(1).map(() => kast.g);
-  const breedtes = spleten.map((_, i) => (kast.hoeken.includes(i) ? 2 * 15 : kast.g + 2 * 15));
-  const scharnieren = { lengte, aantal: rij.length - 1, ...(kast.hoeken.length > 0 ? { breedtes } : {}) };
+  // BB8: binnenscharnier g + 2 × 10; de hoekversterking (vaste hoek) blijft 2 × 15
+  const breedtes = spleten.map((_, i) => (kast.hoeken.includes(i) ? 2 * 15 : kast.g + 2 * STROOK_PER_KANT));
+  // BB12 (besluit gebruiker): een plaat tussen twee scharnieren zonder binnenbekleding krijgt één strook linnen over
+  // de plaat en beide spleten (niet bij een vaste hoek: daar ligt een hoekversterking)
+  const zonder = opties.binnen ? (opties.zonderBinnen ?? []) : codes;
+  const doorlopend = codes.map((_, i) => i).filter((i) => i > 0 && i < codes.length - 1 && zonder.includes(codes[i]!) && !kast.hoeken.includes(i - 1) && !kast.hoeken.includes(i));
+  const scharnieren = { lengte, aantal: rij.length - 1, ...(kast.hoeken.length > 0 ? { breedtes } : {}), ...(doorlopend.length ? { doorlopend } : {}) };
   const uit = [
     vlak("kast.buiten", "kast", "kast-buiten", { Lo: lengte, Wo: rij.reduce((s, w) => s + w, 0) + spleten.reduce((s, x) => s + x, 0), Ho: 0 }, buiten(...codes), "kastBekleden", {
       randen: { boven: "omslag", onder: "omslag" },
@@ -215,7 +224,13 @@ export function kastVlakken(kast: Kast, codes: string[], opties: { binnen: boole
     uit.push(
       vlak("kast.binnen", "kast", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...ids), "kastBinnen", {
         zichtbaar: "open",
-        extra: { platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })), g: kast.g, scharnieren },
+        extra: {
+          platen: platen.filter((p) => ids.includes(p.code)).map((p) => ({ code: p.code, lengte: p.lengte, breedte: p.breedte, aantal: 1 })),
+          g: kast.g,
+          scharnieren,
+          // BB9: één vel over alle platen en spleten (alleen als elke plaat van de rij binnenbekleding heeft)
+          ...(ids.length === codes.length ? { binnenVel: { rij: codes.map((c, i) => ({ code: c, breedte: rij[i]! })), spleten, lengte } } : {}),
+        },
       }),
     );
   }

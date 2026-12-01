@@ -78,8 +78,9 @@ describe("W8: PDF per template", () => {
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
     // H20, HL5: één bekleedstap per vlak; de pagina's van de dekselbak noemen beide papieren
     const stap = h.paginas.filter((p) => p.titel.includes("Dekselbak")).map((p) => tekst(p.svg)).join(" | ");
-    expect(stap).toContain("Dekselbak buiten: Sierpapier 1");
-    expect(stap).toContain("Dekselbak binnen: Binnenpapier");
+    // W9: de kolom "Nodig" noemt het papier van de stap
+    expect(stap).toContain("Sierpapier 1");
+    expect(stap).toContain("Binnenpapier");
   });
 
   it("E4: een eigen maat staat in de stuklijst van de handleiding, met icoon en parametrische maat", () => {

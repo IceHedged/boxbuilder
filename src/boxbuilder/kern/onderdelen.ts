@@ -162,7 +162,8 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
               soort: "bak" as const,
               bij: (b: Blok3D) => g.lagen.has(b.groep),
               exemplaar: (b: Blok3D) => b.groep,
-              ...(g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
+              // TS4: een exemplaar heet "Bak 2" (ook als er meer bakken met dit papier zijn: de stap zegt × n)
+              ...(i > 0 || g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
             }))
           : [{ id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep }];
       const delen: (Def & { naam?: string })[] = [
@@ -434,7 +435,7 @@ const norm = (a: Vec3): Vec3 => {
  * U8: een kast plat op het linnen: vanaf de grootste (laagste) plaat elke plaat om zijn buitenscharnier uitklappen
  * tot hij in het vlak van zijn buur ligt, aan de andere kant van de as. Geeft per blok de matrix.
  */
-export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): Map<string, Mat> {
+export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[], dichtTot = 0): Map<string, Mat> {
   const platen = blokken.filter((b) => b.materiaal === "karton" && !b.volgt);
   const uit = new Map<string, Mat>();
   if (platen.length === 0) return uit;
@@ -446,6 +447,8 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
   const grootste = Math.max(...platen.map(opp));
   const basis = platen.filter((b) => opp(b) >= grootste * 0.9).sort((a, b) => a.min[1] - b.min[1] || opp(b) - opp(a))[0]!;
   uit.set(basis.id, EENHEID);
+  // HM4 (W5): `dichtTot` = de platen tot die diepte (scharnieren vanaf de basis) blijven dicht: het tussenbeeld op 90°
+  const diepte = new Map([[basis.id, 0]]);
   const ids = new Set(platen.map((b) => b.id));
   const buiten = scharnieren.filter((s) => s.zijde === "buiten" && ids.has(s.platen[0]) && ids.has(s.platen[1]));
   const perId = new Map(platen.map((b) => [b.id, b]));
@@ -455,6 +458,12 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
     for (const s of buiten) {
       const kind = s.platen[0] === ouder ? s.platen[1] : s.platen[1] === ouder ? s.platen[0] : null;
       if (!kind || uit.has(kind)) continue;
+      diepte.set(kind, diepte.get(ouder)! + 1);
+      if (diepte.get(kind)! <= dichtTot) {
+        uit.set(kind, uit.get(ouder)!);
+        rij.push(kind);
+        continue;
+      }
       const P = perId.get(ouder)!;
       const K = perId.get(kind)!;
       const a = norm(s.as.richting);
@@ -478,11 +487,13 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
       // het linnen (strook − 2 × 15; bij een vaste hoek t) tot de buurplaat, aan de andere kant van de as
       const pb = transformeer(P, uit.get(ouder)!);
       const kb = transformeer(K, M);
-      const nAs = dikteAs(basis);
+      // de dikte-as van de ouder zoals hij nu ligt (in het tussenbeeld staat de rug rechtop, HM4)
+      const maten = [0, 1, 2].map((i) => pb.max[i]! - pb.min[i]!);
+      const nAs = maten.indexOf(Math.min(...maten)) as 0 | 1 | 2;
       const asWereld = matRichting(uit.get(ouder)!, a).map(Math.abs);
       const langs = asWereld.indexOf(Math.max(...asWereld));
       const rijAs = [0, 1, 2].find((i) => i !== nAs && i !== langs)!;
-      const spleet = Math.max(0, s.breedte - 2 * 15);
+      const spleet = s.spleet ?? Math.max(0, s.breedte - 2 * 15);
       const kant = (kb.min[rijAs]! + kb.max[rijAs]!) / 2 >= (pb.min[rijAs]! + pb.max[rijAs]!) / 2 ? 1 : -1;
       const d: Vec3 = [0, 0, 0];
       d[rijAs] = kant > 0 ? pb.max[rijAs]! + spleet - kb.min[rijAs]! : pb.min[rijAs]! - spleet - kb.max[rijAs]!;
@@ -495,12 +506,6 @@ export function platteKast(blokken: Blok3D[], scharnieren: LinnenScharnier[]): M
   // platen zonder buitenscharnier blijven staan
   for (const b of platen) if (!uit.has(b.id)) uit.set(b.id, EENHEID);
   return uit;
-}
-
-/** De dunste as van een ongedraaide plaat. */
-function dikteAs(b: Blok3D): 0 | 1 | 2 {
-  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
-  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
 }
 
 /** De normaal van een ongedraaide plaat: zijn dunste as. */
@@ -524,6 +529,58 @@ export function omdraaien(blokken: Blok3D[]): Blok3D[] {
   if (blokken.length === 0) return blokken;
   const o = omhulling(blokken);
   const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [1, 0, 0], Math.PI);
+  return opTafel(blokken.map((b) => transformeer(b, m)));
+}
+
+/**
+ * KH2b (besluit gebruiker, STOP 2): de open zijkant van een kast (een romp met een open voorkant): de richting van een
+ * zijde van de omhulling waar geen kartonplaat ligt, terwijl de bovenkant dicht is. Een bak (open boven) of een
+ * onderdeel zonder open zijkant: undefined.
+ */
+export function openZijkant(blokken: Blok3D[]): Vec3 | undefined {
+  const karton = blokken.filter((b) => b.materiaal === "karton");
+  if (karton.length < 3) return undefined;
+  const h = omhulling(karton);
+  const dicht = (as: 0 | 1 | 2, plus: boolean): boolean => {
+    const [a1, a2] = ([0, 1, 2] as const).filter((i) => i !== as) as [0 | 1 | 2, 0 | 1 | 2];
+    const vlak = (h.max[a1] - h.min[a1]) * (h.max[a2] - h.min[a2]);
+    const rand = plus ? h.max[as] : h.min[as];
+    const bedekt = karton
+      .filter((b) => b.max[as] - b.min[as] <= Math.min(b.max[a1] - b.min[a1], b.max[a2] - b.min[a2]) + 1e-6 && Math.abs((plus ? b.max[as] : b.min[as]) - rand) < 3)
+      .reduce((t, b) => t + (b.max[a1] - b.min[a1]) * (b.max[a2] - b.min[a2]), 0);
+    return bedekt > 0.5 * vlak;
+  };
+  if (!dicht(1, true)) return undefined;
+  for (const [as, plus] of [[2, true], [2, false], [0, true], [0, false]] as const) {
+    if (!dicht(as, plus)) {
+      const d: Vec3 = [0, 0, 0];
+      d[as] = plus ? 1 : -1;
+      return d;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * KH2b: de matrix die `rond` (de kast) op zijn rug legt, om het midden van de kast, en het geheel `alle` daarna op de
+ * tafel zet. Voor een samenvoeging: het hele werkstuk draait mee.
+ */
+export function kantelMat(rond: Blok3D[], alle: Blok3D[], open: Vec3): Mat {
+  const o = omhulling(rond);
+  const as: Vec3 = [-open[2], 0, open[0]];
+  const l = Math.hypot(...as) || 1;
+  const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [as[0] / l, as[1] / l, as[2] / l], Math.PI / 2);
+  const ymin = Math.min(...alle.map((b) => transformeer(b, m).min[1]));
+  return matMaal(schuifMat([0, -ymin, 0]), m);
+}
+
+/** KH2b: kantel de blokken zodat de open zijkant `open` boven is (de achterwand op de tafel); `terug`: weer rechtop. */
+export function kantelen(blokken: Blok3D[], open: Vec3, terug = false): Blok3D[] {
+  if (blokken.length === 0) return blokken;
+  const o = omhulling(blokken);
+  const as: Vec3 = [open[1] * 0 - open[2] * 1, open[2] * 0 - open[0] * 0, open[0] * 1 - open[1] * 0];
+  const l = Math.hypot(...as) || 1;
+  const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [as[0] / l, as[1] / l, as[2] / l], terug ? -Math.PI / 2 : Math.PI / 2);
   return opTafel(blokken.map((b) => transformeer(b, m)));
 }
 

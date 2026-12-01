@@ -191,7 +191,7 @@ describe("6.8 middenklep met kopkappen (D7): “Hele bovenkant als klep” (N32)
     if (aan) o.parameters.heleKlep = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
     return o;
   };
-  it("testgeval: Lo 224, Wo 114; MK 224 × 114; scharnier 220 × 31; geen BP in de stuklijst", () => {
+  it("testgeval: Lo 224, Wo 114; MK 224 × 114; scharnier 220 × 21; geen BP in de stuklijst", () => {
     const o = met(true);
     const r = berekenTemplate(o);
     expect([r.afgeleid.Lo, r.afgeleid.Wo]).toEqual([224, 114]);
@@ -200,7 +200,8 @@ describe("6.8 middenklep met kopkappen (D7): “Hele bovenkant als klep” (N32)
     expect([mk.lengte, mk.breedte]).toEqual([224, 114]);
     expect(s.some((d) => d.code === "BP")).toBe(false);
     const sch = r.linnenScharnieren!.find((x) => x.platen.includes("MK"))!;
-    expect([sch.lengte, sch.breedte]).toEqual([220, 31]);
+    // BB8: 2 × 10 + j
+    expect([sch.lengte, sch.breedte]).toEqual([220, 21]);
   });
   it("KB: de klep botst zolang een kap op de doos zit; vrij pas als de kappen eraf zijn", () => {
     const r = berekenTemplate(met(true));

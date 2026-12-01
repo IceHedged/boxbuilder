@@ -27,9 +27,9 @@ exports[`H18.5: D7 kap met uitsparing > boog met inkepingen om de 10° (17 binne
 exports[`K8, H17.7: bakkentoren D1, helft A buiten > strook om de twee wanden (Sx + Sy − t) × H met omslag o boven en onder en 10 om de open randen; driehoek met 10 langs de schuine zijde 1`] = `
 "<svg xmlns="http://www.w3.org/2000/svg" width="272mm" height="200mm" viewBox="-5 -5 272 200">
 <title>helft A</title>
-<path d="M0 0 L262 0 L262 190 L0 190 Z M0 190 L262 190 L262 0 L0 0 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
-<path d="M10 175 L252 175 M252 175 L252 15 M252 15 L10 15 M10 15 L10 175" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M0 190 L262 190 L262 0 L0 0 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<path d="M0 0 L262 0 L262 190 L0 190 Z M0 190 L119 190 L132 177 L145 190 L262 190 L262 0 L145 0 L132 13 L119 0 L0 0 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M10 175 L252 175 M252 175 L252 15 M252 15 L10 15 M10 15 L10 175 M132 175 L132 15" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M0 190 L119 190 L132 177 L145 190 L262 190 L262 0 L145 0 L132 13 L119 0 L0 0 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
 <path d="M0 190 L8.891 176.664 M262 190 L253.109 176.664 M262 0 L253.109 13.336 M0 0 L8.891 13.336" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="131" y="95" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">helft A</text>
 </svg>

@@ -1,0 +1,477 @@
+// H25.7, TV3; H25.3, KH3–KH5 (plan 0.8): de veelhoeken van een beeld en een z-buffer (raster). Het raster is het
+// orakel van de tekenvolgorde (TV3) en meet de zichtbaarheid van het actiedeel en het doelvlak (BC2), met de geesten
+// doorzichtig (KH5). Zuiver, geen DOM. Alle maten in mm.
+import { matPunt, matRichting, type Vec3 } from "../ruimte";
+import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk } from "../zicht";
+import type { Beeld } from "./handeling";
+
+export interface Veelhoek {
+  /** "blok#index" voor een zijvlak, "papier:<id>" voor een vel. */
+  id: string;
+  /** Blok-id of papier-id. */
+  deel: string;
+  punten: Vec3[];
+  normaal: Vec3;
+  /** Papier en linnen: van beide kanten zichtbaar. */
+  tweezijdig?: boolean;
+  geest?: boolean;
+  actie?: boolean;
+  /** TV2: papier ligt zo ver (mm) naar de kijker toe vóór zijn karton; een later vel iets hoger. */
+  lift?: number;
+  /** Per rand: true = een vouwlijn van het papier. */
+  vouw?: boolean[];
+  /** BB8a: per rand: true = geen lijn (de naad tussen de twee helften van één strook). */
+  geenRand?: boolean[];
+  /** BB8a: de band van een strook boven de spleet (het scharnier). */
+  gleuf?: boolean;
+}
+
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const kruis = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a: Vec3): Vec3 => {
+  const l = Math.hypot(...a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+
+/** Normaal van een vlakke veelhoek (Newell). */
+export function normaalVan(p: Vec3[]): Vec3 {
+  const s: Vec3 = [0, 0, 0];
+  p.forEach((a, i) => {
+    const b = p[(i + 1) % p.length]!;
+    s[0] += (a[1] - b[1]) * (a[2] + b[2]);
+    s[1] += (a[2] - b[2]) * (a[0] + b[0]);
+    s[2] += (a[0] - b[0]) * (a[1] + b[1]);
+  });
+  return norm(s);
+}
+
+/** Alle veelhoeken van een beeld (wereld): de zijvlakken van de delen en de vellen papier. */
+export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
+  const uit: Veelhoek[] = [];
+  const naden = strookNaden(b.delen);
+  for (const d of b.delen) {
+    for (const v of vlakkenVan(d.blok)) {
+      const n = naden.get(`${d.blok.id}#${v.index}`);
+      // BB8a: het zijvlak waarmee een helft tegen de andere helft ligt, is binnenin het ene vel: weg
+      if (n === "binnen") continue;
+      uit.push({ ...(n ? { geenRand: n } : {}), id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
+    }
+  }
+  uit.push(...gleufBanden(b.delen));
+  b.papier.forEach((p, i) => {
+    if (p.punten.length < 3) return;
+    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}) });
+  });
+  return uit;
+}
+
+/** Een veelhoek in de kijkruimte (na de draaiing van de camera). */
+export function inCamera(v: Veelhoek, k: Kijk): Veelhoek {
+  const m = KIJK_MAT[k];
+  const n = matRichting(m, v.normaal);
+  let punten = v.punten.map((p) => matPunt(m, p));
+  // TV2: papier ligt `lift` mm naar de kijker toe (langs zijn normaal), dan staat het vóór zijn karton
+  if (v.tweezijdig && v.lift) {
+    const s = (n[0] + n[1] + n[2] >= 0 ? 1 : -1) * v.lift;
+    punten = punten.map((p) => [p[0] + n[0] * s, p[1] + n[1] * s, p[2] + n[2] * s] as Vec3);
+  }
+  return { ...v, punten, normaal: n };
+}
+
+const NAAR_KIJKER = norm([1, 1, 1]);
+
+/** Is de veelhoek zichtbaar van de kijker (na de draaiing)? Papier altijd (tweezijdig), behalve precies op de kant. */
+export function zichtbaarVanKijker(v: Veelhoek): boolean {
+  const d = dot(v.normaal, NAAR_KIJKER);
+  return v.tweezijdig ? Math.abs(d) > 1e-6 : d > 1e-6;
+}
+
+export interface Raster {
+  nx: number;
+  ny: number;
+  stap: number;
+  minX: number;
+  minY: number;
+  /** Per cel de index in `lijst` van het voorste vlak, of −1. */
+  winnaar: Int32Array;
+  /** De veelhoeken in de kijkruimte die meedoen. */
+  lijst: Veelhoek[];
+}
+
+function binnen(p: { x: number; y: number }[], x: number, y: number): boolean {
+  let in_ = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[i]!;
+    const b = p[j]!;
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) in_ = !in_;
+  }
+  return in_;
+}
+
+/** De diepte van een vlakke veelhoek als functie van (x, y) op papier. */
+export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
+  const n = v.normaal;
+  const p0 = v.punten[0]!;
+  // vlak: n·p = c. Projectie: x = (p0 − p2)·cos30, y = (p0 + p2)/2 − p1, diepte = p0 + p1 + p2.
+  // Los p op uit (x, y, d): drie lineaire vergelijkingen in p; de diepte volgt uit het vlak.
+  const c = dot(n, p0);
+  const C = Math.cos(Math.PI / 6);
+  // p = A·(x, y, d): de inverse van [[C,0,−C],[0.5,−1,0.5],[1,1,1]]
+  const M = [C, 0, -C, 0.5, -1, 0.5, 1, 1, 1];
+  const det = M[0]! * (M[4]! * M[8]! - M[5]! * M[7]!) - M[1]! * (M[3]! * M[8]! - M[5]! * M[6]!) + M[2]! * (M[3]! * M[7]! - M[4]! * M[6]!);
+  const inv = [
+    (M[4]! * M[8]! - M[5]! * M[7]!) / det,
+    (M[2]! * M[7]! - M[1]! * M[8]!) / det,
+    (M[1]! * M[5]! - M[2]! * M[4]!) / det,
+    (M[5]! * M[6]! - M[3]! * M[8]!) / det,
+    (M[0]! * M[8]! - M[2]! * M[6]!) / det,
+    (M[2]! * M[3]! - M[0]! * M[5]!) / det,
+    (M[3]! * M[7]! - M[4]! * M[6]!) / det,
+    (M[1]! * M[6]! - M[0]! * M[7]!) / det,
+    (M[0]! * M[4]! - M[1]! * M[3]!) / det,
+  ];
+  // n·(inv·(x, y, d)) = c → a·x + b·y + e·d = c
+  const kol = (j: number): Vec3 => [inv[j]!, inv[3 + j]!, inv[6 + j]!];
+  const a = dot(n, kol(0));
+  const b = dot(n, kol(1));
+  const e = dot(n, kol(2));
+  if (Math.abs(e) < 1e-12) return () => diepte(p0);
+  return (x, y) => (c - a * x - b * y) / e;
+}
+
+/**
+ * Een z-buffer van de veelhoeken in camera k. `mee` bepaalt welke veelhoeken meedoen (standaard: alles behalve de
+ * geesten, KH5). `kader` = het gebied op papier (vóór schalen); standaard de omhulling van alle veelhoeken.
+ */
+export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; mee?: (v: Veelhoek) => boolean; kader?: { minX: number; minY: number; maxX: number; maxY: number } } = {}): Raster {
+  const mee = opties.mee ?? ((v: Veelhoek) => !v.geest);
+  const lijst = vh.map((v) => inCamera(v, k)).filter((v) => mee(v) && zichtbaarVanKijker(v));
+  const kader = opties.kader ?? omhullingOpPapier(lijst);
+  const raster = opties.raster ?? 160;
+  const stap = Math.max(kader.maxX - kader.minX, kader.maxY - kader.minY, 1e-6) / raster;
+  const nx = Math.ceil((kader.maxX - kader.minX) / stap) + 1;
+  const ny = Math.ceil((kader.maxY - kader.minY) / stap) + 1;
+  const best = new Float64Array(nx * ny).fill(-Infinity);
+  const winnaar = new Int32Array(nx * ny).fill(-1);
+  lijst.forEach((v, i) => {
+    const p2 = v.punten.map(projecteer);
+    const dz = diepteFunctie(v);
+    const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - kader.minX) / stap));
+    const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - kader.minX) / stap));
+    const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - kader.minY) / stap));
+    const y1 = Math.min(ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - kader.minY) / stap));
+    for (let gy = y0; gy <= y1; gy++) {
+      for (let gx = x0; gx <= x1; gx++) {
+        const x = kader.minX + gx * stap;
+        const y = kader.minY + gy * stap;
+        if (!binnen(p2, x, y)) continue;
+        const d = dz(x, y);
+        const c = gy * nx + gx;
+        if (d > best[c]! + 1e-6) {
+          best[c] = d;
+          winnaar[c] = i;
+        }
+      }
+    }
+  });
+  return { nx, ny, stap, minX: kader.minX, minY: kader.minY, winnaar, lijst };
+}
+
+export function omhullingOpPapier(lijst: Pick<Veelhoek, "punten">[]): { minX: number; minY: number; maxX: number; maxY: number } {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const v of lijst) {
+    for (const p of v.punten) {
+      const q = projecteer(p);
+      minX = Math.min(minX, q.x);
+      minY = Math.min(minY, q.y);
+      maxX = Math.max(maxX, q.x);
+      maxY = Math.max(maxY, q.y);
+    }
+  }
+  if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+  return { minX, minY, maxX, maxY };
+}
+
+/**
+ * KH3, KH4, BC2: welk deel van het doel zichtbaar is (0 … 1): de cellen waar het doel vooraan ligt, gedeeld door de
+ * cellen die het doel alleen zou vullen. Geesten dekken niets af (KH5). Een doel zonder oppervlak op papier: 1.
+ */
+export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kijk, raster = 120): number {
+  const doelen = vh.filter(doel);
+  if (doelen.length === 0) return 1;
+  const kader = omhullingOpPapier(vh.map((v) => inCamera(v, k)));
+  const alles = maakRaster(vh, k, { raster, kader, mee: (v) => !v.geest || doel(v) });
+  const alleen = maakRaster(doelen, k, { raster, kader, mee: () => true });
+  let totaal = 0;
+  let zicht = 0;
+  for (let c = 0; c < alleen.winnaar.length; c++) {
+    if (alleen.winnaar[c]! < 0) continue;
+    totaal++;
+    const w = alles.winnaar[c]!;
+    if (w >= 0 && doel(alles.lijst[w]!)) zicht++;
+  }
+  return totaal === 0 ? 1 : zicht / totaal;
+}
+
+/** De afstand (op papier, vóór schalen) van een punt tot de dichtstbijzijnde rand van een veelhoek op papier. */
+export function randAfstand(p2: { x: number; y: number }[], x: number, y: number): number {
+  let best = Infinity;
+  for (let i = 0; i < p2.length; i++) {
+    const a = p2[i]!;
+    const b = p2[(i + 1) % p2.length]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+    best = Math.min(best, Math.hypot(a.x + dx * t - x, a.y + dy * t - y));
+  }
+  return best;
+}
+
+/**
+ * TV3: vergelijk een tekenvolgorde (veelhoek-ids van achter naar voor) met het orakel (z-buffer) op n punten. Een
+ * punt binnen `rand` (papier-mm, met de schaal) van een rand telt niet. Geeft het deel van de punten dat klopt.
+ */
+export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { punten?: number; schaal?: number; rand?: number; zaad?: number } = {}): { goed: number; getest: number; deel: number } {
+  const n = opties.punten ?? 2000;
+  const schaal = opties.schaal ?? 1;
+  const rand = (opties.rand ?? 0.3) / schaal;
+  const lijst = vh.map((v) => inCamera(v, k)).filter((v) => !v.geest && zichtbaarVanKijker(v));
+  const plaats = new Map(volgorde.map((id, i) => [id, i]));
+  const p2 = lijst.map((v) => v.punten.map(projecteer));
+  const dz = lijst.map(diepteFunctie);
+  const om = omhullingOpPapier(lijst);
+  let zaad = opties.zaad ?? 12345;
+  const willekeurig = () => {
+    zaad = (zaad * 1103515245 + 12345) % 2147483648;
+    return zaad / 2147483648;
+  };
+  let goed = 0;
+  let getest = 0;
+  for (let i = 0; i < n * 4 && getest < n; i++) {
+    const x = om.minX + (om.maxX - om.minX) * willekeurig();
+    const y = om.minY + (om.maxY - om.minY) * willekeurig();
+    let wz = -1;
+    let bz = -Infinity;
+    let wp = -1;
+    let bp = -Infinity;
+    let opRand = false;
+    for (let j = 0; j < lijst.length; j++) {
+      if (!binnen(p2[j]!, x, y)) continue;
+      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+      const d = dz[j]!(x, y);
+      if (d > bz) {
+        bz = d;
+        wz = j;
+      }
+      const pl = plaats.get(lijst[j]!.id) ?? plaats.get(lijst[j]!.deel) ?? -1;
+      if (pl > bp) {
+        bp = pl;
+        wp = j;
+      }
+    }
+    if (wz < 0 || opRand) continue;
+    getest++;
+    // gelijke winnaar, of twee vlakken van hetzelfde blok in hetzelfde vlak (geen zichtbaar verschil)
+    if (wz === wp || (wp >= 0 && lijst[wp]!.deel === lijst[wz]!.deel && dot(lijst[wp]!.normaal, lijst[wz]!.normaal) > 0.999)) goed++;
+  }
+  return { goed, getest, deel: getest === 0 ? 1 : goed / getest };
+}
+
+export { kruis, dot, norm };
+
+/** TV3: een stuk van een veelhoek in de kijkruimte (na de draaiing), zoals een BSP-boom het tekent. */
+export interface Stuk {
+  id: string;
+  deel: string;
+  /** Een geest dekt niets af (KH5): het orakel slaat hem over. */
+  geest?: boolean;
+  normaal: Vec3;
+  punten: Vec3[];
+}
+
+/**
+ * TV3: vergelijk een lijst stukken (van achter naar voor, in de kijkruimte) met het orakel (z-buffer op de hele
+ * veelhoeken) op n punten. Een punt binnen `rand` (papier-mm) van een rand telt niet.
+ */
+export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: { punten?: number; schaal?: number; rand?: number; zaad?: number } = {}): { goed: number; getest: number; deel: number } {
+  const n = opties.punten ?? 2000;
+  const rand = (opties.rand ?? 0.3) / (opties.schaal ?? 1);
+  const lijst = vh.map((v) => inCamera(v, k)).filter((v) => !v.geest && zichtbaarVanKijker(v));
+  const p2 = lijst.map((v) => v.punten.map(projecteer));
+  const dz = lijst.map(diepteFunctie);
+  const s2 = stukken.map((s) => s.punten.map(projecteer));
+  const om = omhullingOpPapier(lijst);
+  let zaad = opties.zaad ?? 12345;
+  const willekeurig = () => {
+    zaad = (zaad * 1103515245 + 12345) % 2147483648;
+    return zaad / 2147483648;
+  };
+  let goed = 0;
+  let getest = 0;
+  for (let i = 0; i < n * 4 && getest < n; i++) {
+    const x = om.minX + (om.maxX - om.minX) * willekeurig();
+    const y = om.minY + (om.maxY - om.minY) * willekeurig();
+    let wz = -1;
+    let bz = -Infinity;
+    let opRand = false;
+    for (let j = 0; j < lijst.length; j++) {
+      if (!binnen(p2[j]!, x, y)) continue;
+      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+      const d = dz[j]!(x, y);
+      if (d > bz) {
+        bz = d;
+        wz = j;
+      }
+    }
+    if (wz < 0 || opRand) continue;
+    let wp = -1;
+    for (let j = stukken.length - 1; j >= 0; j--) {
+      if (!stukken[j]!.geest && binnen(s2[j]!, x, y)) {
+        wp = j;
+        break;
+      }
+    }
+    getest++;
+    const z = lijst[wz]!;
+    const s = wp >= 0 ? stukken[wp]! : undefined;
+    if (s && (s.id === z.id || (s.deel === z.deel && dot(s.normaal, z.normaal) > 0.999))) goed++;
+  }
+  return { goed, getest, deel: getest === 0 ? 1 : goed / getest };
+}
+
+const isStrookBlok = (b: { groep: string }) => b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen";
+
+/** BB8a: de twee helften van één strook (zelfde scharnier, "<id>:<plaat>"). */
+function strookParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["delen"][number]][] {
+  const per = new Map<string, Beeld["delen"]>();
+  for (const d of delen) {
+    if (!isStrookBlok(d.blok) || !d.blok.id.includes(":")) continue;
+    const k = d.blok.id.slice(0, d.blok.id.lastIndexOf(":"));
+    per.set(k, [...(per.get(k) ?? []), d]);
+  }
+  return [...per.values()].filter((x) => x.length === 2).map((x) => [x[0]!, x[1]!]);
+}
+
+/**
+ * BB8a (STOP 1): de twee helften van een strook zijn één vel. Per zijvlak: "binnen" (het vlak waarmee de ene helft
+ * tegen de andere ligt: niet tekenen) of per rand true = geen lijn (de naad op het boven- en ondervlak).
+ */
+/** BB12: helften van verschillende scharnieren die één vel zijn (een doorlopende strook) en op dezelfde plaat liggen. */
+function velParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["delen"][number]][] {
+  const v = delen.filter((d) => isStrookBlok(d.blok) && d.blok.vel);
+  const uit: [Beeld["delen"][number], Beeld["delen"][number]][] = [];
+  for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+    const [a, b] = [v[i]!, v[j]!];
+    if (a.blok.vel === b.blok.vel && a.blok.volgt === b.blok.volgt) uit.push([a, b]);
+  }
+  return uit;
+}
+
+function strookNaden(delen: Beeld["delen"]): Map<string, "binnen" | boolean[]> {
+  const uit = new Map<string, "binnen" | boolean[]>();
+  for (const [a, b] of [...strookParen(delen), ...velParen(delen)]) {
+    const va = vlakkenVan(a.blok);
+    const vb = vlakkenVan(b.blok);
+    // de raakvlakken: tegengestelde normaal, in hetzelfde vlak
+    for (const x of va) for (const y of vb) {
+      if (dot(x.normaal, y.normaal) > -0.999) continue;
+      if (Math.abs(dot(y.normaal, x.punten[0]!) - dot(y.normaal, y.punten[0]!)) > 0.02) continue;
+      uit.set(`${a.blok.id}#${x.index}`, "binnen");
+      uit.set(`${b.blok.id}#${y.index}`, "binnen");
+    }
+    // de naad: randen van het ene blok die op een rand van het andere liggen (in hetzelfde vlak, gelijke normaal)
+    for (const [p, q, vp, vq] of [[a, b, va, vb], [b, a, vb, va]] as const) {
+      for (const x of vp) {
+        if (uit.get(`${p.blok.id}#${x.index}`) === "binnen") continue;
+        const zelfde = vq.find((y) => dot(x.normaal, y.normaal) > 0.999 && Math.abs(dot(x.normaal, x.punten[0]!) - dot(x.normaal, y.punten[0]!)) < 0.02);
+        if (!zelfde) continue;
+        const geen = x.punten.map((s, i) => {
+          const e = x.punten[(i + 1) % x.punten.length]!;
+          const m: Vec3 = [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2, (s[2] + e[2]) / 2];
+          return zelfde.punten.some((t, j) => opLijnstuk(t, zelfde.punten[(j + 1) % zelfde.punten.length]!, m));
+        });
+        if (geen.some(Boolean)) uit.set(`${p.blok.id}#${x.index}`, geen);
+        void q;
+      }
+    }
+  }
+  return uit;
+}
+
+function opLijnstuk(a: Vec3, b: Vec3, p: Vec3): boolean {
+  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l2 = dot(d, d);
+  if (l2 < 1e-12) return false;
+  const t = dot([p[0] - a[0], p[1] - a[1], p[2] - a[2]], d) / l2;
+  if (t < -1e-6 || t > 1 + 1e-6) return false;
+  const q: Vec3 = [a[0] + d[0] * t - p[0], a[1] + d[1] * t - p[1], a[2] + d[2] * t - p[2]];
+  return dot(q, q) < 1e-4;
+}
+
+/**
+ * BB8a: de band van de strook boven de spleet (tussen de randen van de twee platen), op het zichtbare vlak van de
+ * strook: het linnen dat in de gleuf zakt en het scharnier vormt. Alleen als beide platen in het beeld staan.
+ */
+function gleufBanden(delen: Beeld["delen"]): Veelhoek[] {
+  const uit: Veelhoek[] = [];
+  const perId = new Map(delen.map((d) => [d.blok.id, d]));
+  for (const [a, b] of strookParen(delen)) {
+    const pa = a.blok.volgt ? perId.get(a.blok.volgt) : undefined;
+    const pb = b.blok.volgt ? perId.get(b.blok.volgt) : undefined;
+    if (!pa || !pb) continue;
+    // de bovenvlakken van de helften (van de plaat af) in één vlak?
+    const top = (x: typeof a, plaat: typeof a) => {
+      const c = midden3(vlakkenVan(plaat.blok).flatMap((v) => v.punten));
+      // het vlak langs de dunne richting van de strook (dikte < 1 mm), aan de kant van de plaat af
+      const hoeken = vlakkenVan(x.blok).flatMap((v) => v.punten);
+      const dik = (v: { normaal: Vec3 }) => Math.max(...hoeken.map((p) => dot(p, v.normaal))) - Math.min(...hoeken.map((p) => dot(p, v.normaal)));
+      return vlakkenVan(x.blok)
+        .filter((v) => dik(v) < 1)
+        .map((v) => ({ v, s: dot(v.normaal, [midden3(v.punten)[0] - c[0], midden3(v.punten)[1] - c[1], midden3(v.punten)[2] - c[2]]) }))
+        .sort((p, q) => q.s - p.s)[0]?.v;
+    };
+    const ta = top(a, pa);
+    const tb = top(b, pb);
+    if (!ta || !tb) continue;
+    if (dot(ta.normaal, tb.normaal) < 0.999 || Math.abs(dot(ta.normaal, ta.punten[0]!) - dot(ta.normaal, tb.punten[0]!)) > 0.02) continue;
+    // de richting over de spleet en de randen van de platen
+    const ca = midden3(vlakkenVan(pa.blok).flatMap((v) => v.punten));
+    const cb = midden3(vlakkenVan(pb.blok).flatMap((v) => v.punten));
+    const n = ta.normaal;
+    let over: Vec3 = [cb[0] - ca[0], cb[1] - ca[1], cb[2] - ca[2]];
+    const k = dot(over, n);
+    over = norm([over[0] - n[0] * k, over[1] - n[1] * k, over[2] - n[2] * k]);
+    const ra = Math.max(...vlakkenVan(pa.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
+    const rb = Math.min(...vlakkenVan(pb.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
+    if (rb - ra < 0.05) continue;
+    // de band: de punten van beide bovenvlakken, beperkt tot ra … rb langs `over`
+    const pts = [...ta.punten, ...tb.punten];
+    const langs = norm(kruis(n, over));
+    const l0 = Math.min(...pts.map((p) => dot(p, langs)));
+    const l1 = Math.max(...pts.map((p) => dot(p, langs)));
+    const h = dot(ta.punten[0]!, n);
+    const punt = (w: number, l: number): Vec3 => [over[0] * w + langs[0] * l + n[0] * h, over[1] * w + langs[1] * l + n[1] * h, over[2] * w + langs[2] * l + n[2] * h];
+    uit.push({
+      id: `gleuf:${a.blok.id}`,
+      deel: `gleuf:${a.blok.id}`,
+      punten: [punt(ra, l0), punt(rb, l0), punt(rb, l1), punt(ra, l1)],
+      normaal: n,
+      tweezijdig: true,
+      lift: 0.03,
+      gleuf: true,
+      // de randen langs de plaatranden: streeplijn (de scharnierlijnen); de korte kanten: geen lijn
+      vouw: [false, true, false, true],
+      geenRand: [true, false, true, false],
+      ...(a.geest ? { geest: true } : {}),
+    });
+  }
+  return uit;
+}
+
+function midden3(p: Vec3[]): Vec3 {
+  return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
+}

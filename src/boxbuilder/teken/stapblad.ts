@@ -1,0 +1,238 @@
+// H25.8 (plan 0.8, LY1–LY6, N44): de opmaak van een stappagina. A4 liggend: kop (stapnummer, kop, onderdeel,
+// locator), kolom "Nodig" links (alleen op de eerste pagina van een stap), rechts een raster van grote beelden met
+// onder elk beeld één zin (9 pt), voet met schaal en legenda-sleutel. Een stap met meer dan 6 beelden loopt door
+// op een vervolgpagina (LY5). Zonder DOM: geeft SVG-tekst.
+import { vakdiagramSvg } from "./vakdiagram";
+import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
+import { rondKarton } from "../kern/afronden";
+import type { VakMaten } from "../kern/bouwstenen/vakindeling";
+import type { Rechthoek } from "../kern/bouwstenen/karton";
+import { kiesRaster, maatOpPapier, nodigLeeg, RASTER, verdeling } from "../kern/instructie/camera";
+import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "../kern/instructie/handeling";
+import { KLEUR } from "../kern/instructie/kleur";
+import { beeldSvg, type BeeldTeken } from "./beeld";
+import { breek, deelNaamVan, escape, PAGINA, pagina, tekst, type HandleidingTeksten } from "./handleiding";
+import { symboolSvg } from "./symbolen";
+
+const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
+
+/** LY: de maten van de pagina. */
+export const BLAD = {
+  marge: 6,
+  kop: 22,
+  nodigB: 58,
+  /** Het raster begint rechts van de kolom "Nodig". */
+  rasterX: 67,
+  rasterB: 225,
+  rasterY: 25,
+  zin: 3.2,
+  gat: 3,
+} as const;
+
+/** TS: de tekst van een zin (sleutels als plaatshouder, getallen in de schrijfwijze van de taal). */
+export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
+  const waarden: Record<string, string> = {};
+  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : v;
+  for (const [k, s] of Object.entries(t.sleutels ?? {})) waarden[k] = tk.t(s);
+  const z = tk.t(t.sleutel, waarden);
+  // BR8: met meer vellen in een stap noemt de zin het vel
+  return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
+}
+
+/** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
+export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), getal: tk.g };
+}
+
+export interface StapbladInhoud {
+  model: Beeldmodel;
+  stap: StapBeelden;
+  template: string;
+  /** LY1: het hele werkstuk klein, het onderdeel in de actiekleur. */
+  locator?: Beeld;
+}
+
+/** LY3, LY3a: de kaders van de beelden op een pagina (de indeling die bij hun vorm past, kiesRaster). */
+export function raster(beelden: Beeld[], nodig: boolean): { x: number; y: number; b: number; h: number }[] {
+  const n = beelden.length;
+  const r = kiesRaster(beelden.map(maatOpPapier), nodig);
+  const x0 = nodig ? BLAD.rasterX : BLAD.marge;
+  const breed = nodig ? RASTER.metNodig : RASTER.zonderNodig;
+  const uit: { x: number; y: number; b: number; h: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const rij = Math.floor(i / r.kolommen);
+    const k = i % r.kolommen;
+    const totaal = r.kolommen * r.b + (r.kolommen - 1) * RASTER.gat;
+    uit.push({ x: x0 + (breed - totaal) / 2 + k * (r.b + RASTER.gat), y: BLAD.rasterY + rij * (r.h + RASTER.zin + RASTER.rijGat), b: r.b, h: r.h });
+  }
+  return uit;
+}
+
+/** LY1: de kop: stapnummer in een zwart vak, kop, "Onderdeel: …", locator rechts. */
+function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): string[] {
+  const s = x.stap;
+  const uit: string[] = [];
+  uit.push(`<rect x="${BLAD.marge}" y="5" width="12" height="12" fill="#111"/>`);
+  uit.push(tekst(BLAD.marge + 6, 13.8, String(s.nummer), s.nummer >= 10 ? 6.5 : 8, 'text-anchor="middle" fill="#ffffff" font-weight="bold"'));
+  const titel = zinTekst(tk, s.kop) + (s.herhaling ? ` (× ${s.herhaling})` : "");
+  uit.push(tekst(BLAD.marge + 16, 11.5, vervolg ? tk.t("stapblad.vervolg", { kop: titel }) : titel, 6, 'font-weight="bold"'));
+  if (s.onderdeel) uit.push(tekst(BLAD.marge + 16, 18, tk.t("onderdeel.kop", { onderdeel: zinTekst(tk, s.onderdeel) }), 3.4, 'fill="#555"'));
+  if (x.locator) {
+    const k = { x: PAGINA.b - BLAD.marge - 32, y: 2, b: 32, h: 20 };
+    uit.push(beeldSvg(x.locator, { ...tekenInstelling(x.model, tk, k), letter: false, klein: true }));
+  }
+  uit.push(`<path d="M${BLAD.marge} ${BLAD.kop} L${PAGINA.b - BLAD.marge} ${BLAD.kop}" stroke="#222" stroke-width="0.3"/>`);
+  return uit;
+}
+
+/** LY2: de kolom "Nodig": kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
+function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
+  // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
+  const met = nodigMet(x, tk, true);
+  return met.y <= PAGINA.h - 16 ? met.uit : nodigMet(x, tk, false).uit;
+}
+
+function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean): { uit: string[]; y: number } {
+  const n = x.stap.nodig;
+  const uit: string[] = [];
+  const X = BLAD.marge;
+  let y = BLAD.rasterY + 4;
+  uit.push(`<rect x="${X}" y="${BLAD.rasterY}" width="${BLAD.nodigB}" height="${PAGINA.h - BLAD.rasterY - 14}" fill="#f7f6f3" stroke="none"/>`);
+  uit.push(tekst(X + 2, y, tk.t("nodig.kop").toUpperCase(), 3.4, 'font-weight="bold" letter-spacing="0.3"'));
+  y += 6;
+  const regel = (t: string, grootte = 2.9, extra = "", in_ = 2) => {
+    for (const r of breek(t, BLAD.nodigB - in_ - 2, grootte)) {
+      uit.push(tekst(X + in_, y, r, grootte, extra));
+      y += grootte * 1.35;
+    }
+  };
+  if (n.karton.length) {
+    regel(tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const k of n.karton) {
+      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code)}  ${k.aantal}×  ${k.maat}`, 2.9);
+      // SH4: een mini-tekening op een vaste schaal (1:5)
+      const [l, b] = k.maat.split(" × ").map((v) => Number(v.replace(",", ".")) / 5) as [number, number];
+      if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
+        uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(Math.min(b, 14))}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15"/>`);
+        y += Math.min(b, 14) + 1.5;
+      }
+    }
+    // SH4: schaalbalk van 50 mm op 1:5
+    if (tekeningen) {
+      uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
+      uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.8, 'fill="#555"'));
+      y += 5;
+    } else y += 1.5;
+  }
+  if (n.papier.length) {
+    regel(tk.t("nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const p of n.papier) {
+      uit.push(`<circle cx="${X + 3.5}" cy="${n3(y - 1)}" r="1.5" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.maat ? ` · ${p.maat}` : ""}`, 2.9, "", 6.5);
+    }
+    y += 1.5;
+  }
+  if (n.hulp.length) {
+    regel(tk.t("nodig.hulp"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const h of n.hulp) regel(zinTekst(tk, h), 2.9);
+    y += 1.5;
+  }
+  // W9 (X11): korte regels onder "Let op" (laaghoogte, deellijn, sluiting)
+  if (n.notities?.length) {
+    regel(tk.t("nodig.letOp"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const z of n.notities) regel(zinTekst(tk, z), 2.8);
+    y += 1.5;
+  }
+  // H12.7: het vakdiagram met de netto vakmaten (schotten plaatsen)
+  if (n.vakdiagram) {
+    const v = n.vakdiagram;
+    const n0 = vakRechthoeken(v.maten as VakMaten).length;
+    regel(tk.t("tstap.schottenPlaatsen.diagram", { n: String(n0) }), 2.9, 'font-weight="bold" fill="#555"');
+    const svg = vakdiagramSvg(v.maten as VakMaten, v.netto as Rechthoek, { breedte: BLAD.nodigB - 4, hoogte: 42 });
+    uit.push(`<g transform="translate(${X + 2} ${n3(y - 1)}) scale(1)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
+    y += 44;
+    // de vakmaten als tekst (in de smalle kolom passen de getallen niet in het diagram), per maat het aantal
+    const tel = new Map<string, number>();
+    for (const r of vakRechthoeken(v.maten as VakMaten)) {
+      const k = `${tk.g(rondKarton(r.b, "in"))} × ${tk.g(rondKarton(r.h, "in"))}`;
+      tel.set(k, (tel.get(k) ?? 0) + 1);
+    }
+    for (const [k, aantal] of tel) regel(aantal > 1 ? `${k} (× ${aantal})` : k, 2.8);
+    y += 1;
+  }
+  if (n.drogen) {
+    uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
+    y += 1;
+    const oud = y;
+    for (const r of breek(zinTekst(tk, n.drogen), BLAD.nodigB - 13, 2.9)) {
+      uit.push(tekst(X + 11, y, r, 2.9, 'font-style="italic"'));
+      y += 2.9 * 1.35;
+    }
+    y = Math.max(y, oud + 7);
+  }
+  return { uit, y };
+}
+
+/** LY6: voet: naam, pagina, schaal, legenda-sleutel. */
+function voet(model: Beeldmodel, tk: HandleidingTeksten, tekstVoet: string, schaal: number | undefined): string[] {
+  const y = PAGINA.h - 5;
+  const uit = [tekst(BLAD.marge, y, tekstVoet, 2.8, 'fill="#555"')];
+  let x = PAGINA.b - BLAD.marge;
+  if (schaal) {
+    const t = tk.t("stapblad.schaal", { n: tk.g(Math.round(10 / schaal) / 10) });
+    uit.push(tekst(x, y, t, 2.8, 'text-anchor="end" font-weight="bold"'));
+    x -= t.length * 1.6 + 8;
+  }
+  // legenda-sleutel: actiekleur = doe dit, arcering = lijm, geest = doorzichtig
+  const sleutel = [
+    [`<rect x="__X" y="${y - 2.6}" width="5" height="3" fill="#ffffff" stroke="${model.actiekleur}" stroke-width="0.6"/>`, tk.t("stapblad.sleutelActie")],
+    [`<rect x="__X" y="${y - 2.6}" width="5" height="3" fill="${model.lijmkleur}" fill-opacity="0.2" stroke="${model.lijmkleur}" stroke-width="0.15"/><path d="M__X1 ${y + 0.4} l3 -3 M__X2 ${y + 0.4} l2 -2" stroke="${model.lijmkleur}" stroke-width="0.15"/>`, tk.t("stapblad.sleutelLijm")],
+    [`<rect x="__X" y="${y - 2.6}" width="5" height="3" fill="${KLEUR.karton}" fill-opacity="0.15" stroke="${KLEUR.geestLijn}" stroke-width="0.2" stroke-dasharray="0.8 0.5"/>`, tk.t("stapblad.sleutelGeest")],
+  ] as const;
+  for (const [vorm, naam] of [...sleutel].reverse()) {
+    x -= naam.length * 1.45 + 2;
+    uit.push(tekst(x, y, naam, 2.8, 'fill="#555"'));
+    x -= 6.5;
+    uit.push(vorm.replace(/__X1/g, n3(x + 0.5)).replace(/__X2/g, n3(x + 2.5)).replace(/__X/g, n3(x)));
+    x -= 4;
+  }
+  return uit;
+}
+
+/**
+ * LY1–LY6: de pagina's van één stap (6 beelden per pagina; meer: een vervolgpagina). `voetVan(i)` geeft de voettekst
+ * van de i-de pagina van deze stap.
+ */
+export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (i: number) => string): string[] {
+  const s = x.stap;
+  const paginas: string[] = [];
+  // LY5a: de beelden gelijk over de pagina's verdeeld
+  const verdeeld = verdeling(s.beelden.length);
+  let begin = 0;
+  for (let p = 0; p < verdeeld.length; p++) {
+    const hier = s.beelden.slice(begin, begin + verdeeld[p]!);
+    begin += verdeeld[p]!;
+    // W10 (STOP 2): een lege kolom "Nodig" (Klaar) staat er niet; de beelden krijgen de ruimte
+    const metNodig = p === 0 && !nodigLeeg(s.nodig);
+    const uit: string[] = [...kop(x, tk, p > 0)];
+    if (metNodig) uit.push(...nodig(x, tk));
+    const kaders = raster(hier, metNodig);
+    hier.forEach((b, i) => {
+      const k = kaders[i]!;
+      uit.push(`<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>`);
+      uit.push(beeldSvg(b, tekenInstelling(x.model, tk, k)));
+      // SH1b: een eigen schaal staat in het beeld, rechtsonder
+      if (b.eigenSchaal && b.schaal) uit.push(tekst(k.x + k.b - 2, k.y + k.h - 2.5, tk.t("stapblad.schaal", { n: tk.g(Math.round(10 / b.schaal) / 10) }), 3, 'text-anchor="end" font-weight="bold" fill="#333"'));
+      // TS1: één zin onder het beeld (ten hoogste 2 regels, 9 pt); KH4: "zelfde handeling, van achter gezien"
+      const z = b.vanAchter ? `${tk.t("beeld.zelfdeAchter")}` : zinTekst(tk, b.zin);
+      breek(z, k.b - 1, BLAD.zin)
+        .slice(0, 2)
+        .forEach((r, j) => uit.push(tekst(k.x + 0.5, k.y + k.h + 4 + j * BLAD.zin * 1.3, r, BLAD.zin, b.vanAchter ? 'fill="#555" font-style="italic"' : "")));
+    });
+    uit.push(...voet(x.model, tk, voetVan(p), (hier.find((b) => !b.eigenSchaal) ?? hier[0])?.schaal));
+    paginas.push(pagina(uit, `${s.nummer}. ${zinTekst(tk, s.kop)}`));
+  }
+  return paginas;
+}
+
+export { escape };

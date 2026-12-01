@@ -1,6 +1,8 @@
 // H18.2: D3 diagonale kubus. Bak met schuine voor- en achterwand; het deksel is de rest van de kubus.
 // Deellijn in het vooraanzicht van (0, a) naar (L, b); scharnier op de buitenribbe aan de kant van a (links)
 // of b (rechts). Kraag binnen in de bak, dikte t + 2p. Assen: x = L, y omhoog, z = W (−z = achter).
+// BB8: een losse scharnierstrook ligt 10 mm op elke plaat
+import { STROOK_PER_KANT } from "../scharnieren";
 import { karton, plaat, polygoonPlaat, type Plaat } from "../bouwstenen/karton";
 import { controleerDeellijn, deelPlaat, hoekVan, naadVan, NAAD } from "../deellijn";
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
@@ -9,7 +11,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
-import { bakBinnen, binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
 const OPEN = 120;
@@ -135,7 +137,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2 }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2 }] },
     }),
     ...schotVlak(seg.schotten, blokken, t + 2 * p),
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", W - 4, 2 * 15 + j, [0, 0, 0, 0])], [], "scharnierMaken"),
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", W - 4, 2 * STROOK_PER_KANT + j, [0, 0, 0, 0])], [], "scharnierMaken"),
   ];
 
   return {

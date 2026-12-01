@@ -1,5 +1,4 @@
 // H6, P1–P7: print 1:1 over A4.
-import { readFileSync } from "node:fs";
 import { testLetters } from "./helpers/letters";
 import { inflateSync } from "node:zlib";
 import { JSDOM } from "jsdom";
@@ -8,9 +7,10 @@ import { aftekeningen } from "../src/boxbuilder/kern/aftekenen";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { berekenPapier } from "../src/boxbuilder/kern/papier";
 import { plaatsControle, tegelsMetInhoud, tegelVoorLabel, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
-import { maakHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../src/boxbuilder/teken/tegel";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const tt = { printinstructie: "Print op werkelijke grootte (100 %)", controle: "Meet: 50 × 50 mm", overzicht: "Tegels", titel: "vel 1", getal: (n: number) => String(n).replace(".", ",") };
@@ -111,13 +111,12 @@ describe("P7: hoofdstuk in de PDF", () => {
   const o = voorbeeldOntwerp();
   o.papiersoorten = [{ id: "p1", naam: "Papier", kleur: "#7fb3d5", vellen: [{ breedte: 500, hoogte: 350, aantal: 1 }] }];
   o.bekleding = [{ papier: "p1", vlakken: "buiten-bak", methode: "kruis" }];
-  const m = berekenMaten(o);
-  const papier = berekenPapier(o, m);
+  const r = berekenTemplate(o);
 
   it("keuze: aftekentekening, print 1:1 of beide; print na de aftekentekeningen", () => {
-    const alleen = maakHandleiding(o, m, papier, "nl", { aftekening: true, print: false });
-    const beide = maakHandleiding(o, m, papier, "nl", { aftekening: true, print: true });
-    const print = maakHandleiding(o, m, papier, "nl", { aftekening: false, print: true });
+    const alleen = maakHandleidingVan(o, r, "nl", { aftekening: true, print: false });
+    const beide = maakHandleidingVan(o, r, "nl", { aftekening: true, print: true });
+    const print = maakHandleidingVan(o, r, "nl", { aftekening: false, print: true });
     const isPrint = (t: string) => t.startsWith("Print 1:1") || /^[A-Z]\d+ – /.test(t);
     expect(alleen.paginas.some((p) => isPrint(p.titel))).toBe(false);
     expect(print.paginas.every((p) => isPrint(p.titel) || !p.titel.includes("vel"))).toBe(true);
@@ -129,7 +128,7 @@ describe("P7: hoofdstuk in de PDF", () => {
   });
 
   it("PDF-pagina van een tegel: A4 en het controlevierkant 50,0 ± 0,5 mm", async () => {
-    const h = maakHandleiding(o, m, papier, "nl", { aftekening: false, print: true });
+    const h = maakHandleidingVan(o, r, "nl", { aftekening: false, print: true });
     const tegel = h.paginas.find((p) => /^A1 /.test(p.titel))!;
     const data = await maakPdf([tegel], "test", testLetters);
     const tekst = Buffer.from(data).toString("latin1");

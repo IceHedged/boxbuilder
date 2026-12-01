@@ -50,20 +50,22 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("P2", "P2", "kast", [x0, 0, z0], [x1, t, z1]),
     blokTussen("S1", "S1", "kast", [x0 - t, 0, z0], [x0, h1, z1]),
     blokTussen("S2", "S2", "kast", [x1, 0, z0], [x1 + t, h2, z1]),
-    blokTussen("P1", "P1", "deksel", [x0 - t, h1 - t, z0], [x0 - t + P1.lengte, h1, z1]),
-    blokTussen("P3", "P3", "deksel", [x1 + t - P3.lengte, h2 - t, z0], [x1 + t, h2, z1]),
+    // BB14: P1 ligt tussen de wanden (S1 = inhoud + beide platen); P3 (één t breder) ligt over de bovenkant van S1
+    blokTussen("P1", "P1", "deksel", [x0, h1 - t, z0], [x0 + P1.lengte, h1, z1]),
+    blokTussen("P3", "P3", "deksel", [x0 - t, h2 - t, z0], [x0 - t + P3.lengte, h2, z1]),
   ];
   const E = c.kop.find((d) => d.code === "E");
   const F1 = c.kop.find((d) => d.code === "F1");
   const F2 = c.kop.find((d) => d.code === "F2");
   if (E && F1 && F2) {
-    // de kopwanden staan op P2, binnen de platen; de kopkleppen liggen er dicht als één laag op (8.5)
-    const y = t + E.breedte - t;
+    // BB14: de kopwanden staan op P2, binnen de platen (E = inhoud + kopklep); de kopkleppen liggen dicht als één
+    // laag op de inhoud, binnen de kopwanden, met hun bovenkant gelijk aan die van E; P1 ligt erop (8.5, CH7)
+    const y = t + E.breedte;
     blokken.push(
       blokTussen("E1", "E", "kast", [x0, t, z0], [x1, y, z0 + t]),
       blokTussen("E2", "E", "kast", [x0, t, z1 - t], [x1, y, z1]),
-      blokTussen("F1", "F1", "kast", [x0 + 1, y, z0 + t], [x1 - 1, y + t, z0 + t + F1.breedte]),
-      blokTussen("F2", "F2", "kast", [x0 + 1, y, z1 - t - F2.breedte], [x1 - 1, y + t, z1 - t]),
+      blokTussen("F1", "F1", "kast", [x0 + 1, y - t, z0 + t], [x1 - 1, y, z0 + t + F1.breedte]),
+      blokTussen("F2", "F2", "kast", [x0 + 1, y - t, z1 - t - F2.breedte], [x1 - 1, y, z1 - t]),
     );
   }
 
@@ -93,7 +95,24 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // CH6: binnenpapier per plaat (plaat − 2 rondom), óver het binnenlinnen
     vlak("kast.binnen", "binnen", "kast-binnen", { Lo: lengte, Wo: 0, Ho: 0 }, binnen(...binnenIds), "kastBinnen", {
       zichtbaar: "open",
-      extra: { platen: binnenPlaten.map((d) => ({ code: d.code, lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })), g, scharnieren: { lengte, aantal: 0 } },
+      extra: {
+        platen: binnenPlaten.map((d) => ({ code: d.code, lengte: d.lengte, breedte: d.breedte, aantal: d.aantal })),
+        g,
+        scharnieren: { lengte, aantal: 0 },
+        // BB9: één vel over de rij (en met kopkleppen een kruis door P2); met dunne platen in linnen niet (die blijven zichtbaar)
+        ...(!dunneLinnen
+          ? {
+              binnenVel: {
+                rij: ["P1", "S1", "P2", "S2", "P3"].map((code, i) => ({ code, breedte: c.rij[i]!.lengte })),
+                spleten: [g, g, g, g],
+                lengte,
+                ...(c.kolom && E && F1 && F2
+                  ? { kolom: { bij: "P2", voor: [{ code: "E1", breedte: c.kolom.rij[1]! }, { code: "F1", breedte: c.kolom.rij[0]! }], na: [{ code: "E2", breedte: c.kolom.rij[3]! }, { code: "F2", breedte: c.kolom.rij[4]! }], spleet: g, breedte: c.Wc } }
+                  : {}),
+              },
+            }
+          : {}),
+      },
     }),
   ];
 
@@ -117,8 +136,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
         ? [
             { id: "E1", blokken: ["E1"], punt: [0, t, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, volgorde: 1 },
             { id: "E2", blokken: ["E2"], punt: [0, t, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, volgorde: 1 },
-            { id: "F1", blokken: ["F1"], punt: [0, E.breedte, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, ouder: "E1", volgorde: 2 },
-            { id: "F2", blokken: ["F2"], punt: [0, E.breedte, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, ouder: "E2", volgorde: 2 },
+            { id: "F1", blokken: ["F1"], punt: [0, t + E.breedte, z0] as Vec3, as: [1, 0, 0] as Vec3, hoek: -Math.PI / 2, ouder: "E1", volgorde: 2 },
+            { id: "F2", blokken: ["F2"], punt: [0, t + E.breedte, z1] as Vec3, as: [1, 0, 0] as Vec3, hoek: Math.PI / 2, ouder: "E2", volgorde: 2 },
           ]
         : []),
       { id: "S1", blokken: ["S1"], punt: [x0 - t, 0, 0], as: [0, 0, 1], hoek: Math.PI / 2, volgorde: 3 },
