@@ -134,7 +134,7 @@ describe.skipIf(!process.env.CONTROLE08)("W10: controlelijst per PDF", () => {
     const md: string[] = [
       "# Controlelijst per PDF (plan 0.8, W10, hoofdstuk 15)",
       "",
-      "Nagerekend door `tests/h25-controle-08.zwaar.test.ts` op het beeldmodel en de pagina's van elke PDF in [pdf/](pdf/) (19 kaarten en de 2 fixtures). ✓ = de controle vindt niets; ✗ = zie de noot. Wat alleen het oog kan beoordelen (de punten 4, 8, 9, 10 en 11 gedeeltelijk) staat op de contactbladen in [contact/](contact/) voor STOP 2.",
+      "Nagerekend door `tests/h25-controle-08.zwaar.test.ts` op het beeldmodel en de pagina's van elke PDF in [pdf/](pdf/) (19 kaarten en de 2 fixtures). ✓ = de controle vindt niets; ✗ = zie de noot. Wat alleen het oog kan beoordelen (de punten 4, 8, 9, 10 en 11 gedeeltelijk) staat op de contactbladen in [contact/](contact/) voor STOP 2. Wat een lezer zonder de zin uit de beelden haalt: [blinde-lezer.md](blinde-lezer.md) (72 van 294 beelden met een verschil).",
       "",
       "| # | Punt |",
       "| --- | --- |",

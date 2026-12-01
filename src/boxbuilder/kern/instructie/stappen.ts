@@ -13,6 +13,7 @@ import { papierBuitenKarton, stapelStroken } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { pasCameraToe } from "./camera";
 import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { plaatCode } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { Beelden, delenVan, g, zin, type Recept, type ReceptContext } from "./recept";
@@ -167,7 +168,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     // SN2, W9: de stroken met hun platen en hun maat (een doorlopende strook één keer, BB12)
     const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook));
     const maten = [...new Set(stroken.map((x) => `${g(x.breedte)} × ${g(x.lengte)}`))];
-    if (l) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
+    if (l) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
   }
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));

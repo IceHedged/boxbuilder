@@ -1,0 +1,2648 @@
+[
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3a",
+  "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de hele achterkant van het kruisvormige blauwe bekleedvel (met het vlak 'bodem' in het midden), naast de bak met wanden B en C.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3b",
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+  "gelezen": "Zet de bak (wanden B en C) met de onderkant recht omlaag in het midden van het met lijm ingesmeerde blauwe kruisvormige vel.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3c",
+  "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+  "gelezen": "Vouw de twee lange zijflappen van het blauwe papiervel omhoog tegen de lange wanden van de bak (tussen de korte wanden C).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3d",
+  "zin": "Vouw de flap om de hoek en wrijf aan.",
+  "gelezen": "Vouw de blauwe papierranden van de bekleding over de bovenranden van wand B en wand C naar binnen in de binnenbak (vier pijlen, aan alle zijden).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3e",
+  "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+  "gelezen": "Vouw de uitstekende uiteinden van het blauwe papier om de staande hoeken van de bak heen naar de zijwanden (oranje hoekranden), zodat het vel om de bak met B en de binnenbak sluit.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3f",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Vouw de bovenrand van het blauwe bekleedpapier rondom over de bovenkant van de wanden (C, B, C, binnenbak) naar binnen en wrijf het aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4a",
+  "zin": "Leg vel P7 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het beige binnenvel 'bodem' (achthoekig, met afgeschuinde hoeken), naast de beklede bak (B, C).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4b",
+  "zin": "Vouw vel P7 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg het bodemvel (papier, 'bodem') van boven in de bak op de binnenbodem tussen de wanden B en C.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4c",
+  "zin": "Strijk vel P7 glad op de bodem.",
+  "gelezen": "Wrijf het bodempapier (bodem) binnen in de bak met wanden B en C plat aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4d",
+  "zin": "Druk de lange wand van vel P7 aan tegen de wand.",
+  "gelezen": "Wrijf het gestippelde binnenpapier aan op de bodem A van de bak, vooral langs de voet van wanden B en C (onduidelijk welk deel precies wordt aangewreven; wanden zijn doorzichtig getekend).",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4e",
+  "zin": "Druk de flap van vel P7 aan tegen de wand.",
+  "gelezen": "Wrijf de bekleding op de bodem A in de bak aan en druk ze in de hoeken en langs de onderranden van de wanden B en C aan (onduidelijk: welk deel precies beweegt, er is nauwelijks oranje te zien).",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4f",
+  "zin": "Druk de korte wand van vel P7 aan tegen de wand.",
+  "gelezen": "Wrijf het (gestippelde) bodempapier op bodem A binnen in de bak aan, ook de randen die tegen de onderkant van de wanden B en C omhoog komen; onduidelijk: geen oranje contour, dus welk deel precies bewerkt wordt is niet zeker.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4g",
+  "zin": "Vouw de flap van de korte wand om de hoek en wrijf aan.",
+  "gelezen": "Leg het binnenvel 'bodem' in de bak en wrijf het aan; onduidelijk: het detail 4:1 toont een kort oranje streepje in de hoek bij wand C (snijden of aandrukken in de hoek?), de voorste wand C is doorzichtig.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnenbodem",
+  "beeld": "4h",
+  "zin": "Druk de omslag van vel P7 aan tegen de wand.",
+  "gelezen": "Wrijf het bodemvel in de bak langs alle vier de randen aan, tot tegen de wanden B en C (wanden doorzichtig getekend).",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6a",
+  "zin": "Leg vel P3 plat naast de kraag, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele bodemvel (bodem, met inkepingen in de hoeken) dat naast de bak met wanden D en E ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6b",
+  "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Laat het bodemvel (gestippeld papier met omgevouwen rand) van bovenaf in de bak met wanden D en E zakken.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6c",
+  "zin": "Strijk vel P3 glad op de bodem.",
+  "gelezen": "Druk de gestippelde bekleding ('bodem') tegen de binnenkant van de wand aan, vanaf de oranje onderrand omhoog, met de bovenrand die over de wand heen omvalt; wand D staat ervoor.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6d",
+  "zin": "Druk de lange wand van vel P3 aan tegen de wand.",
+  "gelezen": "Wrijf het gestippelde papier 'bodem' aan in de bak tussen wanden E en D; onduidelijk: er is geen oranje contour of pijl, en een flap van het papier steekt aan de achterkant boven de rand uit.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6e",
+  "zin": "Druk de korte wand van vel P3 aan tegen de wand.",
+  "gelezen": "Leg het beige vel 'bodem' bovenop de bak (die op zijn kop staat, E en D zichtbaar) en wrijf het aan, waarbij de randen over de bovenkant van E uitsteken; onduidelijk: wat de oranje haakjes bij de randen van E precies aangeven.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6f",
+  "zin": "Druk de flap van vel P3 aan tegen de wand.",
+  "gelezen": "Onduidelijk: het bodemvel steekt boven wand E uit en het aandruksymbool staat erbij, maar er is geen pijl of oranje deel te zien; vermoedelijk de uitstekende rand over de bovenrand van E aanwrijven.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6g",
+  "zin": "Druk de omslag van vel P3 aan tegen de wand.",
+  "gelezen": "Wrijf de papierrand aan die over de bovenrand van de achterste lange wand (D) naar binnen is omgeslagen, langs de oranje lijn.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6h",
+  "zin": "Leg vel P5 plat naast de kraag, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het hele bodemvel dat naast de bak (D, E) ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6i",
+  "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Laat het gestippelde bodemdeel ('bodem', oranje) recht naar beneden in de bak tussen wanden D en E zakken.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6j",
+  "zin": "Strijk vel P5 glad op de bodem.",
+  "gelezen": "Wrijf de rand van het papier 'bodem' binnenin omhoog tegen de linker binnenwand aan (achter de doorzichtig getekende voorwand), langs de oranje rand tot in de hoek bij D.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6k",
+  "zin": "Druk de lange wand van vel P5 aan tegen de wand.",
+  "gelezen": "Wrijf het vel 'bodem' aan op de bovenkant en laat de flap over de rand van wand E hangen; de oranje puntjes in de hoeken (detail 2:1) geven onduidelijk aan waar de flap begint of ingesneden moet worden.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "6. Kraag buiten bekleden",
+  "groep": "bekleden:kraag",
+  "beeld": "6l",
+  "zin": "Druk de omslag van vel P5 aan tegen de wand.",
+  "gelezen": "Wrijf de rand van het bodemvel aan langs de bovenrand van wand E (oranje kader).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "7. Kraag in de bak",
+  "groep": "samenvoegen",
+  "beeld": "7a",
+  "zin": "Smeer lijm op de bak, op de plaats van de kraag.",
+  "gelezen": "Smeer lijm en leg de binnenbodem in de bak (wanden B en C); de kraag (wanden D en E, bekleed) staat ernaast. Onduidelijk: er is geen groene arcering, dus niet te zien waar de lijm precies komt en of de kraag ook al moet bewegen.",
+  "verschil": "C"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "7. Kraag in de bak",
+  "groep": "samenvoegen",
+  "beeld": "7b",
+  "zin": "Zet de kraag op de bak.",
+  "gelezen": "Schuif de beklede binnenbak (D, E, gestippeld) van bovenaf in de blauwe buitenbak (B, C).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "7. Kraag in de bak",
+  "groep": "samenvoegen",
+  "beeld": "7c",
+  "zin": "Druk de kraag aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf de gestippelde binnenbekleding van de hele bak (wanden D en E, oranje) aan en laat 24 uur drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9a",
+  "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het hele vel 'bodem' (blauw papier met insnijdingen in de hoeken); de bak F/G/H ligt ernaast klaar (schaal 1:6).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9b",
+  "zin": "Zet het deksel met de bodem op het vel, op de merktekens.",
+  "gelezen": "Zet het deksel (F met randen G en H) met de bovenkant F recht omlaag op het midden van het gelijmde blauwe bekleedvel.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9c",
+  "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
+  "gelezen": "Vouw de papierranden aan de lange zijden over de bovenrand naar binnen in de ondiepe bak (met wand H).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9d",
+  "zin": "Vouw de flap om de hoek en wrijf aan.",
+  "gelezen": "Vouw op de vier hoeken van het deksel (wanden G en H) de kleine hoekflapjes van het blauwe papier om de hoek heen.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9e",
+  "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
+  "gelezen": "Vouw de blauwe papierranden over de bovenranden van de korte wanden naar binnen in bak G (onduidelijk: oranje streepjes op de hoeken).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "9. Deksel buiten bekleden",
+  "groep": "bekleden:deksel-buiten",
+  "beeld": "9f",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Vouw de blauwe omslagranden van het vel over de bovenranden van de vier wanden naar binnen en wrijf ze aan de binnenkant van de lage bak aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10a",
+  "zin": "Draai het deksel om.",
+  "gelezen": "Draai het met blauw papier beklede deel F (met zijkanten G en H) 180° om.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10b",
+  "zin": "Leg vel P8 plat naast het deksel, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het beige binnenvel 'bodem' (met ingesneden hoeken), naast het beklede deksel (F, G, H).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10c",
+  "zin": "Vouw vel P8 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg het bodemvel met de oranje gemarkeerde hoeken van boven op de binnenbodem van de ondiepe bak (wanden G en H).",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10d",
+  "zin": "Strijk vel P8 glad op de bodem.",
+  "gelezen": "Wrijf het bodempapier (bodem) binnen in het deksel met wanden G en H plat aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10e",
+  "zin": "Druk de lange wand van vel P8 aan tegen de wand.",
+  "gelezen": "Wrijf het bodempapier aan langs beide lange randen, tegen de voet van wanden H.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10f",
+  "zin": "Druk de flap van vel P8 aan tegen de wand.",
+  "gelezen": "Druk de gestippelde bodembekleding ('bodem') in de vier hoeken van de lage bak aan, waar de oranje hoekvormen staan (onduidelijk: of de hoeken ingeknipt of schuin gevouwen moeten worden); wand H staat achter.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10g",
+  "zin": "Druk de korte wand van vel P8 aan tegen de wand.",
+  "gelezen": "Wrijf het bodempapier binnenin de bak aan tegen de achterwand en tegen de binnenkant van de voorwand G, langs de oranje randen onderaan de wanden.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "10. Deksel binnen bekleden (omgedraaid)",
+  "groep": "bekleden:binnen-deksel",
+  "beeld": "10h",
+  "zin": "Draai het deksel terug.",
+  "gelezen": "Draai het deksel (F, G, H) 180° om.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "11. Deksel passen",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Zet het deksel op de bak.",
+  "gelezen": "Zet het deksel F (randen G en H) van boven recht omlaag op de bak B/C, over de beklede kraag.",
+  "verschil": null
+ },
+ {
+  "kaart": "kraagdoos",
+  "stap": "11. Deksel passen",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+  "gelezen": "Zet het deksel (F met randen G en H) op de bak (wanden B en C). Onduidelijk: er staat geen pijl of symbool, dus misschien is het alleen een controle van het eindresultaat.",
+  "verschil": "D"
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3a",
+  "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het blauwe bodemvel (uitslag met flappen) dat naast bak A (wanden B en C) ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3b",
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+  "gelezen": "Zet de bak (bodem A met wanden B en C, oranje) recht naar beneden in het midden van het gelijmde blauwe vel.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3c",
+  "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+  "gelezen": "Vouw de lange randen van het blauwe papier onder bak A omhoog tegen de buitenkant van de lange wanden (voor en achter), tussen de korte wanden C.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3d",
+  "zin": "Vouw de flap om de hoek en wrijf aan.",
+  "gelezen": "Vouw de vier uitstekende blauwe papierflappen bij de hoeken om de staande randen van de wanden A, B en C heen (doorzichtig getekende wand voor).",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3e",
+  "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+  "gelezen": "Vouw de papierranden over de bovenrand naar binnen in de bak (A, B); onduidelijk wat de oranje verticale lijnen bij de buitenhoeken betekenen (insnijden?).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "o1",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten",
+  "beeld": "3f",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Vouw het papier dat boven de bak (bodem A) uitsteekt over de bovenrand naar binnen tegen alle wanden en wrijf het aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4a",
+  "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het bodemvel (uitslag met inkepingen) dat naast de blauw beklede bak A ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4b",
+  "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg het gestippelde bodemvel ('bodem') recht naar beneden in de bak tussen de wanden B en C, binnen de oranje richtlijnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4c",
+  "zin": "Strijk vel P2 glad op de bodem.",
+  "gelezen": "Wrijf het papier 'bodem' plat op de bodem binnenin de bak (tussen C, B en C), vanuit het midden naar buiten.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4d",
+  "zin": "Druk de lange wand van vel P2 aan tegen de wand.",
+  "gelezen": "Wrijf het beige binnenvel 'bodem' aan langs de onderkant van de beide lange wanden (de oranje lijnen waar bodem en wand samenkomen).",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4e",
+  "zin": "Druk de flap van vel P2 aan tegen de wand.",
+  "gelezen": "Wrijf het bodemvel in de bak aan, vooral in de vier binnenhoeken (oranje hoekmarkeringen), onder meer bij wand C.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4f",
+  "zin": "Druk de korte wand van vel P2 aan tegen de wand.",
+  "gelezen": "Wrijf het bodempapier (bodem) in de bak aan langs de randen bij de twee lange wanden (B en tegenover), op de oranje lijnen.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5a",
+  "zin": "Leg vel P3 plat naast de schotten, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het hele vel van de plaat.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de schotten (vel P3).",
+  "gelezen": "Zet de gestippelde plaat ('plaat') rechtop op zijn oranje onderrand (onduidelijk: geen pijl, alleen de onderrand is gemarkeerd).",
+  "verschil": "H"
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5c",
+  "zin": "Vouw de lange wand omhoog tegen de schotten en wrijf aan (vel P3).",
+  "gelezen": "Klap/leg karton SK neer op de gestippelde plek langs de oranje lijn onderaan het opstaande vel 'plaat', zodat SK tegen de onderrand van plaat ligt.",
+  "verschil": "H"
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5d",
+  "zin": "Vouw de korte wand omhoog tegen de schotten en wrijf aan (vel P3).",
+  "gelezen": "Vouw aan beide uiteinden van het lange tussenschot SL de beige papierflappen om de kopse kanten heen en wrijf ze aan; SK ligt klaar ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5e",
+  "zin": "Leg vel P4 plat naast de schotten, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele vel (delen 'plaat' en 'lange wand') binnen de oranje rand; schaal 1:1,5.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5f",
+  "zin": "Leg het begin van de strook tegen de lange wand van de schotten (vel P4).",
+  "gelezen": "Zet de rechtopstaande plaat met de onderrand (oranje lijn) tegen de lange liggende plaat. Onduidelijk: geen pijl of symbool; niet te zien wat de handeling precies is.",
+  "verschil": "H"
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5g",
+  "zin": "Vouw de lange wand omhoog tegen de schotten en wrijf aan (vel P4).",
+  "gelezen": "Vouw de gestippelde papierflap van de plaat over de bovenrand van de lange staande wand naar binnen (onduidelijk: het deel erachter is half verborgen, label eindigt op 'K').",
+  "verschil": "H"
+ },
+ {
+  "kaart": "o1",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5h",
+  "zin": "Vouw de korte wand omhoog tegen de schotten en wrijf aan (vel P4).",
+  "gelezen": "Vouw de flapjes aan de uiteinden van de plaat ('plaat') om de korte kanten van het kartondeel K heen en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de schotten in de bak.",
+  "gelezen": "Laat het kruis van schotten (SK, SL) recht naar beneden in de bak zakken op bodem A, tussen de wanden B en C, op de plaats van de stippellijnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet de tussenschotten SL (in de lengte) en SK (dwars) kruiselings in de bak, druk ze aan en laat 10 minuten drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4a",
+  "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele kruisvormige vel (bodem, omslag, twee flappen); de bak B/C staat ernaast klaar; schaal 1:7.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4b",
+  "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Laat het bodemvel (bodem, met flappen aan de zijkanten) recht naar beneden in de bak zakken tot op bodem A; de flappen blijven over de wanden hangen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4c",
+  "zin": "Strijk vel P2 glad op de bodem.",
+  "gelezen": "Wrijf het bodempapier aan op de bodem binnen in de bak (B, C); de flappen liggen nog plat op tafel.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4d",
+  "zin": "Druk de omslag van vel P2 aan tegen de wand.",
+  "gelezen": "Wrijf het gestippelde vel onder de wanden B en C (bodemlaag en de flappen links en rechts) aan tegen de onderranden van de wanden.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "4. Bak binnen bekleden",
+  "groep": "bekleden:binnen-kruis",
+  "beeld": "4e",
+  "zin": "Druk de flap van vel P2 aan tegen de wand.",
+  "gelezen": "Wrijf de randen van het papier 'bodem' binnenin omhoog tegen beide korte binnenwanden (links en rechts) aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5a",
+  "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het hele vel met de vlakken 'plaat' en 'omslag'.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5b",
+  "zin": "Zet de schotten met de bodem op het vel, op de merktekens.",
+  "gelezen": "Leg deel SK recht van boven op het deel 'plaat' van het ingelijmde vel, naast het deel 'omslag'.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5c",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Klap het omslagdeel om over de vouwlijn naar de andere kant van het vel, zodat de rand bij de oranje lijn komt. Onduidelijk: welk deel precies beweegt en waarheen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "5. Schotten (bak) buiten bekleden",
+  "groep": "bekleden:schotpapier",
+  "beeld": "5d",
+  "zin": "Vouw de onderrand om en wrijf aan.",
+  "gelezen": "Vouw de papierranden aan beide lange zijden om de rand van de plaat naar boven en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de schotten in de bak.",
+  "gelezen": "Laat het tussenschot SK (oranje) recht naar beneden in de bak zakken, tussen de lange wanden B op de plek van de oranje streeplijnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o1-pennenbak",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet schot SK rechtop dwars in de bak tussen de lange wanden (tussen de korte wanden C), druk de bovenrand aan en laat 10 min drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3a",
+  "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de lange blauwe wandstrook 'wand' (onderbroken getekend, dus langer dan getoond), naast de bak A met wanden B en C.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+  "gelezen": "Zet de blauwe wandstrook tegen wand A met de onderrand (oranje) gelijk met de onderkant van de bak; de strook loopt verder door (afgebroken getekend).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3c",
+  "zin": "Vouw de strook om de hoek op wand 2, de korte wand, en wrijf aan.",
+  "gelezen": "Vouw het blauwe wandpapier (wand) om de hoek van de bak heen tegen de volgende wand (achterwand rechts), naast wanden B en C.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3d",
+  "zin": "Vouw de strook om de hoek op wand 3, de lange wand, en wrijf aan.",
+  "gelezen": "Vouw de blauwe wandstrook over de bovenrand van de achterste lange wand naar binnen in bak A (tussen de wanden C).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3e",
+  "zin": "Vouw de overlap van 5 mm om de hoek en lijm hem vast.",
+  "gelezen": "Vouw het uiteinde van de blauwe wandstrook om de hoek van wand C, zodat de rand precies op de hoek valt (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3f",
+  "zin": "Vouw de strook om de hoek op wand 4, de korte wand, en wrijf aan.",
+  "gelezen": "Vouw het uiteinde van de blauwe wandstrook om de linker voorhoek heen tegen de korte wand aan, zodat de oranje rand onderaan en in de hoek sluit.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3g",
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+  "gelezen": "Vouw de bovenrand van de blauwe wandstrook rondom over de bovenkant van de wanden naar binnen en wrijf hem aan tegen de binnenkant van de wanden.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de schotten in de bak.",
+  "gelezen": "Zet het tussenschot SK rechtop van boven op bodem A, dwars in de bak tussen de twee wanden B.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf het tussenschot SK aan op de bodem tussen de lange wanden B en laat 10 min drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "7. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "7a",
+  "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het hele (linnen) vel (onduidelijk: de kubus toont alleen B, V lijkt verborgen).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "7. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "7b",
+  "zin": "Leg K1, K2 en K3 op het linnen, met een spleet van 3 mm.",
+  "gelezen": "Leg de kartondelen (oranje, onder meer K) op het gelijmde linnen, met 3 mm linnen langs de rand en 3 mm tussen de delen (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "7. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "7c",
+  "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+  "gelezen": "Snijd de hoek van het linnen 'plaat' schuin af op 3,5 mm van de hoek van het karton (detail 4:1, bovenaanzicht).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "7. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "7d",
+  "zin": "Vouw de lange zijden om en wrijf aan.",
+  "gelezen": "Vouw de linnen omslag langs beide lange zijden om op de borden K1, K2 en K3 en wrijf aan; de pijlen bij de hoeken tonen dat je eerst de hoekjes inslaat.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "7. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "7e",
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+  "gelezen": "Vouw de linnen randen aan de korte zijden om over de rand van de platen K1 en K3 (en de hoeken in) en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8a",
+  "zin": "Lijm strook K1–K2 en leg hem over de spleet tussen K1 en K2.",
+  "gelezen": "Smeer lijm op de groene stroken van K1, K2 en K3 en leg de linnen strook erop over de naad, met 10 mm op elk deel en 3 mm voeg (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8b",
+  "zin": "Wrijf strook K1–K2 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook aan op K2, in de smalle strook tussen K1 en K3.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "o2",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8c",
+  "zin": "Lijm strook K2–K3 en leg hem over de spleet tussen K2 en K3.",
+  "gelezen": "Smeer lijm en leg de linnen strook (oranje) recht naar beneden over de voeg tussen K1 en K3; loep: 10 mm, voeg 3 mm, 10 mm.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "o2",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8d",
+  "zin": "Wrijf strook K2–K3 aan, ook in de spleet.",
+  "gelezen": "Wrijf de tweede linnen strook (tussen K2 en K3) aan in de groef langs de hele lengte.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "9. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "9a",
+  "zin": "Leg vel P4 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het binnenvel met de twee vlakken 'plaat', naast de beklede borden K1–K3.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "9. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "9b",
+  "zin": "Leg vel P4 op de platen, 2 mm van de buitenrand.",
+  "gelezen": "Leg het papieren vel met de twee delen 'plaat' recht van boven op de beklede platen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "9. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "9c",
+  "zin": "Strijk vel P4 glad op de platen.",
+  "gelezen": "Wrijf de twee bekleedde platen (plaat) over het hele vel plat aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "9. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "9d",
+  "zin": "Druk het papier met het vouwbeen in elke spleet.",
+  "gelezen": "Wrijf het papier aan op beide platen langs de twee stippellijnen in het midden (de scharnierzone).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "9. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "9e",
+  "zin": "Vouw K3 90° omhoog: het scharnier draait licht.",
+  "gelezen": "Klap K3 (oranje) omhoog langs de scharnier, zodat hij rechtop naast de gestippelde plaat staat.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10a",
+  "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+  "gelezen": "Smeer lijm op plaat K1 (de bak met SK, B en C staat ernaast klaar).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10b",
+  "zin": "Zet de bak op de kast, 3,3 mm van de voorrand en 2,2 mm van de achterrand.",
+  "gelezen": "Zet de bak (met wand C) omlaag op het binnenvel van het bord; onduidelijk: de maat 3,3 mm in het detail 4:1 lijkt de afstand tussen bak en rand of tussen twee lijnen in de hoek aan te geven.",
+  "verschil": "E"
+ },
+ {
+  "kaart": "o2",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10c",
+  "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+  "gelezen": "Druk de bak (wanden B en C met tussenschot SK) aan op de plaat naast K3, wrijf het tussenschot aan en laat 24 uur drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap deksel K3 omhoog en dicht over de bak (wand C).",
+  "verschil": null
+ },
+ {
+  "kaart": "o2",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap deel K3 (met linnen bekleed) dicht over de bak met wand C.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "3. Binnenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "3a",
+  "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de lange blauwe strook (B1, oranje) die naast bak A1 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "3. Binnenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "3b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+  "gelezen": "Zet bak A1/B1 op het begin van de lange blauwe strook, met de hoek van wand B1 precies bij het linker uiteinde (oranje rand) van de strook.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "3. Binnenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "3c",
+  "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan.",
+  "gelezen": "Vouw de blauwe papierstrook over de bovenrand van wand B1 naar binnen en wrijf hem aan tegen de binnenkant (detail 2:1).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "3. Binnenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "3d",
+  "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
+  "gelezen": "Onduidelijk: vouw de blauwe stroken langs de wanden van B1 over de rand (drie vouwpijlen), maar welke rand eerst en waarheen is niet goed te zien.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "3. Binnenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "3e",
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+  "gelezen": "Wrijf langs de oranje lijn naast de blauwe rand op de bovenrand van de bak aan. Onduidelijk: de loep (4:1) toont alleen twee lijnen; niet te zien welk deel of welke rand bedoeld is.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "6. Buitenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "6a",
+  "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de blauwe strook (in drie stukken) die naast het blok A2/B2/C2 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "6. Buitenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "6b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+  "gelezen": "Zet de bak A2/B2 met zijn hoek tegen het begin van de blauwe strook bij de oranje rand (onduidelijk: geen pijl, alleen een oranje randje).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "6. Buitenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "6c",
+  "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan.",
+  "gelezen": "Vouw het uitstekende eind van de blauwe strook om de hoek tussen B2 en C2 heen tegen wand C2 aan (detail 2:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "6. Buitenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "6d",
+  "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
+  "gelezen": "Onduidelijk: klap het platte deel met de blauwe stroken om (pijl over de lange zijde) zodat het tegen de staande grijze wand links komt; welke delen en welke vouw precies is niet te lezen.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "6. Buitenbak buiten bekleden",
+  "groep": "bekleden:wand-3",
+  "beeld": "6e",
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+  "gelezen": "Wrijf de blauwe strook aan tegen de bodem langs de onderrand van de wand, met de rand gelijk aan de oranje lijn (loep 3:1).",
+  "verschil": "A"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "8. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "8a",
+  "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele linnen vel.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "8. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "8b",
+  "zin": "Leg K1, K2 en K3 op het linnen, met een spleet van 3 mm.",
+  "gelezen": "Leg de kartondelen op het gelijmde linnen, met 3 mm tussen de delen en 3 mm (zie loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "8. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "8c",
+  "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+  "gelezen": "Snijd de hoek van het linnen bij de plaat schuin af, 3,5 mm van de hoek van het karton (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "8. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "8d",
+  "zin": "Vouw de lange zijden om en wrijf aan.",
+  "gelezen": "Vouw de linnen randen langs beide lange zijden over de kartonranden van K1, K2 en K3 naar binnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "8. Kast buiten bekleden",
+  "groep": "bekleden:kast-buiten",
+  "beeld": "8e",
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+  "gelezen": "Vouw de linnen omslag langs de korte uiteinden van K1 en K3 om op de borden en wrijf aan; sla de hoekjes eerst in.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "9. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "9a",
+  "zin": "Lijm strook K1–K2–K3 en leg hem over K2 (27 mm) en de spleten van 3 mm; 10 mm op K1 en op K3.",
+  "gelezen": "Leg de linnen rugstrook op de lijm over de naad tussen K1 en K3; volgens de loep 10 mm op elke plaat, 3 mm spleet aan beide kanten en 27 mm rug ertussen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "9. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "9b",
+  "zin": "Wrijf strook K1–K2–K3 aan, ook in beide spleten.",
+  "gelezen": "Wrijf de linnen strook op de rugnaad tussen K1 en K3 aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "10. Binnenbak op K1",
+  "groep": "samenvoegen",
+  "beeld": "10a",
+  "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+  "gelezen": "Smeer lijm op K1, naast de linnen strook, K3 en bak A1.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "10. Binnenbak op K1",
+  "groep": "samenvoegen",
+  "beeld": "10b",
+  "zin": "Zet de bak op de kast, 6,5 mm van de voorrand en 2 mm van de achterrand.",
+  "gelezen": "Zet de beklede bak (oranje) op de gelijmde ondergrond, 6,5 mm van de rand (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "10. Binnenbak op K1",
+  "groep": "samenvoegen",
+  "beeld": "10c",
+  "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+  "gelezen": "Druk bak A1 op zijn plaats op het linnen naast K3, wrijf de bodem binnenin aan en laat 24 u drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "10. Binnenbak op K1",
+  "groep": "samenvoegen",
+  "beeld": "10d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap het opstaande bord K3 dicht over de bak A1.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "10. Binnenbak op K1",
+  "groep": "samenvoegen",
+  "beeld": "10e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap plaat K3 om en dicht over het blauwe onderdeel.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "11. Buitenbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+  "gelezen": "Smeer lijm op K3 (de vlakke kant tussen bak A1 en bak A2).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "11. Buitenbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Zet de bak op de kast, 2 mm van de voorrand en 3 mm van de achterrand.",
+  "gelezen": "Leg de rand van het papier (oranje lijn) op 2 mm van de linnen scharnierstrook (loep 4:1; onduidelijk welk deel precies).",
+  "verschil": "E"
+ },
+ {
+  "kaart": "o3a",
+  "stap": "11. Buitenbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11c",
+  "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf de gestippelde binnenbekleding in bak A2 (oranje) aan en laat 24 uur drogen; A1 ligt ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "11. Buitenbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap de rechtopstaande bak met A2 (en rand B2) om, dicht op bak A1.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3a",
+  "stap": "11. Buitenbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap K3 dicht over de doos (zodat K3 bovenop ligt).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3a",
+  "zin": "Leg vel P3 plat naast de romp, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het wandvel binnen de oranje rand (het vel is afgebroken getekend en loopt door); de bak RZ/RV/T staat ernaast; schaal 1:6.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de romp.",
+  "gelezen": "Zet de papierstrook rechtop tegen de lange wand van de bak naast RZ, met de onderrand (oranje lijn) gelijk aan de onderrand van de bak. Onduidelijk: of dit aan de binnen- of buitenkant is.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3c",
+  "zin": "Vouw de strook om de hoek op wand 2, de korte wand, en wrijf aan.",
+  "gelezen": "Vouw de gestippelde papierstrook om de staande rand van deel T heen, naast RZ (strook loopt verder, afgebroken getekend).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3d",
+  "zin": "Vouw de strook om de hoek op wand 3, de korte wand, en wrijf aan.",
+  "gelezen": "Vouw de rest van de gestippelde strook om de bak heen tegen de volgende wanden, te beginnen bij de oranje hoek aan de onderrand.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3e",
+  "zin": "Vouw de overlap van 2 mm om de hoek en lijm hem vast.",
+  "gelezen": "Vouw de bovenrand van het gestippelde bekleedpapier over de bovenkant van de wanden naar binnen (achterwand en rechter korte wand, langs de oranje lijnen); onduidelijk: hoe de losse flap links en de hoek bij RZ precies gaan.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3f",
+  "zin": "Vouw de strook om de hoek op wand 4, de korte wand, en wrijf aan.",
+  "gelezen": "Vouw het uitstekende uiteinde van de beige binnenbekleding om de voorste hoek naar de volgende wand en wrijf het aan (oranje L-vorm onderaan links).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "3. Romp buiten bekleden",
+  "groep": "bekleden:bak-buiten-zonder-bodem",
+  "beeld": "3g",
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
+  "gelezen": "Vouw de papierranden aan alle zijden over de bovenrand naar binnen in de bak (bij T) en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "9. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "9a",
+  "zin": "Lijm strook K1–K2–K3 en leg hem over K2 (97 mm) en de spleten van 3 mm; 10 mm op K1 en op K3.",
+  "gelezen": "Smeer lijm op de groene stroken langs de rug van K1 en K3 en leg de linnen strook erop (breedte 97 mm, 10 mm op de plaat, 3 mm voeg, loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "9. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "9b",
+  "zin": "Wrijf strook K1–K2–K3 aan, ook in beide spleten.",
+  "gelezen": "Wrijf de linnen strook aan in het midden tussen K1 en K3.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "10. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "10a",
+  "zin": "Smeer lijm op de kast, op de plaats van de romp.",
+  "gelezen": "Smeer lijm op K1 (oranje); K3 en de doos met RV, RA, RZ en T liggen ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "10. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "10b",
+  "zin": "Zet de romp op de kast, 7 mm van de voorrand en 2 mm van de achterrand.",
+  "gelezen": "Zet het geheel RV/RZ recht naar beneden op de gelijmde (groen gearceerde) strook, op 7 mm van de rand (detail 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "10. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "10c",
+  "zin": "Druk de romp aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet de bak met bodem T en wanden RA, RZ, RV in de hoek van het linnen naast K3, druk aan en laat 24 uur drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "10. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "10d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap de platen K2 en K3 omhoog, rechtop tegen de voorkant van de bak met RV en RZ.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "10. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "10e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap deksel K3 dicht over de doos (K2, RZ).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "11. Dekselbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Smeer lijm op de kast, op de plaats van de dekselbak.",
+  "gelezen": "Smeer lijm op K3, tussen de blauwe delen G/H en de bak RA/RZ/RV/T.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "11. Dekselbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Zet de dekselbak op de kast, 2 mm van de voorrand en 3 mm van de achterrand.",
+  "gelezen": "Zet de bak met wanden G en H (oranje) recht naar beneden op de gelijmde gestippelde plaat; loep: maat 2 mm (onduidelijk: waarvoor, mogelijk de rand of de dikte).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "11. Dekselbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11c",
+  "zin": "Druk de dekselbak aan en laat drogen onder een gewicht.",
+  "gelezen": "Druk de bak met wanden G en H vast op het gelijmde deel naast het blok RA/RV/RZ/T, wrijf de binnenkant aan en laat 24 u drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "11. Dekselbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap K3 (met het deksel G, H erop) via K2 omhoog, zodat het rechtop naast RZ komt te staan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "11. Dekselbak op K3",
+  "groep": "samenvoegen",
+  "beeld": "11e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap plaat K3 dicht over de bovenkant van de doos (K2 voorkant, H zijkant).",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "16. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "16a",
+  "zin": "Zet de lade voor vak 1.",
+  "gelezen": "Schuif de lade (bodem LB, zijkanten LZ, voorkant LV) in de opening van de kast onder K3, tussen G en H.",
+  "verschil": null
+ },
+ {
+  "kaart": "o3",
+  "stap": "16. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "16b",
+  "zin": "Schuif de lade helemaal in vak 1.",
+  "gelezen": "Zet de binnenbak (LV, LZ, LB) in de grote bak en meet na of hij past (onduidelijk: klein oranje blokje op de voorwand, misschien een greep).",
+  "verschil": "D"
+ },
+ {
+  "kaart": "o4",
+  "stap": "6. Schotten in de romp plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de schotten in de romp.",
+  "gelezen": "Laat het tussenschot SK (oranje) recht naar beneden in de doos zakken tussen RV en RA, op de plek van de oranje streeplijnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "6. Schotten in de romp plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet schot SK rechtop in de doos boven tussenbodem T (tussen RA en RZ), druk de bovenrand aan en laat 10 min drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8a",
+  "zin": "Lijm strook K0–K1 en leg hem over de spleet tussen K0 en K1.",
+  "gelezen": "Leg de gelijmde linnen strook over de voeg tussen K0 en K1: 10 mm op elk bord met een voeg van 3 mm ertussen (detail 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8b",
+  "zin": "Wrijf strook K0–K1 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen scharnierstrook tussen K0 en K1 aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8c",
+  "zin": "Lijm strook K1–K2 en leg hem over de spleet tussen K1 en K2.",
+  "gelezen": "Smeer lijm op de groene strook over de naad tussen K1 en K2 en leg de linnen strook erop, met 10 mm op elk deel en 3 mm voeg (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8d",
+  "zin": "Wrijf strook K1–K2 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook aan op de naad tussen K1 en K2.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8e",
+  "zin": "Lijm strook K2–K3 en leg hem over de spleet tussen K2 en K3.",
+  "gelezen": "Smeer lijm en leg de linnen strook (oranje) recht naar beneden over de voeg tussen K2 en K3; loep: 10 mm, voeg 3 mm, 10 mm.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8f",
+  "zin": "Wrijf strook K2–K3 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook tussen K2 en K3 aan langs de hele lengte.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8g",
+  "zin": "Lijm strook K3–K4 en leg hem over de spleet tussen K3 en K4.",
+  "gelezen": "Leg de gelijmde linnen strook over de voeg tussen K3 en K4: 14 mm op elk bord met een voeg van 2 mm ertussen (detail 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8h",
+  "zin": "Wrijf strook K3–K4 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen scharnierstrook tussen K3 en K4 aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "10. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "10a",
+  "zin": "Leg vel P6 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele bekleedvel (plaat) dat naast de rij K0 tot K4 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "10. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "10b",
+  "zin": "Leg vel P6 op de platen, 2 mm van de buitenrand.",
+  "gelezen": "Leg het papiervel van bovenaf op de rij platen met linnen scharnieren.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "10. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "10c",
+  "zin": "Strijk vel P6 glad op de platen.",
+  "gelezen": "Wrijf de gestippelde bekleding ('plaat') over de hele rij kartondelen (oranje) aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "10. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "10d",
+  "zin": "Druk het papier met het vouwbeen in elke spleet.",
+  "gelezen": "Wrijf de vier gestippelde vellen 'plaat' plat aan, van het midden naar de naden (stippellijnen) tussen de vellen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "10. Kast binnen bekleden",
+  "groep": "bekleden:kast-binnen",
+  "beeld": "10e",
+  "zin": "Vouw K4 90° omhoog: het scharnier draait licht.",
+  "gelezen": "Klap het opstaande bord K4 (met de twee kleine lipjes bovenop) om naar de beklede platen; onduidelijk: richting van de vouw.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "11. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Smeer lijm op de kast, op de plaats van de romp.",
+  "gelezen": "Smeer lijm op plaat K3 (randen oranje gemarkeerd); onduidelijk: geen groene arcering te zien; de doos A/RZ/RA en deel SK staan ernaast.",
+  "verschil": "C"
+ },
+ {
+  "kaart": "o4",
+  "stap": "11. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Zet de romp op de kast, 2,5 mm van de achterrand.",
+  "gelezen": "Zet de doos RZ op het beklede vel bij K0, 2,5 mm van de rand van de linnen strook (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "11. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "11c",
+  "zin": "Druk de romp aan en laat drogen onder een gewicht.",
+  "gelezen": "Druk de bak (A, RZ, RA) op K2 en schot SK op K1 aan, en laat 24 uur onder gewicht drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "11. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "11d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap de doos met RV, RZ en A om (pijl over RZ) zodat ze op de rij kartondelen K1 … K4 staat (onduidelijk: welk deel precies wordt omgeklapt).",
+  "verschil": "I"
+ },
+ {
+  "kaart": "o4",
+  "stap": "11. Romp op K1",
+  "groep": "samenvoegen",
+  "beeld": "11e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap K3 over de bovenkant van de doos dicht zodat K4 voor de voorkant valt (RZ aan de zijkant); onduidelijk: wat de kleine oranje deeltjes onderaan bij K0 zijn.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "16. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "16a",
+  "zin": "Zet de lade voor vak 1.",
+  "gelezen": "Schuif de lade (LB, LZ, LV met handgreep) in de richting van de pijl in de kast (K3, K4, RZ), op de gestippelde plek.",
+  "verschil": null
+ },
+ {
+  "kaart": "o4",
+  "stap": "16. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "16b",
+  "zin": "Schuif de lade helemaal in vak 1.",
+  "gelezen": "Meet na of de lade (LB, LV, LZ, oranje) goed in de doos onder K3 past; onduidelijk: wat het kleine oranje deel aan de voorkant is.",
+  "verschil": "D"
+ },
+ {
+  "kaart": "o5",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5a",
+  "zin": "Leg vel P6 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele vel (omslag en plaat).",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5b",
+  "zin": "Zet de legplank met de bodem op het vel, op de merktekens.",
+  "gelezen": "Leg plaat P van bovenaf op de gelijmde omslag, tegen de stippellijn (rechterdeel van de omslag).",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5c",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Vouw de omslagranden van het gestippelde vel ('omslag') om de oranje randen van het karton en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "6. Legplanken plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+  "gelezen": "Schuif de twee gestippelde platen P vlak in de doos tussen de wanden Z, op de hoogte van de oranje stippellijnen; detail 4:1 toont een maat van 2 mm bij de bovenrand, onduidelijk waartussen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "6. Legplanken plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet de twee legplanken horizontaal in de kast, wrijf ze aan en laat 10 minuten drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "11. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Zet de lade voor vak 1, 2 en 3.",
+  "gelezen": "Schuif de drie laden (1, 2 en 3; LB, LV, LZ) achter elkaar in de kast met P en Z.",
+  "verschil": null
+ },
+ {
+  "kaart": "o5",
+  "stap": "11. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Schuif ze helemaal in: de lade in vak 1, 2 en 3.",
+  "gelezen": "Meet na of de drie op elkaar gestapelde lades (LB, LZ, LV) gelijk zijn. Onduidelijk: welke maat je moet nameten.",
+  "verschil": "D"
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3a",
+  "zin": "Leg vel P3 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het kleine strookje dat naast de platen P1, P2, P3 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3b",
+  "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg de linnen strook (oranje) recht naar beneden in het midden tussen S1 en S2, tussen P1 en P3.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3c",
+  "zin": "Strijk vel P3 glad op de bodem.",
+  "gelezen": "Wrijf de linnen strook in het midden (tussen S1 en S2) aan langs de hele lengte.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3d",
+  "zin": "Leg vel P4 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de losse strook (linnen of papier) die naast de platen P1, P2 en P3 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3e",
+  "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg de linnen strook recht van boven op het middendeel tussen S1 en S2 (tussen P1 en P3).",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-A",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3f",
+  "zin": "Strijk vel P4 glad op de bodem.",
+  "gelezen": "Wrijf de linnen strook aan in het midden tussen S1 en S2 (tussen P1 en P3).",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3a",
+  "zin": "Leg vel P3 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het kleine strookje dat naast de delen P1, P2, P3, F1 en F2 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3b",
+  "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg de linnen strook (oranje) recht naar beneden in het midden van de middenbaan tussen P1/F1 en F2/P3.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3c",
+  "zin": "Strijk vel P3 glad op de bodem.",
+  "gelezen": "Wrijf de linnen strook in het midden van het kruis (tussen P1, F1, F2 en P3) aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3d",
+  "zin": "Leg vel P4 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de losse strook die naast de platen P1, P2, P3, F1 en F2 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3e",
+  "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg de linnen strook recht van boven op het middendeel tussen P1, P3, F1 en F2.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3f",
+  "zin": "Strijk vel P4 glad op de bodem.",
+  "gelezen": "Wrijf het linnen stuk aan in het midden tussen P1, P3, F1 en F2.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3g",
+  "zin": "Leg vel P5 plat naast de kast, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het kleine strookje dat naast de delen P1, P2, P3, F1, F2, S1 en S2 ligt.",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3h",
+  "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
+  "gelezen": "Leg een kleinere strook (oranje) recht naar beneden midden op de linnen strook in het midden tussen P1, F1, F2 en P3 (loep 2:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "chitsu-B",
+  "stap": "3. Kast: binnenlinnen",
+  "groep": "bekleden:binnenlinnen",
+  "beeld": "3i",
+  "zin": "Strijk vel P5 glad op de bodem.",
+  "gelezen": "Wrijf de smallere strook midden op de linnen strook tussen P1 en P3 aan (detail 2:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4a",
+  "zin": "Lijm strook WB2–WA1 en leg hem over de spleet tussen WB2 en WA1.",
+  "gelezen": "Smeer lijm 8,1 mm breed aan beide zijden van de buitenhoek tussen WL en WK en plak de linnen hoekstrook om die hoek.",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4b",
+  "zin": "Wrijf strook WB2–WA1 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen hoekstrook aan op de verticale hoek tussen WL en WK.",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "5. Helft A buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "5a",
+  "zin": "Leg vel P1 plat naast de helft, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele blauwe vel (plaat) naast het driehoekige deel (DD, WL, WK).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "5. Helft A buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "5b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de helft (vel P1).",
+  "gelezen": "Onduidelijk: geen handeling gemarkeerd; de blauwe plaat staat rechtop achter driehoek DD en een doorzichtig getekend prisma.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "5. Helft A buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "5c",
+  "zin": "Vouw de lange wand omhoog tegen de helft en wrijf aan (vel P1).",
+  "gelezen": "Vouw de blauwe omslagranden van het vel om de randen van de achterwand (boven, onder en zijkanten) en wrijf ze aan; de twee driehoeken DD staan ervoor.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "5. Helft A buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "5d",
+  "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de driehoekige blauwe 'plaat' (de toren met DD, WL en WK staat ernaast; schaal 1:6).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "5. Helft A buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "5e",
+  "zin": "Zet de helft met de bodem op het vel, op de merktekens (vel P2).",
+  "gelezen": "Zet het gelijmde deel (driehoeken DD met wanden en 'plaat' met lijm) recht omlaag op zijn plek; onduidelijk: waarop precies, de blauwe wand erachter is deels doorzichtig.",
+  "verschil": "E"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "6. Helft B buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "6a",
+  "zin": "Leg vel P4 plat naast de helft, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het blauwe vel 'plaat' binnen de oranje rand; het deel DD/WK/WL staat ernaast; schaal 1:8.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "6. Helft B buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "6b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de helft (vel P4).",
+  "gelezen": "Zet het blauwe vel (plaat) rechtop tegen de wand van het driehoekige deel onder DD. Onduidelijk: geen pijl of contour, en de letter van de wand is verborgen.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "6. Helft B buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "6c",
+  "zin": "Vouw de lange wand omhoog tegen de helft en wrijf aan (vel P4).",
+  "gelezen": "Vouw de blauwe randen rondom om de plaat (tegen DD en W) en wrijf ze aan.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "6. Helft B buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "6d",
+  "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op de driehoekige blauwe plaat ('plaat', oranje) voor de bovenkant DD van het hoekdeel met WK en WL.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "6. Helft B buiten bekleden",
+  "groep": "bekleden:polygoon",
+  "beeld": "6e",
+  "zin": "Zet de helft met de bodem op het vel, op de merktekens (vel P5).",
+  "gelezen": "Zet de toren (DD, WL, WK) recht naar beneden op zijn plaats; onduidelijk: de rol van de doorzichtige blauwe rechthoek ervoor en de gelijmde driehoek erachter.",
+  "verschil": "E"
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13a",
+  "zin": "Lijm bak 1 in helft A.",
+  "gelezen": "Schuif bak A schuin naar achteren in het vak met de gelijmde bodem DD (tussen WL en WK).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13b",
+  "zin": "Lijm bak 2 in helft B.",
+  "gelezen": "Schuif het bakje A in het linker vak (DD, WK, WB), waar lijm (groen) op wand WK staat.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13c",
+  "zin": "Lijm bak 3 in helft A.",
+  "gelezen": "Schuif bak A in het vak tussen WL en WK onder DD. Onduidelijk: het lijmsymbool staat erbij, maar er is geen arcering die toont waar de lijm komt.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13d",
+  "zin": "Lijm bak 4 in helft B.",
+  "gelezen": "Schuif bakje A in het vak onder DD (tussen WK en WL); de lijm zit op een vlak bij DD.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13e",
+  "zin": "Lijm bak 5 in helft A.",
+  "gelezen": "Schuif bak A (oranje) schuin naar achteren in het open vak onder DD, waar lijm staat aangegeven.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren",
+  "stap": "13. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "13f",
+  "zin": "Druk alle bakken aan en laat drogen.",
+  "gelezen": "Druk de bakjes A in de vakken van de toren (tussen DD en WL) aan en laat 24 u drogen; onduidelijk: welke handeling precies, er is geen pijl.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4a",
+  "zin": "Lijm strook WB2–WA1 en leg hem over de spleet tussen WB2 en WA1.",
+  "gelezen": "Smeer lijm 8,1 mm breed aan beide zijden van de buitenhoek tussen WL en WK en plak de linnen hoekstrook om die hoek.",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4b",
+  "zin": "Wrijf strook WB2–WA1 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen hoekstrook aan op de verticale hoek tussen WL en WK.",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "12. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "12a",
+  "zin": "Lijm bak 1 in helft A.",
+  "gelezen": "Smeer lijm op de groene strook en laat de bak (wanden B en C) recht naar beneden zakken in de hoek waar de wanden WL samenkomen.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "12. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "12b",
+  "zin": "Lijm bak 2 in helft B.",
+  "gelezen": "Zet bakje (B, C) van bovenaf neer naast wand WL, met lijm (onduidelijk waar de lijm komt, geen arcering zichtbaar).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "12. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "12c",
+  "zin": "Druk alle bakken aan en laat drogen.",
+  "gelezen": "Druk de twee bakken met wanden B en C (oranje) tegen de wanden WL en WK aan en laat 24 uur drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "16. Deksel passen",
+  "groep": "samenvoegen",
+  "beeld": "16a",
+  "zin": "Zet het deksel voor vak 1.",
+  "gelezen": "Zet deksel F (met zijkanten G en H) recht naar beneden op de bovenkant van de toren WL/WK, op de stippellijn.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-d5",
+  "stap": "16. Deksel passen",
+  "groep": "samenvoegen",
+  "beeld": "16b",
+  "zin": "Schuif het deksel helemaal in vak 1.",
+  "gelezen": "Zet het deksel (F, G, H) op de doos met wanden WL en WK.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5a",
+  "zin": "Leg vel P14 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm over het hele vel (delen 'plaat' en 'omslag') binnen de oranje rand; schaal 1:3,5.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5b",
+  "zin": "Zet de legplank met de bodem op het vel, op de merktekens.",
+  "gelezen": "Leg plaat P recht naar beneden op het gelijmde vel (omslag), binnen de stippellijnen.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "5. Legplank buiten bekleden",
+  "groep": "bekleden:legplank",
+  "beeld": "5c",
+  "zin": "Vouw de omslag naar binnen en wrijf aan.",
+  "gelezen": "Vouw de rand van de omslag om (pijl bij de voorste linkerrand) en wrijf de oranje randen aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "6. Legplanken plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+  "gelezen": "Schuif de twee gestippelde planken P (oranje) van voren in de kast tussen de zijwanden Z, op de oranje streeplijnen; loep: 2 mm (onduidelijk: welke maat).",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "6. Legplanken plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
+  "gelezen": "Leg de twee gestippelde tussenbodems op hun hoogte in de doos, wrijf ze aan en laat 10 min drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12a",
+  "zin": "Smeer lijm op de romp, op de plaats van MD1.",
+  "gelezen": "Smeer lijm op de bak (Z, R, P, oranje omlijnd); onduidelijk: waar precies, er is geen arcering te zien; de driehoeken MD liggen klaar.",
+  "verschil": "C"
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12b",
+  "zin": "Zet MD1 op de romp.",
+  "gelezen": "Breng de driehoek MD van onderen omhoog in de doos onder P, op de plaats van de oranje driehoek; een tweede driehoek MD ligt ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12c",
+  "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf de driehoek MD aan op de bodem binnen in de doos onder P en laat 24 u drogen (een tweede MD ligt ernaast).",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12d",
+  "zin": "Smeer lijm op de romp, op de plaats van MD2.",
+  "gelezen": "Smeer lijm op het driehoekige vlak op bovenkant P van het blok (Z, R); driehoek MD ligt ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12e",
+  "zin": "Zet MD2 op de romp.",
+  "gelezen": "Leg de blauwe driehoek MD (oranje) recht naar beneden op de bovenkant, met de rand op de gelijmde rand langs R.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "12. Middendriehoeken op de romp",
+  "groep": "samenvoegen",
+  "beeld": "12f",
+  "zin": "Druk MD2 aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf het driehoekige deel MD op de bovenkant van de doos (boven Z en R) aan en laat 24 u drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13a",
+  "zin": "Lijm strook DZL–Z1 binnen: 10 mm op Z1, 10 mm op DZL.",
+  "gelezen": "Onduidelijk: in het detail 4:1 lijkt een lijmstrook van 10 mm langs een rand te komen; welk deel en welke rand is niet te zien.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13b",
+  "zin": "Wrijf de binnenstrook DZL–Z1 aan, ook in de vouw.",
+  "gelezen": "Onduidelijk: wrijf aan langs een verticale naad (oranje lijn in de loep 4:1) bij DZ/DV/DD, maar welk deel het is, is niet te zien.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13c",
+  "zin": "Lijm strook DZR–Z2 binnen: 10 mm op Z2, 10 mm op DZR.",
+  "gelezen": "Smeer lijm op de groene strook naast de linnen strook (10 mm, loep 4:1) en druk het deel in pijlrichting naar DZ/DD. Onduidelijk: welk deel precies verschuift.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13d",
+  "zin": "Wrijf de binnenstrook DZR–Z2 aan, ook in de vouw.",
+  "gelezen": "Wrijf de linnen strook aan in de hoek tussen de blauwe wand en DZ (loep 4:1).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13e",
+  "zin": "Lijm strook DZL–Z1 buiten om de rand: 10 mm op DZL, 10 mm op R.",
+  "gelezen": "Smeer lijm op de bovenkant DD; loep: 10 mm aan weerszijden van een naad (onduidelijk: welk deel gelijmd wordt en waar het komt).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13f",
+  "zin": "Wrijf de buitenstrook DZL–Z1 aan, ook om de rand.",
+  "gelezen": "Wrijf de naad tussen MD en DD op de bovenkant aan (detail 4:1 toont de smalle naden tussen de delen).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13h",
+  "zin": "Lijm strook DZR–Z2 buiten om de rand: 10 mm op DZR, 10 mm op R.",
+  "gelezen": "Smeer 10 mm lijm langs de achterrand van DZ en plak daar de linnen strook op (10 mm op DZ, detail 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "13. Deuren op de romp",
+  "groep": "samenvoegen",
+  "beeld": "13i",
+  "zin": "Wrijf de buitenstrook DZR–Z2 aan, ook om de rand.",
+  "gelezen": "Wrijf de smalle verticale strook aan op de achterrand van DZ (loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "18. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "18a",
+  "zin": "Zet de lade voor vak 1, 2 en 3.",
+  "gelezen": "Schuif de lades 1, 2 en 3 (LB, LZ, LV) in de kast (DD, MD, DZ).",
+  "verschil": null
+ },
+ {
+  "kaart": "d2",
+  "stap": "18. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "18b",
+  "zin": "Schuif ze helemaal in: de lade in vak 1, 2 en 3.",
+  "gelezen": "Zet de drie laden (LZ, LV, met greep) in de kast onder DD en meet na of ze passen.",
+  "verschil": null
+ },
+ {
+  "kaart": "d3",
+  "stap": "10. Kraag plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "10a",
+  "zin": "Zet de kraag in de bak.",
+  "gelezen": "Laat de gestippelde binnenbak met wanden KV en KZ (oranje) recht naar beneden in de schuine bak op bodem A zakken, tussen BV en BZL.",
+  "verschil": null
+ },
+ {
+  "kaart": "d3",
+  "stap": "10. Kraag plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "10b",
+  "zin": "Druk de kraag aan en laat drogen onder een gewicht.",
+  "gelezen": "Zet de binnenwanden KV en KZ (gestippeld) binnen in de doos boven BZL, wrijf ze aan en laat 10 min drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "d3",
+  "stap": "11. Klep: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "11a",
+  "zin": "Lijm strook DZL–BZL en leg hem over de spleet tussen DZL en BZL.",
+  "gelezen": "Smeer lijm 10 mm breed langs de onderrand van DZL en plak de linnen strook: 10 mm op DZL, 1 mm voeg, 10 mm eronder (detail 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "d3",
+  "stap": "11. Klep: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "11b",
+  "zin": "Wrijf strook DZL–BZL aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook aan langs de onderrand van DZL.",
+  "verschil": null
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Lijm strook SZL–C1 binnen: 10 mm op B1, 10 mm op SZL.",
+  "gelezen": "Smeer lijm en leg de linnen strook (oranje) in de bak bij A en C, 10 mm vanaf de rand, in pijlrichting. Onduidelijk: aan welke rand en welke kant van de strook precies.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Wrijf de binnenstrook SZL–C1 aan, ook in de vouw.",
+  "gelezen": "Wrijf de strook aan langs de onderrand van het doorzichtige deel naast C, boven SZ (onduidelijk welk deel).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6c",
+  "zin": "Lijm strook SZR–C2 binnen: 10 mm op B1, 10 mm op SZR.",
+  "gelezen": "Smeer lijm en zet het geribde deel (oranje) tegen de onderrand van C, 10 mm van ... (onduidelijk: vanaf welke rand de 10 mm gemeten wordt).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6d",
+  "zin": "Wrijf de binnenstrook SZR–C2 aan, ook in de vouw.",
+  "gelezen": "Wrijf de linnen scharnierstrook aan langs de onderrand van wand C, tussen de bak B/C en het deel met SZ/SV.",
+  "verschil": null
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6e",
+  "zin": "Lijm strook SZL–C1 buiten om de rand: 10 mm op SZL, 10 mm op A.",
+  "gelezen": "Onduidelijk: plak een strook (oranje pijl) aan de voorkant onder SD/SZ met 10 mm overlap op twee vlakken (detail 4:1); welk deel en waar precies is niet te zien.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6f",
+  "zin": "Wrijf de buitenstrook SZL–C1 aan, ook om de rand.",
+  "gelezen": "Wrijf de strook binnenin aan langs de onderrand, achter de doorzichtig getekende voorkant, van wand naar wand onder SD tot tegen SZ.",
+  "verschil": "F"
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6g",
+  "zin": "Lijm strook SZR–C2 buiten om de rand: 10 mm op SZR, 10 mm op A.",
+  "gelezen": "Smeer lijm op de groene strook (10 mm) onderaan SZ en vouw de linnen strook omhoog tegen SZ (10 mm, loep 4:1).",
+  "verschil": null
+ },
+ {
+  "kaart": "d4",
+  "stap": "6. Schalen: scharnieren van linnen",
+  "groep": "samenvoegen",
+  "beeld": "6h",
+  "zin": "Wrijf de buitenstrook SZR–C2 aan, ook om de rand.",
+  "gelezen": "Wrijf de strook langs de onderrand van wand SZ aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "d6",
+  "stap": "9. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "9a",
+  "zin": "Zet de lade voor vak 1.",
+  "gelezen": "Schuif de kleine bak (oranje) van voren in het vak onder het blad T.",
+  "verschil": null
+ },
+ {
+  "kaart": "d6",
+  "stap": "9. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "9b",
+  "zin": "Zet de lade voor vak 2.",
+  "gelezen": "Schuif het kleine bakje links in de open lade-ruimte onder T.",
+  "verschil": null
+ },
+ {
+  "kaart": "d6",
+  "stap": "9. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "9c",
+  "zin": "Zet de lade voor vak 3.",
+  "gelezen": "Zet de kleine bak (oranje) in het vak in de blauwe doos op de gestippelde plek.",
+  "verschil": null
+ },
+ {
+  "kaart": "d6",
+  "stap": "9. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "9d",
+  "zin": "Zet de lade voor vak 4.",
+  "gelezen": "Schuif de lade (oranje) in het vak rechts in de kast onder T.",
+  "verschil": null
+ },
+ {
+  "kaart": "d6",
+  "stap": "9. Lade passen",
+  "groep": "samenvoegen",
+  "beeld": "9e",
+  "zin": "Schuif ze helemaal in: de lade in vak 1, 2, 3 en 4.",
+  "gelezen": "Meet na of de vier lades in de kast passen. Onduidelijk: welke maat je moet nameten.",
+  "verschil": "D"
+ },
+ {
+  "kaart": "d7",
+  "stap": "12. Kappen over de doos schuiven",
+  "groep": "samenvoegen",
+  "beeld": "12a",
+  "zin": "Zet de kap voor vak 1.",
+  "gelezen": "Schuif het blok KU/KC naar rechts tegen het linkereinde van B, onder BP, zoals de stippellijn toont.",
+  "verschil": null
+ },
+ {
+  "kaart": "d7",
+  "stap": "12. Kappen over de doos schuiven",
+  "groep": "samenvoegen",
+  "beeld": "12b",
+  "zin": "Zet de kap voor vak 2.",
+  "gelezen": "Schuif de doos met KU, KC en KA (oranje) naar links over BP tot de oranje streeplijn.",
+  "verschil": null
+ },
+ {
+  "kaart": "d7",
+  "stap": "12. Kappen over de doos schuiven",
+  "groep": "samenvoegen",
+  "beeld": "12c",
+  "zin": "Schuif ze helemaal in: de kap in vak 1 en 2.",
+  "gelezen": "Controleer de gesloten doos (KU, MK, KC, KA); onduidelijk: alle delen hebben een oranje contour maar er is geen pijl of symbool.",
+  "verschil": "D"
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3a",
+  "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het blauwe wandvel 'wand' (onderbroken getekend, dus langer dan getoond), naast de achthoekige wand B.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3b",
+  "zin": "Leg het begin van de strook tegen de lange wand van de bak (vel P1).",
+  "gelezen": "Zet het begin van de blauwe wandstrook (oranje rand) tegen de hoek van wand B en leg hem om de achthoekige wand; de strook loopt verder door (afgebroken).",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3c",
+  "zin": "Vouw de strook om de hoek op wand 2, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Vouw het blauwe wandpapier (wand) om de hoek tegen de volgende wand B van de veelhoek.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3d",
+  "zin": "Vouw de strook om de hoek op wand 3, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Vouw het einde van de blauwe wandstrook om de staande hoek van B (loep 4:1; onduidelijk wat de loep precies toont).",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3e",
+  "zin": "Vouw de strook om de hoek op wand 4, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Vouw het volgende stuk van de blauwe wandstrook ('wand') om de hoek tegen de volgende wand B van de veelhoekige bak.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3f",
+  "zin": "Vouw de strook om de hoek op wand 5, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Vouw de bovenflap van de blauwe wandstrook over de bovenrand naar binnen tegen de achterste binnenwand (tussen de wanden B); de zigzaglijn links is onduidelijk.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3g",
+  "zin": "Vouw de strook om de hoek op wand 6, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Vouw de bovenrand van het wandvel naar binnen over de bovenkant van de achthoekige wand B en wrijf aan.",
+  "verschil": "A"
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3h",
+  "zin": "Vouw de strook om de hoek op wand 7, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Onduidelijk: vouw het eind van de wandstrook om de hoek van wand B (pijl); de loep 4:1 toont alleen een hoek zonder duidelijke maat of handeling.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3i",
+  "zin": "Vouw de overlap van 15 mm om de hoek en lijm hem vast (vel P1).",
+  "gelezen": "Vouw het wandpapier verder om de hoek; de oranje lijn op de wand (loep 2:1) toont een plek. Onduidelijk: of de oranje lijn een snijlijn, vouwlijn of aansluitrand is.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3j",
+  "zin": "Vouw de strook om de hoek op wand 8, de lange wand, en wrijf aan (vel P1).",
+  "gelezen": "Leg de blauwe wandstrook verder om de veelhoekige bak B heen (pijl bij het linkervlak).",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3k",
+  "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem (vel P1).",
+  "gelezen": "Vouw de onderste omslagflappen van de wandstrook ('wand') om de onderrand naar binnen tegen de bodem (oranje randen); de bovenste flappen blijven nog staan.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3l",
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P1).",
+  "gelezen": "Vouw alle bovenflappen van de blauwe wandstroken rondom over de bovenrand naar binnen tegen de binnenwanden B en wrijf ze aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3n",
+  "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+  "gelezen": "Smeer lijm op het achthoekige blauwe vel 'wand', naast de achthoekige wand B.",
+  "verschil": null
+ },
+ {
+  "kaart": "veelhoek",
+  "stap": "3. Bak buiten bekleden",
+  "groep": "bekleden:veelhoek-buiten",
+  "beeld": "3o",
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
+  "gelezen": "Onduidelijk: laat de achthoekige bak (oranje, wanden B) van boven in de rondom staande wandstroken zakken, of zet hem erop; wat beweegt en waarheen is niet duidelijk.",
+  "verschil": "B"
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6a",
+  "zin": "Zet de schotten in de bak.",
+  "gelezen": "Laat het tussenschot SK recht naar beneden zakken op bodem A, tussen de lange wanden B.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "6. Schotten in de bak plaatsen",
+  "groep": "samenvoegen",
+  "beeld": "6b",
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf schot SK aan in de bak tussen de wanden B en laat 10 minuten drogen.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8a",
+  "zin": "Lijm strook K1–K2 en leg hem over de spleet tussen K1 en K2.",
+  "gelezen": "Smeer lijm en leg de linnen strook (oranje) recht naar beneden over de voeg tussen K1 en K2; loep: 10 mm, voeg 3 mm, 10 mm.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8b",
+  "zin": "Wrijf strook K1–K2 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook tussen K1 en K2 aan langs de hele lengte.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8c",
+  "zin": "Lijm strook K2–K3 en leg hem over de spleet tussen K2 en K3.",
+  "gelezen": "Leg de gelijmde linnen strook over de voeg tussen K1 en K3: 10 mm op elk bord met een voeg van 3 mm (detail 4:1).",
+  "verschil": "F"
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "8. Kast: binnenscharnieren",
+  "groep": "scharnieren",
+  "beeld": "8d",
+  "zin": "Wrijf strook K2–K3 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen strook tussen K2 en K3 aan.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10a",
+  "zin": "Smeer lijm op de kast, op de plaats van de bak.",
+  "gelezen": "Smeer lijm op K1 (naast K3 en de rug); de bak met wanden B en C staat ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10b",
+  "zin": "Zet de bak op de kast, 3,3 mm van de voorrand en 2,2 mm van de achterrand.",
+  "gelezen": "Controleer dat het binnenpapier 3,3 mm van de hoek/rand ligt (loep 4:1; onduidelijk welke rand).",
+  "verschil": "E"
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10c",
+  "zin": "Druk de bak aan en laat drogen onder een gewicht.",
+  "gelezen": "Wrijf de binnenbekleding van de bak met wanden B en C (oranje) aan en laat 24 uur drogen; K3 ligt ernaast.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10d",
+  "zin": "Klap de kast half dicht: de rug rechtop.",
+  "gelezen": "Klap K3 omhoog tot hij rechtop tegen de bak (met C) staat.",
+  "verschil": null
+ },
+ {
+  "kaart": "scharnierdoos-li150",
+  "stap": "10. Bak op de kast",
+  "groep": "samenvoegen",
+  "beeld": "10e",
+  "zin": "Klap de kast dicht.",
+  "gelezen": "Klap K3 dicht over de doos (wand C).",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-3-lagen-bak1-sier2",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4a",
+  "zin": "Lijm strook WB2–WA1 en leg hem over de spleet tussen WB2 en WA1.",
+  "gelezen": "Plaats de hoekstrook (magenta in plaats van oranje getekend) op de lijm over de verticale hoek tussen WL en WK, 8,1 mm aan elke kant.",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren-3-lagen-bak1-sier2",
+  "stap": "4. Helften: scharnier van linnen",
+  "groep": "samenvoegen",
+  "beeld": "4b",
+  "zin": "Wrijf strook WB2–WA1 aan, ook in de spleet.",
+  "gelezen": "Wrijf de linnen hoekstrook aan op de hoek tussen WL en WK (contour in roze in plaats van oranje).",
+  "verschil": "G"
+ },
+ {
+  "kaart": "bakkentoren-3-lagen-bak1-sier2",
+  "stap": "16. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "16a",
+  "zin": "Lijm bak 2 in helft B.",
+  "gelezen": "Schuif bak C (rode contour) in het vak onder DD naast WL; lijm komt op WK.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-3-lagen-bak1-sier2",
+  "stap": "16. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "16b",
+  "zin": "Lijm bak 3 in helft A.",
+  "gelezen": "Smeer lijm (op WL onder DD) en schuif de bak met wanden B en C (roze contour in plaats van oranje) schuin naar achteren in het vak onder DD.",
+  "verschil": null
+ },
+ {
+  "kaart": "bakkentoren-3-lagen-bak1-sier2",
+  "stap": "16. Bakken verlijmen",
+  "groep": "samenvoegen",
+  "beeld": "16c",
+  "zin": "Druk alle bakken aan en laat drogen.",
+  "gelezen": "Druk de bakjes (A, B, C) in de vakken van de toren aan en laat 24 u drogen; onduidelijk: de contour is roze in plaats van oranje, die kleur staat niet in de legenda.",
+  "verschil": null
+ }
+]

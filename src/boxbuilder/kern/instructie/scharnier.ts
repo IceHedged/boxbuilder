@@ -31,6 +31,19 @@ function breedteLangs(b: Blok3D, r: Vec3): number {
  * SN2, SN3: de beelden van de scharnieren van een stap. `blokken` = het werkstuk in de stand van de stap (met de
  * stroken op hun plaats); de stroken van `scharnieren` worden in volgorde gelegd.
  */
+/**
+ * TS3 (W10, blinde lezer): een plaat heet in de zin zoals op de tekening, met zijn code (WL, niet het blok-id WB2).
+ * Alleen als het codepaar van elke strook met die plaat uniek is in de kaart; anders (twee deuren DZ–Z) het id.
+ */
+export function plaatCode(r: { linnenScharnieren?: readonly LinnenScharnier[] }, blokken: readonly Blok3D[], id: string): string {
+  const code = (x: string) => blokken.find((b) => b.id === x)?.code ?? x;
+  const stroken = (r.linnenScharnieren ?? []).filter((s) => s.platen.includes(id));
+  const paar = (p: readonly string[]) => p.map(code).join("–");
+  const alle = (r.linnenScharnieren ?? []).map((s) => paar(s.platen));
+  const uniek = stroken.every((s) => alle.filter((x) => x === paar(s.platen)).length === 1);
+  return uniek ? code(id) : id;
+}
+
 export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharnieren: string[], uit: Beelden): Beeld[] {
   const perId = new Map((c.r.linnenScharnieren ?? []).map((s) => [s.id, s]));
   const strookIds = new Set(scharnieren.flatMap((id) => perId.get(id)?.stroken.map((b) => b.id) ?? []));
@@ -56,11 +69,11 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
     for (const x of groep) gedaan.add(x.id);
     if (s.evenwijdig) {
-      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen);
+      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id));
       continue;
     }
     if (groep.length > 1) {
-      doorlopendeStrook(groep, blokken, strookIds, gelegd, uit, metLinnen);
+      doorlopendeStrook(groep, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id));
       continue;
     }
     const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
@@ -76,7 +89,8 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const nA = plaatNormaal(A, PA);
     const til = 12;
     const boven = verplaats([A, B], maal(nA, til));
-    const naam = `${s.platen[0]}–${s.platen[1]}`;
+    const [ca, cb] = [plaatCode(c.r, blokken, s.platen[0]), plaatCode(c.r, blokken, s.platen[1])];
+    const naam = `${ca}–${cb}`;
     const d = dwars(PA, PB);
     const j = spleetTussen(PA, PB, d);
     const maten: BeeldMaat[] = [];
@@ -105,7 +119,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     }
     const b = uit.voeg({
       soort: "lijmen",
-      zin: zin(over ? "beeld.strookOver" : "beeld.strookLijm", { code: naam, a: s.platen[0], b: s.platen[1], j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
+      zin: zin(over ? "beeld.strookOver" : "beeld.strookLijm", { code: naam, a: ca, b: cb, j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
       noemt: [s.platen[0], s.platen[1], "rol.strook"],
       delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))].map(metLinnen),
       symbolen: [{ soort: "lijm" }],
@@ -118,7 +132,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     gelegd.add(ida);
     gelegd.add(idb);
     const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
-    const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+    const cc = uit.voeg({ soort: "aandrukken", zin: over ? zin("beeld.strookAanOver", { code: naam, maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) }) : zin("beeld.strookAan", { code: naam }), noemt: [ca, "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map((x) => (dekking && (x.blok.id === ida || x.blok.id === idb) ? { ...x, dekking } : x)).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
     if (over) cc.maten = maten.filter((m) => m.naam === "overlap");
     // aanwrijven langs de strook (zijn lange richting), boven de spleet
     const langs = langsVan(A);
@@ -134,7 +148,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
  * BB12: een doorlopende strook over de platen van een keten (K1 · K2 · K3): b. lijm op de platen, de strook erboven
  * met de maten "10 · g · K2 · g · 10" · c. neergelegd en aangewreven, ook in beide spleten.
  */
-function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T): void {
+function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string): void {
   const ids = groep.flatMap((s) => s.stroken.map((b) => b.id));
   const helften = ids.map((x) => blokken.find((b) => b.id === x)).filter((b): b is Blok3D => !!b);
   const platenIds = [groep[0]!.platen[0], ...groep.map((s) => s.platen[1])];
@@ -148,8 +162,8 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
   const nA = plaatNormaal(A, PA);
   const til = 12;
   const boven = verplaats(helften, maal(nA, til));
-  const naam = platenIds.join("–");
-  const midden = platenIds.slice(1, -1).join(", ");
+  const naam = platenIds.map((id) => naamVan(id)).join("–");
+  const midden = platenIds.slice(1, -1).map((id) => naamVan(id)).join(", ");
   const d = dwars(PA, PB);
   // BT8a: één ketting aan het eind van de strook: strook op PA · spleet · middelste plaat · spleet · strook op PB
   const langs0 = langsVan(A);
@@ -172,7 +186,7 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
   const j = spleetTussen(platen[0]!, platen[1]!, d);
   const b = uit.voeg({
     soort: "lijmen",
-    zin: zin("beeld.strookDoor", { code: naam, midden, w: g(maten.filter((m) => m.naam === "plaat").reduce((s, m) => s + m.waarde, 0)), per: g(maten[0]!.waarde), a: PA.id, b: PB.id, j: g(j) }),
+    zin: zin("beeld.strookDoor", { code: naam, midden, w: g(maten.filter((m) => m.naam === "plaat").reduce((s, m) => s + m.waarde, 0)), per: g(maten[0]!.waarde), a: naamVan(PA.id), b: naamVan(PB.id), j: g(j) }),
     noemt: [...platenIds, "rol.strook"],
     delen: [...delenVan(rest, (x) => (platenIds.includes(x.id) ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],
@@ -184,7 +198,7 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(nA, -1)), vast: "begin" });
   for (const x of ids) gelegd.add(x);
   const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
-  const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.strookAanDoor", { code: naam }), noemt: [PA.id, "rol.strook"], delen: delenVan(nu, (x) => (ids.includes(x.id) ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.strookAanDoor", { code: naam }), noemt: [naamVan(PA.id), "rol.strook"], delen: delenVan(nu, (x) => (ids.includes(x.id) ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
   const langs = langsVan(A);
   const l4 = breedteLangs(A, langs) * 0.2;
   const m0 = plus(middenVan(helften), maal(nA, 2));
@@ -197,7 +211,7 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
  * binnenkant van de deksel (de deksel open); buiten: 10 mm op de buitenkant van de deksel, onder de dikte door, en
  * 10 mm op de onderkant van de bak (de deksel dicht). b. lijm, de strook erboven, maten 10 · 10 · c. aandrukken.
  */
-function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T): void {
+function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string): void {
   const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
   const A = blokken.find((b) => b.id === ida);
   const B = blokken.find((b) => b.id === idb);
@@ -216,7 +230,7 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const naarBuiten = dot(min(mA, middenVan([plaat])), nA) >= 0 ? nA : maal(nA, -1);
   const til = 12;
   const boven = verplaats([A, B], maal(naarBuiten, til));
-  const naam = `${s.platen[0]}–${s.platen[1]}`;
+  const naam = `${naamVan(s.platen[0])}–${naamVan(s.platen[1])}`;
   const S = 10;
   const maten: BeeldMaat[] = [];
   // (een helft die met een open deur is meegedraaid, krijgt geen maat: zijn omhulling is schuin)
@@ -240,7 +254,7 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const b = uit.voeg({
     soort: "lijmen",
     // de plaat waar de tweede helft op ligt (binnen: de wand van de bak; buiten: de bodem of de achterwand)
-    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: s.platen[0], b: opPlaat(B, rest, s.platen[0]) ?? s.platen[1], maat: S }),
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
     noemt: [s.platen[0], s.platen[1], "rol.strook"],
     delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],
@@ -253,7 +267,7 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   gelegd.add(ida);
   gelegd.add(idb);
   const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
-  const cc = uit.voeg({ soort: "aandrukken", zin: zin(s.zijde === "binnen" ? "beeld.strookAanBinnen" : "beeld.strookAanBuiten", { code: naam }), noemt: [s.platen[0], "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  const cc = uit.voeg({ soort: "aandrukken", zin: zin(s.zijde === "binnen" ? "beeld.strookAanBinnen" : "beeld.strookAanBuiten", { code: naam }), noemt: [naamVan(s.platen[0]), "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
   const langs = langsVan(A);
   const l4 = breedteLangs(A, langs) * 0.2;
   const m0 = plus(middenVan([A]), maal(naarBuiten, 2));

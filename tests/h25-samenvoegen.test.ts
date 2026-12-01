@@ -1,4 +1,5 @@
 // Plan 0.8, W5 (H25.5, HM1–HM9, 6.3): samenvoegen. Testgevallen 6.3 voor de bakkentoren (HM4a: per laag).
+import { plaatCode } from "../src/boxbuilder/kern/instructie/scharnier";
 import { describe, expect, it } from "vitest";
 import { botsingInBaan } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -67,5 +68,17 @@ describe("6.3, HM4: bak op de kast, daarna dichtklappen met een tussenbeeld op 9
     const plaats = stap.beelden.find((b) => b.soort === "plaatsen")!;
     // richting (0, −1, 0) van begin naar eind
     expect(plaats.beweging!.richting[1]).toBeCloseTo(-1, 6);
+  });
+});
+
+describe("TS3 (W10, blinde lezer): de strook heet naar de codes op de tekening", () => {
+  const blok = (id: string, code: string) => ({ id, code, groep: "helft", materiaal: "karton" as const, min: [0, 0, 0] as [number, number, number], max: [1, 1, 1] as [number, number, number] });
+  const blokken = [blok("WB2", "WL"), blok("WA1", "WK"), blok("DZL", "DZ"), blok("DZR", "DZ"), blok("Z1", "Z"), blok("Z2", "Z")];
+  it("uniek codepaar: de code; twee gelijke paren (twee deuren): het id", () => {
+    const r = { linnenScharnieren: [{ platen: ["WB2", "WA1"] }, { platen: ["DZL", "Z1"] }, { platen: ["DZR", "Z2"] }] as never };
+    expect(plaatCode(r, blokken, "WB2")).toBe("WL");
+    expect(plaatCode(r, blokken, "WA1")).toBe("WK");
+    expect(plaatCode(r, blokken, "DZL")).toBe("DZL");
+    expect(plaatCode(r, blokken, "Z2")).toBe("Z2");
   });
 });
