@@ -123,3 +123,33 @@ describe("KH2b (besluit gebruiker, STOP 2): een kast is een bak op zijn zij", ()
     expect(Math.max(...ys)).toBeLessThan(1);
   });
 });
+
+describe("H17.7, H3 (besluit gebruiker, STOP 2): het vel van een helft gaat om de hoek", () => {
+  const m = model("bakkentoren");
+  it("helft A buiten: op WL op het vel, dan om de hoek tegen WK, dan de omslagen op DD, dan naar binnen; papier op karton", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("helftA.buiten"))!;
+    const vel = s.beelden.filter((b) => b.zin.vel === "P1" || b.zin.waarden?.code === "P1").map((b) => b.zin.sleutel);
+    expect(vel.slice(0, 5)).toEqual(["beeld.velLijm", "beeld.opVelMet", "beeld.velOmHoek", "beeld.omslagOp", "beeld.omslagOpenRand"]);
+    expect(s.beelden.find((b) => b.zin.sleutel === "beeld.velOmHoek")!.zin.waarden?.plaat).toBe("WK");
+    expect(s.beelden.find((b) => b.zin.sleutel === "beeld.omslagOp")!.zin.waarden?.plaat).toBe("DD");
+    expect(bc3(m)).toEqual([]);
+  });
+  it("de driehoek ligt met zijn echte vorm op DD (niet op de verkeerde helft van zijn omhulling): de omslag gaat om de schuine rand", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("helftA.buiten"))!;
+    const laatst = s.beelden.filter((b) => b.zin.vel === "P2" || b.zin.waarden?.code === "P2").at(-1)!;
+    expect(laatst.zin.sleutel).toBe("beeld.vouwBinnen");
+  });
+});
+
+describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
+  const m = model("d2");
+  it("het vel van de rechterdeur ligt op de rechterdeur, met die deur in de beelden", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("deur.buiten"))!;
+    for (const code of ["P8", "P9"]) {
+      const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
+      expect(b.length).toBeGreaterThan(1);
+      expect(b.every((x) => x.delen.some((d) => /R\d?$/.test(d.blok.id)) && !x.delen.some((d) => /L\d?$/.test(d.blok.id)))).toBe(true);
+    }
+    expect(bc3(m)).toEqual([]);
+  });
+});

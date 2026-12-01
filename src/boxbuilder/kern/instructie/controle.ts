@@ -291,6 +291,7 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
   const uit: string[] = [];
   const { onderdelen, samenvoegingen } = onderdelenVan(ctx.r, ctx.vlakken);
   const verwacht = werkstukPerStap(ctx.stappen, onderdelen, samenvoegingen, ctx.staat);
+  const kartonIds = new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton").map((b) => b.id));
   for (const s of m.stappen) {
     const want = verwacht.get(s.nummer);
     if (!want) continue;
@@ -300,7 +301,12 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       for (const d of b.delen) if (d.rol === "actie") gedaan.add(d.blok.id);
       if (b.fout || b.soort === "snijden") continue;
       const heeft = new Set(b.delen.map((d) => d.blok.id));
-      const mist = [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id));
+      // HL8 (STOP 2): een beeld met een ander, volledig exemplaar van hetzelfde onderdeel (het vel van de rechterdeur op
+      // de rechterdeur) mist het eerste exemplaar niet
+      // (de kartonblokken van het exemplaar; het papier van een exemplaar staat ook in de lijst)
+      const karton = (ex: string[]) => ex.filter((id) => kartonIds.has(id));
+      const anders = new Set(onderdelen.filter((o) => o.exemplaren.length > 1 && o.exemplaren.slice(1).some((ex) => karton(ex).length && karton(ex).every((id) => heeft.has(id)))).flatMap((o) => o.exemplaren[0] ?? []));
+      const mist = [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
   }

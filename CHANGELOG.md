@@ -43,6 +43,12 @@ Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%2
   - BR4c: bij een vouw staat het paneel ook doorzichtig in zijn stand vóór de vouw.
   - SN6: D7 binnenlinnen: een strook binnen over de naad tussen MK en B1, met de klep open (was: de hele bak op een strookje linnen).
   - BC10: een bekleedbeeld zonder delen (schotten o1) toont het skelet.
+- **STOP 2, ronde 3 (feedback gebruiker: bakkentoren stap 5 en 6 "onmogelijk"):**
+  - BR4d (H17.7, H3): het vel van een helft is een strook om WL en WK, maar de uitslag was één rechthoek zonder vouw en het recept legde hem plat op WL; de helft van het vel stak in de lucht. Nu: een vouwlijn op de buitenhoek en een verstekinkeping onder en boven in de omslag (`knikken` in `PolyDeel`, `bekleding/schuin.ts`); handleiding: helft met WL op het vel → vel om de hoek tegen WK → omslagen op DD → omslagen om de open randen naar binnen. Ook de deuren van D2 (zijwand en halve voorwand). Nieuwe sleutels `beeld.velOmHoek`, `beeld.omslagOp`, `beeld.omslagOpenRand`.
+  - BR4e: de driehoek P2 lag op de verkeerde helft van zijn omhulling (de vorm telde niet) en zijn omslag hing 135° in de lucht; nu telt de echte vorm, elk zijvlak is een eigen doel, de stand van het basispaneel is die waarbij de rest van het vel het best past (`vouw()` in `bekleding/vouwreeks.ts`; niet bij de kap van D7, die buiten deze ronde valt).
+  - HL8a: van gelijke polygoondelen is elk tweede het spiegelbeeld (`gespiegeld` in `bekleding/uitslagen.ts`): bij D2 waren de driehoeken van dak en bodem gelijk, terwijl ze van buiten gezien elkaars spiegelbeeld zijn. Het vel van de rechterdeur (D2) en de rechterschaal (D4) staat nu op dat exemplaar; BC10 telt dat niet als "blokken weg".
+  - Zinnen noemen een plaat bij zijn code zoals op de tekening ("Zet de deur met DZ op het vel", "Leg vel P23 op DZ").
+  - Veranderd: snapshot `h19-bekleding-schuin` (helft A buiten: vouwlijn en inkepingen op de hoek), de papierpagina's van bakkentoren (P1, P4), D2 (P5, P8; P7, P10, P22, P26 gespiegeld) en D4 (de tweede halve dak en twee van de vier halve wanden gespiegeld). Nieuwe tests in `h19-bekleding-schuin` en `h25-bekleden`.
 - **STOP 2, kleine fouten uit de review van de contactbladen:**
   - tekst ≥ 2,8 mm ook in de legenda (drie regels per voorbeeld); "180°" uit het kleine omdraaisymbool; meer ruimte tussen de symbolen;
   - de kubus toont "V" ook als die zijde van achter is (gestippeld, bovenop);

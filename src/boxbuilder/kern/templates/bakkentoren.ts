@@ -181,7 +181,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const binnenH = H - (dak ? 2 * t : 0);
   const bekleding: Bekledingsvlak[] = [];
   for (const h of ["A", "B"] as const) {
-    const delen: PolyDeel[] = [rechthoekDeel("wanden", Sx + Sy - t, H, [om, 10, om, 10])];
+    // H17.7, H3 (STOP 2): een strook om de twee wanden, met een vouw en verstekinkepingen op de buitenhoek (gezien van
+    // de lijmkant eerst WL, dan WK; scharnierhoek voor is het spiegelbeeld, M9)
+    const delen: PolyDeel[] = [{ ...rechthoekDeel("wanden", Sx + Sy - t, H, [om, 10, om, 10]), knikken: [achter ? Sx : Sy - t] }];
     if (driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: schuineRand(driehoeken[h]), aantal: 2 });
     const ids = [`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])];
     bekleding.push(polyVlak(`helft${h}.buiten`, "buiten", delen, buiten(...ids), "helftBekleden"));

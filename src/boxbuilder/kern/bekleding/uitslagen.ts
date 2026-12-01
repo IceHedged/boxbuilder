@@ -8,7 +8,8 @@ import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
-import { polygoonUitslag } from "./schuin";
+import { polygoonUitslag, type PolyDeel } from "./schuin";
+import type { P2 } from "../polygoon";
 import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
@@ -273,7 +274,9 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // H19.4, BK4: elk deel met zijn omslag per rand; inkepingen op de bissectrice, bogen om de 10°
       const delen: PapierDeel[] = [];
       for (const p of v.extra?.polygonen ?? []) {
-        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
+        // H18.1 "2×, gespiegeld", H17.7 (STOP 2): van gelijke delen is elk tweede het spiegelbeeld (dak en bodem, links en
+        // rechts: van buiten gezien gespiegeld; sierpapier heeft één goede kant)
+        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, i % 2 === 1 ? gespiegeld(p) : p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
       }
       return { opties: enkel("stuk", delen), meldingen };
     }
@@ -313,4 +316,10 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
     const opties = r.opties.filter((o) => !o.verlaagd && o.delen.length > 0 && !gezien.has(o.methode) && gezien.add(o.methode));
     return { vlak: v, papier: l?.papier ?? null, opties, meldingen: r.meldingen };
   });
+}
+
+/** H18.1, H19.4: het spiegelbeeld van een polygoondeel (x gespiegeld; polygoonUitslag zet de draairichting terug). */
+function gespiegeld(p: PolyDeel): PolyDeel {
+  const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
+  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}) };
 }

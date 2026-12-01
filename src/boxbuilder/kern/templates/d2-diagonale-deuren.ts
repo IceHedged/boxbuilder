@@ -86,7 +86,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     ["L", S - j / 2, vlakken.L],
     ["R", Mx - S - j / 2, vlakken.R],
   ] as const) {
-    deurDelen.push(rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]));
+    // H17.7, H3 (STOP 2): het vel gaat om de buitenhoek van zijwand en voorwand: een vouw en verstekinkepingen op de
+    // hoek (gezien van de lijmkant: links eerst de voorwand, rechts eerst de zijwand)
+    deurDelen.push({ ...rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, [om, 10, om, 10]), knikken: [kant === "L" ? voor : Mz] });
     if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2 });
     binnenDelen.push(rechthoekDeel(`DZ${kant}`, Mz - t, Mh - 2 * t, [-2, -2, -2, -2]), rechthoekDeel(`DV${kant}`, voor - t, Mh - 2 * t, [-2, -2, -2, -2]));
     if (poly.length >= 3) binnenDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: poly.map(() => -2), aantal: 2 });
