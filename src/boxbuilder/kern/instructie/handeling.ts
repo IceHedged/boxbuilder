@@ -192,6 +192,10 @@ export interface Nodig {
   papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string }[];
   hulp: Tekst[];
   drogen?: Tekst;
+  /** W9 (X11, H17.5, H19.4, H13): korte regels onder "Let op": laaghoogte, deellijn, plaats van de sluitingen. */
+  notities?: Tekst[];
+  /** H12.7, W9: het vakdiagram met de netto vakmaten bij het plaatsen van de schotten (segment, data). */
+  vakdiagram?: { maten: unknown; netto: { lengte: number; breedte: number }; n: number };
 }
 
 export interface StapBeelden {

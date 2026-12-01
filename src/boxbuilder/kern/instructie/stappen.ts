@@ -15,7 +15,7 @@ import { pasCameraToe } from "./camera";
 import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
-import { Beelden, delenVan, zin, type Recept, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, zin, type Recept, type ReceptContext } from "./recept";
 import { samenvoegen } from "./samenvoegen";
 import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
 
@@ -147,6 +147,7 @@ function reserve(c: ReceptContext): Beeld[] {
 /** LY2: wat de lezer nodig heeft: kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
 function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const s = c.stap;
+  const r0 = c.r;
   const codes = s.soort === "karton" ? s.codes : s.bouw;
   const karton = c.r.karton
     .filter((d) => codes.includes(d.code) && d.aantal > 0)
@@ -161,7 +162,10 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   }
   if (s.scharnieren.length && s.soort !== "bekleed") {
     const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");
-    if (l) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: [], linnen: true });
+    // SN2, W9: de stroken met hun platen en hun maat (een doorlopende strook één keer, BB12)
+    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook));
+    const maten = [...new Set(stroken.map((x) => `${g(x.breedte)} × ${g(x.lengte)}`))];
+    if (l) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
   }
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));
@@ -169,7 +173,23 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
-  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}) };
+  // X11, H17.5, H19.4, H13 (W9): wat de oude stappagina als regel had, staat nu onder "Let op"
+  const r = c.r;
+  const a = r.afgeleid;
+  const notities: Tekst[] = [];
+
+  if (s.id === "samen.bakkenVerlijmen" && r.lagen) for (const l of r.lagen) notities.push(zin("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(l.y0) }));
+  if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { maten: `a ${g(a.a)} – b ${g(a.b)}`, hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }));
+  if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` }));
+  if (s.id === "helftA.skelet" && r.template === "bakkentoren") notities.push(zin("handleiding.diagonaal"));
+  if (s.soort === "sluiting" && r.sluiting) {
+    const sl = r.sluiting;
+    notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: sl.penAan, lus: sl.lusOp, vrij: g(sl.vrijeLengte) }));
+    notities.push(zin("tstap.sluiting.plaats", { posities: sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }));
+  }
+  const segment = s.segment && s.soort === "samenvoegen" ? r.segmenten[s.segment] : undefined;
+  const vak = segment ? { maten: segment.maten as unknown, netto: { lengte: segment.netto.lengte, breedte: segment.netto.breedte }, n: 0 } : undefined;
+  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}), ...(notities.length ? { notities } : {}), ...(vak ? { vakdiagram: vak } : {}) };
 }
 
 export { RECEPT };

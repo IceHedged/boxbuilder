@@ -130,7 +130,9 @@ export function afstandVan(actie: Blok3D[], rest: Blok3D[], richting: Vec3): num
 /** HM2: botst het actiedeel ergens als het van `d` (verschoven langs de richting) naar 0 gaat? */
 export function baanVrij(actie: Blok3D[], rest: Blok3D[], richting: Vec3, d: number): string | undefined {
   const a0 = actie.filter(vast);
-  const r = rest.filter(vast);
+  // HM2: een deel dat in de eindstand al overlapt (een eigen maat in de vrije modus, ES2), telt niet: dat is een fout
+  // van het ontwerp (BC3), geen fout van de baan
+  const r = rest.filter(vast).filter((b) => !a0.some((a) => overlapVolume(a, b) >= 0.01));
   const n = Math.max(2, Math.ceil(d));
   for (let i = 1; i <= n; i++) {
     const f = (d * i) / n;

@@ -2,6 +2,11 @@
 // locator), kolom "Nodig" links (alleen op de eerste pagina van een stap), rechts een raster van grote beelden met
 // onder elk beeld één zin (9 pt), voet met schaal en legenda-sleutel. Een stap met meer dan 6 beelden loopt door
 // op een vervolgpagina (LY5). Zonder DOM: geeft SVG-tekst.
+import { vakdiagramSvg } from "./vakdiagram";
+import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
+import { rondKarton } from "../kern/afronden";
+import type { VakMaten } from "../kern/bouwstenen/vakindeling";
+import type { Rechthoek } from "../kern/bouwstenen/karton";
 import { kiesRaster, maatOpPapier, RASTER, verdeling } from "../kern/instructie/camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
@@ -82,6 +87,12 @@ function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): strin
 
 /** LY2: de kolom "Nodig": kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
 function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
+  // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
+  const met = nodigMet(x, tk, true);
+  return met.y <= PAGINA.h - 16 ? met.uit : nodigMet(x, tk, false).uit;
+}
+
+function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean): { uit: string[]; y: number } {
   const n = x.stap.nodig;
   const uit: string[] = [];
   const X = BLAD.marge;
@@ -101,15 +112,17 @@ function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
       regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code)}  ${k.aantal}×  ${k.maat}`, 2.9);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = k.maat.split(" × ").map((v) => Number(v.replace(",", ".")) / 5) as [number, number];
-      if (l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
+      if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
         uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(Math.min(b, 14))}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15"/>`);
         y += Math.min(b, 14) + 1.5;
       }
     }
     // SH4: schaalbalk van 50 mm op 1:5
-    uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
-    uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.4, 'fill="#555"'));
-    y += 5;
+    if (tekeningen) {
+      uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
+      uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.4, 'fill="#555"'));
+      y += 5;
+    } else y += 1.5;
   }
   if (n.papier.length) {
     regel(tk.t("nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
@@ -124,6 +137,29 @@ function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
     for (const h of n.hulp) regel(zinTekst(tk, h), 2.9);
     y += 1.5;
   }
+  // W9 (X11): korte regels onder "Let op" (laaghoogte, deellijn, sluiting)
+  if (n.notities?.length) {
+    regel(tk.t("nodig.letOp"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const z of n.notities) regel(zinTekst(tk, z), 2.7);
+    y += 1.5;
+  }
+  // H12.7: het vakdiagram met de netto vakmaten (schotten plaatsen)
+  if (n.vakdiagram) {
+    const v = n.vakdiagram;
+    const n0 = vakRechthoeken(v.maten as VakMaten).length;
+    regel(tk.t("tstap.schottenPlaatsen.diagram", { n: String(n0) }), 2.9, 'font-weight="bold" fill="#555"');
+    const svg = vakdiagramSvg(v.maten as VakMaten, v.netto as Rechthoek, { breedte: BLAD.nodigB - 4, hoogte: 42 });
+    uit.push(`<g transform="translate(${X + 2} ${n3(y - 1)}) scale(1)">${svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`);
+    y += 44;
+    // de vakmaten als tekst (in de smalle kolom passen de getallen niet in het diagram), per maat het aantal
+    const tel = new Map<string, number>();
+    for (const r of vakRechthoeken(v.maten as VakMaten)) {
+      const k = `${tk.g(rondKarton(r.b, "in"))} × ${tk.g(rondKarton(r.h, "in"))}`;
+      tel.set(k, (tel.get(k) ?? 0) + 1);
+    }
+    for (const [k, aantal] of tel) regel(aantal > 1 ? `${k} (× ${aantal})` : k, 2.8);
+    y += 1;
+  }
   if (n.drogen) {
     uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
     y += 1;
@@ -134,7 +170,7 @@ function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
     }
     y = Math.max(y, oud + 7);
   }
-  return uit;
+  return { uit, y };
 }
 
 /** LY6: voet: naam, pagina, schaal, legenda-sleutel. */

@@ -16,8 +16,9 @@ describe("6.3 scharnierdoos: elk binnenscharnier een eigen tekening met codes en
     const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
     const p = h.paginas.find((x) => x.titel.endsWith("Kast: binnenscharnieren"))!;
     const t = tekst(p.svg);
-    expect(t).toMatch(/a\. Binnenscharnier K1–K2: linnen 23 × 141,5/);
-    expect(t).toMatch(/b\. Binnenscharnier K2–K3: linnen 23 × 141,5/);
+    // W9: de kolom "Nodig" noemt de stroken met hun platen en hun maat
+    const vlak = t.replace(/\n/g, " ");
+    expect(vlak).toMatch(/K1–K2, K2–K3 · 23 × 141,5/);
     for (const code of ["K1", "K2", "K3"]) expect(p.svg).toContain(`data-code="${code}"`);
   });
 });

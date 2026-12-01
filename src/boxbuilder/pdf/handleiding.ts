@@ -1,5 +1,6 @@
 // Handleiding samenstellen (bouwplan M7): titelpagina met stuklijst, bouwstappen 1–9 en de
 // aftekentekeningen, als SVG-pagina's (A4 liggend). Geen DOM; de PDF wordt gemaakt in pdf.ts.
+import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
 import type { Maten } from "../kern/maten";
@@ -321,61 +322,11 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
   const snij = snijoverzicht(stuklijst);
   inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) });
 
-  // HL4–HL8, plan 0.6: elke stap met een eigen tekening (los onderdeel of samenvoeging, in zijn kijkhoek)
-  const scharnieren = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
-  const ctx = context(r, handleidingVlakken(ontwerp, r));
-  const dichtBlokken = handleidingBlokken(r);
-  for (const stap of stappen) {
-    let vlak: VlakInfo | undefined;
-    let vlakZijden: VlakIndexen | undefined;
-    if (stap.vlak) {
-      const soort = ontwerp.papiersoorten?.find((p) => p.id === papierVan[stap.vlak!]);
-      const k = papier.flatMap((x) => x.keuzes).find((x) => x.laag === stap.vlak);
-      vlak = {
-        naam: laagNaam(tk, stap.vlak),
-        papier: soort?.naam ?? null,
-        kleur: soort?.kleur ?? null,
-        methode: k ? tk.t(`methode.${k.optie.methode}`) : null,
-        codes: (k?.optie.delen ?? []).map((d) => d.label ?? "").filter((x) => x),
-        ...(k?.optie.delen[0]?.uitslag ? { detail: k.optie.delen[0].uitslag } : {}),
-      };
-      const def = vlakken.find((v) => v.id === stap.vlak);
-      if (def) vlakZijden = vlakIndexen(def, dichtBlokken);
-    }
-    const blokken = stap.soort === "klaar" || stap.soort === "karton" ? [] : stapBlokken(r, stap, ctx);
-    // HL8: de verschillen per lade (Hk van O5 en D2)
-    const verschillen =
-      stap.herhaling && stap.id === "lade.skelet"
-        ? Object.keys(r.segmenten)
-            .filter((id) => /^lade\d+$/.test(id))
-            .map((id) => `${id.replace("lade", tk.t("drie-d.lade") + " ")}: ${tk.g(r.segmenten[id]!.netto.lengte)} × ${tk.g(r.segmenten[id]!.netto.breedte)}`)
-        : undefined;
-    const regels = stap.scharnieren.map((id) => scharnieren.get(id)).filter((s): s is LinnenScharnier => s !== undefined).map((s) => scharnierRegel(s, tk));
-    const titel = `${stap.nummer}. ${tekstVan(tk, stap.kop)}`;
-    const onderdeel = stap.nieuwOnderdeel && stap.onderdeel ? ctx.onderdelen.find((x) => x.id === stap.onderdeel) : undefined;
-    const inzetten = inzettenVan(ontwerp, r, stap, blokken, ctx, papier, tk);
-    inhoud.push({
-      titel,
-      maak: (voet) =>
-        stapPaginaH20(
-          {
-            stap,
-            r,
-            blokken,
-            ...(vlakZijden ? { vlakZijden } : {}),
-            stuklijst,
-            ...(vlak ? { vlak } : {}),
-            scharnieren: regels,
-            ...(verschillen?.length ? { verschillen } : {}),
-            ...(onderdeel ? { onderdeel: { naam: tk.t(onderdeel.naam ?? `onderdeel.${onderdeel.id}`), blokken: eigenBlokken(r, onderdeel, ctx.blokken) } } : {}),
-            ...(inzetten.length ? { inzetten } : {}),
-            ...(stap.soort === "klaar" ? { klaar: { dicht, open } } : {}),
-          },
-          tk,
-          voet,
-        ),
-    });
-  }
+  // W9 (plan 0.8, AR1, AR2, AR4): de legenda (LY7) en de stappagina's uit het beeldmodel (H25), na het voorblad en het
+  // snijoverzicht. N45: een harde fout van de recepten (geen vrije baan) stopt de export.
+  const nieuw = paginas08(ontwerp, r, taal);
+  if (nieuw.fouten.length) throw new Error(nieuw.fouten.join("\n"));
+  inhoud.push(...nieuw.inhoud);
 
   // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
   const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling);

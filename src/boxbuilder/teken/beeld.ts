@@ -205,7 +205,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
     if (!s.geest && opties.labels) {
       const g = perDeel.get(f.bron.deel);
-      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, 2.4, "#3a3a3a", true));
+      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, 2.4, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(s.code)}" `));
       const gl = grootste.get(f.bron.id);
       if (s.label && gl?.f === f) {
         const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));

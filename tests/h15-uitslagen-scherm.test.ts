@@ -87,5 +87,6 @@ describe("aftekentekening en print 1:1 voor alle papiersoorten", () => {
       const titels = maakTemplateHandleiding(o, r, "nl").paginas.map((p) => p.titel).join("\n");
       for (const naam of soorten) expect(titels, `${id} ${naam}`).toContain(naam);
     }
-  });
+    // W9: de handleiding maakt nu voor elk ontwerp het beeldmodel (± 1 s per ontwerp)
+  }, 60000);
 });

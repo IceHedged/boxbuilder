@@ -10,7 +10,7 @@ import { standVan } from "../kern/stand";
 import type { TemplateResultaat } from "../kern/templates";
 import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
 import { legendaPagina } from "../teken/legenda";
-import { stapbladen } from "../teken/stapblad";
+import { stapbladen, zinTekst } from "../teken/stapblad";
 import { verdeling } from "../kern/instructie/camera";
 import { teksten } from "./handleiding";
 
@@ -33,8 +33,11 @@ export interface Handleiding08 {
   fouten: string[];
 }
 
-/** H25: legenda + stappagina's. `stappen` = alleen deze stap-id's (proefbladen, STOP 1). */
-export function maakHandleiding08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): Handleiding08 {
+/**
+ * H25, W9 (AR1, AR2): de pagina's van de nieuwe handleiding (legenda + stappagina's), nog zonder voet en nummer; de
+ * PDF (pdf/handleiding.ts) zet ze na het voorblad en het snijoverzicht.
+ */
+export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): { model: Beeldmodel; fouten: string[]; inhoud: { titel: string; maak: (voet: string) => string }[] } {
   const tk = teksten(taal);
   const { model, fouten } = maakBeeldmodel(o, r);
   const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
@@ -47,9 +50,17 @@ export function maakHandleiding08(o: Ontwerp, r: TemplateResultaat, taal: Taal, 
     const loc = locator(o, r, s);
     const n = verdeling(s.beelden.length).length;
     for (let i = 0; i < n; i++) {
-      inhoud.push({ titel: `${s.nummer}. ${s.id}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}) }, tk, () => voet)[i]! });
+      // TS4: de titel (bladwijzer) uit de kop, geen intern id
+      inhoud.push({ titel: `${s.nummer}. ${zinTekst(tk, s.kop)}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}) }, tk, () => voet)[i]! });
     }
   }
+  return { model, fouten, inhoud };
+}
+
+/** H25: legenda + stappagina's. `stappen` = alleen deze stap-id's (proefbladen, STOP 1). */
+export function maakHandleiding08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): Handleiding08 {
+  const tk = teksten(taal);
+  const { model, fouten, inhoud } = paginas08(o, r, taal, opties);
   const totaal = inhoud.length;
   return {
     model,
