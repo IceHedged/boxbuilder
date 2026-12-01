@@ -1,8 +1,8 @@
 # Wijzigingen
 
-## 0.8.0 – in uitvoering (STOP 1, 30 november 2026)
+## 0.8.0 – 1 december 2026
 
-Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%20%C3%A9%C3%A9n%20handeling%20per%20beeld.md): elke tekening toont één handeling. Uitgevoerd: W0 t/m W9. Vanaf W9 is het beeldmodel de enige weg voor de stappagina's; de oude stappagina's (0.7.1) zijn weg.
+Volgens [plan 0.8](docs/Boxbuilder%20%E2%80%93%20plan%200.8%20handleidingen%2C%20%C3%A9%C3%A9n%20handeling%20per%20beeld.md): elke tekening toont één handeling. Uitgevoerd: W0 t/m W11 (STOP 1 en STOP 2 met het oordeel van de gebruiker; de controlelijst in docs/0.8/controle.md is voor alle kaarten groen). De atelierproef (W11: de scharnierdoos bouwen met alleen de PDF) doet de gebruiker met deze release; elke twijfel bij een beeld wordt een issue. Vanaf W9 is het beeldmodel de enige weg voor de stappagina's; de oude stappagina's (0.7.1) zijn weg.
 
 - **W0, regeldocument**: nieuw H25 "Beeldtaal van de handleiding"; besluiten N36–N47 in H10; AZ1–AZ3, AZ6 en VR1–VR6 vervallen. Verschillen en vragen: BB1–BB13 in H10.
 - **W1, beeldcontrole** (`kern/instructie/controle.ts`, BC1–BC15) op het beeldmodel, niet op pixels. Rode start op 0.7.1 via een tijdelijke omzetting (`tests/helpers/oud-beeldmodel.ts`): BC1 23 beelden van onder (gelijk aan de analyse), BC4 11 van 28 samenvoegingen zonder vrije baan, 21 vouwreeksen met een dubbele zin (`tests/fixtures/0.8/rood-071.json`).
