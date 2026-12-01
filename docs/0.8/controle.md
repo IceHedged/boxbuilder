@@ -28,7 +28,7 @@ Nagerekend door `tests/h25-controle-08.zwaar.test.ts` op het beeldmodel en de pa
 | [o2](pdf/o2.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o3a](pdf/o3a.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o3](pdf/o3.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [o4](pdf/o4.pdf) | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [o4](pdf/o4.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [o5](pdf/o5.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [chitsu-A](pdf/chitsu-A.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [chitsu-B](pdf/chitsu-B.pdf) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -173,7 +173,7 @@ Contactblad: [contact/o4.png](contact/o4.png)
 - [x] 1. Legenda-pagina na het voorblad: pagina 3, na voorblad en snijoverzicht (HL10)
 - [x] 2. Geen beeld van onder; elke draaiing heeft een beeld "Draai om": 0 van onder; 0 × "Draai om"
 - [x] 3. Elk beeld: één handeling, één zin, één actiedeel met contour: 77 beelden; BC11, BC12 = 0
-- [ ] 4. Lijm altijd als arcering, op de juiste kant: 9d: lijmsymbool zonder arcering
+- [x] 4. Lijm altijd als arcering, op de juiste kant: 25 beelden met arcering
 - [x] 5. Papier en linnen blijven in kleur na het bekleden; voorblad en Klaar in kleur: 3 kleuren; BC9, BC13 = 0
 - [x] 6. Linnen overal dezelfde kleur, met weefselpatroon: 1 kleur #9c8f7a
 - [x] 7. Geen deel verdwijnt; wat iets verbergt, is een geest: BC10 = 0; 14 beelden met een geest
