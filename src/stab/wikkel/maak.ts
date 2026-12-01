@@ -1,14 +1,14 @@
 // Plan 0.7.1: de instellingen van de wikkel + de uitgebreide instance van een maat → bron, SVG en PDF.
 // Gebruikt door het deel Wikkel in Export (voorbeeld) en door de export zelf (PDF).
 import { eigenBron, geenBron, type EigenAfbeelding } from "../../gedeeld/wikkel/afbeelding";
-import type { BinnenInhoud } from "../../gedeeld/wikkel/binnen";
+import type { BinnenGat, BinnenInhoud } from "../../gedeeld/wikkel/binnen";
 import type { AfbeeldingsBron, WikkelFormaat } from "../../gedeeld/wikkel/formaat";
 import { leegVak, type VakKeuze, type WikkelBestand } from "../../gedeeld/wikkel/instellingen";
 import { maakWikkelPdf, type PdfVak, type WikkelLetterLader } from "../../gedeeld/wikkel/pdf";
 import { zoekFormaten } from "../../gedeeld/wikkel/register";
 import { maakVelSvg, type VakInhoud } from "../../gedeeld/wikkel/svg";
 import { aantalVakken } from "../../gedeeld/wikkel/vel";
-import type { Instance } from "../kern/patroon";
+import { holesOf, type Instance } from "../kern/patroon";
 import { korteVorm, write, type Taal } from "../kern/reeks";
 import { boekVan } from "./boek";
 import { patroonBron } from "./bron-patroon";
@@ -77,17 +77,23 @@ export interface BinnenOpties {
   taal: Taal;
   /** i18n-tekst van de titel in de taal van Export ("Naaivolgorde" / "Sewing order"). */
   titel: string;
+  /** GS7: "kop" en "staart" in de taal van Export (i18n: `wikkel.binnenKop`, `wikkel.binnenStaart`). */
+  kop: string;
+  staart: string;
   verborgenKnoop: boolean;
 }
 
 export function binnenInhoud(f: WikkelFormaat, geladen: Instance, i: WikkelBestand, o: BinnenOpties, zoek?: ZoekPatroon): Omit<BinnenInhoud, "voorkantRechts"> {
-  const reeks = (inst: Instance) => korteVorm(write(o.verborgenKnoop && !inst.hidden_knot ? { ...inst, hidden_knot: true } : inst), o.taal);
+  const stappen = (inst: Instance) => korteVorm(write(o.verborgenKnoop && !inst.hidden_knot ? { ...inst, hidden_knot: true } : inst), o.taal);
+  // GS9: de gaten en hun nummers van het ponssjabloon (holesOf van het uitgebreide patroon); geen eigen berekening in gedeeld/wikkel
+  const gaten = (inst: Instance): BinnenGat[] => [...holesOf(inst)].map(([nummer, [x, d]]) => ({ nummer, x, d }));
+  const vak = (inst: Instance) => ({ stappen: stappen(inst), gaten: gaten(inst), rug: inst.spine });
   const vakken = Array.from({ length: aantalVakken(f) }, (_, n) => {
     const k = i.vakken[n];
     const gevonden = i.gemengd && zoek && k?.patroon ? zoek(k.patroon) : null;
-    return reeks(gevonden ?? geladen);
+    return vak(gevonden ?? geladen);
   });
-  return { titel: o.titel, vakken };
+  return { titel: o.titel, kop: o.kop, staart: o.staart, vakken };
 }
 
 /** WE9, WP1, WV1, WV2: de PDF. */

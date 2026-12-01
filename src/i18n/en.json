@@ -1805,5 +1805,7 @@
   "beeld.velGlad": "Smooth sheet {code} onto the boards.",
   "beeld.velSpleet": "Press the paper into each gap with the bone folder.",
   "rol.gleuf": "the gap",
-  "rolkort.gleuf": "gap"
+  "rolkort.gleuf": "gap",
+  "wikkel.binnenKop": "head",
+  "wikkel.binnenStaart": "tail"
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { wikkel99 } from "../../../src/gedeeld/wikkel/formaten/wikkel-99";
 import { BINNEN, binnenIndeling, binnenPlaats, controleBinnen, maakBinnenSvg } from "../../../src/gedeeld/wikkel/binnen";
 import { breedteMm } from "../../../src/gedeeld/wikkel/tekst";
-import { expand, leesPatroon, type Patroon } from "../../../src/stab/kern/patroon";
+import { expand, holesOf, leesPatroon, type Patroon } from "../../../src/stab/kern/patroon";
 import { korteVorm, write } from "../../../src/stab/kern/reeks";
 
 const f = wikkel99;
@@ -15,13 +15,29 @@ const laad = (n: string) => {
   return expand(r.patroon as Patroon, 99);
 };
 const stappen = (n: string, lang: "nl" | "en" = "nl") => korteVorm(write(laad(n)), lang);
-const lang = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1} ${i % 2 ? "uit" : "in"} bij ${(i % 40) + 1}`);
+/** B2: een vak voor maakBinnenSvg en controleBinnen: de stappen, zonder gaten (het schema komt in B3). */
+const vak = (stappen: string[]) => ({ stappen, gaten: [], rug: 99 });
+/** Zonder gaten: alleen de stappen (de tekstregels van WD5, geen gatenschema). */
+const indeling = (fm: typeof f, rechts: boolean, titel: string, items: string[]) => binnenIndeling(fm, rechts, titel, vak(items));
+const lang = (n: number) => Array.from({ length: n }, (_, i) => `${i % 2 ? "uit" : "in"} ${(i % 40) + 1}`);
 
-describe("WD5: korte vorm uit de kern (reeks.ts)", () => {
-  it("yotsume-99 in het Nederlands: nummer, korte zin, omslagen tussen haakjes", () => {
-    expect(stappen("yotsume-99")).toEqual(["1 in bij 1 (rug, kop)", "2 uit bij 2", "3 in bij 3", "4 uit bij 4 (rug, staart)", "5 in bij 3 (rug)", "6 uit bij 2 (rug)"]);
+describe("KV1, KV3, BT-1: korte vorm uit de kern (reeks.ts)", () => {
+  it("yotsume-99 in het Nederlands: in/uit, gat, omslagen tussen haakjes, geen stapnummer", () => {
+    expect(stappen("yotsume-99")).toEqual(["in 1 (rug, kop)", "uit 2", "in 3", "uit 4 (rug, staart)", "in 3 (rug)", "uit 2 (rug)"]);
   });
-  it("Engels", () => expect(stappen("yotsume-99", "en")[0]).toBe("1 in at 1 (spine, head)"));
+  it("Engels", () => expect(stappen("yotsume-99", "en")[0]).toBe("in 1 (spine, head)"));
+  it("Engels gebruikt 'out'", () => expect(stappen("yotsume-99", "en")[1]).toBe("out 2"));
+  it("kikko-99: 22 items, geen item begint met een cijfer, geen ' bij ' of ' at '", () => {
+    for (const taal of ["nl", "en"] as const) {
+      const s = stappen("kikko-99", taal);
+      expect(s).toHaveLength(22);
+      for (const it of s) {
+        expect(it).not.toMatch(/^\d/);
+        expect(it).not.toContain(" bij ");
+        expect(it).not.toContain(" at ");
+      }
+    }
+  });
   it("één item per stap van de reeks", () => {
     for (const n of ["yotsume-99", "asanoha-99", "kikko-99", "koki-99"]) expect(stappen(n)).toHaveLength(write(laad(n)).length);
   });
@@ -33,14 +49,14 @@ describe("WD3: plaats op de binnenkant", () => {
     expect(binnenPlaats(f, 1, 2)).toEqual([0, 2]);
   });
   it("WT-19: voorkant rechts → de tekst begint in het linkerpaneel; uit → het rechterpaneel", () => {
-    const r = binnenIndeling(f, true, "Naaivolgorde", lang(6));
-    const l = binnenIndeling(f, false, "Naaivolgorde", lang(6));
+    const r = indeling(f, true, "Naaivolgorde", lang(6));
+    const l = indeling(f, false, "Naaivolgorde", lang(6));
     expect(r.titel.x).toBeLessThan(50.5);
     expect(l.titel.x).toBeGreaterThan(54.5);
   });
   it("WT-19: gespiegeld om de lange as van het vel valt elk tekstvak binnen zijn wikkel en zijn paneel", () => {
     for (const rechts of [true, false]) {
-      const b = binnenIndeling(f, rechts, "Naaivolgorde", lang(120));
+      const b = indeling(f, rechts, "Naaivolgorde", lang(120));
       const voorX = rechts ? 54.5 : 0; // het voorpaneel buiten, in de wikkel
       // een regel op de binnenpagina, gespiegeld naar de buitenpagina: in de wikkel (c, r) = spiegel van (c', r)
       for (const [kol, rij] of [[0, 0], [1, 1], [0, 2]] as const) {
@@ -66,26 +82,27 @@ describe("WD3: plaats op de binnenkant", () => {
 describe("WT-20: inhoud", () => {
   it("yotsume-99: titel, daarna alle stappen van de kern in volgorde, en niets anders", () => {
     const items = stappen("yotsume-99");
-    const b = binnenIndeling(f, true, "Naaivolgorde", items);
+    const b = indeling(f, true, "Naaivolgorde", items);
     expect(b.titel.tekst).toBe("Naaivolgorde");
-    expect(b.regels.map((r) => r.tekst).join(" ").split(" · ")).toEqual(items);
+    expect(b.regels.map((r) => r.tekst)).toEqual(items);
     expect(b.stappen).toBe(write(laad("yotsume-99")).length);
   });
   it("Engelse Export → 'Sewing order' staat als titel in het SVG", () => {
-    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "Sewing order", vakken: Array(6).fill(stappen("yotsume-99", "en")) });
+    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "Sewing order", kop: "head", staart: "tail", vakken: Array(6).fill(vak(stappen("yotsume-99", "en"))) });
     expect(svg.match(/>Sewing order</g)).toHaveLength(6);
     expect(svg).not.toContain("Naaivolgorde");
   });
-  it("een stapnummer blijft op één regel met zijn zin (geen regel breekt binnen een stap)", () => {
+  it("elke stap staat heel in een eigen vak (SR8: geen stap breekt af)", () => {
     const items = stappen("kikko-99");
-    const b = binnenIndeling(f, true, "Naaivolgorde", items);
-    for (const rg of b.regels) expect(rg.tekst.replace(/ ·$/, "").split(" · ").every((s) => items.includes(s))).toBe(true);
+    const b = indeling(f, true, "Naaivolgorde", items);
+    expect(b.regels).toHaveLength(items.length);
+    for (const rg of b.regels) expect(items.includes(rg.tekst)).toBe(true);
   });
   it("geen snijlijnen en geen tekening op de binnenpagina (WD9)", () => {
-    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "N", vakken: Array(6).fill(lang(5)) });
+    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "N", kop: "kop", staart: "staart", vakken: Array(6).fill(vak(lang(5))) });
     expect(svg).not.toContain("data-snij");
     expect(svg).not.toContain("<circle");
-    expect(svg).not.toContain("<line");
+    expect(svg.match(/<line (?!data-raster)/g)).toBeNull(); // alleen de dunne rasterlijnen (BK2), geen andere lijnen
   });
 });
 
@@ -93,7 +110,7 @@ describe("WT-21: tekstvak", () => {
   it("niet op de rug, niet binnen 2,5 mm van een vouw of snijlijn, niet binnen 3 mm van de papierrand", () => {
     for (const rechts of [true, false])
       for (const n of [6, 60, 200]) {
-        const b = binnenIndeling(f, rechts, "Naaivolgorde", lang(n));
+        const b = indeling(f, rechts, "Naaivolgorde", lang(n));
         const alles = [b.titel, ...b.regels];
         for (const [kol, rij] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]] as const) {
           const ox = kol * 105;
@@ -118,28 +135,28 @@ describe("WT-21: tekstvak", () => {
       }
   });
   it("de breedte van elke regel komt uit de maten van het lettertype", () => {
-    const b = binnenIndeling(f, true, "N", lang(40));
+    const b = indeling(f, true, "N", lang(40));
     for (const rg of b.regels) bijna(rg.breedte, breedteMm(rg.tekst, "regulier", b.pt), 1e-6);
   });
 });
 
 describe("WT-22: passend maken", () => {
-  it("yotsume-99 → 6,5 pt", () => expect(binnenIndeling(f, true, "Naaivolgorde", stappen("yotsume-99")).pt).toBe(6.5));
+  it("yotsume-99 → 6,5 pt", () => expect(indeling(f, true, "Naaivolgorde", stappen("yotsume-99")).pt).toBe(6.5));
   it("veel stappen → kleiner, in stappen van 0,25, niet onder 5 pt", () => {
-    const gevonden = [20, 40, 80, 120, 160, 200, 260, 320].map((n) => binnenIndeling(f, true, "N", lang(n)));
+    const gevonden = [20, 80, 160, 260, 400, 600, 800, 1000, 1200, 1600].map((n) => indeling(f, true, "N", lang(n)));
     const klein = gevonden.find((b) => b.pt < 6.5 && b.past);
     expect(klein).toBeTruthy();
     expect((6.5 - klein!.pt) / 0.25).toBeCloseTo(Math.round((6.5 - klein!.pt) / 0.25), 9);
     expect(klein!.pt).toBeGreaterThanOrEqual(BINNEN.minPt);
   });
   it("past niet op 5 pt → past = false, de melding komt uit de controle", () => {
-    const b = binnenIndeling(f, true, "N", lang(3000));
+    const b = indeling(f, true, "N", lang(3000));
     expect(b.past).toBe(false);
     expect(b.pt).toBe(5);
-    const c = controleBinnen(f, true, "N", [stappen("yotsume-99"), lang(3000)]);
+    const c = controleBinnen(f, true, "N", [vak(stappen("yotsume-99")), vak(lang(3000))]);
     expect(c.past).toBe(false);
     expect(c.slecht).toEqual([{ vak: 2, stappen: 3000 }]);
-    expect(controleBinnen(f, true, "N", [stappen("yotsume-99")]).past).toBe(true);
+    expect(controleBinnen(f, true, "N", [vak(stappen("yotsume-99"))]).past).toBe(true);
   });
 });
 
@@ -147,15 +164,15 @@ describe("WT-23: gemengd vel, naaivolgorde per vak", () => {
   it("elk vak de reeks van zijn eigen patroon, op de gespiegelde plaats", () => {
     const namen = ["yotsume-99", "asanoha-99", "kikko-99", "koki-99", "yotsume-99", "kikko-99"];
     const vakken = namen.map((n) => stappen(n));
-    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "Naaivolgorde", vakken });
+    const svg = maakBinnenSvg(f, { voorkantRechts: true, titel: "Naaivolgorde", kop: "kop", staart: "staart", vakken: vakken.map(vak) });
     const delen = svg.split('data-binnen="" data-vak="').slice(1);
     expect(delen).toHaveLength(6);
     delen.forEach((d, n) => {
       const nr = Number(d.split('"')[0]);
       expect(nr).toBe(n);
       const kol = n % 2;
-      const tekst = [...d.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).slice(1).join(" ");
-      expect(tekst.replaceAll("&amp;", "&").split(" · ")).toEqual(vakken[n]);
+      const tekst = [...d.matchAll(/<text data-stap=""[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
+      expect(tekst).toEqual(vakken[n]);
     });
     // de groep van vak n staat op kolom 1 − (n mod 2)
     namen.forEach((_, n) => expect(svg).toContain(`translate(${(1 - (n % 2)) * 105} ${Math.floor(n / 2) * 99})" data-binnen="" data-vak="${n}"`));
@@ -170,21 +187,44 @@ describe("WD4, WD8: de inhoud komt uit de kern, per vak van zijn eigen patroon",
   const std = standaardInstellingen(boekVan("Geladen", 99), "wikkel-99", "M");
   const zoek = (n: string) => (["yotsume-99", "kikko-99"].includes(n) ? laad(n) : null);
   it("niet gemengd: alle vakken de reeks van het geladen patroon, in de taal van Export", () => {
-    const b = binnenInhoud(f, laad("kikko-99"), { ...std, dubbelzijdig: true }, { taal: "en", titel: "Sewing order", verborgenKnoop: false });
+    const b = binnenInhoud(f, laad("kikko-99"), { ...std, dubbelzijdig: true }, { taal: "en", titel: "Sewing order", kop: "head", staart: "tail", verborgenKnoop: false });
     expect(b.titel).toBe("Sewing order");
-    for (const v of b.vakken) expect(v).toEqual(korteVorm(write(laad("kikko-99")), "en"));
+    for (const v of b.vakken) expect(v.stappen).toEqual(korteVorm(write(laad("kikko-99")), "en"));
   });
   it("gemengd: elk vak de reeks van zijn patroon; een vak zonder keuze of met een verdwenen patroon het geladen patroon", () => {
     const i = { ...std, gemengd: true, dubbelzijdig: true, vakken: [{ ...leegVak(), patroon: "yotsume-99" }, { ...leegVak(), patroon: "weg" }, leegVak()] };
-    const b = binnenInhoud(f, laad("kikko-99"), i, { taal: "nl", titel: "Naaivolgorde", verborgenKnoop: false }, zoek);
-    expect(b.vakken[0]).toEqual(stappen("yotsume-99"));
-    expect(b.vakken[1]).toEqual(stappen("kikko-99"));
-    expect(b.vakken[2]).toEqual(stappen("kikko-99"));
+    const b = binnenInhoud(f, laad("kikko-99"), i, { taal: "nl", titel: "Naaivolgorde", kop: "kop", staart: "staart", verborgenKnoop: false }, zoek);
+    expect(b.vakken[0]!.stappen).toEqual(stappen("yotsume-99"));
+    expect(b.vakken[1]!.stappen).toEqual(stappen("kikko-99"));
+    expect(b.vakken[2]!.stappen).toEqual(stappen("kikko-99"));
     expect(b.vakken).toHaveLength(6);
   });
   it("verborgen knoop volgens Export: één stap erbij, 'binnen' in de korte vorm", () => {
-    const met = binnenInhoud(f, laad("yotsume-99"), std, { taal: "nl", titel: "N", verborgenKnoop: true }).vakken[0]!;
+    const met = binnenInhoud(f, laad("yotsume-99"), std, { taal: "nl", titel: "N", kop: "kop", staart: "staart", verborgenKnoop: true }).vakken[0]!.stappen;
     expect(met).toHaveLength(stappen("yotsume-99").length + 1);
     expect(met[0]).toContain("binnen");
+  });
+});
+
+describe("GS9, B2: gaten en rug komen uit de kern via maak.ts", () => {
+  const std = standaardInstellingen(boekVan("Geladen", 99), "wikkel-99", "M");
+  const opt = { taal: "nl" as const, titel: "Naaivolgorde", kop: "kop", staart: "staart", verborgenKnoop: false };
+  it("elk vak: gaten { nummer, x, d } van holesOf en de rugmaat van het uitgebreide patroon", () => {
+    const inst = laad("kikko-99");
+    const b = binnenInhoud(f, inst, std, opt);
+    const H = [...holesOf(inst)].map(([nummer, [x, d]]) => ({ nummer, x, d }));
+    expect(H).toHaveLength(12);
+    for (const v of b.vakken) {
+      expect(v.gaten).toEqual(H);
+      expect(v.rug).toBe(inst.spine);
+    }
+  });
+  it("gemengd (GS10): elk vak de gaten van zijn eigen patroon", () => {
+    const zoek = (n: string) => (["yotsume-99", "asanoha-99"].includes(n) ? laad(n) : null);
+    const i = { ...std, gemengd: true, vakken: [{ ...leegVak(), patroon: "yotsume-99" }, { ...leegVak(), patroon: "asanoha-99" }] };
+    const b = binnenInhoud(f, laad("kikko-99"), i, opt, zoek);
+    expect(b.vakken[0]!.gaten).toEqual([...holesOf(laad("yotsume-99"))].map(([nummer, [x, d]]) => ({ nummer, x, d })));
+    expect(b.vakken[1]!.gaten).toHaveLength(7);
+    expect(b.vakken[2]!.gaten).toHaveLength(12);
   });
 });

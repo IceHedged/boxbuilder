@@ -1805,5 +1805,7 @@
   "beeld.velGlad": "Strijk vel {code} glad op de platen.",
   "beeld.velSpleet": "Druk het papier met het vouwbeen in elke spleet.",
   "rol.gleuf": "de spleet",
-  "rolkort.gleuf": "spleet"
+  "rolkort.gleuf": "spleet",
+  "wikkel.binnenKop": "kop",
+  "wikkel.binnenStaart": "staart"
 }
