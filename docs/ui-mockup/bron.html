@@ -1,0 +1,535 @@
+<title>StabApp Studio mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Plan UI-vernieuwing, hoofdstuk 5 (K3). Indeling: een vast venster van 1440 × 900 (of 1280 × 720), geschaald in een rustige pagina.
+   KL5: alle kleuren als tokens; alleen papier, inkt en vermiljoen, de rest zijn mengsels (color-mix in oklab). */
+@font-face { font-family: "Libron"; src: url(data:font/ttf;base64,/*FONT_R*/) format("truetype"); font-weight: 400; }
+@font-face { font-family: "Libron"; src: url(data:font/ttf;base64,/*FONT_B*/) format("truetype"); font-weight: 700; }
+:root {
+  color-scheme: light;
+  --papier: #faf5ea;
+  --inkt: #2a2620;
+  --vermiljoen: #e34234;
+  --inkt-70: color-mix(in oklab, var(--inkt) 70%, var(--papier));
+  --inkt-55: color-mix(in oklab, var(--inkt) 55%, var(--papier));
+  --inkt-30: color-mix(in oklab, var(--inkt) 30%, var(--papier));
+  --rand: color-mix(in oklab, var(--inkt) 15%, var(--papier));
+  --raster: color-mix(in oklab, var(--inkt) 12%, var(--papier));
+  --hover: color-mix(in oklab, var(--inkt) 8%, var(--papier));
+  --balk: color-mix(in oklab, var(--inkt) 4%, var(--papier));
+  --werkvlak: color-mix(in oklab, var(--inkt) 6%, var(--papier));
+  --verm-zacht: color-mix(in oklab, var(--vermiljoen) 12%, var(--papier));
+  --letter: "Libron", "DejaVu Sans", system-ui, sans-serif;
+}
+/* Eén look (papier en inkt, KL5: donker valt buiten deze mockup); alle kleuren expliciet. */
+html, body { background: var(--werkvlak); color: var(--inkt); }
+body { font: 13px/1.35 var(--letter); padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--vermiljoen); outline-offset: 1px; }
+
+/* ------------------------------------------------ pagina rond de mockups */
+.kop { max-width: 1440px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.kop h1 { font-size: 20px; margin: 0; font-weight: 700; text-wrap: balance; }
+.kop p { margin: 0; color: var(--inkt-70); max-width: 70ch; }
+.kiezer { max-width: 1440px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.kiezer button { border: 1px solid var(--rand); background: var(--papier); border-radius: 3px; padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; }
+.kiezer button b { font-variant-numeric: tabular-nums; }
+.kiezer button span { color: var(--inkt-70); }
+.kiezer button[aria-pressed="true"] { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
+.kiezer button[aria-pressed="true"] span { color: var(--papier); }
+.podium { max-width: 1440px; margin: 0 auto; }
+.schaal { position: relative; overflow: hidden; border: 1px solid var(--rand); box-shadow: 0 6px 28px color-mix(in oklab, var(--inkt) 14%, transparent); }
+.schaal > .app { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.onder { max-width: 1440px; margin: 12px auto 0; color: var(--inkt-70); display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.blad { max-width: 1440px; margin: 0 auto; background: var(--papier); border: 1px solid var(--rand); padding: 24px; }
+.blad h2 { font-size: 16px; margin: 0 0 12px; }
+.blad h3 { font-size: 13px; margin: 18px 0 8px; }
+
+/* ------------------------------------------------ het venster van Bound */
+.app { background: var(--papier); color: var(--inkt); font: 13px/1.3 var(--letter); display: grid; grid-template-rows: 30px 36px 1fr 24px; overflow: hidden; user-select: none; }
+.ic { width: 20px; height: 20px; flex: none; display: block; }
+.ic.k { width: 16px; height: 16px; }
+.ic.m { width: 12px; height: 12px; }
+.knop { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 3px; background: transparent; padding: 0; cursor: default; position: relative; }
+.knop:hover { background: var(--hover); }
+.knop.aan, .knop[aria-pressed="true"] { background: var(--inkt); color: var(--papier); }
+.knop:disabled { color: var(--inkt-30); background: transparent; }
+.streep { width: 1px; height: 18px; background: var(--rand); flex: none; margin: 0 5px; }
+
+/* rij 1: menubalk */
+.menubalk { display: flex; align-items: stretch; background: var(--balk); border-bottom: 1px solid var(--rand); min-width: 0; }
+.terug { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; border: 0; background: transparent; font-weight: 700; }
+.terug:hover, .menu > button:hover, .menu > button[aria-expanded="true"] { background: var(--hover); }
+.menus { display: flex; }
+.menu { position: relative; display: flex; }
+.menu > button { border: 0; background: transparent; padding: 0 9px; }
+.menu > button u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.titel { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 14px; }
+.titel b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nietbewaard { width: 7px; height: 7px; border-radius: 50%; background: var(--vermiljoen); flex: none; }
+.label { font-size: 11px; border: 1px solid var(--inkt-55); padding: 0 5px; border-radius: 2px; color: var(--inkt); }
+.schermen { display: flex; align-items: stretch; }
+.schermen button { display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0 10px; position: relative; }
+.schermen button:hover { background: var(--hover); }
+.schermen button[aria-selected="true"] { font-weight: 700; }
+.schermen button[aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; background: var(--vermiljoen); }
+.schakelaars { display: flex; align-items: center; gap: 2px; padding: 0 6px 0 4px; }
+.schakelaars .knop { width: 24px; height: 24px; }
+.schakelaars .ic { width: 16px; height: 16px; }
+
+/* dropdown (4.1) */
+.dropdown { position: absolute; top: 100%; left: 0; z-index: 40; min-width: 250px; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px color-mix(in oklab, var(--inkt) 16%, transparent); padding: 4px 0; }
+.regel { display: grid; grid-template-columns: 20px 1fr auto 12px; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 8px; white-space: nowrap; }
+.regel:hover { background: var(--hover); }
+.regel .toets { color: var(--inkt-55); font-size: 12px; font-variant-numeric: tabular-nums; }
+.regel.grijs { color: var(--inkt-30); }
+.regel.grijs .toets { color: var(--inkt-30); }
+.regel.alleen-lezen:hover { background: transparent; }
+.dropdown hr { border: 0; border-top: 1px solid var(--rand); margin: 4px 0; }
+.sub { position: absolute; left: 100%; top: -5px; }
+.info { padding: 6px 12px 8px 36px; display: grid; grid-template-columns: auto auto auto auto; gap: 2px 10px; font-size: 12px; }
+.info dt { color: var(--inkt-70); }
+.info dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* rij 2: werkbalk */
+.werkbalk { display: flex; align-items: center; padding: 0 6px; gap: 2px; border-bottom: 1px solid var(--rand); background: var(--balk); min-width: 0; white-space: nowrap; }
+.opties { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; padding-left: 4px; }
+.opties .knop { width: 24px; height: 24px; }
+.opties .ic { width: 16px; height: 16px; }
+.wissel { display: flex; align-items: center; gap: 1px; border-radius: 3px; padding: 0 2px; height: 28px; }
+.wissel:hover { background: var(--hover); }
+.groep { display: flex; gap: 1px; border: 1px solid var(--rand); border-radius: 3px; padding: 1px; }
+.meer { flex: none; }
+.primair { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 9px; border: 0; border-radius: 3px; background: var(--inkt); color: var(--papier); font-weight: 700; flex: none; margin-left: 6px; }
+
+/* canvas */
+.canvas { position: relative; overflow: hidden; background: var(--werkvlak); min-height: 0; }
+.canvas svg.ontwerp { position: absolute; inset: 0; }
+.venster { position: absolute; z-index: 20; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 4px 14px color-mix(in oklab, var(--inkt) 12%, transparent); transition: opacity .15s; }
+.venster .greep { height: 18px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 5px; border-bottom: 1px solid var(--rand); background: var(--balk); cursor: grab; }
+.venster .greep .knop { width: 16px; height: 16px; }
+.venster .greep .ic { width: 12px; height: 12px; }
+.gereedschap .rooster { display: grid; grid-template-columns: 32px 32px; gap: 2px; padding: 3px; }
+.gereedschap .knop { width: 32px; height: 32px; }
+.gereedschap .knop.aan::before { content: ""; position: absolute; left: -3px; top: 4px; bottom: 4px; width: 2px; background: var(--vermiljoen); }
+
+/* statusbalk */
+.statusbalk { display: flex; align-items: stretch; background: var(--balk); border-top: 1px solid var(--rand); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; white-space: nowrap; }
+.statusbalk > * { display: flex; align-items: center; gap: 5px; padding: 0 9px; border-right: 1px solid var(--rand); flex: none; }
+.statusbalk > .hulp { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.statusbalk > .hulp span { overflow: hidden; text-overflow: ellipsis; }
+.statusbalk > :last-child { border-right: 0; }
+.statusbalk .ic { width: 14px; height: 14px; }
+.statusbalk button { border: 0; background: transparent; height: 22px; padding: 0 5px; border-radius: 2px; display: flex; gap: 5px; align-items: center; }
+.statusbalk button:hover { background: var(--hover); }
+.chip { border: 1px solid var(--rand) !important; height: 18px !important; }
+.zoom input { width: 90px; accent-color: var(--inkt); height: 14px; }
+.leeg-veld { width: 118px; }
+
+/* tooltip (U4, MC4) */
+.tip { position: fixed; z-index: 100; pointer-events: none; background: var(--inkt); color: var(--papier); font: 12px/1.3 var(--letter); padding: 3px 7px; border-radius: 2px; white-space: nowrap; }
+
+/* iconenblad en palet */
+.bladrooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ikoon { border: 1px solid var(--rand); padding: 8px; display: grid; gap: 6px; }
+.ikoon .rij { display: flex; align-items: center; gap: 8px; }
+.ikoon .naam { font-size: 12px; color: var(--inkt-70); overflow-wrap: anywhere; }
+.ikoon .oud { width: 20px; height: 20px; }
+.ikoon .oud48 { width: 48px; height: 48px; }
+.ikoon .neg { background: var(--inkt); color: var(--papier); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; }
+.ikoon .neg48 { width: 56px; height: 56px; }
+.ikoon .neg48 .ic { width: 48px; height: 48px; }
+.groot { width: 48px; height: 48px; }
+.pijlen { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.pijlen figure { margin: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--inkt-70); }
+.pijlen .ic { width: 72px; height: 72px; background: repeating-linear-gradient(0deg, transparent 0 2px, var(--raster) 2px 3px), repeating-linear-gradient(90deg, transparent 0 2px, var(--raster) 2px 3px); }
+table.tokens { border-collapse: collapse; width: 100%; }
+.tokens td, .tokens th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rand); vertical-align: middle; }
+.tokens th { font-weight: 700; font-size: 12px; color: var(--inkt-70); }
+.staal { width: 56px; height: 28px; border: 1px solid var(--rand); }
+.tabelvak { overflow-x: auto; }
+code { font-family: ui-monospace, monospace; font-size: 12px; }
+</style>
+
+<div hidden><!--SPRITE--></div>
+
+<header class="kop">
+  <h1>StabApp Studio – nieuwe user interface</h1>
+  <p>Mockup bij het plan UI-vernieuwing. Lotus, rug 210 mm. Klik op een menu, versleep het gereedschapsvenster, wijs een knop aan voor de tooltip.</p>
+</header>
+<nav class="kiezer" id="kiezer" aria-label="Mockups"></nav>
+<main class="podium" id="podium"></main>
+<p class="onder" id="onder"></p>
+
+<script>
+/* ================================================================ gegevens */
+const LOTUS = /*LOTUS*/null;
+const ICONEN = /*ICONEN*/[];
+const OUD = /*OUD*/{};
+
+/* ================================================================ hulp */
+function h(tag, attrs, ...kinderen) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") el.innerHTML = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kinderen.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  return el;
+}
+function ic(naam, klas = "") {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", "ic " + klas);
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `<use href="#i-${naam}"/>`;
+  return s;
+}
+// Libron mist ▾ ▸ ⋮: kleine vormen in SVG
+function pijltje(richting = "omlaag") {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", "ic m"); s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = richting === "omlaag" ? '<path d="M2.5 4.5h7L6 8.5z" fill="currentColor"/>' : '<path d="M4.5 2.5v7L8.5 6z" fill="currentColor"/>';
+  return s;
+}
+function greepje() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("width", "10"); s.setAttribute("height", "12"); s.setAttribute("viewBox", "0 0 10 12"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = [2, 6, 10].flatMap((y) => [2, 7].map((x) => `<circle cx="${x}" cy="${y}" r="1.1" fill="var(--inkt-55)"/>`)).join("");
+  return s;
+}
+const nl = (v, d = 1) => v.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* knop met alleen een icoon: tooltip = naam (sneltoets) (U4, MC4) */
+function knop(icoon, tip, o = {}) {
+  return h("button", { class: "knop" + (o.aan ? " aan" : ""), "aria-label": tip, "data-tip": o.waarom ? `${tip} – ${o.waarom}` : tip, "aria-pressed": o.schakelaar ? String(!!o.aan) : null, disabled: o.grijs || null, type: "button" }, ic(icoon));
+}
+
+/* ================================================================ menu's (4.2) */
+// [icoon, naam, sneltoets, opties]; "-" = lijn; {sub: [...]} = submenu
+const MENU_STUDIO = {
+  Bestand: [
+    ["new-document", "Nieuw…", "Ctrl+N"], ["library", "Openen uit de Bibliotheek…", "Ctrl+O"],
+    ["save", "Opslaan", "Ctrl+S"], ["versies", "Versies…", ""], "-",
+    ["export", "Exporteren", "", { sub: [["check-export", "Controleren en exporteren", "Ctrl+E"], ["diagram", "Lijndiagram (PNG)", ""]] }], "-",
+    ["terug", "Terug naar het startvenster", ""], ["sluiten", "Sluiten", ""],
+  ],
+  Bewerken: [
+    ["undo", "Ongedaan maken: lijn", "Ctrl+Z"], ["redo", "Opnieuw", "Ctrl+Y", { grijs: "Niets om opnieuw te doen" }], "-",
+    ["copy", "Kopiëren", "Ctrl+C", { grijs: "Kies eerst gaten of lijnen" }], ["paste", "Plakken", "Ctrl+V", { grijs: "Het klembord is leeg" }],
+    ["copy", "Dupliceren", "Ctrl+D", { grijs: "Kies eerst gaten of lijnen" }], ["delete", "Verwijderen", "Del", { grijs: "Kies eerst gaten of lijnen" }], "-",
+    ["selection", "Alles selecteren", "Ctrl+A"], ["filter", "Selectiefilter", "", { sub: [["selection", "alles", "", { vink: true }], ["hole", "gaten", ""], ["line", "lijnen", ""], ["omslag", "omslagen", ""]] }], "-",
+    ["move", "Verplaatsen", "M", { grijs: "Kies eerst gaten of lijnen" }], ["copy", "Kopie plaatsen", "C", { grijs: "Kies eerst gaten of lijnen" }],
+    ["flip", "Spiegelen", "", { grijs: "Kies eerst gaten of lijnen" }], ["row_of_copies", "Rij van kopieën…", "Ctrl+R", { grijs: "Kies eerst gaten of lijnen" }],
+  ],
+  Beeld: [
+    ["fit_to_frame", "Passend", "Ctrl+0"], ["ware-grootte", "Ware grootte", "Ctrl+1"], ["zoom", "Inzoomen", "Ctrl++"], [null, "Uitzoomen", "Ctrl+−"], "-",
+    [null, "Raster", "", { vink: true }], [null, "Nummers", "N"], [null, "Millimeters", "U"], [null, "Achterkant", "B"], [null, "Rechtop", "R"], "-",
+    ["foto", "Foto als onderlaag…", ""], [null, "Foto tonen", "P", { grijs: "Er is geen foto" }], "-",
+    ["calibrate", "Kalibreren…", ""], ["taal", "Taal", "", { sub: [[null, "Nederlands", "", { vink: true }], [null, "English", ""]] }],
+  ],
+  Ontwerp: [
+    { info: true }, "-",
+    ["resize", "Formaat wijzigen…", ""], ["insert_motif", "Motief invoegen…", "I"], "-",
+    ["modules", "Modules", "", { venster: "modules" }], ["notities", "Notities en koppelingen…", ""], "-",
+    ["box", "Doos voor dit boek…", ""],
+  ],
+  Naaien: [
+    ["controles", "Controles", "", { venster: "controles" }], ["reeks", "Reeks", "", { venster: "reeks" }], ["stap", "Stap", "", { venster: "stap" }], "-",
+    ["needle", "Naaisimulatie", "S"], "-",
+    ["rope", "Draadlengte: 250 cm", "", { lezen: true, tip: "Knip 250 cm: lijnen 120,6 + doorsteken 80,5 + omslagen 19,0 + speling 11,0 + staarten 16,0 cm, afgerond op 5 cm" }], "-",
+    ["check-export", "Naar Export", "Ctrl+E"],
+  ],
+  Venster: [
+    [null, "Gereedschap", "", { venster: "gereedschap" }], [null, "Reeks", "", { venster: "reeks" }], [null, "Controles", "", { venster: "controles" }],
+    [null, "Modules", "", { venster: "modules" }], [null, "Stap", "", { venster: "stap" }], "-",
+    [null, "Doorzichtige vensters", "", { vink: true }], [null, "Indeling herstellen", ""],
+  ],
+  Help: [["help", "Sneltoetsen…", "F1"], [null, "Over Bound", ""], "-", [null, "Foutzoeken (ontwikkelversie)", "Ctrl+Shift+D"]],
+};
+const ONDERSTREEP = { Bestand: 0, Bewerken: 1, Beeld: 2, Ontwerp: 0, Naaien: 1, Venster: 0, Help: 0 };
+
+function regel(r, toestand) {
+  if (r === "-") return h("hr");
+  if (r.info) return infoblok();
+  const [icoon, naam, toets, o = {}] = r;
+  const aan = o.vink || (o.venster && toestand.vensters[o.venster]);
+  const el = h("div", { class: "regel" + (o.grijs ? " grijs" : "") + (o.lezen ? " alleen-lezen" : ""), role: "menuitem", "aria-disabled": o.grijs ? "true" : null, "data-tip": o.grijs || o.tip || null },
+    aan ? ic("goed", "k") : icoon ? ic(icoon, "k") : h("span"), h("span", {}, naam), h("span", { class: "toets" }, toets), o.sub ? pijltje("rechts") : h("span"));
+  if (o.sub) {
+    el.style.position = "relative";
+    const sub = h("div", { class: "dropdown sub", hidden: true }, o.sub.map((s) => regel(s, toestand)));
+    el.append(sub);
+    el.addEventListener("mouseenter", () => (sub.hidden = false));
+    el.addEventListener("mouseleave", () => (sub.hidden = true));
+  }
+  return el;
+}
+function infoblok() {
+  const d = LOTUS;
+  const paren = [["rug", "210 mm"], ["gaten", "56"], ["diepte", "40 mm"], ["lijnen", "76"], ["raster", "5 mm"], ["omslagen", "9"], ["blok", "5 mm"], ["draad", "250 cm"]];
+  return h("div", {},
+    h("dl", { class: "info" }, paren.flatMap(([a, b]) => [h("dt", {}, a), h("dd", {}, b)])),
+    h("div", { class: "regel alleen-lezen", "data-tip": "Vergrendelde kenmerken: wat de Studio niet kan bewerken" }, ic("slot", "k"), h("span", { style: "color:var(--inkt-70)" }, "geen vergrendelde kenmerken"), h("span"), h("span")));
+}
+
+/* ================================================================ het venster */
+function lijnlengte() {
+  let s = 0;
+  for (const [a, b] of LOTUS.lines) { const p = LOTUS.holes[a], q = LOTUS.holes[b]; s += Math.hypot(p[0] - q[0], p[1] - q[1]); }
+  return s;
+}
+
+function bouwApp(t) {
+  // t: { w, h, scherm, vensters:{}, gereedschapPlek:{x,y} }
+  const app = h("div", { class: "app", style: `width:${t.w}px;height:${t.h}px` });
+
+  /* ---- rij 1: menubalk (MB1–MB5) */
+  let open = null;
+  const menus = h("div", { class: "menus", role: "menubar" });
+  for (const naam of Object.keys(MENU_STUDIO)) {
+    const i = ONDERSTREEP[naam];
+    const b = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, naam.slice(0, i), h("u", {}, naam[i]), naam.slice(i + 1));
+    const dd = h("div", { class: "dropdown", role: "menu", hidden: true }, MENU_STUDIO[naam].map((r) => regel(r, t)));
+    const m = h("div", { class: "menu" }, b, dd);
+    const zet = (aan) => { dd.hidden = !aan; b.setAttribute("aria-expanded", String(aan)); };
+    b.addEventListener("click", (e) => { e.stopPropagation(); const was = open === zet; if (open) open(false); open = was ? null : zet; if (!was) zet(true); });
+    b.addEventListener("mouseenter", () => { if (open && open !== zet) { open(false); open = zet; zet(true); } }); // DM7
+    menus.append(m);
+  }
+  app.addEventListener("click", () => { if (open) { open(false); open = null; } });
+
+  const schermen = h("div", { class: "schermen", role: "tablist" },
+    [["library", "Bibliotheek"], ["studio", "Studio"], ["check-export", "Export"]].map(([i, w]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": String(w === "Studio") }, ic(i, "k"), w)));
+  const schakelaars = h("div", { class: "schakelaars" },
+    [["gereedschap", "Gereedschap"], ["reeks", "Reeks"], ["controles", "Controles"], ["modules", "Modules"]].map(([v, w]) =>
+      knop(v, `${w} (venster)`, { schakelaar: true, aan: t.vensters[v] })));
+  app.append(h("div", { class: "menubalk" },
+    h("button", { class: "terug", type: "button", "data-tip": "Terug naar het startvenster", "aria-label": "Terug naar het startvenster" }, ic("terug", "k"), "Bound"),
+    menus,
+    h("div", { class: "titel" }, h("b", {}, "Lotus"), h("span", { class: "nietbewaard", "data-tip": "Niet bewaarde wijzigingen", role: "img", "aria-label": "niet bewaard" })),
+    schermen, h("span", { class: "streep", style: "align-self:center" }), schakelaars));
+
+  /* ---- rij 2: werkbalk (2.2) */
+  const g = !t.selectie; // niets gekozen: selectieknoppen grijs (WB3)
+  const vast = [
+    knop("new-document", "Nieuw… (Ctrl+N)"), knop("save", "Opslaan (Ctrl+S)"), "|",
+    knop("undo", "Ongedaan maken: lijn (Ctrl+Z)"), knop("redo", "Opnieuw (Ctrl+Y)", { grijs: true, waarom: "niets om opnieuw te doen" }), "|",
+    knop("delete", "Verwijderen (Del)", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }), knop("flip", "Spiegelen", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }),
+    knop("row_of_copies", "Rij van kopieën… (Ctrl+R)", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }), "|",
+    knop("insert_motif", "Motief invoegen… (I)"), knop("resize", "Formaat wijzigen…"), "|",
+    knop("nummers", "Nummers (N)", { schakelaar: true }), knop("raster", "Raster", { schakelaar: true, aan: true }), knop("ruler", "Millimeters (U)", { schakelaar: true }),
+    knop("achterkant", "Achterkant (B)", { schakelaar: true }), knop("turn_upright", "Rechtop (R)", { schakelaar: true }), "|",
+    knop("fit_to_frame", "Passend (Ctrl+0)"), "|",
+    knop("needle", "Naaisimulatie (S)"), "|",
+  ].map((x) => (x === "|" ? h("span", { class: "streep" }) : x));
+  // optiezone: Selecteren, niets gekozen (2.2)
+  const filter = h("div", { class: "groep", role: "group", "aria-label": "Selectiefilter" },
+    [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen"], ["omslag", "omslagen"]].map(([i, w, aan]) =>
+      knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })));
+  const opties = h("div", { class: "opties" },
+    h("button", { class: "wissel", type: "button", "data-tip": "Selecteren (V) – ander gereedschap kiezen", "aria-label": "Gereedschap: Selecteren" }, ic("selection"), pijltje()),
+    filter);
+  app.append(h("div", { class: "werkbalk", role: "toolbar", "aria-label": "Werkbalk" }, vast, opties,
+    h("button", { class: "primair", type: "button", "data-tip": "Controleren en exporteren (Ctrl+E)" }, ic("check-export"), "Exporteren")));
+
+  /* ---- canvas */
+  const canvas = h("div", { class: "canvas", "aria-label": "Ontwerp (canvas)" });
+  app.append(canvas);
+  canvas.append(tekenOntwerp(t));
+  canvas.append(gereedschapsvenster(t, canvas));
+
+  /* ---- statusbalk (2.5) */
+  // SB1: korte hulptekst (voorstel: nieuwe sleutel stab.studio.hintKort.select); de hele tekst (stab.studio.hint.select) in de tooltip
+  const hint = "Klik kiest; Shift of Ctrl erbij; kader slepen; gat of punt slepen verplaatst; klik op een kruising draait om";
+  const hintKort = "Klik kiest · Shift erbij";
+  app.append(h("div", { class: "statusbalk" },
+    h("div", { class: "hulp", "data-tip": hint }, h("span", {}, hintKort)),
+    h("div", { "data-tip": "Cursor: langs de rug (x) en in de diepte (d)" }, "x 104,5  d 12,0 mm"),
+    h("div", { "data-tip": "Niets gekozen: alle lijnen samen" }, ic("line"), `${nl(lijnlengte(), 0)} mm`),
+    h("div", {}, h("button", { class: "chip", type: "button", "data-tip": "Controles: alles geslaagd. Klik opent het venster Controles." }, ic("goed"), "naaibaar")),
+    h("div", { "data-tip": "Draad: lijnen 120,6 + doorsteken 80,5 + omslagen 19,0 + speling 11,0 + staarten 16,0 cm, afgerond op 5 cm" }, ic("rope"), "250 cm"),
+    h("div", { "data-tip": "Rugmaat" }, "210 mm"),
+    h("div", { class: "zoom" },
+      h("button", { type: "button", "aria-label": "Uitzoomen", "data-tip": "Uitzoomen (Ctrl+−)", style: "font-size:15px" }, "−"),
+      h("input", { type: "range", min: "10", max: "800", value: String(t.zoom), "aria-label": "Zoom", id: `zoom-${t.w}` }),
+      h("button", { type: "button", "aria-label": "Inzoomen", "data-tip": "Inzoomen (Ctrl++)", style: "font-size:15px" }, "+"),
+      h("span", { style: "width:44px;text-align:right" }, `${t.zoom} %`),
+      h("button", { type: "button", "data-tip": "Ware grootte (Ctrl+1)", "aria-label": "Ware grootte" }, ic("ware-grootte")),
+      h("button", { type: "button", "data-tip": "Passend (Ctrl+0)", "aria-label": "Passend" }, ic("fit_to_frame")))));
+  return app;
+}
+
+/* ---- het ontwerp op het canvas (CV1–CV3): lotus 210, rug onder, kop links (zoals Canvas.svelte) */
+function tekenOntwerp(t) {
+  const W = t.w, H = t.h - 30 - 36 - 24;
+  const rug = 210, diepte = 40, raster = 5;
+  const k = Math.min((W - 160) / rug, (H - 160) / diepte); // passend
+  t.zoom = Math.round((k / (96 / 25.4)) * 100); // % van ware grootte (96 dpi)
+  const ox = (W - rug * k) / 2, oy = (H + diepte * k) / 2; // oy = rugrand
+  const X = (x) => ox + x * k, Y = (d) => oy - d * k;
+  let s = `<svg class="ontwerp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  s += `<rect x="${X(0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="var(--papier)"/>`;
+  for (let x = raster; x < rug; x += raster) s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(diepte)}" y2="${oy}" stroke="var(--raster)" stroke-width="1"/>`;
+  for (let d = raster; d < diepte; d += raster) s += `<line x1="${X(0)}" x2="${X(rug)}" y1="${Y(d)}" y2="${Y(d)}" stroke="var(--raster)" stroke-width="1"/>`;
+  s += `<rect x="${X(0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="none" stroke="var(--rand)"/>`;
+  s += `<line x1="${X(0)}" x2="${X(rug)}" y1="${oy}" y2="${oy}" stroke="var(--inkt)" stroke-width="1.5"/>`;
+  // kop en staart
+  s += `<text x="${X(0) - 10}" y="${Y(diepte / 2) + 4}" text-anchor="end" font-size="12" fill="var(--inkt-70)" font-family="Libron">kop</text>`;
+  s += `<text x="${X(rug) + 10}" y="${Y(diepte / 2) + 4}" font-size="12" fill="var(--inkt-70)" font-family="Libron">staart</text>`;
+  s += `<text x="${X(rug / 2)}" y="${oy + 18}" text-anchor="middle" font-size="12" fill="var(--inkt-70)" font-family="Libron">rugkant</text>`;
+  const kl = (sel) => (sel ? "var(--vermiljoen)" : "var(--inkt)");
+  const gekozen = new Set(t.gekozenGaten || []);
+  for (const [a, b] of LOTUS.lines) {
+    const p = LOTUS.holes[a], q = LOTUS.holes[b];
+    s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${kl(false)}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  for (const w of LOTUS.wraps) {
+    const p = LOTUS.holes[w.hole];
+    if (w.kind === "spine") s += `<path d="M${X(p[0])} ${Y(p[1])}V${oy + 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(p[0]) - 3} ${oy + 7}h6" stroke="var(--inkt)" stroke-width="1.6"/>`;
+    if (w.kind === "head") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(0) - 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(0) - 7} ${Y(p[1]) - 3}v6" stroke="var(--inkt)" stroke-width="1.6"/>`;
+    if (w.kind === "tail") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(rug) + 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(rug) + 7} ${Y(p[1]) - 3}v6" stroke="var(--inkt)" stroke-width="1.6"/>`;
+  }
+  for (const [n, p] of Object.entries(LOTUS.holes)) {
+    const sel = gekozen.has(Number(n));
+    s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(3.2, k * 0.6)}" fill="${sel ? "var(--vermiljoen)" : "var(--papier)"}" stroke="${kl(sel)}" stroke-width="1.6"/>`;
+    if (Number(n) === LOTUS.knot) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(1.4, k * 0.25)}" fill="var(--inkt)"/>`;
+  }
+  return h("div", { html: s + "</svg>" }).firstChild;
+}
+
+/* ---- gereedschapsvenster (GV1–GV7), versleepbaar met vastklikken (GV5) */
+const GEREEDSCHAP = [
+  ["selection", "Selecteren (V)"], ["move", "Verplaatsen (M)"], ["copy", "Kopiëren (C)"], ["hand", "Hand (spatie)"],
+  ["line", "Lijn (L)"], ["hole", "Gat (H)"], ["knot", "Knoop (K)"], ["tie-off", "Afhechtlijn (T)"],
+  ["eraser", "Gum (E)"], ["zoom", "Zoom (Z) – optioneel"],
+];
+function gereedschapsvenster(t, canvas) {
+  const actief = t.gereedschap || "selection";
+  const v = h("div", { class: "venster gereedschap", role: "toolbar", "aria-label": "Gereedschap", style: `left:${t.gvPlek?.x ?? 8}px;top:${t.gvPlek?.y ?? 8}px` });
+  const greep = h("div", { class: "greep", "data-tip": "Slepen om te verplaatsen; dicht bij een rand klikt het vast" }, greepje(), knop("sluiten", "Gereedschap sluiten"));
+  const rooster = h("div", { class: "rooster" }, GEREEDSCHAP.map(([i, tip]) => {
+    const grijs = (i === "move" || i === "copy") && !t.selectie ? "kies eerst gaten of lijnen" : i === "zoom" ? "optioneel (V5)" : null; // GV4
+    return knop(i, tip, { aan: i === actief, grijs: !!grijs, waarom: grijs });
+  }));
+  v.append(greep, rooster);
+  let start = null;
+  greep.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const sch = canvas.getBoundingClientRect().width / canvas.offsetWidth; // de mockup is geschaald
+    start = { px: e.clientX, py: e.clientY, x: v.offsetLeft, y: v.offsetTop, sch };
+    greep.setPointerCapture(e.pointerId); greep.style.cursor = "grabbing";
+  });
+  greep.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    let x = start.x + (e.clientX - start.px) / start.sch, y = start.y + (e.clientY - start.py) / start.sch;
+    x = Math.max(0, Math.min(canvas.offsetWidth - v.offsetWidth, x));
+    y = Math.max(0, Math.min(canvas.offsetHeight - v.offsetHeight, y));
+    if (x < 16) x = 0; // GV5: vastklikken aan de rand
+    if (canvas.offsetWidth - v.offsetWidth - x < 16) x = canvas.offsetWidth - v.offsetWidth;
+    v.style.left = x + "px"; v.style.top = y + "px";
+  });
+  greep.addEventListener("pointerup", () => { start = null; greep.style.cursor = ""; });
+  return v;
+}
+
+/* ================================================================ M15 iconenblad, M16 palet */
+function iconenblad() {
+  const blad = h("section", { class: "blad", "aria-label": "Iconenblad" });
+  blad.append(h("h2", {}, "M15 · Iconenblad (IR8)"),
+    h("p", { style: "margin:0 0 12px;color:var(--inkt-70);max-width:80ch" }, "Per icoon: het oude PNG en het nieuwe SVG op 20 en 48 px, in inkt op papier en in papier op inkt (actieve staat). Nieuw: raster 24, lijn 2,5, rechte uiteinden, hoeken rond."));
+  blad.append(h("h3", {}, "MC7 · Alle pijlen naast repeat (IR3: punt 6,5 × 4,5, gevuld)"));
+  const pijlen = ["repeat", "undo", "redo", "export", "import", "move", "fit_to_frame", "resize", "insert_motif", "achterkant", "turn_upright", "terug", "versies", "reeks", "sorteren", "vorige", "volgende"];
+  blad.append(h("div", { class: "pijlen" }, pijlen.map((n) => h("figure", {}, ic(n), h("figcaption", {}, n)))));
+  blad.append(h("h3", {}, "Omgezet uit de 34 PNG's"));
+  const r1 = h("div", { class: "bladrooster" }), r2 = h("div", { class: "bladrooster" });
+  for (const n of ICONEN) {
+    const oud = OUD[n];
+    const vak = h("div", { class: "ikoon" },
+      h("div", { class: "rij" },
+        oud ? h("img", { class: "oud48", src: oud, alt: "" }) : null,
+        oud ? h("img", { class: "oud", src: oud, alt: "" }) : null,
+        ic(n, "groot"), ic(n),
+        h("span", { class: "neg" }, ic(n)), h("span", { class: "neg neg48" }, ic(n))),
+      h("div", { class: "naam" }, n + (n === "patterns" ? " (was patterrns)" : "")));
+    (oud ? r1 : r2).append(vak);
+  }
+  blad.append(r1, h("h3", {}, "Nieuw (6.4) en voor de bediening"), r2);
+  return blad;
+}
+function palet() {
+  const blad = h("section", { class: "blad", "aria-label": "Palet" });
+  const rijen = [
+    ["--papier", "#faf5ea", "Achtergrond van alle vlakken, menu's, dialogen, het ontwerpvlak"],
+    ["--inkt", "#2a2620", "Tekst, iconen, lijnen, gaten, draad, primaire knop"],
+    ["--vermiljoen", "#e34234", "Accent: selectie, streep van het actieve gereedschap, focusring, niet bewaard, fout, huidige stap, voortgang. Nooit tekst (KL2)"],
+    ["--inkt-70", "inkt 70 %", "Tweede tekst (labels in het infoblok)"],
+    ["--inkt-55", "inkt 55 %", "Sneltoetsen, eenheden"],
+    ["--inkt-30", "inkt 30 %", "Grijze knoppen en iconen"],
+    ["--rand", "inkt 15 %", "Randen van balken, menu's, vensters"],
+    ["--raster", "inkt 12 %", "Raster op het canvas"],
+    ["--hover", "inkt 8 %", "Hover van knoppen en menuregels"],
+    ["--balk", "inkt 4 %", "Menubalk, werkbalk, statusbalk, linialen"],
+    ["--werkvlak", "inkt 6 %", "Ruimte rond het ontwerp op het canvas"],
+    ["--verm-zacht", "vermiljoen 12 %", "Selectievlak, fout-toast, simulatieregel in de reeks"],
+  ];
+  const lum = (c) => { const v = c.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ct = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const kleur = (tok) => getComputedStyle(document.documentElement).getPropertyValue(tok).trim();
+  blad.append(h("h2", {}, "M16 · Palet (hoofdstuk 5)"),
+    h("div", { class: "tabelvak" }, h("table", { class: "tokens" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Staal"), h("th", {}, "Token"), h("th", {}, "Waarde"), h("th", {}, "Gebruik"))),
+      h("tbody", {}, rijen.map(([tok, w, g]) => h("tr", {}, h("td", {}, h("div", { class: "staal", style: `background:var(${tok})` })), h("td", {}, h("code", {}, tok)), h("td", {}, w), h("td", {}, g)))))),
+    h("h3", {}, "Contrast (KL1, KL2)"),
+    h("div", { class: "tabelvak" }, h("table", { class: "tokens" }, h("tbody", {},
+      h("tr", {}, h("td", {}, "inkt op papier"), h("td", {}, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "alle tekst (KL1)")),
+      h("tr", {}, h("td", {}, "inkt op balk (4 %)"), h("td", {}, "± 12,6 : 1"), h("td", {}, "tekst in de balken")),
+      h("tr", {}, h("td", {}, "papier op inkt"), h("td", {}, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "primaire knop, actieve knop")),
+      h("tr", {}, h("td", {}, "vermiljoen op papier"), h("td", {}, `${nl(ct("e34234", "faf5ea"))} : 1`), h("td", {}, "alleen niet-tekst: strepen, bolletjes, selectie, focus (≥ 3 : 1). Geen tekst (KL2)."))))));
+  return blad;
+}
+
+/* ================================================================ schermen en kiezer */
+const SCHERMEN = [
+  ["M1", "Studio, rust", () => venster({ w: 1440, h: 900, vensters: { gereedschap: true } })],
+  ["M1·1280", "smal, test WB1", () => venster({ w: 1280, h: 720, vensters: { gereedschap: true } })],
+  ["M15", "Iconenblad", iconenblad],
+  ["M16", "Palet", palet],
+];
+function venster(t) {
+  const app = bouwApp(t);
+  const doos = h("div", { class: "schaal" }, app);
+  const pas = () => { const s = Math.min(1, doos.parentElement ? doos.parentElement.clientWidth / t.w : 1); app.style.transform = `scale(${s})`; doos.style.height = t.h * s + "px"; doos.style.width = t.w * s + "px"; };
+  requestAnimationFrame(pas);
+  addEventListener("resize", pas);
+  return doos;
+}
+function toon(code) {
+  const podium = document.getElementById("podium");
+  podium.replaceChildren(SCHERMEN.find((s) => s[0] === code)[2]());
+  for (const b of document.querySelectorAll("#kiezer button")) b.setAttribute("aria-pressed", String(b.dataset.code === code));
+  document.getElementById("onder").textContent = code.startsWith("M1") ? `Venster ${code === "M1" ? "1440 × 900" : "1280 × 720"} px. Geen echte logica: menu's, het gereedschapsvenster en de tooltips werken.` : "";
+  try { localStorage.setItem("mock.scherm", code); } catch (e) {}
+}
+const kiezer = document.getElementById("kiezer");
+for (const [code, naam] of SCHERMEN) kiezer.append(h("button", { type: "button", "data-code": code, onclick: () => toon(code) }, h("b", {}, code), h("span", {}, naam)));
+let eerst = "M1";
+try { eerst = localStorage.getItem("mock.scherm") || "M1"; } catch (e) {}
+toon(SCHERMEN.some((s) => s[0] === eerst) ? eerst : "M1");
+
+/* tooltip */
+const tip = h("div", { class: "tip", hidden: true, role: "tooltip" });
+document.body.append(tip);
+document.addEventListener("mouseover", (e) => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) { tip.hidden = true; return; }
+  tip.textContent = el.dataset.tip; tip.hidden = false;
+  const r = el.getBoundingClientRect();
+  const x = Math.min(innerWidth - tip.offsetWidth - 4, Math.max(4, r.left + r.width / 2 - tip.offsetWidth / 2));
+  const y = r.bottom + 6 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 6 : r.bottom + 6;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+</script>
