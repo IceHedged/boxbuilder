@@ -253,6 +253,20 @@ I["rope"] = (p(_seg(-3.6, 0, 9) + _seg(0, 0, 9) + _seg(3.6, 0, 9))
              + f'<path d="M{f(_haak[0]+2.6)} {f(_haak[1]+2.6)}A3.6 3.6 0 0 1 {f(_haak[0]-2.4)} {f(_haak[1]-2.6)}"/>')
 I.pop("hand", None)  # geen functie van de app
 
+# --- ronde 3 (gebruiker, 1 dec)
+# Gereedschap (vensterschakelaar): een eenvoudige moersleutel
+_bek = draai((12, 12), (-R2, R2), (R2, R2), [(-6.2, 0)])[0]
+I["gereedschap"] = (p("M10.2 13.8L4.2 19.8")
+                    + f'<path d="M12.6 6.6A5 5 0 1 0 17.4 11.4"/>'
+                    + p("M12.6 6.6L15.2 9.2L17.4 11.4"))
+I["gereedschap"] = p("M14.5 3.6A5.2 5.2 0 0 0 10.6 10.9L3.8 17.7L6.3 20.2L13.1 13.4A5.2 5.2 0 0 0 20.4 9.5L16.9 13L13 9.1L16.5 5.6A5.2 5.2 0 0 0 14.5 3.6Z")
+# Kalibreren: winkelhaak met drie even lange streepjes, gelijk verdeeld langs de onderrand
+I["calibrate"] = p("M3.5 3V20.5H21Z") + p("M7.9 20.5V17.5M12.3 20.5V17.5M16.6 20.5V17.5")
+# Rij van kopieën: drie gelijke ruiten
+I["row_of_copies"] = "".join(p(f"M{f(c-3.2)} 12L{f(c)} 8.8L{f(c+3.2)} 12L{f(c)} 15.2Z", True) for c in (5.3, 12, 18.7))
+# Nieuw: het omgevouwen hoekje rechtsboven is gevuld
+I["new-document"] = p("M13.5 3H4.5V21H19.5V9") + p("M13.5 3V9H19.5Z", True) + p("M12 11.5V18.5M8.5 15H15.5")
+
 STIJL = '<style>path,circle,rect{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:round}.v{fill:currentColor;stroke:none}</style>'
 
 # Bewaar elk icoon als los bestand
