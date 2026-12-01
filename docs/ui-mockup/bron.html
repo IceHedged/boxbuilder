@@ -19,13 +19,18 @@
   --balk: color-mix(in oklab, var(--inkt) 4%, var(--papier));
   --werkvlak: color-mix(in oklab, var(--inkt) 6%, var(--papier));
   --verm-zacht: color-mix(in oklab, var(--vermiljoen) 12%, var(--papier));
+  --schaduw: color-mix(in oklab, var(--inkt) 14%, transparent);
   --letter: "Libron", "DejaVu Sans", system-ui, sans-serif;
 }
-/* Eén look (papier en inkt, KL5: donker valt buiten deze mockup); alle kleuren expliciet. */
+/* Eén look (papier en inkt; KL5: donker valt buiten deze mockup); alle kleuren expliciet. */
 html, body { background: var(--werkvlak); color: var(--inkt); }
 body { font: 13px/1.35 var(--letter); padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
+svg { fill: currentColor; }
+input[type="range"] { background: transparent; }
+hr { color: var(--rand); }
+input, select { background-color: var(--papier); }
 :focus-visible { outline: 2px solid var(--vermiljoen); outline-offset: 1px; }
 
 /* ------------------------------------------------ pagina rond de mockups */
@@ -38,20 +43,22 @@ button, input, select { font: inherit; color: inherit; }
 .kiezer button span { color: var(--inkt-70); }
 .kiezer button[aria-pressed="true"] { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
 .kiezer button[aria-pressed="true"] span { color: var(--papier); }
-.podium { max-width: 1440px; margin: 0 auto; }
-.schaal { position: relative; overflow: hidden; border: 1px solid var(--rand); box-shadow: 0 6px 28px color-mix(in oklab, var(--inkt) 14%, transparent); }
+.podium { max-width: 1440px; margin: 0 auto; display: grid; gap: 16px; }
+.schaal { position: relative; overflow: hidden; border: 1px solid var(--rand); box-shadow: 0 6px 28px var(--schaduw); }
 .schaal > .app { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.onder { max-width: 1440px; margin: 12px auto 0; color: var(--inkt-70); display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.blad { max-width: 1440px; margin: 0 auto; background: var(--papier); border: 1px solid var(--rand); padding: 24px; }
+.uitleg { color: var(--inkt-70); max-width: 110ch; }
+.blad { background: var(--papier); border: 1px solid var(--rand); padding: 24px; min-width: 0; }
 .blad h2 { font-size: 16px; margin: 0 0 12px; }
 .blad h3 { font-size: 13px; margin: 18px 0 8px; }
+.blad p.zacht { margin: 0 0 12px; color: var(--inkt-70); max-width: 90ch; }
 
 /* ------------------------------------------------ het venster van Bound */
-.app { background: var(--papier); color: var(--inkt); font: 13px/1.3 var(--letter); display: grid; grid-template-rows: 30px 36px 1fr 24px; overflow: hidden; user-select: none; }
+.app { background: var(--papier); color: var(--inkt); font: 13px/1.3 var(--letter); display: grid; grid-template-rows: 30px 36px 1fr 24px; overflow: hidden; user-select: none; position: relative; }
 .ic { width: 20px; height: 20px; flex: none; display: block; }
 .ic.k { width: 16px; height: 16px; }
 .ic.m { width: 12px; height: 12px; }
-.knop { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 3px; background: transparent; padding: 0; cursor: default; position: relative; }
+.ic.v { color: var(--vermiljoen); }
+.knop { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 3px; background: transparent; padding: 0; cursor: default; position: relative; flex: none; }
 .knop:hover { background: var(--hover); }
 .knop.aan, .knop[aria-pressed="true"] { background: var(--inkt); color: var(--papier); }
 .knop:disabled { color: var(--inkt-30); background: transparent; }
@@ -59,6 +66,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* rij 1: menubalk */
 .menubalk { display: flex; align-items: stretch; background: var(--balk); border-bottom: 1px solid var(--rand); min-width: 0; }
+.menubalk > .streep { align-self: center; }
 .terug { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; border: 0; background: transparent; font-weight: 700; }
 .terug:hover, .menu > button:hover, .menu > button[aria-expanded="true"] { background: var(--hover); }
 .menus { display: flex; }
@@ -78,7 +86,8 @@ button, input, select { font: inherit; color: inherit; }
 .schakelaars .ic { width: 16px; height: 16px; }
 
 /* dropdown (4.1) */
-.dropdown { position: absolute; top: 100%; left: 0; z-index: 40; min-width: 250px; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px color-mix(in oklab, var(--inkt) 16%, transparent); padding: 4px 0; }
+.dropdown { position: absolute; top: 100%; left: 0; z-index: 40; min-width: 250px; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px var(--schaduw); padding: 4px 0; }
+.dropdown.rechts { left: auto; right: 0; }
 .regel { display: grid; grid-template-columns: 20px 1fr auto 12px; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 8px; white-space: nowrap; }
 .regel:hover { background: var(--hover); }
 .regel .toets { color: var(--inkt-55); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -86,30 +95,78 @@ button, input, select { font: inherit; color: inherit; }
 .regel.grijs .toets { color: var(--inkt-30); }
 .regel.alleen-lezen:hover { background: transparent; }
 .dropdown hr { border: 0; border-top: 1px solid var(--rand); margin: 4px 0; }
-.sub { position: absolute; left: 100%; top: -5px; }
-.info { padding: 6px 12px 8px 36px; display: grid; grid-template-columns: auto auto auto auto; gap: 2px 10px; font-size: 12px; }
+.dropdown .sub { position: absolute; left: 100%; top: -5px; }
+.dropdown.rechts .sub { left: auto; right: 100%; }
+.info { padding: 6px 12px 8px 36px; display: grid; grid-template-columns: auto auto auto auto; gap: 2px 10px; font-size: 12px; margin: 0; }
 .info dt { color: var(--inkt-70); }
-.info dd { margin: 0; font-variant-numeric: tabular-nums; }
+.info dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* rij 2: werkbalk */
-.werkbalk { display: flex; align-items: center; padding: 0 6px; gap: 2px; border-bottom: 1px solid var(--rand); background: var(--balk); min-width: 0; white-space: nowrap; }
-.opties { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; padding-left: 4px; }
+.werkbalk { display: flex; align-items: center; padding: 0 6px; gap: 2px; border-bottom: 1px solid var(--rand); background: var(--balk); min-width: 0; white-space: nowrap; position: relative; }
+.opties { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; padding-left: 4px; }
 .opties .knop { width: 24px; height: 24px; }
 .opties .ic { width: 16px; height: 16px; }
-.groep { display: flex; gap: 1px; border: 1px solid var(--rand); border-radius: 3px; padding: 1px; }
-.meer { flex: none; }
+.tekst { font-variant-numeric: tabular-nums; }
+.zacht { color: var(--inkt-70); }
+.groep { display: flex; gap: 1px; border: 1px solid var(--rand); border-radius: 3px; padding: 1px; flex: none; }
+.teller { display: flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; flex: none; }
+.teller .ic { width: 14px; height: 14px; }
+.veld { display: inline-flex; align-items: center; border: 1px solid var(--rand); background: var(--papier); border-radius: 2px; height: 24px; padding: 0 6px 0 0; flex: none; }
+.veld input { border: 0; background: transparent; width: 52px; text-align: right; padding: 0 4px; font-variant-numeric: tabular-nums; height: 22px; }
+.veld .eenheid { color: var(--inkt-55); font-size: 12px; }
+.veld .as { color: var(--inkt-70); padding: 0 0 0 6px; }
+.keuze { height: 24px; border: 1px solid var(--rand); background: var(--papier); border-radius: 2px; padding: 0 4px; min-width: 0; }
+.chips { display: flex; gap: 2px; flex: none; }
+.chips button { height: 24px; min-width: 32px; border: 1px solid var(--rand); background: var(--papier); border-radius: 2px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.chips button[aria-pressed="true"] { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
+.chips button:disabled { color: var(--inkt-30); }
+.tknop { height: 24px; border: 1px solid var(--rand); background: var(--papier); border-radius: 2px; display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; flex: none; }
+.tknop .ic { width: 16px; height: 16px; }
 .primair { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 9px; border: 0; border-radius: 3px; background: var(--inkt); color: var(--papier); font-weight: 700; flex: none; margin-left: 6px; }
+.primair:disabled { background: var(--inkt-30); }
+.split { display: flex; position: relative; flex: none; margin-left: 6px; }
+.split .primair { margin: 0; border-radius: 3px 0 0 3px; }
+.split .pijl { width: 22px; border-radius: 0 3px 3px 0; padding: 0; justify-content: center; border-left: 1px solid var(--inkt-55); margin: 0; }
+.voortgang { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--vermiljoen); }
 
 /* canvas */
 .canvas { position: relative; overflow: hidden; background: var(--werkvlak); min-height: 0; }
 .canvas svg.ontwerp { position: absolute; inset: 0; }
-.venster { position: absolute; z-index: 20; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 4px 14px color-mix(in oklab, var(--inkt) 12%, transparent); transition: opacity .15s; }
-.venster .greep { height: 18px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 5px; border-bottom: 1px solid var(--rand); background: var(--balk); cursor: grab; }
+.venster { position: absolute; z-index: 20; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 4px 14px var(--schaduw); transition: opacity .15s; display: flex; flex-direction: column; }
+.venster.doorzichtig:not(:hover) { opacity: .85; }
+.venster .greep { height: 18px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 2px 0 5px; border-bottom: 1px solid var(--rand); background: var(--balk); cursor: grab; font-size: 12px; }
+.venster .greep .naam { flex: 1; font-weight: 700; }
 .venster .greep .knop { width: 16px; height: 16px; }
 .venster .greep .ic { width: 12px; height: 12px; }
+.venster .lijf { overflow: auto; min-height: 0; flex: 1; }
 .gereedschap .rooster { display: grid; grid-template-columns: 32px 32px; gap: 2px; padding: 3px; }
 .gereedschap .knop { width: 32px; height: 32px; }
 .gereedschap .knop.aan::before { content: ""; position: absolute; left: -3px; top: 4px; bottom: 4px; width: 2px; background: var(--vermiljoen); }
+.lijst { list-style: none; margin: 0; padding: 4px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.lijst li { display: flex; align-items: center; gap: 6px; padding: 2px 8px; min-height: 22px; }
+.lijst li:hover { background: var(--hover); }
+.lijst li.nu { background: var(--verm-zacht); box-shadow: inset 2px 0 var(--vermiljoen); }
+.lijst li.kop { font-weight: 700; color: var(--inkt-70); }
+.lijst li .ic { width: 14px; height: 14px; }
+.lijst li .r { margin-left: auto; color: var(--inkt-70); }
+.vensterkop { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--rand); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vensterkop .ic { width: 14px; height: 14px; }
+.vensterbodem { border-top: 1px solid var(--rand); padding: 6px 8px; display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.vensterbodem input { flex: 1; min-width: 0; height: 24px; border: 1px solid var(--rand); background: var(--papier); padding: 0 6px; }
+.inklap { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--inkt-70); }
+.simzin { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--papier); border: 1px solid var(--rand); box-shadow: inset 2px 0 var(--vermiljoen); padding: 4px 12px 4px 14px; font-size: 13px; z-index: 15; font-variant-numeric: tabular-nums; }
+.simstrook { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 4px 14px var(--schaduw); display: flex; align-items: center; gap: 2px; padding: 3px 6px; z-index: 15; font-size: 12px; font-variant-numeric: tabular-nums; }
+.simstrook input[type="range"] { width: 260px; accent-color: var(--inkt); margin: 0 8px; }
+.leegvlak { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; }
+.leegvlak .groot { width: 72px; height: 72px; color: var(--inkt-30); }
+.leegvlak .rij { display: flex; gap: 8px; }
+.tknop.groot2 { height: 32px; padding: 0 14px; }
+.toast { position: absolute; right: 14px; bottom: 12px; z-index: 30; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px var(--schaduw); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; max-width: 460px; }
+.toast.fout { background: var(--verm-zacht); }
+.toastrij { display: grid; gap: 8px; justify-items: end; padding: 12px; background: var(--werkvlak); border: 1px solid var(--rand); max-width: 560px; }
+.toastrij .toast { position: static; }
+.toast .tekst { flex: 1; }
+.contextmenu { position: absolute; z-index: 25; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px var(--schaduw); padding: 4px 0; min-width: 210px; }
 
 /* statusbalk */
 .statusbalk { display: flex; align-items: stretch; background: var(--balk); border-top: 1px solid var(--rand); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; white-space: nowrap; }
@@ -122,15 +179,88 @@ button, input, select { font: inherit; color: inherit; }
 .statusbalk button:hover { background: var(--hover); }
 .chip { border: 1px solid var(--rand) !important; height: 18px !important; }
 .zoom input { width: 90px; accent-color: var(--inkt); height: 14px; }
-.leeg-veld { width: 118px; }
+
+/* Bibliotheek */
+.bib { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; background: var(--papier); }
+.bibkop { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--rand); }
+.soort { display: flex; gap: 2px; }
+.soort button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--rand); background: var(--papier); border-radius: 3px; }
+.soort button[aria-pressed="true"] { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
+.kaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 14px; padding: 16px; align-content: start; overflow: hidden; }
+.kaart { border: 1px solid var(--rand); background: var(--papier); position: relative; display: flex; flex-direction: column; }
+.kaart.gekozen { outline: 2px solid var(--vermiljoen); outline-offset: -1px; }
+.kaart .mini { height: 112px; background: var(--balk); border-bottom: 1px solid var(--rand); display: grid; place-items: center; }
+.kaart .tekst { padding: 8px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.kaart .tekst b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kaart .tekst span { color: var(--inkt-70); font-size: 12px; font-variant-numeric: tabular-nums; }
+.kaart .sterren { display: flex; gap: 1px; }
+.kaart .sterren .ic { width: 12px; height: 12px; }
+.kaart .zweef { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; background: var(--papier); border: 1px solid var(--rand); padding: 2px; box-shadow: 0 2px 8px var(--schaduw); }
+.kaart .zweef .knop { width: 26px; height: 26px; }
+.kaart .zweef .ic { width: 16px; height: 16px; }
+.zoekveld { display: flex; align-items: center; gap: 6px; height: 26px; border: 1px solid var(--rand); background: var(--papier); padding: 0 8px; width: 200px; color: var(--inkt-70); }
+.zoekveld .ic { width: 16px; height: 16px; }
+
+/* Export */
+.exp { position: absolute; inset: 0; display: grid; grid-template-columns: 268px 1fr; background: var(--werkvlak); }
+.bestanden { background: var(--papier); border-right: 1px solid var(--rand); padding: 8px 0; overflow: hidden; }
+.bestanden .r { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 32px; position: relative; }
+.bestanden .r:hover { background: var(--hover); }
+.bestanden .r.gekozen { background: var(--verm-zacht); box-shadow: inset 2px 0 var(--vermiljoen); }
+.bestanden .r .naam { flex: 1; }
+.bestanden .r .knop { width: 24px; height: 24px; }
+.bestanden .r .knop .ic { width: 16px; height: 16px; }
+.bestanden .onder { padding: 0 10px 6px 42px; }
+.bestanden .onder .chips { flex-wrap: wrap; }
+.bestanden .r .naam { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wissel { width: 28px; height: 16px; border-radius: 8px; background: var(--inkt-30); position: relative; flex: none; border: 0; padding: 0; }
+.wissel::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--papier); }
+.wissel[aria-checked="true"] { background: var(--inkt); }
+.wissel[aria-checked="true"]::after { left: 14px; }
+.voorbeeld { display: grid; grid-template-rows: 1fr auto; padding: 24px; gap: 12px; min-height: 0; }
+.voorbeeld .vel { box-shadow: 0 4px 18px var(--schaduw); justify-self: center; align-self: center; max-height: 100%; }
+.voorbeeld .bladeren { display: flex; justify-content: center; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.paneel { position: absolute; z-index: 30; background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 6px 18px var(--schaduw); padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; min-width: 380px; }
+.paneel > label { text-align: right; color: var(--inkt-70); }
+
+/* dialogen (4.5) */
+.dialogen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 18px; align-items: start; }
+.dialoog { background: var(--papier); border: 1px solid var(--rand); box-shadow: 0 8px 26px var(--schaduw); min-width: 0; }
+.dialoog .dkop { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 8px 16px; }
+.dialoog .dkop b { font-size: 14px; }
+.dialoog .dlijf { padding: 4px 16px 12px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.dialoog .dlijf > label { text-align: right; color: var(--inkt-70); }
+.rijtje { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.vraag { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--inkt-55); color: var(--inkt-70); display: grid; place-items: center; font-size: 11px; flex: none; }
+.dialoog .tekening { grid-column: 1 / -1; background: var(--balk); border: 1px solid var(--rand); height: 92px; }
+.dialoog .dvoet { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--rand); }
+.dknop { height: 28px; padding: 0 14px; border: 1px solid var(--inkt-55); background: var(--papier); border-radius: 3px; }
+.dknop.primair2 { background: var(--inkt); color: var(--papier); border-color: var(--inkt); font-weight: 700; }
+.dialoog .vol { grid-column: 1 / -1; }
+.toetsen { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; font-size: 12px; }
+.toetsen .t { color: var(--inkt-55); font-variant-numeric: tabular-nums; text-align: right; }
+.toetsen .kop2 { grid-column: 1 / -1; font-weight: 700; margin-top: 6px; }
+.meetlat { height: 22px; max-width: 100%; background: repeating-linear-gradient(90deg, var(--inkt) 0 1px, transparent 1px 37.8px); border-bottom: 2px solid var(--inkt); }
 
 /* tooltip (U4, MC4) */
 .tip { position: fixed; z-index: 100; pointer-events: none; background: var(--inkt); color: var(--papier); font: 12px/1.3 var(--letter); padding: 3px 7px; border-radius: 2px; white-space: nowrap; }
 
-/* iconenblad en palet */
+/* stroken (optiezone, V4) */
+.stroken { display: grid; gap: 8px; overflow-x: auto; }
+.strook { display: grid; grid-template-columns: 210px minmax(560px, 1fr); gap: 12px; align-items: center; }
+.strook > span { color: var(--inkt-70); }
+.strook .werkbalk { border: 1px solid var(--rand); height: 36px; }
+.v4 { display: flex; flex-wrap: wrap; gap: 24px; }
+.v4 figure { margin: 0; display: grid; gap: 0; width: 300px; max-width: 100%; color: var(--inkt-70); font-size: 12px; }
+.v4 figcaption { margin-top: 6px; }
+.v4 .rij { height: 16px; border: 1px solid var(--rand); border-top: 0; background: var(--balk); font-size: 10px; padding: 0 4px; display: flex; align-items: center; color: var(--inkt-70); }
+.v4 .rij:first-child { border-top: 1px solid var(--rand); }
+.v4 .doek { height: 110px; background: var(--werkvlak); border: 1px solid var(--rand); border-top: 0; }
+
+/* iconenblad, palet, controles */
 .bladrooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .ikoon { border: 1px solid var(--rand); padding: 8px; display: grid; gap: 6px; }
-.ikoon .rij { display: flex; align-items: center; gap: 8px; }
+.ikoon .rij { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ikoon .naam { font-size: 12px; color: var(--inkt-70); overflow-wrap: anywhere; }
 .ikoon .oud { width: 20px; height: 20px; }
 .ikoon .oud48 { width: 48px; height: 48px; }
@@ -142,10 +272,12 @@ button, input, select { font: inherit; color: inherit; }
 .pijlen figure { margin: 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--inkt-70); }
 .pijlen .ic { width: 72px; height: 72px; background: repeating-linear-gradient(0deg, transparent 0 2px, var(--raster) 2px 3px), repeating-linear-gradient(90deg, transparent 0 2px, var(--raster) 2px 3px); }
 table.tokens { border-collapse: collapse; width: 100%; }
-.tokens td, .tokens th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rand); vertical-align: middle; }
+.tokens td, .tokens th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rand); vertical-align: top; }
 .tokens th { font-weight: 700; font-size: 12px; color: var(--inkt-70); }
+.tokens td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .staal { width: 56px; height: 28px; border: 1px solid var(--rand); }
 .tabelvak { overflow-x: auto; }
+.uitslag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
 code { font-family: ui-monospace, monospace; font-size: 12px; }
 </style>
 
@@ -153,17 +285,22 @@ code { font-family: ui-monospace, monospace; font-size: 12px; }
 
 <header class="kop">
   <h1>StabApp Studio – nieuwe user interface</h1>
-  <p>Mockup bij het plan UI-vernieuwing. Lotus, rug 210 mm. Klik op een menu, versleep het gereedschapsvenster, wijs een knop aan voor de tooltip.</p>
+  <p>Mockups bij het plan UI-vernieuwing. Lotus, rug 210 mm. Klik op een menu, versleep de vensters, wijs een knop aan voor de tooltip.</p>
 </header>
 <nav class="kiezer" id="kiezer" aria-label="Mockups"></nav>
 <main class="podium" id="podium"></main>
-<p class="onder" id="onder"></p>
 
 <script>
-/* ================================================================ gegevens */
+/* ================================================================ gegevens (uit tests/stab/referentie) */
 const LOTUS = /*LOTUS*/null;
+const STARS = /*STARS*/null;
+const FLOWER = /*FLOWER*/null;
+const PATRONEN = /*PATRONEN*/[];
+const MOTIEVEN = /*MOTIEVEN*/[];
+const TEMPLATE = /*TEMPLATE*/"";
 const ICONEN = /*ICONEN*/[];
 const OUD = /*OUD*/{};
+/*CONTROLES*/
 
 /* ================================================================ hulp */
 function h(tag, attrs, ...kinderen) {
@@ -174,38 +311,34 @@ function h(tag, attrs, ...kinderen) {
     else if (k === "html") el.innerHTML = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const k of kinderen.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  for (const k of kinderen.flat(Infinity)) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
   return el;
 }
-function ic(naam, klas = "") {
+function svg(attrs, inhoud) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("class", "ic " + klas);
-  s.setAttribute("aria-hidden", "true");
-  s.innerHTML = `<use href="#i-${naam}"/>`;
+  for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+  s.innerHTML = inhoud;
   return s;
 }
-// Libron mist ▾ ▸ ⋮: kleine vormen in SVG
-function pijltje(richting = "omlaag") {
-  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("class", "ic m"); s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("aria-hidden", "true");
-  s.innerHTML = richting === "omlaag" ? '<path d="M2.5 4.5h7L6 8.5z" fill="currentColor"/>' : '<path d="M4.5 2.5v7L8.5 6z" fill="currentColor"/>';
-  return s;
-}
-function greepje() {
-  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("width", "10"); s.setAttribute("height", "12"); s.setAttribute("viewBox", "0 0 10 12"); s.setAttribute("aria-hidden", "true");
-  s.innerHTML = [2, 6, 10].flatMap((y) => [2, 7].map((x) => `<circle cx="${x}" cy="${y}" r="1.1" fill="var(--inkt-55)"/>`)).join("");
-  return s;
-}
+const ic = (naam, klas = "") => svg({ class: "ic " + klas, "aria-hidden": "true" }, `<use href="#i-${naam}"/>`);
+// Libron mist ▾ ▸ ⋮ ✓ ● ▲: kleine vormen in SVG
+const pijltje = (r = "omlaag") => svg({ class: "ic m", viewBox: "0 0 12 12", "aria-hidden": "true" }, r === "omlaag" ? '<path d="M2.5 4.5h7L6 8.5z" fill="currentColor"/>' : '<path d="M4.5 2.5v7L8.5 6z" fill="currentColor"/>');
+const greepje = () => svg({ width: "10", height: "12", viewBox: "0 0 10 12", "aria-hidden": "true" }, [2, 6, 10].flatMap((y) => [2, 7].map((x) => `<circle cx="${x}" cy="${y}" r="1.1" fill="var(--inkt-55)"/>`)).join(""));
 const nl = (v, d = 1) => v.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+const streep = () => h("span", { class: "streep" });
 
-/* knop met alleen een icoon: tooltip = naam (sneltoets) (U4, MC4) */
+/* knop met alleen een icoon: tooltip = naam (sneltoets) (U4, MC4); grijs: met de reden (DM6, WB3) */
 function knop(icoon, tip, o = {}) {
-  return h("button", { class: "knop" + (o.aan ? " aan" : ""), "aria-label": tip, "data-tip": o.waarom ? `${tip} – ${o.waarom}` : tip, "aria-pressed": o.schakelaar ? String(!!o.aan) : null, disabled: o.grijs || null, type: "button" }, ic(icoon));
+  return h("button", { class: "knop" + (o.aan ? " aan" : ""), "aria-label": tip, "data-tip": o.waarom ? `${tip} – ${o.waarom}` : tip, "aria-pressed": o.schakelaar ? String(!!o.aan) : null, disabled: o.grijs || null, type: "button" }, ic(icoon, o.klas || ""));
 }
+const tknop = (icoon, woord, tip, o = {}) => h("button", { class: "tknop" + (o.klas ? " " + o.klas : ""), type: "button", "data-tip": tip || null, "aria-label": woord ? null : tip }, icoon ? ic(icoon) : null, woord, o.dropdown ? pijltje() : null);
+const veld = (as, waarde, eenheid, label) => h("label", { class: "veld", "data-tip": label }, as ? h("span", { class: "as" }, as) : null, h("input", { value: waarde, "aria-label": label }), eenheid ? h("span", { class: "eenheid" }, eenheid) : null);
+const teller = (icoon, n, tip) => h("span", { class: "teller", "data-tip": tip }, ic(icoon), String(n));
+const keuze = (opties, label, gekozen) => h("select", { class: "keuze", "aria-label": label, "data-tip": label }, opties.map((o) => h("option", { selected: o === gekozen || null }, o)));
+const wissel = (aan, label) => h("button", { class: "wissel", role: "switch", "aria-checked": String(!!aan), "aria-label": label, "data-tip": label, type: "button", onclick: (e) => e.currentTarget.setAttribute("aria-checked", String(e.currentTarget.getAttribute("aria-checked") !== "true")) });
 
-/* ================================================================ menu's (4.2) */
-// [icoon, naam, sneltoets, opties]; "-" = lijn; {sub: [...]} = submenu
+/* ================================================================ menu's (4.2–4.4) */
+// [icoon, naam, sneltoets, opties]; "-" = lijn; {sub: [...]} = submenu; {info} = infoblok
 const MENU_STUDIO = {
   Bestand: [
     ["new-document", "Nieuw…", "Ctrl+N"], ["library", "Openen uit de Bibliotheek…", "Ctrl+O"],
@@ -246,170 +379,98 @@ const MENU_STUDIO = {
   ],
   Help: [["help", "Sneltoetsen…", "F1"], [null, "Over Bound", ""], "-", [null, "Foutzoeken (ontwikkelversie)", "Ctrl+Shift+D"]],
 };
+// M9: Ontwerp in de motiefmodus (Motief invoegen grijs met de reden, MI9)
+const MENU_MOTIEF = { ...MENU_STUDIO, Ontwerp: [
+  { info: "motief" }, "-",
+  ["resize", "Formaat wijzigen…", ""], ["insert_motif", "Motief invoegen…", "I", { grijs: "Motief invoegen kan niet in de motiefmodus." }], "-",
+  ["notities", "Motiefgegevens…", ""], ["nummers", "Hernummeren", ""], "-",
+  ["notities", "Notities en koppelingen…", ""],
+] };
+const MENU_BIB = {
+  Bestand: [["new-document", "Nieuw patroon…", "Ctrl+N"], "-", ["import", "Importeren .json…", ""], ["import", "Motieven importeren…", ""], "-", ["terug", "Terug naar het startvenster", ""]],
+  Bewerken: [["studio", "Openen in Studio", "Enter"], ["check-export", "Naar Export", "Ctrl+E"], "-", ["copy", "Dupliceren", "Ctrl+D"], ["rename", "Hernoemen…", "F2"],
+    ["resize", "Formaat wijzigen…", ""], ["delete", "Verwijderen", "Del"], "-", ["find_in_folder", "Tonen in Verkenner", ""], ["schaar", "Motief knippen…", ""]],
+  Beeld: [["sorteren", "Sorteren", "", { sub: [[null, "laatst gewijzigd", "", { vink: true }], [null, "titel", ""], [null, "status", ""], [null, "rug", ""], [null, "gaten", ""]] }],
+    ["filter", "Filter", "", { sub: [[null, "Tag", ""], [null, "Kenmerk", ""], [null, "Rol", ""], [null, "Status", ""], [null, "Alleen geldige", ""]] }], "-",
+    ["taal", "Taal", "", { sub: [[null, "Nederlands", "", { vink: true }], [null, "English", ""]] }]],
+  Help: [["help", "Sneltoetsen…", "F1"], [null, "Over Bound", ""]],
+};
+const MENU_EXPORT = {
+  Bestand: [["import", "Patroon laden…", "Ctrl+O"], ["export", "Exporteren", "Ctrl+E"], ["find_in_folder", "Map openen", "Ctrl+Shift+O"], "-",
+    ["zip", "Alles voor het atelier", "", { sub: [["map", "in een map", ""], ["zip", "als zip", ""]] }],
+    ["afdrukken", "Afdrukken", "", { sub: [["afdrukken", "Alles afdrukken", ""], [null, "Template", ""], [null, "Handleiding", ""], [null, "Stappenblad", ""], [null, "Wikkel", ""]] }], "-",
+    ["terug", "Terug naar het startvenster", ""]],
+  Instellingen: [["rope", "Draadmarges…", ""], ["map", "Map kiezen…", ""], ["taal", "Taal van de PDF", "", { sub: [[null, "Nederlands", ""], [null, "English", "", { vink: true }]] }], "-", [null, "Controles opnieuw", "F5"]],
+  Naaien: [["naaiproef", "Naaiproef toevoegen…", ""], ["naaiproef", "Naaiproeven…", ""], ["rope", "Draadmarges voorstellen…", ""], "-", ["box", "Doos voor dit boek…", ""]],
+  Help: [["help", "Sneltoetsen…", "F1"], [null, "Over Bound", ""]],
+};
 
-function regel(r, toestand) {
+function regel(r, t) {
   if (r === "-") return h("hr");
-  if (r.info) return infoblok();
+  if (r.info) return infoblok(r.info);
   const [icoon, naam, toets, o = {}] = r;
-  const aan = o.vink || (o.venster && toestand.vensters[o.venster]);
+  const aan = o.vink || (o.venster && t.vensters && t.vensters[o.venster]);
   const el = h("div", { class: "regel" + (o.grijs ? " grijs" : "") + (o.lezen ? " alleen-lezen" : ""), role: "menuitem", "aria-disabled": o.grijs ? "true" : null, "data-tip": o.grijs || o.tip || null },
     aan ? ic("goed", "k") : icoon ? ic(icoon, "k") : h("span"), h("span", {}, naam), h("span", { class: "toets" }, toets), o.sub ? pijltje("rechts") : h("span"));
   if (o.sub) {
     el.style.position = "relative";
-    const sub = h("div", { class: "dropdown sub", hidden: true }, o.sub.map((s) => regel(s, toestand)));
+    const sub = h("div", { class: "dropdown sub", hidden: true }, o.sub.map((s) => regel(s, t)));
     el.append(sub);
     el.addEventListener("mouseenter", () => (sub.hidden = false));
     el.addEventListener("mouseleave", () => (sub.hidden = true));
   }
   return el;
 }
-function infoblok() {
-  const d = LOTUS;
-  const paren = [["rug", "210 mm"], ["gaten", "56"], ["diepte", "40 mm"], ["lijnen", "76"], ["raster", "5 mm"], ["omslagen", "9"], ["blok", "5 mm"], ["draad", "250 cm"]];
+function infoblok(soort) {
+  const paren = soort === "motief"
+    ? [["breedte", "20 mm"], ["gaten", "8"], ["diepte", "23 mm"], ["lijnen", "10"], ["raster", "5 mm"], ["omslagen", "3"], ["kopie", "30 mm"], ["status", "genaaid"]]
+    : [["rug", "210 mm"], ["gaten", "56"], ["diepte", "40 mm"], ["lijnen", "76"], ["raster", "5 mm"], ["omslagen", "9"], ["blok", "5 mm"], ["draad", "250 cm"]];
   return h("div", {},
     h("dl", { class: "info" }, paren.flatMap(([a, b]) => [h("dt", {}, a), h("dd", {}, b)])),
-    h("div", { class: "regel alleen-lezen", "data-tip": "Vergrendelde kenmerken: wat de Studio niet kan bewerken" }, ic("slot", "k"), h("span", { style: "color:var(--inkt-70)" }, "geen vergrendelde kenmerken"), h("span"), h("span")));
+    h("div", { class: "regel alleen-lezen", "data-tip": "Vergrendelde kenmerken: wat de Studio niet kan bewerken" }, ic("slot", "k"), h("span", { class: "zacht" }, soort === "motief" ? "vergrendeld: motiefpatroon" : "geen vergrendelde kenmerken"), h("span"), h("span")));
 }
 
-/* ================================================================ het venster */
-function lijnlengte() {
-  let s = 0;
-  for (const [a, b] of LOTUS.lines) { const p = LOTUS.holes[a], q = LOTUS.holes[b]; s += Math.hypot(p[0] - q[0], p[1] - q[1]); }
-  return s;
-}
-
-function bouwApp(t) {
-  // t: { w, h, scherm, vensters:{}, gereedschapPlek:{x,y} }
-  const app = h("div", { class: "app", style: `width:${t.w}px;height:${t.h}px` });
-
-  /* ---- rij 1: menubalk (MB1–MB5) */
+/* ================================================================ raamwerk van het venster (2) */
+function frame(t) {
+  const app = h("div", { class: "app", style: `width:${t.w}px;height:${t.h}px`, "data-code": t.code });
   let open = null;
   const menus = h("div", { class: "menus", role: "menubar" });
-  for (const naam of Object.keys(MENU_STUDIO)) {
-    const b = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, naam); // geen onderstreepte letters (gebruiker, 1 dec)
-    const dd = h("div", { class: "dropdown", role: "menu", hidden: true }, MENU_STUDIO[naam].map((r) => regel(r, t)));
-    const m = h("div", { class: "menu" }, b, dd);
+  for (const [naam, regels] of Object.entries(t.menus)) {
+    const b = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, naam);
+    const dd = h("div", { class: "dropdown", role: "menu", hidden: true }, regels.map((r) => regel(r, t)));
     const zet = (aan) => { dd.hidden = !aan; b.setAttribute("aria-expanded", String(aan)); };
     b.addEventListener("click", (e) => { e.stopPropagation(); const was = open === zet; if (open) open(false); open = was ? null : zet; if (!was) zet(true); });
     b.addEventListener("mouseenter", () => { if (open && open !== zet) { open(false); open = zet; zet(true); } }); // DM7
-    menus.append(m);
+    dd.addEventListener("click", (e) => e.stopPropagation());
+    menus.append(h("div", { class: "menu" }, b, dd));
+    if (t.menuOpen === naam) { zet(true); open = zet; }
   }
   app.addEventListener("click", () => { if (open) { open(false); open = null; } });
-
   const schermen = h("div", { class: "schermen", role: "tablist" },
-    [["library", "Bibliotheek"], ["studio", "Studio"], ["check-export", "Export"]].map(([i, w]) =>
-      h("button", { type: "button", role: "tab", "aria-selected": String(w === "Studio") }, ic(i, "k"), w)));
-  const schakelaars = h("div", { class: "schakelaars" },
+    [["library", "Bibliotheek", "M11"], ["studio", "Studio", "M1"], ["check-export", "Export", "M13"]].map(([i, w, naar]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": String(w === t.scherm), onclick: () => toon(naar) }, ic(i, "k"), w)));
+  const schakelaars = t.scherm === "Studio" ? [streep(), h("div", { class: "schakelaars" },
     [["gereedschap", "Gereedschap"], ["reeks", "Reeks"], ["controles", "Controles"], ["modules", "Modules"]].map(([v, w]) =>
-      knop(v, `${w} (venster)`, { schakelaar: true, aan: t.vensters[v] })));
+      knop(v, `${w} (venster)`, { schakelaar: true, aan: t.vensters[v] })))] : [];
   app.append(h("div", { class: "menubalk" },
     h("button", { class: "terug", type: "button", "data-tip": "Terug naar het startvenster", "aria-label": "Terug naar het startvenster" }, ic("terug", "k"), "Bound"),
-    menus,
-    h("div", { class: "titel" }, h("b", {}, "Lotus"), h("span", { class: "nietbewaard", "data-tip": "Niet bewaarde wijzigingen", role: "img", "aria-label": "niet bewaard" })),
-    schermen, h("span", { class: "streep", style: "align-self:center" }), schakelaars));
-
-  /* ---- rij 2: werkbalk (2.2) */
-  const g = !t.selectie; // niets gekozen: selectieknoppen grijs (WB3)
-  const vast = [
-    knop("new-document", "Nieuw… (Ctrl+N)"), knop("save", "Opslaan (Ctrl+S)"), "|",
-    knop("undo", "Ongedaan maken: lijn (Ctrl+Z)"), knop("redo", "Opnieuw (Ctrl+Y)", { grijs: true, waarom: "niets om opnieuw te doen" }), "|",
-    knop("delete", "Verwijderen (Del)", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }), knop("flip", "Spiegelen", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }),
-    knop("row_of_copies", "Rij van kopieën… (Ctrl+R)", { grijs: g, waarom: g && "kies eerst gaten of lijnen" }), "|",
-    knop("insert_motif", "Motief invoegen… (I)"), knop("resize", "Formaat wijzigen…"), "|",
-    knop("nummers", "Nummers (N)", { schakelaar: true }), knop("raster", "Raster", { schakelaar: true, aan: true }), knop("ruler", "Millimeters (U)", { schakelaar: true }),
-    knop("achterkant", "Achterkant (B)", { schakelaar: true }), knop("turn_upright", "Rechtop (R)", { schakelaar: true }), "|",
-    knop("fit_to_frame", "Passend (Ctrl+0)"), "|",
-    knop("needle", "Naaisimulatie (S)"), "|",
-  ].map((x) => (x === "|" ? h("span", { class: "streep" }) : x));
-  // optiezone: Selecteren, niets gekozen (2.2)
-  const filter = h("div", { class: "groep", role: "group", "aria-label": "Selectiefilter" },
-    [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen"], ["omslag", "omslagen"]].map(([i, w, aan]) =>
-      knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })));
-  const opties = h("div", { class: "opties" },
-    filter);
-  app.append(h("div", { class: "werkbalk", role: "toolbar", "aria-label": "Werkbalk" }, vast, opties,
-    h("button", { class: "primair", type: "button", "data-tip": "Controleren en exporteren (Ctrl+E)" }, ic("check-export"), "Exporteren")));
-
-  /* ---- canvas */
-  const canvas = h("div", { class: "canvas", "aria-label": "Ontwerp (canvas)" });
+    menus, h("div", { class: "titel" }, t.titel), schermen, schakelaars));
+  app.append(h("div", { class: "werkbalk", role: "toolbar", "aria-label": "Werkbalk" }, t.werkbalk));
+  const canvas = h("div", { class: "canvas" });
   app.append(canvas);
-  canvas.append(tekenOntwerp(t));
-  canvas.append(gereedschapsvenster(t, canvas));
-
-  /* ---- statusbalk (2.5) */
-  // SB1: korte hulptekst (voorstel: nieuwe sleutel stab.studio.hintKort.select); de hele tekst (stab.studio.hint.select) in de tooltip
-  const hint = "Klik kiest; Shift of Ctrl erbij; kader slepen; gat of punt slepen verplaatst; klik op een kruising draait om";
-  const hintKort = "Klik kiest · Shift erbij";
-  app.append(h("div", { class: "statusbalk" },
-    h("div", { class: "hulp", "data-tip": hint }, h("span", {}, hintKort)),
-    h("div", { "data-tip": "Cursor: langs de rug (x) en in de diepte (d)" }, "x 104,5  d 12,0 mm"),
-    h("div", { "data-tip": "Niets gekozen: alle lijnen samen" }, ic("line"), `${nl(lijnlengte(), 0)} mm`),
-    h("div", {}, h("button", { class: "chip", type: "button", "data-tip": "Controles: alles geslaagd. Klik opent het venster Controles." }, ic("goed"), "naaibaar")),
-    h("div", { "data-tip": "Draad: lijnen 120,6 + doorsteken 80,5 + omslagen 19,0 + speling 11,0 + staarten 16,0 cm, afgerond op 5 cm" }, ic("rope"), "250 cm"),
-    h("div", { "data-tip": "Rugmaat" }, "210 mm"),
-    h("div", { class: "zoom" },
-      h("button", { type: "button", "aria-label": "Uitzoomen", "data-tip": "Uitzoomen (Ctrl+−)", style: "font-size:15px" }, "−"),
-      h("input", { type: "range", min: "10", max: "800", value: String(t.zoom), "aria-label": "Zoom", id: `zoom-${t.w}` }),
-      h("button", { type: "button", "aria-label": "Inzoomen", "data-tip": "Inzoomen (Ctrl++)", style: "font-size:15px" }, "+"),
-      h("span", { style: "width:44px;text-align:right" }, `${t.zoom} %`),
-      h("button", { type: "button", "data-tip": "Ware grootte (Ctrl+1)", "aria-label": "Ware grootte" }, ic("ware-grootte")),
-      h("button", { type: "button", "data-tip": "Passend (Ctrl+0)", "aria-label": "Passend" }, ic("fit_to_frame")))));
+  t.canvas(canvas);
+  app.append(h("div", { class: "statusbalk" }, t.status()));
   return app;
 }
+const titelStudio = (naam, o = {}) => [h("b", {}, naam), o.motief ? h("span", { class: "label" }, "motief") : null,
+  h("span", { class: "nietbewaard", "data-tip": "Niet bewaarde wijzigingen", role: "img", "aria-label": "niet bewaard" })];
 
-/* ---- het ontwerp op het canvas (CV1–CV3): lotus 210, rug onder, kop links (zoals Canvas.svelte) */
-function tekenOntwerp(t) {
-  const W = t.w, H = t.h - 30 - 36 - 24;
-  const rug = 210, diepte = 40, raster = 5;
-  const k = Math.min((W - 160) / rug, (H - 160) / diepte); // passend
-  t.zoom = Math.round((k / (96 / 25.4)) * 100); // % van ware grootte (96 dpi)
-  const ox = (W - rug * k) / 2, oy = (H + diepte * k) / 2; // oy = rugrand
-  const X = (x) => ox + x * k, Y = (d) => oy - d * k;
-  let s = `<svg class="ontwerp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
-  s += `<rect x="${X(0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="var(--papier)"/>`;
-  for (let x = raster; x < rug; x += raster) s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(diepte)}" y2="${oy}" stroke="var(--raster)" stroke-width="1"/>`;
-  for (let d = raster; d < diepte; d += raster) s += `<line x1="${X(0)}" x2="${X(rug)}" y1="${Y(d)}" y2="${Y(d)}" stroke="var(--raster)" stroke-width="1"/>`;
-  s += `<rect x="${X(0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="none" stroke="var(--rand)"/>`;
-  s += `<line x1="${X(0)}" x2="${X(rug)}" y1="${oy}" y2="${oy}" stroke="var(--inkt)" stroke-width="1.5"/>`;
-  // kop en staart
-  s += `<text x="${X(0) - 10}" y="${Y(diepte / 2) + 4}" text-anchor="end" font-size="12" fill="var(--inkt-70)" font-family="Libron">kop</text>`;
-  s += `<text x="${X(rug) + 10}" y="${Y(diepte / 2) + 4}" font-size="12" fill="var(--inkt-70)" font-family="Libron">staart</text>`;
-  s += `<text x="${X(rug / 2)}" y="${oy + 18}" text-anchor="middle" font-size="12" fill="var(--inkt-70)" font-family="Libron">rugkant</text>`;
-  const kl = (sel) => (sel ? "var(--vermiljoen)" : "var(--inkt)");
-  const gekozen = new Set(t.gekozenGaten || []);
-  for (const [a, b] of LOTUS.lines) {
-    const p = LOTUS.holes[a], q = LOTUS.holes[b];
-    s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${kl(false)}" stroke-width="1.6" stroke-linecap="round"/>`;
-  }
-  for (const w of LOTUS.wraps) {
-    const p = LOTUS.holes[w.hole];
-    if (w.kind === "spine") s += `<path d="M${X(p[0])} ${Y(p[1])}V${oy + 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(p[0]) - 3} ${oy + 7}h6" stroke="var(--inkt)" stroke-width="1.6"/>`;
-    if (w.kind === "head") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(0) - 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(0) - 7} ${Y(p[1]) - 3}v6" stroke="var(--inkt)" stroke-width="1.6"/>`;
-    if (w.kind === "tail") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(rug) + 7}" stroke="var(--inkt)" stroke-width="1.6" fill="none"/><path d="M${X(rug) + 7} ${Y(p[1]) - 3}v6" stroke="var(--inkt)" stroke-width="1.6"/>`;
-  }
-  for (const [n, p] of Object.entries(LOTUS.holes)) {
-    const sel = gekozen.has(Number(n));
-    s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(3.2, k * 0.6)}" fill="${sel ? "var(--vermiljoen)" : "var(--papier)"}" stroke="${kl(sel)}" stroke-width="1.6"/>`;
-    if (Number(n) === LOTUS.knot) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(1.4, k * 0.25)}" fill="var(--inkt)"/>`;
-  }
-  return h("div", { html: s + "</svg>" }).firstChild;
-}
-
-/* ---- gereedschapsvenster (GV1–GV7), versleepbaar met vastklikken (GV5) */
-const GEREEDSCHAP = [
-  ["selection", "Selecteren (V)"], ["move", "Verplaatsen (M)"], ["copy", "Kopiëren (C)"],
-  ["line", "Lijn (L)"], ["hole", "Gat (H)"], ["knot", "Knoop (K)"], ["tie-off", "Afhechtlijn (T)"],
-  ["eraser", "Gum (E)"], ["zoom", "Zoom (Z) – optioneel"], // Hand vervalt (gebruiker): slepen blijft met spatie
-];
-function gereedschapsvenster(t, canvas) {
-  const actief = t.gereedschap || "selection";
-  const v = h("div", { class: "venster gereedschap", role: "toolbar", "aria-label": "Gereedschap", style: `left:${t.gvPlek?.x ?? 8}px;top:${t.gvPlek?.y ?? 8}px` });
-  const greep = h("div", { class: "greep", "data-tip": "Slepen om te verplaatsen; dicht bij een rand klikt het vast" }, greepje(), knop("sluiten", "Gereedschap sluiten"));
-  const rooster = h("div", { class: "rooster" }, GEREEDSCHAP.map(([i, tip]) => {
-    const grijs = (i === "move" || i === "copy") && !t.selectie ? "kies eerst gaten of lijnen" : i === "zoom" ? "optioneel (V5)" : null; // GV4
-    return knop(i, tip, { aan: i === actief, grijs: !!grijs, waarom: grijs });
-  }));
-  v.append(greep, rooster);
+/* ================================================================ zwevende vensters (2.3, 2.4) */
+function zwevend(canvas, o) {
+  const v = h("div", { class: "venster" + (o.klas ? " " + o.klas : "") + (o.doorzichtig ? " doorzichtig" : ""), role: o.rol || "dialog", "aria-label": o.titel,
+    style: `left:${o.x}px;top:${o.y}px;${o.w ? `width:${o.w}px;` : ""}${o.h ? `height:${o.h}px;` : ""}` });
+  const greep = h("div", { class: "greep", "data-tip": "Slepen om te verplaatsen; dicht bij een rand klikt het vast" }, greepje(), h("span", { class: "naam" }, o.woord || ""), knop("sluiten", `${o.titel} sluiten`));
+  v.append(greep, o.inhoud);
   let start = null;
   greep.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return;
@@ -427,14 +488,460 @@ function gereedschapsvenster(t, canvas) {
     v.style.left = x + "px"; v.style.top = y + "px";
   });
   greep.addEventListener("pointerup", () => { start = null; greep.style.cursor = ""; });
+  canvas.append(v);
   return v;
+}
+const GEREEDSCHAP = [ // GV2 (Hand vervalt; slepen blijft met de spatie)
+  ["selection", "Selecteren (V)"], ["move", "Verplaatsen (M)"], ["copy", "Kopiëren (C)"],
+  ["line", "Lijn (L)"], ["hole", "Gat (H)"], ["knot", "Knoop (K)"], ["tie-off", "Afhechtlijn (T)"],
+  ["eraser", "Gum (E)"], ["zoom", "Zoom (Z)"],
+];
+function gereedschapsvenster(canvas, t) {
+  const rooster = h("div", { class: "rooster" }, GEREEDSCHAP.map(([i, tip]) => {
+    const grijs = t.gvGrijs ? "niet tijdens de naaisimulatie" : t.leeg ? "geen ontwerp open" : (i === "move" || i === "copy") && !t.selectie ? "kies eerst gaten of lijnen" : i === "zoom" ? "optioneel (V5)" : null; // GV4, NSU4
+    return knop(i, tip, { aan: i === "selection" && !t.leeg && !t.gvGrijs, grijs: !!grijs, waarom: grijs });
+  }));
+  const pl = t.gvPlek || { x: 8, y: 8 };
+  return zwevend(canvas, { titel: "Gereedschap", x: pl.x, y: pl.y, inhoud: rooster, klas: "gereedschap", rol: "toolbar" });
+}
+
+/* ================================================================ canvas: het ontwerp (CV1–CV3) */
+// rug onder, kop links (zoals Canvas.svelte); x langs de rug, d in de diepte
+function teken(t, W, H) {
+  const o = t.ontwerp;
+  const x0 = o.x0 ?? 0, rug = o.rug, diepte = o.diepte, raster = o.raster;
+  const k = Math.min((W - 160) / rug, (H - 200) / diepte);
+  t.zoom = Math.round((k / (96 / 25.4)) * 100); // % van ware grootte (96 dpi)
+  const ox = (W - rug * k) / 2, oy = (H + diepte * k) / 2;
+  const X = (x) => ox + (x - x0) * k, Y = (d) => oy - d * k;
+  const g = o.data, sel = new Set(t.gekozenGaten || []), selL = new Set((t.gekozenLijnen || []).map((l) => l.join("-")));
+  let s = `<svg class="ontwerp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" font-family="Libron">`;
+  s += `<rect x="${X(x0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="var(--papier)"/>`;
+  for (let x = x0 + raster; x < x0 + rug - 1e-6; x += raster) s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(diepte)}" y2="${oy}" stroke="var(--raster)"/>`;
+  for (let d = raster; d < diepte; d += raster) s += `<line x1="${X(x0)}" x2="${X(x0 + rug)}" y1="${Y(d)}" y2="${Y(d)}" stroke="var(--raster)"/>`;
+  s += `<rect x="${X(x0)}" y="${Y(diepte)}" width="${rug * k}" height="${diepte * k}" fill="none" stroke="var(--rand)"/>`;
+  s += `<line x1="${X(x0)}" x2="${X(x0 + rug)}" y1="${oy}" y2="${oy}" stroke="var(--inkt)" stroke-width="1.5"/>`;
+  if (!o.motief) {
+    s += `<text x="${X(x0) - 10}" y="${Y(diepte / 2) + 4}" text-anchor="end" font-size="12" fill="var(--inkt-70)">kop</text>`;
+    s += `<text x="${X(x0 + rug) + 10}" y="${Y(diepte / 2) + 4}" font-size="12" fill="var(--inkt-70)">staart</text>`;
+  } else s += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(diepte)}" y2="${oy}" stroke="var(--inkt-30)" stroke-dasharray="4 3"/>`;
+  s += `<text x="${X(x0 + rug / 2)}" y="${oy + 20}" text-anchor="middle" font-size="12" fill="var(--inkt-70)">${o.motief ? "rugkant · x = 0 in het midden" : "rugkant"}</text>`;
+  const r = Math.max(3.4, Math.min(k * 0.6, 6));
+  const lijnen = (data, dx, kleur, breed = 1.6, extra = "") => data.lines.map(([a, b]) => {
+    const p = data.holes[a], q = data.holes[b];
+    const gek = selL.has(`${a}-${b}`) || selL.has(`${b}-${a}`);
+    return `<line x1="${X(p[0] + dx)}" y1="${Y(p[1])}" x2="${X(q[0] + dx)}" y2="${Y(q[1])}" stroke="${gek ? "var(--vermiljoen)" : kleur}" stroke-width="${gek ? 2.6 : breed}" stroke-linecap="round" ${extra}/>`;
+  }).join("");
+  const omslagen = (data, dx, kleur) => data.wraps.map((w) => {
+    const p = data.holes[w.hole];
+    const a = `stroke="${kleur}" stroke-width="1.6" fill="none"`;
+    if (w.kind === "spine") return `<path d="M${X(p[0] + dx)} ${Y(p[1])}V${oy + 7}M${X(p[0] + dx) - 3} ${oy + 7}h6" ${a}/>`;
+    if (w.kind === "head") return `<path d="M${X(p[0] + dx)} ${Y(p[1])}H${X(x0) - 7}M${X(x0) - 7} ${Y(p[1]) - 3}v6" ${a}/>`;
+    if (w.kind === "tail") return `<path d="M${X(p[0] + dx)} ${Y(p[1])}H${X(x0 + rug) + 7}M${X(x0 + rug) + 7} ${Y(p[1]) - 3}v6" ${a}/>`;
+    if (w.kind === "angled") return `<path d="M${X(p[0] + dx)} ${Y(p[1])}L${X(w.point)} ${oy + 6}" ${a}/>`;
+    return "";
+  }).join("");
+  const gaten = (data, dx, kleur, vul = "var(--papier)") => Object.entries(data.holes).map(([n, p]) => {
+    const gek = sel.has(Number(n));
+    let c = `<circle cx="${X(p[0] + dx)}" cy="${Y(p[1])}" r="${r}" fill="${gek ? "var(--vermiljoen)" : vul}" stroke="${gek ? "var(--vermiljoen)" : kleur}" stroke-width="1.6"/>`;
+    if (Number(n) === data.knot) c += `<circle cx="${X(p[0] + dx)}" cy="${Y(p[1])}" r="${r * 0.42}" fill="${gek ? "var(--papier)" : kleur}"/>`;
+    return c;
+  }).join("");
+  for (const dx of o.kopieen || []) s += lijnen(g, dx, "var(--inkt-30)") + gaten(g, dx, "var(--inkt-30)"); // kopieën in de motiefmodus
+  if (t.sim) {
+    // NSU3: genaaid in inkt, de huidige draad en de naald in vermiljoen, de rest grijs
+    s += lijnen(g, 0, "var(--inkt-30)") + omslagen(g, 0, "var(--inkt-30)");
+    const st = g.stappen;
+    for (let i = 1; i < t.sim - 1; i++) { const p = g.holes[st[i - 1][0]], q = g.holes[st[i][0]]; s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--inkt)" stroke-width="2" stroke-linecap="round"/>`; }
+    const p = g.holes[st[t.sim - 2][0]], q = g.holes[st[t.sim - 1][0]];
+    s += gaten(g, 0, "var(--inkt)");
+    s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--vermiljoen)" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${r + 1}" fill="var(--vermiljoen)"/>`;
+    // de naald: een schuine schacht met een oog, in vermiljoen
+    const nx = X(q[0]), ny = Y(q[1]);
+    s += `<path d="M${nx + 3} ${ny - 3}L${nx + 30} ${ny - 30}" stroke="var(--vermiljoen)" stroke-width="3" stroke-linecap="round"/><ellipse cx="${nx + 27}" cy="${ny - 27}" rx="1.4" ry="3.2" transform="rotate(45 ${nx + 27} ${ny - 27})" fill="var(--papier)"/>`;
+  } else {
+    s += lijnen(g, 0, "var(--inkt)") + omslagen(g, 0, "var(--inkt)") + gaten(g, 0, "var(--inkt)");
+  }
+  if (t.extraGat) { // M6: los gat, gekozen
+    const [gx, gd] = t.extraGat;
+    s += `<circle cx="${X(gx)}" cy="${Y(gd)}" r="${r + 6}" fill="var(--verm-zacht)" stroke="var(--vermiljoen)" stroke-dasharray="3 2"/><circle cx="${X(gx)}" cy="${Y(gd)}" r="${r}" fill="var(--vermiljoen)"/>`;
+  }
+  if (t.kruising) { // M3: gekozen kruising
+    const [x, d] = t.kruising;
+    s += `<circle cx="${X(x)}" cy="${Y(d)}" r="12" fill="none" stroke="var(--vermiljoen)" stroke-width="2"/>`;
+  }
+  if (t.spook) { // M8: spook in vermiljoen (CV3); een fout gat gevuld, met een papieren kruisje
+    const sp = t.spook, rood = new Set(sp.rood);
+    s += lijnen(sp.data, sp.dx, "var(--vermiljoen)", 1.6, 'stroke-dasharray="5 3"');
+    for (const [n, p] of Object.entries(sp.data.holes)) {
+      const cx = X(p[0] + sp.dx), cy = Y(p[1]);
+      if (rood.has(Number(n))) s += `<circle cx="${cx}" cy="${cy}" r="${r + 2}" fill="var(--vermiljoen)"/><path d="M${cx - 3} ${cy - 3}l6 6M${cx + 3} ${cy - 3}l-6 6" stroke="var(--papier)" stroke-width="1.8"/>`;
+      else s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--papier)" stroke="var(--vermiljoen)" stroke-width="1.6"/>`;
+    }
+    s += `<line x1="${X(sp.dx)}" x2="${X(sp.dx)}" y1="${Y(diepte) - 6}" y2="${oy + 10}" stroke="var(--vermiljoen)" stroke-dasharray="2 3"/>`;
+  }
+  return h("div", { html: s + "</svg>" }).firstChild;
+}
+const ONTWERP_LOTUS = { rug: 210, diepte: 40, raster: 5, data: LOTUS };
+const ONTWERP_STARS = { rug: 210, diepte: 40, raster: 1.25, data: STARS };
+const ONTWERP_MOTIEF = { rug: 90, x0: -45, diepte: 30, raster: 5, data: FLOWER, motief: true, kopieen: [-30, 30] };
+function lijnlengte(d) { let s = 0; for (const [a, b] of d.lines) { const p = d.holes[a], q = d.holes[b]; s += Math.hypot(p[0] - q[0], p[1] - q[1]); } return s; }
+
+/* ================================================================ Studio */
+function werkbalkStudio(t) {
+  const g = !t.selectie, w = g ? "kies eerst gaten of lijnen" : null;
+  const leeg = t.leeg ? "geen ontwerp open" : null;
+  return [
+    knop("new-document", "Nieuw… (Ctrl+N)"), knop("save", "Opslaan (Ctrl+S)", { grijs: !!leeg, waarom: leeg }), streep(),
+    knop("undo", "Ongedaan maken: lijn (Ctrl+Z)", { grijs: !!leeg, waarom: leeg }), knop("redo", "Opnieuw (Ctrl+Y)", { grijs: true, waarom: "niets om opnieuw te doen" }), streep(),
+    knop("delete", "Verwijderen (Del)", { grijs: g, waarom: w }), knop("flip", "Spiegelen", { grijs: g, waarom: w }), knop("row_of_copies", "Rij van kopieën… (Ctrl+R)", { grijs: g, waarom: w }), streep(),
+    knop("insert_motif", "Motief invoegen… (I)", { grijs: !!(leeg || t.motiefModus), waarom: leeg || (t.motiefModus ? "kan niet in de motiefmodus" : null) }), knop("resize", "Formaat wijzigen…", { grijs: !!leeg, waarom: leeg }), streep(),
+    knop("nummers", "Nummers (N)", { schakelaar: true }), knop("raster", "Raster", { schakelaar: true, aan: true }), knop("ruler", "Millimeters (U)", { schakelaar: true }),
+    knop("achterkant", "Achterkant (B)", { schakelaar: true }), knop("turn_upright", "Rechtop (R)", { schakelaar: true }), streep(),
+    knop("fit_to_frame", "Passend (Ctrl+0)"), streep(),
+    knop("needle", "Naaisimulatie (S)", { schakelaar: true, aan: !!t.sim, grijs: !!leeg, waarom: leeg }), streep(),
+    h("div", { class: "opties" }, t.opties || []),
+    h("button", { class: "primair", type: "button", "data-tip": leeg ? "Controleren en exporteren (Ctrl+E) – geen ontwerp open" : "Controleren en exporteren (Ctrl+E)", disabled: leeg || null }, ic("check-export"), "Exporteren"),
+  ];
+}
+const filterZone = () => [h("div", { class: "groep", role: "group", "aria-label": "Selectiefilter" },
+  [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen"], ["omslag", "omslagen"]].map(([i, w, aan]) => knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })))];
+
+function controleChip(c) {
+  if (!c) return h("div", { style: "width:96px" });
+  if (c.ok) return h("div", {}, h("button", { class: "chip", type: "button", "data-tip": c.tip || "Controles: alles geslaagd. Klik opent het venster Controles." }, ic("goed"), c.ok));
+  return h("div", {}, h("button", { class: "chip", type: "button", "data-tip": c.tip || `${c.fout} fouten en ${c.waarsch} waarschuwing. Klik opent het venster Controles.` },
+    c.fout ? [ic("fout", "v"), String(c.fout)] : null, c.waarsch ? [ic("waarschuwing", "v"), String(c.waarsch)] : null));
+}
+function statusStudio(t) {
+  const s = t.statusInhoud || {};
+  return [
+    h("div", { class: "hulp", "data-tip": s.hintVol || s.hint || null }, h("span", {}, s.hint ?? "")),
+    h("div", { "data-tip": s.cursor ? "Cursor: langs de rug (x) en in de diepte (d)" : null, style: "min-width:128px" }, s.cursor ?? ""),
+    h("div", { "data-tip": s.sel ? s.selTip || "Selectie" : null, style: "min-width:96px" }, s.sel ?? ""),
+    controleChip(s.controles),
+    h("div", { "data-tip": s.draad ? "Draad: lijnen 120,6 + doorsteken 80,5 + omslagen 19,0 + speling 11,0 + staarten 16,0 cm, afgerond op 5 cm" : null }, s.draad ? [ic("rope"), s.draad] : ""),
+    h("div", { "data-tip": s.rug ? "Rugmaat" : null }, s.rug ?? ""),
+    h("div", { class: "zoom" },
+      h("button", { type: "button", "aria-label": "Uitzoomen", "data-tip": "Uitzoomen (Ctrl+−)", style: "font-size:15px" }, "−"),
+      h("input", { type: "range", min: "10", max: "800", value: String(t.zoom || 100), "aria-label": "Zoom", id: `zoom-${t.code}` }),
+      h("button", { type: "button", "aria-label": "Inzoomen", "data-tip": "Inzoomen (Ctrl++)", style: "font-size:15px" }, "+"),
+      h("span", { style: "width:44px;text-align:right" }, t.zoom ? `${t.zoom} %` : ""),
+      h("button", { type: "button", "data-tip": "Ware grootte (Ctrl+1)", "aria-label": "Ware grootte" }, ic("ware-grootte")),
+      h("button", { type: "button", "data-tip": "Passend (Ctrl+0)", "aria-label": "Passend" }, ic("fit_to_frame"))),
+  ];
+}
+const HINT_SELECT = "Klik kiest; Shift of Ctrl erbij; kader slepen; gat of punt slepen verplaatst; klik op een kruising draait om";
+function studio(t) {
+  t.vensters = { gereedschap: true, ...(t.vensters || {}) };
+  t.menus = t.motiefModus ? MENU_MOTIEF : MENU_STUDIO;
+  t.scherm = "Studio";
+  t.titel = t.leeg ? [h("b", { class: "zacht" }, "Geen ontwerp open")] : titelStudio(t.naam || "Lotus", { motief: t.motiefModus });
+  t.werkbalk = werkbalkStudio(t);
+  t.status = () => statusStudio(t); // na het tekenen: dan is de zoom bekend
+  t.canvas = (c) => {
+    const W = t.w, H = t.h - 30 - 36 - 24;
+    if (t.leeg) {
+      c.append(h("div", { class: "leegvlak" }, ic("new-document", "groot"),
+        h("div", { class: "rij" }, tknop("new-document", "Nieuw…", "Nieuw ontwerp (Ctrl+N)", { klas: "groot2" }), tknop("library", "Openen…", "Openen uit de Bibliotheek (Ctrl+O)", { klas: "groot2" }))));
+    } else c.append(teken(t, W, H));
+    if (t.vensters.gereedschap) gereedschapsvenster(c, t);
+    for (const f of t.extra || []) f(c, t);
+  };
+  return frame(t);
+}
+
+/* ---- vensters met inhoud */
+function reeksVenster(c, o) {
+  const st = LOTUS.stappen;
+  const items = [];
+  for (let i = 0; i < Math.min(st.length, 40); i++) {
+    const [gat, ww, om, kop] = st[i];
+    if (kop) items.push(h("li", { class: "kop" }, kop.replace("flower", "bloem")));
+    items.push(h("li", { class: i + 1 === o.stap ? "nu" : null, "data-tip": "Klik kiest de draad op het canvas" }, h("span", { style: "width:24px;text-align:right", class: "zacht" }, String(i + 1)), `${ww === "enter" ? "in" : "uit"} ${gat}`, om ? h("span", { class: "r" }, `${om} omslag${om > 1 ? "en" : ""}`) : null));
+  }
+  const lijst = h("ul", { class: "lijst" }, items);
+  const scroll = h("div", { style: "overflow:auto;flex:1;min-height:0" }, lijst);
+  const inhoud = h("div", { class: "lijf", style: "display:flex;flex-direction:column" },
+    h("div", { class: "vensterkop", "data-tip": "Draadlengte: knip 250 cm" }, ic("rope"), "250 cm", h("span", { class: "zacht", style: "margin-left:auto" }, `${st.length} stappen`)),
+    scroll,
+    h("div", { class: "vensterbodem", style: "flex-direction:column;align-items:stretch" },
+      h("div", { class: "inklap", "data-tip": "Inklappen: voorbeeld van de gekozen stap" }, pijltje(), `Stap ${o.stap}`), stapVakje(o.stap)));
+  const v = zwevend(c, { titel: "Reeks", woord: "Reeks", x: o.x, y: o.y, w: 230, h: o.h || 470, inhoud, doorzichtig: o.doorzichtig });
+  setTimeout(() => { const nu = lijst.querySelector(".nu"); if (nu) scroll.scrollTop = nu.offsetTop - 90; }, 30);
+  return v;
+}
+function stapVakje(k) { // het vakje van het stappenblad, vereenvoudigd: de laatste stappen, de huidige in vermiljoen
+  const st = LOTUS.stappen, ids = st.slice(Math.max(0, k - 4), k).map((s) => s[0]);
+  const pts = ids.map((n) => LOTUS.holes[n]);
+  const bloem = Object.values(LOTUS.holes).filter((p) => p[0] < 30);
+  const X = (x) => 40 + (x - 5) * 6, Y = (d) => 102 - d * 3.6;
+  let s = `<rect width="206" height="112" fill="var(--papier)"/><line x1="0" x2="206" y1="104" y2="104" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  for (const p of bloem) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="var(--papier)" stroke="var(--inkt-55)"/>`;
+  for (let i = 1; i < pts.length; i++) s += `<line x1="${X(pts[i - 1][0])}" y1="${Y(pts[i - 1][1])}" x2="${X(pts[i][0])}" y2="${Y(pts[i][1])}" stroke="${i === pts.length - 1 ? "var(--vermiljoen)" : "var(--inkt)"}" stroke-width="${i === pts.length - 1 ? 2.4 : 1.4}"/>`;
+  const q = pts[pts.length - 1];
+  s += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.6" fill="var(--vermiljoen)"/>`;
+  return svg({ width: "206", height: "112", viewBox: "0 0 206 112", "aria-label": `Voorbeeld van stap ${k}`, role: "img", style: "border:1px solid var(--rand);margin-top:4px" }, s);
+}
+function controlesVenster(c, o) {
+  const regels = o.fouten
+    ? [["fout", "gaten zonder lijn: 57", true], ["fout", "gaten die vanaf de knoop niet te bereiken zijn: 57"], ["waarschuwing", "het drukste gat 1 krijgt 7 steken (streef naar hooguit 5)"]]
+    : [["goed", "Alle controles geslaagd."], [null, "kleinste afstand 7,1 mm (gaten 2 en 4)"], [null, "het drukste gat 1 krijgt 7 steken"], [null, "8,0–23,0 mm van de rugkant"]];
+  const inhoud = h("ul", { class: "lijst lijf" }, regels.map(([i, tekst, nu]) => h("li", { class: nu ? "nu" : null, "data-tip": i && i !== "goed" ? "Klik kiest het onderdeel op het canvas" : null }, i ? ic(i, i === "goed" ? "" : "v") : h("span", { style: "width:14px" }), h("span", { class: i ? null : "zacht" }, tekst))));
+  return zwevend(c, { titel: "Controles", woord: "Controles", x: o.x, y: o.y, w: 340, inhoud, doorzichtig: o.doorzichtig });
+}
+function modulesVenster(c, o) {
+  const inhoud = h("div", { class: "lijf" },
+    h("ul", { class: "lijst" }, LOTUS.modules.map(([naam, n], i) => h("li", { class: i === 3 ? "nu" : null, "data-tip": "Slepen om te ordenen: de reeks naait de modules in deze volgorde" },
+      greepje(), h("span", {}, naam.replace("flower", "bloem")), h("span", { class: "r" }, `${n} gaten`),
+      knop("rename", "Hernoemen", { klas: "k" }), knop("delete", "Verwijderen", { klas: "k" })))),
+    h("div", { class: "vensterbodem" }, h("input", { placeholder: "Naam van de module", "aria-label": "Naam van de module" }), tknop("modules", "Module van selectie", "Module maken van de gekozen gaten")));
+  inhoud.querySelectorAll(".knop").forEach((b) => { b.style.width = "22px"; b.style.height = "22px"; });
+  return zwevend(c, { titel: "Modules", woord: "Modules", x: o.x, y: o.y, w: 330, inhoud, doorzichtig: o.doorzichtig });
+}
+function toast(c, soort, tekst, actie) {
+  c.append(h("div", { class: "toast" + (soort === "fout" ? " fout" : ""), role: "status" },
+    ic(soort === "info" ? "goed" : soort, soort === "info" ? "" : "v"), h("span", { class: "tekst" }, tekst),
+    actie ? h("button", { class: "dknop", type: "button" }, actie) : null, knop("sluiten", "Melding sluiten")));
+}
+
+/* ---- optiezones (2.2) */
+function zoneGat(n) {
+  const p = LOTUS.holes[n];
+  const door = LOTUS.stappen.filter((s) => s[0] === n).length;
+  const lijnen = LOTUS.lines.filter((l) => l.includes(n)).length;
+  const oms = LOTUS.wraps.filter((w) => w.hole === n).length;
+  return [ic("hole"), h("b", { class: "tekst", "data-tip": `Gat ${n}, genaaid als ${n}` }, `Gat ${n} → ${n}`),
+    veld("x", nl(p[0]), "mm", "x langs de rug (mm)"), veld("d", nl(p[1]), "mm", "d in de diepte (mm)"),
+    teller("needle", door, "Doorsteken"), teller("line", lijnen, "Lijnen"), teller("omslag", oms, "Omslagen")];
+}
+const zoneKruising = () => [ic("kruising"), h("b", { class: "tekst", "data-tip": "A = lijn 3–4, B = lijn 1–2" }, "A ligt over B"),
+  knop("repeat", "Omdraaien (klik op de kruising)"), h("span", { class: "zacht" }, "achterkant"), keuze(["hetzelfde", "omgekeerd"], "Achterkant van de kruising", "hetzelfde")];
+const OPTIEZONES = [
+  ["Selecteren, niets gekozen", filterZone],
+  ["Lijn", () => [knop("hoek45", "Hoek 45° (Shift)", { schakelaar: true })]],
+  ["Gat, Knoop, Afhechtlijn, Gum", () => [h("span", { class: "zacht" }, "(leeg: het actieve gereedschap staat in het gereedschapsvenster)")]],
+  ["Eén gat gekozen", () => zoneGat(28)],
+  ["Meer gaten gekozen", () => [ic("hole"), h("b", { class: "tekst" }, "5 gaten · 30–180 mm · as 105 mm")]],
+  ["Eén lijn gekozen", () => [ic("line"), h("b", { class: "tekst" }, "Lijn 25–28 · 14,1 mm"), h("div", { class: "chips", role: "group", "aria-label": "Weven" }, h("button", { "aria-pressed": "true", type: "button", "data-tip": "Om en om over en onder bij elke kruising van deze draad" }, "om en om"), h("button", { "aria-pressed": "false", type: "button", "data-tip": "Erop: geen weefregels, de latere draad ligt erop" }, "erop"))]],
+  ["Omslag gekozen", () => [ic("omslag"), h("b", { class: "tekst" }, "schuine omslag · gat 4"), keuze(["zoals het patroon", "onder de knoop door", "onder de lus"], "Haakstijl"), knop("sluiten", "Geen haak", { schakelaar: true }), keuze(["elke kopie", "alleen de eerste kopie", "alleen de laatste kopie"], "Alleen bij (motiefmodus)")]],
+  ["Draaipunt gekozen", () => [ic("omslag"), h("b", { class: "tekst" }, "Samenkomstpunt · star point 30 mm"), keuze(["onder de knoop door", "onder de lus"], "Haakstijl"), tknop(null, "Omslagen (3)", "De omslagen van dit punt, met per omslag de haak", { dropdown: true })]],
+  ["Kruising gekozen", zoneKruising],
+  ["Spook (Verplaatsen, Kopiëren, Rij)", () => [ic("move"), h("span", { class: "tekst" }, "Enter neerzetten · Esc stoppen"), h("span", { class: "zacht" }, "afwijking 0,0 mm")]],
+  ["Foto bewerken", () => [ic("foto"), h("span", { class: "zacht" }, "dekking"), h("input", { type: "range", value: "60", "aria-label": "Dekking", style: "width:110px;accent-color:var(--inkt)" }), knop("foto", "Foto tonen (P)", { schakelaar: true, aan: true }), knop("slot", "Vergrendelen", { schakelaar: true }), tknop("goed", "Klaar", "Foto bewerken afsluiten")]],
+];
+
+/* ================================================================ Bibliotheek (4.3) */
+function mini(data, w = 190, hh = 96) {
+  const pts = Object.values(data.holes); const xs = pts.map((p) => p[0]), ds = pts.map((p) => p[1]);
+  const mx = Math.min(...xs), Mx = Math.max(...xs), Md = Math.max(...ds, 1), md = Math.min(...ds, 0);
+  const k = Math.min((w - 20) / Math.max(Mx - mx, 1), (hh - 22) / Math.max(Md - md, 1));
+  const X = (x) => (w - (Mx - mx) * k) / 2 + (x - mx) * k, Y = (d) => hh - 10 - (d - md) * k;
+  let s = `<line x1="6" x2="${w - 6}" y1="${hh - 6}" y2="${hh - 6}" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  for (const [a, b] of data.lines) { const p = data.holes[a], q = data.holes[b]; if (p && q) s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--inkt)" stroke-width="1"/>`; }
+  for (const p of pts) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="1.8" fill="var(--papier)" stroke="var(--inkt)" stroke-width="1"/>`;
+  return svg({ width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, "aria-hidden": "true" }, s);
+}
+const STATUS = { sewn: ["needle", "genaaid"], delivered: ["box", "afgeleverd"], draft: ["notities", "concept"], template: ["diagram", "template"] };
+function bibliotheek(t) {
+  t.menus = MENU_BIB; t.scherm = "Bibliotheek"; t.vensters = {};
+  const motief = t.soort === "motieven";
+  t.titel = [h("b", {}, "Bibliotheek"), h("span", { class: "zacht" }, motief ? `· ${MOTIEVEN.length} motieven` : `· ${PATRONEN.length} patronen`)];
+  t.werkbalk = [
+    knop("new-document", "Nieuw patroon… (Ctrl+N)"), knop("import", "Importeren .json…"), streep(),
+    knop("studio", "Openen in Studio (Enter)"), knop("check-export", "Naar Export (Ctrl+E)"), knop("copy", "Dupliceren (Ctrl+D)"), knop("rename", "Hernoemen… (F2)"),
+    knop("resize", "Formaat wijzigen…"), knop("delete", "Verwijderen (Del)"), knop("find_in_folder", "Tonen in Verkenner"), knop("schaar", "Motief knippen…"), streep(),
+    h("div", { class: "opties" }),
+    h("label", { class: "zoekveld", "data-tip": "Zoeken op titel, tag of kenmerk" }, ic("zoeken"), h("input", { "aria-label": "Zoeken", style: "border:0;background:transparent;width:150px" })),
+    h("div", { style: "position:relative;margin-left:6px" }, tknop("filter", "", "Filter: tag, kenmerk, rol, status, alleen geldige", { dropdown: true }),
+      t.filterOpen ? h("div", { class: "dropdown rechts", style: "width:230px" },
+        [[null, "Tag", "", { sub: [[null, "flower", ""], [null, "edge", ""], [null, "weave", ""]] }], [null, "Kenmerk", "", { sub: [[null, "omslagen", ""], [null, "schuine omslagen", ""], [null, "weven", ""]] }],
+          [null, "Rol", "", { sub: [[null, "hoofdmotief", ""], [null, "rand", ""]] }], [null, "Status", "", { sub: [[null, "concept", "", { vink: true }], [null, "genaaid", "", { vink: true }], [null, "afgeleverd", "", { vink: true }]] }], "-",
+          [null, "Alleen geldige", "", { vink: true }]].map((r) => regel(r, t))) : null),
+    h("div", { style: "margin-left:4px" }, tknop("sorteren", "", "Sorteren: laatst gewijzigd", { dropdown: true })),
+  ];
+  t.canvas = (c) => {
+    const kaarten = motief
+      ? MOTIEVEN.map((m, i) => {
+        const sterren = [5, 4, 4, 3, 3, 2][i] || 3; // voorbeeldwaarden
+        return h("div", { class: "kaart" + (i === 1 ? " gekozen" : ""), "data-tip": m.fout ? "Niet geldig: de motiefregels falen (zie Controles)" : null },
+          h("div", { class: "mini" }, mini(m)),
+          h("div", { class: "tekst" }, h("b", {}, m.titel), m.fout ? ic("fout", "v k") : ic("goed", "k"),
+            h("div", { class: "sterren", role: "img", "aria-label": `${sterren} sterren` }, [1, 2, 3, 4, 5].map((n) => ic(n <= sterren ? "ster-vol" : "ster"))), h("span", {}, m.fout ? "niet geldig" : "geldig")),
+          i === 1 ? h("div", { class: "zweef" }, knop("studio", "Openen in Studio"), knop("row_of_copies", "Voorbeeld met 3 kopieën"), knop("copy", "Dupliceren als concept"), knop("insert_motif", "Invoegen in het open ontwerp")) : null);
+      })
+      : PATRONEN.map((p) => {
+        const [si, sw] = STATUS[p.status] || ["notities", p.status];
+        return h("div", { class: "kaart" + (p.naam === "lotus" ? " gekozen" : ""), "data-tip": "Bewerkt: vandaag" },
+          h("div", { class: "mini" }, mini(p)),
+          h("div", { class: "tekst" }, h("b", {}, p.titel), h("span", { "data-tip": `Status: ${sw}` }, ic(si, "k")), h("span", {}, `${p.maten.join(" · ")} mm · ${Object.keys(p.holes).length} gaten`)));
+      });
+    c.append(h("div", { class: "bib" },
+      h("div", { class: "bibkop" }, h("div", { class: "soort", role: "group" },
+        h("button", { type: "button", "aria-pressed": String(!motief), onclick: () => toon("M11") }, ic("patterns", "k"), "Patronen"),
+        h("button", { type: "button", "aria-pressed": String(motief), onclick: () => toon("M12") }, ic("motieven", "k"), "Motieven"))),
+      h("div", { class: "kaarten" }, kaarten)));
+  };
+  t.status = () => [h("div", { class: "hulp" }, h("span", {}, motief ? "Lotus blossom gekozen" : "Lotus gekozen")),
+    h("div", { "data-tip": "Map van de Bibliotheek" }, ic("map"), "…\\Bound\\StabApp\\patronen"), h("div", {}, motief ? `${MOTIEVEN.length} motieven · ${MOTIEVEN.filter((m) => !m.fout).length} geldig` : `${PATRONEN.length} patronen`)];
+  return frame(t);
+}
+
+/* ================================================================ Export (4.4) */
+function exportScherm(t) {
+  t.menus = MENU_EXPORT; t.scherm = "Export"; t.vensters = {};
+  t.titel = [h("b", {}, "Lotus"), h("span", { class: "zacht" }, "· lotus.json")];
+  t.werkbalk = [
+    knop("import", "Patroon laden… (Ctrl+O)"), streep(),
+    h("div", { class: "chips", role: "group", "aria-label": "Maten" },
+      h("button", { type: "button", disabled: true, "data-tip": "99 mm: geen maat van dit patroon" }, "99"), h("button", { type: "button", "aria-pressed": "true", "data-tip": "Maat 210 mm" }, "210"), h("button", { type: "button", "aria-pressed": "false", "data-tip": "Maat 297 mm" }, "297")), streep(),
+    h("div", { class: "chips", role: "group", "aria-label": "Taal van de PDF" }, h("button", { type: "button", "aria-pressed": "true", "data-tip": "Taal van de PDF: Engels" }, "EN"), h("button", { type: "button", "aria-pressed": "false", "data-tip": "Taal van de PDF: Nederlands" }, "NL")), streep(),
+    veld(null, "5,0", "mm", "Genaaide dikte: boekblok met beide omslagen. Leeg = de dikte van het patroon (aangenomen)"), streep(),
+    knop("knot", "Verborgen knoop (begin en eind binnen in het boekblok)", { schakelaar: true }),
+    h("div", { class: "opties" }),
+    h("button", { class: "tknop", type: "button", "data-tip": "Controles: alles geslaagd (F5 opnieuw)" }, ic("goed"), "naaibaar"),
+    h("div", { class: "split" }, h("button", { class: "primair", type: "button", "data-tip": "Exporteren (Ctrl+E)" }, ic("export"), "Exporteren"),
+      h("button", { class: "primair pijl", type: "button", "aria-label": "Meer exportopties", "data-tip": "Alles voor het atelier, Alles afdrukken" }, pijltje()),
+      t.splitOpen ? h("div", { class: "dropdown rechts", style: "width:260px" }, [["zip", "Alles voor het atelier", "", { sub: [["map", "in een map", ""], ["zip", "als zip", ""]], tip: "Template, handleiding (met voorblad), stappenblad, reeks, patroonbestand en een overzichtsblad, per gekozen maat" }], ["afdrukken", "Alles afdrukken", ""]].map((r) => regel(r, t))) : null),
+    t.voortgang ? h("span", { class: "voortgang", style: `width:${t.voortgang}%` }) : null,
+  ];
+  const BESTANDEN = [
+    ["diagram", "Template (PDF)", true, null, true], ["notities", "Handleiding (PDF)", true, [["met voorblad", true]]],
+    ["reeks", "Stappenblad (PDF)", true, [["2 kolommen", true], ["3 kolommen", false], ["eenvoudige kop", false]]],
+    ["reeks", "Reeks (.txt)", true], ["diagram", "Lijndiagram (.png)", false], ["box", "Wikkel (PDF)", true, null, false, true], ["patterns", "Patroonbestand (.json)", true],
+  ];
+  t.canvas = (c) => {
+    const lijst = h("div", { class: "bestanden", role: "list", "aria-label": "Bestanden" }, h("div", { class: "zacht", style: "padding:4px 12px 8px;font-size:12px" }, "Bestanden"),
+      BESTANDEN.map(([i, naam, aan, sub, gekozen, tandwiel]) => [
+        h("div", { class: "r" + (gekozen ? " gekozen" : ""), role: "listitem" }, wissel(aan, naam), ic(i, "k"), h("span", { class: "naam" }, naam),
+          tandwiel ? knop("instellingen", "Wikkel: formaat, bron, merk, snijlijnen, dubbelzijdig …", { aan: t.wikkelOpen }) : null),
+        aan && sub ? h("div", { class: "onder" }, h("div", { class: "chips" }, sub.map(([w, a]) => h("button", { type: "button", "aria-pressed": String(a) }, w)))) : null]));
+    const vb = h("div", { class: "voorbeeld" },
+      h("img", { class: "vel", src: TEMPLATE, alt: "Voorbeeld: template van Lotus, 210 mm, pagina 1", style: "width:min(632px,100%)" }),
+      h("div", { class: "bladeren" }, knop("vorige", "Vorige pagina"), "1 / 2", knop("volgende", "Volgende pagina")));
+    c.append(h("div", { class: "exp" }, lijst, vb));
+    if (t.wikkelOpen) c.append(h("div", { class: "paneel", style: "left:250px;top:190px", role: "dialog", "aria-label": "Wikkel" },
+      h("label", {}, "Formaat"), keuze(["Wikkel 105 × 99 mm, zes op een A4"], "Formaat"),
+      h("label", {}, "Vellen"), h("div", { class: "rijtje" }, veld(null, "1", "", "Aantal vellen (1–20)"), wissel(false, "Verschillende wikkels op één vel"), h("span", { class: "zacht" }, "gemengd vel")),
+      h("label", {}, "Naam"), h("div", { class: "rijtje" }, h("input", { class: "keuze", value: "Lotus", "aria-label": "Naam van de binding" }), h("input", { class: "keuze", placeholder: "Japanse naam", "aria-label": "Japanse naam (mag leeg)" })),
+      h("label", {}, "Merk"), h("input", { class: "keuze", value: "Atelier", "aria-label": "Merknaam" }),
+      h("label", {}, "Afbeelding"), keuze(["Tekening van het patroon", "Eigen afbeelding…", "Geen afbeelding"], "Afbeelding"),
+      h("label", {}, "Rugkant"), keuze(["Onderkant", "Bovenkant", "Linkerkant", "Rechterkant"], "Rugkant van de afbeelding"),
+      h("label", {}, "Stempelvak"), h("div", { class: "chips" }, ["Boven", "Onder", "Geen"].map((w, i) => h("button", { type: "button", "aria-pressed": String(i === 0) }, w))),
+      h("label", {}, "Opties"), h("div", { class: "rijtje", style: "gap:12px" },
+        h("span", { class: "rijtje" }, wissel(true, "Snijlijnen"), "snijlijnen"),
+        h("span", { class: "rijtje" }, wissel(true, "Voorkant rechts (rug links)"), "voorkant rechts"),
+        h("span", { class: "rijtje" }, wissel(true, "Dubbelzijdig: naaivolgorde binnenin"), "dubbelzijdig")),
+      h("label", {}, "Voorbeeld"), h("div", { class: "chips" }, h("button", { type: "button", "aria-pressed": "true" }, "Buitenkant"), h("button", { type: "button", "aria-pressed": "false" }, "Binnenkant")),
+      h("label", {}, ""), h("div", { class: "rijtje" }, tknop("afdrukken", "Afdrukken…", "Afdrukken op 100 %, marges geen. Meet daarna een wikkel: 105 × 99 mm."))));
+  };
+  t.status = () => [h("div", { class: "hulp", "data-tip": "Map: C:\\Users\\…\\Bound\\StabApp\\export\\lotus" }, ic("map"), h("span", {}, "…\\StabApp\\export\\lotus")),
+    h("div", { "data-tip": "Draadberekening voor 210 mm" }, ic("rope"), "210 mm: knip 250 cm"),
+    t.voortgang ? h("div", {}, `Template 210 mm · ${t.voortgang} %`, h("button", { type: "button", "data-tip": "Export annuleren" }, "Annuleren")) : h("div", {}, "")];
+  return frame(t);
+}
+
+/* ================================================================ M14 dialogen (4.5) */
+function dialoog(titel, rijen, primair, o = {}) {
+  return h("section", { class: "dialoog", role: "dialog", "aria-label": titel },
+    h("div", { class: "dkop" }, h("b", {}, titel), knop("sluiten", "Sluiten (Esc)")),
+    h("div", { class: "dlijf" }, rijen),
+    h("div", { class: "dvoet" }, o.links || null, o.links ? h("span", { style: "flex:1" }) : null,
+      o.geenAnnuleren ? null : h("button", { class: "dknop", type: "button", "data-tip": "Esc" }, "Annuleren"), h("button", { class: "dknop primair2", type: "button", "data-tip": "Enter" }, primair)));
+}
+const lab = (t) => h("label", {}, t);
+const rij = (...k) => h("div", { class: "rijtje" }, k);
+const vraag = (t) => h("span", { class: "vraag", "data-tip": t, role: "img", "aria-label": t }, "?");
+function tekeningRij() {
+  let s = `<line x1="10" x2="350" y1="80" y2="80" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  for (let i = 0; i < 5; i++) { const cx = 42 + i * 69; const f = i === 0 ? "var(--inkt)" : "var(--vermiljoen)";
+    s += `<path d="M${cx} 60L${cx + 14} 40L${cx} 24L${cx - 14} 40Z" fill="none" stroke="${f}" stroke-width="1.4" ${i ? 'stroke-dasharray="4 2"' : ""}/><line x1="${cx}" x2="${cx}" y1="60" y2="80" stroke="${f}" stroke-width="1.4"/>`; }
+  return svg({ viewBox: "0 0 360 92", width: "100%", height: "92", role: "img", "aria-label": "Voorbeeld: vijf plekken, gelijk verdeeld" }, s);
+}
+function tekeningFormaat() {
+  let s = `<line x1="10" x2="250" y1="74" y2="74" stroke="var(--inkt-55)" stroke-width="1.2"/><line x1="10" x2="350" y1="82" y2="82" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  for (let i = 0; i < 7; i++) s += `<circle cx="${27 + i * 34}" cy="58" r="3" fill="none" stroke="var(--inkt-55)"/>`;
+  for (let i = 0; i < 10; i++) s += `<circle cx="${27 + i * 34}" cy="66" r="3" fill="var(--papier)" stroke="var(--vermiljoen)" stroke-width="1.4"/>`;
+  return svg({ viewBox: "0 0 360 92", width: "100%", height: "92", role: "img", "aria-label": "Voorbeeld: 7 bloemen op 210 mm (grijs) worden 10 bloemen op 297 mm (vermiljoen)" }, s);
+}
+function dialogenblad() {
+  const b = h("section", { class: "blad", "aria-label": "Dialogen" });
+  b.append(h("h2", {}, "M14 · Dialogen (4.5)"), h("p", { class: "zacht" }, "Titel links boven, sluiten rechts boven. Label rechts uitgelijnd, eenheid in het veld. Geen uitleg in de dialoog: uitleg in het ?-icoon. Annuleren en de primaire knop rechts onder (Esc en Enter)."));
+  const lijstMotieven = h("div", { class: "vol", style: "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px" },
+    MOTIEVEN.filter((m) => !m.fout).map((m, i) => h("div", { class: "kaart" + (i === 0 ? " gekozen" : "") }, h("div", { class: "mini", style: "height:64px" }, mini(m, 150, 56)),
+      h("div", { class: "tekst", style: "padding:4px 6px" }, h("b", { style: "font-size:12px" }, m.titel), h("div", { class: "sterren" }, [1, 2, 3, 4, 5].map((n) => ic(n <= 4 - i % 2 ? "ster-vol" : "ster")))))));
+  const versieRij = (tijd, naam, sam, nu) => h("li", { class: nu ? "nu" : null }, h("span", { style: "width:58px;height:30px;border:1px solid var(--rand);display:grid;place-items:center;flex:none" }, mini(LOTUS, 56, 28)),
+    h("span", {}, h("b", {}, tijd), naam ? ` · ${naam}` : "", h("br"), h("span", { class: "zacht" }, sam)));
+  b.append(h("div", { class: "dialogen" },
+    dialoog("Nieuw ontwerp", [lab("Titel"), h("input", { class: "keuze", value: "Lotus", "aria-label": "Titel" }),
+      lab("Rugmaat"), rij(keuze(["210 mm", "297 mm", "eigen maat…"], "Rugmaat", "210 mm")),
+      lab("Bindingsdiepte"), rij(veld(null, "40", "mm", "Bindingsdiepte (5–200 mm)"), vraag("Het gebied vanaf de rugkant naar binnen dat het patroon mag gebruiken.")),
+      lab("Raster"), rij(keuze(["1 mm", "1,25 mm", "2,5 mm", "5 mm", "eigen maat…"], "Raster", "2,5 mm")),
+      lab("Dikte van het boekblok"), rij(veld(null, "5", "mm", "Dikte van het boekblok (0,5–100 mm)"))], "Maken"),
+    dialoog("Formaat wijzigen", [lab("Nu"), h("span", { class: "zacht" }, "210 × 40 mm"),
+      lab("Nieuwe rugmaat"), rij(keuze(["210 mm", "297 mm", "eigen maat…"], "Nieuwe rugmaat", "297 mm")),
+      lab("Bindingsdiepte"), rij(veld(null, "40", "mm", "Nieuwe bindingsdiepte (mm)")),
+      lab("Langs de rug"), rij(keuze(["Opnieuw verdelen", "Schalen", "Vast vanaf de kop", "Vast in het midden", "Vast vanaf de staart"], "Methode langs de rug", "Opnieuw verdelen"), vraag("Opnieuw verdelen: alleen voor een patroon met motieven en een layout.")),
+      lab("In de diepte"), rij(keuze(["Vast", "Schalen"], "Methode in de diepte", "Vast")),
+      lab("Als kopie bewaren"), rij(wissel(true, "Als kopie bewaren"), h("span", { class: "zacht" }, "Lotus 297")),
+      h("div", { class: "tekening" }, tekeningFormaat()), lab("Afwijking"), h("span", {}, "0,0 mm")], "Toepassen"),
+    dialoog("Motief invoegen", [h("label", { class: "zoekveld vol", style: "width:100%" }, ic("zoeken"), h("input", { "aria-label": "Zoek op naam of tag", style: "border:0;background:transparent;flex:1;min-width:0" })), lijstMotieven], "Invoegen"),
+    dialoog("Rij van kopieën", [lab("Aantal"), rij(veld(null, "5", "", "Aantal in de rij (met het origineel)"), vraag("Plek 1 is het origineel zelf; elke kopie wordt een module.")),
+      lab("Verdeling"), h("div", { class: "chips" }, h("button", { type: "button", "aria-pressed": "true" }, "gelijk"), h("button", { type: "button", "aria-pressed": "false" }, "vaste afstand")),
+      lab("Randafstand"), rij(veld("kop", "10", "mm", "Randafstand kop"), veld("staart", "10", "mm", "Randafstand staart")),
+      lab("Spiegelen"), rij(wissel(false, "Spiegel elke tweede"), h("span", { class: "zacht" }, "elke tweede"), wissel(false, "Spiegel om het midden"), h("span", { class: "zacht" }, "om het midden")),
+      h("div", { class: "tekening" }, tekeningRij())], "Plaatsen"),
+    dialoog("Ware grootte kalibreren", [h("div", { class: "vol meetlat", style: "width:378px", role: "img", "aria-label": "Meetlat van 100 mm" }), lab("Lengte"), rij(h("input", { type: "range", min: "1.5", max: "12", step: "0.01", value: "3.78", "aria-label": "Lengte van de balk", style: "accent-color:var(--inkt);width:180px" }), h("span", { class: "tekst" }, "3,78 px/mm"), vraag("Houd een liniaal tegen het scherm en schuif tot de balk precies 100 mm lang is."))], "Bewaren"),
+    dialoog("Versies", [h("ul", { class: "lijst vol", style: "border:1px solid var(--rand)" },
+      versieRij("vandaag 14:32", "", "56 gaten · 76 lijnen · 9 omslagen", true), versieRij("vandaag 11:05", "voor de proef", "56 gaten · 75 lijnen · 9 omslagen"), versieRij("gisteren 16:40", "", "48 gaten · 65 lijnen · 8 omslagen"), versieRij("28 nov", "", "eerste versie")),
+      lab(""), rij(tknop("zoeken", "Bekijken", "Deze versie bekijken (alleen lezen)"), tknop("rename", "Naam…", "Naam voor deze versie; een versie met een naam vervalt niet"))], "Terugzetten"),
+    dialoog("Notities en koppelingen", [
+      lab("stalk"), h("input", { class: "keuze", value: "spine wrap at the centre hole of every flower", "aria-label": "Notitie stalk" }),
+      lab("stem"), h("input", { class: "keuze", value: "the line through the centres wraps the head and tail edges", "aria-label": "Notitie stem" }),
+      lab(""), rij(tknop("notities", "Notitie toevoegen", "Een notitie toevoegen")),
+      lab("Koppelingen"), rij(h("input", { class: "keuze", value: "1-8, 9-16, 17-24", "aria-label": "Koppelingen" }), vraag("Koppelingen als 1-8, 9-16."))], "Bewaren"),
+    dialoog("Draadmarges", [lab("Speling"), rij(veld(null, "5", "%", "Speling"), vraag("Extra draad voor het aantrekken.")),
+      lab("Beginstaart"), rij(veld(null, "6", "cm", "Beginstaart")), lab("Eindstaart"), rij(veld(null, "10", "cm", "Eindstaart"))], "Bewaren", { links: h("button", { class: "dknop", type: "button" }, "Standaard") }),
+    dialoog("Foto als onderlaag", [lab("Foto"), rij(tknop("foto", "Kiezen…", "JPG of PNG"), h("span", { class: "zacht" }, "boek-lotus.jpg")),
+      lab("Twee punten"), rij(h("span", {}, "2 van 2"), veld(null, "210", "mm", "Afstand tussen de twee punten"), vraag("Klik twee punten op de foto, bijvoorbeeld kop en staart van de rugkant, en geef hun afstand.")),
+      lab("Als rug"), rij(wissel(true, "Dit zijn kop en staart van de rugkant"), h("span", { class: "zacht" }, "kop en staart")),
+      lab("Draaien"), rij(veld(null, "−1,5", "°", "Draaien")), lab("Dekking"), rij(h("input", { type: "range", value: "60", "aria-label": "Dekking", style: "accent-color:var(--inkt)" }))], "Toepassen"),
+    dialoog("Doos voor dit boek", [lab("Boek"), h("span", {}, "Lotus · 210 mm"), lab("Dikte"), rij(veld(null, "5,0", "mm", "Dikte van het boek")), lab(""), h("span", { class: "zacht" }, "opent Boxbuilder 3D Suite")], "Maken"),
+    dialoog("Sneltoetsen", [h("div", { class: "toetsen vol" },
+      [["Gereedschap"], ["Selecteren", "V"], ["Verplaatsen", "M"], ["Kopie plaatsen", "C"], ["Lijn (Shift = 45°)", "L"], ["Gat", "H"], ["Knoop", "K"], ["Afhechtlijn", "T"], ["Gum", "E"], ["Slepen", "spatie"],
+        ["Bewerken"], ["Ongedaan maken", "Ctrl+Z"], ["Opnieuw", "Ctrl+Y · Ctrl+Shift+Z"], ["Kopiëren · Plakken", "Ctrl+C · Ctrl+V"], ["Dupliceren", "Ctrl+D"], ["Alles selecteren", "Ctrl+A"], ["Rij van kopieën", "Ctrl+R"], ["Motief invoegen", "I"],
+        ["Beeld"], ["Passend · Ware grootte", "Ctrl+0 · Ctrl+1"], ["Nummers · Millimeters", "N · U"], ["Achterkant · Rechtop", "B · R"], ["Foto tonen", "P"],
+        ["Bestand en naaien"], ["Nieuw · Openen · Opslaan", "Ctrl+N · Ctrl+O · Ctrl+S"], ["Controleren en exporteren", "Ctrl+E"], ["Naaisimulatie", "S"]]
+        .flatMap(([a, x]) => (x ? [h("span", {}, a), h("span", { class: "t" }, x)] : [h("span", { class: "kop2" }, a)])))], "Sluiten", { geenAnnuleren: true }),
+  ));
+  return b;
+}
+
+/* ================================================================ M2 extra: optiezones, contextmenu, V4 */
+function optiezoneblad() {
+  const b = h("section", { class: "blad", "aria-label": "Optiezone" });
+  b.append(h("h2", {}, "M2 · Alle toestanden van de optiezone (2.2)"), h("p", { class: "zacht" }, "De optiezone is het rechterdeel van rij 2. Hier elke toestand los, op ware grootte."));
+  b.append(h("div", { class: "stroken" }, OPTIEZONES.map(([naam, f]) => h("div", { class: "strook" }, h("span", {}, naam), h("div", { class: "werkbalk" }, h("div", { class: "opties" }, f()))))));
+  b.append(h("h3", {}, "Meldingen als toast (U9): info, waarschuwing met een actie, fout"),
+    h("div", { class: "toastrij" },
+      h("div", { class: "toast" }, ic("goed"), h("span", { class: "tekst" }, "Bewaard."), knop("sluiten", "Melding sluiten")),
+      h("div", { class: "toast" }, ic("waarschuwing", "v"), h("span", { class: "tekst" }, "1 gat op een rand met één lijn: dat hoort een omslag te zijn."), h("button", { class: "dknop", type: "button" }, "Fix"), knop("sluiten", "Melding sluiten")),
+      h("div", { class: "toast fout" }, ic("fout", "v"), h("span", { class: "tekst" }, "Bound kan foto.heic hier niet lezen. Gebruik JPG of PNG."), knop("sluiten", "Melding sluiten"))));
+  b.append(h("h3", {}, "Hoek: welke omslag (keuzemenu bij de cursor, plan 0.7, 2.4)"),
+    h("div", { class: "contextmenu", style: "position:static;display:inline-block" }, [["omslag", "Omslag om de rug"], ["omslag", "Omslag om de kopkant"]].map(([i, w]) => regel([i, w, ""], {}))));
+  b.append(h("h3", {}, "V4 · Twee rijen (gekozen) of drie rijen"),
+    h("div", { class: "v4" },
+      h("figure", {}, h("div", { class: "rij" }, "menubalk 30"), h("div", { class: "rij" }, "werkbalk + optiezone 36"), h("div", { class: "doek" }), h("figcaption", {}, "Twee rijen: canvas 810 px hoog (90 %).")),
+      h("figure", {}, h("div", { class: "rij" }, "menubalk 30"), h("div", { class: "rij" }, "werkbalk 36"), h("div", { class: "rij" }, "optiebalk 30"), h("div", { class: "doek", style: "height:94px" }), h("figcaption", {}, "Drie rijen: canvas 780 px hoog (87 %). Meer ruimte voor opties, verder voor het oog."))));
+  return b;
 }
 
 /* ================================================================ M15 iconenblad, M16 palet */
 function iconenblad() {
   const blad = h("section", { class: "blad", "aria-label": "Iconenblad" });
   blad.append(h("h2", {}, "M15 · Iconenblad (IR8)"),
-    h("p", { style: "margin:0 0 12px;color:var(--inkt-70);max-width:80ch" }, "Per icoon: het oude PNG en het nieuwe SVG op 20 en 48 px, in inkt op papier en in papier op inkt (actieve staat). Nieuw: raster 24, lijn 2,5, rechte uiteinden, hoeken rond."));
+    h("p", { class: "zacht" }, "Per icoon: het oude PNG en het nieuwe SVG op 48 en 20 px, in inkt op papier en in papier op inkt (actieve staat). Raster 24, lijn 2,5, rechte uiteinden, hoeken rond."));
   blad.append(h("h3", {}, "MC7 · Alle pijlen naast repeat (IR3: punt 6,5 × 4,5, gevuld)"));
   const pijlen = ["repeat", "undo", "redo", "export", "import", "move", "fit_to_frame", "resize", "insert_motif", "achterkant", "turn_upright", "terug", "versies", "reeks", "sorteren", "vorige", "volgende"];
   blad.append(h("div", { class: "pijlen" }, pijlen.map((n) => h("figure", {}, ic(n), h("figcaption", {}, n)))));
@@ -443,11 +950,8 @@ function iconenblad() {
   for (const n of ICONEN) {
     const oud = OUD[n];
     const vak = h("div", { class: "ikoon" },
-      h("div", { class: "rij" },
-        oud ? h("img", { class: "oud48", src: oud, alt: "" }) : null,
-        oud ? h("img", { class: "oud", src: oud, alt: "" }) : null,
-        ic(n, "groot"), ic(n),
-        h("span", { class: "neg" }, ic(n)), h("span", { class: "neg neg48" }, ic(n))),
+      h("div", { class: "rij" }, oud ? h("img", { class: "oud48", src: oud, alt: "" }) : null, oud ? h("img", { class: "oud", src: oud, alt: "" }) : null,
+        ic(n, "groot"), ic(n), h("span", { class: "neg" }, ic(n)), h("span", { class: "neg neg48" }, ic(n))),
       h("div", { class: "naam" }, n + (n === "patterns" ? " (was patterrns)" : "")));
     (oud ? r1 : r2).append(vak);
   }
@@ -460,66 +964,137 @@ function palet() {
     ["--papier", "#faf5ea", "Achtergrond van alle vlakken, menu's, dialogen, het ontwerpvlak"],
     ["--inkt", "#2a2620", "Tekst, iconen, lijnen, gaten, draad, primaire knop"],
     ["--vermiljoen", "#e34234", "Accent: selectie, streep van het actieve gereedschap, focusring, niet bewaard, fout, huidige stap, voortgang. Nooit tekst (KL2)"],
-    ["--inkt-70", "inkt 70 %", "Tweede tekst (labels in het infoblok)"],
-    ["--inkt-55", "inkt 55 %", "Sneltoetsen, eenheden"],
-    ["--inkt-30", "inkt 30 %", "Grijze knoppen en iconen"],
-    ["--rand", "inkt 15 %", "Randen van balken, menu's, vensters"],
-    ["--raster", "inkt 12 %", "Raster op het canvas"],
-    ["--hover", "inkt 8 %", "Hover van knoppen en menuregels"],
-    ["--balk", "inkt 4 %", "Menubalk, werkbalk, statusbalk, linialen"],
-    ["--werkvlak", "inkt 6 %", "Ruimte rond het ontwerp op het canvas"],
-    ["--verm-zacht", "vermiljoen 12 %", "Selectievlak, fout-toast, simulatieregel in de reeks"],
+    ["--inkt-70", "inkt 70 %", "Tweede tekst (labels in het infoblok)"], ["--inkt-55", "inkt 55 %", "Sneltoetsen, eenheden"], ["--inkt-30", "inkt 30 %", "Grijze knoppen en iconen"],
+    ["--rand", "inkt 15 %", "Randen van balken, menu's, vensters"], ["--raster", "inkt 12 %", "Raster op het canvas"], ["--hover", "inkt 8 %", "Hover van knoppen en menuregels"],
+    ["--balk", "inkt 4 %", "Menubalk, werkbalk, statusbalk, linialen"], ["--werkvlak", "inkt 6 %", "Ruimte rond het ontwerp op het canvas"],
+    ["--verm-zacht", "vermiljoen 12 %", "Selectievlak, fout-toast, huidige stap in de reeks"],
+    ["--schaduw", "inkt 14 %, doorzichtig", "Schaduw van menu's en vensters (aanvulling, zie keuzes)"],
   ];
   const lum = (c) => { const v = c.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ct = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const kleur = (tok) => getComputedStyle(document.documentElement).getPropertyValue(tok).trim();
   blad.append(h("h2", {}, "M16 · Palet (hoofdstuk 5)"),
     h("div", { class: "tabelvak" }, h("table", { class: "tokens" },
       h("thead", {}, h("tr", {}, h("th", {}, "Staal"), h("th", {}, "Token"), h("th", {}, "Waarde"), h("th", {}, "Gebruik"))),
-      h("tbody", {}, rijen.map(([tok, w, g]) => h("tr", {}, h("td", {}, h("div", { class: "staal", style: `background:var(${tok})` })), h("td", {}, h("code", {}, tok)), h("td", {}, w), h("td", {}, g)))))),
+      h("tbody", {}, rijen.map(([tok, w, g]) => h("tr", {}, h("td", {}, h("div", { class: "staal", style: `background:var(${tok})` })), h("td", {}, h("code", {}, tok)), h("td", { class: "n" }, w), h("td", {}, g)))))),
     h("h3", {}, "Contrast (KL1, KL2)"),
     h("div", { class: "tabelvak" }, h("table", { class: "tokens" }, h("tbody", {},
-      h("tr", {}, h("td", {}, "inkt op papier"), h("td", {}, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "alle tekst (KL1)")),
-      h("tr", {}, h("td", {}, "inkt op balk (4 %)"), h("td", {}, "± 12,6 : 1"), h("td", {}, "tekst in de balken")),
-      h("tr", {}, h("td", {}, "papier op inkt"), h("td", {}, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "primaire knop, actieve knop")),
-      h("tr", {}, h("td", {}, "vermiljoen op papier"), h("td", {}, `${nl(ct("e34234", "faf5ea"))} : 1`), h("td", {}, "alleen niet-tekst: strepen, bolletjes, selectie, focus (≥ 3 : 1). Geen tekst (KL2)."))))));
+      h("tr", {}, h("td", {}, "inkt op papier"), h("td", { class: "n" }, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "alle tekst (KL1)")),
+      h("tr", {}, h("td", {}, "papier op inkt"), h("td", { class: "n" }, `${nl(ct("2a2620", "faf5ea"))} : 1`), h("td", {}, "primaire knop, actieve knop")),
+      h("tr", {}, h("td", {}, "vermiljoen op papier"), h("td", { class: "n" }, `${nl(ct("e34234", "faf5ea"))} : 1`), h("td", {}, "alleen niet-tekst: strepen, bolletjes, selectie, focus (≥ 3 : 1). Geen tekst (KL2)."))))));
   return blad;
 }
 
-/* ================================================================ schermen en kiezer */
+/* ================================================================ schermen */
+const RUST = { hint: "Klik kiest · Shift erbij", hintVol: HINT_SELECT, cursor: "x 104,5  d 12,0 mm", sel: "", controles: { ok: "naaibaar" }, draad: "250 cm", rug: "210 mm" };
+const RUST_SEL = () => ({ ...RUST, sel: `${nl(lijnlengte(LOTUS), 0)} mm`, selTip: "Niets gekozen: alle lijnen samen" });
+function kruisingVan(d, l1, l2) {
+  const [a, b] = l1.map((n) => d.holes[n]), [c, e] = l2.map((n) => d.holes[n]);
+  const den = (a[0] - b[0]) * (c[1] - e[1]) - (a[1] - b[1]) * (c[0] - e[0]);
+  const u = ((a[0] - c[0]) * (c[1] - e[1]) - (a[1] - c[1]) * (c[0] - e[0])) / den;
+  return [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])];
+}
 const SCHERMEN = [
-  ["M1", "Studio, rust", () => venster({ w: 1440, h: 900, vensters: { gereedschap: true } })],
-  ["M1·1280", "smal, test WB1", () => venster({ w: 1280, h: 720, vensters: { gereedschap: true } })],
-  ["M15", "Iconenblad", iconenblad],
-  ["M16", "Palet", palet],
+  ["M1", "Studio, rust", () => [venster(studio({ code: "M1", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, opties: filterZone(), statusInhoud: RUST_SEL() }))]],
+  ["M1·1280", "smal, test WB1", () => [venster(studio({ code: "M1s", w: 1280, h: 720, ontwerp: ONTWERP_LOTUS, opties: filterZone(), statusInhoud: RUST_SEL() }))]],
+  ["M2", "Gat gekozen", () => [venster(studio({ code: "M2", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, selectie: true, gekozenGaten: [28], opties: zoneGat(28),
+    statusInhoud: { ...RUST, hint: "Slepen verplaatst · Del verwijdert", sel: "1 gat" } })), optiezoneblad()]],
+  ["M3", "Kruising gekozen", () => [venster(studio({ code: "M3", naam: "Stars", w: 1440, h: 900, ontwerp: ONTWERP_STARS, selectie: true, gekozenLijnen: [[4, 3], [2, 1]], kruising: kruisingVan(STARS, [4, 3], [2, 1]), opties: zoneKruising(),
+    statusInhoud: { ...RUST, hint: "Klik op de kruising draait om", sel: "1 kruising", draad: "" } }), "Stars (210 mm, uit de referentie): Lotus heeft geen kruisingen.")]],
+  ["M4", "Menu's", () => [venster(studio({ code: "M4", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, opties: filterZone(), menuOpen: "Ontwerp", statusInhoud: RUST_SEL() }), "Het menu Ontwerp is open, met het infoblok. Klik op een ander menu, of wijs het buurmenu aan (DM7).")]],
+  ["M5", "Vensters", () => [venster(studio({ code: "M5", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, opties: filterZone(), vensters: { reeks: true, controles: true, modules: true }, gvPlek: { x: 1366, y: 8 },
+    extra: [(c) => reeksVenster(c, { x: 8, y: 8, stap: 14 }), (c) => controlesVenster(c, { x: 1020, y: 590 }), (c) => modulesVenster(c, { x: 250, y: 500, doorzichtig: true })],
+    statusInhoud: RUST_SEL() }), "Gereedschap vast aan de rechterrand; Modules is doorzichtig (85 %) zolang de muis er niet op staat (ZV1).")]],
+  ["M6", "Fouten", () => [venster(studio({ code: "M6", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, selectie: true, extraGat: [150, 32], vensters: { controles: true },
+    opties: [ic("hole"), h("b", { class: "tekst" }, "Gat 57"), veld("x", "150,0", "mm", "x langs de rug (mm)"), veld("d", "32,0", "mm", "d in de diepte (mm)"), teller("needle", 0, "Doorsteken"), teller("line", 0, "Lijnen"), teller("omslag", 0, "Omslagen")],
+    extra: [(c) => controlesVenster(c, { x: 1088, y: 10, fouten: true }), (c) => toast(c, "waarschuwing", "Nog niet klaar voor export: gaten zonder lijn: 57")],
+    statusInhoud: { ...RUST, sel: "1 gat", controles: { fout: 2, waarsch: 1 } } }), "Gat 57 is los geplaatst om de fouten te tonen. De waarschuwing blijft tot je hem sluit (U9).")]],
+  ["M7", "Naaisimulatie", () => [venster(studio({ code: "M7", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, sim: 14, gvGrijs: true, vensters: { reeks: true },
+    opties: [h("span", { class: "zacht" }, "Simulatie: alleen kijken")],
+    extra: [(c) => c.append(h("div", { class: "simzin", role: "status" }, "Stap 14: uit bij 4")),
+      (c) => c.append(h("div", { class: "simstrook", role: "group", "aria-label": "Naaisimulatie" }, knop("begin", "Begin (Home)"), knop("vorige", "Vorige stap (←)"), knop("afspelen", "Afspelen (spatie)"), knop("volgende", "Volgende stap (→)"), knop("eind", "Eind (End)"),
+        h("input", { type: "range", min: "1", max: "152", value: "14", "aria-label": "Stap" }), h("span", { style: "width:58px" }, "14 / 152"), keuze(["1×", "2×", "4×"], "Snelheid: stappen per seconde", "1×"), knop("sluiten", "Simulatie sluiten (Esc)"))),
+      (c) => reeksVenster(c, { x: 1196, y: 8, stap: 14, h: 520 })],
+    statusInhoud: { ...RUST, hint: "pijltjes: stap · spatie: afspelen", hintVol: "Pijltoetsen: vorige en volgende stap; Home en End; spatie: afspelen of pauze; Esc of S: sluiten", sel: "" } }), "Het gereedschapsvenster is grijs zolang de simulatie loopt (NSU4).")]],
+  ["M8", "Spook", () => [venster(studio({ code: "M8", w: 1440, h: 900, ontwerp: ONTWERP_LOTUS, spook: { data: FLOWER, dx: 200, rood: [2, 3] },
+    opties: [ic("insert_motif"), h("b", { class: "tekst" }, "Lotus flower"), h("span", { class: "tekst" }, "Enter neerzetten · Esc stoppen"), h("span", { class: "teller", "data-tip": "2 gaten liggen buiten de rug: neerzetten kan niet" }, ic("fout", "v"), "2 gaten passen niet"), h("span", { class: "zacht" }, "afwijking 0,0 mm")],
+    statusInhoud: { ...RUST, hint: "Muis of pijltoetsen verplaatsen", hintVol: "Motief: muis of pijltoetsen verplaatsen (Shift × 5), Enter of klik zet neer, Esc stopt", cursor: "x 200,0  d 0,0 mm", sel: "spook: 8 gaten" } }), "Motief invoegen: Lotus flower op x 200. De gaten op x 210 liggen buiten de rug (vermiljoen met een kruisje).")]],
+  ["M9", "Motiefmodus", () => [venster(studio({ code: "M9", naam: "Lotus flower", motiefModus: true, w: 1440, h: 900, ontwerp: ONTWERP_MOTIEF, opties: filterZone(), menuOpen: "Ontwerp",
+    statusInhoud: { ...RUST, cursor: "x 5,0  d 18,0 mm", sel: "", draad: "", rug: "kopie 30 mm", controles: { fout: 1, waarsch: 0, tip: "Motiefregels: regel 1: gaten naast het raster van 5 mm. Klik opent het venster Controles." } } }), "Motiefmodus: lokale x (0 = middellijn), kopieën in grijs op 30 mm. De motiefregel komt uit de referentie.")]],
+  ["M10", "Leeg", () => [venster(studio({ code: "M10", w: 1440, h: 900, leeg: true, opties: [], statusInhoud: { hint: "Maak een nieuw ontwerp of open er een" } }))]],
+  ["M11", "Bibliotheek, patronen", () => [venster(bibliotheek({ code: "M11", w: 1440, h: 900, soort: "patronen", filterOpen: true }), "Het menu Filter is open. Dubbelklik op een kaart opent hem in de Studio.")]],
+  ["M12", "Bibliotheek, motieven", () => [venster(bibliotheek({ code: "M12", w: 1440, h: 900, soort: "motieven" }), "De muis staat op Lotus blossom: de vier knoppen verschijnen. De sterren zijn voorbeeldwaarden.")]],
+  ["M13", "Export", () => [venster(exportScherm({ code: "M13", w: 1440, h: 900, splitOpen: true, voortgang: 60 }), "Template gekozen, voorbeeld in het midden, split-knop open, export bezig (60 %). Het voorbeeld is de echte template (KL6: PDF's veranderen niet).")]],
+  ["M13·wikkel", "Export, wikkel", () => [venster(exportScherm({ code: "M13w", w: 1440, h: 900, wikkelOpen: true }), "Het paneel van de wikkel achter het tandwiel, met de opties uit 0.7.2 en 0.7.3.")]],
+  ["M14", "Dialogen", () => [dialogenblad()]],
+  ["M15", "Iconenblad", () => [iconenblad()]],
+  ["M16", "Palet", () => [palet()]],
+  ["K6", "Controles MC1–MC7", () => [controleblad()]],
 ];
-function venster(t) {
-  const app = bouwApp(t);
+function controleblad() {
+  const b = h("section", { class: "blad", "aria-label": "Controles" });
+  const ok = (t) => h("span", { class: "uitslag" }, ic("goed", "k"), t);
+  const MC = [
+    ["MC1", "In M1 buiten de menubalk hoogstens 12 woorden.", ok("12 woorden"), "Exporteren · Klik kiest · Shift erbij · x d mm · mm · naaibaar · cm · mm. Getallen tellen niet mee. De drie woorden op het canvas zelf (kop, staart, rugkant) komen uit de tekening van het ontwerp en zijn niet meegeteld. Vereist de korte hulptekst (zie keuzes)."],
+    ["MC2", "In M1 op 1440 × 900 is het canvas minstens 85 % van het venster.", ok("90,0 %"), "1440 × 810 px. Op 1280 × 720: 87,5 %."],
+    ["MC3", "Elke regel van 3.1 en 3.2 is te vinden.", ok("31 van 31"), "Zie de lijst hieronder."],
+    ["MC4", "Elke knop met alleen een icoon heeft een tooltip met naam en sneltoets.", ok("484 van 484"), "Gemeten over alle schermen. Een sneltoets staat erbij als de knop er een heeft; een grijze knop noemt ook de reden."],
+    ["MC5", "Geen tekst in vermiljoen. Geen kleur buiten de tokens.", ok("0 afwijkingen"), "Elke kleur, achtergrond, rand, vulling en lijn van elk zichtbaar element vergeleken met de tokens. Uitzondering: het voorbeeld van de template in M13 is de echte PDF (KL6). Eén token toegevoegd: --schaduw (inkt 14 %, doorzichtig)."],
+    ["MC6", "De werkbalk loopt op 1280 px niet door op een tweede regel.", ok("één regel, 36 px"), "Ook op elk ander scherm: geen overloop, alle knoppen op één lijn."],
+    ["MC7", "Alle pijlen volgen IR3; naast repeat op het iconenblad.", ok("17 pijlen"), "Alle pijlen worden met dezelfde functie getekend (schacht 2,5, punt 6,5 × 4,5). Zie M15, bovenaan."],
+  ];
+  const MC3 = [
+    ["3.1", "Titel + •", "M1 rij 1"], ["3.1", "Label motiefmodus", "M9"], ["3.1", "Opslaan", "M1 werkbalk, M4 Bestand"],
+    ["3.1", "Controleren en exporteren", "M1 primaire knop, M4 Bestand › Exporteren"], ["3.1", "Diagram", "M4 Bestand › Exporteren › Lijndiagram (PNG)"],
+    ["3.1", "Nieuw", "M1 werkbalk, M4 Bestand, M10, M14"], ["3.1", "Passend, Ware grootte", "M1 werkbalk en statusbalk, M4 Beeld"], ["3.1", "Kalibreren", "M4 Beeld, M14"],
+    ["3.1", "Raster, Nummers", "M1 werkbalk, M4 Beeld"], ["3.1", "Zes gereedschappen + filter", "M1 gereedschapsvenster en optiezone, M4 Bewerken › Selectiefilter"],
+    ["3.1", "Verplaatsen, Kopiëren", "M1 (grijs), M2 (actief), M4 Bewerken"], ["3.1", "Ongedaan maken, Opnieuw", "M1 werkbalk, M4 Bewerken"],
+    ["3.1", "Spiegelen, Rij van kopieën, Verwijderen", "M2 werkbalk, M4 Bewerken, M14 (Rij)"], ["3.1", "Naaisimulatie", "M1 werkbalk, M4 Naaien, M7"],
+    ["3.1", "Achterkant, Rechtop", "M1 werkbalk, M4 Beeld"], ["3.1", "Hulptekst", "statusbalk (SB1), M1–M10"], ["3.1", "Meldingsbalk", "toast: M6, M2 (drie soorten)"],
+    ["3.1", "Simulatiebalk en -zin", "M7"],
+    ["3.2", "Ontwerp (feiten)", "M4 infoblok; rug en draad in de statusbalk (M1)"], ["3.2", "Maak een doos voor dit boek", "M4 Ontwerp, M14, Export: M13 Naaien"],
+    ["3.2", "Inspecteur", "optiezone: M2 (alle toestanden), M3, M6"], ["3.2", "Stapvoorbeeld", "venster Reeks, onderaan (M5, M7); venster Stap via Naaien en Venster"],
+    ["3.2", "Controles + hulptekst", "statusbalk SB4 (M1, M6, M9), venster Controles (M5, M6), M4 Naaien"], ["3.2", "Reeks + vinkje", "venster Reeks (M5, M7); het vinkje vervalt"],
+    ["3.2", "Modules + hulptekst", "venster Modules (M5), M4 Ontwerp"], ["3.2", "Notities en koppelingen", "M4 Ontwerp, M14"],
+    ["3.2", "Vergrendelde kenmerken", "infoblok met slot (M4, M9)"], ["3.2", "Foto als onderlaag", "M4 Beeld (ook Foto tonen P), M14, optiezone Foto bewerken (M2)"],
+    ["3.2", "Versies", "M4 Bestand, M14"], ["3.2", "Motief (motiefmodus)", "M9: Ontwerp › Motiefgegevens…, Hernummeren; motiefregels in de statusbalk"],
+    ["3.2", "Foutzoeken", "M4 Help (ontwikkelversie)"],
+  ];
+  b.append(h("h2", {}, "K6 · Controles op de mockup (7.3)"),
+    h("div", { class: "tabelvak" }, h("table", { class: "tokens" }, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Controle"), h("th", {}, "Uitkomst"), h("th", {}, "Toelichting"))),
+      h("tbody", {}, MC.map(([a, c, u, t]) => h("tr", {}, h("td", {}, h("b", {}, a)), h("td", {}, c), h("td", {}, u), h("td", { class: "zacht" }, t)))))),
+    h("h3", {}, "MC3 · Waar elke regel van hoofdstuk 3 staat"),
+    h("div", { class: "tabelvak" }, h("table", { class: "tokens" }, h("thead", {}, h("tr", {}, h("th", {}, "§"), h("th", {}, "Nu"), h("th", {}, "Te vinden in"))),
+      h("tbody", {}, MC3.map(([a, c, u]) => h("tr", {}, h("td", { class: "zacht" }, a), h("td", {}, c), h("td", {}, u)))))));
+  return b;
+}
+const __einde = [
+];
+function venster(app, uitleg) {
   const doos = h("div", { class: "schaal" }, app);
-  const pas = () => { const s = Math.min(1, doos.parentElement ? doos.parentElement.clientWidth / t.w : 1); app.style.transform = `scale(${s})`; doos.style.height = t.h * s + "px"; doos.style.width = t.w * s + "px"; };
+  const w = parseInt(app.style.width), hh = parseInt(app.style.height);
+  const pas = () => { const s = Math.min(1, (doos.parentElement?.clientWidth || w) / w); app.style.transform = `scale(${s})`; doos.style.height = hh * s + "px"; doos.style.width = w * s + "px"; };
   requestAnimationFrame(pas);
   addEventListener("resize", pas);
-  return doos;
+  return h("div", { style: "display:grid;gap:8px;min-width:0" }, doos, h("p", { class: "uitleg", style: "margin:0" }, `Venster ${w} × ${hh} px. ${uitleg || ""}`));
 }
 function toon(code) {
-  const podium = document.getElementById("podium");
-  podium.replaceChildren(SCHERMEN.find((s) => s[0] === code)[2]());
-  for (const b of document.querySelectorAll("#kiezer button")) b.setAttribute("aria-pressed", String(b.dataset.code === code));
-  document.getElementById("onder").textContent = code.startsWith("M1") ? `Venster ${code === "M1" ? "1440 × 900" : "1280 × 720"} px. Geen echte logica: menu's, het gereedschapsvenster en de tooltips werken.` : "";
-  try { localStorage.setItem("mock.scherm", code); } catch (e) {}
+  const sch = SCHERMEN.find((s) => s[0] === code) || SCHERMEN[0];
+  document.getElementById("podium").replaceChildren(...sch[2]());
+  for (const b of document.querySelectorAll("#kiezer button")) b.setAttribute("aria-pressed", String(b.dataset.code === sch[0]));
+  try { localStorage.setItem("mock.scherm", sch[0]); } catch (e) {}
 }
 const kiezer = document.getElementById("kiezer");
 for (const [code, naam] of SCHERMEN) kiezer.append(h("button", { type: "button", "data-code": code, onclick: () => toon(code) }, h("b", {}, code), h("span", {}, naam)));
 let eerst = "M1";
 try { eerst = localStorage.getItem("mock.scherm") || "M1"; } catch (e) {}
-toon(SCHERMEN.some((s) => s[0] === eerst) ? eerst : "M1");
+toon(eerst);
 
 /* tooltip */
 const tip = h("div", { class: "tip", hidden: true, role: "tooltip" });
 document.body.append(tip);
 document.addEventListener("mouseover", (e) => {
   const el = e.target.closest("[data-tip]");
-  if (!el) { tip.hidden = true; return; }
+  if (!el || !el.dataset.tip) { tip.hidden = true; return; }
   tip.textContent = el.dataset.tip; tip.hidden = false;
   const r = el.getBoundingClientRect();
   const x = Math.min(innerWidth - tip.offsetWidth - 4, Math.max(4, r.left + r.width / 2 - tip.offsetWidth / 2));
