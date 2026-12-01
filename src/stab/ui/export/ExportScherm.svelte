@@ -15,7 +15,16 @@
   import { maakStappenblad } from "../../teken/stappenblad";
   import type { Bibliotheek, Item } from "../../bibliotheek/bibliotheek";
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
-  import type { Snippet } from "svelte";
+  import { taal } from "../../../i18n/taal.svelte";
+  import { getal, talen, type Taal } from "../../../i18n";
+  import Menubalk from "../raam/Menubalk.svelte";
+  import Knop from "../raam/Knop.svelte";
+  import Icoon from "../raam/Icoon.svelte";
+  import Toast from "../raam/Toast.svelte";
+  import Dropdown from "../raam/Dropdown.svelte";
+  import Dialoog from "../raam/Dialoog.svelte";
+  import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
+  import type { Menu, MenuRegel, Scherm } from "../raam/menu";
   import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
   import { bundelMap, bundelOpties, exporteerBundel, zipSchrijver } from "../../export/bundel";
   import AfdrukVenster from "./AfdrukVenster.svelte";
@@ -39,8 +48,10 @@
     item,
     tekst = null,
     actief = true,
-    extra,
-  }: { bib: Bibliotheek; item: Item | null; tekst?: string | null; actief?: boolean; extra?: Snippet<[{ patroon: Patroon; opties: Opties; map: string }]> } = $props();
+    kiesScherm,
+    naarStart,
+    doos,
+  }: { bib: Bibliotheek; item: Item | null; tekst?: string | null; actief?: boolean; kiesScherm: (s: Scherm) => void; naarStart?: () => void; doos?: (p: Patroon, o: Opties) => void } = $props();
 
   let patroon = $state.raw<Patroon | null>(null);
   /** N4: het Bibliotheek-item waar het geladen patroon uit komt (null: een los bestand). */
@@ -58,7 +69,6 @@
   let uitkomst = $state.raw<Uitkomst | null>(null);
   let downloads = $state<{ naam: string; url: string }[]>([]);
   let voorbeeldSoort = $state<"template" | "guide" | "steps">("template");
-  let toonVoorbeeld = $state(false);
   let rev = $state(0);
 
   // instellingen onthouden
@@ -364,7 +374,7 @@
 
   const voorbeeld = $derived.by(() => {
     void rev;
-    if (!toonVoorbeeld || !perMaat[0]?.v) return [];
+    if (!perMaat[0]?.v) return [];
     const v = perMaat.find((p) => opties.sizes.includes(p.s))?.v ?? perMaat[0].v;
     if (voorbeeldSoort === "template") return maakTemplate(v.inst, v.thread, echteOpties.lang).paginas;
     if (voorbeeldSoort === "guide") return maakHandleiding(v.inst, v.steps, v.thread, echteOpties.lang, opties.front).paginas.map((p) => p.svg);
@@ -383,126 +393,248 @@
     } else if (ctrl && e.key.toLowerCase() === "e") {
       e.preventDefault();
       void exporteerNu();
+    } else if (e.key === "F1") {
+      e.preventDefault();
+      toetsenOpen = true;
     } else if (e.key === "F5") {
       e.preventDefault();
       rev++;
     }
   }
   const zet = (k: keyof Opties, w: unknown) => (opties = { ...opties, [k]: w });
+
+  // ------------------------------------------------------------------ plan UI-vernieuwing, 4.4
+  const g = (v: number) => getal(taal.huidig, v);
+  let open_ = $state<"split" | "wikkel" | null>(null);
+  let margesOpen = $state(false);
+  let naaiproefOpen = $state(false);
+  let controleOpen = $state(false);
+  let toetsenOpen = $state(false);
+  let pagina = $state(0);
+  let meldingWeg = $state(false);
+  $effect(() => {
+    void uitkomst;
+    meldingWeg = false;
+  });
+  $effect(() => {
+    void voorbeeldSoort;
+    void rev;
+    pagina = 0;
+  });
+  const eerste = $derived(perMaat.find((p) => opties.sizes.includes(p.s)) ?? perMaat[0]);
+  const fouten = $derived(perMaat.reduce((n, p) => n + (p.v ? p.v.problemen.length : 1), 0));
+  const geenPatroon = $derived(patroon ? null : t("stab.ui.e.laadEerst"));
+  const pdfTaken = $derived(taken.filter(isPdf));
+  type BestandRij = { sleutel: keyof Opties; icoon: string; naam: string; soort?: "template" | "guide" | "steps" };
+  const RIJEN: BestandRij[] = [
+    { sleutel: "template", icoon: "diagram", naam: "stab.e.template", soort: "template" },
+    { sleutel: "guide", icoon: "notities", naam: "stab.e.handleiding", soort: "guide" },
+    { sleutel: "steps", icoon: "reeks", naam: "stab.e.stappenblad", soort: "steps" },
+    { sleutel: "sequence", icoon: "reeks", naam: "stab.e.reeks" },
+    { sleutel: "diagram", icoon: "diagram", naam: "stab.e.diagram" },
+  ];
+  const menus = $derived<Menu[]>([
+    { naam: t("stab.ui.m.bestand"), regels: [
+      { icoon: "import", naam: t("stab.e.laad"), toets: "Ctrl+O", doe: () => void kies() },
+      { icoon: "export", naam: t("stab.e.exporteer"), toets: "Ctrl+E", grijs: geenPatroon ?? (taken.length ? null : t("stab.ui.e.geenBestanden")), doe: () => void exporteerNu() },
+      { icoon: "find_in_folder", naam: t("stab.e.openMap"), toets: "Ctrl+Shift+O", grijs: bib.fs.toon ? geenPatroon : t("stab.ui.e.alleenApp"), doe: () => bib.fs.toon?.(map) },
+      "-",
+      { icoon: "zip", naam: t("stab.e.bundel"), tip: t("stab.e.bundelUitleg"), sub: [
+        { icoon: "map", naam: t("stab.e.bundelMap"), grijs: geenPatroon, doe: () => { bundelZip = false; void bundelNu(); } },
+        { icoon: "zip", naam: t("stab.e.bundelZip"), grijs: geenPatroon, doe: () => { bundelZip = true; void bundelNu(); } },
+      ] },
+      { icoon: "afdrukken", naam: t("stab.ui.e.afdrukken"), sub: [
+        { icoon: "afdrukken", naam: t("stab.e.allesAfdrukken"), grijs: geenPatroon, doe: drukBundel },
+        ...(pdfTaken.length ? ["-" as const] : []),
+        ...pdfTaken.map((tk) => ({ naam: tk.bestand, doe: () => drukTaak(tk) })),
+      ] },
+      ...(naarStart ? ["-" as const, { icoon: "terug", naam: t("start.terug"), doe: naarStart }] : []),
+    ] },
+    { naam: t("stab.ui.m.instellingen"), regels: [
+      { icoon: "rope", naam: t("stab.ui.e.marges"), doe: () => (margesOpen = true) },
+      { icoon: "map", naam: t("stab.ui.e.mapKiezen"), grijs: inTauri() ? geenPatroon : t("stab.ui.e.alleenApp"), doe: () => void kiesMap() },
+      { icoon: "taal", naam: t("stab.ui.e.taalPdf"), sub: talen.map((c: Taal) => ({ naam: t(`taal.${c}`), vink: opties.lang === c, doe: () => zet("lang", c) })) },
+      "-",
+      { naam: t("stab.ui.e.controlesOpnieuw"), toets: "F5", doe: () => rev++ },
+    ] },
+    { naam: t("stab.ui.m.naaien"), regels: [
+      { icoon: "naaiproef-toevoegen", naam: t("stab.ui.e.naaiproefToevoegen"), grijs: geenPatroon ?? (bronItem ? null : t("stab.np.alleenBibliotheek")), doe: () => (naaiproefOpen = true) },
+      { icoon: "naaiproeven", naam: t("stab.ui.e.naaiproeven"), grijs: geenPatroon, doe: () => (naaiproefOpen = true) },
+      { icoon: "controles", naam: t("stab.e.controles"), grijs: geenPatroon, doe: () => (controleOpen = true) },
+      ...(doos ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenPatroon, doe: () => patroon && doos(patroon, echteOpties) }] : []),
+    ] },
+    { naam: t("stab.ui.m.help"), regels: [{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }] },
+  ]);
+  const splitRegels = $derived<MenuRegel[]>([
+    { icoon: "map", naam: `${t("stab.e.bundel")} – ${t("stab.e.bundelMap")}`, tip: t("stab.e.bundelUitleg"), grijs: opties.sizes.length ? null : t("stab.ui.e.kiesMaat"), doe: () => { bundelZip = false; void bundelNu(); } },
+    { icoon: "zip", naam: `${t("stab.e.bundel")} – ${t("stab.e.bundelZip")}`, tip: t("stab.e.bundelUitleg"), grijs: opties.sizes.length ? null : t("stab.ui.e.kiesMaat"), doe: () => { bundelZip = true; void bundelNu(); } },
+    { icoon: "afdrukken", naam: t("stab.e.allesAfdrukken"), grijs: opties.sizes.length ? null : t("stab.ui.e.kiesMaat"), doe: drukBundel },
+  ]);
   const wissel = <T,>(lijst: T[], v: T) => (lijst.includes(v) ? lijst.filter((x) => x !== v) : [...lijst, v]);
 </script>
 
-<svelte:window onkeydown={toets} />
+<!-- de split-knop sluit bij een klik elders; het wikkelpaneel blijft open tot het tandwiel het sluit -->
+<svelte:window onkeydown={toets} onpointerdown={(e) => { if (open_ === "split" && !(e.target as HTMLElement).closest?.(".uitklap")) open_ = null; }} />
+
+{#snippet titel()}
+  {#if patroon}<b>{(patroon.title as string) ?? patroon.name}</b><span class="zacht">· {bronNaam}</span>{:else}<span class="zacht">{t("stab.tab.export")}</span>{/if}
+{/snippet}
 
 <div class="export" role="region" aria-label={t("stab.tab.export")} ondragover={(e) => e.preventDefault()} ondrop={sleep}>
-  <div class="kolom">
-    <section class="kaart">
-      <h3>{t("stab.e.patroon")}</h3>
-      <p>{patroon ? `${(patroon.title as string) ?? patroon.name} · ${bronNaam}` : t("stab.e.sleepHier")}</p>
-      <button onclick={kies} title="Ctrl+O">{t("stab.e.laad")}</button>
-      {#if fout}<p class="fout">{fout}</p>{/if}
-    </section>
+  <Menubalk {menus} {titel} scherm="export" {kiesScherm} {naarStart} />
+
+  <!-- 4.4: de werkbalk van Export -->
+  <div class="werkbalk" role="toolbar" aria-label={t("stab.ui.werkbalk")}>
+    <Knop icoon="import" tip={`${t("stab.e.laad")} (Ctrl+O)`} onclick={() => void kies()} />
     {#if patroon}
-      <section class="kaart" aria-label={t("stab.e.controles")}>
-        <h3>{t("stab.e.controles")} <button class="klein" onclick={() => rev++} title="F5">↻</button></h3>
-        {#each perMaat as p (p.s)}
-          {#if p.v}
-            <pre class="rapport">{p.v.rapport}</pre>
-            <p><strong>{vul(t("stab.e.draad"), { mm: String(p.s), cm: String(p.v.thread.cut_cm) })}</strong>{p.v.thread.assumed ? ` ${t("stab.e.aangenomen")}` : ""}<br /><span class="stil">{breakdown(p.v.thread)}</span></p>
-          {:else}<p class="fout">{p.s} mm: {p.fout}</p>{/if}
+      <span class="streep"></span>
+      <span class="chips" role="group" aria-label={t("stab.e.maten")}>
+        {#each sizesOf(patroon) as m (m)}<button type="button" aria-pressed={opties.sizes.includes(m)} data-tip={`${t("stab.e.maten")}: ${m} mm`} onclick={() => zet("sizes", wissel(opties.sizes, m))}>{m}</button>{/each}
+      </span>
+      <span class="streep"></span>
+      <span class="chips" role="group" aria-label={t("stab.e.taal")}>
+        <button type="button" aria-pressed={opties.lang === "en"} data-tip={`${t("stab.e.taal")}: English`} onclick={() => zet("lang", "en")}>EN</button>
+        <button type="button" aria-pressed={opties.lang === "nl"} data-tip={`${t("stab.e.taal")}: Nederlands`} onclick={() => zet("lang", "nl")}>NL</button>
+      </span>
+      <span class="streep"></span>
+      <label class="veld" data-tip={`${t("stab.e.dikte")}: ${t("stab.e.dikteUitleg")}`}><input bind:value={blok} placeholder={String(patroon.block ?? 5)} aria-label={t("stab.e.dikte")} /><span class="eenheid">mm</span></label>
+      <span class="streep"></span>
+      <Knop icoon="knot" tip={t("stab.e.verborgen")} aan={opties.hiddenKnot} onclick={() => zet("hiddenKnot", !opties.hiddenKnot)} />
+    {/if}
+    <span class="ruimte"></span>
+    {#if patroon}
+      <button type="button" class="tknop" data-tip={`${t("stab.e.controles")} (F5)`} onclick={() => (controleOpen = true)}>
+        {#if fouten}<Icoon naam="fout" maat={12} accent />{fouten}{:else}<Icoon naam="goed" maat={14} />{t("stab.ui.naaibaar")}{/if}
+      </button>
+    {/if}
+    <span class="split uitklap">
+      <button type="button" class="primair" disabled={!taken.length || !!bezig} data-tip={`${t("stab.e.exporteer")} (Ctrl+E)`} onclick={exporteerNu}><Icoon naam="export" />{t("stab.e.exporteer")}</button>
+      <button type="button" class="primair pijl" aria-label={t("stab.ui.e.meer")} aria-haspopup="true" aria-expanded={open_ === "split"} data-tip={t("stab.ui.e.meer")} disabled={!patroon || !!bezig} onclick={() => (open_ = open_ === "split" ? null : "split")}>▾</button>
+      {#if open_ === "split"}<Dropdown regels={splitRegels} sluit={() => (open_ = null)} rechts />{/if}
+    </span>
+    {#if bezig}<span class="voortgang" style={`width:${(bezig.gedaan / Math.max(1, bezig.totaal)) * 100}%`}></span>{/if}
+  </div>
+
+  <div class="werk">
+    {#if patroon}
+      <!-- links: de bestanden als schakelaars met icoon; de suboptie verschijnt pas als het bestand aan staat -->
+      <div class="bestanden" role="list" aria-label={t("stab.e.bestanden")}>
+        {#each RIJEN as r (r.sleutel)}
+          <div class="r" class:gekozen={r.soort && voorbeeldSoort === r.soort} role="listitem">
+            <button type="button" class="wissel" role="switch" aria-checked={!!opties[r.sleutel]} aria-label={t(r.naam as never)} onclick={() => zet(r.sleutel, !opties[r.sleutel])}></button>
+            <Icoon naam={r.icoon} maat={16} />
+            <button type="button" class="naam" onclick={() => r.soort && (voorbeeldSoort = r.soort)} data-tip={r.soort ? t("stab.ui.e.toonVoorbeeld") : undefined}>{t(r.naam as never)}</button>
+            {#if r.soort}{#each pdfTaken.filter((tk) => tk.soort === r.soort).slice(0, 1) as tk (tk.bestand)}<Knop icoon="afdrukken" tip={`${t("stab.e.afdrukken")} ${tk.bestand}`} aria-label={`${t("stab.e.afdrukken")} ${tk.bestand}`} maat={24} icoonMaat={14} onclick={() => drukTaak(tk)} />{/each}{/if}
+          </div>
+          {#if r.sleutel === "guide" && opties.guide}
+            <div class="onder chips"><button type="button" aria-pressed={opties.front} onclick={() => zet("front", !opties.front)}>{t("stab.e.voorblad")}</button></div>
+          {:else if r.sleutel === "steps" && opties.steps}
+            <div class="onder chips">
+              {#each [2, 3] as const as c (c)}<button type="button" aria-pressed={opties.cols.includes(c)} onclick={() => zet("cols", wissel(opties.cols, c))}>{vul(t("stab.e.kolommen"), { n: String(c) })}</button>{/each}
+              <button type="button" aria-pressed={opties.simpleSteps} data-tip={t("stab.e.eenvoudigUitleg")} onclick={() => zet("simpleSteps", !opties.simpleSteps)}>{t("stab.e.eenvoudig")}</button>
+            </div>
+          {:else if r.sleutel === "diagram" && opties.diagram}
+            <div class="onder"><select class="keuze" value={opties.diagramBreedte} aria-label={t("stab.e.diagram")} onchange={(e) => zet("diagramBreedte", Number(e.currentTarget.value))}>{#each [1200, 2400, 4800] as b (b)}<option value={b}>{b} px</option>{/each}</select></div>
+          {/if}
         {/each}
-        <p class="hint">{t("stab.e.controlesHint")}</p>
-      </section>
-      <!-- N4: naaiproeven -->
-      <NaaiproefPaneel
-        {bib}
-        item={bronItem}
-        {patroon}
-        marges={margeWaarden}
-        dikte={echteOpties.block ?? Number(patroon.block ?? 5)}
-        neemOver={(m) => (marges = { SLACK: String(Math.round(m.SLACK * 1000) / 10), START_TAIL: String(m.START_TAIL), END_TAIL: String(m.END_TAIL) })}
-        herlaad={(tekst) => {
-          const r = leesPatroon(tekst);
-          if (r.ok) patroon = r.patroon;
-        }}
-      />
-    {/if}
-  </div>
-  <div class="kolom">
-    {#if patroon}
-      <section class="kaart" aria-label={t("stab.e.keuzes")}>
-        <h3>{t("stab.e.keuzes")}</h3>
-        <div class="rij">{t("stab.e.maten")}: {#each sizesOf(patroon) as s (s)}<label><input type="checkbox" checked={opties.sizes.includes(s)} onchange={() => zet("sizes", wissel(opties.sizes, s))} /> {s} mm</label>{/each}</div>
-        <div class="rij">{t("stab.e.taal")}: <label><input type="radio" name="taal" checked={opties.lang === "en"} onchange={() => zet("lang", "en")} /> EN</label><label><input type="radio" name="taal" checked={opties.lang === "nl"} onchange={() => zet("lang", "nl")} /> NL</label></div>
-        <label class="rij">{t("stab.e.dikte")} <input bind:value={blok} size="5" placeholder={String(patroon.block ?? 5)} /> mm</label>
-        <p class="hint">{t("stab.e.dikteUitleg")}</p>
-        <label class="rij"><input type="checkbox" checked={opties.hiddenKnot} onchange={(e) => zet("hiddenKnot", e.currentTarget.checked)} /> {t("stab.e.verborgen")}</label>
-        <h4>{t("stab.e.bestanden")}</h4>
-        <label class="rij"><input type="checkbox" checked={opties.template} onchange={(e) => zet("template", e.currentTarget.checked)} /> {t("stab.e.template")}</label>
-        <label class="rij"><input type="checkbox" checked={opties.sequence} onchange={(e) => zet("sequence", e.currentTarget.checked)} /> {t("stab.e.reeks")}</label>
-        <label class="rij"><input type="checkbox" checked={opties.guide} onchange={(e) => zet("guide", e.currentTarget.checked)} /> {t("stab.e.handleiding")}
-          <label><input type="checkbox" checked={opties.front} disabled={!opties.guide} onchange={(e) => zet("front", e.currentTarget.checked)} /> {t("stab.e.voorblad")}</label></label>
-        <label class="rij"><input type="checkbox" checked={opties.steps} onchange={(e) => zet("steps", e.currentTarget.checked)} /> {t("stab.e.stappenblad")}
-          {#each [2, 3] as const as c (c)}<label><input type="checkbox" checked={opties.cols.includes(c)} disabled={!opties.steps} onchange={() => zet("cols", wissel(opties.cols, c))} /> {vul(t("stab.e.kolommen"), { n: String(c) })}</label>{/each}
-          <label title={t("stab.e.eenvoudigUitleg")}><input type="checkbox" checked={opties.simpleSteps} disabled={!opties.steps} onchange={(e) => zet("simpleSteps", e.currentTarget.checked)} /> {t("stab.e.eenvoudig")}</label></label>
-        <label class="rij"><input type="checkbox" checked={opties.diagram} onchange={(e) => zet("diagram", e.currentTarget.checked)} /> {t("stab.e.diagram")}
-          <select value={opties.diagramBreedte} disabled={!opties.diagram} onchange={(e) => zet("diagramBreedte", Number(e.currentTarget.value))}>{#each [1200, 2400, 4800] as b (b)}<option value={b}>{b} px</option>{/each}</select></label>
         {#if wikkelInfo?.zichtbaar}
-          <label class="rij" data-wikkel-vinkje><input type="checkbox" checked={opties.wikkel && wikkelInfo.gekozen} disabled={!wikkelInfo.gekozen} onchange={(e) => zet("wikkel", e.currentTarget.checked)} /> {t("wikkel.vinkje")}
-            {#if !wikkelInfo.gekozen && wikkelInfo.kiesMaat !== null}<span class="stil">{vul(t("wikkel.kiesMaat"), { mm: String(wikkelInfo.kiesMaat) })}</span>{/if}</label>
+          <div class="r" role="listitem" data-wikkel-vinkje data-tip={!wikkelInfo.gekozen && wikkelInfo.kiesMaat !== null ? vul(t("wikkel.kiesMaat"), { mm: String(wikkelInfo.kiesMaat) }) : undefined}>
+            <button type="button" class="wissel" role="switch" aria-checked={opties.wikkel && wikkelInfo.gekozen} aria-label={t("wikkel.vinkje")} disabled={!wikkelInfo.gekozen} onclick={() => zet("wikkel", !opties.wikkel)}></button>
+            <Icoon naam="box" maat={16} />
+            <span class="naam tekst">{t("wikkel.vinkje")}</span>
+            {#if wikkel && wikkelMaat !== null}<Knop icoon="instellingen" tip={t("stab.ui.e.wikkelOpties")} aan={open_ === "wikkel"} maat={24} icoonMaat={16} data-wikkel-tandwiel onclick={() => (open_ = open_ === "wikkel" ? null : "wikkel")} />{/if}
+          </div>
         {/if}
-        <label class="rij"><input type="checkbox" checked={opties.pattern} onchange={(e) => zet("pattern", e.currentTarget.checked)} /> {t("stab.e.patroonbestand")}</label>
-      </section>
-      <!-- H6: draadmarges -->
-      <section class="kaart" aria-label={t("stab.e.marges")}>
-        <h3>{t("stab.e.marges")}</h3>
-        <label class="rij">{t("stab.e.speling")} <input bind:value={marges.SLACK} size="4" placeholder={String(PARAMS.SLACK * 100)} /> %</label>
-        <label class="rij">{t("stab.e.beginstaart")} <input bind:value={marges.START_TAIL} size="4" placeholder={String(PARAMS.START_TAIL)} /> cm</label>
-        <label class="rij">{t("stab.e.eindstaart")} <input bind:value={marges.END_TAIL} size="4" placeholder={String(PARAMS.END_TAIL)} /> cm</label>
-        <button class="klein" onclick={() => (marges = { SLACK: "", START_TAIL: "", END_TAIL: "" })}>{t("stab.e.standaard")}</button>
-      </section>
-      {#if wikkelInfo?.zichtbaar && wikkel && wikkelMaat !== null}
-        <Wikkel {patroon} status={wikkelInfo} maat={wikkelMaat} w={wikkel} wijzig={(n) => void wijzigWikkel(n)} drukaf={() => void drukWikkel()} patronen={wikkelPatronenLijst} {vakPatronen} {binnenOpties} />
+        <div class="r" role="listitem">
+          <button type="button" class="wissel" role="switch" aria-checked={opties.pattern} aria-label={t("stab.e.patroonbestand")} onclick={() => zet("pattern", !opties.pattern)}></button>
+          <Icoon naam="patterns" maat={16} />
+          <span class="naam tekst">{t("stab.e.patroonbestand")}</span>
+        </div>
+        {#if downloads.length}
+          <p class="kop">{t("stab.ui.e.klaar")}</p>
+          <ul class="downloads">{#each downloads as dl (dl.naam)}<li><a href={dl.url} download={dl.naam}>{dl.naam}</a></li>{/each}</ul>
+        {/if}
+      </div>
+
+      <!-- midden: groot voorbeeld van het gekozen bestand, met paginakeuze -->
+      <div class="voorbeeld">
+        {#if voorbeeld.length}
+          <div class="pagina">{@html voorbeeld[Math.min(pagina, voorbeeld.length - 1)]}</div>
+          <div class="bladeren">
+            <Knop icoon="vorige" tip={t("stab.ui.e.vorige")} maat={26} grijs={pagina > 0 ? null : t("stab.ui.e.eerstePagina")} onclick={() => (pagina = Math.max(0, pagina - 1))} />
+            <span>{Math.min(pagina, voorbeeld.length - 1) + 1} / {voorbeeld.length}</span>
+            <Knop icoon="volgende" tip={t("stab.ui.e.volgende")} maat={26} grijs={pagina < voorbeeld.length - 1 ? null : t("stab.ui.e.laatstePagina")} onclick={() => (pagina = Math.min(voorbeeld.length - 1, pagina + 1))} />
+          </div>
+        {/if}
+      </div>
+
+      {#if open_ === "wikkel" && wikkelInfo?.zichtbaar && wikkel && wikkelMaat !== null}
+        <div class="wikkelpaneel" role="dialog" aria-label={t("stab.ui.e.wikkelOpties")}>
+          <Wikkel {patroon} status={wikkelInfo} maat={wikkelMaat} w={wikkel} wijzig={(n) => void wijzigWikkel(n)} drukaf={() => void drukWikkel()} patronen={wikkelPatronenLijst} {vakPatronen} {binnenOpties} />
+        </div>
       {/if}
-      {@render extra?.({ patroon, opties: echteOpties, map })}
+    {:else}
+      <!-- geen patroon: slepen of openen -->
+      <div class="leeg">
+        <Icoon naam="import" maat={64} />
+        <p>{t("stab.e.sleepHier")}</p>
+        <button type="button" class="tknop groot" onclick={() => void kies()}><Icoon naam="import" maat={16} />{t("stab.e.laad")}</button>
+        {#if fout}<p class="fout"><Icoon naam="fout" maat={14} accent />{fout}</p>{/if}
+      </div>
+    {/if}
+    {#if uitkomst && !meldingWeg}
+      <Toast soort={uitkomst.fout ? "fout" : uitkomst.problemen.length ? "waarschuwing" : "info"}
+        tekst={uitkomst.fout ? uitkomst.fout : uitkomst.geannuleerd ? t("stab.e.geannuleerd") : vul(t("stab.e.klaar"), { n: String(uitkomst.bestanden.length) })}
+        sluit={() => (meldingWeg = true)} />
     {/if}
   </div>
-  <div class="kolom breed">
-    {#if patroon}
-      <section class="kaart">
-        <h3>{t("stab.e.map")}</h3>
-        <p class="pad">{map}</p>
-        {#if inTauri()}<button onclick={kiesMap}>{t("stab.e.wijzig")}</button><button onclick={() => bib.fs.toon?.(map)} title="Ctrl+Shift+O">{t("stab.e.openMap")}</button>{/if}
-        <ul class="taken">{#each taken as tk (tk.bestand)}<li>{tk.bestand}{#if isPdf(tk)} <button class="klein" onclick={() => drukTaak(tk)} aria-label={`${t("stab.e.afdrukken")} ${tk.bestand}`}>{t("stab.e.afdrukken")}</button>{/if}</li>{/each}</ul>
-        <button class="primair" disabled={!taken.length || !!bezig} onclick={exporteerNu} title="Ctrl+E">{t("stab.e.exporteer")}</button>
-        <div class="bundel">
-          <button disabled={!opties.sizes.length || !!bezig} onclick={() => void bundelNu()} title={t("stab.e.bundelUitleg")}>{t("stab.e.bundel")}</button>
-          <label><input type="radio" name="bundel" checked={!bundelZip} onchange={() => (bundelZip = false)} /> {t("stab.e.bundelMap")}</label>
-          <label><input type="radio" name="bundel" checked={bundelZip} onchange={() => (bundelZip = true)} /> {t("stab.e.bundelZip")}</label>
-          <button disabled={!opties.sizes.length || !!bezig} onclick={drukBundel}>{t("stab.e.allesAfdrukken")}</button>
-        </div>
-        {#if bezig}
-          <progress max={bezig.totaal} value={bezig.gedaan}></progress> <span>{bezig.label}</span>
-          <button onclick={() => (stop = true)}>{t("stab.annuleren")}</button>
-        {/if}
-        {#if uitkomst}
-          <p class={uitkomst.fout ? "fout" : "goed"} role="status">
-            {uitkomst.fout ? uitkomst.fout : uitkomst.geannuleerd ? t("stab.e.geannuleerd") : vul(t("stab.e.klaar"), { n: String(uitkomst.bestanden.length) })}
-          </p>
-          {#each uitkomst.problemen as p (p)}<p class="fout">{regel(p)}</p>{/each}
-          {#if downloads.length}<ul class="taken">{#each downloads as d (d.naam)}<li><a href={d.url} download={d.naam}>{d.naam}</a></li>{/each}</ul>{/if}
-        {/if}
-      </section>
-      <section class="kaart">
-        <h3><label><input type="checkbox" bind:checked={toonVoorbeeld} /> {t("stab.e.voorbeeld")}</label>
-          <select bind:value={voorbeeldSoort} disabled={!toonVoorbeeld}>
-            <option value="template">{t("stab.e.template")}</option><option value="guide">{t("stab.e.handleiding")}</option><option value="steps">{t("stab.e.stappenblad")}</option>
-          </select></h3>
-        {#each voorbeeld as svg, i (i)}<div class="pagina">{@html svg}</div>{/each}
-      </section>
-    {/if}
+
+  <!-- statusbalk: map, draadlengte, voortgang -->
+  <div class="statusbalk">
+    <div class="hulp" data-tip={map}><Icoon naam="map" maat={14} /><span class="pad">{map}</span></div>
+    {#if eerste?.v}<div data-tip={breakdown(eerste.v.thread)}><Icoon naam="rope" maat={14} />{vul(t("stab.e.draad"), { mm: String(eerste.s), cm: String(eerste.v.thread.cut_cm) })}{eerste.v.thread.assumed ? ` ${t("stab.e.aangenomen")}` : ""}</div>{/if}
+    {#if bezig}<div>{bezig.label} · {bezig.gedaan} / {bezig.totaal}<button type="button" onclick={() => (stop = true)}>{t("stab.annuleren")}</button></div>{/if}
   </div>
 </div>
+
+{#if margesOpen}
+  <Dialoog titel={t("stab.e.marges")} sluit={() => (margesOpen = false)}>
+    <div class="velden">
+      <label for="m-speling">{t("stab.e.speling")}</label><span class="rij"><input id="m-speling" bind:value={marges.SLACK} size="5" placeholder={String(PARAMS.SLACK * 100)} /><span class="eenheid">%</span></span>
+      <label for="m-begin">{t("stab.e.beginstaart")}</label><span class="rij"><input id="m-begin" bind:value={marges.START_TAIL} size="5" placeholder={String(PARAMS.START_TAIL)} /><span class="eenheid">cm</span></span>
+      <label for="m-eind">{t("stab.e.eindstaart")}</label><span class="rij"><input id="m-eind" bind:value={marges.END_TAIL} size="5" placeholder={String(PARAMS.END_TAIL)} /><span class="eenheid">cm</span></span>
+      <span></span><span><button type="button" class="tknop" onclick={() => (marges = { SLACK: "", START_TAIL: "", END_TAIL: "" })}>{t("stab.e.standaard")}</button></span>
+    </div>
+  </Dialoog>
+{/if}
+{#if controleOpen && patroon}
+  <Dialoog titel={t("stab.e.controles")} sluit={() => (controleOpen = false)} breedte={640}>
+    {#each perMaat as p (p.s)}
+      {#if p.v}
+        <pre class="rapport">{p.v.rapport}</pre>
+        <p><b>{vul(t("stab.e.draad"), { mm: String(p.s), cm: String(p.v.thread.cut_cm) })}</b>{p.v.thread.assumed ? ` ${t("stab.e.aangenomen")}` : ""}<br /><span class="zacht">{breakdown(p.v.thread)}</span></p>
+      {:else}<p class="fout"><Icoon naam="fout" maat={14} accent />{p.s} mm: {p.fout}</p>{/if}
+    {/each}
+    {#if uitkomst}{#each uitkomst.problemen as pr (pr)}<p class="fout"><Icoon naam="waarschuwing" maat={14} accent />{regel(pr)}</p>{/each}{/if}
+  </Dialoog>
+{/if}
+{#if naaiproefOpen && patroon}
+  <Dialoog titel={t("stab.np.titel")} sluit={() => (naaiproefOpen = false)} breedte={640}>
+    <NaaiproefPaneel
+      {bib}
+      item={bronItem}
+      {patroon}
+      marges={margeWaarden}
+      dikte={echteOpties.block ?? Number(patroon.block ?? 5)}
+      neemOver={(m) => (marges = { SLACK: String(Math.round(m.SLACK * 1000) / 10), START_TAIL: String(m.START_TAIL), END_TAIL: String(m.END_TAIL) })}
+      herlaad={(tekst) => {
+        const r = leesPatroon(tekst);
+        if (r.ok) patroon = r.patroon;
+      }}
+    />
+  </Dialoog>
+{/if}
+{#if toetsenOpen}<SneltoetsenVenster sluit={() => (toetsenOpen = false)} />{/if}
 
 {#if afdruk}<AfdrukVenster
     paginas={afdruk.paginas}
@@ -518,83 +650,332 @@
 
 <style>
   .export {
-    display: grid;
-    grid-template-columns: minmax(18rem, 1fr) minmax(18rem, 1fr) minmax(22rem, 1.4fr);
-    gap: 0.6rem;
-    padding: 0.6rem;
-    overflow: auto;
-    font-size: 0.85rem;
-    min-height: 0;
-  }
-  .kolom {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    height: 100%;
+    min-height: 0;
+    background: var(--papier);
+    color: var(--inkt);
+    font: 13px/1.3 var(--letter);
+  }
+  .werkbalk {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 36px;
+    flex: none;
+    padding: 0 6px;
+    background: var(--balk);
+    border-bottom: 1px solid var(--rand);
+    white-space: nowrap;
+  }
+  .streep {
+    width: 1px;
+    height: 18px;
+    background: var(--rand);
+    margin: 0 5px;
+    flex: none;
+  }
+  .ruimte {
+    flex: 1;
+  }
+  .chips {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .chips button {
+    height: 24px;
+    min-width: 32px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    border-radius: 2px;
+    padding: 0 6px;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .chips button[aria-pressed="true"] {
+    background: var(--inkt);
+    color: var(--papier);
+    border-color: var(--inkt);
+  }
+  .veld {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    border-radius: 2px;
+    height: 24px;
+    padding-right: 6px;
+  }
+  .veld input {
+    border: 0;
+    background: transparent;
+    width: 52px;
+    text-align: right;
+    padding: 0 4px;
+    font: inherit;
+    color: inherit;
+  }
+  .eenheid {
+    color: var(--inkt-55);
+    font-size: 12px;
+  }
+  .tknop {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+    padding: 0 8px;
+    border-radius: 2px;
+  }
+  .tknop.groot {
+    height: 32px;
+    padding: 0 14px;
+  }
+  .split {
+    display: flex;
+    position: relative;
+    margin-left: 6px;
+  }
+  .primair {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 12px 0 9px;
+    border: 0;
+    border-radius: 3px 0 0 3px;
+    background: var(--inkt);
+    color: var(--papier);
+    font: inherit;
+    font-weight: 700;
+  }
+  .primair.pijl {
+    width: 22px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid var(--inkt-55);
+    font-size: 10px;
+  }
+  .primair:disabled {
+    background: var(--inkt-30);
+  }
+  .voortgang {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--vermiljoen);
+  }
+  .werk {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 268px 1fr;
+    background: var(--werkvlak);
+  }
+  .bestanden {
+    background: var(--papier);
+    border-right: 1px solid var(--rand);
+    padding: 8px 0;
+    overflow: auto;
+    min-height: 0;
+  }
+  .r {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    min-height: 32px;
+  }
+  .r:hover {
+    background: var(--hover);
+  }
+  .r.gekozen {
+    background: var(--verm-zacht);
+    box-shadow: inset 2px 0 var(--vermiljoen);
+  }
+  .naam {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .onder {
+    padding: 0 10px 6px 42px;
+  }
+  .keuze {
+    height: 24px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+  }
+  .wissel {
+    width: 28px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--inkt-30);
+    position: relative;
+    flex: none;
+    border: 0;
+    padding: 0;
+  }
+  .wissel::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--papier);
+  }
+  .wissel[aria-checked="true"] {
+    background: var(--inkt);
+  }
+  .wissel[aria-checked="true"]::after {
+    left: 14px;
+  }
+  .wissel:disabled {
+    opacity: 0.5;
+  }
+  .kop {
+    margin: 12px 12px 4px;
+    font-weight: 700;
+    color: var(--inkt-70);
+    font-size: 12px;
+  }
+  .downloads {
+    margin: 0;
+    padding: 0 12px 0 28px;
+    font-size: 12px;
+  }
+  .downloads a {
+    color: var(--inkt);
+  }
+  .voorbeeld {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 12px;
+    padding: 24px;
+    min-height: 0;
     min-width: 0;
   }
-  .kaart {
-    background: white;
-    border: 1px solid #e2ddd3;
-    border-radius: 4px;
-    padding: 0.5rem 0.7rem;
+  .pagina {
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    overflow: auto;
   }
-  h3 {
-    margin: 0 0 0.4rem;
-    font-size: 0.9rem;
+  .pagina :global(svg) {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    background: var(--papier);
+    box-shadow: 0 4px 18px var(--schaduw);
+  }
+  .bladeren {
     display: flex;
-    gap: 0.5rem;
+    justify-content: center;
     align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
   }
-  h4 {
-    margin: 0.6rem 0 0.2rem;
-    font-size: 0.85rem;
+  .wikkelpaneel {
+    position: absolute;
+    left: 268px;
+    top: 0;
+    bottom: 0;
+    width: min(640px, calc(100% - 280px));
+    overflow: auto;
+    z-index: 30;
+    background: var(--papier);
+    border-right: 1px solid var(--rand);
+    box-shadow: 0 6px 18px var(--schaduw);
+    padding: 8px 12px;
   }
-  .rij {
+  .leeg {
+    grid-column: 1 / -1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    color: var(--inkt-70);
+  }
+  .fout {
     display: flex;
-    gap: 0.5rem;
+    gap: 6px;
     align-items: center;
-    flex-wrap: wrap;
-    margin: 0.2rem 0;
+    color: var(--inkt);
+  }
+  .statusbalk {
+    display: flex;
+    align-items: stretch;
+    height: 24px;
+    flex: none;
+    background: var(--balk);
+    border-top: 1px solid var(--rand);
+    font-size: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .statusbalk > div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 9px;
+    border-right: 1px solid var(--rand);
+    flex: none;
+  }
+  .statusbalk > :last-child {
+    border-right: 0;
+  }
+  .statusbalk .hulp {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .pad {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .statusbalk button {
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+    height: 20px;
+    margin-left: 6px;
   }
   .rapport {
     white-space: pre-wrap;
-    font-size: 0.75rem;
-    background: #faf8f4;
-    padding: 0.3rem;
+    font-size: 12px;
+    background: var(--balk);
+    padding: 8px;
   }
-  .stil,
-  .hint {
-    color: #777;
-    font-size: 0.8rem;
+  .zacht {
+    color: var(--inkt-70);
   }
-  .fout {
-    color: #b03a2e;
-  }
-  .goed {
-    color: #2d6a3e;
-  }
-  .klein {
-    padding: 0 0.4rem;
-  }
-  .primair {
-    background: #6b5a45;
-    color: white;
-  }
-  .pad {
-    word-break: break-all;
-    font-size: 0.8rem;
-  }
-  .taken {
-    font-size: 0.8rem;
-    padding-left: 1.1rem;
-  }
-  .pagina {
-    border: 1px solid #ddd;
-    margin-bottom: 0.5rem;
-  }
-  .pagina :global(svg) {
-    width: 100%;
-    height: auto;
-    display: block;
+  .rij {
+    display: flex;
+    gap: 6px;
+    align-items: center;
   }
 </style>

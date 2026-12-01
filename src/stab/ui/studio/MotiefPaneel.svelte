@@ -26,8 +26,7 @@
 
 {#if d}
   {#key studio.rev}
-    <section class="kaart" aria-label={t("stab.m.titel")}>
-      <h3>{t("stab.m.titel")}</h3>
+    <div class="paneel-lijf">
       <div class="raster">
         <label for="m-entry">{t("stab.m.entry")}</label>
         <select id="m-entry" value={d.knot ?? ""} onchange={(e) => studio.doe("motif", (o) => (o as MotiefOntwerp).zetEntry(e.currentTarget.value ? Number(e.currentTarget.value) : null))}>
@@ -80,23 +79,11 @@
         </span>
       </div>
       <button onclick={hernummer} title={t("stab.m.hernummerUitleg")}>{t("stab.m.hernummer")}</button>
-    </section>
+    </div>
   {/key}
 {/if}
 
 <style>
-  .kaart {
-    background: white;
-    border: 1px solid #e2ddd3;
-    border-radius: 4px;
-    padding: 0.5rem 0.7rem;
-    margin: 0 0.6rem 0.6rem;
-    font-size: 0.85rem;
-  }
-  h3 {
-    margin: 0 0 0.4rem;
-    font-size: 0.9rem;
-  }
   .raster {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -116,6 +103,6 @@
     background: none;
     padding: 0 0.1rem;
     font-size: 1.1rem;
-    color: #b8860b;
+    color: var(--inkt);
   }
 </style>

@@ -12,7 +12,7 @@
   import type { Telling, Versie } from "../../bibliotheek/versies";
   import type { Studio } from "./toestand.svelte";
 
-  let { studio }: { studio: Studio } = $props();
+  let { studio, klaar }: { studio: Studio; klaar?: () => void } = $props();
   let minis = $state<Record<string, string>>({});
 
   const sleutel = (v: Versie) => `${studio.item?.name}/${v.bestand}`;
@@ -55,8 +55,7 @@
 </script>
 
 {#if studio.item && !studio.motiefPad}
-  <section class="kaart" aria-label={t("stab.v.titel")}>
-    <h3>{t("stab.v.titel")}</h3>
+  <div class="paneel-lijf">
     {#if !studio.versieLijst.length}
       <p class="hint">{t("stab.v.leeg")}</p>
     {:else}
@@ -71,30 +70,20 @@
             </span>
             <span class="knoppen">
               {#if bekeken}<button onclick={() => studio.stopBekijken()}>{t("stab.melding.actie.terug")}</button>
-              {:else}<button onclick={() => void studio.bekijkVersie(v)}>{t("stab.v.bekijk")}</button>{/if}
-              <button onclick={() => void studio.zetVersieTerug(v)}>{t("stab.v.terugzetten")}</button>
+              {:else}<button onclick={() => { void studio.bekijkVersie(v); klaar?.(); }}>{t("stab.v.bekijk")}</button>{/if}
+              <button onclick={() => { void studio.zetVersieTerug(v); klaar?.(); }}>{t("stab.v.terugzetten")}</button>
               <button onclick={() => naam(v)}>{t("stab.v.naam")}</button>
             </span>
           </li>
         {/each}
       </ul>
     {/if}
-  </section>
+  </div>
 {/if}
 
 <style>
-  .kaart {
-    background: white;
-    border: 1px solid #e2ddd3;
-    border-radius: 4px;
-    padding: 0.5rem 0.7rem;
-  }
-  h3 {
-    margin: 0 0 0.4rem;
-    font-size: 0.9rem;
-  }
   .hint {
-    color: #7a7266;
+    color: var(--inkt-70);
     margin: 0;
   }
   .versies {
@@ -109,10 +98,10 @@
     grid-template-columns: 4.5rem 1fr;
     gap: 0.2rem 0.5rem;
     padding: 0.3rem 0;
-    border-top: 1px solid #efebe3;
+    border-top: 1px solid var(--balk);
   }
   li.bekeken {
-    background: #fbf6ea;
+    background: var(--papier);
   }
   .mini :global(svg) {
     width: 4.5rem;
@@ -120,11 +109,11 @@
     display: block;
   }
   .klein {
-    color: #6f685e;
+    color: var(--inkt-70);
     font-size: 0.78rem;
   }
   .naam {
-    color: #8a5a1c;
+    color: var(--inkt);
   }
   .knoppen {
     grid-column: 2;

@@ -26,6 +26,26 @@
 
 :root {
   --letter: "Libron", "DejaVuSans", system-ui, sans-serif;
+  /* Plan UI-vernieuwing, 5 (KL5): één palet uit drie kleuren; de andere tinten zijn mengsels. Geen losse kleuren in de schermen. */
+  --papier: #faf5ea;
+  --inkt: #2a2620;
+  --vermiljoen: #e34234;
+  --inkt-70: color-mix(in oklab, var(--inkt) 70%, var(--papier));
+  --inkt-55: color-mix(in oklab, var(--inkt) 55%, var(--papier));
+  --inkt-30: color-mix(in oklab, var(--inkt) 30%, var(--papier));
+  --rand: color-mix(in oklab, var(--inkt) 15%, var(--papier));
+  --raster: color-mix(in oklab, var(--inkt) 12%, var(--papier));
+  --hover: color-mix(in oklab, var(--inkt) 8%, var(--papier));
+  --balk: color-mix(in oklab, var(--inkt) 4%, var(--papier));
+  --werkvlak: color-mix(in oklab, var(--inkt) 6%, var(--papier));
+  --verm-zacht: color-mix(in oklab, var(--vermiljoen) 12%, var(--papier));
+  /* aanvulling (mockup, keuze): de schaduw van menu's en vensters */
+  --schaduw: color-mix(in oklab, var(--inkt) 14%, transparent);
+  /* de schets van de steekbinding (src/stab/teken/schets.ts) leest deze namen; op het scherm in het palet.
+     In de PDF gelden de vaste reservekleuren van de schets (KL6). */
+  --color-text-primary: var(--inkt);
+  --color-border-secondary: var(--rand);
+  --color-text-secondary: var(--inkt-55);
 }
 
 html,

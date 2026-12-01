@@ -1,11 +1,13 @@
 // Plan 0.7.2, W-5: rooktest van de nieuwe wikkelopties in Export: gemengd vel, stempel onder, dubbelzijdig, twee vellen.
 import { expect, test } from "@playwright/test";
 import { importeer } from "./helpers/stab";
+import { zet } from "./helpers/studio";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }, { name: "boxbuilder.taal", value: "nl" }] }] } });
 
 test("gemengd vel, stempel onder, dubbelzijdig en twee vellen", async ({ page }) => {
   await importeer(page, "tortoise-99");
+  await page.locator("[data-wikkel-tandwiel]").click(); // plan UI-vernieuwing: het wikkelpaneel achter het tandwiel
   const deel = page.locator("section[data-wikkel]");
   await expect(deel).toBeVisible();
   const vel = deel.locator("[data-vel] svg");
@@ -40,7 +42,7 @@ test("gemengd vel, stempel onder, dubbelzijdig en twee vellen", async ({ page })
   await expect(vellen).toHaveValue("2");
 
   // WD4: de titel staat in de taal van Export (hier Nederlands); Engels geeft "Sewing order"
-  await page.getByRole("radio", { name: "NL", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "NL", exact: true }), true);
 
   // WD1, WD11: dubbelzijdig, met de knop Buitenkant / Binnenkant
   await deel.getByLabel("Dubbelzijdig: naaivolgorde binnenin").check();
@@ -49,14 +51,14 @@ test("gemengd vel, stempel onder, dubbelzijdig en twee vellen", async ({ page })
   const binnen = deel.locator("[data-vel] svg [data-binnen]");
   await expect(binnen).toHaveCount(6);
   await expect(deel.locator("[data-vel] svg text", { hasText: "Naaivolgorde" })).toHaveCount(6);
-  await page.getByRole("radio", { name: "EN", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "EN", exact: true }), true);
   await expect(deel.locator("[data-vel] svg text", { hasText: "Sewing order" })).toHaveCount(6);
-  await page.getByRole("radio", { name: "NL", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "NL", exact: true }), true);
   await deel.getByRole("button", { name: "Buitenkant" }).click();
   await expect(vel.locator("[data-wikkel]")).toHaveCount(6);
 
   // PDF: 2 vellen dubbelzijdig = 4 pagina's
-  await page.getByRole("checkbox", { name: "Wikkel (PDF)" }).check();
+  await zet(page.getByRole("switch", { name: "Wikkel (PDF)" }), true);
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
   const koppeling = page.locator("a[download$='wikkel 99.pdf']");

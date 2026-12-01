@@ -15,8 +15,8 @@
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
   let doek = $state<SVGSVGElement | null>(null);
-  let breedte = $state(800);
-  let hoogte = $state(500);
+  let breedte = $state(0); // 0 tot de eerste meting: dan maakt de ResizeObserver het ontwerp passend
+  let hoogte = $state(0);
   /** px per mm en verschuiving (px). */
   let k = $state(4);
   let panX = $state(40);
@@ -72,9 +72,11 @@
     const xs = hoeken.map((h) => h[0]!);
     const ys = hoeken.map((h) => h[1]!);
     const marge = 36;
-    k = Math.min((breedte - 2 * marge) / (Math.max(...xs) - Math.min(...xs) + 8), (hoogte - 2 * marge) / (Math.max(...ys) - Math.min(...ys) + 8));
+    // plan UI-vernieuwing (GV6): links ruimte voor het gereedschapsvenster, zodat het de tekening niet bedekt
+    const links = 100;
+    k = Math.min((breedte - links - marge) / (Math.max(...xs) - Math.min(...xs) + 8), (hoogte - 2 * marge) / (Math.max(...ys) - Math.min(...ys) + 8));
     k = Math.min(80, Math.max(0.3, k));
-    panX = marge - (Math.min(...xs) - 4) * k;
+    panX = links - (Math.min(...xs) - 4) * k;
     panY = marge - (Math.min(...ys) - 4) * k;
   }
   /** F1: Ware grootte. pxPerMm komt uit de kalibratie, anders 96 dpi × apparaatpixels. */
@@ -90,12 +92,22 @@
     panY += sy - ny;
   }
   export const zoom = () => k;
+  /** Plan UI-vernieuwing, SB7: zoomen vanuit de statusbalk en het menu Beeld, rond het midden. */
+  export function zoomNaar(nieuw: number) {
+    zoomRond(nieuw, breedte / 2, hoogte / 2);
+  }
+  $effect(() => {
+    studio.pxPerMm = k;
+  });
 
   onMount(() => {
     const ro = new ResizeObserver(() => {
       if (!doek) return;
+      const wasVerborgen = breedte * hoogte === 0;
       breedte = doek.clientWidth;
       hoogte = doek.clientHeight;
+      // een ontwerp dat geopend werd terwijl de Studio verborgen was (maat 0): passend maken zodra hij zichtbaar is
+      if (wasVerborgen && breedte * hoogte > 0) passend();
     });
     if (doek) ro.observe(doek);
     queueMicrotask(passend);
@@ -239,7 +251,7 @@
       studio.doe("", () => {});
       return;
     }
-    if (g === "line") studio.lijnKlik(x, y, tol(), e.shiftKey, sx, sy);
+    if (g === "line") studio.lijnKlik(x, y, tol(), e.shiftKey || studio.hoek45, sx, sy);
     else if (g === "hole") {
       const s = d.snap(x, y, tol());
       if (s.kind === "grid") studio.doe("hole", (o) => o.voegGatToe(s.x, s.y));
@@ -284,6 +296,7 @@
     if (!d) return;
     const [x, y] = naarOntwerp(sx, sy);
     muis = [x, y];
+    studio.cursor = [x, y];
     if (kader) {
       kader = { ...kader, x1: sx, y1: sy };
       return;
@@ -405,7 +418,7 @@
     if (!d || studio.gereedschap !== "line" || studio.lijnStart === null || !muis) return null;
     const st = d.holes.get(studio.lijnStart);
     if (!st) return null;
-    return [st, d.snap(muis[0], muis[1], tol(), shift ? st : null, studio.lijnStart)];
+    return [st, d.snap(muis[0], muis[1], tol(), shift || studio.hoek45 ? st : null, studio.lijnStart)];
   });
   const rasterLijnen = $derived.by(() => {
     if (!d || !studio.raster) return { xs: [] as number[], ys: [] as number[] };
@@ -452,43 +465,43 @@
   onpointerdown={omlaag}
   onpointermove={beweeg}
   onpointerup={omhoog}
-  onpointerleave={() => (muis = null)}
+  onpointerleave={() => ((muis = null), (studio.cursor = null))}
   onwheel={wiel}
   oncontextmenu={(e) => e.preventDefault()}
 >
   <defs>
     <pattern id="arcering" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9a8f7d" stroke-width="1" />
+      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--inkt-55)" stroke-width="1" />
     </pattern>
   </defs>
   {#if d}
     {#key studio.rev}
     <g transform={matrix}>
       <!-- kaft -->
-      <rect x="0" y="0" width={spine} height={depth} fill="#fffdf8" stroke="none" />
+      <rect x="0" y="0" width={spine} height={depth} fill="var(--papier)" stroke="none" />
       <!-- N5, FO5: de foto onder het raster -->
       {#if studio.foto && studio.foto.o.zichtbaar}
         {@const fo = studio.foto.o}
         <image href={studio.foto.url} x="0" y="0" width={fo.breedtePx} height={fo.hoogtePx} preserveAspectRatio="none" transform={`matrix(${svgMatrix(fo).join(" ")})`} opacity={fo.dekking} data-foto />
         {#each studio.fotoPunten as p, i (i)}
           {@const q = fotoNaarOntwerp(fo, p)}
-          <circle cx={q[0]} cy={q[1]} r={sw(5)} fill="none" stroke="#c0602a" stroke-width={sw(2)} data-fotopunt />
+          <circle cx={q[0]} cy={q[1]} r={sw(5)} fill="none" stroke="var(--vermiljoen)" stroke-width={sw(2)} data-fotopunt />
         {/each}
       {/if}
       {#if studio.achterkant}<rect x="0" y="0" width={spine} height={depth} fill="url(#arcering)" opacity="0.35" />{/if}
-      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="#ece6da" stroke-width={sw(1)} data-raster-x={x} />{/each}
-      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="#ece6da" stroke-width={sw(1)} data-raster-y={y} />{/each}
+      {#each rasterLijnen.xs as x (x)}<line x1={x} y1="0" x2={x} y2={depth} stroke="var(--balk)" stroke-width={sw(1)} data-raster-x={x} />{/each}
+      {#each rasterLijnen.ys as y (y)}<line x1="0" y1={y} x2={spine} y2={y} stroke="var(--balk)" stroke-width={sw(1)} data-raster-y={y} />{/each}
       <!-- randen -->
-      <line x1="0" y1="0" x2={spine} y2="0" stroke="#3a3328" stroke-width={sw(2.2)} />
-      <line x1="0" y1="0" x2="0" y2={depth} stroke="#8a8170" stroke-width={sw(1.2)} />
-      <line x1={spine} y1="0" x2={spine} y2={depth} stroke="#8a8170" stroke-width={sw(1.2)} />
+      <line x1="0" y1="0" x2={spine} y2="0" stroke="var(--inkt)" stroke-width={sw(2.2)} />
+      <line x1="0" y1="0" x2="0" y2={depth} stroke="var(--inkt-55)" stroke-width={sw(1.2)} />
+      <line x1={spine} y1="0" x2={spine} y2={depth} stroke="var(--inkt-55)" stroke-width={sw(1.2)} />
       <!-- H1: motiefmodus: buurkopieën, rails, prev-lijnen en lead-gaten in grijs -->
       {#if d instanceof MotiefOntwerp}
         {@const ov = d.overlay()}
-        {#each ov.lijnen as [p, q], i (i)}<line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="#b9b0a0" stroke-width={sw(1.6)} />{/each}
-        {#each ov.gestreept as [p, q], i (i)}<line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="#b9b0a0" stroke-width={sw(1.6)} stroke-dasharray={`${sw(5)} ${sw(3)}`} />{/each}
-        {#each ov.gaten as [x, y], i (i)}<circle cx={x} cy={y} r={Math.max(0.6, 3 / k)} fill="#eee8dc" stroke="#b9b0a0" stroke-width={sw(1)} />{/each}
-        <line x1={d.xOrigin} y1="0" x2={d.xOrigin} y2={depth} stroke="#d9cdb6" stroke-width={sw(1)} stroke-dasharray={`${sw(3)} ${sw(3)}`} />
+        {#each ov.lijnen as [p, q], i (i)}<line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="var(--inkt-30)" stroke-width={sw(1.6)} />{/each}
+        {#each ov.gestreept as [p, q], i (i)}<line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="var(--inkt-30)" stroke-width={sw(1.6)} stroke-dasharray={`${sw(5)} ${sw(3)}`} />{/each}
+        {#each ov.gaten as [x, y], i (i)}<circle cx={x} cy={y} r={Math.max(0.6, 3 / k)} fill="var(--balk)" stroke="var(--inkt-30)" stroke-width={sw(1)} />{/each}
+        <line x1={d.xOrigin} y1="0" x2={d.xOrigin} y2={depth} stroke="var(--rand)" stroke-width={sw(1)} stroke-dasharray={`${sw(3)} ${sw(3)}`} />
       {/if}
       {#if !studio.sim}
       <!-- omslagen -->
@@ -496,7 +509,7 @@
         {@const p = d.holes.get(Math.trunc(w.hole))}
         {@const e = omslagEind(w)}
         {#if p && e}
-          <line x1={p[0]} y1={p[1]} x2={e[0]} y2={e[1]} stroke={selOmslagen.has(i) ? "#c0602a" : w.kind === "bridge" ? "#9a9284" : "#8b6d3a"} stroke-width={sw(selOmslagen.has(i) ? 3 : 2)} stroke-dasharray={w.kind === "bridge" ? `${sw(4)} ${sw(3)}` : undefined} data-omslag={i} />
+          <line x1={p[0]} y1={p[1]} x2={e[0]} y2={e[1]} stroke={selOmslagen.has(i) ? "var(--vermiljoen)" : w.kind === "bridge" ? "var(--inkt-55)" : "var(--inkt-70)"} stroke-width={sw(selOmslagen.has(i) ? 3 : 2)} stroke-dasharray={w.kind === "bridge" ? `${sw(4)} ${sw(3)}` : undefined} data-omslag={i} />
         {/if}
       {/each}
       <!-- lijnen -->
@@ -505,7 +518,7 @@
         {@const pb = d.holes.get(b)}
         {@const kl = a < b ? `${a}|${b}` : `${b}|${a}`}
         {#if pa && pb}
-          <line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={selLijnen.has(kl) ? "#c0602a" : "#2b2520"} stroke-width={sw(selLijnen.has(kl) ? 3.2 : 2.2)} stroke-dasharray={kl === tieKey ? `${sw(6)} ${sw(4)}` : undefined} stroke-linecap="round" data-lijn={kl} />
+          <line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={selLijnen.has(kl) ? "var(--vermiljoen)" : "var(--inkt)"} stroke-width={sw(selLijnen.has(kl) ? 3.2 : 2.2)} stroke-dasharray={kl === tieKey ? `${sw(6)} ${sw(4)}` : undefined} stroke-linecap="round" data-lijn={kl} />
         {/if}
       {/each}
       <!-- E5: kruisingen: de bovenste draad met een opening in de onderste -->
@@ -519,12 +532,12 @@
             {@const ux = (st.q[0] - st.p[0]) / L}
             {@const uy = (st.q[1] - st.p[1]) / L}
             {@const r = 7 / k}
-            <line x1={x - ux * r} y1={y - uy * r} x2={x + ux * r} y2={y + uy * r} stroke="#fffdf8" stroke-width={sw(7)} />
-            <line x1={x - ux * r} y1={y - uy * r} x2={x + ux * r} y2={y + uy * r} stroke="#2b2520" stroke-width={sw(2.2)} />
+            <line x1={x - ux * r} y1={y - uy * r} x2={x + ux * r} y2={y + uy * r} stroke="var(--papier)" stroke-width={sw(7)} />
+            <line x1={x - ux * r} y1={y - uy * r} x2={x + ux * r} y2={y + uy * r} stroke="var(--inkt)" stroke-width={sw(2.2)} />
           {/if}
         {/if}
         {@const gekozen = studio.selectie.kruising && sleutelStr(studio.selectie.kruising[0]) === sleutelStr(ka) && sleutelStr(studio.selectie.kruising[1]) === sleutelStr(kb)}
-        <circle cx={x} cy={y} r={sw(gekozen ? 6 : 3.5)} fill={gekozen ? "none" : rel ? "#2b2520" : "#c9a227"} stroke={gekozen ? "#c0602a" : "none"} stroke-width={sw(2)} opacity={gekozen ? 1 : 0.55} data-kruising />
+        <circle cx={x} cy={y} r={sw(gekozen ? 6 : 3.5)} fill={gekozen ? "none" : rel ? "var(--inkt)" : "var(--vermiljoen)"} stroke={gekozen ? "var(--vermiljoen)" : "none"} stroke-width={sw(2)} opacity={gekozen ? 1 : 0.55} data-kruising />
       {/each}
       {:else if sim}
         <!-- N2, NS3: stap 1 … k-1 normaal, stap k in de accentkleur, de rest niet; de andere kant gestippeld -->
@@ -533,54 +546,54 @@
         {#each sim.delen.filter((x) => x.stap <= k0) as dl, i (i)}
           {@const nu = dl.stap === k0}
           {@const anderKant = dl.kant !== "beide" && dl.kant !== zicht}
-          <line x1={dl.van[0]} y1={dl.van[1]} x2={dl.naar[0]} y2={dl.naar[1]} stroke={nu ? "#c0602a" : anderKant ? "#8f857a" : dl.soort === "omslag" ? "#8b6d3a" : "#2b2520"} stroke-width={sw(nu ? 3.4 : anderKant ? 1.6 : 2.2)} stroke-dasharray={anderKant ? `${sw(3)} ${sw(4)}` : undefined} stroke-linecap="round" data-sim-stap={dl.stap} data-sim-kant={dl.kant} data-sim-nu={nu ? 1 : 0} />
+          <line x1={dl.van[0]} y1={dl.van[1]} x2={dl.naar[0]} y2={dl.naar[1]} stroke={nu ? "var(--vermiljoen)" : anderKant ? "var(--inkt-55)" : dl.soort === "omslag" ? "var(--inkt-70)" : "var(--inkt)"} stroke-width={sw(nu ? 3.4 : anderKant ? 1.6 : 2.2)} stroke-dasharray={anderKant ? `${sw(3)} ${sw(4)}` : undefined} stroke-linecap="round" data-sim-stap={dl.stap} data-sim-kant={dl.kant} data-sim-nu={nu ? 1 : 0} />
         {/each}
         {#each simBoven as b, i (i)}
           {@const L = Math.hypot(b.naar[0] - b.van[0], b.naar[1] - b.van[1]) || 1}
           {@const ux = (b.naar[0] - b.van[0]) / L}
           {@const uy = (b.naar[1] - b.van[1]) / L}
           {@const r = 7 / k}
-          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="#fffdf8" stroke-width={sw(7)} />
-          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="#2b2520" stroke-width={sw(2.2)} />
+          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="var(--papier)" stroke-width={sw(7)} />
+          <line x1={b.punt[0] - ux * r} y1={b.punt[1] - uy * r} x2={b.punt[0] + ux * r} y2={b.punt[1] + uy * r} stroke="var(--inkt)" stroke-width={sw(2.2)} />
         {/each}
         <!-- NS4: de naald in het gat van stap k -->
         {@const st = sim.stappen[k0 - 1]}
         {#if st}
           {@const L = 14 / k}
-          <line x1={st.naald[0]} y1={st.naald[1]} x2={st.naald[0] + L * 0.6} y2={st.naald[1] + L} stroke="#5a5048" stroke-width={sw(2.4)} stroke-linecap="round" data-naald={st.gat} />
-          <circle cx={st.naald[0]} cy={st.naald[1]} r={sw(6)} fill="none" stroke="#c0602a" stroke-width={sw(2)} />
+          <line x1={st.naald[0]} y1={st.naald[1]} x2={st.naald[0] + L * 0.6} y2={st.naald[1] + L} stroke="var(--inkt-70)" stroke-width={sw(2.4)} stroke-linecap="round" data-naald={st.gat} />
+          <circle cx={st.naald[0]} cy={st.naald[1]} r={sw(6)} fill="none" stroke="var(--vermiljoen)" stroke-width={sw(2)} />
         {/if}
       {/if}
       <!-- punten op de rug -->
       {#each punten as [x, idx] (x)}
         {@const xs = sleepPunt && sleepPunt.x === x ? sleepPunt.naar : x}
         {@const s = 6 / k}
-        <path d={`M${xs - s} ${-s * 0.4} L${xs + s} ${-s * 0.4} L${xs} ${s * 1.5} Z`} fill={selPunten.has(x) ? "#c0602a" : d.puntVergrendeld(x) ? "#9a9284" : "#6f6556"} data-punt={x} data-aantal={idx.length} />
+        <path d={`M${xs - s} ${-s * 0.4} L${xs + s} ${-s * 0.4} L${xs} ${s * 1.5} Z`} fill={selPunten.has(x) ? "var(--vermiljoen)" : d.puntVergrendeld(x) ? "var(--inkt-55)" : "var(--inkt-70)"} data-punt={x} data-aantal={idx.length} />
       {/each}
       <!-- lijnvoorbeeld -->
       {#if lijnVoorbeeld}
         {@const [st, sn] = lijnVoorbeeld}
-        <line x1={st[0]} y1={st[1]} x2={sn.kind === "head" ? 0 : sn.kind === "tail" ? spine : sn.x} y2={sn.y} stroke="#c0602a" stroke-width={sw(1.6)} stroke-dasharray={`${sw(5)} ${sw(4)}`} />
+        <line x1={st[0]} y1={st[1]} x2={sn.kind === "head" ? 0 : sn.kind === "tail" ? spine : sn.x} y2={sn.y} stroke="var(--vermiljoen)" stroke-width={sw(1.6)} stroke-dasharray={`${sw(5)} ${sw(4)}`} />
       {/if}
       <!-- gaten -->
       {#each [...d.holes] as [h, [x, y]] (h)}
         {@const r = Math.max(0.75, 4 / k)}
         {@const gekozen = selGaten.has(h)}
-        <circle cx={x} cy={y} r={r} fill={gekozen ? "#c0602a" : "#fffdf8"} stroke="#2b2520" stroke-width={sw(1.4)} data-gat={h} />
-        {#if h === d.knot}<circle cx={x} cy={y} r={r * 1.9} fill="none" stroke="#2b2520" stroke-width={sw(1.4)} data-knoop />{/if}
-        {#if analyse.rood.has(h)}<circle cx={x} cy={y} r={r * 2.6} fill="none" stroke="#c0392b" stroke-width={sw(2)} data-ring="bad" />{:else if analyse.oker.has(h)}<circle cx={x} cy={y} r={r * 2.6} fill="none" stroke="#c9a227" stroke-width={sw(2)} data-ring="warn" />{/if}
-        {#if vergrendeldeGaten.has(h)}<rect x={x + r} y={y + r} width={r * 1.4} height={r * 1.4} fill="#9a9284" />{/if}
+        <circle cx={x} cy={y} r={r} fill={gekozen ? "var(--vermiljoen)" : "var(--papier)"} stroke="var(--inkt)" stroke-width={sw(1.4)} data-gat={h} />
+        {#if h === d.knot}<circle cx={x} cy={y} r={r * 1.9} fill="none" stroke="var(--inkt)" stroke-width={sw(1.4)} data-knoop />{/if}
+        {#if analyse.rood.has(h)}<circle cx={x} cy={y} r={r * 2.6} fill="none" stroke="var(--vermiljoen)" stroke-width={sw(2)} data-ring="bad" />{:else if analyse.oker.has(h)}<circle cx={x} cy={y} r={r * 2.6} fill="none" stroke="var(--vermiljoen)" stroke-width={sw(2)} data-ring="warn" />{/if}
+        {#if vergrendeldeGaten.has(h)}<rect x={x + r} y={y + r} width={r * 1.4} height={r * 1.4} fill="var(--inkt-55)" />{/if}
       {/each}
       {#if studio.lijnStart !== null && d.holes.has(studio.lijnStart)}
         {@const p = d.holes.get(studio.lijnStart)!}
-        <circle cx={p[0]} cy={p[1]} r={sw(9)} fill="none" stroke="#c0602a" stroke-width={sw(1.5)} />
+        <circle cx={p[0]} cy={p[1]} r={sw(9)} fill="none" stroke="var(--vermiljoen)" stroke-width={sw(1.5)} />
       {/if}
       <!-- N7, RK3: de rij als spook; rood waar een plek niet past -->
       {#if rijV?.ok}
         {#each rijV.v.plekken as p, i (i)}
           {#if i > 0 || p.dx !== 0 || p.spiegel}
             {@const clip = p.spiegel ? rijV.v.spiegelClip : rijV.v.clip}
-            {@const kleur = p.fout ? "#c0392b" : "#7a6f5d"}
+            {@const kleur = p.fout ? "var(--vermiljoen)" : "var(--inkt-70)"}
             {#each clip.lines as [a, b] (`${a}~${b}`)}
               {@const pa = clip.holes.get(a)}
               {@const pb = clip.holes.get(b)}
@@ -596,9 +609,9 @@
       {#if studio.formaatVoorbeeld}
         {@const fv = studio.formaatVoorbeeld}
         {@const fi = expand(fv.patroon, fv.rug)}
-        <rect x={0} y={0} width={fv.rug} height={fv.diepte} fill="none" stroke="#7a6f5d" stroke-width={sw(1)} stroke-dasharray={`${sw(4)} ${sw(3)}`} data-formaat-kader />
+        <rect x={0} y={0} width={fv.rug} height={fv.diepte} fill="none" stroke="var(--inkt-70)" stroke-width={sw(1)} stroke-dasharray={`${sw(4)} ${sw(3)}`} data-formaat-kader />
         {#each Object.entries(fi.holes) as [h, [x, y]] (h)}
-          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={fv.rood.has(Number(h)) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-formaat-spook data-rood={fv.rood.has(Number(h)) ? 1 : 0} />
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={fv.rood.has(Number(h)) ? "var(--vermiljoen)" : "var(--inkt-70)"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-formaat-spook data-rood={fv.rood.has(Number(h)) ? 1 : 0} />
         {/each}
       {/if}
       <!-- spook (B10) -->
@@ -609,12 +622,12 @@
         {@const rood = (voorbeeld as { rood?: Set<number> }).rood ?? null}
         {#each [...voorbeeld.pos] as [h, [x, y]] (h)}
           {@const gat_rood = rood ? rood.has(h) : geblokt}
-          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={gat_rood ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook data-rood={gat_rood ? 1 : 0} />
+          <circle cx={x} cy={y} r={Math.max(0.75, 4 / k)} fill="none" stroke={gat_rood ? "var(--vermiljoen)" : "var(--inkt-70)"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(2)} ${sw(2)}`} data-spook data-rood={gat_rood ? 1 : 0} />
         {/each}
         {#each sp.clip ? sp.clip.lines : d.lines.filter(([a, b]) => sp.ids.includes(a) || sp.ids.includes(b)) as [a, b] (`${a}~${b}`)}
           {@const pa = voorbeeld.pos.get(a) ?? d.holes.get(a)}
           {@const pb = voorbeeld.pos.get(b) ?? d.holes.get(b)}
-          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={(rood ? rood.has(a) || rood.has(b) : geblokt) ? "#c0392b" : "#7a6f5d"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
+          {#if pa && pb}<line x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={(rood ? rood.has(a) || rood.has(b) : geblokt) ? "var(--vermiljoen)" : "var(--inkt-70)"} stroke-width={sw(1.4)} stroke-dasharray={`${sw(4)} ${sw(3)}`} />{/if}
         {/each}
       {/if}
     </g>
@@ -640,7 +653,7 @@
       {#if studio.achterkant}<text x="12" y="20" class="achterlabel">{t("stab.studio.achterkantLabel")}</text>{/if}
     {/if}
     {#if kader}
-      <rect x={Math.min(kader.x0, kader.x1)} y={Math.min(kader.y0, kader.y1)} width={Math.abs(kader.x1 - kader.x0)} height={Math.abs(kader.y1 - kader.y0)} fill="rgba(192,96,42,0.08)" stroke="#c0602a" stroke-dasharray="4 3" />
+      <rect x={Math.min(kader.x0, kader.x1)} y={Math.min(kader.y0, kader.y1)} width={Math.abs(kader.x1 - kader.x0)} height={Math.abs(kader.y1 - kader.y0)} fill="var(--verm-zacht)" fill-opacity="0.6" stroke="var(--vermiljoen)" stroke-dasharray="4 3" />
     {/if}
   {/if}
 </svg>
@@ -680,7 +693,7 @@
     width: 100%;
     height: 100%;
     display: block;
-    background: #f1ece2;
+    background: var(--werkvlak);
     touch-action: none;
     user-select: none;
     cursor: crosshair;
@@ -690,18 +703,18 @@
   }
   .nummer {
     font-size: 11px;
-    fill: #5b4a33;
+    fill: var(--inkt-70);
     pointer-events: none;
   }
   .randlabel {
     font-size: 11px;
-    fill: #8a8170;
+    fill: var(--inkt-55);
     pointer-events: none;
   }
   .achterlabel {
     font-size: 13px;
     font-style: italic;
-    fill: #7a2218;
+    fill: var(--vermiljoen);
   }
   .status {
     position: absolute;
@@ -709,20 +722,22 @@
     left: calc(0.5rem + 18px); /* naast de liniaal (deel I) */
     bottom: 0.3rem;
     font-size: 0.78rem;
-    color: #6f6556;
-    background: rgba(250, 248, 244, 0.85);
+    color: var(--inkt-70);
+    background: color-mix(in oklab, var(--papier) 85%, transparent);
     padding: 0 0.3rem;
   }
   .rood {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   .hoekmenu {
     position: absolute;
     display: flex;
     flex-direction: column;
-    background: white;
-    border: 1px solid #cfc8ba;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    background: var(--papier);
+    border: 1px solid var(--rand);
+    box-shadow: 0 2px 6px var(--schaduw);
     z-index: 5;
   }
   .hoekmenu button {

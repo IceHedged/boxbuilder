@@ -1,7 +1,7 @@
 <script lang="ts">
   // Plan 0.7: StabApp Studio, module van Bound: Bibliotheek (S5), Studio (S4) en Export (S6).
   import { onMount } from "svelte";
-  import Taalkeuze from "../../gedeeld/Taalkeuze.svelte";
+  import Tooltip from "./raam/Tooltip.svelte";
   import { t } from "../../i18n/taal.svelte";
   import { Bibliotheek, type Item } from "../bibliotheek/bibliotheek";
   import { stabMappen } from "../bibliotheek/tauri-bestanden";
@@ -71,67 +71,34 @@
   void Ontwerp;
 </script>
 
-<header>
-  {#if naarStart}<button onclick={naarStart} title={t("start.terug")} aria-label={t("start.terug")}>{t("start.terugKort")}</button>{/if}
-  <strong>{t("start.stab")}</strong>
-  <div class="tabs" role="tablist">
-    {#each ["bibliotheek", "studio", "export"] as const as k (k)}
-      <button role="tab" aria-selected={tab === k} class:aan={tab === k} onclick={() => (tab = k)}>{t(`stab.tab.${k}`)}</button>
-    {/each}
-  </div>
-  <span class="ruimte"></span>
-  <Taalkeuze />
-</header>
+<!-- Plan UI-vernieuwing: geen kop meer; elk scherm heeft zijn eigen menubalk (rij 1) met de schermkeuze (MB4). -->
 <main>
   {#if bib}
     <div class="paneel" class:verborgen={tab !== "bibliotheek"}>
-      <BibliotheekScherm {bib} {motiefMap} {stabapp} {studio} open={openInStudio} {naarExport} openMotief={() => (tab = "studio")} actief={tab === "bibliotheek"} />
+      <BibliotheekScherm {bib} {motiefMap} {stabapp} {studio} open={openInStudio} {naarExport} openMotief={() => (tab = "studio")} actief={tab === "bibliotheek"} kiesScherm={(s) => (tab = s)} {naarStart} />
     </div>
     <div class="paneel" class:verborgen={tab !== "studio"}>
-      <Studio {studio} {naarExport} actief={tab === "studio"}>
-        {#snippet ontwerpExtra()}
-          {#if naarDoos && !studio.motiefPad}<button onclick={doosVoorStudio}>{t("koppeling.knop")}</button>{/if}
-        {/snippet}
-      </Studio>
+      <Studio {studio} {naarExport} actief={tab === "studio"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarDoos ? doosVoorStudio : undefined} />
     </div>
     <div class="paneel" class:verborgen={tab !== "export"}>
-      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={tab === "export"}>
-        {#snippet extra({ patroon, opties })}
-          {#if naarDoos}<section class="kaart doos"><button onclick={() => doosVoorExport(patroon, opties)}>{t("koppeling.knop")}</button></section>{/if}
-        {/snippet}
-      </ExportScherm>
+      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={tab === "export"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarDoos ? doosVoorExport : undefined} />
     </div>
   {/if}
 </main>
+<Tooltip />
+
 {#if doos && naarDoos}
   {@const naar = naarDoos}
   <DoosVenster boek={doos} sluit={() => (doos = null)} maak={(tekst) => { doos = null; naar(tekst); }} />
 {/if}
 
 <style>
-  header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid #e2ddd3;
-  }
-  .tabs {
-    display: flex;
-    gap: 0.2rem;
-  }
-  .tabs button.aan {
-    background: #3a3328;
-    color: white;
-  }
-  .ruimte {
-    flex: 1;
-  }
   main {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
+    background: var(--papier);
   }
   .paneel {
     flex: 1;

@@ -142,16 +142,20 @@
   td {
     text-align: left;
     padding: 0.1rem 0.4rem;
-    border-bottom: 1px solid #efebe3;
+    border-bottom: 1px solid var(--balk);
   }
   .groen {
-    color: #2e7d32;
+    color: var(--inkt);
   }
   .oranje {
-    color: #b8650b;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   .rood {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   .formulier label {
     display: block;
@@ -166,10 +170,10 @@
     margin-top: 0.3rem;
   }
   .hint {
-    color: #7a7266;
+    color: var(--inkt-70);
   }
   .voorstel {
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
     border-radius: 4px;
     padding: 0.4rem;
     margin-top: 0.4rem;

@@ -258,19 +258,19 @@
     white-space: nowrap;
   }
   .vak.gekozen {
-    outline: 2px solid #1f6feb;
+    outline: 2px solid var(--inkt);
   }
   .vakinhoud {
     margin: 0.3rem 0;
-    border: 1px solid #ddd;
+    border: 1px solid var(--rand);
   }
   .verborgen {
     display: none;
   }
   .vel {
-    border: 1px solid #ddd;
+    border: 1px solid var(--rand);
     max-width: 22rem;
-    background: white;
+    background: var(--papier);
   }
   .vel :global(svg) {
     width: 100%;
@@ -278,12 +278,14 @@
     display: block;
   }
   .hint {
-    color: #777;
+    color: var(--inkt-70);
     font-size: 0.8rem;
     overflow-wrap: anywhere;
   }
   .fout {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   h4 {
     margin: 0.6rem 0 0.2rem;

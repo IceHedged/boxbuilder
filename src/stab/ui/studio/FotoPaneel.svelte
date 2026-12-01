@@ -35,8 +35,7 @@
 </script>
 
 {#if studio.item && !studio.motiefPad}
-  <section class="kaart" aria-label={t("stab.f.titel")}>
-    <h3>{t("stab.f.titel")}</h3>
+  <div class="paneel-lijf">
     {#if !fo}
       <p class="hint">{t("stab.f.uitleg")}</p>
       <button onclick={() => void kies()}>{t("stab.f.kies")}</button>
@@ -67,22 +66,12 @@
         <button onclick={() => void studio.verwijderFoto()}>{t("stab.f.weg")}</button>
       </div>
     {/if}
-  </section>
+  </div>
 {/if}
 
 <style>
-  .kaart {
-    background: white;
-    border: 1px solid #e2ddd3;
-    border-radius: 4px;
-    padding: 0.5rem 0.7rem;
-  }
-  h3 {
-    margin: 0 0 0.4rem;
-    font-size: 0.9rem;
-  }
   .hint {
-    color: #7a7266;
+    color: var(--inkt-70);
     margin: 0.2rem 0;
   }
   label {
@@ -100,8 +89,8 @@
     margin: 0.3rem 0;
   }
   button.aan {
-    background: #3a3328;
-    color: white;
+    background: var(--inkt);
+    color: var(--papier);
   }
   input[type="number"] {
     width: 5rem;

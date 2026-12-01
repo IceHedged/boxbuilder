@@ -1,3 +1,7 @@
+<script module lang="ts">
+  /** Plan UI-vernieuwing, 4.3: het statusicoon van een patroon (status in de tooltip). */
+  export const STATUS_ICOON: Record<string, string> = { sewn: "needle", delivered: "box", draft: "notities", template: "diagram", approved: "goed" };
+</script>
 <script lang="ts">
   import { regel } from "../studio/regeltaal";
   // Plan 0.7, S5 (lijst J1, J2, J3, K9): de Bibliotheek: patronen en motieven.
@@ -9,12 +13,23 @@
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
   import { expand, leesPatroon, type Patroon } from "../../kern/patroon";
   import { tinyPattern } from "../../kern/motief";
-  import { lijndiagramSvg, schetsSvg } from "../../teken/schets";
+  import { schetsSvg } from "../../teken/schets";
   import type { Studio } from "../studio/toestand.svelte";
   import KnipVenster from "./KnipVenster.svelte";
+  import { miniatuurSvg } from "./miniatuur";
   import FormaatVenster from "../studio/FormaatVenster.svelte";
   import { bewaarFormaat } from "../../bibliotheek/formaat";
   import type { FormaatResultaat } from "../../kern/formaat";
+  import { taal, zetTaal } from "../../../i18n/taal.svelte";
+  import { talen, type Sleutel } from "../../../i18n";
+  import Menubalk from "../raam/Menubalk.svelte";
+  import Knop from "../raam/Knop.svelte";
+  import Icoon from "../raam/Icoon.svelte";
+  import Toast from "../raam/Toast.svelte";
+  import Dropdown from "../raam/Dropdown.svelte";
+  import Dialoog from "../raam/Dialoog.svelte";
+  import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
+  import type { Menu, MenuRegel, Scherm } from "../raam/menu";
 
   let {
     bib,
@@ -25,7 +40,9 @@
     naarExport,
     openMotief,
     actief = true,
-  }: { actief?: boolean; bib: Bibliotheek; motiefMap: string; stabapp: string | null; studio: Studio; open: (it: Item) => void; naarExport: (it: Item) => void; openMotief: () => void } = $props();
+    kiesScherm,
+    naarStart,
+  }: { actief?: boolean; bib: Bibliotheek; motiefMap: string; stabapp: string | null; studio: Studio; open: (it: Item) => void; naarExport: (it: Item) => void; openMotief: () => void; kiesScherm: (s: Scherm) => void; naarStart?: () => void } = $props();
 
   let deel = $state<"patronen" | "motieven">("patronen");
   let zoek = $state("");
@@ -143,7 +160,7 @@
         const r = leesPatroon(tekst);
         if (!r.ok) return;
         try {
-          cache.set(k, lijndiagramSvg(expand(r.patroon as Patroon), 600).svg);
+          cache.set(k, miniatuurSvg(expand(r.patroon as Patroon)));
         } catch {
           /* geen tekening */
         }
@@ -163,98 +180,194 @@
     rol: [...new Set([...ROLLEN, ...motieven.map((m) => m.rol).filter(Boolean)])] as string[],
     status: [...new Set([...MOTIEF_STATUSSEN, ...motieven.map((m) => m.status).filter(Boolean)])] as string[],
   });
+
+  // ------------------------------------------------------------------ plan UI-vernieuwing, 4.3: menu's, werkbalk, toetsen
+  const kiesEerst = $derived(t("stab.ui.b.kiesEerst"));
+  let open_ = $state<"sort" | "filter" | null>(null);
+  let toetsenOpen = $state(false);
+  function nieuwPatroon() {
+    studio.vraagNieuw = true;
+    openMotief();
+  }
+  const importeerPatronen = () => doe(async () => { for (const b of await kiesBestanden("json")) await bib.importeer(b.tekst); });
+  const importeerMotieven = () => doe(async () => { const r = await mot.importeer(await kiesBestanden("motief")); if (r.geweigerd.length) melding = r.geweigerd.map(([n, w]) => `${n}: ${t(`stab.b.geweigerd.${w}` as Sleutel)}`).join("; "); });
+  function hernoem() {
+    const it = item;
+    if (!it) return;
+    const n = prompt(t("stab.b.nieuweTitel"), it.title);
+    if (n) void doe(async () => (gekozen = (await bib.hernoem(it, n)).name));
+  }
+  function verwijder() {
+    const it = item;
+    if (!it) return;
+    if (confirm(vul(t("stab.b.verwijderVraag"), { titel: it.title }))) void doe(async () => { await bib.verwijder(it); gekozen = null; });
+  }
+  const SORT: Sortering[] = ["modified", "title", "status", "spine", "holes"];
+  const sorteerRegels = $derived<MenuRegel[]>(SORT.map((x) => ({ naam: t(`stab.b.sort.${x}` as Sleutel), vink: sort === x, doe: () => (sort = x) })));
+  const keuzeRegels = (soort: "tag" | "kenmerk" | "rol" | "status", lijst: string[]): MenuRegel[] => [
+    { naam: "–", vink: !filter[soort], doe: () => (filter = { ...filter, [soort]: undefined }) },
+    ...lijst.map((x) => ({ naam: x, vink: filter[soort] === x, doe: () => (filter = { ...filter, [soort]: x }) })),
+  ];
+  const filterRegels = $derived<MenuRegel[]>([
+    { naam: t("stab.b.tag"), sub: keuzeRegels("tag", opties.tag) },
+    { naam: t("stab.b.kenmerk"), sub: keuzeRegels("kenmerk", opties.kenmerk) },
+    { naam: t("stab.b.rol"), sub: keuzeRegels("rol", opties.rol) },
+    { naam: t("stab.b.status"), sub: keuzeRegels("status", opties.status) },
+    "-",
+    { naam: t("stab.b.alleenGeldig"), vink: !!filter.alleenGeldig, doe: () => (filter = { ...filter, alleenGeldig: !filter.alleenGeldig }) },
+  ]);
+  const menus = $derived<Menu[]>([
+    { naam: t("stab.ui.m.bestand"), regels: [
+      { icoon: "new-document", naam: t("stab.ui.b.nieuwPatroon"), toets: "Ctrl+N", doe: nieuwPatroon },
+      "-",
+      { icoon: "import", naam: t("stab.b.importeer"), doe: importeerPatronen },
+      { icoon: "import", naam: t("stab.b.importeerMotieven"), doe: importeerMotieven },
+      ...(naarStart ? ["-" as const, { icoon: "terug", naam: t("start.terug"), doe: naarStart }] : []),
+    ] },
+    { naam: t("stab.ui.m.bewerken"), regels: [
+      { icoon: "studio", naam: t("stab.b.open"), toets: "Enter", grijs: item ? null : kiesEerst, doe: () => item && open(item) },
+      { icoon: "check-export", naam: t("stab.b.naarExport"), toets: "Ctrl+E", grijs: item ? null : kiesEerst, doe: () => item && naarExport(item) },
+      "-",
+      { icoon: "copy", naam: t("stab.b.dupliceer"), grijs: item ? null : kiesEerst, doe: () => item && doe(() => bib.dupliceer(item)) },
+      { icoon: "rename", naam: t("stab.b.hernoem"), toets: "F2", grijs: item ? null : kiesEerst, doe: hernoem },
+      { icoon: "resize", naam: t("stab.studio.formaat.knop"), grijs: item ? null : kiesEerst, doe: () => item && void openFormaat(item) },
+      { icoon: "delete", naam: t("stab.b.verwijder"), toets: "Del", grijs: item ? null : kiesEerst, doe: verwijder },
+      "-",
+      { icoon: "find_in_folder", naam: t("stab.b.toon"), grijs: item && bib.fs.toon ? null : kiesEerst, doe: () => item && bib.fs.toon?.(item.folder) },
+      { icoon: "schaar", naam: t("stab.b.knip"), grijs: item ? null : kiesEerst, doe: () => item && (knip = item) },
+    ] },
+    { naam: t("stab.ui.m.beeld"), regels: [
+      { icoon: "patterns", naam: t("stab.b.patronen"), vink: deel === "patronen", doe: () => (deel = "patronen") },
+      { icoon: "motieven", naam: t("stab.b.motieven"), vink: deel === "motieven", doe: () => (deel = "motieven") },
+      "-",
+      { icoon: "sorteren", naam: t("stab.b.sorteer"), sub: sorteerRegels },
+      { icoon: "filter", naam: t("stab.ui.b.filter"), sub: filterRegels },
+      "-",
+      { icoon: "taal", naam: t("taal.kies"), sub: talen.map((c) => ({ naam: t(`taal.${c}`), vink: taal.huidig === c, doe: () => zetTaal(c) })) },
+    ] },
+    { naam: t("stab.ui.m.help"), regels: [{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }] },
+  ]);
+  function toets(e: KeyboardEvent) {
+    if (!actief || knip || formaat || voorbeeld || toetsenOpen) return;
+    const el = e.target as HTMLElement | null;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    let gedaan = true;
+    if (ctrl && k === "n") nieuwPatroon();
+    else if (ctrl && k === "e" && item) naarExport(item);
+    else if (e.key === "F1") toetsenOpen = true;
+    else if (e.key === "F2" && item) hernoem();
+    else if (e.key === "Delete" && item) verwijder();
+    else if (e.key === "Enter" && item && deel === "patronen" && !(el instanceof HTMLButtonElement && !el.dataset.ontwerp)) open(item);
+    else gedaan = false;
+    if (gedaan) e.preventDefault();
+  }
 </script>
 
+{#snippet titel()}
+  <b>{t("stab.tab.bibliotheek")}</b>
+  <span class="zacht">· {deel === "patronen" ? `${items.length} ${t("stab.b.patronen").toLowerCase()}` : `${motieven.length} ${t("stab.b.motieven").toLowerCase()}`}</span>
+{/snippet}
+
 <div class="bib">
-  <div class="balk">
-    <div role="tablist">
-      <button role="tab" aria-selected={deel === "patronen"} class:aan={deel === "patronen"} onclick={() => (deel = "patronen")}>{t("stab.b.patronen")}</button>
-      <button role="tab" aria-selected={deel === "motieven"} class:aan={deel === "motieven"} onclick={() => (deel = "motieven")}>{t("stab.b.motieven")}</button>
-    </div>
+  <Menubalk {menus} {titel} scherm="bibliotheek" {kiesScherm} {naarStart} />
+
+  <!-- 4.3: de werkbalk van de Bibliotheek -->
+  <div class="werkbalk" role="toolbar" aria-label={t("stab.ui.werkbalk")}>
+    <Knop icoon="new-document" tip={`${t("stab.ui.b.nieuwPatroon")} (Ctrl+N)`} onclick={nieuwPatroon} />
+    <Knop icoon="import" tip={deel === "patronen" ? t("stab.b.importeer") : t("stab.b.importeerMotieven")} onclick={deel === "patronen" ? importeerPatronen : importeerMotieven} />
+    <span class="streep"></span>
     {#if deel === "patronen"}
-      <input type="search" bind:value={zoek} placeholder={t("stab.b.zoek")} aria-label={t("stab.b.zoek")} />
-      <label>{t("stab.b.sorteer")}
-        <select bind:value={sort}>
-          {#each ["modified", "title", "status", "spine", "holes"] as s (s)}<option value={s}>{t(`stab.b.sort.${s}` as never)}</option>{/each}
-        </select></label>
-      <span class="ruimte"></span>
-      <button onclick={() => { studio.vraagNieuw = true; openMotief(); }}>{t("stab.studio.nieuw")}</button>
-      <button onclick={() => doe(async () => { for (const b of await kiesBestanden("json")) await bib.importeer(b.tekst); })}>{t("stab.b.importeer")}</button>
+      <Knop icoon="studio" tip={`${t("stab.b.open")} (Enter)`} grijs={item ? null : kiesEerst} onclick={() => item && open(item)} />
+      <Knop icoon="check-export" tip={t("stab.b.naarExport")} grijs={item ? null : kiesEerst} onclick={() => item && naarExport(item)} />
+      <Knop icoon="copy" tip={t("stab.b.dupliceer")} grijs={item ? null : kiesEerst} onclick={() => item && doe(() => bib.dupliceer(item))} />
+      <Knop icoon="rename" tip={`${t("stab.b.hernoem")} (F2)`} grijs={item ? null : kiesEerst} onclick={hernoem} />
+      <Knop icoon="resize" tip={t("stab.studio.formaat.knop")} data-formaat-bib grijs={item ? null : kiesEerst} onclick={() => item && void openFormaat(item)} />
+      <Knop icoon="delete" tip={`${t("stab.b.verwijder")} (Del)`} grijs={item ? null : kiesEerst} onclick={verwijder} />
+      {#if bib.fs.toon}<Knop icoon="find_in_folder" tip={t("stab.b.toon")} grijs={item ? null : kiesEerst} onclick={() => item && bib.fs.toon?.(item.folder)} />{/if}
+      <Knop icoon="schaar" tip={t("stab.b.knip")} grijs={item ? null : kiesEerst} onclick={() => item && (knip = item)} />
+    {/if}
+    <span class="ruimte"></span>
+    {#if deel === "patronen"}
+      <label class="zoekveld" data-tip={t("stab.b.zoek")}><Icoon naam="zoeken" maat={16} /><input type="search" bind:value={zoek} aria-label={t("stab.b.zoek")} /></label>
+      <span class="uitklap">
+        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "sort"} data-tip={`${t("stab.b.sorteer")}: ${t(`stab.b.sort.${sort}` as Sleutel)}`} onclick={() => (open_ = open_ === "sort" ? null : "sort")}><Icoon naam="sorteren" maat={16} /><span class="pijl">▾</span></button>
+        {#if open_ === "sort"}<Dropdown regels={sorteerRegels} sluit={() => (open_ = null)} rechts />{/if}
+      </span>
     {:else}
-      <label>{t("stab.b.tag")} <select bind:value={filter.tag}><option value={undefined}>–</option>{#each opties.tag as x (x)}<option value={x}>{x}</option>{/each}</select></label>
-      <label>{t("stab.b.kenmerk")} <select bind:value={filter.kenmerk}><option value={undefined}>–</option>{#each opties.kenmerk as x (x)}<option value={x}>{x}</option>{/each}</select></label>
-      <label>{t("stab.b.rol")} <select bind:value={filter.rol}><option value={undefined}>–</option>{#each opties.rol as x (x)}<option value={x}>{x}</option>{/each}</select></label>
-      <label>{t("stab.b.status")} <select bind:value={filter.status}><option value={undefined}>–</option>{#each opties.status as x (x)}<option value={x}>{x}</option>{/each}</select></label>
-      <label><input type="checkbox" bind:checked={filter.alleenGeldig} /> {t("stab.b.alleenGeldig")}</label>
-      <span class="ruimte"></span>
-      <button onclick={() => doe(async () => { const r = await mot.importeer(await kiesBestanden("motief")); if (r.geweigerd.length) melding = r.geweigerd.map(([n, w]) => `${n}: ${t(`stab.b.geweigerd.${w}` as never)}`).join("; "); })}>{t("stab.b.importeerMotieven")}</button>
+      <span class="uitklap">
+        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "filter"} data-tip={t("stab.ui.b.filterTip")} onclick={() => (open_ = open_ === "filter" ? null : "filter")}><Icoon naam="filter" maat={16} /><span class="pijl">▾</span></button>
+        {#if open_ === "filter"}<Dropdown regels={filterRegels} sluit={() => (open_ = null)} rechts />{/if}
+      </span>
     {/if}
   </div>
-  {#if melding}<div class="melding" role="status">{melding} <button onclick={() => (melding = null)}>×</button></div>{/if}
 
-  {#if deel === "patronen"}
-    {#if item}
-      <div class="acties" aria-label={t("stab.b.acties")}>
-        <strong>{item.title}</strong>
-        <button class="primair" onclick={() => open(item)}>{t("stab.b.open")}</button>
-        <button onclick={() => naarExport(item)}>{t("stab.b.naarExport")}</button>
-        <button onclick={() => doe(() => bib.dupliceer(item))}>{t("stab.b.dupliceer")}</button>
-        <button onclick={() => { const n = prompt(t("stab.b.nieuweTitel"), item.title); if (n) void doe(async () => (gekozen = (await bib.hernoem(item, n)).name)); }}>{t("stab.b.hernoem")}</button>
-        <button onclick={() => { if (confirm(vul(t("stab.b.verwijderVraag"), { titel: item.title }))) void doe(async () => { await bib.verwijder(item); gekozen = null; }); }}>{t("stab.b.verwijder")}</button>
-        {#if bib.fs.toon}<button onclick={() => bib.fs.toon?.(item.folder)}>{t("stab.b.toon")}</button>{/if}
-        <button onclick={() => (knip = item)}>{t("stab.b.knip")}</button>
-        <button data-formaat-bib onclick={() => void openFormaat(item)} title={t("stab.studio.formaat.uitleg")}>{t("stab.studio.formaat.knop")}</button>
-      </div>
+  <div class="inhoud">
+    <div class="soort" role="tablist">
+      <button role="tab" aria-selected={deel === "patronen"} onclick={() => (deel = "patronen")}><Icoon naam="patterns" maat={16} />{t("stab.b.patronen")}</button>
+      <button role="tab" aria-selected={deel === "motieven"} onclick={() => (deel = "motieven")}><Icoon naam="motieven" maat={16} />{t("stab.b.motieven")}</button>
+    </div>
+
+    {#if deel === "patronen"}
+      {#if !items.length}<p class="leeg">{t("stab.b.leeg")}</p>{/if}
+      <ul class="kaarten" aria-label={t("stab.b.patronen")}>
+        {#each items as it (it.name)}
+          <li>
+            <button class="kaart" class:gekozen={gekozen === it.name} onclick={() => (gekozen = it.name)} ondblclick={() => open(it)} data-ontwerp={it.name} data-tip={`${t("stab.b.bewerkt")} ${datum(it.modified)}`}>
+              <span class="mini">{@html miniatuur(it)}</span>
+              <span class="tekst">
+                <b>{it.title}</b>
+                <span class="status" data-tip={`${t("stab.b.status")}: ${it.status}`}><Icoon naam={STATUS_ICOON[it.status] ?? "notities"} maat={16} /></span>
+                <span class="regel">{vul(t("stab.ui.b.regel"), { rug: String(it.spine), gaten: String(it.holes) })}</span>
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <ul class="kaarten" aria-label={t("stab.b.motieven")}>
+        {#each motieven.filter((m) => Motieven.past(m, filter)) as m (m.pad)}
+          <li>
+            <div class="kaart motief" data-motief={m.stam} data-tip={m.problemen.length ? regel(m.problemen[0]!) : undefined}>
+              <span class="mini">{@html motiefVoorbeeld(m)}</span>
+              <span class="tekst">
+                <b>{m.titel}</b>
+                {#if m.geldig === true}<span data-tip={t("stab.b.geldig")}><Icoon naam="goed" maat={16} /></span>
+                {:else}<span data-tip={m.geldig === null ? t("stab.b.onleesbaar") : t("stab.b.ongeldig")}><Icoon naam="fout" maat={14} accent /></span>{/if}
+                <span class="sterren" role="radiogroup" aria-label={t("stab.m.beoordeling")}>
+                  {#each [1, 2, 3, 4, 5] as n (n)}<button role="radio" aria-checked={m.beoordeling === n} aria-label={vul(t("stab.b.beoordeel"), { n: String(n) })} onclick={() => doe(() => mot.beoordeel(m, n))}><Icoon naam={(m.beoordeling ?? 0) >= n ? "ster-vol" : "ster"} maat={12} /></button>{/each}
+                </span>
+                <span class="regel">{m.status ?? "?"}</span>
+              </span>
+              <span class="zweef">
+                <Knop icoon="studio" tip={t("stab.b.open")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => { if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } }} />
+                <Knop icoon="row_of_copies" tip={t("stab.b.voorbeeld3")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => (voorbeeld = m)} />
+                <Knop icoon="copy" tip={t("stab.b.dupliceerConcept")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => doe(() => mot.dupliceerAlsConcept(m))} />
+                <!-- MI1: in het open ontwerp; grijs met de reden als er geen bewerkbaar ontwerp open is -->
+                <Knop icoon="insert_motif" tip={t("stab.studio.motiefInvoegen.inOntwerp")} maat={26} data-motief-invoegen={m.stam}
+                  grijs={!m.data ? t("stab.b.onleesbaar") : m.geldig !== true ? t("stab.b.ongeldig") : studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as Sleutel) : null}
+                  onclick={() => { if (m.data) { studio.startMotiefInvoegen(m.data); openMotief(); } }} />
+              </span>
+            </div>
+          </li>
+        {/each}
+      </ul>
     {/if}
-    {#if !items.length}
-      <p class="leeg">{t("stab.b.leeg")}</p>
-    {/if}
-    <ul class="kaarten" aria-label={t("stab.b.patronen")}>
-      {#each items as it (it.name)}
-        <li>
-          <button class="kaart" class:gekozen={gekozen === it.name} onclick={() => (gekozen = it.name)} ondblclick={() => open(it)} data-ontwerp={it.name}>
-            <span class="mini">{@html miniatuur(it)}</span>
-            <strong>{it.title}</strong>
-            <span>{vul(t("stab.b.regel"), { rug: String(it.spine), gaten: String(it.holes), status: it.status })}</span>
-            <span class="stil">{t("stab.b.bewerkt")} {datum(it.modified)}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {:else}
-    <ul class="kaarten" aria-label={t("stab.b.motieven")}>
-      {#each motieven.filter((m) => Motieven.past(m, filter)) as m (m.pad)}
-        <li>
-          <div class="kaart motief" data-motief={m.stam}>
-            <span class="mini">{@html motiefVoorbeeld(m)}</span>
-            <strong>{m.titel}</strong>
-            <span>{m.status ?? "?"} · {m.geldig === null ? t("stab.b.onleesbaar") : m.geldig ? t("stab.b.geldig") : t("stab.b.ongeldig")}</span>
-            <span class="sterren" role="radiogroup" aria-label={t("stab.m.beoordeling")}>
-              {#each [1, 2, 3, 4, 5] as n (n)}<button role="radio" aria-checked={m.beoordeling === n} aria-label={vul(t("stab.b.beoordeel"), { n: String(n) })} onclick={() => doe(() => mot.beoordeel(m, n))}>{(m.beoordeling ?? 0) >= n ? "★" : "☆"}</button>{/each}
-            </span>
-            <span class="knoppen">
-              <button disabled={!m.data} onclick={() => { if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } }}>{t("stab.b.open")}</button>
-              <!-- MI1: in het open ontwerp; grijs met de reden als er geen bewerkbaar ontwerp open is -->
-              <button disabled={!m.data || m.geldig !== true || !!studio.motiefInvoegenReden} data-motief-invoegen={m.stam} title={studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as never) : ""} onclick={() => { if (m.data) { studio.startMotiefInvoegen(m.data); openMotief(); } }}>{t("stab.studio.motiefInvoegen.inOntwerp")}</button>
-              <button disabled={!m.data} onclick={() => (voorbeeld = m)}>{t("stab.b.voorbeeld3")}</button>
-              <button disabled={!m.data} onclick={() => doe(() => mot.dupliceerAlsConcept(m))}>{t("stab.b.dupliceerConcept")}</button>
-            </span>
-            {#if m.problemen.length}<span class="fout">{regel(m.problemen[0]!)}</span>{/if}
-          </div>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+    {#if melding}<Toast soort="info" tekst={melding} sluit={() => (melding = null)} />{/if}
+  </div>
+
+  <div class="statusbalk">
+    <div class="hulp"><span>{deel === "patronen" ? (item ? item.title : t("stab.ui.b.dubbelklik")) : t("stab.ui.b.hover")}</span></div>
+    <div data-tip={bib.root}><Icoon naam="map" maat={14} /><span class="pad">{bib.root}</span></div>
+    <div>{deel === "patronen" ? `${items.length} ${t("stab.b.patronen").toLowerCase()}` : `${motieven.filter((x) => x.geldig).length} / ${motieven.length} ${t("stab.b.geldig")}`}</div>
+  </div>
 </div>
 
 {#if voorbeeld && voorbeeld.data}
-  <div class="dialoog" role="dialog" aria-label={t("stab.b.voorbeeld3")}>
-    <div>
-      <h3>{voorbeeld.titel} – {t("stab.b.drieKopieen")}</h3>
-      <div class="groot">{@html schetsSvg(expand(tinyPattern(voorbeeld.data, 3), 210), [0, 210], 4, true, false)}</div>
-      <button onclick={() => (voorbeeld = null)}>{t("knop.sluiten")}</button>
-    </div>
-  </div>
+  <Dialoog titel={`${voorbeeld.titel} – ${t("stab.b.drieKopieen")}`} sluit={() => (voorbeeld = null)} breedte={900}>
+    <div class="groot">{@html schetsSvg(expand(tinyPattern(voorbeeld.data, 3), 210), [0, 210], 4, true, false)}</div>
+  </Dialoog>
 {/if}
 
 {#if formaat}<FormaatVenster patroon={formaat.patroon} toepassen={pasFormaat} sluit={() => (formaat = null)} />{/if}
@@ -262,113 +375,236 @@
 {#if knip}
   <KnipVenster {bib} {mot} item={knip} sluit={async () => { knip = null; await ververs(); }} />
 {/if}
+{#if toetsenOpen}<SneltoetsenVenster sluit={() => (toetsenOpen = false)} />{/if}
+
+<svelte:window onkeydown={toets} onpointerdown={(e) => { if (open_ && !(e.target as HTMLElement).closest?.(".uitklap")) open_ = null; }} />
 
 <style>
   .bib {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow: auto;
-    font-size: 0.85rem;
+    height: 100%;
+    background: var(--papier);
+    color: var(--inkt);
+    font: 13px/1.3 var(--letter);
   }
-  .balk,
-  .acties {
+  .werkbalk {
     display: flex;
-    gap: 0.5rem;
     align-items: center;
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid #e2ddd3;
-    flex-wrap: wrap;
+    gap: 2px;
+    height: 36px;
+    flex: none;
+    padding: 0 6px;
+    background: var(--balk);
+    border-bottom: 1px solid var(--rand);
+    white-space: nowrap;
+    overflow: hidden;
   }
-  .acties {
-    background: #f6f2ea;
-  }
-  [role="tab"].aan {
-    background: #3a3328;
-    color: white;
+  .streep {
+    width: 1px;
+    height: 18px;
+    background: var(--rand);
+    margin: 0 5px;
   }
   .ruimte {
     flex: 1;
   }
-  .melding {
-    padding: 0.4rem 1rem;
-    background: #fbf3dc;
+  .zoekveld {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    padding: 0 8px;
+    width: 220px;
+    color: var(--inkt-70);
+  }
+  .zoekveld input {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--inkt);
+    flex: 1;
+    min-width: 0;
+    outline: none;
+  }
+  .uitklap {
+    position: relative;
+    margin-left: 4px;
+  }
+  .tknop {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+    padding: 0 7px;
+  }
+  .pijl {
+    font-size: 10px;
+  }
+  .inhoud {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .soort {
+    display: flex;
+    gap: 2px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--rand);
+  }
+  .soort button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+    border-radius: 3px;
+  }
+  .soort button[aria-selected="true"] {
+    background: var(--inkt);
+    color: var(--papier);
+    border-color: var(--inkt);
   }
   .leeg {
-    color: #777;
-    padding: 1rem;
+    color: var(--inkt-70);
+    padding: 16px;
+    margin: 0;
   }
   .kaarten {
     list-style: none;
-    padding: 1rem;
+    padding: 16px;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+    gap: 14px;
   }
   .kaart {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    align-items: flex-start;
     width: 100%;
     text-align: left;
-    background: white;
-    border: 1px solid #ddd5c6;
-    border-radius: 4px;
-    padding: 0.6rem;
+    background: var(--papier);
+    color: var(--inkt);
+    border: 1px solid var(--rand);
+    padding: 0;
+    font: inherit;
+    position: relative;
+    height: 100%;
   }
   .kaart.gekozen {
-    border-color: #6b5a45;
-    box-shadow: 0 0 0 2px #e3d7c2;
+    outline: 2px solid var(--vermiljoen);
+    outline-offset: -1px;
   }
   .mini {
-    width: 100%;
-    min-height: 3rem;
+    display: grid;
+    place-items: center;
+    height: 112px;
+    background: var(--balk);
+    border-bottom: 1px solid var(--rand);
+    overflow: hidden;
+    padding: 6px;
   }
   .mini :global(svg) {
-    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
     height: auto;
   }
-  .stil {
-    color: #888;
+  .tekst {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 8px 10px;
   }
-  .primair {
-    background: #6b5a45;
-    color: white;
+  .tekst b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .regel {
+    color: var(--inkt-70);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sterren {
+    display: flex;
+    gap: 1px;
   }
   .sterren button {
     border: none;
     background: none;
     padding: 0;
-    color: #b8860b;
-    font-size: 1.05rem;
+    color: var(--inkt);
+    line-height: 0;
   }
-  .knoppen {
+  /* 4.3: de knoppen van een motief verschijnen bij hover */
+  .zweef {
+    position: absolute;
+    top: 6px;
+    right: 6px;
     display: flex;
-    gap: 0.3rem;
-    flex-wrap: wrap;
+    gap: 2px;
+    background: var(--papier);
+    border: 1px solid var(--rand);
+    padding: 2px;
+    box-shadow: 0 2px 8px var(--schaduw);
+    opacity: 0;
+    transition: opacity 0.12s;
   }
-  .fout {
-    color: #b03a2e;
-    font-size: 0.78rem;
+  .kaart:hover .zweef,
+  .kaart:focus-within .zweef {
+    opacity: 1;
   }
-  .dialoog {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+  .statusbalk {
+    display: flex;
+    align-items: stretch;
+    height: 24px;
+    flex: none;
+    background: var(--balk);
+    border-top: 1px solid var(--rand);
+    font-size: 12px;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .statusbalk > div {
     display: flex;
     align-items: center;
-    justify-content: center;
-    z-index: 20;
+    gap: 5px;
+    padding: 0 9px;
+    border-right: 1px solid var(--rand);
+    flex: none;
+    min-width: 0;
   }
-  .dialoog > div {
-    background: white;
-    padding: 1rem;
-    max-width: 90vw;
+  .statusbalk > :last-child {
+    border-right: 0;
+  }
+  .statusbalk .hulp {
+    flex: 1;
+    overflow: hidden;
+  }
+  .pad {
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: rtl;
+  }
+  .zacht {
+    color: var(--inkt-70);
   }
   .groot :global(svg) {
-    max-width: 85vw;
+    max-width: 100%;
     height: auto;
   }
 </style>

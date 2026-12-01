@@ -1,5 +1,59 @@
 # Wijzigingen
 
+## Nog niet uitgebracht – nieuwe user interface van StabApp Studio
+
+Volgens het [plan UI-vernieuwing](docs/Bound%20%E2%80%93%20plan%20UI-vernieuwing%20StabApp%20Studio%20%28mockups%2C%20werkbalk%2C%20menu%27s%2C%20palet%29.md) en de goedgekeurde mockups (`docs/ui-mockup/`, notitie in `docs/ui-mockup/NOTITIE.md`). Het versienummer kiest de gebruiker nog (V6).
+
+### Wat er verandert
+
+- **Geen zijpaneel meer (U1, U2).** Het canvas van de Studio krijgt de hele breedte. De kaarten van het zijpaneel staan nu in menu's, de optiezone, de statusbalk, zwevende vensters of dialogen.
+- **Rij 1: menubalk (2.1).** Elk scherm heeft een menubalk: terug naar het startvenster, de menu's van het scherm, de titel (met een bolletje in vermiljoen als er niet bewaarde wijzigingen zijn), de schermkeuze Bibliotheek / Studio / Export en in de Studio de vensterschakelaars. De taalkeuze staat in Beeld › Taal (V2).
+- **Rij 2: werkbalk met optiezone (2.2).** Knoppen met iconen; naam en sneltoets in de tooltip; een grijze knop noemt de reden. De optiezone volgt het gereedschap of de selectie: het selectiefilter (drie keuzes, besluit van de gebruiker), Hoek 45° bij Lijn, één gat (x, d, tellers), meer gaten, een lijn (weven), een omslag, een draaipunt, een kruising (Omdraaien), het spook, de foto. Dit was het paneel Inspecteur.
+- **Gereedschapsvenster (2.3).** Versleepbaar, klikt vast aan de rand, Bound onthoudt de plaats. Selecteren, Verplaatsen, Kopiëren, Lijn, Gat, Knoop, Afhechtlijn, Gum. Hand vervalt (slepen blijft de spatie). Zoom is niet gebouwd (V5: optioneel).
+- **Zwevende vensters (2.4).** Reeks (met de draadlengte en onderaan het voorbeeld van de gekozen stap; een klik op een stap kiest de draad), Controles, Modules, Stap. Doorzichtig als de muis er niet op staat (ZV1); Venster › Indeling herstellen (ZV2).
+- **Statusbalk (2.5).** Korte hulptekst (de hele tekst in de tooltip), cursor in mm, selectie of de totale lijnlengte, controles als chip (klik opent het venster), draad, rugmaat, zoom met Ware grootte en Passend.
+- **Meldingen als toast (U9)** rechtsonder; info verdwijnt na 4 s, een waarschuwing of fout blijft; een actie ("Fix") staat als knop erin.
+- **Naaisimulatie (2.6):** een smalle strook onder in het canvas en de zin van de stap in een label erboven.
+- **Dialogen (4.5):** Nieuw ontwerp, Kalibreren, Versies, Foto als onderlaag, Notities en koppelingen, Motiefgegevens, Sneltoetsen, Over Bound; in Export Draadmarges, Controles en Naaiproeven.
+- **Bibliotheek (4.3):** menubalk, werkbalk met iconen, zoekveld, sorteren en filter als dropdown, kaarten met één regel en een statusicoon; de miniatuur toont gaten, lijnen en omslagen in inkt. Bij een motief verschijnen de knoppen bij hover.
+- **Export (4.4):** werkbalk met maten en taal als schakelchips, dikte, verborgen knoop, controles en de split-knop Exporteren (Alles voor het atelier, Alles afdrukken). Links de bestanden als schakelaars met hun subopties, in het midden het voorbeeld van het gekozen bestand met paginakeuze, de wikkel achter een tandwiel. Voortgang als dunne streep in vermiljoen.
+- **Palet (5).** Alle kleuren van de schermen zijn tokens in `src/gedeeld/thema.css` (papier, inkt, vermiljoen en mengsels). Geen tekst in vermiljoen (KL2): een fout is inkt met een streep in vermiljoen. De PDF's veranderen niet (KL6).
+- **Iconen (6).** 80 SVG's in `img/icons/ui/` (raster 24, lijn 2,5, pijlen zoals `repeat`), gemaakt met `docs/ui-mockup/iconen.py`.
+
+### Sneltoetsen
+
+| Toets | Werking | Scherm |
+| --- | --- | --- |
+| Ctrl+N | Nieuw… | Studio, Bibliotheek |
+| Ctrl+O | Openen uit de Bibliotheek | Studio |
+| Ctrl+E | Controleren en exporteren | Studio (Bibliotheek: Naar Export) |
+| Ctrl++ / Ctrl+− | Inzoomen / uitzoomen | Studio |
+| F1 | Sneltoetsen… | alle schermen |
+| F2, Del, Enter | Hernoemen, Verwijderen, Openen in Studio | Bibliotheek |
+
+### Bestanden
+
+- Nieuw: `src/stab/ui/raam/` (Menubalk, Dropdown, Knop, Icoon, Tooltip, Toast, Zwevend, Dialoog, `iconen.ts`, `menu.ts`); in `src/stab/ui/studio/` Optiezone, ReeksVenster, ControlesVenster, ModulesVenster, StapVenster, NotitiesVenster, SneltoetsenVenster, VraagVenster en `stapkeuze.ts`; `src/stab/ui/bibliotheek/miniatuur.ts`.
+- Weg: `src/stab/ui/studio/Panelen.svelte` (de inhoud staat in de optiezone, de vensters en de dialogen).
+- Veranderd: `StabApp.svelte`, `Studio.svelte`, `BibliotheekScherm.svelte`, `ExportScherm.svelte`; in `Canvas.svelte` alleen de kleuren, de cursor en de schaal voor de statusbalk, Hoek 45° en passend maken na het tonen; de kleuren van de overige dialogen. `toestand.svelte.ts` kreeg vier velden voor het scherm (cursor, schaal, hoek 45°, gekozen stap). De kern is niet veranderd.
+- Teksten: nieuwe sleutels `stab.ui.*` en `knop.ok` in `nl.json` en `en.json`; geen bestaande sleutel veranderd.
+- Geen nieuwe bibliotheken (W7). De iconen worden met `import.meta.glob` van Vite gelezen.
+
+### Tests
+
+- `npm test` (2004 tests), `npm run check` en alle UI-tests (96, lokaal met Chromium) zijn groen. De snelheidstest is in de container van deze sessie net boven de grens van het plan (alles exporteren 5,8 s, stappenblad 1,1 s); de vorige versie is daar even traag (5,9 s en 1,1 s), dus de nieuwe UI maakt het niet trager. Op CI geldt × 3.
+- De UI-tests van StabApp (`tests/ui/stab*.spec.ts`, `wikkel*.spec.ts`) zijn aangepast aan de nieuwe opbouw: het zijpaneel bestaat niet meer, dus de tests openen het infoblok in het menu Ontwerp, de vensters (Reeks, Controles, Modules) en de dialogen (Versies, Foto, Naaiproeven, Draadmarges). Nieuwe hulpfuncties in `tests/ui/helpers/studio.ts`. Wat de tests controleren, is niet veranderd.
+
+### Keuzes
+
+- De hulptekst in de statusbalk is een korte vorm (nieuwe sleutels `stab.ui.kort.*`); de hele tekst blijft in de tooltip.
+- Een vraag om een naam (module, notitie) is een kleine dialoog in plaats van `prompt()`.
+- Bij het kiezen van twee punten op een foto gaat de dialoog Foto dicht; de optiezone telt de punten; na twee punten komt de dialoog terug.
+- Het wikkelpaneel blijft open tot het tandwiel het sluit; de split-knop sluit bij een klik elders.
+- De werkbalk kapt de optiezone af als er te weinig ruimte is; een knop `»` met de rest (WB1) is nog niet gebouwd.
+- Passend laat links 100 px vrij, zodat het gereedschapsvenster (standaard links boven, GV6) de tekening niet bedekt. Het canvas zelf verschuift niet (U2).
+- Het canvas maakt een ontwerp passend zodra het zichtbaar wordt (een ontwerp dat geopend werd terwijl de Studio verborgen was, bleef eerder op de oude maat).
+
 ## 0.7.2 – 29 november 2026
 
 Volgens [plan 0.7.2](docs/Bound%20%E2%80%93%20plan%200.7.2%20wikkel-opties%20en%20drie%20plannen%20%28meer%20rugmaten%2C%20volle%20wikkel%2C%20twee%20draden%29.md) en de [splitsing in twee sessies](docs/Bound%20%E2%80%93%20plan%200.7.2%20splitsing%20in%20twee%20sessies%20%28wikkel%20en%20studio%29.md): sessie W (wikkel, stappen W-1–W-8) en sessie S (studio, stappen S-1–S-6). Samengevoegd uit `docs/changelog/0.7.2-wikkel.md` en `docs/changelog/0.7.2-studio.md`.

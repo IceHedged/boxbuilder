@@ -66,31 +66,18 @@
 </svg>
 
 <style>
-  /* MM8: kleuren als variabelen; elke liniaal heeft een eigen achtergrond, dus de tekst is leesbaar in licht en donker. */
+  /* MM8 en CV4 (plan UI-vernieuwing): een vaste rand met de achtergrond van de balken (papier met 4 % inkt),
+     streepjes en getallen in inkt, gedempt; de cursor en de selectie in vermiljoen. Alleen tokens (KL5). */
   .liniaal {
-    --liniaal-bg: rgba(250, 248, 244, 0.94);
-    --liniaal-streep: #4a3f2f;
-    --liniaal-tekst: #3a3328;
-    --liniaal-accent: #c0602a;
+    --liniaal-bg: var(--balk);
+    --liniaal-streep: var(--inkt-55);
+    --liniaal-tekst: var(--inkt-70);
+    --liniaal-accent: var(--vermiljoen);
     position: absolute;
     left: 0;
     top: 0;
     pointer-events: none;
     z-index: 3;
-  }
-  :global(:root[data-thema="donker"]) .liniaal {
-    --liniaal-bg: rgba(38, 34, 28, 0.94);
-    --liniaal-streep: #cfc6b4;
-    --liniaal-tekst: #ece6da;
-    --liniaal-accent: #e8935a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-thema="licht"])) .liniaal {
-      --liniaal-bg: rgba(38, 34, 28, 0.94);
-      --liniaal-streep: #cfc6b4;
-      --liniaal-tekst: #ece6da;
-      --liniaal-accent: #e8935a;
-    }
   }
   .bg {
     fill: var(--liniaal-bg);

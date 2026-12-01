@@ -41,14 +41,14 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: rgba(40, 34, 26, 0.35);
+    background: color-mix(in oklab, var(--inkt) 35%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   form {
-    background: white;
+    background: var(--papier);
     border-radius: 6px;
     padding: 1rem 1.2rem;
     width: min(28rem, 92vw);
@@ -64,12 +64,12 @@
     width: 6rem;
   }
   fieldset {
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
     border-radius: 4px;
     margin: 0.5rem 0;
   }
   .klein {
-    color: #6f685e;
+    color: var(--inkt-70);
     font-size: 0.85rem;
   }
   .knoppen {

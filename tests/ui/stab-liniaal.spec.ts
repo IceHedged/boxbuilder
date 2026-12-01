@@ -4,7 +4,10 @@ import { metingen, openInStudio, plaats } from "./helpers/studio";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
-const mmSchakelaar = (page: Page) => page.getByRole("checkbox", { name: /^Millimeters weergeven/ });
+// plan UI-vernieuwing: de schakelaar is een knop met een icoon (aria-pressed)
+const mmSchakelaar = (page: Page) => page.getByRole("button", { name: /^Millimeters weergeven/ });
+const aan = (page: Page) => expect(mmSchakelaar(page)).toHaveAttribute("aria-pressed", "true");
+const uit = (page: Page) => expect(mmSchakelaar(page)).toHaveAttribute("aria-pressed", "false");
 const streep = (naam: string, mm: number) => `[data-streep="${naam}-${mm}"]`;
 
 /** Ctrl + wiel op het midden van het canvas. */
@@ -18,10 +21,10 @@ async function zoom(page: Page, delta: number, n = 1) {
 
 test("MM1: schakelaar en toets U; standaard uit; de laatste stand wordt onthouden", async ({ page }) => {
   await openInStudio(page);
-  await expect(mmSchakelaar(page)).not.toBeChecked();
+  await uit(page);
   await expect(page.locator("[data-linialen]")).toHaveCount(0);
   await page.keyboard.press("u");
-  await expect(mmSchakelaar(page)).toBeChecked();
+  await aan(page);
   await expect(page.locator("[data-linialen]")).toHaveCount(1);
   // MM2: twee linialen, langs de rug en in de diepte
   await expect(page.locator("[data-liniaal='rug']")).toHaveCount(1);
@@ -31,7 +34,7 @@ test("MM1: schakelaar en toets U; standaard uit; de laatste stand wordt onthoude
   expect(sleutel).toBe("1");
   // opnieuw beginnen (de pagina laadt opnieuw): de schakelaar staat nog aan
   await openInStudio(page);
-  await expect(mmSchakelaar(page)).toBeChecked();
+  await aan(page);
   await expect(page.locator("[data-linialen]")).toHaveCount(1);
   await page.keyboard.press("u");
   expect(await page.evaluate(() => localStorage.getItem("bound.stab.mm"))).toBe("0");
@@ -131,7 +134,8 @@ test("MMT-5: aan en uit verandert de plaats van een gat en het canvas niet", asy
   await expect(page.locator("[data-linialen]")).toHaveCount(0);
   expect(await metingen(page)).toEqual(basis);
   // ook met de schakelaar in de werkbalk
-  await mmSchakelaar(page).check();
+  await mmSchakelaar(page).click();
+  await aan(page);
   expect(await metingen(page)).toEqual(basis);
 });
 

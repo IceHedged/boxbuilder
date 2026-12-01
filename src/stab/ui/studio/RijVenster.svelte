@@ -48,10 +48,10 @@
     width: 19rem;
     max-height: calc(100% - 3rem);
     overflow-y: auto;
-    background: white;
-    border: 1px solid #d8d1c4;
+    background: var(--papier);
+    border: 1px solid var(--rand);
     border-radius: 6px;
-    box-shadow: 0 4px 14px rgba(58, 51, 40, 0.15);
+    box-shadow: 0 4px 14px var(--schaduw);
     padding: 0.6rem 0.8rem;
     font-size: 0.85rem;
     z-index: 5;
@@ -77,12 +77,14 @@
   }
   .hint,
   .klein {
-    color: #6f685e;
+    color: var(--inkt-70);
     margin: 0.2rem 0;
     font-size: 0.8rem;
   }
   .fout {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
     margin: 0.3rem 0;
   }
   .knoppen {

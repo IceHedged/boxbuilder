@@ -3,14 +3,17 @@
 // niet de drukte van parallelle tests.
 import { expect, test } from "@playwright/test";
 import { importeerLotus } from "./helpers/stab";
+import { zet } from "./helpers/studio";
 import { grensBrowser as grens } from "../helpers/snelheid";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
 
 test("alles exporteren (lotus): beide maten, alle bestanden, stappenblad in 2 en 3 kolommen, diagram: < 5 s", async ({ page }) => {
   await importeerLotus(page);
-  const keuzes = page.getByRole("region", { name: "Keuzes" });
-  for (const naam of [/^210 mm$/, /^297 mm$/, /^Stappenblad/, /^3 kolommen$/, /^Lijndiagram/]) await keuzes.getByRole("checkbox", { name: naam }).check();
+  // plan UI-vernieuwing: maten als schakelchips in de werkbalk, bestanden als schakelaars links
+  for (const m of ["210", "297"]) await zet(page.getByRole("group", { name: "Maten" }).getByRole("button", { name: m }), true);
+  for (const naam of [/^Stappenblad/, /^Lijndiagram/]) await zet(page.getByRole("switch", { name: naam }), true);
+  await zet(page.getByRole("button", { name: "3 kolommen" }), true);
   const t0 = Date.now();
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: 13 bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
@@ -22,10 +25,10 @@ test("alles exporteren (lotus): beide maten, alle bestanden, stappenblad in 2 en
 
 test("EB4: alles voor het atelier (lotus, 210) < 5 s", async ({ page }) => {
   await importeerLotus(page);
-  const keuzes = page.getByRole("region", { name: "Keuzes" });
-  await keuzes.getByRole("checkbox", { name: /^297 mm$/ }).uncheck();
+  await zet(page.getByRole("group", { name: "Maten" }).getByRole("button", { name: "297" }), false);
+  await page.getByRole("button", { name: /^Alles voor het atelier, Alles afdrukken/ }).click();
   const t0 = Date.now();
-  await page.getByRole("button", { name: "Alles voor het atelier" }).click();
+  await page.getByRole("menuitem", { name: "Alles voor het atelier – in een map" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
   const duur = Date.now() - t0;
   console.log(`alles voor het atelier (lotus 210): ${duur} ms`);
@@ -43,10 +46,9 @@ test("3.4: app starten < 1,5 s (tot de Bibliotheek van StabApp Studio zichtbaar 
 
 test("3.4: stappenblad (lotus 210, 2 kolommen) als PDF < 1 s", async ({ page }) => {
   await importeerLotus(page);
-  const keuzes = page.getByRole("region", { name: "Keuzes" });
-  await keuzes.getByRole("checkbox", { name: /^297 mm$/ }).uncheck();
-  for (const naam of [/^Template/, /^Reeks/, /^Handleiding/, /^Patroonbestand/]) await keuzes.getByRole("checkbox", { name: naam }).uncheck();
-  await keuzes.getByRole("checkbox", { name: /^Stappenblad/ }).check();
+  await zet(page.getByRole("group", { name: "Maten" }).getByRole("button", { name: "297" }), false);
+  for (const naam of [/^Template/, /^Reeks/, /^Handleiding/, /^Patroonbestand/]) await zet(page.getByRole("switch", { name: naam }), false);
+  await zet(page.getByRole("switch", { name: /^Stappenblad/ }), true);
   const t0 = Date.now();
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: 1 bestanden\.$/ })).toBeVisible({ timeout: 10_000 });
