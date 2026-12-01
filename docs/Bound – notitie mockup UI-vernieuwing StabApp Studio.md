@@ -5,7 +5,7 @@
 ## Wat klaar is
 
 - **Mockup** (K4–K6): `docs/ui-mockup/studio-mockup.html` (één bestand, ook als artifact gepubliceerd). Schermen M1–M16 plus een pagina MC met de controles MC1–MC7, live gemeten.
-- **Iconen** (K2): 81 SVG's in `img/icons/ui/` (34 van de gebruiker opnieuw getekend naar `docs/img.zip`, 33 nieuw uit 6.4, 14 interfacevormen). De PNG's zijn niet veranderd. `patterrns` heet nu `patterns`. De generator van de iconen is niet in het project gezet; de SVG's zijn de bron.
+- **Iconen** (K2): 81 SVG's in `img/icons/ui/`. De 34 bestaande zijn vectoriseringen van de PNG's in `docs/img.zip` (zelfde vormen, getraceerd en vereenvoudigd, 22 × 22 op een raster van 24). Alleen de pijlen (`repeat`, `undo`, `redo`, `turn_upright`, `export`, `import`, `move`, `fit_to_frame`, `resize`, `insert_motif`, `achterkant`) zijn opnieuw opgebouwd met één punt: gevulde gelijkbenige driehoek, breedte : lengte = 4 : 3 (de punt van `repeat`), geschaald met de schacht. De overige 47 (6.4 en interfacevormen) zijn nieuw getekend in lijndikte 2,5. De PNG's zijn niet veranderd. `patterrns` heet nu `patterns`.
 - **Palet** (K3): tokens in de mockup en op M16. Nog niet in `src/gedeeld/thema.css` (dat is Bound-code).
 
 ## Controles (stand na K6)
@@ -18,7 +18,7 @@
 | MC4 | 486 knoppen met alleen een icoon in 14 schermen, 0 zonder tooltip |
 | MC5 | Geen tekst in vermiljoen, geen kleur buiten de tokens (14 schermen) |
 | MC6 | Werkbalk op 1280 px in alle schermen 36 px, nooit een tweede regel |
-| MC7 | 14 pijliconen: gevulde driehoek 6,5 × 4,5, naast `repeat` op M15 |
+| MC7 | 13 pijliconen hebben dezelfde punt (4 : 3), naast `repeat` op M15 |
 
 ## Keuzes die ik zelf maakte (standaardkeuzes uit hoofdstuk 9 en eenvoudigste uitleg)
 
@@ -36,6 +36,7 @@
 
 - De statuschip heeft geen regel voor "naaibaar met alleen waarschuwingen" (het echte lotus heeft er één: drukste gat 1, 7 steken). M1 toont zoals in het plan "naaibaar".
 - Sneltoetsen voor Hand (spatie), Zoom (Z) en Hernummeren zijn mijn voorstel, niet gecontroleerd tegen de bestaande toetsen.
-- `hand` en `calibrate` zijn de zwakste nieuwe iconen; `tie-off` is vereenvoudigd tot een lus op een draad (IR5); `studio` is een potlood op een liniaal (was potlood met liniaal gekruist).
+- De originele iconen hebben sterk wisselende lijndikte (1,0 tot 5,6 op 24). Ik heb die niet gelijkgetrokken, behalve bij de pijlen. De 47 nieuwe iconen zijn lichter (2,5) dan de zware originelen (`box`, `save`, `hole`).
+- Ik heb de fijne details (IR5) niet vereenvoudigd, omdat de gebruiker de vormen wil behouden.
 - Donkere modus valt buiten de mockup (KL5).
 - Bound-code wijzigen (thema.css, de Studio-schermen) is nog niet gedaan. Dat is het volgende plan.
