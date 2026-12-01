@@ -41,11 +41,11 @@ for naam in sorted(os.listdir(f"{REF}/patronen")):
     if not maat or not os.path.exists(f"{map_}/{maat}/instance.json"): continue
     i = json.load(open(f"{map_}/{maat}/instance.json"))
     maten = sorted(m for m in os.listdir(map_) if m.isdigit())
-    patronen.append({"naam": stam, "titel": i["title"], "status": i["status"], "rug": i["spine"], "maten": maten, "holes": i["holes"], "lines": i["lines"]})
+    patronen.append({"naam": stam, "titel": i["title"], "status": i["status"], "rug": i["spine"], "maten": maten, "holes": i["holes"], "lines": i["lines"], "wraps": i.get("wraps", []), "rug": i["spine"]})
 motieven = []
 for naam in sorted(os.listdir(f"{REF}/motieven")):
     m = json.load(open(f"{REF}/motieven/{naam}")); b = m["bestand"]
-    motieven.append({"naam": b["name"], "titel": b["title"], "status": b.get("status"), "fout": len(m["problems"]), "holes": b["motif"]["holes"], "lines": b["motif"]["lines"], "tags": b.get("tags", [])})
+    motieven.append({"naam": b["name"], "titel": b["title"], "status": b.get("status"), "fout": len(m["problems"]), "holes": b["motif"]["holes"], "lines": b["motif"]["lines"], "wraps": b["motif"].get("wraps", []), "tags": b.get("tags", [])})
 tim = Image.open(f"{REF}/lotus/210/pdf/template_en-1.png").convert("L"); tb = io.BytesIO(); tim.save(tb, "PNG", optimize=True)
 template = "data:image/png;base64," + base64.b64encode(tb.getvalue()).decode()
 f = lambda p: base64.b64encode(open(p, "rb").read()).decode()

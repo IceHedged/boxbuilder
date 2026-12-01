@@ -350,7 +350,7 @@ const MENU_STUDIO = {
     ["undo", "Ongedaan maken: lijn", "Ctrl+Z"], ["redo", "Opnieuw", "Ctrl+Y", { grijs: "Niets om opnieuw te doen" }], "-",
     ["copy", "Kopiëren", "Ctrl+C", { grijs: "Kies eerst gaten of lijnen" }], ["paste", "Plakken", "Ctrl+V", { grijs: "Het klembord is leeg" }],
     ["copy", "Dupliceren", "Ctrl+D", { grijs: "Kies eerst gaten of lijnen" }], ["delete", "Verwijderen", "Del", { grijs: "Kies eerst gaten of lijnen" }], "-",
-    ["selection", "Alles selecteren", "Ctrl+A"], ["filter", "Selectiefilter", "", { sub: [["selection", "alles", "", { vink: true }], ["hole", "gaten", ""], ["line", "lijnen", ""], ["omslag", "omslagen", ""]] }], "-",
+    ["selection", "Alles selecteren", "Ctrl+A"], ["filter", "Selectiefilter", "", { sub: [["selection", "alles", "", { vink: true }], ["hole", "gaten", ""], ["line", "lijnen en omslagen", ""]] }], "-",
     ["move", "Verplaatsen", "M", { grijs: "Kies eerst gaten of lijnen" }], ["copy", "Kopie plaatsen", "C", { grijs: "Kies eerst gaten of lijnen" }],
     ["flip", "Spiegelen", "", { grijs: "Kies eerst gaten of lijnen" }], ["row_of_copies", "Rij van kopieën…", "Ctrl+R", { grijs: "Kies eerst gaten of lijnen" }],
   ],
@@ -606,7 +606,7 @@ function werkbalkStudio(t) {
   ];
 }
 const filterZone = () => [h("div", { class: "groep", role: "group", "aria-label": "Selectiefilter" },
-  [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen"], ["omslag", "omslagen"]].map(([i, w, aan]) => knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })))];
+  [["selection", "alles", true], ["hole", "gaten"], ["line", "lijnen en omslagen"]].map(([i, w, aan]) => knop(i, `Selecteren: ${w}`, { schakelaar: true, aan })))]; // drie filters, zoals de code (besluit gebruiker)
 
 function controleChip(c) {
   if (!c) return h("div", { style: "width:96px" });
@@ -734,12 +734,24 @@ const OPTIEZONES = [
 
 /* ================================================================ Bibliotheek (4.3) */
 function mini(data, w = 190, hh = 96) {
+  // miniatuur met omslagen: om de rug (naar de rugkant), om kop en staart (naar de rand), schuin (naar het punt op de rug)
   const pts = Object.values(data.holes); const xs = pts.map((p) => p[0]), ds = pts.map((p) => p[1]);
-  const mx = Math.min(...xs), Mx = Math.max(...xs), Md = Math.max(...ds, 1), md = Math.min(...ds, 0);
-  const k = Math.min((w - 20) / Math.max(Mx - mx, 1), (hh - 22) / Math.max(Md - md, 1));
-  const X = (x) => (w - (Mx - mx) * k) / 2 + (x - mx) * k, Y = (d) => hh - 10 - (d - md) * k;
-  let s = `<line x1="6" x2="${w - 6}" y1="${hh - 6}" y2="${hh - 6}" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  const marge = data.rug ? 0 : 6;
+  const mx = data.rug ? 0 : Math.min(...xs) - marge, Mx = data.rug ? data.rug : Math.max(...xs) + marge, Md = Math.max(...ds, 1), md = 0;
+  const k = Math.min((w - 28) / Math.max(Mx - mx, 1), (hh - 24) / Math.max(Md - md, 1));
+  const ox = (w - (Mx - mx) * k) / 2, rugY = hh - 10;
+  const X = (x) => ox + (x - mx) * k, Y = (d) => rugY - (d - md) * k;
+  let s = `<line x1="${X(mx)}" x2="${X(Mx)}" y1="${rugY}" y2="${rugY}" stroke="var(--inkt)" stroke-width="1.2"/>`;
+  if (data.rug) s += `<path d="M${X(0)} ${rugY}V${Y(Md) - 4}M${X(Mx)} ${rugY}V${Y(Md) - 4}" stroke="var(--rand)"/>`;
   for (const [a, b] of data.lines) { const p = data.holes[a], q = data.holes[b]; if (p && q) s += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="var(--inkt)" stroke-width="1"/>`; }
+  for (const o of data.wraps || []) {
+    const p = data.holes[o.hole]; if (!p) continue;
+    const a = 'stroke="var(--inkt)" stroke-width="1" fill="none"';
+    if (o.kind === "spine") s += `<path d="M${X(p[0])} ${Y(p[1])}V${rugY + 4}" ${a}/>`;
+    else if (o.kind === "head") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(mx) - 4}" ${a}/>`;
+    else if (o.kind === "tail") s += `<path d="M${X(p[0])} ${Y(p[1])}H${X(Mx) + 4}" ${a}/>`;
+    else if (o.kind === "angled" && o.point != null) s += `<path d="M${X(p[0])} ${Y(p[1])}L${X(o.point)} ${rugY + 3}" ${a}/>`;
+  }
   for (const p of pts) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="1.8" fill="var(--papier)" stroke="var(--inkt)" stroke-width="1"/>`;
   return svg({ width: w, height: hh, viewBox: `0 0 ${w} ${hh}`, "aria-hidden": "true" }, s);
 }
@@ -1037,7 +1049,7 @@ function controleblad() {
     ["MC1", "In M1 buiten de menubalk hoogstens 12 woorden.", ok("12 woorden"), "Exporteren · Klik kiest · Shift erbij · x d mm · mm · naaibaar · cm · mm. Getallen tellen niet mee. De drie woorden op het canvas zelf (kop, staart, rugkant) komen uit de tekening van het ontwerp en zijn niet meegeteld. Vereist de korte hulptekst (zie keuzes)."],
     ["MC2", "In M1 op 1440 × 900 is het canvas minstens 85 % van het venster.", ok("90,0 %"), "1440 × 810 px. Op 1280 × 720: 87,5 %."],
     ["MC3", "Elke regel van 3.1 en 3.2 is te vinden.", ok("31 van 31"), "Zie de lijst hieronder."],
-    ["MC4", "Elke knop met alleen een icoon heeft een tooltip met naam en sneltoets.", ok("484 van 484"), "Gemeten over alle schermen. Een sneltoets staat erbij als de knop er een heeft; een grijze knop noemt ook de reden."],
+    ["MC4", "Elke knop met alleen een icoon heeft een tooltip met naam en sneltoets.", ok("478 van 478"), "Gemeten over alle schermen. Een sneltoets staat erbij als de knop er een heeft; een grijze knop noemt ook de reden."],
     ["MC5", "Geen tekst in vermiljoen. Geen kleur buiten de tokens.", ok("0 afwijkingen"), "Elke kleur, achtergrond, rand, vulling en lijn van elk zichtbaar element vergeleken met de tokens. Uitzondering: het voorbeeld van de template in M13 is de echte PDF (KL6). Eén token toegevoegd: --schaduw (inkt 14 %, doorzichtig)."],
     ["MC6", "De werkbalk loopt op 1280 px niet door op een tweede regel.", ok("één regel, 36 px"), "Ook op elk ander scherm: geen overloop, alle knoppen op één lijn."],
     ["MC7", "Alle pijlen volgen IR3; naast repeat op het iconenblad.", ok("17 pijlen"), "Alle pijlen worden met dezelfde functie getekend (schacht 2,5, punt 6,5 × 4,5). Zie M15, bovenaan."],

@@ -4,6 +4,16 @@
 
 Artifact: https://claude.ai/artifact/H9cMabynJuNZH6pMxRKC15 (privé; delen via Share).
 
+## Besluiten van de gebruiker (1 dec, na K7)
+
+1. **Selectiefilter:** drie keuzes blijven (alles, gaten, lijnen en omslagen), zoals de code. De mockup is aangepast.
+2. **Nieuwe taalsleutels:** akkoord.
+3. **Gereedschap T** heet Afhechtlijn.
+4. **"Genaaid als"** komt uit de kern: akkoord.
+5. **Garen (`rope`)** is nu een klos met draad, naar het voorbeeld van de gebruiker.
+6. **Het lege Design-canvas** is verwijderd.
+7. **Bibliotheek:** de miniaturen tonen de omslagen om kop, staart en rug (en schuine omslagen). De echte versie moet dat ook doen.
+
 ## Wat klaar is
 
 - **K1** De lijst van hoofdstuk 3 naast `src/stab/ui/` en `src/i18n/nl.json` gelegd. Verschillen: zie hieronder.
@@ -23,7 +33,7 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
 | MC1 | 12 woorden buiten de menubalk (Exporteren · Klik kiest · Shift erbij · x d mm · mm · naaibaar · cm · mm). De labels kop, staart en rugkant op het canvas zijn niet meegeteld. |
 | MC2 | Canvas 90,0 % op 1440 × 900 (87,5 % op 1280 × 720). |
 | MC3 | 31 van 31 regels van 3.1 en 3.2 gevonden; lijst in tab K6. |
-| MC4 | 484 knoppen met alleen een icoon, alle met een tooltip. |
+| MC4 | 478 knoppen met alleen een icoon, alle met een tooltip. |
 | MC5 | 0 kleuren buiten de tokens, 0 teksten in vermiljoen. Het templatevoorbeeld in M13 is de echte PDF (KL6). |
 | MC6 | Werkbalk op 1280 px op één regel (36 px), op alle schermen. |
 | MC7 | 17 pijlen, alle met dezelfde punt als `repeat` (M15, bovenaan). |
@@ -31,7 +41,7 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
 ## K1: verschillen tussen code en plan
 
 1. Gereedschap T heet in `nl.json` "Afhechtlijn", in het plan "Bindlijn". De mockup gebruikt "Afhechtlijn".
-2. Selectiefilter: de code heeft drie keuzes (alles, gaten, lijnen; omslagen vallen onder lijnen), het plan vier. De mockup volgt het plan.
+2. Selectiefilter: de code heeft drie keuzes (alles, gaten, lijnen; omslagen vallen onder lijnen), het plan vier. Besluit: drie.
 3. Formaat wijzigen in de Bibliotheek (FW1) staat in de code, niet in 4.3. Toegevoegd aan Bewerken en de werkbalk van de Bibliotheek.
 4. De wikkel heeft meer opties dan 4.4 noemt (vellen, gemengd vel, stempelvak, rugkant, voorkant rechts, Japanse naam, Buiten/Binnen uit 0.7.3, afdrukken). Alle staan in M13·wikkel.
 5. Meldingen met een actieknop ("Fix", reservekopie) bestaan; de toast heeft daar een knop voor (M2).
@@ -40,7 +50,7 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
 
 ## Keuzes die ik zelf maakte
 
-- Gewone HTML-pagina, niet het Design-type: één interactieve pagina met schermwisselaar, versleepbare vensters en metingen in de browser. Er staat nog een leeg Design-canvas: https://claude.ai/artifact/Go8hj4mwzpmGXzccTZFZdT.
+- Gewone HTML-pagina, niet het Design-type: één interactieve pagina met schermwisselaar, versleepbare vensters en metingen in de browser.
 - Hoofdstuk 9, standaardkeuzes: V1 (`repeat` = Omdraaien, Opnieuw = gespiegelde `undo`), V2 (Beeld › Taal), V3 (alleen StabApp Studio), V4 (twee rijen; drie rijen ter vergelijking in M2), V5 (Zoom grijs, optioneel). V6 blijft voor de gebruiker.
 - Korte hulptekst in de statusbalk ("Klik kiest · Shift erbij"); de hele tekst in de tooltip. Nodig voor MC1.
 - Zelf gekozen sneltoetsen: F1 (Sneltoetsen…), Ctrl++ en Ctrl+− (zoomen), F2 (Hernoemen in de Bibliotheek), Enter (Openen in Studio).
@@ -55,14 +65,10 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
   - geen gereedschapsknop met ▾ in de optiezone;
   - geen Hand in het gereedschapsvenster (GV2);
   - Gereedschap is een moersleutel.
-  - Bibliotheek, Studio, Kalibreren, Gereedschap en Rij van kopieën zijn gevulde vormen zoals de originelen of de voorbeelden. Dat wijkt af van IR4.
+  - Bibliotheek, Studio, Kalibreren, Gereedschap, Rij van kopieën en Garen zijn gevulde vormen zoals de originelen of de voorbeelden. Dat wijkt af van IR4.
 
 ## Open punten
 
-1. Selectiefilter met vier keuzes vraagt een wijziging in `src/stab/ui/studio/toestand.svelte.ts`.
-2. Nieuwe taalsleutels: korte hulpteksten (`stab.studio.hintKort.*`), "Module van selectie", de namen van de vensters, de teksten van de toast.
-3. Naam van gereedschap T: Afhechtlijn of Bindlijn?
-4. "Genaaid als" in de optiezone (M2) toont 28 → 28; de echte waarde komt uit de kern.
-5. Garen (`rope`) lijkt nog wat op een veer; misschien dichter naar het origineel.
-6. Het lege Design-canvas mag weg als de gebruiker dat wil.
-7. V6: versienummer van de vernieuwing.
+1. Nieuwe taalsleutels toevoegen bij de bouw: korte hulpteksten (`stab.studio.hintKort.*`), "Module van selectie", de namen van de vensters, de teksten van de toasts.
+2. "Genaaid als" in de optiezone komt uit de kern (de mockup toont 28 → 28).
+3. V6: versienummer van de vernieuwing.

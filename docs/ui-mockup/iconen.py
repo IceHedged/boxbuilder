@@ -323,6 +323,49 @@ I["gereedschap"] = _moersleutel()
 I["new-document"] = (p("M13.5 3H4.5V21H19.5V9Z").replace('V9Z"', 'V9L13.5 3Z"')
                      + '<path fill="currentColor" d="M13.5 3V9H19.5Z"/>' + p("M12 11.5V18.5M8.5 15H15.5"))
 
+# --- ronde 5: garen = klos met draad, naar het voorbeeld van de gebruiker (512 px → 2..22)
+def _knip(poly, x0, y0, x1, y1):
+    """Sutherland-Hodgman: veelhoek binnen een rechthoek houden."""
+    def snij(p, q, binnen, punt):
+        out = []
+        for i in range(len(p)):
+            a, b = p[i - 1], p[i]
+            if binnen(b):
+                if not binnen(a): out.append(punt(a, b))
+                out.append(b)
+            elif binnen(a): out.append(punt(a, b))
+        return out
+    def lx(xc): return lambda a, b: (xc, a[1] + (b[1] - a[1]) * (xc - a[0]) / (b[0] - a[0]))
+    def ly(yc): return lambda a, b: (a[0] + (b[0] - a[0]) * (yc - a[1]) / (b[1] - a[1]), yc)
+    p = poly
+    for binnen, punt in ((lambda q: q[0] >= x0, lx(x0)), (lambda q: q[0] <= x1, lx(x1)), (lambda q: q[1] >= y0, ly(y0)), (lambda q: q[1] <= y1, ly(y1))):
+        if not p: break
+        p = snij(p, None, binnen, punt)
+    return p
+def _klos():
+    s = ""
+    boven = [(18, 6), (346, 6), (362, 36), (326, 100), (40, 100), (2, 36)]
+    onder = [(40, 410), (326, 410), (362, 474), (346, 504), (18, 504), (2, 474)]
+    s += p(pad_van([px(*q) for q in boven]), True) + p(pad_van([px(*q) for q in onder]), True)
+    # windingen: zwarte banden tussen schuine witte voegen (helling -0,12, voeg 26 px, periode 70 px)
+    x0, x1, y0, y1, m = 40, 326, 128, 382, -0.12
+    voegen = [165 + 70 * k for k in range(4)]
+    randen = [-10_000] + voegen + [10_000]
+    for i in range(len(randen) - 1):
+        a = randen[i] + (13 if i else 0); b = randen[i + 1] - (13 if i < len(randen) - 2 else 0)
+        if i == 0: a = -400
+        if i == len(randen) - 2: b = 1000
+        band = [(x0 - 50, a + m * (x0 - 50 - 40)), (x1 + 50, a + m * (x1 + 50 - 40)), (x1 + 50, b + m * (x1 + 50 - 40)), (x0 - 50, b + m * (x0 - 50 - 40))]
+        k = _knip(band, x0, y0, x1, y1)
+        if len(k) >= 3: s += p(pad_van([px(*q) for q in k]), True)
+    # de losse draad: een S-boog naar rechts onder
+    d = "M" + " ".join(f"{f(x)} {f(y)}" for x, y in [px(356, 162)])
+    staart = [px(445, 162), px(482, 162), px(486, 230), px(440, 252), px(405, 258), px(404, 320), px(452, 352), px(494, 412)]
+    q = [f"{f(x)} {f(y)}" for x, y in staart]
+    d += f"H{q[0].split()[0]}C{q[1]} {q[2]} {q[3]}C{q[4]} {q[5]} {q[6]}L{q[7]}"
+    return s + f'<path stroke-width="1.6" stroke-linecap="round" d="{d}"/>'
+I["rope"] = _klos()
+
 STIJL = '<style>path,circle,rect{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:round}.v{fill:currentColor;stroke:none}</style>'
 
 # Bewaar elk icoon als los bestand
