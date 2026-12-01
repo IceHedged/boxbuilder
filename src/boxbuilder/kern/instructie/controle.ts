@@ -9,7 +9,7 @@ import type { TemplateResultaat } from "../templates";
 import { projecteer, vlakkenVan } from "../zicht";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
-import { doos, lichaam, overlapVolume } from "./geometrie";
+import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import type { Staat } from "./werkstuk";
 
@@ -82,7 +82,9 @@ function diepteIn(p: Vec3, l: { n: Vec3; c: number }[]): number {
  * dikte × dikte is: een kruis met inkepingen (D6, O1: kruisschotten). Ze grijpen in elkaar; dat is geen overlap.
  */
 function kruisMetInkeping(a: Blok3D, b: Blok3D): boolean {
-  if (a.vorm || b.vorm || a.prisma || b.prisma) return false;
+  // KH2b: een blok dat een kwartslag gedraaid is (een gekantelde kast) is nog steeds een rechte doos
+  const recht = (x: Blok3D) => !x.vorm || [0, 1, 2, 4, 5, 6, 8, 9, 10].every((i) => [0, 1, -1].some((w) => Math.abs(x.vorm!.matrix[i]! - w) < 1e-9));
+  if (!recht(a) || !recht(b) || a.prisma || b.prisma) return false;
   const ma = [0, 1, 2].map((i) => a.max[i]! - a.min[i]!);
   const mb = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
   const da = ma.indexOf(Math.min(...ma));
@@ -383,6 +385,8 @@ export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleute
     for (const b of s.beelden) {
       const z = ctx.tekst(b.zin);
       for (const x of interneNamen(z, ctx.sleutels)) uit.push(`${fmt(b)}: interne naam "${x}"`);
+      // W10 (STOP 2): een plaatshouder die niet is ingevuld ("{rol}")
+      for (const x of z.match(/\{\w+\}/g) ?? []) uit.push(`${fmt(b)}: plaatshouder ${x} niet ingevuld`);
       const klein = z.toLowerCase();
       // een naam in `noemt` mag een sleutel zijn ("lid.bak" → "de bak")
       const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(ctx.tekst({ sleutel: n }).toLowerCase()));
@@ -548,4 +552,39 @@ export function beeldcontrole(m: Beeldmodel, ctx: ControleContext, volgorde: (b:
     BC14: doe("BC14", () => bc14(m, ctx.recepten)),
     BC15: doe("BC15", () => bc15(m, ctx.r)),
   };
+}
+
+/**
+ * BR7c (besluit gebruiker, STOP 2): flapjes eerst. In het laatste beeld van een bekleedstap ligt geen paneel van
+ * hetzelfde vel dat op een flapje (of een overlap) komt, ónder dat flapje: wat een flapje bedekt, is later gevouwen en
+ * ligt erover (de papieren zijn getekend in de volgorde van de rondes, BR7b). Geeft elk flapje dat erop ligt.
+ */
+export function bc16(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  const normaal = (q: Vec3[]): Vec3 => {
+    const [a, b, c] = q as [Vec3, Vec3, Vec3];
+    const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n: Vec3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const l = Math.hypot(...n) || 1;
+    return [n[0] / l, n[1] / l, n[2] / l];
+  };
+  for (const s of m.stappen) {
+    const b = s.beelden.filter((x) => !x.vanAchter).at(-1);
+    if (!b) continue;
+    b.papier.forEach((f, i) => {
+      if ((f.rol !== "flap" && f.rol !== "overlap") || f.punten.length < 3) return;
+      const vel = f.id.split(":")[0];
+      const n = normaal(f.punten);
+      for (const p of b.papier.slice(0, i)) {
+        if (p.id.split(":")[0] !== vel || p.punten.length < 3 || p.rol === "flap" || p.rol === "overlap") continue;
+        const np = normaal(p.punten);
+        if (Math.abs(np[0] * n[0] + np[1] * n[1] + np[2] * n[2]) < 0.99) continue;
+        const d = [0, 1, 2].reduce((t, k) => t + (p.punten[0]![k]! - f.punten[0]![k]!) * n[k]!, 0);
+        if (Math.abs(d) > 1 || doorsnedeOppervlak(p.punten, f.punten, n) < 2) continue;
+        uit.push(`stap ${s.nummer} (${s.id}), beeld ${b.id}: ${f.id} (${f.rol}) ligt op ${p.id} (${p.rol})`);
+      }
+    });
+  }
+  return uit;
 }

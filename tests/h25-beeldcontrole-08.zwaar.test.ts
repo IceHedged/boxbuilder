@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { RECEPTEN } from "../src/boxbuilder/kern/instructie/bekleden";
-import { alleBeelden, BC, bc3, bc8, beeldcontrole, type BcCode } from "../src/boxbuilder/kern/instructie/controle";
+import { alleBeelden, BC, bc16, bc3, bc8, beeldcontrole, type BcCode } from "../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
@@ -34,6 +34,8 @@ describe("W3, W4: beeldcontrole op het nieuwe pad", () => {
       f.BC8 = bc8(zonder, (b) => bspStukken(veelhoekenVan(b), b.camera), 0.995, 1000);
       perKaart[naam] = { ...Object.fromEntries(BC.map((c) => [c, f[c].length])), fouten: fouten.length };
       for (const c of [...GROEN, "BC8" as const]) for (const x of f[c]) groen.push(`${naam} ${c} ${x}`);
+      // BR7c (STOP 2): flapjes eerst, naadloos
+      for (const x of bc16(model)) groen.push(`${naam} BC16 ${x}`);
       // W9: geen stap valt terug op het reservebeeld (de uitleg van 0.7.1 in plaats van een recept)
       for (const b of alleBeelden(model)) if (/^h(uitleg|kop)\./.test(b.zin.sleutel)) groen.push(`${naam} reserve ${b.id} ${b.zin.sleutel}`);
     }

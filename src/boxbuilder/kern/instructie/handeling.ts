@@ -47,6 +47,10 @@ export interface BeeldDeel {
   code?: string;
   /** SN4: een strook over een andere strook (0,7), zodat de plaat eronder zichtbaar blijft. */
   dekking?: number;
+  /** KH5a (besluit gebruiker, STOP 2): binnen bekleden: de wand is laag afgesneden (doorsnede); het snijvlak is donker. */
+  doorsnede?: boolean;
+  /** KH5a: het hele blok (vóór de doorsnede), voor een beeld van achter. */
+  vol?: Blok3D;
 }
 
 /** Papier of linnen als dun vel (veelhoek in 3D). */

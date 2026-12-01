@@ -1,7 +1,7 @@
 // Plan 0.8, W1 (H25.10, BC1–BC15): elke controle vindt een gemaakte fout en laat een goed beeld door. Kleine
 // beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { describe, expect, it } from "vitest";
-import { bc1, bc11, bc13, bc14, bc15, bc2, bc3, bc4, bc5, bc6, bc7, bc8, bc9, interneNamen } from "../src/boxbuilder/kern/instructie/controle";
+import { bc1, bc11, bc12, bc13, bc14, bc15, bc2, bc3, bc4, bc5, bc6, bc7, bc8, bc9, interneNamen } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { deltaE, kiesKleuren, KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -155,5 +155,12 @@ describe("BC3b: een kruis met inkepingen is geen overlap; een hoek wel", () => {
     const model = (a: ReturnType<typeof blok>, b: ReturnType<typeof blok>) => ({ kaart: "k", template: "t", actiekleur: "#e85d04", lijmkleur: "#2d6a4f", patroon: [], stappen: [{ nummer: 1, id: "s", kop: { sleutel: "k" }, nodig: { karton: [], papier: [], hulp: [] }, beelden: [{ ...nieuwBeeld(1, 0, { soort: "plaatsen", camera: "boven-voor-rechts", groep: "g", zin: { sleutel: "z" } }), delen: [a, b].map((x) => ({ blok: x, rol: "rest" as const })) }] }] });
     expect(bc3(model(blok("KS1", [-50, 0, -1], [50, 30, 1]), blok("KS2", [-1, 0, -40], [1, 30, 40])))).toEqual([]);
     expect(bc3(model(blok("S1", [-77, 0, -10], [-75, 22, 10]), blok("P1", [-77, 20, -10], [73, 22, 10])))).toHaveLength(1);
+  });
+});
+
+describe("BC12 (W10, STOP 2): geen plaatshouder in de zin", () => {
+  it("een zin met {rol} is een fout", () => {
+    const f = bc12(model(beeld({ zin: { sleutel: "x" } })), { tekst: () => "Leg vel P1 tegen {rol}.", r: { karton: [] } as never });
+    expect(f.join("\n")).toMatch(/plaatshouder \{rol\}/);
   });
 });

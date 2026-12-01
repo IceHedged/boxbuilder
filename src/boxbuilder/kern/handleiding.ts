@@ -6,7 +6,7 @@
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
-import { alleBlokken, eigenBlokken, omdraaien, onderdelenVan, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
+import { alleBlokken, eigenBlokken, kantelen, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import type { Blok3D, Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { standVan } from "./stand";
@@ -28,6 +28,8 @@ export interface Aanzicht {
   stand: Record<string, number>;
   /** AZ3: 180° om de lengteas (deksel, klep, dekselbak binnen). */
   omgedraaid: boolean;
+  /** KH2b (besluit gebruiker, STOP 2): een kast ligt op zijn rug; de open zijkant (deze richting) is boven. */
+  kantel?: Vec3;
 }
 
 export interface HStap {
@@ -444,7 +446,7 @@ function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
  * De blokken van een stap zoals de tekening ze toont (OD2: een onderdeel los in zijn eigen assenstelsel; OD3: een
  * samenvoeging in het geheel, het nieuwe onderdeel verschoven). Zonder kijkdraaiing.
  */
-export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand"> }, ctx = context(r)): Blok3D[] {
+export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand"> & { kantel?: Vec3 } }, ctx = context(r)): Blok3D[] {
   const zicht = new Set(stap.zichtbaar);
   if (stap.onderdeel) {
     const x = ctx.onderdelen.find((d) => d.id === stap.onderdeel)!;
@@ -455,6 +457,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
     if (x.soort === "schotten" && stap.fase === 3) return platteSchotten(b);
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);
+    else if (stap.aanzicht?.kantel) b = kantelen(b, stap.aanzicht.kantel);
     return opTafel(b);
   }
   return ctx.blokken.filter((z) => zicht.has(z.id));
@@ -490,7 +493,10 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   const stand: Record<string, number> = {};
   if (x && binnen) for (const id of eigenDraaiing(r, x)) stand[id] = 1;
   const omgedraaid = !!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
-  return { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid };
+  // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
+  // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
+  const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;
+  return { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid, ...(kantel ? { kantel } : {}) };
 }
 
 // ------------------------------------------------------------------ HL9 en BV6

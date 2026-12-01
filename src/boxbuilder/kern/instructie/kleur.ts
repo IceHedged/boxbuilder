@@ -10,6 +10,8 @@ export const KLEUR = {
   lijmReserve: "#7048e8",
   lijn: "#333333",
   geestLijn: "#8a8a8a",
+  /** KH5a: het snijvlak van een doorsnede. */
+  snede: "#5f5b54",
   tafel: "#f4f2ee",
   maat: "#000000",
   fout: "#c92a2a",

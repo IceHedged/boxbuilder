@@ -6,7 +6,7 @@ import { eigenBlokken } from "../onderdelen";
 import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, isStrook, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, isStrook, naamOpTekening, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 
 const opp = (b: Blok3D) => {
   const h = hoekenVan(b);
@@ -63,9 +63,13 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
   let gelijmd = false;
   groepen.forEach((groep, i) => {
     const namen = groep.map((b) => b.id);
+    // TS3 (W10, STOP 2): de zin noemt de delen zoals de tekening: het id als dat met de code begint (B1), anders de code
+    // (bakkentoren: WA2 heet WK op de tekening)
+    const toon = (ids: string[]) => [...new Set(ids.map((id) => naamOpTekening(c.alle, id)))];
+    const genoemd = toon(namen);
     if (i === 0) {
       // een staande plaat (een kraag of een helft zonder bodem) staat rechtop op de tafel
-      const b = uit.voeg({ soort: "plaatsen", zin: zin(liggend(groep) ? "beeld.bodemOpTafel" : "beeld.wandOpTafel", { actie: opsomming(namen) }), noemt: namen, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
+      const b = uit.voeg({ soort: "plaatsen", zin: zin(liggend(groep) ? "beeld.bodemOpTafel" : "beeld.wandOpTafel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
       // BT6a: de pijl eindigt op het doel (de bodem ligt al op zijn plaats)
       const top = voorPunt(groep, [0, 1, 0]);
       b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
@@ -79,7 +83,7 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       const hg = omhulling(geplaatst.length ? geplaatst : groep);
       const hl = omhulling(groep);
       const los = verplaats(groep, [hg.max[0] + 20 - hl.min[0], hg.min[1] - hl.min[1], hg.min[2] - hl.min[2]]);
-      uit.voeg({ soort: "plaatsen", zin: zin("beeld.losDeel", { actie: opsomming(namen) }), noemt: namen, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(los, () => "actie")] });
+      uit.voeg({ soort: "plaatsen", zin: zin("beeld.losDeel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(los, () => "actie")] });
       geplaatst.push(...los);
       return;
     }
@@ -94,8 +98,8 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(namen), gastheer: opsomming(gastheer) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin("beeld.wandTegen", { actie: opsomming(namen), gastheer: opsomming(gastheer) }) : zin("beeld.wandOp", { actie: opsomming(namen), gastheer: opsomming(gastheer) }),
-      noemt: namen,
+      zin: liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin("beeld.wandTegen", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : zin("beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
     });

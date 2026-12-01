@@ -14,6 +14,8 @@ import { dot, maal, midden, min, plus } from "./geometrie";
 import type { Staat } from "./werkstuk";
 
 export interface ReceptContext {
+  /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */
+  gekanteld?: boolean;
   o: Ontwerp;
   r: TemplateResultaat;
   stap: HStap;
@@ -98,3 +100,15 @@ export function zijvlakMet(b: Blok3D, n: Vec3): number | undefined {
 }
 
 export { isStrook, maal };
+
+/**
+ * TS3 (W10, STOP 2): de naam van een deel in een zin zoals de tekening hem toont: het id als dat met de code begint
+ * (B1, K2), anders de code (bakkentoren: het blok WA2 heet WK op de tekening).
+ */
+export function naamOpTekening(blokken: readonly { id: string; code: string }[], id: string): string {
+  const z = blokken.find((q) => q.id === id);
+  if (!z || !z.code || id.startsWith(z.code)) return id;
+  // een exemplaar met een volgnummer: L1B2 (code B) → B2
+  const nr = new RegExp(`${z.code.replace(/[^\w]/g, "")}(\\d+)$`).exec(id);
+  return nr ? `${z.code}${nr[1]}` : z.code;
+}

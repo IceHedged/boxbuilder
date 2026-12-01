@@ -4,7 +4,7 @@
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
 import { matPunt, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, BeeldMaat, Beeldmodel } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
 import { letterVan } from "./handeling";
 import { inCamera, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -110,12 +110,30 @@ export function kiesCamera(beelden: Beeld[]): Kijk {
   return score[0]! >= best - 0.02 ? CAMERAS[0]! : CAMERAS[score.indexOf(best)]!;
 }
 
-/** KH5: maak elk deel dat het doel voor meer dan 15 % bedekt een geest (het actiedeel en het doelvlak nooit). */
-export function maakGeesten(b: Beeld, raster = 90): void {
+/** KH5a: een staande kartonwand (hoger dan breed of diep in één richting) die afgesneden kan worden. */
+function kanSnijden(blok: BeeldDeel["blok"]): boolean {
+  if (blok.materiaal !== "karton" || blok.vorm || blok.prisma) return false;
+  const h = blok.max[1] - blok.min[1];
+  const dun = Math.min(blok.max[0] - blok.min[0], blok.max[2] - blok.min[2]);
+  return h > 8 && dun < h;
+}
+
+/** KH5a: de wand tot 1/10 van zijn hoogte (ten minste 3 mm). */
+export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
+  const h = blok.max[1] - blok.min[1];
+  return { ...blok, max: [blok.max[0], blok.min[1] + Math.max(3, h / 10), blok.max[2]] };
+}
+
+/**
+ * KH5: maak elk deel dat het doel voor meer dan 15 % bedekt een geest (het actiedeel en het doelvlak nooit).
+ * KH5a (besluit gebruiker, STOP 2): bij binnen bekleden (`doorsnede`) wordt een staande wand niet doorzichtig maar laag
+ * afgesneden.
+ */
+export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
   if (!heeftActie(b)) return;
   const doel = doelVan(b);
   const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
-  for (let ronde = 0; ronde < 4; ronde++) {
+  for (let ronde = 0; ronde < 6; ronde++) {
     const vh = veelhoekenVan(b);
     const kader = omhullingOpPapier(vh.map((v) => inCamera(v, b.camera)));
     const alles = maakRaster(vh, b.camera, { raster, kader, mee: (v) => !v.geest || doel(v) });
@@ -137,7 +155,11 @@ export function maakGeesten(b: Beeld, raster = 90): void {
       if (n / totaal <= 0.15) continue;
       const d = b.delen.find((x) => x.blok.id === deel);
       if (d && !doelBlokken.has(deel) && !d.geest) {
-        d.geest = true;
+        if (doorsnede && !d.doorsnede && kanSnijden(d.blok)) {
+          d.vol = d.blok;
+          d.blok = snijAf(d.blok);
+          d.doorsnede = true;
+        } else d.geest = true; // KH5a: dekt het afgesneden stuk nog, dan is het ook doorzichtig
         nieuw = true;
       }
       const p = b.papier.find((x) => x.id === deel);
@@ -149,6 +171,14 @@ export function maakGeesten(b: Beeld, raster = 90): void {
     if (!nieuw) return;
   }
 }
+
+/** LY2 (W10, STOP 2): niets nodig (Klaar): de kolom "Nodig" staat niet op de pagina. */
+export function nodigLeeg(n: Nodig): boolean {
+  return !n.karton.length && !n.papier.length && !n.hulp.length && !n.drogen && !n.notities?.length && !n.vakdiagram;
+}
+
+/** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
+export const LOEP_STRAAL = 15;
 
 /** BT10: de tafel steekt zoveel mm buiten het werkstuk uit. */
 export const TAFEL_RAND = 6;
@@ -195,7 +225,11 @@ export function pasCameraToe(m: Beeldmodel): void {
     const nieuw: Beeld[] = [];
     for (const b of s.beelden) {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
-      maakGeesten(b);
+      // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
+      const binnen = /:[^:]*binnen/.test(s.id);
+      maakGeesten(b, 90, binnen);
+      // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
+      if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       if (heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
@@ -205,8 +239,8 @@ export function pasCameraToe(m: Beeldmodel): void {
         const nu = zichtDeel(veelhoekenVan(b), doelVan(b), b.camera);
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
-          const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map((d) => ({ ...d, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
-          maakGeesten(achter);
+          const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+          maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
           const z = zichtDeel(veelhoekenVan(achter), doelVan(achter), k);
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
@@ -231,7 +265,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       const hier = s.beelden.slice(begin, begin + aantal);
       begin += aantal;
       const maten = hier.map(maatOpPapier);
-      const r = kiesRaster(maten, p === 0);
+      const r = kiesRaster(maten, p === 0 && !nodigLeeg(s.nodig));
       const g = tekenGebied({ x: 0, y: 0, b: r.b, h: r.h });
       hier.forEach((b, i) => pas.set(b, Math.min(g.b / Math.max(maten[i]!.w, 1e-6), g.h / Math.max(maten[i]!.h, 1e-6))));
     });
@@ -263,7 +297,8 @@ function kettingVan(maten: BeeldMaat[], hoofd: BeeldMaat): BeeldMaat[] {
 /** SH3: de loep: 2:1, 3:1 of 4:1 (de kleinste die 8 mm haalt), op het actiedeel of de hoofdmaat. */
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
-  const hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0);
+  // W10 (STOP 2): zonder hoofdmaat telt de kleinste maat (de hoekstrook van de bakkentoren: 8,1 en 8,1)
+  const hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0) ?? [...b.maten].filter((x) => x.waarde > 0 && !x.tegen).sort((p, q) => p.waarde - q.waarde)[0];
   const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
   let klein: number | undefined;
   let midden: Vec3 | undefined;
@@ -292,10 +327,10 @@ export function zetLoep(b: Beeld): void {
     midden = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
   }
   if (klein === undefined || !midden) return;
-  // de ketting past in de loep (40 van de 45 mm); daarbinnen de kleinste vergroting die 8 mm haalt
-  const past = ([2, 3, 4] as const).filter((v) => ketting * s * v <= 40);
+  // de ketting past in de loep (2 × straal − 4 mm); daarbinnen de kleinste vergroting die 8 mm haalt
+  const past = ([2, 3, 4] as const).filter((v) => ketting * s * v <= 2 * LOEP_STRAAL - 4);
   const keuze = past.length ? past : ([2] as const);
   const vergroting = keuze.find((v) => klein! * s * v >= 8) ?? keuze[keuze.length - 1]!;
-  // de loep is 45 mm op papier; in de wereld: 22,5 / (vergroting × schaal)
-  b.loep = { midden, straal: 22.5 / (vergroting * s), vergroting };
+  // SH3c: de loep is 30 mm op papier; in de wereld: straal / (vergroting × schaal)
+  b.loep = { midden, straal: LOEP_STRAAL / (vergroting * s), vergroting };
 }

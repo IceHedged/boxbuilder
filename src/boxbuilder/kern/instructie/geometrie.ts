@@ -283,3 +283,39 @@ export function papierBuitenKarton(papier: { punten: Vec3[]; lijmkant?: Vec3 }[]
 function middenPunten(p: Vec3[]): Vec3 {
   return [0, 1, 2].map((i) => p.reduce((s, q) => s + q[i]!, 0) / p.length) as Vec3;
 }
+
+/** BR7c: oppervlakte van de doorsnede van twee convexe veelhoeken in hetzelfde vlak (mm²). */
+export function doorsnedeOppervlak(a: Vec3[], b: Vec3[], n: Vec3): number {
+  const hulp: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const e1 = eenheid([hulp[1] * n[2] - hulp[2] * n[1], hulp[2] * n[0] - hulp[0] * n[2], hulp[0] * n[1] - hulp[1] * n[0]]);
+  const e2: Vec3 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+  const twee = (q: Vec3[]) => q.map((p) => [dot(p, e1), dot(p, e2)] as [number, number]);
+  const opp2 = (q: [number, number][]) => q.reduce((s0, p, i) => { const r = q[(i + 1) % q.length]!; return s0 + p[0] * r[1] - r[0] * p[1]; }, 0) / 2;
+  let A = twee(a);
+  let B = twee(b);
+  if (opp2(A) < 0) A = A.reverse();
+  if (opp2(B) < 0) B = B.reverse();
+  let uit = A;
+  for (let i = 0; i < B.length && uit.length; i++) {
+    const p = B[i]!;
+    const q = B[(i + 1) % B.length]!;
+    const binnen = (r: [number, number]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) >= -1e-9;
+    const snij = (r: [number, number], t: [number, number]): [number, number] => {
+      const a1 = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      const a2 = (q[0] - p[0]) * (t[1] - p[1]) - (q[1] - p[1]) * (t[0] - p[0]);
+      const f = a1 / (a1 - a2);
+      return [r[0] + f * (t[0] - r[0]), r[1] + f * (t[1] - r[1])];
+    };
+    const in_ = uit;
+    uit = [];
+    for (let j = 0; j < in_.length; j++) {
+      const r = in_[j]!;
+      const t = in_[(j + 1) % in_.length]!;
+      if (binnen(t)) {
+        if (!binnen(r)) uit.push(snij(r, t));
+        uit.push(t);
+      } else if (binnen(r)) uit.push(snij(r, t));
+    }
+  }
+  return uit.length >= 3 ? Math.abs(opp2(uit)) : 0;
+}

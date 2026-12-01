@@ -7,7 +7,7 @@ import { standVan } from "../stand";
 import { stapBlokken, context, werkstukBlokken } from "../handleiding";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, g, isStrook, richtlijnen, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 import { lidVan } from "./samenvoegen";
 
@@ -177,7 +177,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const la = ([0, 1, 2] as const).reduce((x, i) => (lipje.max[i]! - lipje.min[i]! > lipje.max[x]! - lipje.min[x]! ? i : x), 0 as 0 | 1 | 2);
   const ll = lipje.max[la]! - lipje.min[la]!;
   const contact = contactVlakken(lip, rest, "alle", 1.5);
-  const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: s.penAan }), noemt: ["lipje", s.penAan], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   dd.beweging = { actie: lip.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lip) };
   const vd = voorPunt(begin2, maal(baan2.weg, -1));

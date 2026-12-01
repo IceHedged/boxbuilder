@@ -2,7 +2,7 @@
 // losjes voorgevouwen boven de opening, de panelen die nog niet zijn aangedrukt staan losjes in de bak (BR6); elk vel
 // zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
 import { describe, expect, it } from "vitest";
-import { bc11, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc11, bc16, bc3 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
@@ -70,5 +70,54 @@ describe("H16.3, W9: de kraagdoos met de laag-ids van een oud bestand (buitenkan
       expect(s.beelden.length, s.id).toBeGreaterThan(1);
       for (const b of s.beelden) expect(b.zin.sleutel, s.id).not.toMatch(/^h(uitleg|kop)\./);
     }
+  });
+});
+
+describe("KH5a, SH3c (besluiten STOP 2): doorsnede bij binnen bekleden, kleine loep", () => {
+  const o2 = model("o2");
+  it("o2 'Bak binnen bekleden': een wand die de bodem bedekt is laag afgesneden, niet doorzichtig", () => {
+    const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    const snede = s.beelden.filter((b) => !b.vanAchter).flatMap((b) => b.delen.filter((d) => d.doorsnede));
+    expect(snede.length).toBeGreaterThan(0);
+    for (const d of snede) {
+      expect(d.blok.max[1] - d.blok.min[1]).toBeLessThanOrEqual(Math.max(3, (d.vol!.max[1] - d.vol!.min[1]) / 10) + 1e-6);
+      expect(d.vol!.max[1]).toBeGreaterThan(d.blok.max[1]);
+    }
+  });
+  it("de loep is 30 mm op papier", () => {
+    for (const s of o2.stappen) for (const b of s.beelden) if (b.loep) expect(b.loep.straal * b.loep.vergroting * b.schaal!).toBeCloseTo(15, 6);
+  });
+});
+
+describe("BR7c (besluit gebruiker, STOP 2): flapjes eerst, naadloos", () => {
+  it("o5 romp binnen en de strook van de veelhoekbak: geen paneel onder een flapje of overlap", () => {
+    expect(bc16(model("o5"))).toEqual([]);
+    expect(bc16(model("veelhoek"))).toEqual([]);
+  });
+  it("veelhoekbak: de strook begint bij de overlap; de overlap gaat om de hoek vóór de wanden", () => {
+    const s = model("veelhoek").stappen.find((x) => x.id === "bak.buiten:bak.buiten")!;
+    const sleutels = s.beelden.map((b) => b.zin.sleutel);
+    expect(sleutels.indexOf("beeld.overlap")).toBe(sleutels.indexOf("beeld.strookBegin") + 1);
+  });
+});
+
+describe("KH2b (besluit gebruiker, STOP 2): een kast is een bak op zijn zij", () => {
+  const o5 = model("o5");
+  it("romp buiten en binnen: eerst op de achterkant, dan bekleden, dan rechtop; de bodem van het binnenvel ligt op R", () => {
+    for (const id of ["romp.buiten:romp.buiten", "romp.binnen:romp.binnen"]) {
+      const s = o5.stappen.find((x) => x.id === id)!;
+      expect(s.beelden[0]!.zin.sleutel, id).toBe("beeld.kantel");
+    }
+    const binnen = o5.stappen.find((x) => x.id === "romp.binnen:romp.binnen")!;
+    expect(binnen.beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
+    const glad = binnen.beelden.find((b) => b.zin.sleutel === "beeld.binnenBodem")!;
+    const bodem = glad.papier.find((p) => p.rol === "bodem")!;
+    const ys = bodem.punten.map((p) => p[1]);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(0.5);
+  });
+  it("legplanken in de romp: op de achterkant, erin, rechtop", () => {
+    const s = o5.stappen.find((x) => x.id === "samen.legplankenPlaatsen")!;
+    expect(s.beelden[0]!.zin.sleutel).toBe("beeld.kantel");
+    expect(s.beelden.at(-1)!.zin.sleutel).toBe("beeld.rechtop");
   });
 });

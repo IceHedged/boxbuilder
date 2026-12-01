@@ -23,7 +23,7 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(`<path d="M${BLAD.marge} ${BLAD.kop} L${PAGINA.b - BLAD.marge} ${BLAD.kop}" stroke="#222" stroke-width="0.3"/>`);
   const kader = (x: number, y: number, b: number, h: number) => ({ x, y, b, h });
   const teken = (b: Beeld, k: ReturnType<typeof kader>) => beeldSvg(b, { ...tekenInstelling(model, tk, k), letter: false });
-  const onder = (k: ReturnType<typeof kader>, t: string) => breek(t, k.b, 3).slice(0, 2).map((r, i) => tekst(k.x, k.y + k.h + 4 + i * 3.9, r, 3));
+  const onder = (k: ReturnType<typeof kader>, t: string) => breek(t, k.b, 3).slice(0, 3).map((r, i) => tekst(k.x, k.y + k.h + 4 + i * 3.9, r, 3));
   const sier = papier.find((p) => !p.linnen)?.kleur ?? "#7fb3d5";
   const linnen = papier.find((p) => p.linnen)?.kleur ?? "#9c8f7a";
   // 1. kanalen: karton, papier, linnen (kleur = materiaal)
@@ -47,7 +47,7 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const voor = doos("V", [0, 2, 38], [60, 32, 40], "B");
   uit.push(teken(voorbeeld({ delen: [deel(bodem), deel(wand), deel(voor, "rest", { geest: true })], doel: [{ blok: "A", index: 2 }] }), k6), ...onder(k6, tk.t("legenda.geest")));
   // richtlijnen, maat, loep, kubus
-  const k7 = kader(BLAD.marge, 147, 56, 38);
+  const k7 = kader(BLAD.marge, 150, 56, 35);
   const zweef = doos("W", [0, 20, 0], [60, 50, 2], "B");
   uit.push(
     teken(
@@ -64,13 +64,13 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     ),
     ...onder(k7, tk.t("legenda.richtlijn")),
   );
-  const k8 = kader(BLAD.marge + 60, 147, 56, 38);
+  const k8 = kader(BLAD.marge + 60, 150, 56, 35);
   // SH3: een klein voorbeeld, zodat de loep ernaast past
   const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
   const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
   uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
-  const k9 = kader(BLAD.marge + 120, 147, 27, 38);
-  const k9b = kader(BLAD.marge + 149, 147, 27, 38);
+  const k9 = kader(BLAD.marge + 120, 150, 27, 35);
+  const k9b = kader(BLAD.marge + 149, 150, 27, 35);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));
   // pijlen en symbolen (rechts)
   const X = 190;

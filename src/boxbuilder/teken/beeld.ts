@@ -5,9 +5,9 @@ import type { Beeld, BeeldMaat, BeeldPijl, Materiaal } from "../kern/instructie/
 import { KLEUR, tint } from "../kern/instructie/kleur";
 import { veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
-import { KIJK_MAT, projecteer } from "../kern/zicht";
+import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
-import { puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
+import { LOEP_STRAAL, puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
 import { punt, symboolSvg, zigzag } from "./symbolen";
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
@@ -136,10 +136,12 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
   const mat = (m: Materiaal | undefined) => (m && m.soort !== "karton" ? m : undefined);
   for (const d of b.delen) {
     const per = new Map((d.bekleed ?? []).map((x) => [x.index, mat(x.materiaal)]));
+    // KH5a: het snijvlak (de bovenkant van een afgesneden wand) is donker
+    const snede = d.doorsnede ? new Set(vlakkenVan(d.blok).filter((v) => v.normaal[1] > 0.99).map((v) => v.index)) : new Set<number>();
     for (const v of vh.filter((x) => x.deel === d.blok.id && !x.tweezijdig)) {
       const index = Number(v.id.split("#")[1]);
-      const m = per.get(index);
-      uit.set(v.id, { kleur: m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
+      const m = snede.has(index) ? undefined : per.get(index);
+      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
     }
   }
   // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
@@ -415,16 +417,18 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
   // B (boven van het werkstuk): de bovenkant, of na omdraaien de onderkant
   const bNaam = b.omgedraaid ? "onder" : "boven";
   const uit: string[] = [];
+  const achter: string[] = [];
   for (const s of zijden) {
     const n = matRichting(m, s.n);
     const zicht = n[0] + n[1] + n[2] > 1e-6;
     const q = s.punten.map(P);
     const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
     if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
-    else if (label) uit.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
-    if (label) uit.push(tekstMidden(q, label, TEKST_MIN, zicht ? "#222" : "#888", true));
+    // W10 (STOP 2): een verborgen zijde (V van achter gezien) staat gestippeld bovenop, anders dekken de zichtbare vlakken hem
+    else if (label) achter.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
+    if (label) (zicht ? uit : achter).push(tekstMidden(q, label, TEKST_MIN, zicht ? "#222" : "#888", true));
   }
-  return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}</g>`;
+  return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}${achter.join("")}</g>`;
 }
 
 let teller = 0;
@@ -504,16 +508,15 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
   const symbolen = [...b.symbolen];
   if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
-  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 7.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
+  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
   // BT11: oriëntatiekubus linksonder
   uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 11));
   return uit.join("\n");
 }
 
-/** SH3: een rond kader van 45 mm met het detail vergroot (2:1 … 4:1) en een lijn naar zijn plaats. */
-/** SH3: de loep is 45 mm op papier; in een klein kader (legenda) kleiner, zodat hij erin past. */
+/** SH3, SH3c: de loep is 30 mm op papier (LOEP_STRAAL); in een klein kader (legenda) kleiner, zodat hij erin past. */
 function loepStraal(k: Kader): number {
-  return Math.min(22.5, (k.h - 12) / 2);
+  return Math.min(LOEP_STRAAL, (k.h - 12) / 2);
 }
 
 function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {

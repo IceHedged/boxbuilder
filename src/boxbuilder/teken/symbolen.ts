@@ -66,7 +66,7 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const r = s * 0.36;
       const cx = X(0.5);
       const cy = Y(0.5);
-      return `<g data-symbool="omdraaien"><path d="M${n3(cx - r)} ${n3(cy)} A${n3(r)} ${n3(r)} 0 1 1 ${n3(cx + r * 0.2)} ${n3(cy + r * 0.98)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx - r, cy + 0.01], [0, 1], s * 0.16, zw)}<text x="${n3(cx)}" y="${n3(cy + s * 0.1)}" font-family="sans-serif" font-size="${n3(Math.max(2.8, s * 0.28))}" text-anchor="middle" fill="${zw}">180°</text></g>`;
+      return `<g data-symbool="omdraaien"><path d="M${n3(cx - r)} ${n3(cy)} A${n3(r)} ${n3(r)} 0 1 1 ${n3(cx + r * 0.2)} ${n3(cy + r * 0.98)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx - r, cy + 0.01], [0, 1], s * 0.16, zw)}</g>`; // W10: zonder "180°" (te klein voor 2,8 mm; de draaipijl in het beeld noemt het)
     }
     case "drogen": {
       const r = s * 0.24;

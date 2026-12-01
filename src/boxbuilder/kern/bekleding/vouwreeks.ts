@@ -359,6 +359,14 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
   const c2 = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
   let best: { score: number; m: Mat } | null = null;
   const kandidaten = groepen.length ? groepen : [{ n: [0, -1, 0] as Vec3, punten: skelet.flatMap((b) => vlakkenVan(b).flatMap((v) => v.punten)) }];
+  // KH2b: is er een bodem: één zijvlak van het karton naar boven, ten minste half zo groot als het paneel? (een groep
+  // telt niet: de bovenranden van een kraag liggen samen ook in één vlak)
+  const vlakOpp = (q: Vec3[]) => {
+    let c: Vec3 = [0, 0, 0];
+    for (let i = 0; i < q.length; i++) c = [0, 1, 2].map((k) => c[k]! + kruis(q[i]!, q[(i + 1) % q.length]!)[k]!) as Vec3;
+    return Math.hypot(...c) / 2;
+  };
+  const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
     // assen in het vlak van de groep
     const n = g.n;
@@ -387,7 +395,10 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[] }[], skel
           const mm: Mat = [m[0], m[1], m[2], plaats[0] - t[0], m[4], m[5], m[6], plaats[1] - t[1], m[8], m[9], m[10], plaats[2] - t[2]];
           // de lijmkant (lokaal ±y) wijst naar het karton: kies de spiegeling waarbij y van het karton af wijst
           // H25.6 (AR3): bij gelijke groepen de groep aan de kant van de voorkeur (de kant naar de kijker)
-          const s = score + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          // KH2b (STOP 2): binnen ligt het grootste paneel (de bodem van het kruis) op de zijde die naar boven wijst: de
+          // bodem van een bak, de achterwand van een gekantelde kast (anders wint een even grote zijwand)
+          const boven = heeftBodem && dot(n, [0, 1, 0]) < 0.9 ? 50 : 0;
+          const s = score + boven + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
       }

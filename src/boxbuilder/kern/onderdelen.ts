@@ -533,6 +533,58 @@ export function omdraaien(blokken: Blok3D[]): Blok3D[] {
 }
 
 /**
+ * KH2b (besluit gebruiker, STOP 2): de open zijkant van een kast (een romp met een open voorkant): de richting van een
+ * zijde van de omhulling waar geen kartonplaat ligt, terwijl de bovenkant dicht is. Een bak (open boven) of een
+ * onderdeel zonder open zijkant: undefined.
+ */
+export function openZijkant(blokken: Blok3D[]): Vec3 | undefined {
+  const karton = blokken.filter((b) => b.materiaal === "karton");
+  if (karton.length < 3) return undefined;
+  const h = omhulling(karton);
+  const dicht = (as: 0 | 1 | 2, plus: boolean): boolean => {
+    const [a1, a2] = ([0, 1, 2] as const).filter((i) => i !== as) as [0 | 1 | 2, 0 | 1 | 2];
+    const vlak = (h.max[a1] - h.min[a1]) * (h.max[a2] - h.min[a2]);
+    const rand = plus ? h.max[as] : h.min[as];
+    const bedekt = karton
+      .filter((b) => b.max[as] - b.min[as] <= Math.min(b.max[a1] - b.min[a1], b.max[a2] - b.min[a2]) + 1e-6 && Math.abs((plus ? b.max[as] : b.min[as]) - rand) < 3)
+      .reduce((t, b) => t + (b.max[a1] - b.min[a1]) * (b.max[a2] - b.min[a2]), 0);
+    return bedekt > 0.5 * vlak;
+  };
+  if (!dicht(1, true)) return undefined;
+  for (const [as, plus] of [[2, true], [2, false], [0, true], [0, false]] as const) {
+    if (!dicht(as, plus)) {
+      const d: Vec3 = [0, 0, 0];
+      d[as] = plus ? 1 : -1;
+      return d;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * KH2b: de matrix die `rond` (de kast) op zijn rug legt, om het midden van de kast, en het geheel `alle` daarna op de
+ * tafel zet. Voor een samenvoeging: het hele werkstuk draait mee.
+ */
+export function kantelMat(rond: Blok3D[], alle: Blok3D[], open: Vec3): Mat {
+  const o = omhulling(rond);
+  const as: Vec3 = [-open[2], 0, open[0]];
+  const l = Math.hypot(...as) || 1;
+  const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [as[0] / l, as[1] / l, as[2] / l], Math.PI / 2);
+  const ymin = Math.min(...alle.map((b) => transformeer(b, m).min[1]));
+  return matMaal(schuifMat([0, -ymin, 0]), m);
+}
+
+/** KH2b: kantel de blokken zodat de open zijkant `open` boven is (de achterwand op de tafel); `terug`: weer rechtop. */
+export function kantelen(blokken: Blok3D[], open: Vec3, terug = false): Blok3D[] {
+  if (blokken.length === 0) return blokken;
+  const o = omhulling(blokken);
+  const as: Vec3 = [open[1] * 0 - open[2] * 1, open[2] * 0 - open[0] * 0, open[0] * 1 - open[1] * 0];
+  const l = Math.hypot(...as) || 1;
+  const m = draaiMat([(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2, (o.min[2] + o.max[2]) / 2], [as[0] / l, as[1] / l, as[2] / l], terug ? -Math.PI / 2 : Math.PI / 2);
+  return opTafel(blokken.map((b) => transformeer(b, m)));
+}
+
+/**
  * OD2: de blokken van een onderdeel (het eerste exemplaar) in zijn eigen assenstelsel: gesloten stand op de tafel
  * (U5); een kast plat op het linnen (U8). Stroken en sluiting volgen hun plaat.
  */

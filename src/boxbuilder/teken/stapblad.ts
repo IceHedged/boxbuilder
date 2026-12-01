@@ -7,7 +7,7 @@ import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
 import { rondKarton } from "../kern/afronden";
 import type { VakMaten } from "../kern/bouwstenen/vakindeling";
 import type { Rechthoek } from "../kern/bouwstenen/karton";
-import { kiesRaster, maatOpPapier, RASTER, verdeling } from "../kern/instructie/camera";
+import { kiesRaster, maatOpPapier, nodigLeeg, RASTER, verdeling } from "../kern/instructie/camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
 import { beeldSvg, type BeeldTeken } from "./beeld";
@@ -212,7 +212,8 @@ export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (
   for (let p = 0; p < verdeeld.length; p++) {
     const hier = s.beelden.slice(begin, begin + verdeeld[p]!);
     begin += verdeeld[p]!;
-    const metNodig = p === 0;
+    // W10 (STOP 2): een lege kolom "Nodig" (Klaar) staat er niet; de beelden krijgen de ruimte
+    const metNodig = p === 0 && !nodigLeeg(s.nodig);
     const uit: string[] = [...kop(x, tk, p > 0)];
     if (metNodig) uit.push(...nodig(x, tk));
     const kaders = raster(hier, metNodig);

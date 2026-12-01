@@ -33,15 +33,34 @@ function breedteLangs(b: Blok3D, r: Vec3): number {
  */
 /**
  * TS3 (W10, blinde lezer): een plaat heet in de zin zoals op de tekening, met zijn code (WL, niet het blok-id WB2).
- * Alleen als het codepaar van elke strook met die plaat uniek is in de kaart; anders (twee deuren DZ–Z) het id.
+ * TS3a (besluit gebruiker, STOP 2): hebben twee stroken hetzelfde codepaar (de twee deuren van D2: DZ–Z), dan krijgen
+ * die platen "L" of "R" achter hun code (links of rechts, van voren gezien: de kleinste x is links), in de zin en op
+ * de tekening. Geeft per blok-id de naam; zonder vermelding is de naam de code.
  */
-export function plaatCode(r: { linnenScharnieren?: readonly LinnenScharnier[] }, blokken: readonly Blok3D[], id: string): string {
-  const code = (x: string) => blokken.find((b) => b.id === x)?.code ?? x;
-  const stroken = (r.linnenScharnieren ?? []).filter((s) => s.platen.includes(id));
+export function plaatNamen(r: { linnenScharnieren?: readonly LinnenScharnier[] }, blokken: readonly Blok3D[]): Map<string, string> {
+  const blok = (x: string) => blokken.find((b) => b.id === x);
+  const code = (x: string) => blok(x)?.code ?? x;
   const paar = (p: readonly string[]) => p.map(code).join("–");
-  const alle = (r.linnenScharnieren ?? []).map((s) => paar(s.platen));
-  const uniek = stroken.every((s) => alle.filter((x) => x === paar(s.platen)).length === 1);
-  return uniek ? code(id) : id;
+  const stroken = r.linnenScharnieren ?? [];
+  const uit = new Map<string, string>();
+  const dubbel = stroken.filter((s) => stroken.filter((t) => paar(t.platen) === paar(s.platen)).length > 1);
+  const ids = [...new Set(dubbel.flatMap((s) => s.platen))];
+  for (const c of new Set(ids.map(code))) {
+    const groep = ids.filter((x) => code(x) === c).map((x) => ({ x, b: blok(x) })).filter((y): y is { x: string; b: Blok3D } => !!y.b);
+    if (groep.length !== 2) {
+      for (const y of groep) uit.set(y.x, y.x);
+      continue;
+    }
+    const m = (b: Blok3D) => (b.min[0] + b.max[0]) / 2;
+    const [l, rr] = [...groep].sort((p, q) => m(p.b) - m(q.b));
+    uit.set(l!.x, `${c} L`);
+    uit.set(rr!.x, `${c} R`);
+  }
+  return uit;
+}
+
+export function plaatCode(r: { linnenScharnieren?: readonly LinnenScharnier[] }, blokken: readonly Blok3D[], id: string): string {
+  return plaatNamen(r, blokken).get(id) ?? blokken.find((b) => b.id === id)?.code ?? id;
 }
 
 export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharnieren: string[], uit: Beelden): Beeld[] {

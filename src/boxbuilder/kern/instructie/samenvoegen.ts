@@ -93,7 +93,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
     const naar = maal(baan.weg, -1);
     const contact = contactVlakken(eind, rest);
-    const maten = aanslagen(eind, rest, contact.map((k) => k.gastheer.blok));
+    const maten = aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
     const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
     if (lijm && s.verbinding === "lijm") {
       // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
@@ -161,7 +161,7 @@ function opzij(actie: Blok3D[], rest: Blok3D[]): Blok3D[] {
 }
 
 /** HM8: aanslagmaten: de afstand van het actiedeel tot de randen van de gastheer (voor, achter, links, rechts). */
-function aanslagen(actie: Blok3D[], rest: Blok3D[], gastheer: string[]): BeeldMaat[] {
+function aanslagen(actie: Blok3D[], rest: Blok3D[], gastheer: string[], gekanteld = false): BeeldMaat[] {
   const g0 = rest.filter((b) => gastheer.includes(b.id));
   if (g0.length === 0) return [];
   const ha = omhulling(actie);
@@ -173,6 +173,10 @@ function aanslagen(actie: Blok3D[], rest: Blok3D[], gastheer: string[]): BeeldMa
   const mx = (ha.min[0] + ha.max[0]) / 2;
   if (voor > 0.05 && voor < 30) uit.push({ van: [mx, y, ha.max[2]], naar: [mx, y, hg.max[2]], waarde: Math.round(voor * 10) / 10, naam: "voor" });
   if (achter > 0.05 && achter < 30) uit.push({ van: [mx, y, hg.min[2]], naar: [mx, y, ha.min[2]], waarde: Math.round(achter * 10) / 10, naam: "achter" });
+  // KH2b: de kast ligt op zijn rug: de afstand tot de achterwand is de hoogte boven de onderrand van de wanden
+  const onder = ha.min[1] - hg.min[1];
+  const mz = (ha.min[2] + ha.max[2]) / 2;
+  if (gekanteld && onder > 0.05 && onder < 30) uit.push({ van: [ha.max[0], hg.min[1], mz], naar: [ha.max[0], ha.min[1], mz], waarde: Math.round(onder * 10) / 10, naam: "achter" });
   if (uit.length) uit[0]!.hoofd = true;
   void dot;
   return uit;
