@@ -51,7 +51,7 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
 ## Keuzes die ik zelf maakte
 
 - Gewone HTML-pagina, niet het Design-type: één interactieve pagina met schermwisselaar, versleepbare vensters en metingen in de browser.
-- Hoofdstuk 9, standaardkeuzes: V1 (`repeat` = Omdraaien, Opnieuw = gespiegelde `undo`), V2 (Beeld › Taal), V3 (alleen StabApp Studio), V4 (twee rijen; drie rijen ter vergelijking in M2), V5 (Zoom grijs, optioneel). V6 blijft voor de gebruiker.
+- Hoofdstuk 9, standaardkeuzes: V1 (`repeat` = Omdraaien, Opnieuw = gespiegelde `undo`), V2 (Beeld › Taal), V3 (alleen StabApp Studio), V4 (twee rijen; drie rijen ter vergelijking in M2), V5 (Zoom grijs, optioneel). V6: 0.8.0 (besluit van de gebruiker).
 - Korte hulptekst in de statusbalk ("Klik kiest · Shift erbij"); de hele tekst in de tooltip. Nodig voor MC1.
 - Zelf gekozen sneltoetsen: F1 (Sneltoetsen…), Ctrl++ en Ctrl+− (zoomen), F2 (Hernoemen in de Bibliotheek), Enter (Openen in Studio).
 - Libron mist ▾ ▸ ✓ ● ▲ ⋮ → en —; die zijn kleine SVG's of weggelaten.
@@ -71,4 +71,4 @@ Opnieuw bouwen: `python3 iconen.py <repo>/img/icons/ui`, dan `python3 bouw.py <m
 
 1. Nieuwe taalsleutels toevoegen bij de bouw: korte hulpteksten (`stab.studio.hintKort.*`), "Module van selectie", de namen van de vensters, de teksten van de toasts.
 2. "Genaaid als" in de optiezone komt uit de kern (de mockup toont 28 → 28).
-3. V6: versienummer van de vernieuwing.
+3. ~~V6: versienummer van de vernieuwing.~~ Besluit: 0.8.0 (met de release van plan 0.8).
