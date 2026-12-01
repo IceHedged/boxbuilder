@@ -21,9 +21,10 @@ for (const [naam, breedte] of [["1280 px breed", 1280], ["smal venster (1000 px)
       await vast(`gereedschap ${toets}`);
     }
     // de filters van Selecteren
-    const filter = page.getByRole("combobox", { name: "Wat Selecteren kiest" });
-    for (const f of ["holes", "lines", "all"]) {
-      await filter.selectOption(f);
+    // plan UI-vernieuwing: het filter is een groep schakelaars in de optiezone
+    const filter = page.getByRole("group", { name: "Wat Selecteren kiest" });
+    for (const f of ["gaten", "lijnen", "alles"]) {
+      await filter.getByRole("button", { name: new RegExp(`: ${f}$`) }).click();
       await vast(`filter ${f}`);
     }
     // selecteren: klik, Shift, Ctrl en een kader
@@ -68,7 +69,7 @@ for (const [naam, breedte] of [["1280 px breed", 1280], ["smal venster (1000 px)
     await page.keyboard.press("Control+r");
     await expect(page.getByRole("status").filter({ hasText: /\S/ }).first()).toBeVisible();
     await vast("melding verschijnt");
-    await page.getByRole("button", { name: "Sluiten" }).first().click();
+    await page.locator("[data-toast]").getByRole("button", { name: "Sluiten" }).first().click();
     await vast("melding gesloten");
     // naaisimulatie
     await page.keyboard.press("s");
@@ -77,15 +78,17 @@ for (const [naam, breedte] of [["1280 px breed", 1280], ["smal venster (1000 px)
     await vast("simulatie: volgende stap");
     await page.keyboard.press("Escape");
     await vast("naaisimulatie uit");
-    // VF5: een paneel dat van inhoud verandert, verandert het canvas niet
-    await page.getByLabel("De gemaakte reeks tonen").check();
-    await vast("paneel Reeks open");
-    await page.getByLabel("De gemaakte reeks tonen").uncheck();
-    await vast("paneel Reeks dicht");
+    // VF5 en U2: een zwevend venster verandert het canvas niet
+    for (const v of ["Reeks", "Controles", "Modules"]) {
+      await page.getByRole("button", { name: v, exact: true }).click();
+      await vast(`venster ${v} open`);
+      await page.getByRole("button", { name: v, exact: true }).click();
+      await vast(`venster ${v} dicht`);
+    }
   });
 }
 
-test("VF2: de statusruimte in de bovenbalk is altijd gereserveerd, ook zonder tekst", async ({ page }) => {
+test("VF2: de statusbalk heeft een vaste hoogte, met of zonder melding", async ({ page }) => {
   await openInStudio(page);
   const status = page.locator("[data-studio-status]");
   const hoogte = async () => (await status.boundingBox())!.height;

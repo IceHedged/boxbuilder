@@ -62,14 +62,14 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: rgba(40, 34, 26, 0.35);
+    background: color-mix(in oklab, var(--inkt) 35%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   .dialoog > div {
-    background: white;
+    background: var(--papier);
     border-radius: 6px;
     padding: 1rem 1.2rem;
     width: min(30rem, 92vw);
@@ -78,16 +78,18 @@
     margin: 0 0 0.3rem;
   }
   .klein {
-    color: #6f685e;
+    color: var(--inkt-70);
     font-size: 0.85rem;
   }
   .let {
-    background: #fbf3e2;
-    border-left: 3px solid #b8650b;
+    background: var(--balk);
+    border-left: 3px solid var(--vermiljoen);
     padding: 0.3rem 0.5rem;
   }
   .fout {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   .knoppen {
     display: flex;

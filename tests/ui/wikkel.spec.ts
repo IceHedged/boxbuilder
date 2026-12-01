@@ -1,18 +1,20 @@
 // Plan 0.7.1, W6: rooktest van de wikkel in Export, in de gebouwde app (WT-8 in het scherm, WE1–WE9).
 import { expect, test } from "@playwright/test";
 import { importeer, maakPng } from "./helpers/stab";
+import { zet } from "./helpers/studio";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }, { name: "boxbuilder.taal", value: "nl" }] }] } });
 
 test("WZ2: een patroon van 210 mm heeft geen deel Wikkel en geen vinkje", async ({ page }) => {
   await importeer(page, "lotus");
-  await expect(page.getByRole("region", { name: "Controles" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Export" })).toBeVisible();
   await expect(page.locator("[data-wikkel]")).toHaveCount(0);
   await expect(page.getByText("Wikkel (PDF)")).toHaveCount(0);
 });
 
 test("patroon 99 mm: deel Wikkel, voorbeeld, eigen afbeelding, fout bij een onleesbaar bestand, exporteren", async ({ page }) => {
   await importeer(page, "tortoise-99");
+  await page.locator("[data-wikkel-tandwiel]").click(); // plan UI-vernieuwing: het wikkelpaneel achter het tandwiel
   const deel = page.locator("section[data-wikkel]");
   await expect(deel).toBeVisible();
   await expect(deel.getByRole("heading", { level: 3 })).toContainText("Wikkel voor rug 99 mm");
@@ -40,7 +42,7 @@ test("patroon 99 mm: deel Wikkel, voorbeeld, eigen afbeelding, fout bij een onle
   await deel.getByLabel("Snijlijnen").uncheck();
   await expect(vel.locator("[data-snij]")).toHaveCount(0);
   // WE9: exporteren maakt `<naam> – wikkel 99.pdf`
-  await page.getByRole("checkbox", { name: "Wikkel (PDF)" }).check();
+  await zet(page.getByRole("switch", { name: "Wikkel (PDF)" }), true);
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("a[download$='wikkel 99.pdf']")).toHaveCount(1);

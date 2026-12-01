@@ -77,14 +77,14 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: color-mix(in oklab, var(--inkt) 18%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   .vak {
-    background: white;
+    background: var(--papier);
     padding: 1rem 1.3rem;
     border-radius: 4px;
     display: flex;
@@ -113,7 +113,7 @@
     gap: 0.2rem;
     padding: 0.5rem;
     text-align: left;
-    background: #fffdf8;
+    background: var(--papier);
   }
   .mini {
     display: block;
@@ -126,11 +126,11 @@
     height: 100%;
   }
   .sterren {
-    color: #c0602a;
+    color: var(--inkt);
   }
   .tags,
   .stil {
-    color: #777;
+    color: var(--inkt-70);
     font-size: 0.8rem;
   }
   .knoppen {

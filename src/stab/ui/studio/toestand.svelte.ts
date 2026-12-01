@@ -90,6 +90,13 @@ export class Studio {
     bewaarMm(aan);
   }
   toonReeks = $state(false);
+  /** Plan UI-vernieuwing, SB2 en SB7: de cursor in mm (langs de rug, in de diepte) en de schaal van het canvas (px per mm). */
+  cursor = $state.raw<[number, number] | null>(null);
+  pxPerMm = $state(4);
+  /** Plan UI-vernieuwing, 2.2: "Hoek 45°" in de optiezone van Lijn (zelfde als Shift). */
+  hoek45 = $state(false);
+  /** Plan UI-vernieuwing, 2.4: de stap die in het venster Reeks gekozen is (het vakje onderaan en het venster Stap). */
+  stap = $state<number | null>(null);
   foutzoeken = $state(false);
   logboek = $state<string[]>([]);
   private undoStapel: { label: string; voor: Toestand; na: Toestand }[] = [];

@@ -127,14 +127,14 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: color-mix(in oklab, var(--inkt) 18%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   form {
-    background: white;
+    background: var(--papier);
     padding: 1rem 1.3rem;
     border-radius: 4px;
     display: flex;
@@ -146,12 +146,14 @@
     margin: 0;
   }
   .stil {
-    color: #777;
+    color: var(--inkt-70);
     font-size: 0.85rem;
     margin: 0;
   }
   .fout {
-    color: #c0392b;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
     margin: 0;
   }
   .knoppen {

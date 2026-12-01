@@ -2,6 +2,7 @@
 // Met BOUND_PNG=1 bewaart de test de binnenpagina als PNG in docs/0.7.3/ (ter controle door de gebruiker).
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { zet } from "./helpers/studio";
 
 test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }, { name: "boxbuilder.taal", value: "nl" }] }] } });
 
@@ -13,9 +14,10 @@ test("kikko-99: binnenkant met gatenschema en raster, en de PDF", async ({ page 
   await (await kiezer).setFiles({ name: "kikko-99.json", mimeType: "application/json", buffer: readFileSync("tests/gedeeld/wikkel/data/kikko-99.json") });
   await page.locator("[data-ontwerp]").first().click();
   await page.getByRole("button", { name: "Naar Export" }).click();
+  await page.locator("[data-wikkel-tandwiel]").click(); // plan UI-vernieuwing: het wikkelpaneel achter het tandwiel
   const deel = page.locator("section[data-wikkel]");
   await expect(deel).toBeVisible();
-  await page.getByRole("radio", { name: "NL", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "NL", exact: true }), true);
 
   await deel.getByLabel("Dubbelzijdig: naaivolgorde binnenin").check();
   await deel.getByRole("button", { name: "Binnenkant" }).click();
@@ -36,18 +38,18 @@ test("kikko-99: binnenkant met gatenschema en raster, en de PDF", async ({ page 
   // SR5: dunne lijnen
   await expect(vel.locator('[data-vak="0"] [data-raster]').first()).toHaveAttribute("stroke-width", "0.06");
   // Engels: kop en staart volgen de taal van Export
-  await page.getByRole("radio", { name: "EN", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "EN", exact: true }), true);
   await expect(vel.locator("[data-kop]").first()).toHaveText("head");
   await expect(vel.locator("[data-staart]").first()).toHaveText("tail");
 
   await expect(vel.locator('[data-vak="0"] [data-stap]').nth(1)).toHaveText(/^out \d+ \(spine\)$/);
-  await page.getByRole("radio", { name: "NL", exact: true }).check();
+  await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "NL", exact: true }), true);
 
   // BT-10: de binnenpagina als PNG
   if (process.env.BOUND_PNG) await deel.locator("[data-vel]").screenshot({ path: "docs/0.7.3/kikko-99-binnenkant.png" });
 
   // PDF: één vel dubbelzijdig = 2 pagina's
-  await page.getByRole("checkbox", { name: "Wikkel (PDF)" }).check();
+  await zet(page.getByRole("switch", { name: "Wikkel (PDF)" }), true);
   await page.getByRole("button", { name: "Exporteren" }).click();
   await expect(page.getByRole("status").filter({ hasText: /^Klaar: \d+ bestanden\.$/ })).toBeVisible({ timeout: 30_000 });
   const koppeling = page.locator("a[download$='wikkel 99.pdf']");

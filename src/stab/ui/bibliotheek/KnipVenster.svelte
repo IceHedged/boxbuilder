@@ -117,14 +117,14 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25);
+    background: color-mix(in oklab, var(--inkt) 18%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   .dialoog > div {
-    background: white;
+    background: var(--papier);
     padding: 1rem 1.3rem;
     max-width: 50rem;
     max-height: 90vh;
@@ -136,13 +136,15 @@
     gap: 0.3rem 0.6rem;
   }
   .hint {
-    color: #777;
+    color: var(--inkt-70);
   }
   .fout {
-    color: #b03a2e;
+    color: var(--inkt);
+    border-left: 2px solid var(--vermiljoen);
+    padding-left: 6px;
   }
   .goed {
-    color: #2d6a3e;
+    color: var(--inkt);
   }
   .voorbeeld :global(svg) {
     width: 100%;
@@ -154,7 +156,7 @@
     justify-content: flex-end;
   }
   .primair {
-    background: #6b5a45;
-    color: white;
+    background: var(--inkt);
+    color: var(--papier);
   }
 </style>

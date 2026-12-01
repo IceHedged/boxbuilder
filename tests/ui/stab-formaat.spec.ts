@@ -22,9 +22,9 @@ test("FW1, FW6, FW8: Studio: voorbeeld op het canvas, Toepassen in het ontwerp, 
   await expect(venster).toHaveCount(0);
   await expect(page.locator("[data-formaat-spook]")).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: "Formaat gewijzigd: rugmaat 210 mm" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Ongedaan maken \(formaat wijzigen\)/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Ongedaan maken: formaat wijzigen/ })).toBeEnabled();
   await page.keyboard.press("Control+z");
-  await expect(page.getByRole("button", { name: /^Ongedaan maken$/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Ongedaan maken \(Ctrl\+Z\)$/ })).toBeDisabled();
 });
 
 test("FW2: een grens en een fout in het venster blokkeren Toepassen", async ({ page }) => {

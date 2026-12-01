@@ -14,7 +14,7 @@ async function begin(page: Page) {
   await (await kiezer).setFiles({ name: "lotus-blossom_motif.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mf)) });
   await expect(page.locator("[data-motief='lotus-blossom']")).toBeVisible();
   await page.getByRole("tab", { name: "Patronen" }).click();
-  await page.getByRole("button", { name: "Nieuw…" }).first().click();
+  await page.getByRole("button", { name: /^Nieuw patroon/ }).click();
   const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
   await venster.getByRole("textbox").first().fill("Proef");
   await venster.getByRole("button", { name: "Maken" }).click();
@@ -50,7 +50,8 @@ test("MI1–MI5, MT-1, MT-5: toets I, kiezen, spook volgt de cursor, Enter zet n
   await expect(page.locator("svg.doek [data-spook]")).toHaveCount(0); // het spook is weg na neerzetten
   // MI4: een module met de naam van het motief; melding
   await expect(page.getByRole("status").filter({ hasText: /ingevoegd als module "Lotus blossom"/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Modules" })).toContainText("Lotus blossom");
+  await page.getByRole("button", { name: "Modules", exact: true }).click(); // het venster Modules
+  await expect(page.getByRole("dialog", { name: "Modules" })).toContainText("Lotus blossom");
   // MT-5: één stap ongedaan
   await page.keyboard.press("Control+z");
   await expect(page.locator("svg.doek [data-gat]")).toHaveCount(0);
@@ -102,7 +103,7 @@ test("MI1: in de Bibliotheek bij een motief de knop 'Invoegen in het open ontwer
   await page.locator("[data-motief='lotus-blossom']").getByRole("button", { name: "Openen" }).click();
   const invoegen = page.getByRole("button", { name: "Motief invoegen…" });
   await expect(invoegen).toBeDisabled();
-  await expect(invoegen).toHaveAttribute("title", /motiefmodus/);
+  await expect(invoegen).toHaveAttribute("data-tip", /motiefmodus/); // de reden in de tooltip (DM6)
   // en de toets I doet dan niets behalve een melding
   await page.keyboard.press("i");
   await expect(page.getByRole("dialog", { name: "Motief invoegen" })).toHaveCount(0);
