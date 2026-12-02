@@ -517,6 +517,29 @@ describe("H2.1: het linnen van chitsu B ligt met elk paneel op zijn eigen plaat"
   });
 });
 
+// H2.1, BR1 (plan 0.8.1, P3): de omslag van elke plaat van een kast vouwt om. De fout: een omslag naast een plaat die
+// niet de basis is (O2: K2 en K3; chitsu B: P1, P3 en de kopkleppen) hoorde bij het vlakke net en bleef plat liggen.
+describe("H2.1: de omslag van elke plaat van een kast vouwt om", () => {
+  for (const [id, variant] of [["o2", undefined], ["chitsu", "B"]] as const) {
+    const o = nieuwOntwerpVan(id, "nl", variant);
+    const s = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model.stappen.find((x) => /^kast.buiten/.test(x.id))!;
+    it(`${id}: in het laatste beeld ligt geen omslag meer plat onder de platen`, () => {
+      const eind = s.beelden.at(-1)!;
+      // (plat ligt een omslag onder de platen; omgevouwen ligt hij op een plaat, of in een spleet op het linnen)
+      const onder = Math.min(...eind.delen.map((d) => d.blok.min[1]));
+      const omslagen = eind.papier.filter((p) => !p.geest && p.rol === "omslag");
+      expect(omslagen.length).toBeGreaterThan(3);
+      for (const p of omslagen) expect(Math.min(...p.punten.map((q) => q[1])), p.id).toBeGreaterThan(onder + 0.3);
+    });
+    it(`${id}: in het beeld "hoeken knippen" zijn de omslagen het deel met de actie`, () => {
+      const b = s.beelden.find((x) => x.zin.sleutel === "beeld.hoeken")!;
+      const actie = b.papier.filter((p) => p.actie);
+      expect(actie.length).toBeGreaterThan(3);
+      for (const p of actie) expect(p.rol, p.id).toBe("omslag");
+    });
+  }
+});
+
 // H11.5, BR1, N56 (plan 0.8.1, P3): een lade met een eigen hoogte (O5, Hk2) heeft een eigen vel. Dat vel komt op de
 // platen van die lade, niet op de eerste lade (daar passen de wanden niet: ze klapten naar binnen op de bodem).
 describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", () => {

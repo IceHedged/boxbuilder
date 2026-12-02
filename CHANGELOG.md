@@ -172,6 +172,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen "Schotten bekleden" zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`: het schot staat op de tafel en geen punt van het papier ligt onder de tafel.
   - Meting: BC2b 1 895 → 1 890. **Gestegen:** BC31 5 → 7 (`o1-klein`, `o2-klein`: het korte schot is daar zo kort dat het op minder dan 100 mm² staat; de controle noemt dat "op een rand"). De controle is niet veranderd: een schot van 2 mm dik blijft niet zelf staan, de maker houdt het vast.
   - Bekeken: `o1-std` stap 5. De andere gevallen zijn alleen gemeten.
+- **P3: de omslag van elke plaat van een kast vouwt om** (H2.1, BR1):
+  - De fout: een omslag naast een plaat die niet de basis is (O2: K2 en K3; chitsu B: P1, P3 en de kopkleppen) hoorde bij het vlakke net van de kast. Hij bleef plat onder de platen liggen; de beelden "Vouw de lange zijden om" en "Vouw de korte zijden om" toonden alleen de omslag van de eerste plaat.
+  - `kern/bekleding/vouwreeks.ts`: een paneel met een rand op de contour van het vel is omslag en hoort niet bij het vlakke net. `kern/instructie/bekleden/index.ts`: in het beeld "Knip de hoeken af" zijn alle omslagen het deel met de actie.
+  - De stapbladen "Kast buiten bekleden" van O2, O5, D2 en chitsu zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC2b 1 890 → 1 888; geen telling gestegen. Bekeken: `chitsu-B-std` stap 2, `o2-std` stap 7.
+  - De eerdere melding "de panelen onder de kopkleppen E en F heten omslag" klopte niet meer: de namen waren goed, de omslagen vouwden niet.
 
 ## Analyse 0.8.1 – 1 december 2026
 

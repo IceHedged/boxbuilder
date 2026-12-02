@@ -766,7 +766,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     if (hoeken) {
       const hm = v.extra?.hm ?? 1.5 * c.t + 0.5;
       const b = uit.voeg({ soort: "snijden", zin: zin("beeld.hoeken", { hm: g(hm) }), delen: doelDelen(), symbolen: [{ soort: "snijden" }] });
-      b.papier = [...klaarD(), ...papier(plat, { actie: (y) => y === g0[0] })];
+      // (plan 0.8.1, P3: de knip is in de omslag: de omslagen zijn het actiedeel, niet het vel onder de grootste plaat;
+      // dat lag met het label "plaat" op die plaat en verborg haar code)
+      const metOmslag = g0.some((y) => rol.get(y.paneel.id) === "omslag");
+      b.papier = [...klaarD(), ...papier(plat, { actie: (y) => (metOmslag ? rol.get(y.paneel.id) === "omslag" : y === g0[0]) })];
       // N10, BT8a: de hoekmarge op een hoek van de platen: van de hoek van de plaat langs de diagonaal tot de knip
       const hp = omhulling(skeletD.filter((z) => z.materiaal === "karton"));
       const hoekP: Vec3 = [hp.max[0], hp.min[1], hp.max[2]];

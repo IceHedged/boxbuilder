@@ -775,7 +775,15 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
       }
       totaal += best.score;
-      if (vlakNet.has(id) && Math.abs(best.hoek) < 1e-6) vlakNet.add(kind);
+      // (een stuk met een rand op de contour van het vel is omslag, ook het stukje van 3 mm boven een spleet: het hoort
+      // niet bij het net. De omslag van de plaat ernaast hangt dan aan zijn eigen plaat en vouwt om; anders hing hij
+      // zonder vouw aan dat stukje en bleef hij plat liggen: O2, de omslagen van K2 en K3)
+      const opContour = P.punten.some((q, i) => {
+        const r2 = P.punten[(i + 1) % P.punten.length]!;
+        const m = { x: (q.x + r2.x) / 2, y: (q.y + r2.y) / 2 };
+        return u.contour.some((c0, j) => opLijn(c0, u.contour[(j + 1) % u.contour.length]!, m) !== null);
+      });
+      if (vlakNet.has(id) && Math.abs(best.hoek) < 1e-6 && !opContour) vlakNet.add(kind);
       void ouder.plat;
       uit.set(kind, { paneel: P, ouder: id, plat: m0, gevouwen: best.m, scharnier: { van: s.van, naar: s.naar }, hoek: best.hoek, diepte: ouder.diepte + 1 });
       rij.push(kind);
