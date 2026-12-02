@@ -166,6 +166,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen "Schotten bekleden" zijn veranderd voor elke template met schotten (W4): 5c is nu "Vouw het vel over de bovenrand", 5d "Vouw de flappen van 8 mm haaks naar buiten"; hetzelfde voor het korte schot. Het kraagvel van D3 is niet veranderd (geen flappen: het vel is zo lang als het kraagdeel). Tests in `tests/h25-bekleden.test.ts`.
   - Meting: **Gestegen:** BC2b 1 859 → 1 895 (o1, o2, o4: de flappen aan de onderkant van het liggende schot zijn in het flapbeeld afgedekt; P5). Geen andere telling veranderd.
   - **Nog niet goed:** in het flapbeeld (5d, 5h) wijzen de onderste flappen door de tafel (het schot ligt plat). In "Schotten plaatsen" (6a, 6b) zijn de flappen op de wanden niet te zien. De uitslag van het kraagvel van D3 heeft nog vouwlijnen op 8 mm van de einden. Bekeken: `o1-std` stap 5 en 6; de andere gevallen zijn alleen gemeten.
+- **P3: het schot staat rechtop in het flapbeeld** (H11.2, SC6 c):
+  - De fout (uit het vorige punt): het schot lag plat; de flappen van de onderste zijde wezen in het beeld door de tafel.
+  - `kern/instructie/bekleden/index.ts`: in het beeld van de flappen staat het schot rechtop op zijn onderrand, de bovenrand boven. De flappen van de twee zijden wijzen naar voren en naar achteren. De zin is nu "Houd het schot rechtop. Vouw de flappen van {f} mm haaks naar buiten." (`beeld.schotFlappen` in `nl.json` en `en.json`).
+  - De stapbladen "Schotten bekleden" zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`: het schot staat op de tafel en geen punt van het papier ligt onder de tafel.
+  - Meting: BC2b 1 895 → 1 890. **Gestegen:** BC31 5 → 7 (`o1-klein`, `o2-klein`: het korte schot is daar zo kort dat het op minder dan 100 mm² staat; de controle noemt dat "op een rand"). De controle is niet veranderd: een schot van 2 mm dik blijft niet zelf staan, de maker houdt het vast.
+  - Bekeken: `o1-std` stap 5. De andere gevallen zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

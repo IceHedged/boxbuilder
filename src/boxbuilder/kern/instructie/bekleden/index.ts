@@ -842,6 +842,20 @@ export function bekleden(c: ReceptContext): Beeld[] {
         b.zin = zin("beeld.overlap", { maat: g(breed) });
       }
       if (k === max && soort !== "binnen") b.symbolen.push({ soort: "aandrukken" });
+      // H11.2, SC6 c (plan 0.8.1, P3): de flappen van de twee zijden van een schot wijzen elk een kant op. Het schot
+      // staat in dit beeld rechtop op zijn onderrand (de maker houdt het vast): bij een liggend schot wijzen de onderste
+      // flappen door de tafel.
+      if (soort === "schot" && u.naam === "schot" && hoofdRol === "flap") {
+        const rand = g0.find((y) => rol.get(y.paneel.id) === "rand");
+        const h = omhulling(b.delen.map((d) => d.blok));
+        const zRand = rand ? midden(rand.paneel.punten.map((q) => matPunt(rand.gevouwen, lokaal(q))))[2] : h.max[2];
+        const [ym, zm] = [(h.min[1] + h.max[1]) / 2, (h.min[2] + h.max[2]) / 2];
+        // (de bovenrand komt boven: +z of −z wordt +y; het schot blijft op zijn plaats boven de tafel)
+        const M: Mat = zRand > zm ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
+        b.delen = b.delen.map((d) => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}) }));
+        b.papier = b.papier.map((q) => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
+        b.pijlen = b.pijlen.map((q) => ({ ...q, van: matPunt(M, q.van), naar: matPunt(M, q.naar), ...(q.via ? { via: matPunt(M, q.via) } : {}) }));
+      }
     }
     // HL8 (STOP 2): de gelijke (gespiegelde) vellen van "× n" bezetten hun eigen zijde (P7 op de bovenste driehoek): het
     // volgende andere vel zoekt een vrije zijde (de driehoek van de rechterdeur op de rechterdeur)

@@ -658,12 +658,15 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
     const sleutels = s.beelden.map((b) => b.zin.sleutel).filter((k) => k === "beeld.vouwOverRand" || k === "beeld.schotFlappen");
     expect(sleutels).toEqual(["beeld.vouwOverRand", "beeld.schotFlappen", "beeld.vouwOverRand", "beeld.schotFlappen"]);
     expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwBinnen")).toBe(false);
-    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Vouw de flappen van 8 mm haaks naar buiten/);
+    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten/);
   });
   it("elke flap staat haaks op het schot, op het vlak van een kopse kant, 8 mm van het schot af", () => {
     for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {
       const schot = b.delen.find((d) => d.blok.code === "SL" || d.blok.code === "SK")!.blok;
-      // (het schot ligt plat: de lengte langs x, de dikte langs y)
+      // (het schot staat rechtop op zijn onderrand: de lengte langs x, de dikte langs z; niets wijst door de tafel)
+      expect(schot.min[1]).toBeCloseTo(0, 3);
+      expect(schot.max[1] - schot.min[1]).toBeGreaterThan(schot.max[2] - schot.min[2]);
+      for (const q of b.papier) for (const pt of q.punten) expect(pt[1], q.id).toBeGreaterThan(-0.01);
       const flappen = b.papier.filter((q) => !q.geest && q.rol === "flap");
       expect(flappen.length).toBe(6);
       for (const f of flappen) {
@@ -671,19 +674,21 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
         expect(Math.max(...xs) - Math.min(...xs), f.id).toBeLessThan(0.2);
         expect(Math.min(Math.abs(xs[0]! - schot.min[0]), Math.abs(xs[0]! - schot.max[0])), f.id).toBeLessThan(0.2);
       }
-      // de flappen van de twee zijden wijzen van het schot af: boven en onder de plaat
-      const ys = flappen.flatMap((f) => f.punten.map((q) => q[1]));
-      expect(Math.max(...ys)).toBeCloseTo(schot.max[1] + 8, 1);
-      expect(Math.min(...ys)).toBeCloseTo(schot.min[1] - 8, 1);
+      // de flappen van de twee zijden wijzen van het schot af: voor en achter het schot
+      const zs = flappen.flatMap((f) => f.punten.map((q) => q[2]));
+      expect(Math.max(...zs)).toBeCloseTo(schot.max[2] + 8, 1);
+      expect(Math.min(...zs)).toBeCloseTo(schot.min[2] - 8, 1);
     }
   });
   it("de strook over de bovenrand ligt op de rand, bij het lange en het korte schot", () => {
     for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {
       const schot = b.delen.find((d) => d.blok.code === "SL" || d.blok.code === "SK")!.blok;
       const rand = b.papier.find((q) => !q.geest && q.rol === "rand")!;
-      const ys = rand.punten.map((q) => q[1]);
-      expect(Math.min(...ys)).toBeCloseTo(schot.min[1], 1);
-      expect(Math.max(...ys)).toBeCloseTo(schot.max[1], 1);
+      // (de bovenrand is boven: de strook ligt op de bovenkant van het staande schot, over de hele dikte)
+      for (const q of rand.punten) expect(q[1]).toBeCloseTo(schot.max[1], 1);
+      const zs = rand.punten.map((q) => q[2]);
+      expect(Math.min(...zs)).toBeCloseTo(schot.min[2], 1);
+      expect(Math.max(...zs)).toBeCloseTo(schot.max[2], 1);
     }
   });
   it("het kraagvel van D3 heeft geen flappen (het vel is zo lang als het kraagdeel)", () => {
