@@ -179,12 +179,14 @@ export const eindBeeld = (beelden: Beeld[]): Beeld | undefined => [...beelden].r
 
 /** O7: de panelen die na deze stap vast blijven zitten: de oude (tot een stap hun zijvlak bekleedt) en de nieuwe van deze stap. */
 export function vastePanelen(oud: VastPaneel[], beelden: Beeld[], na: Staat, stap: number): VastPaneel[] {
-  const uit = oud.filter((x) => (na.materiaal.get(sleutel(x.blok, x.index))?.stap ?? 0) < stap);
+  let uit = oud.filter((x) => (na.materiaal.get(sleutel(x.blok, x.index))?.stap ?? 0) < stap);
   const eind = eindBeeld(beelden);
   if (!eind) return uit;
-  const al = new Set(uit.map((x) => x.paneel.id));
+  // (een vel dat in deze stap verder gevouwen is: de nieuwe stand van een paneel vervangt de oude)
+  const opnieuw = new Set(eind.papier.filter((p) => !p.vastOp).map((p) => p.id));
+  uit = uit.filter((x) => !opnieuw.has(x.paneel.id));
   for (const p of eind.papier) {
-    if (p.geest || p.punten.length < 3 || al.has(p.id)) continue;
+    if (p.vastOp || p.geest || p.punten.length < 3) continue;
     const v = vlakOnderPaneel(p.punten, eind.delen);
     if (!v || na.materiaal.has(sleutel(v.blok.id, v.index))) continue;
     const vorm = vormVan(v.blok);
@@ -200,11 +202,12 @@ export function vastePanelen(oud: VastPaneel[], beelden: Beeld[], na: Staat, sta
   return uit;
 }
 
-/** De zijvlakken ("blok#index") waar in dit beeld papier op ligt (geen geest). */
+/** De zijvlakken ("blok#index") waar in dit beeld papier op ligt. */
 export function gedekteVlakken(b: Beeld): Set<string> {
   const uit = new Set<string>();
   for (const p of b.papier) {
-    if (p.geest || p.punten.length < 3) continue;
+    // (ook een doorzichtig vel: het ligt er)
+    if (p.punten.length < 3) continue;
     const v = vlakOnderPaneel(p.punten, b.delen);
     if (v) uit.add(sleutel(v.blok.id, v.index));
   }

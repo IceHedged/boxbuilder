@@ -328,6 +328,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
         exemplaar = [...new Set(karton.map((b) => b.code))].indexOf(doelCode);
       }
     }
+    // SC4, N52, O19 (plan 0.8.1, P4; BC29): een onderdeel van losse platen (de middendriehoeken van D2): het vel hoort bij
+    // zijn doelplaat. Alleen die plaat komt op dit vel; de andere plaat wacht ernaast en heeft haar eigen vel ("× 2").
+    if (x?.soort === "plaat" && deel.doel?.length) {
+      const doel = new Set(deel.doel);
+      const eigen = karton.filter((z) => doel.has(z.id));
+      if (eigen.length && eigen.length < karton.length) kartonE = eigen;
+    }
     // BR1, N56: het vel heeft een doel (de platen uit de template). Het basispaneel komt op een zijvlak van die platen;
     // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
     // de doelplaten.

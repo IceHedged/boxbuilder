@@ -206,6 +206,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen na elke bekleedstap zijn veranderd (W4): de omslagen van eerdere vellen staan erin. Tests in `tests/h25-werkstuk.test.ts` en `tests/h25-beeldcontrole-081.test.ts`.
   - Meting: BC32 2 983 → 15. Gelijk: BC3 145, BC3x 428, BC16 0, BC9 0, BC27 0. **Gestegen:** BC2 17 → 22, BC2b 1 890 → 1 947, BC23 497 → 503: het geplakte papier dekt nu een deel van het doel af; in 6 gevallen komt er een beeld van achter bij (P5). Op de kaarten van 0.8: BC2 1 → 2.
   - **Nog niet goed:** BC32 rest 15 (o4 beeld 10e, 9 gevallen; d3 beeld 6f, 6 gevallen): niet bekeken. Een paneel dat in zijn eigen stap door karton snijdt (BC3x), doet dat ook in de latere beelden. Bekeken: `o1-std` en `o2-std` stap 4; de andere gevallen zijn alleen gemeten.
+- **P4, rest: BC32 en BC29 op 0; de kast van een chitsu ligt plat bij binnen bekleden** (O7, O19, CH6):
+  - BC32 15 → 0. (a) Een vel dat in een latere stap verder gevouwen is (D3): de nieuwe stand van een paneel vervangt de oude (`vastePanelen`). (b) Een doorzichtig vel op een zijvlak dekt het oude paneel ook af (o4, het beeld "proef").
+  - BC29 7 → 0 (D2, "Middendriehoeken buiten bekleden"). De fout (ook in 0.8.0): MD1 en MD2 gingen samen naar het ene vel; MD2 hing erboven. Nu (`kern/instructie/bekleden/index.ts`): bij een onderdeel van losse platen komt alleen de doelplaat van het vel op het vel; de andere plaat wacht ernaast ("× 2"). De zin noemt alleen MD1.
+  - BC3 145 → 19 (chitsu A en B met "dunne platen in linnen laten"). De fout (ook in 0.8.0): in "Kast binnen bekleden" lagen P1, P2 en P3 in elkaar. De stand "elk scharnier open tot de tafel" vouwt de platen van een kast op elkaar. Nu (`kern/handleiding.ts`): een kast ligt bij binnen bekleden open en plat (CH6, zoals met één binnenvel, BB9).
+  - De stapbladen van deze stappen zijn veranderd (W4). Tests in `tests/h25-werkstuk.test.ts`. BC29 en BC32 staan in de lijst KLAAR van de zware test: zij blijven 0.
+  - Meting: BC2b 1 947 → 1 944; geen telling gestegen (één geval van D2: BC2b + 1, chitsu − 4).
+  - **Nog niet goed:** BC3 19 (bakkentoren-klein: twee pennen overlappen; regel S3 dekt een rand korter dan 90 mm niet, gemeld). Chitsu met dunne platen in linnen: de zin zegt "laat het in de opening zakken" bij een platte plaat. D2 stap 12: de plaat die wacht, hangt boven de tafel. Bekeken: `d2-std` stap 12 en 13, `chitsu-B-dunne-linnen` stap 5; de andere gevallen zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

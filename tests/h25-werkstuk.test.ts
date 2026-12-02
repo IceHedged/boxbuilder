@@ -1,13 +1,14 @@
 // Plan 0.8, W2 (H25.4, WS1–WS5; AR5): de werkstukstaat en het beeldmodel. Bekleed blijft bekleed (WS5, BC9); het
 // beeldmodel is JSON-baar. Met BEELDMODEL=1 schrijft deze test het beeldmodel van elke kaart naar docs/0.8/beeldmodel/.
 import { describe, expect, it } from "vitest";
-import { bc32, bc9 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc29, bc3, bc32, bc9 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { binnenRand, materiaalVan, maatVan, vlakOnderPaneel } from "../src/boxbuilder/kern/instructie/werkstuk";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { alsJson, schrijfBeeldmodel } from "../scripts/beeldmodel";
 import { fixture08, kaarten08 } from "./helpers/kaarten-08";
+import { matrix } from "../scripts/analyse-matrix";
 
 describe("WS1–WS4: werkstukstaat", () => {
   const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
@@ -107,6 +108,33 @@ describe("O7, WS5 (plan 0.8.1, P4): een geplakt paneel blijft aan zijn blok", ()
     const b = (min: Vec3, max: Vec3): Blok3D => ({ id: "SK1", code: "SK", groep: "bak", materiaal: "karton", min, max });
     expect(maatVan(b([0, 0, 0], [92, 22.5, 2]))).not.toBe(maatVan(b([0, 0, 0], [2, 22.5, 92])));
     expect(maatVan(b([0, 0, 0], [92, 22.5, 2]))).toBe(maatVan(b([10, 5, 0], [102, 27.5, 2])));
+  });
+});
+
+describe("plan 0.8.1, P4: het werkstuk van een stap", () => {
+  const maak = (id: string) => {
+    const o = matrix().find((x) => x.id === id)!.maak();
+    return maakBeeldmodel(o, berekenTemplate(o));
+  };
+  it("O7: een vel dat in een latere stap verder gevouwen is: de nieuwe stand vervangt de oude (D3, BC32)", () => {
+    const { model, staat } = maak("d3-std");
+    expect(bc32(model, { staat })).toEqual([]);
+  });
+  it("SC4, N52 (BC29): elke middendriehoek van D2 ligt alleen op zijn eigen vel", () => {
+    const { model } = maak("d2-std");
+    expect(bc29(model)).toEqual([]);
+    const op = model.stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel === "beeld.plaatOpVel" && b.beweging?.actie.some((id) => /^MD/.test(id)));
+    expect(op.length).toBeGreaterThan(0);
+    for (const b of op) expect(b.beweging!.actie.filter((id) => /^MD/.test(id)), b.id).toHaveLength(1);
+  });
+  it("CH6: de kast van een chitsu ligt bij binnen bekleden plat: geen plaat ligt in een andere (BC3)", () => {
+    const { model } = maak("chitsu-B-dunne-linnen");
+    expect(bc3(model).filter((x) => x.includes("overlappen"))).toEqual([]);
+    const binnen = model.stappen.find((s) => s.id.startsWith("kast.binnen:"))!;
+    const platen = binnen.beelden[0]!.delen.filter((d) => /^P[123]$/.test(d.blok.id)).map((d) => d.blok);
+    expect(platen).toHaveLength(3);
+    // plat: alle drie op de tafel, naast elkaar
+    expect(Math.max(...platen.map((b) => b.max[1])) - Math.min(...platen.map((b) => b.min[1]))).toBeLessThan(5);
   });
 });
 

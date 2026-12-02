@@ -531,7 +531,9 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   const binnen = stap.fase === 6 || stap.fase === 7;
   const stand: Record<string, number> = {};
   // N57: open tot de tafel
-  if (x && binnen) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
+  // CH6, BB9 (plan 0.8.1, P4): een kast (platen aan linnen) ligt bij binnen bekleden open en plat op de tafel: geen
+  // scharnier in een stand (per scharnier "open tot de tafel" vouwt de platen van een chitsu op elkaar)
+  if (x && binnen && x.soort !== "kast") for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
   const omgedraaid = !!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
