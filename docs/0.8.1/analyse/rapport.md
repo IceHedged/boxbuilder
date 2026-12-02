@@ -366,6 +366,19 @@ De D7-analyse laat drie punten open ("niet zelf invullen"). Zij komen bij de ope
 | V14 | D7: welke vorm heeft de inkeping waar het kruis (C1, C2) en het paneel van de klep bij de achterhoeken samenkomen? |
 | V15 | D7: hoe loopt het ene buitenvel als "Hele bovenkant als klep" uit staat (met vaste bovenplaten)? |
 
+### 9.3a Vraag V16: stroken vóór het papier (V4) tegen schotten vóór samenvoegen (N24, SC3)
+
+Gevonden op 2 december bij het begin van fase P1. V4 zegt: bij D2, D3 en D4 komen de stroken op het kale karton, vóór het buiten bekleden van beide delen. N24 en SC3 zeggen: schotten (en de kraag van D3, de legplanken van D2) komen in de binnen beklede bak, vóór elke andere samenvoeging met die bak. De planner (`kern/handleiding.ts` `plan()`, r. 200–208) voert dat uit met `eerst`.
+
+De twee regels samen geven een kring: de strook moet vóór "buiten bekleden" van de bak, en ná de schotten, die ná "binnen bekleden" komen. Proef met D4 (`fase` en `voor` ook voor de middenbak): `d4-std` krijgt de juiste volgorde, maar `d4-vakken` en `d4-kruis` stoppen met "BV: kring in de bouwvolgorde". De proef is teruggezet. D2 (legplanken) en D3 (kraag) hebben de kring altijd.
+
+| Optie | Wat | Gevolg |
+| --- | --- | --- |
+| A | Een linnen scharnier dat onder het papier ligt, valt buiten N24. Volgorde: skeletten → stroken → buiten → binnen → schotten, kraag of legplanken in de bak (de klep, deur of schaal staat open). | N24, SC3 en 6.6 krijgen een uitzondering. De klep of deur hangt aan de bak tijdens het bekleden (V3). |
+| B | N24 blijft zonder uitzondering. De stroken komen ná het bekleden, zichtbaar op het papier (zoals 0.8.0). | V4 vervalt voor D2, D3 en voor D4 met schotten. BB15 en BB16 ("als de skeletten klaar zijn") worden aangepast. |
+
+Voorstel: **A.** Het doel van N24 is dat je nog bij de bak kunt. Een deel aan een scharnier klapt weg en staat niet in de weg.
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.
