@@ -307,7 +307,10 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       // (de kartonblokken van het exemplaar; het papier van een exemplaar staat ook in de lijst)
       const karton = (ex: string[]) => ex.filter((id) => kartonIds.has(id));
       const anders = new Set(onderdelen.filter((o) => o.exemplaren.length > 1 && o.exemplaren.slice(1).some((ex) => karton(ex).length && karton(ex).every((id) => heeft.has(id)))).flatMap((o) => o.exemplaren[0] ?? []));
-      const mist = [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
+      // SC4, N52 (O19): schotten bekleden: elk vel toont alleen zijn eigen schot; een beeld met één schot mist de andere niet
+      const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
+      const losseSchotten = hs?.soort === "bekleed" && onderdelen.find((o) => o.id === hs.onderdeel)?.soort === "schotten" && [...want].some((id) => heeft.has(id));
+      const mist = losseSchotten ? [] : [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
   }

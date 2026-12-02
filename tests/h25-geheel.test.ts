@@ -2,7 +2,7 @@
 // van dat onderdeel, in de stand van dat onderdeel. Kleine beelden van losse dozen; snel (W1).
 import { describe, expect, it } from "vitest";
 import { handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
-import { bc27, bc30, vastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { bc27, bc29, bc30, vastGegevens } from "../src/boxbuilder/kern/instructie/controle";
 import { metWatVastzit, standTussen } from "../src/boxbuilder/kern/instructie/geheel";
 import { nieuwBeeld, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -89,6 +89,23 @@ describe("N52 op echte templates", () => {
     expect(boven(a, k3)).toBe(false);
     // de bodem A ligt op K1 (de romp staat rechtop)
     expect(a.min[1]).toBeCloseTo(k1.max[1], 1);
+  });
+  // SC4, SC6, O19: de export van de gebruiker, stap 5: SK en SL stonden samen op het vel van één schot
+  it("kabinet met 2 × 2 vakken: elk vel van een schot toont alleen zijn eigen schot (BC29)", () => {
+    const o = kabinet();
+    const r = berekenTemplate(o);
+    const { model } = maakBeeldmodel(o, r, { camera: false });
+    expect(bc29(model)).toEqual([]);
+    const s = model.stappen.find((x) => /^schotten..*buiten/.test(x.id))!;
+    const codes = (b: Beeld) => [...new Set(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.code))];
+    for (const b of s.beelden) expect(codes(b), b.id).toHaveLength(1);
+    // twee vellen (SL, en SK één keer met × 2), elk met zijn eigen schot en met hetzelfde recept
+    const perVel = new Map<string, Beeld[]>();
+    for (const b of s.beelden) for (const vel of new Set(b.papier.filter((p) => p.actie || p.lijm).map((p) => p.id.split(":")[0]!))) perVel.set(vel, [...(perVel.get(vel) ?? []), b]);
+    const recepten = [...perVel.values()].map((l) => l.map((b) => b.soort).join(">"));
+    expect(recepten).toHaveLength(2);
+    expect(recepten[0]).toBe(recepten[1]);
+    expect([...perVel.values()].map((l) => codes(l[0]!)[0]).sort()).toEqual(["SK", "SL"]);
   });
   it.each(["d2", "d3", "d4", "d7", "o3", "bakkentoren"] as const)("%s: in elke stap van een onderdeel staat wat eraan vastzit (BC30)", (id) => {
     const o = nieuwOntwerpVan(id, "nl");

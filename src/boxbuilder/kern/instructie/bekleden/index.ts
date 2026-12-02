@@ -272,7 +272,18 @@ export function bekleden(c: ReceptContext): Beeld[] {
     let skeletE = skelet;
     let kartonE = karton;
     let exemplaar = 0;
-    let g0 = vouw(u, karton, vrij(), soort, c.t, kies, voorkeuren[0]);
+    // SC4, SC6, N52 (O19): het vel van een schot hoort bij dat schot (de naam van het vel begint met de code: "SL",
+    // "SK.1"). Alleen dat schot staat in de beelden van dit vel; een ander schot heeft zijn eigen vel.
+    if (soort === "schot" && x?.soort === "schotten") {
+      const doelCode = deel.naam.split(".")[0]!;
+      const eigen = karton.filter((b) => b.code === doelCode);
+      if (eigen.length && eigen.length < karton.length) {
+        kartonE = eigen;
+        skeletE = skelet.filter((b) => b.code === doelCode);
+        exemplaar = [...new Set(karton.map((b) => b.code))].indexOf(doelCode);
+      }
+    }
+    let g0 = vouw(u, kartonE, vrij(), soort, c.t, kies, voorkeuren[0]);
     if (soort === "polygoon" && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
       // (alleen de vrije zijden: een zijde met een vel telt niet als passend)
       let beste = pasVorm(g0, karton, vrij());
