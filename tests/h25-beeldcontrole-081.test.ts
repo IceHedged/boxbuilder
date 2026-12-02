@@ -1,0 +1,162 @@
+// Plan 0.8.1, P0 (H25.10, N48: BC2b, BC3x, BC17–BC29): elke nieuwe controle vindt een gemaakte fout en laat een goed
+// beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { BC_EXTRA, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
+import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
+import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
+import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
+
+const doos = (id: string, min: Vec3, max: Vec3, extra: Partial<Blok3D> = {}): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max, ...extra });
+const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", geest = false): BeeldDeel => ({ blok: b, rol, ...(geest ? { geest: true } : {}) });
+const beeld = (x: Partial<Beeld> = {}, i = 0, stap = 1): Beeld => nieuwBeeld(stap, i, { soort: "plaatsen", camera: "boven-voor-rechts", groep: "bak", zin: { sleutel: "z" + i }, ...x });
+const stap = (nummer: number, id: string, ...b: Beeld[]) => ({ nummer, id, kop: { sleutel: "k" }, nodig: { karton: [], papier: [], hulp: [] }, beelden: b });
+const model = (...b: Beeld[]): Beeldmodel => ({ kaart: "t", template: "o2", actiekleur: KLEUR.actie, lijmkleur: KLEUR.lijm, patroon: [], stappen: [stap(1, "s", ...b)] });
+const materiaal = { soort: "papier" as const, rol: "p1", kleur: "#7fb3d5", vlak: "v", stap: 1 };
+const vel = (id: string, punten: Vec3[], extra: Partial<BeeldPapier> = {}): BeeldPapier => ({ id, punten, materiaal, ...extra });
+const pijl = { soort: "recht" as const, van: [0, 10, 0] as Vec3, naar: [0, 0, 0] as Vec3 };
+
+describe("BC2b: zichtbaarheid als een geest afdekt", () => {
+  // de kijker staat op (+1, +1, +1): een doos bij de kijker dekt de doos achter hem
+  const achter = doos("A", [0, 0, 0], [10, 10, 10]);
+  const voor = doos("V", [12, 0, 12], [40, 30, 40]);
+  it("een actiedeel achter een geest: goed voor BC2, fout voor BC2b", () => {
+    const m = model(beeld({ delen: [deel(achter, "actie"), deel(voor, "rest", true)] }));
+    expect(bc2(m)).toEqual([]);
+    expect(bc2b(m)).toHaveLength(1);
+  });
+  it("een vrij actiedeel is goed; een tweede beeld van achter maakt het goed", () => {
+    expect(bc2b(model(beeld({ delen: [deel(achter, "actie")] })))).toEqual([]);
+    const a = beeld({ delen: [deel(achter, "actie"), deel(voor, "rest", true)] }, 0);
+    const b = beeld({ delen: [deel(achter, "actie"), deel(voor, "rest", true)], camera: "boven-achter-links", vanAchter: true }, 1);
+    expect(bc2b(model(a, b))).toEqual([]);
+  });
+});
+
+describe("BC3x: papier door karton, exacte doorsnede", () => {
+  const plaat = doos("SL", [0, 0, 0], [100, 2, 60]);
+  // een vel dat rechtop door de liggende plaat staat: geen hoekpunt en geen midden in de plaat
+  const rechtop = vel("P1:a", [[50, -20, 5], [50, 20, 5], [50, 20, 55], [50, -20, 55]]);
+  it("BC3 (hoekpunten) mist een vel door een dunne plaat; BC3x vindt het", () => {
+    const m = model(beeld({ delen: [deel(plaat)], papier: [rechtop] }));
+    expect(bc3(m)).toEqual([]);
+    expect(bc3x(m).join()).toMatch(/snijdt door SL/);
+    expect(oppervlakInBlok(rechtop.punten, plaat, 0.3)).toBeCloseTo(1.4 * 50, 5);
+  });
+  it("een vel op de zijde van de plaat en een vel ernaast zijn goed", () => {
+    const op = vel("P1:b", [[5, 2, 5], [95, 2, 5], [95, 2, 55], [5, 2, 55]]);
+    const naast = vel("P1:c", [[120, 0, 5], [200, 0, 5], [200, 0, 55], [120, 0, 55]]);
+    expect(bc3x(model(beeld({ delen: [deel(plaat)], papier: [op, naast] })))).toEqual([]);
+  });
+});
+
+describe("BC17: een draaiend deel in een skeletstap", () => {
+  const bak = doos("B1", [0, 0, 0], [100, 50, 2]);
+  const klep = doos("MK", [0, 50, 0], [100, 52, 60]);
+  const r = { scharnieren: [{ id: "middenklep", blokken: ["MK"], punt: [0, 50, 0] as Vec3, as: [1, 0, 0] as Vec3, hoek: 1.9, volgorde: 1 }] };
+  it("de klep in het skelet is een fout; in een samenvoegstap niet", () => {
+    const m = model(beeld({ delen: [deel(bak, "gastheer"), deel(klep, "actie")] }));
+    expect(bc17(m, { r, stappen: [{ nummer: 1, soort: "bouw" }] })).toHaveLength(1);
+    expect(bc17(m, { r, stappen: [{ nummer: 1, soort: "samenvoegen" }] })).toEqual([]);
+    expect(bc17(model(beeld({ delen: [deel(bak, "actie")] })), { r, stappen: [{ nummer: 1, soort: "bouw" }] })).toEqual([]);
+  });
+});
+
+describe("BC18: panelen per vel", () => {
+  const paneel = (i: number): BeeldPapier => vel(`P5:${i}`, [[i, 0, 0], [i + 1, 0, 0], [i + 1, 0, 5]]);
+  it("21 panelen is een fout; 20 niet; twee vellen tellen apart", () => {
+    expect(bc18(model(beeld({ papier: Array.from({ length: 21 }, (_, i) => paneel(i)) })))).toHaveLength(1);
+    expect(bc18(model(beeld({ papier: Array.from({ length: 20 }, (_, i) => paneel(i)) })))).toEqual([]);
+    expect(bc18(model(beeld({ papier: [...Array.from({ length: 15 }, (_, i) => paneel(i)), ...Array.from({ length: 15 }, (_, i) => ({ ...paneel(i), id: `P6:${i}` }))] })))).toEqual([]);
+  });
+});
+
+describe("BC20: een strook op een vlak dat al bekleed is", () => {
+  const k1 = doos("K1", [0, 0, 0], [50, 2, 40]);
+  const k2 = doos("K2", [53, 0, 0], [100, 2, 40]);
+  const helft = (id: string, x0: number, x1: number) => doos(id, [x0, 2, 0], [x1, 2.3, 40], { groep: "scharnier-binnen", materiaal: "papier" });
+  const r = { linnenScharnieren: [{ id: "K1-K2.binnen", platen: ["K1", "K2"], stroken: [{ id: "s:K1" }, { id: "s:K2" }] }] } as never;
+  const b = beeld({ zin: { sleutel: "beeld.strookLeg" }, delen: [deel(k1), deel(k2), deel(helft("s:K1", 40, 51.5), "actie"), deel(helft("s:K2", 51.5, 63), "actie")] });
+  // de bovenkant van K1: het zijvlak met de normaal +y
+  const staat = (bekleed: boolean): Staat[] => [{ materiaal: new Map(bekleed ? [0, 1, 2, 3, 4, 5].map((i) => [`K1#${i}`, { ...materiaal, stap: 0, vlak: "kast.binnen" }]) : []) } as unknown as Staat];
+  it("op papier is een fout; op kaal karton niet", () => {
+    expect(bc20(model(b), { r, staat: staat(true) })).toHaveLength(1);
+    expect(bc20(model(b), { r, staat: staat(false) })).toEqual([]);
+  });
+});
+
+describe("BC21: lijm zonder lijmvlak, beeld zonder actiedeel", () => {
+  const a = doos("A", [0, 0, 0], [10, 10, 10]);
+  const stappen = [{ nummer: 1, soort: "bouw" as const }];
+  it("symbool lijm zonder arcering", () => {
+    expect(bc21(model(beeld({ delen: [deel(a, "actie")], symbolen: [{ soort: "lijm" }] })), { stappen })).toHaveLength(1);
+    expect(bc21(model(beeld({ delen: [deel(a, "actie")], symbolen: [{ soort: "lijm" }], lijm: [{ blok: "A", index: 0, punten: [] }] })), { stappen })).toEqual([]);
+    expect(bc21(model(beeld({ papier: [vel("P1:a", [[0, 0, 0], [5, 0, 0], [5, 0, 5]], { actie: true, lijm: true })], symbolen: [{ soort: "lijm" }] })), { stappen })).toEqual([]);
+  });
+  it("geen actiedeel: fout, behalve bij controleren en klaar", () => {
+    expect(bc21(model(beeld({ delen: [deel(a)] })), { stappen })).toHaveLength(1);
+    expect(bc21(model(beeld({ delen: [deel(a)], soort: "controleren" })), { stappen })).toEqual([]);
+    expect(bc21(model(beeld({ delen: [deel(a)] })), { stappen: [{ nummer: 1, soort: "klaar" }] })).toEqual([]);
+  });
+});
+
+describe("BC22: lengte van de zin", () => {
+  const tekst = (t: { sleutel: string }) => t.sleutel;
+  it("16 woorden is een fout; 15 niet; meer dan 2 regels is een fout", () => {
+    const woorden = (n: number) => Array.from({ length: n }, () => "woord").join(" ");
+    expect(bc22(model(beeld({ zin: { sleutel: woorden(16) } })), tekst)).toHaveLength(1);
+    expect(bc22(model(beeld({ zin: { sleutel: woorden(15) } })), tekst)).toEqual([]);
+    expect(bc22(model(beeld({ zin: { sleutel: woorden(12) } })), tekst, () => 3)).toHaveLength(1);
+    expect(bc22(model(beeld({ zin: { sleutel: woorden(12) } })), tekst, () => 2)).toEqual([]);
+  });
+});
+
+describe("BC23: handeling zonder pijl", () => {
+  it("vouwen zonder pijl; plaatsen zonder pijl en zonder richtlijnen", () => {
+    expect(bc23(model(beeld({ soort: "vouwen" })))).toHaveLength(1);
+    expect(bc23(model(beeld({ soort: "vouwen", pijlen: [pijl] })))).toEqual([]);
+    expect(bc23(model(beeld({ soort: "plaatsen" })))).toHaveLength(1);
+    expect(bc23(model(beeld({ soort: "plaatsen", richtlijnen: [{ van: [0, 10, 0], naar: [0, 0, 0] }] })))).toEqual([]);
+    expect(bc23(model(beeld({ soort: "aandrukken" })))).toEqual([]);
+  });
+});
+
+describe("BC27: wat vastzit, staat niet los", () => {
+  const wand = doos("RA", [0, 0, 0], [100, 60, 2]);
+  const schot = doos("SK", [49, 0, 2], [51, 60, 40]);
+  const kast = doos("K1", [-5, -2, -5], [105, 0, 60]);
+  const g: VastGegevens = {
+    onderdelen: [{ id: "romp", soort: "bak", blokken: ["RA"] }, { id: "schotten", soort: "schotten", blokken: ["SK"] }, { id: "kast", soort: "kast", blokken: ["K1"] }] as VastGegevens["onderdelen"],
+    samenvoegingen: [{ id: "schottenIn", delen: ["romp", "schotten"], verbinding: "inzet" }, { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm" }],
+    dicht: [wand, schot, kast],
+    draait: new Set(),
+  };
+  const schuif = (b: Blok3D, d: Vec3): Blok3D => ({ ...b, min: [b.min[0] + d[0], b.min[1] + d[1], b.min[2] + d[2]], max: [b.max[0] + d[0], b.max[1] + d[1], b.max[2] + d[2]] });
+  const m = (later: Beeld): Beeldmodel => ({ ...model(), stappen: [stap(1, "samen.schottenIn", beeld({ delen: [deel(wand), deel(schuif(schot, [0, 80, 0]), "actie")] })), stap(2, "samen.rompOpK1", later)] });
+  it("het schot blijft staan terwijl de romp beweegt: fout", () => {
+    expect(bc27(m(beeld({ delen: [deel(kast), deel(schuif(wand, [0, 50, 0]), "actie"), deel(schot, "actie")] }, 0, 2)), g)).toHaveLength(1);
+  });
+  it("romp en schot bewegen samen: goed; vóór het samenvoegen mag het schot los staan", () => {
+    expect(bc27(m(beeld({ delen: [deel(kast), deel(schuif(wand, [0, 50, 0]), "actie"), deel(schuif(schot, [0, 50, 0]), "actie")] }, 0, 2)), g)).toEqual([]);
+  });
+  it("een draaiend deel telt niet mee", () => {
+    expect(bc27(m(beeld({ delen: [deel(schuif(wand, [0, 50, 0]), "actie"), deel(schot, "actie")] }, 0, 2)), { ...g, draait: new Set(["SK"]) })).toEqual([]);
+  });
+});
+
+describe("N48: de nieuwe controles staan in het regeldocument", () => {
+  it("H25.10 en H10", () => {
+    const regels = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+    expect(BC_EXTRA.filter((c) => !regels.includes(`| ${c} |`))).toEqual([]);
+    expect(regels).toContain("| N48 |");
+  });
+});
+
+describe("BC29: één plaat per vel", () => {
+  const w = (actie: string[]) => ({ actie, richting: [0, -1, 0] as Vec3, afstand: 25, begin: [0, 25, 0] as Vec3, eind: [0, 0, 0] as Vec3 });
+  it("SK en SL samen op één vel is een fout", () => {
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1", "SL1"]) })))).toHaveLength(1);
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1"]) })))).toEqual([]);
+  });
+});

@@ -104,6 +104,7 @@ export function matrix(): Geval[] {
   sjabloon("o3", "o3", "Clamshell met lade", "een", "kast in sierpapier: losse linnen stroken");
   voeg("o3-vakken", "o3", "Clamshell met lade", "bak boven: 2 vakken; lade: 2 vakken", "standaard", "schotten in de bovenbak en in de lade (LD1–LD4)", (o) => vakken(vakken(o, "bakBoven", gelijkeIndeling("lengte", [2])), "lade1", gelijkeIndeling("lengte", [2])));
   voeg("o3-vrij", "o3", "Clamshell met lade", "vrije modus (fixture 0.6: uitzondering en vrij deel)", "Li 65, Wi 32, Hk 15, Hb 27", "fixture tests/fixtures/0.6: blokken uit de vrije modus (VB1)", () => fixture("tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder", "o3-vrij"));
+  voeg("o3-kruis", "o3", "Clamshell met lade", "bak boven: kruis 2 × 2; lade: kruis 2 × 2", "standaard", "plan 0.8.1, P0: kruisschotten in de bovenbak en in de lade samen", (o) => vakken(vakken(o, "bakBoven", kruis(gelijkeIndeling("lengte", [2, 2]))), "lade1", kruis(gelijkeIndeling("lengte", [2, 2]))));
   extreem("o3", "o3", "Clamshell met lade", { Li: 80, Wi: 55, Hk: 18, Hb: 25 }, { Li: 320, Wi: 230, Hk: 80, Hb: 80 });
 
   // ---- o4 kabinet
@@ -113,6 +114,10 @@ export function matrix(): Geval[] {
   voeg("o4-sluiting-3", "o4", "Kabinet", "sluiting: 3 pennen", "standaard", "aantal sluitingen", (o) => ({ ...o, sluiting: { aantal: 3, penLengte: 30 } }));
   voeg("o4-geen-schot", "o4", "Kabinet", "bak boven: 1 vak", "standaard", "de stappen van de schotten vervallen", (o) => vakken(o, "bakBoven", gelijkeIndeling("lengte", [1])));
   voeg("o4-lade-vakken", "o4", "Kabinet", "lade: 3 vakken", "standaard", "schotten in de lade", (o) => vakken(o, "lade1", gelijkeIndeling("lengte", [3])));
+  // plan 0.8.1, P0 (rapport 9.4): meer dan één onderdeel in één beeld
+  voeg("o4-vakken-2x2", "o4", "Kabinet", "bak boven: 2 × 2 vakken (doorlopend schot en korte schotten)", "standaard", "export van de gebruiker (Kabinet.pdf): schotten in een romp op een kast, met een lade", (o) => vakken(o, "bakBoven", gelijkeIndeling("lengte", [2, 2])));
+  voeg("o4-kruis", "o4", "Kabinet", "bak boven: 2 × 2 vakken, methode kruis", "standaard", "kruisschotten in een romp op een kast", (o) => vakken(o, "bakBoven", kruis(gelijkeIndeling("lengte", [2, 2]))));
+  voeg("o4-kruis-lade", "o4", "Kabinet", "bak boven: kruis 2 × 2; lade: 3 vakken", "standaard", "schotten in de romp en in de lade samen", (o) => vakken(vakken(o, "bakBoven", kruis(gelijkeIndeling("lengte", [2, 2]))), "lade1", gelijkeIndeling("lengte", [3])));
   extreem("o4", "o4", "Kabinet", { Li: 90, Wi: 70, Hk: 20, Hb: 30 }, { Li: 320, Wi: 230, Hk: 80, Hb: 120 });
 
   // ---- o5 ladekast
@@ -168,6 +173,7 @@ export function matrix(): Geval[] {
   voeg("d4-std", "d4", "D4 vleugelkubus", "standaard (lint)", "Mx 94, Mz 94, Mh 92", "standaardkaart", std);
   voeg("d4-sluiting-pen", "d4", "D4 vleugelkubus", "sluiting = pen en lus", "standaard", "een sluitingstap erbij", (o) => zet(o, { sluiting: 1 }));
   voeg("d4-vakken", "d4", "D4 vleugelkubus", "middenbak: 2 vakken", "standaard", "een schot in de middenbak", (o) => vakken(o, "middenbak", gelijkeIndeling("lengte", [2])));
+  voeg("d4-kruis", "d4", "D4 vleugelkubus", "middenbak: kruis 2 × 2", "standaard", "plan 0.8.1, P0: kruisschotten in een bak met vleugels", (o) => vakken(o, "middenbak", kruis(gelijkeIndeling("lengte", [2, 2]))));
   extreem("d4", "d4", "D4 vleugelkubus", { Mx: 50, Mz: 50, Mh: 50 }, { Mx: 200, Mz: 160, Mh: 180 });
 
   // ---- d6 molenwiek

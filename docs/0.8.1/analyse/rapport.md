@@ -356,7 +356,7 @@ Bron: `docs/Boxbuilder – analyse 0.8.0 middenklep en ronde uitsparing (D7).md`
 | Tweede fout: het vel met de boog gaat naar KB in plaats van KU; `plaatsBasis` en `pasVorm` vergelijken alleen de maat. | O2 (zonder eigen proef). | De D7-analyse is hier het bewijs voor O2. |
 | De BSP splitst langs de 19 zijvlakken van KU. | Niet gezien. | Extra rekenwerk, geen fout in het beeld. |
 
-**Het besluit van 1 december wijkt af van voorstel V1.** V1 (optie A) zette de klep MK ná het bekleden aan de bak. Het besluit zegt: buitenstrook vóór het buiten bekleden; één buitenvel over doos en klep; binnenstrook ná buiten en vóór binnen. Voorstel: het besluit van 1 december geldt voor MK. V1 blijft gelden voor de vaste bovenplaten BP. Dit vraagt een bevestiging.
+**Het besluit van 1 december wijkt af van voorstel V1.** V1 (optie A) zette de klep MK ná het bekleden aan de bak. Het besluit zegt: buitenstrook vóór het buiten bekleden; één buitenvel over doos en klep; binnenstrook ná buiten en vóór binnen. Voorstel: het besluit van 1 december geldt voor MK. V1 blijft gelden voor de vaste bovenplaten BP. **Besluit gebruiker (2 december 2026): het besluit van 1 december geldt voor MK.**
 
 De D7-analyse laat drie punten open ("niet zelf invullen"). Zij komen bij de open vragen:
 

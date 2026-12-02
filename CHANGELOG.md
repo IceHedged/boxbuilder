@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 0.8.1 (in uitvoering) – plan 0.8.1
+
+Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rapport.md). Besluit gebruiker (2 december 2026): de voorstellen V1 tot V12 zijn akkoord; voor de middenklep van D7 geldt het besluit van 1 december, niet V1. Regeldocument: N48 en de tabel in 25.10.
+
+- **P0, testset en controles** (tests eerst; de tekeningen van de app zijn niet veranderd):
+  - Nieuwe controles in `kern/instructie/controle.ts`: BC2b (zichtbaar als de geest afdekt), BC3x (papier door karton, exacte doorsnede), BC17 (draaiend deel in het skelet), BC18 (meer dan 20 panelen), BC20 (strook op bekleed vlak), BC21 (lijm zonder lijmvlak, beeld zonder actiedeel), BC22 (zin te lang), BC23 (handeling zonder pijl), BC27 (vast, maar los getekend), BC29 (meer platen op één vel). Elke controle heeft een gemaakte fout in `tests/h25-beeldcontrole-081.test.ts`.
+  - `tests/h25-beeldcontrole-081.zwaar.test.ts` (`ZWAAR=1`, 75 s): BC1–BC15 zonder BC8, BC16 en de nieuwe controles op de matrix. Rode start in `tests/fixtures/0.8.1/rood-081.json` (131 gevallen, 7 400 beelden): BC2 12, BC3 174, BC10 18, BC12 23, BC15 6, N45 1, BC2b 1 724, BC3x 627, BC17 7, BC18 659, BC20 85, BC21 9, BC22 391, BC23 480, BC27 50, BC29 20. Een aantal mag alleen dalen; het doel is 0.
+  - De matrix heeft vijf gevallen erbij met meer dan één onderdeel in één beeld: `o4-vakken-2x2` (de export "Kabinet" van de gebruiker), `o4-kruis`, `o4-kruis-lade`, `o3-kruis`, `d4-kruis`. Zij zijn nog niet gerenderd en niet bekeken; [matrix.md](docs/0.8.1/analyse/matrix.md) toont nog de 126 van de analyse.
+  - Nog niet gebouwd (latere fase): BC19, BC24–BC26, BC28; BC14 telt nog geen functies.
+
 ## Analyse 0.8.1 – 1 december 2026
 
 Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).

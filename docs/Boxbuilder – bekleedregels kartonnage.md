@@ -931,6 +931,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | N45 | **Beeldcontrole is een harde test.** De export stopt bij een fout van de beeldcontrole (hoofdstuk 12). | H25 |
 | N46 | **Legenda vooraan.** Na het voorblad komt een pagina met alle kleuren, lijnen en symbolen. | H25 |
 | N47 | **Eén tekenweg.** Alle templates (ook de kraagdoos van 0.1) gebruiken het nieuwe beeldmodel. De oude weg (`isometrie.ts` `tafereel()`, `stapPagina()`, `hoekuitsnede()`) verdwijnt. | H25 |
+| N48 | **Plan 0.8.1: de beeldcontrole draait op de matrix** (besluit gebruiker, 2 dec 2026: de voorstellen V1–V12 van `docs/0.8.1/analyse/rapport.md` zijn akkoord). Nieuwe controles BC2b, BC3x, BC17, BC18, BC20–BC23, BC27 en BC29 (25.10). Voor de middenklep van D7 geldt het besluit van 1 dec 2026 (`docs/Boxbuilder – analyse 0.8.0 middenklep en ronde uitsparing (D7).md`), niet voorstel V1; V1 geldt voor de vaste bovenplaten. | H25 |
 
 ---
 
@@ -2232,6 +2233,23 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC13 | Contrast: papier en karton ΔE ≥ 12 of patroon; actie- en lijmkleur ΔE ≥ 25 van elk papier (BT1–BT3) | 0 fouten |
 | BC14 | Elk vlaktype heeft een recept (BR3); geen opvulbeeld | 0 fouten |
 | BC15 | Strook op de spleet (SN5) | 0 fouten |
+
+**Plan 0.8.1 (N48).** De controles hieronder komen uit de analyse van 0.8.0 (`docs/0.8.1/analyse/rapport.md`). Zij draaien, met BC1–BC15, op de matrix van de analyse (`scripts/analyse-matrix.ts`: elke template met elke optie die de constructie verandert, een kleine en een grote maat). De aantallen van 0.8.0 staan in `tests/fixtures/0.8.1/rood-081.json`; een aantal mag alleen dalen en het doel is 0.
+
+| # | Test | Grens |
+| --- | --- | --- |
+| BC2b | Zichtbaarheid van het actiedeel en het doelvlak als een geest wél afdekt | ≥ 60 % per beeld, of een tweede beeld (KH4) met ≥ 60 % |
+| BC3x | Geen paneel snijdt door een blok karton; de doorsnede is exact (BC3 meet alleen hoekpunten en het midden) | ≤ 2 mm², 0,3 mm diep |
+| BC17 | Een deel dat om een scharnier draait, staat niet in een skeletstap met een vast deel (GV1) | 0 fouten |
+| BC18 | Een vel heeft in een beeld ten hoogste 20 panelen (BR1) | 0 fouten |
+| BC20 | Een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is (BB15, BB16, BV5) | 0 fouten |
+| BC21 | Een beeld met het symbool lijm heeft een lijmvlak (N40); elk beeld heeft een actiedeel (N39), behalve controleren en klaar | 0 fouten |
+| BC22 | Een zin heeft ten hoogste 15 woorden (TS1) en past in 2 regels in het smalste kader (73 mm) | 0 fouten |
+| BC23 | Vouwen heeft een pijl; plaatsen en schuiven hebben een pijl of richtlijnen (BT6) | 0 fouten |
+| BC27 | Twee onderdelen die met lijm of als inzet zijn samengevoegd, staan in elk later beeld in dezelfde onderlinge stand (HM3) | ≤ 1 mm tussen de middens van hun blokken |
+| BC29 | Een beeld legt ten hoogste één losse plaat op een vel (elk schot zijn eigen vel) | 0 fouten |
+
+BC19 (elk paneel op zijn doelvlak), BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
 
 De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 

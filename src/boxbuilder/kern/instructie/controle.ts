@@ -1,10 +1,11 @@
-// H25.10 (plan 0.8, BC1–BC15, N45): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
+// H25.10 (plan 0.8, BC1–BC15, N45; plan 0.8.1, N48: BC2b, BC3x, BC17–BC29): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
 // Elke controle geeft een lijst fouten (tekst); leeg = goed. De export stopt bij een fout (N45). Geen DOM.
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
-import type { HStap } from "../handleiding";
+import { handleidingBlokken, type HStap } from "../handleiding";
 import { onderdelenVan, type Onderdeel, type Samenvoeging } from "../onderdelen";
 import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
+import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { projecteer, vlakkenVan } from "../zicht";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
@@ -593,4 +594,264 @@ export function bc16(m: Beeldmodel): string[] {
     });
   }
   return uit;
+}
+
+// ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
+
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29"];
+
+/** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
+export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const zicht = s.beelden.map((b) => {
+      if (!heeftDoel(b) || b.soort === "snijden") return 1;
+      const doel = doelVan(b);
+      return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+    });
+    s.beelden.forEach((b, i) => {
+      if (zicht[i]! >= grens || b.vanAchter) return;
+      const ander = s.beelden.findIndex((x, j) => j !== i && x.vanAchter && x.soort === b.soort && zicht[j]! >= grens);
+      if (ander < 0) uit.push(`${fmt(b)}: ${Math.round(zicht[i]! * 100)} % zichtbaar als de geest afdekt`);
+    });
+  }
+  return uit;
+}
+
+/** Het oppervlak (mm²) van een veelhoek in de ruimte. */
+function oppervlak3(p: Vec3[]): number {
+  const s: Vec3 = [0, 0, 0];
+  for (let i = 1; i + 1 < p.length; i++) {
+    const u: Vec3 = [p[i]![0] - p[0]![0], p[i]![1] - p[0]![1], p[i]![2] - p[0]![2]];
+    const v: Vec3 = [p[i + 1]![0] - p[0]![0], p[i + 1]![1] - p[0]![1], p[i + 1]![2] - p[0]![2]];
+    s[0] += u[1] * v[2] - u[2] * v[1];
+    s[1] += u[2] * v[0] - u[0] * v[2];
+    s[2] += u[0] * v[1] - u[1] * v[0];
+  }
+  return Math.hypot(...s) / 2;
+}
+
+/** BC3x: het oppervlak van een veelhoek dat meer dan `diep` binnen een blok ligt (knippen met elk vlak van het blok). */
+export function oppervlakInBlok(punten: Vec3[], blok: Blok3D, diep: number): number {
+  let p = punten;
+  for (const v of lichaam(blok)) {
+    const uit: Vec3[] = [];
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i]!;
+      const b = p[(i + 1) % p.length]!;
+      const da = v.c - diep - dot(v.n, a);
+      const db = v.c - diep - dot(v.n, b);
+      if (da >= 0) uit.push(a);
+      if (da >= 0 !== db >= 0) {
+        const t = da / (da - db);
+        uit.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+      }
+    }
+    p = uit;
+    if (p.length < 3) return 0;
+  }
+  return oppervlak3(p);
+}
+
+/**
+ * BC3x, BR5: geen paneel snijdt door een blok karton. De doorsnede is exact (BC3 meet alleen de hoekpunten en het
+ * midden van een paneel; een dunne plaat valt daartussen). Grens: meer dan 2 mm², 0,3 mm diep.
+ */
+export function bc3x(m: Beeldmodel, opp = 2, diep = 0.3): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const karton = b.delen.map((d) => d.blok).filter((z) => z.materiaal === "karton" && !z.volgt && !isStrook(z));
+    const door = new Map<string, number>();
+    for (const p of b.papier) {
+      if (p.punten.length < 3) continue;
+      for (const k of karton) {
+        const a = oppervlakInBlok(p.punten, k, diep);
+        if (a > opp) door.set(k.id, (door.get(k.id) ?? 0) + a);
+      }
+    }
+    if (door.size) uit.push(`${fmt(b)}: papier snijdt door ${[...door].map(([id, a]) => `${id} (${Math.round(a)} mm²)`).join(", ")}`);
+  }
+  return uit;
+}
+
+/** BC17: alle blokken die met een scharnier meedraaien (ook via een scharnier met dit scharnier als ouder). */
+function draaiend(r: Pick<TemplateResultaat, "scharnieren">): { id: string; blokken: Set<string> }[] {
+  const lijst = r.scharnieren ?? [];
+  const van = (id: string): string[] => [...(lijst.find((s) => s.id === id)?.blokken ?? []), ...lijst.filter((s) => s.ouder === id).flatMap((s) => van(s.id))];
+  return lijst.map((s) => ({ id: s.id, blokken: new Set(van(s.id)) }));
+}
+
+/** BC17, GV1: een deel dat om een scharnier draait, wordt niet in een skeletstap aan een vast deel gelijmd. */
+export function bc17(m: Beeldmodel, ctx: { r: Pick<TemplateResultaat, "scharnieren">; stappen: Pick<HStap, "nummer" | "soort">[] }): string[] {
+  const uit: string[] = [];
+  const sets = draaiend(ctx.r);
+  for (const s of m.stappen) {
+    if (ctx.stappen.find((x) => x.nummer === s.nummer)?.soort !== "bouw") continue;
+    const ids = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol !== "rest" && d.blok.materiaal === "karton" && !isStrook(d.blok)).map((d) => d.blok.id)));
+    for (const sch of sets) {
+      const mee = [...ids].filter((id) => sch.blokken.has(id));
+      const vast = [...ids].filter((id) => !sch.blokken.has(id));
+      if (mee.length && vast.length) uit.push(`stap ${s.nummer}: scharnier ${sch.id}: ${mee.join("+")} draait, maar staat in het skelet met ${vast.slice(0, 6).join("+")}`);
+    }
+  }
+  return uit;
+}
+
+/** BC18, BR1: een vel heeft in een beeld ten hoogste 20 panelen. */
+export function bc18(m: Beeldmodel, grens = 20): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const perVel = new Map<string, number>();
+    for (const p of b.papier) perVel.set(p.id.split(":")[0]!, (perVel.get(p.id.split(":")[0]!) ?? 0) + 1);
+    for (const [vel, n] of perVel) if (n > grens) uit.push(`${fmt(b)}: vel ${vel}: ${n} panelen`);
+  }
+  return uit;
+}
+
+/** BC20: het zijvlak van een plaat waar een strookhelft op ligt. */
+function vlakOnder(strook: Blok3D, plaat: Blok3D): number | undefined {
+  for (const a of vlakkenVan(strook)) for (const f of vlakkenVan(plaat)) {
+    if (dot(a.normaal, f.normaal) > -0.999) continue;
+    if (Math.abs(dot(f.normaal, a.punten[0]!) - dot(f.normaal, f.punten[0]!)) > 0.6) continue;
+    if (doorsnedeOppervlak(a.punten, f.punten, f.normaal) > 1) return f.index;
+  }
+  return undefined;
+}
+
+/** BC20, BB15, BB16, BV5: een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is. Eén melding per stap. */
+export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: Pick<TemplateResultaat, "linnenScharnieren"> }): string[] {
+  const uit = new Set<string>();
+  for (const s of m.stappen) {
+    const voor = ctx.staat[s.nummer - 1];
+    if (!voor) continue;
+    for (const b of s.beelden) {
+      // (alleen in een beeld waarin de strook gelegd wordt: bij dichtklappen beweegt een strook mee met zijn plaat)
+      if (!/strook/i.test(b.zin.sleutel)) continue;
+      for (const sch of ctx.r.linnenScharnieren ?? []) {
+        const helften = sch.stroken.map((x) => b.delen.find((d) => d.blok.id === x.id && d.rol === "actie")?.blok);
+        if (helften.some((h) => !h)) continue;
+        helften.forEach((helft, i) => {
+          const plaat = b.delen.find((d) => d.blok.id === sch.platen[i])?.blok;
+          const index = plaat ? vlakOnder(helft!, plaat) : undefined;
+          const mat = plaat && index !== undefined ? voor.materiaal.get(`${plaat.id}#${index}`) : undefined;
+          if (mat) uit.add(`stap ${s.nummer}: strook ${sch.id} ligt op ${plaat!.id}, al bekleed in stap ${mat.stap} (vlak ${mat.vlak})`);
+        });
+      }
+    }
+  }
+  return [...uit];
+}
+
+/** BC21, N39, N40: een beeld met het symbool lijm heeft een lijmvlak; elk beeld heeft een actiedeel (behalve controleren en klaar). */
+export function bc21(m: Beeldmodel, ctx: { stappen: Pick<HStap, "nummer" | "soort">[] }): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const klaar = ctx.stappen.find((x) => x.nummer === s.nummer)?.soort === "klaar";
+    for (const b of s.beelden) {
+      if (b.symbolen.some((x) => x.soort === "lijm") && b.lijm.length === 0 && !b.papier.some((p) => p.lijm)) uit.push(`${fmt(b)}: symbool lijm zonder lijmvlak`);
+      const actie = b.delen.some((d) => d.rol === "actie") || b.papier.some((p) => p.actie);
+      if (!actie && b.soort !== "controleren" && !klaar) uit.push(`${fmt(b)}: geen actiedeel (${b.soort})`);
+    }
+  }
+  return uit;
+}
+
+/** BC22, TS1: een zin heeft ten hoogste 15 woorden en past in 2 regels (`regels` = het aantal regels in het smalste kader). */
+export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: string) => number): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.vanAchter) continue;
+    const z = tekst(b.zin);
+    const n = z.split(/\s+/).length;
+    if (n > 15) uit.push(`${fmt(b)}: ${n} woorden: "${z}"`);
+    else if (regels && regels(z) > 2) uit.push(`${fmt(b)}: ${regels(z)} regels: "${z}"`);
+  }
+  return uit;
+}
+
+/** BC23, BT6: vouwen heeft een pijl; plaatsen en schuiven hebben een pijl of richtlijnen. */
+export function bc23(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.soort === "vouwen" && b.pijlen.length === 0) uit.push(`${fmt(b)}: vouwen zonder pijl`);
+    if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) uit.push(`${fmt(b)}: ${b.soort} zonder pijl en zonder richtlijnen`);
+  }
+  return uit;
+}
+
+/** BC27: wat de controle nodig heeft om te weten wat vastzit. */
+export interface VastGegevens {
+  onderdelen: Pick<Onderdeel, "id" | "soort" | "blokken">[];
+  samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding">[];
+  /** De blokken in de gesloten stand. */
+  dicht: Blok3D[];
+  /** De blokken die om een scharnier draaien. */
+  draait: ReadonlySet<string>;
+}
+
+const kernVan = (b: Blok3D): Vec3 => midden(hoekenVan(b));
+
+/**
+ * BC27, HM3: twee onderdelen die met lijm of als inzet zijn samengevoegd, staan in elk later beeld in dezelfde
+ * onderlinge stand als in de gesloten doos (± 1 mm tussen de middens van hun blokken). De platen van een kast en
+ * draaiende delen tellen niet mee (zij bewegen na het samenvoegen).
+ */
+export function bc27(m: Beeldmodel, g: VastGegevens, tol = 1): string[] {
+  const uit: string[] = [];
+  const dicht = new Map(g.dicht.map((b) => [b.id, kernVan(b)]));
+  const van = new Map<string, string>();
+  for (const x of g.onderdelen) if (x.soort !== "kast") for (const b of x.blokken) van.set(b, x.id);
+  const groep = new Map(g.onderdelen.map((x) => [x.id, x.id]));
+  const wortel = (id: string): string => (groep.get(id) === id || !groep.has(id) ? id : wortel(groep.get(id)!));
+  const afstand = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const s of m.stappen) {
+    for (const b of s.beelden) {
+      const karton = b.delen.map((d) => d.blok).filter((z) => z.materiaal === "karton" && !z.volgt && !isStrook(z));
+      const los = new Set<string>();
+      for (let i = 0; i < karton.length; i++) for (let j = i + 1; j < karton.length; j++) {
+        const [p, q] = [karton[i]!, karton[j]!];
+        const [xp, xq] = [van.get(p.id), van.get(q.id)];
+        if (!xp || !xq || xp === xq || wortel(xp) !== wortel(xq) || g.draait.has(p.id) || g.draait.has(q.id)) continue;
+        const [dp, dq] = [dicht.get(p.id), dicht.get(q.id)];
+        if (dp && dq && Math.abs(afstand(kernVan(p), kernVan(q)) - afstand(dp, dq)) > tol) los.add([xp, xq].sort().join(" en "));
+      }
+      for (const x of los) uit.push(`${fmt(b)}: ${x} zitten vast aan elkaar, maar staan los van elkaar`);
+    }
+    const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);
+    if (sv && (sv.verbinding === "lijm" || sv.verbinding === "inzet")) {
+      const w = wortel(sv.delen[0]!);
+      for (const d of sv.delen.slice(1)) groep.set(wortel(d), w);
+    }
+  }
+  return uit;
+}
+
+/** BC27: de gegevens uit het resultaat van een template. */
+export function vastGegevens(ctx: Pick<ControleContext, "r" | "vlakken">): VastGegevens {
+  const { onderdelen, samenvoegingen } = onderdelenVan(ctx.r, ctx.vlakken);
+  return { onderdelen, samenvoegingen, dicht: standVan(ctx.r, { open: 0, lades: {}, deksel: 0 }, handleidingBlokken(ctx.r)), draait: new Set((ctx.r.scharnieren ?? []).flatMap((s) => s.blokken)) };
+}
+
+/** BC29: een beeld legt ten hoogste één losse plaat op een vel (elk schot heeft zijn eigen vel). */
+export function bc29(m: Beeldmodel): string[] {
+  return alleBeelden(m)
+    .filter((b) => b.zin.sleutel === "beeld.plaatOpVel" && (b.beweging?.actie.length ?? 0) > 1)
+    .map((b) => `${fmt(b)}: ${b.beweging!.actie.join(", ")} samen op één vel`);
+}
+
+/** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
+export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
+  return {
+    BC2b: bc2b(m),
+    BC3x: bc3x(m),
+    BC17: bc17(m, ctx),
+    BC18: bc18(m),
+    BC20: bc20(m, ctx),
+    BC21: bc21(m, ctx),
+    BC22: bc22(m, ctx.tekst, regels),
+    BC23: bc23(m),
+    BC27: bc27(m, vastGegevens(ctx)),
+    BC29: bc29(m),
+  };
 }
