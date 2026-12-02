@@ -3,7 +3,7 @@
 // vlakke stukken; elke vouwlijn is een scharnier tussen twee panelen. Het basispaneel (bodem, grootste wand, plaat)
 // gaat op zijn zijde van het skelet; elk ander paneel draait om zijn vouwlijn tot het op het karton ligt (de hoek
 // die het best past). De fases volgen H23.3. Zuiver, geen DOM. Alle maten in mm.
-import { matMaal, matPunt, matRichting, draaiMat, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { matMaal, matPunt, matRichting, draaiMat, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
 import type { Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
@@ -318,6 +318,8 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
 /** Een convex lichaam als vlakken (normaal, waarde): binnen als n·p ≤ c voor elk vlak. */
 interface Lichaam {
   vlakken: { n: Vec3; c: number }[];
+  /** Een prisma met een inspringende rand: de omtrek in het vlak van de kap (assen e1, e2) en de twee kappen. */
+  omtrek?: { e1: Vec3; e2: Vec3; punten: Punt[]; kappen: { n: Vec3; c: number }[] };
 }
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -328,14 +330,47 @@ const norm = (a: Vec3): Vec3 => {
 };
 
 function lichaamVan(b: Blok3D): Lichaam {
-  return { vlakken: vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) })) };
+  const vl = vlakkenVan(b);
+  const uit: Lichaam = { vlakken: vl.map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) })) };
+  // BC19 (N56): een plaat met een inspringende rand (de boog van de kap van D7) is geen bolle vorm: de vlakken van de
+  // boog snijden de plaat zelf. Daar telt de omtrek van de plaat in zijn eigen vlak.
+  if (vormVan(b).prisma && vl.length > 2) {
+    const pts = vl[0]!.punten;
+    const n = vl[0]!.normaal;
+    const e1 = norm([pts[1]![0] - pts[0]![0], pts[1]![1] - pts[0]![1], pts[1]![2] - pts[0]![2]]);
+    const e2 = norm(kruis(n, e1));
+    const p2 = pts.map((p) => ({ x: dot(p, e1), y: dot(p, e2) }));
+    let plus = 0;
+    let minT = 0;
+    for (let i = 0; i < p2.length; i++) {
+      const [p, q, r] = [p2[i]!, p2[(i + 1) % p2.length]!, p2[(i + 2) % p2.length]!];
+      const k = (q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x);
+      if (k > 1e-6) plus++;
+      else if (k < -1e-6) minT++;
+    }
+    if (plus && minT) uit.omtrek = { e1, e2, punten: p2, kappen: uit.vlakken.slice(0, 2) };
+  }
+  return uit;
 }
 
 /** Afstand van een punt tot het skelet: buiten = afstand, binnen = 3 × de diepte (straf). */
 function afstand(p: Vec3, lichamen: Lichaam[]): number {
   let best = Infinity;
   for (const l of lichamen) {
-    const sd = Math.max(...l.vlakken.map((v) => dot(v.n, p) - v.c));
+    let sd: number;
+    if (l.omtrek) {
+      const { e1, e2, punten, kappen } = l.omtrek;
+      const [x, y] = [dot(p, e1), dot(p, e2)];
+      let rand = Infinity;
+      for (let i = 0; i < punten.length; i++) {
+        const a = punten[i]!;
+        const c = punten[(i + 1) % punten.length]!;
+        const [dx, dy] = [c.x - a.x, c.y - a.y];
+        const s = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+        rand = Math.min(rand, Math.hypot(x - a.x - s * dx, y - a.y - s * dy));
+      }
+      sd = Math.max(binnenVeelhoek(punten, x, y) ? -rand : rand, ...kappen.map((v) => dot(v.n, p) - v.c));
+    } else sd = Math.max(...l.vlakken.map((v) => dot(v.n, p) - v.c));
     best = Math.min(best, sd >= 0 ? sd : -3 * sd);
   }
   return best;
@@ -414,7 +449,11 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
   // (alleen de platen die dit vel bekleedt: een driehoek past ook op de DD van de andere helft)
   const lichamen = doel.map(lichaamVan);
   const cb = basis.punten.reduce((a, r) => ({ x: a.x + r.x / basis.punten.length, y: a.y + r.y / basis.punten.length }), { x: 0, y: 0 });
-  const monsters = [...basis.punten.map((q) => ({ x: q.x + (cb.x - q.x) * 0.15, y: q.y + (cb.y - q.y) * 0.15 })), cb];
+  // (alleen punten van het paneel zelf: bij een inspringende rand, de boog van D7, valt een punt naar het midden toe
+  // in de uitsparing)
+  const monsters0 = [...basis.punten.map((q) => ({ x: q.x + (cb.x - q.x) * 0.15, y: q.y + (cb.y - q.y) * 0.15 })), cb];
+  const inPaneel = monsters0.filter((q) => binnenVeelhoek(basis.punten, q.x, q.y));
+  const monsters = inPaneel.length >= 3 ? inPaneel : monsters0;
   const naast = (m: Mat) => monsters.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), lichamen), 0) / monsters.length;
   const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
@@ -423,20 +462,61 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
     const hulp: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     const e1 = norm(kruis(hulp, n));
     const e2 = norm(kruis(n, e1));
-    const u = g.punten.map((p) => dot(p, e1));
-    const v = g.punten.map((p) => dot(p, e2));
-    const gw = Math.max(...u) - Math.min(...u);
-    const gh = Math.max(...v) - Math.min(...v);
-    const midden: Vec3 = [0, 1, 2].map((i) => e1[i]! * (Math.max(...u) + Math.min(...u)) / 2 + e2[i]! * (Math.max(...v) + Math.min(...v)) / 2 + n[i]! * dot(n, g.punten[0]!)) as Vec3;
-    for (const [a, b] of [
-      [e1, e2],
-      [e2, e1],
-    ] as [Vec3, Vec3][]) {
+    const stelsel = (f1: Vec3, f2: Vec3) => {
+      const u = g.punten.map((p) => dot(p, f1));
+      const v = g.punten.map((p) => dot(p, f2));
+      const midden: Vec3 = [0, 1, 2].map((i) => f1[i]! * (Math.max(...u) + Math.min(...u)) / 2 + f2[i]! * (Math.max(...v) + Math.min(...v)) / 2 + n[i]! * dot(n, g.punten[0]!)) as Vec3;
+      return { e1: f1, e2: f2, gw: Math.max(...u) - Math.min(...u), gh: Math.max(...v) - Math.min(...v), midden };
+    };
+    const stelsels = [stelsel(e1, e2)];
+    // BR1, N56 (BC19): de zijvlakken van de doelplaten in dit vlak. Ligt een plaat gedraaid in het vlak (een open deur
+    // van D2), dan ligt het paneel langs de randen van de plaat, niet langs de assen van de tafel.
+    const zijvlakken = doel.flatMap((bl) => vlakkenVan(bl)).filter((vl) => dot(vl.normaal, n) > 0.999 && Math.abs(dot(n, vl.punten[0]!) - dot(n, g.punten[0]!)) < 0.5);
+    for (const vl of zijvlakken) {
+      for (let i = 0; i < vl.punten.length; i++) {
+        const p = vl.punten[i]!;
+        const q = vl.punten[(i + 1) % vl.punten.length]!;
+        const d: Vec3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+        if (Math.hypot(...d) < 20) continue;
+        const f1 = norm(d);
+        if (stelsels.some((s0) => Math.abs(dot(f1, s0.e1)) > 0.999 || Math.abs(dot(f1, s0.e1)) < 0.02)) continue;
+        if (stelsels.length < 4) stelsels.push(stelsel(f1, norm(kruis(n, f1))));
+      }
+    }
+    // De vorm van de plaat telt mee (een plaat met een uitsparing, een driehoek): het deel van het best gedekte
+    // zijvlak dat niet onder het paneel ligt. Een gespiegeld vel dekt de plaat naast de uitsparing niet.
+    // (alleen als het paneel of het zijvlak geen rechthoek is: bij twee rechthoeken zegt de maat al genoeg)
+    const monstersVan = zijvlakken
+      .filter((vl) => basis.punten.length !== 4 || vl.punten.length !== 4)
+      .map((vl) => {
+        const a2 = vl.punten.map((p) => ({ x: dot(p, e1), y: dot(p, e2) }));
+        const [x0, x1] = [Math.min(...a2.map((p) => p.x)), Math.max(...a2.map((p) => p.x))];
+        const [y0, y1] = [Math.min(...a2.map((p) => p.y)), Math.max(...a2.map((p) => p.y))];
+        const uit: Vec3[] = [];
+        const N = 14;
+        const h0 = dot(n, vl.punten[0]!);
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+          const x = x0 + ((i + 0.5) / N) * (x1 - x0);
+          const y = y0 + ((j + 0.5) / N) * (y1 - y0);
+          if (binnenVeelhoek(a2, x, y)) uit.push([0, 1, 2].map((k) => e1[k]! * x + e2[k]! * y + n[k]! * h0) as Vec3);
+        }
+        return uit;
+      })
+      .filter((l) => l.length > 0);
+    const ongedekt = (ax: Vec3, bz: Vec3, mm: Mat): number => {
+      if (!monstersVan.length) return 0;
+      const T: Vec3 = [mm[3], mm[7], mm[11]];
+      return Math.min(...monstersVan.map((l) => l.filter((p) => !binnenVeelhoek(basis.punten, dot(ax, [p[0] - T[0], p[1] - T[1], p[2] - T[2]]), dot(bz, [p[0] - T[0], p[1] - T[1], p[2] - T[2]]))).length / l.length));
+    };
+    for (const [a, b, ga, gb, midden] of stelsels.flatMap((s0) => [
+      [s0.e1, s0.e2, s0.gw, s0.gh, s0.midden],
+      [s0.e2, s0.e1, s0.gh, s0.gw, s0.midden],
+    ]) as [Vec3, Vec3, number, number, Vec3][]) {
       for (const sa of [1, -1]) {
         for (const sb of [1, -1]) {
           const ax: Vec3 = [a[0] * sa, a[1] * sa, a[2] * sa];
           const bz: Vec3 = [b[0] * sb, b[1] * sb, b[2] * sb];
-          const score = Math.abs(w - (a === e1 ? gw : gh)) + Math.abs(h - (a === e1 ? gh : gw));
+          const score = Math.abs(w - ga) + Math.abs(h - gb);
           // lokaal: x → ax, z → bz, y → bz × ax (rechtshandig); het papier ligt op de zijde (scharnieren precies op de ribben)
           const ny = kruis(bz, ax);
           const plaats: Vec3 = [0, 1, 2].map((i) => midden[i]!) as Vec3;
@@ -451,7 +531,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
           // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
           // (de echte oppervlakte van het paneel: een driehoek vult de helft van zijn omhulling)
           const rand = (g.opp ?? Infinity) < 0.5 * Math.abs(oppervlak2(basis.punten)) ? 30 : 0;
-          const s = score + boven + rand + naast(mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          const s = score + boven + rand + naast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }

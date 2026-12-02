@@ -68,6 +68,8 @@ describe("BC18: panelen per vel", () => {
   it("36 panelen is een fout; 35 niet; twee vellen tellen apart", () => {
     expect(bc18(model(beeld({ papier: Array.from({ length: 36 }, (_, i) => paneel(i)) })))).toHaveLength(1);
     expect(bc18(model(beeld({ papier: Array.from({ length: 35 }, (_, i) => paneel(i)) })))).toEqual([]);
+    // een paneel in zijn stand vóór de vouw (doorzichtig) is hetzelfde paneel
+    expect(bc18(model(beeld({ papier: [...Array.from({ length: 35 }, (_, i) => paneel(i)), ...Array.from({ length: 6 }, (_, i) => ({ ...paneel(i), id: `P5:${i}:voor`, geest: true }))] })))).toEqual([]);
     expect(bc18(model(beeld({ papier: [...Array.from({ length: 25 }, (_, i) => paneel(i)), ...Array.from({ length: 25 }, (_, i) => ({ ...paneel(i), id: `P6:${i}` }))] })))).toEqual([]);
   });
 });
@@ -203,5 +205,30 @@ describe("BC19: een vel ligt op zijn doel", () => {
     const plat = beeld({ delen: [deel(ku)], papier: [op(-40, ["KU"])] }, 0);
     const klaar = beeld({ delen: [deel(ku)], papier: [{ ...op(12, ["KU"]), actie: true }] }, 1);
     expect(bc19(model(plat, klaar))).toEqual([]);
+  });
+  it("een vel dat iets groter of iets kleiner is dan zijn plaat is goed; een half vel naast de plaat niet", () => {
+    const maat = (x0: number, x1: number) => ({ ...vel("P5:a", [[x0, 12, -3], [x1, 12, -3], [x1, 12, 103], [x0, 12, 103]], { doel: ["KU"] }), actie: true });
+    // groter (over de dikte van de buurplaten): de plaat is helemaal gedekt
+    expect(bc19(model(beeld({ delen: [deel(ku)], papier: [maat(-3, 53)] })))).toEqual([]);
+    // kleiner (spiegel − 2): het vel ligt helemaal op de plaat
+    expect(bc19(model(beeld({ delen: [deel(ku)], papier: [{ ...vel("P5:a", [[2, 12, 2], [48, 12, 2], [48, 12, 98], [2, 12, 98]], { doel: ["KU"] }), actie: true }] })))).toEqual([]);
+    expect(bc19(model(beeld({ delen: [deel(ku)], papier: [maat(25, 75)] })))).toHaveLength(1);
+  });
+  it("staat de doelplaat niet in het beeld: geen oordeel", () => {
+    expect(bc19(model(beeld({ delen: [deel(kb)], papier: [{ ...op(2, ["KU"]), actie: true }] })))).toEqual([]);
+  });
+  it("een smalle wand en zijn omslag van dezelfde grootte: het paneel dat op het doel ligt telt", () => {
+    const wand = { ...op(12, ["KU"]), id: "P5:a" };
+    const omslag = { ...vel("P5:b", [[0, 12, 0], [0, 40, 0], [0, 40, 100], [0, 12, 100]], { doel: ["KU"] }), actie: true };
+    expect(bc19(model(beeld({ delen: [deel(ku)], papier: [omslag, wand] })))).toEqual([]);
+  });
+  it("een strook met meer doelplaten ligt op elke doelplaat (plat tegen één wand: fout)", () => {
+    const w1 = doos("G1", [0, 0, 0], [50, 20, 2]);
+    const w2 = doos("G2", [50, 0, 2], [52, 20, 52]);
+    const p1 = vel("P9:a", [[0, 0, 2], [50, 0, 2], [50, 20, 2], [0, 20, 2]], { doel: ["G1", "G2"] });
+    const recht = vel("P9:b", [[50, 0, 2], [100, 0, 2], [100, 20, 2], [50, 20, 2]], { doel: ["G1", "G2"] });
+    const om = vel("P9:b", [[50, 0, 2], [50, 0, 52], [50, 20, 52], [50, 20, 2]], { doel: ["G1", "G2"] });
+    expect(bc19(model(beeld({ delen: [deel(w1), deel(w2)], papier: [{ ...p1, actie: true }, recht] })))).toEqual([expect.stringContaining("vel P9 ligt niet op G2 (doel: G1, G2)")]);
+    expect(bc19(model(beeld({ delen: [deel(w1), deel(w2)], papier: [{ ...p1, actie: true }, om] })))).toEqual([]);
   });
 });

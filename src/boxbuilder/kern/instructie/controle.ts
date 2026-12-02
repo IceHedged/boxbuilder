@@ -729,16 +729,21 @@ export function bc18(m: Beeldmodel, grens = 35): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     const perVel = new Map<string, number>();
-    for (const p of b.papier) perVel.set(p.id.split(":")[0]!, (perVel.get(p.id.split(":")[0]!) ?? 0) + 1);
+    // (een paneel in zijn stand vóór de vouw, doorzichtig getekend, is hetzelfde paneel: het telt één keer)
+    for (const p of b.papier) if (!p.geest) perVel.set(p.id.split(":")[0]!, (perVel.get(p.id.split(":")[0]!) ?? 0) + 1);
     for (const [vel, n] of perVel) if (n > grens) uit.push(`${fmt(b)}: vel ${vel}: ${n} panelen`);
   }
   return uit;
 }
 
-/** BC19: het deel van een paneel dat op een zijvlak van een van de blokken ligt (zelfde vlak ± 0,5 mm). */
-function opBlokken(p: Vec3[], blokken: Blok3D[]): number {
-  const a = oppervlak3(p);
-  if (a < 1) return 1;
+/**
+ * BC19: hoe goed een paneel op een zijvlak van een van de blokken ligt (zelfde vlak ± 0,5 mm): het grootste van
+ * (a) het deel van het paneel dat op het zijvlak ligt en (b) het deel van het zijvlak dat het paneel dekt. Een vel dat
+ * iets groter is dan zijn plaat (het loopt over de dikte van de buurplaten) of iets kleiner (spiegel − 2) is goed.
+ * Gemeten met monsterpunten in het vlak, zodat ook een plaat met een boog of een driehoek klopt.
+ */
+function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false): number {
+  if (oppervlak3(p) < 1) return 1;
   // (de normaal uit de eerste drie punten die niet op één lijn liggen)
   let n: Vec3 = [0, 0, 0];
   for (let i = 1; i + 1 < p.length && Math.hypot(...n) < 1e-6; i++) {
@@ -748,18 +753,59 @@ function opBlokken(p: Vec3[], blokken: Blok3D[]): number {
   }
   const l = Math.hypot(...n) || 1;
   n = [n[0] / l, n[1] / l, n[2] / l];
-  let som = 0;
-  for (const b of blokken) for (const v of vlakkenVan(b)) {
+  // twee assen in het vlak
+  const hulp: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const e1r: Vec3 = [hulp[1] * n[2] - hulp[2] * n[1], hulp[2] * n[0] - hulp[0] * n[2], hulp[0] * n[1] - hulp[1] * n[0]];
+  const l1 = Math.hypot(...e1r) || 1;
+  const e1: Vec3 = [e1r[0] / l1, e1r[1] / l1, e1r[2] / l1];
+  const e2: Vec3 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+  const plat = (q: Vec3): [number, number] => [dot(q, e1), dot(q, e2)];
+  const inVeelhoek = (pts: [number, number][], x: number, y: number) => {
+    let in_ = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [ax, ay] = pts[i]!;
+      const [bx, by] = pts[j]!;
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) in_ = !in_;
+    }
+    return in_;
+  };
+  const paneel = p.map(plat);
+  let best = 0;
+  for (const b of blokken) {
+    const vl = vlakkenVan(b);
+    // (alleenGroot: een kopse rand van 2 mm is geen zijde waar een vel op ligt)
+    const max = alleenGroot ? Math.max(...vl.map((v) => oppervlak3(v.punten))) : 0;
+    for (const v of vl) {
+    if (alleenGroot && oppervlak3(v.punten) < 0.5 * max) continue;
     if (Math.abs(dot(v.normaal, n)) < 0.999) continue;
     if (Math.abs(dot(n, p[0]!) - dot(n, v.punten[0]!)) > 0.5) continue;
-    som += doorsnedeOppervlak(p, v.punten, n);
+    const vlak = v.punten.map(plat);
+    const xs = [...paneel, ...vlak].map((q) => q[0]);
+    const ys = [...paneel, ...vlak].map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const N = 40;
+    let inP = 0;
+    let inV = 0;
+    let beide = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = x0 + ((i + 0.5) / N) * (x1 - x0);
+      const y = y0 + ((j + 0.5) / N) * (y1 - y0);
+      const a = inVeelhoek(paneel, x, y);
+      const c = inVeelhoek(vlak, x, y);
+      if (a) inP++;
+      if (c) inV++;
+      if (a && c) beide++;
+    }
+    if (inP && inV) best = Math.max(best, beide / inP, beide / inV);
+    }
   }
-  return Math.min(1, som / a);
+  return Math.min(1, best);
 }
 
 /**
  * BC19, BR1 (N56): een vel met een doel (de platen uit de template) ligt in het laatste beeld van dat vel met zijn
- * grootste paneel voor ten minste 95 % op een zijvlak van een doelplaat.
+ * grootste paneel op een zijvlak van een doelplaat: ten minste 95 % van het paneel op het vlak, of ten minste 95 % van
+ * het vlak gedekt. Staat geen doelplaat in het beeld (een plaat van hoogte 0 bestaat niet), dan geen oordeel.
  */
 export function bc19(m: Beeldmodel, grens = 0.95): string[] {
   const uit: string[] = [];
@@ -776,8 +822,16 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       const w = b.beweging;
       const naar = (z: Blok3D) => (w && w.actie.includes(z.id) ? transformeer(z, schuifMat([w.richting[0] * w.afstand, w.richting[1] * w.afstand, w.richting[2] * w.afstand])) : z);
       const doel = b.delen.filter((d) => groot.doel!.includes(d.blok.id)).map((d) => naar(d.vol ?? d.blok));
-      const deel = doel.length ? opBlokken(groot.punten, doel) : 0;
+      if (doel.length === 0) continue;
+      // (twee panelen van bijna dezelfde grootte: een smalle wand en zijn omslag; het paneel dat het best ligt telt)
+      const deel = Math.max(...panelen.filter((p) => oppervlak3(p.punten) >= 0.9 * oppervlak3(groot.punten)).map((p) => opBlokken(p.punten, doel)));
       if (deel < grens) uit.push(`${fmt(b)}: vel ${vel} ligt voor ${Math.round(deel * 100)} % op zijn doel (${groot.doel!.join(", ")})`);
+      // Een vel met meer doelplaten (een strook om de wanden) ligt op elke doelplaat die in het beeld staat: een strook
+      // die plat tegen één wand blijft staan, is niet geplakt.
+      else if (doel.length > 1) {
+        const mist = doel.filter((z) => !panelen.some((p) => opBlokken(p.punten, [z], true) >= 0.5)).map((z) => z.id);
+        if (mist.length) uit.push(`${fmt(b)}: vel ${vel} ligt niet op ${mist.join(", ")} (doel: ${groot.doel!.join(", ")})`);
+      }
     }
   }
   return uit;

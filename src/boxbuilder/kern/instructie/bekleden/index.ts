@@ -322,7 +322,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const uit = new Set(vl.filter((x) => maat(x.punten) >= 0.5 * max).map((x) => x.index));
         return uit.size ? uit : set;
       };
-      const alleen = new Map([...z].filter(([id]) => doelIds.has(id)).map(([id, set]) => [id, groot(id, set)] as const));
+      const alleen = new Map([...z].filter(([id, set]) => doelIds.has(id) && set.size > 0).map(([id, set]) => [id, groot(id, set)] as const));
+      // (is de zijde van het doel niet meer vrij, de scharnierwand van D3 met zijn strook linnen, dan blijft het doel het
+      // doel: het vel gaat niet naar een andere vrije zijde, de bodem)
+      if (!alleen.size && z !== zijden) return opDoel(zijden);
       return alleen.size ? alleen : z;
     };
     const metDoel = opDoel(zijden) !== zijden;
@@ -560,7 +563,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // W10 (STOP 2): een vel dat geen strook is (één plaat met omslagen) ligt op zijn plaat: "Leg vel P13 op WK"
       const c0 = midden(g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p))));
       const afstand = (z: Blok3D) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - c0[i]!, 0, c0[i]! - z.max[i]!)));
-      const onder = [...kartonD].sort((p, q) => afstand(p) - afstand(q))[0];
+      // BR1, N56: heeft het vel een doel, dan is de plaat in de zin een doelplaat (bij een gedraaide deur ligt het midden
+      // van het vel ook in de omhulling van de buurwand)
+      const opDoelplaat = doelIds ? kartonD.filter((z) => doelIds.has(z.id)) : [];
+      const onder = [...(opDoelplaat.length ? opDoelplaat : kartonD)].sort((p, q) => afstand(p) - afstand(q))[0];
       const b = strookAchtig || !onder
         ? uit.voeg({ soort: "plaatsen", zin: zin("beeld.strookBegin", {}, { rol: rolSleutel(wandNr([g0[0]!], g0, rol).rol), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });

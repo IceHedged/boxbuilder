@@ -2,7 +2,7 @@
 // losjes voorgevouwen boven de opening, de panelen die nog niet zijn aangedrukt staan losjes in de bak (BR6); elk vel
 // zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
 import { describe, expect, it } from "vitest";
-import { bc11, bc16, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc11, bc16, bc19, bc3 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
@@ -40,6 +40,16 @@ describe("14.1, BR5–BR8: bekleden", () => {
   it("N54, N55: geen papier in het karton van het deel aan het scharnier (bakkentoren, d2)", () => {
     expect(bc3(model("bakkentoren"))).toEqual([]);
     expect(bc3(model("d2"))).toEqual([]);
+  });
+  // BR1, N56 (BC19): een vel met een doel ligt met zijn echte vorm op zijn doelplaat.
+  // d7: de plaat KU van de kap heeft een boog; het vel ligt niet gespiegeld (de boog van het vel op de boog van de plaat).
+  // d2: de deur staat open, gedraaid op de tafel; de driehoek binnen ligt langs de randen van de plaat DD.
+  // d3: de scharnierwand heeft al een strook linnen; zijn vel gaat toch naar die wand, niet naar de bodem.
+  it("N56: het vel ligt op zijn doel (d7 kap met boog, d2 deur open, d3 scharnierwand)", () => {
+    for (const id of ["d7", "d2", "d3"] as const) expect(bc19(model(id)), id).toEqual([]);
+    // de zin noemt de doelplaat: de driehoek binnen in de deur ligt op DD (niet op de zijwand DZ ernaast)
+    const zinnen = model("d2").stappen.find((s) => s.id.startsWith("deur.binnen"))!.beelden.filter((b) => b.zin.sleutel === "beeld.velOpPlaat").map((b) => zinTekst(tk, b.zin));
+    expect(zinnen.filter((z) => / op DD,/.test(z))).toHaveLength(2);
   });
   // Nog open: D3, de omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. Wordt groen
   // in fase P2 (N54 voor D3 en D4).
