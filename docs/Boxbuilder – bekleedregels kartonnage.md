@@ -703,7 +703,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | B4 | Log alleen wissen na "Parameters aanpassen" of "Vorm terugzetten"; log in bestand. | H8, H9 |
 | B5 | Onderdelen alleen opslaan bij uitzondering of vrij; sleutels voluit; voorbeeld aangevuld. | H9 |
 | B6 | Maatregels per template uit te werken vóór 0.5; waarschuwing deksel over bak gecorrigeerd. | H7, H8 |
-| B7 | Strook rondom: lengte 2(Lo + Wo) + 5 overlap + 2 overmaat. | H2 |
+| B7 | Strook rondom: lengte 2(Lo + Wo) + 5 overlap + 2 overmaat. In de beelden (H25, plan 0.8.1 P3): de overlap is het smalle stuk aan een eind van de strook; een smal stuk midden in de strook (de zij-omslag van een opening, BK1) is een omslag. De strook begint op de wand naast de overlap; de laatste wand dekt de overlap af. De overmaat (eind van de strook, verborgen onderrand) steekt voorbij de rand van het karton. Een vouwlijn die op het eind van een snede eindigt (opening, BK1), loopt niet door over de strook: de wanden blijven heel. | H2 |
 | – | Papierstroken G1, G2 heten nu S1, S2 (niet te verwarren met dekselwand G). | Legenda, H2, H6, H9 |
 
 **25 nov 2026 – na M2:**

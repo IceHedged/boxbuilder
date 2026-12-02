@@ -80,6 +80,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - `kern/bekleding/vouwreeks.ts`: bij een strook wordt de stand van het basispaneel getoetst aan de rest van het vel; een andere stand wint alleen als hij duidelijk beter past (een strook rondom houdt zijn stand). Het basispaneel komt op zijn wand zonder de overmaat (na drogen gelijk snijden): de overmaat steekt voorbij de open rand.
   - Test in `tests/h25-bekleden.test.ts`. Meting: BC19 59 → 43, BC3x 543 → 514. **Gestegen, nog niet opgelost (P5, aanzicht):** BC2b 1 829 → 1 840 (o3 en o3a: de omslag ligt nu binnen in de bak en is in sommige beelden afgedekt).
   - Bekeken: `o3-std` stap 6. De andere gevallen zijn niet opnieuw gerenderd.
+- **P3: de strook om een romp met een opening** (H2, B7, BK1; de romp van O3 en O4):
+  - De fout (ook in 0.8.0): de vouwlijn van de opening liep door over de hele strook en sneed elke wand in twee helften; de zij-omslagen van de opening telden als overlap, zodat de strook op de verkeerde wand begon en na één wand losraakte.
+  - `kern/bekleding/vouwreeks.ts`: bij een strook stopt een vouwlijn op het eind van een snede (zoals bij het kruis met klep van D7); de overmaat aan een verborgen onderrand steekt onder de rand uit (de vouw van de bovenrand ligt op de rand). `kern/instructie/bekleden/index.ts`: `isOverlap` (alleen een smal stuk aan een eind van de strook).
+  - Nu: wand 1 → overlap om de hoek → wand 2, 3, 4 (de laatste dekt de overlap af) → omslagen. Test in `tests/h25-bekleden.test.ts`. Meting: BC19 43 → 38, BC3x 514 → 498, BC16 blijft 0.
+  - **Gestegen, nog niet opgelost:** BC2b 1 840 → 1 848 (o3, o4; P5). BC3x bij `o2-klein` 1 → 5 en `o4-klein` 3 → 4: de omslag van 15 mm is daar hoger dan de wand en raakt de bodem (uiterste maat; de vouw ligt nu precies op de rand, eerder 1 mm erboven).
+  - **Nog niet goed:** de zin van o3 3g ("vouw de onderrand om, op de bodem") hoort bij de omslagen van de opening; in 3b begint de strook op de achterwand (weinig te zien). Bekeken: `o3-std` stap 3. o4 en de andere gevallen zijn niet bekeken.
 ## Analyse 0.8.1 – 1 december 2026
 
 Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).

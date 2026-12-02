@@ -313,3 +313,41 @@ describe("H15.3 wand-3: de strook om drie wanden ligt op alle drie de wanden", (
     expect(Math.min(...p)).toBeCloseTo(h!.min[2] - 2, 3);
   });
 });
+
+// H2, B7, BK1 (plan 0.8.1, P3): de strook om de romp van O3 heeft een opening voor de lade. De wanden blijven heel
+// (de vouwlijn van de opening loopt niet door over de strook); de zij-omslag van de opening is geen overlap.
+describe("H2, BK1: de strook om een romp met een opening (O3)", () => {
+  const m = model("o3");
+  const s = m.stappen.find((x) => /^romp.buiten/.test(x.id))!;
+  const eind = s.beelden.at(-1)!;
+  const maat = (p: (typeof eind.papier)[number], as: number) => Math.max(...p.punten.map((q) => q[as]!)) - Math.min(...p.punten.map((q) => q[as]!));
+  it("de strook ligt op alle vier de wanden (BC19); geen overlap boven op een wand (BC16)", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+    expect(bc16({ ...m, stappen: [s] })).toEqual([]);
+  });
+  it("vier hele wanden en één overlap van 5 mm; de overlap komt vóór de wanden en de laatste wand dekt hem af", () => {
+    const echt = eind.papier.filter((p) => !p.id.includes(":voor"));
+    const wanden = echt.filter((p) => p.rol === "wand");
+    const overlap = echt.filter((p) => p.rol === "overlap");
+    expect(wanden).toHaveLength(4);
+    expect(overlap).toHaveLength(1);
+    // elke wand is zo hoog als de romp (94,5) + 2 mm overmaat aan de verborgen onderrand
+    for (const w of wanden) expect(maat(w, 1)).toBeCloseTo(96.5, 3);
+    expect(Math.max(maat(overlap[0]!, 0), maat(overlap[0]!, 2))).toBeCloseTo(5, 3);
+    // tekenvolgorde (BR7b): eerste wand, overlap, de andere wanden; de laatste wand ligt in het vlak van de overlap
+    const i = (p: (typeof echt)[number]) => echt.indexOf(p);
+    expect(i(overlap[0]!)).toBe(1);
+    const laatste = wanden.at(-1)!;
+    expect(i(laatste)).toBeGreaterThan(i(overlap[0]!));
+    const as = maat(laatste, 0) < 0.01 ? 0 : 2;
+    expect(maat(overlap[0]!, as)).toBeLessThan(0.01);
+    expect(overlap[0]!.punten[0]![as]).toBeCloseTo(laatste.punten[0]![as]!, 3);
+  });
+  it("de bovenrand van de wanden ligt op de rand van de romp; de overmaat (2 mm) steekt onder de romp uit", () => {
+    const top = Math.max(...eind.delen.filter((d) => /^R[AZV]/.test(d.blok.id)).map((d) => d.blok.max[1]));
+    for (const w of eind.papier.filter((p) => p.rol === "wand" && !p.id.includes(":voor"))) {
+      expect(Math.max(...w.punten.map((q) => q[1]))).toBeCloseTo(top, 3);
+      expect(Math.min(...w.punten.map((q) => q[1]))).toBeCloseTo(-2, 3);
+    }
+  });
+});

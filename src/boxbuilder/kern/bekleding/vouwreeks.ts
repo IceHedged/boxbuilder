@@ -178,7 +178,7 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
     // N50 (V14): een vouwlijn die op het eind van een snede eindigt (de zijrand van de klep op de snede langs de naad),
     // loopt niet door: de snede is het eind van het paneel. Alleen bij een kruis met een klep (u.basis): bij de
     // inkepingen van een opening (BK1) loopt de vouwlijn wel door.
-    if (u.basis && (u.sneden ?? []).some((x) => Math.hypot(x.van.x - p.x, x.van.y - p.y) < EPS || Math.hypot(x.naar.x - p.x, x.naar.y - p.y) < EPS)) return p;
+    if ((u.basis || u.methode === "strook") && (u.sneden ?? []).some((x) => Math.hypot(x.van.x - p.x, x.van.y - p.y) < EPS || Math.hypot(x.naar.x - p.x, x.naar.y - p.y) < EPS)) return p;
     const q = puntBij(p);
     const ver = verleng(p, r);
     if (!q) return ver;
@@ -568,19 +568,27 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   const groepen = doelGroepen(skelet, zijden, soort === "polygoon");
   // een kast: het hele vel (platen + omslag) gecentreerd op de platen; anders het basispaneel op zijn zijde
   // H15.3 (wand-3), H3: de overmaat aan een eind van een strook (na drogen gelijk snijden) steekt voorbij de rand van de
-  // wand; het basispaneel komt op zijn wand zonder die overmaat (anders ligt de hele strook een halve overmaat scheef)
+  // wand, en de overmaat aan een verborgen onderrand (H15.3) voorbij de onderrand; het basispaneel komt op zijn wand
+  // zonder die overmaat (anders ligt de hele strook een halve overmaat scheef)
   const zonderOvermaat = (p: Paneel): Paneel => {
     if (soort !== "strook") return p;
-    const xs = p.punten.map((q) => q.x);
-    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
-    let [a, b] = [x0, x1];
-    for (const l of u.naDrogenSnijden) {
-      if (Math.abs(l.van.x - l.naar.x) > EPS) continue;
-      const x = l.van.x;
-      if (x > x0 + EPS && x < x0 + 5) a = Math.max(a, x);
-      if (x < x1 - EPS && x > x1 - 5) b = Math.min(b, x);
-    }
-    return a === x0 && b === x1 ? p : { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(b, Math.max(a, q.x)), y: q.y })) };
+    const grens = (as: "x" | "y"): [number, number, boolean] => {
+      const w = p.punten.map((q) => q[as]);
+      const [w0, w1] = [Math.min(...w), Math.max(...w)];
+      let [a, b] = [w0, w1];
+      const dwars = as === "x" ? "y" : "x";
+      for (const l of u.naDrogenSnijden) {
+        // (een snijlijn langs de rand: haaks op deze as)
+        if (Math.abs(l.van[as] - l.naar[as]) > EPS || Math.abs(l.van[dwars] - l.naar[dwars]) < EPS) continue;
+        const x = l.van[as];
+        if (x > w0 + EPS && x < w0 + 5) a = Math.max(a, x);
+        if (x < w1 - EPS && x > w1 - 5) b = Math.min(b, x);
+      }
+      return [a, b, a !== w0 || b !== w1];
+    };
+    const [x0, x1, kx] = grens("x");
+    const [y0, y1, ky] = grens("y");
+    return kx || ky ? { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(x1, Math.max(x0, q.x)), y: Math.min(y1, Math.max(y0, q.y)) })) } : p;
   };
   const kandidaten = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
   // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel

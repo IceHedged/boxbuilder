@@ -65,7 +65,7 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
     else if (h > 135) uit.set(x.paneel.id, "omslag");
     else if (soort === "strook" || soort === "veelhoekKraag") {
       const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4;
-      uit.set(x.paneel.id, hoog ? (breedteVan(x.paneel) < 20 ? "overlap" : "wand") : "omslag");
+      uit.set(x.paneel.id, hoog ? (isOverlap(x.paneel, u) ? "overlap" : breedteVan(x.paneel) < 20 ? "omslag" : "wand") : "omslag");
     }
     // H2 (stuk per stuk), O3: een stuk op één wand ("wandB1"): wat om de hoek op de wand ernaast komt, is een flap
     else if (o === basis && /^wand/.test(u.naam) && u.methode === "stuk") uit.set(x.paneel.id, "flap");
@@ -291,7 +291,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // BR7c, KH4 (STOP 2): heeft de strook een overlap, dan begint hij aan de wand waarbij de overlap op een zichtbare
     // wand komt (voor of rechts): de overlap wordt in het vooraanzicht vastgezet, geen beeld van achter
     const zichtbareOverlap = (g: Geplaatst[]) => {
-      const o = g.find((y) => y.ouder && hoogteVan(y.paneel) > u.hoogte * 0.4 && breedteVan(y.paneel) < 20);
+      const o = g.find((y) => y.ouder && isOverlap(y.paneel, u));
       if (!o) return true;
       const n = eenheid(matRichting(o.gevouwen, [0, 1, 0]));
       return n[0] + n[2] > 0.3;
@@ -797,12 +797,22 @@ function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>): { n:
   return { n: i + 1, rol: breedteVan(w.paneel) > max - 0.5 ? "langeWand" : "korteWand" };
 }
 
+/**
+ * H2, B7: de overlap van een strook: een smal, hoog stuk aan een eind van de strook. Een smal, hoog stuk midden in de
+ * strook (de zij-omslag van een opening, BK1) is geen overlap.
+ */
+function isOverlap(p: Paneel, u: Uitslagdeel): boolean {
+  if (hoogteVan(p) <= u.hoogte * 0.4 || breedteVan(p) >= 20) return false;
+  const xs = p.punten.map((q) => q.x);
+  return Math.min(...xs) < 0.5 || Math.max(...xs) > u.breedte - 0.5;
+}
+
 /** De strook begint aan zijn eerste volle wand (de wand rechts van de overlap). */
 function eersteWand(p: Paneel[], u: Uitslagdeel): Paneel | undefined {
   const hoog = p.filter((x) => hoogteVan(x) > u.hoogte * 0.4 && breedteVan(x) >= 20);
   // BR7c, BB10 (STOP 2): heeft de strook een overlap (een smal stuk aan een eind), dan begint hij bij de wand naast
   // de overlap: de overlap gaat eerst om de hoek en de laatste wand dekt hem af (naadloos)
-  const overlap = p.find((x) => hoogteVan(x) > u.hoogte * 0.4 && breedteVan(x) < 20);
+  const overlap = p.find((x) => isOverlap(x, u));
   const mx = (x: Paneel) => x.punten.reduce((s0, q) => s0 + q.x, 0) / x.punten.length;
   if (overlap) return [...hoog].sort((a, b) => Math.abs(mx(a) - mx(overlap)) - Math.abs(mx(b) - mx(overlap)))[0];
   return [...hoog].sort((a, b) => Math.min(...a.punten.map((q) => q.x)) - Math.min(...b.punten.map((q) => q.x)))[0];
