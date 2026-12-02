@@ -1,7 +1,7 @@
 # Analyse 0.8.1 – fouten uit de visuele controle (telling)
 
 Regels in [fouten.csv](fouten.csv): 2170 (één regel per fout per beeld). Beelden met ten minste één fout: 1473. Ernst 3: 547; ernst 2: 1233; ernst 1: 390.
-Op volle grootte bekeken door de lezer (zeker = ja): 947. Nagekeken in de steekproef: 0.
+Op volle grootte bekeken door de lezer (zeker = ja): 947. Nagekeken in de steekproef: 422.
 
 ## Per soort en per template
 
