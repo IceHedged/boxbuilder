@@ -8,6 +8,7 @@ import { standVan } from "../stand";
 import type { Beeld, BeeldMaat } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
+import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 
 /** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
@@ -22,6 +23,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const zicht = new Set(c.stap.zichtbaar);
   // de gesloten stand van het geheel (dicht, lades in)
   let dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  // SN6, N50 (D7): een binnenstrook zonder 3D-strook (vlak "binnenscharnier"): het recept van de binnenstrook
+  if (s.verbinding === "linnen" && s.scharnieren.length === 0 && c.stap.vlak) return bekleden(c);
   if (s.verbinding === "linnen") {
     // BB15: stroken tussen evenwijdige platen: eerst binnen (de deksel open, anders zit de strook verborgen), dan buiten
     const perId = new Map((c.r.linnenScharnieren ?? []).map((x) => [x.id, x]));

@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
-import { bc20 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc17, bc20 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -47,5 +47,51 @@ describe("N49: scharnier onder het papier vóór de inzetten", () => {
     const { model, staat, fouten } = maakBeeldmodel(o, r);
     expect(fouten).toEqual([]);
     expect(bc20(model, { r, staat })).toEqual([]);
+  });
+});
+
+// H18.5, N50 (besluit gebruiker 1 en 2 dec 2026): D7. De klep MK is geen deel van het skelet; twee stroken linnen; de
+// vaste bovenplaten zijn inzetten die op de binnen beklede doos komen (V1, V15).
+describe("N50: D7, klep en bovenplaten als eigen onderdelen", () => {
+  const hele = (): Ontwerp => {
+    const o = nieuwOntwerpVan("d7", "nl");
+    o.parameters.heleKlep = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
+    return vulBekleding(o);
+  };
+  it.each([["standaard", () => nieuwOntwerpVan("d7", "nl"), true], ["hele bovenkant als klep", hele, false]] as [string, () => Ontwerp, boolean][])("%s: de volgorde van het besluit", (_naam, maak, bovenplaten) => {
+    const o = maak();
+    const r = berekenTemplate(o);
+    const stappen = handleidingStappen(o, r);
+    const nr = (f: (s: (typeof stappen)[number]) => boolean) => stappen.find(f)?.nummer ?? -1;
+    const skelet = stappen.find((s) => s.onderdeel === "binnendoos" && s.soort === "bouw")!;
+    // 1. skelet zonder MK en zonder BP
+    expect(skelet.nieuw.filter((id) => /^(MK|BP)/.test(id))).toEqual([]);
+    // 2. buitenstrook → 3. buiten bekleden → 4. binnenstrook → 5. binnen bekleden doos en klep
+    const buitenstrook = nr((s) => s.samenvoeging === "klepScharnier");
+    const binnenstrook = nr((s) => s.samenvoeging === "klepBinnenScharnier");
+    expect(buitenstrook).toBeGreaterThan(skelet.nummer);
+    for (const d of ["binnendoos", "klep"]) {
+      const buiten = nr((s) => s.onderdeel === d && s.fase === 3);
+      const binnen = nr((s) => s.onderdeel === d && s.fase === 6);
+      expect(buiten, `buiten ${d}`).toBeGreaterThan(buitenstrook);
+      expect(binnenstrook, `binnenstrook na buiten ${d}`).toBeGreaterThan(buiten);
+      expect(binnen, `binnen ${d}`).toBeGreaterThan(binnenstrook);
+    }
+    // V1, V15: de bovenplaten los bekleed, op de doos ná binnen bekleden van de doos
+    const op = nr((s) => s.samenvoeging === "bovenplatenOpDoos");
+    if (bovenplaten) {
+      expect(op).toBeGreaterThan(nr((s) => s.onderdeel === "binnendoos" && s.fase === 6));
+      expect(op).toBeGreaterThan(nr((s) => s.onderdeel === "bovenplaat" && s.fase === 3));
+    } else expect(op).toBe(-1);
+    expect(gvFouten(o, r, stappen)).toEqual([]);
+    expect(volgordeFouten(o, r, stappen)).toEqual([]);
+  });
+
+  it("geen draaiend deel in een skeletstap (BC17); geen harde fout van een recept", () => {
+    const o = nieuwOntwerpVan("d7", "nl");
+    const r = berekenTemplate(o);
+    const { model, stappen, fouten } = maakBeeldmodel(o, r);
+    expect(fouten).toEqual([]);
+    expect(bc17(model, { r, stappen })).toEqual([]);
   });
 });

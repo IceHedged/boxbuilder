@@ -230,11 +230,23 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
     case "d7": {
       const kappen = r.lades?.find((l) => l.id === "kappen");
       return {
+        // H18.5, N50 (besluit gebruiker 1 en 2 dec 2026): de klep MK is geen deel van het skelet. Hij hangt aan de
+        // achterwand met twee stroken linnen. De vaste bovenplaten zijn inzetten (GV1, GV2): los bekleed, en op de doos
+        // gelijmd als de doos binnen bekleed is (V1).
         delen: [
-          { id: "binnendoos", soort: "bak", bij: groep("bak", "klep") },
+          { id: "binnendoos", soort: "bak", bij: groep("bak") },
+          { id: "klep", soort: "deksel", bij: groep("klep") },
+          ...(heeft("bovenplaat") ? [{ id: "bovenplaat", soort: "plaat" as const, bij: groep("bovenplaat"), exemplaar: (b: Blok3D) => b.id }] : []),
           { id: "kap", soort: "kap", bij: groep("kap"), exemplaar: (b) => (kappen?.tegen?.includes(b.id) ? "2" : "1") },
         ],
-        samen: [{ id: "kappenSchuiven", delen: ["binnendoos", "kap"], verbinding: "schuif" }],
+        samen: [
+          // BV5: de buitenstrook op het kale karton, vóór buiten bekleden van doos en klep
+          { id: "klepScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { binnendoos: 1, klep: 1 }, voor: { binnendoos: 3, klep: 3 } },
+          // SN6: de binnenstrook ná buiten bekleden van doos en klep, vóór binnen bekleden
+          { id: "klepBinnenScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "binnenscharnier", fase: { binnendoos: 3, klep: 3 }, voor: { binnendoos: 6, klep: 6 } },
+          ...(heeft("bovenplaat") ? [{ id: "bovenplatenOpDoos", delen: ["binnendoos", "bovenplaat"], verbinding: "lijm" as const }] : []),
+          { id: "kappenSchuiven", delen: ["binnendoos", "klep", ...(heeft("bovenplaat") ? ["bovenplaat"] : []), "kap"], verbinding: "schuif" },
+        ],
       };
     }
     case "veelhoek":

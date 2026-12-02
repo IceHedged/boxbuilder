@@ -80,7 +80,8 @@ describe("GV6: droogtijd", () => {
 const STUKKEN_060: Record<string, number> = { kraagdoos: 8, o1: 7, "o1-pennenbak": 3, o2: 9, o3a: 7, o3: 9, o4: 15, o5: 22, "chitsu-A": 8, "chitsu-B": 14, "chitsu-C": 14, bakkentoren: 21, "bakkentoren-d5": 13, d2: 35, d3: 25, d4: 20, d6: 14, d7: 27, veelhoek: 4 };
 /** Nieuwe vlakken in 0.6.1: bakkentoren dak en bodem binnen (F6c, 4 driehoeken), D6 koker.binnen (F7b, 4 vakken). */
 // BB15 (plan 0.8, besluit gebruiker): D4 heeft per schaal ook een binnenstrook van linnen (+2)
-const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4, d4: 2 };
+// N50 (plan 0.8.1, besluit gebruiker): D7 heeft naast de buitenstrook een binnenstrook van linnen aan de klep (+1)
+const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4, d4: 2, d7: 1 };
 
 describe("GV7: minder stukken papier", () => {
   for (const k of KAARTEN) {

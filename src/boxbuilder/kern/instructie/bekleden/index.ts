@@ -210,7 +210,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   }
   // W10 (STOP 2): het binnenlinnen van een scharnier zonder eigen zijden (D7: de middenklep MK op B1): een strook binnen
   // over de naad, 10 mm op elke plaat (BB8)
-  if (v.id === "scharnier" && v.blokken.length === 0) {
+  if ((v.id === "scharnier" || v.id === "binnenscharnier") && v.blokken.length === 0) {
     const ids = new Set(skelet.map((b) => b.id));
     const sch = (c.r.linnenScharnieren ?? []).find((x) => x.platen.every((p) => ids.has(p)));
     // de klep open (de binnenkant van de naad boven): het scharnier van de platen op 1

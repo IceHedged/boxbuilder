@@ -69,11 +69,11 @@ describe("8.6 testgeval: doos binnen 220 × 110 × 50, e = 70, ov = 10", () => {
     expect(stuk(o, "KU")).toEqual([]);
   });
 
-  it("scharnier middenklep: linnen (Lm − 4) × (2 × 10 + j) = 104 × 21 (BB8)", () => {
+  it("N50: buitenstrook van de middenklep: linnen (Lm − 4) × (2 × 10 + t) = 104 × 22 (BB8, om de achterrand van de klep)", () => {
     const r = berekenTemplate(ontwerp());
     expect(r.bekleding.some((v) => v.id === "scharnier")).toBe(true);
     const ls = r.linnenScharnieren!.filter((x) => x.draai === "middenklep");
-    expect(ls.map((x) => [x.lengte, x.breedte])).toEqual([[104, 21]]);
+    expect(ls.map((x) => [x.lengte, x.breedte])).toEqual([[104, 22]]);
   });
 
   it("buitenmaat dicht: twee kappen (karton ek + t) die elkaar in het midden raken", () => {
@@ -115,9 +115,9 @@ describe("8.6 3D en KB: kappen en klep", () => {
 });
 
 describe("8.6 bekleding en migratie", () => {
-  it("vlakken: doos.buiten, doos.binnen, bovenplaat, middenklep.buiten, middenklep.binnen, kap.buiten, kap.binnen, scharnier", () => {
+  it("vlakken: doos.buiten, doos.binnen, bovenplaat, middenklep.buiten, middenklep.binnen, kap.buiten, kap.binnen, scharnier, binnenscharnier (N50)", () => {
     const ids = berekenTemplate(ontwerp()).bekleding.map((v) => v.id);
-    expect(ids).toEqual(["doos.buiten", "doos.binnen", "bovenplaat", "middenklep.buiten", "middenklep.binnen", "kap.buiten", "kap.binnen", "scharnier"]);
+    expect(ids).toEqual(["doos.buiten", "doos.binnen", "bovenplaat", "middenklep.buiten", "middenklep.binnen", "kap.buiten", "kap.binnen", "scharnier", "binnenscharnier"]);
   });
 
   it("trekker (lintje) aan de voorrand van de klep in de stuklijst", () => {

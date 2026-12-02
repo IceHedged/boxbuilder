@@ -15,7 +15,15 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Nieuwe test `tests/h20-scharnier-onder-papier.test.ts`. Rode start bijgewerkt: BC20 85 → 5 (rest: o3, vraag V2), BC15 6 → 5.
   - **Gestegen door de nieuwe volgorde, nog niet opgelost:** BC2b 1 724 → 1 736, BC2 12 → 13 (`d4-klein` 6c, 58 %), BC22 391 → 392 (`d3-horizontaal` 4a, 19 woorden). De delen hangen nu eerder aan elkaar; de bekleedbeelden tonen nog alleen het eigen onderdeel (O8). Dit hoort bij P4 en P5.
   - De stappagina's van D2, D3 en D4 zijn veranderd (volgorde en nummers van de stappen). Zij zijn niet opnieuw gerenderd en niet bekeken.
-  - Nog open in P1: D7 (klep, bovenplaten; vragen V13 tot V15), o3 dekselbak (V2), frontplaat (C6), gleuf van het lusje (C8).
+- **P1, constructie: D7, klep en bovenplaten als eigen onderdelen** (besluit gebruiker 1 en 2 december: V1, V13, V14, V15; regeldocument N50 en H18.5):
+  - De klep MK is geen deel van het skelet meer; "Lijm MK plat op C1, C2, B1 en B2" is weg (BC17 7 → 0). Hij hangt aan de achterwand met twee stroken linnen: buiten (Lm − 4) × (2 × 10 + t), was 2 × 10 + 1; binnen (Lm − 4) × (2 × 10), nieuw vlak `binnenscharnier`. Volgorde: skelet doos → klep klaarleggen → buitenstrook → buiten bekleden → binnenstrook → binnen bekleden.
+  - De vaste bovenplaten BP zijn een eigen onderdeel (blokgroep `bovenplaat`): los bekleed, en op de doos gelijmd als de doos binnen bekleed is (nieuwe stap "Bovenplaten op de doos").
+  - `kern/onderdelen.ts` (case d7), `kern/templates/d7-middenklep.ts`, `kern/instructie/samenvoegen.ts` (binnenstrook als samenvoeging), `kern/bekleding/palet.ts` en `toewijzing.ts` (de binnenstrook is linnen), nieuwe teksten in `nl.json` en `en.json`.
+  - BC15 meet een strook om een rand (haakse platen, buiten) tegen de draaias (SN5b in N50); de oude meting gaf daar een getal langs de lengte van de platen.
+  - Tests bijgewerkt: `h18-d7-kappen`, `h18-templates-061` (strook 22 breed), `h20-onderdelen` (tabel D7), GV7 (D7 één stuk linnen erbij). Nieuw: D7 in `tests/h20-scharnier-onder-papier.test.ts`.
+  - **Nog niet gebouwd:** het ene buitenvel over doos en klep, met de snede bij de achterhoeken (V13, V14). Dat vraagt de panelen met rol en doel uit fase P2. Tot dan heeft de klep het eigen vel `middenklep.buiten`, met een omslag aan vier randen.
+  - Een bestand van 0.8.0 met D7 krijgt het vlak `binnenscharnier` zonder toewijzing; niet getest of het openen dat aanvult.
+  - Nog open in P1: o3 dekselbak (V2), frontplaat (C6), gleuf van het lusje (C8).
 
 ## Analyse 0.8.1 – 1 december 2026
 

@@ -112,8 +112,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const yb = Hi + t;
   if (!heleKlep) {
     blokken.push(
-      blokTussen("BP1", "BP", "bak", [-X, yb, -m.Wo / 2], [-X + m.vast, yb + t, m.Wo / 2]),
-      blokTussen("BP2", "BP", "bak", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
+      blokTussen("BP1", "BP", "bovenplaat", [-X, yb, -m.Wo / 2], [-X + m.vast, yb + t, m.Wo / 2]),
+      blokTussen("BP2", "BP", "bovenplaat", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
     );
   }
   blokken.push(blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]));
@@ -190,8 +190,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
       "kappenBouwen",
       { zichtbaar: "open" },
     ),
-    // 8.6: scharnier middenklep: linnen (Lm − 4) × (2 × 15 + j)
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * STROOK_PER_KANT + NAAD, [0, 0, 0, 0])], [], "scharnierMaken"),
+    // H18.5, N50 (besluit gebruiker 1 en 2 dec 2026), BB8: de klep hangt aan de achterwand B1 met twee stroken linnen.
+    // Buiten: 10 op B1, om de achterrand van de klep (dikte t), 10 op de klep; onder het sierpapier.
+    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * STROOK_PER_KANT + t, [0, 0, 0, 0])], [], "scharnierMaken"),
+    // Binnen (SN6): over de naad, 10 op B1 en 10 op de klep; ná buiten bekleden, vóór binnen bekleden
+    polyVlak("binnenscharnier", "kast", [rechthoekDeel("scharnier", m.Lm - 4, 2 * STROOK_PER_KANT, [0, 0, 0, 0])], [], "scharnierMaken"),
   ];
   return {
     template: "d7",

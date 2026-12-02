@@ -54,7 +54,8 @@ describe("OD4: tabel onderdelen (H20.4)", () => {
     ["d3", undefined, {}, ["bak", "klep", "kraag"], ["kraagPlaatsen", "klepScharnier"]],
     ["d4", undefined, {}, ["middenbak", "schaal×2"], ["schalenScharnier"]],
     ["d6", undefined, {}, ["romp", "lade×4"], ["ladePassen"]],
-    ["d7", undefined, {}, ["binnendoos", "kap×2"], ["kappenSchuiven"]],
+    // N50 (plan 0.8.1): de klep en de vaste bovenplaten zijn eigen onderdelen
+    ["d7", undefined, {}, ["binnendoos", "klep", "bovenplaat×2", "kap×2"], ["klepScharnier", "klepBinnenScharnier", "bovenplatenOpDoos", "kappenSchuiven"]],
     ["veelhoek", undefined, { bovenkant: 2 }, ["bak", "kraag", "deksel"], ["kraagInBak", "dekselPassen"]],
   ] as const)("%s %s", (id, preset, extra, verwacht, samen) => {
     const x = delen(id, preset, extra);

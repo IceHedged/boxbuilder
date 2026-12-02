@@ -514,6 +514,21 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
       uit.push(`scharnier ${s.id}: strook niet op beide platen (${laatst.id})`);
       continue;
     }
+    // SN5b (N50): een strook om een rand (haakse platen: de klep ligt op de rand van de wand, D7). Er is geen spleet
+    // in één vlak; de naad van de helften ligt op de draaias (≤ 0,5 + de halve spleet + de dikte van de strook)
+    const dunneAs = (x: Blok3D) => {
+      const e = [0, 1, 2].map((i) => x.max[i]! - x.min[i]!);
+      return e.indexOf(Math.min(...e));
+    };
+    if (s.draai && s.zijde === "buiten" && !PA.vorm && !PB.vorm && dunneAs(PA) !== dunneAs(PB) && overlapVolume(verdikt(PA, 0.05), verdikt(PB, 0.05)) > 0) {
+      const n0 = nabij(A, B).m;
+      const v: Vec3 = [n0[0] - s.as.punt[0], n0[1] - s.as.punt[1], n0[2] - s.as.punt[2]];
+      const langs = dot(v, s.as.richting);
+      const afstand = Math.hypot(v[0] - langs * s.as.richting[0], v[1] - langs * s.as.richting[1], v[2] - langs * s.as.richting[2]);
+      const grens = 0.5 + (s.spleet ?? 0) / 2 + dikte(A);
+      if (afstand > grens) uit.push(`scharnier ${s.id}: naad ${afstand.toFixed(2)} mm van de draaias (${laatst.id})`);
+      continue;
+    }
     const naad = nabij(A, B).m;
     const ka = nabij(PA, PB).m;
     const kb = nabij(PB, PA).m;
@@ -528,6 +543,8 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
   }
   return uit;
 }
+
+const verdikt = (b: Blok3D, d: number): Blok3D => ({ ...b, min: [b.min[0] - d, b.min[1] - d, b.min[2] - d], max: [b.max[0] + d, b.max[1] + d, b.max[2] + d] });
 
 // ------------------------------------------------------------------ alles
 
