@@ -168,6 +168,8 @@ export interface Beeld {
    * andere beelden van de stap vullen hun kader. De schaal staat dan in het beeld zelf.
    */
   eigenSchaal?: boolean;
+  /** LY3b (plan 0.8.1, P5, V8): het raster van de stap: elk kader van de stap is even groot, op elke pagina (camera.ts). */
+  raster?: { kolommen: number; rijen: number; b: number; h: number };
   /** SH1: mm op papier per mm in de wereld (camera.ts). */
   schaal?: number;
   delen: BeeldDeel[];

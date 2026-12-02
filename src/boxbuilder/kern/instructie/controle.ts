@@ -8,6 +8,7 @@ import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 }
 import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { projecteer, vlakkenVan } from "../zicht";
+import { maatOpPapier, tekenGebied } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
@@ -622,8 +623,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -1087,6 +1088,22 @@ export function bc32(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string
   return uit;
 }
 
+/**
+ * BC33 (A9 van de analyse; LY3b, SH1a; plan 0.8.1, P5, O11): de tekening vult ten minste 40 % van de breedte of van de
+ * hoogte van het tekengebied van haar kader. Een beeld met een eigen schaal (SH1b) telt ook.
+ */
+export function bc33(m: Beeldmodel, grens = 0.4): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (!b.schaal || !b.raster) continue;
+    const mp = maatOpPapier(b);
+    const tg = tekenGebied({ x: 0, y: 0, b: b.raster.b, h: b.raster.h });
+    const vul = Math.max((mp.w * b.schaal) / tg.b, (mp.h * b.schaal) / tg.h);
+    if (vul < grens) uit.push(`${fmt(b)}: ${Math.round(vul * 100)} % van het tekengebied`);
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1103,6 +1120,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC29: bc29(m),
     BC31: bc31(m),
     BC32: bc32(m, ctx),
+    BC33: bc33(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

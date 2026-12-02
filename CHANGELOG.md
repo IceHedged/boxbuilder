@@ -227,6 +227,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Alle stapbladen met deze zinnen zijn veranderd (W4). Tests in `tests/h25-skelet.test.ts`. BC22 staat in de lijst KLAAR van de zware test.
   - Meting: BC22 310 → 0, BC12 23 → 3; geen telling gestegen.
   - **Nog niet goed:** BC12 rest 3 (chitsu B: een spleet van 17 of 19 mm staat als maat in het beeld, niet in de zin). De Engelse zinnen zijn niet gemeten (BC22 meet Nederlands). `opsomming` schrijft "en" ook in een Engelse zin (was al zo). De stapbladen zijn alleen gemeten, niet bekeken.
+- **P5: één raster per stap** (LY3b, V8, O11; nieuwe controle BC33, A9 van de analyse):
+  - De fout: elke pagina van een stap koos haar eigen raster (LY3a). De stap heeft één schaal (SH1a). Een vervolgpagina met minder beelden had dus grote kaders met een kleine tekening.
+  - `kern/instructie/camera.ts`: `stapRaster` kiest één raster voor de hele stap: de indeling van de volste pagina, de breedte van de eerste pagina. Elk beeld draagt dat raster (`Beeld.raster`); `teken/stapblad.ts` tekent ermee. Een vervolgpagina met minder beelden heeft lege plaatsen.
+  - Regeldocument: nieuwe rij LY3b (H25) en BC33 (tabel van de controles).
+  - Nieuwe controle BC33 (`bc33` in `kern/instructie/controle.ts`): de tekening is ten minste 40 % van de breedte of van de hoogte van het tekengebied van haar kader. Tests in `tests/h25-beeldcontrole-081.test.ts`.
+  - De stapbladen van een stap met meer dan één pagina zijn veranderd (W4).
+  - Meting: BC33 86 (nieuw); geen andere telling veranderd.
+  - **Nog niet goed:** BC33 = 86. De rest komt niet door het raster, maar door de ene schaal per stap (SH1a): een klein beeld (de doos dicht, de eerste plaat op de tafel) staat in dezelfde stap als een groot beeld (de kast open, het vel plat ernaast). Voorbeelden: `beeld.klapDicht` (13), `beeld.sluitProef` (13), `beeld.vouwBinnen` (7), `beeld.bodemOpTafel` (12), `beeld.klaarDicht` (6). De vulling is 21 tot 40 %. Dit vraagt een besluit over SH1a.
 
 ## Analyse 0.8.1 – 1 december 2026
 

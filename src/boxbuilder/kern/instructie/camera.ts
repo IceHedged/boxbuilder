@@ -42,8 +42,8 @@ export function kaderMaat(kolommen: number, rijen: number, metNodig: boolean): {
  * het kleinste beeld het grootst getekend kan worden, met kaders van ten minste 70 × 70 mm (LY4). Bij gelijke waarde:
  * de minste lege kaders. `maten` = de maat op papier (vóór schalen) van elk beeld.
  */
-export function kiesRaster(maten: { w: number; h: number }[], metNodig: boolean): { kolommen: number; rijen: number; b: number; h: number } {
-  const n = Math.max(1, maten.length);
+export function kiesRaster(maten: { w: number; h: number }[], metNodig: boolean, plaatsen = maten.length): { kolommen: number; rijen: number; b: number; h: number } {
+  const n = Math.max(1, plaatsen);
   let best: { kolommen: number; rijen: number; b: number; h: number; fit: number; leeg: number } | undefined;
   for (let kol = 1; kol <= Math.min(n, 3); kol++) {
     const rij = Math.ceil(n / kol);
@@ -60,6 +60,18 @@ export function kiesRaster(maten: { w: number; h: number }[], metNodig: boolean)
     return { kolommen: kol, rijen: Math.ceil(n / kol), ...kaderMaat(kol, Math.ceil(n / kol), metNodig) };
   }
   return { kolommen: best.kolommen, rijen: best.rijen, b: best.b, h: best.h };
+}
+
+/**
+ * LY3b (plan 0.8.1, P5; V8, O11): één raster voor alle pagina's van een stap. De indeling (kolommen × rijen) is die van
+ * de volste pagina; de breedte is die van de eerste pagina (met de kolom "Nodig", als die er is). Zo is elk kader van
+ * de stap even groot, en geeft de ene schaal van de stap (SH1a) op de vervolgpagina geen kleine tekening in een groot
+ * kader. Gekozen zoals LY3a: het raster waarin het kleinste beeld het grootst getekend kan worden.
+ */
+export function stapRaster(maten: { w: number; h: number }[], aantal: number, metNodig: boolean): { kolommen: number; rijen: number; b: number; h: number } {
+  const n = Math.max(1, ...verdeling(aantal));
+  const r = kiesRaster(maten.length ? maten : [{ w: 1, h: 1 }], metNodig, n);
+  return r;
 }
 
 /** LY5: beelden per pagina. */
@@ -276,17 +288,18 @@ export function pasCameraToe(m: Beeldmodel): void {
   // rond (SH4). Zo vult elk beeld zijn kader zo goed als de stap toelaat.
   // SH1a, SH1b, LY3a: per pagina het raster dat bij de beelden past; één schaal per stap (de beelden met een eigen
   // schaal tellen niet mee en krijgen hun eigen schaal)
+  // LY3b (plan 0.8.1, P5, V8): één raster per stap, voor elke pagina van de stap
   for (const s of m.stappen) {
     const pas = new Map<Beeld, number>();
-    let begin = 0;
-    verdeling(s.beelden.length).forEach((aantal, p) => {
-      const hier = s.beelden.slice(begin, begin + aantal);
-      begin += aantal;
-      const maten = hier.map(maatOpPapier);
-      const r = kiesRaster(maten, p === 0 && !nodigLeeg(s.nodig));
-      const g = tekenGebied({ x: 0, y: 0, b: r.b, h: r.h });
-      hier.forEach((b, i) => pas.set(b, Math.min(g.b / Math.max(maten[i]!.w, 1e-6), g.h / Math.max(maten[i]!.h, 1e-6))));
-    });
+    const maten = new Map(s.beelden.map((b) => [b, maatOpPapier(b)] as const));
+    // (de beelden met een eigen schaal bepalen het raster niet, tenzij er geen andere zijn)
+    const gewone = s.beelden.filter((b) => !b.eigenSchaal);
+    const r = stapRaster((gewone.length ? gewone : s.beelden).map((b) => maten.get(b)!), s.beelden.length, !nodigLeeg(s.nodig));
+    const g = tekenGebied({ x: 0, y: 0, b: r.b, h: r.h });
+    for (const b of s.beelden) {
+      b.raster = r;
+      pas.set(b, Math.min(g.b / Math.max(maten.get(b)!.w, 1e-6), g.h / Math.max(maten.get(b)!.h, 1e-6)));
+    }
     const gewoon = s.beelden.filter((b) => !b.eigenSchaal).map((b) => pas.get(b)!);
     const fit = gewoon.length ? Math.min(...gewoon) : Infinity;
     for (const b of s.beelden) b.schaal = rondeSchaal(b.eigenSchaal || !Number.isFinite(fit) ? pas.get(b)! : fit);

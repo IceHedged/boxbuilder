@@ -2,7 +2,8 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc32, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc32, bc33, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { kiesRaster, maatOpPapier, pasCameraToe, stapRaster, tekenGebied } from "../src/boxbuilder/kern/instructie/camera";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -294,5 +295,35 @@ describe("BC32 (O7, WS5): een geplakt paneel blijft in elk later beeld", () => {
     expect(uit).toHaveLength(2);
     expect(uit[1]).toContain("S1");
     expect(uit[1]).not.toContain("C1");
+  });
+});
+
+describe("BC33 en LY3b (V8, O11): één raster per stap; de tekening vult haar kader", () => {
+  const bak = doos("A", [0, 0, 0], [100, 2, 100]);
+  const raster = kiesRaster([{ w: 100, h: 100 }], true, 1);
+  it("BC33: een tekening van minder dan 40 % van het tekengebied is een fout", () => {
+    const b = beeld({ delen: [deel(bak)], raster });
+    const mp = maatOpPapier(b);
+    const tg = tekenGebied({ x: 0, y: 0, b: raster.b, h: raster.h });
+    const pas = Math.min(tg.b / mp.w, tg.h / mp.h);
+    expect(bc33(model({ ...b, schaal: pas }))).toEqual([]);
+    expect(bc33(model({ ...b, schaal: pas * 0.41 }))).toEqual([]);
+    expect(bc33(model({ ...b, schaal: pas * 0.39 }))).toEqual([expect.stringContaining("39 % van het tekengebied")]);
+  });
+  it("LY3b: het raster van een stap is dat van de volste pagina (7 beelden: 4 + 3 → vier plaatsen)", () => {
+    const maten = Array.from({ length: 7 }, () => ({ w: 120, h: 80 }));
+    const r = stapRaster(maten, 7, true);
+    expect(r).toEqual(kiesRaster(maten, true, 4));
+    expect(r.kolommen * r.rijen).toBeGreaterThanOrEqual(4);
+    expect(stapRaster(maten.slice(0, 3), 3, false)).toEqual(kiesRaster(maten.slice(0, 3), false));
+  });
+  it("LY3b, SH1a: elk beeld van een stap heeft hetzelfde raster; zonder eigen schaal ook dezelfde schaal", () => {
+    const b = Array.from({ length: 7 }, (_, i) => beeld({ delen: [deel(doos("A" + i, [0, 0, 0], [60 + 20 * i, 2, 60]))] }, i));
+    const m = model(...b);
+    pasCameraToe(m);
+    const alle = m.stappen[0]!.beelden;
+    expect(new Set(alle.map((x) => JSON.stringify(x.raster))).size).toBe(1);
+    expect(alle[0]!.raster!.kolommen * alle[0]!.raster!.rijen).toBe(4);
+    expect(new Set(alle.filter((x) => !x.eigenSchaal).map((x) => x.schaal)).size).toBe(1);
   });
 });

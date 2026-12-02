@@ -55,7 +55,8 @@ export interface StapbladInhoud {
 /** LY3, LY3a: de kaders van de beelden op een pagina (de indeling die bij hun vorm past, kiesRaster). */
 export function raster(beelden: Beeld[], nodig: boolean): { x: number; y: number; b: number; h: number }[] {
   const n = beelden.length;
-  const r = kiesRaster(beelden.map(maatOpPapier), nodig);
+  // LY3b: het raster van de stap (camera.ts); zonder (een los beeld, een test): het raster van deze pagina
+  const r = beelden[0]?.raster ?? kiesRaster(beelden.map(maatOpPapier), nodig);
   const x0 = nodig ? BLAD.rasterX : BLAD.marge;
   const breed = nodig ? RASTER.metNodig : RASTER.zonderNodig;
   const uit: { x: number; y: number; b: number; h: number }[] = [];
