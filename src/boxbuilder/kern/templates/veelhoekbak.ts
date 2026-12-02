@@ -63,7 +63,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak(
       "bak.binnen",
       "binnen",
-      [{ ...rechthoekDeel("strook", nn * v.a + OVERLAP, Hi, [0, 0, 0, 0]), doel: [wandIds] }, { naam: "bodem", punten: nHoek(nn, W), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["A"]] }],
+      // (H25, plan 0.8.1 P3: de strook vouwt in elke binnenhoek: een vouwlijn op k · a; het laatste stuk is de overlap)
+      [{ ...rechthoekDeel("strook", nn * v.a + OVERLAP, Hi, [0, 0, 0, 0]), knikken: Array.from({ length: nn }, (_, k) => (k + 1) * v.a), doel: [wandIds] }, { naam: "bodem", punten: nHoek(nn, W), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["A"]] }],
       [...zijden(wandIds, "binnen", "links"), ...zijden(["A"], "binnen", "boven")],
       "bakBinnen",
       { zichtbaar: "open" },

@@ -86,6 +86,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Nu: wand 1 → overlap om de hoek → wand 2, 3, 4 (de laatste dekt de overlap af) → omslagen. Test in `tests/h25-bekleden.test.ts`. Meting: BC19 43 → 38, BC3x 514 → 498, BC16 blijft 0.
   - **Gestegen, nog niet opgelost:** BC2b 1 840 → 1 848 (o3, o4; P5). BC3x bij `o2-klein` 1 → 5 en `o4-klein` 3 → 4: de omslag van 15 mm is daar hoger dan de wand en raakt de bodem (uiterste maat; de vouw ligt nu precies op de rand, eerder 1 mm erboven).
   - **Nog niet goed:** de zin van o3 3g ("vouw de onderrand om, op de bodem") hoort bij de omslagen van de opening; in 3b begint de strook op de achterwand (weinig te zien). Bekeken: `o3-std` stap 3. o4 en de andere gevallen zijn niet bekeken.
+- **P3: de binnenstrook van de veelhoekbak vouwt langs de wanden** (VH8):
+  - De fout (ook in 0.8.0): de binnenstrook had geen vouwlijnen en stond als één plat vel dwars door de bak. Nu heeft de uitslag een vouwlijn in elke binnenhoek (`kern/templates/veelhoekbak.ts`, `knikken`); de strook ligt aan het eind op elke wand.
+  - **De uitslag en de aftekentekening van de binnenstrook van de veelhoekbak tonen nu n vouwlijnen** (W4). De maten zijn niet veranderd.
+  - Test in `tests/h25-bekleden.test.ts`. Meting: BC19 38 → 27.
+  - **Gestegen, nog niet opgelost (P5):** BC2b 1 848 → 1 864 (het nieuwe vouwbeeld: de binnenkant is deels afgedekt), BC2 17 → 18, BC3x 498 → 499.
+  - **Nog niet goed:** in het beeld "plaatsen" (4b) staat de strook nog plat door de wanden voor hij vouwt; de zin noemt de wanden "omslagen". Bekeken: `veelhoek-std` stap 4; de andere gevallen niet.
 ## Analyse 0.8.1 – 1 december 2026
 
 Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).

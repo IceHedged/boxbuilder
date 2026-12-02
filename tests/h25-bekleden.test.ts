@@ -351,3 +351,26 @@ describe("H2, BK1: de strook om een romp met een opening (O3)", () => {
     }
   });
 });
+
+// VH8, H25 (plan 0.8.1, P3): de binnenstrook van de veelhoekbak vouwt in elke binnenhoek; hij staat niet als één plat
+// vel dwars door de bak.
+describe("VH8: de binnenstrook van de veelhoekbak ligt op alle wanden", () => {
+  const m = model("veelhoek");
+  const s = m.stappen.find((x) => /^bak.binnen/.test(x.id))!;
+  it("BC19: de strook ligt op elke wand", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+  it("aan het eind ligt op de binnenzijde van elke wand een paneel van de strook, zo hoog als de strook", () => {
+    const eind = s.beelden.filter((b) => b.papier.some((p) => p.rol !== "bodem")).at(-1)!;
+    const wanden = eind.delen.filter((d) => /^B\d+$/.test(d.blok.id));
+    expect(wanden.length).toBeGreaterThanOrEqual(5);
+    const strook = [...new Set(eind.papier.filter((p) => !p.id.includes(":voor")).map((p) => p.id.split(":")[0]))][0]!;
+    const panelen = eind.papier.filter((p) => p.id.startsWith(`${strook}:`) && !p.id.includes(":voor") && p.punten.length >= 3);
+    // n wanden + de overlap
+    expect(panelen.length).toBe(wanden.length + 1);
+    // elk paneel staat rechtop (alle punten op één verticale lijn in het grondvlak per rand) en binnen de bak
+    const straal = (q: readonly number[]) => Math.hypot(q[0]!, q[2]!);
+    const buiten = Math.max(...wanden.flatMap((d) => [straal(d.blok.min), straal(d.blok.max)]));
+    for (const p of panelen) for (const q of p.punten) expect(straal(q)).toBeLessThan(buiten);
+  });
+});

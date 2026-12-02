@@ -1652,7 +1652,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 | VH5 | Buitenzijde ao = (W + 2t) · tan(180°/n). |
 | VH6 | **Opgezet deksel:** binnen over de vlakken Wd = W + 2t + 2p + s (s = 1,0), naar boven op 0,5; hd = max(15, 0,35 × Ho), naar boven op 1 (zoals O1 met deksel). Dekselwanden met dezelfde hoekmethode. |
 | VH7 | **Kraag + deksel** (H1, H4 toegepast op de n-hoek): Wb = W − 2p. Kraag: n stroken (zelfde hoekmethode), dikte k = t + 2p. Kraag binnen Wk = Wb − 2k − sk (sk = 0,2); zijde ak = Wk · tan(180°/n); hoogte Hi + u − db. Kraag buiten = Wk + 2k. Dekselplaat over de vlakken = kraag buiten + s + 4p (A3, s = 0,5), naar boven op 0,5; dekselwanden om de plaat, hd = u + 1 + t. Kraag en deksel krijgen "meet na" (A10). |
-| VH8 | **Bekleding:** strook rondom (lengte n · ao + 15); V-inkepingen van 45° boven en onder bij elke hoek; bodem en dekselplaat als polygoon met omslag en inkeping op de bissectrice tot t van het hoekpunt (BK4). |
+| VH8 | **Bekleding:** strook rondom (lengte n · ao + 15); V-inkepingen van 45° boven en onder bij elke hoek; bodem en dekselplaat als polygoon met omslag en inkeping op de bissectrice tot t van het hoekpunt (BK4). **Binnenstrook** (plan 0.8.1 P3): n · a + overlap lang, Hi hoog; een vouwlijn in elke binnenhoek (op k · a), het laatste stuk is de overlap. In de handleiding vouwt de strook langs alle binnenwanden. |
 | VH9 | Afronden (Q5): de rekenkern rekent exact; de stuklijst rondt af volgens H1.1 (wand: dichtstbijzijnde 0,5; kraag: naar beneden; deksel: naar boven). |
 
 **Testwaarden** (exacte maten, Q5):
