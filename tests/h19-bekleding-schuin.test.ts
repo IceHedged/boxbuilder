@@ -50,7 +50,8 @@ describe("H17.7, H3 (STOP 2): een strook om twee wanden", () => {
 
   it("bakkentoren: het vel van een helft vouwt op de hoek van WL naar WK", () => {
     const strook = deel("bakkentoren", "helftA.buiten", "wanden");
-    expect(strook.vouwlijnen.some((l) => Math.abs(l.van.x - (10 + 122)) < 1e-6 && Math.abs(l.naar.x - (10 + 122)) < 1e-6)).toBe(true);
+    // N54 (plan 0.8.1, besluit V18): helft A heeft links (de scharnierrand) geen omslag: de vouw ligt op 122
+    expect(strook.vouwlijnen.some((l) => Math.abs(l.van.x - 122) < 1e-6 && Math.abs(l.naar.x - 122) < 1e-6)).toBe(true);
   });
 
   it("H18.1 (2×, gespiegeld): van twee gelijke polygoondelen is het tweede het spiegelbeeld (dak en bodem van een deur)", () => {
@@ -65,9 +66,9 @@ describe("H17.7, H3 (STOP 2): een strook om twee wanden", () => {
 });
 
 describe("K8, H17.7: bakkentoren D1, helft A buiten", () => {
-  it("strook om de twee wanden (Sx + Sy − t) × H met omslag o boven en onder en 10 om de open randen; driehoek met 10 langs de schuine zijde", () => {
+  it("strook om de twee wanden (Sx + Sy − t) × H met omslag o boven en onder en 10 om de open rand; geen omslag aan de scharnierrand (N54); driehoek met 10 langs de schuine zijde", () => {
     const strook = deel("bakkentoren", "helftA.buiten", "wanden");
-    expect([strook.breedte, strook.hoogte]).toEqual([122 + 122 - 2 + 2 * 10, 160 + 2 * 15]);
+    expect([strook.breedte, strook.hoogte]).toEqual([122 + 122 - 2 + 10, 160 + 2 * 15]);
     const driehoek = deel("bakkentoren", "helftA.buiten", "driehoek");
     expect(driehoek.vouwlijnen).toHaveLength(1);
     expect(tekenUitslag(strook, "helft A")).toMatchSnapshot();

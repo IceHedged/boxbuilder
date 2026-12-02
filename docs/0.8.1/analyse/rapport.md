@@ -431,6 +431,26 @@ De oorzaak: de uitslagen zijn gemaakt voor een los onderdeel, met een omslag aan
 
 Voorstel: **A** voor D2, D3, D4 en de bakkentoren; D7 blijft bij N50. Tot het besluit staan deze meldingen apart geteld (`v18` in `tests/fixtures/0.8/nieuw-08.json`: 24; een test `it.fails` in `tests/h25-bekleden.test.ts`); het aantal mag alleen dalen.
 
+**Besluit gebruiker (2 december 2026): optie A.** Regeldocument N54.
+
+### 9.3e V18 gebouwd voor de bakkentoren en de deuren van D2; wat overblijft
+
+| | Voor | Na |
+| --- | ---: | ---: |
+| BC3 op de standaardkaarten, papier in het karton van het deel aan het scharnier | 24 | 5 |
+| BC3 op de hele matrix | 277 | 208 |
+| BC3x (exact) | 757 | 705 |
+
+Gebouwd: de strook van een helft van de bakkentoren en het vel van een deur van D2 hebben aan de scharnierrand geen omslag meer. Welk eind van de strook de scharnierrand is, heb ik met de botsingen bepaald (vier combinaties geprobeerd; alleen één geeft 0, ook met het scharnier voor en bij D5).
+
+Wat overblijft (5 meldingen op de standaardkaarten):
+
+1. **D2, het buitenvel van de romp (4).** Het vel is een kruis vanaf de achterwand; de romp ligt op zijn rug op het vel. De deuren hangen dan al aan de achterranden. Op de tafel kunnen zij hoogstens 90° open en liggen dan óp de armen van het kruis. Een arm kan zo niet omhoog tegen de zijwand. Dit is geen tekenfout: met de stroken vóór het papier (N49) past de vorm van dit vel niet meer. **Nieuwe vraag V19:** (A) de romp van D2 krijgt losse stukken: achterwand, en elke zijwand apart, geplakt met de deur open; (B) bij D2 komen de stroken toch ná het buiten bekleden van de romp (uitzondering op N49, zoals 0.8.0). Voorstel: A, maar dit is jouw ambacht.
+2. **D3 (1).** De omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. De zijwanden van bak en klep aan de kant van het scharnier hebben hun omslag nog (N54 niet gebouwd): de uitslag weet niet welke rand van het vel op welke rand van de plaat komt. Dat is fase P2.
+3. **D4.** Geen melding, N54 nog niet gebouwd, om dezelfde reden.
+
+De andere BC3-meldingen in de matrix (chitsu 126, D7 33, bakkentoren klein 19, D2 16) bestonden al in 0.8.0 (rapport 1.4).
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.

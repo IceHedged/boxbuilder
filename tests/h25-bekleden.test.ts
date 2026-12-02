@@ -35,8 +35,15 @@ describe("14.1, BR5–BR8: bekleden", () => {
   // N52, vraag V18 (open): met het deel dat er al aan hangt in beeld (de deur aan de romp, de andere helft van de toren,
   // de klep aan de bak) loopt een omslag of paneel bij de scharnierrand door het andere deel. De uitslag is gemaakt voor
   // een los onderdeel. Deze test wordt groen als de vellen de scharnierrand volgen.
-  it.fails("V18: geen papier in het karton van het deel dat aan het scharnier hangt (d2, bakkentoren, d3)", () => {
-    for (const id of ["d2", "bakkentoren", "d3"] as const) expect(bc3(model(id)), id).toEqual([]);
+  // N54 (besluit V18): aan de scharnierrand geen omslag: bakkentoren (de strook van een helft) en de deuren van D2
+  it("N54: geen papier in het karton van de andere helft (bakkentoren); de deurvellen van D2 raken de romp niet", () => {
+    expect(bc3(model("bakkentoren"))).toEqual([]);
+    expect(bc3(model("d2")).filter((x) => !/papier P1:/.test(x))).toEqual([]);
+  });
+  // Nog open: D2, het vel van de romp (P1) ligt onder de deuren die al aan de achterrand hangen (rapport 9.3e); D3, de
+  // omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. Wordt groen in fase P2.
+  it.fails("open: geen papier in het karton van het deel dat aan het scharnier hangt (d2 romp, d3)", () => {
+    for (const id of ["d2", "d3"] as const) expect(bc3(model(id)), id).toEqual([]);
   });
   it("o2 st. 4 'Bak binnen bekleden': eerste beeld = vel P2; dan voorgevouwen boven de opening; dan aandrukken", () => {
     const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;

@@ -183,7 +183,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
   for (const h of ["A", "B"] as const) {
     // H17.7, H3 (STOP 2): een strook om de twee wanden, met een vouw en verstekinkepingen op de buitenhoek (gezien van
     // de lijmkant eerst WL, dan WK; scharnierhoek voor is het spiegelbeeld, M9)
-    const delen: PolyDeel[] = [{ ...rechthoekDeel("wanden", Sx + Sy - t, H, [om, 10, om, 10]), knikken: [achter ? Sx : Sy - t] }];
+    // N54 (besluit V18): aan de scharnierrand geen omslag: het linnen zit ervoor; het vel stopt op de rand
+    // (de strook van helft A eindigt rechts op de open rand en links op de scharnierrand; helft B andersom; met de
+    // scharnierhoek voor het spiegelbeeld, M9). De open rand houdt zijn omslag van 10 (K8).
+    const rand: [number, number] = (h === "A") === achter ? [10, 0] : [0, 10];
+    const delen: PolyDeel[] = [{ ...rechthoekDeel("wanden", Sx + Sy - t, H, [om, rand[0]!, om, rand[1]!]), knikken: [achter ? Sx : Sy - t] }];
     if (driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: schuineRand(driehoeken[h]), aantal: 2 });
     const ids = [`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])];
     bekleding.push(polyVlak(`helft${h}.buiten`, "buiten", delen, buiten(...ids), "helftBekleden"));
