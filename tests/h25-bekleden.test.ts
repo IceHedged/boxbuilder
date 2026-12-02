@@ -562,6 +562,14 @@ describe("H15.3: het binnenvel van een lage bak is alleen een bodemvel", () => {
     expect(panelen[0]!.doel).toEqual(["A"]);
     expect(panelen[0]!.punten.length).toBe(4);
   });
+  // BR1, TS2 (plan 0.8.1, P3): het vel heet "bodem"; er is niets te vouwen, dus de zin zegt dat niet
+  it("het paneel heet bodem en de zinnen noemen geen vouw", () => {
+    expect(s.beelden.flatMap((b) => b.papier.filter((p) => !p.geest).map((p) => p.rol))).not.toContain("plaat");
+    const zinnen = s.beelden.map((b) => zinTekst(tk, b.zin));
+    expect(zinnen.some((z) => /Laat vel P\d+ in de opening zakken\./.test(z))).toBe(true);
+    expect(zinnen.some((z) => /glad op de bodem/.test(z))).toBe(true);
+    expect(zinnen.some((z) => /[Vv]ouw/.test(z))).toBe(false);
+  });
 });
 
 // H5, BR1 (plan 0.8.1, P3): de romp van een ladekast met één lade is diep en smal (160 × 42, 125 diep). Het bodempaneel
@@ -606,5 +614,38 @@ describe("H11.2: het papier van een lage kraag ligt op het kraagdeel", () => {
     const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
     const hoog = Math.max(...eind.delen.filter((d) => d.blok.id.startsWith("K")).map((d) => d.blok.max[1] - d.blok.min[1]));
     for (const p of eind.papier.filter((q) => !q.geest)) expect(Math.max(...p.punten.map((q) => q[1])) - Math.min(...p.punten.map((q) => q[1])), p.id).toBeLessThanOrEqual(hoog + 0.5);
+  });
+});
+
+// H11.2, TS2 (plan 0.8.1, P3): het vel van een schot of kraagdeel gaat over de bovenrand. De strook over de rand heet
+// "bovenrand", niet "lange wand"; de zin zegt "over de bovenrand".
+describe("H11.2: de namen en de zin van het vel van een schot en van een kraagdeel", () => {
+  for (const [id, stap] of [["o1", "schotten"], ["d3", "kraag.buiten"]] as const) {
+    it(`${id}: de strook over de rand heet bovenrand; geen "lange wand" in de zinnen`, () => {
+      const s = los(id).stappen.find((x) => x.id.startsWith(stap))!;
+      const rollen = new Set(s.beelden.flatMap((b) => b.papier.filter((p) => !p.geest).map((p) => p.rol)));
+      expect(rollen.has("rand")).toBe(true);
+      expect(rollen.has("langeWand")).toBe(false);
+      const zinnen = s.beelden.map((b) => zinTekst(tk, b.zin));
+      expect(zinnen.some((z) => /Vouw het vel over de bovenrand en wrijf aan/.test(z))).toBe(true);
+      expect(zinnen.some((z) => /lange wand/.test(z))).toBe(false);
+    });
+  }
+});
+
+// VH8, TS1 (plan 0.8.1, P3): een veelhoek heeft geen lange en korte wanden. De zin noemt alleen het nummer van de wand
+// (en blijft binnen 15 woorden, BC22).
+describe("VH8: de zin van de strook om een veelhoek noemt alleen het nummer van de wand", () => {
+  it("veelhoek: geen 'korte wand' in de zinnen van de strook", () => {
+    const zinnen = los("veelhoek").stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel.startsWith("beeld.strookWand")).map((b) => zinTekst(tk, b.zin));
+    expect(zinnen.length).toBeGreaterThan(4);
+    for (const z of zinnen) {
+      expect(z).toMatch(/^Vouw de strook om de hoek op wand \d+ en wrijf aan/);
+      expect(z.split(/\s+/).length).toBeLessThanOrEqual(15);
+    }
+  });
+  it("een rechthoekige bak houdt 'de lange wand' en 'de korte wand'", () => {
+    const zinnen = los("o3").stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel === "beeld.strookWand").map((b) => zinTekst(tk, b.zin));
+    expect(zinnen.some((z) => /de korte wand/.test(z))).toBe(true);
   });
 });

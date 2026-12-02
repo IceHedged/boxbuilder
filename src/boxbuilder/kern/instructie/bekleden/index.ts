@@ -20,7 +20,7 @@ import { kastBinnenVel } from "./kastbinnen";
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
 
-type Rol = "bodem" | "langeWand" | "korteWand" | "wand" | "flap" | "omslag" | "plaat" | "strook" | "overlap" | "inkeping" | "paneel";
+type Rol = "bodem" | "langeWand" | "korteWand" | "wand" | "flap" | "omslag" | "plaat" | "strook" | "overlap" | "inkeping" | "paneel" | "rand";
 
 const graden = (h: number) => Math.abs((h * 180) / Math.PI);
 const breedteVan = (p: Paneel) => Math.max(...p.punten.map((q) => q.x)) - Math.min(...p.punten.map((q) => q.x));
@@ -37,7 +37,7 @@ const richtingVan = (x: Geplaatst) => richting(x);
  */
 export function basisRol(u: Pick<Uitslagdeel, "naam" | "methode">, type?: string): Rol {
   if (type === "binnenlinnen") return "strook";
-  if (u.methode === "kruis" || u.naam === "kruis" || u.naam === "bodem" || u.naam === "binnenbodem") return "bodem";
+  if (u.methode === "kruis" || u.naam === "kruis" || u.naam === "bodem" || u.naam === "binnenbodem" || u.naam === "binnenkruis") return "bodem";
   if (type === "kraag" || u.methode === "strook" || u.methode === "band" || /^(wand|strook|band)/.test(u.naam)) return "wand";
   return "plaat";
 }
@@ -69,6 +69,8 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
       const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4 && uit.get(o.paneel.id) !== "omslag";
       uit.set(x.paneel.id, hoog ? (isOverlap(x.paneel, u) ? "overlap" : breedteVan(x.paneel) < 20 ? "omslag" : "wand") : "omslag");
     }
+    // H11.2 (plan 0.8.1, P3): het vel van een schot of kraagdeel: de strook over de bovenrand is de rand, geen wand
+    else if (soort === "schot" && o === basis && h > 45 && h < 135) uit.set(x.paneel.id, "rand");
     // H2 (stuk per stuk), O3: een stuk op één wand ("wandB1"): wat om de hoek op de wand ernaast komt, is een flap
     else if (o === basis && /^wand/.test(u.naam) && u.methode === "stuk") uit.set(x.paneel.id, "flap");
     else if (o === basis) {
@@ -203,7 +205,7 @@ function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaats
 
 const NAMEN: Partial<Record<Rol, string>> = {
   // BB9: gleuf (een spleet van de kast) staat in de rollen van kastbinnen.ts
-  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap" };
+  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap", rand: "rand" };
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
@@ -714,7 +716,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
       const h = omhulling(kartonD);
       const til = h.max[1] - h.min[1] + 12;
-      const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
+      const b = uit.voeg({ soort: "plaatsen", zin: zin(alleenBodem ? "beeld.velBovenPlat" : "beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
       b.papier = [...klaarD(), ...papier(los, { actie: () => true, schuif: [0, til, 0] })];
       const m0 = midden(b.papier.filter((p) => p.actie).flatMap((p) => p.punten));
       const laag = Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])));
@@ -907,7 +909,7 @@ function pasVorm(g: Geplaatst[], karton: Blok3D[], zijden?: Map<string, Set<numb
 }
 
 /** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */
-function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string, u: Uitslagdeel, code: string, wand: { n: number; rol: Rol }) {
+function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string, u: Uitslagdeel, code: string, wand: { n: number; rol: Rol; aantal: number }) {
   void u;
   // O3: het basispaneel ligt op de bodem, op een wand of op een plaat (een strook binnenlinnen: op de plaat)
   if (soort === "binnen" && (rol === "bodem" || rol === "wand" || rol === "plaat" || rol === "strook")) return zin("beeld.binnenBodem", { code }, { rol: rolSleutel(rol === "strook" ? "plaat" : rol) });
@@ -915,21 +917,25 @@ function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string
   if (soort === "kast" || soort === "plaat") return zin(k === max ? "beeld.omslagKort" : "beeld.omslagLang");
   if (soort === "strook" || soort === "veelhoekKraag") {
     if (rol === "omslag") return zin(k === max ? "beeld.omslagBoven" : "beeld.omslagOnder");
+    // VH8, TS1 (plan 0.8.1, P3): een veelhoek heeft geen lange en korte wanden: de zin noemt alleen het nummer
+    if (wand.aantal > 4) return zin("beeld.strookWandN", { n: wand.n });
     return zin("beeld.strookWand", { n: wand.n }, { rol: rolSleutel(wand.rol) });
   }
+  // H11.2 (plan 0.8.1, P3): het vel van een schot of kraagdeel gaat over de bovenrand naar de andere zijde
+  if (rol === "rand") return zin("beeld.vouwOverRand");
   if (rol === "omslag") return zin("beeld.vouwBinnen", {}, { rol: rolSleutel(rol) });
   if (rol === "flap") return zin("beeld.vouwOm", {}, { rol: rolSleutel(rol) });
   return zin("beeld.vouwOp", {}, { rol: rolSleutel(rol), actie: naam });
 }
 
 /** Strook: het nummer van de wand (1 = de eerste wand, het basispaneel) en lang of kort. */
-function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>): { n: number; rol: Rol } {
+function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>): { n: number; rol: Rol; aantal: number } {
   const midX = (p: Paneel) => p.punten.reduce((s, q) => s + q.x, 0) / p.punten.length;
   const wanden = g0.filter((y) => rol.get(y.paneel.id) === "wand").sort((a, b) => midX(a.paneel) - midX(b.paneel));
   const w = hier.find((y) => rol.get(y.paneel.id) === "wand") ?? hier[0]!;
   const i = wanden.indexOf(w);
   const max = Math.max(...wanden.map((y) => breedteVan(y.paneel)));
-  return { n: i + 1, rol: breedteVan(w.paneel) > max - 0.5 ? "langeWand" : "korteWand" };
+  return { n: i + 1, rol: breedteVan(w.paneel) > max - 0.5 ? "langeWand" : "korteWand", aantal: wanden.length };
 }
 
 /**

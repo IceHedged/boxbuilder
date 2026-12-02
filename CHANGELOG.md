@@ -151,6 +151,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **Tekening veranderd** (W4): de vouwlijnen over de bovenrand in de uitslag van het kraagvel van D3 liggen 0,2 mm verder uit elkaar; de maat van het vel is gelijk. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd. Test in `tests/h25-bekleden.test.ts`.
   - Meting: BC3x 435 → 429 (`d3-scharnier-rechts` 15 → 12, `d3-klein` 6 → 3); geen telling gestegen. De stijging uit het vorige punt is hiermee weg.
   - Bekeken: `d3-scharnier-rechts` stap 10. `d3-klein` is alleen gemeten.
+- **P3: namen en zinnen, deel 1** (BR1, TS1, TS2; de open punten uit de blokken hierboven):
+  - **Bodemvel** (binnenkruis zonder armen, H15.3): het paneel heet "bodem", niet "plaat". De zin van het tweede beeld is "Laat vel {code} in de opening zakken." (er is niets te vouwen); daarna "Strijk vel … glad op de bodem."
+  - **Vel van een schot of kraagdeel** (H11.2): de strook over de bovenrand heet "bovenrand", niet "lange wand". De zin is "Vouw het vel over de bovenrand en wrijf aan." (was: "Vouw de lange wand omhoog tegen de schotten / de kraag").
+  - **Strook om een veelhoek** (VH8): de zin is "Vouw de strook om de hoek op wand {n} en wrijf aan." Een veelhoek heeft geen lange en korte wanden; de zin was ook te lang (BC22). Een bak met vier wanden houdt "de lange wand" en "de korte wand".
+  - `kern/instructie/bekleden/index.ts`; nieuwe teksten in `src/i18n/nl.json` en `en.json`: `beeld.velBovenPlat`, `beeld.vouwOverRand`, `beeld.strookWandN`, `rol.rand`. De stapbladen van deze stappen zijn veranderd (W4). Tests in `tests/h25-bekleden.test.ts`.
+  - Meting: BC22 409 → 310 (alle veelhoekgevallen); geen telling gestegen.
+  - **Gezien, niet opgelost:** (1) schotten, beeld 5c: de flappen van 8 mm aan de einden van het schotpapier worden om het schot gevouwen; volgens H11.2 komen ze op de wanden van de bak. (2) De strook om een veelhoek telt de wanden af (wand 7, 6, … 1). (3) De uitslag van het kraagvel van D3 heeft vouwlijnen op 8 mm van de einden, maar het vel heeft daar geen flappen. (4) Nog open uit de eerdere blokken: chitsu B ("omslag" onder de kopkleppen), de klep van D7 ("paneel"), o3 beeld 3g ("onderrand"), veelhoek beeld 4c ("omslagen"). Bekeken: alleen de zinnen (tekst), niet de beelden.
 
 ## Analyse 0.8.1 – 1 december 2026
 
