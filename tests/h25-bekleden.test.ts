@@ -51,9 +51,9 @@ describe("14.1, BR5–BR8: bekleden", () => {
     const zinnen = model("d2").stappen.find((s) => s.id.startsWith("deur.binnen"))!.beelden.filter((b) => b.zin.sleutel === "beeld.velOpPlaat").map((b) => zinTekst(tk, b.zin));
     expect(zinnen.filter((z) => / op DD,/.test(z))).toHaveLength(2);
   });
-  // Nog open: D3, de omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. Wordt groen
-  // in fase P2 (N54 voor D3 en D4).
-  it.fails("open: geen papier in het karton van het deel dat aan het scharnier hangt (d3)", () => {
+  // N57: de doos ligt dicht (stabiel) bij het bekleden van de klep; de klep klapt alleen open om een omslag naar
+  // binnen te vouwen. De vellen die al op de klep zitten, gaan mee als de klep op het vel gezet wordt.
+  it("N57: geen papier in het karton van het deel dat aan het scharnier hangt (d3)", () => {
     expect(bc3(model("d3"))).toEqual([]);
   });
   it("o2 st. 4 'Bak binnen bekleden': eerste beeld = vel P2; dan voorgevouwen boven de opening; dan aandrukken", () => {

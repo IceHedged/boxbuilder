@@ -2,12 +2,13 @@
 // van dat onderdeel, in de stand van dat onderdeel. Kleine beelden van losse dozen; snel (W1).
 import { describe, expect, it } from "vitest";
 import { handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
-import { bc27, bc29, bc30, vastGegevens } from "../src/boxbuilder/kern/instructie/controle";
-import { metWatVastzit, standTussen } from "../src/boxbuilder/kern/instructie/geheel";
+import { bc27, bc29, bc30, bc31, bc3, vastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { draaiBeeld, metWatVastzit, standTussen } from "../src/boxbuilder/kern/instructie/geheel";
+import { openOpTafel, standVan } from "../src/boxbuilder/kern/stand";
 import { nieuwBeeld, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { onderdelenVan, type Onderdeel } from "../src/boxbuilder/kern/onderdelen";
-import { draaiMat, hoekenVan, matPunt, schuifMat, transformeer, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { draaiMat, hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { berekenTemplate, nieuwOntwerpVan, type TemplateResultaat } from "../src/boxbuilder/kern/templates";
 
@@ -114,5 +115,40 @@ describe("N52 op echte templates", () => {
     const vlakken = handleidingVlakken(o, r);
     expect(bc30(model, { ...onderdelenVan(r, vlakken), stappen: handleidingStappen(o, r), karton: new Set(r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) })).toEqual([]);
     expect(bc27(model, vastGegevens({ r, vlakken }))).toEqual([]);
+  });
+});
+
+describe("N57: het werkstuk rust op een vlak", () => {
+  it("open tot de tafel: de klep van D3 zakt niet onder de bodem; een deur van D2 (staande as) gaat helemaal open", () => {
+    const r = berekenTemplate(nieuwOntwerpVan("d3", "nl"));
+    const s = r.scharnieren![0]!;
+    const f = openOpTafel(r, s.id);
+    expect(f).toBeGreaterThan(0.5);
+    expect(f).toBeLessThan(1);
+    const karton = r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt);
+    const tafel = omhulling(karton).min[1];
+    const laag = (g: number) => omhulling(standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: { [s.id]: g } }, karton)).min[1];
+    expect(laag(f)).toBeGreaterThanOrEqual(tafel - 0.5);
+    expect(laag(1)).toBeLessThan(tafel - 0.5);
+    const d2 = berekenTemplate(nieuwOntwerpVan("d2", "nl"));
+    for (const x of d2.scharnieren!) expect(openOpTafel(d2, x.id)).toBe(1);
+  });
+  it("draaiBeeld: alleen de genoemde blokken draaien; papier, pijlen en de beweging draaien mee", () => {
+    const [a, k] = [doos("A", [0, 0, 0], [10, 2, 10]), doos("K", [0, 2, 0], [10, 4, 10])];
+    const vel = { id: "P1:a", punten: [[0, 4, 0], [10, 4, 0], [10, 4, 10]] as Vec3[], materiaal: { soort: "papier" as const, rol: "p1", kleur: "#7fb3d5", vlak: "v", stap: 2 }, lijmkant: [0, -1, 0] as Vec3 };
+    const Q = draaiMat([0, 2, 0], [0, 0, 1], Math.PI / 2);
+    const b = draaiBeeld(beeld({ delen: [deel(a), deel(k)], papier: [vel], pijlen: [{ soort: "recht", van: [10, 4, 0], naar: [10, 5, 0] }] }), Q, new Set(["K"]));
+    expect(b.delen[0]!.blok).toBe(a);
+    expect(b.delen[1]!.blok.min[0]).toBeCloseTo(-2, 6);
+    expect(b.papier[0]!.punten[1]!.map((x) => Math.round(x))).toEqual([-2, 12, 0]);
+    expect(b.papier[0]!.lijmkant![0]).toBeCloseTo(1, 6);
+    expect(b.pijlen[0]!.naar.map((x) => Math.round(x))).toEqual([-3, 12, 0]);
+  });
+  it("d3: in elke bekleedstap rust het werkstuk op een vlak, en er steekt geen papier door karton (BC31, BC3)", () => {
+    const o = nieuwOntwerpVan("d3", "nl");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    const bekleed = { ...model, stappen: model.stappen.filter((s) => /buiten|binnen/.test(s.id)) };
+    expect(bc31(bekleed)).toEqual([]);
+    expect(bc3(bekleed)).toEqual([]);
   });
 });

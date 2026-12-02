@@ -553,7 +553,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         noemt: kastAchtig || plaatAlleen ? doel.map((z) => z.code) : [naam],
         delen: [...delenVan(rest, () => "rest"), ...delenVan(boven, () => "actie")],
       });
-      b.papier = [...klaarD(), ...(hoeken ? heelVel(plat, { lijm: true }) : papier(plat, { lijm: true }))];
+      // WS1, HM3: de vellen die al op het onderdeel zitten, gaan mee omhoog (ze hangen niet los onder het opgetilde
+      // onderdeel); bij een kast (losse platen) liggen ze op de platen die al liggen
+      const mee = kastAchtig ? klaarD() : klaarD().map((q) => ({ ...q, punten: q.punten.map((pt) => plus(pt, [0, til, 0])) }));
+      b.papier = [...mee, ...(hoeken ? heelVel(plat, { lijm: true }) : papier(plat, { lijm: true }))];
       b.beweging = { actie: doel.map((z) => z.id), richting: [0, -1, 0], afstand: til, begin: middenVan(boven), eind: middenVan(doel) };
       const vp = voorPunt(boven, [0, -1, 0]);
       b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });

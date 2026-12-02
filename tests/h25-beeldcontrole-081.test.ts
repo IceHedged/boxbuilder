@@ -2,11 +2,11 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc19, bc30, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
-import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { draaiMat, transformeer, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 
 const doos = (id: string, min: Vec3, max: Vec3, extra: Partial<Blok3D> = {}): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max, ...extra });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", geest = false): BeeldDeel => ({ blok: b, rol, ...(geest ? { geest: true } : {}) });
@@ -158,6 +158,22 @@ describe("N48: de nieuwe controles staan in het regeldocument", () => {
     const regels = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
     expect(BC_EXTRA.filter((c) => !regels.includes(`| ${c} |`))).toEqual([]);
     expect(regels).toContain("| N48 |");
+  });
+});
+
+describe("BC31 (N57): het werkstuk rust op een vlak", () => {
+  const bak = doos("A", [0, 0, 0], [100, 2, 100]);
+  it("een plaat plat op de tafel: goed; dezelfde plaat op een rand gekanteld: fout", () => {
+    expect(bc31(model(beeld({ delen: [deel(bak)] })))).toEqual([]);
+    const scheef = transformeer(bak, draaiMat([0, 0, 0], [0, 0, 1], Math.PI / 6));
+    expect(bc31(model(beeld({ delen: [deel(scheef)] })))).toEqual([expect.stringContaining("staat op een rand (A)")]);
+  });
+  it("een deel dat beweegt (opgetild) of doorzichtig is, telt niet", () => {
+    const scheef = transformeer(doos("B", [0, 0, 0], [100, 2, 100]), draaiMat([0, -40, 0], [0, 0, 1], Math.PI / 6));
+    const w = { actie: ["B"], richting: [0, -1, 0] as Vec3, afstand: 25, begin: [0, 25, 0] as Vec3, eind: [0, 0, 0] as Vec3 };
+    expect(bc31(model(beeld({ delen: [deel(bak), deel(scheef, "actie")], beweging: w })))).toEqual([]);
+    expect(bc31(model(beeld({ delen: [deel(bak), deel(scheef, "rest", true)] })))).toEqual([]);
+    expect(bc31(model(beeld({ delen: [deel(bak), deel(scheef)] })))).toHaveLength(1);
   });
 });
 

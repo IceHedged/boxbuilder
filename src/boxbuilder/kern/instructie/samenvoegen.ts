@@ -4,7 +4,7 @@
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
 import { platteKast } from "../onderdelen";
 import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
-import { standVan } from "../stand";
+import { standVan, tafelHoeken } from "../stand";
 import type { Beeld, BeeldMaat } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
@@ -30,7 +30,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const perId = new Map((c.r.linnenScharnieren ?? []).map((x) => [x.id, x]));
     const binnen = s.scharnieren.filter((id) => perId.get(id)?.evenwijdig && perId.get(id)?.zijde === "binnen");
     if (binnen.length) {
-      const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+      const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, c.alle).filter((b) => zicht.has(b.id));
       scharnierBeelden(c, open, binnen, uit);
       return scharnierBeelden(c, dicht, s.scharnieren.filter((id) => !binnen.includes(id)), uit);
     }
@@ -56,7 +56,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // in de weg van een inzet (schot, kraag, legplank), dan staat het in deze stap open
   if (!kast && !((c.r.lagen?.length ?? 0) > 0) && s.verbinding !== "schuif" && (c.r.scharnieren?.length ?? 0) > 0 && "fout" in vrijeBaan(actie, rest)) {
     // (een gekantelde kast: eerst rechtop openen, dan kantelen; de assen van de scharnieren staan rechtop)
-    const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.kantel?.rechtop ?? c.alle)
+    const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.kantel?.rechtop ?? c.alle) }, c.kantel?.rechtop ?? c.alle)
       .map((b) => (c.kantel ? transformeer(b, c.kantel.M) : b))
       .filter((b) => zicht.has(b.id));
     const [a2, r2] = [open.filter((b) => actieIds.has(b.id)), open.filter((b) => !actieIds.has(b.id))];
@@ -288,7 +288,7 @@ function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
  * open kant van zijn helft (HM2: vrije baan), in de volgorde van de lagen; eindstand = de hoogte uit `r.lagen` (y0).
  */
 function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, zicht: Set<string>): Beeld[] {
-  const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, c.alle).filter((b) => zicht.has(b.id));
   const lagen = [...(c.r.lagen ?? [])].sort((a, b) => a.y0 - b.y0);
   const geplaatst = new Set<string>();
   for (const laag of lagen) {

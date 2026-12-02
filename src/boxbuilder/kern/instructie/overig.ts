@@ -3,7 +3,7 @@
 // Geen DOM.
 import { eigenBlokken } from "../onderdelen";
 import { omhulling, type Blok3D } from "../ruimte";
-import { standVan } from "../stand";
+import { standBij, standVan, tafelHoeken } from "../stand";
 import { stapBlokken, context, werkstukBlokken } from "../handleiding";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
@@ -81,7 +81,7 @@ export function klaar(c: ReceptContext): Beeld[] {
   const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
   uit.voeg({ soort: "controleren", zin: zin("beeld.klaarDicht"), delen: delenVan(standVan(c.r, 0, [...w, ...ook]), () => "rest") });
   if ((c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel")) {
-    uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(standVan(c.r, 1, [...w, ...ook]), () => "rest") });
+    uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(standVan(c.r, { ...standBij(c.r, 1), scharnieren: tafelHoeken(c.r, c.alle) }, [...w, ...ook]), () => "rest") });
   }
   void omhulling;
   return uit.lijst;

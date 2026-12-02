@@ -3,11 +3,11 @@
 // onderdeel; deze module leest uit het beeld de stand van dat onderdeel en zet de rest erbij. Geen DOM.
 import type { HStap } from "../handleiding";
 import { platteKast, type Onderdeel } from "../onderdelen";
-import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
-import { standVan } from "../stand";
+import { EENHEID, hoekenVan, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { openOpTafel, standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { contactVlakken } from "./geometrie";
-import { bc3 } from "./controle";
+import { bc3, bc31 } from "./controle";
 import { letterVan, type Beeld, type Beeldmodel } from "./handeling";
 import { delenVan } from "./recept";
 
@@ -70,6 +70,35 @@ export function platMetVolgers(
   return { matrix: (b) => M.get(b.volgt ?? b.id) ?? M.get(plaatVan.get(b.id) ?? "") ?? EENHEID, plaatVan };
 }
 
+/** De omgekeerde van een starre beweging (draaiing + verschuiving). */
+function starOmgekeerd(m: Mat): Mat {
+  const R = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]];
+  const t: Vec3 = [m[3], m[7], m[11]];
+  const s = [0, 1, 2].map((i) => -(R[3 * i]! * t[0] + R[3 * i + 1]! * t[1] + R[3 * i + 2]! * t[2]));
+  return [R[0]!, R[1]!, R[2]!, s[0]!, R[3]!, R[4]!, R[5]!, s[1]!, R[6]!, R[7]!, R[8]!, s[2]!];
+}
+
+/**
+ * N57: een deel van het beeld draait om het scharnier: de blokken in `ids` (en wat ze volgt), en alles wat bij de
+ * handeling hoort (papier, pijlen, maten, richtlijnen, de loep, de beweging). De andere blokken blijven staan.
+ */
+export function draaiBeeld(b: Beeld, Q: Mat, ids: ReadonlySet<string>): Beeld {
+  const p = (x: Vec3): Vec3 => matPunt(Q, x);
+  const r = (x: Vec3): Vec3 => matRichting(Q, x);
+  return {
+    ...b,
+    delen: b.delen.map((d) => (ids.has(d.blok.id) || (d.blok.volgt !== undefined && ids.has(d.blok.volgt)) ? { ...d, blok: transformeer(d.blok, Q), ...(d.vol ? { vol: transformeer(d.vol, Q) } : {}) } : d)),
+    papier: b.papier.map((x) => ({ ...x, punten: x.punten.map(p), ...(x.lijmkant ? { lijmkant: r(x.lijmkant) } : {}), ...(x.breuk ? { breuk: [p(x.breuk[0]), p(x.breuk[1])] as [Vec3, Vec3] } : {}) })),
+    lijm: b.lijm.map((x) => (x.punten ? { ...x, punten: x.punten.map(p) } : x)),
+    pijlen: b.pijlen.map((x) => ({ ...x, van: p(x.van), naar: p(x.naar), ...(x.via ? { via: p(x.via) } : {}) })),
+    richtlijnen: b.richtlijnen.map((x) => ({ van: p(x.van), naar: p(x.naar) })),
+    maten: b.maten.map((x) => ({ ...x, van: p(x.van), naar: p(x.naar), ...(x.opzij ? { opzij: r(x.opzij) } : {}) })),
+    ...(b.loep ? { loep: { ...b.loep, midden: p(b.loep.midden) } } : {}),
+    ...(b.vak ? { vak: { ...b.vak, punten: b.vak.punten.map(p) } } : {}),
+    ...(b.beweging ? { beweging: { ...b.beweging, richting: r(b.beweging.richting), begin: p(b.beweging.begin), eind: p(b.beweging.eind) } } : {}),
+  };
+}
+
 export interface GeheelContext {
   stap: Pick<HStap, "nummer" | "soort" | "onderdeel" | "vast">;
   r: TemplateResultaat;
@@ -101,6 +130,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   const kast = erbij.find((x) => x.soort === "kast");
   // de basisstand van het geheel: één keuze (platte kast, of niets draait), of twee (scharnier open of dicht)
   const keuzes: Blok3D[][] = [];
+  // (N57: de stand helemaal open, als open tot de tafel minder ver is: alleen als die minder botst)
+  let helemaalOpen: Blok3D[] | undefined;
   if (kast && (c.r.scharnieren?.length ?? 0) > 0) {
     const { matrix } = platMetVolgers(c.alle, kast, [eigen, ...erbij], c.r.linnenScharnieren ?? [], c.samen, 0, c.vastePlaat);
     keuzes.push(c.alle.map((b) => transformeer(b, matrix(b))));
@@ -110,16 +141,46 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
       const n = kartonInGroep.filter((b) => s.blokken.includes(b.id)).length;
       return n > 0 && n < kartonInGroep.length;
     });
-    if (open.length) keuzes.push(standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, 1])) }, c.alle));
+    // N57: open tot de tafel (het deel dat draait zakt niet onder de doos)
+    if (open.length) keuzes.push(standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, openOpTafel(c.r, s.id, c.alle)])) }, c.alle));
+    if (open.some((s) => openOpTafel(c.r, s.id, c.alle) < 1)) helemaalOpen = standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, 1])) }, c.alle);
     keuzes.push(c.alle);
   }
   // V3: het deel aan het scharnier staat waar het het werk het minst hindert: open, of dicht als open in de weg zit
   // (papier door karton, karton door karton: BC3). De stand is dezelfde in alle beelden van de stap.
-  const botsingen = (lijst: Beeld[]) => bc3({ stappen: [{ beelden: lijst }] } as unknown as Beeldmodel).length;
+  // N57 (BC31): bij even veel botsingen de stand waarin het werkstuk het vaakst op een vlak rust (niet op een rand of
+  // een punt: de bak die scheef onder de klep hangt)
+  const botsingen = (lijst: Beeld[]) => {
+    const m = { stappen: [{ beelden: lijst }] } as unknown as Beeldmodel;
+    return bc3(m).length + bc31(m).length / 1000;
+  };
+  const standPer = new Map<Beeld, Mat>();
   const uitkomsten = keuzes.map((basis) => bouw(basis));
   if (uitkomsten.length === 1) return uitkomsten[0]!;
+  // N57: draait het onderdeel van de stap zelf om het scharnier (de klep, een deur), dan hangt in de open stand de
+  // rest scheef aan het onderdeel. Derde keuze: de doos dicht (hij ligt stabiel), en alleen in een beeld waar dicht
+  // botst (een omslag gaat naar binnen) klapt het onderdeel met zijn papier open om het scharnier. De rest blijft
+  // liggen.
+  const openPer = new Map(keuzes[0]!.map((z) => [z.id, z]));
+  const bewogen = new Set(c.alle.filter((z) => openPer.get(z.id) !== z).map((z) => z.id));
+  const anker = c.alle.find((z) => eigenIds.has(z.id) && bewogen.has(z.id) && z.materiaal === "karton" && !z.volgt && standTussen(z, openPer.get(z.id)!));
+  if (anker) {
+    const R = standTussen(anker, openPer.get(anker.id)!)!;
+    const bc3Van = (z: Beeld) => bc3({ stappen: [{ beelden: [z] }] } as unknown as Beeldmodel).length;
+    uitkomsten.push(
+      uitkomsten[1]!.map((z) => {
+        const T = standPer.get(z);
+        // (alleen een vouwbeeld: een vel plat op de tafel of een onderdeel dat op het vel komt, draait niet mee)
+        if (!T || z.soort !== "vouwen" || bc3Van(z) === 0) return z;
+        const open = draaiBeeld(z, matMaal(matMaal(T, R), starOmgekeerd(T)), bewogen);
+        return bc3Van(open) < bc3Van(z) ? open : z;
+      }),
+    );
+  }
+  if (helemaalOpen) uitkomsten.push(bouw(helemaalOpen));
   const tel = uitkomsten.map(botsingen);
-  return tel[1]! < tel[0]! ? uitkomsten[1]! : uitkomsten[0]!;
+  // (bij gelijke stand: open, dan dicht, dan gemengd, dan helemaal open)
+  return uitkomsten[tel.indexOf(Math.min(...tel))]!;
 
   function bouw(basis: Blok3D[]): Beeld[] {
   const eigenOnderdeel = eigen!;
@@ -223,7 +284,9 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
     const eigenKarton = getekend.filter((d) => d.blok.materiaal === "karton" && !d.blok.volgt).map((d) => d.blok.id);
     const mee = !!b.beweging && eigenKarton.length > 0 && eigenKarton.every((id) => b.beweging!.actie.includes(id));
     const rol = mee ? (getekend.find((d) => eigenKarton.includes(d.blok.id))?.rol ?? "rest") : "rest";
-    uit.push({ ...b, papier, delen: [...eigenDelen, ...delenVan(nieuw, () => rol)], ...(mee ? { beweging: { ...b.beweging!, actie: [...b.beweging!.actie, ...nieuw.map((z) => z.id)] } } : {}) });
+    const klaar: Beeld = { ...b, papier, delen: [...eigenDelen, ...delenVan(nieuw, () => rol)], ...(mee ? { beweging: { ...b.beweging!, actie: [...b.beweging!.actie, ...nieuw.map((z) => z.id)] } } : {}) };
+    if (basis === c.alle) standPer.set(klaar, T);
+    uit.push(klaar);
   }
   // (na een vervallen beeld: de letters lopen door)
   if (uit.length !== beelden.length) return uit.map((b, i) => ({ ...b, id: `${c.stap.nummer}${letterVan(i)}`, letter: letterVan(i) }));

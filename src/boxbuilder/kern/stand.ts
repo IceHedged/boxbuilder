@@ -132,3 +132,28 @@ export function standVan(r: Beweging, stand: number | Stand, blokken: Blok3D[] =
     return m && m !== EENHEID ? transformeer(b, m) : b;
   });
 }
+
+/**
+ * HM3, N57: hoe ver een scharnier open kan als de doos op de tafel staat (0 … 1 van zijn hoek). Het deel dat draait,
+ * zakt niet onder het laagste punt van de gesloten doos (de klep van D3 hangt met 110° door de tafel; hij kan tot
+ * ongeveer 99°). Stappen van 5 % van de hoek.
+ */
+export function openOpTafel(r: Beweging, id: string, blokken: Blok3D[] = r.blokken): number {
+  const s = (r.scharnieren ?? []).find((x) => x.id === id);
+  if (!s) return 1;
+  const karton = blokken.filter((b) => b.materiaal === "karton" && !b.volgt);
+  if (!karton.length) return 1;
+  const tafel = omhulling(karton).min[1];
+  const draait = karton.filter((b) => s.blokken.includes(b.id));
+  if (!draait.length) return 1;
+  for (let k = 20; k > 0; k--) {
+    const open = standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: { [id]: k / 20 } }, draait);
+    if (omhulling(open).min[1] >= tafel - 0.5) return k / 20;
+  }
+  return 0;
+}
+
+/** N57: per scharnier hoe ver het open kan boven de tafel (voor `Stand.scharnieren`). */
+export function tafelHoeken(r: Beweging, blokken: Blok3D[] = r.blokken): Record<string, number> {
+  return Object.fromEntries((r.scharnieren ?? []).map((s) => [s.id, openOpTafel(r, s.id, blokken)]));
+}

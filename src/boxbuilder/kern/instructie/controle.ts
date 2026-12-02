@@ -621,8 +621,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -1010,6 +1010,35 @@ export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soo
   return uit;
 }
 
+/**
+ * BC31, HM3 (N57): het werkstuk rust op een vlak. Het karton dat niet beweegt (geen actiedeel van een beweging, geen
+ * geest) raakt de tafel met een vlak: de laagste punten (± 0,5 mm) liggen niet op één lijn en beslaan ten minste
+ * 100 mm². Een doos die op een rand of een hoek staat (een bak die scheef onder zijn klep hangt), kan niemand zo
+ * neerzetten.
+ */
+export function bc31(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.vanAchter || b.fout) continue;
+    const los = new Set(b.beweging?.actie ?? []);
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !d.blok.volgt && !d.geest && !los.has(d.blok.id));
+    if (!karton.length) continue;
+    const punten = karton.flatMap((d) => vlakkenVan(d.vol ?? d.blok).flatMap((v) => v.punten));
+    const laag = Math.min(...punten.map((p) => p[1]));
+    const onder = punten.filter((p) => p[1] < laag + 0.5);
+    // (de omhullende rechthoek van de laagste punten langs hun langste richting: lengte × breedte)
+    let ver: [Vec3, Vec3, number] = [onder[0]!, onder[0]!, 0];
+    for (const p of onder) for (const q of onder) {
+      const d = Math.hypot(p[0] - q[0], p[2] - q[2]);
+      if (d > ver[2]) ver = [p, q, d];
+    }
+    const [p0, q0, lengte] = ver;
+    const breedte = lengte < 1e-6 ? 0 : Math.max(...onder.map((p) => Math.abs((p[0] - p0[0]) * (q0[2] - p0[2]) - (p[2] - p0[2]) * (q0[0] - p0[0])) / lengte));
+    if (lengte * breedte < 100) uit.push(`${fmt(b)}: het werkstuk staat op een ${lengte < 5 ? "punt" : "rand"} (${[...new Set(karton.filter((d) => vlakkenVan(d.vol ?? d.blok).some((v) => v.punten.some((p) => p[1] < laag + 0.5))).map((d) => d.blok.code || d.blok.id))].join(", ")})`);
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1024,6 +1053,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC23: bc23(m),
     BC27: bc27(m, vastGegevens(ctx)),
     BC29: bc29(m),
+    BC31: bc31(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

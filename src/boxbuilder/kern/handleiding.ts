@@ -9,7 +9,7 @@ import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, kantelen, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import type { Blok3D, Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
-import { standVan } from "./stand";
+import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
 
 export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "samenvoegen" | "klaar";
@@ -530,7 +530,8 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   const s = stap.samenvoeging ? samen.find((d) => d.id === stap.samenvoeging) : undefined;
   const binnen = stap.fase === 6 || stap.fase === 7;
   const stand: Record<string, number> = {};
-  if (x && binnen) for (const id of eigenDraaiing(r, x)) stand[id] = 1;
+  // N57: open tot de tafel
+  if (x && binnen) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
   const omgedraaid = !!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
