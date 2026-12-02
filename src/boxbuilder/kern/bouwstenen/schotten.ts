@@ -27,6 +27,8 @@ export interface Schotpapier {
   lengte: number;
   breedte: number;
   aantal: number;
+  /** De breedte van de bovenrand in het vel, als die niet t is (M3: de kraag van D3 is kt = t + 2p dik). */
+  rand?: number;
 }
 
 export interface Schotten {

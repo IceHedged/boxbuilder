@@ -244,7 +244,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     case "schotpapier": {
       const delen: PapierDeel[] = [];
       for (const s of v.extra?.schotten ?? []) {
-        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, schotpapier(laag, s.lengte, s.breedte, t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
+        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, schotpapier(laag, s.lengte, s.breedte, s.rand ?? t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
       }
       return { opties: enkel("rechthoek", delen), meldingen };
     }

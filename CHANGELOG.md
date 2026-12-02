@@ -145,6 +145,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **Tekening veranderd** (W4): de uitslag van elk schotpapier (O1 … O5, D-templates, kraag van D3) toont een vouwlijn meer. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd. Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`.
   - Meting: BC19 3 → 1 (alleen `veelhoek-n5` blijft, besluit VH7), BC3x 441 → 435. **Gestegen:** BC3x bij `d3-scharnier-rechts` 12 → 15 (de panelen die nog niet zijn gevouwen, staan in beeld 10b en 10e boven de lage kraag uit; P5). De andere D3-gevallen dalen (16 → 12, 16 → 12, 7 → 6).
   - **Nog niet goed:** de zin zegt "Vouw de lange wand omhoog tegen de kraag"; het paneel is de binnenkant van het kraagdeel. Bekeken: `d3-scharnier-rechts` stap 10 en `o1-std` stap 5; de andere gevallen zijn alleen gemeten.
+- **P3: de rand in het kraagvel van D3 is zo breed als het kraagdeel dik is** (M3, BR5):
+  - De fout: de uitslag van het kraagvel rekende de bovenrand met t (2 mm). Het kraagdeel is kt = t + 2p (2,4 mm) dik, en de template rekent het vel ook met kt (breedte = 2 × hoogte + kt). Het vel paste daardoor niet haaks om de rand: de vouwreeks koos scheve hoeken en het binnenpaneel sneed door het kraagdeel (BC3x).
+  - `kern/bouwstenen/schotten.ts`: `Schotpapier.rand` (de breedte van de bovenrand, als die niet t is). `kern/templates/d3-kubus.ts`: rand = kt. `kern/bekleding/uitslagen.ts`: de uitslag gebruikt die rand. Voor gewone schotten verandert niets (rand = t, H11.2).
+  - **Tekening veranderd** (W4): de vouwlijnen over de bovenrand in de uitslag van het kraagvel van D3 liggen 0,2 mm verder uit elkaar; de maat van het vel is gelijk. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd. Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC3x 435 → 429 (`d3-scharnier-rechts` 15 → 12, `d3-klein` 6 → 3); geen telling gestegen. De stijging uit het vorige punt is hiermee weg.
+  - Bekeken: `d3-scharnier-rechts` stap 10. `d3-klein` is alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

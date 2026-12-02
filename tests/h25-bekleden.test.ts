@@ -2,7 +2,7 @@
 // losjes voorgevouwen boven de opening, de panelen die nog niet zijn aangedrukt staan losjes in de bak (BR6); elk vel
 // zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
 import { describe, expect, it } from "vitest";
-import { bc11, bc16, bc19, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc11, bc16, bc19, bc3, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import { basisRol } from "../src/boxbuilder/kern/instructie/bekleden";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
@@ -593,6 +593,13 @@ describe("H11.2: het papier van een lage kraag ligt op het kraagdeel", () => {
     expect(v.maat.Ho).toBeLessThan(15);
     const s = m.stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
     expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+  // M3: het kraagdeel is kt = t + 2p dik; de rand in het vel is even breed (anders past het vel niet haaks om de rand)
+  it("de rand in het vel is kt breed; het vel snijdt niet door de kraag (BR5)", () => {
+    const v = r.bekleding.find((x) => x.id === "kraag")!;
+    for (const x of v.extra!.schotten!) expect(x.rand).toBeCloseTo(v.maat.Wo, 6);
+    const s = m.stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
+    expect(bc3x({ ...m, stappen: [s] })).toEqual([]);
   });
   it("geen paneel van het vel is hoger dan het kraagdeel", () => {
     const s = m.stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
