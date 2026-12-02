@@ -146,8 +146,11 @@ Het model zelf hoeft dus niet weg. Plan 0.8.1 moet het afmaken: de rollen in de 
 | O15 | **Sluiting en lusje: de geometrie toont de handeling niet.** | Lusje als plaatje op de rand van LV; de snede is nergens getekend; "aan de binnenkant" niet te zien. Band niet te zien (bakkentoren 7b). Blinde lezer: 0 van 48 goed. | `kern/instructie/overig.ts` r. 69–230 | [blinde-lezer.md](blinde-lezer.md). Niet tot op de regel gezocht. | Recept SU2/SU3 met een doorsnede of een beeld van binnen; de snede als lijn op de plaat (SU1). |
 | O16 | **Skelet: een deel dat niets raakt, wordt "klaargelegd".** | `kraagdoos-klein` stap 5: de kraag wordt niet gebouwd. `o5-lade-vakken` 12: SL komt in geen beeld. `bakkentoren-vakken` 13, 14: het kruis wordt niet gebouwd. | `kern/instructie/bouwen.ts` r. 79–88 | F in `kraagdoos-klein` stap 5. Niet met een eigen rode test bewezen. | Een deel van een onderdeel dat niets raakt, is een fout van de test, geen beeld "klaarleggen" (behalve waar de template het zegt, D2). |
 | O17 | **Labels over elkaar.** De rolnaam staat op het midden van het paneel, de code op het midden van het blok. | "plaat" over "WL", "bodem" over de pijl, het lusje over "LV". | `teken/beeld.ts` r. 218 | De PDF-vergelijking: in D7 op 17 van de 52 pagina's dezelfde tekens met een andere woordgrens ([vergelijking/d7-std.md](vergelijking/d7-std.md)). | Eén labelplaatsing met botsingscontrole; geen rolnaam op een vel dat al op zijn plaat ligt. |
+| O18 | **Wat vastzit, beweegt niet overal mee.** Elke plaats in de code bepaalt zelf wat bij het actiedeel hoort. Bij een platte kast volgt een onderdeel de plaat die het raakt. Een onderdeel in een ander onderdeel (de schotten in de romp) raakt geen plaat en blijft staan. | Kabinet stap 11: SK staat los naast de romp (F-0797 tot F-0804; de PDF "Kabinet" van de gebruiker, pagina 18). Bakkentoren met vakken stap "bakken verlijmen". D6 met een schot in de lade, stap "lade passen". | `kern/instructie/samenvoegen.ts` r. 54–59 (`plaatVan` uit `contactVlakken(blokken, kastPlaten)`; zonder plaat: `EENHEID`). Voor de lagen (r. 257, keuze op blok-id) en de lades (r. 190–201) niet tot op de regel gezocht. | Meting S1 ([samen-metingen.json](samen-metingen.json)): **38** beelden in **9** gevallen: alle 7 gevallen van o4 met een schot, `bakkentoren-vakken`, `d6-lade-vakken`. | Eén functie geeft het werkstuk: alles wat volgens `samen` vastzit. Elke verplaatsing en draaiing geldt voor die hele groep. Zie hoofdstuk 9. |
+| O19 | **Een vel heeft geen doel; het recept neemt alle platen van het onderdeel.** Het onderdeel "schotten" heeft alle schotten. Het beeld legt ze samen op het vel van één schot. Daarna liggen de platen plat en staat het vel in de stand van het gebouwde schot. | Kabinet met kruis stap 5 (PDF van de gebruiker, pagina 10 en 11): SK en SL samen op vel P5; in 5e–5g staat het vel rechtop door de liggende schotten. o2-kruis F-0432 tot F-0443. o1 5g, 5h (F-0164). D2: de platen van de middendriehoek. | `kern/instructie/bekleden/index.ts` r. 224 (`karton` = alle platen van het onderdeel) en r. 481 (`doel = kartonD`) | Meting S2: **15** gevallen (o1 7, `o2-kruis`, D2 7). Meting S3 in de stappen van de schotten: 16 beelden. | Het vel krijgt zijn doel uit de uitslag (BR1, fase P2): één blok per vel. Alleen dat blok staat in de beelden van dat vel. Gelijke schotten: één keer, met "× n". |
+| O20 | **BC3 meet alleen de hoekpunten en het midden van een paneel.** Een paneel dat door een dunne plaat snijdt, heeft geen meetpunt in die plaat. | De standaardkaarten zijn groen op BC3, ook waar papier door karton steekt. | `kern/instructie/controle.ts` `bc3()` r. 114–129 | Meting S3 (het paneel exact geknipt met het blok, 0,3 mm diep, meer dan 2 mm²): **610** beelden in **105** gevallen; **355** beelden in 90 gevallen met meer dan 100 mm². Niet elk beeld is bekeken: een kleine doorsnede kan een omslag op een rand zijn. | BC3 met de exacte doorsnede. De grens (mm² en diepte) volgt uit de beelden die goed zijn. |
 
-Voor O1, O4, O5, O6, O12 en O13 is er een rode test. Voor de andere oorzaken is het bewijs het beeld en de plaats in de code. Waar staat "niet tot op de regel gezocht", weet ik in welke functie de keuze valt, maar heb ik de fout niet met een kleine wijziging weggehaald. De opdracht vroeg dat "waar mogelijk"; de tijd en de limiet lieten het alleen voor O1 toe.
+Voor O1, O4, O5, O6, O12, O13 is er een rode test; voor O18, O19 en O20 een meting op alle 126 gevallen (hoofdstuk 9). Voor de andere oorzaken is het bewijs het beeld en de plaats in de code. Waar staat "niet tot op de regel gezocht", weet ik in welke functie de keuze valt, maar heb ik de fout niet met een kleine wijziging weggehaald. De opdracht vroeg dat "waar mogelijk"; de tijd en de limiet lieten het alleen voor O1 toe.
 
 ---
 
@@ -222,7 +225,7 @@ Dit zijn geen tekenfouten. De volgorde of de vorm zelf klopt niet, of volgt niet
 | V8 | **Schaal: één schaal per stap (SH1a) geeft kleine tekeningen op de vervolgpagina.** | Eén schaal per pagina van een stap. | Eén raster voor alle pagina's van een stap (elk kader even groot). | **B.** De lezer houdt dezelfde schaal binnen een stap, en geen kader is half leeg. Je vroeg bij STOP 1 van 0.8: "als er ruimte is, moet een afbeelding die vullen". |
 | V9 | **Een harde fout van een recept (N45) geeft nu geen PDF.** | Zo laten: liever geen PDF dan een foute. | De PDF komt er wel, met een rode pagina voor die stap en de melding in de app. | **B.** De gebruiker verliest nu ook het snijoverzicht en de aftekentekeningen door één stap. |
 | V10 | **De testset.** De matrix heeft 126 gevallen; de zware beeldcontrole duurt daarmee ongeveer 10 minuten. | Alle 126 in de zware test (CI, niet in `npm test`). | Een keuze van ongeveer 45: elke optie één keer, geen klein en groot. | **A** in CI; `npm test` houdt de snelle tests. |
-| V11 | **De analyse "0.8.0 middenklep en ronde uitsparing (D7)".** | Je geeft het document; ik leg het naast O1 en O6. | Verder zonder. | **A**, vóór plan 0.8.1 begint. |
+| V11 | **De analyse "0.8.0 middenklep en ronde uitsparing (D7)".** | Je geeft het document; ik leg het naast O1 en O6. | Verder zonder. | **A**, vóór plan 0.8.1 begint. Gedaan op 2 december: zie 9.3. |
 | V12 | **`npm test` duurt 25,8 s; W1 zegt minder dan 20 s.** | Uitzoeken in 0.8.1. | Apart. | Apart: het hoort niet bij de handleidingen. |
 
 ---
@@ -235,11 +238,11 @@ Doel: het handelingsmodel van plan 0.8 afmaken voor het bekleden, de constructie
 
 | Fase | Wat | Oorzaken | Rood → groen |
 | --- | --- | --- | --- |
-| P0 | **Testset en controles.** De matrix (`scripts/analyse-matrix.ts`) wordt de testset van de zware beeldcontrole. A1, A2, A4, A6, A7, A8, A10 naar `kern/instructie/controle.ts` als BC17–BC23. BC2 ook zonder geest (O14). BC14 telt functies (O5). | O5, O13, O14 | De rode tests O1–O5 van deze analyse, plus de 234 rode BC-regels van 1.4. |
-| P1 | **Constructie.** D7: klep en bovenplaten als eigen onderdelen (V1). o3: dekselbak binnen (V2). De fases van de stroken bij D2, D3, D4 (V4). Frontplaat na het bekleden (C6). Gleuf van het lusje (C8). | O6, C1–C8 | A1 = 0. A4 = 0 of elke uitzondering met een regel in H10. BV6 en GV9 uitgebreid. |
+| P0 | **Testset en controles.** De matrix (`scripts/analyse-matrix.ts`) wordt de testset van de zware beeldcontrole. A1, A2, A4, A6, A7, A8, A10 naar `kern/instructie/controle.ts` als BC17–BC23. BC2 ook zonder geest (O14). BC14 telt functies (O5). De metingen S1, S2 en S3 naar de app als BC27, BC29 en BC3 (exact). Nieuwe gevallen met meer dan één onderdeel in de matrix (9.4). | O5, O13, O14, O20 | De rode tests O1–O5 van deze analyse, plus de 234 rode BC-regels van 1.4. |
+| P1 | **Constructie.** D7: de klep volgens het besluit van 1 december (9.3); de bovenplaten als eigen onderdelen (V1). o3: dekselbak binnen (V2). De fases van de stroken bij D2, D3, D4 (V4). Frontplaat na het bekleden (C6). Gleuf van het lusje (C8). | O6, C1–C8 | A1 = 0. A4 = 0 of elke uitzondering met een regel in H10. BV6 en GV9 uitgebreid. |
 | P2 | **BR1: rollen in de uitslag.** De generators leveren panelen met rol, vouwlijn en doel (blok en zijvlak). `panelen()`, `plaatsBasis()` en `rolVan()` vervallen. Eerst kruis en strook, dan polygoon, kast, plaat, schot. | O1, O2, O3 | A2 = 0. Nieuwe test: elk paneel ligt in het eindbeeld op zijn doelvlak (≥ 95 % oppervlak). |
 | P3 | **Een recept per vlaktype.** Strook binnenlinnen, kraag, binnenbodem, binnen-deksel krijgen een eigen recept (V6). Elk recept bepaalt de stand van het werkstuk per handeling en vraagt "Draai om" waar nodig. | O4, O9 | Rode test O2 groen. Nieuwe test: geen handeling aan een zijvlak dat op de tafel ligt. |
-| P4 | **Werkstukstaat per paneel.** Geplakt papier blijft in elk later beeld, ook binnen de stap. Het werkstuk van een stap = alles wat vastzit (V3). | O7, O8 | BC9 uitgebreid: elk geplakt paneel staat in elk later beeld. Nieuwe test: een onderdeel dat vastzit, staat niet los in beeld. |
+| P4 | **Werkstukstaat per paneel.** Geplakt papier blijft in elk later beeld, ook binnen de stap. Het werkstuk van een stap = alles wat vastzit (V3): één functie voor skelet, bekleden, samenvoegen, sluiting en klaar (O18). Een vel toont alleen zijn doelblok (O19, na P2). | O7, O8, O18, O19 | BC9 uitgebreid: elk geplakt paneel staat in elk later beeld. S1 = 0 (BC27). S2 = 0 (BC29). S3 = 0 of elke rest bekeken (BC3 exact). |
 | P5 | **Loep, schaal, labels, zinnen.** Loep uit de handeling (O10). Eén raster per stap (V8). Labels zonder botsing (O17, V7). Zinnen ≤ 15 woorden, geen afkappen (O12). | O10, O11, O12, O17 | A8 = 0, A9 = 0. Nieuwe controle: de loep bevat een actiedeel of een maat. |
 | P6 | **Sluiting, lusje, skelet.** SU2 en SU3 met een beeld van binnen of een doorsnede (O15). Een deel dat niets raakt, is een fout (O16). | O15, O16 | Blinde lezer op de sluitingsbeelden. |
 | P7 | **Export en controle.** Alle 126 gevallen opnieuw; de scripts van deze analyse draaien ongewijzigd. Visuele controle en blinde lezer opnieuw. STOP voor het oordeel van de gebruiker. | – | Zie 7.3. |
@@ -281,7 +284,9 @@ Naast de standaardkaart, uit de matrix:
 | BC24 | een handeling aan een zijvlak dat op de tafel ligt (onder), zonder "Draai om" | 0 |
 | BC25 | een loep zonder actiedeel en zonder maat in de cirkel | 0 |
 | BC26 | papier dat in een eerder beeld geplakt is en in een later beeld ontbreekt | 0 |
-| BC27 | een onderdeel dat volgens `samen` vastzit, maar los getekend is | 0 |
+| BC27 (S1) | een onderdeel dat volgens `samen` vastzit, maar los getekend is: de afstand tussen twee blokken wijkt meer dan 1 mm af van de gesloten stand | 0 |
+| BC29 (S2) | een bekleedbeeld met een blok dat niet het doel van het vel is, als actiedeel | 0 |
+| BC3 exact (S3) | een paneel dat door een blok snijdt (exacte doorsnede, niet alleen hoekpunten) | 0, of de grens uit 9.2 |
 | BC28 | een zin van een recept bij een vlaktype waar hij niet bij hoort ("opening", "bodem" zonder bodem) | 0 |
 
 Elke nieuwe controle krijgt, zoals in `tests/h25-beeldcontrole.test.ts`, een gemaakte fout die zij moet vinden.
@@ -308,4 +313,65 @@ Elke nieuwe controle krijgt, zoals in `tests/h25-beeldcontrole.test.ts`, een gem
 | [blinde-lezer.md](blinde-lezer.md), `blind/` | de blinde lezer |
 | [oorzaken-metingen.json](oorzaken-metingen.json), `tests/analyse-081-oorzaken.zwaar.test.ts` | de rode tests |
 | [vergelijking/](vergelijking/) | app tegen script |
+| [samen-metingen.json](samen-metingen.json), [samen.csv](samen.csv), `tests/analyse-081-samen.zwaar.test.ts` | de metingen S1, S2, S3 (hoofdstuk 9) |
+
+---
+
+## 9. Aanvulling van 2 december 2026: beelden met meer dan één onderdeel
+
+De gebruiker gaf bij STOP 2 akkoord op de voorstellen V1 tot V12. Hij meldde één soort fout die het rapport niet als eigen punt had: onderdelen die samen in een beeld staan, staan fout ten opzichte van elkaar. Zijn voorbeeld: de PDF "Kabinet" (o4 met een kruis van schotten in de romp), stap 5 en stap 11. Hij leverde ook de D7-analyse.
+
+### 9.1 Wat de analyse hierover had, en wat niet
+
+- In [fouten.csv](fouten.csv) staan de fouten wel als losse regels: 72 regels over schotten, en 177 regels in 47 gevallen met woorden als "zweeft", "steekt door", "overlap". Stap 11 van het kabinet staat erin als F-0796 tot F-0804 (ernst 3).
+- Het plan had één regel (BC27) en één zin in P4.
+- Er was geen oorzaak, geen meting en geen plaats in de code. Dat was een gat.
+- De matrix had geen kabinet met een kruis in de romp. Het geval van de gebruiker is dus niet gerenderd. `o2-kruis` en `o1-kruis` tonen dezelfde fout in stap 5.
+- BC3 van de app ("geen overlap") is groen op de standaardkaarten. De controle mist dit soort fouten (O20).
+
+### 9.2 Metingen (126 gevallen, 7 021 beelden)
+
+`ZWAAR=1 ANALYSE081=samen npx vitest run tests/analyse-081-samen.zwaar.test.ts` (42 s). Uitkomst per beeld: [samen.csv](samen.csv).
+
+| Meting | Wat | Uitkomst | Oorzaak |
+| --- | --- | --- | --- |
+| S1 | Twee onderdelen zijn met lijm of als inzet samengevoegd. In een later beeld staan hun blokken niet meer in dezelfde onderlinge stand (meer dan 1 mm). | 38 beelden, 9 gevallen | O18 |
+| S2 | Eén beeld legt meer dan één losse plaat op één vel. | 15 beelden, 15 gevallen | O19 |
+| S3 | Een paneel van papier snijdt door een blok karton (meer dan 2 mm², 0,3 mm diep). | 610 beelden, 105 gevallen; 355 beelden met meer dan 100 mm² | O19, O2, O20 |
+
+Grenzen van deze metingen:
+
+- S1 is een ondergrens. De meting slaat de platen van een kast en elk draaiend deel over, en ziet een schuifverbinding (lade in een vak) niet als "vast".
+- S3 is niet per beeld bekeken. Een deel van de 255 kleine doorsneden kan een omslag op een rand zijn.
+- De drie metingen zien niet: een onderdeel dat in een beeld hoort maar ontbreekt (O8), en een onderdeel dat op de verkeerde plaats aankomt terwijl het wel één geheel is.
+
+### 9.3 De D7-analyse naast dit rapport
+
+Bron: `docs/Boxbuilder – analyse 0.8.0 middenklep en ronde uitsparing (D7).md`.
+
+| D7-analyse | Dit rapport | Verschil |
+| --- | --- | --- |
+| Probleem 1: `binnendoos` neemt `bak` en `klep`; de skeletstap lijmt MK. | O6, rode test O3. | Geen. De D7-analyse noemt drie punten extra: `strookParen` geeft één strook, `vlakFase` zet de strook in fase 4, en doos en klep zijn twee vellen. |
+| Probleem 2: `panelen()` verlengt elke vouwlijn; 211 tot 244 panelen. | O1, rode test: 218 panelen; zonder de korte vouwlijnen 10. | Geen. De proef van de D7-analyse gaat verder: de vouwlijnen van de boog horen aan de punt van de inkeping vast. |
+| Tweede fout: het vel met de boog gaat naar KB in plaats van KU; `plaatsBasis` en `pasVorm` vergelijken alleen de maat. | O2 (zonder eigen proef). | De D7-analyse is hier het bewijs voor O2. |
+| De BSP splitst langs de 19 zijvlakken van KU. | Niet gezien. | Extra rekenwerk, geen fout in het beeld. |
+
+**Het besluit van 1 december wijkt af van voorstel V1.** V1 (optie A) zette de klep MK ná het bekleden aan de bak. Het besluit zegt: buitenstrook vóór het buiten bekleden; één buitenvel over doos en klep; binnenstrook ná buiten en vóór binnen. Voorstel: het besluit van 1 december geldt voor MK. V1 blijft gelden voor de vaste bovenplaten BP. Dit vraagt een bevestiging.
+
+De D7-analyse laat drie punten open ("niet zelf invullen"). Zij komen bij de open vragen:
+
+| # | Vraag |
+| --- | --- |
+| V13 | D7: hoeveel extra ruimte krijgt het vel over de scharnierrand, zodat de klep 110° open kan? |
+| V14 | D7: welke vorm heeft de inkeping waar het kruis (C1, C2) en het paneel van de klep bij de achterhoeken samenkomen? |
+| V15 | D7: hoe loopt het ene buitenvel als "Hele bovenkant als klep" uit staat (met vaste bovenplaten)? |
+
+### 9.4 Oplossing in plan 0.8.1
+
+1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.
+2. **P2, het vel krijgt een doel.** De uitslag geeft per vel het blok en het zijvlak. Een vel van één schot toont één schot. Het vel en de plaat staan in dezelfde stand (beide plat op de tafel, of beide gebouwd).
+3. **P4, één werkstuk.** Eén functie geeft bij een onderdeel alles wat vastzit, met de stand van dat geheel. Skelet, bekleden, samenvoegen (platte kast, lagen, lades), sluiting en "klaar" gebruiken die functie. Geen recept kiest nog zelf blokken op id of op contact.
+4. **P7, kijken.** De visuele controle krijgt een eigen ronde voor elk beeld met meer dan één onderdeel: staat elk onderdeel op zijn plaats, raakt het wat het moet raken, snijdt niets door iets anders. De lezer krijgt de lijst van die beelden uit het beeldmodel.
+
+De volgorde van de fasen verandert niet. P4 hangt voor O19 af van P2.
 | `png/`, `svg/`, `pdf/`, `beeldmodel/`, `contact/`, `stap/`, `blind/<geval>/`, `app/` | niet in git (samen ongeveer 1,7 GB). Opnieuw maken: zie CHANGELOG.md, "Analyse 0.8.1". |
