@@ -95,3 +95,23 @@ describe("N50: D7, klep en bovenplaten als eigen onderdelen", () => {
     expect(bc17(model, { r, stappen })).toEqual([]);
   });
 });
+
+// H2 punt 5, G3, N51 (besluit V17): O3. De dekselbak heeft geen bodem; hij komt op K3 vóór hij binnen bekleed wordt.
+describe("N51: O3, dekselbak op K3 vóór binnen bekleden", () => {
+  it("de volgorde; de binnenstrook K2–K3 ligt onder het kruis (BC20)", () => {
+    const o = nieuwOntwerpVan("o3", "nl");
+    const r = berekenTemplate(o);
+    const stappen = handleidingStappen(o, r);
+    const nr = (f: (s: (typeof stappen)[number]) => boolean) => stappen.find(f)?.nummer ?? -1;
+    const op = nr((s) => s.samenvoeging === "dekselbakOpK3");
+    const binnen = nr((s) => s.onderdeel === "dekselbak" && s.fase === 6);
+    expect(nr((s) => s.onderdeel === "dekselbak" && s.fase === 3)).toBeLessThan(op);
+    expect(nr((s) => s.onderdeel === "kast" && s.fase === 4)).toBeLessThan(op);
+    expect(binnen).toBeGreaterThan(op);
+    expect(gvFouten(o, r, stappen)).toEqual([]);
+    expect(volgordeFouten(o, r, stappen)).toEqual([]);
+    const { model, staat, fouten } = maakBeeldmodel(o, r);
+    expect(fouten).toEqual([]);
+    expect(bc20(model, { r, staat })).toEqual([]);
+  });
+});

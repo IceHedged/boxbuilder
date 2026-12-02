@@ -141,7 +141,9 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
         ].filter((d): d is Def => r.blokken.some(d.bij)),
         samen: [
           { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm" },
-          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const }] : []),
+          // H2 punt 5, G3, N51 (besluit V17): de dekselbak heeft geen bodem; het midden van zijn binnenkruis ligt op K3.
+          // Hij komt dus op K3 vóór hij binnen bekleed wordt (uitzondering op GV4): fase 5 klaar, vóór fase 6
+          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const, fase: { dekselbak: 5 }, voor: { dekselbak: 6 } }] : []),
           ...ladePassen("romp"),
         ],
       };

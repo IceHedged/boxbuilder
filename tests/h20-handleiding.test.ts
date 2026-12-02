@@ -124,9 +124,10 @@ describe("6.3: scharnierdoos", () => {
 describe("6.5, BV1: clamshell met lade", () => {
   const o = nieuwOntwerpVan("o3", "nl");
   const s = handleidingStappen(o, berekenTemplate(o));
-  it("romp → dekselbak → kast → romp en dekselbak op de kast → lade (skelet, buiten, lusje, binnen) → lade passen", () => {
+  // N51 (plan 0.8.1, besluit V17): de dekselbak wordt binnen bekleed als hij op K3 staat
+  it("romp → dekselbak → kast → romp en dekselbak op de kast → dekselbak binnen (N51) → lade (skelet, buiten, lusje, binnen) → lade passen", () => {
     const volgorde = s.map((x) => x.onderdeel ?? x.samenvoeging ?? x.soort).filter((x, i, a) => x !== a[i - 1]);
-    expect(volgorde).toEqual(["karton", "romp", "dekselbak", "kast", "rompOpK1", "dekselbakOpK3", "lade", "ladePassen", "klaar"]);
+    expect(volgorde).toEqual(["karton", "romp", "dekselbak", "kast", "rompOpK1", "dekselbakOpK3", "dekselbak", "lade", "ladePassen", "klaar"]);
     expect(s.filter((x) => x.onderdeel === "lade").map((x) => x.soort)).toEqual(["bouw", "bekleed", "lusje", "bekleed"]);
   });
   it("de dekselbak binnen is omgedraaid; de lade staat los", () => {

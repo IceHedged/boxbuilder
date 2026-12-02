@@ -36,10 +36,12 @@ describe("H15.4, BV2: bekleedstappen per vlak (plan 0.6: per onderdeel)", () => 
     }
   });
 
-  it("O3: de dekselbak (buiten en binnen) vóór hij op K3 komt; geen stap \"kast binnen\" (verborgen)", () => {
+  // N51 (plan 0.8.1, besluit V17): de dekselbak heeft geen bodem; binnen bekleden komt ná "dekselbak op K3"
+  it("O3: de dekselbak buiten vóór hij op K3 komt, binnen erna (N51); geen stap \"kast binnen\" (verborgen)", () => {
     const s = stappenVan("o3");
     expect(s.filter((x) => x.onderdeel === "dekselbak" && x.vlak).map((x) => x.vlak)).toEqual(["dekselbak.buiten", "dekselbak.binnen"]);
-    expect(s.findIndex((x) => x.vlak === "dekselbak.binnen")).toBeLessThan(s.findIndex((x) => x.samenvoeging === "dekselbakOpK3"));
+    expect(s.findIndex((x) => x.vlak === "dekselbak.buiten")).toBeLessThan(s.findIndex((x) => x.samenvoeging === "dekselbakOpK3"));
+    expect(s.findIndex((x) => x.vlak === "dekselbak.binnen")).toBeGreaterThan(s.findIndex((x) => x.samenvoeging === "dekselbakOpK3"));
     expect(s.some((x) => x.vlak === "kast.binnen")).toBe(false);
   });
 });
