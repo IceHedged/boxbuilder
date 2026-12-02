@@ -814,12 +814,19 @@ const kernVan = (b: Blok3D): Vec3 => midden(hoekenVan(b));
 
 /**
  * BC27, HM3: twee onderdelen die met lijm of als inzet zijn samengevoegd, staan in elk later beeld in dezelfde
- * onderlinge stand als in de gesloten doos (± 1 mm tussen de middens van hun blokken). De platen van een kast en
- * draaiende delen tellen niet mee (zij bewegen na het samenvoegen).
+ * onderlinge stand als in de gesloten doos (± 1 mm tussen de middens van hun blokken). Gemeten op blokken die elkaar
+ * in de gesloten doos raken. De platen van een kast en draaiende delen tellen niet mee (zij bewegen na het samenvoegen).
  */
 export function bc27(m: Beeldmodel, g: VastGegevens, tol = 1): string[] {
   const uit: string[] = [];
   const dicht = new Map(g.dicht.map((b) => [b.id, kernVan(b)]));
+  // HL8: alleen blokken die elkaar in de gesloten doos raken (het schot en zijn eigen bak; niet het schot van bak 1 en
+  // de wand van bak 2: die zitten niet aan elkaar vast)
+  const doosPer = new Map(g.dicht.map((b) => [b.id, doos(b)]));
+  const raaktDicht = (a: string, b: string) => {
+    const [p, q] = [doosPer.get(a), doosPer.get(b)];
+    return !!p && !!q && [0, 1, 2].every((i) => p.max[i]! >= q.min[i]! - 1.5 && q.max[i]! >= p.min[i]! - 1.5);
+  };
   const van = new Map<string, string>();
   for (const x of g.onderdelen) if (x.soort !== "kast") for (const b of x.blokken) van.set(b, x.id);
   const groep = new Map(g.onderdelen.map((x) => [x.id, x.id]));
@@ -835,7 +842,7 @@ export function bc27(m: Beeldmodel, g: VastGegevens, tol = 1): string[] {
         const [xp, xq] = [van.get(p.id), van.get(q.id)];
         if (!xp || !xq || xp === xq || wortel(xp) !== wortel(xq) || g.draait.has(p.id) || g.draait.has(q.id)) continue;
         const [dp, dq] = [dicht.get(p.id), dicht.get(q.id)];
-        if (dp && dq && Math.abs(afstand(kernVan(p), kernVan(q)) - afstand(dp, dq)) > tol) los.add([xp, xq].sort().join(" en "));
+        if (dp && dq && raaktDicht(p.id, q.id) && Math.abs(afstand(kernVan(p), kernVan(q)) - afstand(dp, dq)) > tol) los.add([xp, xq].sort().join(" en "));
       }
       for (const x of los) uit.push(`${fmt(b)}: ${x} zitten vast aan elkaar, maar staan los van elkaar`);
     }

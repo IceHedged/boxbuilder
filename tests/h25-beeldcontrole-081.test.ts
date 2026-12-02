@@ -140,6 +140,12 @@ describe("BC27: wat vastzit, staat niet los", () => {
   it("romp en schot bewegen samen: goed; vóór het samenvoegen mag het schot los staan", () => {
     expect(bc27(m(beeld({ delen: [deel(kast), deel(schuif(wand, [0, 50, 0]), "actie"), deel(schuif(schot, [0, 50, 0]), "actie")] }, 0, 2)), g)).toEqual([]);
   });
+  it("HL8: het schot van bak 1 en de wand van bak 2 raken elkaar niet: geen paar", () => {
+    const ver = doos("RA2", [0, 0, 300], [100, 60, 302]);
+    const g2: VastGegevens = { ...g, onderdelen: [{ id: "romp", soort: "bak", blokken: ["RA", "RA2"] }, g.onderdelen[1]!, g.onderdelen[2]!] as VastGegevens["onderdelen"], dicht: [...g.dicht, ver] };
+    // de romp met het schot beweegt; de tweede bak (RA2) blijft staan
+    expect(bc27(m(beeld({ delen: [deel(kast), deel(schuif(wand, [0, 50, 0]), "actie"), deel(schuif(schot, [0, 50, 0]), "actie"), deel(ver)] }, 0, 2)), g2)).toEqual([]);
+  });
   it("een draaiend deel telt niet mee", () => {
     expect(bc27(m(beeld({ delen: [deel(schuif(wand, [0, 50, 0]), "actie"), deel(schot, "actie")] }, 0, 2)), { ...g, draait: new Set(["SK"]) })).toEqual([]);
   });
