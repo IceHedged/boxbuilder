@@ -98,7 +98,7 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin("beeld.wandTegen", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : zin("beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      zin: liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
       noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],

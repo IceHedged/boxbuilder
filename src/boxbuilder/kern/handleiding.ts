@@ -375,7 +375,10 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const opPapier = x.soort === "kraag" && vlakken.some((v) => v.type === "veelhoek-kraag");
     const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "legplank" || opPapier) && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
-    const vlakKop = (v: Bekledingsvlak, basis: string, n: number) =>
+    // K14, TS4 (plan 0.8.1, P5, O12): het vlak van één lade ("lade2.buiten") heet in de kop "Lade buiten 2", zoals in de app
+    const genummerd = (v: Bekledingsvlak) => /^(lade|bak)(\d+)\.(.+)$/.exec(v.id);
+    const vlakKop = (v: Bekledingsvlak, basis: string, n: number): Tekst =>
+      n > 1 && genummerd(v) ? { sleutel: `${basis}VlakNr`, sleutels: { ...naam(x), vlak: `vlak.${genummerd(v)![1]}.${genummerd(v)![3]}` }, waarden: { nr: genummerd(v)![2]! } } :
       n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${v.id}` } } : { sleutel: basis, sleutels: naam(x) };
     if (f === 1 && !samen) {
       const nieuw = (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!));

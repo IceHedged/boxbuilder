@@ -776,7 +776,7 @@ describe("VH8: de zin van de strook om een veelhoek noemt alleen het nummer van 
     const zinnen = los("veelhoek").stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel.startsWith("beeld.strookWand")).map((b) => zinTekst(tk, b.zin));
     expect(zinnen.length).toBeGreaterThan(4);
     for (const z of zinnen) {
-      expect(z).toMatch(/^Vouw de strook om de hoek op wand \d+ en wrijf aan/);
+      expect(z).toMatch(/^Vouw de strook om naar wand \d+ en wrijf aan/);
       expect(z.split(/\s+/).length).toBeLessThanOrEqual(15);
     }
   });

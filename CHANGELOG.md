@@ -218,6 +218,15 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Regeldocument S3 en `kern/bouwstenen/sluiting.ts`: rand < 90 → 1 sluiting; 90 … 250 → 2; > 250 → 3. Een aantal dat de gebruiker kiest, blijft. Test in `tests/h11-bouwstenen.test.ts`.
   - Stuklijst, aftekentekening en stapbladen van een doos met zo'n korte rand zijn veranderd (W4).
   - Meting: BC3 19 → 0; geen telling gestegen. BC3 staat in de lijst KLAAR van de zware test. Alleen gemeten, niet bekeken.
+- **P5: zinnen ten hoogste 15 woorden; geen afkappen; geen interne naam in de kop** (TS1, TS4, O12; BC22 310 → 0):
+  - De fout (ook in 0.8.0): een zin noemde de delen twee keer ("Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.", 17 woorden; bij een veelhoek met 12 wanden 34). De pagina kapte een zin af na twee regels.
+  - Nieuwe zinnen (nl en en): "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1." (`beeld.wandenTegen`, `beeld.wandenOp`; één deel: "… en zet hem tegen …"). Vier of meer codes op een rij staan als reeks: "B1–B8" (`reeksen` in `kern/instructie/recept.ts`).
+  - Korter gemaakt: `beeld.plaatsVoorAchter` ("Zet de bak op de kast: voor 3,3 mm, achter 2,2 mm van de rand."), `beeld.platenOpVel` ("… op het linnen, 3 mm uit elkaar."; meer dan vijf platen: "Leg de 9 platen op het linnen, …", `beeld.platenOpVelN`), `beeld.strookOver`, `beeld.strookDoor`, `beeld.strookBinnenEvenwijdig`, `beeld.strookBuitenEvenwijdig` ("… 10 mm op elke plaat."), `beeld.strookWand` en `beeld.strookWandN` ("Vouw de strook om naar wand 2, …"), `beeld.losDeel`, `samen.bakkenVerlijmen.uitleg`, `samen.klepScharnier.uitleg`.
+  - `teken/stapblad.ts`: de zin onder een beeld wordt niet meer afgekapt na twee regels. Een zin van meer dan twee regels is een fout van de test (BC22).
+  - `kern/handleiding.ts`: de kop van een stap voor één lade heet "Lade buiten bekleden – Lade buiten 2" (zoals in de app, K14), niet "vlak.lade2.buiten" (`hkop.buitenVlakNr`, `hkop.binnenVlakNr`, `hkop.binnenOmVlakNr`, `hkop.frontVlakNr`).
+  - Alle stapbladen met deze zinnen zijn veranderd (W4). Tests in `tests/h25-skelet.test.ts`. BC22 staat in de lijst KLAAR van de zware test.
+  - Meting: BC22 310 → 0, BC12 23 → 3; geen telling gestegen.
+  - **Nog niet goed:** BC12 rest 3 (chitsu B: een spleet van 17 of 19 mm staat als maat in het beeld, niet in de zin). De Engelse zinnen zijn niet gemeten (BC22 meet Nederlands). `opsomming` schrijft "en" ook in een Engelse zin (was al zo). De stapbladen zijn alleen gemeten, niet bekeken.
 
 ## Analyse 0.8.1 – 1 december 2026
 

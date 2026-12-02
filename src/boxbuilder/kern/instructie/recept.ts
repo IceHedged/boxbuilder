@@ -60,8 +60,32 @@ export function delenVan(blokken: Blok3D[], rol: (b: Blok3D) => DeelRol): BeeldD
 }
 
 /** TS1: een opsomming van namen: "K1, K2 en K3". */
+/**
+ * TS1 (plan 0.8.1, P5, O12): vier of meer codes op een rij met dezelfde letters en oplopende nummers (B1, B2, B3, B4)
+ * staan als een reeks: "B1–B4". Zo blijft de zin van een veelhoek of een rij vakken binnen 15 woorden.
+ */
+export function reeksen(namen: string[]): string[] {
+  const uit: string[] = [];
+  const deel = (s: string) => /^([A-Za-z]+)(\d+)$/.exec(s);
+  for (let i = 0; i < namen.length; ) {
+    const m = deel(namen[i]!);
+    let j = i + 1;
+    if (m) {
+      while (j < namen.length) {
+        const n = deel(namen[j]!);
+        if (!n || n[1] !== m[1] || Number(n[2]) !== Number(m[2]) + (j - i)) break;
+        j++;
+      }
+    }
+    if (j - i >= 4) uit.push(namen[i] + "–" + namen[j - 1]);
+    else uit.push(...namen.slice(i, j));
+    i = j;
+  }
+  return uit;
+}
+
 export function opsomming(namen: string[], en = "en"): string {
-  const u = [...new Set(namen)];
+  const u = reeksen([...new Set(namen)]);
   if (u.length <= 1) return u[0] ?? "";
   return `${u.slice(0, -1).join(", ")} ${en} ${u.at(-1)}`;
 }

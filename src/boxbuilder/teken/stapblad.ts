@@ -225,8 +225,8 @@ export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (
       if (b.eigenSchaal && b.schaal) uit.push(tekst(k.x + k.b - 2, k.y + k.h - 2.5, tk.t("stapblad.schaal", { n: tk.g(Math.round(10 / b.schaal) / 10) }), 3, 'text-anchor="end" font-weight="bold" fill="#333"'));
       // TS1: één zin onder het beeld (ten hoogste 2 regels, 9 pt); KH4: "zelfde handeling, van achter gezien"
       const z = b.vanAchter ? `${tk.t("beeld.zelfdeAchter")}` : zinTekst(tk, b.zin);
+      // O12 (plan 0.8.1, P5): de zin wordt niet afgekapt. Een zin van meer dan 2 regels is een fout van de test (BC22).
       breek(z, k.b - 1, BLAD.zin)
-        .slice(0, 2)
         .forEach((r, j) => uit.push(tekst(k.x + 0.5, k.y + k.h + 4 + j * BLAD.zin * 1.3, r, BLAD.zin, b.vanAchter ? 'fill="#555" font-style="italic"' : "")));
     });
     uit.push(...voet(x.model, tk, voetVan(p), (hier.find((b) => !b.eigenSchaal) ?? hier[0])?.schaal));

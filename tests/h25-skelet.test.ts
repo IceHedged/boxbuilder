@@ -2,9 +2,11 @@
 // dubbel beeld of dubbele zin (BC11); een ondersteboven onderdeel wordt rechtop gebouwd; een los deel wordt niet gelijmd.
 import { describe, expect, it } from "vitest";
 import { bc11 } from "../src/boxbuilder/kern/instructie/controle";
+import { opsomming, reeksen } from "../src/boxbuilder/kern/instructie/recept";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { matrix } from "../scripts/analyse-matrix";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 
 const tk = teksten("nl");
@@ -57,5 +59,35 @@ describe("OM1: omdraaien en terug", () => {
     expect(s.beelden.some((b) => b.soort === "omdraaien")).toBe(false);
     expect(s.beelden.every((b) => ["K1", "K2", "K3", "G"].every((id) => b.delen.some((d) => d.blok.id === id)))).toBe(true);
     expect(s.beelden.map((b) => b.letter).join("")).toBe("abcdefghij".slice(0, s.beelden.length));
+  });
+});
+
+describe("TS1 (plan 0.8.1, P5, O12): een zin noemt de delen één keer", () => {
+  it("reeksen: vier of meer codes op een rij worden een reeks; drie niet; een gat breekt de reeks", () => {
+    expect(reeksen(["B1", "B2", "B3", "B4", "B5"])).toEqual(["B1–B5"]);
+    expect(reeksen(["B1", "B2", "B3"])).toEqual(["B1", "B2", "B3"]);
+    expect(reeksen(["G1", "G3", "G5", "G7"])).toEqual(["G1", "G3", "G5", "G7"]);
+    expect(reeksen(["A", "HW1", "HW2", "HW3", "HW4", "KS1"])).toEqual(["A", "HW1–HW4", "KS1"]);
+    expect(opsomming(["B1", "B2", "B3", "B4", "A"])).toBe("B1–B4 en A");
+  });
+  it("o2: 'Lijm de zijranden van C1 en C2 en zet ze tegen …' (was: C1 en C2 twee keer)", () => {
+    const z = zinnen(model("o2"), "bak.skelet").find((x) => x.includes("C1 en C2"))!;
+    expect(z).toMatch(/^Lijm de zijranden van C1 en C2 en zet ze tegen /);
+    expect(z.split(" ").length).toBeLessThanOrEqual(15);
+  });
+  it("veelhoek: de acht wanden staan als reeks in de zin", () => {
+    const alle = model("veelhoek").stappen.flatMap((s) => s.beelden.map((b) => zinTekst(tk, b.zin)));
+    const z = alle.find((x) => x.startsWith("Lijm de zijranden van B1"))!;
+    expect(z).toContain("B1–B");
+    expect(z.split(" ").length).toBeLessThanOrEqual(15);
+  });
+});
+
+describe("TS4, K14 (plan 0.8.1, P5, O12): geen interne naam in de kop", () => {
+  it("o5 met een papier per lade: 'Lade buiten bekleden – Lade buiten 2', niet 'vlak.lade2.buiten'", () => {
+    const o = matrix().find((x) => x.id === "o5-per-lade")!.maak();
+    const koppen = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.map((s) => zinTekst(tk, s.kop));
+    expect(koppen.filter((k) => k.includes("vlak."))).toEqual([]);
+    expect(koppen.some((k) => k.endsWith("– Lade buiten 2"))).toBe(true);
   });
 });
