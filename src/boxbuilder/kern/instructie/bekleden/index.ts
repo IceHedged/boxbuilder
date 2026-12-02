@@ -301,7 +301,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // BR1, N56: het vel heeft een doel (de platen uit de template). Het basispaneel komt op een zijvlak van die platen;
     // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
     // de doelplaten.
-    const doelIds = deel.doel ? new Set(deel.doel) : undefined;
+    // N56 d: een deel dat naar een plaat heet ("SD.1" bij de binnenvellen van een schaal van D4), komt op die plaat
+    const codeDoel = soort === "schot" && x?.soort === "schotten" ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
+    const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : undefined;
     if (doelIds && x && x.exemplaren.length > 1 && !kartonE.some((b) => doelIds.has(b.id)) && !c.stap.aanzicht.omgedraaid && !kantel) {
       const k = x.exemplaren.findIndex((ex) => ex.some((id) => doelIds.has(id)));
       if (k > 0) {
@@ -441,6 +443,16 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     const rol = rolVan(g0, soort, u, v.type);
+    // BR1, N56 d: een vel zonder doel uit de template. Alleen voor de controle (BC19).
+    //  1. het deel heet naar een plaat ("S1", "SZ.1", "KV.2"): die platen;
+    //     (zijn dat exemplaren van één plaat, "× 2", dan ligt het vel op één ervan: `doelEen`);
+    //  2. het vlak heeft één vel per exemplaar (kruis, strook): alle platen van het vlak (de blokzijden) in dit exemplaar;
+    //  3. anders (band, stuk per stuk: "wandB1"): geen doel, de controle oordeelt niet.
+    const opVlak = [...zijden.keys()].filter((id) => kartonE.some((z) => z.id === id));
+    const opCode = opVlak.filter((id) => kartonE.find((z) => z.id === id)!.code === deel.naam.split(".")[0]);
+    const vellen = keuze.optie.delen.filter((d) => d.uitslag && (d.uitslag.naam !== "scharnier" || v.id === "scharnier")).length;
+    const doelVel = deel.doel ?? (opCode.length ? opCode : vellen === Math.max(1, x?.exemplaren.length ?? 1) ? opVlak : []);
+    const doelEen = !deel.doel && opCode.length > 1;
     const r = receptRondes(g0, soort, rol, u);
     const max = Math.max(0, ...r.values());
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
@@ -456,7 +468,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (pts.length < 3) return [];
         const breuk = tot !== undefined && voorbij(heel, tot) ? breukVan(pts, tot, m, opties.schuif) : undefined;
         const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
-        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(deel.doel ? { doel: deel.doel } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
+        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
       });
     // kast, plaat: het vel vóór het knippen is één rechthoek (de hoeken komen er in de knipstap af)
     const heelVel = (sel: (y: Geplaatst) => Mat, opties: { actie?: boolean; lijm?: boolean }): BeeldPapier[] => {

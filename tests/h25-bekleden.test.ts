@@ -254,3 +254,33 @@ describe("O3: de rol van het basispaneel uit de uitslag", () => {
     expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwOp")).toBe(false);
   });
 });
+
+// BR1, N56 d (plan 0.8.1, P2): ook een vel zonder doel uit de template heeft een doel. Een deel dat naar een plaat heet,
+// komt op die plaat. In 0.8.0 lag het vel van het halve dak (SD) van D4 op een halve wand (SV), en het vel van de lange
+// kraagwand (KV) van D3 op de korte (KZ).
+describe("N56 d: het doel van een vel zonder doel uit de template", () => {
+  const doelen = (id: Parameters<typeof nieuwOntwerpVan>[0], stap: RegExp) => {
+    const s = maak(id, true).stappen.find((x) => stap.test(x.id))!;
+    const uit = new Map<string, string[]>();
+    for (const b of s.beelden) for (const p of b.papier) if (p.doel) uit.set(p.id.split(":")[0]!, p.doel);
+    return { s, uit };
+  };
+  it("d4, binnen van de schalen: het vel SD op SD, het vel SV op SV; BC19 = 0", () => {
+    const { s, uit } = doelen("d4", /schaal.binnen/);
+    expect([...uit.values()].map((d) => d.map((id) => id.slice(0, 2)).filter((c, i, l) => l.indexOf(c) === i).join())).toEqual(["SZ", "SD", "SV"]);
+    expect(bc19({ ...maak("d4", true), stappen: [s] })).toEqual([]);
+  });
+  it("d3, de kraag: het vel KV op KV, het vel KZ op KZ; de zin noemt de goede plaat; BC19 = 0", () => {
+    const { s, uit } = doelen("d3", /kraag.buiten/);
+    expect([...uit.values()]).toEqual([["KV1", "KV2"], ["KZ1", "KZ2"]]);
+    const zinnen = s.beelden.filter((b) => b.zin.sleutel === "beeld.velOpPlaat").map((b) => zinTekst(tk, b.zin));
+    expect(zinnen[0]).toContain("op KV");
+    expect(zinnen[1]).toContain("op KZ");
+    expect(bc19({ ...maak("d3", true), stappen: [s] })).toEqual([]);
+  });
+  it("een kruis (één vel per exemplaar) heeft alle platen van zijn vlak als doel; stuk per stuk zonder plaatnaam heeft geen doel", () => {
+    const o1 = doelen("o1", /^bak.buiten/);
+    expect([...o1.uit.values()][0]!.length).toBe(5);
+    expect(doelen("d2", /romp.buiten/).uit.size).toBe(0);
+  });
+});

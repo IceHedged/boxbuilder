@@ -255,4 +255,11 @@ describe("BC19: een vel ligt op zijn doel", () => {
     expect(bc19(model(beeld({ delen: [deel(w1), deel(w2)], papier: [{ ...p1, actie: true }, recht] })))).toEqual([expect.stringContaining("vel P9 ligt niet op G2 (doel: G1, G2)")]);
     expect(bc19(model(beeld({ delen: [deel(w1), deel(w2)], papier: [{ ...p1, actie: true }, om] })))).toEqual([]);
   });
+  it("N56 d: de doelplaten zijn exemplaren van één plaat (× 2): het vel ligt op één ervan", () => {
+    const k1 = doos("KV1", [0, 0, 0], [50, 20, 2]);
+    const k2 = doos("KV2", [0, 0, 60], [50, 20, 62]);
+    const p = { ...vel("P21:a", [[0, 0, 2], [50, 0, 2], [50, 20, 2], [0, 20, 2]], { doel: ["KV1", "KV2"] }), actie: true };
+    expect(bc19(model(beeld({ delen: [deel(k1), deel(k2)], papier: [p] })))).toHaveLength(1);
+    expect(bc19(model(beeld({ delen: [deel(k1), deel(k2)], papier: [{ ...p, doelEen: true }] })))).toEqual([]);
+  });
 });

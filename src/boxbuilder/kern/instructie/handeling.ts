@@ -73,6 +73,8 @@ export interface BeeldPapier {
   vouw?: boolean[];
   /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template), voor BC19. */
   doel?: string[];
+  /** BR1, N56 d: de doelplaten zijn exemplaren van één plaat (KV1, KV2 bij "× 2"): het vel ligt op één ervan. */
+  doelEen?: boolean;
   /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
   breuk?: [Vec3, Vec3];
 }

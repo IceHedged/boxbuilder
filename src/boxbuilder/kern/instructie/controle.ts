@@ -828,7 +828,7 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       if (deel < grens) uit.push(`${fmt(b)}: vel ${vel} ligt voor ${Math.round(deel * 100)} % op zijn doel (${groot.doel!.join(", ")})`);
       // Een vel met meer doelplaten (een strook om de wanden) ligt op elke doelplaat die in het beeld staat: een strook
       // die plat tegen één wand blijft staan, is niet geplakt.
-      else if (doel.length > 1) {
+      else if (doel.length > 1 && !groot.doelEen) {
         const mist = doel.filter((z) => !panelen.some((p) => opBlokken(p.punten, [z], true) >= 0.5)).map((z) => z.id);
         if (mist.length) uit.push(`${fmt(b)}: vel ${vel} ligt niet op ${mist.join(", ")} (doel: ${groot.doel!.join(", ")})`);
       }
