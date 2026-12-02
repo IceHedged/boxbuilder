@@ -8,8 +8,10 @@ import type { Ontwerp } from "../ontwerp";
 import { onderdelenVan } from "../onderdelen";
 import { lusjeBlokken, sluitingBlokken } from "../sluiting3d";
 import type { TemplateResultaat } from "../templates";
+import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakIndexen, vlakkenVan } from "../zicht";
-import type { Materiaal } from "./handeling";
+import type { Beeld, BeeldPapier, Materiaal } from "./handeling";
+import { normaalVan } from "./raster";
 
 export interface Staat {
   /** De staat ná deze stap (0 = vóór stap 1). */
@@ -82,4 +84,147 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     uit.push(nu);
   }
   return uit;
+}
+
+// ------------------------------------------------------------------ O7, WS5 (plan 0.8.1, P4): de staat per paneel
+
+/**
+ * Een geplakt paneel dat niet op een gekleurd zijvlak ligt (een omslag op een ander zijvlak dan die van het vlak). Het
+ * zit vast aan zijn blok: de punten staan in het eigen stelsel van het blok (vanaf zijn eigen min), zodat het paneel
+ * in elke latere stand met het blok meegaat.
+ */
+export interface VastPaneel {
+  paneel: BeeldPapier;
+  blok: string;
+  index: number;
+  stap: number;
+  lokaal: Vec3[];
+  /** De maat van het blok in zijn eigen stelsel toen het paneel geplakt werd (`maatVan`). */
+  maat: string;
+}
+
+/**
+ * De maat van een blok in zijn eigen stelsel. Een recept legt een blok soms neer als een nieuwe doos met verwisselde
+ * assen (een schot plat op tafel), zonder draaiing. Dan is het eigen stelsel een ander: de plaats van een paneel is daar
+ * niet bekend. Zo'n blok krijgt zijn kleur uit de staat (WS3), niet van een paneel.
+ */
+export function maatVan(b: Blok3D): string {
+  const v = vormVan(b);
+  return [0, 1, 2].map((i) => (v.max[i]! - v.min[i]!).toFixed(2)).join("x");
+}
+
+const dot3 = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** De omgekeerde van een starre matrix (draaiing en verschuiving). */
+function omgekeerd(m: Mat): Mat {
+  const t: Vec3 = [m[3], m[7], m[11]];
+  const r: [Vec3, Vec3, Vec3] = [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]];
+  return [r[0][0], r[0][1], r[0][2], -dot3(r[0], t), r[1][0], r[1][1], r[1][2], -dot3(r[1], t), r[2][0], r[2][1], r[2][2], -dot3(r[2], t)];
+}
+
+/** Het zijvlak van een blok waar een paneel op ligt: elk punt binnen 0,7 mm van het vlak, het midden binnen zijn rand. */
+export function vlakOnderPaneel(punten: Vec3[], delen: Beeld["delen"]): { blok: Blok3D; index: number; normaal: Vec3; steun: Vec3; rand: Vec3[] } | undefined {
+  const c = [0, 1, 2].map((i) => punten.reduce((a, q) => a + q[i]! / punten.length, 0)) as Vec3;
+  const n = normaalVan(punten);
+  for (const d of delen) {
+    const blok = d.vol ?? d.blok;
+    for (const v of vlakkenVan(blok)) {
+      // (elk punt: een paneel dat schuin over een rand staat, ligt niet op het zijvlak)
+      if (Math.abs(dot3(v.normaal, n)) < 0.99) continue;
+      const h = dot3(v.normaal, v.punten[0]!);
+      if (punten.some((q) => Math.abs(dot3(v.normaal, q) - h) > 0.7)) continue;
+      if ([0, 1, 2].every((i) => c[i]! >= Math.min(...v.punten.map((q) => q[i]!)) - 0.7 && c[i]! <= Math.max(...v.punten.map((q) => q[i]!)) + 0.7)) return { blok, index: v.index, normaal: v.normaal, steun: v.punten[0]!, rand: v.punten };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * O7: het deel van een paneel binnen de rand van een zijvlak (een rechthoek, een driehoek, een veelhoek). Papier dat buiten het zijvlak steekt, zit
+ * niet aan dat zijvlak vast: het blijft niet in de latere beelden.
+ */
+export function binnenRand(punten: Vec3[], rand: Vec3[], normaal: Vec3): Vec3[] {
+  const c = [0, 1, 2].map((i) => rand.reduce((a, q) => a + q[i]! / rand.length, 0)) as Vec3;
+  let p = punten;
+  for (let i = 0; i < rand.length; i++) {
+    const a = rand[i]!;
+    const b = rand[(i + 1) % rand.length]!;
+    const e: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    // de richting in het vlak, loodrecht op de rand, naar binnen
+    let n: Vec3 = [normaal[1] * e[2] - normaal[2] * e[1], normaal[2] * e[0] - normaal[0] * e[2], normaal[0] * e[1] - normaal[1] * e[0]];
+    if (dot3(n, c) - dot3(n, a) < 0) n = [-n[0], -n[1], -n[2]];
+    const h = dot3(n, a);
+    // (een zijvlak met een inspringende hoek: niet knippen langs deze rand)
+    if (rand.some((q) => dot3(n, q) - h < -1e-6)) continue;
+    const uit: Vec3[] = [];
+    for (let j = 0; j < p.length; j++) {
+      const q = p[j]!;
+      const r = p[(j + 1) % p.length]!;
+      const dq = dot3(n, q) - h;
+      const dr = dot3(n, r) - h;
+      if (dq >= -1e-9) uit.push(q);
+      if (dq >= -1e-9 !== dr >= -1e-9) {
+        const s = dq / (dq - dr);
+        uit.push([q[0] + (r[0] - q[0]) * s, q[1] + (r[1] - q[1]) * s, q[2] + (r[2] - q[2]) * s]);
+      }
+    }
+    p = uit;
+    if (p.length < 3) return [];
+  }
+  return p;
+}
+
+/** Het laatste beeld van een stap waarin papier ligt (niet van achter): daar zijn de vellen van de stap geplakt. */
+export const eindBeeld = (beelden: Beeld[]): Beeld | undefined => [...beelden].reverse().find((b) => !b.fout && !b.vanAchter && b.papier.some((p) => !p.geest));
+
+/** O7: de panelen die na deze stap vast blijven zitten: de oude (tot een stap hun zijvlak bekleedt) en de nieuwe van deze stap. */
+export function vastePanelen(oud: VastPaneel[], beelden: Beeld[], na: Staat, stap: number): VastPaneel[] {
+  const uit = oud.filter((x) => (na.materiaal.get(sleutel(x.blok, x.index))?.stap ?? 0) < stap);
+  const eind = eindBeeld(beelden);
+  if (!eind) return uit;
+  const al = new Set(uit.map((x) => x.paneel.id));
+  for (const p of eind.papier) {
+    if (p.geest || p.punten.length < 3 || al.has(p.id)) continue;
+    const v = vlakOnderPaneel(p.punten, eind.delen);
+    if (!v || na.materiaal.has(sleutel(v.blok.id, v.index))) continue;
+    const vorm = vormVan(v.blok);
+    const terug = omgekeerd(vorm.matrix);
+    const { actie: _a, lijm: _l, doel: _d, doelEen: _e, breuk: _b, ...rest } = p;
+    void [_a, _l, _d, _e, _b];
+    // (exact op het zijvlak: het paneel lag er tot 0,7 mm vanaf; karton dat er later tegenaan komt, ligt ertegen, niet erin)
+    const opVlak = (q: Vec3): Vec3 => { const d = dot3(v.normaal, q) - dot3(v.normaal, v.steun); return [q[0] - v.normaal[0] * d, q[1] - v.normaal[1] * d, q[2] - v.normaal[2] * d]; };
+    const binnen = binnenRand(p.punten.map(opVlak), v.rand, v.normaal);
+    if (binnen.length < 3) continue;
+    uit.push({ paneel: { ...rest, vastOp: sleutel(v.blok.id, v.index) }, blok: v.blok.id, index: v.index, stap, maat: maatVan(v.blok), lokaal: binnen.map((q0) => { const e = matPunt(terug, opVlak(q0)); return [e[0] - vorm.min[0], e[1] - vorm.min[1], e[2] - vorm.min[2]] as Vec3; }) });
+  }
+  return uit;
+}
+
+/** De zijvlakken ("blok#index") waar in dit beeld papier op ligt (geen geest). */
+export function gedekteVlakken(b: Beeld): Set<string> {
+  const uit = new Set<string>();
+  for (const p of b.papier) {
+    if (p.geest || p.punten.length < 3) continue;
+    const v = vlakOnderPaneel(p.punten, b.delen);
+    if (v) uit.add(sleutel(v.blok.id, v.index));
+  }
+  return uit;
+}
+
+/** O7, WS5: zet de vaste panelen in een beeld, op hun blok in de stand van dit beeld (alleen op een vol getekend, heel blok). */
+export function metVastePanelen(b: Beeld, vast: VastPaneel[]): void {
+  if (!vast.length || b.fout) return;
+  const ids = new Set(b.papier.map((p) => p.id));
+  // (een vel van dit beeld dat op hetzelfde zijvlak ligt, dekt het oude paneel af: het nieuwe vel ligt erover)
+  const gedekt = gedekteVlakken(b);
+  const oud: BeeldPapier[] = [];
+  for (const x of vast) {
+    if (ids.has(x.paneel.id) || gedekt.has(sleutel(x.blok, x.index))) continue;
+    const d = b.delen.find((y) => y.blok.id === x.blok);
+    if (!d || d.geest || d.doorsnede || maatVan(d.blok) !== x.maat) continue;
+    const vorm = vormVan(d.blok);
+    oud.push({ ...x.paneel, punten: x.lokaal.map((q) => matPunt(vorm.matrix, [q[0] + vorm.min[0], q[1] + vorm.min[1], q[2] + vorm.min[2]])) });
+  }
+  // (ouder papier ligt onder: de vellen van dit beeld zijn later getekend)
+  if (oud.length) b.papier = [...oud, ...b.papier];
 }

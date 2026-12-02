@@ -21,7 +21,7 @@ import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, typ
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
-import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
+import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 
 /** AR1: het recept per soort stap. */
 const RECEPT: Record<HStap["soort"], Recept> = {
@@ -79,6 +79,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     return j >= 0 && kantelDeel(stappen[j]!) === deel;
   };
   const ligt = new Set<string>();
+  let vast: VastPaneel[] = [];
   for (const stap of stappen) {
     const index = stappen.indexOf(stap);
     const kd = kantelDeel(stap);
@@ -202,6 +203,10 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
         if (bekleed.length) d.bekleed = bekleed;
       }
     }
+    // O7, WS5 (plan 0.8.1, P4): een geplakt paneel op een zijvlak zonder kleur (een omslag op een ander zijvlak) blijft
+    // aan zijn blok, in elk later beeld
+    for (const b of beelden) metVastePanelen(b, vast);
+    vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer);
     if (stap.samenvoeging) {
       const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
       if (s) {

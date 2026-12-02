@@ -2262,6 +2262,7 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC29 | Een beeld legt ten hoogste één losse plaat op een vel (elk schot zijn eigen vel) | 0 fouten |
 | BC30 | In een stap van een onderdeel (bekleden, lusje, sluiting) staat elk onderdeel dat er al aan vastzit (lijm, inzet of linnen) in elk beeld (HM3, N52) | 0 fouten |
 | BC31 | Het werkstuk rust op een vlak (N57): de laagste punten (± 0,5 mm) van het karton dat niet beweegt, liggen niet op één lijn en beslaan ≥ 100 mm². In een beeld "lijmen" ligt een plat vel met lijm ≤ 6 mm van het laagste karton (N57 d) | 0 fouten |
+| BC32 | Geplakt papier blijft (WS5, plan 0.8.1 P4, O7): een paneel dat in stap k plat op een zijvlak zonder kleur in de staat is geplakt (een omslag op een ander zijvlak), staat in elk beeld van stap > k op dat zijvlak. Uitzonderingen: het blok is een geest of afgesneden (dan is het paneel ook een geest), een vel van het beeld dekt hetzelfde zijvlak, of een latere stap bekleedt het zijvlak. Papier buiten de rand van het zijvlak blijft niet | 0 fouten |
 
 BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
 

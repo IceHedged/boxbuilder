@@ -196,6 +196,16 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Ook hersteld (fout ook in 0.8.0): het vel ging in de beelden om de onderrand van de kraag en hing onder de tafel. `kern/bekleding/vouwreeks.ts`: van de standen die even goed passen, telt de stand met de rand boven. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd (W4).
   - Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`. Meting: alle tellingen gelijk. Bekeken: `d3-std` stap 10.
   - **Nog niet goed:** de stap heet "Kraag buiten bekleden", maar het vel dekt buiten en binnen; de panelen heten "plaat" en "omslag".
+- **P4: geplakt papier blijft in elk later beeld** (O7, WS5, H25.4; nieuwe controle BC32):
+  - De fout (ook in 0.8.0): de werkstukstaat kende alleen de zijvlakken van het vlak van een stap. Een paneel op een ander zijvlak (de omslag van het buitenvel op de binnenwand) verdween na zijn stap: de binnenwand was in "Bak binnen bekleden" kaal karton.
+  - Nieuwe controle BC32 (regeldocument H25.10): een paneel dat plat op een zijvlak zonder kleur is geplakt, staat in elk later beeld. Nulmeting: 2 983 fouten in 7 459 beelden.
+  - `kern/instructie/werkstuk.ts`: `vastePanelen` (na elke stap: de panelen die plat op een zijvlak liggen, in het eigen stelsel van hun blok) en `metVastePanelen` (in elk later beeld, in de stand van het blok). Een paneel ligt exact op het zijvlak; het deel buiten de rand van het zijvlak blijft niet (`binnenRand`). Een latere stap die het zijvlak bekleedt, of een vel van het beeld op hetzelfde zijvlak, dekt het paneel af.
+  - `kern/instructie/camera.ts`: een paneel volgt zijn blok (KH5): is het blok een geest of afgesneden, dan is het paneel een geest (`volgBlok`). De dekking van een paneel telt bij zijn blok.
+  - `kern/instructie/controle.ts`: een geplakt paneel op het doelvlak hoort bij het doel (BC2). BC3x: snijdt een geplakt paneel in een later beeld door hetzelfde blok als eerder, dan is dat dezelfde fout; zij telt één keer. Een later geplaatst blok telt wel.
+  - Niet voor een blok dat een recept als een nieuwe doos met verwisselde assen neerlegt (een schot plat op tafel): zijn eigen stelsel is daar een ander (`maatVan`). Zo'n blok houdt zijn kleur uit de staat (WS3).
+  - De stapbladen na elke bekleedstap zijn veranderd (W4): de omslagen van eerdere vellen staan erin. Tests in `tests/h25-werkstuk.test.ts` en `tests/h25-beeldcontrole-081.test.ts`.
+  - Meting: BC32 2 983 → 15. Gelijk: BC3 145, BC3x 428, BC16 0, BC9 0, BC27 0. **Gestegen:** BC2 17 → 22, BC2b 1 890 → 1 947, BC23 497 → 503: het geplakte papier dekt nu een deel van het doel af; in 6 gevallen komt er een beeld van achter bij (P5). Op de kaarten van 0.8: BC2 1 → 2.
+  - **Nog niet goed:** BC32 rest 15 (o4 beeld 10e, 9 gevallen; d3 beeld 6f, 6 gevallen): niet bekeken. Een paneel dat in zijn eigen stap door karton snijdt (BC3x), doet dat ook in de latere beelden. Bekeken: `o1-std` en `o2-std` stap 4; de andere gevallen zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

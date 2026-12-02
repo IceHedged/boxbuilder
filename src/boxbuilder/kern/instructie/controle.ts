@@ -12,7 +12,7 @@ import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
-import type { Staat } from "./werkstuk";
+import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
 export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
 export const BC: readonly BcCode[] = ["BC1", "BC2", "BC3", "BC4", "BC5", "BC6", "BC7", "BC8", "BC9", "BC10", "BC11", "BC12", "BC13", "BC14", "BC15"];
@@ -48,7 +48,8 @@ export function bc1(m: Beeldmodel): string[] {
 /** De veelhoeken van het actiedeel en het doelvlak van een beeld. */
 function doelVan(b: Beeld): (v: Veelhoek) => boolean {
   const doel = new Set((b.doel ?? []).map((d) => `${d.blok}#${d.index}`));
-  return (v) => v.actie === true || doel.has(v.id);
+  // (O7: een eerder geplakt paneel op het doelvlak hoort bij dat vlak)
+  return (v) => v.actie === true || doel.has(v.id) || (v.vastOp !== undefined && doel.has(v.vastOp));
 }
 
 /** BC2, KH4: het actiedeel en het doelvlak zijn ≥ 60 % zichtbaar (met geest), of een tweede beeld haalt 60 %. */
@@ -621,8 +622,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -683,6 +684,9 @@ export function oppervlakInBlok(punten: Vec3[], blok: Blok3D, diep: number): num
  */
 export function bc3x(m: Beeldmodel, opp = 2, diep = 0.3): string[] {
   const uit: string[] = [];
+  // O7 (plan 0.8.1, P4): een geplakt paneel blijft in elk later beeld. Snijdt het daar door hetzelfde blok als in een
+  // eerder beeld, dan is dat dezelfde fout: zij telt één keer. Een ander blok (later geplaatst) telt wel.
+  const gezien = new Set<string>();
   for (const b of alleBeelden(m)) {
     const karton = b.delen.map((d) => d.blok).filter((z) => z.materiaal === "karton" && !z.volgt && !isStrook(z));
     const door = new Map<string, number>();
@@ -690,7 +694,11 @@ export function bc3x(m: Beeldmodel, opp = 2, diep = 0.3): string[] {
       if (p.punten.length < 3) continue;
       for (const k of karton) {
         const a = oppervlakInBlok(p.punten, k, diep);
-        if (a > opp) door.set(k.id, (door.get(k.id) ?? 0) + a);
+        if (a <= opp) continue;
+        const paar = `${p.id}|${k.id}`;
+        if (p.vastOp && gezien.has(paar)) continue;
+        gezien.add(paar);
+        door.set(k.id, (door.get(k.id) ?? 0) + a);
       }
     }
     if (door.size) uit.push(`${fmt(b)}: papier snijdt door ${[...door].map(([id, a]) => `${id} (${Math.round(a)} mm²)`).join(", ")}`);
@@ -1046,6 +1054,39 @@ export function bc31(m: Beeldmodel): string[] {
   return uit;
 }
 
+/**
+ * BC32 (plan 0.8.1, P4; O7, WS5): geplakt papier blijft. Een paneel dat aan het eind van zijn stap op een zijvlak ligt
+ * dat daarna geen kleur van dat papier heeft (een omslag op een ander zijvlak dan die van het vlak), staat in elk later
+ * beeld waarin zijn blok vol getekend is. Tot een latere stap dat zijvlak bekleedt. Eén melding per beeld.
+ */
+export function bc32(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string[] {
+  const uit: string[] = [];
+  const los = new Map<string, { blok: string; index: number; stap: number; maat: string }>();
+  for (const s of m.stappen) {
+    for (const b of s.beelden) {
+      if (b.fout || los.size === 0) continue;
+      const ids = new Set(b.papier.map((p) => p.id));
+      // (heel getekend, in hetzelfde eigen stelsel als toen het paneel geplakt werd: zie `maatVan`)
+      const vol = new Set(b.delen.filter((d) => !d.geest && !d.doorsnede).map((d) => `${d.blok.id}|${maatVan(d.blok)}`));
+      // (een vel van dit beeld op hetzelfde zijvlak dekt het oude paneel af)
+      const gedekt = gedekteVlakken(b);
+      const mis = [...los].filter(([id, x]) => x.stap < s.nummer && vol.has(`${x.blok}|${x.maat}`) && !ids.has(id) && !gedekt.has(`${x.blok}#${x.index}`));
+      if (mis.length) uit.push(`${fmt(b)}: ${mis.length} geplakte panelen ontbreken (${[...new Set(mis.map(([id]) => id.split(":")[0]))].join(", ")})`);
+    }
+    const na = ctx.staat[s.nummer];
+    // (een latere stap bekleedt het zijvlak: het paneel zit eronder)
+    for (const [id, x] of los) if ((na?.materiaal.get(`${x.blok}#${x.index}`)?.stap ?? 0) >= s.nummer) los.delete(id);
+    const eind = [...s.beelden].reverse().find((b) => !b.fout && !b.vanAchter && b.papier.some((p) => !p.geest));
+    if (!eind) continue;
+    for (const p of eind.papier) {
+      if (p.geest || p.punten.length < 3 || oppervlak3(p.punten) < 20) continue;
+      const v = vlakOnderPaneel(p.punten, eind.delen);
+      if (v && !na?.materiaal.has(`${v.blok.id}#${v.index}`)) los.set(p.id, { blok: v.blok.id, index: v.index, stap: s.nummer, maat: maatVan(v.blok) });
+    }
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1061,6 +1102,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC27: bc27(m, vastGegevens(ctx)),
     BC29: bc29(m),
     BC31: bc31(m),
+    BC32: bc32(m, ctx),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

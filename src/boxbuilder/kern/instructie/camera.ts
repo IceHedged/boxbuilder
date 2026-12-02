@@ -124,6 +124,20 @@ export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   return { ...blok, max: [blok.max[0], blok.min[1] + Math.max(3, h / 10), blok.max[2]] };
 }
 
+/** O7, WS5 (plan 0.8.1, P4): een geplakt paneel volgt zijn blok: is het blok een geest of afgesneden, dan het paneel ook. */
+export function volgBlok(b: Beeld): boolean {
+  let nieuw = false;
+  for (const p of b.papier) {
+    if (!p.vastOp || p.geest) continue;
+    const d = b.delen.find((x) => x.blok.id === p.vastOp!.split("#")[0]);
+    if (d && (d.geest || d.doorsnede)) {
+      p.geest = true;
+      nieuw = true;
+    }
+  }
+  return nieuw;
+}
+
 /**
  * KH5: maak elk deel dat het doel voor meer dan 15 % bedekt een geest (het actiedeel en het doelvlak nooit).
  * KH5a (besluit gebruiker, STOP 2): bij binnen bekleden (`doorsnede`) wordt een staande wand niet doorzichtig maar laag
@@ -148,6 +162,8 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       const v = alles.lijst[w]!;
       if (doel(v)) continue;
       dekt.set(v.deel, (dekt.get(v.deel) ?? 0) + 1);
+      // O7: een geplakt paneel telt ook bij zijn blok (het ligt op het zijvlak dat het doel bedekt)
+      if (v.vastOp) dekt.set(v.vastOp.split("#")[0]!, (dekt.get(v.vastOp.split("#")[0]!) ?? 0) + 1);
     }
     if (totaal === 0) return;
     let nieuw = false;
@@ -168,6 +184,7 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
         nieuw = true;
       }
     }
+    if (volgBlok(b)) nieuw = true;
     if (!nieuw) return;
   }
 }
@@ -230,6 +247,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       maakGeesten(b, 90, binnen);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
+      volgBlok(b);
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       if (heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {

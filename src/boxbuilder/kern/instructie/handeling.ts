@@ -75,6 +75,8 @@ export interface BeeldPapier {
   doel?: string[];
   /** BR1, N56 d: de doelplaten zijn exemplaren van één plaat (KV1, KV2 bij "× 2"): het vel ligt op één ervan. */
   doelEen?: boolean;
+  /** O7, WS5 (plan 0.8.1, P4): in een eerdere stap geplakt op dit zijvlak ("blok#index"); het hoort nu bij dat zijvlak. */
+  vastOp?: string;
   /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
   breuk?: [Vec3, Vec3];
 }

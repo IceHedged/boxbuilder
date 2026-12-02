@@ -1,9 +1,10 @@
 // Plan 0.8, W2 (H25.4, WS1–WS5; AR5): de werkstukstaat en het beeldmodel. Bekleed blijft bekleed (WS5, BC9); het
 // beeldmodel is JSON-baar. Met BEELDMODEL=1 schrijft deze test het beeldmodel van elke kaart naar docs/0.8/beeldmodel/.
 import { describe, expect, it } from "vitest";
-import { bc9 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc32, bc9 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
+import { binnenRand, materiaalVan, maatVan, vlakOnderPaneel } from "../src/boxbuilder/kern/instructie/werkstuk";
+import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { alsJson, schrijfBeeldmodel } from "../scripts/beeldmodel";
 import { fixture08, kaarten08 } from "./helpers/kaarten-08";
@@ -59,6 +60,53 @@ describe("WS5: bekleed blijft bekleed", () => {
       expect(a.bekleed?.some((x) => x.materiaal.soort !== "karton" && x.materiaal.rol === sier2), b.id).toBe(true);
     }
     expect(na.at(-1)!.beelden[0]!.delen.find((d) => d.blok.id === "L1A")?.bekleed?.some((x) => x.materiaal.soort !== "karton" && x.materiaal.rol === sier2)).toBe(true);
+  });
+});
+
+describe("O7, WS5 (plan 0.8.1, P4): een geplakt paneel blijft aan zijn blok", () => {
+  const o = nieuwOntwerpVan("o1", "nl", undefined, "o1");
+  const { model, stappen } = maakBeeldmodel(o, berekenTemplate(o));
+  const buiten = stappen.find((s) => s.id.startsWith("bak.buiten"))!;
+  const later = model.stappen.filter((s) => s.nummer > buiten.nummer);
+  it("de omslag van het buitenvel staat op de binnenwand in de beelden van 'bak binnen'", () => {
+    const binnen = later.find((s) => s.id.startsWith("bak.binnen"))!;
+    const eerste = binnen.beelden[0]!;
+    const vast = eerste.papier.filter((p) => p.vastOp);
+    expect(vast.length).toBeGreaterThanOrEqual(4);
+    // elk paneel ligt op een zijvlak van zijn blok, in de stand van dit beeld
+    for (const p of vast) {
+      const v = vlakOnderPaneel(p.punten, eerste.delen);
+      expect(v && `${v.blok.id}#${v.index}`, p.id).toBe(p.vastOp);
+      expect(p.actie ?? false, p.id).toBe(false);
+      expect(p.lijm ?? false, p.id).toBe(false);
+    }
+  });
+  it("in geen beeld ontbreekt een geplakt paneel (BC32)", () => {
+    const { model: m, staat } = maakBeeldmodel(o, berekenTemplate(o));
+    expect(bc32(m, { staat })).toEqual([]);
+  });
+  it("een paneel op een blok dat doorzichtig of afgesneden is, is zelf doorzichtig (KH5)", () => {
+    for (const s of later) for (const b of s.beelden) for (const p of b.papier) {
+      if (!p.vastOp) continue;
+      const d = b.delen.find((x) => x.blok.id === p.vastOp!.split("#")[0])!;
+      if (d.geest || d.doorsnede) expect(p.geest, `${b.id} ${p.id}`).toBe(true);
+    }
+  });
+  it("binnenRand: papier buiten het zijvlak blijft niet", () => {
+    const rand: Vec3[] = [[0, 0, 0], [100, 0, 0], [100, 50, 0], [0, 50, 0]];
+    const p = binnenRand([[90, 10, 0], [110, 10, 0], [110, 30, 0], [90, 30, 0]], rand, [0, 0, 1]);
+    expect(Math.max(...p.map((q) => q[0]))).toBeCloseTo(100, 6);
+    expect(binnenRand([[101, 10, 0], [110, 10, 0], [110, 30, 0]], rand, [0, 0, 1])).toEqual([]);
+    // een driehoek (bakkentoren): de punt buiten de schuine rand valt weg
+    const drie: Vec3[] = [[0, 0, 0], [100, 0, 0], [0, 100, 0]];
+    const q = binnenRand([[40, 40, 0], [70, 40, 0], [70, 70, 0], [40, 70, 0]], drie, [0, 0, 1]);
+    expect(q.every((x) => x[0] + x[1] <= 100 + 1e-6)).toBe(true);
+    expect(q.length).toBeGreaterThanOrEqual(3);
+  });
+  it("maatVan: een blok dat als een nieuwe doos met verwisselde assen ligt, heeft een ander eigen stelsel", () => {
+    const b = (min: Vec3, max: Vec3): Blok3D => ({ id: "SK1", code: "SK", groep: "bak", materiaal: "karton", min, max });
+    expect(maatVan(b([0, 0, 0], [92, 22.5, 2]))).not.toBe(maatVan(b([0, 0, 0], [2, 22.5, 92])));
+    expect(maatVan(b([0, 0, 0], [92, 22.5, 2]))).toBe(maatVan(b([10, 5, 0], [102, 27.5, 2])));
   });
 });
 

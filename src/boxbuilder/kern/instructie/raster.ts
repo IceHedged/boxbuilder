@@ -20,6 +20,8 @@ export interface Veelhoek {
   lift?: number;
   /** Per rand: true = een vouwlijn van het papier. */
   vouw?: boolean[];
+  /** O7, WS5: een eerder geplakt paneel: het zijvlak ("blok#index") waar het op zit. */
+  vastOp?: string;
   /** BB8a: per rand: true = geen lijn (de naad tussen de twee helften van één strook). */
   geenRand?: boolean[];
   /** BB8a: de band van een strook boven de spleet (het scharnier). */
@@ -60,7 +62,7 @@ export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   uit.push(...gleufBanden(b.delen));
   b.papier.forEach((p, i) => {
     if (p.punten.length < 3) return;
-    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}) });
+    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}), ...(p.vastOp ? { vastOp: p.vastOp } : {}) });
   });
   return uit;
 }

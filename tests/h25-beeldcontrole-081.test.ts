@@ -2,7 +2,7 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc32, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -261,5 +261,38 @@ describe("BC19: een vel ligt op zijn doel", () => {
     const p = { ...vel("P21:a", [[0, 0, 2], [50, 0, 2], [50, 20, 2], [0, 20, 2]], { doel: ["KV1", "KV2"] }), actie: true };
     expect(bc19(model(beeld({ delen: [deel(k1), deel(k2)], papier: [p] })))).toHaveLength(1);
     expect(bc19(model(beeld({ delen: [deel(k1), deel(k2)], papier: [{ ...p, doelEen: true }] })))).toEqual([]);
+  });
+});
+
+describe("BC32 (O7, WS5): een geplakt paneel blijft in elk later beeld", () => {
+  // een wand; de omslag van het buitenvel ligt op de binnenkant (z = 2). Dat zijvlak heeft geen kleur in de staat.
+  const wand = doos("B1", [0, 0, 0], [100, 50, 2]);
+  const omslag = vel("P1:p9", [[0, 35, 2], [100, 35, 2], [100, 50, 2], [0, 50, 2]], { rol: "omslag" });
+  const leeg = [{ materiaal: new Map() }, { materiaal: new Map() }, { materiaal: new Map() }] as unknown as Staat[];
+  const twee = (later: Beeld): Beeldmodel => ({ ...model(), stappen: [stap(1, "bak.buiten", beeld({ delen: [deel(wand)], papier: [omslag] })), stap(2, "bak.binnen", later)] });
+  it("de omslag ontbreekt in de volgende stap: fout; hij staat er: goed", () => {
+    expect(bc32(twee(beeld({ delen: [deel(wand)] }, 0, 2)), { staat: leeg })).toEqual([expect.stringContaining("1 geplakte panelen ontbreken (P1)")]);
+    expect(bc32(twee(beeld({ delen: [deel(wand)], papier: [{ ...omslag, vastOp: "B1#5" }] }, 0, 2)), { staat: leeg })).toEqual([]);
+  });
+  it("de wand is een geest, of een nieuw vel dekt hetzelfde zijvlak: geen fout", () => {
+    expect(bc32(twee(beeld({ delen: [deel(wand, "rest", true)] }, 0, 2)), { staat: leeg })).toEqual([]);
+    const nieuw = vel("P2:p1", [[0, 0, 2], [100, 0, 2], [100, 50, 2], [0, 50, 2]], { actie: true });
+    expect(bc32(twee(beeld({ delen: [deel(wand)], papier: [nieuw] }, 0, 2)), { staat: leeg })).toEqual([]);
+  });
+  it("een paneel dat schuin over de rand staat, zit niet aan het zijvlak vast", () => {
+    const schuin = vel("P1:p3", [[0, 50, 2], [100, 50, 2], [100, 60, 12], [0, 60, 12]]);
+    const m: Beeldmodel = { ...model(), stappen: [stap(1, "bak.buiten", beeld({ delen: [deel(wand)], papier: [schuin] })), stap(2, "bak.binnen", beeld({ delen: [deel(wand)] }, 0, 2))] };
+    expect(bc32(m, { staat: leeg })).toEqual([]);
+  });
+  it("BC3x: dezelfde fout van een geplakt paneel telt één keer; een nieuw blok telt opnieuw", () => {
+    const dwars = doos("C1", [40, 0, 0], [42, 50, 30]);
+    const fout = vel("P1:p9", [[0, 35, 10], [100, 35, 10], [100, 50, 10], [0, 50, 10]]);
+    const vast = { ...fout, vastOp: "B1#5" };
+    const later = doos("S1", [70, 0, 0], [72, 50, 30]);
+    const m = model(beeld({ delen: [deel(dwars)], papier: [fout] }, 0), beeld({ delen: [deel(dwars)], papier: [vast] }, 1), beeld({ delen: [deel(dwars), deel(later)], papier: [vast] }, 2));
+    const uit = bc3x(m);
+    expect(uit).toHaveLength(2);
+    expect(uit[1]).toContain("S1");
+    expect(uit[1]).not.toContain("C1");
   });
 });
