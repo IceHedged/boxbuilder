@@ -18,7 +18,7 @@ import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
-import { metWatVastzit } from "./geheel";
+import { metWatVastzit, velOpTafel } from "./geheel";
 import { samenvoegen } from "./samenvoegen";
 import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
 
@@ -186,6 +186,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     }
     // HM3, N52: wat al aan het onderdeel vastzit, staat erbij, in de stand van het onderdeel
     if (opties.geheel !== false) beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat });
+    // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
+    beelden = velOpTafel(beelden);
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {

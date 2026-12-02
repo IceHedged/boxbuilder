@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { bc27, bc29, bc30, bc31, bc3, vastGegevens } from "../src/boxbuilder/kern/instructie/controle";
-import { draaiBeeld, metWatVastzit, standTussen } from "../src/boxbuilder/kern/instructie/geheel";
+import { draaiBeeld, metWatVastzit, standTussen, velOpTafel } from "../src/boxbuilder/kern/instructie/geheel";
 import { openOpTafel, standVan } from "../src/boxbuilder/kern/stand";
 import { nieuwBeeld, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -150,5 +150,30 @@ describe("N57: het werkstuk rust op een vlak", () => {
     const bekleed = { ...model, stappen: model.stappen.filter((s) => /buiten|binnen/.test(s.id)) };
     expect(bc31(bekleed)).toEqual([]);
     expect(bc3(bekleed)).toEqual([]);
+  });
+  it("d2: bij Deur buiten bekleden hangt de romp niet scheef aan de deur (gemengde stand per beeld, BC31)", () => {
+    const o = nieuwOntwerpVan("d2", "nl");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    expect(bc31({ ...model, stappen: model.stappen.filter((s) => /buiten|binnen/.test(s.id)) })).toEqual([]);
+  });
+  // N57 d, BR4: "Leg vel P9 plat, lijmkant boven"
+  it("velOpTafel: een plat vel met lijm zakt naar de tafel en ligt naast het werkstuk; een vel op een plaat blijft liggen", () => {
+    const bak = doos("A", [0, 0, 0], [100, 40, 100]);
+    const vel = (y: number) => ({ id: "P1:a", punten: [[20, y, 20], [80, y, 20], [80, y, 80], [20, y, 80]] as Vec3[], materiaal: { soort: "papier" as const, rol: "p1", kleur: "#7fb3d5", vlak: "v", stap: 2 }, actie: true, lijm: true });
+    const [b] = velOpTafel([beeld({ soort: "lijmen", delen: [deel(bak)], papier: [vel(60)] })]);
+    const p = b!.papier[0]!.punten;
+    expect(p.map((q) => q[1])).toEqual([0, 0, 0, 0]);
+    const [xs, zs] = [p.map((q) => q[0]), p.map((q) => q[2])];
+    expect(Math.min(...xs) >= 110 || Math.max(...xs) <= -10 || Math.min(...zs) >= 110 || Math.max(...zs) <= -10).toBe(true);
+    // (de vorm verandert niet)
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(60, 6);
+    // op de plaat (≤ 6 mm boven de tafel), een ander soort beeld, of een vel dat niet plat ligt: niets verandert
+    const plaat = doos("A", [0, 0, 0], [100, 2, 100]);
+    const op = beeld({ soort: "lijmen", delen: [deel(plaat)], papier: [vel(2)] });
+    expect(velOpTafel([op])[0]).toBe(op);
+    const vouw = beeld({ soort: "vouwen", delen: [deel(bak)], papier: [vel(60)] });
+    expect(velOpTafel([vouw])[0]).toBe(vouw);
+    const scheef = beeld({ soort: "lijmen", delen: [deel(bak)], papier: [{ ...vel(60), punten: [[20, 60, 20], [80, 60, 20], [80, 90, 80], [20, 90, 80]] as Vec3[] }] });
+    expect(velOpTafel([scheef])[0]).toBe(scheef);
   });
 });

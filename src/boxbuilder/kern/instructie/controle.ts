@@ -1034,6 +1034,13 @@ export function bc31(m: Beeldmodel): string[] {
     }
     const [p0, q0, lengte] = ver;
     const breedte = lengte < 1e-6 ? 0 : Math.max(...onder.map((p) => Math.abs((p[0] - p0[0]) * (q0[2] - p0[2]) - (p[2] - p0[2]) * (q0[0] - p0[0])) / lengte));
+    // N57 d, BR4: een plat vel met lijm ligt op de tafel (± 6 mm: de dikte van een plaat of een stapel vellen)
+    const vel = b.papier.filter((p) => p.actie && p.lijm && !p.geest);
+    if (b.soort === "lijmen" && vel.length) {
+      const ys = vel.flatMap((p) => p.punten.map((q) => q[1]));
+      const laagAlles = Math.min(...b.delen.filter((d) => d.blok.materiaal === "karton" && !d.geest).flatMap((d) => vlakkenVan(d.vol ?? d.blok).flatMap((v) => v.punten.map((q) => q[1]))));
+      if (Math.max(...ys) - Math.min(...ys) <= 0.5 && Math.abs(Math.min(...ys) - laagAlles) > 6) uit.push(`${fmt(b)}: het platte vel ligt ${Math.round(Math.min(...ys) - laagAlles)} mm boven de tafel`);
+    }
     if (lengte * breedte < 100) uit.push(`${fmt(b)}: het werkstuk staat op een ${lengte < 5 ? "punt" : "rand"} (${[...new Set(karton.filter((d) => vlakkenVan(d.vol ?? d.blok).some((v) => v.punten.some((p) => p[1] < laag + 0.5))).map((d) => d.blok.code || d.blok.id))].join(", ")})`);
   }
   return uit;

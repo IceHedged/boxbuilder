@@ -175,6 +175,14 @@ describe("BC31 (N57): het werkstuk rust op een vlak", () => {
     expect(bc31(model(beeld({ delen: [deel(bak), deel(scheef, "rest", true)] })))).toEqual([]);
     expect(bc31(model(beeld({ delen: [deel(bak), deel(scheef)] })))).toHaveLength(1);
   });
+  it("N57 d: een plat vel met lijm ligt op de tafel (± 6 mm), niet in de lucht", () => {
+    const plat = (y: number) => vel("P1:a", [[120, y, 0], [200, y, 0], [200, y, 60], [120, y, 60]], { actie: true, lijm: true });
+    expect(bc31(model(beeld({ soort: "lijmen", delen: [deel(bak)], papier: [plat(40)] })))).toEqual([expect.stringContaining("het platte vel ligt 40 mm boven de tafel")]);
+    expect(bc31(model(beeld({ soort: "lijmen", delen: [deel(bak)], papier: [plat(0)] })))).toEqual([]);
+    expect(bc31(model(beeld({ soort: "lijmen", delen: [deel(bak)], papier: [plat(2)] })))).toEqual([]);
+    // een ander soort beeld (het vel hangt boven zijn doel) telt niet
+    expect(bc31(model(beeld({ soort: "plaatsen", delen: [deel(bak)], papier: [plat(40)] })))).toEqual([]);
+  });
 });
 
 describe("BC29: één plaat per vel", () => {

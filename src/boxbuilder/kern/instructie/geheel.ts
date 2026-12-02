@@ -9,6 +9,7 @@ import type { TemplateResultaat } from "../templates";
 import { contactVlakken } from "./geometrie";
 import { bc3, bc31 } from "./controle";
 import { letterVan, type Beeld, type Beeldmodel } from "./handeling";
+import { vlakkenVan } from "../zicht";
 import { delenVan } from "./recept";
 
 /** De soorten onderdelen die uit losse platen bestaan of zelf scharnieren: hun stappen tekenen de platen los of plat. */
@@ -99,6 +100,44 @@ export function draaiBeeld(b: Beeld, Q: Mat, ids: ReadonlySet<string>): Beeld {
   };
 }
 
+/**
+ * BR4, N57 d: een plat vel met lijm ("Leg vel P9 plat, lijmkant boven") ligt op de tafel: op de hoogte van het laagste
+ * karton in het beeld, en naast het werkstuk (10 mm ruimte). Het vel zweeft niet op de hoogte waar het later op het
+ * onderdeel komt.
+ */
+export function velOpTafel(beelden: Beeld[]): Beeld[] {
+  return beelden.map((b) => {
+    const vel = b.papier.filter((p) => p.actie && p.lijm && !p.geest);
+    if (b.soort !== "lijmen" || b.fout || vel.length === 0) return b;
+    const pts = vel.flatMap((p) => p.punten);
+    const ys = pts.map((p) => p[1]);
+    if (Math.max(...ys) - Math.min(...ys) > 0.5) return b;
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !d.geest).map((d) => d.blok);
+    if (karton.length === 0) return b;
+    const tafel = Math.min(...karton.flatMap((z) => vlakkenVan(z).flatMap((v) => v.punten.map((q) => q[1]))));
+    const dy = tafel - Math.min(...ys);
+    // (tot 6 mm blijft het vel liggen: het ligt op of onder een plaat van de stap)
+    if (Math.abs(dy) <= 6) return b;
+    // naast het werkstuk: de kortste van de vier verschuivingen die het vel vrij legt
+    const h = omhulling(karton);
+    const lo = [0, 2].map((i) => Math.min(...pts.map((p) => p[i]!)));
+    const hi = [0, 2].map((i) => Math.max(...pts.map((p) => p[i]!)));
+    let d: Vec3 = [0, dy, 0];
+    if (lo[0]! < h.max[0] + 10 && hi[0]! > h.min[0] - 10 && lo[1]! < h.max[2] + 10 && hi[1]! > h.min[2] - 10) {
+      const keuzes: Vec3[] = [
+        [h.max[0] + 10 - lo[0]!, dy, 0],
+        [0, dy, h.max[2] + 10 - lo[1]!],
+        [h.min[0] - 10 - hi[0]!, dy, 0],
+        [0, dy, h.min[2] - 10 - hi[1]!],
+      ];
+      d = keuzes.sort((p, q) => Math.hypot(p[0], p[2]) - Math.hypot(q[0], q[2]))[0]!;
+    }
+    const schuif = (q: Vec3): Vec3 => [q[0] + d[0], q[1] + d[1], q[2] + d[2]];
+    const mee = new Set(vel);
+    return { ...b, papier: b.papier.map((p) => (mee.has(p) ? { ...p, punten: p.punten.map(schuif), ...(p.breuk ? { breuk: [schuif(p.breuk[0]), schuif(p.breuk[1])] as [Vec3, Vec3] } : {}) } : p)) };
+  });
+}
+
 export interface GeheelContext {
   stap: Pick<HStap, "nummer" | "soort" | "onderdeel" | "vast">;
   r: TemplateResultaat;
@@ -132,6 +171,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   const keuzes: Blok3D[][] = [];
   // (N57: de stand helemaal open, als open tot de tafel minder ver is: alleen als die minder botst)
   let helemaalOpen: Blok3D[] | undefined;
+  // (N57: haaks open, 90°, als het scharnier verder open kan)
+  let haaksOpen: Blok3D[] | undefined;
   if (kast && (c.r.scharnieren?.length ?? 0) > 0) {
     const { matrix } = platMetVolgers(c.alle, kast, [eigen, ...erbij], c.r.linnenScharnieren ?? [], c.samen, 0, c.vastePlaat);
     keuzes.push(c.alle.map((b) => transformeer(b, matrix(b))));
@@ -143,6 +184,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
     });
     // N57: open tot de tafel (het deel dat draait zakt niet onder de doos)
     if (open.length) keuzes.push(standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, openOpTafel(c.r, s.id, c.alle)])) }, c.alle));
+    const recht = (s: (typeof open)[number]) => Math.min(openOpTafel(c.r, s.id, c.alle), Math.PI / 2 / Math.abs(s.hoek));
+    if (open.some((s) => recht(s) < openOpTafel(c.r, s.id, c.alle) - 1e-6)) haaksOpen = standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, recht(s)])) }, c.alle);
     if (open.some((s) => openOpTafel(c.r, s.id, c.alle) < 1)) helemaalOpen = standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, 1])) }, c.alle);
     keuzes.push(c.alle);
   }
@@ -157,23 +200,39 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   const standPer = new Map<Beeld, Mat>();
   const uitkomsten = keuzes.map((basis) => bouw(basis));
   if (uitkomsten.length === 1) return uitkomsten[0]!;
-  // N57: draait het onderdeel van de stap zelf om het scharnier (de klep, een deur), dan hangt in de open stand de
-  // rest scheef aan het onderdeel. Derde keuze: de doos dicht (hij ligt stabiel), en alleen in een beeld waar dicht
-  // botst (een omslag gaat naar binnen) klapt het onderdeel met zijn papier open om het scharnier. De rest blijft
-  // liggen.
+  // N57: de gemengde stand: per beeld de beste van
+  //  1. dicht (de doos ligt stabiel);
+  //  2. dicht, met het onderdeel van de stap en zijn papier open om het scharnier (alleen een vouwbeeld, en alleen als
+  //     het onderdeel zelf draait: de klep, een deur). De rest blijft liggen;
+  //  3. haaks open (90°: de rest staat op een vlak, niet op een rand);
+  //  4. open tot de tafel.
+  // De beste: de minste botsingen (BC3), dan rust op een vlak (BC31), dan deze volgorde.
   const openPer = new Map(keuzes[0]!.map((z) => [z.id, z]));
   const bewogen = new Set(c.alle.filter((z) => openPer.get(z.id) !== z).map((z) => z.id));
   const anker = c.alle.find((z) => eigenIds.has(z.id) && bewogen.has(z.id) && z.materiaal === "karton" && !z.volgt && standTussen(z, openPer.get(z.id)!));
-  if (anker) {
-    const R = standTussen(anker, openPer.get(anker.id)!)!;
-    const bc3Van = (z: Beeld) => bc3({ stappen: [{ beelden: [z] }] } as unknown as Beeldmodel).length;
+  const R = anker ? standTussen(anker, openPer.get(anker.id)!) : undefined;
+  const haaks = haaksOpen ? bouw(haaksOpen) : undefined;
+  const maat = (z: Beeld) => {
+    const m = { stappen: [{ beelden: [z] }] } as unknown as Beeldmodel;
+    return bc3(m).length * 1000 + bc31(m).length;
+  };
+  if (!haaks || haaks.length === uitkomsten[1]!.length) {
     uitkomsten.push(
-      uitkomsten[1]!.map((z) => {
+      uitkomsten[1]!.map((z, i) => {
+        let best = z;
+        let laagst = maat(z);
+        if (laagst === 0) return z;
         const T = standPer.get(z);
+        const kandidaten: Beeld[] = [];
         // (alleen een vouwbeeld: een vel plat op de tafel of een onderdeel dat op het vel komt, draait niet mee)
-        if (!T || z.soort !== "vouwen" || bc3Van(z) === 0) return z;
-        const open = draaiBeeld(z, matMaal(matMaal(T, R), starOmgekeerd(T)), bewogen);
-        return bc3Van(open) < bc3Van(z) ? open : z;
+        if (T && R && z.soort === "vouwen") kandidaten.push(draaiBeeld(z, matMaal(matMaal(T, R), starOmgekeerd(T)), bewogen));
+        if (haaks) kandidaten.push(haaks[i]!);
+        kandidaten.push(uitkomsten[0]![i]!);
+        for (const k of kandidaten) {
+          const w = maat(k);
+          if (w < laagst) [best, laagst] = [k, w];
+        }
+        return best;
       }),
     );
   }
