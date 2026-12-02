@@ -178,6 +178,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen "Kast buiten bekleden" van O2, O5, D2 en chitsu zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
   - Meting: BC2b 1 890 → 1 888; geen telling gestegen. Bekeken: `chitsu-B-std` stap 2, `o2-std` stap 7.
   - De eerdere melding "de panelen onder de kopkleppen E en F heten omslag" klopte niet meer: de namen waren goed, de omslagen vouwden niet.
+- **P3: namen en zinnen, deel 2: strook binnen in een veelhoek, opening van de romp, klep van D7** (BR1, TS1, TS2):
+  - Veelhoek (VH8): de panelen van de strook binnen heetten "omslag"; de zin was "Vouw de omslagen om op B". Nu heten ze "wand" (de vouw van een achthoek is 45°). Nieuwe zin `beeld.strookBinnenWanden`: "Druk de strook aan, wand na wand, tot in elke hoek." De overlap gaat mee in hetzelfde beeld.
+  - Romp met een opening (O3, O4; G4, BK1): de omslagen van de opening kregen de zin van de onderrand ("Knip de inkepingen en vouw de onderrand om, op de bodem"). Nieuwe zin `beeld.omslagOpening`: "Vouw de omslagen om de randen van de opening en wrijf aan." Alleen bij een vlak met een opening.
+  - D7 (H18.5, N50): het paneel van het vel op de middenklep heette "paneel"; de zinnen noemden de klep niet. Nieuwe rol "klep" (`rol.klep`, `rolkort.klep`) en de zinnen `beeld.vouwOpKlep` ("… tegen de bak en tegen klep MK …") en `beeld.vouwBinnenKlep` ("… ook om klep MK …").
+  - `kern/instructie/bekleden/index.ts`; `i18n/nl.json` en `en.json`: 7 nieuwe sleutels (`beeld.overlapBinnen` is reserve voor een overlap in een eigen beeld). De stapbladen "Bak binnen bekleden" (veelhoek), "Romp buiten bekleden" (O3, O4) en "Binnendoos buiten bekleden" (D7) zijn veranderd (W4). Tests in `tests/h25-bekleden.test.ts`.
+  - Meting: BC2b 1 888 → 1 887, BC3x 429 → 428; geen telling gestegen. Bekeken: `veelhoek-std` stap 4, `d7-std` stap 5. `o3-std` stap 3 is alleen gemeten en getest.
 
 ## Analyse 0.8.1 – 1 december 2026
 

@@ -21,7 +21,7 @@ import { kastBinnenVel } from "./kastbinnen";
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
 
-type Rol = "bodem" | "langeWand" | "korteWand" | "wand" | "flap" | "omslag" | "plaat" | "strook" | "overlap" | "inkeping" | "paneel" | "rand";
+type Rol = "bodem" | "langeWand" | "korteWand" | "wand" | "flap" | "omslag" | "plaat" | "strook" | "overlap" | "inkeping" | "paneel" | "rand" | "klep";
 
 const graden = (h: number) => Math.abs((h * 180) / Math.PI);
 const breedteVan = (p: Paneel) => Math.max(...p.punten.map((q) => q.x)) - Math.min(...p.punten.map((q) => q.x));
@@ -62,7 +62,8 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
     else if (h < 1) uit.set(x.paneel.id, uit.get(o.paneel.id) === "omslag" ? "omslag" : soort === "kast" || soort === "plaat" || soort === "polygoon" ? "plaat" : "paneel");
     // H17.7 (STOP 2): een strook om meer wanden (de wanden van een helft, een deur): het grote paneel aan de basis dat om
     // de buitenhoek gaat, is een wand
-    else if (soort === "polygoon" && o === basis && h > 45 && h < 135 && Math.min(breedteVan(x.paneel), hoogteVan(x.paneel)) > 25) uit.set(x.paneel.id, "wand");
+    // VH8 (plan 0.8.1, P3): ook het paneel om de volgende hoek (een strook binnen in een veelhoek: wand na wand; de vouw van een achthoek is 45°)
+    else if (soort === "polygoon" && (uit.get(basis!.paneel.id) === "wand" ? uit.get(o.paneel.id) === "wand" && h > 20 : o === basis && h > 45) && h < 135 && Math.min(breedteVan(x.paneel), hoogteVan(x.paneel)) > 25) uit.set(x.paneel.id, "wand");
     // W10 (STOP 2): een veelhoekig vel (de wanden en driehoeken van de bakkentoren) is één plaat met omslagen
     else if (soort === "polygoon") uit.set(x.paneel.id, "omslag");
     else if (h > 135) uit.set(x.paneel.id, "omslag");
@@ -132,7 +133,7 @@ function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, 
       const rl = rol.get(x.paneel.id)!;
       const o = x.ouder ? perId.get(x.ouder) : undefined;
       let r = rl === "flap" && o ? ronde(o) + 1 : (r0[rl] ?? 0);
-      if (rl === "paneel" && o) r = ronde(o);
+      if ((rl === "paneel" || rl === "klep") && o) r = ronde(o);
       if (rl === "omslag" && o && rol.get(o.paneel.id) === "omslag") r = ronde(o);
       ruw.set(x.paneel.id, r);
       return r;
@@ -142,9 +143,11 @@ function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, 
     // H17.7 (STOP 2): eerst het vel tegen de volgende wand (om de buitenhoek), dan de omslagen: de lange zijden (onder
     // en boven, op de driehoeken) en daarna de korte (om de open rand naar binnen)
     const lang = u.breedte >= u.hoogte ? "x" : "y";
+    const veel = [...rol.values()].filter((x) => x === "wand").length > 4;
     for (const x of g0) {
       const rl = rol.get(x.paneel.id);
-      ruw.set(x.paneel.id, !x.ouder ? 0 : rl === "wand" ? 1 : richting(x) === lang ? 2 : 3);
+      // VH8 (plan 0.8.1, P3): een strook binnen in een veelhoek: de overlap gaat mee met de wanden (één beeld)
+      ruw.set(x.paneel.id, !x.ouder ? 0 : rl === "wand" || veel ? 1 : richting(x) === lang ? 2 : 3);
     }
   } else {
     for (const [k, v] of vouwRondes(g0, soort, u)) ruw.set(k, v);
@@ -208,7 +211,7 @@ function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaats
 
 const NAMEN: Partial<Record<Rol, string>> = {
   // BB9: gleuf (een spleet van de kast) staat in de rollen van kastbinnen.ts
-  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap", rand: "rand" };
+  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap", rand: "rand", klep: "klep" };
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
@@ -475,6 +478,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     const rol = rolVan(g0, soort, u, v.type);
+    // H18.5, N50, BR1 (plan 0.8.1, P3): het paneel in het verlengde van de achterwand ligt op de klep (D7: MK)
+    const klepCode = v.extra?.klep ? (c.alle.find((z) => z.id === v.extra!.klep!.blok)?.code || v.extra.klep.blok) : undefined;
+    if (klepCode) for (const [id, rl] of rol) if (rl === "paneel") rol.set(id, "klep");
     // BR1, N56 d: een vel zonder doel uit de template. Alleen voor de controle (BC19).
     //  1. het deel heet naar een plaat ("S1", "SZ.1", "KV.2"): die platen;
     //     (zijn dat exemplaren van één plaat, "× 2", dan ligt het vel op één ervan: `doelEen`);
@@ -805,7 +811,12 @@ export function bekleden(c: ReceptContext): Beeld[] {
         zinR = zin(lengte(hier) >= lengte(ander) ? "beeld.omslagLang" : "beeld.omslagKort");
       }
       // H17.7 (STOP 2): een strook om meer wanden noemt de plaat waar het vel of de omslag op komt
-      if (soort === "polygoon" && (hoofdRol === "wand" || (hoofdRol === "omslag" && [...rol.values()].includes("wand") && graden(hier[0]!.hoek) < 135))) {
+      // VH8, TS1 (plan 0.8.1, P3): een strook binnen in een veelhoek (meer dan 4 wanden): wand na wand; het smalle eind
+      // is de overlap op het begin van de strook
+      const veelWanden = soort === "polygoon" && [...rol.values()].filter((x) => x === "wand").length > 4;
+      if (veelWanden && (hoofdRol === "wand" || (hoofdRol === "omslag" && graden(hier[0]!.hoek) < 135))) {
+        zinR = zin(hoofdRol === "wand" ? "beeld.strookBinnenWanden" : "beeld.overlapBinnen");
+      } else if (soort === "polygoon" && (hoofdRol === "wand" || (hoofdRol === "omslag" && [...rol.values()].includes("wand") && graden(hier[0]!.hoek) < 135))) {
         const c1 = midden(hier[0]!.paneel.punten.map((p) => matPunt(hier[0]!.gevouwen, lokaal(p))));
         const afst = (z: Blok3D) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - c1[i]!, 0, c1[i]! - z.max[i]!)));
         const op = [...kartonD].sort((p0, q0) => afst(p0) - afst(q0))[0];
@@ -814,6 +825,14 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // K8 (STOP 2): de korte omslagen van een strook om twee wanden gaan om de open randen naar binnen
         zinR = zin("beeld.omslagOpenRand");
       }
+      // G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand: ze liggen niet onderaan
+      if (zinR.sleutel === "beeld.omslagOnder" && v.openingen?.length) {
+        const onderY = Math.min(...g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1])));
+        if (hier.some((y) => hoogte(y) > onderY + 5)) zinR = zin("beeld.omslagOpening");
+      }
+      // H18.5, N50 (plan 0.8.1, P3): de zin noemt de klep als het vel in deze ronde ook op of om de klep gaat
+      if (klepCode && rollen.includes("klep") && zinR.sleutel === "beeld.vouwOp") zinR = zin("beeld.vouwOpKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol), actie: naam });
+      if (klepCode && zinR.sleutel === "beeld.vouwBinnen" && hier.some((y) => y.ouder && rol.get(y.ouder) === "klep")) zinR = zin("beeld.vouwBinnenKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol) });
       const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinR, noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
       // BB6: afgebroken na de laatste gevouwen wand; de overlap (het eind van de strook) blijft heel (W10: actiedeel)
       const tk = totNa(k);

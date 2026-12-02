@@ -540,6 +540,51 @@ describe("H2.1: de omslag van elke plaat van een kast vouwt om", () => {
   }
 });
 
+// VH8, TS1 (plan 0.8.1, P3): de strook binnen in een veelhoek gaat wand na wand; de panelen heten "wand", niet "omslag".
+describe("VH8: de strook binnen in een veelhoek heeft wanden, geen omslagen", () => {
+  const s = model("veelhoek").stappen.find((x) => x.id.startsWith("bak.binnen"))!;
+  it("één beeld drukt alle wanden aan; de zin noemt de wanden en de hoeken", () => {
+    const b = s.beelden.filter((x) => x.zin.sleutel === "beeld.strookBinnenWanden");
+    expect(b.length).toBe(1);
+    expect(b[0]!.papier.filter((p) => p.actie && p.rol === "wand").length).toBeGreaterThanOrEqual(7);
+    expect(zinTekst(tk, b[0]!.zin)).toBe("Druk de strook aan, wand na wand, tot in elke hoek (vel P3).");
+  });
+  it("geen zin noemt omslagen op een wand", () => {
+    expect(s.beelden.map((x) => x.zin.sleutel)).not.toContain("beeld.omslagOp");
+  });
+});
+
+// G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand.
+describe("G4, BK1: de omslagen van een opening krijgen een eigen zin", () => {
+  it("o3: de romp heeft een opening; de zin noemt de opening, niet de onderrand en de bodem", () => {
+    const s = model("o3").stappen.find((x) => x.id.startsWith("romp.buiten"))!;
+    const sleutels = s.beelden.map((x) => x.zin.sleutel);
+    expect(sleutels).toContain("beeld.omslagOpening");
+    expect(sleutels).not.toContain("beeld.omslagOnder");
+  });
+  it("een strook zonder opening houdt de zin van de onderrand (o1)", () => {
+    const sleutels = model("o1").stappen.flatMap((x) => x.beelden).map((x) => x.zin.sleutel);
+    expect(sleutels).not.toContain("beeld.omslagOpening");
+  });
+});
+
+// H18.5, N50, BR1 (plan 0.8.1, P3): één vel over doos en klep (D7): het paneel op de klep heet "klep"; de zinnen noemen MK.
+describe("H18.5: het vel over doos en klep noemt de klep", () => {
+  const s = model("d7").stappen.find((x) => x.id.includes("doos.buiten"))!;
+  it("het paneel op de klep heeft de rol klep, in de ronde van de lange wanden", () => {
+    const b = s.beelden.find((x) => x.zin.sleutel === "beeld.vouwOpKlep")!;
+    expect(b.zin.waarden?.klep).toBe("MK");
+    expect(b.papier.filter((p) => p.actie).map((p) => p.rol).sort()).toEqual(["klep", "langeWand", "langeWand"]);
+  });
+  it("de zin van de omslagen noemt de klep", () => {
+    const b = s.beelden.find((x) => x.zin.sleutel === "beeld.vouwBinnenKlep")!;
+    expect(zinTekst(tk, b.zin)).toBe("Vouw de omslag naar binnen, ook om klep MK, en wrijf aan.");
+  });
+  it("geen paneel van dit vel heet nog \"paneel\"", () => {
+    expect(s.beelden.flatMap((x) => x.papier).filter((p) => p.rol === "paneel")).toEqual([]);
+  });
+});
+
 // H11.5, BR1, N56 (plan 0.8.1, P3): een lade met een eigen hoogte (O5, Hk2) heeft een eigen vel. Dat vel komt op de
 // platen van die lade, niet op de eerste lade (daar passen de wanden niet: ze klapten naar binnen op de bodem).
 describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", () => {
