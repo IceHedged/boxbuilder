@@ -73,6 +73,12 @@ export interface Opening {
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
 export interface VlakExtra {
+  /**
+   * N55 (besluit V19): aan de onderrand van de korte wanden (wandC) hangt een deel met een scharnier onder het papier
+   * (D2: de deuren aan de achterranden van de zijwanden). Het vlak wordt dan stuk per stuk bekleed, en het stuk van zo'n
+   * wand stopt op die rand (N54: geen flap om de scharnierrand).
+   */
+  scharnierOnder?: "wandC";
   /** Kraagdoos: de oude laag-id (H16.3) en de maten (H4). */
   laag?: "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
   maten?: Maten;

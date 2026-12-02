@@ -36,14 +36,15 @@ describe("14.1, BR5–BR8: bekleden", () => {
   // de klep aan de bak) loopt een omslag of paneel bij de scharnierrand door het andere deel. De uitslag is gemaakt voor
   // een los onderdeel. Deze test wordt groen als de vellen de scharnierrand volgen.
   // N54 (besluit V18): aan de scharnierrand geen omslag: bakkentoren (de strook van een helft) en de deuren van D2
-  it("N54: geen papier in het karton van de andere helft (bakkentoren); de deurvellen van D2 raken de romp niet", () => {
+  // N55 (besluit V19): de romp van D2 in losse stukken; het stuk van een zijwand stopt op de achterrand
+  it("N54, N55: geen papier in het karton van het deel aan het scharnier (bakkentoren, d2)", () => {
     expect(bc3(model("bakkentoren"))).toEqual([]);
-    expect(bc3(model("d2")).filter((x) => !/papier P1:/.test(x))).toEqual([]);
+    expect(bc3(model("d2"))).toEqual([]);
   });
-  // Nog open: D2, het vel van de romp (P1) ligt onder de deuren die al aan de achterrand hangen (rapport 9.3e); D3, de
-  // omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. Wordt groen in fase P2.
-  it.fails("open: geen papier in het karton van het deel dat aan het scharnier hangt (d2 romp, d3)", () => {
-    for (const id of ["d2", "d3"] as const) expect(bc3(model(id)), id).toEqual([]);
+  // Nog open: D3, de omslag van de voorwand van de klep raakt bij het scharnier de voorwand van de bak. Wordt groen
+  // in fase P2 (N54 voor D3 en D4).
+  it.fails("open: geen papier in het karton van het deel dat aan het scharnier hangt (d3)", () => {
+    expect(bc3(model("d3"))).toEqual([]);
   });
   it("o2 st. 4 'Bak binnen bekleden': eerste beeld = vel P2; dan voorgevouwen boven de opening; dan aandrukken", () => {
     const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
@@ -168,7 +169,8 @@ describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
   const m = model("d2");
   it("het vel van de rechterdeur ligt op de rechterdeur, met die deur in de beelden", () => {
     const s = m.stappen.find((x) => x.id.startsWith("deur.buiten"))!;
-    for (const code of ["P8", "P9"]) {
+    // N55 (plan 0.8.1): de romp heeft nu vijf losse stukken (P1–P5); de vellen van de rechterdeur zijn P12 en P13
+    for (const code of ["P12", "P13"]) {
       const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
       expect(b.length).toBeGreaterThan(1);
       // N52: de linkerdeur staat alleen in het beeld als deel van het geheel (hij hangt met de rechterdeur aan de romp)
@@ -176,7 +178,7 @@ describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
     }
     // het recept zelf: alleen de rechterdeur
     const alleen = los("d2").stappen.find((x) => x.id.startsWith("deur.buiten"))!;
-    for (const code of ["P8", "P9"]) {
+    for (const code of ["P12", "P13"]) {
       const b = alleen.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
       expect(b.every((x) => x.delen.some((d) => /R\d?$/.test(d.blok.id)) && !x.delen.some((d) => /L\d?$/.test(d.blok.id)))).toBe(true);
     }

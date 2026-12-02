@@ -451,6 +451,8 @@ Wat overblijft (5 meldingen op de standaardkaarten):
 
 De andere BC3-meldingen in de matrix (chitsu 126, D7 33, bakkentoren klein 19, D2 16) bestonden al in 0.8.0 (rapport 1.4).
 
+**Besluit gebruiker (2 december 2026) op V19: optie A.** Gebouwd (regeldocument N55): de romp van D2 heeft buiten vijf losse stukken; het stuk van een zijwand stopt op de achterrand. BC3 voor D2 op de standaardkaart: 4 → 0. Op de standaardkaarten blijft één melding over (D3, fase P2).
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.

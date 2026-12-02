@@ -97,7 +97,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const bekleding: Bekledingsvlak[] = [
     // F8, 6.2 (plan 0.6.1): romp.buiten blijft: bij open deuren zijn de zijwanden, de voorkanten, de top en de bodem
     // zichtbaar, en de achterwand ook dicht (geen mantelwand achter, L2); PZ3 bewaakt dit
-    ...romp.bekleding,
+    // N55 (besluit V19): de deuren hangen met hun stroken aan de achterranden van de zijwanden vóór de romp bekleed
+    // wordt (N49). Een kruis vanaf de achterwand kan dan niet: de romp krijgt losse stukken, en het stuk van een zijwand
+    // stopt op de achterrand (N54).
+    ...romp.bekleding.map((v) => (v.id === "romp.buiten" ? { ...v, extra: { ...(v.extra ?? {}), scharnierOnder: "wandC" as const } } : v)),
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
     ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),

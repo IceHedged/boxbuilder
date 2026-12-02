@@ -184,6 +184,8 @@ export interface BakInvoer {
   onder?: "omslag" | "verborgen";
   /** H15.3, BK1: openingen in een wand (alleen in de strook rondom). */
   openingen?: Opening[];
+  /** N55: alleen stuk per stuk; het stuk van een korte wand stopt op de onderrand (scharnier onder het papier). */
+  scharnierOnder?: "wandC";
 }
 
 /**
@@ -237,7 +239,7 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
     o: m.o,
     f: m.f,
     verlaagd,
-    delen: genummerd(b.wanden ? stukPerStuk(laag, blok.lengte, blok.breedte, m, b.wanden) : bouwStukPerStuk(laag, blok.lengte, blok.breedte, m)),
+    delen: genummerd(b.wanden ? stukPerStuk(laag, blok.lengte, blok.breedte, m, b.wanden) : bouwStukPerStuk(laag, blok.lengte, blok.breedte, m, b.scharnierOnder)),
   });
 
   const standaard: Maat = { Ho: blok.hoogte, t, o, f };
@@ -252,6 +254,8 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   // dan stuk per stuk (zelfde volgorde: eerst standaard, dan verlaagd).
   // H15.3, BK1: met een opening alleen de strook rondom
   if (b.openingen?.length) return stroken;
+  // N55: met een scharnier onder het papier aan een wand kan alleen stuk per stuk
+  if (b.scharnierOnder) return stukken;
   if (instelling.methode === "kruis") return kruisen;
   if (instelling.methode === "band") return banden;
   if (instelling.methode === "strook") return stroken;

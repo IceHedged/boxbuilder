@@ -690,7 +690,7 @@ export function bouwStrook(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslag
  * H2 stuk per stuk: elk vlak los. Lange wanden (B) met een zijflap aan beide kanten (A13: elke verticale
  * naad één flap, bij de lange wanden); korte wanden (C) zonder flap. Boven half V-inkeping, onder verstek.
  */
-export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel[] {
+export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zonderOnder?: "wandC"): Uitslagdeel[] {
   const { Ho, t, o } = m;
   const fe = flapbreedte(m);
   const rand = o + t;
@@ -717,7 +717,9 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat): Ui
       flappen.push({ naad: naden[0], vorm: [{ x: 0, y: boven }, { x: -fe, y: boven }, { x: -fe, y: rib - fe }, { x: 0, y: rib }] });
       vouwlijnen.push({ van: { x: 0, y: boven }, naar: { x: 0, y: rib } }, { van: { x: w, y: boven }, naar: { x: w, y: rib } });
     }
-    contour.push({ x: w, y: rib }, { x: w, y: rib + t }, { x: w - d, y: eind }, { x: d, y: eind }, { x: 0, y: rib + t }, { x: 0, y: rib });
+    // N54, N55: aan een scharnierrand stopt het stuk op de rand (geen flap op de bodem)
+    if (naam === zonderOnder) contour.push({ x: w, y: rib }, { x: 0, y: rib });
+    else contour.push({ x: w, y: rib }, { x: w, y: rib + t }, { x: w - d, y: eind }, { x: d, y: eind }, { x: 0, y: rib + t }, { x: 0, y: rib });
     if (naden) contour.push({ x: -fe, y: rib - fe }, { x: -fe, y: boven }, { x: 0, y: boven });
     contour.push({ x: 0, y: rand }, { x: t, y: o });
     return normaliseer({
@@ -725,7 +727,7 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat): Ui
       laag,
       methode: "stuk",
       contour: zonderDubbel(contour),
-      vouwlijnen: voegSamen(vouwlijnen),
+      vouwlijnen: voegSamen(naam === zonderOnder ? vouwlijnen.filter((l) => !(l.van.y === rib && l.naar.y === rib)) : vouwlijnen),
       hulpvouwen: [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],
       naDrogenSnijden: [],
       flappen,

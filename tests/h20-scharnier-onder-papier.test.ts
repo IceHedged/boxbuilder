@@ -2,6 +2,7 @@
 // skeletten klaar zijn, vóór het buiten bekleden van beide delen (BB15, BB16, BB8, BV5). Schotten, kraag en legplanken
 // komen daarna in de binnen beklede bak (N24, SC3, GV4 met de uitzondering van N49).
 import { describe, expect, it } from "vitest";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { bc17, bc20 } from "../src/boxbuilder/kern/instructie/controle";
@@ -144,5 +145,30 @@ describe("N53: frontplaat apart bekleden, dan op de lade", () => {
     expect(lusje.beelden.every((b) => b.delen.some((d) => d.blok.code === "LF"))).toBe(true);
     const op = model.stappen.find((s) => s.id === "samen.frontOpLade")!;
     expect(op.beelden.every((b) => b.delen.filter((d) => d.blok.code === "LF").length === 1 && !b.delen.some((d) => d.blok.groep === "kast"))).toBe(true);
+  });
+});
+
+// N55 (besluit V19), N54: D2. De deuren hangen aan de achterranden vóór de romp bekleed wordt; de romp krijgt losse
+// stukken en het stuk van een zijwand stopt op de achterrand.
+describe("N55: D2, de romp buiten in losse stukken", () => {
+  it("vijf stukken; de zijwand (wandC) zonder flap op de achterwand: hoogte = diepte + o + t", () => {
+    const o = nieuwOntwerpVan("d2", "nl");
+    const r = berekenTemplate(o);
+    const k = berekenPapier(o, r).flatMap((x) => x.keuzes).find((q) => q.laag === "romp.buiten")!;
+    expect(k.optie.methode).toBe("stuk");
+    expect(k.optie.delen.map((d) => d.naam)).toEqual(["wandB1", "wandB2", "wandC1", "wandC2", "bodem"]);
+    const v = r.bekleding.find((x) => x.id === "romp.buiten")!;
+    const [om, t] = [o.instellingen.o ?? 15, o.instellingen.t ?? 2];
+    const zij = k.optie.delen.find((d) => d.naam === "wandC1")!;
+    const boven = k.optie.delen.find((d) => d.naam === "wandB1")!;
+    expect(zij.h).toBeCloseTo(v.maat.Ho + om + t, 6);
+    // (de wand boven en onder houdt zijn flap op de achterwand)
+    expect(boven.h).toBeCloseTo(v.maat.Ho + 2 * om + t, 6);
+  });
+  it("ook als de gebruiker kruis kiest: stuk per stuk", () => {
+    const o = nieuwOntwerpVan("d2", "nl");
+    const met = { ...o, bekleding: (o.bekleding ?? []).map((l) => (l.vlakken === "romp.buiten" ? { ...l, methode: "kruis" as const } : l)) };
+    const k = berekenPapier(met, berekenTemplate(met)).flatMap((x) => x.keuzes).find((q) => q.laag === "romp.buiten")!;
+    expect(k.optie.methode).toBe("stuk");
   });
 });
