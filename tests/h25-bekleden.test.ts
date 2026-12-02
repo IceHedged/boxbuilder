@@ -391,3 +391,32 @@ describe("VH8: de binnenstrook van het veelhoekdeksel ligt op alle dekselwanden"
     expect(Math.max(...perVel.values())).toBe(wanden + 1);
   });
 });
+
+// VK4, H2 (plan 0.8.1, P3): de strook om de kraag van de veelhoekbak. Elke volgende wand gaat om de buitenhoek (nooit
+// 180° terug op de vorige wand); het deel boven de rand is omslag en gaat aan het eind naar binnen; de strook staat
+// niet ondersteboven (geen vel onder het werkstuk).
+describe("VK4: de strook om de kraag van de veelhoekbak", () => {
+  const o0 = nieuwOntwerpVan("veelhoek", "nl");
+  const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, bovenkant: { waarde: 2, bron: "gebruiker", status: "vastgezet" } } });
+  const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
+  const s = m.stappen.find((x) => /^kraag.buiten/.test(x.id))!;
+  const n = 8;
+  it("n wanden, elk op zijn eigen wand van de kraag; een beeld per wand en één voor de bovenrand", () => {
+    const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+    const wanden = eind.papier.filter((p) => p.rol === "wand" && !p.id.includes(":voor"));
+    expect(wanden).toHaveLength(n);
+    // de middens van de wanden liggen rondom de as (acht verschillende richtingen)
+    const hoek = (p: (typeof wanden)[number]) => {
+      const c = p.punten.reduce((a, q) => [a[0]! + q[0] / p.punten.length, a[1]! + q[2] / p.punten.length], [0, 0]);
+      return Math.round((Math.atan2(c[1]!, c[0]!) * 180) / Math.PI / 45);
+    };
+    expect(new Set(wanden.map(hoek)).size).toBe(n);
+    expect(s.beelden.filter((b) => b.soort === "vouwen" && !b.vanAchter).length).toBe(n);
+  });
+  it("in geen beeld steekt het vel onder de kraag uit", () => {
+    for (const b of s.beelden.filter((x) => x.soort !== "lijmen")) {
+      const bodem = Math.min(...b.delen.map((d) => d.blok.min[1]));
+      for (const p of b.papier) for (const q of p.punten) expect(q[1], `${b.id} ${p.id}`).toBeGreaterThan(bodem - 3);
+    }
+  });
+});

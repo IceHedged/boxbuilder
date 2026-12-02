@@ -590,7 +590,16 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const [y0, y1, ky] = grens("y");
     return kx || ky ? { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(x1, Math.max(x0, q.x)), y: Math.min(y1, Math.max(y0, q.y)) })) } : p;
   };
-  const kandidaten = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  // VK4, N57 (plan 0.8.1, P3): een strook staat niet ondersteboven: de stand waarbij een groot deel van het platte vel
+  // (meer dan 0,4 × de hoogte van de uitslag: de binnenkant van een kraag) onder het karton uitsteekt, komt achteraan
+  const onderKarton = (m: Mat): boolean => {
+    if (soort !== "strook" && soort !== "veelhoekKraag") return false;
+    const bodem = Math.min(...skelet.flatMap((b) => [b.min[1], b.max[1]]));
+    const laagste = Math.min(...lijst.flatMap((p) => p.punten.map((q) => matPunt(m, lokaal(q))[1])));
+    return laagste < bodem - 0.4 * u.hoogte;
+  };
+  const kandidaten = [...kandidaten0.filter((k) => !onderKarton(k.m)), ...kandidaten0.filter((k) => onderKarton(k.m))];
   // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel
   // waarbij de rest van het vel het best op het karton past (vier standen van een rechthoek passen even goed)
   // (alleen waar de stand ertoe doet: een tweede groot paneel (een wand om de hoek) of een driehoek; de kap van D7 met
@@ -666,7 +675,12 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         // nooit 180° om een rand (dat doet alleen een omslag)
         // (de breedte van het paneel: oppervlakte / langste rand; een schuine omslag heeft een grote omhulling)
         const randMax = Math.max(...P.punten.map((q, i) => Math.hypot(P.punten[(i + 1) % P.punten.length]!.x - q.x, P.punten[(i + 1) % P.punten.length]!.y - q.y)));
-        const wand = soort === "polygoon" && Math.abs(oppervlak2(P.punten)) / randMax > 25;
+        // H2, VK4 (plan 0.8.1, P3): ook de volgende wand van een strook (vouwlijn dwars op de strook, paneel ≥ 20 breed)
+        // gaat om de hoek en vouwt nooit 180° terug op de vorige wand; een smalle omslag (de zijrand van een opening,
+        // BK1) mag wel om de rand
+        const dwars = Math.abs(s.van.x - s.naar.x) < EPS;
+        const breed = Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)) >= 20;
+        const wand = (soort === "polygoon" && Math.abs(oppervlak2(P.punten)) / randMax > 25) || ((soort === "strook" || soort === "veelhoekKraag") && dwars && breed);
         for (const h of HOEKEN) if (!wand || Math.abs(h) <= Math.PI * 0.75) probeer(h, 0);
         const haaks = best;
         if (!wand) for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);

@@ -92,10 +92,16 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Test in `tests/h25-bekleden.test.ts`. Meting: BC19 38 → 27.
   - **Gestegen, nog niet opgelost (P5):** BC2b 1 848 → 1 864 (het nieuwe vouwbeeld: de binnenkant is deels afgedekt), BC2 17 → 18, BC3x 498 → 499.
   - Ook de binnenstrook van het opgezette deksel (vouwlijn op k · Wp · tan(180°/n)): BC19 27 → 23; BC2b 1 864 → 1 868, BC3x 499 → 502 (P5). Bekeken: `veelhoek-kraag` stap 9.
-  - **Nog niet goed:** in het beeld "plaatsen" (4b) staat de strook nog plat door de wanden voor hij vouwt; de zin noemt de wanden "omslagen". Bekeken: `veelhoek-std` stap 4; de andere gevallen niet. **De kraagstap van de veelhoek (`veelhoek-kraag` stap 5) is nog fout:** de strook is in 5b tot 5l bijna niet te zien en de zinnen tellen negen wanden bij een achthoek.
+  - **Nog niet goed:** in het beeld "plaatsen" (4b) staat de strook nog plat door de wanden voor hij vouwt; de zin noemt de wanden "omslagen". Bekeken: `veelhoek-std` stap 4; de andere gevallen niet. De kraagstap: zie het volgende punt.
 ## Analyse 0.8.1 – 1 december 2026
 
-Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).
+Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de ap- **P3: de strook om de kraag van de veelhoekbak** (VK4, H2):
+  - De fout (ook in 0.8.0): elke volgende wand van de strook vouwde 180° terug op de binnenkant van de eerste wand; de strook was in de beelden bijna niet te zien. De binnenkant (het deel dat over de rand naar binnen gaat) telde als wand: 16 "wanden" bij een achthoek. De strook stond ondersteboven.
+  - `kern/bekleding/vouwreeks.ts`: de volgende wand van een strook (vouwlijn dwars op de strook, paneel ≥ 20 mm) vouwt nooit 180° terug; de stand waarbij meer dan 0,4 × de hoogte van de uitslag onder het karton uitsteekt, komt achteraan. `kern/instructie/bekleden/index.ts`: wat aan een omslag hangt, is omslag.
+  - Nu: acht wanden (5b tot 5i), dan de bovenrand naar binnen (5j); 10 beelden. Test in `tests/h25-bekleden.test.ts`. Meting: BC19 23 → 22, BC3x 502 → 498.
+  - **Gestegen, nog niet opgelost:** BC2b 1 868 → 1 883 en BC2 18 → 22 (de wanden aan de achterkant zijn afgedekt; P5), BC22 402 → 409 (de zin "Vouw de strook om de hoek op wand n, de korte wand, en wrijf aan" is te lang; elke wand van een veelhoek heet "korte wand").
+  - Bekeken: `veelhoek-kraag` stap 5. De andere veelhoek-gevallen (n 3, 5, 12, V-groef, verstek) zijn niet bekeken.
+p is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).
 
 - **Matrix** ([matrix.md](docs/0.8.1/analyse/matrix.md), `scripts/analyse-matrix.ts`): 126 gevallen. Per template: de standaardkaart, elke optie die de constructie verandert (schakelaars, keuzes, vakindeling, papiersjabloon, bekleedmethode, sluiting, per bak, per lade, vrije modus), één klein en één groot geval, de fixtures van 0.8 en 0.6 en de exports uit `boxbuilder.dev\`.
 - **Renders** (`scripts/analyse-renders.ts`, `tests/analyse-081-renders.zwaar.test.ts` met `ANALYSE081=renders`): per geval de PDF, het beeldmodel per beeld (JSON), elk beeld als SVG en een index. Het script roept dezelfde functies aan als de app (`berekenTemplate` → `maakHandleidingVan` → `maakPdf`). Een beeld is een uitsnede van de pagina die de app maakt; het script tekent zelf niets.

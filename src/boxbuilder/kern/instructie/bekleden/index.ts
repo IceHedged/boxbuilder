@@ -64,7 +64,9 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
     else if (soort === "polygoon") uit.set(x.paneel.id, "omslag");
     else if (h > 135) uit.set(x.paneel.id, "omslag");
     else if (soort === "strook" || soort === "veelhoekKraag") {
-      const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4;
+      // VK4 (plan 0.8.1, P3): wat aan een omslag hangt (de binnenkant van een kraag: over de rand naar binnen), is
+      // omslag, ook als het zo hoog is als een wand
+      const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4 && uit.get(o.paneel.id) !== "omslag";
       uit.set(x.paneel.id, hoog ? (isOverlap(x.paneel, u) ? "overlap" : breedteVan(x.paneel) < 20 ? "omslag" : "wand") : "omslag");
     }
     // H2 (stuk per stuk), O3: een stuk op één wand ("wandB1"): wat om de hoek op de wand ernaast komt, is een flap
