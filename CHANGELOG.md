@@ -9,6 +9,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - `tests/h25-beeldcontrole-081.zwaar.test.ts` (`ZWAAR=1`, 75 s): BC1–BC15 zonder BC8, BC16 en de nieuwe controles op de matrix. Rode start in `tests/fixtures/0.8.1/rood-081.json` (131 gevallen, 7 400 beelden): BC2 12, BC3 174, BC10 18, BC12 23, BC15 6, N45 1, BC2b 1 724, BC3x 627, BC17 7, BC18 659, BC20 85, BC21 9, BC22 391, BC23 480, BC27 50, BC29 20. Een aantal mag alleen dalen; het doel is 0.
   - De matrix heeft vijf gevallen erbij met meer dan één onderdeel in één beeld: `o4-vakken-2x2` (de export "Kabinet" van de gebruiker), `o4-kruis`, `o4-kruis-lade`, `o3-kruis`, `d4-kruis`. Zij zijn nog niet gerenderd en niet bekeken; [matrix.md](docs/0.8.1/analyse/matrix.md) toont nog de 126 van de analyse.
   - Nog niet gebouwd (latere fase): BC19, BC24–BC26, BC28; BC14 telt nog geen functies.
+- **P1, constructie: stroken vóór het papier bij D2, D3 en D4** (V4; besluit V16, regeldocument N49 met een uitzondering in N24, SC3 en GV4):
+  - De volgorde van de stappen verandert: skeletten → stroken van linnen op het kale karton → buiten bekleden → binnen bekleden → schotten, kraag of legplanken (`kern/onderdelen.ts`: `fase` en `voor` van `deurenOpRomp`, `klepScharnier`, `schalenScharnier`; `kern/handleiding.ts` `plan()` en `gvFouten()`). In 0.8.0 lagen de stroken op het papier. Een D4 met vakken gaf met de oude planner een kring in de bouwvolgorde.
+  - Een inzet in een bak met een klep, deur of schaal eraan: het scharnier staat in die stap open (`kern/instructie/samenvoegen.ts`). Bij een kast op zijn rug draait de deur eerst rechtop open en kantelt dan mee (`ReceptContext.kantel`). Hangt de open klep nog boven de bak (D3, scharnier rechts), dan begint de inzet boven de bak en onder de klep.
+  - Nieuwe test `tests/h20-scharnier-onder-papier.test.ts`. Rode start bijgewerkt: BC20 85 → 5 (rest: o3, vraag V2), BC15 6 → 5.
+  - **Gestegen door de nieuwe volgorde, nog niet opgelost:** BC2b 1 724 → 1 736, BC2 12 → 13 (`d4-klein` 6c, 58 %), BC22 391 → 392 (`d3-horizontaal` 4a, 19 woorden). De delen hangen nu eerder aan elkaar; de bekleedbeelden tonen nog alleen het eigen onderdeel (O8). Dit hoort bij P4 en P5.
+  - De stappagina's van D2, D3 en D4 zijn veranderd (volgorde en nummers van de stappen). Zij zijn niet opnieuw gerenderd en niet bekeken.
+  - Nog open in P1: D7 (klep, bovenplaten; vragen V13 tot V15), o3 dekselbak (V2), frontplaat (C6), gleuf van het lusje (C8).
 
 ## Analyse 0.8.1 – 1 december 2026
 

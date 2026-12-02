@@ -195,7 +195,8 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
         samen: [
           ...legplankenPlaatsen,
           { id: "middendriehoekOpRomp", delen: ["romp", "middendriehoek"], verbinding: "lijm" },
-          { id: "deurenOpRomp", delen: ["romp", "middendriehoek", "deur"], verbinding: "linnen", vlak: "scharnier" },
+          // BB16 (V4, N49): zoals D4: de stroken van de deuren als de skeletten van romp en deuren klaar zijn
+          { id: "deurenOpRomp", delen: ["romp", "deur"], verbinding: "linnen", vlak: "scharnier", fase: { romp: 1, deur: 1 }, voor: { romp: 3, deur: 3 } },
           ...ladePassen("romp"),
         ],
       };
@@ -209,7 +210,8 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
         samen: [
           // 6.6, GV1, GV4 (plan 0.6.1): de kraag in de binnen beklede bak, vóór de klep eraan komt
           { id: "kraagPlaatsen", delen: ["bak", "kraag"], verbinding: "inzet", eerst: true },
-          { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier" },
+          // BB8, N22 (V4, N49): de buitenstrook ligt onder het sierpapier: na de skeletten, vóór buiten bekleden
+          { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { bak: 1, klep: 1 }, voor: { bak: 3, klep: 3 } },
         ],
       };
     case "d4":
@@ -218,8 +220,9 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
           { id: "middenbak", soort: "bak", bij: groep("bak") },
           { id: "schaal", soort: "schaal", bij: groep("schaal"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
         ],
-        // 6.11, BV5: de scharnieren van de schalen vóór de buitenbekleding van de schalen
-        samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { schaal: 1 }, voor: { schaal: 3 } }],
+        // 6.11, BV5, BB15 (V4, N49): de stroken komen als de skeletten van bak en schalen klaar zijn: vóór de
+        // buitenbekleding van de schalen én van de middenbak (op kaal karton; het papier loopt erover)
+        samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { middenbak: 1, schaal: 1 }, voor: { middenbak: 3, schaal: 3 } }],
       };
     case "d6":
       // M6: het kruisschot KS hoort bij de koker (geen segment); schotten in een lade zijn een eigen onderdeel (SC1)

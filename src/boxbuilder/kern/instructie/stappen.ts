@@ -108,7 +108,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const { sv, gast, nieuwDeel, open } = sk;
       const rond = alle.filter((b) => gast.blokken.includes(b.id));
       const M = kantelMat(rond, alle, open);
-      const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)) };
+      const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)), kantel: { M, rechtop: alle } };
       const naam = `lid.${gast.soort}`;
       const ids = new Set(stap.zichtbaar);
       const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel.blokken.includes(b.id));

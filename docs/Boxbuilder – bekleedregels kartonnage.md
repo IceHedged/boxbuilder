@@ -889,7 +889,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | # | Besluit | Hoofdstuk |
 | --- | --- | --- |
 | N23 | **Schotten per segment.** Elk segment met schotten is een eigen onderdeel `schotten.<segment>`; het hoort bij zijn eigen bak (romp, dekselbak, lade, laag). | H12.9 |
-| N24 | **Schotten vóór samenvoegen.** Schotten komen in de bak direct na "binnen bekleden" van die bak, vóór de bak op de kast komt en vóór de lade in de romp schuift. | H12.9 |
+| N24 | **Schotten vóór samenvoegen.** Schotten komen in de bak direct na "binnen bekleden" van die bak, vóór de bak op de kast komt en vóór de lade in de romp schuift. **Uitzondering (N49):** een linnen scharnier dat onder het papier ligt, komt vóór de schotten. | H12.9 |
 | N25 | **Binnen en buiten per exemplaar.** "Binnen" van een blokzijde wijst naar het midden van zijn eigen exemplaar (één bak, één lade). | H15.7 |
 | N26 | **Elke zichtbare zijde heeft een vlak.** Een test bewaakt dit. | H16.6 |
 | N27 | **Inzetten los bekleden** (GV): legplanken, schotten en kraag los bekleed en daarna in de al beklede romp of bak gezet; eerst de romp binnen in één stuk. Bevestigd 27 nov voor de ladekast. | H20.9 |
@@ -932,6 +932,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | N46 | **Legenda vooraan.** Na het voorblad komt een pagina met alle kleuren, lijnen en symbolen. | H25 |
 | N47 | **Eén tekenweg.** Alle templates (ook de kraagdoos van 0.1) gebruiken het nieuwe beeldmodel. De oude weg (`isometrie.ts` `tafereel()`, `stapPagina()`, `hoekuitsnede()`) verdwijnt. | H25 |
 | N48 | **Plan 0.8.1: de beeldcontrole draait op de matrix** (besluit gebruiker, 2 dec 2026: de voorstellen V1–V12 van `docs/0.8.1/analyse/rapport.md` zijn akkoord). Nieuwe controles BC2b, BC3x, BC17, BC18, BC20–BC23, BC27 en BC29 (25.10). Voor de middenklep van D7 geldt het besluit van 1 dec 2026 (`docs/Boxbuilder – analyse 0.8.0 middenklep en ronde uitsparing (D7).md`), niet voorstel V1; V1 geldt voor de vaste bovenplaten. | H25 |
+| N49 | **Scharnier onder het papier vóór de inzetten** (besluit gebruiker, 2 dec 2026, vraag V16; bevestigt V4). Bij D2, D3 en D4 komen de stroken van linnen op het kale karton, als de skeletten klaar zijn (BB15, BB16, BB8), vóór het buiten bekleden van beide delen. Volgorde: skeletten → stroken → buiten bekleden → binnen bekleden → schotten, kraag of legplanken in de bak. Zo'n scharnier valt buiten N24, SC3, GV4 en 6.6 ("de kraag vóór de klep"): het deel aan het scharnier klapt weg. In de stap van de inzet staat de klep, deur of schaal open; hangt hij dan nog boven de bak, dan begint de inzet boven de bak en onder de klep (HM2: de baan van daar is vrij). | H20, H25.5 |
 
 ---
 
@@ -1219,7 +1220,7 @@ Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5).
 | --- | --- |
 | SC1 | **Eén onderdeel per segment** (N23). Elk segment met ten minste één schot geeft een onderdeel `schotten.<segment>` (soort "schotten"). Het onderdeel weet zijn **gastheer**: het onderdeel waarin het segment ligt (bak, romp, dekselbak, lade × n, bak × n van de bakkentoren). |
 | SC2 | **Gastheer uit de geometrie.** De gastheer is het onderdeel waarvan de binnenruimte het segment bevat. Geen vaste naam per template. Test: elk schot ligt binnen de omhulling van zijn gastheer. |
-| SC3 | **Volgorde** (N24, BV2 fase 6b): skelet gastheer → buiten → binnen → **schotten bekleden** → **schotten plaatsen** → daarna pas samenvoegen (op de kast, in de romp, in de toren). Bij herhaling (lades, bakken): schotten × n, direct na "binnen bekleden (× n)". |
+| SC3 | **Volgorde** (N24, BV2 fase 6b): skelet gastheer → buiten → binnen → **schotten bekleden** → **schotten plaatsen** → daarna pas samenvoegen (op de kast, in de romp, in de toren). Bij herhaling (lades, bakken): schotten × n, direct na "binnen bekleden (× n)". **Uitzondering (N49):** een scharnier onder het papier komt na de skeletten, vóór buiten bekleden. |
 | SC4 | **Schotten bekleden**: tekening van één schot per soort (SL, SK), los, plat op de tafel, met "× n". Geen samengesteld kruis. Bij methode "kruis": tweede tekening met de inkeping. |
 | SC5 | **Schotten plaatsen**: tekening van de gastheer **alleen**, open, binnen bekleed (AZ2), de schotten in de accentkleur met een pijl van boven. Het vakdiagram van **dit** segment staat ernaast. Kop: "Schotten in de <gastheer> plaatsen". |
 | SC6 | **Vouwreeks schotpapier** (H23.3): a. papier plat, schot op de middellijn · b. papier over de bovenrand naar de andere zijde · c. flappen van 8 aan de uiteinden omvouwen · d. (methode kruis) inkeping door papier en karton snijden. |
@@ -1852,7 +1853,7 @@ Echte mensen bouwen deze dozen. Efficiëntie en handigheid gaan voor. BV1–BV7 
 | GV1 | **Groot vóór klein.** Bekleed een romp, bak of helft binnen in zo weinig mogelijk stukken, **vóór** er een inzet in komt. Een inzet = legplank, schot, kraag, tussenbodem. |
 | GV2 | **Inzetten los** (N27). Een inzet wordt los bekleed (alle zichtbare zijden en de voorkant) en daarna in de al beklede gastheer gezet. De inzet is een eigen onderdeel. |
 | GV3 | **Mal bij plaatsen.** Een stap die een inzet op hoogte zet, geeft een mal: een strook grijsbord met de vakhoogte. Tekst: "Zet een mal van <h> mm op de bodem; zet de legplank erop." De mal staat in de stuklijst bij "Hulpmiddelen". |
-| GV4 | **Binnenwerk vóór samenvoegen.** Alles in een bak (schotten, kraag, binnenpapier) komt vóór de bak aan de kast, de toren of de romp vastzit. Uitzondering: wat pas na het passen bekend is (A10, "meet na"). |
+| GV4 | **Binnenwerk vóór samenvoegen.** Alles in een bak (schotten, kraag, binnenpapier) komt vóór de bak aan de kast, de toren of de romp vastzit. Uitzondering: wat pas na het passen bekend is (A10, "meet na"). **Uitzondering (N49):** een scharnier onder het papier. |
 | GV5 | **Gelijke delen in één reeks.** Gelijke onderdelen (n lades, n bakken, 2 deuren) doen elke stap samen (× n). |
 | GV6 | **Droogtijd.** Elke stap heeft een droogtijd (kort: 10 min onder gewicht; lang: 24 uur). Na een lange droogtijd volgt, als het kan, een stap aan een ander onderdeel: "Laat drogen; ga intussen verder met <onderdeel>". |
 | GV7 | **Minder stukken papier.** Per vlak het minste aantal stukken dat H2 toestaat. Test: het aantal stukken per template stijgt niet ten opzichte van 0.6.0 en daalt voor de ladekast en D2. |

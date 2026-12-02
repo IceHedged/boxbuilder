@@ -379,6 +379,8 @@ De twee regels samen geven een kring: de strook moet vóór "buiten bekleden" va
 
 Voorstel: **A.** Het doel van N24 is dat je nog bij de bak kunt. Een deel aan een scharnier klapt weg en staat niet in de weg.
 
+**Besluit gebruiker (2 december 2026): optie A.** Vastgelegd als N49 in het regeldocument en gebouwd in fase P1.
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.

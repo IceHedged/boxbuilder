@@ -5,7 +5,7 @@ import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
 import type { Onderdeel, Samenvoeging } from "../onderdelen";
-import { hoekenVan, type Blok3D, type Vec3 } from "../ruimte";
+import { hoekenVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldPijl, DeelRol, Materiaal, Tekst } from "./handeling";
@@ -16,6 +16,8 @@ import type { Staat } from "./werkstuk";
 export interface ReceptContext {
   /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */
   gekanteld?: boolean;
+  /** KH2b, N49: de kanteling zelf en de blokken rechtop (een scharnier draait om zijn as in de stand rechtop). */
+  kantel?: { M: Mat; rechtop: Blok3D[] };
   /** KH2b: het onderdeel ligt al op zijn rug (de vorige stap liet het liggen): geen beeld "Leg … op de achterkant". */
   alGekanteld?: boolean;
   o: Ontwerp;

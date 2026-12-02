@@ -201,7 +201,10 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
   // 6.6: in een bak met een kraag komen de schotten ná de kraag (de schothoogte hangt van de kraag af)
   for (const s of samen.filter((x) => x.eerst)) {
     const gastheer = s.delen[0]!;
-    for (const t of taken) if (t.taak.soort === "samen" && t.taak.s !== s && !t.taak.s.eerst && t.taak.s.delen.includes(gastheer)) t.na.push(`samen#${s.id}`);
+    // N49 (besluit V16): een linnen scharnier dat onder het papier ligt (`voor`), valt buiten N24: het komt op het kale
+    // karton, vóór buiten bekleden; het deel aan het scharnier klapt weg en staat niet in de weg
+    const onderPapier = (x: Samenvoeging) => x.verbinding === "linnen" && !!x.voor;
+    for (const t of taken) if (t.taak.soort === "samen" && t.taak.s !== s && !t.taak.s.eerst && !onderPapier(t.taak.s) && t.taak.s.delen.includes(gastheer)) t.na.push(`samen#${s.id}`);
     if (s.id.startsWith("schottenPlaatsen")) {
       for (const k of samen.filter((x) => x.eerst && x !== s && x.delen[0] === gastheer && !x.id.startsWith("schottenPlaatsen"))) taken.find((t) => t.sleutel === `samen#${s.id}`)!.na.push(`samen#${k.id}`);
     }
@@ -591,7 +594,8 @@ export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = ha
       const inzet = sv.delen.at(-1)!;
       for (const x of stappen.filter((z) => z.onderdeel === gastheer && z.fase === 6 && z.nummer > s.nummer)) fouten.push(`GV1: ${gastheer} binnen bekleden (stap ${x.nummer}) na ${sv.id} (stap ${s.nummer})`);
       for (const x of stappen.filter((z) => z.onderdeel === inzet && z.nummer > s.nummer)) fouten.push(`GV2: ${inzet} stap ${x.nummer} na het plaatsen (stap ${s.nummer})`);
-      for (const ander of samenvoegingen.filter((a) => a !== sv && !a.meetNa && a.delen.includes(gastheer) && !isInzet(a, onderdelen))) {
+      // N49 (besluit V16): een linnen scharnier onder het papier (`voor`) valt buiten GV4 en N24
+      for (const ander of samenvoegingen.filter((a) => a !== sv && !a.meetNa && !(a.verbinding === "linnen" && a.voor) && a.delen.includes(gastheer) && !isInzet(a, onderdelen))) {
         const a = stapVan(ander.id);
         if (a && a.nummer < s.nummer) fouten.push(`GV4: ${ander.id} (stap ${a.nummer}) vóór ${sv.id} (stap ${s.nummer})`);
       }

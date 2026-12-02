@@ -6,7 +6,7 @@ import { platteKast } from "../onderdelen";
 import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
 import type { Beeld, BeeldMaat } from "./handeling";
-import { contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
+import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 
@@ -21,7 +21,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, `samen.${s.id}`);
   const zicht = new Set(c.stap.zichtbaar);
   // de gesloten stand van het geheel (dicht, lades in)
-  const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  let dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
   if (s.verbinding === "linnen") {
     // BB15: stroken tussen evenwijdige platen: eerst binnen (de deksel open, anders zit de strook verborgen), dan buiten
     const perId = new Map((c.r.linnenScharnieren ?? []).map((x) => [x.id, x]));
@@ -37,7 +37,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);
   const actieIds = new Set([...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
-  const actie = dicht.filter((b) => actieIds.has(b.id));
+  let actie = dicht.filter((b) => actieIds.has(b.id));
   let rest = dicht.filter((b) => !actieIds.has(b.id));
   if (actie.length === 0) return [];
   const naam = lidVan(c, nieuw);
@@ -48,6 +48,31 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   let plat: Map<string, Mat> | undefined;
   let actieOpKast: Blok3D[] = actie;
   const kast = c.onderdelen.find((x) => s.delen.includes(x.id) && x.soort === "kast" && !mee.has(x.id));
+  let onderKlep: { weg: Vec3; afstand: number } | undefined;
+  // N49 (besluit V16): hangt er al een deel aan een scharnier onder het papier (klep, deur, schaal) en staat dat dicht
+  // in de weg van een inzet (schot, kraag, legplank), dan staat het in deze stap open
+  if (!kast && !((c.r.lagen?.length ?? 0) > 0) && s.verbinding !== "schuif" && (c.r.scharnieren?.length ?? 0) > 0 && "fout" in vrijeBaan(actie, rest)) {
+    // (een gekantelde kast: eerst rechtop openen, dan kantelen; de assen van de scharnieren staan rechtop)
+    const open = standVan(c.r, { open: 1, lades: {}, deksel: 0 }, c.kantel?.rechtop ?? c.alle)
+      .map((b) => (c.kantel ? transformeer(b, c.kantel.M) : b))
+      .filter((b) => zicht.has(b.id));
+    const [a2, r2] = [open.filter((b) => actieIds.has(b.id)), open.filter((b) => !actieIds.has(b.id))];
+    if (!("fout" in vrijeBaan(a2, r2))) [dicht, actie, rest] = [open, a2, r2];
+    else {
+      // de open klep hangt nog boven de bak (D3, scharnier aan de hoge wand): de inzet begint boven de bak en onder de
+      // klep; de baan van daar naar beneden is vrij
+      const draait = new Set((c.r.scharnieren ?? []).flatMap((x) => x.blokken));
+      const vastR = r2.filter((b) => !draait.has(b.id) && !(b.volgt && draait.has(b.volgt)));
+      // HM2: dezelfde kandidaten als vrijeBaan: omhoog, dan de normalen van de contactvlakken
+      for (const weg of [[0, 1, 0] as Vec3, ...contactVlakken(a2, r2).map((k) => k.normaal)]) {
+        const d = afstandVan(a2, vastR, weg);
+        if (baanVrij(a2, r2, weg, d)) continue;
+        [dicht, actie, rest] = [open, a2, r2];
+        onderKlep = { weg, afstand: d };
+        break;
+      }
+    }
+  }
   // HM4: een blok volgt zijn plaat; een onderdeel op de kast (de romp, de bak) volgt de plaat waar het op staat
   const kastPlaten = kast ? dicht.filter((b) => kast.blokken.includes(b.id) && !b.volgt) : [];
   const plaatVan = new Map<string, string>();
@@ -69,7 +94,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   }
   // HM2: geen vrije baan voor het hele actiedeel, maar bestaat het uit losse stukken (D2: de middendriehoek onder en
   // boven de romp), dan elk stuk apart, in de volgorde van onder naar boven
-  const heel = vrijeBaan(eind, rest);
+  const heel = onderKlep ?? vrijeBaan(eind, rest);
   const groepen = "fout" in heel ? losseStukken(eind) : [eind];
   if ("fout" in heel && groepen.length < 2) throw new Error(`HM2: ${heel.fout} voor ${s.id}`);
   const geplaatst: Blok3D[] = [];
