@@ -2,7 +2,7 @@
 // (port van stabapp/app/motif_design.py). De lokale coördinaten (x = 0 op de middellijn) liggen op een denkbeeldige
 // rug van 2 × xOrigin mm, zodat elk gereedschap, elke vangregel en elke stap gewoon werkt; xOrigin is een veelvoud
 // van 10 mm. Bewerkbaar: gaten, lijnen, omslagen (kop/staart met "only"), weefregels, entry (getekend als knoop),
-// exit, tie_local, het generatorblok, status, beoordeling en notities. Vergrendeld (grijs, ongewijzigd terug):
+// exit, tie_local, het generatorblok, status en notities. Vergrendeld (grijs, ongewijzigd terug):
 // rails, `{"prev": h}`-einden, lead-gaten en de weefregels die ernaar verwijzen, bruggen. Onbekende velden blijven.
 import { kloonJson } from "./json";
 import { renumber as hernummerMotief } from "./knippen";
@@ -215,6 +215,7 @@ export class MotiefOntwerp extends Ontwerp {
     }
     Object.assign(out, header);
     if (!("motif" in out)) out.motif = m;
+    delete out.rating; // plan 0.7.4, D1: de sterren zijn vervallen; een oud veld wordt niet meer geschreven
     return out;
   }
 

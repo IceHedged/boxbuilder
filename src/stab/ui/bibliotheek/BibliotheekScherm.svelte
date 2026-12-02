@@ -1,7 +1,3 @@
-<script module lang="ts">
-  /** Plan UI-vernieuwing, 4.3: het statusicoon van een patroon (status in de tooltip). */
-  export const STATUS_ICOON: Record<string, string> = { sewn: "needle", delivered: "box", draft: "notities", template: "diagram", approved: "goed" };
-</script>
 <script lang="ts">
   import { regel } from "../studio/regeltaal";
   // Plan 0.7, S5 (lijst J1, J2, J3, K9): de Bibliotheek: patronen en motieven.
@@ -9,7 +5,7 @@
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
-  import { Bibliotheek, Motieven, neemOver, type Item, type Motief, type Sortering, KENMERKEN, ROLLEN, MOTIEF_STATUSSEN } from "../../bibliotheek/bibliotheek";
+  import { Bibliotheek, Motieven, neemOver, type Item, type Motief, type Sortering, KENMERKEN, ROLLEN } from "../../bibliotheek/bibliotheek";
   import { inTauri } from "../../bibliotheek/tauri-bestanden";
   import { expand, leesPatroon, type Patroon } from "../../kern/patroon";
   import { tinyPattern } from "../../kern/motief";
@@ -28,6 +24,8 @@
   import Toast from "../raam/Toast.svelte";
   import Dropdown from "../raam/Dropdown.svelte";
   import Dialoog from "../raam/Dialoog.svelte";
+  import StatusKeuze from "./StatusKeuze.svelte";
+  import { STATUSSEN } from "../../bibliotheek/bibliotheek";
   import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
   import type { Menu, MenuRegel, Scherm } from "../raam/menu";
 
@@ -178,19 +176,58 @@
     tag: [...new Set(motieven.flatMap((m) => m.tags))].sort(),
     kenmerk: [...new Set([...KENMERKEN, ...motieven.flatMap((m) => m.kenmerken)])],
     rol: [...new Set([...ROLLEN, ...motieven.map((m) => m.rol).filter(Boolean)])] as string[],
-    status: [...new Set([...MOTIEF_STATUSSEN, ...motieven.map((m) => m.status).filter(Boolean)])] as string[],
+    status: [...STATUSSEN], // B8: alleen concept en genaaid
   });
 
   // ------------------------------------------------------------------ plan UI-vernieuwing, 4.3: menu's, werkbalk, toetsen
   const kiesEerst = $derived(t("stab.ui.b.kiesEerst"));
-  let open_ = $state<"sort" | "filter" | null>(null);
+  let open_ = $state<"sort" | "filter" | "toevoegen" | null>(null);
   let toetsenOpen = $state(false);
   function nieuwPatroon() {
     studio.vraagNieuw = true;
     openMotief();
   }
   const importeerPatronen = () => doe(async () => { for (const b of await kiesBestanden("json")) await bib.importeer(b.tekst); });
-  const importeerMotieven = () => doe(async () => { const r = await mot.importeer(await kiesBestanden("motief")); if (r.geweigerd.length) melding = r.geweigerd.map(([n, w]) => `${n}: ${t(`stab.b.geweigerd.${w}` as Sleutel)}`).join("; "); });
+  /** B2: `draft` = concept, `sewn` = genaaid (EN: draft, sewn). */
+  const statusNaam = (s: string | null) => (s ? (["draft", "sewn", "approved"].includes(s) ? t(`status.${s}` as Sleutel) : s) : "?");
+  // D4: dezelfde naam bestaat al: Vervangen / Beide bewaren / Annuleren
+  let botsing = $state.raw<{ naam: string; antwoord: (k: "replace" | "both" | "cancel") => void } | null>(null);
+  const vraagBotsing = (naam: string) => new Promise<"replace" | "both" | "cancel">((ok) => (botsing = { naam, antwoord: (k) => { botsing = null; ok(k); } }));
+  const importeerMotieven = () =>
+    doe(async () => {
+      const r = await mot.importeer(await kiesBestanden("motief"), vraagBotsing);
+      // D3: een ongeldig motief komt niet in de bibliotheek; de melding noemt de reden
+      const uitleg = (w: string, reden?: string) => `${t(`stab.b.geweigerd.${w}` as Sleutel)}${reden ? `: ${regel(reden)}` : ""}`;
+      if (r.geweigerd.length) melding = r.geweigerd.map(([n, w, reden]) => `${n}: ${uitleg(w, reden)}`).join("; ");
+    });
+
+  // D5: motieven kiezen (klik; Ctrl of Shift voegt toe) en naar de prullenbak
+  let gekozenMotieven = $state<string[]>([]);
+  const gekozenM = $derived(motieven.filter((m) => gekozenMotieven.includes(m.pad)));
+  function kiesMotief(m: Motief, e: MouseEvent | KeyboardEvent) {
+    gekozenMotieven = e.ctrlKey || e.metaKey || e.shiftKey ? (gekozenMotieven.includes(m.pad) ? gekozenMotieven.filter((p) => p !== m.pad) : [...gekozenMotieven, m.pad]) : [m.pad];
+  }
+  function verwijderMotieven() {
+    const lijst = gekozenM;
+    if (!lijst.length) return;
+    if (confirm(vul(t("stab.b.verwijderMotieven"), { n: String(lijst.length) }))) void doe(async () => { await mot.verwijder(lijst); gekozenMotieven = []; });
+  }
+  // D2: Motief toevoegen: een motiefbestand importeren of een motief knippen uit een patroon
+  const toevoegRegels = $derived<MenuRegel[]>([
+    { icoon: "import", naam: t("stab.b.importeerMotieven"), doe: importeerMotieven },
+    { icoon: "schaar", naam: t("stab.b.knip"), grijs: item ? null : kiesEerst, doe: () => item && (knip = item) },
+  ]);
+  let ctx = $state<{ x: number; y: number; m: Motief } | null>(null);
+  const ctxRegels = $derived<MenuRegel[]>(
+    ctx
+      ? [
+          { icoon: "studio", naam: t("stab.b.open"), grijs: ctx.m.data ? null : t("stab.b.onleesbaar"), doe: () => { const m = ctx!.m; if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } } },
+          { icoon: "copy", naam: vul(t("stab.b.dupliceerConcept"), { status: statusNaam("draft") }), grijs: ctx.m.data ? null : t("stab.b.onleesbaar"), doe: () => { const m = ctx!.m; void doe(() => mot.dupliceerAlsConcept(m)); } },
+          "-",
+          { icoon: "delete", naam: t("stab.b.verwijder"), toets: "Del", doe: verwijderMotieven },
+        ]
+      : [],
+  );
   function hernoem() {
     const it = item;
     if (!it) return;
@@ -202,11 +239,14 @@
     if (!it) return;
     if (confirm(vul(t("stab.b.verwijderVraag"), { titel: it.title }))) void doe(async () => { await bib.verwijder(it); gekozen = null; });
   }
+  async function zetStatus(it: Item, status: string) {
+    await doe(() => bib.zetStatus(it, status)); // B5: bewaren en de lijst direct verversen
+  }
   const SORT: Sortering[] = ["modified", "title", "status", "spine", "holes"];
   const sorteerRegels = $derived<MenuRegel[]>(SORT.map((x) => ({ naam: t(`stab.b.sort.${x}` as Sleutel), vink: sort === x, doe: () => (sort = x) })));
   const keuzeRegels = (soort: "tag" | "kenmerk" | "rol" | "status", lijst: string[]): MenuRegel[] => [
     { naam: "–", vink: !filter[soort], doe: () => (filter = { ...filter, [soort]: undefined }) },
-    ...lijst.map((x) => ({ naam: x, vink: filter[soort] === x, doe: () => (filter = { ...filter, [soort]: x }) })),
+    ...lijst.map((x) => ({ naam: soort === "status" ? statusNaam(x) : x, vink: filter[soort] === x, doe: () => (filter = { ...filter, [soort]: x }) })),
   ];
   const filterRegels = $derived<MenuRegel[]>([
     { naam: t("stab.b.tag"), sub: keuzeRegels("tag", opties.tag) },
@@ -221,7 +261,7 @@
       { icoon: "new-document", naam: t("stab.ui.b.nieuwPatroon"), toets: "Ctrl+N", doe: nieuwPatroon },
       "-",
       { icoon: "import", naam: t("stab.b.importeer"), doe: importeerPatronen },
-      { icoon: "import", naam: t("stab.b.importeerMotieven"), doe: importeerMotieven },
+      { icoon: "import", naam: t("stab.b.motiefToevoegen"), sub: toevoegRegels },
       ...(naarStart ? ["-" as const, { icoon: "terug", naam: t("start.terug"), doe: naarStart }] : []),
     ] },
     { naam: t("stab.ui.m.bewerken"), regels: [
@@ -235,6 +275,8 @@
       "-",
       { icoon: "find_in_folder", naam: t("stab.b.toon"), grijs: item && bib.fs.toon ? null : kiesEerst, doe: () => item && bib.fs.toon?.(item.folder) },
       { icoon: "schaar", naam: t("stab.b.knip"), grijs: item ? null : kiesEerst, doe: () => item && (knip = item) },
+      "-",
+      { icoon: "delete", naam: `${t("stab.b.verwijder")} – ${t("stab.b.motieven").toLowerCase()}`, toets: "Del", grijs: gekozenM.length ? null : kiesEerst, doe: verwijderMotieven },
     ] },
     { naam: t("stab.ui.m.beeld"), regels: [
       { icoon: "patterns", naam: t("stab.b.patronen"), vink: deel === "patronen", doe: () => (deel = "patronen") },
@@ -248,7 +290,7 @@
     { naam: t("stab.ui.m.help"), regels: [{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }] },
   ]);
   function toets(e: KeyboardEvent) {
-    if (!actief || knip || formaat || voorbeeld || toetsenOpen) return;
+    if (!actief || knip || formaat || voorbeeld || toetsenOpen || botsing) return;
     const el = e.target as HTMLElement | null;
     if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
     const ctrl = e.ctrlKey || e.metaKey;
@@ -258,7 +300,8 @@
     else if (ctrl && k === "e" && item) naarExport(item);
     else if (e.key === "F1") toetsenOpen = true;
     else if (e.key === "F2" && item) hernoem();
-    else if (e.key === "Delete" && item) verwijder();
+    else if (e.key === "Delete" && deel === "motieven" && gekozenM.length) verwijderMotieven();
+    else if (e.key === "Delete" && deel === "patronen" && item) verwijder();
     else if (e.key === "Enter" && item && deel === "patronen" && !(el instanceof HTMLButtonElement && !el.dataset.ontwerp)) open(item);
     else gedaan = false;
     if (gedaan) e.preventDefault();
@@ -276,7 +319,15 @@
   <!-- 4.3: de werkbalk van de Bibliotheek -->
   <div class="werkbalk" role="toolbar" aria-label={t("stab.ui.werkbalk")}>
     <Knop icoon="new-document" tip={`${t("stab.ui.b.nieuwPatroon")} (Ctrl+N)`} onclick={nieuwPatroon} />
-    <Knop icoon="import" tip={deel === "patronen" ? t("stab.b.importeer") : t("stab.b.importeerMotieven")} onclick={deel === "patronen" ? importeerPatronen : importeerMotieven} />
+    {#if deel === "patronen"}
+      <Knop icoon="import" tip={t("stab.b.importeer")} onclick={importeerPatronen} />
+    {:else}
+      <span class="uitklap">
+        <button type="button" class="tknop" aria-haspopup="true" aria-label={t("stab.b.motiefToevoegen")} aria-expanded={open_ === "toevoegen"} data-motief-toevoegen data-tip={t("stab.b.motiefToevoegen")} onclick={() => (open_ = open_ === "toevoegen" ? null : "toevoegen")}><Icoon naam="import" maat={16} />+<span class="pijl">▾</span></button>
+        {#if open_ === "toevoegen"}<Dropdown regels={toevoegRegels} sluit={() => (open_ = null)} />{/if}
+      </span>
+      <Knop icoon="delete" tip={`${t("stab.b.verwijder")} (Del)`} data-motief-verwijder grijs={gekozenM.length ? null : t("stab.ui.b.kiesEerst")} onclick={verwijderMotieven} />
+    {/if}
     <span class="streep"></span>
     {#if deel === "patronen"}
       <Knop icoon="studio" tip={`${t("stab.b.open")} (Enter)`} grijs={item ? null : kiesEerst} onclick={() => item && open(item)} />
@@ -292,12 +343,12 @@
     {#if deel === "patronen"}
       <label class="zoekveld" data-tip={t("stab.b.zoek")}><Icoon naam="zoeken" maat={16} /><input type="search" bind:value={zoek} aria-label={t("stab.b.zoek")} /></label>
       <span class="uitklap">
-        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "sort"} data-tip={`${t("stab.b.sorteer")}: ${t(`stab.b.sort.${sort}` as Sleutel)}`} onclick={() => (open_ = open_ === "sort" ? null : "sort")}><Icoon naam="sorteren" maat={16} /><span class="pijl">▾</span></button>
+        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "sort"} aria-label={t("stab.b.sorteer")} data-tip={`${t("stab.b.sorteer")}: ${t(`stab.b.sort.${sort}` as Sleutel)}`} onclick={() => (open_ = open_ === "sort" ? null : "sort")}><Icoon naam="sorteren" maat={16} /><span class="pijl">▾</span></button>
         {#if open_ === "sort"}<Dropdown regels={sorteerRegels} sluit={() => (open_ = null)} rechts />{/if}
       </span>
     {:else}
       <span class="uitklap">
-        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "filter"} data-tip={t("stab.ui.b.filterTip")} onclick={() => (open_ = open_ === "filter" ? null : "filter")}><Icoon naam="filter" maat={16} /><span class="pijl">▾</span></button>
+        <button type="button" class="tknop" aria-haspopup="true" aria-expanded={open_ === "filter"} aria-label={t("stab.ui.b.filterTip")} data-tip={t("stab.ui.b.filterTip")} onclick={() => (open_ = open_ === "filter" ? null : "filter")}><Icoon naam="filter" maat={16} /><span class="pijl">▾</span></button>
         {#if open_ === "filter"}<Dropdown regels={filterRegels} sluit={() => (open_ = null)} rechts />{/if}
       </span>
     {/if}
@@ -314,14 +365,14 @@
       <ul class="kaarten" aria-label={t("stab.b.patronen")}>
         {#each items as it (it.name)}
           <li>
-            <button class="kaart" class:gekozen={gekozen === it.name} onclick={() => (gekozen = it.name)} ondblclick={() => open(it)} data-ontwerp={it.name} data-tip={`${t("stab.b.bewerkt")} ${datum(it.modified)}`}>
+            <div class="kaart" role="button" tabindex="0" class:gekozen={gekozen === it.name} onclick={() => (gekozen = it.name)} onkeydown={(e) => { if (e.target === e.currentTarget && (e.key === " " || e.key === "Enter")) { e.preventDefault(); gekozen = it.name; } }} ondblclick={() => open(it)} data-ontwerp={it.name} data-tip={`${t("stab.b.bewerkt")} ${datum(it.modified)}`}>
               <span class="mini">{@html miniatuur(it)}</span>
               <span class="tekst">
                 <b>{it.title}</b>
-                <span class="status" data-tip={`${t("stab.b.status")}: ${it.status}`}><Icoon naam={STATUS_ICOON[it.status] ?? "notities"} maat={16} /></span>
+                <StatusKeuze status={it.status} titel={it.title} kies={(s) => zetStatus(it, s)} />
                 <span class="regel">{vul(t("stab.ui.b.regel"), { rug: String(it.spine), gaten: String(it.holes) })}</span>
               </span>
-            </button>
+            </div>
           </li>
         {/each}
       </ul>
@@ -329,21 +380,21 @@
       <ul class="kaarten" aria-label={t("stab.b.motieven")}>
         {#each motieven.filter((m) => Motieven.past(m, filter)) as m (m.pad)}
           <li>
-            <div class="kaart motief" data-motief={m.stam} data-tip={m.problemen.length ? regel(m.problemen[0]!) : undefined}>
+            <div class="kaart motief" role="button" tabindex="0" class:gekozen={gekozenMotieven.includes(m.pad)} data-motief={m.stam} data-tip={m.problemen.length ? regel(m.problemen[0]!) : undefined}
+              onclick={(e) => kiesMotief(m, e)}
+              onkeydown={(e) => { if (e.target === e.currentTarget && (e.key === " " || e.key === "Enter")) { e.preventDefault(); kiesMotief(m, e); } }}
+              oncontextmenu={(e) => { e.preventDefault(); if (!gekozenMotieven.includes(m.pad)) gekozenMotieven = [m.pad]; ctx = { x: e.clientX, y: e.clientY, m }; }}>
               <span class="mini">{@html motiefVoorbeeld(m)}</span>
               <span class="tekst">
                 <b>{m.titel}</b>
                 {#if m.geldig === true}<span data-tip={t("stab.b.geldig")}><Icoon naam="goed" maat={16} /></span>
                 {:else}<span data-tip={m.geldig === null ? t("stab.b.onleesbaar") : t("stab.b.ongeldig")}><Icoon naam="fout" maat={14} accent /></span>{/if}
-                <span class="sterren" role="radiogroup" aria-label={t("stab.m.beoordeling")}>
-                  {#each [1, 2, 3, 4, 5] as n (n)}<button role="radio" aria-checked={m.beoordeling === n} aria-label={vul(t("stab.b.beoordeel"), { n: String(n) })} onclick={() => doe(() => mot.beoordeel(m, n))}><Icoon naam={(m.beoordeling ?? 0) >= n ? "ster-vol" : "ster"} maat={12} /></button>{/each}
-                </span>
-                <span class="regel">{m.status ?? "?"}</span>
+                <span class="regel">{statusNaam(m.status)}</span>
               </span>
-              <span class="zweef">
+              <span class="zweef" role="presentation" onclick={(e) => e.stopPropagation()}>
                 <Knop icoon="studio" tip={t("stab.b.open")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => { if (m.data) { studio.openMotief(m.pad, m.data); openMotief(); } }} />
                 <Knop icoon="row_of_copies" tip={t("stab.b.voorbeeld3")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => (voorbeeld = m)} />
-                <Knop icoon="copy" tip={t("stab.b.dupliceerConcept")} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => doe(() => mot.dupliceerAlsConcept(m))} />
+                <Knop icoon="copy" tip={vul(t("stab.b.dupliceerConcept"), { status: statusNaam("draft") })} maat={26} grijs={m.data ? null : t("stab.b.onleesbaar")} onclick={() => doe(() => mot.dupliceerAlsConcept(m))} />
                 <!-- MI1: in het open ontwerp; grijs met de reden als er geen bewerkbaar ontwerp open is -->
                 <Knop icoon="insert_motif" tip={t("stab.studio.motiefInvoegen.inOntwerp")} maat={26} data-motief-invoegen={m.stam}
                   grijs={!m.data ? t("stab.b.onleesbaar") : m.geldig !== true ? t("stab.b.ongeldig") : studio.motiefInvoegenReden ? t(`stab.melding.motiefInvoegenReden.${studio.motiefInvoegenReden}` as Sleutel) : null}
@@ -375,9 +426,16 @@
 {#if knip}
   <KnipVenster {bib} {mot} item={knip} sluit={async () => { knip = null; await ververs(); }} />
 {/if}
+{#if botsing}
+  <Dialoog titel={t("stab.b.motiefToevoegen")} primair={t("stab.b.botsing.vervang")} doe={() => botsing?.antwoord("replace")} sluit={() => botsing?.antwoord("cancel")} breedte={420}>
+    {#snippet links()}<button type="button" class="beide" onclick={() => botsing?.antwoord("both")}>{t("stab.b.botsing.beide")}</button>{/snippet}
+    <p>{vul(t("stab.b.botsing.vraag"), { naam: botsing.naam })}</p>
+  </Dialoog>
+{/if}
+{#if ctx}<span class="ctxanker"><Dropdown regels={ctxRegels} punt={{ x: ctx.x, y: ctx.y }} sluit={() => (ctx = null)} /></span>{/if}
 {#if toetsenOpen}<SneltoetsenVenster sluit={() => (toetsenOpen = false)} />{/if}
 
-<svelte:window onkeydown={toets} onpointerdown={(e) => { if (open_ && !(e.target as HTMLElement).closest?.(".uitklap")) open_ = null; }} />
+<svelte:window onkeydown={toets} onpointerdown={(e) => { const el = e.target as HTMLElement; if (open_ && !el.closest?.(".uitklap")) open_ = null; if (ctx && !el.closest?.(".dropdown")) ctx = null; }} />
 
 <style>
   .bib {
@@ -538,17 +596,6 @@
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
-  .sterren {
-    display: flex;
-    gap: 1px;
-  }
-  .sterren button {
-    border: none;
-    background: none;
-    padding: 0;
-    color: var(--inkt);
-    line-height: 0;
-  }
   /* 4.3: de knoppen van een motief verschijnen bij hover */
   .zweef {
     position: absolute;
@@ -602,6 +649,19 @@
   }
   .zacht {
     color: var(--inkt-70);
+  }
+  .beide {
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+  }
+  .ctxanker {
+    position: fixed;
+    left: 0;
+    top: 0;
   }
   .groot :global(svg) {
     max-width: 100%;

@@ -52,30 +52,89 @@ describe("J1: patronen", () => {
 
 describe("J2: motieven", () => {
   const bestand = (n: string) => JSON.stringify((JSON.parse(readFileSync(`tests/stab/referentie/motieven/${n}`, "utf8")) as { bestand: unknown }).bestand);
-  it("importeren (weigert een bestaande naam), filters, sterren, dupliceren als concept", async () => {
+  it("importeren (D3, D4), filters, dupliceren als concept", async () => {
     const fs = new GeheugenBestanden();
     const m = new Motieven(fs, MOT);
     const r = await m.importeer([
-      { naam: "lotus-flower_motif.json", tekst: bestand("lotus-flower_motif.json") },
-      { naam: "tornado-funnel_motif.json", tekst: bestand("tornado-funnel_motif.json") },
+      { naam: "lotus-blossom_motif.json", tekst: bestand("lotus-blossom_motif.json") },
+      { naam: "stars_motif.json", tekst: bestand("stars_motif.json") },
       { naam: "verkeerd.json", tekst: "{}" },
     ]);
     expect(r.gedaan.length).toBe(2);
     expect(r.geweigerd).toEqual([["verkeerd.json", "name"]]);
-    expect((await m.importeer([{ naam: "lotus-flower_motif.json", tekst: "{}" }])).geweigerd[0]![1]).toBe("exists");
+    // D4: zonder keuze wordt een bestaande naam geweigerd (annuleren), nooit stil overschreven
+    expect((await m.importeer([{ naam: "lotus-blossom_motif.json", tekst: bestand("lotus-blossom_motif.json") }])).geweigerd[0]![1]).toBe("exists");
+    // D3: een ongeldig of onleesbaar motief komt niet in de bibliotheek, met de reden
+    const ongeldig = await m.importeer([{ naam: "leeg_motif.json", tekst: "{}" }, { naam: "kapot_motif.json", tekst: "{" }]);
+    expect(ongeldig.gedaan).toEqual([]);
+    expect(ongeldig.geweigerd.map((g) => g[1])).toEqual(["invalid", "unreadable"]);
+    expect(await fs.bestaat(`${MOT}/leeg_motif.json`)).toBe(false);
     const alle = await m.alle();
-    expect(alle.map((x) => x.stam)).toEqual(["lotus-flower", "tornado-funnel"]);
+    expect(alle.map((x) => x.stam)).toEqual(["lotus-blossom", "stars"]);
     const verwacht = (n: string) => (JSON.parse(readFileSync(`tests/stab/referentie/motieven/${n}_motif.json`, "utf8")) as { problems: unknown[] }).problems.length === 0;
     expect(alle.map((x) => x.geldig)).toEqual(alle.map((x) => verwacht(x.stam)));
-    expect(alle.filter((x) => Motieven.past(x, { kenmerk: "twist" })).map((x) => x.stam)).toEqual(["tornado-funnel"]);
-    await m.beoordeel(alle[0]!, 4);
-    expect(JSON.parse(await fs.lees(alle[0]!.pad)).rating).toBe(4);
-    await expect(m.beoordeel(alle[0]!, 7)).rejects.toThrow();
+    const kenmerk = alle[1]!.kenmerken[0]!;
+    expect(alle.filter((x) => Motieven.past(x, { kenmerk })).map((x) => x.stam)).toContain("stars");
     const kopie = await m.dupliceerAlsConcept(alle[0]!);
-    expect(kopie).toBe(`${MOT}/lotus-flower-copy_motif.json`);
+    expect(kopie).toBe(`${MOT}/lotus-blossom-copy_motif.json`);
     const k = JSON.parse(await fs.lees(kopie));
-    expect([k.status, k.name]).toEqual(["draft", "lotus-flower-copy"]);
-    expect(await m.dupliceerAlsConcept(alle[0]!)).toBe(`${MOT}/lotus-flower-copy-2_motif.json`);
+    expect([k.status, k.name]).toEqual(["draft", "lotus-blossom-copy"]);
+    expect(await m.dupliceerAlsConcept(alle[0]!)).toBe(`${MOT}/lotus-blossom-copy-2_motif.json`);
+  });
+});
+
+describe("plan 0.7.4: status, motieven toevoegen en verwijderen", () => {
+  it("B1, B5, B7: twee statussen; delivered wordt sewn; de status wijzigen bewaart het bestand", async () => {
+    const b = nieuw();
+    const a = await b.nieuw(Ontwerp.nieuw("Statustest"));
+    expect(a.status).toBe("draft");
+    await b.zetStatus(a, "sewn");
+    expect((await b.item(a.name))!.status).toBe("sewn");
+    await expect(b.zetStatus(a, "delivered")).rejects.toThrow();
+    // een oud bestand met delivered wordt als genaaid gelezen en bij de volgende bewaring sewn
+    const data = JSON.parse(await b.fs.lees(a.path));
+    data.status = "delivered";
+    await b.fs.schrijf(a.path, JSON.stringify(data));
+    const oud = (await b.item(a.name))!;
+    expect(oud.status).toBe("sewn");
+    await b.bewaar(await b.open(oud), a.name);
+    expect(JSON.parse(await b.fs.lees(a.path)).status).toBe("sewn");
+  });
+  const motiefTekst = (n: string) => JSON.stringify((JSON.parse(readFileSync(`tests/stab/referentie/motieven/${n}`, "utf8")) as { bestand: unknown }).bestand);
+  it("D1: een oud veld rating wordt genegeerd", async () => {
+    const fs = new GeheugenBestanden();
+    const data = { ...JSON.parse(motiefTekst("stars_motif.json")), rating: 5 };
+    await fs.schrijf(`${MOT}/stars_motif.json`, JSON.stringify(data));
+    const [m] = await new Motieven(fs, MOT).alle();
+    expect("beoordeling" in m!).toBe(false);
+  });
+  it("D4: bij dezelfde naam vervangen of beide bewaren", async () => {
+    const fs = new GeheugenBestanden();
+    const m = new Motieven(fs, MOT);
+    const tekst = motiefTekst("stars_motif.json");
+    await m.importeer([{ naam: "stars_motif.json", tekst }]);
+    const beide = await m.importeer([{ naam: "stars_motif.json", tekst }], () => "both");
+    expect(beide.gedaan).toEqual([`${MOT}/stars-2_motif.json`]);
+    expect(JSON.parse(await fs.lees(beide.gedaan[0]!)).name).toBe("stars-2");
+    const nieuweTitel = JSON.stringify({ ...JSON.parse(tekst), title: "Vervangen" });
+    await m.importeer([{ naam: "stars_motif.json", tekst: nieuweTitel }], () => "replace");
+    expect(JSON.parse(await fs.lees(`${MOT}/stars_motif.json`)).title).toBe("Vervangen");
+    expect((await m.alle()).length).toBe(2);
+  });
+  it("D5, D6, D9: een motief verwijderen (prullenbak); een patroon met dat motief verandert niet", async () => {
+    const fs = new GeheugenBestanden();
+    const m = new Motieven(fs, MOT);
+    const r = await m.importeer([
+      { naam: "stars_motif.json", tekst: motiefTekst("stars_motif.json") },
+      { naam: "ongeldig_motif.json", tekst: "{}" },
+    ]);
+    expect([r.gedaan.length, r.geweigerd.length]).toEqual([1, 1]); // één nieuw motief, één melding
+    const b = new Bibliotheek(fs, ROOT);
+    const a = await b.nieuw(Ontwerp.nieuw("Met motief"));
+    const voor = await fs.lees(a.path);
+    await m.verwijder(await m.alle());
+    expect((await m.alle()).length).toBe(0);
+    expect(await fs.lees(a.path)).toBe(voor);
   });
 });
 

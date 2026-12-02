@@ -21,6 +21,7 @@
   import Knop from "../raam/Knop.svelte";
   import Icoon from "../raam/Icoon.svelte";
   import Toast from "../raam/Toast.svelte";
+  import MapOpenen from "./MapOpenen.svelte";
   import Dropdown from "../raam/Dropdown.svelte";
   import Dialoog from "../raam/Dialoog.svelte";
   import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
@@ -277,6 +278,7 @@
   export async function exporteerNu() {
     if (!patroon || bezig) return;
     stop = false;
+    uitkomst = null; // C4: een nieuwe export sluit de melding
     downloads.forEach((d) => URL.revokeObjectURL(d.url));
     downloads = [];
     const opgeslagen: { naam: string; data: Uint8Array | string }[] = [];
@@ -315,6 +317,7 @@
   export async function bundelNu() {
     if (!patroon || bezig) return;
     stop = false;
+    uitkomst = null;
     downloads.forEach((d) => URL.revokeObjectURL(d.url));
     downloads = [];
     const opgeslagen: { naam: string; data: Uint8Array | string }[] = [];
@@ -412,10 +415,19 @@
   let toetsenOpen = $state(false);
   let pagina = $state(0);
   let meldingWeg = $state(false);
+  let mapMeldingWeg = $state(false);
   $effect(() => {
     void uitkomst;
     meldingWeg = false;
+    mapMeldingWeg = false;
   });
+  // C1, C5: na elke geslaagde export (ook de bundel, map en zip, en Ctrl+E); niet bij een fout of annuleren
+  const mapMelding = $derived(!!uitkomst && !uitkomst.fout && !uitkomst.geannuleerd && uitkomst.bestanden.length > 0 && !!bib.fs.toon && !mapMeldingWeg);
+  /** C3: het eerste nieuwe bestand (bij een zip: de zip) kiezen in Verkenner. */
+  function openMapNu() {
+    if (!uitkomst?.bestanden.length) return;
+    void bib.fs.toon?.(`${map}/${uitkomst.bestanden[0]}`);
+  }
   $effect(() => {
     void voorbeeldSoort;
     void rev;
@@ -511,6 +523,7 @@
       <button type="button" class="primair" disabled={!taken.length || !!bezig} data-tip={`${t("stab.e.exporteer")} (Ctrl+E)`} onclick={exporteerNu}><Icoon naam="export" />{t("stab.e.exporteer")}</button>
       <button type="button" class="primair pijl" aria-label={t("stab.ui.e.meer")} aria-haspopup="true" aria-expanded={open_ === "split"} data-tip={t("stab.ui.e.meer")} disabled={!patroon || !!bezig} onclick={() => (open_ = open_ === "split" ? null : "split")}>▾</button>
       {#if open_ === "split"}<Dropdown regels={splitRegels} sluit={() => (open_ = null)} rechts />{/if}
+      {#if mapMelding && open_ !== "split"}<MapOpenen open={openMapNu} sluit={() => (mapMeldingWeg = true)} />{/if}
     </span>
     {#if bezig}<span class="voortgang" style={`width:${(bezig.gedaan / Math.max(1, bezig.totaal)) * 100}%`}></span>{/if}
   </div>

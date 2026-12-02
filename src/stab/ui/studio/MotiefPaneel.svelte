@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Plan 0.7, S4 (H4, H5): het motiefpaneel: entry, exit, tie, het generatorblok, status, beoordeling (B10), hernummeren.
+  // Plan 0.7, S4 (H4, H5): het motiefpaneel: entry, exit, tie, het generatorblok, status, hernummeren (de sterren zijn vervallen: plan 0.7.4, D1).
   import { t } from "../../../i18n/taal.svelte";
+  import type { Sleutel } from "../../../i18n";
   import { MotiefOntwerp } from "../../kern/motiefontwerp";
   import type { Studio } from "./toestand.svelte";
 
@@ -69,14 +70,8 @@
         <input id="m-comp" type="number" min="1" max="5" value={(gen.complexity as number) ?? ""} onchange={(e) => kop(["generator", "complexity"], getalOfNiets(e.currentTarget.value))} />
         <label for="m-status">{t("stab.m.status")}</label>
         <select id="m-status" value={(kopje.status as string) ?? "draft"} onchange={(e) => kop(["status"], e.currentTarget.value)}>
-          {#each ["draft", "approved", "sewn"] as r (r)}<option value={r}>{r}</option>{/each}
+          {#each ["draft", "approved", "sewn"] as r (r)}<option value={r}>{t(`status.${r}` as Sleutel)}</option>{/each}
         </select>
-        <span>{t("stab.m.beoordeling")}</span>
-        <span class="sterren" role="radiogroup" aria-label={t("stab.m.beoordeling")}>
-          {#each [1, 2, 3, 4, 5] as n (n)}
-            <button role="radio" aria-checked={kopje.rating === n} aria-label={`${n}`} onclick={() => kop(["rating"], n)}>{((kopje.rating as number) ?? 0) >= n ? "★" : "☆"}</button>
-          {/each}
-        </span>
       </div>
       <button onclick={hernummer} title={t("stab.m.hernummerUitleg")}>{t("stab.m.hernummer")}</button>
     </div>
@@ -97,12 +92,5 @@
   }
   .paar input {
     width: 4rem;
-  }
-  .sterren button {
-    border: none;
-    background: none;
-    padding: 0 0.1rem;
-    font-size: 1.1rem;
-    color: var(--inkt);
   }
 </style>

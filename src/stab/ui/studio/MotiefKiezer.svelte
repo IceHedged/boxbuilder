@@ -1,6 +1,6 @@
 <script lang="ts">
   // Plan 0.7.2, deel H (MI1, MI2): het venster "Motief invoegen": de motiefbibliotheek, alleen geldige motieven,
-  // met miniatuur, naam, sterren en tags; zoeken op naam en tag. Een keuze start het spook op het canvas (MI3).
+  // met miniatuur, naam en tags; zoeken op naam en tag. Een keuze start het spook op het canvas (MI3).
   import { t } from "../../../i18n/taal.svelte";
   import { Motieven, type Motief } from "../../bibliotheek/bibliotheek";
   import { expand } from "../../kern/patroon";
@@ -61,7 +61,6 @@
               <button class="kaart" data-motief-kies={m.stam} onclick={() => kies(m)}>
                 <span class="mini">{@html mini(m)}</span>
                 <strong>{m.titel}</strong>
-                <span class="sterren" aria-label={`${m.beoordeling ?? 0} / 5`}>{"★".repeat(m.beoordeling ?? 0)}{"☆".repeat(5 - (m.beoordeling ?? 0))}</span>
                 {#if m.tags.length}<span class="tags">{m.tags.join(", ")}</span>{/if}
               </button>
             </li>
@@ -124,9 +123,6 @@
   .mini :global(svg) {
     width: 100%;
     height: 100%;
-  }
-  .sterren {
-    color: var(--inkt);
   }
   .tags,
   .stil {

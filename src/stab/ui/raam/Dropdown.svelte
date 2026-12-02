@@ -3,12 +3,26 @@
   import Icoon from "./Icoon.svelte";
   import Self from "./Dropdown.svelte";
   import type { MenuRegel } from "./menu";
+  import { plaats } from "./plaats";
 
-  let { regels, sluit, rechts = false, sub = false }: { regels: MenuRegel[]; sluit: () => void; rechts?: boolean; sub?: boolean } = $props();
+  let { regels, sluit, rechts = false, sub = false, punt }: { regels: MenuRegel[]; sluit: () => void; rechts?: boolean; sub?: boolean; punt?: { x: number; y: number } } = $props();
   let open = $state<number | null>(null);
+  // A2/A3: de lijst is een popup onder de knop (zie plaats.ts); een submenu blijft bij zijn regel
+  const laat = (el: HTMLElement) => (sub ? undefined : plaats(el, { rechts, punt }));
 </script>
 
-<div class="dropdown" class:rechts class:sub role="menu">
+<!-- A4: Esc sluit de lijst (en gaat niet verder naar het scherm) -->
+<svelte:window
+  onkeydowncapture={(e) => {
+    if (!sub && e.key === "Escape") {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      sluit();
+    }
+  }}
+/>
+
+<div class="dropdown" class:rechts class:sub role="menu" use:laat>
   {#each regels as r, i (i)}
     {#if r === "-"}
       <hr />
@@ -47,10 +61,12 @@
 
 <style>
   .dropdown {
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: 0;
     left: 0;
-    z-index: 60;
+    z-index: 1000;
+    max-height: calc(100vh - 8px);
+    overflow: visible;
     min-width: 250px;
     background: var(--papier);
     border: 1px solid var(--rand);
@@ -65,6 +81,7 @@
     right: 0;
   }
   .dropdown.sub {
+    position: absolute;
     top: -5px;
     left: 100%;
   }

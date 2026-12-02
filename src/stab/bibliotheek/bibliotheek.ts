@@ -29,7 +29,10 @@ export interface Bestanden {
   toon?(pad: string): Promise<void>;
 }
 
-export const STATUSSEN = ["draft", "delivered", "sewn"];
+/** Plan 0.7.4, B1: twee statussen. */
+export const STATUSSEN = ["draft", "sewn"];
+/** B7: `delivered` (oud) wordt gelezen als `sewn`; andere onbekende waarden als `draft`. */
+export const normStatus = (s: unknown): string => (s === "sewn" || s === "delivered" ? "sewn" : "draft");
 export const sep = "/";
 const pad = (...d: string[]) => d.join(sep);
 
@@ -84,7 +87,7 @@ export class Bibliotheek {
       title: (pt.title as string) ?? naam,
       spine: Number(spine),
       holes,
-      status: (pt.status as string) ?? "draft",
+      status: normStatus(pt.status),
       designer: (pt.designer as string) ?? "",
       modified: await this.fs.gewijzigd(p),
       folder: this.map(naam),
@@ -126,6 +129,7 @@ export class Bibliotheek {
     await this.fs.maakMap(pad(this.map(naam), "exports"));
     const p = d.bewaarPatroon();
     p.name = naam;
+    p.status = normStatus(p.status); // B7: bij de volgende bewaring `sewn` in plaats van `delivered`
     d.pattern.name = naam;
     await this.fs.schrijf(this.bestand(naam), bewaarTekst(p));
     return (await this.item(naam))!;
@@ -180,6 +184,14 @@ export class Bibliotheek {
 
   async verwijder(it: Item) {
     await this.fs.weg(it.folder);
+  }
+
+  /** B5: de status van een patroon wijzigen en het bestand bewaren (de rest van het bestand blijft zoals het was). */
+  async zetStatus(it: Item, status: string): Promise<void> {
+    if (!STATUSSEN.includes(status)) throw new Error(`unknown status: ${status}`);
+    const data = JSON.parse(await this.fs.lees(it.path)) as Record<string, unknown>;
+    data.status = status;
+    await this.fs.schrijf(it.path, bewaarTekst(data));
   }
 
   /** J1: een patroonbestand importeren (JSON-tekst). */
@@ -295,6 +307,8 @@ export const MOTIEF_ACHTER = "_motif.json";
 export const KENMERKEN = ["angled", "twist", "weave", "rails", "shared", "edge", "bridge"];
 export const ROLLEN = ["main", "between", "end", "figure"];
 export const MOTIEF_STATUSSEN = ["draft", "approved", "sewn"];
+/** D7: `delivered` (oud) is ook bij motieven `sewn`. */
+const normMotiefStatus = (s: unknown): string => (s === "delivered" ? "sewn" : String(s));
 
 export interface Motief {
   pad: string;
@@ -307,7 +321,6 @@ export interface Motief {
   kenmerken: string[];
   rol: string | null;
   status: string | null;
-  beoordeling: number | null;
   titel: string;
 }
 
@@ -334,12 +347,11 @@ export class Motieven {
         tags: (gen.tags as string[]) ?? [],
         kenmerken: (gen.features as string[]) ?? c.info.features ?? [],
         rol: (gen.role as string) ?? null,
-        status: (data.status as string) ?? null,
-        beoordeling: (data.rating as number) ?? null,
+        status: data.status === undefined ? null : normMotiefStatus(data.status), // D1: een oud veld `rating` wordt genegeerd
         titel: (data.title as string) ?? stam,
       };
     } catch (e) {
-      return { pad, stam, data: null, fout: String((e as Error).message), geldig: null, problemen: [], tags: [], kenmerken: [], rol: null, status: null, beoordeling: null, titel: stam };
+      return { pad, stam, data: null, fout: String((e as Error).message), geldig: null, problemen: [], tags: [], kenmerken: [], rol: null, status: null, titel: stam };
     }
   }
 
@@ -359,13 +371,6 @@ export class Motieven {
     );
   }
 
-  /** B10: alleen `rating` (1–5) wordt geschreven. */
-  async beoordeel(m: Motief, n: number) {
-    if (!Number.isInteger(n) || n < 1 || n > 5) throw new Error("rating must be a whole number from 1 to 5");
-    if (!m.data) throw new Error(m.fout ?? "unreadable");
-    await this.fs.schrijf(m.pad, bewaarTekst({ ...m.data, rating: n }));
-  }
-
   /** J2: kopie `<naam>-copy[-n]_motif.json` als concept; de rest ongewijzigd. */
   async dupliceerAlsConcept(m: Motief): Promise<string> {
     if (!m.data) throw new Error(m.fout ?? "unreadable");
@@ -379,20 +384,64 @@ export class Motieven {
     return pad;
   }
 
-  /** J2: motiefbestanden ongewijzigd in de map; een bestaande naam wordt geweigerd, nooit overschreven. */
-  async importeer(bestanden: { naam: string; tekst: string }[]): Promise<{ gedaan: string[]; geweigerd: [string, string][] }> {
+  /**
+   * J2 + plan 0.7.4, D2–D4: motiefbestanden importeren. Elk bestand gaat door de controle (D3): een onleesbaar of
+   * ongeldig motief komt niet in de bibliotheek ("invalid", met de eerste reden). Een bestaande naam wordt nooit
+   * stil overschreven (D4): `bijBotsing` kiest "replace", "both" (`<naam>-2`, titel "<titel> 2") of "cancel".
+   */
+  async importeer(
+    bestanden: { naam: string; tekst: string }[],
+    bijBotsing: (naam: string) => Promise<"replace" | "both" | "cancel"> | "replace" | "both" | "cancel" = () => "cancel",
+  ): Promise<{ gedaan: string[]; geweigerd: [string, string, string?][] }> {
     const gedaan: string[] = [];
-    const geweigerd: [string, string][] = [];
+    const geweigerd: [string, string, string?][] = [];
     for (const b of bestanden) {
-      const doel = `${this.map}${sep}${b.naam}`;
-      if (!b.naam.endsWith(MOTIEF_ACHTER)) geweigerd.push([b.naam, "name"]);
-      else if (await this.fs.bestaat(doel)) geweigerd.push([b.naam, "exists"]);
-      else {
-        await this.fs.schrijf(doel, b.tekst);
-        gedaan.push(doel);
+      if (!b.naam.endsWith(MOTIEF_ACHTER)) {
+        geweigerd.push([b.naam, "name"]);
+        continue;
       }
+      let data: Record<string, unknown>;
+      try {
+        data = JSON.parse(b.tekst) as Record<string, unknown>;
+      } catch (e) {
+        geweigerd.push([b.naam, "unreadable", String((e as Error).message)]);
+        continue;
+      }
+      let problemen: string[];
+      try {
+        problemen = validate(data).problems;
+      } catch (e) {
+        problemen = [String((e as Error).message)];
+      }
+      if (problemen.length) {
+        geweigerd.push([b.naam, "invalid", problemen[0]]);
+        continue;
+      }
+      let doel = `${this.map}${sep}${b.naam}`;
+      let tekst = b.tekst;
+      if (await this.fs.bestaat(doel)) {
+        const keuze = await bijBotsing(b.naam);
+        if (keuze === "cancel") {
+          geweigerd.push([b.naam, "exists"]);
+          continue;
+        }
+        if (keuze === "both") {
+          const stam = b.naam.slice(0, -MOTIEF_ACHTER.length);
+          let n = 2;
+          while (await this.fs.bestaat(`${this.map}${sep}${stam}-${n}${MOTIEF_ACHTER}`)) n++;
+          doel = `${this.map}${sep}${stam}-${n}${MOTIEF_ACHTER}`;
+          tekst = bewaarTekst({ ...data, name: `${stam}-${n}`, title: `${(data.title as string) || stam} ${n}` });
+        }
+      }
+      await this.fs.schrijf(doel, tekst);
+      gedaan.push(doel);
     }
     return { gedaan, geweigerd };
+  }
+
+  /** D5: naar de prullenbak (in de app; Windows), niet definitief weg. Patronen met dit motief als module veranderen niet (D6). */
+  async verwijder(motieven: Motief[]): Promise<void> {
+    for (const m of motieven) await this.fs.weg(m.pad);
   }
 
   /** J3: een geknipt motief bewaren als concept; weigert een bestaande naam. */

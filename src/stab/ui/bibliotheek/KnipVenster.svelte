@@ -3,6 +3,7 @@
   // "Knippen" toont het resultaat en de meldingen, "Bewaren als concept" schrijft het motiefbestand.
   import { onMount } from "svelte";
   import { t } from "../../../i18n/taal.svelte";
+  import { vul } from "../../../i18n";
   import { choices, cutModule, cutMotifEntry, defaultPitch, defaultX0, type Knipuitkomst } from "../../kern/knippen";
   import { expand, isInstance, leesPatroon, type Instance, type Patroon } from "../../kern/patroon";
   import { tinyPattern } from "../../kern/motief";
@@ -89,7 +90,7 @@
       <label for="k-titel">{t("stab.k.titel2")}</label><input id="k-titel" bind:value={titel} />
       <label for="k-tags">{t("stab.k.tags")}</label><input id="k-tags" bind:value={tags} placeholder="geometric, twist …" />
     </div>
-    <p class="hint">{t("stab.k.uitleg")}</p>
+    <p class="hint">{vul(t("stab.k.uitleg"), { status: t("status.draft") })}</p>
     {#if fout}<p class="fout">{fout}</p>{/if}
     {#if uit}
       <div class="resultaat">
@@ -107,7 +108,7 @@
     {#if bewaard}<p class="goed">{t("stab.k.bewaard")} {bewaard}</p>{/if}
     <div class="knoppen">
       <button onclick={knipNu}>{t("stab.k.knip")}</button>
-      <button class="primair" disabled={!uit || !!bewaard} onclick={bewaar}>{t("stab.k.bewaar")}</button>
+      <button class="primair" disabled={!uit || !!bewaard} onclick={bewaar}>{vul(t("stab.k.bewaar"), { status: t("status.draft") })}</button>
       <button onclick={sluit}>{t("knop.sluiten")}</button>
     </div>
   </div>

@@ -46,7 +46,7 @@ describe("H3–H5", () => {
     d.zetKop(["rating"], 4);
     const uit = d.naarMotief() as Record<string, unknown>;
     expect((uit.generator as { tags: string[] }).tags).toEqual(["twist"]);
-    expect(uit.rating).toBe(4);
+    expect("rating" in uit).toBe(false); // plan 0.7.4, D1: een oud veld wordt niet meer geschreven
     d.hernummer();
     expect(validate(d.naarMotief()).problems).toEqual(validate(motief("tornado-funnel_motif.json")).problems);
   });

@@ -9,7 +9,8 @@ async function begin(page: Page) {
   await page.goto("/");
   const kiezer = page.waitForEvent("filechooser");
   await page.getByRole("tab", { name: "Motieven" }).click();
-  await page.getByRole("button", { name: "Motieven importeren" }).click();
+  await page.getByRole("button", { name: "Motief toevoegen" }).click(); // plan 0.7.4, D2
+  await page.getByRole("menuitem", { name: "Motieven importeren" }).click();
   const mf = (JSON.parse(readFileSync("tests/stab/referentie/motieven/lotus-blossom_motif.json", "utf8")) as { bestand: unknown }).bestand;
   await (await kiezer).setFiles({ name: "lotus-blossom_motif.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mf)) });
   await expect(page.locator("[data-motief='lotus-blossom']")).toBeVisible();
