@@ -238,7 +238,8 @@ export function controleerGeval(g: Geval, kaders: Map<string, { b: number; h: nu
       if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) voeg("A10", b.id, `${b.soort} zonder pijl en zonder richtlijnen (${b.zin.sleutel})`);
 
       // A4: een strook die gelegd wordt op een vlak dat al bekleed is
-      if (voor) {
+      // (alleen in een beeld waarin de strook gelegd wordt: bij dichtklappen beweegt een strook mee met zijn plaat)
+      if (voor && /strook/i.test(b.zin.sleutel)) {
         for (const sch of r.linnenScharnieren ?? []) {
           const [ha, hb] = sch.stroken.map((x) => b.delen.find((d) => d.blok.id === x.id && d.rol === "actie")?.blok);
           if (!ha || !hb) continue;

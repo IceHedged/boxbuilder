@@ -1,0 +1,50 @@
+geval,stap,beeld,soort,ernst,wat_is_fout,wat_is_juist,zeker
+d7-std,1,1a,opmaak,2,"Elk deel staat één keer op het blad. Het aantal ontbreekt (B, C, BP, KA, KB en KU zijn 2 stuks, KC 4 stuks). KU heeft geen ronde uitsparing.","Bij elk deel het aantal (× 2, × 4). KU met de uitsparing.",ja
+d7-std,2,2e,scharnier,3,"MK wordt plat op de wanden B1 en B2 gelijmd (groene lijm op de rand van B). MK moet later omhoog draaien. In stap 6 staat MK open zonder een beeld dat hem losmaakt.","MK los op de opening leggen en alleen met de strook linnen aan B1 vastmaken. Geen lijm op de wanden.",ja
+d7-std,2,2d;2e,opmaak,1,"De pijl staat over het label BP (2d) en MK (2e). Het label is half te lezen.","Label naast de pijl.",ja
+d7-std,3,3d,kleur,2,"De lange voorwand B is lichtgrijs. In 3c is het papier (blauw) daar al tegen geplakt. Het papier lijkt weg.","De geplakte wand blijft blauw, of een duidelijke geest met streeplijn.",ja
+d7-std,3,3f,constructie,3,"De omslag wordt over de rand op BP en MK geplakt (blauwe rand op de bovenplaten). De bak is dicht, dus naar binnen vouwen kan niet. De omslag lijmt MK vast aan de wanden.","Omslag om de rand van een open bak naar binnen, vóór BP en MK erop komen. Of geen omslag bij MK.",ja
+d7-std,4,4a;4b;4c,kijkhoek,2,"De bak staat op zijn kop (A boven). Er is geen beeld Draai om. De kubus toont B boven zoals in stap 3.","Eerst een beeld Draai de bak om. Kubus met de onderkant boven.",ja
+d7-std,4,4c,vouwreeks,3,"De zin zegt naar binnen. De pijlen vouwen de omslag omhoog tegen de buitenkant van C en B, over het papier P1. Eén flap gaat de dichte bak in (MK ligt er al op).","Tonen waar elke omslag van P2 eindigt. Een flap kan niet in een dichte bak.",ja
+d7-std,5,5a;5b;5c,kijkhoek,2,"De bak staat op zijn kop (A boven). Geen beeld Draai om. De kubus toont B boven.","Beeld Draai om. Kubus die de stand toont.",nee
+d7-std,5,5c,constructie,3,"De omslag van vel P4 (MK) wordt vóór tegen de buitenkant van wand B geplakt en achter tegen de binnenkant van wand B. Zo zit MK aan beide wanden vast. Binnen kun je niet bij: de bak is dicht (A is een geest).","Omslag om de rand van de losse MK naar de binnenkant van MK. Niet op de wanden.",ja
+d7-std,6,6a;6b,scharnier,2,"De strook P27 is getekend als twee losse stroken met een blauwe spleet ertussen. Het linnen heeft geen weefselpatroon (alleen lijm-arcering in 6a, egaal bruin in 6b).","Eén doorlopende strook over de vouw, met weefselpatroon.",ja
+d7-std,7,7a;7b,kleur,2,"De strook linnen P27 uit stap 6 is weg. MK en de wand B zijn kaal grijs bij het scharnier.","De strook linnen blijft te zien op MK en B tot het binnenpapier eroverheen komt.",ja
+d7-std,7,7b,constructie,3,"Vel P15 (294 × 184 mm, met alle wanden en flappen) moet door de opening tussen de twee BP zakken. Het vel bekleedt ook de ruimte onder de vaste bovenplaten. Daar kun je niet bij.","Binnen bekleden vóór BP erop komt, of een vel dat door de opening past.",ja
+d7-std,7,7d,opmaak,1,"De voorwand B is weggelaten zonder oog-symbool en zonder geestlijn.","Oog-symbool en een geest van de wand.",nee
+d7-std,8,8a,kleur,2,"De strook linnen is niet te zien onderaan MK. MK is kaal grijs.","Strook linnen onderaan MK.",ja
+d7-std,8,8b,plaatsing,2,"Het vel ligt al op MK. Geen pijl en geen richtlijnen. Het label MK is vervangen door plaat.","Vel boven MK met pijl of richtlijnen. Label MK blijft.",nee
+d7-std,9,9a;9b;9c;9d;9e,opmaak,2,"Er zijn twee kappen. De stap toont er één en heeft geen × 2. Stap 10 en 11 hebben wel × 2.","× 2 in elk beeld van stap 9.",ja
+d7-std,10,10a,vouwreeks,2,"Vel P5 is bedekt met tientallen kruisende streeplijnen (spinnenweb) rond de uitsparing. De vouwlijnen zijn niet te lezen.","Alleen de vouwlijnen van de omslag en een paar inknippen bij de boog.",ja
+d7-std,10,10b,plaatsing,3,"Vel P5 heeft de vorm van KU (met uitsparing). De kap staat met KC op het vel. KU staat rechtop. De zin zegt ook KC.","De kap met KU op het vel, de uitsparing op de uitsparing.",ja
+d7-std,10,10c,vouwreeks,3,"In de kap ligt een verfrommeld blauw vel met een web van lijnen op de binnenkant van KC. De loep staat over de tekening en toont een flap zonder herkenbare plaats.","Het vel strak op KU. De omslag om de open rand en om de boog naar binnen.",ja
+d7-std,10,10e;10f,vouwreeks,3,"Vel P5 hangt als een verkreukelde lap met punten tegen een zijwand KC en steekt door het karton. KU is grijs: het vel ligt niet op KU.","Vel P5 glad op KU, blauw. Geen losse lappen.",ja
+d7-std,10,10g;10h;10j;10k;10l,kleur,2,"De kap is weer kaal grijs. De vellen P5, P7 en P9 uit de eerdere beelden zijn weg (in 10h en 10i staan alleen smalle blauwe stroken).","Elk geplakt vel blijft blauw in alle latere beelden.",ja
+d7-std,10,10i,vouwreeks,3,"Boven op de kap ligt een verkreukeld blauw vel met een web van lijnen en een losse sliert die in de lucht hangt.","Geen los vel. Alleen de omslag van P9.",ja
+d7-std,10,10l,vouwreeks,2,"Blauwe stroken liggen binnen in de kap tegen de bodem KA. Pijlen wijzen van binnen naar beneden. De omslag van P13 komt van buiten en kan daar niet komen.","Omslag van P13 omhoog tegen de buitenkant van de vier wanden.",ja
+d7-std,11,11b,plaatsing,3,"Vel P17 heeft de uitsparing van KU. Het ligt op de onderste plaat. De geest erboven heeft ook de uitsparing, dus de onderste plaat is KB. Op KB blijft een halve cirkel karton kaal. De zin zegt KB.","Vel P17 op KU. Kap met KU onder, of zin Leg vel P17 op KU.",ja
+d7-std,11,11b;11d,tekst,2,"Beide zinnen zeggen op KB (vel P17 en vel P19). KU wordt niet genoemd.","Eén zin met KU, één zin met KB.",ja
+d7-std,11,11h,tekst,3,"Vel P25 is het vel van de kopse kant KA. De zin zegt op KC. Het beeld legt het vel op de onderste KC, waar vel P21 al ligt. KA staat rechtop achterin.","Kap met KA onder (opening boven). Zin: Leg vel P25 op KA.",ja
+d7-std,11,11b;11d;11f;11h,plaatsing,2,"Het vel ligt al op zijn plaats. Geen pijl en geen richtlijnen. Niet te zien dat het vel door de open kant naar binnen gaat.","Pijl van de open kant van de kap naar de plaat.",nee
+d7-std,12,12a,tekenvolgorde,2,"De tweede kap staat al tegen de andere kop. Beeld 12b zet hem daar pas neer. In 12b is de eerste kap al half ingeschoven, wat pas in 12c hoort.","In 12a alleen kap 1. In 12b kap 1 nog vóór de kop.",ja
+d7-std,12,12a;12b,kleur,2,"Achter MK ligt boven op de rand een strook met weefselpatroon (linnen). In stap 6 is de strook binnen geplakt. In stap 7, 8 en 13 is zij niet te zien.","Linnen op dezelfde plaats in elk beeld: binnen, op B1 en MK.",nee
+d7-std,12,12a;12b;12c,tekst,2,"De zin zegt vak 1 en vak 2. Geen deel heet vak. Bedoeld is de kop van de doos. 12c noemt de kap in vak 1 en 2 en heeft geen pijl.","Schuif de kap over de kop van de doos. Pijl in 12c.",ja
+d7-std,13,13b,opmaak,1,"Het label BP staat half onder de rand van de uitsparing van de linker kap.","Label vrij of weglaten.",nee
+d7-uitsparing-uit,10,10a;10d;10g;10j,plaatsing,2,"De kap staat op een hoek van het vel met lijm. In het standaardgeval staat de kap naast het vel.","Kap naast het vel.",nee
+d7-uitsparing-uit,10,10b;10e,tekst,3,"Beide zinnen zeggen Zet de kap met KB op het vel (vel P5 en vel P7). In beide beelden staat het label KB op de bovenplaat. De kap wordt niet gekeerd. De plaat KU heet hier ook KB.","Tweede keer de kap omgekeerd. Bovenplaat heet KU.",ja
+d7-uitsparing-uit,10,10j,opmaak,2,"De kap is half geest en staat over het vel. Het oog-symbool staat bij een lijm-beeld.","Vel vrij op de tafel, kap ernaast, geen geest.",nee
+d7-uitsparing-uit,11,11a;11c,tekst,2,"De bovenplaat van de kap heeft het label KB. De onderplaat heet ook KB.","Bovenplaat KU, onderplaat KB.",nee
+d7-heleklep,3,3a,plaatsing,2,"De bak staat op een hoek van vel P1 met lijm. Het vel is deels verborgen.","Bak naast het vel.",ja
+d7-heleklep,3,3c;3d;3e,plaatsing,2,"MK is weg: de bak is open getekend. In 2d is MK erop gelijmd en in 3b en 3f ligt hij er weer.","MK in elk beeld, of in geen beeld van stap 3.",nee
+d7-heleklep,4,4a,plaatsing,2,"De bak staat op een hoek van vel P2 met lijm.","Bak naast het vel.",nee
+d7-heleklep,5,5a,opmaak,2,"De loep staat onderaan over de hoek van de bak. De aanhaallijn loopt dwars over wand C en het label C.","Loep in het lege deel boven de bak.",nee
+d7-heleklep-zonder-uitsparing,11,11a;11b;11c,tekst,2,"De bovenplaat van elke kap heeft het label KB, ook in 12a en 12b. KB is de onderplaat.","Label KU op de bovenplaat.",nee
+d7-klein,6,6a,opmaak,2,"De loep toont één maat 10. De tweede maat (10 mm op B1) valt buiten de loep.","Beide maten in de loep.",nee
+d7-klein,10,10b,plaatsing,3,"Vel P5 (met uitsparing, voor KU) staat rechtop in de lucht achter de kap. De zin zegt op KA. Geen pijl.","Kap met KU op het vel. Zin met KU.",ja
+d7-klein,10,10c;10d,opmaak,3,"De loep is een leeg grijs vlak. De pijlen staan boven op KU, het vel ligt als een prop in de kap.","Loep met de omslag om de rand van de uitsparing.",ja
+d7-klein,10,10e,opmaak,2,"Beeld van achter gezien. De kubus toont alleen B. De loep toont blauwe vlekken zonder vorm.","Kubus met B en A (achter). Loep met de omslag.",nee
+d7-klein,10,10h;10k,vouwreeks,3,"Verkreukelde blauwe lappen met een web van lijnen in en op de kap. De beelden 10k tot 10n zijn zeer klein.","Vel glad op zijn plaat. Beelden even groot als de rest.",nee
+d7-groot,10,10b,vouwreeks,3,"Na het plaatsen op vel P5 volgt geen beeld Vouw de omslag. 10c gaat verder met vel P7.","Beeld Vouw de omslag naar binnen (vel P5).",nee
+d7-groot,10,10b,tekst,3,"Vel P5 heeft de uitsparing van KU. De zin zegt met KA op het vel. De kap staat met de open kant naar boven.","Kap met KU op het vel.",nee
+d7-groot,10,10j,tekst,2,"De zin zegt met KC op het vel (vel P13). P13 is het vel van KA.","Zin: met KA op het vel.",nee
+d7-groot,10,10j;10k,vouwreeks,2,"Boven op de kap steekt een losse blauwe krul uit. In 10k hangt een blauwe lap met een web binnen tegen KA.","Geen losse lappen.",nee
