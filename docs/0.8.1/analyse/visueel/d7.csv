@@ -48,3 +48,9 @@ d7-groot,10,10b,vouwreeks,3,"Na het plaatsen op vel P5 volgt geen beeld Vouw de 
 d7-groot,10,10b,tekst,3,"Vel P5 heeft de uitsparing van KU. De zin zegt met KA op het vel. De kap staat met de open kant naar boven.","Kap met KU op het vel.",nee
 d7-groot,10,10j,tekst,2,"De zin zegt met KC op het vel (vel P13). P13 is het vel van KA.","Zin: met KA op het vel.",nee
 d7-groot,10,10j;10k,vouwreeks,2,"Boven op de kap steekt een losse blauwe krul uit. In 10k hangt een blauwe lap met een web binnen tegen KA.","Geen losse lappen.",nee
+d7-uitsparing-uit,9,9a;9d,tekst,2,"9a legt KB1 op de tafel. 9d lijmt KB plat op de wanden. Beide platen hebben het label KB. De tweede heeft geen nummer.","Tweede plaat met een eigen naam of nummer (KU of KB2) in de zin en op de tekening.",nee
+d7-uitsparing-uit,9,9c;9d;9e,opmaak,1,"Het label KB van de onderplaat staat half onder de rand van KC. Alleen B is te lezen.","Label vrij of weglaten.",nee
+d7-heleklep-zonder-uitsparing,9,9a;9d;9g,plaatsing,2,"De kap staat op een hoek van het vel met lijm. Het vel is deels verborgen.","Kap naast het vel.",nee
+d7-heleklep-zonder-uitsparing,9,9b;9e,tekst,3,"Beide zinnen zeggen Zet de kap met KB op het vel (vel P3 en vel P5). In beide beelden staat KB boven. Niet te zien dat de kap voor het tweede vel gekeerd wordt.","Tweede keer de kap omgekeerd, met een andere naam voor de tweede plaat.",nee
+d7-heleklep-zonder-uitsparing,9,9j,opmaak,2,"De kap is half geest en staat over het vel met lijm. Het oog-symbool staat bij een lijm-beeld.","Vel vrij op de tafel, kap ernaast, geen geest.",nee
+d7-heleklep-zonder-uitsparing,9,9h;9k;9l,vouwreeks,2,"Losse blauwe stroken staan tegen en in de kap (9h, 9k). In 9l ligt blauw papier binnen tegen de wanden. De eerder geplakte vellen zijn op de platen grijs.","Geplakte vellen blauw op hun plaat. Geen losse stroken.",nee

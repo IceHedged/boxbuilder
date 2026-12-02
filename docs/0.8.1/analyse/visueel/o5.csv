@@ -1,0 +1,72 @@
+geval,stap,beeld,soort,ernst,wat_is_fout,wat_is_juist,zeker
+o5-std,1,1a,tekst,2,"De delen heten P, Z, LV, LB en LZ zonder nummer en zonder aantal. De zinnen in stap 2 en 7 noemen P1, P4, Z1, Z2, LB1, LV1a.","Elk deel met zijn volledige code en het aantal (bijv. P × 4, Z × 2).",nee
+o5-std,2,2a;2b;2c;2d,tekst,2,"De zin noemt P1, P4, Z1 en Z2. De tekening toont alleen P en Z. In stap 3 heet ook het vel papier P1.","Dezelfde code in zin en tekening. Een andere code voor het vel dan voor de plaat.",nee
+o5-std,2,2a;2d,opmaak,1,"De pijl staat over het label P. Het label is half weg.","Label naast de pijl, heel leesbaar.",nee
+o5-std,2,2b,plaatsing,2,"De zin zegt: lijm de zijrand van R. Op de rand van R is geen groene arcering te zien.","Groene lijm op de onderrand van R.",nee
+o5-std,2,2c,tekst,1,"De zin heeft 16 woorden en noemt Z1 en Z2 twee keer.","Ten hoogste 15 woorden.",nee
+o5-std,3,3b,opmaak,1,"De romp staat over een hoek van het vel. Het label korte wand is half bedekt.","De romp naast het vel, of niet in dit beeld.",nee
+o5-std,3,3e;3f;3g,opmaak,2,"De tekening is klein in een groot leeg kader. Labels en pijlen zijn heel klein. In 3g staan de pijlen op elkaar.","De romp vult het kader, zoals in 3d.",nee
+o5-std,4,4b,vouwreeks,2,"Het vel is een warrige vorm met kruisende oranje lijnen boven de romp. De labels zijn afgesneden (lan, kort).","Een herkenbaar kruisvel met opstaande wanden dat in de opening zakt.",nee
+o5-std,4,4c,vouwreeks,2,"De wanden van het vel liggen als scheve vlakken en streeplijnen door elkaar in de romp. Het label bodem staat onder de pijl.","Het vel met een vlakke bodem en losse wanden, label leesbaar.",nee
+o5-std,4,4d;4e;4f,opmaak,1,"Labels staan onder de pijlen of zijn afgesneden (te wand, bode, kort..and).","Hele labels, niet onder een pijl.",nee
+o5-std,5,5b,vouwreeks,2,"De zin zegt: leg het vel op P. Het vel lag met de lijmkant boven. Het beeld toont het vel boven op P, zonder lijm en zonder pijl. P is bijna niet te zien.","P met een pijl naar de helft plaat van het vel met lijm, of een beeld van het omdraaien van het vel.",nee
+o5-std,5,5c,opmaak,2,"De omslag is een half vel, maar de pijl is heel klein aan één rand. Het label omslag staat op de plank. De omslag ligt er al.","De omslag nog plat naast de plank, met een grote boogpijl over de plank.",nee
+o5-std,6,6a,plaatsing,3,"Er is geen mal en geen maat voor de hoogte van de legplanken. De lezer weet niet waar elke legplank komt. Eén pijl voor twee planken.","De mal in de romp, of een maat van de wand tot elke legplank.",ja
+o5-std,6,6a,opmaak,3,"De loep wijst naar de buitenhoek van de romp bij de tafel. Zij toont blauw papier en de tafel met de maat 2, niet de legplank en de rand.","De loep op de rand van de legplank bij de rand van de romp, met de maat 2 daartussen.",ja
+o5-std,6,6a;6b,plaatsing,2,"Geen beeld en geen zin noemt lijm op de randen van de legplank. 6b zegt wel: laat drogen.","Groene lijm op de randen van de legplank en het woord lijm in de zin.",ja
+o5-std,6,6a,tekst,1,"De zin zegt achterrand. De romp ligt op zijn achterkant; de rand die boven ligt, is de voorrand.","De juiste naam van de rand, gelijk aan wat de loep toont.",nee
+o5-std,7,7a;7b,opmaak,1,"Het label LB staat onder de pijl (7a) of achter LV (7b).","Label vrij leesbaar.",nee
+o5-std,7,7c,tekst,1,"De zin heeft 17 woorden en noemt LZ1a en LZ1b twee keer. De tekening toont alleen LZ en LV.","Ten hoogste 15 woorden, codes gelijk aan de tekening.",nee
+o5-std,8,8a,opmaak,1,"De lade staat over de rand van het vel.","De lade naast het vel.",nee
+o5-std,9,9a;9b;9c,kleur,2,"De buitenkant van de lange wanden LV is grijs karton. In 8e en 8f was zij blauw bekleed. Alleen LZ is nog blauw. Dit blijft zo in stap 10, 11 en 12.","Alle vier de buitenwanden van de lade blauw na stap 8.",ja
+o5-std,9,9a,opmaak,2,"De snede zelf is niet getekend. De maat 79 loopt schuin over de bovenrand. De hoogte van de snede staat nergens. De 6 mm is niet te zien.","De snede als streep op LV, met de maat 79 vanaf de zijrand, de hoogte en de lengte 6.",nee
+o5-std,9,9b,plaatsing,2,"Het lusje ligt op de bovenrand van LV, met een pijl omlaag buiten langs de wand. Er is geen snede te zien. In 9c zit het lusje midden op de wand.","Het lusje van buiten door de snede in het vlak van LV.",ja
+o5-std,9,9c,plaatsing,2,"De zin zegt: lijm de uiteinden aan de binnenkant. De loep toont de buitenkant, zonder groene lijm en zonder uiteinden.","De binnenkant van LV met de twee uiteinden en groene lijm.",nee
+o5-std,10,10a;10b;10c;10d;10e;10f,opmaak,1,"Het lusje staat over het label LV. Het label is niet leesbaar. Ook in 11a, 11b, 12a en 12b.","Label naast het lusje.",nee
+o5-std,10,10b;10c,vouwreeks,2,"Het vel is een warrige vorm met kruisende lijnen (10b) en scheve vlakken in de lade (10c). Het label bodem staat onder de pijl.","Een herkenbaar kruisvel dat in de lade zakt, label leesbaar.",nee
+o5-std,11,11a,opmaak,2,"De tekst 1, 2 en 3 staat over de pijl en over de lade. De pijl is heel kort. Er is één doelvak voor drie lades.","Een pijl per lade naar zijn vak, met het nummer naast de pijl.",nee
+o5-std,11,11a;11b,tekst,1,"De zin zegt de lade voor vak 1, 2 en 3. Het zijn drie lades.","Zet elke lade voor zijn vak.",nee
+o5-std,11,11b,plaatsing,2,"De bovenplaat P van de romp is niet getekend. Je kijkt van boven in de bovenste lade. Het lijkt of de romp geen bovenkant heeft. Er is geen schuifpijl.","De romp met een doorzichtige bovenplaat met contour, en een rechte pijl in de schuifrichting.",nee
+o5-std,11,11b,opmaak,1,"Rechtsboven staat het symbool voor omdraaien. De handeling is schuiven.","Geen symbool voor omdraaien.",nee
+o5-frontplaat,7,7d,tekst,1,"De zin zegt: lijm de zijrand van LF1. De groene lijm staat op het hele vlak van LV. Het label LV staat onder de pijl.","Lijm het vlak van LF1 en druk het tegen LV1b.",nee
+o5-frontplaat,8,8e;8f,kleur,2,"De voorwand LF is grijs karton. In 8c is daar een lange wand van het vel tegen gevouwen (blauw).","LF blauw na 8c, of een vel zonder wand aan de kant van LF.",nee
+o5-frontplaat,9,9a;9b;9c,constructie,2,"Het lusje komt in LF vóór het front bekleed is (stap 11). In 11b ligt het vel onder het lusje.","Eerst het front bekleden, dan de snede en het lusje. Of een snede in het vel tonen.",nee
+o5-frontplaat,11,11b,vouwreeks,2,"De lade staat rechtop. Het vel hangt al tegen het front, zonder pijl en zonder oranje contour. Links steekt het vel schuin uit.","De lade met het front op het vel met lijm, of een pijl van het vel naar LF.",nee
+o5-frontplaat,11,11c,vouwreeks,1,"De zin zegt: knip de hoeken af. Het vel in 11a heeft al schuine hoeken.","In 11a een vel met rechte hoeken, of geen beeld knippen.",nee
+o5-frontplaat,11,11d,vouwreeks,2,"De lade staat op de tafel. De onderste lange zijde van het vel moet onder de lade door. Dat kan zo niet.","De lade op zijn achterwand, met het front boven, of op de rand van de tafel.",nee
+o5-frontplaat,11,11d,kleur,1,"De bodem van de lade is wit. Het binnenpapier met stippen is weg. In 11e is het er weer.","De bodem met binnenpapier, zoals in 11b.",nee
+o5-n1,3,3c,vouwreeks,3,"Het vel staat rechtop tegen P. Twee stroken zweven horizontaal in de lucht. Het deel omslag steekt door de tafel naar beneden. Geen pijl, geen oranje contour.","De romp op het vel dat plat op de tafel ligt, met een pijl, zoals 3c van het standaardgeval.",ja
+o5-n1,3,3c,tekst,2,"De zin zegt: leg vel P1 op P. In 3a ligt de romp op zijn achterkant R. P is dan een staande wand.","Zet de romp met de achterkant op het vel, op de merktekens.",ja
+o5-n1,3,3d,vouwreeks,2,"Het vel ligt nu plat op de tafel, anders dan in 3c. Achter de romp ligt een deel schuin in de lucht. Het deel dat omhoog vouwt, heeft geen oranje contour. Label omslag is afgesneden (ag).","Hetzelfde vel als in 3c, plat, met een oranje contour om de wand die omhoog gaat.",ja
+o5-n1,3,3e;3f;3g;3h,opmaak,2,"De tekening is heel klein in een groot leeg kader. Pijlen en labels zijn niet te lezen.","De romp vult het kader.",nee
+o5-n1,4,4b;4c,vouwreeks,2,"Het vel is een warrige vorm. In 4c steekt het deel omslag rechts door de wand Z naar buiten.","Het vel binnen de romp, met een vlakke bodem.",nee
+o5-n1,4,4d;4e;4f;4g,opmaak,2,"De tekening is klein in een groot kader. In 4e, 4f en 4g is het kader heel hoog en bijna leeg.","Een kader dat past bij de tekening.",nee
+o5-n1,9,9a,opmaak,1,"De pijl staat over het label LV.","Label naast de pijl.",nee
+o5-per-lade,8,8a,tekst,2,"De kop van de stap heeft een interne naam: vlak.lade1.buiten. Ook in stap 9, 10, 12, 13 en 14 (vlak.lade2.buiten, vlak.lade1.binnen enz.).","Lade 1 buiten bekleden, Lade 2 buiten bekleden enz.",nee
+o5-per-lade,9,9a;9b,kleur,2,"De lade heeft al een blauwe wand LZ vóór het vel geplakt is. Ook in 10a en 10b.","Een lade van kaal grijs karton.",nee
+o5-per-lade,9,9b;9c,vouwreeks,3,"De stap heeft drie beelden. Het vouwen van de lange wand, de flap en de korte wand ontbreekt. Ook in stap 10.","Dezelfde zes beelden als stap 8 (8a tot 8f).",ja
+o5-per-lade,9,9c,vouwreeks,3,"De omslagen liggen als blauwe vlakken plat op de bodem in de lade. De voorwand LV is weg. De wanden zijn niet bekleed. Pijlen en oranje lijnen kruisen elkaar. Ook 10c.","De bekleede lade met de omslag over de bovenrand naar binnen, zoals 8f.",ja
+o5-per-lade,13,13a,kleur,2,"De binnenkant van de lade heeft al papier met stippen vóór het vel geplakt is. Ook 14a.","Een binnenkant van grijs karton.",nee
+o5-per-lade,13,13b,vouwreeks,2,"Het vel ligt als een plat deksel op de lade en hangt over de voorwand naar buiten. Ook 14b.","Een voorgevouwen kruisvel dat in de opening zakt.",nee
+o5-per-lade,13,13c,vouwreeks,3,"Het vel steekt door de voorwand LV en ligt buiten de lade op de tafel. Achter in de lade is een witte strook. Ook 14c.","Het vel helemaal binnen de lade, vlak op de bodem.",nee
+o5-per-lade,13,13d,vouwreeks,3,"De wanden LV en één wand LZ zijn weg. De omslag ligt plat naar buiten op de tafel. Het aandrukken van de wanden ontbreekt. Ook 14d.","De lade met vier wanden en de beelden lange wand, flap en korte wand, zoals 12d tot 12f.",nee
+o5-lade-vakken,11,11a,plaatsing,2,"De stap heet Schotten bouwen, maar heeft één beeld: SK staat alleen op de tafel. Er wordt niets gebouwd. SL uit 1a komt niet voor.","SL en SK samen tot een kruis, of geen stap bouwen bij één schot.",nee
+o5-lade-vakken,12,12a;12b,plaatsing,3,"Alleen SK gaat in de lade. Het deel SL uit 1a komt in geen beeld voor. De zin zegt schotten (meervoud).","Ook SL met een pijl naar zijn plaats, of geen SL in 1a.",ja
+o5-lade-vakken,12,12a,plaatsing,2,"Er is geen maat voor de plaats van SK en geen groene lijm. 12b zegt: laat drogen. De kop zegt lade 1, 2, het beeld toont één lade zonder × 2.","De afstand van SK tot de wand LZ, lijm op de randen van SK en het teken × 2.",ja
+o5-lade-vakken,12,12a;12b,opmaak,1,"De tekening vult de helft van een heel hoog kader. Het label LV staat onder het lusje en achter SK.","Een kader dat past bij de tekening.",ja
+o5-lade-vakken,14,14b,plaatsing,2,"In de open bovenste lade is geen schot te zien.","Het schot SK in de lade (of de lades) waar het in stap 12 geplaatst is.",nee
+o5-hk-per-lade,1,1a,opmaak,2,"Twee delen hebben geen label (een lange strook naast LV en een korte strook naast LZ).","Elk deel met zijn code, ook de wanden van de lade met de andere hoogte.",nee
+o5-hk-per-lade,8,8g;8h,kleur,2,"De lade voor vel P3 heeft al blauwe wanden vóór het vel geplakt is. In 8g is de lade even hoog getekend als in 8a.","Een kale grijze lade met de eigen hoogte.",nee
+o5-hk-per-lade,8,8h;8i;8j,vouwreeks,3,"Voor vel P3 ontbreekt het vouwen van de lange en de korte wand. De omslag (8i) komt vóór de flap om de hoek (8j).","Dezelfde volgorde als 8b tot 8f: wand, flap, wand, omslag.",nee
+o5-hk-per-lade,8,8i;8j,vouwreeks,3,"De omslagen liggen als blauwe vlakken plat in de lade. Een wand is weg. Pijlen kruisen elkaar. De tekening is klein.","De bekleede lade met de omslag over de bovenrand, zoals 8f, groter.",nee
+o5-hk-per-lade,8,8f,opmaak,1,"De tekening is klein in het kader, kleiner dan 8e.","Dezelfde grootte als 8e.",nee
+o5-hk-per-lade,10,10h;10i,vouwreeks,3,"Vel P9 ligt als een plat deksel op de lade (10h). In 10i hangt het vel aan alle kanten door de wanden naar buiten, tot op de tafel.","Een voorgevouwen kruisvel dat binnen de lade blijft, zoals 10b en 10c.",nee
+o5-hk-per-lade,10,10j;10k,vouwreeks,3,"De omslagen liggen plat op de bodem (10j). Het aandrukken van de lange en de korte wand ontbreekt. De labels omslag staan onder de pijlen.","De beelden lange wand, flap en korte wand, zoals 10d tot 10f.",nee
+o5-klein,3,3c,vouwreeks,3,"Het vel staat rechtop tegen de romp. De flappen zweven horizontaal in de lucht. Het deel omslag steekt door de tafel. Geen pijl, geen oranje contour. Zelfde fout als o5-n1.","De romp op het vel dat plat op de tafel ligt, met een pijl.",nee
+o5-klein,3,3d,vouwreeks,2,"Het vel ligt nu plat, anders dan in 3c. Een deel ligt schuin achter de romp. Labels zijn afgesneden (fl, ag).","Hetzelfde vel als in 3c, plat, met hele labels.",nee
+o5-klein,3,3e;3f;3g;3h,opmaak,2,"De tekening is heel klein in een groot leeg kader.","De romp vult het kader.",nee
+o5-klein,4,4e;4f;4g,opmaak,2,"De tekening is klein in een heel hoog kader. In 4e en 4f steekt een deel van het vel buiten de romp.","Een kader dat past bij de tekening, het vel binnen de romp.",nee
+o5-klein,6,6a,tekst,3,"De zin zegt: 20 mm van de achterrand. De maat bij de rand op de tekening is 2. De maten 20 staan op de buitenkant van de wand P.","2 mm van de rand in de zin. De maten 20 als hoogte van de vakken, binnen in de romp.",nee
+o5-klein,6,6a,opmaak,2,"De twee maten 20 staan op de buitenkant van de romp, niet bij de legplank of het doel. De maat 2 staat bij de tafel aan de onderkant.","De maten in de opening, van de wand tot de legplank, en de maat 2 bij de bovenrand.",nee
+o5-groot,2,2a;2b;2c;2d;2e,opmaak,1,"De tekening is klein in het kader. In 2a is P heel klein.","De delen vullen het kader.",nee
+o5-groot,6,6a,opmaak,2,"De lijn van de loep loopt dwars over drie legplanken. Vijf legplanken hebben samen één pijl.","De lijn van de loep buiten de delen, een pijl per legplank of één duidelijke groepspijl.",nee
