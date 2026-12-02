@@ -302,7 +302,27 @@ export function bekleden(c: ReceptContext): Beeld[] {
     }
     const opDoel = (z: typeof zijden): typeof zijden => {
       if (!doelIds || !kartonE.some((b) => doelIds.has(b.id))) return z;
-      const alleen = new Map([...z].filter(([id]) => doelIds.has(id)));
+      // (alleen de grote vlakken van de plaat: een kopse rand van 2 mm is geen doel, ook niet als hij naar onder wijst)
+      const groot = (id: string, set: Set<number>): Set<number> => {
+        const blok = kartonE.find((b) => b.id === id);
+        if (!blok) return set;
+        const vl = vlakkenVan(blok).filter((x) => set.has(x.index));
+        const maat = (pts: Vec3[]) => {
+          const s: Vec3 = [0, 0, 0];
+          for (let i = 1; i + 1 < pts.length; i++) {
+            const p = min(pts[i]!, pts[0]!);
+            const q = min(pts[i + 1]!, pts[0]!);
+            s[0] += p[1] * q[2] - p[2] * q[1];
+            s[1] += p[2] * q[0] - p[0] * q[2];
+            s[2] += p[0] * q[1] - p[1] * q[0];
+          }
+          return Math.hypot(...s) / 2;
+        };
+        const max = Math.max(0, ...vl.map((x) => maat(x.punten)));
+        const uit = new Set(vl.filter((x) => maat(x.punten) >= 0.5 * max).map((x) => x.index));
+        return uit.size ? uit : set;
+      };
+      const alleen = new Map([...z].filter(([id]) => doelIds.has(id)).map(([id, set]) => [id, groot(id, set)] as const));
       return alleen.size ? alleen : z;
     };
     const metDoel = opDoel(zijden) !== zijden;
@@ -352,7 +372,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const doelN: Vec3 = v.groep === "binnen" ? [0, 1, 0] : [0, -1, 0];
       const c0 = midden(g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p))));
       // de zijde waar het basispaneel op ligt: het zijvlak (van de te bekleden zijden) door het midden van het paneel
-      const keus = zijdeVan(c0, kartonE, zijden);
+      const keus = zijdeVan(c0, kartonE, opDoel(zijden));
       if (keus) {
         // TS1 (STOP 2): de naam zoals op de tekening (de code van de plaat: DZ, niet DZL)
         plaatNaam = keus.blok.code || naamOpTekening(c.alle, keus.blok.id);
