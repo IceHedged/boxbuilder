@@ -615,8 +615,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -857,6 +857,39 @@ export function bc29(m: Beeldmodel): string[] {
     .map((b) => `${fmt(b)}: ${b.beweging!.actie.join(", ")} samen op één vel`);
 }
 
+/** BC30: de soorten onderdelen die uit losse platen bestaan of zelf scharnieren (hun stappen tekenen de platen los of plat). */
+const LOS: ReadonlySet<string> = new Set(["kast", "schotten", "plaat", "legplank"]);
+
+/**
+ * BC30, HM3, WS (N52): in een stap van een onderdeel (bekleden, lusje, sluiting) staat elk onderdeel dat er al aan
+ * vastzit (lijm, inzet of linnen; niet een schuifverbinding) in elk beeld. Losse platen en een kast tellen niet als
+ * het onderdeel van de stap.
+ */
+export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soort" | "blokken">[]; samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding">[]; stappen: Pick<HStap, "nummer" | "soort" | "onderdeel">[]; karton: ReadonlySet<string> }): string[] {
+  const uit: string[] = [];
+  const groep = new Map(g.onderdelen.map((x) => [x.id, x.id]));
+  const wortel = (id: string): string => (groep.get(id) === id || !groep.has(id) ? id : wortel(groep.get(id)!));
+  for (const s of m.stappen) {
+    const hs = g.stappen.find((x) => x.nummer === s.nummer);
+    const eigen = hs?.onderdeel ? g.onderdelen.find((x) => x.id === hs.onderdeel) : undefined;
+    if (eigen && hs && hs.soort !== "bouw" && !LOS.has(eigen.soort)) {
+      const vast = g.onderdelen.filter((x) => x.id !== eigen.id && wortel(x.id) === wortel(eigen.id));
+      for (const b of s.beelden) {
+        if (b.fout) continue;
+        const heeft = new Set(b.delen.map((d) => d.blok.id));
+        const mist = vast.filter((x) => x.blokken.some((id) => g.karton.has(id)) && !x.blokken.some((id) => g.karton.has(id) && heeft.has(id))).map((x) => x.id);
+        if (mist.length) uit.push(`${fmt(b)}: ${mist.join(", ")} zit vast aan ${eigen.id}, maar staat niet in het beeld`);
+      }
+    }
+    const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);
+    if (sv && sv.verbinding !== "schuif") {
+      const w = wortel(sv.delen[0]!);
+      for (const d of sv.delen.slice(1)) groep.set(wortel(d), w);
+    }
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -870,5 +903,6 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC23: bc23(m),
     BC27: bc27(m, vastGegevens(ctx)),
     BC29: bc29(m),
+    BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

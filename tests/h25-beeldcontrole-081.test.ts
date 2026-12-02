@@ -2,7 +2,7 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { BC_EXTRA, bc30, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -158,5 +158,25 @@ describe("BC29: één plaat per vel", () => {
   it("SK en SL samen op één vel is een fout", () => {
     expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1", "SL1"]) })))).toHaveLength(1);
     expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1"]) })))).toEqual([]);
+  });
+});
+
+describe("BC30: wat vastzit, staat in het beeld", () => {
+  const wand = doos("B1", [0, 0, 0], [100, 50, 2]);
+  const klep = doos("MK", [0, 50, 0], [100, 52, 60]);
+  const g = {
+    onderdelen: [{ id: "doos", soort: "bak", blokken: ["B1"] }, { id: "klep", soort: "deksel", blokken: ["MK"] }] as Parameters<typeof bc30>[1]["onderdelen"],
+    samenvoegingen: [{ id: "klepScharnier", delen: ["doos", "klep"], verbinding: "linnen" as const }],
+    stappen: [{ nummer: 1, soort: "samenvoegen" as const }, { nummer: 2, soort: "bekleed" as const, onderdeel: "doos" }],
+    karton: new Set(["B1", "MK"]),
+  };
+  const m = (later: Beeld): Beeldmodel => ({ ...model(), stappen: [stap(1, "samen.klepScharnier", beeld({ delen: [deel(wand), deel(klep)] })), stap(2, "doos.buiten", later)] });
+  it("de doos bekleden zonder de klep die eraan hangt: fout; met de klep: goed", () => {
+    expect(bc30(m(beeld({ delen: [deel(wand)] }, 0, 2)), g)).toHaveLength(1);
+    expect(bc30(m(beeld({ delen: [deel(wand), deel(klep)] }, 0, 2)), g)).toEqual([]);
+  });
+  it("een schuifverbinding telt niet; een stap vóór het samenvoegen ook niet", () => {
+    expect(bc30(m(beeld({ delen: [deel(wand)] }, 0, 2)), { ...g, samenvoegingen: [{ id: "klepScharnier", delen: ["doos", "klep"], verbinding: "schuif" as const }] })).toEqual([]);
+    expect(bc30({ ...model(), stappen: [stap(2, "doos.buiten", beeld({ delen: [deel(wand)] }, 0, 2)), stap(3, "samen.klepScharnier", beeld({ delen: [deel(wand), deel(klep)] }, 0, 3))] }, { ...g, stappen: [{ nummer: 2, soort: "bekleed" as const, onderdeel: "doos" }, { nummer: 3, soort: "samenvoegen" as const }] })).toEqual([]);
   });
 });

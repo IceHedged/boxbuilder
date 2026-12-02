@@ -2251,6 +2251,7 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC23 | Vouwen heeft een pijl; plaatsen en schuiven hebben een pijl of richtlijnen (BT6) | 0 fouten |
 | BC27 | Twee onderdelen die met lijm of als inzet zijn samengevoegd, staan in elk later beeld in dezelfde onderlinge stand (HM3) | ≤ 1 mm tussen de middens van hun blokken |
 | BC29 | Een beeld legt ten hoogste één losse plaat op een vel (elk schot zijn eigen vel) | 0 fouten |
+| BC30 | In een stap van een onderdeel (bekleden, lusje, sluiting) staat elk onderdeel dat er al aan vastzit (lijm, inzet of linnen) in elk beeld (HM3, N52) | 0 fouten |
 
 BC19 (elk paneel op zijn doelvlak), BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
 
