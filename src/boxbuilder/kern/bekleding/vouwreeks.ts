@@ -567,7 +567,8 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const cx = (Math.min(...u.contour.map((q) => q.x)) + Math.max(...u.contour.map((q) => q.x))) / 2;
     const cy = (Math.min(...u.contour.map((q) => q.y)) + Math.max(...u.contour.map((q) => q.y))) / 2;
     const midden = lijst.find((p) => binnenVeelhoek(p.punten, cx, cy));
-    if (midden && opp(midden) >= 0.5 * opp(basis)) basis = midden;
+    // (een binnenkruis: altijd; bij een diepe, smalle romp is de bodem kleiner dan de helft van een wand: O5 met 1 lade)
+    if (midden && (u.naam === "binnenkruis" || opp(midden) >= 0.5 * opp(basis))) basis = midden;
   }
   // H18.5, N50: de uitslag noemt zijn basispaneel (de bodem van een kruis met een klep)
   if (u.basis) basis = lijst.find((p) => binnenVeelhoek(p.punten, u.basis!.x, u.basis!.y)) ?? basis;

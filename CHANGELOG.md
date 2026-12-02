@@ -133,6 +133,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **Uitslag veranderd** voor elke bak, lade of dekselbak met Hi < o + 1 (bij o = 15: binnenhoogte onder 16): het binnenvel is kleiner. De stapbladen "binnen bekleden" van die gevallen zijn veranderd (W4). Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`.
   - Meting: BC19 8 → 5 (o3-vrij 1×, o3a-klein 2×), BC2b 1 867 → 1 859; geen telling gestegen.
   - **Nog niet goed:** het bodemvel heet in het beeld "plaat", niet "bodem"; de zin van het tweede beeld zegt "Vouw vel … losjes voor", maar er is niets te vouwen. Bekeken: `o3-vrij` stap 18. `o3a-klein`, `o1-klein` en `o2-klein` zijn alleen gemeten.
+- **P3: het binnenvel van een diepe, smalle romp begint op de rugwand** (H5, BR1):
+  - De fout (ook in 0.8.0): bij een ladekast met één lade (O5 en D2, n = 1) is de romp 160 × 42 en 125 diep. Het bodempaneel van het binnenkruis is kleiner dan de helft van een wandpaneel. Het recept begon dan op een wand: de "bodem" hing halverwege tegen de onderplaat en de wanden staken door het karton.
+  - `kern/bekleding/vouwreeks.ts`: een binnenkruis begint altijd op zijn middenpaneel (de bodem). De grens van de helft geldt alleen nog voor de andere binnenvellen.
+  - De stapbladen "Romp binnen bekleden" van O5 en D2 met één lade zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 5 → 3, BC3x 447 → 441; geen telling gestegen.
+  - **Nog niet goed:** in de beelden 4c en 4e liggen de panelen die nog niet zijn aangedrukt, door de wanden heen of los op de bodem. Bekeken: `o5-n1` stap 4; `d2-n1` is alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

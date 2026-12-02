@@ -563,3 +563,19 @@ describe("H15.3: het binnenvel van een lage bak is alleen een bodemvel", () => {
     expect(panelen[0]!.punten.length).toBe(4);
   });
 });
+
+// H5, BR1 (plan 0.8.1, P3): de romp van een ladekast met één lade is diep en smal (160 × 42, 125 diep). Het bodempaneel
+// van het binnenkruis is dan kleiner dan de helft van een wandpaneel. Het vel begint toch op de bodem (de rugwand R).
+describe("H5: het binnenvel van een diepe, smalle romp begint op de rugwand", () => {
+  const o0 = nieuwOntwerpVan("o5", "nl");
+  const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, n: { waarde: 1, bron: "gebruiker", status: "vastgezet" } } });
+  const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+  const s = m.stappen.find((x) => x.id.startsWith("romp.binnen"))!;
+  it("het vel ligt op de rugwand en op alle wanden", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+  it("het eerste paneel dat wordt aangedrukt is de bodem", () => {
+    const eerste = s.beelden.find((b) => b.soort === "aandrukken")!;
+    expect(eerste.papier.filter((p) => !p.geest && p.actie).map((p) => p.rol)).toEqual(["bodem"]);
+  });
+});
