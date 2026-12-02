@@ -81,8 +81,18 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const plaatVan = new Map<string, string>();
   for (const o of c.onderdelen.filter((x) => x.id !== kast?.id)) {
     const blokken = dicht.filter((b) => o.blokken.includes(b.id));
-    const p = blokken.length ? contactVlakken(blokken, kastPlaten)[0]?.gastheer.blok : undefined;
+    // HM4, N52: de plaat uit de samenvoeging ("romp op K1"); zonder: de plaat die het onderdeel raakt
+    const vaste = c.samenvoegingen.find((x) => x.plaat && x.delen.at(-1) === o.id)?.plaat;
+    const p = (vaste && kastPlaten.some((k) => k.id === vaste) ? vaste : undefined) ?? (blokken.length ? contactVlakken(blokken, kastPlaten)[0]?.gastheer.blok : undefined);
     if (p) for (const b of blokken) plaatVan.set(b.id, p);
+  }
+  // HM3, O18 (N52): een onderdeel dat geen plaat raakt (de schotten in de romp), volgt de plaat van het onderdeel
+  // waar het aan vastzit
+  for (const o of c.onderdelen.filter((x) => x.id !== kast?.id)) {
+    const blokken = dicht.filter((b) => o.blokken.includes(b.id));
+    if (blokken.length === 0 || blokken.some((b) => plaatVan.has(b.id))) continue;
+    const vriend = [...(c.samen?.get(o.id) ?? [])].flatMap((id) => c.onderdelen.find((x) => x.id === id)?.blokken ?? []).find((id) => plaatVan.has(id));
+    if (vriend) for (const b of blokken) plaatVan.set(b.id, plaatVan.get(vriend)!);
   }
   const matrixOpKast = (M: Map<string, Mat>, b: Blok3D): Mat => M.get(b.volgt ?? b.id) ?? M.get(plaatVan.get(b.id) ?? "") ?? EENHEID;
   if (kast && (c.r.scharnieren?.length ?? 0) > 0 && s.verbinding === "lijm") {

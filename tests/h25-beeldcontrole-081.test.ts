@@ -156,8 +156,11 @@ describe("N48: de nieuwe controles staan in het regeldocument", () => {
 describe("BC29: één plaat per vel", () => {
   const w = (actie: string[]) => ({ actie, richting: [0, -1, 0] as Vec3, afstand: 25, begin: [0, 25, 0] as Vec3, eind: [0, 0, 0] as Vec3 });
   it("SK en SL samen op één vel is een fout", () => {
-    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1", "SL1"]) })))).toHaveLength(1);
-    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, beweging: w(["SK1"]) })))).toEqual([]);
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, noemt: ["SK", "SL"], beweging: w(["SK1", "SL1"]) })))).toHaveLength(1);
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, noemt: ["SK"], beweging: w(["SK1"]) })))).toEqual([]);
+    // N52: wat aan de plaat vastzit, beweegt mee; dat is geen tweede plaat op het vel
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, noemt: ["MK"], beweging: w(["MK", "A", "B1"]) })))).toEqual([]);
+    expect(bc29(model(beeld({ zin: { sleutel: "beeld.plaatOpVel" }, noemt: ["MD"], beweging: w(["MD1", "MD2"]) })))).toHaveLength(1);
   });
 });
 

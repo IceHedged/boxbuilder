@@ -56,6 +56,8 @@ export interface Samenvoeging {
   segment?: string;
   /** A10: maat pas na passen bekend (stopstrook). */
   meetNa?: boolean;
+  /** HM4, N52: de plaat van de kast waar het nieuwe onderdeel op gelijmd wordt ("K1", "K3"); niet uit het contact geraden. */
+  plaat?: string;
   /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */
   eerst?: boolean;
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
@@ -116,7 +118,7 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
     case "o2":
       return {
         delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm" }],
+        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm", plaat: "K1" }],
       };
     case "o3a":
       return {
@@ -126,8 +128,8 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
           { id: "kast", soort: "kast", bij: ids("K1", "K2", "K3") },
         ],
         samen: [
-          { id: "binnenbakOpK1", delen: ["kast", "binnenbak"], verbinding: "lijm" },
-          { id: "buitenbakOpK3", delen: ["kast", "binnenbak", "buitenbak"], verbinding: "lijm" },
+          { id: "binnenbakOpK1", delen: ["kast", "binnenbak"], verbinding: "lijm", plaat: "K1" },
+          { id: "buitenbakOpK3", delen: ["kast", "binnenbak", "buitenbak"], verbinding: "lijm", plaat: "K3" },
         ],
       };
     case "o3":
@@ -140,10 +142,10 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
           lade,
         ].filter((d): d is Def => r.blokken.some(d.bij)),
         samen: [
-          { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm" },
+          { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm", plaat: "K1" },
           // H2 punt 5, G3, N51 (besluit V17): de dekselbak heeft geen bodem; het midden van zijn binnenkruis ligt op K3.
           // Hij komt dus op K3 vóór hij binnen bekleed wordt (uitzondering op GV4): fase 5 klaar, vóór fase 6
-          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const, fase: { dekselbak: 5 }, voor: { dekselbak: 6 } }] : []),
+          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const, plaat: "K3", fase: { dekselbak: 5 }, voor: { dekselbak: 6 } }] : []),
           ...ladePassen("romp"),
         ],
       };

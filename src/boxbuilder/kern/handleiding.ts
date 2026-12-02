@@ -64,6 +64,8 @@ export interface HStap {
   meetNa?: boolean;
   /** HL4: blok-ids in de tekening; `nieuw` in de accentkleur, de rest grijs. */
   zichtbaar: string[];
+  /** HM3, N52: bij een stap van een onderdeel: de blok-ids van de onderdelen die er al aan vastzitten (lijm, inzet, linnen). */
+  vast?: string[];
   nieuw: string[];
   /** HL8: herhaalde bouwsteen: de stap één keer, met "× n". */
   herhaling?: number;
@@ -271,13 +273,27 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       return true;
     });
   };
+  // HM3, N52: per onderdeel de onderdelen die er al aan vastzitten (een schuifverbinding telt niet: de lade is los)
+  const aanElkaar = new Map<string, Set<string>>(onderdelen.map((x) => [x.id, new Set([x.id])]));
+  const vastAan = (x: Onderdeel): string[] =>
+    [...(aanElkaar.get(x.id) ?? [])]
+      .filter((id) => id !== x.id)
+      .flatMap((id) => onderdelen.find((d) => d.id === id)?.blokken ?? [])
+      .filter((id) => {
+        const b = perBlok.get(id)!;
+        if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
+        if (sluitingIds.includes(id)) return sluitingGedaan;
+        if (lusjes.some((l) => l.id === id)) return lusjeGedaan;
+        return true;
+      });
   const strokenVan = (ids: string[]) => ids.flatMap((id) => scharnierPer.get(id)?.stroken.map((s) => s.id) ?? []);
 
   const stap = (x: Onderdeel, f: number, s: Omit<HStap, "nummer" | "aanzicht" | "onderdeel" | "fase" | "zichtbaar" | "herhaling">) => {
     const eerste = !begonnen.has(x.id);
     begonnen.add(x.id);
     for (const id of s.scharnieren) gedaanStroken.add(id);
-    uit.push({ ...s, onderdeel: x.id, fase: f, zichtbaar: zichtbaarVan(x), ...(x.herhaling ? { herhaling: x.herhaling } : {}), ...(eerste ? { nieuwOnderdeel: true } : {}) });
+    const vast = vastAan(x);
+    uit.push({ ...s, onderdeel: x.id, fase: f, zichtbaar: zichtbaarVan(x), ...(vast.length ? { vast } : {}), ...(x.herhaling ? { herhaling: x.herhaling } : {}), ...(eerste ? { nieuwOnderdeel: true } : {}) });
   };
   const naam = (x: Onderdeel) => ({ onderdeel: x.naam ?? `onderdeel.${x.id}` });
 
@@ -291,6 +307,10 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (taak.soort === "samen") {
       const s = taak.s;
       for (const d of s.delen) geheel.add(d);
+      if (s.verbinding !== "schuif") {
+        const groep = new Set(s.delen.flatMap((d) => [...(aanElkaar.get(d) ?? [d])]));
+        for (const d of groep) aanElkaar.set(d, groep);
+      }
       for (const id of s.scharnieren) gedaanStroken.add(id);
       const nieuwDeel = onderdelen.find((d) => d.id === s.delen.at(-1))!;
       // SC5: schotten plaatsen: de gastheer alleen (het exemplaar met de eerste schotten), met de schotten

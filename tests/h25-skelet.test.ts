@@ -47,10 +47,15 @@ describe("RC1–RC3: skelet bouwen", () => {
 });
 
 describe("OM1: omdraaien en terug", () => {
-  it("o3: na het binnen bekleden van de omgedraaide dekselbak volgt 'Draai terug'", () => {
-    const m = model("o3");
-    const om = m.stappen.filter((s) => s.beelden[0]?.soort === "omdraaien");
-    expect(om.length).toBeGreaterThan(0);
-    for (const s of om) expect(s.beelden.at(-1)!.zin.sleutel).toBe("beeld.draaiTerug");
+  it("o3: elke stap die met 'Draai om' begint, eindigt met 'Draai terug'", () => {
+    for (const s of model("o3").stappen.filter((x) => x.beelden[0]?.soort === "omdraaien")) expect(s.beelden.at(-1)!.zin.sleutel).toBe("beeld.draaiTerug");
+  });
+  // N51, N52 (plan 0.8.1): de dekselbak van o3 staat bij binnen bekleden al op K3; de kast ligt plat open (HM4), dus er
+  // is niets om te draaien
+  it("o3: dekselbak binnen bekleden: op de platte kast, zonder 'Draai om' en 'Draai terug'", () => {
+    const s = model("o3").stappen.find((x) => x.id.startsWith("dekselbak.binnen"))!;
+    expect(s.beelden.some((b) => b.soort === "omdraaien")).toBe(false);
+    expect(s.beelden.every((b) => ["K1", "K2", "K3", "G"].every((id) => b.delen.some((d) => d.blok.id === id)))).toBe(true);
+    expect(s.beelden.map((b) => b.letter).join("")).toBe("abcdefghij".slice(0, s.beelden.length));
   });
 });

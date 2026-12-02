@@ -18,6 +18,7 @@ import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
+import { metWatVastzit } from "./geheel";
 import { samenvoegen } from "./samenvoegen";
 import { materiaalVan, werkstukStaat, type Staat } from "./werkstuk";
 
@@ -42,7 +43,7 @@ export interface BeeldmodelUit {
 }
 
 /** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
-export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean } = {}): BeeldmodelUit {
+export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; /** N52: false = alleen het eigen onderdeel van elke stap (om een recept los te testen). */ geheel?: boolean } = {}): BeeldmodelUit {
   const stappen = handleidingStappen(o, r);
   const staat = werkstukStaat(o, r, stappen);
   const vlakken = handleidingVlakken(o, r);
@@ -56,6 +57,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const gebruikt = [...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k);
   const kleuren = kiesKleuren(gebruikt);
   const fouten: string[] = [];
+  // HM4, N52: de plaat van de kast per onderdeel, uit de samenvoegingen
+  const vastePlaat = new Map(samenvoegingen.filter((s) => s.plaat).map((s) => [s.delen.at(-1)!, s.plaat!]));
   // HM3: per onderdeel wat er al aan vastzit (na elke samenvoeging bijgewerkt)
   const samen = new Map(onderdelen.map((x) => [x.id, new Set([x.id])]));
   const uit: StapBeelden[] = [];
@@ -181,6 +184,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       if (blijft) ligt.add(kd);
       else ligt.delete(kd);
     }
+    // HM3, N52: wat al aan het onderdeel vastzit, staat erbij, in de stand van het onderdeel
+    if (opties.geheel !== false) beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat });
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {

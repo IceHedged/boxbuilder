@@ -405,6 +405,32 @@ Dit is gebouwd en geprobeerd (`docs/0.8.1/plan/frontplaat-apart.patch`, 16 regel
 
 Hetzelfde gebrek zit nu in D2, D3, D4 en D7: de volgorde klopt, maar het bekleedbeeld toont het deel dat er al aan hangt niet. De oorzaak is O8 en O18 ("wat vastzit, hoort bij het werkstuk"). **Voorstel: dat deel van fase P4 eerst doen, vóór P2.** Het hangt niet van P2 af.
 
+### 9.3d Eén werkstuk gebouwd; vraag V18: het vel aan de scharnierrand
+
+Gebouwd op 2 december (regeldocument N52): een stap van een onderdeel tekent nu alles wat eraan vastzit, in de stand van dat onderdeel (`kern/instructie/geheel.ts`). Op een platte kast volgt een onderdeel de plaat uit de samenvoeging; de schotten volgen de romp.
+
+| Controle | Voor | Na |
+| --- | ---: | ---: |
+| BC30, wat vastzit ontbreekt in het beeld | 1 251 | 0 |
+| BC27, vast maar los getekend | 50 | 10 (bakkentoren met vakken, D6 met een schot in de lade: nog niet gezocht) |
+| BC3, papier in karton | 174 | 277 |
+| BC3x, papier door karton (exact) | 627 | 757 |
+
+**BC3 stijgt, en dat is een echte fout die nu zichtbaar is.** Op de standaardkaarten zijn het 24 meldingen, alle van dezelfde soort: papier van het ene deel in het karton van het deel dat er met een scharnier aan hangt.
+
+- Bakkentoren (bestond al in 0.8.0, was niet te zien): het vel van helft A loopt bij het scharnier door de wand van helft B (stap 5 en 6).
+- D2: de omslag van het deurvel aan de scharnierrand loopt door de achterwand R en de zijwand Z van de romp (9g, 9o); de strook van de romp loopt door de voorwand van de deur (6c).
+- D3: de omslag van het klepvel loopt door de voorwand van de bak (7k).
+
+De oorzaak: de uitslagen zijn gemaakt voor een los onderdeel, met een omslag aan elke rand. Met het scharnier onder het papier (N49) kan er aan de scharnierrand geen omslag om de rand: het linnen zit ervoor. Voor D7 is dit al besloten (N50: geen omslag langs de scharnierrand, één vel). Voor D2, D3, D4 en de bakkentoren nog niet.
+
+| Optie | Wat | Gevolg |
+| --- | --- | --- |
+| A | Aan de scharnierrand geen omslag: het vel stopt op de rand. Het linnen is in de naad te zien. | Kleine wijziging per uitslag. Twee vellen blijven twee vellen. |
+| B | Het vel loopt door over het scharnier op het andere deel (één vel, zoals D7 en een kast in sierpapier). | Minder naden, groter vel; elke template een nieuwe uitslag. |
+
+Voorstel: **A** voor D2, D3, D4 en de bakkentoren; D7 blijft bij N50. Tot het besluit staan deze meldingen apart geteld (`v18` in `tests/fixtures/0.8/nieuw-08.json`: 24; een test `it.fails` in `tests/h25-bekleden.test.ts`); het aantal mag alleen dalen.
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.

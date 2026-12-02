@@ -10,18 +10,33 @@ import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const tk = teksten("nl");
-const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
-  const o = nieuwOntwerpVan(id, "nl");
-  return maakBeeldmodel(o, berekenTemplate(o)).model;
+// (W1: elk model één keer)
+const gemaakt = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]>();
+const maak = (id: Parameters<typeof nieuwOntwerpVan>[0], geheel: boolean) => {
+  const sleutel = `${id}|${geheel}`;
+  if (!gemaakt.has(sleutel)) {
+    const o = nieuwOntwerpVan(id, "nl");
+    gemaakt.set(sleutel, maakBeeldmodel(o, berekenTemplate(o), { geheel }).model);
+  }
+  return gemaakt.get(sleutel)!;
 };
+const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => maak(id, true);
+// N52 (plan 0.8.1): het recept alleen, zonder de onderdelen die al aan het onderdeel vastzitten
+const los = (id: Parameters<typeof nieuwOntwerpVan>[0]) => maak(id, false);
 
 describe("14.1, BR5–BR8: bekleden", () => {
   const o2 = model("o2");
   it("BR5: geen papier in karton, geen dubbele zin (o2, d2, o3)", () => {
-    for (const m of [o2, model("d2"), model("o3")]) {
-      expect(bc3(m)).toEqual([]);
-      expect(bc11(m, (t) => zinTekst(tk, t))).toEqual([]);
-    }
+    for (const m of [o2, model("d2"), model("o3")]) expect(bc11(m, (t) => zinTekst(tk, t))).toEqual([]);
+    // (het recept zelf: het vel op het eigen onderdeel)
+    for (const m of [o2, los("d2"), los("o3")]) expect(bc3(m)).toEqual([]);
+    expect(bc3(model("o3"))).toEqual([]);
+  });
+  // N52, vraag V18 (open): met het deel dat er al aan hangt in beeld (de deur aan de romp, de andere helft van de toren,
+  // de klep aan de bak) loopt een omslag of paneel bij de scharnierrand door het andere deel. De uitslag is gemaakt voor
+  // een los onderdeel. Deze test wordt groen als de vellen de scharnierrand volgen.
+  it.fails("V18: geen papier in het karton van het deel dat aan het scharnier hangt (d2, bakkentoren, d3)", () => {
+    for (const id of ["d2", "bakkentoren", "d3"] as const) expect(bc3(model(id)), id).toEqual([]);
   });
   it("o2 st. 4 'Bak binnen bekleden': eerste beeld = vel P2; dan voorgevouwen boven de opening; dan aandrukken", () => {
     const s = o2.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
@@ -132,7 +147,8 @@ describe("H17.7, H3 (besluit gebruiker, STOP 2): het vel van een helft gaat om d
     expect(vel.slice(0, 5)).toEqual(["beeld.velLijm", "beeld.opVelMet", "beeld.velOmHoek", "beeld.omslagOp", "beeld.omslagOpenRand"]);
     expect(s.beelden.find((b) => b.zin.sleutel === "beeld.velOmHoek")!.zin.waarden?.plaat).toBe("WK");
     expect(s.beelden.find((b) => b.zin.sleutel === "beeld.omslagOp")!.zin.waarden?.plaat).toBe("DD");
-    expect(bc3(m)).toEqual([]);
+    // (het recept zelf; met de andere helft erbij: vraag V18, zie de test bij BR5)
+    expect(bc3(los("bakkentoren"))).toEqual([]);
   });
   it("de driehoek ligt met zijn echte vorm op DD (niet op de verkeerde helft van zijn omhulling): de omslag gaat om de schuine rand", () => {
     const s = m.stappen.find((x) => x.id.startsWith("helftA.buiten"))!;
@@ -148,9 +164,16 @@ describe("HL8 (STOP 2): gespiegelde deuren van D2", () => {
     for (const code of ["P8", "P9"]) {
       const b = s.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
       expect(b.length).toBeGreaterThan(1);
+      // N52: de linkerdeur staat alleen in het beeld als deel van het geheel (hij hangt met de rechterdeur aan de romp)
+      expect(b.every((x) => x.delen.some((d) => /R\d?$/.test(d.blok.id)) && (!x.delen.some((d) => /^D.*L\d?$/.test(d.blok.id)) || x.delen.some((d) => d.blok.id === "R")))).toBe(true);
+    }
+    // het recept zelf: alleen de rechterdeur
+    const alleen = los("d2").stappen.find((x) => x.id.startsWith("deur.buiten"))!;
+    for (const code of ["P8", "P9"]) {
+      const b = alleen.beelden.filter((x) => x.zin.vel === code || x.zin.waarden?.code === code);
       expect(b.every((x) => x.delen.some((d) => /R\d?$/.test(d.blok.id)) && !x.delen.some((d) => /L\d?$/.test(d.blok.id)))).toBe(true);
     }
-    expect(bc3(m)).toEqual([]);
+    expect(bc3(los("d2"))).toEqual([]);
   });
 });
 

@@ -824,7 +824,8 @@ export function bc27(m: Beeldmodel, g: VastGegevens, tol = 1): string[] {
   const afstand = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   for (const s of m.stappen) {
     for (const b of s.beelden) {
-      const karton = b.delen.map((d) => d.blok).filter((z) => z.materiaal === "karton" && !z.volgt && !isStrook(z));
+      // (KH5a: van een afgesneden wand het hele blok)
+      const karton = b.delen.map((d) => d.vol ?? d.blok).filter((z) => z.materiaal === "karton" && !z.volgt && !isStrook(z));
       const los = new Set<string>();
       for (let i = 0; i < karton.length; i++) for (let j = i + 1; j < karton.length; j++) {
         const [p, q] = [karton[i]!, karton[j]!];
@@ -850,11 +851,12 @@ export function vastGegevens(ctx: Pick<ControleContext, "r" | "vlakken">): VastG
   return { onderdelen, samenvoegingen, dicht: standVan(ctx.r, { open: 0, lades: {}, deksel: 0 }, handleidingBlokken(ctx.r)), draait: new Set((ctx.r.scharnieren ?? []).flatMap((s) => s.blokken)) };
 }
 
-/** BC29: een beeld legt ten hoogste één losse plaat op een vel (elk schot heeft zijn eigen vel). */
+/** BC29: een beeld legt ten hoogste één losse plaat op een vel (elk schot heeft zijn eigen vel). De zin noemt de platen (wat aan een plaat vastzit en meebeweegt, telt niet: N52). */
 export function bc29(m: Beeldmodel): string[] {
   return alleBeelden(m)
-    .filter((b) => b.zin.sleutel === "beeld.plaatOpVel" && (b.beweging?.actie.length ?? 0) > 1)
-    .map((b) => `${fmt(b)}: ${b.beweging!.actie.join(", ")} samen op één vel`);
+    .map((b) => ({ b, platen: b.zin.sleutel === "beeld.plaatOpVel" ? (b.beweging?.actie ?? []).filter((id) => (b.noemt ?? []).includes(id.replace(/\d+[a-z]?$/, "")) || (b.noemt ?? []).includes(id)) : [] }))
+    .filter((x) => x.platen.length > 1)
+    .map((x) => `${fmt(x.b)}: ${x.platen.join(", ")} samen op één vel`);
 }
 
 /** BC30: de soorten onderdelen die uit losse platen bestaan of zelf scharnieren (hun stappen tekenen de platen los of plat). */
