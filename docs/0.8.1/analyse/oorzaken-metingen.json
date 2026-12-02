@@ -1,0 +1,185 @@
+{
+ "O1": {
+  "ergste": {
+   "label": "P5",
+   "naam": "kap.1",
+   "laag": "kap.buiten",
+   "contour": 23,
+   "vouwlijnen": 23,
+   "hulpvouwen": 0,
+   "panelen": 218
+  },
+  "zonderHulpvouwen": 218,
+  "korteVouwlijnen": 18,
+  "zonderKorteVouwlijnen": 10,
+  "alle": [
+   {
+    "label": "P5",
+    "naam": "kap.1",
+    "laag": "kap.buiten",
+    "contour": 23,
+    "vouwlijnen": 23,
+    "hulpvouwen": 0,
+    "panelen": 218
+   },
+   {
+    "label": "P6",
+    "naam": "kap.2",
+    "laag": "kap.buiten",
+    "contour": 23,
+    "vouwlijnen": 23,
+    "hulpvouwen": 0,
+    "panelen": 218
+   }
+  ]
+ },
+ "O1b": [
+  {
+   "geval": "kraagdoos-std",
+   "label": "P7",
+   "naam": "binnenbodem",
+   "panelen": 21
+  },
+  {
+   "geval": "o2-std",
+   "label": "P5",
+   "naam": "linnen",
+   "panelen": 21
+  },
+  {
+   "geval": "o3a-std",
+   "label": "P5",
+   "naam": "linnen",
+   "panelen": 21
+  },
+  {
+   "geval": "o3-std",
+   "label": "P3",
+   "naam": "strook",
+   "panelen": 26
+  },
+  {
+   "geval": "o3-std",
+   "label": "P7",
+   "naam": "linnen",
+   "panelen": 21
+  },
+  {
+   "geval": "o4-std",
+   "label": "P1",
+   "naam": "strook",
+   "panelen": 26
+  },
+  {
+   "geval": "o4-std",
+   "label": "P7",
+   "naam": "linnen",
+   "panelen": 33
+  },
+  {
+   "geval": "chitsu-A-std",
+   "label": "P2",
+   "naam": "linnen",
+   "panelen": 33
+  },
+  {
+   "geval": "chitsu-B-std",
+   "label": "P1",
+   "naam": "vel",
+   "panelen": 33
+  },
+  {
+   "geval": "chitsu-B-std",
+   "label": "P2",
+   "naam": "linnen",
+   "panelen": 57
+  },
+  {
+   "geval": "chitsu-C-std",
+   "label": "P1",
+   "naam": "vel",
+   "panelen": 33
+  },
+  {
+   "geval": "chitsu-C-std",
+   "label": "P2",
+   "naam": "linnen",
+   "panelen": 57
+  },
+  {
+   "geval": "d7-std",
+   "label": "P5",
+   "naam": "kap.1",
+   "panelen": 218
+  },
+  {
+   "geval": "d7-std",
+   "label": "P6",
+   "naam": "kap.2",
+   "panelen": 218
+  },
+  {
+   "geval": "veelhoek-std",
+   "label": "P1",
+   "naam": "strook",
+   "panelen": 27
+  }
+ ],
+ "O2": {
+  "aantal": 20,
+  "voorbeelden": [
+   "o2-sjabloon-een 9b (binnenlinnen): Vouw vel P6 losjes voor en laat het in de opening zakken.",
+   "o2-sjabloon-een 9c (binnenlinnen): Strijk vel P6 glad op de bodem.",
+   "o2-sjabloon-een 9e (binnenlinnen): Vouw vel P8 losjes voor en laat het in de opening zakken.",
+   "o2-sjabloon-een 9f (binnenlinnen): Strijk vel P8 glad op de bodem.",
+   "kraagdoos-std 6b (kraag): Vouw vel P3 losjes voor en laat het in de opening zakken.",
+   "kraagdoos-std 6c (kraag): Strijk vel P3 glad op de bodem.",
+   "kraagdoos-std 6i (kraag): Vouw vel P5 losjes voor en laat het in de opening zakken.",
+   "kraagdoos-std 6j (kraag): Strijk vel P5 glad op de bodem.",
+   "chitsu-A-std 3b (binnenlinnen): Vouw vel P3 losjes voor en laat het in de opening zakken.",
+   "chitsu-A-std 3c (binnenlinnen): Strijk vel P3 glad op de bodem.",
+   "chitsu-A-std 3e (binnenlinnen): Vouw vel P4 losjes voor en laat het in de opening zakken.",
+   "chitsu-A-std 3f (binnenlinnen): Strijk vel P4 glad op de bodem."
+  ],
+  "binnen": [
+   "binnen-kruis",
+   "binnenlinnen",
+   "kast-binnen",
+   "kraag",
+   "binnenbodem",
+   "binnen-deksel"
+  ]
+ },
+ "O2b": {
+  "recepten": 18,
+  "vlaktypen": 18,
+  "soorten": [
+   "kruis",
+   "strook",
+   "binnen",
+   "kast",
+   "schot",
+   "veelhoekKraag",
+   "plaat",
+   "polygoon"
+  ]
+ },
+ "O3": [
+  "binnendoos: MK draait"
+ ],
+ "O4": {
+  "meerDan2RegelsIn73mm": 4,
+  "meerDan15Woorden": 46,
+  "voorbeelden": [
+   "kraagdoos-std 2c: Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "kraagdoos-std 8c: Lijm de zijrand van H1 en H2 en zet H1 en H2 tegen F, G2 en G1.",
+   "o1-std 2c: Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "o2-std 2c: Lijm de zijrand van C1 en C2 en zet C1 en C2 tegen A, B2 en B1.",
+   "o2-std 10b: Zet de bak op de kast, 3,3 mm van de voorrand en 2,2 mm van de achterrand.",
+   "o3a-std 2c: Lijm de zijrand van C1a en C1b en zet C1a en C1b tegen A1 en B1.",
+   "o3a-std 5c: Lijm de zijrand van C2a en C2b en zet C2a en C2b tegen A2 en B2.",
+   "o3a-std 9a: Lijm strook K1–K2–K3 en leg hem over K2 (27 mm) en de spleten van 3 mm; 10 mm op K1 en op K3."
+  ]
+ },
+ "O5": "stap 13 (samen.bakkenVerlijmen): HM2: geen vrije baan (L3B1 raakt DA2; L3B2 raakt pen2; L3B2 raakt pen2; L3B1 raakt WB1; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3B2 raakt pen2; L3C1 raakt WB1; L3B2 raakt pen2; L3C1 raakt"
+}

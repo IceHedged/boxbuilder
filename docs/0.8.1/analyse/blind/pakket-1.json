@@ -1,0 +1,242 @@
+[
+ {
+  "nr": 1,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/3b.png"
+ },
+ {
+  "nr": 2,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/3d.png"
+ },
+ {
+  "nr": 3,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/3f.png"
+ },
+ {
+  "nr": 4,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/4b.png"
+ },
+ {
+  "nr": 5,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/4f.png"
+ },
+ {
+  "nr": 6,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/4l.png"
+ },
+ {
+  "nr": 7,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/6b.png"
+ },
+ {
+  "nr": 8,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/6g.png"
+ },
+ {
+  "nr": 9,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/6l.png"
+ },
+ {
+  "nr": 10,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/7a.png"
+ },
+ {
+  "nr": 11,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/7b.png"
+ },
+ {
+  "nr": 12,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/7c.png"
+ },
+ {
+  "nr": 13,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/10b.png"
+ },
+ {
+  "nr": 14,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/10e.png"
+ },
+ {
+  "nr": 15,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/10h.png"
+ },
+ {
+  "nr": 16,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/11a.png"
+ },
+ {
+  "nr": 17,
+  "png": "docs/0.8.1/analyse/blind/kraagdoos-std/11b.png"
+ },
+ {
+  "nr": 18,
+  "png": "docs/0.8.1/analyse/blind/o1-std/4b.png"
+ },
+ {
+  "nr": 19,
+  "png": "docs/0.8.1/analyse/blind/o1-std/4d.png"
+ },
+ {
+  "nr": 20,
+  "png": "docs/0.8.1/analyse/blind/o1-std/4f.png"
+ },
+ {
+  "nr": 21,
+  "png": "docs/0.8.1/analyse/blind/o1-std/5b.png"
+ },
+ {
+  "nr": 22,
+  "png": "docs/0.8.1/analyse/blind/o1-std/5e.png"
+ },
+ {
+  "nr": 23,
+  "png": "docs/0.8.1/analyse/blind/o1-std/5h.png"
+ },
+ {
+  "nr": 24,
+  "png": "docs/0.8.1/analyse/blind/o1-std/6a.png"
+ },
+ {
+  "nr": 25,
+  "png": "docs/0.8.1/analyse/blind/o1-std/6b.png"
+ },
+ {
+  "nr": 26,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/3b.png"
+ },
+ {
+  "nr": 27,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/3d.png"
+ },
+ {
+  "nr": 28,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/3g.png"
+ },
+ {
+  "nr": 29,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/4b.png"
+ },
+ {
+  "nr": 30,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/4c.png"
+ },
+ {
+  "nr": 31,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/4e.png"
+ },
+ {
+  "nr": 32,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/5b.png"
+ },
+ {
+  "nr": 33,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/5c.png"
+ },
+ {
+  "nr": 34,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/5d.png"
+ },
+ {
+  "nr": 35,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/6a.png"
+ },
+ {
+  "nr": 36,
+  "png": "docs/0.8.1/analyse/blind/o1-pennenbak/6b.png"
+ },
+ {
+  "nr": 37,
+  "png": "docs/0.8.1/analyse/blind/o2-std/3b.png"
+ },
+ {
+  "nr": 38,
+  "png": "docs/0.8.1/analyse/blind/o2-std/3d.png"
+ },
+ {
+  "nr": 39,
+  "png": "docs/0.8.1/analyse/blind/o2-std/3g.png"
+ },
+ {
+  "nr": 40,
+  "png": "docs/0.8.1/analyse/blind/o2-std/6a.png"
+ },
+ {
+  "nr": 41,
+  "png": "docs/0.8.1/analyse/blind/o2-std/6b.png"
+ },
+ {
+  "nr": 42,
+  "png": "docs/0.8.1/analyse/blind/o2-std/7b.png"
+ },
+ {
+  "nr": 43,
+  "png": "docs/0.8.1/analyse/blind/o2-std/7c.png"
+ },
+ {
+  "nr": 44,
+  "png": "docs/0.8.1/analyse/blind/o2-std/7e.png"
+ },
+ {
+  "nr": 45,
+  "png": "docs/0.8.1/analyse/blind/o2-std/8a.png"
+ },
+ {
+  "nr": 46,
+  "png": "docs/0.8.1/analyse/blind/o2-std/8b.png"
+ },
+ {
+  "nr": 47,
+  "png": "docs/0.8.1/analyse/blind/o2-std/8c.png"
+ },
+ {
+  "nr": 48,
+  "png": "docs/0.8.1/analyse/blind/o2-std/8d.png"
+ },
+ {
+  "nr": 49,
+  "png": "docs/0.8.1/analyse/blind/o2-std/9b.png"
+ },
+ {
+  "nr": 50,
+  "png": "docs/0.8.1/analyse/blind/o2-std/9c.png"
+ },
+ {
+  "nr": 51,
+  "png": "docs/0.8.1/analyse/blind/o2-std/9e.png"
+ },
+ {
+  "nr": 52,
+  "png": "docs/0.8.1/analyse/blind/o2-std/10a.png"
+ },
+ {
+  "nr": 53,
+  "png": "docs/0.8.1/analyse/blind/o2-std/10b.png"
+ },
+ {
+  "nr": 54,
+  "png": "docs/0.8.1/analyse/blind/o2-std/10c.png"
+ },
+ {
+  "nr": 55,
+  "png": "docs/0.8.1/analyse/blind/o2-std/10d.png"
+ },
+ {
+  "nr": 56,
+  "png": "docs/0.8.1/analyse/blind/o2-std/10e.png"
+ },
+ {
+  "nr": 57,
+  "png": "docs/0.8.1/analyse/blind/o2-li150/6a.png"
+ },
+ {
+  "nr": 58,
+  "png": "docs/0.8.1/analyse/blind/o2-li150/6b.png"
+ },
+ {
+  "nr": 59,
+  "png": "docs/0.8.1/analyse/blind/o2-li150/8a.png"
+ },
+ {
+  "nr": 60,
+  "png": "docs/0.8.1/analyse/blind/o2-li150/8b.png"
+ }
+]
