@@ -201,6 +201,13 @@ describe("H13 sluiting", () => {
     expect(sluitingen(260)[1]).toBe(130);
     expect(sluitingen(120)[0]).toBe(30);
   });
+  it("S3: rand < 90 → 1 sluiting in het midden (twee pennen van 30 overlappen daar); 90 → 2", () => {
+    expect(sluitingen(62)).toEqual([31]);
+    expect(sluitingen(89.9)).toHaveLength(1);
+    expect(sluitingen(90)).toEqual([30, 60]);
+    // een aantal dat de gebruiker kiest, blijft
+    expect(sluitingen(62, 2)).toHaveLength(2);
+  });
 
   it("S4: vrije lengte = afstand klepkant tot midden lus + 12 (O4 24,5; chitsu A 24, C 25)", () => {
     expect(vrijeLengte(12.5)).toBe(24.5);

@@ -1245,7 +1245,7 @@ Tests: SC-a (clamshell met lade, schotten in romp en dekselbak: twee onderdelen,
 | --- | --- |
 | S1 | Pen 24–36 (standaard 30, breedte ca. 7, dikte ca. 3). Lipje: linnen band 8 breed. Lus: linnen band 6 breed. |
 | S2 | De pen zit aan de klep die als laatste sluit. De lus zit op het vlak waar die klep op valt. De pen ligt evenwijdig aan de rand; de lus staat haaks op de rand. |
-| S3 | Rand ≤ 250: 2 sluitingen; > 250: 3. Afstand tot het eind 0,22 × lengte, minstens 30. |
+| S3 | Rand < 90: 1 sluiting, in het midden (besluit gebruiker, 3 dec 2026: twee pennen van 30 op 30 van elk eind overlappen daar). Rand 90 … 250: 2 sluitingen; > 250: 3. Afstand tot het eind 0,22 × lengte, minstens 30. |
 | S4 | Vrije lengte lipje = afstand van de klepkant tot het midden van de lus + 12. Lijmvlak ≥ 25. |
 | S5 | Lus: 2 sneden evenwijdig aan de rand, afstand = penbreedte + 3, snedelengte = lusbreedte + 1, hoogte lus = pendikte + 1. |
 | S6 | Moment: ná de buitenbekleding, vóór de binnenbekleding. |

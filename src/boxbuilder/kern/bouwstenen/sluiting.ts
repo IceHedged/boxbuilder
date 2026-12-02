@@ -10,8 +10,9 @@ export const LIJMVLAK = 25;
 
 /** S3: posities van de sluitingen langs een rand (afstand vanaf het begin). */
 export function sluitingen(rand: number, aantal: "auto" | number = "auto"): number[] {
-  // S3: rand ≤ 250: 2 sluitingen; > 250: 3
-  const n = aantal === "auto" ? (rand <= 250 ? 2 : 3) : aantal;
+  // S3: rand < 90: 1 sluiting, in het midden (besluit gebruiker, 3 dec 2026: twee pennen van 30 op 30 van elk eind
+  // overlappen daar); rand ≤ 250: 2 sluitingen; > 250: 3
+  const n = aantal === "auto" ? (rand < 90 ? 1 : rand <= 250 ? 2 : 3) : aantal;
   if (n === 1) return [rand / 2];
   // S3: afstand tot het eind 0,22 × lengte, minstens 30
   const eind = Math.max(0.22 * rand, 30);

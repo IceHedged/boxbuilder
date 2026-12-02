@@ -213,6 +213,11 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen van deze stappen zijn veranderd (W4). Tests in `tests/h25-werkstuk.test.ts`. BC29 en BC32 staan in de lijst KLAAR van de zware test: zij blijven 0.
   - Meting: BC2b 1 947 → 1 944; geen telling gestegen (één geval van D2: BC2b + 1, chitsu − 4).
   - **Nog niet goed:** BC3 19 (bakkentoren-klein: twee pennen overlappen; regel S3 dekt een rand korter dan 90 mm niet, gemeld). Chitsu met dunne platen in linnen: de zin zegt "laat het in de opening zakken" bij een platte plaat. D2 stap 12: de plaat die wacht, hangt boven de tafel. Bekeken: `d2-std` stap 12 en 13, `chitsu-B-dunne-linnen` stap 5; de andere gevallen zijn alleen gemeten.
+- **P4: S3: een rand korter dan 90 mm krijgt één sluiting, in het midden** (H13, besluit gebruiker 3 dec 2026):
+  - De regel dekte een korte rand niet: 2 sluitingen op 30 mm van elk eind; de twee pennen van 30 mm lagen in elkaar (bakkentoren 60 × 60).
+  - Regeldocument S3 en `kern/bouwstenen/sluiting.ts`: rand < 90 → 1 sluiting; 90 … 250 → 2; > 250 → 3. Een aantal dat de gebruiker kiest, blijft. Test in `tests/h11-bouwstenen.test.ts`.
+  - Stuklijst, aftekentekening en stapbladen van een doos met zo'n korte rand zijn veranderd (W4).
+  - Meting: BC3 19 → 0; geen telling gestegen. BC3 staat in de lijst KLAAR van de zware test. Alleen gemeten, niet bekeken.
 
 ## Analyse 0.8.1 – 1 december 2026
 
