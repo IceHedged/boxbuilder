@@ -91,7 +91,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       polyVlak(
         "deksel.binnen",
         "binnen",
-        [{ naam: "plaat", punten: nHoek(nn, Wp), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["F"]] }, { ...rechthoekDeel("strook", nn * Wp * tan + OVERLAP, binnenhoogte, [0, 0, 0, 0]), doel: [ids] }],
+        [{ naam: "plaat", punten: nHoek(nn, Wp), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["F"]] }, { ...rechthoekDeel("strook", nn * Wp * tan + OVERLAP, binnenhoogte, [0, 0, 0, 0]), knikken: Array.from({ length: nn }, (_, k) => (k + 1) * Wp * tan), doel: [ids] }],
         [...zijden(ids, "binnen", "links"), ...zijden(["F"], "binnen", "onder")],
         "dekselBouwen",
         { zichtbaar: "open" },

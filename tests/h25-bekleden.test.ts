@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { bc11, bc16, bc19, bc3 } from "../src/boxbuilder/kern/instructie/controle";
 import { basisRol } from "../src/boxbuilder/kern/instructie/bekleden";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
@@ -372,5 +373,21 @@ describe("VH8: de binnenstrook van de veelhoekbak ligt op alle wanden", () => {
     const straal = (q: readonly number[]) => Math.hypot(q[0]!, q[2]!);
     const buiten = Math.max(...wanden.flatMap((d) => [straal(d.blok.min), straal(d.blok.max)]));
     for (const p of panelen) for (const q of p.punten) expect(straal(q)).toBeLessThan(buiten);
+  });
+});
+
+// VH8 (plan 0.8.1, P3): ook de binnenstrook van het opgezette deksel van de veelhoekbak vouwt in elke binnenhoek.
+describe("VH8: de binnenstrook van het veelhoekdeksel ligt op alle dekselwanden", () => {
+  it("BC19: de strook ligt op elke wand G; n panelen + de overlap", () => {
+    const o0 = nieuwOntwerpVan("veelhoek", "nl");
+    const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, bovenkant: { waarde: 1, bron: "gebruiker", status: "vastgezet" } } });
+    const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
+    const s = m.stappen.find((x) => /^deksel.binnen/.test(x.id))!;
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+    const eind = s.beelden.filter((b) => !/omdraaien/.test(b.soort)).at(-1)!;
+    const wanden = eind.delen.filter((d) => /^G\d+$/.test(d.blok.id)).length;
+    const perVel = new Map<string, number>();
+    for (const p of eind.papier) if (!p.id.includes(":voor") && p.punten.length >= 3) perVel.set(p.id.split(":")[0]!, (perVel.get(p.id.split(":")[0]!) ?? 0) + 1);
+    expect(Math.max(...perVel.values())).toBe(wanden + 1);
   });
 });

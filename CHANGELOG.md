@@ -91,7 +91,8 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **De uitslag en de aftekentekening van de binnenstrook van de veelhoekbak tonen nu n vouwlijnen** (W4). De maten zijn niet veranderd.
   - Test in `tests/h25-bekleden.test.ts`. Meting: BC19 38 → 27.
   - **Gestegen, nog niet opgelost (P5):** BC2b 1 848 → 1 864 (het nieuwe vouwbeeld: de binnenkant is deels afgedekt), BC2 17 → 18, BC3x 498 → 499.
-  - **Nog niet goed:** in het beeld "plaatsen" (4b) staat de strook nog plat door de wanden voor hij vouwt; de zin noemt de wanden "omslagen". Bekeken: `veelhoek-std` stap 4; de andere gevallen niet.
+  - Ook de binnenstrook van het opgezette deksel (vouwlijn op k · Wp · tan(180°/n)): BC19 27 → 23; BC2b 1 864 → 1 868, BC3x 499 → 502 (P5). Bekeken: `veelhoek-kraag` stap 9.
+  - **Nog niet goed:** in het beeld "plaatsen" (4b) staat de strook nog plat door de wanden voor hij vouwt; de zin noemt de wanden "omslagen". Bekeken: `veelhoek-std` stap 4; de andere gevallen niet. **De kraagstap van de veelhoek (`veelhoek-kraag` stap 5) is nog fout:** de strook is in 5b tot 5l bijna niet te zien en de zinnen tellen negen wanden bij een achthoek.
 ## Analyse 0.8.1 – 1 december 2026
 
 Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).
