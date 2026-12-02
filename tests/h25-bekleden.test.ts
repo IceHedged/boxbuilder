@@ -284,3 +284,32 @@ describe("N56 d: het doel van een vel zonder doel uit de template", () => {
     expect(doelen("d2", /romp.buiten/).uit.size).toBe(0);
   });
 });
+
+// H15.3 (wand-3), H2, H3 (plan 0.8.1, P3): een strook om drie wanden loopt om de bak, niet van de bak af; de overmaat
+// aan de rugkant steekt voorbij de open rand (na drogen gelijk snijden).
+describe("H15.3 wand-3: de strook om drie wanden ligt op alle drie de wanden", () => {
+  it.each([["o3", /^dekselbak.buiten/, ["H2", "G", "H1"]], ["o3a", /^binnenbak.buiten/, ["C1a", "B1", "C1b"]], ["o3a", /^buitenbak.buiten/, ["C2a", "B2", "C2b"]]] as const)("%s %s", (id, stap, wanden) => {
+    const m = model(id);
+    const s = m.stappen.find((x) => stap.test(x.id))!;
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+    // elke wand heeft aan het eind een groot paneel op zijn buitenzijde (≤ 0,6 mm)
+    const eind = s.beelden.at(-1)!;
+    for (const w of wanden) {
+      const blok = eind.delen.find((d) => d.blok.id === w)!.blok;
+      const as = blok.max[0] - blok.min[0] < blok.max[2] - blok.min[2] ? 0 : 2;
+      const op = eind.papier.filter((p) => !p.id.includes(":voor") && p.punten.every((q) => Math.min(Math.abs(q[as]! - blok.min[as]), Math.abs(q[as]! - blok.max[as])) < 0.6));
+      const hoog = (p: (typeof op)[number]) => Math.max(...p.punten.map((q) => q[1])) - Math.min(...p.punten.map((q) => q[1]));
+      expect(op.some((p) => hoog(p) > 0.8 * (blok.max[1] - blok.min[1])), w).toBe(true);
+    }
+  });
+  it("de overmaat (2 mm) steekt voorbij de open rand van de eerste wand; aan de hoek ligt het paneel op de rib", () => {
+    const m = model("o3");
+    const s = m.stappen.find((x) => /^dekselbak.buiten/.test(x.id))!;
+    const eind = s.beelden.at(-1)!;
+    const [g, h] = ["G", "H2"].map((id) => eind.delen.find((d) => d.blok.id === id)!.blok);
+    const p = eind.papier.filter((q) => q.punten.every((z) => Math.abs(z[0] - h!.max[0]) < 0.6)).sort((a, b) => b.punten.length - a.punten.length)
+      .map((q) => q.punten.map((z) => z[2])).sort((a, b) => Math.max(...b) - Math.min(...b) - (Math.max(...a) - Math.min(...a)))[0]!;
+    expect(Math.max(...p)).toBeCloseTo(g!.max[2], 3);
+    expect(Math.min(...p)).toBeCloseTo(h!.min[2] - 2, 3);
+  });
+});

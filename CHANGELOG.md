@@ -75,6 +75,11 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Tests: `tests/h20-scharnier-onder-papier.test.ts` (uitslag, één vel, stand van de klep, BC19 en BC3 = 0, standaard en hele klep), `tests/h18-d7-kappen.test.ts` (lijst van vlakken). Meting (alleen D7 verandert): BC3x 563 → 543 (7 → 3 per geval), BC2b 1 838 → 1 829, beelden 7 464 → 7 443.
   - **Nog niet goed (P3):** de namen in de beelden van de klep ("paneel") en de zinnen van 5c tot 5f noemen de klep niet. De stappagina's van D7 zijn gerenderd en bekeken voor `d7-std` en `d7-heleklep-zonder-uitsparing`, stap 5; de andere stappen en gevallen niet.
 
+- **P3: de strook om drie wanden loopt om de bak** (H15.3 wand-3; de dekselbak van O3, de binnenbak en de buitenbak van O3a):
+  - De fout (ook in 0.8.0): de strook begon op de goede zijwand, maar liep van de bak af en bleef plat staan; de omslag zat aan de verkeerde rand. Nu: zijwand → rugwand → zijwand, daarna de rand naar binnen.
+  - `kern/bekleding/vouwreeks.ts`: bij een strook wordt de stand van het basispaneel getoetst aan de rest van het vel; een andere stand wint alleen als hij duidelijk beter past (een strook rondom houdt zijn stand). Het basispaneel komt op zijn wand zonder de overmaat (na drogen gelijk snijden): de overmaat steekt voorbij de open rand.
+  - Test in `tests/h25-bekleden.test.ts`. Meting: BC19 59 → 43, BC3x 543 → 514. **Gestegen, nog niet opgelost (P5, aanzicht):** BC2b 1 829 → 1 840 (o3 en o3a: de omslag ligt nu binnen in de bak en is in sommige beelden afgedekt).
+  - Bekeken: `o3-std` stap 6. De andere gevallen zijn niet opnieuw gerenderd.
 ## Analyse 0.8.1 – 1 december 2026
 
 Analyse van de handleidingen van Boxbuilder 0.8.0 (branch `analyse-0.8.1`). De code van de app is niet veranderd. De documenten staan in [docs/0.8.1/analyse](docs/0.8.1/analyse/).

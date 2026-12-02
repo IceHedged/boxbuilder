@@ -567,23 +567,42 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   basis = kiesBasis?.(lijst) ?? basis;
   const groepen = doelGroepen(skelet, zijden, soort === "polygoon");
   // een kast: het hele vel (platen + omslag) gecentreerd op de platen; anders het basispaneel op zijn zijde
-  const kandidaten = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : basis, groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  // H15.3 (wand-3), H3: de overmaat aan een eind van een strook (na drogen gelijk snijden) steekt voorbij de rand van de
+  // wand; het basispaneel komt op zijn wand zonder die overmaat (anders ligt de hele strook een halve overmaat scheef)
+  const zonderOvermaat = (p: Paneel): Paneel => {
+    if (soort !== "strook") return p;
+    const xs = p.punten.map((q) => q.x);
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    let [a, b] = [x0, x1];
+    for (const l of u.naDrogenSnijden) {
+      if (Math.abs(l.van.x - l.naar.x) > EPS) continue;
+      const x = l.van.x;
+      if (x > x0 + EPS && x < x0 + 5) a = Math.max(a, x);
+      if (x < x1 - EPS && x > x1 - 5) b = Math.min(b, x);
+    }
+    return a === x0 && b === x1 ? p : { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(b, Math.max(a, q.x)), y: q.y })) };
+  };
+  const kandidaten = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
   // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel
   // waarbij de rest van het vel het best op het karton past (vier standen van een rechthoek passen even goed)
   // (alleen waar de stand ertoe doet: een tweede groot paneel (een wand om de hoek) of een driehoek; de kap van D7 met
   // zijn boog houdt de eerste stand)
   const randMaxVan = (p: Paneel) => Math.max(...p.punten.map((q, i) => Math.hypot(p.punten[(i + 1) % p.punten.length]!.x - q.x, p.punten[(i + 1) % p.punten.length]!.y - q.y)));
   const nodig = lijst.length <= 30 && (lijst.some((p) => p !== basis && opp(p) / randMaxVan(p) > 25) || basis.punten.length === 3);
+  // H2, H15.3: een strook om meer wanden: de stand waarbij de volgende wand van de strook op de volgende wand van
+  // het karton komt (op de eerste wand passen twee richtingen even goed; de strook loopt niet van het karton af)
   // N50: een kruis met een klep aan één arm (de uitslag noemt zijn basis): de stand waarbij het paneel van de klep op de klep
   // komt (een kruis zonder klep past in twee standen even goed)
   const metKlep = soort === "kruis" && u.basis !== undefined;
-  const proef = (metKlep || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  const proef = (metKlep || soort === "strook" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
     r.totaal += k.score;
-    if (!gekozen || r.totaal < gekozen.totaal - 1e-4) gekozen = r;
+    // (een strook rondom past in twee richtingen bijna even goed: de eerste stand blijft, tenzij een andere duidelijk
+    // beter past, zoals bij een strook om drie wanden die anders van het karton af loopt)
+    if (!gekozen || r.totaal < gekozen.totaal - (soort === "strook" ? 5 : 1e-4)) gekozen = r;
   }
   return gekozen!.lijst;
 

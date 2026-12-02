@@ -1336,7 +1336,7 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | --- | --- | --- |
 | bak-buiten | keuzelogica H2: kruis → band + 2 stroken → strook rondom → stuk per stuk | H2, H3 |
 | bak-buiten-zonder-bodem | strook rondom (standaard), kruis mag ook | onderrand verborgen: omslag 0, alleen 2 mm overmaat, na drogen gelijk snijden |
-| wand-3 (dekselbak O3) | strook om 3 wanden | lengte = 2(Wd + t) + (Ld + 2t) + 2 × 2 overmaat (gelijk snijden aan de rugkant); hoogte = (Hd + t) + o; bovenrand onder K3 zonder omslag. Wd, Ld = binnenmaat dekselbak. |
+| wand-3 (dekselbak O3) | strook om 3 wanden | lengte = 2(Wd + t) + (Ld + 2t) + 2 × 2 overmaat (gelijk snijden aan de rugkant); hoogte = (Hd + t) + o; bovenrand onder K3 zonder omslag. Wd, Ld = binnenmaat dekselbak. In de beelden (H25, plan 0.8.1 P3): de strook begint op een zijwand, loopt om de rugwand naar de andere zijwand en ligt op alle drie; de overmaat steekt aan elk eind 2 mm voorbij de open rand. |
 | opening (BK1) | in elke uitslag: een opening in een wand krijgt dezelfde omslag o naar binnen als een bovenrand; hoeken van de opening volgens H3 (inkeping 45°) | BK1 |
 | binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. |
 | kast-buiten | kastbekleding (H2.1) | chitsu B/C: twee stukken, overlap 15 op P2 |
