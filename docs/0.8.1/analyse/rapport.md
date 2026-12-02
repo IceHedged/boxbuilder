@@ -381,6 +381,30 @@ Voorstel: **A.** Het doel van N24 is dat je nog bij de bak kunt. Een deel aan ee
 
 **Besluit gebruiker (2 december 2026): optie A.** Vastgelegd als N49 in het regeldocument en gebouwd in fase P1.
 
+### 9.3b Vraag V17: o3, de dekselbak binnen (V2 opnieuw)
+
+Gevonden op 2 december in fase P1. Voorstel V2 (optie B, akkoord) zei: de dekselbak los bekleden met een strook rondom; "K3 krijgt het binnenvel van de kast". **Die tweede helft klopt niet.** De kast van o3 heeft geen binnenvel (`templates/o3-clamshell.ts` r. 85: `kastVlakken(…, { binnen: false })`). De binnenkant van K3 wordt alleen gedekt door het midden van het kruis `dekselbak.binnen`.
+
+Het regeldocument zegt het ook zo: H2 punt 5 en besluit G3: "Binnen-kruis zonder arm aan de open kant, midden L × W op K3". Het kruis kan dus pas geplakt worden als de dekselbak op K3 staat. De handleiding van 0.8.0 plakt het ervoor (GV4); dat is fout C4.
+
+| Optie | Wat | Gevolg |
+| --- | --- | --- |
+| A | Het regeldocument volgen (G3): kast buiten bekleden → binnenscharnieren → dekselbak op K3 → pas dan `dekselbak.binnen` als kruis, met K3 als bodem. | GV4 krijgt een uitzondering voor een bak zonder bodem. Eén vel, zoals nu. De binnenstrook K2–K3 ligt dan ónder het kruis (BC20 voor o3: 5 → 0). |
+| B | De dekselbak los: een strook rondom op de drie wanden. K3 krijgt een eigen vel (nieuw vlak). | G3 en de tabel van H15 veranderen; één stuk papier erbij (GV7). |
+
+Voorstel: **A.** Het volgt het regeldocument en houdt één vel. Mijn eerdere voorstel B ging uit van een vel dat o3 niet heeft.
+
+### 9.3c C6, de frontplaat: ontwerp klaar, wacht op "één werkstuk"
+
+Drie regels samen geven de volgorde: BK2 (frontplaat apart bekleden, daarna op de lade), U7 (de gleuf gaat door frontplaat en voorwand) en BV3 (het lusje vóór binnen bekleden). Dus: lade skelet → lade buiten → frontplaat bekleden → frontplaat op de lade → lusje → lade binnen.
+
+Dit is gebouwd en geprobeerd (`docs/0.8.1/plan/frontplaat-apart.patch`, 16 regels in `kern/onderdelen.ts`). De volgorde klopt en de volgordetests zijn groen. De beelden zijn slechter dan nu, daarom is het teruggezet:
+
+- "Frontplaat op de lade" toont de drie lades in de kast, terwijl de kast er nog niet bij hoort.
+- "Lade: lusje" toont de lade zonder frontplaat en valt terug op het reservebeeld, want het lusje zit op de frontplaat en een stap van een onderdeel tekent alleen zijn eigen blokken (O8).
+
+Hetzelfde gebrek zit nu in D2, D3, D4 en D7: de volgorde klopt, maar het bekleedbeeld toont het deel dat er al aan hangt niet. De oorzaak is O8 en O18 ("wat vastzit, hoort bij het werkstuk"). **Voorstel: dat deel van fase P4 eerst doen, vóór P2.** Het hangt niet van P2 af.
+
 ### 9.4 Oplossing in plan 0.8.1
 
 1. **P0, tests eerst.** S1, S2 en S3 worden vaste eisen (BC27, BC29, BC3 exact) en beginnen rood. De matrix krijgt gevallen met meer dan één onderdeel in één beeld: o4 met een kruis in de romp (de PDF van de gebruiker), o4 met een kruis en vakken in de lade, o2 en o3 met een kruis in elke bak, D3 en D4 met vakken en de klep open, bakkentoren met een kruis in elke laag, o5 en D6 met vakken in elke lade.

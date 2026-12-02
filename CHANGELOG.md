@@ -23,7 +23,8 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Tests bijgewerkt: `h18-d7-kappen`, `h18-templates-061` (strook 22 breed), `h20-onderdelen` (tabel D7), GV7 (D7 één stuk linnen erbij). Nieuw: D7 in `tests/h20-scharnier-onder-papier.test.ts`.
   - **Nog niet gebouwd:** het ene buitenvel over doos en klep, met de snede bij de achterhoeken (V13, V14). Dat vraagt de panelen met rol en doel uit fase P2. Tot dan heeft de klep het eigen vel `middenklep.buiten`, met een omslag aan vier randen.
   - Een bestand van 0.8.0 met D7 krijgt het vlak `binnenscharnier` zonder toewijzing; niet getest of het openen dat aanvult.
-  - Nog open in P1: o3 dekselbak (V2), frontplaat (C6), gleuf van het lusje (C8).
+  - De binnenstrook van D7 wordt getekend met de klep open (`kern/instructie/bekleden/index.ts`). Renders na een fase komen in een eigen map: `ANALYSE_MAP=docs/0.8.1/p1` (niet in git).
+  - **Nog open in P1:** o3 dekselbak: voorstel V2 ging uit van een binnenvel van de kast dat o3 niet heeft; nieuwe vraag V17 (rapport 9.3b). Frontplaat (C6): gebouwd, geprobeerd en teruggezet, want de beelden werden slechter; het ontwerp staat in rapport 9.3c en in `docs/0.8.1/plan/frontplaat-apart.patch` en wacht op "één werkstuk" (P4). Gleuf van het lusje (C8): hoort bij het recept van het lusje (P6).
 
 ## Analyse 0.8.1 – 1 december 2026
 
