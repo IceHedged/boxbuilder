@@ -585,6 +585,50 @@ describe("H18.5: het vel over doos en klep noemt de klep", () => {
   });
 });
 
+// H11.2, SC6 c (plan 0.8.1, P3): bij het plaatsen van de schotten zijn de flappen van 8 mm te zien: ze gaan mee met het
+// schot en liggen daarna op de wanden.
+describe("H11.2, SC6 c: de flappen van het schotpapier in \"Schotten plaatsen\"", () => {
+  const s = model("o1").stappen.find((x) => x.id.includes("schottenPlaatsen"))!;
+  const flappen = (b: (typeof s.beelden)[number]) => b.papier.filter((p) => p.rol === "flap");
+  it("het beeld van het plaatsen en het beeld van het aandrukken tonen per schot 4 flappen van 8 mm", () => {
+    const [zet, druk] = [s.beelden.find((x) => x.soort === "plaatsen")!, s.beelden.find((x) => x.soort === "aandrukken")!];
+    const schotten = druk.delen.filter((d) => d.rol === "actie").length;
+    expect(schotten).toBeGreaterThan(0);
+    for (const b of [zet, druk]) {
+      expect(flappen(b).length).toBe(4 * schotten);
+      for (const p of flappen(b)) {
+        const breed = Math.max(...[0, 2].map((i) => Math.max(...p.punten.map((q) => q[i]!)) - Math.min(...p.punten.map((q) => q[i]!))));
+        expect(breed).toBeCloseTo(8, 5);
+      }
+    }
+  });
+  it("de flappen gaan mee met het schot: in het beeld van het plaatsen staan ze even hoog boven hun plaats als het schot", () => {
+    const [zet, druk] = [s.beelden.find((x) => x.soort === "plaatsen")!, s.beelden.find((x) => x.soort === "aandrukken")!];
+    const y = (b: typeof zet) => Math.min(...flappen(b).flatMap((p) => p.punten.map((q) => q[1])));
+    const blokY = (b: typeof zet) => Math.min(...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.min[1]));
+    expect(y(zet) - y(druk)).toBeCloseTo(blokY(zet) - blokY(druk), 5);
+    expect(y(zet) - y(druk)).toBeGreaterThan(10);
+  });
+  it("op zijn plaats ligt elke flap vlak tegen een wand of tegen een ander schot", () => {
+    const druk = s.beelden.find((x) => x.soort === "aandrukken")!;
+    for (const p of flappen(druk)) {
+      // (een kort schot eindigt tegen een doorlopend schot: daar ligt de flap op dat schot)
+      const wanden = druk.delen.filter((d) => d.blok.id !== p.id.split(":")[2]).map((d) => d.blok);
+      const c = [0, 1, 2].map((i) => p.punten.reduce((a, q) => a + q[i]! / p.punten.length, 0));
+      const afstand = Math.min(...wanden.map((z) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - c[i]!, 0, c[i]! - z.max[i]!)))));
+      expect(afstand, p.id).toBeGreaterThan(0.1);
+      // (0,3 mm binnen het eind van het schot; het schot zelf staat de dikte van het binnenpapier van de wand)
+      expect(afstand, p.id).toBeLessThan(0.8);
+    }
+  });
+  it("de zin noemt de flappen", () => {
+    expect(zinTekst(tk, s.beelden.find((x) => x.soort === "plaatsen")!.zin)).toBe("Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.");
+  });
+  it("een kraagdeel van D3 heeft geen flappen (het vel is zo lang als het deel)", () => {
+    expect(model("d3").stappen.flatMap((x) => x.beelden).flatMap((b) => b.papier).filter((p) => /:flap:/.test(p.id))).toEqual([]);
+  });
+});
+
 // H11.5, BR1, N56 (plan 0.8.1, P3): een lade met een eigen hoogte (O5, Hk2) heeft een eigen vel. Dat vel komt op de
 // platen van die lade, niet op de eerste lade (daar passen de wanden niet: ze klapten naar binnen op de bodem).
 describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", () => {

@@ -184,6 +184,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - D7 (H18.5, N50): het paneel van het vel op de middenklep heette "paneel"; de zinnen noemden de klep niet. Nieuwe rol "klep" (`rol.klep`, `rolkort.klep`) en de zinnen `beeld.vouwOpKlep` ("… tegen de bak en tegen klep MK …") en `beeld.vouwBinnenKlep` ("… ook om klep MK …").
   - `kern/instructie/bekleden/index.ts`; `i18n/nl.json` en `en.json`: 7 nieuwe sleutels (`beeld.overlapBinnen` is reserve voor een overlap in een eigen beeld). De stapbladen "Bak binnen bekleden" (veelhoek), "Romp buiten bekleden" (O3, O4) en "Binnendoos buiten bekleden" (D7) zijn veranderd (W4). Tests in `tests/h25-bekleden.test.ts`.
   - Meting: BC2b 1 888 → 1 887, BC3x 429 → 428; geen telling gestegen. Bekeken: `veelhoek-std` stap 4, `d7-std` stap 5. `o3-std` stap 3 is alleen gemeten en getest.
+- **P3: de flappen van het schotpapier zijn te zien in "Schotten plaatsen"** (H11.2, SC6 c):
+  - De fout: de stap toonde alleen het karton van het schot. De flappen van 8 mm uit "Schotten bekleden" waren weg; de lezer zag niet dat ze op de wanden komen.
+  - `kern/instructie/samenvoegen.ts` (`schotFlappen`): bij het inzetten van een schot met flappen (het vel is 2 × 8 mm langer dan het schot, zoals `eindFlap` in de vouwreeks) staan aan elk eind 2 flappen, haaks naar buiten. In het beeld van het plaatsen gaan ze mee met het schot; in het beeld van het aandrukken liggen ze op de wanden. Een kraagdeel van D3 heeft geen flappen.
+  - Nieuwe zin `beeld.inzetFlappen`: "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden." (`i18n/nl.json`, `en.json`). De stapbladen "Schotten plaatsen" zijn veranderd (W4). Tests in `tests/h25-bekleden.test.ts`.
+  - Meting: **gestegen:** BC2b 1 887 → 1 890 (`o4-vakken-2x2`, `o4-kruis`, `o4-kruis-lade`, beeld "aandrukken": een deel van de flappen zit achter een wand; aanzicht, P5). De andere tellingen zijn gelijk.
+  - Bekeken: `o1-pennenbak` stap 6, `o4-vakken-2x2` stap 6.
 
 ## Analyse 0.8.1 – 1 december 2026
 

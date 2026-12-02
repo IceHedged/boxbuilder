@@ -5,11 +5,44 @@
 import { platteKast } from "../onderdelen";
 import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
-import type { Beeld, BeeldMaat } from "./handeling";
+import { SCHOT_FLAP } from "../bekleding/vormen";
+import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
+
+/**
+ * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
+ * het plaatsen komen ze op de wanden. Alleen voor een schot waarvan het vel voorbij het karton steekt (2 × 8 mm).
+ */
+export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[] {
+  const uit: BeeldPapier[] = [];
+  for (const v of c.vlakken.filter((x) => x.type === "schotpapier")) {
+    const mat = c.materiaalVan(v.id, c.stap.nummer);
+    if (!mat) continue;
+    for (const b of blokken.filter((z) => z.materiaal === "karton")) {
+      const s = v.extra?.schotten?.find((x) => x.code === b.code);
+      const dx = b.max[0] - b.min[0];
+      const dz = b.max[2] - b.min[2];
+      const lang = dx >= dz ? 0 : 2;
+      const dwars = lang === 0 ? 2 : 0;
+      // (zoals `eindFlap` in de vouwreeks: het kraagvel van D3 is zo lang als het kraagdeel: geen flappen)
+      if (!s || s.lengte < Math.max(dx, dz, b.max[1] - b.min[1]) + 2 * SCHOT_FLAP - 1) continue;
+      for (const eind of ["min", "max"] as const) {
+        for (const kant of ["min", "max"] as const) {
+          // (0,3 mm binnen het eind van het schot: het papier ligt óp de wand, niet erin)
+          const l = b[eind][lang] + (eind === "min" ? 0.3 : -0.3);
+          const d0 = b[kant][dwars];
+          const d1 = d0 + (kant === "min" ? -SCHOT_FLAP : SCHOT_FLAP);
+          const punt = (d: number, y: number): Vec3 => (lang === 0 ? [l, y, d] : [d, y, l]);
+          uit.push({ id: `${s.code}:flap:${b.id}:${eind}:${kant}`, punten: [punt(d0, b.min[1]), punt(d1, b.min[1]), punt(d1, b.max[1]), punt(d0, b.max[1])], materiaal: mat, actie: true, rol: "flap", vouw: [false, false, false, true] });
+        }
+      }
+    }
+  }
+  return uit;
+}
 
 /** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
 export function lidVan(c: ReceptContext, id: string): string {
@@ -140,15 +173,18 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
     }
     // HM7 b: erboven, richtlijnen, pijl, aanslagmaten
+    // H11.2, SC6 c: de flappen van het schotpapier gaan mee met het schot en komen op de wanden
+    const flappen = s.verbinding === "inzet" ? schotFlappen(c, eind) : [];
     const voor = maten.find((m) => m.naam === "voor");
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.inzet", {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
     });
+    if (flappen.length) b.papier = flappen.map((p) => ({ ...p, punten: p.punten.map((q) => plus(q, maal(baan.weg, baan.afstand))) }));
     b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
@@ -161,6 +197,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       return;
     }
     const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
+    if (flappen.length) cc.papier = flappen;
     const top = middenVan(eind);
     const h = omhulling(eind);
     const bx = (h.max[0] - h.min[0]) * 0.2;
