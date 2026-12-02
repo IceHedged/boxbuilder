@@ -497,8 +497,129 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // BC10: staat nog niets van het onderdeel (de schotten, waarvan elk vel een eigen beeld krijgt), dan het skelet zelf
     const vast = skeletD.filter(bestaat).length ? skeletD.filter(bestaat) : skeletD.filter((b) => b.materiaal === "karton");
     const plat = stand(g0, r, -1);
+    // VK4, VK5 (plan 0.8.1, P3): de kraag van de veelhoekbak wordt op het papier gemaakt. a. het vel plat, lijmkant
+    // boven · b. de kraagdelen op het vel, de buitenkant op het papier · c. oprollen tot een n-hoek en de overlap
+    // vastlijmen · d. het papier over de bovenrand naar binnen. Het papier is het scharnier: elk kraagdeel rijdt mee
+    // met zijn wandpaneel. Het eerste wandpaneel blijft op de tafel liggen.
+    if (soort === "veelhoekKraag") {
+      const basis = g0[0]!;
+      const xs = u.contour.map((q) => q.x);
+      const ys = u.contour.map((q) => q.y);
+      // (het vel op de tafel: lokaal x → −x, de lijmkant (lokaal −y) naar boven, de bovenrand naar de kijker (+z))
+      const naarTafel: Mat = [-1, 0, 0, (Math.min(...xs) + Math.max(...xs)) / 2, 0, -1, 0, 0, 0, 0, 1, -(Math.min(...ys) + Math.max(...ys)) / 2];
+      const T = matMaal(naarTafel, inverseMat(basis.gevouwen));
+      const wanden = g0.filter((y) => rol.get(y.paneel.id) === "wand").sort((p0, q0) => (r.get(p0.paneel.id) ?? 0) - (r.get(q0.paneel.id) ?? 0));
+      const kWand = (i: number) => r.get(wanden[Math.min(i, wanden.length - 1)]!.paneel.id) ?? 0;
+      const kDicht = kWand(wanden.length - 1);
+      const middenP = (y: Geplaatst, m: Mat) => midden(y.paneel.punten.map((p) => matPunt(m, lokaal(p))));
+      const st0 = stand(g0, r, 0);
+      const spleetG = v.extra?.veelhoekKraag?.g ?? 0;
+      // VK4b: de plaats van elk deel op het platte vel. Het deel van het eerste paneel ligt zoals in de eindstand. Elk
+      // ander deel is hetzelfde deel, gedraaid om de as van de ring en een heel aantal steken (breedte + spleet g)
+      // verschoven: de delen liggen plat, op één lijn, met precies g ertussen.
+      const as = eenheid(matRichting(basis.gevouwen, [0, 0, 1]));
+      const kern = midden(skeletD.map((b) => middenVan([b])));
+      const straal = (b: Blok3D): Vec3 => {
+        const d = min(middenVan([b]), kern);
+        return min(d, maal(as, dot(d, as)));
+      };
+      const kruisV = (p0: Vec3, q0: Vec3): Vec3 => [p0[1] * q0[2] - p0[2] * q0[1], p0[2] * q0[0] - p0[0] * q0[2], p0[0] * q0[1] - p0[1] * q0[0]];
+      const dichtstBij = (y: Geplaatst, uit0: Blok3D[]) => [...uit0].sort((p0, q0) => lengte(min(middenVan([p0]), middenP(y, y.gevouwen))) - lengte(min(middenVan([q0]), middenP(y, y.gevouwen))))[0]!;
+      const basisBlok = dichtstBij(basis, skeletD);
+      // (de hoek waarover een deel om de as draait tot het op de plaats van het eerste deel ligt, en het aantal zijden dat dat is)
+      const hoekVan = (b: Blok3D) => Math.atan2(dot(as, kruisV(straal(b), straal(basisBlok))), dot(straal(b), straal(basisBlok)));
+      const nZ = skeletD.length;
+      const zijdenVan = (b: Blok3D) => Math.round(hoekVan(b) / ((2 * Math.PI) / nZ));
+      const xVlak = (y: Geplaatst) => middenP(y, matMaal(T, st0(y)))[0];
+      const opRij = [...wanden].sort((p0, q0) => xVlak(p0) - xVlak(q0));
+      const iBasis = Math.max(0, opRij.indexOf(basis));
+      // (de draairichting van de strook: het deel naast het eerste deel dat bij het volgende wandpaneel hoort)
+      const buur = opRij[iBasis + 1] ?? opRij[iBasis - 1];
+      const buurBlok = buur ? dichtstBij(buur, skeletD.filter((b) => Math.abs(zijdenVan(b)) === 1)) : undefined;
+      const zin0 = buur && buurBlok ? (opRij.indexOf(buur) - iBasis) * zijdenVan(buurBlok) : 1;
+      const plaatsVan = (b: Blok3D) => {
+        // (het aantal steken vanaf het eerste deel, binnen de rij van de wandpanelen)
+        let d = (((zijdenVan(b) * zin0) % nZ) + nZ) % nZ;
+        if (iBasis + d > opRij.length - 1) d -= nZ;
+        return Math.min(opRij.length - 1, Math.max(0, iBasis + d));
+      };
+      // (de steek in 3D: de breedte van het deel op het vel + g; de ring in 3D telt het papier mee, VH7)
+      const b0T = transformeer(basisBlok, T);
+      const steek = b0T.max[0] - b0T.min[0] + spleetG;
+      const platVan = new Map(skeletD.map((b) => [b.id, matMaal([1, 0, 0, (plaatsVan(b) - iBasis) * steek, 0, 1, 0, 0, 0, 0, 1, 0], matMaal(T, draaiMat(kern, as, hoekVan(b))))] as const));
+      const wandVanBlok = new Map(skeletD.map((b) => [b.id, opRij[plaatsVan(b)] ?? basis]));
+      const rondeVan = (b: Blok3D) => r.get(wandVanBlok.get(b.id)!.paneel.id) ?? 0;
+      const inStand = (k: number) => {
+        const st = stand(g0, r, k);
+        // (het laatste deel dat al op zijn plaats in de ring staat: de rest van de rij ligt nog recht in zijn verlengde)
+        const laatste = [...skeletD].filter((b) => rondeVan(b) <= k).sort((p0, q0) => rondeVan(q0) - rondeVan(p0))[0] ?? basisBlok;
+        const mee = matMaal(T, inverseMat(platVan.get(laatste.id)!));
+        return {
+          m: (y: Geplaatst): Mat => matMaal(T, st(y)),
+          // (de delen rollen als een ketting om hun ribben: een deel dat om is, staat op zijn plaats in de ring)
+          blokken: skeletD.map((b) => transformeer(b, rondeVan(b) <= k ? T : matMaal(mee, platVan.get(b.id)!))),
+        };
+      };
+      const vlak = inStand(0);
+      const nHoek = String(wanden.length);
+      // a. het vel plat, lijmkant boven
+      const a0 = uit.voeg({ soort: "lijmen", zin: zin("beeld.velLijm", { code }), noemt: [code], delen: [], symbolen: [{ soort: "lijm" }], eigenSchaal: true });
+      a0.papier = papier(vlak.m, { actie: () => true, lijm: true });
+      // b. de kraagdelen op het vel
+      const til = 25;
+      const boven = verplaats(vlak.blokken, [0, til, 0]);
+      const b0 = uit.voeg({ soort: "plaatsen", zin: spleetG > 0.05 ? zin("beeld.kraagDelenSpleet", { g: g(spleetG) }, { actie: naam }) : zin("beeld.kraagDelen", {}, { actie: naam }), noemt: [naam], delen: delenVan(boven, () => "actie") });
+      b0.papier = papier(vlak.m, { lijm: true });
+      b0.beweging = { actie: boven.map((z) => z.id), richting: [0, -1, 0], afstand: til, begin: middenVan(boven), eind: middenVan(vlak.blokken) };
+      const vp = voorPunt(boven, [0, -1, 0]);
+      b0.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
+      // c. oprollen (halverwege) en sluiten met de overlap
+      const rolBeeld = (k: number, vanaf: number, z: ReturnType<typeof zin>) => {
+        const nu = inStand(k);
+        const voor = inStand(vanaf);
+        const bb = uit.voeg({ soort: "vouwen", zin: z, noemt: [naam], delen: delenVan(nu.blokken, () => "rest") });
+        const actief = (y: Geplaatst) => (r.get(y.paneel.id) ?? 0) > vanaf && (r.get(y.paneel.id) ?? 0) <= k;
+        bb.papier = papier(nu.m, { actie: actief });
+        const laatste = wanden.filter(actief).at(-1);
+        if (laatste) {
+          const van = middenP(laatste, voor.m(laatste));
+          const naar = middenP(laatste, nu.m(laatste));
+          bb.pijlen.push({ soort: "boog", van, naar, via: plus(maal(plus(van, naar), 0.5), [0, lengte(min(naar, van)) * 0.35 + 10, 0]) });
+          bb.papier.push({ id: `${code}:${laatste.paneel.id}:voor`, punten: laatste.paneel.punten.map((p) => matPunt(voor.m(laatste), lokaal(p))), materiaal: mat, geest: true });
+        }
+        return bb;
+      };
+      const kHalf = kWand(Math.floor(wanden.length / 2));
+      const metHalf = kHalf > 0 && kHalf < kDicht;
+      if (metHalf) rolBeeld(kHalf, 0, zin("beeld.kraagRollen", { n: nHoek }));
+      // (VK4c: de overlap is wat het laatste wandpaneel breder is dan een wandpaneel in het midden, zonder de halve spleet)
+      const breedtes = wanden.map((y) => breedteVan(y.paneel));
+      const overlapMaat = breedtes.length > 2 ? breedtes.at(-1)! - Math.min(...breedtes.slice(1, -1)) - spleetG / 2 : 15;
+      rolBeeld(kDicht, metHalf ? kHalf : 0, zin("beeld.kraagSluiten", { n: nHoek, maat: g(overlapMaat > 1 ? overlapMaat : 15) }));
+      // d. het papier over de bovenrand naar binnen
+      if (max > kDicht) {
+        const nu = inStand(max);
+        const voor = inStand(kDicht);
+        const d0 = uit.voeg({ soort: "vouwen", zin: zin("beeld.omslagBoven"), noemt: [naam, rolSleutel("omslag")], delen: delenVan(nu.blokken, () => "rest"), symbolen: [{ soort: "aandrukken" }] });
+        const actief = (y: Geplaatst) => (r.get(y.paneel.id) ?? 0) > kDicht;
+        d0.papier = papier(nu.m, { actie: actief });
+        // (de grootste panelen die bovenaan liggen: de pijlen staan op wat te zien is)
+        const grote = g0.filter((y) => actief(y) && Math.abs(y.hoek) > 1e-6 && Math.abs(opp(y.paneel.punten)) > 400);
+        for (const y of grote.sort((p0, q0) => middenP(q0, voor.m(q0))[1] - middenP(p0, voor.m(p0))[1]).slice(0, 3)) {
+          const van = middenP(y, voor.m(y));
+          const naar = middenP(y, nu.m(y));
+          d0.pijlen.push({ soort: "boog", van, naar, via: plus(maal(plus(van, naar), 0.5), [0, 0, lengte(min(naar, van)) * 0.5 + 6]) });
+          d0.papier.push({ id: `${code}:${y.paneel.id}:voor`, punten: y.paneel.punten.map((p) => matPunt(voor.m(y), lokaal(p))), materiaal: mat, geest: true });
+        }
+      }
+      const nuK = papier((y) => y.gevouwen);
+      for (const q of nuK) klaarVan.set(q, exemplaar);
+      klaar.push(...nuK);
+      if (delen.length > 1) for (const b of uit.lijst.slice(eerste)) if (!Object.values(b.zin.waarden ?? {}).includes(code)) b.zin = { ...b.zin, vel: code };
+      continue;
+    }
     // BB6: een strook die langer is dan twee wanden + 30 mm wordt afgebroken getekend
-    const strookAchtig = soort === "strook" || soort === "veelhoekKraag";
+    const strookAchtig = soort === "strook";
     const midX = (p: Paneel) => p.punten.reduce((s0, q) => s0 + q.x, 0) / p.punten.length;
     const wandenX = g0.filter((y) => rol.get(y.paneel.id) === "wand").map((y) => ({ y, x0: Math.min(...y.paneel.punten.map((q) => q.x)), x1: Math.max(...y.paneel.punten.map((q) => q.x)) })).sort((a, b) => a.x0 - b.x0);
     // BR7c: begint de strook rechts (bij de overlap), dan wordt hij aan de linkerkant afgebroken

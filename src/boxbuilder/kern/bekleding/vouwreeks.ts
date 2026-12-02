@@ -599,7 +599,22 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const laagste = Math.min(...lijst.flatMap((p) => p.punten.map((q) => matPunt(m, lokaal(q))[1])));
     return laagste < bodem - 0.4 * u.hoogte;
   };
-  const kandidaten = [...kandidaten0.filter((k) => !onderKarton(k.m)), ...kandidaten0.filter((k) => onderKarton(k.m))];
+  // VK4b (plan 0.8.1, P3): de buitenkant van de kraagdelen ligt op het papier: de stand waarbij het eerste paneel op
+  // de binnenkant van zijn kraagdeel ligt (de kant van het papier wijst naar het midden van de ring), komt achteraan
+  const kernSkelet = skelet.reduce((a, b) => [a[0] + (b.min[0] + b.max[0]) / 2 / skelet.length, a[1] + (b.min[1] + b.max[1]) / 2 / skelet.length, a[2] + (b.min[2] + b.max[2]) / 2 / skelet.length] as Vec3, [0, 0, 0] as Vec3);
+  const cBasis = basis.punten.reduce((a, q) => ({ x: a.x + q.x / basis.punten.length, y: a.y + q.y / basis.punten.length }), { x: 0, y: 0 });
+  const binnenkant = (m: Mat): boolean => {
+    if (soort !== "veelhoekKraag") return false;
+    const p = matPunt(m, lokaal(cBasis));
+    // (het kraagdeel onder het paneel: het deel met zijn midden het dichtst bij het paneel; ligt het paneel dichter bij
+    // het midden van de ring dan dat deel, dan ligt het op de binnenkant)
+    const mid = (b: Blok3D): Vec3 => [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+    const tot = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const deel = [...skelet].sort((a, b) => tot(mid(a), p) - tot(mid(b), p))[0];
+    return deel !== undefined && tot(p, kernSkelet) < tot(mid(deel), kernSkelet);
+  };
+  const achteraan = (k: { m: Mat }) => onderKarton(k.m) || binnenkant(k.m);
+  const kandidaten = [...kandidaten0.filter((k) => !achteraan(k)), ...kandidaten0.filter((k) => achteraan(k))];
   // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel
   // waarbij de rest van het vel het best op het karton past (vier standen van een rechthoek passen even goed)
   // (alleen waar de stand ertoe doet: een tweede groot paneel (een wand om de hoek) of een driehoek; de kap van D7 met
@@ -611,7 +626,7 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   // N50: een kruis met een klep aan één arm (de uitslag noemt zijn basis): de stand waarbij het paneel van de klep op de klep
   // komt (een kruis zonder klep past in twee standen even goed)
   const metKlep = soort === "kruis" && u.basis !== undefined;
-  const proef = (metKlep || soort === "strook" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  const proef = (metKlep || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
@@ -681,7 +696,10 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         const dwars = Math.abs(s.van.x - s.naar.x) < EPS;
         const breed = Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)) >= 20;
         const wand = (soort === "polygoon" && Math.abs(oppervlak2(P.punten)) / randMax > 25) || ((soort === "strook" || soort === "veelhoekKraag") && dwars && breed);
-        for (const h of HOEKEN) if (!wand || Math.abs(h) <= Math.PI * 0.75) probeer(h, 0);
+        // VK4c (plan 0.8.1, P3): de kraag rolt tot een regelmatige n-hoek: elke volgende wand maakt dezelfde hoek als de
+        // vorige wand (de laatste wand is breder door de overlap en past anders het best onder een andere hoek)
+        const vorige = soort === "veelhoekKraag" && wand && ouder.scharnier && Math.abs(ouder.scharnier.van.x - ouder.scharnier.naar.x) < EPS && Math.abs(ouder.hoek) > 1e-6 ? ouder.hoek : undefined;
+        for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6)) probeer(h, 0);
         const haaks = best;
         if (!wand) for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de

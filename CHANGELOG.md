@@ -98,6 +98,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Nu: acht wanden (5b tot 5i), dan de bovenrand naar binnen (5j); 10 beelden. Test in `tests/h25-bekleden.test.ts`. Meting: BC19 23 → 22, BC3x 502 → 498.
   - **Gestegen, nog niet opgelost:** BC2b 1 868 → 1 883 en BC2 18 → 22 (de wanden aan de achterkant zijn afgedekt; P5), BC22 402 → 409 (de zin "Vouw de strook om de hoek op wand n, de korte wand, en wrijf aan" is te lang; elke wand van een veelhoek heet "korte wand").
   - Bekeken: `veelhoek-kraag` stap 5. De andere veelhoek-gevallen (n 3, 5, 12, V-groef, verstek) zijn niet bekeken.
+- **P3: de kraag van de veelhoekbak wordt op het papier gemaakt** (VK4 a tot d, VK5):
+  - De fout: de beelden toonden een kraag die al in elkaar zat, met de strook er wand na wand omheen (10 beelden). VK4 zegt: de kraagdelen op het platte vel, dan rollen.
+  - `kern/instructie/bekleden/index.ts`: een eigen tak voor `veelhoekKraag`. Vijf beelden: 5a het vel plat met lijm · 5b de delen op het vel (met de spleet g, of tegen elkaar bij g = 0) · 5c halverwege het rollen · 5d de n-hoek gesloten, de overlap van 15 mm vast · 5e de bovenrand naar binnen. De delen rollen als een ketting om hun ribben; het eerste deel blijft op de tafel.
+  - `kern/bekleding/vouwreeks.ts`: het eerste paneel ligt op de buitenkant van zijn kraagdeel (VK4b; het lag op de binnenkant, de ring van papier lag daardoor 2 mm naast de ring van karton); elke wand maakt dezelfde hoek als de vorige (VK4c; de laatste wand, breder door de overlap, koos 51° in plaats van 45°).
+  - Tekst (nieuw, `nl.json` en `en.json`): `beeld.kraagDelen`, `beeld.kraagDelenSpleet`, `beeld.kraagRollen`, `beeld.kraagSluiten`. De stapbladen van de veelhoek met kraag zijn veranderd (W4).
+  - Test in `tests/h25-bekleden.test.ts` (de reeks, het vel plat, de delen met g ertussen, n wanden rondom, BC19). Meting: BC19 22 → 20, BC3x 498 → 485, BC2b 1 883 → 1 874, BC23 500 → 497; geen telling gestegen.
+  - **Nog niet goed:** de 3D-delen van de kraag zijn 2p · tan(180°/n) breder dan het karton (de ring in 3D telt het papier mee, VH7); het vel is daardoor bij een achthoek rondom ca. 1 mm korter dan de ring in het beeld. De strook g per hoek (VK3, VK4d) is geen eigen handeling in 5e.
+  - Bekeken: `veelhoek-kraag` en `veelhoek-n5`, stap 5 en 6. Niet bekeken: `veelhoek-kraag-vgroef` (alleen gemeten).
 
 ## Analyse 0.8.1 – 1 december 2026
 

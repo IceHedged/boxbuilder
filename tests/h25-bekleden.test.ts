@@ -392,31 +392,61 @@ describe("VH8: de binnenstrook van het veelhoekdeksel ligt op alle dekselwanden"
   });
 });
 
-// VK4, H2 (plan 0.8.1, P3): de strook om de kraag van de veelhoekbak. Elke volgende wand gaat om de buitenhoek (nooit
-// 180° terug op de vorige wand); het deel boven de rand is omslag en gaat aan het eind naar binnen; de strook staat
-// niet ondersteboven (geen vel onder het werkstuk).
-describe("VK4: de strook om de kraag van de veelhoekbak", () => {
+// VK4, VK5 (plan 0.8.1, P3): de kraag van de veelhoekbak wordt op het papier gemaakt. a. het vel plat, lijmkant boven ·
+// b. de kraagdelen op het vel · c. rollen tot een n-hoek, de overlap vastlijmen · d. het papier over de bovenrand naar
+// binnen. Het papier is het scharnier: geen wand vouwt 180° terug, en geen papier gaat door het karton.
+describe("VK4: de kraag van de veelhoekbak op het papier maken", () => {
   const o0 = nieuwOntwerpVan("veelhoek", "nl");
   const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, bovenkant: { waarde: 2, bron: "gebruiker", status: "vastgezet" } } });
   const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
   const s = m.stappen.find((x) => /^kraag.buiten/.test(x.id))!;
+  const beelden = s.beelden.filter((b) => !b.vanAchter);
   const n = 8;
-  it("n wanden, elk op zijn eigen wand van de kraag; een beeld per wand en één voor de bovenrand", () => {
-    const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
-    const wanden = eind.papier.filter((p) => p.rol === "wand" && !p.id.includes(":voor"));
-    expect(wanden).toHaveLength(n);
-    // de middens van de wanden liggen rondom de as (acht verschillende richtingen)
-    const hoek = (p: (typeof wanden)[number]) => {
-      const c = p.punten.reduce((a, q) => [a[0]! + q[0] / p.punten.length, a[1]! + q[2] / p.punten.length], [0, 0]);
-      return Math.round((Math.atan2(c[1]!, c[0]!) * 180) / Math.PI / 45);
-    };
-    expect(new Set(wanden.map(hoek)).size).toBe(n);
-    expect(s.beelden.filter((b) => b.soort === "vouwen" && !b.vanAchter).length).toBe(n);
+  const echt = (b: (typeof beelden)[number]) => b.papier.filter((p) => !p.geest && !p.id.includes(":voor"));
+  it("VK4: de reeks is lijmen, delen plaatsen, rollen, sluiten, bovenrand", () => {
+    expect(beelden.map((b) => b.soort)).toEqual(["lijmen", "plaatsen", "vouwen", "vouwen", "vouwen"]);
+    expect(beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.velLijm", "beeld.kraagDelenSpleet", "beeld.kraagRollen", "beeld.kraagSluiten", "beeld.omslagBoven"]);
   });
-  it("in geen beeld steekt het vel onder de kraag uit", () => {
-    for (const b of s.beelden.filter((x) => x.soort !== "lijmen")) {
-      const bodem = Math.min(...b.delen.map((d) => d.blok.min[1]));
-      for (const p of b.papier) for (const q of p.punten) expect(q[1], `${b.id} ${p.id}`).toBeGreaterThan(bodem - 3);
-    }
+  it("VK4a: het vel ligt plat op de tafel, de lijmkant boven, zonder karton", () => {
+    const a = beelden[0]!;
+    expect(a.delen).toHaveLength(0);
+    for (const p of echt(a)) for (const q of p.punten) expect(Math.abs(q[1]), p.id).toBeLessThan(1e-6);
+    expect(echt(a).every((p) => p.lijm)).toBe(true);
+  });
+  it("VK4b: de n delen komen van boven op het vel, naast elkaar, met de spleet g ertussen", () => {
+    const b = beelden[1]!;
+    expect(b.delen).toHaveLength(n);
+    expect(b.delen.every((d) => d.rol === "actie")).toBe(true);
+    expect(b.beweging?.richting).toEqual([0, -1, 0]);
+    // na de beweging liggen de delen op het vel (y = 0); ze liggen naast elkaar in x, met de spleet g ertussen
+    const til = b.beweging!.afstand;
+    for (const d of b.delen) expect(d.blok.min[1] - til, d.blok.id).toBeCloseTo(0, 3);
+    const rij = [...b.delen].sort((p, q) => p.blok.min[0] - q.blok.min[0]);
+    // VK4b: tussen twee delen ligt precies de spleet g (g = 2t · tan(180°/n) bij de hoekmethode strook, VK1)
+    const { g } = berekenTemplate(o).bekleding.flatMap((v) => (v.extra?.veelhoekKraag ? [v.extra.veelhoekKraag] : []))[0]!;
+    expect(g).toBeCloseTo(2 * 2 * Math.tan(Math.PI / n), 6);
+    for (let i = 1; i < rij.length; i++) expect(rij[i]!.blok.min[0] - rij[i - 1]!.blok.max[0], `spleet ${i}`).toBeCloseTo(g, 3);
+    // de delen liggen plat: elk deel is t dik
+    for (const d of b.delen) expect(d.blok.max[1] - d.blok.min[1], d.blok.id).toBeCloseTo(2, 3);
+    // VK4b: de bovenrand van elk deel ligt op de eerste vouwlijn (alle delen op één lijn)
+    expect(new Set(rij.map((d) => Math.round(d.blok.max[2] * 10))).size).toBe(1);
+  });
+  it("VK4c: na het sluiten staan n wanden rondom, elk op zijn eigen kraagdeel", () => {
+    const dicht = beelden[3]!;
+    const wanden = echt(dicht).filter((p) => p.rol === "wand");
+    expect(wanden).toHaveLength(n);
+    // de as van de ring ligt langs z (het eerste paneel ligt op de tafel): acht richtingen in het vlak x-y
+    const mid = (p: { punten: readonly (readonly number[])[] }) => p.punten.reduce((a, q) => [a[0]! + q[0]! / p.punten.length, a[1]! + q[1]! / p.punten.length], [0, 0]);
+    const c = wanden.map(mid).reduce((a, q) => [a[0]! + q[0]! / n, a[1]! + q[1]! / n], [0, 0]);
+    const hoek = (p: (typeof wanden)[number]) => Math.round((Math.atan2(mid(p)[1]! - c[1]!, mid(p)[0]! - c[0]!) * 180) / Math.PI / 45);
+    expect(new Set(wanden.map(hoek)).size).toBe(n);
+    expect(dicht.zin.waarden?.maat).toBe("15");
+  });
+  it("BC19, BC3: in geen beeld gaat papier door het karton", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+  it("VK5: daarna komt de stap 'Kraag in de bak'", () => {
+    const i = m.stappen.indexOf(s);
+    expect(m.stappen.slice(i + 1).some((x) => /kraag/i.test(x.id))).toBe(true);
   });
 });
