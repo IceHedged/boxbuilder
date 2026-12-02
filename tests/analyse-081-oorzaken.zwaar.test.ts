@@ -33,7 +33,8 @@ describe.skipIf(process.env.ANALYSE081 !== "oorzaken")("analyse 0.8.1: rode test
 
   // O1: BR1 is niet gebouwd. De panelen van een vel komen uit de vlakke graaf van contour en vouwlijnen
   // (bekleding/vouwreeks.ts, panelen(), r. 139–158: elke vouwlijn en hulpvouw wordt verlengd tot de contour).
-  it("O1: een vel heeft ten hoogste 20 panelen (D7, kap, het vel met de ronde uitsparing)", () => {
+  // (plan 0.8.1, P2: de grens is 35; een boog in stappen van 10° heeft 19 omslagen: het vel komt op 30)
+  it("O1: een vel heeft ten hoogste 35 panelen (D7, kap, het vel met de ronde uitsparing)", () => {
     const { o, r } = geval("d7-std");
     const delen = berekenPapier(o, r).flatMap((x) => x.keuzes.flatMap((k) => k.optie.delen)).filter((d) => d.uitslag);
     const tel = delen.map((d) => ({ label: d.label, naam: d.naam, laag: d.laag, contour: d.uitslag!.contour.length, vouwlijnen: d.uitslag!.vouwlijnen.length, hulpvouwen: d.uitslag!.hulpvouwen.length, panelen: panelen(d.uitslag!).panelen.length }));
@@ -47,7 +48,7 @@ describe.skipIf(process.env.ANALYSE081 !== "oorzaken")("analyse 0.8.1: rode test
     const kort = u.vouwlijnen.filter((l) => lengte(l) < 15).length;
     const zonderBoog = panelen({ ...u, vouwlijnen: u.vouwlijnen.filter((l) => lengte(l) >= 15) }).panelen.length;
     meting.O1 = { ergste, zonderHulpvouwen: zonderHulp, korteVouwlijnen: kort, zonderKorteVouwlijnen: zonderBoog, alle: tel.filter((x) => x.panelen > 20) };
-    expect(ergste.panelen, `${ergste.label} ${ergste.naam}`).toBeLessThanOrEqual(20);
+    expect(ergste.panelen, `${ergste.label} ${ergste.naam}`).toBeLessThanOrEqual(35);
   });
 
   // O1b: over alle standaardkaarten: hoeveel vellen vallen in meer dan 20 panelen

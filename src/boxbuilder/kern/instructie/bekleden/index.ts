@@ -283,8 +283,31 @@ export function bekleden(c: ReceptContext): Beeld[] {
         exemplaar = [...new Set(karton.map((b) => b.code))].indexOf(doelCode);
       }
     }
-    let g0 = vouw(u, kartonE, vrij(), soort, c.t, kies, voorkeuren[0]);
-    if (soort === "polygoon" && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
+    // BR1, N56: het vel heeft een doel (de platen uit de template). Het basispaneel komt op een zijvlak van die platen;
+    // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
+    // de doelplaten.
+    const doelIds = deel.doel ? new Set(deel.doel) : undefined;
+    if (doelIds && x && x.exemplaren.length > 1 && !kartonE.some((b) => doelIds.has(b.id)) && !c.stap.aanzicht.omgedraaid && !kantel) {
+      const k = x.exemplaren.findIndex((ex) => ex.some((id) => doelIds.has(id)));
+      if (k > 0) {
+        const anders = { ...ctx, onderdelen: ctx.onderdelen.map((d) => (d.id === x.id ? { ...d, exemplaren: [d.exemplaren[k]!, ...d.exemplaren.filter((_, i) => i !== k)] } : d)) };
+        const sk = stapBlokken(c.r, { ...c.stap, zichtbaar: [...c.stap.zichtbaar, ...x.exemplaren[k]!], aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, anders);
+        const ka = sk.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
+        if (ka.some((b) => doelIds.has(b.id))) {
+          skeletE = sk;
+          kartonE = ka;
+          exemplaar = k;
+        }
+      }
+    }
+    const opDoel = (z: typeof zijden): typeof zijden => {
+      if (!doelIds || !kartonE.some((b) => doelIds.has(b.id))) return z;
+      const alleen = new Map([...z].filter(([id]) => doelIds.has(id)));
+      return alleen.size ? alleen : z;
+    };
+    const metDoel = opDoel(zijden) !== zijden;
+    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0]);
+    if (soort === "polygoon" && !metDoel && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
       // (alleen de vrije zijden: een zijde met een vel telt niet als passend)
       let beste = pasVorm(g0, karton, vrij());
       for (let k = 1; k < x.exemplaren.length && beste > 0.5; k++) {
@@ -352,7 +375,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // na het draaien op precies dezelfde zijde
         // H17.7 (STOP 2): een strook om meer wanden ook op de vrije zijden ernaast; het basispaneel op de zijde onder
         const metWand = [...rolVan(g0, soort, u).values()].includes("wand");
-        const alleen = keus ? (metWand ? new Map([...vrij(), [keus.blok.id, new Set([...(vrij().get(keus.blok.id) ?? []), keus.index])]]) : new Map([[keus.blok.id, new Set([keus.index])]])) : zijden;
+        const alleen = keus ? (metWand ? new Map([...opDoel(vrij()), [keus.blok.id, new Set([...(vrij().get(keus.blok.id) ?? []), keus.index])]]) : new Map([[keus.blok.id, new Set([keus.index])]])) : opDoel(zijden);
         const g = vouw(u, kartonD, alleen, soort, c.t, kies, metWand ? doelN : voorkeuren[0]);
         // (steekt het papier na het draaien in karton (een schuin prisma, D3), dan blijft het onderdeel staan)
         const proef: BeeldPapier[] = g.map((y) => ({ id: y.paneel.id, punten: y.paneel.punten.map((pt) => matPunt(y.gevouwen, lokaal(pt))), materiaal: mat }));

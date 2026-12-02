@@ -154,8 +154,41 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
     });
     return best;
   };
-  for (const l of u.vouwlijnen) lijnen.push({ van: verleng(l.van, l.naar), naar: verleng(l.naar, l.van), vouw: true });
-  for (const l of u.hulpvouwen) lijnen.push({ van: verleng(l.van, l.naar), naar: verleng(l.naar, l.van), vouw: true, hulp: true });
+  // BR1, O1 (plan 0.8.1, N56): een vouwlijn die vlak bij de punt van een inkeping stopt (een boog in stukjes van 10°,
+  // een verstekinkeping op een hoek: de punt ligt t voorbij de vouwlijn), loopt niet door over het hele vel. Het eind
+  // krijgt een snede naar die punt: zo is elke omslag een eigen paneel, en blijft het vlak één paneel.
+  const BIJ_PUNT = 5;
+  // BK4: de inkepingen binnen de contour (op de bissectrice van een hoek, tot t van het hoekpunt) zijn sneden
+  for (const s of u.sneden ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
+  const puntBij = (p: Punt): Punt | undefined => {
+    let best: Punt | undefined;
+    let d = BIJ_PUNT;
+    for (const q of (u.sneden ?? []).flatMap((s) => [s.van, s.naar])) {
+      const a = Math.hypot(q.x - p.x, q.y - p.y);
+      if (a > EPS && a <= d) {
+        d = a;
+        best = q;
+      }
+    }
+    return best;
+  };
+  const eind = (p: Punt, r: Punt): Punt => {
+    // (op de contour: klaar)
+    if (!binnenVeelhoek(u.contour, p.x + (p.x - r.x) * 1e-6, p.y + (p.y - r.y) * 1e-6)) return p;
+    const q = puntBij(p);
+    const ver = verleng(p, r);
+    if (!q) return ver;
+    // Alleen bij een inspringende rand (een uitsparing, de boog): daar loopt de verlengde vouwlijn het vlak in, ver
+    // voorbij de omslag. Op een gewone (bolle) hoek stopt hij na één omslagbreedte op de contour: dat blijft zo (het
+    // hoekje hoort bij de omslag en gaat mee om de hoek).
+    const hoek = (u.sneden ?? []).find((s) => Math.hypot(s.naar.x - q.x, s.naar.y - q.y) < EPS || Math.hypot(s.van.x - q.x, s.van.y - q.y) < EPS);
+    const totHoek = hoek ? Math.max(Math.hypot(hoek.van.x - p.x, hoek.van.y - p.y), Math.hypot(hoek.naar.x - p.x, hoek.naar.y - p.y)) : Math.hypot(q.x - p.x, q.y - p.y);
+    if (Math.hypot(ver.x - p.x, ver.y - p.y) <= 1.25 * totHoek) return ver;
+    lijnen.push({ van: p, naar: q, vouw: false });
+    return p;
+  };
+  for (const l of u.vouwlijnen) lijnen.push({ van: eind(l.van, l.naar), naar: eind(l.naar, l.van), vouw: true });
+  for (const l of u.hulpvouwen) lijnen.push({ van: eind(l.van, l.naar), naar: eind(l.naar, l.van), vouw: true, hulp: true });
   // knippunten per lijn: snijpunten met andere lijnen en eindpunten op de lijn
   const knippen = lijnen.map(() => [0, 1]);
   for (let i = 0; i < lijnen.length; i++) {

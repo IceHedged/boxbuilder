@@ -65,10 +65,10 @@ describe("BC17: een draaiend deel in een skeletstap", () => {
 
 describe("BC18: panelen per vel", () => {
   const paneel = (i: number): BeeldPapier => vel(`P5:${i}`, [[i, 0, 0], [i + 1, 0, 0], [i + 1, 0, 5]]);
-  it("21 panelen is een fout; 20 niet; twee vellen tellen apart", () => {
-    expect(bc18(model(beeld({ papier: Array.from({ length: 21 }, (_, i) => paneel(i)) })))).toHaveLength(1);
-    expect(bc18(model(beeld({ papier: Array.from({ length: 20 }, (_, i) => paneel(i)) })))).toEqual([]);
-    expect(bc18(model(beeld({ papier: [...Array.from({ length: 15 }, (_, i) => paneel(i)), ...Array.from({ length: 15 }, (_, i) => ({ ...paneel(i), id: `P6:${i}` }))] })))).toEqual([]);
+  it("36 panelen is een fout; 35 niet; twee vellen tellen apart", () => {
+    expect(bc18(model(beeld({ papier: Array.from({ length: 36 }, (_, i) => paneel(i)) })))).toHaveLength(1);
+    expect(bc18(model(beeld({ papier: Array.from({ length: 35 }, (_, i) => paneel(i)) })))).toEqual([]);
+    expect(bc18(model(beeld({ papier: [...Array.from({ length: 25 }, (_, i) => paneel(i)), ...Array.from({ length: 25 }, (_, i) => ({ ...paneel(i), id: `P6:${i}` }))] })))).toEqual([]);
   });
 });
 
@@ -195,13 +195,13 @@ describe("BC19: een vel ligt op zijn doel", () => {
   const kb = doos("KB", [0, 0, 0], [50, 2, 100]);
   const op = (y: number, doel: string[]) => vel("P5:a", [[0, y, 0], [50, y, 0], [50, y, 100], [0, y, 100]], { doel });
   it("het vel van KU op KB: fout; op KU: goed; zonder doel: geen oordeel", () => {
-    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [op(2, ["KU"])] })))).toHaveLength(1);
-    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [op(12, ["KU"])] })))).toEqual([]);
+    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [{ ...op(2, ["KU"]), actie: true }] })))).toHaveLength(1);
+    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [{ ...op(12, ["KU"]), actie: true }] })))).toEqual([]);
     expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [vel("P5:a", [[0, 2, 0], [50, 2, 0], [50, 2, 100]])] })))).toEqual([]);
   });
   it("het laatste beeld van het vel telt (het vel plat op de tafel in een eerder beeld niet)", () => {
     const plat = beeld({ delen: [deel(ku)], papier: [op(-40, ["KU"])] }, 0);
-    const klaar = beeld({ delen: [deel(ku)], papier: [op(12, ["KU"])] }, 1);
+    const klaar = beeld({ delen: [deel(ku)], papier: [{ ...op(12, ["KU"]), actie: true }] }, 1);
     expect(bc19(model(plat, klaar))).toEqual([]);
   });
 });

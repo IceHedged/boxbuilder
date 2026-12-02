@@ -721,8 +721,11 @@ export function bc17(m: Beeldmodel, ctx: { r: Pick<TemplateResultaat, "scharnier
   return uit;
 }
 
-/** BC18, BR1: een vel heeft in een beeld ten hoogste 20 panelen. */
-export function bc18(m: Beeldmodel, grens = 20): string[] {
+/**
+ * BC18, BR1: een vel heeft in een beeld ten hoogste 35 panelen. (De grens was 20 in de analyse. Een vel met een boog in
+ * stappen van 10° heeft 19 omslagen langs de boog en komt op 30; de fout van 0.8.0 gaf 218.)
+ */
+export function bc18(m: Beeldmodel, grens = 35): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     const perVel = new Map<string, number>();
@@ -762,12 +765,17 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
   const uit: string[] = [];
   for (const s of m.stappen) {
     const laatste = new Map<string, Beeld>();
-    for (const b of s.beelden) if (!b.vanAchter) for (const p of b.papier) if (p.doel && !p.geest) laatste.set(p.id.split(":")[0]!, b);
+    // (het laatste beeld waarin aan dit vel gewerkt wordt: een paneel van het vel is het actiedeel of draagt lijm; in latere beelden
+    // van de stap staat het geplakte vel er alleen bij)
+    for (const b of s.beelden) if (!b.vanAchter) for (const p of b.papier) if (p.doel && !p.geest && (p.actie || p.lijm)) laatste.set(p.id.split(":")[0]!, b);
     for (const [vel, b] of laatste) {
       const panelen = b.papier.filter((p) => p.id.split(":")[0] === vel && p.doel && p.punten.length >= 3);
       const groot = [...panelen].sort((x, y) => oppervlak3(y.punten) - oppervlak3(x.punten))[0];
       if (!groot) continue;
-      const doel = b.delen.filter((d) => groot.doel!.includes(d.blok.id)).map((d) => d.vol ?? d.blok);
+      // (staat het onderdeel in dit beeld nog boven het vel, dan telt de plaats waar het aankomt: begin + richting × afstand)
+      const w = b.beweging;
+      const naar = (z: Blok3D) => (w && w.actie.includes(z.id) ? transformeer(z, schuifMat([w.richting[0] * w.afstand, w.richting[1] * w.afstand, w.richting[2] * w.afstand])) : z);
+      const doel = b.delen.filter((d) => groot.doel!.includes(d.blok.id)).map((d) => naar(d.vol ?? d.blok));
       const deel = doel.length ? opBlokken(groot.punten, doel) : 0;
       if (deel < grens) uit.push(`${fmt(b)}: vel ${vel} ligt voor ${Math.round(deel * 100)} % op zijn doel (${groot.doel!.join(", ")})`);
     }
