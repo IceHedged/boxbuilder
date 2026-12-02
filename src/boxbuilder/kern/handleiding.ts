@@ -262,9 +262,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
 
   uit.push({ id: "karton", soort: "karton", kop: { sleutel: "tstap.karton.kop" }, uitleg: { sleutel: "tstap.karton.uitleg" }, bouw: [], codes: [...kartonCodes], scharnieren: [], zichtbaar: [], nieuw: [] });
 
+  // N52, BK2: een losse plaat die op een onderdeel gelijmd is (de frontplaat op de lade), hoort daarna bij dat
+  // onderdeel: zijn stappen tekenen de plaat als eigen deel (het lusje gaat door frontplaat en voorwand, U7)
+  const ingelijfd = new Map<string, Onderdeel[]>();
   const zichtbaarVan = (x: Onderdeel) => {
-    const eerste = new Set(x.exemplaren[0] ?? x.blokken);
-    return x.blokken.filter((id) => {
+    const platen = ingelijfd.get(x.id) ?? [];
+    const eerste = new Set([...(x.exemplaren[0] ?? x.blokken), ...platen.flatMap((p) => p.exemplaren[0] ?? p.blokken)]);
+    return [...x.blokken, ...platen.flatMap((p) => p.blokken)].filter((id) => {
       if (!eerste.has(id)) return false;
       const b = perBlok.get(id)!;
       if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
@@ -277,7 +281,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const aanElkaar = new Map<string, Set<string>>(onderdelen.map((x) => [x.id, new Set([x.id])]));
   const vastAan = (x: Onderdeel): string[] =>
     [...(aanElkaar.get(x.id) ?? [])]
-      .filter((id) => id !== x.id)
+      .filter((id) => id !== x.id && !(ingelijfd.get(x.id) ?? []).some((p) => p.id === id))
       .flatMap((id) => onderdelen.find((d) => d.id === id)?.blokken ?? [])
       .filter((id) => {
         const b = perBlok.get(id)!;
@@ -311,6 +315,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const groep = new Set(s.delen.flatMap((d) => [...(aanElkaar.get(d) ?? [d])]));
         for (const d of groep) aanElkaar.set(d, groep);
       }
+      const plaat = onderdelen.find((d) => d.id === s.delen.at(-1));
+      if (s.verbinding === "lijm" && plaat?.soort === "plaat") ingelijfd.set(s.delen[0]!, [...(ingelijfd.get(s.delen[0]!) ?? []), plaat]);
       for (const id of s.scharnieren) gedaanStroken.add(id);
       const nieuwDeel = onderdelen.find((d) => d.id === s.delen.at(-1))!;
       // SC5: schotten plaatsen: de gastheer alleen (het exemplaar met de eerste schotten), met de schotten
@@ -318,7 +324,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const gastheer = inzet ? onderdelen.find((d) => d.id === nieuwDeel.gastheer!.id) : undefined;
       const delenVan = inzet
         ? [...(gastheer!.exemplaren[nieuwDeel.gastheer!.exemplaren[0] ?? 0] ?? gastheer!.blokken), ...(nieuwDeel.exemplaren[0] ?? nieuwDeel.blokken)]
-        : [...geheel].flatMap((d) => onderdelen.find((x) => x.id === d)!.blokken);
+        : // N52: de onderdelen van deze samenvoeging met wat er al aan vastzit (niet alles wat ooit is samengevoegd)
+          // HL8: komen gelijke delen bij elkaar (n frontplaten op n lades), dan het eerste exemplaar van elk, met "× n"
+          [...new Set(s.delen.flatMap((d) => [...(aanElkaar.get(d) ?? [d])]))].flatMap((d) => {
+            const x = onderdelen.find((y) => y.id === d)!;
+            const gelijk = s.verbinding === "lijm" && (nieuwDeel.herhaling ?? 1) > 1 && s.delen.every((e) => onderdelen.find((y) => y.id === e)?.herhaling === nieuwDeel.herhaling);
+            return gelijk ? (x.exemplaren[0] ?? x.blokken) : x.blokken;
+          });
       const zichtbaar = delenVan.filter((id) => {
         const b = perBlok.get(id)!;
         if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
@@ -410,7 +422,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (f === 5 && x.soort === "lade" && lusjes.length) {
       lusjeGedaan = true;
       // BV3: lusje ná buiten, vóór binnen
-      stap(x, 5, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lusje" }, bouw: [], codes: [], scharnieren: [], lusjes: lusjes.length, nieuw: lusjes.filter((l) => (x.exemplaren[0] ?? []).includes(l.id)).map((l) => l.id) });
+      stap(x, 5, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lusje" }, bouw: [], codes: [], scharnieren: [], lusjes: lusjes.length, nieuw: lusjes.filter((l) => [...(x.exemplaren[0] ?? []), ...(ingelijfd.get(x.id) ?? []).flatMap((p) => p.exemplaren[0] ?? p.blokken)].includes(l.id)).map((l) => l.id) });
     }
     // een onderdeel zonder skelet- en bekleedstap (bijv. een kast zonder papier): toch een bouwstap (HL9)
     if (f === 7 && codes.some((c) => !gebouwd.has(c))) {
@@ -476,7 +488,11 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const stand = stap.aanzicht?.stand ?? {};
     const scharnieren = Object.keys(stand).filter((id) => (r.scharnieren ?? []).some((s) => s.id === id));
     const basis = scharnieren.length ? standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: stand }, ctx.blokken) : ctx.blokken;
-    let b = eigenBlokken(r, x, basis).filter((z) => zicht.has(z.id));
+    // N52: wat zichtbaar is en niet van het onderdeel zelf (een ingelijfde plaat), telt als eigen deel
+    const eigenIds = new Set(x.blokken);
+    const erbij = stap.zichtbaar.filter((id) => !eigenIds.has(id));
+    const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
+    let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
     if (x.soort === "schotten" && stap.fase === 3) return platteSchotten(b);
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);

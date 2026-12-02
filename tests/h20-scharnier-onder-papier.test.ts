@@ -115,3 +115,34 @@ describe("N51: O3, dekselbak op K3 vóór binnen bekleden", () => {
     expect(bc20(model, { r, staat })).toEqual([]);
   });
 });
+
+// BK2, U7, BV3, N53 (plan 0.8.1, C6): de frontplaat van een lade is een eigen onderdeel: los bekleed, op de lade ná
+// buiten bekleden van de lade en vóór het lusje.
+describe("N53: frontplaat apart bekleden, dan op de lade", () => {
+  const met = (id: "o5" | "d2"): Ontwerp => {
+    const o = nieuwOntwerpVan(id, "nl");
+    o.parameters.frontplaat = { waarde: 1, bron: "gebruiker", status: "vastgezet" };
+    return vulBekleding(o);
+  };
+  it.each(["o5", "d2"] as const)("%s: lade skelet → lade buiten → frontplaat bekleden → frontplaat op de lade → lusje → lade binnen", (id) => {
+    const o = met(id);
+    const r = berekenTemplate(o);
+    const stappen = handleidingStappen(o, r);
+    const nr = (f: (s: (typeof stappen)[number]) => boolean) => stappen.find(f)?.nummer ?? -1;
+    const skelet = stappen.find((s) => s.onderdeel === "lade" && s.soort === "bouw")!;
+    expect(skelet.nieuw.some((x) => x.startsWith("LF"))).toBe(false);
+    const volgorde = [nr((s) => s.onderdeel === "lade" && s.fase === 3), nr((s) => s.onderdeel === "frontplaat" && !!s.vlak), nr((s) => s.samenvoeging === "frontOpLade"), nr((s) => s.soort === "lusje"), nr((s) => s.onderdeel === "lade" && s.fase === 6), nr((s) => s.samenvoeging === "ladePassen")];
+    expect(volgorde.every((n) => n > 0)).toBe(true);
+    expect([...volgorde].sort((a, b) => a - b)).toEqual(volgorde);
+    expect(gvFouten(o, r, stappen)).toEqual([]);
+    expect(volgordeFouten(o, r, stappen)).toEqual([]);
+    // het lusje: het recept (geen reservebeeld), met de frontplaat in het beeld; "frontplaat op de lade": één lade, geen kast
+    const { model, fouten } = maakBeeldmodel(o, r, { camera: false });
+    expect(fouten).toEqual([]);
+    const lusje = model.stappen.find((s) => s.id === "lade.lusje")!;
+    expect(lusje.beelden.length).toBeGreaterThan(1);
+    expect(lusje.beelden.every((b) => b.delen.some((d) => d.blok.code === "LF"))).toBe(true);
+    const op = model.stappen.find((s) => s.id === "samen.frontOpLade")!;
+    expect(op.beelden.every((b) => b.delen.filter((d) => d.blok.code === "LF").length === 1 && !b.delen.some((d) => d.blok.groep === "kast"))).toBe(true);
+  });
+});

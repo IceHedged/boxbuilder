@@ -339,7 +339,10 @@ export function werkstukPerStap(stappen: HStap[], onderdelen: Onderdeel[], samen
         const alle = new Set<string>();
         for (const d of sv.delen) for (const x of groep.get(d) ?? [d]) alle.add(x);
         for (const x of alle) groep.set(x, alle);
-        ids = [...alle].flatMap((d) => perId.get(d)?.blokken ?? []);
+        // HL8, N53: komen gelijke delen bij elkaar (n frontplaten op n lades), dan het eerste exemplaar van elk
+        const n = perId.get(sv.delen.at(-1)!)?.herhaling ?? 1;
+        const gelijk = sv.verbinding === "lijm" && n > 1 && sv.delen.every((d) => perId.get(d)?.herhaling === n);
+        ids = [...alle].flatMap((d) => (gelijk ? [...eerste(perId.get(d)!)] : (perId.get(d)?.blokken ?? [])));
       }
     }
     uit.set(s.nummer, new Set(ids.filter((id) => na.has(id))));
