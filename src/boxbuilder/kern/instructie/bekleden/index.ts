@@ -5,6 +5,7 @@
 //
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import { standVan } from "../../stand";
 import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
 import { kantelen, omdraaien, opTafel } from "../../onderdelen";
@@ -215,7 +216,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const sch = (c.r.linnenScharnieren ?? []).find((x) => x.platen.every((p) => ids.has(p)));
     // de klep open (de binnenkant van de naad boven): het scharnier van de platen op 1
     const draai = (c.r.scharnieren ?? []).find((x) => sch && sch.platen.some((p) => x.blokken.includes(p)));
-    const open = draai ? stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: { [draai.id]: 1 } } }, ctx) : skelet;
+    // N50: als samenvoeging (D7: doos en klep samen) heeft de stap geen onderdeel; dan de open stand van het geheel
+    const zichtbaar = new Set(c.stap.zichtbaar);
+    const open = !draai
+      ? skelet
+      : c.stap.onderdeel
+        ? stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: { [draai.id]: 1 } } }, ctx)
+        : standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: { [draai.id]: 1 } }, c.alle).filter((b) => zichtbaar.has(b.id));
     if (sch) return binnenStrook(c, uit, open, sch.platen as [string, string], keuze.optie.delen[0]?.label ?? "", mat);
   }
   // BB9: de binnenkant van een kast als één vel

@@ -15,7 +15,8 @@ import { beeldSvg } from "../src/boxbuilder/teken/beeld";
 import { tekenInstelling, zinTekst } from "../src/boxbuilder/teken/stapblad";
 import type { Geval } from "./analyse-matrix";
 
-export const MAP = "docs/0.8.1/analyse";
+// ANALYSE_MAP: een andere map (plan 0.8.1: de renders na een fase), zodat de renders van de analyse blijven staan
+export const MAP = process.env.ANALYSE_MAP ?? "docs/0.8.1/analyse";
 
 /** Het kader van een beeld op de stappagina (teken/stapblad.ts, `stapbladen`): zo herkent het script elk beeld. */
 const KADER = /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"\/>/g;

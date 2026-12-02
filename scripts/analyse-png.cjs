@@ -17,7 +17,7 @@ try {
   ({ chromium } = require("@playwright/test"));
 }
 
-const MAP = "docs/0.8.1/analyse";
+const MAP = process.env.ANALYSE_MAP ?? "docs/0.8.1/analyse";
 const BREED = 1600;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
