@@ -2,7 +2,7 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc30, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { BC_EXTRA, bc19, bc30, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -187,5 +187,21 @@ describe("BC30: wat vastzit, staat in het beeld", () => {
   it("een schuifverbinding telt niet; een stap vóór het samenvoegen ook niet", () => {
     expect(bc30(m(beeld({ delen: [deel(wand)] }, 0, 2)), { ...g, samenvoegingen: [{ id: "klepScharnier", delen: ["doos", "klep"], verbinding: "schuif" as const }] })).toEqual([]);
     expect(bc30({ ...model(), stappen: [stap(2, "doos.buiten", beeld({ delen: [deel(wand)] }, 0, 2)), stap(3, "samen.klepScharnier", beeld({ delen: [deel(wand), deel(klep)] }, 0, 3))] }, { ...g, stappen: [{ nummer: 2, soort: "bekleed" as const, onderdeel: "doos" }, { nummer: 3, soort: "samenvoegen" as const }] })).toEqual([]);
+  });
+});
+
+describe("BC19: een vel ligt op zijn doel", () => {
+  const ku = doos("KU", [0, 10, 0], [50, 12, 100]);
+  const kb = doos("KB", [0, 0, 0], [50, 2, 100]);
+  const op = (y: number, doel: string[]) => vel("P5:a", [[0, y, 0], [50, y, 0], [50, y, 100], [0, y, 100]], { doel });
+  it("het vel van KU op KB: fout; op KU: goed; zonder doel: geen oordeel", () => {
+    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [op(2, ["KU"])] })))).toHaveLength(1);
+    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [op(12, ["KU"])] })))).toEqual([]);
+    expect(bc19(model(beeld({ delen: [deel(ku), deel(kb)], papier: [vel("P5:a", [[0, 2, 0], [50, 2, 0], [50, 2, 100]])] })))).toEqual([]);
+  });
+  it("het laatste beeld van het vel telt (het vel plat op de tafel in een eerder beeld niet)", () => {
+    const plat = beeld({ delen: [deel(ku)], papier: [op(-40, ["KU"])] }, 0);
+    const klaar = beeld({ delen: [deel(ku)], papier: [op(12, ["KU"])] }, 1);
+    expect(bc19(model(plat, klaar))).toEqual([]);
   });
 });

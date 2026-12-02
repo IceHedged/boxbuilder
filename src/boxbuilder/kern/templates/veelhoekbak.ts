@@ -63,7 +63,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak(
       "bak.binnen",
       "binnen",
-      [rechthoekDeel("strook", nn * v.a + OVERLAP, Hi, [0, 0, 0, 0]), { naam: "bodem", punten: nHoek(nn, W), omslag: Array.from({ length: nn }, () => -2), aantal: 1 }],
+      [{ ...rechthoekDeel("strook", nn * v.a + OVERLAP, Hi, [0, 0, 0, 0]), doel: [wandIds] }, { naam: "bodem", punten: nHoek(nn, W), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["A"]] }],
       [...zijden(wandIds, "binnen", "links"), ...zijden(["A"], "binnen", "boven")],
       "bakBinnen",
       { zichtbaar: "open" },
@@ -90,7 +90,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       polyVlak(
         "deksel.binnen",
         "binnen",
-        [{ naam: "plaat", punten: nHoek(nn, Wp), omslag: Array.from({ length: nn }, () => -2), aantal: 1 }, rechthoekDeel("strook", nn * Wp * tan + OVERLAP, binnenhoogte, [0, 0, 0, 0])],
+        [{ naam: "plaat", punten: nHoek(nn, Wp), omslag: Array.from({ length: nn }, () => -2), aantal: 1, doel: [["F"]] }, { ...rechthoekDeel("strook", nn * Wp * tan + OVERLAP, binnenhoogte, [0, 0, 0, 0]), doel: [ids] }],
         [...zijden(ids, "binnen", "links"), ...zijden(["F"], "binnen", "onder")],
         "dekselBouwen",
         { zichtbaar: "open" },

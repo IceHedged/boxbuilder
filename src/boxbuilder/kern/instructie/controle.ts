@@ -621,8 +621,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -728,6 +728,49 @@ export function bc18(m: Beeldmodel, grens = 20): string[] {
     const perVel = new Map<string, number>();
     for (const p of b.papier) perVel.set(p.id.split(":")[0]!, (perVel.get(p.id.split(":")[0]!) ?? 0) + 1);
     for (const [vel, n] of perVel) if (n > grens) uit.push(`${fmt(b)}: vel ${vel}: ${n} panelen`);
+  }
+  return uit;
+}
+
+/** BC19: het deel van een paneel dat op een zijvlak van een van de blokken ligt (zelfde vlak ± 0,5 mm). */
+function opBlokken(p: Vec3[], blokken: Blok3D[]): number {
+  const a = oppervlak3(p);
+  if (a < 1) return 1;
+  // (de normaal uit de eerste drie punten die niet op één lijn liggen)
+  let n: Vec3 = [0, 0, 0];
+  for (let i = 1; i + 1 < p.length && Math.hypot(...n) < 1e-6; i++) {
+    const u: Vec3 = [p[i]![0] - p[0]![0], p[i]![1] - p[0]![1], p[i]![2] - p[0]![2]];
+    const v: Vec3 = [p[i + 1]![0] - p[0]![0], p[i + 1]![1] - p[0]![1], p[i + 1]![2] - p[0]![2]];
+    n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  }
+  const l = Math.hypot(...n) || 1;
+  n = [n[0] / l, n[1] / l, n[2] / l];
+  let som = 0;
+  for (const b of blokken) for (const v of vlakkenVan(b)) {
+    if (Math.abs(dot(v.normaal, n)) < 0.999) continue;
+    if (Math.abs(dot(n, p[0]!) - dot(n, v.punten[0]!)) > 0.5) continue;
+    som += doorsnedeOppervlak(p, v.punten, n);
+  }
+  return Math.min(1, som / a);
+}
+
+/**
+ * BC19, BR1 (N56): een vel met een doel (de platen uit de template) ligt in het laatste beeld van dat vel met zijn
+ * grootste paneel voor ten minste 95 % op een zijvlak van een doelplaat.
+ */
+export function bc19(m: Beeldmodel, grens = 0.95): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    const laatste = new Map<string, Beeld>();
+    for (const b of s.beelden) if (!b.vanAchter) for (const p of b.papier) if (p.doel && !p.geest) laatste.set(p.id.split(":")[0]!, b);
+    for (const [vel, b] of laatste) {
+      const panelen = b.papier.filter((p) => p.id.split(":")[0] === vel && p.doel && p.punten.length >= 3);
+      const groot = [...panelen].sort((x, y) => oppervlak3(y.punten) - oppervlak3(x.punten))[0];
+      if (!groot) continue;
+      const doel = b.delen.filter((d) => groot.doel!.includes(d.blok.id)).map((d) => d.vol ?? d.blok);
+      const deel = doel.length ? opBlokken(groot.punten, doel) : 0;
+      if (deel < grens) uit.push(`${fmt(b)}: vel ${vel} ligt voor ${Math.round(deel * 100)} % op zijn doel (${groot.doel!.join(", ")})`);
+    }
   }
   return uit;
 }
@@ -912,6 +955,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC3x: bc3x(m),
     BC17: bc17(m, ctx),
     BC18: bc18(m),
+    BC19: bc19(m),
     BC20: bc20(m, ctx),
     BC21: bc21(m, ctx),
     BC22: bc22(m, ctx.tekst, regels),

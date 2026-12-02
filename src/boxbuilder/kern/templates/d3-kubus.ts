@@ -104,32 +104,33 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.2: bekleding stuk per stuk; voor- en achterwand als polygoon met omslag langs de schuine rand (BK4)
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const alleOm = (pts: P2[], w: number) => pts.map(() => w);
-  const zij = (naam: string, h: number): PolyDeel => rechthoekDeel(naam, W - 2 * t, h, [om, 0, om, 0]);
-  const binnenZij = (naam: string, h: number): PolyDeel => rechthoekDeel(naam, W - 2 * t, Math.max(h - t, 1), [-2, -2, -2, -2]);
+  // BR1, N56: elk vel met zijn plaat
+  const zij = (naam: string, h: number, doel: string): PolyDeel => ({ ...rechthoekDeel(naam, W - 2 * t, h, [om, 0, om, 0]), doel: [[doel]] });
+  const binnenZij = (naam: string, h: number, doel: string): PolyDeel => ({ ...rechthoekDeel(naam, W - 2 * t, Math.max(h - t, 1), [-2, -2, -2, -2]), doel: [[doel]] });
   const bekleding: Bekledingsvlak[] = [
     polyVlak("bak.buiten", "buiten", [
-      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2 },
-      zij("zijwand links", a - j / 2),
-      zij("zijwand rechts", b - j / 2),
-      rechthoekDeel("bodem", L - 2, W - 2, [0, 0, 0, 0]),
+      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2, doel: [["BV1"], ["BV2"]] },
+      zij("zijwand links", a - j / 2, "BZL"),
+      zij("zijwand rechts", b - j / 2, "BZR"),
+      { ...rechthoekDeel("bodem", L - 2, W - 2, [0, 0, 0, 0]), doel: [["A"]] },
     ], buiten("BV1", "BV2", "BZL", "BZR", "A"), "bakBekleden"),
     polyVlak("deksel.buiten", "buiten", [
-      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, om), aantal: 2 },
-      zij("zijwand links", H - a - j / 2),
-      zij("zijwand rechts", H - b - j / 2),
-      rechthoekDeel("top", L - 2, W - 2, [0, 0, 0, 0]),
+      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, om), aantal: 2, doel: [["DV1"], ["DV2"]] },
+      zij("zijwand links", H - a - j / 2, "DZL"),
+      zij("zijwand rechts", H - b - j / 2, "DZR"),
+      { ...rechthoekDeel("top", L - 2, W - 2, [0, 0, 0, 0]), doel: [["T"]] },
     ], buiten("DV1", "DV2", "DZL", "DZR", "T"), "bakBekleden"),
     polyVlak("bak.binnen", "binnen", [
-      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, -2), aantal: 2 },
-      binnenZij("zijwand links", a - j / 2),
-      binnenZij("zijwand rechts", b - j / 2),
-      rechthoekDeel("bodem", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]),
+      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, -2), aantal: 2, doel: [["BV1"], ["BV2"]] },
+      binnenZij("zijwand links", a - j / 2, "BZL"),
+      binnenZij("zijwand rechts", b - j / 2, "BZR"),
+      { ...rechthoekDeel("bodem", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]), doel: [["A"]] },
     ], binnen("BV1", "BV2", "BZL", "BZR", "A"), "bakBinnen", { zichtbaar: "open" }),
     polyVlak("deksel.binnen", "binnen", [
-      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, -2), aantal: 2 },
-      binnenZij("zijwand links", H - a - j / 2),
-      binnenZij("zijwand rechts", H - b - j / 2),
-      rechthoekDeel("top", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]),
+      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, -2), aantal: 2, doel: [["DV1"], ["DV2"]] },
+      binnenZij("zijwand links", H - a - j / 2, "DZL"),
+      binnenZij("zijwand rechts", H - b - j / 2, "DZR"),
+      { ...rechthoekDeel("top", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]), doel: [["T"]] },
     ], binnen("DV1", "DV2", "DZL", "DZR", "T"), "bakBinnen", { zichtbaar: "open" }),
     // M3: kraag als schotpapier (over de bovenrand, beide zijden)
     vlak("kraag", "binnen", "schotpapier", { Lo: KV.lengte, Wo: kt, Ho: kh }, [...buiten("KV1", "KV2", "KZ1", "KZ2"), ...binnen("KV1", "KV2", "KZ1", "KZ2")], "kraagPlaatsen", {

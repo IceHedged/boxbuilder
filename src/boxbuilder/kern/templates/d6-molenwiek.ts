@@ -75,7 +75,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
   const bekleding: Bekledingsvlak[] = [
-    polyVlak("koker.buiten", "buiten", [rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4)], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
+    polyVlak("koker.buiten", "buiten", [{ ...rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), doel: [["A"], ["T"]] }, { ...rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4), doel: [["HW1"], ["HW2"], ["HW3"], ["HW4"]] }], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
     // F7b, 6.7, GV7 (plan 0.6.1): koker.binnen: elk vak is een doosje dat aan één kant open is (achter een helft van
     // het kruisschot, opzij de andere helft en de halve wand, onder A, boven T): per vak één binnen-kruis (AF6)
     vlak(

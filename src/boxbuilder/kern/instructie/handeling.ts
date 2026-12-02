@@ -71,6 +71,8 @@ export interface BeeldPapier {
   dekking?: number;
   /** Per rand (punt i → i + 1): true = een vouwlijn (dun gestreept), anders een snijrand. */
   vouw?: boolean[];
+  /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template), voor BC19. */
+  doel?: string[];
   /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
   breuk?: [Vec3, Vec3];
 }

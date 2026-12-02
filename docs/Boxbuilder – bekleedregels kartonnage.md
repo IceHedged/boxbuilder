@@ -2249,6 +2249,7 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC3x | Geen paneel snijdt door een blok karton; de doorsnede is exact (BC3 meet alleen hoekpunten en het midden) | ≤ 2 mm², 0,3 mm diep |
 | BC17 | Een deel dat om een scharnier draait, staat niet in een skeletstap met een vast deel (GV1) | 0 fouten |
 | BC18 | Een vel heeft in een beeld ten hoogste 20 panelen (BR1) | 0 fouten |
+| BC19 | Een vel met een doel (de platen uit de template, BR1, N56) ligt in zijn laatste beeld met zijn grootste paneel op een zijvlak van een doelplaat | ≥ 95 % van het paneel |
 | BC20 | Een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is (BB15, BB16, BV5) | 0 fouten |
 | BC21 | Een beeld met het symbool lijm heeft een lijmvlak (N40); elk beeld heeft een actiedeel (N39), behalve controleren en klaar | 0 fouten |
 | BC22 | Een zin heeft ten hoogste 15 woorden (TS1) en past in 2 regels in het smalste kader (73 mm) | 0 fouten |
@@ -2257,7 +2258,7 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC29 | Een beeld legt ten hoogste één losse plaat op een vel (elk schot zijn eigen vel) | 0 fouten |
 | BC30 | In een stap van een onderdeel (bekleden, lusje, sluiting) staat elk onderdeel dat er al aan vastzit (lijm, inzet of linnen) in elk beeld (HM3, N52) | 0 fouten |
 
-BC19 (elk paneel op zijn doelvlak), BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
+BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
 
 De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 

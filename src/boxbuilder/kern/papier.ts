@@ -56,6 +56,8 @@ export interface PapierDeel extends TePlaatsen {
   /** Legenda: P1, P2… label van een papier-uitslagdeel in de handleiding. */
   label?: string;
   uitslag?: Uitslagdeel;
+  /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template). */
+  doel?: string[];
 }
 
 export interface Optie {

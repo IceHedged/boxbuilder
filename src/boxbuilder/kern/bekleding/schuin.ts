@@ -17,6 +17,11 @@ export interface PolyDeel {
    * verstekinkeping (H3, buitenhoek bol: punt t voorbij de vouwlijn, 45° naar de rand).
    */
   knikken?: number[];
+  /**
+   * BR1 (plan 0.8.1, P2, N56): het doel van het deel: per exemplaar (0 … aantal − 1) de blok-ids van de platen waar dit
+   * vel op komt. Met een doel zoekt het recept niet meer met een score naar een passend zijvlak.
+   */
+  doel?: string[][];
 }
 
 const oppervlak = (p: P2[]) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2;

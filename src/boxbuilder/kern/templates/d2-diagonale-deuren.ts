@@ -89,10 +89,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // H17.7, H3 (STOP 2): het vel gaat om de buitenhoek van zijwand en voorwand: een vouw en verstekinkepingen op de
     // hoek (gezien van de lijmkant: links eerst de voorwand, rechts eerst de zijwand)
     // N54 (besluit V18): aan de scharnierrand (het vrije eind van de zijwand, achter) geen omslag: het linnen zit ervoor
-    deurDelen.push({ ...rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, kant === "L" ? [om, 0, om, 10] : [om, 10, om, 0]), knikken: [kant === "L" ? voor : Mz] });
-    if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2 });
-    binnenDelen.push(rechthoekDeel(`DZ${kant}`, Mz - t, Mh - 2 * t, [-2, -2, -2, -2]), rechthoekDeel(`DV${kant}`, voor - t, Mh - 2 * t, [-2, -2, -2, -2]));
-    if (poly.length >= 3) binnenDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: poly.map(() => -2), aantal: 2 });
+    // BR1, N56: elk vel met zijn platen (DZ = zijwand, DV = voorwand, DD1 en DD2 = bodem en dak van de deur)
+    deurDelen.push({ ...rechthoekDeel(`deur ${kant}`, Mz + voor, Mh, kant === "L" ? [om, 0, om, 10] : [om, 10, om, 0]), knikken: [kant === "L" ? voor : Mz], doel: [[`DZ${kant}`, `DV${kant}`]] });
+    if (poly.length >= 3) deurDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: schuineRand(poly), aantal: 2, doel: [[`DD${kant}1`], [`DD${kant}2`]] });
+    binnenDelen.push({ ...rechthoekDeel(`DZ${kant}`, Mz - t, Mh - 2 * t, [-2, -2, -2, -2]), doel: [[`DZ${kant}`]] }, { ...rechthoekDeel(`DV${kant}`, voor - t, Mh - 2 * t, [-2, -2, -2, -2]), doel: [[`DV${kant}`]] });
+    if (poly.length >= 3) binnenDelen.push({ naam: `driehoek ${kant}`, punten: poly, omslag: poly.map(() => -2), aantal: 2, doel: [[`DD${kant}1`], [`DD${kant}2`]] });
   }
   const bekleding: Bekledingsvlak[] = [
     // F8, 6.2 (plan 0.6.1): romp.buiten blijft: bij open deuren zijn de zijwanden, de voorkanten, de top en de bodem
@@ -102,7 +103,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // stopt op de achterrand (N54).
     ...romp.bekleding.map((v) => (v.id === "romp.buiten" ? { ...v, extra: { ...(v.extra ?? {}), scharnierOnder: "wandC" as const } } : v)),
     polyVlak("deur.buiten", "buiten", deurDelen, buiten(...deur.L, ...deur.R), "deurenBekleden"),
-    ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2 }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
+    ...(vlakken.M.length >= 3 ? [polyVlak("middendriehoek", "buiten", [{ naam: "middendriehoek", punten: vlakken.M, omslag: schuineRanden(vlakken.M), aantal: 2, doel: [["MD1"], ["MD2"]] }], buiten("MD1", "MD2"), "deurenBekleden")] : []),
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
     // BB15, BB16 (besluit gebruiker): per deur twee stroken, 10 mm op elk vlak: buiten 10 + t + 10 (om de achterrand
     // van de deurwand op de achterwand van de romp), binnen 2 × 10 (tussen de deurwand en de zijwand van de romp)

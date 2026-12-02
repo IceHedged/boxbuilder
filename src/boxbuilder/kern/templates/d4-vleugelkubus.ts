@@ -67,9 +67,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bakBinnen(bak.A.lengte, bak.A.breedte, Mh - t, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "middenbak.binnen"),
     ...schotVlak(seg.schotten, blokken, t + 2 * p),
     polyVlak("schaal.buiten", "buiten", [
-      rechthoekDeel("zijwand", Mz + 2 * t, Hd, [0, om, om, om], 2),
-      rechthoekDeel("halve dak", X - j / 2, Mz + 2 * t, [om, 10, om, 0], 2),
-      rechthoekDeel("halve wand", X - j / 2, Mh + s, [om, 10, 0, 0], 4),
+      // BR1, N56: elk vel met zijn plaat (SZ = zijwand, SD = halve dak, SV = halve wand; L en R)
+      { ...rechthoekDeel("zijwand", Mz + 2 * t, Hd, [0, om, om, om], 2), doel: [["SZL"], ["SZR"]] },
+      { ...rechthoekDeel("halve dak", X - j / 2, Mz + 2 * t, [om, 10, om, 0], 2), doel: [["SDL"], ["SDR"]] },
+      { ...rechthoekDeel("halve wand", X - j / 2, Mh + s, [om, 10, 0, 0], 4), doel: [["SVL1"], ["SVL2"], ["SVR1"], ["SVR2"]] },
     ], buiten(...schaalIds), "schalenBekleden"),
     vlak("schaal.binnen", "binnen", "kast-binnen", { Lo: Mz, Wo: 0, Ho: Mh + s }, binnen(...schaalIds), "schalenBekleden", {
       zichtbaar: "open",

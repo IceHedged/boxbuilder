@@ -187,8 +187,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // (de strook van helft A eindigt rechts op de open rand en links op de scharnierrand; helft B andersom; met de
     // scharnierhoek voor het spiegelbeeld, M9). De open rand houdt zijn omslag van 10 (K8).
     const rand: [number, number] = (h === "A") === achter ? [10, 0] : [0, 10];
-    const delen: PolyDeel[] = [{ ...rechthoekDeel("wanden", Sx + Sy - t, H, [om, rand[0]!, om, rand[1]!]), knikken: [achter ? Sx : Sy - t] }];
-    if (driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: schuineRand(driehoeken[h]), aantal: 2 });
+    // BR1, N56: elk vel met zijn platen (W1 = WL, W2 = WK, D1 en D2 = bodem en dak van de helft)
+    const delen: PolyDeel[] = [{ ...rechthoekDeel("wanden", Sx + Sy - t, H, [om, rand[0]!, om, rand[1]!]), knikken: [achter ? Sx : Sy - t], doel: [[`W${h}1`, `W${h}2`]] }];
+    if (driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: schuineRand(driehoeken[h]), aantal: 2, doel: [[`D${h}1`], [`D${h}2`]] });
     const ids = [`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])];
     bekleding.push(polyVlak(`helft${h}.buiten`, "buiten", delen, buiten(...ids), "helftBekleden"));
   }
@@ -204,8 +205,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // F6c, 6.5 (plan 0.6.1): de binnenkant van een helft = de wanden en (D1) de binnenzijde van dak en bodem; polygonen
   // met spiegel − 2 rondom (H19.4)
   for (const h of ["A", "B"] as const) {
-    const delen: PolyDeel[] = [rechthoekDeel("WL", Sx - t, binnenH, [-2, -2, -2, -2]), rechthoekDeel("WK", Sy - 2 * t, binnenH, [-2, -2, -2, -2])];
-    if (dak && driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: driehoeken[h].map(() => -2), aantal: 2 });
+    const delen: PolyDeel[] = [{ ...rechthoekDeel("WL", Sx - t, binnenH, [-2, -2, -2, -2]), doel: [[`W${h}1`]] }, { ...rechthoekDeel("WK", Sy - 2 * t, binnenH, [-2, -2, -2, -2]), doel: [[`W${h}2`]] }];
+    if (dak && driehoeken) delen.push({ naam: "driehoek", punten: driehoeken[h], omslag: driehoeken[h].map(() => -2), aantal: 2, doel: [[`D${h}1`], [`D${h}2`]] });
     bekleding.push(polyVlak(`helft${h}.binnen`, "binnen", delen, binnen(`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])), "helftBinnen", { zichtbaar: "open" }));
   }
   if (!dak && dekselIds.length) {

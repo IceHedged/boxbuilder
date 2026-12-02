@@ -277,7 +277,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (const p of v.extra?.polygonen ?? []) {
         // H18.1 "2×, gespiegeld", H17.7 (STOP 2): van gelijke delen is elk tweede het spiegelbeeld (dak en bodem, links en
         // rechts: van buiten gezien gespiegeld; sierpapier heeft één goede kant)
-        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, polygoonUitslag(laag, i % 2 === 1 ? gespiegeld(p) : p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam));
+        for (let i = 0; i < p.aantal; i++) delen.push({ ...alsDeel(laag, polygoonUitslag(laag, i % 2 === 1 ? gespiegeld(p) : p, t), p.aantal > 1 ? `${p.naam}.${i + 1}` : p.naam), ...(p.doel?.[i] ? { doel: p.doel[i]! } : {}) });
       }
       return { opties: enkel("stuk", delen), meldingen };
     }

@@ -161,18 +161,19 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bakBuiten(doos, { id: "doos.buiten" }),
     bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen"),
     // 8.6: bovenplaat = vrij-plaat
-    ...(heleKlep ? [] : [polyVlak("bovenplaat", "buiten", [rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2)], buiten("BP1", "BP2"), "kappenBouwen")]),
-    polyVlak("middenklep.buiten", "buiten", [rechthoekDeel("middenklep", m.Lm, m.Wo, [om, om, om, om])], buiten("MK"), "kappenBouwen"),
-    polyVlak("middenklep.binnen", "binnen", [rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2])], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
+    ...(heleKlep ? [] : [polyVlak("bovenplaat", "buiten", [{ ...rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2), doel: [["BP1"], ["BP2"]] }], buiten("BP1", "BP2"), "kappenBouwen")]),
+    polyVlak("middenklep.buiten", "buiten", [{ ...rechthoekDeel("middenklep", m.Lm, m.Wo, [om, om, om, om]), doel: [["MK"]] }], buiten("MK"), "kappenBouwen"),
+    polyVlak("middenklep.binnen", "binnen", [{ ...rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2]), doel: [["MK"]] }], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
     // 8.6: kap.buiten (bak-buiten met uitsparing, BK4): stuk per stuk; de bovenwand met de boog (inkepingen om de 10°)
     polyVlak(
       "kap.buiten",
       "buiten",
       [
-        { naam: "kap", punten: bovenwand, omslag: rand(bovenwand, kapBreed), aantal: 2 },
-        rechthoekDeel("kapOnder", kapDiepte, kapBreed, [10, om, om, om], 2),
-        rechthoekDeel("kapZij", kapDiepte, m.kapH + 2 * t, [10, om, om, om], 4),
-        rechthoekDeel("kapKop", kapBreed, m.kapH + 2 * t, [om, om, om, om], 2),
+        // BR1, N56: elk vel met zijn plaat (KU = bovenwand met de uitsparing, KB = onder, KC = zij, KA = kop)
+        { naam: "kap", punten: bovenwand, omslag: rand(bovenwand, kapBreed), aantal: 2, doel: [["KU1"], ["KU2"]] },
+        { ...rechthoekDeel("kapOnder", kapDiepte, kapBreed, [10, om, om, om], 2), doel: [["KB1"], ["KB2"]] },
+        { ...rechthoekDeel("kapZij", kapDiepte, m.kapH + 2 * t, [10, om, om, om], 4), doel: [["KC1a"], ["KC1b"], ["KC2a"], ["KC2b"]] },
+        { ...rechthoekDeel("kapKop", kapBreed, m.kapH + 2 * t, [om, om, om, om], 2), doel: [["KA1"], ["KA2"]] },
       ],
       buiten(...kapIds),
       "kappenBouwen",
@@ -181,10 +182,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
       "kap.binnen",
       "binnen",
       [
-        { naam: "kap", punten: bovenBinnen, omslag: bovenBinnen.map(() => -2), aantal: 2 },
-        rechthoekDeel("kapOnder", m.kapD, m.kapB, [-2, -2, -2, -2], 2),
-        rechthoekDeel("kapZij", m.kapD, m.kapH, [-2, -2, -2, -2], 4),
-        rechthoekDeel("kapKop", m.kapB, m.kapH, [-2, -2, -2, -2], 2),
+        { naam: "kap", punten: bovenBinnen, omslag: bovenBinnen.map(() => -2), aantal: 2, doel: [["KU1"], ["KU2"]] },
+        { ...rechthoekDeel("kapOnder", m.kapD, m.kapB, [-2, -2, -2, -2], 2), doel: [["KB1"], ["KB2"]] },
+        { ...rechthoekDeel("kapZij", m.kapD, m.kapH, [-2, -2, -2, -2], 4), doel: [["KC1a"], ["KC1b"], ["KC2a"], ["KC2b"]] },
+        { ...rechthoekDeel("kapKop", m.kapB, m.kapH, [-2, -2, -2, -2], 2), doel: [["KA1"], ["KA2"]] },
       ],
       binnen(...kapIds),
       "kappenBouwen",
