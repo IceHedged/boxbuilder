@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
-import { bc17, bc20 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc17, bc19, bc20, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { panelen } from "../src/boxbuilder/kern/bekleding/vouwreeks";
+import { bouwKruis } from "../src/boxbuilder/kern/uitslag";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -71,13 +73,12 @@ describe("N50: D7, klep en bovenplaten als eigen onderdelen", () => {
     const buitenstrook = nr((s) => s.samenvoeging === "klepScharnier");
     const binnenstrook = nr((s) => s.samenvoeging === "klepBinnenScharnier");
     expect(buitenstrook).toBeGreaterThan(skelet.nummer);
-    for (const d of ["binnendoos", "klep"]) {
-      const buiten = nr((s) => s.onderdeel === d && s.fase === 3);
-      const binnen = nr((s) => s.onderdeel === d && s.fase === 6);
-      expect(buiten, `buiten ${d}`).toBeGreaterThan(buitenstrook);
-      expect(binnenstrook, `binnenstrook na buiten ${d}`).toBeGreaterThan(buiten);
-      expect(binnen, `binnen ${d}`).toBeGreaterThan(binnenstrook);
-    }
+    // (N50: één vel voor doos en klep: de klep heeft geen eigen stap "buiten bekleden")
+    const buiten = nr((s) => s.onderdeel === "binnendoos" && s.fase === 3);
+    expect(buiten).toBeGreaterThan(buitenstrook);
+    expect(binnenstrook).toBeGreaterThan(buiten);
+    expect(nr((s) => s.onderdeel === "klep" && s.fase === 3)).toBe(-1);
+    for (const d of ["binnendoos", "klep"]) expect(nr((s) => s.onderdeel === d && s.fase === 6), `binnen ${d}`).toBeGreaterThan(binnenstrook);
     // V1, V15: de bovenplaten los bekleed, op de doos ná binnen bekleden van de doos
     const op = nr((s) => s.samenvoeging === "bovenplatenOpDoos");
     if (bovenplaten) {
@@ -197,5 +198,54 @@ describe("N54: geen omslag aan de scharnierrand (d3, d4)", () => {
     const o = nieuwOntwerpVan("d4", "nl");
     const om = o.instellingen.o ?? 15;
     expect(omslag(o, "schaal.buiten", "SZL")).toEqual([0, om, om, om]);
+  });
+});
+
+// H18.5, N50 (besluit V13, V14, V21): D7, één buitenvel voor doos en klep.
+describe("N50: D7, één buitenvel over doos en klep", () => {
+  const m = { Ho: 52, t: 2, o: 15, f: 12 };
+  const klep = { breedte: 108, lengte: 114, omslag: 15 };
+  it("het kruis met een klep: de arm achter zonder omslag (V21), het paneel van de klep Lm × (t + Wo) met omslag aan drie randen", () => {
+    const u = bouwKruis("doos.buiten", 224, 114, m, klep);
+    const gewoon = bouwKruis("doos.buiten", 224, 114, m);
+    // breedte gelijk; hoogte: de arm achter is Ho hoog (geen t + o), daarboven t + Wo + omslag (V13: geen extra maat)
+    expect(u.breedte).toBe(gewoon.breedte);
+    expect(u.hoogte).toBe(gewoon.hoogte - (m.t + m.o) + (m.t + klep.lengte + klep.omslag));
+    const p = panelen(u).panelen.map((q) => { const xs = q.punten.map((z) => z.x), ys = q.punten.map((z) => z.y); return [Math.round(Math.max(...xs) - Math.min(...xs)), Math.round(Math.max(...ys) - Math.min(...ys))].join("x"); });
+    // de bodem blijft één paneel; het paneel van de klep; twee zij-omslagen en één omslag aan de voorrand
+    expect(p).toContain("224x114");
+    expect(p).toContain("108x116");
+    expect(p.filter((x) => x === "15x116")).toHaveLength(2);
+    expect(p.filter((x) => x === "108x15")).toHaveLength(1);
+    // V14: een rechte snede op de lijn van de naad, aan elke kant van de klep, van de rand van het vel tot de klep
+    const naad = (u.sneden ?? []).filter((l) => Math.abs(l.van.y - l.naar.y) < 1e-6);
+    expect(naad.map((l) => Math.abs(l.van.x - l.naar.x))).toEqual([15, 15]);
+    // een kruis zonder klep verandert niet
+    expect(gewoon.sneden).toBeUndefined();
+  });
+  it.each([["standaard", () => nieuwOntwerpVan("d7", "nl")], ["hele bovenkant als klep", () => { const o = nieuwOntwerpVan("d7", "nl"); o.parameters.heleKlep = { waarde: 1, bron: "gebruiker", status: "vastgezet" }; return o; }]] as [string, () => Ontwerp][])("%s: één vel (altijd kruis), de klep in het verlengde van B1; het vel ligt op doos en klep (BC19, BC3)", (_n, maak) => {
+    const o = maak();
+    const r = berekenTemplate(o);
+    const k = berekenPapier(o, r).flatMap((x) => x.keuzes).find((q) => q.laag === "doos.buiten")!;
+    expect(k.optie.methode).toBe("kruis");
+    expect(k.optie.delen).toHaveLength(1);
+    const { model, fouten } = maakBeeldmodel(o, r);
+    expect(fouten).toEqual([]);
+    const s = model.stappen.find((x) => x.id.startsWith("binnendoos.buiten"))!;
+    // de klep staat rechtop boven B1, met zijn buitenkant in het vlak van de buitenkant van B1
+    const blok = (id: string) => s.beelden.at(-1)!.delen.find((d) => d.blok.id === id)!.blok;
+    const [mk, b1] = [blok("MK"), blok("B1")];
+    expect(mk.min[2]).toBeCloseTo(b1.min[2], 3);
+    expect(mk.min[1]).toBeCloseTo(b1.max[1] + (o.instellingen.t ?? 2), 3);
+    const stap = { ...model, stappen: [s] };
+    expect(bc19(stap)).toEqual([]);
+    expect(bc3(stap)).toEqual([]);
+    // het vel noemt de klep als doel
+    expect(s.beelden.flatMap((b) => b.papier).find((p) => p.doel)!.doel).toContain("MK");
+  });
+  it("ook als de gebruiker band of stuk per stuk kiest: het kruis", () => {
+    const o = nieuwOntwerpVan("d7", "nl");
+    const met = { ...o, bekleding: (o.bekleding ?? []).map((l) => (l.vlakken === "doos.buiten" ? { ...l, methode: "stuk" as const } : l)) };
+    expect(berekenPapier(met, berekenTemplate(met)).flatMap((x) => x.keuzes).find((q) => q.laag === "doos.buiten")!.optie.methode).toBe("kruis");
   });
 });

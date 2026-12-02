@@ -51,6 +51,8 @@ export interface Uitslagdeel {
   looprichting: "x" | "y" | null;
   /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
   sneden?: Lijn[];
+  /** H18.5, N50: een punt in het basispaneel, als dat niet het grootste paneel is (de bodem van een kruis met een klep). */
+  basis?: Punt;
 }
 
 export interface Bekledingsuitslag {
@@ -305,6 +307,8 @@ export function normaliseer(
     vouwlijnen: voegSamen(basis.vouwlijnen.map(l)),
     hulpvouwen: (basis.hulpvouwen ?? []).map(l),
     naDrogenSnijden: basis.naDrogenSnijden.map(l),
+    ...(basis.sneden ? { sneden: basis.sneden.map(l) } : {}),
+    ...(basis.basis ? { basis: p(basis.basis) } : {}),
     flappen: basis.flappen.map((f) => ({ naad: f.naad, vorm: f.vorm.map(p) })),
     breedte: schoon(Math.max(...xs) - dx),
     hoogte: schoon(Math.max(...ys) - dy),
@@ -312,10 +316,26 @@ export function normaliseer(
 }
 
 /**
+ * H18.5, N50 (besluit V13, V14, V21): een klep aan de bovenrand van de achterwand, in hetzelfde vel. Het paneel van de
+ * klep zit aan de arm van de achterwand, in het midden; `breedte` langs de rand, `lengte` van de scharnierrand naar de
+ * vrije rand, `omslag` langs de drie vrije randen.
+ */
+export interface KlepOpArm {
+  breedte: number;
+  lengte: number;
+  omslag: number;
+}
+
+/**
  * H2 kruis: midden Lo × Wo, lange armen (B) met zijflap aan beide kanten,
  * korte armen (C) zonder flap, rand precies op de hoekrib.
+ * N50: met een klep heeft de arm achter geen omslag over de bovenrand (V21); het paneel van de klep begint op de
+ * bovenrand (geen extra maat over de naad, V13) en heeft een omslag langs de drie vrije randen. Naast de klep een rechte
+ * snede op de lijn van de naad (V14); bij de twee vrije hoeken van de klep een inkeping op de bissectrice tot t van de
+ * hoek (BK4).
  */
-export function bouwKruis(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagdeel {
+export function bouwKruis(laag: Laag, Lo: number, Wo: number, m: Maat, klep?: KlepOpArm): Uitslagdeel {
+  if (klep) return bouwKruisMetKlep(laag, Lo, Wo, m, klep);
   const A = m.Ho + m.t + m.o;
   const armen: Arm[] = [
     // achter (B), van links naar rechts, naar boven
@@ -342,6 +362,62 @@ export function bouwKruis(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagd
     naDrogenSnijden: [],
     flappen: armen.flatMap((a) => armFlappen(a, m)),
     // H5, A11: kruis evenwijdig aan de hoogte van de lange armen (B).
+    looprichting: "y",
+  });
+}
+
+function bouwKruisMetKlep(laag: Laag, Lo: number, Wo: number, m: Maat, klep: KlepOpArm): Uitslagdeel {
+  const A = m.Ho + m.t + m.o;
+  const armen: Arm[] = [
+    { oorsprong: { x: A, y: A }, eu: { x: 1, y: 0 }, ev: { x: 0, y: -1 }, w: Lo, flapLinks: "achter-links", flapRechts: "achter-rechts" },
+    { oorsprong: { x: A + Lo, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wo },
+    { oorsprong: { x: A + Lo, y: A + Wo }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Lo, flapLinks: "voor-rechts", flapRechts: "voor-links" },
+    { oorsprong: { x: A, y: A + Wo }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wo },
+  ];
+  const achter = armen[0]!;
+  // V21: de arm achter stopt op de bovenrand (geen omslag)
+  const mAchter: Maat = { ...m, omslag: false };
+  const w = klep.omslag;
+  const u0 = (Lo - klep.breedte) / 2;
+  const u1 = u0 + klep.breedte;
+  // (de klep in het verlengde van de achterwand: tussen de bovenrand van de wand en de klep ligt de dikte t van de
+  // klep, om zijn achterrand; dat is geen extra maat over de naad, V13)
+  const top = m.Ho + m.t + klep.lengte;
+  const xy = (p: UV) => naarXY(achter, p);
+  const lijn = (a: UV, b: UV): Lijn => ({ van: xy(a), naar: xy(b) });
+  const links = zijprofiel(mAchter, true, 0);
+  const rechts = spiegel(Lo, zijprofiel(mAchter, true, 0)).reverse();
+  const omtrekAchter = [...links, [u0 - w, m.Ho] as UV, [u0 - w, top + w] as UV, [u1 + w, top + w] as UV, [u1 + w, m.Ho] as UV, ...rechts].map(xy);
+  // BK4: inkeping op de bissectrice van de vrije hoeken van de klep, tot t van de hoek
+  const d = m.t / Math.SQRT2;
+  const hoeken = armen.map((a) => a.oorsprong);
+  return normaliseer({
+    naam: "kruis",
+    laag,
+    methode: "kruis",
+    contour: zonderDubbel([...omtrekAchter, ...armen.slice(1).flatMap((a) => armOmtrek(a, m))]),
+    vouwlijnen: [
+      ...hoeken.map((van, i) => ({ van, naar: hoeken[(i + 1) % 4]! })),
+      ...armVouwen(achter, mAchter),
+      ...armen.slice(1).flatMap((a) => armVouwen(a, m)),
+      // de naad (scharnierrand) en de drie vrije randen van de klep
+      lijn([u0, m.Ho], [u1, m.Ho]),
+      lijn([u0, m.Ho], [u0, top]),
+      lijn([u1, m.Ho], [u1, top]),
+      lijn([u0, top], [u1, top]),
+    ],
+    hulpvouwen: armen.slice(1).flatMap((a) => armHulpvouwen(a, m)),
+    naDrogenSnijden: [],
+    sneden: [
+      // V14: rechte snede op de lijn van de naad, van de rand van het vel naar de hoek van de klep
+      lijn([u0 - w, m.Ho], [u0, m.Ho]),
+      lijn([u1 + w, m.Ho], [u1, m.Ho]),
+      lijn([u0 - w, top + w], [u0 - d, top + d]),
+      lijn([u1 + w, top + w], [u1 + d, top + d]),
+    ],
+    // (een klep over de hele bovenkant is groter dan de bodem: het vel begint toch op de bodem)
+    basis: { x: A + Lo / 2, y: A + Wo / 2 },
+    flappen: armen.flatMap((a) => armFlappen(a, m)),
     looprichting: "y",
   });
 }

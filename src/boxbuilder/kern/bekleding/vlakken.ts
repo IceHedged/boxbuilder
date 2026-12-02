@@ -79,6 +79,11 @@ export interface VlakExtra {
    * wand stopt op die rand (N54: geen flap om de scharnierrand).
    */
   scharnierOnder?: "wandC";
+  /**
+   * N50 (besluit V13, V14, V21): aan de bovenrand van de achterwand hangt een klep die in hetzelfde vel bekleed wordt
+   * (D7: de middenklep MK aan B1). Het vlak is dan altijd een kruis; `blok` is de plaat van de klep.
+   */
+  klep?: { breedte: number; lengte: number; omslag: number; blok: string };
   /** Kraagdoos: de oude laag-id (H16.3) en de maten (H4). */
   laag?: "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
   maten?: Maten;

@@ -115,9 +115,10 @@ describe("8.6 3D en KB: kappen en klep", () => {
 });
 
 describe("8.6 bekleding en migratie", () => {
-  it("vlakken: doos.buiten, doos.binnen, bovenplaat, middenklep.buiten, middenklep.binnen, kap.buiten, kap.binnen, scharnier, binnenscharnier (N50)", () => {
+  // N50 (besluit gebruiker 1 dec 2026): het losse vel middenklep.buiten vervalt; doos.buiten is één vel voor doos en klep
+  it("vlakken: doos.buiten, doos.binnen, bovenplaat, middenklep.binnen, kap.buiten, kap.binnen, scharnier, binnenscharnier (N50)", () => {
     const ids = berekenTemplate(ontwerp()).bekleding.map((v) => v.id);
-    expect(ids).toEqual(["doos.buiten", "doos.binnen", "bovenplaat", "middenklep.buiten", "middenklep.binnen", "kap.buiten", "kap.binnen", "scharnier", "binnenscharnier"]);
+    expect(ids).toEqual(["doos.buiten", "doos.binnen", "bovenplaat", "middenklep.binnen", "kap.buiten", "kap.binnen", "scharnier", "binnenscharnier"]);
   });
 
   it("trekker (lintje) aan de voorrand van de klep in de stuklijst", () => {

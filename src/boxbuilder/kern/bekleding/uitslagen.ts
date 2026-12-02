@@ -152,6 +152,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         ...(v.randen.onder === "verborgen" ? { onder: "verborgen" as const } : {}),
         ...(v.openingen?.length ? { openingen: v.openingen } : {}),
         ...(v.extra?.scharnierOnder && !u ? { scharnierOnder: v.extra.scharnierOnder } : {}),
+        ...(v.extra?.klep ? { klep: { breedte: v.extra.klep.breedte, lengte: v.extra.klep.lengte, omslag: v.extra.klep.omslag } } : {}),
       };
       const laagNaam = kraag?.laag ?? laag;
       if (lades && lades.length > 1) {

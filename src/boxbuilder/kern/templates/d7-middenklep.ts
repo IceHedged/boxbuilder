@@ -158,11 +158,14 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const bovenBinnen = uitsparing ? kapVorm(m.kapD, m.kapB, ru) : rechthoek(m.kapD, m.kapB);
   const bekleding: Bekledingsvlak[] = [
     // 8.6: doos.buiten = bak-buiten (de bovenkant krijgt de bovenplaten en de klep)
-    bakBuiten(doos, { id: "doos.buiten" }),
+    // H18.5, N50 (besluit V13, V14, V21): één vel voor doos en klep; het paneel van de klep zit aan de arm van B1
+    (() => {
+      const v = bakBuiten(doos, { id: "doos.buiten" });
+      return { ...v, blokken: [...v.blokken, ...buiten("MK")], extra: { ...(v.extra ?? {}), klep: { breedte: m.Lm, lengte: m.Wo, omslag: om, blok: "MK" } } };
+    })(),
     bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen"),
     // 8.6: bovenplaat = vrij-plaat
     ...(heleKlep ? [] : [polyVlak("bovenplaat", "buiten", [{ ...rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2), doel: [["BP1"], ["BP2"]] }], buiten("BP1", "BP2"), "kappenBouwen")]),
-    polyVlak("middenklep.buiten", "buiten", [{ ...rechthoekDeel("middenklep", m.Lm, m.Wo, [om, om, om, om]), doel: [["MK"]] }], buiten("MK"), "kappenBouwen"),
     polyVlak("middenklep.binnen", "binnen", [{ ...rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2]), doel: [["MK"]] }], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),
     // 8.6: kap.buiten (bak-buiten met uitsparing, BK4): stuk per stuk; de bovenwand met de boog (inkepingen om de 10°)
     polyVlak(

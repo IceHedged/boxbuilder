@@ -175,6 +175,10 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   const eind = (p: Punt, r: Punt): Punt => {
     // (op de contour: klaar)
     if (!binnenVeelhoek(u.contour, p.x + (p.x - r.x) * 1e-6, p.y + (p.y - r.y) * 1e-6)) return p;
+    // N50 (V14): een vouwlijn die op het eind van een snede eindigt (de zijrand van de klep op de snede langs de naad),
+    // loopt niet door: de snede is het eind van het paneel. Alleen bij een kruis met een klep (u.basis): bij de
+    // inkepingen van een opening (BK1) loopt de vouwlijn wel door.
+    if (u.basis && (u.sneden ?? []).some((x) => Math.hypot(x.van.x - p.x, x.van.y - p.y) < EPS || Math.hypot(x.naar.x - p.x, x.naar.y - p.y) < EPS)) return p;
     const q = puntBij(p);
     const ver = verleng(p, r);
     if (!q) return ver;
@@ -557,6 +561,8 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const max = Math.max(...lijst.map(hoogte));
     basis = lijst.filter((p) => hoogte(p) > max - 0.5).sort((a, b) => opp(b) - opp(a))[0] ?? basis;
   }
+  // H18.5, N50: de uitslag noemt zijn basispaneel (de bodem van een kruis met een klep)
+  if (u.basis) basis = lijst.find((p) => binnenVeelhoek(p.punten, u.basis!.x, u.basis!.y)) ?? basis;
   // H25.6, AR3: een recept mag het basispaneel kiezen (een strook begint aan één kant)
   basis = kiesBasis?.(lijst) ?? basis;
   const groepen = doelGroepen(skelet, zijden, soort === "polygoon");
@@ -568,7 +574,10 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   // zijn boog houdt de eerste stand)
   const randMaxVan = (p: Paneel) => Math.max(...p.punten.map((q, i) => Math.hypot(p.punten[(i + 1) % p.punten.length]!.x - q.x, p.punten[(i + 1) % p.punten.length]!.y - q.y)));
   const nodig = lijst.length <= 30 && (lijst.some((p) => p !== basis && opp(p) / randMaxVan(p) > 25) || basis.punten.length === 3);
-  const proef = soort === "polygoon" && nodig && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // N50: een kruis met een klep aan één arm (de uitslag noemt zijn basis): de stand waarbij het paneel van de klep op de klep
+  // komt (een kruis zonder klep past in twee standen even goed)
+  const metKlep = soort === "kruis" && u.basis !== undefined;
+  const proef = (metKlep || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   for (const k of proef) {
     const r = vouwVanaf(k.m);

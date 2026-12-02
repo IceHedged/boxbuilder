@@ -11,6 +11,7 @@ import {
   bouwBinnenbodemPapier,
   bouwKraagpapier,
   bouwKruis,
+  type KlepOpArm,
   bouwStrook,
   bouwStukPerStuk,
   NADEN_STUK_PER_STUK,
@@ -188,6 +189,8 @@ export interface BakInvoer {
   openingen?: Opening[];
   /** N55: alleen stuk per stuk; het stuk van een korte wand stopt op de onderrand (scharnier onder het papier). */
   scharnierOnder?: "wandC";
+  /** N50: alleen kruis; het paneel van de klep zit aan de arm van de achterwand (één vel voor doos en klep). */
+  klep?: KlepOpArm;
 }
 
 /**
@@ -200,8 +203,9 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   const instelling = { methode: b.methode };
 
   const kruis = (m: Maat, verlaagd: boolean): Optie => {
-    const u = bouwKruis(laag, blok.lengte, blok.breedte, m);
-    return { methode: "kruis", o: m.o, f: m.f, verlaagd, delen: [alsDeel(laag, u, vrijeHoekenKruis(blok.lengte, blok.breedte, m))] };
+    const u = bouwKruis(laag, blok.lengte, blok.breedte, m, b.klep);
+    // (met een klep liggen de vrije hoeken van het kruis niet meer op hun vaste plaats: geen vrije hoeken)
+    return { methode: "kruis", o: m.o, f: m.f, verlaagd, delen: [b.klep ? alsDeel(laag, u) : alsDeel(laag, u, vrijeHoekenKruis(blok.lengte, blok.breedte, m))] };
   };
   const band = (m: Maat, verlaagd: boolean): Optie => ({
     methode: "band",
@@ -258,6 +262,8 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   if (b.openingen?.length) return stroken;
   // N55: met een scharnier onder het papier aan een wand kan alleen stuk per stuk
   if (b.scharnierOnder) return stukken;
+  // N50: één vel voor doos en klep: alleen het kruis
+  if (b.klep) return kruisen;
   if (instelling.methode === "kruis") return kruisen;
   if (instelling.methode === "band") return banden;
   if (instelling.methode === "strook") return stroken;

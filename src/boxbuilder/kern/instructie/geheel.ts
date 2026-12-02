@@ -148,6 +148,8 @@ export interface GeheelContext {
   vastePlaat?: ReadonlyMap<string, string>;
   /** HM3: per onderdeel wat er al aan vastzit. */
   samen?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** N50: de stap legt de stand van een scharnier vast (de klep in het verlengde van de achterwand): geen keuze. */
+  stand?: Record<string, number>;
 }
 
 /**
@@ -176,6 +178,9 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   if (kast && (c.r.scharnieren?.length ?? 0) > 0) {
     const { matrix } = platMetVolgers(c.alle, kast, [eigen, ...erbij], c.r.linnenScharnieren ?? [], c.samen, 0, c.vastePlaat);
     keuzes.push(c.alle.map((b) => transformeer(b, matrix(b))));
+  } else if (c.stand) {
+    // N50: één vel over doos en klep: de klep staat in het verlengde van de achterwand
+    keuzes.push(standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: c.stand }, c.alle));
   } else {
     // de scharnieren die het geheel in tweeën delen (niet alles draait mee): open
     const open = (c.r.scharnieren ?? []).filter((s) => {

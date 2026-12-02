@@ -80,6 +80,16 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
   return uit;
 }
 
+/**
+ * H18.5, N50 (V13): een vlak met een klep in hetzelfde vel (D7: doos en middenklep). De klep staat bij het bekleden in
+ * het verlengde van de achterwand: het scharnier 90° open.
+ */
+export function klepStand(r: Pick<ReceptContext["r"], "scharnieren">, v: { extra?: { klep?: { blok: string } } } | undefined): Record<string, number> | undefined {
+  const blok = v?.extra?.klep?.blok;
+  const sch = blok ? (r.scharnieren ?? []).find((x) => x.blokken.includes(blok)) : undefined;
+  return sch ? { [sch.id]: Math.PI / 2 / Math.abs(sch.hoek) } : undefined;
+}
+
 /** BR2: de rondes van het recept per soort. Kruis: bodem · lange wanden · flappen · korte wanden · omslag. Strook: wand na wand, overlap vóór de laatste wand, dan onder en boven omslaan. */
 function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, u: Uitslagdeel): Map<string, number> {
   const perId = new Map(g0.map((x) => [x.paneel.id, x]));
@@ -243,6 +253,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
   // BB9: de binnenkant van een kast als één vel
   // (de kast ligt dan plat op de tafel: geen scharnier open, BB9)
   if (v.extra?.binnenVel) return kastBinnenVel(c, v, stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: {} } }, ctx), mat, uit, keuze.optie.delen.map((d) => d.label ?? ""));
+  // N50: één vel over doos en klep: de klep hoort bij het werkstuk van deze stap, in het verlengde van de achterwand
+  const metKlep = klepStand(c.r, v);
+  if (metKlep && v.extra?.klep && !skelet.some((b) => b.id === v.extra!.klep!.blok)) {
+    skelet = [...skelet, ...standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: metKlep }, c.alle).filter((b) => b.id === v.extra!.klep!.blok)];
+  }
   const karton = skelet.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
   const nieuw = new Set(c.stap.bouw.length ? (x?.exemplaren[0] ?? x?.blokken ?? []) : []);
   const bestaat = (b: Blok3D) => !nieuw.has(b.id) && (c.voor.blokken.has(b.id) || !c.stap.onderdeel);
@@ -303,7 +318,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // de doelplaten.
     // N56 d: een deel dat naar een plaat heet ("SD.1" bij de binnenvellen van een schaal van D4), komt op die plaat
     const codeDoel = soort === "schot" && x?.soort === "schotten" ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
-    const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : undefined;
+    // N50: het midden van het kruis komt op de bodem: de plaat van het vlak die geen wand en geen klep is
+    const bodemDoel = v.extra?.klep && v.extra.wanden ? [...zijden.keys()].filter((id) => id !== v.extra!.klep!.blok && !Object.values(v.extra!.wanden!).includes(id)) : [];
+    const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : bodemDoel.length ? new Set(bodemDoel) : undefined;
     if (doelIds && x && x.exemplaren.length > 1 && !kartonE.some((b) => doelIds.has(b.id)) && !c.stap.aanzicht.omgedraaid && !kantel) {
       const k = x.exemplaren.findIndex((ex) => ex.some((id) => doelIds.has(id)));
       if (k > 0) {
