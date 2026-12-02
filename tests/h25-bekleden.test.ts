@@ -3,6 +3,7 @@
 // zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
 import { describe, expect, it } from "vitest";
 import { bc11, bc16, bc19, bc3 } from "../src/boxbuilder/kern/instructie/controle";
+import { basisRol } from "../src/boxbuilder/kern/instructie/bekleden";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
@@ -219,5 +220,37 @@ describe("CH4, S4 (STOP 2, open punten vóór de release)", () => {
     expect(b.lijm.length).toBeGreaterThan(0);
     expect(b.lijm.every((l) => l.blok === "K4")).toBe(true);
     expect(b.zin.waarden?.l).toBe("24,5");
+  });
+});
+
+// BR1, O3 (plan 0.8.1, P2): de naam van het basispaneel komt uit de uitslag. In 0.8.0 heette het basispaneel van elk
+// binnenvel en van elk stuk "bodem" (D4 stap 8, D2 stap 6, de kraag van de kraagdoos, het binnenlinnen van de chitsu).
+describe("O3: de rol van het basispaneel uit de uitslag", () => {
+  it("basisRol: kruis en bodem → bodem; strook, band, wand… en kraag → wand; binnenlinnen → strook; de rest → plaat", () => {
+    expect(basisRol({ naam: "kruis", methode: "kruis" })).toBe("bodem");
+    expect(basisRol({ naam: "kruis (2)", methode: "kruis" })).toBe("bodem");
+    expect(basisRol({ naam: "bodem", methode: "stuk" })).toBe("bodem");
+    expect(basisRol({ naam: "binnenbodem", methode: "rechthoek" })).toBe("bodem");
+    expect(basisRol({ naam: "wandB1", methode: "stuk" })).toBe("wand");
+    expect(basisRol({ naam: "wand3", methode: "strook" })).toBe("wand");
+    expect(basisRol({ naam: "strook", methode: "stuk" })).toBe("wand");
+    expect(basisRol({ naam: "D1", methode: "rechthoek" }, "kraag")).toBe("wand");
+    expect(basisRol({ naam: "S1", methode: "rechthoek" }, "binnenlinnen")).toBe("strook");
+    expect(basisRol({ naam: "SZ.1", methode: "rechthoek" }, "kast-binnen")).toBe("plaat");
+    expect(basisRol({ naam: "plaat", methode: "rechthoek" })).toBe("plaat");
+  });
+  const namen = (id: Parameters<typeof nieuwOntwerpVan>[0], stap: RegExp) => {
+    const s = maak(id, true).stappen.find((x) => stap.test(x.id))!;
+    return { s, rollen: [...new Set(s.beelden.flatMap((b) => b.papier.filter((p) => p.actie).map((p) => p.rol)))] };
+  };
+  it("d4, binnen van de schalen: elk vel is een plaat, niet de bodem; de zin zegt 'op de plaat'", () => {
+    const { s, rollen } = namen("d4", /schaal.binnen/);
+    expect(rollen).toEqual(["plaat"]);
+    expect(s.beelden.filter((b) => b.zin.sleutel === "beeld.binnenBodem").map((b) => zinTekst(tk, b.zin))).toContain("Strijk vel P11 glad op de plaat.");
+  });
+  it("d2, de romp in losse stukken: een stuk op een wand heet wand, met flappen en omslagen; alleen het stuk 'bodem' heet bodem", () => {
+    const { s, rollen } = namen("d2", /romp.buiten/);
+    expect([...rollen].sort()).toEqual(["bodem", "flap", "omslag", "wand"]);
+    expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwOp")).toBe(false);
   });
 });

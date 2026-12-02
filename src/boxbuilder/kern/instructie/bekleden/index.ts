@@ -30,8 +30,20 @@ const richting = (x: Geplaatst) => (x.scharnier ? (Math.abs(x.scharnier.naar.x -
 
 const richtingVan = (x: Geplaatst) => richting(x);
 
-/** BR1 (tijdelijk, W7): de rol van elk paneel uit de vouw. */
-export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, Rol> {
+/**
+ * BR1, O3 (plan 0.8.1, P2): de naam van het basispaneel komt uit de uitslag, niet uit de soort van de vouw. Een kruis
+ * en een deel "bodem" liggen op de bodem; een strook, een band, een stuk "wand…" en het vel van een kraag liggen op een
+ * wand; een strook binnenlinnen is een strook; elk ander deel (een stuk op één plaat) is een plaat.
+ */
+export function basisRol(u: Pick<Uitslagdeel, "naam" | "methode">, type?: string): Rol {
+  if (type === "binnenlinnen") return "strook";
+  if (u.methode === "kruis" || u.naam === "kruis" || u.naam === "bodem" || u.naam === "binnenbodem") return "bodem";
+  if (type === "kraag" || u.methode === "strook" || u.methode === "band" || /^(wand|strook|band)/.test(u.naam)) return "wand";
+  return "plaat";
+}
+
+/** BR1 (tijdelijk, W7): de rol van elk paneel uit de vouw; het basispaneel uit de uitslag (`basisRol`). */
+export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?: string): Map<string, Rol> {
   const perId = new Map(g0.map((x) => [x.paneel.id, x]));
   const uit = new Map<string, Rol>();
   const basis = g0.find((x) => !x.ouder);
@@ -39,7 +51,7 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<s
   const langste = Math.max(0, ...kinderen.map(lijnLengte));
   for (const x of g0) {
     if (!x.ouder) {
-      uit.set(x.paneel.id, soort === "kruis" || soort === "binnen" ? "bodem" : soort === "strook" || soort === "veelhoekKraag" ? "wand" : "plaat");
+      uit.set(x.paneel.id, soort === "veelhoekKraag" ? "wand" : basisRol(u, type));
       continue;
     }
     const o = perId.get(x.ouder)!;
@@ -54,7 +66,10 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<s
     else if (soort === "strook" || soort === "veelhoekKraag") {
       const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4;
       uit.set(x.paneel.id, hoog ? (breedteVan(x.paneel) < 20 ? "overlap" : "wand") : "omslag");
-    } else if (o === basis) {
+    }
+    // H2 (stuk per stuk), O3: een stuk op één wand ("wandB1"): wat om de hoek op de wand ernaast komt, is een flap
+    else if (o === basis && /^wand/.test(u.naam) && u.methode === "stuk") uit.set(x.paneel.id, "flap");
+    else if (o === basis) {
       // W10 (STOP 2): een vierkante bodem: de wanden langs de as van de eerste wand zijn "lang", de andere "kort"
       const vierkant = kinderen.every((k) => lijnLengte(k) > langste - 0.5);
       uit.set(x.paneel.id, vierkant ? (richting(x) === richting(kinderen[0]!) ? "langeWand" : "korteWand") : lijnLengte(x) > langste - 0.5 ? "langeWand" : "korteWand");
@@ -176,7 +191,7 @@ function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaats
 
 const NAMEN: Partial<Record<Rol, string>> = {
   // BB9: gleuf (een spleet van de kast) staat in de rollen van kastbinnen.ts
-  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", overlap: "overlap" };
+  bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap" };
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
@@ -397,7 +412,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         kartonD = skeletD.filter((b) => kartonE.some((k) => k.id === b.id));
         // na het draaien op precies dezelfde zijde
         // H17.7 (STOP 2): een strook om meer wanden ook op de vrije zijden ernaast; het basispaneel op de zijde onder
-        const metWand = [...rolVan(g0, soort, u).values()].includes("wand");
+        const metWand = [...rolVan(g0, soort, u, v.type).values()].includes("wand");
         const alleen = keus ? (metWand ? new Map([...opDoel(vrij()), [keus.blok.id, new Set([...(vrij().get(keus.blok.id) ?? []), keus.index])]]) : new Map([[keus.blok.id, new Set([keus.index])]])) : opDoel(zijden);
         const g = vouw(u, kartonD, alleen, soort, c.t, kies, metWand ? doelN : voorkeuren[0]);
         // (steekt het papier na het draaien in karton (een schuin prisma, D3), dan blijft het onderdeel staan)
@@ -425,7 +440,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         g0 = g0.map((y) => ({ ...y, plat: verschuif(y.plat), gevouwen: verschuif(y.gevouwen) }));
       }
     }
-    const rol = rolVan(g0, soort, u);
+    const rol = rolVan(g0, soort, u, v.type);
     const r = receptRondes(g0, soort, rol, u);
     const max = Math.max(0, ...r.values());
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
@@ -730,7 +745,9 @@ function pasVorm(g: Geplaatst[], karton: Blok3D[], zijden?: Map<string, Set<numb
 /** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */
 function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string, u: Uitslagdeel, code: string, wand: { n: number; rol: Rol }) {
   void u;
-  if (soort === "binnen") return zin(rol === "bodem" ? "beeld.binnenBodem" : "beeld.binnenWand", { code }, { rol: rolSleutel(rol) });
+  // O3: het basispaneel ligt op de bodem, op een wand of op een plaat (een strook binnenlinnen: op de plaat)
+  if (soort === "binnen" && (rol === "bodem" || rol === "wand" || rol === "plaat" || rol === "strook")) return zin("beeld.binnenBodem", { code }, { rol: rolSleutel(rol === "strook" ? "plaat" : rol) });
+  if (soort === "binnen") return zin("beeld.binnenWand", { code }, { rol: rolSleutel(rol) });
   if (soort === "kast" || soort === "plaat") return zin(k === max ? "beeld.omslagKort" : "beeld.omslagLang");
   if (soort === "strook" || soort === "veelhoekKraag") {
     if (rol === "omslag") return zin(k === max ? "beeld.omslagBoven" : "beeld.omslagOnder");
