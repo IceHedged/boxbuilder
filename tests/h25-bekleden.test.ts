@@ -516,3 +516,33 @@ describe("H2.1: het linnen van chitsu B ligt met elk paneel op zijn eigen plaat"
     expect(bc19({ ...m, stappen: [s] })).toEqual([]);
   });
 });
+
+// H11.5, BR1, N56 (plan 0.8.1, P3): een lade met een eigen hoogte (O5, Hk2) heeft een eigen vel. Dat vel komt op de
+// platen van die lade, niet op de eerste lade (daar passen de wanden niet: ze klapten naar binnen op de bodem).
+describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", () => {
+  const o0 = nieuwOntwerpVan("o5", "nl");
+  const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, Hk2: { waarde: 60, bron: "gebruiker", status: "vastgezet" } } });
+  const r = berekenTemplate(o);
+  const m = maakBeeldmodel(o, r, { geheel: true }).model;
+  it("de vlakken van de lades noemen per lade de platen", () => {
+    for (const id of ["lade.buiten", "lade.binnen"]) {
+      const lades = r.bekleding.find((v) => v.id === id)!.extra!.lades!;
+      expect(lades.length).toBeGreaterThan(1);
+      expect(lades[0]!.blokken).toContain("LB1");
+      expect(lades[1]!.blokken).toContain("LB2");
+    }
+  });
+  for (const vlak of ["lade.buiten", "lade.binnen"]) {
+    it(`${vlak}: het laatste vel staat op lade 2, met de wanden tegen de wanden van lade 2`, () => {
+      const s = m.stappen.find((x) => x.id.startsWith(vlak))!;
+      expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+      const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+      expect(eind.delen.some((d) => d.blok.id === "LB2")).toBe(true);
+      const vel = eind.papier.filter((p) => !p.geest && p.actie).map((p) => p.id.split(":")[0]!)[0]!;
+      const wanden = eind.papier.filter((p) => !p.geest && p.id.startsWith(`${vel}:`) && (p.rol === "langeWand" || p.rol === "korteWand"));
+      expect(wanden.length).toBeGreaterThan(0);
+      // (een wand staat rechtop: hoger dan 35 mm; de wand van lade 1 is 40 − t hoog, die van lade 2 60 − t)
+      for (const p of wanden) expect(Math.max(...p.punten.map((q) => q[1])) - Math.min(...p.punten.map((q) => q[1])), p.id).toBeGreaterThan(35);
+    });
+  }
+});

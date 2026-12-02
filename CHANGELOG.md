@@ -120,6 +120,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen "Kast buiten bekleden" van chitsu B zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
   - Meting: BC19 15 → 10 (chitsu B 5×), BC2 21 → 17, BC2b 1 873 → 1 866, BC18 30 → 28; geen telling gestegen.
   - **Nog niet goed:** de panelen onder de kopkleppen E en F heten "omslag", niet "plaat"; in beeld 2c staat het paneel "plaat" op de plaats van P3 en is P3 zelf niet te zien. Bekeken: `chitsu-B-std` stap 2; de andere gevallen van chitsu B zijn alleen gemeten.
+- **P3: het vel van een lade met een eigen hoogte komt op die lade** (H11.5, BR1, N56):
+  - De fout (ook in 0.8.0): bij O5 met een eigen hoogte voor een lade (Hk2) heeft die lade een eigen vel, buiten en binnen. Het vel wist niet bij welke lade het hoort; het recept vouwde het om de eerste lade. De wanden pasten niet en klapten naar binnen op de bodem (buiten), of bleven plat onder de lade liggen (binnen).
+  - `kern/bekleding/vlakken.ts`: de vlakken `lade.buiten`, `lade.binnen` en `lade.front` noemen per lade de platen. `kern/bekleding/uitslagen.ts`: het vel van lade i heeft de platen van lade i als doel. `kern/instructie/bekleden/index.ts`: een kruis met een doel houdt alle zijden van zijn platen (ook de onderranden van de wanden).
+  - Nu: lade 2 heeft de volledige reeks (bodem, lange wand, flap, korte wand, omslag), op lade 2. De stapbladen "Lade buiten bekleden" en "Lade binnen bekleden" van een ladekast met ongelijke lades zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 10 → 8, BC3x 451 → 447. **Gestegen:** BC2b 1 866 → 1 867 (een afgedekt paneel in de nieuwe beelden van lade 2; P5).
+  - Bekeken: `o5-hk-per-lade` stap 8. Stap 10 (binnen) is alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

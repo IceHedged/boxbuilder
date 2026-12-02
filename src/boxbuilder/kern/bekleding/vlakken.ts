@@ -113,7 +113,8 @@ export interface VlakExtra {
   /** BK2: front van de lade(s). */
   front?: { lengte: number; hoogte: number; tf: number; aantal: number };
   /** O5: alle lades samen (G2). */
-  lades?: { lengte: number; diepte: number; hoogte: number }[];
+  /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
+  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
   /** BK3: vrije plaat. */
   plaat?: { lengte: number; breedte: number };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
@@ -295,7 +296,8 @@ export function ladeVlakken(
       blokFront.push({ id: i.front, zijde: "buiten", deel: "vlak", ref: [i.front, i.achter] });
     }
   }
-  const maten = lades.map((x) => ({ lengte: x.lengte, diepte: x.diepte, hoogte: x.hoogte }));
+  // BR1, N56 (plan 0.8.1, P3): elke lade noemt zijn platen; het vel van lade i komt op de platen van lade i
+  const maten = lades.map((x, i) => ({ lengte: x.lengte, diepte: x.diepte, hoogte: x.hoogte, ...(ids[i] ? { blokken: [...new Set([ids[i]!.bodem, ids[i]!.achter, ...ids[i]!.zij, ids[i]!.voorwand])], front: ids[i]!.front } : {}) }));
   return [
     vlak("lade.buiten", "lade", "bak-buiten", { Lo: l.lengte, Wo: l.diepte, Ho: l.hoogte }, blokBuiten, "ladeBekleden", {
       zichtbaar: "open",
@@ -304,7 +306,7 @@ export function ladeVlakken(
     vlak("lade.binnen", "lade", "binnen-kruis", { Lo: l.lengte - 2 * t, Wo: l.diepte - 2 * t, Ho: l.hoogte - t }, blokBinnen, "ladeBekleden", {
       randen: { boven: "verborgen", onder: "bodem" },
       zichtbaar: "open",
-      extra: { lades: maten.map((x) => ({ lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t })) },
+      extra: { lades: maten.map((x) => ({ ...x, lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t })) },
     }),
     vlak("lade.front", "lade", "lade-front", { Lo: l.lengte, Wo: tf, Ho: l.hoogte }, blokFront, "ladeBekleden", {
       extra: { front: { lengte: l.lengte, hoogte: l.hoogte, tf, aantal: lades.length }, lades: maten },

@@ -160,7 +160,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         const perLade = lades.map((l) => bakOpties(laagNaam, { lengte: l.lengte, breedte: l.diepte, hoogte: l.hoogte }, invoer));
         const opties = perLade[0]!.map((eerste, i) => ({
           ...eerste,
-          delen: perLade.flatMap((lijst, li) => (lijst[i]?.delen ?? []).map((d) => ({ ...d, id: `${d.id}:${li + 1}`, naam: `${d.naam} (${li + 1})` }))),
+          delen: perLade.flatMap((lijst, li) => (lijst[i]?.delen ?? []).map((d) => ({ ...d, id: `${d.id}:${li + 1}`, naam: `${d.naam} (${li + 1})`, ...(lades[li]!.blokken ? { doel: lades[li]!.blokken } : {}) }))),
         }));
         return { opties, meldingen };
       }
@@ -179,7 +179,9 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const delen = maten.map((m, i) => {
         const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm);
         const hoeken = v.extra?.zonderArm ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
-        return alsDeel(laag, u, maten.length > 1 ? `kruis (${i + 1})` : "kruis", hoeken);
+        // BR1, N56: het kruis van lade i komt in lade i (een lade met een eigen hoogte heeft een eigen vel)
+        const doel = lades && lades.length > 1 ? lades[i]?.blokken : undefined;
+        return { ...alsDeel(laag, u, maten.length > 1 ? `kruis (${i + 1})` : "kruis", hoeken), ...(doel ? { doel } : {}) };
       });
       return { opties: enkel("kruis", delen, { f }), meldingen };
     }
@@ -267,7 +269,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       if (fr.tf === 0 && !ctx.anderFrontpapier) return { opties: enkel("rechthoek", []), meldingen };
       const delen = lades.map((l, i) => {
         const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte);
-        return alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front");
+        const doel = "front" in l && l.front ? [l.front] : undefined;
+        return { ...alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front"), ...(doel ? { doel } : {}) };
       });
       return { opties: enkel("rechthoek", delen), meldingen };
     }

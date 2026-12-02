@@ -358,7 +358,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const uit = new Set(vl.filter((x) => maat(x.punten) >= 0.5 * max).map((x) => x.index));
         return uit.size ? uit : set;
       };
-      const alleen = new Map([...z].filter(([id, set]) => doelIds.has(id) && set.size > 0).map(([id, set]) => [id, groot(id, set)] as const));
+      // (plan 0.8.1, P3: een kruis om een hele lade (het doel is de lade van dit vel, H11.5) houdt alle zijden van zijn
+      // platen: de bodem van het kruis ligt op de bodem én op de onderranden van de wanden)
+      const heel = soort === "kruis" || soort === "binnen";
+      const alleen = new Map([...z].filter(([id, set]) => doelIds.has(id) && set.size > 0).map(([id, set]) => [id, heel ? set : groot(id, set)] as const));
       // (is de zijde van het doel niet meer vrij, de scharnierwand van D3 met zijn strook linnen, dan blijft het doel het
       // doel: het vel gaat niet naar een andere vrije zijde, de bodem)
       if (!alleen.size && z !== zijden) return opDoel(zijden);
