@@ -3,7 +3,7 @@ import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { contextVan, optiesVoorVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
-import { schotpapier } from "../src/boxbuilder/kern/bekleding/vormen";
+import { kraagvel, schotpapier } from "../src/boxbuilder/kern/bekleding/vormen";
 import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontwerp";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { optiesVoorLaag } from "../src/boxbuilder/kern/papier";
@@ -77,6 +77,27 @@ describe("H15.3: nieuwe vlaktypen", () => {
     const dwars = u.vouwlijnen.filter((l) => l.van.y === l.naar.y).map((l) => l.van.y).sort((p, q) => p - q);
     expect(dwars).toEqual([30, 32]);
     expect([u.breedte, u.hoogte]).toEqual([100, 62]);
+  });
+  // M3a (besluit 2 december 2026): het vel van een kraagdeel van D3: geen vouwlijnen op 8; KV binnen 2 × kt korter (een T)
+  it("kraagvel: alleen de twee vouwlijnen van de bovenrand; de binnenhelft is aan elk eind `korter` korter", () => {
+    const u = kraagvel("x" as never, 100, 2 * 30 + 3, 3, 3);
+    expect(u.vouwlijnen.filter((l) => l.van.x === l.naar.x)).toEqual([]);
+    expect(u.vouwlijnen.map((l) => [l.van.x, l.naar.x, l.van.y]).sort((p, q) => p[2]! - q[2]!)).toEqual([[0, 100, 30], [3, 97, 33]]);
+    expect(u.contour).toHaveLength(8);
+    expect([u.breedte, u.hoogte]).toEqual([100, 63]);
+    const binnen = u.contour.filter((p) => p.y === 63).map((p) => p.x).sort((p, q) => p - q);
+    expect(binnen).toEqual([3, 97]);
+    // zonder korter (KZ): een rechthoek
+    expect(kraagvel("x" as never, 100, 63, 3, 0).contour).toHaveLength(4);
+  });
+  it("D3: de vellen van de kraag hebben geen vouwlijn op 8 mm; alleen KV is een T", () => {
+    const delen = eerste("d3", "kraag").delen;
+    expect(delen.length).toBe(4);
+    for (const d of delen) {
+      expect(d.naam, d.naam).toMatch(/^K[VZ]/);
+      expect(d.uitslag!.vouwlijnen.filter((l) => Math.abs(l.van.x - l.naar.x) < 1e-6), d.naam).toEqual([]);
+      expect(d.uitslag!.contour.length, d.naam).toBe(/^KV/.test(d.naam) ? 8 : 4);
+    }
   });
   // H15.3 (besluit 2 december 2026): arm = Hi − o + 2; lager dan 3 → alleen de bodem Li × Wi, zonder armen
   it("binnen-kruis met een arm lager dan 3: alleen de bodem (O1, Hi 16 → kruis; Hi 15 → 225 × 150)", () => {

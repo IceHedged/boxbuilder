@@ -270,6 +270,32 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
 }
 
 /**
+ * M3a (besluit 2 dec 2026; plan 0.8.1, P3): het vel van een kraagdeel van D3, op de gebouwde kraag. Zo lang als het
+ * deel: geen flappen, geen vouwlijnen op 8. Over de bovenrand (`rand` breed) naar binnen; de binnenhelft is aan elk
+ * eind `korter` korter (het deel KV loopt door over de kopse kanten van KZ: binnen is zijn vrije lengte 2 × kt minder).
+ */
+export function kraagvel(laag: Laag, lengte: number, breedte: number, rand: number, korter: number): Uitslagdeel {
+  const hs = (breedte - rand) / 2;
+  const y1 = hs + rand;
+  const contour = korter > 0
+    ? [{ x: 0, y: 0 }, { x: lengte, y: 0 }, { x: lengte, y: y1 }, { x: lengte - korter, y: y1 }, { x: lengte - korter, y: breedte }, { x: korter, y: breedte }, { x: korter, y: y1 }, { x: 0, y: y1 }]
+    : rechthoek(lengte, breedte);
+  return normaliseer({
+    naam: "kraagvel",
+    laag,
+    methode: "rechthoek",
+    contour,
+    vouwlijnen: [
+      { van: { x: 0, y: hs }, naar: { x: lengte, y: hs } },
+      { van: { x: korter, y: y1 }, naar: { x: lengte - korter, y: y1 } },
+    ],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
+  });
+}
+
+/**
  * H18.6, VK1–VK3 (plan 0.6.1, N33, variant B): de kraag van de veelhoekbak in één stuk papier. Het papier ligt buiten
  * en is het scharnier: n kraagdelen (breedte w) met de buitenkant op het papier, spleet g (= 2t · tan(180°/n) bij
  * strook) ertussen; lengte n · (w + g) + 15 (overlap). Hoogte: kraaghoogte buiten + t (bovenrand) + kraaghoogte binnen

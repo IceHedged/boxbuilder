@@ -665,12 +665,20 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   // N50: een kruis met een klep aan één arm (de uitslag noemt zijn basis): de stand waarbij het paneel van de klep op de klep
   // komt (een kruis zonder klep past in twee standen even goed)
   const metKlep = soort === "kruis" && u.basis !== undefined;
-  const proef = (metKlep || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // M3a (plan 0.8.1, P3): het vel van een kraagdeel past met de rand onder en boven even goed: de stand met de rand
+  // boven telt (het vel gaat over de bovenrand, niet onder de kraag door)
+  const kraagvel = soort === "schot" && u.naam === "kraagvel";
+  const proef = (metKlep || kraagvel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
     r.totaal += k.score;
+    if (kraagvel) {
+      const rest = r.lijst.filter((x) => x.ouder);
+      const y = rest.flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));
+      r.totaal -= 0.01 * (y.reduce((a, b) => a + b, 0) / Math.max(y.length, 1));
+    }
     // (een strook rondom past in twee richtingen bijna even goed: de eerste stand blijft, tenzij een andere duidelijk
     // beter past, zoals bij een strook om drie wanden die anders van het karton af loopt)
     if (!gekozen || r.totaal < gekozen.totaal - (soort === "strook" ? 5 : 1e-4)) gekozen = r;

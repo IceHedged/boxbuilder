@@ -629,6 +629,30 @@ describe("H11.2, SC6 c: de flappen van het schotpapier in \"Schotten plaatsen\""
   });
 });
 
+// M3a (besluit 2 dec 2026; plan 0.8.1, P3): de kraag van D3: het vel gaat over de bovenrand (niet onder de kraag door);
+// de binnenhelft van het vel van KV ligt tussen de delen KZ.
+describe("M3a: het vel van een kraagdeel van D3 gaat over de bovenrand", () => {
+  const s = model("d3").stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.vouwOverRand" && b.delen.some((d) => d.blok.id === "KV1")))!;
+  const beelden = s.beelden.filter((b) => b.zin.sleutel === "beeld.vouwOverRand");
+  it("de rand van elk vel ligt op de bovenkant van de kraag; geen papier onder de tafel", () => {
+    expect(beelden.length).toBe(2);
+    for (const b of beelden) {
+      const top = Math.max(...b.delen.map((d) => d.blok.max[1]));
+      const rand = b.papier.filter((p) => p.actie && p.rol === "rand");
+      expect(rand.length).toBe(1);
+      expect(Math.min(...rand[0]!.punten.map((q) => q[1]))).toBeGreaterThan(top - 1);
+      expect(Math.min(...b.papier.filter((p) => !p.geest).flatMap((p) => p.punten.map((q) => q[1])))).toBeGreaterThan(-0.01);
+    }
+  });
+  it("de binnenhelft van het vel van KV ligt tussen KZ1 en KZ2", () => {
+    const b = beelden.find((x) => x.papier.some((p) => p.actie && p.doel?.includes("KV1")) || x.zin.vel !== undefined)!;
+    const blok = (id: string) => b.delen.find((d) => d.blok.id === id)!.blok;
+    const kv = beelden.map((x) => x.papier.filter((p) => p.actie && p.rol === "omslag")[0]!).find((p) => Math.abs(Math.max(...p.punten.map((q) => q[2])) - Math.min(...p.punten.map((q) => q[2]))) < 0.5)!;
+    expect(Math.min(...kv.punten.map((q) => q[0]))).toBeGreaterThanOrEqual(blok("KZ1").max[0] - 0.01);
+    expect(Math.max(...kv.punten.map((q) => q[0]))).toBeLessThanOrEqual(blok("KZ2").min[0] + 0.01);
+  });
+});
+
 // H11.5, BR1, N56 (plan 0.8.1, P3): een lade met een eigen hoogte (O5, Hk2) heeft een eigen vel. Dat vel komt op de
 // platen van die lade, niet op de eerste lade (daar passen de wanden niet: ze klapten naar binnen op de bodem).
 describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", () => {

@@ -140,10 +140,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
       binnenZij("zijwand rechts", H - b - j / 2, "DZR"),
       { ...rechthoekDeel("top", L - 2 * t, W - 2 * t, [-2, -2, -2, -2]), doel: [["T"]] },
     ], binnen("DV1", "DV2", "DZL", "DZR", "T"), "bakBinnen", { zichtbaar: "open" }),
-    // M3: kraag als schotpapier (over de bovenrand, beide zijden)
+    // M3, M3a: kraag als schotpapier (over de bovenrand, beide zijden), zonder flappen; KV binnen 2 × kt korter
     vlak("kraag", "binnen", "schotpapier", { Lo: KV.lengte, Wo: kt, Ho: kh }, [...buiten("KV1", "KV2", "KZ1", "KZ2"), ...binnen("KV1", "KV2", "KZ1", "KZ2")], "kraagPlaatsen", {
       zichtbaar: "open",
-      extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2, rand: kt }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2, rand: kt }] },
+      extra: { schotten: [{ code: "KV", lengte: KV.lengte, breedte: 2 * KV.breedte + kt, aantal: 2, rand: kt, flappen: false, binnenKorter: kt }, { code: "KZ", lengte: KZ.lengte, breedte: 2 * KZ.breedte + kt, aantal: 2, rand: kt, flappen: false }] },
     }),
     ...schotVlak(seg.schotten, blokken, t + 2 * p),
     polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", W - 4, 2 * STROOK_PER_KANT + j, [0, 0, 0, 0])], [], "scharnierMaken"),

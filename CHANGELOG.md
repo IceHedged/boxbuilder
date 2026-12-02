@@ -190,6 +190,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Nieuwe zin `beeld.inzetFlappen`: "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden." (`i18n/nl.json`, `en.json`). De stapbladen "Schotten plaatsen" zijn veranderd (W4). Tests in `tests/h25-bekleden.test.ts`.
   - Meting: **gestegen:** BC2b 1 887 → 1 890 (`o4-vakken-2x2`, `o4-kruis`, `o4-kruis-lade`, beeld "aandrukken": een deel van de flappen zit achter een wand; aanzicht, P5). De andere tellingen zijn gelijk.
   - Bekeken: `o1-pennenbak` stap 6, `o4-vakken-2x2` stap 6.
+- **P3: het vel van een kraagdeel van D3: geen vouwlijnen op 8 mm, binnen korter, over de bovenrand** (M3a, besluit 2 dec 2026):
+  - Het regeldocument zei alleen "kraag als schotpapier" (M3). Twee gaten: de binnenhelft van het vel van KV was 2 × kt te lang voor de gebouwde kraag, en de vouwlijnen op 8 mm hadden geen functie. Besluit van de gebruiker (nieuwe regel M3a in `docs/Boxbuilder – bekleedregels kartonnage.md`): 4 vellen op de gebouwde kraag, geen flappen en geen vouwlijnen op 8, de binnenhelft van het vel van KV aan elk eind kt korter (een T). De kopse kanten van KV blijven kaal.
+  - `kern/bekleding/vormen.ts` (`kraagvel`), `uitslagen.ts`, `bouwstenen/schotten.ts` (`flappen`, `binnenKorter`), `templates/d3-kubus.ts`. De uitslag van de vellen KV en KZ van D3 is veranderd (W4).
+  - Ook hersteld (fout ook in 0.8.0): het vel ging in de beelden om de onderrand van de kraag en hing onder de tafel. `kern/bekleding/vouwreeks.ts`: van de standen die even goed passen, telt de stand met de rand boven. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd (W4).
+  - Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`. Meting: alle tellingen gelijk. Bekeken: `d3-std` stap 10.
+  - **Nog niet goed:** de stap heet "Kraag buiten bekleden", maar het vel dekt buiten en binnen; de panelen heten "plaat" en "omslag".
 
 ## Analyse 0.8.1 – 1 december 2026
 

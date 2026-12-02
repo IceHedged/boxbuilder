@@ -29,6 +29,10 @@ export interface Schotpapier {
   aantal: number;
   /** De breedte van de bovenrand in het vel, als die niet t is (M3: de kraag van D3 is kt = t + 2p dik). */
   rand?: number;
+  /** M3a: false = geen flappen van 8 aan de einden (een kraagdeel van D3: het vel is zo lang als het deel). */
+  flappen?: boolean;
+  /** M3a: de binnenhelft van het vel is aan elk eind zoveel korter (KV van D3: kt). */
+  binnenKorter?: number;
 }
 
 export interface Schotten {
