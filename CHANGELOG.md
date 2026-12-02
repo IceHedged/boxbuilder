@@ -139,6 +139,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen "Romp binnen bekleden" van O5 en D2 met één lade zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
   - Meting: BC19 5 → 3, BC3x 447 → 441; geen telling gestegen.
   - **Nog niet goed:** in de beelden 4c en 4e liggen de panelen die nog niet zijn aangedrukt, door de wanden heen of los op de bodem. Bekeken: `o5-n1` stap 4; `d2-n1` is alleen gemeten.
+- **P3: het papier van een schot of kraagdeel heeft een eigen paneel voor de bovenrand** (H11.2, BR1):
+  - De fout (ook in 0.8.0): de uitslag van het schotpapier had één vouwlijn over de bovenrand. De rand (t breed) zat daardoor vast aan een zijpaneel; dat paneel was t te hoog. Bij een lage kraag (D3 met scharnier rechts: kraag 9,8 hoog) stak het 2 mm buiten het kraagdeel (85 % op het doel).
+  - `kern/bekleding/vormen.ts` (`schotpapier`): een vouwlijn aan elke kant van de bovenrand (op hs en op hs + t). De maat van het vel is niet veranderd.
+  - **Tekening veranderd** (W4): de uitslag van elk schotpapier (O1 … O5, D-templates, kraag van D3) toont een vouwlijn meer. De stapbladen "Kraag buiten bekleden" van D3 zijn veranderd. Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 3 → 1 (alleen `veelhoek-n5` blijft, besluit VH7), BC3x 441 → 435. **Gestegen:** BC3x bij `d3-scharnier-rechts` 12 → 15 (de panelen die nog niet zijn gevouwen, staan in beeld 10b en 10e boven de lage kraag uit; P5). De andere D3-gevallen dalen (16 → 12, 16 → 12, 7 → 6).
+  - **Nog niet goed:** de zin zegt "Vouw de lange wand omhoog tegen de kraag"; het paneel is de binnenkant van het kraagdeel. Bekeken: `d3-scharnier-rechts` stap 10 en `o1-std` stap 5; de andere gevallen zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

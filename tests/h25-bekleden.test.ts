@@ -579,3 +579,25 @@ describe("H5: het binnenvel van een diepe, smalle romp begint op de rugwand", ()
     expect(eerste.papier.filter((p) => !p.geest && p.actie).map((p) => p.rol)).toEqual(["bodem"]);
   });
 });
+
+// H11.2, BR1 (plan 0.8.1, P3): het papier van een schot of kraagdeel vouwt over de bovenrand. De rand (t breed) is een
+// eigen paneel, met een vouwlijn aan elke kant. Zonder die tweede vouwlijn zat de rand vast aan een zijpaneel; bij een
+// lage kraag (D3, scharnier rechts: 9,8 hoog) stak dat paneel 2 mm buiten het kraagdeel.
+describe("H11.2: het papier van een lage kraag ligt op het kraagdeel", () => {
+  const o0 = nieuwOntwerpVan("d3", "nl");
+  const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, scharnier: { ...o0.parameters.scharnier!, waarde: 1 } } });
+  const r = berekenTemplate(o);
+  const m = maakBeeldmodel(o, r).model;
+  it("de kraag is laag en het vel ligt op zijn kraagdelen", () => {
+    const v = r.bekleding.find((x) => x.id === "kraag")!;
+    expect(v.maat.Ho).toBeLessThan(15);
+    const s = m.stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+  it("geen paneel van het vel is hoger dan het kraagdeel", () => {
+    const s = m.stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
+    const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+    const hoog = Math.max(...eind.delen.filter((d) => d.blok.id.startsWith("K")).map((d) => d.blok.max[1] - d.blok.min[1]));
+    for (const p of eind.papier.filter((q) => !q.geest)) expect(Math.max(...p.punten.map((q) => q[1])) - Math.min(...p.punten.map((q) => q[1])), p.id).toBeLessThanOrEqual(hoog + 0.5);
+  });
+});

@@ -3,6 +3,7 @@ import { metFrontplaat } from "./voorbeeld";
 import { describe, expect, it } from "vitest";
 import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { contextVan, optiesVoorVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { schotpapier } from "../src/boxbuilder/kern/bekleding/vormen";
 import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontwerp";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { optiesVoorLaag } from "../src/boxbuilder/kern/papier";
@@ -70,6 +71,13 @@ describe("H15.3: nieuwe vlaktypen", () => {
     expect(u.vouwlijnen.some((l) => l.van.y === boven && l.naar.y === boven)).toBe(true);
   });
 
+  // H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t); de bovenrand heeft een vouwlijn aan elke kant (hs en hs + t)
+  it("schotpapier: twee vouwlijnen over de bovenrand, t uit elkaar", () => {
+    const u = schotpapier("x" as never, 100, 2 * 30 + 2, 2);
+    const dwars = u.vouwlijnen.filter((l) => l.van.y === l.naar.y).map((l) => l.van.y).sort((p, q) => p - q);
+    expect(dwars).toEqual([30, 32]);
+    expect([u.breedte, u.hoogte]).toEqual([100, 62]);
+  });
   // H15.3 (besluit 2 december 2026): arm = Hi − o + 2; lager dan 3 → alleen de bodem Li × Wi, zonder armen
   it("binnen-kruis met een arm lager dan 3: alleen de bodem (O1, Hi 16 → kruis; Hi 15 → 225 × 150)", () => {
     const met = (Hi: number) => {

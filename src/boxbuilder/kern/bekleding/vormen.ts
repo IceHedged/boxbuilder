@@ -259,6 +259,8 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
       { van: { x: 8, y: 0 }, naar: { x: 8, y: breedte } },
       { van: { x: lengte - 8, y: 0 }, naar: { x: lengte - 8, y: breedte } },
       { van: { x: 0, y: hs }, naar: { x: lengte, y: hs } },
+      // H11.2: de bovenrand (t breed) heeft twee ribben: een vouwlijn aan elke kant van de rand
+      { van: { x: 0, y: hs + t }, naar: { x: lengte, y: hs + t } },
     ],
     "y",
   );
