@@ -5,6 +5,7 @@
 //
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
 import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
@@ -56,7 +57,9 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
     }
     const o = perId.get(x.ouder)!;
     const h = graden(x.hoek);
-    if (h < 1) uit.set(x.paneel.id, uit.get(o.paneel.id) === "omslag" ? "omslag" : soort === "kast" || soort === "plaat" || soort === "polygoon" ? "plaat" : "paneel");
+    // H11.2, SC6 (plan 0.8.1, P3): de flappen aan de einden van het schotpapier (vouwlijn dwars op het schot)
+    if (soort === "schot" && u.naam === "schot" && richting(x) === "y" && h > 45 && h < 135) uit.set(x.paneel.id, "flap");
+    else if (h < 1) uit.set(x.paneel.id, uit.get(o.paneel.id) === "omslag" ? "omslag" : soort === "kast" || soort === "plaat" || soort === "polygoon" ? "plaat" : "paneel");
     // H17.7 (STOP 2): een strook om meer wanden (de wanden van een helft, een deur): het grote paneel aan de basis dat om
     // de buitenhoek gaat, is een wand
     else if (soort === "polygoon" && o === basis && h > 45 && h < 135 && Math.min(breedteVan(x.paneel), hoogteVan(x.paneel)) > 25) uit.set(x.paneel.id, "wand");
@@ -910,7 +913,6 @@ function pasVorm(g: Geplaatst[], karton: Blok3D[], zijden?: Map<string, Set<numb
 
 /** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */
 function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string, u: Uitslagdeel, code: string, wand: { n: number; rol: Rol; aantal: number }) {
-  void u;
   // O3: het basispaneel ligt op de bodem, op een wand of op een plaat (een strook binnenlinnen: op de plaat)
   if (soort === "binnen" && (rol === "bodem" || rol === "wand" || rol === "plaat" || rol === "strook")) return zin("beeld.binnenBodem", { code }, { rol: rolSleutel(rol === "strook" ? "plaat" : rol) });
   if (soort === "binnen") return zin("beeld.binnenWand", { code }, { rol: rolSleutel(rol) });
@@ -923,6 +925,8 @@ function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string
   }
   // H11.2 (plan 0.8.1, P3): het vel van een schot of kraagdeel gaat over de bovenrand naar de andere zijde
   if (rol === "rand") return zin("beeld.vouwOverRand");
+  // H11.2, SC6 c: de flappen komen later op de wanden van de bak
+  if (soort === "schot" && rol === "flap" && u.naam === "schot") return zin("beeld.schotFlappen", { f: g(SCHOT_FLAP) });
   if (rol === "omslag") return zin("beeld.vouwBinnen", {}, { rol: rolSleutel(rol) });
   if (rol === "flap") return zin("beeld.vouwOm", {}, { rol: rolSleutel(rol) });
   return zin("beeld.vouwOp", {}, { rol: rolSleutel(rol), actie: naam });

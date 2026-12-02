@@ -1232,7 +1232,7 @@ Schotten als kartondelen in de stuklijst. Schotpapier in de papierindeling (H5).
 | SC3 | **Volgorde** (N24, BV2 fase 6b): skelet gastheer → buiten → binnen → **schotten bekleden** → **schotten plaatsen** → daarna pas samenvoegen (op de kast, in de romp, in de toren). Bij herhaling (lades, bakken): schotten × n, direct na "binnen bekleden (× n)". **Uitzondering (N49):** een scharnier onder het papier komt na de skeletten, vóór buiten bekleden. |
 | SC4 | **Schotten bekleden**: tekening van één schot per soort (SL, SK), los, plat op de tafel, met "× n". Geen samengesteld kruis. Bij methode "kruis": tweede tekening met de inkeping. |
 | SC5 | **Schotten plaatsen**: tekening van de gastheer **alleen**, open, binnen bekleed (AZ2), de schotten in de accentkleur met een pijl van boven. Het vakdiagram van **dit** segment staat ernaast. Kop: "Schotten in de <gastheer> plaatsen". |
-| SC6 | **Vouwreeks schotpapier** (H23.3): a. papier plat, schot op de middellijn · b. papier over de bovenrand naar de andere zijde · c. flappen van 8 aan de uiteinden omvouwen · d. (methode kruis) inkeping door papier en karton snijden. |
+| SC6 | **Vouwreeks schotpapier** (H23.3): a. papier plat, schot op de middellijn · b. papier over de bovenrand naar de andere zijde · c. flappen van 8 aan de uiteinden omvouwen: haaks naar buiten, van het schot af; bij het plaatsen komen ze op de wanden (H11.2; uitwerking plan 0.8.1, P3) · d. (methode kruis) inkeping door papier en karton snijden. |
 | SC7 | **Geen "schotten"-tekst zonder schotten** (TX2). |
 | SC8 | **Lade met schotten**: zelfde regels. Gastheer = de lade (× n). De stap komt vóór "Lade passen". |
 

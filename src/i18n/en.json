@@ -1670,6 +1670,7 @@
   "beeld.omslagBoven": "Fold the top edge inwards and rub down.",
   "beeld.vouwOp": "Fold {rol} up against {actie} and rub down.",
   "beeld.vouwOverRand": "Fold the sheet over the top edge and rub down.",
+  "beeld.schotFlappen": "Fold the {f} mm flaps outwards at a right angle.",
   "beeld.vouwBinnenVan": "Fold {rol} of {wand} inwards and rub down.",
   "beeld.vouwOmVan": "Fold {rol} of {wand} around the corner and rub down.",
   "beeld.flapOmslag": "Fold the flaps of the turn-in around the corner and rub down.",

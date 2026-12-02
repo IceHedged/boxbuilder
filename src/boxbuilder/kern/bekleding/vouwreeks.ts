@@ -7,6 +7,7 @@ import { matMaal, matPunt, matRichting, draaiMat, vormVan, type Blok3D, type Mat
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
 import type { Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
+import { SCHOT_FLAP } from "./vormen";
 
 export interface VouwFase {
   /** VR5: korte tekst (i18n) met waarden. */
@@ -676,6 +677,16 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   }
   return gekozen!.lijst;
 
+  // H11.2: een flap aan een eind van het schotpapier: smal (8) en aan de linker- of rechterrand van het vel. Alleen als
+  // het vel aan elk eind 8 voorbij het karton steekt (het kraagvel van D3 is zo lang als het kraagdeel: geen flappen).
+  function eindFlap(P: Paneel): boolean {
+    // (een functie na de return: de waarde hier berekenen)
+    const langsteBlok = Math.max(0, ...skelet.map((b) => Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2])));
+    if (soort !== "schot" || u.naam !== "schot" || u.breedte < langsteBlok + 2 * SCHOT_FLAP - 1) return false;
+    const xs = P.punten.map((q) => q.x);
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    return x1 - x0 <= SCHOT_FLAP + 0.5 && (x0 < 0.5 || x1 > u.breedte - 0.5) && u.vouwlijnen.some((l) => Math.abs(l.van.x - l.naar.x) < EPS);
+  }
   function vouwVanaf(m0: Mat): { totaal: number; lijst: Geplaatst[] } {
   let totaal = 0;
   const uit = new Map<string, Geplaatst>([[basis.id, { paneel: basis, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 }]]);
@@ -696,6 +707,9 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
       const kind = s.a === id ? s.b : s.b === id ? s.a : null;
       if (!kind || uit.has(kind)) continue;
       const P = perId.get(kind)!;
+      // H11.2, SC6 (plan 0.8.1, P3): een flap aan het eind van het schotpapier hangt aan zijn eigen paneel (zijde, rand,
+      // andere zijde), niet aan de flap ernaast
+      if (eindFlap(P) && eindFlap(perId.get(id)!)) continue;
       const as = norm([s.naar.x - s.van.x, 0, s.naar.y - s.van.y]);
       const steun = lokaal(s.van);
       const monsters = P.punten.map((q) => {
@@ -712,7 +726,9 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         const m = matMaal(ouder.gevouwen, lok);
         // niet terugvouwen op de ouder: het midden van het kind mag niet in het vlak van de ouder boven de ouder liggen
         const cm = matPunt(lok, lokaal(c));
-        const terug = Math.abs(cm[1]) < opties0.t * 0.75 && binnenVeelhoek(perId.get(id)!.punten, cm[0], cm[2]) ? 5 : 0;
+        // (alleen een vouw van meer dan 135° kan terugvouwen; een smalle strook die 90° om een rand gaat, de bovenrand
+        // van een schot, heeft zijn midden op de rand van de ouder en telde anders aan één kant als "terug")
+        const terug = (soort !== "schot" || Math.abs(hoek) > Math.PI * 0.75) && Math.abs(cm[1]) < opties0.t * 0.75 && binnenVeelhoek(perId.get(id)!.punten, cm[0], cm[2]) ? 5 : 0;
         const score = monsters.reduce((sum, p) => sum + afstand(matPunt(m, p), lichamen), 0) / monsters.length + 0.02 * Math.abs(hoek) + terug;
         if (score < best.score - 1e-6) best = { score, m, hoek };
       };
@@ -728,7 +744,16 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         return u.contour.some((c0, j) => opLijn(c0, u.contour[(j + 1) % u.contour.length]!, m) !== null);
       });
       if (soort === "kast" && (s.hulp || !smal || !aanRand)) probeer(0, 0);
-      else {
+      else if (eindFlap(P)) {
+        // H11.2: de flappen van 8 komen op de wanden van de bak: haaks op het schot, van het schot af (niet om de
+        // kopse kant van het schot)
+        let ver = -Infinity;
+        for (const h of [Math.PI / 2, -Math.PI / 2]) {
+          const m = matMaal(ouder.gevouwen, draaiMat(steun, as, h));
+          const d = monsters.reduce((sum, q) => sum + afstand(matPunt(m, q), lichamen), 0) / monsters.length;
+          if (d > ver + 1e-6) { ver = d; best = { score: 0, m, hoek: h }; }
+        }
+      } else {
         // H17.7 (STOP 2): een groot paneel van een veelhoekig vel (de tweede wand van een helft) gaat om een buitenhoek,
         // nooit 180° om een rand (dat doet alleen een omslag)
         // (de breedte van het paneel: oppervlakte / langste rand; een schuine omslag heeft een grote omhulling)

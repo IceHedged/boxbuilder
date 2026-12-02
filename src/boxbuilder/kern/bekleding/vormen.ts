@@ -247,6 +247,9 @@ export function binnenscharnier(laag: Laag, lengte: number, g: number): Uitslagd
   return vlakDeel(laag, "scharnier", lengte - 4, g + 2 * STROOK_PER_KANT, [], "x");
 }
 
+/** H11.2: de flap aan elk eind van het schotpapier (op de wand). */
+export const SCHOT_FLAP = 8;
+
 /** H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand. */
 export function schotpapier(laag: Laag, lengte: number, breedte: number, t: number): Uitslagdeel {
   const hs = (breedte - t) / 2;
@@ -256,8 +259,8 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
     lengte,
     breedte,
     [
-      { van: { x: 8, y: 0 }, naar: { x: 8, y: breedte } },
-      { van: { x: lengte - 8, y: 0 }, naar: { x: lengte - 8, y: breedte } },
+      { van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: breedte } },
+      { van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: breedte } },
       { van: { x: 0, y: hs }, naar: { x: lengte, y: hs } },
       // H11.2: de bovenrand (t breed) heeft twee ribben: een vouwlijn aan elke kant van de rand
       { van: { x: 0, y: hs + t }, naar: { x: lengte, y: hs + t } },

@@ -649,3 +649,45 @@ describe("VH8: de zin van de strook om een veelhoek noemt alleen het nummer van 
     expect(zinnen.some((z) => /de korte wand/.test(z))).toBe(true);
   });
 });
+
+// H11.2, SC6 (plan 0.8.1, P3): de vouwreeks van het schotpapier: b. over de bovenrand naar de andere zijde, c. de
+// flappen van 8 aan de uiteinden. De flappen komen op de wanden van de bak: haaks op het schot, niet om de kopse kant.
+describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw over de bovenrand", () => {
+  const s = los("o1").stappen.find((x) => x.id.startsWith("schotten"))!;
+  it("eerst over de bovenrand, dan de flappen (lang en kort schot)", () => {
+    const sleutels = s.beelden.map((b) => b.zin.sleutel).filter((k) => k === "beeld.vouwOverRand" || k === "beeld.schotFlappen");
+    expect(sleutels).toEqual(["beeld.vouwOverRand", "beeld.schotFlappen", "beeld.vouwOverRand", "beeld.schotFlappen"]);
+    expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwBinnen")).toBe(false);
+    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Vouw de flappen van 8 mm haaks naar buiten/);
+  });
+  it("elke flap staat haaks op het schot, op het vlak van een kopse kant, 8 mm van het schot af", () => {
+    for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {
+      const schot = b.delen.find((d) => d.blok.code === "SL" || d.blok.code === "SK")!.blok;
+      // (het schot ligt plat: de lengte langs x, de dikte langs y)
+      const flappen = b.papier.filter((q) => !q.geest && q.rol === "flap");
+      expect(flappen.length).toBe(6);
+      for (const f of flappen) {
+        const xs = f.punten.map((q) => q[0]);
+        expect(Math.max(...xs) - Math.min(...xs), f.id).toBeLessThan(0.2);
+        expect(Math.min(Math.abs(xs[0]! - schot.min[0]), Math.abs(xs[0]! - schot.max[0])), f.id).toBeLessThan(0.2);
+      }
+      // de flappen van de twee zijden wijzen van het schot af: boven en onder de plaat
+      const ys = flappen.flatMap((f) => f.punten.map((q) => q[1]));
+      expect(Math.max(...ys)).toBeCloseTo(schot.max[1] + 8, 1);
+      expect(Math.min(...ys)).toBeCloseTo(schot.min[1] - 8, 1);
+    }
+  });
+  it("de strook over de bovenrand ligt op de rand, bij het lange en het korte schot", () => {
+    for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {
+      const schot = b.delen.find((d) => d.blok.code === "SL" || d.blok.code === "SK")!.blok;
+      const rand = b.papier.find((q) => !q.geest && q.rol === "rand")!;
+      const ys = rand.punten.map((q) => q[1]);
+      expect(Math.min(...ys)).toBeCloseTo(schot.min[1], 1);
+      expect(Math.max(...ys)).toBeCloseTo(schot.max[1], 1);
+    }
+  });
+  it("het kraagvel van D3 heeft geen flappen (het vel is zo lang als het kraagdeel)", () => {
+    const k = los("d3").stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
+    expect(k.beelden.some((b) => b.zin.sleutel === "beeld.schotFlappen")).toBe(false);
+  });
+});
