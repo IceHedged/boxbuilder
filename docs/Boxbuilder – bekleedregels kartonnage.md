@@ -1338,7 +1338,7 @@ Elke template geeft de lijst van zijn bekledingsvlakken. De kraagdoos ook: zijn 
 | bak-buiten-zonder-bodem | strook rondom (standaard), kruis mag ook | onderrand verborgen: omslag 0, alleen 2 mm overmaat, na drogen gelijk snijden |
 | wand-3 (dekselbak O3) | strook om 3 wanden | lengte = 2(Wd + t) + (Ld + 2t) + 2 × 2 overmaat (gelijk snijden aan de rugkant); hoogte = (Hd + t) + o; bovenrand onder K3 zonder omslag. Wd, Ld = binnenmaat dekselbak. In de beelden (H25, plan 0.8.1 P3): de strook begint op een zijwand, loopt om de rugwand naar de andere zijwand en ligt op alle drie; de overmaat steekt aan elk eind 2 mm voorbij de open rand. |
 | opening (BK1) | in elke uitslag: een opening in een wand krijgt dezelfde omslag o naar binnen als een bovenrand; hoeken van de opening volgens H3 (inkeping 45°) | BK1 |
-| binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. |
+| binnen-kruis | bodem + 4 armen, lange armen met zijflap | midden = Li × Wi; armhoogte = Hi − o + 2 (2 mm over de omslag, zoals H4 binnen-deksel). H4 binnen-deksel blijft de regel voor de kraagdoos. **Besluit (2 december 2026):** is de armhoogte lager dan 3 (Hi < o + 1), dan heeft het vel geen armen: een rechthoek Li × Wi op de bodem. De omslag van het buitenvel dekt de hele wand. Geen melding. |
 | kast-buiten | kastbekleding (H2.1) | chitsu B/C: twee stukken, overlap 15 op P2 |
 | kast-binnen | één vel over alle platen en spleten (BB9); te groot: stukken met de naad in een spleet; binnenscharnier linnen g + 2 × 10 (BB8) | H2.1 |
 | schotpapier | (lengte + 2 × 8) × (2 × hs + t) | H11.2 |

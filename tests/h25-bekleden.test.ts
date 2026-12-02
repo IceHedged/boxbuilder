@@ -546,3 +546,20 @@ describe("H11.5: het vel van een lade met een eigen hoogte komt op die lade", ()
     });
   }
 });
+
+// H15.3 (besluit 2 december 2026; plan 0.8.1, P3): een binnenkruis met een arm lager dan 3 is alleen een bodemvel.
+// Het vel ligt op de bodem; de wanden zijn geen doel (de omslag van het buitenvel dekt ze).
+describe("H15.3: het binnenvel van een lage bak is alleen een bodemvel", () => {
+  const o0 = nieuwOntwerpVan("o1", "nl");
+  const o = vulBekleding({ ...o0, parameters: { ...o0.parameters, Hi: { waarde: 15, bron: "gebruiker", status: "vastgezet" } } });
+  const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
+  const s = m.stappen.find((x) => x.id.startsWith("bak.binnen"))!;
+  it("het vel is één paneel en ligt op de bodem A", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+    const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+    const panelen = eind.papier.filter((p) => !p.geest && p.actie);
+    expect(panelen.length).toBe(1);
+    expect(panelen[0]!.doel).toEqual(["A"]);
+    expect(panelen[0]!.punten.length).toBe(4);
+  });
+});

@@ -190,11 +190,21 @@ export function wand3(laag: Laag, Ld: number, Wd: number, Hd: number, t: number,
   });
 }
 
+/** H15.3: de laagste arm van een binnenkruis. */
+export const ARM_MINIMUM = 3;
+
+/** H15.3 (besluit 2 december 2026): een binnenkruis heeft armen als Hi − o + 2 ≥ 3. */
+export function binnenKruisMetArmen(Hi: number, o: number): boolean {
+  return Hi - o + 2 >= ARM_MINIMUM;
+}
+
 /**
  * H15.3 binnen-kruis: bodem Li × Wi + 4 armen Hi − o + 2 hoog (2 mm over de omslag, zoals H4), lange
  * armen met zijflap, geen omslag. H2 punt 5: zonder arm aan de open kant (dekselbak O3).
  */
 export function binnenKruis(laag: Laag, Li: number, Wi: number, Hi: number, o: number, f: number, zonderArm?: "achter"): Uitslagdeel {
+  // H15.3 (besluit 2 december 2026): arm lager dan 3 → alleen de bodem; de omslag van het buitenvel dekt de wand
+  if (!binnenKruisMetArmen(Hi, o)) return vlakDeel(laag, "binnenkruis", Li, Wi, [], "y");
   const m: Maat = { Ho: Hi - o + 2, t: 0, o: 0, f, omslag: false };
   if (!zonderArm) return { ...bouwKruis(laag, Li, Wi, m), naam: "binnenkruis" };
   const A = m.Ho;

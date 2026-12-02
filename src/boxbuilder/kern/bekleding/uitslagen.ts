@@ -13,6 +13,7 @@ import type { P2 } from "../polygoon";
 import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
+  binnenKruisMetArmen,
   binnenscharnier,
   opleg,
   plaatMetOmslag,
@@ -178,7 +179,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
         const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm);
-        const hoeken = v.extra?.zonderArm ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
+        const armen = binnenKruisMetArmen(m.Hi, o);
+        const hoeken = v.extra?.zonderArm || !armen ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
         // BR1, N56: het kruis van lade i komt in lade i (een lade met een eigen hoogte heeft een eigen vel)
         const doel = lades && lades.length > 1 ? lades[i]?.blokken : undefined;
         return { ...alsDeel(laag, u, maten.length > 1 ? `kruis (${i + 1})` : "kruis", hoeken), ...(doel ? { doel } : {}) };

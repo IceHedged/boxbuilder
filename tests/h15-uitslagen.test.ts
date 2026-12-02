@@ -70,6 +70,19 @@ describe("H15.3: nieuwe vlaktypen", () => {
     expect(u.vouwlijnen.some((l) => l.van.y === boven && l.naar.y === boven)).toBe(true);
   });
 
+  // H15.3 (besluit 2 december 2026): arm = Hi − o + 2; lager dan 3 → alleen de bodem Li × Wi, zonder armen
+  it("binnen-kruis met een arm lager dan 3: alleen de bodem (O1, Hi 16 → kruis; Hi 15 → 225 × 150)", () => {
+    const met = (Hi: number) => {
+      const o = nieuwOntwerpVan("o1", "nl");
+      return opties({ ...o, parameters: { ...o.parameters, Hi: { waarde: Hi, bron: "gebruiker", status: "vastgezet" } } }, "bak.binnen").opties[0]!.delen[0]!;
+    };
+    expect(maat(met(16))).toEqual([225 + 2 * 3, 150 + 2 * 3]);
+    const vlak = met(15);
+    expect(maat(vlak)).toEqual([225, 150]);
+    expect(vlak.uitslag!.contour.length).toBe(4);
+    expect(vlak.uitslag!.vouwlijnen).toEqual([]);
+    expect(vlak.uitslag!.flappen).toEqual([]);
+  });
   it("binnen-kruis zonder arm (O3 dekselbak.binnen, H2 punt 5): 216 + 2 × 84 breed, 150,5 + 84 hoog", () => {
     expect(maat(eerste("o3", "dekselbak.binnen").delen[0]!)).toEqual([384, 234.5]);
   });

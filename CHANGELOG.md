@@ -126,6 +126,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Nu: lade 2 heeft de volledige reeks (bodem, lange wand, flap, korte wand, omslag), op lade 2. De stapbladen "Lade buiten bekleden" en "Lade binnen bekleden" van een ladekast met ongelijke lades zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
   - Meting: BC19 10 → 8, BC3x 451 → 447. **Gestegen:** BC2b 1 866 → 1 867 (een afgedekt paneel in de nieuwe beelden van lade 2; P5).
   - Bekeken: `o5-hk-per-lade` stap 8. Stap 10 (binnen) is alleen gemeten.
+- **P3: het binnenvel van een lage bak of lade is alleen een bodemvel** (H15.3, besluit gebruiker 2 december 2026):
+  - De fout (ook in 0.8.0): H15.3 geeft armhoogte = Hi − o + 2. Bij een lage wand (lade van O3 in de vrije modus: binnen 11 hoog, o = 15) is dat −2. De uitslag had dan geen wanden, maar snippers van 1–2 mm; in de beelden zweefden die los.
+  - Besluit: is de armhoogte lager dan 3, dan is het binnenvel een rechthoek Li × Wi op de bodem, zonder armen. De omslag van het buitenvel dekt de hele wand. Geen melding. In het regeldocument bij H15.3.
+  - `kern/bekleding/vormen.ts` (`binnenKruisMetArmen`, `ARM_MINIMUM`), `kern/bekleding/uitslagen.ts`: de uitslag. `kern/instructie/bekleden/index.ts`: het doel van zo'n vel is de plaat waar het op ligt (de bodem), niet de wanden.
+  - **Uitslag veranderd** voor elke bak, lade of dekselbak met Hi < o + 1 (bij o = 15: binnenhoogte onder 16): het binnenvel is kleiner. De stapbladen "binnen bekleden" van die gevallen zijn veranderd (W4). Tests in `tests/h15-uitslagen.test.ts` en `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 8 → 5 (o3-vrij 1×, o3a-klein 2×), BC2b 1 867 → 1 859; geen telling gestegen.
+  - **Nog niet goed:** het bodemvel heet in het beeld "plaat", niet "bodem"; de zin van het tweede beeld zegt "Vouw vel … losjes voor", maar er is niets te vouwen. Bekeken: `o3-vrij` stap 18. `o3a-klein`, `o1-klein` en `o2-klein` zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 

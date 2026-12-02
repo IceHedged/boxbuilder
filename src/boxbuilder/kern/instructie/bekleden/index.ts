@@ -299,6 +299,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
       return n[0] + n[2] > 0.3;
     };
     const voorkeuren: Vec3[] = [[0.45, 0, 1], [1, 0, 0.45], [-1, 0, 0.45], [0.45, 0, -1]];
+    const naastePlaat = (y: Geplaatst, platen: Blok3D[]): string[] => {
+      const m = midden(y.paneel.punten.map((q) => matPunt(y.gevouwen, lokaal(q))));
+      const afstand = (z: Blok3D) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - m[i]!, 0, m[i]! - z.max[i]!)));
+      return [...platen].sort((a, b) => afstand(a) - afstand(b)).slice(0, 1).map((z) => z.id);
+    };
     // HL8 (STOP 2): een onderdeel met gespiegelde exemplaren (de deuren L en R van D2): elk vel op het exemplaar waar het
     // op past, met dat exemplaar in de beelden (het vel van de rechterdeur ligt niet op de linkerdeur)
     let skeletE = skelet;
@@ -473,7 +478,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const opVlak = [...zijden.keys()].filter((id) => kartonE.some((z) => z.id === id));
     const opCode = opVlak.filter((id) => kartonE.find((z) => z.id === id)!.code === deel.naam.split(".")[0]);
     const vellen = keuze.optie.delen.filter((d) => d.uitslag && (d.uitslag.naam !== "scharnier" || v.id === "scharnier")).length;
-    const doelVel = deel.doel ?? (opCode.length ? opCode : vellen === Math.max(1, x?.exemplaren.length ?? 1) ? opVlak : []);
+    const doelVlak = deel.doel ?? (opCode.length ? opCode : vellen === Math.max(1, x?.exemplaren.length ?? 1) ? opVlak : []);
+    // H15.3 (besluit 2 december 2026): een binnenkruis zonder armen (arm lager dan 3) is alleen een bodemvel. Zijn doel
+    // is de plaat waar het op ligt (de bodem), niet de wanden: de omslag van het buitenvel dekt die.
+    const alleenBodem = v.type === "binnen-kruis" && g0.length === 1;
+    const doelVel = alleenBodem ? naastePlaat(g0[0]!, kartonE.filter((z) => doelVlak.includes(z.id))) : doelVlak;
     const doelEen = !deel.doel && opCode.length > 1;
     const r = receptRondes(g0, soort, rol, u);
     const max = Math.max(0, ...r.values());
