@@ -622,7 +622,36 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     return deel !== undefined && tot(p, kernSkelet) < tot(mid(deel), kernSkelet);
   };
   const achteraan = (k: { m: Mat }) => onderKarton(k.m) || binnenkant(k.m);
-  const kandidaten = [...kandidaten0.filter((k) => !achteraan(k)), ...kandidaten0.filter((k) => achteraan(k))];
+  const kandidaten1 = [...kandidaten0.filter((k) => !achteraan(k)), ...kandidaten0.filter((k) => achteraan(k))];
+  // H2.1, BR1 (plan 0.8.1, P3): een kast met ongelijke platen (chitsu B: flap F1 is langer dan F2): het hele vel past
+  // in beide spiegelingen even goed op de platen samen. De stand telt waarbij elk paneel op zijn eigen plaat ligt: per
+  // plaat het verschil tussen de omhulling van de plaat en die van het best passende paneel.
+  const pasOpPlaten = (m: Mat): number => {
+    let som = 0;
+    for (const b of skelet.filter((x) => zijden.has(x.id))) {
+      let best = 20;
+      for (const p of lijst) {
+        const pts = p.punten.map((q) => matPunt(m, lokaal(q)));
+        let d = 0;
+        for (const k of [0, 1, 2] as const) {
+          const lo = Math.min(...pts.map((q) => q[k]));
+          const hi = Math.max(...pts.map((q) => q[k]));
+          if (hi - lo > 1e-6) d += Math.abs(lo - b.min[k]) + Math.abs(hi - b.max[k]);
+        }
+        best = Math.min(best, d);
+      }
+      som += best;
+    }
+    return som;
+  };
+  const kandidaten = (() => {
+    if (soort !== "kast" || lijst.length < 2 || kandidaten1.length < 2) return kandidaten1;
+    const gelijk = kandidaten1.filter((x) => x.score < kandidaten1[0]!.score + 0.5).slice(0, 8);
+    const pas = new Map(gelijk.map((x) => [x, pasOpPlaten(x.m)]));
+    const beste = [...gelijk].sort((a, b) => pas.get(a)! - pas.get(b)!)[0]!;
+    // (alleen wisselen als een andere stand duidelijk beter past; anders blijft de eerste stand)
+    return pas.get(beste)! < pas.get(gelijk[0]!)! - 0.5 ? [beste, ...kandidaten1.filter((x) => x !== beste)] : kandidaten1;
+  })();
   // H17.7 (STOP 2): een veelhoekig vel met meer panelen (een strook om twee wanden): de stand van het basispaneel
   // waarbij de rest van het vel het best op het karton past (vier standen van een rechthoek passen even goed)
   // (alleen waar de stand ertoe doet: een tweede groot paneel (een wand om de hoek) of een driehoek; de kap van D7 met
@@ -651,11 +680,16 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   const uit = new Map<string, Geplaatst>([[basis.id, { paneel: basis, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 }]]);
   const rij = [basis.id];
   const perId = new Map(lijst.map((p) => [p.id, p]));
+  // H2.1, BR1 (plan 0.8.1, P3): een kast: eerst het vlakke net (de platen en de spleten ertussen), dan de omslagen. Een
+  // plaat hangt aan de plaat ernaast, niet aan een omgevouwen hoekje van de omslag (chitsu B: de kopkleppen E en F
+  // vouwden zo 180° mee op de middenplaat).
+  const vlakNet = new Set([basis.id]);
   while (rij.length) {
     // H17.7 (STOP 2): een veelhoekig vel: het grootste paneel eerst, zodat een omslag aan zijn eigen wand hangt (lange
     // vouwlijn) en niet via het korte stukje rand van een inkeping aan de omslag van de buurwand
     if (soort === "polygoon") rij.sort((a, b) => opp(perId.get(b)!) - opp(perId.get(a)!));
-    const id = rij.shift()!;
+    const eerst = soort === "kast" ? rij.findIndex((x) => vlakNet.has(x)) : -1;
+    const id = eerst > 0 ? rij.splice(eerst, 1)[0]! : rij.shift()!;
     const ouder = uit.get(id)!;
     for (const s of scharnieren) {
       const kind = s.a === id ? s.b : s.b === id ? s.a : null;
@@ -715,6 +749,7 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
       }
       totaal += best.score;
+      if (vlakNet.has(id) && Math.abs(best.hoek) < 1e-6) vlakNet.add(kind);
       void ouder.plat;
       uit.set(kind, { paneel: P, ouder: id, plat: m0, gevouwen: best.m, scharnier: { van: s.van, naar: s.naar }, hoek: best.hoek, diepte: ouder.diepte + 1 });
       rij.push(kind);

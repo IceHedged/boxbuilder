@@ -484,3 +484,35 @@ describe("H5: het binnenvel van een smalle, hoge bak begint op de bodem", () => 
     expect(bc19({ ...m, stappen: [s] })).toEqual([]);
   });
 });
+
+// H2.1, BR1 (plan 0.8.1, P3): een kast met ongelijke platen (chitsu B: de kopkleppen F1 en F2 zijn niet even lang). Het
+// linnen ligt niet gespiegeld: elk paneel van het vel ligt precies op zijn eigen plaat.
+describe("H2.1: het linnen van chitsu B ligt met elk paneel op zijn eigen plaat", () => {
+  const o = nieuwOntwerpVan("chitsu", "nl", "B");
+  const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
+  const s = m.stappen.find((x) => /^kast.buiten/.test(x.id))!;
+  it("de kopkleppen zijn niet even lang (anders zegt deze test niets)", () => {
+    const b = s.beelden.find((x) => x.delen.some((d) => d.blok.id === "F1"))!;
+    const lang = (id: string) => {
+      const d = b.delen.find((x) => x.blok.id === id)!.blok;
+      return d.max[2] - d.min[2];
+    };
+    expect(Math.abs(lang("F1") - lang("F2"))).toBeGreaterThan(0.5);
+  });
+  it("in het eerste beeld met de panelen ligt onder elke plaat een paneel van dezelfde maat, op dezelfde plaats", () => {
+    const b = s.beelden.find((x) => x.papier.filter((p) => !p.geest).length > 5)!;
+    for (const id of ["P1", "P2", "P3", "E1", "E2", "F1", "F2"]) {
+      const d = b.delen.find((x) => x.blok.id === id)!.blok;
+      const past = b.papier.some((p) => {
+        const xs = p.punten.map((q) => q[0]);
+        const zs = p.punten.map((q) => q[2]);
+        // (een plaat mag 1 mm smaller zijn dan zijn paneel: de kopkleppen F zijn 2 mm smaller dan de rug)
+        return Math.abs(Math.min(...zs) - d.min[2]) < 0.05 && Math.abs(Math.max(...zs) - d.max[2]) < 0.05 && Math.abs(Math.min(...xs) - d.min[0]) < 1.05 && Math.abs(Math.max(...xs) - d.max[0]) < 1.05;
+      });
+      expect(past, id).toBe(true);
+    }
+  });
+  it("BC19: het vel ligt op al zijn doelplaten", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+});

@@ -113,6 +113,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Meting: BC19 20 → 15 (o1-pennenbak 2×, o5, d2, d4), BC3x 485 → 451, BC3 147 → 145, BC2 22 → 21; geen telling gestegen.
   - Bekeken: `o1-pennenbak` stap 4. Niet bekeken: de andere gevallen die veranderd zijn (o5, d2, d4, d6; alleen gemeten).
 - **P3: besluit over VH7** (2 december 2026): de zijde van een kraagdeel blijft ak = Wk · tan(180°/n). De snijmaat en de stuklijst veranderen niet. Het 3D-model tekent de delen 2p · tan(180°/n) breder; daardoor blijft één melding BC19 bij `veelhoek-n5` (het vel is in het beeld rondom ca. 1 mm korter dan de ring). Geen code veranderd.
+- **P3: het linnen van chitsu B ligt op elke plaat** (H2.1, BR1):
+  - Fout 1 (ook in 0.8.0): de vouwreeks bereikte de strook tussen de middenplaat P2 en de kopklep E via een omgevouwen hoekje van de omslag, niet via P2. De panelen voor E en F erfden die vouw van 180° en lagen bovenop P2; de kopkleppen bleven in de beelden kaal.
+  - Fout 2: het linnen lag gespiegeld onder de platen (kopklep F1 is 1 mm langer dan F2): elk paneel lag 1 mm naast zijn plaat.
+  - `kern/bekleding/vouwreeks.ts`: een kast loopt eerst het vlakke net af (platen en spleten), dan de omslagen; van de standen die even goed passen, telt de stand waarbij elk paneel op zijn eigen plaat ligt.
+  - De stapbladen "Kast buiten bekleden" van chitsu B zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 15 → 10 (chitsu B 5×), BC2 21 → 17, BC2b 1 873 → 1 866, BC18 30 → 28; geen telling gestegen.
+  - **Nog niet goed:** de panelen onder de kopkleppen E en F heten "omslag", niet "plaat"; in beeld 2c staat het paneel "plaat" op de plaats van P3 en is P3 zelf niet te zien. Bekeken: `chitsu-B-std` stap 2; de andere gevallen van chitsu B zijn alleen gemeten.
 
 ## Analyse 0.8.1 – 1 december 2026
 
