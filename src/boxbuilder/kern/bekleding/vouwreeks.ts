@@ -561,6 +561,14 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
     const max = Math.max(...lijst.map(hoogte));
     basis = lijst.filter((p) => hoogte(p) > max - 0.5).sort((a, b) => opp(b) - opp(a))[0] ?? basis;
   }
+  // H5, BR1 (plan 0.8.1, P3): het binnenvel begint op de bodem: het paneel in het midden van het vel. Bij een smalle,
+  // hoge bak (Hi > Wi: de pennenbak) is een wandpaneel groter dan het bodempaneel; het grootste paneel is dan een wand.
+  if (soort === "binnen") {
+    const cx = (Math.min(...u.contour.map((q) => q.x)) + Math.max(...u.contour.map((q) => q.x))) / 2;
+    const cy = (Math.min(...u.contour.map((q) => q.y)) + Math.max(...u.contour.map((q) => q.y))) / 2;
+    const midden = lijst.find((p) => binnenVeelhoek(p.punten, cx, cy));
+    if (midden && opp(midden) >= 0.5 * opp(basis)) basis = midden;
+  }
   // H18.5, N50: de uitslag noemt zijn basispaneel (de bodem van een kruis met een klep)
   if (u.basis) basis = lijst.find((p) => binnenVeelhoek(p.punten, u.basis!.x, u.basis!.y)) ?? basis;
   // H25.6, AR3: een recept mag het basispaneel kiezen (een strook begint aan één kant)

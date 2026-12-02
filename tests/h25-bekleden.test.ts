@@ -450,3 +450,37 @@ describe("VK4: de kraag van de veelhoekbak op het papier maken", () => {
     expect(m.stappen.slice(i + 1).some((x) => /kraag/i.test(x.id))).toBe(true);
   });
 });
+
+// H5, BR1 (plan 0.8.1, P3): het binnenvel begint op de bodem, ook als een wandpaneel groter is dan het bodempaneel (de
+// pennenbak: Li 120, Wi 46, Hi 72). De lange wanden van het vel staan tegen de lange wanden B, niet plat op de tafel.
+describe("H5: het binnenvel van een smalle, hoge bak begint op de bodem", () => {
+  const o = nieuwOntwerpVan("o1", "nl", "pennenbak");
+  const m = maakBeeldmodel(o, berekenTemplate(o), { geheel: true }).model;
+  const s = m.stappen.find((x) => /^bak.binnen/.test(x.id))!;
+  const eind = s.beelden.filter((b) => !b.vanAchter).at(-1)!;
+  const echt = eind.papier.filter((p) => !p.geest && !p.id.includes(":voor"));
+  it("het bodempaneel ligt op de bodem A en is zo groot als de bodem (120 × 46)", () => {
+    const bodem = echt.filter((p) => p.rol === "bodem");
+    expect(bodem).toHaveLength(1);
+    const xs = bodem[0]!.punten.map((q) => q[0]);
+    const zs = bodem[0]!.punten.map((q) => q[2]);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(120, 3);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(46, 3);
+    const a = eind.delen.find((d) => d.blok.id === "A")!.blok;
+    for (const q of bodem[0]!.punten) expect(q[1]).toBeCloseTo(a.max[1], 3);
+  });
+  it("de lange wanden van het vel staan rechtop tegen de wanden B", () => {
+    const wanden = echt.filter((p) => p.rol === "langeWand");
+    expect(wanden.length).toBeGreaterThan(0);
+    for (const p of wanden) {
+      const zs = p.punten.map((q) => q[2]);
+      const ys = p.punten.map((q) => q[1]);
+      expect(Math.max(...zs) - Math.min(...zs), p.id).toBeLessThan(1e-6);
+      expect(Math.abs(zs[0]!), p.id).toBeCloseTo(23, 3);
+      expect(Math.max(...ys) - Math.min(...ys), p.id).toBeGreaterThan(50);
+    }
+  });
+  it("BC19: het vel ligt op al zijn doelplaten", () => {
+    expect(bc19({ ...m, stappen: [s] })).toEqual([]);
+  });
+});

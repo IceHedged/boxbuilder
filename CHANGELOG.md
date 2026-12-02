@@ -106,6 +106,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Test in `tests/h25-bekleden.test.ts` (de reeks, het vel plat, de delen met g ertussen, n wanden rondom, BC19). Meting: BC19 22 → 20, BC3x 498 → 485, BC2b 1 883 → 1 874, BC23 500 → 497; geen telling gestegen.
   - **Nog niet goed:** de 3D-delen van de kraag zijn 2p · tan(180°/n) breder dan het karton (de ring in 3D telt het papier mee, VH7); het vel is daardoor bij een achthoek rondom ca. 1 mm korter dan de ring in het beeld. De strook g per hoek (VK3, VK4d) is geen eigen handeling in 5e.
   - Bekeken: `veelhoek-kraag` en `veelhoek-n5`, stap 5 en 6. Niet bekeken: `veelhoek-kraag-vgroef` (alleen gemeten).
+- **P3: het binnenvel van een smalle, hoge bak begint op de bodem** (H5, BR1):
+  - De fout (ook in 0.8.0): bij Hi > Wi (de pennenbak: 120 × 46 × 72) is een wandpaneel van het binnenvel groter dan het bodempaneel. Het grootste paneel werd de bodem: het vel lag een wand verschoven, de lange wanden lagen plat door de wanden B op de tafel en heetten "omslag".
+  - `kern/bekleding/vouwreeks.ts`: een binnenvel begint bij het paneel in het midden van het vel (als dat ten minste half zo groot is als het grootste paneel).
+  - Nu: bodem, lange wanden, flappen, korte wanden (6 beelden; was 5). De stapbladen "binnen bekleden" van smalle, hoge bakken en rompen zijn veranderd (W4). Test in `tests/h25-bekleden.test.ts`.
+  - Meting: BC19 20 → 15 (o1-pennenbak 2×, o5, d2, d4), BC3x 485 → 451, BC3 147 → 145, BC2 22 → 21; geen telling gestegen.
+  - Bekeken: `o1-pennenbak` stap 4. Niet bekeken: de andere gevallen die veranderd zijn (o5, d2, d4, d6; alleen gemeten).
 
 ## Analyse 0.8.1 – 1 december 2026
 
