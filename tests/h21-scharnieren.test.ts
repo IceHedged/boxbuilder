@@ -107,7 +107,13 @@ describe("SZ6: linnen scharnieren uit de kern", () => {
       .filter((d) => d.uitslag?.naam.startsWith("scharnier") || d.uitslag?.naam === "binnenlinnen");
     const stuklijst = delen.reduce((som, d) => som + d.b * d.h, 0);
     const stroken = s.filter((x) => x.apart).reduce((som, x) => som + x.breedte * x.lengte, 0);
-    expect(stuklijst).toBeCloseTo(stroken, 6);
+    // SN6, N50: de binnenstrook van de klep van D7 heeft geen 3D-strook; hij staat wel in de stuklijst
+    const zonder3d = r.bekleding.filter((v) => v.id === "binnenscharnier").flatMap((v) => v.extra?.polygonen ?? []).reduce((som, d) => {
+      const xs = d.punten.map((p) => p[0]);
+      const ys = d.punten.map((p) => p[1]);
+      return som + (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) * (d.aantal ?? 1);
+    }, 0);
+    expect(stuklijst).toBeCloseTo(stroken + zonder3d, 6);
   });
 
   it.each(TEMPLATES)("%s: elke strook heeft twee helften die hun plaat volgen (3D)", (id) => {
