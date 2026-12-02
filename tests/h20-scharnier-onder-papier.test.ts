@@ -172,3 +172,30 @@ describe("N55: D2, de romp buiten in losse stukken", () => {
     expect(k.optie.methode).toBe("stuk");
   });
 });
+
+// H17.7, N54 (besluit V18): D3 en D4. Het vel van een zijwand stopt op de scharnierrand.
+describe("N54: geen omslag aan de scharnierrand (d3, d4)", () => {
+  // (omslag van een rechthoek: onder, rechts, boven, links)
+  const omslag = (o: Ontwerp, vlak: string, doel: string) => berekenTemplate(o).bekleding.find((x) => x.id === vlak)!.extra!.polygonen!.find((d) => d.doel?.[0]?.[0] === doel)!.omslag;
+  it("d3, scharnier links: de zijwand van de bak (BZL) boven geen omslag, die van het deksel (DZL) onder niet; rechts houdt beide", () => {
+    const o = nieuwOntwerpVan("d3", "nl");
+    const om = o.instellingen.o ?? 15;
+    expect(omslag(o, "bak.buiten", "BZL")).toEqual([om, 0, 0, 0]);
+    expect(omslag(o, "deksel.buiten", "DZL")).toEqual([0, 0, om, 0]);
+    expect(omslag(o, "bak.buiten", "BZR")).toEqual([om, 0, om, 0]);
+    expect(omslag(o, "deksel.buiten", "DZR")).toEqual([om, 0, om, 0]);
+  });
+  it("d3, scharnier rechts: de andere zijwand", () => {
+    const o = nieuwOntwerpVan("d3", "nl");
+    const r = { ...o, parameters: { ...o.parameters, scharnier: { ...o.parameters.scharnier!, waarde: 1 } } };
+    const om = o.instellingen.o ?? 15;
+    expect(omslag(r, "bak.buiten", "BZR")).toEqual([om, 0, 0, 0]);
+    expect(omslag(r, "deksel.buiten", "DZR")).toEqual([0, 0, om, 0]);
+    expect(omslag(r, "bak.buiten", "BZL")).toEqual([om, 0, om, 0]);
+  });
+  it("d4: de zijwand van een schaal heeft onder (de scharnierrand) geen omslag", () => {
+    const o = nieuwOntwerpVan("d4", "nl");
+    const om = o.instellingen.o ?? 15;
+    expect(omslag(o, "schaal.buiten", "SZL")).toEqual([0, om, om, om]);
+  });
+});

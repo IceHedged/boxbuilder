@@ -105,7 +105,15 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const alleOm = (pts: P2[], w: number) => pts.map(() => w);
   // BR1, N56: elk vel met zijn plaat
-  const zij = (naam: string, h: number, doel: string): PolyDeel => ({ ...rechthoekDeel(naam, W - 2 * t, h, [om, 0, om, 0]), doel: [[doel]] });
+  // H17.7, N54 (V18): geen omslag aan de scharnierrand. De zijwand van de bak aan de kant van het scharnier heeft
+  // boven geen omslag, die van het deksel onder niet: het vel stopt op de rand, het linnen is in de naad te zien.
+  // (omslag: onder, rechts, boven, links)
+  const bijScharnier = rechts ? "R" : "L";
+  const zij = (naam: string, h: number, doel: string): PolyDeel => {
+    const aanScharnier = doel.endsWith(bijScharnier);
+    const inDeksel = doel.startsWith("D");
+    return { ...rechthoekDeel(naam, W - 2 * t, h, [aanScharnier && inDeksel ? 0 : om, 0, aanScharnier && !inDeksel ? 0 : om, 0]), doel: [[doel]] };
+  };
   const binnenZij = (naam: string, h: number, doel: string): PolyDeel => ({ ...rechthoekDeel(naam, W - 2 * t, Math.max(h - t, 1), [-2, -2, -2, -2]), doel: [[doel]] });
   const bekleding: Bekledingsvlak[] = [
     polyVlak("bak.buiten", "buiten", [
