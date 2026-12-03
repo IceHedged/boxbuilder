@@ -396,6 +396,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Bekeken: chitsu-B-std 4, o4-std 9, bakkentoren-std 7.
   - Meting (matrix, 132 gevallen): BC2b 1906 → 1893; geen andere telling verandert.
   - **Niet gedaan (sluiting):** een maat voor de plaats van de sneden (S7 zegt: meet na, na de proefvouw). Wat de maten 6, 10, 4 en 24 mm meten, staat in de zin, niet in de tekening. In o4 9b komt de band van onder de liggende kast.
+- **P7: blinde lezer, ronde 4** (na HM6c, SH3g, SU2e, SU2f; commit 78742a5):
+  - Zelfde 346 beelden, zes nieuwe lezers, letterlijk de opdracht van ronde 2. Rapport: `docs/0.8.1/p7/blinde-lezer.md` (niet in git).
+  - Uitkomst: gelijk 257, verschil 19, onduidelijk 70 = 26 % met verschil of onduidelijk (ronde 3: 25 %, ronde 2: 36 %, ronde 1: 45 %, 0.8.0: 47 %).
+  - Per soort: samenvoegen 14 % (was 12 %), scharnier 15 % (12 %), sluiting 67 % (52 %), bekleden 24 % (30 %).
+  - **Geen verbetering ten opzichte van ronde 3.** De meting is grof: 30 beelden waren in ronde 3 onduidelijk en nu niet, 32 beelden andersom, 38 in beide rondes. Een verschil van enkele procenten tussen twee rondes zegt niets.
+  - Blijft bij de sluiting in beide rondes: wat de maat 4 mm bij de lus en 24/25 mm bij het lipje meet, hoe lus en pen in elkaar gaan, de lengte van de snede, of het lusje door de snede gaat.
+  - Voorbehoud: oordeel van één beoordelaar; de lezers stonden halverwege stil (limiet) en gingen daarna verder; een fout aantal sneden telt in deze ronde als verschil (4 beelden).
 
 ## Analyse 0.8.1 – 1 december 2026
 
