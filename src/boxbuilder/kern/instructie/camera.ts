@@ -352,7 +352,18 @@ export function afstandTotVeelhoek(c: { x: number; y: number }, p: { x: number; 
   return binnen ? 0 : d;
 }
 
-/** SH3: de loep: 2:1, 3:1 of 4:1 (de kleinste die 8 mm haalt), op het actiedeel of de hoofdmaat. */
+/** SH3c: wat in de loep past: de doorsnede van de loep min 4 mm (26 mm op papier). */
+export const LOEP_RUIMTE = 2 * LOEP_STRAAL - 4;
+/** SH3e: de grootste vergroting van de loep. */
+export const LOEP_MAX = 20;
+/** SH3e: een actiedeel zonder maat krijgt alleen een loep als het op 2:1 helemaal in de loep past (lange zijde op papier). */
+export const LOEP_DEEL = LOEP_RUIMTE / 2;
+
+/**
+ * SH3, SH3e (besluit gebruiker, 3 dec 2026; O10 "rand tot rand"): de loep op het actiedeel of de hoofdmaat. De
+ * vergroting is het kleinste hele getal (2 … 20) waarbij het detail 8 mm op papier is; het hele detail (het
+ * actiedeel, de maatketting) past in de loep.
+ */
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
   // W10 (STOP 2): zonder hoofdmaat telt de kleinste maat (de hoekstrook van de bakkentoren: 8,1 en 8,1)
@@ -360,23 +371,36 @@ export function zetLoep(b: Beeld): void {
   const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
   let klein: number | undefined;
   let midden: Vec3 | undefined;
+  // wat in de loep moet passen (wereld): de lange zijde van het actiedeel of de maatketting
+  let lang = 0;
+  let grens = LOEP_MAX;
   if (vh.length) {
-    const pts = vh.flatMap((v) => v.punten.map(projecteer));
-    const w = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
-    const h = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
-    // SH3, BB7: een klein detail: korte zijde < 8 mm én lange zijde < 30 mm op papier
-    if (Math.min(w, h) * s < 8 && Math.max(w, h) * s < 30) {
+    const wereld = veelhoekenVan(b).filter((v) => v.actie);
+    const zwaartepunt = (w: Vec3[]) => w.reduce<Vec3>((a, p) => [a[0] + p[0] / w.length, a[1] + p[1] / w.length, a[2] + p[2] / w.length], [0, 0, 0]);
+    // SH3e (was BB7: lange zijde < 30 mm): een klein detail: korte zijde < 8 mm op papier, en het hele actiedeel past
+    // op 2:1 in de loep (lange zijde ≤ 13 mm). Een groter deel vult de loep met één kleur: geen loep.
+    const proef = (deel?: string): boolean => {
+      const kies = vh.filter((v) => !deel || v.deel === deel);
+      const pts = kies.flatMap((v) => v.punten.map(projecteer));
+      const w = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
+      const h = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
+      if (!(Math.min(w, h) * s < 8 && Math.max(w, h) * s <= LOEP_DEEL)) return false;
       klein = Math.min(w, h);
-      const zwaartepunt = (w: Vec3[]) => w.reduce<Vec3>((a, p) => [a[0] + p[0] / w.length, a[1] + p[1] / w.length, a[2] + p[2] / w.length], [0, 0, 0]);
-      const actie = veelhoekenVan(b).filter((v) => v.actie);
-      midden = zwaartepunt(actie.flatMap((v) => v.punten));
-      // SH3d (plan 0.8.1, P5, O10; BC25): twee actiedelen uit elkaar (de twee uiteinden van de band): het midden
-      // ertussen toont geen van beide. De loep staat dan op het eerste actiedeel.
-      const c = projecteer(matPunt(KIJK_MAT[b.camera], midden));
-      if (!vh.some((v) => afstandTotVeelhoek(c, v.punten.map(projecteer)) <= 0.5 / s)) midden = zwaartepunt(actie[0]!.punten);
-    }
+      lang = Math.max(w, h);
+      midden = zwaartepunt(wereld.filter((v) => !deel || v.deel === deel).flatMap((v) => v.punten));
+      return true;
+    };
+    // SH3d (plan 0.8.1, P5, O10; BC25): passen alle actiedelen samen niet (de twee uiteinden van de band liggen uit
+    // elkaar), dan staat de loep op het eerste actiedeel alleen, als dat een klein detail is.
+    // (alleen als de actiedelen samen een klein detail van BB7 zijn: korte zijde < 8 mm, lange zijde < 30 mm)
+    const alle = vh.flatMap((v) => v.punten.map(projecteer));
+    const wa = Math.max(...alle.map((p) => p.x)) - Math.min(...alle.map((p) => p.x));
+    const ha = Math.max(...alle.map((p) => p.y)) - Math.min(...alle.map((p) => p.y));
+    if (!proef() && Math.min(wa, ha) * s < 8 && Math.max(wa, ha) * s < 30) proef(vh[0]!.deel);
+    // SH3e: een actiedeel zonder maat: ten hoogste 4:1 (een grotere vergroting toont één kleur)
+    if (klein !== undefined) grens = 4;
   }
-  let ketting = 0;
+  let ketting: number;
   if (hoofd && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {
     klein = hoofd.waarde;
     // SH3b (BB12): de hoofdmaat is deel van een ketting (maten die op elkaar aansluiten): de loep toont de hele ketting
@@ -387,13 +411,15 @@ export function zetLoep(b: Beeld): void {
     let [p, q] = [hoofd.van, hoofd.naar];
     for (const x of pts) for (const y of pts) if (lijn(x, y) > lijn(p, q)) [p, q] = [x, y];
     ketting = lijn(p, q);
+    lang = ketting;
+    grens = LOEP_MAX;
     midden = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
   }
   if (klein === undefined || !midden) return;
-  // de ketting past in de loep (2 × straal − 4 mm); daarbinnen de kleinste vergroting die 8 mm haalt
-  const past = ([2, 3, 4] as const).filter((v) => ketting * s * v <= 2 * LOEP_STRAAL - 4);
-  const keuze = past.length ? past : ([2] as const);
-  const vergroting = keuze.find((v) => klein! * s * v >= 8) ?? keuze[keuze.length - 1]!;
+  // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
+  const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
+  const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
+  const vergroting = Math.max(2, Math.min(nodig, past, grens));
   // SH3c: de loep is 30 mm op papier; in de wereld: straal / (vergroting × schaal)
   b.loep = { midden, straal: LOEP_STRAAL / (vergroting * s), vergroting };
 }

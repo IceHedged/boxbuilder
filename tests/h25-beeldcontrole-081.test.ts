@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc25, bc27, bc29, bc2b, bc3, bc32, bc33, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
-import { kiesRaster, maatOpPapier, pasCameraToe, stapRaster, tekenGebied, zetLoep } from "../src/boxbuilder/kern/instructie/camera";
+import { LOEP_RUIMTE, kiesRaster, maatOpPapier, pasCameraToe, stapRaster, tekenGebied, zetLoep } from "../src/boxbuilder/kern/instructie/camera";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -363,5 +363,44 @@ describe("BC25 en SH3d (O10): de loep toont een actiedeel of een maat", () => {
     expect(b.loep).toBeDefined();
     expect(b.loep!.midden[1]).toBeLessThan(5);
     expect(bc25(model(b))).toEqual([]);
+  });
+});
+
+describe("SH3e (O10, besluit gebruiker): de vergroting volgt uit het detail", () => {
+  const plaat = doos("K", [0, 0, 0], [300, 2, 200]);
+  it("een maat van 3,3 mm op schaal 1:6: 15:1, de maat is 8 mm in de loep", () => {
+    const b = beeld({ delen: [deel(plaat)], schaal: 1 / 6, maten: [{ van: [0, 2, 0], naar: [3.3, 2, 0], waarde: 3.3, naam: "a", hoofd: true }] });
+    zetLoep(b);
+    expect(b.loep!.vergroting).toBe(15);
+    expect(3.3 * b.schaal! * b.loep!.vergroting).toBeGreaterThanOrEqual(8);
+    expect(bc25(model(b))).toEqual([]);
+  });
+  it("een maatketting past in de loep: de vergroting is niet groter dan de ketting toelaat", () => {
+    const maten = [
+      { van: [0, 2, 0] as Vec3, naar: [3, 2, 0] as Vec3, waarde: 3, naam: "j", hoofd: true },
+      { van: [3, 2, 0] as Vec3, naar: [13, 2, 0] as Vec3, waarde: 10, naam: "k" },
+    ];
+    const b = beeld({ delen: [deel(plaat)], schaal: 0.25, maten });
+    zetLoep(b);
+    // de ketting is 13 mm × 0,25 = 3,25 mm op papier: ten hoogste 8:1; de maat van 3 mm vraagt 11:1
+    expect(b.loep!.vergroting).toBe(8);
+    expect(13 * 0.25 * b.loep!.vergroting).toBeLessThanOrEqual(LOEP_RUIMTE);
+  });
+  it("een smal, lang actiedeel (4 × 20 mm op papier) vult de loep met één kleur: geen loep", () => {
+    const strook = doos("S", [0, 2, 0], [0.3, 2.3, 80]);
+    const b = beeld({ delen: [deel(plaat), deel(strook, "actie")], schaal: 0.25 });
+    zetLoep(b);
+    expect(b.loep).toBeUndefined();
+  });
+  it("een klein actiedeel dat in de loep past, krijgt een loep met het hele deel erin", () => {
+    const pen = doos("P", [0, 2, 0], [6, 8, 6]);
+    const b = beeld({ delen: [deel(plaat), deel(pen, "actie")], schaal: 0.25 });
+    zetLoep(b);
+    expect(b.loep).toBeDefined();
+    const mp = maatOpPapier(beeld({ delen: [deel(pen)] }));
+    expect(b.loep!.vergroting).toBeGreaterThanOrEqual(2);
+    expect(b.loep!.vergroting).toBeLessThanOrEqual(4);
+    expect(bc25(model(b))).toEqual([]);
+    void mp;
   });
 });

@@ -144,7 +144,8 @@ export interface Loep {
   midden: Vec3;
   /** Straal van het detail in de wereld (mm). */
   straal: number;
-  vergroting: 2 | 3 | 4;
+  /** SH3e: een heel getal: 2 tot 20 bij een maat (de kleinste waarbij de maat 8 mm is en de ketting in de loep past), 2 tot 4 bij een actiedeel. */
+  vergroting: number;
 }
 
 /** HM2, HM5: een beweging van het actiedeel van begin naar eind. */

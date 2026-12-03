@@ -8,7 +8,7 @@ import { hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, ty
 import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
-import { afstandTotVeelhoek, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
+import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
@@ -234,8 +234,8 @@ export function bc7(m: Beeldmodel): string[] {
     if (b.loep || b.schaal === undefined) continue;
     const k = korteZijdeActie(b);
     const l = langeZijdeActie(b);
-    // SH3, BB7: een klein detail = korte zijde < 8 mm en lange zijde < 30 mm op papier
-    if (k !== undefined && k < 8 && (l ?? 0) < 30) uit.push(`${fmt(b)}: actiedeel ${k.toFixed(1)} mm op papier zonder loep`);
+    // SH3e: een klein detail = korte zijde < 8 mm op papier en het hele deel past op 2:1 in de loep (≤ 13 mm)
+    if (k !== undefined && k < 8 && (l ?? 0) <= LOEP_DEEL) uit.push(`${fmt(b)}: actiedeel ${k.toFixed(1)} mm op papier zonder loep`);
     const hoofd = b.maten.find((x) => x.hoofd);
     if (hoofd && hoofd.waarde > 0 && hoofd.waarde * b.schaal < 8) uit.push(`${fmt(b)}: maat ${hoofd.naam} ${(hoofd.waarde * b.schaal).toFixed(1)} mm op papier zonder loep`);
   }

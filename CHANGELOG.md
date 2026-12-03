@@ -269,6 +269,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen met zo'n beeld zijn veranderd (W4): 85 beelden in de matrix.
   - Meting: BC33 86 → 0, BC25 2 → 0; geen andere telling veranderd.
   - **Nog niet goed:** de stapbladen zijn gemeten, niet bekeken. Twee beelden van één stap kunnen nu een verschillende schaal hebben; de lezer ziet dat alleen aan "Schaal 1:n" in het beeld.
+- **P5: de vergroting van de loep volgt uit de maat** (SH3e, besluit gebruiker 3 dec 2026; O10 "rand tot rand"):
+  - De fout: de loep had ten hoogste 4:1 (SH3). Een maat van 3,3 mm op schaal 1:6 was in de loep 2,2 mm (o2 10b). Een actiedeel tot 30 mm lang (BB7) vulde de loep met één kleur.
+  - `kern/instructie/camera.ts` (`zetLoep`): bij een maat is de vergroting het kleinste hele getal van 2 tot 20 waarbij de maat 8 mm op papier is; de maatketting past in de loep (26 mm). In de rand staat bijvoorbeeld "17:1".
+  - Een actiedeel zonder kleine maat krijgt alleen een loep als het op 2:1 helemaal in de loep past (korte zijde < 8 mm, lange zijde ≤ 13 mm op papier); de vergroting is dan 2 tot 4. BC7 gebruikt dezelfde grens (`LOEP_DEEL`).
+  - `Loep.vergroting` is een getal (was 2, 3 of 4). Regeldocument: nieuwe rij SH3e (vervangt "2:1, 3:1 of 4:1" van SH3 en "< 30 mm" van BB7). Tests in `tests/h25-beeldcontrole-081.test.ts`.
+  - Alle stapbladen met een loep zijn veranderd (W4).
+  - **Nog niet goed:** bij een hoge vergroting toont de loep de maat op een vlak in één kleur, zonder de randen waartussen de maat ligt (o2 10b: 3,3 mm van de rand; o2 7b: de spleet van 3 mm terwijl de platen nog boven het linnen hangen). De maat is leesbaar; de plaats is niet duidelijker dan eerst. Een klein actiedeel dat achter karton ligt of dezelfde kleur heeft als zijn achtergrond, geeft een loep in één kleur (kraagdoos 4k, veelhoek-opgezet 6b). Bekeken: 8 loepen.
 
 ## Analyse 0.8.1 – 1 december 2026
 
