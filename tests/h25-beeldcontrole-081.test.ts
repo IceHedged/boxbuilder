@@ -309,6 +309,9 @@ describe("BC33 en LY3b (V8, O11): één raster per stap; de tekening vult haar k
     expect(bc33(model({ ...b, schaal: pas }))).toEqual([]);
     expect(bc33(model({ ...b, schaal: pas * 0.41 }))).toEqual([]);
     expect(bc33(model({ ...b, schaal: pas * 0.39 }))).toEqual([expect.stringContaining("39 % van het tekengebied")]);
+    // schaal 1:1 is de grootste schaal: een klein deel op ware grootte is geen fout
+    const klein = beeld({ delen: [deel(doos("K", [0, 0, 0], [10, 2, 10]))], raster, schaal: 1 });
+    expect(bc33(model(klein))).toEqual([]);
   });
   it("LY3b: het raster van een stap is dat van de volste pagina (7 beelden: 4 + 3 → vier plaatsen)", () => {
     const maten = Array.from({ length: 7 }, () => ({ w: 120, h: 80 }));
@@ -316,6 +319,16 @@ describe("BC33 en LY3b (V8, O11): één raster per stap; de tekening vult haar k
     expect(r).toEqual(kiesRaster(maten, true, 4));
     expect(r.kolommen * r.rijen).toBeGreaterThanOrEqual(4);
     expect(stapRaster(maten.slice(0, 3), 3, false)).toEqual(kiesRaster(maten.slice(0, 3), false));
+  });
+  it("SH1c: een klein beeld naast een groot beeld krijgt een eigen schaal en vult zijn kader", () => {
+    const klein = beeld({ delen: [deel(doos("K", [0, 0, 0], [40, 2, 40]))] }, 0);
+    const groot = beeld({ delen: [deel(doos("G", [0, 0, 0], [600, 2, 400]))] }, 1);
+    const m = model(klein, groot);
+    pasCameraToe(m);
+    expect(groot.eigenSchaal).toBeUndefined();
+    expect(klein.eigenSchaal).toBe(true);
+    expect(klein.schaal!).toBeGreaterThan(groot.schaal!);
+    expect(bc33(m)).toEqual([]);
   });
   it("LY3b, SH1a: elk beeld van een stap heeft hetzelfde raster; zonder eigen schaal ook dezelfde schaal", () => {
     const b = Array.from({ length: 7 }, (_, i) => beeld({ delen: [deel(doos("A" + i, [0, 0, 0], [60 + 20 * i, 2, 60]))] }, i));

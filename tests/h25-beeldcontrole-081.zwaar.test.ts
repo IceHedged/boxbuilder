@@ -20,7 +20,7 @@ import { matrix } from "../scripts/analyse-matrix";
 
 const BESTAND = "tests/fixtures/0.8.1/rood-081.json";
 /** De codes die na een fase van plan 0.8.1 op 0 staan en daar blijven. */
-const KLAAR: string[] = ["BC3", "BC17", "BC20", "BC22", "BC27", "BC29", "BC30", "BC32"];
+const KLAAR: string[] = ["BC3", "BC17", "BC20", "BC22", "BC25", "BC27", "BC29", "BC30", "BC32", "BC33"];
 const CODES = [...BC.filter((c) => c !== "BC8"), "BC16", "reserve", "N45", ...BC_EXTRA];
 
 type Uit = { gevallen: number; beelden: number; totaal: Record<string, number>; perGeval: Record<string, Record<string, number>> };

@@ -74,6 +74,9 @@ export function stapRaster(maten: { w: number; h: number }[], aantal: number, me
   return r;
 }
 
+/** SH1c, BC33: de tekening vult ten minste 40 % van de breedte of van de hoogte van haar tekengebied. */
+export const VUL_MIN = 0.4;
+
 /** LY5: beelden per pagina. */
 export const PER_PAGINA = 6;
 
@@ -302,7 +305,16 @@ export function pasCameraToe(m: Beeldmodel): void {
     }
     const gewoon = s.beelden.filter((b) => !b.eigenSchaal).map((b) => pas.get(b)!);
     const fit = gewoon.length ? Math.min(...gewoon) : Infinity;
-    for (const b of s.beelden) b.schaal = rondeSchaal(b.eigenSchaal || !Number.isFinite(fit) ? pas.get(b)! : fit);
+    for (const b of s.beelden) {
+      b.schaal = rondeSchaal(b.eigenSchaal || !Number.isFinite(fit) ? pas.get(b)! : fit);
+      // SH1c (besluit gebruiker, 3 dec 2026; BC33): een beeld dat met de schaal van de stap minder dan 40 % van de
+      // breedte en van de hoogte van zijn tekengebied vult, krijgt een eigen, grotere schaal ("Schaal 1:n" in het beeld)
+      const mp = maten.get(b)!;
+      if (!b.eigenSchaal && Math.max((mp.w * b.schaal) / g.b, (mp.h * b.schaal) / g.h) < VUL_MIN) {
+        b.eigenSchaal = true;
+        b.schaal = rondeSchaal(pas.get(b)!);
+      }
+    }
   }
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);

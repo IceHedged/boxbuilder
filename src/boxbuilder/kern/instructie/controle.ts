@@ -8,7 +8,7 @@ import { hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, ty
 import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
-import { afstandTotVeelhoek, maatOpPapier, tekenGebied } from "./camera";
+import { afstandTotVeelhoek, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
@@ -1090,12 +1090,14 @@ export function bc32(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string
 
 /**
  * BC33 (A9 van de analyse; LY3b, SH1a; plan 0.8.1, P5, O11): de tekening vult ten minste 40 % van de breedte of van de
- * hoogte van het tekengebied van haar kader. Een beeld met een eigen schaal (SH1b) telt ook.
+ * hoogte van het tekengebied van haar kader. Een beeld met een eigen schaal (SH1b, SH1c) telt ook; een beeld op
+ * schaal 1:1 niet (groter tekent de handleiding niet).
  */
-export function bc33(m: Beeldmodel, grens = 0.4): string[] {
+export function bc33(m: Beeldmodel, grens = VUL_MIN): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    if (!b.schaal || !b.raster) continue;
+    // (schaal 1:1 is de grootste schaal van SH1a: een klein deel op ware grootte is geen fout)
+    if (!b.schaal || !b.raster || b.schaal >= 1) continue;
     const mp = maatOpPapier(b);
     const tg = tekenGebied({ x: 0, y: 0, b: b.raster.b, h: b.raster.h });
     const vul = Math.max((mp.w * b.schaal) / tg.b, (mp.h * b.schaal) / tg.h);

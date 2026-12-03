@@ -250,6 +250,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Regeldocument: nieuwe rijen BR1a en BT12. Tests in `tests/h25-tekenen.test.ts`.
   - Alle stapbladen met een vel zijn veranderd (W4).
   - **Nog niet goed:** twee codes die elkaar raken, blijven staan als de code nergens anders past (kraagdoos 4a: "binnenbodem" over "B"). "binnenbodem" is een interne naam als code (O12). Er is geen controle in de zware test die botsende teksten telt. Bekeken: 8 beelden (o2, kraagdoos, bakkentoren).
+- **P5: een klein beeld krijgt een eigen schaal** (SH1c, besluit gebruiker 3 dec 2026; BC33 86 → 0, BC25 2 → 0):
+  - De fout: een stap heeft één schaal (SH1a). Een klein beeld (de doos dicht, de eerste plaat op de tafel) stond in dezelfde stap als een groot beeld (de kast open, het vel plat ernaast). De tekening vulde 21 tot 40 % van haar kader.
+  - `kern/instructie/camera.ts` (`pasCameraToe`): een beeld dat met de schaal van de stap minder dan 40 % van de breedte en van de hoogte van zijn tekengebied vult, krijgt de grootste ronde schaal die in zijn kader past. "Schaal 1:n" staat in het beeld, rechtsonder (zoals SH1b). De grens is `VUL_MIN`.
+  - BC33 telt een beeld op schaal 1:1 niet: dat is de grootste schaal van SH1a (o3-vrij 5a: één wand op ware grootte vult 33 %).
+  - Regeldocument: nieuwe rij SH1c; BC33 aangevuld. Test in `tests/h25-beeldcontrole-081.test.ts`. BC25 en BC33 staan in de lijst KLAAR van de zware test.
+  - De stapbladen met zo'n beeld zijn veranderd (W4): 85 beelden in de matrix.
+  - Meting: BC33 86 → 0, BC25 2 → 0; geen andere telling veranderd.
+  - **Nog niet goed:** de stapbladen zijn gemeten, niet bekeken. Twee beelden van één stap kunnen nu een verschillende schaal hebben; de lezer ziet dat alleen aan "Schaal 1:n" in het beeld.
 
 ## Analyse 0.8.1 – 1 december 2026
 
