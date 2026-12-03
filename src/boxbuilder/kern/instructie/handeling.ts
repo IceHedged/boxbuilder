@@ -194,6 +194,8 @@ export interface Beeld {
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };
+  /** KH4a (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
+  vanBinnen?: boolean;
   /** KH4: dit beeld is dezelfde handeling van achter gezien. */
   vanAchter?: boolean;
   /** BT9: een fout-beeld (✗) naast het goede beeld. */

@@ -128,3 +128,60 @@ describe("RC1b, BC34 (plan 0.8.1, P6, O16): geen deel wordt klaargelegd", () => 
     expect(bc34(fout)).toEqual([expect.stringContaining("raakt niets en wordt klaargelegd")]);
   });
 });
+
+describe("S5a, SU2b, KH4a (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant in beeld", () => {
+  const modelVan = (id: string, camera = false) => {
+    const o = matrix().find((x) => x.id === id)!.maak();
+    const r = berekenTemplate(o);
+    return { r, m: maakBeeldmodel(o, r, camera ? {} : { camera: false }).model };
+  };
+  const as = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  it("de lus: twee uiteinden per lus op de binnenkant van de plaat, ten hoogste 15 lang, van de snede af", () => {
+    const { r, m } = modelVan("bakkentoren-std");
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.lusVast")!;
+    expect(b.vanBinnen).toBe(true);
+    const einden = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+    expect(einden.map((e) => e.id)).toEqual(["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]);
+    const plaat = b.delen.find((d) => d.blok.id === r.sluiting!.lusOp)!.blok;
+    const d = as(plaat).indexOf(Math.min(...as(plaat)));
+    for (const e of einden) {
+      const lang = Math.max(...as(e));
+      expect(lang).toBeLessThanOrEqual(15 + 1e-9);
+      expect(lang).toBeGreaterThan(5);
+      // op een vlak van de plaat, aan de andere kant dan de lus
+      const lus = b.delen.find((x) => x.blok.id === e.id.slice(0, 4))!.blok;
+      const buiten = (lus.min[d]! + lus.max[d]!) / 2 > (plaat.min[d]! + plaat.max[d]!) / 2;
+      expect(buiten ? e.max[d] : e.min[d]).toBeCloseTo(buiten ? plaat.min[d]! : plaat.max[d]!, 6);
+    }
+    // de twee uiteinden van één lus wijzen van elkaar af
+    const [a, c] = einden as [typeof einden[0], typeof einden[0]];
+    const langs = as(a).indexOf(Math.max(...as(a)));
+    expect(a.max[langs]! <= c.min[langs]! || c.max[langs]! <= a.min[langs]!).toBe(true);
+    expect(b.lijm.length).toBe(einden.length);
+    expect(b.lijm.every((l) => l.blok === plaat.id && l.punten)).toBe(true);
+    // de lus zelf is geen actiedeel meer
+    expect(b.delen.filter((x) => x.blok.code === "lus" && !x.blok.id.endsWith("-eind")).every((x) => x.rol === "rest")).toBe(true);
+  });
+  it("het lusje: twee uiteinden van 15 op de binnenkant van het front, naar boven en naar beneden", () => {
+    const { m } = modelVan("o5-std");
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.lusjeVast")!;
+    expect(b.vanBinnen).toBe(true);
+    const einden = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+    expect(einden.length).toBe(2);
+    for (const e of einden) expect(e.max[1] - e.min[1]).toBeCloseTo(15, 6);
+    expect(einden[0]!.max[1]).toBeCloseTo(einden[1]!.min[1], 6);
+    expect(b.lijm.length).toBe(2);
+  });
+  it("KH4a: het beeld van binnen krijgt een andere camera als de camera van de groep de uiteinden niet toont", () => {
+    const { m } = modelVan("bakkentoren-std", true);
+    const s = m.stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.lusVast"))!;
+    const b = s.beelden.find((x) => x.zin.sleutel === "beeld.lusVast")!;
+    expect(b.camera).not.toBe(s.beelden[0]!.camera);
+    expect(b.vanAchter).toBeUndefined();
+    expect(s.beelden.filter((x) => x.zin.sleutel === "beeld.lusVast").length).toBe(1);
+    // de plat liggende kast van o4: de binnenkant ligt al boven, de camera blijft
+    const { m: m4 } = modelVan("o4-std", true);
+    const s4 = m4.stappen.find((x) => x.beelden.some((y) => y.zin.sleutel === "beeld.lusVast"))!;
+    expect(s4.beelden.find((y) => y.zin.sleutel === "beeld.lusVast")!.camera).toBe(s4.beelden[0]!.camera);
+  });
+});

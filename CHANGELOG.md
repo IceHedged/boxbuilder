@@ -296,6 +296,17 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Veranderde stapbladen (W4): kraagdoos-klein stap 5; o3-kruis stap 5 en 18; d3-vakken stap 3; d4-kruis stap 3.
   - Meting: BC34 6 → 0, BC23 503 → 497, BC31 7 → 8; geen andere telling veranderd.
   - **Nog niet goed:** BC31 +1 (kraagdoos-klein 5b): de eerste kraagwand staat alleen op zijn rand van 92 mm² terwijl de korte wanden komen (5a had die fout al). De schotten van O3, D3 en D4 hebben geen bekleedstap; het regeldocument (H12.6) zegt dat een schot bekleed is als het kruis in elkaar schuift. Dat is niet onderzocht. De nieuwe beelden zijn gemeten, niet bekeken.
+- **P6: de sluiting en het lusje tonen de binnenkant** (S5a, SU2b, KH4a; O15):
+  - De fout: het beeld "Lijm de uiteinden … aan de binnenkant vast" toonde de buitenkant. De uiteinden van de band bestonden niet in de tekening.
+  - Besluit gebruiker (3 dec 2026), nieuwe regel S5a: elk uiteinde van de band van de lus ligt 15 mm plat op de binnenkant, van zijn snede af. Een uiteinde stopt bij de rand van de plaat.
+  - `kern/instructie/overig.ts` (`uiteindeBinnen`): het beeld "binnen vastlijmen" van de sluiting en van het lusje heeft de uiteinden op de binnenkant als actiedeel; de lijm staat op de plaat. Het lusje: 15 mm naar boven en 15 mm naar beneden vanaf de snede (BV3).
+  - `kern/instructie/camera.ts` (KH4a, `Beeld.vanBinnen`): toont de camera van de groep de uiteinden niet voor 60 %, dan krijgt dit ene beeld een andere camera. Er komt geen tweede beeld "van achter" bij.
+  - `kern/instructie/stappen.ts`: zit de lus op een plaat van een ander onderdeel (bakkentoren), dan blijft de stap in de stand van het recept (het hele werkstuk, dicht). Eerst stond de lus in een andere stand dan zijn plaat: de sneden, de lus en de pen stonden op verschillende plaatsen.
+  - Regeldocument: rijen S5a, SU2b en KH4a. Tests in `tests/h25-skelet.test.ts`.
+  - Veranderde stapbladen (W4): elke stap "sluiting" (beeld c; bij de bakkentoren alle beelden van de stap) en elke stap "lusje" (beeld c).
+  - Bekeken: bakkentoren-std 7, o4-std 9, chitsu-A-std 4, o5-std 9.
+  - Meting: BC2 22 → 21, BC2b 1 944 → 1 906, BC3x 428 → 427; geen controle van de lijst KLAAR veranderd. BC2b bij de bakkentoren +1 per geval (het beeld van binnen door doorzichtige wanden).
+  - **Nog niet goed:** de bakkentoren is dicht terwijl de uiteinden binnen vastgelijmd worden; het beeld toont de binnenkant door doorzichtige wanden. Op een smalle rug (chitsu) is een uiteinde 5 mm lang, niet 15. De richting van de uiteinden van het lusje (naar boven en naar beneden) staat niet in het regeldocument van vóór deze wijziging; dat is een keuze van de bouwer, nu vastgelegd in SU2b.
 
 ## Analyse 0.8.1 – 1 december 2026
 

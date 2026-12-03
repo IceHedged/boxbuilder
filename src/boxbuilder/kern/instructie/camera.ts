@@ -257,6 +257,18 @@ export function pasCameraToe(m: Beeldmodel): void {
     const nieuw: Beeld[] = [];
     for (const b of s.beelden) {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
+      // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
+      // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
+      if (b.vanBinnen && heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
+        const groep = b.camera;
+        let beste: { k: Kijk; zicht: number } | undefined;
+        for (const k of [TEGENOVER[groep]!, ...CAMERAS.filter((x) => x !== groep && x !== TEGENOVER[groep]), groep]) {
+          const z = zichtDeel(veelhoekenVan(b), doelVan(b), k);
+          if (!beste || z > beste.zicht + 0.05) beste = { k, zicht: z };
+          if (z >= 0.6) break;
+        }
+        b.camera = beste!.k;
+      }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
       maakGeesten(b, 90, binnen);

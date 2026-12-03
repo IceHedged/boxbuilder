@@ -6,7 +6,7 @@ import { omhulling, type Blok3D, type SleepAs, type Vec3 } from "./ruimte";
 import type { TemplateResultaat } from "./templates/type";
 
 /** Dikte van linnen band in 3D (dubbel linnen, LT3/M2). */
-const BAND = 0.6;
+export const BAND = 0.6;
 
 type As = 0 | 1 | 2;
 

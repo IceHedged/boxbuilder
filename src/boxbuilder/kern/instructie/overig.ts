@@ -9,10 +9,37 @@ import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
+import { BAND } from "../sluiting3d";
+import { LUSJE } from "../bouwstenen/lade";
 import { lidVan } from "./samenvoegen";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
+
+/** S5a (besluit gebruiker, 3 dec 2026), BV3: een uiteinde van een band ligt 15 mm plat op de binnenkant van de plaat. */
+export const UITEINDE = LUSJE.lijm;
+
+/**
+ * S5a, BV3, SU2b (plan 0.8.1, P6, O15): het uiteinde van een band aan de binnenkant van de plaat: van `van` op as
+ * `as` 15 mm in de richting `teken`, plat op het vlak van de plaat dat van de band af ligt. Het uiteinde blijft
+ * binnen de plaat.
+ */
+function uiteindeBinnen(id: string, band: Blok3D, plaat: Blok3D, as: 0 | 1 | 2, van: number, teken: 1 | -1): Blok3D {
+  const d = dunsteAs(plaat);
+  const buiten = (band.min[d]! + band.max[d]!) / 2 >= (plaat.min[d]! + plaat.max[d]!) / 2 ? 1 : -1;
+  const vlak = buiten > 0 ? plaat.min[d]! : plaat.max[d]!;
+  const naar = Math.max(plaat.min[as]!, Math.min(plaat.max[as]!, van + teken * UITEINDE));
+  const min = [...band.min] as Blok3D["min"];
+  const max = [...band.max] as Blok3D["max"];
+  min[d] = Math.min(vlak, vlak - buiten * BAND);
+  max[d] = Math.max(vlak, vlak - buiten * BAND);
+  min[as] = Math.min(van, naar);
+  max[as] = Math.max(van, naar);
+  const { vorm: _vorm, sleep: _sleep, ...kaal } = band;
+  void _vorm;
+  void _sleep;
+  return { ...kaal, id, min, max };
+}
 
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
 export function kartonSnijden(c: ReceptContext): Beeld[] {
@@ -158,9 +185,18 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const vb = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vb, naar: plus(vb, maal(baan.weg, -1)), vast: "begin" });
   // c. binnen vastlijmen
-  const cc = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
-  // N40: lijm op de poten van de lus, de kant tegen de plaat
-  cc.lijm = contactVlakken(lus, [plaat], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
+  // SU2b (O15): de uiteinden van de band liggen aan de binnenkant, elk 15 mm van zijn snede af (S5a); het beeld
+  // toont de binnenkant (KH4a)
+  const einden = poten.map((p) => {
+    const d0 = dunsteAs(plaat);
+    const ander = poten.find((q) => q !== p && q.id.slice(0, -1) === p.id.slice(0, -1)) ?? p; // de andere poot van dezelfde lus
+    const as = ([0, 1, 2] as const).filter((i) => i !== d0).reduce((x, i) => (Math.abs(middenAs(p, i) - middenAs(ander, i)) > Math.abs(middenAs(p, x) - middenAs(ander, x)) ? i : x));
+    return uiteindeBinnen(`${p.id}-eind`, p, plaat, as, middenAs(p, as), middenAs(p, as) >= middenAs(ander, as) ? 1 : -1);
+  });
+  const cc = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus.map((z) => ({ ...z })), () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  cc.vanBinnen = true;
+  // N40: lijm op de plaat, onder de uiteinden
+  cc.lijm = contactVlakken(einden, [plaat], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   const boog = lus.find((z) => !/[ab]$/.test(z.id));
   if (boog) {
     const d = dunsteAs(plaat);
@@ -239,6 +275,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   return uit.lijst;
 }
 
+const middenAs = (b: Blok3D, i: number): number => (b.min[i]! + b.max[i]!) / 2;
+
 function eenheidVan(a: [number, number, number], b: [number, number, number]): [number, number, number] {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const l = Math.hypot(...d) || 1;
@@ -280,8 +318,14 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
   const vp = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
-  const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
-  // N40: lijm op de uiteinden van het lusje, de kant tegen het front
-  vastBeeld.lijm = contactVlakken(actie, [front], "alle", 0.5).map((k) => ({ blok: k.actie.blok, index: k.actie.index }));
+  // SU2b (O15), BV3: de twee uiteinden van het lusje liggen aan de binnenkant van het front, 15 mm naar boven en
+  // 15 mm naar beneden vanaf de snede; het beeld toont de binnenkant (KH4a)
+  const df = dunsteAs(front);
+  const asE = ([0, 1, 2] as const).find((i) => i !== df && i !== asL)!;
+  const einden = actie.flatMap((lj) => ([-1, 1] as const).map((k) => uiteindeBinnen(`${lj.id}-eind-${k < 0 ? "a" : "b"}`, lj, front, asE, middenAs(lj, asE), k)));
+  const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(actie, () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  vastBeeld.vanBinnen = true;
+  // N40: lijm op het front, onder de uiteinden
+  vastBeeld.lijm = contactVlakken(einden, [front], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   return uit.lijst;
 }

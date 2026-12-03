@@ -187,7 +187,11 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       else ligt.delete(kd);
     }
     // HM3, N52: wat al aan het onderdeel vastzit, staat erbij, in de stand van het onderdeel
-    if (opties.geheel !== false) {
+    // SU2a (plan 0.8.1, P6, O15): de lus op een plaat van een ander onderdeel: het recept toont al het hele werkstuk,
+    // dicht. Een tweede stand zou de lus en zijn plaat uit elkaar halen.
+    const eigenDeel = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
+    const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && !eigenDeel.blokken.includes(r.sluiting.lusOp);
+    if (opties.geheel !== false && !lusElders) {
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
       beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat, ...(stand ? { stand } : {}) });
     }
