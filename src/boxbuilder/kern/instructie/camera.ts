@@ -6,7 +6,7 @@ import { matPunt, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
 import { letterVan } from "./handeling";
-import { inCamera, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import { diepteFunctie, inCamera, zichtbaarVanKijker, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
 /** KH1: alleen de vier camera's van boven. */
 export const CAMERAS: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
@@ -376,10 +376,43 @@ export const LOEP_DEEL = LOEP_RUIMTE / 2;
  * vergroting is het kleinste hele getal (2 … 20) waarbij het detail 8 mm op papier is; het hele detail (het
  * actiedeel, de maatketting) past in de loep.
  */
+/** SH3f: ligt het midden van de maat achter een dekkend vlak (van de kijker gezien)? */
+export function maatBedekt(b: Beeld, mt: BeeldMaat): boolean {
+  const m = KIJK_MAT[b.camera];
+  const p = matPunt(m, [(mt.van[0] + mt.naar[0]) / 2, (mt.van[1] + mt.naar[1]) / 2, (mt.van[2] + mt.naar[2]) / 2]);
+  const c = projecteer(p);
+  const d = p[0] + p[1] + p[2];
+  for (const v0 of veelhoekenVan(b)) {
+    if (v0.geest) continue;
+    const v = inCamera(v0, b.camera);
+    if (!zichtbaarVanKijker(v)) continue;
+    const q = v.punten.map(projecteer);
+    let in_ = false;
+    for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+      const a = q[i]!;
+      const e = q[j]!;
+      if (a.y > c.y !== e.y > c.y && c.x < ((e.x - a.x) * (c.y - a.y)) / (e.y - a.y) + a.x) in_ = !in_;
+    }
+    // (een dunne laag op het vlak van de maat, een strook linnen of een vel, bedekt de maat niet: 3 mm)
+    if (in_ && diepteFunctie(v)(c.x, c.y) > d + 3) return true;
+  }
+  return false;
+}
+
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
   // W10 (STOP 2): zonder hoofdmaat telt de kleinste maat (de hoekstrook van de bakkentoren: 8,1 en 8,1)
-  const hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0) ?? [...b.maten].filter((x) => x.waarde > 0 && !x.tegen).sort((p, q) => p.waarde - q.waarde)[0];
+  let hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0) ?? [...b.maten].filter((x) => x.waarde > 0 && !x.tegen).sort((p, q) => p.waarde - q.waarde)[0];
+  // SH3f (plan 0.8.1, P7, blinde lezer): ligt de hoofdmaat achter een deel (de aanslag "voor" achter de bak die boven
+  // zijn plaats hangt), dan staat de loep op een andere kleine maat die wel te zien is; die wordt de hoofdmaat
+  if (hoofd && maatBedekt(b, hoofd)) {
+    const ander = b.maten.find((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x));
+    if (ander) {
+      delete hoofd.hoofd;
+      ander.hoofd = true;
+      hoofd = ander;
+    }
+  }
   const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
   let klein: number | undefined;
   let midden: Vec3 | undefined;

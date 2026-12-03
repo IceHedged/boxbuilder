@@ -5,9 +5,10 @@ import { nieuwBeeld, SYMBOLEN, type Beeld, type BeeldDeel } from "../src/boxbuil
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import { orakelStukken, veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
-import { zetLoep } from "../src/boxbuilder/kern/instructie/camera";
+import { maatBedekt, zetLoep } from "../src/boxbuilder/kern/instructie/camera";
 import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
@@ -227,5 +228,57 @@ describe("BT13 (plan 0.8.1, P7, blinde lezer): de naam bij het actiedeel zonder 
     const stroken = d4.filter((b) => b.delen.some((d) => d.rol === "actie") && b.delen.filter((d) => d.rol === "actie").every((d) => d.blok.code === "scharnier"));
     expect(stroken.length).toBeGreaterThan(0);
     expect(stroken.every((b) => b.actieNaam?.sleutel === "rolkort.strook")).toBe(true);
+  });
+});
+
+describe("BT12a, N40a, SH3f (plan 0.8.1, P7, blinde lezer ronde 2): tekst, lijm en maat op een zichtbare plaats", () => {
+  const codes = (svg: string) => [...svg.matchAll(/<text data-code="([^"]*)"/g)].map((m) => m[1]).sort();
+  it("BT12a: een deel dat helemaal achter karton ligt, krijgt geen code; een deel ernaast wel", () => {
+    const groot = doos("V", [0, 0, 0], [80, 60, 60]);
+    const binnenin = doos("W", [20, 10, 20], [40, 30, 40]);
+    expect(codes(teken(beeld({ delen: [deel(groot), deel(binnenin)] })))).toEqual(["V"]);
+    const ernaast = doos("W", [100, 0, 20], [130, 30, 50]);
+    expect(codes(teken(beeld({ delen: [deel(groot), deel(ernaast)] })))).toEqual(["V", "W"]);
+    // een geest bedekt niet
+    expect(codes(teken(beeld({ delen: [deel(groot, "rest", { geest: true, code: undefined }), deel(binnenin)] })))).toEqual(["W"]);
+  });
+  it("BT12a: in de gesloten bakkentoren staat elke code één keer per zichtbaar deel", () => {
+    const o = nieuwOntwerpVan("bakkentoren", "nl", undefined, "bakkentoren");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const b = model.stappen.flatMap((s) => s.beelden).find((x) => /strook/i.test(x.zin.sleutel))!;
+    const ti = { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set<string>(), rolLabel: (r: string) => r, opLabel: (c: string) => "op " + c, getal: tk.g };
+    const c = codes(beeldSvg(b, ti));
+    // twee helften: ten hoogste twee wanden WK en twee wanden WL zijn van één kant te zien, niet alle vier
+    expect(c.filter((x) => x === "WK").length + c.filter((x) => x === "WL").length).toBe(2);
+  });
+  it("N40a: de lijmstrook staat ook boven vast papier op het vlak", () => {
+    const plaat = doos("A", [0, 0, 0], [80, 2, 60]);
+    const mat = { soort: "linnen" as const, rol: "p1", kleur: "#8a7a60", vlak: "v", stap: 1 };
+    const boven = vlakkenVan(plaat).find((v) => v.normaal[1] > 0.99)!.index;
+    const lijm = [{ blok: "A", index: boven, punten: [[0, 2, 0], [80, 2, 0], [80, 2, 4], [0, 2, 4]] as Vec3[] }];
+    const tel = (svg: string) => (svg.match(/fill-opacity="0.28"/g) ?? []).length;
+    const zonder = tel(teken(beeld({ delen: [deel(plaat)], lijm })));
+    expect(zonder).toBeGreaterThan(0);
+    const inslag = { id: "P1:i", punten: [[0, 2, 0], [80, 2, 0], [80, 2, 10], [0, 2, 10]] as Vec3[], materiaal: mat, rol: "inslag", kaal: true, vastOp: `A#${boven}` };
+    expect(tel(teken(beeld({ delen: [deel(plaat)], papier: [inslag], lijm })))).toBeGreaterThan(zonder);
+    // los papier (niet vast op dit vlak): de lijm staat er niet boven
+    expect(tel(teken(beeld({ delen: [deel(plaat)], papier: [{ ...inslag, vastOp: undefined }], lijm })))).toBe(zonder);
+  });
+  it("SH3f: de hoofdmaat ligt niet achter een deel als een andere maat te zien is", () => {
+    for (const id of ["o2", "o3", "o3a", "o4"] as const) {
+      const o = nieuwOntwerpVan(id, "nl", undefined, id);
+      const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
+      for (const b of beelden) {
+        const hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0);
+        if (!hoofd || !maatBedekt(b, hoofd)) continue;
+        const s = b.schaal ?? 1;
+        expect(b.maten.filter((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x)).map((x) => x.naam), id + " " + b.id).toEqual([]);
+      }
+    }
+    // o2: de aanslag "voor" ligt achter de bak die boven zijn plaats hangt; de loep staat op "achter"
+    const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
+    const b = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatsVoorAchter")!;
+    expect(b.maten.find((x) => x.hoofd)!.naam).toBe("achter");
+    expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(true);
   });
 });

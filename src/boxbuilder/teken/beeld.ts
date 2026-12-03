@@ -189,12 +189,39 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // de grootste stukken per veelhoek dragen de code en het label
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
-  for (const f of frags) {
-    const a = opp2(f.punten.map(P));
-    const g = grootste.get(f.bron.id);
-    if (!g || a > g.a) grootste.set(f.bron.id, { f, a });
-    const d = perDeel.get(f.bron.deel);
-    if (!d || a > d.a) perDeel.set(f.bron.deel, { f, a });
+  const Q = frags.map((f) => f.punten.map(P));
+  // BT12a (plan 0.8.1, P7, blinde lezer): een tekst staat alleen op een stuk dat op haar plaats te zien is. De stukken
+  // staan in tekenvolgorde (van achter naar voor): een later, dekkend stuk karton van een ander deel over het midden
+  // van dit stuk bedekt het. Papier telt niet: onder vast papier ligt karton, en de code van een plaat staat op haar
+  // bekleding.
+  const bedekt = (i: number): boolean => {
+    const c = zwaartepunt(Q[i]!);
+    if (!c) return true;
+    const deel = frags[i]!.bron.deel;
+    for (let j = i + 1; j < frags.length; j++) {
+      const o = frags[j]!.bron;
+      if (o.deel === deel || o.id.startsWith("papier:")) continue;
+      const so = st.get(o.id);
+      if (so?.geest || so?.dekking !== undefined) continue;
+      if (binnen(Q[j]!, c.x, c.y)) return true;
+    }
+    return false;
+  };
+  const opGrootte = frags.map((f, i) => ({ f, i, a: opp2(Q[i]!) })).sort((x, y) => y.a - x.a);
+  const gezien = new Set<string>();
+  for (const { f, i, a } of opGrootte) {
+    const sf = st.get(f.bron.id);
+    if (sf?.geest) continue;
+    // het grootste stuk van het deel draagt de code, ook als zij er niet in past (zoals vóór BT12a); een kleiner stuk
+    // alleen als de code erin past (geen code op de smalle rand van een wand die verder bedekt is)
+    const eerste = !gezien.has(f.bron.deel);
+    gezien.add(f.bron.deel);
+    const wilCode = !perDeel.has(f.bron.deel) && !!sf?.code && a > 30 && (eerste || pastIn(Q[i]!, sf.code, TEKST_MIN));
+    const wilLabel = !grootste.has(f.bron.id) && !!(sf?.op || sf?.label);
+    if (!wilCode && !wilLabel) continue;
+    if (bedekt(i)) continue;
+    if (wilCode) perDeel.set(f.bron.deel, { f, a });
+    if (wilLabel) grootste.set(f.bron.id, { f, a });
   }
   const lijmGetekend = new Set<string>();
   const m = KIJK_MAT[b.camera];
@@ -212,7 +239,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     }
     // N40: een lijmstrook op een deel van het zijvlak
     if (!lijmGetekend.has(f.bron.id)) {
-      for (const l of b.lijm.filter((x) => x.punten && `${x.blok}#${x.index}` === f.bron.id)) {
+      // N40a (plan 0.8.1, P7, blinde lezer): ligt er vast papier of linnen op het vlak (de inslag van de kast), dan
+      // staat de lijm ook boven dat papier; anders is het lijmvlak niet te zien
+      for (const l of b.lijm.filter((x) => x.punten && (`${x.blok}#${x.index}` === f.bron.id || `${x.blok}#${x.index}` === f.bron.vastOp))) {
         const z = l.punten!.map((p) => P(matPunt(m, p)));
         uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15));
       }

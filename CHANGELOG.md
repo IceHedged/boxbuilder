@@ -351,6 +351,15 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Meting (app-controles): BC23 497 → 440; de andere controles gelijk. Fixture `rood-081.json` bijgewerkt.
   - Bekeken: o4-std 9 en 16, d7-std 15.
   - **Nog niet goed:** de aanslagmaten "voor 3,3 mm, achter 2,2 mm" staan in de loep zonder rand (6 beelden in de blinde lezer); lijmbeelden zonder arcering (6); de codes van de bakkentoren staan over elkaar (10). De blinde lezer is na deze wijziging niet opnieuw gedraaid.
+- **P7: tekst, lijm en maat op een zichtbare plaats** (BT12a, N40a, SH3f; blinde lezer ronde 2):
+  - BT12a: sinds BT12 (P5) stonden de codes ná alle vlakken; daardoor stond ook de code van een bedekt deel in het beeld (de gesloten bakkentoren: WK, WL en DD door elkaar; een dichte doos: de codes van de platen binnenin op het deksel). Een code of label staat nu alleen op een stuk dat te zien is (`teken/beeld.ts`).
+  - N40a: de lijmstrook onder de dekselbak lag onder de linnen inslag van de kast en was niet te zien. De arcering staat nu ook boven vast papier op het vlak.
+  - SH3f: de aanslagmaat "voor" lag achter de bak die boven zijn plaats hangt; de loep toonde de binnenkant van de bak met een maat. De loep staat nu op een maat die te zien is (`kern/instructie/camera.ts`, `maatBedekt`).
+  - Regeldocument: rijen BT12a, N40a, SH3f. Tests in `tests/h25-tekenen.test.ts`.
+  - Veranderde stapbladen (W4): elk beeld waar een deel achter een ander deel ligt (minder codes); de lijmbeelden van een bak of dekselbak op de kast; de beelden "Zet … op de kast: voor …, achter …".
+  - Bekeken: bakkentoren-std 13, o2-std 10, o3-std 10, o3a-std 10 en 11.
+  - **Nog niet goed:** in o2-std 10b staat de maat 2,2 op de linnen strook bij de rug; de rand van de bak is in de loep niet te zien, want de bak hangt boven zijn plaats. Ligt elke aanslagmaat achter het actiedeel (o5-klein 6a, d2-klein 8a), dan blijft de maat verborgen: de maat naar het beeld "aandrukken" verplaatsen is geprobeerd, maar de zin daar noemt de maat niet (TS3, BC12 3 → 5). Voorstel: een zin met de maat in dat beeld ("Meet na: voor 20 mm."); dat is een keuze van de gebruiker.
+  - Meting (matrix, 132 gevallen): geen verandering in de tellingen.
 
 ## Analyse 0.8.1 – 1 december 2026
 
