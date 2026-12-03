@@ -337,6 +337,11 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Veranderde stapbladen (W4): elk beeld met een vel, een scharnierstrook, de band, het lusje of het lipje als actiedeel.
   - Bekeken: o5-std 9, o4-std 9, o3a-std 7, d4-std 4.
   - **Nog niet goed:** de naam naast het deel staat soms op een rand van een plaat (d4-std 4e, 4f). De blinde lezer is niet opnieuw gedraaid.
+- **P7: blinde lezer, ronde 2** (na BT13; geen wijziging in de app; uitkomst in `docs/0.8.1/p7/blinde-lezer.md`, ronde 1 in `blinde-lezer-run1.md`, niet in git):
+  - Dezelfde 346 beelden, zes nieuwe lezers. Gelijk 220 (was 190), verschil 32 (was 29), onduidelijk 94 (was 127): 36 % met verschil of onduidelijk (ronde 1: 45 %; 0.8.0: 47 %).
+  - Per soort: samenvoegen 35 % (was 32), scharnier 29 % (was 33), sluiting 52 % (was 83), bekleden 35 % (was 47).
+  - "Deel zonder code" als reden: 3 beelden (was 40). Van de 23 beelden die in ronde 1 onduidelijk waren door een deel zonder code, zijn er nu 15 niet meer onduidelijk.
+  - **Nog niet goed:** geen pijl of symbool 33 beelden (onder andere 6 keer "Sluit de doos"); maat niet te begrijpen 17 beelden (onder andere 6 keer de 4 mm van "de lus staat 4 mm hoog"). 12 keer leest de lezer "schuif in" bij "Zet de lade/kap/het deksel voor vak N"; 5 keer leest hij "meet na" of "draai om" bij "Schuif helemaal in". De naam P17 is 2 keer als "P 7" gelezen (d2-std 7b, 7d). Twee lezers van twee ronden verschillen ook zonder wijziging; een deel van het verschil is toeval. Het oordeel is van één beoordelaar.
 
 ## Analyse 0.8.1 – 1 december 2026
 
