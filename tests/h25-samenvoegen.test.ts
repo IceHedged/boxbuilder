@@ -1,4 +1,5 @@
 // Plan 0.8, W5 (H25.5, HM1–HM9, 6.3): samenvoegen. Testgevallen 6.3 voor de bakkentoren (HM4a: per laag).
+import { matrix } from "../scripts/analyse-matrix";
 import { naamOpTekening } from "../src/boxbuilder/kern/instructie/recept";
 import { plaatCode } from "../src/boxbuilder/kern/instructie/scharnier";
 import { describe, expect, it } from "vitest";
@@ -88,5 +89,15 @@ describe("TS3 (W10, STOP 2): delen heten in de zin zoals op de tekening", () => 
   it("id als het met de code begint, anders de code (met volgnummer)", () => {
     const b = [{ id: "L1B2", code: "B" }, { id: "L1A", code: "A" }, { id: "WA2", code: "WK" }, { id: "DA1", code: "DD" }, { id: "B1", code: "B" }];
     expect(b.map((x) => naamOpTekening(b, x.id))).toEqual(["B2", "A", "WK", "DD", "B1"]);
+  });
+});
+
+describe("HM2b (plan 0.8.1, P7, O5): band is geen hindernis voor een bak", () => {
+  it("bakkentoren 220 × 180, 6 bakken, H 360: de export stopt niet; elke laag heeft een beeld", () => {
+    const o = matrix().find((x) => x.id === "bakkentoren-groot")!.maak();
+    const x = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    expect(x.fouten).toEqual([]);
+    const s = x.model.stappen.find((y) => y.id === "samen.bakkenVerlijmen")!;
+    expect(s.beelden.filter((b) => b.soort === "plaatsen").length).toBe(6);
   });
 });

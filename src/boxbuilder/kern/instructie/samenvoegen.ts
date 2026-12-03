@@ -352,7 +352,13 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     // tot slot: horizontale richtingen om de open kant heen (stappen van 5°, de dichtste bij de open kant eerst)
     const basis = Math.atan2(som[2], som[0]);
     const rond = Array.from({ length: 36 }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (5 * Math.PI) / 180).slice(1).map((h): Vec3 => [Math.cos(basis + h), 0, Math.sin(basis + h)]);
-    const baan = vrijeBaan(eind, rest, [...(Math.hypot(...som) > 1e-6 ? [som] : []), ...vanWand, ...rond]);
+    // HM2b (plan 0.8.1, P7, O5): het lipje met de pen en de lus zijn van linnen band: zij buigen opzij en sluiten de
+    // baan van een bak niet af (bakkentoren-groot: de pen hangt voor de open kant van helft A, op de hoogte van laag 3)
+    // Eerst een baan die ook de band vrij laat; alleen als die er niet is, telt de band niet mee.
+    const hinder = rest.filter((z) => z.groep !== "band" && z.groep !== "pen");
+    const kandidaten = [...(Math.hypot(...som) > 1e-6 ? [som] : []), ...vanWand, ...rond];
+    const metBand = vrijeBaan(eind, rest, kandidaten);
+    const baan = "fout" in metBand ? vrijeBaan(eind, hinder, kandidaten) : metBand;
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor laag ${laag.i}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
     const naar = maal(baan.weg, -1);

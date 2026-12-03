@@ -1690,6 +1690,7 @@
   "beeld.omslagLang": "Vouw de lange zijden om en wrijf aan.",
   "beeld.omslagKort": "Vouw de korte zijden om en stop de hoekvouw in.",
   "beeld.velBoven": "Vouw vel {code} losjes voor en laat het in de opening zakken.",
+  "beeld.velBovenPlaats": "Vouw vel {code} losjes voor en houd het boven zijn plaats.",
   "beeld.velBovenPlat": "Laat vel {code} in de opening zakken.",
   "beeld.binnenBodem": "Strijk vel {code} glad op {rol}.",
   "beeld.binnenWand": "Druk {rol} van vel {code} aan tegen de wand.",

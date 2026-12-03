@@ -751,7 +751,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
       const h = omhulling(kartonD);
       const til = h.max[1] - h.min[1] + 12;
-      const b = uit.voeg({ soort: "plaatsen", zin: zin(alleenBodem ? "beeld.velBovenPlat" : "beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
+      // BR6b (plan 0.8.1, P7, O2): een strook binnenlinnen, een kraag en het binnenvel van een kast hebben geen opening:
+      // de zin noemt de plaats van het vel, niet "de opening"
+      const zonderOpening = v.type === "binnenlinnen" || v.type === "kraag" || v.type === "kast-binnen";
+      const b = uit.voeg({ soort: "plaatsen", zin: zin(zonderOpening ? "beeld.velBovenPlaats" : alleenBodem ? "beeld.velBovenPlat" : "beeld.velBoven", { code }), noemt: [code], delen: delenVan(vast, () => "rest") });
       b.papier = [...klaarD(), ...papier(los, { actie: () => true, schuif: [0, til, 0] })];
       const m0 = midden(b.papier.filter((p) => p.actie).flatMap((p) => p.punten));
       const laag = Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])));

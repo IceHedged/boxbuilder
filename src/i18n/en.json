@@ -1690,6 +1690,7 @@
   "beeld.omslagLang": "Fold over the long sides and rub down.",
   "beeld.omslagKort": "Fold over the short sides and tuck in the corner fold.",
   "beeld.velBoven": "Pre-fold sheet {code} loosely and lower it into the opening.",
+  "beeld.velBovenPlaats": "Pre-fold sheet {code} loosely and hold it above its place.",
   "beeld.velBovenPlat": "Lower sheet {code} into the opening.",
   "beeld.binnenBodem": "Smooth sheet {code} onto {rol}.",
   "beeld.binnenWand": "Press {rol} of sheet {code} against the wall.",

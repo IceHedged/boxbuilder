@@ -314,6 +314,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **Niet beter:** A2 626 → 650, A5 1 685 → 1 868, A10 467 → 484, BC2 12 → 21, BC10 18 → 18, A6 5 → 5, A7 4 → 4, N45 1 → 1 (bakkentoren-groot: de export stopt in stap 13), BC8 0 → 1 (chitsu-B-klein 4e).
   - **De rode tests bij de oorzaken** (`ANALYSE081=oorzaken`): 2 groen, 5 rood (O1b, O2, O2b, O4, O5). O4 liep tegen de tijdgrens van 5 s; de andere vier zijn echte uitkomsten.
   - Niet gedaan: de visuele controle van alle bladen en de blinde lezer.
+- **P7: twee rode tests van de analyse hersteld** (O2: BR6b; O5: HM2b):
+  - O2, de fout: een strook binnenlinnen en de bekleding van een kraag kregen de zin "Vouw vel … losjes voor en laat het in de opening zakken". Die vlakken hebben geen opening. `kern/instructie/bekleden/index.ts`: voor de vlaktypen binnenlinnen, kraag en kast-binnen de nieuwe zin `beeld.velBovenPlaats` (nl en en): "Vouw vel P3 losjes voor en houd het boven zijn plaats." Regeldocument: rij BR6b. Tests in `tests/h25-bekleden.test.ts`.
+  - O5, de fout: de export van een bakkentoren 220 × 180, 6 bakken, H 360 stopte in stap 13 ("geen vrije baan"). De pen aan zijn lipje hangt voor de open kant van helft A, op de hoogte van laag 3. `kern/instructie/samenvoegen.ts` (`lagenVerlijmen`): is er geen baan die ook de band vrij laat, dan tellen lipje, pen en lus niet als hindernis (linnen band buigt opzij). Regeldocument: rij HM2b. Test in `tests/h25-samenvoegen.test.ts`.
+  - Veranderde stapbladen (W4): het beeld "vel voorgevouwen" van elke strook binnenlinnen en elke kraag (alleen de zin); bakkentoren-groot stap 13 en verder (bestond niet).
+  - Meting: N45 1 → 0. BC4 0 → 2 (bakkentoren-groot: de bak gaat in zijn baan door de pen; dat is de uitzondering van HM2b, de controle kent haar niet). Geen andere telling veranderd. Alle 2 348 tests groen.
+  - Rode tests bij de oorzaken: 5 groen, 2 rood. O4 was al goed (0 zinnen te lang); de test liep in P7 tegen de tijdgrens van 5 s.
+  - **Nog rood, niet hersteld:** O1b en O2b meten `panelen()` (`bekleding/vouwreeks.ts`) en `RECEPTEN` (`bekleden/index.ts`). De app gebruikt die twee niet meer; de tekening telt panelen met BC18 (grens 35, besluit P2; 0 fouten). De tests zijn dus verouderd, niet de app. Voorstel: `panelen()` en `RECEPTEN` verwijderen en de twee tests laten vervallen. Dat is niet gedaan (scripts van de analyse ongewijzigd).
 
 ## Analyse 0.8.1 – 1 december 2026
 

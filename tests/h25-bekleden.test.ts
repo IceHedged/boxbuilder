@@ -1,6 +1,8 @@
 // Plan 0.8, W7 (H25.6.2, BR1–BR9, 14.1): bekleden. Papier nooit door karton (BR5, BR5a); binnen bekleden: het vel
 // losjes voorgevouwen boven de opening, de panelen die nog niet zijn aangedrukt staan losjes in de bak (BR6); elk vel
 // zijn eigen zinnen (BR8); geen dubbele zin (BR7, BC11).
+import { matrix } from "../scripts/analyse-matrix";
+import { handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { describe, expect, it } from "vitest";
 import { bc11, bc16, bc19, bc3, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import { basisRol } from "../src/boxbuilder/kern/instructie/bekleden";
@@ -830,5 +832,30 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
   it("het kraagvel van D3 heeft geen flappen (het vel is zo lang als het kraagdeel)", () => {
     const k = los("d3").stappen.find((x) => x.id.startsWith("kraag.buiten"))!;
     expect(k.beelden.some((b) => b.zin.sleutel === "beeld.schotFlappen")).toBe(false);
+  });
+});
+
+describe("BR6b (plan 0.8.1, P7, O2): een vel zonder opening krijgt geen zin over een opening", () => {
+  const zinnen = (id: string) => {
+    const o = matrix().find((x) => x.id === id)!.maak();
+    const r = berekenTemplate(o);
+    const { model, stappen } = maakBeeldmodel(o, r, { camera: false });
+    const vlakken = handleidingVlakken(o, r);
+    return model.stappen.flatMap((s) => {
+      const type = vlakken.find((v) => v.id === stappen.find((x) => x.nummer === s.nummer)?.vlak)?.type;
+      return s.beelden.map((b) => ({ type, sleutel: b.zin.sleutel }));
+    });
+  };
+  it("kraag: 'houd het boven zijn plaats'; de bak houdt 'in de opening zakken'", () => {
+    const z = zinnen("kraagdoos-std");
+    const kraag = z.filter((x) => x.type === "kraag").map((x) => x.sleutel);
+    expect(kraag).toContain("beeld.velBovenPlaats");
+    expect(kraag.filter((s) => s === "beeld.velBoven" || s === "beeld.velBovenPlat")).toEqual([]);
+    expect(z.some((x) => x.type !== "kraag" && (x.sleutel === "beeld.velBoven" || x.sleutel === "beeld.velBovenPlat"))).toBe(true);
+  });
+  it("binnenlinnen: 'houd het boven zijn plaats'", () => {
+    const linnen = zinnen("chitsu-A-std").filter((x) => x.type === "binnenlinnen").map((x) => x.sleutel);
+    expect(linnen).toContain("beeld.velBovenPlaats");
+    expect(linnen.filter((s) => s === "beeld.velBoven" || s === "beeld.velBovenPlat")).toEqual([]);
   });
 });
