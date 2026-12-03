@@ -1,5 +1,16 @@
 # Wijzigingen
 
+## Stappenblad StabApp: extra rij in drie kolommen en dunne koplijn
+
+Volgens [het plan](docs/Bound%20–%20plan%20stappenblad,%20extra%20rij%20in%20drie%20kolommen%20en%20dunne%20koplijn.md). Geen nieuwe bibliotheken (W7).
+
+- **S3-K1: compacte kop, alleen bij 3 kolommen** (`src/stab/teken/stappenblad.ts`): titel 16 pt, ondertitel 8 pt grijs op dezelfde regel, lijntekening 40 mm, koplijn op 14 mm, legenda op één regel van 5 mm zonder kader (5,8 pt, noot 5,5 pt), eerste rij vakjes op 23 mm, ruimte tussen de rijen 3 mm (nieuw veld `vgap` in `Layout`). Lotus 210: 6 rijen (18 vakjes) op pagina 1 in plaats van 5; het stappenblad blijft 9 pagina's.
+- **S3-K2 (R2):** past de ondertitel niet naast de titel en de lijntekening, dan staat hij op een tweede regel en schuift alles 3,5 mm omlaag.
+- **S3-K3: koplijn dun (0,5 pt) en ononderbroken**, in 2 en 3 kolommen (was 1,3 pt gestreept). De streepjes in de legenda en de knoopdoorsnede blijven.
+- 2 kolommen en `simple` zijn op de koplijn na ongewijzigd.
+- **Bewust anders dan de Python-referentie:** de kop en de indeling van 3 kolommen. `tests/stab/s3-stappenblad.test.ts` vergelijkt 3 kolommen nu alle pagina's samen (teksten, x en lettergrootte; `vergelijkVakjes` in `tests/stab/helpers/pdfvergelijk.ts`) en eist `pages ≤ referentie`. Nieuw: `tests/stab/s10-stappenblad-kop.test.ts`.
+- Open vragen V1–V3 uit het plan zijn niet beslist; uitgevoerd zijn de voorstellen (geen kleinere ruimte tussen rijen, geen kader om de legenda, ondertitel ongewijzigd).
+
 ## 0.8.1 (in uitvoering) – plan 0.8.1
 
 Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rapport.md). Besluit gebruiker (2 december 2026): de voorstellen V1 tot V12 zijn akkoord; voor de middenklep van D7 geldt het besluit van 1 december, niet V1. Regeldocument: N48 en de tabel in 25.10.

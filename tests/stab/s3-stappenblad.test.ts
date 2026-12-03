@@ -6,7 +6,7 @@ import { expand, leesPatroon, type Patroon } from "../../src/stab/kern/patroon";
 import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
 import { maakStappenblad } from "../../src/stab/teken/stappenblad";
-import { leesRef, vergelijkPagina } from "./helpers/pdfvergelijk";
+import { leesRef, vergelijkPagina, vergelijkVakjes } from "./helpers/pdfvergelijk";
 import { grens } from "../helpers/snelheid";
 
 const REF = "tests/stab/referentie";
@@ -31,10 +31,19 @@ describe("S3: stappenblad tegen de referentie", () => {
         const r = maakStappenblad(inst, steps, calc(inst, steps), cols, simple);
         const duur = performance.now() - begin;
         const build = JSON.parse(readFileSync(`${REF}/${naam}/${maat}/pdf/${nm}_build.json`, "utf8"));
-        expect(r.verslag).toEqual(build);
         const ref = leesRef(pad);
-        expect(r.paginas.length).toBe(ref.paginas.length);
-        r.paginas.forEach((svg, i) => expect(vergelijkPagina(svg, ref.paginas[i]!), `pagina ${i + 1}`).toEqual([]));
+        if (cols === 3 && !simple) {
+          // S3-K1: 3 kolommen heeft een compacte kop en een extra rij: de pagina-indeling wijkt bewust af van de referentie
+          const { pages, ...rest } = r.verslag;
+          const { pages: refPages, ...refRest } = build;
+          expect(rest).toEqual(refRest);
+          expect(pages).toBeLessThanOrEqual(refPages);
+          expect(vergelijkVakjes(r.paginas, ref.paginas)).toEqual([]);
+        } else {
+          expect(r.verslag).toEqual(build);
+          expect(r.paginas.length).toBe(ref.paginas.length);
+          r.paginas.forEach((svg, i) => expect(vergelijkPagina(svg, ref.paginas[i]!), `pagina ${i + 1}`).toEqual([]));
+        }
         expect(duur).toBeLessThan(grens(1000));
       }, 20_000);
     }

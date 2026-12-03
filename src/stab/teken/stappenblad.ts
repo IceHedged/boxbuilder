@@ -6,6 +6,7 @@
 // Ware verhoudingen; drukke patronen zoomen in (MIN_GAP). Twists waaieren uit op de rugkant; een haak kruist over de
 // bundel en gaat er helemaal onder door terug. Over/onder uit de weefregels. Een stap die op beide kanten weeft wordt
 // gesplitst (a/b). Achterkant boven: label "back cover up" en een fijne arcering. Loep bij twists.
+// 3 kolommen: compacte kop (S3-K1), zodat pagina 1 een extra rij vakjes heeft. Koplijn dun en ononderbroken (S3-K3).
 // Laatste kaart: alleen het genaaide patroon (geen knoop, gaten of nummers). Verborgen knoop: zie scènes.
 //
 // K4 (snelheid en grootte): dezelfde meetkunde en scènes als de Python-versie, maar zuiniger getekend: een vervagende
@@ -53,13 +54,14 @@ interface Layout {
   min_gap: number;
   lens_r: number;
   zoom: number;
+  /** S3-K1: ruimte tussen de rijen vakjes (mm). */
+  vgap: number;
 }
 const LAYOUTS: Record<number, Layout> = {
-  2: { gap: 5, unit: 0.7, nl: 6.8, labf: 6.2, cf1: 7.6, cf2: 7.2, br: 1.85, tw: 1.8, asz: 1.7, cap: 10.5, min_gap: 4.5, lens_r: 11, zoom: 2.4 },
-  3: { gap: 4, unit: 0.47, nl: 5.0, labf: 5.0, cf1: 6.6, cf2: 6.3, br: 1.55, tw: 1.4, asz: 1.35, cap: 8.5, min_gap: 3.4, lens_r: 8.2, zoom: 2.6 },
+  2: { gap: 5, unit: 0.7, nl: 6.8, labf: 6.2, cf1: 7.6, cf2: 7.2, br: 1.85, tw: 1.8, asz: 1.7, cap: 10.5, min_gap: 4.5, lens_r: 11, zoom: 2.4, vgap: 4 },
+  3: { gap: 4, unit: 0.47, nl: 5.0, labf: 5.0, cf1: 6.6, cf2: 6.3, br: 1.55, tw: 1.4, asz: 1.35, cap: 8.5, min_gap: 3.4, lens_r: 8.2, zoom: 2.6, vgap: 3 },
 };
 const MARGIN = 5 * mm;
-const VGAP = 4 * mm;
 const PAGE_W = 210 * mm;
 const PAGE_H = 297 * mm;
 const ANG = (55 * Math.PI) / 180;
@@ -1811,16 +1813,31 @@ function templateCard(c: Doek, g: Geom, inst: Instance, x: number, y: number, PH
   );
 }
 
-function legend(c: Doek, x: number, y: number, w: number, h: number, hidden = false) {
-  cardBox(c, x, y, w, h);
+/** S3-K1: de maten van de legenda. 2 kolommen: kader van 10 mm (zoals de Python-versie); 3 kolommen: één regel van 5 mm, geen kader. */
+interface LegendaMaat {
+  kader: boolean;
+  tekst: number;
+  noot: number;
+  lijn: number;
+  tussen: number;
+  naald: number;
+  pijl: number;
+}
+const LEGENDA_2: LegendaMaat = { kader: true, tekst: 7.0, noot: 6.6, lijn: 9, tussen: 6, naald: 8, pijl: 1.7 };
+const LEGENDA_3: LegendaMaat = { kader: false, tekst: 5.8, noot: 5.5, lijn: 6, tussen: 4, naald: 6, pijl: 1.4 };
+
+function legend(c: Doek, x: number, y: number, w: number, h: number, hidden = false, maat: LegendaMaat = LEGENDA_2) {
+  if (maat.kader) cardBox(c, x, y, w, h);
   const cy = y + h / 2;
+  const L = maat.lijn * mm;
+  const af = (maat.lijn + 2) * mm; // lijntje + 2 mm tot de tekst
   const lijntje = (X: number, b: number, col: RGB, dash?: number[], cap = 1) =>
     c.lijn(
       [
         [X, cy],
-        [X + 9 * mm, cy],
+        [X + L, cy],
       ],
-      b,
+      maat.kader ? b : b * 0.8,
       col,
       dash,
       cap,
@@ -1830,12 +1847,12 @@ function legend(c: Doek, x: number, y: number, w: number, h: number, hidden = fa
     [
       (X) => {
         lijntje(X, 1.8, CUR);
-        arrowhead(c, [X + 4.5 * mm, cy], [1, 0], 1.7 * mm);
+        arrowhead(c, [X + L / 2, cy], [1, 0], maat.pijl * mm);
       },
       "this step, arrow = direction",
     ],
     [(X) => lijntje(X, 0.9, CUR, [1.6, 1.1], 0), "hidden"],
-    [(X) => needle(c, [X + 1.5 * mm, cy], [1, 0], 8 * mm), "needle"],
+    [(X) => needle(c, [X + 1.5 * mm, cy], [1, 0], maat.naald * mm), "needle"],
   ];
   if (hidden)
     items.push([
@@ -1844,24 +1861,40 @@ function legend(c: Doek, x: number, y: number, w: number, h: number, hidden = fa
           c,
           [
             [X, cy],
-            [X + 9 * mm, cy],
+            [X + L, cy],
           ],
           1.4,
         ),
       "inside the block",
     ]);
-  let xx = x + 5 * mm;
+  let xx = x + (maat.kader ? 5 * mm : 0);
   for (const [teken, text] of items) {
     teken(xx);
-    c.tekst(xx + 11 * mm, cy - 0.9 * mm, text, R, 7.0, INK);
-    xx += 11 * mm + breedtePt(text, R, 7.0) + (hidden ? 4 : 6) * mm;
+    c.tekst(xx + af, cy - maat.tekst * 0.129 * mm, text, R, maat.tekst, INK);
+    xx += af + breedtePt(text, R, maat.tekst) + (maat.kader ? (hidden ? 4 : 6) : maat.tussen) * mm;
   }
+  const rechts = x + w - (maat.kader ? 5 * mm : 0);
   const note = "front cover up unless marked · thickness not to scale";
-  if (xx + breedtePt(note, I, 6.6) > x + w - 5 * mm) {
+  if (xx + breedtePt(note, I, maat.noot) > rechts) {
     // met de verborgen knoop één item meer: de noot op twee regels
-    c.tekst(x + w - 5 * mm, cy + 0.5 * mm, "front cover up unless marked", I, 6.6, GREY, "r");
-    c.tekst(x + w - 5 * mm, cy - 2.3 * mm, "thickness not to scale", I, 6.6, GREY, "r");
-  } else c.tekst(x + w - 5 * mm, cy - 0.9 * mm, note, I, 6.6, GREY, "r");
+    const d = maat.noot / 6.6;
+    c.tekst(rechts, cy + 0.5 * mm * d, "front cover up unless marked", I, maat.noot, GREY, "r");
+    c.tekst(rechts, cy - 2.3 * mm * d, "thickness not to scale", I, maat.noot, GREY, "r");
+  } else c.tekst(rechts, cy - maat.noot * 0.129 * mm, note, I, maat.noot, GREY, "r");
+}
+
+/** S3-K3: de koplijn is dun (0,5 pt) en ononderbroken, in 2 en 3 kolommen (was 1,3 pt gestreept). */
+function koplijn(c: Doek, x1: number, x2: number, y: number) {
+  c.lijn(
+    [
+      [x1, y],
+      [x2, y],
+    ],
+    0.5,
+    INK,
+    undefined,
+    0,
+  );
 }
 
 function mini(c: Doek, inst: Instance, x: number, y: number, w: number) {
@@ -1921,36 +1954,47 @@ function maakStappenbladIn(inst: Instance, steps: Step[], thread: Draad, ncols: 
   const m = MARGIN;
   const gap = g.lay.gap * mm;
   const cols = Array.from({ length: ncols }, (_, j) => m + j * (g.PW + gap));
-  c.tekst(m, PAGE_H - m - 8 * mm, title, B, 24, INK);
-  let up = 0.0;
-  if (!simple) {
-    const sub = `${H.size} holes  ·  ${frames.length} steps  ·  thread ${pyFixed(t.x_spine, 1)} × spine (${Math.trunc(inst.spine)} mm spine)`;
-    c.tekst(m, PAGE_H - m - 14.5 * mm, sub, R, 9.5, EDGE);
-  } else up = 5.0 * mm; // de ruimte van de ondertitel; de tekening (onderkant op 14 mm) blijft vrij van de lijn
-  mini(c, inst, PAGE_W - m - 50 * mm, PAGE_H - m - 14 * mm + (simple ? 2.0 * mm : 0), 50 * mm);
-  c.lijn(
-    [
-      [m, PAGE_H - m - 19 * mm + up],
-      [PAGE_W - m, PAGE_H - m - 19 * mm + up],
-    ],
-    1.3,
-    CUR,
-    [4, 2.5],
-    0,
-  );
-  let ty = PAGE_H - m - 23 * mm + up;
   const hidden = steps.length > 0 && steps[steps.length - 1]!.half === "end";
-  legend(c, m, ty - 10 * mm, PAGE_W - 2 * m, 10 * mm, hidden);
-  ty -= 10 * mm + VGAP;
+  const vgap = g.lay.vgap * mm;
+  const sub = `${H.size} holes  ·  ${frames.length} steps  ·  thread ${pyFixed(t.x_spine, 1)} × spine (${Math.trunc(inst.spine)} mm spine)`;
+  let ty: number;
+  if (ncols === 3) {
+    // S3-K1: compacte kop alleen bij 3 kolommen (maten vanaf de bovenkant: titel 11, koplijn 14, legenda 15,5–20,5, vakjes 23)
+    c.tekst(m, PAGE_H - 11 * mm, title, B, 16, INK);
+    let extra = 0;
+    if (!simple) {
+      const naast = m + breedtePt(title, B, 16) + 4 * mm;
+      // S3-K2 (R2): past de ondertitel niet naast de titel en de lijntekening, dan op een tweede regel (8 pt, basislijn 15)
+      if (breedtePt(sub, R, 8) > PAGE_W - m - 40 * mm - 4 * mm - naast) {
+        c.tekst(m, PAGE_H - 15 * mm, sub, R, 8, GREY);
+        extra = 3.5 * mm;
+      } else c.tekst(naast, PAGE_H - 11 * mm, sub, R, 8, GREY);
+    }
+    mini(c, inst, PAGE_W - m - 40 * mm, PAGE_H - 13 * mm, 40 * mm);
+    koplijn(c, m, PAGE_W - m, PAGE_H - 14 * mm - extra);
+    legend(c, m, PAGE_H - 20.5 * mm - extra, PAGE_W - 2 * m, 5 * mm, hidden, LEGENDA_3);
+    ty = PAGE_H - 23 * mm - extra;
+  } else {
+    c.tekst(m, PAGE_H - m - 8 * mm, title, B, 24, INK);
+    let up = 0.0;
+    if (!simple) c.tekst(m, PAGE_H - m - 14.5 * mm, sub, R, 9.5, EDGE);
+    else up = 5.0 * mm; // de ruimte van de ondertitel; de tekening (onderkant op 14 mm) blijft vrij van de lijn
+    mini(c, inst, PAGE_W - m - 50 * mm, PAGE_H - m - 14 * mm + (simple ? 2.0 * mm : 0), 50 * mm);
+    koplijn(c, m, PAGE_W - m, PAGE_H - m - 19 * mm + up);
+    ty = PAGE_H - m - 23 * mm + up;
+    legend(c, m, ty - 10 * mm, PAGE_W - 2 * m, 10 * mm, hidden);
+    ty -= 10 * mm + vgap;
+  }
   const cells: ("T" | "done" | [string, Scene, Loop[]])[] = ["T", ...frames, "done"];
   const gf = new Geom(inst, ncols, new Geom(inst, ncols).k_fit);
   let k = 0;
   while (k < cells.length) {
-    const rows = Math.floor((ty - m + VGAP) / (PH + VGAP));
+    // S3-K1 (R5): de extra rij komt alleen als hij past; een vakje wordt niet kleiner
+    const rows = Math.floor((ty - m + vgap) / (PH + vgap));
     for (let n = 0; n < rows * ncols; n++) {
       if (k >= cells.length) break;
       const [r, col] = [Math.floor(n / ncols), n % ncols];
-      const [x, y] = [cols[col]!, ty - PH * (r + 1) - VGAP * r];
+      const [x, y] = [cols[col]!, ty - PH * (r + 1) - vgap * r];
       const cell = cells[k]!;
       if (cell === "T") templateCard(c, g, inst, x, y, PH, CAP);
       else if (cell === "done") {

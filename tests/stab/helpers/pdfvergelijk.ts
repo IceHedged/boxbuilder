@@ -87,7 +87,8 @@ export function svgTeksten(svg: string): SvgTekst[] {
 const DAAL = 0.0707;
 
 /** Vergelijkt de teksten van een pagina: dezelfde teksten, en elk binnen `tol` mm van de plaats in de referentie. */
-export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3): string[] {
+export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3, zonderY = false): string[] {
+  const dy = (s: Span, t: SvgTekst) => (zonderY ? 0 : s[4] - DAAL * s[5] - t.y);
   const mijn = svgTeksten(svg);
   const fouten: string[] = [];
   // PyMuPDF zet een spatie vóór een span die na een ander lettertype op dezelfde regel volgt ("Step 2:" + " exit 7");
@@ -108,7 +109,7 @@ export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3): string[
       if (s[0] !== t.tekst) return;
       // een rest van een samengevoegde span (x0 onbekend): alleen de basislijn en "binnen de span"
       const dx = Number.isNaN(s[1]) ? (t.x <= s[3] + tol ? 0 : Infinity) : losx.has(s) && t.x >= s[1] - tol && t.x <= s[1] + 1.5 ? 0 : s[1] - t.x;
-      const d = t.gedraaid ? 0 : Math.hypot(dx, s[4] - DAAL * s[5] - t.y);
+      const d = t.gedraaid ? 0 : Math.hypot(dx, dy(s, t));
       if (d < afstand) {
         afstand = d;
         beste = i;
@@ -117,10 +118,10 @@ export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3): string[
     if (beste < 0 || (!t.gedraaid && afstand > tol)) {
       // PyMuPDF voegt teksten op één basislijn soms samen ("15 16"): zoek het woord in zo'n span
       const i = over.findIndex(
-        (s) => s[0].split(" ").includes(t.tekst) && Math.abs(s[4] - DAAL * s[5] - t.y) <= tol && (Number.isNaN(s[1]) || s[1] - tol <= t.x) && t.x <= s[3] + tol,
+        (s) => s[0].split(" ").includes(t.tekst) && Math.abs(dy(s, t)) <= tol && (Number.isNaN(s[1]) || s[1] - tol <= t.x) && t.x <= s[3] + tol,
       );
       // tekst die de uitsnede van een kaartje gedeeltelijk afknipt: PyMuPDF geeft alleen het zichtbare deel ("18" → "8")
-      const j = i >= 0 ? -1 : over.findIndex((s) => s[0].length < t.tekst.length && t.tekst.includes(s[0]) && Math.abs(s[4] - DAAL * s[5] - t.y) <= tol && s[1] >= t.x - tol && s[1] <= t.x + 6);
+      const j = i >= 0 ? -1 : over.findIndex((s) => s[0].length < t.tekst.length && t.tekst.includes(s[0]) && Math.abs(dy(s, t)) <= tol && s[1] >= t.x - tol && s[1] <= t.x + 6);
       if (j >= 0) {
         over.splice(j, 1);
         continue;
@@ -148,4 +149,19 @@ export function vergelijkPagina(svg: string, ref: RefPagina, tol = 0.3): string[
   }
   for (const s of over) fouten.push(`ontbreekt: "${s[0]}"`);
   return fouten;
+}
+
+/** Plan stappenblad (3 kolommen, S3-K1): de kop is compacter, dus de vakjes schuiven omhoog en de pagina-indeling
+ * verandert. Vergelijk daarom alle pagina's samen: dezelfde teksten, dezelfde x en dezelfde lettergrootte; de y
+ * telt niet mee (de plaats in de hoogte controleert tests/stab/s10-stappenblad-kop.test.ts). De teksten van de kop
+ * (boven 22 mm op pagina 1, in de referentie boven 40 mm) horen er niet bij: de kop wijkt bewust af. */
+export function vergelijkVakjes(svgs: string[], ref: RefPagina[]): string[] {
+  const kopMijn = 23;
+  const kopRef = 40.5;
+  const alleSvg = svgs.map((s, i) => svgTeksten(s).filter((t) => !(i === 0 && t.y < kopMijn + 0.01)));
+  const spans: Span[] = ref.flatMap((p, i) => p.spans.filter((s) => !(i === 0 && s[2] < kopRef)));
+  // een vakje met tekst op de rand van de kop: de eerste rij begint in de referentie op 42, bij ons op 23
+  const tekst = alleSvg.flat();
+  const svg = `<svg>${tekst.map((t) => `<text x="${t.x}" y="${t.y}" font-size="${t.mm}"${t.vet ? ' font-weight="bold"' : ""}${t.cursief ? ' font-style="italic"' : ""}${t.rand ? ' data-rand="1"' : ""}>${t.tekst.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</text>`).join("")}</svg>`;
+  return vergelijkPagina(svg, { breedte_mm: 210, hoogte_mm: 297, spans, tekeningen: null }, 0.3, true);
 }
