@@ -321,6 +321,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Meting: N45 1 → 0. BC4 0 → 2 (bakkentoren-groot: de bak gaat in zijn baan door de pen; dat is de uitzondering van HM2b, de controle kent haar niet). Geen andere telling veranderd. Alle 2 348 tests groen.
   - Rode tests bij de oorzaken: 5 groen, 2 rood. O4 was al goed (0 zinnen te lang); de test liep in P7 tegen de tijdgrens van 5 s.
   - **Nog rood, niet hersteld:** O1b en O2b meten `panelen()` (`bekleding/vouwreeks.ts`) en `RECEPTEN` (`bekleden/index.ts`). De app gebruikt die twee niet meer; de tekening telt panelen met BC18 (grens 35, besluit P2; 0 fouten). De tests zijn dus verouderd, niet de app. Voorstel: `panelen()` en `RECEPTEN` verwijderen en de twee tests laten vervallen. Dat is niet gedaan (scripts van de analyse ongewijzigd).
+- **P7: blinde lezer opnieuw** (geen wijziging in de app; uitkomst in `docs/0.8.1/p7/blinde-lezer.md`, niet in git):
+  - Zes lezers zonder context, 346 beelden zonder zin (dezelfde steekproef als de analyse, op de beelden van na plan 0.8.1).
+  - Gelijk 190, verschil 29, onduidelijk 127: 45 % met een verschil of onduidelijk (0.8.0: 47 % van 331).
+  - Per soort, met verschil of onduidelijk: samenvoegen 32 % (was 40 %), scharnier 33 % (was 23 %), sluiting 83 % (was 100 %), bekleden 47 % (was 43 %).
+  - Sluiting: 8 van 48 gelijk (was 0). In elk beeld "binnen vastlijmen" leest de lezer nu "aan de binnenkant" (O15). De proef "Sluit de doos" heeft geen pijl en is in elk geval onduidelijk.
+  - Wat de lezers het vaakst onduidelijk noemen: een deel zonder code (40), geen pijl of symbool (33), welk deel het is (25), een maat (20).
+  - **Niet gehaald:** het doel van plan 0.8 was 0 verschillen. Een zin met "Onduidelijk" telt als onduidelijk, ook als alleen een code ontbreekt. Het oordeel gelijk of verschil is van één beoordelaar en niet nagekeken.
 
 ## Analyse 0.8.1 – 1 december 2026
 
