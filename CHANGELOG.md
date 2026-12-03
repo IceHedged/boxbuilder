@@ -360,6 +360,12 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Bekeken: bakkentoren-std 13, o2-std 10, o3-std 10, o3a-std 10 en 11.
   - **Nog niet goed:** in o2-std 10b staat de maat 2,2 op de linnen strook bij de rug; de rand van de bak is in de loep niet te zien, want de bak hangt boven zijn plaats. Ligt elke aanslagmaat achter het actiedeel (o5-klein 6a, d2-klein 8a), dan blijft de maat verborgen: de maat naar het beeld "aandrukken" verplaatsen is geprobeerd, maar de zin daar noemt de maat niet (TS3, BC12 3 → 5). Voorstel: een zin met de maat in dat beeld ("Meet na: voor 20 mm."); dat is een keuze van de gebruiker.
   - Meting (matrix, 132 gevallen): geen verandering in de tellingen.
+- **P7: blinde lezer, ronde 3** (na HM6b, SU2c, SU2d, BT12a, N40a, SH3f; geen wijziging in de app; uitkomst in `docs/0.8.1/p7/blinde-lezer.md`, ronde 2 in `blinde-lezer-run2.md`, niet in git):
+  - Dezelfde 346 beelden, zes nieuwe lezers, letterlijk de opdracht van ronde 2. Gelijk 261, verschil 17, onduidelijk 68: **25 %** met verschil of onduidelijk (ronde 2: 36 %; ronde 1: 45 %; 0.8.0: 47 %).
+  - Per soort: samenvoegen 12 % (was 35), scharnier 12 % (29), sluiting 52 % (52), bekleden 30 % (35).
+  - Redenen "onduidelijk": wat de maat meet 19, geen pijl of symbool 18, deel zonder code of code bedekt 12, sluiten en band 10, lijmsymbool zonder lijmvlak 5, overig 4.
+  - **Voorbehoud:** één lezer (pakket 4: chitsu B en C, bakkentoren) schreef 33 van de 68 keer "Onduidelijk". Een eerste poging met een anders geschreven opdracht gaf 12 %; die telt niet mee. Het verschil tussen lezers is dus groot; het oordeel "gelijk of verschil" is van één beoordelaar.
+  - **Nog niet goed:** de sluiting (snede, band, lipje, lus over de pen); "Leg vel … en wrijf het glad" zonder pijl; de maat in de loep zonder de twee randen waartussen zij geldt.
 
 ## Analyse 0.8.1 – 1 december 2026
 
