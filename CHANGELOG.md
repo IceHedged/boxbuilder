@@ -235,6 +235,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - De stapbladen van een stap met meer dan één pagina zijn veranderd (W4).
   - Meting: BC33 86 (nieuw); geen andere telling veranderd.
   - **Nog niet goed:** BC33 = 86. De rest komt niet door het raster, maar door de ene schaal per stap (SH1a): een klein beeld (de doos dicht, de eerste plaat op de tafel) staat in dezelfde stap als een groot beeld (de kast open, het vel plat ernaast). Voorbeelden: `beeld.klapDicht` (13), `beeld.sluitProef` (13), `beeld.vouwBinnen` (7), `beeld.bodemOpTafel` (12), `beeld.klaarDicht` (6). De vulling is 21 tot 40 %. Dit vraagt een besluit over SH1a.
+- **P5: de loep staat op een actiedeel** (SH3d, O10; nieuwe controle BC25 9 → 2):
+  - De fout: bij twee actiedelen uit elkaar (de twee uiteinden van de band, bakkentoren 7c) stond de loep op het midden ertussen. De loep toonde alleen de wand.
+  - `kern/instructie/camera.ts` (`zetLoep`): ligt het midden op geen van de actiedelen, dan staat de loep op het eerste actiedeel.
+  - Nieuwe controle BC25 (`bc25` in `kern/instructie/controle.ts`): in de cirkel van de loep staat een maat of een actiedeel, en de loep is kleiner dan de tekening. Regeldocument: rij SH3d en BC25. Tests in `tests/h25-beeldcontrole-081.test.ts`.
+  - De stapbladen van de bakkentoren (stap 7, beeld c) zijn veranderd (W4).
+  - Meting: BC25 9 → 2; geen andere telling veranderd. Van de 862 loepen in de matrix zijn 8 bekeken.
+  - **Nog niet goed:** BC25 rest 2 (bakkentoren n12, beeld 2a en 3a): de tekening is 15 mm op papier, kleiner dan de loep. De oorzaak is de ene schaal per stap (zie BC33).
+  - **Nog niet goed (BC25 meet dit niet):** een loep zonder maat toont vaak alleen een vlak in één kleur (veelhoek 3e en 3i, kraagdoos 4k, veelhoek-opgezet 6b). Een maat van 3,3 mm op schaal 1:6 is in een loep van 4:1 nog 2,2 mm (o2 10b). "Rand tot rand" uit O10 is niet gebouwd: dat vraagt een besluit over SH3 (vergroting ten hoogste 4:1) en BB7 (lange zijde < 30 mm).
 
 ## Analyse 0.8.1 – 1 december 2026
 

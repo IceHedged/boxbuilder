@@ -2,8 +2,8 @@
 // beeld door. Kleine beelden van losse dozen; snel (W1 van CLAUDE.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc27, bc29, bc2b, bc3, bc32, bc33, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
-import { kiesRaster, maatOpPapier, pasCameraToe, stapRaster, tekenGebied } from "../src/boxbuilder/kern/instructie/camera";
+import { BC_EXTRA, bc19, bc30, bc31, bc17, bc18, bc2, bc20, bc21, bc22, bc23, bc25, bc27, bc29, bc2b, bc3, bc32, bc33, bc3x, oppervlakInBlok, type VastGegevens } from "../src/boxbuilder/kern/instructie/controle";
+import { kiesRaster, maatOpPapier, pasCameraToe, stapRaster, tekenGebied, zetLoep } from "../src/boxbuilder/kern/instructie/camera";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type BeeldPapier } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import type { Staat } from "../src/boxbuilder/kern/instructie/werkstuk";
@@ -325,5 +325,30 @@ describe("BC33 en LY3b (V8, O11): één raster per stap; de tekening vult haar k
     expect(new Set(alle.map((x) => JSON.stringify(x.raster))).size).toBe(1);
     expect(alle[0]!.raster!.kolommen * alle[0]!.raster!.rijen).toBe(4);
     expect(new Set(alle.filter((x) => !x.eigenSchaal).map((x) => x.schaal)).size).toBe(1);
+  });
+});
+
+describe("BC25 en SH3d (O10): de loep toont een actiedeel of een maat", () => {
+  // twee kleine actiedelen boven elkaar (de uiteinden van de band), 60 mm uit elkaar, en een wand
+  const onder = doos("E1", [0, 0, 0], [2, 2, 2]);
+  const boven = doos("E2", [0, 60, 0], [2, 62, 2]);
+  const wand = doos("W", [-40, 0, -4], [40, 62, -2]);
+  const delen = [deel(wand), deel(onder, "actie"), deel(boven, "actie")];
+  it("BC25: een loep op een lege plaats is een fout; op een actiedeel of met een maat erin is hij goed", () => {
+    const leeg = beeld({ delen, schaal: 0.3, loep: { midden: [1, 31, 1], straal: 12.5, vergroting: 4 } });
+    expect(bc25(model(leeg))).toEqual([expect.stringContaining("geen actiedeel en geen maat")]);
+    expect(bc25(model({ ...leeg, loep: { midden: [1, 1, 1], straal: 12.5, vergroting: 4 } }))).toEqual([]);
+    expect(bc25(model({ ...leeg, maten: [{ van: [0, 30, 1], naar: [3, 30, 1], waarde: 3, naam: "j" }] }))).toEqual([]);
+  });
+  it("BC25: een loep die de hele tekening toont, is een fout", () => {
+    const b = beeld({ delen: [deel(onder, "actie")], schaal: 0.3, loep: { midden: [1, 1, 1], straal: 50, vergroting: 2 } });
+    expect(bc25(model(b))).toEqual([expect.stringContaining("groter dan de tekening")]);
+  });
+  it("SH3d: twee actiedelen uit elkaar: de loep staat op het eerste actiedeel, niet ertussen", () => {
+    const b = beeld({ delen, schaal: 0.3 });
+    zetLoep(b);
+    expect(b.loep).toBeDefined();
+    expect(b.loep!.midden[1]).toBeLessThan(5);
+    expect(bc25(model(b))).toEqual([]);
   });
 });

@@ -4,11 +4,11 @@ import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { handleidingBlokken, type HStap } from "../handleiding";
 import { onderdelenVan, type Onderdeel, type Samenvoeging } from "../onderdelen";
-import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
+import { hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
-import { projecteer, vlakkenVan } from "../zicht";
-import { maatOpPapier, tekenGebied } from "./camera";
+import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
+import { afstandTotVeelhoek, maatOpPapier, tekenGebied } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
@@ -623,8 +623,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -1104,6 +1104,28 @@ export function bc33(m: Beeldmodel, grens = 0.4): string[] {
   return uit;
 }
 
+/**
+ * BC25 (SH3, plan 0.8.1 P5, O10): de loep toont het detail van de handeling. In de cirkel van de loep staat een maat
+ * (beide einden) of een actiedeel (ten minste 2 mm op papier in de loep). En de loep is kleiner dan de tekening: een
+ * loep die het hele beeld toont, is geen detail.
+ */
+export function bc25(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const l = b.loep;
+    if (!l || b.schaal === undefined) continue;
+    const maat = b.maten.some((x) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05));
+    const c = projecteer(matPunt(KIJK_MAT[b.camera], l.midden));
+    // 2 mm op papier in de loep = 2 / (vergroting × schaal) in de wereld
+    const marge = 2 / (l.vergroting * b.schaal);
+    const actie = veelhoekenVan(b).some((v) => v.actie && afstandTotVeelhoek(c, inCamera(v, b.camera).punten.map(projecteer)) <= l.straal - marge);
+    if (!maat && !actie) uit.push(`${fmt(b)}: de loep toont geen actiedeel en geen maat`);
+    const mp = maatOpPapier(b);
+    if (Math.max(mp.w, mp.h) <= 2 * l.straal) uit.push(`${fmt(b)}: de loep (${Math.round(2 * l.straal)} mm) is groter dan de tekening (${Math.round(Math.max(mp.w, mp.h))} mm)`);
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1121,6 +1143,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC31: bc31(m),
     BC32: bc32(m, ctx),
     BC33: bc33(m),
+    BC25: bc25(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

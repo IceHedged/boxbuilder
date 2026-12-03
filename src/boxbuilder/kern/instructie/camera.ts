@@ -325,6 +325,21 @@ function kettingVan(maten: BeeldMaat[], hoofd: BeeldMaat): BeeldMaat[] {
   return uit;
 }
 
+/** De afstand op papier (mm in de wereld) van punt c tot een veelhoek (0 als c erin ligt). */
+export function afstandTotVeelhoek(c: { x: number; y: number }, p: { x: number; y: number }[]): number {
+  let binnen = false;
+  let d = Infinity;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[i]!;
+    const e = p[j]!;
+    if (a.y > c.y !== e.y > c.y && c.x < ((e.x - a.x) * (c.y - a.y)) / (e.y - a.y) + a.x) binnen = !binnen;
+    const l2 = (e.x - a.x) ** 2 + (e.y - a.y) ** 2;
+    const t = l2 ? Math.max(0, Math.min(1, ((c.x - a.x) * (e.x - a.x) + (c.y - a.y) * (e.y - a.y)) / l2)) : 0;
+    d = Math.min(d, Math.hypot(c.x - a.x - t * (e.x - a.x), c.y - a.y - t * (e.y - a.y)));
+  }
+  return binnen ? 0 : d;
+}
+
 /** SH3: de loep: 2:1, 3:1 of 4:1 (de kleinste die 8 mm haalt), op het actiedeel of de hoofdmaat. */
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
@@ -340,8 +355,13 @@ export function zetLoep(b: Beeld): void {
     // SH3, BB7: een klein detail: korte zijde < 8 mm én lange zijde < 30 mm op papier
     if (Math.min(w, h) * s < 8 && Math.max(w, h) * s < 30) {
       klein = Math.min(w, h);
-      const wereld = veelhoekenVan(b).filter((v) => v.actie).flatMap((v) => v.punten);
-      midden = wereld.reduce<Vec3>((a, p) => [a[0] + p[0] / wereld.length, a[1] + p[1] / wereld.length, a[2] + p[2] / wereld.length], [0, 0, 0]);
+      const zwaartepunt = (w: Vec3[]) => w.reduce<Vec3>((a, p) => [a[0] + p[0] / w.length, a[1] + p[1] / w.length, a[2] + p[2] / w.length], [0, 0, 0]);
+      const actie = veelhoekenVan(b).filter((v) => v.actie);
+      midden = zwaartepunt(actie.flatMap((v) => v.punten));
+      // SH3d (plan 0.8.1, P5, O10; BC25): twee actiedelen uit elkaar (de twee uiteinden van de band): het midden
+      // ertussen toont geen van beide. De loep staat dan op het eerste actiedeel.
+      const c = projecteer(matPunt(KIJK_MAT[b.camera], midden));
+      if (!vh.some((v) => afstandTotVeelhoek(c, v.punten.map(projecteer)) <= 0.5 / s)) midden = zwaartepunt(actie[0]!.punten);
     }
   }
   let ketting = 0;

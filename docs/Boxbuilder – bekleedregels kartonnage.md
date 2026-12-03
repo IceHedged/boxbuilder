@@ -1016,6 +1016,7 @@ Een ontwerp wordt opgeslagen als één JSON-bestand (`.boxbuilder`, met schemave
 | # | Besluit | Hoofdstuk |
 | --- | --- | --- |
 | SH3c | **Een kleine loep**: 30 mm op papier (was 45 mm, SH3), zodat hij naast de tekening past en er minder van bedekt. In de loep past een maatketting van 26 mm. | H25.3 |
+| SH3d | **De loep staat op een actiedeel** (plan 0.8.1, P5, O10): heeft het beeld twee of meer actiedelen die uit elkaar liggen (de twee uiteinden van de band), en ligt het midden ertussen op geen van de actiedelen, dan staat de loep op het eerste actiedeel. Een loep zonder actiedeel en zonder maat is een fout (BC25). | H25.3 |
 | KH5a | **Doorsnede bij binnen bekleden** (in plaats van een geest): een staande kartonwand die het doel bedekt, wordt laag afgesneden (1/10 van de hoogte, ten minste 3 mm); de bovenkant van het afgesneden stuk is donker (het snijvlak). Dekt het afgesneden stuk nog meer dan 15 %, of haalt het beeld geen 60 % (BC2), dan is het afgesneden stuk ook doorzichtig. Een beeld van achter (KH4) toont de hele wand met geesten. Elders blijft KH5 (geest). | H25.3 |
 | TS3a | **Links en rechts bij gelijke codes**: hebben twee stroken hetzelfde codepaar (de deuren van D2: DZ–Z; de schaal van D4: SZ–C), dan krijgen die platen "L" of "R" achter hun code, van voren gezien (de kleinste x is links), in de zin én op de tekening ("Lijm strook DZ L–Z L binnen …"). De legenda noemt L en R. | H25.9 |
 | LY8 | **Contactbladen leesbaar**: een contactblad toont de pagina's zo groot dat elk detail te lezen is (6 px per mm, tekst van 2,8 mm ≥ 16 px); per blad hoogstens 6 pagina's, zo veel bladen als nodig. | W10 |
@@ -2265,8 +2266,9 @@ Alle tests lopen op het beeldmodel (data), niet op pixels. Zo blijft `npm test` 
 | BC31 | Het werkstuk rust op een vlak (N57): de laagste punten (± 0,5 mm) van het karton dat niet beweegt, liggen niet op één lijn en beslaan ≥ 100 mm². In een beeld "lijmen" ligt een plat vel met lijm ≤ 6 mm van het laagste karton (N57 d) | 0 fouten |
 | BC32 | Geplakt papier blijft (WS5, plan 0.8.1 P4, O7): een paneel dat in stap k plat op een zijvlak zonder kleur in de staat is geplakt (een omslag op een ander zijvlak), staat in elk beeld van stap > k op dat zijvlak. Uitzonderingen: het blok is een geest of afgesneden (dan is het paneel ook een geest), een vel van het beeld dekt hetzelfde zijvlak, of een latere stap bekleedt het zijvlak. Papier buiten de rand van het zijvlak blijft niet | 0 fouten |
 | BC33 | De tekening vult haar kader (LY3b, SH1a; plan 0.8.1 P5, O11; A9 van de analyse): de tekening is ten minste 40 % van de breedte of van de hoogte van het tekengebied van haar kader | 0 fouten |
+| BC25 | De loep toont het detail van de handeling (SH3, SH3d; plan 0.8.1 P5, O10): in de cirkel van de loep staat een maat (beide einden) of een actiedeel (ten minste 2 mm op papier in de loep). De loep is kleiner dan de tekening | 0 fouten |
 
-BC24–BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
+BC24, BC26 en BC28 komen in de fase die het doel, de stand en de werkstukstaat per paneel bouwt (plan 0.8.1, P2–P4).
 
 De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 
