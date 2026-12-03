@@ -300,7 +300,13 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   });
   const nrs = groepen.flatMap((x) => x.nrs);
   const alle = opsomming(nrs);
-  uit.voeg({ soort: "schuiven", zin: nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: naam }) : zin("beeld.schuif", { nr: alle }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  const inBeeld = uit.voeg({ soort: "schuiven", zin: nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: naam }) : zin("beeld.schuif", { nr: alle }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  // HM6b (plan 0.8.1, P7, blinde lezer): het beeld "helemaal in" toont de handeling: per richting een pijl die op het
+  // front van de lade eindigt, in de richting van het vak
+  for (const gr of groepen) {
+    const front = voorPunt(gr.blokken, gr.r);
+    inBeeld.pijlen.push({ soort: "recht", van: plus(front, gr.r), naar: front, vast: "eind" });
+  }
   return uit.lijst;
 }
 

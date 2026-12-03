@@ -1716,7 +1716,7 @@
   "beeld.inzetAchter": "Zet {actie} in {gastheer}, {achter} mm van de achterrand.",
   "beeld.inzet": "Zet {actie} in {gastheer}.",
   "beeld.inzetFlappen": "Zet {actie} in {gastheer}; de flappen van {f} mm komen op de wanden.",
-  "beeld.schuifVoor": "Zet {actie} voor vak {nr}.",
+  "beeld.schuifVoor": "Schuif {actie} in vak {nr}.",
   "beeld.schuifAlle": "Schuif ze helemaal in: {actie} in vak {nr}.",
   "beeld.zitOp": "Controleer of {actie} past: hij schuift zonder kracht op {gastheer} en eraf.",
   "beeld.schuif": "Schuif {actie} helemaal in vak {nr}.",

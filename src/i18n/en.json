@@ -1716,7 +1716,7 @@
   "beeld.inzetAchter": "Place {actie} in {gastheer}, {achter} mm from the back edge.",
   "beeld.inzet": "Put {actie} into {gastheer}.",
   "beeld.inzetFlappen": "Put {actie} into {gastheer}; the flaps of {f} mm go onto the walls.",
-  "beeld.schuifVoor": "Hold {actie} in front of compartment {nr}.",
+  "beeld.schuifVoor": "Slide {actie} into compartment {nr}.",
   "beeld.schuifAlle": "Push them all the way in: {actie} into compartments {nr}.",
   "beeld.zitOp": "Check that {actie} fits: it slides onto {gastheer} and off again without force.",
   "beeld.schuif": "Slide {actie} fully into compartment {nr}.",

@@ -342,6 +342,15 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Per soort: samenvoegen 35 % (was 32), scharnier 29 % (was 33), sluiting 52 % (was 83), bekleden 35 % (was 47).
   - "Deel zonder code" als reden: 3 beelden (was 40). Van de 23 beelden die in ronde 1 onduidelijk waren door een deel zonder code, zijn er nu 15 niet meer onduidelijk.
   - **Nog niet goed:** geen pijl of symbool 33 beelden (onder andere 6 keer "Sluit de doos"); maat niet te begrijpen 17 beelden (onder andere 6 keer de 4 mm van "de lus staat 4 mm hoog"). 12 keer leest de lezer "schuif in" bij "Zet de lade/kap/het deksel voor vak N"; 5 keer leest hij "meet na" of "draai om" bij "Schuif helemaal in". De naam P17 is 2 keer als "P 7" gelezen (d2-std 7b, 7d). Twee lezers van twee ronden verschillen ook zonder wijziging; een deel van het verschil is toeval. Het oordeel is van één beoordelaar.
+- **P7: zin, pijl en maat tonen de handeling** (HM6b, SU2c, SU2d; blinde lezer ronde 2):
+  - HM6b: de zin bij de lade vóór haar vak is "Schuif de lade in vak n" (was "Zet de lade voor vak n"; de lezer las 12 keer "schuif in"). Engels: "Slide … into compartment n". Het beeld "helemaal in" heeft per richting een pijl naar het vak (`kern/instructie/samenvoegen.ts`).
+  - SU2c: de maat "de lus staat 4 mm hoog" staat op de getekende lus. Eerst stond zij op de eindplaats, onder de plaat; de loep toonde alleen linnen met een maat (`kern/instructie/overig.ts`).
+  - SU2d: de proef "Sluit de doos: de lus gaat over de pen" heeft per lus een pijl naar de lus.
+  - Regeldocument: rijen HM6b, SU2c, SU2d. Tests in `tests/h25-sluiting.test.ts`.
+  - Veranderde stapbladen (W4): elke stap "sluiting" (beeld b en e) en elke stap met een lade, kap of deksel die schuift (zin van het eerste beeld, pijl in het laatste).
+  - Meting (app-controles): BC23 497 → 440; de andere controles gelijk. Fixture `rood-081.json` bijgewerkt.
+  - Bekeken: o4-std 9 en 16, d7-std 15.
+  - **Nog niet goed:** de aanslagmaten "voor 3,3 mm, achter 2,2 mm" staan in de loep zonder rand (6 beelden in de blinde lezer); lijmbeelden zonder arcering (6); de codes van de bakkentoren staan over elkaar (10). De blinde lezer is na deze wijziging niet opnieuw gedraaid.
 
 ## Analyse 0.8.1 – 1 december 2026
 

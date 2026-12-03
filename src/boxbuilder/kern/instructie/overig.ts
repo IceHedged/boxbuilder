@@ -207,7 +207,10 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     voet[d] = snedeOp(poten[0] ?? boog, plaat).van[d];
     const opz: [number, number, number] = [0, 0, 0];
     opz[([0, 1, 2] as const).find((i) => i !== d && boog.max[i]! - boog.min[i]! > 1)!] = 1;
-    b.maten.push({ van: voet, naar: top, waarde: Math.round(s.lus.hoogte * 10) / 10, naam: "h", hoofd: true, opzij: opz });
+    // SU2c (plan 0.8.1, P7, blinde lezer): de maat staat op de lus zoals hij in dit beeld getekend is (vóór de
+    // sneden), niet op de eindplaats aan de andere kant van de plaat
+    const weg = maal(baan.weg, baan.afstand);
+    b.maten.push({ van: plus(voet, weg), naar: plus(top, weg), waarde: Math.round(s.lus.hoogte * 10) / 10, naam: "h", hoofd: true, opzij: opz });
   }
   void cc;
   // d. het lipje met de pen op de andere plaat
@@ -274,7 +277,17 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // e. de proef in de stand dicht (de lus over de pen)
   const zicht = new Set([...blokken.map((z) => z.id)]);
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((z) => zicht.has(z.id));
-  uit.voeg({ soort: "controleren", zin: zin("beeld.sluitProef"), noemt: ["lus"], delen: delenVan(dicht, (z) => (ids.has(z.id) ? "actie" : "rest")) });
+  const proef = uit.voeg({ soort: "controleren", zin: zin("beeld.sluitProef"), noemt: ["lus"], delen: delenVan(dicht, (z) => (ids.has(z.id) ? "actie" : "rest")) });
+  // SU2d (plan 0.8.1, P7, blinde lezer): de proef toont de handeling: per lus een pijl van buiten naar de boog van de
+  // lus, loodrecht op de plaat (de lus gaat over de pen)
+  for (const bg of dicht.filter((z) => z.code === "lus" && !/[ab]$/.test(z.id))) {
+    const pt = dicht.filter((z) => z.code === "lus" && z.id !== bg.id && z.id.startsWith(bg.id));
+    if (!pt.length) continue;
+    const mb = middenVan([bg]);
+    const mp = middenVan(pt);
+    const n = eenheidVan(mp, mb);
+    proef.pijlen.push({ soort: "recht", van: plus(mb, n), naar: mb, vast: "eind" });
+  }
   return uit.lijst;
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bc15 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
 
 const maak = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
   const o = nieuwOntwerpVan(id, "nl");
@@ -39,5 +40,52 @@ describe("SN5, BC15: elke strook die de lezer legt, ligt op de spleet", () => {
   it.each(["o2", "o3", "o3a", "o4", "chitsu", "bakkentoren", "d2", "d7"] as const)("%s", (id) => {
     const { r, model } = maak(id);
     expect(bc15(model, r)).toEqual([]);
+  });
+});
+
+describe("SU2c, SU2d, HM6b (plan 0.8.1, P7, blinde lezer): maat, pijl en zin tonen de handeling", () => {
+  const beeldenVan = (id: "o4" | "d7" | "chitsu") => {
+    const o = nieuwOntwerpVan(id, "nl", undefined, id);
+    return maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.flatMap((s) => s.beelden);
+  };
+  it("SU2c: de maat van de lus ligt op de getekende lus, niet op de eindplaats", () => {
+    for (const id of ["o4", "chitsu"] as const) {
+      const b = beeldenVan(id).find((x) => x.zin.sleutel === "beeld.lusDoor")!;
+      const m = b.maten.find((x) => x.naam === "h")!;
+      const lus = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+      const binnen = (p: number[]) => [0, 1, 2].every((i) => p[i]! >= Math.min(...lus.map((z) => z.min[i]!)) - 0.5 && p[i]! <= Math.max(...lus.map((z) => z.max[i]!)) + 0.5);
+      expect(binnen(m.van) && binnen(m.naar), id).toBe(true);
+      expect(Math.hypot(m.van[0] - m.naar[0], m.van[1] - m.naar[1], m.van[2] - m.naar[2])).toBeCloseTo(m.waarde, 0);
+    }
+  });
+  it("SU2d: de proef heeft per lus een pijl die op de boog van de lus eindigt", () => {
+    const b = beeldenVan("o4").find((x) => x.zin.sleutel === "beeld.sluitProef")!;
+    const bogen = b.delen.map((d) => d.blok).filter((z) => z.code === "lus" && !/[ab]$/.test(z.id));
+    expect(bogen.length).toBe(2);
+    expect(b.pijlen.length).toBe(2);
+    for (const p of b.pijlen) {
+      expect(p.soort).toBe("recht");
+      expect(p.vast).toBe("eind");
+      expect(bogen.some((z) => [0, 1, 2].every((i) => p.naar[i]! >= z.min[i]! - 1e-6 && p.naar[i]! <= z.max[i]! + 1e-6))).toBe(true);
+      expect(bogen.some((z) => [0, 1, 2].every((i) => p.van[i]! >= z.min[i]! - 1e-6 && p.van[i]! <= z.max[i]! + 1e-6))).toBe(false);
+    }
+  });
+  it("HM6b: 'Schuif in vak' vóór het vak; 'helemaal in' met een pijl per richting, naar het vak toe", () => {
+    const o4 = beeldenVan("o4");
+    const voor = o4.find((x) => x.zin.sleutel === "beeld.schuifVoor")!;
+    expect(teksten("nl").t(voor.zin.sleutel, { actie: "de lade", nr: "1" })).toBe("Schuif de lade in vak 1.");
+    expect(teksten("en").t(voor.zin.sleutel, { actie: "the drawer", nr: "1" })).toBe("Slide the drawer into compartment 1.");
+    const inB = o4.find((x) => x.zin.sleutel === "beeld.schuif")!;
+    expect(inB.pijlen.length).toBe(1);
+    // dezelfde richting als de pijl van het beeld vóór het vak
+    const r = (p: { van: number[]; naar: number[] }) => [0, 1, 2].map((i) => p.naar[i]! - p.van[i]!);
+    const [a, c] = [r(voor.pijlen[0]!), r(inB.pijlen[0]!)];
+    expect(a[0]! * c[0]! + a[1]! * c[1]! + a[2]! * c[2]!).toBeGreaterThan(0.99);
+    expect(inB.pijlen[0]!.vast).toBe("eind");
+    // D7: twee kappen, twee richtingen
+    const d7 = beeldenVan("d7").find((x) => x.zin.sleutel === "beeld.schuifAlle")!;
+    expect(d7.pijlen.length).toBe(2);
+    const [p, q] = [r(d7.pijlen[0]!), r(d7.pijlen[1]!)];
+    expect(p[0]! * q[0]! + p[1]! * q[1]! + p[2]! * q[2]!).toBeLessThan(-0.99);
   });
 });
