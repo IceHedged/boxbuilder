@@ -25,3 +25,5 @@ docs/0.8.1/analyse/blind/*.png
 docs/0.8.1/analyse/blind/paren.txt
 # plan 0.8.1: renders na een fase (opnieuw te maken met ANALYSE_MAP)
 docs/0.8.1/p1/
+# plan 0.8.1, P7: alle renders na de laatste fase (opnieuw te maken met ANALYSE_MAP)
+docs/0.8.1/p7/

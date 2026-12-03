@@ -307,6 +307,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Bekeken: bakkentoren-std 7, o4-std 9, chitsu-A-std 4, o5-std 9.
   - Meting: BC2 22 → 21, BC2b 1 944 → 1 906, BC3x 428 → 427; geen controle van de lijst KLAAR veranderd. BC2b bij de bakkentoren +1 per geval (het beeld van binnen door doorzichtige wanden).
   - **Nog niet goed:** de bakkentoren is dicht terwijl de uiteinden binnen vastgelijmd worden; het beeld toont de binnenkant door doorzichtige wanden. Op een smalle rug (chitsu) is een uiteinde 5 mm lang, niet 15. De richting van de uiteinden van het lusje (naar boven en naar beneden) staat niet in het regeldocument van vóór deze wijziging; dat is een keuze van de bouwer, nu vastgelegd in SU2b.
+- **P7: alle gevallen opnieuw; meting na plan 0.8.1** (geen wijziging in de app):
+  - Alle 126 gevallen van de matrix zijn gerenderd naar `docs/0.8.1/p7` (PDF, SVG, PNG per stap, contactbladen; niet in git). De renders van de analyse in `docs/0.8.1/analyse` zijn niet veranderd.
+  - De automatische controle van de analyse (`scripts/analyse-controle.ts`, ongewijzigd) op de nieuwe beelden: 7 087 beelden, 4 240 uitkomsten (0.8.0: 7 018 beelden, 5 154). Uitkomst: `docs/0.8.1/p7/controle.md`.
+  - Op 0: A1 (was 7), A4 (80), A8 (379), BC3 (174). Lager: A9 88 → 1, A3 1 579 → 1 179, BC12 23 → 3, BC15 6 → 5.
+  - **Niet beter:** A2 626 → 650, A5 1 685 → 1 868, A10 467 → 484, BC2 12 → 21, BC10 18 → 18, A6 5 → 5, A7 4 → 4, N45 1 → 1 (bakkentoren-groot: de export stopt in stap 13), BC8 0 → 1 (chitsu-B-klein 4e).
+  - **De rode tests bij de oorzaken** (`ANALYSE081=oorzaken`): 2 groen, 5 rood (O1b, O2, O2b, O4, O5). O4 liep tegen de tijdgrens van 5 s; de andere vier zijn echte uitkomsten.
+  - Niet gedaan: de visuele controle van alle bladen en de blinde lezer.
 
 ## Analyse 0.8.1 – 1 december 2026
 
