@@ -2018,6 +2018,7 @@ Een beeld gebruikt drie kanalen. Elk kanaal heeft één betekenis. Een kanaal he
 | BT10 | **Tafel.** Elk beeld heeft een tafelvlak: een lichte rechthoek `#f4f2ee` onder het werkstuk, zonder tekst; waar voor is, toont de oriëntatiekubus linksonder (STOP 1: geen "VOOR" meer in elk beeld). |
 | BT11 | **Oriëntatiekubus.** Elk beeld heeft linksonder een kubus van 6 mm. De zijde "V" (voor) en de zijde "B" (boven) zijn gemarkeerd. Na "Draai om" staat "B" onder; dat is te zien. |
 | BT12 | **Eén plaatsing voor de teksten op de delen** (plan 0.8.1, P5, O17). De codes en de labels komen na alle vlakken: geen vlak ligt over een tekst. Eerst de codes, dan de labels. Raakt een tekst een andere tekst of een pijl, dan schuift zij binnen haar vlak: boven, onder, links, rechts. Past een label nergens, dan vervalt het. Een code vervalt niet: zij blijft op het midden van haar vlak. |
+| BT13 | **Naam bij het actiedeel zonder code** (plan 0.8.1, P7, blinde lezer). Heeft het actiedeel geen code op de tekening, dan krijgt het een naam: een vel zijn P-code ("P4", zoals in de zin), een strook "strook", de band van de sluiting "band", het lusje "lusje", het lipje "lipje". De naam staat op het grootste zichtbare stuk van het deel als hij daar past en geen andere tekst raakt; anders ernaast, met een dunne lijn in de actiekleur naar het deel. De naam blijft binnen het kader. Een actiedeel met een code (een plaat) krijgt geen naam. |
 
 #### 25.2.3 Symbolen
 

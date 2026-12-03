@@ -234,6 +234,22 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const namen = plaatNamen(r, alle);
   // (alleen in de beelden van de stroken: elders noemt de zin het exemplaar, Z1 en Z2)
   if (namen.size) for (const st of uit) for (const b of st.beelden) if (/strook/i.test(b.zin.sleutel)) for (const d of b.delen) if (namen.has(d.blok.id) && d.code) d.code = namen.get(d.blok.id)!;
+  // BT13 (plan 0.8.1, P7): een vel dat het actiedeel is, draagt zijn P-code op de tekening (de zin noemt "vel P4").
+  // De code komt uit de zin van dit beeld of van het laatste beeld vóór dit beeld in dezelfde stap.
+  for (const s of uit) {
+    let code: string | undefined;
+    for (const b of s.beelden) {
+      const c = b.zin.waarden?.code ?? b.zin.vel;
+      if (typeof c === "string" && /^P\d+$/.test(c)) code = c;
+      if (b.actieNaam) continue;
+      // de strook van een scharnier is een deel (geen vel): hij heet "strook"
+      const acties = b.delen.filter((d) => d.rol === "actie");
+      if (acties.length && acties.every((d) => d.blok.code === "scharnier")) b.actieNaam = { sleutel: "rolkort.strook" };
+      if (b.actieNaam || !b.papier.some((p) => p.actie && !p.geest)) continue;
+      if (/strook/i.test(b.zin.sleutel) && !b.zin.waarden?.code) b.actieNaam = { sleutel: "rolkort.strook" };
+      else if (code) b.actieNaam = { code };
+    }
+  }
   if (opties.camera !== false) pasCameraToe(model);
   return { model, staat, stappen, fouten };
 }

@@ -328,6 +328,15 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Sluiting: 8 van 48 gelijk (was 0). In elk beeld "binnen vastlijmen" leest de lezer nu "aan de binnenkant" (O15). De proef "Sluit de doos" heeft geen pijl en is in elk geval onduidelijk.
   - Wat de lezers het vaakst onduidelijk noemen: een deel zonder code (40), geen pijl of symbool (33), welk deel het is (25), een maat (20).
   - **Niet gehaald:** het doel van plan 0.8 was 0 verschillen. Een zin met "Onduidelijk" telt als onduidelijk, ook als alleen een code ontbreekt. Het oordeel gelijk of verschil is van één beoordelaar en niet nagekeken.
+- **P7: naam bij het actiedeel zonder code** (BT13; blinde lezer, grootste groep "deel zonder code", 40 beelden):
+  - De fout: de zin noemt "vel P4", "het lusje", "de band", "de strook"; op de tekening stond bij dat deel geen naam.
+  - `kern/instructie/stappen.ts`, `overig.ts` (`Beeld.actieNaam`): een vel als actiedeel draagt zijn P-code; de strook van een scharnier "strook"; de band, het lusje en het lipje hun naam.
+  - `teken/beeld.ts`: de naam staat op het grootste zichtbare stuk van het actiedeel als hij past en niets raakt; anders ernaast met een dunne lijn in de actiekleur. `teken/stapblad.ts` geeft de tekst.
+  - Nieuwe teksten: `rolkort.band`, `rolkort.lusje`, `rolkort.lipje` (nl, en).
+  - Regeldocument: rij BT13. Tests in `tests/h25-tekenen.test.ts`.
+  - Veranderde stapbladen (W4): elk beeld met een vel, een scharnierstrook, de band, het lusje of het lipje als actiedeel.
+  - Bekeken: o5-std 9, o4-std 9, o3a-std 7, d4-std 4.
+  - **Nog niet goed:** de naam naast het deel staat soms op een rand van een plaat (d4-std 4e, 4f). De blinde lezer is niet opnieuw gedraaid.
 
 ## Analyse 0.8.1 – 1 december 2026
 

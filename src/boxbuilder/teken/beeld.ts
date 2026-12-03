@@ -31,6 +31,8 @@ export interface BeeldTeken {
   rolLabel: (rol: string) => string;
   /** BR1a (V7): het label van een paneel op een vel met meer panelen: "op BV". */
   opLabel: (code: string) => string;
+  /** BT13: de naam van het actiedeel zonder code (de P-code van een vel, "lusje", "band"). */
+  actieNaam?: (b: Beeld) => string | undefined;
   getal: (n: number) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
@@ -263,6 +265,50 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const c = vrij ?? c0;
     bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
     uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
+  }
+  // BT13 (plan 0.8.1, P7, blinde lezer): het actiedeel zonder code krijgt zijn naam: op het grootste zichtbare stuk als
+  // de naam daar past, anders ernaast met een dunne lijn naar het deel. De naam blijft binnen het kader.
+  const naam = opties.labels ? t.actieNaam?.(b) : undefined;
+  if (naam) {
+    const act = frags.filter((f) => {
+      const s = st.get(f.bron.id);
+      return !!s && s.actie && !s.geest;
+    });
+    if (act.length && !act.some((f) => st.get(f.bron.id)?.code)) {
+      const qs = act.map((f) => f.punten.map(P));
+      const groot = qs.reduce((a, q) => (opp2(q) > opp2(a) ? q : a));
+      const c0 = zwaartepunt(groot);
+      const vrijOp = (c: P2) => !bezet.some((o) => raakt(tekstVak(c, naam, TEKST_MIN), o));
+      const inVlak = (c: P2) => {
+        const k = tekstVak(c, naam, TEKST_MIN);
+        return [[k.x0, k.y0], [k.x1, k.y0], [k.x1, k.y1], [k.x0, k.y1]].every(([px, py]) => binnen(groot, px!, py!));
+      };
+      if (c0) {
+        const dy = TEKST_MIN * 1.25;
+        const op = [c0, { x: c0.x, y: c0.y - dy }, { x: c0.x, y: c0.y + dy }, { x: c0.x, y: c0.y - 2 * dy }, { x: c0.x, y: c0.y + 2 * dy }].find((c) => inVlak(c) && vrijOp(c));
+        let c = op;
+        if (!c) {
+          const alle = qs.flat();
+          const x0 = Math.min(...alle.map((p) => p.x));
+          const x1 = Math.max(...alle.map((p) => p.x));
+          const y0 = Math.min(...alle.map((p) => p.y));
+          const y1 = Math.max(...alle.map((p) => p.y));
+          const w = naam.length * TEKST_MIN * 0.55 + 0.6;
+          const g = tekenGebied(t.kader);
+          const klem = (p: P2): P2 => ({ x: Math.min(Math.max(p.x, g.x + w / 2), g.x + g.b - w / 2), y: Math.min(Math.max(p.y, g.y + TEKST_MIN), g.y + g.h - TEKST_MIN) });
+          const naast = [
+            { x: x1 + w / 2 + 2, y: (y0 + y1) / 2 },
+            { x: (x0 + x1) / 2, y: y0 - TEKST_MIN - 1.5 },
+            { x: x0 - w / 2 - 2, y: (y0 + y1) / 2 },
+            { x: (x0 + x1) / 2, y: y1 + TEKST_MIN + 1.5 },
+          ].map(klem);
+          c = naast.find(vrijOp) ?? naast[0]!;
+          uit.push(`<path d="M${n3(c.x)} ${n3(c.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${t.actie}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+        }
+        bezet.push(tekstVak(c, naam, TEKST_MIN));
+        uit.push(tekstOp(c, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
+      }
+    }
   }
   void opties.schaal;
   void matRichting;

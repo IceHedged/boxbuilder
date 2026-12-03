@@ -177,3 +177,55 @@ describe("BR1a, BT12 (plan 0.8.1, P5; V7, O17): labels", () => {
     expect(laatste.papier.filter((p) => p.op)).toEqual([]);
   });
 });
+
+describe("BT13 (plan 0.8.1, P7, blinde lezer): de naam bij het actiedeel zonder code", () => {
+  const mat = { soort: "papier" as const, rol: "p1", kleur: "#7fb3d5", vlak: "v", stap: 1 };
+  const plaat = doos("A", [0, 0, 0], [80, 2, 60]);
+  const metNaam = (b: Beeld) => beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g, actieNaam: (x) => x.actieNaam?.code ?? x.actieNaam?.sleutel });
+  const namen = (svg: string) => [...svg.matchAll(/<text data-naam="([^"]*)"/g)].map((m) => m[1]);
+  it("een groot vel: de P-code op het vel, zonder lijn", () => {
+    const vel = { id: "P4:a", punten: [[100, 0, 5], [160, 0, 5], [160, 0, 55], [100, 0, 55]] as Vec3[], materiaal: mat, rol: "bodem", kaal: true, actie: true };
+    const svg = metNaam(beeld({ delen: [deel(plaat)], papier: [vel], actieNaam: { code: "P4" } }));
+    expect(namen(svg)).toEqual(["P4"]);
+    expect(svg).not.toContain("data-naamlijn");
+  });
+  it("een klein deel: de naam ernaast met een lijn naar het deel, binnen het kader", () => {
+    const lus = doos("lus", [38, 2, 28], [42, 3, 32]);
+    const svg = metNaam(beeld({ delen: [deel(plaat), deel(lus, "actie", { code: undefined })], actieNaam: { sleutel: "lusje" } }));
+    expect(namen(svg)).toEqual(["lusje"]);
+    expect(svg).toContain("data-naamlijn");
+    const m = /<text data-naam="lusje" x="([-\d.]+)" y="([-\d.]+)"/.exec(svg)!;
+    expect(Number(m[1])).toBeGreaterThan(0);
+    expect(Number(m[1])).toBeLessThan(110);
+    expect(Number(m[2])).toBeGreaterThan(0);
+    expect(Number(m[2])).toBeLessThan(75);
+  });
+  it("geen naam: een actiedeel met een code, of een beeld zonder actieNaam", () => {
+    const b2 = doos("B", [0, 2, 0], [80, 4, 20]);
+    expect(namen(metNaam(beeld({ delen: [deel(plaat), deel(b2, "actie")], actieNaam: { code: "P4" } })))).toEqual([]);
+    const lus = doos("lus", [38, 2, 28], [42, 3, 32]);
+    expect(namen(metNaam(beeld({ delen: [deel(plaat), deel(lus, "actie", { code: undefined })] })))).toEqual([]);
+  });
+  it("het model: een vel heet naar zijn P-code, de strook, de band, het lusje en het lipje naar hun naam", () => {
+    const beelden = (id: "o3a" | "o4" | "o5" | "d4") => {
+      const o = nieuwOntwerpVan(id, "nl", undefined, id);
+      return maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.flatMap((s) => s.beelden);
+    };
+    const o3a = beelden("o3a");
+    const metVel = o3a.filter((b) => b.papier.some((p) => p.actie && !p.geest));
+    expect(metVel.length).toBeGreaterThan(10);
+    for (const b of metVel) expect(b.actieNaam?.code ?? b.actieNaam?.sleutel, b.zin.sleutel).toMatch(/^(P\d+|rolkort\.strook)$/);
+    // de code is de code van de zin
+    for (const b of metVel) if (typeof b.zin.waarden?.code === "string" && b.actieNaam?.code) expect(b.actieNaam.code).toBe(b.zin.waarden.code);
+    const o5 = beelden("o5");
+    expect(o5.filter((b) => b.actieNaam?.sleutel === "rolkort.lusje").map((b) => b.zin.sleutel)).toEqual(["beeld.lusjeDoor", "beeld.lusjeVast"]);
+    const o4 = beelden("o4");
+    expect(o4.filter((b) => b.actieNaam?.sleutel === "rolkort.band").map((b) => b.zin.sleutel)).toEqual(["beeld.lusDoor", "beeld.lusVast"]);
+    expect(o4.filter((b) => b.actieNaam?.sleutel === "rolkort.lipje").length).toBe(1);
+    const d4 = beelden("d4");
+    // alleen waar de strook het actiedeel is (niet: het hele werkstuk op het vel)
+    const stroken = d4.filter((b) => b.delen.some((d) => d.rol === "actie") && b.delen.filter((d) => d.rol === "actie").every((d) => d.blok.code === "scharnier"));
+    expect(stroken.length).toBeGreaterThan(0);
+    expect(stroken.every((b) => b.actieNaam?.sleutel === "rolkort.strook")).toBe(true);
+  });
+});
