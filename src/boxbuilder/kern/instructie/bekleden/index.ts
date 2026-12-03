@@ -16,6 +16,7 @@ import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type ReceptContext } from "../recept";
+import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
@@ -212,6 +213,9 @@ function stand(g0: Geplaatst[], r: Map<string, number>, k: number): (x: Geplaats
 const NAMEN: Partial<Record<Rol, string>> = {
   // BB9: gleuf (een spleet van de kast) staat in de rollen van kastbinnen.ts
   bodem: "bodem", langeWand: "langeWand", korteWand: "korteWand", wand: "wand", flap: "flap", omslag: "omslag", plaat: "plaat", strook: "strook", overlap: "overlap", rand: "rand", klep: "klep" };
+
+/** BR1a (V7): de rollen van een hoofdpaneel (een paneel dat op een plaat komt; geen flap, omslag, overlap of rand). */
+const HOOFDROL = new Set<Rol>(["bodem", "langeWand", "korteWand", "wand", "plaat", "strook", "klep"]);
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
@@ -485,6 +489,21 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     const rol = rolVan(g0, soort, u, v.type);
+    // BR1a (plan 0.8.1, P5, V7): één hoofdpaneel: geen rolnaam. Meer hoofdpanelen: de code van de plaat eronder
+    // (de plaats van het paneel na het vouwen), zodat de lezer de panelen van een kruis of een strook herkent.
+    const hoofdPanelen = g0.filter((y) => HOOFDROL.has(rol.get(y.paneel.id)!));
+    const plaatOnder = new Map<string, string>();
+    if (hoofdPanelen.length > 1) {
+      const delenK = kartonE.map((b) => ({ blok: b, rol: "rest" as const }));
+      for (const y of hoofdPanelen) {
+        const onder = vlakOnderPaneel(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))), delenK);
+        // (alleen een plaat die haar code op de tekening draagt: delenVan in recept.ts)
+        if (onder && onder.blok.materiaal === "karton" && !onder.blok.volgt && /^[A-Z]{1,3}[0-9]*$/.test(onder.blok.code ?? "")) plaatOnder.set(y.paneel.id, onder.blok.code);
+      }
+    }
+    // BR1a (O17): een paneel dat al op zijn plaat ligt (zijn stand na het vouwen), heeft geen label
+    const opPlaats = (m: Mat, y: Geplaatst) => m.every((w, i) => Math.abs(w - y.gevouwen[i]!) < 1e-6);
+    const labelVan = (id: string): Pick<BeeldPapier, "op" | "kaal"> => (hoofdPanelen.length === 1 && hoofdPanelen[0]!.paneel.id === id ? { kaal: true } : plaatOnder.has(id) ? { op: plaatOnder.get(id)! } : {});
     // H18.5, N50, BR1 (plan 0.8.1, P3): het paneel in het verlengde van de achterwand ligt op de klep (D7: MK)
     const klepCode = v.extra?.klep ? (c.alle.find((z) => z.id === v.extra!.klep!.blok)?.code || v.extra.klep.blok) : undefined;
     if (klepCode) for (const [id, rl] of rol) if (rl === "paneel") rol.set(id, "klep");
@@ -517,7 +536,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (pts.length < 3) return [];
         const breuk = tot !== undefined && voorbij(heel, tot) ? breukVan(pts, tot, m, opties.schuif) : undefined;
         const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
-        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
+        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...(opPlaats(m, y) ? { kaal: true } : labelVan(y.paneel.id)), lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
       });
     // kast, plaat: het vel vóór het knippen is één rechthoek (de hoeken komen er in de knipstap af)
     const heelVel = (sel: (y: Geplaatst) => Mat, opties: { actie?: boolean; lijm?: boolean }): BeeldPapier[] => {
@@ -687,7 +706,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const pts = tot !== undefined ? knip(y.paneel.punten, tot) : y.paneel.punten;
         if (pts.length < 3) return [];
         const breuk = tot !== undefined && voorbij(y.paneel.punten, tot) ? ([op({ x: tot, y: Math.min(...pts.map((q) => q.y)) }), op({ x: tot, y: Math.max(...pts.map((q) => q.y)) })] as [Vec3, Vec3]) : undefined;
-        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
+        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...labelVan(y.paneel.id), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
       });
     }
     // BR6: binnen: een paneel dat nog niet is aangedrukt, staat losjes (2 mm van zijn wand, naar binnen); de bodem

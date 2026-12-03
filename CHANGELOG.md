@@ -243,6 +243,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Meting: BC25 9 → 2; geen andere telling veranderd. Van de 862 loepen in de matrix zijn 8 bekeken.
   - **Nog niet goed:** BC25 rest 2 (bakkentoren n12, beeld 2a en 3a): de tekening is 15 mm op papier, kleiner dan de loep. De oorzaak is de ene schaal per stap (zie BC33).
   - **Nog niet goed (BC25 meet dit niet):** een loep zonder maat toont vaak alleen een vlak in één kleur (veelhoek 3e en 3i, kraagdoos 4k, veelhoek-opgezet 6b). Een maat van 3,3 mm op schaal 1:6 is in een loep van 4:1 nog 2,2 mm (o2 10b). "Rand tot rand" uit O10 is niet gebouwd: dat vraagt een besluit over SH3 (vergroting ten hoogste 4:1) en BB7 (lange zijde < 30 mm).
+- **P5: labels zonder botsing; "op A" in plaats van de rolnaam** (BR1a, BT12; V7, O17):
+  - De fout: de rolnaam stond op het midden van het paneel en de code op het midden van het blok, zonder controle ("plaat" over "WL", "bodem" over de pijl). Een later getekend vlak kon over een tekst liggen.
+  - `teken/beeld.ts`: één plaatsing voor de codes en de labels, na alle vlakken (BT12). Eerst de codes, dan de labels. Een tekst die een andere tekst of een pijl raakt, schuift binnen haar vlak. Past een label nergens, dan vervalt het.
+  - `kern/instructie/bekleden/index.ts` (BR1a, V7): een vel met één hoofdpaneel heeft geen rolnaam meer (`BeeldPapier.kaal`). Op een vel met meer hoofdpanelen (kruis, strook, kast) staat de plaat waar het paneel op komt: "op A", "op B" (`BeeldPapier.op`; nieuwe sleutel `rolkort.op`, nl en en). Een paneel dat al op zijn plaat ligt, heeft geen label.
+  - Regeldocument: nieuwe rijen BR1a en BT12. Tests in `tests/h25-tekenen.test.ts`.
+  - Alle stapbladen met een vel zijn veranderd (W4).
+  - **Nog niet goed:** twee codes die elkaar raken, blijven staan als de code nergens anders past (kraagdoos 4a: "binnenbodem" over "B"). "binnenbodem" is een interne naam als code (O12). Er is geen controle in de zware test die botsende teksten telt. Bekeken: 8 beelden (o2, kraagdoos, bakkentoren).
 
 ## Analyse 0.8.1 – 1 december 2026
 

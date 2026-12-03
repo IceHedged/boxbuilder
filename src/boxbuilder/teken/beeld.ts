@@ -1,7 +1,7 @@
 // H25.2 (plan 0.8, N38–N41, BT1–BT11): één beeld → SVG. Drie kanalen: vulkleur = materiaal, contour = actie,
 // arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
-import type { Beeld, BeeldMaat, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
+import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
 import { KLEUR, tint } from "../kern/instructie/kleur";
 import { veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
@@ -29,6 +29,8 @@ export interface BeeldTeken {
   patroon: ReadonlySet<string>;
   /** BR4: de naam van een rol op een paneel ("bodem"). */
   rolLabel: (rol: string) => string;
+  /** BR1a (V7): het label van een paneel op een vel met meer panelen: "op BV". */
+  opLabel: (code: string) => string;
   getal: (n: number) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
@@ -126,6 +128,8 @@ interface Stijl {
   dekking?: number;
   lijm: boolean;
   label?: string;
+  /** BR1a (V7): de code van de plaat waar het paneel op komt. */
+  op?: string;
   code?: string;
 }
 
@@ -151,14 +155,35 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
     uit.set(v.id, { kleur: tint(m && m.soort !== "karton" ? m.kleur : KLEUR.karton, 0.72), linnen: false, geest: !!helft?.geest, actie: false, lijm: false });
   }
   for (const p of b.papier) {
-    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...(p.rol ? { label: p.rol } : {}) });
+    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...labelVanPapier(p) });
   }
   return uit;
 }
 
+/**
+ * BR1a (plan 0.8.1, P5; V7, O17): het label van een paneel. Geen label op een paneel dat al geplakt is (vastOp) en op
+ * het enige hoofdpaneel van een vel (kaal). Op een vel met meer hoofdpanelen: de plaat waar het paneel op komt (op).
+ */
+function labelVanPapier(p: BeeldPapier): { label?: string; op?: string } {
+  if (p.vastOp || p.kaal) return {};
+  if (p.op) return { op: p.op };
+  return p.rol ? { label: p.rol } : {};
+}
+
+type Vak = { x0: number; x1: number; y0: number; y1: number };
+
+/** BT12 (O17): het vak van een tekst van 2,6 mm met haar midden op c, met 0,3 mm lucht. */
+function tekstVak(c: P2, tekst: string, grootte: number): Vak {
+  const w = tekst.length * grootte * 0.55 + 0.6;
+  return { x0: c.x - w / 2, x1: c.x + w / 2, y0: c.y - grootte / 2 - 0.3, y1: c.y + grootte / 2 + 0.3 };
+}
+
+const raakt = (a: Vak, b: Vak) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
 /** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
-function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number }): string[] {
+function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[] }): string[] {
   const uit: string[] = [];
+  const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean }[] = [];
   // de grootste stukken per veelhoek dragen de code en het label
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
@@ -210,15 +235,34 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
     if (!s.geest && opties.labels) {
       const g = perDeel.get(f.bron.deel);
-      if (s.code && g?.f === f && g.a > 30) uit.push(tekstMidden(q, s.code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(s.code)}" `));
+      if (s.code && g?.f === f && g.a > 30) teksten.push({ q, tekst: s.code, kleur: "#3a3a3a", code: true });
       const gl = grootste.get(f.bron.id);
-      if (s.label && gl?.f === f) {
+      const tekst = s.op ? t.opLabel(s.op) : s.label ? t.rolLabel(s.label) : undefined;
+      if (tekst && gl?.f === f) {
         const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));
         const h = Math.max(...q.map((p) => p.y)) - Math.min(...q.map((p) => p.y));
-        const tekst = t.rolLabel(s.label);
-        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) uit.push(tekstMidden(q, tekst, TEKST_MIN, tint(s.kleur, 0.45), false));
+        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) teksten.push({ q, tekst, kleur: tint(s.kleur, 0.45), code: false });
       }
     }
+  }
+  // BT12 (plan 0.8.1, P5, O17): één plaatsing voor alle teksten op de delen, na de vlakken (geen vlak over een tekst).
+  // Eerst de codes, dan de labels. Een tekst die een andere tekst of een pijl raakt, schuift binnen haar vlak
+  // (boven, onder, links, rechts). Past een label nergens, dan vervalt het; een code blijft op haar midden.
+  const bezet: Vak[] = [...(opties.bezet ?? [])];
+  for (const x of [...teksten.filter((y) => y.code), ...teksten.filter((y) => !y.code)]) {
+    const c0 = zwaartepunt(x.q);
+    if (!c0) continue;
+    const dy = TEKST_MIN * 1.25;
+    const dx = x.tekst.length * TEKST_MIN * 0.55 + 1;
+    const plaatsen = [c0, ...[[0, -dy], [0, dy], [-dx, 0], [dx, 0], [0, -2 * dy], [0, 2 * dy]].map(([a, b]) => ({ x: c0.x + a!, y: c0.y + b! })).filter((c) => {
+      const k = tekstVak(c, x.tekst, TEKST_MIN);
+      return [[k.x0, k.y0], [k.x1, k.y0], [k.x1, k.y1], [k.x0, k.y1]].every(([px, py]) => binnen(x.q, px!, py!));
+    })];
+    const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)));
+    if (!vrij && !x.code) continue;
+    const c = vrij ?? c0;
+    bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
+    uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
   }
   void opties.schaal;
   void matRichting;
@@ -268,7 +312,11 @@ function tekstMidden(q: P2[], tekst: string, grootte: number, kleur: string, vet
   if (Math.abs(a) < 1e-9) return "";
   cx /= 3 * a;
   cy /= 3 * a;
-  return `<text x="${n3(cx)}" y="${n3(cy + grootte * 0.35)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="middle" fill="${kleur}"${vet ? ' font-weight="bold"' : ""}>${esc(tekst)}</text>`;
+  return tekstOp({ x: cx, y: cy }, tekst, grootte, kleur, vet);
+}
+
+function tekstOp(c: P2, tekst: string, grootte: number, kleur: string, vet: boolean): string {
+  return `<text x="${n3(c.x)}" y="${n3(c.y + grootte * 0.35)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="middle" fill="${kleur}"${vet ? ' font-weight="bold"' : ""}>${esc(tekst)}</text>`;
 }
 
 /** BT6a (STOP 1): de vaste maten van de pijlen op papier (mm). */
@@ -483,7 +531,12 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const hoeken: Vec3[] = [[x0, ymin - 0.3, z0], [x1, ymin - 0.3, z0], [x1, ymin - 0.3, z1], [x0, ymin - 0.3, z1]];
     uit.push(`<path d="${pad(hoeken.map(P))}" fill="${KLEUR.tafel}" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>`);
   }
-  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s }));
+  // BT12 (O17): geen label op een pijl: vakjes van 2 mm langs elke pijl
+  const bezet: Vak[] = b.pijlen.flatMap((p) => {
+    const lijn = [p.van, ...(p.via ? [p.via] : []), p.naar].map(P);
+    return lijn.slice(1).flatMap((e, i) => [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: lijn[i]!.x + (e.x - lijn[i]!.x) * f, y: lijn[i]!.y + (e.y - lijn[i]!.y) * f }))).map((c) => ({ x0: c.x - 1, x1: c.x + 1, y0: c.y - 1, y1: c.y + 1 }));
+  });
+  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet }));
   // HM6: het doelvak (streeplijn in de actiekleur) met het nummer
   if (b.vak) {
     const q = b.vak.punten.map(P);

@@ -1767,6 +1767,7 @@
   "rolkort.inkeping": "inkeping",
   "rolkort.paneel": "paneel",
   "rolkort.klep": "klep",
+  "rolkort.op": "op {code}",
   "rand.voor": "de voorrand",
   "rand.achter": "de achterrand",
   "rand.links": "de linkerrand",

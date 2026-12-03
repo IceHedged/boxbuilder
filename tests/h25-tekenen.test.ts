@@ -12,13 +12,14 @@ import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 
 const doos = (id: string, min: Vec3, max: Vec3): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, code: b.id, ...extra });
 const beeld = (x: Partial<Beeld>): Beeld => nieuwBeeld(1, 0, { soort: "plaatsen", camera: "boven-voor-rechts", groep: "g", zin: { sleutel: "z" }, schaal: 0.5, ...x });
 const tk = teksten("nl");
-const teken = (b: Beeld) => beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, getal: tk.g });
+const teken = (b: Beeld) => beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
 
 describe("TV1–TV3: BSP en orakel", () => {
   it("een bak (bodem + 4 wanden): 100 % gelijk aan het orakel", () => {
@@ -122,5 +123,57 @@ describe("H25.8: tekst ten minste 2,8 mm (8 pt), zinnen bij de beelden 3,2 mm", 
         expect(f, `${p.titel}: ${m[2]}`).toBeGreaterThanOrEqual(2.8);
       }
     }
+  });
+});
+
+describe("BR1a, BT12 (plan 0.8.1, P5; V7, O17): labels", () => {
+  const mat = { soort: "papier" as const, rol: "p1", kleur: "#7fb3d5", vlak: "v", stap: 1 };
+  const plaat = doos("A", [0, 0, 0], [80, 2, 60]);
+  const vel = (extra: object, x = 0) => ({ id: "P1:a" + x, punten: [[100 + x, 0, 5], [160 + x, 0, 5], [160 + x, 0, 55], [100 + x, 0, 55]] as Vec3[], materiaal: mat, rol: "bodem", ...extra });
+  const labels = (svg: string) => [...svg.matchAll(/<text data-label="1"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  it("BR1a: de rolnaam; 'op A' op een vel met meer panelen; geen label bij kaal of geplakt", () => {
+    expect(labels(teken(beeld({ delen: [deel(plaat)], papier: [vel({})] })))).toEqual(["bodem"]);
+    expect(labels(teken(beeld({ delen: [deel(plaat)], papier: [vel({ op: "A" })] })))).toEqual(["op A"]);
+    expect(labels(teken(beeld({ delen: [deel(plaat)], papier: [vel({ kaal: true })] })))).toEqual([]);
+    expect(labels(teken(beeld({ delen: [deel(plaat)], papier: [vel({ op: "A", vastOp: "A#2" })] })))).toEqual([]);
+  });
+  const vakken = (svg: string) =>
+    [...svg.matchAll(/<text data-(?:label="1"|code="[^"]*") x="([-\d.]+)" y="([-\d.]+)"[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g)].map((m) => {
+      const g = Number(m[3]);
+      const w = m[4]!.length * g * 0.55;
+      return { x0: Number(m[1]) - w / 2, x1: Number(m[1]) + w / 2, y0: Number(m[2]) - g * 0.85, y1: Number(m[2]) + g * 0.15, tekst: m[4]! };
+    });
+  const botsingen = (svg: string) => {
+    const v = vakken(svg);
+    return v.flatMap((a, i) => v.slice(i + 1).filter((c) => a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1).map((c) => a.tekst + " × " + c.tekst));
+  };
+  it("BT12: het label van een vel op een plaat schuift weg van de code van de plaat", () => {
+    // het vel ligt midden op de plaat: het midden van het vel is het midden van de plaat
+    const op = { id: "P1:a", punten: [[10, 2, 10], [70, 2, 10], [70, 2, 50], [10, 2, 50]] as Vec3[], materiaal: mat, rol: "bodem", dekking: 0.5 };
+    const svg = teken(beeld({ delen: [deel(plaat)], papier: [op] }));
+    expect(vakken(svg).map((v) => v.tekst).sort()).toEqual(["A", "bodem"]);
+    expect(botsingen(svg)).toEqual([]);
+  });
+  it("BT12: geen label op een pijl: het label schuift of vervalt", () => {
+    const strook = { id: "P1:s", punten: [[100, 0, 5], [160, 0, 5], [160, 0, 25], [100, 0, 25]] as Vec3[], materiaal: mat, rol: "bodem" };
+    const zonder = vakken(teken(beeld({ delen: [deel(plaat)], papier: [strook] }))).filter((v) => v.tekst === "bodem");
+    expect(zonder).toHaveLength(1);
+    const pijl = { soort: "recht" as const, van: [100, 0, 15] as Vec3, naar: [160, 0, 15] as Vec3 };
+    const met = vakken(teken(beeld({ delen: [deel(plaat)], papier: [strook], pijlen: [pijl] }))).filter((v) => v.tekst === "bodem");
+    expect(met.length === 0 || Math.hypot(met[0]!.x0 - zonder[0]!.x0, met[0]!.y0 - zonder[0]!.y0) > 1).toBe(true);
+  });
+  it("BR1a, BT12: een scharnierdoos: 'op A' op het kruis; geen twee teksten over elkaar op de plaat van het schot", () => {
+    const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const kruis = model.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden[0]!;
+    expect(kruis.papier.filter((p) => p.op).map((p) => p.op).sort()).toEqual(["A", "B", "B", "C", "C"]);
+    const schot = model.stappen.find((s) => s.id.startsWith("schotten."))!.beelden[0]!;
+    expect(schot.papier.some((p) => p.kaal)).toBe(true);
+    expect(schot.papier.every((p) => !p.op)).toBe(true);
+    const ti = { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set<string>(), rolLabel: (r: string) => r, opLabel: (c: string) => "op " + c, getal: tk.g };
+    expect(labels(beeldSvg(kruis, ti))).toContain("op A");
+    // een later beeld: het vel ligt op zijn plaats; geen label meer
+    const laatste = model.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden.at(-1)!;
+    expect(laatste.papier.filter((p) => p.op)).toEqual([]);
   });
 });

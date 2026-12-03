@@ -67,6 +67,13 @@ export interface BeeldPapier {
   lijmkant?: Vec3;
   /** BR1, BR4: de rol van het paneel ("bodem", "langeWand" …), als naam in het beeld. */
   rol?: string;
+  /**
+   * BR1a (plan 0.8.1, P5, V7): de code van de plaat waar dit paneel op komt. Alleen op een vel met meer dan één
+   * hoofdpaneel (een kruis, een strook, een kast): het label in het beeld is dan "op BV", niet de rolnaam.
+   */
+  op?: string;
+  /** BR1a (V7): het enige hoofdpaneel van zijn vel: geen rolnaam in het beeld (het vel heeft zijn P-code). */
+  kaal?: boolean;
   /** Een dekking voor stroken die elkaar overlappen (SN4: 0,7). */
   dekking?: number;
   /** Per rand (punt i → i + 1): true = een vouwlijn (dun gestreept), anders een snijrand. */

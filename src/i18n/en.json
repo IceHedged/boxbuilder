@@ -1767,6 +1767,7 @@
   "rolkort.inkeping": "notch",
   "rolkort.paneel": "panel",
   "rolkort.klep": "lid",
+  "rolkort.op": "on {code}",
   "rand.voor": "the front edge",
   "rand.achter": "the back edge",
   "rand.links": "the left edge",
