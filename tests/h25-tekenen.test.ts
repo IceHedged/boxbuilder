@@ -282,3 +282,35 @@ describe("BT12a, N40a, SH3f (plan 0.8.1, P7, blinde lezer ronde 2): tekst, lijm 
     expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(true);
   });
 });
+
+describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat op zijn plaats ligt", () => {
+  it("velOpPlaat en strookBegin: één rechte pijl van 1 mm die op het actiepaneel eindigt, niet op het midden", () => {
+    let n = 0;
+    for (const id of ["o2", "d3", "bakkentoren"] as const) {
+      const o = nieuwOntwerpVan(id, "nl", undefined, id);
+      const beelden = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.flatMap((s) => s.beelden);
+      for (const b of beelden.filter((x) => x.zin.sleutel === "beeld.velOpPlaat" || x.zin.sleutel === "beeld.strookBegin")) {
+        n++;
+        const recht = b.pijlen.filter((p) => p.soort === "recht");
+        expect(recht.length, id + " " + b.id).toBe(1);
+        const p = recht[0]!;
+        expect(p.vast).toBe("eind");
+        expect(Math.hypot(p.van[0] - p.naar[0], p.van[1] - p.naar[1], p.van[2] - p.naar[2])).toBeCloseTo(1, 6);
+        // het eind ligt in het vlak van een actiepaneel: de afstand tot het vlak door drie punten is 0
+        const opVlak = b.papier.filter((q) => q.actie && q.punten.length >= 3).some((q) => {
+          const [a, c, d] = q.punten as [Vec3, Vec3, Vec3];
+          const e1 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+          const e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+          const nn = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+          const l = Math.hypot(nn[0]!, nn[1]!, nn[2]!);
+          return l > 0 && Math.abs(((p.naar[0] - a[0]) * nn[0]! + (p.naar[1] - a[1]) * nn[1]! + (p.naar[2] - a[2]) * nn[2]!) / l) < 0.01;
+        });
+        expect(opVlak, id + " " + b.id).toBe(true);
+        // de pijl gaat niet door karton: het begin ligt niet in een blok
+        const inBlok = b.delen.some((dl) => !dl.geest && [0, 1, 2].every((i) => p.van[i]! > dl.blok.min[i]! + 0.01 && p.van[i]! < dl.blok.max[i]! - 0.01));
+        expect(inBlok, id + " " + b.id).toBe(false);
+      }
+    }
+    expect(n).toBeGreaterThan(8);
+  });
+});

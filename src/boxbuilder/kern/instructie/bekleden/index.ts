@@ -795,6 +795,20 @@ export function bekleden(c: ReceptContext): Beeld[] {
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });
       const tb = totNa(0);
       b.papier = [...klaarD(), ...papier(plat, { actie: (y) => (r.get(y.paneel.id) ?? 0) === 0, ...(tb !== undefined ? { tot: tb } : {}) })];
+      // HM6c (plan 0.8.1, P7, blinde lezer ronde 3): het vel of het begin van de strook ligt al op zijn plaats; een pijl
+      // van buiten, haaks op het vlak, tot op het midden van het paneel toont de handeling "leggen"
+      const pts = g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p)));
+      const drager = onder ?? [...kartonD].sort((p, q) => afstand(p) - afstand(q))[0];
+      if (pts.length >= 3) {
+        const e1 = min(pts[1]!, pts[0]!);
+        const e2 = min(pts[2]!, pts[0]!);
+        let n = eenheid([e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]);
+        // van de drager af: de pijl komt van de kant waar het vel ligt, niet door het karton
+        if (drager && dot(n, min(c0, middenVan([drager]))) < 0) n = maal(n, -1);
+        // niet op het midden: daar staat de code van de plaat of van het vel (BT12); halverwege het midden en een rand
+        const doel = plus(c0, maal(min(maal(plus(pts[0]!, pts[1]!), 0.5), c0), 0.5));
+        b.pijlen.push({ soort: "recht", van: plus(doel, n), naar: doel, vast: "eind" });
+      }
     }
     const alle = vast.length ? vast : skeletD;
     const doelDelen = () => delenVan(skeletD.filter((b) => alle.includes(b) || nieuw.has(b.id)), () => "rest");

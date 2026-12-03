@@ -366,6 +366,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Redenen "onduidelijk": wat de maat meet 19, geen pijl of symbool 18, deel zonder code of code bedekt 12, sluiten en band 10, lijmsymbool zonder lijmvlak 5, overig 4.
   - **Voorbehoud:** één lezer (pakket 4: chitsu B en C, bakkentoren) schreef 33 van de 68 keer "Onduidelijk". Een eerste poging met een anders geschreven opdracht gaf 12 %; die telt niet mee. Het verschil tussen lezers is dus groot; het oordeel "gelijk of verschil" is van één beoordelaar.
   - **Nog niet goed:** de sluiting (snede, band, lipje, lus over de pen); "Leg vel … en wrijf het glad" zonder pijl; de maat in de loep zonder de twee randen waartussen zij geldt.
+- **P7: pijl bij een vel dat op zijn plaats ligt** (HM6c; blinde lezer ronde 3, "geen pijl of symbool", 18 beelden):
+  - De fout: de beelden "Leg vel … op …, op de merktekens, en wrijf het glad" en "Leg het begin van de strook tegen …" toonden alleen het vel op zijn plaats; de lezer zag geen handeling.
+  - `kern/instructie/bekleden/index.ts`: een rechte pijl van buiten, haaks op het vlak, tot op het vel; niet op het midden (daar staat de code).
+  - Regeldocument: rij HM6c. Test in `tests/h25-tekenen.test.ts`.
+  - Veranderde stapbladen (W4): elk beeld "Leg vel … op …" en "Leg het begin van de strook …".
+  - Bekeken: bakkentoren-std 8, o2-std 3, d3-std 6.
+  - Meting (matrix, 132 gevallen): BC23 440 → 24; geen andere telling verandert.
 
 ## Analyse 0.8.1 – 1 december 2026
 
