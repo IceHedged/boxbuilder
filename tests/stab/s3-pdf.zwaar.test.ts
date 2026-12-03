@@ -56,4 +56,20 @@ describe("K4: stappenblad als PDF", () => {
       expect((tekst.match(/\/Type \/Page\b/g) ?? []).length).toBe(s.paginas.length);
       expect(pdf.length).toBeLessThan(max);
     }, 120_000);
+
+  // P1: svg2pdf knipt een formulierobject af op zijn kader; een plat kader (breedte of hoogte 0) laat de draad verdwijnen.
+  it("tortoise 99: geen formulierobject met een plat kader", async () => {
+    const r = leesPatroon(readFileSync(`${REF}/patronen/tortoise-99.json`, "utf8"));
+    if (!r.ok) throw new Error();
+    const inst = expand(r.patroon, 99);
+    const steps = write(inst);
+    const s = maakStappenblad(inst, steps, calc(inst, steps), 2, false);
+    const pdf = await maakStabPdf(s.paginas.map((svg) => ({ svg, formaat: "staand" as const })), s.titel, null, testLetters);
+    const kaders = [...new TextDecoder("latin1").decode(pdf).matchAll(/\/BBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/g)];
+    expect(kaders.length).toBeGreaterThan(0);
+    for (const m of kaders) {
+      expect(Math.abs(Number(m[3]) - Number(m[1]))).toBeGreaterThan(0);
+      expect(Math.abs(Number(m[4]) - Number(m[2]))).toBeGreaterThan(0);
+    }
+  }, 60_000);
 });

@@ -33,6 +33,15 @@ const getal = (s: string) => Math.round(Number(s) * 100) / 100;
 
 /** Elk element als [label, getallen]; <use> uitgerold, coördinaten verschoven met (dx, dy). */
 function plat(stuk: string, b: Map<string, string>, dx: number, dy: number, uit: [string, number[]][]) {
+  // P1/P2: een plat stuk staat direct in de pagina als <g transform="translate(dx dy)">…</g> (geen <use>)
+  const gr = /<g transform="translate\(([-0-9.]+) ([-0-9.]+)\)">([\s\S]*?)<\/g>/;
+  const gm = gr.exec(stuk);
+  if (gm) {
+    plat(stuk.slice(0, gm.index), b, dx, dy, uit);
+    plat(gm[3]!, b, dx + Number(gm[1]), dy + Number(gm[2]), uit);
+    plat(stuk.slice(gm.index + gm[0].length), b, dx, dy, uit);
+    return;
+  }
   for (const m of stuk.matchAll(/<(\/?)(\w+)([^>]*?)\/?>([^<]*)/g)) {
     const [, slot, tag, attr, tekst] = m as unknown as [string, string, string, string, string];
     if (tag === "use") {
@@ -104,5 +113,31 @@ describe("K4: eerdere draden als keten van blokken", () => {
         });
       });
       expect(hergebruikt).toBeGreaterThan(0);
+    });
+});
+
+// P1 (analyse platte draadstukken): een groep in <defs> met breedte of hoogte 0 wordt door svg2pdf weggeknipt
+// (de streekbreedte telt niet mee in het kader). Zo'n stuk mag dus niet in <defs>.
+describe("P1: geen plat kader in <defs>", () => {
+  const kader = (g: string) => {
+    const x: number[] = [], y: number[] = [];
+    for (const m of g.matchAll(/\sd="([^"]*)"/g)) {
+      const n = m[1]!.match(/-?\d*\.?\d+/g)!.map(Number);
+      for (let i = 0; i + 1 < n.length; i += 2) (x.push(n[i]!), y.push(n[i + 1]!));
+    }
+    return x.length ? [Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)] : [1, 1];
+  };
+  for (const [naam, maat, cols, verborgen] of [
+    ["tortoise-99", 99, 2, false],
+    ["tortoise-99", 99, 3, true],
+    ["lotus", 210, 2, false],
+  ] as const)
+    it(`${naam} ${maat} ${cols} kolommen${verborgen ? ", verborgen knoop" : ""}`, () => {
+      zetKetens(true);
+      for (const svg of blad(naam, maat, cols, verborgen))
+        for (const [id, g] of blokken(svg)) {
+          const [b, h] = kader(g);
+          expect(Math.min(b!, h!), id).toBeGreaterThanOrEqual(0.01);
+        }
     });
 });

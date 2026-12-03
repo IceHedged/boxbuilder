@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## Stappenblad: platte draadstukken verdwijnen niet meer in de PDF
+
+Volgens [de analyse](docs/Bound%20–%20analyse%20en%20plan%20stappenblad,%20platte%20draadstukken%20verdwijnen%20in%20de%20PDF.md). Geen nieuwe bibliotheken (W7).
+
+- **Oorzaak:** `keten()` zette de nieuwe draden van een vakje als `<g id="oN">` in `<defs>`. Had zo'n groep breedte of hoogte 0 (bijv. de afhechtlijn 4 → 1 in het eindbeeld, of lijn 5–6 in stap 14–17 van tortoise 99), dan knipte svg2pdf de groep af op dat kader (de streekbreedte telt niet mee) en verdween de lijn. In het SVG stond de lijn wel goed; de eerdere update van het eindbeeld (`doneScene`) was correct.
+- **Omvang:** 333 groepen met een plat kader in 10 referentiepatronen (o.a. dom-tower 55, running-fret 69, stars 78, lotus-blossom 68, tortoise 10).
+- **Fix (P1–P3, `src/stab/teken/stappenblad.ts`):** een stuk met een plat kader (< 0,01 mm) gaat niet in `<defs>` maar direct in de pagina als `<g transform="translate(dx dy)">`, in dezelfde volgorde van tekenen. Dezelfde bescherming in `blok()`.
+- **Tests:** `s6-stappenblad-keten` (geen plat kader in `<defs>`; het uitrollen kent de translate-groep) en `s3-pdf.zwaar` (geen `/BBox` met breedte of hoogte 0). Geen snapshot gewijzigd.
+- V1 (afhechtlijn in het eindbeeld) blijft gelijk aan de andere draden, zoals voorgesteld.
+
 ## Stappenblad StabApp: extra rij in drie kolommen en dunne koplijn
 
 Volgens [het plan](docs/Bound%20–%20plan%20stappenblad,%20extra%20rij%20in%20drie%20kolommen%20en%20dunne%20koplijn.md). Geen nieuwe bibliotheken (W7).

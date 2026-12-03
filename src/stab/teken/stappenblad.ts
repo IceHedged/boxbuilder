@@ -449,7 +449,7 @@ function drawBook(c: Doek, pen: Pen, card: Kaart) {
 /** K4: het boek (en de arcering bij de achterkant) is in veel vakjes gelijk: één keer per pagina tekenen als blok
  * in <defs>, en per vakje een <use> met een verschuiving. Sleutel: aanzicht, schaal en de plaats van de pen
  * ten opzichte van het kaartje. */
-const blokkenPerPagina = new WeakMap<Pagina, Map<string, { id: string; cx: number; cy: number; leeg: boolean }>>();
+const blokkenPerPagina = new WeakMap<Pagina, Map<string, { id: string; cx: number; cy: number; leeg: boolean; plat?: string }>>();
 /** Tekent `teken` één keer per pagina als blok (sleutel + de plaats van de pen ten opzichte van het kaartje) en
  * zet per gebruik een <use> met de verschuiving van het kaartje. */
 function blok(c: Doek, pen: Pen, card: Kaart, sleutel: string, teken: () => void) {
@@ -467,11 +467,13 @@ function blok(c: Doek, pen: Pen, card: Kaart, sleutel: string, teken: () => void
     c.p.delen = echt;
     b = { id: `b${blokken.size + 1}`, cx, cy, leeg: !inhoud };
     blokken.set(k, b);
-    if (!b.leeg) c.p.defs.push(`<g id="${b.id}">${inhoud}</g>`);
+    b.plat = isPlat(inhoud) ? inhoud : undefined; // P3
+    if (!b.leeg && !b.plat) c.p.defs.push(`<g id="${b.id}">${inhoud}</g>`);
   }
   if (b.leeg) return;
   const dx = Math.round(((cx - b.cx) / mm) * 1000) / 1000;
   const dy = Math.round((-(cy - b.cy) / mm) * 1000) / 1000;
+  if (b.plat) return void c.p.ruw(`<g transform="translate(${dx} ${dy})">${b.plat}</g>`);
   c.p.ruw(`<use href="#${b.id}" x="${dx}" y="${dy}"/>`);
 }
 
@@ -492,6 +494,29 @@ interface Keten {
   lagen: [string[], string[]];
   /** Per laag de blokken van de keten, in volgorde. */
   ids: [string[], string[]];
+}
+/** P1: kader van een stuk getekende SVG (paden, cirkels, rechthoeken), zonder streekbreedte. null: niets te meten. */
+function kaderVan(svg: string): { b: number; h: number } | null {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const punt = (x: number, y: number, r = 0) => {
+    x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r);
+  };
+  for (const m of svg.matchAll(/\sd="([^"]*)"/g)) {
+    const g = m[1]!.match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) ?? [];
+    for (let i = 0; i + 1 < g.length; i += 2) punt(g[i]!, g[i + 1]!);
+  }
+  const at = (t: string, n: string) => Number(new RegExp(`\\s${n}="(-?[\\d.e]+)"`).exec(t)?.[1] ?? 0);
+  for (const m of svg.matchAll(/<circle[^>]*>/g)) punt(at(m[0], "cx"), at(m[0], "cy"), at(m[0], "r"));
+  for (const m of svg.matchAll(/<rect[^>]*>/g)) {
+    punt(at(m[0], "x"), at(m[0], "y"));
+    punt(at(m[0], "x") + at(m[0], "width"), at(m[0], "y") + at(m[0], "height"));
+  }
+  return x0 === Infinity ? null : { b: x1 - x0, h: y1 - y0 };
+}
+/** P1: svg2pdf knipt een groep af op het kader zonder streekbreedte; een plat stuk (breedte of hoogte 0) verdwijnt dan. */
+function isPlat(svg: string): boolean {
+  const k = kaderVan(svg);
+  return !!k && (k.b < 0.01 || k.h < 0.01);
 }
 const ketensPerPagina = new WeakMap<Pagina, Map<string, Keten>>();
 const ketenTeller = new WeakMap<Pagina, number>();
@@ -530,14 +555,21 @@ function keten(c: Doek, pen: Pen, card: Kaart, sleutel: string, n: number, laag1
     if (nieuw) {
       const nr = (ketenTeller.get(c.p) ?? 0) + 1;
       ketenTeller.set(c.p, nr);
-      c.p.defs.push(`<g id="o${nr}">${nieuw}</g>`);
-      ids[l].push(`o${nr}`);
+      if (isPlat(nieuw)) {
+        // P1/P2: plat stuk niet in <defs>, maar elk vakje schrijft het zelf (zelfde volgorde van tekenen)
+        ids[l].push(`=${nieuw}`);
+      } else {
+        c.p.defs.push(`<g id="o${nr}">${nieuw}</g>`);
+        ids[l].push(`o${nr}`);
+      }
     }
   }
   ketens.set(k, { cx: bx, cy: by, lagen, ids });
   const dx = Math.round(((cx - bx) / mm) * 1000) / 1000;
   const dy = Math.round((-(cy - by) / mm) * 1000) / 1000;
-  for (const laag of ids) for (const id of laag) c.p.ruw(`<use href="#${id}" x="${dx}" y="${dy}"/>`);
+  for (const laag of ids)
+    for (const id of laag)
+      c.p.ruw(id.startsWith("=") ? `<g transform="translate(${dx} ${dy})">${id.slice(1)}</g>` : `<use href="#${id}" x="${dx}" y="${dy}"/>`);
 }
 
 function boek(c: Doek, pen: Pen, card: Kaart, v: string) {
