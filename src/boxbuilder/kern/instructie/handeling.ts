@@ -191,6 +191,8 @@ export interface Beeld {
   maten: BeeldMaat[];
   symbolen: BeeldSymbool[];
   loep?: Loep;
+  /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */
+  loepDelen?: string[];
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };

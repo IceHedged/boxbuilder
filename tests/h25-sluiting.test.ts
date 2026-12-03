@@ -126,3 +126,51 @@ describe("SU2f (plan 0.8.1, P7, blinde lezer ronde 3): proef met eigen camera, m
     expect(new Set(s.beelden.filter((b) => b !== proef[0]).map((b) => b.groep)).has(proef[0]!.groep)).toBe(false);
   });
 });
+
+describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden, lusje en proef", () => {
+  const stappen = (id: "o3" | "o4" | "o5" | "chitsu" | "bakkentoren", camera: boolean) => {
+    const o = nieuwOntwerpVan(id, "nl", undefined, id);
+    return maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model.stappen.flatMap((s) => s.beelden);
+  };
+  it("SU2g: twee lussen: het beeld van de sneden heeft het symbool herhaal '× 2'", () => {
+    for (const id of ["o4", "chitsu", "bakkentoren"] as const) {
+      const b = stappen(id, false).find((x) => x.zin.sleutel === "beeld.sneden")!;
+      expect(b.symbolen.find((x) => x.soort === "herhaal")?.tekst, id).toBe("× 2");
+    }
+  });
+  it("SU3c: de lengte van de snede van het lusje is de hoofdmaat; de loep staat op de snede", () => {
+    for (const id of ["o3", "o4", "o5"] as const) {
+      const b = stappen(id, true).find((x) => x.zin.sleutel === "beeld.lusjeSnede")!;
+      const l = b.maten.find((x) => x.naam === "l")!;
+      expect(l.hoofd, id).toBe(true);
+      expect(l.waarde).toBe(6);
+      expect(Math.hypot(l.van[0] - l.naar[0], l.van[1] - l.naar[1], l.van[2] - l.naar[2])).toBeCloseTo(6, 3);
+      expect(b.maten.find((x) => x.naam === "p")!.hoofd).toBeFalsy();
+      expect(b.loep, id).toBeDefined();
+      const mid = [0, 1, 2].map((i) => (l.van[i]! + l.naar[i]!) / 2);
+      expect(Math.hypot(...mid.map((v, i) => v - b.loep!.midden[i]!))).toBeLessThan(1);
+    }
+  });
+  it("SU3d: het lusje komt haaks op het front, van buiten", () => {
+    for (const id of ["o3", "o4", "o5"] as const) {
+      const b = stappen(id, false).find((x) => x.zin.sleutel === "beeld.lusjeDoor")!;
+      const front = b.delen.find((d) => d.rol === "gastheer")!.blok;
+      const m = [0, 1, 2].map((i) => front.max[i]! - front.min[i]!);
+      const dun = m.indexOf(Math.min(...m));
+      expect(Math.abs(b.beweging!.richting[dun]!), id).toBe(1);
+      expect(b.beweging!.afstand).toBe(15);
+    }
+  });
+  it("SH3h: de proef van de sluiting heeft een loep op één lus met zijn pen", () => {
+    for (const id of ["o4", "chitsu", "bakkentoren"] as const) {
+      const b = stappen(id, true).find((x) => x.zin.sleutel === "beeld.sluitProef")!;
+      expect(b.loepDelen!.length, id).toBeGreaterThan(1);
+      expect(b.loep, id).toBeDefined();
+      expect(b.loep!.vergroting).toBeGreaterThanOrEqual(2);
+      expect(b.loep!.vergroting).toBeLessThanOrEqual(4);
+      const boog = b.delen.find((d) => d.blok.id === b.loepDelen![0])!.blok;
+      const mb = [0, 1, 2].map((i) => (boog.min[i]! + boog.max[i]!) / 2);
+      expect(Math.hypot(...mb.map((v, i) => v - b.loep!.midden[i]!))).toBeLessThan(20);
+    }
+  });
+});

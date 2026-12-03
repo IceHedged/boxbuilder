@@ -167,6 +167,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // a. sneden aftekenen en snijden
   const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
+  // SU2g (plan 0.8.1, P7, blinde lezer ronde 4): de loep toont de sneden van één lus; bij meer lussen zegt het symbool
+  // "× n" dat de handeling op elke plaats gebeurt (de zin noemt alle sneden)
+  if (n > 1) a.symbolen.push({ soort: "herhaal", tekst: `× ${n}` });
   if (sneden.length >= 2) {
     const [s0, s1] = sneden as [(typeof sneden)[0], (typeof sneden)[0]];
     const m0 = middenVan([{ ...plaat, min: s0.van, max: s0.naar }]);
@@ -298,6 +301,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const mp = middenVan(pt);
     const n = eenheidVan(mp, mb);
     proef.pijlen.push({ soort: "recht", van: plus(mb, n), naar: mb, vast: "eind" });
+    // SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op de eerste lus met zijn pen en lipje (binnen 20 mm);
+    // de lussen liggen uit elkaar en zijn samen te groot voor een loep
+    proef.loepDelen ??= [bg.id, ...pt.map((z) => z.id), ...dicht.filter((z) => (z.code === "pen" || z.code === "lipje") && ids.has(z.id) && Math.hypot(...middenVan([z]).map((v, i) => v - mb[i]!)) < 20).map((z) => z.id)];
   }
   return uit.lijst;
 }
@@ -350,11 +356,19 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const op: [number, number, number] = [0, 1, 0];
   const a = uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
   a.richtlijnen = sneden;
-  a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", hoofd: true, opzij: op });
-  const baan = vrijeBaan(actie, rest);
-  if ("fout" in baan) throw new Error(`HM2: ${baan.fout} (${c.stap.id})`);
+  // SU3c (plan 0.8.1, P7, blinde lezer ronde 4): de lengte van de snede staat in het beeld (zij stond alleen in de zin).
+  // Zij is de hoofdmaat: de loep staat op de snede. De plaats vanaf de rand is een gewone maat in het beeld zelf.
+  a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(l * 10) / 10, naam: "l", hoofd: true, opzij: op });
+  a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", opzij: op });
+  const baan0 = vrijeBaan(actie, rest);
+  if ("fout" in baan0) throw new Error(`HM2: ${baan0.fout} (${c.stap.id})`);
+  // SU3d (plan 0.8.1, P7, blinde lezer ronde 4; als SU2e): het lusje komt haaks op het front, van de kant waar het
+  // blijft uitsteken; niet van boven langs de wand. Alleen als die baan vrij is (HM2)
+  const baan = haaksOfVrij(actie, rest, asRichting(dunsteAs(front), middenVan(actie), middenVan([front])), baan0);
   const begin = verplaats(actie, maal(baan.weg, baan.afstand));
-  const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  // SU3d: het lusje hangt buiten het front. Dit beeld heeft zijn eigen groep en dus zijn eigen camera (KH1): de camera
+  // waarin het lusje te zien is. De camera van de andere beelden van de lade verandert niet.
+  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
   b.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };

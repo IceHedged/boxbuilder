@@ -403,6 +403,23 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - **Geen verbetering ten opzichte van ronde 3.** De meting is grof: 30 beelden waren in ronde 3 onduidelijk en nu niet, 32 beelden andersom, 38 in beide rondes. Een verschil van enkele procenten tussen twee rondes zegt niets.
   - Blijft bij de sluiting in beide rondes: wat de maat 4 mm bij de lus en 24/25 mm bij het lipje meet, hoe lus en pen in elkaar gaan, de lengte van de snede, of het lusje door de snede gaat.
   - Voorbehoud: oordeel van één beoordelaar; de lezers stonden halverwege stil (limiet) en gingen daarna verder; een fout aantal sneden telt in deze ronde als verschil (4 beelden).
+- **P7: sluiting en lusje na blinde lezer ronde 4** (SU2g, SU3c, SU3d, SH3h):
+  - SU2g: het beeld "sneden" heeft bij twee lussen het symbool herhaal "× 2". De loep toont de sneden van één lus; lezers lazen 2 sneden, de zin zegt 4.
+  - SU3c: het beeld "snede in het front" toont de lengte van de snede (6 mm) als hoofdmaat, met de loep op de snede. De plaats vanaf de rand blijft als gewone maat in het beeld.
+  - SU3d: het lusje komt haaks op het front, van buiten (was: van boven langs de wand). Het beeld heeft zijn eigen groep en dus zijn eigen camera; de camera van de andere beelden van de lade verandert niet.
+  - SH3h: de proef "Sluit de doos" heeft een loep (2:1 tot 4:1) op één lus met zijn pen en lipje (`Beeld.loepDelen`, `camera.ts`).
+  - Regeldocument: rijen SU2g, SU3c, SU3d, SH3h. Tests in `tests/h25-sluiting.test.ts`. Beeldcontrole (`rood-081.json`) ongewijzigd.
+  - Veranderde stapbladen (W4): sluiting (chitsu A/B/C, o4, bakkentoren: beelden "sneden" en "sluit de doos") en lusje (o3, o4, o5, d2, d6: beelden "snede" en "lusje door de snede").
+  - Bekeken: o3-std 14, chitsu-A-std 4.
+  - Geprobeerd en teruggedraaid: de lus als geest op zijn eindplaats met de maat 4 mm. De geest is in de loep (20:1) niet te zien; de maat hing dan los boven de plaat.
+- **P7 afgesloten; open punten (bekend gebrek):**
+  - De blinde lezer is na deze wijzigingen niet opnieuw gedraaid. Stand ronde 4: 26 % (sluiting 67 %).
+  - Sluiting: wat de maat 4 mm bij de lus meet en wat de maat 24/25 mm bij het lipje meet, staat alleen in de zin.
+  - o3-std 14b: de naam "lusje" staat voor een deel achter de loep.
+  - o4-std 9b: de band komt van onder de liggende kast. Bakkentoren 7d: het lipje begint 127 mm van zijn plaats.
+  - o2-std 10b: de maat 2,2 mm staat op de linnen strook.
+  - De zin "Schuif … in vak 1" bij een deksel of kap (bakkentoren-d5 16a, d7 15a, 15b): de lezer leest "over", niet "in vak".
+  - Scharnier, buitenstrook om de rand (d2 5e/5f, d4 4e/4f): de lezer wijst een andere plaats aan.
 
 ## Analyse 0.8.1 – 1 december 2026
 

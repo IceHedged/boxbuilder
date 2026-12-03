@@ -457,10 +457,21 @@ export function zetLoep(b: Beeld): void {
     // SH3d (plan 0.8.1, P5, O10; BC25): passen alle actiedelen samen niet (de twee uiteinden van de band liggen uit
     // elkaar), dan staat de loep op het eerste actiedeel alleen, als dat een klein detail is.
     // (alleen als de actiedelen samen een klein detail van BB7 zijn: korte zijde < 8 mm, lange zijde < 30 mm)
+    // SH3h: het beeld wijst zelf de delen voor de loep aan (de proef van de sluiting: één lus met zijn pen)
+    if (b.loepDelen?.length) {
+      const set = new Set(b.loepDelen);
+      const kies = vh.filter((v) => set.has(v.deel));
+      if (kies.length) {
+        const pts = kies.flatMap((v) => v.punten.map(projecteer));
+        klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
+        lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
+        midden = zwaartepunt(wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten));
+      }
+    }
     const alle = vh.flatMap((v) => v.punten.map(projecteer));
     const wa = Math.max(...alle.map((p) => p.x)) - Math.min(...alle.map((p) => p.x));
     const ha = Math.max(...alle.map((p) => p.y)) - Math.min(...alle.map((p) => p.y));
-    if (!proef() && Math.min(wa, ha) * s < 8 && Math.max(wa, ha) * s < 30) proef(vh[0]!.deel);
+    if (klein === undefined && !proef() && Math.min(wa, ha) * s < 8 && Math.max(wa, ha) * s < 30) proef(vh[0]!.deel);
     // SH3e: een actiedeel zonder maat: ten hoogste 4:1 (een grotere vergroting toont één kleur)
     if (klein !== undefined) grens = 4;
   }
