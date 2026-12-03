@@ -1,5 +1,7 @@
 // Plan 0.8, W6 (H25.6.1, RC1–RC3, OM1): skelet bouwen en omdraaien. Elke skeletstap heeft beelden per code; geen
 // dubbel beeld of dubbele zin (BC11); een ondersteboven onderdeel wordt rechtop gebouwd; een los deel wordt niet gelijmd.
+import { bc34, bc4 } from "../src/boxbuilder/kern/instructie/controle";
+import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 import { describe, expect, it } from "vitest";
 import { bc11 } from "../src/boxbuilder/kern/instructie/controle";
 import { opsomming, reeksen } from "../src/boxbuilder/kern/instructie/recept";
@@ -89,5 +91,40 @@ describe("TS4, K14 (plan 0.8.1, P5, O12): geen interne naam in de kop", () => {
     const koppen = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.map((s) => zinTekst(tk, s.kop));
     expect(koppen.filter((k) => k.includes("vlak."))).toEqual([]);
     expect(koppen.some((k) => k.endsWith("– Lade buiten 2"))).toBe(true);
+  });
+});
+
+describe("RC1b, BC34 (plan 0.8.1, P6, O16): geen deel wordt klaargelegd", () => {
+  const modelVan = (id: string) => {
+    const o = matrix().find((x) => x.id === id)!.maak();
+    const r0 = berekenTemplate(o);
+    const r = o.onderdelen ? { ...r0, blokken: pasOnderdelenToe(r0.blokken, o.onderdelen) } : r0;
+    return maakBeeldmodel(o, r, { camera: false }).model;
+  };
+  it("een kleine kraag: D1, dan de korte wanden, dan D2; elk deel raakt het vorige", () => {
+    const m = modelVan("kraagdoos-klein");
+    const s = m.stappen.find((x) => x.id === "kraag.skelet")!;
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.wandOpTafel", "beeld.wandenTegen", "beeld.wandTegen", "beeld.haaks"]);
+    expect(s.beelden.map((b) => (b.noemt ?? []).join())).toEqual(["D1", "E1,E2", "D2", ""]);
+    expect(bc34(m)).toEqual([]);
+  });
+  it("een kruis van schotten: het tweede schot schuift van boven in de inkeping van het eerste", () => {
+    const m = modelVan("d4-kruis");
+    const s = m.stappen.find((x) => x.id === "schotten.middenbak.skelet")!;
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.wandOpTafel", "beeld.kruisSchuif"]);
+    const b = s.beelden[1]!;
+    expect(b.beweging!.richting).toEqual([0, -1, 0]);
+    expect(b.delen.filter((d) => d.rol === "gastheer").map((d) => d.blok.id)).toEqual(["SK1"]);
+    expect(b.lijm).toEqual([]);
+    // BC4: het schot schuift door de inkeping: geen botsing in de baan
+    expect(bc4(m)).toEqual([]);
+    expect(bc34(m)).toEqual([]);
+  });
+  it("BC34: een beeld 'klaarleggen' is een fout, behalve bij de middendriehoek van D2", () => {
+    const m = modelVan("d2-n1");
+    expect(m.stappen.some((s) => s.beelden.some((b) => b.zin.sleutel === "beeld.losDeel"))).toBe(true);
+    expect(bc34(m)).toEqual([]);
+    const fout = { ...m, stappen: m.stappen.map((s) => (s.id.startsWith("middendriehoek.") ? { ...s, id: "kraag.skelet" } : s)) };
+    expect(bc34(fout)).toEqual([expect.stringContaining("raakt niets en wordt klaargelegd")]);
   });
 });

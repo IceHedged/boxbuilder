@@ -11,7 +11,7 @@ import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
-import { doorsnedeOppervlak, doos, lichaam, overlapVolume } from "./geometrie";
+import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
@@ -80,25 +80,6 @@ function diepteIn(p: Vec3, l: { n: Vec3; c: number }[]): number {
 }
 
 /** BC3, BR5: geen overlap van vaste delen (< 0,01 mm³); papier niet meer dan 0,05 mm in karton. */
-/**
- * BC3b: twee rechte platen die elkaar loodrecht kruisen (de dunne assen verschillen) en waarvan de overlap precies
- * dikte × dikte is: een kruis met inkepingen (D6, O1: kruisschotten). Ze grijpen in elkaar; dat is geen overlap.
- */
-function kruisMetInkeping(a: Blok3D, b: Blok3D): boolean {
-  // KH2b: een blok dat een kwartslag gedraaid is (een gekantelde kast) is nog steeds een rechte doos
-  const recht = (x: Blok3D) => !x.vorm || [0, 1, 2, 4, 5, 6, 8, 9, 10].every((i) => [0, 1, -1].some((w) => Math.abs(x.vorm!.matrix[i]! - w) < 1e-9));
-  if (!recht(a) || !recht(b) || a.prisma || b.prisma) return false;
-  const ma = [0, 1, 2].map((i) => a.max[i]! - a.min[i]!);
-  const mb = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
-  const da = ma.indexOf(Math.min(...ma));
-  const db = mb.indexOf(Math.min(...mb));
-  if (da === db || ma[da]! > 5 || mb[db]! > 5) return false;
-  const o = [0, 1, 2].map((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!));
-  // een kruis: elke plaat steekt aan beide kanten door de andere heen (een hoek is geen kruis)
-  const door = (x: Blok3D, y: Blok3D, as: number) => x.min[as]! < y.min[as]! - 0.5 && x.max[as]! > y.max[as]! + 0.5;
-  return Math.abs(o[da]! - ma[da]!) < 0.01 && Math.abs(o[db]! - mb[db]!) < 0.01 && door(a, b, db) && door(b, a, da);
-}
-
 export function bc3(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
@@ -165,12 +146,17 @@ export function botsingInBaan(b: Beeld): string | undefined {
   const afBegin = Math.hypot(c[0] - w.begin[0], c[1] - w.begin[1], c[2] - w.begin[2]);
   const start = afBegin < 0.5 ? 0 : -w.afstand;
   const n = Math.max(2, Math.ceil(w.afstand));
+  // BC3b, RC1b: een schot dat in de eindstand met een ander schot een kruis met inkepingen vormt, schuift door de
+  // inkeping: dat paar is geen botsing
+  const fe = start + w.afstand;
+  const eind = schuifMat([w.richting[0] * fe, w.richting[1] * fe, w.richting[2] * fe]);
+  const inkeping = (x: Blok3D, r: Blok3D) => kruisMetInkeping(transformeer(x, eind), r);
   for (let i = 0; i <= n; i++) {
     const f = start + (w.afstand * i) / n;
     const t = schuifMat([w.richting[0] * f, w.richting[1] * f, w.richting[2] * f]);
     for (const a of actie) {
       const at = transformeer(a, t);
-      for (const r of rest) if (overlapVolume(at, r) >= 0.01) return `${a.id} raakt ${r.id}`;
+      for (const r of rest) if (!inkeping(a, r) && overlapVolume(at, r) >= 0.01) return `${a.id} raakt ${r.id}`;
     }
   }
   return undefined;
@@ -623,8 +609,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -1128,6 +1114,19 @@ export function bc25(m: Beeldmodel): string[] {
   return uit;
 }
 
+/**
+ * BC34 (RC1b; plan 0.8.1 P6, O16): een skeletstap legt geen deel "klaar". Een deel dat niets raakt, is een fout van
+ * het recept. Uitzondering: de tweede plaat van de middendriehoek van D2 (de template zegt dat hij los blijft).
+ */
+export function bc34(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    if (s.id.startsWith("middendriehoek.")) continue;
+    for (const b of s.beelden) if (b.zin.sleutel === "beeld.losDeel") uit.push(`stap ${s.nummer} (${s.id}), ${fmt(b)}: ${(b.noemt ?? []).join(", ")} raakt niets en wordt klaargelegd`);
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1146,6 +1145,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC32: bc32(m, ctx),
     BC33: bc33(m),
     BC25: bc25(m),
+    BC34: bc34(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

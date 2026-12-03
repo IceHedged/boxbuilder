@@ -276,6 +276,16 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - `Loep.vergroting` is een getal (was 2, 3 of 4). Regeldocument: nieuwe rij SH3e (vervangt "2:1, 3:1 of 4:1" van SH3 en "< 30 mm" van BB7). Tests in `tests/h25-beeldcontrole-081.test.ts`.
   - Alle stapbladen met een loep zijn veranderd (W4).
   - **Nog niet goed:** bij een hoge vergroting toont de loep de maat op een vlak in één kleur, zonder de randen waartussen de maat ligt (o2 10b: 3,3 mm van de rand; o2 7b: de spleet van 3 mm terwijl de platen nog boven het linnen hangen). De maat is leesbaar; de plaats is niet duidelijker dan eerst. Een klein actiedeel dat achter karton ligt of dezelfde kleur heeft als zijn achtergrond, geeft een loep in één kleur (kraagdoos 4k, veelhoek-opgezet 6b). Bekeken: 8 loepen.
+- **P6: het skelet legt geen deel meer klaar** (RC1b, O16; nieuwe controle BC34 6 → 0):
+  - De fout: een deel dat niets raakte, kreeg het beeld "Leg … klaar naast het werkstuk". Zo werd de kraag van een kleine kraagdoos niet gebouwd, en het kruis van schotten van O3, D3 en D4 ook niet.
+  - Oorzaak 1 (kraagdoos-klein): de spleet tussen de kraagwanden is precies 0,1 mm, de grens van de contactherkenning. Door afronding van de machine was dat soms geen contact. `kern/instructie/geometrie.ts` (`contactVlakken`): de grens is nu 0,1 mm + 0,000001.
+  - Oorzaak 2 (kruis): twee schotten met een halve inkeping kruisen elkaar; ze raken elkaar niet met een zijvlak. `kern/instructie/bouwen.ts`: het tweede schot schuift van boven in de inkeping van het eerste, zonder lijm. Nieuwe zin `beeld.kruisSchuif` (nl en en): "Schuif SL1 van boven in de inkeping van SK1."
+  - `bouwen.ts`: een groep die nog niets raakt, wacht tot een latere groep geplaatst is (RC1b a).
+  - `kruisMetInkeping` staat nu in `geometrie.ts` (was `controle.ts`). BC4 telt een schot dat door zijn inkeping schuift niet als botsing (zoals BC3b).
+  - Nieuwe controle BC34 (`bc34`): geen beeld "klaarleggen" buiten de middendriehoek van D2. Regeldocument: rij RC1b en BC34. Tests in `tests/h25-skelet.test.ts`. BC34 staat in de lijst KLAAR.
+  - Veranderde stapbladen (W4): kraagdoos-klein stap 5; o3-kruis stap 5 en 18; d3-vakken stap 3; d4-kruis stap 3.
+  - Meting: BC34 6 → 0, BC23 503 → 497, BC31 7 → 8; geen andere telling veranderd.
+  - **Nog niet goed:** BC31 +1 (kraagdoos-klein 5b): de eerste kraagwand staat alleen op zijn rand van 92 mm² terwijl de korte wanden komen (5a had die fout al). De schotten van O3, D3 en D4 hebben geen bekleedstap; het regeldocument (H12.6) zegt dat een schot bekleed is als het kruis in elkaar schuift. Dat is niet onderzocht. De nieuwe beelden zijn gemeten, niet bekeken.
 
 ## Analyse 0.8.1 – 1 december 2026
 

@@ -1650,6 +1650,7 @@
   "wikkel.da.hulpDubbel": "Staat de naaivolgorde niet binnen de juiste wikkel, of staat hij op de kop? Draai het vel anders om. Druk af met omslaan langs de lange zijde (A4 staand). Lukt dat niet: probeer omslaan langs de korte zijde.",
   "beeld.snijden": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
   "beeld.bodemOpTafel": "Leg {actie} plat op de tafel.",
+  "beeld.kruisSchuif": "Schuif {actie} van boven in de inkeping van {gastheer}.",
   "beeld.losDeel": "Leg {actie} klaar naast het werkstuk: een los deel voor later.",
   "beeld.plaatOp": "Lijm {actie} plat op {gastheer}.",
   "beeld.wandOpTafel": "Zet {actie} rechtop op de tafel.",

@@ -1650,6 +1650,7 @@
   "wikkel.da.hulpDubbel": "Is the sewing order not inside the correct wrapper, or is it upside down? Turn the sheet over in the other way. Print with flip on the long edge (A4 portrait). If that does not work: try flip on the short edge.",
   "beeld.snijden": "Cut the parts from the board, as on the cutting list.",
   "beeld.bodemOpTafel": "Lay {actie} flat on the table.",
+  "beeld.kruisSchuif": "Slide {actie} from above into the notch of {gastheer}.",
   "beeld.losDeel": "Set {actie} ready next to the work: a loose part for later.",
   "beeld.plaatOp": "Glue {actie} flat onto {gastheer}.",
   "beeld.wandOpTafel": "Stand {actie} upright on the table.",

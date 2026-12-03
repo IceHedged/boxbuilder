@@ -5,7 +5,7 @@
 import { eigenBlokken } from "../onderdelen";
 import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
-import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
+import { contactVlakken, kruisMetInkeping, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, isStrook, naamOpTekening, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 
 const opp = (b: Blok3D) => {
@@ -61,7 +61,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
   const groepen = bouwvolgorde(blokken);
   const geplaatst: Blok3D[] = [...al];
   let gelijmd = false;
-  groepen.forEach((groep, i) => {
+  // RC1b (plan 0.8.1, P6, O16): in elkaar grijpen als een kruis met inkepingen (BC3b) is ook vastzitten
+  const kruisMet = (groep: Blok3D[]) => geplaatst.filter((p) => groep.some((q) => kruisMetInkeping(p, q)));
+  const doe = (groep: Blok3D[], i: number) => {
     const namen = groep.map((b) => b.id);
     // TS3 (W10, STOP 2): de zin noemt de delen zoals de tekening: het id als dat met de code begint (B1), anders de code
     // (bakkentoren: WA2 heet WK op de tekening)
@@ -77,6 +79,27 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       return;
     }
     const contact0 = contactVlakken(groep, geplaatst);
+    // RC1b: het tweede schot van een kruis schuift van boven in de inkeping van het eerste (H12.6); geen lijm
+    const kruis = contact0.length === 0 ? kruisMet(groep) : [];
+    if (kruis.length) {
+      const h = omhulling(groep);
+      const hoog = h.max[1] - h.min[1] + 10;
+      const begin = verplaats(groep, [0, hoog, 0]);
+      const b = uit.voeg({
+        soort: "plaatsen",
+        zin: zin("beeld.kruisSchuif", { actie: opsomming(genoemd), gastheer: opsomming(toon(kruis.map((p) => p.id))) }),
+        noemt: genoemd,
+        delen: [...delenVan(geplaatst, (z) => (kruis.includes(z) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
+      });
+      b.beweging = { actie: namen, richting: [0, -1, 0], afstand: hoog, begin: middenVan(begin), eind: middenVan(groep) };
+      for (const x of begin) {
+        const vp = voorPunt([x], [0, -1, 0]);
+        b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
+      }
+      b.richtlijnen = richtlijnen(begin, groep, [0, -1, 0]);
+      geplaatst.push(...groep);
+      return;
+    }
     // RC1: een los deel (raakt niets van het geplaatste; D2: de tweede plaat van de middendriehoek) wordt niet
     // gelijmd: het ligt klaar naast het werkstuk en komt later op zijn plaats
     if (contact0.length === 0) {
@@ -115,7 +138,14 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     }
     b.richtlijnen = richtlijnen(begin, groep, w);
     geplaatst.push(...groep);
-  });
+  };
+  // RC1b (O16): een groep die nog niets raakt, wacht tot een latere groep geplaatst is (een kleine kraag: de tweede
+  // lange wand raakt alleen de korte wanden). Raakt geen enkele groep iets, dan blijft de volgorde van RC1.
+  const wachtrij = [...groepen];
+  for (let i = 0; wachtrij.length; i++) {
+    const k = i === 0 ? 0 : Math.max(0, wachtrij.findIndex((x) => contactVlakken(x, geplaatst).length > 0 || kruisMet(x).length > 0));
+    doe(wachtrij.splice(k, 1)[0]!, i);
+  }
   // RC2: laatste beeld: haaks controleren (alleen als er iets gelijmd is)
   if (gelijmd) uit.voeg({ soort: "controleren", zin: zin("beeld.haaks"), delen: delenVan(geplaatst, () => "rest"), symbolen: [{ soort: "haaks" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: "10 min" }] : [])] });
   return uit.lijst;

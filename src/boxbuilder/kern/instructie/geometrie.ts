@@ -101,7 +101,7 @@ export function contactVlakken(actie: Blok3D[], rest: Blok3D[], ookStroken: bool
   const vr = rest.filter(mee).flatMap(vlakkenVan);
   for (const a of va) for (const b of vr) {
     if (dot(a.normaal, b.normaal) > -0.999) continue;
-    if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > tol) continue;
+    if (Math.abs(dot(b.normaal, a.punten[0]!) - dot(b.normaal, b.punten[0]!)) > tol + 1e-6) continue; // (+ 1e-6: een spleet van precies 0,1 mm is contact, ook na afronding van de machine; O16)
     const o = overlapInVlak(a, b);
     if (o > 1) uit.push({ actie: a, gastheer: b, normaal: b.normaal, oppervlak: o });
   }
@@ -330,4 +330,23 @@ export function papierInKarton(punten: Vec3[], karton: Blok3D[]): boolean {
     const l = lichaam(k);
     return proef.some((q) => [0, 1, 2].every((i) => q[i]! >= d.min[i]! && q[i]! <= d.max[i]!) && -Math.max(...l.map((v) => dot(v.n, q) - v.c)) > 0.05);
   });
+}
+
+/**
+ * BC3b: twee rechte platen die elkaar loodrecht kruisen (de dunne assen verschillen) en waarvan de overlap precies
+ * dikte × dikte is: een kruis met inkepingen (D6, O1: kruisschotten). Ze grijpen in elkaar; dat is geen overlap.
+ */
+export function kruisMetInkeping(a: Blok3D, b: Blok3D): boolean {
+  // KH2b: een blok dat een kwartslag gedraaid is (een gekantelde kast) is nog steeds een rechte doos
+  const recht = (x: Blok3D) => !x.vorm || [0, 1, 2, 4, 5, 6, 8, 9, 10].every((i) => [0, 1, -1].some((w) => Math.abs(x.vorm!.matrix[i]! - w) < 1e-9));
+  if (!recht(a) || !recht(b) || a.prisma || b.prisma) return false;
+  const ma = [0, 1, 2].map((i) => a.max[i]! - a.min[i]!);
+  const mb = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  const da = ma.indexOf(Math.min(...ma));
+  const db = mb.indexOf(Math.min(...mb));
+  if (da === db || ma[da]! > 5 || mb[db]! > 5) return false;
+  const o = [0, 1, 2].map((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!));
+  // een kruis: elke plaat steekt aan beide kanten door de andere heen (een hoek is geen kruis)
+  const door = (x: Blok3D, y: Blok3D, as: number) => x.min[as]! < y.min[as]! - 0.5 && x.max[as]! > y.max[as]! + 0.5;
+  return Math.abs(o[da]! - ma[da]!) < 0.01 && Math.abs(o[db]! - mb[db]!) < 0.01 && door(a, b, db) && door(b, a, da);
 }
