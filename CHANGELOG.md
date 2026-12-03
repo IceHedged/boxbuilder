@@ -388,6 +388,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Bekeken: bakkentoren-std 7, o4-std 9, chitsu-B-std 4.
   - Meting (matrix, 132 gevallen): geen verandering in de tellingen.
   - **Nog niet goed (sluiting):** de lezer weet zonder zin niet wat de maten 6, 10, 4 en 24 mm meten; de plaats van de sneden op de plaat heeft geen maat; het beeld "Sluit de doos" toont alleen een pijl naar de lus. In chitsu 4e is de sluiting pas in het beeld "van achter" te zien. In o4 9b komt de band van onder de liggende kast.
+- **P7: proef van de sluiting met eigen camera; "meet na" bij de sneden** (SU2f; blinde lezer ronde 3, sluiting):
+  - De fout: de proef "Sluit de doos" kreeg de camera van de beelden a–d (de kast open en plat). In chitsu was de sluiting dan niet te zien; er volgde een extra beeld "van achter".
+  - `kern/instructie/overig.ts`: de proef heeft een eigen cameragroep. Het beeld "sneden" heeft het symbool meet na (S7: de plaats van de lus is een "meet na"-maat).
+  - Regeldocument: rij SU2f. Tests in `tests/h25-sluiting.test.ts`.
+  - Veranderde stapbladen (W4): de stap sluiting van elke doos met een sluiting (symbool bij a; camera van e; chitsu: één beeld minder).
+  - Bekeken: chitsu-B-std 4, o4-std 9, bakkentoren-std 7.
+  - Meting (matrix, 132 gevallen): BC2b 1906 → 1893; geen andere telling verandert.
+  - **Niet gedaan (sluiting):** een maat voor de plaats van de sneden (S7 zegt: meet na, na de proefvouw). Wat de maten 6, 10, 4 en 24 mm meten, staat in de zin, niet in de tekening. In o4 9b komt de band van onder de liggende kast.
 
 ## Analyse 0.8.1 – 1 december 2026
 

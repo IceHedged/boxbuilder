@@ -165,7 +165,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const sneden = poten.map((p) => snedeOp(p, plaat));
   const n = s.posities.length;
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39: de plaat waarin gesneden wordt
+  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
   if (sneden.length >= 2) {
     const [s0, s1] = sneden as [(typeof sneden)[0], (typeof sneden)[0]];
@@ -286,7 +286,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // e. de proef in de stand dicht (de lus over de pen)
   const zicht = new Set([...blokken.map((z) => z.id)]);
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((z) => zicht.has(z.id));
-  const proef = uit.voeg({ soort: "controleren", zin: zin("beeld.sluitProef"), noemt: ["lus"], delen: delenVan(dicht, (z) => (ids.has(z.id) ? "actie" : "rest")) });
+  // SU2f (plan 0.8.1, P7, blinde lezer ronde 3): de proef staat in een andere stand (dicht) dan de beelden a–d; zij
+  // heeft haar eigen groep en dus haar eigen camera (KH1): de camera waarin de sluiting te zien is
+  const proef = uit.voeg({ soort: "controleren", groep: `${c.stap.onderdeel ?? c.stap.id}.proef`, zin: zin("beeld.sluitProef"), noemt: ["lus"], delen: delenVan(dicht, (z) => (ids.has(z.id) ? "actie" : "rest")) });
   // SU2d (plan 0.8.1, P7, blinde lezer): de proef toont de handeling: per lus een pijl van buiten naar de boog van de
   // lus, loodrecht op de plaat (de lus gaat over de pen)
   for (const bg of dicht.filter((z) => z.code === "lus" && !/[ab]$/.test(z.id))) {

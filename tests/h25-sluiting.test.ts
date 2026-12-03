@@ -111,3 +111,18 @@ describe("SU2e (plan 0.8.1, P7, blinde lezer ronde 3): band en lipje komen haaks
     expect(Math.abs(band.beweging!.richting[1]!)).toBe(0);
   });
 });
+
+describe("SU2f (plan 0.8.1, P7, blinde lezer ronde 3): proef met eigen camera, meet na bij de sneden", () => {
+  it.each(["chitsu", "o4", "bakkentoren"] as const)("%s", (id) => {
+    const { model } = maak(id);
+    const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
+    const sneden = s.beelden.find((b) => b.zin.sleutel === "beeld.sneden")!;
+    expect(sneden.symbolen.map((x) => x.soort)).toContain("meetNa");
+    const proef = s.beelden.filter((b) => b.zin.sleutel === "beeld.sluitProef");
+    // één beeld: de sluiting is in de eigen camera te zien, geen beeld van achter
+    expect(proef.length).toBe(1);
+    expect(proef[0]!.vanAchter).toBeFalsy();
+    expect(proef[0]!.groep.endsWith(".proef")).toBe(true);
+    expect(new Set(s.beelden.filter((b) => b !== proef[0]).map((b) => b.groep)).has(proef[0]!.groep)).toBe(false);
+  });
+});
