@@ -1713,6 +1713,7 @@
   "beeld.maat": "{waarde} mm van {rand}",
   "beeld.tegen": "tegen {rand}",
   "beeld.aandrukken": "Druk {actie} aan en laat drogen onder een gewicht.",
+  "beeld.aandrukkenMeet": "Druk {actie} aan en meet na: {maten}. Laat drogen onder een gewicht.",
   "beeld.inzetAchter": "Zet {actie} in {gastheer}, {achter} mm van de achterrand.",
   "beeld.inzet": "Zet {actie} in {gastheer}.",
   "beeld.inzetFlappen": "Zet {actie} in {gastheer}; de flappen van {f} mm komen op de wanden.",

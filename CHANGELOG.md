@@ -373,6 +373,13 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Veranderde stapbladen (W4): elk beeld "Leg vel … op …" en "Leg het begin van de strook …".
   - Bekeken: bakkentoren-std 8, o2-std 3, d3-std 6.
   - Meting (matrix, 132 gevallen): BC23 440 → 24; geen andere telling verandert.
+- **P7: aanslagmaat in het beeld waar zij te zien is** (SH3g; open punt van BT12a/SH3f):
+  - De fout: in o5-klein 6a en d2-klein 8a hangt de legplank boven de romp en ligt de maat "20 mm van de achterrand" achter de wand; de maat was niet te zien.
+  - `kern/instructie/camera.ts`: de maat staat nu in het volgende beeld (aandrukken), waar zij te zien is. De zin van dat beeld noemt de maat (TS3).
+  - Nieuwe tekst: `beeld.aandrukkenMeet` (nl: "Druk {actie} aan en meet na: {maten}. Laat drogen onder een gewicht."; en: "Press {actie} down and check: {maten}. Let it dry under a weight.").
+  - Regeldocument: rij SH3g. Tests in `tests/h25-tekenen.test.ts`.
+  - Veranderde stapbladen (W4): o5-klein 6a en 6b, d2-klein 8a en 8b. Bekeken: o5-klein 6.
+  - Meting (matrix, 132 gevallen): geen verandering in de tellingen (BC12 blijft 3).
 
 ## Analyse 0.8.1 – 1 december 2026
 

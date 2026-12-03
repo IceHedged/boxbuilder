@@ -15,6 +15,8 @@ import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
+import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { matrix } from "../scripts/analyse-matrix";
 
 const doos = (id: string, min: Vec3, max: Vec3): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, code: b.id, ...extra });
@@ -312,5 +314,32 @@ describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat 
       }
     }
     expect(n).toBeGreaterThan(8);
+  });
+});
+
+describe("SH3g (plan 0.8.1, P7): de aanslagmaat staat in het beeld waar zij te zien is", () => {
+  it("o5-klein 6: de maat staat in het beeld aandrukken, de zin noemt haar, het eerste beeld heeft haar niet meer", () => {
+    const o = matrix().find((x) => x.id === "o5-klein")!.maak();
+    const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
+    const i = beelden.findIndex((b) => b.zin.sleutel === "beeld.aandrukkenMeet");
+    expect(i).toBeGreaterThan(0);
+    const b = beelden[i]!;
+    const voor = beelden[i - 1]!;
+    expect(b.maten.length).toBeGreaterThan(0);
+    for (const mt of b.maten) {
+      expect(maatBedekt(b, mt)).toBe(false);
+      expect(zinTekst(tk, b.zin)).toContain(tk.g(mt.waarde) + " mm");
+    }
+    expect(b.maten.some((x) => x.hoofd)).toBe(true);
+    expect(b.symbolen.some((x) => x.soort === "meetNa")).toBe(true);
+    expect(voor.maten.filter((x) => x.waarde > 0 && !x.tegen)).toEqual([]);
+    // de zin van het eerste beeld noemt de maat nog
+    expect(zinTekst(tk, voor.zin)).toContain(tk.g(b.maten[0]!.waarde));
+  });
+  it("een beeld aandrukken zonder verplaatste maat houdt zijn zin", () => {
+    const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
+    const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
+    expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet")).toBe(false);
+    expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukken")).toBe(true);
   });
 });

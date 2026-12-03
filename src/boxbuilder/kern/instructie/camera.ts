@@ -328,6 +328,25 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
     }
   }
+  // SH3g (plan 0.8.1, P7, blinde lezer): hangt het actiedeel boven zijn plaats en ligt elke aanslagmaat erachter, dan
+  // staan de maten die in het volgende beeld (aandrukken, het deel op zijn plaats) te zien zijn, in dat beeld. De zin
+  // van dat beeld noemt de maten (TS3): "Druk … aan en meet na: 20 mm."
+  for (const s of m.stappen) {
+    s.beelden.forEach((b, i) => {
+      const nxt = s.beelden[i + 1];
+      const vrij = b.maten.filter((x) => x.waarde > 0 && !x.tegen);
+      if (!b.beweging || !vrij.length || !nxt || nxt.zin.sleutel !== "beeld.aandrukken" || nxt.maten.length) return;
+      if (vrij.some((x) => !maatBedekt(b, x))) return;
+      const mee = vrij.map((x) => ({ ...x })).filter((x) => !maatBedekt(nxt, x));
+      if (!mee.length) return;
+      if (!mee.some((x) => x.hoofd)) mee[0]!.hoofd = true;
+      nxt.maten.push(...mee);
+      b.maten = b.maten.filter((x) => !vrij.includes(x));
+      const getal = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+      nxt.zin = { ...nxt.zin, sleutel: "beeld.aandrukkenMeet", waarden: { ...nxt.zin.waarden, maten: [...new Set(mee.map((x) => getal(x.waarde) + " mm"))].join(", ") } };
+      if (!nxt.symbolen.some((x) => x.soort === "meetNa")) nxt.symbolen.push({ soort: "meetNa" });
+    });
+  }
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
 }
