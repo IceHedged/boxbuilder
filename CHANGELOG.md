@@ -380,6 +380,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Regeldocument: rij SH3g. Tests in `tests/h25-tekenen.test.ts`.
   - Veranderde stapbladen (W4): o5-klein 6a en 6b, d2-klein 8a en 8b. Bekeken: o5-klein 6.
   - Meting (matrix, 132 gevallen): geen verandering in de tellingen (BC12 blijft 3).
+- **P7: band en lipje komen haaks op de plaat** (SU2e; blinde lezer ronde 3, sluiting):
+  - De fout: in de bakkentoren kwam de band van boven de toren, langs de rand van WL naar beneden; ook het lipje gleed langs de rand, en de twee lipjes lagen op één lijn (de lezer zag één lipje). De vrije baan van HM2 koos "omhoog" omdat die baan vrij is.
+  - `kern/instructie/overig.ts`: de band komt haaks op de plaat met de sneden (15 mm voor zijn plaats); het lipje komt haaks op de plaat met de pen. Alleen als die baan vrij is; anders de baan van HM2.
+  - Regeldocument: rij SU2e. Tests in `tests/h25-sluiting.test.ts`.
+  - Veranderde stapbladen (W4): de beelden "Haal de band door de sneden" en "Lijm het lipje met de pen" van de bakkentoren (alle varianten). Chitsu en o4 veranderen niet (de baan was al haaks).
+  - Bekeken: bakkentoren-std 7, o4-std 9, chitsu-B-std 4.
+  - Meting (matrix, 132 gevallen): geen verandering in de tellingen.
+  - **Nog niet goed (sluiting):** de lezer weet zonder zin niet wat de maten 6, 10, 4 en 24 mm meten; de plaats van de sneden op de plaat heeft geen maat; het beeld "Sluit de doos" toont alleen een pijl naar de lus. In chitsu 4e is de sluiting pas in het beeld "van achter" te zien. In o4 9b komt de band van onder de liggende kast.
 
 ## Analyse 0.8.1 – 1 december 2026
 

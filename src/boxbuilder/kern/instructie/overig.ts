@@ -6,7 +6,7 @@ import { omhulling, type Blok3D } from "../ruimte";
 import { standBij, standVan, tafelHoeken } from "../stand";
 import { stapBlokken, context, werkstukBlokken } from "../handleiding";
 import type { Beeld } from "./handeling";
-import { contactVlakken, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
+import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 import { BAND } from "../sluiting3d";
@@ -176,8 +176,14 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(s.lus.breedte * 10) / 10, naam: "l", opzij: eenheidVan(m0, m1) });
   }
   // b. de band door de sneden
-  const baan = vrijeBaan(lus, rest);
-  if ("fout" in baan) throw new Error(`HM2: ${baan.fout} (${c.stap.id})`);
+  const baan0 = vrijeBaan(lus, rest);
+  if ("fout" in baan0) throw new Error(`HM2: ${baan0.fout} (${c.stap.id})`);
+  // SU2e (plan 0.8.1, P7, blinde lezer ronde 3): de band komt haaks op de plaat, van de kant waar de lus blijft staan
+  // (van de poten naar de boog), op de afstand van HM5; niet van ver langs de rand van de plaat. Alleen als die baan
+  // vrij is (HM2)
+  const boog0 = lus.filter((z) => !/[ab]$/.test(z.id));
+  const haaks = boog0.length && poten.length ? asRichting(dunsteAs(plaat), middenVan(boog0), middenVan(poten)) : undefined;
+  const baan = haaksOfVrij(lus, rest, haaks, baan0);
   const begin = verplaats(lus, maal(baan.weg, baan.afstand));
   const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lusDoor", { h: g(s.lus.hoogte) }), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
@@ -253,8 +259,11 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     lipD = [...gezakt, ...delen];
     contact = contactVlakken(lipD, rest, "alle", 1.5);
   }
-  const baan2 = vrijeBaan(lipD, [...rest, ...lus]);
-  if ("fout" in baan2) throw new Error(`HM2: ${baan2.fout} (${c.stap.id})`);
+  const baan20 = vrijeBaan(lipD, [...rest, ...lus]);
+  if ("fout" in baan20) throw new Error(`HM2: ${baan20.fout} (${c.stap.id})`);
+  // SU2e: ook het lipje komt haaks op de plaat met de pen, van de kant waar het ligt
+  const haaks2 = asRichting(dunsteAs(penPlaat), middenVan(lipD), middenVan([penPlaat]));
+  const baan2 = haaksOfVrij(lipD, [...rest, ...lus], haaks2, baan20);
   const begin2 = verplaats(lipD, maal(baan2.weg, baan2.afstand));
   const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.actieNaam = { sleutel: "rolkort.lipje" }; // BT13
@@ -292,6 +301,20 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
 }
 
 const middenAs = (b: Blok3D, i: number): number => (b.min[i]! + b.max[i]!) / 2;
+
+/** SU2e: de baan haaks op de plaat als zij vrij is (HM2) en de gevonden baan een andere richting heeft; anders de gevonden baan. */
+function haaksOfVrij(actie: Blok3D[], rest: Blok3D[], haaks: [number, number, number] | undefined, baan: { weg: [number, number, number]; afstand: number }): { weg: [number, number, number]; afstand: number } {
+  if (!haaks || Math.abs(dot(haaks, baan.weg)) > 0.99) return baan;
+  const d = afstandVan(actie, rest, haaks);
+  return baanVrij(actie, rest, haaks, d) ? baan : { weg: haaks, afstand: d };
+}
+
+/** De eenheidsrichting langs as `as`: van `vanaf` naar de kant waar `kant` ligt. */
+function asRichting(as: 0 | 1 | 2, kant: [number, number, number], vanaf: [number, number, number]): [number, number, number] {
+  const r: [number, number, number] = [0, 0, 0];
+  r[as] = kant[as] >= vanaf[as] ? 1 : -1;
+  return r;
+}
 
 function eenheidVan(a: [number, number, number], b: [number, number, number]): [number, number, number] {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];

@@ -89,3 +89,25 @@ describe("SU2c, SU2d, HM6b (plan 0.8.1, P7, blinde lezer): maat, pijl en zin ton
     expect(p[0]! * q[0]! + p[1]! * q[1]! + p[2]! * q[2]!).toBeLessThan(-0.99);
   });
 });
+
+describe("SU2e (plan 0.8.1, P7, blinde lezer ronde 3): band en lipje komen haaks op de plaat", () => {
+  it.each(["chitsu", "o4", "bakkentoren"] as const)("%s: de beweging staat haaks op de plaat", (id) => {
+    const { r, model } = maak(id);
+    const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
+    const dun = (bid: string) => {
+      const z = s.beelden[0]!.delen.find((d) => d.blok.id === bid)!.blok;
+      const m = [0, 1, 2].map((i) => z.max[i]! - z.min[i]!);
+      return m.indexOf(Math.min(...m));
+    };
+    const band = s.beelden.find((b) => b.zin.sleutel === "beeld.lusDoor")!;
+    expect(Math.abs(band.beweging!.richting[dun(r.sluiting!.lusOp)]!)).toBe(1);
+    const lip = s.beelden.find((b) => b.zin.sleutel === "beeld.lipjePen")!;
+    expect(Math.abs(lip.beweging!.richting[dun(r.sluiting!.penAan)]!)).toBe(1);
+  });
+  it("bakkentoren: de band begint 15 mm voor zijn plaats, niet boven de toren", () => {
+    const { model } = maak("bakkentoren");
+    const band = model.stappen.find((x) => x.id.includes("sluiting"))!.beelden.find((b) => b.zin.sleutel === "beeld.lusDoor")!;
+    expect(band.beweging!.afstand).toBe(15);
+    expect(Math.abs(band.beweging!.richting[1]!)).toBe(0);
+  });
+});
