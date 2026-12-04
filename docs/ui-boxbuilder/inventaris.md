@@ -1,0 +1,321 @@
+# Inventaris Boxbuilder-UI: waar elke functie naartoe gaat (0.8.4)
+
+5 dec 2026. Bouwplan 0.8.4, stap B (11.1). Bron: `src/boxbuilder/ui/` op `main` (stand 0.8.2: `App.svelte` en alle panelen, sneltoetsen, vensters, popups en `data-testid`'s) en de branch van 0.8.3 (`origin/claude/relaxed-pascal-1cmeex`, nog niet in `main`; zie de open punten). Begin: bijlage 1 van het bouwplan.
+
+**Kolommen.** *Nu*: de plaats in de huidige UI. *Nieuw*: de plaats na 0.8.4 (met de regel uit het bouwplan). *testid*: de `data-testid` nu (blijft waar het kan, bouwplan 3). *Test*: de test die de functie in de nieuwe UI bewijst (T4). `ui/…` = een bestaande Playwright-test die mee verhuist; `unit/…` = een bestaande unit-test; **nieuw X** = een nieuwe test in stap X; **hand** = een handmatige controle in stap K (lijst onderaan).
+
+**⚑ =** het bouwplan noemt geen plaats voor deze functie; Claude koos de plaats volgens het plan (de eenvoudigste uitleg, SP6). Controleer deze regels in het bijzonder.
+
+**(0.8.3)** = de functie staat op de branch van 0.8.3, nog niet in `main`.
+
+## 1. Kop, bestand en meldingen (`App.svelte`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I1 | Terug naar het startvenster | Kop: knop "Start" | Rij 1: "◂ Bound" (Menubalk, RM1) + Bestand › Terug naar het startvenster | – | ui/start |
+| I2 | Naam en ondertitel van de module | Kop: "Boxbuilder 3D Suite" en ondertitel | Rij 1: titel van het ontwerp met `•` bij niet bewaard (RM1); de modulenaam in Help › Over Bound ⚑ | – | nieuw D (rij 1) |
+| I3 | Venstertitel "naam – Boxbuilder 3D Suite" | `App.svelte` (`document.title`) | `BoxApp.svelte`, gelijk | – | hand |
+| I4 | Nieuw ontwerp | Kop: Nieuw → venster Templatekeuze | Werkbalk Nieuw + Bestand › Nieuw (Ctrl+N) → Hoofdmenu › Templates (HM2) | – | ui/templatekeuze |
+| I5 | Openen (`.boxbuilder`, bestandskeuze) | Kop: Openen | Werkbalk Openen + Bestand › Openen… (Ctrl+O); Hoofdmenu › Ontwerpen › Openen en Importeren (HM3) | – | ui/rooktest |
+| I6 | Opslaan | Kop: Opslaan | Werkbalk Opslaan + Bestand › Opslaan (Ctrl+S, GD6) | – | ui/rooktest |
+| I7 | Een dubbelgeklikt `.boxbuilder`-bestand opent direct (`startTekst`) | `App.svelte`, `laadTekst` | `BoxApp.svelte`: opent in de Studio | – | unit/start + hand |
+| I8 | Waarschuwing bij openen (oud chitsu-bestand als preset, template volgt, nieuwere versie) | Foutblok onder de kop | Toast "waarschuwing" (U9) | – | unit/bestand + nieuw E (toast) |
+| I9 | Doos voor een boek: het boek is dikker of dunner geworden (N6, `controleerBoek`) | Foutblok | Toast "waarschuwing" | – | unit/koppeling + hand |
+| I10 | Foutmelding (lezen, schrijven, PDF) met Sluiten | Foutblok onder de kop | Toast "fout", blijft tot sluiten (bijlage 1, U9) | – | nieuw E (toast) |
+| I11 | PDF… met keuzevenster | Kop: knop PDF… | Werkbalk: primaire knop **PDF** → scherm Export (Ctrl+E, RM1, 6.2) | – | nieuw I (T5) |
+| I12 | Keuze aftekentekening / print 1:1 / beide | Exportvenster (keuzerondjes) | Export › lijst: Handleiding, Print 1:1 (EX2) | – | ui/pdf-paginas |
+| I13 | Uitleg bij de keuze | Exportvenster, tekst | Tooltip van de regel in de lijst (U8) | – | hand |
+| I14 | PDF maken, "Bezig…" | Exportvenster › Maken | Export › split-knop Exporteren ▾ › PDF; voortgang in de statusbalk (EX5, EX7) | – | ui/pdf-paginas |
+| I15 | Melding "past niet" na de PDF | Foutblok | Toast "waarschuwing" in Export | – | nieuw I |
+| I16 | Melding na de export: Map openen (plan 0.8.2) | `MapOpenen` naast de knop PDF | Blijft, naast Exporteren (EX6) | – | ui/exportmelding |
+| I17 | Vraag bij open wijzigingen van vrij boetseren: doorvoeren / zoals in 3D / annuleren | Dialoog bij PDF | Blijft als Dialoog bij Exporteren (EX6, GR5) | `vrij-export` | nieuw I |
+| I18 | Taalkeuze | Kop: `Taalkeuze` | Beeld › Taal (RM4); in Export ook EN/NL voor de PDF (EX5) | – | unit/talen + nieuw D |
+
+## 2. Templatekeuze (`Templatekeuze.svelte`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I19 | Venster met 19 templatekaarten | Dialoog Templatekeuze | Hoofdmenu › Templates, groepen Dozen (12) en Kasten en lades (7) (HM2, BB-B7) | – | ui/templatekeuze → nieuw D |
+| I20 | Klik op een kaart = nieuw ontwerp | Templatekeuze | Klik kiest; dubbelklik of Enter maakt het ontwerp en opent de Studio (HM2) | – | ui/templatekeuze → nieuw D |
+| I21 | Animatie bij hover en focus | Templatekeuze (SVG-beelden) | Templatekaart in WebGL (TK1–TK14) | – | nieuw D (TK10 a, b, g) |
+| I22 | Annuleren, Esc, klik buiten | Templatekeuze | Vervalt: het hoofdmenu is een scherm; terug naar de Studio met de schermkeuze in rij 1 ⚑ | – | nieuw D |
+| I23 | Uitleg "Eén klik opent de template…" | Templatekeuze, tekst | Statusbalk, hulptekst (HM6) | – | nieuw D |
+| I24 | Presets als eigen kaart (chitsu A/B/C, clamshell met lade …) | Templatekeuze | Templatekaarten in hun groep (BB-B7); geen standaardmaten onder de naam (BB-B8) | – | nieuw D |
+
+## 3. Maten en instellingen (`Templatepaneel`, `Parameterpaneel`, `Getalveld`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I25 | Invoermaten van de template (binnenmaat) | Templatepaneel › Maten | Eigenschappen, groepen per deel, Eenvoudig (EV2, EV3, 6.6) | – | ui/aantal-velden → nieuw F (BG9) |
+| I26 | Aantal (lades, lagen, vakken …) | Templatepaneel, Bakkentorenpaneel | Eigenschappen, veld met `b-aantal` | `groep-aantal` | ui/aantal-velden |
+| I27 | Keuzes van de template (bijv. soort deksel) | Templatepaneel | Eigenschappen, keuzeveld in de groep | `keuzes` | ui/rooktest |
+| I28 | Schakelaars (bijv. "Heeft deksel") | Templatepaneel | Eigenschappen › Eenvoudig (EV2) | `schakelaars` | ui/bakafstand, ui/deksels |
+| I29 | Afgeleide maten met "vast" / vrijgeven | Templatepaneel › Afgeleid | Eigenschappen › Alles, `slot` rechts; klik = vrijgeven (EV2, EV5, BB-B12) | – | nieuw F |
+| I30 | Dikte grijsbord `t` | Templatepaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, 8) | – | nieuw G (MP8) |
+| I31 | Getalveld: knoppen één minder / één meer | `Getalveld` | Getalveld: ↑↓ 1 mm, Shift 10, Alt 0,1, muiswiel, som, fout in vermiljoen (EV6); knoppen − + alleen bij een aantal (mockup) ⚑ | – | nieuw F |
+| I32 | Eenheid naast het getal | `Getalveld` | Eenheid in het veld (EV5) | – | nieuw F |
+| I33 | Kraagdoos: lengte, breedte, hoogte binnen (`Li`, `Wi`, `Hi`) | Parameterpaneel › Bak | Eigenschappen › Bak, label binnen | – | unit/h1-maten + nieuw F |
+| I34 | Binnenbodem karton / papier | Parameterpaneel | Eigenschappen › Materiaal (Alles); deel van het profiel (MP1) | – | nieuw G (MP8) |
+| I35 | Uitsteek kraag `u` en "u is nagemeten" | Parameterpaneel › Kraag en deksel | Eigenschappen › Kraag; nagemeten via de meetlat (EV7) | – | nieuw F |
+| I36 | Speling deksel `s` | Parameterpaneel | Eigenschappen › Deksel | – | nieuw F |
+| I37 | Wandhoogte deksel `hd` met "vastzetten" | Parameterpaneel | Eigenschappen › Deksel, `slot` (EV5) | – | nieuw F |
+| I38 | Nagemeten: binnenlengte en -breedte bak, kraag buiten lengte en breedte (leeg = berekend) | Parameterpaneel › Nagemeten | Meetlat-icoon bij het veld: regel "gemeten [ ] mm", stip bij een nagemeten maat (EV7) | – | nieuw F |
+| I39 | Instellingen `t`, `l`, `sk`, `o`, `f` | Parameterpaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, MP1) | – | nieuw G (MP8) |
+
+## 4. Bakkentoren (`Bakkentorenpaneel`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I40 | Paneel van de bakkentoren | Linkerkolom | Eigenschappen, groepen Lagen, Bakken, Deksel (bijlage 1) | `bakkentoren` | ui/bakafstand → nieuw F |
+| I41 | Aantal lagen `n` | Bakkentorenpaneel | Eigenschappen › Lagen, aantal | – | unit/h17-bakkentoren + nieuw F |
+| I42 | Bak buiten `Ab`, `Db` | Bakkentorenpaneel › Maten | Eigenschappen › Bakken, label buiten | – | nieuw F |
+| I43 | Wat blijft gelijk: totale hoogte `H` of bakhoogte `hb` | Bakkentorenpaneel | Eigenschappen › Lagen, keuze bovenaan de groep ⚑ | – | nieuw F |
+| I44 | Bovenkant: dak of deksel | Bakkentorenpaneel | Eigenschappen › Deksel, keuze ⚑ | – | ui/deksels |
+| I45 | Scharnierhoek achter / voor | Bakkentorenpaneel | Eigenschappen › Lagen, keuze ⚑ | – | nieuw F |
+| I46 | Bekleed alle bakken | Bakkentorenpaneel | Eigenschappen › Bakken, schakelaar ⚑ | `alle-bakken` | ui/schermafdrukken-061 |
+| I47 | Deksel: dekselhoogte `hd` (vast) en speling `sd` | Bakkentorenpaneel › Deksel | Eigenschappen › Deksel | `bt-deksel` | ui/deksels |
+| I48 | Regel "Toren … × …, bak hb …" | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, samenvatting rechts in de kop (EV3) | – | nieuw F |
+| I49 | Per laag: helft A / B | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, per laag een regel ⚑ | – | nieuw F |
+| I50 | Per laag: Vakken (kiest het segment) | Bakkentorenpaneel | Gereedschap Vakken (W), klik op de laag; Eigenschappen › Vakken | – | ui/rooktest |
+| I51 | Per laag: Naar alle lagen | Bakkentorenpaneel | Eigenschappen › Vakken, knop "Naar alle lagen" ⚑ | – | nieuw E |
+| I52 | Botsingscontrole: vrij tot … ° / … botst bij … ° | Bakkentorenpaneel | Statusbalk (meldingen) + venster Meldingen ⚑ | `botsing` | ui/rooktest |
+| I53 | Instellingen `t`, speling `c`, speling tussen lagen `v` | Bakkentorenpaneel › Instellingen | `t`: Eigenschappen › Materiaal; `c`, `v`: Eigenschappen › Lagen (Alles) | – | nieuw F |
+| I54 | Onderste bak beweegt mee, afstand onder `vo` | Bakkentorenpaneel | Eigenschappen › Lagen (Alles) | `bt-mee-onder` | ui/bakafstand |
+| I55 | Bovenste bak beweegt mee, afstand boven `vb` | Bakkentorenpaneel | Eigenschappen › Lagen (Alles) | `bt-mee-boven` | ui/bakafstand |
+| I56 | Uitleg "Een bak die niet meebeweegt…" | Bakkentorenpaneel, tekst | Tooltip van de schakelaar (U8) | – | hand |
+
+## 5. Deellijn (`Deellijnpaneel`, alleen D3, D2, bakkentoren)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I57 | Paneel Deellijn | Linkerkolom (alleen D3, D2, bakkentoren) | Gereedschap Deellijn (D), grijs bij andere templates (GR2) + optiezone + Eigenschappen › Deuren (bijlage 1) | `deellijn` | ui/rooktest |
+| I58 | Kraaghoogte `hk` (D3) | Deellijnpaneel | Eigenschappen › Kraag | – | nieuw F |
+| I59 | Scharnier links / rechts | Deellijnpaneel, keuzerondjes | Optiezone Deellijn, schakelaar links / rechts ⚑ | – | nieuw E |
+| I60 | Voorbeelden: D3 standaard, horizontaal, hoek tot hoek | Deellijnpaneel, knoppen | Optiezone Deellijn: standaard, horizontaal ⚑, hoek tot hoek (6.4) | – | nieuw E |
+| I61 | Punten van de deellijn slepen | Deellijnpaneel, diagram | Gereedschap Deellijn: punten slepen in het diagram in Eigenschappen › Deuren ⚑ (slepen op het model: open punt) | – | nieuw E |
+| I62 | Scharnierhoek achter / voor (bakkentoren) | Deellijnpaneel | Optiezone Deellijn ⚑ | – | nieuw E |
+| I63 | Schuif "Open" (hoek) | Deellijnpaneel | Werkbalk › Open en dicht (venster met schuiven, 6.2) | – | nieuw E |
+| I64 | Uitkomst: hoek, naad, kraag, max. | Deellijnpaneel | Optiezone Deellijn (hoek, standaard: 6.4); naad en kraag in de tooltip ⚑ | `dl-hoek`, `dl-naad` | ui/rooktest |
+| I65 | Melding: botst | Deellijnpaneel | Venster Meldingen + statusbalk | `dl-botst` | nieuw E |
+
+## 6. Sluiting (`Sluitingpaneel`, slepen in 3D)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I66 | Paneel Sluiting | Linkerkolom | Gereedschap Sluiting (P) + optiezone + Eigenschappen › Sluiting (bijlage 1) | `sluitingpaneel` | ui/sluiting |
+| I67 | Pen en lus / Geen sluitpennen | Sluitingpaneel, keuzerondjes | Optiezone Sluiting (soort) + Eigenschappen › Sluiting | `sluiting-pen-en-lus`, `sluiting-geen` | ui/sluiting |
+| I68 | Vastgezet: versleept in 3D | Sluitingpaneel | Eigenschappen › Sluiting, `slot` (klik = automatisch) | `sluiting-slot` | ui/sluiting |
+| I69 | Plaats langs de rand | Sluitingpaneel | Eigenschappen › Sluiting | `sluiting-plaatsen` | ui/sluiting |
+| I70 | Symmetrie (Shift tijdens slepen = alleen deze) | Sluitingpaneel, vinkje | Optiezone Sluiting, schakelaar symmetrie (6.4) | – | ui/sluiting |
+| I71 | Automatisch | Sluitingpaneel, knop | Optiezone Sluiting, automatisch (6.4) | – | ui/sluiting |
+| I72 | Lusje: automatisch | Sluitingpaneel, per lusje | Optiezone bij een gekozen lusje ⚑ | – | nieuw E |
+| I73 | Pen en lus slepen langs de rand; Alt = fijn, Shift = alleen deze | 3D-weergave | Gereedschap Sluiting (P), slepen; Alt en Shift blijven | – | ui/sluiting |
+| I74 | Dubbelklik op pen of lusje = automatisch | 3D-weergave | Gereedschap Sluiting, dubbelklik blijft | – | ui/sluiting |
+
+## 7. Onderdelen, lades en vakken
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I75 | Onderdelenlijst: kies een segment (bak, lade …) | `Onderdelenlijst`, linkerkolom | Venster Stuklijst (klik kiest in 3D) + Gereedschap Kiezen (V) (bijlage 1) | – | nieuw E |
+| I76 | Ladepaneel bij een gekozen lade | `Ladepaneel`, linkerkolom | Eigenschappen › Lades (bijlage 1) | `ladepaneel` | ui/lades |
+| I77 | Hoogte ladevak `Hk` | Ladepaneel | Eigenschappen › Lades | – | ui/lades |
+| I78 | Lusje: vanaf links (versleept) of midden; Automatisch | Ladepaneel | Eigenschappen › Lades + optiezone Sluiting | – | ui/lades |
+| I79 | Papier: alle lades / per lade | Ladepaneel en Toewijzing | Optiezone Penseel: alle lades / per lade (6.4) + venster Bekleding | `per-lade` | ui/rooktest |
+| I80 | Kopieer naar alle lades | Ladepaneel | Eigenschappen › Lades, knop ⚑ | `kopieer-lades` | ui/lades |
+| I81 | Uitleg "Vakken: zie het paneel hieronder…" | Ladepaneel, tekst | Statusbalk, hulptekst van Vakken (U8) | – | hand |
+| I82 | Vakkenpaneel bij een gekozen segment | `Vakkenpaneel`, linkerkolom | Gereedschap Vakken (W), grijs zonder segment (GR2) + optiezone + Eigenschappen › Vakken | `vakkenpaneel` | ui/rooktest |
+| I83 | Aantal vakken en varianten (huidig, voorstellen) | Vakkenpaneel | Eigenschappen › Vakken, de varianten als kleine knoppen ⚑ | – | nieuw E |
+| I84 | Bewerken | Vakkenpaneel | Gereedschap Vakken | – | nieuw E |
+| I85 | Diagram: schot slepen, dubbelklik | Vakkenpaneel, diagram | Gereedschap Vakken op het model (bovenaanzicht) + diagram in Eigenschappen › Vakken ⚑ | – | nieuw E |
+| I86 | Per rij: vak erbij / vak eraf | Vakkenpaneel | Optiezone Vakken: vakken ± (6.4) | – | nieuw E |
+| I87 | Per rij: smaller / breder (Shift = 5 mm) | Vakkenpaneel | Optiezone Vakken, bij een gekozen rij ⚑ | – | nieuw E |
+| I88 | Slot per rij of vak: vastgezet, klik = weer afleiden | Vakkenpaneel (🔒) | Eigenschappen › Vakken, `slot` (BB-B12) | – | nieuw E |
+| I89 | Rij erbij / Rij weg | Vakkenpaneel | Optiezone Vakken (6.4) | – | nieuw E |
+| I90 | Draai | Vakkenpaneel | Optiezone Vakken ⚑ | – | nieuw E |
+| I91 | Gelijk verdelen | Vakkenpaneel | Optiezone Vakken ⚑ | – | nieuw E |
+| I92 | Terug naar varianten | Vakkenpaneel | Eigenschappen › Vakken ⚑ | – | nieuw E |
+| I93 | Methode: doorlopend / kruis | Vakkenpaneel | Optiezone Vakken, methode (6.4) | – | nieuw E |
+| I94 | Fout in de vakindeling | Vakkenpaneel, tekst | Venster Meldingen + rand in vermiljoen | – | nieuw E |
+| I95 | Schot slepen in 3D in het bovenaanzicht (Alt = fijn) | 3D-weergave | Gereedschap Vakken (W), slepen; Alt blijft | – | nieuw E |
+
+## 8. Bekleden (`Palet`, `PapierMenu`, `Toewijzing`, 3D)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I96 | Palet met de papiersoorten | Balk boven de weergave | Venster Palet, linksonder, stalen 34 px (6.8) | `palet` | ui/palet |
+| I97 | Klik op een staal = penseel aan | Palet | Venster Palet; kiest ook gereedschap Penseel (B) | – | ui/palet |
+| I98 | Sneltoetsen 1–5 = staal, 0 = gum, Esc = penseel uit | Palet | Blijven; ook E = Gum (BB-B11) | – | ui/palet |
+| I99 | Gum | Palet | Gereedschap Gum (E) + knop in het venster Palet | – | ui/palet |
+| I100 | Scan als staal (bibliotheekpapier) | Palet | Venster Palet, staal = scan | `palet-mini` | ui/papierbibliotheek |
+| I101 | Papier toevoegen → menu: nieuw papier (kleur) / uit de bibliotheek | Palet › `PapierMenu` | Venster Palet › papier toevoegen: dezelfde twee keuzes; de bibliotheek als dialoog (HM4) | `papier-menu` | ui/palet |
+| I102 | Penseel op een vlak (klik in 3D; een scharnier blijft linnen) | 3D-weergave | Gereedschap Penseel (B) | – | ui/penseel-zijden |
+| I103 | Penseelmelding: papier en naam van het vlak | Strook in de 3D-weergave | Statusbalk: hulptekst + gekozen vlak (bijlage 1, 6.9) | – | nieuw E |
+| I104 | Hover licht het vlak op | 3D-weergave | Blijft | – | ui/penseel-zijden |
+| I105 | Papier per vlak (lijst) | `Toewijzing`, linkerkolom | Venster Bekleding (6.8) | `toewijzing` | ui/palet |
+| I106 | Sjablonen | Toewijzing | Venster Bekleding, bovenaan ⚑ | – | nieuw E |
+| I107 | Vlakken kiezen (meer tegelijk); "n vlakken gekozen" | Toewijzing | Venster Bekleding | – | nieuw E |
+| I108 | Papier van een vlak | Toewijzing, keuze | Venster Bekleding + optiezone bij een gekozen vlak (6.4) | – | ui/rooktest |
+| I109 | Methode van een vlak | Toewijzing, keuze | Venster Bekleding + optiezone (6.4) | – | nieuw E |
+| I110 | Oriëntatie: draai links / rechts | Toewijzing | Venster Bekleding + optiezone, draaien (6.4) | `toewijzing-draai` | nieuw E |
+| I111 | Status per vlak | Toewijzing | Venster Bekleding | – | nieuw E |
+| I112 | Niet bekleed: … | Toewijzing, onderaan | Venster Bekleding + venster Meldingen | – | nieuw E |
+| I113 | Popup Papier draaien bij een klik op een vlak met bibliotheekpapier: links, rechts, rechtop, hoek | Popup bij de muis | Gereedschap Papier draaien (R) + optiezone: draaien, hoek (bijlage 1) | `draai-popup` | ui/papierbibliotheek |
+| I114 | R = +90°, Shift+R = −90° (penseel aan, muis op een vlak) | Toets in `App.svelte` | R kiest het gereedschap Papier draaien (BB-B11); in Penseel blijven R en Shift+R op het vlak onder de muis draaien (GR4) ⚑ | – | ui/papierbibliotheek |
+| I115 | Een vlak licht 2,5 s op na een klik in de uitslag | `App.svelte` | Blijft | – | nieuw E |
+
+## 9. Weergaven en 3D (`Weergave3D`, `VlakUitslagen`, `drie-d/`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I116 | Tabs 3D / Uitslagen / Papier | Boven de weergave | Werkbalk 3D · Uitslag · Vellen + Beeld; F5, F6, F7 (6.10) | – | nieuw E |
+| I117 | 3D-weergave | Midden | Studio, canvas over de hele breedte (6.1) | `weergave3d` | ui/rooktest |
+| I118 | Draaien met slepen, zoomen met het wiel | 3D-weergave | Rechts of middelste knop: altijd draaien; links alleen met Kiezen (GR3) | – | nieuw E |
+| I119 | Klik op een deel kiest het segment | 3D-weergave | Gereedschap Kiezen (V); opent de groep in Eigenschappen (EV4); kleur vermiljoen (DW2) | – | nieuw E |
+| I120 | Knop Vrij boetseren | Op de 3D-weergave | Gereedschap Vrij boetseren (F), modus (GR5) | – | ui/rooktest |
+| I121 | Scharnieren tonen (S) | Knop op de 3D-weergave | Werkbalk Scharnieren tonen + Beeld; S blijft (GR4) | – | ui/scharnieren |
+| I122 | Half open | Knop bij Scharnieren | Werkbalk › Open en dicht, knop "half open" in het venster ⚑ | – | ui/scharnieren |
+| I123 | Legenda scharnieren | Rechtsonder op de weergave | Venster Legenda, open zolang Scharnieren tonen aan is (6.8) | `scharnier-legenda` | ui/scharnieren |
+| I124 | Hover of klik op een strook: info en bekleedstap | Strook op de weergave | Statusbalk (gekozen deel) + tooltip (bijlage 1) | `scharnier-info` | nieuw E |
+| I125 | Bovenaanzicht / Vrij draaien | Knop op de weergave | Werkbalk Bovenaanzicht + Beeld | – | ui/schermafdrukken |
+| I126 | Schuif open – dicht | Op de weergave | Werkbalk › Open en dicht (klein venster met een schuif per deur, klep, lade en deksel) | – | nieuw E |
+| I127 | Schuif per lade, deksel en kappen | Op de weergave | Werkbalk › Open en dicht | – | nieuw E |
+| I128 | Deksel open / dicht (knop) | Op de weergave | Werkbalk › Open en dicht + Beeld | – | ui/deksels |
+| I129 | Rood bij een botsing | 3D-weergave | Blijft | – | ui/rooktest |
+| I130 | Kader van de camera per template | 3D-weergave | Blijft; het model staat midden in de vrije ruimte links van Eigenschappen (6.1) | – | nieuw E (T6) |
+| I131 | Uitslag per vlak | `VlakUitslagen` | Weergave Uitslag (F6) | – | unit/h15-uitslagen-scherm |
+| I132 | Klik op een uitslag = vlak licht op in 3D | VlakUitslagen | Weergave Uitslag | – | nieuw E |
+| I133 | SVG opslaan per uitslag | VlakUitslagen, knop | Export › Uitslagen (SVG per vlak) (bijlage 1) + knop in Weergave Uitslag ⚑ | – | nieuw I |
+| I134 | Uitleg bij de uitslagen | VlakUitslagen, tekst | Tooltip / statusbalk (U8) | – | hand |
+
+## 10. Vellen (`Papierpaneel`, `Papierlijst`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I135 | Papiersoorten: kleur, naam, soort, verwijderen | Papierpaneel | Weergave Vellen + optiezone; de soorten ook in Hoofdmenu › Papier (bijlage 1) | – | unit/h16-papier-datamodel + nieuw E |
+| I136 | Rol of vel, rolbreedte | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `rol-…` | nieuw E |
+| I137 | Vellen: maat, looprichting, + vel, verwijderen | Papierpaneel | Weergave Vellen | – | nieuw E |
+| I138 | + papiersoort (menu) | Papierpaneel | Weergave Vellen + venster Palet | – | ui/palet |
+| I139 | Papierbibliotheek… | Papierpaneel, knop | Hoofdmenu › Papier (HM4) | `bib-openen` | ui/papierbibliotheek |
+| I140 | Scan niet gevonden | Papierpaneel | Weergave Vellen, melding blijft | `scan-weg` | ui/papierbibliotheek |
+| I141 | Indeling per vel met speling | Papierpaneel | Weergave Vellen (6.10) | – | unit/h16-papierindeling |
+| I142 | Aftekeningen: bekijken / verbergen | Papierpaneel | Weergave Vellen | – | nieuw E |
+| I143 | Aftekening opslaan (SVG) | Papierpaneel | Export › Print 1:1 ⚑ + knop in Weergave Vellen | – | nieuw I |
+| I144 | Papierlijst: oppervlak, rol, min. vel, vellen | `Papierlijst` in het resultaat | Venster Stuklijst | `papierlijst` | nieuw E |
+| I145 | (0.8.3) Bewerken in bibliotheek | Papierpaneel | Weergave Vellen + Hoofdmenu › Papier | `bewerk-in-bib` | ui/papierbibliotheek (0.8.3) |
+| I146 | (0.8.3) Loskoppelen van de bibliotheek | Papierpaneel | Weergave Vellen | `loskoppelen` | ui/papierbibliotheek (0.8.3) |
+| I147 | (0.8.3) Melding: gewijzigd in de papierbibliotheek | Strook in de Studio | Toast "info" ⚑ | `bib-gewijzigd` | ui/papierbibliotheek (0.8.3) |
+| I148 | (0.8.3) Schuine delen samen plaatsen, per soort | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `samen-…` | ui/samen-plaatsen (0.8.3) |
+
+## 11. Papierbibliotheek (`Papierbibliotheek`, plan 0.8.2 en 0.8.3)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I149 | Venster papierbibliotheek (beheren of kiezen) | Dialoog | Hoofdmenu › Papier (HM4); kiezen vanuit de Studio = dezelfde inhoud als dialoog | `papierbibliotheek` | ui/papierbibliotheek |
+| I150 | Scan toevoegen (bestand kiezen) | Dialoog | Hoofdmenu › Papier, werkbalk Importeren | `bib-invoer` | ui/papierbibliotheek |
+| I151 | Formulier: naam, breedte, hoogte, looprichting, soort | Dialoog | Dialoog (DL1–DL4) | `bib-formulier`, `bib-naam`, `bib-breedte`, `bib-hoogte` | ui/papierbibliotheek |
+| I152 | Naam bestaat al: vervangen / beide bewaren | Dialoog | Dialoog | `bib-dubbel` | ui/papierbibliotheek |
+| I153 | Verhouding past niet: hoogte uit de scan / toch bewaren | Dialoog | Dialoog | `bib-verhouding` | ui/papierbibliotheek |
+| I154 | Formaat niet leesbaar | Melding in het venster | Toast "fout" | `bib-melding` | ui/papierbibliotheek |
+| I155 | Bewerken (ook met rechtsklik) | Dialoog | Hoofdmenu › Papier, werkbalk Bewerken + rechtsklik | – | ui/papierbibliotheek |
+| I156 | Verwijderen met vraag (ook Delete) | Dialoog | Werkbalk Verwijderen + Dialoog; Delete blijft | `bib-bevestig` | ui/papierbibliotheek |
+| I157 | Kiezen (meer) en Toevoegen aan het palet | Dialoog (kiezen) | Primaire knop "Op het palet" (HM5) | – | ui/papierbibliotheek |
+| I158 | Dubbelklik op een kaart | Dialoog | Kiezen: op het palet; beheren: bewerken | – | ui/papierbibliotheek |
+| I159 | Esc sluit; Sluiten | Dialoog | Dialoog: Esc blijft; in het hoofdmenu niet nodig | – | ui/papierbibliotheek |
+| I160 | Lege bibliotheek: uitleg | Dialoog | Lege staat in de tab Papier | – | nieuw D |
+| I161 | (0.8.3) Categorie: kiezen, nieuw, wijzigen | Dialoog | Hoofdmenu › Papier: werkbalk + dialoog | `bib-categorie`, `bib-categorie-nieuw`, `bib-categorie-venster` | ui/papierbibliotheek (0.8.3) |
+| I162 | (0.8.3) Filter op categorie | Dialoog | Hoofdmenu › Papier, filter (HM4) | `bib-filter` | ui/papierbibliotheek (0.8.3) |
+| I163 | (0.8.3) Ordenen op naam, categorie, kleur (hoofdkleur) | Dialoog | Hoofdmenu › Papier, werkbalk Sorteren | `bib-orden` | ui/papierbibliotheek (0.8.3) |
+| I164 | (0.8.3) Kaartmenu: bewerken, verwijderen, ware grootte | Kaart | Kaart in Hoofdmenu › Papier (zelfde menu) | `kaart-menu`, `kaart-bewerken`, `kaart-verwijderen`, `kaart-ware` | ui/papierbibliotheek (0.8.3) |
+| I165 | (0.8.3) "In gebruik in het huidige ontwerp" | Dialoog | Dialoog bij verwijderen | `bib-in-gebruik` | ui/papierbibliotheek (0.8.3) |
+| I166 | (0.8.3) Toetsen op een kaart: Enter, spatie, E, Delete | Kaart | Blijven in de tab Papier | – | ui/papierbibliotheek (0.8.3) |
+| I167 | (0.8.3) Ware grootte: beeld, zoom, balk, dpi, px; 0 en 1; Esc | `WareGrootte` | Dialoog vanuit Hoofdmenu › Papier | `ware-grootte`, `ware-beeld`, `ware-zoom`, `ware-balk`, `ware-dpi`, `ware-px`, `ware-weg` | ui/papierbibliotheek (0.8.3) |
+
+## 12. Resultaat en stuklijst (`Resultaat`, `Templateresultaat`, `Stuklijst`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I168 | Kartondelen | Rechterkolom | Venster Stuklijst (6.8) | – | nieuw E |
+| I169 | Buitenmaat (bak, deksel) en nuttige maat binnen de kraag | Rechterkolom | Statusbalk: buitenmaat (6.9) + infoblok van het menu Ontwerp (RM2) | – | nieuw E |
+| I170 | Sluiting: regel en delen | Rechterkolom | Venster Stuklijst | – | nieuw E |
+| I171 | Band en lint | Rechterkolom | Venster Stuklijst | `band` | nieuw E |
+| I172 | Hulpmiddelen | Rechterkolom | Venster Stuklijst | `hulpmiddelen` | nieuw E |
+| I173 | Meldingen (uitslag, template) | Rechterkolom | Statusbalk: `goed` of aantal + venster Meldingen (6.8, 6.9) | – | nieuw E |
+| I174 | Stuklijst: vrije delen, eigen maat, meet na | Rechterkolom | Venster Stuklijst | `stuklijst` | nieuw E |
+
+## 13. Grijsbord (`Grijsbordpaneel`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I175 | Paneel Grijsbord | Rechterkolom | Export › werkbalk › paneel Grijsbord (EX5) | `grijsbord` | ui/grijsbord |
+| I176 | Formaat: A5 (A4 als nodig), A4, eigen | Grijsbordpaneel | Export › paneel Grijsbord; ook in de lijst onder Grijsbord (EX2) | `grijsbord-formaat` | ui/grijsbord |
+| I177 | Velrand bijsnijden (korte zijde) | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-velrand` | ui/grijsbord |
+| I178 | Op voorraad: weg, standaard | Grijsbordpaneel | Export › paneel Grijsbord | – | ui/grijsbord |
+| I179 | Eigen formaat: naam, breedte, hoogte, looprichting, toevoegen | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-naam`, `grijsbord-breedte`, `grijsbord-hoogte`, `grijsbord-toevoegen` | ui/grijsbord |
+| I180 | Telling: vellen, dikte | Grijsbordpaneel | Export › lijst, regel Grijsbord (aantal) + paneel | `grijsbord-telling` | ui/grijsbord |
+| I181 | Groter vel nodig | Grijsbordpaneel | Export › meldingen | – | ui/grijsbord |
+| I182 | (0.8.3) Schuine delen samen plaatsen | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-samen` | ui/samen-plaatsen (0.8.3) |
+
+## 14. Vrij boetseren (`Vrijpaneel`, `VrijPopup`)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I183 | Vrij boetseren aan / uit | Knop op de weergave | Gereedschap F → modus; label naast de titel; het gereedschapsvenster wisselt (GR5) | – | ui/rooktest |
+| I184 | Paneel: gekozen deel met maat | `Vrijpaneel`, linkerkolom | Optiezone (deel gekozen) | `vrijpaneel` | ui/rooktest |
+| I185 | Dikte (diktegreep) | Vrijpaneel | Optiezone ⚑ | – | nieuw E |
+| I186 | Deel verwijderen | Vrijpaneel | Gereedschap Verwijderen (GR5) | – | nieuw E |
+| I187 | Nieuw los deel | Vrijpaneel | Gereedschap Nieuw deel (GR5) | – | nieuw E |
+| I188 | Vlak slepen (oranje pijlen), deel verplaatsen | 3D-weergave | Gereedschap Kiezen / Verplaatsen (GR5) | – | ui/rooktest |
+| I189 | "n handelingen vastgelegd" | Vrijpaneel | Statusbalk ⚑ | – | nieuw E |
+| I190 | Klaar met vrij boetseren | Vrijpaneel | Optiezone: Doorvoeren, Annuleren (6.4, GR5) | – | nieuw E |
+| I191 | Popup bij uitschakelen: parameters aanpassen / vorm terugzetten / blijf | `VrijPopup` | Dialoog, blijft (GR5) | – | nieuw E |
+| I192 | Geen palet en bekleding in vrij boetseren | `App.svelte` | Blijft: Palet en Bekleding grijs in de modus | – | nieuw E |
+
+## 15. Sneltoetsen
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I193 | S = Scharnieren tonen | `App.svelte` | Blijft (GR4) | – | ui/scharnieren |
+| I194 | R / Shift+R = papier draaien | `App.svelte` | R = gereedschap Papier draaien; zie I114 | – | ui/papierbibliotheek |
+| I195 | 1–5, 0, Esc in het palet | `Palet` | Blijven (I98) | – | ui/palet |
+| I196 | Alt = fijn, Shift = alleen deze, tijdens slepen | 3D-weergave | Blijven | – | ui/sluiting |
+| I197 | Delete in de papierbibliotheek | `Papierbibliotheek` | Blijft (I156) | – | ui/papierbibliotheek |
+| I198 | Esc sluit popups en menu's | Draaipopup, PapierMenu, Templatekeuze | Esc sluit dialoog, menu, popup; zet het penseel uit; anders gereedschap Kiezen (GD6) | – | nieuw E |
+| I199 | Ctrl+S, Ctrl+Z, Ctrl+Y (ook Ctrl+Shift+Z), Ctrl+0, Ctrl+E, F1 | – (nieuw) | Zelfde werking als in StabApp (GD6, OM2); Ctrl+0 = Passend; F1 = Help › Sneltoetsen | – | nieuw E, G |
+| I200 | V Kiezen, B Penseel, I Pipet, E Gum, R Papier draaien, P Sluiting, D Deellijn, W Vakken, Q Meten, F Vrij boetseren | – (nieuw) | Gereedschapsvenster (BB-B11, 6.3) | – | nieuw E |
+| I201 | M = Maten tonen | – (nieuw) | Werkbalk + Beeld (MO3) | – | nieuw H |
+| I202 | F4 = Eigenschappen; F5, F6, F7 = 3D, Uitslag, Vellen | – (nieuw) | Venster Eigenschappen (EV1); weergaven (6.10) | – | nieuw E |
+
+## 16. Nieuw in 0.8.4 (geen functie nu)
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I203 | Hoofdmenu met drie tabs: Templates, Ontwerpen, Papier | – (nieuw) | `hoofdmenu/` (HM1–HM6) | – | nieuw D |
+| I204 | Ontwerpen: eigen `.boxbuilder`-bestanden met miniatuur | – (nieuw) | Hoofdmenu › Ontwerpen (HM3, TK7) | – | nieuw D |
+| I205 | Ongedaan maken / Opnieuw | – (nieuw) | Werkbalk + Bewerken (6.12) | – | nieuw G |
+| I206 | Materiaalprofielen | – (nieuw) | Eigenschappen › Materiaal + Bekleden › Materiaalprofielen… (8) | – | nieuw G (MP8) |
+| I207 | Pipet | – (nieuw) | Gereedschap Pipet (I) (BB-B10) | – | nieuw E |
+| I208 | Meten (optioneel, grijs) | – (nieuw) | Gereedschap Meten (Q), grijs (BB-B10) | – | nieuw E |
+| I209 | Maat op het model: oplichten, Maten tonen | – (nieuw) | SVG-laag over het canvas (MO1–MO3, MO5) | – | nieuw H (MO6) |
+| I210 | Maat op het model: typen op het model | – (nieuw) | Dubbelklik op een maatlabel (MO4) | – | hand (J) |
+| I211 | Menu's Bestand · Bewerken · Beeld · Ontwerp · Bekleden · Venster · Help | – (nieuw) | Rij 1 (RM2, RM3) | – | nieuw E |
+| I212 | Infoblok in het menu Ontwerp | – (nieuw) | Ontwerp: template, buitenmaat, delen, karton, berekende maten (RM2) | – | nieuw E |
+| I213 | Export-scherm met lijst, voorbeeld en bladeren | – (nieuw) | `export/` (EX1–EX7) | – | nieuw I (T5) |
+| I214 | Vensters onthouden hun plaats; Indeling herstellen | – (nieuw) | Zwevend (gedeeld, stap A) | – | nieuw E |
+| I215 | Statusbalk: hulptekst, gekozen deel, meldingen, buitenmaat, delen, karton dm², vellen, zoom | – (nieuw) | Studio (6.9) | – | nieuw E |
+
+## Handmatige controles (stap K)
+
+| Regel | Controle |
+| --- | --- |
+| bij I3 | De venstertitel is "naam – Boxbuilder 3D Suite". |
+| bij I7 | Een `.boxbuilder` dubbelklikken in de Verkenner (`npm run tauri dev`, of de .msi) opent de Studio met het ontwerp. |
+| bij I9 | Een doos voor een boek openen nadat het boek in StabApp dikker is gemaakt: toast met de oude en nieuwe dikte. |
+| bij I13, I56, I81, I134 | De uitleg staat in de tooltip of de statusbalk, niet meer als zin in een venster. |
+| bij I210 | Dubbelklik op een maatlabel, getal typen, Enter: de maat verandert; Esc stopt. |
+
+## Open punten bij deze inventaris
+
+1. **0.8.3 zit niet in `main`.** De commits van plan 0.8.3 (papierbibliotheek: bewerken, categorie, kleur, ware grootte; schuine delen samen plaatsen) staan alleen op `origin/claude/relaxed-pascal-1cmeex` (9 commits na `main`, geen open pull request). Het bouwplan rekent met 0.8.3 (HM4). Voorstel: 0.8.3 eerst in `main` (of nu in deze branch) samenvoegen, vóór stap D.
+2. **HM3, Ontwerpen:** het plan noemt `bibliotheekopslag.svelte.ts` als "de bestaande opslag van de bibliotheek", maar dat bestand bewaart alleen de **papier**bibliotheek. Er is nu geen lijst van eigen ontwerpen. Keuze (SP6, eenvoudigste uitleg): een lijst van de laatst geopende en bewaarde `.boxbuilder`-bestanden (pad, naam, template, buitenmaat, datum, miniatuur) in de opslag van Bound, op dezelfde manier als de papierbibliotheek; Importeren voegt een bestand toe aan de lijst.
+3. **I114, R:** R kiest het gereedschap Papier draaien (BB-B11). Het oude gedrag (penseel aan, muis op een vlak, R draait) blijft in het gereedschap Penseel. Zo verandert er niets voor wie het al gebruikt.
+4. **I61, deellijn slepen:** de punten slepen nu in het diagram van het paneel. Het plan zegt "punten slepen" bij het gereedschap Deellijn. Keuze: het diagram blijft in Eigenschappen › Deuren; slepen op het model zelf is een latere stap.
