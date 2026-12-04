@@ -4,6 +4,7 @@ import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
 import { rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
 import type { PapierDeel } from "./papier";
+import { isPolygoon as isVeelhoek } from "./polygoon";
 import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
 import type { Uitslagdeel } from "./uitslag";
 
@@ -143,11 +144,7 @@ type Splitsing = "kort" | "lang";
 const EPS = 1e-9;
 
 /** GB7, N30, H19.1: een polygoon houdt tussenruimte 2 rondom; tussen twee rechthoeken is de rand één snee. */
-function isPolygoon(d: PapierDeel): boolean {
-  const c = d.uitslag!.contour;
-  const op = (a: number, w: number) => Math.abs(a) < 1e-6 || Math.abs(a - w) < 1e-6;
-  return c.length !== 4 || !c.every((q) => op(q.x, d.b) && op(q.y, d.h));
-}
+const isPolygoon = (d: PapierDeel): boolean => isVeelhoek(d.uitslag!.contour, d.b, d.h);
 
 /** GB8: het bruikbare deel van een vel na het bijsnijden van de velrand (rondom). */
 function nuttig(f: { breedte: number; hoogte: number }, rand: number) {

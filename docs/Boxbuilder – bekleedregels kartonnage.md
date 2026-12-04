@@ -320,6 +320,42 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
   3. Pas daarna een extra vel vragen.
 - Toon resterende speling in mm; waarschuw onder 2 mm.
 
+### 5.1 Samen plaatsen van schuine delen (SM, vanaf 0.8.3)
+
+Plan 0.8.3, deel E. De codes SP1–SP27 uit het plan waren al bezet (SP: sluitpennen van het kabinet, 0.8.2); hier SM1–SM27, in dezelfde volgorde. Besluiten: B5 een deel mag 180° draaien; 90° en 270° alleen als het deel of het vel geen looprichting heeft; nooit spiegelen. B6 alleen convexe veelhoeken.
+
+Werkwijze: vóór de indeling paren maken (twee veelhoeken met één zijde tegen elkaar worden één samengesteld deel), dan de bestaande indeling, dan uitpakken. De indeling probeert altijd met én zonder paren en neemt de beste uitkomst: een uitkomst wordt nooit slechter dan in 0.8.2.
+
+| # | Regel |
+| --- | --- |
+| SM1 | Deze paragraaf (SM1–SM27); verwijzingen bij R6 (H6), GB7 en GB9 (H24). |
+| SM2 | `kern/paren.ts`: invoer een lijst delen met `id`, `contour` (mm, eigen assenstelsel), `looprichting` ("x", "y" of null) en de toegestane draaiingen (B5); uitvoer een lijst waarin sommige delen samengesteld zijn (SM6). Zuiver, met de functies van `kern/polygoon.ts`. |
+| SM3 | **Wie doet mee.** Een deel met een veelhoek als contour (`isPolygoon`), convex (`isConvex`, B6), met meer dan 3 % lege ruimte in zijn omvattende rechthoek. Een rechthoek doet niet mee. |
+| SM4 | **Kandidaat.** Voor elke zijde a van A en b van B met dezelfde lengte (verschil ≤ 0,05 mm): B draait zo dat b op a ligt, in tegengestelde richting (B ligt buiten A). De draaiing moet toegestaan zijn (B5; 0° mag ook). A en B overlappen niet (doorsnede ≤ 0,01 mm²). |
+| SM5 | **Score.** Vulling = (opp. A + opp. B) / opp. van de omvattende rechthoek van A ∪ B. Goed als de vulling ≥ 0,98 (een rechthoek) of minstens 0,15 hoger is dan de beste vulling van A of B alleen. Het paar past op het grootste vel (grijsbord: het grootste formaat na de velrand GB8; papier: het grootste vel). Met looprichting: na de draaiing dezelfde as. |
+| SM6 | **Samengesteld deel**: id "paar:<idA>+<idB>", contour = omtrek van A ∪ B, b, h, looprichting, leden (deel, x, y, draai 0/90/180/270 in het samengestelde deel), gedeeld (van, naar). Is de omtrek een rechthoek, dan krijgt het de rechte randen van R6. |
+| SM7 | **Kiezen.** Eerst een rechthoek (vulling ≥ 0,98), dan de hoogste vulling, dan de langste gedeelde zijde. Een deel zit in ten hoogste één paar per ronde. |
+| SM8 | **Rondes.** Ten hoogste 3. Een samengesteld deel doet in een volgende ronde mee als het zelf een convexe veelhoek is (SM3). Een ronde zonder nieuw paar: stop. |
+| SM9 | **Gelijke delen** (zelfde contour) vormen eerst samen een paar (na de rechthoek-voorrang van SM7): gelijke blokken (GB11). |
+| SM10 | **Tussenruimte 0 op de gedeelde zijde**: één snee. Papier en linnen: een zijde waar een vouwlijn (of een lijn "na drogen snijden") op uitkomt, is de rand van een omslag of flap en doet niet mee in SM4. Grijsbord: elke zijde is een snijlijn. |
+| SM11 | **Uitpakken** (`pakUit`): een samengesteld deel op het vel (x, y, gedraaid) wordt een plaatsing per lid, met `draai` = draai van het samengestelde deel + draai van het lid (mod 360). Een gewoon deel blijft gelijk. |
+| SM12 | Rekentijd: de zijden worden geïndexeerd op lengte (0,1 mm); de tijdslimiet van de indeling (250 ms, GB11) geldt ook voor het maken van paren. |
+| SM13 | **Draaiing 180° en 270°**: `draai` (0, 90, 180, 270) in de plaatsing (papier, grijsbord, aftekening); `gedraaid` = draai 90 of 270. Op het vel, met B × H de maat van de uitslag: 0 = (x, y); 90 = (H − y, x); 180 = (B − x, H − y); 270 = (y, B − x). |
+| SM14 | **Grijsbord**: de zoektocht (GB11) probeert met paren (eerst) en zonder; maatstaf GB9. De gedeelde schuine sneden binnen een paar tellen mee als gedeelde snee. |
+| SM15 | **Papier en linnen**: de indeling probeert met en zonder paren. Lukt het met beide: de minste gebruikte vellen, dan de grootste speling. Lukt het alleen met paren: die. |
+| SM16 | **Gedeelde schuine snee** (R6): twee zijden op één lijn, in tegengestelde richting, die elkaar overlappen: één snee (`as` "schuin", van, naar). De delen schuiven samen (R6). |
+| SM17 | **Aftekentekening**: een gedeelde schuine snee is één lijn in de kleur van een gedeelde snee (#1d4e89), met een stip aan elk eind; de maat één keer; in het controleblok: "Schuine snee van (x1, y1) naar (x2, y2) is één snee (D3a, D3b)". |
+| SM18 | **Raster en liniaal**: de eindpunten van een gedeelde schuine snee zijn hoekpunten van de contour en staan in het raster; R4 blijft. |
+| SM19 | **Labels**: het label van een veelhoek staat in de veelhoek, op het punt dat het verst van de rand ligt (niet het midden van de omvattende rechthoek). |
+| SM20 | **Handleiding**: heeft een vel een paar met een schuine snee, dan een regel: "Snijd eerst de rechthoek van <A> en <B> uit. Snijd daarna de schuine lijn." |
+| SM21 | Schakelaar "Schuine delen samen plaatsen" in het paneel Grijsbord en per papiersoort in het papierpaneel, standaard aan (`samenPlaatsen`, ontbreekt = aan). Uit = het gedrag van 0.8.2. |
+| SM22 | Een ontwerp van 0.8.2 opent met de schakelaar aan: de maten van de delen veranderen niet, de plaats op het vel kan veranderen (CHANGELOG). |
+| SM23 | Stuklijst en snijoverzicht: geen wijziging; het aantal vellen komt uit de indeling. |
+| SM24 | Test (`tests/h5-samen-plaatsen.test.ts`): twee rechthoekige driehoeken 100 × 60 → één deel 100 × 60, vulling 1, gedeelde zijde 116,6; twee trapezia → een rechthoek; driehoek en rechthoek → geen paar; looprichting die alleen met 90° past → geen paar; concaaf → doet niet mee; vier gelijke driehoeken → twee paren; `pakUit` met gedraaid → draai 90 en 270. |
+| SM25 | Test (grijsbord): de templates met driehoeken in het grijsbord (bakkentoren DD1–DD4, D2 DD1–DD2; D3 en D6 hebben in 0.8.3 geen schuine kartondelen): aantal vellen ≤ 0.8.2, de driehoeken in paren; alleen rechthoeken: dezelfde indeling; `samenPlaatsen` uit: dezelfde indeling als 0.8.2. |
+| SM26 | Test (aftekening): één snee met `as` "schuin" en de twee labels; één lijn in de SVG; elk label in zijn driehoek; `opVel` met draai 180 en 270 binnen de omvattende rechthoek. |
+| SM27 | Test (UI): de grijsbordindeling met één blauwe schuine lijn; de PDF heeft dezelfde tekening; schakelaar uit: de driehoeken liggen los. |
+
 ## 6. Tekenconventies voor de handleiding
 
 | Element | Weergave |
@@ -342,7 +378,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 | R3 | **Samenvoegen.** Lijnen in elkaars verlengde zijn één lijn: vouw met vouw, snee met snee, ook over twee delen. Bijvoorbeeld: bodemrib en flapvouw zijn samen één vouwlijn van omslag tot omslag. |
 | R4 | **Maten op de hoofdtekening:** alleen de lengte van lange snijlijnen (20 mm of langer). Korte stukken krijgen hun maat in een inzet. |
 | R5 | **Inzetten.** Elke vorm die niet op het raster ligt, staat in een inzet, 7–8× vergroot, met "recht" en "a × b schuin". De inzet begint op een rasterpunt en noemt dat punt ("x 80, y 16"). Elk type één keer, met één regel: "andere hoeken: gespiegeld" of "4×". Geen nummers of rondjes op de hoofdtekening. |
-| R6 | **Gedeelde snee.** Twee delen met een rechte buitenrand komen tegen elkaar, zonder tussenruimte. De gedeelde rand is één snijlijn met één liniaalwaarde. Het controleblok noemt hem: "x 154 is één snee". Bij randen die niet recht zijn, blijft de tussenruimte 2 (krap 1). |
+| R6 | **Gedeelde snee.** Twee delen met een rechte buitenrand komen tegen elkaar, zonder tussenruimte. De gedeelde rand is één snijlijn met één liniaalwaarde. Het controleblok noemt hem: "x 154 is één snee". Bij randen die niet recht zijn, blijft de tussenruimte 2 (krap 1). Vanaf 0.8.3 ook een gedeelde schuine snee tussen twee samen geplaatste veelhoeken (H5.1, SM16, SM17). |
 | R7 | **Geen opvulling over het vel.** Geen afvalvlak en geen rasterlijnen over het hele vel. Wel: velrand dik (met "vanaf linkerrand" en "vanaf bovenrand"), delen in een lichte kleur, vouwlijnen gestippeld, snijlijnen dik. |
 | R8 | **Controleblok** blijft: totaalmaten en plaats per deel, plus de gedeelde sneden. |
 
@@ -2017,9 +2053,9 @@ De uitslag van het vlak wordt een **boom van panelen**: elk paneel is een polygo
 | # | Regel |
 | --- | --- |
 | GB6 | **Geen deel kwijt.** De indeling controleert of alle delen geplaatst zijn. Lukt de laatste indeling niet: één vel meer van het kleinste passende formaat en opnieuw. Test: voor elke template en preset staat elk deel uit de stuklijst op precies één vel. De kolom "Vel" heeft nooit "–". |
-| GB7 | **Gedeelde snede** (N30). Tussen twee rechthoekige delen is de tussenruimte 0: de rand is één snee. Tussenruimte 2 alleen naast een polygoon (H19.1). De plaatsing zelf legt rechthoeken tegen elkaar. |
+| GB7 | **Gedeelde snede** (N30). Tussen twee rechthoekige delen is de tussenruimte 0: de rand is één snee. Tussenruimte 2 alleen naast een polygoon (H19.1). De plaatsing zelf legt rechthoeken tegen elkaar. Vanaf 0.8.3: twee veelhoeken die samen (bijna) een rechthoek vormen, liggen tegen elkaar met één schuine snee (H5.1, SM). |
 | GB8 | **Velrand.** Instelling "Velrand bijsnijden" (standaard 0, keuze 0 / 2 / 5): een rand die eerst recht gesneden wordt. Het snijoverzicht noemt hem. |
-| GB9 | **Doelen**: 1. elk deel op een vel · 2. zo weinig mogelijk vellen van het gekozen formaat · 3. zo veel mogelijk gedeelde sneden · 4. kleine vellen eerst in de lijst. |
+| GB9 | **Doelen**: 1. elk deel op een vel · 2. zo weinig mogelijk vellen van het gekozen formaat · 3. zo veel mogelijk gedeelde sneden (vanaf 0.8.3 ook de schuine, SM14) · 4. kleine vellen eerst in de lijst. |
 | GB10 | **A4 alleen als nodig.** Eerst de delen die niet op A5 passen: zo weinig mogelijk A4. Vul de rest van die A4-vellen met andere delen. Daarna A5 voor wat over is. Een A4 alleen voor delen die op A5 passen, komt er niet. |
 | GB11 | **Methode**: guillotine (rechte doorlopende sneden, H5). Meer volgordes (oppervlak, lange zijde, korte zijde, hoogte) en keuzeregels (beste korte zijde, beste oppervlak, beste lange zijde), beide richtingen met looprichting (A11). De beste volgens GB9. Gelijke delen in een blok met gedeelde sneden. Rekentijd < 300 ms per template, met een tijdslimiet. |
 | GB12 | **Rest tonen.** Elk vel noemt het grootste restdeel (b × h) als "Rest (bruikbaar)". |

@@ -87,3 +87,27 @@ export function spiegelX(poly: P2[]): P2[] {
 export function draai180(poly: P2[]): P2[] {
   return poly.map(([x, y]) => [-x + 0, -y + 0] as P2);
 }
+
+/**
+ * GB7, N30, H19.1, SM3: is de contour een veelhoek (geen rechthoek die precies de omvattende rechthoek b × h vult)?
+ * Eén functie voor de indeling van het grijsbord en het maken van paren (H5.1).
+ */
+export function isPolygoon(contour: { x: number; y: number }[], b: number, h: number): boolean {
+  const op = (a: number, w: number) => Math.abs(a) < 1e-6 || Math.abs(a - w) < 1e-6;
+  return contour.length !== 4 || !contour.every((q) => op(q.x, b) && op(q.y, h));
+}
+
+/** SM3, B6: is de veelhoek convex (alle hoeken naar dezelfde kant; punten op een rechte tellen niet)? */
+export function isConvex(poly: P2[]): boolean {
+  const n = poly.length;
+  if (n < 3) return false;
+  let teken = 0;
+  for (let i = 0; i < n; i++) {
+    const k = kruis(poly[i]!, poly[(i + 1) % n]!, poly[(i + 2) % n]!);
+    if (Math.abs(k) < 1e-9) continue;
+    const s = Math.sign(k);
+    if (teken === 0) teken = s;
+    else if (s !== teken) return false;
+  }
+  return teken !== 0;
+}
