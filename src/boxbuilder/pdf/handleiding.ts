@@ -110,6 +110,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               schuin: tk.t("afteken.schuin"),
               inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
               gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
+              gedeeldeSchuin: (x1, y1, x2, y2, delen) => tk.t("afteken.gedeeldeSchuin", { x1, y1, x2, y2, delen }),
+              snijSchuinNa: (a, b) => tk.t("handleiding.snijSchuinNa", { a, b }),
               inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
               legenda: [
                 [tk.t("afteken.snij"), "snij"],
@@ -163,6 +165,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               schuin: tk.t("afteken.schuin"),
               inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
               gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
+              gedeeldeSchuin: (x1, y1, x2, y2, delen) => tk.t("afteken.gedeeldeSchuin", { x1, y1, x2, y2, delen }),
+              snijSchuinNa: (a, b) => tk.t("handleiding.snijSchuinNa", { a, b }),
               inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
               legenda: [
                 [tk.t("afteken.snij"), "snij"],

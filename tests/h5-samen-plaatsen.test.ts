@@ -1,7 +1,14 @@
-// H5.1 (plan 0.8.3, E): samen plaatsen van schuine delen (SM1–SM12, SM24).
+// H5.1 (plan 0.8.3, E): samen plaatsen van schuine delen (SM1–SM20, SM24, SM26).
 import { describe, expect, it } from "vitest";
 import { draaiPunt, isSamengesteld, maakParen, pakUit, type PaarDeel, type SamengesteldDeel } from "../src/boxbuilder/kern/paren";
 import { isConvex, isPolygoon, oppervlak } from "../src/boxbuilder/kern/polygoon";
+import { opVel } from "../src/boxbuilder/kern/aftekenen";
+import type { Plaat } from "../src/boxbuilder/kern/bouwstenen/karton";
+import { grijsbordVellen } from "../src/boxbuilder/kern/kartonindeling";
+import type { PapierDeel } from "../src/boxbuilder/kern/papier";
+import { metParen, pakPapierUit } from "../src/boxbuilder/kern/samenplaatsen";
+import type { Uitslagdeel } from "../src/boxbuilder/kern/uitslag";
+import { tekenAftekening, type AftekenTeksten } from "../src/boxbuilder/teken/aftekentekening";
 
 const deel = (id: string, punten: [number, number][], looprichting: "x" | "y" | null = null): PaarDeel => {
   const xs = punten.map((p) => p[0]);
@@ -125,5 +132,144 @@ describe("SM11, SM24 (g): pakUit", () => {
   it("SM13: draaiPunt 0, 90, 180, 270", () => {
     const p = { x: 10, y: 5 };
     expect([0, 90, 180, 270].map((d) => draaiPunt(p, 100, 60, d as 0))).toEqual([{ x: 10, y: 5 }, { x: 55, y: 10 }, { x: 90, y: 55 }, { x: 5, y: 90 }]);
+  });
+});
+
+// ------------------------------------------------------------------ SM13–SM20, SM26: indeling en aftekening
+
+const plaatDrie = (code: string): Plaat => ({ code, lengte: 100, breedte: 60, aantal: 1, dikte: 2, rol: "overig", vorm: [[0, 0], [100, 0], [0, 60]] }) as unknown as Plaat;
+const teksten: AftekenTeksten = {
+  titel: "t",
+  vanafLinks: "",
+  vanafBoven: "",
+  controleblok: "C",
+  details: "",
+  recht: "recht",
+  schuin: "schuin",
+  inzetPunt: () => "",
+  gedeeldeSnee: (as, w, d) => `${as} ${w} (${d})`,
+  gedeeldeSchuin: (x1, y1, x2, y2, d) => `schuin ${x1} ${y1} ${x2} ${y2} (${d})`,
+  snijSchuinNa: (a, b) => `eerst ${a} en ${b}, dan schuin`,
+  inzetAantal: (n) => `${n}×`,
+  legenda: [],
+  getal: String,
+  deelnaam: (l) => l,
+};
+/** Punt binnen een veelhoek (even-oneven-regel). */
+const binnen = (p: { x: number; y: number }, poly: { x: number; y: number }[]) => {
+  let in_ = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) in_ = !in_;
+  }
+  return in_;
+};
+
+describe("SM14, SM16–SM20, SM26: twee driehoeken op een vel grijsbord", () => {
+  const g = grijsbordVellen([plaatDrie("T1"), plaatDrie("T2")]);
+  const a = g.vellen[0]!.aftekening;
+
+  it("SM14: één vel; de leden liggen in één omvattende rechthoek 100 × 60 (draai 0 en 180)", () => {
+    expect(g.vellen).toHaveLength(1);
+    expect(a.delen.map((d) => d.draai).sort()).toEqual([0, 180]);
+    expect(a.delen.every((d) => d.paar === a.delen[0]!.paar && d.paar !== undefined)).toBe(true);
+  });
+
+  it("SM16, SM26: één gedeelde snee met as schuin en de twee labels", () => {
+    const schuin = a.gedeeldeSneden.filter((s) => s.as === "schuin");
+    expect(schuin).toHaveLength(1);
+    expect(schuin[0]!.delen).toEqual(["T1", "T2"]);
+    expect(Math.hypot(schuin[0]!.naar!.x - schuin[0]!.van!.x, schuin[0]!.naar!.y - schuin[0]!.van!.y)).toBeCloseTo(Math.hypot(100, 60), 6);
+  });
+
+  it("SM17, SM26: de SVG heeft één lijn voor de schuine snee (niet twee); SM20: de snijvolgorde", () => {
+    const svg = tekenAftekening(a, teksten, "#ccc");
+    expect(svg.match(/data-snee="schuin"/g)).toHaveLength(1);
+    // geen enkele andere lijn loopt van hoek naar hoek over de diagonaal
+    const lijnen = [...svg.matchAll(/<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)" fill="none"[^>]*>/g)];
+    const diagonaal = lijnen.filter((m) => m[1] !== m[3] && m[2] !== m[4]);
+    expect(diagonaal).toHaveLength(1);
+    expect(diagonaal[0]![0]).toContain('data-snee="schuin"');
+    expect(svg).toContain("schuin 100 0 0 60 (T1, T2)");
+    expect(svg).toContain("eerst T1 en T2, dan schuin");
+  });
+
+  it("SM19, SM26: elk label ligt binnen zijn eigen driehoek", () => {
+    const svg = tekenAftekening(a, teksten, "#ccc");
+    const vlakken = [...svg.matchAll(/<path d="([^"]+) Z" fill="#ccc"/g)].map((m) =>
+      [...m[1]!.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((q) => ({ x: Number(q[1]), y: Number(q[2]) })),
+    );
+    expect(vlakken).toHaveLength(2);
+    a.delen.forEach((d, i) => {
+      const m = svg.match(new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)"[^>]*>${d.label}</text>`))!;
+      const p = { x: Number(m[1]), y: Number(m[2]) };
+      expect(binnen(p, vlakken[i]!)).toBe(true);
+      expect(binnen(p, vlakken[1 - i]!)).toBe(false);
+    });
+  });
+
+  it("SM13, SM26: opVel met draai 180 en 270: de contour ligt binnen de omvattende rechthoek op het vel", () => {
+    const u = a.delen[0]!.deel.uitslag!;
+    for (const draai of [180, 270] as const) {
+      const b = draai === 270 ? u.hoogte : u.breedte;
+      const h = draai === 270 ? u.breedte : u.hoogte;
+      const punten = u.contour.map((p) => opVel(p, u, 10, 20, draai));
+      expect(punten.every((p) => p.x >= 10 - 1e-9 && p.x <= 10 + b + 1e-9 && p.y >= 20 - 1e-9 && p.y <= 20 + h + 1e-9)).toBe(true);
+      // de hoeken van de omvattende rechthoek worden geraakt
+      expect(Math.min(...punten.map((p) => p.x))).toBeCloseTo(10, 9);
+      expect(Math.max(...punten.map((p) => p.y))).toBeCloseTo(20 + h, 9);
+    }
+  });
+
+  it("SM21: samenPlaatsen = false geeft de indeling van 0.8.2 (los, met tussenruimte)", () => {
+    const los = grijsbordVellen([plaatDrie("T1"), plaatDrie("T2")], undefined, { samenPlaatsen: false });
+    const d = los.vellen.flatMap((v) => v.aftekening.delen);
+    expect(d.every((x) => x.paar === undefined)).toBe(true);
+    expect(los.vellen.flatMap((v) => v.aftekening.gedeeldeSneden).filter((s) => s.as === "schuin")).toEqual([]);
+  });
+});
+
+describe("SM10, SM15: papier en linnen", () => {
+  const papierDeel = (id: string, vouw = false): PapierDeel => {
+    const contour = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 60 }];
+    const uitslag: Uitslagdeel = {
+      naam: id,
+      laag: "buiten-bak",
+      methode: "stuk",
+      breedte: 100,
+      hoogte: 60,
+      contour,
+      // een vouwlijn die op de schuine zijde uitkomt: die zijde is de rand van een omslag
+      vouwlijnen: vouw ? [{ van: { x: 0, y: 30 }, naar: { x: 50, y: 30 } }] : [],
+      hulpvouwen: [],
+      naDrogenSnijden: [],
+      flappen: [],
+      looprichting: "x",
+    };
+    return { id, laag: "buiten-bak", naam: id, b: 100, h: 60, looprichting: "x", uitslag };
+  };
+  const past = () => true;
+
+  it("SM15: twee driehoeken met looprichting x vormen een rechthoek (draai 180, B5)", () => {
+    const uit = metParen([papierDeel("A"), papierDeel("B")], { velLooprichting: true, past });
+    expect(uit.aantal).toBe(1);
+    const s = uit.delen[0]!;
+    expect([s.b, s.h, s.looprichting]).toEqual([100, 60, "x"]);
+    expect(s.uitslag!.contour).toHaveLength(4);
+    expect(s.paar!.leden.map((l) => l.draai)).toEqual([0, 180]);
+  });
+
+  it("SM10: een zijde waar een vouwlijn op uitkomt, doet niet mee: geen paar", () => {
+    expect(metParen([papierDeel("A", true), papierDeel("B", true)], { velLooprichting: true, past }).aantal).toBe(0);
+  });
+
+  it("SM11: pakPapierUit geeft elk lid zijn eigen id en draai", () => {
+    const s = metParen([papierDeel("A"), papierDeel("B")], { velLooprichting: true, past }).delen[0]!;
+    const uit = pakPapierUit([{ id: s.id, deel: s, x: 5, y: 7, b: 100, h: 60, gedraaid: false }]);
+    expect(uit.map((p) => [p.id, p.draai, p.x, p.y, p.paar])).toEqual([
+      ["A", 0, 5, 7, s.id],
+      ["B", 180, 5, 7, s.id],
+    ]);
   });
 });

@@ -9,7 +9,8 @@
   import type { Alternatief, PapierResultaat, Reden } from "../kern/papier";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
   import { vlakNaam } from "./namen";
-  import { aftekeningen, type Aftekening } from "../kern/aftekenen";
+  import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
+  import { binnenPunt } from "../kern/polygoon";
   import { tekenAftekening } from "../teken/aftekentekening";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
@@ -42,6 +43,8 @@
         schuin: t("afteken.schuin"),
         inzetPunt: (x, y) => vul(t("afteken.inzetPunt"), { x, y }),
         gedeeldeSnee: (as, waarde, delen) => vul(t("afteken.gedeeldeSnee"), { as, waarde, delen }),
+        gedeeldeSchuin: (x1, y1, x2, y2, delen) => vul(t("afteken.gedeeldeSchuin"), { x1, y1, x2, y2, delen }),
+        snijSchuinNa: (a, b) => vul(t("handleiding.snijSchuinNa"), { a, b }),
         inzetAantal: (n, gespiegeld) => vul(t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal"), { n: String(n) }),
         legenda: [
           [t("afteken.snij"), "snij"],
@@ -298,7 +301,10 @@
                 <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} fill="white" stroke="#333" stroke-width="1" />
                 {#each v.plaatsingen as p (p.id)}
                   {@const uit = p.deel.uitslag}
-                  <g transform={p.gedraaid ? `translate(${p.x + p.deel.h} ${p.y}) rotate(90)` : `translate(${p.x} ${p.y})`}>
+                  {@const d = p.draai ?? (p.gedraaid ? 90 : 0)}
+                  {@const mid = uit ? opVel(binnenPunt(uit.contour), uit, p.x, p.y, d) : { x: p.x + p.b / 2, y: p.y + p.h / 2 }}
+                  <!-- SM13: draai 0, 90, 180 of 270 (zoals opVel) -->
+                  <g transform={`translate(${p.x + (d === 90 ? p.deel.h : d === 180 ? p.deel.b : 0)} ${p.y + (d === 180 ? p.deel.h : d === 270 ? p.deel.b : 0)}) rotate(${d})`}>
                     {#if uit}
                       <path d={uit.contour.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(" ") + " Z"}
                         fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
@@ -306,7 +312,7 @@
                       <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={p.x + p.b / 2} y={p.y + p.h / 2} font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#333">{p.deel.naam}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#333">{p.deel.naam}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>

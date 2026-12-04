@@ -1,5 +1,7 @@
 // Papier: keuzelogica per bekledingslaag (H2), indeling op de vellen (H5) en status per papiersoort (H9.3).
 // Zuivere functies, geen DOM. Alle maten in mm.
+import type { SamengesteldDeel } from "./paren";
+import { metParen, pakPapierUit } from "./samenplaatsen";
 import { deelIn, rechteRanden, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
@@ -59,6 +61,8 @@ export interface PapierDeel extends TePlaatsen {
   uitslag?: Uitslagdeel;
   /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template). */
   doel?: string[];
+  /** SM6 (H5.1): een samengesteld deel (samen geplaatst); alleen tijdens de indeling, daarna uitgepakt (SM11). */
+  paar?: SamengesteldDeel<PapierDeel>;
 }
 
 export interface Optie {
@@ -273,11 +277,38 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   return [...kruisen, ...banden, ...stroken, ...stukken];
 }
 
-/** Indeling met 2 mm tussenruimte, anders 1 mm (H5). */
-function probeer(delen: PapierDeel[], vellen: VelMaat[]): Indeling | null {
+/** Kleinste speling over de gebruikte vellen (H9.3). */
+function minsteSpeling(indeling: Indeling, vellen: VelMaat[]): number {
+  return Math.min(...vellen.map((v, i) => speling(indeling, v, i) ?? Infinity));
+}
+
+/** SM15 (H5.1): deelIn met de samengestelde delen; daarna elk lid op zijn eigen plaats (SM11). */
+function deelInSamen(delen: PapierDeel[], vellen: VelMaat[], g: number): Indeling | null {
+  // SM5: het paar past (met zijn looprichting) op een van de vellen; B5: met looprichting alleen 0° en 180°
+  const past = (b: number, h: number, looprichting: "x" | "y" | null) =>
+    vellen.some((v) => oriëntaties({ id: "", b, h, looprichting }, v).some((gd) => (gd ? h : b) <= v.breedte + 1e-9 && (gd ? b : h) <= v.hoogte + 1e-9));
+  const paren = metParen(delen, { velLooprichting: vellen.some((v) => v.looprichting), past });
+  if (paren.aantal === 0) return null;
+  const res = deelIn(paren.delen, vellen, g);
+  if (!res.gelukt) return null;
+  const perId = new Map(paren.delen.map((d) => [d.id, d]));
+  const plaatsingen = pakPapierUit(res.plaatsingen.map((p) => ({ ...p, deel: perId.get(p.id)! }))).map(({ deel: _deel, ...p }) => p);
+  return { ...res, plaatsingen };
+}
+
+/**
+ * Indeling met 2 mm tussenruimte, anders 1 mm (H5). SM15 (H5.1): met en zonder paren; lukt het met beide, dan de
+ * indeling met de minste gebruikte vellen, dan de grootste speling. `samen` = false: het gedrag van 0.8.2.
+ */
+function probeer(delen: PapierDeel[], vellen: VelMaat[], samen = true): Indeling | null {
   for (const g of [TUSSENRUIMTE, TUSSENRUIMTE_KRAP]) {
-    const res = deelIn(delen, vellen, g);
-    if (res.gelukt) return res;
+    const los = deelIn(delen, vellen, g);
+    const met = samen ? deelInSamen(delen, vellen, g) : null;
+    const goed = [...(los.gelukt ? [los] : []), ...(met ? [met] : [])];
+    if (goed.length === 0) continue;
+    const aantal = (i: Indeling) => new Set(i.plaatsingen.map((p) => p.vel)).size;
+    goed.sort((a, b) => aantal(a) - aantal(b) || minsteSpeling(b, vellen) - minsteSpeling(a, vellen));
+    return goed[0]!;
   }
   return null;
 }
@@ -368,6 +399,8 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
     })),
   );
   const vellen: VelMaat[] = eigen.length === 0 && standaardVel ? [standaardVel] : eigen;
+  // SM21: ontbreekt = aan
+  const samen = papier.samenPlaatsen !== false;
   if (vellen.length === 0) {
     const keuzes = opties.map(({ laag, opties }) => ({ laag, optie: opties[0]! }));
     const kleinsteVellen = keuzes.flatMap((k) =>
@@ -388,7 +421,7 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
   const index = new Map<LaagId, number>();
   let pastNiet = false;
   for (const { laag, opties: lijst, buiten } of opties) {
-    const i = lijst.findIndex((o) => probeer(o.delen, vellen) !== null);
+    const i = lijst.findIndex((o) => probeer(o.delen, vellen, samen) !== null);
     if (i === -1) {
       pastNiet = true;
       const reden = teGroot(lijst[0]!, vellen) ?? teGroot(lijst[lijst.length - 1]!, vellen);
@@ -415,12 +448,12 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
   // Stap 2 (H9.3, H5): alle delen samen. A8: anders eerst binnenlagen, dan de laag met de grootste winst.
   const keuze = () => opties.map(({ laag, opties: lijst }) => ({ laag, optie: lijst[index.get(laag)!]! }));
   const alleDelen = () => keuze().flatMap((k) => k.optie.delen);
-  let indeling = probeer(alleDelen(), vellen);
+  let indeling = probeer(alleDelen(), vellen, samen);
   while (!indeling) {
     const kandidaten = opties
       .filter(({ laag, opties: lijst }) => {
         const i = index.get(laag)!;
-        return i + 1 < lijst.length && probeer(lijst[i + 1]!.delen, vellen) !== null;
+        return i + 1 < lijst.length && probeer(lijst[i + 1]!.delen, vellen, samen) !== null;
       })
       .map(({ laag, opties: lijst, binnen }) => {
         const i = index.get(laag)!;
@@ -434,7 +467,7 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
     if (!gekozen) break;
     index.set(gekozen.laag, index.get(gekozen.laag)! + 1);
     redenen.push({ code: "laag-aangepast", laag: gekozen.laag, van: gekozen.van.methode, naar: gekozen.naar.methode, verlaagd: gekozen.naar.verlaagd });
-    indeling = probeer(alleDelen(), vellen);
+    indeling = probeer(alleDelen(), vellen, samen);
   }
 
   const keuzes = keuze();

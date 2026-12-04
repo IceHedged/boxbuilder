@@ -111,3 +111,51 @@ export function isConvex(poly: P2[]): boolean {
   }
   return teken !== 0;
 }
+
+/**
+ * SM19: het punt binnen een veelhoek dat het verst van de rand ligt (voor een label): een raster van punten binnen de
+ * veelhoek, twee keer verfijnd. Een rechthoek: het midden (zoals vóór 0.8.3).
+ */
+export function binnenPunt(contour: { x: number; y: number }[]): { x: number; y: number } {
+  const xs = contour.map((p) => p.x);
+  const ys = contour.map((p) => p.y);
+  const o = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  const midden = { x: (o.x0 + o.x1) / 2, y: (o.y0 + o.y1) / 2 };
+  if (!isPolygoon(contour.map((p) => ({ x: p.x - o.x0, y: p.y - o.y0 })), o.x1 - o.x0, o.y1 - o.y0)) return midden;
+  const n = contour.length;
+  const binnen = (x: number, y: number) => {
+    let in_ = false;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const a = contour[i]!;
+      const b = contour[j]!;
+      if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) in_ = !in_;
+    }
+    return in_;
+  };
+  const randAfstand = (x: number, y: number) => {
+    let d = Infinity;
+    for (let i = 0; i < n; i++) {
+      const a = contour[i]!;
+      const b = contour[(i + 1) % n]!;
+      const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+      const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l2)) : 0;
+      d = Math.min(d, Math.hypot(x - (a.x + t * (b.x - a.x)), y - (a.y + t * (b.y - a.y))));
+    }
+    return d;
+  };
+  let beste = { x: midden.x, y: midden.y, d: binnen(midden.x, midden.y) ? randAfstand(midden.x, midden.y) : -1 };
+  let stap = Math.max(o.x1 - o.x0, o.y1 - o.y0) / 24;
+  let gebied = { ...o };
+  for (let ronde = 0; ronde < 3; ronde++) {
+    for (let x = gebied.x0; x <= gebied.x1 + 1e-9; x += stap) {
+      for (let y = gebied.y0; y <= gebied.y1 + 1e-9; y += stap) {
+        if (!binnen(x, y)) continue;
+        const d = randAfstand(x, y);
+        if (d > beste.d + 1e-9) beste = { x, y, d };
+      }
+    }
+    gebied = { x0: beste.x - stap, y0: beste.y - stap, x1: beste.x + stap, y1: beste.y + stap };
+    stap /= 6;
+  }
+  return { x: Math.round(beste.x * 1000) / 1000, y: Math.round(beste.y * 1000) / 1000 };
+}

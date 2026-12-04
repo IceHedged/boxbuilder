@@ -347,7 +347,7 @@ Werkwijze: vóór de indeling paren maken (twee veelhoeken met één zijde tegen
 | SM17 | **Aftekentekening**: een gedeelde schuine snee is één lijn in de kleur van een gedeelde snee (#1d4e89), met een stip aan elk eind; de maat één keer; in het controleblok: "Schuine snee van (x1, y1) naar (x2, y2) is één snee (D3a, D3b)". |
 | SM18 | **Raster en liniaal**: de eindpunten van een gedeelde schuine snee zijn hoekpunten van de contour en staan in het raster; R4 blijft. |
 | SM19 | **Labels**: het label van een veelhoek staat in de veelhoek, op het punt dat het verst van de rand ligt (niet het midden van de omvattende rechthoek). |
-| SM20 | **Handleiding**: heeft een vel een paar met een schuine snee, dan een regel: "Snijd eerst de rechthoek van <A> en <B> uit. Snijd daarna de schuine lijn." |
+| SM20 | **Handleiding**: heeft een vel een paar met een schuine snee, dan een regel in het controleblok van de aftekentekening van dat vel (in de app en in de handleiding): "Snijd eerst de rechthoek van <A> en <B> uit. Snijd daarna de schuine lijn." De stap "Karton snijden" verwijst al naar de aftekentekening. |
 | SM21 | Schakelaar "Schuine delen samen plaatsen" in het paneel Grijsbord en per papiersoort in het papierpaneel, standaard aan (`samenPlaatsen`, ontbreekt = aan). Uit = het gedrag van 0.8.2. |
 | SM22 | Een ontwerp van 0.8.2 opent met de schakelaar aan: de maten van de delen veranderen niet, de plaats op het vel kan veranderen (CHANGELOG). |
 | SM23 | Stuklijst en snijoverzicht: geen wijziging; het aantal vellen komt uit de indeling. |
