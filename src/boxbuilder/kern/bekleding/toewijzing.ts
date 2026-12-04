@@ -263,3 +263,23 @@ export function wijsToe(ontwerp: Ontwerp, vlakIds: string[], papier: string | nu
   }
   return { ...ontwerp, bekleding };
 }
+
+/**
+ * PO1, PO8 (H26, plan 0.8.2): de draai van het papier op één bekledingsvlak (alleen 3D, PO6). Een alias wordt
+ * opgesplitst, zodat andere vlakken met hetzelfde papier niet meedraaien. 0 = rechtop (het veld vervalt).
+ */
+export function zetDraai(ontwerp: Ontwerp, vlakId: string, draai: 0 | 90 | 180 | 270): Ontwerp {
+  const oud = laagVoor(ontwerp, vlakId);
+  const basis = wijsToe(ontwerp, [vlakId], oud?.papier ?? null);
+  const bekleding = (basis.bekleding ?? []).map((b) => {
+    if (b.vlakken !== vlakId) return b;
+    const { draai: _, ...rest } = b;
+    return draai === 0 ? rest : { ...rest, draai };
+  });
+  return { ...basis, bekleding };
+}
+
+/** PO1: de draai van een vlak (0 als er geen is). */
+export function draaiVan(ontwerp: Ontwerp, vlakId: string): 0 | 90 | 180 | 270 {
+  return laagVoor(ontwerp, vlakId)?.draai ?? 0;
+}

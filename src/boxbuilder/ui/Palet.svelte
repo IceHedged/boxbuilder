@@ -5,12 +5,17 @@
   import { t } from "../../i18n/taal.svelte";
   import { GUM, palet, penseelVoorToets, voegPapierToe } from "../kern/bekleding/palet";
   import type { Ontwerp } from "../kern/ontwerp";
+  import PapierMenu from "./PapierMenu.svelte";
+  import { bib } from "./bibliotheekopslag.svelte";
 
   const rollen = $derived(palet(staat.ontwerp));
 
   function kies(id: string) {
     staat.penseel = staat.penseel === id ? null : id;
   }
+
+  // PB13 (plan 0.8.2): "+ Papier toevoegen" opent een menu: nieuw papier (kleur) of uit de bibliotheek
+  let menu = $state(false);
 
   function toevoegen() {
     const { ontwerp, id } = voegPapierToe($state.snapshot(staat.ontwerp) as Ontwerp);
@@ -41,7 +46,12 @@
   {#each rollen as p, i (p.id)}
     <button class="rol" class:aan={staat.penseel === p.id} aria-pressed={staat.penseel === p.id} data-rol={p.palet ?? "extra"}
       title={i < 5 ? `${p.naam} (${i + 1})` : p.naam} onclick={() => kies(p.id)}>
-      <span class="stip" style:background={p.kleur}></span>
+      {#if p.bibliotheek && bib.urls[p.bibliotheek]}
+        <!-- PB16: een bibliotheekpapier toont een miniatuur in plaats van de kleurstip -->
+        <img class="stip mini" src={bib.urls[p.bibliotheek]} alt="" data-testid="palet-mini" />
+      {:else}
+        <span class="stip" style:background={p.kleur}></span>
+      {/if}
       <span class="naam">{p.naam}</span>
       {#if i < 5}<kbd>{i + 1}</kbd>{/if}
     </button>
@@ -51,7 +61,10 @@
     <span class="naam">{t("palet.gum")}</span>
     <kbd>0</kbd>
   </button>
-  <button class="toevoegen" onclick={toevoegen}>+ {t("palet.toevoegen")}</button>
+  <span class="anker">
+    <button class="toevoegen" aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>+ {t("palet.toevoegen")}</button>
+    {#if menu}<PapierMenu onkleur={toevoegen} onbibliotheek={() => (bib.venster = "kies")} sluit={() => (menu = false)} />{/if}
+  </span>
 </div>
 
 <style>
@@ -86,6 +99,9 @@
     height: 0.85rem;
     border-radius: 50%;
     border: 1px solid rgba(0, 0, 0, 0.25);
+  }
+  .stip.mini {
+    object-fit: cover;
   }
   .stip.leeg {
     background: repeating-linear-gradient(45deg, #fff 0 3px, #d9d3c7 3px 6px);

@@ -51,6 +51,13 @@
   import Sluitingpaneel from "./Sluitingpaneel.svelte";
   import Ladepaneel from "./Ladepaneel.svelte";
   import { vlakNaam } from "./namen";
+  import Papierbibliotheek from "./Papierbibliotheek.svelte";
+  import { bib, laadBibliotheek } from "./bibliotheekopslag.svelte";
+  import { voegBibliotheekPapierToe, type PapierRegel } from "../kern/papierbibliotheek";
+  import { normaliseerDraai, vlakMidden } from "../kern/bekleding/papieruv";
+  import { draaiVan, laagVoor, zetDraai } from "../kern/bekleding/toewijzing";
+  import { vlakkenVan } from "../kern/zicht";
+  import { plaats } from "../../gedeeld/ui/plaats";
 
   // Plan 0.7, 3.1: Boxbuilder is een module van Bound; de kop heeft een knop terug naar het startvenster,
   // en een dubbelgeklikt bestand komt als startTekst binnen.
@@ -128,17 +135,61 @@
   const zijden = $derived.by(() => {
     const uit: Zijdekleuren = {};
     const papierVan = toewijzing(staat.ontwerp, vlakken);
+    const perId = new Map(blokken.map((b) => [b.id, b]));
     for (const { id, ix } of indexen) {
-      // plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op
-      const kleur = staat.oplichten === id ? "#ff7a00" : staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[id])?.kleur;
+      // plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op (PR1: vóór de textuur)
+      const soort = staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[id]);
+      const kleur = staat.oplichten === id ? "#ff7a00" : soort?.kleur;
       if (!kleur) continue;
+      // H26, PR1–PR4, PO1: een bibliotheekpapier: de scan in ware maat, rond het midden van het bekledingsvlak
+      const regel = staat.oplichten !== id && soort?.bibliotheek ? bib.regels.find((r) => r.id === soort.bibliotheek) : undefined;
+      let waarde: Zijdekleuren[string][number] = kleur;
+      if (regel) {
+        const zijvlakken = [...ix].flatMap(([blok, set]) => {
+          const b = perId.get(blok);
+          if (!b) return [];
+          const plat: Blok3D = { ...b };
+          delete plat.vorm;
+          return vlakkenVan(plat).filter((f) => set.has(f.index));
+        });
+        waarde = { kleur, papier: { bibliotheek: regel.id, breedte: regel.breedte, hoogte: regel.hoogte, draai: draaiVan(staat.ontwerp, id), midden: vlakMidden(zijvlakken) } };
+      }
       for (const [blok, set] of ix) {
         uit[blok] ??= {};
-        for (const i of set) uit[blok]![i] = kleur;
+        for (const i of set) uit[blok]![i] = waarde;
       }
     }
     return uit;
   });
+
+  // H26 (plan 0.8.2, E): de bibliotheek één keer lezen (miniaturen, texturen)
+  $effect(() => {
+    if (!bib.geladen) void laadBibliotheek();
+  });
+  /** PB14, PB15, PB17: papieren uit de bibliotheek in het palet; het penseel staat aan met het (laatste) papier. */
+  function kiesUitBibliotheek(regels: PapierRegel[]) {
+    let o = zorgVoorPalet($state.snapshot(staat.ontwerp) as Ontwerp);
+    let id: string | null = null;
+    for (const r of regels) ({ ontwerp: o, id } = voegBibliotheekPapierToe(o, r));
+    staat.ontwerp = o;
+    if (id) staat.penseel = id;
+    bib.venster = null;
+  }
+  /** PO1: is het papier van dit vlak een bibliotheekpapier? */
+  const bibliotheekVlak = (vlak: string | null): boolean => {
+    if (!vlak) return false;
+    const papier = laagVoor(staat.ontwerp, vlak)?.papier;
+    return !!staat.ontwerp.papiersoorten?.find((p) => p.id === papier)?.bibliotheek;
+  };
+  /** PO2, PO6: draai het papier op één vlak met een stap van 90° (alleen 3D). */
+  function draaiVlak(vlak: string, stap: number | "rechtop") {
+    const nu = draaiVan(staat.ontwerp, vlak);
+    staat.ontwerp = zetDraai($state.snapshot(staat.ontwerp) as Ontwerp, vlak, stap === "rechtop" ? 0 : normaliseerDraai(nu + stap));
+  }
+  /** PO3: de kleine popup bij de muis (penseel uit, klik op een vlak met een bibliotheekpapier). */
+  let draaiPopup = $state<{ vlak: string; x: number; y: number } | null>(null);
+  let muis = { x: 0, y: 0 };
+  let draaiEl = $state<HTMLElement | null>(null);
   /** H16.4, punt 4; PZ1: het vlak waar een zijvlak (index uit vlakkenVan) bij hoort. */
   function vlakVan(b: Blok3D, zijde: number | null | undefined): string | null {
     if (zijde === null || zijde === undefined) return null;
@@ -201,10 +252,20 @@
   function toets(e: KeyboardEvent) {
     // H16.4, punt 4: Esc = penseel uit (het palet zet het penseel uit, PS4)
     if (e.key === "Escape") zweef = null;
+    // PO3: Esc sluit de popup van de draai
+    if (e.key === "Escape" && draaiPopup) {
+      draaiPopup = null;
+      return;
+    }
     // SZ1: sneltoets S = scharnieren tonen (niet tijdens typen)
     const doel = e.target as HTMLElement | null;
-    const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT");
+    const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT" || doel.isContentEditable);
     if (!typen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "s" || e.key === "S")) scharnierAan = !scharnierAan;
+    // PO4: penseel aan, muis op een vlak met een bibliotheekpapier: R = +90°, Shift+R = −90° (niet tijdens typen)
+    if (!typen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "r" || e.key === "R") && staat.penseel && zweef && bibliotheekVlak(zweef)) {
+      e.preventDefault();
+      draaiVlak(zweef, e.shiftKey ? -90 : 90);
+    }
   }
 
   $effect(() => {
@@ -331,6 +392,9 @@
       selectie = b.id;
       return;
     }
+    // PO3: penseel uit, klik op een vlak met een bibliotheekpapier → de popup van de draai bij de muis
+    const vlak = vlakVan(b, zijde);
+    draaiPopup = vlak && bibliotheekVlak(vlak) ? { vlak, x: muis.x, y: muis.y } : null;
     if (b.segment) staat.segment = b.segment;
   }
   // H12.5, SL9: schot slepen in 3D (alleen in het bovenaanzicht); zelfde rekenregel als in het diagram.
@@ -369,7 +433,30 @@
   }
 </script>
 
-<svelte:window onkeydown={toets} />
+<svelte:window onkeydown={toets}
+  onpointerdown={(e) => {
+    muis = { x: e.clientX, y: e.clientY };
+    // PO3: een klik buiten de popup sluit hem
+    if (draaiPopup && draaiEl && !draaiEl.contains(e.target as Node)) draaiPopup = null;
+  }} />
+
+{#if bib.venster}
+  <!-- H26, PB6, PB14: de papierbibliotheek (beheer of kiezen) -->
+  <Papierbibliotheek stand={bib.venster} onkies={kiesUitBibliotheek} onsluit={() => (bib.venster = null)} />
+{/if}
+
+{#if draaiPopup}
+  {@const hoek = draaiVan(staat.ontwerp, draaiPopup.vlak)}
+  <span class="draaianker">
+    <span class="draaipopup" role="toolbar" aria-label={t("papier.draai")} data-testid="draai-popup" data-hoek={hoek} bind:this={draaiEl}
+      use:plaats={{ punt: { x: draaiPopup.x + 8, y: draaiPopup.y + 8 } }}>
+      <button title={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, -90)}>⟲</button>
+      <button title={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, 90)}>⟳</button>
+      <button onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, "rechtop")}>{t("papier.rechtop")}</button>
+      <span class="hoek">{hoek}°</span>
+    </span>
+  </span>
+{/if}
 
 <header>
   {#if naarStart}<button class="naar-start" onclick={naarStart} title={t("start.terug")} aria-label={t("start.terug")}>{t("start.terugKort")}</button>{/if}
@@ -797,5 +884,28 @@
   }
   .werkvlak:has(aside.breed) {
     grid-template-columns: 22rem 1fr 20rem;
+  }
+  .draaipopup {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 6px;
+    background: var(--papier);
+    color: var(--inkt);
+    border: 1px solid var(--rand);
+    box-shadow: 0 6px 18px var(--schaduw);
+    font-size: 13px;
+  }
+  .draaipopup button {
+    min-width: 28px;
+    height: 26px;
+    padding: 0 6px;
+  }
+  .draaipopup .hoek {
+    min-width: 2.6rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 </style>

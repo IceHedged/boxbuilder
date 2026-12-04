@@ -12,6 +12,8 @@
   import { aftekeningen, type Aftekening } from "../kern/aftekenen";
   import { tekenAftekening } from "../teken/aftekentekening";
   import { kiesEnSchrijf } from "./bestanden";
+  import PapierMenu from "./PapierMenu.svelte";
+  import { bib } from "./bibliotheekopslag.svelte";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
   let open = $state<string | null>(null);
@@ -75,6 +77,8 @@
 
   // --- papiersoorten ---
   // H16.6, PS1: "Papier toevoegen" maakt een extra rol (Sierpapier 4 …)
+  // PB13 (plan 0.8.2): "+ papiersoort" opent hetzelfde menu als het palet
+  let menu = $state(false);
   function soortToevoegen() {
     staat.ontwerp = voegPapierToe(zorgVoorPalet($state.snapshot(staat.ontwerp) as Ontwerp)).ontwerp;
   }
@@ -130,6 +134,10 @@
       {#each palet(o) as p (p.id)}
         <div class="soort">
           <div class="kop">
+            {#if p.bibliotheek && bib.urls[p.bibliotheek]}
+              <!-- PB16: miniatuur van de scan; de kleur blijft te wijzigen (voor de PDF, B5) -->
+              <img class="mini" src={bib.urls[p.bibliotheek]} alt="" />
+            {/if}
             <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} />
             <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} />
             <!-- F3: linnen is een papiersoort -->
@@ -140,6 +148,10 @@
             <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
             {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
+          {#if p.bibliotheek && bib.geladen && !bib.urls[p.bibliotheek]}
+            <!-- PR7, B4: de scan ontbreekt (ander pc); 3D toont de kleur -->
+            <p class="geen" data-testid="scan-weg">{t("bib.nietGevonden")}</p>
+          {/if}
           {#if p.soort === "linnen"}
             <!-- K15: linnen op rol (breedte; de app geeft de lengte) of op vel met een eigen maat -->
             <div class="vel" data-testid={`rol-${p.id}`}>
@@ -179,7 +191,14 @@
         </div>
       {/each}
     </div>
-    <button onclick={soortToevoegen}>{t("papier.soortToevoegen")}</button>
+    <div class="rij">
+      <span class="anker">
+        <button aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>{t("papier.soortToevoegen")}</button>
+        {#if menu}<PapierMenu onkleur={soortToevoegen} onbibliotheek={() => (bib.venster = "kies")} sluit={() => (menu = false)} />{/if}
+      </span>
+      <!-- PB6: de bibliotheek beheren -->
+      <button onclick={() => (bib.venster = "beheer")} data-testid="bib-openen">{t("bib.openen")}</button>
+    </div>
   </section>
 
   <section>
@@ -312,6 +331,17 @@
     gap: 0.5rem;
     align-items: center;
     margin-bottom: 0.4rem;
+  }
+  .rij {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .mini {
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.25);
   }
   .kleur {
     width: 2rem;

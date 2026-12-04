@@ -6,6 +6,7 @@
   import type { Zijde6 } from "../kern/bekleding/vlakken";
   import type { SleepAs } from "../kern/ruimte";
   import { t } from "../../i18n/taal.svelte";
+  import { bib, werkbeeld } from "./bibliotheekopslag.svelte";
 
   let {
     blokken,
@@ -82,7 +83,23 @@
     (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
     // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
     (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
+    // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
+    w.papierBron = werkbeeld;
+    // PR9: na elk beeld (ook als een textuur later klaar is) de kleuren en papieren in beeld
+    w.naToon = () => (houder.dataset.kleuren = w.kleurenInBeeld().join(" "));
+    (houder as HTMLDivElement & { uvVan?: unknown }).uvVan = (id: string, zijde: number) => w.uvVan(id, zijde);
     return () => w.vernietig();
+  });
+
+  // PR7, PR8: de bibliotheek is veranderd (toegevoegd, gewijzigd, verwijderd): de texturen opnieuw laden
+  let papierVersie = 0;
+  $effect(() => {
+    const v = bib.versie;
+    if (weergave && v !== papierVersie) {
+      papierVersie = v;
+      weergave.herlaadPapier();
+      houder.dataset.kleuren = weergave.kleurenInBeeld().join(" ");
+    }
   });
 
   // Li wijzigen → model wijzigt direct (bouwplan M3).

@@ -69,6 +69,8 @@ const ontwerpSchema = z.object({
         rol: positief.optional(),
         // H16.6, PS1: vaste rol in het palet
         palet: z.enum(["sier1", "sier2", "sier3", "binnen", "linnen"]).optional(),
+        // PB15 (H26): verwijzing naar de papierbibliotheek
+        bibliotheek: z.string().optional(),
         vellen: z.array(
           z.object({
             breedte: positief,
@@ -104,6 +106,8 @@ const ontwerpSchema = z.object({
         methode: z.enum(["automatisch", "kruis", "band", "strook", "stuk"]),
         o: positief.optional(),
         f: positief.optional(),
+        // PO1 (H26): draai van het bibliotheekpapier in 3D
+        draai: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).optional(),
       }),
     )
     .optional(),

@@ -2354,3 +2354,61 @@ De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 ### 25.11 Valkuilen voor een fout-beeld (BT9)
 
 Start (V3): 1. lijm op de verkeerde kant van het papier; 2. looprichting dwars. De atelierproef (plan 0.8, W11) vult de lijst aan.
+
+## 26. Papierbibliotheek en papier in 3D (vanaf 0.8.2)
+
+Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije hoek. B4 een ontwerp bewaart een verwijzing naar het papier in de bibliotheek, niet de scan; ontbreekt de scan (ander pc), dan toont 3D de kleur. B5 de scan is alleen voor 3D; de PDF (handleiding, aftekentekening) blijft met de kleur; de kleur van een bibliotheekpapier is de gemiddelde kleur van de scan.
+
+### 26.1 De bibliotheek (PB)
+
+| # | Regel |
+| --- | --- |
+| PB2 | De bibliotheek staat op schijf: `Documenten\Bound\Boxbuilder\Papierbibliotheek\`. Per papier: de scan (origineel), een werkbeeld en één regel in `bibliotheek.json`. In de browser (ontwikkelen, Playwright): in het geheugen, bewaard in localStorage. |
+| PB3 | Een regel: `id` (uniek, blijft gelijk), `naam`, `breedte` en `hoogte` in mm, `looprichting` (optioneel: "breedte" of "hoogte"), `soort` ("papier" of "linnen"), `kleur` (gemiddelde kleur van de scan, hex), `origineel`, `werkbeeld` (bestandsnamen), `toegevoegd` (datum). Het bestand wordt met zod gecontroleerd. |
+| PB4 | Toegestane scans: JPG, PNG, WebP (herkend aan de eerste bytes). Een ander formaat: melding "Dit formaat kan Bound niet lezen. Bewaar de scan als JPG of PNG."; het bestand komt niet in de bibliotheek. |
+| PB5 | Werkbeeld: de scan verkleind tot de lange zijde ≤ 4096 px en ≤ de grootste textuur van de grafische kaart, als JPG kwaliteit 0,9. Het origineel verandert niet. |
+| PB6 | Venster "Papierbibliotheek": een raster van kaarten (miniatuur, naam, maat in mm). Knop "Scan toevoegen…" (meer bestanden tegelijk). Per nieuwe scan een formulier: naam (standaard de bestandsnaam), breedte, hoogte, looprichting, soort; "Bewaren" en "Annuleren". |
+| PB7 | Heeft de scan een resolutie (dpi in JFIF of PNG `pHYs`), dan vult het formulier breedte en hoogte in uit pixels en dpi. De gebruiker kan de maat altijd wijzigen. |
+| PB8 | Wijkt breedte / hoogte (mm) meer dan 2 % af van breedte / hoogte (px), dan de waarschuwing "De verhouding van de scan past niet bij de maat. Het patroon wordt dan uitgerekt." met "Hoogte uit de scan nemen" (hoogte = breedte × px-hoogte / px-breedte) en "Toch bewaren". |
+| PB9 | Bewerken (dubbelklik of contextmenu): naam, maat, looprichting en soort. PB8 geldt ook hier. |
+| PB10 | Verwijderen (knop of Del, met bevestiging): de bestanden gaan naar de prullenbak. Ontwerpen met dit papier werken door met de kleur (B4). |
+| PB11 | Dezelfde naam bestaat al: "Vervangen" / "Beide bewaren" ("<naam> 2") / "Annuleren". |
+| PB12 | Test: een PNG met dpi en een JPG zonder dpi toevoegen; de PNG krijgt de maat uit de dpi; een TIFF geeft PB4; een verkeerde verhouding geeft PB8; na herstart is de bibliotheek er nog; verwijderen haalt het papier uit de lijst. |
+
+### 26.2 Papier uit de bibliotheek kiezen (PB)
+
+| # | Regel |
+| --- | --- |
+| PB13 | "+ Papier toevoegen" (palet) en "+ papiersoort" (papierpaneel) openen een menu: "Nieuw papier (kleur)" (zoals vóór 0.8.2) en "Uit de bibliotheek…". |
+| PB14 | "Uit de bibliotheek…" opent de bibliotheek in kiesstand. Een klik of dubbelklik op een kaart: het papier komt als extra rol in het palet, het penseel staat aan met dit papier, het venster sluit. Ctrl-klik kiest er meer, dan "Toevoegen". |
+| PB15 | `Papiersoort.bibliotheek` = de id uit PB3 (ook in het bestand). Bij het kiezen: naam, kleur (gemiddelde kleur), soort en één vel met de maat en de looprichting uit de bibliotheek (`aantal` 1). De papierindeling (H16) rekent direct met de echte velmaat. |
+| PB16 | Palet en papierpaneel tonen bij een bibliotheekpapier een miniatuur in plaats van de kleurstip. Naam, vellen en kleur (voor de PDF) blijven te wijzigen. |
+| PB17 | Een al gekozen bibliotheekpapier opnieuw kiezen geeft geen tweede rol; het penseel gaat aan met de bestaande rol. |
+| PB18 | Test: kiezen geeft een extra rol met miniatuur en het penseel aan; het papierpaneel toont één vel met de maat van de scan; bewaren → openen: `bibliotheek` blijft. |
+
+### 26.3 Het papier op het 3D-model (PR)
+
+| # | Regel |
+| --- | --- |
+| PR1 | Een vlak met een bibliotheekpapier toont de scan als textuur; een gewoon papier de kleur. Het oplichten (oranje) gaat vóór de textuur. |
+| PR2 | Ware maat: 1 mm op het model = 1 mm op het papier, in beide richtingen dezelfde schaal. Een vlak kleiner dan het vel toont een deel; een groter vlak toont het patroon herhaald. |
+| PR3 | Rechtop (standaard): "boven" = de wereldrichting omhoog (+y) op het vlak geprojecteerd; is die bijna nul (liggend vlak), dan naar achter (−z). "Rechts" = boven × normaal: van buiten gezien niet gespiegeld. Ook voor prisma's en schuine vlakken. |
+| PR4 | Doorlopend patroon: de UV's zijn wereldmaten in mm (gesloten stand) langs "rechts" en "boven". Het midden van de scan ligt op het midden van het bekledingsvlak (omvattende doos van al zijn zijvlakken). Op een hoek mag een naad in het patroon zitten. |
+| PR5 | De UV's horen bij de geometrie van het blok in de gesloten stand: een klep, deksel of helft die draait of schuift, neemt het patroon mee. |
+| PR6 | Eén textuur per bibliotheekpapier, gedeeld door alle vlakken (herhalen, sRGB, mipmaps, maximale anisotropie). Schaal, draai en midden staan in de UV's. Het werkbeeld wordt gelezen als bestand (geen asset-protocol). |
+| PR7 | Laadt de textuur nog of ontbreekt het werkbeeld: de kleur, zonder foutmelding in 3D. Het papierpaneel meldt: "Scan niet gevonden in de bibliotheek." |
+| PR8 | Een textuur die geen vlak meer gebruikt, wordt opgeruimd; ook bij het sluiten van het ontwerp. |
+| PR9 | De rooktest leest voor een vlak met textuur de id van het bibliotheekpapier; `uvVan(blok, zijde)` geeft de UV's. |
+| PR10 | Test: `papierUv` (kern, geen three): staand vlak 100 × 50 met een vel 200 × 100 → UV-breedte en -hoogte 0,5; boven = v groter; liggend vlak: boven = −z; twee blokken in één vlak: de UV loopt door. UI: de scharnierdoos bekleed met een bibliotheekpapier; deksel open: het patroon gaat mee. |
+
+### 26.4 Oriëntatie (PO)
+
+| # | Regel |
+| --- | --- |
+| PO1 | Per bekledingsvlak een draai van 0°, 90°, 180° of 270° (`Bekledingslaag.draai`, ook in het bestand). Ontbreekt = 0° = rechtop (PR3). |
+| PO2 | De draai draait het beeld om het midden uit PR4 (met de klok mee, van buiten gezien). Bij 90° en 270° wisselen breedte en hoogte van het vel op het vlak. Nooit rek. |
+| PO3 | Penseel uit, klik op een vlak met een bibliotheekpapier: een kleine popup bij de muis met ⟲ (−90°), ⟳ (+90°), "Rechtop" (0°) en de hoek. Geen titel. Esc of een klik buiten sluit hem. |
+| PO4 | Penseel aan, de muis op een vlak met een bibliotheekpapier: R = +90°, Shift+R = −90°. Niet tijdens typen. |
+| PO5 | In "Papier per vlak" staat bij een vlak met een bibliotheekpapier dezelfde ⟲ / ⟳ en de hoek. |
+| PO6 | De draai verandert alleen 3D: geen invloed op uitslagen, papierindeling, looprichting of PDF (0.8.2). |
+| PO8 | Test: 90° draaien → de UV-richting "boven" draait mee; bewaren → openen: de draai blijft; "Rechtop" = 0°; andere vlakken met hetzelfde papier veranderen niet. |

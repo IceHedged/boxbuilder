@@ -1,0 +1,215 @@
+// H26 (plan 0.8.2, E1): de papierbibliotheek: regels in bibliotheek.json, formaat en resolutie van een scan, de
+// controle van de verhouding en het kiezen van een papier in het palet. Zuiver: geen DOM, geen bestanden.
+import { z } from "zod";
+import type { Ontwerp, Papiersoort } from "./ontwerp";
+
+/** PB3: één regel in bibliotheek.json. */
+export interface PapierRegel {
+  /** Uniek, blijft gelijk (ook na hernoemen). */
+  id: string;
+  naam: string;
+  /** mm */
+  breedte: number;
+  /** mm */
+  hoogte: number;
+  looprichting?: "breedte" | "hoogte";
+  soort: "papier" | "linnen";
+  /** B5: gemiddelde kleur van de scan (hex). */
+  kleur: string;
+  /** Bestandsnaam van de scan (origineel, ongewijzigd). */
+  origineel: string;
+  /** Bestandsnaam van het werkbeeld (PB5). */
+  werkbeeld: string;
+  /** Datum (ISO). */
+  toegevoegd: string;
+}
+
+const positief = z.number().positive();
+
+/** PB3: zod-schema van bibliotheek.json. */
+export const bibliotheekSchema = z.object({
+  versie: z.literal(1),
+  papieren: z.array(
+    z.object({
+      id: z.string().min(1),
+      naam: z.string(),
+      breedte: positief,
+      hoogte: positief,
+      looprichting: z.enum(["breedte", "hoogte"]).optional(),
+      soort: z.enum(["papier", "linnen"]),
+      kleur: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      origineel: z.string().min(1),
+      werkbeeld: z.string().min(1),
+      toegevoegd: z.string(),
+    }),
+  ),
+});
+
+/** PB3: bibliotheek.json lezen; een fout bestand geeft een lege lijst (de scans blijven op schijf). */
+export function leesBibliotheek(tekst: string | null): PapierRegel[] {
+  if (!tekst) return [];
+  try {
+    const r = bibliotheekSchema.safeParse(JSON.parse(tekst));
+    return r.success ? (r.data.papieren as PapierRegel[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function schrijfBibliotheek(regels: PapierRegel[]): string {
+  return JSON.stringify({ versie: 1, papieren: regels }, null, 2);
+}
+
+/** PB4: toegestane scans. */
+export type Scanformaat = "jpg" | "png" | "webp";
+
+/** PB4: het formaat uit de eerste bytes (niet uit de naam). Een ander formaat (TIFF …) = null. */
+export function scanformaat(data: Uint8Array): Scanformaat | null {
+  const b = (i: number) => data[i] ?? -1;
+  if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return "jpg";
+  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47) return "png";
+  if (b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 && b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50) return "webp";
+  return null;
+}
+
+/**
+ * PB7: resolutie van de scan in dpi (x, y): JPG uit JFIF (APP0, eenheid 1 = dpi, 2 = dpcm), PNG uit pHYs (eenheid 1 =
+ * pixels per meter). Geen of een onbekende eenheid → null.
+ */
+export function dpiVan(data: Uint8Array): { x: number; y: number } | null {
+  const f = scanformaat(data);
+  const u16 = (i: number) => (data[i]! << 8) | data[i + 1]!;
+  const u32 = (i: number) => ((data[i]! << 24) >>> 0) + (data[i + 1]! << 16) + (data[i + 2]! << 8) + data[i + 3]!;
+  if (f === "jpg") {
+    let i = 2;
+    while (i + 4 < data.length && data[i] === 0xff) {
+      const marker = data[i + 1]!;
+      const lengte = u16(i + 2);
+      // APP0 met "JFIF\0"
+      if (marker === 0xe0 && data[i + 4] === 0x4a && data[i + 5] === 0x46 && data[i + 6] === 0x49 && data[i + 7] === 0x46 && data[i + 8] === 0) {
+        const eenheid = data[i + 11];
+        const x = u16(i + 12);
+        const y = u16(i + 14);
+        if (!x || !y) return null;
+        if (eenheid === 1) return { x, y };
+        if (eenheid === 2) return { x: x * 2.54, y: y * 2.54 };
+        return null;
+      }
+      if (marker === 0xda) break;
+      i += 2 + lengte;
+    }
+    return null;
+  }
+  if (f === "png") {
+    let i = 8;
+    while (i + 12 <= data.length) {
+      const lengte = u32(i);
+      const soort = String.fromCharCode(data[i + 4]!, data[i + 5]!, data[i + 6]!, data[i + 7]!);
+      if (soort === "pHYs" && lengte >= 9) {
+        const x = u32(i + 8);
+        const y = u32(i + 12);
+        if (data[i + 16] !== 1 || !x || !y) return null;
+        return { x: x * 0.0254, y: y * 0.0254 };
+      }
+      if (soort === "IDAT" || soort === "IEND") break;
+      i += 12 + lengte;
+    }
+  }
+  return null;
+}
+
+const op01 = (x: number) => Math.round(x * 10) / 10;
+
+/** PB7: maat in mm uit pixels en dpi (op 0,1 mm). */
+export function maatUitDpi(px: { breedte: number; hoogte: number }, dpi: { x: number; y: number }): { breedte: number; hoogte: number } {
+  return { breedte: op01((px.breedte / dpi.x) * 25.4), hoogte: op01((px.hoogte / dpi.y) * 25.4) };
+}
+
+/** PB8: wijkt de verhouding van de maat meer dan 2 % af van die van de pixels? */
+export function verhoudingWijktAf(mm: { breedte: number; hoogte: number }, px: { breedte: number; hoogte: number }): boolean {
+  const a = mm.breedte / mm.hoogte;
+  const b = px.breedte / px.hoogte;
+  return Math.abs(a / b - 1) > 0.02;
+}
+
+/** PB8: "Hoogte uit de scan nemen": de breedte blijft, hoogte = breedte × px-hoogte / px-breedte. */
+export function hoogteUitScan(breedte: number, px: { breedte: number; hoogte: number }): number {
+  return op01((breedte * px.hoogte) / px.breedte);
+}
+
+/** PB5: maat van het werkbeeld: lange zijde ≤ 4096 en ≤ de grootste textuur van de grafische kaart. */
+export function werkbeeldMaat(px: { breedte: number; hoogte: number }, maxTextuur = 4096): { breedte: number; hoogte: number } {
+  const grens = Math.min(4096, maxTextuur);
+  const lang = Math.max(px.breedte, px.hoogte);
+  if (lang <= grens) return { ...px };
+  const f = grens / lang;
+  return { breedte: Math.max(1, Math.round(px.breedte * f)), hoogte: Math.max(1, Math.round(px.hoogte * f)) };
+}
+
+/** PB11: "Beide bewaren": de eerste vrije naam "<naam> 2", "<naam> 3" … */
+export function vrijeNaam(namen: string[], naam: string): string {
+  const bezet = new Set(namen.map((n) => n.toLowerCase()));
+  if (!bezet.has(naam.toLowerCase())) return naam;
+  let i = 2;
+  while (bezet.has(`${naam} ${i}`.toLowerCase())) i += 1;
+  return `${naam} ${i}`;
+}
+
+/** PB6: de standaardnaam van een nieuwe scan: de bestandsnaam zonder extensie. */
+export function naamUitBestand(bestand: string): string {
+  return bestand.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "") || "papier";
+}
+
+/** PB2: een veilige bestandsnaam op schijf voor een regel (id + extensie). */
+export function bestandsnamen(id: string, formaat: Scanformaat): { origineel: string; werkbeeld: string } {
+  return { origineel: `${id}.origineel.${formaat}`, werkbeeld: `${id}.werkbeeld.jpg` };
+}
+
+/** PB3: een nieuwe, unieke id. */
+export function nieuweId(bestaand: string[], nu = Date.now()): string {
+  let id = `pb${nu.toString(36)}`;
+  let i = 1;
+  while (bestaand.includes(id)) id = `pb${nu.toString(36)}${i++}`;
+  return id;
+}
+
+/** B5: gemiddelde kleur (hex) uit RGBA-pixels. */
+export function gemiddeldeKleur(rgba: ArrayLike<number>): string {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    const a = rgba[i + 3]! / 255;
+    r += rgba[i]! * a;
+    g += rgba[i + 1]! * a;
+    b += rgba[i + 2]! * a;
+    n += a;
+  }
+  if (n === 0) return "#cccccc";
+  const hex = (x: number) => Math.round(x / n).toString(16).padStart(2, "0");
+  return `#${hex(r)}${hex(g)}${hex(b)}`;
+}
+
+/**
+ * PB14–PB17: een papier uit de bibliotheek in het palet: een extra rol met naam, kleur (gemiddelde kleur), soort en één
+ * vel met de maat en looprichting uit de bibliotheek. Staat het papier al in het palet, dan geen tweede rol (PB17).
+ */
+export function voegBibliotheekPapierToe(ontwerp: Ontwerp, regel: PapierRegel): { ontwerp: Ontwerp; id: string } {
+  const soorten = [...(ontwerp.papiersoorten ?? [])];
+  const al = soorten.find((p) => p.bibliotheek === regel.id);
+  if (al) return { ontwerp, id: al.id };
+  let i = soorten.length + 1;
+  while (soorten.some((p) => p.id === `p${i}`)) i += 1;
+  const id = `p${i}`;
+  const nieuw: Papiersoort = {
+    id,
+    naam: regel.naam,
+    kleur: regel.kleur,
+    soort: regel.soort,
+    bibliotheek: regel.id,
+    vellen: [{ breedte: regel.breedte, hoogte: regel.hoogte, aantal: 1, ...(regel.looprichting ? { looprichting: regel.looprichting } : {}) }],
+  };
+  soorten.push(nieuw);
+  return { ontwerp: { ...ontwerp, papiersoorten: soorten }, id };
+}

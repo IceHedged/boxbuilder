@@ -7,12 +7,22 @@ import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../k
 import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
+import { papierAssen, uvVanPunt, type Draai } from "../kern/bekleding/papieruv";
 
 /**
  * H16.4, punt 5; H16.6, PZ1, PZ2: kleur per zijvlak (blok-id → index uit `vlakkenVan` → kleur). Een doos: 0 … 5 in de
  * volgorde +x, −x, +y, −y, +z, −z (ZIJDEN6); een prisma: 2 kappen en dan de zijden.
  */
-export type Zijdekleuren = Record<string, Record<number, string>>;
+export type Zijdekleuren = Record<string, Record<number, string | ZijdePapier>>;
+
+/**
+ * H26, PR6 (plan 0.8.2): een zijde met een papier uit de bibliotheek: de kleur (zolang de scan laadt of als hij
+ * ontbreekt, PR7) en de maat van het vel, de draai (PO1) en het midden van het bekledingsvlak (PR4).
+ */
+export interface ZijdePapier {
+  kleur: string;
+  papier: { bibliotheek: string; breedte: number; hoogte: number; draai: Draai; midden: Vec3 };
+}
 
 /** Plan 0.2, hoofdstuk 9: scharnieren en lades van het model. */
 export interface Beweging {
@@ -127,6 +137,121 @@ export class Weergave {
 
   private vlakPerId = new Map<string, THREE.Mesh>();
   private rood: string[] = [];
+  /** PR6: één textuur per bibliotheekpapier, gedeeld door alle vlakken (null = laadt nog of ontbreekt). */
+  private texturen = new Map<string, { tex: THREE.Texture | null }>();
+  /** PR6: het werkbeeld van een bibliotheekpapier (null = niet gevonden, B4). */
+  papierBron?: (id: string) => Promise<Blob | null>;
+  /** PR9: na elk beeld (de rooktest leest de kleuren). */
+  naToon?: () => void;
+
+  /** PR6: de textuur van een bibliotheekpapier; de eerste vraag start het laden. */
+  private textuur(id: string): THREE.Texture | null {
+    const t = this.texturen.get(id);
+    if (t) return t.tex;
+    const item: { tex: THREE.Texture | null } = { tex: null };
+    this.texturen.set(id, item);
+    void this.laadTextuur(id, item);
+    return null;
+  }
+
+  /** PR6: werkbeeld → Blob → createImageBitmap (geen asset-protocol nodig); wrap, sRGB, mipmaps, anisotropie. */
+  private async laadTextuur(id: string, item: { tex: THREE.Texture | null }): Promise<void> {
+    let blob: Blob | null = null;
+    try {
+      blob = (await this.papierBron?.(id)) ?? null;
+    } catch {
+      blob = null;
+    }
+    // PR7: ontbreekt het werkbeeld, dan blijft de kleur (geen foutmelding in 3D)
+    if (!blob || this.weg || this.texturen.get(id) !== item) return;
+    let beeld: ImageBitmap;
+    try {
+      // v = 1 is de bovenkant van de scan (PR3)
+      beeld = await createImageBitmap(blob, { imageOrientation: "flipY" });
+    } catch {
+      return;
+    }
+    if (this.weg || this.texturen.get(id) !== item) {
+      beeld.close();
+      return;
+    }
+    const tex = new THREE.Texture(beeld);
+    tex.flipY = false;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    tex.needsUpdate = true;
+    item.tex = tex;
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
+  }
+
+  /** PR7, PR8: de bibliotheek is veranderd: alle texturen opnieuw laden. */
+  herlaadPapier(): void {
+    for (const t of this.texturen.values()) t.tex?.dispose();
+    this.texturen.clear();
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
+  }
+
+  /** PR1, PR6: het materiaal van één zijvlak: kleur, of de scan als textuur. */
+  private zijdeMateriaal(z: string | ZijdePapier | undefined, b: Blok3D, gebruikt: Set<string>): THREE.MeshStandardMaterial {
+    if (z === undefined) return new THREE.MeshStandardMaterial({ color: b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER, roughness: 0.9 });
+    if (typeof z === "string") return new THREE.MeshStandardMaterial({ color: z, roughness: 0.9 });
+    gebruikt.add(z.papier.bibliotheek);
+    const tex = this.textuur(z.papier.bibliotheek);
+    if (!tex) return new THREE.MeshStandardMaterial({ color: z.kleur, roughness: 0.9 });
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, roughness: 0.9 });
+    // PR9: de rooktest leest de id van het bibliotheekpapier
+    m.userData.bibliotheek = z.papier.bibliotheek;
+    return m;
+  }
+
+  /**
+   * PR2–PR5: UV's van de zijvlakken met een bibliotheekpapier: wereldmaten in mm (gesloten stand) langs "rechts" en
+   * "boven" (PR3), met het midden van het bekledingsvlak (PR4). De UV's horen bij de geometrie: een klep die draait,
+   * neemt het patroon mee (PR5).
+   */
+  private static zetUv(g: THREE.BufferGeometry, b: Blok3D, perZijde: Record<number, string | ZijdePapier>): void {
+    if (!Object.values(perZijde).some((z) => typeof z === "object")) return;
+    const pos = g.getAttribute("position");
+    const nor = g.getAttribute("normal");
+    let uv = g.getAttribute("uv") as THREE.BufferAttribute | undefined;
+    if (!uv) {
+      uv = new THREE.Float32BufferAttribute(new Float32Array(pos.count * 2), 2);
+      g.setAttribute("uv", uv);
+    }
+    const index = g.getIndex();
+    const c: Vec3 = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+    for (const groep of g.groups) {
+      const z = perZijde[groep.materialIndex ?? -1];
+      if (!z || typeof z === "string") continue;
+      const punten = new Set<number>();
+      for (let k = groep.start; k < groep.start + groep.count; k++) punten.add(index ? index.getX(k) : k);
+      const eerste = punten.values().next().value;
+      if (eerste === undefined) continue;
+      const assen = papierAssen([nor.getX(eerste), nor.getY(eerste), nor.getZ(eerste)], z.papier.draai);
+      for (const v of punten) {
+        const [u, w] = uvVanPunt([pos.getX(v) + c[0], pos.getY(v) + c[1], pos.getZ(v) + c[2]], assen, z.papier.midden, z.papier);
+        uv.setXY(v, u, w);
+      }
+    }
+    uv.needsUpdate = true;
+  }
+
+  /** PR9: de UV's van een zijvlak (voor de tests). */
+  uvVan(blokId: string, zijde: number): [number, number][] {
+    const vlak = this.vlakPerId.get(blokId);
+    if (!vlak) return [];
+    const g = vlak.geometry;
+    const uv = g.getAttribute("uv");
+    const index = g.getIndex();
+    const groep = g.groups.find((x) => x.materialIndex === zijde);
+    if (!uv || !groep) return [];
+    const punten = new Set<number>();
+    for (let k = groep.start; k < groep.start + groep.count; k++) punten.add(index ? index.getX(k) : k);
+    return [...punten].map((v) => [uv.getX(v), uv.getY(v)]);
+  }
 
   /** KB3: onderdelen die bij de huidige stand botsen, worden rood. */
   zetRood(ids: string[]): void {
@@ -187,6 +312,8 @@ export class Weergave {
     this.model.add(this.deksel);
     this.blokPerId = new Map(blokken.map((b) => [b.id, b]));
     this.vlakPerId.clear();
+    // PR8: de texturen die in dit beeld gebruikt worden; de andere gaan weg
+    const gebruikt = new Set<string>();
 
     // Hoofdstuk 9, AZ4: de bewegingsboom (scharnieren, lades, los deksel) komt uit boom.ts, met de maten uit de kern
     const boom = maakBoom(this.model, this.deksel, blokken, beweging);
@@ -214,7 +341,8 @@ export class Weergave {
           })
         : perZijde && !b.uitzondering && !b.vrij
           ? // PZ2: elk zijvlak (ook van een prisma) zijn eigen kleur
-            Array.from({ length: b.prisma ? b.prisma.punten.length + 2 : 6 }, (_, i) => new THREE.MeshStandardMaterial({ color: perZijde[i] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER), roughness: 0.9 }))
+            // H26, PR1: een bibliotheekpapier toont de scan als textuur; het oplichten (een kleur) gaat vóór
+            Array.from({ length: b.prisma ? b.prisma.punten.length + 2 : 6 }, (_, i) => this.zijdeMateriaal(perZijde[i], b, gebruikt))
           : new THREE.MeshStandardMaterial({ color: basis, roughness: 0.9 });
       // SZ2: met "Scharnieren" aan is het grijsbord 35 % doorzichtig
       if (this.scharnierAan && !isStrook) {
@@ -224,6 +352,7 @@ export class Weergave {
           m.depthWrite = false;
         }
       }
+      if (perZijde && !isStrook && !b.uitzondering && !b.vrij) Weergave.zetUv(geometrie, b, perZijde);
       const vlak = new THREE.Mesh(geometrie, materiaal);
       if (isStrook) vlak.renderOrder = 2;
       this.vlakPerId.set(b.id, vlak);
@@ -259,6 +388,14 @@ export class Weergave {
         (groep ? groep.groep : this.model).add(lijn);
       }
     }
+
+    // PR8: een textuur die geen vlak meer gebruikt, gaat weg (ook bij het sluiten: toon([]))
+    for (const [id, t] of this.texturen) {
+      if (gebruikt.has(id)) continue;
+      t.tex?.dispose();
+      this.texturen.delete(id);
+    }
+    this.naToon?.();
 
     if (blokken.length === 0) return;
     const alles = omhulling(blokken);
@@ -502,7 +639,8 @@ export class Weergave {
     const set = new Set<string>();
     this.model.traverse((o) => {
       if (!(o instanceof THREE.Mesh) || !o.visible) return;
-      for (const m of [o.material].flat()) if (m instanceof THREE.MeshStandardMaterial) set.add(`#${m.color.getHexString()}`);
+      // PR9: een vlak met textuur meldt de id van het bibliotheekpapier
+      for (const m of [o.material].flat()) if (m instanceof THREE.MeshStandardMaterial) set.add(m.userData.bibliotheek ? String(m.userData.bibliotheek) : `#${m.color.getHexString()}`);
     });
     return [...set].sort();
   }

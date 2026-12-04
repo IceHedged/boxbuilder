@@ -6,7 +6,8 @@
   import type { Sleutel } from "../../i18n";
   import type { Bekledingslaag } from "../kern/ontwerp";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
-  import { aantalLades, alleLades, laagVoor, pasSjabloonToe, perLade, sjablonenVoor, wijsToe, type Sjabloon } from "../kern/bekleding/toewijzing";
+  import { aantalLades, alleLades, draaiVan, laagVoor, pasSjabloonToe, perLade, sjablonenVoor, wijsToe, zetDraai, type Sjabloon } from "../kern/bekleding/toewijzing";
+  import { normaliseerDraai } from "../kern/bekleding/papieruv";
   import { VLAKGROEPEN, type Bekledingsvlak } from "../kern/bekleding/vlakken";
   import type { Papierstatus } from "../kern/papier";
   import { vlakNaam } from "./namen";
@@ -50,6 +51,12 @@
     staat.ontwerp = wijsToe($state.snapshot(staat.ontwerp) as typeof o, [id], oud?.papier ?? null);
     const laag = laagVoor(staat.ontwerp, id);
     if (laag) laag.methode = methode;
+  }
+
+  // PO5 (H26, plan 0.8.2): de draai van een bibliotheekpapier (alleen 3D, PO6)
+  const bibliotheek = (papier: string | null | undefined) => !!soorten.find((p) => p.id === papier)?.bibliotheek;
+  function draai(id: string, stap: number) {
+    staat.ontwerp = zetDraai($state.snapshot(staat.ontwerp) as typeof o, id, normaliseerDraai(draaiVan(o, id) + stap));
   }
 
   function sjabloon(s: Sjabloon) {
@@ -99,6 +106,13 @@
             <select value={laag.methode} aria-label={t("papier.methode")} onchange={(e) => zetMethode(v.id, e.currentTarget.value as Bekledingslaag["methode"])}>
               {#each ["automatisch", "kruis", "band", "strook", "stuk"] as m (m)}<option value={m}>{t(`methode.${m}` as Sleutel)}</option>{/each}
             </select>
+          {/if}
+          {#if bibliotheek(laag?.papier)}
+            <span class="draai" role="group" aria-label={t("papier.draai")} data-testid="toewijzing-draai">
+              <button class="klein" title={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draai(v.id, -90)}>⟲</button>
+              <button class="klein" title={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draai(v.id, 90)}>⟳</button>
+              <span class="hoek">{draaiVan(o, v.id)}°</span>
+            </span>
           {/if}
           {#if status[v.id]}<span class={`status ${status[v.id]}`}>{t(`status.${status[v.id]}` as Sleutel)}</span>{/if}
         </li>
@@ -218,5 +232,11 @@
     padding: 0.05rem 0.4rem;
     text-transform: none;
     letter-spacing: 0;
+  }
+  .draai {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+    font-size: 0.75rem;
   }
 </style>

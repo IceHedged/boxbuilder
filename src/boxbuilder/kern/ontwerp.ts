@@ -180,6 +180,8 @@ export interface Papiersoort {
   rol?: number;
   /** H16.6, PS1: vaste rol in het palet; ontbreekt = extra rol (Sierpapier 4 …) of een bestand van 0.4. */
   palet?: PaletRol;
+  /** PB15 (H26, vanaf 0.8.2): id van het papier in de papierbibliotheek (B4: een verwijzing, niet de scan zelf). */
+  bibliotheek?: string;
 }
 
 // H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.
@@ -190,6 +192,8 @@ export interface Bekledingslaag {
   methode: "automatisch" | "kruis" | "band" | "strook" | "stuk";
   o?: number;
   f?: number;
+  /** PO1 (H26, vanaf 0.8.2): draai van het bibliotheekpapier in 3D: 0, 90, 180 of 270; ontbreekt = 0 (rechtop). */
+  draai?: 0 | 90 | 180 | 270;
 }
 
 export interface Ontwerp {
