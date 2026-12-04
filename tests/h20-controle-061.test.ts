@@ -11,6 +11,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { vlakIndexen, vlakkenVan } from "../src/boxbuilder/kern/zicht";
+import type { Aftekening } from "../src/boxbuilder/kern/aftekenen";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
 import { gevallen } from "./exports-061";
 
@@ -34,7 +35,13 @@ function controle(naam: string, o: Ontwerp): Uitslag[] {
   const nodig = teSnijden(s).reduce((t, x) => t + x.aantal, 0);
   uit.push(vellen.flatMap((v) => v.aftekening.delen).length === nodig ? "✓" : "✗ delen kwijt");
   // 2. A5 standaard; A4 alleen voor delen die niet op A5 passen
-  const a4Nodig = vellen.filter((v) => v.naam === "A4").every((v) => v.aftekening.delen.some((d) => !past(d.deel, A5)));
+  // SM5 (H5.1, 0.8.3): een paar (samen geplaatst) telt als één deel: de omvattende rechthoek van zijn leden
+  const blokken = (delen: Aftekening["delen"]) =>
+    [...new Map(delen.map((d) => [d.paar ?? d.label, delen.filter((e) => (e.paar ?? e.label) === (d.paar ?? d.label))])).values()].map((g) => ({
+      b: Math.max(...g.map((d) => d.x + d.breedte)) - Math.min(...g.map((d) => d.x)),
+      h: Math.max(...g.map((d) => d.y + d.hoogte)) - Math.min(...g.map((d) => d.y)),
+    }));
+  const a4Nodig = vellen.filter((v) => v.naam === "A4").every((v) => blokken(v.aftekening.delen).some((d) => !past(d, A5)));
   uit.push(vellen.every((v) => v.naam === "A5" || v.naam === "A4" || v.naam === "op maat") && a4Nodig ? "✓" : "✗ A4 zonder reden");
   // 3. geen ruimte tussen twee rechthoekige delen die één snee kunnen delen: een spleet van 0 < x < 2 tussen buren is
   // een fout als een van beide delen naar de ander kan schuiven zonder een gedeelde snee aan zijn andere kant te verliezen

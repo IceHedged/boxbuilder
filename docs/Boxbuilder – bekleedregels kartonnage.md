@@ -320,6 +320,42 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
   3. Pas daarna een extra vel vragen.
 - Toon resterende speling in mm; waarschuw onder 2 mm.
 
+### 5.1 Samen plaatsen van schuine delen (SM, vanaf 0.8.3)
+
+Plan 0.8.3, deel E. De codes SP1–SP27 uit het plan waren al bezet (SP: sluitpennen van het kabinet, 0.8.2); hier SM1–SM27, in dezelfde volgorde. Besluiten: B5 een deel mag 180° draaien; 90° en 270° alleen als het deel of het vel geen looprichting heeft; nooit spiegelen. B6 alleen convexe veelhoeken.
+
+Werkwijze: vóór de indeling paren maken (twee veelhoeken met één zijde tegen elkaar worden één samengesteld deel), dan de bestaande indeling, dan uitpakken. De indeling probeert altijd met én zonder paren en neemt de beste uitkomst: een uitkomst wordt nooit slechter dan in 0.8.2.
+
+| # | Regel |
+| --- | --- |
+| SM1 | Deze paragraaf (SM1–SM27); verwijzingen bij R6 (H6), GB7 en GB9 (H24). |
+| SM2 | `kern/paren.ts`: invoer een lijst delen met `id`, `contour` (mm, eigen assenstelsel), `looprichting` ("x", "y" of null) en de toegestane draaiingen (B5); uitvoer een lijst waarin sommige delen samengesteld zijn (SM6). Zuiver, met de functies van `kern/polygoon.ts`. |
+| SM3 | **Wie doet mee.** Een deel met een veelhoek als contour (`isPolygoon`), convex (`isConvex`, B6), met meer dan 3 % lege ruimte in zijn omvattende rechthoek. Een rechthoek doet niet mee. |
+| SM4 | **Kandidaat.** Voor elke zijde a van A en b van B met dezelfde lengte (verschil ≤ 0,05 mm): B draait zo dat b op a ligt, in tegengestelde richting (B ligt buiten A). De draaiing moet toegestaan zijn (B5; 0° mag ook). A en B overlappen niet (doorsnede ≤ 0,01 mm²). |
+| SM5 | **Score.** Vulling = (opp. A + opp. B) / opp. van de omvattende rechthoek van A ∪ B. Goed als de vulling ≥ 0,98 (een rechthoek) of minstens 0,15 hoger is dan de beste vulling van A of B alleen. Het paar past op het grootste vel (grijsbord: het grootste formaat na de velrand GB8; papier: het grootste vel). Met looprichting: na de draaiing dezelfde as. |
+| SM6 | **Samengesteld deel**: id "paar:<idA>+<idB>", contour = omtrek van A ∪ B, b, h, looprichting, leden (deel, x, y, draai 0/90/180/270 in het samengestelde deel), gedeeld (van, naar). Is de omtrek een rechthoek, dan krijgt het de rechte randen van R6. |
+| SM7 | **Kiezen.** Eerst een rechthoek (vulling ≥ 0,98), dan de hoogste vulling, dan de langste gedeelde zijde. Een deel zit in ten hoogste één paar per ronde. |
+| SM8 | **Rondes.** Ten hoogste 3. Een samengesteld deel doet in een volgende ronde mee als het zelf een convexe veelhoek is (SM3). Een ronde zonder nieuw paar: stop. |
+| SM9 | **Gelijke delen** (zelfde contour) vormen eerst samen een paar (na de rechthoek-voorrang van SM7): gelijke blokken (GB11). |
+| SM10 | **Tussenruimte 0 op de gedeelde zijde**: één snee. Papier en linnen: een zijde waar een vouwlijn (of een lijn "na drogen snijden") op uitkomt, is de rand van een omslag of flap en doet niet mee in SM4. Grijsbord: elke zijde is een snijlijn. |
+| SM11 | **Uitpakken** (`pakUit`): een samengesteld deel op het vel (x, y, gedraaid) wordt een plaatsing per lid, met `draai` = draai van het samengestelde deel + draai van het lid (mod 360). Een gewoon deel blijft gelijk. |
+| SM12 | Rekentijd: de zijden worden geïndexeerd op lengte (0,1 mm); de tijdslimiet van de indeling (250 ms, GB11) geldt ook voor het maken van paren. |
+| SM13 | **Draaiing 180° en 270°**: `draai` (0, 90, 180, 270) in de plaatsing (papier, grijsbord, aftekening); `gedraaid` = draai 90 of 270. Op het vel, met B × H de maat van de uitslag: 0 = (x, y); 90 = (H − y, x); 180 = (B − x, H − y); 270 = (y, B − x). |
+| SM14 | **Grijsbord**: de zoektocht (GB11) probeert met paren (eerst) en zonder; maatstaf GB9. De gedeelde schuine sneden binnen een paar tellen mee als gedeelde snee. |
+| SM15 | **Papier en linnen**: de indeling probeert met en zonder paren. Lukt het met beide: de minste gebruikte vellen, dan de grootste speling. Lukt het alleen met paren: die. |
+| SM16 | **Gedeelde schuine snee** (R6): twee zijden op één lijn, in tegengestelde richting, die elkaar overlappen: één snee (`as` "schuin", van, naar). De delen schuiven samen (R6). |
+| SM17 | **Aftekentekening**: een gedeelde schuine snee is één lijn in de kleur van een gedeelde snee (#1d4e89), met een stip aan elk eind; de maat één keer; in het controleblok: "Schuine snee van (x1, y1) naar (x2, y2) is één snee (D3a, D3b)". |
+| SM18 | **Raster en liniaal**: de eindpunten van een gedeelde schuine snee zijn hoekpunten van de contour en staan in het raster; R4 blijft. |
+| SM19 | **Labels**: het label van een veelhoek staat in de veelhoek, op het punt dat het verst van de rand ligt (niet het midden van de omvattende rechthoek). |
+| SM20 | **Handleiding**: heeft een vel een paar met een schuine snee, dan een regel in het controleblok van de aftekentekening van dat vel (in de app en in de handleiding): "Snijd eerst de rechthoek van <A> en <B> uit. Snijd daarna de schuine lijn." De stap "Karton snijden" verwijst al naar de aftekentekening. |
+| SM21 | Schakelaar "Schuine delen samen plaatsen" in het paneel Grijsbord en per papiersoort in het papierpaneel, standaard aan (`samenPlaatsen`, ontbreekt = aan). Uit = het gedrag van 0.8.2. |
+| SM22 | Een ontwerp van 0.8.2 opent met de schakelaar aan: de maten van de delen veranderen niet, de plaats op het vel kan veranderen (CHANGELOG). |
+| SM23 | Stuklijst en snijoverzicht: geen wijziging; het aantal vellen komt uit de indeling. |
+| SM24 | Test (`tests/h5-samen-plaatsen.test.ts`): twee rechthoekige driehoeken 100 × 60 → één deel 100 × 60, vulling 1, gedeelde zijde 116,6; twee trapezia → een rechthoek; driehoek en rechthoek → geen paar; looprichting die alleen met 90° past → geen paar; concaaf → doet niet mee; vier gelijke driehoeken → twee paren; `pakUit` met gedraaid → draai 90 en 270. |
+| SM25 | Test (grijsbord): de templates met driehoeken in het grijsbord (bakkentoren DD1–DD4, D2 DD1–DD2; D3 en D6 hebben in 0.8.3 geen schuine kartondelen): aantal vellen ≤ 0.8.2, de driehoeken in paren; alleen rechthoeken: dezelfde indeling; `samenPlaatsen` uit: dezelfde indeling als 0.8.2. |
+| SM26 | Test (aftekening): één snee met `as` "schuin" en de twee labels; één lijn in de SVG; elk label in zijn driehoek; `opVel` met draai 180 en 270 binnen de omvattende rechthoek. |
+| SM27 | Test (UI): de grijsbordindeling met één blauwe schuine lijn; de PDF heeft dezelfde tekening; schakelaar uit: de driehoeken liggen los. |
+
 ## 6. Tekenconventies voor de handleiding
 
 | Element | Weergave |
@@ -342,7 +378,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 | R3 | **Samenvoegen.** Lijnen in elkaars verlengde zijn één lijn: vouw met vouw, snee met snee, ook over twee delen. Bijvoorbeeld: bodemrib en flapvouw zijn samen één vouwlijn van omslag tot omslag. |
 | R4 | **Maten op de hoofdtekening:** alleen de lengte van lange snijlijnen (20 mm of langer). Korte stukken krijgen hun maat in een inzet. |
 | R5 | **Inzetten.** Elke vorm die niet op het raster ligt, staat in een inzet, 7–8× vergroot, met "recht" en "a × b schuin". De inzet begint op een rasterpunt en noemt dat punt ("x 80, y 16"). Elk type één keer, met één regel: "andere hoeken: gespiegeld" of "4×". Geen nummers of rondjes op de hoofdtekening. |
-| R6 | **Gedeelde snee.** Twee delen met een rechte buitenrand komen tegen elkaar, zonder tussenruimte. De gedeelde rand is één snijlijn met één liniaalwaarde. Het controleblok noemt hem: "x 154 is één snee". Bij randen die niet recht zijn, blijft de tussenruimte 2 (krap 1). |
+| R6 | **Gedeelde snee.** Twee delen met een rechte buitenrand komen tegen elkaar, zonder tussenruimte. De gedeelde rand is één snijlijn met één liniaalwaarde. Het controleblok noemt hem: "x 154 is één snee". Bij randen die niet recht zijn, blijft de tussenruimte 2 (krap 1). Vanaf 0.8.3 ook een gedeelde schuine snee tussen twee samen geplaatste veelhoeken (H5.1, SM16, SM17). |
 | R7 | **Geen opvulling over het vel.** Geen afvalvlak en geen rasterlijnen over het hele vel. Wel: velrand dik (met "vanaf linkerrand" en "vanaf bovenrand"), delen in een lichte kleur, vouwlijnen gestippeld, snijlijnen dik. |
 | R8 | **Controleblok** blijft: totaalmaten en plaats per deel, plus de gedeelde sneden. |
 
@@ -2017,9 +2053,9 @@ De uitslag van het vlak wordt een **boom van panelen**: elk paneel is een polygo
 | # | Regel |
 | --- | --- |
 | GB6 | **Geen deel kwijt.** De indeling controleert of alle delen geplaatst zijn. Lukt de laatste indeling niet: één vel meer van het kleinste passende formaat en opnieuw. Test: voor elke template en preset staat elk deel uit de stuklijst op precies één vel. De kolom "Vel" heeft nooit "–". |
-| GB7 | **Gedeelde snede** (N30). Tussen twee rechthoekige delen is de tussenruimte 0: de rand is één snee. Tussenruimte 2 alleen naast een polygoon (H19.1). De plaatsing zelf legt rechthoeken tegen elkaar. |
+| GB7 | **Gedeelde snede** (N30). Tussen twee rechthoekige delen is de tussenruimte 0: de rand is één snee. Tussenruimte 2 alleen naast een polygoon (H19.1). De plaatsing zelf legt rechthoeken tegen elkaar. Vanaf 0.8.3: twee veelhoeken die samen (bijna) een rechthoek vormen, liggen tegen elkaar met één schuine snee (H5.1, SM). |
 | GB8 | **Velrand.** Instelling "Velrand bijsnijden" (standaard 0, keuze 0 / 2 / 5): een rand die eerst recht gesneden wordt. Het snijoverzicht noemt hem. |
-| GB9 | **Doelen**: 1. elk deel op een vel · 2. zo weinig mogelijk vellen van het gekozen formaat · 3. zo veel mogelijk gedeelde sneden · 4. kleine vellen eerst in de lijst. |
+| GB9 | **Doelen**: 1. elk deel op een vel · 2. zo weinig mogelijk vellen van het gekozen formaat · 3. zo veel mogelijk gedeelde sneden (vanaf 0.8.3 ook de schuine, SM14) · 4. kleine vellen eerst in de lijst. |
 | GB10 | **A4 alleen als nodig.** Eerst de delen die niet op A5 passen: zo weinig mogelijk A4. Vul de rest van die A4-vellen met andere delen. Daarna A5 voor wat over is. Een A4 alleen voor delen die op A5 passen, komt er niet. |
 | GB11 | **Methode**: guillotine (rechte doorlopende sneden, H5). Meer volgordes (oppervlak, lange zijde, korte zijde, hoogte) en keuzeregels (beste korte zijde, beste oppervlak, beste lange zijde), beide richtingen met looprichting (A11). De beste volgens GB9. Gelijke delen in een blok met gedeelde sneden. Rekentijd < 300 ms per template, met een tijdslimiet. |
 | GB12 | **Rest tonen.** Elk vel noemt het grootste restdeel (b × h) als "Rest (bruikbaar)". |
@@ -2382,7 +2418,7 @@ Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije h
 | PB13 | "+ Papier toevoegen" (palet) en "+ papiersoort" (papierpaneel) openen een menu: "Nieuw papier (kleur)" (zoals vóór 0.8.2) en "Uit de bibliotheek…". |
 | PB14 | "Uit de bibliotheek…" opent de bibliotheek in kiesstand. Een klik of dubbelklik op een kaart: het papier komt als extra rol in het palet, het penseel staat aan met dit papier, het venster sluit. Ctrl-klik kiest er meer, dan "Toevoegen". |
 | PB15 | `Papiersoort.bibliotheek` = de id uit PB3 (ook in het bestand). Bij het kiezen: naam, kleur (gemiddelde kleur), soort en één vel met de maat en de looprichting uit de bibliotheek (`aantal` 1). De papierindeling (H16) rekent direct met de echte velmaat. |
-| PB16 | Palet en papierpaneel tonen bij een bibliotheekpapier een miniatuur in plaats van de kleurstip. Naam, vellen en kleur (voor de PDF) blijven te wijzigen. |
+| PB16 | Palet en papierpaneel tonen bij een bibliotheekpapier een miniatuur in plaats van de kleurstip. (Vanaf 0.8.3: wat te wijzigen is, staat in PB25a.) |
 | PB17 | Een al gekozen bibliotheekpapier opnieuw kiezen geeft geen tweede rol; het penseel gaat aan met de bestaande rol. |
 | PB18 | Test: kiezen geeft een extra rol met miniatuur en het penseel aan; het papierpaneel toont één vel met de maat van de scan; bewaren → openen: `bibliotheek` blijft. |
 
@@ -2412,3 +2448,74 @@ Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije h
 | PO5 | In "Papier per vlak" staat bij een vlak met een bibliotheekpapier dezelfde ⟲ / ⟳ en de hoek. |
 | PO6 | De draai verandert alleen 3D: geen invloed op uitslagen, papierindeling, looprichting of PDF (0.8.2). |
 | PO8 | Test: 90° draaien → de UV-richting "boven" draait mee; bewaren → openen: de draai blijft; "Rechtop" = 0°; andere vlakken met hetzelfde papier veranderen niet. |
+
+### 26.5 Bewerken en de bibliotheek als bron (PB, vanaf 0.8.3)
+
+Besluit B7 (plan 0.8.3): de bibliotheek is de bron, in de hele app. Naam, maat, looprichting, soort en kleur van een bibliotheekpapier komen uit de bibliotheek, voor alle ontwerpen, bij het openen en bij elke wijziging. Bound schrijft geen ontwerpbestanden om. Alleen het `aantal` (en extra vellen) blijft per ontwerp. De kopie in het bestand is een reserve (ander pc, papier verwijderd).
+
+| # | Regel |
+| --- | --- |
+| PB19 | Elke kaart toont bij hover (en bij focus) rechtsboven ✎ (bewerken) en 🗑 (verwijderen), in beide standen. De knoppen hebben een title en een aria-label ("Bewerken", "Verwijderen"). |
+| PB20 | Toetsen op een kaart met focus: E = bewerken, Del = verwijderen (met bevestiging, PB10). |
+| PB21 | Rechtsklik op een kaart: een contextmenu bij de muis met "Bewerken", "Categorie wijzigen…", "Ware grootte" en "Verwijderen". Esc of een klik buiten sluit het. |
+| PB22 | In kiesstand kiezen ✎ en 🗑 niet (de klik gaat niet naar de kaart); een dubbelklik op de kaart kiest nog steeds. |
+| PB23 | Waarden uit de bibliotheek (B7): `metBibliotheek(ontwerp, regels)` (kern, zuiver). Voor elke papiersoort met een `bibliotheek`-id die in de regels staat: naam, kleur en soort uit de regel; het eerste vel krijgt breedte, hoogte en looprichting uit de regel, het `aantal` blijft; de andere vellen veranderen niet. Een onbekende id: niets verandert. Uitkomst: het ontwerp en de lijst verschillen (papier, veld, oud, nieuw). |
+| PB24 | De app rekent (stuklijst, papierindeling, aftekening, 3D, handleiding, PDF) met het ontwerp na PB23: bij het openen, bij elke wijziging in de bibliotheek en bij het toevoegen uit de bibliotheek. Bij Bewaren schrijft Bound de huidige waarden als kopie. |
+| PB25 | Geeft PB23 bij het openen verschillen, dan meldt het papierpaneel per papier: "<naam>: gewijzigd in de papierbibliotheek (maat 300 × 400 → 320 × 400)." De melding is te sluiten (×). Het ontwerp telt niet als gewijzigd. |
+| PB25a | In het papierpaneel zijn bij een bibliotheekpapier naam, kleur, soort en maat en looprichting van het eerste vel alleen te lezen (grijs), met de knop "Bewerken in bibliotheek": de bibliotheek opent met het formulier van dit papier. Aantal en extra vellen blijven te wijzigen. Vervangt PB16. Staat het papier niet (meer) in de bibliotheek, dan is alles te wijzigen (de reserve). |
+| PB25b | "Loskoppelen van bibliotheek": het veld `bibliotheek` gaat weg; het papier wordt een gewoon papier met de huidige waarden. Ctrl+Z maakt het ongedaan. |
+| PB25c | De vraag bij verwijderen (PB10) krijgt een extra regel: "Ontwerpen met dit papier tonen daarna de kleur en de laatste maat." Is het papier in gebruik in het open ontwerp, dan ook: "Dit papier is in gebruik in het huidige ontwerp." |
+| PB26 | Verwijderen gaat in de app naar de prullenbak van Windows (opdracht `naar_prullenbak`, ook voor de scans van de bibliotheek). |
+| PB27 | Test: `metBibliotheek` (naam, kleur, soort, eerste vel, aantal blijft, extra vel blijft, onbekende id, geen verschillen). UI: papier X 300 × 400 in ontwerp Y; in de bibliotheek 320 × 400; Y openen geeft de melding en rekent met 320; velden alleen te lezen; "Bewerken in bibliotheek" opent het formulier; Loskoppelen en Ctrl+Z; ✎ en 🗑 zichtbaar bij hover in kiesstand en ✎ voegt niets toe aan het palet. |
+
+### 26.6 Categorie (PC, vanaf 0.8.3)
+
+Besluiten (plan 0.8.3): B1 één categorie per papier, vrije tekst met voorstellen uit de bestaande categorieën; leeg = "Zonder categorie". B2 per categorie een blok onder elkaar met een dunne lijn; de kaarten in rijen over de volle breedte.
+
+| # | Regel |
+| --- | --- |
+| PC1 | Een regel in `bibliotheek.json` heeft een optionele `categorie` (tekst, getrimd, hoogstens 40 tekens). Ontbreekt = "Zonder categorie". Een bibliotheek van 0.8.2 opent zonder melding. |
+| PC2 | Het formulier (nieuwe scan en bewerken) heeft onder Soort het veld "Categorie": vrije tekst met als voorstellen de bestaande categorieën (gesorteerd, zonder dubbele, hoofdletters tellen niet). |
+| PC3 | Normaal maken: getrimd, hoogstens 40 tekens; is er al een categorie die alleen in hoofdletters verschilt, dan de bestaande schrijfwijze. Leeg = geen categorie (het veld komt niet in het bestand). |
+| PC4 | Meer scans tegelijk: de volgende scan in de rij krijgt de categorie van de vorige. |
+| PC5 | "Categorie wijzigen…" (contextmenu) opent een klein venster voor alle gekozen kaarten (of de kaart van het menu); één keer schrijven, één keer laden. |
+| PC6 | "Ordenen op": Naam, Categorie, Kleur (PK). Standaard Categorie. De keuze wordt onthouden (localStorage `bound.boxbuilder.papierbibliotheek.orden`). |
+| PC7 | Filter "Categorie": Alle categorieën, elke categorie, Zonder categorie. Alleen zichtbaar als er ten minste één categorie is. Niet onthouden. |
+| PC8 | Groeperen (`groepeer(regels, orden, filter)`, kern): eerst het filter, dan de groepen. Naam: één groep zonder titel, A–Z (natuurlijke volgorde). Categorie: per categorie A–Z, "Zonder categorie" als laatste; in elke groep A–Z. Kleur: zie PK5. |
+| PC9 | Weergave: de groepen onder elkaar, over de volle breedte. Boven elke groep (niet de eerste) een lijn van 1 px; de titel klein en vet met het aantal ("Marmer · 7"). Kaarten in een raster (`repeat(auto-fill, minmax(9.5rem, 1fr))`), 0,8rem tussen de groepen. |
+| PC10 | Kiezen, Ctrl-klik, Del en "Toevoegen" werken over alle zichtbare groepen. Een kaart die door het filter verdwijnt, is niet meer gekozen. |
+| PC11 | Een papier in een ontwerp verandert niet door een categorie (de categorie is alleen voor de bibliotheek). |
+| PC12 | Test: schema (schrijven → lezen houdt `categorie`; > 40 tekens geweigerd; oud bestand zonder categorie); `normaalCategorie`; `groepeer` (Naam, Categorie met "Zonder categorie" als laatste, filter); UI: twee categorieën geven twee blokken met titel en aantal; het filter; "Categorie wijzigen…" voor twee kaarten; de volgende scan krijgt de vorige categorie; de ordening blijft na herstart. |
+
+### 26.7 Hoofdkleur en ordenen op kleur (PK, vanaf 0.8.3)
+
+Besluit B3 (plan 0.8.3): ordenen op kleur gebruikt de nieuwe `hoofdkleur`; `kleur` (gemiddelde kleur) blijft voor de PDF en 3D.
+
+| # | Regel |
+| --- | --- |
+| PK1 | Een regel in `bibliotheek.json` heeft een optionele `hoofdkleur` (hex). |
+| PK2 | Hoofdkleur (`hoofdkleur(rgba)`, kern): uit een versie van 64 × 64 px. Per pixel HSL. Verzadiging < 0,15: één van vijf grijsbakken naar de lichtheid. Anders: 12 tinten (30°) × 3 lichtheden (< 0,3; 0,3–0,7; > 0,7). Bakken met minder dan 1 % van de pixels tellen niet. De bak met de meeste pixels wint; de hoofdkleur is de gemiddelde RGB van die bak. (Doorzichtige pixels tellen niet.) |
+| PK3 | Bij een nieuwe scan maakt het werkbeeld ook de versie van 64 × 64; Bewaren schrijft `hoofdkleur`. |
+| PK4 | Een regel zonder `hoofdkleur` (bibliotheek van 0.8.2): bij het laden berekent Bound hem uit het werkbeeld en schrijft `bibliotheek.json` één keer opnieuw. Geen werkbeeld: de `kleur` geldt (niet bewaard). |
+| PK5 | Kleurgroep (`kleurgroep(hex)`, kern), in deze volgorde getoetst (h in graden, s en l van 0 tot 1): Wit (s < 0,15 en l ≥ 0,85), Grijs (s < 0,15 en 0,15 ≤ l < 0,85), Zwart (l < 0,15), Bruin (h 15–50 en l < 0,45), Rood (h ≥ 345 of < 15), Oranje (15–40), Geel (40–70), Groen (70–165), Blauw (165–255), Paars (255–290), Roze (290–345). |
+| PK6 | Ordenen op kleur: groepen in de volgorde Rood, Oranje, Geel, Groen, Blauw, Paars, Roze, Bruin, Wit, Grijs, Zwart; lege groepen vallen weg. In een groep op tint (rood begint bij 345°), dan van licht naar donker. Het filter (PC7) gaat voor. |
+| PK7 | Elke kaart toont links van de naam een stip van 8 px in de hoofdkleur. |
+| PK8 | De hoofdkleur verandert niets aan een ontwerp (B3). |
+| PK9 | Test: 70 % rood en 30 % wit = rood; grijs met 2 % blauw = grijs; de grenzen van `kleurgroep`; de volgorde van `groepeer` op kleur; UI: een bibliotheek zonder hoofdkleur krijgt hem bij het laden. |
+
+### 26.8 Ware grootte (PW, vanaf 0.8.3)
+
+Besluit B4 (plan 0.8.3): "Ware grootte" toont het origineel met 1 pixel van de scan = 1 pixel van het scherm; geen schaal in mm.
+
+| # | Regel |
+| --- | --- |
+| PW1 | Op elke kaart rechtsonder in de miniatuur een knop ⤢ (20 × 20 px, half doorzichtig wit) "Ware grootte"; ook in het contextmenu (PB21). Ontbreken werkbeeld én origineel, dan geen knop. |
+| PW2 | De knop opent een venster over het hele scherm, boven de bibliotheek, achtergrond zwart (90 %). Toetsen en klikken in dit venster gaan niet naar de bibliotheek. |
+| PW3 | Het origineel wordt gelezen als bestand (`origineel(id)`: binair lezen, een Blob met het type uit de extensie, een object-URL). Tijdens het laden: het werkbeeld, vergroot, met "Laden…". |
+| PW4 | Ontbreekt het origineel: het werkbeeld met de melding "Origineel niet gevonden. Dit is het werkbeeld." |
+| PW5 | Zoom: de start is Passend (het hele beeld zichtbaar). Toets 1 = 100 % (1 scanpixel = 1 schermpixel, met `devicePixelRatio`), toets 0 = Passend. Het muiswiel zoomt naar de muis, van Passend tot 400 %. |
+| PW6 | Een klik wisselt Passend en 100 %, met het punt onder de muis vast. Slepen schuift het beeld. De zoom is een CSS-transform op het beeld; boven 100 % `image-rendering: pixelated`, anders `auto`. |
+| PW7 | Onderbalk: naam, maat in mm, pixels, dpi (uit pixels en maat), zoom en "Sluiten (Esc)". |
+| PW8 | Esc (window, in de capture-fase, gaat niet verder) sluit het venster. Terug in de bibliotheek blijven keuze, ordening, filter en scrollstand; de kaart krijgt de focus. Een klik buiten het beeld sluit niet. |
+| PW9 | Bij het sluiten wordt de object-URL vrijgegeven. |
+| PW10 | Test: ⤢ op een kaart opent het venster met het origineel (pixels en dpi in de onderbalk); 1 = 100 %, 0 = Passend; Esc sluit en de kaart heeft de focus; de keuze blijft; zonder origineel: de melding. |

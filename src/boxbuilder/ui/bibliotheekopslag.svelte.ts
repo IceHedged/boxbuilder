@@ -6,8 +6,11 @@ import { GeheugenBestanden, type Bestanden } from "../../stab/bibliotheek/biblio
 import { inTauri, TauriBestanden } from "../../stab/bibliotheek/tauri-bestanden";
 import {
   bestandsnamen,
+  categorieen,
+  normaalCategorie,
   dpiVan,
   gemiddeldeKleur,
+  hoofdkleur,
   leesBibliotheek,
   maatUitDpi,
   naamUitBestand,
@@ -23,7 +26,13 @@ const JSON_NAAM = "bibliotheek.json";
 const SLEUTEL = "bound.boxbuilder.papierbibliotheek";
 
 /** De velden die de gebruiker invult (PB6, PB9). */
-export type PapierVelden = Pick<PapierRegel, "naam" | "breedte" | "hoogte" | "soort"> & { looprichting?: "breedte" | "hoogte" };
+export type PapierVelden = Pick<PapierRegel, "naam" | "breedte" | "hoogte" | "soort"> & { looprichting?: "breedte" | "hoogte"; categorie?: string };
+
+/** PC1, PC3: de categorie als veld (leeg = geen veld). */
+const metCategorie = (regels: PapierRegel[], c: string | undefined) => {
+  const n = normaalCategorie(categorieen(regels), c);
+  return n ? { categorie: n } : {};
+};
 
 /** Een gelezen scan, nog niet in de bibliotheek (PB6). */
 export interface NieuweScan {
@@ -45,6 +54,10 @@ export const bib = $state({
   venster: null as null | "beheer" | "kies",
   /** Teller: verandert bij elke wijziging (3D laadt dan opnieuw). */
   versie: 0,
+  /** PW1: staat het origineel op schijf? (per id) */
+  origineel: {} as Record<string, boolean>,
+  /** PB25a: "Bewerken in bibliotheek": het venster opent met het formulier van dit papier. */
+  bewerkId: null as string | null,
 });
 
 let opslag: Promise<{ fs: Bestanden; map: string }> | null = null;
@@ -104,9 +117,67 @@ export async function werkbeeld(id: string): Promise<Blob | null> {
   }
 }
 
+/** PK2, PK3: de hoofdkleur uit een versie van 64 × 64 px. */
+function hoofdkleurVan(beeld: ImageBitmap): string {
+  const doek = document.createElement("canvas");
+  doek.width = doek.height = 64;
+  const c = doek.getContext("2d", { willReadFrequently: true })!;
+  c.drawImage(beeld, 0, 0, 64, 64);
+  return hoofdkleur(c.getImageData(0, 0, 64, 64).data);
+}
+
+/**
+ * PK4: regels zonder hoofdkleur (bibliotheek van 0.8.2): uit het werkbeeld berekenen en bibliotheek.json één keer
+ * opnieuw schrijven. Zonder werkbeeld geldt de kleur (in het geheugen, niet bewaard).
+ */
+async function vulHoofdkleur(regels: PapierRegel[]): Promise<PapierRegel[]> {
+  if (regels.every((r) => r.hoofdkleur)) return regels;
+  const { fs, map } = await opslagVan();
+  let bewaren = false;
+  const uit: PapierRegel[] = [];
+  const geenWerkbeeld = new Set<string>();
+  for (const r of regels) {
+    if (r.hoofdkleur) {
+      uit.push(r);
+      continue;
+    }
+    try {
+      const pad = `${map}/${r.werkbeeld}`;
+      if (!(await fs.bestaat(pad))) throw new Error("weg");
+      const beeld = await createImageBitmap(new Blob([(await fs.leesBinair(pad)) as BlobPart], { type: "image/jpeg" }));
+      uit.push({ ...r, hoofdkleur: hoofdkleurVan(beeld) });
+      beeld.close();
+      bewaren = true;
+    } catch {
+      uit.push(r);
+      geenWerkbeeld.add(r.id);
+    }
+  }
+  if (bewaren) await schrijfJson(uit);
+  return uit.map((r) => (geenWerkbeeld.has(r.id) ? { ...r, hoofdkleur: r.kleur } : r));
+}
+
+/** PW3: het type van de scan uit de extensie. */
+const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+
+/** PW3, PW4: het origineel als object-URL (de aanroeper geeft hem vrij, PW9); null als het ontbreekt. */
+export async function origineel(id: string): Promise<string | null> {
+  const regel = bib.regels.find((r) => r.id === id);
+  if (!regel) return null;
+  const { fs, map } = await opslagVan();
+  const pad = `${map}/${regel.origineel}`;
+  try {
+    if (!(await fs.bestaat(pad))) return null;
+    const ext = regel.origineel.split(".").pop()?.toLowerCase() ?? "";
+    return URL.createObjectURL(new Blob([(await fs.leesBinair(pad)) as BlobPart], { type: MIME[ext] ?? "application/octet-stream" }));
+  } catch {
+    return null;
+  }
+}
+
 /** PB2: de bibliotheek lezen (bij de start en na elke wijziging) en de miniaturen klaarzetten. */
 export async function laadBibliotheek(): Promise<void> {
-  const regels = await leesJson();
+  const regels = await vulHoofdkleur(await leesJson());
   const urls: Record<string, string> = {};
   for (const url of Object.values(bib.urls)) URL.revokeObjectURL(url);
   bib.regels = regels;
@@ -115,6 +186,11 @@ export async function laadBibliotheek(): Promise<void> {
     if (blob) urls[r.id] = URL.createObjectURL(blob);
   }
   bib.urls = urls;
+  // PW1: is het origineel er (anders geen knop ⤢ als ook het werkbeeld ontbreekt)
+  const { fs, map } = await opslagVan();
+  const orig: Record<string, boolean> = {};
+  for (const r of regels) orig[r.id] = await fs.bestaat(`${map}/${r.origineel}`).catch(() => false);
+  bib.origineel = orig;
   bib.geladen = true;
   bib.versie += 1;
 }
@@ -158,7 +234,7 @@ export async function leesScan(bestand: File): Promise<NieuweScan | "formaat"> {
 export const standaardNaam = (s: NieuweScan) => naamUitBestand(s.bestand);
 
 /** PB5, B5: werkbeeld (JPG 0,9, lange zijde ≤ 4096 en ≤ de textuurgrens) en de gemiddelde kleur. */
-async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur: string }> {
+async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur: string; hoofd: string }> {
   const beeld = await createImageBitmap(new Blob([data as BlobPart]));
   const maat = werkbeeldMaat({ breedte: beeld.width, hoogte: beeld.height }, maxTextuur());
   const doek = document.createElement("canvas");
@@ -172,9 +248,11 @@ async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur
   const k = klein.getContext("2d", { willReadFrequently: true })!;
   k.drawImage(beeld, 0, 0, 16, 16);
   const kleur = gemiddeldeKleur(k.getImageData(0, 0, 16, 16).data);
+  // PK3: de hoofdkleur uit 64 × 64
+  const hoofd = hoofdkleurVan(beeld);
   beeld.close();
   const blob = await new Promise<Blob>((klaar, fout) => doek.toBlob((b) => (b ? klaar(b) : fout(new Error("werkbeeld"))), "image/jpeg", 0.9));
-  return { jpg: new Uint8Array(await blob.arrayBuffer()), kleur };
+  return { jpg: new Uint8Array(await blob.arrayBuffer()), kleur, hoofd };
 }
 
 /** PB6, PB11: een scan bewaren. `vervang` = id van een papier met dezelfde naam dat weg moet ("Vervangen"). */
@@ -183,7 +261,7 @@ export async function bewaarScan(scan: NieuweScan, velden: PapierVelden, vervang
   const regels = await leesJson();
   const id = nieuweId(regels.map((r) => r.id));
   const namen = bestandsnamen(id, scan.formaat);
-  const { jpg, kleur } = await maakWerkbeeld(scan.data);
+  const { jpg, kleur, hoofd } = await maakWerkbeeld(scan.data);
   await fs.maakMap(map);
   await fs.schrijfBinair(`${map}/${namen.origineel}`, scan.data);
   await fs.schrijfBinair(`${map}/${namen.werkbeeld}`, jpg);
@@ -195,9 +273,11 @@ export async function bewaarScan(scan: NieuweScan, velden: PapierVelden, vervang
     ...(velden.looprichting ? { looprichting: velden.looprichting } : {}),
     soort: velden.soort,
     kleur,
+    hoofdkleur: hoofd,
     origineel: namen.origineel,
     werkbeeld: namen.werkbeeld,
     toegevoegd: new Date().toISOString().slice(0, 10),
+    ...metCategorie(regels, velden.categorie),
   };
   let nieuw = [...regels, regel];
   if (vervang) {
@@ -218,8 +298,30 @@ export async function wijzigPapier(id: string, velden: PapierVelden): Promise<vo
   await schrijfJson(
     regels.map((r) => {
       if (r.id !== id) return r;
-      const { looprichting: _, ...rest } = r;
-      return { ...rest, naam: velden.naam, breedte: velden.breedte, hoogte: velden.hoogte, soort: velden.soort, ...(velden.looprichting ? { looprichting: velden.looprichting } : {}) };
+      const { looprichting: _, categorie: __, ...rest } = r;
+      return {
+        ...rest,
+        naam: velden.naam,
+        breedte: velden.breedte,
+        hoogte: velden.hoogte,
+        soort: velden.soort,
+        ...(velden.looprichting ? { looprichting: velden.looprichting } : {}),
+        ...metCategorie(regels.filter((x) => x.id !== id), velden.categorie),
+      };
+    }),
+  );
+  await laadBibliotheek();
+}
+
+/** PC5: één categorie voor meer papieren: één keer schrijven, één keer laden. Leeg = geen categorie. */
+export async function zetCategorie(ids: string[], categorie: string | undefined): Promise<void> {
+  const regels = await leesJson();
+  const c = metCategorie(regels.filter((r) => !ids.includes(r.id)), categorie);
+  await schrijfJson(
+    regels.map((r) => {
+      if (!ids.includes(r.id)) return r;
+      const { categorie: _, ...rest } = r;
+      return { ...rest, ...c };
     }),
   );
   await laadBibliotheek();
@@ -227,7 +329,7 @@ export async function wijzigPapier(id: string, velden: PapierVelden): Promise<vo
 
 async function verwijderBestanden(r: PapierRegel): Promise<void> {
   const { fs, map } = await opslagVan();
-  // PB10: naar de prullenbak van Windows (opdracht naar_prullenbak); in het geheugen: weg
+  // PB10, PB26: naar de prullenbak van Windows (TauriBestanden.weg = opdracht naar_prullenbak); in het geheugen: weg
   for (const naam of [r.origineel, r.werkbeeld]) {
     const pad = `${map}/${naam}`;
     if (await fs.bestaat(pad)) await fs.weg(pad);

@@ -182,6 +182,8 @@ export interface Papiersoort {
   palet?: PaletRol;
   /** PB15 (H26, vanaf 0.8.2): id van het papier in de papierbibliotheek (B4: een verwijzing, niet de scan zelf). */
   bibliotheek?: string;
+  /** SM21 (H5.1, vanaf 0.8.3): schuine delen samen plaatsen; ontbreekt = aan, false = de indeling van 0.8.2. */
+  samenPlaatsen?: boolean;
 }
 
 // H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.
@@ -231,6 +233,8 @@ export interface Ontwerp {
     formaat?: string;
     /** GB8 (plan 0.6.1): velrand die eerst recht gesneden wordt (0, 2 of 5). */
     velrand?: number;
+    /** SM21 (H5.1, vanaf 0.8.3): schuine delen samen plaatsen; ontbreekt = aan, false = de indeling van 0.8.2. */
+    samenPlaatsen?: boolean;
   };
 }
 

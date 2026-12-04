@@ -2,6 +2,8 @@
 // Rechthoeken, twee oriëntaties, looprichting, kleine delen in de vrije hoeken van een kruis.
 // Zuivere functies; alle maten in mm, x vanaf de linkerrand, y vanaf de bovenrand van het vel.
 
+import type { Draai } from "./paren";
+
 export interface Rechthoek {
   x: number;
   y: number;
@@ -77,6 +79,10 @@ export interface Plaatsing {
   h: number;
   /** 90° met de klok mee gedraaid. */
   gedraaid: boolean;
+  /** SM13 (H5.1): draaiing op het vel; ontbreekt = 90 als `gedraaid`, anders 0. */
+  draai?: Draai;
+  /** SM11: id van het samengestelde deel waar dit deel lid van was. */
+  paar?: string;
 }
 
 export interface Indeling {

@@ -53,7 +53,8 @@
   import { vlakNaam } from "./namen";
   import Papierbibliotheek from "./Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "./bibliotheekopslag.svelte";
-  import { voegBibliotheekPapierToe, type PapierRegel } from "../kern/papierbibliotheek";
+  import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../kern/papierbibliotheek";
+  import { untrack } from "svelte";
   import { normaliseerDraai, vlakMidden } from "../kern/bekleding/papieruv";
   import { draaiVan, laagVoor, zetDraai } from "../kern/bekleding/toewijzing";
   import { vlakkenVan } from "../kern/zicht";
@@ -166,6 +167,32 @@
   $effect(() => {
     if (!bib.geladen) void laadBibliotheek();
   });
+  /**
+   * PB23, PB24 (B7): de bibliotheek is de bron. Naam, kleur, soort en het eerste vel van een bibliotheekpapier komen uit
+   * de bibliotheek; daarna rekent alles (stuklijst, papier, aftekening, 3D, handleiding, PDF) met dat ontwerp. Alleen in
+   * het geheugen: Bound schrijft geen bestand om; Bewaren schrijft de huidige waarden als kopie.
+   */
+  let nogMelden = false;
+  function pasBibliotheekToe(melden: boolean) {
+    if (!bib.geladen || !staat.ontwerp.papiersoorten?.some((p) => p.bibliotheek)) {
+      if (melden && !bib.geladen) nogMelden = true;
+      return;
+    }
+    const nu = $state.snapshot(staat.ontwerp) as Ontwerp;
+    const { ontwerp, verschillen } = metBibliotheek(nu, bib.regels);
+    if (ontwerp !== nu) staat.ontwerp = ontwerp;
+    // PB25: de melding alleen bij het openen
+    if (melden) staat.bibVerschillen = verschillen.length ? verschillen : null;
+  }
+  // PB24: bij elke wijziging in de bibliotheek (bib.versie) opnieuw
+  $effect(() => {
+    void bib.versie;
+    untrack(() => {
+      const melden = nogMelden;
+      nogMelden = false;
+      pasBibliotheekToe(melden);
+    });
+  });
   /** PB14, PB15, PB17: papieren uit de bibliotheek in het palet; het penseel staat aan met het (laatste) papier. */
   function kiesUitBibliotheek(regels: PapierRegel[]) {
     let o = zorgVoorPalet($state.snapshot(staat.ontwerp) as Ontwerp);
@@ -261,6 +288,17 @@
     const doel = e.target as HTMLElement | null;
     const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT" || doel.isContentEditable);
     if (!typen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "s" || e.key === "S")) scharnierAan = !scharnierAan;
+    // PB25b: Ctrl+Z na "Loskoppelen van bibliotheek" koppelt het papier weer
+    if (!typen && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z") && staat.losgekoppeld) {
+      e.preventDefault();
+      const { papier, bibliotheek } = staat.losgekoppeld;
+      staat.losgekoppeld = null;
+      const p = staat.ontwerp.papiersoorten?.find((x) => x.id === papier);
+      if (p) {
+        p.bibliotheek = bibliotheek;
+        pasBibliotheekToe(false);
+      }
+    }
     // PO4: penseel aan, muis op een vlak met een bibliotheekpapier: R = +90°, Shift+R = −90° (niet tijdens typen)
     if (!typen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "r" || e.key === "R") && staat.penseel && zweef && bibliotheekVlak(zweef)) {
       e.preventDefault();
@@ -300,6 +338,10 @@
       } else if (gelezen.ok) {
         // H16.6, PS1: elk ontwerp heeft het vaste palet (ook een bestand zonder papiersoorten)
         staat.ontwerp = zorgVoorPalet(gelezen.ontwerp);
+        // PB24, PB25: waarden uit de bibliotheek; verschillen geven een melding in het papierpaneel
+        staat.bibVerschillen = null;
+        staat.losgekoppeld = null;
+        pasBibliotheekToe(true);
         // N6: een oud bestand van chitsu B of C opent als preset, met een melding
         staat.fout = gelezen.waarschuwingen?.length
           ? { kop: t("bestand.waarschuwing"), regels: gelezen.waarschuwingen.map((w) => vul(t(`bestand.waarschuwing.${w.code}` as Sleutel), w.waarden ?? {})) }

@@ -16,6 +16,8 @@ const teksten = (titel: string): AftekenTeksten => ({
   schuin: "schuin",
   inzetPunt: (x, y) => `x ${x}, y ${y}`,
   gedeeldeSnee: (as, waarde, delen) => `${as} ${waarde} is één snee (${delen})`,
+  gedeeldeSchuin: (x1, y1, x2, y2, delen) => `Schuine snee van (${x1}, ${y1}) naar (${x2}, ${y2}) is één snee (${delen})`,
+  snijSchuinNa: (a, b) => `Snijd eerst de rechthoek van ${a} en ${b} uit. Snijd daarna de schuine lijn.`,
   inzetAantal: (n, gespiegeld) => (gespiegeld ? `${n}× – andere hoeken: gespiegeld` : `${n}×`),
   legenda: [
     ["snijlijn", "snij"],

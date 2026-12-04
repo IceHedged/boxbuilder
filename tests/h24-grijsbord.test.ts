@@ -5,8 +5,9 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { grijsbordKeuze, grijsbordPerDikte, grijsbordVellen, STANDAARD_FORMATEN } from "../src/boxbuilder/kern/kartonindeling";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { grijsbordPaginas, maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 
 const plaat = (code: string, lengte: number, breedte: number, aantal = 1): Plaat => ({ code, lengte, breedte, aantal, dikte: 2, rol: "overig" }) as unknown as Plaat;
 const kraagdoos = () => berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")).karton;
@@ -186,5 +187,76 @@ describe("GB9–GB13: betere indeling, formaatkeuze, velrand, rest", () => {
     const o = { ...nieuwOntwerpVan("o1", "nl"), grijsbord: { formaat: "A4", velrand: 2 } };
     const r = leesOntwerp(schrijfOntwerp(o));
     expect(r.ok && r.ontwerp.grijsbord).toEqual({ formaat: "A4", velrand: 2 });
+  });
+});
+
+describe("SM25 (H5.1, plan 0.8.3): schuine delen samen plaatsen", () => {
+  const indeling = (id: TemplateId, samenPlaatsen?: boolean) => {
+    const o = nieuwOntwerpVan(id, "nl");
+    const k = grijsbordKeuze({ ...(samenPlaatsen === undefined ? {} : { samenPlaatsen }) });
+    return grijsbordPerDikte(effectieveStuklijst(o, berekenTemplate(o)), k.formaten, k.instelling).flatMap((x) => x.vellen);
+  };
+  const plaatsen = (vellen: ReturnType<typeof indeling>) => vellen.map((v) => v.aftekening.delen.map((d) => [d.label, d.x, d.y, d.draai].join(" ")).sort().join(", "));
+
+  // SM25: in de templates met schuine kartondelen (D3 en D6 hebben geen schuine kartondelen; zie H5.1)
+  it.each([
+    ["bakkentoren", 13, 11],
+    ["d2", 18, 15],
+    ["d3", 6, 5],
+  ] as [TemplateId, number, number][])("%s: minder vellen (0.8.2: %i, nu: %i); de schuine delen liggen in paren op één vel", (id, oud, nu) => {
+    const uit = indeling(id, false);
+    const aan = indeling(id);
+    expect(uit).toHaveLength(oud);
+    expect(aan).toHaveLength(nu);
+    for (const v of aan) {
+      const paren = new Map<string, number>();
+      for (const d of v.aftekening.delen) if (d.paar) paren.set(d.paar, (paren.get(d.paar) ?? 0) + 1);
+      expect([...paren.values()].every((n) => n === 2)).toBe(true);
+      // SM16: elk paar heeft één gedeelde schuine snee
+      expect(v.aftekening.gedeeldeSneden.filter((s) => s.as === "schuin")).toHaveLength(paren.size);
+    }
+    expect(aan.some((v) => v.aftekening.delen.some((d) => d.paar))).toBe(true);
+  });
+
+  it("SM25: met alleen rechthoeken precies dezelfde indeling als met de schakelaar uit (0.8.2)", () => {
+    for (const id of ["kraagdoos", "o1", "o3", "o5", "chitsu", "d4", "d6", "d7"] as TemplateId[]) {
+      expect(plaatsen(indeling(id)), id).toEqual(plaatsen(indeling(id, false)));
+    }
+  });
+
+  it("SM21: samenPlaatsen = false: geen paren, geen schuine gedeelde snee", () => {
+    for (const v of indeling("bakkentoren", false)) {
+      expect(v.aftekening.delen.every((d) => d.paar === undefined)).toBe(true);
+      expect(v.aftekening.gedeeldeSneden.some((s) => s.as === "schuin")).toBe(false);
+    }
+  });
+
+  it("SM21, SM22: het ontwerp bewaart samenPlaatsen; ontbreekt = aan", () => {
+    const o = { ...nieuwOntwerpVan("o1", "nl"), grijsbord: { samenPlaatsen: false } };
+    const r = leesOntwerp(schrijfOntwerp(o));
+    expect(r.ok && r.ontwerp.grijsbord).toEqual({ samenPlaatsen: false });
+    expect(grijsbordKeuze({ samenPlaatsen: false }).instelling.samenPlaatsen).toBe(false);
+    expect(grijsbordKeuze({}).instelling.samenPlaatsen).toBeUndefined();
+    const p = nieuwOntwerpVan("o1", "nl");
+    p.papiersoorten = [{ id: "p1", naam: "Sierpapier", kleur: "#7fb3d5", vellen: [], samenPlaatsen: false }];
+    const q = leesOntwerp(schrijfOntwerp(p));
+    expect(q.ok && q.ontwerp.papiersoorten?.[0]?.samenPlaatsen).toBe(false);
+  });
+});
+
+describe("SM27 (kern): de handleiding tekent het paar met één schuine snee", () => {
+  it("D3: een grijsbordpagina met data-snee=schuin en de snijvolgorde; met de schakelaar uit niet", () => {
+    // dezelfde pagina's als in de handleiding (grijsbordPaginas), zonder de rest van de PDF
+    const o = nieuwOntwerpVan("d3", "nl");
+    const s = effectieveStuklijst(o, berekenTemplate(o));
+    const pdf = (samenPlaatsen?: boolean) => {
+      const k = grijsbordKeuze(samenPlaatsen === undefined ? {} : { samenPlaatsen });
+      return grijsbordPaginas(s, teksten("nl"), { aftekening: true, print: false }, 2, k.formaten, k.instelling).inhoud.map((p) => p.maak(""));
+    };
+    const aan = pdf();
+    const uit = pdf(false);
+    expect(aan.length).toBeLessThan(uit.length);
+    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn."))).toBe(true);
+    expect(uit.some((svg) => svg.includes('data-snee="schuin"'))).toBe(false);
   });
 });
