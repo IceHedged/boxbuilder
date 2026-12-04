@@ -2,8 +2,8 @@
   // Plan 0.7.4, C1–C6: na een geslaagde export een kleine melding naast de knop Exporteren: "Map openen in Verkenner?"
   // met één knop. Dezelfde popup-techniek als de dropdowns (A2), zodat de melding boven het voorbeeld ligt. Geen
   // automatische sluiting op tijd; wel met Esc, een klik buiten de melding of een nieuwe export (de ouder haalt hem weg).
-  import { t } from "../../../i18n/taal.svelte";
-  import { plaats } from "../raam/plaats";
+  import { t } from "../../i18n/taal.svelte";
+  import { plaats } from "./plaats";
 
   let { open, sluit }: { open: () => void; sluit: () => void } = $props();
   let el = $state<HTMLElement | null>(null);

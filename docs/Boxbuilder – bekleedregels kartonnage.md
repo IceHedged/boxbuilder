@@ -1909,6 +1909,18 @@ Bron: in cartonnage worden vakken en schotten los bekleed en pas daarna in de be
 
 **Bakkentoren (N28):** helften skelet → scharnier (linnen) → helften buiten → sluiting (BV4) → **helften binnen** → bakken (× n): skelet → buiten → binnen → schotten → bakken verlijmen → deksel (D5). Correctie van plan 0.6, 6.9 (zie H10).
 
+### 20.10 Melding "Map openen" na de PDF-export (vanaf 0.8.2, regel EM)
+
+| # | Regel |
+| --- | --- |
+| EM1 | De melding is dezelfde als in StabApp Studio (plan 0.7.4, C): `src/gedeeld/ui/MapOpenen.svelte`, met `src/gedeeld/ui/plaats.ts`. |
+| EM2 | Opslaan geeft het pad van het nieuwe bestand terug; `null` bij annuleren; `""` in de browser (geen pad). |
+| EM3 | Na een geslaagde PDF-export staat de melding "Map openen in Verkenner?" met één knop "Openen" naast de knop van de handleiding in de kopbalk. |
+| EM4 | "Openen": de melding sluit en Verkenner opent de map met het nieuwe bestand gekozen (opdracht `toon_in_verkenner`). |
+| EM5 | De melding sluit met Esc, een klik buiten de melding en een nieuwe export. Geen sluiting op tijd. |
+| EM6 | Geen melding bij annuleren, een mislukte export of zonder pad (browser). De melding "past niet" mag er tegelijk staan. |
+| EM7 | Test (Playwright, Tauri nagebootst): melding naast de knop, "Openen" geeft het pad, annuleren geeft geen melding. |
+
 ## 21. Scharnieren tonen (vanaf 0.5, regel SZ)
 
 | # | Regel |

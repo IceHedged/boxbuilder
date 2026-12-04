@@ -5,7 +5,7 @@
   import { vul } from "../../../i18n";
   import { STATUSSEN } from "../../bibliotheek/bibliotheek";
   import Icoon from "../raam/Icoon.svelte";
-  import { plaats } from "../raam/plaats";
+  import { plaats } from "../../../gedeeld/ui/plaats";
 
   let { status, titel, kies }: { status: string; titel: string; kies: (s: string) => void } = $props();
   const STATUS_ICOON: Record<string, string> = { sewn: "needle", draft: "notities" };

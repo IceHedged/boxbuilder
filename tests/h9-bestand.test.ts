@@ -11,7 +11,7 @@ function voorbeeldUitRegeldocument(): string {
     new URL("../docs/Boxbuilder – bekleedregels kartonnage.md", import.meta.url),
     "utf8",
   );
-  const blok = /## 9\.4[\s\S]*?```json\n([\s\S]*?)```/.exec(doc);
+  const blok = /## 9\.4[\s\S]*?```json\r?\n([\s\S]*?)```/.exec(doc);
   if (!blok?.[1]) throw new Error("JSON-voorbeeld H9.4 niet gevonden");
   return blok[1];
 }

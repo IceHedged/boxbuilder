@@ -25,7 +25,8 @@
   import { sleepSchot } from "../kern/bouwstenen/vakindeling";
   import { standaardInstellingen, type Vakindeling } from "../kern/ontwerp";
   import { staat } from "./staat.svelte";
-  import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair } from "./bestanden";
+  import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair, toonInVerkenner } from "./bestanden";
+  import MapOpenen from "../../gedeeld/ui/MapOpenen.svelte";
   import { taal, t } from "../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../i18n";
   import { berekenMaten } from "../kern/maten";
@@ -273,6 +274,8 @@
   // P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide
   let exportOpen = $state(false);
   let exportKeuze = $state<"aftekening" | "print" | "beide">("aftekening");
+  // Plan 0.8.2, EM3–EM6: na een geslaagde PDF-export de melding "Map openen" naast de knop; het pad uit EM2
+  let pdfPad = $state<string | null>(null);
   // H8.7, VB2 (plan 0.6.1): een open log uit vrij boetseren wordt nooit stil genegeerd: eerst een keuze
   let vrijExport = $state(false);
   async function pdf(keuzeLog?: "doorvoeren" | "zoals3d") {
@@ -287,6 +290,7 @@
       staat.ontwerp = pasToe(huidig, vertaalOntwerp(huidig));
     }
     pdfBezig = true;
+    pdfPad = null; // EM5: een nieuwe export sluit de melding
     try {
       const [{ maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../pdf/handleiding"), import("../pdf/pdf")]);
       const snapshot = $state.snapshot(staat.ontwerp) as Ontwerp;
@@ -295,7 +299,9 @@
       // AR4 (plan 0.8, N47): ook de kraagdoos krijgt de handleiding uit het beeldmodel (H25)
       const h = maakHandleidingVan(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
       const data = await maakPdf(h.paginas, ontwerp.naam);
-      await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
+      const pad = await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
+      // EM6: geen melding bij annuleren (null) of zonder pad (browser: "")
+      pdfPad = pad ? pad : null;
       if (h.pastNiet.length > 0) {
         staat.fout = { kop: t("handleiding.pastNiet", { soorten: h.pastNiet.join(", ") }), regels: [] };
       }
@@ -375,7 +381,13 @@
     <button onclick={() => (keuzeOpen = true)}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
-    <button onclick={() => (exportOpen = !exportOpen)} disabled={pdfBezig}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
+    <span class="pdf-anker">
+      <button onclick={() => (exportOpen = !exportOpen)} disabled={pdfBezig}>{pdfBezig ? t("handleiding.bezig") : t("handleiding.knop")}</button>
+      {#if pdfPad}
+        <!-- EM3, EM4: Openen → Verkenner met het nieuwe bestand gekozen; EM5: Esc, klik buiten of een nieuwe export sluit -->
+        <MapOpenen open={() => void toonInVerkenner(pdfPad ?? "")} sluit={() => (pdfPad = null)} />
+      {/if}
+    </span>
   </nav>
   <Taalkeuze />
 </header>

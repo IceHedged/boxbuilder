@@ -21,7 +21,7 @@
   import Knop from "../raam/Knop.svelte";
   import Icoon from "../raam/Icoon.svelte";
   import Toast from "../raam/Toast.svelte";
-  import MapOpenen from "./MapOpenen.svelte";
+  import MapOpenen from "../../../gedeeld/ui/MapOpenen.svelte";
   import Dropdown from "../raam/Dropdown.svelte";
   import Dialoog from "../raam/Dialoog.svelte";
   import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";

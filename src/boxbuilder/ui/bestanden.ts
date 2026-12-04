@@ -1,5 +1,6 @@
 // Opslaan en openen van .boxbuilder-bestanden (bouwplan H1: src-tauri doet alleen dit).
 // In de Tauri-app via de systeemdialoog; in een gewone browser (ontwikkelen, testen) via upload/download.
+import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
 
@@ -26,20 +27,23 @@ export async function kiesEnLees(filternaam: string): Promise<string | null> {
   });
 }
 
-/** Laat de gebruiker een plaats kiezen en schrijft de tekst; false bij annuleren. */
+/**
+ * Laat de gebruiker een plaats kiezen en schrijft de tekst. Plan 0.8.2, EM2: geeft het pad terug, null bij annuleren
+ * en "" in de browser (ontwikkelen, testen): daar is geen pad.
+ */
 export async function kiesEnSchrijf(
   tekst: string,
   naam: string,
   filternaam: string,
   extensie = EXTENSIE,
   mime = "application/json",
-): Promise<boolean> {
+): Promise<string | null> {
   const bestandsnaam = `${naam.replace(/[\\/:*?"<>|]/g, "_") || "ontwerp"}.${extensie}`;
   if (inTauri()) {
     const pad = await save({ defaultPath: bestandsnaam, filters: [{ name: filternaam, extensions: [extensie] }] });
-    if (!pad) return false;
+    if (!pad) return null;
     await writeTextFile(pad, tekst);
-    return true;
+    return pad;
   }
   const url = URL.createObjectURL(new Blob([tekst], { type: mime }));
   const link = document.createElement("a");
@@ -47,23 +51,23 @@ export async function kiesEnSchrijf(
   link.download = bestandsnaam;
   link.click();
   URL.revokeObjectURL(url);
-  return true;
+  return "";
 }
 
-/** Zoals kiesEnSchrijf, maar voor een binair bestand (PDF). */
+/** Zoals kiesEnSchrijf, maar voor een binair bestand (PDF). EM2: pad, null bij annuleren, "" in de browser. */
 export async function kiesEnSchrijfBinair(
   data: Uint8Array,
   naam: string,
   filternaam: string,
   extensie: string,
   mime: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const bestandsnaam = `${naam.replace(/[\\/:*?"<>|]/g, "_") || "ontwerp"}.${extensie}`;
   if (inTauri()) {
     const pad = await save({ defaultPath: bestandsnaam, filters: [{ name: filternaam, extensions: [extensie] }] });
-    if (!pad) return false;
+    if (!pad) return null;
     await writeFile(pad, data);
-    return true;
+    return pad;
   }
   const url = URL.createObjectURL(new Blob([data as BlobPart], { type: mime }));
   const link = document.createElement("a");
@@ -71,5 +75,11 @@ export async function kiesEnSchrijfBinair(
   link.download = bestandsnaam;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
+  return "";
+}
+
+/** Plan 0.8.2, EM4: de map in Verkenner openen met het bestand gekozen (Rust-opdracht toon_in_verkenner). */
+export async function toonInVerkenner(pad: string): Promise<void> {
+  if (!pad || !inTauri()) return;
+  await invoke<void>("toon_in_verkenner", { pad });
 }
