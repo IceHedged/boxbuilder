@@ -213,3 +213,61 @@ export function voegBibliotheekPapierToe(ontwerp: Ontwerp, regel: PapierRegel): 
   soorten.push(nieuw);
   return { ontwerp: { ...ontwerp, papiersoorten: soorten }, id };
 }
+
+/** PB23: één verschil tussen de kopie in het ontwerp en de bibliotheek. */
+export interface BibliotheekVerschil {
+  /** Naam van het papier (uit de bibliotheek). */
+  papier: string;
+  veld: "naam" | "kleur" | "soort" | "maat" | "looprichting";
+  oud: string;
+  nieuw: string;
+}
+
+const maatTekst = (b: number, h: number) => `${b} × ${h}`;
+
+/**
+ * PB23, B7: de bibliotheek is de bron. Voor elke papiersoort met een bekende `bibliotheek`-id: naam, kleur en soort uit
+ * de regel; het eerste vel krijgt breedte, hoogte en looprichting uit de regel (het `aantal` blijft); de andere vellen
+ * veranderen niet. Een onbekende id: niets verandert. Zuiver: het ontwerp zelf blijft zoals het was.
+ */
+export function metBibliotheek(ontwerp: Ontwerp, regels: PapierRegel[]): { ontwerp: Ontwerp; verschillen: BibliotheekVerschil[] } {
+  const verschillen: BibliotheekVerschil[] = [];
+  if (!ontwerp.papiersoorten?.some((p) => p.bibliotheek)) return { ontwerp, verschillen };
+  const perId = new Map(regels.map((r) => [r.id, r]));
+  let anders = false;
+  const soorten = ontwerp.papiersoorten.map((p) => {
+    const r = p.bibliotheek ? perId.get(p.bibliotheek) : undefined;
+    if (!r) return p;
+    const nieuw: Papiersoort = { ...p, naam: r.naam, kleur: r.kleur, soort: r.soort };
+    const verschil = (veld: BibliotheekVerschil["veld"], oud: string, nw: string) => {
+      if (oud !== nw) verschillen.push({ papier: r.naam, veld, oud, nieuw: nw });
+    };
+    verschil("naam", p.naam, r.naam);
+    verschil("kleur", p.kleur.toLowerCase(), r.kleur.toLowerCase());
+    verschil("soort", p.soort ?? "papier", r.soort);
+    const eerste = p.vellen[0];
+    if (eerste) {
+      const { looprichting: _, ...rest } = eerste;
+      nieuw.vellen = [{ ...rest, breedte: r.breedte, hoogte: r.hoogte, ...(r.looprichting ? { looprichting: r.looprichting } : {}) }, ...p.vellen.slice(1)];
+      verschil("maat", maatTekst(eerste.breedte, eerste.hoogte), maatTekst(r.breedte, r.hoogte));
+      verschil("looprichting", eerste.looprichting ?? "", r.looprichting ?? "");
+    }
+    // vergelijk de inhoud: geen wijziging = hetzelfde object (geen onnodige herberekening)
+    if (JSON.stringify(nieuw) === JSON.stringify(p)) return p;
+    anders = true;
+    return nieuw;
+  });
+  return { ontwerp: anders ? { ...ontwerp, papiersoorten: soorten } : ontwerp, verschillen };
+}
+
+/** PB25b: loskoppelen: het veld `bibliotheek` gaat weg, de huidige waarden blijven. */
+export function koppelLos(ontwerp: Ontwerp, papier: string): Ontwerp {
+  return {
+    ...ontwerp,
+    papiersoorten: (ontwerp.papiersoorten ?? []).map((p) => {
+      if (p.id !== papier) return p;
+      const { bibliotheek: _, ...rest } = p;
+      return rest;
+    }),
+  };
+}

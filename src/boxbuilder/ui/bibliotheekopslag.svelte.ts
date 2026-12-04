@@ -45,6 +45,8 @@ export const bib = $state({
   venster: null as null | "beheer" | "kies",
   /** Teller: verandert bij elke wijziging (3D laadt dan opnieuw). */
   versie: 0,
+  /** PB25a: "Bewerken in bibliotheek": het venster opent met het formulier van dit papier. */
+  bewerkId: null as string | null,
 });
 
 let opslag: Promise<{ fs: Bestanden; map: string }> | null = null;
@@ -227,7 +229,7 @@ export async function wijzigPapier(id: string, velden: PapierVelden): Promise<vo
 
 async function verwijderBestanden(r: PapierRegel): Promise<void> {
   const { fs, map } = await opslagVan();
-  // PB10: naar de prullenbak van Windows (opdracht naar_prullenbak); in het geheugen: weg
+  // PB10, PB26: naar de prullenbak van Windows (TauriBestanden.weg = opdracht naar_prullenbak); in het geheugen: weg
   for (const naam of [r.origineel, r.werkbeeld]) {
     const pad = `${map}/${naam}`;
     if (await fs.bestaat(pad)) await fs.weg(pad);

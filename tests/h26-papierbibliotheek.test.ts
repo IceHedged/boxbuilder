@@ -7,7 +7,9 @@ import {
   dpiVan,
   gemiddeldeKleur,
   hoogteUitScan,
+  koppelLos,
   leesBibliotheek,
+  metBibliotheek,
   maatUitDpi,
   naamUitBestand,
   scanformaat,
@@ -203,5 +205,61 @@ describe("PO1, PO2, PO8: draai", () => {
     const terug = zetDraai(gedraaid, doel, 0);
     expect(draaiVan(terug, doel)).toBe(0);
     expect(terug.bekleding!.find((b) => b.vlakken === doel)).not.toHaveProperty("draai");
+  });
+});
+
+describe("PB23, PB27: metBibliotheek (B7: de bibliotheek is de bron)", () => {
+  const basis = voegBibliotheekPapierToe(nieuwOntwerpVan("o2", "nl"), regel);
+  const id = basis.id;
+  const soort = (o: typeof basis.ontwerp) => o.papiersoorten!.find((p) => p.id === id)!;
+  const metKopie = (wijzig: (p: ReturnType<typeof soort>) => void) => {
+    const o = structuredClone(basis.ontwerp);
+    wijzig(soort(o));
+    return o;
+  };
+  it("geen verschillen: hetzelfde ontwerp (zelfde object)", () => {
+    const r = metBibliotheek(basis.ontwerp, [regel]);
+    expect(r.verschillen).toEqual([]);
+    expect(r.ontwerp).toBe(basis.ontwerp);
+  });
+  it("naam, kleur en soort uit de regel", () => {
+    const o = metKopie((p) => {
+      p.naam = "Oud";
+      p.kleur = "#000000";
+      p.soort = "linnen";
+    });
+    const r = metBibliotheek(o, [regel]);
+    expect(soort(r.ontwerp)).toMatchObject({ naam: "Marmer blauw", kleur: "#336699", soort: "papier" });
+    expect(r.verschillen.map((v) => v.veld)).toEqual(["naam", "kleur", "soort"]);
+    // zuiver: het ontwerp zelf verandert niet
+    expect(soort(o).naam).toBe("Oud");
+  });
+  it("eerste vel: maat en looprichting uit de regel, aantal blijft; extra vel blijft", () => {
+    const o = metKopie((p) => {
+      p.vellen = [{ breedte: 300, hoogte: 400, aantal: 3 }, { breedte: 200, hoogte: 100, aantal: 2, looprichting: "breedte" }];
+    });
+    const r = metBibliotheek(o, [{ ...regel, breedte: 320, hoogte: 400 }]);
+    expect(soort(r.ontwerp).vellen).toEqual([
+      { breedte: 320, hoogte: 400, aantal: 3, looprichting: "hoogte" },
+      { breedte: 200, hoogte: 100, aantal: 2, looprichting: "breedte" },
+    ]);
+    expect(r.verschillen).toContainEqual({ papier: "Marmer blauw", veld: "maat", oud: "300 × 400", nieuw: "320 × 400" });
+  });
+  it("looprichting weg in de bibliotheek → weg in het vel", () => {
+    const { looprichting: _, ...zonder } = regel;
+    const r = metBibliotheek(basis.ontwerp, [zonder]);
+    expect(soort(r.ontwerp).vellen[0]!.looprichting).toBeUndefined();
+    expect(r.verschillen).toEqual([{ papier: "Marmer blauw", veld: "looprichting", oud: "hoogte", nieuw: "" }]);
+  });
+  it("onbekende id: niets verandert", () => {
+    const r = metBibliotheek(basis.ontwerp, [{ ...regel, id: "pb9", naam: "Ander" }]);
+    expect(r.ontwerp).toBe(basis.ontwerp);
+    expect(r.verschillen).toEqual([]);
+  });
+  it("PB25b: loskoppelen haalt alleen het veld bibliotheek weg", () => {
+    const o = koppelLos(basis.ontwerp, id);
+    expect(soort(o).bibliotheek).toBeUndefined();
+    expect(soort(o).naam).toBe("Marmer blauw");
+    expect(metBibliotheek(o, [{ ...regel, naam: "Nieuw" }]).verschillen).toEqual([]);
   });
 });

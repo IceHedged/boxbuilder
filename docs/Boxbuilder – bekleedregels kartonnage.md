@@ -2382,7 +2382,7 @@ Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije h
 | PB13 | "+ Papier toevoegen" (palet) en "+ papiersoort" (papierpaneel) openen een menu: "Nieuw papier (kleur)" (zoals vóór 0.8.2) en "Uit de bibliotheek…". |
 | PB14 | "Uit de bibliotheek…" opent de bibliotheek in kiesstand. Een klik of dubbelklik op een kaart: het papier komt als extra rol in het palet, het penseel staat aan met dit papier, het venster sluit. Ctrl-klik kiest er meer, dan "Toevoegen". |
 | PB15 | `Papiersoort.bibliotheek` = de id uit PB3 (ook in het bestand). Bij het kiezen: naam, kleur (gemiddelde kleur), soort en één vel met de maat en de looprichting uit de bibliotheek (`aantal` 1). De papierindeling (H16) rekent direct met de echte velmaat. |
-| PB16 | Palet en papierpaneel tonen bij een bibliotheekpapier een miniatuur in plaats van de kleurstip. Naam, vellen en kleur (voor de PDF) blijven te wijzigen. |
+| PB16 | Palet en papierpaneel tonen bij een bibliotheekpapier een miniatuur in plaats van de kleurstip. (Vanaf 0.8.3: wat te wijzigen is, staat in PB25a.) |
 | PB17 | Een al gekozen bibliotheekpapier opnieuw kiezen geeft geen tweede rol; het penseel gaat aan met de bestaande rol. |
 | PB18 | Test: kiezen geeft een extra rol met miniatuur en het penseel aan; het papierpaneel toont één vel met de maat van de scan; bewaren → openen: `bibliotheek` blijft. |
 
@@ -2412,3 +2412,22 @@ Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije h
 | PO5 | In "Papier per vlak" staat bij een vlak met een bibliotheekpapier dezelfde ⟲ / ⟳ en de hoek. |
 | PO6 | De draai verandert alleen 3D: geen invloed op uitslagen, papierindeling, looprichting of PDF (0.8.2). |
 | PO8 | Test: 90° draaien → de UV-richting "boven" draait mee; bewaren → openen: de draai blijft; "Rechtop" = 0°; andere vlakken met hetzelfde papier veranderen niet. |
+
+### 26.5 Bewerken en de bibliotheek als bron (PB, vanaf 0.8.3)
+
+Besluit B7 (plan 0.8.3): de bibliotheek is de bron, in de hele app. Naam, maat, looprichting, soort en kleur van een bibliotheekpapier komen uit de bibliotheek, voor alle ontwerpen, bij het openen en bij elke wijziging. Bound schrijft geen ontwerpbestanden om. Alleen het `aantal` (en extra vellen) blijft per ontwerp. De kopie in het bestand is een reserve (ander pc, papier verwijderd).
+
+| # | Regel |
+| --- | --- |
+| PB19 | Elke kaart toont bij hover (en bij focus) rechtsboven ✎ (bewerken) en 🗑 (verwijderen), in beide standen. De knoppen hebben een title en een aria-label ("Bewerken", "Verwijderen"). |
+| PB20 | Toetsen op een kaart met focus: E = bewerken, Del = verwijderen (met bevestiging, PB10). |
+| PB21 | Rechtsklik op een kaart: een contextmenu bij de muis met "Bewerken", "Categorie wijzigen…", "Ware grootte" en "Verwijderen". Esc of een klik buiten sluit het. |
+| PB22 | In kiesstand kiezen ✎ en 🗑 niet (de klik gaat niet naar de kaart); een dubbelklik op de kaart kiest nog steeds. |
+| PB23 | Waarden uit de bibliotheek (B7): `metBibliotheek(ontwerp, regels)` (kern, zuiver). Voor elke papiersoort met een `bibliotheek`-id die in de regels staat: naam, kleur en soort uit de regel; het eerste vel krijgt breedte, hoogte en looprichting uit de regel, het `aantal` blijft; de andere vellen veranderen niet. Een onbekende id: niets verandert. Uitkomst: het ontwerp en de lijst verschillen (papier, veld, oud, nieuw). |
+| PB24 | De app rekent (stuklijst, papierindeling, aftekening, 3D, handleiding, PDF) met het ontwerp na PB23: bij het openen, bij elke wijziging in de bibliotheek en bij het toevoegen uit de bibliotheek. Bij Bewaren schrijft Bound de huidige waarden als kopie. |
+| PB25 | Geeft PB23 bij het openen verschillen, dan meldt het papierpaneel per papier: "<naam>: gewijzigd in de papierbibliotheek (maat 300 × 400 → 320 × 400)." De melding is te sluiten (×). Het ontwerp telt niet als gewijzigd. |
+| PB25a | In het papierpaneel zijn bij een bibliotheekpapier naam, kleur, soort en maat en looprichting van het eerste vel alleen te lezen (grijs), met de knop "Bewerken in bibliotheek": de bibliotheek opent met het formulier van dit papier. Aantal en extra vellen blijven te wijzigen. Vervangt PB16. Staat het papier niet (meer) in de bibliotheek, dan is alles te wijzigen (de reserve). |
+| PB25b | "Loskoppelen van bibliotheek": het veld `bibliotheek` gaat weg; het papier wordt een gewoon papier met de huidige waarden. Ctrl+Z maakt het ongedaan. |
+| PB25c | De vraag bij verwijderen (PB10) krijgt een extra regel: "Ontwerpen met dit papier tonen daarna de kleur en de laatste maat." Is het papier in gebruik in het open ontwerp, dan ook: "Dit papier is in gebruik in het huidige ontwerp." |
+| PB26 | Verwijderen gaat in de app naar de prullenbak van Windows (opdracht `naar_prullenbak`, ook voor de scans van de bibliotheek). |
+| PB27 | Test: `metBibliotheek` (naam, kleur, soort, eerste vel, aantal blijft, extra vel blijft, onbekende id, geen verschillen). UI: papier X 300 × 400 in ontwerp Y; in de bibliotheek 320 × 400; Y openen geeft de melding en rekent met 320; velden alleen te lezen; "Bewerken in bibliotheek" opent het formulier; Loskoppelen en Ctrl+Z; ✎ en 🗑 zichtbaar bij hover in kiesstand en ✎ voegt niets toe aan het palet. |

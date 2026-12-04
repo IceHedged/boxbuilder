@@ -14,6 +14,7 @@
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
+  import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
   let open = $state<string | null>(null);
@@ -99,6 +100,40 @@
     else delete v.looprichting;
   }
 
+  // --- papierbibliotheek (plan 0.8.3, B7) ---
+  /** PB25a: het papier staat in de bibliotheek: naam, kleur, soort en het eerste vel zijn alleen te lezen. */
+  const uitBibliotheek = (p: Papiersoort) => !!p.bibliotheek && bib.regels.some((r) => r.id === p.bibliotheek);
+
+  /** PB25a: "Bewerken in bibliotheek": de bibliotheek opent met het formulier van dit papier. */
+  function bewerkInBibliotheek(p: Papiersoort) {
+    bib.bewerkId = p.bibliotheek ?? null;
+    bib.venster = "beheer";
+  }
+
+  /** PB25b: loskoppelen; Ctrl+Z (App) koppelt weer. */
+  function loskoppelen(p: Papiersoort) {
+    if (!p.bibliotheek) return;
+    staat.losgekoppeld = { papier: p.id, bibliotheek: p.bibliotheek };
+    staat.ontwerp = koppelLos($state.snapshot(staat.ontwerp) as Ontwerp, p.id);
+  }
+
+  /** PB25: "<naam>: gewijzigd in de papierbibliotheek (maat 300 × 400 → 320 × 400)." Eén regel per papier. */
+  function veldWaarde(v: BibliotheekVerschil, w: string): string {
+    if (v.veld === "soort") return t(w === "linnen" ? "papier.soortLinnen" : "papier.soortPapier");
+    if (v.veld === "looprichting") return t(w === "breedte" ? "papier.lr.breedte" : w === "hoogte" ? "papier.lr.hoogte" : "papier.lr.geen");
+    if (v.veld === "maat") return w.split(" × ").map((x) => g(Number(x))).join(" × ");
+    return w;
+  }
+  const bibMeldingen = $derived.by(() => {
+    const per = new Map<string, string[]>();
+    for (const v of staat.bibVerschillen ?? []) {
+      const lijst = per.get(v.papier) ?? [];
+      lijst.push(`${t(`bib.veld.${v.veld}` as Sleutel)} ${veldWaarde(v, v.oud)} → ${veldWaarde(v, v.nieuw)}`);
+      per.set(v.papier, lijst);
+    }
+    return [...per].map(([naam, wat]) => vul(t("bib.gewijzigdInBibliotheek"), { naam, wat: wat.join("; ") }));
+  });
+
   // --- teksten ---
   function redenTekst(r: Reden): string {
     const w: Record<string, string> = {};
@@ -130,24 +165,42 @@
 <div class="papier">
   <section>
     <h2>{t("papier.soorten")}</h2>
+    {#if bibMeldingen.length}
+      <!-- PB25: verschillen met de bibliotheek bij het openen; sluiten met × -->
+      <div class="bibmelding" role="status" data-testid="bib-gewijzigd">
+        <div>{#each bibMeldingen as m (m)}<p>{m}</p>{/each}</div>
+        <button class="klein" aria-label={t("bib.sluiten")} title={t("bib.sluiten")} onclick={() => (staat.bibVerschillen = null)}>×</button>
+      </div>
+    {/if}
     <div class="soorten">
       {#each palet(o) as p (p.id)}
-        <div class="soort">
+        {@const vast = uitBibliotheek(p)}
+        <div class="soort" class:vast data-soort={p.id}>
           <div class="kop">
             {#if p.bibliotheek && bib.urls[p.bibliotheek]}
               <!-- PB16: miniatuur van de scan; de kleur blijft te wijzigen (voor de PDF, B5) -->
               <img class="mini" src={bib.urls[p.bibliotheek]} alt="" />
             {/if}
-            <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} />
-            <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} />
+            <!-- PB25a: bij een bibliotheekpapier alleen te lezen (grijs) -->
+            <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} disabled={vast} />
+            <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} readonly={vast} data-testid="soort-naam" />
             <!-- F3: linnen is een papiersoort -->
-            <select value={p.soort ?? "papier"} aria-label={t("papier.soortKeuze")} onchange={(e) => (p.soort = e.currentTarget.value as "papier" | "linnen")}>
+            <select value={p.soort ?? "papier"} aria-label={t("papier.soortKeuze")} disabled={vast} onchange={(e) => (p.soort = e.currentTarget.value as "papier" | "linnen")}>
               <option value="papier">{t("papier.soortPapier")}</option>
               <option value="linnen">{t("papier.soortLinnen")}</option>
             </select>
             <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
             {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
+          {#if p.bibliotheek}
+            <div class="rij bibrij">
+              {#if vast}
+                <span class="noot">{t("bib.uitBibliotheek")}</span>
+                <button class="klein" data-testid="bewerk-in-bib" onclick={() => bewerkInBibliotheek(p)}>{t("bib.bewerkInBibliotheek")}</button>
+              {/if}
+              <button class="klein" data-testid="loskoppelen" onclick={() => loskoppelen(p)}>{t("bib.loskoppelen")}</button>
+            </div>
+          {/if}
           {#if p.bibliotheek && bib.geladen && !bib.urls[p.bibliotheek]}
             <!-- PR7, B4: de scan ontbreekt (ander pc); 3D toont de kleur -->
             <p class="geen" data-testid="scan-weg">{t("bib.nietGevonden")}</p>
@@ -166,23 +219,24 @@
             <p class="geen">{t("papier.vel")}: {t("papier.geenMaat")}</p>
           {/if}
           {#each p.vellen as v, i (i)}
+            {@const velVast = vast && i === 0}
             <div class="vel">
               <span class="label">{t("papier.vel")}</span>
-              <Getalveld id={`${p.id}-v${i}-b`} label="" waarde={v.breedte} onwijzig={(w) => w !== undefined && (v.breedte = w)} />
+              <Getalveld id={`${p.id}-v${i}-b`} label="" waarde={v.breedte} uit={velVast} onwijzig={(w) => w !== undefined && (v.breedte = w)} />
               <span>×</span>
-              <Getalveld id={`${p.id}-v${i}-h`} label="" waarde={v.hoogte} onwijzig={(w) => w !== undefined && (v.hoogte = w)} />
+              <Getalveld id={`${p.id}-v${i}-h`} label="" waarde={v.hoogte} uit={velVast} onwijzig={(w) => w !== undefined && (v.hoogte = w)} />
               <label class="aantal">
                 <input type="number" min="1" step="1" value={v.aantal}
                   oninput={(e) => { const n = Math.floor(Number(e.currentTarget.value)); if (n >= 1) v.aantal = n; }} />
                 ×
               </label>
-              <select value={v.looprichting ?? ""} onchange={(e) => zetLooprichting(v, e.currentTarget.value)}
+              <select value={v.looprichting ?? ""} disabled={velVast} onchange={(e) => zetLooprichting(v, e.currentTarget.value)}
                 aria-label={t("papier.looprichting")} title={t("papier.looprichting")}>
                 <option value="">{t("papier.lr.geen")}</option>
                 <option value="breedte">{t("papier.lr.breedte")}</option>
                 <option value="hoogte">{t("papier.lr.hoogte")}</option>
               </select>
-              <button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>
+              {#if !velVast}<button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>{/if}
             </div>
           {/each}
           {#if p.rol === undefined}
@@ -335,6 +389,31 @@
   .rij {
     display: flex;
     gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .bibmelding {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.5rem;
+    background: #fff6e0;
+    border: 1px solid #e3cf9a;
+    font-size: 0.8rem;
+  }
+  .bibmelding p {
+    margin: 0;
+  }
+  .soort.vast .naam,
+  .soort.vast select:disabled,
+  .soort.vast .kleur:disabled {
+    color: #8a8170;
+    background: #eeeae2;
+  }
+  .bibrij {
+    gap: 0.4rem;
+    align-items: center;
     flex-wrap: wrap;
   }
   .mini {

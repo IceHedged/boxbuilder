@@ -2,9 +2,12 @@
   // H26 (plan 0.8.2, E1, E2): het venster "Papierbibliotheek": een raster van kaarten (miniatuur, naam, maat in mm).
   // Beheer (PB6–PB11): scans toevoegen, bewerken (dubbelklik of contextmenu), verwijderen (knop of Del, met bevestiging).
   // Kiezen (PB14): een klik of dubbelklik kiest een papier; Ctrl-klik kiest er meer, dan de knop "Toevoegen".
+  // Plan 0.8.3 (PB19–PB22): ✎ en 🗑 op elke kaart (hover, focus), E en Del op een kaart, een contextmenu bij de muis.
   import { getal, vul } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import { hoogteUitScan, verhoudingWijktAf, vrijeNaam, type PapierRegel } from "../kern/papierbibliotheek";
+  import { plaats } from "../../gedeeld/ui/plaats";
+  import { staat } from "./staat.svelte";
   import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   let { stand, onkies, onsluit }: { stand: "beheer" | "kies"; onkies?: (regels: PapierRegel[]) => void; onsluit: () => void } = $props();
@@ -23,6 +26,11 @@
   /** PB10: bevestigen. */
   let weg = $state<PapierRegel | null>(null);
   let invoer: HTMLInputElement;
+  /** PB21: het contextmenu van een kaart, bij de muis. */
+  let menu = $state<{ regel: PapierRegel; x: number; y: number } | null>(null);
+  let menuEl = $state<HTMLElement | null>(null);
+  /** PB25c: is dit papier in gebruik in het open ontwerp? */
+  const inGebruik = (id: string) => !!staat.ontwerp.papiersoorten?.some((p) => p.bibliotheek === id);
 
   const scan = $derived(rij[0] ?? null);
   const px = $derived(scan?.px ?? null);
@@ -34,6 +42,24 @@
 
   $effect(() => {
     if (!bib.geladen) void laadBibliotheek();
+  });
+  // de toetsen (Esc, Del, E) werken direct: de focus gaat bij het openen naar het venster
+  function focusBijOpenen(el: HTMLElement) {
+    requestAnimationFrame(() => {
+      if (!el.contains(document.activeElement)) el.focus();
+    });
+  }
+
+  // PB25a: "Bewerken in bibliotheek" opent het venster met het formulier van dit papier
+  $effect(() => {
+    const id = bib.bewerkId;
+    if (!id || !bib.geladen) return;
+    const r = bib.regels.find((x) => x.id === id);
+    bib.bewerkId = null;
+    if (r) {
+      gekozen = [r.id];
+      beginBewerken(r);
+    }
   });
 
   function vulVoor(s: NieuweScan) {
@@ -147,7 +173,8 @@
     const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT");
     if (e.key === "Escape") {
       e.stopPropagation();
-      if (weg) weg = null;
+      if (menu) menu = null;
+      else if (weg) weg = null;
       else if (dubbel) dubbel = null;
       else if (formulier) annuleren();
       else onsluit();
@@ -157,6 +184,29 @@
     if (!typen && e.key === "Delete" && stand === "beheer" && gekozen.length === 1) {
       weg = bib.regels.find((r) => r.id === gekozen[0]) ?? null;
     }
+  }
+
+  /** PB20: E = bewerken, Del = verwijderen op de kaart met focus; Enter en spatie = klikken. */
+  function kaartToets(r: PapierRegel, e: KeyboardEvent) {
+    if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "e" || e.key === "E") {
+      e.preventDefault();
+      beginBewerken(r);
+    } else if (e.key === "Delete") {
+      e.preventDefault();
+      e.stopPropagation();
+      weg = r;
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (stand === "kies") onkies?.([r]);
+      else gekozen = [r.id];
+    }
+  }
+
+  /** PB22: ✎ en 🗑 kiezen niet (de klik gaat niet naar de kaart). */
+  function knop(e: MouseEvent, doe: () => void) {
+    e.stopPropagation();
+    doe();
   }
 
   async function verwijderNu() {
@@ -172,8 +222,12 @@
   const maat = (r: { breedte: number; hoogte: number }) => `${g(r.breedte)} × ${g(r.hoogte)} mm`;
 </script>
 
+<!-- PB21: Esc of een klik buiten sluit het contextmenu -->
+<svelte:window onpointerdowncapture={(e) => { if (menu && menuEl && !menuEl.contains(e.target as Node)) menu = null; }}
+  onkeydowncapture={(e) => { if (e.key === "Escape" && menu) { e.stopImmediatePropagation(); e.preventDefault(); menu = null; } }} />
+
 <div class="achtergrond" role="presentation" onclick={onsluit}>
-  <div class="venster" role="dialog" aria-modal="true" aria-labelledby="bib-titel" tabindex="-1" data-testid="papierbibliotheek" data-stand={stand}
+  <div class="venster" role="dialog" aria-modal="true" aria-labelledby="bib-titel" tabindex="-1" data-testid="papierbibliotheek" data-stand={stand} use:focusBijOpenen
     onclick={(e) => e.stopPropagation()} onkeydown={toets}>
     <div class="kop">
       <h2 id="bib-titel">{t("bib.titel")}</h2>
@@ -200,6 +254,9 @@
     {#if weg}
       <div class="vraag" role="alertdialog" data-testid="bib-bevestig">
         <span>{vul(t("bib.verwijderVraag"), { naam: weg.naam })}</span>
+        <!-- PB25c -->
+        <span class="gevolg">{t("bib.verwijderGevolg")}</span>
+        {#if inGebruik(weg.id)}<span class="gevolg" data-testid="bib-in-gebruik">{t("bib.inGebruik")}</span>{/if}
         <button class="hoofd" onclick={verwijderNu}>{t("bib.ja")}</button>
         <button onclick={() => (weg = null)}>{t("bib.annuleren")}</button>
       </div>
@@ -259,12 +316,13 @@
     {:else}
       <div class="kaarten" role="listbox" aria-multiselectable={stand === "kies"} aria-label={t("bib.titel")}>
         {#each bib.regels as r (r.id)}
-          <button class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" aria-selected={gekozen.includes(r.id)} data-papier={r.id}
-            onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)}
+          <!-- PB19: een kaart is geen knop (er staan knoppen in); focus met Tab, kiezen met klik, Enter of spatie -->
+          <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} data-papier={r.id}
+            onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)} onkeydown={(e) => kaartToets(r, e)}
             oncontextmenu={(e) => {
-              if (stand !== "beheer") return;
+              // PB21: het contextmenu bij de muis (in beide standen)
               e.preventDefault();
-              beginBewerken(r);
+              menu = { regel: r, x: e.clientX, y: e.clientY };
             }}>
             {#if bib.urls[r.id]}
               <img src={bib.urls[r.id]} alt="" />
@@ -273,12 +331,27 @@
             {/if}
             <strong>{r.naam}</strong>
             <span class="maat">{maat(r)}</span>
-          </button>
+            <span class="acties">
+              <button type="button" title={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
+                onclick={(e) => knop(e, () => beginBewerken(r))} ondblclick={(e) => e.stopPropagation()}>✎</button>
+              <button type="button" title={t("bib.verwijderen")} aria-label={t("bib.verwijderen")} data-testid="kaart-verwijderen"
+                onclick={(e) => knop(e, () => (weg = r))} ondblclick={(e) => e.stopPropagation()}>🗑</button>
+            </span>
+          </div>
         {/each}
       </div>
     {/if}
   </div>
 </div>
+
+{#if menu}
+  <!-- PB21: contextmenu; Esc (zie toets) of een klik buiten sluit het -->
+  {@const m = menu}
+  <span class="kaartmenu" role="menu" data-testid="kaart-menu" bind:this={menuEl} use:plaats={{ punt: { x: m.x, y: m.y } }}>
+    <button type="button" role="menuitem" onclick={() => { menu = null; beginBewerken(m.regel); }}>{t("bib.bewerken")}</button>
+    <button type="button" role="menuitem" onclick={() => { menu = null; weg = m.regel; }}>{t("bib.verwijderen")}</button>
+  </span>
+{/if}
 
 <style>
   .achtergrond {
@@ -372,6 +445,70 @@
     padding: 0.5rem;
     background: white;
     font-size: 0.8rem;
+  }
+  .kaart {
+    position: relative;
+    cursor: pointer;
+    border: 1px solid var(--rand, #ddd5c6);
+    border-radius: 4px;
+  }
+  .kaart:focus-visible {
+    outline: 2px solid var(--inkt, #2a2620);
+    outline-offset: 1px;
+  }
+  /* PB19: ✎ en 🗑 rechtsboven, zichtbaar bij hover en focus */
+  .acties {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    display: flex;
+    gap: 0.2rem;
+    visibility: hidden;
+  }
+  .kaart:hover .acties,
+  .kaart:focus-within .acties {
+    visibility: visible;
+  }
+  .acties button {
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--rand, #ddd5c6);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .gevolg {
+    flex-basis: 100%;
+    color: #6b6358;
+  }
+  .kaartmenu {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    min-width: 12rem;
+    padding: 4px 0;
+    background: var(--papier);
+    color: var(--inkt);
+    border: 1px solid var(--rand);
+    box-shadow: 0 6px 18px var(--schaduw);
+    font-size: 13px;
+  }
+  .kaartmenu button {
+    text-align: left;
+    border: none;
+    background: none;
+    padding: 6px 12px;
+    font: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+  .kaartmenu button:hover,
+  .kaartmenu button:focus-visible {
+    background: var(--hover);
   }
   .kaart.gekozen {
     outline: 2px solid var(--inkt, #2a2620);
