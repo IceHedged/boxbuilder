@@ -1070,6 +1070,8 @@
   "grijsbord.formaatStandaard": "A5 (A4 if needed)",
   "grijsbord.formaatA4": "A4",
   "grijsbord.velrand": "Trim sheet edge",
+  "indeling.samenPlaatsen": "Place diagonal parts together",
+  "indeling.samenPlaatsenUitleg": "Two parts that together form a rectangle share one cut.",
   "export.vrijTitel": "Changes from free modelling",
   "export.vrijUitleg": "There are changes from free modelling that have not been applied yet.",
   "export.vrijDoorvoeren": "Apply and export",

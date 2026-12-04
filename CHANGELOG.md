@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.8.3 – plan 0.8.3 (in aanbouw)
+
+- **E, samen plaatsen van schuine delen (SM1–SM27, H5.1):** nieuw in het bestand: **`grijsbord.samenPlaatsen`** en **`Papiersoort.samenPlaatsen`** (ontbreekt = aan; `false` = de indeling van 0.8.2). SM22: een ontwerp van 0.8.2 opent met de schakelaar aan. De maten van de delen veranderen niet; alleen de plaats op het vel kan veranderen (en het aantal vellen kan kleiner worden: bakkentoren 13 → 11, D2 18 → 15, D3 6 → 5 vellen grijsbord bij standaardmaten).
+
 ## 0.8.2 – 4 december 2026 – plan 0.8.2
 
 Volgens [het plan](docs/Bound%20–%20plan%200.8.2%20bakafstand,%20kabinet%20zonder%20sluitpennen,%20papierbibliotheek,%20exportmelding%20en%20templatekaarten.md). Geen nieuwe bibliotheken (W7): three, zod, @tauri-apps/plugin-fs en plugin-dialog waren er al. Geen nieuwe `SCHEMAVERSIE`: alle nieuwe velden zijn optioneel; bestanden van 0.8.1 en ouder openen zonder melding met dezelfde maten.

@@ -1070,6 +1070,8 @@
   "grijsbord.formaatStandaard": "A5 (A4 als nodig)",
   "grijsbord.formaatA4": "A4",
   "grijsbord.velrand": "Velrand bijsnijden",
+  "indeling.samenPlaatsen": "Schuine delen samen plaatsen",
+  "indeling.samenPlaatsenUitleg": "Twee delen die samen een rechthoek vormen, delen één snee.",
   "export.vrijTitel": "Wijzigingen uit vrij boetseren",
   "export.vrijUitleg": "Er zijn wijzigingen uit vrij boetseren die nog niet zijn doorgevoerd.",
   "export.vrijDoorvoeren": "Doorvoeren en exporteren",

@@ -233,6 +233,8 @@ export interface Ontwerp {
     formaat?: string;
     /** GB8 (plan 0.6.1): velrand die eerst recht gesneden wordt (0, 2 of 5). */
     velrand?: number;
+    /** SM21 (H5.1, vanaf 0.8.3): schuine delen samen plaatsen; ontbreekt = aan, false = de indeling van 0.8.2. */
+    samenPlaatsen?: boolean;
   };
 }
 

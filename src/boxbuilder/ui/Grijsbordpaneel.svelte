@@ -25,6 +25,10 @@
   // GB8, GB13 (plan 0.6.1): formaat (A5 met A4 als nodig, A4 of een eigen formaat) en velrand
   const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord));
   const indeling = $derived(grijsbordPerDikte(stuklijst, keuze.formaten, keuze.instelling));
+  function zetSamen(aan: boolean): void {
+    const { samenPlaatsen: _oud, ...rest } = staat.ontwerp.grijsbord ?? {};
+    staat.ontwerp = { ...staat.ontwerp, grijsbord: aan ? rest : { ...rest, samenPlaatsen: false } };
+  }
   function zetKeuze(veld: "formaat" | "velrand", waarde: string | number): void {
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), [veld]: waarde } };
   }
@@ -74,6 +78,11 @@
     <select data-testid="grijsbord-velrand" value={String(staat.ontwerp.grijsbord?.velrand ?? 0)} onchange={(e) => zetKeuze("velrand", Number(e.currentTarget.value))}>
       {#each [0, 2, 5] as r (r)}<option value={String(r)}>{r} mm</option>{/each}
     </select>
+  </label>
+  <!-- SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan, uit = de indeling van 0.8.2 -->
+  <label title={t("indeling.samenPlaatsenUitleg")}>
+    <input type="checkbox" data-testid="grijsbord-samen" checked={staat.ontwerp.grijsbord?.samenPlaatsen !== false} onchange={(e) => zetSamen(e.currentTarget.checked)} />
+    {t("indeling.samenPlaatsen")}
   </label>
   <ul>
     {#each formaten as f, i (i)}

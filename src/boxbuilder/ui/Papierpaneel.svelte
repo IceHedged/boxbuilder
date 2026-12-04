@@ -245,6 +245,12 @@
           {#if p.rol === undefined}
             <button class="klein" onclick={() => velToevoegen(p)}>{t("papier.velToevoegen")}</button>
           {/if}
+          <!-- SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan -->
+          <label class="samen" title={t("indeling.samenPlaatsenUitleg")}>
+            <input type="checkbox" data-testid={`samen-${p.id}`} checked={p.samenPlaatsen !== false}
+              onchange={(e) => { if (e.currentTarget.checked) delete p.samenPlaatsen; else p.samenPlaatsen = false; }} />
+            {t("indeling.samenPlaatsen")}
+          </label>
         </div>
       {/each}
     </div>
@@ -440,6 +446,13 @@
     padding: 0.2rem 0.35rem;
     border: 1px solid #cfc8ba;
     border-radius: 3px;
+  }
+  .samen {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    font-size: 0.85em;
   }
   .vel {
     display: flex;
