@@ -33,10 +33,12 @@ function heelUit(l: Ladebeweging): boolean {
 /**
  * TK2, AZ4: de stand bij één schuif t (0 = dicht, 1 = open). D7: eerst de kappen uit, dan de klep open. Lades
  * 60 % uit, het losse deksel naast de bak.
+ * TK12 (bouwplan 0.8.4): ook een lade `deksel` met scharnieren (bakkentoren D5) gaat eerst helemaal af (t 0–0,5),
+ * dan gaat de toren open (t 0,5–1). De eindstand (t = 1) is gelijk aan vroeger.
  */
 export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number): Stand {
   const lades = r.lades ?? [];
-  const eerstSchuiven = lades.some((l) => l.botsing) && (r.scharnieren?.length ?? 0) > 0;
+  const eerstSchuiven = lades.some((l) => l.botsing || l.id === "deksel") && (r.scharnieren?.length ?? 0) > 0;
   const schuif = eerstSchuiven ? Math.min(1, 2 * t) : t;
   const open = eerstSchuiven ? Math.max(0, 2 * t - 1) : t;
   return {
@@ -62,24 +64,45 @@ export function losDeksel(r: Beweging): string[] {
  * Het losse deksel in de 3D-weergave: het draaipunt (midden van het deksel op x = z = 0), de afstand opzij en de
  * hoogte. Gedeeld door de weergave en standVan.
  */
-export function dekselMaten(r: Beweging): { midden: Vec3; opzij: number; hoogte: number } | null {
+export interface DekselMaten {
+  midden: Vec3;
+  opzij: number;
+  hoogte: number;
+  /** TK9: zo ver gaat het deksel eerst recht omhoog: vrij van bak en kraag, en hoog genoeg voor de halve slag. */
+  optil: number;
+}
+
+export function dekselMaten(r: Beweging): DekselMaten | null {
   const ids = new Set(losDeksel(r));
   if (ids.size === 0) return null;
   const deksel = omhulling(r.blokken.filter((b) => ids.has(b.id)));
   const bak = omhulling(r.blokken.filter((b) => b.groep !== "deksel"));
-  return {
-    midden: [0, (deksel.min[1] + deksel.max[1]) / 2, 0],
-    opzij: bak.max[0] - bak.min[0] + 30,
-    hoogte: deksel.max[1] - deksel.min[1],
-  };
+  const midden: Vec3 = [0, (deksel.min[1] + deksel.max[1]) / 2, 0];
+  // TK9: de onderkant 5 mm boven bak en kraag, en het midden zo hoog dat de halve slag (straal = de halve grootste
+  // maat in het xy-vlak) 5 mm boven bak en kraag blijft
+  const half = Math.max(deksel.max[0] - deksel.min[0], deksel.max[1] - deksel.min[1]) / 2;
+  const optil = Math.max(0, bak.max[1] - deksel.min[1] + 5, bak.max[1] + half + 5 - midden[1]);
+  return { midden, opzij: bak.max[0] - bak.min[0] + 30, hoogte: deksel.max[1] - deksel.min[1], optil };
 }
 
-/** De matrix van het losse deksel bij stand f (0 … 1): naar opzij, omhoog en een halve slag om z. */
-export function dekselMatrix(m: { midden: Vec3; opzij: number; hoogte: number }, f: number): Mat {
-  const z = zacht(f);
-  const plaats: Vec3 = [z * m.opzij, m.midden[1] + (m.hoogte / 2 - m.midden[1]) * z + Math.sin(Math.PI * z) * m.hoogte * 2, 0];
-  // wereld = plaats + Rz(−π z) · (p − midden)
-  return matMaal(schuifMat(plaats), matMaal(draaiMat([0, 0, 0], [0, 0, 1], -Math.PI * z), schuifMat([-m.midden[0], -m.midden[1], -m.midden[2]])));
+/**
+ * TK9 (bouwplan 0.8.4): plaats van het draaipunt en draaihoek om z van het losse deksel bij stand f (0 … 1), in drie
+ * fasen: (1) f 0–0,3 recht omhoog (`optil`); (2) f 0,3–0,75 opzij met een halve slag om z; (3) f 0,75–1 omlaag
+ * naast de bak, op de tafel. De eindstand is gelijk aan vroeger. Gedeeld door de kern en de 3D-weergave (DW4).
+ */
+export function dekselPlaats(m: DekselMaten, f: number): { plaats: Vec3; hoek: number } {
+  const fase = (a: number, b: number) => zacht(Math.min(1, Math.max(0, (f - a) / (b - a))));
+  const op = fase(0, 0.3);
+  const zij = fase(0.3, 0.75);
+  const neer = fase(0.75, 1);
+  const y = m.midden[1] + m.optil * op + (m.hoogte / 2 - m.midden[1] - m.optil) * neer;
+  return { plaats: [m.midden[0] + (m.opzij - m.midden[0]) * zij, y, m.midden[2] * (1 - zij)], hoek: -Math.PI * zij };
+}
+
+/** De matrix van het losse deksel bij stand f (0 … 1): wereld = plaats + Rz(hoek) · (p − midden) (TK9). */
+export function dekselMatrix(m: DekselMaten, f: number): Mat {
+  const { plaats, hoek } = dekselPlaats(m, f);
+  return matMaal(schuifMat(plaats), matMaal(draaiMat([0, 0, 0], [0, 0, 1], hoek), schuifMat([-m.midden[0], -m.midden[1], -m.midden[2]])));
 }
 
 /** AZ4: de matrix van elk blok in een stand (ontbreekt een blok, dan staat het stil). */
@@ -156,4 +179,20 @@ export function openOpTafel(r: Beweging, id: string, blokken: Blok3D[] = r.blokk
 /** N57: per scharnier hoe ver het open kan boven de tafel (voor `Stand.scharnieren`). */
 export function tafelHoeken(r: Beweging, blokken: Blok3D[] = r.blokken): Record<string, number> {
   return Object.fromEntries((r.scharnieren ?? []).map((s) => [s.id, openOpTafel(r, s.id, blokken)]));
+}
+
+/**
+ * TK8, TK11 (bouwplan 0.8.4): de stand van de templatekaart bij t (0 = dicht, 1 = open). Elk scharnier gaat zo ver
+ * open als de tafel toelaat (`tafelHoeken`, N57), in de volgorde van de kern: per scharnier
+ * `scharnierHoeken(…, open)[id] / hoek × tafelHoeken[id]`, niet `t × tafelHoeken[id]`. Lades en deksel als `standBij`.
+ */
+export function kaartStand(r: Beweging, t: number, tafel: Record<string, number> = tafelHoeken(r)): Stand {
+  const s = standBij(r, t);
+  const scharnieren = r.scharnieren ?? [];
+  if (scharnieren.length === 0) return s;
+  const hoeken = scharnierHoeken(scharnieren, s.open);
+  return {
+    ...s,
+    scharnieren: Object.fromEntries(scharnieren.map((x) => [x.id, x.hoek === 0 ? 0 : ((hoeken[x.id] ?? 0) / x.hoek) * (tafel[x.id] ?? 1) + 0])),
+  };
 }

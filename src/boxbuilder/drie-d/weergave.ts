@@ -59,7 +59,7 @@ export class Weergave {
   private readonly waarneming: ResizeObserver;
   private dekselOpen = 0; // 0 = dicht, 1 = open
   private dekselDoel = 0;
-  private dekselBoom: Boom["deksel"] = { groep: this.deksel, midden: new THREE.Vector3(), opzij: 0, hoogte: 0, ids: new Set() };
+  private dekselBoom: Boom["deksel"] = { groep: this.deksel, midden: new THREE.Vector3(), opzij: 0, hoogte: 0, optil: 0, ids: new Set() };
   private readonly kader = { midden: new THREE.Vector3(), straal: 0 };
   /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
   private zelfBewogen = false;
