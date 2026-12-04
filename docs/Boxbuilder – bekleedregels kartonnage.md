@@ -2466,3 +2466,20 @@ Besluit B3 (plan 0.8.3): ordenen op kleur gebruikt de nieuwe `hoofdkleur`; `kleu
 | PK7 | Elke kaart toont links van de naam een stip van 8 px in de hoofdkleur. |
 | PK8 | De hoofdkleur verandert niets aan een ontwerp (B3). |
 | PK9 | Test: 70 % rood en 30 % wit = rood; grijs met 2 % blauw = grijs; de grenzen van `kleurgroep`; de volgorde van `groepeer` op kleur; UI: een bibliotheek zonder hoofdkleur krijgt hem bij het laden. |
+
+### 26.8 Ware grootte (PW, vanaf 0.8.3)
+
+Besluit B4 (plan 0.8.3): "Ware grootte" toont het origineel met 1 pixel van de scan = 1 pixel van het scherm; geen schaal in mm.
+
+| # | Regel |
+| --- | --- |
+| PW1 | Op elke kaart rechtsonder in de miniatuur een knop ⤢ (20 × 20 px, half doorzichtig wit) "Ware grootte"; ook in het contextmenu (PB21). Ontbreken werkbeeld én origineel, dan geen knop. |
+| PW2 | De knop opent een venster over het hele scherm, boven de bibliotheek, achtergrond zwart (90 %). Toetsen en klikken in dit venster gaan niet naar de bibliotheek. |
+| PW3 | Het origineel wordt gelezen als bestand (`origineel(id)`: binair lezen, een Blob met het type uit de extensie, een object-URL). Tijdens het laden: het werkbeeld, vergroot, met "Laden…". |
+| PW4 | Ontbreekt het origineel: het werkbeeld met de melding "Origineel niet gevonden. Dit is het werkbeeld." |
+| PW5 | Zoom: de start is Passend (het hele beeld zichtbaar). Toets 1 = 100 % (1 scanpixel = 1 schermpixel, met `devicePixelRatio`), toets 0 = Passend. Het muiswiel zoomt naar de muis, van Passend tot 400 %. |
+| PW6 | Een klik wisselt Passend en 100 %, met het punt onder de muis vast. Slepen schuift het beeld. De zoom is een CSS-transform op het beeld; boven 100 % `image-rendering: pixelated`, anders `auto`. |
+| PW7 | Onderbalk: naam, maat in mm, pixels, dpi (uit pixels en maat), zoom en "Sluiten (Esc)". |
+| PW8 | Esc (window, in de capture-fase, gaat niet verder) sluit het venster. Terug in de bibliotheek blijven keuze, ordening, filter en scrollstand; de kaart krijgt de focus. Een klik buiten het beeld sluit niet. |
+| PW9 | Bij het sluiten wordt de object-URL vrijgegeven. |
+| PW10 | Test: ⤢ op een kaart opent het venster met het origineel (pixels en dpi in de onderbalk); 1 = 100 %, 0 = Passend; Esc sluit en de kaart heeft de focus; de keuze blijft; zonder origineel: de melding. |

@@ -54,6 +54,8 @@ export const bib = $state({
   venster: null as null | "beheer" | "kies",
   /** Teller: verandert bij elke wijziging (3D laadt dan opnieuw). */
   versie: 0,
+  /** PW1: staat het origineel op schijf? (per id) */
+  origineel: {} as Record<string, boolean>,
   /** PB25a: "Bewerken in bibliotheek": het venster opent met het formulier van dit papier. */
   bewerkId: null as string | null,
 });
@@ -155,6 +157,24 @@ async function vulHoofdkleur(regels: PapierRegel[]): Promise<PapierRegel[]> {
   return uit.map((r) => (geenWerkbeeld.has(r.id) ? { ...r, hoofdkleur: r.kleur } : r));
 }
 
+/** PW3: het type van de scan uit de extensie. */
+const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+
+/** PW3, PW4: het origineel als object-URL (de aanroeper geeft hem vrij, PW9); null als het ontbreekt. */
+export async function origineel(id: string): Promise<string | null> {
+  const regel = bib.regels.find((r) => r.id === id);
+  if (!regel) return null;
+  const { fs, map } = await opslagVan();
+  const pad = `${map}/${regel.origineel}`;
+  try {
+    if (!(await fs.bestaat(pad))) return null;
+    const ext = regel.origineel.split(".").pop()?.toLowerCase() ?? "";
+    return URL.createObjectURL(new Blob([(await fs.leesBinair(pad)) as BlobPart], { type: MIME[ext] ?? "application/octet-stream" }));
+  } catch {
+    return null;
+  }
+}
+
 /** PB2: de bibliotheek lezen (bij de start en na elke wijziging) en de miniaturen klaarzetten. */
 export async function laadBibliotheek(): Promise<void> {
   const regels = await vulHoofdkleur(await leesJson());
@@ -166,6 +186,11 @@ export async function laadBibliotheek(): Promise<void> {
     if (blob) urls[r.id] = URL.createObjectURL(blob);
   }
   bib.urls = urls;
+  // PW1: is het origineel er (anders geen knop ⤢ als ook het werkbeeld ontbreekt)
+  const { fs, map } = await opslagVan();
+  const orig: Record<string, boolean> = {};
+  for (const r of regels) orig[r.id] = await fs.bestaat(`${map}/${r.origineel}`).catch(() => false);
+  bib.origineel = orig;
   bib.geladen = true;
   bib.versie += 1;
 }

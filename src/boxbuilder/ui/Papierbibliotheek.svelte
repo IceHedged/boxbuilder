@@ -8,6 +8,8 @@
   import { categorieen, groepeer, hoogteUitScan, verhoudingWijktAf, vrijeNaam, type CategorieFilter, type Orden, type PapierRegel } from "../kern/papierbibliotheek";
   import { plaats } from "../../gedeeld/ui/plaats";
   import { staat } from "./staat.svelte";
+  import { tick } from "svelte";
+  import WareGrootte from "./WareGrootte.svelte";
   import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   let { stand, onkies, onsluit }: { stand: "beheer" | "kies"; onkies?: (regels: PapierRegel[]) => void; onsluit: () => void } = $props();
@@ -77,6 +79,17 @@
     bezig = true;
     await zetCategorie(ids, waarde);
     bezig = false;
+  }
+
+  /** PW1, PW2: "Ware grootte" van dit papier. */
+  let ware = $state<PapierRegel | null>(null);
+  const heeftBeeld = (r: PapierRegel) => !!bib.urls[r.id] || !!bib.origineel[r.id];
+  /** PW8: terug in de bibliotheek; de kaart krijgt de focus (keuze, ordening, filter en scroll blijven). */
+  async function sluitWare() {
+    const id = ware?.id;
+    ware = null;
+    await tick();
+    if (id) (document.querySelector(`.kaart[data-papier="${id}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   /** PB25c: is dit papier in gebruik in het open ontwerp? */
@@ -434,11 +447,18 @@
               e.preventDefault();
               menu = { regel: r, x: e.clientX, y: e.clientY };
             }}>
-            {#if bib.urls[r.id]}
-              <img src={bib.urls[r.id]} alt="" />
-            {:else}
-              <span class="geen-beeld" style:background={r.kleur} title={t("bib.nietGevonden")}></span>
-            {/if}
+            <span class="beeld">
+              {#if bib.urls[r.id]}
+                <img src={bib.urls[r.id]} alt="" />
+              {:else}
+                <span class="geen-beeld" style:background={r.kleur} title={t("bib.nietGevonden")}></span>
+              {/if}
+              {#if heeftBeeld(r)}
+                <!-- PW1: ⤢ rechtsonder in de miniatuur -->
+                <button type="button" class="ware-knop" title={t("bib.wareGrootte")} aria-label={t("bib.wareGrootte")} data-testid="kaart-ware"
+                  onclick={(e) => knop(e, () => (ware = r))} ondblclick={(e) => e.stopPropagation()}>⤢</button>
+              {/if}
+            </span>
             <!-- PK7: een stip in de hoofdkleur links van de naam -->
             <strong><span class="hoofdkleur" style:background={r.hoofdkleur ?? r.kleur} data-hoofdkleur={r.hoofdkleur ?? r.kleur}></span>{r.naam}</strong>
             <span class="maat">{maat(r)}</span>
@@ -458,12 +478,19 @@
   </div>
 </div>
 
+{#if ware}
+  <WareGrootte regel={ware} onsluit={sluitWare} />
+{/if}
+
 {#if menu}
   <!-- PB21: contextmenu; Esc (zie toets) of een klik buiten sluit het -->
   {@const m = menu}
   <span class="kaartmenu" role="menu" data-testid="kaart-menu" bind:this={menuEl} use:plaats={{ punt: { x: m.x, y: m.y } }}>
     <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; beginBewerken(r); }}>{t("bib.bewerken")}</button>
     <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; categorieWijzigen(r); }}>{t("bib.categorieWijzigen")}</button>
+    {#if heeftBeeld(m.regel)}
+      <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; ware = r; }}>{t("bib.wareGrootte")}</button>
+    {/if}
     <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; weg = r; }}>{t("bib.verwijderen")}</button>
   </span>
 {/if}
@@ -626,6 +653,25 @@
     border: 1px solid var(--rand, #ddd5c6);
     border-radius: 3px;
     cursor: pointer;
+  }
+  .beeld {
+    position: relative;
+    display: block;
+  }
+  /* PW1: 20 × 20, half doorzichtig wit */
+  .ware-knop {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 3px;
+    cursor: zoom-in;
   }
   .gevolg {
     flex-basis: 100%;

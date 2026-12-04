@@ -412,3 +412,49 @@ test("PK9 (plan 0.8.3): hoofdkleur bij een scan; een bibliotheek zonder hoofdkle
   await expect(stip).toHaveAttribute("data-hoofdkleur", hoofd!);
   expect((await json()).papieren[0]!.hoofdkleur).toBe(hoofd);
 });
+
+test("PW10 (plan 0.8.3): ware grootte: origineel, 1 = 100 %, 0 = Passend, Esc terug met focus en keuze; zonder origineel de melding", async ({ page }) => {
+  await metEenPapier(page);
+  await openBeheer(page);
+  const bib = page.getByTestId("papierbibliotheek");
+  const kaart = bib.locator(".kaart").first();
+  await kaart.click();
+  await expect(kaart).toHaveAttribute("aria-selected", "true");
+  await kaart.hover();
+  await kaart.getByTestId("kaart-ware").click();
+  const ware = page.getByTestId("ware-grootte");
+  await expect(ware).toBeVisible();
+  await expect(ware.getByTestId("ware-beeld")).toHaveAttribute("data-bron", "origineel");
+  await expect(ware.getByTestId("ware-px")).toHaveText("Scan 300 × 150 px");
+  await expect(ware.getByTestId("ware-dpi")).toHaveText("300 dpi");
+  await expect(ware).toHaveAttribute("data-passend", "true");
+  const passend = await ware.getByTestId("ware-zoom").textContent();
+  await page.keyboard.press("1");
+  await expect(ware.getByTestId("ware-zoom")).toHaveText("100 %");
+  await expect(ware).toHaveAttribute("data-passend", "false");
+  await page.keyboard.press("0");
+  await expect(ware.getByTestId("ware-zoom")).toHaveText(passend!);
+  // een klik wisselt naar 100 % (geen sluiten)
+  await ware.locator(".vak").click({ position: { x: 50, y: 50 } });
+  await expect(ware.getByTestId("ware-zoom")).toHaveText("100 %");
+  // PW8: Esc sluit (niet de bibliotheek); de kaart heeft de focus en blijft gekozen
+  await page.keyboard.press("Escape");
+  await expect(ware).toHaveCount(0);
+  await expect(bib).toBeVisible();
+  await expect(kaart).toBeFocused();
+  await expect(kaart).toHaveAttribute("aria-selected", "true");
+  // PW4: zonder origineel: het werkbeeld met de melding
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("bound.boxbuilder.papierbibliotheek")!) as { b: [string][] };
+    d.b = d.b.filter(([k]) => !k.includes(".origineel."));
+    localStorage.setItem("bound.boxbuilder.papierbibliotheek", JSON.stringify(d));
+  });
+  await page.reload();
+  await openBeheer(page);
+  await kaart.hover();
+  await kaart.getByTestId("kaart-ware").click();
+  await expect(ware.getByTestId("ware-weg")).toHaveText("Origineel niet gevonden. Dit is het werkbeeld.");
+  await expect(ware.getByTestId("ware-beeld")).toHaveAttribute("data-bron", "werkbeeld");
+  await ware.getByRole("button", { name: "Sluiten (Esc)" }).click();
+  await expect(ware).toHaveCount(0);
+});
