@@ -4,7 +4,8 @@
   import { staat } from "./staat.svelte";
   import { getal } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
-  import type { TemplateResultaat } from "../kern/templates";
+  import { templateInfo, type TemplateResultaat } from "../kern/templates";
+  import { PEN } from "../kern/bouwstenen/sluiting";
 
   let { resultaat, symmetrie = $bindable(true) }: { resultaat: TemplateResultaat; symmetrie?: boolean } = $props();
 
@@ -12,6 +13,19 @@
   const g = (w: number) => getal(taal.huidig, Math.round(w * 10) / 10);
   const s = $derived(resultaat.sluiting);
   const lades = $derived((resultaat.lades ?? []).filter((l) => l.id !== "deksel"));
+
+  // SP3, SP4 (plan 0.8.2, C): keuze "Pen en lus" / "Geen sluitpennen" als de template dat aangeeft (O4)
+  const keuze = $derived(!!templateInfo(o.template).sluitingKeuze);
+  const geen = $derived(o.sluiting?.aantal === 0);
+  function zetGeen(aan: boolean) {
+    if (aan) {
+      // SP4: aantal 0, geen versleepte plaatsen
+      o.sluiting = { ...(o.sluiting ?? { penLengte: PEN.lengte }), aantal: 0 };
+      delete o.sluiting.posities;
+    } else {
+      o.sluiting = { ...(o.sluiting ?? { penLengte: PEN.lengte }), aantal: "auto" };
+    }
+  }
 
   function automatisch() {
     if (o.sluiting) delete o.sluiting.posities;
@@ -23,9 +37,15 @@
   }
 </script>
 
-{#if s || Object.keys(o.lusjes ?? {}).length > 0}
+{#if s || keuze || Object.keys(o.lusjes ?? {}).length > 0}
   <section class="sluiting" data-testid="sluitingpaneel">
     <h2>{t("sluitingpaneel.titel")}</h2>
+    {#if keuze}
+      <div class="keuze" role="radiogroup" aria-label={t("sluitingpaneel.titel")}>
+        <label class="vink"><input type="radio" name="sluiting-keuze" checked={!geen} onchange={() => zetGeen(false)} data-testid="sluiting-pen-en-lus" /> {t("sluitingpaneel.penEnLus")}</label>
+        <label class="vink"><input type="radio" name="sluiting-keuze" checked={geen} onchange={() => zetGeen(true)} data-testid="sluiting-geen" /> {t("sluitingpaneel.geen")}</label>
+      </div>
+    {/if}
     {#if s}
       <p class="plaatsen" data-testid="sluiting-plaatsen">
         {#if s.vastgezet}<span title={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
@@ -67,6 +87,10 @@
   .vink {
     font-size: 0.8rem;
     color: #555;
+  }
+  .keuze {
+    display: flex;
+    gap: 0.8rem;
   }
   .klein {
     font-size: 0.75rem;

@@ -120,7 +120,8 @@ const ontwerpSchema = z.object({
   // H13
   sluiting: z
     .object({
-      aantal: z.union([z.literal("auto"), z.number().int().positive()]),
+      // SP1 (plan 0.8.2): 0 = geen sluitpennen
+      aantal: z.union([z.literal("auto"), z.number().int().nonnegative()]),
       penLengte: positief,
       lusPositie: parameter(nietNegatief).optional(),
       // SG6: versleepte plaatsen

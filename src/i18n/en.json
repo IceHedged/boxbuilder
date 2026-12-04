@@ -669,6 +669,8 @@
   "sluitingpaneel.symmetrie": "Symmetry (Shift while dragging = this one only)",
   "sluitingpaneel.automatisch": "Automatic",
   "sluitingpaneel.uitleg": "Drag a pin or loop along the edge in 3D (step 1 mm, Alt = 0.1). Double-click = automatic.",
+  "sluitingpaneel.penEnLus": "Pin and loop",
+  "sluitingpaneel.geen": "No closure pins",
   "sluitingpaneel.lusje": "Pull loop",
   "segment.lade": "Drawer {i}",
   "ladepaneel.titel": "Drawer {i}",

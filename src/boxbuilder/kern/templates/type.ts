@@ -103,5 +103,7 @@ export interface TemplateInfo {
   /** H12.4: segmenten met hun standaard vakindeling. */
   segmenten: Record<string, Vakindeling>;
   presets: Preset[];
+  /** SP3 (plan 0.8.2, C): het paneel Sluiting toont altijd de keuze "Pen en lus" / "Geen sluitpennen". */
+  sluitingKeuze?: boolean;
   bereken: (o: Ontwerp) => TemplateResultaat;
 }

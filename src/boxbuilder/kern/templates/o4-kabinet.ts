@@ -67,6 +67,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   ];
   blokken.push(...schotBlokken(segment, t, "bakBoven", zAchter + 2 * t + Wi / 2));
 
+  const sluiting = bouwSluiting({ penAan: "K4", lusOp: "K0", rand: K4.lengte, afstand: 12 + 0.5, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) });
   return {
     template: "o4",
     karton: voegSamen([...rompDelen(romp), kast.K0!, kast.K1, kast.K2, kast.K3, kast.K4!, ...ladeDelen(lade), ...schotten.lang, ...schotten.kort]),
@@ -94,7 +95,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     botsing: true,
     lades: [{ id: "lade", blokken: ["LB", "LV1", "LV2", "LZ1", "LZ2"], richting: [0, 0, 1], afstand: lade.diepte * 0.75 }],
     // H13: pen aan K4, lus op K0, 12 onder de naad; de klepkant van K4 ligt 0,5 boven de naad
-    sluiting: bouwSluiting({ penAan: "K4", lusOp: "K0", rand: K4.lengte, afstand: 12 + 0.5, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }),
+    // SP1, SP2 (plan 0.8.2, C): "Geen sluitpennen" (aantal 0) → geen veld sluiting; de andere maten blijven gelijk
+    ...(sluiting ? { sluiting } : {}),
   };
 }
 
@@ -108,5 +110,7 @@ export const O4: TemplateInfo = {
   afgeleid: ["naad", "r", "uk", "g", "hs"],
   segmenten: { bakBoven: TWEE_KOLOMMEN },
   presets: [],
+  // SP3 (plan 0.8.2, C): het paneel Sluiting toont de keuze "Pen en lus" / "Geen sluitpennen"
+  sluitingKeuze: true,
   bereken,
 };

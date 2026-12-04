@@ -49,3 +49,29 @@ test("SG4: Shift tijdens slepen = alleen deze sluiting", async ({ page }) => {
   await page.keyboard.up("Shift");
   await expect(page.getByTestId("sluitingpaneel").getByTestId("sluiting-plaatsen")).toContainText("67, 165,4");
 });
+
+test("SP3–SP5 (plan 0.8.2, C): kabinet: Geen sluitpennen → geen pen en lus in 3D; Pen en lus → alles terug", async ({ page }) => {
+  await nieuw(page, "o4");
+  const paneel = page.getByTestId("sluitingpaneel");
+  await expect(paneel.getByText("Pen en lus")).toBeVisible();
+  await expect(paneel.getByTestId("sluiting-pen-en-lus")).toBeChecked();
+  await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
+  await paneel.getByText("Geen sluitpennen").click();
+  // SP4: het paneel blijft, zonder plaatsen, symmetrie en "Automatisch"
+  await expect(paneel).toBeVisible();
+  await expect(paneel.getByTestId("sluiting-geen")).toBeChecked();
+  await expect(paneel.getByTestId("sluiting-plaatsen")).toHaveCount(0);
+  await expect(paneel.getByText("Symmetrie", { exact: false })).toHaveCount(0);
+  await expect.poll(async () => info(page, "pen1")).toBeNull();
+  expect(await info(page, "lus1")).toBeNull();
+  await paneel.getByText("Pen en lus").click();
+  await expect(paneel.getByTestId("sluiting-plaatsen")).toBeVisible();
+  await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
+  expect(await info(page, "lus1")).not.toBeNull();
+});
+
+test("SP3: chitsu toont geen keuze voor de sluitpennen (B2)", async ({ page }) => {
+  await nieuw(page, "chitsu");
+  await expect(page.getByTestId("sluitingpaneel")).toBeVisible();
+  await expect(page.getByTestId("sluiting-geen")).toHaveCount(0);
+});

@@ -1,5 +1,6 @@
 // H13: bouwsteen sluiting met pen en lus.
 import type { Sluiting } from "../ontwerp";
+import type { SluitingResultaat } from "../templates/type";
 
 /** S1: standaardmaten van pen, lipje en lus. */
 export const PEN = { lengte: 30, breedte: 7, dikte: 3 } as const;
@@ -10,6 +11,8 @@ export const LIJMVLAK = 25;
 
 /** S3: posities van de sluitingen langs een rand (afstand vanaf het begin). */
 export function sluitingen(rand: number, aantal: "auto" | number = "auto"): number[] {
+  // SP1: 0 sluitingen = geen sluitpennen
+  if (aantal === 0) return [];
   // S3: rand < 90: 1 sluiting, in het midden (besluit gebruiker, 3 dec 2026: twee pennen van 30 op 30 van elk eind
   // overlappen daar); rand ≤ 250: 2 sluitingen; > 250: 3
   const n = aantal === "auto" ? (rand < 90 ? 1 : rand <= 250 ? 2 : 3) : aantal;
@@ -26,9 +29,11 @@ export function vrijeLengte(afstandKlepkantLus: number): number {
 
 /**
  * H13: sluiting als geheel. `afstand` = afstand van de klepkant tot het midden van de lus (S4);
- * een nagemeten lusplaats (S7) gaat voor.
+ * een nagemeten lusplaats (S7) gaat voor. SP1 (plan 0.8.2, C): `aantal` 0 = geen sluitpennen → undefined
+ * (geen pen, geen lipje, geen lus).
  */
-export function bouwSluiting(s: { penAan: string; lusOp: string; rand: number; afstand: number; ontwerp?: Sluiting }) {
+export function bouwSluiting(s: { penAan: string; lusOp: string; rand: number; afstand: number; ontwerp?: Sluiting }): SluitingResultaat | undefined {
+  if (s.ontwerp?.aantal === 0) return undefined;
   const penLengte = s.ontwerp?.penLengte ?? PEN.lengte;
   // S3 automatisch; SG6: een versleepte plaats is vastgezet (zolang het aantal gelijk is)
   const auto = sluitingen(s.rand, s.ontwerp?.aantal ?? "auto");

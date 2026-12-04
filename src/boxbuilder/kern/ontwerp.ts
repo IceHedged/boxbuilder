@@ -85,7 +85,7 @@ export interface Segment {
 
 // H13: sluiting met pen en lus.
 export interface Sluiting {
-  /** S3: "auto" of een vast aantal. */
+  /** S3: "auto" of een vast aantal. SP1 (plan 0.8.2): 0 = geen sluitpennen. */
   aantal: "auto" | number;
   /** S1: standaard 30. */
   penLengte: number;

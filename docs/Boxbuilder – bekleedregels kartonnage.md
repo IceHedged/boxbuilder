@@ -1119,7 +1119,7 @@ Vak (karton) B × H × D, bekleed met p.
 | O3a clamshell (vanaf 0.5, N2) | inhoud L × W × T; ruimte Li = L + 2, Wi = W + 1, Ti = T + 1. Binnenbak (3 wanden, open aan de rug): bodem Li × Wi; kop/voet Wi × (Ti + t), 2×; voorwand (Li + 2t) × (Ti + t); buiten (karton) (Li + 2t) × (Wi + t) × (Ti + t). Buitenbak binnen = binnenbak buiten (karton, Q4) + 2p + c in lengte en breedte, hoogte = binnenbak hoogte + p + 0,5; naar boven op 0,5. Zelfde opbouw met 3 wanden. Kast H11.3 | 210 × 148 × 20 → binnenbak 216 × 151 × 23 (bodem 212 × 149; kop/voet 149 × 23; voorwand 216 × 23); buitenbak binnen 217,5 × 152,5 × 24, buiten 221,5 × 154,5 × 26 (bodem 217,5 × 152,5; kop/voet 152,5 × 26; voorwand 221,5 × 26); K1 = K3 = 227,5 × 159,5; K2 = 227,5 × 27; doos 227,5 × 159,5 × 31 |
 | O2 scharnierdoos | bak op kast | bak 135 × 92,5 × 24; K1 = K3 = 145,5 × 102; K2 = 145,5 × 26,5; doos 145,5 × 102 × 30,5 |
 | O3b clamshell met lade (tot 0.4: O3) | romp op K1; dekselbak met 3 wanden (open aan de rugkant) op K3 valt over de romp tot op K1. Dekselbak binnen = romp buiten (bekleed) + 2p + c, naar boven; Hd = Hr + 0,5. G = (L + 2t) × (Hd + t); H = W × (Hd + t), 2× | Li 210, Wi 144,5, Hk 45, Hb 45,5 → dekselbak 216 × 150,5 × 95; G 220 × 97; H 150,5 × 97 (2×); K1 = K3 = 226 × 157,5; K2 = 226 × 97; doos 226 × 157,5 × 101 |
-| O4 kabinet | romp + kast: K0 onderklep (scharnier aan K1), K3 + K4 L-deksel (scharnier op de rug, vanaf 0.5; tot 0.4: K4 scharnier aan K3); naad op de tussenbodem | Li 170, Wi 130, Hk 45, Hb 80 → K1 = K3 = 180 × 138,5; K2 = 180 × 129; K0 = 180 × 49; K4 = 180 × 79,5; lade zonder frontplaat, r = 4 → 168 × 43, bodem 164 × 122; doos 180 × 138,5 × 133 |
+| O4 kabinet | romp + kast: K0 onderklep (scharnier aan K1), K3 + K4 L-deksel (scharnier op de rug, vanaf 0.5; tot 0.4: K4 scharnier aan K3); naad op de tussenbodem; vanaf 0.8.2 keuze "Geen sluitpennen" (H13, SP1) | Li 170, Wi 130, Hk 45, Hb 80 → K1 = K3 = 180 × 138,5; K2 = 180 × 129; K0 = 180 × 49; K4 = 180 × 79,5; lade zonder frontplaat, r = 4 → 168 × 43, bodem 164 × 122; doos 180 × 138,5 × 133 |
 | O5 ladekast | zijwanden Z over de volle hoogte; bodem, legplanken en top P tussen de zijwanden; achterwand R achter alles. Z = D × (nHk + (n + 1)t); P = Bi × D, (n + 1)×; R = (Bi + 2t) × Z-hoogte | Bi 160, D 125, n 3, Hk 42 → Z 125 × 134 (2×); P 160 × 125 (4×); R 164 × 134; lade 158 × 40, bodem 154 × 117 (3×) met frontplaat (tf = t); vanaf 0.6 standaard zonder frontplaat (N14): bodem 154 × 119, zij 119 × 40, geen LF; kast 164 × 127 × 134 |
 
 Presets: O1 "pennenbak" (120 × 46 × 72, 1 schot op 78), O2 "speelkaarten" (2 vakken 66 × 92), chitsu "3 × A5 × 5".
@@ -1299,6 +1299,16 @@ In de app is de sluiting een bouwsteen. In de handleiding staat stap S8 na "buit
 | SG5 | Grenzen: ≥ 30 van het eind (S3); afstand tussen twee sluitingen ≥ 40. Lusje: binnen het front, ≥ 10 van de rand. |
 | SG6 | Na loslaten: plaats "vastgezet" (slotje) in het paneel "Sluiting". Dubbelklik op de greep = terug naar automatisch (S3). |
 | SG7 | De plaatsen komen uit de kern (`sluiting.posities`, `lusjes`). Stuklijst, vrije lengte lipje (S4), 3D en handleiding (HL7) lezen dezelfde lijst. |
+
+**Geen sluitpennen (vanaf 0.8.2, regel SP; in plan 0.8.2 heette dit GS, maar GS is bezet door de wikkel):**
+
+| # | Regel |
+| --- | --- |
+| SP1 | Sluiting `aantal` = 0: geen sluitpennen. Geen pen, geen lipje, geen lus. `bouwSluiting` geeft dan geen sluiting; de template zet geen veld `sluiting`. Vanaf 0.8.2, keuze bij O4 (H11.6). De kern maakt het mogelijk voor elke template met een sluiting. |
+| SP2 | Zonder sluiting: geen pen, lipje en lus in 3D, stuklijst en handleiding (geen stap "Sluiting maken", geen lege kop). De andere maten (K0, K4, naad, r, linnen) blijven gelijk. |
+| SP3 | Paneel "Sluiting": bij een template met `sluitingKeuze` (in 0.8.2 alleen O4) altijd een keuze met twee knoppen: "Pen en lus" en "Geen sluitpennen". Het paneel blijft zichtbaar zonder sluiting. |
+| SP4 | "Geen sluitpennen" zet `aantal` = 0 en verwijdert `posities`; plaatsen, symmetrie en "Automatisch" verdwijnen uit het paneel. "Pen en lus" zet `aantal` = "auto". |
+| SP5 | Test: O4 met `aantal` 0 → geen sluiting, alle andere maten gelijk, handleiding zonder stap Sluiting; bewaren → openen: `aantal` blijft 0. UI: geen pen en lus in 3D; "Pen en lus" → alles terug. |
 
 ## 14. Effectieve stuklijst (vanaf 0.3)
 
