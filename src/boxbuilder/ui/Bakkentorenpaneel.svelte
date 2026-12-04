@@ -30,6 +30,15 @@
     zet("vast", bakhoogte ? 1 : 0);
   }
 
+  // BA2, BA4 (plan 0.8.2, D): "beweegt mee" uit → de afstand aan die kant krijgt de huidige waarde (zoals zetVast);
+  // aan → de afstand is v. Ontbreekt de schakelaar (bestand van 0.8.1): aan.
+  const meeOnder = $derived((o.parameters.meeOnder?.waarde ?? 1) === 1);
+  const meeBoven = $derived((o.parameters.meeBoven?.waarde ?? 1) === 1);
+  function zetMee(kant: "Onder" | "Boven", aan: boolean) {
+    if (!aan) zet(kant === "Onder" ? "vo" : "vb", resultaat.afgeleid[kant === "Onder" ? "vo" : "vb"]);
+    zet(`mee${kant}`, aan ? 1 : 0);
+  }
+
   // BT3: helft per laag omwisselen
   function zetHelft(i: number, helft: "A" | "B") {
     zet(`helft${i}`, helft === "B" ? 1 : 0);
@@ -138,6 +147,22 @@
       onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
     <Getalveld id="c" label={t("bt.c")} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
     <Getalveld id="v" label={t("bt.v")} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
+    {#if keuze("bovenkant") === 0}
+      <!-- BA9: twee schakelaars; uit → een getalveld voor de vaste afstand (min 0). BA8: niet bij een deksel. -->
+      <label class="vink links" data-testid="bt-mee-onder">
+        <input type="checkbox" checked={meeOnder} onchange={(e) => zetMee("Onder", e.currentTarget.checked)} /> {t("bt.meeOnder")}
+      </label>
+      {#if !meeOnder}
+        <Getalveld id="bt-vo" label={t("bt.vo")} min={0} groter={false} waarde={o.parameters.vo?.waarde ?? resultaat.afgeleid.vo} onwijzig={(w) => zet("vo", w)} />
+      {/if}
+      <label class="vink links" data-testid="bt-mee-boven">
+        <input type="checkbox" checked={meeBoven} onchange={(e) => zetMee("Boven", e.currentTarget.checked)} /> {t("bt.meeBoven")}
+      </label>
+      {#if !meeBoven}
+        <Getalveld id="bt-vb" label={t("bt.vb")} min={0} groter={false} waarde={o.parameters.vb?.waarde ?? resultaat.afgeleid.vb} onwijzig={(w) => zet("vb", w)} />
+      {/if}
+      <p class="uitleg">{t("bt.uitlegVast")}</p>
+    {/if}
   </section>
 </div>
 
@@ -149,6 +174,9 @@
     gap: 0.35rem;
     align-items: center;
     justify-content: flex-end;
+  }
+  .vink.links {
+    justify-content: flex-start;
   }
   .paneel {
     display: flex;

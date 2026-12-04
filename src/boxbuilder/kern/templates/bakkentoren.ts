@@ -65,15 +65,33 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const Sy = Db + c + 2 * t;
   // K2, H17.3: totale hoogte vast (standaard) → hb volgt, naar beneden op 0,5; bakhoogte vast → H volgt
   const bakhoogteVast = (o.parameters.vast?.waarde ?? 0) === 1;
-  const rest = dak ? 2 * t + (n + 1) * v : (n - 1) * v;
+  // BA1–BA3 (plan 0.8.2, D): met dak drie afstanden: vo onder laag 1, vb boven laag n, v tussen twee bakken.
+  // Schakelaar "beweegt mee" aan (ook als hij ontbreekt: bestand van 0.8.1 of ouder) = die afstand is v.
+  // BA8: met deksel geen effect.
+  const meeOnder = (o.parameters.meeOnder?.waarde ?? 1) === 1;
+  const meeBoven = (o.parameters.meeBoven?.waarde ?? 1) === 1;
+  let vo = dak ? (meeOnder ? v : (o.parameters.vo?.waarde ?? 1)) : 0;
+  let vb = dak ? (meeBoven ? v : (o.parameters.vb?.waarde ?? 1)) : 0;
+  let vTussen = v;
+  // BA1: met dak H = 2t + n·hb + vo + vb + (n − 1)·v; met deksel H = n·hb + (n − 1)·v
+  const rest = dak ? 2 * t + vo + vb + (n - 1) * v : (n - 1) * v;
   let hb: number;
   let H: number;
   if (bakhoogteVast) {
+    // BA6: de onderste bak blijft op t + vo, de bovenste houdt vb tot het dak; H volgt
     hb = o.parameters.hb?.waarde ?? 30;
     H = rest + n * hb;
   } else {
     H = o.parameters.H?.waarde ?? 160;
     hb = rondKarton((H - rest) / n, "in");
+    // BA5: de rest uit de afronding gaat naar een kant die meebeweegt: (a) boven, (b) onder, (c) beide vast →
+    // gelijk over de n − 1 afstanden tussen de bakken. Met deksel (0.8.1): de rest blijft boven de bovenste bak.
+    const over = H - rest - n * hb;
+    if (dak && over > 1e-9) {
+      if (meeBoven) vb += over;
+      else if (meeOnder) vo += over;
+      else vTussen = v + over / (n - 1);
+    }
   }
   // K3, M1: binnenhoogte hb − t < 20 → waarschuwing
   if (hb - t < BAK_MIN) meldingen.push({ code: "bak-te-laag", waarden: { hb, binnen: hb - t, min: BAK_MIN } });
@@ -119,8 +137,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const lagen: { i: number; helft: Helft; y0: number }[] = [];
   for (let i = 1; i <= n; i++) {
     const helft = helftVan(o, i);
-    // H17.3: onderkant met dak z = t + v + (i − 1)(hb + v); met deksel z = (i − 1)(hb + v)
-    const y0 = (dak ? t + v : 0) + (i - 1) * (hb + v);
+    // BA7 (H17.3): onderkant met dak z = t + vo + (i − 1)(hb + v′), v′ = echte afstand tussen de bakken (BA5);
+    // met deksel z = (i − 1)(hb + v)
+    const y0 = (dak ? t + vo : 0) + (i - 1) * (hb + vTussen);
     lagen.push({ i, helft, y0 });
     // de beklede bak (karton + p) staat tegen de binnenkant van beide wanden
     const Lk = bak.karton.lengte / 2 + p;
@@ -143,7 +162,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
 
   // H17.3: deksel (D5): dekselbak binnen (Sx + sd) × (Sy + sd), sd standaard 1,5; hd = 0,45 H naar beneden op 1,
   // vast te zetten (plan 0.5, 8.4); grens hd ≤ H, waarschuwing bij hd < 15
-  const afgeleid: Record<string, number> = { Sx, Sy, hb, H };
+  // BA10: vo, vb en v′ (vTussen) in afgeleid (met dak)
+  const afgeleid: Record<string, number> = { Sx, Sy, hb, H, ...(dak ? { vo, vb, vTussen } : {}) };
   const dekselIds: string[] = [];
   let buitenmaat = { lengte: Sx, breedte: Sy, hoogte: H };
   if (!dak) {
@@ -247,6 +267,8 @@ export const BAKKENTOREN: TemplateInfo = {
   invoer: { Ab: 117, Db: 117, n: 5, H: 160 },
   afgeleid: [],
   segmenten: {},
+  // BA3, B1 (plan 0.8.2): een nieuw ontwerp: onderste en bovenste bak blijven op hun plaats, vo = vb = 1
+  nieuw: { meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 },
   presets: [
     { id: "d1", parameters: {} },
     // BT-e: D5: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast)

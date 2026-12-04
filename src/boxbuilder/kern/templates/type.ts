@@ -103,6 +103,8 @@ export interface TemplateInfo {
   /** H12.4: segmenten met hun standaard vakindeling. */
   segmenten: Record<string, Vakindeling>;
   presets: Preset[];
+  /** BA3 (plan 0.8.2, D): parameters die alleen een nieuw ontwerp krijgt; een bestand zonder deze velden houdt het oude gedrag. */
+  nieuw?: Record<string, number>;
   /** SP3 (plan 0.8.2, C): het paneel Sluiting toont altijd de keuze "Pen en lus" / "Geen sluitpennen". */
   sluitingKeuze?: boolean;
   bereken: (o: Ontwerp) => TemplateResultaat;

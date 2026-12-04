@@ -1519,10 +1519,24 @@ Template "bakkentoren" (K1): D1 (met dak) en D5 (met deksel) in één familie. P
 ### 17.3 Formules
 
 - Sx = Ab + c + 2t; Sy = Db + c + 2t.
-- **Met dak:** H = 2t + n·hb + (n + 1)·v. Totale hoogte vast → hb = (H − 2t − (n + 1)·v) / n, naar beneden op 0,5 (H1.1).
+- **Met dak (vanaf 0.8.2, BA1):** drie afstanden: vo = afstand onder de onderste bak (tussen bodem en laag 1), vb = afstand boven de bovenste bak (tussen laag n en dak), v = afstand tussen twee bakken. H = 2t + n·hb + vo + vb + (n − 1)·v. Totale hoogte vast → hb = (H − 2t − vo − vb − (n − 1)·v) / n, naar beneden op 0,5 (H1.1). Tot 0.8.1: vo = vb = v, dus H = 2t + n·hb + (n + 1)·v.
 - **Met deksel:** H = n·hb + (n − 1)·v. De onderste bak staat op tafel; zijn bodem is de bodem van de toren. Totale hoogte vast → hb = (H − (n − 1)·v) / n, naar beneden op 0,5.
 - Bakhoogte vast → H volgt uit de formule.
-- Bak laag i (i = 1 … n), onderkant: met dak z = t + v + (i − 1)(hb + v); met deksel z = (i − 1)(hb + v).
+- Bak laag i (i = 1 … n), onderkant (BA7): met dak z = t + vo + (i − 1)(hb + v′), met v′ = de echte afstand tussen de bakken (BA5); met deksel z = (i − 1)(hb + v).
+
+**Onderste en bovenste bak op hun plaats (vanaf 0.8.2, regel BA, alleen met dak):**
+
+| # | Regel |
+| --- | --- |
+| BA2 | Twee schakelaars per ontwerp: "Onderste bak beweegt mee" (`meeOnder`) en "Bovenste bak beweegt mee" (`meeBoven`), 1 = aan, 0 = uit. Aan = de afstand aan die kant is v (gedrag van 0.8.1). Uit = de afstand aan die kant blijft vast (`vo` of `vb`) als v verandert. |
+| BA3 | Nieuw ontwerp: beide schakelaars uit, vo = vb = 1 (besluit B1). Een bestand zonder `meeOnder` / `meeBoven`: beide aan (zelfde maten als 0.8.1). |
+| BA4 | Een schakelaar gaat uit: de afstand aan die kant krijgt de huidige waarde (zoals K2). Een schakelaar gaat aan: de afstand aan die kant wordt v. |
+| BA5 | Totale hoogte vast: de rest uit de afronding van hb (0 … 0,5·n) gaat naar een kant die meebeweegt: (a) bovenste bak beweegt mee → boven; (b) anders onderste bak beweegt mee → onder; (c) beide vast → gelijk over de n − 1 afstanden tussen de bakken (v′ iets groter dan v). Een vaste bak staat exact op zijn plaats: onderkant laag 1 op t + vo, bovenkant laag n op H − t − vb. |
+| BA6 | Bakhoogte vast: H volgt uit BA1. De onderste bak blijft op t + vo; de bovenste bak houdt vb tot het dak; de toren wordt hoger of lager. |
+| BA8 | Met deksel (D5): geen schakelaars, geen vo en vb, geen effect. |
+| BA9 | Paneel, groep Instellingen: onder "Speling tussen lagen v" de twee schakelaars; is een schakelaar uit, dan een getalveld "Afstand onder vo" of "Afstand boven vb" (min 0) en een uitleg. |
+| BA10 | `afgeleid` heeft `vo`, `vb` en `vTussen` (v′). Stuklijst, handleiding, botsingscontrole en 3D lezen alleen `lagen[].y0` en `afgeleid`. |
+| BA11 | Test: D1 standaard, beide vast: v = 3 → onderkant laag 1 en bovenkant laag n gelijk, hb kleiner. Onderste beweegt mee en v = 3: laag 1 2 omhoog. Oud bestand: y0 en hb gelijk aan 0.8.1. Bakhoogte vast: laag 1 blijft, H + 2·(n − 1). Deksel: geen verschil. |
 - Bak = bouwsteen bak (H11.1) met Li = Ab − 2t − 2p, Wi = Db − 2t − 2p, Hi = hb − t − p. De bak staat in de hoek van zijn helft, tegen de binnenkant van beide wanden.
 - Wanden per helft: lange wand Sx × H en korte wand (Sy − 2t) × H (L3).
 - Bodem- en daldriehoek (dak, per helft): polygoon binnen de wanden van de helft. De rechte hoek ligt in de binnenhoek van de helft; de schuine zijde ligt j/2 terug van de diagonaal. In de stuklijst: driehoek met de omvattende rechthoek, naar beneden op 0,5.

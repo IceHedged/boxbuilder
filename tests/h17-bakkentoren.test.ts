@@ -138,3 +138,87 @@ describe("DL-e: daldriehoek per helft", () => {
     expect(Math.min(...schuinA) - Math.max(...schuinB)).toBeCloseTo(1);
   });
 });
+
+// Plan 0.8.2, D (BA1–BA11): onderste en bovenste bak op hun plaats houden.
+describe("BA11: afstand onder (vo), boven (vb) en tussen (v) de bakken", () => {
+  const t = 2;
+  const onder = (r: ReturnType<typeof berekenTemplate>) => r.lagen![0]!.y0;
+  const boven = (r: ReturnType<typeof berekenTemplate>) => r.lagen!.at(-1)!.y0 + r.afgeleid.hb!;
+  const oud = (extra: Record<string, number> = {}, preset?: string) => {
+    const o = toren(extra, preset);
+    for (const k of ["meeOnder", "meeBoven", "vo", "vb"]) delete o.parameters[k];
+    return o;
+  };
+
+  it("BA3: nieuw ontwerp: beide schakelaars uit, vo = vb = 1", () => {
+    const o = toren();
+    expect([o.parameters.meeOnder?.waarde, o.parameters.meeBoven?.waarde, o.parameters.vo?.waarde, o.parameters.vb?.waarde]).toEqual([0, 0, 1, 1]);
+    expect(berekenTemplate(o).afgeleid).toMatchObject({ vo: 1, vb: 1, vTussen: 1, hb: 30 });
+  });
+
+  it("BA5: beide vast, v = 3 → onderkant laag 1 en bovenkant laag n blijven; hb kleiner; rest gelijk over de afstanden", () => {
+    const a = berekenTemplate(toren());
+    const b = berekenTemplate(toren({ v: 3 }));
+    expect(onder(b)).toBe(onder(a));
+    expect(onder(b)).toBe(t + 1);
+    expect(boven(b)).toBeCloseTo(boven(a), 9);
+    expect(boven(b)).toBeCloseTo(160 - t - 1, 9);
+    expect(b.afgeleid.hb).toBeLessThan(a.afgeleid.hb!);
+    // hb = (160 − 4 − 1 − 1 − 12) / 5 = 28,4 → 28; rest 2 over 4 afstanden → v′ = 3,5
+    expect(b.afgeleid).toMatchObject({ hb: 28, vo: 1, vb: 1, vTussen: 3.5 });
+  });
+
+  it("BA2, BA5: onderste beweegt mee, v = 3 → laag 1 schuift 2 omhoog; bovenkant laag n blijft", () => {
+    const a = berekenTemplate(toren());
+    const b = berekenTemplate(toren({ v: 3, meeOnder: 1 }));
+    expect(onder(b) - onder(a)).toBe(2);
+    expect(boven(b)).toBeCloseTo(boven(a), 9);
+  });
+
+  it("BA5 (a): bovenste beweegt mee → de rest van de afronding boven", () => {
+    const r = berekenTemplate(toren({ v: 3, meeBoven: 1 }));
+    expect(onder(r)).toBe(t + 1);
+    expect(r.afgeleid.vTussen).toBe(3);
+    expect(r.afgeleid.vb).toBeCloseTo(160 - t - boven(r), 9);
+  });
+
+  it("BA3, V5: oud bestand zonder de nieuwe parameters: y0 en hb gelijk aan 0.8.1 (vo = vb = v)", () => {
+    const gevallen: Record<string, number>[] = [{}, { v: 3 }, { n: 6 }, { n: 6, vast: 1, hb: 30 }, { v: 2, n: 4, H: 171 }];
+    for (const extra of gevallen) {
+      const r = berekenTemplate(oud(extra));
+      const v = extra.v ?? 1;
+      const n = r.lagen!.length;
+      const hb = r.afgeleid.hb!;
+      // 0.8.1: hb = (H − 2t − (n + 1)v) / n naar beneden op 0,5; z = t + v + (i − 1)(hb + v)
+      if (!("vast" in extra)) expect(hb).toBe(Math.floor(((r.afgeleid.H! - 2 * t - (n + 1) * v) / n) * 2) / 2);
+      else expect(r.afgeleid.H).toBe(2 * t + n * hb + (n + 1) * v);
+      expect(r.lagen!.map((l) => l.y0)).toEqual(r.lagen!.map((l) => t + v + (l.i - 1) * (hb + v)));
+    }
+  });
+
+  it("BA6: bakhoogte vast: laag 1 blijft, H groeit met 2·(n − 1) als v van 1 naar 3 gaat", () => {
+    const a = berekenTemplate(toren({ vast: 1, hb: 30 }));
+    const b = berekenTemplate(toren({ vast: 1, hb: 30, v: 3 }));
+    expect(onder(b)).toBe(onder(a));
+    expect(b.afgeleid.H! - a.afgeleid.H!).toBe(2 * (5 - 1));
+    expect(b.afgeleid.H! - t - boven(b)).toBe(1);
+  });
+
+  it("BA8: met deksel geen verschil met 0.8.1 en geen vo, vb", () => {
+    for (const v of [1, 3]) {
+      const nieuw = berekenTemplate(toren({ v }, "d5"));
+      const zonder = berekenTemplate(oud({ v }, "d5"));
+      expect(nieuw.lagen).toEqual(zonder.lagen);
+      expect(nieuw.afgeleid).toEqual(zonder.afgeleid);
+      expect(nieuw.afgeleid.vo).toBeUndefined();
+      expect(nieuw.lagen!.map((l) => l.y0)).toEqual(nieuw.lagen!.map((l) => (l.i - 1) * (nieuw.afgeleid.hb! + v)));
+    }
+  });
+
+  it("V4: bewaren → openen: meeOnder, meeBoven, vo en vb blijven", async () => {
+    const { leesOntwerp, schrijfOntwerp } = await import("../src/boxbuilder/kern/bestand");
+    const g = leesOntwerp(schrijfOntwerp(toren({ meeOnder: 1, vb: 2.5 })));
+    expect(g.ok).toBe(true);
+    if (g.ok) expect([g.ontwerp.parameters.meeOnder?.waarde, g.ontwerp.parameters.meeBoven?.waarde, g.ontwerp.parameters.vo?.waarde, g.ontwerp.parameters.vb?.waarde]).toEqual([1, 0, 1, 2.5]);
+  });
+});

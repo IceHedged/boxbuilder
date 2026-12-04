@@ -181,6 +181,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
       ...Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, gebruiker(w)])),
       // N14 (plan 0.6): een nieuw ontwerp legt "Frontplaat uit" vast; een bestand zonder dit veld is van vóór 0.6
       ...(info.schakelaars?.includes("frontplaat") ? { frontplaat: { waarde: 0, bron: "template" as const, status: "vastgezet" as const } } : {}),
+      // BA3 (plan 0.8.2): bakkentoren: meeOnder, meeBoven, vo en vb alleen in een nieuw ontwerp
+      ...Object.fromEntries(Object.entries(info.nieuw ?? {}).map(([k, w]) => [k, { waarde: w, bron: "template" as const, status: "vastgezet" as const }])),
     },
     bekleding: [],
   };
