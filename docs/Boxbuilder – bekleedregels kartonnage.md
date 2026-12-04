@@ -2431,3 +2431,22 @@ Besluit B7 (plan 0.8.3): de bibliotheek is de bron, in de hele app. Naam, maat, 
 | PB25c | De vraag bij verwijderen (PB10) krijgt een extra regel: "Ontwerpen met dit papier tonen daarna de kleur en de laatste maat." Is het papier in gebruik in het open ontwerp, dan ook: "Dit papier is in gebruik in het huidige ontwerp." |
 | PB26 | Verwijderen gaat in de app naar de prullenbak van Windows (opdracht `naar_prullenbak`, ook voor de scans van de bibliotheek). |
 | PB27 | Test: `metBibliotheek` (naam, kleur, soort, eerste vel, aantal blijft, extra vel blijft, onbekende id, geen verschillen). UI: papier X 300 × 400 in ontwerp Y; in de bibliotheek 320 × 400; Y openen geeft de melding en rekent met 320; velden alleen te lezen; "Bewerken in bibliotheek" opent het formulier; Loskoppelen en Ctrl+Z; ✎ en 🗑 zichtbaar bij hover in kiesstand en ✎ voegt niets toe aan het palet. |
+
+### 26.6 Categorie (PC, vanaf 0.8.3)
+
+Besluiten (plan 0.8.3): B1 één categorie per papier, vrije tekst met voorstellen uit de bestaande categorieën; leeg = "Zonder categorie". B2 per categorie een blok onder elkaar met een dunne lijn; de kaarten in rijen over de volle breedte.
+
+| # | Regel |
+| --- | --- |
+| PC1 | Een regel in `bibliotheek.json` heeft een optionele `categorie` (tekst, getrimd, hoogstens 40 tekens). Ontbreekt = "Zonder categorie". Een bibliotheek van 0.8.2 opent zonder melding. |
+| PC2 | Het formulier (nieuwe scan en bewerken) heeft onder Soort het veld "Categorie": vrije tekst met als voorstellen de bestaande categorieën (gesorteerd, zonder dubbele, hoofdletters tellen niet). |
+| PC3 | Normaal maken: getrimd, hoogstens 40 tekens; is er al een categorie die alleen in hoofdletters verschilt, dan de bestaande schrijfwijze. Leeg = geen categorie (het veld komt niet in het bestand). |
+| PC4 | Meer scans tegelijk: de volgende scan in de rij krijgt de categorie van de vorige. |
+| PC5 | "Categorie wijzigen…" (contextmenu) opent een klein venster voor alle gekozen kaarten (of de kaart van het menu); één keer schrijven, één keer laden. |
+| PC6 | "Ordenen op": Naam, Categorie, Kleur (PK). Standaard Categorie. De keuze wordt onthouden (localStorage `bound.boxbuilder.papierbibliotheek.orden`). |
+| PC7 | Filter "Categorie": Alle categorieën, elke categorie, Zonder categorie. Alleen zichtbaar als er ten minste één categorie is. Niet onthouden. |
+| PC8 | Groeperen (`groepeer(regels, orden, filter)`, kern): eerst het filter, dan de groepen. Naam: één groep zonder titel, A–Z (natuurlijke volgorde). Categorie: per categorie A–Z, "Zonder categorie" als laatste; in elke groep A–Z. Kleur: zie PK5. |
+| PC9 | Weergave: de groepen onder elkaar, over de volle breedte. Boven elke groep (niet de eerste) een lijn van 1 px; de titel klein en vet met het aantal ("Marmer · 7"). Kaarten in een raster (`repeat(auto-fill, minmax(9.5rem, 1fr))`), 0,8rem tussen de groepen. |
+| PC10 | Kiezen, Ctrl-klik, Del en "Toevoegen" werken over alle zichtbare groepen. Een kaart die door het filter verdwijnt, is niet meer gekozen. |
+| PC11 | Een papier in een ontwerp verandert niet door een categorie (de categorie is alleen voor de bibliotheek). |
+| PC12 | Test: schema (schrijven → lezen houdt `categorie`; > 40 tekens geweigerd; oud bestand zonder categorie); `normaalCategorie`; `groepeer` (Naam, Categorie met "Zonder categorie" als laatste, filter); UI: twee categorieën geven twee blokken met titel en aantal; het filter; "Categorie wijzigen…" voor twee kaarten; de volgende scan krijgt de vorige categorie; de ordening blijft na herstart. |

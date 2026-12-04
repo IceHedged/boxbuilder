@@ -7,7 +7,10 @@ import {
   dpiVan,
   gemiddeldeKleur,
   hoogteUitScan,
+  categorieen,
+  groepeer,
   koppelLos,
+  normaalCategorie,
   leesBibliotheek,
   metBibliotheek,
   maatUitDpi,
@@ -261,5 +264,52 @@ describe("PB23, PB27: metBibliotheek (B7: de bibliotheek is de bron)", () => {
     expect(soort(o).bibliotheek).toBeUndefined();
     expect(soort(o).naam).toBe("Marmer blauw");
     expect(metBibliotheek(o, [{ ...regel, naam: "Nieuw" }]).verschillen).toEqual([]);
+  });
+});
+
+describe("PC1, PC12: categorie in bibliotheek.json", () => {
+  it("schrijven → lezen houdt categorie", () => {
+    expect(leesBibliotheek(schrijfBibliotheek([{ ...regel, categorie: "Marmer" }]))[0]!.categorie).toBe("Marmer");
+  });
+  it("een oud bestand zonder categorie opent", () => {
+    expect(leesBibliotheek(schrijfBibliotheek([regel]))).toEqual([regel]);
+  });
+  it("meer dan 40 tekens: geweigerd (V4)", () => {
+    expect(leesBibliotheek(schrijfBibliotheek([{ ...regel, categorie: "x".repeat(41) }]))).toEqual([]);
+  });
+});
+
+describe("PC2, PC3: categorieën en normaal maken", () => {
+  it("gesorteerd, zonder dubbele (hoofdletters tellen niet)", () => {
+    const r = (c?: string) => ({ ...regel, ...(c ? { categorie: c } : {}) });
+    expect(categorieen([r("marmer"), r("Effen"), r("Marmer"), r(), r("Sitzen 10"), r("Sitzen 9")])).toEqual(["Effen", "marmer", "Sitzen 9", "Sitzen 10"]);
+  });
+  it("trimmen, ≤ 40 tekens, de bestaande schrijfwijze, leeg = undefined", () => {
+    expect(normaalCategorie([], "  Marmer  ")).toBe("Marmer");
+    expect(normaalCategorie(["Marmer"], "MARMER")).toBe("Marmer");
+    expect(normaalCategorie([], "x".repeat(50))).toBe("x".repeat(40));
+    expect(normaalCategorie(["Marmer"], "   ")).toBeUndefined();
+    expect(normaalCategorie([], undefined)).toBeUndefined();
+  });
+});
+
+describe("PC8: groepeer", () => {
+  const p = (naam: string, categorie?: string): PapierRegel => ({ ...regel, id: naam, naam, ...(categorie ? { categorie } : {}) });
+  const lijst = [p("Zeegroen", "Marmer"), p("Wit"), p("Blauw 10", "Marmer"), p("Blauw 9", "Marmer"), p("Rood", "Effen"), p("Agaat")];
+  const namen = (g: ReturnType<typeof groepeer>) => g.map((x) => [x.titel ?? (x.zonder ? "-" : null), x.regels.map((r) => r.naam)]);
+  it("Naam: één groep zonder titel, A–Z (natuurlijk)", () => {
+    expect(namen(groepeer(lijst, "naam"))).toEqual([[null, ["Agaat", "Blauw 9", "Blauw 10", "Rood", "Wit", "Zeegroen"]]]);
+  });
+  it("Categorie: A–Z, Zonder categorie als laatste, in de groep A–Z", () => {
+    expect(namen(groepeer(lijst, "categorie"))).toEqual([
+      ["Effen", ["Rood"]],
+      ["Marmer", ["Blauw 9", "Blauw 10", "Zeegroen"]],
+      ["-", ["Agaat", "Wit"]],
+    ]);
+  });
+  it("filter eerst: één categorie, of zonder categorie", () => {
+    expect(namen(groepeer(lijst, "categorie", { categorie: "marmer" }))).toEqual([["Marmer", ["Blauw 9", "Blauw 10", "Zeegroen"]]]);
+    expect(namen(groepeer(lijst, "naam", { categorie: null }))).toEqual([[null, ["Agaat", "Wit"]]]);
+    expect(groepeer(lijst, "naam", { categorie: "Leer" })).toEqual([]);
   });
 });

@@ -118,7 +118,7 @@ test("PB12: twee scans toevoegen (PNG met dpi, JPG zonder), TIFF geweigerd, verh
   await formulier.getByRole("button", { name: "Bewaren" }).click();
   await bib.getByTestId("bib-dubbel").getByRole("button", { name: "Beide bewaren" }).click();
   await expect(bib.locator(".kaart")).toHaveCount(3);
-  await expect(bib.locator(".kaart strong")).toContainText(["Marmer", "Rood", "Marmer 2"]);
+  await expect(bib.locator(".kaart strong")).toContainText(["Marmer", "Marmer 2", "Rood"]);
   // herstart: de bibliotheek is er nog
   await page.reload();
   await openBeheer(page);
@@ -327,4 +327,51 @@ test("PB19–PB27 (plan 0.8.3): de bibliotheek is de bron; melding bij openen; a
   await expect(bib.getByTestId("bib-formulier")).toBeVisible();
   await expect(bib).toBeVisible();
   await expect(palet.locator("button.rol")).toHaveCount(rollen);
+});
+
+test("PC12 (plan 0.8.3): categorie bij scans, groepen met titel en aantal, filter, Categorie wijzigen…, ordening onthouden", async ({ page }) => {
+  await nieuw(page);
+  await openBeheer(page);
+  const bib = page.getByTestId("papierbibliotheek");
+  const formulier = bib.getByTestId("bib-formulier");
+  await bib.getByTestId("bib-invoer").setInputFiles(
+    ["Agaat", "Bloem", "Cirkel"].map((n) => ({ name: `${n}.png`, mimeType: "image/png", buffer: png(300, 150, 11811) })),
+  );
+  await bib.getByTestId("bib-categorie").fill("Marmer");
+  await formulier.getByRole("button", { name: "Bewaren" }).click();
+  // PC4: de volgende scan krijgt de categorie van de vorige
+  await expect(bib.getByTestId("bib-naam")).toHaveValue("Bloem");
+  await expect(bib.getByTestId("bib-categorie")).toHaveValue("Marmer");
+  // PC3: andere hoofdletters = de bestaande schrijfwijze
+  await bib.getByTestId("bib-categorie").fill("MARMER");
+  await formulier.getByRole("button", { name: "Bewaren" }).click();
+  await expect(bib.getByTestId("bib-naam")).toHaveValue("Cirkel");
+  await bib.getByTestId("bib-categorie").fill("");
+  await formulier.getByRole("button", { name: "Bewaren" }).click();
+  await expect(bib.locator(".kaart")).toHaveCount(3);
+  // PC8, PC9: ordenen op categorie (standaard): twee blokken met titel en aantal
+  await expect(bib.locator(".groeptitel")).toHaveText(["Marmer · 2", "Zonder categorie · 1"]);
+  // PC7: het filter
+  await bib.getByTestId("bib-filter").selectOption("Marmer");
+  await expect(bib.locator(".kaart")).toHaveCount(2);
+  await bib.getByTestId("bib-filter").selectOption({ label: "Zonder categorie" });
+  await expect(bib.locator(".kaart strong")).toHaveText(["Cirkel"]);
+  await bib.getByTestId("bib-filter").selectOption({ label: "Alle categorieën" });
+  // PC5: twee kaarten kiezen (Ctrl-klik, over de groepen), dan "Categorie wijzigen…"
+  await bib.getByRole("option", { name: /^Agaat / }).click();
+  await bib.getByRole("option", { name: /^Cirkel / }).click({ modifiers: ["Control"] });
+  await bib.getByRole("option", { name: /^Cirkel / }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Categorie wijzigen…" }).click();
+  await bib.getByTestId("bib-categorie-nieuw").fill("Effen");
+  await bib.getByTestId("bib-categorie-venster").getByRole("button", { name: "Bewaren" }).click();
+  await expect(bib.locator(".groeptitel")).toHaveText(["Effen · 2", "Marmer · 1"]);
+  await expect(bib.locator('[data-groep="c:effen"] .kaart strong')).toHaveText(["Agaat", "Cirkel"]);
+  // PC6: ordenen op naam (geen titels), onthouden na herstart
+  await bib.getByTestId("bib-orden").selectOption("naam");
+  await expect(bib.locator(".groeptitel")).toHaveCount(0);
+  await expect(bib.locator(".kaart strong")).toHaveText(["Agaat", "Bloem", "Cirkel"]);
+  await page.reload();
+  await openBeheer(page);
+  await expect(bib.getByTestId("bib-orden")).toHaveValue("naam");
+  await expect(bib.locator(".groeptitel")).toHaveCount(0);
 });

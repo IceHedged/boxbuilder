@@ -6,6 +6,8 @@ import { GeheugenBestanden, type Bestanden } from "../../stab/bibliotheek/biblio
 import { inTauri, TauriBestanden } from "../../stab/bibliotheek/tauri-bestanden";
 import {
   bestandsnamen,
+  categorieen,
+  normaalCategorie,
   dpiVan,
   gemiddeldeKleur,
   leesBibliotheek,
@@ -23,7 +25,13 @@ const JSON_NAAM = "bibliotheek.json";
 const SLEUTEL = "bound.boxbuilder.papierbibliotheek";
 
 /** De velden die de gebruiker invult (PB6, PB9). */
-export type PapierVelden = Pick<PapierRegel, "naam" | "breedte" | "hoogte" | "soort"> & { looprichting?: "breedte" | "hoogte" };
+export type PapierVelden = Pick<PapierRegel, "naam" | "breedte" | "hoogte" | "soort"> & { looprichting?: "breedte" | "hoogte"; categorie?: string };
+
+/** PC1, PC3: de categorie als veld (leeg = geen veld). */
+const metCategorie = (regels: PapierRegel[], c: string | undefined) => {
+  const n = normaalCategorie(categorieen(regels), c);
+  return n ? { categorie: n } : {};
+};
 
 /** Een gelezen scan, nog niet in de bibliotheek (PB6). */
 export interface NieuweScan {
@@ -200,6 +208,7 @@ export async function bewaarScan(scan: NieuweScan, velden: PapierVelden, vervang
     origineel: namen.origineel,
     werkbeeld: namen.werkbeeld,
     toegevoegd: new Date().toISOString().slice(0, 10),
+    ...metCategorie(regels, velden.categorie),
   };
   let nieuw = [...regels, regel];
   if (vervang) {
@@ -220,8 +229,30 @@ export async function wijzigPapier(id: string, velden: PapierVelden): Promise<vo
   await schrijfJson(
     regels.map((r) => {
       if (r.id !== id) return r;
-      const { looprichting: _, ...rest } = r;
-      return { ...rest, naam: velden.naam, breedte: velden.breedte, hoogte: velden.hoogte, soort: velden.soort, ...(velden.looprichting ? { looprichting: velden.looprichting } : {}) };
+      const { looprichting: _, categorie: __, ...rest } = r;
+      return {
+        ...rest,
+        naam: velden.naam,
+        breedte: velden.breedte,
+        hoogte: velden.hoogte,
+        soort: velden.soort,
+        ...(velden.looprichting ? { looprichting: velden.looprichting } : {}),
+        ...metCategorie(regels.filter((x) => x.id !== id), velden.categorie),
+      };
+    }),
+  );
+  await laadBibliotheek();
+}
+
+/** PC5: één categorie voor meer papieren: één keer schrijven, één keer laden. Leeg = geen categorie. */
+export async function zetCategorie(ids: string[], categorie: string | undefined): Promise<void> {
+  const regels = await leesJson();
+  const c = metCategorie(regels.filter((r) => !ids.includes(r.id)), categorie);
+  await schrijfJson(
+    regels.map((r) => {
+      if (!ids.includes(r.id)) return r;
+      const { categorie: _, ...rest } = r;
+      return { ...rest, ...c };
     }),
   );
   await laadBibliotheek();

@@ -22,6 +22,8 @@ export interface PapierRegel {
   werkbeeld: string;
   /** Datum (ISO). */
   toegevoegd: string;
+  /** PC1 (vanaf 0.8.3): één categorie, vrije tekst (getrimd, ≤ 40 tekens); ontbreekt = "Zonder categorie". */
+  categorie?: string;
 }
 
 const positief = z.number().positive();
@@ -41,6 +43,8 @@ export const bibliotheekSchema = z.object({
       origineel: z.string().min(1),
       werkbeeld: z.string().min(1),
       toegevoegd: z.string(),
+      // PC1: elk nieuw veld staat in het schema (z.object laat onbekende velden weg)
+      categorie: z.string().max(40).optional(),
     }),
   ),
 });
@@ -270,4 +274,52 @@ export function koppelLos(ontwerp: Ontwerp, papier: string): Ontwerp {
       return rest;
     }),
   };
+}
+
+/** PC2: de bestaande categorieën, gesorteerd, zonder dubbele (hoofdletters tellen niet; de eerste schrijfwijze blijft). */
+export function categorieen(regels: PapierRegel[]): string[] {
+  const per = new Map<string, string>();
+  for (const r of regels) {
+    const c = r.categorie?.trim();
+    if (c && !per.has(c.toLowerCase())) per.set(c.toLowerCase(), c);
+  }
+  return [...per.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+}
+
+/** PC3: getrimd, ≤ 40 tekens; dezelfde categorie in andere hoofdletters = de bestaande schrijfwijze; leeg = undefined. */
+export function normaalCategorie(bestaand: string[], invoer: string | undefined): string | undefined {
+  const c = (invoer ?? "").trim().slice(0, 40).trim();
+  if (!c) return undefined;
+  return bestaand.find((b) => b.toLowerCase() === c.toLowerCase()) ?? c;
+}
+
+/** PC6: ordenen op naam, categorie of kleur (PK5). */
+export type Orden = "naam" | "categorie" | "kleur";
+/** PC7: filter: alle (null), één categorie, of "zonder" categorie. */
+export type CategorieFilter = null | { categorie: string | null };
+
+/** PC8: een groep kaarten; titel null = geen titel (ordenen op naam). Bij "Zonder categorie" is `zonder` waar. */
+export interface Groep {
+  sleutel: string;
+  titel: string | null;
+  zonder?: boolean;
+  regels: PapierRegel[];
+}
+
+const opNaam = (a: PapierRegel, b: PapierRegel) => a.naam.localeCompare(b.naam, undefined, { numeric: true, sensitivity: "base" });
+
+/** PC8: eerst het filter, dan de groepen. */
+export function groepeer(regels: PapierRegel[], orden: Orden, filter: CategorieFilter = null): Groep[] {
+  const sleutel = (r: PapierRegel) => r.categorie?.trim().toLowerCase() || null;
+  const zichtbaar = filter ? regels.filter((r) => sleutel(r) === (filter.categorie?.trim().toLowerCase() || null)) : regels;
+  if (orden === "categorie") {
+    const per = new Map<string | null, PapierRegel[]>();
+    for (const r of zichtbaar) per.set(sleutel(r), [...(per.get(sleutel(r)) ?? []), r]);
+    const namen = categorieen(zichtbaar);
+    const groepen: Groep[] = namen.map((n) => ({ sleutel: `c:${n.toLowerCase()}`, titel: n, regels: per.get(n.toLowerCase())!.sort(opNaam) }));
+    const zonder = per.get(null);
+    if (zonder) groepen.push({ sleutel: "zonder", titel: null, zonder: true, regels: zonder.sort(opNaam) });
+    return groepen;
+  }
+  return zichtbaar.length ? [{ sleutel: "alle", titel: null, regels: [...zichtbaar].sort(opNaam) }] : [];
 }

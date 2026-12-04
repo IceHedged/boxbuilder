@@ -5,10 +5,10 @@
   // Plan 0.8.3 (PB19–PB22): ✎ en 🗑 op elke kaart (hover, focus), E en Del op een kaart, een contextmenu bij de muis.
   import { getal, vul } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
-  import { hoogteUitScan, verhoudingWijktAf, vrijeNaam, type PapierRegel } from "../kern/papierbibliotheek";
+  import { categorieen, groepeer, hoogteUitScan, verhoudingWijktAf, vrijeNaam, type CategorieFilter, type Orden, type PapierRegel } from "../kern/papierbibliotheek";
   import { plaats } from "../../gedeeld/ui/plaats";
   import { staat } from "./staat.svelte";
-  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   let { stand, onkies, onsluit }: { stand: "beheer" | "kies"; onkies?: (regels: PapierRegel[]) => void; onsluit: () => void } = $props();
 
@@ -29,6 +29,56 @@
   /** PB21: het contextmenu van een kaart, bij de muis. */
   let menu = $state<{ regel: PapierRegel; x: number; y: number } | null>(null);
   let menuEl = $state<HTMLElement | null>(null);
+  // PC6: ordenen (onthouden), PC7: filter (niet onthouden)
+  const ORDEN = "bound.boxbuilder.papierbibliotheek.orden";
+  function leesOrden(): Orden {
+    try {
+      const w = localStorage.getItem(ORDEN);
+      if (w === "naam" || w === "categorie" || w === "kleur") return w;
+    } catch {
+      /* geen opslag */
+    }
+    return "categorie";
+  }
+  let orden = $state<Orden>(leesOrden());
+  function zetOrden(w: Orden) {
+    orden = w;
+    try {
+      localStorage.setItem(ORDEN, w);
+    } catch {
+      /* geen opslag */
+    }
+  }
+  /** PC7: "*" = alle, "-" = zonder categorie, anders de categorie. */
+  let filterWaarde = $state("*");
+  const alleCategorieen = $derived(categorieen(bib.regels));
+  const filter = $derived<CategorieFilter>(filterWaarde === "*" ? null : { categorie: filterWaarde === "-" ? null : filterWaarde });
+  const groepen = $derived(groepeer(bib.regels, orden, filter));
+  // PC10: een kaart die door het filter verdwijnt, is niet meer gekozen
+  $effect(() => {
+    const zichtbaar = new Set(groepen.flatMap((gr) => gr.regels.map((r) => r.id)));
+    if (gekozen.some((id) => !zichtbaar.has(id))) gekozen = gekozen.filter((id) => zichtbaar.has(id));
+  });
+  // het filter op een categorie die niet meer bestaat: terug naar alle
+  $effect(() => {
+    if (filterWaarde !== "*" && filterWaarde !== "-" && !alleCategorieen.includes(filterWaarde)) filterWaarde = "*";
+  });
+  /** PC5: "Categorie wijzigen…" voor deze papieren. */
+  let catVenster = $state<{ ids: string[]; waarde: string } | null>(null);
+  function categorieWijzigen(r: PapierRegel) {
+    const ids = gekozen.includes(r.id) ? [...gekozen] : [r.id];
+    const eigen = new Set(bib.regels.filter((x) => ids.includes(x.id)).map((x) => x.categorie ?? ""));
+    catVenster = { ids, waarde: eigen.size === 1 ? [...eigen][0]! : "" };
+  }
+  async function categorieBewaren() {
+    if (!catVenster) return;
+    const { ids, waarde } = catVenster;
+    catVenster = null;
+    bezig = true;
+    await zetCategorie(ids, waarde);
+    bezig = false;
+  }
+
   /** PB25c: is dit papier in gebruik in het open ontwerp? */
   const inGebruik = (id: string) => !!staat.ontwerp.papiersoorten?.some((p) => p.bibliotheek === id);
 
@@ -62,8 +112,9 @@
     }
   });
 
-  function vulVoor(s: NieuweScan) {
-    velden = { naam: standaardNaam(s), breedte: s.voorstel?.breedte ?? 0, hoogte: s.voorstel?.hoogte ?? 0, soort: "papier" };
+  /** PC4: de volgende scan krijgt de categorie van de vorige. */
+  function vulVoor(s: NieuweScan, categorie?: string) {
+    velden = { naam: standaardNaam(s), breedte: s.voorstel?.breedte ?? 0, hoogte: s.voorstel?.hoogte ?? 0, soort: "papier", ...(categorie ? { categorie } : {}) };
   }
 
   async function bestandenGekozen(lijst: FileList | null) {
@@ -85,16 +136,17 @@
   }
 
   function volgende() {
+    const vorige = velden.categorie;
     rij = rij.slice(1);
     dubbel = null;
-    if (rij[0]) vulVoor(rij[0]);
+    if (rij[0]) vulVoor(rij[0], vorige);
   }
 
   function beginBewerken(r: PapierRegel) {
     rij = [];
     dubbel = null;
     bewerk = r;
-    velden = { naam: r.naam, breedte: r.breedte, hoogte: r.hoogte, soort: r.soort, ...(r.looprichting ? { looprichting: r.looprichting } : {}) };
+    velden = { naam: r.naam, breedte: r.breedte, hoogte: r.hoogte, soort: r.soort, ...(r.looprichting ? { looprichting: r.looprichting } : {}), ...(r.categorie ? { categorie: r.categorie } : {}) };
     pxBewerk = null;
     const url = bib.urls[r.id];
     if (url) {
@@ -160,6 +212,11 @@
       onkies?.([r]);
       return;
     }
+    // PC5, PC10: ook in beheer kiest Ctrl-klik er meer (voor "Categorie wijzigen…")
+    if (e.ctrlKey || e.metaKey) {
+      gekozen = gekozen.includes(r.id) ? gekozen.filter((x) => x !== r.id) : [...gekozen, r.id];
+      return;
+    }
     gekozen = [r.id];
   }
 
@@ -174,6 +231,7 @@
     if (e.key === "Escape") {
       e.stopPropagation();
       if (menu) menu = null;
+      else if (catVenster) catVenster = null;
       else if (weg) weg = null;
       else if (dubbel) dubbel = null;
       else if (formulier) annuleren();
@@ -242,6 +300,22 @@
         {/if}
       {/if}
       <span class="ruimte"></span>
+      <!-- PC6, PC7: ordenen en filter -->
+      <label class="keuze">{t("bib.ordenen")}
+        <select value={orden} data-testid="bib-orden" onchange={(e) => zetOrden(e.currentTarget.value as Orden)}>
+          <option value="naam">{t("bib.ordenNaam")}</option>
+          <option value="categorie">{t("bib.ordenCategorie")}</option>
+        </select>
+      </label>
+      {#if alleCategorieen.length}
+        <label class="keuze">{t("bib.filter")}
+          <select bind:value={filterWaarde} data-testid="bib-filter">
+            <option value="*">{t("bib.alleCategorieen")}</option>
+            {#each alleCategorieen as c (c)}<option value={c}>{c}</option>{/each}
+            <option value="-">{t("bib.geenCategorie")}</option>
+          </select>
+        </label>
+      {/if}
       {#if stand === "kies"}
         <button class="hoofd" disabled={gekozen.length === 0} onclick={() => onkies?.(bib.regels.filter((r) => gekozen.includes(r.id)))}>{t("bib.kiesToevoegen")}</button>
       {/if}
@@ -261,6 +335,24 @@
         <button onclick={() => (weg = null)}>{t("bib.annuleren")}</button>
       </div>
     {/if}
+
+    {#if catVenster}
+      <!-- PC5: één categorie voor de gekozen papieren -->
+      <form class="vraag" data-testid="bib-categorie-venster" onsubmit={(e) => { e.preventDefault(); void categorieBewaren(); }}>
+        <label>{t("bib.categorie")}
+          <!-- svelte-ignore a11y_autofocus -->
+          <input type="text" maxlength="40" list="bib-categorieen" bind:value={catVenster.waarde} data-testid="bib-categorie-nieuw" autofocus />
+        </label>
+        <span class="uitleg">{catVenster.ids.length} ×</span>
+        <button type="submit" class="hoofd">{t("bib.bewaren")}</button>
+        <button type="button" onclick={() => (catVenster = null)}>{t("bib.annuleren")}</button>
+      </form>
+    {/if}
+
+    <!-- PC2: voorstellen uit de bestaande categorieën -->
+    <datalist id="bib-categorieen">
+      {#each alleCategorieen as c (c)}<option value={c}></option>{/each}
+    </datalist>
 
     {#if formulier}
       <form class="formulier" data-testid="bib-formulier" onsubmit={(e) => { e.preventDefault(); void bewaren(); }}>
@@ -288,6 +380,15 @@
             <option value="linnen">{t("papier.soortLinnen")}</option>
           </select>
         </label>
+        <!-- PC2: vrije tekst met voorstellen -->
+        <label>{t("bib.categorie")}
+          <input type="text" maxlength="40" list="bib-categorieen" value={velden.categorie ?? ""} placeholder={t("bib.geenCategorie")} data-testid="bib-categorie"
+            oninput={(e) => {
+              const w = e.currentTarget.value;
+              if (w) velden.categorie = w;
+              else delete velden.categorie;
+            }} />
+        </label>
         {#if dubbel}
           <!-- PB11 -->
           <div class="vraag" data-testid="bib-dubbel">
@@ -314,8 +415,16 @@
     {#if bib.regels.length === 0}
       <p class="uitleg">{t("bib.leeg")}</p>
     {:else}
-      <div class="kaarten" role="listbox" aria-multiselectable={stand === "kies"} aria-label={t("bib.titel")}>
-        {#each bib.regels as r (r.id)}
+      <!-- PC9: per groep een blok over de volle breedte; PC10: één lijst om te kiezen -->
+      <div class="groepen" role="listbox" aria-multiselectable={stand === "kies"} aria-label={t("bib.titel")}>
+        {#each groepen as gr (gr.sleutel)}
+          <section class="groep" data-groep={gr.sleutel} role="group" aria-label={gr.titel ?? (gr.zonder ? t("bib.geenCategorie") : t("bib.titel"))}>
+            <!-- zonder enige categorie: geen titel -->
+            {#if gr.titel !== null || (gr.zonder && alleCategorieen.length > 0)}
+              <h3 class="groeptitel">{gr.titel ?? t("bib.geenCategorie")} · {gr.regels.length}</h3>
+            {/if}
+            <div class="kaarten">
+        {#each gr.regels as r (r.id)}
           <!-- PB19: een kaart is geen knop (er staan knoppen in); focus met Tab, kiezen met klik, Enter of spatie -->
           <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} data-papier={r.id}
             onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)} onkeydown={(e) => kaartToets(r, e)}
@@ -339,6 +448,9 @@
             </span>
           </div>
         {/each}
+            </div>
+          </section>
+        {/each}
       </div>
     {/if}
   </div>
@@ -348,8 +460,9 @@
   <!-- PB21: contextmenu; Esc (zie toets) of een klik buiten sluit het -->
   {@const m = menu}
   <span class="kaartmenu" role="menu" data-testid="kaart-menu" bind:this={menuEl} use:plaats={{ punt: { x: m.x, y: m.y } }}>
-    <button type="button" role="menuitem" onclick={() => { menu = null; beginBewerken(m.regel); }}>{t("bib.bewerken")}</button>
-    <button type="button" role="menuitem" onclick={() => { menu = null; weg = m.regel; }}>{t("bib.verwijderen")}</button>
+    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; beginBewerken(r); }}>{t("bib.bewerken")}</button>
+    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; categorieWijzigen(r); }}>{t("bib.categorieWijzigen")}</button>
+    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; weg = r; }}>{t("bib.verwijderen")}</button>
   </span>
 {/if}
 
@@ -431,6 +544,28 @@
   .knoppen {
     display: flex;
     gap: 0.5rem;
+  }
+  .keuze {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #6b6358;
+  }
+  .groepen {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .groep + .groep {
+    border-top: 1px solid var(--rand, #ddd5c6);
+    padding-top: 0.5rem;
+  }
+  .groeptitel {
+    margin: 0 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #6b6358;
   }
   .kaarten {
     display: grid;
