@@ -3,9 +3,9 @@
   import { t } from "../../../i18n/taal.svelte";
   import { Ontwerp } from "../../kern/ontwerp";
   import type { Studio } from "./toestand.svelte";
-  import Dialoog from "../raam/Dialoog.svelte";
-  import Knop from "../raam/Knop.svelte";
-  import Icoon from "../raam/Icoon.svelte";
+  import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
+  import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
 
   let { studio, sluit, vraag }: { studio: Studio; sluit: () => void; vraag: (tekst: string, standaard: string) => Promise<string | null> } = $props();
   const d = $derived((void studio.rev, studio.ontwerp));

@@ -3,7 +3,7 @@
   import Icoon from "./Icoon.svelte";
   import Self from "./Dropdown.svelte";
   import type { MenuRegel } from "./menu";
-  import { plaats } from "../../../gedeeld/ui/plaats";
+  import { plaats } from "../plaats";
 
   let { regels, sluit, rechts = false, sub = false, punt }: { regels: MenuRegel[]; sluit: () => void; rechts?: boolean; sub?: boolean; punt?: { x: number; y: number } } = $props();
   let open = $state<number | null>(null);

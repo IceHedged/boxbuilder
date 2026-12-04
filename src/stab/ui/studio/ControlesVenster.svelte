@@ -3,8 +3,8 @@
   // een klik kiest het onderdeel op het canvas (G2). Geen hulptekst. In de motiefmodus de motiefregels (H6).
   import { t } from "../../../i18n/taal.svelte";
   import type { Analyse, Studio } from "./toestand.svelte";
-  import Zwevend from "../raam/Zwevend.svelte";
-  import Icoon from "../raam/Icoon.svelte";
+  import Zwevend from "../../../gedeeld/ui/raam/Zwevend.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import { regel } from "./regeltaal";
 
   let { studio, analyse, sluit, doorzichtig = true }: { studio: Studio; analyse: Analyse; sluit: () => void; doorzichtig?: boolean } = $props();

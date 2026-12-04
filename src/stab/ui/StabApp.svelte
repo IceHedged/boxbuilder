@@ -1,7 +1,7 @@
 <script lang="ts">
   // Plan 0.7: StabApp Studio, module van Bound: Bibliotheek (S5), Studio (S4) en Export (S6).
   import { onMount } from "svelte";
-  import Tooltip from "./raam/Tooltip.svelte";
+  import Tooltip from "../../gedeeld/ui/raam/Tooltip.svelte";
   import { t } from "../../i18n/taal.svelte";
   import { Bibliotheek, type Item } from "../bibliotheek/bibliotheek";
   import { stabMappen } from "../bibliotheek/tauri-bestanden";

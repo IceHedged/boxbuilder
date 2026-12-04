@@ -2,7 +2,7 @@
   // Plan UI-vernieuwing, 4.2 (Help): Sneltoetsen… – één overzicht van alle toetsen van de Studio.
   import { t } from "../../../i18n/taal.svelte";
   import type { Sleutel } from "../../../i18n";
-  import Dialoog from "../raam/Dialoog.svelte";
+  import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
 
   let { sluit }: { sluit: () => void } = $props();
   const GROEPEN: [Sleutel, [Sleutel, string][]][] = [

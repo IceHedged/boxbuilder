@@ -2,7 +2,7 @@
   // Plan UI-vernieuwing, 2.4: het venster Stap: alleen het vakje van één stap, groot (G6).
   import { t } from "../../../i18n/taal.svelte";
   import type { Analyse, Studio } from "./toestand.svelte";
-  import Zwevend from "../raam/Zwevend.svelte";
+  import Zwevend from "../../../gedeeld/ui/raam/Zwevend.svelte";
   import { getoondeStap, vakjeVan } from "./stapkeuze";
 
   let { studio, analyse, sluit, doorzichtig = true }: { studio: Studio; analyse: Analyse; sluit: () => void; doorzichtig?: boolean } = $props();

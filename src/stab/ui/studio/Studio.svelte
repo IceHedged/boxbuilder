@@ -23,13 +23,14 @@
   import NotitiesVenster from "./NotitiesVenster.svelte";
   import SneltoetsenVenster from "./SneltoetsenVenster.svelte";
   import VraagVenster from "./VraagVenster.svelte";
-  import Menubalk from "../raam/Menubalk.svelte";
-  import Knop from "../raam/Knop.svelte";
-  import Icoon from "../raam/Icoon.svelte";
-  import Toast from "../raam/Toast.svelte";
-  import Dialoog from "../raam/Dialoog.svelte";
-  import Zwevend, { herstelIndeling } from "../raam/Zwevend.svelte";
-  import type { Menu, MenuRegel, Scherm } from "../raam/menu";
+  import Menubalk from "../../../gedeeld/ui/raam/Menubalk.svelte";
+  import Statusbalk from "../../../gedeeld/ui/raam/Statusbalk.svelte";
+  import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
+  import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
+  import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
+  import Zwevend, { herstelIndeling } from "../../../gedeeld/ui/raam/Zwevend.svelte";
+  import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
   import { AUTOSAVE_MS, type Studio } from "./toestand.svelte";
 
   let {
@@ -633,7 +634,7 @@
   </div>
 
   <!-- 2.5: de statusbalk (SB1–SB7), vaste hoogte, getallen met vaste breedte -->
-  <div class="statusbalk" data-studio-status>
+  <Statusbalk data-studio-status>
     <div class="hulp" data-tip={hintVol}><span>{hintKort}</span></div>
     <div class="vak cursor" data-tip={t("stab.ui.cursorTip")}>{#if studio.cursor && d}x {g(Math.round(studio.cursor[0] * 10) / 10)}&nbsp;&nbsp;d {g(Math.round(studio.cursor[1] * 10) / 10)} mm{/if}</div>
     <div class="vak sel" data-tip={selectieTekst ? undefined : t("stab.p.totaleLengte")}>
@@ -660,7 +661,7 @@
       <button type="button" aria-label={t("stab.studio.wareGrootte")} data-tip={`${t("stab.studio.wareGrootte")} (Ctrl+1)`} onclick={() => canvas?.wareGrootte(pxPerMm())}><Icoon naam="ware-grootte" maat={14} /></button>
       <button type="button" aria-label={t("stab.studio.passend")} data-tip={`${t("stab.studio.passend")} (Ctrl+0)`} onclick={() => canvas?.passend()}><Icoon naam="fit_to_frame" maat={14} /></button>
     </div>
-  </div>
+  </Statusbalk>
 </div>
 
 <MotiefKiezer {studio} />
@@ -878,29 +879,6 @@
     margin: 0;
     padding: 6px;
   }
-  .statusbalk {
-    display: flex;
-    align-items: stretch;
-    height: 24px;
-    flex: none;
-    background: var(--balk);
-    border-top: 1px solid var(--rand);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    min-width: 0;
-  }
-  .statusbalk > div {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0 9px;
-    border-right: 1px solid var(--rand);
-    flex: none;
-  }
-  .statusbalk > :last-child {
-    border-right: 0;
-  }
   .hulp {
     flex: 1 1 auto !important;
     min-width: 0;
@@ -916,7 +894,7 @@
   .sel {
     min-width: 96px;
   }
-  .statusbalk button {
+  :global(.statusbalk) button {
     border: 0;
     background: transparent;
     height: 22px;
@@ -928,7 +906,7 @@
     font: inherit;
     color: inherit;
   }
-  .statusbalk button:hover {
+  :global(.statusbalk) button:hover {
     background: var(--hover);
   }
   .chip {
