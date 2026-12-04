@@ -1,5 +1,23 @@
 # Wijzigingen
 
+## 0.8.2 – 4 december 2026 – plan 0.8.2
+
+Volgens [het plan](docs/Bound%20–%20plan%200.8.2%20bakafstand,%20kabinet%20zonder%20sluitpennen,%20papierbibliotheek,%20exportmelding%20en%20templatekaarten.md). Geen nieuwe bibliotheken (W7): three, zod, @tauri-apps/plugin-fs en plugin-dialog waren er al. Geen nieuwe `SCHEMAVERSIE`: alle nieuwe velden zijn optioneel; bestanden van 0.8.1 en ouder openen zonder melding met dezelfde maten.
+
+- **A, templatekaarten (TN1–TN3, H20.7):** onder een kaart in "Nieuw ontwerp" staat alleen de naam; de buitenmaat, het veld `buiten` en de sleutel `keuze.buiten` zijn weg. Schermafdrukken in `docs/0.6/` (z4, z9) zijn bijgewerkt.
+- **B, melding "Map openen" na de PDF-export (EM1–EM7, H20.10):** `MapOpenen.svelte` en `plaats.ts` staan nu in `src/gedeeld/ui/` (StabApp Studio werkt als in 0.8.1). `kiesEnSchrijf` en `kiesEnSchrijfBinair` geven het pad terug (`null` bij annuleren, `""` in de browser). Na een geslaagde PDF-export staat de melding naast de knop "PDF…"; "Openen" roept `toon_in_verkenner` aan. De CSS-variabelen stonden al op `:root` in `src/gedeeld/thema.css`.
+- **C, kabinet "Geen sluitpennen" (SP1–SP5, H13 en H11.6):** de code GS uit het plan is bezet (wikkel, `src/gedeeld/wikkel/binnen.ts`); gekozen is **SP**. Nieuw in het bestand: **`sluiting.aantal = 0`** (zod: `nonnegative`). `bouwSluiting` geeft dan geen sluiting; O4 zet geen veld `sluiting`; de andere maten blijven gelijk. `TemplateInfo.sluitingKeuze` (alleen O4) toont in het paneel Sluiting "Pen en lus" / "Geen sluitpennen".
+- **D, bakkentoren: onderste en bovenste bak op hun plaats (BA1–BA11, H17.3):** met dak drie afstanden vo, v en vb. Nieuw in het bestand: **`meeOnder`, `meeBoven`, `vo`, `vb`** (parameters). Een nieuw ontwerp: beide schakelaars uit, vo = vb = 1 (B1, via `TemplateInfo.nieuw`); een bestand zonder deze velden: beide aan, zelfde maten als 0.8.1. De rest van de afronding volgt BA5. `afgeleid` krijgt `vo`, `vb`, `vTussen`. Geen andere code rekende de plaats van een bak zelf uit (BA10).
+- **E, papierbibliotheek en papier in 3D (PB1–PB18, PR1–PR10, PO1–PO8, nieuw hoofdstuk H26):**
+  - E1: bibliotheek in `Documenten\Bound\Boxbuilder\Papierbibliotheek\` (scan, werkbeeld, `bibliotheek.json` met zod); in de browser in localStorage. JPG/PNG/WebP (aan de eerste bytes), werkbeeld ≤ 4096 px als JPG 0,9, maat uit dpi (JFIF, PNG `pHYs`), waarschuwing bij een verhouding die > 2 % afwijkt, bewerken, verwijderen naar de prullenbak, dezelfde naam (Vervangen / Beide bewaren). Kern: `kern/papierbibliotheek.ts`; opslag: `ui/bibliotheekopslag.svelte.ts`; venster: `ui/Papierbibliotheek.svelte`.
+  - E2: "+ Papier toevoegen" en "+ papiersoort" openen een menu (`ui/PapierMenu.svelte`): "Nieuw papier (kleur)" of "Uit de bibliotheek…". Nieuw in het bestand: **`Papiersoort.bibliotheek`**. Miniatuur in palet en papierpaneel.
+  - E3: `kern/bekleding/papieruv.ts` (zonder three): ware maat, rechtop, doorlopend patroon rond het midden van het bekledingsvlak. `weergave.ts`: één textuur per bibliotheekpapier, UV's in de geometrie (een klep neemt het patroon mee), opruimen van ongebruikte texturen, de kleur zolang de scan laadt of ontbreekt. `kleurenInBeeld()` meldt de id van het papier; nieuw `uvVan()`.
+  - E4: nieuw in het bestand: **`Bekledingslaag.draai`** (0, 90, 180, 270). Popup bij de muis (⟲, ⟳, Rechtop, hoek), R / Shift+R met het penseel, dezelfde knoppen in "Papier per vlak". Alleen 3D (PO6).
+  - De vier delen E1–E4 staan in één commit: ze wijzigen dezelfde bestanden (App, Papierpaneel, kern).
+- **Tests:** nieuw `tests/h13-geen-sluitpennen.test.ts`, `tests/h26-papierbibliotheek.test.ts`, BA11 in `tests/h17-bakkentoren.test.ts`; UI: `exportmelding.spec.ts`, `bakafstand.spec.ts`, `papierbibliotheek.spec.ts`, en TN/SP in `templatekeuze.spec.ts` en `sluiting.spec.ts`. `tests/h9-bestand.test.ts` leest het regeldocument nu ook met CRLF.
+- **Niet in 0.8.2 (F4):** de scan in de PDF; een vrije hoek en verschuiven van het patroon; een doorlopend patroon om een hoek; "Geen sluitpennen" bij chitsu en bakkentoren; de melding "Map openen" na een SVG-export.
+- **Niet met de hand geproefd (F2):** `npm run tauri dev` is niet gedraaid; de Tauri-functies (bestanden in Documenten, prullenbak, Verkenner) zijn alleen nagebootst getest.
+
 ## Stappenblad: platte draadstukken verdwijnen niet meer in de PDF
 
 Volgens [de analyse](docs/Bound%20–%20analyse%20en%20plan%20stappenblad,%20platte%20draadstukken%20verdwijnen%20in%20de%20PDF.md). Geen nieuwe bibliotheken (W7).

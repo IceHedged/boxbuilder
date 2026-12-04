@@ -50,9 +50,12 @@ test("PS5: penseel in de lijst Toewijzen", async ({ page }) => {
   await expect(bak).toHaveValue(sier3!);
 });
 
-test("PS1: Papier toevoegen → Sierpapier 4 met penseel aan", async ({ page }) => {
+test("PS1, PB13: Papier toevoegen → Nieuw papier (kleur) → Sierpapier 4 met penseel aan", async ({ page }) => {
   await nieuw(page, "o1");
   await page.getByTestId("palet").getByRole("button", { name: /Papier toevoegen/ }).click();
+  // PB13 (plan 0.8.2): eerst een menu; "Nieuw papier (kleur)" = het gedrag van voor 0.8.2
+  await page.getByRole("menuitem", { name: "Nieuw papier (kleur)" }).click();
+  await expect(page.getByTestId("papier-menu")).toHaveCount(0);
   await expect(page.getByTestId("palet").getByRole("button", { name: /Sierpapier 4/ })).toHaveAttribute("aria-pressed", "true");
 });
 
