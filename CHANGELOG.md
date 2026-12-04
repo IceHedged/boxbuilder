@@ -440,6 +440,9 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - Veranderde stapbladen (W4): o3 en o4 stap 2 (T) en "Lade passen"; d2 "Lade passen"; bakkentoren "Bakken verlijmen"; kraagdoos 4k; o4-lade-vakken en o4-kruis-lade 16b; o3a-klein 6; veelhoek-kraag en veelhoek-kraag-vgroef 8; d2-klein 8, o5-klein 6; "Klaar" van o1 en veelhoek zonder deksel.
   - Bekeken: o3-std 2e en 16a, o4-std 16a, d2-std 18a, bakkentoren-d5 12b, bakkentoren-std 13c, o3a-klein 6f, veelhoek-kraag 8k.
   - **Nog niet goed:** bakkentoren-std 13c: de bak komt van onder en de maat van de hoogte staat in de loep op de bodem van de bak. De hoogte van een legplank boven de bodem staat in geen beeld (ook niet in het standaardgeval). De visuele controle en de blinde lezer zijn na P8 niet opnieuw gedraaid.
+- **Release 0.8.1: bouw in GitHub** (geen wijziging in de app):
+  - De eerste bouw van de tag v0.8.1 mislukte: vijf tests van plan 0.8.1 (`tests/h25-sluiting.test.ts` vier, `tests/h25-skelet.test.ts` één) haalden op windows-latest de tijdgrens van 5 s niet. Lokaal duren zij 1 tot 1,6 s. Geen test gaf een fout antwoord.
+  - `vitest.config.ts`: `testTimeout` 20 s. De twee testbestanden maken elk model één keer.
 
 ## Analyse 0.8.1 – 1 december 2026
 

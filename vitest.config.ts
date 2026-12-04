@@ -14,5 +14,8 @@ export default defineConfig({
     // `npm run test:zwaar` (ook in CI).
     exclude: process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"],
     environment: "node",
+    // Release 0.8.1: de computer van GitHub (windows-latest) is drie tot vijf keer trager dan lokaal. Een test van
+    // 1 tot 1,5 s lokaal haalde daar de standaardgrens van 5 s niet (vijf tests, alle een tijdgrens, geen fout).
+    testTimeout: 20000,
   },
 });

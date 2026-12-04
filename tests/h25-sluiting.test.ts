@@ -5,10 +5,15 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 
+// W1: elk model één keer (de tests lezen het model alleen)
+const gemaakt = new Map<string, { r: ReturnType<typeof berekenTemplate> } & ReturnType<typeof maakBeeldmodel>>();
 const maak = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
-  const o = nieuwOntwerpVan(id, "nl");
-  const r = berekenTemplate(o);
-  return { r, ...maakBeeldmodel(o, r) };
+  if (!gemaakt.has(id)) {
+    const o = nieuwOntwerpVan(id, "nl");
+    const r = berekenTemplate(o);
+    gemaakt.set(id, { r, ...maakBeeldmodel(o, r) });
+  }
+  return gemaakt.get(id)!;
 };
 
 describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => {
@@ -128,9 +133,14 @@ describe("SU2f (plan 0.8.1, P7, blinde lezer ronde 3): proef met eigen camera, m
 });
 
 describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden, lusje en proef", () => {
+  const perGeval = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]["stappen"][number]["beelden"]>();
   const stappen = (id: "o3" | "o4" | "o5" | "chitsu" | "bakkentoren", camera: boolean) => {
-    const o = nieuwOntwerpVan(id, "nl", undefined, id);
-    return maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model.stappen.flatMap((s) => s.beelden);
+    const sleutel = `${id}:${camera}`;
+    if (!perGeval.has(sleutel)) {
+      const o = nieuwOntwerpVan(id, "nl", undefined, id);
+      perGeval.set(sleutel, maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model.stappen.flatMap((s) => s.beelden));
+    }
+    return perGeval.get(sleutel)!;
   };
   it("SU2g: twee lussen: het beeld van de sneden heeft het symbool herhaal '× 2'", () => {
     for (const id of ["o4", "chitsu", "bakkentoren"] as const) {

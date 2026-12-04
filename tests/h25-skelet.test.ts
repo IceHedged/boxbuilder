@@ -12,9 +12,14 @@ import { matrix } from "../scripts/analyse-matrix";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 
 const tk = teksten("nl");
+// W1: elk model één keer (de tests lezen het model alleen)
+const modellen = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]>();
 const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
-  const o = nieuwOntwerpVan(id, "nl");
-  return maakBeeldmodel(o, berekenTemplate(o)).model;
+  if (!modellen.has(id)) {
+    const o = nieuwOntwerpVan(id, "nl");
+    modellen.set(id, maakBeeldmodel(o, berekenTemplate(o)).model);
+  }
+  return modellen.get(id)!;
 };
 const zinnen = (m: ReturnType<typeof model>, stap: string) => m.stappen.find((s) => s.id === stap)!.beelden.map((b) => zinTekst(tk, b.zin));
 
