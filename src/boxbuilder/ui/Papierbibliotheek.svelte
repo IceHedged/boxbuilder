@@ -440,7 +440,7 @@
             <div class="kaarten">
         {#each gr.regels as r (r.id)}
           <!-- PB19: een kaart is geen knop (er staan knoppen in); focus met Tab, kiezen met klik, Enter of spatie -->
-          <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} data-papier={r.id}
+          <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} aria-label={`${r.naam} ${maat(r)}`} data-papier={r.id}
             onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)} onkeydown={(e) => kaartToets(r, e)}
             oncontextmenu={(e) => {
               // PB21: het contextmenu bij de muis (in beide standen)
