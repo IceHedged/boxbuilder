@@ -7,7 +7,7 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { grijsbordPaginas, maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 
 const plaat = (code: string, lengte: number, breedte: number, aantal = 1): Plaat => ({ code, lengte, breedte, aantal, dikte: 2, rol: "overig" }) as unknown as Plaat;
 const kraagdoos = () => berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")).karton;
@@ -246,14 +246,17 @@ describe("SM25 (H5.1, plan 0.8.3): schuine delen samen plaatsen", () => {
 
 describe("SM27 (kern): de handleiding tekent het paar met één schuine snee", () => {
   it("D3: een grijsbordpagina met data-snee=schuin en de snijvolgorde; met de schakelaar uit niet", () => {
+    // dezelfde pagina's als in de handleiding (grijsbordPaginas), zonder de rest van de PDF
+    const o = nieuwOntwerpVan("d3", "nl");
+    const s = effectieveStuklijst(o, berekenTemplate(o));
     const pdf = (samenPlaatsen?: boolean) => {
-      const o = { ...nieuwOntwerpVan("d3", "nl"), ...(samenPlaatsen === undefined ? {} : { grijsbord: { samenPlaatsen } }) };
-      return maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: true, print: false }).paginas.filter((p) => p.titel.startsWith("Grijsbord – vel"));
+      const k = grijsbordKeuze(samenPlaatsen === undefined ? {} : { samenPlaatsen });
+      return grijsbordPaginas(s, teksten("nl"), { aftekening: true, print: false }, 2, k.formaten, k.instelling).inhoud.map((p) => p.maak(""));
     };
     const aan = pdf();
     const uit = pdf(false);
     expect(aan.length).toBeLessThan(uit.length);
-    expect(aan.some((p) => p.svg.includes('data-snee="schuin"') && p.svg.includes("Snijd daarna de schuine lijn."))).toBe(true);
-    expect(uit.some((p) => p.svg.includes('data-snee="schuin"'))).toBe(false);
+    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn."))).toBe(true);
+    expect(uit.some((svg) => svg.includes('data-snee="schuin"'))).toBe(false);
   });
 });

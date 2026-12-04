@@ -1,8 +1,32 @@
 # Wijzigingen
 
-## 0.8.3 – plan 0.8.3 (in aanbouw)
+## 0.8.3 – 4 december 2026 – plan 0.8.3
 
-- **E, samen plaatsen van schuine delen (SM1–SM27, H5.1):** nieuw in het bestand: **`grijsbord.samenPlaatsen`** en **`Papiersoort.samenPlaatsen`** (ontbreekt = aan; `false` = de indeling van 0.8.2). SM22: een ontwerp van 0.8.2 opent met de schakelaar aan. De maten van de delen veranderen niet; alleen de plaats op het vel kan veranderen (en het aantal vellen kan kleiner worden: bakkentoren 13 → 11, D2 18 → 15, D3 6 → 5 vellen grijsbord bij standaardmaten).
+Plan 0.8.3: papierbibliotheek (bewerken, categorie, kleur, ware grootte) en samen plaatsen van schuine delen. Geen nieuwe bibliotheken (W7). Geen nieuwe `SCHEMAVERSIE`; `versie` van `bibliotheek.json` blijft 1. Alle nieuwe velden zijn optioneel: bestanden van 0.8.2 en ouder openen zonder melding met dezelfde maten.
+
+- **A, de bibliotheek is de bron (PB19–PB27, H26.5, B7):** een papier uit de bibliotheek heeft in elk ontwerp de naam, kleur, soort en het eerste vel van de bibliotheek (`metBibliotheek`, PB23–PB25c). Wijkt een ontwerp af, dan past de app het aan bij het openen en meldt wat er veranderd is. In het papierpaneel zijn die velden alleen te lezen, met "Bewerken in bibliotheek" en "Loskoppelen" (Ctrl+Z maakt loskoppelen ongedaan). Op de kaarten zijn ✎ en 🗑 zichtbaar bij hover en focus, met de toetsen E, Del en Enter en een contextmenu.
+- **B, categorie (PC1–PC12):** nieuw veld **`categorie`** in `bibliotheek.json`. Een keuzelijst met de bestaande categorieën, "Ordenen op" (onthouden), een filter, groepen met titel en aantal, en "Categorie wijzigen…" voor meer kaarten tegelijk (Ctrl-klik).
+- **C, ordenen op kleur (PK1–PK9):** nieuw veld **`hoofdkleur`** in `bibliotheek.json`, berekend uit een werkbeeld van 64 × 64. Een oude bibliotheek krijgt het veld bij het laden. Er zijn elf kleurgroepen en een stip op elke kaart.
+- **D, ware grootte (PW1–PW10):** ⤢ op een kaart en in het contextmenu toont het origineel (niet het werkbeeld). Toets 1 geeft 100 %, 0 geeft passend. Esc brengt je terug naar de bibliotheek met dezelfde selectie en focus.
+- **E, samen plaatsen van schuine delen (SM1–SM27, H5.1):**
+  - De codes uit het plan, SP1–SP27, waren bezet (SP = "Geen sluitpennen", 0.8.2). Daarom heten ze **SM1–SM27**.
+  - Nieuwe kern: `kern/paren.ts` (paren maken, uitpakken) en `kern/samenplaatsen.ts` (koppeling met de indeling).
+  - De indeling van grijsbord, papier en linnen probeert met en zonder paren en neemt de beste uitkomst.
+  - Nieuw veld **`draai`** (0, 90, 180, 270) in de plaatsing. `gedraaid` blijft bestaan.
+  - De aftekening heeft een gedeelde snee met `as: "schuin"`: één blauwe lijn, labels in de veelhoek, en de snijvolgorde in het controleblok.
+  - Nieuw in het bestand: **`grijsbord.samenPlaatsen`** en **`Papiersoort.samenPlaatsen`**. Ontbreekt het veld, dan staat het aan; `false` geeft de indeling van 0.8.2. Een schakelaar zit in het paneel Grijsbord en per papiersoort.
+  - **SM22:** een ontwerp van 0.8.2 opent met de schakelaar aan. De maten van de delen veranderen niet. Alleen de plaats op het vel kan veranderen, en het aantal vellen kan kleiner worden. Grijsbord bij standaardmaten: bakkentoren 13 → 11, D2 18 → 15, D3 6 → 5. Templates met alleen rechthoeken geven dezelfde indeling als 0.8.2.
+  - **Afwijkingen van het plan:**
+    - SM17: de sleutel heet `afteken.gedeeldeSchuin`, zoals de andere sleutels van de aftekening (het plan noemt `aftekening.gedeeldeSchuin`).
+    - SM20: de snijvolgorde staat in het controleblok van de aftekentekening (app en handleiding). De stap "Karton snijden" kent de indeling niet en verwijst al naar die tekening.
+    - SM25: D3 (diagonale kubus) en D6 (molenwiek) hebben geen schuine kartondelen. De test gebruikt bakkentoren, D2 en D3.
+    - De controlelijst H20 (punt 2, "A4 alleen als nodig") telt een paar als één deel (SM5).
+- **Tests:**
+  - Nieuw: `tests/h5-samen-plaatsen.test.ts`.
+  - SM25 en SM27 in `tests/h24-grijsbord.test.ts`; PB/PC/PK in `tests/h26-papierbibliotheek.test.ts`.
+  - UI: `papierbibliotheek.spec.ts` (PB27, PC12, PK9, PW10) en `samen-plaatsen.spec.ts`.
+- **Niet in 0.8.3 (F4):** samen plaatsen van concave veelhoeken; spiegelen bij grijsbord; vrije hoeken voor een paar; een schaal in mm in "Ware grootte"; meer categorieën per papier; slepen naar een andere categorie.
+- **Niet met de hand geproefd (F2):** `npm run tauri dev` en de proef met een scan van 600 dpi, A3, zijn niet gedaan. De bibliotheek en ware grootte zijn alleen in de browser (Playwright) getest.
 
 ## 0.8.2 – 4 december 2026 – plan 0.8.2
 
