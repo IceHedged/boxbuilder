@@ -21,7 +21,7 @@ Volgens [het plan](docs/Bound%20–%20plan%20stappenblad,%20extra%20rij%20in%20d
 - **Bewust anders dan de Python-referentie:** de kop en de indeling van 3 kolommen. `tests/stab/s3-stappenblad.test.ts` vergelijkt 3 kolommen nu alle pagina's samen (teksten, x en lettergrootte; `vergelijkVakjes` in `tests/stab/helpers/pdfvergelijk.ts`) en eist `pages ≤ referentie`. Nieuw: `tests/stab/s10-stappenblad-kop.test.ts`.
 - Open vragen V1–V3 uit het plan zijn niet beslist; uitgevoerd zijn de voorstellen (geen kleinere ruimte tussen rijen, geen kader om de legenda, ondertitel ongewijzigd).
 
-## 0.8.1 (in uitvoering) – plan 0.8.1
+## 0.8.1 – 4 december 2026 – plan 0.8.1
 
 Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rapport.md). Besluit gebruiker (2 december 2026): de voorstellen V1 tot V12 zijn akkoord; voor de middenklep van D7 geldt het besluit van 1 december, niet V1. Regeldocument: N48 en de tabel in 25.10.
 
