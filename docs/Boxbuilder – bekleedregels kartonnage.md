@@ -1874,6 +1874,9 @@ De kaarten en de PDF-titels gebruiken vaste namen (i18n `template.*`): Doosje me
 | TK3 | SVG-frames (24 per beweging) met de isometrie van de templatekaart, gemaakt bij de eerste hover en bewaard. Geen WebGL per kaart. |
 | TK4 | `prefers-reduced-motion`: geen animatie; de kaart toont bij hover de open stand. |
 | TK5 | Test (Playwright): hover op "Clamshell met lade" wisselt ten minste 10 frames en eindigt op het dichte frame; met reduced motion één wissel. |
+| TN1 | Vanaf 0.8.2: een kaart toont alleen de tekening en de naam. Geen buitenmaat onder de kaart (plan 0.8.2, A). |
+| TN2 | De tekening en de beweging bij hover (TK1–TK4) blijven. |
+| TN3 | Test (Playwright): op geen enkele kaart staat een maat; elke kaart heeft een naam. |
 
 ### 20.8 Terminologie (vanaf 0.6, N18)
 

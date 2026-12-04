@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Plan 0.2, 2.4; plan 0.6, 8.1 (N19): "Nieuw ontwerp" toont 19 kaarten met vaste namen: tekening, naam en buitenmaat.
+  // Plan 0.2, 2.4; plan 0.6, 8.1 (N19): "Nieuw ontwerp" toont 19 kaarten met vaste namen: tekening en naam (TN1, plan 0.8.2: geen buitenmaat meer).
   // TK1–TK4: bij hover (muis of focus) speelt de kaart één keer de beweging dicht → open (0,8 s), 0,4 s stil, open →
   // dicht (0,8 s). De frames (24 per beweging, TK3) komen uit de kern (standVan) en worden bij de eerste hover gemaakt
   // en bewaard. Met prefers-reduced-motion toont de kaart bij hover de open stand (TK4).
-  import { getal, type Sleutel } from "../../i18n";
+  import type { Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../kern/templates";
   import type { Ontwerp, TemplateId } from "../kern/ontwerp";
@@ -17,7 +17,6 @@
     preset?: string;
     naam: string;
     svg: string;
-    buiten: string;
   }
 
   const BEWEGING = 800;
@@ -25,18 +24,15 @@
   const N = 24;
 
   const kaarten = $derived.by(() => {
-    const g = (w: number) => getal(taal.huidig, w);
     return KAARTEN.map((k): Kaart => {
       const naam = t(k.naam as Sleutel);
       const r = berekenTemplate(nieuwOntwerpVan(k.template, taal.huidig, k.preset, naam));
-      const m = r.buitenmaat;
       return {
         sleutel: `${k.template}-${k.preset ?? ""}`,
         template: k.template,
         ...(k.preset ? { preset: k.preset } : {}),
         naam,
         svg: templatekaartFrames(r, 1)[0]!,
-        buiten: t("keuze.buiten").replace("{maat}", `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`),
       };
     });
   });
@@ -124,7 +120,6 @@
           <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG uit de kern -->
           <span class="tekening">{@html tekening(k)}</span>
           <strong>{k.naam}</strong>
-          <span class="maat">{k.buiten}</span>
         </button>
       {/each}
     </div>
@@ -180,10 +175,6 @@
     display: block;
     width: 160px;
     height: 110px;
-  }
-  .maat {
-    color: #777;
-    font-size: 0.8rem;
   }
   .onder {
     display: flex;

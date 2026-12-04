@@ -67,3 +67,16 @@ test("Z4: clamshell met lade open in 3D (zelfde stand als het voorblad, AZ4)", a
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.6/z4-clamshell-met-lade-3d-open.png" });
 });
+
+test("TN1–TN3 (plan 0.8.2, A): op geen enkele kaart staat een maat; elke kaart heeft een naam", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nieuw" }).click();
+  const kaarten = page.locator("button.kaart");
+  await expect(kaarten).toHaveCount(19);
+  for (const tekst of await kaarten.allInnerTexts()) {
+    expect(tekst.trim().length).toBeGreaterThan(0);
+    expect(tekst).not.toMatch(/\d\s*×\s*\d/);
+    expect(tekst).not.toMatch(/buiten/i);
+  }
+  await expect(page.locator("button.kaart .maat")).toHaveCount(0);
+});
