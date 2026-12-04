@@ -9,6 +9,8 @@ import {
   hoogteUitScan,
   categorieen,
   groepeer,
+  hoofdkleur,
+  kleurgroep,
   koppelLos,
   normaalCategorie,
   leesBibliotheek,
@@ -311,5 +313,73 @@ describe("PC8: groepeer", () => {
     expect(namen(groepeer(lijst, "categorie", { categorie: "marmer" }))).toEqual([["Marmer", ["Blauw 9", "Blauw 10", "Zeegroen"]]]);
     expect(namen(groepeer(lijst, "naam", { categorie: null }))).toEqual([[null, ["Agaat", "Wit"]]]);
     expect(groepeer(lijst, "naam", { categorie: "Leer" })).toEqual([]);
+  });
+});
+
+describe("PK2, PK9: hoofdkleur", () => {
+  const pixels = (delen: [number, [number, number, number]][]) => {
+    const uit: number[] = [];
+    for (const [n, [r, g, b]] of delen) for (let i = 0; i < n; i++) uit.push(r, g, b, 255);
+    return uit;
+  };
+  it("70 % rood en 30 % wit = rood", () => {
+    expect(kleurgroep(hoofdkleur(pixels([[70, [200, 30, 30]], [30, [255, 255, 255]]])))).toBe("rood");
+    expect(hoofdkleur(pixels([[70, [200, 30, 30]], [30, [255, 255, 255]]]))).toBe("#c81e1e");
+  });
+  it("grijs met 2 % blauw = grijs", () => {
+    expect(kleurgroep(hoofdkleur(pixels([[98, [128, 128, 128]], [2, [20, 40, 220]]])))).toBe("grijs");
+  });
+  it("een bak onder 1 % telt niet; doorzichtige pixels tellen niet", () => {
+    expect(hoofdkleur([...pixels([[1, [0, 0, 255]]]), ...pixels([[0, [0, 0, 0]]])])).toBe("#0000ff");
+    expect(hoofdkleur([0, 0, 255, 0, 255, 0, 0, 255])).toBe("#ff0000");
+  });
+  it("het gemiddelde van de winnende bak", () => {
+    expect(hoofdkleur(pixels([[50, [200, 30, 30]], [50, [220, 50, 50]], [40, [30, 30, 200]]]))).toBe("#d22828");
+  });
+});
+
+describe("PK5: kleurgroep (grenzen)", () => {
+  it.each([
+    ["#ffffff", "wit"],
+    ["#dadada", "wit"],
+    ["#d8d8d8", "grijs"],
+    ["#272727", "grijs"],
+    ["#252525", "zwart"],
+    ["#200505", "zwart"],
+    ["#6b3a1a", "bruin"],
+    ["#ff0000", "rood"],
+    ["#ff003c", "rood"],
+    ["#ff0044", "roze"],
+    ["#ff4000", "oranje"],
+    ["#ffaa00", "geel"],
+    ["#ffee00", "geel"],
+    ["#22aa22", "groen"],
+    ["#2266cc", "blauw"],
+    ["#7a22cc", "paars"],
+    ["#e040c0", "roze"],
+  ])("%s → %s", (hex, groep) => {
+    expect(kleurgroep(hex)).toBe(groep);
+  });
+});
+
+describe("PK6: groepeer op kleur", () => {
+  const p = (naam: string, hoofd: string, categorie?: string): PapierRegel => ({ ...regel, id: naam, naam, hoofdkleur: hoofd, ...(categorie ? { categorie } : {}) });
+  const lijst = [p("Zwart", "#111111"), p("Wit", "#fafafa"), p("Lichtblauw", "#99bbee"), p("Donkerblauw", "#112266"), p("Rood", "#cc2020", "Marmer"), p("Roze", "#e040c0"), p("Bruin", "#6b3a1a", "Marmer")];
+  it("groepen in vaste volgorde, lege weg; in een groep van licht naar donker", () => {
+    expect(groepeer(lijst, "kleur").map((g) => [g.kleur, g.regels.map((r) => r.naam)])).toEqual([
+      ["rood", ["Rood"]],
+      ["blauw", ["Lichtblauw", "Donkerblauw"]],
+      ["roze", ["Roze"]],
+      ["bruin", ["Bruin"]],
+      ["wit", ["Wit"]],
+      ["zwart", ["Zwart"]],
+    ]);
+  });
+  it("eerst het filter", () => {
+    expect(groepeer(lijst, "kleur", { categorie: "Marmer" }).map((g) => g.kleur)).toEqual(["rood", "bruin"]);
+  });
+  it("zonder hoofdkleur: de kleur", () => {
+    const { hoofdkleur: _, ...zonder } = p("Oud", "#000000");
+    expect(groepeer([{ ...zonder, kleur: "#22aa22" }], "kleur")[0]!.kleur).toBe("groen");
   });
 });

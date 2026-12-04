@@ -24,6 +24,8 @@ export interface PapierRegel {
   toegevoegd: string;
   /** PC1 (vanaf 0.8.3): één categorie, vrije tekst (getrimd, ≤ 40 tekens); ontbreekt = "Zonder categorie". */
   categorie?: string;
+  /** PK1 (vanaf 0.8.3): de hoofdkleur van de scan (hex), om op kleur te ordenen; `kleur` blijft voor PDF en 3D (B3). */
+  hoofdkleur?: string;
 }
 
 const positief = z.number().positive();
@@ -45,6 +47,7 @@ export const bibliotheekSchema = z.object({
       toegevoegd: z.string(),
       // PC1: elk nieuw veld staat in het schema (z.object laat onbekende velden weg)
       categorie: z.string().max(40).optional(),
+      hoofdkleur: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     }),
   ),
 });
@@ -303,6 +306,8 @@ export interface Groep {
   sleutel: string;
   titel: string | null;
   zonder?: boolean;
+  /** PK6: de kleurgroep (ordenen op kleur); de titel komt uit de vertaling. */
+  kleur?: Kleurgroep;
   regels: PapierRegel[];
 }
 
@@ -312,6 +317,18 @@ const opNaam = (a: PapierRegel, b: PapierRegel) => a.naam.localeCompare(b.naam, 
 export function groepeer(regels: PapierRegel[], orden: Orden, filter: CategorieFilter = null): Groep[] {
   const sleutel = (r: PapierRegel) => r.categorie?.trim().toLowerCase() || null;
   const zichtbaar = filter ? regels.filter((r) => sleutel(r) === (filter.categorie?.trim().toLowerCase() || null)) : regels;
+  if (orden === "kleur") {
+    // PK6: per kleurgroep; in de groep op tint (rood vanaf 345°), dan van licht naar donker
+    const met = zichtbaar.map((r) => {
+      const hex = r.hoofdkleur ?? r.kleur;
+      const [h, , l] = hsl(...rgbVan(hex));
+      return { r, groep: kleurgroep(hex), tint: (h + 15) % 360, l };
+    });
+    return KLEURGROEPEN.flatMap((k) => {
+      const in_ = met.filter((m) => m.groep === k).sort((a, b) => a.tint - b.tint || b.l - a.l || opNaam(a.r, b.r));
+      return in_.length ? [{ sleutel: `k:${k}`, titel: null, kleur: k, regels: in_.map((m) => m.r) }] : [];
+    });
+  }
   if (orden === "categorie") {
     const per = new Map<string | null, PapierRegel[]>();
     for (const r of zichtbaar) per.set(sleutel(r), [...(per.get(sleutel(r)) ?? []), r]);
@@ -322,4 +339,73 @@ export function groepeer(regels: PapierRegel[], orden: Orden, filter: CategorieF
     return groepen;
   }
   return zichtbaar.length ? [{ sleutel: "alle", titel: null, regels: [...zichtbaar].sort(opNaam) }] : [];
+}
+
+// ---------------------------------------------------------------- hoofdkleur (PK)
+
+const rgbVan = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+
+/** HSL uit RGB (0–255): h in graden (0–360), s en l van 0 tot 1. */
+export function hsl(r: number, g: number, b: number): [number, number, number] {
+  const [x, y, z] = [r / 255, g / 255, b / 255];
+  const max = Math.max(x, y, z);
+  const min = Math.min(x, y, z);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = max === x ? ((y - z) / d) % 6 : max === y ? (z - x) / d + 2 : (x - y) / d + 4;
+  h *= 60;
+  if (h < 0) h += 360;
+  return [h, Math.min(1, s), l];
+}
+
+/** PK2: de bak van een pixel: grijs (5 naar lichtheid) of tint (12) × lichtheid (3). */
+function bak(h: number, s: number, l: number): string {
+  if (s < 0.15) return `g${Math.min(4, Math.floor(l * 5))}`;
+  return `t${Math.floor(h / 30) % 12}:${l < 0.3 ? 0 : l <= 0.7 ? 1 : 2}`;
+}
+
+/** PK2: de hoofdkleur (hex) uit RGBA-pixels (64 × 64): de grootste bak (≥ 1 %), daarvan de gemiddelde RGB. */
+export function hoofdkleur(rgba: ArrayLike<number>): string {
+  const bakken = new Map<string, { n: number; r: number; g: number; b: number }>();
+  let totaal = 0;
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    if (rgba[i + 3]! < 128) continue;
+    const [r, g, b] = [rgba[i]!, rgba[i + 1]!, rgba[i + 2]!];
+    const k = bak(...hsl(r, g, b));
+    const v = bakken.get(k) ?? { n: 0, r: 0, g: 0, b: 0 };
+    v.n += 1;
+    v.r += r;
+    v.g += g;
+    v.b += b;
+    bakken.set(k, v);
+    totaal += 1;
+  }
+  let beste: { n: number; r: number; g: number; b: number } | null = null;
+  for (const v of bakken.values()) if (v.n >= totaal * 0.01 && (!beste || v.n > beste.n)) beste = v;
+  if (!beste) return "#cccccc";
+  const hex = (x: number) => Math.round(x / beste!.n).toString(16).padStart(2, "0");
+  return `#${hex(beste.r)}${hex(beste.g)}${hex(beste.b)}`;
+}
+
+/** PK5, PK6: de kleurgroepen, in de volgorde van de weergave. */
+export const KLEURGROEPEN = ["rood", "oranje", "geel", "groen", "blauw", "paars", "roze", "bruin", "wit", "grijs", "zwart"] as const;
+export type Kleurgroep = (typeof KLEURGROEPEN)[number];
+
+/** PK5: de kleurgroep van een kleur (hex); de regels in deze volgorde getoetst. */
+export function kleurgroep(hex: string): Kleurgroep {
+  const [h, s, l] = hsl(...rgbVan(hex));
+  if (s < 0.15 && l >= 0.85) return "wit";
+  if (s < 0.15 && l >= 0.15) return "grijs";
+  if (l < 0.15) return "zwart";
+  // ook verzadiging < 0,15 kan hier niet meer komen: l ≥ 0,85 of l ≥ 0,15 is al gevangen
+  if (h >= 15 && h < 50 && l < 0.45) return "bruin";
+  if (h >= 345 || h < 15) return "rood";
+  if (h < 40) return "oranje";
+  if (h < 70) return "geel";
+  if (h < 165) return "groen";
+  if (h < 255) return "blauw";
+  if (h < 290) return "paars";
+  return "roze";
 }

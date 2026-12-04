@@ -2450,3 +2450,19 @@ Besluiten (plan 0.8.3): B1 één categorie per papier, vrije tekst met voorstell
 | PC10 | Kiezen, Ctrl-klik, Del en "Toevoegen" werken over alle zichtbare groepen. Een kaart die door het filter verdwijnt, is niet meer gekozen. |
 | PC11 | Een papier in een ontwerp verandert niet door een categorie (de categorie is alleen voor de bibliotheek). |
 | PC12 | Test: schema (schrijven → lezen houdt `categorie`; > 40 tekens geweigerd; oud bestand zonder categorie); `normaalCategorie`; `groepeer` (Naam, Categorie met "Zonder categorie" als laatste, filter); UI: twee categorieën geven twee blokken met titel en aantal; het filter; "Categorie wijzigen…" voor twee kaarten; de volgende scan krijgt de vorige categorie; de ordening blijft na herstart. |
+
+### 26.7 Hoofdkleur en ordenen op kleur (PK, vanaf 0.8.3)
+
+Besluit B3 (plan 0.8.3): ordenen op kleur gebruikt de nieuwe `hoofdkleur`; `kleur` (gemiddelde kleur) blijft voor de PDF en 3D.
+
+| # | Regel |
+| --- | --- |
+| PK1 | Een regel in `bibliotheek.json` heeft een optionele `hoofdkleur` (hex). |
+| PK2 | Hoofdkleur (`hoofdkleur(rgba)`, kern): uit een versie van 64 × 64 px. Per pixel HSL. Verzadiging < 0,15: één van vijf grijsbakken naar de lichtheid. Anders: 12 tinten (30°) × 3 lichtheden (< 0,3; 0,3–0,7; > 0,7). Bakken met minder dan 1 % van de pixels tellen niet. De bak met de meeste pixels wint; de hoofdkleur is de gemiddelde RGB van die bak. (Doorzichtige pixels tellen niet.) |
+| PK3 | Bij een nieuwe scan maakt het werkbeeld ook de versie van 64 × 64; Bewaren schrijft `hoofdkleur`. |
+| PK4 | Een regel zonder `hoofdkleur` (bibliotheek van 0.8.2): bij het laden berekent Bound hem uit het werkbeeld en schrijft `bibliotheek.json` één keer opnieuw. Geen werkbeeld: de `kleur` geldt (niet bewaard). |
+| PK5 | Kleurgroep (`kleurgroep(hex)`, kern), in deze volgorde getoetst (h in graden, s en l van 0 tot 1): Wit (s < 0,15 en l ≥ 0,85), Grijs (s < 0,15 en 0,15 ≤ l < 0,85), Zwart (l < 0,15), Bruin (h 15–50 en l < 0,45), Rood (h ≥ 345 of < 15), Oranje (15–40), Geel (40–70), Groen (70–165), Blauw (165–255), Paars (255–290), Roze (290–345). |
+| PK6 | Ordenen op kleur: groepen in de volgorde Rood, Oranje, Geel, Groen, Blauw, Paars, Roze, Bruin, Wit, Grijs, Zwart; lege groepen vallen weg. In een groep op tint (rood begint bij 345°), dan van licht naar donker. Het filter (PC7) gaat voor. |
+| PK7 | Elke kaart toont links van de naam een stip van 8 px in de hoofdkleur. |
+| PK8 | De hoofdkleur verandert niets aan een ontwerp (B3). |
+| PK9 | Test: 70 % rood en 30 % wit = rood; grijs met 2 % blauw = grijs; de grenzen van `kleurgroep`; de volgorde van `groepeer` op kleur; UI: een bibliotheek zonder hoofdkleur krijgt hem bij het laden. |

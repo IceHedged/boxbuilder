@@ -305,6 +305,7 @@
         <select value={orden} data-testid="bib-orden" onchange={(e) => zetOrden(e.currentTarget.value as Orden)}>
           <option value="naam">{t("bib.ordenNaam")}</option>
           <option value="categorie">{t("bib.ordenCategorie")}</option>
+          <option value="kleur">{t("bib.ordenKleur")}</option>
         </select>
       </label>
       {#if alleCategorieen.length}
@@ -420,8 +421,8 @@
         {#each groepen as gr (gr.sleutel)}
           <section class="groep" data-groep={gr.sleutel} role="group" aria-label={gr.titel ?? (gr.zonder ? t("bib.geenCategorie") : t("bib.titel"))}>
             <!-- zonder enige categorie: geen titel -->
-            {#if gr.titel !== null || (gr.zonder && alleCategorieen.length > 0)}
-              <h3 class="groeptitel">{gr.titel ?? t("bib.geenCategorie")} · {gr.regels.length}</h3>
+            {#if gr.titel !== null || gr.kleur || (gr.zonder && alleCategorieen.length > 0)}
+              <h3 class="groeptitel">{gr.kleur ? t(`kleur.${gr.kleur}`) : (gr.titel ?? t("bib.geenCategorie"))} · {gr.regels.length}</h3>
             {/if}
             <div class="kaarten">
         {#each gr.regels as r (r.id)}
@@ -438,7 +439,8 @@
             {:else}
               <span class="geen-beeld" style:background={r.kleur} title={t("bib.nietGevonden")}></span>
             {/if}
-            <strong>{r.naam}</strong>
+            <!-- PK7: een stip in de hoofdkleur links van de naam -->
+            <strong><span class="hoofdkleur" style:background={r.hoofdkleur ?? r.kleur} data-hoofdkleur={r.hoofdkleur ?? r.kleur}></span>{r.naam}</strong>
             <span class="maat">{maat(r)}</span>
             <span class="acties">
               <button type="button" title={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
@@ -560,6 +562,16 @@
   .groep + .groep {
     border-top: 1px solid var(--rand, #ddd5c6);
     padding-top: 0.5rem;
+  }
+  .hoofdkleur {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
   }
   .groeptitel {
     margin: 0 0 0.4rem;

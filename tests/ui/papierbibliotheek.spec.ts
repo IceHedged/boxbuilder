@@ -375,3 +375,40 @@ test("PC12 (plan 0.8.3): categorie bij scans, groepen met titel en aantal, filte
   await expect(bib.getByTestId("bib-orden")).toHaveValue("naam");
   await expect(bib.locator(".groeptitel")).toHaveCount(0);
 });
+
+test("PK9 (plan 0.8.3): hoofdkleur bij een scan; een bibliotheek zonder hoofdkleur krijgt hem bij het laden; ordenen op kleur", async ({ page }) => {
+  await nieuw(page);
+  await openBeheer(page);
+  const bib = page.getByTestId("papierbibliotheek");
+  await bib.getByTestId("bib-invoer").setInputFiles([{ name: "Rood.jpg", mimeType: "image/jpeg", buffer: await jpg(page, 200, 100) }]);
+  await bib.getByTestId("bib-breedte").fill("200");
+  await bib.getByTestId("bib-hoogte").fill("100");
+  await bib.getByTestId("bib-formulier").getByRole("button", { name: "Bewaren" }).click();
+  await expect(bib.locator(".kaart")).toHaveCount(1);
+  const stip = bib.locator(".kaart .hoofdkleur");
+  await expect(stip).toHaveAttribute("data-hoofdkleur", /^#[0-9a-f]{6}$/);
+  const hoofd = await stip.getAttribute("data-hoofdkleur");
+  // PK6: ordenen op kleur: één groep "Rood"
+  await bib.getByTestId("bib-orden").selectOption("kleur");
+  await expect(bib.locator(".groeptitel")).toHaveText(["Rood · 1"]);
+  // PK4: de bibliotheek van 0.8.2 (zonder hoofdkleur): bij het laden berekend en één keer bewaard
+  const json = () =>
+    page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem("bound.boxbuilder.papierbibliotheek")!) as { b: [string, string | null][] };
+      return JSON.parse(d.b.find(([k]) => k.endsWith("bibliotheek.json"))![1]!) as { papieren: { hoofdkleur?: string }[] };
+    });
+  expect((await json()).papieren[0]!.hoofdkleur).toBe(hoofd);
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("bound.boxbuilder.papierbibliotheek")!) as { b: [string, string | null][] };
+    const i = d.b.findIndex(([k]) => k.endsWith("bibliotheek.json"));
+    const j = JSON.parse(d.b[i]![1]!) as { papieren: { hoofdkleur?: string }[] };
+    for (const p of j.papieren) delete p.hoofdkleur;
+    d.b[i]![1] = JSON.stringify(j);
+    localStorage.setItem("bound.boxbuilder.papierbibliotheek", JSON.stringify(d));
+  });
+  expect((await json()).papieren[0]!.hoofdkleur).toBeUndefined();
+  await page.reload();
+  await openBeheer(page);
+  await expect(stip).toHaveAttribute("data-hoofdkleur", hoofd!);
+  expect((await json()).papieren[0]!.hoofdkleur).toBe(hoofd);
+});

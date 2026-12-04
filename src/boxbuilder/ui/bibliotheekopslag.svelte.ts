@@ -10,6 +10,7 @@ import {
   normaalCategorie,
   dpiVan,
   gemiddeldeKleur,
+  hoofdkleur,
   leesBibliotheek,
   maatUitDpi,
   naamUitBestand,
@@ -114,9 +115,49 @@ export async function werkbeeld(id: string): Promise<Blob | null> {
   }
 }
 
+/** PK2, PK3: de hoofdkleur uit een versie van 64 × 64 px. */
+function hoofdkleurVan(beeld: ImageBitmap): string {
+  const doek = document.createElement("canvas");
+  doek.width = doek.height = 64;
+  const c = doek.getContext("2d", { willReadFrequently: true })!;
+  c.drawImage(beeld, 0, 0, 64, 64);
+  return hoofdkleur(c.getImageData(0, 0, 64, 64).data);
+}
+
+/**
+ * PK4: regels zonder hoofdkleur (bibliotheek van 0.8.2): uit het werkbeeld berekenen en bibliotheek.json één keer
+ * opnieuw schrijven. Zonder werkbeeld geldt de kleur (in het geheugen, niet bewaard).
+ */
+async function vulHoofdkleur(regels: PapierRegel[]): Promise<PapierRegel[]> {
+  if (regels.every((r) => r.hoofdkleur)) return regels;
+  const { fs, map } = await opslagVan();
+  let bewaren = false;
+  const uit: PapierRegel[] = [];
+  const geenWerkbeeld = new Set<string>();
+  for (const r of regels) {
+    if (r.hoofdkleur) {
+      uit.push(r);
+      continue;
+    }
+    try {
+      const pad = `${map}/${r.werkbeeld}`;
+      if (!(await fs.bestaat(pad))) throw new Error("weg");
+      const beeld = await createImageBitmap(new Blob([(await fs.leesBinair(pad)) as BlobPart], { type: "image/jpeg" }));
+      uit.push({ ...r, hoofdkleur: hoofdkleurVan(beeld) });
+      beeld.close();
+      bewaren = true;
+    } catch {
+      uit.push(r);
+      geenWerkbeeld.add(r.id);
+    }
+  }
+  if (bewaren) await schrijfJson(uit);
+  return uit.map((r) => (geenWerkbeeld.has(r.id) ? { ...r, hoofdkleur: r.kleur } : r));
+}
+
 /** PB2: de bibliotheek lezen (bij de start en na elke wijziging) en de miniaturen klaarzetten. */
 export async function laadBibliotheek(): Promise<void> {
-  const regels = await leesJson();
+  const regels = await vulHoofdkleur(await leesJson());
   const urls: Record<string, string> = {};
   for (const url of Object.values(bib.urls)) URL.revokeObjectURL(url);
   bib.regels = regels;
@@ -168,7 +209,7 @@ export async function leesScan(bestand: File): Promise<NieuweScan | "formaat"> {
 export const standaardNaam = (s: NieuweScan) => naamUitBestand(s.bestand);
 
 /** PB5, B5: werkbeeld (JPG 0,9, lange zijde ≤ 4096 en ≤ de textuurgrens) en de gemiddelde kleur. */
-async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur: string }> {
+async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur: string; hoofd: string }> {
   const beeld = await createImageBitmap(new Blob([data as BlobPart]));
   const maat = werkbeeldMaat({ breedte: beeld.width, hoogte: beeld.height }, maxTextuur());
   const doek = document.createElement("canvas");
@@ -182,9 +223,11 @@ async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur
   const k = klein.getContext("2d", { willReadFrequently: true })!;
   k.drawImage(beeld, 0, 0, 16, 16);
   const kleur = gemiddeldeKleur(k.getImageData(0, 0, 16, 16).data);
+  // PK3: de hoofdkleur uit 64 × 64
+  const hoofd = hoofdkleurVan(beeld);
   beeld.close();
   const blob = await new Promise<Blob>((klaar, fout) => doek.toBlob((b) => (b ? klaar(b) : fout(new Error("werkbeeld"))), "image/jpeg", 0.9));
-  return { jpg: new Uint8Array(await blob.arrayBuffer()), kleur };
+  return { jpg: new Uint8Array(await blob.arrayBuffer()), kleur, hoofd };
 }
 
 /** PB6, PB11: een scan bewaren. `vervang` = id van een papier met dezelfde naam dat weg moet ("Vervangen"). */
@@ -193,7 +236,7 @@ export async function bewaarScan(scan: NieuweScan, velden: PapierVelden, vervang
   const regels = await leesJson();
   const id = nieuweId(regels.map((r) => r.id));
   const namen = bestandsnamen(id, scan.formaat);
-  const { jpg, kleur } = await maakWerkbeeld(scan.data);
+  const { jpg, kleur, hoofd } = await maakWerkbeeld(scan.data);
   await fs.maakMap(map);
   await fs.schrijfBinair(`${map}/${namen.origineel}`, scan.data);
   await fs.schrijfBinair(`${map}/${namen.werkbeeld}`, jpg);
@@ -205,6 +248,7 @@ export async function bewaarScan(scan: NieuweScan, velden: PapierVelden, vervang
     ...(velden.looprichting ? { looprichting: velden.looprichting } : {}),
     soort: velden.soort,
     kleur,
+    hoofdkleur: hoofd,
     origineel: namen.origineel,
     werkbeeld: namen.werkbeeld,
     toegevoegd: new Date().toISOString().slice(0, 10),
