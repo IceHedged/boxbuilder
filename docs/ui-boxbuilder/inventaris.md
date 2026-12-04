@@ -1,12 +1,12 @@
 # Inventaris Boxbuilder-UI: waar elke functie naartoe gaat (0.8.4)
 
-5 dec 2026. Bouwplan 0.8.4, stap B (11.1). Bron: `src/boxbuilder/ui/` op `main` (stand 0.8.2: `App.svelte` en alle panelen, sneltoetsen, vensters, popups en `data-testid`'s) en de branch van 0.8.3 (`origin/claude/relaxed-pascal-1cmeex`, nog niet in `main`; zie de open punten). Begin: bijlage 1 van het bouwplan.
+5 dec 2026. Bouwplan 0.8.4, stap B (11.1). Bron: `src/boxbuilder/ui/` van release 0.8.3 (tag `v0.8.3`, op 5 dec in deze branch samengevoegd): `App.svelte` en alle panelen, sneltoetsen, vensters, popups en `data-testid`'s. Begin: bijlage 1 van het bouwplan.
 
 **Kolommen.** *Nu*: de plaats in de huidige UI. *Nieuw*: de plaats na 0.8.4 (met de regel uit het bouwplan). *testid*: de `data-testid` nu (blijft waar het kan, bouwplan 3). *Test*: de test die de functie in de nieuwe UI bewijst (T4). `ui/…` = een bestaande Playwright-test die mee verhuist; `unit/…` = een bestaande unit-test; **nieuw X** = een nieuwe test in stap X; **hand** = een handmatige controle in stap K (lijst onderaan).
 
 **⚑ =** het bouwplan noemt geen plaats voor deze functie; Claude koos de plaats volgens het plan (de eenvoudigste uitleg, SP6). Controleer deze regels in het bijzonder.
 
-**(0.8.3)** = de functie staat op de branch van 0.8.3, nog niet in `main`.
+**(0.8.3)** = de functie kwam erbij in 0.8.3 (plan 0.8.3: papierbibliotheek, schuine delen samen plaatsen).
 
 ## 1. Kop, bestand en meldingen (`App.svelte`)
 
@@ -191,7 +191,7 @@
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I135 | Papiersoorten: kleur, naam, soort, verwijderen | Papierpaneel | Weergave Vellen + optiezone; de soorten ook in Hoofdmenu › Papier (bijlage 1) | – | unit/h16-papier-datamodel + nieuw E |
+| I135 | Papiersoorten: kleur, naam, soort, verwijderen (bij een bibliotheekpapier alleen lezen, 0.8.3) | Papierpaneel | Weergave Vellen + optiezone; de soorten ook in Hoofdmenu › Papier (bijlage 1) | `soort-naam` | unit/h16-papier-datamodel + nieuw E |
 | I136 | Rol of vel, rolbreedte | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `rol-…` | nieuw E |
 | I137 | Vellen: maat, looprichting, + vel, verwijderen | Papierpaneel | Weergave Vellen | – | nieuw E |
 | I138 | + papiersoort (menu) | Papierpaneel | Weergave Vellen + venster Palet | – | ui/palet |
@@ -201,10 +201,10 @@
 | I142 | Aftekeningen: bekijken / verbergen | Papierpaneel | Weergave Vellen | – | nieuw E |
 | I143 | Aftekening opslaan (SVG) | Papierpaneel | Export › Print 1:1 ⚑ + knop in Weergave Vellen | – | nieuw I |
 | I144 | Papierlijst: oppervlak, rol, min. vel, vellen | `Papierlijst` in het resultaat | Venster Stuklijst | `papierlijst` | nieuw E |
-| I145 | (0.8.3) Bewerken in bibliotheek | Papierpaneel | Weergave Vellen + Hoofdmenu › Papier | `bewerk-in-bib` | ui/papierbibliotheek (0.8.3) |
-| I146 | (0.8.3) Loskoppelen van de bibliotheek | Papierpaneel | Weergave Vellen | `loskoppelen` | ui/papierbibliotheek (0.8.3) |
-| I147 | (0.8.3) Melding: gewijzigd in de papierbibliotheek | Strook in de Studio | Toast "info" ⚑ | `bib-gewijzigd` | ui/papierbibliotheek (0.8.3) |
-| I148 | (0.8.3) Schuine delen samen plaatsen, per soort | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `samen-…` | ui/samen-plaatsen (0.8.3) |
+| I145 | (0.8.3) Bewerken in bibliotheek | Papierpaneel | Weergave Vellen + Hoofdmenu › Papier | `bewerk-in-bib` | ui/papierbibliotheek |
+| I146 | (0.8.3) Loskoppelen van de bibliotheek | Papierpaneel | Weergave Vellen | `loskoppelen` | ui/papierbibliotheek |
+| I147 | (0.8.3) Melding: gewijzigd in de papierbibliotheek | Strook in de Studio | Toast "info" ⚑ | `bib-gewijzigd` | ui/papierbibliotheek |
+| I148 | (0.8.3) Schuine delen samen plaatsen, per soort | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `samen-…` | ui/samen-plaatsen |
 
 ## 11. Papierbibliotheek (`Papierbibliotheek`, plan 0.8.2 en 0.8.3)
 
@@ -222,13 +222,13 @@
 | I158 | Dubbelklik op een kaart | Dialoog | Kiezen: op het palet; beheren: bewerken | – | ui/papierbibliotheek |
 | I159 | Esc sluit; Sluiten | Dialoog | Dialoog: Esc blijft; in het hoofdmenu niet nodig | – | ui/papierbibliotheek |
 | I160 | Lege bibliotheek: uitleg | Dialoog | Lege staat in de tab Papier | – | nieuw D |
-| I161 | (0.8.3) Categorie: kiezen, nieuw, wijzigen | Dialoog | Hoofdmenu › Papier: werkbalk + dialoog | `bib-categorie`, `bib-categorie-nieuw`, `bib-categorie-venster` | ui/papierbibliotheek (0.8.3) |
-| I162 | (0.8.3) Filter op categorie | Dialoog | Hoofdmenu › Papier, filter (HM4) | `bib-filter` | ui/papierbibliotheek (0.8.3) |
-| I163 | (0.8.3) Ordenen op naam, categorie, kleur (hoofdkleur) | Dialoog | Hoofdmenu › Papier, werkbalk Sorteren | `bib-orden` | ui/papierbibliotheek (0.8.3) |
-| I164 | (0.8.3) Kaartmenu: bewerken, verwijderen, ware grootte | Kaart | Kaart in Hoofdmenu › Papier (zelfde menu) | `kaart-menu`, `kaart-bewerken`, `kaart-verwijderen`, `kaart-ware` | ui/papierbibliotheek (0.8.3) |
-| I165 | (0.8.3) "In gebruik in het huidige ontwerp" | Dialoog | Dialoog bij verwijderen | `bib-in-gebruik` | ui/papierbibliotheek (0.8.3) |
-| I166 | (0.8.3) Toetsen op een kaart: Enter, spatie, E, Delete | Kaart | Blijven in de tab Papier | – | ui/papierbibliotheek (0.8.3) |
-| I167 | (0.8.3) Ware grootte: beeld, zoom, balk, dpi, px; 0 en 1; Esc | `WareGrootte` | Dialoog vanuit Hoofdmenu › Papier | `ware-grootte`, `ware-beeld`, `ware-zoom`, `ware-balk`, `ware-dpi`, `ware-px`, `ware-weg` | ui/papierbibliotheek (0.8.3) |
+| I161 | (0.8.3) Categorie: kiezen, nieuw, wijzigen | Dialoog | Hoofdmenu › Papier: werkbalk + dialoog | `bib-categorie`, `bib-categorie-nieuw`, `bib-categorie-venster` | ui/papierbibliotheek |
+| I162 | (0.8.3) Filter op categorie | Dialoog | Hoofdmenu › Papier, filter (HM4) | `bib-filter` | ui/papierbibliotheek |
+| I163 | (0.8.3) Ordenen op naam, categorie, kleur (hoofdkleur) | Dialoog | Hoofdmenu › Papier, werkbalk Sorteren | `bib-orden` | ui/papierbibliotheek |
+| I164 | (0.8.3) Kaartmenu: bewerken, verwijderen, ware grootte | Kaart | Kaart in Hoofdmenu › Papier (zelfde menu) | `kaart-menu`, `kaart-bewerken`, `kaart-verwijderen`, `kaart-ware` | ui/papierbibliotheek |
+| I165 | (0.8.3) "In gebruik in het huidige ontwerp" | Dialoog | Dialoog bij verwijderen | `bib-in-gebruik` | ui/papierbibliotheek |
+| I166 | (0.8.3) Toetsen op een kaart: Enter, spatie, E, Delete | Kaart | Blijven in de tab Papier | – | ui/papierbibliotheek |
+| I167 | (0.8.3) Ware grootte: beeld, zoom, balk, dpi, px; 0 en 1; Esc | `WareGrootte` | Dialoog vanuit Hoofdmenu › Papier | `ware-grootte`, `ware-beeld`, `ware-zoom`, `ware-balk`, `ware-dpi`, `ware-px`, `ware-weg` | ui/papierbibliotheek |
 
 ## 12. Resultaat en stuklijst (`Resultaat`, `Templateresultaat`, `Stuklijst`)
 
@@ -253,7 +253,7 @@
 | I179 | Eigen formaat: naam, breedte, hoogte, looprichting, toevoegen | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-naam`, `grijsbord-breedte`, `grijsbord-hoogte`, `grijsbord-toevoegen` | ui/grijsbord |
 | I180 | Telling: vellen, dikte | Grijsbordpaneel | Export › lijst, regel Grijsbord (aantal) + paneel | `grijsbord-telling` | ui/grijsbord |
 | I181 | Groter vel nodig | Grijsbordpaneel | Export › meldingen | – | ui/grijsbord |
-| I182 | (0.8.3) Schuine delen samen plaatsen | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-samen` | ui/samen-plaatsen (0.8.3) |
+| I182 | (0.8.3) Schuine delen samen plaatsen | Grijsbordpaneel | Export › paneel Grijsbord | `grijsbord-samen` | ui/samen-plaatsen |
 
 ## 14. Vrij boetseren (`Vrijpaneel`, `VrijPopup`)
 
@@ -315,7 +315,7 @@
 
 ## Open punten bij deze inventaris
 
-1. **0.8.3 zit niet in `main`.** De commits van plan 0.8.3 (papierbibliotheek: bewerken, categorie, kleur, ware grootte; schuine delen samen plaatsen) staan alleen op `origin/claude/relaxed-pascal-1cmeex` (9 commits na `main`, geen open pull request). Het bouwplan rekent met 0.8.3 (HM4). Voorstel: 0.8.3 eerst in `main` (of nu in deze branch) samenvoegen, vóór stap D.
+1. **0.8.3 (opgelost 5 dec).** Release 0.8.3 (tag `v0.8.3`) stond niet in `main`. Op verzoek van de gebruiker is de tag in deze branch samengevoegd; `main` zelf is niet veranderd.
 2. **HM3, Ontwerpen:** het plan noemt `bibliotheekopslag.svelte.ts` als "de bestaande opslag van de bibliotheek", maar dat bestand bewaart alleen de **papier**bibliotheek. Er is nu geen lijst van eigen ontwerpen. Keuze (SP6, eenvoudigste uitleg): een lijst van de laatst geopende en bewaarde `.boxbuilder`-bestanden (pad, naam, template, buitenmaat, datum, miniatuur) in de opslag van Bound, op dezelfde manier als de papierbibliotheek; Importeren voegt een bestand toe aan de lijst.
 3. **I114, R:** R kiest het gereedschap Papier draaien (BB-B11). Het oude gedrag (penseel aan, muis op een vlak, R draait) blijft in het gereedschap Penseel. Zo verandert er niets voor wie het al gebruikt.
 4. **I61, deellijn slepen:** de punten slepen nu in het diagram van het paneel. Het plan zegt "punten slepen" bij het gereedschap Deellijn. Keuze: het diagram blijft in Eigenschappen › Deuren; slepen op het model zelf is een latere stap.
