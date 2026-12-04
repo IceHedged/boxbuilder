@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 import { botsingInBaan } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { baanVrij } from "../src/boxbuilder/kern/instructie/geometrie";
+import { hoekenVan } from "../src/boxbuilder/kern/ruimte";
+import { standVan } from "../src/boxbuilder/kern/stand";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 
 describe("6.3, HM4a: bakken verlijmen per laag", () => {
   const o = nieuwOntwerpVan("bakkentoren", "nl");
@@ -99,5 +104,87 @@ describe("HM2b (plan 0.8.1, P7, O5): band is geen hindernis voor een bak", () =>
     expect(x.fouten).toEqual([]);
     const s = x.model.stappen.find((y) => y.id === "samen.bakkenVerlijmen")!;
     expect(s.beelden.filter((b) => b.soort === "plaatsen").length).toBe(6);
+    // (alleen 2 s; in de volle reeks naast andere bestanden meer dan de standaardgrens van 5 s)
+  }, 20000);
+});
+
+describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, HM4e, KH2d, TS3b, BR7d, BR7e, WS4a)", () => {
+  const tk8 = teksten("nl");
+  // (W1: elk geval één keer)
+  const gemaakt = new Map<string, { r: ReturnType<typeof berekenTemplate> } & ReturnType<typeof maakBeeldmodel>>();
+  const model = (id: string) => {
+    if (!gemaakt.has(id)) {
+      const o = matrix().find((x) => x.id === id)!.maak();
+      const r = berekenTemplate(o);
+      gemaakt.set(id, { r, ...maakBeeldmodel(o, r, { camera: false }) });
+    }
+    return gemaakt.get(id)!;
+  };
+  const zinnen = (id: string) => model(id).model.stappen.flatMap((s) => s.beelden).map((b) => zinTekst(tk8, b.zin));
+  it.each(["o3-std", "o4-std"])("HM4d: %s: de lade schuift in een open doos; de plaat vóór het vak staat niet dicht", (id) => {
+    const { r, model: m, fouten } = model(id);
+    expect(fouten).toEqual([]);
+    const voor = m.stappen.flatMap((s) => s.beelden).find((b) => b.zin.sleutel === "beeld.schuifVoor")!;
+    const dicht = standVan(r, { open: 0, lades: {}, deksel: 0 }, r.blokken);
+    const draait = new Set((r.scharnieren ?? []).flatMap((x) => x.blokken));
+    // ten minste één blok aan een scharnier staat in dit beeld op een andere plaats dan in de dichte stand
+    const anders = voor.delen.filter((d) => draait.has(d.blok.id)).filter((d) => {
+      const z = dicht.find((q) => q.id === d.blok.id)!;
+      return JSON.stringify(hoekenVan(z).map((p) => p.map((v) => Math.round(v)))) !== JSON.stringify(hoekenVan(d.blok).map((p) => p.map((v) => Math.round(v))));
+    });
+    expect(anders.length).toBeGreaterThan(0);
+    // de lade raakt op haar weg geen ander blok
+    const actie = voor.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+    const rest = voor.delen.filter((d) => d.rol !== "actie").map((d) => d.blok);
+    expect(baanVrij(actie, rest, voor.beweging!.richting, voor.beweging!.afstand)).toBeUndefined();
+  });
+  it.each([["o3-std", "45,5"], ["o4-std", "80"]])("RC2a: %s: T komt tussen de wanden, met de diepte onder de bovenrand in zin en maat", (id, d) => {
+    const b = model(id).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatTussen")!;
+    expect(zinTekst(tk8, b.zin)).toBe(`Lijm T tussen de wanden, ${d} mm onder de bovenrand.`);
+    expect(b.maten.filter((x) => x.hoofd).map((x) => tk8.g(x.waarde))).toEqual([d]);
+    // T begint ten minste 15 mm boven de wanden
+    const top = Math.max(...b.delen.filter((x) => x.rol !== "actie").map((x) => x.blok.max[1]));
+    expect(Math.min(...b.delen.filter((x) => x.rol === "actie").map((x) => x.blok.min[1]))).toBeGreaterThanOrEqual(top + 15 - 1e-6);
+  });
+  it("RC2a: een plaat op de bodem of op een rand houdt haar zin (kraagdoos, o1)", () => {
+    for (const id of ["kraagdoos-std", "o1-std"]) expect(zinnen(id).some((z) => z.includes("tussen de wanden")), id).toBe(false);
+  });
+  it("HM4e: bakkentoren-d5: bak 2 hangt 63 mm boven de tafel (zin en maat); bak 1 staat op de tafel", () => {
+    const s = model("bakkentoren-d5").model.stappen.find((y) => y.id === "samen.bakkenVerlijmen")!;
+    const [b1, b2] = s.beelden.filter((b) => b.soort === "plaatsen");
+    expect(zinTekst(tk8, b1!.zin)).toBe("Lijm bak 1 in helft A.");
+    expect(b1!.maten).toEqual([]);
+    expect(zinTekst(tk8, b2!.zin)).toBe("Lijm bak 2 in helft B, 63 mm boven de tafel.");
+    expect(b2!.maten.map((x) => x.waarde)).toEqual([63]);
+    // de maat staat rechtop, van de tafel tot de onderkant van de bak
+    const mt = b2!.maten[0]!;
+    expect(mt.van[0]).toBeCloseTo(mt.naar[0], 6);
+    expect(mt.naar[1] - mt.van[1]).toBeCloseTo(63, 6);
+  });
+  it("HM4e: een bak die op een plaat rust (bakkentoren-std, bak 1 op de bodemdriehoek) heeft geen maat", () => {
+    const s = model("bakkentoren-std").model.stappen.find((y) => y.id === "samen.bakkenVerlijmen")!;
+    expect(zinTekst(tk8, s.beelden[0]!.zin)).toBe("Lijm bak 1 in helft A.");
+  });
+  it("TS3b: o4-lade-vakken: de zin noemt het schot SK, niet lade1.SK1", () => {
+    const z = zinnen("o4-lade-vakken");
+    expect(z.some((x) => x.includes("lade1"))).toBe(false);
+    expect(z).toContain("Leg SK plat op het vel, op de merktekens.");
+  });
+  it("TS3b: geen zin van de matrix noemt een segment (\"lade1.\", \"schotten.\")", () => {
+    for (const id of ["o5-lade-vakken", "o4-lade-vakken"]) expect(zinnen(id).filter((x) => /(lade[0-9]+|schotten)[.]/.test(x)), id).toEqual([]);
+  });
+  it("BR7d: kraagdoos: geen zin \"de flap van de flap\"", () => {
+    expect(zinnen("kraagdoos-std").filter((x) => x.includes("flap van de flap"))).toEqual([]);
+  });
+  it("BR7e: o3a-klein: de strook heeft drie wanden; het paneel op de bodem is omslag", () => {
+    const z = zinnen("o3a-klein").filter((x) => /naar wand \d/.test(x));
+    expect([...new Set(z)]).toEqual(["Vouw de strook om naar wand 2, de lange wand, en wrijf aan.", "Vouw de strook om naar wand 3, de korte wand, en wrijf aan."]);
+    // gelijk aan het standaardgeval
+    expect(zinnen("o3a-std").filter((x) => /naar wand \d/.test(x))).toEqual(z);
+  });
+  it("WS4a: een bak zonder deksel, scharnier of lade: \"Klaar: de bak.\"; een doos die open kan: dicht en open", () => {
+    expect(zinnen("o1-std").filter((x) => x.startsWith("Klaar"))).toEqual(["Klaar: de bak."]);
+    expect(zinnen("veelhoek-std").filter((x) => x.startsWith("Klaar"))).toEqual(["Klaar: de bak."]);
+    expect(zinnen("o3-std").filter((x) => x.startsWith("Klaar"))).toEqual(["Klaar: de doos dicht.", "Klaar: de doos open."]);
   });
 });

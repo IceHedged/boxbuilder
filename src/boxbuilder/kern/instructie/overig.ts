@@ -106,8 +106,10 @@ export function klaar(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, "klaar");
   const w = werkstukBlokken(c.r);
   const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
-  uit.voeg({ soort: "controleren", zin: zin("beeld.klaarDicht"), delen: delenVan(standVan(c.r, 0, [...w, ...ook]), () => "rest") });
-  if ((c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel")) {
+  // WS4a (plan 0.8.1, P8): een bak zonder deksel, scharnier of lade kan niet dicht: "Klaar: de bak."
+  const kanOpen = (c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel");
+  uit.voeg({ soort: "controleren", zin: zin(kanOpen ? "beeld.klaarDicht" : "beeld.klaarBak"), delen: delenVan(standVan(c.r, 0, [...w, ...ook]), () => "rest") });
+  if (kanOpen) {
     uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(standVan(c.r, { ...standBij(c.r, 1), scharnieren: tafelHoeken(c.r, c.alle) }, [...w, ...ook]), () => "rest") });
   }
   void omhulling;

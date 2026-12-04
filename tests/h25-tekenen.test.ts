@@ -318,23 +318,18 @@ describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat 
 });
 
 describe("SH3g (plan 0.8.1, P7): de aanslagmaat staat in het beeld waar zij te zien is", () => {
-  it("o5-klein 6: de maat staat in het beeld aandrukken, de zin noemt haar, het eerste beeld heeft haar niet meer", () => {
-    const o = matrix().find((x) => x.id === "o5-klein")!.maak();
-    const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
-    const i = beelden.findIndex((b) => b.zin.sleutel === "beeld.aandrukkenMeet");
-    expect(i).toBeGreaterThan(0);
-    const b = beelden[i]!;
-    const voor = beelden[i - 1]!;
-    expect(b.maten.length).toBeGreaterThan(0);
-    for (const mt of b.maten) {
-      expect(maatBedekt(b, mt)).toBe(false);
-      expect(zinTekst(tk, b.zin)).toContain(tk.g(mt.waarde) + " mm");
+  // KH2d (plan 0.8.1, P8): het voorbeeld van SH3g (o5-klein, "20 mm") was de hoogte van het vak, gelezen als afstand tot
+  // de rand. Die maat bestaat niet meer; geen geval van de matrix heeft nu een verplaatste maat.
+  it("KH2d: o5-klein en d2-klein: de legplank staat 2 mm van de achterrand; de hoogte van het vak is geen aanslagmaat", () => {
+    for (const id of ["o5-klein", "d2-klein"]) {
+      const o = matrix().find((x) => x.id === id)!.maak();
+      const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
+      const inzet = beelden.filter((b) => b.zin.sleutel === "beeld.inzetAchter");
+      expect(inzet.length, id).toBeGreaterThan(0);
+      for (const b of inzet) expect(zinTekst(tk, b.zin), id).toContain("2 mm van de achterrand");
+      expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet"), id).toBe(false);
+      expect(beelden.flatMap((b) => b.maten).some((x) => x.naam === "voor" && x.waarde > 5), id).toBe(false);
     }
-    expect(b.maten.some((x) => x.hoofd)).toBe(true);
-    expect(b.symbolen.some((x) => x.soort === "meetNa")).toBe(true);
-    expect(voor.maten.filter((x) => x.waarde > 0 && !x.tegen)).toEqual([]);
-    // de zin van het eerste beeld noemt de maat nog
-    expect(zinTekst(tk, voor.zin)).toContain(tk.g(b.maten[0]!.waarde));
   });
   it("een beeld aandrukken zonder verplaatste maat houdt zijn zin", () => {
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");

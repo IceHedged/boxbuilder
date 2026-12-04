@@ -71,7 +71,14 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
     else if (soort === "strook" || soort === "veelhoekKraag") {
       // VK4 (plan 0.8.1, P3): wat aan een omslag hangt (de binnenkant van een kraag: over de rand naar binnen), is
       // omslag, ook als het zo hoog is als een wand
-      const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4 && uit.get(o.paneel.id) !== "omslag";
+      // BR7e (plan 0.8.1, P8): een wand ligt in de baan van het basispaneel (op het vel overlapt hij het basispaneel
+      // in de hoogte). Een paneel helemaal onder of boven die baan is omslag, ook als het bij een lage bak zo hoog is
+      // als een wand (o3a klein).
+      const yVan = (p: Paneel) => [Math.min(...p.punten.map((q) => q.y)), Math.max(...p.punten.map((q) => q.y))] as const;
+      const [y0, y1] = yVan(x.paneel);
+      const [b0, b1] = basis ? yVan(basis.paneel) : [y0, y1];
+      const inBaan = soort !== "strook" || Math.min(y1, b1) - Math.max(y0, b0) > 1;
+      const hoog = hoogteVan(x.paneel) > u.hoogte * 0.4 && uit.get(o.paneel.id) !== "omslag" && inBaan;
       uit.set(x.paneel.id, hoog ? (isOverlap(x.paneel, u) ? "overlap" : breedteVan(x.paneel) < 20 ? "omslag" : "wand") : "omslag");
     }
     // H11.2 (plan 0.8.1, P3): het vel van een schot of kraagdeel: de strook over de bovenrand is de rand, geen wand
@@ -836,8 +843,12 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
-      const ouderRol = hier[0]?.ouder ? rol.get(hier[0].ouder) : undefined;
       const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
+      // BR7d (plan 0.8.1, P8): een flap aan een flap noemt het paneel waar de eerste flap aan vastzit (nooit "de flap
+      // van de flap")
+      let ouderId = hier[0]?.ouder;
+      while (ouderId && rol.get(ouderId) === "flap" && perId0.get(ouderId)?.ouder) ouderId = perId0.get(ouderId)!.ouder;
+      const ouderRol = ouderId ? rol.get(ouderId) : undefined;
       const hoogte = (y: Geplaatst) => midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))[1];
       if (gelijk(zinR) && hoofdRol === "omslag") {
         // een omslag onder of boven de wand waaraan hij vastzit (een plaat met twee omslagen, schotten)
@@ -845,7 +856,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const z = o && hoogte(hier[0]!) < hoogte(o) ? zin("beeld.omslagOnderRand") : zin("beeld.omslagBoven");
         zinR = gelijk(z) ? zinR : z;
       }
-      if (gelijk(zinR) && (hoofdRol === "omslag" || hoofdRol === "flap") && ouderRol && ouderRol !== "plaat" && ouderRol !== "omslag") {
+      if (gelijk(zinR) && (hoofdRol === "omslag" || hoofdRol === "flap") && ouderRol && ouderRol !== "plaat" && ouderRol !== "omslag" && ouderRol !== "flap") {
         zinR = zin(hoofdRol === "omslag" ? "beeld.vouwBinnenVan" : "beeld.vouwOmVan", {}, { rol: rolSleutel(hoofdRol), wand: rolSleutel(ouderRol) });
       }
       if (gelijk(zinR) && hoofdRol === "flap") zinR = zin("beeld.flapOmslag");
@@ -1135,8 +1146,11 @@ function opTafelNaast(g0: Geplaatst[], skelet: Blok3D[], tot?: number, vanRechts
   return (p) => [midX + p.x - (x0 + x1) / 2, h.min[1], h.max[2] + 20 + (p.y - y0)];
 }
 
+// TS3b (plan 0.8.1, P8): de zin noemt een plaat zoals de tekening, nooit met de naam van het segment ("lade1.SK1"):
+// één plaat bij haar code (SK), meer platen bij code en volgnummer (SK1 en SK2)
 const lijstNamen = (b: Blok3D[]) => {
-  const ids = [...new Set(b.map((x) => x.id))];
+  const uniek = [...new Map(b.map((x) => [x.id, x])).values()];
+  const ids = uniek.length === 1 && uniek[0]!.code && !uniek[0]!.id.startsWith(uniek[0]!.code) ? [uniek[0]!.code] : [...new Set(uniek.map((x) => naamOpTekening(uniek, x.id)))];
   return ids.length <= 1 ? (ids[0] ?? "") : `${ids.slice(0, -1).join(", ")} en ${ids.at(-1)}`;
 };
 

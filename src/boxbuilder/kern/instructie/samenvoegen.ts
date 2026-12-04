@@ -3,7 +3,7 @@
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
 import { platteKast } from "../onderdelen";
-import { EENHEID, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { SCHOT_FLAP } from "../bekleding/vormen";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
@@ -135,6 +135,18 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   }
   const eind = plat ? actieOpKast : actie;
   if (s.verbinding === "schuif") {
+    // HM4d (plan 0.8.1, P8): staat een deel aan een scharnier (dekselbak, klep, deur) dicht vóór het vak, dan staat
+    // het in deze stap open: de lade schuift door geen plaat
+    if (!plat && (c.r.scharnieren?.length ?? 0) > 0 && ladeGeblokkeerd(c, eind, rest)) {
+      const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.kantel?.rechtop ?? c.alle) }, c.kantel?.rechtop ?? c.alle)
+        .map((b) => (c.kantel ? transformeer(b, c.kantel.M) : b))
+        .filter((b) => zicht.has(b.id));
+      const [a2, r2] = [open.filter((b) => actieIds.has(b.id)), open.filter((b) => !actieIds.has(b.id))];
+      if (!ladeGeblokkeerd(c, a2, r2)) {
+        const lijst = schuiven(c, uit, a2, r2, naam);
+        if (lijst) return lijst;
+      }
+    }
     const lijst = schuiven(c, uit, eind, rest, naam);
     if (lijst) return lijst;
   }
@@ -246,8 +258,10 @@ function aanslagen(actie: Blok3D[], rest: Blok3D[], gastheer: string[], gekantel
   const voor = hg.max[2] - ha.max[2];
   const achter = ha.min[2] - hg.min[2];
   const mx = (ha.min[0] + ha.max[0]) / 2;
-  if (voor > 0.05 && voor < 30) uit.push({ van: [mx, y, ha.max[2]], naar: [mx, y, hg.max[2]], waarde: Math.round(voor * 10) / 10, naam: "voor" });
-  if (achter > 0.05 && achter < 30) uit.push({ van: [mx, y, hg.min[2]], naar: [mx, y, ha.min[2]], waarde: Math.round(achter * 10) / 10, naam: "achter" });
+  // KH2d (plan 0.8.1, P8): ligt de kast op zijn rug, dan loopt z langs de hoogte van de kast: de afstand langs z is
+  // de hoogte van een vak, geen afstand tot de voor- of achterrand (d2 klein: "22 mm van de achterrand")
+  if (!gekanteld && voor > 0.05 && voor < 30) uit.push({ van: [mx, y, ha.max[2]], naar: [mx, y, hg.max[2]], waarde: Math.round(voor * 10) / 10, naam: "voor" });
+  if (!gekanteld && achter > 0.05 && achter < 30) uit.push({ van: [mx, y, hg.min[2]], naar: [mx, y, ha.min[2]], waarde: Math.round(achter * 10) / 10, naam: "achter" });
   // KH2b: de kast ligt op zijn rug: de afstand tot de achterwand is de hoogte boven de onderrand van de wanden
   const onder = ha.min[1] - hg.min[1];
   const mz = (ha.min[2] + ha.max[2]) / 2;
@@ -308,6 +322,21 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     inBeeld.pijlen.push({ soort: "recht", van: plus(front, gr.r), naar: front, vast: "eind" });
   }
   return uit.lijst;
+}
+
+/** HM4d: raakt een lade op haar weg van vóór het vak naar haar plaats een ander blok? */
+function ladeGeblokkeerd(c: ReceptContext, actie: Blok3D[], rest: Blok3D[]): boolean {
+  const inActie = new Set(actie.map((b) => b.id));
+  for (const l of c.r.lades ?? []) {
+    for (const [ids, r] of [[l.blokken, l.richting], [l.tegen ?? [], maal(l.richting, -1)]] as [string[], Vec3][]) {
+      const blokken = actie.filter((b) => ids.includes(b.id));
+      if (blokken.length === 0 || !ids.some((id) => inActie.has(id))) continue;
+      const h = omhulling(blokken);
+      const diepte = Math.abs(r[0]) * (h.max[0] - h.min[0]) + Math.abs(r[1]) * (h.max[1] - h.min[1]) + Math.abs(r[2]) * (h.max[2] - h.min[2]);
+      if (baanVrij(blokken, rest, r, diepte + 15)) return true;
+    }
+  }
+  return false;
 }
 
 /** HM6: het vak: de voorkant van de lade in haar eindstand (een rechthoek loodrecht op de richting). */
@@ -373,9 +402,18 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     const helft = `helft ${laag.helft}`;
     // BC10: de bakken die nog komen, staan als stapel naast het werkstuk (rechts, 20 mm vrij)
     const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && new RegExp(`^L${x.i}(?!\\d)`).test(z.id))));
+    // HM4e (plan 0.8.1, P8): een bak die niet op de tafel staat, hangt aan de wanden van zijn helft. De zin en een
+    // maat noemen de hoogte van zijn onderkant boven de tafel (de onderrand van de wanden).
+    // (de helften staan gedraaid: de hoeken in de wereld, niet de omhulling van het blok)
+    const hoeken = eind.filter((z) => z.materiaal === "karton").flatMap(hoekenVan);
+    const onder = Math.min(...hoeken.map((p) => p[1]));
+    const tafel = Math.min(...(wanden.length ? wanden : rest).flatMap(hoekenVan).map((p) => p[1]));
+    // (een bak die op een plaat of op een andere bak rust, heeft geen maat nodig)
+    const rust = contact.some((k) => k.normaal[1] > 0.5);
+    const hoog = rust ? 0 : Math.round((onder - tafel) * 10) / 10;
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin("beeld.laagIn", { n: laag.i, helft }),
+      zin: hoog > 0.5 ? zin("beeld.laagInHoog", { n: laag.i, helft, h: g(hoog) }) : zin("beeld.laagIn", { n: laag.i, helft }),
       noemt: [helft],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
@@ -385,6 +423,12 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
+    // (de maat staat op de hoek van de bak die het verst van de wanden van zijn helft ligt: de open kant)
+    if (hoog > 0.5) {
+      const ver = (p: Vec3) => Math.hypot(p[0] - mw[0], p[2] - mw[2]);
+      const hoek = hoeken.filter((p) => p[1] < onder + 0.05).reduce((a, p) => (ver(p) > ver(a) ? p : a));
+      b.maten.push({ van: [hoek[0], tafel, hoek[2]], naar: [hoek[0], onder, hoek[2]], waarde: hoog, naam: "hoog", hoofd: true });
+    }
     for (const id of ids) geplaatst.add(id);
   }
   uit.voeg({ soort: "aandrukken", zin: zin("beeld.lagenAan", {}), noemt: ["bakken"], delen: delenVan(open, (z) => (actieIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
