@@ -420,6 +420,14 @@ Volgens hoofdstuk 7 en 9 van [het rapport van de analyse](docs/0.8.1/analyse/rap
   - o2-std 10b: de maat 2,2 mm staat op de linnen strook.
   - De zin "Schuif … in vak 1" bij een deksel of kap (bakkentoren-d5 16a, d7 15a, 15b): de lezer leest "over", niet "in vak".
   - Scharnier, buitenstrook om de rand (d2 5e/5f, d4 4e/4f): de lezer wijst een andere plaats aan.
+- **P7: visuele controle van alle bladen opnieuw** (geen wijziging in de app; uitkomst in `docs/0.8.1/p7/fouten.csv`, `fouten.md`, `top50.md`, `per-template.md`, niet in git):
+  - Alle 131 gevallen opnieuw gerenderd (7 475 beelden). Vijftien lezers, dezelfde opdracht en dezelfde groepen als in de analyse (groep 1: 22 gevallen op volle grootte; groep 2: 75; groep 3: 34 op het contactblad).
+  - Uitkomst: 2 320 regels op 1 590 beelden; ernst 3: 401, ernst 2: 1 391, ernst 1: 528. Analyse 0.8.0: 2 170 regels op 1 473 beelden (126 gevallen, 7 018 beelden); ernst 3: 547, ernst 2: 1 233, ernst 1: 390.
+  - Ernst 3 per template, 0.8.0 → nu: kraagdoos 43 → 49, o1 28 → 30, o2 34 → 12, o3a 32 → 22, o3 59 → 24, o4 31 → 21, o5 21 → 18, chitsu 50 → 28, bakkentoren 50 → 40, d2 24 → 39, d3 26 → 32, d4 48 → 14, d6 8 → 7, d7 23 → 3, veelhoek 70 → 62.
+  - Per soort, 0.8.0 → nu: plaatsing 293 → 339, kijkhoek 163 → 112, kleur 172 → 205, vouwreeks 421 → 361, scharnier 45 → 75, sluiting 18 → 38, tekenvolgorde 52 → 32, tekst 378 → 448, opmaak 514 → 617, constructie 114 → 93.
+  - **Niet gehaald:** het totaal is niet lager. Minder ernstige fouten (547 → 401), meer lichte. Slechter in ernst 3: kraagdoos, o1, d2, d3.
+  - Ernstige fouten die terugkomen: de lade schuift door de dichte kast of dekselbak (o3 16a, o4 16a); T ligt als deksel op de romp (o3, o4 2e); de strook binnenlinnen ligt dwars op de spleten en de scharnierstrook onder de platen (sjabloongevallen o2, o3a, o3, o4, chitsu); een kruis van schotten zonder sleuf; een vel rechtop door de tafel (o1, o5, d4, d6, veelhoek); de veelhoek: vel als rechte band door de wanden (4b); een bak hangt los in de helft (bakkentoren-d5 12b); de zin "Vouw de flap van de flap om de hoek" (kraagdoos 4k); bij lade 2 en 3 is de lade al bekleed (d2-per-lade 16, 17).
+  - **Voorbehoud:** het zijn andere lezers dan in de analyse en de telling hangt af van hoe streng een lezer is; 714 regels zijn `zeker = nee` (contactblad of niet op volle grootte bekeken); de lezers stopten en hervatten door een limiet. De steekproef van de analyse (19,4 %) is niet herhaald. Zelf nagekeken: 6 regels van ernst 3 uit een vaste steekproef; 5 kloppen, 1 klopt voor een deel (o5-klein 6b). De twee tellingen zijn dus een richting, geen maat.
 
 ## Analyse 0.8.1 – 1 december 2026
 
