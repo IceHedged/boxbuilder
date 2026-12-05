@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
   import type { Beweging, ScharnierWeergave, Zijdekleuren } from "../drie-d/weergave";
@@ -35,6 +35,9 @@
     onsluiting,
     onsluitingauto,
     maten = [],
+    maatBewerkbaar,
+    onmaat,
+    bovenop,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -73,6 +76,11 @@
     onsluitingauto?: (s: SleepAs) => void;
     /** Bouwplan 0.8.4, MO2, MO3: de maatlijnen op het model (SVG-laag). */
     maten?: ToonMaat[];
+    /** MO4: typen op het model: welke maten een veld hebben, en de dubbelklik op een label (plaats in px) */
+    maatBewerkbaar?: (naam: string) => boolean;
+    onmaat?: (naam: string, x: number, y: number) => void;
+    /** MO4: iets boven op de weergave (het veld op het model) */
+    bovenop?: Snippet;
   } = $props();
 
   // MO5: elk nieuw beeld (camera, zoom, open en dicht) tekent de maatlijnen opnieuw
@@ -200,8 +208,9 @@
   {#if geen3d}<p class="geen3d">{t("drie-d.geen")}</p>{/if}
   {#if weergave && maten.length > 0}
     {@const w = weergave}
-    <Maatlaag {maten} versie={beeld} naarScherm={(p) => w.naarScherm(p)} />
+    <Maatlaag {maten} versie={beeld} naarScherm={(p) => w.naarScherm(p)} bewerkbaar={maatBewerkbaar} onbewerk={onmaat} />
   {/if}
+  {@render bovenop?.()}
 </div>
 
 <style>

@@ -35,6 +35,7 @@
   import { standaardInstellingen, standaardParameters } from "../../kern/ontwerp";
   import { templateInfo, type TemplateResultaat } from "../../kern/templates";
   import { veldSoort } from "../../kern/velden";
+  import type { VeldOpModel } from "../getalregels";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
   import type { Botsresultaat } from "../../kern/botsing";
 
@@ -49,8 +50,10 @@
     kies?: { vlak: string; n: number } | null;
     /** MO3: de velden van Eenvoudig (namen), voor Maten tonen. */
     eenvoudig?: string[];
+    /** MO4: het veld bij een maat (naam), voor typen op het model; null = geen veld dat je kunt invullen. */
+    veldVan?: (naam: string) => VeldOpModel | null;
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, eenvoudig = $bindable([]) }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
@@ -250,6 +253,14 @@
     const namen = rijen.filter((r) => r.soort === "veld" && !r.alles).map((r) => r.naam);
     if (namen.join() !== untrack(() => eenvoudig).join()) eenvoudig = namen;
   });
+
+  // MO4: het veld bij een maat, met dezelfde regels als het Getalveld hieronder (EV6); niet bij een veld dat uit staat
+  veldVan = (naam: string): VeldOpModel | null => {
+    const r = rijen.find((x): x is VeldRij => x.soort === "veld" && x.naam === naam);
+    if (!r || r.uit) return null;
+    const s = veldSoort(tpl, r.naam);
+    return { waarde: r.waarde, soort: s.soort, min: s.soort === "aantal" ? 1 : 0, groter: r.groter ?? s.soort !== "aantal", leegMag: r.leegMag, onwijzig: r.onwijzig };
+  };
 
   // ---- MP3–MP5: het materiaalprofiel (bovenaan de groep Materiaal, EV8) ----
   const status = $derived(profielStatus(o, profielen.lijst));

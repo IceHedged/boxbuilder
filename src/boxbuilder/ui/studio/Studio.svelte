@@ -28,6 +28,8 @@
   import { taal, t } from "../../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../../i18n";
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
+  import Maatinvoer from "../Maatinvoer.svelte";
+  import type { VeldOpModel } from "../getalregels";
   import { berekenMaten } from "../../kern/maten";
   import { controleerBoek } from "../../../koppeling/controleer";
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../../kern/bestand";
@@ -135,7 +137,15 @@
   /** MO2: het veld onder de muis gaat voor het veld met de focus. */
   let maatMuis = $state<string | null>(null);
   let maatFocus = $state<string | null>(null);
-  const actieveMaat = $derived(maatMuis ?? maatFocus);
+  // MO4: typen op het model; het veld komt uit Eigenschappen (zelfde regels als daar, EV6)
+  let veldVan = $state<(naam: string) => VeldOpModel | null>(() => null);
+  let maatBewerk = $state<{ naam: string; x: number; y: number; veld: VeldOpModel } | null>(null);
+  const maatBewerkbaar = (naam: string) => vensters.eigenschappen && !vrij && veldVan(naam) !== null;
+  function bewerkMaat(naam: string, x: number, y: number) {
+    const veld = maatBewerkbaar(naam) ? veldVan(naam) : null;
+    if (veld) maatBewerk = { naam, x, y, veld };
+  }
+  const actieveMaat = $derived(maatBewerk?.naam ?? maatMuis ?? maatFocus);
   const alleMaten = $derived(maatlijnen(staat.ontwerp, resultaat));
   /** MO3: de velden van Eenvoudig (uit Eigenschappen) en de invoer van de template (de panelen, bijv. bakkentoren). */
   let eenvoudig = $state<string[]>([]);
@@ -991,7 +1001,16 @@
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
         open={openStand} {ladeStand} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
         kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
-        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={getoondeMaten} />
+        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={getoondeMaten}
+        {maatBewerkbaar} onmaat={bewerkMaat}>
+        {#snippet bovenop()}
+          {#if maatBewerk}
+            {@const b = maatBewerk}
+            <!-- MO4: het veld op het model; de waarde komt via Eigenschappen in het ontwerp (één stap Ongedaan maken) -->
+            {#key b}<Maatinvoer veld={b.veld} x={b.x} y={b.y} sluit={() => (maatBewerk = null)} />{/key}
+          {/if}
+        {/snippet}
+      </Weergave3D>
     {:else if staat.weergave === "uitslagen"}
       <div class="blad" class:rechtsvrij={vensters.eigenschappen || vensters.bekleding} class:bovenvrij={vensters.palet && !vrij}><VlakUitslagen uitslagen={vlakUitslagen} /></div>
     {:else}
@@ -1038,7 +1057,7 @@
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
-            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie bind:eenvoudig kies={kiesVlak} />
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} />
           {/if}
         </div>
       </Zwevend>

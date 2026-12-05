@@ -5,10 +5,12 @@
   // de oude naam en de letter in de tooltip. EV6: pijl ↑↓ = 1, Shift = 10, Alt = 0,1; muiswiel met focus; een som mag;
   // fout = rand en icoon in vermiljoen, reden in de tooltip. EV7: nagemeten = regel "gemeten [ ] mm" onder het veld en een stip.
   import { taal } from "../../i18n/taal.svelte";
-  import { getal, vul } from "../../i18n";
+  import { getal } from "../../i18n";
   import { t } from "../../i18n/taal.svelte";
   import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
-  import { rekenSom, stapVan } from "./som";
+  import { rekenSom } from "./som";
+  import { leesGetal, stapGetal, type Getalregels } from "./getalregels";
+  import { foutTekst } from "./getalfout";
   import type { Eenheid, VeldSoort } from "../kern/velden";
 
   interface Props {
@@ -77,37 +79,27 @@
     }
   });
 
-  /** De reden dat een waarde niet mag (leeg = goed). */
-  function controle(n: number): string {
-    if (isAantal && !Number.isInteger(n)) return t("veld.fout.geheel");
-    if (groter ? n <= min : n < min) return vul(t(groter ? "veld.fout.teKlein" : "veld.fout.teKleinOf"), { min: getal(taal.huidig, min) });
-    if (max !== undefined && n > max) return vul(t("veld.fout.teGroot"), { max: getal(taal.huidig, max) });
-    return "";
-  }
+  /** EV6: de regels van dit veld (gedeeld met het veld op het model, MO4) */
+  const regels = $derived<Getalregels>({ soort, min, groter, max, leegMag });
 
   function verwerk(invoer: string) {
     tekst = invoer;
-    if (invoer.trim() === "") {
-      reden = leegMag ? "" : t("veld.fout.leeg");
-      if (leegMag) onwijzig(undefined);
-      return;
-    }
     // EV6: een som mag (120+2*3)
-    const n = rekenSom(invoer);
-    if (n === null) {
-      reden = t("veld.fout.geenGetal");
+    const r = leesGetal(invoer, regels);
+    if ("fout" in r) {
+      reden = foutTekst(r);
       return;
     }
-    reden = controle(n);
-    if (!reden) onwijzig(n);
+    reden = "";
+    if (r.waarde !== undefined || leegMag) onwijzig(r.waarde);
   }
 
   /** EV6: een stap omhoog of omlaag (pijltjes, muiswiel); afgerond op 0,1. */
   function stap(richting: 1 | -1, e: { shiftKey: boolean; altKey: boolean }) {
     const basis = rekenSom(tekst) ?? waarde;
     if (basis === undefined) return;
-    const n = Math.round((basis + richting * stapVan(e, soort)) * 10) / 10;
-    if (controle(n)) return;
+    const n = stapGetal(basis, richting, e, regels);
+    if (n === null) return;
     reden = "";
     tekst = opmaak(n);
     onwijzig(n);
