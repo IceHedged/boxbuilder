@@ -10,6 +10,7 @@ import { leesPatroon, type Patroon } from "../../src/stab/kern/patroon";
 import { maakStabPdf } from "../../src/stab/pdf/pdf";
 import { testLetters } from "../helpers/letters";
 import { zetDom } from "../helpers/dom";
+import { grens } from "../helpers/snelheid";
 
 beforeAll(zetDom);
 
@@ -35,5 +36,5 @@ describe("S6: alles exporteren (3.4)", () => {
     expect(r.bestanden.length).toBe(13);
     expect([...geschreven.keys()]).toEqual(r.bestanden);
     for (const [n, grootte] of geschreven) expect(grootte, n).toBeGreaterThan(0);
-  }, 30_000);
+  }, grens(30_000)); // release 0.8.4: op CI × 2,5 (41 s gemeten op een trage runner; 0.8.3: 13 s)
 });

@@ -150,6 +150,10 @@ Bouwplan 0.8.4: UI-vernieuwing van de Boxbuilder 3D Suite (stappen A t/m K, bran
 - **Schermafdrukken bijgewerkt (W4):** `docs/0.6/z8-paneel-grijsbord.png` (de keuzelijsten van de app), `docs/0.8.2/pr10-scan-op-kast.png` (het nieuwe palet).
 - **Inventaris:** I96 en I100 bijgewerkt; I216 (keuzelijsten, kleurkiezer, voorstellen) en I217 (tooltips) erbij.
 
+### Release: ruimere marge voor tijdtests op CI
+
+- **Tests aangepast (W4), besluit van de gebruiker:** op CI is de grens van een tijdtest van de kern nu × 2,5 (was × 1,5; `tests/helpers/snelheid.ts`), en de tijdgrens van "S6: lotus, alle bestanden" volgt die factor (`grens(30_000)`, was vast 30 s). Lokaal blijven de grenzen van het plan (1 s). Aanleiding: de release-run van v0.8.4 faalde twee keer op een trage runner (stappenblad tot 1,67 × de grens, S6 41 s), terwijl dezelfde commit op `main` groen was en 0.8.3 en 0.8.4 lokaal even snel zijn.
+
 ## 0.8.3 – 4 december 2026 – plan 0.8.3
 
 Plan 0.8.3: papierbibliotheek (bewerken, categorie, kleur, ware grootte) en samen plaatsen van schuine delen. Geen nieuwe bibliotheken (W7). Geen nieuwe `SCHEMAVERSIE`; `versie` van `bibliotheek.json` blijft 1. Alle nieuwe velden zijn optioneel: bestanden van 0.8.2 en ouder openen zonder melding met dezelfde maten.
