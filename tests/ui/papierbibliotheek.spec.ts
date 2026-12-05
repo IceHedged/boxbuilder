@@ -153,8 +153,8 @@ test("PB13–PB18: + Papier toevoegen → Uit de bibliotheek: extra rol met mini
   await expect(palet.locator("button.rol")).toHaveCount(rollen + 1);
   const rol = palet.getByRole("button", { name: "Marmer", exact: true });
   await expect(rol.getByTestId("palet-mini")).toBeVisible();
-  // controle 0.8.4: het staal toont de scan op schaal (1 mm = 96/25,4 px), het midden; 25,4 × 12,7 mm = 96 × 48 px
-  await expect(rol.getByTestId("palet-mini")).toHaveCSS("background-size", "96px 48px");
+  // controle 0.8.4: het staal toont de scan op schaal 1:10 (1 mm = 96/25,4/10 px), het midden; 25,4 × 12,7 mm = 9,6 × 4,8 px
+  await expect(rol.getByTestId("palet-mini")).toHaveCSS("background-size", /^9\.6\d*px 4\.8\d*px$/);
   await expect(rol.getByTestId("palet-mini")).toHaveCSS("background-position", "50% 50%");
   await expect(rol).toHaveAttribute("aria-pressed", "true");
   await expect(palet.getByTestId("palet-naam")).toHaveText("Marmer");

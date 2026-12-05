@@ -34,3 +34,16 @@ test("Libron is het lettertype van de schermen", async ({ page }) => {
   expect(letter).toMatch(/^"?Libron/);
   expect(await page.evaluate(() => document.fonts.check('16px "Libron"'))).toBe(true);
 });
+
+test("controle 0.8.4: de taalkeuze is een keuzelijst van de app (geen <select>)", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("select")).toHaveCount(0);
+  const taal = page.getByRole("combobox", { name: "Taal" });
+  await expect(taal).toHaveText("Nederlands");
+  await taal.click();
+  await page.getByRole("option", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "What are you making?" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Nederlands" }).click();
+  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+});

@@ -146,7 +146,7 @@
 | I97 | Klik op een staal = penseel aan | Palet | Venster Palet; kiest ook gereedschap Penseel (B) | – | ui/palet |
 | I98 | Sneltoetsen 1–5 = staal, 0 = gum, Esc = penseel uit | Palet | Blijven; ook E = Gum (BB-B11) | – | ui/palet |
 | I99 | Gum | Palet | Gereedschap Gum (E) + knop in het venster Palet | – | ui/palet |
-| I100 | Scan als staal (bibliotheekpapier) | Palet | Venster Palet, staal = scan op schaal (1 mm = 96/25,4 px), het midden (controle 0.8.4) | `palet-mini` | ui/papierbibliotheek (PB13–PB18) |
+| I100 | Scan als staal (bibliotheekpapier) | Palet | Venster Palet, staal = scan op schaal 1:10 (1 mm = 96/25,4/10 px), het midden (controle 0.8.4) | `palet-mini` | ui/papierbibliotheek (PB13–PB18) |
 | I101 | Papier toevoegen → menu: nieuw papier (kleur) / uit de bibliotheek | Palet › `PapierMenu` | Venster Palet › papier toevoegen: dezelfde twee keuzes; de bibliotheek als dialoog (HM4) | `papier-menu` | ui/palet |
 | I102 | Penseel op een vlak (klik in 3D; een scharnier blijft linnen) | 3D-weergave | Gereedschap Penseel (B) | – | ui/penseel-zijden |
 | I103 | Penseelmelding: papier en naam van het vlak | Strook in de 3D-weergave | Optiezone: actief papier en het vlak onder de muis (`role="status"`) + statusbalk: hulptekst (6.4, 6.9) ⚑ | – | ui/palet (PS4), ui/rooktest (papier) |

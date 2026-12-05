@@ -1,13 +1,15 @@
 <script lang="ts" module>
-  /** CSS-pixels per mm (96 dpi): het papier op schaal */
-  export const PX_PER_MM = 96 / 25.4;
+  /** Controle 0.8.4 (gebruiker): het staal toont het papier op schaal 1:10 (96 dpi: 96/25,4 CSS-px per mm, gedeeld
+   *  door 10), zodat het patroon zichtbaar is in een staal van 34 px (ware grootte toonde maar 9 mm). */
+  export const SCHAAL = 10;
+  export const PX_PER_MM = 96 / 25.4 / SCHAAL;
 </script>
 
 <script lang="ts">
   // H16.6 (plan 0.5, PS1–PS7): één palet voor alle templates, in het zwevende venster Palet (6.8).
   // Controle 0.8.4 (gebruiker): de vorm van de mockup (bb.css .stalen): een raster van stalen van 34 px, daarna de
   // knoppen Papier toevoegen en Gum, en de naam van het gekozen papier eronder. Een staal toont het papier op schaal
-  // (1 mm = 96/25,4 px, zoals de ware grootte van de bibliotheek bij 100 %), uitgesneden uit het midden; een papier
+  // 1:10 (PX_PER_MM), uitgesneden uit het midden; een papier
   // zonder scan toont zijn kleur. Klik op een staal = penseel aan (PS4); 1–5 = rollen, 0 = gum, Esc = uit.
   import { staat } from "./staat.svelte";
   import { t } from "../../i18n/taal.svelte";
