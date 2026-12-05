@@ -216,7 +216,7 @@
 <style>
   .geen3d {
     padding: 2rem;
-    color: #777;
+    color: var(--inkt-55);
     text-align: center;
   }
   .weergave {

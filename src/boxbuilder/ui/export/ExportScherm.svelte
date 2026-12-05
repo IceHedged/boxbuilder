@@ -761,7 +761,7 @@
     margin: auto;
     max-width: calc(100% - 32px);
     max-height: calc(100% - 32px);
-    background: #fff;
+    background: var(--papier);
     box-shadow: 0 2px 10px color-mix(in oklab, var(--inkt) 18%, transparent);
     display: block;
   }

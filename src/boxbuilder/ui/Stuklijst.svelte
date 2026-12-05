@@ -67,7 +67,7 @@
   }
   .kop {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     font-weight: normal;
     padding-top: 0.6rem;
   }
@@ -76,20 +76,20 @@
     white-space: nowrap;
   }
   .icoon {
-    color: #d9a441;
+    color: var(--vermiljoen);
     margin-right: 0.15rem;
   }
   .parameter,
   .dikte {
-    color: #888;
+    color: var(--inkt-55);
     font-size: 0.72rem;
   }
   .doorgestreept {
     text-decoration: line-through;
-    color: #999;
+    color: var(--inkt-55);
   }
   .meetna {
-    color: #8a4300;
+    color: var(--vermiljoen);
     font-size: 0.75rem;
     white-space: nowrap;
   }

@@ -141,6 +141,6 @@
   }
   .uitleg {
     font-size: 0.85em;
-    color: #555;
+    color: var(--inkt-70);
   }
 </style>

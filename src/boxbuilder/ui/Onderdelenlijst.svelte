@@ -30,7 +30,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.3rem;
   }
   ul {
@@ -39,12 +39,12 @@
     padding: 0;
   }
   button.actief {
-    background: #f3e7c9;
+    background: var(--hover);
     font-weight: 600;
   }
   .uitleg {
     font-size: 0.75rem;
-    color: #888;
+    color: var(--inkt-55);
     margin: 0.3rem 0 0;
   }
 </style>

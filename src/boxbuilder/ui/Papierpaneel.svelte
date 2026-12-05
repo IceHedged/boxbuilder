@@ -304,7 +304,7 @@
           {#each r.vellen as v, vi (vi)}
             <figure>
               <svg viewBox={`-2 -2 ${v.vel.breedte + 4} ${v.vel.hoogte + 4}`} style:width={`${(v.vel.breedte + 4) * 0.6}px`}>
-                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} fill="white" stroke="#333" stroke-width="1" />
+                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} style:fill="var(--papier)" style:stroke="var(--inkt)" stroke-width="1" />
                 {#each v.plaatsingen as p (p.id)}
                   {@const uit = p.deel.uitslag}
                   {@const d = p.draai ?? (p.gedraaid ? 90 : 0)}
@@ -313,12 +313,12 @@
                   <g transform={`translate(${p.x + (d === 90 ? p.deel.h : d === 180 ? p.deel.b : 0)} ${p.y + (d === 180 ? p.deel.h : d === 270 ? p.deel.b : 0)}) rotate(${d})`}>
                     {#if uit}
                       <path d={uit.contour.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(" ") + " Z"}
-                        fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
+                        fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {:else}
-                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
+                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#333">{p.deel.naam}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{p.deel.naam}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>
@@ -367,7 +367,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.5rem;
   }
   h3 {
@@ -386,7 +386,7 @@
   .soort,
   .resultaat {
     background: white;
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
     padding: 0.6rem;
   }
   .resultaat + .resultaat {
@@ -410,8 +410,8 @@
     justify-content: space-between;
     padding: 0.4rem 0.6rem;
     margin-bottom: 0.5rem;
-    background: #fff6e0;
-    border: 1px solid #e3cf9a;
+    background: var(--verm-zacht);
+    border: 1px solid var(--rand);
     font-size: 0.8rem;
   }
   .bibmelding p {
@@ -420,8 +420,8 @@
   .soort.vast .naam,
   .soort.vast select:disabled,
   .soort.vast .kleur:disabled {
-    color: #8a8170;
-    background: #eeeae2;
+    color: var(--inkt-55);
+    background: var(--hover);
   }
   .bibrij {
     gap: 0.4rem;
@@ -432,19 +432,19 @@
     width: 1.6rem;
     height: 1.6rem;
     object-fit: cover;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--rand);
   }
   .kleur {
     width: 2rem;
     height: 1.6rem;
     padding: 0;
-    border: 1px solid #cfc8ba;
+    border: 1px solid var(--rand);
   }
   .naam {
     flex: 1;
     font: inherit;
     padding: 0.2rem 0.35rem;
-    border: 1px solid #cfc8ba;
+    border: 1px solid var(--rand);
     border-radius: 3px;
   }
   .samen {
@@ -466,7 +466,7 @@
     gap: 0.2rem;
   }
   .label {
-    color: #666;
+    color: var(--inkt-70);
   }
   .aantal input {
     width: 3rem;
@@ -479,18 +479,18 @@
   .geen,
   .noot,
   .sub {
-    color: #888;
+    color: var(--inkt-55);
     margin: 0.2rem 0;
     font-size: 0.8rem;
   }
   .vast {
-    color: #888;
+    color: var(--inkt-55);
   }
   .stip {
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 50%;
-    border: 1px solid #aaa;
+    border: 1px solid var(--inkt-30);
     display: inline-block;
   }
   .status {
@@ -498,26 +498,26 @@
     font-weight: normal;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
-    background: #eee;
+    background: var(--hover);
   }
   .status.past {
-    background: #e2f2e2;
-    color: #245c24;
+    background: var(--hover);
+    color: var(--inkt);
   }
   .status.krap {
-    background: #fff1d6;
-    color: #8a5a00;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .status.past-niet {
-    background: #fbe3e0;
-    color: #8a2218;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .keuzes {
     margin: 0.2rem 0;
     padding-left: 1.1rem;
   }
   .maat {
-    color: #888;
+    color: var(--inkt-55);
     margin-left: 0.4rem;
   }
   .reden,
@@ -525,7 +525,7 @@
     margin: 0.15rem 0;
   }
   .alternatief {
-    color: #555;
+    color: var(--inkt-70);
   }
   .vellen {
     display: flex;
@@ -555,7 +555,7 @@
   }
   .aftekening {
     flex-basis: 100%;
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
   }
   .aftekening :global(svg) {
     display: block;
@@ -564,7 +564,7 @@
   }
   figcaption {
     font-size: 0.75rem;
-    color: #666;
+    color: var(--inkt-70);
     margin-top: 0.2rem;
   }
 </style>

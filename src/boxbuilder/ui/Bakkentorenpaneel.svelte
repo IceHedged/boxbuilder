@@ -170,7 +170,7 @@
 <style>
   .vink {
     font-size: 0.8rem;
-    color: #555;
+    color: var(--inkt-70);
     display: flex;
     gap: 0.35rem;
     align-items: center;
@@ -193,7 +193,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.2rem;
   }
   fieldset {
@@ -207,12 +207,12 @@
   }
   legend {
     font-size: 0.78rem;
-    color: #555;
+    color: var(--inkt-70);
     margin-bottom: 0.2rem;
   }
   .uitleg {
     font-size: 0.78rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   .lagen {
@@ -232,7 +232,7 @@
     border-radius: 4px;
   }
   .lagen li.gekozen {
-    background: #f1ebe0;
+    background: var(--werkvlak);
   }
   .naam {
     min-width: 3.6rem;
@@ -240,13 +240,13 @@
   .helften button {
     min-width: 1.8rem;
     padding: 0.1rem 0.3rem;
-    border: 1px solid #b9ae9c;
-    background: #fff;
+    border: 1px solid var(--inkt-30);
+    background: var(--papier);
     cursor: pointer;
   }
   .helften button.aan {
-    background: #5b4a32;
-    color: #fff;
+    background: var(--inkt);
+    color: var(--papier);
   }
   .vakken,
   .alle {
@@ -254,12 +254,12 @@
     padding: 0.1rem 0.4rem;
   }
   .vrij {
-    color: #2e6b3a;
+    color: var(--inkt);
     font-size: 0.82rem;
     margin: 0;
   }
   .botst {
-    color: #b02020;
+    color: var(--vermiljoen);
     font-size: 0.82rem;
     margin: 0;
     padding-left: 1rem;

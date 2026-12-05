@@ -516,7 +516,7 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: rgba(40, 35, 25, 0.35);
+    background: color-mix(in oklab, var(--inkt) 35%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -541,14 +541,14 @@
     padding: 12px 20px 24px;
   }
   .venster {
-    background: var(--papier, #faf8f4);
-    color: var(--inkt, #2a2620);
+    background: var(--papier);
+    color: var(--inkt);
     border-radius: 6px;
     padding: 1rem 1.2rem;
     width: min(56rem, 94vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 30px var(--schaduw);
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
@@ -567,13 +567,13 @@
     flex: 1;
   }
   .hoofd {
-    background: var(--inkt, #2a2620);
-    color: var(--papier, #faf8f4);
+    background: var(--inkt);
+    color: var(--papier);
   }
   .melding,
   .waarschuwing {
     margin: 0;
-    color: #a03020;
+    color: var(--vermiljoen);
     font-size: 0.85rem;
   }
   .waarschuwing,
@@ -586,7 +586,7 @@
   }
   .uitleg {
     margin: 0;
-    color: #6b6358;
+    color: var(--inkt-55);
     font-size: 0.8rem;
   }
   .formulier {
@@ -594,7 +594,7 @@
     flex-direction: column;
     gap: 0.35rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid var(--rand, #ddd5c6);
+    border: 1px solid var(--rand);
     background: white;
     font-size: 0.85rem;
   }
@@ -614,7 +614,7 @@
     gap: 0.3rem;
     align-items: center;
     font-size: 0.8rem;
-    color: #6b6358;
+    color: var(--inkt-55);
   }
   .groepen {
     display: flex;
@@ -622,7 +622,7 @@
     gap: 0.8rem;
   }
   .groep + .groep {
-    border-top: 1px solid var(--rand, #ddd5c6);
+    border-top: 1px solid var(--rand);
     padding-top: 0.5rem;
   }
   .hoofdkleur {
@@ -632,14 +632,14 @@
     border-radius: 50%;
     margin-right: 0.3rem;
     vertical-align: middle;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--rand);
     box-sizing: border-box;
   }
   .groeptitel {
     margin: 0 0 0.4rem;
     font-size: 0.75rem;
     font-weight: bold;
-    color: #6b6358;
+    color: var(--inkt-55);
   }
   .kaarten {
     display: grid;
@@ -658,11 +658,11 @@
   .kaart {
     position: relative;
     cursor: pointer;
-    border: 1px solid var(--rand, #ddd5c6);
+    border: 1px solid var(--rand);
     border-radius: 4px;
   }
   .kaart:focus-visible {
-    outline: 2px solid var(--inkt, #2a2620);
+    outline: 2px solid var(--inkt);
     outline-offset: 1px;
   }
   /* PB19: ✎ en 🗑 rechtsboven, zichtbaar bij hover en focus */
@@ -684,8 +684,8 @@
     padding: 0;
     font-size: 0.85rem;
     line-height: 1;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--rand, #ddd5c6);
+    background: color-mix(in oklab, var(--papier) 92%, transparent);
+    border: 1px solid var(--rand);
     border-radius: 3px;
     cursor: pointer;
   }
@@ -703,14 +703,14 @@
     padding: 0;
     font-size: 12px;
     line-height: 1;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: color-mix(in oklab, var(--papier) 70%, transparent);
+    border: 1px solid var(--rand);
     border-radius: 3px;
     cursor: zoom-in;
   }
   .gevolg {
     flex-basis: 100%;
-    color: #6b6358;
+    color: var(--inkt-55);
   }
   .kaartmenu {
     position: fixed;
@@ -739,7 +739,7 @@
     background: var(--hover);
   }
   .kaart.gekozen {
-    outline: 2px solid var(--inkt, #2a2620);
+    outline: 2px solid var(--inkt);
   }
   .kaart img,
   .geen-beeld {
@@ -749,6 +749,6 @@
     display: block;
   }
   .maat {
-    color: #777;
+    color: var(--inkt-55);
   }
 </style>

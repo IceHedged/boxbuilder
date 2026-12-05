@@ -185,10 +185,10 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.9);
+    background: color-mix(in oklab, var(--inkt) 90%, transparent);
     display: flex;
     flex-direction: column;
-    color: #eee;
+    color: var(--hover);
     outline: none;
   }
   .vak {
@@ -214,7 +214,7 @@
     transform: translateX(-50%);
     margin: 0;
     padding: 0.3rem 0.7rem;
-    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in oklab, var(--inkt) 60%, transparent);
     border-radius: 3px;
     font-size: 0.85rem;
   }
@@ -223,7 +223,7 @@
     gap: 1rem;
     align-items: center;
     padding: 0.5rem 1rem;
-    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in oklab, var(--inkt) 60%, transparent);
     font-size: 0.85rem;
   }
   .ruimte {
@@ -231,6 +231,6 @@
   }
   .balk button {
     font: inherit;
-    color: #222;
+    color: var(--inkt);
   }
 </style>

@@ -174,10 +174,10 @@
   <h3>{t("vakken.bewerken")}</h3>
   <svg class="diagram" viewBox="0 0 {B} {H}" width={B} height={H} role="img" aria-label={t("vakken.titel")}>
     <g transform="translate({(B - netto.lengte * schaal) / 2} 4)">
-      <rect x="0" y="0" width={netto.lengte * schaal} height={netto.breedte * schaal} fill="#fffdf8" stroke="#333" stroke-width="1.5" />
+      <rect x="0" y="0" width={netto.lengte * schaal} height={netto.breedte * schaal} style:fill="var(--papier)" style:stroke="var(--inkt)" stroke-width="1.5" />
       {#each vakken as v (`${v.rij}-${v.vak}`)}
         <rect x={v.x * schaal} y={v.y * schaal} width={v.b * schaal} height={v.h * schaal}
-          fill={naast.has(`${v.rij}-${v.vak}`) ? "#f3e7c9" : "none"} />
+          style:fill={naast.has(`${v.rij}-${v.vak}`) ? "var(--hover)" : "none"} />
       {/each}
       {#each schotten as s, i (i)}
         <rect class="schotlijn" x={s.x * schaal} y={s.y * schaal} width={Math.max(s.b * schaal, 1.5)} height={Math.max(s.h * schaal, 1.5)} />
@@ -251,12 +251,12 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   h3 {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.3rem 0 0;
   }
   .aantal {
@@ -283,7 +283,7 @@
     background: white;
   }
   .variant.actief {
-    border-color: #8a7d64;
+    border-color: var(--inkt-30);
   }
   .variant :global(svg) {
     width: 100%;
@@ -295,19 +295,19 @@
     touch-action: none;
   }
   .diagram text {
-    fill: #333;
+    fill: var(--inkt);
     pointer-events: none;
   }
   .diagram text.sleepmaat {
     font-weight: bold;
-    fill: #7a4a00;
+    fill: var(--vermiljoen);
   }
   .schotlijn {
-    fill: #6b6358;
+    fill: var(--inkt-55);
     pointer-events: none;
   }
   .schot {
-    fill: #a0581a;
+    fill: var(--vermiljoen);
     fill-opacity: 0;
   }
   .schot.x {
@@ -322,7 +322,7 @@
   .uitleg {
     margin: 0;
     font-size: 0.72rem;
-    color: #888;
+    color: var(--inkt-55);
   }
   .rijen {
     display: flex;
@@ -359,7 +359,7 @@
     padding: 0.2rem 0.45rem;
   }
   .fout {
-    color: #7a2218;
+    color: var(--vermiljoen);
     font-size: 0.8rem;
     margin: 0;
   }

@@ -29,6 +29,7 @@
   import { vul, type Sleutel } from "../../../i18n";
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
   import Maatinvoer from "../Maatinvoer.svelte";
+  import { LINNEN, OPLICHTEN, PEN } from "../../drie-d/kleuren";
   import type { VeldOpModel } from "../getalregels";
   import { berekenMaten } from "../../kern/maten";
   import { controleerBoek } from "../../../koppeling/controleer";
@@ -220,7 +221,7 @@
     for (const { id, ix } of indexen) {
       // plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op (PR1: vóór de textuur)
       const soort = staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[id]);
-      const kleur = staat.oplichten === id ? "#ff7a00" : soort?.kleur;
+      const kleur = staat.oplichten === id ? OPLICHTEN : soort?.kleur;
       if (!kleur) continue;
       // H26, PR1–PR4, PO1: een bibliotheekpapier: de scan in ware maat, rond het midden van het bekledingsvlak
       const regel = staat.oplichten !== id && soort?.bibliotheek ? bib.regels.find((r) => r.id === soort.bibliotheek) : undefined;
@@ -349,7 +350,7 @@
       if (Object.keys(staat.ontwerp.lusjes).length === 0) delete staat.ontwerp.lusjes;
     }
   }
-  const linnenKleur = $derived(staat.ontwerp.papiersoorten?.find((p) => p.soort === "linnen")?.kleur ?? "#9c8f7a");
+  const linnenKleur = $derived(staat.ontwerp.papiersoorten?.find((p) => p.soort === "linnen")?.kleur ?? LINNEN);
   const scharnierVan = (b: Blok3D | null) => (b && b.groep.startsWith("scharnier-") ? (linnenScharnieren.find((s) => b.id.startsWith(`${s.id}:`)) ?? null) : null);
   function opZweef(b: Blok3D | null, zijde: number | null) {
     const s = scharnierAan ? scharnierVan(b) : null;
@@ -995,7 +996,7 @@
   <div class="werk" data-werk>
     {#if staat.weergave === "3d"}
       <Weergave3D bind:this={drieD} blokken={[...blokken, ...sluitDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
-        kleuren={{ pen: "#efe6cf", band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+        kleuren={{ pen: PEN, band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}

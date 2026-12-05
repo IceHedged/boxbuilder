@@ -95,20 +95,20 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: rgba(40, 35, 25, 0.35);
+    background: color-mix(in oklab, var(--inkt) 35%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 10;
   }
   .venster {
-    background: #faf8f4;
+    background: var(--papier);
     border-radius: 6px;
     padding: 1.2rem 1.4rem;
     width: min(40rem, 92vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 30px var(--schaduw);
     font-size: 0.85rem;
   }
   h2 {
@@ -120,7 +120,7 @@
     flex-direction: column;
     align-items: center;
     background: white;
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
     padding: 0.4rem;
   }
   .tekening :global(svg) {
@@ -130,7 +130,7 @@
   }
   .tekening span,
   .klein {
-    color: #777;
+    color: var(--inkt-55);
     font-size: 0.75rem;
   }
   ul {
@@ -145,7 +145,7 @@
     margin-top: 0.2rem;
   }
   .melding {
-    color: #8a4b00;
+    color: var(--vermiljoen);
     margin: 0.2rem 0;
   }
   .knoppen {

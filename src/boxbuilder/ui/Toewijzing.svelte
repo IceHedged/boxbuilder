@@ -95,7 +95,7 @@
         {@const laag = laagVoor(o, v.id)}
         <li class:gekozen={gekozen.includes(v.id)} data-vlak={v.id}>
           <button class="naam" onclick={(e) => kies(v.id, e)} aria-pressed={gekozen.includes(v.id)}>
-            <span class="stip" style:background={kleur(laag?.papier) ?? "#c9c6be"}></span>{vlakNaam(v.id)}
+            <span class="stip" style:background={kleur(laag?.papier) ?? "var(--inkt-30)"}></span>{vlakNaam(v.id)}
           </button>
           <select value={laag?.papier ?? ""} aria-label={`${t("papier.soort")} ${vlakNaam(v.id)}`}
             onchange={(e) => zetPapier(gekozen.includes(v.id) ? gekozen : [v.id], e.currentTarget.value)}>
@@ -140,12 +140,12 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   h3 {
     font-size: 0.72rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.4rem 0 0;
   }
   ul {
@@ -162,7 +162,7 @@
     border-radius: 3px;
   }
   li.gekozen {
-    background: #f1e3c8;
+    background: var(--hover);
   }
   .naam {
     border: none;
@@ -181,7 +181,7 @@
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--rand);
     margin-right: 0.3rem;
     vertical-align: -0.1rem;
   }
@@ -197,33 +197,33 @@
     padding: 0.15rem 0.4rem;
   }
   .stipknop.aan {
-    outline: 2px solid #d9822b;
+    outline: 2px solid var(--vermiljoen);
   }
   .status {
     font-size: 0.68rem;
     padding: 0 0.3rem;
     border-radius: 2px;
-    background: #e7efe3;
-    color: #2f5d24;
+    background: var(--hover);
+    color: var(--inkt);
   }
   .status.krap {
-    background: #fbf0d9;
-    color: #7a5600;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .status.past-niet {
-    background: #fbe1dc;
-    color: #8a2b1b;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .status.geen-maat {
-    background: #eee;
-    color: #666;
+    background: var(--hover);
+    color: var(--inkt-70);
   }
   .melding {
-    color: #8a4b00;
+    color: var(--vermiljoen);
     margin: 0;
   }
   .meer {
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   .lades {

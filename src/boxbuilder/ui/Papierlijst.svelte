@@ -38,7 +38,7 @@
 <style>
   h3 {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.8rem 0 0.3rem;
   }
   table {
@@ -58,10 +58,10 @@
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--rand);
     margin-right: 0.3rem;
   }
   .soort {
-    color: #888;
+    color: var(--inkt-55);
   }
 </style>

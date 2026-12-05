@@ -52,7 +52,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   p {
@@ -60,7 +60,7 @@
   }
   .uitleg {
     font-size: 0.75rem;
-    color: #888;
+    color: var(--inkt-55);
   }
   .klaar {
     font-weight: 600;

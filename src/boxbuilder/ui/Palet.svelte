@@ -73,8 +73,8 @@
     flex-wrap: wrap;
     gap: 0.3rem;
     padding: 0.35rem 0.5rem;
-    background: #f3efe7;
-    border-bottom: 1px solid #ddd5c6;
+    background: var(--balk);
+    border-bottom: 1px solid var(--rand);
     align-items: center;
   }
   .rol,
@@ -85,36 +85,36 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.2rem 0.45rem;
-    border: 1px solid #cfc8ba;
+    border: 1px solid var(--rand);
     border-radius: 999px;
     background: white;
     cursor: pointer;
   }
   .rol.aan {
-    border-color: #2b2b2b;
-    box-shadow: 0 0 0 2px #2b2b2b inset;
+    border-color: var(--inkt);
+    box-shadow: 0 0 0 2px var(--inkt) inset;
   }
   .stip {
     width: 0.85rem;
     height: 0.85rem;
     border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--rand);
   }
   .stip.mini {
     object-fit: cover;
   }
   .stip.leeg {
-    background: repeating-linear-gradient(45deg, #fff 0 3px, #d9d3c7 3px 6px);
+    background: repeating-linear-gradient(45deg, var(--papier) 0 3px, var(--rand) 3px 6px);
   }
   kbd {
     font-size: 0.65rem;
-    color: #8a8170;
-    border: 1px solid #ddd5c6;
+    color: var(--inkt-55);
+    border: 1px solid var(--rand);
     border-radius: 3px;
     padding: 0 0.2rem;
   }
   .toevoegen {
     border-style: dashed;
-    color: #6b6358;
+    color: var(--inkt-55);
   }
 </style>

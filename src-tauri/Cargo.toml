@@ -1,6 +1,6 @@
 [package]
 name = "bound"
-version = "0.8.3"
+version = "0.8.4"
 description = "Bound – ontwerp- en bewerkingspakket voor boekbinders (StabApp Studio en Boxbuilder 3D Suite)"
 authors = ["IceHedged"]
 edition = "2021"
