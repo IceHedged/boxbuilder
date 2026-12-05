@@ -205,6 +205,8 @@ export interface Ontwerp {
   modus: "parametrisch" | "vrij";
   taal: "nl" | "en";
   instellingen: Partial<Instellingen>;
+  /** Bouwplan 0.8.4, MP3 (G2, optioneel): de naam van het gekozen materiaalprofiel; de waarden staan in instellingen. */
+  materiaalprofiel?: string;
   /** Per template andere namen (plan 0.2, 2.3); de invoer staat in INVOER. */
   parameters: Partial<Record<string, Parameter>>;
   papiersoorten?: Papiersoort[];

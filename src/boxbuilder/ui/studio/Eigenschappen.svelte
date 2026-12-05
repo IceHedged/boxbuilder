@@ -23,6 +23,9 @@
   import Ladepaneel from "../Ladepaneel.svelte";
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import { staat } from "../staat.svelte";
+  import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
+  import { pasProfielToe, profielStatus, profielUit } from "../../kern/materiaalprofiel";
+  import type { Ontwerp } from "../../kern/ontwerp";
   import { begripVeld } from "../namen";
   import { GROEPEN, PLAATS_ICOON, begripVan, groepVanVlak, type GroepId, type Regel } from "../begrippen";
   import { getal, vul, type Sleutel } from "../../../i18n";
@@ -240,6 +243,22 @@
     return uit;
   });
 
+  // ---- MP3–MP5: het materiaalprofiel (bovenaan de groep Materiaal, EV8) ----
+  const status = $derived(profielStatus(o, profielen.lijst));
+  function kiesProfiel(naam: string) {
+    const p = profielen.lijst.find((x) => x.naam === naam);
+    // MP4: alle zes waarden in één keer (één stap in Ongedaan maken)
+    if (p) staat.ontwerp = pasProfielToe($state.snapshot(staat.ontwerp) as Ontwerp, p);
+  }
+  function profielBijwerken() {
+    if (status.soort === "profiel") werkBij(profielUit(o, status.profiel.naam));
+  }
+  function alsNieuwProfiel() {
+    const basis = status.soort === "profiel" ? status.profiel.naam : (status.naam ?? t("bb.profiel.eigenNaam"));
+    const p = voegToe(profielUit(o, uniekeNaam(basis)));
+    o.materiaalprofiel = p.naam;
+  }
+
   // ---- de groepen ----
   interface Groep {
     sleutel: string;
@@ -288,6 +307,7 @@
 
   /** EV3: de samenvatting rechts in de kop: de maten van de groep (160 × 125), anders de eerste waarde. */
   function samenvatting(g: Groep): string {
+    if (g.id === "materiaal") return status.soort === "profiel" ? `${status.profiel.naam}${status.gewijzigd ? " •" : ""}` : (status.naam ?? t("bb.profiel.eigen"));
     const alle = g.rijen.filter((r): r is VeldRij => r.soort === "veld" && r.waarde !== undefined && zichtbaar(r));
     // de invoer gaat voor; berekende maten (lengte na bekleden) alleen als de groep geen invoer heeft
     const velden = alle.some((r) => !r.uit) ? alle.filter((r) => !r.uit) : alle;
@@ -346,7 +366,7 @@
     {@const open = !dicht[g.sleutel]}
     {@const rij = g.rijen.filter(zichtbaar)}
     <section class="eg" class:bijzonder={g.rijen.length === 0} data-eg={g.sleutel} data-licht={licht === g.sleutel ? "" : undefined}
-      hidden={g.rijen.length > 0 && rij.length === 0 && !["bakken", "deellijn", "lade"].includes(g.id) ? true : undefined}>
+      hidden={g.rijen.length > 0 && rij.length === 0 && !["bakken", "deellijn", "lade", "materiaal"].includes(g.id) ? true : undefined}>
       <button type="button" class="kop" aria-expanded={open} onclick={() => wissel(g.sleutel)}>
         <svg class="pijltje" class:open viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L7.5 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
         <Icoon naam={g.icoon} maat={16} />
@@ -355,6 +375,26 @@
         <span class="sam" data-samenvatting>{samenvatting(g)}</span>
       </button>
       <div class="lijf" hidden={!open}>
+        {#if g.id === "materiaal"}
+          <!-- EV8, MP3–MP5: het profiel bovenaan; • = een waarde wijkt af -->
+          <label class="keuze profiel">
+            <Icoon naam="profiel" maat={20} />
+            <span>{t("bb.profiel")}</span>
+            <select aria-label={t("bb.profiel")} onchange={(e) => kiesProfiel(e.currentTarget.value)}>
+              {#if status.soort === "eigen"}<option value="" selected>{status.naam ? `${status.naam} (${t("bb.profiel.eigen")})` : t("bb.profiel.eigen")}</option>{/if}
+              {#each profielen.lijst as p (p.naam)}
+                <!-- selected per optie: de lijst kan in dezelfde stap een nieuw profiel krijgen -->
+                <option value={p.naam} selected={status.soort === "profiel" && status.profiel.naam === p.naam}>{p.naam}{status.soort === "profiel" && status.profiel.naam === p.naam && status.gewijzigd ? " •" : ""}</option>
+              {/each}
+            </select>
+          </label>
+          {#if status.soort === "eigen" || status.gewijzigd}
+            <div class="profielknoppen">
+              {#if status.soort === "profiel"}<button type="button" onclick={profielBijwerken}>{t("bb.profiel.bijwerken")}</button>{/if}
+              <button type="button" onclick={alsNieuwProfiel}>{t("bb.profiel.alsNieuw")}</button>
+            </div>
+          {/if}
+        {/if}
         {#each rij as r (r.naam)}
           {#if r.soort === "veld"}
             {@const s = veldSoort(tpl, r.naam)}
@@ -508,6 +548,21 @@
   }
   .keuze :global(.icoon) {
     color: var(--inkt-70);
+  }
+  .profielknoppen {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .profielknoppen button {
+    font: inherit;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--rand);
+    border-radius: 3px;
+    background: var(--papier);
+    color: inherit;
+    cursor: pointer;
   }
   .keuze select {
     font: inherit;

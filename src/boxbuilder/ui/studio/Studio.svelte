@@ -9,6 +9,11 @@
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
   import Vrijpaneel from "../Vrijpaneel.svelte";
   import Eigenschappen from "./Eigenschappen.svelte";
+  import Materiaalprofielen from "./Materiaalprofielen.svelte";
+  import { Geschiedenis, handelingVan } from "../geschiedenis";
+  import { standaardVoorNieuw } from "../materiaalprofielen.svelte";
+  import { pasProfielToe } from "../../kern/materiaalprofiel";
+  import { begripVeld } from "../namen";
   import Vakkenopties from "./Vakkenopties.svelte";
   import VrijPopup from "../VrijPopup.svelte";
   import { blokkenMetLog } from "../../kern/vrij/log";
@@ -329,9 +334,53 @@
     }
   }
 
+  // ---------------------------------------------------------------- 6.12 Ongedaan maken en opnieuw (OM1–OM3)
+  const ontwerpTekst = () => JSON.stringify($state.snapshot(staat.ontwerp));
+  let geschiedenisVersie = $state(0);
+  /** OM2: de naam van de handeling ("breedte 170") */
+  function handelingTekst(oud: string, nieuw: string): string {
+    const a = JSON.parse(oud) as Ontwerp;
+    const b = JSON.parse(nieuw) as Ontwerp;
+    const h = handelingVan(a, b);
+    if (h.soort === "parameter") return `${begripVeld(b.template, h.naam).label} ${getal(taal.huidig, h.waarde)}`;
+    if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
+    if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
+    return t(`box.handeling.${h.soort}` as Sleutel);
+  }
+  const geschiedenis = new Geschiedenis({
+    zet: (tekst) => (staat.ontwerp = JSON.parse(tekst) as Ontwerp),
+    naam: handelingTekst,
+    bij: () => geschiedenisVersie++,
+  });
+  // OM1: elke verandering van het ontwerp; OM3: niet tijdens vrij boetseren (eigen log), daarna één stap
+  $effect(() => {
+    const tekst = JSON.stringify(staat.ontwerp);
+    const pauze = vrij;
+    untrack(() => {
+      geschiedenis.pauze = pauze;
+      geschiedenis.verander(tekst);
+    });
+  });
+  const kanTerug = $derived((void geschiedenisVersie, geschiedenis.kanTerug));
+  const kanOpnieuw = $derived((void geschiedenisVersie, geschiedenis.kanOpnieuw));
+  const naamTerug = $derived((void geschiedenisVersie, void taal.huidig, geschiedenis.naamTerug));
+  const naamOpnieuw = $derived((void geschiedenisVersie, void taal.huidig, geschiedenis.naamOpnieuw));
+  const ongedaanNaam = $derived(naamTerug ? `${t("box.studio.ongedaan")}: ${naamTerug}` : t("box.studio.ongedaan"));
+  const opnieuwNaam = $derived(naamOpnieuw ? `${t("box.studio.opnieuw")}: ${naamOpnieuw}` : t("box.studio.opnieuw"));
+  function ongedaanMaken() {
+    if (!vrij) geschiedenis.ongedaan();
+  }
+  function opnieuwDoen() {
+    if (!vrij) geschiedenis.opnieuw();
+  }
+  let profielenOpen = $state(false);
+
   // 3.1: een dubbelgeklikt .boxbuilder-bestand opent direct
   // svelte-ignore state_referenced_locally
   if (startTekst !== undefined) laadTekst(startTekst);
+  // MP7: het eerste ontwerp (Doosje met kraag) krijgt ook het standaardprofiel
+  else if (!staat.ontwerp.materiaalprofiel) staat.ontwerp = pasProfielToe($state.snapshot(staat.ontwerp) as Ontwerp, standaardVoorNieuw());
+  geschiedenis.wis(ontwerpTekst());
 
   /** Geeft true als het ontwerp is geopend. */
   export function laadTekst(tekst: string): boolean {
@@ -356,6 +405,8 @@
           void controleerBoek(bron).then((v) => {
             if (v) staat.fout = { kop: t("koppeling.dikteKop"), regels: [vul(t("koppeling.dikteVeranderd"), { titel: bron.titel, was: String(v.was), nu: String(v.nu) })] };
           });
+        // OM3: Openen wist de geschiedenis
+        geschiedenis.wis(ontwerpTekst());
         return true;
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
@@ -489,7 +540,8 @@
     exportOpen = true;
   }
   export function nieuw(o: Ontwerp) {
-    staat.ontwerp = o;
+    // MP7: een nieuw ontwerp krijgt het standaardprofiel
+    staat.ontwerp = pasProfielToe(o, standaardVoorNieuw());
     // H12.3 punt 1: bij O1 is het segment direct gekozen
     staat.segment = o.template === "o1" ? "bak" : null;
     staat.bovenaanzicht = false;
@@ -501,6 +553,8 @@
     staat.fout = null;
     gekozenDeel = null;
     if (vrij) selectie = null;
+    // OM3: Nieuw wist de geschiedenis
+    geschiedenis.wis(ontwerpTekst());
   }
 
   // ---------------------------------------------------------------- 6.3 gereedschap
@@ -671,8 +725,8 @@
     {
       naam: t("box.menu.bewerken"),
       regels: [
-        { icoon: "undo", naam: t("box.studio.ongedaan"), toets: "Ctrl+Z", grijs: nietsOngedaan },
-        { icoon: "redo", naam: t("box.studio.opnieuw"), toets: "Ctrl+Y", grijs: t("box.studio.nietsOpnieuw") },
+        { icoon: "undo", naam: ongedaanNaam, toets: "Ctrl+Z", grijs: kanTerug && !vrij ? null : nietsOngedaan, doe: ongedaanMaken },
+        { icoon: "redo", naam: opnieuwNaam, toets: "Ctrl+Y", grijs: kanOpnieuw && !vrij ? null : t("box.studio.nietsOpnieuw"), doe: opnieuwDoen },
         "-",
         { icoon: "vrij", naam: t("box.gr.vrij"), toets: "F", vink: vrij, doe: wisselVrij },
         { icoon: "goed", naam: t("box.studio.doorvoeren"), grijs: vrij ? null : t("box.gr.alleenVrij"), doe: wisselVrij },
@@ -717,6 +771,8 @@
         "-",
         { icoon: "library", naam: t("bib.openen"), doe: () => (bib.venster = "beheer") },
         { icoon: "papier", naam: t("palet.toevoegen"), doe: () => (bib.venster = "kies") },
+        "-",
+        { icoon: "profiel", naam: t("bb.profiel.beheerMenu"), doe: () => (profielenOpen = true) },
       ],
     },
     {
@@ -788,6 +844,13 @@
       }
       return;
     }
+    // OM2: Ctrl+Z, Ctrl+Y en Ctrl+Shift+Z
+    if (ctrl && !e.altKey && (e.key === "z" || e.key === "Z" || e.key === "y" || e.key === "Y")) {
+      e.preventDefault();
+      if (e.key.toLowerCase() === "y" || e.shiftKey) opnieuwDoen();
+      else ongedaanMaken();
+      return;
+    }
     if (ctrl && e.key === "0") {
       e.preventDefault();
       drieD?.passend();
@@ -856,6 +919,11 @@
   </span>
 {/if}
 
+{#if profielenOpen}
+  <!-- MP6: Bekleden › Materiaalprofielen… -->
+  <Materiaalprofielen sluit={() => (profielenOpen = false)} />
+{/if}
+
 {#if popup}
   <VrijPopup
     ontwerp={$state.snapshot(staat.ontwerp) as Ontwerp}
@@ -877,9 +945,9 @@
     <Knop icoon="map" tip={tip(t("box.studio.openen"), "Ctrl+O")} onclick={() => void openen()} />
     <Knop icoon="save" tip={tip(t("box.studio.opslaan"), "Ctrl+S")} onclick={() => void opslaan()} />
     <span class="streep"></span>
-    <!-- 6.12 (stap G): de geschiedenis volgt; tot dan grijs -->
-    <Knop icoon="undo" tip={tip(t("box.studio.ongedaan"), "Ctrl+Z")} grijs={nietsOngedaan} />
-    <Knop icoon="redo" tip={tip(t("box.studio.opnieuw"), "Ctrl+Y")} grijs={t("box.studio.nietsOpnieuw")} />
+    <!-- 6.12, OM2: de tooltip noemt de handeling -->
+    <Knop icoon="undo" tip={tip(ongedaanNaam, "Ctrl+Z")} grijs={kanTerug && !vrij ? null : nietsOngedaan} onclick={ongedaanMaken} />
+    <Knop icoon="redo" tip={tip(opnieuwNaam, "Ctrl+Y")} grijs={kanOpnieuw && !vrij ? null : t("box.studio.nietsOpnieuw")} onclick={opnieuwDoen} />
     <span class="streep"></span>
     {#each WEERGAVEN as [w, i, n, k] (w)}
       <Knop icoon={i} tip={tip(t(n as Sleutel), k)} aan={staat.weergave === w} onclick={() => (staat.weergave = w)} />

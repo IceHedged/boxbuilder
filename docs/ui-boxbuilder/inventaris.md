@@ -51,16 +51,16 @@
 | I27 | Keuzes van de template (bijv. soort deksel) | Templatepaneel | Eigenschappen, keuzeveld in de groep | `keuzes` (tot stap K), `data-keuze` | ui/rooktest; ui/eigenschappen (BG9) |
 | I28 | Schakelaars (bijv. "Heeft deksel") | Templatepaneel | Eigenschappen › Eenvoudig (EV2) | `schakelaars` (tot stap K), `data-keuze` | ui/bakafstand, ui/deksels |
 | I29 | Afgeleide maten met "vast" / vrijgeven | Templatepaneel › Afgeleid | Eigenschappen › Alles, `slot` rechts; klik = vrijgeven (EV2, EV5, BB-B12) | – | ui/eigenschappen (EV5: slot) |
-| I30 | Dikte grijsbord `t` | Templatepaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, 8) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
+| I30 | Dikte grijsbord `t` | Templatepaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, 8) | – | ui/eigenschappen (EV8), unit/materiaalprofiel (MP8), ui/geschiedenis (MP4, MP5) |
 | I31 | Getalveld: knoppen één minder / één meer | `Getalveld` | Getalveld: ↑↓ 1 mm, Shift 10, Alt 0,1, muiswiel, som, fout in vermiljoen (EV6); knoppen − + alleen bij een aantal (mockup) ⚑ | – | ui/eigenschappen (EV6), unit/begrippen (som, stap) |
 | I32 | Eenheid naast het getal | `Getalveld` | Eenheid in het veld (EV5) | – | ui/eigenschappen (EV5) |
 | I33 | Kraagdoos: lengte, breedte, hoogte binnen (`Li`, `Wi`, `Hi`) | Parameterpaneel › Bak | Eigenschappen › Bak, label binnen | – | unit/h1-maten + ui/eigenschappen (EV5) |
-| I34 | Binnenbodem karton / papier | Parameterpaneel | Eigenschappen › Materiaal (Alles); deel van het profiel (MP1) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
+| I34 | Binnenbodem karton / papier | Parameterpaneel | Eigenschappen › Materiaal (Alles); deel van het profiel (MP1) | – | ui/eigenschappen (EV8), unit/materiaalprofiel (MP8), ui/geschiedenis (MP4, MP5) |
 | I35 | Uitsteek kraag `u` en "u is nagemeten" | Parameterpaneel › Kraag en deksel | Eigenschappen › Kraag; nagemeten via de meetlat (EV7) | – | ui/eigenschappen (EV7) |
 | I36 | Speling deksel `s` | Parameterpaneel | Eigenschappen › Deksel | – | ui/eigenschappen (BG9) |
 | I37 | Wandhoogte deksel `hd` met "vastzetten" | Parameterpaneel | Eigenschappen › Deksel, `slot` (EV5) | – | ui/deksels, ui/eigenschappen (EV5) |
 | I38 | Nagemeten: binnenlengte en -breedte bak, kraag buiten lengte en breedte (leeg = berekend) | Parameterpaneel › Nagemeten | Meetlat-icoon bij het veld: regel "gemeten [ ] mm", stip bij een nagemeten maat (EV7) | – | ui/eigenschappen (EV7) |
-| I39 | Instellingen `t`, `l`, `sk`, `o`, `f` | Parameterpaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, MP1) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
+| I39 | Instellingen `t`, `l`, `sk`, `o`, `f` | Parameterpaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, MP1) | – | ui/eigenschappen (EV8), unit/materiaalprofiel (MP8), ui/geschiedenis (MP4, MP5) |
 
 ## 4. Bakkentoren (`Bakkentorenpaneel`)
 
@@ -280,7 +280,7 @@
 | I196 | Alt = fijn, Shift = alleen deze, tijdens slepen | 3D-weergave | Blijven | – | ui/sluiting |
 | I197 | Delete in de papierbibliotheek | `Papierbibliotheek` | Blijft (I156) | – | ui/papierbibliotheek |
 | I198 | Esc sluit popups en menu's | Draaipopup, PapierMenu, Templatekeuze | Esc sluit dialoog, menu, popup; zet het penseel uit; anders gereedschap Kiezen (GD6) | – | ui/palet (PS4), ui/papierbibliotheek (PB19–PB27) |
-| I199 | Ctrl+S, Ctrl+Z, Ctrl+Y (ook Ctrl+Shift+Z), Ctrl+0, Ctrl+E, F1 | – (nieuw) | Zelfde werking als in StabApp (GD6, OM2); Ctrl+0 = Passend; F1 = Help › Sneltoetsen | – | ui/studio (BB-B11), ui/rooktest; Ctrl+Z/Y: nieuw G; Ctrl+0, F1: hand |
+| I199 | Ctrl+S, Ctrl+Z, Ctrl+Y (ook Ctrl+Shift+Z), Ctrl+0, Ctrl+E, F1 | – (nieuw) | Zelfde werking als in StabApp (GD6, OM2); Ctrl+0 = Passend; F1 = Help › Sneltoetsen | – | ui/studio (BB-B11), ui/rooktest; Ctrl+Z/Y: ui/geschiedenis (OM2); Ctrl+0, F1: hand |
 | I200 | V Kiezen, B Penseel, I Pipet, E Gum, R Papier draaien, P Sluiting, D Deellijn, W Vakken, Q Meten, F Vrij boetseren | – (nieuw) | Gereedschapsvenster (BB-B11, 6.3) | – | ui/studio (BB-B11, T6) |
 | I201 | M = Maten tonen | – (nieuw) | Werkbalk + Beeld (MO3) | – | nieuw H |
 | I202 | F4 = Eigenschappen; F5, F6, F7 = 3D, Uitslag, Vellen | – (nieuw) | Venster Eigenschappen (EV1); weergaven (6.10) | – | ui/studio (6.10) |
@@ -291,8 +291,8 @@
 | --- | --- | --- | --- | --- | --- |
 | I203 | Hoofdmenu met drie tabs: Templates, Ontwerpen, Papier | – (nieuw) | `BoxApp.svelte`, `hoofdmenu/Hoofdmenu.svelte` (HM1–HM6, RM1, RM3, RM4) | `papiertab` | ui/hoofdmenu |
 | I204 | Ontwerpen: eigen `.boxbuilder`-bestanden met miniatuur | – (nieuw) | Hoofdmenu › Ontwerpen (`OntwerpenTab.svelte`, `ontwerpen.svelte.ts`; HM3, TK7) | – | ui/hoofdmenu (HM3) |
-| I205 | Ongedaan maken / Opnieuw | – (nieuw) | Werkbalk + Bewerken (6.12) | – | nieuw G |
-| I206 | Materiaalprofielen | – (nieuw) | Eigenschappen › Materiaal + Bekleden › Materiaalprofielen… (8) | – | nieuw G (MP8) |
+| I205 | Ongedaan maken / Opnieuw | – (nieuw) | Werkbalk + Bewerken (6.12) | – | ui/geschiedenis (T5 deel, OM1–OM3), unit/geschiedenis |
+| I206 | Materiaalprofielen | – (nieuw) | Eigenschappen › Materiaal + Bekleden › Materiaalprofielen… (8) | `data-profiel` | unit/materiaalprofiel (MP1–MP3, MP5, MP8), ui/geschiedenis (MP4–MP7) |
 | I207 | Pipet | – (nieuw) | Gereedschap Pipet (I) (BB-B10) | – | ui/studio (6.3, BB-B10: Pipet) |
 | I208 | Meten (optioneel, grijs) | – (nieuw) | Gereedschap Meten (Q), grijs (BB-B10) | – | ui/studio (GR2) |
 | I209 | Maat op het model: oplichten, Maten tonen | – (nieuw) | SVG-laag over het canvas (MO1–MO3, MO5) | – | nieuw H (MO6) |
@@ -328,3 +328,4 @@
 6. **GR5, Verplaatsen:** in vrij boetseren heeft het gereedschapsvenster Kiezen, Nieuw deel, Deel verwijderen en Vrij boetseren (terug). Verplaatsen is geen eigen gereedschap: slepen aan het gekozen deel verplaatst het, slepen aan een pijl verandert een maat (zoals in 0.8.3). Keuze (SP6): geen gereedschap dat hetzelfde doet als Kiezen.
 7. **6.9, vellen:** het aantal in de statusbalk is het aantal vellen grijsbord (de indeling van het paneel Grijsbord). Het papier staat in de weergave Vellen. De zoom staat nog niet in de statusbalk (de 3D-weergave heeft geen zoomgetal); Passend staat in de werkbalk (Ctrl+0).
 8. **Stap F (5 dec): Eigenschappen.** `studio/Eigenschappen.svelte` vervangt het Templatepaneel en het Parameterpaneel (die blijven tot stap K in de map, ongebruikt). Groepen per deel met begrippen (`begrippen.ts`). De bijzondere panelen staan als groep in Eigenschappen, met hun eigen inhoud: Bakken (het paneel van de bakkentoren, met zijn tussenkoppen), Deellijn, Sluiting, Onderdelen, Lade, Vakken. In de optiezone (6.4) staan nu ook: Sluiting (symmetrie, automatisch), Vakken (rij erbij en weg, vakken ± van rij 1, draai, gelijk, methode, fout-icoon), Deellijn (links of rechts bij D3, achter of voor bij de bakkentoren). Keuze (SP6): wat per rij, per vak of per lusje werkt (rijmaat, sloten, lusje automatisch), de varianten van Vakken, de meldingen van de deellijn, methode en draai van een vlak (venster Bekleding en draaipopup), rol of vel (weergave Vellen) en de dikte in vrij boetseren blijven in hun venster; de optiezone heeft er geen plaats voor zonder een tweede regel (WB1).
+9. **Stap G (5 dec): Ongedaan maken en materiaalprofielen.** De geschiedenis staat in `ui/geschiedenis.ts` (gewone TypeScript, zodat de unit-test hem zonder Svelte draait; het plan noemt `geschiedenis.svelte.ts`). PB25b (Ctrl+Z na "Loskoppelen van bibliotheek") gaat nog steeds voor. In vrij boetseren zijn Ongedaan maken en Opnieuw grijs (eigen log, OM3); Doorvoeren is daarna één stap.
