@@ -34,7 +34,7 @@
       {#each groep.regels as d, i (i)}
         <tr class:doorgestreept={d.doorgestreept} class:eigen={d.eigenMaat} data-regel={d.label}>
           <th>
-            {#if d.eigenMaat}<span class="icoon" title={t("stuklijst.eigenMaat")}>◆</span>{/if}{d.label}
+            {#if d.eigenMaat}<span class="icoon" data-tip={t("stuklijst.eigenMaat")}>◆</span>{/if}{d.label}
           </th>
           <td>{naam(d.code)}</td>
           <td class="getal">{d.aantal}×</td>
@@ -44,7 +44,7 @@
               <br /><span class="parameter">{vul(t("stuklijst.parameter"), { maat: `${g(d.parameter.lengte)} × ${g(d.parameter.breedte)}` })}</span>
             {/if}
           </td>
-          <td>{#if d.meetNa}<span class="meetna" title={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
+          <td>{#if d.meetNa}<span class="meetna" data-tip={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
         </tr>
       {/each}
     </tbody>
@@ -67,7 +67,7 @@
   }
   .kop {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     font-weight: normal;
     padding-top: 0.6rem;
   }
@@ -76,20 +76,20 @@
     white-space: nowrap;
   }
   .icoon {
-    color: #d9a441;
+    color: var(--vermiljoen);
     margin-right: 0.15rem;
   }
   .parameter,
   .dikte {
-    color: #888;
+    color: var(--inkt-55);
     font-size: 0.72rem;
   }
   .doorgestreept {
     text-decoration: line-through;
-    color: #999;
+    color: var(--inkt-55);
   }
   .meetna {
-    color: #8a4300;
+    color: var(--vermiljoen);
     font-size: 0.75rem;
     white-space: nowrap;
   }

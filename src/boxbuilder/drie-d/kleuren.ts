@@ -1,0 +1,9 @@
+// Bouwplan 0.8.4, T7: de kleuren van het 3D-materiaal. three.js leest geen CSS-variabelen, dus deze kleuren staan
+// hier en niet in de UI (src/boxbuilder/ui/ gebruikt alleen de tokens van src/gedeeld/thema.css). Waarden van 0.8.3.
+
+/** plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op */
+export const OPLICHTEN = "#ff7a00";
+/** H25: de pennen van de sluiting (been) */
+export const PEN = "#efe6cf";
+/** PS1: de standaardkleur van linnen (zoals het palet), als het ontwerp geen linnen heeft */
+export const LINNEN = "#9c8f7a";

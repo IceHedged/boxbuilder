@@ -4,7 +4,7 @@
   import { t } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
   import { STATUSSEN } from "../../bibliotheek/bibliotheek";
-  import Icoon from "../raam/Icoon.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import { plaats } from "../../../gedeeld/ui/plaats";
 
   let { status, titel, kies }: { status: string; titel: string; kies: (s: string) => void } = $props();

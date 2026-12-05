@@ -7,6 +7,7 @@
   import { grijsbordKeuze, grijsbordPerDikte, STANDAARD_FORMATEN, type Grijsbordformaat } from "../kern/kartonindeling";
   import type { Stuklijst } from "../kern/stuklijst";
   import { staat } from "./staat.svelte";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
 
   let { stuklijst }: { stuklijst: Stuklijst } = $props();
   const g = (w: number) => getal(taal.huidig, w);
@@ -25,6 +26,10 @@
   // GB8, GB13 (plan 0.6.1): formaat (A5 met A4 als nodig, A4 of een eigen formaat) en velrand
   const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord));
   const indeling = $derived(grijsbordPerDikte(stuklijst, keuze.formaten, keuze.instelling));
+  function zetSamen(aan: boolean): void {
+    const { samenPlaatsen: _oud, ...rest } = staat.ontwerp.grijsbord ?? {};
+    staat.ontwerp = { ...staat.ontwerp, grijsbord: aan ? rest : { ...rest, samenPlaatsen: false } };
+  }
   function zetKeuze(veld: "formaat" | "velrand", waarde: string | number): void {
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), [veld]: waarde } };
   }
@@ -64,16 +69,21 @@
   <h3>{t("grijsbord.kop")}</h3>
   <p class="uitleg">{t("grijsbord.uitleg")}</p>
   <label>{t("grijsbord.formaat")}
-    <select data-testid="grijsbord-formaat" value={staat.ontwerp.grijsbord?.formaat ?? "standaard"} onchange={(e) => zetKeuze("formaat", e.currentTarget.value)}>
-      <option value="standaard">{t("grijsbord.formaatStandaard")}</option>
-      <option value="A4">{t("grijsbord.formaatA4")}</option>
-      {#each formaten.filter((f) => f.naam !== "A5" && f.naam !== "A4") as f (f.naam)}<option value={f.naam}>{f.naam}</option>{/each}
-    </select>
+    <Keuzelijst testid="grijsbord-formaat" label={t("grijsbord.formaat")} waarde={staat.ontwerp.grijsbord?.formaat ?? "standaard"} kies={(w) => zetKeuze("formaat", w)}
+      opties={[
+        { waarde: "standaard", tekst: t("grijsbord.formaatStandaard") },
+        { waarde: "A4", tekst: t("grijsbord.formaatA4") },
+        ...formaten.filter((f) => f.naam !== "A5" && f.naam !== "A4").map((f) => ({ waarde: f.naam, tekst: f.naam })),
+      ]} />
   </label>
   <label>{t("grijsbord.velrand")}
-    <select data-testid="grijsbord-velrand" value={String(staat.ontwerp.grijsbord?.velrand ?? 0)} onchange={(e) => zetKeuze("velrand", Number(e.currentTarget.value))}>
-      {#each [0, 2, 5] as r (r)}<option value={String(r)}>{r} mm</option>{/each}
-    </select>
+    <Keuzelijst testid="grijsbord-velrand" label={t("grijsbord.velrand")} waarde={String(staat.ontwerp.grijsbord?.velrand ?? 0)} kies={(w) => zetKeuze("velrand", Number(w))}
+      opties={[0, 2, 5].map((r) => ({ waarde: String(r), tekst: `${r} mm` }))} />
+  </label>
+  <!-- SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan, uit = de indeling van 0.8.2 -->
+  <label data-tip={t("indeling.samenPlaatsenUitleg")}>
+    <input type="checkbox" data-testid="grijsbord-samen" checked={staat.ontwerp.grijsbord?.samenPlaatsen !== false} onchange={(e) => zetSamen(e.currentTarget.checked)} />
+    {t("indeling.samenPlaatsen")}
   </label>
   <ul>
     {#each formaten as f, i (i)}
@@ -94,10 +104,8 @@
     <label>{t("grijsbord.hoogte")} <input type="number" min="1" bind:value={hoogte} data-testid="grijsbord-hoogte" /></label>
     <label
       >{t("grijsbord.looprichting")}
-      <select bind:value={looprichting}>
-        <option value="lang">{t("grijsbord.lang")}</option>
-        <option value="kort">{t("grijsbord.kort")}</option>
-      </select></label
+      <Keuzelijst label={t("grijsbord.looprichting")} waarde={looprichting} kies={(w) => (looprichting = w as typeof looprichting)}
+        opties={[{ waarde: "lang", tekst: t("grijsbord.lang") }, { waarde: "kort", tekst: t("grijsbord.kort") }]} /></label
     >
     <label>{t("grijsbord.voorraad")} <input type="number" min="0" bind:value={voorraad} /></label>
     <button type="submit" data-testid="grijsbord-toevoegen">{t("grijsbord.toevoegen")}</button>
@@ -132,6 +140,6 @@
   }
   .uitleg {
     font-size: 0.85em;
-    color: #555;
+    color: var(--inkt-70);
   }
 </style>

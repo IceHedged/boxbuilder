@@ -21,6 +21,7 @@
   import { standaardInstellingen } from "../kern/ontwerp";
   import type { SegmentResultaat } from "../kern/templates";
   import { schotRechthoeken, vakdiagramSvg, vakmaatOp05 } from "../teken/vakdiagram";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
 
   let { id, segment }: { id: string; segment: SegmentResultaat } = $props();
 
@@ -174,10 +175,10 @@
   <h3>{t("vakken.bewerken")}</h3>
   <svg class="diagram" viewBox="0 0 {B} {H}" width={B} height={H} role="img" aria-label={t("vakken.titel")}>
     <g transform="translate({(B - netto.lengte * schaal) / 2} 4)">
-      <rect x="0" y="0" width={netto.lengte * schaal} height={netto.breedte * schaal} fill="#fffdf8" stroke="#333" stroke-width="1.5" />
+      <rect x="0" y="0" width={netto.lengte * schaal} height={netto.breedte * schaal} style:fill="var(--papier)" style:stroke="var(--inkt)" stroke-width="1.5" />
       {#each vakken as v (`${v.rij}-${v.vak}`)}
         <rect x={v.x * schaal} y={v.y * schaal} width={v.b * schaal} height={v.h * schaal}
-          fill={naast.has(`${v.rij}-${v.vak}`) ? "#f3e7c9" : "none"} />
+          style:fill={naast.has(`${v.rij}-${v.vak}`) ? "var(--hover)" : "none"} />
       {/each}
       {#each schotten as s, i (i)}
         <rect class="schotlijn" x={s.x * schaal} y={s.y * schaal} width={Math.max(s.b * schaal, 1.5)} height={Math.max(s.h * schaal, 1.5)} />
@@ -202,18 +203,18 @@
     {#each m.rijen as rij, ri (ri)}
       <div class="rij">
         <span>{vul(t("vakken.rij"), { n: String(ri + 1) })}</span>
-        <button title={vul(t("vakken.vakkenMin"), { n: String(ri + 1) })} data-actie="vak-weg-{ri}" onclick={() => doe({ soort: "vak-weg", rij: ri })}>−</button>
+        <button data-tip={vul(t("vakken.vakkenMin"), { n: String(ri + 1) })} data-actie="vak-weg-{ri}" onclick={() => doe({ soort: "vak-weg", rij: ri })}>−</button>
         <span class="getal">{rij.vakken.length}</span>
-        <button title={vul(t("vakken.vakkenPlus"), { n: String(ri + 1) })} data-actie="vak-erbij-{ri}" onclick={() => doe({ soort: "vak-erbij", rij: ri })}>+</button>
-        <button title={vul(t("vakken.maatMin"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, -1, e)}>−</button>
+        <button data-tip={vul(t("vakken.vakkenPlus"), { n: String(ri + 1) })} data-actie="vak-erbij-{ri}" onclick={() => doe({ soort: "vak-erbij", rij: ri })}>+</button>
+        <button data-tip={vul(t("vakken.maatMin"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, -1, e)}>−</button>
         <span class="getal">{g(vakmaatOp05(rij.maat))}</span>
-        <button title={vul(t("vakken.maatPlus"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, 1, e)}>+</button>
+        <button data-tip={vul(t("vakken.maatPlus"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, 1, e)}>+</button>
         {#if vi.rijen[ri]?.vastMm !== undefined}
-          <button class="slot" title={t("vakken.vast")} onclick={() => doe({ soort: "ontgrendel", rij: ri })}>🔒</button>
+          <button class="slot" data-tip={t("vakken.vast")} onclick={() => doe({ soort: "ontgrendel", rij: ri })}>🔒</button>
         {/if}
         {#each vi.rijen[ri]?.vakken ?? [] as v, vk (vk)}
           {#if v.vastMm !== undefined}
-            <button class="slot" title={t("vakken.vast")} data-slot="{ri}-{vk}" onclick={() => doe({ soort: "ontgrendel", rij: ri, vak: vk })}>🔒 {vul(t("vakken.vakVast"), { n: String(vk + 1) })}</button>
+            <button class="slot" data-tip={t("vakken.vast")} data-slot="{ri}-{vk}" onclick={() => doe({ soort: "ontgrendel", rij: ri, vak: vk })}>🔒 {vul(t("vakken.vakVast"), { n: String(vk + 1) })}</button>
           {/if}
         {/each}
       </div>
@@ -231,10 +232,8 @@
   {#if kruisMogelijk || vi.methode === "kruis"}
     <label class="aantal">
       <span>{t("vakken.methode")}</span>
-      <select value={vi.methode} onchange={(e) => doe({ soort: "methode", methode: e.currentTarget.value === "kruis" ? "kruis" : "doorlopend" })}>
-        <option value="doorlopend">{t("vakken.methode.doorlopend")}</option>
-        <option value="kruis">{t("vakken.methode.kruis")}</option>
-      </select>
+      <Keuzelijst label={t("vakken.methode")} waarde={vi.methode} kies={(w) => doe({ soort: "methode", methode: w === "kruis" ? "kruis" : "doorlopend" })}
+        opties={[{ waarde: "doorlopend", tekst: t("vakken.methode.doorlopend") }, { waarde: "kruis", tekst: t("vakken.methode.kruis") }]} />
     </label>
   {/if}
 
@@ -251,12 +250,12 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0;
   }
   h3 {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.3rem 0 0;
   }
   .aantal {
@@ -265,8 +264,7 @@
     align-items: center;
     font-size: 0.85rem;
   }
-  input,
-  select {
+  input {
     font: inherit;
   }
   .varianten {
@@ -283,7 +281,7 @@
     background: white;
   }
   .variant.actief {
-    border-color: #8a7d64;
+    border-color: var(--inkt-30);
   }
   .variant :global(svg) {
     width: 100%;
@@ -295,19 +293,19 @@
     touch-action: none;
   }
   .diagram text {
-    fill: #333;
+    fill: var(--inkt);
     pointer-events: none;
   }
   .diagram text.sleepmaat {
     font-weight: bold;
-    fill: #7a4a00;
+    fill: var(--vermiljoen);
   }
   .schotlijn {
-    fill: #6b6358;
+    fill: var(--inkt-55);
     pointer-events: none;
   }
   .schot {
-    fill: #a0581a;
+    fill: var(--vermiljoen);
     fill-opacity: 0;
   }
   .schot.x {
@@ -322,7 +320,7 @@
   .uitleg {
     margin: 0;
     font-size: 0.72rem;
-    color: #888;
+    color: var(--inkt-55);
   }
   .rijen {
     display: flex;
@@ -359,7 +357,7 @@
     padding: 0.2rem 0.45rem;
   }
   .fout {
-    color: #7a2218;
+    color: var(--vermiljoen);
     font-size: 0.8rem;
     margin: 0;
   }

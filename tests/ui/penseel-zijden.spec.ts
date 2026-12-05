@@ -1,15 +1,18 @@
 // H16.6, PZ4 (plan 0.6.1, W3): rooktest penseel. Een klik met het penseel op de binnenkant van de bovenste bak (bakkentoren
 // D1, D5) of van een lade (D6) kleurt alleen het binnenvlak; vaste punten op de buitenkant houden hun kleur.
 import { expect, test, type Page } from "@playwright/test";
+import { naarStudio, naarHoofdmenu, inStudio, openDicht, zorgVoorVenster } from "./helpers/box";
 
 type Punt = { x: number; y: number };
 type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null };
 
 async function nieuw(page: Page, template: string, preset = "") {
   await page.goto("/");
-  await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await naarStudio(page);
+  await naarHoofdmenu(page);
+  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).dblclick();
+  await inStudio(page);
+  await openDicht(page);
   const open = page.getByRole("slider", { name: "Open – dicht" });
   if (await open.count()) await open.fill("1");
   for (const lade of await page.getByRole("slider", { name: "Lade" }).all()) await lade.fill("1");
@@ -33,9 +36,11 @@ for (const g of gevallen) {
     await nieuw(page, g.template, g.preset);
     const weergave = page.getByTestId("weergave3d");
     const punt = (id: string, z: string) => weergave.evaluate((el, [i, zz]) => (el as Houder).schermpunt(i!, zz!), [id, z]);
-    const binnen = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.binnen}"] select`).first();
-    const buiten = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.buiten}"] select`).first();
-    const buitenVoor = await buiten.inputValue();
+    await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
+    const binnen = page.getByTestId("toewijzing").getByRole("combobox").and(page.locator(`li[data-vlak="${g.binnen}"] [role=combobox]`)).first();
+    await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
+    const buiten = page.getByTestId("toewijzing").getByRole("combobox").and(page.locator(`li[data-vlak="${g.buiten}"] [role=combobox]`)).first();
+    const buitenVoor = (await buiten.getAttribute("data-waarde")) ?? "";
     await page.locator("canvas").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("2");
     // vaste punten op de buitenkant: alleen punten waar de hover het buitenvlak noemt
@@ -81,9 +86,8 @@ for (const g of gevallen) {
     await page.keyboard.press("Escape");
     await page.mouse.move(2, 2);
     await page.waitForTimeout(300);
-    const sier2 = await binnen.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
-    await expect(binnen).toHaveValue(sier2!);
-    await expect(buiten).toHaveValue(buitenVoor);
+    await expect(binnen).toHaveText("Sierpapier 2");
+    await expect(buiten).toHaveAttribute("data-waarde", buitenVoor);
     expect(await kleur(page, klik!)).not.toBe(geklikt);
     const na = await Promise.all(vast.map((p) => kleur(page, p)));
     expect(na).toEqual(voor);

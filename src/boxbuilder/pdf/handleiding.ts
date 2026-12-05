@@ -24,7 +24,31 @@ import type { TemplateResultaat } from "../kern/templates";
 export interface Exportkeuze {
   aftekening: boolean;
   print: boolean;
+  /**
+   * Bouwplan 0.8.4, EX3: de handleiding: voorblad, snijoverzicht en uitleg tekeningen (de legenda); de stappen horen
+   * er altijd bij. `false` = geen handleiding (alleen de tekeningen). Ontbreekt = alles, zoals nu (G1).
+   */
+  handleiding?: { voorblad: boolean; snijoverzicht: boolean; uitleg: boolean } | false;
+  /** EX3: aftekentekeningen alleen van deze papiersoorten (id's; "grijsbord" = de vellen grijsbord). Ontbreekt = alle. */
+  papiersoorten?: string[];
+  /** EX3 (SP6): print 1:1 alleen van deze soorten (id's en "grijsbord"). Ontbreekt = dezelfde als `papiersoorten`. */
+  printsoorten?: string[];
 }
+
+/** EX4: het deel van de export waar een pagina bij hoort (de regel in de lijst van Export). */
+export type Exportdeel = "handleiding" | "grijsbord" | "papier" | "print";
+
+/** EX4: een pagina die pas getekend wordt als je hem vraagt (het voorbeeld). */
+export interface LuiePagina {
+  titel: string;
+  deel: Exportdeel;
+  formaat?: "staand" | "liggend";
+  maak: () => string;
+}
+
+/** EX3: mag deze soort (id of "grijsbord") een aftekentekening of een print 1:1? */
+const magAftekenen = (keuze: Exportkeuze, id: string) => keuze.aftekening && (keuze.papiersoorten?.includes(id) ?? true);
+const magPrinten = (keuze: Exportkeuze, id: string) => keuze.print && ((keuze.printsoorten ?? keuze.papiersoorten)?.includes(id) ?? true);
 
 export interface Handleiding {
   paginas: { titel: string; svg: string; formaat?: "staand" | "liggend" }[];
@@ -61,6 +85,9 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
   const print: Pagina[] = [];
   const pastNiet: string[] = [];
   for (const r of papier) {
+    const afteken = magAftekenen(keuze, r.papier.id);
+    const druk = magPrinten(keuze, r.papier.id);
+    if (!afteken && !druk && (keuze.papiersoorten || keuze.printsoorten)) continue;
     if (r.status === "past-niet") {
       pastNiet.push(r.papier.naam);
       continue;
@@ -77,7 +104,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
       const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${d.deel.naam}`]));
-      if (keuze.print) {
+      if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);
         const tegels = tegelsMetInhoud(ind, inhoudVan(a));
@@ -94,7 +121,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
           print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, r.papier.kleur, tt, codes) });
         }
       }
-      if (!keuze.aftekening) return;
+      if (!afteken) return;
       inhoud.push({
         titel,
         maak: () =>
@@ -110,6 +137,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               schuin: tk.t("afteken.schuin"),
               inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
               gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
+              gedeeldeSchuin: (x1, y1, x2, y2, delen) => tk.t("afteken.gedeeldeSchuin", { x1, y1, x2, y2, delen }),
+              snijSchuinNa: (a, b) => tk.t("handleiding.snijSchuinNa", { a, b }),
               inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
               legenda: [
                 [tk.t("afteken.snij"), "snij"],
@@ -147,7 +176,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
     const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), naam, breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
     const metDikte = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
     const titel = rest && rest.b >= 10 && rest.h >= 10 ? `${metDikte} · ${tk.t("afteken.rest", { b: tk.g(rest.b), h: tk.g(rest.h) })}` : metDikte;
-    if (keuze.aftekening) {
+    if (magAftekenen(keuze, "grijsbord")) {
       inhoud.push({
         titel,
         maak: () =>
@@ -163,6 +192,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               schuin: tk.t("afteken.schuin"),
               inzetPunt: (x, y) => tk.t("afteken.inzetPunt", { x, y }),
               gedeeldeSnee: (as, waarde, delen) => tk.t("afteken.gedeeldeSnee", { as, waarde, delen }),
+              gedeeldeSchuin: (x1, y1, x2, y2, delen) => tk.t("afteken.gedeeldeSchuin", { x1, y1, x2, y2, delen }),
+              snijSchuinNa: (a, b) => tk.t("handleiding.snijSchuinNa", { a, b }),
               inzetAantal: (n, gespiegeld) => tk.t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal", { n: String(n) }),
               legenda: [
                 [tk.t("afteken.snij"), "snij"],
@@ -176,7 +207,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
           ),
       });
     }
-    if (keuze.print) {
+    if (magPrinten(keuze, "grijsbord")) {
       // P2, P5, P7: tegels met inhoud, na de aftekentekeningen
       const ind = verdeelInTegels(a.vel);
       const tegels = tegelsMetInhoud(ind, inhoudVan(a));
@@ -196,14 +227,25 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
  * bouw- en bekleedstappen → aftekentekeningen grijsbord → papier → linnen → print 1:1.
  */
 export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): Handleiding {
+  const { paginas, pastNiet } = handleidingDelen(ontwerp, parametrisch, taal, keuze);
+  return { paginas: paginas.map((p) => ({ titel: p.titel, svg: p.maak(), ...(p.formaat ? { formaat: p.formaat } : {}) })), pastNiet };
+}
+
+/**
+ * Bouwplan 0.8.4, EX3, EX4: de pagina's van de export, elk met zijn deel (handleiding, grijsbord, papier, print) en
+ * pas getekend bij `maak()` (het voorbeeld in Export). Zelfde volgorde en inhoud als de PDF (HL10).
+ */
+export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): { paginas: LuiePagina[]; pastNiet: string[] } {
   const tk = teksten(taal);
+  const hand = keuze.handleiding === undefined ? { voorblad: true, snijoverzicht: true, uitleg: true } : keuze.handleiding;
   const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
   // H14, F1: één effectieve stuklijst voor voorblad, snijoverzicht, stappen en grijsbordindeling
   const stuklijst = effectieveStuklijst(ontwerp, parametrisch);
   const papier = berekenPapier(ontwerp, parametrisch);
   // H8.7, VB1 (plan 0.6.1): de tekeningen (voorblad, stappen) met de blokken zoals in 3D: uitzonderingen en vrije delen
   const r: TemplateResultaat = ontwerp.onderdelen ? { ...parametrisch, blokken: pasOnderdelenToe(parametrisch.blokken, ontwerp.onderdelen) } : parametrisch;
-  const inhoud: Pagina[] = [];
+  const inhoud: (Pagina & { deel: Exportdeel })[] = [];
+  const bij = (deel: Exportdeel, lijst: Pagina[]) => inhoud.push(...lijst.map((p) => ({ ...p, deel })));
 
   // HL2: voorblad met papier per paletrol (linnen als rol of vel)
   const papierLijst: PapierInfo[] = papier
@@ -242,29 +284,36 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
     for (const d of v.aftekening.delen) velVan.set(d.deel.naam, [...new Set([...(velVan.get(d.deel.naam) ?? []), nr])]);
   }
   const grijsMeldingen = reeksen.flatMap((x) => x.meldingen).map((m) => tk.t(`melding.${m.code}`, m.waarden));
-  inhoud.push({ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp)) });
+  if (hand && hand.voorblad)
+    bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp)) }]);
   // HL3: snijoverzicht grijsbord (pagina 2)
-  const snij = snijoverzicht(stuklijst);
-  inhoud.push({ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) });
+  if (hand && hand.snijoverzicht) {
+    const snij = snijoverzicht(stuklijst);
+    bij("handleiding", [{ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) }]);
+  }
 
   // W9 (plan 0.8, AR1, AR2, AR4): de legenda (LY7) en de stappagina's uit het beeldmodel (H25), na het voorblad en het
   // snijoverzicht. N45: een harde fout van de recepten (geen vrije baan) stopt de export.
-  const nieuw = paginas08(ontwerp, r, taal);
-  if (nieuw.fouten.length) throw new Error(nieuw.fouten.join("\n"));
-  inhoud.push(...nieuw.inhoud);
+  if (hand) {
+    const nieuw = paginas08(ontwerp, r, taal, hand.uitleg ? {} : { legenda: false });
+    if (nieuw.fouten.length) throw new Error(nieuw.fouten.join("\n"));
+    bij("handleiding", nieuw.inhoud);
+  }
 
   // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
   const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling);
-  inhoud.push(...grijs.inhoud);
+  bij("grijsbord", grijs.inhoud);
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
   const papierDeel = papierPaginas(gesorteerd, tk, keuze);
-  inhoud.push(...papierDeel.inhoud, ...grijs.print, ...papierDeel.print);
+  bij("papier", papierDeel.inhoud);
+  bij("print", [...grijs.print, ...papierDeel.print]);
   const totaal = inhoud.length;
   return {
     paginas: inhoud.map((p, i) => ({
       titel: p.titel,
-      svg: p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
+      deel: p.deel,
       ...(p.formaat ? { formaat: p.formaat } : {}),
+      maak: () => p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
     })),
     pastNiet: papierDeel.pastNiet,
   };
@@ -279,4 +328,11 @@ export function maakHandleidingVan(ontwerp: Ontwerp, r: TemplateResultaat, taal:
   const fout = r.meldingen.find((m) => m.code === "blok-zonder-onderdeel");
   if (fout) throw new Error(vul(vertaal(taal, "melding.blok-zonder-onderdeel"), { blokken: String(fout.waarden?.blokken ?? "") }));
   return maakTemplateHandleiding(ontwerp, r, taal, keuze);
+}
+
+/** EX4: zoals maakHandleidingVan, maar de pagina's worden pas getekend als het voorbeeld ze vraagt. */
+export function handleidingLui(ontwerp: Ontwerp, r: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): { paginas: LuiePagina[]; pastNiet: string[] } {
+  const fout = r.meldingen.find((m) => m.code === "blok-zonder-onderdeel");
+  if (fout) throw new Error(vul(vertaal(taal, "melding.blok-zonder-onderdeel"), { blokken: String(fout.waarden?.blokken ?? "") }));
+  return handleidingDelen(ontwerp, r, taal, keuze);
 }

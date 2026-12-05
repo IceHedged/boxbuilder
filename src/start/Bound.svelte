@@ -2,7 +2,7 @@
   // Plan 0.7, 3.1: Bound start met het startvenster, of direct met de onthouden module,
   // of met de module van een dubbelgeklikt bestand.
   import Startvenster from "./Startvenster.svelte";
-  import Boxbuilder from "../boxbuilder/ui/App.svelte";
+  import Boxbuilder from "../boxbuilder/ui/BoxApp.svelte";
   import StabApp from "../stab/ui/StabApp.svelte";
   import { bewaarKeuze, leesKeuze, type Module } from "./keuze";
   import type { Startbestand } from "./startbestand";

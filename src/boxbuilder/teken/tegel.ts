@@ -23,6 +23,8 @@ const MAAT = 2.8;
 function escape(tekst: string): string {
   return tekst.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
+// X1 (bouwplan 0.8.4): `extra` heeft nooit een tweede font-size. De titel van het tegeloverzicht had er een (5); de
+// eerste (3) gold altijd en blijft, zodat de pagina gelijk blijft (G1) en de titel op de pagina past.
 const tekst = (x: number, y: number, inhoud: string, extra = "") =>
   `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif" font-size="${LETTER}" ${extra}>${escape(inhoud)}</text>`;
 const pad = (p: Punt[]) => p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + " Z";
@@ -134,7 +136,7 @@ export function overzichtSvg(a: Aftekening, ind: Tegelindeling, geprint: Tegel[]
   const hoog = (ind.rijen - 1) * ind.stap.h + ind.bruikbaar.h;
   const s = Math.min(vlak.b / Math.max(breed, a.vel.breedte), vlak.h / Math.max(hoog, a.vel.hoogte));
   const p = (x: number, y: number) => `${n3(vlak.x + x * s)} ${n3(vlak.y + y * s)}`;
-  const delen: string[] = [tekst(20, 18, `${t.overzicht} – ${t.titel}`, 'font-size="5" font-weight="bold"'), tekst(20, 25, t.printinstructie)];
+  const delen: string[] = [tekst(20, 18, `${t.overzicht} – ${t.titel}`, 'font-weight="bold"'), tekst(20, 25, t.printinstructie)];
   delen.push(`<rect x="${vlak.x}" y="${vlak.y}" width="${n3(a.vel.breedte * s)}" height="${n3(a.vel.hoogte * s)}" fill="none" stroke="#111" stroke-width="0.6"/>`);
   for (const d of a.delen) {
     delen.push(`<path d="${d.contour.map((q, i) => `${i ? "L" : "M"}${p(q.x, q.y)}`).join(" ")} Z" fill="${kleur}" fill-opacity="0.25" stroke="${STIJL.snij.kleur}" stroke-width="0.3"/>`);

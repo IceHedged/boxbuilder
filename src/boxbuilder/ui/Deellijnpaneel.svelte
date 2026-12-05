@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { begripVeld } from "./namen";
   // H19.2, X6 (plan 0.4, K11): paneel "Deellijn". Vooraanzicht (D3: punten a en b), bovenaanzicht (D2: S, P_L,
   // P_R; bakkentoren: vaste diagonaal, alleen de hoek). Slepen met vastklikken, voorbeelden, schuif "open"
   // in graden, uitlezing (hoek, naad, kraag, per onderdeel vrij of botst) en de waarschuwingen DL1–DL3.
@@ -137,9 +138,9 @@
 
   {#if soort === "voor"}
     <div class="velden">
-      <Getalveld id="dl-a" label="a" waarde={af.a} min={0} groter={false} onwijzig={(w) => zet("a", w)} />
-      <Getalveld id="dl-b" label="b" waarde={af.b} min={0} groter={false} onwijzig={(w) => zet("b", w)} />
-      <Getalveld id="dl-hk" label={t("param.d3.hk")} waarde={af.hk} onwijzig={(w) => zet("hk", w)} />
+      <Getalveld id="dl-a" {...begripVeld(o.template, "a")} waarde={af.a} min={0} groter={false} onwijzig={(w) => zet("a", w)} />
+      <Getalveld id="dl-b" {...begripVeld(o.template, "b")} waarde={af.b} min={0} groter={false} onwijzig={(w) => zet("b", w)} />
+      <Getalveld id="dl-hk" {...begripVeld(o.template, "hk", t("param.d3.hk"))} waarde={af.hk} onwijzig={(w) => zet("hk", w)} />
     </div>
     <fieldset>
       <legend>{t("dl.scharnier")}</legend>
@@ -153,9 +154,9 @@
     </div>
   {:else if soort === "boven"}
     <div class="velden">
-      <Getalveld id="dl-S" label="S" waarde={af.S} min={0} groter={false} onwijzig={(w) => zet("S", w)} />
-      <Getalveld id="dl-PL" label="P_L" waarde={af.PL} min={0} groter={false} onwijzig={(w) => zet("PL", w)} />
-      <Getalveld id="dl-PR" label="P_R" waarde={af.PR} min={0} groter={false} onwijzig={(w) => zet("PR", w)} />
+      <Getalveld id="dl-S" {...begripVeld(o.template, "S", "S")} waarde={af.S} min={0} groter={false} onwijzig={(w) => zet("S", w)} />
+      <Getalveld id="dl-PL" {...begripVeld(o.template, "PL", "P_L")} waarde={af.PL} min={0} groter={false} onwijzig={(w) => zet("PL", w)} />
+      <Getalveld id="dl-PR" {...begripVeld(o.template, "PR", "P_R")} waarde={af.PR} min={0} groter={false} onwijzig={(w) => zet("PR", w)} />
     </div>
   {:else}
     <fieldset>
@@ -200,7 +201,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.2rem;
   }
   svg {
@@ -210,35 +211,35 @@
     align-self: center;
   }
   .vlak {
-    fill: #f1ebe0;
-    stroke: #6b6358;
+    fill: var(--werkvlak);
+    stroke: var(--inkt-55);
     stroke-width: 1;
   }
   .lijn {
-    stroke: #1f5fbf;
+    stroke: var(--vermiljoen);
     stroke-width: 2;
   }
   .kraag {
-    stroke: #b07a2a;
+    stroke: var(--vermiljoen);
     stroke-width: 1;
     stroke-dasharray: 4 3;
   }
   .scharnier {
-    fill: #333;
+    fill: var(--inkt);
   }
   .punt {
-    fill: #1f6fe0;
-    stroke: #fff;
+    fill: var(--vermiljoen);
+    stroke: var(--papier);
     stroke-width: 2;
     cursor: grab;
   }
   .punt.sleept {
     cursor: grabbing;
-    fill: #0b4aa8;
+    fill: var(--inkt);
   }
   .label {
     font-size: 11px;
-    fill: #1f3f7a;
+    fill: var(--inkt);
   }
   .velden {
     display: flex;
@@ -255,7 +256,7 @@
   }
   legend {
     font-size: 0.78rem;
-    color: #555;
+    color: var(--inkt-70);
   }
   .voorbeelden {
     display: flex;
@@ -282,19 +283,19 @@
     margin: 0;
   }
   .vrij {
-    color: #2e6b3a;
+    color: var(--inkt);
     font-size: 0.82rem;
     margin: 0;
   }
   .botst {
-    color: #b02020;
+    color: var(--vermiljoen);
     font-size: 0.82rem;
     margin: 0;
     padding-left: 1rem;
   }
   .waarschuwing {
-    color: #8a4300;
-    background: #fff4e0;
+    color: var(--vermiljoen);
+    background: var(--verm-zacht);
     border-radius: 4px;
     padding: 0.3rem 0.5rem;
     font-size: 0.8rem;

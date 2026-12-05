@@ -8,7 +8,7 @@
   import type { PapierDeel } from "../kern/papier";
   import { tekenUitslag } from "../teken/uitslag";
   import { kiesEnSchrijf } from "./bestanden";
-  import { vlakNaam } from "./namen";
+  import { laagNaam, uitslagTitel } from "./uitslagnamen";
   import { staat } from "./staat.svelte";
   import { penseelOpVlak } from "../kern/bekleding/palet";
   import type { Ontwerp } from "../kern/ontwerp";
@@ -20,19 +20,7 @@
   const SCHAAL = 1.2;
   const soorten = $derived(staat.ontwerp.papiersoorten ?? []);
 
-  /** Naam van een laag (kraagdoos) of een vlak. */
-  function laagNaam(laag: string): string {
-    const tekst = t(`uitslag.laag.${laag}` as Sleutel);
-    return tekst === `uitslag.laag.${laag}` ? vlakNaam(laag) : tekst;
-  }
-  function deelNaam(d: PapierDeel): string {
-    const naam = d.uitslag!.naam;
-    const tekst = t(`uitslag.deel.${naam}` as Sleutel);
-    const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
-    // spiegels, schotpapier en fronten: de code of het nummer van het deel erbij
-    return d.naam !== naam && !d.naam.startsWith(naam) ? `${basis} ${d.naam}` : basis;
-  }
-  const titel = (d: PapierDeel) => `${deelNaam(d)} – ${laagNaam(d.uitslag!.laag)}`;
+  const titel = uitslagTitel;
 
   async function bewaar(d: PapierDeel) {
     try {
@@ -65,7 +53,7 @@
         {@const p = soorten.find((x) => x.id === u.papier)}
         <section data-vlak={u.vlak.id}>
           <h2>
-            <span class="stip" style:background={p?.kleur ?? "#c9c6be"}></span>
+            <span class="stip" style:background={p?.kleur ?? "var(--inkt-30)"}></span>
             {laagNaam(u.vlak.extra?.laag ?? u.vlak.id)}
             <span class="maat">{p?.naam ?? t("papier.geen")}{u.vlak.maat.Ho > 0 ? ` · ${g(u.vlak.maat.Lo)} × ${g(u.vlak.maat.Wo)} × ${g(u.vlak.maat.Ho)}` : ""}</span>
           </h2>
@@ -75,7 +63,7 @@
             <div class="rij">
               {#each optie.delen as d (d.id)}
                 <figure>
-                  <button class="tekening" style:width="{(d.b + 10) * SCHAAL}px" onclick={() => licht(u.vlak.id)} title={t("uitslag.licht")}>
+                  <button class="tekening" style:width="{(d.b + 10) * SCHAAL}px" onclick={() => licht(u.vlak.id)} data-tip={t("uitslag.licht")}>
                     <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG -->
                     {@html tekenUitslag(d.uitslag!, titel(d))}
                   </button>
@@ -101,7 +89,7 @@
     box-sizing: border-box;
   }
   .uitleg {
-    color: #666;
+    color: var(--inkt-70);
     font-size: 0.85rem;
     margin-top: 0;
   }
@@ -109,7 +97,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     cursor: pointer;
     margin: 0.6rem 0 0.2rem;
   }
@@ -119,12 +107,12 @@
   }
   h3 {
     font-size: 0.8rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.4rem 0 0.2rem;
   }
   .maat {
     font-weight: normal;
-    color: #777;
+    color: var(--inkt-55);
     font-size: 0.8rem;
     margin-left: 0.5rem;
   }
@@ -133,7 +121,7 @@
     width: 0.75rem;
     height: 0.75rem;
     border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--rand);
     margin-right: 0.3rem;
   }
   .rij {
@@ -164,7 +152,7 @@
     margin-top: 0.2rem;
   }
   .melding {
-    color: #8a4b00;
+    color: var(--vermiljoen);
     font-size: 0.8rem;
     margin: 0.2rem 0;
   }

@@ -9,9 +9,14 @@ const inTauri = (): boolean => "__TAURI_INTERNALS__" in window;
 
 /** Laat de gebruiker een bestand kiezen; geeft de tekst, of null bij annuleren. */
 export async function kiesEnLees(filternaam: string): Promise<string | null> {
+  return (await kiesEnLeesMetPad(filternaam))?.tekst ?? null;
+}
+
+/** Bouwplan 0.8.4, HM3: zoals kiesEnLees, met het pad (in de browser ""). */
+export async function kiesEnLeesMetPad(filternaam: string): Promise<{ tekst: string; pad: string } | null> {
   if (inTauri()) {
     const pad = await open({ multiple: false, filters: [{ name: filternaam, extensions: [EXTENSIE] }] });
-    return typeof pad === "string" ? readTextFile(pad) : null;
+    return typeof pad === "string" ? { tekst: await readTextFile(pad), pad } : null;
   }
   return new Promise((klaar) => {
     const invoer = document.createElement("input");
@@ -19,7 +24,7 @@ export async function kiesEnLees(filternaam: string): Promise<string | null> {
     invoer.accept = `.${EXTENSIE},application/json`;
     invoer.onchange = () => {
       const bestand = invoer.files?.[0];
-      if (bestand) void bestand.text().then(klaar);
+      if (bestand) void bestand.text().then((tekst) => klaar({ tekst, pad: "" }));
       else klaar(null);
     };
     invoer.oncancel = () => klaar(null);

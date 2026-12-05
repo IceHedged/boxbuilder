@@ -69,7 +69,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.4rem;
   }
   table {
@@ -98,7 +98,7 @@
     margin: 0.6rem 0 0;
   }
   dt {
-    color: #666;
+    color: var(--inkt-70);
   }
   dd {
     margin: 0;
@@ -107,8 +107,8 @@
   }
   .melding {
     font-size: 0.82rem;
-    background: #fff4e0;
-    border-left: 3px solid #e0a030;
+    background: var(--verm-zacht);
+    border-left: 3px solid var(--vermiljoen);
     padding: 0.35rem 0.5rem;
     margin: 0.6rem 0 0;
   }

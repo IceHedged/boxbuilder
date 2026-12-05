@@ -3,9 +3,9 @@
   // hernoemen en verwijderen met iconen; onderaan een veld en de knop "Module van selectie". Geen hulptekst.
   import { t } from "../../../i18n/taal.svelte";
   import type { Studio } from "./toestand.svelte";
-  import Zwevend from "../raam/Zwevend.svelte";
-  import Knop from "../raam/Knop.svelte";
-  import Icoon from "../raam/Icoon.svelte";
+  import Zwevend from "../../../gedeeld/ui/raam/Zwevend.svelte";
+  import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
 
   let { studio, sluit, vraag, doorzichtig = true }: { studio: Studio; sluit: () => void; vraag: (tekst: string, standaard: string) => Promise<string | null>; doorzichtig?: boolean } = $props();
   const d = $derived((void studio.rev, studio.ontwerp));

@@ -1,6 +1,8 @@
 // Namen van bekledingsvlakken in de taal van de app (H15.2).
 import { vul, type Sleutel } from "../../i18n";
 import { t } from "../../i18n/taal.svelte";
+import type { TemplateId } from "../kern/ontwerp";
+import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 
 export function vlakNaam(id: string): string {
   // K14: lade2.buiten → "Lade buiten 2"; TS4: bak3.binnen → "Bak binnen 3" (bakkentoren)
@@ -28,4 +30,15 @@ export function paramNaam(template: string, naam: string): string {
   const eigen = `param.${template}.${naam}`;
   const tekst = t(eigen as Sleutel);
   return tekst !== eigen ? tekst : t(`param.${naam}` as Sleutel);
+}
+
+/**
+ * Bouwplan 0.8.4, EV5, BG1: de weergave van een veld met een begrip: het woord (label), het icoon, de tooltip
+ * (de oude naam met de letter) en het begrip (data-begrip, BG9). `oud` is de oude naam als die niet param.* is.
+ */
+export function begripVeld(template: TemplateId, naam: string, oud?: string): { label: string; icoon: string; tip: string; begrip: string } {
+  const b = begripVan(template, naam);
+  const tip = oud ?? paramNaam(template, naam);
+  if (!b || b === "intern") return { label: tip, icoon: "", tip, begrip: "" };
+  return { label: t(woordSleutel(template, b) as Sleutel), icoon: BEGRIP_ICOON[b.begrip], tip: tip.includes(naam) ? tip : `${tip} (${naam})`, begrip: b.begrip };
 }

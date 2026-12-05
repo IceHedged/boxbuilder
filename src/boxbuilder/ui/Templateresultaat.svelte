@@ -72,25 +72,25 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.5rem;
   }
   dl {
     font-size: 0.82rem;
   }
   dt {
-    color: #6b6358;
+    color: var(--inkt-55);
   }
   dd {
     margin: 0 0 0.4rem;
   }
   .melding {
-    color: #8a4b00;
+    color: var(--vermiljoen);
     font-size: 0.82rem;
   }
   h3 {
     font-size: 0.75rem;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0.8rem 0 0.3rem;
   }
   .band {

@@ -2,13 +2,13 @@
 // functies, zonder renderer. De weergave bouwt er haar model mee; de test OS1 vergelijkt hem met standVan.
 import * as THREE from "three";
 import { scharnierHoeken, type Blok3D, type Ladebeweging, type Scharnier } from "../kern/ruimte";
-import { dekselMaten, losDeksel, zacht } from "../kern/stand";
+import { dekselMaten, dekselPlaats, losDeksel, type DekselMaten } from "../kern/stand";
 
 export interface Boom {
   scharnierGroepen: Map<string, { groep: THREE.Group; s: Scharnier }>;
   ladeGroepen: Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>;
   /** Het losse deksel (geen scharnieren): draaipunt, afstand opzij en hoogte (uit de kern). */
-  deksel: { groep: THREE.Group; midden: THREE.Vector3; opzij: number; hoogte: number; ids: Set<string> };
+  deksel: { groep: THREE.Group; midden: THREE.Vector3; opzij: number; hoogte: number; optil: number; ids: Set<string> };
   /** Zet een blok (een groep met zijn midden als positie) in de goede groep. */
   plaats: (b: Blok3D, deel: THREE.Object3D) => void;
 }
@@ -69,7 +69,7 @@ export function maakBoom(model: THREE.Group, deksel: THREE.Group, blokken: Blok3
       model.add(deel);
     }
   };
-  return { scharnierGroepen, ladeGroepen, deksel: { groep: deksel, midden, opzij: maten?.opzij ?? 0, hoogte: maten?.hoogte ?? 0, ids }, plaats };
+  return { scharnierGroepen, ladeGroepen, deksel: { groep: deksel, midden, opzij: maten?.opzij ?? 0, hoogte: maten?.hoogte ?? 0, optil: maten?.optil ?? 0, ids }, plaats };
 }
 
 /** Hoofdstuk 9: schuif "open – dicht"; SZ5: met een vaste hoek (radialen) staat elke klep op die hoek. */
@@ -87,11 +87,10 @@ export function zetLadeGroep(x: { groep: THREE.Group; tegen?: THREE.Group; l: La
   x.tegen?.position.set(...(x.l.richting.map((r) => -r * x.l.afstand * stand) as [number, number, number]));
 }
 
-/** Het losse deksel bij stand f (0 … 1), zoals dekselMatrix in de kern. */
+/** DW4, TK9: het losse deksel bij stand f (0 … 1), met de plaats en de hoek uit de kern (dekselPlaats). */
 export function zetDekselGroep(d: Boom["deksel"], f: number): void {
-  const z = zacht(f);
-  const open = new THREE.Vector3(d.opzij, d.hoogte / 2, 0);
-  d.groep.position.lerpVectors(d.midden, open, z);
-  d.groep.position.y += Math.sin(Math.PI * z) * d.hoogte * 2;
-  d.groep.rotation.z = -Math.PI * z;
+  const m: DekselMaten = { midden: [d.midden.x, d.midden.y, d.midden.z], opzij: d.opzij, hoogte: d.hoogte, optil: d.optil };
+  const { plaats, hoek } = dekselPlaats(m, f);
+  d.groep.position.set(...plaats);
+  d.groep.rotation.z = hoek;
 }

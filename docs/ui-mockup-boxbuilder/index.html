@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxbuilder 3D Suite – mockup</title>
+<link rel="stylesheet" href="libron.css">
+<link rel="stylesheet" href="basis.css">
+<link rel="stylesheet" href="bb.css">
+<style>
+/* VOICE: rustig gereedschap voor makers, zoals de StabApp-mockup.
+   IDEA: het venster van Bound zelf, op schaal, met de echte vormen uit de kern.
+   PICTURE: de Ladekast met diagonale deuren in 3D, met een maatlijn in vermiljoen.
+   COLOUR and TYPE: papier #faf5ea, inkt #2a2620, vermiljoen #e34234; Libron.
+   LAYOUT: kop, schermkeuze, het venster van 1440 × 900 (geschaald) of een blad. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#laden { max-width: 1440px; margin: 40px auto; color: var(--inkt-70); }
+</style>
+</head>
+<body>
+<header class="kop">
+  <h1>Boxbuilder 3D Suite – mockup UI-vernieuwing</h1>
+  <p>Zelfde stijl en onderdelen als StabApp Studio. Hoofdmenu met drie tabs, de Studio met de Ladekast met diagonale deuren, nieuwe begrippen en nieuwe animaties. Echte vormen uit de kern van 4 dec.</p>
+</header>
+<nav class="kiezer" id="kiezer" aria-label="Schermen"></nav>
+<p class="uitleg" id="uitleg" style="max-width:1440px;margin:0 auto 10px"></p>
+<main class="podium" id="podium">
+  <div id="laden">Modellen laden…</div>
+  <div class="schaal" id="schaal"><div class="app" id="app"></div></div>
+  <div id="blad" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="iconen.js"></script>
+<script src="data.js"></script>
+<script src="pag/meta.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

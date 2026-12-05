@@ -22,7 +22,7 @@ export interface Geval {
 
 type P = Record<string, number>;
 
-/** Zoals Templatepaneel.svelte `zetVorm`: de parameter zetten en nieuwe vlakken de standaardtoewijzing geven. */
+/** Zoals `zetVorm` in Eigenschappen (vroeger Templatepaneel.svelte): de parameter zetten en nieuwe vlakken de standaardtoewijzing geven. */
 function zet(o: Ontwerp, p: P): Ontwerp {
   const n: Ontwerp = { ...o, parameters: { ...o.parameters } };
   for (const [k, w] of Object.entries(p)) n.parameters[k] = { waarde: w, bron: "gebruiker", status: "vastgezet" };

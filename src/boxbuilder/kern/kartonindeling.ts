@@ -4,6 +4,9 @@ import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
 import { rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
 import type { PapierDeel } from "./papier";
+import type { Draai } from "./paren";
+import { gedeeldBinnen, metParen, pakPapierUit } from "./samenplaatsen";
+import { isPolygoon as isVeelhoek } from "./polygoon";
 import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
 import type { Uitslagdeel } from "./uitslag";
 
@@ -127,6 +130,10 @@ interface Geplaatst {
   b: number;
   h: number;
   gedraaid: boolean;
+  /** SM13: draaiing op het vel (na uitpakken, SM11). */
+  draai?: Draai;
+  /** SM11: id van het samengestelde deel waar dit deel lid van was. */
+  paar?: string;
 }
 
 /** Een vel van de indeling in aanbouw. */
@@ -143,11 +150,7 @@ type Splitsing = "kort" | "lang";
 const EPS = 1e-9;
 
 /** GB7, N30, H19.1: een polygoon houdt tussenruimte 2 rondom; tussen twee rechthoeken is de rand één snee. */
-function isPolygoon(d: PapierDeel): boolean {
-  const c = d.uitslag!.contour;
-  const op = (a: number, w: number) => Math.abs(a) < 1e-6 || Math.abs(a - w) < 1e-6;
-  return c.length !== 4 || !c.every((q) => op(q.x, d.b) && op(q.y, d.h));
-}
+const isPolygoon = (d: PapierDeel): boolean => isVeelhoek(d.uitslag!.contour, d.b, d.h);
 
 /** GB8: het bruikbare deel van een vel na het bijsnijden van de velrand (rondom). */
 function nuttig(f: { breedte: number; hoogte: number }, rand: number) {
@@ -308,30 +311,39 @@ const TIJDSLIMIET = 250;
 /**
  * GB9–GB11: probeer de volgordes, keuzeregels en splitsingen en neem de beste: 1. elk deel op een vel (altijd, GB6),
  * 2. zo weinig mogelijk vellen (en het kleinste oppervlak: geen A4 waar A5 kan), 3. zo veel mogelijk gedeelde sneden.
+ * SM14 (H5.1): een vierde lus, met en zonder paren; "aan" eerst, zodat de tijdslimiet die kans altijd geeft. De
+ * samengestelde delen worden na de indeling weer hun leden (SM11).
  */
-function beste(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], rand: number): { vellen: OpenVel[] } {
+function beste(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], rand: number, samen = true): { vellen: OpenVel[] } {
   const begin = Date.now();
   let top: { vellen: OpenVel[]; n: number; opp: number; snee: number } | null = null;
-  for (const v of ["oppervlak", "lang", "kort", "hoogte", "omtrek"] as Volgorde[]) {
-    for (const k of ["korte-zijde", "oppervlak", "lange-zijde"] as Keuze[]) {
-      for (const s of ["kort", "lang"] as Splitsing[]) {
-        if (top && Date.now() - begin > TIJDSLIMIET) return top;
-        const vellen = pak(delen, lijst, v, k, s, rand);
-        const n = vellen.length;
-        const opp = vellen.reduce((t, x) => t + x.f.breedte * x.f.hoogte, 0);
-        const snee = gedeeldeLengte(vellen);
-        const beter = !top || n < top.n || (n === top.n && (opp < top.opp - EPS || (Math.abs(opp - top.opp) < EPS && snee > top.snee + EPS)));
-        if (beter) top = { vellen, n, opp, snee };
+  const groot = lijst.map((f) => nuttig(f, rand));
+  // SM5: het paar past op het grootste formaat (na de velrand, GB8); grijsbord heeft geen looprichting
+  const paren = samen ? metParen(delen, { velLooprichting: false, past: (b, h) => groot.some((f) => past({ b, h }, f)), tot: begin + TIJDSLIMIET }) : { delen, aantal: 0 };
+  const rondes = paren.aantal > 0 ? [paren.delen, delen] : [delen];
+  for (const lijstDelen of rondes) {
+    for (const v of ["oppervlak", "lang", "kort", "hoogte", "omtrek"] as Volgorde[]) {
+      for (const k of ["korte-zijde", "oppervlak", "lange-zijde"] as Keuze[]) {
+        for (const s of ["kort", "lang"] as Splitsing[]) {
+          if (top && Date.now() - begin > TIJDSLIMIET) return top;
+          const vellen = pak(lijstDelen, lijst, v, k, s, rand);
+          const n = vellen.length;
+          const opp = vellen.reduce((t, x) => t + x.f.breedte * x.f.hoogte, 0);
+          // SM14: de gedeelde schuine sneden binnen een samengesteld deel tellen mee
+          const snee = gedeeldeLengte(vellen) + vellen.reduce((t, x) => t + gedeeldBinnen(x.delen.map((d) => d.deel)), 0);
+          const beter = !top || n < top.n || (n === top.n && (opp < top.opp - EPS || (Math.abs(opp - top.opp) < EPS && snee > top.snee + EPS)));
+          if (beter) top = { vellen, n, opp, snee };
+        }
       }
     }
   }
-  return top!;
+  return { vellen: top!.vellen.map((v) => ({ ...v, delen: pakPapierUit(v.delen) })) };
 }
 
 function naarAftekening(v: OpenVel, maat: VelMaat): Aftekening {
   return maakAftekening(
     maat,
-    v.delen.map((d) => ({ deel: d.deel, x: d.x, y: d.y, b: d.b, h: d.h, gedraaid: d.gedraaid })),
+    v.delen.map((d) => ({ deel: d.deel, x: d.x, y: d.y, b: d.b, h: d.h, gedraaid: d.gedraaid, ...(d.draai !== undefined ? { draai: d.draai } : {}), ...(d.paar ? { paar: d.paar } : {}) })),
   );
 }
 
@@ -339,6 +351,8 @@ function naarAftekening(v: OpenVel, maat: VelMaat): Aftekening {
 export interface GrijsbordInstelling {
   /** GB8: velrand die eerst recht gesneden wordt (0, 2 of 5). */
   velrand?: number;
+  /** SM21 (H5.1): schuine delen samen plaatsen (ontbreekt = aan; false = de indeling van 0.8.2). */
+  samenPlaatsen?: boolean;
 }
 
 /**
@@ -357,7 +371,7 @@ export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonl
   const gewoon = delen.filter((d) => !opMaat.includes(d));
   for (const d of opMaat) meldingen.push({ code: "groter-vel", waarden: { code: d.naam } });
   const uit: Grijsbordvel[] = gewoon.length
-    ? beste(gewoon, lijst, rand).vellen.map((v) => ({
+    ? beste(gewoon, lijst, rand, instelling.samenPlaatsen !== false).vellen.map((v) => ({
         naam: v.f.naam,
         breedte: v.f.breedte,
         hoogte: v.f.hoogte,
@@ -383,6 +397,8 @@ export interface GrijsbordOntwerp {
   formaat?: string;
   /** GB8: velrand die eerst recht gesneden wordt (0, 2 of 5). */
   velrand?: number;
+  /** SM21 (H5.1): schuine delen samen plaatsen (ontbreekt = aan). */
+  samenPlaatsen?: boolean;
 }
 
 /** GB13 (plan 0.6.1): de formaten en de instelling voor de indeling, uit het ontwerp. Met A4 gekozen: alles op A4. */
@@ -394,7 +410,7 @@ export function grijsbordKeuze(g?: GrijsbordOntwerp): { formaten: Grijsbordforma
     const eigen = lijst.filter((f) => f.naam === keuze);
     formaten = eigen.length ? eigen : keuze === "A4" ? [STANDAARD_FORMATEN[1]!] : lijst;
   }
-  return { formaten, instelling: { velrand: g?.velrand ?? 0 } };
+  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}) } };
 }
 
 /** H14, E6, E7, H24: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */

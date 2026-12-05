@@ -18,9 +18,23 @@
     honderd = "stab.da.honderd",
     vraag = "stab.da.vraag",
     hulp = "stab.da.hulp",
-  }: { paginas: AfdrukPagina[]; titel: string; template: boolean; sluit: () => void; fontCss?: string; fontFamily?: string; honderd?: Sleutel; vraag?: Sleutel; hulp?: Sleutel } = $props();
+    sleutel = "bound.stab.papier",
+  }: {
+    paginas: AfdrukPagina[];
+    titel: string;
+    template: boolean;
+    sluit: () => void;
+    fontCss?: string;
+    fontFamily?: string;
+    honderd?: Sleutel;
+    vraag?: Sleutel;
+    hulp?: Sleutel;
+    /** Bouwplan 0.8.4, EX5: Boxbuilder onthoudt zijn eigen papier voor de print (StabApp: standaard) */
+    sleutel?: string;
+  } = $props();
 
-  const PAP = "bound.stab.papier";
+  // svelte-ignore state_referenced_locally
+  const PAP = sleutel;
   const bewaard = globalThis.localStorage?.getItem(PAP);
   let papier = $state<Papier>(bewaard && bewaard in PAPIER ? (bewaard as Papier) : "A4");
   $effect(() => {

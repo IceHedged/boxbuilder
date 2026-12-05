@@ -48,7 +48,7 @@
     {/if}
     {#if s}
       <p class="plaatsen" data-testid="sluiting-plaatsen">
-        {#if s.vastgezet}<span title={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
+        {#if s.vastgezet}<span data-tip={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
         {t("sluitingpaneel.plaatsen")}: {s.posities.map(g).join(", ")} mm
       </p>
       <label class="vink"><input type="checkbox" bind:checked={symmetrie} /> {t("sluitingpaneel.symmetrie")}</label>
@@ -73,7 +73,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.2rem;
   }
   .plaatsen {
@@ -82,11 +82,11 @@
   .uitleg {
     margin: 0;
     font-size: 0.75rem;
-    color: #888;
+    color: var(--inkt-55);
   }
   .vink {
     font-size: 0.8rem;
-    color: #555;
+    color: var(--inkt-70);
   }
   .keuze {
     display: flex;

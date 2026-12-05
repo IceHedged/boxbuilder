@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { begripVeld } from "./namen";
   // H12.8 (plan 0.5, hoofdstuk 7, LD2–LD3): paneel "Lade": hoogte (O5: Hk per lade), lusje (plaats, SG5),
   // papier (Alle lades / Per lade, K14) en "Kopieer naar alle lades"; de vakken staan in het paneel "Vakken".
   import Getalveld from "./Getalveld.svelte";
@@ -41,7 +42,7 @@
 <section class="lade" data-testid="ladepaneel">
   <h2>{vul(t("ladepaneel.titel"), { i: String(i) })}</h2>
   {#if hkPerLade}
-    <Getalveld id={`Hk${i}`} label={t("ladepaneel.hoogte")} waarde={hk} onwijzig={zetHk} />
+    <Getalveld id={`Hk${i}`} {...begripVeld(o.template, "Hk", t("ladepaneel.hoogte"))} waarde={hk} onwijzig={zetHk} />
   {/if}
   <p class="regel">{t("ladepaneel.lusje")}:
     {#if lusje !== undefined}
@@ -67,7 +68,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.2rem;
   }
   .regel {
@@ -79,6 +80,6 @@
   .uitleg {
     margin: 0;
     font-size: 0.75rem;
-    color: #888;
+    color: var(--inkt-55);
   }
 </style>

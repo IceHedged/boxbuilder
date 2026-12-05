@@ -55,6 +55,8 @@ const ontwerpSchema = z.object({
     vmin: positief.optional(),
     vmax: positief.optional(),
   }),
+  // Bouwplan 0.8.4, MP3 (G2): de naam van het materiaalprofiel, optioneel
+  materiaalprofiel: z.string().optional(),
   // Plan 0.2, 2.3: namen per template; de invoer wordt hieronder per template gecontroleerd.
   parameters: z.record(z.string(), parameter(nietNegatief)),
   papiersoorten: z
@@ -71,6 +73,8 @@ const ontwerpSchema = z.object({
         palet: z.enum(["sier1", "sier2", "sier3", "binnen", "linnen"]).optional(),
         // PB15 (H26): verwijzing naar de papierbibliotheek
         bibliotheek: z.string().optional(),
+        // SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan
+        samenPlaatsen: z.boolean().optional(),
         vellen: z.array(
           z.object({
             breedte: positief,
@@ -95,6 +99,8 @@ const ontwerpSchema = z.object({
         .optional(),
       formaat: z.string().optional(),
       velrand: z.number().nonnegative().optional(),
+      // SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan
+      samenPlaatsen: z.boolean().optional(),
     })
     .optional(),
   bekleding: z

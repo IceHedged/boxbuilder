@@ -1,7 +1,7 @@
 <script lang="ts">
   // Een kleine dialoog met één tekstveld (in plaats van prompt(), dat de webview niet altijd toont). DL1–DL4.
   import { t } from "../../../i18n/taal.svelte";
-  import Dialoog from "../raam/Dialoog.svelte";
+  import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
 
   let { vraag, antwoord }: { vraag: { tekst: string; waarde: string }; antwoord: (w: string | null) => void } = $props();
   // svelte-ignore state_referenced_locally

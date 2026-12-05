@@ -39,7 +39,12 @@ export interface ScharnierWeergave {
 }
 
 // SZ2: vaste accentkleur van de linnen scharnieren; een gekozen strook licht op
-const KLEUR_SCHARNIER = 0xd6336c;
+/** Bouwplan 0.8.4 (GD4, KL3): de scharnieren in vermiljoen uit het thema (was roze #d6336c). */
+function vermiljoen(): string {
+  const v = typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--vermiljoen").trim();
+  return v || "#e34234";
+}
+const KLEUR_SCHARNIER = (): number => Number.parseInt(vermiljoen().slice(1), 16);
 const KLEUR_SCHARNIER_GEKOZEN = 0xff9f1c;
 // SZ2: het grijsbord wordt 35 % doorzichtig
 const DOORZICHTIG = 0.35;
@@ -59,7 +64,7 @@ export class Weergave {
   private readonly waarneming: ResizeObserver;
   private dekselOpen = 0; // 0 = dicht, 1 = open
   private dekselDoel = 0;
-  private dekselBoom: Boom["deksel"] = { groep: this.deksel, midden: new THREE.Vector3(), opzij: 0, hoogte: 0, ids: new Set() };
+  private dekselBoom: Boom["deksel"] = { groep: this.deksel, midden: new THREE.Vector3(), opzij: 0, hoogte: 0, optil: 0, ids: new Set() };
   private readonly kader = { midden: new THREE.Vector3(), straal: 0 };
   /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
   private zelfBewogen = false;
@@ -88,6 +93,8 @@ export class Weergave {
   onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
   onSluitingAuto?: (s: SleepAs) => void;
   private vorigeGreep: { id: string; tijd: number } | null = null;
+  /** MO5: na elk beeld (camera, zoom, open en dicht): de maatlijnen volgen. */
+  onTeken?: () => void;
 
   constructor(private readonly houder: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -266,6 +273,28 @@ export class Weergave {
     this.vraagTeken();
   }
 
+  /**
+   * Bouwplan 0.8.4, DW2: het gekozen deel gloeit in vermiljoen (mengsel met zijn eigen kleur); de andere delen van
+   * hetzelfde segment (lade, bak) licht. Een gloed (emissive), zodat de kleur van het papier en het rood blijven.
+   */
+  zetGekozen(deel: string | null): void {
+    this.gekozen = deel;
+    const blok = deel ? this.blokPerId.get(deel) : undefined;
+    const segment = blok?.segment;
+    const kleur = new THREE.Color(vermiljoen());
+    for (const [id, vlak] of this.vlakPerId) {
+      const b = this.blokPerId.get(id);
+      const sterkte = id === deel ? 0.55 : segment && b?.segment === segment ? 0.15 : 0;
+      for (const m of [vlak.material].flat() as THREE.MeshStandardMaterial[]) {
+        if (!m.emissive) continue;
+        m.emissive.copy(sterkte > 0 ? kleur : new THREE.Color(0x000000));
+        m.emissiveIntensity = sterkte;
+      }
+    }
+    this.vraagTeken();
+  }
+  private gekozen: string | null = null;
+
   /** Camera opnieuw om het model zetten (bijv. na een andere template). */
   herkader(): void {
     this.eersteKeer = true;
@@ -280,7 +309,7 @@ export class Weergave {
     const c = doek.getContext("2d")!;
     c.fillStyle = "#ffffff";
     c.fillRect(0, 0, 32, 32);
-    c.strokeStyle = "#d6336c";
+    c.strokeStyle = vermiljoen();
     c.lineWidth = 6;
     for (let i = -32; i <= 64; i += 12) {
       c.beginPath();
@@ -334,7 +363,7 @@ export class Weergave {
       const materiaal = isStrook
         ? new THREE.MeshStandardMaterial({
             // SZ2: buitenscharnier vol, binnenscharnier gearceerd; SZ3: gekozen strook licht op
-            color: gekozenStrook ? KLEUR_SCHARNIER_GEKOZEN : b.groep === "scharnier-binnen" ? 0xffffff : KLEUR_SCHARNIER,
+            color: gekozenStrook ? KLEUR_SCHARNIER_GEKOZEN : b.groep === "scharnier-binnen" ? 0xffffff : KLEUR_SCHARNIER(),
             ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: Weergave.arcering() } : {}),
             roughness: 0.8,
             side: THREE.DoubleSide,
@@ -404,6 +433,7 @@ export class Weergave {
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
     this.tekenGrepen();
     this.zetRood(this.rood);
+    this.zetGekozen(this.gekozen);
     // direct na het opbouwen kloppen de wereldmatrices (een klik vóór het volgende beeld raakt anders niets)
     this.scene.updateMatrixWorld(true);
 
@@ -872,10 +902,29 @@ export class Weergave {
     if (this.trefSleep(e as PointerEvent)) e.preventDefault();
   };
 
-  zetDeksel(open: boolean): void {
-    this.dekselDoel = open ? 1 : 0;
+  /** 0 = dicht, 1 = open (bouwplan 0.8.4: ook een tussenstand uit het venster Open en dicht). */
+  zetDeksel(open: boolean | number): void {
+    this.dekselDoel = typeof open === "number" ? Math.max(0, Math.min(1, open)) : open ? 1 : 0;
     this.vraagTeken();
   }
+
+  /** Bouwplan 0.8.4, Ctrl+0: Passend. De camera volgt het model weer. */
+  passend(): void {
+    this.zelfBewogen = false;
+    this.kaderIn();
+    this.vraagTeken();
+  }
+
+  /**
+   * Bouwplan 0.8.4, 6.1 (T6): het canvas blijft even groot; een vast venster rechts (Eigenschappen) laat het model
+   * in het midden van de vrije ruimte staan (verschuiving van het beeld, niet van het canvas).
+   */
+  zetVrijeRuimte(rechts: number): void {
+    if (this.rechts === rechts) return;
+    this.rechts = rechts;
+    this.pasGrootteAan();
+  }
+  private rechts = 0;
 
   vernietig(): void {
     this.weg = true;
@@ -901,7 +950,11 @@ export class Weergave {
     const { clientWidth: b, clientHeight: h } = this.houder;
     if (b === 0 || h === 0) return;
     this.renderer.setSize(b, h, false);
-    this.camera.aspect = b / h;
+    // 6.1: het midden van de vrije ruimte links van een vast venster
+    const vrij = Math.max(b * 0.4, b - this.rechts);
+    this.camera.aspect = vrij / h;
+    if (this.rechts > 0) this.camera.setViewOffset(vrij, h, -(b - vrij) / 2, 0, b, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     if (!this.zelfBewogen) this.kaderIn();
     this.vraagTeken();
@@ -928,6 +981,43 @@ export class Weergave {
     // met demping blijft de camera nog even uitlopen; update() meldt dat
     if (this.controls.update()) bezig = true;
     this.renderer.render(this.scene, this.camera);
+    this.onTeken?.();
     if (bezig) this.vraagTeken();
   };
+
+  /**
+   * Bouwplan 0.8.4, MO2, MO5: schermpunten (px in het canvas) van punten in wereldcoördinaten van het dichte model.
+   * Een punt dat een blok volgt (deksel, klep, lade), beweegt met dat blok mee; een punt van een verborgen deel
+   * (bovenaanzicht) of achter de camera is null.
+   */
+  naarScherm(punten: { p: [number, number, number]; volgt?: string }[]): ({ x: number; y: number } | null)[] {
+    const doek = this.renderer.domElement;
+    const b = doek.clientWidth;
+    const h = doek.clientHeight;
+    this.scene.updateMatrixWorld();
+    const delen = new Map<string, THREE.Object3D>();
+    const deel = (id: string) => {
+      if (delen.size === 0) this.scene.traverse((o) => o.name && !delen.has(o.name) && delen.set(o.name, o));
+      return delen.get(id);
+    };
+    const zichtbaar = (o: THREE.Object3D) => {
+      for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false;
+      return true;
+    };
+    return punten.map(({ p, volgt }) => {
+      const v = new THREE.Vector3(...p);
+      if (volgt) {
+        const d = deel(volgt);
+        const blok = this.blokPerId.get(volgt);
+        if (d && blok) {
+          if (!zichtbaar(d)) return null;
+          v.sub(new THREE.Vector3((blok.min[0] + blok.max[0]) / 2, (blok.min[1] + blok.max[1]) / 2, (blok.min[2] + blok.max[2]) / 2));
+          d.localToWorld(v);
+        }
+      }
+      const q = v.project(this.camera);
+      if (q.z > 1 || q.z < -1) return null;
+      return { x: ((q.x + 1) / 2) * b, y: ((1 - q.y) / 2) * h };
+    });
+  }
 }

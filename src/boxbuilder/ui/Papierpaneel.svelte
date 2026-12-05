@@ -9,11 +9,15 @@
   import type { Alternatief, PapierResultaat, Reden } from "../kern/papier";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
   import { vlakNaam } from "./namen";
-  import { aftekeningen, type Aftekening } from "../kern/aftekenen";
+  import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
+  import { binnenPunt } from "../kern/polygoon";
   import { tekenAftekening } from "../teken/aftekentekening";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
+  import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
   let open = $state<string | null>(null);
@@ -41,6 +45,8 @@
         schuin: t("afteken.schuin"),
         inzetPunt: (x, y) => vul(t("afteken.inzetPunt"), { x, y }),
         gedeeldeSnee: (as, waarde, delen) => vul(t("afteken.gedeeldeSnee"), { as, waarde, delen }),
+        gedeeldeSchuin: (x1, y1, x2, y2, delen) => vul(t("afteken.gedeeldeSchuin"), { x1, y1, x2, y2, delen }),
+        snijSchuinNa: (a, b) => vul(t("handleiding.snijSchuinNa"), { a, b }),
         inzetAantal: (n, gespiegeld) => vul(t(gespiegeld ? "afteken.inzetGespiegeld" : "afteken.inzetAantal"), { n: String(n) }),
         legenda: [
           [t("afteken.snij"), "snij"],
@@ -99,6 +105,40 @@
     else delete v.looprichting;
   }
 
+  // --- papierbibliotheek (plan 0.8.3, B7) ---
+  /** PB25a: het papier staat in de bibliotheek: naam, kleur, soort en het eerste vel zijn alleen te lezen. */
+  const uitBibliotheek = (p: Papiersoort) => !!p.bibliotheek && bib.regels.some((r) => r.id === p.bibliotheek);
+
+  /** PB25a: "Bewerken in bibliotheek": de bibliotheek opent met het formulier van dit papier. */
+  function bewerkInBibliotheek(p: Papiersoort) {
+    bib.bewerkId = p.bibliotheek ?? null;
+    bib.venster = "beheer";
+  }
+
+  /** PB25b: loskoppelen; Ctrl+Z (App) koppelt weer. */
+  function loskoppelen(p: Papiersoort) {
+    if (!p.bibliotheek) return;
+    staat.losgekoppeld = { papier: p.id, bibliotheek: p.bibliotheek };
+    staat.ontwerp = koppelLos($state.snapshot(staat.ontwerp) as Ontwerp, p.id);
+  }
+
+  /** PB25: "<naam>: gewijzigd in de papierbibliotheek (maat 300 × 400 → 320 × 400)." Eén regel per papier. */
+  function veldWaarde(v: BibliotheekVerschil, w: string): string {
+    if (v.veld === "soort") return t(w === "linnen" ? "papier.soortLinnen" : "papier.soortPapier");
+    if (v.veld === "looprichting") return t(w === "breedte" ? "papier.lr.breedte" : w === "hoogte" ? "papier.lr.hoogte" : "papier.lr.geen");
+    if (v.veld === "maat") return w.split(" × ").map((x) => g(Number(x))).join(" × ");
+    return w;
+  }
+  const bibMeldingen = $derived.by(() => {
+    const per = new Map<string, string[]>();
+    for (const v of staat.bibVerschillen ?? []) {
+      const lijst = per.get(v.papier) ?? [];
+      lijst.push(`${t(`bib.veld.${v.veld}` as Sleutel)} ${veldWaarde(v, v.oud)} → ${veldWaarde(v, v.nieuw)}`);
+      per.set(v.papier, lijst);
+    }
+    return [...per].map(([naam, wat]) => vul(t("bib.gewijzigdInBibliotheek"), { naam, wat: wat.join("; ") }));
+  });
+
   // --- teksten ---
   function redenTekst(r: Reden): string {
     const w: Record<string, string> = {};
@@ -130,24 +170,40 @@
 <div class="papier">
   <section>
     <h2>{t("papier.soorten")}</h2>
+    {#if bibMeldingen.length}
+      <!-- PB25: verschillen met de bibliotheek bij het openen; sluiten met × -->
+      <div class="bibmelding" role="status" data-testid="bib-gewijzigd">
+        <div>{#each bibMeldingen as m (m)}<p>{m}</p>{/each}</div>
+        <button class="klein" aria-label={t("bib.sluiten")} data-tip={t("bib.sluiten")} onclick={() => (staat.bibVerschillen = null)}>×</button>
+      </div>
+    {/if}
     <div class="soorten">
       {#each palet(o) as p (p.id)}
-        <div class="soort">
+        {@const vast = uitBibliotheek(p)}
+        <div class="soort" class:vast data-soort={p.id}>
           <div class="kop">
             {#if p.bibliotheek && bib.urls[p.bibliotheek]}
               <!-- PB16: miniatuur van de scan; de kleur blijft te wijzigen (voor de PDF, B5) -->
               <img class="mini" src={bib.urls[p.bibliotheek]} alt="" />
             {/if}
-            <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} />
-            <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} />
+            <!-- PB25a: bij een bibliotheekpapier alleen te lezen (grijs) -->
+            <Kleurkiezer waarde={p.kleur} kies={(k) => (p.kleur = k)} label={t("papier.kleur")} grijs={vast} />
+            <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} readonly={vast} data-testid="soort-naam" />
             <!-- F3: linnen is een papiersoort -->
-            <select value={p.soort ?? "papier"} aria-label={t("papier.soortKeuze")} onchange={(e) => (p.soort = e.currentTarget.value as "papier" | "linnen")}>
-              <option value="papier">{t("papier.soortPapier")}</option>
-              <option value="linnen">{t("papier.soortLinnen")}</option>
-            </select>
+            <Keuzelijst waarde={p.soort ?? "papier"} label={t("papier.soortKeuze")} grijs={vast} kies={(w) => (p.soort = w as "papier" | "linnen")}
+              opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }]} />
             <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
             {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
+          {#if p.bibliotheek}
+            <div class="rij bibrij">
+              {#if vast}
+                <span class="noot">{t("bib.uitBibliotheek")}</span>
+                <button class="klein" data-testid="bewerk-in-bib" onclick={() => bewerkInBibliotheek(p)}>{t("bib.bewerkInBibliotheek")}</button>
+              {/if}
+              <button class="klein" data-testid="loskoppelen" onclick={() => loskoppelen(p)}>{t("bib.loskoppelen")}</button>
+            </div>
+          {/if}
           {#if p.bibliotheek && bib.geladen && !bib.urls[p.bibliotheek]}
             <!-- PR7, B4: de scan ontbreekt (ander pc); 3D toont de kleur -->
             <p class="geen" data-testid="scan-weg">{t("bib.nietGevonden")}</p>
@@ -166,28 +222,35 @@
             <p class="geen">{t("papier.vel")}: {t("papier.geenMaat")}</p>
           {/if}
           {#each p.vellen as v, i (i)}
+            {@const velVast = vast && i === 0}
             <div class="vel">
               <span class="label">{t("papier.vel")}</span>
-              <Getalveld id={`${p.id}-v${i}-b`} label="" waarde={v.breedte} onwijzig={(w) => w !== undefined && (v.breedte = w)} />
+              <Getalveld id={`${p.id}-v${i}-b`} label="" waarde={v.breedte} uit={velVast} onwijzig={(w) => w !== undefined && (v.breedte = w)} />
               <span>×</span>
-              <Getalveld id={`${p.id}-v${i}-h`} label="" waarde={v.hoogte} onwijzig={(w) => w !== undefined && (v.hoogte = w)} />
+              <Getalveld id={`${p.id}-v${i}-h`} label="" waarde={v.hoogte} uit={velVast} onwijzig={(w) => w !== undefined && (v.hoogte = w)} />
               <label class="aantal">
                 <input type="number" min="1" step="1" value={v.aantal}
                   oninput={(e) => { const n = Math.floor(Number(e.currentTarget.value)); if (n >= 1) v.aantal = n; }} />
                 ×
               </label>
-              <select value={v.looprichting ?? ""} onchange={(e) => zetLooprichting(v, e.currentTarget.value)}
-                aria-label={t("papier.looprichting")} title={t("papier.looprichting")}>
-                <option value="">{t("papier.lr.geen")}</option>
-                <option value="breedte">{t("papier.lr.breedte")}</option>
-                <option value="hoogte">{t("papier.lr.hoogte")}</option>
-              </select>
-              <button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>
+              <Keuzelijst waarde={v.looprichting ?? ""} grijs={velVast} kies={(w) => zetLooprichting(v, w)} label={t("papier.looprichting")} tip={t("papier.looprichting")}
+                opties={[
+                  { waarde: "", tekst: t("papier.lr.geen") },
+                  { waarde: "breedte", tekst: t("papier.lr.breedte") },
+                  { waarde: "hoogte", tekst: t("papier.lr.hoogte") },
+                ]} />
+              {#if !velVast}<button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>{/if}
             </div>
           {/each}
           {#if p.rol === undefined}
             <button class="klein" onclick={() => velToevoegen(p)}>{t("papier.velToevoegen")}</button>
           {/if}
+          <!-- SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan -->
+          <label class="samen" data-tip={t("indeling.samenPlaatsenUitleg")}>
+            <input type="checkbox" data-testid={`samen-${p.id}`} checked={p.samenPlaatsen !== false}
+              onchange={(e) => { if (e.currentTarget.checked) delete p.samenPlaatsen; else p.samenPlaatsen = false; }} />
+            {t("indeling.samenPlaatsen")}
+          </label>
         </div>
       {/each}
     </div>
@@ -241,18 +304,21 @@
           {#each r.vellen as v, vi (vi)}
             <figure>
               <svg viewBox={`-2 -2 ${v.vel.breedte + 4} ${v.vel.hoogte + 4}`} style:width={`${(v.vel.breedte + 4) * 0.6}px`}>
-                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} fill="white" stroke="#333" stroke-width="1" />
+                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} style:fill="var(--papier)" style:stroke="var(--inkt)" stroke-width="1" />
                 {#each v.plaatsingen as p (p.id)}
                   {@const uit = p.deel.uitslag}
-                  <g transform={p.gedraaid ? `translate(${p.x + p.deel.h} ${p.y}) rotate(90)` : `translate(${p.x} ${p.y})`}>
+                  {@const d = p.draai ?? (p.gedraaid ? 90 : 0)}
+                  {@const mid = uit ? opVel(binnenPunt(uit.contour), uit, p.x, p.y, d) : { x: p.x + p.b / 2, y: p.y + p.h / 2 }}
+                  <!-- SM13: draai 0, 90, 180 of 270 (zoals opVel) -->
+                  <g transform={`translate(${p.x + (d === 90 ? p.deel.h : d === 180 ? p.deel.b : 0)} ${p.y + (d === 180 ? p.deel.h : d === 270 ? p.deel.b : 0)}) rotate(${d})`}>
                     {#if uit}
                       <path d={uit.contour.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(" ") + " Z"}
-                        fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
+                        fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {:else}
-                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" stroke="#1d4e89" stroke-width="0.6" />
+                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={p.x + p.b / 2} y={p.y + p.h / 2} font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#333">{p.deel.naam}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{p.deel.naam}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>
@@ -301,7 +367,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b6358;
+    color: var(--inkt-55);
     margin: 0 0 0.5rem;
   }
   h3 {
@@ -320,7 +386,7 @@
   .soort,
   .resultaat {
     background: white;
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
     padding: 0.6rem;
   }
   .resultaat + .resultaat {
@@ -337,24 +403,48 @@
     gap: 0.4rem;
     flex-wrap: wrap;
   }
+  .bibmelding {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.5rem;
+    background: var(--verm-zacht);
+    border: 1px solid var(--rand);
+    font-size: 0.8rem;
+  }
+  .bibmelding p {
+    margin: 0;
+  }
+  .soort.vast .naam {
+    color: var(--inkt-55);
+    background: var(--hover);
+  }
+  .bibrij {
+    gap: 0.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
   .mini {
     width: 1.6rem;
     height: 1.6rem;
     object-fit: cover;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-  }
-  .kleur {
-    width: 2rem;
-    height: 1.6rem;
-    padding: 0;
-    border: 1px solid #cfc8ba;
+    border: 1px solid var(--rand);
   }
   .naam {
     flex: 1;
     font: inherit;
     padding: 0.2rem 0.35rem;
-    border: 1px solid #cfc8ba;
+    border: 1px solid var(--rand);
     border-radius: 3px;
+  }
+  .samen {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    font-size: 0.85em;
   }
   .vel {
     display: flex;
@@ -368,7 +458,7 @@
     gap: 0.2rem;
   }
   .label {
-    color: #666;
+    color: var(--inkt-70);
   }
   .aantal input {
     width: 3rem;
@@ -381,18 +471,18 @@
   .geen,
   .noot,
   .sub {
-    color: #888;
+    color: var(--inkt-55);
     margin: 0.2rem 0;
     font-size: 0.8rem;
   }
   .vast {
-    color: #888;
+    color: var(--inkt-55);
   }
   .stip {
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 50%;
-    border: 1px solid #aaa;
+    border: 1px solid var(--inkt-30);
     display: inline-block;
   }
   .status {
@@ -400,26 +490,26 @@
     font-weight: normal;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
-    background: #eee;
+    background: var(--hover);
   }
   .status.past {
-    background: #e2f2e2;
-    color: #245c24;
+    background: var(--hover);
+    color: var(--inkt);
   }
   .status.krap {
-    background: #fff1d6;
-    color: #8a5a00;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .status.past-niet {
-    background: #fbe3e0;
-    color: #8a2218;
+    background: var(--verm-zacht);
+    color: var(--vermiljoen);
   }
   .keuzes {
     margin: 0.2rem 0;
     padding-left: 1.1rem;
   }
   .maat {
-    color: #888;
+    color: var(--inkt-55);
     margin-left: 0.4rem;
   }
   .reden,
@@ -427,7 +517,7 @@
     margin: 0.15rem 0;
   }
   .alternatief {
-    color: #555;
+    color: var(--inkt-70);
   }
   .vellen {
     display: flex;
@@ -457,7 +547,7 @@
   }
   .aftekening {
     flex-basis: 100%;
-    border: 1px solid #e2ddd3;
+    border: 1px solid var(--rand);
   }
   .aftekening :global(svg) {
     display: block;
@@ -466,7 +556,7 @@
   }
   figcaption {
     font-size: 0.75rem;
-    color: #666;
+    color: var(--inkt-70);
     margin-top: 0.2rem;
   }
 </style>

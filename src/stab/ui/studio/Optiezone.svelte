@@ -6,8 +6,9 @@
   import type { DraadSleutel } from "../../kern/ontwerp";
   import { naarNieuw } from "../../kern/analyse";
   import type { Analyse, Studio } from "./toestand.svelte";
-  import Knop from "../raam/Knop.svelte";
-  import Icoon from "../raam/Icoon.svelte";
+  import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
+  import OptiezoneBasis from "../../../gedeeld/ui/raam/Optiezone.svelte";
 
   let { studio, analyse }: { studio: Studio; analyse: Analyse } = $props();
 
@@ -64,7 +65,7 @@
   const fo = $derived(studio.foto?.o ?? null);
 </script>
 
-<div class="zone" data-optiezone>
+<OptiezoneBasis>
   {#if studio.spook}
     <!-- spook actief: Verplaatsen, Kopiëren, Motief invoegen -->
     <Icoon naam={studio.spook.modus === "motief" ? "insert_motif" : studio.spook.modus === "copy" ? "copy" : "move"} maat={16} />
@@ -177,20 +178,9 @@
   {#if studio.bekeken}
     <span class="zacht">{vul(t("stab.melding.versieBekijken"), { tijd: new Date(studio.bekeken.versie.tijd).toLocaleString() })}</span>
   {/if}
-</div>
+</OptiezoneBasis>
 
 <style>
-  .zone {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow: hidden;
-    white-space: nowrap;
-    padding-left: 4px;
-    font-variant-numeric: tabular-nums;
-  }
   .zacht {
     color: var(--inkt-70);
   }

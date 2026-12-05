@@ -1,20 +1,24 @@
 // Plan 0.6.1, hoofdstuk 12: schermafdrukken in docs/0.6.1/ na W2, W3, W4, W6, W7 en W8.
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-061), anders overgeslagen.
 import { test, type Page } from "@playwright/test";
+import { naarStudio, naarHoofdmenu, openDicht } from "./helpers/box";
+import { kiesUit } from "./helpers/keuzelijst";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
 
 async function nieuw(page: Page, template: string, preset = "") {
   await page.goto("/");
-  await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).click();
+  await naarStudio(page);
+  await naarHoofdmenu(page);
+  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).dblclick();
   await page.waitForTimeout(400);
 }
 
 // W2: bakkentoren met 5 lagen, open: de bodem van elke bak (ook bak 5, bovenaan) binnen in binnenpapier (BZ-a).
 test("W2: bakkentoren 5 lagen, bak 5 binnen in binnenpapier", async ({ page }) => {
   await nieuw(page, "bakkentoren");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.6.1/w2-bakkentoren-5-lagen-binnen.png" });
@@ -36,9 +40,10 @@ test("W3: D6 met penseel binnen, lades open", async ({ page }) => {
 // W6: D7 met de hele bovenkant als klep: de kappen eraf, de klep open (N32).
 test("W6: D7 hele klep open", async ({ page }) => {
   await nieuw(page, "d7");
-  await page.getByTestId("schakelaars").getByLabel("Hele bovenkant als klep").check();
+  await page.locator('[data-keuze="heleKlep"] input') /* 0.8.4: groep Kap */.check();
   await page.waitForTimeout(300);
   await page.getByRole("slider", { name: "Kappen" }).fill("1");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.6.1/w6-d7-hele-klep-open.png" });
@@ -49,11 +54,8 @@ test("W6: bakkentoren Bekleed alle bakken uit", async ({ page }) => {
   await nieuw(page, "bakkentoren");
   await page.getByTestId("alle-bakken").uncheck();
   await page.waitForTimeout(300);
-  await page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first().selectOption({ label: "● Sierpapier 2" }).catch(async () => {
-    const s = page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first();
-    const waarde = await s.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
-    await s.selectOption(waarde!);
-  });
+  await kiesUit(page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] [role=combobox]').first(), "Sierpapier 2");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.6.1/w6-bakkentoren-alle-bakken-uit.png" });

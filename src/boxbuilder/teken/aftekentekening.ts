@@ -2,7 +2,8 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
-import type { Aftekening, Inzet, Segment } from "../kern/aftekenen";
+import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
+import { binnenPunt } from "../kern/polygoon";
 import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { nieuwePlaatser, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
@@ -22,6 +23,10 @@ export interface AftekenTeksten {
   inzetAantal: (aantal: number, gespiegeld: boolean) => string;
   /** R6, R8: gedeelde snee in het controleblok, bijv. "x 154 is één snee (P1, P2)". */
   gedeeldeSnee: (as: "x" | "y", waarde: string, delen: string) => string;
+  /** SM17: gedeelde schuine snee in het controleblok: "Schuine snee van (x1, y1) naar (x2, y2) is één snee (D3a, D3b)". */
+  gedeeldeSchuin: (x1: string, y1: string, x2: string, y2: string, delen: string) => string;
+  /** SM20 (H5.1): snijvolgorde bij een paar: eerst de rechthoek, dan de schuine lijn. */
+  snijSchuinNa: (a: string, b: string) => string;
   /** Legenda: [naam, soort] met soort snij | vouw | naDrogen | papier (R7: geen afvalvlak). */
   legenda: [string, "snij" | "vouw" | "naDrogen" | "papier"][];
   /** Getal in de schrijfwijze van de taal. */
@@ -71,6 +76,21 @@ export interface Opmaak {
 }
 
 /** Tekenvlak van het vel; schuift op als de linialen meer kolommen of rijen nodig hebben. */
+/** SM17: de gedeelde schuine sneden van een vel. */
+const schuineSneden = (a: Aftekening) => a.gedeeldeSneden.filter((g) => g.as === "schuin") as (GedeeldeSnee & { van: Punt; naar: Punt })[];
+
+/** SM17: ligt dit stuk snijlijn op een gedeelde schuine snee? */
+function opSchuineSnee(van: Punt, naar: Punt, sneden: { van: Punt; naar: Punt }[]): boolean {
+  return sneden.some((g) => {
+    const l = Math.hypot(g.naar.x - g.van.x, g.naar.y - g.van.y);
+    const afstand = (p: Punt) => Math.abs((g.naar.x - g.van.x) * (p.y - g.van.y) - (g.naar.y - g.van.y) * (p.x - g.van.x)) / l;
+    return l > 1e-9 && afstand(van) < 1e-6 && afstand(naar) < 1e-6;
+  });
+}
+
+/** SM19: het label van een deel: in de veelhoek, op het punt dat het verst van de rand ligt (rechthoek: het midden). */
+const labelPunt = (d: AftekenDeel): Punt => binnenPunt(d.contour);
+
 function maakVlak(kolommen: number, kolomB: number, rijen: number, rijH: number): Kader {
   const x = VLAK.x + (kolommen - 1) * kolomB;
   const y = VLAK.y + (rijen - 1) * rijH;
@@ -189,18 +209,25 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   for (const l of labels) if (l.leider) pl.leiders.push([l.leider.van, l.leider.naar]);
   const vast: Kader[] = [];
   for (const d of a.delen) {
-    const xs = d.contour.map((p) => p.x);
-    const ys = d.contour.map((p) => p.y);
-    const m = P({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
+    const m = P(labelPunt(d));
     vast.push(tekstKader(m.x, m.y, d.label, 4, true));
   }
   pl.vast.push(...vast);
   const segmentTekst = (sg: Segment) => (sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))}` : g(sg.lengte));
   // H6, R4: alleen lange snijlijnen (20 mm of langer) krijgen hun maat op de hoofdtekening; korte stukken
   // staan in een inzet. Korte lijnen eerst: die hebben de minste ruimte.
+  // SM17: een gedeelde schuine snee krijgt zijn maat één keer (bij het eerste deel)
+  const schuin = schuineSneden(a);
+  const gehad: { van: Punt; naar: Punt }[] = [];
   const teLabelen = a.delen
     .flatMap((d) => d.segmenten)
     .filter((sg) => !sg.opRand && sg.lengte >= MAAT_GRENS - 1e-9)
+    .filter((sg) => {
+      if (!sg.schuin || !opSchuineSnee(sg.van, sg.naar, schuin)) return true;
+      if (opSchuineSnee(sg.van, sg.naar, gehad)) return false;
+      gehad.push({ van: sg.van, naar: sg.naar });
+      return true;
+    })
     .sort((p, q) => p.lengte - q.lengte);
   for (const sg of teLabelen) {
     const van = P(sg.van);
@@ -273,9 +300,23 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
   for (const d of a.delen) {
     for (const l of d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
     for (const l of d.naDrogenSnijden) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="0.35" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
-    uit.push(`<path d="${pad(d.contour)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linejoin="miter"/>`);
+    // SM17: een gedeelde schuine snee niet per deel (twee lijnen over elkaar), maar één keer, hieronder
+    const metSchuin = d.segmenten.some((sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuineSneden(a)));
+    if (!metSchuin) uit.push(`<path d="${pad(d.contour)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linejoin="miter"/>`);
+    else {
+      for (const sg of d.segmenten) {
+        if (sg.schuin && opSchuineSnee(sg.van, sg.naar, schuineSneden(a))) continue;
+        uit.push(`<path d="${lijnPad(sg)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linecap="square"/>`);
+      }
+    }
     // BK1: inkeping 45° bij de hoeken van een opening
     for (const l of d.sneden ?? []) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`);
+  }
+
+  // SM17: een gedeelde schuine snee: één lijn in de kleur van een gedeelde snee, met een stip aan elk eind
+  for (const g of schuineSneden(a)) {
+    uit.push(`<path d="${lijnPad(g)}" fill="none" stroke="#1d4e89" stroke-width="0.5" data-snee="schuin"/>`);
+    for (const p of [g.van, g.naar]) uit.push(`<circle cx="${n3(P(p).x)}" cy="${n3(P(p).y)}" r="0.7" fill="#1d4e89"/>`);
   }
 
   // H6: velranden dik, met "vanaf linkerrand" en "vanaf bovenrand".
@@ -295,9 +336,8 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
 
   // namen van delen; R5: geen nummers of rondjes op de hoofdtekening
   for (const d of a.delen) {
-    const xs = d.contour.map((p) => p.x);
-    const ys = d.contour.map((p) => p.y);
-    const midden = P({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
+    // SM19: in de veelhoek
+    const midden = P(labelPunt(d));
     uit.push(tekst(midden.x, midden.y, d.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
   }
 
@@ -344,7 +384,16 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
   }
   // H6, R6, R8: gedeelde sneden
   for (const s of a.gedeeldeSneden) {
-    uit.push(tekst(KOLOM.x, ky, t.gedeeldeSnee(s.as, g(s.waarde), s.delen.join(", ")), 'font-weight="bold" fill="#1d4e89"'));
+    const regel =
+      s.as === "schuin"
+        ? t.gedeeldeSchuin(g(s.van!.x), g(s.van!.y), g(s.naar!.x), g(s.naar!.y), s.delen.join(", "))
+        : t.gedeeldeSnee(s.as, g(s.waarde), s.delen.join(", "));
+    uit.push(tekst(KOLOM.x, ky, regel, 'font-weight="bold" fill="#1d4e89"'));
+    ky += 4;
+  }
+  // SM20: eerst de rechthoek van het paar uitsnijden, daarna de schuine lijn
+  for (const s of a.gedeeldeSneden.filter((x) => x.as === "schuin" && x.delen.length === 2)) {
+    uit.push(tekst(KOLOM.x, ky, t.snijSchuinNa(t.deelnaam(s.delen[0]!), t.deelnaam(s.delen[1]!)), 'fill="#1d4e89"'));
     ky += 4;
   }
 

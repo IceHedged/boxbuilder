@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { Weergave } from "../drie-d/weergave";
   import type { Blok3D } from "../drie-d/blokken";
   import type { Beweging, ScharnierWeergave, Zijdekleuren } from "../drie-d/weergave";
@@ -7,6 +7,7 @@
   import type { SleepAs } from "../kern/ruimte";
   import { t } from "../../i18n/taal.svelte";
   import { bib, werkbeeld } from "./bibliotheekopslag.svelte";
+  import Maatlaag, { type ToonMaat } from "./Maatlaag.svelte";
 
   let {
     blokken,
@@ -17,6 +18,8 @@
     beweging,
     open = 0,
     ladeStand = {},
+    rechts = 0,
+    gekozen = null,
     onkies,
     onsleep,
     vrij = false,
@@ -31,10 +34,19 @@
     vasteHoek = null,
     onsluiting,
     onsluitingauto,
+    maten = [],
+    maatBewerkbaar,
+    onmaat,
+    bovenop,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
-    dekselOpen: boolean;
+    /** 0 = dicht, 1 = open (bouwplan 0.8.4: ook een tussenstand uit Open en dicht) */
+    dekselOpen: boolean | number;
+    /** 6.1: breedte van een vast venster rechts; het model staat midden in de vrije ruimte */
+    rechts?: number;
+    /** DW2: het gekozen deel (blok-id) */
+    gekozen?: string | null;
     bovenaanzicht?: boolean;
     /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
     kader?: string;
@@ -62,7 +74,17 @@
     /** SG3–SG6: pen, lus of lusje verslepen; dubbelklik = automatisch. */
     onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
     onsluitingauto?: (s: SleepAs) => void;
+    /** Bouwplan 0.8.4, MO2, MO3: de maatlijnen op het model (SVG-laag). */
+    maten?: ToonMaat[];
+    /** MO4: typen op het model: welke maten een veld hebben, en de dubbelklik op een label (plaats in px) */
+    maatBewerkbaar?: (naam: string) => boolean;
+    onmaat?: (naam: string, x: number, y: number) => void;
+    /** MO4: iets boven op de weergave (het veld op het model) */
+    bovenop?: Snippet;
   } = $props();
+
+  // MO5: elk nieuw beeld (camera, zoom, open en dicht) tekent de maatlijnen opnieuw
+  let beeld = $state(0);
 
   let houder: HTMLDivElement;
   let weergave = $state<Weergave | null>(null);
@@ -79,6 +101,9 @@
       return;
     }
     weergave = w;
+    w.onTeken = () => {
+      if (maten.length > 0) beeld++;
+    };
     // rooktest (H16.4): schermpunt van een blokzijde, voor een klik met het penseel
     (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
     // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
@@ -123,7 +148,23 @@
 
   $effect(() => {
     weergave?.zetOpen(open);
+    // bouwplan 0.8.4, DW4: de stand is af te lezen (rooktest Open en dicht)
+    if (houder) houder.dataset.open = String(Math.round(open * 1000) / 1000);
   });
+
+  $effect(() => {
+    weergave?.zetVrijeRuimte(rechts);
+  });
+
+  $effect(() => {
+    weergave?.zetGekozen(gekozen);
+    if (houder) houder.dataset.gekozen = gekozen ?? "";
+  });
+
+  /** Bouwplan 0.8.4, Ctrl+0: Passend. */
+  export function passend() {
+    weergave?.passend();
+  }
 
   $effect(() => {
     weergave?.zetVasteHoek(vasteHoek);
@@ -140,6 +181,7 @@
 
   $effect(() => {
     for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
+    if (houder) houder.dataset.lades = Object.entries(ladeStand).map(([id, f]) => `${id}:${Math.round(f * 1000) / 1000}`).join(" ");
   });
 
   let vorigKader = "";
@@ -164,15 +206,21 @@
 
 <div class="weergave" bind:this={houder} data-testid="weergave3d">
   {#if geen3d}<p class="geen3d">{t("drie-d.geen")}</p>{/if}
+  {#if weergave && maten.length > 0}
+    {@const w = weergave}
+    <Maatlaag {maten} versie={beeld} naarScherm={(p) => w.naarScherm(p)} bewerkbaar={maatBewerkbaar} onbewerk={onmaat} />
+  {/if}
+  {@render bovenop?.()}
 </div>
 
 <style>
   .geen3d {
     padding: 2rem;
-    color: #777;
+    color: var(--inkt-55);
     text-align: center;
   }
   .weergave {
+    position: relative;
     width: 100%;
     height: 100%;
     min-height: 0;
