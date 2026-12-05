@@ -1,4 +1,5 @@
-// Analyse 0.8.1, stap 2 (gelijkheid met de app): de PDF via de knoppen van de app (Nieuw → kaart → PDF… → PDF maken),
+// Analyse 0.8.1, stap 2 (gelijkheid met de app): de PDF via de knoppen van de app (Nieuw → kaart → PDF → Exporteren;
+// sinds 0.8.4 het scherm Export met zijn standaardkeuzes),
 // in de gebouwde app (zoals in de .msi). De PDF komt in docs/0.8.1/analyse/app/<id>.pdf; scripts/analyse-vergelijk.cjs
 // vergelijkt hem met de PDF van scripts/analyse-renders.ts. Alleen met ANALYSE081=1.
 import { mkdirSync } from "node:fs";
@@ -24,7 +25,7 @@ for (const g of GEVALLEN) {
     await page.locator(`button[data-template="${g.template}"][data-preset="${g.preset}"]`).dblclick();
     await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "PDF", exact: true }).click();
     const download = page.waitForEvent("download", { timeout: 150_000 });
-    await page.getByRole("dialog", { name: "PDF maken" }).getByRole("button", { name: "PDF maken" }).click();
+    await page.locator("[data-export]").getByRole("button", { name: "Exporteren", exact: true }).click();
     await (await download).saveAs(`docs/0.8.1/analyse/app/${g.id}.pdf`);
   });
 }

@@ -1,7 +1,6 @@
 <script lang="ts">
   // Bouwplan 0.8.4, hoofdstuk 3 en 5: Boxbuilder 3D Suite. Rij 1 (Menubalk, RM1), de schermkeuze Hoofdmenu · Studio ·
-  // Export en de sneltoetsen. Stap D: de Studio is nog het oude scherm (App.svelte) onder rij 1; stap E vervangt het.
-  // Export opent tot stap I het oude exportvenster in de Studio.
+  // Export en de sneltoetsen. Stap I: Export is een eigen scherm (hoofdstuk 7).
   import { untrack } from "svelte";
   import { taal, t, zetTaal } from "../../i18n/taal.svelte";
   import { vul } from "../../i18n";
@@ -12,6 +11,7 @@
   import { nieuwOntwerpVan } from "../kern/templates";
   import type { PapierRegel } from "../kern/papierbibliotheek";
   import Studio from "./studio/Studio.svelte";
+  import ExportScherm from "./export/ExportScherm.svelte";
   import Hoofdmenu, { type Tab } from "./hoofdmenu/Hoofdmenu.svelte";
   import { kaartVan } from "./hoofdmenu/groepen";
   import { onthoud, type OntwerpRegel } from "./hoofdmenu/ontwerpen.svelte";
@@ -44,12 +44,6 @@
 
   function kiesScherm(s: Scherm) {
     if (scherm === "studio" && s !== "studio") bijwerkenInLijst();
-    if (s === "export") {
-      // tot stap I: het oude exportvenster in de Studio
-      scherm = "studio";
-      app?.toonExport();
-      return;
-    }
     scherm = s;
   }
 
@@ -138,6 +132,12 @@
   <!-- stap E: de Studio heeft zelf rij 1 (menu's van RM2), werkbalk, vensters en statusbalk -->
   <Studio bind:this={app} {naarStart} {startTekst} {naarHoofdmenu} {bijBestand} {kiesScherm} {gewijzigd} {taalMenu} {overBound} actief={scherm === "studio"} />
 </div>
+{#if scherm === "export"}
+  <!-- hoofdstuk 7: Export (EX1–EX7) -->
+  <div class="paneel">
+    <ExportScherm actief {kiesScherm} {naarStart} {naarHoofdmenu} {taalMenu} {overBound} />
+  </div>
+{/if}
 {#if melding}
   <div class="toasts"><Toast soort="info" tekst={melding} sluit={() => (melding = null)} /></div>
 {/if}

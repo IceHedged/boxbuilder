@@ -22,13 +22,13 @@
 | I8 | Waarschuwing bij openen (oud chitsu-bestand als preset, template volgt, nieuwere versie) | Foutblok onder de kop | Toast "waarschuwing" (U9) | – | unit/bestand + hand |
 | I9 | Doos voor een boek: het boek is dikker of dunner geworden (N6, `controleerBoek`) | Foutblok | Toast "waarschuwing" | – | unit/koppeling + hand |
 | I10 | Foutmelding (lezen, schrijven, PDF) met Sluiten | Foutblok onder de kop | Toast "fout", blijft tot sluiten (bijlage 1, U9) | – | hand |
-| I11 | PDF… met keuzevenster | Kop: knop PDF… | Werkbalk: primaire knop **PDF** → scherm Export (Ctrl+E, RM1, 6.2) | – | nieuw I (T5) |
-| I12 | Keuze aftekentekening / print 1:1 / beide | Exportvenster (keuzerondjes) | Export › lijst: Handleiding, Print 1:1 (EX2) | – | ui/pdf-paginas |
+| I11 | PDF… met keuzevenster | Kop: knop PDF… | Werkbalk: primaire knop **PDF** → scherm Export (Ctrl+E, RM1, 6.2) | – | ui/export (T5) |
+| I12 | Keuze aftekentekening / print 1:1 / beide | Exportvenster (keuzerondjes) | Export › lijst: Handleiding (voorblad, snijoverzicht, uitleg tekeningen), Grijsbord, Papier (per soort), Print 1:1 (grijsbord, papier per soort), Uitslagen (EX2, EX3); keuzes in `bound.boxbuilder.export` | – | unit/exportkeuze (EX3), ui/export (EX2), ui/pdf-paginas |
 | I13 | Uitleg bij de keuze | Exportvenster, tekst | Tooltip van de regel in de lijst (U8) | – | hand |
-| I14 | PDF maken, "Bezig…" | Exportvenster › Maken | Export › split-knop Exporteren ▾ › PDF; voortgang in de statusbalk (EX5, EX7) | – | ui/pdf-paginas |
-| I15 | Melding "past niet" na de PDF | Foutblok | Toast "waarschuwing" in Export | – | nieuw I |
-| I16 | Melding na de export: Map openen (plan 0.8.2) | `MapOpenen` naast de knop PDF | Blijft, naast Exporteren (EX6) | – | ui/exportmelding |
-| I17 | Vraag bij open wijzigingen van vrij boetseren: doorvoeren / zoals in 3D / annuleren | Dialoog bij PDF | Blijft als Dialoog bij Exporteren (EX6, GR5) | `vrij-export` | nieuw I |
+| I14 | PDF maken, "Bezig…" | Exportvenster › Maken | Export › Exporteren (Ctrl+E) en ▾ › PDF / Alles in één map (Ctrl+Shift+E) / Afdrukken… (Ctrl+P); schrijft in Documenten\Bound\Boxbuilder\<naam> of de gekozen map (in de browser: download); "Bezig…" en laatste export in de statusbalk (EX5, EX7) ⚑ | – | ui/export (T5, EX5), ui/exportmelding |
+| I15 | Melding "past niet" na de PDF | Foutblok | Toast "waarschuwing" in Export + chip Meldingen (EX5) | – | unit/h17-h19-handleiding (past niet), ui/export (EX5: meldingen) |
+| I16 | Melding na de export: Map openen (plan 0.8.2) | `MapOpenen` naast de knop PDF | Blijft, naast Exporteren (EX6) | – | ui/exportmelding (EM3–EM6) |
+| I17 | Vraag bij open wijzigingen van vrij boetseren: doorvoeren / zoals in 3D / annuleren | Dialoog bij PDF | Blijft als Dialoog bij Exporteren in `ExportScherm` (EX6, GR5) | `vrij-export` | ui/export (EX6) |
 | I18 | Taalkeuze | Kop: `Taalkeuze` | Beeld › Taal (RM4); in Export ook EN/NL voor de PDF (EX5) | – | unit/talen + nieuw D |
 
 ## 2. Templatekeuze (`Templatekeuze.svelte`)
@@ -184,7 +184,7 @@
 | I130 | Kader van de camera per template | 3D-weergave | Blijft; het model staat midden in de vrije ruimte links van Eigenschappen (6.1) | – | ui/studio (T6) |
 | I131 | Uitslag per vlak | `VlakUitslagen` | Weergave Uitslag (F6) | – | unit/h15-uitslagen-scherm |
 | I132 | Klik op een uitslag = vlak licht op in 3D | VlakUitslagen | Weergave Uitslag | – | ui/rooktest (uitslagen: klik licht op) |
-| I133 | SVG opslaan per uitslag | VlakUitslagen, knop | Export › Uitslagen (SVG per vlak) (bijlage 1) + knop in Weergave Uitslag ⚑ | – | nieuw I |
+| I133 | SVG opslaan per uitslag | VlakUitslagen, knop | Export › Uitslagen (SVG per vlak) (bijlage 1) + knop in Weergave Uitslag ⚑ | – | ui/export (EX5: Alles in één map), unit/h15-uitslagen-scherm |
 | I134 | Uitleg bij de uitslagen | VlakUitslagen, tekst | Tooltip / statusbalk (U8) | – | hand |
 
 ## 10. Vellen (`Papierpaneel`, `Papierlijst`)
@@ -199,7 +199,7 @@
 | I140 | Scan niet gevonden | Papierpaneel | Weergave Vellen, melding blijft | `scan-weg` | ui/papierbibliotheek |
 | I141 | Indeling per vel met speling | Papierpaneel | Weergave Vellen (6.10) | – | unit/h16-papierindeling |
 | I142 | Aftekeningen: bekijken / verbergen | Papierpaneel | Weergave Vellen | – | ui/papierbibliotheek |
-| I143 | Aftekening opslaan (SVG) | Papierpaneel | Export › Print 1:1 ⚑ + knop in Weergave Vellen | – | nieuw I |
+| I143 | Aftekening opslaan (SVG) | Papierpaneel | Export › Print 1:1 ⚑ + knop in Weergave Vellen | – | ui/export (EX2: Print 1:1), ui/papierbibliotheek |
 | I144 | Papierlijst: oppervlak, rol, min. vel, vellen | `Papierlijst` in het resultaat | Venster Stuklijst | `papierlijst` | ui/rooktest (taalkeuze: venster Stuklijst) |
 | I145 | (0.8.3) Bewerken in bibliotheek | Papierpaneel | Weergave Vellen + Hoofdmenu › Papier | `bewerk-in-bib` | ui/papierbibliotheek |
 | I146 | (0.8.3) Loskoppelen van de bibliotheek | Papierpaneel | Weergave Vellen | `loskoppelen` | ui/papierbibliotheek |
@@ -299,7 +299,7 @@
 | I210 | Maat op het model: typen op het model | – (nieuw) | Dubbelklik op een maatlabel (MO4) | – | hand (J) |
 | I211 | Menu's Bestand · Bewerken · Beeld · Ontwerp · Bekleden · Venster · Help | – (nieuw) | Rij 1 (RM2, RM3) | – | ui/studio (RM2) |
 | I212 | Infoblok in het menu Ontwerp | – (nieuw) | Ontwerp: template, buitenmaat, delen, karton, berekende maten (RM2) | – | ui/studio (RM2) |
-| I213 | Export-scherm met lijst, voorbeeld en bladeren | – (nieuw) | `export/` (EX1–EX7) | – | nieuw I (T5) |
+| I213 | Export-scherm met lijst, voorbeeld en bladeren | – (nieuw) | `export/ExportScherm.svelte` (EX1–EX7): lijst links, voorbeeld met bladeren (← →, klik op een regel), werkbalk (map kiezen en openen, EN/NL, grijsbord, print op, meldingen, Exporteren ▾), statusbalk; namen van de uitslagen uit `uitslagnamen.ts` | – | ui/export (T5, EX1–EX7), unit/exportkeuze |
 | I214 | Vensters onthouden hun plaats; Indeling herstellen | – (nieuw) | Zwevend (gedeeld, stap A) | – | ui/studio (T6), unit/gedeeld/raam |
 | I215 | Statusbalk: hulptekst, gekozen deel, meldingen, buitenmaat, delen, karton dm², vellen, zoom | – (nieuw) | Studio (6.9) | – | ui/studio (6.9) |
 

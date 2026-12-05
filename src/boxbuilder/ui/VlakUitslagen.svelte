@@ -8,7 +8,7 @@
   import type { PapierDeel } from "../kern/papier";
   import { tekenUitslag } from "../teken/uitslag";
   import { kiesEnSchrijf } from "./bestanden";
-  import { vlakNaam } from "./namen";
+  import { laagNaam, uitslagTitel } from "./uitslagnamen";
   import { staat } from "./staat.svelte";
   import { penseelOpVlak } from "../kern/bekleding/palet";
   import type { Ontwerp } from "../kern/ontwerp";
@@ -20,19 +20,7 @@
   const SCHAAL = 1.2;
   const soorten = $derived(staat.ontwerp.papiersoorten ?? []);
 
-  /** Naam van een laag (kraagdoos) of een vlak. */
-  function laagNaam(laag: string): string {
-    const tekst = t(`uitslag.laag.${laag}` as Sleutel);
-    return tekst === `uitslag.laag.${laag}` ? vlakNaam(laag) : tekst;
-  }
-  function deelNaam(d: PapierDeel): string {
-    const naam = d.uitslag!.naam;
-    const tekst = t(`uitslag.deel.${naam}` as Sleutel);
-    const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
-    // spiegels, schotpapier en fronten: de code of het nummer van het deel erbij
-    return d.naam !== naam && !d.naam.startsWith(naam) ? `${basis} ${d.naam}` : basis;
-  }
-  const titel = (d: PapierDeel) => `${deelNaam(d)} – ${laagNaam(d.uitslag!.laag)}`;
+  const titel = uitslagTitel;
 
   async function bewaar(d: PapierDeel) {
     try {

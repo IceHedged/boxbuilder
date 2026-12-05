@@ -17,15 +17,14 @@
   import Vakkenopties from "./Vakkenopties.svelte";
   import VrijPopup from "../VrijPopup.svelte";
   import { blokkenMetLog } from "../../kern/vrij/log";
-  import { effectiefOntwerp, pasToe, vertaalOntwerp, zoalsIn3D } from "../../kern/vrij/vertaal";
+  import { effectiefOntwerp } from "../../kern/vrij/vertaal";
   import { pasOnderdelenToe } from "../../kern/vrij/vertaal";
   import type { Wijziging } from "../../kern/ontwerp";
   import type { Blok3D } from "../../drie-d/blokken";
   import { sleepSchot } from "../../kern/bouwstenen/vakindeling";
   import { standaardInstellingen, type Vakindeling } from "../../kern/ontwerp";
   import { staat } from "../staat.svelte";
-  import { kiesEnLeesMetPad, kiesEnSchrijf, kiesEnSchrijfBinair, toonInVerkenner } from "../bestanden";
-  import MapOpenen from "../../../gedeeld/ui/MapOpenen.svelte";
+  import { kiesEnLeesMetPad, kiesEnSchrijf } from "../bestanden";
   import { taal, t } from "../../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../../i18n";
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
@@ -459,49 +458,6 @@
     }
   }
 
-  // Bouwplan M7: handleiding als PDF, in de taal van de app. De PDF-code laadt pas als hij nodig is.
-  let pdfBezig = $state(false);
-  // P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide
-  let exportOpen = $state(false);
-  let exportKeuze = $state<"aftekening" | "print" | "beide">("aftekening");
-  // Plan 0.8.2, EM3–EM6: na een geslaagde PDF-export de melding "Map openen" naast de knop; het pad uit EM2
-  let pdfPad = $state<string | null>(null);
-  // H8.7, VB2 (plan 0.6.1): een open log uit vrij boetseren wordt nooit stil genegeerd: eerst een keuze
-  let vrijExport = $state(false);
-  async function pdf(keuzeLog?: "doorvoeren" | "zoals3d") {
-    exportOpen = false;
-    if ((staat.ontwerp.wijzigingslog ?? []).length > 0 && !keuzeLog) {
-      vrijExport = true;
-      return;
-    }
-    vrijExport = false;
-    if (keuzeLog === "doorvoeren") {
-      const huidig = $state.snapshot(staat.ontwerp) as Ontwerp;
-      staat.ontwerp = pasToe(huidig, vertaalOntwerp(huidig));
-    }
-    pdfBezig = true;
-    pdfPad = null; // EM5: een nieuwe export sluit de melding
-    try {
-      const [{ maakHandleidingVan }, { maakPdf }] = await Promise.all([import("../../pdf/handleiding"), import("../../pdf/pdf")]);
-      const snapshot = $state.snapshot(staat.ontwerp) as Ontwerp;
-      const ontwerp = keuzeLog === "zoals3d" ? zoalsIn3D(snapshot) : snapshot;
-      const keuze = { aftekening: exportKeuze !== "print", print: exportKeuze !== "aftekening" };
-      // AR4 (plan 0.8, N47): ook de kraagdoos krijgt de handleiding uit het beeldmodel (H25)
-      const h = maakHandleidingVan(ontwerp, berekenTemplate(ontwerp), taal.huidig, keuze);
-      const data = await maakPdf(h.paginas, ontwerp.naam);
-      const pad = await kiesEnSchrijfBinair(data, ontwerp.naam, "PDF", "pdf", "application/pdf");
-      // EM6: geen melding bij annuleren (null) of zonder pad (browser: "")
-      pdfPad = pad ? pad : null;
-      if (h.pastNiet.length > 0) {
-        staat.fout = { kop: t("handleiding.pastNiet", { soorten: h.pastNiet.join(", ") }), regels: [] };
-      }
-    } catch (e) {
-      staat.fout = { kop: t("handleiding.fout"), regels: [String(e)] };
-    } finally {
-      pdfBezig = false;
-    }
-  }
-
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
   function kies3d(b: Blok3D, zijde?: number) {
     // SZ3: klik op een strook: de strook licht op en de lijst toont de bekleedstap
@@ -567,10 +523,6 @@
     if (klaar) sleepStart = null;
   }
 
-  /** Bouwplan 0.8.4: Export (stap I) opent tot dan het oude exportvenster. */
-  export function toonExport() {
-    exportOpen = true;
-  }
   export function nieuw(o: Ontwerp) {
     // MP7: een nieuw ontwerp krijgt het standaardprofiel
     staat.ontwerp = pasProfielToe(o, standaardVoorNieuw());
@@ -1025,11 +977,8 @@
       {/if}
     </Optiezone>
     <span class="pdf-anker">
-      <button type="button" class="primair" data-tip={tip(t("box.studio.pdfTip"), "Ctrl+E")} disabled={pdfBezig} onclick={() => kiesScherm("export")}><Icoon naam="check-export" />{pdfBezig ? t("handleiding.bezig") : t("box.studio.pdf")}</button>
-      {#if pdfPad}
-        <!-- EM3, EM4: Openen → Verkenner met het nieuwe bestand gekozen; EM5: Esc, klik buiten of een nieuwe export sluit -->
-        <MapOpenen open={() => void toonInVerkenner(pdfPad ?? "")} sluit={() => (pdfPad = null)} />
-      {/if}
+      <!-- 6.2: de primaire knop PDF gaat naar Export (hoofdstuk 7); de melding Map openen staat daar (EX6) -->
+      <button type="button" class="primair" data-tip={tip(t("box.studio.pdfTip"), "Ctrl+E")} onclick={() => kiesScherm("export")}><Icoon naam="check-export" />{t("box.studio.pdf")}</button>
     </span>
   </div>
 
@@ -1166,28 +1115,6 @@
           {/if}
         </div>
       </Zwevend>
-    {/if}
-
-    {#if exportOpen}
-      <div class="export" role="dialog" aria-label={t("export.titel")}>
-        <strong>{t("export.titel")}</strong>
-        {#each ["aftekening", "print", "beide"] as const as k (k)}
-          <label><input type="radio" name="export" value={k} bind:group={exportKeuze} /> {t(`export.${k}`)}</label>
-        {/each}
-        <p>{t("export.uitleg")}</p>
-        <button onclick={() => pdf()}>{t("export.maak")}</button>
-      </div>
-    {/if}
-
-    {#if vrijExport}
-      <!-- H8.7, VB2: wijzigingen uit vrij boetseren die nog niet zijn doorgevoerd -->
-      <div class="export" role="dialog" aria-label={t("export.vrijTitel")} data-testid="vrij-export">
-        <strong>{t("export.vrijTitel")}</strong>
-        <p>{t("export.vrijUitleg")}</p>
-        <button onclick={() => pdf("doorvoeren")}>{t("export.vrijDoorvoeren")}</button>
-        <button onclick={() => pdf("zoals3d")}>{t("export.vrijZoals3d")}</button>
-        <button onclick={() => (vrijExport = false)}>{t("export.vrijAnnuleren")}</button>
-      </div>
     {/if}
 
     {#if staat.fout}
@@ -1367,7 +1294,6 @@
   /* de panelen van de oude Studio, in de stijl van de vensters (stap F maakt er groepen van) */
   .panelen :global(button),
   .vellen :global(button),
-  .export button,
   .draaipopup button {
     font: inherit;
     font-size: 12px;
@@ -1379,7 +1305,6 @@
   }
   .panelen :global(button:hover),
   .vellen :global(button:hover),
-  .export button:hover,
   .draaipopup button:hover {
     background: var(--hover);
   }
@@ -1449,25 +1374,6 @@
   .hulp span {
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .export {
-    position: absolute;
-    right: 12px;
-    top: 8px;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px 12px;
-    background: var(--papier);
-    border: 1px solid var(--rand);
-    box-shadow: 0 4px 14px var(--schaduw);
-    max-width: 20rem;
-  }
-  .export p {
-    margin: 0;
-    color: var(--inkt-55);
-    font-size: 12px;
   }
   .legenda {
     display: flex;
