@@ -1,14 +1,16 @@
 // Plan 0.2, opdracht na T5: schermafdrukken van het paneel "Vakken" in docs/0.2/.
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken), anders overgeslagen.
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
 
 async function nieuw(page: import("@playwright/test").Page, template: string) {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset=""]`).click();
+  await page.locator(`button[data-template="${template}"][data-preset=""]`).dblclick();
 }
 
 async function typ(page: import("@playwright/test").Page, n: number) {

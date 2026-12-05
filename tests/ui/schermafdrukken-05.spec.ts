@@ -1,14 +1,16 @@
 // Plan 0.5, hoofdstuk 10: schermafdrukken in docs/0.5/ (na Y2, Y3, Y4, Y9, Y10).
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-05), anders overgeslagen.
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
 
 async function nieuw(page: import("@playwright/test").Page, template: string, preset = "") {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).first().click();
+  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).first().dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 

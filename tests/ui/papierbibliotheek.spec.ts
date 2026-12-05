@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 type Punt = { x: number; y: number };
 type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null; uvVan: (id: string, zijde: number) => [number, number][] };
@@ -55,10 +56,10 @@ async function jpg(page: Page, b: number, h: number): Promise<Buffer> {
 
 async function nieuw(page: Page, template = "o2") {
   await page.goto("/");
+  await naarStudio(page);
   await page.evaluate(() => localStorage.removeItem("bound.boxbuilder.papierbibliotheek"));
-  await page.reload();
-  await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset=""]`).click();
+  await page.reload(); // Boxbuilder opent weer in het hoofdmenu (HM1)
+  await page.locator(`button[data-template="${template}"][data-preset=""]`).dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 
@@ -121,6 +122,7 @@ test("PB12: twee scans toevoegen (PNG met dpi, JPG zonder), TIFF geweigerd, verh
   await expect(bib.locator(".kaart strong")).toContainText(["Marmer", "Marmer 2", "Rood"]);
   // herstart: de bibliotheek is er nog
   await page.reload();
+  await naarStudio(page); // HM1: na herstart eerst naar de Studio
   await openBeheer(page);
   await expect(bib.locator(".kaart")).toHaveCount(3);
   // PB10: verwijderen met Del en bevestiging
@@ -371,6 +373,7 @@ test("PC12 (plan 0.8.3): categorie bij scans, groepen met titel en aantal, filte
   await expect(bib.locator(".groeptitel")).toHaveCount(0);
   await expect(bib.locator(".kaart strong")).toHaveText(["Agaat", "Bloem", "Cirkel"]);
   await page.reload();
+  await naarStudio(page); // HM1: na herstart eerst naar de Studio
   await openBeheer(page);
   await expect(bib.getByTestId("bib-orden")).toHaveValue("naam");
   await expect(bib.locator(".groeptitel")).toHaveCount(0);
@@ -408,6 +411,7 @@ test("PK9 (plan 0.8.3): hoofdkleur bij een scan; een bibliotheek zonder hoofdkle
   });
   expect((await json()).papieren[0]!.hoofdkleur).toBeUndefined();
   await page.reload();
+  await naarStudio(page); // HM1: na herstart eerst naar de Studio
   await openBeheer(page);
   await expect(stip).toHaveAttribute("data-hoofdkleur", hoofd!);
   expect((await json()).papieren[0]!.hoofdkleur).toBe(hoofd);
@@ -450,6 +454,7 @@ test("PW10 (plan 0.8.3): ware grootte: origineel, 1 = 100 %, 0 = Passend, Esc te
     localStorage.setItem("bound.boxbuilder.papierbibliotheek", JSON.stringify(d));
   });
   await page.reload();
+  await naarStudio(page); // HM1: na herstart eerst naar de Studio
   await openBeheer(page);
   await kaart.hover();
   await kaart.getByTestId("kaart-ware").click();

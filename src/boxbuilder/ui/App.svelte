@@ -25,7 +25,7 @@
   import { sleepSchot } from "../kern/bouwstenen/vakindeling";
   import { standaardInstellingen, type Vakindeling } from "../kern/ontwerp";
   import { staat } from "./staat.svelte";
-  import { kiesEnLees, kiesEnSchrijf, kiesEnSchrijfBinair, toonInVerkenner } from "./bestanden";
+  import { kiesEnLeesMetPad, kiesEnSchrijf, kiesEnSchrijfBinair, toonInVerkenner } from "./bestanden";
   import MapOpenen from "../../gedeeld/ui/MapOpenen.svelte";
   import { taal, t } from "../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../i18n";
@@ -62,7 +62,19 @@
 
   // Plan 0.7, 3.1: Boxbuilder is een module van Bound; de kop heeft een knop terug naar het startvenster,
   // en een dubbelgeklikt bestand komt als startTekst binnen.
-  let { naarStart, startTekst }: { naarStart?: () => void; startTekst?: string } = $props();
+  // Bouwplan 0.8.4, stap D: BoxApp toont dit scherm als Studio. "Nieuw" gaat naar het hoofdmenu (HM2); openen en
+  // bewaren melden het ontwerp voor de tab Ontwerpen (HM3).
+  let {
+    naarStart,
+    startTekst,
+    naarHoofdmenu,
+    bijBestand,
+  }: {
+    naarStart?: () => void;
+    startTekst?: string;
+    naarHoofdmenu?: () => void;
+    bijBestand?: (o: Ontwerp, pad: string | null, soort: "geopend" | "bewaard") => void;
+  } = $props();
 
   // H9: berekende gegevens worden altijd opnieuw berekend uit het ontwerp.
   // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
@@ -194,7 +206,7 @@
     });
   });
   /** PB14, PB15, PB17: papieren uit de bibliotheek in het palet; het penseel staat aan met het (laatste) papier. */
-  function kiesUitBibliotheek(regels: PapierRegel[]) {
+  export function kiesUitBibliotheek(regels: PapierRegel[]) {
     let o = zorgVoorPalet($state.snapshot(staat.ontwerp) as Ontwerp);
     let id: string | null = null;
     for (const r of regels) ({ ontwerp: o, id } = voegBibliotheekPapierToe(o, r));
@@ -316,11 +328,11 @@
     return f.pad && f.code !== "nieuwere-versie" ? `${f.pad}: ${tekst}` : tekst;
   }
 
-  async function openen() {
+  export async function openen() {
     try {
-      const tekst = await kiesEnLees(t("bestand.gefilterd"));
-      if (tekst === null) return;
-      laadTekst(tekst);
+      const gekozen = await kiesEnLeesMetPad(t("bestand.gefilterd"));
+      if (gekozen === null) return;
+      if (laadTekst(gekozen.tekst)) bijBestand?.($state.snapshot(staat.ontwerp) as Ontwerp, gekozen.pad || null, "geopend");
     } catch (e) {
       staat.fout = { kop: t("bestand.fout"), regels: [String(e)] };
     }
@@ -330,7 +342,8 @@
   // svelte-ignore state_referenced_locally
   if (startTekst !== undefined) laadTekst(startTekst);
 
-  function laadTekst(tekst: string) {
+  /** Geeft true als het ontwerp is geopend. */
+  export function laadTekst(tekst: string): boolean {
     try {
       const gelezen = leesOntwerp(tekst);
       if (gelezen.ok && !TEMPLATE_INFO[gelezen.ontwerp.template]) {
@@ -352,21 +365,21 @@
           void controleerBoek(bron).then((v) => {
             if (v) staat.fout = { kop: t("koppeling.dikteKop"), regels: [vul(t("koppeling.dikteVeranderd"), { titel: bron.titel, was: String(v.was), nu: String(v.nu) })] };
           });
+        return true;
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
       }
     } catch (e) {
       staat.fout = { kop: t("bestand.fout"), regels: [String(e)] };
     }
+    return false;
   }
 
-  async function opslaan() {
+  export async function opslaan() {
     try {
-      await kiesEnSchrijf(
-        schrijfOntwerp($state.snapshot(staat.ontwerp)),
-        staat.ontwerp.naam,
-        t("bestand.gefilterd"),
-      );
+      const o = $state.snapshot(staat.ontwerp) as Ontwerp;
+      const pad = await kiesEnSchrijf(schrijfOntwerp(o), staat.ontwerp.naam, t("bestand.gefilterd"));
+      if (pad !== null) bijBestand?.(o, pad || null, "bewaard");
     } catch (e) {
       staat.fout = { kop: t("bestand.foutSchrijven"), regels: [String(e)] };
     }
@@ -462,7 +475,11 @@
 
   // Plan 0.2, 2.4: "Nieuw" opent de templatekeuze.
   let keuzeOpen = $state(false);
-  function nieuw(o: Ontwerp) {
+  /** Bouwplan 0.8.4: het oude exportvenster (Export volgt in stap I). */
+  export function toonExport() {
+    exportOpen = true;
+  }
+  export function nieuw(o: Ontwerp) {
     staat.ontwerp = o;
     // H12.3 punt 1: bij O1 is het segment direct gekozen
     staat.segment = o.template === "o1" ? "bak" : null;
@@ -507,7 +524,7 @@
     <span class="ondertitel">{t("app.ondertitel")}</span>
   </div>
   <nav>
-    <button onclick={() => (keuzeOpen = true)}>{t("knop.nieuw")}</button>
+    <button onclick={() => (naarHoofdmenu ? naarHoofdmenu() : (keuzeOpen = true))}>{t("knop.nieuw")}</button>
     <button onclick={openen}>{t("knop.openen")}</button>
     <button onclick={opslaan}>{t("knop.opslaan")}</button>
     <span class="pdf-anker">

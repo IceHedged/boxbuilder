@@ -1,13 +1,15 @@
 // H16.6 (plan 0.5, Y2): één palet en één penseel in alle templates (PS1–PS7).
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 const PALET = ["Sierpapier 1", "Sierpapier 2", "Sierpapier 3", "Binnenpapier", "Linnen", "Gum"];
 
 async function nieuw(page: import("@playwright/test").Page, id: string) {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${id}"]`).first().click();
+  await page.locator(`button[data-template="${id}"]`).first().dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 
@@ -61,6 +63,7 @@ test("PS1, PB13: Papier toevoegen → Nieuw papier (kleur) → Sierpapier 4 met 
 
 test("PS7: een bestand van 0.4 opent met dezelfde kleuren", async ({ page }) => {
   await page.goto("/");
+  await naarStudio(page);
   const kiezer = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Openen" }).click();
   await (await kiezer).setFiles({ name: "o3.boxbuilder", mimeType: "application/json", buffer: readFileSync("tests/fixtures/0.4/o3-dekselBakBinnen.boxbuilder") });

@@ -1,10 +1,12 @@
 // Plan 0.5, 8.3 en 8.4 (Y8): O1 "Heeft deksel"; bakkentoren hd vastzetten en sd.
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 async function nieuw(page: import("@playwright/test").Page, id: string, preset = "") {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${id}"][data-preset="${preset}"]`).click();
+  await page.locator(`button[data-template="${id}"][data-preset="${preset}"]`).dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 

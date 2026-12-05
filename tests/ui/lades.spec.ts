@@ -1,10 +1,12 @@
 // H12.8 (plan 0.5, hoofdstuk 7, Y5): lades bewerken: O5, lade 2 → 3 vakken, kopieer naar alle lades → 6 korte schotten.
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 test("LD2, LD3, LD5: O5 lade 2 → 3 vakken, kopieer naar alle lades → 6 korte schotten", async ({ page }) => {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator('button[data-template="o5"][data-preset=""]').click();
+  await page.locator('button[data-template="o5"][data-preset=""]').dblclick();
   await page.locator('[data-segment="lade2"]').click();
   const paneel = page.getByTestId("ladepaneel");
   await expect(paneel).toContainText("Lade 2");
@@ -18,8 +20,9 @@ test("LD2, LD3, LD5: O5 lade 2 → 3 vakken, kopieer naar alle lades → 6 korte
 
 test("LD2: O5 lade 1: Hk per lade", async ({ page }) => {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator('button[data-template="o5"][data-preset=""]').click();
+  await page.locator('button[data-template="o5"][data-preset=""]').dblclick();
   await page.locator('[data-segment="lade1"]').click();
   await page.getByTestId("ladepaneel").locator("#Hk1").fill("60");
   await expect(page.getByText("164 × 127 × 152")).toBeVisible();

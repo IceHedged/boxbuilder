@@ -12,10 +12,17 @@
   import WareGrootte from "./WareGrootte.svelte";
   import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
-  let { stand, onkies, onsluit }: { stand: "beheer" | "kies"; onkies?: (regels: PapierRegel[]) => void; onsluit: () => void } = $props();
+  // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
+  // HM5: de tab leest de keuze voor "Op het palet" (gekozen is bindbaar)
+  let {
+    stand,
+    onkies,
+    onsluit,
+    ingebed = false,
+    gekozen = $bindable([]),
+  }: { stand: "beheer" | "kies"; onkies?: (regels: PapierRegel[]) => void; onsluit: () => void; ingebed?: boolean; gekozen?: string[] } = $props();
 
   const g = (w: number) => getal(taal.huidig, w);
-  let gekozen = $state<string[]>([]);
   let melding = $state<string | null>(null);
   let bezig = $state(false);
   /** PB6: de rij nieuwe scans; het formulier toont de eerste. */
@@ -238,6 +245,7 @@
     else beginBewerken(r);
   }
 
+  let vensterEl = $state<HTMLElement | null>(null);
   function toets(e: KeyboardEvent) {
     const doel = e.target as HTMLElement | null;
     const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT");
@@ -248,7 +256,11 @@
       else if (weg) weg = null;
       else if (dubbel) dubbel = null;
       else if (formulier) annuleren();
-      else onsluit();
+      else if (!ingebed) onsluit();
+      // PB25a: het gesloten deel had de focus; de volgende Esc moet het venster weer bereiken
+      requestAnimationFrame(() => {
+        if (vensterEl && !vensterEl.contains(document.activeElement)) vensterEl.focus();
+      });
       return;
     }
     // PB10: Del verwijdert (met bevestiging)
@@ -295,10 +307,15 @@
 
 <!-- PB21: Esc of een klik buiten sluit het contextmenu -->
 <svelte:window onpointerdowncapture={(e) => { if (menu && menuEl && !menuEl.contains(e.target as Node)) menu = null; }}
-  onkeydowncapture={(e) => { if (e.key === "Escape" && menu) { e.stopImmediatePropagation(); e.preventDefault(); menu = null; } }} />
+  onkeydowncapture={(e) => { if (e.key === "Escape" && menu) { e.stopImmediatePropagation(); e.preventDefault(); menu = null; } }}
+  onkeydown={(e) => {
+    // PB25a (aria-modal): Esc hoort bij het venster, ook als de focus nog op de knop staat die het opende
+    if (!ingebed && e.key === "Escape" && !ware && vensterEl && !vensterEl.contains(e.target as Node)) toets(e);
+  }} />
 
-<div class="achtergrond" role="presentation" onclick={onsluit}>
-  <div class="venster" role="dialog" aria-modal="true" aria-labelledby="bib-titel" tabindex="-1" data-testid="papierbibliotheek" data-stand={stand} use:focusBijOpenen
+<div class="achtergrond" class:ingebed role="presentation" onclick={ingebed ? undefined : onsluit}>
+  <div class="venster" role={ingebed ? "region" : "dialog"} aria-modal={ingebed ? undefined : "true"} aria-labelledby="bib-titel" tabindex="-1"
+    bind:this={vensterEl} data-testid={ingebed ? "papiertab" : "papierbibliotheek"} data-papiertab={ingebed ? "" : undefined} data-stand={stand} use:focusBijOpenen
     onclick={(e) => e.stopPropagation()} onkeydown={toets}>
     <div class="kop">
       <h2 id="bib-titel">{t("bib.titel")}</h2>
@@ -333,7 +350,7 @@
       {#if stand === "kies"}
         <button class="hoofd" disabled={gekozen.length === 0} onclick={() => onkies?.(bib.regels.filter((r) => gekozen.includes(r.id)))}>{t("bib.kiesToevoegen")}</button>
       {/if}
-      <button onclick={onsluit}>{t("bib.sluiten")}</button>
+      {#if !ingebed}<button onclick={onsluit}>{t("bib.sluiten")}</button>{/if}
     </div>
 
     {#if melding}<p class="melding" role="alert" data-testid="bib-melding">{melding}</p>{/if}
@@ -504,6 +521,24 @@
     align-items: center;
     justify-content: center;
     z-index: 20;
+  }
+  /* HM4: als tab van het hoofdmenu: geen venster */
+  .achtergrond.ingebed {
+    position: static;
+    background: none;
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    z-index: auto;
+  }
+  .ingebed .venster {
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 12px 20px 24px;
   }
   .venster {
     background: var(--papier, #faf8f4);

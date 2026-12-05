@@ -1,6 +1,7 @@
 // Plan 0.8.2, B (EM1–EM8): na een geslaagde PDF-export toont Boxbuilder de melding "Map openen in Verkenner?" naast
 // de knop van de handleiding. De Tauri-functies (dialoog, bestand schrijven, toon_in_verkenner) zijn nagebootst.
 import { expect, test, type Page } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 type Aanroep = { cmd: string; args: unknown };
 
@@ -37,6 +38,7 @@ test("EM3, EM4, EM8: melding naast de knop; Openen geeft het pad aan toon_in_ver
   const pad = "C:/Users/test/Documents/Doosje.pdf";
   await bootsTauriNa(page, pad);
   await page.goto("/");
+  await naarStudio(page);
   await exporteer(page);
   const melding = page.locator("[data-open-map]");
   await expect(melding).toBeVisible();
@@ -58,6 +60,7 @@ test("EM5: Esc sluit de melding", async ({ page }) => {
   test.setTimeout(90_000);
   await bootsTauriNa(page, "C:/tmp/a.pdf");
   await page.goto("/");
+  await naarStudio(page);
   await exporteer(page);
   await expect(page.locator("[data-open-map]")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -68,6 +71,7 @@ test("EM6, EM8: annuleren geeft geen melding", async ({ page }) => {
   test.setTimeout(90_000);
   await bootsTauriNa(page, null);
   await page.goto("/");
+  await naarStudio(page);
   await exporteer(page);
   await expect(page.locator("[data-open-map]")).toHaveCount(0);
   expect((await aanroepen(page)).some((a) => a.cmd === "plugin:fs|write_file")).toBe(false);
@@ -76,6 +80,7 @@ test("EM6, EM8: annuleren geeft geen melding", async ({ page }) => {
 test("EM6: in de browser (geen pad) geen melding", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
+  await naarStudio(page);
   const download = page.waitForEvent("download");
   await exporteer(page);
   await download;

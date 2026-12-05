@@ -35,12 +35,12 @@
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I19 | Venster met 19 templatekaarten | Dialoog Templatekeuze | Hoofdmenu › Templates, groepen Dozen (12) en Kasten en lades (7) (HM2, BB-B7) | – | ui/templatekeuze → nieuw D |
-| I20 | Klik op een kaart = nieuw ontwerp | Templatekeuze | Klik kiest; dubbelklik of Enter maakt het ontwerp en opent de Studio (HM2) | – | ui/templatekeuze → nieuw D |
-| I21 | Animatie bij hover en focus | Templatekeuze (SVG-beelden) | Templatekaart in WebGL (TK1–TK14) | – | nieuw D (TK10 a, b, g) |
-| I22 | Annuleren, Esc, klik buiten | Templatekeuze | Vervalt: het hoofdmenu is een scherm; terug naar de Studio met de schermkeuze in rij 1 ⚑ | – | nieuw D |
-| I23 | Uitleg "Eén klik opent de template…" | Templatekeuze, tekst | Statusbalk, hulptekst (HM6) | – | nieuw D |
-| I24 | Presets als eigen kaart (chitsu A/B/C, clamshell met lade …) | Templatekeuze | Templatekaarten in hun groep (BB-B7); geen standaardmaten onder de naam (BB-B8) | – | nieuw D |
+| I19 | Venster met 19 templatekaarten | Dialoog Templatekeuze | Hoofdmenu › Templates (`TemplatesTab.svelte`), groepen Dozen (12) en Kasten en lades (7) (HM2, BB-B7) | – | ui/templatekeuze, ui/hoofdmenu (HM2), unit/ui-boxbuilder/kaartrenderer |
+| I20 | Klik op een kaart = nieuw ontwerp | Templatekeuze | Klik kiest; dubbelklik of Enter maakt het ontwerp en opent de Studio (HM2) | – | ui/hoofdmenu (HM2) |
+| I21 | Animatie bij hover en focus | Templatekeuze (SVG-beelden) | `Templatekaart.svelte` in WebGL, `kaartrenderer.ts`, `kaartmodel.ts` (TK1–TK14) | – | ui/hoofdmenu (TK10 a, b, g; TK3), unit/ui-boxbuilder/kaartrenderer |
+| I22 | Annuleren, Esc, klik buiten | Templatekeuze | Vervalt: het hoofdmenu is een scherm; terug naar de Studio met de schermkeuze in rij 1 ⚑ | – | ui/hoofdmenu (HM2: terug via de schermkeuze) |
+| I23 | Uitleg "Eén klik opent de template…" | Templatekeuze, tekst | Statusbalk, hulptekst (HM6) | – | hand |
+| I24 | Presets als eigen kaart (chitsu A/B/C, clamshell met lade …) | Templatekeuze | Templatekaarten in hun groep (BB-B7); geen standaardmaten onder de naam (BB-B8) | – | ui/templatekeuze (TN1–TN3), unit/ui-boxbuilder/kaartrenderer (BB-B7) |
 
 ## 3. Maten en instellingen (`Templatepaneel`, `Parameterpaneel`, `Getalveld`)
 
@@ -289,8 +289,8 @@
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I203 | Hoofdmenu met drie tabs: Templates, Ontwerpen, Papier | – (nieuw) | `hoofdmenu/` (HM1–HM6) | – | nieuw D |
-| I204 | Ontwerpen: eigen `.boxbuilder`-bestanden met miniatuur | – (nieuw) | Hoofdmenu › Ontwerpen (HM3, TK7) | – | nieuw D |
+| I203 | Hoofdmenu met drie tabs: Templates, Ontwerpen, Papier | – (nieuw) | `BoxApp.svelte`, `hoofdmenu/Hoofdmenu.svelte` (HM1–HM6, RM1, RM3, RM4) | `papiertab` | ui/hoofdmenu |
+| I204 | Ontwerpen: eigen `.boxbuilder`-bestanden met miniatuur | – (nieuw) | Hoofdmenu › Ontwerpen (`OntwerpenTab.svelte`, `ontwerpen.svelte.ts`; HM3, TK7) | – | ui/hoofdmenu (HM3) |
 | I205 | Ongedaan maken / Opnieuw | – (nieuw) | Werkbalk + Bewerken (6.12) | – | nieuw G |
 | I206 | Materiaalprofielen | – (nieuw) | Eigenschappen › Materiaal + Bekleden › Materiaalprofielen… (8) | – | nieuw G (MP8) |
 | I207 | Pipet | – (nieuw) | Gereedschap Pipet (I) (BB-B10) | – | nieuw E |

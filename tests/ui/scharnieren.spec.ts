@@ -1,10 +1,12 @@
 // H21 (plan 0.5, Y3): weergave "Scharnieren" (SZ1–SZ5).
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 async function nieuw(page: import("@playwright/test").Page, id: string) {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${id}"]`).first().click();
+  await page.locator(`button[data-template="${id}"]`).first().dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 

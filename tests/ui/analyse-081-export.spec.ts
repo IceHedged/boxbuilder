@@ -3,6 +3,7 @@
 // vergelijkt hem met de PDF van scripts/analyse-renders.ts. Alleen met ANALYSE081=1.
 import { mkdirSync } from "node:fs";
 import { test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 test.skip(!process.env.ANALYSE081, "alleen met ANALYSE081=1");
 
@@ -18,8 +19,9 @@ for (const g of GEVALLEN) {
     test.setTimeout(180_000);
     mkdirSync("docs/0.8.1/analyse/app", { recursive: true });
     await page.goto("/");
+    await naarStudio(page);
     await page.getByRole("button", { name: "Nieuw" }).click();
-    await page.locator(`button[data-template="${g.template}"][data-preset="${g.preset}"]`).click();
+    await page.locator(`button[data-template="${g.template}"][data-preset="${g.preset}"]`).dblclick();
     await page.getByRole("button", { name: "PDF…" }).click();
     const download = page.waitForEvent("download", { timeout: 150_000 });
     await page.getByRole("dialog", { name: "PDF maken" }).getByRole("button", { name: "PDF maken" }).click();

@@ -1,14 +1,16 @@
 // H16.6, PZ4 (plan 0.6.1, W3): rooktest penseel. Een klik met het penseel op de binnenkant van de bovenste bak (bakkentoren
 // D1, D5) of van een lade (D6) kleurt alleen het binnenvlak; vaste punten op de buitenkant houden hun kleur.
 import { expect, test, type Page } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 type Punt = { x: number; y: number };
 type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null };
 
 async function nieuw(page: Page, template: string, preset = "") {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).click();
+  await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   const open = page.getByRole("slider", { name: "Open – dicht" });
   if (await open.count()) await open.fill("1");

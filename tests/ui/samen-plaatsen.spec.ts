@@ -1,11 +1,13 @@
 // H5.1 (plan 0.8.3, SM21, SM27): de schakelaar "Schuine delen samen plaatsen" in het paneel Grijsbord en in het
 // papierpaneel. Standaard aan; uit = de indeling van 0.8.2 (meer vellen bij D3).
 import { expect, test } from "@playwright/test";
+import { naarStudio } from "./helpers/box";
 
 test("SM27: D3: de schakelaar staat aan; uit geeft meer vellen grijsbord, weer aan het oude aantal", async ({ page }) => {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator('button[data-template="d3"]').first().click();
+  await page.locator('button[data-template="d3"]').first().dblclick();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   const paneel = page.getByTestId("grijsbord");
   const schakelaar = paneel.getByTestId("grijsbord-samen");
@@ -22,8 +24,9 @@ test("SM27: D3: de schakelaar staat aan; uit geeft meer vellen grijsbord, weer a
 
 test("SM21: het papierpaneel heeft per papiersoort de schakelaar, standaard aan", async ({ page }) => {
   await page.goto("/");
+  await naarStudio(page);
   await page.getByRole("button", { name: "Nieuw" }).click();
-  await page.locator('button[data-template="o1"][data-preset=""]').click();
+  await page.locator('button[data-template="o1"][data-preset=""]').dblclick();
   await page.getByRole("tab", { name: "Papier" }).click();
   const eerste = page.locator('[data-testid^="samen-"]').first();
   await expect(eerste).toBeChecked();

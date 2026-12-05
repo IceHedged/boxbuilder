@@ -14,7 +14,17 @@
     kiesScherm,
     naarStart,
     rechts,
-  }: { menus: Menu[]; titel?: Snippet; scherm: Scherm; kiesScherm: (s: Scherm) => void; naarStart?: () => void; rechts?: Snippet } = $props();
+    schermNaam = (s: Scherm) => t(`stab.tab.${s}`),
+  }: {
+    menus: Menu[];
+    titel?: Snippet;
+    scherm: Scherm;
+    kiesScherm: (s: Scherm) => void;
+    naarStart?: () => void;
+    rechts?: Snippet;
+    /** Bouwplan 0.8.4, RM1: Boxbuilder noemt de bibliotheek "Hoofdmenu" */
+    schermNaam?: (s: Scherm) => string;
+  } = $props();
 
   let open = $state<string | null>(null);
   const sluit = () => (open = null);
@@ -65,7 +75,7 @@
   <div class="titel">{@render titel?.()}</div>
   <div class="schermen" role="tablist">
     {#each SCHERMEN as [s, i] (s)}
-      <button type="button" role="tab" aria-selected={scherm === s} onclick={() => kiesScherm(s)}><Icoon naam={i} maat={16} />{t(`stab.tab.${s}`)}</button>
+      <button type="button" role="tab" aria-selected={scherm === s} onclick={() => kiesScherm(s)}><Icoon naam={i} maat={16} />{schermNaam(s)}</button>
     {/each}
   </div>
   {#if rechts}<span class="streep"></span><div class="rechts">{@render rechts()}</div>{/if}
