@@ -39,7 +39,7 @@ test("W3: D6 met penseel binnen, lades open", async ({ page }) => {
 // W6: D7 met de hele bovenkant als klep: de kappen eraf, de klep open (N32).
 test("W6: D7 hele klep open", async ({ page }) => {
   await nieuw(page, "d7");
-  await page.getByTestId("schakelaars").getByLabel("Hele bovenkant als klep").check();
+  await page.locator('[data-keuze="heleKlep"] input') /* 0.8.4: groep Kap */.check();
   await page.waitForTimeout(300);
   await page.getByRole("slider", { name: "Kappen" }).fill("1");
   await openDicht(page);

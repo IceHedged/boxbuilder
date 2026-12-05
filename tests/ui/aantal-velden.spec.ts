@@ -19,8 +19,8 @@ for (const id of TEMPLATES) {
     }
     if (["o5", "d2", "bakkentoren"].includes(id)) {
       await expect(aantallen).toHaveCount(1);
-      // de groep "Aantal" staat boven de maten
-      const groep = page.getByTestId("groep-aantal");
+      // de groep "Aantal" (bakkentoren); 0.8.4, BG2: bij de lades de groep Lades
+      const groep = id === "bakkentoren" ? page.getByTestId("groep-aantal") : page.locator('[data-eg="lades"]');
       await expect(groep).toBeVisible();
     }
   });

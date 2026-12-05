@@ -237,7 +237,7 @@ test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen na
   // b slepen naar ongeveer het midden (57 + 2) → vastklikken op 57
   await paneel.locator("#dl-hk").fill("50");
   const b = paneel.locator('circle[data-punt="b"]');
-  const svg = paneel.locator("svg");
+  const svg = paneel.getByRole("img", { name: "Deellijn" }); // 0.8.4: de velden hebben ook iconen (svg)
   await svg.scrollIntoViewIfNeeded();
   const doos = (await svg.boundingBox())!;
   const p = (await b.boundingBox())!;

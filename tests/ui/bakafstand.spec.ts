@@ -10,10 +10,10 @@ test("BA9: schakelaars uit (nieuw ontwerp) tonen vo en vb; aan → het veld verd
   const paneel = page.getByTestId("bakkentoren");
   const onder = paneel.getByTestId("bt-mee-onder").locator("input");
   await expect(onder).not.toBeChecked();
-  await expect(paneel.getByLabel("Afstand onder vo")).toBeVisible();
-  await expect(paneel.getByLabel("Afstand boven vb")).toBeVisible();
+  await expect(paneel.locator("#bt-vo")).toBeVisible(); // 0.8.4, BG1: het veld heet "afstand onder"
+  await expect(paneel.locator("#bt-vb")).toBeVisible();
   await onder.check();
-  await expect(paneel.getByLabel("Afstand onder vo")).toHaveCount(0);
+  await expect(paneel.locator("#bt-vo")).toHaveCount(0);
   await paneel.getByLabel("Deksel").check();
   await expect(paneel.getByTestId("bt-mee-onder")).toHaveCount(0);
 });

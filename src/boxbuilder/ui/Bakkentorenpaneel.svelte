@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { begripVeld } from "./namen";
   // H17.2, X4 (plan 0.4): paneel van de bakkentoren: maten, lagen n, schakelaar (K2), bovenkant, scharnierhoek
   // (K4), per laag de helft A/B (BT3) en de vakindeling (K6, "naar alle lagen"); uitslag van de botsingscontrole.
   import Getalveld from "./Getalveld.svelte";
@@ -59,20 +60,20 @@
   <!-- H22: het aantal bakken staat in de groep "Aantal", boven de maten (plan 0.5, 8.4) -->
   <section data-testid="groep-aantal">
     <h2>{t("paneel.aantal")}</h2>
-    <Getalveld id="n" label={t("bt.lagen")} soort="aantal" eenheid="bakken" min={2} groter={false} max={12} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
+    <Getalveld id="n" {...begripVeld(o.template, "n", t("bt.lagen"))} soort="aantal" eenheid="bakken" min={2} groter={false} max={12} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
   </section>
   <section>
     <h2>{t("bt.maten")}</h2>
-    <Getalveld id="Ab" label={t("param.Ab")} waarde={o.parameters.Ab?.waarde} onwijzig={(w) => zet("Ab", w)} />
-    <Getalveld id="Db" label={t("param.Db")} waarde={o.parameters.Db?.waarde} onwijzig={(w) => zet("Db", w)} />
+    <Getalveld id="Ab" {...begripVeld(o.template, "Ab", t("param.Ab"))} waarde={o.parameters.Ab?.waarde} onwijzig={(w) => zet("Ab", w)} />
+    <Getalveld id="Db" {...begripVeld(o.template, "Db", t("param.Db"))} waarde={o.parameters.Db?.waarde} onwijzig={(w) => zet("Db", w)} />
 
     <fieldset>
       <legend>{t("bt.gelijk")}</legend>
       <label><input type="radio" name="vast" checked={!vast} onchange={() => zetVast(false)} /> {t("bt.totaleHoogte")}</label>
       <label><input type="radio" name="vast" checked={vast} onchange={() => zetVast(true)} /> {t("bt.bakhoogte")}</label>
     </fieldset>
-    <Getalveld id="H" label={t("bt.H")} waarde={vast ? resultaat.afgeleid.H : o.parameters.H?.waarde} uit={vast} onwijzig={(w) => zet("H", w)} />
-    <Getalveld id="hb" label={t("bt.hb")} waarde={vast ? o.parameters.hb?.waarde : resultaat.afgeleid.hb} uit={!vast} onwijzig={(w) => zet("hb", w)} />
+    <Getalveld id="H" {...begripVeld(o.template, "H", t("bt.H"))} waarde={vast ? resultaat.afgeleid.H : o.parameters.H?.waarde} uit={vast} onwijzig={(w) => zet("H", w)} />
+    <Getalveld id="hb" {...begripVeld(o.template, "hb", t("bt.hb"))} waarde={vast ? o.parameters.hb?.waarde : resultaat.afgeleid.hb} uit={!vast} onwijzig={(w) => zet("hb", w)} />
 
     <fieldset>
       <legend>{t("bt.bovenkant")}</legend>
@@ -95,13 +96,13 @@
     <!-- plan 0.5, 8.4: dekselhoogte hd (afgeleid 0,45 × H, vast te zetten) en speling sd -->
     <section data-testid="bt-deksel">
       <h2>{t("bt.dekselKop")}</h2>
-      <Getalveld id="bt-hd" label={t("bt.hd")} waarde={resultaat.afgeleid.hd} uit={o.parameters.hd?.status !== "vastgezet"} onwijzig={(w) => zet("hd", w)} />
+      <Getalveld id="bt-hd" {...begripVeld(o.template, "hd", t("bt.hd"))} waarde={resultaat.afgeleid.hd} uit={o.parameters.hd?.status !== "vastgezet"} onwijzig={(w) => zet("hd", w)} />
       <label class="vink">
         <input type="checkbox" checked={o.parameters.hd?.status === "vastgezet"}
           onchange={(e) => (e.currentTarget.checked ? zet("hd", resultaat.afgeleid.hd) : delete o.parameters.hd)} />
         {t("param.vast")}
       </label>
-      <Getalveld id="bt-sd" label={t("bt.sd")} waarde={resultaat.afgeleid.sd} groter={false} onwijzig={(w) => zet("sd", w)} />
+      <Getalveld id="bt-sd" {...begripVeld(o.template, "sd", t("bt.sd"))} waarde={resultaat.afgeleid.sd} groter={false} onwijzig={(w) => zet("sd", w)} />
     </section>
   {/if}
 
@@ -143,23 +144,23 @@
 
   <section>
     <h2>{t("paneel.instellingen")}</h2>
-    <Getalveld id="t" label={t("inst.t")} waarde={o.instellingen.t ?? standaardInstellingen.t}
+    <Getalveld id="t" {...begripVeld(o.template, "t", t("inst.t"))} waarde={o.instellingen.t ?? standaardInstellingen.t}
       onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
-    <Getalveld id="c" label={t("bt.c")} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
-    <Getalveld id="v" label={t("bt.v")} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
+    <Getalveld id="c" {...begripVeld(o.template, "c", t("bt.c"))} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
+    <Getalveld id="v" {...begripVeld(o.template, "v", t("bt.v"))} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
     {#if keuze("bovenkant") === 0}
       <!-- BA9: twee schakelaars; uit → een getalveld voor de vaste afstand (min 0). BA8: niet bij een deksel. -->
       <label class="vink links" data-testid="bt-mee-onder">
         <input type="checkbox" checked={meeOnder} onchange={(e) => zetMee("Onder", e.currentTarget.checked)} /> {t("bt.meeOnder")}
       </label>
       {#if !meeOnder}
-        <Getalveld id="bt-vo" label={t("bt.vo")} min={0} groter={false} waarde={o.parameters.vo?.waarde ?? resultaat.afgeleid.vo} onwijzig={(w) => zet("vo", w)} />
+        <Getalveld id="bt-vo" {...begripVeld(o.template, "vo", t("bt.vo"))} min={0} groter={false} waarde={o.parameters.vo?.waarde ?? resultaat.afgeleid.vo} onwijzig={(w) => zet("vo", w)} />
       {/if}
       <label class="vink links" data-testid="bt-mee-boven">
         <input type="checkbox" checked={meeBoven} onchange={(e) => zetMee("Boven", e.currentTarget.checked)} /> {t("bt.meeBoven")}
       </label>
       {#if !meeBoven}
-        <Getalveld id="bt-vb" label={t("bt.vb")} min={0} groter={false} waarde={o.parameters.vb?.waarde ?? resultaat.afgeleid.vb} onwijzig={(w) => zet("vb", w)} />
+        <Getalveld id="bt-vb" {...begripVeld(o.template, "vb", t("bt.vb"))} min={0} groter={false} waarde={o.parameters.vb?.waarde ?? resultaat.afgeleid.vb} onwijzig={(w) => zet("vb", w)} />
       {/if}
       <p class="uitleg">{t("bt.uitlegVast")}</p>
     {/if}

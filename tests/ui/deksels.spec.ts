@@ -16,6 +16,8 @@ test("8.3: O1 Heeft deksel → F 230,5 × 155,5; hd 15 vast te zetten", async ({
   await expect(page.locator("#hd")).toHaveCount(0);
   await page.getByLabel("Heeft deksel").check();
   await expect(page.getByRole("row", { name: /^F\b/ })).toContainText("230,5 × 155,5");
+  // 0.8.4, EV2: een berekende maat staat onder Alles
+  await page.locator("[data-eigenschappen]").getByRole("button", { name: "Alles" }).click();
   await expect(page.locator("#hd")).toHaveValue("15");
 });
 

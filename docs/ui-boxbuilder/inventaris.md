@@ -42,44 +42,44 @@
 | I23 | Uitleg "Eén klik opent de template…" | Templatekeuze, tekst | Statusbalk, hulptekst (HM6) | – | hand |
 | I24 | Presets als eigen kaart (chitsu A/B/C, clamshell met lade …) | Templatekeuze | Templatekaarten in hun groep (BB-B7); geen standaardmaten onder de naam (BB-B8) | – | ui/templatekeuze (TN1–TN3), unit/ui-boxbuilder/kaartrenderer (BB-B7) |
 
-## 3. Maten en instellingen (`Templatepaneel`, `Parameterpaneel`, `Getalveld`)
+## 3. Maten en instellingen (`Templatepaneel`, `Parameterpaneel`, `Getalveld`; vanaf stap F `Eigenschappen`, `Vakkenopties`)
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I25 | Invoermaten van de template (binnenmaat) | Templatepaneel › Maten | Eigenschappen, groepen per deel, Eenvoudig (EV2, EV3, 6.6) | – | ui/aantal-velden → nieuw F (BG9) |
+| I25 | Invoermaten van de template (binnenmaat) | Templatepaneel › Maten | Eigenschappen, groepen per deel, Eenvoudig (EV2, EV3, 6.6) | – | ui/eigenschappen (BG9, EV2, EV3), unit/begrippen (BG9) |
 | I26 | Aantal (lades, lagen, vakken …) | Templatepaneel, Bakkentorenpaneel | Eigenschappen, veld met `b-aantal` | `groep-aantal` | ui/aantal-velden |
-| I27 | Keuzes van de template (bijv. soort deksel) | Templatepaneel | Eigenschappen, keuzeveld in de groep | `keuzes` | ui/rooktest |
-| I28 | Schakelaars (bijv. "Heeft deksel") | Templatepaneel | Eigenschappen › Eenvoudig (EV2) | `schakelaars` | ui/bakafstand, ui/deksels |
-| I29 | Afgeleide maten met "vast" / vrijgeven | Templatepaneel › Afgeleid | Eigenschappen › Alles, `slot` rechts; klik = vrijgeven (EV2, EV5, BB-B12) | – | nieuw F |
-| I30 | Dikte grijsbord `t` | Templatepaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, 8) | – | nieuw G (MP8) |
-| I31 | Getalveld: knoppen één minder / één meer | `Getalveld` | Getalveld: ↑↓ 1 mm, Shift 10, Alt 0,1, muiswiel, som, fout in vermiljoen (EV6); knoppen − + alleen bij een aantal (mockup) ⚑ | – | nieuw F |
-| I32 | Eenheid naast het getal | `Getalveld` | Eenheid in het veld (EV5) | – | nieuw F |
-| I33 | Kraagdoos: lengte, breedte, hoogte binnen (`Li`, `Wi`, `Hi`) | Parameterpaneel › Bak | Eigenschappen › Bak, label binnen | – | unit/h1-maten + nieuw F |
-| I34 | Binnenbodem karton / papier | Parameterpaneel | Eigenschappen › Materiaal (Alles); deel van het profiel (MP1) | – | nieuw G (MP8) |
-| I35 | Uitsteek kraag `u` en "u is nagemeten" | Parameterpaneel › Kraag en deksel | Eigenschappen › Kraag; nagemeten via de meetlat (EV7) | – | nieuw F |
-| I36 | Speling deksel `s` | Parameterpaneel | Eigenschappen › Deksel | – | nieuw F |
-| I37 | Wandhoogte deksel `hd` met "vastzetten" | Parameterpaneel | Eigenschappen › Deksel, `slot` (EV5) | – | nieuw F |
-| I38 | Nagemeten: binnenlengte en -breedte bak, kraag buiten lengte en breedte (leeg = berekend) | Parameterpaneel › Nagemeten | Meetlat-icoon bij het veld: regel "gemeten [ ] mm", stip bij een nagemeten maat (EV7) | – | nieuw F |
-| I39 | Instellingen `t`, `l`, `sk`, `o`, `f` | Parameterpaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, MP1) | – | nieuw G (MP8) |
+| I27 | Keuzes van de template (bijv. soort deksel) | Templatepaneel | Eigenschappen, keuzeveld in de groep | `keuzes` (tot stap K), `data-keuze` | ui/rooktest; ui/eigenschappen (BG9) |
+| I28 | Schakelaars (bijv. "Heeft deksel") | Templatepaneel | Eigenschappen › Eenvoudig (EV2) | `schakelaars` (tot stap K), `data-keuze` | ui/bakafstand, ui/deksels |
+| I29 | Afgeleide maten met "vast" / vrijgeven | Templatepaneel › Afgeleid | Eigenschappen › Alles, `slot` rechts; klik = vrijgeven (EV2, EV5, BB-B12) | – | ui/eigenschappen (EV5: slot) |
+| I30 | Dikte grijsbord `t` | Templatepaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, 8) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
+| I31 | Getalveld: knoppen één minder / één meer | `Getalveld` | Getalveld: ↑↓ 1 mm, Shift 10, Alt 0,1, muiswiel, som, fout in vermiljoen (EV6); knoppen − + alleen bij een aantal (mockup) ⚑ | – | ui/eigenschappen (EV6), unit/begrippen (som, stap) |
+| I32 | Eenheid naast het getal | `Getalveld` | Eenheid in het veld (EV5) | – | ui/eigenschappen (EV5) |
+| I33 | Kraagdoos: lengte, breedte, hoogte binnen (`Li`, `Wi`, `Hi`) | Parameterpaneel › Bak | Eigenschappen › Bak, label binnen | – | unit/h1-maten + ui/eigenschappen (EV5) |
+| I34 | Binnenbodem karton / papier | Parameterpaneel | Eigenschappen › Materiaal (Alles); deel van het profiel (MP1) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
+| I35 | Uitsteek kraag `u` en "u is nagemeten" | Parameterpaneel › Kraag en deksel | Eigenschappen › Kraag; nagemeten via de meetlat (EV7) | – | ui/eigenschappen (EV7) |
+| I36 | Speling deksel `s` | Parameterpaneel | Eigenschappen › Deksel | – | ui/eigenschappen (BG9) |
+| I37 | Wandhoogte deksel `hd` met "vastzetten" | Parameterpaneel | Eigenschappen › Deksel, `slot` (EV5) | – | ui/deksels, ui/eigenschappen (EV5) |
+| I38 | Nagemeten: binnenlengte en -breedte bak, kraag buiten lengte en breedte (leeg = berekend) | Parameterpaneel › Nagemeten | Meetlat-icoon bij het veld: regel "gemeten [ ] mm", stip bij een nagemeten maat (EV7) | – | ui/eigenschappen (EV7) |
+| I39 | Instellingen `t`, `l`, `sk`, `o`, `f` | Parameterpaneel › Instellingen | Eigenschappen › Materiaal (Alles) + materiaalprofiel (EV8, MP1) | – | ui/eigenschappen (EV8); profiel: nieuw G (MP8) |
 
 ## 4. Bakkentoren (`Bakkentorenpaneel`)
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I40 | Paneel van de bakkentoren | Linkerkolom | Eigenschappen, groepen Lagen, Bakken, Deksel (bijlage 1) | `bakkentoren` | ui/bakafstand → nieuw F |
-| I41 | Aantal lagen `n` | Bakkentorenpaneel | Eigenschappen › Lagen, aantal | – | unit/h17-bakkentoren + nieuw F |
-| I42 | Bak buiten `Ab`, `Db` | Bakkentorenpaneel › Maten | Eigenschappen › Bakken, label buiten | – | nieuw F |
-| I43 | Wat blijft gelijk: totale hoogte `H` of bakhoogte `hb` | Bakkentorenpaneel | Eigenschappen › Lagen, keuze bovenaan de groep ⚑ | – | nieuw F |
+| I40 | Paneel van de bakkentoren | Linkerkolom | Eigenschappen › groep Bakken, met de inhoud van het oude paneel (zie open punt 8) ⚑ | `bakkentoren` | ui/bakafstand, ui/eigenschappen (BG9) |
+| I41 | Aantal lagen `n` | Bakkentorenpaneel | Eigenschappen › Lagen, aantal | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
+| I42 | Bak buiten `Ab`, `Db` | Bakkentorenpaneel › Maten | Eigenschappen › Bakken, label buiten | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
+| I43 | Wat blijft gelijk: totale hoogte `H` of bakhoogte `hb` | Bakkentorenpaneel | Eigenschappen › Lagen, keuze bovenaan de groep ⚑ | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
 | I44 | Bovenkant: dak of deksel | Bakkentorenpaneel | Eigenschappen › Deksel, keuze ⚑ | – | ui/deksels |
-| I45 | Scharnierhoek achter / voor | Bakkentorenpaneel | Eigenschappen › Lagen, keuze ⚑ | – | nieuw F |
+| I45 | Scharnierhoek achter / voor | Bakkentorenpaneel | Eigenschappen › Lagen, keuze ⚑ | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
 | I46 | Bekleed alle bakken | Bakkentorenpaneel | Eigenschappen › Bakken, schakelaar ⚑ | `alle-bakken` | ui/schermafdrukken-061 |
 | I47 | Deksel: dekselhoogte `hd` (vast) en speling `sd` | Bakkentorenpaneel › Deksel | Eigenschappen › Deksel | `bt-deksel` | ui/deksels |
-| I48 | Regel "Toren … × …, bak hb …" | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, samenvatting rechts in de kop (EV3) | – | nieuw F |
-| I49 | Per laag: helft A / B | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, per laag een regel ⚑ | – | nieuw F |
+| I48 | Regel "Toren … × …, bak hb …" | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, samenvatting rechts in de kop (EV3) | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
+| I49 | Per laag: helft A / B | Bakkentorenpaneel › Lagen | Eigenschappen › Lagen, per laag een regel ⚑ | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
 | I50 | Per laag: Vakken (kiest het segment) | Bakkentorenpaneel | Gereedschap Vakken (W), klik op de laag; Eigenschappen › Vakken | – | ui/rooktest |
-| I51 | Per laag: Naar alle lagen | Bakkentorenpaneel | Eigenschappen › Vakken, knop "Naar alle lagen" ⚑ | – | ui/rooktest (bakkentoren X4); nog in het oude paneel (stap F) ⚑ |
+| I51 | Per laag: Naar alle lagen | Bakkentorenpaneel | Eigenschappen › Vakken, knop "Naar alle lagen" ⚑ | – | ui/rooktest (bakkentoren X4); in de groep Bakken ⚑ |
 | I52 | Botsingscontrole: vrij tot … ° / … botst bij … ° | Bakkentorenpaneel | Statusbalk (meldingen) + venster Meldingen ⚑ | `botsing` | ui/rooktest |
-| I53 | Instellingen `t`, speling `c`, speling tussen lagen `v` | Bakkentorenpaneel › Instellingen | `t`: Eigenschappen › Materiaal; `c`, `v`: Eigenschappen › Lagen (Alles) | – | nieuw F |
+| I53 | Instellingen `t`, speling `c`, speling tussen lagen `v` | Bakkentorenpaneel › Instellingen | `t`: Eigenschappen › Materiaal; `c`, `v`: Eigenschappen › Lagen (Alles) | – | ui/rooktest (bakkentoren), ui/eigenschappen (BG9); in de groep Bakken ⚑ |
 | I54 | Onderste bak beweegt mee, afstand onder `vo` | Bakkentorenpaneel | Eigenschappen › Lagen (Alles) | `bt-mee-onder` | ui/bakafstand |
 | I55 | Bovenste bak beweegt mee, afstand boven `vb` | Bakkentorenpaneel | Eigenschappen › Lagen (Alles) | `bt-mee-boven` | ui/bakafstand |
 | I56 | Uitleg "Een bak die niet meebeweegt…" | Bakkentorenpaneel, tekst | Tooltip van de schakelaar (U8) | – | hand |
@@ -89,14 +89,14 @@
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
 | I57 | Paneel Deellijn | Linkerkolom (alleen D3, D2, bakkentoren) | Gereedschap Deellijn (D), grijs bij andere templates (GR2) + optiezone + Eigenschappen › Deuren (bijlage 1) | `deellijn` | ui/rooktest |
-| I58 | Kraaghoogte `hk` (D3) | Deellijnpaneel | Eigenschappen › Kraag | – | nieuw F |
-| I59 | Scharnier links / rechts | Deellijnpaneel, keuzerondjes | Optiezone Deellijn, schakelaar links / rechts ⚑ | – | ui/rooktest (deellijn X6); nog in het oude paneel (stap F) ⚑ |
+| I58 | Kraaghoogte `hk` (D3) | Deellijnpaneel | Eigenschappen › Kraag | – | ui/rooktest (deellijn X6), ui/eigenschappen (BG9) |
+| I59 | Scharnier links / rechts | Deellijnpaneel, keuzerondjes | Optiezone Deellijn, schakelaar links / rechts ⚑ | – | ui/eigenschappen (6.4: optiezone Deellijn); ook in de groep Deellijn |
 | I60 | Voorbeelden: D3 standaard, horizontaal, hoek tot hoek | Deellijnpaneel, knoppen | Optiezone Deellijn: standaard, horizontaal ⚑, hoek tot hoek (6.4) | – | ui/rooktest (deellijn X6); optiezone Deellijn: hand |
 | I61 | Punten van de deellijn slepen | Deellijnpaneel, diagram | Gereedschap Deellijn: punten slepen in het diagram in Eigenschappen › Deuren ⚑ (slepen op het model: open punt) | – | ui/rooktest (deellijn X6) |
-| I62 | Scharnierhoek achter / voor (bakkentoren) | Deellijnpaneel | Optiezone Deellijn ⚑ | – | ui/rooktest (deellijn X6); nog in het oude paneel (stap F) ⚑ |
+| I62 | Scharnierhoek achter / voor (bakkentoren) | Deellijnpaneel | Optiezone Deellijn ⚑ | – | ui/eigenschappen (6.4: optiezone Deellijn); ook in de groep Deellijn |
 | I63 | Schuif "Open" (hoek) | Deellijnpaneel | Werkbalk › Open en dicht (venster met schuiven, 6.2) | – | ui/studio (6.2, DW4), ui/scharnieren |
 | I64 | Uitkomst: hoek, naad, kraag, max. | Deellijnpaneel | Optiezone Deellijn (hoek, standaard: 6.4); naad en kraag in de tooltip ⚑ | `dl-hoek`, `dl-naad` | ui/rooktest |
-| I65 | Melding: botst | Deellijnpaneel | Venster Meldingen + statusbalk | `dl-botst` | ui/rooktest (deellijn X6); nog in het oude paneel (stap F) ⚑ |
+| I65 | Melding: botst | Deellijnpaneel | Eigenschappen › Deellijn (SP6, open punt 8) ⚑ | `dl-botst` | ui/rooktest (deellijn X6); in de groep Deellijn ⚑ |
 
 ## 6. Sluiting (`Sluitingpaneel`, slepen in 3D)
 
@@ -108,7 +108,7 @@
 | I69 | Plaats langs de rand | Sluitingpaneel | Eigenschappen › Sluiting | `sluiting-plaatsen` | ui/sluiting |
 | I70 | Symmetrie (Shift tijdens slepen = alleen deze) | Sluitingpaneel, vinkje | Optiezone Sluiting, schakelaar symmetrie (6.4) | – | ui/sluiting |
 | I71 | Automatisch | Sluitingpaneel, knop | Optiezone Sluiting, automatisch (6.4) | – | ui/sluiting |
-| I72 | Lusje: automatisch | Sluitingpaneel, per lusje | Optiezone bij een gekozen lusje ⚑ | – | ui/sluiting (SG6); nog in het oude paneel (stap F) ⚑ |
+| I72 | Lusje: automatisch | Sluitingpaneel, per lusje | Eigenschappen › Sluiting, per lusje (SP6, open punt 8) ⚑ | – | ui/sluiting (SG6); in de groep Sluiting ⚑ |
 | I73 | Pen en lus slepen langs de rand; Alt = fijn, Shift = alleen deze | 3D-weergave | Gereedschap Sluiting (P), slepen; Alt en Shift blijven | – | ui/sluiting |
 | I74 | Dubbelklik op pen of lusje = automatisch | 3D-weergave | Gereedschap Sluiting, dubbelklik blijft | – | ui/sluiting |
 
@@ -124,18 +124,18 @@
 | I80 | Kopieer naar alle lades | Ladepaneel | Eigenschappen › Lades, knop ⚑ | `kopieer-lades` | ui/lades |
 | I81 | Uitleg "Vakken: zie het paneel hieronder…" | Ladepaneel, tekst | Statusbalk, hulptekst van Vakken (U8) | – | hand |
 | I82 | Vakkenpaneel bij een gekozen segment | `Vakkenpaneel`, linkerkolom | Gereedschap Vakken (W), grijs zonder segment (GR2) + optiezone + Eigenschappen › Vakken | `vakkenpaneel` | ui/rooktest |
-| I83 | Aantal vakken en varianten (huidig, voorstellen) | Vakkenpaneel | Eigenschappen › Vakken, de varianten als kleine knoppen ⚑ | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
+| I83 | Aantal vakken en varianten (huidig, voorstellen) | Vakkenpaneel | Eigenschappen › Vakken, de varianten als kleine knoppen ⚑ | – | ui/rooktest (vakken); in de groep Vakken |
 | I84 | Bewerken | Vakkenpaneel | Gereedschap Vakken | – | ui/studio (GR2), ui/rooktest (vakken) |
 | I85 | Diagram: schot slepen, dubbelklik | Vakkenpaneel, diagram | Gereedschap Vakken op het model (bovenaanzicht) + diagram in Eigenschappen › Vakken ⚑ | – | ui/rooktest (vakken: slepen SL2, SL6) |
-| I86 | Per rij: vak erbij / vak eraf | Vakkenpaneel | Optiezone Vakken: vakken ± (6.4) | – | ui/rooktest (vakken: + en −); nog in het oude paneel (stap F) ⚑ |
-| I87 | Per rij: smaller / breder (Shift = 5 mm) | Vakkenpaneel | Optiezone Vakken, bij een gekozen rij ⚑ | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
+| I86 | Per rij: vak erbij / vak eraf | Vakkenpaneel | Optiezone Vakken: vakken ± (6.4) | – | ui/rooktest (vakken: + en −), ui/eigenschappen (6.4: optiezone, rij 1) |
+| I87 | Per rij: smaller / breder (Shift = 5 mm) | Vakkenpaneel | Eigenschappen › Vakken, per rij (SP6, open punt 8) ⚑ | – | ui/rooktest (vakken); in de groep Vakken ⚑ |
 | I88 | Slot per rij of vak: vastgezet, klik = weer afleiden | Vakkenpaneel (🔒) | Eigenschappen › Vakken, `slot` (BB-B12) | – | ui/rooktest (vakken: slepen SL2, SL6) |
-| I89 | Rij erbij / Rij weg | Vakkenpaneel | Optiezone Vakken (6.4) | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
-| I90 | Draai | Vakkenpaneel | Optiezone Vakken ⚑ | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
-| I91 | Gelijk verdelen | Vakkenpaneel | Optiezone Vakken ⚑ | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
-| I92 | Terug naar varianten | Vakkenpaneel | Eigenschappen › Vakken ⚑ | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
-| I93 | Methode: doorlopend / kruis | Vakkenpaneel | Optiezone Vakken, methode (6.4) | – | ui/rooktest (vakken); nog in het oude paneel (stap F) ⚑ |
-| I94 | Fout in de vakindeling | Vakkenpaneel, tekst | Venster Meldingen + rand in vermiljoen | – | ui/rooktest (vakken: ongeldige bewerking); nog in het oude paneel (stap F) ⚑ |
+| I89 | Rij erbij / Rij weg | Vakkenpaneel | Optiezone Vakken (6.4) | – | ui/rooktest (vakken), ui/eigenschappen (6.4: optiezone Vakken) |
+| I90 | Draai | Vakkenpaneel | Optiezone Vakken ⚑ | – | ui/rooktest (vakken), ui/eigenschappen (6.4: optiezone Vakken) |
+| I91 | Gelijk verdelen | Vakkenpaneel | Optiezone Vakken ⚑ | – | ui/rooktest (vakken), ui/eigenschappen (6.4: optiezone Vakken) |
+| I92 | Terug naar varianten | Vakkenpaneel | Eigenschappen › Vakken ⚑ | – | ui/rooktest (vakken); in de groep Vakken |
+| I93 | Methode: doorlopend / kruis | Vakkenpaneel | Optiezone Vakken, methode (6.4) | – | ui/rooktest (vakken), ui/eigenschappen (6.4: optiezone Vakken) |
+| I94 | Fout in de vakindeling | Vakkenpaneel, tekst | Groep Vakken (tekst) en optiezone (fout-icoon in vermiljoen, reden in de tooltip) ⚑ | – | ui/rooktest (vakken: ongeldige bewerking); ui/eigenschappen (6.4: fout-icoon in de optiezone) |
 | I95 | Schot slepen in 3D in het bovenaanzicht (Alt = fijn) | 3D-weergave | Gereedschap Vakken (W), slepen; Alt blijft | – | ui/rooktest (vakken: slepen SL2, SL6) |
 
 ## 8. Bekleden (`Palet`, `PapierMenu`, `Toewijzing`, 3D)
@@ -155,8 +155,8 @@
 | I106 | Sjablonen | Toewijzing | Venster Bekleding, bovenaan ⚑ | – | ui/rooktest (papier: sjabloon) |
 | I107 | Vlakken kiezen (meer tegelijk); "n vlakken gekozen" | Toewijzing | Venster Bekleding | – | ui/palet (PS5) |
 | I108 | Papier van een vlak | Toewijzing, keuze | Venster Bekleding + optiezone bij een gekozen vlak (6.4) | – | ui/rooktest |
-| I109 | Methode van een vlak | Toewijzing, keuze | Venster Bekleding + optiezone (6.4) | – | ui/palet (PS5); optiezone: stap F ⚑ |
-| I110 | Oriëntatie: draai links / rechts | Toewijzing | Venster Bekleding + optiezone, draaien (6.4) | `toewijzing-draai` | ui/papierbibliotheek (PR10, PO3); optiezone: stap F ⚑ |
+| I109 | Methode van een vlak | Toewijzing, keuze | Venster Bekleding (SP6, open punt 8) ⚑ | – | ui/palet (PS5); optiezone: niet gebouwd (open punt 8) ⚑ |
+| I110 | Oriëntatie: draai links / rechts | Toewijzing | Venster Bekleding + de draaipopup bij de muis (PO3) en het gereedschap Papier draaien (R) ⚑ | `toewijzing-draai` | ui/papierbibliotheek (PR10, PO3); optiezone: niet gebouwd (open punt 8) ⚑ |
 | I111 | Status per vlak | Toewijzing | Venster Bekleding | – | ui/palet (PS5) |
 | I112 | Niet bekleed: … | Toewijzing, onderaan | Venster Bekleding + venster Meldingen | – | ui/palet (PS5); venster Meldingen: ui/studio (6.9) |
 | I113 | Popup Papier draaien bij een klik op een vlak met bibliotheekpapier: links, rechts, rechtop, hoek | Popup bij de muis | Gereedschap Papier draaien (R) + optiezone: draaien, hoek (bijlage 1) | `draai-popup` | ui/papierbibliotheek |
@@ -170,7 +170,7 @@
 | I116 | Tabs 3D / Uitslagen / Papier | Boven de weergave | Werkbalk 3D · Uitslag · Vellen + Beeld; F5, F6, F7 (6.10) | – | ui/studio (6.10) |
 | I117 | 3D-weergave | Midden | Studio, canvas over de hele breedte (6.1) | `weergave3d` | ui/rooktest |
 | I118 | Draaien met slepen, zoomen met het wiel | 3D-weergave | Rechts of middelste knop: altijd draaien; links alleen met Kiezen (GR3) | – | hand |
-| I119 | Klik op een deel kiest het segment | 3D-weergave | Gereedschap Kiezen (V); opent de groep in Eigenschappen (EV4); kleur vermiljoen (DW2) | – | ui/studio (DW2), ui/rooktest (vakken); EV4: nieuw F |
+| I119 | Klik op een deel kiest het segment | 3D-weergave | Gereedschap Kiezen (V); opent de groep in Eigenschappen (EV4); kleur vermiljoen (DW2) | – | ui/studio (DW2), ui/rooktest (vakken), ui/eigenschappen (EV4) |
 | I120 | Knop Vrij boetseren | Op de 3D-weergave | Gereedschap Vrij boetseren (F), modus (GR5) | – | ui/rooktest |
 | I121 | Scharnieren tonen (S) | Knop op de 3D-weergave | Werkbalk Scharnieren tonen + Beeld; S blijft (GR4) | – | ui/scharnieren |
 | I122 | Half open | Knop bij Scharnieren | Werkbalk › Open en dicht, knop "half open" in het venster ⚑ | – | ui/scharnieren |
@@ -192,7 +192,7 @@
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
 | I135 | Papiersoorten: kleur, naam, soort, verwijderen (bij een bibliotheekpapier alleen lezen, 0.8.3) | Papierpaneel | Weergave Vellen + optiezone; de soorten ook in Hoofdmenu › Papier (bijlage 1) | `soort-naam` | ui/rooktest (uitslagen en papier), ui/papierbibliotheek (PB16, PB19–PB27) |
-| I136 | Rol of vel, rolbreedte | Papierpaneel | Weergave Vellen, optiezone per soort ⚑ | `rol-…` | ui/samen-plaatsen (SM21); nog in het oude paneel (stap F) ⚑ |
+| I136 | Rol of vel, rolbreedte | Papierpaneel | Weergave Vellen, paneel Papier (SP6, open punt 8) ⚑ | `rol-…` | ui/samen-plaatsen (SM21); in het paneel van de weergave Vellen ⚑ |
 | I137 | Vellen: maat, looprichting, + vel, verwijderen | Papierpaneel | Weergave Vellen | – | ui/rooktest (uitslagen en papier) |
 | I138 | + papiersoort (menu) | Papierpaneel | Weergave Vellen + venster Palet | – | ui/palet |
 | I139 | Papierbibliotheek… | Papierpaneel, knop | Hoofdmenu › Papier (HM4) | `bib-openen` | ui/papierbibliotheek |
@@ -261,11 +261,11 @@
 | --- | --- | --- | --- | --- | --- |
 | I183 | Vrij boetseren aan / uit | Knop op de weergave | Gereedschap F → modus; label naast de titel; het gereedschapsvenster wisselt (GR5) | – | ui/rooktest |
 | I184 | Paneel: gekozen deel met maat | `Vrijpaneel`, linkerkolom | Optiezone (deel gekozen) | `vrijpaneel` | ui/rooktest |
-| I185 | Dikte (diktegreep) | Vrijpaneel | Optiezone ⚑ | – | ui/rooktest (vrij boetseren); nog in het oude paneel (stap F) ⚑ |
+| I185 | Dikte (diktegreep) | Vrijpaneel | Eigenschappen in vrij boetseren (SP6, open punt 8) ⚑ | – | ui/rooktest (vrij boetseren); in Eigenschappen (vrij boetseren) ⚑ |
 | I186 | Deel verwijderen | Vrijpaneel | Gereedschap Deel verwijderen (GR5) + Bewerken › Deel verwijderen (Del) | – | ui/studio (GR5), ui/rooktest (vrij boetseren) |
 | I187 | Nieuw los deel | Vrijpaneel | Gereedschap Nieuw deel (GR5) | – | ui/studio (GR5), ui/rooktest (vrij boetseren) |
 | I188 | Vlak slepen (oranje pijlen), deel verplaatsen | 3D-weergave | Gereedschap Kiezen / Verplaatsen (GR5) | – | ui/rooktest |
-| I189 | "n handelingen vastgelegd" | Vrijpaneel | Statusbalk ⚑ | – | ui/rooktest (vrij boetseren); nog in het oude paneel (stap F) ⚑ |
+| I189 | "n handelingen vastgelegd" | Vrijpaneel | Eigenschappen in vrij boetseren (SP6, open punt 8) ⚑ | – | ui/rooktest (vrij boetseren); in Eigenschappen (vrij boetseren) ⚑ |
 | I190 | Klaar met vrij boetseren | Vrijpaneel | Optiezone: Doorvoeren (6.4, GR5); de vraag bij uitschakelen blijft de pop-up (I191) ⚑ | – | ui/studio (GR5) |
 | I191 | Popup bij uitschakelen: parameters aanpassen / vorm terugzetten / blijf | `VrijPopup` | Dialoog, blijft (GR5) | – | ui/rooktest (vrij boetseren: pop-up) |
 | I192 | Geen palet en bekleding in vrij boetseren | `App.svelte` | Blijft: Palet en Bekleding niet getoond in de modus | – | ui/studio (GR5) |
@@ -327,3 +327,4 @@
 5. **Stap E (5 dec), tussenstand tot stap F.** De Studio heeft de nieuwe opbouw (rij 1, werkbalk, gereedschap, vensters, statusbalk). De inhoud van Eigenschappen is nog die van het oude linkerpaneel (Templatepaneel, Bakkentorenpaneel, Deellijnpaneel, Sluitingpaneel, Onderdelenlijst, Ladepaneel, Vakkenpaneel); stap F maakt er groepen en begrippen van. Daardoor staan de knoppen die het plan in de optiezone zet (Vakken, Sluiting, deellijn links/rechts en hoek, dikte in vrij boetseren, methode en draai van een vlak) nog in hun paneel; de regels met "nog in het oude paneel (stap F) ⚑". In de optiezone staan nu: penseel en gum (papier en vlak), de voorbeelden van de deellijn, Doorvoeren in vrij boetseren, het gekozen deel of vlak.
 6. **GR5, Verplaatsen:** in vrij boetseren heeft het gereedschapsvenster Kiezen, Nieuw deel, Deel verwijderen en Vrij boetseren (terug). Verplaatsen is geen eigen gereedschap: slepen aan het gekozen deel verplaatst het, slepen aan een pijl verandert een maat (zoals in 0.8.3). Keuze (SP6): geen gereedschap dat hetzelfde doet als Kiezen.
 7. **6.9, vellen:** het aantal in de statusbalk is het aantal vellen grijsbord (de indeling van het paneel Grijsbord). Het papier staat in de weergave Vellen. De zoom staat nog niet in de statusbalk (de 3D-weergave heeft geen zoomgetal); Passend staat in de werkbalk (Ctrl+0).
+8. **Stap F (5 dec): Eigenschappen.** `studio/Eigenschappen.svelte` vervangt het Templatepaneel en het Parameterpaneel (die blijven tot stap K in de map, ongebruikt). Groepen per deel met begrippen (`begrippen.ts`). De bijzondere panelen staan als groep in Eigenschappen, met hun eigen inhoud: Bakken (het paneel van de bakkentoren, met zijn tussenkoppen), Deellijn, Sluiting, Onderdelen, Lade, Vakken. In de optiezone (6.4) staan nu ook: Sluiting (symmetrie, automatisch), Vakken (rij erbij en weg, vakken ± van rij 1, draai, gelijk, methode, fout-icoon), Deellijn (links of rechts bij D3, achter of voor bij de bakkentoren). Keuze (SP6): wat per rij, per vak of per lusje werkt (rijmaat, sloten, lusje automatisch), de varianten van Vakken, de meldingen van de deellijn, methode en draai van een vlak (venster Bekleding en draaipopup), rol of vel (weergave Vellen) en de dikte in vrij boetseren blijven in hun venster; de optiezone heeft er geen plaats voor zonder een tweede regel (WB1).

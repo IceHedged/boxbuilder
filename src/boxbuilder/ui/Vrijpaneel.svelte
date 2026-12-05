@@ -31,7 +31,7 @@
   {#if b}
     {@const maat = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]]}
     <p>{vul(t("vrij.deel"), { id: b.id, naam: t(`deel.${b.code}` as Sleutel), x: g(maat[0]!), y: g(maat[1]!), z: g(maat[2]!) })}</p>
-    <Getalveld id="vrij-dikte" label={t("vrij.dikte")} waarde={maat[dunsteAs(b)]} onwijzig={dikte} />
+    <Getalveld id="vrij-dikte" label={t("bb.begrip.dikte")} icoon="b-dikte" begrip="dikte" tip={t("vrij.dikte")} waarde={maat[dunsteAs(b)]} onwijzig={dikte} />
     <button onclick={() => verwijderDeel(staat.ontwerp, b.id)}>{t("vrij.verwijder")}</button>
   {:else}
     <p class="uitleg">{t("vrij.geen")}</p>

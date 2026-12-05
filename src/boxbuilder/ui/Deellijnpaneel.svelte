@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { begripVeld } from "./namen";
   // H19.2, X6 (plan 0.4, K11): paneel "Deellijn". Vooraanzicht (D3: punten a en b), bovenaanzicht (D2: S, P_L,
   // P_R; bakkentoren: vaste diagonaal, alleen de hoek). Slepen met vastklikken, voorbeelden, schuif "open"
   // in graden, uitlezing (hoek, naad, kraag, per onderdeel vrij of botst) en de waarschuwingen DL1–DL3.
@@ -137,9 +138,9 @@
 
   {#if soort === "voor"}
     <div class="velden">
-      <Getalveld id="dl-a" label="a" waarde={af.a} min={0} groter={false} onwijzig={(w) => zet("a", w)} />
-      <Getalveld id="dl-b" label="b" waarde={af.b} min={0} groter={false} onwijzig={(w) => zet("b", w)} />
-      <Getalveld id="dl-hk" label={t("param.d3.hk")} waarde={af.hk} onwijzig={(w) => zet("hk", w)} />
+      <Getalveld id="dl-a" {...begripVeld(o.template, "a")} waarde={af.a} min={0} groter={false} onwijzig={(w) => zet("a", w)} />
+      <Getalveld id="dl-b" {...begripVeld(o.template, "b")} waarde={af.b} min={0} groter={false} onwijzig={(w) => zet("b", w)} />
+      <Getalveld id="dl-hk" {...begripVeld(o.template, "hk", t("param.d3.hk"))} waarde={af.hk} onwijzig={(w) => zet("hk", w)} />
     </div>
     <fieldset>
       <legend>{t("dl.scharnier")}</legend>
@@ -153,9 +154,9 @@
     </div>
   {:else if soort === "boven"}
     <div class="velden">
-      <Getalveld id="dl-S" label="S" waarde={af.S} min={0} groter={false} onwijzig={(w) => zet("S", w)} />
-      <Getalveld id="dl-PL" label="P_L" waarde={af.PL} min={0} groter={false} onwijzig={(w) => zet("PL", w)} />
-      <Getalveld id="dl-PR" label="P_R" waarde={af.PR} min={0} groter={false} onwijzig={(w) => zet("PR", w)} />
+      <Getalveld id="dl-S" {...begripVeld(o.template, "S", "S")} waarde={af.S} min={0} groter={false} onwijzig={(w) => zet("S", w)} />
+      <Getalveld id="dl-PL" {...begripVeld(o.template, "PL", "P_L")} waarde={af.PL} min={0} groter={false} onwijzig={(w) => zet("PL", w)} />
+      <Getalveld id="dl-PR" {...begripVeld(o.template, "PR", "P_R")} waarde={af.PR} min={0} groter={false} onwijzig={(w) => zet("PR", w)} />
     </div>
   {:else}
     <fieldset>

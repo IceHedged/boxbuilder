@@ -1,19 +1,15 @@
 <script lang="ts">
-  import Parameterpaneel from "../Parameterpaneel.svelte";
   import Resultaat from "../Resultaat.svelte";
   import Weergave3D from "../Weergave3D.svelte";
   import VlakUitslagen from "../VlakUitslagen.svelte";
   import Papierpaneel from "../Papierpaneel.svelte";
-  import Templatepaneel from "../Templatepaneel.svelte";
-  import Bakkentorenpaneel from "../Bakkentorenpaneel.svelte";
-  import Deellijnpaneel from "../Deellijnpaneel.svelte";
   import { botsingVan, rodeDelen } from "../../kern/botsing";
   import { scharnierHoeken } from "../../kern/ruimte";
   import Templateresultaat from "../Templateresultaat.svelte";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
-  import Vakkenpaneel from "../Vakkenpaneel.svelte";
-  import Onderdelenlijst from "../Onderdelenlijst.svelte";
   import Vrijpaneel from "../Vrijpaneel.svelte";
+  import Eigenschappen from "./Eigenschappen.svelte";
+  import Vakkenopties from "./Vakkenopties.svelte";
   import VrijPopup from "../VrijPopup.svelte";
   import { blokkenMetLog } from "../../kern/vrij/log";
   import { effectiefOntwerp, pasToe, vertaalOntwerp, zoalsIn3D } from "../../kern/vrij/vertaal";
@@ -46,8 +42,6 @@
   import { lusjeBlokken, sluitingBlokken } from "../../kern/sluiting3d";
   import { sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
   import type { SleepAs } from "../../kern/ruimte";
-  import Sluitingpaneel from "../Sluitingpaneel.svelte";
-  import Ladepaneel from "../Ladepaneel.svelte";
   import { vlakNaam } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
@@ -459,6 +453,8 @@
     }
     // DW2: Kiezen: het deel licht op in vermiljoen (nog een klik = niets gekozen)
     gekozenDeel = gekozenDeel === b.id ? null : b.id;
+    // EV4: de groep van het deel opent in Eigenschappen
+    kiesVlak = { vlak: vlakVan(b, zijde) ?? b.segment ?? b.id, n: (kiesVlak?.n ?? 0) + 1 };
     // PO3: penseel uit, klik op een vlak met een bibliotheekpapier → de popup van de draai bij de muis
     const vlak = vlakVan(b, zijde);
     draaiPopup = vlak && bibliotheekVlak(vlak) ? { vlak, x: muis.x, y: muis.y } : null;
@@ -468,6 +464,7 @@
   let sleepStart: Vakindeling | null = null;
   /** DW2: het deel dat met Kiezen is aangeklikt */
   let gekozenDeel = $state<string | null>(null);
+  let kiesVlak = $state<{ vlak: string; n: number } | null>(null);
   // Hoofdstuk 9: schuif "open – dicht" en een schuif per lade
   let openStand = $state(0);
   const rood = $derived(rodeDelen(botsing, scharnierHoeken(resultaat.scharnieren ?? [], openStand)));
@@ -563,7 +560,15 @@
       if (!staat.penseel || staat.penseel === GUM) staat.penseel = bestaat(laatstePapier) ? laatstePapier : (penseelVoorToets(staat.ontwerp, "1") ?? null);
     } else if (id === "gum") staat.penseel = GUM;
     else staat.penseel = null;
-    if (id === "vakken") staat.bovenaanzicht = true;
+    if (id === "vakken") {
+      staat.bovenaanzicht = true;
+      if (!staat.segment || !resultaat.segmenten[staat.segment]) staat.segment = Object.keys(resultaat.segmenten)[0] ?? null;
+    }
+    // 6.4 (keuze, SP6): de opties van Sluiting, Deellijn en Vakken staan in hun groep in Eigenschappen; die gaat open
+    if (id === "sluiting" || id === "deellijn" || id === "vakken") {
+      if (!vensters.eigenschappen) wissel("eigenschappen");
+      kiesVlak = { vlak: id, n: (kiesVlak?.n ?? 0) + 1 };
+    }
   }
 
   // ---------------------------------------------------------------- 6.2 Open en dicht (DW4: de schuif Alles volgt standBij)
@@ -901,6 +906,19 @@
         {#each [["standaard", "dl.standaard"], ["horizontaal", "dl.horizontaal"], ["hoekTotHoek", "dl.hoekTotHoek"]] as const as [k, n] (k)}
           <button type="button" class="tknop" data-voorbeeld={k} onclick={() => deellijnVoorbeeld(k)}>{t(n)}</button>
         {/each}
+        <!-- 6.4: het scharnier links / rechts (D3) of achter / voor (bakkentoren) -->
+        {#each staat.ontwerp.template === "d3" ? [["scharnier", 0, "dl.links"], ["scharnier", 1, "dl.rechts"]] as const : staat.ontwerp.template === "bakkentoren" ? [["scharnierhoek", 0, "bt.achter"], ["scharnierhoek", 1, "bt.voor"]] as const : [] as const as [p, w, n] (`${p}${w}`)}
+          <button type="button" class="tknop" data-scharnier={w} aria-pressed={(staat.ontwerp.parameters[p]?.waarde ?? 0) === w}
+            onclick={() => (staat.ontwerp.parameters[p] = { waarde: w, bron: "gebruiker", status: "vastgezet" })}>{t(n)}</button>
+        {/each}
+      {:else if gereedschap === "sluiting"}
+        <!-- 6.4: Sluiting: symmetrie, automatisch -->
+        <label class="tknop"><input type="checkbox" bind:checked={symmetrie} />{t("sluitingpaneel.symmetrie")}</label>
+        {#if resultaat.sluiting?.vastgezet}<button type="button" class="tknop" onclick={() => staat.ontwerp.sluiting && delete staat.ontwerp.sluiting.posities}>{t("sluitingpaneel.automatisch")}</button>{/if}
+        <span class="zacht">{t("box.studio.optiesSluiting")}</span>
+      {:else if gereedschap === "vakken" && staat.segment && resultaat.segmenten[staat.segment]}
+        <!-- 6.4: Vakken: rij erbij / weg, vakken ±, draai, gelijk, methode -->
+        <Vakkenopties id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
       {:else if gekozenTekst}
         <b>{gekozenTekst}</b>
       {/if}
@@ -961,30 +979,14 @@
     {/if}
 
     {#if vensters.eigenschappen}
-      <!-- EV1: vast aan de rechterrand, 304 px (de inhoud van het oude linkerpaneel; stap F maakt er groepen van) -->
+      <!-- EV1: vast aan de rechterrand, 304 px -->
       <Zwevend sleutel="box.eigenschappen" titel={t("box.venster.eigenschappen")} woord={t("box.venster.eigenschappen")} rechts breedte={EIGENSCHAPPEN_BREEDTE} y={0} hoogte={undefined} doorzichtig={vensters.doorzichtig} sluit={() => wissel("eigenschappen")}>
         <div class="vensterlijf panelen" data-eigenschappen>
           {#if vrij}
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
-          {:else if maten}
-            <Parameterpaneel {maten} />
           {:else}
-            {#if staat.ontwerp.template === "bakkentoren"}
-              <Bakkentorenpaneel {resultaat} {botsing} />
-            {:else}
-              <Templatepaneel {resultaat} />
-            {/if}
-            {#if DEELLIJN.includes(staat.ontwerp.template)}
-              <Deellijnpaneel {resultaat} {botsing} open={openStand} onopen={(v) => (openStand = v)} />
-            {/if}
-            <Sluitingpaneel {resultaat} bind:symmetrie />
-            <Onderdelenlijst {resultaat} />
-            {#if staat.segment && /^lade\d+$/.test(staat.segment) && resultaat.segmenten[staat.segment]}
-              <Ladepaneel {resultaat} segment={staat.segment} />
-            {/if}
-            {#if staat.segment && resultaat.segmenten[staat.segment]}
-              <Vakkenpaneel id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
-            {/if}
+            <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie kies={kiesVlak} />
           {/if}
         </div>
       </Zwevend>
@@ -1180,7 +1182,7 @@
     display: flex;
     flex: none;
   }
-  .tknop {
+  :global(.tknop) {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1192,10 +1194,10 @@
     color: var(--inkt);
     font: inherit;
   }
-  .tknop:hover {
+  :global(.tknop):hover {
     background: var(--hover);
   }
-  .tknop.aan {
+  :global(.tknop).aan {
     background: var(--inkt);
     color: var(--papier);
   }
