@@ -1,12 +1,13 @@
 // H24, GB2 (plan 0.6, Z8): paneel Grijsbord: standaard A5 en A4; een eigen formaat toevoegen verandert de indeling.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu } from "./helpers/box";
 
 test("GB2: formaat 500 × 350 toevoegen: de vakkenbak past op één vel", async ({ page }) => {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o1"][data-preset=""]').dblclick();
+  await page.keyboard.press("F7"); // 0.8.4, 6.10: het grijsbord staat in de weergave Vellen
   const paneel = page.getByTestId("grijsbord");
   await expect(paneel.locator("li")).toHaveCount(2);
   await expect(paneel.getByTestId("grijsbord-telling")).toContainText("× A4");

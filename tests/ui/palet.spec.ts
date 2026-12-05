@@ -1,16 +1,16 @@
 // H16.6 (plan 0.5, Y2): één palet en één penseel in alle templates (PS1–PS7).
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio, zorgVoorVenster } from "./helpers/box";
 
 const PALET = ["Sierpapier 1", "Sierpapier 2", "Sierpapier 3", "Binnenpapier", "Linnen", "Gum"];
 
 async function nieuw(page: import("@playwright/test").Page, id: string) {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${id}"]`).first().dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
 }
 
 for (const id of ["kraagdoos", "o3", "chitsu", "bakkentoren", "d7"]) {
@@ -25,6 +25,7 @@ for (const id of ["kraagdoos", "o3", "chitsu", "bakkentoren", "d7"]) {
 test("PS4: penseel 2 op de dekselbak van O3b; sneltoets 0 = gum; Esc = uit", async ({ page }) => {
   await nieuw(page, "o3");
   const weergave = page.getByTestId("weergave3d");
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const dekselbak = page.getByTestId("toewijzing").getByRole("combobox", { name: "Papier Dekselbak buiten" });
   const sier2 = await dekselbak.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
   await page.locator("canvas").click({ position: { x: 5, y: 5 } });
@@ -44,6 +45,7 @@ test("PS4: penseel 2 op de dekselbak van O3b; sneltoets 0 = gum; Esc = uit", asy
 
 test("PS5: penseel in de lijst Toewijzen", async ({ page }) => {
   await nieuw(page, "o1");
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const toewijzing = page.getByTestId("toewijzing");
   const bak = toewijzing.getByRole("combobox", { name: "Papier Bak buiten" });
   const sier3 = await bak.locator("option", { hasText: "Sierpapier 3" }).getAttribute("value");

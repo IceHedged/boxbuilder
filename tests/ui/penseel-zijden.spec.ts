@@ -1,7 +1,7 @@
 // H16.6, PZ4 (plan 0.6.1, W3): rooktest penseel. Een klik met het penseel op de binnenkant van de bovenste bak (bakkentoren
 // D1, D5) of van een lade (D6) kleurt alleen het binnenvlak; vaste punten op de buitenkant houden hun kleur.
 import { expect, test, type Page } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio, openDicht, zorgVoorVenster } from "./helpers/box";
 
 type Punt = { x: number; y: number };
 type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null };
@@ -9,9 +9,10 @@ type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null
 async function nieuw(page: Page, template: string, preset = "") {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
+  await openDicht(page);
   const open = page.getByRole("slider", { name: "Open – dicht" });
   if (await open.count()) await open.fill("1");
   for (const lade of await page.getByRole("slider", { name: "Lade" }).all()) await lade.fill("1");
@@ -35,7 +36,9 @@ for (const g of gevallen) {
     await nieuw(page, g.template, g.preset);
     const weergave = page.getByTestId("weergave3d");
     const punt = (id: string, z: string) => weergave.evaluate((el, [i, zz]) => (el as Houder).schermpunt(i!, zz!), [id, z]);
+    await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
     const binnen = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.binnen}"] select`).first();
+    await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
     const buiten = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.buiten}"] select`).first();
     const buitenVoor = await buiten.inputValue();
     await page.locator("canvas").click({ position: { x: 5, y: 5 } });

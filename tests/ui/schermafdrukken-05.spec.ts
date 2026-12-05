@@ -1,7 +1,7 @@
 // Plan 0.5, hoofdstuk 10: schermafdrukken in docs/0.5/ (na Y2, Y3, Y4, Y9, Y10).
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-05), anders overgeslagen.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio, openDicht } from "./helpers/box";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
@@ -9,9 +9,9 @@ test.use({ viewport: { width: 1400, height: 900 } });
 async function nieuw(page: import("@playwright/test").Page, template: string, preset = "") {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${template}"][data-preset="${preset}"]`).first().dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
 }
 
 test("Y2: palet en penseel (O3, sjabloon Deksel / bak / binnen, penseel 2)", async ({ page }) => {
@@ -56,6 +56,7 @@ test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
 
 test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ page }) => {
   await nieuw(page, "chitsu", "B");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.5/y9-chitsu-b-open.png" });
@@ -64,6 +65,7 @@ test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ p
 test("Y10: D7 kappen open, klep open", async ({ page }) => {
   await nieuw(page, "d7");
   await page.getByRole("slider", { name: "Kappen" }).fill("1");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.5/y10-d7-kappen-open.png" });
@@ -72,7 +74,8 @@ test("Y10: D7 kappen open, klep open", async ({ page }) => {
 test("Y11: veelhoekbak, 8 zijden, kraag + deksel, deksel open", async ({ page }) => {
   await nieuw(page, "veelhoek");
   await page.getByRole("combobox", { name: "Bovenkant" }).selectOption("2");
-  await page.getByRole("button", { name: "Deksel open" }).click();
+  await openDicht(page);
+  await page.locator("[data-open-dicht]").getByRole("slider", { name: "Deksel" }).fill("1");
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.5/y11-veelhoekbak-kraag.png" });
 });

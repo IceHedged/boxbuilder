@@ -26,9 +26,9 @@ async function bootsTauriNa(page: Page, pad: string | null) {
 }
 
 async function exporteer(page: Page) {
-  await page.getByRole("button", { name: "PDF…" }).click();
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "PDF", exact: true }).click();
   await page.getByRole("button", { name: "PDF maken" }).click();
-  await expect(page.getByRole("button", { name: "PDF…" })).toBeEnabled({ timeout: 60_000 });
+  await expect(page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "PDF", exact: true })).toBeEnabled({ timeout: 60_000 });
 }
 
 const aanroepen = (page: Page) => page.evaluate(() => (window as unknown as { __aanroepen: Aanroep[] }).__aanroepen);
@@ -44,7 +44,7 @@ test("EM3, EM4, EM8: melding naast de knop; Openen geeft het pad aan toon_in_ver
   await expect(melding).toBeVisible();
   await expect(melding).toContainText("Map openen in Verkenner?");
   // EM3: naast (onder) de knop van de handleiding
-  const knop = await page.getByRole("button", { name: "PDF…" }).boundingBox();
+  const knop = await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "PDF", exact: true }).boundingBox();
   const vak = await melding.boundingBox();
   expect(knop && vak).toBeTruthy();
   expect(Math.abs(vak!.y - (knop!.y + knop!.height))).toBeLessThan(4);

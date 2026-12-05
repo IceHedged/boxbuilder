@@ -2,6 +2,7 @@
 // (tab Templates) in plaats van in het venster Templatekeuze; de animatie test hoofdmenu.spec.ts (TK10, TK3).
 // Schermafdruk voor Z4 (clamshell met lade open in 3D) in docs/0.6/.
 import { expect, test } from "@playwright/test";
+import { openDicht } from "./helpers/box";
 
 const NAMEN = [
   "Doosje met kraag",
@@ -35,6 +36,7 @@ test("8.1: 19 kaarten met de namen uit 8.1, zonder codes", async ({ page }) => {
 test("Z4: clamshell met lade open in 3D (zelfde stand als het voorblad, AZ4)", async ({ page }) => {
   await page.goto("/");
   await page.locator('button[data-template="o3"][data-preset=""]').dblclick();
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/0.6/z4-clamshell-met-lade-3d-open.png" });

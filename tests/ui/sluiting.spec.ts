@@ -1,16 +1,16 @@
 // H13, SG1–SG7 (plan 0.5, Y4): pen van chitsu A 20 naar het midden slepen → beide pennen verschuiven (symmetrie);
 // het paneel toont het slotje; dubbelklik = terug naar automatisch.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio } from "./helpers/box";
 
 type Info = { x: number; y: number; perMm: { x: number; y: number } };
 
 async function nieuw(page: import("@playwright/test").Page, id: string) {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${id}"]`).first().dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
 }
 
 async function info(page: import("@playwright/test").Page, id: string): Promise<Info> {

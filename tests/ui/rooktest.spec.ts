@@ -1,6 +1,6 @@
 // Bouwplan H1: UI-rooktest. Start de app in de browser en loopt de hoofdschermen langs.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio, openDicht, zorgVoorVenster } from "./helpers/box";
 
 // Elke test krijgt een nieuwe browsercontext: lege opslag, dus de taal volgt de locale (nl-NL).
 test.beforeEach(async ({ page }) => {
@@ -10,23 +10,32 @@ test.beforeEach(async ({ page }) => {
 
 test("start in het Nederlands met een doosje met kraag", async ({ page }) => {
   await expect(page).toHaveTitle(/Doosje met kraag – Boxbuilder/);
-  await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nieuw (Ctrl+N)" })).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible();
   // H1: bodem A = Li × Wi
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Bodem/ })).toContainText("112 × 72");
 });
 
 test("taalkeuze: Engels en terug", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Taal" }).selectOption("en");
-  await expect(page.getByRole("button", { name: "New" })).toBeVisible();
+  await zorgVoorVenster(page, "Stuklijst"); // "Board parts" is de kop van het venster Stuklijst
+  // RM4: Beeld › Taal
+  const menu = (naam: string) => page.locator(".menubalk:visible .menus > .menu > button", { hasText: naam }).click();
+  await menu("Beeld");
+  await page.getByRole("menuitem", { name: /Taal/ }).hover();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await expect(page.getByRole("button", { name: "New (Ctrl+N)" })).toBeVisible();
   await expect(page.getByText("Board parts")).toBeVisible();
-  await page.getByRole("combobox", { name: "Language" }).selectOption("nl");
-  await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
+  await menu("View");
+  await page.getByRole("menuitem", { name: /Language/ }).hover();
+  await page.getByRole("menuitem", { name: "Nederlands" }).click();
+  await expect(page.getByRole("button", { name: "Nieuw (Ctrl+N)" })).toBeVisible();
 });
 
 test("Li wijzigen: kartondelen rekenen direct mee", async ({ page }) => {
   const li = page.locator("#Li");
   await li.fill("150");
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Bodem/ })).toContainText("150 × 72");
   await expect(page.getByRole("row", { name: /Lange wand/ }).first()).toContainText("154 × 68");
   // ongeldige invoer wordt rood en verandert niets
@@ -36,9 +45,9 @@ test("Li wijzigen: kartondelen rekenen direct mee", async ({ page }) => {
 });
 
 test("uitslagen en papier", async ({ page }) => {
-  await page.getByRole("tab", { name: "Uitslagen" }).click();
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Uitslag/ }).click();
   await expect(page.getByText("Kruis – Buiten bak · 286 × 246")).toBeVisible();
-  await page.getByRole("tab", { name: "Papier" }).click();
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Vellen/ }).click();
   await expect(page.getByText("Status per papiersoort", { exact: false })).toBeVisible();
   await expect(page.getByText("Geen maat").first()).toBeVisible();
   // vel toevoegen en maat invullen: bouwplan M5, vel 385 × 245 → kruis bak past niet (246 > 245), met reden
@@ -50,33 +59,39 @@ test("uitslagen en papier", async ({ page }) => {
 });
 
 test("deksel open en dicht", async ({ page }) => {
-  await page.getByRole("button", { name: "Deksel open" }).click();
-  await expect(page.getByRole("button", { name: "Deksel dicht" })).toBeVisible();
+  // 6.2: het losse deksel met de schuif Deksel in het venster Open en dicht
+  await openDicht(page);
+  const deksel = page.locator("[data-open-dicht]").getByRole("slider", { name: "Deksel" });
+  await deksel.fill("1");
+  await expect(deksel).toHaveValue("1");
+  await deksel.fill("0");
+  await expect(deksel).toHaveValue("0");
 });
 
 test("templatekeuze: O1 vakkenbak (plan 0.2, 2.4)", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   // HM2: "Nieuw" gaat naar Hoofdmenu › Templates (vervangt het venster Kies een template)
   await expect(page.getByRole("tablist", { name: "Hoofdmenu" })).toBeVisible();
   await page.locator('button[data-template="o1"][data-preset=""]').dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
   await expect(page.locator("canvas")).toBeVisible();
   // H11.6: O1 buiten 229 × 154 × 37; kort schot 73,5 × 33,5 (4×)
-  await expect(page.getByText("229 × 154 × 37")).toBeVisible();
+  await expect(page.getByText("229 × 154 × 37").first()).toBeVisible();
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("73,5 × 33,5");
   await page.locator("#Li").fill("250");
   await expect(page.getByRole("row", { name: /Doorlopend schot/ })).toContainText("249,5 × 33,5");
 });
 
 test("templatekeuze: O2 scharnierdoos", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o2"]').first().dblclick();
-  await expect(page.getByText("145,5 × 102 × 30,5")).toBeVisible();
+  await expect(page.getByText("145,5 × 102 × 30,5").first()).toBeVisible();
 });
 
 // Plan 0.2 T5: paneel "Vakken" (H12.3) en schotten slepen (H12.5).
 async function o1(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o1"][data-preset=""]').dblclick();
   await expect(page.getByTestId("vakkenpaneel")).toBeVisible();
 }
@@ -89,12 +104,14 @@ test("vakken: getal typen → varianten; klik → stuklijst en 3D veranderen", a
   await expect(page.locator(".variant")).not.toHaveCount(1);
   await page.locator('.variant[data-variant="rijen 2 + 2"]').click();
   // 2 + 2: 1 lang schot, 2 korte schotten
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("2×");
 });
 
 test("vakken: + en − per rij", async ({ page }) => {
   await o1(page);
   await page.locator('[data-actie="vak-erbij-0"]').click();
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("5×");
   await page.locator('[data-actie="vak-weg-1"]').click();
   await expect(page.getByRole("row", { name: /Kort schot/ })).toContainText("4×");
@@ -120,6 +137,7 @@ test("vakken: slepen verandert twee vakken en zet ze vast (SL2, SL6)", async ({ 
 
 test("vakken: ongeldige bewerking → melding, ontwerp gelijk (H12.3 punt 7)", async ({ page }) => {
   await o1(page);
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   const voor = await page.getByRole("row", { name: /Kort schot/ }).textContent();
   // rij 1 is 73,6 mm diep: vanaf 10 vakken is elk vak smaller dan 1 : 4 (V4)
   for (let i = 0; i < 8; i++) await page.locator('[data-actie="vak-erbij-0"]').click();
@@ -145,13 +163,15 @@ test("vrij boetseren: aan, deel kiezen, pop-up met drie keuzes; vorm terugzetten
   await expect(popup.getByRole("button", { name: "Blijf in vrij boetseren" })).toBeVisible();
   await popup.getByRole("button", { name: "Vorm terugzetten" }).click();
   await expect(popup).not.toBeVisible();
+  await zorgVoorVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen
   await expect(page.getByRole("row", { name: /Bodem/ })).toContainText("112 × 72");
 });
 
 // Plan 0.3, W6 (H16.4) en plan 0.5, Y2 (H16.6): sjabloon met de rollen van het palet, 3D-kleur per vlak en penseel.
 test("papier: sjabloon Deksel / bak / binnen op O3 → 3 kleuren in 3D; penseel 2 op de voorwand van de dekselbak", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o3"]').first().dblclick();
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const toewijzing = page.getByTestId("toewijzing");
   await toewijzing.getByRole("button", { name: "Deksel / bak / binnen" }).click();
   // Sierpapier 1, Sierpapier 2 en Binnenpapier, elk met een eigen kleur in 3D
@@ -174,9 +194,9 @@ test("papier: sjabloon Deksel / bak / binnen op O3 → 3 kleuren in 3D; penseel 
 
 // Plan 0.3, W7: uitslagen voor elk vlak, per groep; klik = het vlak licht op in 3D.
 test("uitslagen: O3 dekselbak (strook om 3 wanden) en kast; klik licht het vlak op in 3D", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o3"]').first().dblclick();
-  await page.getByRole("tab", { name: "Uitslagen" }).click();
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Uitslag/ }).click();
   await expect(page.getByText("Strook om 3 wanden – Dekselbak buiten · 529 × 112")).toBeVisible();
   await expect(page.locator('section[data-vlak="kast.buiten"]')).toBeVisible();
   await page.locator('section[data-vlak="dekselbak.buiten"] button.tekening').first().click();
@@ -184,7 +204,7 @@ test("uitslagen: O3 dekselbak (strook om 3 wanden) en kast; klik licht het vlak 
 });
 
 test("bakkentoren (X4): n van 5 naar 6 (totale hoogte vast) → hb 24,5; per laag A/B wisselen", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="bakkentoren"][data-preset=""]').dblclick();
   const paneel = page.getByTestId("bakkentoren");
   await expect(paneel.locator("#hb")).toHaveValue("30");
@@ -203,7 +223,7 @@ test("bakkentoren (X4): n van 5 naar 6 (totale hoogte vast) → hb 24,5; per laa
 });
 
 test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen naar het midden → vastgeklikt op H/2", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="d3"][data-preset=""]').dblclick();
   const paneel = page.getByTestId("deellijn");
   await expect(paneel.getByTestId("dl-hoek")).toHaveText("37°");
@@ -231,8 +251,9 @@ test("deellijn (X6): kraag 106 → rood deksel en voorstel 100; punt b slepen na
 });
 
 test("papier (X10, K14): O5 \"Per lade\" geeft elke lade een eigen regel; \"Alle lades\" terug", async ({ page }) => {
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator('button[data-template="o5"][data-preset=""]').dblclick();
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const toewijzing = page.getByTestId("toewijzing");
   await expect(toewijzing.locator('li[data-vlak="lade.buiten"]')).toHaveCount(1);
   await toewijzing.getByTestId("per-lade").click();

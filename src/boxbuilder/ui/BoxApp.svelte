@@ -5,14 +5,13 @@
   import { untrack } from "svelte";
   import { taal, t, zetTaal } from "../../i18n/taal.svelte";
   import { vul } from "../../i18n";
-  import Menubalk from "../../gedeeld/ui/raam/Menubalk.svelte";
   import Toast from "../../gedeeld/ui/raam/Toast.svelte";
-  import type { Menu, MenuRegel, Scherm } from "../../gedeeld/ui/raam/menu";
+  import type { MenuRegel, Scherm } from "../../gedeeld/ui/raam/menu";
   import { schrijfOntwerp } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
   import { nieuwOntwerpVan } from "../kern/templates";
   import type { PapierRegel } from "../kern/papierbibliotheek";
-  import App from "./App.svelte";
+  import Studio from "./studio/Studio.svelte";
   import Hoofdmenu, { type Tab } from "./hoofdmenu/Hoofdmenu.svelte";
   import { kaartVan } from "./hoofdmenu/groepen";
   import { onthoud, type OntwerpRegel } from "./hoofdmenu/ontwerpen.svelte";
@@ -25,7 +24,7 @@
   // svelte-ignore state_referenced_locally
   let scherm = $state<Scherm>(startTekst !== undefined ? "studio" : "bibliotheek");
   let tab = $state<Tab>("templates");
-  let app = $state<ReturnType<typeof App> | null>(null);
+  let app = $state<ReturnType<typeof Studio> | null>(null);
   /** de regel van het huidige ontwerp in de lijst Ontwerpen (HM3) */
   let huidigId = $state<string | null>(null);
   /** de tekst zoals laatst bewaard of geopend uit een bestand (• in de titel als het ontwerp anders is) */
@@ -88,25 +87,6 @@
   });
   const overBound = $derived<MenuRegel>({ icoon: "meer", naam: t("box.menu.over"), doe: () => (melding = vul(t("box.menu.overTekst"), { versie: version })) });
 
-  // Stap D: de menu's van de Studio (de volledige menu's van RM2 komen in stap E)
-  const studioMenus = $derived<Menu[]>([
-    {
-      naam: t("box.menu.bestand"),
-      regels: [
-        { icoon: "new-document", naam: t("box.menu.nieuw"), toets: "Ctrl+N", doe: () => naarHoofdmenu() },
-        { icoon: "map", naam: t("box.menu.openen"), toets: "Ctrl+O", doe: () => void app?.openen() },
-        { icoon: "save", naam: t("box.menu.opslaan"), toets: "Ctrl+S", doe: () => void app?.opslaan() },
-        "-",
-        { icoon: "check-export", naam: t("box.menu.pdf"), toets: "Ctrl+E", doe: () => kiesScherm("export") },
-        "-",
-        { icoon: "library", naam: t("box.menu.naarHoofdmenu"), toets: "Ctrl+H", doe: () => kiesScherm("bibliotheek") },
-        ...(naarStart ? [{ icoon: "terug", naam: t("box.menu.terug"), doe: naarStart }] : []),
-      ],
-    },
-    { naam: t("box.menu.beeld"), regels: [taalMenu] },
-    { naam: t("box.menu.help"), regels: [overBound] },
-  ]);
-
   function naarHoofdmenu() {
     kiesScherm("bibliotheek");
     tab = "templates";
@@ -155,16 +135,30 @@
   </div>
 {/if}
 <div class="paneel studio" class:verborgen={scherm !== "studio"}>
-  <Menubalk menus={studioMenus} scherm="studio" {kiesScherm} {naarStart} schermNaam={(s) => t(`box.scherm.${s}`)}>
-    {#snippet titel()}<span data-titel>{staat.ontwerp.naam}{gewijzigd ? " •" : ""}</span>{/snippet}
-  </Menubalk>
-  <App bind:this={app} {naarStart} {startTekst} naarHoofdmenu={naarHoofdmenu} {bijBestand} />
+  <!-- stap E: de Studio heeft zelf rij 1 (menu's van RM2), werkbalk, vensters en statusbalk -->
+  <Studio bind:this={app} {naarStart} {startTekst} {naarHoofdmenu} {bijBestand} {kiesScherm} {gewijzigd} {taalMenu} {overBound} actief={scherm === "studio"} />
 </div>
 {#if melding}
   <div class="toasts"><Toast soort="info" tekst={melding} sluit={() => (melding = null)} /></div>
 {/if}
 
 <style>
+  /* de pagina vult het venster (was in de oude Studio); kleuren uit het thema */
+  :global(html, body) {
+    margin: 0;
+    height: 100%;
+    background: var(--papier);
+    color: var(--inkt);
+  }
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(#app) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
   .paneel {
     flex: 1;
     min-height: 0;

@@ -1,7 +1,7 @@
 // Plan 0.2, opdracht na T5: schermafdrukken van het paneel "Vakken" in docs/0.2/.
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken), anders overgeslagen.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, openDicht } from "./helpers/box";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
@@ -9,7 +9,7 @@ test.use({ viewport: { width: 1400, height: 900 } });
 async function nieuw(page: import("@playwright/test").Page, template: string) {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${template}"][data-preset=""]`).dblclick();
 }
 
@@ -56,11 +56,12 @@ test("paneel Papier: O3 met sjabloon Deksel / bak / binnen", async ({ page }) =>
   await toewijzing.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.3/papier-o3-sjabloon-dicht.png" });
+  await openDicht(page);
   const schuif = page.getByRole("slider", { name: "Open – dicht" });
   await schuif.fill("0.8");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.3/papier-o3-sjabloon-open.png" });
-  await page.getByRole("tab", { name: "Papier" }).click();
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Vellen/ }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/0.3/papier-o3-papiersoorten.png" });
 });
@@ -68,6 +69,7 @@ test("paneel Papier: O3 met sjabloon Deksel / bak / binnen", async ({ page }) =>
 // Plan 0.4, opdracht na X4: bakkentoren D1 met 5 lagen half open, in docs/0.4/.
 test("bakkentoren D1 met 5 lagen half open", async ({ page }) => {
   await nieuw(page, "bakkentoren");
+  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("0.5");
   await page.waitForTimeout(400);
   await page.screenshot({ path: "docs/0.4/bakkentoren-d1-half-open.png" });

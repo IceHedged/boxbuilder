@@ -7,6 +7,7 @@
   import type { Blok3D } from "../kern/ruimte";
   import type { Wijziging } from "../kern/ontwerp";
   import { dunsteAs } from "../kern/vrij/log";
+  import { legWijziging, nieuwDeel, verwijderDeel } from "./studio/vrij";
 
   let { blokken, selectie, onklaar }: { blokken: Blok3D[]; selectie: string | null; onklaar: () => void } = $props();
 
@@ -15,27 +16,12 @@
   const log = $derived(staat.ontwerp.wijzigingslog ?? []);
 
   function leg(w: Omit<Wijziging, "tijdstip">) {
-    staat.ontwerp.wijzigingslog = [...log, { ...w, tijdstip: new Date().toISOString() }];
+    legWijziging(staat.ontwerp, w);
   }
 
   function dikte(waarde: number | undefined) {
     if (!b || waarde === undefined) return;
     leg({ onderdeel: b.id, vlak: "", as: "y", verschuiving: 0, soort: "dikte", dikte: waarde });
-  }
-
-  function nieuwDeel() {
-    // H8.3 regel 5: een nieuw deel is een vrij onderdeel (los karton 50 × 30, dikte t)
-    const tt = staat.ontwerp.instellingen.t ?? 2;
-    // H14, E7: een vrij deel heet V1, V2 … (de code uit het log)
-    const id = `V${log.filter((w) => w.soort === "toegevoegd").length + Object.values(staat.ontwerp.onderdelen ?? {}).filter((o) => o.status === "vrij" && o.code === "vrij").length + 1}`;
-    leg({
-      onderdeel: id,
-      vlak: "",
-      as: "x",
-      verschuiving: 0,
-      soort: "toegevoegd",
-      nieuw: { code: "vrij", lengte: 50, breedte: tt, dikte: 30, positie: { x: -25, y: tt, z: 0 }, rotatie: { x: 0, y: 0, z: 0 }, status: "vrij" },
-    });
   }
 </script>
 
@@ -46,11 +32,11 @@
     {@const maat = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]]}
     <p>{vul(t("vrij.deel"), { id: b.id, naam: t(`deel.${b.code}` as Sleutel), x: g(maat[0]!), y: g(maat[1]!), z: g(maat[2]!) })}</p>
     <Getalveld id="vrij-dikte" label={t("vrij.dikte")} waarde={maat[dunsteAs(b)]} onwijzig={dikte} />
-    <button onclick={() => leg({ onderdeel: b.id, vlak: "", as: "x", verschuiving: 0, soort: "verwijderd" })}>{t("vrij.verwijder")}</button>
+    <button onclick={() => verwijderDeel(staat.ontwerp, b.id)}>{t("vrij.verwijder")}</button>
   {:else}
     <p class="uitleg">{t("vrij.geen")}</p>
   {/if}
-  <button onclick={nieuwDeel}>{t("vrij.nieuw")}</button>
+  <button onclick={() => nieuwDeel(staat.ontwerp)}>{t("vrij.nieuw")}</button>
   <p class="uitleg">{vul(t("vrij.log"), { n: String(log.length) })}</p>
   <button class="klaar" onclick={onklaar}>{t("vrij.klaar")}</button>
 </section>

@@ -279,7 +279,7 @@ test("Boek naar doos (N6): vanuit Export een chitsu voor lotus 210 × 148 × 5 i
   await venster.getByLabel("Chitsu").check();
   await venster.getByRole("button", { name: "Doos maken in Boxbuilder" }).click();
   // Boxbuilder opent met de chitsu voor het boek (de naam "Doos voor Lotus" staat in het bestand, zie s7-boekdoos)
-  await expect(page.getByRole("button", { name: "Opslaan…" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Opslaan (Ctrl+S)" })).toBeVisible(); // Boxbuilder 0.8.4: werkbalk
   await expect(page.getByRole("textbox", { name: "Inhoud breedte W" })).toHaveValue("148");
   await expect(page.getByRole("textbox", { name: "Inhoud hoogte H" })).toHaveValue("210");
   await expect(page.getByRole("textbox", { name: "Inhoud dikte T" })).toHaveValue("5");

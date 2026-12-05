@@ -17,6 +17,8 @@
     beweging,
     open = 0,
     ladeStand = {},
+    rechts = 0,
+    gekozen = null,
     onkies,
     onsleep,
     vrij = false,
@@ -34,7 +36,12 @@
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
-    dekselOpen: boolean;
+    /** 0 = dicht, 1 = open (bouwplan 0.8.4: ook een tussenstand uit Open en dicht) */
+    dekselOpen: boolean | number;
+    /** 6.1: breedte van een vast venster rechts; het model staat midden in de vrije ruimte */
+    rechts?: number;
+    /** DW2: het gekozen deel (blok-id) */
+    gekozen?: string | null;
     bovenaanzicht?: boolean;
     /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
     kader?: string;
@@ -123,7 +130,23 @@
 
   $effect(() => {
     weergave?.zetOpen(open);
+    // bouwplan 0.8.4, DW4: de stand is af te lezen (rooktest Open en dicht)
+    if (houder) houder.dataset.open = String(Math.round(open * 1000) / 1000);
   });
+
+  $effect(() => {
+    weergave?.zetVrijeRuimte(rechts);
+  });
+
+  $effect(() => {
+    weergave?.zetGekozen(gekozen);
+    if (houder) houder.dataset.gekozen = gekozen ?? "";
+  });
+
+  /** Bouwplan 0.8.4, Ctrl+0: Passend. */
+  export function passend() {
+    weergave?.passend();
+  }
 
   $effect(() => {
     weergave?.zetVasteHoek(vasteHoek);
@@ -140,6 +163,7 @@
 
   $effect(() => {
     for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
+    if (houder) houder.dataset.lades = Object.entries(ladeStand).map(([id, f]) => `${id}:${Math.round(f * 1000) / 1000}`).join(" ");
   });
 
   let vorigKader = "";

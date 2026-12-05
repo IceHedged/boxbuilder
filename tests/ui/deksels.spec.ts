@@ -1,13 +1,14 @@
 // Plan 0.5, 8.3 en 8.4 (Y8): O1 "Heeft deksel"; bakkentoren hd vastzetten en sd.
 import { expect, test } from "@playwright/test";
-import { naarStudio } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, inStudio, toonVenster } from "./helpers/box";
 
 async function nieuw(page: import("@playwright/test").Page, id: string, preset = "") {
   await page.goto("/");
   await naarStudio(page);
-  await page.getByRole("button", { name: "Nieuw" }).click();
+  await naarHoofdmenu(page);
   await page.locator(`button[data-template="${id}"][data-preset="${preset}"]`).dblclick();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await inStudio(page);
+  await toonVenster(page, "Stuklijst"); // 0.8.4, 6.8: de kartondelen staan in het venster Stuklijst
 }
 
 test("8.3: O1 Heeft deksel → F 230,5 × 155,5; hd 15 vast te zetten", async ({ page }) => {

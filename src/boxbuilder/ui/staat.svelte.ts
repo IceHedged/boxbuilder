@@ -10,7 +10,8 @@ export interface Foutmelding {
 
 export const staat = $state<{
   ontwerp: Ontwerp;
-  dekselOpen: boolean;
+  /** 0 = dicht, 1 = open (bouwplan 0.8.4: schuif in het venster Open en dicht) */
+  dekselOpen: number;
   weergave: "3d" | "uitslagen" | "papier";
   fout: Foutmelding | null;
   /** H12.3: gekozen segment voor het paneel "Vakken". */
@@ -27,7 +28,7 @@ export const staat = $state<{
   losgekoppeld: { papier: string; bibliotheek: string } | null;
 }>({
   ontwerp: nieuwOntwerp(taal.huidig),
-  dekselOpen: false,
+  dekselOpen: 0,
   weergave: "3d",
   fout: null,
   segment: null,
