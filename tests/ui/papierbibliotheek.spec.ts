@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { naarStudio, inStudio, openDicht, zorgVoorVenster } from "./helpers/box";
+import { kiesUit } from "./helpers/keuzelijst";
 
 type Punt = { x: number; y: number };
 type Houder = HTMLElement & { schermpunt: (id: string, z: string) => Punt | null; uvVan: (id: string, zijde: number) => [number, number][] };
@@ -142,7 +143,7 @@ test("PB13–PB18: + Papier toevoegen → Uit de bibliotheek: extra rol met mini
   await metEenPapier(page);
   const palet = page.getByTestId("palet");
   const rollen = await palet.locator("button.rol").count();
-  await palet.getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await palet.getByRole("button", { name: "Papier toevoegen" }).click();
   await expect(page.getByTestId("papier-menu")).toBeVisible();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   const bib = page.getByTestId("papierbibliotheek");
@@ -150,12 +151,16 @@ test("PB13–PB18: + Papier toevoegen → Uit de bibliotheek: extra rol met mini
   await bib.locator(".kaart").first().click();
   await expect(bib).toHaveCount(0);
   await expect(palet.locator("button.rol")).toHaveCount(rollen + 1);
-  const rol = palet.locator('button.rol:has-text("Marmer")');
+  const rol = palet.getByRole("button", { name: "Marmer", exact: true });
   await expect(rol.getByTestId("palet-mini")).toBeVisible();
+  // controle 0.8.4: het staal toont de scan op schaal (1 mm = 96/25,4 px), het midden; 25,4 × 12,7 mm = 96 × 48 px
+  await expect(rol.getByTestId("palet-mini")).toHaveCSS("background-size", "96px 48px");
+  await expect(rol.getByTestId("palet-mini")).toHaveCSS("background-position", "50% 50%");
   await expect(rol).toHaveAttribute("aria-pressed", "true");
+  await expect(palet.getByTestId("palet-naam")).toHaveText("Marmer");
   // PB17: opnieuw kiezen geeft geen tweede rol
   await page.keyboard.press("Escape");
-  await palet.getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await palet.getByRole("button", { name: "Papier toevoegen" }).click();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   await bib.locator(".kaart").first().click();
   await expect(palet.locator("button.rol")).toHaveCount(rollen + 1);
@@ -178,14 +183,14 @@ test("PB13–PB18: + Papier toevoegen → Uit de bibliotheek: extra rol met mini
 test("PR10, PR9, PO3, PO8: de scan op de kast van de scharnierdoos; open deksel neemt het patroon mee; draai in de popup", async ({ page }) => {
   await metEenPapier(page);
   // het papier in het palet en op het vlak kast.buiten (lijst "Toewijzen")
-  await page.getByTestId("palet").getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await page.getByTestId("palet").getByRole("button", { name: "Papier toevoegen" }).click();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   await page.getByTestId("papierbibliotheek").locator(".kaart").first().click();
   await page.keyboard.press("Escape");
   const id = await page.evaluate(() => (JSON.parse(localStorage.getItem("bound.boxbuilder.papierbibliotheek")!) as { b: [string, string | null][] }).b.find(([k]) => k.endsWith("bibliotheek.json"))![1]!.match(/"id": "([^"]+)"/)![1]);
   await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
-  const keuze = page.getByTestId("toewijzing").locator('li[data-vlak="kast.buiten"] select').first();
-  await keuze.selectOption({ label: "● Marmer" });
+  const keuze = page.getByTestId("toewijzing").locator('li[data-vlak="kast.buiten"] [role=combobox]').first();
+  await kiesUit(keuze, "Marmer");
   const weergave = page.getByTestId("weergave3d");
   // PR1, PR9: de textuur is zichtbaar
   await expect(weergave).toHaveAttribute("data-kleuren", new RegExp(`\\b${id}\\b`));
@@ -226,7 +231,7 @@ test("PR10, PR9, PO3, PO8: de scan op de kast van de scharnierdoos; open deksel 
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
   // PO4: penseel aan, muis op het vlak: R = +90°, Shift+R = −90°
-  await page.getByTestId("palet").locator('button.rol:has-text("Marmer")').click();
+  await page.getByTestId("palet").getByRole("button", { name: "Marmer", exact: true }).click();
   await page.mouse.move(p!.x, p!.y);
   await page.waitForTimeout(100);
   await page.keyboard.press("r");
@@ -239,12 +244,12 @@ test("PR10, PR9, PO3, PO8: de scan op de kast van de scharnierdoos; open deksel 
 
 test("PR7, B4: scan weg uit de bibliotheek → 3D toont de kleur en het papierpaneel meldt het", async ({ page }) => {
   await metEenPapier(page);
-  await page.getByTestId("palet").getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await page.getByTestId("palet").getByRole("button", { name: "Papier toevoegen" }).click();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   await page.getByTestId("papierbibliotheek").locator(".kaart").first().click();
   await page.keyboard.press("Escape");
   await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
-  await page.getByTestId("toewijzing").locator('li[data-vlak="kast.buiten"] select').first().selectOption({ label: "● Marmer" });
+  await kiesUit(page.getByTestId("toewijzing").locator('li[data-vlak="kast.buiten"] [role=combobox]').first(), "Marmer");
   // de bibliotheek leeg maken (ander pc)
   await openBeheer(page);
   const bib = page.getByTestId("papierbibliotheek");
@@ -260,7 +265,7 @@ test("PR7, B4: scan weg uit de bibliotheek → 3D toont de kleur en het papierpa
 test("PB19–PB27 (plan 0.8.3): de bibliotheek is de bron; melding bij openen; alleen lezen; bewerken in bibliotheek; loskoppelen en Ctrl+Z; ✎ en 🗑", async ({ page }) => {
   await metEenPapier(page);
   const palet = page.getByTestId("palet");
-  await palet.getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await palet.getByRole("button", { name: "Papier toevoegen" }).click();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   const bib = page.getByTestId("papierbibliotheek");
   await bib.locator(".kaart").first().click();
@@ -327,7 +332,7 @@ test("PB19–PB27 (plan 0.8.3): de bibliotheek is de bron; melding bij openen; a
   await expect(page.getByTestId("bewerk-in-bib")).toHaveCount(1);
   // PB22: in kiesstand ✎ zichtbaar bij hover; ✎ voegt niets toe aan het palet
   const rollen = await palet.locator("button.rol").count();
-  await palet.getByRole("button", { name: "+ Papier toevoegen" }).click();
+  await palet.getByRole("button", { name: "Papier toevoegen" }).click();
   await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
   await expect(bib).toHaveAttribute("data-stand", "kies");
   await kaart.hover();
@@ -362,11 +367,11 @@ test("PC12 (plan 0.8.3): categorie bij scans, groepen met titel en aantal, filte
   // PC8, PC9: ordenen op categorie (standaard): twee blokken met titel en aantal
   await expect(bib.locator(".groeptitel")).toHaveText(["Marmer · 2", "Zonder categorie · 1"]);
   // PC7: het filter
-  await bib.getByTestId("bib-filter").selectOption("Marmer");
+  await kiesUit(bib.getByTestId("bib-filter"), "Marmer");
   await expect(bib.locator(".kaart")).toHaveCount(2);
-  await bib.getByTestId("bib-filter").selectOption({ label: "Zonder categorie" });
+  await kiesUit(bib.getByTestId("bib-filter"), "Zonder categorie");
   await expect(bib.locator(".kaart strong")).toHaveText(["Cirkel"]);
-  await bib.getByTestId("bib-filter").selectOption({ label: "Alle categorieën" });
+  await kiesUit(bib.getByTestId("bib-filter"), "Alle categorieën");
   // PC5: twee kaarten kiezen (Ctrl-klik, over de groepen), dan "Categorie wijzigen…"
   await bib.getByRole("option", { name: /^Agaat / }).click();
   await bib.getByRole("option", { name: /^Cirkel / }).click({ modifiers: ["Control"] });
@@ -377,13 +382,13 @@ test("PC12 (plan 0.8.3): categorie bij scans, groepen met titel en aantal, filte
   await expect(bib.locator(".groeptitel")).toHaveText(["Effen · 2", "Marmer · 1"]);
   await expect(bib.locator('[data-groep="c:effen"] .kaart strong')).toHaveText(["Agaat", "Cirkel"]);
   // PC6: ordenen op naam (geen titels), onthouden na herstart
-  await bib.getByTestId("bib-orden").selectOption("naam");
+  await kiesUit(bib.getByTestId("bib-orden"), "Naam");
   await expect(bib.locator(".groeptitel")).toHaveCount(0);
   await expect(bib.locator(".kaart strong")).toHaveText(["Agaat", "Bloem", "Cirkel"]);
   await page.reload();
   await naarStudio(page); // HM1: na herstart eerst naar de Studio
   await openBeheer(page);
-  await expect(bib.getByTestId("bib-orden")).toHaveValue("naam");
+  await expect(bib.getByTestId("bib-orden")).toHaveAttribute("data-waarde", "naam");
   await expect(bib.locator(".groeptitel")).toHaveCount(0);
 });
 
@@ -400,7 +405,7 @@ test("PK9 (plan 0.8.3): hoofdkleur bij een scan; een bibliotheek zonder hoofdkle
   await expect(stip).toHaveAttribute("data-hoofdkleur", /^#[0-9a-f]{6}$/);
   const hoofd = await stip.getAttribute("data-hoofdkleur");
   // PK6: ordenen op kleur: één groep "Rood"
-  await bib.getByTestId("bib-orden").selectOption("kleur");
+  await kiesUit(bib.getByTestId("bib-orden"), "Kleur");
   await expect(bib.locator(".groeptitel")).toHaveText(["Rood · 1"]);
   // PK4: de bibliotheek van 0.8.2 (zonder hoofdkleur): bij het laden berekend en één keer bewaard
   const json = () =>
@@ -470,4 +475,24 @@ test("PW10 (plan 0.8.3): ware grootte: origineel, 1 = 100 %, 0 = Passend, Esc te
   await expect(ware.getByTestId("ware-beeld")).toHaveAttribute("data-bron", "werkbeeld");
   await ware.getByRole("button", { name: "Sluiten (Esc)" }).click();
   await expect(ware).toHaveCount(0);
+});
+
+test("controle 0.8.4: iconen van de app op de kaart en in de kop; de maat kleiner dan de naam", async ({ page }) => {
+  await metEenPapier(page);
+  await openBeheer(page);
+  const bib = page.getByTestId("papierbibliotheek");
+  // Scan toevoegen en Sluiten zijn iconen (scan-toevoegen, sluiten), met de naam in de tooltip
+  for (const [naam, icoon] of [["Scan toevoegen…", "scan-toevoegen"], ["Sluiten", "sluiten"]] as const) {
+    const k = bib.locator(".kop").getByRole("button", { name: naam });
+    await expect(k).toHaveAttribute("data-tip", naam);
+    await expect(k.locator(`[data-icoon="${icoon}"]`)).toHaveCount(1);
+  }
+  const kaart = bib.locator(".kaart").first();
+  await kaart.hover();
+  await expect(kaart.getByTestId("kaart-bewerken").locator('[data-icoon="potlood"]')).toHaveCount(1);
+  await expect(kaart.getByTestId("kaart-verwijderen").locator('[data-icoon="delete"]')).toHaveCount(1);
+  await expect(kaart.getByTestId("kaart-ware").locator('[data-icoon="vergroten"]')).toHaveCount(1);
+  for (const id of ["kaart-bewerken", "kaart-verwijderen", "kaart-ware"]) await expect(kaart.getByTestId(id)).not.toHaveText(/[✎🗑⤢]/u);
+  const px = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await px(kaart.locator(".maat"))).toBeLessThan(await px(kaart.locator("strong")));
 });

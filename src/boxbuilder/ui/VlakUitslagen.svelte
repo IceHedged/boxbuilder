@@ -63,7 +63,7 @@
             <div class="rij">
               {#each optie.delen as d (d.id)}
                 <figure>
-                  <button class="tekening" style:width="{(d.b + 10) * SCHAAL}px" onclick={() => licht(u.vlak.id)} title={t("uitslag.licht")}>
+                  <button class="tekening" style:width="{(d.b + 10) * SCHAAL}px" onclick={() => licht(u.vlak.id)} data-tip={t("uitslag.licht")}>
                     <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG -->
                     {@html tekenUitslag(d.uitslag!, titel(d))}
                   </button>

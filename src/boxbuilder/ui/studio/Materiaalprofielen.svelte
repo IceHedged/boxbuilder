@@ -26,7 +26,7 @@
   <ul class="lijst">
     {#each profielen.lijst as p (p)}
       <li data-profiel={p.naam}>
-        <input type="radio" name="standaardprofiel" aria-label={t("bb.profiel.standaard")} title={t("bb.profiel.standaard")}
+        <input type="radio" name="standaardprofiel" aria-label={t("bb.profiel.standaard")} data-tip={t("bb.profiel.standaard")}
           checked={profielen.standaard === p.naam} onchange={() => zetStandaard(p.naam)} />
         <input class="naam" type="text" aria-label={t("bb.profiel.naam")} value={p.naam} onchange={(e) => hernoemProfiel(p.naam, e.currentTarget.value)} />
         <span class="waarden">{g(p.t)} · {g(p.l)} · {g(p.sk)} · {g(p.o)} · {g(p.f)} · {t(`inst.binnenbodem.${p.binnenbodem}`)}</span>

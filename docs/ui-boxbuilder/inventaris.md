@@ -142,11 +142,11 @@
 
 | # | Functie | Nu | Nieuw | testid | Test |
 | --- | --- | --- | --- | --- | --- |
-| I96 | Palet met de papiersoorten | Balk boven de weergave | Venster Palet, linksonder, stalen 34 px (6.8) | `palet` | ui/palet |
+| I96 | Palet met de papiersoorten | Balk boven de weergave | Venster Palet, stalen 34 px in vier kolommen, papier toevoegen en gum als staal, de naam van het gekozen papier eronder (6.8; controle 0.8.4: de vorm van de mockup) | `palet`, `palet-naam` | ui/palet, ui/papierbibliotheek |
 | I97 | Klik op een staal = penseel aan | Palet | Venster Palet; kiest ook gereedschap Penseel (B) | – | ui/palet |
 | I98 | Sneltoetsen 1–5 = staal, 0 = gum, Esc = penseel uit | Palet | Blijven; ook E = Gum (BB-B11) | – | ui/palet |
 | I99 | Gum | Palet | Gereedschap Gum (E) + knop in het venster Palet | – | ui/palet |
-| I100 | Scan als staal (bibliotheekpapier) | Palet | Venster Palet, staal = scan | `palet-mini` | ui/papierbibliotheek |
+| I100 | Scan als staal (bibliotheekpapier) | Palet | Venster Palet, staal = scan op schaal (1 mm = 96/25,4 px), het midden (controle 0.8.4) | `palet-mini` | ui/papierbibliotheek (PB13–PB18) |
 | I101 | Papier toevoegen → menu: nieuw papier (kleur) / uit de bibliotheek | Palet › `PapierMenu` | Venster Palet › papier toevoegen: dezelfde twee keuzes; de bibliotheek als dialoog (HM4) | `papier-menu` | ui/palet |
 | I102 | Penseel op een vlak (klik in 3D; een scharnier blijft linnen) | 3D-weergave | Gereedschap Penseel (B) | – | ui/penseel-zijden |
 | I103 | Penseelmelding: papier en naam van het vlak | Strook in de 3D-weergave | Optiezone: actief papier en het vlak onder de muis (`role="status"`) + statusbalk: hulptekst (6.4, 6.9) ⚑ | – | ui/palet (PS4), ui/rooktest (papier) |
@@ -302,6 +302,8 @@
 | I213 | Export-scherm met lijst, voorbeeld en bladeren | – (nieuw) | `export/ExportScherm.svelte` (EX1–EX7): lijst links, voorbeeld met bladeren (← →, klik op een regel), werkbalk (map kiezen en openen, EN/NL, grijsbord, print op, meldingen, Exporteren ▾), statusbalk; namen van de uitslagen uit `uitslagnamen.ts` | – | ui/export (T5, EX1–EX7), unit/exportkeuze |
 | I214 | Vensters onthouden hun plaats; Indeling herstellen | – (nieuw) | Zwevend (gedeeld, stap A) | – | ui/studio (T6), unit/gedeeld/raam |
 | I215 | Statusbalk: hulptekst, gekozen deel, meldingen, buitenmaat, delen, karton dm², vellen, zoom | – (nieuw) | Studio (6.9) | – | ui/studio (6.9) |
+| I216 | Keuzelijsten, kleurkiezer en categorievoorstellen in de stijl van de app | `<select>`, `<input type="color">`, `<datalist>` (systeem) | `Keuzelijst`, `Kleurkiezer`, `Voorstelveld` (gedeeld, controle 0.8.4); de vensters Openen, Opslaan en Map kiezen van Windows blijven | – | ui/keuzelijsten, unit/ui-boxbuilder/systeemvensters |
+| I217 | Tooltips bij hover | `title=` (systeem) | `data-tip` + de gedeelde `Tooltip` in BoxApp, zoals StabApp (controle 0.8.4) | – | ui/tooltips, unit/ui-boxbuilder/systeemvensters |
 
 ## Handmatige controles (stap K)
 

@@ -21,6 +21,7 @@
   import { standaardInstellingen } from "../kern/ontwerp";
   import type { SegmentResultaat } from "../kern/templates";
   import { schotRechthoeken, vakdiagramSvg, vakmaatOp05 } from "../teken/vakdiagram";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
 
   let { id, segment }: { id: string; segment: SegmentResultaat } = $props();
 
@@ -202,18 +203,18 @@
     {#each m.rijen as rij, ri (ri)}
       <div class="rij">
         <span>{vul(t("vakken.rij"), { n: String(ri + 1) })}</span>
-        <button title={vul(t("vakken.vakkenMin"), { n: String(ri + 1) })} data-actie="vak-weg-{ri}" onclick={() => doe({ soort: "vak-weg", rij: ri })}>−</button>
+        <button data-tip={vul(t("vakken.vakkenMin"), { n: String(ri + 1) })} data-actie="vak-weg-{ri}" onclick={() => doe({ soort: "vak-weg", rij: ri })}>−</button>
         <span class="getal">{rij.vakken.length}</span>
-        <button title={vul(t("vakken.vakkenPlus"), { n: String(ri + 1) })} data-actie="vak-erbij-{ri}" onclick={() => doe({ soort: "vak-erbij", rij: ri })}>+</button>
-        <button title={vul(t("vakken.maatMin"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, -1, e)}>−</button>
+        <button data-tip={vul(t("vakken.vakkenPlus"), { n: String(ri + 1) })} data-actie="vak-erbij-{ri}" onclick={() => doe({ soort: "vak-erbij", rij: ri })}>+</button>
+        <button data-tip={vul(t("vakken.maatMin"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, -1, e)}>−</button>
         <span class="getal">{g(vakmaatOp05(rij.maat))}</span>
-        <button title={vul(t("vakken.maatPlus"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, 1, e)}>+</button>
+        <button data-tip={vul(t("vakken.maatPlus"), { n: String(ri + 1) })} onclick={(e) => rijmaat(ri, 1, e)}>+</button>
         {#if vi.rijen[ri]?.vastMm !== undefined}
-          <button class="slot" title={t("vakken.vast")} onclick={() => doe({ soort: "ontgrendel", rij: ri })}>🔒</button>
+          <button class="slot" data-tip={t("vakken.vast")} onclick={() => doe({ soort: "ontgrendel", rij: ri })}>🔒</button>
         {/if}
         {#each vi.rijen[ri]?.vakken ?? [] as v, vk (vk)}
           {#if v.vastMm !== undefined}
-            <button class="slot" title={t("vakken.vast")} data-slot="{ri}-{vk}" onclick={() => doe({ soort: "ontgrendel", rij: ri, vak: vk })}>🔒 {vul(t("vakken.vakVast"), { n: String(vk + 1) })}</button>
+            <button class="slot" data-tip={t("vakken.vast")} data-slot="{ri}-{vk}" onclick={() => doe({ soort: "ontgrendel", rij: ri, vak: vk })}>🔒 {vul(t("vakken.vakVast"), { n: String(vk + 1) })}</button>
           {/if}
         {/each}
       </div>
@@ -231,10 +232,8 @@
   {#if kruisMogelijk || vi.methode === "kruis"}
     <label class="aantal">
       <span>{t("vakken.methode")}</span>
-      <select value={vi.methode} onchange={(e) => doe({ soort: "methode", methode: e.currentTarget.value === "kruis" ? "kruis" : "doorlopend" })}>
-        <option value="doorlopend">{t("vakken.methode.doorlopend")}</option>
-        <option value="kruis">{t("vakken.methode.kruis")}</option>
-      </select>
+      <Keuzelijst label={t("vakken.methode")} waarde={vi.methode} kies={(w) => doe({ soort: "methode", methode: w === "kruis" ? "kruis" : "doorlopend" })}
+        opties={[{ waarde: "doorlopend", tekst: t("vakken.methode.doorlopend") }, { waarde: "kruis", tekst: t("vakken.methode.kruis") }]} />
     </label>
   {/if}
 
@@ -265,8 +264,7 @@
     align-items: center;
     font-size: 0.85rem;
   }
-  input,
-  select {
+  input {
     font: inherit;
   }
   .varianten {

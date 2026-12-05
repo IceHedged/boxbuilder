@@ -79,12 +79,6 @@
     { id: "ontwerpen", icoon: "ontwerpen" },
     { id: "papier", icoon: "papier" },
   ];
-  const sub = (id: Tab) =>
-    id === "templates"
-      ? vul(t("hoofdmenu.templatesSub"), { n: String(KAARTEN.length) })
-      : id === "ontwerpen"
-        ? vul(t("hoofdmenu.ontwerpenSub"), { n: String(ontwerpen.regels.length) })
-        : vul(t("hoofdmenu.papierSub"), { n: String(bib.regels.length) });
   const aantal = $derived(
     tab === "templates"
       ? vul(t("hoofdmenu.aantal.templates"), { n: String(KAARTEN.length) })
@@ -162,7 +156,7 @@
   <div class="werkbalk" role="toolbar" aria-label={t("hoofdmenu.titel")}>
     {#if tab === "papier"}
       <span class="ruimte"></span>
-      <button type="button" class="primair" disabled={!gekozenPapier.length} title={t("hoofdmenu.opPaletTip")}
+      <button type="button" class="primair" disabled={!gekozenPapier.length} data-tip={t("hoofdmenu.opPaletTip")}
         onclick={() => opPalet(bib.regels.filter((r) => gekozenPapier.includes(r.id)))}><Icoon naam="penseel" maat={16} />{t("hoofdmenu.opPalet")}</button>
     {:else}
       <Knop icoon="new-document" tip={tab === "templates" ? `${t("hoofdmenu.nieuw")} (Enter)` : `${t("box.menu.nieuw")} (Ctrl+N)`}
@@ -204,7 +198,8 @@
       {#each TABS as x (x.id)}
         <button type="button" class="hmtab" role="tab" aria-selected={tab === x.id} onclick={() => (tab = x.id)}>
           <Icoon naam={x.icoon} maat={34} />
-          <span class="tekst"><b>{t(`hoofdmenu.${x.id}`)}</b><span>{sub(x.id)}</span></span>
+          <!-- controle 0.8.4: alleen de hoofdkop (geen subregel met het aantal) -->
+          <span class="tekst"><b>{t(`hoofdmenu.${x.id}`)}</b></span>
         </button>
       {/each}
     </div>
@@ -387,21 +382,10 @@
   .hmtab b {
     font-size: 18px;
   }
-  .hmtab .tekst span {
-    color: var(--inkt-70);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .hmtab[aria-selected="true"] {
     background: var(--inkt);
     color: var(--papier);
     border-color: var(--inkt);
-  }
-  .hmtab[aria-selected="true"] .tekst span {
-    color: color-mix(in oklab, var(--papier) 75%, var(--inkt));
   }
   .hmtab[aria-selected="true"]::after {
     content: "";

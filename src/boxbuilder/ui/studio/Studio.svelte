@@ -907,8 +907,8 @@
   <span class="draaianker">
     <span class="draaipopup" role="toolbar" aria-label={t("papier.draai")} data-testid="draai-popup" data-hoek={hoek} bind:this={draaiEl}
       use:plaats={{ punt: { x: draaiPopup.x + 8, y: draaiPopup.y + 8 } }}>
-      <button title={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, -90)}>⟲</button>
-      <button title={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, 90)}>⟳</button>
+      <button data-tip={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, -90)}>⟲</button>
+      <button data-tip={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, 90)}>⟳</button>
       <button onclick={() => draaiPopup && draaiVlak(draaiPopup.vlak, "rechtop")}>{t("papier.rechtop")}</button>
       <span class="hoek">{hoek}°</span>
     </span>
@@ -1043,7 +1043,7 @@
 
     {#if vensters.palet && !vrij}
       <!-- 6.8, H16.6, PS3: het palet -->
-      <Zwevend sleutel="box.palet" titel={t("box.venster.palet")} woord={t("box.venster.palet")} x={90} y={8} breedte={480} doorzichtig={vensters.doorzichtig} sluit={() => wissel("palet")}>
+      <Zwevend sleutel="box.palet" titel={t("box.venster.palet")} woord={t("box.venster.palet")} x={90} y={8} breedte={170} doorzichtig={vensters.doorzichtig} sluit={() => wissel("palet")}>
         <div class="vensterlijf"><Palet /></div>
       </Zwevend>
     {/if}

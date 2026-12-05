@@ -14,6 +14,8 @@
   import { tekenAftekening } from "../teken/aftekentekening";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
   import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
 
@@ -172,7 +174,7 @@
       <!-- PB25: verschillen met de bibliotheek bij het openen; sluiten met × -->
       <div class="bibmelding" role="status" data-testid="bib-gewijzigd">
         <div>{#each bibMeldingen as m (m)}<p>{m}</p>{/each}</div>
-        <button class="klein" aria-label={t("bib.sluiten")} title={t("bib.sluiten")} onclick={() => (staat.bibVerschillen = null)}>×</button>
+        <button class="klein" aria-label={t("bib.sluiten")} data-tip={t("bib.sluiten")} onclick={() => (staat.bibVerschillen = null)}>×</button>
       </div>
     {/if}
     <div class="soorten">
@@ -185,13 +187,11 @@
               <img class="mini" src={bib.urls[p.bibliotheek]} alt="" />
             {/if}
             <!-- PB25a: bij een bibliotheekpapier alleen te lezen (grijs) -->
-            <input class="kleur" type="color" bind:value={p.kleur} aria-label={t("papier.kleur")} disabled={vast} />
+            <Kleurkiezer waarde={p.kleur} kies={(k) => (p.kleur = k)} label={t("papier.kleur")} grijs={vast} />
             <input class="naam" type="text" bind:value={p.naam} aria-label={t("papier.naam")} readonly={vast} data-testid="soort-naam" />
             <!-- F3: linnen is een papiersoort -->
-            <select value={p.soort ?? "papier"} aria-label={t("papier.soortKeuze")} disabled={vast} onchange={(e) => (p.soort = e.currentTarget.value as "papier" | "linnen")}>
-              <option value="papier">{t("papier.soortPapier")}</option>
-              <option value="linnen">{t("papier.soortLinnen")}</option>
-            </select>
+            <Keuzelijst waarde={p.soort ?? "papier"} label={t("papier.soortKeuze")} grijs={vast} kies={(w) => (p.soort = w as "papier" | "linnen")}
+              opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }]} />
             <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
             {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
@@ -233,12 +233,12 @@
                   oninput={(e) => { const n = Math.floor(Number(e.currentTarget.value)); if (n >= 1) v.aantal = n; }} />
                 ×
               </label>
-              <select value={v.looprichting ?? ""} disabled={velVast} onchange={(e) => zetLooprichting(v, e.currentTarget.value)}
-                aria-label={t("papier.looprichting")} title={t("papier.looprichting")}>
-                <option value="">{t("papier.lr.geen")}</option>
-                <option value="breedte">{t("papier.lr.breedte")}</option>
-                <option value="hoogte">{t("papier.lr.hoogte")}</option>
-              </select>
+              <Keuzelijst waarde={v.looprichting ?? ""} grijs={velVast} kies={(w) => zetLooprichting(v, w)} label={t("papier.looprichting")} tip={t("papier.looprichting")}
+                opties={[
+                  { waarde: "", tekst: t("papier.lr.geen") },
+                  { waarde: "breedte", tekst: t("papier.lr.breedte") },
+                  { waarde: "hoogte", tekst: t("papier.lr.hoogte") },
+                ]} />
               {#if !velVast}<button class="klein" onclick={() => p.vellen.splice(i, 1)} aria-label={t("papier.verwijderen")}>×</button>{/if}
             </div>
           {/each}
@@ -246,7 +246,7 @@
             <button class="klein" onclick={() => velToevoegen(p)}>{t("papier.velToevoegen")}</button>
           {/if}
           <!-- SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan -->
-          <label class="samen" title={t("indeling.samenPlaatsenUitleg")}>
+          <label class="samen" data-tip={t("indeling.samenPlaatsenUitleg")}>
             <input type="checkbox" data-testid={`samen-${p.id}`} checked={p.samenPlaatsen !== false}
               onchange={(e) => { if (e.currentTarget.checked) delete p.samenPlaatsen; else p.samenPlaatsen = false; }} />
             {t("indeling.samenPlaatsen")}
@@ -417,9 +417,7 @@
   .bibmelding p {
     margin: 0;
   }
-  .soort.vast .naam,
-  .soort.vast select:disabled,
-  .soort.vast .kleur:disabled {
+  .soort.vast .naam {
     color: var(--inkt-55);
     background: var(--hover);
   }
@@ -432,12 +430,6 @@
     width: 1.6rem;
     height: 1.6rem;
     object-fit: cover;
-    border: 1px solid var(--rand);
-  }
-  .kleur {
-    width: 2rem;
-    height: 1.6rem;
-    padding: 0;
     border: 1px solid var(--rand);
   }
   .naam {

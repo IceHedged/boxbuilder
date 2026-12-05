@@ -11,6 +11,7 @@
   import { VLAKGROEPEN, type Bekledingsvlak } from "../kern/bekleding/vlakken";
   import type { Papierstatus } from "../kern/papier";
   import { vlakNaam } from "./namen";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { palet, penseelOpVlak } from "../kern/bekleding/palet";
 
   let { vlakken, resultaten, nietBekleed }: { vlakken: Bekledingsvlak[]; resultaten: PapierPerVlak[]; nietBekleed: string[] } = $props();
@@ -97,20 +98,17 @@
           <button class="naam" onclick={(e) => kies(v.id, e)} aria-pressed={gekozen.includes(v.id)}>
             <span class="stip" style:background={kleur(laag?.papier) ?? "var(--inkt-30)"}></span>{vlakNaam(v.id)}
           </button>
-          <select value={laag?.papier ?? ""} aria-label={`${t("papier.soort")} ${vlakNaam(v.id)}`}
-            onchange={(e) => zetPapier(gekozen.includes(v.id) ? gekozen : [v.id], e.currentTarget.value)}>
-            <option value="">{t("papier.geen")}</option>
-            {#each soorten as p (p.id)}<option value={p.id}>● {p.naam}</option>{/each}
-          </select>
+          <Keuzelijst waarde={laag?.papier ?? ""} label={`${t("papier.soort")} ${vlakNaam(v.id)}`}
+            kies={(w) => zetPapier(gekozen.includes(v.id) ? gekozen : [v.id], w)}
+            opties={[{ waarde: "", tekst: t("papier.geen") }, ...soorten.map((p) => ({ waarde: p.id, tekst: p.naam, kleur: p.kleur }))]} />
           {#if methodeKeuze(v) && laag?.papier}
-            <select value={laag.methode} aria-label={t("papier.methode")} onchange={(e) => zetMethode(v.id, e.currentTarget.value as Bekledingslaag["methode"])}>
-              {#each ["automatisch", "kruis", "band", "strook", "stuk"] as m (m)}<option value={m}>{t(`methode.${m}` as Sleutel)}</option>{/each}
-            </select>
+            <Keuzelijst waarde={laag.methode} label={t("papier.methode")} kies={(w) => zetMethode(v.id, w as Bekledingslaag["methode"])}
+              opties={["automatisch", "kruis", "band", "strook", "stuk"].map((m) => ({ waarde: m, tekst: t(`methode.${m}` as Sleutel) }))} />
           {/if}
           {#if bibliotheek(laag?.papier)}
             <span class="draai" role="group" aria-label={t("papier.draai")} data-testid="toewijzing-draai">
-              <button class="klein" title={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draai(v.id, -90)}>⟲</button>
-              <button class="klein" title={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draai(v.id, 90)}>⟳</button>
+              <button class="klein" data-tip={t("papier.draaiLinks")} aria-label={t("papier.draaiLinks")} onclick={() => draai(v.id, -90)}>⟲</button>
+              <button class="klein" data-tip={t("papier.draaiRechts")} aria-label={t("papier.draaiRechts")} onclick={() => draai(v.id, 90)}>⟳</button>
               <span class="hoek">{draaiVan(o, v.id)}°</span>
             </span>
           {/if}
@@ -172,7 +170,7 @@
     text-align: left;
     font-size: 0.8rem;
   }
-  select {
+  li :global(.keuzelijst) {
     font-size: 0.75rem;
     max-width: 8.5rem;
   }

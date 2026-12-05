@@ -20,9 +20,8 @@ test.beforeEach(async ({ page }) => {
 test("HM1, RM1: Boxbuilder opent in het hoofdmenu met drie grote tabs en de schermkeuze", async ({ page }) => {
   const tabs = page.getByRole("tablist", { name: "Hoofdmenu" }).getByRole("tab");
   await expect(tabs).toHaveCount(3);
-  await expect(tabs.nth(0)).toContainText("Templates");
-  await expect(tabs.nth(1)).toContainText("Ontwerpen");
-  await expect(tabs.nth(2)).toContainText("Papier");
+  // controle 0.8.4 (gebruiker): alleen de hoofdkop in elke tab, geen subregel ("19 modellen · kies en begin")
+  await expect(tabs).toHaveText(["Templates", "Ontwerpen", "Papier"]);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   expect((await tabs.nth(0).boundingBox())!.height).toBeCloseTo(72, 0);
   // RM1: Hoofdmenu · Studio · Export

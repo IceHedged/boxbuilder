@@ -132,6 +132,23 @@ Bouwplan 0.8.4: UI-vernieuwing van de Boxbuilder 3D Suite (stappen A t/m K, bran
 - **Schermafdrukken bijgewerkt (W4):** `docs/0.6/z4-clamshell-met-lade-3d-open.png`, `docs/0.6/z8-paneel-grijsbord.png`, `docs/0.8.2/pr10-scan-op-kast.png` (de kleuren van de tokens).
 - **Overig:** opmerking in `scripts/analyse-matrix.ts` wijst naar Eigenschappen in plaats van het Templatepaneel.
 
+### Na controle door de gebruiker
+
+- **Palet** (de vorm van de mockup, `bb.css` `.stalen`): het venster Palet toont een raster van stalen van 34 px in vier kolommen, daarna de stalen Papier toevoegen (icoon papier, met het menu nieuw papier / uit de bibliotheek) en Gum (icoon gum, toets 0), en de naam van het gekozen papier eronder. Een papier uit de bibliotheek toont de scan **op schaal** (1 mm = 96/25,4 px, zoals de ware grootte bij 100 %), uitgesneden uit het midden; een papier zonder scan toont zijn kleur. Het gekozen staal heeft een vermiljoen rand. De tooltip geeft de naam en de sneltoets. Het venster is 170 px breed (was 480).
+- **Tooltips:** BoxApp zet de gedeelde `Tooltip` van StabApp neer; alle `title=` in `src/boxbuilder/ui/` (38) zijn `data-tip`, dus een tooltip in de stijl van de app bij hover en focus.
+- **Geen systeemvensters na een handeling:** drie nieuwe gedeelde onderdelen in `src/gedeeld/ui/raam/`:
+  - `Keuzelijst.svelte` vervangt de 15 `<select>`'s (Grijsbord, Papier, Papierbibliotheek, Eigenschappen, Materiaalprofiel, Vakken, Toewijzing): een knop met de keuze en ▾, de lijst in de stijl van de dropdowns, vinkje bij de huidige keuze, pijlen / Home / End / Enter / Esc, een klik ernaast sluit.
+  - `Kleurkiezer.svelte` vervangt `<input type="color">` in het papierpaneel: 28 stalen en een veld voor `#rrggbb`.
+  - `Voorstelveld.svelte` vervangt de `<datalist>` voor de categorie (nieuwe scan en Categorie wijzigen…): vrije tekst met een lijst van voorstellen van de app.
+  - De vensters Openen, Opslaan en Map kiezen blijven die van Windows (SP6). StabApp is niet veranderd.
+- **Papierbibliotheek:** de iconen zijn die van de app: bewerken = potlood (het potlood van het icoon Studio), verwijderen = de prullenbak, ware grootte = een dubbele pijl met gevulde punten zoals de andere pijlen; Scan toevoegen en Sluiten zijn icoonknoppen (nieuw icoon `scan-toevoegen`, van de gebruiker). De regel met de maat is kleiner (11 px).
+- **Hoofdmenu:** de subkoppen onder de tabs zijn weg (bijv. "19 modellen · kies en begin"); alleen de kop. Taalsleutels `hoofdmenu.templatesSub`, `ontwerpenSub`, `papierSub` weg.
+- **Iconen:** `iconen.ts` haalt de C2PA-gegevens (`<metadata>`) uit de SVG's; die tekst stond in de naam van elk element met een icoon (open punt 10). Nieuwe iconen in `img/icons/ui/`: `potlood`, `vergroten`, `scan-toevoegen`.
+- **Tests:** nieuw `tests/ui-boxbuilder/systeemvensters.test.ts` (6: geen `title=`, `<select>`, `<datalist>`, `type="color"`, `alert`/`confirm`/`prompt` in de Boxbuilder-UI; de Tooltip in BoxApp), `tests/ui/keuzelijsten.spec.ts` (3: keuzelijst, kleurkiezer, voorstelveld), `tests/ui/tooltips.spec.ts` (2), een test voor de iconen in `tests/gedeeld/raam.test.ts` en in `tests/ui/papierbibliotheek.spec.ts`, en de schaal van het staal in PB13–PB18. Hulp `tests/ui/helpers/keuzelijst.ts` (`kiesUit`).
+- **Tests aangepast (W4):** `geschiedenis`, `palet`, `papierbibliotheek`, `penseel-zijden`, `rooktest`, `schermafdrukken-05`, `schermafdrukken-061`: kiezen met `kiesUit` in plaats van `selectOption`, de waarde in `data-waarde` of de tekst op de knop; de knop heet "Papier toevoegen" (was "+ Papier toevoegen"). `eigenschappen` en `maatinvoer`: `data-tip` in plaats van `title`. `hoofdmenu` (HM1): alleen de koppen.
+- **Schermafdrukken bijgewerkt (W4):** `docs/0.6/z8-paneel-grijsbord.png` (de keuzelijsten van de app), `docs/0.8.2/pr10-scan-op-kast.png` (het nieuwe palet).
+- **Inventaris:** I96 en I100 bijgewerkt; I216 (keuzelijsten, kleurkiezer, voorstellen) en I217 (tooltips) erbij.
+
 ## 0.8.3 – 4 december 2026 – plan 0.8.3
 
 Plan 0.8.3: papierbibliotheek (bewerken, categorie, kleur, ware grootte) en samen plaatsen van schuine delen. Geen nieuwe bibliotheken (W7). Geen nieuwe `SCHEMAVERSIE`; `versie` van `bibliotheek.json` blijft 1. Alle nieuwe velden zijn optioneel: bestanden van 0.8.2 en ouder openen zonder melding met dezelfde maten.

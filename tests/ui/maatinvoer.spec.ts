@@ -65,11 +65,11 @@ test("MO4, EV6: een som mag; pijltjes met Shift en Alt; een fout blijft staan me
   await invoer(page).fill("0");
   await invoer(page).press("Enter");
   await expect(invoer(page)).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("title", "Moet groter zijn dan 0");
+  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("data-tip", "Moet groter zijn dan 0");
   await expect(page.locator("#Hk")).toHaveValue("110");
   await invoer(page).fill("abc");
   await invoer(page).press("Enter");
-  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("title", "Geen getal of som");
+  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("data-tip", "Geen getal of som");
   await invoer(page).press("Escape");
   expect(start).toBeGreaterThan(0);
 });
@@ -79,7 +79,7 @@ test("MO4: een aantal (punt) heeft hele getallen", async ({ page }) => {
   await expect(invoer(page)).toHaveValue("3");
   await invoer(page).fill("2,5");
   await invoer(page).press("Enter");
-  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("title", "Alleen hele getallen");
+  await expect(page.locator("[data-maatinvoer]")).toHaveAttribute("data-tip", "Alleen hele getallen");
   await invoer(page).fill("4");
   await invoer(page).press("Enter");
   await expect(page.locator("#n")).toHaveValue("4");

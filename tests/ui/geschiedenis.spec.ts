@@ -1,6 +1,7 @@
 // Bouwplan 0.8.4, stap G: ongedaan maken en opnieuw (6.12, OM1–OM3), materiaalprofielen (8, MP4–MP7), T5 (deel).
 import { expect, test, type Page } from "@playwright/test";
 import { naarStudio, nieuwOntwerp } from "./helpers/box";
+import { kiesUit } from "./helpers/keuzelijst";
 
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });
@@ -58,27 +59,27 @@ test("OM3: Nieuw (een template openen) wist de geschiedenis", async ({ page }) =
 test("MP4, MP5, MP7: profiel kiezen in één stap; een waarde wijzigen = •; bijwerken en als nieuw bewaren", async ({ page }) => {
   // MP7: een nieuw ontwerp krijgt het standaardprofiel
   await nieuwOntwerp(page, "o1");
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard");
+  await expect(profiel(page)).toHaveText("Standaard");
   await eig(page).getByRole("group", { name: "Niveau" }).getByRole("button", { name: "Alles" }).click();
   await page.locator("#t").fill("2,5");
   await page.locator("#t").blur();
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard •");
+  await expect(profiel(page)).toHaveText("Standaard •");
   await eig(page).getByRole("button", { name: "Als nieuw profiel bewaren" }).click();
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard 2");
+  await expect(profiel(page)).toHaveText("Standaard 2");
   // OM1: een stap na 400 ms rust (anders zijn t = 2,5 en terug naar Standaard samen geen verandering)
   await page.waitForTimeout(450);
-  await profiel(page).selectOption({ label: "Standaard" });
+  await kiesUit(profiel(page), "Standaard");
   await expect(page.locator("#t")).toHaveValue("2");
   // MP4: het kiezen is één stap
   await ongedaan(page).click();
   await expect(page.locator("#t")).toHaveValue("2,5");
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard 2");
+  await expect(profiel(page)).toHaveText("Standaard 2");
   // Profiel bijwerken
   await page.locator("#o").fill("18");
   await page.locator("#o").blur();
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard 2 •");
+  await expect(profiel(page)).toHaveText("Standaard 2 •");
   await eig(page).getByRole("button", { name: "Profiel bijwerken" }).click();
-  await expect(profiel(page).locator("option:checked")).toHaveText("Standaard 2");
+  await expect(profiel(page)).toHaveText("Standaard 2");
 });
 
 test("MP6: Bekleden › Materiaalprofielen…: nieuw, hernoemen, dupliceren, verwijderen, standaard", async ({ page }) => {
@@ -99,5 +100,5 @@ test("MP6: Bekleden › Materiaalprofielen…: nieuw, hernoemen, dupliceren, ver
   await d.getByRole("button", { name: "Sluiten" }).first().click();
   // MP7: het nieuwe standaardprofiel
   await nieuwOntwerp(page, "o2");
-  await expect(profiel(page).locator("option:checked")).toHaveText("Dun");
+  await expect(profiel(page)).toHaveText("Dun");
 });

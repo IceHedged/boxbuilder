@@ -27,18 +27,17 @@ test("PS4: penseel 2 op de dekselbak van O3b; sneltoets 0 = gum; Esc = uit", asy
   const weergave = page.getByTestId("weergave3d");
   await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const dekselbak = page.getByTestId("toewijzing").getByRole("combobox", { name: "Papier Dekselbak buiten" });
-  const sier2 = await dekselbak.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
   await page.locator("canvas").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("2");
   await expect(page.getByRole("status").filter({ hasText: "Penseel Sierpapier 2" })).toBeVisible();
   const punt = await weergave.evaluate((el) => (el as HTMLElement & { schermpunt: (id: string, z: string) => { x: number; y: number } }).schermpunt("G", "voor"));
   await page.mouse.click(punt.x, punt.y);
-  await expect(dekselbak).toHaveValue(sier2!);
+  await expect(dekselbak).toHaveText("Sierpapier 2");
   // 0 = gum: het vlak wordt niet bekleed
   await page.keyboard.press("0");
   await expect(page.getByRole("status").filter({ hasText: "Gum" })).toBeVisible();
   await page.mouse.click(punt.x, punt.y);
-  await expect(dekselbak).toHaveValue("");
+  await expect(dekselbak).toHaveAttribute("data-waarde", "");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("status").filter({ hasText: "Gum" })).toHaveCount(0);
 });
@@ -48,10 +47,9 @@ test("PS5: penseel in de lijst Toewijzen", async ({ page }) => {
   await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
   const toewijzing = page.getByTestId("toewijzing");
   const bak = toewijzing.getByRole("combobox", { name: "Papier Bak buiten" });
-  const sier3 = await bak.locator("option", { hasText: "Sierpapier 3" }).getAttribute("value");
   await page.getByTestId("palet").getByRole("button", { name: /Sierpapier 3/ }).click();
   await toewijzing.locator('li[data-vlak="bak.buiten"] button.naam').click();
-  await expect(bak).toHaveValue(sier3!);
+  await expect(bak).toHaveText("Sierpapier 3");
 });
 
 test("PS1, PB13: Papier toevoegen → Nieuw papier (kleur) → Sierpapier 4 met penseel aan", async ({ page }) => {

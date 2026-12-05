@@ -37,10 +37,10 @@ for (const g of gevallen) {
     const weergave = page.getByTestId("weergave3d");
     const punt = (id: string, z: string) => weergave.evaluate((el, [i, zz]) => (el as Houder).schermpunt(i!, zz!), [id, z]);
     await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
-    const binnen = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.binnen}"] select`).first();
+    const binnen = page.getByTestId("toewijzing").getByRole("combobox").and(page.locator(`li[data-vlak="${g.binnen}"] [role=combobox]`)).first();
     await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8
-    const buiten = page.getByTestId("toewijzing").locator(`li[data-vlak="${g.buiten}"] select`).first();
-    const buitenVoor = await buiten.inputValue();
+    const buiten = page.getByTestId("toewijzing").getByRole("combobox").and(page.locator(`li[data-vlak="${g.buiten}"] [role=combobox]`)).first();
+    const buitenVoor = (await buiten.getAttribute("data-waarde")) ?? "";
     await page.locator("canvas").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("2");
     // vaste punten op de buitenkant: alleen punten waar de hover het buitenvlak noemt
@@ -86,9 +86,8 @@ for (const g of gevallen) {
     await page.keyboard.press("Escape");
     await page.mouse.move(2, 2);
     await page.waitForTimeout(300);
-    const sier2 = await binnen.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
-    await expect(binnen).toHaveValue(sier2!);
-    await expect(buiten).toHaveValue(buitenVoor);
+    await expect(binnen).toHaveText("Sierpapier 2");
+    await expect(buiten).toHaveAttribute("data-waarde", buitenVoor);
     expect(await kleur(page, klik!)).not.toBe(geklikt);
     const na = await Promise.all(vast.map((p) => kleur(page, p)));
     expect(na).toEqual(voor);

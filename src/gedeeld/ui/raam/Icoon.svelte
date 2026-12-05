@@ -4,7 +4,7 @@
   let { naam, maat = 20, accent = false }: { naam: string; maat?: number; accent?: boolean } = $props();
 </script>
 
-<span class="icoon" class:accent style={`width:${maat}px;height:${maat}px`}>{@html icoonSvg(naam)}</span>
+<span class="icoon" class:accent data-icoon={naam} style={`width:${maat}px;height:${maat}px`}>{@html icoonSvg(naam)}</span>
 
 <style>
   .icoon {

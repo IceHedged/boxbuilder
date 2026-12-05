@@ -180,13 +180,12 @@ test("papier: sjabloon Deksel / bak / binnen op O3 → 3 kleuren in 3D; penseel 
     await expect(weergave).toHaveAttribute("data-kleuren", new RegExp(kleur));
   }
   const dekselbak = toewijzing.getByRole("combobox", { name: "Papier Dekselbak buiten" });
-  const sier2 = await dekselbak.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
-  await expect(dekselbak).not.toHaveValue(sier2!);
+  await expect(dekselbak).not.toHaveText("Sierpapier 2");
   await page.getByTestId("palet").getByRole("button", { name: /Sierpapier 2/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Penseel Sierpapier 2" })).toBeVisible();
   const punt = await weergave.evaluate((el) => (el as HTMLElement & { schermpunt: (id: string, z: string) => { x: number; y: number } }).schermpunt("G", "voor"));
   await page.mouse.click(punt.x, punt.y);
-  await expect(dekselbak).toHaveValue(sier2!);
+  await expect(dekselbak).toHaveText("Sierpapier 2");
   // Esc = penseel uit
   await page.keyboard.press("Escape");
   await expect(page.getByRole("status").filter({ hasText: "Penseel" })).toHaveCount(0);

@@ -10,6 +10,10 @@
   import { staat } from "./staat.svelte";
   import { tick } from "svelte";
   import WareGrootte from "./WareGrootte.svelte";
+  import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
+  import Knop from "../../gedeeld/ui/raam/Knop.svelte";
+  import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
   import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
@@ -319,38 +323,41 @@
     onclick={(e) => e.stopPropagation()} onkeydown={toets}>
     <div class="kop">
       <h2 id="bib-titel">{t("bib.titel")}</h2>
-      <button onclick={() => invoer.click()} disabled={bezig}>{t("bib.toevoegen")}</button>
+      <!-- controle 0.8.4: knoppen met een icoon van de app, de naam in de tooltip -->
+      <Knop icoon="scan-toevoegen" tip={t("bib.toevoegen")} grijs={bezig ? t("bib.bezig") : null} onclick={() => invoer.click()} />
       <input bind:this={invoer} type="file" multiple accept="image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff" hidden
         data-testid="bib-invoer" onchange={(e) => bestandenGekozen(e.currentTarget.files)} />
       {#if stand === "beheer" && gekozen.length === 1}
         {@const r = bib.regels.find((x) => x.id === gekozen[0])}
         {#if r}
-          <button onclick={() => beginBewerken(r)}>{t("bib.bewerken")}</button>
-          <button onclick={() => (weg = r)}>{t("bib.verwijderen")}</button>
+          <Knop icoon="potlood" tip={t("bib.bewerken")} onclick={() => beginBewerken(r)} />
+          <Knop icoon="delete" tip={t("bib.verwijderen")} onclick={() => (weg = r)} />
         {/if}
       {/if}
       <span class="ruimte"></span>
       <!-- PC6, PC7: ordenen en filter -->
       <label class="keuze">{t("bib.ordenen")}
-        <select value={orden} data-testid="bib-orden" onchange={(e) => zetOrden(e.currentTarget.value as Orden)}>
-          <option value="naam">{t("bib.ordenNaam")}</option>
-          <option value="categorie">{t("bib.ordenCategorie")}</option>
-          <option value="kleur">{t("bib.ordenKleur")}</option>
-        </select>
+        <Keuzelijst testid="bib-orden" label={t("bib.ordenen")} waarde={orden} kies={(w) => zetOrden(w as Orden)}
+          opties={[
+            { waarde: "naam", tekst: t("bib.ordenNaam") },
+            { waarde: "categorie", tekst: t("bib.ordenCategorie") },
+            { waarde: "kleur", tekst: t("bib.ordenKleur") },
+          ]} />
       </label>
       {#if alleCategorieen.length}
         <label class="keuze">{t("bib.filter")}
-          <select bind:value={filterWaarde} data-testid="bib-filter">
-            <option value="*">{t("bib.alleCategorieen")}</option>
-            {#each alleCategorieen as c (c)}<option value={c}>{c}</option>{/each}
-            <option value="-">{t("bib.geenCategorie")}</option>
-          </select>
+          <Keuzelijst testid="bib-filter" label={t("bib.filter")} waarde={filterWaarde} kies={(w) => (filterWaarde = w)}
+            opties={[
+              { waarde: "*", tekst: t("bib.alleCategorieen") },
+              ...alleCategorieen.map((c) => ({ waarde: c, tekst: c })),
+              { waarde: "-", tekst: t("bib.geenCategorie") },
+            ]} />
         </label>
       {/if}
       {#if stand === "kies"}
         <button class="hoofd" disabled={gekozen.length === 0} onclick={() => onkies?.(bib.regels.filter((r) => gekozen.includes(r.id)))}>{t("bib.kiesToevoegen")}</button>
       {/if}
-      {#if !ingebed}<button onclick={onsluit}>{t("bib.sluiten")}</button>{/if}
+      {#if !ingebed}<Knop icoon="sluiten" tip={t("bib.sluiten")} onclick={onsluit} />{/if}
     </div>
 
     {#if melding}<p class="melding" role="alert" data-testid="bib-melding">{melding}</p>{/if}
@@ -371,19 +378,14 @@
       <!-- PC5: één categorie voor de gekozen papieren -->
       <form class="vraag" data-testid="bib-categorie-venster" onsubmit={(e) => { e.preventDefault(); void categorieBewaren(); }}>
         <label>{t("bib.categorie")}
-          <!-- svelte-ignore a11y_autofocus -->
-          <input type="text" maxlength="40" list="bib-categorieen" bind:value={catVenster.waarde} data-testid="bib-categorie-nieuw" autofocus />
+          <Voorstelveld testid="bib-categorie-nieuw" maxlength={40} focus waarde={catVenster.waarde} voorstellen={alleCategorieen}
+            zet={(w) => catVenster && (catVenster.waarde = w)} />
         </label>
         <span class="uitleg">{catVenster.ids.length} ×</span>
         <button type="submit" class="hoofd">{t("bib.bewaren")}</button>
         <button type="button" onclick={() => (catVenster = null)}>{t("bib.annuleren")}</button>
       </form>
     {/if}
-
-    <!-- PC2: voorstellen uit de bestaande categorieën -->
-    <datalist id="bib-categorieen">
-      {#each alleCategorieen as c (c)}<option value={c}></option>{/each}
-    </datalist>
 
     {#if formulier}
       <form class="formulier" data-testid="bib-formulier" onsubmit={(e) => { e.preventDefault(); void bewaren(); }}>
@@ -395,27 +397,25 @@
         <label>{t("bib.breedte")} <input type="number" min="0" step="0.1" bind:value={velden.breedte} data-testid="bib-breedte" /></label>
         <label>{t("bib.hoogte")} <input type="number" min="0" step="0.1" bind:value={velden.hoogte} data-testid="bib-hoogte" /></label>
         <label>{t("bib.looprichting")}
-          <select value={velden.looprichting ?? ""} onchange={(e) => {
-            const w = e.currentTarget.value;
-            if (w === "breedte" || w === "hoogte") velden.looprichting = w;
-            else delete velden.looprichting;
-          }}>
-            <option value="">{t("papier.lr.geen")}</option>
-            <option value="breedte">{t("papier.lr.breedte")}</option>
-            <option value="hoogte">{t("papier.lr.hoogte")}</option>
-          </select>
+          <Keuzelijst label={t("bib.looprichting")} waarde={velden.looprichting ?? ""}
+            kies={(w) => {
+              if (w === "breedte" || w === "hoogte") velden.looprichting = w;
+              else delete velden.looprichting;
+            }}
+            opties={[
+              { waarde: "", tekst: t("papier.lr.geen") },
+              { waarde: "breedte", tekst: t("papier.lr.breedte") },
+              { waarde: "hoogte", tekst: t("papier.lr.hoogte") },
+            ]} />
         </label>
         <label>{t("bib.soort")}
-          <select bind:value={velden.soort}>
-            <option value="papier">{t("papier.soortPapier")}</option>
-            <option value="linnen">{t("papier.soortLinnen")}</option>
-          </select>
+          <Keuzelijst label={t("bib.soort")} waarde={velden.soort ?? "papier"} kies={(w) => (velden.soort = w as "papier" | "linnen")}
+            opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }]} />
         </label>
-        <!-- PC2: vrije tekst met voorstellen -->
+        <!-- PC2: vrije tekst met voorstellen uit de bestaande categorieën (een lijst van de app, geen datalist) -->
         <label>{t("bib.categorie")}
-          <input type="text" maxlength="40" list="bib-categorieen" value={velden.categorie ?? ""} placeholder={t("bib.geenCategorie")} data-testid="bib-categorie"
-            oninput={(e) => {
-              const w = e.currentTarget.value;
+          <Voorstelveld testid="bib-categorie" maxlength={40} placeholder={t("bib.geenCategorie")} waarde={velden.categorie ?? ""} voorstellen={alleCategorieen}
+            zet={(w) => {
               if (w) velden.categorie = w;
               else delete velden.categorie;
             }} />
@@ -468,22 +468,23 @@
               {#if bib.urls[r.id]}
                 <img src={bib.urls[r.id]} alt="" />
               {:else}
-                <span class="geen-beeld" style:background={r.kleur} title={t("bib.nietGevonden")}></span>
+                <span class="geen-beeld" style:background={r.kleur} data-tip={t("bib.nietGevonden")}></span>
               {/if}
               {#if heeftBeeld(r)}
-                <!-- PW1: ⤢ rechtsonder in de miniatuur -->
-                <button type="button" class="ware-knop" title={t("bib.wareGrootte")} aria-label={t("bib.wareGrootte")} data-testid="kaart-ware"
-                  onclick={(e) => knop(e, () => (ware = r))} ondblclick={(e) => e.stopPropagation()}>⤢</button>
+                <!-- PW1: vergroten rechtsonder in de miniatuur (controle 0.8.4: icoon vergroten) -->
+                <button type="button" class="ware-knop" data-tip={t("bib.wareGrootte")} aria-label={t("bib.wareGrootte")} data-testid="kaart-ware"
+                  onclick={(e) => knop(e, () => (ware = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="vergroten" maat={14} /></button>
               {/if}
             </span>
             <!-- PK7: een stip in de hoofdkleur links van de naam -->
             <strong><span class="hoofdkleur" style:background={r.hoofdkleur ?? r.kleur} data-hoofdkleur={r.hoofdkleur ?? r.kleur}></span>{r.naam}</strong>
             <span class="maat">{maat(r)}</span>
             <span class="acties">
-              <button type="button" title={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
-                onclick={(e) => knop(e, () => beginBewerken(r))} ondblclick={(e) => e.stopPropagation()}>✎</button>
-              <button type="button" title={t("bib.verwijderen")} aria-label={t("bib.verwijderen")} data-testid="kaart-verwijderen"
-                onclick={(e) => knop(e, () => (weg = r))} ondblclick={(e) => e.stopPropagation()}>🗑</button>
+              <!-- controle 0.8.4: potlood (uit het Studio-icoon) en de prullenbak van de app -->
+              <button type="button" data-tip={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
+                onclick={(e) => knop(e, () => beginBewerken(r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="potlood" maat={16} /></button>
+              <button type="button" data-tip={t("bib.verwijderen")} aria-label={t("bib.verwijderen")} data-testid="kaart-verwijderen"
+                onclick={(e) => knop(e, () => (weg = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="delete" maat={16} /></button>
             </span>
           </div>
         {/each}
@@ -665,7 +666,7 @@
     outline: 2px solid var(--inkt);
     outline-offset: 1px;
   }
-  /* PB19: ✎ en 🗑 rechtsboven, zichtbaar bij hover en focus */
+  /* PB19: bewerken en verwijderen rechtsboven, zichtbaar bij hover en focus */
   .acties {
     position: absolute;
     top: 0.3rem;
@@ -679,9 +680,12 @@
     visibility: visible;
   }
   .acties button {
+    display: grid;
+    place-items: center;
     width: 1.6rem;
     height: 1.6rem;
     padding: 0;
+    color: var(--inkt);
     font-size: 0.85rem;
     line-height: 1;
     background: color-mix(in oklab, var(--papier) 92%, transparent);
@@ -698,9 +702,12 @@
     position: absolute;
     right: 3px;
     bottom: 3px;
+    display: grid;
+    place-items: center;
     width: 20px;
     height: 20px;
     padding: 0;
+    color: var(--inkt);
     font-size: 12px;
     line-height: 1;
     background: color-mix(in oklab, var(--papier) 70%, transparent);
@@ -748,7 +755,10 @@
     object-fit: cover;
     display: block;
   }
+  /* controle 0.8.4: de maat kleiner dan de naam */
   .maat {
     color: var(--inkt-55);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
   }
 </style>

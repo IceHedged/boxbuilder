@@ -34,7 +34,7 @@
       {#each groep.regels as d, i (i)}
         <tr class:doorgestreept={d.doorgestreept} class:eigen={d.eigenMaat} data-regel={d.label}>
           <th>
-            {#if d.eigenMaat}<span class="icoon" title={t("stuklijst.eigenMaat")}>◆</span>{/if}{d.label}
+            {#if d.eigenMaat}<span class="icoon" data-tip={t("stuklijst.eigenMaat")}>◆</span>{/if}{d.label}
           </th>
           <td>{naam(d.code)}</td>
           <td class="getal">{d.aantal}×</td>
@@ -44,7 +44,7 @@
               <br /><span class="parameter">{vul(t("stuklijst.parameter"), { maat: `${g(d.parameter.lengte)} × ${g(d.parameter.breedte)}` })}</span>
             {/if}
           </td>
-          <td>{#if d.meetNa}<span class="meetna" title={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
+          <td>{#if d.meetNa}<span class="meetna" data-tip={t("resultaat.meetNa")}>⟲ {t("resultaat.meetNa")}</span>{/if}</td>
         </tr>
       {/each}
     </tbody>

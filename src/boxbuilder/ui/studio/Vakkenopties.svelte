@@ -4,6 +4,7 @@
   // V4 breekt, gaat niet door (de reden in de tooltip van het fout-icoon).
   import { staat } from "../staat.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
+  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal, t } from "../../../i18n/taal.svelte";
   import { bewerk, controleer, kanKruis, type Bewerking } from "../../kern/bouwstenen/vakindeling";
@@ -39,19 +40,17 @@
   <button type="button" class="tknop" onclick={() => doe({ soort: "rij-erbij" })}>{t("vakken.rijErbij")}</button>
   <button type="button" class="tknop" disabled={vi.rijen.length < 2} onclick={() => doe({ soort: "rij-weg", rij: vi.rijen.length - 1 })}>{t("vakken.rijWeg")}</button>
   <span class="streep"></span>
-  <button type="button" class="tknop" title={vul(t("vakken.vakkenMin"), { n: "1" })} data-optie="vak-weg" onclick={() => doe({ soort: "vak-weg", rij: 0 })}>−</button>
+  <button type="button" class="tknop" data-tip={vul(t("vakken.vakkenMin"), { n: "1" })} data-optie="vak-weg" onclick={() => doe({ soort: "vak-weg", rij: 0 })}>−</button>
   <span class="tal">{vi.rijen[0]?.vakken.length ?? 0}</span>
-  <button type="button" class="tknop" title={vul(t("vakken.vakkenPlus"), { n: "1" })} data-optie="vak-erbij" onclick={() => doe({ soort: "vak-erbij", rij: 0 })}>+</button>
+  <button type="button" class="tknop" data-tip={vul(t("vakken.vakkenPlus"), { n: "1" })} data-optie="vak-erbij" onclick={() => doe({ soort: "vak-erbij", rij: 0 })}>+</button>
   <span class="streep"></span>
   <button type="button" class="tknop" onclick={() => doe({ soort: "draai" })}>{t("vakken.draai")}</button>
   <button type="button" class="tknop" onclick={() => doe({ soort: "gelijk" })}>{t("vakken.gelijk")}</button>
   {#if kanKruis(vi, segment.netto, segment.maten.ts) || vi.methode === "kruis"}
-  <select aria-label={t("vakken.methode")} value={vi.methode} onchange={(e) => doe({ soort: "methode", methode: e.currentTarget.value === "kruis" ? "kruis" : "doorlopend" })}>
-    <option value="doorlopend">{t("vakken.methode.doorlopend")}</option>
-    <option value="kruis">{t("vakken.methode.kruis")}</option>
-  </select>
+  <Keuzelijst label={t("vakken.methode")} waarde={vi.methode} kies={(w) => doe({ soort: "methode", methode: w === "kruis" ? "kruis" : "doorlopend" })}
+    opties={[{ waarde: "doorlopend", tekst: t("vakken.methode.doorlopend") }, { waarde: "kruis", tekst: t("vakken.methode.kruis") }]} />
   {/if}
-  {#if fout}<span data-fout title={fout} role="alert" aria-label={fout}><Icoon naam="fout" maat={16} accent /></span>{/if}
+  {#if fout}<span data-fout data-tip={fout} role="alert" aria-label={fout}><Icoon naam="fout" maat={16} accent /></span>{/if}
 </span>
 
 <style>
@@ -70,9 +69,5 @@
     min-width: 16px;
     text-align: center;
     font-variant-numeric: tabular-nums;
-  }
-  select {
-    font: inherit;
-    height: 24px;
   }
 </style>

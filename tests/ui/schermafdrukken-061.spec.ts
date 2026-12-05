@@ -2,6 +2,7 @@
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-061), anders overgeslagen.
 import { test, type Page } from "@playwright/test";
 import { naarStudio, naarHoofdmenu, openDicht } from "./helpers/box";
+import { kiesUit } from "./helpers/keuzelijst";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
@@ -53,11 +54,7 @@ test("W6: bakkentoren Bekleed alle bakken uit", async ({ page }) => {
   await nieuw(page, "bakkentoren");
   await page.getByTestId("alle-bakken").uncheck();
   await page.waitForTimeout(300);
-  await page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first().selectOption({ label: "● Sierpapier 2" }).catch(async () => {
-    const s = page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] select').first();
-    const waarde = await s.locator("option", { hasText: "Sierpapier 2" }).getAttribute("value");
-    await s.selectOption(waarde!);
-  });
+  await kiesUit(page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] [role=combobox]').first(), "Sierpapier 2");
   await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(600);

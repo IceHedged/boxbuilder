@@ -457,7 +457,7 @@
       {#if meldingen.length}<Icoon naam="waarschuwing" maat={14} accent />{vul(t("box.e.meldingen"), { n: String(meldingen.length) })}{:else}<Icoon naam="goed" maat={14} />{t("box.e.geenMeldingen")}{/if}
     </button>
     <span class="split uitklap">
-      <button type="button" class="primair" disabled={!!exportGrijs} title={exportGrijs ?? `${t("box.e.exporteren")} (Ctrl+E)`} onclick={() => void exporteer("pdf")}><Icoon naam="export" />{t("box.e.exporteren")}</button>
+      <button type="button" class="primair" disabled={!!exportGrijs} data-tip={exportGrijs ?? `${t("box.e.exporteren")} (Ctrl+E)`} onclick={() => void exporteer("pdf")}><Icoon naam="export" />{t("box.e.exporteren")}</button>
       <button type="button" class="primair pijl" aria-label={t("box.e.meer")} aria-haspopup="true" aria-expanded={open_ === "split"} disabled={!!bezig} onclick={() => (open_ = open_ === "split" ? null : "split")}>▾</button>
       {#if open_ === "split"}<Dropdown regels={splitRegels} sluit={() => (open_ = null)} rechts />{/if}
       {#if mapPad && open_ !== "split"}<MapOpenen open={() => { void toonInVerkenner(mapPad ?? ""); mapPad = null; }} sluit={() => (mapPad = null)} />{/if}
@@ -524,7 +524,7 @@
   <div class="statusbalk">
     <div class="hulp"><span>{t("box.e.hulp")}</span></div>
     <div><Icoon naam="vellen" maat={14} />{vul(t("box.e.delen"), { n: String(delen), pdf: pdfAan ? t("box.e.eenPdf") : t("box.e.geenPdf") })}</div>
-    <div class="pad" title={map}><Icoon naam="map" maat={14} />{map || t("box.e.downloads")}</div>
+    <div class="pad" data-tip={map}><Icoon naam="map" maat={14} />{map || t("box.e.downloads")}</div>
     <div data-laatste>{vul(t("box.e.laatste"), { tijd: laatste ?? "–" })}</div>
     {#if bezig}<div role="status">{vul(t("box.e.bezig"), { wat: bezig })}</div>{/if}
   </div>

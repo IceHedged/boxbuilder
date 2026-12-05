@@ -5,6 +5,7 @@
   import { taal, t, zetTaal } from "../../i18n/taal.svelte";
   import { vul } from "../../i18n";
   import Toast from "../../gedeeld/ui/raam/Toast.svelte";
+  import Tooltip from "../../gedeeld/ui/raam/Tooltip.svelte";
   import type { MenuRegel, Scherm } from "../../gedeeld/ui/raam/menu";
   import { schrijfOntwerp } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
@@ -138,6 +139,8 @@
     <ExportScherm actief {kiesScherm} {naarStart} {naarHoofdmenu} {taalMenu} {overBound} />
   </div>
 {/if}
+<!-- controle 0.8.4: één tooltip voor alle elementen met data-tip, zoals in StabApp (U4, U8) -->
+<Tooltip />
 {#if melding}
   <div class="toasts"><Toast soort="info" tekst={melding} sluit={() => (melding = null)} /></div>
 {/if}

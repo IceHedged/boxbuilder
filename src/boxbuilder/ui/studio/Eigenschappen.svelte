@@ -16,6 +16,7 @@
   import { untrack } from "svelte";
   import Getalveld from "../Getalveld.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
+  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Bakkentorenpaneel from "../Bakkentorenpaneel.svelte";
   import Deellijnpaneel from "../Deellijnpaneel.svelte";
   import Sluitingpaneel from "../Sluitingpaneel.svelte";
@@ -399,13 +400,14 @@
           <label class="keuze profiel">
             <Icoon naam="profiel" maat={20} />
             <span>{t("bb.profiel")}</span>
-            <select aria-label={t("bb.profiel")} onchange={(e) => kiesProfiel(e.currentTarget.value)}>
-              {#if status.soort === "eigen"}<option value="" selected>{status.naam ? `${status.naam} (${t("bb.profiel.eigen")})` : t("bb.profiel.eigen")}</option>{/if}
-              {#each profielen.lijst as p (p.naam)}
-                <!-- selected per optie: de lijst kan in dezelfde stap een nieuw profiel krijgen -->
-                <option value={p.naam} selected={status.soort === "profiel" && status.profiel.naam === p.naam}>{p.naam}{status.soort === "profiel" && status.profiel.naam === p.naam && status.gewijzigd ? " •" : ""}</option>
-              {/each}
-            </select>
+            <Keuzelijst label={t("bb.profiel")} waarde={status.soort === "profiel" ? status.profiel.naam : ""} kies={kiesProfiel}
+              opties={[
+                ...(status.soort === "eigen" ? [{ waarde: "", tekst: status.naam ? `${status.naam} (${t("bb.profiel.eigen")})` : t("bb.profiel.eigen") }] : []),
+                ...profielen.lijst.map((p) => ({
+                  waarde: p.naam,
+                  tekst: `${p.naam}${status.soort === "profiel" && status.profiel.naam === p.naam && status.gewijzigd ? " •" : ""}`,
+                })),
+              ]} />
           </label>
           {#if status.soort === "eigen" || status.gewijzigd}
             <div class="profielknoppen">
@@ -423,13 +425,12 @@
               slot={r.slot} onslot={r.onslot} meet={r.meet} onwijzig={r.onwijzig} />
           {:else}
             {@const b = begripVeld(tpl, r.naam, r.tekst)}
-            <label class="keuze" title={b.tip} data-keuze={r.naam}>
+            <label class="keuze" data-tip={b.tip} data-keuze={r.naam}>
               <Icoon naam={g.icoon} maat={20} />
               {#if r.opties}
                 <span>{r.tekst}</span>
-                <select value={r.waarde} onchange={(e) => r.zet(r.naam === "binnenbodem" ? e.currentTarget.value : Number(e.currentTarget.value))}>
-                  {#each r.opties as op (op.waarde)}<option value={op.waarde}>{op.tekst}</option>{/each}
-                </select>
+                <Keuzelijst label={r.tekst} waarde={String(r.waarde)} kies={(w) => r.zet(r.naam === "binnenbodem" ? w : Number(w))}
+                  opties={r.opties.map((op) => ({ waarde: String(op.waarde), tekst: op.tekst }))} />
               {:else}
                 <span>{r.tekst}</span>
                 <input type="checkbox" checked={r.waarde === 1} onchange={(e) => r.zet(e.currentTarget.checked ? 1 : 0)} />
@@ -583,8 +584,7 @@
     color: inherit;
     cursor: pointer;
   }
-  .keuze select {
-    font: inherit;
+  .keuze :global(.keuzelijst) {
     max-width: 140px;
   }
 </style>

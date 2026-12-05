@@ -48,7 +48,7 @@
     {/if}
     {#if s}
       <p class="plaatsen" data-testid="sluiting-plaatsen">
-        {#if s.vastgezet}<span title={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
+        {#if s.vastgezet}<span data-tip={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
         {t("sluitingpaneel.plaatsen")}: {s.posities.map(g).join(", ")} mm
       </p>
       <label class="vink"><input type="checkbox" bind:checked={symmetrie} /> {t("sluitingpaneel.symmetrie")}</label>

@@ -2,6 +2,7 @@
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-05), anders overgeslagen.
 import { expect, test } from "@playwright/test";
 import { naarStudio, naarHoofdmenu, inStudio, openDicht } from "./helpers/box";
+import { kiesUit } from "./helpers/keuzelijst";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
@@ -73,7 +74,7 @@ test("Y10: D7 kappen open, klep open", async ({ page }) => {
 
 test("Y11: veelhoekbak, 8 zijden, kraag + deksel, deksel open", async ({ page }) => {
   await nieuw(page, "veelhoek");
-  await page.getByRole("combobox", { name: "Bovenkant" }).selectOption("2");
+  await kiesUit(page.getByRole("combobox", { name: "Bovenkant" }), 2);
   await openDicht(page);
   await page.locator("[data-open-dicht]").getByRole("slider", { name: "Deksel" }).fill("1");
   await page.waitForTimeout(800);

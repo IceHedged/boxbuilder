@@ -64,7 +64,7 @@
   }
 </script>
 
-<span class="maatinvoer" class:fout={reden !== ""} style={`left:${x}px;top:${y}px`} title={reden || undefined} data-maatinvoer>
+<span class="maatinvoer" class:fout={reden !== ""} style={`left:${x}px;top:${y}px`} data-tip={reden || undefined} data-maatinvoer>
   <input
     bind:this={el}
     type="text"

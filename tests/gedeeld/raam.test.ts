@@ -71,3 +71,17 @@ describe("GD5: iconen komen uit img/icons/ui/", () => {
       expect(namen.has(n), n).toBe(true);
   });
 });
+
+describe("controle 0.8.4: iconen zonder metadata, en de nieuwe iconen van de papierbibliotheek", () => {
+  it("een icoon heeft geen <metadata> (C2PA-tekst kwam in de naam van elke knop met een icoon)", async () => {
+    const { icoonSvg } = await import("../../src/gedeeld/ui/raam/iconen");
+    for (const n of ["templates", "ontwerpen", "papier", "b-x"]) {
+      expect(icoonSvg(n), n).not.toMatch(/<metadata|c2pa:manifest/);
+      expect(icoonSvg(n), n).toMatch(/^<svg [^>]*aria-hidden="true"/);
+    }
+  });
+  it("potlood (uit het Studio-icoon), vergroten en scan-toevoegen staan in img/icons/ui/", () => {
+    const namen = new Set(readdirSync(join(wortel, "img", "icons", "ui")).map((n) => n.replace(/\.svg$/, "")));
+    for (const n of ["potlood", "vergroten", "scan-toevoegen", "delete", "sluiten"]) expect(namen.has(n), n).toBe(true);
+  });
+});

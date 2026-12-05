@@ -45,7 +45,7 @@ test("EV5, BG1: een veld: icoon, woord, getal met eenheid; de oude naam en de le
   await expect(rij.locator("label")).toHaveText("lengte");
   await expect(rij.locator(".icoon")).toHaveCount(1);
   await expect(rij).toHaveAttribute("data-begrip", "x");
-  await expect(rij).toHaveAttribute("title", /Li/);
+  await expect(rij).toHaveAttribute("data-tip", /Li/);
   await expect(rij.locator(".eenheid")).toHaveText("mm");
 });
 
@@ -102,7 +102,7 @@ test("EV6: pijl 1 mm, Shift 10, Alt 0,1; een som mag; fout = rand en icoon, rede
   await expect(li).toHaveAttribute("aria-invalid", "true");
   const fout = eig(page).locator(".veld", { has: li }).locator("[data-fout]");
   await expect(fout).toBeVisible();
-  await expect(fout).toHaveAttribute("title", /.+/);
+  await expect(fout).toHaveAttribute("data-tip", /.+/);
 });
 
 test("EV7: Nagemeten: de meetlat opent 'gemeten [ ] mm'; een nagemeten maat toont een stip", async ({ page }) => {

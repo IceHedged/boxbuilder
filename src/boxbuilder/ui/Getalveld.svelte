@@ -145,15 +145,15 @@
   />
 {/snippet}
 
-<div class="veld" class:fout class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} title={tip}>
+<div class="veld" class:fout class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} data-tip={tip}>
   {#if icoon !== undefined}<span class="ic"><Icoon naam={icoon} maat={20} /></span>{/if}
-  <label for={id}>{label}{#if meet?.waarde !== undefined}<span class="stip" data-nagemeten title={t("bb.nagemeten")}></span>{/if}</label>
+  <label for={id}>{label}{#if meet?.waarde !== undefined}<span class="stip" data-nagemeten data-tip={t("bb.nagemeten")}></span>{/if}</label>
   {#if isAantal}
     <span class="stapper">
-      <button type="button" title={t("veld.minder")} disabled={uit || waarde === undefined || (groter ? waarde - 1 <= min : waarde - 1 < min)}
+      <button type="button" data-tip={t("veld.minder")} disabled={uit || waarde === undefined || (groter ? waarde - 1 <= min : waarde - 1 < min)}
         onclick={() => waarde !== undefined && onwijzig(waarde - 1)}>−</button>
       {@render invoer()}
-      <button type="button" title={t("veld.meer")} disabled={uit || waarde === undefined || (max !== undefined && waarde + 1 > max)}
+      <button type="button" data-tip={t("veld.meer")} disabled={uit || waarde === undefined || (max !== undefined && waarde + 1 > max)}
         onclick={() => waarde !== undefined && onwijzig(waarde + 1)}>+</button>
     </span>
     <span class="eenheid">{eenheidTekst}</span>
@@ -165,13 +165,13 @@
   {/if}
   <span class="na">
     {#if fout}
-      <span data-fout title={reden}><Icoon naam="fout" maat={14} accent /></span>
+      <span data-fout data-tip={reden}><Icoon naam="fout" maat={14} accent /></span>
     {:else if slot && onslot}
-      <button type="button" class="klein" class:open={slot === "vrij"} aria-label={slotTip} title={slotTip} aria-pressed={slot === "vrij"} onclick={onslot}><Icoon naam="slot" maat={14} /></button>
+      <button type="button" class="klein" class:open={slot === "vrij"} aria-label={slotTip} data-tip={slotTip} aria-pressed={slot === "vrij"} onclick={onslot}><Icoon naam="slot" maat={14} /></button>
     {:else if slot}
-      <span class="klein" title={slotTip}><Icoon naam="slot" maat={14} /></span>
+      <span class="klein" data-tip={slotTip}><Icoon naam="slot" maat={14} /></span>
     {:else if meet}
-      <button type="button" class="klein" aria-label={t("bb.meet")} title={t("bb.meet")} aria-expanded={meetOpen} onclick={() => (meetOpen = !meetOpen)}><Icoon naam="ruler" maat={14} /></button>
+      <button type="button" class="klein" aria-label={t("bb.meet")} data-tip={t("bb.meet")} aria-expanded={meetOpen} onclick={() => (meetOpen = !meetOpen)}><Icoon naam="ruler" maat={14} /></button>
     {/if}
   </span>
 </div>
