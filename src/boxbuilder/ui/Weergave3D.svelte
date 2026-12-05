@@ -7,6 +7,7 @@
   import type { SleepAs } from "../kern/ruimte";
   import { t } from "../../i18n/taal.svelte";
   import { bib, werkbeeld } from "./bibliotheekopslag.svelte";
+  import Maatlaag, { type ToonMaat } from "./Maatlaag.svelte";
 
   let {
     blokken,
@@ -33,6 +34,7 @@
     vasteHoek = null,
     onsluiting,
     onsluitingauto,
+    maten = [],
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -69,7 +71,12 @@
     /** SG3–SG6: pen, lus of lusje verslepen; dubbelklik = automatisch. */
     onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
     onsluitingauto?: (s: SleepAs) => void;
+    /** Bouwplan 0.8.4, MO2, MO3: de maatlijnen op het model (SVG-laag). */
+    maten?: ToonMaat[];
   } = $props();
+
+  // MO5: elk nieuw beeld (camera, zoom, open en dicht) tekent de maatlijnen opnieuw
+  let beeld = $state(0);
 
   let houder: HTMLDivElement;
   let weergave = $state<Weergave | null>(null);
@@ -86,6 +93,9 @@
       return;
     }
     weergave = w;
+    w.onTeken = () => {
+      if (maten.length > 0) beeld++;
+    };
     // rooktest (H16.4): schermpunt van een blokzijde, voor een klik met het penseel
     (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
     // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
@@ -188,6 +198,10 @@
 
 <div class="weergave" bind:this={houder} data-testid="weergave3d">
   {#if geen3d}<p class="geen3d">{t("drie-d.geen")}</p>{/if}
+  {#if weergave && maten.length > 0}
+    {@const w = weergave}
+    <Maatlaag {maten} versie={beeld} naarScherm={(p) => w.naarScherm(p)} />
+  {/if}
 </div>
 
 <style>
@@ -197,6 +211,7 @@
     text-align: center;
   }
   .weergave {
+    position: relative;
     width: 100%;
     height: 100%;
     min-height: 0;

@@ -282,7 +282,7 @@
 | I198 | Esc sluit popups en menu's | Draaipopup, PapierMenu, Templatekeuze | Esc sluit dialoog, menu, popup; zet het penseel uit; anders gereedschap Kiezen (GD6) | – | ui/palet (PS4), ui/papierbibliotheek (PB19–PB27) |
 | I199 | Ctrl+S, Ctrl+Z, Ctrl+Y (ook Ctrl+Shift+Z), Ctrl+0, Ctrl+E, F1 | – (nieuw) | Zelfde werking als in StabApp (GD6, OM2); Ctrl+0 = Passend; F1 = Help › Sneltoetsen | – | ui/studio (BB-B11), ui/rooktest; Ctrl+Z/Y: ui/geschiedenis (OM2); Ctrl+0, F1: hand |
 | I200 | V Kiezen, B Penseel, I Pipet, E Gum, R Papier draaien, P Sluiting, D Deellijn, W Vakken, Q Meten, F Vrij boetseren | – (nieuw) | Gereedschapsvenster (BB-B11, 6.3) | – | ui/studio (BB-B11, T6) |
-| I201 | M = Maten tonen | – (nieuw) | Werkbalk + Beeld (MO3) | – | nieuw H |
+| I201 | M = Maten tonen | – (nieuw) | Werkbalk + Beeld + M (MO3): de velden van Eenvoudig in inkt; grijs buiten 3D en tijdens vrij boetseren ⚑ | – | ui/maatlijnen (MO3) |
 | I202 | F4 = Eigenschappen; F5, F6, F7 = 3D, Uitslag, Vellen | – (nieuw) | Venster Eigenschappen (EV1); weergaven (6.10) | – | ui/studio (6.10) |
 
 ## 16. Nieuw in 0.8.4 (geen functie nu)
@@ -295,7 +295,7 @@
 | I206 | Materiaalprofielen | – (nieuw) | Eigenschappen › Materiaal + Bekleden › Materiaalprofielen… (8) | `data-profiel` | unit/materiaalprofiel (MP1–MP3, MP5, MP8), ui/geschiedenis (MP4–MP7) |
 | I207 | Pipet | – (nieuw) | Gereedschap Pipet (I) (BB-B10) | – | ui/studio (6.3, BB-B10: Pipet) |
 | I208 | Meten (optioneel, grijs) | – (nieuw) | Gereedschap Meten (Q), grijs (BB-B10) | – | ui/studio (GR2) |
-| I209 | Maat op het model: oplichten, Maten tonen | – (nieuw) | SVG-laag over het canvas (MO1–MO3, MO5) | – | nieuw H (MO6) |
+| I209 | Maat op het model: oplichten, Maten tonen | – (nieuw) | `Maatlaag` (SVG-laag over het canvas) uit `kern/maatlijnen.ts`; muis op of focus in een veld van Eigenschappen (MO1–MO3, MO5) | – | unit/maatlijnen (MO1, MO6), ui/maatlijnen (MO2, MO3, MO5) |
 | I210 | Maat op het model: typen op het model | – (nieuw) | Dubbelklik op een maatlabel (MO4) | – | hand (J) |
 | I211 | Menu's Bestand · Bewerken · Beeld · Ontwerp · Bekleden · Venster · Help | – (nieuw) | Rij 1 (RM2, RM3) | – | ui/studio (RM2) |
 | I212 | Infoblok in het menu Ontwerp | – (nieuw) | Ontwerp: template, buitenmaat, delen, karton, berekende maten (RM2) | – | ui/studio (RM2) |

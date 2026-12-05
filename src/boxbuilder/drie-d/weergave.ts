@@ -93,6 +93,8 @@ export class Weergave {
   onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
   onSluitingAuto?: (s: SleepAs) => void;
   private vorigeGreep: { id: string; tijd: number } | null = null;
+  /** MO5: na elk beeld (camera, zoom, open en dicht): de maatlijnen volgen. */
+  onTeken?: () => void;
 
   constructor(private readonly houder: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -979,6 +981,43 @@ export class Weergave {
     // met demping blijft de camera nog even uitlopen; update() meldt dat
     if (this.controls.update()) bezig = true;
     this.renderer.render(this.scene, this.camera);
+    this.onTeken?.();
     if (bezig) this.vraagTeken();
   };
+
+  /**
+   * Bouwplan 0.8.4, MO2, MO5: schermpunten (px in het canvas) van punten in wereldcoördinaten van het dichte model.
+   * Een punt dat een blok volgt (deksel, klep, lade), beweegt met dat blok mee; een punt van een verborgen deel
+   * (bovenaanzicht) of achter de camera is null.
+   */
+  naarScherm(punten: { p: [number, number, number]; volgt?: string }[]): ({ x: number; y: number } | null)[] {
+    const doek = this.renderer.domElement;
+    const b = doek.clientWidth;
+    const h = doek.clientHeight;
+    this.scene.updateMatrixWorld();
+    const delen = new Map<string, THREE.Object3D>();
+    const deel = (id: string) => {
+      if (delen.size === 0) this.scene.traverse((o) => o.name && !delen.has(o.name) && delen.set(o.name, o));
+      return delen.get(id);
+    };
+    const zichtbaar = (o: THREE.Object3D) => {
+      for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false;
+      return true;
+    };
+    return punten.map(({ p, volgt }) => {
+      const v = new THREE.Vector3(...p);
+      if (volgt) {
+        const d = deel(volgt);
+        const blok = this.blokPerId.get(volgt);
+        if (d && blok) {
+          if (!zichtbaar(d)) return null;
+          v.sub(new THREE.Vector3((blok.min[0] + blok.max[0]) / 2, (blok.min[1] + blok.max[1]) / 2, (blok.min[2] + blok.max[2]) / 2));
+          d.localToWorld(v);
+        }
+      }
+      const q = v.project(this.camera);
+      if (q.z > 1 || q.z < -1) return null;
+      return { x: ((q.x + 1) / 2) * b, y: ((1 - q.y) / 2) * h };
+    });
+  }
 }

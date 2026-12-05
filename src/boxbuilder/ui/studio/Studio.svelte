@@ -28,6 +28,7 @@
   import MapOpenen from "../../../gedeeld/ui/MapOpenen.svelte";
   import { taal, t } from "../../../i18n/taal.svelte";
   import { vul, type Sleutel } from "../../../i18n";
+  import { maatlijnen, type Maat } from "../../kern/maatlijnen";
   import { berekenMaten } from "../../kern/maten";
   import { controleerBoek } from "../../../koppeling/controleer";
   import { leesOntwerp, schrijfOntwerp, type Bestandsfout } from "../../kern/bestand";
@@ -107,6 +108,13 @@
   // Plan 0.2: elke template geeft karton, 3D-blokken en buitenmaat; de kraagdoos heeft daarnaast
   // uitslagen, papier en handleiding (de andere templates volgen in T8–T11).
   const resultaat = $derived(berekenTemplate(staat.ontwerp));
+
+  /** De parameter van een veld in Eigenschappen (id van het invoerveld; bt- en dl- zijn panelen). */
+  function maatVan(doel: EventTarget | null): string | null {
+    const veld = doel instanceof Element ? doel.closest(".veld") : null;
+    const id = veld?.querySelector("input")?.id;
+    return id ? id.replace(/^(bt|dl)-/, "") : null;
+  }
   // H17.6, KB3: botsingshoeken één keer per wijziging; rood volgt de schuif "open – dicht"
   // 8.6, KB (D7): de botsing rekent met de stand van de schuiven die meetellen (kappen); alleen opnieuw als die verandert
   const botsStand = $derived(JSON.stringify(Object.fromEntries((resultaat.lades ?? []).filter((l) => l.botsing).map((l) => [l.id, ladeStand[l.id] ?? 0]))));
@@ -121,6 +129,30 @@
   const dikte = $derived(staat.ontwerp.instellingen.t ?? standaardInstellingen.t);
   // H8: vrij boetseren: de vorm volgt het log (en een handeling die nog bezig is); B5: uitzonderingen en vrije delen
   const vrij = $derived(staat.ontwerp.modus === "vrij");
+
+  // ---- 6.7, MO2, MO3: maat op het model ----
+  /** MO3: Maten tonen (werkbalk, Beeld, M). */
+  let matenAan = $state(false);
+  /** MO2: het veld onder de muis gaat voor het veld met de focus. */
+  let maatMuis = $state<string | null>(null);
+  let maatFocus = $state<string | null>(null);
+  const actieveMaat = $derived(maatMuis ?? maatFocus);
+  const alleMaten = $derived(maatlijnen(staat.ontwerp, resultaat));
+  /** MO3: de velden van Eenvoudig (uit Eigenschappen) en de invoer van de template (de panelen, bijv. bakkentoren). */
+  let eenvoudig = $state<string[]>([]);
+  const eenvoudigeMaten = $derived(new Set([...eenvoudig, ...Object.keys(TEMPLATE_INFO[staat.ontwerp.template]?.invoer ?? {})]));
+  function maatTekst(m: Maat): string {
+    if (m.naam === "n") return getal(taal.huidig, Math.round(m.waarde));
+    const w = getal(taal.huidig, Math.round(m.waarde * 10) / 10);
+    return m.naam === "hoek" ? `${w}°` : w;
+  }
+  const getoondeMaten = $derived(
+    vrij
+      ? []
+      : alleMaten
+          .filter((m) => m.naam === actieveMaat || (matenAan && eenvoudigeMaten.has(m.naam)))
+          .map((m) => ({ maat: m, actief: m.naam === actieveMaat, tekst: maatTekst(m) })),
+  );
   let selectie = $state<string | null>(null);
   let bezig = $state<Wijziging[]>([]);
   let popup = $state(false);
@@ -741,7 +773,7 @@
         { icoon: "fit_to_frame", naam: t("box.studio.passend"), toets: "Ctrl+0", doe: () => drieD?.passend() },
         { icoon: "bovenaanzicht", naam: t("box.studio.boven"), toets: "T", vink: staat.bovenaanzicht, grijs: heeftVakken && !vrij ? null : t("box.gr.geenVakken"), doe: () => (staat.bovenaanzicht = !staat.bovenaanzicht) },
         "-",
-        { icoon: "maten-tonen", naam: t("box.studio.maten"), toets: "M", grijs: t("box.gr.nogNiet") },
+        { icoon: "maten-tonen", naam: t("box.studio.maten"), toets: "M", vink: matenAan, grijs: staat.weergave === "3d" && !vrij ? null : t("box.studio.alleen3d"), doe: () => (matenAan = !matenAan) },
         { icoon: "scharnier", naam: t("box.studio.scharnieren"), toets: "S", vink: scharnierAan, grijs: linnenScharnieren.length ? null : t("box.studio.geenScharnieren"), doe: () => (scharnierAan = !scharnierAan) },
         { icoon: "open-dicht", naam: t("box.studio.openDicht"), vink: openDichtOpen, grijs: heeftBeweging ? null : t("box.studio.geenBeweging"), doe: () => (openDichtOpen = !openDichtOpen) },
         ...(taalMenu ? ["-" as const, taalMenu] : []),
@@ -866,6 +898,7 @@
     }
     // SZ1, GR4: S blijft Scharnieren tonen
     if (k === "s") scharnierAan = !scharnierAan;
+    else if (k === "m" && staat.weergave === "3d" && !vrij) matenAan = !matenAan;
     else if (k === "t" && heeftVakken && !vrij) staat.bovenaanzicht = !staat.bovenaanzicht;
     else if (e.key === "Delete" && vrij) verwijderGekozen();
     else if (TOETS_GEREEDSCHAP[k]) kiesGereedschap(TOETS_GEREEDSCHAP[k]!);
@@ -956,7 +989,7 @@
     <Knop icoon="fit_to_frame" tip={tip(t("box.studio.passend"), "Ctrl+0")} grijs={staat.weergave === "3d" ? null : t("box.studio.alleen3d")} onclick={() => drieD?.passend()} />
     <Knop icoon="bovenaanzicht" tip={tip(t("box.studio.boven"), "T")} aan={staat.bovenaanzicht} grijs={heeftVakken && !vrij ? null : t("box.gr.geenVakken")} onclick={() => (staat.bovenaanzicht = !staat.bovenaanzicht)} />
     <!-- 6.7 (stap H): Maten tonen -->
-    <Knop icoon="maten-tonen" tip={tip(t("box.studio.maten"), "M")} grijs={t("box.gr.nogNiet")} />
+    <Knop icoon="maten-tonen" tip={tip(t("box.studio.maten"), "M")} aan={matenAan} grijs={staat.weergave === "3d" && !vrij ? null : t("box.studio.alleen3d")} onclick={() => (matenAan = !matenAan)} />
     <Knop icoon="scharnier" tip={tip(t("box.studio.scharnieren"), "S")} aan={scharnierAan} grijs={linnenScharnieren.length && !vrij ? null : t("box.studio.geenScharnieren")} onclick={() => (scharnierAan = !scharnierAan)} />
     <Knop icoon="open-dicht" tip={t("box.studio.openDicht")} aan={openDichtOpen} grijs={heeftBeweging && !vrij ? null : t("box.studio.geenBeweging")} onclick={() => (openDichtOpen = !openDichtOpen)} />
     <span class="streep"></span>
@@ -1009,7 +1042,7 @@
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
         open={openStand} {ladeStand} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
         kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
-        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} />
+        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={getoondeMaten} />
     {:else if staat.weergave === "uitslagen"}
       <div class="blad" class:rechtsvrij={vensters.eigenschappen || vensters.bekleding} class:bovenvrij={vensters.palet && !vrij}><VlakUitslagen uitslagen={vlakUitslagen} /></div>
     {:else}
@@ -1049,12 +1082,14 @@
     {#if vensters.eigenschappen}
       <!-- EV1: vast aan de rechterrand, 304 px -->
       <Zwevend sleutel="box.eigenschappen" titel={t("box.venster.eigenschappen")} woord={t("box.venster.eigenschappen")} rechts breedte={EIGENSCHAPPEN_BREEDTE} y={0} hoogte={undefined} doorzichtig={vensters.doorzichtig} sluit={() => wissel("eigenschappen")}>
-        <div class="vensterlijf panelen" data-eigenschappen>
+        <div class="vensterlijf panelen" data-eigenschappen role="presentation"
+          onpointerover={(e) => (maatMuis = maatVan(e.target))} onpointerleave={() => (maatMuis = null)}
+          onfocusin={(e) => (maatFocus = maatVan(e.target))} onfocusout={() => (maatFocus = null)}>
           {#if vrij}
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
-            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie kies={kiesVlak} />
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie bind:eenvoudig kies={kiesVlak} />
           {/if}
         </div>
       </Zwevend>

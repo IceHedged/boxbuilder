@@ -47,8 +47,10 @@
     symmetrie?: boolean;
     /** EV4: het vlak dat in 3D is aangeklikt (n telt elke klik, ook op hetzelfde vlak). */
     kies?: { vlak: string; n: number } | null;
+    /** MO3: de velden van Eenvoudig (namen), voor Maten tonen. */
+    eenvoudig?: string[];
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, eenvoudig = $bindable([]) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
@@ -241,6 +243,12 @@
     }
     uit.push(...materiaal(o.template === "bakkentoren"));
     return uit;
+  });
+
+  // MO3: de velden van Eenvoudig (ook als Alles aan staat)
+  $effect(() => {
+    const namen = rijen.filter((r) => r.soort === "veld" && !r.alles).map((r) => r.naam);
+    if (namen.join() !== untrack(() => eenvoudig).join()) eenvoudig = namen;
   });
 
   // ---- MP3–MP5: het materiaalprofiel (bovenaan de groep Materiaal, EV8) ----
