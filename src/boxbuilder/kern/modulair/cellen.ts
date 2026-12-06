@@ -36,6 +36,12 @@ export interface NiveauMaat {
    */
   moduleHoogte?: number;
   /**
+   * DR3, DK8, V38 (bouwplan 0.8.6): hangen boven deze cel richels, dan staat een losse bak tussen de richels (hij gaat
+   * recht omhoog uit zijn cel): de cel voor de bak is aan elke richelzijde ts smaller, zoals onder steunen. De volle maat
+   * (`netto`) blijft voor wat horizontaal schuift (een lade, LC3). Zonder richels: geen.
+   */
+  bakRuimte?: { lengte: number; breedte: number; x: number; y: number };
+  /**
    * DR6, DK3, DK5 (bouwplan 0.8.6): de bovenkant (karton) van de drager boven deze cel, vanaf haar vloer: van het niveau
    * erboven of de deksteunen van het bovenste niveau. Zo hoog wordt een dragend schot. Zonder drager erboven: geen.
    */
@@ -128,16 +134,24 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const plafond = i < N - 1 ? vloer[i + 1]! - (tussen(i) ? ts : 0) : Hr;
       const onderDek = boven ? boven.basis + boven.top + p : plafond;
       const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek : undefined;
+      // DR3, DK8, V38: de richels direct boven deze cel (een richel hangt alleen in de cel eronder, DR2)
+      const r = (zijde: Steun["zijde"]) => steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel).length;
+      const lengte = v.b - (n("links") + n("rechts")) * ts;
+      const breedte = v.h - (n("achter") + n("voor")) * ts;
+      const x = v.x + n("links") * ts;
+      const y = v.y + n("achter") * ts;
+      const bakRuimte = richel ? { lengte: lengte - (r("links") + r("rechts")) * ts, breedte: breedte - (r("achter") + r("voor")) * ts, x: x + r("links") * ts, y: y + r("achter") * ts } : undefined;
       return {
         niveau: i,
         ...(hoogten[i]!.hoogte !== undefined ? { hoogte: hoogten[i]!.hoogte! } : {}),
         vastgezet: hoogten[i]!.vastgezet,
         vloer: vloer[i]!,
-        netto: { lengte: v.b - (n("links") + n("rechts")) * ts, breedte: v.h - (n("achter") + n("voor")) * ts, hoogte: plafond - vloer[i]! },
-        x: v.x + n("links") * ts,
-        y: v.y + n("achter") * ts,
+        netto: { lengte, breedte, hoogte: plafond - vloer[i]! },
+        x,
+        y,
         ...(i > 0 ? { drager: dragerVan(bron), ...(bron.dragerSoort ? { dragerSoort: bron.dragerSoort } : {}) } : {}),
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
+        ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
         ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top } } : {}),
         bron,
@@ -222,9 +236,11 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)
         // DR3: onder een richel is de cel voor de bak zo hoog als de onderkant van de richel
-        const m = losseBakMaten(n.moduleHoogte === undefined ? n.netto : { ...n.netto, hoogte: n.moduleHoogte }, bron, t, p, pas, v.b < v.h - 1e-9 ? "breedte" : "lengte");
+        // DR3, DK8, V38: onder richels staat de bak tussen de richels
+        const vlak = n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y };
+        const m = losseBakMaten({ lengte: vlak.lengte, breedte: vlak.breedte, hoogte: n.moduleHoogte ?? n.netto.hoogte }, bron, t, p, pas, v.b < v.h - 1e-9 ? "breedte" : "lengte");
         // MR16: de ruimte van een bak: netto Li − 2p × Wi − 2p, Hr = Hi − p
-        return { ...cel, bak: { bron, maten: m, x: n.x + m.speling.lengte, y: n.y + m.speling.breedte, ruimte: ruimteMaten(bron.ruimte, m.bak.netto, m.Hi - p, t, p, pas, stappen) } };
+        return { ...cel, bak: { bron, maten: m, x: vlak.x + m.speling.lengte, y: vlak.y + m.speling.breedte, ruimte: ruimteMaten(bron.ruimte, m.bak.netto, m.Hi - p, t, p, pas, stappen) } };
       }),
     })),
   };

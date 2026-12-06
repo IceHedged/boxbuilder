@@ -152,7 +152,8 @@ describe("stap C: drager (DR1–DR12) in de Naaidoos, vak 1, niveau 1 van 48", (
     // DR3: de cel houdt de volle maat; met steunen is zij 2 × ts smaller
     zegt(`cel niveau 1: ${m(vak.l, vak.b, vloer(48))} (met steunen: ${m(vak.l, vak.b - 2 * ts)})`);
     // een losse bak in die cel blijft onder de richels: zijn cel is zo hoog als de onderkant van de richel
-    const bak = losseBak({ l: vak.l, b: vak.b, h: richel.onder });
+    // V38: een losse bak staat tussen de richels (zoals onder steunen)
+    const bak = losseBak({ l: vak.l, b: vak.b - 2 * ts, h: richel.onder });
     zegt(`losse bak in die cel: binnen ${binnen(bak)}`);
   });
 
@@ -231,7 +232,7 @@ describe("stap C: dek (DK1–DK10) en pasregels (MS5–MS9)", () => {
     const s = deksteun(nHr);
     const metSteunen = losseBak({ l: vak.l, b: vak.b - 2 * ts, h: s + p });
     zegt(`met steunen: losse bak binnen ${binnen(metSteunen)}`);
-    const metRichels = losseBak({ l: vak.l, b: vak.b, h: s - MS9 });
+    const metRichels = losseBak({ l: vak.l, b: vak.b - 2 * ts, h: s - MS9 });
     zegt(`met richels: losse bak binnen ${binnen(metRichels)}`);
   });
 

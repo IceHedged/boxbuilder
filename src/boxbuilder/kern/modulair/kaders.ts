@@ -5,7 +5,7 @@ import { KADERS } from "./boom";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen";
 
 export interface Kaderfout {
   code: Kadercode;
@@ -54,6 +54,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       for (const n of v.niveaus) {
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
         if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
+        // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
+        if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
       }
     }
   }

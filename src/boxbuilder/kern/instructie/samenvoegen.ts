@@ -75,7 +75,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // H27, DR5 (bouwplan 0.8.6): richels op de mal
   if (s.richels) return richelsPlaatsen(c, s, uit, dicht);
   // H27, DK10 (bouwplan 0.8.6): plaat op de steunen
-  if (s.dek) return dekPlaatsen(c, s, uit, dicht);
+  // DK10, N49: staat een klep of deksel (aan een scharnier) dicht boven het vak, dan staat hij in deze stap open
+  if (s.dek) return dekPlaatsen(c, s, uit, dicht, () => standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, c.alle).filter((b) => zicht.has(b.id)));
   if (s.cel) return bakPassen(c, s, uit);
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee

@@ -52,7 +52,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -117,12 +117,15 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
           // MA8 (a)
           if (cel.bakken + 1 > KADERS.bakken) return weiger("bakken", { max: KADERS.bakken });
-          // MR20: lussen aan; bij een schuifbak standaard uit
-          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "bak", ...(g.schuif ? { schuif: true, lussen: false } : { lussen: true }), ruimte: legeRuimte() } } : n)));
+          // MR20: lussen aan; bij een schuifbak standaard uit; GP1, V39 (bouwplan 0.8.6): onder een vast dek ook uit (DK7)
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "bak", ...(g.schuif ? { schuif: true, lussen: false } : { lussen: n.dek?.soort !== "vast" }), ruimte: legeRuimte() } } : n)));
           break;
         case "dek":
           // DK1, DK7 (AR10): een dek mag op elke cel; een cel eronder zonder lade of deurtje geeft een melding, geen weigering
-          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? (g.dek === null ? zonder(n, "dek") : { ...n, dek: g.dek }) : n)));
+          // GP1, MR20, V39: onder een vast dek staan de lussen van een losse bak standaard uit
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) =>
+            niveaus.map((n, j) => (j !== i ? n : g.dek === null ? zonder(n, "dek") : { ...n, dek: g.dek, ...(g.dek.soort === "vast" && n.module?.lussen ? { module: { ...n.module, lussen: false } } : {}) })),
+          );
           // DR6: de schotten in een cel met een eigen ruimte dragen het dek op het bovenste niveau
           if (cel.niveau.ruimte) nieuw = normaliseerCel(nieuw, pad);
           break;

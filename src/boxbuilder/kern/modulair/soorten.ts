@@ -126,6 +126,8 @@ export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
     { code: "kader-vak", remedie: "weiger.vak.remedie" },
     // DR7 (bouwplan 0.8.6): een bak alleen op dragende schotten
     { code: "kantelen", remedie: "melding.kantelen.remedie" },
+    // MR20, V39 (bouwplan 0.8.6): lussen onder een vast dek
+    { code: "kader-lussen", remedie: "melding.kader-lussen.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
 };

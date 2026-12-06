@@ -266,7 +266,8 @@ describe("DR2, MS9: richel: strook van 118,5 × 12, tegen de wand, van 35,5 tot 
 });
 
 describe("DR3: de cel onder een richel houdt de volle maat; een module blijft onder de richel", () => {
-  // H27, DR3: cel niveau 1: 118,6 × 149,6 × 47,7 (met steunen: 118,6 × 144,8); losse bak in die cel: binnen 112 × 143 × 32.
+  // H27, DR3: cel niveau 1: 118,6 × 149,6 × 47,7 (met steunen: 118,6 × 144,8); losse bak in die cel: binnen 112 × 138 × 32
+  // (besluit V38: een losse bak staat tussen de richels, de volle maat geldt voor een lade).
   it("DR3: cel niveau 1 onder de richels: 118,6 × 149,6 × 47,7; geen steunen in vak 1", () => {
     const c = cel(metRichel, "0.0.0");
     expect(c.netto.lengte).toBeCloseTo(118.6, 6);
@@ -274,10 +275,10 @@ describe("DR3: de cel onder een richel houdt de volle maat; een module blijft on
     expect(c.netto.hoogte).toBeCloseTo(47.7, 6);
     expect(rRichel().modulair!.steunen.filter((s) => s.id.startsWith("steunen."))).toEqual([]);
   });
-  it("DR3, MR4, MR5: een losse bak in die cel is binnen 112 × 143 × 32 (celhoogte = de onderkant van de richel, 35,5)", () => {
+  it("DR3, V38, MR4, MR5: een losse bak in die cel is binnen 112 × 138 × 32 (tussen de richels; celhoogte = de onderkant van de richel, 35,5)", () => {
     const b = cel(metRichelBak, "0.0.0").bak;
     expect(b, "een losse bak in de cel").toBeDefined();
-    expect([b!.maten.Li, b!.maten.Wi, b!.maten.Hi]).toEqual([112, 143, 32]);
+    expect([b!.maten.Li, b!.maten.Wi, b!.maten.Hi]).toEqual([112, 138, 32]);
   });
 });
 

@@ -145,8 +145,26 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
  * de drager (steunen, richels of dragende schotten); het beklede dek ligt ernaast. b. het dek recht van boven op de
  * drager, met richtlijnen. c. aandrukken.
  */
-export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
+/** DK10, V42 (bouwplan 0.8.6): de lijmzin van "plaat op de steunen" naar de soort drager. */
+function dragerZin(c: ReceptContext, dragers: string[]): { zin: string; lid: string } {
+  const soorten = new Set(dragers.map((id) => {
+    const b = c.r.blokken.find((x) => x.id === id);
+    return b?.groep === "schot" ? "schotten" : (c.r.modulair?.steunen.find((x) => x.exemplaren.flat().some((e) => e.blok === id))?.richel ? "richels" : "steunen");
+  }));
+  const [soort] = [...soorten];
+  if (soorten.size !== 1 || soort === "steunen") return { zin: "beeld.dekLijm", lid: "lid.steun" };
+  return soort === "richels" ? { zin: "beeld.dekLijmRichels", lid: "lid.richels" } : { zin: "beeld.dekLijmSchotten", lid: "lid.schotten" };
+}
+
+export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, gesloten: Blok3D[], openStand?: () => Blok3D[]): Beeld[] {
   const d = s.dek!;
+  // N49: is de baan in de gesloten stand niet vrij (een klep of deksel dicht boven het vak), dan staat die open
+  const vrijIn = (model: Blok3D[]) => {
+    const p = model.filter((b) => b.id === d.blok);
+    const r = model.filter((b) => b.id !== d.blok);
+    return p.length > 0 && !baanVrij(p, r, OMHOOG, afstandVan(p, r, OMHOOG));
+  };
+  const dicht = !vrijIn(gesloten) && openStand && vrijIn(openStand()) ? openStand() : gesloten;
   const dek = dicht.filter((b) => b.id === d.blok);
   if (dek.length === 0) return [];
   const rest = dicht.filter((b) => b.id !== d.blok);
@@ -166,10 +184,12 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dic
   const draagIds = new Set(d.dragers);
   const naam = d.tussen ? "lid.tussenbodem" : "lid.dek";
   // a. lijm op de bovenkant van de drager; het dek ligt rechts naast de doos
+  const soortZin = dragerZin(c, d.dragers);
   const a = uit.voeg({
     soort: "lijmen",
-    zin: zin("beeld.dekLijm", {}, { actie: naam }),
-    noemt: ["lid.steun"],
+    // DK10, V42: de zin noemt de soort drager (steunen, richels of dragende schotten)
+    zin: zin(soortZin.zin, {}, { actie: naam }),
+    noemt: [soortZin.lid],
     delen: [...delenVan(rest, (b) => (draagIds.has(b.id) ? "actie" : "rest")), ...delenVan(naast(dek, rest), () => "rest")],
     symbolen: [{ soort: "lijm" }],
   });

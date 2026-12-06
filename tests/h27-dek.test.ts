@@ -7,7 +7,8 @@
 // Het veld `dek` (MD7, MD9) en het gereedschap `dek` (MD16) zet deze test met een cast (het type kent ze misschien nog
 // niet), zodat `npm run check` bruikbaar blijft.
 import { describe, expect, it } from "vitest";
-import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { rolId } from "../src/boxbuilder/kern/bekleding/palet";
+import { pasSjabloonToe, vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
@@ -301,15 +302,15 @@ describe("DK7: bereikbaar: een cel onder een vast dek zonder lade en zonder deur
 
 describe("DK8: een module onder een dek blijft onder de drager van het dek", () => {
   // H27, DK8: Naaidoos, vak 2 (deksteun 96,5; de onderkant van een richel op 84,5): met steunen: losse bak binnen
-  // 112 × 138 × 93,5; met richels: losse bak binnen 112 × 143 × 81. Het document rekent met een dekseltje; de deksteun
+  // 112 × 138 × 93,5; met richels: losse bak binnen 112 × 138 × 81 (besluit V38: tussen de richels). Het document rekent met een dekseltje; de deksteun
   // en dus de getallen zijn voor elk dek op het bovenste niveau gelijk (DK5). Hier: de dichte bovenkant (stap D3).
   it("DK8: met deksteunen (steun): de bak staat tussen de deksteunen: binnen 112 × 138 × 93,5", () => {
     const b = cel(dichtBak, "0.1.0").bak!;
     expect([b.maten.Li, b.maten.Wi, b.maten.Hi]).toEqual([112, 138, 93.5]);
   });
-  it("DK8: met richels onder het dek: de bak houdt de volle breedte en blijft onder de richels: binnen 112 × 143 × 81", () => {
+  it("DK8, V38: met richels onder het dek: de bak staat tussen de richels en blijft eronder: binnen 112 × 138 × 81", () => {
     const b = cel(dichtBakRichel, "0.1.0").bak!;
-    expect([b.maten.Li, b.maten.Wi, b.maten.Hi]).toEqual([112, 143, 81]);
+    expect([b.maten.Li, b.maten.Wi, b.maten.Hi]).toEqual([112, 138, 81]);
   });
 });
 
@@ -412,5 +413,97 @@ describe("MT16: elk nieuw veld van het dek bewaren en openen geeft hetzelfde ont
     const los = metNiveaus(naaidoos, "0.1", () => [{ dek: { soort: "los", drager: "lang", dragerSoort: "steun", greep: "knop" } }]);
     expect(heen(vol).modulair).toEqual(vol.modulair);
     expect(heen(los).modulair).toEqual(los.modulair);
+  });
+});
+
+// =====================================================================================================================
+// Besluiten na stap D (27.19, V38–V42)
+// =====================================================================================================================
+
+describe("V38: een losse bak onder richels staat tussen de richels en kan er recht uit", () => {
+  // H27, DR3, DK8, V38: de bak gaat recht omhoog uit zijn cel; de volle maat onder een richel geldt alleen voor een lade
+  it("V38, DK8: de bak onder de richels van een dichte bovenkant ligt binnen de richels (geen overlap in de breedte)", () => {
+    const r = berekenTemplate(dichtBakRichel);
+    const ri = r.blokken.filter((b) => b.groep === "steun" && b.code.startsWith("RI"));
+    expect(ri.length, "2 richels").toBe(2);
+    // de bak in vak 2: de blokken van een losse bak in de lengte van de richels
+    const bak = r.blokken.filter((b) => b.groep === "losseBak" && b.min[0] >= ri[0]!.min[0] - 2 && b.max[0] <= ri[0]!.max[0] + 2);
+    expect(bak.length, "de bak in vak 2").toBeGreaterThan(0);
+    const [zMin, zMax] = [Math.min(...bak.map((b) => b.min[2])), Math.max(...bak.map((b) => b.max[2]))];
+    const voor = ri.reduce((a, b) => (a.min[2] > b.min[2] ? a : b));
+    const achter = ri.reduce((a, b) => (a.min[2] < b.min[2] ? a : b));
+    expect(zMin).toBeGreaterThanOrEqual(achter.max[2] - 1e-6);
+    expect(zMax).toBeLessThanOrEqual(voor.min[2] + 1e-6);
+  });
+  it("V38, MR25: richel onder een dek: elke stap heeft een recept en de bak passeert de richels (geen HM2)", () => {
+    const o = vulBekleding(dichtBakRichel);
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    expect(m.fouten).toEqual([]);
+  });
+});
+
+describe("V39: lussen onder een vast dek (MR20, GP1, DK7)", () => {
+  // H27, GP1, MR20, V39: onder een vast dek standaard geen lussen; een lus telt mee in de controle op botsingen
+  const tweeNiveaus = metNiveaus(naaidoos, "0.1", () => [{ hoogte: vast(48) }, { drager: "kort" }]);
+  it("V39: het gereedschap Bak onder een vast dek geeft een bak zonder lussen", () => {
+    const metDek = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.1.0"));
+    const uit = alsOntwerp(pasToe(metDek, gereedschap({ soort: "bak" }), "0.1.0"));
+    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(false);
+  });
+  it("V39: zonder dek geeft het gereedschap Bak nog steeds lussen (MR20, G11)", () => {
+    const uit = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "bak" }), "0.1.0"));
+    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(true);
+  });
+  it("V39: een vast dek op een cel met een bak met lussen zet de lussen uit", () => {
+    const metBak = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "bak" }), "0.1.0"));
+    const uit = alsOntwerp(pasToe(metBak, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.1.0"));
+    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(false);
+    // de band: alleen de lussen van de bak in vak 1 (zonder dek)
+    expect(berekenTemplate(uit).band).toEqual(berekenTemplate(tweeNiveaus).band);
+  });
+  it("V39: lussen aanzetten onder een vast dek weigert (kader-lussen): de lussen raken het dek", () => {
+    const metDek = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.1.0"));
+    const metBak = alsOntwerp(pasToe(metDek, gereedschap({ soort: "bak" }), "0.1.0"));
+    const w = pasToe(metBak, gereedschap({ soort: "lussen", aan: true }), "0.1.0");
+    expect(isWeigering(w), "een weigering").toBe(true);
+    expect(nlTekst((w as Weigering).remedie)).toContain("lussen uit");
+    expect(heeft("melding.kader-lussen") && heeft("melding.kader-lussen.remedie")).toBe(true);
+  });
+  it("V39: een bak met lussen onder een vast dek (uit een bestand) geeft de melding kader-lussen", () => {
+    const o = metNiveaus(naaidoos, "0.1", () => [{ module: { ...LOSSE_BAK, lussen: true }, dek: { soort: "vast" } }]);
+    expect(berekenTemplate(o).meldingen.map((m) => m.code)).toContain("kader-lussen");
+  });
+});
+
+describe("V40: het papier van een dek (DK9)", () => {
+  // H27, DK9, V40: de onderkant van een dek krijgt het binnenpapier; een tussenbodem ligt helemaal binnen
+  const papierVan = (o: Ontwerp, vlak: string) => o.bekleding?.find((b) => b.vlakken === vlak)?.papier;
+  it("V40: dichte bovenkant: de onderkant binnenpapier, de bovenkant sierpapier (sjabloon buiten/binnen)", () => {
+    const o = pasSjabloonToe(dicht, "buitenBinnen", rDicht());
+    const id = onderdeelVan(rDicht(), dekBlok(rDicht(), 117, 148).id).id;
+    expect(papierVan(o, `${id}.onder`)).toBe(rolId(o, "binnen"));
+    expect(papierVan(o, `${id}.boven`)).toBe(rolId(o, "sier1"));
+  });
+  it("V40: tussenbodem: beide kanten binnenpapier (zij ligt in de doos)", () => {
+    const o = pasSjabloonToe(tussen, "buitenBinnen", rTussen());
+    const id = onderdeelVan(rTussen(), dekBlok(rTussen(), 117, 148).id).id;
+    expect(papierVan(o, `${id}.onder`)).toBe(rolId(o, "binnen"));
+    expect(papierVan(o, `${id}.boven`)).toBe(rolId(o, "binnen"));
+  });
+});
+
+describe("V42: de lijmzin van 'plaat op de steunen' noemt de soort drager (DK10)", () => {
+  // H27, DK10, V42: steunen, richels of schotten
+  const lijmZin = (o: Ontwerp, r: TemplateResultaat, dek: string) => beeldenVan(o, r, `samen.${dekSamen(r, dek).id}`)[0]!.zin.sleutel;
+  it("V42: op steunen: 'beeld.dekLijm' (de steunen)", () => {
+    const r = rTussen();
+    expect(lijmZin(tussen, r, onderdeelVan(r, dekBlok(r, 117, 148).id).id)).toBe("beeld.dekLijm");
+  });
+  it("V42: op richels: 'beeld.dekLijmRichels'", () => {
+    const o = vulBekleding(dichtBakRichel);
+    const r = berekenTemplate(o);
+    expect(lijmZin(o, r, onderdeelVan(r, dekBlok(r, 117, 148).id).id)).toBe("beeld.dekLijmRichels");
+    expect(nlTekst("beeld.dekLijmRichels")).toContain("richels");
+    expect(heeft("beeld.dekLijmSchotten") && nlTekst("beeld.dekLijmSchotten").includes("schotten")).toBe(true);
   });
 });
