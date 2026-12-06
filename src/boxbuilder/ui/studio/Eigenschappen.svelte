@@ -23,6 +23,10 @@
   import Onderdelenlijst from "../Onderdelenlijst.svelte";
   import Ladepaneel from "../Ladepaneel.svelte";
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
+  import Modulairpaneel from "./Modulairpaneel.svelte";
+  import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
+  import { celOp } from "../../kern/modulair/boom";
+  import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
   import { pasProfielToe, profielStatus, profielUit } from "../../kern/materiaalprofiel";
@@ -49,12 +53,15 @@
     symmetrie?: boolean;
     /** EV4: het vlak dat in 3D is aangeklikt (n telt elke klik, ook op hetzelfde vlak). */
     kies?: { vlak: string; n: number } | null;
+    /** H27, MU6: de gekozen cel van een modulaire doos, en de ene weg naar het ontwerp (`pasToe`, via de Studio). */
+    cel?: string | null;
+    opcel?: (g: CelGereedschap, pad: string, naam: string) => boolean;
     /** MO3: de velden van Eenvoudig (namen), voor Maten tonen. */
     eenvoudig?: string[];
     /** MO4: het veld bij een maat (naam), voor typen op het model; null = geen veld dat je kunt invullen. */
     veldVan?: (naam: string) => VeldOpModel | null;
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
@@ -181,7 +188,23 @@
       const regel = regelVan(n);
       return regel ? { soort: "veld", naam: n, id: n, regel, alles: true, waarde: inst(n), groter: n !== "l" && n !== "sk", onwijzig: (w) => zetInstelling(n, w) } : null;
     };
-    return (["t", "l", "sk", "o", "f"] as const).filter((n) => !(zonderT && n === "t")).map(rij).filter((r): r is Rij => r !== null);
+    // H27, MS1–MS4 (MK9): de pasregels van het materiaalprofiel, bij een modulaire doos
+    const pas = o.template === "modulair" ? pasregels(o) : null;
+    const pasRijen: Rij[] = pas
+      ? PASVELDEN.flatMap((k): Rij[] => {
+          const regel = regelVan(`pas.${k}`);
+          return regel ? [{ soort: "veld", naam: `pas.${k}`, id: `pas-${k}`, regel, alles: true, waarde: pas[k], groter: false, onwijzig: (w) => zetPas(k, w) }] : [];
+        })
+      : [];
+    return [...(["t", "l", "sk", "o", "f"] as const).filter((n) => !(zonderT && n === "t")).map(rij).filter((r): r is Rij => r !== null), ...pasRijen];
+  }
+  /** MS4: een pasregel van dit ontwerp; gelijk aan de standaard: er staat niets in het bestand. */
+  function zetPas(k: (typeof PASVELDEN)[number], w: number | undefined) {
+    if (w === undefined) return;
+    const nieuw = { ...pasregels(o), [k]: w };
+    const { pas: _oud, ...rest } = o.instellingen;
+    void _oud;
+    staat.ontwerp.instellingen = isStandaardPas(nieuw) ? rest : { ...rest, pas: nieuw };
   }
 
   const rijen = $derived.by((): Rij[] => {
@@ -287,7 +310,11 @@
     plaats?: string;
     rijen: Rij[];
   }
-  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade" };
+  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak" };
+  // H27, MU6: de groepen van een modulaire doos
+  const modulair = $derived(o.template === "modulair");
+  const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celOp(o.modulair, cel));
+  const celMetBak = $derived(celBestaat && !!celOp(o.modulair!, cel!)?.niveau.module);
   const ladeSegment = $derived(!!resultaat && !!staat.segment && /^lade\d+$/.test(staat.segment) && !!resultaat.segmenten[staat.segment]);
   const vakSegment = $derived(!!resultaat && !!staat.segment && !!resultaat.segmenten[staat.segment]);
 
@@ -310,6 +337,11 @@
     if (!maten && resultaat) {
       if (o.template === "bakkentoren") extra.push("bakken");
       if (DEELLIJN.includes(o.template)) extra.push("deellijn");
+      if (modulair) {
+        extra.push("basisdoos");
+        if (celBestaat) extra.push("cel");
+        if (celMetBak) extra.push("lossebak");
+      }
       extra.push("sluiting", "onderdelen");
       if (ladeSegment) extra.push("lade");
       if (vakSegment) extra.push("vakken");
@@ -438,6 +470,7 @@
             </label>
           {/if}
         {/each}
+        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
         {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} />{/if}
         {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}

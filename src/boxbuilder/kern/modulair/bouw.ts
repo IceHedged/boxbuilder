@@ -50,7 +50,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const A = basis.blokken.find((b) => b.id === "A");
   const seg = basis.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0)) return { ...basis, template: "modulair", meldingen };
+  // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {

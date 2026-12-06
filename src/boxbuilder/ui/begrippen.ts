@@ -50,6 +50,10 @@ export type GroepId =
   | "schot"
   | "scharnier"
   | "deellijn"
+  // H27 (bouwplan 0.8.5, MU6): de modulaire doos
+  | "basisdoos"
+  | "cel"
+  | "lossebak"
   | "materiaal";
 
 export interface Regel {
@@ -116,6 +120,9 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "schot", icoon: "vakken" },
   { id: "scharnier", icoon: "scharnier" },
   { id: "deellijn", icoon: "deellijn" },
+  { id: "basisdoos", icoon: "box" },
+  { id: "cel", icoon: "niveau" },
+  { id: "lossebak", icoon: "bak" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 
@@ -232,6 +239,17 @@ const TABEL: Record<string, Begrip> = {
   f: r("materiaal", undefined, "flap"),
   binnenbodem: r("materiaal", undefined, "keuze", "binnenbodem"),
   dunneLinnen: r("materiaal", undefined, "keuze", "dunneLinnen"),
+  // H27, MU6 (BG9): de modulaire doos: de hoogte van een niveau (MR18), de speling van een losse bak (MS4), de keuzes
+  "niveauhoogte@modulair": r("cel", "binnen", "y", "niveauhoogte"),
+  "speling@modulair": r("lossebak", undefined, "speling"),
+  "drager@modulair": r("cel", undefined, "keuze", "drager"),
+  "basis@modulair": r("basisdoos", undefined, "keuze", "basissoort"),
+  "lussen@modulair": r("lossebak", undefined, "keuze", "lussen"),
+  "schuifbak@modulair": r("lossebak", undefined, "keuze", "schuifbak"),
+  // MS1–MS3 (MK9): de pasregels van het materiaalprofiel
+  "pas.losseBak": r("materiaal", undefined, "speling", "pasLosseBak"),
+  "pas.schuifbak": r("materiaal", undefined, "speling", "pasSchuifbak"),
+  "pas.bovenrand": r("materiaal", undefined, "speling", "pasBovenrand"),
   // EV7: de nagemeten maten van de kraagdoos (berekend, met de meetlat)
   "Lb@kraagdoos": r("bak", "binnen", "x", "lengteNaBekleden", true),
   "Wb@kraagdoos": r("bak", "binnen", "z", "breedteNaBekleden", true),

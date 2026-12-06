@@ -128,6 +128,8 @@ export type Handeling =
   | { soort: "vakken" }
   | { soort: "sluiting" }
   | { soort: "vrij" }
+  /** H27, MU13: de opbouw van een modulaire doos (niveau, bak, gum, drager, deksel) */
+  | { soort: "modulair" }
   | { soort: "anders" };
 
 const gelijk = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -141,6 +143,8 @@ export function handelingVan(oud: Ontwerp, nieuw: Ontwerp): Handeling {
     if (w !== (oud.instellingen as Record<string, unknown>)[n]) return typeof w === "number" ? { soort: "parameter", naam: n, waarde: w } : { soort: "keuze", naam: n };
   }
   if (nieuw.modus !== oud.modus || !gelijk(nieuw.onderdelen, oud.onderdelen)) return { soort: "vrij" };
+  // H27, MU13: een wijziging van de opbouw (een nieuwe bak krijgt ook zijn papier: dat hoort bij dezelfde handeling)
+  if (!gelijk(nieuw.modulair, oud.modulair)) return { soort: "modulair" };
   if (!gelijk(nieuw.bekleding, oud.bekleding) || nieuw.ladesApart !== oud.ladesApart || nieuw.bakkenApart !== oud.bakkenApart) return { soort: "bekleding" };
   if (!gelijk(nieuw.papiersoorten, oud.papiersoorten) || !gelijk(nieuw.grijsbord, oud.grijsbord)) return { soort: "papier" };
   if (!gelijk(nieuw.segmenten, oud.segmenten)) return { soort: "vakken" };

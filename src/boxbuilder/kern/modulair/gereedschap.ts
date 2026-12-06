@@ -38,7 +38,7 @@ export interface Weigering {
 
 const weiger = (code: string, waarden?: Weigering["waarden"]): Weigering => ({ reden: `weiger.${code}.reden`, remedie: `weiger.${code}.remedie`, ...(waarden ? { waarden } : {}) });
 
-export const isWeigering = (x: Ontwerp | Weigering): x is Weigering => "reden" in x && "remedie" in x;
+export const isWeigering = (x: object): x is Weigering => "reden" in x && "remedie" in x;
 
 const vast = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
 

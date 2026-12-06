@@ -165,12 +165,15 @@ function isVerschuiving(m: Mat): boolean {
 
 /** SG3: de as waarlangs een sluiting (of lusje) schuift, met het begin van de rand (gesloten stand). */
 export interface SleepAs {
-  soort: "sluiting" | "lusje";
-  /** sluiting: index; lusje: lade-id. */
+  /** niveau (H27, MU2): een steun, langs y; magneet (H28, MG12, MM10): over de voorwand, in x en y. */
+  soort: "sluiting" | "lusje" | "niveau" | "magneet";
+  /** sluiting en magneet: index; lusje: lade-id; niveau: het pad van de cel (MA6). */
   sleutel: number | string;
   /** Wereldas (0 = x, 1 = y, 2 = z) en het begin van de rand op die as. */
   as: 0 | 1 | 2;
   begin: number;
+  /** MM10: een tweede as: het deel schuift over een vlak. */
+  as2?: 0 | 1 | 2;
 }
 
 /** H19.1: de twee assen van het vlak loodrecht op `as`, in de volgorde van Blok3D.prisma. */

@@ -3,7 +3,10 @@
   import { staat } from "./staat.svelte";
   import { getal, vul, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
-  import { segmentNaam } from "./namen";
+  import { segmentNaam, weigerTekst } from "./namen";
+  import { isWeigering } from "../kern/modulair/gereedschap";
+  import { zetVakindeling } from "../kern/modulair/plaats";
+  import type { Ontwerp } from "../kern/ontwerp";
   import {
     bewerk,
     controleer,
@@ -40,6 +43,13 @@
 
   /** H12.3 punt 4: één klik zet de indeling in het ontwerp; 3D, stuklijst en uitslagen volgen. */
   function zet(nieuw: Vakindeling) {
+    // H27, MU1, MA7: de vakindeling van een modulaire ruimte staat in de boom; de kaders gelden (MR22)
+    if (o.template === "modulair") {
+      const na = zetVakindeling($state.snapshot(o) as Ontwerp, id, nieuw);
+      if (isWeigering(na)) fout = weigerTekst(na);
+      else staat.ontwerp = na;
+      return;
+    }
     o.segmenten ??= {};
     o.segmenten[id] = { ...(o.segmenten[id] ?? {}), vakindeling: nieuw };
   }

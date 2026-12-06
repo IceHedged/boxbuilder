@@ -332,3 +332,22 @@
 8. **Stap F (5 dec): Eigenschappen.** `studio/Eigenschappen.svelte` vervangt het Templatepaneel en het Parameterpaneel (die blijven tot stap K in de map, ongebruikt). Groepen per deel met begrippen (`begrippen.ts`). De bijzondere panelen staan als groep in Eigenschappen, met hun eigen inhoud: Bakken (het paneel van de bakkentoren, met zijn tussenkoppen), Deellijn, Sluiting, Onderdelen, Lade, Vakken. In de optiezone (6.4) staan nu ook: Sluiting (symmetrie, automatisch), Vakken (rij erbij en weg, vakken ± van rij 1, draai, gelijk, methode, fout-icoon), Deellijn (links of rechts bij D3, achter of voor bij de bakkentoren). Keuze (SP6): wat per rij, per vak of per lusje werkt (rijmaat, sloten, lusje automatisch), de varianten van Vakken, de meldingen van de deellijn, methode en draai van een vlak (venster Bekleding en draaipopup), rol of vel (weergave Vellen) en de dikte in vrij boetseren blijven in hun venster; de optiezone heeft er geen plaats voor zonder een tweede regel (WB1).
 9. **Stap G (5 dec): Ongedaan maken en materiaalprofielen.** De geschiedenis staat in `ui/geschiedenis.ts` (gewone TypeScript, zodat de unit-test hem zonder Svelte draait; het plan noemt `geschiedenis.svelte.ts`). PB25b (Ctrl+Z na "Loskoppelen van bibliotheek") gaat nog steeds voor. In vrij boetseren zijn Ongedaan maken en Opnieuw grijs (eigen log, OM3); Doorvoeren is daarna één stap.
 10. **Stap J (5 dec): typen op het model (MO4).** Het veld op het model gebruikt het veld van Eigenschappen (`veldVan`): dezelfde regels (EV6, nu in `getalregels.ts`, ook voor het Getalveld) en dezelfde handeling (Ongedaan maken). Keuzes (SP6): de pijltjes en het muiswiel veranderen het getal in het veld, Enter zet het (Esc of een klik ernaast: geen wijziging); alleen een maat met een veld in Eigenschappen is te typen, dus niet als het venster Eigenschappen dicht is, niet in vrij boetseren en niet bij de maten uit de panelen Bakken en Deellijn (`bt-`, `dl-`) of een veld dat uit staat; het label krijgt dan geen tekstcursor.
+
+## 0.8.5: modulaire doos en Magneetdoos (bouwplan 0.8.5, 3.4 en 4)
+
+6 dec 2026. Nieuwe functies (kolom *Nu*: nieuw in 0.8.5).
+
+| # | Functie | Nu | Nieuw | testid | Test |
+| --- | --- | --- | --- | --- | --- |
+| I218 | Gereedschap Niveau (N): klik op een vak = nieuw niveau; slepen aan een steun = de hoogte van het niveau eronder | nieuw in 0.8.5 | Gereedschap, onder de scheidingslijn, alleen bij de template `modulair` (MU1, MU2) | – | ui/modulair (MT7), unit/h27-bediening |
+| I219 | Gereedschap Bak (K): klik op een cel = losse bak; klik in een bak = bak in de bak | nieuw in 0.8.5 | Gereedschap, onder de scheidingslijn (MU1, MU3) | – | ui/modulair (MT7), unit/h27-bediening |
+| I220 | Geest vóór de klik, weigering met reden en remedie, vasthouden met dubbelklik (Esc = Kiezen) | nieuw in 0.8.5 | 3D-weergave (`Weergave3D`, `geest`); tooltip bij de muis; chip in de optiezone (MU4) | – | ui/modulair (MT7), unit/h27-bediening |
+| I221 | Kiezen van een cel: klik, Alt + klik = de cel eromheen; het pad in de optiezone | nieuw in 0.8.5 | Optiezone (kruimels), MU5 | – | ui/modulair, unit/h27-bediening |
+| I222 | Groepen Basisdoos, Cel en Losse bak | nieuw in 0.8.5 | Eigenschappen (`studio/Modulairpaneel.svelte`), MU6 | – | ui/modulair, unit/ui-boxbuilder/begrippen |
+| I223 | Knop Deksel bij basis bak; chips voor de drager van een niveau | nieuw in 0.8.5 | Optiezone (MU2, MU7) | – | ui/modulair |
+| I224 | Venster Opbouw: de boom; klik kiest de cel | nieuw in 0.8.5 | Venster › Opbouw en rij 1 (`studio/Opbouw.svelte`), MU8 | – | ui/modulair (MT8), unit/h27-bediening |
+| I225 | Venster Bouwvolgorde: de stappen van de handleiding, alleen lezen | nieuw in 0.8.5 | Venster › Bouwvolgorde en rij 1 (`studio/Bouwvolgorde.svelte`), MU8 | – | ui/modulair (MT8) |
+| I226 | Schuif Uit elkaar | nieuw in 0.8.5 | Werkbalk, alleen bij de template `modulair` (MU9) | – | ui/modulair, unit/h27-bediening |
+| I227 | De netto maat van de gekozen cel op het model | nieuw in 0.8.5 | 3D-weergave, `Maatlaag` (MU10) | – | unit/h27-bediening |
+| I228 | Vakken (W) en Gum (E) op een modulaire ruimte; Shift + Gum = niet bekleden op een module | nieuw in 0.8.5 | `Vakkenpaneel`, `Vakkenopties`, 3D (MU1) | – | unit/h27-bediening, ui/modulair |
+| I229 | Een magneet slepen in 3D, in x en y (dubbelklik = automatisch) | nieuw in 0.8.5 | 3D-weergave met het gereedschap Sluiting P (MM10) | – | ui/modulair (MT7), unit/h28-magneet |

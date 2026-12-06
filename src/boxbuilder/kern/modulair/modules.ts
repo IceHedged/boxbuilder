@@ -35,12 +35,19 @@ export interface SteunPlaats {
   /** MR2: de hoogte van het karton. */
   hoogte: number;
   lengte: number;
+  /** ME1, ME3: de cel (pad) waarvan deze steun de hoogte draagt: het niveau eronder. Slepen schrijft daar. */
+  eigenaar: string;
 }
 
 /** H27, MR24: een losse bak in de samenvoeging "bak passen". */
 export interface BakPlaats {
   /** De blokken van dit exemplaar (alleen de bak zelf). */
   blokken: string[];
+  /** MA6: het pad van de cel waarin dit exemplaar staat. */
+  pad: string;
+  /** Het karton van de bak in de ruimte (dichte stand). */
+  min: Vec3;
+  max: Vec3;
   /** TS4: het nummer van het vak (vanaf 1) en van het niveau (vanaf 1). */
   vak: number;
   niveau: number;
@@ -79,9 +86,26 @@ export interface SteunSoort {
 }
 
 /** De gegevens van de modules voor het bouwplan (MR21, MR23, MR24). */
+/** H27, MR1 (bouwplan MU2, MU3, MU5): een cel in de ruimte: haar netto maat als doos, op haar vloer. */
+export interface CelPlaats {
+  /** MA6 */
+  pad: string;
+  /** MA8 (a): het aantal bakken om de cel (0 = een cel van de doos). */
+  diepte: number;
+  /** TS4: het nummer van het vak (vanaf 1); het niveau vanaf 0. */
+  vak: number;
+  niveau: number;
+  min: Vec3;
+  max: Vec3;
+  /** De cel bevat een losse bak. */
+  bak: boolean;
+}
+
 export interface ModulairPlan {
   bakken: BakSoort[];
   steunen: SteunSoort[];
+  /** Alle cellen van het ontwerp, de doos eerst (ook van een lege basisdoos). */
+  cellen: CelPlaats[];
 }
 
 export interface ModuleDelen {
@@ -117,7 +141,7 @@ interface SteunVerzameld {
   sleutel: string;
   gast: number;
   vak: number;
-  exemplaren: { oorsprong: Vec3; x: number; y: number; b: number; h: number; steunen: Steun[] }[];
+  exemplaren: { oorsprong: Vec3; x: number; y: number; b: number; h: number; steunen: Steun[]; paden: string[] }[];
 }
 
 /**
@@ -128,6 +152,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const ts = schotDikte(t, p);
   const bakken: BakVerzameld[] = [];
   const steunen: SteunVerzameld[] = [];
+  const cellen: CelPlaats[] = [];
 
   // 1. verzamelen: gelijke bakken in dezelfde gastheer zijn één soort (MR21: hun stappen samen, × n)
   const loop = (rm: RuimteMaten, o: Vec3, gast: number) => {
@@ -137,9 +162,12 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         const sleutel = `${gast}|${v.rij}.${v.vak}`;
         let s = steunen.find((x) => x.sleutel === sleutel);
         if (!s) steunen.push((s = { sleutel, gast, vak: vakNr, exemplaren: [] }));
-        s.exemplaren.push({ oorsprong: o, x: v.x, y: v.y, b: v.b, h: v.h, steunen: v.steunen });
+        s.exemplaren.push({ oorsprong: o, x: v.x, y: v.y, b: v.b, h: v.h, steunen: v.steunen, paden: v.niveaus.map((n) => n.pad) });
       }
       for (const n of v.niveaus) {
+        // MR1: de cel in de ruimte: haar netto maat, op haar vloer
+        const min: Vec3 = [o[0] + n.x, o[1] + n.vloer, o[2] + n.y];
+        cellen.push({ pad: n.pad, diepte: rm.diepte, vak: vakNr, niveau: n.niveau, min, max: [min[0] + n.netto.lengte, min[1] + n.netto.hoogte, min[2] + n.netto.breedte], bak: !!n.bak });
         if (!n.bak) continue;
         const m = n.bak.maten;
         // een bak zonder maat (de cel is te klein: MA8, de melding staat erbij) wordt niet gebouwd
@@ -162,7 +190,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const bakId = (k: number) => `${bakken[k]!.schuif ? "schuifbak" : "losseBak"}${bakken.length > 1 ? k + 1 : ""}`;
   const gastId = (g: number) => (g < 0 ? "bak" : bakId(g));
 
-  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [] } };
+  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen } };
 
   // 2. steunen (MR2, MR12, MR13): beklede stroken tegen de binnenwand, op de beklede bodem
   let stNr = 0;
@@ -198,7 +226,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         uit.blokken.push(blokTussen(blok, code, GROEP_STEUN, [o[0] + x0, o[1], o[2] + z0], [o[0] + x1, o[1] + st.hoogte, o[2] + z1]));
         ids.push(blok);
         const richting: Vec3 = st.zijde === "achter" ? [0, 0, -1] : st.zijde === "voor" ? [0, 0, 1] : st.zijde === "links" ? [-1, 0, 0] : [1, 0, 0];
-        plaatsen.push({ blok, zijde: st.zijde, richting, niveau: st.niveau, hoogte: st.hoogte, lengte: st.lengte });
+        plaatsen.push({ blok, zijde: st.zijde, richting, niveau: st.niveau, hoogte: st.hoogte, lengte: st.lengte, eigenaar: ex.paden[st.niveau - 1]! });
         // MR2: karton lengte × hoogte, naar beneden op 0,5 (H1.1); gelijke maten samen op één regel
         const regel = uit.karton.find((r) => r.code === code);
         if (regel) regel.aantal += 1;
@@ -245,6 +273,9 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
       const m = cel.bak!.maten;
       soort.exemplaren.push({
         blokken: eigen.map((z) => z.id),
+        pad: cel.pad,
+        min: [ex.hoek[0], ex.hoek[1], ex.hoek[2]],
+        max: [ex.hoek[0] + bak.karton.lengte, ex.hoek[1] + bak.karton.hoogte, ex.hoek[2] + bak.karton.breedte],
         vak: ex.vak,
         niveau: cel.niveau + 1,
         enigVak: ex.enigVak,

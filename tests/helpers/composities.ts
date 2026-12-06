@@ -3,11 +3,10 @@
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
-import { handleidingVlakken } from "../../src/boxbuilder/kern/handleiding";
-import { RECEPTEN } from "../../src/boxbuilder/kern/instructie/bekleden";
-import { alleBeelden, BC, BC_EXTRA, bc16, bc3, bc8, beeldcontrole, beeldcontroleExtra } from "../../src/boxbuilder/kern/instructie/controle";
+import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
+import { BEELDPROEF, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
@@ -138,28 +137,15 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
 export function proef(c: Compositie): Uitkomst {
   const { o, r, fouten } = proefLicht(c);
   if (!o || !r) return fouten;
-  try {
-    const tk = teksten("nl");
-    const { model, staat, stappen, fouten: hard } = maakBeeldmodel(o, r);
-    fouten.N45 = hard.map(String);
-    const kleuren = [...new Set(alleBeelden(model).flatMap((b) => [...b.papier.map((p) => p.materiaal.kleur), ...b.delen.flatMap((d) => (d.bekleed ?? []).flatMap((x) => (x.materiaal.soort !== "karton" ? [x.materiaal.kleur] : [])))]))];
-    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: (t: Parameters<typeof zinTekst>[1]) => zinTekst(tk, t), recepten: RECEPTEN, papierKleuren: kleuren };
-    const volgorde: Parameters<typeof beeldcontrole>[2] = (b) => bspStukken(veelhoekenVan(b), b.camera);
-    const f = beeldcontrole(model, ctx, volgorde, BC.filter((x) => x !== "BC8"));
-    for (const code of BC) if (code !== "BC8") fouten[code] = f[code];
-    // BC8: alleen beelden zonder overlap van karton (waar BC3 de fout al vindt, bestaat geen goede volgorde)
-    const overlap = new Set(f.BC3.filter((x) => x.includes("overlappen")).map((x) => x.split(":")[0]));
-    const zonder = { ...model, stappen: model.stappen.map((s) => ({ ...s, beelden: s.beelden.filter((b) => !overlap.has(`beeld ${b.id}`)) })) };
-    fouten.BC8 = bc8(zonder, volgorde, 0.995, 1000);
-    fouten.BC16 = bc16(model);
-    fouten.reserve = alleBeelden(model).filter((b) => /^h(uitleg|kop)\./.test(b.zin.sleutel)).map((b) => `beeld ${b.id}: ${b.zin.sleutel}`);
+  // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
+  const tk = teksten("nl");
+  const f = beeldproef(o, r, {
+    tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
+    volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
-    const extra = beeldcontroleExtra(model, ctx, (z) => breek(z, 73 - 1, BLAD.zin).length);
-    for (const code of BC_EXTRA) fouten[code] = extra[code];
-    if (alleBeelden(model).length === 0) fouten.N45!.push("geen beelden");
-  } catch (e) {
-    fouten.N45!.push(`gooit: ${(e as Error).message}`);
-  }
+    regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
+  });
+  for (const code of BEELDPROEF) fouten[code] = f[code]!;
   return fouten;
 }
 

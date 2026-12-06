@@ -48,10 +48,10 @@
   import { GUM, penseelOpVlak, zorgVoorPalet } from "../../kern/bekleding/palet";
   import { scharnierTekst } from "../../kern/scharnieren";
   import { lusjeBlokken, sluitingBlokken } from "../../kern/sluiting3d";
-  import { sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
+  import { PEN as SLUITPEN, sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
   import { magneetBlokken } from "../../kern/bouwstenen/magneet";
   import type { SleepAs } from "../../kern/ruimte";
-  import { vlakNaam } from "../namen";
+  import { vlakNaam, weigerTekst } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
@@ -77,6 +77,15 @@
   import { templateInfo } from "../../kern/templates";
   import { nieuwDeel, verwijderDeel } from "./vrij";
   import { voorbeelden } from "../../kern/deellijn";
+  import { tick } from "svelte";
+  import { isWeigering, pasToe, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
+  import { cellenOnder, celMaat, celMaten, geest as geestVan, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
+  import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
+  import { DRAGERS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
+  import { vulBekleding } from "../../kern/bekleding/toewijzing";
+  import { sleepMagneet, magneetVan } from "../../kern/bouwstenen/magneet";
+  import Opbouw from "./Opbouw.svelte";
+  import Bouwvolgorde from "./Bouwvolgorde.svelte";
 
   // Plan 0.7, 3.1: Boxbuilder is een module van Bound; de kop heeft een knop terug naar het startvenster,
   // en een dubbelgeklikt bestand komt als startTekst binnen.
@@ -325,7 +334,34 @@
   let symmetrie = $state(true);
   let sluitStart: number[] | number | null = null;
   // SG3–SG5: slepen langs de rand; de kern bewaakt stap, symmetrie en grenzen
-  function opSluiting(x: SleepAs, delta: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) {
+  let niveauStart: { ontwerp: Ontwerp; hoogte: number } | null = null;
+  let magneetStart: { x: number; y: number }[] | null = null;
+  function opSluiting(x: SleepAs, delta: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean; delta2?: number }) {
+    // H27, MU2, ME1: slepen aan een steun = de hoogte van het niveau eronder (één eigenaar); de kern bewaakt de kaders
+    if (x.soort === "niveau") {
+      const pad = String(x.sleutel);
+      niveauStart ??= { ontwerp: $state.snapshot(staat.ontwerp) as Ontwerp, hoogte: niveauHoogte(pad) ?? 0 };
+      const na = sleepNiveau(niveauStart.ontwerp, pad, niveauStart.hoogte, delta, opties.fijn);
+      if (isWeigering(na)) toonWeigering(na);
+      else {
+        weigering = null;
+        celNaam = t("box.gr.niveau");
+        staat.ontwerp = na;
+      }
+      if (klaar) niveauStart = null;
+      return;
+    }
+    // H28, MG12 (MM10): een magneet slepen over de voorwand, in x en y; de kern bewaakt MG6 en de symmetrie
+    if (x.soort === "magneet" && resultaat.magneet) {
+      const m = resultaat.magneet;
+      const i = x.sleutel as number;
+      magneetStart ??= m.plaatsen.map((p) => ({ x: p.x, y: p.y }));
+      const doel = { x: magneetStart[i]!.x + delta, y: magneetStart[i]!.y + (opties.delta2 ?? 0) };
+      const plaatsen = sleepMagneet(magneetStart, i, doel, m.grenzen, { symmetrie: m.symmetrisch && symmetrie && !opties.alleen, fijn: opties.fijn });
+      staat.ontwerp.sluiting = { ...(staat.ontwerp.sluiting ?? { aantal: "auto", penLengte: PEN_LENGTE }), soort: "magneet", magneet: { ...magneetVan(staat.ontwerp.sluiting), plaatsen } };
+      if (klaar) magneetStart = null;
+      return;
+    }
     if (x.soort === "sluiting" && resultaat.sluiting) {
       const sl = resultaat.sluiting;
       const start = (Array.isArray(sluitStart) ? sluitStart : (sluitStart = [...sl.posities])) as number[];
@@ -345,6 +381,18 @@
   }
   // SG6: dubbelklik = terug naar automatisch
   function opSluitingAuto(x: SleepAs) {
+    // ME2: dubbelklik op een steun = de hoogte weer berekend
+    if (x.soort === "niveau") {
+      doeCel({ soort: "hoogte", waarde: null }, String(x.sleutel), t("box.gr.niveau"));
+      return;
+    }
+    // MG13: dubbelklik op een magneet = terug naar automatisch
+    if (x.soort === "magneet" && staat.ontwerp.sluiting?.magneet) {
+      const { plaatsen: _p, ...rest } = staat.ontwerp.sluiting.magneet;
+      void _p;
+      staat.ontwerp.sluiting = { ...staat.ontwerp.sluiting, magneet: rest };
+      return;
+    }
     if (x.soort === "sluiting" && staat.ontwerp.sluiting) delete staat.ontwerp.sluiting.posities;
     if (x.soort === "lusje" && staat.ontwerp.lusjes) {
       delete staat.ontwerp.lusjes[x.sleutel as string];
@@ -388,6 +436,8 @@
     if (h.soort === "parameter") return `${begripVeld(b.template, h.naam).label} ${getal(taal.huidig, h.waarde)}`;
     if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
     if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
+    // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …)
+    if (h.soort === "modulair" && celNaam) return celNaam;
     return t(`box.handeling.${h.soort}` as Sleutel);
   }
   const geschiedenis = new Geschiedenis({
@@ -471,12 +521,25 @@
   }
 
   // H12.3: klik in 3D op een segment opent het paneel "Vakken".
-  function kies3d(b: Blok3D, zijde?: number) {
+  function kies3d(b: Blok3D, zijde?: number, extra?: { punt: [number, number, number] | null; alt: boolean; dubbel: boolean }) {
     // SZ3: klik op een strook: de strook licht op en de lijst toont de bekleedstap
     const s = scharnierAan ? scharnierVan(b) : null;
     if (s) {
       gekozenScharnier = gekozenScharnier === s.id ? null : s.id;
       return;
+    }
+    // H27, MU2–MU5: een klik op een modulaire doos gaat over de cel onder de muis
+    if (modulair && !vrij && extra?.punt && resultaat.modulair) {
+      const lijst = cellenOnder(resultaat.modulair, extra.punt[0], extra.punt[2]);
+      const gr = gereedschapOp(b);
+      if (gr) {
+        const pad = celVoor(gr, b, lijst);
+        if (!pad) return;
+        // MB3: zonder vasthouden gaat het gereedschap na één keer terug naar Kiezen
+        if (doeCel(gr, pad, t(`box.gr.${gr.soort}` as Sleutel)) && gr.soort !== "gum" && !vast) kiesGereedschap("kiezen");
+        return;
+      }
+      if (gereedschap === "kiezen" || gereedschap === "vakken") kiesCelBijKlik(lijst, extra.alt);
     }
     // Bouwplan 0.8.4, 6.3: Pipet: het papier van het vlak wordt het actieve papier (daarna het penseel)
     if (gereedschap === "pipet") {
@@ -529,8 +592,15 @@
       vmax: staat.ontwerp.instellingen.vmax ?? standaardInstellingen.vmax,
     };
     const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, regels, b.greep, delta, fijn);
-    staat.ontwerp.segmenten ??= {};
-    staat.ontwerp.segmenten[b.segment] = { ...(staat.ontwerp.segmenten[b.segment] ?? {}), vakindeling: r.vakindeling };
+    if (modulair) {
+      // MA7: de vakindeling van een modulaire ruimte staat in de boom
+      const na = zetVakindeling($state.snapshot(staat.ontwerp) as Ontwerp, b.segment, r.vakindeling);
+      if (isWeigering(na)) toonWeigering(na);
+      else staat.ontwerp = na;
+    } else {
+      staat.ontwerp.segmenten ??= {};
+      staat.ontwerp.segmenten[b.segment] = { ...(staat.ontwerp.segmenten[b.segment] ?? {}), vakindeling: r.vakindeling };
+    }
     staat.segment = b.segment;
     if (klaar) sleepStart = null;
   }
@@ -554,7 +624,7 @@
   }
 
   // ---------------------------------------------------------------- 6.3 gereedschap
-  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij";
+  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak";
   const GEREEDSCHAP: [Gereedschap, string, string][] = [
     ["kiezen", "selection", "V"],
     ["penseel", "penseel", "B"],
@@ -567,7 +637,12 @@
     ["meten", "meten", "Q"],
     ["vrij", "vrij", "F"],
   ];
-  const TOETS_GEREEDSCHAP: Record<string, Gereedschap> = Object.fromEntries(GEREEDSCHAP.map(([id, , k]) => [k.toLowerCase(), id]));
+  // H27, MU1: onder een scheidingslijn: Niveau (N) en Bak (K), alleen bij een modulaire doos
+  const GEREEDSCHAP_MODULAIR: [Gereedschap, string, string][] = [
+    ["niveau", "niveau", "N"],
+    ["bak", "bak", "K"],
+  ];
+  const TOETS_GEREEDSCHAP: Record<string, Gereedschap> = Object.fromEntries([...GEREEDSCHAP, ...GEREEDSCHAP_MODULAIR].map(([id, , k]) => [k.toLowerCase(), id]));
   let keuze = $state<Gereedschap>("kiezen");
   /** Penseel en Gum volgen staat.penseel (het palet zet hem ook); Vrij boetseren is een modus (GR5). */
   const gereedschap = $derived<Gereedschap>(
@@ -579,12 +654,23 @@
   });
   // GR2: Deellijn alleen bij d2, d3 en de bakkentoren; Vakken alleen met een segment; Sluiting alleen met een sluiting
   // H28, MG5a, MG8 (MM7): de magneten zijn verstopt; 3D toont ze alleen met het gereedschap Sluiting of "Scharnieren tonen"
-  const magneetDelen = $derived(!vrij && (gereedschap === "sluiting" || scharnierAan) ? magneetBlokken(resultaat) : []);
+  // MG12 (MM10): met het gereedschap Sluiting is een magneet in de voorwand te slepen, in x en y
+  const magneetDelen = $derived(
+    !vrij && (gereedschap === "sluiting" || scharnierAan)
+      ? magneetBlokken(resultaat).map((b): Blok3D => {
+          const n = /^magneet(\d+)$/.exec(b.id);
+          return n && gereedschap === "sluiting" ? { ...b, sleep: { soort: "magneet", sleutel: Number(n[1]) - 1, as: 0, as2: 1, begin: 0 } } : b;
+        })
+      : [],
+  );
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
   const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos");
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
+    // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar
+    if (id === "vrij" && modulair) return t("box.gr.vrijModulair");
+    if ((id === "niveau" || id === "bak") && !modulair) return t("box.gr.alleenModulair");
     if (id === "deellijn" && !DEELLIJN.includes(staat.ontwerp.template)) return t("box.gr.nietBijTemplate");
     if (id === "vakken" && !heeftVakken) return t("box.gr.geenVakken");
     if (id === "sluiting" && !heeftSluiting) return t("box.gr.geenSluiting");
@@ -599,13 +685,17 @@
     o.parameters.a = { waarde: v.a, bron: "gebruiker", status: "vastgezet" };
     o.parameters.b = { waarde: v.b, bron: "gebruiker", status: "vastgezet" };
   }
-  function kiesGereedschap(id: Gereedschap) {
+  function kiesGereedschap(id: Gereedschap, vasthouden = false) {
+    if (grijsVan(id)) return;
     if (id === "vrij") {
       wisselVrij();
       return;
     }
-    if (grijsVan(id)) return;
     keuze = id;
+    // MU4 (MB3): dubbelklik op het gereedschap houdt het vast
+    vast = vasthouden && (id === "niveau" || id === "bak");
+    celGeest = null;
+    weigering = null;
     draaiPopup = null;
     if (id === "penseel") {
       const bestaat = (x: string | null) => !!x && !!staat.ontwerp.papiersoorten?.some((p) => p.id === x);
@@ -621,6 +711,147 @@
       if (!vensters.eigenschappen) wissel("eigenschappen");
       kiesVlak = { vlak: id, n: (kiesVlak?.n ?? 0) + 1 };
     }
+  }
+
+  // ---------------------------------------------------------------- H27 (bouwplan 0.8.5, MU1–MU10): de modulaire doos
+  const PEN_LENGTE = SLUITPEN.lengte;
+  const modulair = $derived(staat.ontwerp.template === "modulair");
+  /** MU5: de gekozen cel (pad, MA6) */
+  let gekozenCel = $state<string | null>(null);
+  /** MB3: het gereedschap blijft staan na een klik */
+  let vast = $state(false);
+  /** MB1: de geest vóór de klik */
+  let celGeest = $state<{ nieuw: Blok3D[]; weg: Blok3D[] } | null>(null);
+  /** MB2: de weigering bij de muis, met reden en remedie */
+  let weigering = $state<{ tekst: string; x: number; y: number } | null>(null);
+  /** MU9: de schuif Uit elkaar (0 … 1) */
+  let uit = $state(0);
+  /** MU13: de naam van de laatste handeling op de opbouw */
+  let celNaam = "";
+  // H27, MU10: de netto maat van de gekozen cel staat op het model (lengte, breedte, hoogte)
+  const celMaatlijnen = $derived(
+    !vrij && gekozenCel && resultaat.modulair && uit === 0 ? celMaten(resultaat, gekozenCel).map((m) => ({ maat: m as Maat, actief: true, tekst: maatTekst(m as Maat) })) : [],
+  );
+  let weigerKlok: ReturnType<typeof setTimeout> | undefined;
+  const cellen = $derived(resultaat.modulair?.cellen ?? []);
+  $effect(() => {
+    // een cel die niet meer bestaat (gum, ongedaan maken, een andere template) is niet meer gekozen
+    if (gekozenCel && !cellen.some((c) => c.pad === gekozenCel)) gekozenCel = null;
+    if (!modulair && (keuze === "niveau" || keuze === "bak")) keuze = "kiezen";
+    if (uit > 0 && uitElkaarWeg(resultaat) === 0) uit = 0;
+  });
+  const isModuleBlok = (b: Blok3D) => b.groep === GROEP_LOSSE_BAK || b.groep === GROEP_LUS || b.groep === GROEP_STEUN;
+  /** MU1–MU3: het gereedschap dat een klik op dit blok op een cel toepast (null = een ander gereedschap). */
+  function gereedschapOp(b: Blok3D | null): CelGereedschap | null {
+    if (!modulair || vrij) return null;
+    if (gereedschap === "niveau") return { soort: "niveau" };
+    if (gereedschap === "bak") return { soort: "bak" };
+    // MU1: Gum op een bak of een steun haalt de module weg; Shift + klik (en elk ander vlak) = niet bekleden (PS4)
+    if (gereedschap === "gum" && b && isModuleBlok(b) && !muis.shift) return { soort: "gum" };
+    return null;
+  }
+  /** De cel waarop het gereedschap werkt: de gekozen cel als die onder de muis ligt, anders de binnenste (MU5). */
+  function celVoor(gr: CelGereedschap, b: Blok3D, lijst: string[]): string | undefined {
+    if (gr.soort === "gum" && b.groep !== GROEP_STEUN && b.segment && cellen.some((c) => c.pad === b.segment)) return b.segment;
+    return gekozenCel && lijst.includes(gekozenCel) ? gekozenCel : lijst[0];
+  }
+  function toonWeigering(w: Weigering) {
+    weigering = { tekst: weigerTekst(w), x: muis.x, y: muis.y };
+    clearTimeout(weigerKlok);
+    weigerKlok = setTimeout(() => (weigering = null), 6000);
+  }
+  /** MK4: één weg naar het ontwerp: `pasToe`. Een weigering verandert niets (MB2). MU13: één stap Ongedaan maken. */
+  function doeCel(gr: CelGereedschap, pad: string, naam: string): boolean {
+    const na = pasToe($state.snapshot(staat.ontwerp) as Ontwerp, gr, pad);
+    celGeest = null;
+    wijsSleutel = "";
+    if (isWeigering(na)) {
+      toonWeigering(na);
+      return false;
+    }
+    weigering = null;
+    // de wijziging die nog wacht, eerst vastleggen: elke handeling is haar eigen stap
+    geschiedenis.vastleggen();
+    celNaam = naam;
+    // H16.2: een nieuw vlak (een losse bak) krijgt het standaardpapier
+    staat.ontwerp = vulBekleding(na);
+    void tick().then(() => geschiedenis.vastleggen());
+    return true;
+  }
+  let wijsSleutel = "";
+  /** MU4 (MB1): de geest: het gereedschap op een kopie van het ontwerp; de blokken die anders zijn. */
+  function opWijs(raak: { blok: Blok3D; punt: [number, number, number] } | null) {
+    const gr = raak ? gereedschapOp(raak.blok) : null;
+    const plan = resultaat.modulair;
+    const pad = raak && gr && plan ? celVoor(gr, raak.blok, cellenOnder(plan, raak.punt[0], raak.punt[2])) : undefined;
+    if (!gr || !pad || uit > 0) {
+      wijsSleutel = "";
+      celGeest = null;
+      return;
+    }
+    const sleutel = `${gr.soort}:${pad}`;
+    if (sleutel === wijsSleutel) return;
+    wijsSleutel = sleutel;
+    const uitkomst = geestVan($state.snapshot(staat.ontwerp) as Ontwerp, gr, pad);
+    if (isWeigering(uitkomst)) {
+      celGeest = null;
+      return;
+    }
+    const weg = new Set(uitkomst.weg);
+    celGeest = { nieuw: gr.soort === "gum" ? [] : uitkomst.nieuw, weg: resultaat.blokken.filter((x) => weg.has(x.id)) };
+  }
+  let laatsteCelKlik: { x: number; y: number } | null = null;
+  /** MU5: klik = de binnenste cel; Alt + klik = de cel eromheen; nog een klik op dezelfde plaats = de volgende cel eronder. */
+  function kiesCelBijKlik(lijst: string[], alt: boolean) {
+    if (!lijst.length) {
+      gekozenCel = null;
+      return;
+    }
+    if (alt) {
+      gekozenCel = ouderCel(gekozenCel && lijst.includes(gekozenCel) ? gekozenCel : lijst[0]!) ?? lijst[0]!;
+    } else {
+      const zelfde = laatsteCelKlik && Math.hypot(muis.x - laatsteCelKlik.x, muis.y - laatsteCelKlik.y) < 4;
+      const i = zelfde && gekozenCel ? lijst.indexOf(gekozenCel) : -1;
+      gekozenCel = lijst[(i + 1) % lijst.length]!;
+    }
+    laatsteCelKlik = { x: muis.x, y: muis.y };
+  }
+  /** MR18: de hoogte van het niveau van een cel (het bovenste niveau heeft er geen). */
+  const niveauHoogte = (pad: string): number | undefined => celMaat(staat.ontwerp, pad)?.hoogte;
+  /** MU5: het pad van de gekozen cel als kruimels (elke kruimel kiest die cel). */
+  const kruimels = $derived.by(() => {
+    if (!gekozenCel) return [];
+    const delen = gekozenCel.split("/");
+    return delen.map((_, i) => {
+      const pad = delen.slice(0, i + 1).join("/");
+      const c = cellen.find((x) => x.pad === pad);
+      return { pad, tekst: vul(t("box.cel.kruimel"), { vak: String(c?.vak ?? 1), niveau: String((c?.niveau ?? 0) + 1) }) };
+    });
+  });
+  const boom = $derived(modulair ? opbouwBoom(staat.ontwerp) : null);
+  const basis = $derived((staat.ontwerp.modulair ?? STANDAARD_MODULAIR).basis);
+  const heeftDeksel = $derived(!!(staat.ontwerp.modulair ?? STANDAARD_MODULAIR).deksel);
+  /** MU2: de drager van het gekozen niveau (niveau 1 ligt op de bodem: geen drager) */
+  const gekozenNiveau = $derived(gekozenCel && staat.ontwerp.modulair ? celOp(staat.ontwerp.modulair, gekozenCel) : undefined);
+  const gekozenNr = $derived(cellen.find((c) => c.pad === gekozenCel)?.niveau ?? 0);
+  const uitWeg = $derived(modulair ? uitElkaarWeg(resultaat) : 0);
+  // MU2: met het gereedschap Niveau is een steun te slepen (langs y): de hoogte van het niveau eronder
+  const steunSleep = $derived(
+    modulair && gereedschap === "niveau" ? new Map((resultaat.modulair?.steunen ?? []).flatMap((s) => s.exemplaren.flat().map((p) => [p.blok, p.eigenaar] as const))) : null,
+  );
+  /** De blokken in beeld: MU9 uit elkaar, en de sleepas van een steun. */
+  const blokkenInBeeld = $derived.by(() => {
+    let lijst = blokken;
+    if (steunSleep) lijst = lijst.map((b): Blok3D => (steunSleep.has(b.id) ? { ...b, sleep: { soort: "niveau", sleutel: steunSleep.get(b.id)!, as: 1, begin: 0 } } : b));
+    return modulair && uitDeel > 0 ? uitElkaar(resultaat, lijst, uitDeel) : lijst;
+  });
+  // MU9: zelfde bron als Open en dicht (`standBij`): het eerste kwart van de schuif opent de doos (klep of deksel),
+  // de rest tilt de bakken. Een doos zonder klep of deksel: de hele schuif tilt.
+  const OPEN_DEEL = 0.25;
+  const uitDeel = $derived.by(() => (heeftBeweging ? Math.max(0, (uit - OPEN_DEEL) / (1 - OPEN_DEEL)) : uit));
+  function zetUit(v: number) {
+    uit = v;
+    if (heeftBeweging) zetAlles(Math.min(1, v / OPEN_DEEL));
   }
 
   // ---------------------------------------------------------------- 6.2 Open en dicht (DW4: de schuif Alles volgt standBij)
@@ -653,9 +884,9 @@
   });
 
   // ---------------------------------------------------------------- 6.5, 6.8 vensters (Bound onthoudt welke open zijn)
-  type Venster = "gereedschap" | "eigenschappen" | "palet" | "stuklijst" | "bekleding" | "meldingen" | "doorzichtig";
+  type Venster = "gereedschap" | "eigenschappen" | "palet" | "stuklijst" | "bekleding" | "meldingen" | "doorzichtig" | "opbouw" | "bouwvolgorde";
   const VENSTERS_SLEUTEL = "bound.boxbuilder.vensters";
-  const STANDAARD: Record<Venster, boolean> = { gereedschap: true, eigenschappen: true, palet: true, stuklijst: false, bekleding: false, meldingen: false, doorzichtig: false };
+  const STANDAARD: Record<Venster, boolean> = { gereedschap: true, eigenschappen: true, palet: true, stuklijst: false, bekleding: false, meldingen: false, doorzichtig: false, opbouw: false, bouwvolgorde: false };
   function leesVensters(): Record<Venster, boolean> {
     try {
       return { ...STANDAARD, ...JSON.parse(globalThis.localStorage?.getItem(VENSTERS_SLEUTEL) ?? "{}") };
@@ -782,6 +1013,9 @@
         { icoon: "stuklijst", naam: t("box.venster.stuklijst"), vink: vensters.stuklijst, doe: () => wissel("stuklijst") },
         { icoon: "bekleding", naam: t("box.venster.bekleding"), vink: vensters.bekleding, doe: () => wissel("bekleding") },
         { icoon: "controles", naam: t("box.venster.meldingen"), vink: vensters.meldingen, doe: () => wissel("meldingen") },
+        // MU8: Opbouw (alleen bij een modulaire doos) en Bouwvolgorde
+        { icoon: "opbouw", naam: t("box.venster.opbouw"), vink: vensters.opbouw, grijs: modulair ? null : t("box.gr.alleenModulair"), doe: () => wissel("opbouw") },
+        { icoon: "volgorde", naam: t("box.venster.bouwvolgorde"), vink: vensters.bouwvolgorde, doe: () => wissel("bouwvolgorde") },
         "-",
         { icoon: "meer", naam: t("box.venster.doorzichtig"), vink: vensters.doorzichtig, doe: () => wissel("doorzichtig") },
         { icoon: "meer", naam: t("box.venster.herstel"), doe: herstel },
@@ -813,6 +1047,11 @@
     if (!actief) return;
     // H16.4, punt 4: Esc = penseel uit (het palet zet het penseel uit, PS4)
     if (e.key === "Escape") zweef = null;
+    // MU4 (MB3): Esc = Kiezen
+    if (e.key === "Escape" && (keuze === "niveau" || keuze === "bak")) {
+      kiesGereedschap("kiezen");
+      return;
+    }
     // PO3: Esc sluit de popup van de draai
     if (e.key === "Escape" && draaiPopup) {
       draaiPopup = null;
@@ -898,6 +1137,9 @@
   {#each [["gereedschap", "gereedschap"], ["eigenschappen", "materiaal"], ["palet", "papier"], ["stuklijst", "stuklijst"]] as const as [v, i] (v)}
     <Knop icoon={i} tip={tip(t(`box.venster.${v}`), v === "eigenschappen" ? "F4" : undefined)} aan={vensters[v]} maat={24} icoonMaat={16} onclick={() => wissel(v)} />
   {/each}
+  <!-- MU8: Opbouw en Bouwvolgorde -->
+  <Knop icoon="opbouw" tip={t("box.venster.opbouw")} aan={vensters.opbouw} grijs={modulair ? null : t("box.gr.alleenModulair")} maat={24} icoonMaat={16} data-venster="opbouw" onclick={() => wissel("opbouw")} />
+  <Knop icoon="volgorde" tip={t("box.venster.bouwvolgorde")} aan={vensters.bouwvolgorde} maat={24} icoonMaat={16} data-venster="bouwvolgorde" onclick={() => wissel("bouwvolgorde")} />
 {/snippet}
 
 {#if bib.venster}
@@ -958,6 +1200,13 @@
     <Knop icoon="maten-tonen" tip={tip(t("box.studio.maten"), "M")} aan={matenAan} grijs={staat.weergave === "3d" && !vrij ? null : t("box.studio.alleen3d")} onclick={() => (matenAan = !matenAan)} />
     <Knop icoon="scharnier" tip={tip(t("box.studio.scharnieren"), "S")} aan={scharnierAan} grijs={linnenScharnieren.length && !vrij ? null : t("box.studio.geenScharnieren")} onclick={() => (scharnierAan = !scharnierAan)} />
     <Knop icoon="open-dicht" tip={t("box.studio.openDicht")} aan={openDichtOpen} grijs={heeftBeweging && !vrij ? null : t("box.studio.geenBeweging")} onclick={() => (openDichtOpen = !openDichtOpen)} />
+    {#if modulair}
+      <!-- MU9: Uit elkaar: elke losse bak stijgt langs zijn eigen baan -->
+      <label class="uit" data-tip={uitWeg > 0 ? t("box.studio.uitElkaar") : `${t("box.studio.uitElkaar")} – ${t("box.studio.geenBakken")}`}>
+        <Icoon naam="uit-elkaar" maat={20} />
+        <input type="range" min="0" max="1" step="0.01" data-uit-elkaar aria-label={t("box.studio.uitElkaar")} disabled={uitWeg === 0 || vrij || staat.weergave !== "3d"} value={uit} oninput={(e) => zetUit(e.currentTarget.valueAsNumber)} />
+      </label>
+    {/if}
     <span class="streep"></span>
     <!-- 6.4: de optiezone volgt het gereedschap en de keuze -->
     <Optiezone>
@@ -982,10 +1231,27 @@
         <!-- 6.4: Sluiting: symmetrie, automatisch -->
         <label class="tknop"><input type="checkbox" bind:checked={symmetrie} />{t("sluitingpaneel.symmetrie")}</label>
         {#if resultaat.sluiting?.vastgezet}<button type="button" class="tknop" onclick={() => staat.ontwerp.sluiting && delete staat.ontwerp.sluiting.posities}>{t("sluitingpaneel.automatisch")}</button>{/if}
-        <span class="zacht">{t("box.studio.optiesSluiting")}</span>
+        <span class="zacht">{t(resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>
       {:else if gereedschap === "vakken" && staat.segment && resultaat.segmenten[staat.segment]}
         <!-- 6.4: Vakken: rij erbij / weg, vakken ±, draai, gelijk, methode -->
         <Vakkenopties id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
+      {:else if modulair}
+        <!-- MU5: het pad van de gekozen cel; MU7: de knop Deksel bij basis bak; MU2: de drager van het niveau -->
+        <nav class="kruimels" data-celpad={gekozenCel ?? ""} aria-label={t("box.venster.opbouw")}>
+          <button type="button" class="tknop" aria-pressed={!gekozenCel} onclick={() => (gekozenCel = null)}>{t("box.opbouw.doos")}</button>
+          {#each kruimels as k (k.pad)}<span class="zacht">›</span><button type="button" class="tknop" aria-pressed={k.pad === gekozenCel} onclick={() => (gekozenCel = k.pad)}>{k.tekst}</button>{/each}
+        </nav>
+        {#if gekozenCel && gekozenNr > 0}
+          <span class="zacht">{t("box.cel.drager")}</span>
+          {#each DRAGERS as d (d)}
+            <button type="button" class="tknop" data-drager={d} aria-pressed={(gekozenNiveau?.niveau.drager ?? "kort") === d}
+              onclick={() => gekozenCel && doeCel({ soort: "drager", drager: d }, gekozenCel, t("box.cel.drager"))}>{t(`box.cel.drager.${d}`)}</button>
+          {/each}
+        {/if}
+        {#if basis === "bak"}
+          <button type="button" class="tknop" data-deksel aria-pressed={heeftDeksel} onclick={() => doeCel({ soort: "deksel", aan: !heeftDeksel }, "", t("box.cel.deksel"))}>{t("box.cel.deksel")}</button>
+        {/if}
+        {#if vast}<span class="label" data-vast>{t("box.gr.vast")}</span>{/if}
       {:else if gekozenTekst}
         <b>{gekozenTekst}</b>
       {/if}
@@ -998,14 +1264,15 @@
 
   <div class="werk" data-werk>
     {#if staat.weergave === "3d"}
-      <Weergave3D bind:this={drieD} blokken={[...blokken, ...sluitDelen, ...magneetDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
+      <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (gereedschap === "niveau" || gereedschap === "bak" || gereedschap === "gum")} onwijs={opWijs} geest={celGeest}
+        blokken={[...blokkenInBeeld, ...sluitDelen, ...magneetDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
         kleuren={{ pen: PEN, band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
         open={openStand} {ladeStand} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
         kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
-        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={getoondeMaten}
+        {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={[...getoondeMaten, ...celMaatlijnen]}
         {maatBewerkbaar} onmaat={bewerkMaat}>
         {#snippet bovenop()}
           {#if maatBewerk}
@@ -1039,6 +1306,14 @@
             {#each GEREEDSCHAP as [id, i, k] (id)}
               <Knop icoon={i} tip={tip(t(`box.gr.${id}`), k)} aan={gereedschap === id} grijs={grijsVan(id)} maat={32} icoonMaat={22} data-gereedschap={id} onclick={() => kiesGereedschap(id)} />
             {/each}
+            {#if modulair}
+              <!-- MU1: onder een scheidingslijn; MB3: dubbelklik houdt het gereedschap vast -->
+              <span class="scheiding" role="separator"></span>
+              {#each GEREEDSCHAP_MODULAIR as [id, i, k] (id)}
+                <Knop icoon={i} tip={tip(t(`box.gr.${id}`), k)} aan={gereedschap === id} grijs={grijsVan(id)} maat={32} icoonMaat={22} data-gereedschap={id} data-vast={gereedschap === id && vast ? "" : undefined}
+                  onclick={() => kiesGereedschap(id)} ondblclick={() => kiesGereedschap(id, true)} />
+              {/each}
+            {/if}
           {/if}
         </div>
       </Zwevend>
@@ -1061,7 +1336,7 @@
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
-            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} />
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => (openStand = v)} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} />
           {/if}
         </div>
       </Zwevend>
@@ -1083,6 +1358,25 @@
       <Zwevend sleutel="box.bekleding" titel={t("box.venster.bekleding")} woord={t("box.venster.bekleding")} rechts y={0} breedte={EIGENSCHAPPEN_BREEDTE} doorzichtig={vensters.doorzichtig} sluit={() => wissel("bekleding")}>
         <div class="vensterlijf panelen"><Toewijzing {vlakken} resultaten={papier} nietBekleed={onbekleed} /></div>
       </Zwevend>
+    {/if}
+
+    {#if vensters.opbouw && boom && !vrij}
+      <!-- MU8: Opbouw: de boom; een klik kiest de cel -->
+      <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
+        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} kies={(pad) => (gekozenCel = pad)} /></div>
+      </Zwevend>
+    {/if}
+
+    {#if vensters.bouwvolgorde && !vrij}
+      <!-- MU8: Bouwvolgorde: de stappen van de handleiding, alleen lezen -->
+      <Zwevend sleutel="box.bouwvolgorde" titel={t("box.venster.bouwvolgorde")} woord={t("box.venster.bouwvolgorde")} x={340} y={200} breedte={340} doorzichtig={vensters.doorzichtig} sluit={() => wissel("bouwvolgorde")}>
+        <div class="vensterlijf" data-bouwvolgorde-venster><Bouwvolgorde ontwerp={$state.snapshot(staat.ontwerp) as Ontwerp} {resultaat} /></div>
+      </Zwevend>
+    {/if}
+
+    {#if weigering}
+      <!-- MU4 (MB2): de weigering bij de muis: reden en remedie; er verandert niets -->
+      <span class="draaianker"><span class="weigering" role="alert" data-weigering use:plaats={{ punt: { x: weigering.x + 12, y: weigering.y + 12 } }}><Icoon naam="waarschuwing" maat={14} accent />{weigering.tekst}</span></span>
     {/if}
 
     {#if vensters.meldingen}
@@ -1150,7 +1444,7 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span>{t(`box.hulp.${gereedschap}` as Sleutel)}</span></div>
+    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>
@@ -1168,7 +1462,7 @@
   <Dialoog titel={t("box.menu.sneltoetsen")} sluit={() => (sneltoetsenOpen = false)}>
     <table class="toetsen">
       <tbody>
-        {#each GEREEDSCHAP as [id, , k] (id)}<tr><td><kbd>{k}</kbd></td><td>{t(`box.gr.${id}`)}</td></tr>{/each}
+        {#each [...GEREEDSCHAP, ...GEREEDSCHAP_MODULAIR] as [id, , k] (id)}<tr><td><kbd>{k}</kbd></td><td>{t(`box.gr.${id}`)}</td></tr>{/each}
         <tr><td><kbd>S</kbd></td><td>{t("box.studio.scharnieren")}</td></tr>
         <tr><td><kbd>T</kbd></td><td>{t("box.studio.boven")}</td></tr>
         <tr><td><kbd>F4</kbd></td><td>{t("box.venster.eigenschappen")}</td></tr>
@@ -1428,6 +1722,39 @@
     margin: 2px 0 0;
     border-left: 2px solid var(--vermiljoen);
     padding-left: 6px;
+  }
+  .scheiding {
+    display: block;
+    height: 1px;
+    margin: 4px 2px;
+    background: var(--rand);
+  }
+  .uit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .uit input {
+    width: 84px;
+    accent-color: var(--inkt);
+  }
+  .kruimels {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .weigering {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    max-width: 320px;
+    padding: 6px 8px;
+    background: var(--papier);
+    border: 1px solid var(--vermiljoen);
+    box-shadow: 0 2px 8px var(--schaduw);
+    pointer-events: none;
   }
   .draaipopup {
     position: fixed;

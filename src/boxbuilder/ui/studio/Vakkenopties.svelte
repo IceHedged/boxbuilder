@@ -10,6 +10,10 @@
   import { bewerk, controleer, kanKruis, type Bewerking } from "../../kern/bouwstenen/vakindeling";
   import { standaardInstellingen, type Vakindeling } from "../../kern/ontwerp";
   import type { SegmentResultaat } from "../../kern/templates";
+  import type { Ontwerp } from "../../kern/ontwerp";
+  import { weigerTekst } from "../namen";
+  import { isWeigering } from "../../kern/modulair/gereedschap";
+  import { zetVakindeling } from "../../kern/modulair/plaats";
 
   let { id, segment }: { id: string; segment: SegmentResultaat } = $props();
 
@@ -27,6 +31,13 @@
       return;
     }
     fout = null;
+    // H27, MU1, MA7: de vakindeling van een modulaire ruimte staat in de boom; de kaders gelden (MR22)
+    if (o.template === "modulair") {
+      const na = zetVakindeling($state.snapshot(o) as Ontwerp, id, nieuw);
+      if (isWeigering(na)) fout = weigerTekst(na);
+      else staat.ontwerp = na;
+      return;
+    }
     o.segmenten ??= {};
     o.segmenten[id] = { ...(o.segmenten[id] ?? {}), vakindeling: nieuw };
   }

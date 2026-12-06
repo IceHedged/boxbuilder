@@ -3,6 +3,9 @@
 
 /** plan 0.3, hoofdstuk 5: het vlak van een aangeklikte uitslag licht op */
 export const OPLICHTEN = "#ff7a00";
+/** H27, MU4 (MB1): de geest vóór de klik: wat erbij komt in inkt, wat weggaat in vermiljoen (de tokens van thema.css) */
+export const GEEST_NIEUW = "#2a2620";
+export const GEEST_WEG = "#e34234";
 /** H25: de pennen van de sluiting (been) */
 export const PEN = "#efe6cf";
 /** PS1: de standaardkleur van linnen (zoals het palet), als het ontwerp geen linnen heeft */

@@ -38,6 +38,9 @@
     maatBewerkbaar,
     onmaat,
     bovenop,
+    wijzen = false,
+    onwijs,
+    geest = null,
   }: {
     blokken: Blok3D[];
     kleuren?: Record<string, string>;
@@ -54,7 +57,11 @@
     beweging?: Beweging;
     open?: number;
     ladeStand?: Record<string, number>;
-    onkies?: (b: Blok3D, zijde?: number) => void;
+    onkies?: (b: Blok3D, zijde?: number, extra?: { punt: [number, number, number] | null; alt: boolean; dubbel: boolean }) => void;
+    /** H27, MU2–MU5: een gereedschap wijst een cel aan: het punt onder de muis; MU4: de geest vóór de klik. */
+    wijzen?: boolean;
+    onwijs?: (raak: { blok: Blok3D; punt: [number, number, number] } | null) => void;
+    geest?: { nieuw: Blok3D[]; weg: Blok3D[] } | null;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
     /** H8: vrij boetseren, gekozen deel en de handelingen. */
     vrij?: boolean;
@@ -72,7 +79,7 @@
     /** SZ5: "Half open" (graden) of null. */
     vasteHoek?: number | null;
     /** SG3–SG6: pen, lus of lusje verslepen; dubbelklik = automatisch. */
-    onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
+    onsluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean; delta2?: number }) => void;
     onsluitingauto?: (s: SleepAs) => void;
     /** Bouwplan 0.8.4, MO2, MO3: de maatlijnen op het model (SVG-laag). */
     maten?: ToonMaat[];
@@ -108,6 +115,8 @@
     (houder as HTMLDivElement & { schermpunt?: unknown }).schermpunt = (id: string, zijde: Zijde6) => w.schermpuntVan(id, zijde);
     // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
     (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
+    // rooktest (MT7): het schermpunt van een punt in de maten van het ontwerp (een cel aanwijzen)
+    (houder as HTMLDivElement & { puntOpScherm?: unknown }).puntOpScherm = (p: [number, number, number]) => w.schermpuntVanPunt(p);
     // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
     w.papierBron = werkbeeld;
     // PR9: na elk beeld (ook als een textuur later klaar is) de kleuren en papieren in beeld
@@ -180,6 +189,15 @@
   });
 
   $effect(() => {
+    weergave?.zetWijzen(wijzen);
+  });
+
+  $effect(() => {
+    weergave?.zetGeest(geest?.nieuw ?? [], geest?.weg ?? []);
+    if (houder) houder.dataset.geest = geest ? `${geest.nieuw.length}+${geest.weg.length}` : "";
+  });
+
+  $effect(() => {
     for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
     if (houder) houder.dataset.lades = Object.entries(ladeStand).map(([id, f]) => `${id}:${Math.round(f * 1000) / 1000}`).join(" ");
   });
@@ -199,6 +217,7 @@
     weergave.onVlak = onvlak;
     weergave.onVerplaats = onverplaats;
     weergave.onZweef = onzweef;
+    weergave.onWijs = onwijs;
     weergave.onSluiting = onsluiting;
     weergave.onSluitingAuto = onsluitingauto;
   });
