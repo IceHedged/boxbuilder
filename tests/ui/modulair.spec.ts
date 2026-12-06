@@ -178,9 +178,9 @@ test("MU11: de statusbalk toont het oordeel over de handleiding; na een wijzigin
   const ms = Number(await chip.getAttribute("data-ms"));
   const fouten = Number(await chip.getAttribute("data-fouten"));
   console.log(`MU11 Naaidoos: rekentijd in de worker ${ms} ms, ${fouten} fouten, ${await chip.getAttribute("data-bekend")} bekend`);
-  // MU11: onder 2 s op de Naaidoos (anders: per onderdeel, of "bezig")
+  // MU11: onder 2 s op de Naaidoos (anders: per onderdeel, of "bezig"): die grens meet
+  // tests/ui/modulair-snelheid.spec.ts, alleen (hier lopen de UI-tests naast elkaar en meet de tijd de drukte mee)
   expect(ms).toBeGreaterThan(0);
-  expect(ms).toBeLessThan(2000);
   await expect(chip).toHaveText(fouten === 0 ? "Handleiding: goed" : fouten === 1 ? "Handleiding: 1 fout" : `Handleiding: ${fouten} fouten`);
   await page.screenshot({ path: "docs/0.8.5/png/studio/handleiding-oordeel.png" });
 

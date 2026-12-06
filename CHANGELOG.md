@@ -113,6 +113,7 @@ Bouwplan 0.8.5: fundament, modulaire doos v1 en Magneetdoos (stappen A t/m L, br
 
 - Nieuw: vijf referenties van 0.8.5 in `tests/referenties/` (zie hieronder); `kaarten085()` in `tests/helpers/kaarten-08.ts`.
 - Versie 0.8.5; de versietest `tests/start/s0-bound.test.ts` (B15) verwacht 0.8.5.
+- Na het samenvoegen (CI rood op `main`): de grens van MU11 (rekentijd in de worker onder 2 s op de Naaidoos) staat nu in `tests/ui/modulair-snelheid.spec.ts`. Die test draait in het project "snelheid": alleen, na de andere UI-tests, op CI × 3 zoals elke meting in de browser (`tests/helpers/snelheid.ts`). In de volle loop mat de test de drukte van de andere tests mee (2058 ms lokaal, 2330 ms op CI; alleen 892 ms). De grens van 2 s is gelijk; `tests/ui/modulair.spec.ts` houdt de rest van MU11.
 - `docs/changelog/0.8.5-modulair.md` is deze sectie geworden (SP3).
 
 ### Referenties die veranderd zijn (W4)
