@@ -176,15 +176,19 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
  *   van 1 mm. De scharnieren staan dan open (een lade achter een deur of een klep: eerst de deur), behalve als de lade
  *   eerst schuift (`eerstSchuiven`).
  * - Los deksel (TK9): recht omhoog tot het vrij is van bak en kraag; daarna hangt het 5 mm boven alles.
+ * - MR29 (bouwplan 0.8.6): een klep of dekseltje van een module beweegt na het deksel of de kast van de basisdoos: het
+ *   losse deksel is dan weg, de kast staat open.
  */
 export function inv5(r: TemplateResultaat): string[] {
   const uit: string[] = [];
   const karton = kartonVan(r);
   const open = standBij(r, 1);
   const lades = r.lades ?? [];
+  const losIds = new Set(losDeksel(r));
   // scharnieren
   if ((r.scharnieren?.length ?? 0) > 0) {
-    const weg = new Set<string>();
+    // MR29: het losse deksel is weg voordat een klep van een module opengaat
+    const weg = new Set<string>(losIds);
     const verschoven = new Map<string, Vec3>();
     for (const l of lades) {
       if (!l.botsing) {
@@ -208,11 +212,14 @@ export function inv5(r: TemplateResultaat): string[] {
   // lades
   if (lades.length > 0) {
     const stand = { open: eerstSchuiven(r) ? 0 : 1, lades: {}, deksel: 0 };
-    const nu = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
+    const nuAlle = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
+    // MR29: een dekseltje gaat omhoog als het deksel weg is en de kast open staat
+    const naDeksel = (r.scharnieren?.length ?? 0) > 0 ? standVan(r, { ...stand, open: 1 }, karton) : karton;
     for (const l of lades) {
       const afstand = (open.lades[l.id] ?? 0) * l.afstand;
       const heen = new Set(l.blokken);
       const terug = new Set(l.tegen ?? []);
+      const nu = l.naDeksel ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
       const rest = nu.filter((b) => !heen.has(b.id) && !terug.has(b.id));
       const fout =
         baanFout(nu.filter((b) => heen.has(b.id)), rest, l.richting, afstand) ??
@@ -221,7 +228,7 @@ export function inv5(r: TemplateResultaat): string[] {
     }
   }
   // los deksel
-  const los = new Set(losDeksel(r));
+  const los = losIds;
   const dm = los.size > 0 ? dekselMaten(r) : null;
   if (dm) {
     const fout = baanFout(karton.filter((b) => los.has(b.id)), karton.filter((b) => !los.has(b.id)), [0, 1, 0], dm.optil);

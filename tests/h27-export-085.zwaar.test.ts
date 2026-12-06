@@ -39,6 +39,11 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["naaidoos-richels", () => metGereedschap(voorbeeld("naaidoos"), { soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1")],
   ["naaidoos-vakken", () => metGereedschap(voorbeeld("naaidoos"), { soort: "vakken", bewerking: { soort: "rij-erbij" } }, "0.0.0")],
   ["tussenbodem", uitMatrix("modulair-tussenbodem@standaard")],
+  // bouwplan 0.8.6, stap F: een klep (KP3–KP7, lipje), een klep met een knop onder het deksel (KP8, GP4) en een lade
+  // met een knop (GP4, V59); de Theedoos (dekseltjes met lipje) staat bij de voorbeelden
+  ["klep", uitMatrix("modulair-klep-achter@standaard")],
+  ["klep-knop", uitMatrix("modulair-klep-knop-deksel@standaard")],
+  ["lade-knop", uitMatrix("modulair-lade-knop@standaard")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

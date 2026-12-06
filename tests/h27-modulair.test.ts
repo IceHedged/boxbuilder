@@ -37,8 +37,8 @@ describe("H27.2 opbouw (MA1–MA8)", () => {
     expect([o.parameters.Li?.waarde, o.parameters.Wi?.waarde, o.parameters.Hi?.waarde]).toEqual([200, 130, 70]);
     expect(o.modulair).toMatchObject({ basis: "bak", ruimte: { vakindeling: { rijen: [{ vakken: [{}] }] } } });
     expect(o.modulair?.deksel ?? false).toBe(false);
-    // bouwplan 0.8.6, MU26 (K9): de Sieradendoos (stap E) staat erbij
-    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak", "sieradendoos"]);
+    // bouwplan 0.8.6, MU26 (K9): de Sieradendoos (stap E) en de Theedoos (stap F) staan erbij
+    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak", "sieradendoos", "theedoos"]);
   });
 
   it("MA2: basis bak = O1 (A 200 × 130; B 204 × 72; C 130 × 72); basis scharnier = O2 (K1 = K3 = 250,5 × 159,5; K2 = 250,5 × 102,5)", () => {

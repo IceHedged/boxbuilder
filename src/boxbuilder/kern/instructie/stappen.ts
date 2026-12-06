@@ -22,6 +22,8 @@ import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, typ
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
+import { greepStap } from "./greep";
+import { GROEP_KNOP } from "../modulair/modules";
 import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 
 /** AR1: het recept per soort stap. */
@@ -33,6 +35,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)
   sluiting: (c) => (c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
   lusje: lusjeStap,
+  // GP2, GP4 (bouwplan 0.8.6): het lipje en de knop (instructie/greep.ts)
+  greep: greepStap,
   samenvoegen,
   klaar,
 };
@@ -296,6 +300,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));
   // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
+  // GP4 (bouwplan 0.8.6): de knop: een priem voor het gat, geen lijm
+  else if (s.soort === "greep" && s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn)(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));

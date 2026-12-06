@@ -59,6 +59,19 @@ export const VOORBEELDEN = {
     },
     kaart: false,
   },
+  /**
+   * Theedoos (bouwplan 0.8.6, MU26, K9, V34): bak met deksel 240 × 90 × 70; 3 vakken naast elkaar, elk met een
+   * dekseltje met lipje (KP2, GP2). De kaart komt met stap G.
+   */
+  theedoos: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: { vakindeling: gelijkeIndeling("lengte", [3]), inhoud: { "0.0": [{ dek: { soort: "los" } }], "0.1": [{ dek: { soort: "los" } }], "0.2": [{ dek: { soort: "los" } }] } },
+    },
+    kaart: false,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

@@ -37,6 +37,8 @@ export interface Steun {
   basis: number;
   /** DK4: het laagste niveau waar de steun langs loopt. */
   vanaf: number;
+  /** KP4, KP5 (bouwplan 0.8.6): de scharniersteun van een klep: hij hoort bij de klep (op het linnen), niet bij de steunen. */
+  scharnier?: true;
 }
 
 /**
@@ -66,6 +68,14 @@ export interface DragerInvoer {
   basis: number;
   /** DK4: het laagste niveau waar de drager langs loopt (het niveau op zijn vloerplaat). */
   vanaf: number;
+  /**
+   * KP5 (bouwplan 0.8.6): de zijden in deze volgorde, in plaats van `zijden` (bij een klep: de twee zijden haaks op het
+   * scharnier, de scharniersteun ertussen, en bij rondom de vrije rand). `scharnier`: de zijde van de scharniersteun.
+   */
+  lijst?: Zijde[];
+  scharnier?: Zijde;
+  /** KP8 (bouwplan 0.8.6): zoveel ligt het dek lager voor zijn knop (knophoogte + 1); ontbreekt = 0. */
+  verlaagd?: number;
 }
 
 /**
@@ -84,20 +94,23 @@ export function steunenVan(b: number, h: number, dragers: (DragerInvoer | undefi
   // MR12: alleen een steun staat van de vloer tot zijn bovenkant; een richel (DR2) hangt hoger en schuift niets op.
   // DK4: een steun op een tussenbodem hoger dan niveau j − 1 staat niet naast de steun van niveau j.
   const aantal = (z: Zijde, j: number) => uit.filter((s) => s.zijde === z && !s.richel && s.vanaf <= j - 1).length;
+  // MR13, KP5 (bouwplan 0.8.6): richels van één niveau op twee dwarse zijden (rondom, of de scharniersteun van een klep
+  // als richel) liggen op dezelfde hoogte: de latere ligt tussen de eerdere, zoals steunen
+  const dwarsRichels = (z: Zijde, j: number) => uit.filter((s) => s.zijde === z && s.richel && s.niveau === j).length;
   for (let j = dragers.length - 1; j >= 1; j--) {
     const d = dragers[j];
     if (!d || d.zijden === "geen") continue;
     const richel = d.soort === "richel";
-    for (const zijde of dragerZijden(d.zijden, b, h)) {
+    for (const zijde of d.lijst ?? dragerZijden(d.zijden, b, h)) {
       const [a, c] = dwars(zijde) as [Zijde, Zijde];
-      const begin = aantal(a, j) * ts;
-      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - aantal(c, j) * ts;
+      const begin = (aantal(a, j) + (richel ? dwarsRichels(a, j) : 0)) * ts;
+      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - (aantal(c, j) + (richel ? dwarsRichels(c, j) : 0)) * ts;
       // MR2: lengte = de vrije lengte, naar beneden op 0,5 (H1.1); de hoogte (top) komt al afgerond uit cellen.ts
       const lengte = rondKarton(vrij, "in");
       // DR1, DR2: de richel heeft de bovenkant van de steun en is MS9 = 12 hoog; de mal (DR4) = top − 12
       const hoogte = richel ? RICHEL_HOOGTE : d.top;
       const voet = richel ? d.top - RICHEL_HOOGTE : 0;
-      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde, j) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t }, voet, basis: d.basis, vanaf: d.vanaf, ...(richel ? { richel: true as const } : {}) });
+      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde, j) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t }, voet, basis: d.basis, vanaf: d.vanaf, ...(richel ? { richel: true as const } : {}), ...(d.scharnier === zijde ? { scharnier: true as const } : {}) });
     }
   }
   return uit;

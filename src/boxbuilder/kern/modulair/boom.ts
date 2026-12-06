@@ -31,10 +31,24 @@ export interface Dek {
   dragerSoort?: DragerSoort;
   /** KP3: de scharnierzijde van een klep. */
   kant?: "links" | "rechts" | "achter" | "voor";
-  /** GP1: de greep van een dekseltje of een klep. */
-  greep?: string;
+  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). */
+  greep?: DekGreep;
+  /** GP4, MD12: de maat van de knop (doorsnee × hoogte); ontbreekt = 10 × 10 (voorstel). */
+  knop?: KnopMaat;
   /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
+}
+
+/** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
+export type DekGreep = "lipje" | "knop";
+
+/** GP1, GP5: de grepen van een dekseltje of een klep, in de volgorde van het gereedschap Greep. */
+export const DEK_GREPEN: readonly DekGreep[] = ["lipje", "knop"];
+
+/** H27, GP4, MD12 (bouwplan 0.8.6): de maat van een knop; elke maat is een Parameter (B15). */
+export interface KnopMaat {
+  doorsnee?: Parameter;
+  hoogte?: Parameter;
 }
 
 /** H27, MA5 (MD3): een niveau van één vak. Het bovenste niveau heeft geen hoogte; niveau 1 heeft geen drager. */
@@ -92,6 +106,8 @@ export interface Lade {
   kant: Kant;
   vakindeling?: Vakindeling;
   greep?: LadeGreep;
+  /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
+  knop?: KnopMaat;
 }
 
 /** MD7: de module in een cel. */

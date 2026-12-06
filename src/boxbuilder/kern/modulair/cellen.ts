@@ -8,10 +8,11 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
-import { bakIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { bakIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
-import { steunenVan, type DragerInvoer, type Steun } from "./steun";
+import { knopMaat } from "./grepen";
+import { steunenVan, type DragerInvoer, type Steun, type Zijde } from "./steun";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -47,9 +48,44 @@ export interface NiveauMaat {
    * erboven of de deksteunen van het bovenste niveau. Zo hoog wordt een dragend schot. Zonder drager erboven: geen.
    */
   draagTop?: number;
-  /** DK1, DK3 (bouwplan 0.8.6): op deze cel ligt een dek: een tussenbodem, of een dek op het bovenste niveau. */
-  dek?: { tussen: boolean; basis: number; top: number };
+  /**
+   * DK1, DK3 (bouwplan 0.8.6): op deze cel ligt een dek: een tussenbodem, of een dek op het bovenste niveau. `plaat`: het
+   * karton (DK6, KP3): `lengte` langs x, `breedte` langs z, exact en afgerond.
+   */
+  dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number };
   bron: Niveau;
+}
+
+/** DK6, KP3 (bouwplan 0.8.6): het karton van een dek, met de exacte maat vóór het afronden en de spleten per zijde. */
+export interface DekPlaat {
+  lengte: number;
+  breedte: number;
+  exact: { lengte: number; breedte: number };
+  /** De ruimte tussen het beklede dek en de beklede wand (of het schot), per zijde. */
+  spleet: Record<Zijde, number>;
+}
+
+/**
+ * H27, DK6, KP3, MS5, MS7 (bouwplan 0.8.6): het karton van een dek op een vak van b × h. Vast dek: 0,5 per zijde (MS7).
+ * Dekseltje: 1,0 per zijde (MS5). Klep: aan de scharnierzijde de spleet g = t + 1 (H11.3), aan de andere drie 1,0 (MS5).
+ * Aan beide zijden bekleed: karton = die maat − 2p, naar beneden op 0,5 (H1.1).
+ */
+export function dekPlaat(soort: DekSoort, kant: Kant | undefined, b: number, h: number, t: number, p: number): DekPlaat {
+  const s = soort === "vast" ? DEK_PAS.vast : DEK_PAS.dekseltje;
+  const spleet: Record<Zijde, number> = { links: s, rechts: s, achter: s, voor: s };
+  if (soort === "klep") spleet[kant ?? "achter"] = t + 1;
+  const exact = { lengte: b - spleet.links - spleet.rechts - 2 * p, breedte: h - spleet.achter - spleet.voor - 2 * p };
+  return { lengte: rondKarton(exact.lengte, "in"), breedte: rondKarton(exact.breedte, "in"), exact, spleet };
+}
+
+/**
+ * H27, KP5 (bouwplan 0.8.6, voorstel V31): de deksteunen van een klep: de twee zijden haaks op het scharnier (zij lopen
+ * door), de scharniersteun ertussen, en bij de drager rondom ook een steun aan de vrije rand.
+ */
+export function klepZijden(kant: Kant, rondom: boolean): Zijde[] {
+  const haaks: Zijde[] = kant === "achter" || kant === "voor" ? ["links", "rechts"] : ["achter", "voor"];
+  const vrij: Record<Kant, Kant> = { achter: "voor", voor: "achter", links: "rechts", rechts: "links" };
+  return [...haaks, kant, ...(rondom ? [vrij[kant]] : [])];
 }
 
 export interface VakCellen {
@@ -97,7 +133,7 @@ export const dragerSoortVan = (n: Niveau): DragerSoort => n.dragerSoort ?? "steu
  * H27, MR1, MR2, MR17: de cellen van één ruimte met netto maat `netto` en ruimtehoogte `Hr` (van de beklede bodem tot
  * de bovenrand van de wand).
  */
-export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number): { maten: VakMaten; vakken: VakCellen[] } {
+export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false): { maten: VakMaten; vakken: VakCellen[] } {
   const ts = schotDikte(t, p);
   const maten = vakMaten(ruimte.vakindeling, netto, ts);
   const vakken = vakRechthoeken(maten).map((v): VakCellen => {
@@ -131,11 +167,16 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         // DK2, DK5, MS6: de deksteunen van het bovenste niveau; de bovenkant van het beklede dek 0,5 onder de wandrand
         const dek = niveaus[N - 1]!.dek;
         if (!dek) break;
-        const top = rondKarton(Hr - basis - DEK_PAS.onderRand - ts - p, "in");
+        // KP8 (bouwplan 0.8.6): ligt er een deksel, een kast of de doos boven (`dicht`), dan ligt een dekseltje of klep met
+        // een knop (knophoogte + 1) lager, zoals LT3
+        const knop = dek.soort !== "vast" && dek.greep === "knop" && dicht ? knopMaat(dek.knop).hoogte + 1 : 0;
+        const top = rondKarton(Hr - basis - DEK_PAS.onderRand - ts - p - knop, "in");
         // LC2: het dek boven een lade op het bovenste niveau: de zijden afgeleid, de soort steun of richel
         const lade = ladeIn(niveaus[N - 1]);
         const soort = dek.dragerSoort ?? "steun";
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : (dek.drager ?? "kort"), soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f });
+        // KP5: bij een klep zijn de zijden afgeleid (haaks op het scharnier, de scharniersteun ertussen); rondom blijft
+        const klep = dek.soort === "klep" ? { lijst: klepZijden(dek.kant ?? "achter", dek.drager === "rondom"), scharnier: dek.kant ?? "achter" } : {};
+        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(knop ? { verlaagd: knop } : {}) });
       }
     }
     const steunen = steunenVan(v.b, v.h, dragers, t, p);
@@ -170,7 +211,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
-        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top } } : {}),
+        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.kant, v.b, v.h, t, p), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
       };
     });
@@ -244,9 +285,13 @@ export interface RuimteMaten {
   vakken: (Omit<VakCellen, "niveaus"> & { niveaus: CelMaten[] })[];
 }
 
-/** H27, MR1, MR16: een ruimte met al haar cellen en de bakken daarin (met hun eigen ruimte). */
-export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1): RuimteMaten {
-  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p);
+/**
+ * H27, MR1, MR16: een ruimte met al haar cellen en de bakken daarin (met hun eigen ruimte). `dicht` (KP8, bouwplan 0.8.6):
+ * boven de bovenrand van deze ruimte ligt iets: het deksel of de kast van de doos; voor een losse bak of een eigen
+ * ruimte altijd (de doos, of het niveau of dek erboven).
+ */
+export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0): RuimteMaten {
+  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht);
   const pad = maakPad(voor);
   return {
     pad,
@@ -337,7 +382,8 @@ export function doosMaten(o: Ontwerp): RuimteMaten {
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
-  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1);
+  // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier)
+  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis === "scharnier" || !!m.deksel);
 }
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */

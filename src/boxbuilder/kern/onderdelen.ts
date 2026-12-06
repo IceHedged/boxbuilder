@@ -8,11 +8,13 @@ import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
-import type { BakPlaats, DekPlaats, SteunPlaats } from "./modulair/modules";
+import type { BakPlaats, DekPlaats, KlepSoort, SteunPlaats } from "./modulair/modules";
 
 export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank"
   // H27, MR21 (vanaf 0.8.5): de steunen van één vak van een modulaire doos
-  | "steun";
+  | "steun"
+  // H27, KP3 (bouwplan 0.8.6): een klep met haar scharniersteun
+  | "klep";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
@@ -77,6 +79,8 @@ export interface Samenvoeging {
   richels?: SteunPlaats[];
   /** H27, DK10 (bouwplan 0.8.6): dek plaatsen: de plaat op de drager (lijm op de bovenkant van de steunen). */
   dek?: DekPlaats;
+  /** H27, KP2, KP4 (bouwplan 0.8.6): dekseltje past (schuif) of klep in de cel (lijm): de soort, met haar exemplaren. */
+  klep?: KlepSoort;
   /** H27, MR24: bak passen: per exemplaar de cel (vak, niveau, speling). */
   cel?: BakPlaats[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
@@ -100,6 +104,8 @@ export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 
   if (v.type === "binnenlinnen" || v.id === "scharnier") return 4;
   if (v.type === "lade-front") return 7;
   if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
+  // KP6 (bouwplan 0.8.6): de onderzijde van een dekseltje of klep: ná het linnen en het lipje
+  if (/\.onderzijde$/.test(v.id)) return 6;
   return 3;
 }
 

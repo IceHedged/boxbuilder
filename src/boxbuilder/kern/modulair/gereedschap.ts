@@ -4,7 +4,7 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { bakIn, celOp, herindeel, KADERS, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DragerSoort, type DragerZijden, type Kant, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { bakIn, celOp, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DekGreep, type DragerSoort, type DragerZijden, type Kant, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { buitenwanden, doosMaten } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
@@ -58,7 +58,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -131,8 +131,16 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           break;
         }
         case "greep": {
-          // GP1, GP5: lade: lusje · halve maan · knop (de losse bak, klep en dekseltje volgen met hun stap)
+          // GP1, GP5: lade: lusje · halve maan · knop; dekseltje en klep: lipje · knop (de losse bak volgt met zijn stap)
           const lade = ladeIn(cel.niveau);
+          const dek = cel.niveau.dek;
+          if (!lade && dek && dek.soort !== "vast") {
+            const nu = dek.greep ?? "lipje";
+            const greep = g.greep ?? DEK_GREPEN[(DEK_GREPEN.indexOf(nu) + 1) % DEK_GREPEN.length]!;
+            if (!DEK_GREPEN.includes(greep as DekGreep)) return weiger("greep");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: greep === "lipje" ? zonder(dek, "greep") : { ...dek, greep: greep as DekGreep } } : n)));
+            break;
+          }
           if (!lade) return weiger("greep");
           const nu = lade.greep ?? "lusje";
           const greep = g.greep ?? LADE_GREPEN[(LADE_GREPEN.indexOf(nu) + 1) % LADE_GREPEN.length]!;
@@ -153,6 +161,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "dek":
           // LC2: boven een lade ligt altijd een vast dek
           if (ladeIn(cel.niveau) && g.dek?.soort !== "vast") return weiger("ladeDek");
+          // KP1 (bouwplan 0.8.6): een dekseltje of klep ligt alleen op het bovenste niveau van een vak
+          if (g.dek && g.dek.soort !== "vast" && cel.stap.niveau !== cel.niveaus.length - 1) return weiger("dekBoven");
           // DK1, DK7 (AR10): een dek mag op elke cel; een cel eronder zonder lade of deurtje geeft een melding, geen weigering
           // GP1, MR20, V39: onder een vast dek staan de lussen van een losse bak standaard uit
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) =>

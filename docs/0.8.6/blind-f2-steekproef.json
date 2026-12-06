@@ -1,0 +1,57 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "klep",
+    "pagina": "17.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "14a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de buitenkant van de scharniersteun KS1."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "klep",
+    "pagina": "17.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "14b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de klep in het vak, de scharniersteun tegen de wand."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "klep",
+    "pagina": "17.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "14c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de scharniersteun KS1 tegen de wand. Laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "klep-knop",
+    "pagina": "16.svg",
+    "stap": "klep.knop",
+    "kop": "Klep: knop",
+    "beeld": "13a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Prik een gat op 58 en 15 mm van de randen. Zet de knop vast."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "lade-knop",
+    "pagina": "17.svg",
+    "stap": "lade.knop",
+    "kop": "Lade: knop",
+    "beeld": "13a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Prik een gat op 116,5 en 47,5 mm van de randen. Zet de knop vast."
+  }
+]

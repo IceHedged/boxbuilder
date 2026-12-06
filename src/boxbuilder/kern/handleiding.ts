@@ -11,9 +11,12 @@ import type { Blok3D, Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { GROEP_LUS } from "./modulair/modules";
+import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 
-export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "samenvoegen" | "klaar";
+/** H27, MR20, GP2, GP4: lussen, lipjes en knoppen bestaan pas na hun eigen stap. */
+export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP];
+
+export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "greep" | "samenvoegen" | "klaar";
 
 /** Een tekst uit i18n: de sleutel, plaatshouders die zelf een sleutel zijn (`sleutels`) en vaste waarden. */
 export interface Tekst {
@@ -63,6 +66,8 @@ export interface HStap {
   lusjes?: number;
   /** H28, MG8 (vanaf 0.8.5): de magneten in de voorwand en de voorklep (soort `sluiting`, fase 2: vóór het bekleden). */
   magneet?: boolean;
+  /** GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje, klep of lade (soort `greep`): het lipje of de knop. */
+  greep?: "lipje" | "knop";
   segment?: string;
   meetNa?: boolean;
   /** HL4: blok-ids in de tekening; `nieuw` in de accentkleur, de rest grijs. */
@@ -164,10 +169,19 @@ interface Eigenschappen {
  * Een zin over schotten, lusjes, scharnieren of de sluiting alleen als het onderdeel ze heeft; linnen over een spleet
  * is geen buitenbekleding; een kraag is geen schot.
  */
+/** DK9, KP6 (bouwplan 0.8.6): de kop van een vlak van een dek, dekseltje of klep. */
+function dekKop(v: Bekledingsvlak, f: number): string {
+  if (v.id.endsWith(".scharniersteun")) return "hkop.scharniersteun";
+  return f === 6 || v.id.endsWith(".onder") ? "hkop.dekOnder" : "hkop.dekBoven";
+}
+
 function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigenschappen): string {
   if (v.type === "kast-buiten") return "tstap.kastBekleden.uitleg";
   if (v.type === "kast-binnen" && o.soort === "kast") return "tstap.kastBinnen.uitleg";
   if (v.id === "kast.scharnieren") return "huitleg.binnenScharnier";
+  // KP4, KP6 (bouwplan 0.8.6): de scharniersteun van een klep en de onderzijde van een dekseltje of klep
+  if (v.id.endsWith(".scharniersteun")) return "huitleg.scharniersteun";
+  if (v.id.endsWith(".onderzijde")) return "huitleg.dekOnderzijde";
   if (v.type === "binnenlinnen") return "tstap.binnenlinnen.uitleg";
   // TX3: een linnen strook binnen een onderdeel (D7: de klep) is een scharnier, geen buitenkant
   if (fase === 4 || v.id === "scharnier") return "huitleg.linnenStrook";
@@ -277,9 +291,12 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const gedaanStroken = new Set<string>();
   let sluitingGedaan = false;
   let lusjeGedaan = false;
-  // H27, MR20: de lussen van een losse bak verschijnen pas na hun stap
-  const lussenGedaan = new Set<string>();
-  const lusZichtbaar = (id: string) => perBlok.get(id)?.groep !== GROEP_LUS || lussenGedaan.has(vanBlok.get(id) ?? "");
+  // H27, MR20: de lussen van een losse bak verschijnen pas na hun stap; GP2, GP4: het lipje en de knop ook
+  const laterGedaan = new Set<string>();
+  const lusZichtbaar = (id: string) => {
+    const groep = perBlok.get(id)?.groep ?? "";
+    return !LATER_GROEPEN.includes(groep) || laterGedaan.has(`${vanBlok.get(id) ?? ""}|${groep}`);
+  };
   const gebouwd = new Set<string>();
   const begonnen = new Set<string>();
   const geheel = new Set<string>();
@@ -417,7 +434,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const opPapier = x.soort === "kraag" && vlakken.some((v) => v.type === "veelhoek-kraag");
     // H27, MR23: steunen bekleden gebruikt het recept van het schot (SC4, SC6)
     // DK9 (bouwplan 0.8.6): een dek is één plaat: geen skelet (geen opvulbeeld, MH7); snijden en bekleden in één stap
-    const dek = x.soort === "plaat" && !!r.modulair?.dekken?.some((d) => d.id === x.id);
+    // KP6 (bouwplan 0.8.6): een dekseltje of klep ook (de klep met zijn scharniersteun)
+    const dek = (x.soort === "plaat" && !!r.modulair?.dekken?.some((d) => d.id === x.id)) || !!r.modulair?.kleppen?.some((d) => d.id === x.id);
     const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "steun" || x.soort === "legplank" || opPapier || dek) && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
     // K14, TS4 (plan 0.8.1, P5, O12): het vlak van één lade ("lade2.buiten") heet in de kop "Lade buiten 2", zoals in de app
@@ -454,7 +472,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",
           // DK9 (bouwplan 0.8.6): een dek heeft twee vlakken: de bovenkant en de onderkant
-          kop: dek && f === 3 ? { sleutel: v.id.endsWith(".onder") ? "hkop.dekOnder" : "hkop.dekBoven", sleutels: naam(x) } : vlakKop(v, basis, lijst.length),
+          // KP6: een dekseltje of klep: de bovenzijde (fase 3), de scharniersteun (fase 3) en de onderzijde (fase 6)
+          kop: dek && (f === 3 || f === 6) ? { sleutel: dekKop(v, f), sleutels: naam(x) } : vlakKop(v, basis, lijst.length),
           uitleg: { sleutel: bekleedUitleg(x, v, f, eig) },
           bouw,
           codes,
@@ -468,7 +487,15 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       for (const v of vanFase(4)) {
         // N34: de buitenstroken van "kast.scharnieren" zijn al gelijmd (fase 2, onder het papier)
         const hier = eigen.filter((s) => s.vlak === v.id && (s.zijde === "binnen" || !s.onderPapier)).map((s) => s.id);
-        stap(x, 4, { id: `${x.id}.binnenlinnen:${v.id}`, soort: "bekleed", kop: { sleutel: "hkop.binnenlinnen", sleutels: naam(x) }, uitleg: { sleutel: bekleedUitleg(x, v, 4, eig) }, bouw: [], codes, vlak: v.id, scharnieren: hier, nieuw: strokenVan(hier) });
+        // KP4, KP6: de klep en de scharniersteun op het linnen (na de bovenzijde, vóór de onderzijde)
+        const kop = dek ? "hkop.klepLinnen" : "hkop.binnenlinnen";
+        stap(x, 4, { id: `${x.id}.binnenlinnen:${v.id}`, soort: "bekleed", kop: { sleutel: kop, sleutels: naam(x) }, uitleg: { sleutel: dek ? "huitleg.klepLinnen" : bekleedUitleg(x, v, 4, eig) }, bouw: [], codes, vlak: v.id, scharnieren: hier, nieuw: strokenVan(hier) });
+        // KP4: de stroken van een klep zijn het vel van deze stap (getekend als papier): ze bestaan pas ná de stap
+        if (dek) {
+          const stroken = new Set(strokenVan(hier));
+          const laatst = uit.at(-1)!;
+          laatst.zichtbaar = laatst.zichtbaar.filter((id) => !stroken.has(id));
+        }
       }
       const gedaan = new Set(uit.flatMap((s) => s.scharnieren));
       const binnen = eigen.filter((s) => !gedaan.has(s.id)).map((s) => s.id);
@@ -482,9 +509,19 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // H27, MR20: de lussen van een losse bak: ná buiten bekleden, vóór binnen bekleden (zoals BV3)
     const lussen = f === 5 ? x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_LUS) : [];
     if (lussen.length) {
-      lussenGedaan.add(x.id);
+      laterGedaan.add(`${x.id}|${GROEP_LUS}`);
       const eerste = new Set(x.exemplaren[0] ?? x.blokken);
       stap(x, 5, { id: `${x.id}.lussen`, soort: "lusje", kop: { sleutel: "hkop.lussen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lussen" }, bouw: [], codes: [], scharnieren: [], lusjes: lussen.filter((id) => eerste.has(id)).length, nieuw: lussen.filter((id) => eerste.has(id)) });
+    }
+    // KP6, GP2 (bouwplan 0.8.6): het lipje van een dekseltje of klep: na de bovenzijde en het linnen, vóór de onderzijde
+    // (het lipje ligt onder het papier van de onderzijde); GP4: de knop na het bekleden (er gaat een gat door het papier)
+    for (const [groep, f0, soort] of [[GROEP_LIPJE, 5, "lipje"], [GROEP_KNOP, 7, "knop"]] as const) {
+      const ids = f === f0 ? x.blokken.filter((id) => perBlok.get(id)?.groep === groep) : [];
+      if (ids.length === 0) continue;
+      laterGedaan.add(`${x.id}|${groep}`);
+      const eerste = new Set(x.exemplaren[0] ?? x.blokken);
+      const nieuw = ids.filter((id) => eerste.has(id));
+      stap(x, f0, { id: `${x.id}.${soort}`, soort: "greep", greep: soort, kop: { sleutel: `hkop.${soort}`, sleutels: naam(x) }, uitleg: { sleutel: `huitleg.${soort}` }, bouw: [], codes: [], scharnieren: [], nieuw });
     }
     // een onderdeel zonder skelet- en bekleedstap (bijv. een kast zonder papier): toch een bouwstap (HL9)
     if (f === 7 && codes.some((c) => !gebouwd.has(c))) {
@@ -515,6 +552,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   // H20.9, GV6: droogtijd per stap; na een lange droogtijd: "ga intussen verder met <onderdeel>"
   uit.forEach((s, i) => {
     if (s.soort === "karton" || s.soort === "klaar") return;
+    // GP4 (bouwplan 0.8.6): de knop wordt door een gat vastgezet: geen lijm, geen droogtijd
+    if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && sv.verbinding === "schuif") return;
     const lang = (sv?.verbinding === "lijm") || (s.vlak !== undefined && perVlak.get(s.vlak)?.type === "kast-buiten");
@@ -595,8 +634,12 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // N57: open tot de tafel
   // CH6, BB9 (plan 0.8.1, P4): een kast (platen aan linnen) ligt bij binnen bekleden open en plat op de tafel: geen
   // scharnier in een stand (per scharnier "open tot de tafel" vouwt de platen van een chitsu op elkaar)
-  if (x && binnen && x.soort !== "kast") for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
-  const omgedraaid = !!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
+  // KP4, KP6 (bouwplan 0.8.6): een klep ligt plat, met de scharniersteun aan zijn linnen (de scharnier gaat niet open)
+  const isKlep = !!x && !!r.modulair?.kleppen?.some((k) => k.id === x.id);
+  if (x && binnen && x.soort !== "kast" && !isKlep) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
+  // KP6 (bouwplan 0.8.6): een dekseltje of klep ligt omgedraaid voor het linnen, het lipje en de onderzijde (fase 4–6)
+  const klep = isKlep && (stap.fase === 4 || stap.fase === 5 || stap.fase === 6);
+  const omgedraaid = klep || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
   const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;

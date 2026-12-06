@@ -255,6 +255,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     void m;
     skelet = kantelen(skelet, kantel);
   }
+  // KP4 (bouwplan 0.8.6): het linnen van een klep: een strook binnen over de naad van klep en scharniersteun, 10 mm op
+  // elke plaat (BB8); de klep ligt omgedraaid, de scharniersteun staat erop (de stand van de klep, dicht)
+  const klepLinnen = v.blokken.length === 0 ? (c.r.linnenScharnieren ?? []).find((s) => s.vlak === v.id && (c.r.modulair?.kleppen ?? []).some((k) => s.vlak === `${k.id}.linnen`)) : undefined;
+  if (klepLinnen) return binnenStrook(c, uit, skelet, klepLinnen.platen as [string, string], keuze.optie.delen[0]?.label ?? "", mat);
   // W10 (STOP 2): het binnenlinnen van een scharnier zonder eigen zijden (D7: de middenklep MK op B1): een strook binnen
   // over de naad, 10 mm op elke plaat (BB8)
   if ((v.id === "scharnier" || v.id === "binnenscharnier") && v.blokken.length === 0) {
@@ -854,6 +858,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
       // DR2 (bouwplan 0.8.6): een richel ook, en de zin noemt de richel
       if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: x.id.startsWith("richels.") ? "beeld.richelFlappen" : "beeld.steunFlappen" };
+      // KP4 (blinde lezer F): de scharniersteun hangt onder de klep; zijn vel gaat om de vrije rand, onderaan
+      if (zinR.sleutel === "beeld.vouwOverRand" && (c.r.modulair?.kleppen ?? []).some((k) => v?.id === `${k.id}.scharniersteun`)) zinR = { ...zinR, sleutel: "beeld.vouwOverOnderrand" };
       const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
       // BR7d (plan 0.8.1, P8): een flap aan een flap noemt het paneel waar de eerste flap aan vastzit (nooit "de flap
       // van de flap")

@@ -9,11 +9,13 @@ import { bouwSchotten, schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { LUSJE } from "../bouwstenen/lade";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
-import { blokTussen, verschuif, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
+import { blokTussen, verschuif, type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../ruimte";
+import { STROOK_PER_KANT, type LinnenScharnier } from "../scharnieren";
 import { bakBlokken, schotBlokken } from "../templates/gemeen";
 import type { Linnendeel, SegmentResultaat, TemplateMelding, TemplateResultaat } from "../templates/type";
 import type { CelMaten, LadeInCel, RuimteMaten } from "./cellen";
-import type { Kant } from "./boom";
+import type { DekGreep, DekSoort, Kant } from "./boom";
+import { dekGreep, knopMaat, LIPJE } from "./grepen";
 import { nummer } from "./kaders";
 import type { LosseBakMaten } from "./losse-bak";
 import type { Hulpmiddel } from "../templates/type";
@@ -30,6 +32,11 @@ export const GROEP_DEK = "dek";
 export const GROEP_LUS = "bandlus";
 /** LC8 (bouwplan 0.8.6): de groep van de blokken van een lade in een cel (zoals de lade van H11.5). */
 export const GROEP_LADE = "lade";
+/** GP2 (bouwplan 0.8.6): de groep van het lipje van een dekseltje of klep (linnen). */
+export const GROEP_LIPJE = "lipje";
+/** GP4 (bouwplan 0.8.6): de groep van een knop (gekocht). */
+export const GROEP_KNOP = "knop";
+/** KP4 (bouwplan 0.8.6): het vlak met de linnen stroken van de kleppen (pagina Linnen). */
 
 /** H27, MR20: een lus: 25 vrij boven de rand, de uiteinden 15 op de wand (zoals het lusje van een lade, LT1, LT5). */
 export const LUS = { breedte: LUSJE.breedte, vrij: LUSJE.vrij, lijm: LUSJE.lijm, lengte: 2 * LUSJE.vrij + 2 * LUSJE.lijm } as const;
@@ -139,6 +146,48 @@ export interface DekPlaats {
   dragers: string[];
 }
 
+/** KP2–KP7 (bouwplan 0.8.6): één dekseltje of klep in een cel. */
+export interface KlepPlaats {
+  /** MA6: de cel waarop het dek ligt; ook het id van zijn beweging. */
+  pad: string;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau van de cel (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** Het karton van het dek. */
+  blok: string;
+  /** Alle blokken van dit exemplaar: de plaat, het lipje of de knop, de scharniersteun (klep). */
+  blokken: string[];
+  /** DK10, KP5: de deksteunen waarop het dek rust (zonder de scharniersteun). */
+  dragers: string[];
+  /** KP4: de scharniersteun (klep). */
+  scharniersteun?: string;
+}
+
+/**
+ * KP2–KP7, GP1–GP4 (bouwplan 0.8.6): gelijke dekseltjes of kleppen zijn één soort: één onderdeel, hun stappen samen (× n),
+ * zoals gelijke bakken (MR21) en lades (LC8).
+ */
+export interface KlepSoort {
+  /** Het onderdeel: "dekseltje" of "klep" (één soort), anders met een nummer. */
+  id: string;
+  soort: Exclude<DekSoort, "vast">;
+  gastheer: string;
+  /** De code van het karton (DS1, KL1 …). */
+  code: string;
+  lengte: number;
+  breedte: number;
+  greep: DekGreep;
+  /** KP3: de scharnierzijde van een klep. */
+  kant?: Kant;
+  /** KP4: de scharniersteun (karton), met de mal als hij een richel is (DR4). */
+  scharniersteun?: { code: string; lengte: number; hoogte: number; richel: boolean; mal?: number };
+  /** KP4: de linnen strook: breedte = spleet + 2 × 10 (BB8), lengte = de klep − 4. */
+  linnen?: { breedte: number; lengte: number };
+  /** GP4: de knop (doorsnee × hoogte). */
+  knop?: { doorsnee: number; hoogte: number };
+  exemplaren: KlepPlaats[];
+}
+
 /** MR27, DR6 (bouwplan 0.8.6, MD13): een cel met een eigen ruimte: haar schotten zijn een eigen onderdeel (DR11). */
 export interface CelRuimte {
   /** MA7: het segment = het pad van de cel. */
@@ -177,6 +226,8 @@ export interface LadeSoort {
   exemplaren: LadePlaats[];
   /** GP1: zonder lusje (de greep is een halve maan of een knop). */
   lusje: boolean;
+  /** GP4, V59: de knop in het midden van het front (alleen bij de greep knop). */
+  knop?: { doorsnee: number; hoogte: number };
 }
 
 /** LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening: de wandplaat wordt een strook boven (en onder). */
@@ -199,6 +250,8 @@ export interface ModulairPlan {
   celRuimtes?: CelRuimte[];
   /** DK1–DK10 (bouwplan 0.8.6): de dekken (tussenbodems en dichte bovenkanten). */
   dekken?: DekPlaats[];
+  /** KP2–KP7 (bouwplan 0.8.6): de dekseltjes en kleppen, per soort. */
+  kleppen?: KlepSoort[];
   /** LC1–LC9 (bouwplan 0.8.6): de lades in de cellen, per soort. */
   lades?: LadeSoort[];
   /** LC4, OP2 (bouwplan 0.8.6): de wanden van de doos met een volle opening. */
@@ -218,8 +271,12 @@ export interface ModuleDelen {
   hulpmiddelen: Hulpmiddel[];
   /** DR7 (bouwplan 0.8.6): "De bak kan kantelen" (de app weigert niet, AR10). */
   meldingen: TemplateMelding[];
-  /** LC7 (bouwplan 0.8.6): de lades in de cellen schuiven langs hun kant. */
+  /** LC7 (bouwplan 0.8.6): de lades in de cellen schuiven langs hun kant; een dekseltje gaat recht omhoog (KP2). */
   lades: Ladebeweging[];
+  /** KP7 (bouwplan 0.8.6): de kleppen draaien om hun scharnier. */
+  scharnieren: Scharnier[];
+  /** KP4 (bouwplan 0.8.6): de linnen stroken van de kleppen. */
+  linnenScharnieren: LinnenScharnier[];
 }
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
@@ -263,6 +320,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   // 1. verzamelen: gelijke bakken in dezelfde gastheer zijn één soort (MR21: hun stappen samen, × n)
   const celRuimtes: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number }[] = [];
   const dekken: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number; rect: { x: number; y: number; b: number; h: number } }[] = [];
+  const kleppen: KlepCel[] = [];
   const ladeCellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto: RuimteMaten["netto"] }[] = [];
   const loop = (rm: RuimteMaten, o: Vec3, gast: number) => {
     for (const v of rm.vakken) {
@@ -279,6 +337,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         cellen.push({ pad: n.pad, diepte: rm.diepte, vak: vakNr, niveau: n.niveau, min, max: [min[0] + n.netto.lengte, min[1] + n.netto.hoogte, min[2] + n.netto.breedte], bak: !!n.bak });
         // DK1 (bouwplan 0.8.6): een vast dek op de cel (de soorten los, klep en dekseltje komen met hun stap)
         if (n.dek && n.bron.dek?.soort === "vast") dekken.push({ cel: n, vak: vakNr, oorsprong: o, gast, rect: { x: v.x, y: v.y, b: v.b, h: v.h } });
+        // KP2–KP7 (bouwplan 0.8.6): een dekseltje of een klep op het bovenste niveau
+        else if (n.dek) kleppen.push({ cel: n, vak: vakNr, oorsprong: o, gast, rect: { x: v.x, y: v.y, b: v.b, h: v.h }, steunen: v.steunen, Hr: rm.Hr });
         // LC1–LC4 (bouwplan 0.8.6): een lade in een cel van de doos
         if (n.lade) ladeCellen.push({ cel: n, vak: vakNr, oorsprong: o, netto: rm.netto });
         // MR27, DR6 (MD13): de eigen ruimte van de cel begint op haar vloer, in haar hoek; haar cellen horen bij dezelfde gastheer
@@ -312,7 +372,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const bakId = (k: number) => `${bakken[k]!.schuif ? "schuifbak" : "losseBak"}${bakken.length > 1 ? k + 1 : ""}`;
   const gastId = (g: number) => (g < 0 ? "bak" : bakId(g));
 
-  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen }, hulpmiddelen: [], meldingen: [], lades: [] };
+  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen }, hulpmiddelen: [], meldingen: [], lades: [], scharnieren: [], linnenScharnieren: [] };
 
   // 2. steunen (MR2, MR12, MR13): beklede stroken tegen de binnenwand, op de beklede bodem; DR2, DR11 (bouwplan 0.8.6):
   // de richels van een vak zijn een eigen onderdeel (van de soort steun), met hun eigen codes (RI1, RI2 …)
@@ -320,7 +380,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const groepen = steunen.flatMap((s) =>
     (["steun", "richel"] as const).flatMap((soortNaam) => {
       const richel = soortNaam === "richel";
-      const exemplaren = s.exemplaren.map((ex) => ({ ...ex, steunen: ex.steunen.filter((st) => !!st.richel === richel) }));
+      // KP4, KP5: de scharniersteun hoort bij de klep (op het linnen), niet bij de steunen van het vak
+      const exemplaren = s.exemplaren.map((ex) => ({ ...ex, steunen: ex.steunen.filter((st) => !!st.richel === richel && !st.scharnier) }));
       return exemplaren[0]!.steunen.length ? [{ s: { ...s, exemplaren }, richel }] : [];
     }),
   );
@@ -346,14 +407,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         const i = teller.get(code) ?? 0;
         teller.set(code, i + 1);
         const blok = `${code}${letter(i)}${sfx}`;
-        const langsX = st.zijde === "achter" || st.zijde === "voor";
-        // de steun staat in het midden van zijn vrije lengte (de rest van het afronden aan beide einden gelijk)
-        const a0 = st.begin + (st.vrij - st.lengte) / 2;
-        // MR12: de afstand tot de wand (de hogere steunen aan dezelfde zijde), dan p papier, dan het karton
-        const d0 = st.afstand + p;
-        const [x0, x1, z0, z1] = langsX
-          ? [ex.x + a0, ex.x + a0 + st.lengte, st.zijde === "achter" ? ex.y + d0 : ex.y + ex.h - d0 - t, st.zijde === "achter" ? ex.y + d0 + t : ex.y + ex.h - d0]
-          : [st.zijde === "links" ? ex.x + d0 : ex.x + ex.b - d0 - t, st.zijde === "links" ? ex.x + d0 + t : ex.x + ex.b - d0, ex.y + a0, ex.y + a0 + st.lengte];
+        const [x0, x1, z0, z1] = steunRechthoek(st, ex, t, p);
         const o = ex.oorsprong;
         // DR2: een richel hangt met zijn onderkant op de hoogte van de mal (`voet`); een steun staat op de vloerplaat
         uit.blokken.push(blokTussen(blok, code, GROEP_STEUN, [o[0] + x0, o[1] + st.basis + st.voet, o[2] + z0], [o[0] + x1, o[1] + st.basis + st.voet + st.hoogte, o[2] + z1]));
@@ -556,6 +610,9 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   // 7. LC1–LC9 (bouwplan 0.8.6): de lades in de cellen
   bouwLades(ladeCellen, uit, t, p);
 
+  // 8. KP2–KP9, GP1–GP4 (bouwplan 0.8.6): de dekseltjes en de kleppen
+  bouwKleppen(kleppen, uit, gastId, t, p);
+
   // 5. DR7, V29 (bouwplan 0.8.6): een bak die alleen op dragende schotten rust (zijden "geen"). Per richting (x en z):
   // de buitenste schotten moeten de middelste helft van de beklede bak omvatten (¼ tot ¾, op zijn plaats in de cel).
   // Anders: de melding "De bak kan kantelen"; geen weigering (AR10).
@@ -608,7 +665,7 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
     const n = s.cellen.length;
     // LC9, H11.5: de delen van de lade (ladeDelen), met het nummer van de soort
     uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: 2 * n }, { ...l.zij, code: codes.Z, aantal: 2 * n });
-    const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje" };
+    const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
     const schotIds: string[] = [];
     let schotPapier: { code: string; lengte: number; breedte: number; aantal: number }[] = [];
@@ -673,9 +730,13 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
         uit.karton.push(...[...sch.lang, ...sch.kort].map(hernoem).map((x) => ({ ...x, aantal: x.aantal * n })));
         schotPapier = sch.papier.map(hernoem).map((x) => ({ ...x, aantal: x.aantal * n }));
       }
+      // GP4, V59: de knop in het midden van het front (zoals het lusje, LT1), op het papier, naar buiten
+      const knop = soort.knop ? knopBlok(`knop.${naam.front}`, wereld(L / 2, H / 2, -p), langsZ ? 2 : 0, -inwaarts as 1 | -1, soort.knop, naam.front) : undefined;
+      if (knop) uit.blokken.push(knop);
+      const knopIds = knop ? [knop.id] : [];
       // LC7: de lade schuift langs haar kant over haar hele diepte; GP1: zonder lusje bij een andere greep
-      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...schotten.map((z) => z.id)], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }) });
-      soort.exemplaren.push({ pad: cel.pad, kant, blokken: eigen.map((b) => b.id), vak: c.vak, niveau: cel.niveau + 1, vol: lc.vol });
+      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }) });
+      soort.exemplaren.push({ pad: cel.pad, kant, blokken: [...eigen.map((b) => b.id), ...knopIds], vak: c.vak, niveau: cel.niveau + 1, vol: lc.vol });
       // LC4, OP2: de wand aan de kant van de lade krijgt de opening
       (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven });
     });
@@ -696,6 +757,8 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
       if (band) band.aantal += n;
       else uit.band.push({ code: "lusje", lengte: 2 * LUSJE.vrij + 2 * LUSJE.lijm, breedte: LUSJE.breedte, aantal: n });
     }
+    // GP4: de knop bij de hulpmiddelen
+    if (soort.knop) voegKnopToe(uit, soort.knop, n);
     lades.push(soort);
   });
   uit.plan.lades = lades;
@@ -713,7 +776,7 @@ function leesStap(pad: string): { voor: string; rij: number; vak: number; niveau
  */
 export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan {
   const plan = r.modulair;
-  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length)) return basis;
+  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length)) return basis;
   const vanBlok = new Map<string, { deel: string; exemplaar: string }>();
   for (const d of plan.dekken ?? []) vanBlok.set(d.blok, { deel: d.id, exemplaar: "1" });
   for (const s of plan.steunen) s.exemplaren.forEach((ex, e) => ex.forEach((x) => vanBlok.set(x.blok, { deel: s.id, exemplaar: String(e + 1) })));
@@ -721,6 +784,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   // LC8: de lade zelf; haar schotten zijn een eigen onderdeel (zoals bij een losse bak, H11.2), in de lade geplaatst; in
   // het passen schuiven zij mee (LC5)
   for (const l of plan.lades ?? []) l.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: l.id, exemplaar: String(e + 1) })));
+  // KP2, KP3 (bouwplan 0.8.6): een dekseltje of klep met haar lipje, knop en scharniersteun
+  for (const k of plan.kleppen ?? []) k.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: k.id, exemplaar: String(e + 1) })));
   const def = (id: string, soort: OnderdeelDef["soort"]): OnderdeelDef => ({ id, soort, bij: (z) => vanBlok.get(z.id)?.deel === id, exemplaar: (z) => vanBlok.get(z.id)?.exemplaar ?? "1" });
   // de volgorde (BV1): per gastheer eerst zijn steunen, dan zijn bakken (met hun eigen steunen en bakken)
   const delen: OnderdeelDef[] = [];
@@ -728,6 +793,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     for (const s of plan.steunen.filter((x) => x.gastheer === gast)) delen.push(def(s.id, "steun"));
     // DK1, DK9 (bouwplan 0.8.6): een dek is een eigen onderdeel van de soort plaat, na de steunen van zijn gastheer
     for (const d of (plan.dekken ?? []).filter((x) => x.gastheer === gast)) delen.push(def(d.id, "plaat"));
+    // KP2, KP3 (bouwplan 0.8.6): een dekseltje is een plaat; een klep (met haar scharniersteun) een eigen soort
+    for (const k of (plan.kleppen ?? []).filter((x) => x.gastheer === gast)) delen.push(def(k.id, k.soort === "klep" ? "klep" : "plaat"));
     for (const b of plan.bakken.filter((x) => x.gastheer === gast)) {
       delen.push(def(b.id, "bak"));
       na(b.id);
@@ -774,7 +841,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const passen = (b: BakSoort) => `bakPassen.${b.id}`;
   for (const b of plan.bakken) {
     const eerste = b.exemplaren[0]!;
-    const kinderen = plan.bakken.filter((x) => x.gastheer === b.id).map(passen);
+    // KP2, KP4 (bouwplan 0.8.6): ook de dekseltjes en kleppen in de bak zitten er al in
+    const kinderen = [...plan.bakken.filter((x) => x.gastheer === b.id).map(passen), ...(plan.kleppen ?? []).filter((k) => k.gastheer === b.id).map((k) => `${k.soort === "los" ? "dekseltjePassen" : "klepPlaatsen"}.${k.id}`)];
     const lager = plan.bakken.filter((x) => x !== b && x.gastheer === b.gastheer && x.exemplaren.some((e) => b.exemplaren.some((y) => y.vak === e.vak && e.niveau < y.niveau))).map(passen);
     const s = String(Math.round(Math.max(eerste.speling.lengte, eerste.speling.breedte) * 10) / 10).replace(".", ",");
     samen.push({
@@ -830,10 +898,358 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       uitleg: { sleutel: "samen.ladePassen.uitleg" },
     });
   }
-  // het deksel van de basisdoos komt als laatste: eerst de bakken en de lades erin
-  const top = [...plan.bakken.filter((b) => b.gastheer === "bak").map(passen), ...(plan.lades ?? []).map(ladePassen)];
+  // KP2 (bouwplan 0.8.6): dekseltje past: schuif, zoals "deksel passen"; het blijft in de doos (geen lijm). KP4: klep in de
+  // cel: lijm (de scharniersteun tegen de wand). Beide ná de deksteunen van hun vak en ná wat in de cel eronder hoort.
+  const kleppen = (plan.kleppen ?? []).map((k) => {
+    const vakken = new Set(k.exemplaren.map((e) => e.vak));
+    const dragers = plan.steunen.filter((x) => x.gastheer === k.gastheer && vakken.has(x.vak)).map((x) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`);
+    const onder = plan.bakken.filter((b) => b.exemplaren.some((e) => b.gastheer === k.gastheer && vakken.has(e.vak))).map(passen);
+    const los = k.soort === "los";
+    const id = `${los ? "dekseltjePassen" : "klepPlaatsen"}.${k.id}`;
+    const meer = k.exemplaren.length > 1;
+    samen.push({
+      id,
+      delen: [k.gastheer, k.id],
+      verbinding: los ? "schuif" : "lijm",
+      ...(los ? { blijftIn: true } : {}),
+      na: [...dragers, ...onder],
+      klep: k,
+      kop: { sleutel: `samen.${los ? "dekseltjePassen" : "klepPlaatsen"}.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${k.id}` }, waarden: { vak: String(k.exemplaren[0]!.vak) } },
+      uitleg: { sleutel: `samen.${los ? "dekseltjePassen" : "klepPlaatsen"}.uitleg${!los && k.scharniersteun?.richel ? "Richel" : ""}`, waarden: { m: String(k.scharniersteun?.mal ?? 0).replace(".", ",") } },
+    });
+    return id;
+  });
+  // het deksel van de basisdoos komt als laatste: eerst de bakken, de lades, de dekseltjes en de kleppen erin
+  const top = [...plan.bakken.filter((b) => b.gastheer === "bak").map(passen), ...(plan.lades ?? []).map(ladePassen), ...kleppen];
   const basisSamen = basis.samen.map((x) => (x.verbinding === "schuif" && x.delen.includes("deksel") ? { ...x, na: [...(x.na ?? []), ...top] } : x));
   // MR21: de volgorde van de onderdelen: bak, (schotten,) steunen, losse bakken, en dan de rest van de basisdoos (kast, deksel)
   const i = basis.delen.findIndex((d) => d.id === "bak") + 1;
   return { delen: [...basis.delen.slice(0, i), ...delen, ...basis.delen.slice(i)], samen: [...basisSamen, ...samen] };
+}
+
+/** KP2–KP7 (bouwplan 0.8.6): een cel met een dekseltje of een klep, met de steunen van haar vak. */
+interface KlepCel {
+  cel: CelMaten;
+  vak: number;
+  oorsprong: Vec3;
+  gast: number;
+  rect: { x: number; y: number; b: number; h: number };
+  steunen: Steun[];
+  /** MR1: de hoogte van de ruimte (van de beklede bodem tot de bovenrand van de wand). */
+  Hr: number;
+}
+
+/**
+ * H27, MR2, MR12: de rechthoek (x0, x1, z0, z1) van het karton van een steun in zijn vak (lokaal, vanaf de hoek van de
+ * ruimte). De steun staat in het midden van zijn vrije lengte (de rest van het afronden aan beide einden gelijk), op de
+ * afstand van de hogere steunen aan dezelfde zijde, dan p papier, dan het karton.
+ */
+function steunRechthoek(st: Steun, ex: { x: number; y: number; b: number; h: number }, t: number, p: number): [number, number, number, number] {
+  const langsX = st.zijde === "achter" || st.zijde === "voor";
+  const a0 = st.begin + (st.vrij - st.lengte) / 2;
+  const d0 = st.afstand + p;
+  return langsX
+    ? [ex.x + a0, ex.x + a0 + st.lengte, st.zijde === "achter" ? ex.y + d0 : ex.y + ex.h - d0 - t, st.zijde === "achter" ? ex.y + d0 + t : ex.y + ex.h - d0]
+    : [st.zijde === "links" ? ex.x + d0 : ex.x + ex.b - d0 - t, st.zijde === "links" ? ex.x + d0 + t : ex.x + ex.b - d0, ex.y + a0, ex.y + a0 + st.lengte];
+}
+
+/** KP3, GP2: de zijde tegenover het scharnier: de vrije rand van een klep. */
+const TEGENOVER: Record<Kant, Kant> = { achter: "voor", voor: "achter", links: "rechts", rechts: "links" };
+
+/** KP7: de draaias van een klep per scharnierzijde: de vrije rand gaat omhoog (rechterhand-regel). */
+const KLEP_AS: Record<Kant, Vec3> = { achter: [-1, 0, 0], voor: [1, 0, 0], links: [0, 0, 1], rechts: [0, 0, -1] };
+
+/** KP7 (bouwplan 0.8.6): de klep draait van 0 tot ten minste 100°. */
+export const KLEP_HOEK = (100 * Math.PI) / 180;
+
+/**
+ * KP7, KP8 (voorstel, open vraag na stap F): de hoek tot waar een klep vrij draait. Voorbij 90° kantelt de klep naar de
+ * wand aan de scharnierzijde; ligt de bovenrand van de wand `H` boven de as (KP8: een klep met een knop onder een
+ * deksel ligt knophoogte + 1 lager), dan rust de beklede klep (dikte `T`, spleet `g` tot de beklede wand) eerder tegen
+ * die rand: g·cos δ − T = H·sin δ. Ten hoogste 100° (KP7), ten minste 90°; 1° marge voor de botscontrole (KB1).
+ */
+export function klepHoek(H: number, g: number, T: number): number {
+  const R = Math.hypot(g, H);
+  const delta = T < R ? Math.acos(T / R) - Math.atan2(H, g) : 0;
+  const graden = Math.min(100, Math.max(90, 90 + (delta * 180) / Math.PI - 1));
+  return (graden * Math.PI) / 180;
+}
+
+/** GP4: het aantal hoeken van de knop in 3D (een cilinder als veelhoek). */
+const KNOP_HOEKEN = 16;
+
+/**
+ * H27, KP2–KP7, GP1–GP4 (bouwplan 0.8.6): de dekseltjes en kleppen. Het karton (DK6, KP3) en de deksteunen (DK5, KP5,
+ * KP8) komen uit cellen.ts. Een dekseltje ligt midden in zijn vak; een klep ligt aan de scharnierzijde op de spleet
+ * g = t + 1 (H11.3). Het dek ligt op de beklede deksteunen (hun bovenkant + 2p). Gelijke dekseltjes of kleppen zijn één
+ * soort (× n). De scharniersteun (KP4) hoort bij de klep; het linnen ligt onder het papier van de onderzijde (KP6).
+ */
+function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: number) => string, t: number, p: number): void {
+  if (cellen.length === 0) return;
+  const ts = schotDikte(t, p);
+  const deksteunen = (c: KlepCel) => c.steunen.filter((s) => s.niveau === c.cel.niveau + 1);
+  const groepen: { sleutel: string; cellen: KlepCel[] }[] = [];
+  for (const c of cellen) {
+    const d = c.cel.bron.dek!;
+    const pl = c.cel.dek!.plaat;
+    const ks = deksteunen(c).find((s) => s.scharnier);
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : ""].join("|");
+    const g = groepen.find((x) => x.sleutel === sleutel);
+    if (g) g.cellen.push(c);
+    else groepen.push({ sleutel, cellen: [c] });
+  }
+  const aantal = { los: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "los").length, klep: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "klep").length };
+  const nr = { los: 0, klep: 0, ks: 0 };
+  for (const g of groepen) {
+    const eerste = g.cellen[0]!;
+    const bron = eerste.cel.bron.dek!;
+    const soortNaam = bron.soort === "klep" ? "klep" : "los";
+    const k = ++nr[soortNaam];
+    const id = `${bron.soort === "klep" ? "klep" : "dekseltje"}${aantal[soortNaam] > 1 ? k : ""}`;
+    const code = `${bron.soort === "klep" ? "KL" : "DS"}${k}`;
+    const pl = eerste.cel.dek!.plaat;
+    const L = pl.lengte;
+    const B = pl.breedte;
+    const n = g.cellen.length;
+    const greep = dekGreep(bron.greep);
+    const knop = greep === "knop" ? knopMaat(bron.knop) : undefined;
+    const kant: Kant | undefined = bron.soort === "klep" ? (bron.kant ?? "achter") : undefined;
+    const ks0 = deksteunen(eerste).find((s) => s.scharnier);
+    const ksCode = ks0 ? `KS${++nr.ks}` : undefined;
+    // KP4, BB8: de strook = de spleet tussen klep en scharniersteun (g − ts) + 2 × 10; lengte = de klep − 4
+    const langsX = kant === "achter" || kant === "voor";
+    const linnen = kant ? { breedte: t + 1 - ts + 2 * STROOK_PER_KANT, lengte: (langsX ? L : B) - 4 } : undefined;
+    const soort: KlepSoort = {
+      id,
+      soort: bron.soort as KlepSoort["soort"],
+      gastheer: gastId(eerste.gast),
+      code,
+      lengte: L,
+      breedte: B,
+      greep,
+      ...(kant ? { kant } : {}),
+      ...(ks0 && ksCode ? { scharniersteun: { code: ksCode, lengte: ks0.lengte, hoogte: ks0.hoogte, richel: !!ks0.richel, ...(ks0.richel ? { mal: ks0.voet } : {}) } } : {}),
+      ...(linnen ? { linnen } : {}),
+      ...(knop ? { knop } : {}),
+      exemplaren: [],
+    };
+    const plaatIds: string[] = [];
+    const ksIds: string[] = [];
+    g.cellen.forEach((c, e) => {
+      const dm = c.cel.dek!;
+      const o = c.oorsprong;
+      const R = c.rect;
+      const sp = dm.plaat.spleet;
+      // KP3: een klep ligt aan de scharnierzijde op de spleet; anders (en langs het scharnier) midden in het vak
+      const x0 = kant === "links" ? R.x + sp.links + p : kant === "rechts" ? R.x + R.b - sp.rechts - p - L : R.x + (R.b - L) / 2;
+      const z0 = kant === "achter" ? R.y + sp.achter + p : kant === "voor" ? R.y + R.h - sp.voor - p - B : R.y + (R.h - B) / 2;
+      const X0 = o[0] + x0;
+      const Z0 = o[2] + z0;
+      const y0 = o[1] + dm.basis + dm.top + 2 * p;
+      const blok = `${code}${letter(e)}`;
+      const plaatBlok = blokTussen(blok, code, GROEP_DEK, [X0, y0, Z0], [X0 + L, y0 + t, Z0 + B]);
+      // DK10, KP5: de deksteunen waarop het dek rust (de bovenkant van hun papier onder het papier van het dek)
+      const dragers = uit.blokken
+        .filter((z) => (z.groep === GROEP_STEUN || z.groep === "schot") && Math.abs(z.max[1] + 2 * p - y0) < 1e-6)
+        .filter((z) => z.max[0] > X0 - p && z.min[0] < X0 + L + p && z.max[2] > Z0 - p && z.min[2] < Z0 + B + p)
+        .map((z) => z.id);
+      uit.blokken.push(plaatBlok);
+      plaatIds.push(blok);
+      const blokken = [blok];
+      const plaats: KlepPlaats = { pad: c.cel.pad, vak: c.vak, niveau: c.cel.niveau + 1, blok, blokken, dragers };
+      // KP4: de scharniersteun, op de plaats van een steun aan de scharnierzijde (MR2, MR12)
+      const ks = deksteunen(c).find((s) => s.scharnier);
+      let ksBlok: Blok3D | undefined;
+      if (ks && ksCode) {
+        const [a, b, cz, dz] = steunRechthoek(ks, R, t, p);
+        ksBlok = blokTussen(`${ksCode}${letter(e)}`, ksCode, GROEP_STEUN, [o[0] + a, o[1] + ks.basis + ks.voet, o[2] + cz], [o[0] + b, o[1] + ks.basis + ks.voet + ks.hoogte, o[2] + dz]);
+        uit.blokken.push(ksBlok);
+        ksIds.push(ksBlok.id);
+        blokken.push(ksBlok.id);
+        plaats.scharniersteun = ksBlok.id;
+      }
+      // GP2, KP3: het lipje in het midden van de vrije rand. Een klep: tegenover het scharnier. Een dekseltje: de eerste
+      // rand (voor, rechts, achter, links) zonder deksteun.
+      const vrij: Kant = kant ? TEGENOVER[kant] : ((["voor", "rechts", "achter", "links"] as const).find((z) => !deksteunen(c).some((s) => s.zijde === z)) ?? "voor");
+      if (greep === "lipje") blokken.push(...lipjeBlokken(plaatBlok, vrij, t, p, uit));
+      // GP4: de knop op de bovenzijde: een dekseltje in het midden; een klep midden langs het scharnier, 15 van de vrije
+      // rand (zoals de vrije lengte van het lipje)
+      if (knop) {
+        const mx = (X0 + X0 + L) / 2;
+        const mz = (Z0 + Z0 + B) / 2;
+        const afstand = LIPJE.vrij;
+        const midden: [number, number] = !kant ? [mx, mz] : vrij === "voor" ? [mx, Z0 + B - afstand] : vrij === "achter" ? [mx, Z0 + afstand] : vrij === "rechts" ? [X0 + L - afstand, mz] : [X0 + afstand, mz];
+        const kb = knopBlok(`knop.${blok}`, [midden[0], y0 + t + p, midden[1]], 1, 1, knop, blok);
+        uit.blokken.push(kb);
+        blokken.push(kb.id);
+      }
+      if (kant && ksBlok && linnen) {
+        // KP7: de as langs de onderrand van de klep aan de scharnierzijde (boven de scharniersteun)
+        const as = KLEP_AS[kant];
+        const punt: Vec3 = kant === "achter" ? [X0 + L / 2, y0 - p, Z0 - p] : kant === "voor" ? [X0 + L / 2, y0 - p, Z0 + B + p] : kant === "links" ? [X0 - p, y0 - p, Z0 + B / 2] : [X0 + L + p, y0 - p, Z0 + B / 2];
+        const draai = `klep.${c.cel.pad}`;
+        // KP7: tot 100°; KP8 (voorstel): een klep die lager ligt voor haar knop, tot zij tegen de bovenrand van de wand
+        // rust (de wand: Hr boven de beklede bodem, met het papier over de rand)
+        const hoek = dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), t + 1, t + 2 * p) : KLEP_HOEK;
+        uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek, volgorde: 0, module: true });
+        // KP4: de strook linnen: 10 onder de klep (onder het papier van de onderzijde, KP6), de spleet, en 10 op de
+        // binnenkant van de scharniersteun
+        uit.linnenScharnieren.push(klepStrook(`${id}.scharnier${e ? `.${e + 1}` : ""}`, `${id}.linnen`, plaatBlok, ksBlok, kant, linnen, { punt, richting: as.map(Math.abs) as Vec3 }, draai, t + 1 - ts, p));
+      } else {
+        // KP2, MR29: een dekseltje gaat recht omhoog, na het deksel of de kast, tot boven de bovenrand van de wand
+        const boven = o[1] + c.Hr;
+        uit.lades.push({ id: `dekseltje.${c.cel.pad}`, blokken: [...blokken], richting: [0, 1, 0], afstand: boven - (y0 - p) + LIPJE.vrij, zonderLusje: true, naDeksel: true });
+      }
+      soort.exemplaren.push(plaats);
+    });
+    // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
+    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n });
+    if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n });
+    // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
+    // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
+    uit.bekleding.push(
+      vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: t, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
+        randen: { boven: "omslag", onder: "omslag" },
+        extra: { plaat: { lengte: L, breedte: B } },
+      }),
+      vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: t, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
+        extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0 } },
+      }),
+    );
+    // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt
+    if (ks0 && ksCode) {
+      uit.bekleding.push(
+        vlak(`${id}.scharniersteun`, "schotten", "schotpapier", { Lo: ks0.lengte, Wo: ts, Ho: ks0.hoogte }, ksIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
+          zichtbaar: "open",
+          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + t, aantal: n }] },
+        }),
+      );
+      // DR4: een scharniersteun die een richel is, gaat op de mal (zoals de richels)
+      if (ks0.richel) {
+        const mal = uit.hulpmiddelen.find((h) => h.code === "mal" && h.breedte === ks0.voet);
+        if (!mal) uit.hulpmiddelen.push({ code: "mal", lengte: ks0.lengte, breedte: ks0.voet, aantal: 1 });
+        else mal.lengte = Math.min(mal.lengte, ks0.lengte);
+      }
+    }
+    // KP4, KP6: de strook linnen van deze klep (× n) op de pagina Linnen; een eigen vlak per soort, zodat de stap
+    // "klep en scharniersteun op het linnen" bij de klep hoort
+    if (linnen) uit.bekleding.push(vlak(`${id}.linnen`, "kast", "binnenlinnen", { Lo: 0, Wo: 0, Ho: 0 }, [], "plaatBekleden", { zichtbaar: "open", extra: { stroken: [{ code: `${id}.scharnier`, breedte: linnen.breedte, lengte: linnen.lengte, aantal: n }] } }));
+    // GP2: het lipje (linnen 15 × 60) in de stuklijst; GP4: de knop bij de hulpmiddelen
+    if (greep === "lipje") {
+      const band = uit.band.find((b) => b.code === "lipje");
+      if (band) band.aantal += n;
+      else uit.band.push({ code: "lipje", lengte: LIPJE.lengte, breedte: LIPJE.breedte, aantal: n });
+    }
+    if (knop) voegKnopToe(uit, knop, n);
+    (uit.plan.kleppen ??= []).push(soort);
+  }
+}
+
+/** GP4: een knop in de stuklijst (Hulpmiddelen): doorsnee × hoogte ("knop 10 × 10 (doorsnee × hoogte)"). */
+export function voegKnopToe(uit: { hulpmiddelen: Hulpmiddel[] }, knop: { doorsnee: number; hoogte: number }, n: number): void {
+  const h = uit.hulpmiddelen.find((x) => x.code === "knop" && x.lengte === knop.doorsnee && x.breedte === knop.hoogte);
+  if (h) h.aantal += n;
+  else uit.hulpmiddelen.push({ code: "knop", lengte: knop.doorsnee, breedte: knop.hoogte, aantal: n });
+}
+
+/**
+ * GP4: een knop als cilinder (veelhoek) met zijn voet in `voet`, zijn as langs `as`, naar `richting` (+1 of −1). De
+ * punten liggen in de twee andere assen (as 1: (x, z); as 0: (y, z); as 2: (x, y); H19.1).
+ */
+function knopBlok(id: string, voet: Vec3, as: 0 | 1 | 2, richting: 1 | -1, knop: { doorsnee: number; hoogte: number }, volgt: string): Blok3D {
+  const r = knop.doorsnee / 2;
+  const [u, v]: [0 | 1 | 2, 0 | 1 | 2] = as === 1 ? [0, 2] : as === 0 ? [1, 2] : [0, 1];
+  const punten = Array.from({ length: KNOP_HOEKEN }, (_, i) => [voet[u] + r * Math.cos((2 * Math.PI * i) / KNOP_HOEKEN), voet[v] + r * Math.sin((2 * Math.PI * i) / KNOP_HOEKEN)] as [number, number]);
+  const min: Vec3 = [voet[0], voet[1], voet[2]];
+  const max: Vec3 = [voet[0], voet[1], voet[2]];
+  min[u] -= r;
+  max[u] += r;
+  min[v] -= r;
+  max[v] += r;
+  if (richting > 0) max[as] += knop.hoogte;
+  else min[as] -= knop.hoogte;
+  return { id, code: "knop", groep: GROEP_KNOP, materiaal: "papier", min, max, prisma: { as, punten }, volgt };
+}
+
+/**
+ * GP2 (bouwplan 0.8.6): het lipje in 3D, dicht: 15 gelijmd onder de plaat (onder het papier van de onderzijde), om de
+ * rand in de spleet, en het vrije eind plat op de bovenzijde (het ligt dan onder een deksel, zoals de lussen MR20).
+ * Dikte 0,6 (dubbel linnen); 15 breed, in het midden van de rand `rand`.
+ */
+function lipjeBlokken(plaat: Blok3D, rand: Kant, t: number, p: number, uit: ModuleDelen): string[] {
+  const d = LIPJE.dikte;
+  const langsX = rand === "achter" || rand === "voor";
+  const as = langsX ? 2 : 0;
+  const langs = langsX ? 0 : 2;
+  const midden = (plaat.min[langs] + plaat.max[langs]) / 2;
+  const max = rand === "voor" || rand === "rechts";
+  const rd = max ? plaat.max[as] : plaat.min[as];
+  const naar = max ? -1 : 1;
+  const y0 = plaat.min[1];
+  const y1 = plaat.max[1] + p;
+  const vrijBoven = LIPJE.vrij - (t + 2 * p);
+  const maak = (deel: string, a: [number, number], y: [number, number]): Blok3D => {
+    const min: Vec3 = [0, y[0], 0];
+    const mx: Vec3 = [0, y[1], 0];
+    min[as] = Math.min(a[0], a[1]);
+    mx[as] = Math.max(a[0], a[1]);
+    min[langs] = midden - LIPJE.breedte / 2;
+    mx[langs] = midden + LIPJE.breedte / 2;
+    return { id: `lipje.${plaat.id}.${deel}`, code: "lipje", groep: GROEP_LIPJE, materiaal: "papier", min, max: mx, volgt: plaat.id };
+  };
+  const blokken = [
+    maak("onder", [rd, rd + naar * LIPJE.lijm], [y0 - d, y0]),
+    maak("rand", [rd - naar * p, rd - naar * (p + d)], [y0 - d, y1 + d]),
+    maak("boven", [rd, rd + naar * vrijBoven], [y1, y1 + d]),
+  ];
+  uit.blokken.push(...blokken);
+  return blokken.map((b) => b.id);
+}
+
+/**
+ * KP4 (bouwplan 0.8.6): de strook linnen van een klep: 10 op de onderzijde van de klep vanaf de scharnierrand, over de
+ * spleet, en 10 op de binnenkant van de scharniersteun vanaf zijn bovenkant. Lengte = de klep − 4, midden langs de as.
+ */
+function klepStrook(id: string, vlakId: string, klep: Blok3D, steun: Blok3D, kant: Kant, maat: { breedte: number; lengte: number }, as: { punt: Vec3; richting: Vec3 }, draai: string, spleet: number, p: number): LinnenScharnier {
+  const D = 0.4;
+  const langsX = kant === "achter" || kant === "voor";
+  const lg = langsX ? 0 : 2;
+  const dw = langsX ? 2 : 0;
+  const m = (klep.min[lg] + klep.max[lg]) / 2;
+  const naarBinnen = kant === "achter" || kant === "links" ? 1 : -1;
+  const rand = naarBinnen > 0 ? klep.min[dw] : klep.max[dw];
+  const op = STROOK_PER_KANT;
+  // op de klep: onder de plaat, vanaf de rand (+ de helft van de spleet over de rand) 10 de klep in
+  const kMin: Vec3 = [0, klep.min[1] - D, 0];
+  const kMax: Vec3 = [0, klep.min[1], 0];
+  kMin[lg] = m - maat.lengte / 2;
+  kMax[lg] = m + maat.lengte / 2;
+  const k0 = rand - naarBinnen * (p + spleet / 2);
+  const k1 = rand + naarBinnen * op;
+  kMin[dw] = Math.min(k0, k1);
+  kMax[dw] = Math.max(k0, k1);
+  // op de scharniersteun: de binnenkant (naar de cel), de bovenste 10; op het karton, zoals op de klep (het papier van de
+  // steun is in 3D geen blok; BC15, SN5: de strook ligt binnen 0,1 op zijn plaat)
+  const binnen = naarBinnen > 0 ? steun.max[dw] : steun.min[dw];
+  const sMin: Vec3 = [0, steun.max[1] - op, 0];
+  const sMax: Vec3 = [0, steun.max[1] + p, 0];
+  sMin[lg] = m - maat.lengte / 2;
+  sMax[lg] = m + maat.lengte / 2;
+  sMin[dw] = Math.min(binnen, binnen + naarBinnen * D);
+  sMax[dw] = Math.max(binnen, binnen + naarBinnen * D);
+  const strook = (sid: string, min: Vec3, max: Vec3, volgt: string): Blok3D => ({ id: sid, code: "scharnier", groep: "scharnier-binnen", materiaal: "papier", min, max, volgt });
+  return {
+    id,
+    platen: [klep.id, steun.id],
+    zijde: "binnen",
+    breedte: maat.breedte,
+    lengte: maat.lengte,
+    apart: true,
+    vlak: vlakId,
+    stap: "plaatBekleden",
+    as,
+    draai,
+    spleet,
+    stroken: [strook(`${id}:a`, kMin, kMax, klep.id), strook(`${id}:b`, sMin, sMax, steun.id)],
+  };
 }

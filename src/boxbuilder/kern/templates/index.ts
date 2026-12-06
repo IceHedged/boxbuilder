@@ -128,7 +128,8 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
-  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r), r) }));
+  // KP4 (bouwplan 0.8.6): de stroken van de kleppen van een modulaire doos komen uit de template zelf
+  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
 }
 
 /** Heeft kast.buiten een andere rol dan linnen (sierpapier)? */

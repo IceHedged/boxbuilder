@@ -267,6 +267,8 @@ export interface Scharnier {
   ouder?: string;
   /** Volgorde van sluiten (1 = eerst dicht). Openen gaat andersom. */
   volgorde: number;
+  /** MR29, KP7 (bouwplan 0.8.6): de klep van een module: zij opent na het deksel of de kast van de basisdoos. */
+  module?: true;
 }
 
 /** Een lade die uitschuift langs een richting. */
@@ -281,6 +283,8 @@ export interface Ladebeweging {
   botsing?: boolean;
   /** GP1 (bouwplan 0.8.6): een lade met een andere greep (halve maan, knop) heeft geen lusje. */
   zonderLusje?: true;
+  /** MR29, KP2 (bouwplan 0.8.6): een dekseltje: het gaat helemaal omhoog, na het deksel of de kast van de basisdoos. */
+  naDeksel?: true;
 }
 
 /**

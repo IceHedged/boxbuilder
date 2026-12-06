@@ -107,3 +107,47 @@ RECEPT='^samen\.ladePassen' ONTWERPEN=sieradendoos node scripts/blind-085.cjs do
 | E-7 | 25a | De voorkant van de lade is grijs; in 25c is hij blauw (bekleed). | **Hersteld:** de camera maakte het papier op de voorkant doorzichtig, omdat het voor het vak lag (KH5). Een paneel dat op de lade (het actiedeel) geplakt is, hoort nu bij het actiedeel en is nooit een geest (`camera.ts`, `maakGeesten`, `papierMetActie`). |
 | E-8 | 25b | Het symbool "meet na" lijkt op "omdraaien". | Zoals E-6 en B-1 (0.8.7). |
 | E-9 | 25a–25c | De voorkant van de lade heeft geen code. | Het front is LV1 (de voor- en achterkant zijn gelijk); het label staat op de achterkant. Geen wijziging. |
+
+## Stap F: dekseltje en klep, grepen lipje en knop
+
+Zelfde werkwijze. Steekproef: de nieuwe recepten van F, uit `docs/0.8.6/pdf/theedoos.pdf`, `klep.pdf`, `klep-knop.pdf` en `lade-knop.pdf`: dekseltje bekleden, lipje, dekseltje passen, klep bekleden (boven, scharniersteun, linnen, onderzijde), klep plaatsen, knop op een klep en op een lade. 32 beelden in `docs/0.8.6/blind-f/`; de zinnen in `docs/0.8.6/blind-f-steekproef.json`; het antwoord in `docs/0.8.6/blind-f-antwoord.json`.
+
+```
+RECEPT='^(dekseltje\.|klep\.|samen\.(dekseltjePassen|klepPlaatsen)|lade\.knop)' ONTWERPEN=theedoos,klep,klep-knop,lade-knop node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-f docs/0.8.6/blind-f-steekproef.json
+```
+
+Fout in de werkwijze: de 3 legenda's in `blind-f/` kwamen uit `blind-e/` (de Sieradendoos), niet uit de handleidingen van F. De symbolen zijn dezelfde; de lezer van F2 kreeg wel de legenda's van zijn eigen handleidingen (klep, klep-knop).
+
+### Uitkomst (MH10)
+
+- **31 van 32 gelijk.** Bij elk van die beelden noemde de lezer de goede handeling, het goede deel en de goede plaats: ook het lipje ("15 mm op het bord, deels over de rand"), de dekseltjes ("op de steunen binnen de rand"), de binnenstrook P9 ("10 mm op KS1 en 10 mm op KL1") en de knop van de lade ("116,5 vanaf de hoek, 47,5 boven de onderrand").
+- **1 verschil:** 10d (klep, de scharniersteun bekleden). De zin zei "over de bovenrand"; het beeld toont de omslag om de vrije onderrand, en de lezer las het beeld goed. **Hersteld:** de scharniersteun hangt onder de klep; zijn zin is nu "Vouw het vel om de onderrand en wrijf aan." (`beeld.vouwOverOnderrand`).
+
+### Wat de lezer verder zag
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| F-1 | klep 14c | De aandrukpijl stond midden op KL1; "KL1 mag toch niet vastplakken?" | **Hersteld:** de zin noemt de scharniersteun (`beeld.klepAan`: "Druk de scharniersteun KS1 tegen de wand"), de pijl staat boven de scharniersteun. Zie F2: het beeld alleen is nog niet genoeg. |
+| F-2 | klep-knop 13a | De maat 15 (van de vrije rand) ontbreekt. | **Hersteld:** de maat lag binnen de knop. De knop hangt nu boven zijn gat; beide maten zijn vrij. |
+| F-3 | klep 14a | De lijmkant van KS1 wijst van de bak af. | In 14a ligt de klep een halve slag gedraaid naast de doos, zodat de lijm te zien is. Zie F2 (open vraag). |
+| F-4 | knop | Hoe zet je de knop vast? | De zin zegt het ("Prik een gat … Zet de knop vast"); Nodig noemt de priem. Geen wijziging. |
+| F-5 | lipje 14a, 12a | Hoe ver steekt het lipje uit, hoe breed is het, welk materiaal? | De zin noemt 15 gelijmd en 15 uit; de breedte (60) staat in de stuklijst. Voorstel: de maat "15 uit" ook in het beeld, in stap M. |
+| F-6 | theedoos 16a | De nummers 1, 2, 3 staan niet bij de dekseltjes; geen × 3. | Voorstel: het vaknummer bij elk dekseltje, in stap M. |
+| F-7 | 13a/13d, 15a/15d | Omdraaien en terugdraaien zijn hetzelfde beeld. | Bestaand recept (0.8.5); geen wijziging. |
+| F-8 | klep 14a–14c | Het vierkantje op KL1 (het deel van het lipje op de bovenkant) heeft geen naam. | Voorstel: de naam "lipje" bij het eerste beeld waarin het af is, in stap M. |
+| F-9 | lade-knop 13a | De binnenkant van de achterwand heet ook LV1. | Zoals E-9: de voor- en achterwand zijn gelijk (LV1 × 2). Geen wijziging. |
+| F-10 | knop, klep | De kubus toont geen V. | Zoals E-4. Geen wijziging. |
+
+### Na de wijzigingen (F2)
+
+De beelden van klep plaatsen en de twee knoppen zijn veranderd. Een nieuwe lezer kreeg alleen die 5 beelden en de legenda's van klep en klep-knop: `docs/0.8.6/blind-f2/`, `docs/0.8.6/blind-f2-steekproef.json`, `docs/0.8.6/blind-f2-antwoord.json`.
+
+```
+RECEPT='^(samen\.klepPlaatsen|klep\.knop|lade\.knop)' ONTWERPEN=klep,klep-knop,lade-knop node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-f2 docs/0.8.6/blind-f2-steekproef.json
+```
+
+(Van de 8 beelden zijn de 3 dubbele van klep-knop 14a–14c weggelaten; beeld-008 heet nu beeld-005.)
+
+- **4 van 5 gelijk.** 14a: lijm op de buitenkant van KS1. 14b: KL1/KS1 in het vak, KL1 over het vak. Knop van de klep: "15 mm van de lange rand tegenover KS1 en 58 mm van de korte rechterrand" (nu wel). Knop van de lade: gelijk.
+- **1 verschil:** 14c. De lezer drukt KL1 aan "langs de achterrand van KL1" (waar de pijl nu staat), niet KS1 tegen de wand. Met de zin eronder is het goed; het beeld alleen niet. Open vraag in de status (F, vraag 15).
+- Opnieuw: de lijmkant in 14a ("een kwart slag anders gedraaid dan in 14b"), de letter B van de wand bij de scharniersteun in 14c, en of de knopmaten tot het midden meten.

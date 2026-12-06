@@ -331,6 +331,30 @@ function e086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/**
+ * Bouwplan 0.8.6, stap F: dekseltje en klep (KP1–KP9) en de grepen lipje en knop (GP1, GP2, GP4) voor de matrix: de
+ * klep aan elke kant (ook tegen een schot), drager rondom en richel, knop onder een deksel (KP8), in een losse bak, in
+ * een scharnierdoos, en de knop van een lade.
+ */
+function f086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const dek = (d: Record<string, unknown>) => ({ soort: "dek", dek: d }) as unknown as Gereedschap;
+  const greep = (naam: string) => ({ soort: "greep", greep: naam }) as Gereedschap;
+  const vakken: [Gereedschap, string] = [{ soort: "indeling", vakindeling: twee }, ""];
+  const deksel: [Gereedschap, string] = [{ soort: "deksel", aan: true }, ""];
+  const naai: [Gereedschap, string][] = [vakken, [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"]];
+  return [
+    met("dekseltjes", [deksel, vakken, [dek({ soort: "los" }), "0.0.0"], [dek({ soort: "los" }), "0.1.0"]]),
+    met("dekseltje-knop", [deksel, vakken, [dek({ soort: "los" }), "0.0.0"], [greep("knop"), "0.0.0"]]),
+    ...(["achter", "voor", "links", "rechts"] as const).map((kant) => met(`klep-${kant}`, [vakken, [dek({ soort: "klep", kant }), "0.0.0"]])),
+    met("klep-rondom", [vakken, [dek({ soort: "klep", drager: "rondom" }), "0.1.0"]]),
+    met("klep-richel", [vakken, [dek({ soort: "klep", dragerSoort: "richel" }), "0.1.0"]]),
+    met("klep-knop-deksel", [deksel, vakken, [dek({ soort: "klep" }), "0.0.0"], [greep("knop"), "0.0.0"]]),
+    met("dekseltje-in-bak", [...naai, [dek({ soort: "los" }), "0.0.1/0.0.0"]]),
+    met("klep-scharnierdoos", [[{ soort: "basis", basis: "scharnier" }, ""], ...naai, [dek({ soort: "klep" }), "0.1.0"]]),
+    met("lade-knop", [[{ soort: "lade", kant: "voor" } as Gereedschap, "0.0.0"], [greep("knop"), "0.0.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -359,6 +383,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...d086(met, twee),
     // bouwplan 0.8.6, stap E (LC1–LC9): de lade in een cel
     ...e086(met, twee),
+    // bouwplan 0.8.6, stap F (KP1–KP9, GP1, GP2, GP4): dekseltje, klep, lipje en knop
+    ...f086(met, twee),
   ];
 }
 
