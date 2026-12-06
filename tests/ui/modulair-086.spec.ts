@@ -206,6 +206,9 @@ test("MT23, MU29: Naaidoos → drager Richel → Export: de PDF heeft de stap me
   await nieuwOntwerp(page, "modulair", "naaidoos");
   await toonVenster(page, "Opbouw");
   await page.locator('[data-opbouw="niveau"][data-opbouw-pad="0.0.1"]').click();
+  // besluit V88: de optiezone van Kiezen toont de soort van de drager en Bovenkant dicht, niet de zijden
+  await expect(page.locator("[data-dragersoort]")).toHaveCount(3);
+  await expect(page.locator("[data-drager]")).toHaveCount(0);
   await page.locator('[data-dragersoort="richel"]').click();
   await expect(page.locator('[data-dragersoort="richel"]')).toHaveAttribute("aria-pressed", "true");
   await werkbalk(page).getByRole("button", { name: "PDF", exact: true }).click();

@@ -168,6 +168,35 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(rij("KP7")).toMatch(/ten minste 90°/);
   });
 
+  it("de besluiten na stap G (V82–V92) staan in 27.19, in DK4, DK10 en GP3, en in de regels van het bouwplan", () => {
+    // 27.19: V82–V92 (besluit gebruiker na stap G, STOP 2, 7 dec 2026)
+    const lijst = tussen("### 27.19", "### 27.20");
+    for (const v of reeks("V", 82, 92)) expect(lijst, v).toContain(`| ${v} |`);
+    const rijIn = (tekst: string, c: string) => tekst.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    const regels: [string, string[]][] = [
+      ["DK4", ["V83"]],
+      ["DK10", ["V83"]],
+      ["GP3", ["V85", "V86"]],
+    ];
+    for (const [c, vs] of regels) for (const v of vs) expect(rijIn(heel, c), `${c}: ${v}`).toContain(`besluit ${v}`);
+    // V83: de steunen op een tussenbodem komen na "dek plaatsen" van die tussenbodem
+    expect(rijIn(heel, "DK10")).toMatch(/ná "dek plaatsen" van die tussenbodem/);
+    // het bouwplan 0.8.6 (deel 2): MT19 en de regels van de bediening noemen hun besluit
+    const plan = readFileSync("docs/Bound – bouwplan 0.8.6 modulaire dozen deel 2 (dek, lade, klep, deurtje, grepen, openingen).md", "utf8");
+    const bouwplan: [string, string[]][] = [
+      ["MT19", ["V82"]],
+      ["MU14", ["V85"]],
+      ["MU15", ["V84"]],
+      ["MU21", ["V86", "V87"]],
+      ["MU26", ["V90"]],
+      ["MU29", ["V88"]],
+      ["MU33", ["V89"]],
+    ];
+    for (const [c, vs] of bouwplan) for (const v of vs) expect(rijIn(plan, c), `${c}: ${v}`).toContain(`besluit ${v}`);
+    expect(rijIn(plan, "MT19")).toContain("Klep op niveau 2");
+    expect(rijIn(plan, "MT19")).not.toContain("vak 2");
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);

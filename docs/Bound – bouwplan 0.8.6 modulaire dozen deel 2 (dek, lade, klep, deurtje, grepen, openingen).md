@@ -327,26 +327,26 @@ De sneltoetsen L, C, U en G zijn vrij. In gebruik: V, B, I, E, R, P, D, W, Q, F,
 
 | # | Regel |
 | --- | --- |
-| MU14 | Het gereedschapsvenster leest het register (AR4, O1). Een module met de status `proef` is alleen te zien met `?proef=1`. Zo kan een halve module op `main` staan zonder dat de gebruiker haar ziet. |
-| MU15 | **Lade (L).** Klik op een cel aan een buitenwand: een lade aan de eerste vrije wand. Nog een klik: de volgende wand. De geest toont de lade, de opening en het dek. Optiezone: kant (4 chips; grijs met de reden), greep. |
+| MU14 | Het gereedschapsvenster leest het register (AR4, O1). Een module met de status `proef` is alleen te zien met `?proef=1`. Zo kan een halve module op `main` staan zonder dat de gebruiker haar ziet. De halve maan is tot stap K grijs en met `?proef=1` te kiezen (besluit V85). |
+| MU15 | **Lade (L).** Klik op een cel aan een buitenwand: een lade aan de eerste vrije wand. Nog een klik: de volgende wand. De geest toont de lade, de opening en het dek. Optiezone: kant (4 chips; grijs met de reden), greep. Lade, Klep, Greep en Vakken blijven na een klik gekozen; Niveau en Bak gaan terug naar Kiezen (besluit V84). |
 | MU16 | **Klep (C).** Klik op een cel op het bovenste niveau: een klep met het scharnier achter. Klik op een rand van de cel: die rand is de scharnierzijde. Optiezone: Klep · Dekseltje · Dicht, drager (MU29), greep. |
 | MU17 | **Bovenkant dicht** en **Tussenbodem**: schakelaars in de optiezone van Kiezen en in Eigenschappen › Cel, zoals Deksel. |
 | MU18 | **Deurtje (U).** Klik op een cel aan een buitenwand: een deurtje. Klik op een verticale rand van het deurtje: het scharnier links of rechts. Nog een klik op de cel: de volgende wand. |
 | MU19 | **Greep (G)** volgens GP5. |
 | MU20 | **Gum (E)** volgens MR30. De statusbalk noemt wat de gum weghaalt (O9). |
-| MU21 | **Eigenschappen:** groepen Lade, Dek, Deurtje en Greep. Elke berekende maat heeft het slot "berekend" en is vrij te geven (B15, ME2): speling, straal, lipje, knop. |
+| MU21 | **Eigenschappen:** groepen Lade, Dek, Deurtje en Greep. Elke berekende maat heeft het slot "berekend" en is vrij te geven (B15, ME2): speling, straal, lipje, knop. Het lipje houdt vaste maten (besluit V86); de speling van een lade is de parameter sl, één voor alle lades (besluit V87). |
 | MU22 | **Cel:** "Draagvlak per steun" in mm (O4, besluit V2). |
 | MU23 | **Uit elkaar.** Eerste kwart: de doos opent (bestaat). Tweede kwart: kleppen en deurtjes open, dekseltjes omhoog, lades uit. Daarna: de bakken omhoog (bestaat). |
 | MU24 | **Opbouw** toont lade, dek, deurtje en greep in de boom. **Bouwvolgorde** leest `handleidingStappen` (bestaat). |
 | MU25 | **Iconen.** `lade` en `deur` bestaan in `img/icons/ui/`. `klep`: uit `img/icons/0.8.5/klep.svg`. `greep` en `doorsnede`: de voorstellen van de mockup (akkoord in B14). Volg de regels IC1–IC3 van het bouwplan 0.8.5. Geen ander icoon wijzigen. |
-| MU26 | **Kaarten** (K9): Sieradendoos (basis scharnierdoos; één vak; niveau 1 een lade voor; niveau 2 een losse bak met 3 vakken), Theedoos (bak met Deksel; 3 vakken, elk met een dekseltje met lipje), Doos met luikjes (3 vakken: klep, open, deurtje met dichte bovenkant). Ladedoos naar `img/0.8.5/modulair_d1.jpg` (K5). |
+| MU26 | **Kaarten** (K9): Sieradendoos (basis scharnierdoos; één vak; niveau 1 een lade voor; niveau 2 een losse bak met 3 vakken), Theedoos (bak met Deksel; 3 vakken, elk met een dekseltje met lipje), Doos met luikjes (3 vakken: klep, open, deurtje met dichte bovenkant). Ladedoos naar `img/0.8.5/modulair_d1.jpg` (K5). Doos met luikjes in stap J, Ladedoos in stap L (besluit V90). |
 | MU27 | **Doorsnede** (K7). Een schuif in de werkbalk; een snijvlak in 3D. Geen kern, geen invloed op de handleiding. |
 | MU28 | De controle in de worker blijft onder 2 s op het grootste voorbeeld. Meet eerst. Boven 2 s: controleer per onderdeel (AR9) en meld het. |
-| MU29 | **Drager kiezen** (K2). De optiezone van Niveau en van Klep, en Eigenschappen › Cel, tonen twee rijen chips: soort (Steun · Richel · Vakken) en zijden (Korte zijden · Lange zijden · Rondom; bij Vakken ook Geen). Een chip die niet kan, is grijs met de reden en de remedie (DR2, DR6, LC2). |
+| MU29 | **Drager kiezen** (K2). De optiezone van Niveau en van Klep, en Eigenschappen › Cel, tonen twee rijen chips: soort (Steun · Richel · Vakken) en zijden (Korte zijden · Lange zijden · Rondom; bij Vakken ook Geen). Een chip die niet kan, is grijs met de reden en de remedie (DR2, DR6, LC2). In de optiezone van Kiezen alleen de soort en Bovenkant dicht; de zijden in Eigenschappen › Cel (besluit V88). |
 | MU30 | **Vakken als steun, weg 1** (K10). Klik met Kiezen op een bestaande steun of richel. Eigenschappen toont de groep Vakken van de cel die deze drager draagt: de bestaande bediening van Vakken (`Vakkenpaneel`, `Vakkenopties`: rij erbij, rij weg, vakken ±, methode, het bovenaanzicht met de verdeling). Zodra de cel meer dan één vak heeft, is de soort van de drager "vakken" (DR6). |
 | MU31 | **Vakken als steun, weg 2** (K10). Klik met het gereedschap Vakken (W) op een cel met een niveau of een dek erboven, of op een steun of richel. De vakken komen in die cel, niet in de hele ruimte. De geest toont de schotten op de hoogte van de steun. In een vak met één niveau en zonder dek werkt Vakken zoals in 0.8.5: op de ruimte. Alt + klik kiest altijd de ruimte eromheen (zoals MU5). Dit is een wijziging van het gedrag van 0.8.5 voor een vak met meer dan één niveau; noem het in het changelog. |
 | MU32 | **Hoogte slepen** (DR8). De bovenkant van een dragend schot en van een richel is een greep, zoals de bovenkant van een steun. Slepen toont de maat op het model en zet de hoogte van het niveau vast. Een schot in het bovenaanzicht slepen verandert de vakmaat, zoals altijd (H12.5). |
-| MU33 | **Icoon.** De chips Steun, Richel en Vakken hebben geen eigen icoon nodig. Wil Claude Code er een, dan volgt hij IC1–IC3 en vraagt hij akkoord bij STOP 2. |
+| MU33 | **Icoon.** De chips Steun, Richel en Vakken hebben geen eigen icoon nodig. Wil Claude Code er een, dan volgt hij IC1–IC3 en vraagt hij akkoord bij STOP 2. Geen icoon (besluit V89). |
 
 ---
 
@@ -380,7 +380,7 @@ MT1 t/m MT9 van het bouwplan 0.8.5 blijven gelden. Nieuw:
 | MT16 | **Bestand:** elk nieuw veld bewaren en openen geeft hetzelfde ontwerp. Een bestand van 0.8.5 opent zonder verschil. |
 | MT17 | **Grootte:** elke pagina van elke proef-PDF is kleiner dan 3 MB (LS3). |
 | MT18 | **Teksten:** elke samengestelde sleutel (onderdeel, band, deel, samenvoeging) van elk ontwerp van de matrix bestaat in `nl.json` en `en.json` (LS4). |
-| MT19 | **Playwright:** Lege basisdoos → Niveau → Lade (klik, klik = andere wand) → Klep op vak 2 → Greep → Deurtje → Gum → Ongedaan maken → Export → PDF. En: een proefontwerp met een fout → klik op "Handleiding: 1 fout" kiest de cel (O11). |
+| MT19 | **Playwright:** Lege basisdoos → Niveau → Lade (klik, klik = andere wand) → Klep op niveau 2 (besluit V82) → Greep → Deurtje → Gum → Ongedaan maken → Export → PDF. En: een proefontwerp met een fout → klik op "Handleiding: 1 fout" kiest de cel (O11). |
 | MT20 | Elke regel van hoofdstuk 6 heeft een verwijzing in de code en een test (`tests/h27-drager.test.ts`, `h27-dek.test.ts`, `h27-lade.test.ts`, `h27-klep.test.ts`, `h27-deurtje.test.ts`, `h27-greep.test.ts`, `h30-opening.test.ts`). |
 | MT21 | **Richel.** De bovenkant van een richel ligt op de hoogte van een steun met dezelfde invoer (DR1). De cel eronder houdt de volle maat (DR3). Elke richelhoogte heeft één mal in de stuklijst, met de goede maat (DR4). De stap "richels plaatsen" noemt de mal. |
 | MT22 | **Vakken als steun.** De dragende schotten hebben de hoogte van de steun, niet de gewone schothoogte (DR6). Beide wegen (MU30, MU31) geven hetzelfde ontwerp. Slepen aan een dragend schot en slepen aan de steun schrijven dezelfde parameter (DR8). Terug naar één vak geeft weer het ontwerp met steunen (DR9). De melding "kan kantelen" komt bij 2 dwarsschotten zonder steunen en niet bij een kruis (DR7). |

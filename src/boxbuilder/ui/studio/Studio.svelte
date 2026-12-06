@@ -1424,10 +1424,10 @@
           {@const dk = dragerKeuzes(staat.ontwerp, gekozenCel, "niveau")}
           {@const sch = dekSchakelaar(staat.ontwerp, gekozenCel)}
           {#if dk}
-            <!-- MU29 (K2): de soort en de zijden van de drager; grijs met de reden -->
+            <!-- MU29 (K2), besluit V88: de soort van de drager, grijs met de reden; de zijden alleen in Eigenschappen › Cel
+                 (op 1280 breed past de rij niet meer, WB1) -->
             <span class="zacht">{t("box.cel.drager")}</span>
             {#each dk.soorten as k (k.waarde)}{@render keuzeChip(k, t(`box.cel.dragerSoort.${k.waarde}`), "data-dragersoort")}{/each}
-            {#each dk.zijden as k (k.waarde)}{@render keuzeChip(k, t(`box.cel.drager.${k.waarde}`), "data-drager")}{/each}
           {/if}
           {#if sch}
             <!-- MU17: Bovenkant dicht of Tussenbodem, een schakelaar zoals Deksel -->
