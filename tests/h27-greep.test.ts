@@ -8,7 +8,7 @@ import { BOOGSTAP, kapVorm } from "../src/boxbuilder/kern/templates/d7-middenkle
 import { polygoonUitslag } from "../src/boxbuilder/kern/bekleding/schuin";
 import { openingSnijden } from "../src/boxbuilder/kern/instructie/opening";
 import { kartonAftekeningen } from "../src/boxbuilder/kern/kartonindeling";
-import { gatenOpVel } from "../src/boxbuilder/teken/aftekentekening";
+import { gatenOpVel, tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { vertaal, vul } from "../src/i18n";
 /** Een tekst uit nl.json met de waarden ingevuld. */
 const vt = (s: string, w: Record<string, string | number> = {}) => vul(vertaal("nl", s as never), Object.fromEntries(Object.entries(w).map(([k, v]) => [k, String(v)])));
@@ -79,5 +79,16 @@ describe("GP3: halve maan en duimuitsparing (uitsparing, OP1; boog van D7)", () 
     expect(b!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([10, 20, 27.5, 116.5]);
     const z = vt(b!.zin.sleutel, Object.fromEntries(Object.entries(b!.zin.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])));
     expect(z).toBe("Snijd uit LF een halve maan van 20 × 10 mm: 116,5 mm van links.");
+  });
+
+  it("OP5: de boog krijgt in de aftekentekening zijn plaatsmaten en maat, geen inzet per stukje boog", () => {
+    const a = kartonAftekeningen([front])[0]!;
+    expect(a.inzetten.length).toBeGreaterThan(0);
+    const tt = { titel: "Grijsbord", vanafLinks: "", vanafBoven: "", controleblok: "Controle", details: "Details", recht: "recht", schuin: "schuin", inzetPunt: () => "", gedeeldeSnee: () => "", gedeeldeSchuin: () => "", snijSchuinNa: () => "", inzetAantal: () => "", legenda: [] as [string, "snij"][], getal: g, deelnaam: (l: string) => l };
+    const met = tekenAftekening(a, tt, "#ccc", [], gatenOpVel(a, { karton: [front] }));
+    expect(met).not.toContain(">Details<");
+    expect(met).toContain('data-gat-maat="maat"');
+    // zonder de opgave van de uitsparing: de aftekening zoals zij was (G1)
+    expect(tekenAftekening(a, tt, "#ccc")).toContain(">Details<");
   });
 });

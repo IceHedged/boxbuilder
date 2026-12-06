@@ -1,0 +1,34 @@
+[
+ {
+  "stap": "proef.openingSnijden",
+  "kop": "Karton snijden",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd in B een gat van 70 × 56 mm: 166 mm van links en 8 mm van onder."
+ },
+ {
+  "stap": "proef.halveMaan",
+  "kop": "Karton snijden",
+  "beeld": "2a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd uit LF een halve maan van 20 × 10 mm: 116,5 mm van links."
+ },
+ {
+  "stap": "proef.papierInsnijden",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 17 mm."
+ },
+ {
+  "stap": "proef.papierInsnijden",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3b",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+ }
+]

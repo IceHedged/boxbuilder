@@ -434,7 +434,17 @@ function leiderSvg(l: Maatlabel): string {
   return `<line x1="${n3(van.x)}" y1="${n3(van.y)}" x2="${n3(naar.x)}" y2="${n3(naar.y)}" stroke="${kleur}" stroke-width="0.12"/>${stip}`;
 }
 
-export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: string, inkepingen: InkepingOpVel[] = [], gaten: GatOpVel[] = []): string {
+export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: string, inkepingen: InkepingOpVel[] = [], gaten: GatOpVel[] = []): string {
+  // H30, OP5: een uitsparing (de boog van een halve maan) heeft haar twee plaatsmaten en haar maat; geen inzet per stukje
+  // boog. Zonder uitsparing: de aftekening zoals zij is (G1).
+  const uitsparingen = gaten.filter((g) => g.soort === "uitsparing");
+  const inUitsparing = (p: Punt) =>
+    uitsparingen.some((g) => {
+      const xs = g.omtrek.map((q) => q.x);
+      const ys = g.omtrek.map((q) => q.y);
+      return p.x >= Math.min(...xs) - 1e-6 && p.x <= Math.max(...xs) + 1e-6 && p.y >= Math.min(...ys) - 1e-6 && p.y <= Math.max(...ys) + 1e-6;
+    });
+  const a = uitsparingen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing)) } : a0;
   const opmaak = opmaakAftekening(a, t);
   const s = opmaak.schaal;
   const VLAK = opmaak.vlak;
