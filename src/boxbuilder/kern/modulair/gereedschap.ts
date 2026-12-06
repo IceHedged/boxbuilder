@@ -4,7 +4,7 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { bakIn, celOp, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DekGreep, type DragerSoort, type DragerZijden, type Kant, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { bakIn, celOp, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DekGreep, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { buitenwanden, doosMaten } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
@@ -35,6 +35,10 @@ export type Gereedschap =
   | { soort: "lade"; kant?: Kant }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
+  /** GP4, MU21 (bouwplan 0.8.6): de maat van de knop van de lade of het dek in de cel; null = vrijgeven (berekend). */
+  | { soort: "knop"; doorsnee?: number | null; hoogte?: number | null }
+  /** MS5, MS7, MU21 (bouwplan 0.8.6): de speling per zijde van het dek op de cel; null = vrijgeven (de pasregel). */
+  | { soort: "dekSpeling"; waarde: number | null }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -220,6 +224,29 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (!bak) return weiger("geenBak");
           nieuw = wijzigBak(m, pad, (b) => (g.waarde === null ? zonder(b, "speling") : { ...b, speling: vast(g.waarde) }));
           break;
+        case "knop": {
+          // GP4, MU21: de knop van de lade (in het front) of van het dekseltje of de klep; alleen bij de greep knop
+          const lade = ladeIn(cel.niveau);
+          const dek = cel.niveau.dek;
+          const eigenaar = lade?.greep === "knop" ? lade : dek?.greep === "knop" ? dek : undefined;
+          if (!eigenaar) return weiger("geenKnop");
+          const knop: KnopMaat = { ...eigenaar.knop };
+          for (const k of ["doorsnee", "hoogte"] as const) {
+            const w = g[k];
+            if (w === null) delete knop[k];
+            else if (w !== undefined) knop[k] = vast(w);
+          }
+          const met = <T extends { knop?: KnopMaat }>(x: T): T => (Object.keys(knop).length ? { ...x, knop } : zonder(x, "knop"));
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : eigenaar === lade ? { ...n, module: met(lade!) } : { ...n, dek: met(dek!) })));
+          break;
+        }
+        case "dekSpeling": {
+          // MS5, MS7, ME2: de speling per zijde van het dek; vastgezet of de pasregel
+          const dek = cel.niveau.dek;
+          if (!dek) return weiger("geenDek");
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: g.waarde === null ? zonder(dek, "speling") : { ...dek, speling: vast(g.waarde) } } : n)));
+          break;
+        }
       }
     }
   }

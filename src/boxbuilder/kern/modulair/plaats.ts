@@ -9,7 +9,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
-import { bakIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Ruimte } from "./boom";
+import { bakIn, ladeIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Kant, type Niveau, type Ruimte } from "./boom";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
 
@@ -176,13 +176,32 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "dek";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
   /** MR19 */
   schuif?: boolean;
+  /** MU24 (bouwplan 0.8.6): de kant van een lade (LC1). */
+  kant?: Kant;
+  /** MU24: de greep van een lade, dekseltje of klep (GP1). */
+  greep?: string;
+  /** MU24: de soort van een dek (DK1, KP1) en of het een tussenbodem is. */
+  dek?: DekSoort;
+  tussen?: boolean;
   kinderen: OpbouwKnoop[];
+}
+
+/** MU24 (bouwplan 0.8.6): de module (bak of lade) en het dek van een niveau, in die volgorde. */
+function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
+  const bak = bakIn(n);
+  const lade = ladeIn(n);
+  const uit: OpbouwKnoop[] = [];
+  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: vakkenVan(bak.ruimte, `${pad}/`) });
+  if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: [] });
+  // GP1: een dekseltje of klep heeft een greep (standaard het lipje, K8); een vast dek niet
+  if (n.dek) uit.push({ soort: "dek", pad, dek: n.dek.soort, tussen: !bovenste, ...(n.dek.soort !== "vast" ? { greep: n.dek.greep ?? "lipje" } : {}), kinderen: [] });
+  return uit;
 }
 
 function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
@@ -191,9 +210,9 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
   return vakken.map((v, i): OpbouwKnoop => ({
     soort: "vak",
     nummer: i + 1,
-    kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j): OpbouwKnoop => {
+    kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j, alle): OpbouwKnoop => {
       const pad = `${voor}${v.rij}.${v.vak}.${j}`;
-      return { soort: "niveau", nummer: j + 1, pad, kinderen: bakIn(n) ? [{ soort: "bak", pad, schuif: !!bakIn(n)!.schuif, kinderen: vakkenVan(bakIn(n)!.ruimte, `${pad}/`) }] : [] };
+      return { soort: "niveau", nummer: j + 1, pad, kinderen: inhoudVan(n, pad, j === alle.length - 1) };
     }),
   }));
 }

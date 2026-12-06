@@ -306,8 +306,8 @@ describe("H27.8, H27.9 meldingen (MR9, MR22)", () => {
 
 describe("AR3, AR4: de modules steun en losse bak in het register", () => {
   const echt: ContractOmgeving = { heeftTekst: (taal, s) => Object.hasOwn(taal === "nl" ? nl : en, s), bestaat: (pad) => existsSync(pad) };
-  it("de steun en de losse bak staan in het register", () => {
-    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak"]);
+  it("de steun en de losse bak staan in het register (bouwplan 0.8.6, stap G: daarna het dek, de lade en de klep)", () => {
+    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep"]);
     expect(moduleStatus("steun")).toBeDefined();
   });
   for (const m of [STEUN, LOSSE_BAK]) {

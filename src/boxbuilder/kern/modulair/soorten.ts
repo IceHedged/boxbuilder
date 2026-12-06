@@ -5,9 +5,11 @@
 import type { Ontwerp } from "../ontwerp";
 import type { TemplateResultaat } from "../templates/type";
 import { MODULAIR } from "./bouw";
+import type { Dek, Kant } from "./boom";
 import { doosMaten } from "./cellen";
 import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
 import { GROEP_LUS } from "./modules";
+import { DEK_PAS } from "./pasregels";
 import { voorbeeld } from "./voorbeelden";
 
 /** De parameter die de hoogte van een niveau draagt (MR18); eigenaar van de greep op een steun (ME3). */
@@ -84,6 +86,95 @@ function bakUitvoer(o: Ontwerp): ModuleUitvoer {
   };
 }
 
+/** MS5, ME2 (bouwplan 0.8.6, MU21): de speling van een dekseltje of klep per zijde; vrij te geven. */
+export const MAAT_DEKSPELING = "dekSpeling";
+/** GP4, MU21: de doorsnee en de hoogte van de knop; vrij te geven. */
+export const MAAT_KNOP = { doorsnee: "knopDoorsnee", hoogte: "knopHoogte" } as const;
+/** MS8: de speling van een lade per zijde (sl, het materiaalprofiel). */
+export const MAAT_LADESPELING = "ladeSpeling";
+
+/** MR29: een schuif van een module; AR3 (6): binnen de module sluit zij als eerste (1). */
+const schuiven = (r: TemplateResultaat, ids: string[]): ModuleUitvoer["beweging"] => (r.lades ?? []).filter((l) => ids.includes(l.id)).map((schuif) => ({ soort: "schuif" as const, schuif, volgorde: 1 }));
+
+/** DK1–DK10 (bouwplan 0.8.6): de vaste dekken (tussenbodem, dichte bovenkant). */
+function dekUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const dekken = r.modulair?.dekken ?? [];
+  const codes = new Set(dekken.map((d) => d.code));
+  const deel = deelVan(
+    { r, ids: dekken.map((d) => d.id) },
+    // DK10: het dek zakt op zijn drager
+    () => [0, -1, 0],
+    // DK10: lijm op de bovenkant van de drager: de plaat is het karton van de drager
+    (id) => {
+      const d = dekken.find((x) => `dekPlaatsen.${x.id}` === id)!;
+      const blok = d.dragers[0] ?? d.blok;
+      return r.karton.map((k) => k.code).filter((c) => blok.startsWith(c)).sort((a, b) => b.length - a.length)[0] ?? d.code;
+    },
+  );
+  return { karton: r.karton.filter((d) => codes.has(d.code)), afgeleid: {}, ...deel, beweging: [], grepen: [], maatlijnen: [], meldingen: [] };
+}
+
+/** KP2–KP7, GP2, GP4 (bouwplan 0.8.6): de dekseltjes en kleppen. */
+function klepUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.kleppen ?? [];
+  const codes = new Set(soorten.flatMap((k) => [k.code, ...(k.scharniersteun ? [k.scharniersteun.code] : [])]));
+  const bewegingIds = soorten.flatMap((k) => k.exemplaren.map((e) => `${k.id}.${e.pad}`));
+  const naarWand: Record<Kant, [number, number, number]> = { achter: [0, 0, -1], voor: [0, 0, 1], links: [-1, 0, 0], rechts: [1, 0, 0] };
+  const soortVan = (id: string) => soorten.find((k) => id.endsWith(`.${k.id}`))!;
+  const deel = deelVan(
+    { r, ids: soorten.map((k) => k.id) },
+    // KP2: het dekseltje zakt in zijn cel; KP4: de scharniersteun van de klep gaat naar de wand toe
+    (id) => (soortVan(id).soort === "klep" ? naarWand[soortVan(id).kant ?? "achter"] : [0, -1, 0]),
+    // KP4, MR23: de wand van de scharniersteun: de lange wand (achter, voor) of de korte wand (links, rechts)
+    (id) => (["achter", "voor"].includes(soortVan(id).kant ?? "achter") ? "B" : "C"),
+  );
+  const eerste = soorten[0];
+  const knop = soorten.find((k) => k.knop)?.knop;
+  return {
+    karton: r.karton.filter((d) => codes.has(d.code)),
+    // MS5: de speling per zijde (de pasregel 1,0); GP4: de knop
+    afgeleid: { ...(eerste ? { [MAAT_DEKSPELING]: DEK_PAS.dekseltje } : {}), ...(knop ? { [MAAT_KNOP.doorsnee]: knop.doorsnee, [MAAT_KNOP.hoogte]: knop.hoogte } : {}) },
+    ...deel,
+    // MR29: het dekseltje schuift, de klep draait; AR3 (6): binnen de module sluiten zij als eerste (in de motor heeft
+    // de klep volgorde 0: vóór het deksel of de kast)
+    beweging: [
+      ...schuiven(r, bewegingIds),
+      ...(r.scharnieren ?? []).filter((s) => bewegingIds.includes(s.id)).map((s) => ({ soort: "scharnier" as const, scharnier: { ...s, volgorde: s.volgorde + 1 } })),
+    ],
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => KLEP.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** LC1–LC9, GP1 (bouwplan 0.8.6): de lades in de cellen. */
+function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.lades ?? [];
+  const codes = new Set(soorten.flatMap((l) => [l.codes.B, l.codes.V, l.codes.Z]));
+  // LC1: de lade schuift door haar opening de cel in (tegen de kant in)
+  const erin: Record<Kant, [number, number, number]> = { voor: [0, 0, -1], achter: [0, 0, 1], links: [1, 0, 0], rechts: [-1, 0, 0] };
+  const knop = soorten.find((l) => l.knop)?.knop;
+  return {
+    karton: r.karton.filter((d) => codes.has(d.code)),
+    // MS8: de speling van de lade per zijde (sl)
+    afgeleid: { ...(soorten.length ? { [MAAT_LADESPELING]: o.parameters.sl?.waarde ?? 1 } : {}), ...(knop ? { [MAAT_KNOP.doorsnee]: knop.doorsnee, [MAAT_KNOP.hoogte]: knop.hoogte } : {}) },
+    ...deelVan({ r, ids: soorten.map((l) => l.id) }, (id) => erin[soorten.find((l) => id === `ladePassen${l.id === "lade" ? "" : `.${l.id}`}` || id.endsWith(`.${l.id}`))?.exemplaren[0]?.kant ?? soorten[0]!.exemplaren[0]!.kant]),
+    beweging: schuiven(r, soorten.flatMap((l) => l.exemplaren.map((e) => e.pad))),
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => LADE.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** Een ander dek op één niveau van een voorbeeld (de Theedoos met een klep, MU16). */
+const metDek = (o: Ontwerp, sleutel: string, dek: Dek): Ontwerp => {
+  const m = o.modulair!;
+  return { ...o, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { ...m.ruimte.inhoud, [sleutel]: [{ dek }] } } } };
+};
+
 /** Een voorbeeld dat een kader breekt (MR22): de app meldt het, met de remedie. */
 const metNiveau1 = (o: Ontwerp, hoogte: number): Ontwerp => {
   const m = o.modulair!;
@@ -130,4 +221,43 @@ export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
     { code: "kader-lussen", remedie: "melding.kader-lussen.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
+};
+
+/** H27, DK1–DK10 (bouwplan 0.8.6): het vaste dek: de tussenbodem en de dichte bovenkant. */
+export const DEK: ModuleSoort<Ontwerp> = {
+  id: "dek",
+  naam: "module.dek",
+  bereken: dekUitvoer,
+  voorbeelden: [voorbeeld("sieradendoos"), metDek(voorbeeld("naaidoos"), "0.1", { soort: "vast" })],
+  begrippen: {},
+  teksten: ["beeld.dekLijm", "beeld.dekLijmRichels", "beeld.dekLijmSchotten", "samen.dekPlaatsen.uitlegTussen"],
+  meldingen: [],
+  tests: ["tests/h27-dek.test.ts", "tests/h27-bediening-g.test.ts"],
+};
+
+/** H27, LC1–LC9, GP1, GP4 (bouwplan 0.8.6): de lade in een cel (met lusje, halve maan of knop). */
+export const LADE: ModuleSoort<Ontwerp> = {
+  id: "lade",
+  naam: "module.lade",
+  bereken: ladeUitvoer,
+  voorbeelden: [voorbeeld("sieradendoos")],
+  begrippen: { [MAAT_LADESPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
+  teksten: ["beeld.ladeLoopt", "beeld.lusje", "beeld.lusjeDoor", "beeld.lusjeSnede", "beeld.lusjeVast", "beeld.knop"],
+  meldingen: [
+    { code: "kader-lade", remedie: "melding.kader-lade.remedie" },
+    { code: "kader-ladeDeksel", remedie: "melding.kader-ladeDeksel.remedie" },
+  ],
+  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts"],
+};
+
+/** H27, KP1–KP9, GP2, GP4 (bouwplan 0.8.6): het dekseltje en de klep (met lipje of knop). */
+export const KLEP: ModuleSoort<Ontwerp> = {
+  id: "klep",
+  naam: "module.klep",
+  bereken: klepUitvoer,
+  voorbeelden: [voorbeeld("theedoos"), metDek(voorbeeld("theedoos"), "0.1", { soort: "klep", greep: "knop" })],
+  begrippen: { [MAAT_DEKSPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
+  teksten: ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt", "beeld.klepLijm", "beeld.klepPlaats", "beeld.klepAan", "beeld.lipjeLijm", "beeld.lipjePen", "beeld.knop", "beeld.vouwOverOnderrand"],
+  meldingen: [{ code: "kader-klep", remedie: "melding.kader-klep.remedie" }],
+  tests: ["tests/h27-klep.test.ts", "tests/h27-greep-f.test.ts", "tests/h27-beeld-f.test.ts", "tests/h27-bediening-g.test.ts"],
 };

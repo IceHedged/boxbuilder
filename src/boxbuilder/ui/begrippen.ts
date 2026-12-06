@@ -54,6 +54,9 @@ export type GroepId =
   | "basisdoos"
   | "cel"
   | "lossebak"
+  // bouwplan 0.8.6, MU21: het dek (tussenbodem, dichte bovenkant, dekseltje, klep) en de greep van de cel
+  | "dek"
+  | "greep"
   | "materiaal";
 
 export interface Regel {
@@ -123,6 +126,8 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "basisdoos", icoon: "box" },
   { id: "cel", icoon: "niveau" },
   { id: "lossebak", icoon: "bak" },
+  { id: "dek", icoon: "klep" },
+  { id: "greep", icoon: "greep" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 

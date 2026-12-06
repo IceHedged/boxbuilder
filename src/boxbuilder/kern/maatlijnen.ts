@@ -164,6 +164,8 @@ const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
     // H11.2: zonder schotten (één vak) staat hs op de bodem, in het midden van de bak (zoals bij de lade van D7)
     const bin = b.binnen("A", "B1");
     if (!b.schotVanDoos()) b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);
+    // MR15, MO1 (bouwplan 0.8.6, MU26: de Theedoos): de hoogte van het deksel van de basis bak, langs het deksel
+    b.rand("hd", b.groep("deksel"), 1, "F");
   },
   kraagdoos: (b) => {
     const bin = bakMaten(b);

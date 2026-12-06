@@ -68,10 +68,11 @@ export interface DekPlaat {
 /**
  * H27, DK6, KP3, MS5, MS7 (bouwplan 0.8.6): het karton van een dek op een vak van b × h. Vast dek: 0,5 per zijde (MS7).
  * Dekseltje: 1,0 per zijde (MS5). Klep: aan de scharnierzijde de spleet g = t + 1 (H11.3), aan de andere drie 1,0 (MS5).
- * Aan beide zijden bekleed: karton = die maat − 2p, naar beneden op 0,5 (H1.1).
+ * Aan beide zijden bekleed: karton = die maat − 2p, naar beneden op 0,5 (H1.1). ME2, MU21: `speling` = de vastgezette
+ * speling per zijde in plaats van de pasregel (niet aan de scharnierzijde van een klep: daar blijft g = t + 1).
  */
-export function dekPlaat(soort: DekSoort, kant: Kant | undefined, b: number, h: number, t: number, p: number): DekPlaat {
-  const s = soort === "vast" ? DEK_PAS.vast : DEK_PAS.dekseltje;
+export function dekPlaat(soort: DekSoort, kant: Kant | undefined, b: number, h: number, t: number, p: number, speling?: number): DekPlaat {
+  const s = speling ?? (soort === "vast" ? DEK_PAS.vast : DEK_PAS.dekseltje);
   const spleet: Record<Zijde, number> = { links: s, rechts: s, achter: s, voor: s };
   if (soort === "klep") spleet[kant ?? "achter"] = t + 1;
   const exact = { lengte: b - spleet.links - spleet.rechts - 2 * p, breedte: h - spleet.achter - spleet.voor - 2 * p };
@@ -211,7 +212,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
-        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.kant, v.b, v.h, t, p), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
+        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.kant, v.b, v.h, t, p, bron.dek!.speling?.waarde), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
       };
     });

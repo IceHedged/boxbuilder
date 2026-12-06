@@ -15,7 +15,7 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   theedoos: { nl: "Theedoos", en: "Tea box" },
 };
 
-/** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos) zijn gelijk aan hun kaart in het hoofdmenu. */
+/** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos) zijn gelijk aan hun kaart in het hoofdmenu. */
 export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwerp {
   const v = VOORBEELDEN[naam];
   if (v.kaart) return nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]);

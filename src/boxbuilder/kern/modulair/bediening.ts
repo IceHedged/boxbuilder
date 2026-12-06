@@ -1,0 +1,220 @@
+// Bouwplan 0.8.6, stap G (hoofdstuk 8: MU15–MU17, MU19, MU23, MU29–MU31): wat de bediening van de modulaire doos van
+// de kern vraagt. De keuzes van de optiezone en van Eigenschappen, elk met het gereedschap dat zij toepast en, als het
+// niet kan, de weigering van `pasToe` (MB2: grijs met de reden). De UI rekent zelf niets uit (MK4). Geen DOM.
+import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
+import { vakMaten } from "../bouwstenen/vakindeling";
+import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
+import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
+import { celOp, DEK_GREPEN, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DragerZijden, type Kant } from "./boom";
+import { cellenVan } from "./cellen";
+import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
+import type { ModulairPlan } from "./modules";
+
+/** MB2: een chip van de optiezone: de waarde, of zij aan staat, wat een klik doet en (als het niet kan) waarom niet. */
+export interface Keuze<T extends string = string> {
+  waarde: T;
+  aan: boolean;
+  gereedschap: Gereedschap;
+  weigering?: Weigering;
+}
+
+const modulair = (o: Ontwerp) => o.modulair ?? STANDAARD_MODULAIR;
+
+/** MB2: de keuze met de weigering van `pasToe` (een keuze die kan, heeft er geen). */
+function keuze<T extends string>(o: Ontwerp, pad: string, waarde: T, aan: boolean, gereedschap: Gereedschap, eigen?: Weigering): Keuze<T> {
+  const uit = eigen ?? (() => {
+    const r = pasToe(o, gereedschap, pad);
+    return isWeigering(r) ? r : undefined;
+  })();
+  return { waarde, aan, gereedschap, ...(uit ? { weigering: uit } : {}) };
+}
+
+/** MU15, LC1, MR26: de vier kanten van de lade in de cel, in de volgorde van het gereedschap Lade. */
+export function ladeKanten(o: Ontwerp, pad: string): Keuze<Kant>[] {
+  const nu = ladeIn(celOp(modulair(o), pad)?.niveau)?.kant;
+  return LADE_KANTEN.map((k) => keuze(o, pad, k, nu === k, { soort: "lade", kant: k }));
+}
+
+/**
+ * MU16: de rand van de cel onder de muis (x, z in mm, in de ruimte van het model): binnen een vijfde van de kleinste
+ * maat van de cel. Midden in de cel: geen rand (het scharnier blijft achter, KP3).
+ */
+export function klepKant(plan: ModulairPlan, pad: string, x: number, z: number): Kant | undefined {
+  const c = plan.cellen.find((x) => x.pad === pad);
+  if (!c) return undefined;
+  const marge = Math.min(c.max[0] - c.min[0], c.max[2] - c.min[2]) / 5;
+  const afstand: [Kant, number][] = [
+    ["achter", z - c.min[2]],
+    ["voor", c.max[2] - z],
+    ["links", x - c.min[0]],
+    ["rechts", c.max[0] - x],
+  ];
+  const [kant, d] = afstand.reduce((a, b) => (b[1] < a[1] ? b : a));
+  return d <= marge ? kant : undefined;
+}
+
+/**
+ * MU16: het gereedschap van de chips Klep · Dekseltje · Dicht. De greep, de knop, de speling en de deksteunen blijven;
+ * het scharnier achter is de standaard (G11: geen veld). Een dicht dek heeft geen greep en geen scharnier (KP2, KP3).
+ */
+export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?: Kant): Gereedschap {
+  if (soort === "vast") return { soort: "dek", dek: { soort: "vast" } };
+  const nu = celOp(modulair(o), pad)?.niveau.dek;
+  const blijft: Partial<Dek> = nu && nu.soort !== "vast" ? { drager: nu.drager, dragerSoort: nu.dragerSoort, greep: nu.greep, knop: nu.knop, speling: nu.speling } : {};
+  const scharnier = soort === "klep" ? (kant ?? (nu?.soort === "klep" ? nu.kant : undefined)) : undefined;
+  const dek: Dek = { soort, ...Object.fromEntries(Object.entries(blijft).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}) };
+  return { soort: "dek", dek };
+}
+
+/** MU16: de drie chips van de klep in de optiezone: Klep · Dekseltje · Dicht. */
+export function klepKeuzes(o: Ontwerp, pad: string): Keuze<DekSoort>[] {
+  const nu = celOp(modulair(o), pad)?.niveau.dek?.soort;
+  return (["klep", "los", "vast"] as const).map((s) => keuze(o, pad, s, nu === s, klepGereedschap(o, pad, s)));
+}
+
+/**
+ * MU17: de schakelaar van het dek van de cel: op het bovenste niveau "Bovenkant dicht", lager "Tussenbodem". Aan = een
+ * vast dek (een dekseltje of klep telt niet als dicht). De klik zet het dek of haalt het weg; kan dat niet (LC2: boven
+ * een lade ligt altijd een vast dek), dan de weigering.
+ */
+export function dekSchakelaar(o: Ontwerp, pad: string): Keuze<"dicht" | "tussenbodem"> | undefined {
+  const cel = celOp(modulair(o), pad);
+  if (!cel) return undefined;
+  const bovenste = cel.stap.niveau === cel.niveaus.length - 1;
+  const aan = cel.niveau.dek?.soort === "vast";
+  return keuze(o, pad, bovenste ? "dicht" : "tussenbodem", aan, { soort: "dek", dek: aan ? null : { soort: "vast" } });
+}
+
+/** GP1, GP5: de cel heeft een greep: een lade, een dekseltje of een klep. */
+function heeftGreep(o: Ontwerp, pad: string): boolean {
+  const n = celOp(modulair(o), pad)?.niveau;
+  return !!n && (!!ladeIn(n) || (!!n.dek && n.dek.soort !== "vast"));
+}
+
+/** MU19, GP5: van de cellen onder de muis (de binnenste eerst) de eerste met een greep; anders geen. */
+export function greepCel(o: Ontwerp, paden: readonly string[]): string | undefined {
+  return paden.find((p) => heeftGreep(o, p));
+}
+
+/**
+ * GP3 (stap K van het bouwplan 0.8.6): de halve maan heeft nog geen vorm (geen uitsparing, geen recept). Tot dan is zij
+ * alleen met `?proef=1` te kiezen (MU14), zoals een module met de status proef.
+ */
+export const GREPEN_PROEF: readonly string[] = ["halveMaan"];
+const greepProef: Weigering = { reden: "weiger.greepProef.reden", remedie: "weiger.greepProef.remedie" };
+
+/** GP1, MU15, MU16: de keuzes van de greep van de cel in de optiezone (lade: lusje · halve maan · knop; dek: lipje · knop). */
+export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
+  const n = celOp(modulair(o), pad)?.niveau;
+  const lade = ladeIn(n);
+  const dek = n?.dek && n.dek.soort !== "vast" ? n.dek : undefined;
+  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : [[], ""];
+  return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
+}
+
+/** GP5: het gereedschap Greep wisselt de greep van de cel: de volgende keuze die kan, in de volgorde van GP1. */
+export function volgendeGreep(o: Ontwerp, pad: string, proef = false): Gereedschap | undefined {
+  const k = greepKeuzes(o, pad, proef);
+  const i = k.findIndex((x) => x.aan);
+  for (let j = 1; j < k.length; j++) {
+    const x = k[(i + j) % k.length]!;
+    if (!x.weigering) return x.gereedschap;
+  }
+  return undefined;
+}
+
+/**
+ * MU23 (MR29): het deel van de schuif Uit elkaar dat de doos opent. Met kleppen, dekseltjes of lades van modules de
+ * helft: het eerste kwart de doos, het tweede kwart de modules (standBij: t 0–0,5 en 0,5–1); anders een kwart.
+ */
+export function openDeel(r: TemplateResultaat): number {
+  return r.modulair?.kleppen?.length || r.modulair?.lades?.length ? 0.5 : 0.25;
+}
+
+/** MU29: de twee rijen chips van een drager: de soort en de zijden. */
+export interface DragerKeuzes {
+  soorten: Keuze<DragerSoort>[];
+  zijden: Keuze<DragerZijden>[];
+}
+
+const ZIJDEN: readonly DragerZijden[] = [...DRAGERS, "geen"];
+
+/**
+ * MU29 (K2): de keuzes van een drager. `niveau`: de drager van het niveau van de cel (niveau 1 ligt op de bodem: geen,
+ * MA5). `dek`: de deksteunen van het dek op de cel (DK2: alleen op het bovenste niveau). Grijs met de reden (DR2, DR6,
+ * DR7, LC2).
+ */
+export function dragerKeuzes(o: Ontwerp, pad: string, van: "niveau" | "dek"): DragerKeuzes | undefined {
+  const cel = celOp(modulair(o), pad);
+  if (!cel) return undefined;
+  if (van === "niveau") {
+    if (cel.stap.niveau === 0) return undefined;
+    const soort = cel.niveau.dragerSoort ?? "steun";
+    const zijde = cel.niveau.drager ?? "kort";
+    return {
+      soorten: DRAGERSOORTEN.map((s) => keuze(o, pad, s, s === soort, { soort: "dragerSoort", dragerSoort: s })),
+      zijden: ZIJDEN.map((z) => keuze(o, pad, z, z === zijde, { soort: "drager", drager: z })),
+    };
+  }
+  const dek = cel.niveau.dek;
+  if (!dek || cel.stap.niveau !== cel.niveaus.length - 1) return undefined;
+  // DR1, G11: de standaard (steun, korte zijden) is geen veld
+  const met = (veld: "dragerSoort" | "drager", w: string, standaard: string): Gereedschap => {
+    const { [veld]: _weg, ...rest } = dek;
+    void _weg;
+    return { soort: "dek", dek: w === standaard ? rest : { ...rest, [veld]: w } };
+  };
+  return {
+    soorten: DRAGERSOORTEN.map((s) => keuze(o, pad, s, s === (dek.dragerSoort ?? "steun"), met("dragerSoort", s, "steun"))),
+    zijden: ZIJDEN.map((z) => keuze(o, pad, z, z === (dek.drager ?? "kort"), met("drager", z, "kort"))),
+  };
+}
+
+/** MU5: het pad van de ruimte waarin de cel ligt: "" (de doos) of het pad van de cel met de losse bak. */
+const ruimteVan = (pad: string): string => (pad.includes("/") ? pad.slice(0, pad.lastIndexOf("/")) : "");
+
+/**
+ * MU31 (K10): het doel van het gereedschap Vakken bij een klik op de cel `pad`. Een cel met een niveau of een dek
+ * erboven: die cel (de vakken komen in de cel, DR6). Een vak met één niveau en zonder dek: de ruimte eromheen, zoals in
+ * 0.8.5. Alt: altijd de ruimte eromheen (zoals MU5).
+ */
+export function vakkenDoel(o: Ontwerp, pad: string, alt: boolean): string {
+  if (alt) return ruimteVan(pad);
+  const cel = celOp(modulair(o), pad);
+  if (!cel) return ruimteVan(pad);
+  // een cel met een losse bak: de ruimte van die bak (0.8.5)
+  if (cel.niveau.module?.soort === "bak") return pad;
+  const boven = cel.niveaus[cel.stap.niveau + 1];
+  return boven || cel.niveau.dek || cel.niveau.ruimte ? pad : ruimteVan(pad);
+}
+
+/**
+ * MU19, MU20: de cel van een blok van een module (lade, dek, dekseltje, klep, lipje, knop): de cel waar de module op
+ * of in staat. Een ander blok: undefined.
+ */
+export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): string | undefined {
+  const plan = r.modulair;
+  if (!plan) return undefined;
+  const ids = volgt ? [id, volgt] : [id];
+  return (
+    plan.dekken?.find((d) => ids.includes(d.blok))?.pad ??
+    plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
+    plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad
+  );
+}
+
+/**
+ * MU30, MU31 (K10): het segment van de groep Vakken voor de cel `pad`: haar eigen ruimte, of (nog zonder vakken) één vak
+ * met de netto maat van de cel. Een wijziging gaat door `zetVakindeling` → `pasToe` op die cel (DR6: de eigen ruimte).
+ */
+export function vakkenSegment(o: Ontwerp, r: TemplateResultaat, pad: string): SegmentResultaat | undefined {
+  const eigen = r.segmenten[pad];
+  if (eigen) return eigen;
+  const cel = cellenVan(o).find((c) => c.pad === pad);
+  const plaats = r.modulair?.cellen.find((c) => c.pad === pad);
+  if (!cel || !plaats) return undefined;
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const netto = { lengte: cel.netto.lengte, breedte: cel.netto.breedte };
+  const vakindeling = legeRuimte().vakindeling;
+  return { netto, vakindeling, maten: vakMaten(vakindeling, netto, schotDikte(t, P)), hs: schotHoogte(cel.netto.hoogte + P, P), voet: plaats.min[1] };
+}

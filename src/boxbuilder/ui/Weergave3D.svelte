@@ -117,6 +117,8 @@
     (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
     // rooktest (MT7): het schermpunt van een punt in de maten van het ontwerp (een cel aanwijzen)
     (houder as HTMLDivElement & { puntOpScherm?: unknown }).puntOpScherm = (p: [number, number, number]) => w.schermpuntVanPunt(p);
+    // rooktest (bouwplan 0.8.6, MT23): het blok onder een schermpunt (een steun onder een bak aanwijzen)
+    (houder as HTMLDivElement & { blokOp?: unknown }).blokOp = (x: number, y: number) => w.blokOp(x, y);
     // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
     w.papierBron = werkbeeld;
     // PR9: na elk beeld (ook als een textuur later klaar is) de kleuren en papieren in beeld

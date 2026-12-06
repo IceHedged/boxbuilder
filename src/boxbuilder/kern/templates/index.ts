@@ -243,6 +243,9 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "leeg", naam: "preset.leeg" },
   { template: "modulair", preset: "naaidoos", naam: "preset.naaidoos" },
   { template: "modulair", preset: "schrijfdoos", naam: "preset.schrijfdoos" },
+  // Bouwplan 0.8.6, MU26 (K9): de Sieradendoos (lade, stap E) en de Theedoos (dekseltjes, stap F)
+  { template: "modulair", preset: "sieradendoos", naam: "preset.sieradendoos" },
+  { template: "modulair", preset: "theedoos", naam: "preset.theedoos" },
 ];
 
 /**

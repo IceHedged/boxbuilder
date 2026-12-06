@@ -2,7 +2,7 @@
 // De app toont alleen `vrij` (`vrijeModules`). Een module wordt `vrij` als zij haar contract nakomt (AR3,
 // `contractFouten`) en de matrix nul fouten geeft (AR6, tests/helpers/composities.ts). Geen DOM.
 import type { ModuleSoort } from "./contract";
-import { LOSSE_BAK, STEUN } from "./soorten";
+import { DEK, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
 
 export type ModuleStatus = "proef" | "vrij";
 
@@ -13,25 +13,35 @@ export interface RegisterRegel {
 
 /**
  * AR4: de modules van Bound. Elke module is eerst `proef` en wordt `vrij` als zij haar contract nakomt en de matrix nul
- * fouten geeft. Bouwplan 0.8.6, B1 (O1): de steun en de losse bak van 0.8.5 zijn vrij.
+ * fouten geeft. Bouwplan 0.8.6, B1 (O1): de steun en de losse bak van 0.8.5 zijn vrij; stap G (W4): het dek, de lade
+ * en de klep (stap D, E en F) ook.
  */
 export const MODULES: readonly RegisterRegel[] = [
   { soort: STEUN as ModuleSoort<unknown>, status: "vrij" },
   { soort: LOSSE_BAK as ModuleSoort<unknown>, status: "vrij" },
+  { soort: DEK as ModuleSoort<unknown>, status: "vrij" },
+  { soort: LADE as ModuleSoort<unknown>, status: "vrij" },
+  { soort: KLEP as ModuleSoort<unknown>, status: "vrij" },
 ];
 
-/** Bouwplan 0.8.6, MU14: elk modulair gereedschap en de module die het plaatst, in de volgorde van het venster. */
-export const GEREEDSCHAP_MODULE = { niveau: "steun", bak: "losseBak" } as const;
+/**
+ * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
+ * MU15, MU16, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant) en Greep (van elke module met een greep).
+ */
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], greep: ["lade", "klep"] } as const satisfies Record<string, readonly string[]>;
 export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
 
 /**
  * MU14 (AR4): de modulaire gereedschappen die het venster toont: van een `vrij` module altijd, van een `proef` module
- * alleen met `proef` (`?proef=1`). Zo kan een halve module op `main` staan zonder dat de gebruiker haar ziet.
+ * alleen met `proef` (`?proef=1`). Zo kan een halve module op `main` staan zonder dat de gebruiker haar ziet. Een
+ * gereedschap van meer modules (Greep) staat er zodra één van hen zichtbaar is.
  */
 export function zichtbareGereedschappen(proef: boolean, register: readonly RegisterRegel[] = MODULES): ModulairGereedschap[] {
   return (Object.keys(GEREEDSCHAP_MODULE) as ModulairGereedschap[]).filter((g) => {
-    const s = moduleStatus(GEREEDSCHAP_MODULE[g], register);
-    return s === "vrij" || (proef && s === "proef");
+    return GEREEDSCHAP_MODULE[g].some((id) => {
+      const s = moduleStatus(id, register);
+      return s === "vrij" || (proef && s === "proef");
+    });
   });
 }
 

@@ -229,6 +229,27 @@ describe("DK4: steunen boven een tussenbodem staan op de tussenbodem", () => {
   it("DK4: de steunen op de tussenbodem staan niet in de cel eronder: cellen 144,8 / 144,8 / 149,6 breed (zonder tussenbodem 140 / 144,8 / 149,6, MR12)", () => {
     expect(["0.0.0", "0.0.1", "0.0.2"].map((p) => r1(cel(drie, p).netto.breedte))).toEqual([144.8, 144.8, 149.6]);
   });
+  // DK4, DK10 (stap G: gevonden door de rooktest MT19): een steun op de tussenbodem kan pas geplaatst worden als die
+  // tussenbodem ligt; daarom is hij een eigen onderdeel, met een eigen stap "steunen plaatsen" ná "dek plaatsen"
+  it("DK4, DK10: de steunen op de tussenbodem zijn een eigen onderdeel: steunen.bak.1.1 (op de tussenbodem boven niveau 1)", () => {
+    const groepen = r().modulair!.steunen.filter((s) => s.vak === 1 && !s.richel);
+    expect(groepen.map((s) => [s.id, s.op, s.exemplaren[0]!.map((x) => x.niveau)])).toEqual([
+      ["steunen.bak.1", undefined, [1, 1]],
+      ["steunen.bak.1.1", 1, [2, 2]],
+    ]);
+    expect(nlTekst("onderdeel.steunen.bak.#.#")).toContain("op de tussenbodem");
+    expect(heeft("onderdeel.steunen.losseBak#.#.#") && heeft("onderdeel.richels.bak.#.#")).toBe(true);
+  });
+  it("DK10: volgorde: steunen plaatsen → tussenbodem plaatsen → de steunen op de tussenbodem plaatsen", () => {
+    const ids = handleidingStappen(drie, r()).map((s) => s.id);
+    const i = (id: string) => ids.indexOf(id);
+    expect(i("samen.steunenPlaatsen.bak.1")).toBeGreaterThan(-1);
+    expect(i("samen.steunenPlaatsen.bak.1")).toBeLessThan(i("samen.dekPlaatsen.tussenbodem.bak.1.1"));
+    expect(i("samen.dekPlaatsen.tussenbodem.bak.1.1")).toBeLessThan(i("samen.steunenPlaatsen.bak.1.1"));
+  });
+  it("DK10, HM2, N45: de recepten vinden voor elk deel een vrije baan (eerder: 'TB1 raakt ST1a', geen PDF)", () => {
+    expect(maakBeeldmodel(drie, r(), { camera: false }).fouten).toEqual([]);
+  });
 });
 
 describe("DK5, MS6: hoogte op het bovenste niveau: de bovenkant van het beklede dek ligt 0,5 onder de wandrand", () => {

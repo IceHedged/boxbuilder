@@ -717,6 +717,11 @@ export class Weergave {
     return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
   }
 
+  /** Rooktest (bouwplan 0.8.6, MT23): het id van het zichtbare blok onder een schermpunt (zoals een klik), of null. */
+  blokOp(x: number, y: number): string | null {
+    return this.trefZijde({ clientX: x, clientY: y } as PointerEvent)?.blok.id ?? null;
+  }
+
   private treffer(e: PointerEvent): Blok3D | null {
     return this.trefZijde(e)?.blok ?? null;
   }

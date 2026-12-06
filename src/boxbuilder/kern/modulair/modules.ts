@@ -97,10 +97,15 @@ export interface BakSoort {
 }
 
 export interface SteunSoort {
-  /** Het onderdeel: "steunen.bak.1" (gastheer, nummer van het vak); richels (DR11): "richels.bak.1". */
+  /**
+   * Het onderdeel: "steunen.bak.1" (gastheer, nummer van het vak); richels (DR11): "richels.bak.1". DK4, DK10: de steunen
+   * op een tussenbodem zijn een eigen onderdeel: "steunen.bak.1.1" (op de tussenbodem boven niveau 1).
+   */
   id: string;
   /** DR11: de richels van één cel: één onderdeel van de soort steun. */
   richel?: true;
+  /** DK4, DK10: de steunen staan op de tussenbodem boven dit niveau (vanaf 1); zonder: op de bodem. */
+  op?: number;
   gastheer: string;
   vak: number;
   /** De codes in de stuklijst: één per maat (lengte × hoogte). */
@@ -382,12 +387,15 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
       const richel = soortNaam === "richel";
       // KP4, KP5: de scharniersteun hoort bij de klep (op het linnen), niet bij de steunen van het vak
       const exemplaren = s.exemplaren.map((ex) => ({ ...ex, steunen: ex.steunen.filter((st) => !!st.richel === richel && !st.scharnier) }));
-      return exemplaren[0]!.steunen.length ? [{ s: { ...s, exemplaren }, richel }] : [];
+      // DK4, DK10: een steun staat op de hoogste vloerplaat onder zijn niveau; de steunen op een tussenbodem zijn een eigen
+      // onderdeel: zij komen pas na "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg, HM2)
+      const vloeren = [...new Set(exemplaren[0]!.steunen.map((st) => st.vanaf))].sort((a, b) => a - b);
+      return vloeren.map((op) => ({ s: { ...s, exemplaren: exemplaren.map((ex) => ({ ...ex, steunen: ex.steunen.filter((st) => st.vanaf === op) })) }, richel, op }));
     }),
   );
-  groepen.forEach(({ s, richel }) => {
-    const id = `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}`;
-    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
+  groepen.forEach(({ s, richel, op }) => {
+    const id = `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
+    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
     const ids: string[] = [];
     const prefix = richel ? CODE_RICHEL : CODE_STEUN;
     // H12.2: elke maat (lengte × hoogte) heeft haar eigen code in de stuklijst: ST1, ST2 …
@@ -804,16 +812,19 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   // LC8 (bouwplan 0.8.6): de lades (soort lade), na de bakken van de doos; gelijke lades zijn één onderdeel (× n)
   for (const l of plan.lades ?? []) delen.push(def(l.id, "lade"));
   const samen: SamenDef[] = [];
+  const plaatsenId = (x: SteunSoort) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`;
+  // DK4, DK10 (bouwplan 0.8.6): steunen op een tussenbodem komen ná "dek plaatsen" van die tussenbodem (niet `eerst`)
+  const opTussenbodem = (x: SteunSoort) => (x.op ? { na: [`dekPlaatsen.tussenbodem.${x.gastheer}.${x.vak}.${x.op}`] } : { eerst: true as const });
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
   for (const s of plan.steunen.filter((x) => !x.richel)) {
     const zijden = new Set(s.exemplaren[0]!.map((x) => x.zijde));
     const soort = zijden.size === 4 ? "rondom" : zijden.has("achter") ? "achterVoor" : "linksRechts";
     const hoogten = [...new Set(s.exemplaren[0]!.map((x) => x.hoogte))].sort((a, b) => b - a);
     samen.push({
-      id: `steunenPlaatsen.${s.id.slice("steunen.".length)}`,
+      id: plaatsenId(s),
       delen: [s.gastheer, s.id],
       verbinding: "lijm",
-      eerst: true,
+      ...opTussenbodem(s),
       steunen: s.exemplaren[0]!,
       kop: { sleutel: "samen.steunenPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${s.id}` } },
       uitleg: { sleutel: `samen.steunenPlaatsen.uitleg.${hoogten.length > 1 ? "meer" : soort}`, waarden: { h: hoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
@@ -825,11 +836,12 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     const hoogten = [...new Set(s.exemplaren[0]!.map((x) => x.mal! + x.hoogte))].sort((a, b) => b - a);
     const tekst = (xs: number[]) => xs.map((h) => String(h).replace(".", ",")).join(" / ");
     samen.push({
-      id: `richelsPlaatsen.${s.id.slice("richels.".length)}`,
+      id: plaatsenId(s),
       delen: [s.gastheer, s.id],
       verbinding: "lijm",
-      eerst: true,
-      na: plan.steunen.filter((x) => !x.richel && x.gastheer === s.gastheer).map((x) => `steunenPlaatsen.${x.id.slice("steunen.".length)}`),
+      ...opTussenbodem(s),
+      // DK4: de steunen op dezelfde vloerplaat
+      na: [...(opTussenbodem(s).na ?? []), ...plan.steunen.filter((x) => !x.richel && x.gastheer === s.gastheer && x.op === s.op && (!s.op || x.vak === s.vak)).map(plaatsenId)],
       richels: s.exemplaren[0]!,
       kop: { sleutel: "samen.richelsPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${s.id}` } },
       uitleg: { sleutel: "samen.richelsPlaatsen.uitleg", waarden: { m: tekst(mallen), h: tekst(hoogten) } },
@@ -864,7 +876,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   for (const d of plan.dekken ?? []) {
     const id = `dekPlaatsen.${d.id}`;
     const onder = plan.bakken.filter((b) => b.exemplaren.some((e) => zelfdeVak(d, b.gastheer, e.vak) && e.niveau <= d.niveau)).map(passen);
-    const dragers = plan.steunen.filter((x) => x.gastheer === d.gastheer && x.vak === d.vak).map((x) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`);
+    // DK4: onder een tussenbodem alleen de dragers die lager staan (de steunen erop komen erna)
+    const dragers = plan.steunen.filter((x) => x.gastheer === d.gastheer && x.vak === d.vak && (!d.tussen || (x.op ?? 0) < d.niveau)).map(plaatsenId);
     samen.push({
       id,
       delen: [d.gastheer, d.id],
@@ -874,10 +887,11 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       kop: { sleutel: "samen.dekPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
       uitleg: { sleutel: d.tussen ? "samen.dekPlaatsen.uitlegTussen" : "samen.dekPlaatsen.uitleg", waarden: { l: String(d.lengte).replace(".", ","), b: String(d.breedte).replace(".", ",") } },
     });
-    // de bakken boven de tussenbodem komen erna
+    // de bakken boven de tussenbodem komen erna, en ná de steunen op die tussenbodem (DK4)
+    const erop = d.tussen ? plan.steunen.filter((x) => x.gastheer === d.gastheer && x.vak === d.vak && x.op === d.niveau).map(plaatsenId) : [];
     for (const b of plan.bakken.filter((x) => x.exemplaren.some((e) => zelfdeVak(d, x.gastheer, e.vak) && e.niveau > d.niveau))) {
       const sb = samen.find((x) => x.id === passen(b));
-      if (sb) sb.na = [...(sb.na ?? []), id];
+      if (sb) sb.na = [...(sb.na ?? []), id, ...erop];
     }
   }
   // LC8 (bouwplan 0.8.6): lade passen: schuif, meet na (H11.5: de stopstrook), ná de drager en het dek boven de lade

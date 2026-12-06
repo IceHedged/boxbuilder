@@ -26,7 +26,8 @@
   import { schotRechthoeken, vakdiagramSvg, vakmaatOp05 } from "../teken/vakdiagram";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
 
-  let { id, segment }: { id: string; segment: SegmentResultaat } = $props();
+  // MA7, MU30: `naam` = de naam van het segment (een cel heet naar haar plaats: segmentNaamIn)
+  let { id, segment, naam }: { id: string; segment: SegmentResultaat; naam?: string } = $props();
 
   const o = $derived(staat.ontwerp);
   const regels = $derived({
@@ -158,7 +159,7 @@
 </script>
 
 <section class="vakken" data-testid="vakkenpaneel">
-  <h2>{t("vakken.titel")} · {segmentNaam(id)}</h2>
+  <h2>{t("vakken.titel")} · {naam ?? segmentNaam(id)}</h2>
   <label class="aantal">
     <span>{t("vakken.aantal")}</span>
     <input id="aantal-vakken" type="number" min="1" max="24" value={aantalTekst} oninput={(e) => typ(e.currentTarget.value)} />

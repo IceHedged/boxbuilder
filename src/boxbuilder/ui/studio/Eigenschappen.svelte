@@ -25,13 +25,14 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { bakIn, celOp } from "../../kern/modulair/boom";
+  import { bakIn, celOp, ladeIn } from "../../kern/modulair/boom";
+  import { vakkenSegment } from "../../kern/modulair/bediening";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
   import { pasProfielToe, profielStatus, profielUit } from "../../kern/materiaalprofiel";
   import type { Ontwerp } from "../../kern/ontwerp";
-  import { begripVeld } from "../namen";
+  import { begripVeld, segmentNaamIn } from "../namen";
   import { GROEPEN, PLAATS_ICOON, begripVan, groepVanVlak, type GroepId, type Regel } from "../begrippen";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal, t } from "../../../i18n/taal.svelte";
@@ -310,13 +311,20 @@
     plaats?: string;
     rijen: Rij[];
   }
-  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak" };
+  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak", dek: "klep", greep: "greep" };
   // H27, MU6: de groepen van een modulaire doos
   const modulair = $derived(o.template === "modulair");
   const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celOp(o.modulair, cel));
   const celMetBak = $derived(celBestaat && !!bakIn(celOp(o.modulair!, cel!)?.niveau));
   const ladeSegment = $derived(!!resultaat && !!staat.segment && /^lade\d+$/.test(staat.segment) && !!resultaat.segmenten[staat.segment]);
-  const vakSegment = $derived(!!resultaat && !!staat.segment && !!resultaat.segmenten[staat.segment]);
+  // MU30 (bouwplan 0.8.6, K10): bij een modulaire doos ook de cel zonder eigen ruimte (één vak; de eerste wijziging maakt haar)
+  const segmentNu = $derived(resultaat && staat.segment ? (resultaat.segmenten[staat.segment] ?? (modulair ? vakkenSegment(o, resultaat, staat.segment) : undefined)) : undefined);
+  const vakSegment = $derived(!!segmentNu);
+  // MU21: de groepen Lade, Dek en Greep van de gekozen cel
+  const celNiveau = $derived(celBestaat ? celOp(o.modulair!, cel!)?.niveau : undefined);
+  const celLade = $derived(!!ladeIn(celNiveau));
+  const celDek = $derived(!!celNiveau?.dek);
+  const celGreep = $derived(celLade || (!!celNiveau?.dek && celNiveau.dek.soort !== "vast"));
 
   const groepen = $derived.by((): Groep[] => {
     // BG3: de plaats staat één keer in de kop; een veld met een andere plaats krijgt een eigen groep (Kast · buiten)
@@ -341,6 +349,9 @@
         extra.push("basisdoos");
         if (celBestaat) extra.push("cel");
         if (celMetBak) extra.push("lossebak");
+        if (celLade) extra.push("lade");
+        if (celDek) extra.push("dek");
+        if (celGreep) extra.push("greep");
       }
       extra.push("sluiting", "onderdelen");
       if (ladeSegment) extra.push("lade");
@@ -470,13 +481,13 @@
             </label>
           {/if}
         {/each}
-        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
+        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "greep") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
         {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} />{/if}
         {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}
         {#if g.id === "onderdelen" && resultaat}<Onderdelenlijst {resultaat} />{/if}
         {#if g.id === "lade" && resultaat && ladeSegment}<Ladepaneel {resultaat} segment={staat.segment!} />{/if}
-        {#if g.id === "vakken" && resultaat && vakSegment}<Vakkenpaneel id={staat.segment!} segment={resultaat.segmenten[staat.segment!]!} />{/if}
+        {#if g.id === "vakken" && resultaat && segmentNu}<Vakkenpaneel id={staat.segment!} segment={segmentNu} naam={segmentNaamIn(staat.segment!, resultaat.modulair?.cellen ?? [], (resultaat.lades ?? []).map((l) => l.id))} />{/if}
       </div>
     </section>
   {/each}

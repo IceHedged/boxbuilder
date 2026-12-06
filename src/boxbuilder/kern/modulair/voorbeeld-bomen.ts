@@ -46,7 +46,7 @@ export const VOORBEELDEN = {
   },
   /**
    * Sieradendoos (bouwplan 0.8.6, MU26, K9, V34): scharnierdoos 260 × 160 × 110, één vak; niveau 1 van 42 met een lade
-   * voor (LC1–LC9, greep lusje) onder een tussenbodem; niveau 2 een losse bak met 3 vakken. De kaart komt met stap G.
+   * voor (LC1–LC9, greep lusje) onder een tussenbodem; niveau 2 een losse bak met 3 vakken. Een kaart sinds stap G.
    */
   sieradendoos: {
     invoer: { Li: 260, Wi: 160, Hi: 110 },
@@ -57,11 +57,11 @@ export const VOORBEELDEN = {
         inhoud: { "0.0": [{ hoogte: vast(42), module: { soort: "lade", kant: "voor" }, dek: { soort: "vast" } }, { module: { soort: "bak", lussen: true, ruimte: legeRuimte(gelijkeIndeling("lengte", [3])) } }] },
       },
     },
-    kaart: false,
+    kaart: true,
   },
   /**
    * Theedoos (bouwplan 0.8.6, MU26, K9, V34): bak met deksel 240 × 90 × 70; 3 vakken naast elkaar, elk met een
-   * dekseltje met lipje (KP2, GP2). De kaart komt met stap G.
+   * dekseltje met lipje (KP2, GP2). Een kaart sinds stap G.
    */
   theedoos: {
     invoer: { Li: 240, Wi: 90, Hi: 70 },
@@ -70,7 +70,7 @@ export const VOORBEELDEN = {
       deksel: true,
       ruimte: { vakindeling: gelijkeIndeling("lengte", [3]), inhoud: { "0.0": [{ dek: { soort: "los" } }], "0.1": [{ dek: { soort: "los" } }], "0.2": [{ dek: { soort: "los" } }] } },
     },
-    kaart: false,
+    kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;
 
