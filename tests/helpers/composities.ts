@@ -1,0 +1,374 @@
+// Bouwplan 0.8.5, stap D (D2–D4; plan AR6): de compositiematrix. Een generator van ontwerpen met een vaste seed, en
+// de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
+// In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
+import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
+import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
+import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
+import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
+import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
+import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
+import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
+import { isAantal } from "../../src/boxbuilder/kern/velden";
+import { teksten } from "../../src/boxbuilder/pdf/handleiding";
+import { bspStukken } from "../../src/boxbuilder/teken/bsp";
+import { breek } from "../../src/boxbuilder/teken/handleiding";
+import { BLAD, zinTekst } from "../../src/boxbuilder/teken/stapblad";
+import { vertaal, type Sleutel } from "../../src/i18n";
+
+/** D2: de vaste seed van de matrix. */
+export const SEED = 85;
+
+/** D2: een kleine generator van willekeurige getallen 0 … 1 met een vaste seed (mulberry32). */
+export function willekeur(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** D2: de maatvarianten: alle invoer × de factor. */
+export const MAATVARIANTEN = [
+  { id: "standaard", factor: 1 },
+  { id: "klein", factor: 0.8 },
+  { id: "groot", factor: 1.3 },
+] as const;
+export type Variant = (typeof MAATVARIANTEN)[number]["id"];
+
+export interface Compositie {
+  /** "<kaart>@<variant>", bijv. "o1-pennenbak@klein". */
+  id: string;
+  kaart: string;
+  variant: Variant;
+  maak: () => Ontwerp;
+}
+
+/**
+ * D2: alle invoer × de factor. "Invoer" is de invoer van de template (H11.6, `TemplateInfo.invoer`); een aantal (lades,
+ * bakken, zijden) blijft. De maat gaat op 0,1 (geen ruis van de machine). Daarna de standaardtoewijzing van het papier
+ * voor vlakken die erbij komen, zoals de app doet na een wijziging van een maat.
+ */
+export function schaal(o: Ontwerp, factor: number): Ontwerp {
+  if (factor === 1) return o;
+  const n: Ontwerp = { ...o, parameters: { ...o.parameters } };
+  for (const k of Object.keys(templateInfo(o.template).invoer)) {
+    const p = o.parameters[k];
+    if (!p || isAantal(o.template, k)) continue;
+    n.parameters[k] = { ...p, waarde: Math.round(p.waarde * factor * 10) / 10 };
+  }
+  return vulBekleding(n);
+}
+
+/** D2: de ontwerpen van de matrix, altijd in dezelfde volgorde. */
+export function composities(): Compositie[] {
+  return KAARTEN.flatMap((k) => {
+    const kaart = k.preset ? `${k.template}-${k.preset}` : k.template;
+    return MAATVARIANTEN.map((v) => ({
+      id: `${kaart}@${v.id}`,
+      kaart,
+      variant: v.id,
+      maak: () => schaal(nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)), v.factor),
+    }));
+  });
+}
+
+/**
+ * D3: het kleine deel voor `npm test`: `n` ontwerpen, gekozen met de vaste seed, elk met een andere maatvariant
+ * (zolang n ≤ 3) en een andere kaart.
+ */
+export function steekproef(alle: Compositie[], n: number, seed = SEED): Compositie[] {
+  const kans = willekeur(seed);
+  const uit: Compositie[] = [];
+  const rest = [...alle];
+  while (uit.length < n && rest.length > 0) {
+    const c = rest.splice(Math.floor(kans() * rest.length), 1)[0]!;
+    const variant = MAATVARIANTEN[uit.length % MAATVARIANTEN.length]!.id;
+    if (c.variant === variant && !uit.some((x) => x.kaart === c.kaart)) uit.push(c);
+  }
+  return uit;
+}
+
+// ------------------------------------------------------------------ de proef per ontwerp (D3)
+
+/** D3: de controles van de proef, in vaste volgorde. */
+export const CONTROLES: readonly string[] = ["bereken", ...INV_CODES, "N45", ...BC, "BC16", "reserve", ...BC_EXTRA];
+/** Per controle de fouten (tekst). */
+export type Uitkomst = Record<string, string[]>;
+
+const leeg = (): Uitkomst => Object.fromEntries(CONTROLES.map((c) => [c, [] as string[]]));
+
+export function telling(u: Uitkomst): Record<string, number> {
+  return Object.fromEntries(CONTROLES.map((c) => [c, u[c]?.length ?? 0]));
+}
+
+/** D3, licht: `berekenTemplate` zonder fout en de invarianten van stap C. */
+export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat; fouten: Uitkomst } {
+  const fouten = leeg();
+  let o: Ontwerp;
+  let r: TemplateResultaat;
+  try {
+    o = c.maak();
+    r = berekenTemplate(o);
+  } catch (e) {
+    fouten.bereken!.push(`gooit: ${(e as Error).message}`);
+    return { fouten };
+  }
+  for (const code of INV_CODES) {
+    try {
+      fouten[code] = INVARIANTEN[code](r);
+    } catch (e) {
+      fouten[code] = [`gooit: ${(e as Error).message}`];
+    }
+  }
+  return { o, r, fouten };
+}
+
+/**
+ * D3: de hele proef: licht, en daarna `maakBeeldmodel` zonder harde fout (N45; ook een recept dat gooit) en alle
+ * beeldcontroles, zoals tests/h25-beeldcontrole-08 en -081: BC1–BC15 (BC8 op de beelden zonder overlap van karton),
+ * BC16, het reservebeeld en de extra controles.
+ */
+export function proef(c: Compositie): Uitkomst {
+  const { o, r, fouten } = proefLicht(c);
+  if (!o || !r) return fouten;
+  // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
+  const tk = teksten("nl");
+  const f = beeldproef(o, r, {
+    tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
+    volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
+    // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
+    regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
+  });
+  for (const code of BEELDPROEF) fouten[code] = f[code]!;
+  return fouten;
+}
+
+// ------------------------------------------------------------------ de nullijn (D4)
+
+export const NULLIJN = "tests/fixtures/0.8.5/nullijn.json";
+
+export interface Nullijn {
+  ontwerpen: number;
+  /** Per controle het aantal fouten over alle ontwerpen. */
+  totaal: Record<string, number>;
+  /** Per kaart (3 maatvarianten samen) en per controle; alleen wat niet 0 is. */
+  perKaart: Record<string, Record<string, number>>;
+  perOntwerp: Record<string, Record<string, number>>;
+  /** Per controle en per ontwerp de eerste fout, om te lezen. */
+  voorbeelden: Record<string, Record<string, string>>;
+}
+
+export function leesNullijn(): Nullijn {
+  return JSON.parse(readFileSync(NULLIJN, "utf8")) as Nullijn;
+}
+
+export function schrijfNullijn(perOntwerp: Nullijn["perOntwerp"], voorbeelden: Nullijn["voorbeelden"]): Nullijn {
+  const ids = Object.keys(perOntwerp);
+  const totaal = Object.fromEntries(CONTROLES.map((c) => [c, ids.reduce((s, id) => s + (perOntwerp[id]![c] ?? 0), 0)]));
+  const perKaart: Nullijn["perKaart"] = {};
+  for (const id of ids) {
+    const kaart = id.split("@")[0]!;
+    for (const c of CONTROLES) {
+      const n = perOntwerp[id]![c] ?? 0;
+      if (n > 0) (perKaart[kaart] ??= {})[c] = (perKaart[kaart]![c] ?? 0) + n;
+    }
+  }
+  const uit: Nullijn = { ontwerpen: ids.length, totaal, perKaart, perOntwerp, voorbeelden };
+  if (!existsSync("tests/fixtures/0.8.5")) mkdirSync("tests/fixtures/0.8.5", { recursive: true });
+  writeFileSync(NULLIJN, JSON.stringify(uit, null, 1) + "\n");
+  return uit;
+}
+
+// ------------------------------------------------------------------ MT2: de matrix van de modulaire doos (fase 2)
+
+import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";
+import { gelijkeIndeling } from "../../src/boxbuilder/kern/bouwstenen/vakindeling";
+import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
+import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
+import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
+
+/** MT2: de twee maten van de matrix (de binnenmaat van de basisdoos). */
+export const MODULAIR_MATEN = [
+  { id: "standaard", Li: 240, Wi: 150, Hi: 100 },
+  { id: "klein", Li: 192, Wi: 120, Hi: 80 },
+] as const;
+export const MODULAIR_BASIS = ["bak", "bak-deksel", "scharnier"] as const;
+export const MODULAIR_VAKKEN = { "1": [1], "2": [2], "2x2": [2, 2] } as const;
+export const MODULAIR_BAKKEN = ["geen", "een", "vakken", "bakInBak", "schuifbak"] as const;
+
+/** Een gereedschap toepassen zoals de app: een weigering (MR22) laat het ontwerp gelijk; daarna de standaardtoewijzing. */
+export function metGereedschap(o: Ontwerp, g: Gereedschap, pad: string): { o: Ontwerp; geweigerd: boolean } {
+  const n = pasToe(o, g, pad);
+  return isWeigering(n) ? { o, geweigerd: true } : { o: vulBekleding(n), geweigerd: false };
+}
+
+function basisdoos(maat: { Li: number; Wi: number; Hi: number }, naam: string): Ontwerp {
+  const o = nieuwOntwerpVan("modulair", "nl", undefined, naam);
+  const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
+  return vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(maat.Li), Wi: par(maat.Wi), Hi: par(maat.Hi) }, bekleding: [] });
+}
+
+/**
+ * MT2: elke basisdoos (bak, bak met deksel, scharnier) × elke drager × vakindeling (1, 2, 2 × 2) × 2 maten × losse bak
+ * (geen, één, met vakken, bak in bak, schuifbak). Elk ontwerp ontstaat met het gereedschap (MK4), zoals in de app:
+ * vak 1 krijgt een tweede niveau met de drager; de bak staat op niveau 2.
+ */
+export function modulaireMatrix(): Compositie[] {
+  const uit: Compositie[] = [];
+  for (const basis of MODULAIR_BASIS) for (const drager of DRAGERS) for (const [vakken, rijen] of Object.entries(MODULAIR_VAKKEN)) for (const bak of MODULAIR_BAKKEN) for (const maat of MODULAIR_MATEN) {
+    const kaart = `modulair-${basis}-${drager}-${vakken}-${bak}`;
+    uit.push({
+      id: `${kaart}@${maat.id}`,
+      kaart,
+      variant: maat.id,
+      maak: () => {
+        let o = basisdoos(maat, kaart);
+        const doe = (g: Gereedschap, pad: string) => {
+          o = metGereedschap(o, g, pad).o;
+        };
+        doe({ soort: "basis", basis: basis === "scharnier" ? "scharnier" : "bak" }, "");
+        if (basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
+        doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [...rijen]) }, "");
+        doe({ soort: "niveau" }, "0.0.0");
+        doe({ soort: "drager", drager }, "0.0.1");
+        if (bak !== "geen") doe({ soort: "bak", ...(bak === "schuifbak" ? { schuif: true } : {}) }, "0.0.1");
+        if (bak === "vakken") doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2]) }, "0.0.1");
+        if (bak === "bakInBak") {
+          doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [1, 1]) }, "0.0.1");
+          doe({ soort: "bak" }, "0.0.1/1.0.0");
+        }
+        return o;
+      },
+    });
+  }
+  return uit;
+}
+
+/** MT2: de gereedschappen van een willekeurige reeks. */
+function willekeurigGereedschap(kans: () => number): Gereedschap {
+  const kies = <T>(lijst: readonly T[]): T => lijst[Math.floor(kans() * lijst.length)]!;
+  const lijst: (() => Gereedschap)[] = [
+    () => ({ soort: "niveau" }),
+    () => ({ soort: "niveau" }),
+    () => ({ soort: "bak" }),
+    () => ({ soort: "bak" }),
+    () => ({ soort: "bak", schuif: true }),
+    () => ({ soort: "gum" }),
+    () => ({ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }),
+    () => ({ soort: "vakken", bewerking: { soort: "rij-erbij" } }),
+    () => ({ soort: "vakken", bewerking: { soort: "draai" } }),
+    () => ({ soort: "vakken", bewerking: { soort: "vak-weg", rij: 0 } }),
+    () => ({ soort: "drager", drager: kies(DRAGERS) as Drager }),
+    () => ({ soort: "hoogte", waarde: kies([20, 25, 30, 40, null]) }),
+    () => ({ soort: "schuif", aan: kans() < 0.5 }),
+    () => ({ soort: "lussen", aan: kans() < 0.5 }),
+    () => ({ soort: "speling", waarde: kies([1.5, 2, null]) }),
+    () => ({ soort: "deksel", aan: kans() < 0.5 }),
+    () => ({ soort: "basis", basis: kies(["bak", "scharnier"] as const) }),
+  ];
+  return kies(lijst)();
+}
+
+/**
+ * MT2: 200 willekeurige reeksen van 8 gereedschap-stappen met een vaste seed. Na elke stap de standaardtoewijzing
+ * (`vulBekleding`, in `metGereedschap`). Een stap op een ruimte (vakken) kiest een ruimte; elke andere stap een cel.
+ */
+export function gereedschapReeksen(aantal = 200, stappen = 8, seed = SEED): (Compositie & { reeks: () => { g: Gereedschap; pad: string; geweigerd: boolean }[] })[] {
+  return Array.from({ length: aantal }, (_, i) => {
+    const loop = () => {
+      const kans = willekeur(seed * 1000 + i);
+      const maat = MODULAIR_MATEN[i % MODULAIR_MATEN.length]!;
+      let o = basisdoos(maat, `Reeks ${i + 1}`);
+      const reeks: { g: Gereedschap; pad: string; geweigerd: boolean }[] = [];
+      for (let k = 0; k < stappen; k++) {
+        const g = willekeurigGereedschap(kans);
+        const opRuimte = g.soort === "vakken" || g.soort === "indeling";
+        const paden = opRuimte ? alleRuimteMaten(doosMaten(o)).map((r) => r.pad) : cellenVan(o).map((c) => c.pad);
+        const pad = g.soort === "deksel" || g.soort === "basis" ? "" : paden[Math.floor(kans() * paden.length)]!;
+        const na = metGereedschap(o, g, pad);
+        o = na.o;
+        reeks.push({ g, pad, geweigerd: na.geweigerd });
+      }
+      return { o, reeks };
+    };
+    return { id: `modulair-reeks-${String(i + 1).padStart(3, "0")}@${MODULAIR_MATEN[i % MODULAIR_MATEN.length]!.id}`, kaart: "modulair-reeks", variant: MODULAIR_MATEN[i % MODULAIR_MATEN.length]!.id, maak: () => loop().o, reeks: () => loop().reeks };
+  });
+}
+
+/** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
+export function modulaireVoorbeelden(): Compositie[] {
+  const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
+    id: `modulair-${naam}@${maat.id}`,
+    kaart: `modulair-${naam}`,
+    variant: maat.id,
+    maak: () => stappen.reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam)),
+  });
+  const twee = gelijkeIndeling("lengte", [2]);
+  return [
+    ...(Object.keys(VOORBEELDEN) as VoorbeeldNaam[]).map((naam): Compositie => ({ id: `modulair-vb-${naam}@standaard`, kaart: `modulair-vb-${naam}`, variant: "standaard", maak: () => voorbeeld(naam) })),
+    // een losse bak op de bodem (niveau 1): geen steunen
+    met("bak-op-bodem", [[{ soort: "bak" }, "0.0.0"]]),
+    // MR21: twee gelijke bakken in twee vakken: één soort, × 2
+    met("twee-gelijke-bakken", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "bak" }, "0.0.0"], [{ soort: "bak" }, "0.1.0"]]),
+    // MR12: drie niveaus, de steunen van niveau 3 tegen de wand en die van niveau 2 ertegenaan; MR24: het laagste niveau eerst
+    met("drie-niveaus", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.1"], [{ soort: "bak" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"], [{ soort: "bak" }, "0.0.2"]]),
+    // MR16, MA8: drie bakken in elkaar (het kader), met het deksel van de basis bak
+    met("drie-bakken-in-elkaar", [[{ soort: "deksel", aan: true }, ""], [{ soort: "bak" }, "0.0.0"], [{ soort: "bak" }, "0.0.0/0.0.0"], [{ soort: "bak" }, "0.0.0/0.0.0/0.0.0"]]),
+    // MR2, MR16: steunen in een losse bak (een niveau in de bak, met een bak erop)
+    met("steunen-in-bak", [[{ soort: "bak" }, "0.0.0"], [{ soort: "niveau" }, "0.0.0/0.0.0"], [{ soort: "bak" }, "0.0.0/0.0.1"]]),
+    // MR13: drager rondom met een schuifbak ernaast in een tweede vak
+    met("rondom-en-schuifbak", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "drager", drager: "rondom" }, "0.0.1"], [{ soort: "bak" }, "0.0.1"], [{ soort: "niveau" }, "0.1.0"], [{ soort: "bak", schuif: true }, "0.1.1"]]),
+  ];
+}
+
+/** De controles waarvan de fouten in een bekleedstap bekend zijn uit de nullijn (plan 0.8.1: op elke kaart, niet op 0). */
+// één bron met de controle tijdens het ontwerpen (MU11)
+export { BEKEND_IN_BEKLEEDSTAP };
+
+/**
+ * MT2: de proef voor een ontwerp van 0.8.5 (niet in de nullijn): elke fout telt (0). De fouten van BC2b en BC3x in een
+ * bekleedstap komen uit de bestaande bekleedrecepten (bak buiten, bak binnen, schot, kast): die staan op elke kaart in
+ * de nullijn en worden in 0.8.5 niet hersteld (D4). Zij staan apart, als `bekend`, en mogen alleen dalen
+ * (tests/fixtures/0.8.5/nullijn-modulair.json). In een nieuwe stap (steunen plaatsen, lussen, bak passen) telt elke
+ * fout, ook van BC2b en BC3x.
+ */
+export function proefNieuw(c: Compositie): { fouten: Uitkomst; bekend: Record<string, number> } {
+  const fouten = proef(c);
+  const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
+  let bekleed = new Set<number>();
+  try {
+    const o = c.maak();
+    bekleed = new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
+  } catch {
+    return { fouten, bekend };
+  }
+  for (const code of BEKEND_IN_BEKLEEDSTAP) {
+    const [in_, buiten] = [[] as string[], [] as string[]];
+    for (const f of fouten[code] ?? []) (bekleed.has(Number(/^beeld (\d+)/.exec(f)?.[1])) ? in_ : buiten).push(f);
+    fouten[code] = buiten;
+    bekend[code] = in_.length;
+  }
+  return { fouten, bekend };
+}
+
+export const NULLIJN_MODULAIR = "tests/fixtures/0.8.5/nullijn-modulair.json";
+export interface NullijnModulair {
+  ontwerpen: number;
+  totaal: Record<string, number>;
+  perOntwerp: Record<string, Record<string, number>>;
+}
+export function leesNullijnModulair(): NullijnModulair | undefined {
+  return existsSync(NULLIJN_MODULAIR) ? (JSON.parse(readFileSync(NULLIJN_MODULAIR, "utf8")) as NullijnModulair) : undefined;
+}
+export function schrijfNullijnModulair(perOntwerp: NullijnModulair["perOntwerp"]): void {
+  const ids = Object.keys(perOntwerp).sort();
+  const totaal = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((c) => [c, ids.reduce((s, id) => s + (perOntwerp[id]![c] ?? 0), 0)]));
+  writeFileSync(NULLIJN_MODULAIR, JSON.stringify({ ontwerpen: ids.length, totaal, perOntwerp: Object.fromEntries(ids.map((id) => [id, perOntwerp[id]])) }, null, 1) + "\n");
+}

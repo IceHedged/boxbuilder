@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxbuilder 0.8.5 – mockup modulaire dozen</title>
+<!-- Stijl, lettertype en iconen komen uit de mockup van 0.8.4 (docs/ui-mockup-boxbuilder). Eigen bestanden: mod.css, iconen-085.js, cellen.js, drie.js, mod.js. -->
+<link rel="stylesheet" href="../ui-mockup-boxbuilder/libron.css">
+<link rel="stylesheet" href="../ui-mockup-boxbuilder/basis.css">
+<link rel="stylesheet" href="../ui-mockup-boxbuilder/bb.css">
+<link rel="stylesheet" href="mod.css">
+<style>
+/* VOICE: rustig gereedschap voor makers, zoals de mockup van 0.8.4.
+   IDEA: de Studio van Bound 0.8.4 met de nieuwe gereedschappen; een echte, rekenende doos.
+   PICTURE: een doos met vakken en niveaus; een klik zet een bak, lade, klep of inzet in een cel.
+   COLOUR and TYPE: papier #faf5ea, inkt #2a2620, vermiljoen #e34234; Libron.
+   LAYOUT: kop, schermkeuze, het venster van 1440 × 900 (geschaald) of een blad. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#laden { max-width: 1440px; margin: 40px auto; color: var(--inkt-70); }
+</style>
+</head>
+<body>
+<header class="kop">
+  <h1>Boxbuilder 0.8.5 – mockup modulaire dozen</h1>
+  <p>De Studio van Bound 0.8.4 met de nieuwe gereedschappen: Niveau, Bak, Lade, Klep, Deurtje, Inzet, Magneet en Greep. Een losse bak heeft zijn eigen vakken, niveaus en bakken. De dozen rekenen echt: een proefmodel van cellen (plan 0.8.5, hoofdstuk 5). Geen bekleding in deze mockup.</p>
+</header>
+<nav class="kiezer" id="kiezer" aria-label="Schermen"></nav>
+<p class="uitleg" id="uitleg" style="max-width:1440px;margin:0 auto 10px"></p>
+<main class="podium" id="podium">
+  <div id="laden">Laden…</div>
+  <div class="schaal" id="schaal"><div class="app" id="app"></div></div>
+  <div id="blad" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../ui-mockup-boxbuilder/iconen.js"></script>
+<script src="iconen-085.js"></script>
+<script src="cellen.js"></script>
+<script src="drie.js"></script>
+<script src="mod.js"></script>
+</body>
+</html>

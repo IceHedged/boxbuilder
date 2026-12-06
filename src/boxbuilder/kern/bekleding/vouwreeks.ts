@@ -99,7 +99,7 @@ function opLijn(p: Punt, q: Punt, r: Punt): number | null {
   return d < 1e-3 ? t : null;
 }
 
-function binnenVeelhoek(p: Punt[], x: number, y: number): boolean {
+export function binnenVeelhoek(p: Punt[], x: number, y: number): boolean {
   let in_ = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
     const a = p[i]!;

@@ -1,5 +1,6 @@
 // Pagina's van de handleiding (H20) als SVG, A4 liggend (297 × 210 mm): voorblad en snijoverzicht, en de tekst-
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
+import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
 import { tafereelSvg } from "./tafereel";
@@ -250,7 +251,10 @@ export function voorbladTemplate(
   for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
   // GV3 (plan 0.6.1): hulpmiddelen (de mal voor de legplanken)
   if (r.hulpmiddelen?.length) overig.push(`${tk.t("stuklijst.hulpmiddelen")}:`);
-  for (const h of r.hulpmiddelen ?? []) overig.push(`${tk.t(`hulpmiddel.${h.code}`)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`);
+  // H28, MG4 (MM6): de magneten en staalplaatjes staan onder Hulpmiddelen ("4 magneten blok 10 × 10 × 1,5")
+  for (const h of r.hulpmiddelen ?? []) overig.push(hulpmiddelRegel(h, tk));
+  // H28, MG11 (MM11): heeft het ontwerp magneten, dan één regel over veiligheid
+  if (r.magneet) overig.push(tk.t("magneet.veiligheid"));
   if (overig.length) {
     y += 2;
     uit.push(tekst(MARGE, y, tk.t("handleiding.overig"), 3.6, 'font-weight="bold"'));

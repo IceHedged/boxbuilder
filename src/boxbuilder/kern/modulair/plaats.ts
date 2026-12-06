@@ -1,0 +1,180 @@
+// H27 (modulaire doos), bouwplan 0.8.5 stap I (MU1–MU13): wat de bediening van de kern nodig heeft, zonder DOM: de
+// cel onder de muis (MU2, MU3, MU5), de geest vóór de klik (MU4), Vakken op een modulaire ruimte (MU1, MA7), slepen
+// van een niveau (MU2, ME1), Uit elkaar (MU9), de maat van de gekozen cel (MU10) en de boom van Opbouw (MU8).
+// Zuivere functies; elk gereedschap gaat door `pasToe` (MK4): er is geen tweede weg naar een ontwerp.
+import type { Maatlijn } from "../maatlijnen";
+import type { Ontwerp, Vakindeling } from "../ontwerp";
+import type { Blok3D, Vec3 } from "../ruimte";
+import { berekenTemplate } from "../templates";
+import type { TemplateResultaat } from "../templates/type";
+import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
+import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
+import { niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Ruimte } from "./boom";
+import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
+import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
+
+/** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
+export function ouderCel(pad: string): string | null {
+  const i = pad.lastIndexOf("/");
+  return i < 0 ? null : pad.slice(0, i);
+}
+
+/**
+ * MU2, MU3, MU5: de cellen onder de muis op het punt (x, z), in de volgorde van de klik: de binnenste cel eerst, dan
+ * de cel eromheen, dan de cel eronder. Per vak het bovenste niveau eerst (de straal van boven komt daar het eerst).
+ */
+export function cellenOnder(plan: Pick<ModulairPlan, "cellen">, x: number, z: number): string[] {
+  const raak = plan.cellen.filter((c) => x >= c.min[0] && x <= c.max[0] && z >= c.min[2] && z <= c.max[2]);
+  const onder = (ouder: string | null): string[] =>
+    raak
+      .filter((c) => ouderCel(c.pad) === ouder)
+      .sort((a, b) => b.niveau - a.niveau)
+      .flatMap((c) => [...onder(c.pad), c.pad]);
+  return onder(null);
+}
+
+/** MU4 (MB1): wat een gereedschap zou veranderen: de blokken die erbij komen (of anders worden) en die weggaan. */
+export interface Geest {
+  ontwerp: Ontwerp;
+  nieuw: Blok3D[];
+  weg: string[];
+}
+
+const zelfde = (a: Blok3D, b: Blok3D): boolean => a.min.every((v, i) => Math.abs(v - b.min[i]!) < 1e-6) && a.max.every((v, i) => Math.abs(v - b.max[i]!) < 1e-6);
+
+/**
+ * MU4: de geest vóór de klik (MB1): het gereedschap op een kopie van het ontwerp; de blokken die anders zijn. Kan het
+ * niet (MB2), dan de weigering met reden en remedie. Het ontwerp zelf verandert niet (`pasToe` is zuiver).
+ */
+export function geest(o: Ontwerp, g: Gereedschap, pad: string): Geest | Weigering {
+  const na = pasToe(o, g, pad);
+  if (isWeigering(na)) return na;
+  const oud = new Map(berekenTemplate(o).blokken.map((b) => [b.id, b]));
+  const nieuw = berekenTemplate(na).blokken;
+  const ids = new Set(nieuw.map((b) => b.id));
+  return { ontwerp: na, nieuw: nieuw.filter((b) => !oud.has(b.id) || !zelfde(oud.get(b.id)!, b)), weg: [...oud.keys()].filter((id) => !ids.has(id)) };
+}
+
+/**
+ * MU1, MA7: een nieuwe vakindeling voor een segment. Bij een modulaire doos staat de vakindeling in de boom (het
+ * segment "bak" = de ruimte van de doos; anders het pad van de cel met de bak); de inhoud verhuist mee (MA4) en de
+ * kaders gelden (MR22). Bij elke andere template staat zij in `segmenten` (H12, ongewijzigd).
+ */
+export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakindeling): Ontwerp | Weigering {
+  if (o.template === "modulair") return pasToe(o, { soort: "indeling", vakindeling }, segment === SEGMENT_DOOS ? "" : segment);
+  return { ...o, segmenten: { ...(o.segmenten ?? {}), [segment]: { ...(o.segmenten?.[segment] ?? {}), vakindeling } } };
+}
+
+/**
+ * MU2, ME1: slepen aan een steun: de hoogte van het niveau eronder (cel `pad`), van `start` met `delta` mm. Stap 1 mm
+ * (MR18: een hoogte is een heel getal); Alt = fijn: 0,5. De hoogte is daarna vastgezet. Buiten de kaders: geweigerd.
+ */
+export function sleepNiveau(o: Ontwerp, pad: string, start: number, delta: number, fijn: boolean): Ontwerp | Weigering {
+  const per = fijn ? 2 : 1;
+  return pasToe(o, { soort: "hoogte", waarde: Math.round((start + delta) * per) / per }, pad);
+}
+
+/** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen. */
+const LUCHT = 12;
+
+/** Per losse bak (exemplaar): hoe ver hij stijgt ten opzichte van zijn gastheer, en wat er met hem meegaat. */
+function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { bak: BakPlaats; weg: number }[] {
+  const plan = r.modulair;
+  if (!plan) return [];
+  const alle = plan.bakken.flatMap((b) => b.exemplaren);
+  // de bovenrand van de basisdoos: de hoogste wand van de bak (zonder kast en deksel: die gaan open)
+  const randDoos = Math.max(0, ...r.blokken.filter((b) => b.groep === "bak").map((b) => b.max[1]));
+  return alle.map((bak) => {
+    const ouder = ouderCel(bak.pad);
+    const gast = ouder === null ? undefined : alle.find((x) => x.pad === ouder);
+    // MU9: de bak stijgt langs zijn eigen baan (recht omhoog, MR24) tot zijn bodem boven de rand van zijn gastheer hangt
+    return { bak, weg: (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT };
+  });
+}
+
+/** Alles wat met een bak meegaat: de bak zelf en wat erin staat (schotten, steunen, lussen, bakken). */
+function inBak(b: Blok3D, bak: BakPlaats): boolean {
+  if (![GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, "schot"].includes(b.groep)) return false;
+  const x = (b.min[0] + b.max[0]) / 2;
+  const z = (b.min[2] + b.max[2]) / 2;
+  return x > bak.min[0] && x < bak.max[0] && z > bak.min[2] && z < bak.max[2] && b.min[1] >= bak.min[1] - 1e-6;
+}
+
+/**
+ * MU9: Uit elkaar (f van 0 tot 1): elke losse bak stijgt langs zijn eigen baan; een bak in een bak stijgt mee met
+ * zijn ouder en daarna verder. De basisdoos blijft staan (zijn kast of deksel opent met `standBij`, in de app).
+ */
+export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, blokken: Blok3D[], f: number): Blok3D[] {
+  const lijst = banen(r);
+  if (f <= 0 || lijst.length === 0) return blokken;
+  const origineel = new Map(r.blokken.map((b) => [b.id, b]));
+  return blokken.map((b) => {
+    // een blok dat een ander volgt (een lus), staat waar zijn wand staat
+    const bron = origineel.get(b.volgt ?? b.id) ?? origineel.get(b.id) ?? b;
+    const dy = lijst.filter((x) => inBak(bron, x.bak)).reduce((s, x) => s + x.weg * f, 0);
+    if (dy === 0) return b;
+    const op = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
+    return { ...b, min: op(b.min), max: op(b.max) };
+  });
+}
+
+/** MU9: de grootste weg van "Uit elkaar" (0 = er is niets om uit elkaar te halen: de schuif is grijs). */
+export function uitElkaarWeg(r: Pick<TemplateResultaat, "modulair" | "blokken">): number {
+  return Math.max(0, ...banen(r).map((x) => x.weg));
+}
+
+/** MU10: de netto maat van de gekozen cel als maatlijnen op het model: lengte, breedte en hoogte (MR1). */
+export function celMaten(r: Pick<TemplateResultaat, "modulair">, pad: string): Maatlijn[] {
+  const c = r.modulair?.cellen.find((x) => x.pad === pad);
+  if (!c) return [];
+  const [x0, y0, z0] = c.min;
+  const [x1, y1, z1] = c.max;
+  return [
+    { naam: "cel.lengte", waarde: x1 - x0, van: [x0, y1, z1], naar: [x1, y1, z1] },
+    { naam: "cel.breedte", waarde: z1 - z0, van: [x1, y1, z0], naar: [x1, y1, z1] },
+    { naam: "cel.hoogte", waarde: y1 - y0, van: [x1, y0, z1], naar: [x1, y1, z1] },
+  ];
+}
+
+/** MU6, MU10: de maten van een cel (netto maat, hoogte van het niveau, drager, losse bak), waar zij ook ligt. */
+export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
+  const zoek = (rm: RuimteMaten): CelMaten | undefined => {
+    for (const v of rm.vakken)
+      for (const n of v.niveaus) {
+        if (n.pad === pad) return n;
+        const dieper = n.bak && pad.startsWith(`${n.pad}/`) ? zoek(n.bak.ruimte) : undefined;
+        if (dieper) return dieper;
+      }
+    return undefined;
+  };
+  return zoek(doosMaten(o));
+}
+
+/** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
+export interface OpbouwKnoop {
+  soort: "doos" | "vak" | "niveau" | "bak";
+  /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
+  nummer?: number;
+  pad?: string;
+  /** MR19 */
+  schuif?: boolean;
+  kinderen: OpbouwKnoop[];
+}
+
+function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
+  // alleen de volgorde en de sleutels van de vakken tellen: de maat doet er hier niet toe
+  const vakken = vakRechthoeken(vakMaten(ruimte.vakindeling, { lengte: 1000, breedte: 1000 }, 0));
+  return vakken.map((v, i): OpbouwKnoop => ({
+    soort: "vak",
+    nummer: i + 1,
+    kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j): OpbouwKnoop => {
+      const pad = `${voor}${v.rij}.${v.vak}.${j}`;
+      return { soort: "niveau", nummer: j + 1, pad, kinderen: n.module ? [{ soort: "bak", pad, schuif: !!n.module.schuif, kinderen: vakkenVan(n.module.ruimte, `${pad}/`) }] : [] };
+    }),
+  }));
+}
+
+/** MU8: de boom van een modulair ontwerp: doos → vak → niveau → bak → vak → … */
+export function opbouwBoom(o: Ontwerp): OpbouwKnoop {
+  return { soort: "doos", kinderen: vakkenVan((o.modulair ?? STANDAARD_MODULAIR).ruimte, "") };
+}

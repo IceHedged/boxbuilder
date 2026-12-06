@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
+import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
@@ -76,8 +77,13 @@ export class Weergave {
   private blokPerId = new Map<string, Blok3D>();
   private boven = false;
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
-  private klik: { blok: Blok3D; x: number; y: number; zijde?: number | null } | null = null;
-  onKies?: (b: Blok3D, zijde?: number) => void;
+  private klik: { blok: Blok3D; x: number; y: number; zijde?: number | null; punt?: Vec3 | null } | null = null;
+  onKies?: (b: Blok3D, zijde?: number, extra?: { punt: Vec3 | null; alt: boolean; dubbel: boolean }) => void;
+  // H27, MU2–MU5: een gereedschap dat een cel aanwijst: het punt onder de muis (in de maten van het ontwerp)
+  private wijzen = false;
+  onWijs?: (raak: { blok: Blok3D; punt: Vec3 } | null) => void;
+  private readonly geest = new THREE.Group();
+  private vorigeKlik = 0;
   // H8, plan 0.2 hoofdstuk 8: vrij boetseren: vlak verschuiven met pijlen, deel verslepen
   private vrij = false;
   private selectie: string | null = null;
@@ -89,8 +95,8 @@ export class Weergave {
   onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
   // SG3–SG6: pen, lus en lusje verslepen langs één as; dubbelklik = terug naar automatisch
   private greep = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1f6feb, depthTest: false }));
-  private sluitSleep: { blok: Blok3D; start: THREE.Vector2; perMm: THREE.Vector2 } | null = null;
-  onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean }) => void;
+  private sluitSleep: { blok: Blok3D; start: THREE.Vector2; perMm: THREE.Vector2; perMm2?: THREE.Vector2 } | null = null;
+  onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean; delta2?: number }) => void;
   onSluitingAuto?: (s: SleepAs) => void;
   private vorigeGreep: { id: string; tijd: number } | null = null;
   /** MO5: na elk beeld (camera, zoom, open en dicht): de maatlijnen volgen. */
@@ -108,6 +114,7 @@ export class Weergave {
     this.scene.add(zon);
     this.scene.add(this.model);
     this.scene.add(this.grepen);
+    this.scene.add(this.geest);
     this.greep.visible = false;
     this.greep.renderOrder = 5;
     this.scene.add(this.greep);
@@ -642,12 +649,51 @@ export class Weergave {
     return null;
   }
 
+  /**
+   * H27, MU4 (MB1): de geest vóór de klik: de blokken die erbij komen (doorzichtig) en die weggaan (vermiljoen).
+   * De geest hoort niet bij het model: een klik gaat er dwars doorheen.
+   */
+  zetGeest(nieuw: Blok3D[], weg: Blok3D[]): void {
+    for (const k of [...this.geest.children]) {
+      this.geest.remove(k);
+      if (k instanceof THREE.Mesh) {
+        k.geometry.dispose();
+        (k.material as THREE.Material).dispose();
+      }
+    }
+    const zet = (b: Blok3D, kleur: string) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]),
+        new THREE.MeshBasicMaterial({ color: kleur, transparent: true, opacity: 0.45, depthWrite: false }),
+      );
+      m.position.set((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2);
+      m.renderOrder = 4;
+      this.geest.add(m);
+    };
+    for (const b of nieuw) zet(b, GEEST_NIEUW);
+    for (const b of weg) zet(b, GEEST_WEG);
+    this.vraagTeken();
+  }
+
+  /** MU2–MU5: een gereedschap dat een cel aanwijst, aan of uit. */
+  zetWijzen(aan: boolean): void {
+    this.wijzen = aan;
+    if (!aan) this.onWijs?.(null);
+  }
+
+  /** Rooktest (MT7): het schermpunt van een punt in de maten van het ontwerp. */
+  schermpuntVanPunt(p: Vec3): { x: number; y: number } {
+    const q = new THREE.Vector3(...p).project(this.camera);
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
+  }
+
   private treffer(e: PointerEvent): Blok3D | null {
     return this.trefZijde(e)?.blok ?? null;
   }
 
   /** PZ2: blok en zijvlak onder de muis (de index van de materiaalgroep = de index uit `vlakkenVan`). */
-  private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: number | null } | null {
+  private trefZijde(e: PointerEvent): { blok: Blok3D; zijde: number | null; punt: Vec3 } | null {
     this.straalVan(e);
     const treffers = this.raycaster.intersectObjects(this.model.children, true);
     // SZ3: met "Scharnieren" aan gaan de stroken voor (het grijsbord is doorzichtig)
@@ -658,7 +704,14 @@ export class Weergave {
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
       if (o) {
         const index = i.face?.materialIndex;
-        return { blok: this.blokPerId.get(o.name)!, zijde: index ?? null };
+        const blok = this.blokPerId.get(o.name)!;
+        // het punt in de maten van het ontwerp: een deel staat om zijn midden, ook als zijn groep open staat
+        o.updateWorldMatrix(true, false);
+        const l = o.worldToLocal(i.point.clone());
+        // 1 mm vóór het vlak (langs de normaal): een punt op de binnenkant van een wand ligt dan ín de cel ervoor
+        if (i.face) l.addScaledVector(i.face.normal, 1);
+        const punt: Vec3 = [l.x + (blok.min[0] + blok.max[0]) / 2, l.y + (blok.min[1] + blok.max[1]) / 2, l.z + (blok.min[2] + blok.max[2]) / 2];
+        return { blok, zijde: index ?? null, punt };
       }
     }
     return null;
@@ -774,7 +827,8 @@ export class Weergave {
     if (greep?.sleep) {
       const w = this.blokInWereld(greep.id, greep.sleep.as);
       if (w) {
-        this.sluitSleep = { blok: greep, start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermLangs(w.punt, w.richting) };
+        const w2 = greep.sleep.as2 === undefined ? null : this.blokInWereld(greep.id, greep.sleep.as2);
+        this.sluitSleep = { blok: greep, start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermLangs(w.punt, w.richting), ...(w2 ? { perMm2: this.schermLangs(w2.punt, w2.richting) } : {}) };
         this.controls.enabled = false;
         this.renderer.domElement.setPointerCapture(e.pointerId);
         return;
@@ -800,7 +854,8 @@ export class Weergave {
       this.controls.enabled = false;
       this.renderer.domElement.setPointerCapture(e.pointerId);
     } else {
-      this.klik = { blok: b, x: e.clientX, y: e.clientY, zijde: this.trefZijde(e)?.zijde ?? null };
+      const raak = this.trefZijde(e);
+      this.klik = { blok: b, x: e.clientX, y: e.clientY, zijde: raak?.zijde ?? null, punt: raak?.punt ?? null };
     }
   };
 
@@ -820,13 +875,29 @@ export class Weergave {
   private sluitDelta(e: PointerEvent): number {
     const s = this.sluitSleep!;
     const muis = new THREE.Vector2(e.clientX, e.clientY).sub(s.start);
+    if (s.perMm2) return this.sluitDelta2(e)[0];
     const l = s.perMm.lengthSq();
     return l > 1e-9 ? muis.dot(s.perMm) / l : 0;
   }
 
+  /** MM10: slepen over een vlak: de muis = a × (px per mm langs as 1) + b × (px per mm langs as 2). */
+  private sluitDelta2(e: PointerEvent): [number, number] {
+    const s = this.sluitSleep!;
+    const m = new THREE.Vector2(e.clientX, e.clientY).sub(s.start);
+    const u = s.perMm;
+    const v = s.perMm2!;
+    const det = u.x * v.y - u.y * v.x;
+    if (Math.abs(det) < 1e-9) return [0, 0];
+    return [(m.x * v.y - m.y * v.x) / det, (u.x * m.y - u.y * m.x) / det];
+  }
+
+  private sluitOpties(e: PointerEvent): { fijn: boolean; alleen: boolean; delta2?: number } {
+    return { fijn: e.altKey, alleen: e.shiftKey, ...(this.sluitSleep?.perMm2 ? { delta2: this.sluitDelta2(e)[1] } : {}) };
+  }
+
   private beweeg = (e: PointerEvent): void => {
     if (this.sluitSleep) {
-      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), false, { fijn: e.altKey, alleen: e.shiftKey });
+      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), false, this.sluitOpties(e));
       return;
     }
     // SG3: hover toont een greep (bolletje) op een pen, lus of lusje
@@ -857,6 +928,11 @@ export class Weergave {
       this.onZweef?.(raak?.blok ?? null, raak?.zijde ?? null);
       return;
     }
+    // MU4: een gereedschap dat een cel aanwijst: het punt onder de muis (niet tijdens draaien van de camera)
+    if (this.wijzen && e.buttons === 0) {
+      const raak = this.trefZijde(e);
+      this.onWijs?.(raak ? { blok: raak.blok, punt: raak.punt } : null);
+    }
     // SL1: de cursor verandert boven een schot
     if (this.boven) {
       const b = this.treffer(e);
@@ -866,7 +942,7 @@ export class Weergave {
 
   private op = (e: PointerEvent): void => {
     if (this.sluitSleep) {
-      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), true, { fijn: e.altKey, alleen: e.shiftKey });
+      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), true, this.sluitOpties(e));
       this.sluitSleep = null;
       this.controls.enabled = true;
       return;
@@ -892,7 +968,12 @@ export class Weergave {
       this.controls.enabled = true;
       return;
     }
-    if (this.klik && Math.hypot(e.clientX - this.klik.x, e.clientY - this.klik.y) < 4) this.onKies?.(this.klik.blok, this.klik.zijde ?? undefined);
+    if (this.klik && Math.hypot(e.clientX - this.klik.x, e.clientY - this.klik.y) < 4) {
+      // MU6: een dubbelklik (twee keer binnen 400 ms) houdt het gereedschap vast
+      const dubbel = e.timeStamp - this.vorigeKlik < 400;
+      this.vorigeKlik = e.timeStamp;
+      this.onKies?.(this.klik.blok, this.klik.zijde ?? undefined, { punt: this.klik.punt ?? null, alt: e.altKey, dubbel });
+    }
     this.klik = null;
   };
 

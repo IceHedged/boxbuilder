@@ -49,7 +49,7 @@
   let gekozenOntwerp = $state<string | null>(null);
   let gekozenPapier = $state<string[]>([]);
   let zoek = $state("");
-  let filter = $state<"alle" | "dozen" | "kasten">("alle");
+  let filter = $state<"alle" | "dozen" | "kasten" | "modulair">("alle");
   let sorteer = $state<"bewerkt" | "naam">("bewerkt");
   let sorteerOpen = $state(false);
   let naamVenster = $state<{ id: string; naam: string } | null>(null);
@@ -174,7 +174,7 @@
       <label class="zoekveld"><Icoon naam="zoeken" maat={16} /><input type="search" bind:value={zoek} placeholder={t("hoofdmenu.zoeken")} aria-label={t("hoofdmenu.zoeken")} /></label>
       {#if tab === "templates"}
         <div class="chips" role="group">
-          {#each [["alle", t("hoofdmenu.alle")], ["dozen", t("hoofdmenu.groep.dozen")], ["kasten", t("hoofdmenu.groep.kasten")]] as const as [id, naam] (id)}
+          {#each [["alle", t("hoofdmenu.alle")], ["dozen", t("hoofdmenu.groep.dozen")], ["kasten", t("hoofdmenu.groep.kasten")], ["modulair", t("hoofdmenu.groep.modulair")]] as const as [id, naam] (id)}
             <button type="button" aria-pressed={filter === id} onclick={() => (filter = id)}>{naam}</button>
           {/each}
         </div>

@@ -1,5 +1,130 @@
 # Wijzigingen
 
+## 0.8.5 – 6 december 2026 – plan 0.8.5
+
+Bouwplan 0.8.5: fundament, modulaire doos v1 en Magneetdoos (stappen A t/m L, branch `0.8.5-modulair`). Nieuw is de groep Modulair (Lege basisdoos, Naaidoos, Schrijfdoos): een basisdoos (bak of scharnierdoos) met vakken, niveaus op steunen, losse bakken met lussen, bakken in bakken en een schuifbak, te bedienen met gereedschap in de Studio. Nieuw is ook de kaart Magneetdoos en de sluiting met magneten (H28). Eén motor (G6): de modulaire doos rekent met de bestaande templates O1 en O2 en gebruikt dezelfde weg naar stuklijst, uitslagen, tekeningen en handleiding. De 19 bestaande kaarten geven dezelfde uitvoer (G1): hun referenties uit stap A zijn gelijk. Geen nieuwe bibliotheken (W7). Het verslag van de blinde lezer staat in `docs/0.8.5/blinde-lezer.md`; de open vragen staan in `docs/status/0.8.5-modulair.md`.
+
+**Versie:** 0.8.5 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock`.
+
+### Fase 1: fundament (geen zichtbare wijziging)
+
+#### Stap A: referenties
+
+- Nieuw: `scripts/referenties.ts` schrijft per kaart `tests/referenties/<kaart>.json` (19 kaarten en 2 fixtures): stuklijst, buitenmaat, meldingen, stappenlijst, de beelden per stap en een hash van het beeldmodel.
+- Nieuw: `tests/referenties.test.ts` (in `npm test`) en `tests/referenties.zwaar.test.ts` (met `ZWAAR=1`).
+- De referenties zijn de nullijn van G1: een verschil is een fout, of een wijziging die het bouwplan noemt. In het tweede geval staat het bestand hier.
+
+#### Stap B: bouwplan als data
+
+- De onderdelen en samenvoegingen per template staan niet meer in een `switch` in `kern/onderdelen.ts`. Elke template geeft ze zelf terug: `TemplateInfo.bouwplan(r, bekleding)`. Nieuw: `kern/bouwplan.ts` (typen en gedeelde hulpfuncties).
+- Geen wijziging in de uitvoer: alle referenties zijn gelijk, ook de hash van het beeldmodel.
+- Nieuw: `tests/h20-bouwplan-data.test.ts`.
+
+#### Stap C: invarianten
+
+- Nieuw: `kern/invarianten.ts` met zes controles op elk berekend ontwerp (INV1 … INV6): geen overlap van karton, elk blok in één onderdeel, stuklijst en blokken gelijk, elk vlak een recept, elke beweging een vrije baan, alles binnen de buitenmaat.
+- Nieuw: `tests/invarianten.test.ts` (alle kaarten; één bekende afwijking: de binnenbodem van de kraagdoos staat niet in de kartonstuklijst).
+- `kern/stand.ts`: `eerstSchuiven(r)` is een eigen functie (gedrag gelijk).
+
+#### Stap D: contract, register en matrix
+
+- Nieuw: `kern/modulair/contract.ts` (wat een module moet leveren, AR3) en `kern/modulair/register.ts` (status `proef` of `vrij`; nog geen modules).
+- Nieuw: `tests/helpers/composities.ts`, `tests/composities.test.ts`, `tests/composities.zwaar.test.ts`, `tests/modulair-contract.test.ts` en de nullijn `tests/fixtures/0.8.5/nullijn.json` (57 ontwerpen).
+
+#### Stap E: regeldocument
+
+- Nieuw in `docs/Boxbuilder – bekleedregels kartonnage.md`: het concept van **H27 Modulaire doos** en **H28 Magneetsluiting** (50 regels, elk met een voorbeeld met getallen; botsingen en open vragen per hoofdstuk). De bestaande hoofdstukken zijn niet veranderd.
+- Nieuw: `tests/h27-h28-regeldocument.test.ts` (de nummers, de voorbeelden nagerekend met de bouwstenen).
+- STOP 1 (6 dec 2026): de gebruiker is akkoord. H27 en H28 hebben de status **akkoord**; de voorstellen V1–V13 zijn besluiten (27.12 en 28.8).
+
+#### Stap F: de modulaire doos, kern
+
+- Nieuw: de template `modulair` met de boom van ruimtes, vakken, niveaus en losse bakken (`kern/modulair/boom.ts`, `cellen.ts`, `steun.ts`, `losse-bak.ts`, `pasregels.ts`, `kaders.ts`, `gereedschap.ts`, `voorbeelden.ts`, `bouw.ts`). De basisdoos rekent met O1 (bak) of O2 (scharnier): geen dubbele formule.
+- Nieuw: `pasToe(ontwerp, gereedschap, pad)`: een nieuw ontwerp, of een weigering met reden en remedie (34 nieuwe teksten in `nl.json` en `en.json`).
+- Nieuw: het veld `modulair` in het bestand (optioneel; oude bestanden openen gelijk).
+- Nieuw: de groep Modulair in het hoofdmenu met de kaarten Lege basisdoos, Naaidoos en Schrijfdoos.
+- Nieuw: `tests/h27-modulair.test.ts` (52 tests) en de snapshot `tests/__snapshots__/template-modulair.svg`.
+- Aangepaste tests (G4): `tests/ui-boxbuilder/kaartrenderer.test.ts` telt 22 kaarten in 3 groepen (was 19 in 2). `tests/h20-bouwvolgorde-gv.test.ts` (GV7) loopt over de 19 kaarten van 0.6.0; de eis per kaart is gelijk. `tests/composities.test.ts`: een nieuw ontwerp moet 0 fouten hebben; de nullijn mag groeien, niet krimpen.
+
+#### Stap G: steunen, losse bak, schuifbak, bak in bak
+
+- Nieuw: steunen in een vak, de losse bak (met 2 lussen van band), de schuifbak en de bak in een bak (`kern/modulair/modules.ts`). In de handleiding: "Steunen bekleden", "Steunen plaatsen", de stappen van elke losse bak, en "Bak passen".
+- Nieuw: drie recepten voor de beelden (`kern/instructie/modulair.ts`): steun tegen de wand, bak op de steunen (of in het vak), lussen.
+- Nieuw: de pasregels (speling losse bak, speling schuifbak, bovenrand) in het ontwerp, het bestand en het materiaalprofiel (`Instellingen.pas`, optioneel; oude bestanden openen gelijk).
+- Nieuw: de modules `steun` en `losseBak` in het register (`kern/modulair/soorten.ts`), status `proef`.
+- Nieuw: 109 teksten in `nl.json` en `en.json` (alleen toegevoegd).
+- `vertaal` leest een sleutel met een nummer ook als patroon met "#" ("onderdeel.losseBak2" → "onderdeel.losseBak#" met {n1}).
+- De maatlijn `hs` staat op een schot van de doos zelf. Een bak die te laag is, geeft één melding.
+- `scripts/svg-naar-png.cjs` gebruikt Edge of Chrome van het systeem als Playwright geen eigen Chromium heeft (geen download).
+- Nieuw: `tests/h27-modules.test.ts`, `tests/h27-matrix.test.ts`, `tests/h27-matrix.zwaar.test.ts` (met `tests/fixtures/0.8.5/nullijn-modulair.json`) en `tests/h27-export-085.zwaar.test.ts` (PDF en pagina's van een kaart naar `docs/0.8.5/`).
+- Aangepaste test: `tests/composities.zwaar.test.ts` slaat de kaarten van 0.8.5 over; zij staan in de eigen matrix.
+
+#### Stap H: magneetsluiting en Magneetdoos
+
+- Nieuw: de template **Magneetdoos** (de bak van O2 in een kast met een voorklep) en de **magneetsluiting**: magneet + magneet of magneet + staalplaatje, blok of schijf, inkepingen in de voorwand en de voorklep (`kern/bouwstenen/magneet.ts`, `kern/templates/magneetdoos.ts`).
+- Nieuw: de stap "Magneten" in de handleiding, vóór het bekleden, met een eigen recept (`kern/instructie/magneet.ts`); magneten en staalplaatjes op het voorblad met de veiligheidsregel; de inkepingen op de aftekentekening en de print 1:1.
+- Nieuw: Eigenschappen › Sluiting voor de Magneetdoos (soort, magneet, paar, aantal, plaats, symmetrisch, Automatisch).
+- Nieuw: 55 teksten in `nl.json` en `en.json`; de snapshot `tests/__snapshots__/template-magneetdoos.svg`.
+- Nieuw: `tests/h28-magneet.test.ts`, `tests/h28-magneet-handleiding.test.ts`, `tests/h28-magneet.zwaar.test.ts`.
+- Aangepaste tests (G4): `tests/ui-boxbuilder/kaartrenderer.test.ts` telt 23 kaarten (dozen 13, kasten 7, modulair 3); `tests/h20-bouwvolgorde-gv.test.ts` en `tests/ui-boxbuilder/begrippen.test.ts` kennen de Magneetdoos.
+
+#### Stap I: bediening van de modulaire doos
+
+- Nieuw: gereedschap **Niveau (N)** en **Bak (K)** bij een modulaire doos, met de geest vóór de klik, de weigering met reden en remedie, en vasthouden met dubbelklik (Esc = Kiezen). Vakken (W) en Gum (E) werken ook op een modulaire ruimte. Vrij boetseren is grijs bij een modulaire doos.
+- Nieuw: een cel kiezen (klik, Alt + klik, nog een klik); het pad staat in de optiezone, de netto maat op het model.
+- Nieuw: de vensters **Opbouw** en **Bouwvolgorde**, de schuif **Uit elkaar**, de knop Deksel en de chips voor de drager in de optiezone.
+- Nieuw: Eigenschappen › Basisdoos, Cel en Losse bak; de pasregels in de groep Materiaal en in het venster Materiaalprofielen.
+- Nieuw: een steun slepen = de hoogte van het niveau eronder; een magneet slepen in 3D, in x en y (Magneetdoos).
+- Nieuw: de iconen `niveau`, `volgorde`, `opbouw`, `magneet`, `bak`, `uit-elkaar`; het icoon `bekleding` is vervangen (IC1–IC3).
+- Nieuw: 49 teksten in `nl.json` en `en.json`.
+- Nieuw: `tests/h27-bediening.test.ts`, `tests/ui/modulair.spec.ts`; schermbeelden in `docs/0.8.5/png/studio/`.
+- Aangepaste tests (G4): `tests/ui/hoofdmenu.spec.ts` (drie groepen: Dozen 13, Kasten en lades 7, Modulair 3) en `tests/ui/templatekeuze.spec.ts` (23 kaarten).
+- Intern: de beeldproef van de matrix staat nu in `kern/instructie/proef.ts` (één bron voor de matrix en voor de controle tijdens het ontwerpen, stap J); de uitkomst is gelijk.
+
+#### Stap J: controle tijdens het ontwerpen
+
+- Nieuw: de statusbalk van de Studio toont bij een modulaire doos en bij de Magneetdoos "Handleiding: goed", het aantal fouten of "Handleiding: bezig". De controle (het beeldmodel en alle beeldcontroles) draait 400 ms na de laatste wijziging in een web worker; een klik kiest de cel van de volgende fout.
+- Geen nieuwe bibliotheek (W7): de worker is die van de browser (`new Worker(new URL(…), { type: "module" })`, door Vite gebundeld).
+- Nieuw: 11 teksten in `nl.json` en `en.json` (`box.status.handleiding…`).
+- Nieuw: `tests/h27-controle.test.ts`; `tests/ui/modulair.spec.ts` meet de rekentijd in de worker (Naaidoos: 0,9 s). Schermbeeld `docs/0.8.5/png/studio/handleiding-oordeel.png`; de vijf schermbeelden van stap I zijn opnieuw gemaakt (de statusbalk heeft een vak erbij).
+- Intern: `BEKEND_IN_BEKLEEDSTAP` staat nu in `kern/instructie/proef.ts` (één bron met de matrix); de uitkomst van de matrix is gelijk.
+
+#### Stap K: zware matrix, blinde lezer, eigen controle van de PDF's
+
+- Hersteld: de zware matrix van de modulaire doos (492 ontwerpen) gaf in de eerste loop 284 rode ontwerpen; nu 0. De oorzaken, elk met een test in `tests/h27-beelden.test.ts`:
+  - "Het deksel past" had geen pijl (BC23): het beeld heeft nu een pijl die op het deksel eindigt.
+  - Schotten aandrukken en lussen lijmen in een bak: de wand die ervoor staat is nu laag afgesneden in plaats van doorzichtig (BC2b).
+  - De flap van een hoge steun stak door een lage steun (BC3x): de flap ligt nu 0,1 mm buiten het eind van de steun.
+  - Een bak in een vak zonder steunen: het doel is nu de opening van het vak (streeplijn en nummer), niet de bodem.
+  - Een bak die hoger is dan breed: het kruis van de bekleding ligt nu op het middelste paneel (BC16).
+  - De zin van "bak past" was drie regels (BC22): `beeld.bakPast2` en `beeld.bakkenPassen2` zijn ingekort ("… mm speling, zonder klemmen.").
+- Deze verbeteringen gelden alleen voor de ontwerpen van 0.8.5 (`herzien`: modulair en Magneetdoos). De 19 bestaande kaarten houden hun beelden; de referenties van stap A zijn gelijk (G1).
+- Hersteld: een patroon (stippels, weefsel, arcering) in een loep werd voor het hele vlak getekend. Nu alleen binnen de loep. Een pagina van de Naaidoos ging van 72 MB naar 0,8 MB; het beeld is byte-gelijk.
+- Hersteld: op het voorblad stond de kale sleutel "band.lus". Nieuwe tekst `band.lus` ("Lus (band, om de bak uit te tillen)" / "Loop (tape, to lift the tray out)"), met een test voor elke bandcode.
+- Hersteld na de blinde lezer: het beeld van de tweede lus heeft het symbool "omdraaien" en de zin `beeld.lusLijmVolgende` is nu "Draai de bak om. Lijm de tweede lus net zo op de andere wand {wand}." De maat bij "steunen aandrukken" staat aan het eind van de steun dat de lezer ziet.
+- Hersteld na STOP 2 (blinde lezer, punt 5 en 6; de gebruiker vroeg erom): in de beelden van "bak passen" heeft een steun die de bak niet draagt geen code meer (de lezer las "tot op de steunen" bij een bak op de bodem). De maat van de speling staat aan de zijde waar de camera in de spleet kijkt: nieuw veld `overkant` op een maat en `kiesZijde` in `kern/instructie/camera.ts`. Alleen het recept "bak passen" (modulair) gebruikt het; de 19 bestaande kaarten zijn gelijk. Twee tests in `tests/h27-beelden.test.ts`. De beelden, PNG's en PDF's van Drie niveaus en Rondom en schuifbak in `docs/0.8.5/` zijn opnieuw gemaakt.
+- Nieuw: `tests/fixtures/0.8.5/nullijn-modulair.json` (492 ontwerpen: 0 fouten; bekend en apart geteld: BC2b 7764, BC3x 366 in bekleedstappen).
+- Nieuw: `tests/h27-export-085.zwaar.test.ts` exporteert ook Magneetdoos, Drie niveaus en Rondom en schuifbak, en schrijft per ontwerp `zinnen.json` voor de blinde lezer.
+- Nieuw: `scripts/contact-085.cjs` (contactbladen van 2 × 2 pagina's) en `scripts/blind-085.cjs` (beelden zonder zin voor de blinde lezer).
+- Nieuw in `docs/0.8.5/`: `pdf/` (7 handleidingen), `png/` (alle pagina's), `contact/` (contactbladen), `blind/` (de beelden van de blinde lezer) en `blinde-lezer.md` (het verslag).
+- Geen nieuwe bibliotheek (W7): de scripts gebruiken Playwright, dat er al was.
+
+#### Stap L: opruimen, referenties, versie
+
+- Nieuw: vijf referenties van 0.8.5 in `tests/referenties/` (zie hieronder); `kaarten085()` in `tests/helpers/kaarten-08.ts`.
+- Versie 0.8.5; de versietest `tests/start/s0-bound.test.ts` (B15) verwacht 0.8.5.
+- `docs/changelog/0.8.5-modulair.md` is deze sectie geworden (SP3).
+
+### Referenties die veranderd zijn (W4)
+
+Geen van de 21 bestaande (19 kaarten en 2 fixtures van 0.8): zij zijn gelijk aan stap A (G1).
+
+Nieuw in stap L, na het akkoord bij STOP 2 (3.5, MM12): `tests/referenties/magneetdoos.json`, `modulair-leeg.json`, `modulair-naaidoos.json`, `modulair-schrijfdoos.json` en `modulair-bakInBak.json` (alleen test). `tests/referenties.test.ts` en `tests/referenties.zwaar.test.ts` vergelijken nu 26 ontwerpen.
+
+### Nieuwe bibliotheken (SP5)
+
+Geen.
+
 ## 0.8.4 – 5 december 2026 – plan 0.8.4
 
 Bouwplan 0.8.4: UI-vernieuwing van de Boxbuilder 3D Suite (stappen A t/m K, branch `0.8.4-ui-boxbuilder`). Boxbuilder krijgt de opbouw van StabApp Studio: een hoofdmenu (Templates met kaarten in WebGL, Ontwerpen, Papier), een Studio met rij 1, werkbalk, zwevend gereedschap, vensters en statusbalk, het venster Eigenschappen met begrippen in plaats van letters, Ongedaan maken, materiaalprofielen, maten op het model (tonen en typen) en een scherm Export met voorbeeld. De gedeelde onderdelen staan in `src/gedeeld/ui/raam/`; StabApp werkt gelijk. De rekenregels van de kern zijn gelijk, behalve X1, EX3, de materiaalprofielen, TK9 en TK12. Geen nieuwe bibliotheken (W7). Elke functie van 0.8.3 staat in `docs/ui-boxbuilder/inventaris.md`, met zijn nieuwe plaats en zijn test.

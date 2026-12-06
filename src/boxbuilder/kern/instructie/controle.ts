@@ -297,7 +297,7 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       const anders = new Set(onderdelen.filter((o) => o.exemplaren.length > 1 && o.exemplaren.slice(1).some((ex) => karton(ex).length && karton(ex).every((id) => heeft.has(id)))).flatMap((o) => o.exemplaren[0] ?? []));
       // SC4, N52 (O19): schotten bekleden: elk vel toont alleen zijn eigen schot; een beeld met één schot mist de andere niet
       const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
-      const losseSchotten = hs?.soort === "bekleed" && onderdelen.find((o) => o.id === hs.onderdeel)?.soort === "schotten" && [...want].some((id) => heeft.has(id));
+      const losseSchotten = hs?.soort === "bekleed" && ["schotten", "steun"].includes(onderdelen.find((o) => o.id === hs.onderdeel)?.soort ?? "") && [...want].some((id) => heeft.has(id));
       const mist = losseSchotten ? [] : [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
@@ -973,7 +973,7 @@ export function bc29(m: Beeldmodel): string[] {
 }
 
 /** BC30: de soorten onderdelen die uit losse platen bestaan of zelf scharnieren (hun stappen tekenen de platen los of plat). */
-const LOS: ReadonlySet<string> = new Set(["kast", "schotten", "plaat", "legplank"]);
+const LOS: ReadonlySet<string> = new Set(["kast", "schotten", "steun", "plaat", "legplank"]);
 
 /**
  * BC30, HM3, WS (N52): in een stap van een onderdeel (bekleden, lusje, sluiting) staat elk onderdeel dat er al aan

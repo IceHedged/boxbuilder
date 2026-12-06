@@ -12,7 +12,7 @@
     filter,
     gekozen = $bindable(),
     onopen,
-  }: { zoek: string; filter: "alle" | "dozen" | "kasten"; gekozen: string | null; onopen: (sleutel: string) => void } = $props();
+  }: { zoek: string; filter: "alle" | "dozen" | "kasten" | "modulair"; gekozen: string | null; onopen: (sleutel: string) => void } = $props();
 
   const naamVan = (s: string) => t((kaartVan(s)?.naam ?? s) as Sleutel);
   const groepen = $derived(

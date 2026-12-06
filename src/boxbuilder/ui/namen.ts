@@ -1,6 +1,6 @@
 // Namen van bekledingsvlakken in de taal van de app (H15.2).
-import { vul, type Sleutel } from "../../i18n";
-import { t } from "../../i18n/taal.svelte";
+import { getal, vul, type Sleutel } from "../../i18n";
+import { t, taal } from "../../i18n/taal.svelte";
 import type { TemplateId } from "../kern/ontwerp";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 
@@ -23,6 +23,12 @@ export function segmentNaam(id: string): string {
   const lade = /^lade(\d+)$/.exec(id);
   if (lade) return vul(t("segment.lade"), { i: lade[1]! });
   return t(`segment.${id}` as Sleutel);
+}
+
+/** H27, MR22 (MB2): een weigering als tekst: de reden en de remedie, met de getallen in de schrijfwijze van de taal. */
+export function weigerTekst(w: { reden: string; remedie: string; waarden?: Record<string, string | number> }): string {
+  const waarden = Object.fromEntries(Object.entries(w.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]));
+  return `${vul(t(w.reden as Sleutel), waarden)} ${vul(t(w.remedie as Sleutel), waarden)}`;
 }
 
 /** Naam van een parameter; per template mag een parameter een eigen naam hebben (param.<template>.<naam>). */

@@ -2,12 +2,17 @@
 // worden, en samenvoegingen. Elk blok (ook sluiting, lusje en scharnierstrook) hoort bij precies één onderdeel.
 // Geen DOM.
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
 import { EENHEID, draaiMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
+import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
+import type { BakPlaats, SteunPlaats } from "./modulair/modules";
 
-export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank";
+export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank"
+  // H27, MR21 (vanaf 0.8.5): de steunen van één vak van een modulaire doos
+  | "steun";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
@@ -60,212 +65,20 @@ export interface Samenvoeging {
   plaat?: string;
   /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */
   eerst?: boolean;
+  /** H27, MR24: deze samenvoeging komt ná deze samenvoegingen (een bak met zijn eigen bakken erin; het laagste niveau eerst). */
+  na?: string[];
+  /** H27, MR23 (MK5, L4): steunen plaatsen: per steun de wand en de richting; niet uit het contact geraden. */
+  steunen?: SteunPlaats[];
+  /** H27, MR24: bak passen: per exemplaar de cel (vak, niveau, speling). */
+  cel?: BakPlaats[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
   kop?: SamenTekst;
   uitleg?: SamenTekst;
 }
 
-interface Def {
-  id: string;
-  soort: OnderdeelSoort;
-  /** Het blok hoort bij dit onderdeel. */
-  bij: (b: Blok3D) => boolean;
-  /** Exemplaren (HL8): sleutel per blok; zonder: één exemplaar. */
-  exemplaar?: (b: Blok3D) => string;
-}
-
-const groep = (...g: string[]) => (b: Blok3D) => g.includes(b.groep);
-const ids = (...x: string[]) => (b: Blok3D) => x.includes(b.id);
-
-/** OD4: de onderdelen per template, in de volgorde van BV1. */
-function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): { delen: (Def & { naam?: string })[]; samen: Omit<Samenvoeging, "scharnieren">[] } {
-  const heeft = (g: string) => r.blokken.some((b) => b.groep === g);
-  const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
-  const lade: Def = { id: "lade", soort: "lade", bij: groep("lade"), exemplaar: (b) => ladeVan.get(b.id) ?? "1" };
-  // N27, GV2, GV3 (plan 0.6.1): legplanken los bekleed, daarna met een mal in de beklede romp (van onder naar boven)
-  const legplank: Def = { id: "legplank", soort: "legplank", bij: groep("legplank"), exemplaar: (b) => b.id };
-  const malHoogten = [...new Set((r.hulpmiddelen ?? []).filter((h) => h.code === "mal").map((h) => h.breedte))];
-  const legplankenPlaatsen = heeft("legplank")
-    ? [
-        {
-          id: "legplankenPlaatsen",
-          delen: ["romp", "legplank"],
-          verbinding: "inzet" as const,
-          eerst: true,
-          uitleg: { sleutel: "samen.legplankenPlaatsen.uitleg", waarden: { h: malHoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
-        },
-      ]
-    : [];
-  const ladePassen = (basis: string) => (heeft("lade") ? [{ id: "ladePassen", delen: [basis, "lade"], verbinding: "schuif" as const, meetNa: true }] : []);
-  switch (r.template) {
-    case "kraagdoos":
-      return {
-        delen: [
-          { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
-          { id: "kraag", soort: "kraag", bij: groep("kraag") },
-          { id: "deksel", soort: "deksel", bij: groep("deksel") },
-        ],
-        samen: [
-          { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
-          { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
-        ],
-      };
-    case "o1":
-      return {
-        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "deksel", soort: "deksel", bij: groep("deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", "deksel"], verbinding: "schuif" as const }] : [],
-      };
-    case "o2":
-      return {
-        delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm", plaat: "K1" }],
-      };
-    case "o3a":
-      return {
-        delen: [
-          { id: "binnenbak", soort: "bak", bij: ids("A1", "C1a", "C1b", "B1") },
-          { id: "buitenbak", soort: "bak", bij: ids("A2", "C2a", "C2b", "B2") },
-          { id: "kast", soort: "kast", bij: ids("K1", "K2", "K3") },
-        ],
-        samen: [
-          { id: "binnenbakOpK1", delen: ["kast", "binnenbak"], verbinding: "lijm", plaat: "K1" },
-          { id: "buitenbakOpK3", delen: ["kast", "binnenbak", "buitenbak"], verbinding: "lijm", plaat: "K3" },
-        ],
-      };
-    case "o3":
-    case "o4":
-      return {
-        delen: [
-          { id: "romp", soort: "romp", bij: groep("romp") },
-          ...(r.template === "o3" ? [{ id: "dekselbak", soort: "dekselbak" as const, bij: ids("G", "H1", "H2") }] : []),
-          { id: "kast", soort: "kast" as const, bij: ids("K0", "K1", "K2", "K3", "K4") },
-          lade,
-        ].filter((d): d is Def => r.blokken.some(d.bij)),
-        samen: [
-          { id: "rompOpK1", delen: ["kast", "romp"], verbinding: "lijm", plaat: "K1" },
-          // H2 punt 5, G3, N51 (besluit V17): de dekselbak heeft geen bodem; het midden van zijn binnenkruis ligt op K3.
-          // Hij komt dus op K3 vóór hij binnen bekleed wordt (uitzondering op GV4): fase 5 klaar, vóór fase 6
-          ...(r.template === "o3" ? [{ id: "dekselbakOpK3", delen: ["kast", "romp", "dekselbak"], verbinding: "lijm" as const, plaat: "K3", fase: { dekselbak: 5 }, voor: { dekselbak: 6 } }] : []),
-          ...ladePassen("romp"),
-        ],
-      };
-    case "o5":
-      return { delen: [{ id: "romp", soort: "romp" as const, bij: groep("kast") }, legplank, lade].filter((d) => r.blokken.some(d.bij)), samen: [...legplankenPlaatsen, ...ladePassen("romp")] };
-    case "chitsu":
-      return { delen: [{ id: "kast", soort: "kast", bij: () => true }], samen: [] };
-    case "bakkentoren": {
-      // N35, GV5 (plan 0.6.1): met "Bekleed alle bakken" uit zijn bakken met een eigen papier een eigen onderdeel
-      // (eigen reeks); bakken met hetzelfde papier blijven samen (× n). De groepen volgen uit de vlakken bakN.buiten.
-      const groepen = bekleding
-        .filter((v) => /^bak\d+\.buiten$/.test(v.id))
-        .map((v) => ({ nr: Number(/^bak(\d+)/.exec(v.id)![1]), lagen: new Set(v.blokken.map((z) => z.exemplaar).filter((x): x is string => !!x)) }));
-      const bakDefs: (Def & { naam?: string })[] =
-        groepen.length > 1
-          ? groepen.map((g, i) => ({
-              id: i === 0 ? "bak" : `bak${g.nr}`,
-              soort: "bak" as const,
-              bij: (b: Blok3D) => g.lagen.has(b.groep),
-              exemplaar: (b: Blok3D) => b.groep,
-              // TS4: een exemplaar heet "Bak 2" (ook als er meer bakken met dit papier zijn: de stap zegt × n)
-              ...(i > 0 || g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
-            }))
-          : [{ id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep }];
-      const delen: (Def & { naam?: string })[] = [
-        { id: "helftA", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]A/.test(b.id) },
-        { id: "helftB", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]B/.test(b.id) },
-        ...bakDefs,
-        ...(heeft("deksel") ? [{ id: "deksel", soort: "deksel" as const, bij: groep("deksel") }] : []),
-      ];
-      return {
-        delen,
-        samen: [
-          // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
-          { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
-          // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
-          { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },
-          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id), "deksel"], verbinding: "schuif" as const }] : []),
-        ],
-      };
-    }
-    case "d2":
-      return {
-        delen: [
-          { id: "romp", soort: "romp", bij: groep("kast") },
-          ...(heeft("legplank") ? [legplank] : []),
-          { id: "deur", soort: "deur", bij: groep("deur"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
-          { id: "middendriehoek", soort: "plaat", bij: groep("middendriehoek") },
-          lade,
-        ],
-        samen: [
-          ...legplankenPlaatsen,
-          { id: "middendriehoekOpRomp", delen: ["romp", "middendriehoek"], verbinding: "lijm" },
-          // BB16 (V4, N49): zoals D4: de stroken van de deuren als de skeletten van romp en deuren klaar zijn
-          { id: "deurenOpRomp", delen: ["romp", "deur"], verbinding: "linnen", vlak: "scharnier", fase: { romp: 1, deur: 1 }, voor: { romp: 3, deur: 3 } },
-          ...ladePassen("romp"),
-        ],
-      };
-    case "d3":
-      return {
-        delen: [
-          { id: "bak", soort: "bak", bij: groep("bak") },
-          { id: "klep", soort: "deksel", bij: groep("deksel") },
-          { id: "kraag", soort: "kraag", bij: groep("kraag") },
-        ],
-        samen: [
-          // 6.6, GV1, GV4 (plan 0.6.1): de kraag in de binnen beklede bak, vóór de klep eraan komt
-          { id: "kraagPlaatsen", delen: ["bak", "kraag"], verbinding: "inzet", eerst: true },
-          // BB8, N22 (V4, N49): de buitenstrook ligt onder het sierpapier: na de skeletten, vóór buiten bekleden
-          { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { bak: 1, klep: 1 }, voor: { bak: 3, klep: 3 } },
-        ],
-      };
-    case "d4":
-      return {
-        delen: [
-          { id: "middenbak", soort: "bak", bij: groep("bak") },
-          { id: "schaal", soort: "schaal", bij: groep("schaal"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
-        ],
-        // 6.11, BV5, BB15 (V4, N49): de stroken komen als de skeletten van bak en schalen klaar zijn: vóór de
-        // buitenbekleding van de schalen én van de middenbak (op kaal karton; het papier loopt erover)
-        samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { middenbak: 1, schaal: 1 }, voor: { middenbak: 3, schaal: 3 } }],
-      };
-    case "d6":
-      // M6: het kruisschot KS hoort bij de koker (geen segment); schotten in een lade zijn een eigen onderdeel (SC1)
-      return { delen: [{ id: "romp", soort: "romp", bij: (b) => b.groep === "koker" || (b.groep === "schot" && !b.segment) }, lade], samen: ladePassen("romp") };
-    case "d7": {
-      const kappen = r.lades?.find((l) => l.id === "kappen");
-      return {
-        // H18.5, N50 (besluit gebruiker 1 en 2 dec 2026): de klep MK is geen deel van het skelet. Hij hangt aan de
-        // achterwand met twee stroken linnen. De vaste bovenplaten zijn inzetten (GV1, GV2): los bekleed, en op de doos
-        // gelijmd als de doos binnen bekleed is (V1).
-        delen: [
-          { id: "binnendoos", soort: "bak", bij: groep("bak") },
-          { id: "klep", soort: "deksel", bij: groep("klep") },
-          ...(heeft("bovenplaat") ? [{ id: "bovenplaat", soort: "plaat" as const, bij: groep("bovenplaat"), exemplaar: (b: Blok3D) => b.id }] : []),
-          { id: "kap", soort: "kap", bij: groep("kap"), exemplaar: (b) => (kappen?.tegen?.includes(b.id) ? "2" : "1") },
-        ],
-        samen: [
-          // BV5: de buitenstrook op het kale karton, vóór buiten bekleden van doos en klep
-          { id: "klepScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { binnendoos: 1, klep: 1 }, voor: { binnendoos: 3, klep: 3 } },
-          // SN6: de binnenstrook ná buiten bekleden van doos en klep, vóór binnen bekleden
-          { id: "klepBinnenScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "binnenscharnier", fase: { binnendoos: 3, klep: 3 }, voor: { binnendoos: 6, klep: 6 } },
-          ...(heeft("bovenplaat") ? [{ id: "bovenplatenOpDoos", delen: ["binnendoos", "bovenplaat"], verbinding: "lijm" as const }] : []),
-          { id: "kappenSchuiven", delen: ["binnendoos", "klep", ...(heeft("bovenplaat") ? ["bovenplaat"] : []), "kap"], verbinding: "schuif" },
-        ],
-      };
-    }
-    case "veelhoek":
-      return {
-        delen: [
-          { id: "bak", soort: "bak" as const, bij: groep("bak") },
-          { id: "kraag", soort: "kraag" as const, bij: groep("kraag") },
-          { id: "deksel", soort: "deksel" as const, bij: groep("deksel") },
-        ].filter((d) => r.blokken.some(d.bij)),
-        samen: [
-          ...(heeft("kraag") ? [{ id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" as const }] : []),
-          ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", ...(heeft("kraag") ? ["kraag"] : []), "deksel"], verbinding: "schuif" as const }] : []),
-        ],
-      };
-  }
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen per template komen uit de template zelf (`TemplateInfo.bouwplan`). */
+function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding): Bouwplan {
+  return templateInfo(r.template).bouwplan(r, bekleding);
 }
 
 /** Alle blokken van een ontwerp: de template, de sluiting, de lusjes en de stroken van de linnen scharnieren. */

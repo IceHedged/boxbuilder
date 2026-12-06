@@ -9,6 +9,7 @@ import { prismaBlok, type Blok3D } from "../ruimte";
 import { polyVlak, vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan } from "../bouwplan";
 
 /** N8: bovenkant geen (0), opgezet deksel (1), kraag + deksel (2). */
 export const BOVENKANT = ["geen", "opgezet", "kraag"] as const;
@@ -162,4 +163,21 @@ export const VEELHOEK: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { heeft } = gedeeld(r);
+  return {
+    delen: [
+      { id: "bak", soort: "bak" as const, bij: groep("bak") },
+      { id: "kraag", soort: "kraag" as const, bij: groep("kraag") },
+      { id: "deksel", soort: "deksel" as const, bij: groep("deksel") },
+    ].filter((d) => r.blokken.some(d.bij)),
+    samen: [
+      ...(heeft("kraag") ? [{ id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" as const }] : []),
+      ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", ...(heeft("kraag") ? ["kraag"] : []), "deksel"], verbinding: "schuif" as const }] : []),
+    ],
+  };
+}

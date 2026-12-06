@@ -16,6 +16,7 @@ import { pasCameraToe } from "./camera";
 import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
+import { magneetStap } from "./magneet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
@@ -29,7 +30,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   bouw: skeletBouwen,
   bekleed: bekleden,
   scharnieren: scharnierStap,
-  sluiting: sluitingStap,
+  // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)
+  sluiting: (c) => (c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
   lusje: lusjeStap,
   samenvoegen,
   klaar,
@@ -293,10 +295,20 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   }
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));
-  else if (s.soort !== "klaar") hulp.push(zin("hulp.lijm"));
+  // H27, MR24: een losse bak passen: zonder lijm
+  else if (s.soort !== "klaar" && !c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.cel) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
+  // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
+  if (s.magneet) {
+    hulp.push(zin("hulp.mes"));
+    for (const h of r0.hulpmiddelen ?? []) {
+      if (h.code !== "magneet" && h.code !== "staal") continue;
+      const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
+      hulp.push(zin(`hulp.${h.code}`, { n: String(h.aantal), maat }, { naam: `hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`, ...(h.code === "magneet" ? { vorm: `magneet.vorm.${h.vorm ?? "blok"}` } : {}) }));
+    }
+  }
   // X11, H17.5, H19.4, H13 (W9): wat de oude stappagina als regel had, staat nu onder "Let op"
   const r = c.r;
   const a = r.afgeleid;

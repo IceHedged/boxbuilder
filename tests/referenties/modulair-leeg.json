@@ -1,0 +1,388 @@
+{
+ "kaart": "Lege basisdoos",
+ "template": "modulair",
+ "buitenmaat": {
+  "breedte": 134,
+  "hoogte": 72,
+  "lengte": 204
+ },
+ "afgeleid": {
+  "hs": 68.5
+ },
+ "stuklijst": {
+  "karton": [
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 130,
+    "code": "A",
+    "dikte": 2,
+    "exact": {
+     "breedte": 130,
+     "lengte": 200
+    },
+    "label": "A",
+    "lengte": 200,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 72,
+    "code": "B",
+    "dikte": 2,
+    "exact": {
+     "breedte": 72,
+     "lengte": 204
+    },
+    "label": "B",
+    "lengte": 204,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 72,
+    "code": "C",
+    "dikte": 2,
+    "exact": {
+     "breedte": 72,
+     "lengte": 130
+    },
+    "label": "C",
+    "lengte": 130,
+    "meetNa": false
+   }
+  ],
+  "vrij": [],
+  "papier": [
+   {
+    "delen": [
+     {
+      "b": 382,
+      "h": 312,
+      "laag": "bak.buiten",
+      "label": "P1",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p1",
+    "minimaleVelmaat": {
+     "breedte": 382,
+     "hoogte": 312
+    },
+    "naam": "Sierpapier 1",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.buiten"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 314,
+      "h": 244,
+      "laag": "bak.binnen",
+      "label": "P2",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p2",
+    "minimaleVelmaat": {
+     "breedte": 314,
+     "hoogte": 244
+    },
+    "naam": "Binnenpapier",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.binnen"
+     }
+    ]
+   }
+  ],
+  "linnen": [],
+  "scharnieren": [],
+  "band": [],
+  "hulpmiddelen": [],
+  "sluiting": null
+ },
+ "meldingen": {
+  "papier": [],
+  "stuklijst": [],
+  "template": []
+ },
+ "stappen": [
+  {
+   "nummer": 1,
+   "id": "karton",
+   "soort": "karton",
+   "kop": "Karton snijden",
+   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "beelden": [
+    {
+     "id": "1a",
+     "soort": "snijden",
+     "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["snij:A", "snij:B", "snij:C"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 2,
+   "id": "bak.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Bak bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "2a",
+     "soort": "plaatsen",
+     "zin": "Leg A plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A"]
+     }
+    },
+    {
+     "id": "2b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A"],
+      "actie": ["B1", "B2"]
+     }
+    },
+    {
+     "id": "2c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A", "B1", "B2"],
+      "actie": ["C1", "C2"]
+     }
+    },
+    {
+     "id": "2d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "B2", "C1", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 3,
+   "id": "bak.buiten:bak.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Bak buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1", "B2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
+   "id": "bak.binnen:bak.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Bak binnen bekleden",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "4a",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P2 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P2 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P2 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P2 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 5,
+   "id": "drogen",
+   "soort": "klaar",
+   "kop": "Klaar",
+   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "controleren",
+     "zin": "Klaar: de bak.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    }
+   ]
+  }
+ ],
+ "beeldmodel": {
+  "hash": "906756de4e4cea3f",
+  "stappen": 5,
+  "beelden": 18,
+  "fouten": []
+ }
+}

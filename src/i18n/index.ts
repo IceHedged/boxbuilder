@@ -12,9 +12,18 @@ export function isTaal(waarde: unknown): waarde is Taal {
   return typeof waarde === "string" && (talen as readonly string[]).includes(waarde);
 }
 
-/** Geeft de tekst voor een sleutel; valt terug op Nederlands, dan op de sleutel zelf. */
+/**
+ * Geeft de tekst voor een sleutel; valt terug op Nederlands, dan op de sleutel zelf.
+ * H27, MH4 (vanaf 0.8.5): een sleutel met een nummer die niet bestaat ("onderdeel.losseBak2", "deel.modulair.MA1"),
+ * leest de sleutel met "#" op de plaats van elk getal ("onderdeel.losseBak#") en vult {n1}, {n2} … in.
+ */
 export function vertaal(taal: Taal, sleutel: Sleutel): string {
-  return teksten[taal][sleutel] ?? teksten.nl[sleutel] ?? sleutel;
+  const direct = teksten[taal][sleutel] ?? teksten.nl[sleutel];
+  if (direct !== undefined) return direct;
+  const nummers: string[] = [];
+  const patroon = (sleutel as string).replace(/\d+/g, (n) => (nummers.push(n), "#")) as Sleutel;
+  const tekst = nummers.length ? (teksten[taal][patroon] ?? teksten.nl[patroon]) : undefined;
+  return tekst === undefined ? sleutel : tekst.replace(/\{n(\d+)\}/g, (heel, i: string) => nummers[Number(i) - 1] ?? heel);
 }
 
 /** Kiest een starttaal uit een taalcode van het systeem, bijv. "en-GB" → "en". */

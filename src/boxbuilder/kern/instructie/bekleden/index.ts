@@ -7,7 +7,7 @@
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
 import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
-import { platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
+import { binnenVeelhoek, platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
 import { kantelen, omdraaien, opTafel } from "../../onderdelen";
 import { draaiMat, EENHEID, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
@@ -15,7 +15,7 @@ import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
-import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type ReceptContext } from "../recept";
+import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, zin, type ReceptContext } from "../recept";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
 
@@ -307,7 +307,15 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const u = deel.uitslag!;
     const code = deel.label ?? "";
     const eerste = uit.lijst.length;
-    const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : undefined;
+    // H2, BR1 (bouwplan 0.8.5, BC16): het kruis om een bak begint op de bodem: het paneel in het midden van het vel. Bij
+    // een bak die hoger is dan breed (een losse bak in een smal vak) is een wandpaneel groter dan het bodempaneel; het
+    // grootste paneel is dan een wand en het hele vel ligt gekanteld. (Alleen de ontwerpen van 0.8.5, G1: `herzien`.)
+    const middenVanVel = (p: Paneel[]) => {
+      const xs = u.contour.map((q) => q.x);
+      const ys = u.contour.map((q) => q.y);
+      return p.find((q) => binnenVeelhoek(q.punten, (Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2));
+    };
+    const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : soort === "kruis" && herzien(c.r) ? middenVanVel : undefined;
     // de strook begint aan de wand aan de kant van de kijker (voor, rechts)
     // BR7c, KH4 (STOP 2): heeft de strook een overlap, dan begint hij aan de wand waarbij de overlap op een zichtbare
     // wand komt (voor of rechts): de overlap wordt in het vooraanzicht vastgezet, geen beeld van achter
@@ -330,7 +338,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     let exemplaar = 0;
     // SC4, SC6, N52 (O19): het vel van een schot hoort bij dat schot (de naam van het vel begint met de code: "SL",
     // "SK.1"). Alleen dat schot staat in de beelden van dit vel; een ander schot heeft zijn eigen vel.
-    if (soort === "schot" && x?.soort === "schotten") {
+    if (soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun")) {
       const doelCode = deel.naam.split(".")[0]!;
       const eigen = karton.filter((b) => b.code === doelCode);
       if (eigen.length && eigen.length < karton.length) {
@@ -350,7 +358,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
     // de doelplaten.
     // N56 d: een deel dat naar een plaat heet ("SD.1" bij de binnenvellen van een schaal van D4), komt op die plaat
-    const codeDoel = soort === "schot" && x?.soort === "schotten" ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
+    const codeDoel = soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun") ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
     // N50: het midden van het kruis komt op de bodem: de plaat van het vlak die geen wand en geen klep is
     const bodemDoel = v.extra?.klep && v.extra.wanden ? [...zijden.keys()].filter((id) => id !== v.extra!.klep!.blok && !Object.values(v.extra!.wanden!).includes(id)) : [];
     const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : bodemDoel.length ? new Set(bodemDoel) : undefined;
@@ -843,6 +851,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
+      // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
+      if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: "beeld.steunFlappen" };
       const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
       // BR7d (plan 0.8.1, P8): een flap aan een flap noemt het paneel waar de eerste flap aan vastzit (nooit "de flap
       // van de flap")

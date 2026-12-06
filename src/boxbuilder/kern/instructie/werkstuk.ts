@@ -1,6 +1,7 @@
 // H25.4 (plan 0.8, WS1–WS5): de werkstukstaat per stap. Welke delen bestaan en welke zijvlakken bekleed zijn, met
 // welk papier. Eén bron (WS2): na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het
 // papier van v; na een scharnierstap zijn de stroken linnen; na de sluitingstap bestaan pen, lus en lipje. Geen DOM.
+import { GROEP_LUS } from "../modulair/modules";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, handleidingVlakken, type HStap } from "../handleiding";
@@ -45,7 +46,9 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
   const strookIds = new Set([...stroken.values()].flat());
   const sluiting = new Set(r.sluiting ? sluitingBlokken(r).map((b) => b.id) : []);
   const lusjes = new Set(lusjeBlokken(r).map((b) => b.id));
-  const later = (id: string) => strookIds.has(id) || sluiting.has(id) || lusjes.has(id);
+  // H27, MR20: de lussen van een losse bak bestaan na hun eigen stap (ná buiten bekleden)
+  const lussen = new Set(alle.filter((b) => b.groep === GROEP_LUS).map((b) => b.id));
+  const later = (id: string) => strookIds.has(id) || sluiting.has(id) || lusjes.has(id) || lussen.has(id);
 
   let nu: Staat = { na: 0, blokken: new Set(), materiaal: new Map() };
   const uit: Staat[] = [nu];
@@ -69,6 +72,7 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     // WS2: na de sluitingstap bestaan pen, lus en lipje; na de lusjestap de lusjes
     if (s.sluiting) for (const id of sluiting) blokken.add(id);
     if ((s.lusjes ?? 0) > 0) for (const id of lusjes) blokken.add(id);
+    if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);
     // WS2: na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het papier van v
     if (s.vlak) {
       const v = perVlak.get(s.vlak);

@@ -12,6 +12,8 @@ import { scharnierBeelden } from "./scharnier";
 import { BAND } from "../sluiting3d";
 import { LUSJE } from "../bouwstenen/lade";
 import { lidVan } from "./samenvoegen";
+import { lussenBeelden } from "./modulair";
+import { GROEP_LUS } from "../modulair/modules";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -343,6 +345,8 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const ids = new Set(c.stap.nieuw);
   const actie = blokken.filter((b) => ids.has(b.id));
   const rest = blokken.filter((b) => !ids.has(b.id));
+  // H27, MR20: de lussen van een losse bak liggen op de binnenkant van de korte wanden (geen snede)
+  if (actie.length && actie.every((b) => b.groep === GROEP_LUS)) return lussenBeelden(uit, actie, rest);
   const front = actie[0]?.volgt ? rest.find((b) => b.id === actie[0]!.volgt) : undefined;
   if (actie.length === 0 || !front) return opPlaats(c);
   const sneden = actie.map((l) => snedeOp(l, front));

@@ -13,7 +13,7 @@ import { vlakkenVan } from "../zicht";
 import { delenVan } from "./recept";
 
 /** De soorten onderdelen die uit losse platen bestaan of zelf scharnieren: hun stappen tekenen de platen los of plat. */
-export const LOSSE_SOORTEN: ReadonlySet<string> = new Set(["kast", "schotten", "plaat", "legplank"]);
+export const LOSSE_SOORTEN: ReadonlySet<string> = new Set(["kast", "schotten", "steun", "plaat", "legplank"]);
 
 const min3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const afstand = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

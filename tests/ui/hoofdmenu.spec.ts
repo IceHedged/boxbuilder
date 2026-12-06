@@ -32,10 +32,13 @@ test("HM1, RM1: Boxbuilder opent in het hoofdmenu met drie grote tabs en de sche
   await expect(page.locator(".menubalk:visible .menus > .menu > button")).toHaveText(["Bestand", "Bewerken", "Beeld", "Help"]);
 });
 
-test("HM2: twee groepen met kop en aantal; alleen de naam onder de kaart", async ({ page }) => {
-  await expect(page.locator("[data-groep]")).toHaveCount(2);
+// 0.8.5 (G4; MU12, MG14): een derde groep Modulair (3 kaarten) en de Magneetdoos bij de dozen (13)
+test("HM2, MU12: drie groepen met kop en aantal; alleen de naam onder de kaart", async ({ page }) => {
+  await expect(page.locator("[data-groep]")).toHaveCount(3);
+  await expect(page.locator('[data-groep="modulair"] h3')).toContainText("Modulair");
+  await expect(page.locator('[data-groep="modulair"] [data-kaart]')).toHaveCount(3);
   await expect(page.locator('[data-groep="dozen"] h3')).toContainText("Dozen");
-  await expect(page.locator('[data-groep="dozen"] h3')).toContainText("12");
+  await expect(page.locator('[data-groep="dozen"] h3')).toContainText("13");
   await expect(page.locator('[data-groep="kasten"] h3')).toContainText("Kasten en lades");
   await expect(page.locator('[data-groep="kasten"] [data-kaart]')).toHaveCount(7);
   const k = kaart(page, "d2");

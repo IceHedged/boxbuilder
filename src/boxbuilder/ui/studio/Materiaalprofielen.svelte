@@ -29,7 +29,7 @@
         <input type="radio" name="standaardprofiel" aria-label={t("bb.profiel.standaard")} data-tip={t("bb.profiel.standaard")}
           checked={profielen.standaard === p.naam} onchange={() => zetStandaard(p.naam)} />
         <input class="naam" type="text" aria-label={t("bb.profiel.naam")} value={p.naam} onchange={(e) => hernoemProfiel(p.naam, e.currentTarget.value)} />
-        <span class="waarden">{g(p.t)} · {g(p.l)} · {g(p.sk)} · {g(p.o)} · {g(p.f)} · {t(`inst.binnenbodem.${p.binnenbodem}`)}</span>
+        <span class="waarden">{g(p.t)} · {g(p.l)} · {g(p.sk)} · {g(p.o)} · {g(p.f)} · {t(`inst.binnenbodem.${p.binnenbodem}`)}{#if p.pas} · {t("bb.profiel.pas")} {g(p.pas.losseBak)} / {g(p.pas.schuifbak)} / {g(p.pas.bovenrand)}{/if}</span>
         <Knop icoon="copy" tip={t("bb.profiel.dupliceren")} maat={24} icoonMaat={16} onclick={() => voegToe({ ...p })} />
         <Knop icoon="delete" tip={t("bb.profiel.verwijderen")} maat={24} icoonMaat={16} grijs={profielen.lijst.length < 2 ? t("bb.profiel.laatste") : null} onclick={() => verwijder(p.naam)} />
       </li>

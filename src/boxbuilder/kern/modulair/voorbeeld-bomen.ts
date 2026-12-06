@@ -1,0 +1,49 @@
+// H27 (27.13), bouwplan 0.8.5, 3.5: de vier voorbeelden van de modulaire doos als gegevens (maten en boom).
+// Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
+import { gelijkeIndeling } from "../bouwstenen/vakindeling";
+import type { Parameter } from "../ontwerp";
+import { legeRuimte, type Modulair } from "./boom";
+
+const vast = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
+
+export interface Voorbeeld {
+  /** De binnenmaat van de basisdoos. */
+  invoer: { Li: number; Wi: number; Hi: number };
+  modulair: Modulair;
+  /** De kaart in het hoofdmenu (MU12); "Bak in bak" is alleen een test. */
+  kaart: boolean;
+}
+
+/** De losse bak van de Naaidoos: lussen aan (MR20). */
+const naaidoos = (bak: Modulair["ruimte"]): Modulair => ({
+  basis: "scharnier",
+  ruimte: {
+    vakindeling: gelijkeIndeling("lengte", [2]),
+    // vak 1: niveau 1 van 48, niveau 2 met een losse bak met lussen
+    inhoud: { "0.0": [{ hoogte: vast(48) }, { drager: "kort", module: { soort: "bak", lussen: true, ruimte: bak } }] },
+  },
+});
+
+export const VOORBEELDEN = {
+  /** Lege basisdoos: bak 200 × 130 × 70, één vak. */
+  leeg: { invoer: { Li: 200, Wi: 130, Hi: 70 }, modulair: { basis: "bak", ruimte: legeRuimte() }, kaart: true },
+  /** Naaidoos: scharnierdoos 240 × 150 × 100, 2 vakken. */
+  naaidoos: { invoer: { Li: 240, Wi: 150, Hi: 100 }, modulair: naaidoos(legeRuimte()), kaart: true },
+  /** Schrijfdoos: scharnierdoos 280 × 120 × 70, één vak, niveau 1 van 36 (V13), op niveau 2 een schuifbak met 2 vakken. */
+  schrijfdoos: {
+    invoer: { Li: 280, Wi: 120, Hi: 70 },
+    modulair: {
+      basis: "scharnier",
+      ruimte: { vakindeling: gelijkeIndeling("lengte", [1]), inhoud: { "0.0": [{ hoogte: vast(36) }, { drager: "lang", module: { soort: "bak", schuif: true, lussen: false, ruimte: legeRuimte(gelijkeIndeling("lengte", [2])) } }] } },
+    },
+    kaart: true,
+  },
+  /** Bak in bak (alleen test): de Naaidoos, met in de losse bak 2 rijen en in één vak een kleinere bak met 2 vakken. */
+  bakInBak: {
+    invoer: { Li: 240, Wi: 150, Hi: 100 },
+    modulair: naaidoos({ vakindeling: gelijkeIndeling("lengte", [1, 1]), inhoud: { "1.0": [{ module: { soort: "bak", lussen: false, ruimte: legeRuimte(gelijkeIndeling("lengte", [2])) } }] } }),
+    kaart: false,
+  },
+} satisfies Record<string, Voorbeeld>;
+
+export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

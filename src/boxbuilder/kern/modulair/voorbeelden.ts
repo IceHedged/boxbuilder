@@ -1,0 +1,23 @@
+// H27 (27.13), bouwplan 0.8.5, 3.5: de vier voorbeelden als ontwerp. De gegevens staan in voorbeeld-bomen.ts.
+import { vulBekleding } from "../bekleding/toewijzing";
+import type { Ontwerp, Parameter } from "../ontwerp";
+import { nieuwOntwerpVan } from "../templates";
+import { VOORBEELDEN, type VoorbeeldNaam } from "./voorbeeld-bomen";
+
+export { VOORBEELDEN, type Voorbeeld, type VoorbeeldNaam } from "./voorbeeld-bomen";
+
+const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
+  leeg: { nl: "Lege basisdoos", en: "Empty base box" },
+  naaidoos: { nl: "Naaidoos", en: "Sewing box" },
+  schrijfdoos: { nl: "Schrijfdoos", en: "Writing box" },
+  bakInBak: { nl: "Bak in bak", en: "Tray in tray" },
+};
+
+/** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos) zijn gelijk aan hun kaart in het hoofdmenu. */
+export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwerp {
+  const v = VOORBEELDEN[naam];
+  if (v.kaart) return nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]);
+  const par = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
+  const o = nieuwOntwerpVan("modulair", taal, undefined, NAMEN[naam][taal]);
+  return vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(v.invoer.Li), Wi: par(v.invoer.Wi), Hi: par(v.invoer.Hi) }, modulair: structuredClone(v.modulair), bekleding: [] });
+}

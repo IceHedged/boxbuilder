@@ -60,14 +60,32 @@ function opp2(p: P2[]): number {
   return Math.abs(a) / 2;
 }
 
+/**
+ * SH3 (bouwplan 0.8.5, stap K): het venster van een loep op papier. Een patroon (stippels, weefsel, arcering) wordt
+ * alleen binnen het venster getekend: bij 20:1 is een wand in de loep meer dan een meter groot en gaf zijn patroon een
+ * pagina van 72 MB. De lijnen en stippen binnen het venster staan op dezelfde plaats als zonder venster.
+ */
+interface Venster {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** Het eerste punt van een rij (begin, begin + stap, …) dat niet vóór `vanaf` ligt. */
+const eersteVanaf = (begin: number, stap: number, vanaf: number): number => (vanaf <= begin ? begin : begin + Math.ceil((vanaf - begin) / stap - 1e-9) * stap);
+
 /** Lijnen onder een hoek (graden op papier), geknipt op de veelhoek. */
-function lijnenIn(p: P2[], afstand: number, hoek: number): [P2, P2][] {
+function lijnenIn(p: P2[], afstand: number, hoek: number, venster?: Venster): [P2, P2][] {
   const c = Math.cos((hoek * Math.PI) / 180);
   const s = Math.sin((hoek * Math.PI) / 180);
   // w = −s·x + c·y is constant langs een lijn in richting (c, s)
   const w = p.map((q) => -s * q.x + c * q.y);
   const uit: [P2, P2][] = [];
-  for (let v = Math.min(...w) + afstand / 2; v < Math.max(...w); v += afstand) {
+  const hoeken = venster ? [venster.x0, venster.x1].flatMap((x) => [venster.y0, venster.y1].map((y) => -s * x + c * y)) : [];
+  const begin = Math.min(...w) + afstand / 2;
+  const eind = venster ? Math.min(Math.max(...w), Math.max(...hoeken) + 1e-9) : Math.max(...w);
+  for (let v = venster ? eersteVanaf(begin, afstand, Math.min(...hoeken)) : begin; v < eind; v += afstand) {
     const pts: P2[] = [];
     p.forEach((a, i) => {
       const b = p[(i + 1) % p.length]!;
@@ -84,24 +102,26 @@ function lijnenIn(p: P2[], afstand: number, hoek: number): [P2, P2][] {
 }
 
 /** N40, BT: arcering 45°, 0,15 mm, afstand 1,2 mm. */
-export function arcering(p: P2[], kleur: string, afstand = 1.2, dikte = 0.15): string {
-  const l = lijnenIn(p, afstand, 45);
+export function arcering(p: P2[], kleur: string, afstand = 1.2, dikte = 0.15, venster?: Venster): string {
+  const l = lijnenIn(p, afstand, 45, venster);
   return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${kleur}" stroke-width="${n3(dikte)}" fill="none" data-lijm="1"/>` : "";
 }
 
 /** BT4: weefsel van linnen: fijne kruislijnen. */
-function weefsel(p: P2[], kleur: string): string {
-  const l = [...lijnenIn(p, 0.7, 0), ...lijnenIn(p, 0.7, 90)];
+function weefsel(p: P2[], kleur: string, venster?: Venster): string {
+  const l = [...lijnenIn(p, 0.7, 0, venster), ...lijnenIn(p, 0.7, 90, venster)];
   return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${tint(kleur, 0.82)}" stroke-width="0.06" fill="none" data-linnen="1"/>` : "";
 }
 
 /** BT3: stippelpatroon (0,15 mm stippen, afstand 1,5 mm). */
-function stippels(p: P2[], kleur: string): string {
+function stippels(p: P2[], kleur: string, venster?: Venster): string {
   const uit: string[] = [];
   const xs = p.map((q) => q.x);
   const ys = p.map((q) => q.y);
-  for (let y = Math.min(...ys) + 0.75; y < Math.max(...ys); y += 1.5) {
-    for (let x = Math.min(...xs) + 0.75; x < Math.max(...xs); x += 1.5) if (binnen(p, x, y)) uit.push(`M${n3(x)} ${n3(y)} h0.01`);
+  const [x0, y0] = [Math.min(...xs) + 0.75, Math.min(...ys) + 0.75];
+  const [x1, y1] = [venster ? Math.min(Math.max(...xs), venster.x1 + 1e-9) : Math.max(...xs), venster ? Math.min(Math.max(...ys), venster.y1 + 1e-9) : Math.max(...ys)];
+  for (let y = venster ? eersteVanaf(y0, 1.5, venster.y0) : y0; y < y1; y += 1.5) {
+    for (let x = venster ? eersteVanaf(x0, 1.5, venster.x0) : x0; x < x1; x += 1.5) if (binnen(p, x, y)) uit.push(`M${n3(x)} ${n3(y)} h0.01`);
   }
   return uit.length ? `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>` : "";
 }
@@ -183,7 +203,7 @@ function tekstVak(c: P2, tekst: string, grootte: number): Vak {
 const raakt = (a: Vak, b: Vak) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
-function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[] }): string[] {
+function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster }): string[] {
   const uit: string[] = [];
   const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean }[] = [];
   // de grootste stukken per veelhoek dragen de code en het label
@@ -233,9 +253,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const dekking = dek !== undefined ? ` fill-opacity="${n3(dek)}"` : "";
     uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
     if (!s.geest) {
-      if (s.linnen) uit.push(weefsel(q, s.kleur));
-      else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur));
-      if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm));
+      if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
+      else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur, opties.venster));
+      if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm, 1.2, 0.15, opties.venster));
     }
     // N40: een lijmstrook op een deel van het zijvlak
     if (!lijmGetekend.has(f.bron.id)) {
@@ -243,7 +263,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       // staat de lijm ook boven dat papier; anders is het lijmvlak niet te zien
       for (const l of b.lijm.filter((x) => x.punten && (`${x.blok}#${x.index}` === f.bron.id || `${x.blok}#${x.index}` === f.bron.vastOp))) {
         const z = l.punten!.map((p) => P(matPunt(m, p)));
-        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15));
+        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15, opties.venster));
       }
       lijmGetekend.add(f.bron.id);
     }
@@ -691,7 +711,7 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
     return { x: c.x + (q.x - md.x) * s, y: c.y + (q.y - md.y) * s };
   };
   const id = `l${(teller++).toString(36)}`;
-  const binnenLoep = tekenStukken(frags, st, Pk, t, b, { labels: false, schaal: s });
+  const binnenLoep = tekenStukken(frags, st, Pk, t, b, { labels: false, schaal: s, venster: { x0: c.x - r, y0: c.y - r, x1: c.x + r, y1: c.y + r } });
   const Pw = (p: Vec3) => Pk(matPunt(m, p));
   // in de loep alleen de maten van het detail (binnen de loep)
   const binnenL = (x: BeeldMaat) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05);

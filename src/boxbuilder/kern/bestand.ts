@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
 import { migreerBekleding } from "./bekleding/toewijzing";
+import type { Ruimte } from "./modulair/boom";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -25,6 +26,27 @@ const vakindeling = z.object({
   methode: z.enum(["doorlopend", "kruis"]),
   rijen: z.array(z.object({ aandeel: positief, vastMm: positief.optional(), vakken: z.array(vak).min(1) })),
 });
+
+// H27, MA1, MA4, MA5 (bouwplan 0.8.5, MD1–MD4; G2: het veld is optioneel): de boom van de modulaire doos.
+type RuimteSchema = z.ZodType<Ruimte>;
+const ruimte: RuimteSchema = z.lazy(() =>
+  z.object({
+    vakindeling,
+    inhoud: z.record(
+      z.string().regex(/^\d+\.\d+$/),
+      z
+        .array(
+          z.object({
+            hoogte: parameter(positief).optional(),
+            drager: z.enum(["kort", "lang", "rondom"]).optional(),
+            module: z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional() }).optional(),
+          }),
+        )
+        .min(1),
+    ),
+  }),
+) as RuimteSchema;
+const modulair = z.object({ basis: z.enum(["bak", "scharnier"]), deksel: z.boolean().optional(), ruimte });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({
@@ -54,6 +76,8 @@ const ontwerpSchema = z.object({
     binnenbodem: z.enum(["karton", "papier"]).optional(),
     vmin: positief.optional(),
     vmax: positief.optional(),
+    // H27, MS4 (MK9): de pasregels; een bestand zonder deze waarden gebruikt de standaard
+    pas: z.object({ losseBak: nietNegatief.optional(), schuifbak: nietNegatief.optional(), bovenrand: nietNegatief.optional() }).optional(),
   }),
   // Bouwplan 0.8.4, MP3 (G2): de naam van het materiaalprofiel, optioneel
   materiaalprofiel: z.string().optional(),
@@ -136,8 +160,24 @@ const ontwerpSchema = z.object({
       lusPositie: parameter(nietNegatief).optional(),
       // SG6: versleepte plaatsen
       posities: z.array(nietNegatief).optional(),
+      // H28, MG1 (0.8.5, MM1): de soort; ontbreekt = het gedrag van 0.8.4 (G2)
+      soort: z.enum(["pen", "magneet", "geen"]).optional(),
+      // H28, MG3, MG4, MG12 (MM2): de magneet en de vastgezette plaatsen
+      magneet: z
+        .object({
+          vorm: z.enum(["blok", "schijf"]),
+          l: positief,
+          b: positief,
+          d: positief,
+          paar: z.enum(["magneet", "staal"]),
+          symmetrisch: z.boolean(),
+          plaatsen: z.array(z.object({ x: nietNegatief, y: nietNegatief })).optional(),
+        })
+        .optional(),
     })
     .optional(),
+  // H27, MA1: de modulaire doos
+  modulair: modulair.optional(),
   // SG2, SG5: plaats van de lusjes
   lusjes: z.record(z.string(), nietNegatief).optional(),
   // H8.1

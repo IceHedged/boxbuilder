@@ -1,0 +1,790 @@
+{
+ "kaart": "Chitsu B – kleppen symmetrisch",
+ "template": "chitsu",
+ "buitenmaat": {
+  "breedte": 216,
+  "hoogte": 24,
+  "lengte": 154
+ },
+ "afgeleid": {
+  "Hc": 212,
+  "Tc": 16,
+  "Wc": 150,
+  "g": 3,
+  "hm": 3.5
+ },
+ "stuklijst": {
+  "karton": [
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 216,
+    "code": "P1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 216,
+     "lengte": 150
+    },
+    "label": "P1",
+    "lengte": 150,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 216,
+    "code": "S1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 216,
+     "lengte": 22
+    },
+    "label": "S1",
+    "lengte": 22,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 216,
+    "code": "P2",
+    "dikte": 2,
+    "exact": {
+     "breedte": 216,
+     "lengte": 150
+    },
+    "label": "P2",
+    "lengte": 150,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 216,
+    "code": "S2",
+    "dikte": 2,
+    "exact": {
+     "breedte": 216,
+     "lengte": 24
+    },
+    "label": "S2",
+    "lengte": 24,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 216,
+    "code": "P3",
+    "dikte": 2,
+    "exact": {
+     "breedte": 216,
+     "lengte": 152
+    },
+    "label": "P3",
+    "lengte": 152,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 18,
+    "code": "E",
+    "dikte": 2,
+    "exact": {
+     "breedte": 18,
+     "lengte": 150
+    },
+    "label": "E",
+    "lengte": 150,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 106,
+    "code": "F1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 106,
+     "lengte": 148
+    },
+    "label": "F1",
+    "lengte": 148,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 105,
+    "code": "F2",
+    "dikte": 2,
+    "exact": {
+     "breedte": 105,
+     "lengte": 148
+    },
+    "label": "F2",
+    "lengte": 148,
+    "meetNa": false
+   }
+  ],
+  "vrij": [],
+  "papier": [
+   {
+    "delen": [
+     {
+      "b": 522,
+      "h": 487,
+      "laag": "kast.binnen",
+      "label": "P1",
+      "methode": "rechthoek",
+      "naam": "vel"
+     }
+    ],
+    "id": "p2",
+    "minimaleVelmaat": {
+     "breedte": 522,
+     "hoogte": 487
+    },
+    "naam": "Binnenpapier",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "kast.binnen"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 540,
+      "h": 505,
+      "laag": "kast.buiten",
+      "label": "P2",
+      "methode": "kast",
+      "naam": "linnen"
+     },
+     {
+      "b": 214,
+      "h": 58,
+      "laag": "binnenlinnen",
+      "label": "P3",
+      "methode": "rechthoek",
+      "naam": "S1"
+     },
+     {
+      "b": 214,
+      "h": 60,
+      "laag": "binnenlinnen",
+      "label": "P4",
+      "methode": "rechthoek",
+      "naam": "S2"
+     },
+     {
+      "b": 148,
+      "h": 54,
+      "laag": "binnenlinnen",
+      "label": "P5",
+      "methode": "rechthoek",
+      "naam": "E1"
+     },
+     {
+      "b": 148,
+      "h": 54,
+      "laag": "binnenlinnen",
+      "label": "P6",
+      "methode": "rechthoek",
+      "naam": "E2"
+     }
+    ],
+    "id": "linnen",
+    "naam": "Linnen",
+    "rol": {
+     "breedte": 1000,
+     "lengteCm": 55
+    },
+    "soort": "linnen",
+    "status": "past",
+    "vellen": 1,
+    "vlakken": [
+     {
+      "status": "past",
+      "vlak": "kast.buiten"
+     },
+     {
+      "status": "past",
+      "vlak": "binnenlinnen"
+     }
+    ]
+   }
+  ],
+  "linnen": [
+   {
+    "aantal": 1,
+    "breedte": 505,
+    "code": "linnen",
+    "lengte": 540
+   },
+   {
+    "aantal": 1,
+    "breedte": 58,
+    "code": "binnenlinnen S1",
+    "lengte": 214
+   },
+   {
+    "aantal": 1,
+    "breedte": 60,
+    "code": "binnenlinnen S2",
+    "lengte": 214
+   },
+   {
+    "aantal": 2,
+    "breedte": 54,
+    "code": "binnenlinnen E",
+    "lengte": 148
+   }
+  ],
+  "scharnieren": [
+   {
+    "breedte": 33,
+    "id": "P1-S1.buiten",
+    "lengte": 216,
+    "platen": ["P1", "S1"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "S1-P2.buiten",
+    "lengte": 216,
+    "platen": ["S1", "P2"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "P2-S2.buiten",
+    "lengte": 216,
+    "platen": ["P2", "S2"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "S2-P3.buiten",
+    "lengte": 216,
+    "platen": ["S2", "P3"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "E1-P2.buiten",
+    "lengte": 150,
+    "platen": ["E1", "P2"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "E2-P2.buiten",
+    "lengte": 150,
+    "platen": ["E2", "P2"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "F1-E1.buiten",
+    "lengte": 150,
+    "platen": ["F1", "E1"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 33,
+    "id": "F2-E2.buiten",
+    "lengte": 150,
+    "platen": ["F2", "E2"],
+    "vlak": "kast.buiten",
+    "zijde": "buiten"
+   },
+   {
+    "breedte": 58,
+    "id": "P1-S1.binnen",
+    "lengte": 214,
+    "platen": ["P1", "S1"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 58,
+    "id": "S1-P2.binnen",
+    "lengte": 214,
+    "platen": ["S1", "P2"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 60,
+    "id": "P2-S2.binnen",
+    "lengte": 214,
+    "platen": ["P2", "S2"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 60,
+    "id": "S2-P3.binnen",
+    "lengte": 214,
+    "platen": ["S2", "P3"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 54,
+    "id": "F1-E1.binnen",
+    "lengte": 148,
+    "platen": ["F1", "E1"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 54,
+    "id": "E1-P2.binnen",
+    "lengte": 148,
+    "platen": ["E1", "P2"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 54,
+    "id": "F2-E2.binnen",
+    "lengte": 148,
+    "platen": ["F2", "E2"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   },
+   {
+    "breedte": 54,
+    "id": "E2-P2.binnen",
+    "lengte": 148,
+    "platen": ["E2", "P2"],
+    "vlak": "binnenlinnen",
+    "zijde": "binnen"
+   }
+  ],
+  "band": [],
+  "hulpmiddelen": [],
+  "sluiting": {
+   "lipje": {
+    "breedte": 8,
+    "lengte": 50
+   },
+   "lus": {
+    "afstandSneden": 10,
+    "breedte": 6,
+    "hoogte": 4,
+    "snedeLengte": 7
+   },
+   "lusOp": "S1",
+   "pen": {
+    "breedte": 7,
+    "dikte": 3,
+    "lengte": 30
+   },
+   "penAan": "P3",
+   "posities": [47.52, 168.48],
+   "rand": 216,
+   "vastgezet": false,
+   "vrijeLengte": 25
+  }
+ },
+ "meldingen": {
+  "papier": [],
+  "stuklijst": [],
+  "template": []
+ },
+ "stappen": [
+  {
+   "nummer": 1,
+   "id": "karton",
+   "soort": "karton",
+   "kop": "Karton snijden",
+   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "beelden": [
+    {
+     "id": "1a",
+     "soort": "snijden",
+     "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["snij:P1", "snij:S1", "snij:P2", "snij:S2", "snij:P3", "snij:E", "snij:F1", "snij:F2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 2,
+   "id": "kast.buiten:kast.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Kast buiten bekleden",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "drogen": "Laat 24 uur drogen onder gewicht.",
+   "beelden": [
+    {
+     "id": "2a",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2"]
+     }
+    },
+    {
+     "id": "2b",
+     "soort": "plaatsen",
+     "zin": "Leg de 9 platen op het linnen, 3 mm uit elkaar.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2"]
+     }
+    },
+    {
+     "id": "2c",
+     "soort": "snijden",
+     "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "2d",
+     "soort": "vouwen",
+     "zin": "Vouw de lange zijden om en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "2e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 3,
+   "id": "kast.binnenlinnen:binnenlinnen",
+   "soort": "bekleed",
+   "fase": 4,
+   "kop": "Kast: binnenlinnen",
+   "uitleg": "Lijm op elke dunne plaat (S1, S2, kopwanden) één strook linnen over de plaat en beide spleten, 15 mm op de buurplaten. Dit is het scharnier.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "lijmen",
+     "zin": "Leg vel P3 plat naast de kast, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P3 losjes voor en houd het boven zijn plaats.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P3 glad op de plaat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "lijmen",
+     "zin": "Leg vel P4 plat naast de kast, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P4 losjes voor en houd het boven zijn plaats.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P4 glad op de plaat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3g",
+     "soort": "lijmen",
+     "zin": "Leg vel P5 plat naast de kast, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3h",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P5 losjes voor en houd het boven zijn plaats.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    },
+    {
+     "id": "3i",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P5 glad op de plaat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
+   "id": "kast.sluiting",
+   "soort": "sluiting",
+   "fase": 5,
+   "kop": "Kast: sluiting",
+   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Proefvouw eerst om de echte inhoud; markeer dan de klepkant en de lus.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "4a",
+     "soort": "snijden",
+     "zin": "Snijd 4 sneden van 6 mm in S1, 10 mm uit elkaar.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"],
+      "actie": ["S1"],
+      "geest": ["P1-S1.binnen:S1", "S1-P2.binnen:S1"]
+     }
+    },
+    {
+     "id": "4b",
+     "soort": "plaatsen",
+     "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"],
+      "gastheer": ["S1"],
+      "actie": ["lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"]
+     }
+    },
+    {
+     "id": "4c",
+     "soort": "lijmen",
+     "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
+     "camera": {
+      "kijk": "boven-achter-links",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["P2", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "gastheer": ["S1"],
+      "geest": ["S1-P2.binnen:S1"],
+      "actie": ["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]
+     }
+    },
+    {
+     "id": "4d",
+     "soort": "plaatsen",
+     "zin": "Lijm het lipje met de pen op P3; het lipje is 25 mm.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "gastheer": ["P3"],
+      "actie": ["pen1", "lipje1", "pen2", "lipje2"]
+     }
+    },
+    {
+     "id": "4e",
+     "soort": "controleren",
+     "zin": "Sluit de doos: de lus gaat over de pen.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"],
+      "actie": ["pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 5,
+   "id": "kast.binnen:kast.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Kast binnen bekleden",
+   "uitleg": "Bekleed elke plaat aan de binnenkant, 2 mm kleiner rondom. Over elk scharnier een binnenscharnier van linnen, g + 2 × 15 breed.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat naast de kast, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "5b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P1 op de platen, 2 mm van de buitenrand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "5c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P1 glad op de platen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "5d",
+     "soort": "aandrukken",
+     "zin": "Druk het papier met het vouwbeen in elke spleet.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "5e",
+     "soort": "controleren",
+     "zin": "Vouw P3 90° omhoog: het scharnier draait licht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "E1", "E2", "F1", "F2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"],
+      "actie": ["P3", "pen1", "lipje1", "pen2", "lipje2", "S2-P3.buiten:P3", "S2-P3.binnen:P3"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 6,
+   "id": "klaar",
+   "soort": "klaar",
+   "kop": "Klaar",
+   "uitleg": "Laat de chitsu open drogen onder gewicht. Dicht ligt het lipje vlak; corrigeer zo nodig 1 mm.",
+   "beelden": [
+    {
+     "id": "6a",
+     "soort": "controleren",
+     "zin": "Klaar: de doos dicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "6b",
+     "soort": "controleren",
+     "zin": "Klaar: de doos open.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    }
+   ]
+  }
+ ],
+ "beeldmodel": {
+  "hash": "461e377475f08b6d",
+  "stappen": 6,
+  "beelden": 27,
+  "fouten": []
+ }
+}

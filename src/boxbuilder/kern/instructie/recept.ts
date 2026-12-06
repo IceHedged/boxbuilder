@@ -13,6 +13,14 @@ import { nieuwBeeld } from "./handeling";
 import { dot, maal, midden, min, plus } from "./geometrie";
 import type { Staat } from "./werkstuk";
 
+/**
+ * Bouwplan 0.8.5, G1 en MT2: een verbetering van een bestaand recept geldt voor de ontwerpen van 0.8.5 (de matrix eist
+ * daar 0 fouten). De 19 bestaande kaarten houden hun beelden: hun referenties van stap A blijven gelijk, hun fouten
+ * staan in de nullijn (D4). Voorstel voor later: de verbetering voor alle kaarten, met nieuwe referenties.
+ */
+export const HERZIEN_085: readonly string[] = ["modulair", "magneetdoos"];
+export const herzien = (r: { template: string }): boolean => HERZIEN_085.includes(r.template);
+
 export interface ReceptContext {
   /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */
   gekanteld?: boolean;
@@ -47,6 +55,7 @@ export class Beelden {
   constructor(private readonly c: ReceptContext, private readonly groep: string) {}
   voeg(x: Partial<Beeld> & Pick<Beeld, "soort" | "zin">): Beeld {
     const b = nieuwBeeld(this.c.stap.nummer, this.lijst.length, { camera: "boven-voor-rechts", groep: this.groep, ...x });
+    if (herzien(this.c.r)) b.papierVolgt = true;
     this.lijst.push(b);
     return b;
   }

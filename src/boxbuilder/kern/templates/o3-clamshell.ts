@@ -11,6 +11,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, ladeDelen, rompBlokken, rompDelen, schotBlokken, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { rompInKast, type Bouwplan } from "../bouwplan";
 import { bakBinnen, binnen, buiten, kastVlakken, ladeVlakken, rompBuiten, schotVlak, vlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
@@ -104,4 +105,11 @@ export const O3: TemplateInfo = {
   segmenten: { bakBoven: gelijkeIndeling("lengte", [1]) },
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  // O3: met de dekselbak op K3
+  return rompInKast(r, true);
+}

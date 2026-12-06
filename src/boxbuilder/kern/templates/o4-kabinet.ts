@@ -10,6 +10,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, ladeDelen, rompBlokken, rompDelen, schotBlokken, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { rompInKast, type Bouwplan } from "../bouwplan";
 import { bakBinnen, binnen, kastVlakken, ladeVlakken, rompBuiten, schotVlak } from "../bekleding/vlakken";
 
 /** S1: dikte van de trekker (lintje, knop of ring), standaard 3. */
@@ -113,4 +114,11 @@ export const O4: TemplateInfo = {
   // SP3 (plan 0.8.2, C): het paneel Sluiting toont de keuze "Pen en lus" / "Geen sluitpennen"
   sluitingKeuze: true,
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  // O4: zonder dekselbak
+  return rompInKast(r, false);
+}

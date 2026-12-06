@@ -16,6 +16,9 @@ import { D4 } from "./d4-vleugelkubus";
 import { D6 } from "./d6-molenwiek";
 import { D7 } from "./d7-middenklep";
 import { VEELHOEK } from "./veelhoekbak";
+import { MODULAIR } from "../modulair/bouw";
+import { STANDAARD_MODULAIR } from "../modulair/boom";
+import { MAGNEETDOOS } from "./magneetdoos";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -24,6 +27,7 @@ import { vulBekleding } from "../bekleding/toewijzing";
 import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
+import { groep } from "../bouwplan";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
 function kraagdoosVlakken(m: Maten): Bekledingsvlak[] {
@@ -79,6 +83,18 @@ const KRAAGDOOS: TemplateInfo = {
       meldingen: m.meldingen.map((x) => ({ code: x.code, waarden: { hd: x.hd, minimum: x.minimum } })),
     };
   },
+  // OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van de kraagdoos, in de volgorde van BV1
+  bouwplan: () => ({
+    delen: [
+      { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
+      { id: "kraag", soort: "kraag", bij: groep("kraag") },
+      { id: "deksel", soort: "deksel", bij: groep("deksel") },
+    ],
+    samen: [
+      { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
+      { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
+    ],
+  }),
 };
 
 /** Templates die in deze versie gebouwd zijn, in de volgorde van de templatekeuze. */
@@ -98,6 +114,8 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   d6: D6,
   d7: D7,
   veelhoek: VEELHOEK,
+  modulair: MODULAIR,
+  magneetdoos: MAGNEETDOOS,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {
@@ -186,6 +204,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
     },
     bekleding: [],
   };
+  // H27, MA1 (bouwplan 0.8.5, MD1): een modulair ontwerp heeft zijn boom (van de kaart, of een bak met één vak)
+  if (template === "modulair") ontwerp.modulair = structuredClone(preset?.modulair ?? STANDAARD_MODULAIR);
   if (Object.keys(segmentIndeling).length > 0) {
     ontwerp.segmenten = Object.fromEntries(
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
@@ -201,6 +221,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "o1", naam: "template.o1" },
   { template: "o1", preset: "pennenbak", naam: "preset.pennenbak" },
   { template: "o2", naam: "template.o2" },
+  // H28, MG14 (0.8.5, MM9): de Magneetdoos, in de groep Dozen direct na de scharnierdoos
+  { template: "magneetdoos", naam: "template.magneetdoos" },
   { template: "o3a", naam: "template.o3a" },
   { template: "o3", naam: "template.o3" },
   { template: "o4", naam: "template.o4" },
@@ -216,6 +238,10 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "d6", naam: "template.d6" },
   { template: "d7", naam: "template.d7" },
   { template: "veelhoek", naam: "template.veelhoek" },
+  // Bouwplan 0.8.5, MU12: de groep Modulair (H27)
+  { template: "modulair", preset: "leeg", naam: "preset.leeg" },
+  { template: "modulair", preset: "naaidoos", naam: "preset.naaidoos" },
+  { template: "modulair", preset: "schrijfdoos", naam: "preset.schrijfdoos" },
 ];
 
 /**
@@ -226,6 +252,8 @@ export function kaartNaam(o: Ontwerp): string {
   const p = (k: string) => o.parameters[k]?.waarde;
   if (o.template === "chitsu") return (p("kleppen") ?? 0) === 0 ? "preset.A" : (p("verhouding") ?? 0.5) === 0.5 ? "preset.B" : "preset.C";
   if (o.template === "bakkentoren") return (p("bovenkant") ?? 0) === 1 ? "preset.d5" : "template.bakkentoren";
+  // H27: een modulaire doos is geen kaart meer zodra de boom verandert; de titel is de naam van de template
+  if (o.template === "modulair") return "template.modulair";
   for (const k of KAARTEN.filter((x) => x.template === o.template && x.preset)) {
     const preset = TEMPLATE_INFO[o.template].presets.find((x) => x.id === k.preset);
     if (preset && Object.entries(preset.parameters).every(([n, w]) => p(n) === w)) return k.naam;

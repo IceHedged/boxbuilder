@@ -113,7 +113,8 @@ export function rondeSchaal(s: number): number {
 const heeftActie = (b: Beeld) => b.delen.some((d) => d.rol === "actie") || b.papier.some((p) => p.actie) || (b.doel?.length ?? 0) > 0;
 const doelVan = (b: Beeld) => {
   const doel = new Set((b.doel ?? []).map((d) => `${d.blok}#${d.index}`));
-  return (v: Veelhoek) => v.actie === true || doel.has(v.id);
+  // (O7, zoals BC2: een eerder geplakt paneel op het doelvlak hoort bij dat vlak; H27, MR20: de lus komt op de omslag)
+  return (v: Veelhoek) => v.actie === true || doel.has(v.id) || (v.vastOp !== undefined && doel.has(v.vastOp));
 };
 
 /** KH3: de camera met de meeste zichtbaarheid van de actiedelen (zonder geest); gelijk (± 2 %): boven-voor-rechts. */
@@ -139,11 +140,29 @@ export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   return { ...blok, max: [blok.max[0], blok.min[1] + Math.max(3, h / 10), blok.max[2]] };
 }
 
+/** Het paneel ligt op één zijvlak van het blok (alle punten binnen 0,6 mm van dat vlak en van het blok). */
+function ligtOp(punten: Vec3[], blok: BeeldDeel["blok"]): boolean {
+  if (blok.materiaal !== "karton" || blok.vorm || blok.prisma) return false;
+  const e = 0.6;
+  if (!punten.every((q) => [0, 1, 2].every((i) => q[i]! >= blok.min[i]! - e && q[i]! <= blok.max[i]! + e))) return false;
+  return [0, 1, 2].some((i) => punten.every((q) => Math.abs(q[i]! - blok.min[i]!) < e) || punten.every((q) => Math.abs(q[i]! - blok.max[i]!) < e));
+}
+
 /** O7, WS5 (plan 0.8.1, P4): een geplakt paneel volgt zijn blok: is het blok een geest of afgesneden, dan het paneel ook. */
 export function volgBlok(b: Beeld): boolean {
   let nieuw = false;
   for (const p of b.papier) {
-    if (!p.vastOp || p.geest) continue;
+    if (p.geest) continue;
+    if (!p.vastOp) {
+      // O7 (bouwplan 0.8.5): een paneel van deze stap dat al op een wand ligt (geen actiedeel meer)
+      if (!b.papierVolgt || p.actie || p.punten.length < 3) continue;
+      const op = b.delen.find((x) => (x.geest || x.doorsnede) && ligtOp(p.punten, x.vol ?? x.blok));
+      if (op) {
+        p.geest = true;
+        nieuw = true;
+      }
+      continue;
+    }
     const d = b.delen.find((x) => x.blok.id === p.vastOp!.split("#")[0]);
     if (d && (d.geest || d.doorsnede)) {
       p.geest = true;
@@ -242,6 +261,29 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
 
+/** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
+function zichtNaSnijden(b: Beeld, k: Kijk): number {
+  const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+  maakGeesten(kopie, 90, true);
+  const doel = doelVan(kopie);
+  return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
+}
+
+/**
+ * MS1, MH5 (blinde lezer, 0.8.5): de maat van een spleet die aan beide zijden ligt (`overkant`), staat aan de verre
+ * zijde: daar kijkt de camera van boven in de spleet (van de wand naar de bak is naar de camera toe). Aan de nabije
+ * zijde ligt de spleet achter de wand.
+ */
+export function kiesZijde(b: Beeld): void {
+  if (!b.maten.some((m) => m.overkant)) return;
+  const naarCamera = [b.camera.includes("rechts") ? 1 : -1, b.camera.includes("voor") ? 1 : -1];
+  b.maten = b.maten.map((m) => {
+    if (!m.overkant) return m;
+    const naarBak = (m.naar[0] - m.van[0]) * naarCamera[0]! + (m.naar[2] - m.van[2]) * naarCamera[1]!;
+    return naarBak >= 0 ? m : { ...m, van: m.overkant.van, naar: m.overkant.naar, overkant: { van: m.van, naar: m.naar } };
+  });
+}
+
 /**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
@@ -259,11 +301,14 @@ export function pasCameraToe(m: Beeldmodel): void {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
       // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
-      if (b.vanBinnen && heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
+      // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
+      // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien
+      const meet = (k: Kijk) => (b.inBak ? zichtNaSnijden(b, k) : zichtDeel(veelhoekenVan(b), doelVan(b), k));
+      if (b.vanBinnen && heeftActie(b) && meet(b.camera) < 0.6) {
         const groep = b.camera;
         let beste: { k: Kijk; zicht: number } | undefined;
         for (const k of [TEGENOVER[groep]!, ...CAMERAS.filter((x) => x !== groep && x !== TEGENOVER[groep]), groep]) {
-          const z = zichtDeel(veelhoekenVan(b), doelVan(b), k);
+          const z = meet(k);
           if (!beste || z > beste.zicht + 0.05) beste = { k, zicht: z };
           if (z >= 0.6) break;
         }
@@ -271,7 +316,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
-      maakGeesten(b, 90, binnen);
+      maakGeesten(b, 90, binnen || !!b.inBak);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       volgBlok(b);
@@ -294,6 +339,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
     }
     nieuw.forEach((b, i) => {
+      kiesZijde(b);
       b.letter = letterVan(i);
       b.id = `${s.nummer}${b.letter}`;
     });

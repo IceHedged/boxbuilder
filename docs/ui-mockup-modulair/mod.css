@@ -1,0 +1,80 @@
+/* Mockup 0.8.5 – alleen wat de modulaire doos toevoegt. De rest komt uit basis.css en bb.css (stijl van de app). */
+.gereedschap .rooster hr { grid-column: 1 / -1; width: 100%; border: 0; border-top: 1px solid var(--rand); margin: 2px 0; }
+.gereedschap .knop.vast::after { content: ""; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--vermiljoen); }
+.gereedschap .knop { position: relative; }
+.studio3d canvas { touch-action: none; cursor: default; }
+.mtip { position: absolute; z-index: 40; max-width: 300px; background: var(--inkt); color: var(--papier); padding: 6px 9px; font-size: 12px; line-height: 1.35; pointer-events: none; border-radius: 2px; }
+.mtip b { display: block; }
+.mtip span { opacity: .8; }
+.mtoast { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 50; background: var(--papier); border: 1px solid var(--vermiljoen); box-shadow: 0 6px 18px var(--schaduw); padding: 9px 14px; font-size: 13px; max-width: 520px; display: flex; gap: 10px; align-items: flex-start; }
+.mtoast .ic { width: 18px; height: 18px; color: var(--vermiljoen); flex: none; }
+.mtoast span { color: var(--inkt-70); display: block; }
+.pad { display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.pad b { font-weight: 700; }
+.pad i { font-style: normal; color: var(--inkt-55); }
+.zij { width: 236px; max-height: 300px; }
+.zij .lijf { overflow: auto; min-height: 0; }
+.zij .lijst li { cursor: default; }
+.zij .lijst li.nu { background: var(--verm-zacht); }
+.zij .lijst li .r { margin-left: auto; color: var(--inkt-55); font-size: 11px; }
+.zij .lijst li .nr { width: 16px; text-align: right; color: var(--inkt-55); }
+.beeldv { width: 236px; }
+.beeldv label { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 8px; padding: 4px 8px; font-size: 12px; }
+.beeldv input[type="range"] { accent-color: var(--inkt); width: 100%; }
+.editor { width: 420px; }
+.editor .lijf { padding: 8px; display: grid; gap: 8px; }
+.editor svg { width: 100%; height: auto; background: #fff; border: 1px solid var(--rand); display: block; }
+.editor .tw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.editor figure { margin: 0; }
+.editor figcaption { font-size: 11px; color: var(--inkt-70); padding-top: 3px; }
+.editor .rij { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.mat { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; border: 1px solid var(--rand); border-radius: 9px; padding: 0 7px 0 3px; height: 18px; color: var(--inkt-70); font-weight: 400; }
+.mat::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--inkt-30); background: var(--k, #a8a49a); }
+.vr select { width: 100%; height: 24px; border: 1px solid var(--rand); background: var(--papier); font: inherit; border-radius: 2px; }
+.vr .veld input { width: 100%; }
+.eg .chips { padding: 2px 4px 4px; }
+.later { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 17; background: var(--inkt); color: var(--papier); padding: 4px 12px; font-size: 12px; border-radius: 11px; }
+.maatlaag text { font: 700 12px var(--letter); }
+/* bladen: export en controle */
+.vellen { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; }
+.vel { background: #fff; border: 1px solid var(--rand); box-shadow: 0 2px 10px var(--schaduw); padding: 18px 20px 14px; display: grid; gap: 10px; }
+.vel header { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--inkt); padding-bottom: 5px; }
+.vel header b { font-size: 22px; }
+.vel header h3 { margin: 0; font-size: 16px; }
+.vel header span { margin-left: auto; font-size: 11px; color: var(--inkt-70); }
+.vel .beelden { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vel figure { margin: 0; border: 1px solid var(--rand); }
+.vel figure svg { width: 100%; height: auto; display: block; }
+.vel figcaption { border-top: 1px solid var(--rand); padding: 6px 8px; font-size: 13px; line-height: 1.35; min-height: 52px; }
+.vel figcaption b { margin-right: 6px; }
+.vel .nodig { font-size: 12px; color: var(--inkt-70); }
+.blad .tw2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; align-items: start; }
+.nwic { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.nwic div { border: 1px solid var(--rand); padding: 10px 6px 6px; text-align: center; font-size: 12px; background: var(--papier); }
+.nwic svg { width: 32px; height: 32px; display: block; margin: 0 auto 6px; }
+.nwic small { color: var(--inkt-70); display: block; }
+.tkaart img { width: 100%; height: 150px; object-fit: contain; display: block; background: var(--werkvlak); }
+/* 0.8.5 ronde 2: bak in bak, optiebalk, magneten op maat, beelden van de export */
+.opties .pad { flex: 0 1 auto; min-width: 60px; overflow: hidden; }
+.pad button { border: 0; background: transparent; padding: 0 2px; font: inherit; color: var(--inkt-70); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.pad button:hover { color: var(--inkt); }
+.opties .zacht { font-size: 12px; flex: none; }
+.opties .chips { flex-wrap: nowrap; }
+.tknop[aria-pressed="true"] { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
+.tknop:disabled { color: var(--inkt-30); }
+.vr .mauto { justify-content: center; font-size: 12px; }
+.subkop[data-mag] { cursor: default; }
+.subkop.nu { color: var(--vermiljoen); font-weight: 700; }
+.zij .lijst li.inbak { color: var(--inkt-70); }
+.vel .beeld { position: relative; background: #fff; }
+.vel .beeld img { width: 100%; height: auto; display: block; }
+.vel .beeld .ov { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vel .beeld .ov text { font: 700 11px var(--letter); }
+.vel .beeld.plat { display: grid; align-items: center; aspect-ratio: 520 / 400; }
+.blad table.bc td { vertical-align: top; }
+.blad table.bc td:first-child { white-space: nowrap; }
+.oordeel { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 18px; background: var(--inkt); color: var(--papier); }
+.oordeel.fout { background: var(--vermiljoen); }
+.nwic .hk { display: inline-block; margin-top: 5px; padding: 0 7px; border-radius: 9px; font-size: 11px; line-height: 17px; border: 1px solid var(--rand); color: var(--inkt-70); }
+.nwic .hk.u { background: var(--inkt); color: var(--papier); border-color: var(--inkt); }
+.nwic .hk.v { border-color: var(--vermiljoen); color: var(--vermiljoen); }

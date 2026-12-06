@@ -82,6 +82,11 @@ class Bouw {
     return this.doos((b) => b.groep === g);
   }
 
+  /** H27, MA7: de schotten van de doos zelf; een schot in een losse bak (MR9) heeft een eigen hoogte, niet hs. */
+  schotVanDoos(): Doos | null {
+    return this.doos((b) => b.groep === "schot" && (b.segment ?? "bak") === "bak");
+  }
+
   alles(): Doos | null {
     return this.doos(() => true);
   }
@@ -152,6 +157,14 @@ function bakMaten(b: Bouw, bodem = "A", wand = "B1") {
 }
 
 const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
+  // H27, MA2 (bouwplan 0.8.5): de basisdoos van de modulaire doos heeft de maatlijnen van O1 (bak) of O2 (scharnierdoos)
+  modulair: (b) => {
+    if (b.groep("kast")) PER_TEMPLATE.o2!(b);
+    else PER_TEMPLATE.o1!(b);
+    // H11.2: zonder schotten (één vak) staat hs op de bodem, in het midden van de bak (zoals bij de lade van D7)
+    const bin = b.binnen("A", "B1");
+    if (!b.schotVanDoos()) b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);
+  },
   kraagdoos: (b) => {
     const bin = bakMaten(b);
     const kraag = b.groep("kraag");
@@ -162,15 +175,27 @@ const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
   },
   o1: (b) => {
     bakMaten(b);
-    b.rand("hs", b.groep("schot"), 1);
+    b.rand("hs", b.schotVanDoos(), 1);
   },
   o2: (b) => {
     const bin = bakMaten(b);
-    b.rand("hs", b.groep("schot"), 1);
+    b.rand("hs", b.schotVanDoos(), 1);
     const bak = b.groep("bak");
     const kast = b.groep("kast");
     b.vanaf("uk", bak && kast ? [bak.max[0], kast.min[1], 0] : null, 0);
     b.vanaf("g", kast && bin ? [0, bin.max[1], kast.min[2]] : null, 1);
+  },
+  // H28, MG15 (0.8.5): de Magneetdoos: zoals O2, met de hoogte van de voorklep K4 (zonder schot: hs vanaf de bodem)
+  magneetdoos: (b) => {
+    const bin = bakMaten(b);
+    const schot = b.groep("schot");
+    if (schot) b.rand("hs", schot, 1);
+    else b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);
+    const bak = b.groep("bak");
+    const kast = b.groep("kast");
+    b.vanaf("uk", bak && kast ? [bak.max[0], kast.min[1], 0] : null, 0);
+    b.vanaf("g", kast && bin ? [0, bin.max[1], kast.min[2]] : null, 1);
+    b.rand("K4", b.doos(["K4"]), 1, "K4");
   },
   o3a: (b) => {
     const bak = b.groep("bak");

@@ -31,6 +31,14 @@ function heelUit(l: Ladebeweging): boolean {
 }
 
 /**
+ * TK2, TK12: schuift er eerst iets weg (de kappen van D7, het deksel van de bakkentoren D5) vóór de scharnieren
+ * opengaan? Dan bewegen die lades met de scharnieren dicht; elke andere lade gaat uit als de scharnieren open zijn.
+ */
+export function eerstSchuiven(r: Pick<Beweging, "scharnieren" | "lades">): boolean {
+  return (r.lades ?? []).some((l) => l.botsing || l.id === "deksel") && (r.scharnieren?.length ?? 0) > 0;
+}
+
+/**
  * TK2, AZ4: de stand bij één schuif t (0 = dicht, 1 = open). D7: eerst de kappen uit, dan de klep open. Lades
  * 60 % uit, het losse deksel naast de bak.
  * TK12 (bouwplan 0.8.4): ook een lade `deksel` met scharnieren (bakkentoren D5) gaat eerst helemaal af (t 0–0,5),
@@ -38,9 +46,9 @@ function heelUit(l: Ladebeweging): boolean {
  */
 export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number): Stand {
   const lades = r.lades ?? [];
-  const eerstSchuiven = lades.some((l) => l.botsing || l.id === "deksel") && (r.scharnieren?.length ?? 0) > 0;
-  const schuif = eerstSchuiven ? Math.min(1, 2 * t) : t;
-  const open = eerstSchuiven ? Math.max(0, 2 * t - 1) : t;
+  const eerst = eerstSchuiven(r);
+  const schuif = eerst ? Math.min(1, 2 * t) : t;
+  const open = eerst ? Math.max(0, 2 * t - 1) : t;
   return {
     open,
     lades: Object.fromEntries(lades.map((l) => [l.id, heelUit(l) ? schuif : LADE_OPEN * schuif])),

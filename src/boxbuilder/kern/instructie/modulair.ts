@@ -1,0 +1,328 @@
+// H27.11 (MR20, MR23–MR25), bouwplan 0.8.5 MH2: de eigen beelden van de modulaire doos: "steun tegen de wand" (lijmvlak,
+// richtlijnen, de maat van de hoogte), "bak op de steunen" (richtlijnen, de speling) en de lussen van een losse bak.
+// Geen reservebeeld (BC14) en geen tweede weg naar een tekening (G6): de recepten leveren beelden als elk ander recept.
+// Geen DOM.
+import { GROEP_STEUN, LUS, type BakPlaats, type SteunPlaats } from "../modulair/modules";
+import type { Samenvoeging } from "../onderdelen";
+import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
+import { standVan, tafelHoeken } from "../stand";
+import { dikten } from "../templates/gemeen";
+import type { Beeld, BeeldPapier, BeeldSymbool } from "./handeling";
+import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
+import { delenVan, g, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
+import { schotFlappen } from "./samenvoegen";
+
+const OMLAAG: Vec3 = [0, -1, 0];
+const OMHOOG: Vec3 = [0, 1, 0];
+
+/** HM7 a: delen die wachten, liggen rechts naast het werkstuk (20 mm vrij), op de tafel. */
+function naast(delen: Blok3D[], werkstuk: Blok3D[]): Blok3D[] {
+  if (delen.length === 0) return [];
+  const hd = omhulling(delen);
+  const hw = omhulling(werkstuk.length ? werkstuk : delen);
+  return verplaats(delen, [hw.max[0] + 20 - hd.min[0], hw.min[1] - hd.min[1], 0]);
+}
+
+/** HM7 c: het symbool drogen van de stap. */
+const drogen = (c: ReceptContext): BeeldSymbool[] => (c.stap.drogen ? [{ soort: "drogen", tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : []);
+
+/** De as waarlangs een steun ligt: langs de achter- en voorwand (x) of langs de zijwanden (z). */
+const langsX = (x: SteunPlaats) => x.zijde === "achter" || x.zijde === "voor";
+
+/**
+ * H27, MR23, MR25 (MR12): steunen plaatsen. Per ronde de steunen van één hoogte tegen één paar wanden, de hoge eerst:
+ * a. lijm op de wand (of op de hogere steun), op de plaats van de steun; b. de steun recht van boven op de beklede
+ * bodem, tegen de wand, met richtlijnen. Tot slot: aandrukken, met de maat van de hoogte.
+ */
+export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
+  const perId = new Map(dicht.map((b) => [b.id, b]));
+  const soort = c.r.modulair?.steunen.find((x) => x.id === s.delen.at(-1));
+  const alle = (soort ? soort.exemplaren.flat() : (s.steunen ?? [])).filter((x) => perId.has(x.blok));
+  if (alle.length === 0) return [];
+  const eigen = new Set(alle.map((x) => x.blok));
+  const rest = dicht.filter((b) => !eigen.has(b.id));
+  const rondes: SteunPlaats[][] = [];
+  for (const x of alle) {
+    const r = rondes.find((q) => q[0]!.hoogte === x.hoogte && langsX(q[0]!) === langsX(x));
+    if (r) r.push(x);
+    else rondes.push([x]);
+  }
+  // MR12: de hoge steunen eerst: zij staan tegen de wand, de lagere daarbinnen
+  rondes.sort((a, b) => b[0]!.hoogte - a[0]!.hoogte);
+  const geplaatst: Blok3D[] = [];
+  const alleFlappen: BeeldPapier[] = [];
+  rondes.forEach((ronde, ri) => {
+    const blokken = ronde.map((x) => perId.get(x.blok)!);
+    const wachtend = rondes.slice(ri + 1).flat().map((x) => perId.get(x.blok)!);
+    const vast = [...rest, ...geplaatst];
+    // HM1, N40: het lijmvlak: het zijvlak van de wand (of van de hogere steun) waar de steun tegenaan komt
+    const contact = ronde.flatMap((x) => contactVlakken([perId.get(x.blok)!], vast, false, 1).filter((k) => dot(k.normaal, x.richting) < -0.999));
+    const doelIds = new Set(contact.map((k) => k.gastheer.blok));
+    const opSteun = doelIds.size > 0 && [...doelIds].every((id) => eigen.has(id));
+    const zijden = [...new Set(ronde.map((x) => x.zijde))];
+    const wand = opSteun ? "wand.steunen" : `wand.${zijden.length === 1 ? zijden[0] : langsX(ronde[0]!) ? "achterVoor" : "linksRechts"}`;
+    const code = [...new Set(blokken.map((b) => b.code))].join(", ");
+    const meer = blokken.length > 1 ? "steunen" : "steun";
+    const lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    const doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+    // MR2, H11.2 (SC6 c): de flappen van 8 mm aan de uiteinden komen op de wand of het schot ernaast, aan de vrije
+    // zijde van de steun (aan de zijde van de wand is geen ruimte)
+    const flappen = ronde.flatMap((x) => {
+      const vrij = (langsX(x) ? x.richting[2] : x.richting[0]) > 0 ? "min" : "max";
+      // MR12: een lagere steun komt met zijn kopse kant over de flap van de hoge steun. De flap ligt op het papier van
+      // de wand, 0,1 mm buiten het eind van de steun (het recept van het schot tekent hem 0,3 mm erbinnen; daar staat
+      // hier de lagere steun)
+      const as = langsX(x) ? 0 : 2;
+      return schotFlappen(c, [perId.get(x.blok)!])
+        .filter((f) => f.id.endsWith(`:${vrij}`))
+        .map((f) => ({ ...f, punten: f.punten.map((q): Vec3 => q.map((w, i) => (i === as ? w + (f.id.includes(":min:") ? -0.4 : 0.4) : w)) as Vec3) }));
+    });
+    alleFlappen.push(...flappen);
+    // a. lijm op de wand; de steunen liggen ernaast
+    const a = uit.voeg({
+      soort: "lijmen",
+      zin: zin(`beeld.${meer}Lijm`, { code }, { wand }),
+      noemt: [wand, code],
+      delen: [...delenVan(vast, (b) => (doelIds.has(b.id) ? "actie" : "rest")), ...delenVan(naast([...blokken, ...wachtend], vast), () => "rest")],
+      symbolen: [{ soort: "lijm" }],
+    });
+    a.lijm = lijm;
+    a.doel = doel;
+    a.inBak = true;
+    // b. de steun recht van boven, tot op de beklede bodem (HM2: de baan is vrij)
+    const d = afstandVan(blokken, vast, OMHOOG);
+    const botst = baanVrij(blokken, vast, OMHOOG, d);
+    if (botst) throw new Error(`HM2: geen vrije baan (${botst}) voor ${s.id}`);
+    const begin = verplaats(blokken, maal(OMHOOG, d));
+    const b = uit.voeg({
+      soort: "plaatsen",
+      zin: zin(`beeld.${meer}Plaats`, { code }, { wand }),
+      noemt: [wand, code],
+      delen: [...delenVan(vast, (z) => (doelIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(naast(wachtend, vast), () => "rest"), ...delenVan(begin, () => "actie")],
+    });
+    b.beweging = { actie: blokken.map((z) => z.id), richting: OMLAAG, afstand: d, begin: middenVan(begin), eind: middenVan(blokken) };
+    blokken.forEach((z, i) => {
+      const vp = voorPunt([begin[i]!], OMLAAG);
+      b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
+      b.richtlijnen.push(...richtlijnen([begin[i]!], [z], OMLAAG));
+    });
+    b.lijm = lijm;
+    b.doel = doel;
+    b.inBak = true;
+    if (flappen.length) b.papier = flappen.map((f) => ({ ...f, punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
+    geplaatst.push(...blokken);
+  });
+  // c. aandrukken; MR25: de maat van de hoogte (de bovenkant van de steun boven de beklede bodem), per hoogte één maat
+  const hoogten = [...new Set(alle.map((x) => x.hoogte))].sort((p, q) => q - p);
+  const e = uit.voeg({
+    soort: "aandrukken",
+    zin: zin(hoogten.length > 1 ? "beeld.steunAanMeer" : "beeld.steunAan", { h: hoogten.map(g).join(" / ") }),
+    noemt: ["lid.steun"],
+    delen: [...delenVan(rest, () => "rest"), ...delenVan(geplaatst, () => "actie")],
+    symbolen: [{ soort: "aandrukken" }, ...drogen(c)],
+  });
+  hoogten.forEach((h, i) => {
+    // (de steun tegen de achter- of de linkerwand: zijn binnenkant ligt naar de kijker)
+    const x = alle.find((q) => q.hoogte === h && (q.zijde === "achter" || q.zijde === "links")) ?? alle.find((q) => q.hoogte === h)!;
+    const z = perId.get(x.blok)!;
+    // MH5 (blinde lezer): aan het eind van de steun dat de lezer ziet: links (steun achter of voor) of achter (steun
+    // links of rechts); het andere eind staat achter een wand die naar de kijker toe staat
+    const langs = (as: 0 | 2): number => (x.richting[as] === 0 ? z.min[as] : x.richting[as] > 0 ? z.min[as] : z.max[as]);
+    const hoek: Vec3 = [langs(0), z.min[1], langs(2)];
+    e.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: h, naam: "h", ...(i === 0 ? { hoofd: true } : {}) });
+  });
+  e.inBak = true;
+  if (alleFlappen.length) e.papier = alleFlappen;
+  const top = omhulling(geplaatst);
+  const m = middenVan(geplaatst);
+  const bx = (top.max[0] - top.min[0]) * 0.2;
+  e.pijlen.push({ soort: "zigzag", van: [m[0] - bx, top.max[1] + 6, m[2]], naar: [m[0] + bx, top.max[1] + 6, m[2]] });
+  return uit.lijst;
+}
+
+/** H27, MR24, HM3: wat in een bak zit en meegaat als hij in zijn cel komt: zijn schotten, zijn steunen en zijn eigen bakken. */
+export function inhoudVan(c: Pick<ReceptContext, "samen" | "samenvoegingen">, bak: string): Set<string> {
+  const uit = new Set<string>();
+  const loop = (id: string) => {
+    for (const d of c.samen?.get(id) ?? [id]) {
+      if (uit.has(d)) continue;
+      uit.add(d);
+      for (const k of c.samenvoegingen.filter((x) => x.cel && x.delen[0] === d)) loop(k.delen.at(-1)!);
+    }
+  };
+  loop(bak);
+  return uit;
+}
+
+/** De naam van een losse bak in een zin: "de losse bak", "losse bak 2"; meer exemplaren: "de losse bakken". */
+const bakNaam = (id: string, meer: boolean) => `${meer ? "leden" : "lid"}.${id}`;
+
+/**
+ * H27, MR24, MR25: een losse bak passen. De bak is helemaal klaar (ook zijn eigen bakken, HM3) en de doos staat open.
+ * a. de bak zakt recht in zijn vak, tot op de steunen (niveau 2 en hoger) of op de bodem, met richtlijnen;
+ * b. hij past zonder klemmen: de maat van de speling (MS1). Een schuifbak (MR19) schuift over de steunen heen en terug.
+ */
+export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beeld[] {
+  const zicht = new Set(c.stap.zichtbaar);
+  // MR24: een scharnierdoos ligt open op de tafel (HM4): de bak komt van boven
+  const hangt = (c.r.scharnieren?.length ?? 0) > 0;
+  const stand = standVan(c.r, hangt ? { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) } : { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
+  const bakId = s.delen.at(-1)!;
+  const meeIds = new Set([...inhoudVan(c, bakId)].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
+  const plaatsen = (s.cel ?? []).filter((e) => e.blokken.some((id) => zicht.has(id)));
+  if (plaatsen.length === 0) return [];
+  // HM3: per exemplaar de bak met wat erin zit (binnen zijn omtrek)
+  const groepen = plaatsen.map((e) => {
+    const bak = stand.filter((b) => e.blokken.includes(b.id));
+    const h = omhulling(bak);
+    const erin = (b: Blok3D) => b.min[0] >= h.min[0] - 0.5 && b.max[0] <= h.max[0] + 0.5 && b.min[2] >= h.min[2] - 0.5 && b.max[2] <= h.max[2] + 0.5 && b.min[1] >= h.min[1] - 0.5;
+    return { e, bak, h, blokken: stand.filter((b) => meeIds.has(b.id) && erin(b)) };
+  });
+  const actie = groepen.flatMap((x) => x.blokken);
+  const actieIds = new Set(actie.map((b) => b.id));
+  const rest = stand.filter((b) => !actieIds.has(b.id));
+  const eerste = plaatsen[0]!;
+  const meer = plaatsen.length > 1;
+  const naam = bakNaam(bakId, meer);
+  const gastheer = `gastheer.${s.delen[0]}`;
+  // het vlak waar de bak op rust: de bovenkant van de steunen of de bodem
+  const rust = contactVlakken(groepen.flatMap((x) => x.bak), rest, false, 1).filter((k) => k.normaal[1] > 0.5);
+  const rustIds = new Set(rust.map((k) => k.gastheer.blok));
+  // MH5 (blinde lezer), MR24: een steun die deze bak niet draagt (de bak staat ertussen op de bodem, of zij hoort bij
+  // een ander niveau), heeft in dit beeld geen code: met de code ernaast leest de lezer "tot op de steunen"
+  const restDelen = () =>
+    delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")).map((x) => {
+      if (x.blok.groep !== GROEP_STEUN || rustIds.has(x.blok.id)) return x;
+      const { code: _c, ...zonder } = x;
+      void _c;
+      return zonder;
+    });
+  const d = afstandVan(actie, rest, OMHOOG);
+  const botst = baanVrij(actie, rest, OMHOOG, d);
+  if (botst) throw new Error(`HM2: geen vrije baan (${botst}) voor ${s.id}`);
+  const begin = verplaats(actie, maal(OMHOOG, d));
+  const op = eerste.opSteunen ? "OpSteunen" : "InVak";
+  const a = uit.voeg({
+    soort: "plaatsen",
+    zin: meer ? zin(`beeld.bakken${op}`, {}, { actie: naam }) : eerste.enigVak ? zin(`beeld.bak${op}In`, {}, { actie: naam, gastheer }) : zin(`beeld.bak${op}`, { vak: eerste.vak }, { actie: naam }),
+    noemt: [naam],
+    delen: [...restDelen(), ...delenVan(begin, () => "actie")],
+  });
+  a.beweging = { actie: actie.map((z) => z.id), richting: OMLAAG, afstand: d, begin: middenVan(begin), eind: middenVan(actie) };
+  // KH4, HM6: een bak op de bodem van één van meer vakken: het doel is de opening van zijn vak (een streeplijn op de
+  // rand van de schotten, met het nummer van het vak), niet de hele bodem van de doos. De bodem van een smal, diep vak
+  // is ook in het echt niet te zien; de bodems van de andere vakken horen niet bij deze handeling.
+  const inVakOpBodem = !eerste.opSteunen && !eerste.enigVak;
+  if (!inVakOpBodem) a.doel = rust.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  else if (!meer) {
+    const hb = groepen[0]!.h;
+    const [sx, sz] = [eerste.speling.lengte, eerste.speling.breedte];
+    const om = rest.filter((z) => z.max[1] > hb.min[1] + 1 && z.min[0] <= hb.max[0] + 3 && z.max[0] >= hb.min[0] - 3 && z.min[2] <= hb.max[2] + 3 && z.max[2] >= hb.min[2] - 3);
+    const y = Math.max(hb.min[1], ...om.map((z) => z.max[1]));
+    a.vak = { punten: [[hb.min[0] - sx, y, hb.min[2] - sz], [hb.max[0] + sx, y, hb.min[2] - sz], [hb.max[0] + sx, y, hb.max[2] + sz], [hb.min[0] - sx, y, hb.max[2] + sz]], nummer: String(eerste.vak) };
+  }
+  a.inBak = true;
+  for (const x of groepen) {
+    const boven = verplaats(x.bak, maal(OMHOOG, d));
+    const vp = voorPunt(boven, OMLAAG);
+    a.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
+    a.richtlijnen.push(...richtlijnen(boven, x.bak, OMLAAG));
+  }
+  const { p } = dikten(c.o);
+  const rond = (n: number) => Math.round(n * 10) / 10;
+  const meetNa: BeeldSymbool[] = c.stap.meetNa ? [{ soort: "meetNa" }] : [];
+  const h = groepen[0]!.h;
+  const mx = (h.min[0] + h.max[0]) / 2;
+  const mz = (h.min[2] + h.max[2]) / 2;
+  if (eerste.schuif) {
+    // MR19: de schuifbak schuift over de steunen naar de andere kant van zijn cel: de maat van de speling dwars
+    const as = eerste.schuif.as === "lengte" ? 0 : 2;
+    const weg: Vec3 = [0, 0, 0];
+    weg[as] = 1;
+    const ver = verplaats(actie, maal(weg, eerste.schuif.weg));
+    const sp = rond(eerste.schuif.as === "lengte" ? eerste.speling.breedte : eerste.speling.lengte);
+    const b = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifbakPast", { s: g(sp) }, { actie: naam }), noemt: [naam], delen: [...restDelen(), ...delenVan(ver, () => "actie")], symbolen: meetNa });
+    b.beweging = { actie: actie.map((z) => z.id), richting: weg, afstand: eerste.schuif.weg, begin: middenVan(actie), eind: middenVan(ver) };
+    b.inBak = true;
+    const voor = voorPunt(verplaats(groepen[0]!.bak, maal(weg, eerste.schuif.weg)), weg);
+    b.pijlen.push({ soort: "recht", van: plus(voor, maal(weg, -1)), naar: voor, vast: "eind" });
+    const hv = omhulling(verplaats(groepen[0]!.bak, maal(weg, eerste.schuif.weg)));
+    // (de speling dwars op de schuifrichting, aan de achter- of de linkerkant: daar kijkt de lezer in de spleet)
+    const van: Vec3 = as === 0 ? [(hv.min[0] + hv.max[0]) / 2, hv.max[1], hv.min[2] - p - sp] : [hv.min[0] - p - sp, hv.max[1], (hv.min[2] + hv.max[2]) / 2];
+    const naar: Vec3 = as === 0 ? [van[0], hv.max[1], hv.min[2] - p] : [hv.min[0] - p, hv.max[1], van[2]];
+    // MH5 (blinde lezer): dezelfde speling aan de overkant, voor een camera die van de andere kant kijkt (camera.ts)
+    const over = { van: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p + sp] : [hv.max[0] + p + sp, hv.max[1], van[2]]) as Vec3, naar: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p] : [hv.max[0] + p, hv.max[1], van[2]]) as Vec3 };
+    b.maten.push({ van, naar, waarde: sp, naam: "s", hoofd: true, overkant: over });
+    return uit.lijst;
+  }
+  // b. de bak past: MS1, de speling per zijde (na het afronden; langs de lengte en langs de breedte)
+  const sl = rond(eerste.speling.lengte);
+  const sb = rond(eerste.speling.breedte);
+  const b = uit.voeg({
+    soort: "schuiven",
+    zin: sl === sb ? zin(meer ? "beeld.bakkenPassen" : "beeld.bakPast", { s: g(sl) }, { actie: naam }) : zin(meer ? "beeld.bakkenPassen2" : "beeld.bakPast2", { s: g(sl), s2: g(sb) }, { actie: naam }),
+    noemt: [naam],
+    delen: [...restDelen(), ...delenVan(actie, () => "actie")],
+    symbolen: meetNa,
+  });
+  b.inBak = true;
+  // (aan de linkerkant en aan de achterkant: daar kijkt de lezer van boven in de spleet)
+  // (MH5: in een camera van de andere kant aan de rechterkant en aan de voorkant: `overkant`, camera.ts)
+  b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true, overkant: { van: [h.max[0] + p + sl, h.max[1], mz], naar: [h.max[0] + p, h.max[1], mz] } });
+  if (sl !== sb) b.maten.push({ van: [mx, h.max[1], h.min[2] - p - sb], naar: [mx, h.max[1], h.min[2] - p], waarde: sb, naam: "s2", overkant: { van: [mx, h.max[1], h.max[2] + p + sb], naar: [mx, h.max[1], h.max[2] + p] } });
+  // BT6: de handeling: de bak zit op zijn plaats (een pijl die op de bak eindigt)
+  for (const x of groepen) {
+    const top: Vec3 = [(x.h.min[0] + x.h.max[0]) / 2, x.h.max[1], (x.h.min[2] + x.h.max[2]) / 2];
+    b.pijlen.push({ soort: "recht", van: plus(top, OMHOOG), naar: top, vast: "eind" });
+  }
+  return uit.lijst;
+}
+
+/**
+ * H27, MR20: de lussen van een losse bak: van band, dubbel gevouwen, in het midden van de korte wanden aan de
+ * binnenkant. Per lus één beeld (elke wand in de camera waarin haar binnenkant te zien is, KH4a): de uiteinden 15 mm
+ * op de wand, met lijm; de maat staat in het beeld. Tot slot aandrukken: de lus steekt 25 mm boven de rand uit.
+ */
+export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const wandVan = (l: Blok3D) => rest.find((w) => w.id === l.volgt);
+  const rand = (l: Blok3D) => wandVan(l)?.max[1] ?? l.min[1] + LUS.lijm;
+  lussen.forEach((lus, i) => {
+    const wand = wandVan(lus);
+    // N40: lijm op de wand, onder de uiteinden (niet boven de rand)
+    const contact = wand ? contactVlakken([lus], [wand], "alle", 0.5) : [];
+    const m = middenVan([lus]);
+    const a = uit.voeg({
+      soort: "lijmen",
+      zin: i === 0 ? zin("beeld.lusLijm", { l: g(LUS.lijm), wand: wand?.code ?? "" }) : zin("beeld.lusLijmVolgende", { l: g(LUS.lijm), wand: wand?.code ?? "" }),
+      noemt: ["rolkort.lus"],
+      delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
+      // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak staat omgedraaid (de camera van KH4a)
+      symbolen: [...(i > 0 ? [{ soort: "omdraaien" as const }] : []), { soort: "lijm" }],
+    });
+    a.vanBinnen = true;
+    // KH5a (BC2b): een wand van de bak die de lus bedekt, is laag afgesneden in plaats van doorzichtig
+    a.inBak = true;
+    a.actieNaam = { sleutel: "rolkort.lus" };
+    a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten.map((q): Vec3 => [q[0], Math.min(q[1], rand(lus)), q[2]]) }));
+    a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+    // BT6: de handeling: het uiteinde op de wand (een pijl die op de lus eindigt, van binnen uit)
+    const naarWand: Vec3 = contact[0] ? maal(contact[0].normaal, -1) : OMLAAG;
+    const punt: Vec3 = [m[0], rand(lus) - LUS.lijm / 2, m[2]];
+    a.pijlen.push({ soort: "recht", van: plus(punt, maal(naarWand, -1)), naar: punt, vast: "eind" });
+    a.maten.push({ van: [m[0], rand(lus) - LUS.lijm, m[2]], naar: [m[0], rand(lus), m[2]], waarde: LUS.lijm, naam: "l", hoofd: true });
+  });
+  const eerste = lussen[0]!;
+  const m = middenVan([eerste]);
+  const b = uit.voeg({
+    soort: "aandrukken",
+    zin: zin("beeld.lusAan", { h: g(LUS.vrij) }),
+    noemt: ["rolkort.lus"],
+    delen: [...delenVan(rest, (z) => (lussen.some((l) => l.volgt === z.id) ? "gastheer" : "rest")), ...delenVan(lussen, () => "actie")],
+    symbolen: [{ soort: "aandrukken" }],
+  });
+  b.actieNaam = { sleutel: "rolkort.lus" };
+  b.maten.push({ van: [m[0], rand(eerste), m[2]], naar: [m[0], rand(eerste) + LUS.vrij, m[2]], waarde: LUS.vrij, naam: "h", hoofd: true });
+  return uit.lijst;
+}
+
+export type { BakPlaats };

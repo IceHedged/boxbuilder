@@ -126,6 +126,11 @@ export interface BeeldMaat {
   hoofd?: boolean;
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
+  /**
+   * MS1, MH5 (blinde lezer, 0.8.5): dezelfde maat aan de overkant (een spleet aan beide zijden van een bak). De camera
+   * kiest de zijde waar de lezer in de spleet kijkt (camera.ts, `kiesZijde`).
+   */
+  overkant?: { van: Vec3; naar: Vec3 };
 }
 
 /** H25.2.3: de vaste set symbolen. */
@@ -205,6 +210,17 @@ export interface Beeld {
   vanBinnen?: boolean;
   /** KH4: dit beeld is dezelfde handeling van achter gezien. */
   vanAchter?: boolean;
+  /**
+   * O7, WS5 (bouwplan 0.8.5, BC2): ook een paneel dat in déze stap al geplakt is, volgt zijn blok: is de wand een geest
+   * of afgesneden, dan het paneel ook (anders zweeft een strook papier voor het doel). Alleen de ontwerpen van 0.8.5
+   * (G1, `herzien`): de 19 bestaande kaarten houden hun beelden.
+   */
+  papierVolgt?: boolean;
+  /**
+   * KH5a, H27 MR25: de handeling gebeurt binnen in een bak (een steun tegen de wand, een bak in zijn vak): een wand die
+   * het doel bedekt, is laag afgesneden (doorsnede) in plaats van doorzichtig, zoals bij binnen bekleden.
+   */
+  inBak?: boolean;
   /** BT9: een fout-beeld (✗) naast het goede beeld. */
   fout?: boolean;
   /** TS1, TS2: de zin, uit de handeling. */
