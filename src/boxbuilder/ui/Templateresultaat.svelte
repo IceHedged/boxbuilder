@@ -3,6 +3,7 @@
   import { getal, vul, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import type { TemplateResultaat } from "../kern/templates";
+  import { hulpmiddelTekst } from "../kern/bouwstenen/magneet";
   import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
   import Stuklijst from "./Stuklijst.svelte";
   import Papierlijst from "./Papierlijst.svelte";
@@ -54,7 +55,8 @@
     <h3>{t("stuklijst.hulpmiddelen")}</h3>
     <ul class="band" data-testid="hulpmiddelen">
       {#each resultaat.hulpmiddelen as h, i (i)}
-        <li>{t(`hulpmiddel.${h.code}` as Sleutel)}: {h.aantal}× {g(h.lengte)} × {g(h.breedte)}</li>
+        <!-- H28, MG4 (MM6): magneten en staalplaatjes met hun eigen regel -->
+        <li>{hulpmiddelTekst(h, taal.huidig)}</li>
       {/each}
     </ul>
   {/if}

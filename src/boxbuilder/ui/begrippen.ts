@@ -180,6 +180,8 @@ const TABEL: Record<string, Begrip> = {
   uk: r("kast", undefined, "uitsteek"),
   hs: r("schot", undefined, "y"),
   g: r("scharnier", undefined, "afstand"),
+  // H28, MG15 (0.8.5): de hoogte van de voorklep K4 van de Magneetdoos
+  "K4@magneetdoos": r("klep", undefined, "y"),
   // D2: kast en mantel buiten (BG7: Mantel, niet Middenbak), berekend
   "Kx@d2": r("kast", "buiten", "x", undefined, true),
   "Kz@d2": r("kast", "buiten", "z", undefined, true),

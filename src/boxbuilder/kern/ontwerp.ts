@@ -31,8 +31,8 @@ export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
 // Plan 0.2, 2.2: templates in 0.2.
 // Plan 0.4: bakkentoren (H17).
 // Plan 0.5: O3a clamshell (N2).
-// Bouwplan 0.8.5, MD1: modulaire doos (H27).
-export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7", "veelhoek", "modulair"] as const;
+// Bouwplan 0.8.5, MD1: modulaire doos (H27); magneetdoos (H28, MG14).
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7", "veelhoek", "modulair", "magneetdoos"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 // H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
@@ -61,6 +61,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   veelhoek: ["n", "W", "Hi"],
   // H27, MA1: de binnenmaat van de basisdoos
   modulair: ["Li", "Wi", "Hi"],
+  // H28, MG14 (0.8.5): de bak van O2 in een kast met een scharnierende voorklep
+  magneetdoos: ["Li", "Wi", "Hi"],
 };
 
 // H12, plan 0.2 2.2: vakindeling van één segment.
@@ -97,6 +99,26 @@ export interface Sluiting {
   lusPositie?: Parameter;
   /** SG6: versleepte plaatsen langs de rand (vastgezet); ontbreekt = automatisch (S3). */
   posities?: number[];
+  /** H28, MG1 (vanaf 0.8.5, MM1): pen en lus (H13), magneet of geen; ontbreekt = het gedrag van 0.8.4. */
+  soort?: "pen" | "magneet" | "geen";
+  /** H28, MG3, MG4, MG12 (MM2): de magneet; ontbreekt = de standaard (blok 10 × 10 × 1,5, magneet + magneet). */
+  magneet?: Magneet;
+}
+
+/** H28, MG3, MG4 (bouwplan 0.8.5, MM2): de magneet van een magneetsluiting. Alle maten in mm. */
+export interface Magneet {
+  /** MG4: een schijf heeft l = b = de doorsnee. */
+  vorm: "blok" | "schijf";
+  l: number;
+  b: number;
+  /** MG4: de dikte. */
+  d: number;
+  /** MG3: magneet + magneet (standaard) of magneet + staalplaatje. */
+  paar: "magneet" | "staal";
+  /** MG12: de paren spiegelen om het midden van de voorwand (SG4). */
+  symmetrisch: boolean;
+  /** MG12: vastgezette plaats per paar op de voorwand (x van links, y van de onderkant); ontbreekt = automatisch (MG13). */
+  plaatsen?: { x: number; y: number }[];
 }
 
 // H8.1, H9.1: wijzigingslog.

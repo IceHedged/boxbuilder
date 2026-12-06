@@ -44,6 +44,47 @@ export interface SluitingResultaat {
   lus: { afstandSneden: number; snedeLengte: number; hoogte: number; breedte: number };
 }
 
+/** H28 (vanaf 0.8.5, MM1–MM6): de magneetsluiting, zoals 3D, de stuklijst, de tekeningen en de handleiding hem nodig hebben. */
+export interface MagneetResultaat {
+  /** MG4: de magneet. Een schijf heeft l = b = de doorsnee; d = de dikte. */
+  vorm: "blok" | "schijf";
+  l: number;
+  b: number;
+  d: number;
+  /** MG3: magneet + magneet of magneet + staalplaatje. */
+  paar: "magneet" | "staal";
+  /** MG12: de paren spiegelen om het midden van de voorwand. */
+  symmetrisch: boolean;
+  /** MG2: de voorwand (de bron) en de voorklep (blok-ids). */
+  wand: string;
+  klep: string;
+  /** MG12, MG13: het midden van elk paar op de voorwand: x van de linkerrand (van voren gezien), y van de onderkant. */
+  plaatsen: { x: number; y: number }[];
+  /** MG2: dezelfde paren in de voorklep, via de dichte stand: x van de rand (van voren gezien), y van de vrije rand. */
+  inKlep: { x: number; y: number }[];
+  /** MG12: de plaatsen zijn getypt of versleept (slotje); de knop Automatisch zet MG13 terug. */
+  vastgezet: boolean;
+  /** MG5: de inkeping in de voorwand. */
+  inkeping: { l: number; b: number; diepte: number; rond?: boolean };
+  /** MG3: het staalplaatje in de voorklep (alleen bij magneet + staalplaatje). */
+  staal?: { l: number; b: number; d: number };
+  /** MG7: alle lagen tussen de twee magneten in de dichte stand, plus de speling. */
+  tussenlaag: number;
+  lagen: { papier: number; linnen: number; binnenvel: number; speling: number };
+  /** MG6, MG12: de maten en grenzen voor het slepen (MM10). */
+  grenzen: { wand: { lengte: number; hoogte: number }; klep: { lengte: number; hoogte: number }; vrij: number; rand: number; randKlep: number };
+}
+
+/** GV3, H28 MG4: een hulpmiddel in de stuklijst (de mal van de ladekast; magneten en staalplaatjes met dikte en vorm). */
+export interface Hulpmiddel {
+  code: string;
+  lengte: number;
+  breedte: number;
+  aantal: number;
+  dikte?: number;
+  vorm?: "blok" | "schijf";
+}
+
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */
 export interface Linnendeel {
   code: string;
@@ -76,7 +117,9 @@ export interface TemplateResultaat {
   /** LT5, M5, M8: band en lint (lusjes, lint van D4, linnen scharnieren) voor de stuklijst. */
   band?: Linnendeel[];
   /** GV3 (plan 0.6.1): hulpmiddelen, bijv. een mal van grijsbord met de vakhoogte (uit de rest van het grijsbord). */
-  hulpmiddelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
+  hulpmiddelen?: Hulpmiddel[];
+  /** H28, MG1 (vanaf 0.8.5): de magneetsluiting; ontbreekt = geen magneten. De magneetblokken staan niet in `blokken` (MG5a). */
+  magneet?: MagneetResultaat;
   /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
   botsing?: boolean;
   /** H27, MR21 (bouwplan 0.8.5): de modules van een modulaire doos (steunen, losse bakken) voor het bouwplan. */

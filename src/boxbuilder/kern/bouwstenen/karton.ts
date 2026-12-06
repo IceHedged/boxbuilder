@@ -25,6 +25,24 @@ export interface Plaat extends Karton {
   code: string;
   /** H19.1: polygoon (gedeelde plaat); zonder vorm een rechthoek lengte × breedte. */
   vorm?: Punt2[];
+  /** H28, MG5, MG9 (vanaf 0.8.5, MM5): inkepingen in het bord (voor een magneet); de kartonindeling verandert niet. */
+  inkepingen?: Inkeping[];
+}
+
+/**
+ * H28, MG5, MG9: een inkeping die niet door de plaat gaat. x en y = het midden, op de kant waar gesneden wordt:
+ * x langs de lengte vanaf de linkerrand, y langs de breedte vanaf de onderrand (voorwand) of de vrije rand (voorklep).
+ */
+export interface Inkeping {
+  x: number;
+  y: number;
+  l: number;
+  b: number;
+  diepte: number;
+  /** MG4: een schijf: l = b = de doorsnee van de inkeping. */
+  rond?: boolean;
+  /** Alleen dit exemplaar van de plaat (blok-id, bijv. "B2"); ontbreekt = elk exemplaar. */
+  blok?: string;
 }
 
 /** H1.1: intern exact, afronden op één plaats (hier) naar 0,5. */

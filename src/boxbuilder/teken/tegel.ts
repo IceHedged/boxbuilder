@@ -61,6 +61,8 @@ export function tegelSvg(
   t: TegelTeksten,
   /** P5: codes van de tegels die geprint worden; pijlen alleen naar die buren. */
   geprint?: Set<string>,
+  /** H28, MG9 (MM5): de omtrek van elke inkeping (velcoördinaten); alleen op de tegels waar zij op ligt. */
+  inkepingen: { omtrek: Punt[] }[] = [],
 ): string {
   const { pagina } = ind;
   const ox = MARGE - tegel.x;
@@ -82,6 +84,13 @@ export function tegelSvg(
     }
     // BK1: inkeping 45° bij de hoeken van een opening
     if (d.sneden?.length) inhoud.push(`<path d="${lijnen(d.sneden)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}"/>`);
+  }
+  // H28, MG9: de omtrek van een inkeping (niet door de plaat); op een naad staat zij op beide tegels
+  for (const k of inkepingen) {
+    const xs = k.omtrek.map((p) => p.x);
+    const ys = k.omtrek.map((p) => p.y);
+    if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
+    inhoud.push(`<path d="${pad(k.omtrek)}" fill="none" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>`);
   }
   delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
 

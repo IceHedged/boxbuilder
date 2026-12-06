@@ -241,6 +241,81 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   return { schaal: s, vlak, labels, vast };
 }
 
+/** H28, MG9 (MM5): een inkeping voor een magneet op het vel (velcoördinaten, mm). */
+export interface InkepingOpVel {
+  /** Het label van de plaat op het vel (bijv. "B2", "K4"). */
+  label: string;
+  /** MG9: langs de lengte vanaf de middenlijn van de plaat. */
+  vanMidden: number;
+  /** MG9: in de hoogte vanaf de onderrand (voorwand) of de vrije rand (voorklep). */
+  vanRand: number;
+  /** MG5: de omtrek van de inkeping (de magneet + 0,5); niet door de plaat. */
+  omtrek: Punt[];
+  rond: boolean;
+  diepte: number;
+  /** De middenlijn van de plaat. */
+  middenlijn: { van: Punt; naar: Punt };
+  /** De maatlijn van de middenlijn naar het midden van de inkeping. */
+  maatMidden: { van: Punt; naar: Punt };
+  /** De maatlijn van de rand naar het midden van de inkeping. */
+  maatRand: { van: Punt; naar: Punt };
+}
+
+/** Wat `inkepingenOpVel` van een regel van de stuklijst leest (Plaat of Stukregel). */
+interface PlaatMetInkepingen {
+  code: string;
+  label?: string;
+  aantal: number;
+  lengte: number;
+  breedte: number;
+  blokken?: string[];
+  inkepingen?: { x: number; y: number; l: number; b: number; diepte: number; rond?: boolean; blok?: string }[];
+}
+
+/**
+ * H28, MG9 (MM5): de inkepingen van de platen op dit vel. De kartonindeling verandert niet: de plaats volgt uit de
+ * plaat op het vel (met haar draaiing). x langs de lengte vanaf de linkerrand; y vanaf de onderrand of de vrije rand
+ * (op het vel: de onderste lange rand van de plaat vóór het draaien).
+ */
+export function inkepingenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetInkepingen[]; vrij?: PlaatMetInkepingen[] }): InkepingOpVel[] {
+  const uit: InkepingOpVel[] = [];
+  for (const p of [...stuklijst.karton, ...(stuklijst.vrij ?? [])]) {
+    if (!p.inkepingen?.length) continue;
+    // zelfde labels als de kartonindeling: blok-id als de regel gesplitst is, anders code + volgnummer
+    const naam = p.label ?? p.code;
+    const labels = p.blokken && p.blokken.length === p.aantal ? p.blokken : Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${i + 1}` : naam));
+    const L = p.lengte;
+    const B = p.breedte;
+    for (const d of a.delen.filter((x) => labels.includes(x.label))) {
+      // van de plaat (u langs de lengte, v naar beneden) naar het vel, met de draaiing van de indeling (SM13)
+      const T = (u: number, v: number): Punt =>
+        d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
+      for (const k of p.inkepingen) {
+        if (k.blok && k.blok !== d.label) continue;
+        const u = k.x;
+        const v = B - k.y;
+        const omtrek = k.rond
+          ? Array.from({ length: 24 }, (_, i) => T(u + (k.l / 2) * Math.cos((i * Math.PI) / 12), v + (k.b / 2) * Math.sin((i * Math.PI) / 12)))
+          : [T(u - k.l / 2, v - k.b / 2), T(u + k.l / 2, v - k.b / 2), T(u + k.l / 2, v + k.b / 2), T(u - k.l / 2, v + k.b / 2)];
+        uit.push({
+          label: d.label,
+          vanMidden: Math.round(Math.abs(u - L / 2) * 1e6) / 1e6,
+          vanRand: k.y,
+          omtrek,
+          rond: !!k.rond,
+          diepte: k.diepte,
+          middenlijn: { van: T(L / 2, 0), naar: T(L / 2, B) },
+          maatMidden: { van: T(L / 2, v), naar: T(u, v) },
+          maatRand: { van: T(u, B), naar: T(u, v) },
+        });
+      }
+    }
+  }
+  return uit;
+}
+
+const INKEPING_KLEUR = "#1d4e89";
+
 function labelSvg(l: Maatlabel): string {
   const cx = l.kader.x + l.kader.b / 2;
   const cy = l.kader.y + l.kader.h / 2;
@@ -262,7 +337,7 @@ function leiderSvg(l: Maatlabel): string {
   return `<line x1="${n3(van.x)}" y1="${n3(van.y)}" x2="${n3(naar.x)}" y2="${n3(naar.y)}" stroke="${kleur}" stroke-width="0.12"/>${stip}`;
 }
 
-export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: string): string {
+export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: string, inkepingen: InkepingOpVel[] = []): string {
   const opmaak = opmaakAftekening(a, t);
   const s = opmaak.schaal;
   const VLAK = opmaak.vlak;
@@ -347,6 +422,39 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     // witte achtergrond, zodat een maat over het raster leesbaar blijft
     uit.push(`<rect x="${n3(l.kader.x)}" y="${n3(l.kader.y)}" width="${n3(l.kader.b)}" height="${n3(l.kader.h)}" fill="white" fill-opacity="0.85"/>`);
     uit.push(labelSvg(l));
+  }
+
+  // H28, MG9 (MM5): elke inkeping met haar omtrek en haar twee maten: langs de lengte vanaf de middenlijn van de
+  // plaat, in de hoogte vanaf de onderrand of de vrije rand. De middenlijn één keer per plaat.
+  {
+    const lijn = (l: { van: Punt; naar: Punt }, extra: string) =>
+      `<line x1="${n3(P(l.van).x)}" y1="${n3(P(l.van).y)}" x2="${n3(P(l.naar).x)}" y2="${n3(P(l.naar).y)}" stroke="${INKEPING_KLEUR}" ${extra}/>`;
+    const gehad = new Set<string>();
+    for (const k of inkepingen) {
+      if (!gehad.has(k.label)) {
+        gehad.add(k.label);
+        uit.push(lijn(k.middenlijn, 'stroke-width="0.2" stroke-dasharray="2 0.8 0.4 0.8" data-inkeping="middenlijn"'));
+      }
+      uit.push(`<path d="${pad(k.omtrek)}" fill="white" fill-opacity="0.6" stroke="${INKEPING_KLEUR}" stroke-width="0.3" data-inkeping="omtrek"/>`);
+      const maat = (l: { van: Punt; naar: Punt }, waarde: number, soort: "midden" | "rand") => {
+        if (waarde < 1e-6) return;
+        uit.push(lijn(l, 'stroke-width="0.15"'));
+        const van = P(l.van);
+        const naar = P(l.naar);
+        const mx = (van.x + naar.x) / 2;
+        const my = (van.y + naar.y) / 2;
+        // de tekst naast de maatlijn: boven een liggende lijn, rechts van een staande
+        const ligt = Math.abs(naar.x - van.x) >= Math.abs(naar.y - van.y);
+        const inhoud = g(waarde);
+        const b = tekstKader(0, 0, inhoud, 1.9).b;
+        const tx = ligt ? mx : mx + 0.6 + b / 2;
+        const ty = ligt ? my - 1.3 : my;
+        uit.push(`<rect x="${n3(tx - b / 2)}" y="${n3(ty - 1.1)}" width="${n3(b)}" height="2.2" fill="white" fill-opacity="0.85"/>`);
+        uit.push(tekst(tx, ty, inhoud, `font-size="1.9" fill="${INKEPING_KLEUR}" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="${soort}"`));
+      };
+      maat(k.maatMidden, k.vanMidden, "midden");
+      maat(k.maatRand, k.vanRand, "rand");
+    }
   }
 
   // H5, H6: controleblok met totaalmaten (nameten vóór het snijden).
