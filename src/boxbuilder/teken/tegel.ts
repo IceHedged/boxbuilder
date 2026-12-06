@@ -63,6 +63,8 @@ export function tegelSvg(
   geprint?: Set<string>,
   /** H28, MG9 (MM5): de omtrek van elke inkeping (velcoördinaten); alleen op de tegels waar zij op ligt. */
   inkepingen: { omtrek: Punt[] }[] = [],
+  /** H30, OP5: de omtrek van elk gat (velcoördinaten), een snijlijn; een uitsparing ligt al in de contour. */
+  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" }[] = [],
 ): string {
   const { pagina } = ind;
   const ox = MARGE - tegel.x;
@@ -91,6 +93,13 @@ export function tegelSvg(
     const ys = k.omtrek.map((p) => p.y);
     if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
     inhoud.push(`<path d="${pad(k.omtrek)}" fill="none" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>`);
+  }
+  // H30, OP5: de print 1:1 toont de omtrek van een gat (een snijlijn door de plaat); op een naad op beide tegels
+  for (const k of gaten.filter((x) => x.soort === "gat")) {
+    const xs = k.omtrek.map((p) => p.x);
+    const ys = k.omtrek.map((p) => p.y);
+    if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
+    inhoud.push(`<path d="${pad(k.omtrek)}" fill="#fff" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}" data-gat="omtrek"/>`);
   }
   delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
 

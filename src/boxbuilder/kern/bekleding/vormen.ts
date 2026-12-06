@@ -25,6 +25,7 @@ import {
   type Uitslagdeel,
 } from "../uitslag";
 import type { Opening } from "./vlakken";
+import { gatFlappen, gatLijnen } from "../bouwstenen/opening";
 
 /** Wandmaten van een bak, in de volgorde van de strook: achter, rechts, voor, links (F5: elk zijn eigen maat). */
 export type Wandmaten = [number, number, number, number];
@@ -85,12 +86,16 @@ export function strookRondom(
   // BK1: een opening in een wand krijgt de omslag o naar binnen, zoals een bovenrand; hoeken 45° ingesneden.
   // De opening loopt tussen de zijwanden (t van elke hoek) en begint aan de onderrand (z0 = 0).
   const WAND = { achter: 0, rechts: 1, voor: 2, links: 3 } as const;
+  // H30, MD15: x0 … x1 vanaf de linkerrand van de wand, van buiten gezien. De strook loopt van de naad achter-links over
+  // achter, rechts, voor en links: van buiten gezien van rechts naar links. De linkerrand ligt dus aan het eind van de wand.
+  const opStrook = (i: number, x: number) => ribben[i]! + wanden[i]! - x;
   const inkepingen = openingen
     .filter((op) => op.z0 === 0)
     .map((op) => {
       const i = WAND[op.wand];
-      const xa = ribben[i]! + t;
-      const xb = ribben[i]! + wanden[i]! - t;
+      const deel = op.x0 !== undefined && op.x1 !== undefined;
+      const xa = deel ? opStrook(i, op.x1!) : ribben[i]! + t;
+      const xb = deel ? opStrook(i, op.x0!) : ribben[i]! + wanden[i]! - t;
       const boven = rib - op.z1; // bovenrand van de opening
       vouwlijnen.push(
         { van: { x: xa, y: boven }, naar: { x: xb, y: boven } },
@@ -101,6 +106,18 @@ export function strookRondom(
       return { x0: xa + o, x1: xb - o, y: boven + o };
     })
     .sort((a, b) => b.x0 - a.x0);
+
+  // H30, OP6: een gat (een gedeeltelijke opening boven de onderrand) in een wand: de randen zijn vouwlijnen; het papier
+  // in het gat wordt van hoek naar hoek ingesneden, de flappen (t + o, ten hoogste de halve opening) gaan naar binnen
+  for (const op of openingen) {
+    if (op.z0 === 0 || op.x0 === undefined || op.x1 === undefined) continue;
+    const i = WAND[op.wand];
+    const gat = { x: opStrook(i, op.x1), y: rib - op.z1, l: op.x1 - op.x0, b: op.z1 - op.z0 };
+    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o));
+    const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
+    vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
+    sneden.push(...lijnen.sneden.map(naar));
+  }
 
   // onder, van rechts naar links: verstek bij elke hoek (H3) of recht (verborgen), met de openingen
   let links: Punt = { x: 0, y: eind };

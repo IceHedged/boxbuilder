@@ -341,6 +341,78 @@ export function inkepingenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetInke
 
 const INKEPING_KLEUR = "#1d4e89";
 
+/** H30, OP5 (vanaf 0.8.6): een gat of uitsparing op het vel (velcoördinaten, mm). */
+export interface GatOpVel {
+  /** Het label van de plaat op het vel. */
+  label: string;
+  soort: "gat" | "uitsparing";
+  /** OP5: de twee plaatsmaten: vanaf de linkerrand en vanaf de onderrand van de plaat. */
+  vanLinks: number;
+  vanOnder: number;
+  /** OP5: de lengte en de hoogte van de opening (bij een uitsparing de omvattende rechthoek). */
+  l: number;
+  b: number;
+  /** De omtrek (velcoördinaten): bij een gat de snijlijn; bij een uitsparing ligt die al in de contour van de plaat. */
+  omtrek: Punt[];
+  /** De maatlijn van de linkerrand van de plaat naar de opening, en van de onderrand naar de opening. */
+  maatLinks: { van: Punt; naar: Punt };
+  maatOnder: { van: Punt; naar: Punt };
+  /** Het midden van de opening (voor de maat l × b). */
+  midden: Punt;
+}
+
+/** Wat `gatenOpVel` van een regel van de stuklijst leest (Plaat of Stukregel). */
+interface PlaatMetGaten {
+  code: string;
+  label?: string;
+  aantal: number;
+  lengte: number;
+  breedte: number;
+  blokken?: string[];
+  vorm?: [number, number][];
+  gaten?: { x: number; y: number; l: number; b: number }[];
+  uitsparingen?: { x: number; y: number; l: number; b: number }[];
+}
+
+/**
+ * H30, OP5: de gaten en uitsparingen van de platen op dit vel, met hun twee plaatsmaten (vanaf de linkerrand en vanaf de
+ * onderrand) en hun maat. De kartonindeling verandert niet (OP4): de plaats volgt uit de plaat op het vel, met haar
+ * draaiing (SM13), zoals `inkepingenOpVel`. Een veelhoekplaat ligt met haar vorm op het vel (y zoals de vorm).
+ */
+export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; vrij?: PlaatMetGaten[] }, naamPunt = false): GatOpVel[] {
+  const uit: GatOpVel[] = [];
+  for (const p of [...stuklijst.karton, ...(stuklijst.vrij ?? [])]) {
+    const lijst = [...(p.gaten ?? []).map((g) => ({ g, soort: "gat" as const })), ...(p.uitsparingen ?? []).map((g) => ({ g, soort: "uitsparing" as const }))];
+    if (!lijst.length) continue;
+    const labels = plaatLabels(p, naamPunt);
+    const L = p.lengte;
+    const B = p.breedte;
+    // de onderrand: bij een rechthoek onder op het vel (zoals de inkepingen), bij een veelhoek zoals de vorm ligt
+    const V = (y: number) => (p.vorm ? y : B - y);
+    for (const d of a.delen.filter((x) => labels.includes(x.label))) {
+      const T = (u: number, v: number): Punt =>
+        d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
+      for (const { g, soort } of lijst) {
+        const vm = V(g.y + g.b / 2);
+        const um = g.x + g.l / 2;
+        uit.push({
+          label: d.label,
+          soort,
+          vanLinks: g.x,
+          vanOnder: g.y,
+          l: g.l,
+          b: g.b,
+          omtrek: [T(g.x, V(g.y)), T(g.x + g.l, V(g.y)), T(g.x + g.l, V(g.y + g.b)), T(g.x, V(g.y + g.b))],
+          maatLinks: { van: T(0, vm), naar: T(g.x, vm) },
+          maatOnder: { van: T(um, V(0)), naar: T(um, V(g.y)) },
+          midden: T(um, vm),
+        });
+      }
+    }
+  }
+  return uit;
+}
+
 function labelSvg(l: Maatlabel): string {
   const cx = l.kader.x + l.kader.b / 2;
   const cy = l.kader.y + l.kader.h / 2;
@@ -362,7 +434,7 @@ function leiderSvg(l: Maatlabel): string {
   return `<line x1="${n3(van.x)}" y1="${n3(van.y)}" x2="${n3(naar.x)}" y2="${n3(naar.y)}" stroke="${kleur}" stroke-width="0.12"/>${stip}`;
 }
 
-export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: string, inkepingen: InkepingOpVel[] = []): string {
+export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: string, inkepingen: InkepingOpVel[] = [], gaten: GatOpVel[] = []): string {
   const opmaak = opmaakAftekening(a, t);
   const s = opmaak.schaal;
   const VLAK = opmaak.vlak;
@@ -480,6 +552,31 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
       maat(k.maatMidden, k.vanMidden, "midden");
       maat(k.maatRand, k.vanRand, "rand");
     }
+  }
+
+  // H30, OP5: elk gat met zijn omtrek (een snijlijn door de plaat) en elke opening met haar twee plaatsmaten (vanaf de
+  // linkerrand en vanaf de onderrand van de plaat) en haar maat l × b. Een uitsparing ligt al in de contour.
+  for (const k of gaten) {
+    if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`);
+    const label = (x: number, y: number, inhoud: string, soort: string) => {
+      const b = tekstKader(0, 0, inhoud, 1.9).b;
+      uit.push(`<rect x="${n3(x - b / 2)}" y="${n3(y - 1.1)}" width="${n3(b)}" height="2.2" fill="white" fill-opacity="0.85"/>`);
+      uit.push(tekst(x, y, inhoud, `font-size="1.9" fill="${INKEPING_KLEUR}" text-anchor="middle" dominant-baseline="central" data-gat-maat="${soort}"`));
+    };
+    const maat = (l: { van: Punt; naar: Punt }, waarde: number, soort: "links" | "onder") => {
+      if (waarde < 1e-6) return;
+      const van = P(l.van);
+      const naar = P(l.naar);
+      uit.push(`<line x1="${n3(van.x)}" y1="${n3(van.y)}" x2="${n3(naar.x)}" y2="${n3(naar.y)}" stroke="${INKEPING_KLEUR}" stroke-width="0.15" data-gat-lijn="${soort}"/>`);
+      const ligt = Math.abs(naar.x - van.x) >= Math.abs(naar.y - van.y);
+      const inhoud = g(waarde);
+      const b = tekstKader(0, 0, inhoud, 1.9).b;
+      label(ligt ? (van.x + naar.x) / 2 : (van.x + naar.x) / 2 + 0.6 + b / 2, ligt ? (van.y + naar.y) / 2 - 1.3 : (van.y + naar.y) / 2, inhoud, soort);
+    };
+    maat(k.maatLinks, k.vanLinks, "links");
+    maat(k.maatOnder, k.vanOnder, "onder");
+    const m = P(k.midden);
+    label(m.x, m.y, `${g(k.l)} × ${g(k.b)}`, "maat");
   }
 
   // H5, H6: controleblok met totaalmaten (nameten vóór het snijden).

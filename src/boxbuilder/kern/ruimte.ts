@@ -39,6 +39,11 @@ export interface Blok3D {
    * zelf de vorm (niet gedraaid).
    */
   vorm?: Vorm;
+  /**
+   * H30, OP7 (vanaf 0.8.6): blokken met hetzelfde stuk zijn één plaat (een plaat met een gat, in delen: `gatBlokken`).
+   * 3D en de beelden tekenen ze zonder naad (kern/stuk.ts). Zonder `stuk`: elk blok is zijn eigen plaat (zoals vóór 0.8.6).
+   */
+  stuk?: string;
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */

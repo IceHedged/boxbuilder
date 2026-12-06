@@ -3,6 +3,8 @@
 // uitsparing (D7, halve cirkel) is een reeks korte randen: inkepingen om de 10°, tot t van de boog.
 // Een negatieve omslag krimpt de plaat (spiegel − 2 rondom, H2.1). Zuiver, geen DOM. Maten in mm.
 import type { P2 } from "../polygoon";
+import type { Gat } from "../bouwstenen/karton";
+import { gatFlappen, gatLijnen } from "../bouwstenen/opening";
 import { normaliseer, type Laag, type Lijn, type Punt, type Uitslagdeel } from "../uitslag";
 
 /** H19.4: een deel van een polygoonvlak: de plaat (in mm, y omhoog) en de omslag per rand (rand i = punt i → i + 1). */
@@ -22,6 +24,13 @@ export interface PolyDeel {
    * vel op komt. Met een doel zoekt het recept niet meer met een score naar een passend zijvlak.
    */
   doel?: string[][];
+  /**
+   * H30, OP6 (vanaf 0.8.6): gaten in de plaat (in de assen van `punten`, y omhoog). De randen van een gat zijn vouwlijnen;
+   * het papier wordt van hoek naar hoek ingesneden en de flappen (t + o, ten hoogste de halve opening) gaan naar binnen.
+   */
+  gaten?: Gat[];
+  /** H30, OP6: de omslag o naar binnen in een gat; standaard de grootste omslag van het deel. */
+  gatOmslag?: number;
 }
 
 const oppervlak = (p: P2[]) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2;
@@ -96,6 +105,13 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
         contour.splice(i + 1, 0, [x - r * d, rand1], [x, y0 + teken * t], [x + r * d, rand1]);
       }
     }
+  }
+  // H30, OP6: de lijnen van elk gat (vouwlijnen langs de randen, sneden van hoek naar hoek en waar een flap is ingekort)
+  const o = deel.gatOmslag ?? Math.max(0, ...deel.omslag);
+  for (const gat of deel.gaten ?? []) {
+    const l = gatLijnen(gat, gatFlappen(gat, t, o));
+    vouwlijnen.push(...l.vouwlijnen);
+    sneden.push(...l.sneden);
   }
   // naar de assen van een uitslag: x naar rechts, y naar beneden, oorsprong linksboven
   const minX = Math.min(...contour.map((q) => q[0]));

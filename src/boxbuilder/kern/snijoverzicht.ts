@@ -1,6 +1,6 @@
 // H20, HL3 (plan 0.5, Y12): snijoverzicht grijsbord. Elk uniek formaat één keer; delen met dezelfde maat en dikte
 // (ook uit verschillende bouwstenen) zijn één regel (Q2). Polygonen houden hun vorm. Geen DOM.
-import type { Punt2 } from "./bouwstenen/karton";
+import type { Gat, Punt2 } from "./bouwstenen/karton";
 import type { Stuklijst } from "./stuklijst";
 
 export interface Snijregel {
@@ -14,6 +14,8 @@ export interface Snijregel {
   aantal: number;
   /** H19.1: polygoon (in de assen van de plaat). */
   vorm?: Punt2[];
+  /** H30, OP4 (vanaf 0.8.6): de gaten van de plaat (in de assen van de regel: x langs de lengte). */
+  gaten?: Gat[];
   /** Looprichting van het karton; null = geen voorkeur (de stuklijst kent er geen). */
   looprichting: "lengte" | "breedte" | null;
 }
@@ -27,13 +29,16 @@ export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
     const lengte = Math.max(d.lengte, d.breedte);
     const breedte = Math.min(d.lengte, d.breedte);
     // HL3, Q2: zelfde maat en dikte = één regel; een polygoon alleen met dezelfde vorm
-    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}`;
+    // H30, OP4: een plaat met een gat is een eigen regel (de omvattende rechthoek is dezelfde, het snijden niet)
+    const gedraaid = d.lengte < d.breedte;
+    const gaten = d.gaten?.map((g) => (gedraaid ? { x: g.y, y: g.x, l: g.b, b: g.l } : { ...g }));
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}`).join(";")}` : ""}`;
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), looprichting: null });
+      regels.set(sleutel, { codes: [d.label], lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: null });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

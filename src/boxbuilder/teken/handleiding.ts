@@ -1,6 +1,7 @@
 // Pagina's van de handleiding (H20) als SVG, A4 liggend (297 × 210 mm): voorblad en snijoverzicht, en de tekst-
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
+import { plaatToevoeging } from "../kern/bouwstenen/opening";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
 import { tafereelSvg } from "./tafereel";
@@ -155,6 +156,8 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     } else {
       uit.push(`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(b)}" height="${n3(h)}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
     }
+    // H30, OP4: een gat in de plaat (y vanaf de onderrand)
+    for (const gat of r.gaten ?? []) uit.push(`<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
     const label = `${g(r.lengte)} × ${g(r.breedte)}`;
     const grootte = Math.max(1.4, Math.min(3, h / 3.2, b / Math.max(6, Math.max(deel.length, label.length) * 0.62)));
     uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, 'text-anchor="middle" font-weight="bold"'));
@@ -210,7 +213,9 @@ export function voorbladTemplate(
   const regels = [...stuklijst.karton, ...stuklijst.vrij].filter((d) => d.aantal > 0);
   const grootte = regels.length > 22 ? 2.2 : 2.6;
   for (const d of regels) {
-    const vorm = d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
+    // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
+    const opening = plaatToevoeging(d);
+    const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
     uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
     if (d.eigenMaat && d.parameter) {
       // H14, E4: icoon van de uitzondering en de parametrische maat
