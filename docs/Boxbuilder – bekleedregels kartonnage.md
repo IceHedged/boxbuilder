@@ -2553,6 +2553,35 @@ Gebruik deze woorden in de code, de tests, de teksten en de documenten. Gebruik 
 | **Schuifbak** | Een losse bak met de halve lengte van zijn cel. Hij schuift over de steunen. |
 | **Pasregel** | Een speling of marge van een module, gemeten na het bekleden (27.6). |
 
+**Nieuwe begrippen (vanaf 0.8.6).** **Concept 0.8.6** (bouwplan 0.8.6, hoofdstuk 4). "Drager" en "Module" hierboven gelden voor 0.8.5; vanaf 0.8.6 gelden de regels hieronder.
+
+| Begrip | Betekenis |
+| --- | --- |
+| **Dek** | Een plaat van grijsbord die op een cel ligt. Vier soorten: tussenbodem, dichte bovenkant, dekseltje, klep (27.14). |
+| **Tussenbodem** | Een vast dek tussen twee niveaus. De bovenkant is de vloer van het niveau erboven. |
+| **Dichte bovenkant** | Een vast dek op het bovenste niveau van een vak. |
+| **Dekseltje** | Een los dek op het bovenste niveau, met een greep. |
+| **Klep** | Een dek op het bovenste niveau met een linnen scharnier aan één zijde. |
+| **Drager** (herzien) | Waar een niveau of een dek op rust. Een drager heeft een soort (steun, richel of vakken) en zijden (kort, lang of rondom; bij vakken ook "geen"). |
+| **Richel** | Een beklede strook van grijsbord, 12 hoog, hoog tegen een binnenwand. De bovenkant draagt een bak of een dek. De richel staat niet op de vloer. |
+| **Mal** | Een strook grijsbord uit de rest. De maker zet de mal op de vloer tegen de wand en legt de richel erop. Zo komt de richel op de goede hoogte. Hulpmiddel in de stuklijst (GV3). |
+| **Vakken als steun** | De schotten van een cel hebben de hoogte van een steun. Hun bovenkant draagt de bak of het dek erboven. |
+| **Cel met een eigen ruimte** | Een cel die zelf in vakken is verdeeld. De schotten staan op de vloer van de cel. |
+| **Deksteun** | Een drager (steun, richel of vakken) onder een dek op het bovenste niveau. |
+| **Scharniersteun** | De steun of richel aan de scharnierzijde van een klep. Het linnen van de klep zit eraan vast. |
+| **Opening** | De plaats in een buitenwand waar een lade doorheen schuift of een deurtje in draait (H30). |
+| **Volle opening** | Een opening over de hele lengte van de wandplaat. De wand bestaat dan uit stroken (BK1, H11.4). |
+| **Gedeeltelijke opening** | Een opening in een deel van de lengte. Zij is een gat of een uitsparing. |
+| **Gat** | Een opening door de plaat heen, binnen de omtrek. |
+| **Uitsparing** | Een opening door de plaat heen die de rand raakt (veelhoek, H19.1, D7). |
+| **Inkeping** | Een verdieping die niet door de plaat gaat (H28, MG5). |
+| **Kant** | De buitenwand van een lade of deurtje: voor, achter, links of rechts. |
+| **Deurtje** | Een scharnierend luik in een opening van een buitenwand. |
+| **Aanslag** | Een strook aan de binnenkant van de wand waar een deurtje tegenaan sluit. |
+| **Greep** | Lussen, lusje, lipje, knop, halve maan of duimuitsparing. |
+
+**Let op:** het plan 0.8.5 (R2-6) noemt de uitsparing "inkeping aan de rand". H28 gebruikt "inkeping" al voor de verdieping van een magneet. Vanaf 0.8.6: **inkeping = niet door, uitsparing = door en aan de rand, gat = door en binnen de omtrek** (H30, OP1).
+
 ### 27.2 Opbouw (MA)
 
 | # | Regel |
@@ -2576,6 +2605,23 @@ Gebruik deze woorden in de code, de tests, de teksten en de documenten. Gebruik 
 | MR18 | **Hoogte van een niveau** (voorstel V1). Een hoogte is afgeleid of vastgezet. Afgeleid: de vrije hoogte gelijk verdeeld over de niveaus zonder vastgezette hoogte (het bovenste telt mee): (Hr − de som van de vastgezette hoogten) ÷ het aantal, naar beneden op 1. Slepen of typen zet de hoogte vast (ME1). De netto hoogte van elk niveau is ten minste 15 + t + p + 1,0 = 18,2 (bij t = 2): een bak met een binnenhoogte van 15 past er dan in (MA8 c). Voorbeeld: het gereedschap Niveau op een doos met Hi = 100 en één niveau: 99,8 ÷ 2 = 49,9 → 49; steun 48,5, vloer 48,7, niveau 2 = 51,1. Drie niveaus met niveau 1 vastgezet op 30: (99,8 − 30) ÷ 2 = 34,9 → 34. Te laag: Hi = 36 → 35,8 ÷ 2 = 17,9 → 17 < 18,2: geweigerd, "Maak de doos hoger." |
 | MR13 | **Drager** per niveau: steunen aan de 2 korte zijden van het vak ("kort", de standaard), aan de 2 lange zijden ("lang") of rondom (4 steunen). Een korte zijde is een zijde met de kleinste netto vakmaat; zijn beide maten gelijk, dan zijn het de zijden links en rechts. Rondom (voorstel V7): de 2 steunen aan de korte zijden lopen door; de 2 aan de lange zijden staan ertussen. Voorbeeld: Naaidoos, vak 118,6 × 149,6: de korte zijden zijn 118,6 lang; zij liggen tegen de achterwand en de voorwand, niet links en rechts. Rondom in dit vak, niveau 1 van 48: 2 × 118,5 × 47,5 en 2 × 144,5 × 47,5; cel niveau 1 dan 113,8 × 144,8. |
 | MR12 | Staan er steunen van twee niveaus aan dezelfde zijde, dan staat de hoge steun tegen de wand en de lage steun daarbinnen, tegen de hoge. De hoge steun komt eerst (MR23). Voorbeeld: vak 118,6 × 149,6 met 3 niveaus, niveau 1 en 2 elk 30, beide drager kort: steun van niveau 3: 118,5 × 59,5 tegen de wand; steun van niveau 2: 118,5 × 29,5 ertegenaan; cel niveau 1: 140 breed; cel niveau 2: 144,8; cel niveau 3: 149,6; hoog 29,7, 30 en 40,1. |
+
+**Drager: steun, richel en vakken (aanvulling op 27.3, vanaf 0.8.6).** **Concept 0.8.6** (bouwplan 0.8.6, 6.9; besluiten K2 en K10). De steun van 0.8.5 verandert niet (G11): een ontwerp zonder `dragerSoort` geeft de uitvoer van 0.8.5. De voorbeelden rekenen in de Naaidoos, vak 1 (118,6 × 149,6), niveau 1 van 48. Doorsneden: `docs/0.8.6/schets/steun.svg`, `richel-met-mal.svg` en `vakken-als-steun.svg`.
+
+| # | Regel |
+| --- | --- |
+| DR1 | Een drager heeft een **soort** (steun, richel of vakken) en **zijden** (kort, lang of rondom; MR13). De soort is een keuze per niveau en per dek. Standaard: steun, kort (B3, B10). De bovenkant van elke drager ligt op dezelfde hoogte: de hoogte van de steun (MR2, DK3). De vloer, de hoogte van het niveau en de eigenaar van de niveaulijn hangen dus niet af van de soort. Voorbeeld: steun, richel en dragend schot hebben hun bovenkant (karton) op 47,5; de vloer van niveau 2 ligt op 47,7. |
+| DR2 | **Richel.** Een strook grijsbord, dikte t, bekleed als een schot (ts = t + 2p; papier (lengte + 2 × 8) × (2 × 12 + t)), hoogte MS9 = 12. Hij zit tegen de wand, het schot of de steun aan zijn zijde. Zijn bovenkant ligt op de hoogte van DR1. Lengte: zoals de steun (MR2). Een richel hangt alleen in de cel direct onder wat hij draagt; hij loopt niet door lagere cellen. Is de cel onder de richel lager dan 12 + 15 (voorstel: een bak van 15 moet eronder passen), dan weigert het gereedschap de soort richel, met de remedie "Kies steunen". Voorbeeld: 2 richels van 118,5 × 12, bovenkant op 47,5, onderkant op 35,5; papier 134,5 × 26. Te laag: niveau 1 van 26: de cel eronder is 25,7 hoog, lager dan 27: geweigerd. |
+| DR3 | **Netto maat onder een richel.** De cel onder een richel houdt de volle lengte en breedte (anders dan MR2). Een module in die cel blijft onder de richel: haar cel is zo hoog als de onderkant van de richel (DK8, LC3). Voorbeeld: cel niveau 1: 118,6 × 149,6 × 47,7 (met steunen: 118,6 × 144,8); losse bak in die cel: binnen 112 × 143 × 32 (MR4, MR5 met een celhoogte van 35,5). |
+| DR4 | **Mal.** Elke richelhoogte heeft één mal: een strook grijsbord uit de rest, onbekleed, met de hoogte van de vloer tot de onderkant van de beklede richel. **Formule (voorstel):** mal = de hoogte van de steun (karton, MR2 of DK3) − 12. De steun is al op 0,5 afgerond (H1.1); de mal heeft dus geen eigen afronding, en de bovenkant van de richel komt precies op de hoogte van DR1 (de richel is aan de onderkant niet bekleed, zoals een schot). Lengte = de lengte van de richel. De mal staat op de hoogste vloerplaat onder de richel (DK4). De mal staat in de stuklijst onder Hulpmiddelen (zoals GV3). Is er geen vloerplaat in de cel (de cel rust zelf op steunen zonder tussenbodem), dan meet de mal vanaf de bodem van het vak. Voorbeeld: mal = 47,5 − 12 = 35,5; mal 118,5 × 35,5. Met een tussenbodem (DK3): Sieradendoos, steun 39 → mal 27. |
+| DR5 | **Richel plaatsen** (samenvoeging, verbinding lijm, zoals MR23). Volgorde in de gastheer: na "steunen plaatsen". De samenvoeging noemt de wand, de richting en de mal. Richels bekleden gebruikt het recept van het schot. Recept: beeld "mal op de vloer tegen de wand" en beeld "richel op de mal, tegen de wand" (lijmvlak, richtlijnen, de maat van de mal); daarna "haal de mal weg" (HM9). Voorbeeld: Naaidoos met richels: "Richels in vak 1 plaatsen": mal 35,5 tegen de achterwand, richel 118,5 × 12 erop; daarna de voorwand. |
+| DR6 | **Vakken als steun** (MR3 van het plan, K10). De cel onder een niveau of onder een dek krijgt een eigen ruimte (MD13, MR27). De schotten daarin hebben de hoogte van een steun (DR1), niet de gewone schothoogte van H11.2. Hun bovenkant draagt de bak of het dek. Voorwaarde: de cel heeft een vloer (de bodem of een tussenbodem); anders weigert het gereedschap, met de remedie "Maak eerst een tussenbodem". Voorbeeld: dragende schotten 47,5 hoog in plaats van 46,5 (H11.2: 47,7 − 1 = 46,7 → 46,5). Met drager kort en 2 rijen in de cel (118,6 × 144,8): schot 118,5 × 47,5; papier 134,5 × 97; 2 vakken van 118,6 × 71,2. |
+| DR7 | **Steunen aan de wand bij vakken als steun.** Standaard blijven de steunen aan de gekozen zijden staan; de schotten dragen mee. De gebruiker kan de zijden op "geen" zetten. Dan dragen alleen de schotten. De app meldt "De bak kan kantelen" als de schotten de middelste helft van de bak niet omvatten, in de lengte en in de breedte. **Maat (voorstel):** per richting vanaf de buitenkant van de buitenste dragende schotten; de middelste helft is het deel van de beklede bak van ¼ tot ¾, op zijn plaats in de cel (met de speling). De app weigert niet (AR10). Voorbeeld: zijden "geen", 3 rijen in de cel van 149,6 (2 schotten evenwijdig aan de voorwand): de schotten dragen van 48,27 tot 101,33; de middelste helft van de bak loopt van 37,95 tot 111,65: melding. Een kruis (2 × 2 vakken): de schotten lopen in beide richtingen over de volle maat: geen melding. |
+| DR8 | **Eén eigenaar** (ME1, ME3). De bovenkant van een dragend schot en de bovenkant van een richel zijn een greep met dezelfde eigenaar als de steun: de hoogte van het niveau eronder. Slepen zet die hoogte vast. Een dubbelklik geeft haar weer vrij (ME2). Voorbeeld: van 48 naar 52 → steun 51,5, richel van 39,5 tot 51,5, mal 39,5, dragend schot 51,5. |
+| DR9 | **Terug naar steun.** Heeft de cel onder een drager van de soort "vakken" nog maar één vak, dan wordt de soort weer "steun" en vervalt de eigen ruimte. Staat de zijde op "geen", dan worden de zijden weer "kort". De gum op een dragend schot haalt dat schot weg (zoals H12). Voorbeeld: de cel met 2 vakken van 118,6 × 71,2: de gum op het schot → 1 vak → 2 steunen van 118,5 × 47,5, zoals de Naaidoos van 0.8.5. |
+| DR10 | **Niet samen.** Een cel met een eigen ruimte heeft zelf geen module; de modules staan in haar vakken. Een cel met een lade heeft geen eigen ruimte (LC2). Voorbeeld: de cel "0.0.0" met 2 vakken: een losse bak kan in "0.0.0/0.0.0" of "0.0.0/0.1.0" staan, niet in "0.0.0". |
+| DR11 | **Onderdelen** (G7). Richels van één cel zijn samen één onderdeel van de soort `steun`. Dragende schotten zijn een onderdeel van de soort `schotten` (bestaat); hun gastheer volgt SC2. Geen nieuwe soort onderdeel. Voorbeeld: de Naaidoos met richels heeft 5 onderdelen, zoals in 0.8.5: bak, schotten in de bak, richels in vak 1 (2 richels), losse bak, kast; en 1 hulpmiddel: de mal 118,5 × 35,5. |
+| DR12 | **Draagvlak** (besluit V2). De app toont bij de cel het draagvlak per drager: steun en richel ts min de speling; een dragend schot ts over zijn hele lengte. Voorbeeld: steun 2,4 − 1,1 = 1,3; richel 2,4 − 1,1 = 1,3; dragend schot 2,4 over 118,5. |
 
 ### 27.4 Losse bak en schuifbak
 
@@ -2603,6 +2649,11 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | MS2 | Schuifbak, per zijde dwars op de schuifrichting: 1,0. Voorbeeld: cel 119,6 breed → beklede bak ten hoogste 117,6; na het afronden 117,4. |
 | MS3 | Bovenrand van een bak onder de bovenkant van zijn cel: 1,0 (besluit B4). Voorbeeld: cel 52,1 hoog → beklede bak ten hoogste 51,1; na het afronden 50,7. |
 | MS4 | De pasregels staan in het materiaalprofiel, in een nieuwe groep (bouwplan MK9). Een bestand zonder deze waarden gebruikt de standaard. De speling van één bak is vrij te geven (ME2). Voorbeeld: een profiel met MS1 = 1,5 geeft in de Naaidoos een bak van binnen 111 × 142. |
+| MS5 | **Dekseltje, klep en deurtje, per zijde: 1,0** (dekseltje: besluit B4; klep en deurtje: voorstel). Vanaf 0.8.6, concept. Aan de scharnierzijde van een klep en een deurtje geldt de spleet g (KP3, DT3). Voorbeeld: vak 118,6 → dekseltje bekleed ten hoogste 116,6; karton 116 (bekleed 116,4; speling 1,1). |
+| MS6 | **Bovenkant van een dek onder de bovenrand van de wand: 0,5** (voorstel). Vanaf 0.8.6, concept. Voorbeeld: Naaidoos, Hr = 99,8: de bovenkant van het dek ligt ten hoogste op 99,8 − 0,5 = 99,3; na het afronden van de deksteun op 99,1 (DK5). |
+| MS7 | **Vast dek, per zijde: 0,5** (voorstel). Vanaf 0.8.6, concept. Voorbeeld: vak 118,6 → vast dek bekleed ten hoogste 117,6; karton 117 (bekleed 117,4; speling 0,6). |
+| MS8 | **Lade: sl**, de bestaande regel van H11.5 (totaal per richting; standaard 1). Vanaf 0.8.6, concept. Voorbeeld: Sieradendoos, ladevak 254,8 breed: lade 253 (sl = 1); bekleed 253,4. |
+| MS9 | **Hoogte van een richel: 12** (plan 5.4, besluit B4). Vanaf 0.8.6, concept. Voorbeeld: Naaidoos: richel 12 hoog, van 35,5 tot 47,5 (DR2). |
 
 ### 27.7 Eén eigenaar per maat (ME)
 
@@ -2618,6 +2669,11 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | # | Regel |
 | --- | --- |
 | MR22 | **Reden en remedie** (bouwplan MK4, MK11; AR10). Een gereedschap dat niet kan, wordt geweigerd: de tooltip noemt de reden en de remedie, en het ontwerp verandert niet. Een wijziging van een maat die een kader breekt, gaat wel door: de app meldt wat niet meer past, met de remedie. Geen stille correctie. Meldingen in 0.8.5: bak te laag (MA8 c), vak te smal (MA8 b), twee vastgezette maten passen niet (MR9), een module verliest zijn vak (MA4). Voorbeeld: Naaidoos, niveau 1 van 82 → de bak is binnen 14,5 hoog (minimum 15): "Maak niveau 1 lager of de doos hoger." |
+| MR26 | **Buitenwand** (vanaf 0.8.6, concept). Een cel raakt een buitenwand als er geen ander vak tussen de cel en die wand ligt. Voorbeeld: Lege basisdoos met 3 × 3 vakken: 8 van de 9 cellen raken een buitenwand; de middelste niet (LC1 a, DT1). |
+| MR27 | **Cel met een eigen ruimte** (vanaf 0.8.6, concept; K5, K10; MD13). Een cel met een vloer kan een eigen ruimte hebben: een vakindeling van H12. De schotten staan op de vloer (H12.9). Dragen zij niets, dan hebben zij de gewone schothoogte (H11.2: de netto hoogte van de cel − 1, naar beneden). Dragen zij een niveau of een dek, dan geldt DR6. Voorbeeld: Lege basisdoos, niveau 1 van 34 met een tussenbodem (vloer 33,6); niveau 2 met 2 vakken: cel 36,2 hoog → schot 35. |
+| MR28 | **Rand van het deksel** (vanaf 0.8.6, concept). Bij de basis bak met Deksel ligt elke opening geheel onder de rand van het deksel, met 1 ertussen. **Formule (voorstel):** het deksel ligt met F op de wand en G is hd hoog (MR15); de onderrand ligt dus hd − t onder de bovenrand van de wand. De bovenkant van de opening ligt ten hoogste op (Hi + t) − (hd − t) − 1, gemeten op de wandplaat. Het papier maakt de rand iets hoger; de regel is dus aan de veilige kant. Het gereedschap weigert anders, met de remedie "Maak de rand van het deksel lager of het niveau lager". Voorbeeld: Lege basisdoos met deksel (hd = 26): 72 − (26 − 2) − 1 = 47. Een lade op niveau 1 van 48: opening tot 47,5: geweigerd; van 46: tot 45,5. |
+
+**Meldingen en weigeringen van 0.8.6** (aanvulling op MR22, concept). Meldingen (de app weigert niet): "Deze cel is niet bereikbaar" (DK7), "De bak kan kantelen" (DR7). Weigeringen met reden en remedie: lade (LC1, LC6), klep en dekseltje (KP1, KP9), deurtje (DT1), richel (DR2), vakken als steun (DR6), opening (OP3), rand van het deksel (MR28).
 
 ### 27.9 Onderdelen, bouwvolgorde en handleiding
 
@@ -2627,6 +2683,10 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | MR23 | **Steunen plaatsen** (nieuwe samenvoeging, verbinding lijm). Volgorde in de gastheer (SC3): skelet → buiten → binnen → schotten bekleden → schotten plaatsen → steunen bekleden → steunen plaatsen → daarna elke andere samenvoeging met die gastheer (bak op de kast, bak passen). De hoge steun komt vóór de lage (MR12). De samenvoeging noemt de wand en de richting; de app raadt ze niet uit het contact. Steunen bekleden gebruikt het recept van het schot (SC4, SC6). Voorbeeld: Naaidoos, "Steunen in vak 1 plaatsen": 2 steunen van 118,5 × 47,5, één tegen de achterwand en één tegen de voorwand; daarna "Bak op de kast". |
 | MR24 | **Bak passen** (nieuwe samenvoeging, verbinding schuif, zoals deksel passen). Een losse bak is helemaal klaar (skelet, buiten, lussen, binnen, schotten, eigen steunen en eigen bakken) vóór hij in zijn cel gaat. De gastheer is dan ook klaar. In één vak gaat de bak van het laagste niveau eerst. Voorbeeld: Bak in bak: eerst de kleine bak (109 × 67,5 × 47) in zijn vak van de losse bak; daarna de losse bak in vak 1 van de doos, op de steunen, met 1,1 speling per zijde. |
 | MR25 | **Recepten** (bouwplan MH2, MH3). Bestaand: bak bouwen, bak bekleden, schot bekleden, schotten plaatsen, deksel passen, bak op de kast. Nieuw: het beeld "steun tegen de wand" (lijmvlak, richtlijnen, de maat van de hoogte) en het beeld "bak op de steunen" (richtlijnen, de speling). Eén handeling per beeld (H25). Geen opvulbeeld en geen reservebeeld: een stap zonder recept is een harde fout (BC14). Voorbeeld: het beeld "steun tegen de wand" van de Naaidoos toont de maat 47,5; het beeld "bak op de steunen" toont de speling 1,1. |
+| MR29 | **Volgorde van openen** (vanaf 0.8.6, concept). Eerst het deksel of de kast. Daarna kleppen en dekseltjes. Lades en deurtjes zijn onafhankelijk. `standBij` is de enige bron (L5). Voorbeeld: Theedoos, schuif "Uit elkaar": van 0 tot 0,25 gaat het deksel (hd = 26) open; van 0,25 tot 0,5 komen de 3 dekseltjes omhoog (MU23). |
+| MR30 | **Gum** (vanaf 0.8.6, concept). De gum haalt weg in deze volgorde: module (bak of lade) → deurtje → dek → niveau. Haalt de gum een lade weg, dan blijft het dek liggen; de melding DK7 volgt. Voorbeeld: Sieradendoos, de cel met de lade (vak 1, niveau 1): klik 1 haalt de lade weg (de melding "niet bereikbaar" volgt), klik 2 de tussenbodem van 258 × 158, klik 3 het niveau. |
+
+**Recepten van 0.8.6** (aanvulling op MR25, concept; bouwplan 0.8.6, hoofdstuk 7). Bestaand: steunen bekleden en plaatsen, schot bekleden (ook voor de richel), schotten plaatsen, plaat bekleden (BK3), romp met ladevak (H11.4), lade bouwen, bekleden en lusje (BV3), `ladePassen`, scharnier onder het papier (N49, N50), `deurenOpRomp` (D2), boog van D7. Nieuw: "mal op de vloer" en "richel op de mal" (DR5); "bak (of plaat) op de schotten" (DR6); "plaat op de steunen" (DK10); "opening snijden" en "papier in de opening insnijden" (OP6, OP8); "lade in de opening" met de dubbele pijl; "dekseltje past"; "klep en scharniersteun op het linnen" en "klep in de cel" (KP4); "aanslag plaatsen" en "deurtje in de opening" (DT5); "knop zetten" (GP4). Eén handeling per beeld; geen stap zonder recept (BC14); geen opvulbeeld (MH7). Voorbeeld: Naaidoos met richels: 2 beelden voor de richel aan de achterwand (mal 35,5, richel 118,5 × 12) en 1 beeld "haal de mal weg".
 
 ### 27.10 Later (niet in 0.8.5)
 
@@ -2644,6 +2704,22 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | Modules lade, klep, dekseltje, deurtje, tussenbodem, greep; plaat met gaten | 5.2, AR12 | 0.8.6 |
 | Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | hoofdstuk 8 | 0.8.7 |
 | Toren, zwenkniveaus, bestaande templates omzetten | hoofdstuk 12 | 0.9 |
+
+**Stand na 0.8.6 (concept).** Wat de tabel hierboven aan 0.8.6 gaf, staat nu hier: schotten dragen mee (MR3) → DR6–DR10; tussenbodem en "niet bereikbaar" (MR6) → DK1–DK4, DK7; lade of deurtje (MR7) → 27.15 en 27.17; een module onder een dek (MR11) → DK8; een steun boven een tussenbodem (tweede zin van MR12) → DK4; bovenkant dicht (MR14) → DK5, DK6; de pasregels → MS5–MS9; de modules en de plaat met gaten → 27.14–27.18 en H30.
+
+**Niet in 0.8.6** (bouwplan 0.8.6, hoofdstuk 2):
+
+| Onderwerp | Wanneer |
+| --- | --- |
+| `herzien` voor de 19 oude kaarten (O5); kraagdoos en chitsu (O10) | 0.9; eigen kleine versie |
+| Schotten die schuin of gebogen dragen; eigen borddikte per drager | later |
+| Klepstop; valse bodem; schuifdeksel | later |
+| Lade in een losse bak; niveaus of bakken in een lade; frontplaat aan een lade in een cel | later |
+| Venster in een klep | 0.8.7 |
+| Valklep (scharnier onder of boven); deurtje in een schot | later |
+| Magneet op een klep, een deurtje of een lade (K1) | 0.8.7 |
+| Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | 0.8.7 |
+| Toren, zwenkniveaus, oude templates omzetten | 0.9 |
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -2679,6 +2755,134 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | Naaidoos 240 × 150 × 100 | doos 250,5 × 159,5 × 106,5; vakken 118,6 × 149,6; steunen 118,5 × 47,5 (2×), papier 134,5 × 97; vloer 47,7; losse bak binnen 112 × 143 × 48,5, karton buiten 116 × 147 × 50,5; band 6 × 80 (2×) |
 | Schrijfdoos 280 × 120 × 70 | doos 290,5 × 129,5 × 76,5; steunen 279,5 × 35,5 (2×); vloer 35,7; schuifbak binnen 135 × 113 × 30,5, karton buiten 139 × 117 × 32,5; vakken 66,1 × 112,6; schot 112,5 × 29 |
 | Bak in bak | de Naaidoos; in de losse bak 2 rijen van 111,6 × 70,1; kleine bak binnen 105 × 63,5 × 45, karton buiten 109 × 67,5 × 47; vakken 51,1 × 63,1 |
+
+### 27.14 Dek
+
+**Concept 0.8.6** (bouwplan 0.8.6, stap C, 6.1; de gebruiker beslist bij STOP 1, 27.19). 27.14 t/m 27.18 en H30 bevatten alleen wat 0.8.6 bouwt (bouwplan 0.8.6, hoofdstuk 2). De voorbeelden rekenen met t = 2, p = 0,2, ts = 2,4, sl = 1, g = t + 1 = 3 en o = 15. De test `tests/h27-h30-regeldocument.test.ts` rekent elk voorbeeld na met de bouwstenen van H11 en H12. De voorbeelden (MU26; maten: voorstel V34): de **Naaidoos** (27.13), de **Sieradendoos** (scharnierdoos 260 × 160 × 110, één vak; niveau 1 van 42 met een lade voor; niveau 2 een losse bak met 3 vakken), de **Theedoos** (bak met Deksel 240 × 90 × 70; 3 vakken, elk met een dekseltje met lipje) en de **Doos met luikjes** (bak 240 × 90 × 70; vak 1 een klep, vak 2 open, vak 3 een deurtje voor met een dichte bovenkant). Doorsnede: `docs/0.8.6/schets/plaat-op-drager.svg`.
+
+| # | Regel |
+| --- | --- |
+| DK1 | Een dek is een plaat van grijsbord, dikte t, op een cel. Een tussenbodem ligt tussen twee niveaus. De drie andere soorten liggen op het bovenste niveau van een vak, van de doos of van een losse bak. Voorbeeld: Naaidoos, vak 1, tussen niveau 1 en 2: tussenbodem 117 × 148, dikte 2 (DK6). |
+| DK2 | **Een dek rust op een drager** (DR1–DR12): steun (standaard), richel of vakken. Tussenbodem: de drager van het niveau erboven (MR13). Bovenste niveau: deksteunen met een eigen soort en eigen zijden (standaard: steun, kort; bij een klep: KP5). Voorbeeld: Naaidoos, vak 2 met een dichte bovenkant: 2 deksteunen van 118,5 × 96,5 tegen de achterwand en de voorwand (DK5). |
+| DK3 | **Vloer.** De hoogte van een niveau loopt van vloer tot vloer (MR17). Met een tussenbodem is de vloer van het niveau erboven de bovenkant van de beklede plaat. De steun is dan (t + 2p) lager dan zonder tussenbodem: steun = de niveaus eronder − p − (t + 2p), naar beneden op 0,5. Door het afronden ligt de vloer tot 0,5 lager dan zonder tussenbodem (H1.1). De eigenaar van de niveaulijn verandert niet (ME1). Voorbeeld: Naaidoos, vak 1, niveau 1 van 48 met een tussenbodem: 48 − 0,2 − 2,4 = 45,4 → 45; vloer 45 + 0,2 + 2,4 = 47,6 (zonder tussenbodem 47,7); de losse bak erboven: binnen 112 × 143 × 49. |
+| DK4 | **Steunen boven een tussenbodem** staan op de tussenbodem, niet op de bodem (tweede zin van MR12). Een steun staat op de hoogste vloerplaat onder zijn niveau; zijn hoogte telt vanaf die vloer. Voorbeeld: Naaidoos, vak 1 met 3 niveaus: niveau 1 van 48 met een tussenbodem, niveau 2 van 30: steun van niveau 3: 30 − 0,2 = 29,8 → 29,5, op de tussenbodem; vloer van niveau 3 = 47,6 + 29,5 + 0,2 = 77,3. |
+| DK5 | **Hoogte op het bovenste niveau.** De bovenkant van het beklede dek ligt 0,5 onder de bovenrand van de wand (voorstel, pasregel MS6). Deksteun = de hoogte van de cel − 0,5 − (t + 2p) − p, naar beneden op 0,5. Voorbeeld: Naaidoos, vak 2 (cel 99,8 hoog): 99,8 − 0,5 − 2,4 − 0,2 = 96,7 → 96,5; het dek ligt van 96,7 tot 99,1, 0,7 onder de wandrand. |
+| DK6 | **Maat.** Vast dek: de netto maat van het vak min 0,5 per zijde (voorstel, MS7). Dekseltje en klep: min 1,0 per zijde (besluit B4, MS5). Het dek is aan beide zijden bekleed: karton = die maat − 2p, naar beneden op 0,5 (H1.1). Voorbeeld: Naaidoos, vak 118,6 × 149,6: vast dek 117 × 148 (speling 0,6); dekseltje 116 × 147 (speling 1,1). |
+| DK7 | **Bereikbaar** (MR6, MR14). Een cel onder een vast dek zonder lade en zonder deurtje geeft de melding "Deze cel is niet bereikbaar", met de remedie: maak een lade of een deurtje, of kies een dekseltje of een klep. De app weigert niet (AR10). Voorbeeld: Naaidoos, vak 2 met een dichte bovenkant: de melding voor de cel onder het dek (vak 2, niveau 1); met een deurtje of een klep: geen melding. |
+| DK8 | **Module onder een dek** (MR11, herzien). Met steunen: een losse bak staat tussen de deksteunen; zijn bovenrand ligt ten minste MS3 onder de onderkant van het dek. Met richels: de bak houdt de volle breedte; zijn bovenrand ligt ten minste MS3 onder de onderkant van de richels. Voorbeeld: Naaidoos, vak 2 met een dekseltje (deksteun 96,5; de onderkant van een richel op 84,5): met steunen: losse bak binnen 112 × 138 × 93,5; met richels: losse bak binnen 112 × 143 × 81. |
+| DK9 | **Bekleden.** Elk dek is aan beide zijden bekleed (vlaktype vrij-plaat, BK3; tegen kromtrekken). Een vast dek is bekleed vóór het op de steunen komt. Voorbeeld: dikte van een bekleed dek: 2 + 2 × 0,2 = 2,4. |
+| DK10 | **Volgorde** (na MR23). Steunen plaatsen → wat in de cel hoort en niet door een opening kan → dek plaatsen → de modules van het niveau erboven. Verbinding: lijm op de bovenkant van de steunen. Recept: "plaat op de steunen" (lijm op de steunen, de plaat van boven, richtlijnen; zoals "bak op de steunen"). Voorbeeld: Naaidoos met een tussenbodem in vak 1: 2 steunen van 118,5 × 45 → tussenbodem 117 × 148 → bak passen. |
+
+### 27.15 Lade in een cel
+
+**Concept 0.8.6** (bouwplan 0.8.6, 6.3; besluit K3). Voorbeeld: de Sieradendoos: netto 259,6 × 159,6, Hr = 109,8; de lade schuift naar voor. Doorsnede: `docs/0.8.6/schets/lade-in-cel.svg`.
+
+| # | Regel |
+| --- | --- |
+| LC1 | **Waar** (MR7). In elke cel van de doos die een buitenwand raakt (MR26). De lade heeft een `kant`. Geweigerd, met reden en remedie: (a) de cel raakt geen buitenwand; (b) de kant is de achterwand en de rug van een kast ligt ervoor; (c) de cel ligt in een losse bak; (d) de opening ligt achter de rand van het deksel (MR28). Voorbeeld: (a) de middelste cel van 3 × 3 vakken; (b) de Sieradendoos met de kant achter (rug K2); (c) een cel in de losse bak van de Naaidoos; (d) de Lege basisdoos met deksel en niveau 1 van 48. |
+| LC2 | **Dek erboven, vloer eronder.** Boven een lade ligt altijd een vast dek: een tussenbodem of een dichte bovenkant. Een lade op niveau 2 of hoger ligt op een tussenbodem. Het gereedschap Lade maakt beide erbij. De zijden van de drager onder het dek zijn afgeleid: de twee zijden langs de schuifrichting (K3). De keuze voor de zijden is dan grijs, met de reden. De soort is steun (standaard) of richel. De soort "vakken" kan niet: een cel met een lade heeft geen eigen ruimte. Voorbeeld: Sieradendoos, niveau 1 van 42: 2 steunen van 159,5 × 39 (links en rechts) en een tussenbodem van 258 × 158 (DK3, DK6). |
+| LC3 | **Ladevak.** Met steunen: de ruimte tussen de twee steunen, de vloer en het dek. Met richels: de ruimte tussen de wanden, de vloer en de onderkant van de richels. De diepte loopt van de buitenkant van de wand tot de achtergrens van de cel; reikt de cel tot de achterwand, dan is D = Wi + t, zoals H11.4. De lade is de bouwsteen lade (H11.5) met dit vak: sl uit het ontwerp (standaard 1), tf = 0, r = 0. De stopstrook van H11.5 blijft. Het ladevak is gemeten na bekleden; in H11.5 is dat het vak − 2p. Voorbeeld: met steunen: ladevak 254,8 × 39,2, diepte 162; lade 253 × 37,5 × 160; bodem 249 × 156. Daarnaast met richels: ladevak 259,6 × 27; lade 258 × 25,5 × 160; mal 27 (de onderkant van de richel: 39 − 12). |
+| LC4 | **Opening** (H30). Hoogte = het ladevak; de onderkant ligt op de vloer. Breedte bij een gedeeltelijke opening = het ladevak, naar buiten op 0,5 (voorstel). Een volle opening loopt over de hele lengte van de wandplaat: naast het ladefront zijn dan de koppen van de zijwanden en van de steunen te zien, zoals bij de romp (H11.4). De kop van een steun aan een opening is bekleed: de flap gaat om de kop (voorstel). Op niveau 1 loopt een opening door tot de onderrand van de wand (een volle opening: geen strook onder; een gedeeltelijke: een uitsparing): onder de opening blijft geen strook van 2 mm staan (voorstel). De strook boven = de wand − (t + p + het ladevak), naar beneden op 0,5. Voorbeeld: Sieradendoos, voorwand 264 × 112: strook boven 264 × 70,5; opening 264 × 41,5; met richels: strook boven 264 × 82,5. Gedeeltelijk: Lege basisdoos met 3 vakken, een lade voor in vak 2, niveau 1 van 30: uitsparing 61 × 29,5, 71,5 van de linkerrand; lade 58,5 × 25,5 × 130. |
+| LC5 | **Vakken.** Een lade is een segment (LD1–LD5). Het paneel Vakken en het gereedschap Vakken (W) werken erop. Het segment-id is het pad van de cel (MA7). Voorbeeld: de lade van de Sieradendoos is het segment "0.0.0". |
+| LC6 | **Kaders.** De lade is buiten (karton) ten minste 15 hoog en 30 breed (voorstel). Het gereedschap weigert; een maat die het kader breekt, geeft een melding (MR22). Voorbeeld: Sieradendoos, niveau 1 van 19: lade 14,5 hoog: geweigerd (van 20: 15,5). Lege basisdoos met 6 vakken: lade 25 breed: geweigerd. |
+| LC7 | **Beweging.** De lade schuift langs haar kant, over haar hele diepte. INV5: de baan is vrij. De lade hangt niet af van het deksel, behalve bij MR28. Voorbeeld: Sieradendoos: schuifweg 160 naar voor. |
+| LC8 | **Onderdelen en samenvoeging.** Onderdeel van de soort `lade` (bestaat). Samenvoeging `ladePassen` (schuif, meet na; bestaat). Gelijke lades doen hun stappen samen (× n). Recept "lade in de opening" met de dubbele pijl (heen en terug, MH9). Voorbeeld: 2 gelijke lades van 58,5 × 25,5 × 130: "Lade bouwen (× 2)". |
+| LC9 | **Gelijkheid.** Een lade in een cel heeft dezelfde delen als `bouwLade` met hetzelfde vak. Een wand met een volle opening heeft dezelfde stroken als de romp van H11.4 met dezelfde maten. Een test bewijst beide (MT11). Voorbeeld: romp Li 260, Hk 39,5, Hb 68,5: voorwand boven 264 × 70,5, gelijk aan de strook boven van de Sieradendoos (LC4). |
+
+### 27.16 Klep en dekseltje
+
+**Concept 0.8.6** (bouwplan 0.8.6, 6.4). Voorbeelden: de Theedoos en de Doos met luikjes: netto 239,6 × 89,6, Hr = 69,8; 3 vakken 78,27 × 89,6 (de korte zijden liggen tegen de achterwand en de voorwand). Doorsnede: `docs/0.8.6/schets/klep-met-scharniersteun.svg`.
+
+| # | Regel |
+| --- | --- |
+| KP1 | **Waar.** Op het bovenste niveau van een vak, van de doos of van een losse bak. Niet in een cel met een lade (daar ligt een vast dek). Voorbeeld: Sieradendoos: niveau 1 heeft een lade en dus een tussenbodem; een klep kan alleen op niveau 2 (de cel is dan 109,8 − 41,6 = 68,2 hoog). |
+| KP2 | **Dekseltje.** Een los dek met een greep. Het rust op de deksteunen. Samenvoeging: schuif, zoals "deksel passen"; recept "dekseltje past". Voorbeeld: Theedoos, elk vak: 2 deksteunen van 78 × 66,5; dekseltje 75,5 × 87 (DK5, DK6). |
+| KP3 | **Klep.** Een dek met een linnen scharnier aan de zijde `kant` (standaard achter). Tussen de klep en de wand aan die zijde ligt de spleet g = t + 1 (H11.3). Aan de drie andere zijden: MS5. Voorbeeld: Doos met luikjes, vak 1, scharnier achter: 89,6 − 3 − 1,0 = 85,6 en 78,27 − 2,0 = 76,27, min 2p, naar beneden: klep 75,5 × 85; spleet 3. |
+| KP4 | **Scharnier** (voorstel). Eén strook linnen aan de onderkant: 10 op de klep en 10 op de binnenkant van de scharniersteun, met daartussen de spleet tussen de klep en de scharniersteun: g − ts = 0,6 (BB8: breedte = spleet + 2 × 10); lengte = de klep − 4 (BB8). De maker zet de klep en de scharniersteun vlak op tafel aan het linnen. Daarna gaat de scharniersteun tegen de wand. Zo is geen maat op het werkstuk nodig. Recepten "klep en scharniersteun op het linnen" en "klep in de cel". Voorbeeld: Doos met luikjes, vak 1: linnen 20,6 × 71,5. |
+| KP5 | **Rusten.** De klep rust op de deksteunen aan de twee zijden haaks op het scharnier. Met de drager rondom ook op een steun aan de vrije rand. **Zijden (voorstel V31):** bij een klep zijn de zijden afgeleid, zoals bij de lade (LC2): de twee zijden haaks op het scharnier, plus de scharniersteun ertussen (zoals rondom, MR13); de keuze "rondom" blijft. Voorbeeld: Doos met luikjes, vak 1: 2 deksteunen van 89,5 × 66,5 en een scharniersteun van 73 × 66,5. |
+| KP6 | **Volgorde van bekleden.** Bovenzijde bekleden → scharnier en lipje op de onderzijde → onderzijde bekleden. Het linnen ligt dus onder het papier van de onderzijde (zoals N49). Voorbeeld: klep 75,5 × 85: 1. bovenzijde; 2. linnen 20,6 × 71,5 en lipje 15 × 60; 3. onderzijde. |
+| KP7 | **Beweging.** De klep draait van 0 tot ten minste 100° (INV5). Zij opent na het deksel of de kast van de basisdoos (MR29). Voorbeeld: Doos met luikjes, vak 1: 0 tot 100°, om de as boven de scharniersteun. |
+| KP8 | **Knop onder een deksel.** Ligt er een deksel of een kast boven de klep, dan ligt een klep (of een dekseltje) met een knop (knophoogte + 1) lager (zoals LT3). Voorbeeld: Theedoos met een knop van 10 hoog: 69,8 − 0,5 − 11 − 2,4 − 0,2 = 55,7 → 55,5 (deksteun). |
+| KP9 | **Kaders.** De kleinste zijde (karton) van een klep of dekseltje is ten minste 30 (voorstel). Voorbeeld: Theedoos met 7 vakken: dekseltje 29,5 breed: geweigerd (met 6 vakken: 35,5). |
+
+### 27.17 Deurtje
+
+**Concept 0.8.6** (bouwplan 0.8.6, 6.5; besluit K4). Voorbeeld: de Doos met luikjes, vak 3, deurtje voor, scharnier links (van buiten gezien). De voorwand B is 244 × 72. De dichte bovenkant van vak 3 rust op steunen links en rechts (drager lang): met drager kort staat een deksteun voor de opening (DT1). Doorsnede: `docs/0.8.6/schets/deurtje-met-aanslag.svg`.
+
+| # | Regel |
+| --- | --- |
+| DT1 | **Waar.** Zoals LC1 (a) t/m (d). Ook geweigerd: een cel met een lade, en een wand waar een steun van dit vak voor de opening staat (remedie: kies een andere drager). Het deurtje heeft een `kant` en een scharnierzijde: links of rechts, van buiten gezien. Voorbeeld: Doos met luikjes, vak 3, dichte bovenkant met drager kort: de deksteun van 78 × 66,5 staat voor de opening in de voorwand: geweigerd. |
+| DT2 | **Opening.** De doorsnede van de cel aan die wand, met ten minste 8 wand rondom (OP3). Een deurtje heeft dus altijd een gat. Onder het deurtje blijft een drempel staan. De randen van het gat liggen naar binnen op 0,5. Voorbeeld: de doorsnede van de cel loopt van 165,93 tot 239,4 en van 2,2 tot 68,9; met 8 rondom: opening 70 × 56, 166 van de linkerrand en 8 van de onderrand; drempel 8 − 2,2 = 5,8 boven de vloer. |
+| DT3 | **Deurtje.** Een plaat in de opening, vlak met de buitenkant van de wand (K4). Speling 1,0 per zijde (MS5). **Spleet aan de scharnierzijde (voorstel):** g = t + 1, zoals de spleet tussen twee platen van een kast (H11.3) en de deuren van D2 (H18.1); "Scharnieren tonen" (H21) toont het linnen in die spleet. De opening is bekleed (OP6): 2p kleiner. Voorbeeld: 70 − 0,4 − 1,0 − 3 = 65,6 en 56 − 0,4 − 2,0 = 53,6, min 2p, naar beneden: deurtje 65 × 53. |
+| DT4 | **Scharnier onder het papier** (N49, N54, N55; zoals `deurenOpRomp` van D2). Buitenstrook van linnen op het kale karton, vóór buiten bekleden. Binnenstrook na buiten bekleden. Breedte g + 2 × 10 (BB8); lengte = het deurtje − 4. Voorbeeld: Doos met luikjes: linnen 23 × 49 (buiten en binnen). |
+| DT5 | **Aanslag.** Een strook grijsbord van 10 breed aan de binnenkant van de wand, langs de vrije rand; 5 ervan ligt voor de opening (voorstel). Een schot of een steun op die plaats is ook een aanslag; dan vervalt de strook. **Lengte en een steun ernaast (voorstel V23):** de aanslag is zo lang als de opening hoog is; ligt er binnen de 10 een steun die de opening niet raakt, dan stopt de strook tegen die steun. Voorbeeld: vrije rand rechts op 236, de steun begint op 239,4: 239,4 − 231 = 8,4 → aanslag 8 × 56 (5 voor de opening, 3 op de wand). |
+| DT6 | **Bekleden.** Het deurtje heeft een eigen vel buiten (omslag aan de drie vrije randen; geen omslag aan de scharnierrand, N54) en een spiegel binnen. De wand volgt OP6. Voorbeeld: deurtje 65 × 53: omslag 15 aan 3 randen; spiegel binnen 61 × 49 (2 van de rand). |
+| DT7 | **Beweging.** Het deurtje draait naar buiten van 0 tot ten minste 110° (INV5, KB). "Scharnieren tonen" (H21) toont de stroken. Voorbeeld: Doos met luikjes, vak 3: 0 tot 110°, om de as op de buitenkant van de wand bij 166. |
+| DT8 | Een deurtje maakt zijn cel bereikbaar (DK7). Voorbeeld: Doos met luikjes, vak 3: dichte bovenkant en een deurtje: geen melding; zonder deurtje: "Deze cel is niet bereikbaar". |
+
+### 27.18 Greep
+
+**Concept 0.8.6** (bouwplan 0.8.6, 6.6; besluit K8).
+
+| # | Regel |
+| --- | --- |
+| GP1 | **Gesloten lijst per module.** Losse bak: lussen (MR20) · duimuitsparing · geen. Lade: lusje (LT1–LT5) · halve maan · knop. Klep, dekseltje, deurtje: lipje · knop. Standaard (K8): lade lusje; klep, dekseltje en deurtje lipje; losse bak lussen. Voorbeeld: Naaidoos, losse bak: lussen 2 × 80; Sieradendoos, lade: lusje 6 × 80; Theedoos, dekseltje: lipje 15 × 60. |
+| GP2 | **Lipje** (voorstel). Een strook linnen, dubbel gevouwen, 15 breed, 15 vrij en 15 gelijmd; lengte 60. In het midden van de vrije rand, onder het papier van de onderzijde. Het lipje staat in de stuklijst. Voorbeeld: lipje 15 × 60, gevouwen 15 × 30, steekt 15 uit; Doos met luikjes, klep 75,5 breed: midden op 37,75. |
+| GP3 | **Halve maan en duimuitsparing.** Een uitsparing (OP1) in de bovenrand: een halve cirkel met straal 10 (voorstel; vrij te geven). Lade: in het front. Bak: in de twee korte wanden. De vorm is een veelhoek met een boog in stappen van 10°, zoals D7 (H19.4). De bekleding volgt BK4. Voorbeeld: Sieradendoos: halve maan 20 × 10 in het front van 253 × 37,5, midden op 126,5; 19 punten (0°, 10° … 180°). Naaidoos, losse bak met duimuitsparing: in de korte wanden van 116 × 50,5, midden op 58. |
+| GP4 | **Knop.** Een onderdeel dat de gebruiker koopt. Invoer: doorsnee en hoogte (voorstel: 10 en 10). In de stuklijst onder Hulpmiddelen. Recept: één beeld, "prik een gat en zet de knop vast". Een knop onder een deksel: KP8. Voorbeeld: knop 10 × 10 (doorsnee × hoogte); het dekseltje van de Theedoos ligt dan 11 lager. |
+| GP5 | Het gereedschap Greep (G) wisselt de greep van de module onder de muis, in de volgorde van GP1. De optiezone toont de keuzes van GP1. Voorbeeld: 3 klikken op de lade van de Sieradendoos: lusje → halve maan → knop → lusje. |
+
+### 27.19 Besluiten K1–K10 en voorstellen (STOP 1 van 0.8.6)
+
+**Concept 0.8.6.** De besluiten K1–K10 zijn genomen (6 dec 2026, bouwplan 0.8.6, hoofdstuk 3). Hier staan ze met de getallen van de voorbeelden. Daaronder de maten en keuzes die het bouwplan of dit document "voorstel" noemt; de gebruiker beslist ze bij STOP 1.
+
+| # | Besluit | Getallen |
+| --- | --- | --- |
+| K1 | Magneet op klep, deurtje of lade: naar 0.8.7. | Een klep rust op 2,4 breed (ts); een magneet van 10 × 10 vraagt een vlak van ten minste 20 × 20. |
+| K2 | De richel is een keuze naast de steun; de steun blijft de standaard. | Naaidoos: richel 118,5 × 12 van 35,5 tot 47,5, mal 35,5; de cel eronder is 149,6 breed (met steunen 144,8). |
+| K3 | Lade: twee dragers langs de schuifrichting, steunen of richels. | Sieradendoos: met steunen lade 253 × 37,5 × 160; met richels 258 × 25,5 × 160. |
+| K4 | Deurtje in de wand, met aanslag en scharnier onder het papier. | Doos met luikjes: opening 70 × 56, deurtje 65 × 53, linnen 23 × 49, aanslag 8 × 56. |
+| K5 | Vaste vakken boven een tussenbodem: wel (stap D, Ladedoos in stap L). | Lege basisdoos, niveau 1 van 34 met tussenbodem: vloer 33,6; cel 36,2; schot 35. |
+| K6 | Achterstand (a) t/m (f). | Stap B klaar: W1 = 45 s; `npm test` 36,0 s; 4 referenties van 0.8.5 gewijzigd door B4. |
+| K7 | Doorsnede in 3D, als laatste stap van de bediening; alleen 3D. | Geen getal in de kern (MU27); de schets `docs/0.8.6/schets/` is een tekening, geen weergave. |
+| K8 | Standaard greep: lade lusje, klep/dekseltje/deurtje lipje, losse bak lussen. | Lusje 6 × 80; lipje 15 × 60; lussen 2 × 80. |
+| K9 | Vier nieuwe kaarten. | Sieradendoos 260 × 160 × 110; Theedoos 240 × 90 × 70; Doos met luikjes 240 × 90 × 70; Ladedoos (stap L). |
+| K10 | Vakken als steun. | Naaidoos, vak 1: dragend schot 118,5 × 47,5 (gewoon schot 46,5); draagvlak 2,4 over 118,5. |
+
+| # | Voorstel | Waarde | Waar |
+| --- | --- | --- | --- |
+| V14 | Bovenkant van een dek onder de wandrand | 0,5 (MS6) | DK5 |
+| V15 | Vast dek, per zijde | 0,5 (MS7) | DK6 |
+| V16 | Klep en deurtje, per zijde (dekseltje: besluit B4) | 1,0 (MS5) | DK6, KP3, DT3 |
+| V17 | Randen van een opening: gat tot de rand 8; tussen twee openingen 10; kleinste opening 20. Ook tussen een uitsparing en een zijrand 8 | 8 / 10 / 20 | OP3 |
+| V18 | Lade: de kop van een steun aan een opening is bekleed; op niveau 1 geen strook onder de opening; een gedeeltelijke opening naar buiten op 0,5 | – | LC4 |
+| V19 | Kaders van een lade (buiten, karton) | 15 hoog, 30 breed | LC6 |
+| V20 | Scharnier van een klep: 10 op de klep, 10 op de scharniersteun, spleet g − ts = 0,6 ertussen; lengte klep − 4 | 20,6 × (klep − 4) | KP4 |
+| V21 | Kleinste zijde van een klep of dekseltje | 30 | KP9 |
+| V22 | Spleet van een deurtje aan de scharnierzijde: g = t + 1 (H11.3, H18.1); linnen g + 2 × 10 | 3; 23 breed | DT3, DT4 |
+| V23 | Aanslag 10 breed, 5 voor de opening; zo lang als de opening hoog is; stopt tegen een steun die binnen de 10 ligt | 10 / 5; voorbeeld 8 × 56 | DT5 |
+| V24 | Lipje 15 breed, 15 vrij, 15 gelijmd, lengte 60 | 15 × 60 | GP2 |
+| V25 | Straal van halve maan en duimuitsparing | 10 | GP3 |
+| V26 | Knop: doorsnee en hoogte | 10 × 10 | GP4 |
+| V27 | Kleinste cel onder een richel | 12 + 15 = 27 | DR2 |
+| V28 | Mal = de hoogte van de steun (karton) − 12, geen eigen afronding; lengte = de richel | 35,5 (Naaidoos) | DR4 |
+| V29 | "De bak kan kantelen": per richting, de buitenste dragende schotten omvatten de beklede bak van ¼ tot ¾ | 48,27–101,33 tegen 37,95–111,65 | DR7 |
+| V30 | Rand van het deksel: opening tot (Hi + t) − (hd − t) − 1 | 47 (Lege basisdoos) | MR28 |
+| V31 | Zijden van de deksteunen bij een klep: afgeleid, haaks op het scharnier, plus de scharniersteun (zoals LC2) | Doos met luikjes: 2 × 89,5 × 66,5 en 73 × 66,5 | KP5 |
+| V32 | Ladevak gemeten na bekleden; in `bouwLade` het vak + 2p; D = Wi + t | Sieradendoos 254,8 → lade 253 | LC3 |
+| V33 | Flap in een gat: t + o, ten hoogste de halve opening | 17; gat 30 × 20: 10 | OP6 |
+| V34 | Maten van de voorbeelden (de mockup; MU26 noemt geen maten). Sieradendoos met één vak (MU26), niet twee zoals de mockup | 260 × 160 × 110; 240 × 90 × 70 | 27.14 |
+
+### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
+
+| Voorbeeld | Waarden |
+| --- | --- |
+| Naaidoos met richels | richels 118,5 × 12 (2×), van 35,5 tot 47,5, papier 134,5 × 26; mal 118,5 × 35,5; cel niveau 1: 118,6 × 149,6 × 47,7 |
+| Naaidoos met vakken als steun | dragend schot 118,5 × 47,5, papier 134,5 × 97; 2 vakken van 118,6 × 71,2 |
+| Naaidoos met tussenbodem | steunen 118,5 × 45 (2×); tussenbodem 117 × 148; vloer 47,6; losse bak binnen 112 × 143 × 49 |
+| Sieradendoos 260 × 160 × 110 | steunen 159,5 × 39 (2×); tussenbodem 258 × 158; vloer 41,6; ladevak 254,8 × 39,2 × 162; lade 253 × 37,5 × 160, bodem 249 × 156; voorwand: strook boven 264 × 70,5; halve maan 20 × 10 |
+| Theedoos 240 × 90 × 70 met deksel | vakken 78,27 × 89,6; deksteunen 78 × 66,5 (2× per vak); dekseltje 75,5 × 87 (3×); lipje 15 × 60 (3×) |
+| Doos met luikjes 240 × 90 × 70 | klep 75,5 × 85, deksteunen 89,5 × 66,5 (2×), scharniersteun 73 × 66,5, linnen 20,6 × 71,5; vak 3: opening 70 × 56 (166 en 8), deurtje 65 × 53, linnen 23 × 49 (2×), aanslag 8 × 56 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
@@ -2766,3 +2970,29 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | --- | --- |
 | Magneetdoos 200 × 110 × 70 | K1 = K3 = 210,5 × 118,5; K2 = 210,5 × 72,5; K4 = 210,5 × 72; doos 210,5 × 118,5 × 76,5; linnen 240,5 × 420,5 |
 | Magneten | blok 10 × 10 × 1,5, 2 paren, 4 stuks; inkeping 10,5 × 10,5 × 1,5; voorwand: x = 45 en 159, y = 11; K4: 48,25 en 162,25 van de rand, 10,5 van de vrije rand; tussenlaag 0,8 |
+
+## 30. Opening (vanaf 0.8.6)
+
+**Concept 0.8.6** (bouwplan 0.8.6, 6.2; de gebruiker beslist bij STOP 1, 27.19). H29 blijft vrij voor de gevouwen inzet (0.8.7). Dit hoofdstuk is de enige bron voor een opening (G10): de lade (27.15), het deurtje (27.17) en de halve maan en de duimuitsparing (27.18) gebruiken het. Een volle opening bestaat al (BK1 en de romp met ladevak, H11.4); een uitsparing aan de rand bestaat al als veelhoek (H19.1, de boog van D7). Nieuw is het gat. De voorbeelden rekenen met t = 2, p = 0,2, o = 15; de Doos met luikjes (27.17) heeft een voorwand B van 244 × 72. De test `tests/h27-h30-regeldocument.test.ts` rekent elk voorbeeld na.
+
+### 30.1 Regels (OP)
+
+| # | Regel |
+| --- | --- |
+| OP1 | Drie bewerkingen van een plaat: inkeping (niet door; bestaat, H28), uitsparing (door, aan de rand; bestaat als veelhoek), gat (door, binnen de omtrek; nieuw). Voorbeeld: inkeping 10,5 × 10,5, 1,5 diep (magneet, MG5); uitsparing 20 × 10 (halve maan, GP3); gat 70 × 56 (deurtje, DT2). |
+| OP2 | Een opening is vol of gedeeltelijk. **De app kiest**, de gebruiker niet. Vol: het vak van de cel beslaat de hele lengte van de wand (er ligt geen ander vak aan die wand). De wand bestaat dan uit een strook onder en een strook boven de opening (H11.4); een strook met hoogte 0 vervalt. Gedeeltelijk: een uitsparing als de opening de onderrand of de bovenrand van de plaat raakt, anders een gat. Voorbeeld: Sieradendoos (één vak): vol, strook boven 264 × 70,5, geen strook onder (LC4). Lege basisdoos met 3 vakken, lade in vak 2 op niveau 1: uitsparing 61 × 29,5. Doos met luikjes, vak 3: gat 70 × 56. |
+| OP3 | **Randen** (voorstel). Tussen een gat en de rand van de plaat: ten minste 8; ook tussen een uitsparing en een zijrand (voorstel V17). Tussen twee openingen in één wand: ten minste 10; elke opening wijkt de helft. Past dat niet, dan wordt de opening smaller (naar binnen op 0,5); de lade of het deurtje volgt de opening. Wordt de opening kleiner dan 20: weigering met reden en remedie ("Maak de doos hoger" of "Kies minder vakken"). Voorbeeld: Lege basisdoos met 3 vakken, lades voor in vak 2 en vak 3, niveau 1 van 30: tussen de openingen 6,5: vak 2 eindigt op 130,5 en vak 3 begint op 141; vak 3 eindigt op 196 (8 van de rand). Een deurtje in een bak met Hi = 33: de opening is 19 hoog, minder dan 20: geweigerd. |
+| OP4 | **Stuklijst.** Eén regel per plaat, met de toevoeging "met gat l × b" of "met uitsparing". De kartonindeling rekent met de omvattende rechthoek. Voorbeeld: Doos met luikjes: B voor 244 × 72 met gat 70 × 56; in de kartonindeling 244 × 72. |
+| OP5 | **Aftekentekening.** Elke opening heeft twee plaatsmaten (vanaf de linkerrand en vanaf de onderrand) en haar lengte en hoogte. De print 1:1 toont de omtrek. Voorbeeld: B voor van de Doos met luikjes: plaatsmaten 166 en 8; maat 70 × 56. |
+| OP6 | **Bekleden** (BK1, uitgebreid). Een opening krijgt de omslag o naar binnen, zoals een bovenrand. Hoeken volgens H3. Bij een gat: het papier in de opening insnijden van hoek naar hoek en de flappen om de randen vouwen. Een flap is t + o lang; is de flap langer dan de halve opening, dan wordt hij ingekort tot de halve opening (voorstel V33). Recept "papier in de opening insnijden". Voorbeeld: gat 70 × 56: flap 2 + 15 = 17 aan elke rand; gat 30 × 20: flap 10 aan de lange randen. |
+| OP7 | **In 3D en in de beelden is een plaat met een gat één plaat.** Geen naad. Door een gat kijk je heen: de beeldcontrole (BC2) telt een gat niet als dekking. In stap H1 onderzoekt Claude Code hoe: een echte vorm met een gat in `Blok3D`, of gesplitste blokken zonder naad. De keuze staat in het statusbestand, met een test. Voorbeeld: B voor van de Doos met luikjes: één plaat 244 × 72 met een gat van 70 × 56; geen lijn tussen de delen naast het gat. |
+| OP8 | **Recept "opening snijden"** in de stap karton: één beeld per plaat met een gat of uitsparing, met de maten van OP5. Voorbeeld: Doos met luikjes: 1 beeld, B voor, met 166, 8 en 70 × 56. |
+| OP9 | **Invariant INV7.** Elke opening heeft precies één deel dat erdoor beweegt (lade) of erin draait (deurtje). In de dichte stand ligt geen ander blok in de opening. Voorbeeld: Doos met luikjes: 1 opening, 1 deurtje van 65 × 53; dicht ligt in de 70 × 56 alleen het deurtje. |
+
+### 30.2 Later (niet in 0.8.6)
+
+| Onderwerp | Wanneer |
+| --- | --- |
+| Venster in een klep | 0.8.7 |
+| Een opening in een schot (deurtje in een schot) | later |
+| Een gat dat geen rechthoek is (behalve de boog van GP3) | later |
