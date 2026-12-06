@@ -100,10 +100,11 @@ function bereken(o: Ontwerp): TemplateResultaat {
     linnen: [{ code: "linnen", ...kast.linnen, aantal: 1 }],
     // H28, MG16: de voorklep K4 draait om de voorrand van K3 naar buiten en opent eerst (90°); daarna draait het deksel
     // K3 met K4 om de rug (105°, zoals O2). `volgorde` telt het sluiten (hoofdstuk 9): K3 sluit eerst (1), dan K4 (2);
-    // openen gaat andersom, dus K4 opent als eerste.
+    // openen gaat andersom, dus K4 opent als eerste. K4 draait om de buitenhoek van K3 en K4, in het midden van de
+    // spleet van het linnen: 90° open ligt K4 in het vlak van K3, met de spleet g ertussen (zoals plat op het linnen).
     scharnieren: [
       { id: "K3", blokken: ["K3", "K4"], punt: [0, hoog, zAchter], as: [1, 0, 0], hoek: -105 * GRAAD, volgorde: 1 },
-      { id: "K4", blokken: ["K4"], punt: [0, hoog, zVoor], as: [1, 0, 0], hoek: -90 * GRAAD, ouder: "K3", volgorde: 2 },
+      { id: "K4", blokken: ["K4"], punt: [0, hoog + t + (g - t) / 2, zVoor + (g - t) / 2], as: [1, 0, 0], hoek: -90 * GRAAD, ouder: "K3", volgorde: 2 },
     ],
     // H17.6, KB (MG16): botsingscontrole
     botsing: true,
