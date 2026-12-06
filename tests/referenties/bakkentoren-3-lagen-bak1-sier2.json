@@ -1,0 +1,1599 @@
+{
+ "kaart": "Bakkentoren 3 lagen bak1 sier2",
+ "template": "bakkentoren",
+ "buitenmaat": {
+  "breedte": 122,
+  "hoogte": 160,
+  "lengte": 122
+ },
+ "afgeleid": {
+  "H": 160,
+  "Sx": 122,
+  "Sy": 122,
+  "hb": 50.5,
+  "vTussen": 1,
+  "vb": 1.5,
+  "vo": 1
+ },
+ "stuklijst": {
+  "karton": [
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 160,
+    "code": "WL",
+    "dikte": 2,
+    "exact": {
+     "breedte": 160,
+     "lengte": 122
+    },
+    "label": "WL",
+    "lengte": 122,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 160,
+    "code": "WK",
+    "dikte": 2,
+    "exact": {
+     "breedte": 160,
+     "lengte": 118
+    },
+    "label": "WK",
+    "lengte": 118,
+    "meetNa": false
+   },
+   {
+    "aantal": 4,
+    "afronding": "in",
+    "breedte": 117,
+    "code": "DD",
+    "dikte": 2,
+    "exact": {
+     "breedte": 117.29,
+     "lengte": 117.29
+    },
+    "label": "DD",
+    "lengte": 117,
+    "meetNa": false,
+    "vorm": [
+     [0, 0],
+     [117.29, 0],
+     [117.29, 117.29]
+    ]
+   },
+   {
+    "aantal": 3,
+    "afronding": "overig",
+    "breedte": 112.5,
+    "code": "A",
+    "dikte": 2,
+    "exact": {
+     "breedte": 112.6,
+     "lengte": 112.6
+    },
+    "label": "A",
+    "lengte": 112.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 6,
+    "afronding": "overig",
+    "breedte": 50.5,
+    "code": "B",
+    "dikte": 2,
+    "exact": {
+     "breedte": 50.3,
+     "lengte": 116.6
+    },
+    "label": "B",
+    "lengte": 116.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 6,
+    "afronding": "overig",
+    "breedte": 50.5,
+    "code": "C",
+    "dikte": 2,
+    "exact": {
+     "breedte": 50.3,
+     "lengte": 112.5
+    },
+    "label": "C",
+    "lengte": 112.5,
+    "meetNa": false
+   }
+  ],
+  "vrij": [],
+  "papier": [
+   {
+    "delen": [
+     {
+      "b": 252,
+      "h": 190,
+      "laag": "helftA.buiten",
+      "label": "P1",
+      "methode": "stuk",
+      "naam": "wanden"
+     },
+     {
+      "b": 124.36,
+      "h": 124.36,
+      "laag": "helftA.buiten",
+      "label": "P2",
+      "methode": "stuk",
+      "naam": "driehoek.1"
+     },
+     {
+      "b": 124.36,
+      "h": 124.36,
+      "laag": "helftA.buiten",
+      "label": "P3",
+      "methode": "stuk",
+      "naam": "driehoek.2"
+     },
+     {
+      "b": 252,
+      "h": 190,
+      "laag": "helftB.buiten",
+      "label": "P4",
+      "methode": "stuk",
+      "naam": "wanden"
+     },
+     {
+      "b": 124.36,
+      "h": 124.36,
+      "laag": "helftB.buiten",
+      "label": "P5",
+      "methode": "stuk",
+      "naam": "driehoek.1"
+     },
+     {
+      "b": 124.36,
+      "h": 124.36,
+      "laag": "helftB.buiten",
+      "label": "P6",
+      "methode": "stuk",
+      "naam": "driehoek.2"
+     },
+     {
+      "b": 251.5,
+      "h": 251.5,
+      "laag": "bak1.buiten",
+      "label": "P7",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 251.5,
+      "h": 251.5,
+      "laag": "bak2.buiten",
+      "label": "P8",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 251.5,
+      "h": 251.5,
+      "laag": "bak3.buiten",
+      "label": "P9",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p1",
+    "minimaleVelmaat": {
+     "breedte": 252,
+     "hoogte": 252
+    },
+    "naam": "Sierpapier 1",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "helftA.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "helftB.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "bak1.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "bak2.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "bak3.buiten"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 183.5,
+      "h": 183.5,
+      "laag": "bak1.binnen",
+      "label": "P10",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p3",
+    "minimaleVelmaat": {
+     "breedte": 184,
+     "hoogte": 184
+    },
+    "naam": "Sierpapier 2",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak1.binnen"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 183.5,
+      "h": 183.5,
+      "laag": "bak2.binnen",
+      "label": "P11",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 183.5,
+      "h": 183.5,
+      "laag": "bak3.binnen",
+      "label": "P12",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 116,
+      "h": 152,
+      "laag": "helftA.binnen",
+      "label": "P13",
+      "methode": "stuk",
+      "naam": "WL"
+     },
+     {
+      "b": 114,
+      "h": 152,
+      "laag": "helftA.binnen",
+      "label": "P14",
+      "methode": "stuk",
+      "naam": "WK"
+     },
+     {
+      "b": 110.46,
+      "h": 110.46,
+      "laag": "helftA.binnen",
+      "label": "P15",
+      "methode": "stuk",
+      "naam": "driehoek.1"
+     },
+     {
+      "b": 110.46,
+      "h": 110.46,
+      "laag": "helftA.binnen",
+      "label": "P16",
+      "methode": "stuk",
+      "naam": "driehoek.2"
+     },
+     {
+      "b": 116,
+      "h": 152,
+      "laag": "helftB.binnen",
+      "label": "P17",
+      "methode": "stuk",
+      "naam": "WL"
+     },
+     {
+      "b": 114,
+      "h": 152,
+      "laag": "helftB.binnen",
+      "label": "P18",
+      "methode": "stuk",
+      "naam": "WK"
+     },
+     {
+      "b": 110.46,
+      "h": 110.46,
+      "laag": "helftB.binnen",
+      "label": "P19",
+      "methode": "stuk",
+      "naam": "driehoek.1"
+     },
+     {
+      "b": 110.46,
+      "h": 110.46,
+      "laag": "helftB.binnen",
+      "label": "P20",
+      "methode": "stuk",
+      "naam": "driehoek.2"
+     }
+    ],
+    "id": "p2",
+    "minimaleVelmaat": {
+     "breedte": 184,
+     "hoogte": 184
+    },
+    "naam": "Binnenpapier",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak2.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "bak3.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "helftA.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "helftB.binnen"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 22,
+      "h": 160,
+      "laag": "scharnier",
+      "label": "P21",
+      "methode": "stuk",
+      "naam": "scharnier"
+     }
+    ],
+    "id": "linnen",
+    "naam": "Linnen",
+    "rol": {
+     "breedte": 1000,
+     "lengteCm": 5
+    },
+    "soort": "linnen",
+    "status": "past",
+    "vellen": 1,
+    "vlakken": [
+     {
+      "status": "past",
+      "vlak": "scharnier"
+     }
+    ]
+   }
+  ],
+  "linnen": [],
+  "scharnieren": [
+   {
+    "breedte": 22,
+    "id": "WB2-WA1.buiten",
+    "lengte": 160,
+    "platen": ["WB2", "WA1"],
+    "vlak": "scharnier",
+    "zijde": "buiten"
+   }
+  ],
+  "band": [],
+  "hulpmiddelen": [],
+  "sluiting": {
+   "lipje": {
+    "breedte": 8,
+    "lengte": 49
+   },
+   "lus": {
+    "afstandSneden": 10,
+    "breedte": 6,
+    "hoogte": 4,
+    "snedeLengte": 7
+   },
+   "lusOp": "WB1",
+   "pen": {
+    "breedte": 7,
+    "dikte": 3,
+    "lengte": 30
+   },
+   "penAan": "WA2",
+   "posities": [35.2, 124.8],
+   "rand": 160,
+   "vastgezet": false,
+   "vrijeLengte": 24
+  }
+ },
+ "meldingen": {
+  "papier": [],
+  "stuklijst": [],
+  "template": []
+ },
+ "stappen": [
+  {
+   "nummer": 1,
+   "id": "karton",
+   "soort": "karton",
+   "kop": "Karton snijden",
+   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "beelden": [
+    {
+     "id": "1a",
+     "soort": "snijden",
+     "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["snij:WL", "snij:WK", "snij:DD", "snij:A", "snij:B", "snij:C"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 2,
+   "id": "helftA.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Helft A bouwen",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "2a",
+     "soort": "plaatsen",
+     "zin": "Leg DD plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "actie": ["DA1"]
+     }
+    },
+    {
+     "id": "2b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["DA1"],
+      "actie": ["WA2"]
+     }
+    },
+    {
+     "id": "2c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van WL en zet hem tegen DD en WK.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["DA1", "WA2"],
+      "actie": ["WA1"]
+     }
+    },
+    {
+     "id": "2d",
+     "soort": "plaatsen",
+     "zin": "Lijm DD plat op WL en WK.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["DA1"],
+      "gastheer": ["WA2", "WA1"],
+      "actie": ["DA2"]
+     }
+    },
+    {
+     "id": "2e",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["DA1", "WA2", "WA1", "DA2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 3,
+   "id": "helftB.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Helft B bouwen",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "plaatsen",
+     "zin": "Leg DD plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "actie": ["DB1"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["DB1"],
+      "actie": ["WB2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van WL en zet hem tegen DD en WK.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["DB1", "WB2"],
+      "actie": ["WB1"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "plaatsen",
+     "zin": "Lijm DD plat op WL en WK.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["DB1"],
+      "gastheer": ["WB2", "WB1"],
+      "actie": ["DB2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["DB1", "WB2", "WB1", "DB2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
+   "id": "samen.helftenScharnier",
+   "soort": "samenvoegen",
+   "kop": "Helften: scharnier van linnen",
+   "uitleg": "Zet de onbeklede helften dicht tegen elkaar en lijm de linnen strook over de volle hoogte op de scharnierhoek, vóór de buitenbekleding. Open en sluit één keer.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "4a",
+     "soort": "lijmen",
+     "zin": "Lijm strook WK–WL en leg hem over de spleet tussen WK en WL.",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "gastheer": ["WA1", "WB2"],
+      "rest": ["WA2", "WB1", "DA1", "DA2", "DB1", "DB2"],
+      "actie": ["WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "4b",
+     "soort": "aandrukken",
+     "zin": "Wrijf strook WK–WL aan, ook in de spleet.",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2"],
+      "actie": ["WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 5,
+   "id": "helftA.buiten:helftA.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Helft A buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "5b",
+     "soort": "plaatsen",
+     "zin": "Zet de helft met WL op het vel, op de merktekens (vel P1).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB2-WA1.buiten:WA1"],
+      "actie": ["WA1", "WA2", "DA1", "DA2", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "5c",
+     "soort": "vouwen",
+     "zin": "Vouw het vel om de hoek omhoog tegen WK en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"],
+      "geest": ["WA2", "DA1", "WB1", "DB1"]
+     }
+    },
+    {
+     "id": "5d",
+     "soort": "vouwen",
+     "zin": "Vouw de omslagen om op DD en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"],
+      "geest": ["DA2", "WB1", "WB2"]
+     }
+    },
+    {
+     "id": "5e",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de open randen naar binnen en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"],
+      "geest": ["WB1"]
+     }
+    },
+    {
+     "id": "5f",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "5g",
+     "soort": "plaatsen",
+     "zin": "Zet de helft met DD op het vel, op de merktekens (vel P2).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB2-WA1.buiten:WA1"],
+      "actie": ["WA1", "WA2", "DA1", "DA2", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "5h",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P2).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2"],
+      "geest": ["WB1", "WB2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 6,
+   "id": "helftB.buiten:helftB.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Helft B buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "6a",
+     "soort": "lijmen",
+     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6b",
+     "soort": "plaatsen",
+     "zin": "Zet de helft met WL op het vel, op de merktekens (vel P4).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB2-WA1.buiten:WB2"],
+      "actie": ["WB1", "WB2", "DB1", "DB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6c",
+     "soort": "vouwen",
+     "zin": "Vouw het vel om de hoek omhoog tegen WK en wrijf aan (vel P4).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6d",
+     "soort": "vouwen",
+     "zin": "Vouw de omslagen om op DD en wrijf aan (vel P4).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"],
+      "geest": ["WB2", "DB1"]
+     }
+    },
+    {
+     "id": "6e",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de open randen naar binnen en wrijf aan (vel P4).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"],
+      "geest": ["DB2", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "6f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de open randen naar binnen en wrijf aan (vel P4).",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanAchter": true
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6g",
+     "soort": "lijmen",
+     "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6h",
+     "soort": "plaatsen",
+     "zin": "Zet de helft met DD op het vel, op de merktekens (vel P5).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB2-WA1.buiten:WB2"],
+      "actie": ["WB1", "WB2", "DB1", "DB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6i",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"],
+      "geest": ["DB1"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 7,
+   "id": "helftA.sluiting",
+   "soort": "sluiting",
+   "fase": 5,
+   "kop": "Helft A: sluiting",
+   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Proefvouw eerst om de echte inhoud; markeer dan de klepkant en de lus.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "7a",
+     "soort": "snijden",
+     "zin": "Snijd 4 sneden van 6 mm in WL, 10 mm uit elkaar.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "actie": ["WB1"]
+     }
+    },
+    {
+     "id": "7b",
+     "soort": "plaatsen",
+     "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "gastheer": ["WB1"],
+      "actie": ["lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"]
+     }
+    },
+    {
+     "id": "7c",
+     "soort": "lijmen",
+     "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
+     "camera": {
+      "kijk": "boven-achter-links",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "gastheer": ["WB1"],
+      "geest": ["WB2", "DB2"],
+      "actie": ["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]
+     }
+    },
+    {
+     "id": "7d",
+     "soort": "plaatsen",
+     "zin": "Lijm het lipje met de pen op WK; het lipje is 24 mm.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "gastheer": ["WB1"],
+      "actie": ["pen1", "lipje1", "pen2", "lipje2"]
+     }
+    },
+    {
+     "id": "7e",
+     "soort": "controleren",
+     "zin": "Sluit de doos: de lus gaat over de pen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "actie": ["pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 8,
+   "id": "helftA.binnen:helftA.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Helft A binnen bekleden",
+   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná de lus en het lipje: het papier dekt hun uiteinden.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "8a",
+     "soort": "lijmen",
+     "zin": "Leg vel P13 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "8b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P13 op WL, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"],
+      "geest": ["DA1", "WB2", "DB1"]
+     }
+    },
+    {
+     "id": "8c",
+     "soort": "lijmen",
+     "zin": "Leg vel P14 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "8d",
+     "soort": "plaatsen",
+     "zin": "Leg vel P14 op WK, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"],
+      "geest": ["DA1", "WB1", "DB1"]
+     }
+    },
+    {
+     "id": "8e",
+     "soort": "lijmen",
+     "zin": "Leg vel P15 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"]
+     }
+    },
+    {
+     "id": "8f",
+     "soort": "plaatsen",
+     "zin": "Leg vel P15 op DD, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1", "WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 9,
+   "id": "helftB.binnen:helftB.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Helft B binnen bekleden",
+   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná de lus en het lipje: het papier dekt hun uiteinden.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "9a",
+     "soort": "lijmen",
+     "zin": "Leg vel P17 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "9b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P17 op WL, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"],
+      "geest": ["WB2", "DB2"]
+     }
+    },
+    {
+     "id": "9c",
+     "soort": "lijmen",
+     "zin": "Leg vel P18 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "9d",
+     "soort": "plaatsen",
+     "zin": "Leg vel P18 op WK, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"],
+      "geest": ["WB1", "DB2"]
+     }
+    },
+    {
+     "id": "9e",
+     "soort": "lijmen",
+     "zin": "Leg vel P19 plat naast de helft, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "9f",
+     "soort": "plaatsen",
+     "zin": "Leg vel P19 op DD, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "pen1", "lipje1", "pen2", "lipje2", "WB2-WA1.buiten:WA1"],
+      "geest": ["WB1", "WB2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 10,
+   "id": "bak.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Bak 1 bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "10a",
+     "soort": "plaatsen",
+     "zin": "Leg A plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["L1A"]
+     }
+    },
+    {
+     "id": "10b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["L1A"],
+      "actie": ["L1B1", "L1B2"]
+     }
+    },
+    {
+     "id": "10c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["L1A", "L1B1", "L1B2"],
+      "actie": ["L1C1", "L1C2"]
+     }
+    },
+    {
+     "id": "10d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1B2", "L1C1", "L1C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 11,
+   "id": "bak.buiten:bak1.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Bak 1 buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "11a",
+     "soort": "lijmen",
+     "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "11b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "11c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
+      "geest": ["L1C1"]
+     }
+    },
+    {
+     "id": "11d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
+      "geest": ["L1B1", "L1C2"]
+     }
+    },
+    {
+     "id": "11e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
+      "geest": ["L1B1"]
+     }
+    },
+    {
+     "id": "11f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
+      "geest": ["L1B2", "L1C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 12,
+   "id": "bak.binnen:bak1.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Bak 1 binnen bekleden",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "12a",
+     "soort": "lijmen",
+     "zin": "Leg vel P10 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "12b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P10 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "12c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P10 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "12d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "12e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P10 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "12f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 13,
+   "id": "bak2.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Bak 2 bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "13a",
+     "soort": "plaatsen",
+     "zin": "Leg A plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["L2A"]
+     }
+    },
+    {
+     "id": "13b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["L2A"],
+      "actie": ["L2B1", "L2B2"]
+     }
+    },
+    {
+     "id": "13c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["L2A", "L2B1", "L2B2"],
+      "actie": ["L2C1", "L2C2"]
+     }
+    },
+    {
+     "id": "13d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2B2", "L2C1", "L2C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 14,
+   "id": "bak2.buiten:bak2.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Bak 2 buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "14a",
+     "soort": "lijmen",
+     "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "14b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "14c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "geest": ["L2C1"]
+     }
+    },
+    {
+     "id": "14d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "geest": ["L2B1", "L2C2"]
+     }
+    },
+    {
+     "id": "14e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "geest": ["L2B1"]
+     }
+    },
+    {
+     "id": "14f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "geest": ["L2B2", "L2C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 15,
+   "id": "bak2.binnen:bak2.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Bak 2 binnen bekleden",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "15a",
+     "soort": "lijmen",
+     "zin": "Leg vel P11 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "15b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P11 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "15c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P11 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "15d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P11 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "15e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P11 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "15f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P11 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 16,
+   "id": "samen.bakkenVerlijmen",
+   "soort": "samenvoegen",
+   "kop": "Bakken verlijmen",
+   "uitleg": "Lijm de bakken van onder naar boven, elke bak in de hoek van zijn helft.",
+   "herhaling": 2,
+   "drogen": "Laat 24 uur drogen onder gewicht.",
+   "beelden": [
+    {
+     "id": "16a",
+     "soort": "plaatsen",
+     "zin": "Lijm bak 2 in helft B, 54,5 mm boven de tafel.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "DA1", "DA2", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "L3A", "L3B1", "L3C1", "L3B2", "L3C2"],
+      "gastheer": ["WB1", "WB2"],
+      "actie": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2"]
+     }
+    },
+    {
+     "id": "16b",
+     "soort": "plaatsen",
+     "zin": "Lijm bak 3 in helft A, 106 mm boven de tafel.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["WA1", "WA2", "DA2"],
+      "rest": ["WB1", "WB2", "DA1", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "actie": ["L3A", "L3B1", "L3C1", "L3B2", "L3C2"]
+     }
+    },
+    {
+     "id": "16c",
+     "soort": "aandrukken",
+     "zin": "Druk alle bakken aan en laat drogen.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "actie": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 17,
+   "id": "klaar",
+   "soort": "klaar",
+   "kop": "Klaar",
+   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "beelden": [
+    {
+     "id": "17a",
+     "soort": "controleren",
+     "zin": "Klaar: de doos dicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "17b",
+     "soort": "controleren",
+     "zin": "Klaar: de doos open.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"]
+     }
+    }
+   ]
+  }
+ ],
+ "beeldmodel": {
+  "hash": "b0b041b459e26567",
+  "stappen": 17,
+  "beelden": 84,
+  "fouten": []
+ }
+}
