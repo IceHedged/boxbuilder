@@ -134,3 +134,26 @@ describe("BC22: 'de bak past' met twee maten blijft binnen twee regels", () => {
     });
   }
 });
+
+describe("SH3: een loep van 20:1 (de speling van een losse bak) tekent zijn patronen alleen binnen de loep", () => {
+  it("Naaidoos, 'de bak past': het beeld met de loep blijft klein (was 72 MB door het stippelpatroon van het papier)", async () => {
+    const { voorbeeld } = await import("../src/boxbuilder/kern/modulair/voorbeelden");
+    const { vulBekleding } = await import("../src/boxbuilder/kern/bekleding/toewijzing");
+    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
+    const { tekenInstelling } = await import("../src/boxbuilder/teken/stapblad");
+    const kaal = voorbeeld("naaidoos");
+    const o = vulBekleding(kaal, berekenTemplate(kaal));
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const b = model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.bakPast")!;
+    expect(b.loep?.vergroting).toBe(20);
+    // het papier heeft een patroon (stippels): daar ging het mis
+    expect(model.patroon.length).toBeGreaterThan(0);
+    const svg = beeldSvg(b, tekenInstelling(model, teksten("nl"), { x: 0, y: 0, b: 140, h: 160 }));
+    expect(svg).toContain('data-loep="20:1"');
+    expect(svg).toContain("data-patroon");
+    expect(svg.length).toBeLessThan(600_000);
+    // geen stip ver buiten de pagina (A4 liggend: 297 × 210)
+    const ver = [...svg.matchAll(/M(-?[\d.]+) (-?[\d.]+) h0\.01/g)].filter((m) => Math.abs(Number(m[1])) > 400 || Math.abs(Number(m[2])) > 400);
+    expect(ver).toHaveLength(0);
+  });
+});
