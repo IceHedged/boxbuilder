@@ -206,6 +206,12 @@ export interface Beeld {
   /** KH4: dit beeld is dezelfde handeling van achter gezien. */
   vanAchter?: boolean;
   /**
+   * O7, WS5 (bouwplan 0.8.5, BC2): ook een paneel dat in déze stap al geplakt is, volgt zijn blok: is de wand een geest
+   * of afgesneden, dan het paneel ook (anders zweeft een strook papier voor het doel). Alleen de ontwerpen van 0.8.5
+   * (G1, `herzien`): de 19 bestaande kaarten houden hun beelden.
+   */
+  papierVolgt?: boolean;
+  /**
    * KH5a, H27 MR25: de handeling gebeurt binnen in een bak (een steun tegen de wand, een bak in zijn vak): een wand die
    * het doel bedekt, is laag afgesneden (doorsnede) in plaats van doorzichtig, zoals bij binnen bekleden.
    */

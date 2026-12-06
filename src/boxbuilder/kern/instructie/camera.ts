@@ -140,11 +140,29 @@ export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   return { ...blok, max: [blok.max[0], blok.min[1] + Math.max(3, h / 10), blok.max[2]] };
 }
 
+/** Het paneel ligt op één zijvlak van het blok (alle punten binnen 0,6 mm van dat vlak en van het blok). */
+function ligtOp(punten: Vec3[], blok: BeeldDeel["blok"]): boolean {
+  if (blok.materiaal !== "karton" || blok.vorm || blok.prisma) return false;
+  const e = 0.6;
+  if (!punten.every((q) => [0, 1, 2].every((i) => q[i]! >= blok.min[i]! - e && q[i]! <= blok.max[i]! + e))) return false;
+  return [0, 1, 2].some((i) => punten.every((q) => Math.abs(q[i]! - blok.min[i]!) < e) || punten.every((q) => Math.abs(q[i]! - blok.max[i]!) < e));
+}
+
 /** O7, WS5 (plan 0.8.1, P4): een geplakt paneel volgt zijn blok: is het blok een geest of afgesneden, dan het paneel ook. */
 export function volgBlok(b: Beeld): boolean {
   let nieuw = false;
   for (const p of b.papier) {
-    if (!p.vastOp || p.geest) continue;
+    if (p.geest) continue;
+    if (!p.vastOp) {
+      // O7 (bouwplan 0.8.5): een paneel van deze stap dat al op een wand ligt (geen actiedeel meer)
+      if (!b.papierVolgt || p.actie || p.punten.length < 3) continue;
+      const op = b.delen.find((x) => (x.geest || x.doorsnede) && ligtOp(p.punten, x.vol ?? x.blok));
+      if (op) {
+        p.geest = true;
+        nieuw = true;
+      }
+      continue;
+    }
     const d = b.delen.find((x) => x.blok.id === p.vastOp!.split("#")[0]);
     if (d && (d.geest || d.doorsnede)) {
       p.geest = true;
@@ -243,6 +261,14 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
 
+/** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
+function zichtNaSnijden(b: Beeld, k: Kijk): number {
+  const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+  maakGeesten(kopie, 90, true);
+  const doel = doelVan(kopie);
+  return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
+}
+
 /**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
@@ -260,11 +286,14 @@ export function pasCameraToe(m: Beeldmodel): void {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
       // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
-      if (b.vanBinnen && heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
+      // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
+      // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien
+      const meet = (k: Kijk) => (b.inBak ? zichtNaSnijden(b, k) : zichtDeel(veelhoekenVan(b), doelVan(b), k));
+      if (b.vanBinnen && heeftActie(b) && meet(b.camera) < 0.6) {
         const groep = b.camera;
         let beste: { k: Kijk; zicht: number } | undefined;
         for (const k of [TEGENOVER[groep]!, ...CAMERAS.filter((x) => x !== groep && x !== TEGENOVER[groep]), groep]) {
-          const z = zichtDeel(veelhoekenVan(b), doelVan(b), k);
+          const z = meet(k);
           if (!beste || z > beste.zicht + 0.05) beste = { k, zicht: z };
           if (z >= 0.6) break;
         }

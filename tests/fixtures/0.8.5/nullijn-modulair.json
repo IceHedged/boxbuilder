@@ -1,0 +1,1977 @@
+{
+ "ontwerpen": 492,
+ "totaal": {
+  "BC2b": 7764,
+  "BC3x": 366
+ },
+ "perOntwerp": {
+  "magneetdoos@groot": {
+   "BC2b": 4,
+   "BC3x": 1
+  },
+  "magneetdoos@klein": {
+   "BC2b": 4,
+   "BC3x": 1
+  },
+  "magneetdoos@standaard": {
+   "BC2b": 4,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-bakInBak@klein": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-bakInBak@standaard": {
+   "BC2b": 27,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-een@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-een@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-geen@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-geen@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-schuifbak@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-schuifbak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-vakken@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-1-vakken@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-bakInBak@klein": {
+   "BC2b": 28,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-bakInBak@standaard": {
+   "BC2b": 29,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-een@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-een@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-geen@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-geen@standaard": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-schuifbak@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-schuifbak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-vakken@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2-vakken@standaard": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-bakInBak@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-bakInBak@standaard": {
+   "BC2b": 30,
+   "BC3x": 2
+  },
+  "modulair-bak-deksel-kort-2x2-een@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-een@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-geen@klein": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-geen@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-schuifbak@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-schuifbak@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-vakken@klein": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-kort-2x2-vakken@standaard": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-bakInBak@klein": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-bakInBak@standaard": {
+   "BC2b": 27,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-een@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-een@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-geen@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-geen@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-schuifbak@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-schuifbak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-vakken@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-1-vakken@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-bakInBak@klein": {
+   "BC2b": 28,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-bakInBak@standaard": {
+   "BC2b": 29,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-een@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-een@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-geen@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-geen@standaard": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-schuifbak@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-schuifbak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-vakken@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2-vakken@standaard": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-bakInBak@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-bakInBak@standaard": {
+   "BC2b": 30,
+   "BC3x": 2
+  },
+  "modulair-bak-deksel-lang-2x2-een@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-een@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-geen@klein": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-geen@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-schuifbak@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-schuifbak@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-vakken@klein": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-lang-2x2-vakken@standaard": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-bakInBak@klein": {
+   "BC2b": 28,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-bakInBak@standaard": {
+   "BC2b": 29,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-een@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-een@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-geen@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-geen@standaard": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-schuifbak@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-schuifbak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-vakken@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-1-vakken@standaard": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-bakInBak@klein": {
+   "BC2b": 30,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-bakInBak@standaard": {
+   "BC2b": 31,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-een@klein": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-een@standaard": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-geen@klein": {
+   "BC2b": 19,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-geen@standaard": {
+   "BC2b": 19,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-schuifbak@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-schuifbak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-vakken@klein": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2-vakken@standaard": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-bakInBak@klein": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-bakInBak@standaard": {
+   "BC2b": 32,
+   "BC3x": 2
+  },
+  "modulair-bak-deksel-rondom-2x2-een@klein": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-een@standaard": {
+   "BC2b": 25,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-geen@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-geen@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-schuifbak@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-schuifbak@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-vakken@klein": {
+   "BC2b": 27,
+   "BC3x": 1
+  },
+  "modulair-bak-deksel-rondom-2x2-vakken@standaard": {
+   "BC2b": 27,
+   "BC3x": 1
+  },
+  "modulair-bak-kort-1-bakInBak@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-bakInBak@standaard": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-een@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-een@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-geen@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-geen@standaard": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-schuifbak@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-schuifbak@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-vakken@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-1-vakken@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-bakInBak@klein": {
+   "BC2b": 20,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-bakInBak@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-een@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-een@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-geen@klein": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-geen@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-vakken@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2-vakken@standaard": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-bakInBak@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-bakInBak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-kort-2x2-een@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-een@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-geen@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-geen@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-schuifbak@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-schuifbak@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-vakken@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-kort-2x2-vakken@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-bakInBak@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-bakInBak@standaard": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-een@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-een@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-geen@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-geen@standaard": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-schuifbak@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-schuifbak@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-vakken@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-1-vakken@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-bakInBak@klein": {
+   "BC2b": 20,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-bakInBak@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-een@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-een@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-geen@klein": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-geen@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-vakken@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2-vakken@standaard": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-bakInBak@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-bakInBak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-bak-lang-2x2-een@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-een@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-geen@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-geen@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-schuifbak@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-schuifbak@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-vakken@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-lang-2x2-vakken@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-op-bodem@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-bakInBak@klein": {
+   "BC2b": 20,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-bakInBak@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-een@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-een@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-geen@klein": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-geen@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-schuifbak@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-schuifbak@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-vakken@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-1-vakken@standaard": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-bakInBak@klein": {
+   "BC2b": 22,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-bakInBak@standaard": {
+   "BC2b": 23,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-een@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-een@standaard": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-geen@klein": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-geen@standaard": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-vakken@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2-vakken@standaard": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-bakInBak@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-bakInBak@standaard": {
+   "BC2b": 24,
+   "BC3x": 1
+  },
+  "modulair-bak-rondom-2x2-een@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-een@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-geen@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-geen@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-schuifbak@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-schuifbak@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-vakken@klein": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-bak-rondom-2x2-vakken@standaard": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-drie-bakken-in-elkaar@standaard": {
+   "BC2b": 28,
+   "BC3x": 1
+  },
+  "modulair-drie-niveaus@standaard": {
+   "BC2b": 26,
+   "BC3x": 0
+  },
+  "modulair-leeg@groot": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-leeg@klein": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-leeg@standaard": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-naaidoos@groot": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-naaidoos@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-naaidoos@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-001@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-002@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-003@standaard": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-reeks-004@klein": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-reeks-005@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-reeks-006@klein": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-reeks-007@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-008@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-009@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-010@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-011@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-012@klein": {
+   "BC2b": 11,
+   "BC3x": 2
+  },
+  "modulair-reeks-013@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-reeks-014@klein": {
+   "BC2b": 12,
+   "BC3x": 2
+  },
+  "modulair-reeks-015@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-016@klein": {
+   "BC2b": 25,
+   "BC3x": 8
+  },
+  "modulair-reeks-017@standaard": {
+   "BC2b": 24,
+   "BC3x": 2
+  },
+  "modulair-reeks-018@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-reeks-019@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-020@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-021@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-022@klein": {
+   "BC2b": 17,
+   "BC3x": 6
+  },
+  "modulair-reeks-023@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-reeks-024@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-025@standaard": {
+   "BC2b": 16,
+   "BC3x": 2
+  },
+  "modulair-reeks-026@klein": {
+   "BC2b": 12,
+   "BC3x": 4
+  },
+  "modulair-reeks-027@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-028@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-reeks-029@standaard": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-reeks-030@klein": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-031@standaard": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-reeks-032@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-033@standaard": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-034@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-035@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-036@klein": {
+   "BC2b": 14,
+   "BC3x": 2
+  },
+  "modulair-reeks-037@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-038@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-039@standaard": {
+   "BC2b": 23,
+   "BC3x": 4
+  },
+  "modulair-reeks-040@klein": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-reeks-041@standaard": {
+   "BC2b": 10,
+   "BC3x": 1
+  },
+  "modulair-reeks-042@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-043@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-044@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-045@standaard": {
+   "BC2b": 14,
+   "BC3x": 3
+  },
+  "modulair-reeks-046@klein": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-reeks-047@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-reeks-048@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-049@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-050@klein": {
+   "BC2b": 24,
+   "BC3x": 0
+  },
+  "modulair-reeks-051@standaard": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-052@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-053@standaard": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-reeks-054@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-055@standaard": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-reeks-056@klein": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-reeks-057@standaard": {
+   "BC2b": 15,
+   "BC3x": 2
+  },
+  "modulair-reeks-058@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-059@standaard": {
+   "BC2b": 27,
+   "BC3x": 3
+  },
+  "modulair-reeks-060@klein": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-reeks-061@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-reeks-062@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-063@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-064@klein": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-065@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-066@klein": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-067@standaard": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-reeks-068@klein": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-069@standaard": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-reeks-070@klein": {
+   "BC2b": 8,
+   "BC3x": 0
+  },
+  "modulair-reeks-071@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-reeks-072@klein": {
+   "BC2b": 24,
+   "BC3x": 0
+  },
+  "modulair-reeks-073@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-074@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-075@standaard": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-076@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-reeks-077@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-078@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-079@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-reeks-080@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-081@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-082@klein": {
+   "BC2b": 28,
+   "BC3x": 2
+  },
+  "modulair-reeks-083@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-084@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-085@standaard": {
+   "BC2b": 26,
+   "BC3x": 1
+  },
+  "modulair-reeks-086@klein": {
+   "BC2b": 13,
+   "BC3x": 0
+  },
+  "modulair-reeks-087@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-088@klein": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-reeks-089@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-090@klein": {
+   "BC2b": 13,
+   "BC3x": 0
+  },
+  "modulair-reeks-091@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-reeks-092@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-093@standaard": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-reeks-094@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-095@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-096@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-097@standaard": {
+   "BC2b": 16,
+   "BC3x": 4
+  },
+  "modulair-reeks-098@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-099@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-100@klein": {
+   "BC2b": 17,
+   "BC3x": 2
+  },
+  "modulair-reeks-101@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-102@klein": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-103@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-reeks-104@klein": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-reeks-105@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-106@klein": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-107@standaard": {
+   "BC2b": 18,
+   "BC3x": 3
+  },
+  "modulair-reeks-108@klein": {
+   "BC2b": 13,
+   "BC3x": 0
+  },
+  "modulair-reeks-109@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-110@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-reeks-111@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-reeks-112@klein": {
+   "BC2b": 25,
+   "BC3x": 3
+  },
+  "modulair-reeks-113@standaard": {
+   "BC2b": 14,
+   "BC3x": 3
+  },
+  "modulair-reeks-114@klein": {
+   "BC2b": 13,
+   "BC3x": 3
+  },
+  "modulair-reeks-115@standaard": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-reeks-116@klein": {
+   "BC2b": 16,
+   "BC3x": 0
+  },
+  "modulair-reeks-117@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-118@klein": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-119@standaard": {
+   "BC2b": 23,
+   "BC3x": 0
+  },
+  "modulair-reeks-120@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-121@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-122@klein": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-reeks-123@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-124@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-125@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-reeks-126@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-reeks-127@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-128@klein": {
+   "BC2b": 8,
+   "BC3x": 0
+  },
+  "modulair-reeks-129@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-130@klein": {
+   "BC2b": 14,
+   "BC3x": 2
+  },
+  "modulair-reeks-131@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-reeks-132@klein": {
+   "BC2b": 22,
+   "BC3x": 3
+  },
+  "modulair-reeks-133@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-reeks-134@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-135@standaard": {
+   "BC2b": 18,
+   "BC3x": 2
+  },
+  "modulair-reeks-136@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-137@standaard": {
+   "BC2b": 4,
+   "BC3x": 1
+  },
+  "modulair-reeks-138@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-139@standaard": {
+   "BC2b": 18,
+   "BC3x": 0
+  },
+  "modulair-reeks-140@klein": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-reeks-141@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-142@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-143@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-144@klein": {
+   "BC2b": 13,
+   "BC3x": 0
+  },
+  "modulair-reeks-145@standaard": {
+   "BC2b": 15,
+   "BC3x": 3
+  },
+  "modulair-reeks-146@klein": {
+   "BC2b": 11,
+   "BC3x": 2
+  },
+  "modulair-reeks-147@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-148@klein": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-149@standaard": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-reeks-150@klein": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-reeks-151@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-152@klein": {
+   "BC2b": 23,
+   "BC3x": 1
+  },
+  "modulair-reeks-153@standaard": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-reeks-154@klein": {
+   "BC2b": 18,
+   "BC3x": 3
+  },
+  "modulair-reeks-155@standaard": {
+   "BC2b": 4,
+   "BC3x": 1
+  },
+  "modulair-reeks-156@klein": {
+   "BC2b": 19,
+   "BC3x": 0
+  },
+  "modulair-reeks-157@standaard": {
+   "BC2b": 21,
+   "BC3x": 1
+  },
+  "modulair-reeks-158@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-159@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-160@klein": {
+   "BC2b": 15,
+   "BC3x": 4
+  },
+  "modulair-reeks-161@standaard": {
+   "BC2b": 11,
+   "BC3x": 0
+  },
+  "modulair-reeks-162@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-163@standaard": {
+   "BC2b": 21,
+   "BC3x": 1
+  },
+  "modulair-reeks-164@klein": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-reeks-165@standaard": {
+   "BC2b": 23,
+   "BC3x": 6
+  },
+  "modulair-reeks-166@klein": {
+   "BC2b": 22,
+   "BC3x": 2
+  },
+  "modulair-reeks-167@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-168@klein": {
+   "BC2b": 8,
+   "BC3x": 0
+  },
+  "modulair-reeks-169@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-170@klein": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-171@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-172@klein": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-reeks-173@standaard": {
+   "BC2b": 25,
+   "BC3x": 4
+  },
+  "modulair-reeks-174@klein": {
+   "BC2b": 8,
+   "BC3x": 0
+  },
+  "modulair-reeks-175@standaard": {
+   "BC2b": 17,
+   "BC3x": 2
+  },
+  "modulair-reeks-176@klein": {
+   "BC2b": 8,
+   "BC3x": 0
+  },
+  "modulair-reeks-177@standaard": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-reeks-178@klein": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-reeks-179@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-reeks-180@klein": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-181@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-182@klein": {
+   "BC2b": 21,
+   "BC3x": 4
+  },
+  "modulair-reeks-183@standaard": {
+   "BC2b": 12,
+   "BC3x": 3
+  },
+  "modulair-reeks-184@klein": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-185@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-186@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-reeks-187@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-188@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-reeks-189@standaard": {
+   "BC2b": 10,
+   "BC3x": 0
+  },
+  "modulair-reeks-190@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-reeks-191@standaard": {
+   "BC2b": 21,
+   "BC3x": 0
+  },
+  "modulair-reeks-192@klein": {
+   "BC2b": 13,
+   "BC3x": 0
+  },
+  "modulair-reeks-193@standaard": {
+   "BC2b": 9,
+   "BC3x": 0
+  },
+  "modulair-reeks-194@klein": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-reeks-195@standaard": {
+   "BC2b": 7,
+   "BC3x": 0
+  },
+  "modulair-reeks-196@klein": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-reeks-197@standaard": {
+   "BC2b": 14,
+   "BC3x": 0
+  },
+  "modulair-reeks-198@klein": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-reeks-199@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-reeks-200@klein": {
+   "BC2b": 15,
+   "BC3x": 0
+  },
+  "modulair-rondom-en-schuifbak@standaard": {
+   "BC2b": 23,
+   "BC3x": 0
+  },
+  "modulair-scharnier-kort-1-bakInBak@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-bakInBak@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-een@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-een@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-geen@klein": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-geen@standaard": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-schuifbak@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-schuifbak@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-vakken@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-1-vakken@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-bakInBak@klein": {
+   "BC2b": 19,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-bakInBak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-een@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-een@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-geen@klein": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-geen@standaard": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-schuifbak@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-schuifbak@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-vakken@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2-vakken@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-bakInBak@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-bakInBak@standaard": {
+   "BC2b": 21,
+   "BC3x": 2
+  },
+  "modulair-scharnier-kort-2x2-een@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-een@standaard": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-geen@klein": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-geen@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-vakken@klein": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-kort-2x2-vakken@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-bakInBak@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-bakInBak@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-een@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-een@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-geen@klein": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-geen@standaard": {
+   "BC2b": 6,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-schuifbak@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-schuifbak@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-vakken@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-1-vakken@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-bakInBak@klein": {
+   "BC2b": 19,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-bakInBak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-een@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-een@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-geen@klein": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-geen@standaard": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-schuifbak@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-schuifbak@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-vakken@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2-vakken@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-bakInBak@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-bakInBak@standaard": {
+   "BC2b": 21,
+   "BC3x": 2
+  },
+  "modulair-scharnier-lang-2x2-een@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-een@standaard": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-geen@klein": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-geen@standaard": {
+   "BC2b": 9,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-vakken@klein": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-lang-2x2-vakken@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-bakInBak@klein": {
+   "BC2b": 19,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-bakInBak@standaard": {
+   "BC2b": 20,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-een@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-een@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-geen@klein": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-geen@standaard": {
+   "BC2b": 8,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-schuifbak@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-schuifbak@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-vakken@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-1-vakken@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-bakInBak@klein": {
+   "BC2b": 21,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-bakInBak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-een@klein": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-een@standaard": {
+   "BC2b": 15,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-geen@klein": {
+   "BC2b": 10,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-geen@standaard": {
+   "BC2b": 10,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-schuifbak@klein": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-schuifbak@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-vakken@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2-vakken@standaard": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-bakInBak@klein": {
+   "BC2b": 17,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-bakInBak@standaard": {
+   "BC2b": 23,
+   "BC3x": 2
+  },
+  "modulair-scharnier-rondom-2x2-een@klein": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-een@standaard": {
+   "BC2b": 16,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-geen@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-geen@standaard": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-schuifbak@klein": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-schuifbak@standaard": {
+   "BC2b": 14,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-vakken@klein": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-scharnier-rondom-2x2-vakken@standaard": {
+   "BC2b": 18,
+   "BC3x": 1
+  },
+  "modulair-schrijfdoos@groot": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-schrijfdoos@klein": {
+   "BC2b": 11,
+   "BC3x": 1
+  },
+  "modulair-schrijfdoos@standaard": {
+   "BC2b": 12,
+   "BC3x": 1
+  },
+  "modulair-steunen-in-bak@standaard": {
+   "BC2b": 17,
+   "BC3x": 0
+  },
+  "modulair-twee-gelijke-bakken@standaard": {
+   "BC2b": 12,
+   "BC3x": 0
+  },
+  "modulair-vb-bakInBak@standaard": {
+   "BC2b": 22,
+   "BC3x": 1
+  },
+  "modulair-vb-leeg@standaard": {
+   "BC2b": 5,
+   "BC3x": 0
+  },
+  "modulair-vb-naaidoos@standaard": {
+   "BC2b": 13,
+   "BC3x": 1
+  },
+  "modulair-vb-schrijfdoos@standaard": {
+   "BC2b": 12,
+   "BC3x": 1
+  }
+ }
+}

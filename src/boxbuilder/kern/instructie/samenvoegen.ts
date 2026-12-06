@@ -8,7 +8,7 @@ import { standVan, tafelHoeken } from "../stand";
 import { SCHOT_FLAP } from "../bekleding/vormen";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, herzien, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, steunenPlaatsen } from "./modulair";
@@ -209,11 +209,19 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // HM7 c: op zijn plaats, aandrukken, drogen
     // HM7: schuiven zonder lijm (een deksel passen): c. op zijn plaats, zonder aandrukken en drogen
     if (s.verbinding === "schuif") {
-      uit.voeg({ soort: "schuiven", zin: zin("beeld.zitOp", {}, { actie: naam, gastheer: gastNaam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      const op = uit.voeg({ soort: "schuiven", zin: zin("beeld.zitOp", {}, { actie: naam, gastheer: gastNaam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      if (herzien(c.r)) {
+        // BT6 (BC23): de handeling: het deel zit op zijn plaats (een pijl die op het deel eindigt, zoals bij een losse bak)
+        const rug = voorPunt(eind, maal(naar, -1));
+        op.pijlen.push({ soort: "recht", van: plus(rug, maal(naar, -1)), naar: rug, vast: "eind" });
+      }
       return;
     }
     const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
     if (flappen.length) cc.papier = flappen;
+    // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
+    // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak
+    if (herzien(c.r) && s.verbinding === "inzet") cc.inBak = true;
     const top = middenVan(eind);
     const h = omhulling(eind);
     const bx = (h.max[0] - h.min[0]) * 0.2;

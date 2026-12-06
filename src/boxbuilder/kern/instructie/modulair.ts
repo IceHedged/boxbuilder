@@ -69,7 +69,13 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // zijde van de steun (aan de zijde van de wand is geen ruimte)
     const flappen = ronde.flatMap((x) => {
       const vrij = (langsX(x) ? x.richting[2] : x.richting[0]) > 0 ? "min" : "max";
-      return schotFlappen(c, [perId.get(x.blok)!]).filter((f) => f.id.endsWith(`:${vrij}`));
+      // MR12: een lagere steun komt met zijn kopse kant over de flap van de hoge steun. De flap ligt op het papier van
+      // de wand, 0,1 mm buiten het eind van de steun (het recept van het schot tekent hem 0,3 mm erbinnen; daar staat
+      // hier de lagere steun)
+      const as = langsX(x) ? 0 : 2;
+      return schotFlappen(c, [perId.get(x.blok)!])
+        .filter((f) => f.id.endsWith(`:${vrij}`))
+        .map((f) => ({ ...f, punten: f.punten.map((q): Vec3 => q.map((w, i) => (i === as ? w + (f.id.includes(":min:") ? -0.4 : 0.4) : w)) as Vec3) }));
     });
     alleFlappen.push(...flappen);
     // a. lijm op de wand; de steunen liggen ernaast
@@ -191,7 +197,18 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     delen: [...delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
   });
   a.beweging = { actie: actie.map((z) => z.id), richting: OMLAAG, afstand: d, begin: middenVan(begin), eind: middenVan(actie) };
-  a.doel = rust.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  // KH4, HM6: een bak op de bodem van één van meer vakken: het doel is de opening van zijn vak (een streeplijn op de
+  // rand van de schotten, met het nummer van het vak), niet de hele bodem van de doos. De bodem van een smal, diep vak
+  // is ook in het echt niet te zien; de bodems van de andere vakken horen niet bij deze handeling.
+  const inVakOpBodem = !eerste.opSteunen && !eerste.enigVak;
+  if (!inVakOpBodem) a.doel = rust.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  else if (!meer) {
+    const hb = groepen[0]!.h;
+    const [sx, sz] = [eerste.speling.lengte, eerste.speling.breedte];
+    const om = rest.filter((z) => z.max[1] > hb.min[1] + 1 && z.min[0] <= hb.max[0] + 3 && z.max[0] >= hb.min[0] - 3 && z.min[2] <= hb.max[2] + 3 && z.max[2] >= hb.min[2] - 3);
+    const y = Math.max(hb.min[1], ...om.map((z) => z.max[1]));
+    a.vak = { punten: [[hb.min[0] - sx, y, hb.min[2] - sz], [hb.max[0] + sx, y, hb.min[2] - sz], [hb.max[0] + sx, y, hb.max[2] + sz], [hb.min[0] - sx, y, hb.max[2] + sz]], nummer: String(eerste.vak) };
+  }
   a.inBak = true;
   for (const x of groepen) {
     const boven = verplaats(x.bak, maal(OMHOOG, d));
@@ -267,6 +284,8 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
       symbolen: [{ soort: "lijm" }],
     });
     a.vanBinnen = true;
+    // KH5a (BC2b): een wand van de bak die de lus bedekt, is laag afgesneden in plaats van doorzichtig
+    a.inBak = true;
     a.actieNaam = { sleutel: "rolkort.lus" };
     a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten.map((q): Vec3 => [q[0], Math.min(q[1], rand(lus)), q[2]]) }));
     a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
