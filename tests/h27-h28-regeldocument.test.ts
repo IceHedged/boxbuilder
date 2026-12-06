@@ -48,11 +48,15 @@ const losseBak = (cel: { l: number; b: number; h: number }, s = 1, rand = 1) =>
 const kastO2 = (bak: ReturnType<typeof bouwBak>) => bouwKast({ L: bak.bekleed.lengte, uk, diepte: bak.bekleed.breedte + t + uk, rug: bak.bekleed.hoogte, t, g: spleet });
 
 describe("stap E: H27 en H28 staan in het regeldocument (E1)", () => {
-  it("de hoofdstukken bestaan, als concept", () => {
+  it("de hoofdstukken bestaan, met het akkoord van STOP 1 (6 dec 2026)", () => {
     expect(heel).toContain("## 27. Modulaire doos (vanaf 0.8.5)");
     expect(heel).toContain("## 28. Magneetsluiting (vanaf 0.8.5)");
-    expect(h27).toMatch(/concept/i);
-    expect(h28).toMatch(/concept/i);
+    for (const h of [h27, h28]) {
+      expect(h).toMatch(/\*\*Status: akkoord \(besluit gebruiker, 6 dec 2026/);
+      expect(h).not.toMatch(/Status: concept/);
+      expect(h).not.toMatch(/Open vragen met voorstel/);
+      expect(h).toMatch(/Besluiten bij STOP 1/);
+    }
   });
 
   it.each([

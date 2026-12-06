@@ -2522,7 +2522,7 @@ Besluit B4 (plan 0.8.3): "Ware grootte" toont het origineel met 1 pixel van de s
 
 ## 27. Modulaire doos (vanaf 0.8.5)
 
-**Status: concept (6 dec 2026).** Dit hoofdstuk wacht op het akkoord van de gebruiker (STOP 1 van het bouwplan 0.8.5). Bron: "Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inzetten" (MR1–MR16, 5.4 pasregels, ME1–ME3), de besluiten B1–B16 en "Bound – bouwplan 0.8.5" (MD1–MD6, MK1–MK11). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 27.10.
+**Status: akkoord (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.5).** De voorstellen V1 … V7 en V13 (27.12) zijn besluiten. Bron: "Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inzetten" (MR1–MR16, 5.4 pasregels, ME1–ME3), de besluiten B1–B16 en "Bound – bouwplan 0.8.5" (MD1–MD6, MK1–MK11). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 27.10.
 
 - De nummers MR en ME zijn de nummers van het plan. Nieuwe regels: MA (opbouw), MS (pasregels) en MR17 en hoger.
 - **Voorstel** = het plan en het bouwplan geven deze maat of keuze niet. De gebruiker bevestigt hem bij STOP 1 (27.12).
@@ -2652,9 +2652,11 @@ Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (b
 5. **Steun.** Plan MR2: "de netto lengte van de cel eronder 2 × (t + 2p) korter". Preciezer: de cel wordt korter aan de zijde van de steunen; dat is de lengte of de breedte (MR13).
 6. **Afronden.** Het plan en de mockup ronden niet af. H1.1 geldt: een steun en een losse bak passen ín iets → naar beneden op 0,5. Daardoor ligt de vloer tot 0,5 lager dan de som van de niveaus, en is de speling tot 0,25 per zijde groter dan de pasregel.
 
-### 27.12 Open vragen met voorstel (voor STOP 1)
+### 27.12 Besluiten bij STOP 1 (6 dec 2026)
 
-| # | Vraag | Voorstel |
+De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvlak tonen.
+
+| # | Vraag | Besluit |
 | --- | --- | --- |
 | V1 | Het plan noemt geen hoogte voor een nieuw niveau, en geen kleinste hoogte. | MR18: de vrije hoogte gelijk verdeeld, naar beneden op 1; ten minste 15 + t + p + 1,0 netto. (De mockup: de helft, ten minste 18.) |
 | V2 | Een losse bak rust per steun op ts − speling = 1,3 mm (bij t = 2). Is dat genoeg? | Zo laten in 0.8.5 (de bron K1 gebruikt ook stroken van bord); de app toont het draagvlak bij de cel. Andere keuze: de speling aan de zijde van de steunen 0,5. |
@@ -2676,7 +2678,7 @@ Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (b
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
-**Status: concept (6 dec 2026).** Dit hoofdstuk wacht op het akkoord van de gebruiker (STOP 1 van het bouwplan 0.8.5). Bron: het plan 0.8.5 (MG1–MG12, 7.3 Template Magneetdoos), de besluiten B5 en B12 en het bouwplan 0.8.5 (MM1–MM12). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 28.6.
+**Status: akkoord (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.5).** De voorstellen V8 … V12 (28.8) zijn besluiten. Bron: het plan 0.8.5 (MG1–MG12, 7.3 Template Magneetdoos), de besluiten B5 en B12 en het bouwplan 0.8.5 (MM1–MM12). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 28.6.
 
 - De nummers MG1–MG12 zijn de nummers van het plan. Nieuwe regels: MG13–MG16.
 - De voorbeelden: **Magneetdoos** 200 × 110 × 70 (voorstel V8), t = 2, p = 0,2, l = 0,3, uk = 3, g = 3, magneet blok 10 × 10 × 1,5. De test `tests/h27-h28-regeldocument.test.ts` rekent elk voorbeeld na.
@@ -2742,9 +2744,11 @@ Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (b
 5. **Diepte van de kast.** Plan 7.3: "de kast van O2 met een scharnierende K4". De kast van O2 steekt uk = 3 vóór de bak uit. K4 hangt dan 3 van de voorwand en de magneten sluiten niet. MG14 neemt daarom de diepte van O4 (H11.3), zonder uk aan de voorkant (V8).
 6. **Mockup.** De mockup tekent K1 tot aan de voorwand en K4 0,6 daarvoor. De mockup is geen bron (G8); MG14 geldt.
 
-### 28.8 Open vragen met voorstel (voor STOP 1)
+### 28.8 Besluiten bij STOP 1 (6 dec 2026)
 
-| # | Vraag | Voorstel |
+De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het linnen mee; de automatische plaats blijft zoals in MG13.
+
+| # | Vraag | Besluit |
 | --- | --- | --- |
 | V8 | Het bouwplan geeft geen formule voor de diepte van K1 en K3 en geen standaardmaat van de Magneetdoos. | MG14: K1 = K3 = (Lo + 2uk) × (Wo + 2t), K4 = Ho − 0,5; standaard 200 × 110 × 70 (zoals de mockup). |
 | V9 | Met de automatische plaats ligt de magneet in K4 onder de omslag van het linnen; de rand van de omslag (15) ligt dan op de magneet (5,5 tot 15,5 van de vrije rand). | MG7 telt het linnen mee (0,8 in het voorbeeld). Andere keuze: de automatische plaats buiten de omslag: het midden op 15 + grootste maat ÷ 2 + 2 = 22 van de vrije rand; de tussenlaag is dan 0,5. |
