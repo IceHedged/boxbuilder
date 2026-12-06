@@ -6,12 +6,13 @@ import { describe, expect, it } from "vitest";
 import { INV_CODES } from "../src/boxbuilder/kern/invarianten";
 import { KAARTEN } from "../src/boxbuilder/kern/templates";
 import { composities, CONTROLES, leesNullijn, MAATVARIANTEN, proef, proefLicht, SEED, steekproef, telling, willekeur } from "./helpers/composities";
+import { TEMPLATES_085 } from "./helpers/kaarten-08";
 
 const alle = composities();
 const nullijn = leesNullijn();
 
 describe("stap D: de generator (D2)", () => {
-  it("fase 1: de 19 kaarten × 3 maatvarianten", () => {
+  it("elke kaart × 3 maatvarianten (fase 1: de 19 kaarten; fase 2 en 3: ook de kaarten van 0.8.5)", () => {
     expect(alle.length).toBe(KAARTEN.length * MAATVARIANTEN.length);
     expect(new Set(alle.map((c) => c.id)).size).toBe(alle.length);
     expect(new Set(alle.map((c) => c.kaart)).size).toBe(KAARTEN.length);
@@ -37,9 +38,14 @@ describe("stap D: de generator (D2)", () => {
     expect(new Set(steekproef(alle, 3).map((c) => c.variant)).size).toBe(3);
   });
 
-  it("de nullijn kent elk ontwerp van de matrix en elke controle", () => {
-    expect(Object.keys(nullijn.perOntwerp).sort()).toEqual(alle.map((c) => c.id).sort());
-    for (const c of alle) expect(Object.keys(nullijn.perOntwerp[c.id]!).sort(), c.id).toEqual([...CONTROLES].sort());
+  it("de nullijn kent elk ontwerp van fase 1 (19 kaarten × 3) en elke controle; er valt geen ontwerp weg", () => {
+    const ids = new Set(alle.map((c) => c.id));
+    expect(nullijn.ontwerpen).toBeGreaterThanOrEqual(57);
+    for (const id of Object.keys(nullijn.perOntwerp)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(Object.keys(nullijn.perOntwerp[id]!).sort(), id).toEqual([...CONTROLES].sort());
+    }
+    for (const c of alle.filter((x) => !TEMPLATES_085.includes(x.maak().template))) expect(nullijn.perOntwerp[c.id], c.id).toBeDefined();
   });
 });
 
@@ -47,16 +53,18 @@ describe("stap D: berekenTemplate en de invarianten op de hele matrix (D3, licht
   for (const c of alle) {
     it(c.id, () => {
       const t = telling(proefLicht(c).fouten);
-      for (const code of ["bereken", ...INV_CODES]) expect(t[code], code).toBeLessThanOrEqual(nullijn.perOntwerp[c.id]![code]!);
+      // MT2: een ontwerp dat niet in de nullijn staat, is nieuw in 0.8.5: daar is elke fout een fout (0)
+      for (const code of ["bereken", ...INV_CODES]) expect(t[code], code).toBeLessThanOrEqual(nullijn.perOntwerp[c.id]?.[code] ?? 0);
     });
   }
 });
 
 describe("stap D: de volledige proef op een vaste steekproef (D3)", () => {
-  for (const c of steekproef(alle, 3)) {
+  // de vaste steekproef van fase 1 komt uit de 19 kaarten; de kaarten van 0.8.5 hebben hun eigen kleine deel (MT2)
+  for (const c of steekproef(alle.filter((x) => !TEMPLATES_085.includes(x.maak().template)), 3)) {
     it(c.id, () => {
       const t = telling(proef(c));
-      for (const code of CONTROLES) expect(t[code], code).toBeLessThanOrEqual(nullijn.perOntwerp[c.id]![code]!);
+      for (const code of CONTROLES) expect(t[code], code).toBeLessThanOrEqual(nullijn.perOntwerp[c.id]?.[code] ?? 0);
     });
   }
 });

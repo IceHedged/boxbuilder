@@ -13,7 +13,13 @@ export function fixture08(naam: string): Ontwerp {
   return x.ontwerp;
 }
 
+/**
+ * Bouwplan 0.8.5 (3.5, MM12): de kaarten van 0.8.5 (Magneetdoos en de groep Modulair) horen niet bij "de 19 kaarten"
+ * van 0.8. Hun referenties komen na het akkoord bij STOP 2 (stap L), in een eigen lijst.
+ */
+export const TEMPLATES_085: readonly string[] = ["magneetdoos", "modulair"];
+
 export function kaarten08(): { naam: string; o: Ontwerp }[] {
-  const uit = KAARTEN.map((k) => ({ naam: k.preset ? `${k.template}-${k.preset}` : k.template, o: nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)) }));
+  const uit = KAARTEN.filter((k) => !TEMPLATES_085.includes(k.template)).map((k) => ({ naam: k.preset ? `${k.template}-${k.preset}` : k.template, o: nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)) }));
   return [...uit, ...FIXTURES_08.map((n) => ({ naam: n, o: fixture08(n) }))];
 }
