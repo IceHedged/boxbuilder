@@ -1,7 +1,7 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { nieuwBeeld, SYMBOLEN, type Beeld, type BeeldDeel, type Beeldmodel } from "../kern/instructie/handeling";
+import { nieuwBeeld, SYMBOLEN, SYMBOLEN_EXTRA, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
@@ -72,11 +72,22 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const k9 = kader(BLAD.marge + 120, 150, 27, 35);
   const k9b = kader(BLAD.marge + 149, 150, 27, 35);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));
-  // pijlen en symbolen (rechts)
+  // pijlen en symbolen (rechts). Bouwplan 0.8.6, MH9: de dubbele pijl en de nieuwe symbolen alleen als de handleiding ze
+  // gebruikt; zonder die staat alles op de plaats van 0.8.5 (G1).
+  const beelden = model.stappen.flatMap((s) => s.beelden);
+  const extraPijl = beelden.some((b) => b.pijlen.some((p) => p.soort === "heenEnTerug"));
+  const extraSym = SYMBOLEN_EXTRA.filter((x) => beelden.some((b) => b.symbolen.some((y) => y.soort === x)));
+  const nieuw = extraPijl || extraSym.length > 0;
+  const pijlSoorten: PijlSoort[] = ["recht", "boog", "zigzag", "draai", ...(extraPijl ? ["heenEnTerug" as const] : [])];
+  const symbolen = [...SYMBOLEN, ...extraSym];
+  const pijlStap = nieuw ? 19 : 23;
+  const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
+  const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / symbolen.length) : 6.6;
+  const symMaat = Math.min(5.6, symStap - 0.6);
   const X = 190;
   uit.push(tekst(X, 30, tk.t("legenda.pijlen"), 3.6, 'font-weight="bold"'));
   const pk = (y: number) => kader(X, y, 34, 22);
-  const pijl = (soort: "recht" | "boog" | "zigzag" | "draai", y: number, naam: string) => {
+  const pijl = (soort: PijlSoort, y: number) => {
     const k = pk(y);
     // BT6a: de pijlen op hun echte grootte (vaste lengte, punt op de as)
     const p =
@@ -89,14 +100,11 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
             : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
     uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(`legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
   };
-  pijl("recht", 33, "");
-  pijl("boog", 56, "");
-  pijl("zigzag", 79, "");
-  pijl("draai", 102, "");
-  uit.push(tekst(X, 132, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
-  SYMBOLEN.forEach((s, i) => {
-    const y = 135 + i * 6.6;
-    uit.push(symboolSvg(s, X, y, 5.6, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? "24 u" : s === "herhaal" ? "× 3" : undefined));
+  pijlSoorten.forEach((p, i) => pijl(p, 33 + i * pijlStap));
+  uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
+  symbolen.forEach((s, i) => {
+    const y = symKop + 3 + i * symStap;
+    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? "24 u" : s === "herhaal" ? "× 3" : undefined));
     uit.push(tekst(X + 8, y + 4, tk.t(`symbool.${s}`), 3));
   });
   for (const [i, r] of breek(tk.t("legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));

@@ -438,6 +438,20 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
     const d = lijnNaarKop(van, tot, u);
     return `<g data-pijl="recht"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([tot.x, tot.y], u, kop, kleur)}</g>`;
   }
+  if (p.soort === "heenEnTerug") {
+    // bouwplan 0.8.6, MH9: heen en terug: een rechte lijn met een punt aan beide einden, ten minste 2 × de rechte pijl
+    if (l < 1e-6) return "";
+    const u: [number, number] = [(b.x - a.x) / l, (b.y - a.y) / l];
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const L = Math.max(l, 2 * PIJL.recht) / 2;
+    const A = { x: m.x - u[0] * L, y: m.y - u[1] * L };
+    const B = { x: m.x + u[0] * L, y: m.y + u[1] * L };
+    const e = (q: P2, r: [number, number]) => ({ x: q.x - r[0] * kop * 0.95, y: q.y - r[1] * kop * 0.95 });
+    const s1 = e(A, [-u[0], -u[1]]);
+    const s2 = e(B, u);
+    const d = `M${n3(s1.x)} ${n3(s1.y)} L${n3(s2.x)} ${n3(s2.y)}`;
+    return `<g data-pijl="heenEnTerug"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([B.x, B.y], u, kop, kleur)}${punt([A.x, A.y], [-u[0], -u[1]], kop, kleur)}</g>`;
+  }
   if (p.soort === "boog") {
     let v = p.via ? P(p.via) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 5 };
     // BT6a (STOP 1): een boogpijl is op papier ten minste 8 mm (koorde); een kortere boog wordt om de punt vergroot

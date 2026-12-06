@@ -6,6 +6,8 @@ import { omhulling, type Blok3D } from "./blokken";
 import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
+import { lusPlat } from "./lus";
+import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
 import { papierAssen, uvVanPunt, type Draai } from "../kern/bekleding/papieruv";
@@ -147,6 +149,8 @@ export class Weergave {
   private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
   private ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
+  /** Bouwplan 0.8.6, B6 (O9): de lussen staand (open doos) en plat (dichte doos). */
+  private lusDelen: { deel: THREE.Object3D; plat: boolean }[] = [];
   private ladeStand: Record<string, number> = {};
 
   private vlakPerId = new Map<string, THREE.Mesh>();
@@ -357,7 +361,19 @@ export class Weergave {
     this.ladeGroepen = boom.ladeGroepen;
     this.dekselBoom = boom.deksel;
 
-    for (const b of blokken) {
+    // B6 (O9): elke lus van band ook plat (`lusPlat`); `zetLussen` toont de staande of de platte
+    this.lusDelen = [];
+    const plat = new Set<string>();
+    const lussen = new Set<string>();
+    const metPlat = blokken.flatMap((b) => {
+      const wand = b.groep === GROEP_LUS && b.volgt ? this.blokPerId.get(b.volgt) : undefined;
+      if (!wand) return [b];
+      lussen.add(b.id);
+      const p = lusPlat(b, wand);
+      for (const x of p) plat.add(x.id);
+      return [b, ...p];
+    });
+    for (const b of metPlat) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
       const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
@@ -406,6 +422,7 @@ export class Weergave {
       );
       // SZ2: een strook volgt zijn plaat
       boom.plaats(b, deel);
+      if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id) });
     }
 
     // SZ2: de draaias als stippellijn; een as van een beweging draait mee met zijn ouder
@@ -577,10 +594,22 @@ export class Weergave {
     return scherm(verder).sub(scherm(punt)).divideScalar(10);
   }
 
+  /**
+   * Bouwplan 0.8.6, B6 (O9): in een dichte doos (alle kleppen dicht, of het losse deksel op de doos) liggen de lussen
+   * plat; anders staan zij. Zonder klep en zonder deksel staan zij altijd.
+   */
+  private zetLussen(): void {
+    const klep = this.scharnierGroepen.size > 0 && this.vasteHoek === null && this.openStand < 0.02;
+    const deksel = this.dekselBoom.ids.size > 0 && this.dekselOpen < 0.02;
+    const dicht = klep || deksel;
+    for (const { deel, plat } of this.lusDelen) deel.traverse((o) => (o.visible = plat === dicht));
+  }
+
   /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
   zetOpen(stand: number): void {
     this.openStand = stand;
     zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek);
+    this.zetLussen();
     // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
     if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
       this.model.updateMatrixWorld(true);
@@ -926,6 +955,9 @@ export class Weergave {
     if (this.penseel || this.scharnierAan) {
       const raak = this.trefZijde(e);
       this.onZweef?.(raak?.blok ?? null, raak?.zijde ?? null);
+      // bouwplan 0.8.6, B6 (MU20): de gum is een penseelstand; op een modulaire doos wijst hij ook een cel aan (geest,
+      // statusbalk)
+      if (this.wijzen && e.buttons === 0) this.onWijs?.(raak ? { blok: raak.blok, punt: raak.punt } : null);
       return;
     }
     // MU4: een gereedschap dat een cel aanwijst: het punt onder de muis (niet tijdens draaien van de camera)
@@ -1025,6 +1057,7 @@ export class Weergave {
   /** Open: deksel boogt omhoog, draait een halve slag en ligt ondersteboven naast de bak. */
   private zetDekselStand(): void {
     zetDekselGroep(this.dekselBoom, this.dekselOpen);
+    this.zetLussen();
   }
 
   private pasGrootteAan(): void {

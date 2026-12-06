@@ -153,3 +153,14 @@ export function kanToepassen(o: Ontwerp, g: Gereedschap, pad: string): Weigering
 }
 
 export type { Niveau };
+
+/**
+ * Bouwplan 0.8.6, B6 (MU20, O9): wat de gum in de cel `pad` weghaalt, voor de statusbalk; dezelfde volgorde als `pasToe`
+ * (eerst de bak, dan het bovenste niveau). null: de gum weigert hier.
+ */
+export function gumDoel(o: Ontwerp, pad: string): "bak" | "niveau" | null {
+  const cel = celOp(o.modulair ?? STANDAARD_MODULAIR, pad);
+  if (!cel) return null;
+  if (cel.niveau.module) return "bak";
+  return cel.niveaus.length > 1 && cel.stap.niveau === cel.niveaus.length - 1 ? "niveau" : null;
+}

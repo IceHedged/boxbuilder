@@ -13,13 +13,9 @@ import { nieuwBeeld } from "./handeling";
 import { dot, maal, midden, min, plus } from "./geometrie";
 import type { Staat } from "./werkstuk";
 
-/**
- * Bouwplan 0.8.5, G1 en MT2: een verbetering van een bestaand recept geldt voor de ontwerpen van 0.8.5 (de matrix eist
- * daar 0 fouten). De 19 bestaande kaarten houden hun beelden: hun referenties van stap A blijven gelijk, hun fouten
- * staan in de nullijn (D4). Voorstel voor later: de verbetering voor alle kaarten, met nieuwe referenties.
- */
-export const HERZIEN_085: readonly string[] = ["modulair", "magneetdoos"];
-export const herzien = (r: { template: string }): boolean => HERZIEN_085.includes(r.template);
+// Bouwplan 0.8.5, G1: zie kern/herzien.ts
+import { HERZIEN_085, herzien } from "../herzien";
+export { HERZIEN_085, herzien };
 
 export interface ReceptContext {
   /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */

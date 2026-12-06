@@ -11,8 +11,9 @@ try {
   ({ chromium } = require("@playwright/test"));
 }
 // MH5: steunen bekleden en plaatsen, bak passen (ook de schuifbak), lussen, magneten, schotten in een bak plaatsen
-const RECEPT = /^(steunen\..*\.buiten|samen\.steunenPlaatsen|samen\.bakPassen|.*\.lussen$|bak\.magneet|samen\.schottenPlaatsen)/;
-const ONTWERPEN = ["naaidoos", "schrijfdoos", "bakInBak", "magneetdoos", "drie-niveaus", "rondom-en-schuifbak"];
+// Bouwplan 0.8.6 (B4, W3): RECEPT en ONTWERPEN uit de omgeving voor een kleinere steekproef (de gewijzigde beelden)
+const RECEPT = process.env.RECEPT ? new RegExp(process.env.RECEPT) : /^(steunen\..*\.buiten|samen\.steunenPlaatsen|samen\.bakPassen|.*\.lussen$|bak\.magneet|samen\.schottenPlaatsen)/;
+const ONTWERPEN = process.env.ONTWERPEN ? process.env.ONTWERPEN.split(",") : ["naaidoos", "schrijfdoos", "bakInBak", "magneetdoos", "drie-niveaus", "rondom-en-schuifbak"];
 (async () => {
   const [bron, doel, lijst] = process.argv.slice(2);
   fs.mkdirSync(doel, { recursive: true });

@@ -176,3 +176,23 @@ export function alleRuimteMaten(r: RuimteMaten): RuimteMaten[] {
 export function cellenVan(o: Ontwerp): CelMaten[] {
   return alleRuimteMaten(doosMaten(o)).flatMap((r) => r.vakken.flatMap((v) => v.niveaus));
 }
+
+/**
+ * H27.12, besluit V2; bouwplan 0.8.6, B3 (MU22): het draagvlak per steun: hoe ver de bak van een cel op elke steun van
+ * die cel rust. Draagvlak = ts − de speling aan die zijde (links en rechts: de speling langs de lengte; achter en voor:
+ * langs de breedte). Voorbeeld Naaidoos: 2,4 − 1,1 = 1,3. Exact; afronden doet de weergave (H1.1). Zonder bak op
+ * steunen (of niveau 1, op de bodem): een lege lijst.
+ */
+export function draagvlakVan(o: Ontwerp, pad: string): { zijde: Steun["zijde"]; mm: number }[] {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const ts = schotDikte(t, P);
+  for (const r of alleRuimteMaten(doosMaten(o)))
+    for (const v of r.vakken)
+      for (const n of v.niveaus) {
+        if (n.pad !== pad) continue;
+        if (!n.bak || n.niveau === 0) return [];
+        const sp = n.bak.maten.speling;
+        return v.steunen.filter((s) => s.niveau === n.niveau).map((s) => ({ zijde: s.zijde, mm: ts - (s.zijde === "links" || s.zijde === "rechts" ? sp.lengte : sp.breedte) }));
+      }
+  return [];
+}

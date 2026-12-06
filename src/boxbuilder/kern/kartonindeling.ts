@@ -1,5 +1,6 @@
 // Plan 0.2, hoofdstuk 9 (T10): aftekentekening van de kartondelen. Kartondelen zijn rechthoeken of (H19.1) polygonen;
 // R1–R8 blijven gelden. Rechte randen geven een gedeelde snee (R6): P-platen van O5, K1 = K3.
+import { herzien } from "./herzien";
 import { maakAftekening, type Aftekening } from "./aftekenen";
 import type { Plaat } from "./bouwstenen/karton";
 import { rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
@@ -49,13 +50,18 @@ function rechthoek(p: Plaat, label: string): PapierDeel {
   };
 }
 
-/** Label per exemplaar: blok-id als de regel gesplitst is (H14, G1), anders code + volgnummer. */
-function labels(p: Plaat | Stukregel): string[] {
-  const s = p as Partial<Stukregel>;
-  if (s.blokken && s.blokken.length === p.aantal) return s.blokken;
-  const naam = s.label ?? p.code;
-  return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${i + 1}` : naam));
+/**
+ * Label per exemplaar: blok-id als de regel gesplitst is (H14, G1), anders code + volgnummer. Bouwplan 0.8.6, B5 (K6 f):
+ * met `naamPunt` (alleen modulair en magneetdoos, G1) een punt tussen een code die op een cijfer eindigt en het
+ * volgnummer: "MC1.1" (stuk 1 van MC1), niet "MC11".
+ */
+export function plaatLabels(p: { code: string; aantal: number; label?: string; blokken?: string[] }, naamPunt = false): string[] {
+  if (p.blokken && p.blokken.length === p.aantal) return p.blokken;
+  const naam = p.label ?? p.code;
+  const punt = naamPunt && /\d$/.test(naam) ? "." : "";
+  return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${punt}${i + 1}` : naam));
 }
+const labels = (p: Plaat | Stukregel, naamPunt = false): string[] => plaatLabels(p as Plaat & Partial<Stukregel>, naamPunt);
 
 /** Alle kartondelen (aantal uitgeschreven) op zo weinig mogelijk vellen grijsbord; één aftekening per vel. */
 export function kartonAftekeningen(platen: (Plaat | Stukregel)[], vel: VelMaat = GRIJSBORD): Aftekening[] {
@@ -353,6 +359,8 @@ export interface GrijsbordInstelling {
   velrand?: number;
   /** SM21 (H5.1): schuine delen samen plaatsen (ontbreekt = aan; false = de indeling van 0.8.2). */
   samenPlaatsen?: boolean;
+  /** Bouwplan 0.8.6, B5: "MC1.1" in plaats van "MC11" (`plaatLabels`; alleen modulair en magneetdoos). */
+  naamPunt?: boolean;
 }
 
 /**
@@ -361,7 +369,7 @@ export interface GrijsbordInstelling {
  * rechthoek om het deel). Kleine vellen eerst in de lijst (GB9, doel 4).
  */
 export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): GrijsbordIndeling {
-  const delen = platen.flatMap((p) => labels(p).map((label) => rechthoek(p, label)));
+  const delen = platen.flatMap((p) => labels(p, instelling.naamPunt).map((label) => rechthoek(p, label)));
   const meldingen: GrijsbordIndeling["meldingen"] = [];
   if (delen.length === 0) return { vellen: [], meldingen };
   const rand = instelling.velrand ?? 0;
@@ -402,7 +410,7 @@ export interface GrijsbordOntwerp {
 }
 
 /** GB13 (plan 0.6.1): de formaten en de instelling voor de indeling, uit het ontwerp. Met A4 gekozen: alles op A4. */
-export function grijsbordKeuze(g?: GrijsbordOntwerp): { formaten: Grijsbordformaat[]; instelling: GrijsbordInstelling } {
+export function grijsbordKeuze(g?: GrijsbordOntwerp, template?: string): { formaten: Grijsbordformaat[]; instelling: GrijsbordInstelling } {
   const lijst = g?.formaten?.length ? g.formaten : [...STANDAARD_FORMATEN];
   const keuze = g?.formaat;
   let formaten = lijst;
@@ -410,7 +418,8 @@ export function grijsbordKeuze(g?: GrijsbordOntwerp): { formaten: Grijsbordforma
     const eigen = lijst.filter((f) => f.naam === keuze);
     formaten = eigen.length ? eigen : keuze === "A4" ? [STANDAARD_FORMATEN[1]!] : lijst;
   }
-  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}) } };
+  // bouwplan 0.8.6, B5 (G1): de punt in de namen alleen voor modulair en magneetdoos
+  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}), ...(template && herzien({ template }) ? { naamPunt: true } : {}) } };
 }
 
 /** H14, E6, E7, H24: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */

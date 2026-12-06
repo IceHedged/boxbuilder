@@ -456,7 +456,7 @@
     },
     {
      "id": "3c",
-     "soort": "plaatsen",
+     "soort": "controleren",
      "zin": "Zet op elke magneet voor B2 een stip: die kant wijst straks naar buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
@@ -1009,7 +1009,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "aa002af31f4c16d2",
+  "hash": "532fa9a34e699300",
   "stappen": 10,
   "beelden": 48,
   "fouten": []

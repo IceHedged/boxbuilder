@@ -7,6 +7,7 @@
   import { begripVeld } from "../namen";
   import { DRAGERS, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { celMaat } from "../../kern/modulair/plaats";
+  import { draagvlakVan } from "../../kern/modulair/cellen";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import type { Gereedschap } from "../../kern/modulair/gereedschap";
 
@@ -16,6 +17,8 @@
   const m = $derived(o.modulair ?? STANDAARD_MODULAIR);
   const maat = $derived(cel ? celMaat(o, cel) : undefined);
   const bak = $derived(maat?.bak);
+  // bouwplan 0.8.6, B3 (MU22, besluit V2): het draagvlak per steun; verschilt het per zijde, dan het kleinste
+  const draagvlak = $derived(cel ? draagvlakVan(o, cel) : []);
   const hoogte = $derived(begripVeld("modulair", MAAT_NIVEAU));
   const speling = $derived(begripVeld("modulair", MAAT_SPELING));
 </script>
@@ -52,6 +55,9 @@
         <button type="button" class="chip" data-eg-drager={d} aria-pressed={(maat.drager ?? "kort") === d} onclick={() => doe({ soort: "drager", drager: d }, pad, t("box.cel.drager"))}>{t(`box.cel.drager.${d}`)}</button>
       {/each}
     </div>
+  {/if}
+  {#if draagvlak.length}
+    <Getalveld id="cel-draagvlak" label={t("box.cel.draagvlak")} tip={t("box.cel.draagvlak.tip")} icoon={speling.icoon} waarde={Math.round(Math.min(...draagvlak.map((x) => x.mm)) * 100) / 100} slot="alleen" uit onwijzig={() => {}} />
   {/if}
 {:else if deel === "lossebak" && cel && bak}
   {@const pad = cel}

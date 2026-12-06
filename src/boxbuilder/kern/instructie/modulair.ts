@@ -245,7 +245,8 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     b.beweging = { actie: actie.map((z) => z.id), richting: weg, afstand: eerste.schuif.weg, begin: middenVan(actie), eind: middenVan(ver) };
     b.inBak = true;
     const voor = voorPunt(verplaats(groepen[0]!.bak, maal(weg, eerste.schuif.weg)), weg);
-    b.pijlen.push({ soort: "recht", van: plus(voor, maal(weg, -1)), naar: voor, vast: "eind" });
+    // bouwplan 0.8.6, MH9 (blinde lezer, punt 11): heen en terug is één dubbele pijl, aan de voorkant van de bak
+    b.pijlen.push({ soort: "heenEnTerug", van: voor, naar: plus(voor, weg) });
     const hv = omhulling(verplaats(groepen[0]!.bak, maal(weg, eerste.schuif.weg)));
     // (de speling dwars op de schuifrichting, aan de achter- of de linkerkant: daar kijkt de lezer in de spleet)
     const van: Vec3 = as === 0 ? [(hv.min[0] + hv.max[0]) / 2, hv.max[1], hv.min[2] - p - sp] : [hv.min[0] - p - sp, hv.max[1], (hv.min[2] + hv.max[2]) / 2];
@@ -296,8 +297,10 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
       zin: i === 0 ? zin("beeld.lusLijm", { l: g(LUS.lijm), wand: wand?.code ?? "" }) : zin("beeld.lusLijmVolgende", { l: g(LUS.lijm), wand: wand?.code ?? "" }),
       noemt: ["rolkort.lus"],
       delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
-      // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak staat omgedraaid (de camera van KH4a)
-      symbolen: [...(i > 0 ? [{ soort: "omdraaien" as const }] : []), { soort: "lijm" }],
+      // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak heeft een halve slag om de staande as
+      // gedraaid (de camera van KH4a). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
+      // "omdraaien" (dat is op de kop).
+      symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "lijm" }],
     });
     a.vanBinnen = true;
     // KH5a (BC2b): een wand van de bak die de lus bedekt, is laag afgesneden in plaats van doorzichtig

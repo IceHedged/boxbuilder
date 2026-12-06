@@ -2107,7 +2107,7 @@ Een beeld gebruikt drie kanalen. Elk kanaal heeft één betekenis. Een kanaal he
 | BT3 | **Contrast papier en karton.** Ligt een papierkleur binnen ΔE 12 van de kartonkleur, dan krijgt dat papier een fijn stippelpatroon (0,15 mm stippen, afstand 1,5 mm). Zo ziet de lezer altijd: bekleed of niet. |
 | BT4 | **Linnen** heeft de kleur van zijn paletrol (N34), in alle beelden. Geen vaste kleur `#3b4f7a`. Linnen krijgt een patroon van fijne kruislijnen (weefsel), zodat het van papier te onderscheiden is. |
 | BT5 | **Geest:** vulling in de eigen kleur met dekking 0,12; lijn 0,2 mm `#8a8a8a`. Een beeld met een geest heeft rechtsboven het symbool "doorzichtig". |
-| BT6 | **Pijlen** in de actiekleur, 0,5 mm, met een gevulde punt van 2,5 mm. Soorten: rechte pijl (verplaatsen), boogpijl om een as (vouwen, klappen), dubbele zigzag (aandrukken, wrijven), ronde pijl met "180°" (omdraaien). Een pijl begint aan het actiedeel en eindigt op het doel. |
+| BT6 | **Pijlen** in de actiekleur, 0,5 mm, met een gevulde punt van 2,5 mm. Soorten: rechte pijl (verplaatsen), boogpijl om een as (vouwen, klappen), dubbele zigzag (aandrukken, wrijven), ronde pijl met "180°" (omdraaien), en (bouwplan 0.8.6, MH9) een rechte pijl met een punt aan beide einden, ten minste 16 mm (heen en terug schuiven; de schuifbak). Een pijl begint aan het actiedeel en eindigt op het doel. |
 | BT7 | **Richtlijnen:** bij plaatsen lopen dunne streeplijnen (0,15 mm, actiekleur, 1 / 1) van 2 tot 4 hoeken van het actiedeel naar dezelfde hoeken op het doel. Zo ziet de lezer de precieze plaats. |
 | BT8 | **Maatlijnen** zwart, 0,15 mm, getal 3 mm hoog. Alleen een maat die de lezer nodig heeft voor deze handeling (aanslag, uitsteek, spleet, overlap, mal). |
 | BT9 | **Fout-beeld (✗)** alleen voor een valkuil uit de lijst in H25.6 (start: lijm op de verkeerde kant van het papier; looprichting dwars). Het fout-beeld is klein (de helft van een beeld), met een rood ✗ en naast het goede beeld met een groen ✓. |
@@ -2132,6 +2132,10 @@ Een vaste set, in `teken/symbolen.ts`. Geen ander symbool zonder een regel in H2
 | ⟲ | Meet na |
 | Oog met streeplijn | Doorzichtig getekend (geest) |
 | × n | Herhaal voor n gelijke delen |
+| Potlood met een stip | Merk met potlood: een teken zetten (bouwplan 0.8.6, MH9; Magneetdoos: de stip op de magneet) |
+| Staande streeplijn met een halve ellips en een punt | Halve slag draaien, om de staande as (MH9; de tweede lus van een losse bak). Niet hetzelfde als "omdraaien" (op de kop). |
+
+MH9 (bouwplan 0.8.6): de twee laatste symbolen en de dubbele pijl (BT6) staan alleen in de legenda van een handleiding die ze gebruikt. Zo blijft de legenda van de andere kaarten gelijk (G1).
 
 ---
 

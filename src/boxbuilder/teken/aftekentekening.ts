@@ -2,11 +2,12 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
+import { plaatLabels } from "../kern/kartonindeling";
 import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
 import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
-import { nieuwePlaatser, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
+import { dichtstePunt, nieuwePlaatser, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
 
 export interface AftekenTeksten {
@@ -35,6 +36,11 @@ export interface AftekenTeksten {
   kompact?: boolean;
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
   deelnaam: (label: string) => string;
+  /**
+   * Bouwplan 0.8.6, B5 (K6 f): past de naam niet in het deel (een smalle strook), dan staat hij ernaast, met een lijntje
+   * naar het deel. Alleen voor modulair en magneetdoos (G1); anders staat de naam in het midden, zoals altijd.
+   */
+  naamBuiten?: boolean;
 }
 
 const PAGINA = { b: 297, h: 210 };
@@ -73,6 +79,8 @@ export interface Opmaak {
   labels: Maatlabel[];
   /** Overige tekst die niet mag overlappen met maatlabels (namen van delen). */
   vast: Kader[];
+  /** De namen van de delen: het midden van de tekst, het kader en (B5) het lijntje van het deel naar de naam. */
+  namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt } }[];
 }
 
 /** Tekenvlak van het vel; schuift op als de linialen meer kolommen of rijen nodig hebben. */
@@ -116,7 +124,7 @@ function liniaalPast(aantal: number, optie: { n: number; f: number }, beschikbaa
 }
 
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
-export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin">): Opmaak {
+export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten">): Opmaak {
   const g = t.getal;
   const tekstX = a.xLiniaal.map((x) => g(x));
   const tekstY = a.yLiniaal.map((y) => g(y));
@@ -208,11 +216,29 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   const pl = nieuwePlaatser({ x: vlak.x, y: vlak.y, b: velB + 4, h: velH + 4 }, snijlijnen);
   for (const l of labels) if (l.leider) pl.leiders.push([l.leider.van, l.leider.naar]);
   const vast: Kader[] = [];
+  const namen: Opmaak["namen"] = [];
+  const smal: AftekenDeel[] = [];
   for (const d of a.delen) {
     const m = P(labelPunt(d));
-    vast.push(tekstKader(m.x, m.y, d.label, 4, true));
+    const k = tekstKader(m.x, m.y, d.label, 4, true);
+    // B5: past de naam niet in het deel (met 0,5 mm rand), dan komt hij ernaast
+    if (t.naamBuiten && (k.b > d.breedte * s - 1 || k.h > d.hoogte * s - 1)) {
+      smal.push(d);
+      continue;
+    }
+    vast.push(k);
+    namen.push({ label: d.label, midden: m, kader: k });
   }
   pl.vast.push(...vast);
+  // B5: de naam naast een smalle strook, langs haar lange as; het lijntje begint op die as (in de strook)
+  for (const d of smal) {
+    const staand = d.hoogte >= d.breedte;
+    const a0 = P(staand ? { x: d.x + d.breedte / 2, y: d.y } : { x: d.x, y: d.y + d.hoogte / 2 });
+    const b0 = P(staand ? { x: d.x + d.breedte / 2, y: d.y + d.hoogte } : { x: d.x + d.breedte, y: d.y + d.hoogte / 2 });
+    const l = plaatsBijLijn(pl, a0, b0, d.label, 4, true, staand ? { x: 1, y: 0 } : { x: 0, y: 1 });
+    const midden = { x: l.kader.x + l.kader.b / 2, y: l.kader.y + l.kader.h / 2 };
+    namen.push({ label: d.label, midden, kader: l.kader, leider: l.leider ?? { van: l.anker, naar: dichtstePunt(l.kader, l.anker) } });
+  }
   const segmentTekst = (sg: Segment) => (sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))}` : g(sg.lengte));
   // H6, R4: alleen lange snijlijnen (20 mm of langer) krijgen hun maat op de hoofdtekening; korte stukken
   // staan in een inzet. Korte lijnen eerst: die hebben de minste ruimte.
@@ -238,7 +264,7 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     labels.push({ ...l, soort: "segment", staand: false, vet: true, grootte: MAAT, kleur: STIJL.snij.kleur, lijn: [van, naar] });
   }
 
-  return { schaal: s, vlak, labels, vast };
+  return { schaal: s, vlak, labels, vast, namen };
 }
 
 /** H28, MG9 (MM5): een inkeping voor een magneet op het vel (velcoördinaten, mm). */
@@ -277,13 +303,12 @@ interface PlaatMetInkepingen {
  * plaat op het vel (met haar draaiing). x langs de lengte vanaf de linkerrand; y vanaf de onderrand of de vrije rand
  * (op het vel: de onderste lange rand van de plaat vóór het draaien).
  */
-export function inkepingenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetInkepingen[]; vrij?: PlaatMetInkepingen[] }): InkepingOpVel[] {
+export function inkepingenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetInkepingen[]; vrij?: PlaatMetInkepingen[] }, naamPunt = false): InkepingOpVel[] {
   const uit: InkepingOpVel[] = [];
   for (const p of [...stuklijst.karton, ...(stuklijst.vrij ?? [])]) {
     if (!p.inkepingen?.length) continue;
-    // zelfde labels als de kartonindeling: blok-id als de regel gesplitst is, anders code + volgnummer
-    const naam = p.label ?? p.code;
-    const labels = p.blokken && p.blokken.length === p.aantal ? p.blokken : Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${i + 1}` : naam));
+    // zelfde labels als de kartonindeling (één functie; bouwplan 0.8.6, B5: met de punt voor modulair en magneetdoos)
+    const labels = plaatLabels(p, naamPunt);
     const L = p.lengte;
     const B = p.breedte;
     for (const d of a.delen.filter((x) => labels.includes(x.label))) {
@@ -409,11 +434,11 @@ export function tekenAftekening(a: Aftekening, t: AftekenTeksten, papierKleur: s
     uit.push(`<line x1="${VLAK.x - 2}" y1="${n3(py)}" x2="${VLAK.x}" y2="${n3(py)}" stroke="#111" stroke-width="0.2"/>`);
   }
 
-  // namen van delen; R5: geen nummers of rondjes op de hoofdtekening
-  for (const d of a.delen) {
-    // SM19: in de veelhoek
-    const midden = P(labelPunt(d));
-    uit.push(tekst(midden.x, midden.y, d.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
+  // namen van delen; R5: geen nummers of rondjes op de hoofdtekening. SM19: in de veelhoek; B5: een smalle strook
+  // heeft haar naam ernaast, met een lijntje
+  for (const n of opmaak.namen) {
+    if (n.leider) uit.push(`<line x1="${n3(n.leider.van.x)}" y1="${n3(n.leider.van.y)}" x2="${n3(n.leider.naar.x)}" y2="${n3(n.leider.naar.y)}" stroke="#111" stroke-width="0.15"/><circle cx="${n3(n.leider.van.x)}" cy="${n3(n.leider.van.y)}" r="0.4" fill="#111"/>`);
+    uit.push(tekst(n.midden.x, n.midden.y, n.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
   }
 
   // H6: alle maten (linialen en snijlijnen), met verwijslijnen waar nodig.

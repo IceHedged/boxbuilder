@@ -80,10 +80,11 @@
   import { nieuwDeel, verwijderDeel } from "./vrij";
   import { voorbeelden } from "../../kern/deellijn";
   import { tick } from "svelte";
-  import { isWeigering, pasToe, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
+  import { gumDoel, isWeigering, pasToe, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
   import { cellenOnder, celMaat, celMaten, geest as geestVan, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { DRAGERS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
+  import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
   import { sleepMagneet, magneetVan } from "../../kern/bouwstenen/magneet";
   import Opbouw from "./Opbouw.svelte";
@@ -644,6 +645,9 @@
     ["niveau", "niveau", "N"],
     ["bak", "bak", "K"],
   ];
+  // bouwplan 0.8.6, MU14 (AR4): het venster leest het register; een module met de status proef alleen met ?proef=1
+  const ZICHTBAAR_MODULAIR: readonly string[] = zichtbareGereedschappen(typeof location === "undefined" ? false : proefAan(location.search));
+  const MODULAIR_ZICHTBAAR = GEREEDSCHAP_MODULAIR.filter(([id]) => ZICHTBAAR_MODULAIR.includes(id));
   const TOETS_GEREEDSCHAP: Record<string, Gereedschap> = Object.fromEntries([...GEREEDSCHAP, ...GEREEDSCHAP_MODULAIR].map(([id, , k]) => [k.toLowerCase(), id]));
   let keuze = $state<Gereedschap>("kiezen");
   /** Penseel en Gum volgen staat.penseel (het palet zet hem ook); Vrij boetseren is een modus (GR5). */
@@ -689,6 +693,8 @@
   }
   function kiesGereedschap(id: Gereedschap, vasthouden = false) {
     if (grijsVan(id)) return;
+    // MU14: een gereedschap van een verborgen proefmodule is ook met de sneltoets niet te kiezen
+    if (GEREEDSCHAP_MODULAIR.some(([g]) => g === id) && !ZICHTBAAR_MODULAIR.includes(id)) return;
     if (id === "vrij") {
       wisselVrij();
       return;
@@ -838,6 +844,10 @@
     const gr = raak ? gereedschapOp(raak.blok) : null;
     const plan = resultaat.modulair;
     const pad = raak && gr && plan ? celVoor(gr, raak.blok, cellenOnder(plan, raak.punt[0], raak.punt[2])) : undefined;
+    // bouwplan 0.8.6, B6 (MU20, O9): de statusbalk noemt wat de gum weghaalt
+    const gumNu = gr?.soort === "gum" && pad ? gumDoel(staat.ontwerp, pad) : null;
+    const gc = gumNu ? cellen.find((x) => x.pad === pad) : undefined;
+    gumZweef = gumNu ? vul(t(`box.gum.${gumNu}`), { cel: vul(t("box.cel.kruimel"), { vak: String(gc?.vak ?? 1), niveau: String((gc?.niveau ?? 0) + 1) }) }) : "";
     if (!gr || !pad || uit > 0) {
       wijsSleutel = "";
       celGeest = null;
@@ -854,6 +864,7 @@
     const weg = new Set(uitkomst.weg);
     celGeest = { nieuw: gr.soort === "gum" ? [] : uitkomst.nieuw, weg: resultaat.blokken.filter((x) => weg.has(x.id)) };
   }
+  let gumZweef = $state("");
   let laatsteCelKlik: { x: number; y: number } | null = null;
   /** MU5: klik = de binnenste cel; Alt + klik = de cel eromheen; nog een klik op dezelfde plaats = de volgende cel eronder. */
   function kiesCelBijKlik(lijst: string[], alt: boolean) {
@@ -969,7 +980,7 @@
   const aantalDelen = $derived(alleDelen.reduce((s, r) => s + r.aantal, 0));
   const kartonDm2 = $derived(Math.round(alleDelen.reduce((s, r) => s + r.lengte * r.breedte * r.aantal, 0) / 1000) / 10);
   const grijsbord = $derived.by(() => {
-    const k = grijsbordKeuze(staat.ontwerp.grijsbord);
+    const k = grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template);
     return grijsbordPerDikte(stuklijst, k.formaten, k.instelling);
   });
   const aantalVellen = $derived(grijsbord.reduce((s, x) => s + x.vellen.length, 0));
@@ -1270,7 +1281,12 @@
       {:else if gereedschap === "penseel" || gereedschap === "gum"}
         <!-- I103: de penseelmelding (was een strook op de 3D-weergave) -->
         {#if actiefPapier}<span class="staal" style={`background:${actiefPapier.kleur}`}></span>{/if}
-        <span role="status">{staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", actiefPapier?.naam ?? "")}{#if zweef} · <b>{vlakNaam(zweef)}</b>{/if}</span>
+        {#if modulair && staat.penseel === GUM}
+          <!-- bouwplan 0.8.6, B6 (MU20): de gum op een modulaire doos haalt een bak of een niveau weg -->
+          <span role="status" data-gum-status>{#if gumZweef}<b>{gumZweef}</b>{:else}{t("box.gum.uitleg")}{#if zweef} · <b>{vlakNaam(zweef)}</b>{/if}{/if}</span>
+        {:else}
+          <span role="status">{staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", actiefPapier?.naam ?? "")}{#if zweef} · <b>{vlakNaam(zweef)}</b>{/if}</span>
+        {/if}
       {:else if gereedschap === "deellijn"}
         <span class="zacht">{t("dl.titel")}</span>
         {#each [["standaard", "dl.standaard"], ["horizontaal", "dl.horizontaal"], ["hoekTotHoek", "dl.hoekTotHoek"]] as const as [k, n] (k)}
@@ -1363,7 +1379,7 @@
             {#if modulair}
               <!-- MU1: onder een scheidingslijn; MB3: dubbelklik houdt het gereedschap vast -->
               <span class="scheiding" role="separator"></span>
-              {#each GEREEDSCHAP_MODULAIR as [id, i, k] (id)}
+              {#each MODULAIR_ZICHTBAAR as [id, i, k] (id)}
                 <Knop icoon={i} tip={tip(t(`box.gr.${id}`), k)} aan={gereedschap === id} grijs={grijsVan(id)} maat={32} icoonMaat={22} data-gereedschap={id} data-vast={gereedschap === id && vast ? "" : undefined}
                   onclick={() => kiesGereedschap(id)} ondblclick={() => kiesGereedschap(id, true)} />
               {/each}
@@ -1523,7 +1539,7 @@
   <Dialoog titel={t("box.menu.sneltoetsen")} sluit={() => (sneltoetsenOpen = false)}>
     <table class="toetsen">
       <tbody>
-        {#each [...GEREEDSCHAP, ...GEREEDSCHAP_MODULAIR] as [id, , k] (id)}<tr><td><kbd>{k}</kbd></td><td>{t(`box.gr.${id}`)}</td></tr>{/each}
+        {#each [...GEREEDSCHAP, ...MODULAIR_ZICHTBAAR] as [id, , k] (id)}<tr><td><kbd>{k}</kbd></td><td>{t(`box.gr.${id}`)}</td></tr>{/each}
         <tr><td><kbd>S</kbd></td><td>{t("box.studio.scharnieren")}</td></tr>
         <tr><td><kbd>T</kbd></td><td>{t("box.studio.boven")}</td></tr>
         <tr><td><kbd>F4</kbd></td><td>{t("box.venster.eigenschappen")}</td></tr>

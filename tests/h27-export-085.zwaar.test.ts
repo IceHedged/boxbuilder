@@ -19,7 +19,8 @@ import { modulaireVoorbeelden } from "./helpers/composities";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
-const MAP = "docs/0.8.5";
+// bouwplan 0.8.6 (SP1–SP10): MAP=docs/0.8.6 schrijft naar de map van 0.8.6
+const MAP = process.env.MAP ?? "docs/0.8.5";
 const uitMatrix = (id: string) => () => modulaireVoorbeelden().find((c) => c.id === id)!.maak();
 const ontwerpen: [string, () => Ontwerp][] = [
   ...(Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]).map((n): [string, () => Ontwerp] => [n, () => voorbeeld(n)]),

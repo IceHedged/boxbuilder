@@ -1,0 +1,211 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "naaidoos",
+    "pagina": "15.svg",
+    "stap": "losseBak.lussen",
+    "kop": "Losse bak: lussen",
+    "beeld": "11a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Vouw elke band dubbel tot een lus. Lijm de uiteinden 15 mm binnen op MB1."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "naaidoos",
+    "pagina": "15.svg",
+    "stap": "losseBak.lussen",
+    "kop": "Losse bak: lussen",
+    "beeld": "11b",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Draai de bak een halve slag. Lijm de tweede lus zo op wand MB1."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "naaidoos",
+    "pagina": "15.svg",
+    "stap": "losseBak.lussen",
+    "kop": "Losse bak: lussen",
+    "beeld": "11c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk aan. Elke lus steekt 25 mm boven de rand uit."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "naaidoos",
+    "pagina": "21.svg",
+    "stap": "samen.bakPassen.losseBak",
+    "kop": "Losse bak in vak 1 passen",
+    "beeld": "17a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Laat de losse bak recht in vak 1 zakken, tot op de steunen."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "naaidoos",
+    "pagina": "21.svg",
+    "stap": "samen.bakPassen.losseBak",
+    "kop": "Losse bak in vak 1 passen",
+    "beeld": "17b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Controleer of de losse bak past: rondom 1,1 mm speling, zonder klemmen."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3a",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in B2 en K4 inkepingen van 10,5 × 10,5 mm; pel 1,5 mm diep."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3c",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet op elke magneet voor B2 een stip: die kant wijst straks naar buiten."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm elke magneet vlak in zijn inkeping in B2, met de stip naar buiten."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg op elke magneet een tweede magneet en zet daar een stip op."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3f",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm elke tweede magneet vlak in K4, met de stip naar beneden."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "magneetdoos",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Houd K4 tegen B2 en controleer vóór het bekleden of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "17.svg",
+    "stap": "losseBak1.lussen",
+    "kop": "Losse bak 1: lussen",
+    "beeld": "13a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Vouw elke band dubbel tot een lus. Lijm de uiteinden 15 mm binnen op MB1."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "17.svg",
+    "stap": "losseBak1.lussen",
+    "kop": "Losse bak 1: lussen",
+    "beeld": "13b",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Draai de bak een halve slag. Lijm de tweede lus zo op wand MB1."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "17.svg",
+    "stap": "losseBak1.lussen",
+    "kop": "Losse bak 1: lussen",
+    "beeld": "13c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk aan. Elke lus steekt 25 mm boven de rand uit."
+  },
+  {
+    "bestand": "beeld-016.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "19.svg",
+    "stap": "samen.bakPassen.losseBak1",
+    "kop": "Losse bak 1 in vak 1 passen",
+    "beeld": "15a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Laat losse bak 1 recht in vak 1 zakken, tot op de steunen."
+  },
+  {
+    "bestand": "beeld-017.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "19.svg",
+    "stap": "samen.bakPassen.losseBak1",
+    "kop": "Losse bak 1 in vak 1 passen",
+    "beeld": "15b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Controleer of losse bak 1 past: rondom 1,1 mm speling, zonder klemmen."
+  },
+  {
+    "bestand": "beeld-018.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "23.svg",
+    "stap": "samen.bakPassen.schuifbak2",
+    "kop": "Schuifbak 2 in vak 2 passen",
+    "beeld": "19a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Laat schuifbak 2 recht in vak 2 zakken, tot op de steunen."
+  },
+  {
+    "bestand": "beeld-019.png",
+    "ontwerp": "rondom-en-schuifbak",
+    "pagina": "23.svg",
+    "stap": "samen.bakPassen.schuifbak2",
+    "kop": "Schuifbak 2 in vak 2 passen",
+    "beeld": "19b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Schuif schuifbak 2 heen en terug over de steunen: 1,1 mm speling per zijde."
+  }
+]
