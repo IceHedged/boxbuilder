@@ -2519,3 +2519,242 @@ Besluit B4 (plan 0.8.3): "Ware grootte" toont het origineel met 1 pixel van de s
 | PW8 | Esc (window, in de capture-fase, gaat niet verder) sluit het venster. Terug in de bibliotheek blijven keuze, ordening, filter en scrollstand; de kaart krijgt de focus. Een klik buiten het beeld sluit niet. |
 | PW9 | Bij het sluiten wordt de object-URL vrijgegeven. |
 | PW10 | Test: ⤢ op een kaart opent het venster met het origineel (pixels en dpi in de onderbalk); 1 = 100 %, 0 = Passend; Esc sluit en de kaart heeft de focus; de keuze blijft; zonder origineel: de melding. |
+
+## 27. Modulaire doos (vanaf 0.8.5)
+
+**Status: concept (6 dec 2026).** Dit hoofdstuk wacht op het akkoord van de gebruiker (STOP 1 van het bouwplan 0.8.5). Bron: "Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inzetten" (MR1–MR16, 5.4 pasregels, ME1–ME3), de besluiten B1–B16 en "Bound – bouwplan 0.8.5" (MD1–MD6, MK1–MK11). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 27.10.
+
+- De nummers MR en ME zijn de nummers van het plan. Nieuwe regels: MA (opbouw), MS (pasregels) en MR17 en hoger.
+- **Voorstel** = het plan en het bouwplan geven deze maat of keuze niet. De gebruiker bevestigt hem bij STOP 1 (27.12).
+- De voorbeelden rekenen met t = 2, p = 0,2 en ts = t + 2p = 2,4. De test `tests/h27-h28-regeldocument.test.ts` rekent elk voorbeeld na met de bouwstenen van H11 en H12.
+- De vier voorbeelden (bouwplan 3.5): **Lege basisdoos** (bak 200 × 130 × 70, één vak), **Naaidoos** (scharnierdoos 240 × 150 × 100, 2 vakken; vak 1: niveau 1 van 48, niveau 2 met een losse bak met lussen), **Schrijfdoos** (scharnierdoos 280 × 120 × 70, één vak, niveau 1 van 36, op niveau 2 een schuifbak met 2 vakken) en **Bak in bak** (de Naaidoos, met in de losse bak 2 rijen en in één vak een kleinere bak met 2 vakken).
+
+### 27.1 Begrippen
+
+Gebruik deze woorden in de code, de tests, de teksten en de documenten. Gebruik geen synoniemen.
+
+| Begrip | Betekenis |
+| --- | --- |
+| **Basisdoos** | De buitenste doos. In 0.8.5: een bak (met of zonder los deksel) of een scharnierdoos. |
+| **Ruimte** | De binnenruimte van de basisdoos of van een losse bak: een vakindeling (H12) en per vak de niveaus. |
+| **Vak** | Een deel van de plattegrond van een ruimte, tussen wanden en schotten (H12). |
+| **Niveau** | Een laag in de hoogte van één vak. Niveau 1 is onder. |
+| **Vloer** | Waar een niveau op rust: de beklede bodem (niveau 1) of de bovenkant van de steunen. |
+| **Cel** | Eén vak op één niveau. De cel is het doel van elk gereedschap. |
+| **Pad** | De plaats van een cel in de boom (MA6). |
+| **Module** | Wat in een cel zit. In 0.8.5: een losse bak (ook als schuifbak). |
+| **Drager** | Waar een niveau op rust. In 0.8.5: steunen aan de korte zijden, aan de lange zijden of rondom. |
+| **Steun** | Een beklede strook van grijsbord tegen een binnenwand. De bovenkant draagt een bak. Een steun houdt geen voorwerp vast. |
+| **Losse bak** | Een bak die de gebruiker uit zijn cel tilt. Hij heeft een eigen ruimte. |
+| **Schuifbak** | Een losse bak met de halve lengte van zijn cel. Hij schuift over de steunen. |
+| **Pasregel** | Een speling of marge van een module, gemeten na het bekleden (27.6). |
+
+### 27.2 Opbouw (MA)
+
+| # | Regel |
+| --- | --- |
+| MA1 | Template-id `modulair`. Invoer: Li, Wi, Hi (de binnenmaat van de basisdoos, H11.1). Het ontwerp krijgt het optionele veld `modulair`: de basis ("bak" of "scharnier"), de schakelaar `deksel` (alleen bij de basis bak) en de ruimte van de doos. Een bestand zonder dit veld opent zoals in 0.8.4. Voorbeeld: de Lege basisdoos is basis "bak", Li × Wi × Hi = 200 × 130 × 70, één vak, geen deksel. |
+| MA2 | De basisdoos rekent met de bestaande regels. Basis "bak" = O1 (H11.1; met de schakelaar Deksel: MR15). Basis "scharnier" = O2 (H11.1 en H11.3). Voorbeeld: bak 200 × 130 × 70 → A 200 × 130; B 204 × 72 (2×); C 130 × 72 (2×); karton buiten 204 × 134 × 72. Scharnierdoos 240 × 150 × 100 → K1 = K3 = 250,5 × 159,5; K2 = 250,5 × 102,5; doos 250,5 × 159,5 × 106,5. |
+| MA3 | **Gelijkheid.** Een modulair ontwerp zonder niveaus en zonder bakken geeft dezelfde kartonstuklijst, dezelfde bekledingsvlakken en dezelfde stappenlijst als O1 (basis bak) of O2 (basis scharnier) met dezelfde maten en dezelfde vakindeling. Voorbeeld: basis bak 225 × 150 × 35 met 3 + 3 vakken geeft de testwaarden van O1 (H11.6): buiten 229 × 154 × 37; hs = 33,5; lang schot 224,5 × 33,5; kort schot 73,5 × 33,5 (4×). |
+| MA4 | Een **ruimte** = een vakindeling van H12, ongewijzigd (richting, rijen, vakken, aandeel of vaste maat, methode; V3 en V4), en per vak een lijst niveaus van onder naar boven. De sleutel van een vak is "rij.vak", geteld vanaf 0. De doos heeft één ruimte; elke losse bak heeft een eigen ruimte. Verandert de vakindeling, dan verhuist de inhoud mee met zijn vak; een vak dat verdwijnt met een module erin, geeft een melding (MR22). Voorbeeld: de Naaidoos heeft 1 rij met 2 vakken: netto 239,6 × 149,6 → elk vak 118,6 × 149,6. Vak "0.0" heeft 2 niveaus, vak "0.1" heeft 1 niveau. |
+| MA5 | Een **niveau** heeft: een hoogte (parameter: afgeleid of vastgezet, MR18), een drager (kort, lang of rondom; standaard kort, besluiten B3 en B10) en een module (leeg of een losse bak). Het bovenste niveau heeft geen hoogte: het krijgt de rest (MR17). Niveau 1 ligt op de bodem en heeft geen drager. Voorbeeld: Naaidoos, vak 1: niveau 1 = hoogte 48 (vastgezet), leeg; niveau 2 = de rest (52,1), drager kort, een losse bak. |
+| MA6 | Het **pad** van een cel is "rij.vak.niveau", geteld vanaf 0. Een cel in een losse bak: het pad van de cel met de bak, een schuine streep, en het pad in de bak. Een tekst voor de gebruiker noemt nooit een pad (TS4), maar "Bak in vak 1" of "Steunen in vak 1". Voorbeeld: "0.0.1" = rij 1, vak 1, niveau 2 (de cel met de losse bak van de Naaidoos). "0.0.1/0.1.0" = in die bak: rij 1, vak 2, niveau 1. |
+| MA7 | Elke ruimte is een **segment** (H12.4, H12.8): het paneel Vakken, het bovenaanzicht en het slepen van een schot (H12.5) werken er ongewijzigd op (besluit B16). De ruimte van de doos heeft het segment-id "bak", zoals O1 en O2 (nodig voor MA3). De ruimte van een losse bak heeft als id het pad van zijn cel. De gastheer van de schotten volgt uit de geometrie (SC2): het kleinste onderdeel dat het segment omvat. Voorbeeld: de schuifbak van de Schrijfdoos is het segment "0.0.1"; zijn schot van 112,5 × 29 heeft de schuifbak als gastheer, niet de doos. |
+| MA8 | **Kaders** (MR16, besluit B13). (a) Ten hoogste 3 bakken in elkaar: doos › bak › bak › bak. (b) Elke zijde van een vak ≥ vmin = 20 (V4). (c) De binnenhoogte van een losse bak ≥ 15. (d) Ten hoogste 3 niveaus per vak. Elk gereedschap en elke invoer toetst de kaders (MR22). Voorbeeld: (b) 11 vakken in de rij van de Naaidoos: (239,6 − 10 × 2,4) ÷ 11 = 19,6 < 20: geweigerd, "Kies minder vakken of maak de doos langer." |
+
+### 27.3 Netto maat van een cel
+
+| # | Regel |
+| --- | --- |
+| MR1 | De netto maat van een cel volgt uit de binnenmaat van de basisdoos, de vakindeling en de niveaus. Ruimte van de doos: netto Li − 2p × Wi − 2p (H11.1); ruimtehoogte Hr = Hi − p (van de beklede bodem tot de bovenrand van de wand). Vak: V3 (H12). Cel: lengte en breedte = de vakmaat min de steunen van de niveaus erboven (MR2); hoogte = van zijn vloer tot de vloer van het niveau erboven, of tot de bovenrand van de wand (MR17). Voorbeeld: Lege basisdoos: netto 199,6 × 129,6, Hr = 69,8; de enige cel is 199,6 × 129,6 × 69,8. Naaidoos: Hr = 99,8. |
+| MR2 | Een **steun** is een strook van grijsbord, dikte t, bekleed als een schot (H11.2): bekleed ts = t + 2p. Hij staat op de beklede bodem, tegen een wand, een schot of een hogere steun. Hoogte (karton) = de som van de hoogten van alle niveaus eronder − p, naar beneden op 0,5. Lengte = de vrije lengte van zijn zijde (de vakmaat, min de steunen die al aan zijn uiteinden staan), naar beneden op 0,5. Papier, zoals schotpapier: (lengte + 2 × 8) × (2 × hoogte + t). Een steun maakt elke cel eronder ts korter aan zijn zijde. Voorbeeld: Naaidoos, vak 1, niveau 2: 2 steunen van 118,5 × 47,5 (48 − 0,2 = 47,8 → 47,5); papier 134,5 × 97; cel niveau 1: 118,6 × 144,8 × 47,7 (149,6 − 2 × 2,4 = 144,8). |
+| MR17 | **Vloer en hoogte.** De vloer van niveau 1 is de beklede bodem. De vloer van een hoger niveau is de bovenkant van zijn beklede steunen: de hoogte van de steun (karton) + p. De netto hoogte van een cel = de vloer erboven − zijn eigen vloer. Bovenste niveau: Hr − zijn vloer. Voorbeeld: Naaidoos, vak 1: vloer van niveau 2 = 47,5 + 0,2 = 47,7; cel niveau 2: 118,6 × 149,6 × 52,1 (99,8 − 47,7 = 52,1). |
+| MR18 | **Hoogte van een niveau** (voorstel V1). Een hoogte is afgeleid of vastgezet. Afgeleid: de vrije hoogte gelijk verdeeld over de niveaus zonder vastgezette hoogte (het bovenste telt mee): (Hr − de som van de vastgezette hoogten) ÷ het aantal, naar beneden op 1. Slepen of typen zet de hoogte vast (ME1). De netto hoogte van elk niveau is ten minste 15 + t + p + 1,0 = 18,2 (bij t = 2): een bak met een binnenhoogte van 15 past er dan in (MA8 c). Voorbeeld: het gereedschap Niveau op een doos met Hi = 100 en één niveau: 99,8 ÷ 2 = 49,9 → 49; steun 48,5, vloer 48,7, niveau 2 = 51,1. Drie niveaus met niveau 1 vastgezet op 30: (99,8 − 30) ÷ 2 = 34,9 → 34. Te laag: Hi = 36 → 35,8 ÷ 2 = 17,9 → 17 < 18,2: geweigerd, "Maak de doos hoger." |
+| MR13 | **Drager** per niveau: steunen aan de 2 korte zijden van het vak ("kort", de standaard), aan de 2 lange zijden ("lang") of rondom (4 steunen). Een korte zijde is een zijde met de kleinste netto vakmaat; zijn beide maten gelijk, dan zijn het de zijden links en rechts. Rondom (voorstel V7): de 2 steunen aan de korte zijden lopen door; de 2 aan de lange zijden staan ertussen. Voorbeeld: Naaidoos, vak 118,6 × 149,6: de korte zijden zijn 118,6 lang; zij liggen tegen de achterwand en de voorwand, niet links en rechts. Rondom in dit vak, niveau 1 van 48: 2 × 118,5 × 47,5 en 2 × 144,5 × 47,5; cel niveau 1 dan 113,8 × 144,8. |
+| MR12 | Staan er steunen van twee niveaus aan dezelfde zijde, dan staat de hoge steun tegen de wand en de lage steun daarbinnen, tegen de hoge. De hoge steun komt eerst (MR23). Voorbeeld: vak 118,6 × 149,6 met 3 niveaus, niveau 1 en 2 elk 30, beide drager kort: steun van niveau 3: 118,5 × 59,5 tegen de wand; steun van niveau 2: 118,5 × 29,5 ertegenaan; cel niveau 1: 140 breed; cel niveau 2: 144,8; cel niveau 3: 149,6; hoog 29,7, 30 en 40,1. |
+
+### 27.4 Losse bak en schuifbak
+
+| # | Regel |
+| --- | --- |
+| MR4 | Een **losse bak** is de bouwsteen bak (H11.1). Zijn buitenmaat na bekleden = de netto maat van de cel − 2 × MS1. De invoer van de bouwsteen: Li = netto lengte van de cel − 2 × MS1 − 2p − 2t, naar beneden op 0,5; Wi op dezelfde manier. Voorbeeld: Naaidoos, cel niveau 2 (118,6 × 149,6 × 52,1): 118,6 − 2 − 0,4 − 4 = 112,2 → 112 en 149,6 − 6,4 = 143,2 → 143; de bak is binnen 112 × 143 × 48,5; karton buiten 116 × 147 × 50,5; bekleed 116,4 × 147,4 × 50,7; speling 1,1 per zijde. De bak rust op de steunen: draagvlak per steun 2,4 − 1,1 = 1,3 (open vraag V2). |
+| MR5 | De bovenrand van een losse bak ligt ten minste MS3 onder de bovenkant van zijn cel: de bovenrand van de wand (bovenste niveau) of de vloer van het niveau erboven (voorstel V4; het plan noemt alleen de bovenste bak). Hi van de bak = netto hoogte van de cel − MS3 − p − t, naar beneden op 0,5. Voorbeeld: Naaidoos: 52,1 − 1 − 0,2 − 2 = 48,9 → 48,5; de beklede bak is 50,7 hoog en ligt 1,4 onder de wandrand. |
+| MR16 | **Bak in bak.** Een losse bak heeft dezelfde boom als de doos: een ruimte met vakken, niveaus en bakken, binnen de kaders van MA8. De ruimte van een bak: netto Li − 2p × Wi − 2p, Hr = Hi − p (met de Li, Wi en Hi van de bak). Schotten in een bak: H11.2 en LD4. Voorbeeld: Bak in bak: ruimte van de bak: netto 111,6 × 142,6, Hr = 48,3; 2 rijen: elk vak 111,6 × 70,1; de bak in de bak: binnen 105 × 63,5 × 45, karton buiten 109 × 67,5 × 47, met 2 vakken van 51,1 × 63,1. |
+| MR19 | **Schuifbak** (bouwplan MK7). Een losse bak die langs de lange zijde van zijn cel schuift. De drager is altijd "lang". Buitenmaat na bekleden in de schuifrichting = de halve netto lengte van de cel (voorstel V6); dwars = netto breedte − 2 × MS2. De hoogte volgt MR5. Voorbeeld: Schrijfdoos (K1 = K3 = 290,5 × 129,5; K2 = 290,5 × 72,5; doos 290,5 × 129,5 × 76,5), niveau 1 van 36: 2 steunen van 279,5 × 35,5 tegen de achterwand en de voorwand; cel niveau 2: 279,6 × 119,6 × 34,1; schuifbak: 279,6 ÷ 2 − 0,4 − 4 = 135,4 → 135; binnen 135 × 113 × 30,5; karton buiten 139 × 117 × 32,5; schuifweg 279,6 − 139,4 = 140,2; 2 vakken van 66,1 × 112,6; schot 112,5 × 29. |
+| MR20 | **Lussen** (voorstel V3). Een losse bak kan 2 lussen van band hebben om hem uit te tillen (schakelaar; bij een schuifbak standaard uit). Elke lus zit in het midden van een korte wand van de bak, aan de binnenkant: de twee uiteinden liggen 15 op de wand, onder het binnenpapier; de lus steekt 25 boven de rand uit en ligt plat naar binnen als de doos dicht is. Maten zoals het lusje van een lade (LT1, LT5): band 6 breed, lengte 2 × 25 + 2 × 15 = 80 per lus. De band staat in de stuklijst. Moment: na buiten bekleden, vóór binnen bekleden (zoals BV3). Voorbeeld: Naaidoos: band 6 breed, 2 × 80. |
+
+### 27.5 Deksel
+
+| # | Regel |
+| --- | --- |
+| MR15 | **Deksel.** De schakelaar Deksel op de basisdoos bak geeft het opgezette deksel van O1 (H11.6, "O1 met deksel"): F = karton buiten van de bak + 2p + s (s = 1,0 totaal), naar boven op 0,5; G = (F-lengte + 2t) × hd, 2×; H = F-breedte × hd, 2×; hd = max(15; 0,35 × Ho), naar boven op 1; Ho = Hi + t + p. De randhoogte hd is berekend; de gebruiker kan haar vrijgeven en zelf invullen (B15). De basisdoos "bak met los deksel" is geen aparte soort. Voorbeeld: Lege basisdoos met deksel: Ho = 72,2; 0,35 × 72,2 = 25,27 → hd = 26; F 205,5 × 135,5; G 209,5 × 26 (2×); H 135,5 × 26 (2×). Geen bovengrens: Hi = 150 → Ho = 152,2 → hd = 54. |
+
+### 27.6 Pasregels (MS)
+
+Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afronden op 0,5 (H1.1, naar beneden) is de echte speling de pasregel of tot 0,25 per zijde meer.
+
+| # | Regel |
+| --- | --- |
+| MS1 | Losse bak in zijn cel: 1,0 per zijde (besluit B4). Voorbeeld: cel 118,6 lang → beklede bak ten hoogste 116,6; na het afronden 116,4 (speling 1,1). |
+| MS2 | Schuifbak, per zijde dwars op de schuifrichting: 1,0. Voorbeeld: cel 119,6 breed → beklede bak ten hoogste 117,6; na het afronden 117,4. |
+| MS3 | Bovenrand van een bak onder de bovenkant van zijn cel: 1,0 (besluit B4). Voorbeeld: cel 52,1 hoog → beklede bak ten hoogste 51,1; na het afronden 50,7. |
+| MS4 | De pasregels staan in het materiaalprofiel, in een nieuwe groep (bouwplan MK9). Een bestand zonder deze waarden gebruikt de standaard. De speling van één bak is vrij te geven (ME2). Voorbeeld: een profiel met MS1 = 1,5 geeft in de Naaidoos een bak van binnen 111 × 142. |
+
+### 27.7 Eén eigenaar per maat (ME)
+
+| # | Regel |
+| --- | --- |
+| ME1 | Elke greep in 3D heeft één eigenaar: één parameter in de boom. Slepen schrijft direct in die parameter en zet hem vast. Er is geen pop-up "Doorvoeren of Uitzondering" (H8.4 geldt niet voor de modulaire doos). Eigenaars in 0.8.5: een wand → Li, Wi of Hi; een schot → de vakmaat (H12.5); een niveaulijn → de hoogte van het niveau eronder. Voorbeeld: Naaidoos, de niveaulijn van 48 naar 52 → steun 51,5, bak binnen 44,5 hoog. |
+| ME2 | Een maat die volgt uit een andere maat, toont het slot: "berekend". Een klik op het slot geeft de maat vrij; de gebruiker typt een eigen waarde en de maat is vastgezet (B15). In 0.8.5: de hoogte van een niveau (MR18), de randhoogte van het deksel (MR15) en de speling van een losse bak (MS1). De netto lengte en breedte van een cel hebben als eigenaar de vakmaat (vaste maat, H12.3 punt 6); de netto hoogte heeft als eigenaar de hoogte van het niveau (voorstel V5). Voorbeeld: Naaidoos, speling 1,5 → bak binnen 111 × 142. |
+| ME3 | De eigenaarstabellen van H8.2 krijgen geen regels voor de modulaire doos. Elke module levert zijn eigen grepen met hun eigenaar (contract AR3, punt 7). Voorbeeld: de steunen van de Naaidoos leveren 1 greep (de bovenkant van de steun, as y) met als eigenaar de hoogte van niveau 1 (48). |
+| MR9 | Twee vastgezette maten die samen niet passen: de app waarschuwt en noemt beide maten. De app corrigeert niet stil (zoals H8.3, regel 6). Voorbeeld: Hi = 100 (Hr = 99,8), niveau 1 vastgezet op 60 en niveau 2 op 45, met een niveau 3 erboven: "Niveau 1 (60) en niveau 2 (45) passen samen niet in de hoogte van 99,8. Maak een van beide lager of geef er een vrij." |
+
+### 27.8 Weigeren en melden
+
+| # | Regel |
+| --- | --- |
+| MR22 | **Reden en remedie** (bouwplan MK4, MK11; AR10). Een gereedschap dat niet kan, wordt geweigerd: de tooltip noemt de reden en de remedie, en het ontwerp verandert niet. Een wijziging van een maat die een kader breekt, gaat wel door: de app meldt wat niet meer past, met de remedie. Geen stille correctie. Meldingen in 0.8.5: bak te laag (MA8 c), vak te smal (MA8 b), twee vastgezette maten passen niet (MR9), een module verliest zijn vak (MA4). Voorbeeld: Naaidoos, niveau 1 van 82 → de bak is binnen 14,5 hoog (minimum 15): "Maak niveau 1 lager of de doos hoger." |
+
+### 27.9 Onderdelen, bouwvolgorde en handleiding
+
+| # | Regel |
+| --- | --- |
+| MR21 | **Onderdelen** (gesloten lijsten, G7). Nieuwe soort onderdeel `steun`: de steunen van één vak zijn samen één onderdeel, met als gastheer de bak waarin het vak ligt. Een losse bak is een onderdeel van de bestaande soort `bak`; zijn schotten volgen SC1 en SC2. Gelijke losse bakken doen hun stappen samen (× n), zoals de bakken van de bakkentoren. Voorbeeld: de Naaidoos heeft 5 onderdelen: bak, schotten in de bak, steunen in vak 1 (2 steunen), losse bak, kast. |
+| MR23 | **Steunen plaatsen** (nieuwe samenvoeging, verbinding lijm). Volgorde in de gastheer (SC3): skelet → buiten → binnen → schotten bekleden → schotten plaatsen → steunen bekleden → steunen plaatsen → daarna elke andere samenvoeging met die gastheer (bak op de kast, bak passen). De hoge steun komt vóór de lage (MR12). De samenvoeging noemt de wand en de richting; de app raadt ze niet uit het contact. Steunen bekleden gebruikt het recept van het schot (SC4, SC6). Voorbeeld: Naaidoos, "Steunen in vak 1 plaatsen": 2 steunen van 118,5 × 47,5, één tegen de achterwand en één tegen de voorwand; daarna "Bak op de kast". |
+| MR24 | **Bak passen** (nieuwe samenvoeging, verbinding schuif, zoals deksel passen). Een losse bak is helemaal klaar (skelet, buiten, lussen, binnen, schotten, eigen steunen en eigen bakken) vóór hij in zijn cel gaat. De gastheer is dan ook klaar. In één vak gaat de bak van het laagste niveau eerst. Voorbeeld: Bak in bak: eerst de kleine bak (109 × 67,5 × 47) in zijn vak van de losse bak; daarna de losse bak in vak 1 van de doos, op de steunen, met 1,1 speling per zijde. |
+| MR25 | **Recepten** (bouwplan MH2, MH3). Bestaand: bak bouwen, bak bekleden, schot bekleden, schotten plaatsen, deksel passen, bak op de kast. Nieuw: het beeld "steun tegen de wand" (lijmvlak, richtlijnen, de maat van de hoogte) en het beeld "bak op de steunen" (richtlijnen, de speling). Eén handeling per beeld (H25). Geen opvulbeeld en geen reservebeeld: een stap zonder recept is een harde fout (BC14). Voorbeeld: het beeld "steun tegen de wand" van de Naaidoos toont de maat 47,5; het beeld "bak op de steunen" toont de speling 1,1. |
+
+### 27.10 Later (niet in 0.8.5)
+
+| Onderwerp | Regel van het plan | Wanneer |
+| --- | --- | --- |
+| Schotten dragen mee | MR3 | later |
+| Tussenbodem; "Niveau 1 is niet bereikbaar" | MR6 | 0.8.6 |
+| Lade of deurtje in een cel aan een buitenwand | MR7 | 0.8.6 |
+| Van binnen naar buiten: de netto maat van een cel vastzetten, de basisdoos volgt | MR8 | later (zie V5) |
+| Eigen borddikte per module | MR10 | later |
+| Een cel met een klep: de module blijft onder de richels | MR11 | 0.8.6 |
+| Een steun staat op de dekplaat van een lade (tweede zin van MR12) | MR12 | 0.8.6 |
+| Bovenkant dicht | MR14 | 0.8.6 |
+| Pasregels: los dekseltje 1,0; richel 12; lade (H11.5); scharnierspleet van klep en deurtje (H21) | 5.4 | 0.8.6 |
+| Modules lade, klep, dekseltje, deurtje, tussenbodem, greep; plaat met gaten | 5.2, AR12 | 0.8.6 |
+| Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | hoofdstuk 8 | 0.8.7 |
+| Toren, zwenkniveaus, bestaande templates omzetten | hoofdstuk 12 | 0.9 |
+
+### 27.11 Botsingen met het plan en de mockup
+
+Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (bouwplan E2). De mockup is een voorbeeld van het gedrag, geen bron (G8).
+
+1. **Randhoogte van het deksel.** Plan MR15 en de mockup: 0,35 × de hoogte, tussen 15 en 40. H11.6 heeft de regel al, uit Ho en naar boven op 1 (MR15). H11.6 geldt; de bovengrens van 40 vervalt.
+2. **Vakken.** Plan MR16: "ten hoogste 4 vakken per rij en 3 rijen". Dit vervalt: H12 geldt ongewijzigd (besluit B16), met vmin = 20 en de verhouding 1 : vmax (V4).
+3. **Speling van het deksel.** De mockup rekent 0,75 per zijde. H11.6 geldt: s = 1,0 totaal.
+4. **Schuifbak.** De mockup zet de schuifbak op steunen rondom. Het bouwplan (MK7) zegt: aan de lange zijden. Het bouwplan geldt (MR19).
+5. **Steun.** Plan MR2: "de netto lengte van de cel eronder 2 × (t + 2p) korter". Preciezer: de cel wordt korter aan de zijde van de steunen; dat is de lengte of de breedte (MR13).
+6. **Afronden.** Het plan en de mockup ronden niet af. H1.1 geldt: een steun en een losse bak passen ín iets → naar beneden op 0,5. Daardoor ligt de vloer tot 0,5 lager dan de som van de niveaus, en is de speling tot 0,25 per zijde groter dan de pasregel.
+
+### 27.12 Open vragen met voorstel (voor STOP 1)
+
+| # | Vraag | Voorstel |
+| --- | --- | --- |
+| V1 | Het plan noemt geen hoogte voor een nieuw niveau, en geen kleinste hoogte. | MR18: de vrije hoogte gelijk verdeeld, naar beneden op 1; ten minste 15 + t + p + 1,0 netto. (De mockup: de helft, ten minste 18.) |
+| V2 | Een losse bak rust per steun op ts − speling = 1,3 mm (bij t = 2). Is dat genoeg? | Zo laten in 0.8.5 (de bron K1 gebruikt ook stroken van bord); de app toont het draagvlak bij de cel. Andere keuze: de speling aan de zijde van de steunen 0,5. |
+| V3 | Het plan noemt "lussen van lint", zonder aantal, plaats en maat. | MR20: 2 lussen, midden op de korte wanden, aan de binnenkant, maten van het lusje (LT). |
+| V4 | MR5 noemt alleen de bovenste bak. Wat geldt voor een bak onder een ander niveau? | Dezelfde 1,0 onder de vloer van het niveau erboven. |
+| V5 | MR8 (netto maat van een cel vastzetten, de basisdoos volgt) staat niet in het bouwplan. | Later. In 0.8.5 schrijft de netto maat van een cel in de vakmaat (H12) of in de hoogte van het niveau (ME2); de doos volgt niet. |
+| V6 | "Schuifbak: de halve lengte van de cel" (MK7): welke maat is de helft? | MR19: de buitenmaat na bekleden = de halve netto lengte van de cel. |
+| V7 | Rondom: welke steunen lopen door? | MR13: de steunen aan de korte zijden lopen door. |
+| V13 | De Schrijfdoos (bouwplan 3.5) heeft geen hoogte voor niveau 1. | 36, zoals in de mockup. |
+
+### 27.13 Testwaarden (t = 2, p = 0,2)
+
+| Voorbeeld | Waarden |
+| --- | --- |
+| Lege basisdoos 200 × 130 × 70 | karton buiten 204 × 134 × 72; netto 199,6 × 129,6; Hr = 69,8. Met deksel: hd = 26; F 205,5 × 135,5; G 209,5 × 26 (2×); H 135,5 × 26 (2×) |
+| Naaidoos 240 × 150 × 100 | doos 250,5 × 159,5 × 106,5; vakken 118,6 × 149,6; steunen 118,5 × 47,5 (2×), papier 134,5 × 97; vloer 47,7; losse bak binnen 112 × 143 × 48,5, karton buiten 116 × 147 × 50,5; band 6 × 80 (2×) |
+| Schrijfdoos 280 × 120 × 70 | doos 290,5 × 129,5 × 76,5; steunen 279,5 × 35,5 (2×); vloer 35,7; schuifbak binnen 135 × 113 × 30,5, karton buiten 139 × 117 × 32,5; vakken 66,1 × 112,6; schot 112,5 × 29 |
+| Bak in bak | de Naaidoos; in de losse bak 2 rijen van 111,6 × 70,1; kleine bak binnen 105 × 63,5 × 45, karton buiten 109 × 67,5 × 47; vakken 51,1 × 63,1 |
+
+## 28. Magneetsluiting (vanaf 0.8.5)
+
+**Status: concept (6 dec 2026).** Dit hoofdstuk wacht op het akkoord van de gebruiker (STOP 1 van het bouwplan 0.8.5). Bron: het plan 0.8.5 (MG1–MG12, 7.3 Template Magneetdoos), de besluiten B5 en B12 en het bouwplan 0.8.5 (MM1–MM12). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 28.6.
+
+- De nummers MG1–MG12 zijn de nummers van het plan. Nieuwe regels: MG13–MG16.
+- De voorbeelden: **Magneetdoos** 200 × 110 × 70 (voorstel V8), t = 2, p = 0,2, l = 0,3, uk = 3, g = 3, magneet blok 10 × 10 × 1,5. De test `tests/h27-h28-regeldocument.test.ts` rekent elk voorbeeld na.
+
+### 28.1 Soort en magneet
+
+| # | Regel |
+| --- | --- |
+| MG1 | `Sluiting` krijgt een soort: "pen" (pen en lus, H13), "magneet" of "geen". Zonder soort: het gedrag van 0.8.4 (`aantal` 0 = geen sluitpennen, SP1). In 0.8.5 werkt de soort magneet alleen op de template Magneetdoos (MG14); die heeft de keuze "Magneet" en "Geen" (voorstel V12). Het aantal paren volgt S3 (1, 2 of 3), of de gebruiker kiest het. Voorbeeld: voorwand 204 lang (90 … 250) → 2 paren. Li = 80 → 1 paar op 42; Li = 260 → 3 paren op 58, 132 en 206. |
+| MG3 | Een paar is **magneet + magneet** (standaard, besluit B12) of **magneet + staalplaatje**. Het staalplaatje is 4 groter in lengte en breedte (schijf: in doorsnee) en even dik als de magneet; het zit in de voorklep, de magneet in de voorwand (voorstel V11). Voorbeeld: bij een blok 10 × 10 × 1,5 hoort een staalplaatje 14 × 14 × 1,5; 2 paren = 2 magneten en 2 staalplaatjes. |
+| MG4 | Standaardmagneet (besluit B5): **blok 10 × 10 × 1,5** (1,5 = de dikte). Vormen: blok en schijf. Keuzelijst: blok 10 × 10 × 1,5 · blok 10 × 5 × 1 · schijf Ø 10 × 1 · schijf Ø 10 × 1,5 · eigen maat. Een blok ligt met zijn zijden evenwijdig aan de randen van de plaat. De magneten staan in de stuklijst onder Hulpmiddelen. Voorbeeld: 2 paren magneet + magneet: "4 magneten blok 10 × 10 × 1,5". |
+
+### 28.2 Plaats
+
+| # | Regel |
+| --- | --- |
+| MG2 | Een **magneetpaar** = twee plaatsen die in de dichte stand tegenover elkaar liggen. Er is één bron: de plaats op de voorwand. De app rekent de plaats in de voorklep daaruit, via de dichte stand. Het paar klopt dus altijd (± 0,1). Voorbeeld: voorwand 204 lang, x = 45 → in K4 (210,5 lang): 45 + (210,5 − 204) ÷ 2 = 48,25 van de rand; beide liggen 57 van de middenlijn. |
+| MG12 | **Plaats op maat.** Elk paar heeft twee maten op de voorwand: x = van de linkerrand van de voorwand (buitenmaat, van voren gezien), y = van de onderkant van de voorwand. De gebruiker typt ze, of sleept de magneet over de wand met het gereedschap Sluiting: stap 1, met Alt 0,1 (bouwplan MM10, zoals SG3). "Symmetrisch" (standaard aan) spiegelt de paren om het midden van de wand (SG4). Een versleepte plaats is vastgezet; de knop Automatisch zet MG13 terug (SG6). De regel "boven de hoogste opening in de wand" is een functie met een lijst openingen; in 0.8.5 is die lijst leeg. Voorbeeld: paar 1 naar x = 60 slepen met symmetrie aan → paar 2 op 204 − 60 = 144; y blijft 11. |
+| MG13 | **Automatische plaats** (bouwplan MM3). Langs de lengte: de verdeling van S3 over de lengte van de voorwand (afstand tot het eind 0,22 × lengte, minstens 30), afgerond op 1 (voorstel V10). In de hoogte: het midden op (grootste maat ÷ 2 + 5) van de vrije rand van de voorklep, naar boven op 1. Voorbeeld: voorwand 204 × 72: 0,22 × 204 = 44,88 → x = 45 en 159; de vrije rand van K4 ligt 0,5 boven de onderkant van de voorwand: y = 0,5 + 10 = 10,5 → 11. Dat is 57 links en rechts van de middenlijn; in K4: 48,25 en 162,25 van de rand, 10,5 van de vrije rand. |
+| MG6 | **Grenzen** (bouwplan MM4). Het midden van een magneet ligt ten minste (grootste maat ÷ 2 + 5) van elke rand van zijn plaat (de voorwand en de voorklep). Tussen de middens van twee paren ligt ten minste 40 (zoals SG5). Slepen stopt bij een grens; een getypte maat buiten een grens geeft een melding met remedie. Voorbeeld: blok 10 × 10: 10 ÷ 2 + 5 = 10; y = 8 is te laag: "De magneet ligt 8 van de rand (minimum 10). Sleep hem naar binnen of kies Automatisch." |
+
+### 28.3 Inkeping, verstopt en tussenlaag
+
+| # | Regel |
+| --- | --- |
+| MG5 | **Inkeping in het grijsbord** (besluit B5). Diepte = de dikte van de magneet; lengte en breedte = de magneet + 0,5 (schijf: doorsnee + 0,5). De magneet ligt vlak met het bord. De inkeping gaat niet door de plaat: er blijft ten minste 0,5 bord over. Anders een melding: "Gebruik een dunnere magneet of dikker bord." De kartonindeling verandert niet. Voorbeeld: blok 10 × 10 × 1,5 → inkeping 10,5 × 10,5, 1,5 diep; bij t = 2 blijft 2 − 1,5 = 0,5 over: de grens, geen melding. Bij t = 1,5 blijft 0 over: melding. |
+| MG5a | **Altijd verstopt** (besluit B5). De magneet in de voorwand ligt aan de buitenkant van de wand, onder de buitenbekleding van de bak. De magneet in de voorklep ligt aan de binnenkant van K4, onder de binnenbekleding van de kast. In de klare doos is geen magneet zichtbaar. De 3D-weergave toont de magneten alleen met het gereedschap Sluiting of met "Scharnieren tonen" (H21). Voorbeeld: de Magneetdoos met 2 paren toont in 3D 0 magneten, en met het gereedschap Sluiting 4. |
+| MG8 | De magneet komt **vóór het bekleden van zijn plaat** (zoals het scharnier onder het papier, N49). Voorwand: na het skelet van de bak, vóór "bak buiten bekleden". Voorklep: vóór K4 op het linnen komt. De bekleding zelf is de enige laag over de magneet; geen extra strook. Voorbeeld: over de magneet in de voorwand ligt 1 laag papier (p = 0,2). |
+| MG7 | De app toont de **tussenlaag** in mm: alle lagen tussen de twee magneten in de dichte stand, plus de speling. Lagen: het papier van de bak (p), het binnenvel van de kast (p, BB9) en, waar de magneet onder de omslag van het linnen ligt (15 vanaf de rand, H2.1), het linnen (l). Speling: de afronding van de diepte van de kast. Melding als de tussenlaag groter is dan 1,0 en de magneet 1,0 of dunner is: "Kies een dikkere magneet." De app toont geen houdkracht in gram. Voorbeeld: Magneetdoos, magneet op 10,5 van de vrije rand (onder de omslag): 0,2 + 0,3 + 0,2 + 0,1 = 0,8. |
+| MG9 | De **aftekentekening** toont elke inkeping met haar maat: langs de lengte gemeten vanaf de middenlijn van de plaat, in de hoogte vanaf de onderrand (voorwand) of de vrije rand (K4). De print 1:1 toont de omtrek van de inkeping. Voorbeeld: voorwand 204 × 72: 2 inkepingen, het midden 57 links en 57 rechts van de middenlijn en 11 boven de onderrand. K4 210,5 × 72: 57 links en rechts, 10,5 van de vrije rand. |
+
+### 28.4 Template Magneetdoos
+
+| # | Regel |
+| --- | --- |
+| MG14 | **Template `magneetdoos`** (kaart in de groep Dozen). De bak van O2 (H11.1) in een kast met een scharnierende voorklep K4: de rij K1 – K2 – K3 – K4 op het linnen, met de spleet g = t + 1 tussen alle platen (H11.3; K3–K4 is een scharnier, geen vaste hoek). Invoer: Li, Wi, Hi. Kast (voorstel V8; de diepte zoals O4): K1 = K3 = (Lo + 2uk) × (Wo + 2t); K2 = (Lo + 2uk) × Ho; K4 = (Lo + 2uk) × (Ho − 0,5); naar boven op 0,5. De bak staat tegen de rug. K4 hangt onder de voorrand van K3, tegen de voorwand, en stopt 0,5 boven K1. Voorbeeld: 200 × 110 × 70 → bak karton buiten 204 × 114 × 72, bekleed 204,4 × 114,4 × 72,2; K1 = K3 = 210,5 × 118,5; K2 = 210,5 × 72,5; K4 = 210,5 × 72; doos 210,5 × 118,5 × 76,5; linnen 240,5 × 420,5. |
+| MG15 | Afgeleid en vrij te geven (B15): uk (1,5t), g (t + 1) en de hoogte van K4 (Ho − 0,5). Vakken in de bak: H12, zoals O2. Voorbeeld: uk = 3, g = 3, K4 = 72 hoog. Met K4 vastgezet op 50 stopt de voorklep 22,5 boven K1 en ligt de automatische plaats op y = 22,5 + 10 = 32,5 → 33. |
+| MG16 | **Open en dicht.** De voorklep K4 draait om de voorrand van K3 naar buiten en opent eerst. Daarna draait het deksel K3 (met K4) om de rug, zoals O2. Botsingscontrole (KB, H17.6): K4 is vrij van 0 tot ten minste 90°; het deksel daarna van 0 tot 105°. De templatekaart toont dezelfde volgorde. Voorbeeld: volgorde 1 = K4 (90°), volgorde 2 = K3 met K4 (105°). |
+
+### 28.5 Handleiding en PDF
+
+| # | Regel |
+| --- | --- |
+| MG10 | **Recept** (stap van de soort `sluiting`, één handeling per beeld): (a) teken de inkeping af, (b) snijd de omtrek in en pel de lagen weg tot de diepte van de magneet, (c) zet een stip op de pool die naar buiten wijst, (d) lijm de magneet vlak in de voorwand, (e) leg de tweede magneet op de eerste en zet de stip, (f) lijm de tweede magneet in K4, (g) houd K4 tegen de voorwand en controleer vóór het bekleden. Een loep waar de magneet kleiner is dan 8 mm op papier (BC7). Bij magneet + staalplaatje vervallen (c) en (e). Voorbeeld: 7 handelingen (a–g); de maten in beeld (a) van de Magneetdoos: 57 vanaf de middenlijn en 11 vanaf de onderrand. |
+| MG11 | Heeft het ontwerp magneten, dan krijgt het voorblad van de PDF één regel over veiligheid: houd magneten weg van kinderen (inslikken), van een pacemaker en van een bankpas. Voorbeeld: de Magneetdoos met 2 paren: 1 regel op het voorblad; dezelfde doos met de soort "geen": 0 regels. |
+
+### 28.6 Later (niet in 0.8.5)
+
+| Onderwerp | Wanneer |
+| --- | --- |
+| Magneet op een klep, een deurtje of een lade (ladevanger) | 0.8.6 |
+| "Boven de hoogste opening in de wand" met echte openingen (MG12) | 0.8.6 |
+| Plaat met gaten en inkepingen aan de rand (AR12); 0.8.5 heeft alleen de inkeping van MG5 | 0.8.6 |
+| Magneetdoos als basisdoos van de modulaire doos | 0.8.7 |
+| Pen en lus op de Magneetdoos; magneetfolie | later |
+
+### 28.7 Botsingen met het plan en de mockup
+
+1. **Spleet van de voorklep.** De bron bij het plan noemt 1,5 tot 2 × t. H11.3 geldt: g = t + 1 (bij t = 2: 3).
+2. **Afstand tot de rand.** Plan MG6: grootste maat + 5. Bouwplan MM4: grootste maat ÷ 2 + 5. Het bouwplan geldt (MG6).
+3. **Stap bij het slepen.** Plan MG12: 0,5. Bouwplan MM10: 1, met Alt 0,1 (zoals SG3). Het bouwplan geldt.
+4. **Tussenlaag.** Plan MG8: "2 × 0,2 = 0,4 plus de speling". Dat telt de omslag van het linnen niet mee. H2.1 geldt: het linnen heeft 15 omslag rondom, ook op de binnenkant van K4. Met de automatische plaats (MG13) ligt de magneet onder die omslag: 0,7 plus de speling (V9).
+5. **Diepte van de kast.** Plan 7.3: "de kast van O2 met een scharnierende K4". De kast van O2 steekt uk = 3 vóór de bak uit. K4 hangt dan 3 van de voorwand en de magneten sluiten niet. MG14 neemt daarom de diepte van O4 (H11.3), zonder uk aan de voorkant (V8).
+6. **Mockup.** De mockup tekent K1 tot aan de voorwand en K4 0,6 daarvoor. De mockup is geen bron (G8); MG14 geldt.
+
+### 28.8 Open vragen met voorstel (voor STOP 1)
+
+| # | Vraag | Voorstel |
+| --- | --- | --- |
+| V8 | Het bouwplan geeft geen formule voor de diepte van K1 en K3 en geen standaardmaat van de Magneetdoos. | MG14: K1 = K3 = (Lo + 2uk) × (Wo + 2t), K4 = Ho − 0,5; standaard 200 × 110 × 70 (zoals de mockup). |
+| V9 | Met de automatische plaats ligt de magneet in K4 onder de omslag van het linnen; de rand van de omslag (15) ligt dan op de magneet (5,5 tot 15,5 van de vrije rand). | MG7 telt het linnen mee (0,8 in het voorbeeld). Andere keuze: de automatische plaats buiten de omslag: het midden op 15 + grootste maat ÷ 2 + 2 = 22 van de vrije rand; de tussenlaag is dan 0,5. |
+| V10 | S3 geeft plaatsen zoals 44,88. Dat meet slecht. | MG13: de automatische plaats afronden op 1 (x) en naar boven op 1 (y). |
+| V11 | Het plan noemt geen dikte van het staalplaatje en geen plaat. | MG3: even dik als de magneet; het staal in de voorklep. |
+| V12 | Welke soorten sluiting heeft de Magneetdoos? | "Magneet" (standaard) en "Geen". Pen en lus: later. |
+
+### 28.9 Testwaarden (t = 2, p = 0,2, l = 0,3)
+
+| Voorbeeld | Waarden |
+| --- | --- |
+| Magneetdoos 200 × 110 × 70 | K1 = K3 = 210,5 × 118,5; K2 = 210,5 × 72,5; K4 = 210,5 × 72; doos 210,5 × 118,5 × 76,5; linnen 240,5 × 420,5 |
+| Magneten | blok 10 × 10 × 1,5, 2 paren, 4 stuks; inkeping 10,5 × 10,5 × 1,5; voorwand: x = 45 en 159, y = 11; K4: 48,25 en 162,25 van de rand, 10,5 van de vrije rand; tussenlaag 0,8 |
