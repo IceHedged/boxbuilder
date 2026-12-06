@@ -49,6 +49,7 @@
   import { scharnierTekst } from "../../kern/scharnieren";
   import { lusjeBlokken, sluitingBlokken } from "../../kern/sluiting3d";
   import { sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
+  import { magneetBlokken } from "../../kern/bouwstenen/magneet";
   import type { SleepAs } from "../../kern/ruimte";
   import { vlakNaam } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
@@ -577,9 +578,11 @@
     if (staat.penseel && staat.penseel !== GUM) laatstePapier = staat.penseel;
   });
   // GR2: Deellijn alleen bij d2, d3 en de bakkentoren; Vakken alleen met een segment; Sluiting alleen met een sluiting
+  // H28, MG5a, MG8 (MM7): de magneten zijn verstopt; 3D toont ze alleen met het gereedschap Sluiting of "Scharnieren tonen"
+  const magneetDelen = $derived(!vrij && (gereedschap === "sluiting" || scharnierAan) ? magneetBlokken(resultaat) : []);
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
-  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0);
+  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos");
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     if (id === "deellijn" && !DEELLIJN.includes(staat.ontwerp.template)) return t("box.gr.nietBijTemplate");
@@ -995,7 +998,7 @@
 
   <div class="werk" data-werk>
     {#if staat.weergave === "3d"}
-      <Weergave3D bind:this={drieD} blokken={[...blokken, ...sluitDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
+      <Weergave3D bind:this={drieD} blokken={[...blokken, ...sluitDelen, ...magneetDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
         kleuren={{ pen: PEN, band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
