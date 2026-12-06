@@ -59,6 +59,8 @@
   import { normaliseerDraai, vlakMidden } from "../../kern/bekleding/papieruv";
   import { draaiVan, laagVoor, zetDraai } from "../../kern/bekleding/toewijzing";
   import { vlakkenVan } from "../../kern/zicht";
+  import { maakControle, type ControleStaat } from "./handleidingcontrole";
+  import type { ControleUitkomst, ControleVraag } from "./handleiding.worker";
   import { plaats } from "../../../gedeeld/ui/plaats";
   import Menubalk from "../../../gedeeld/ui/raam/Menubalk.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
@@ -733,6 +735,58 @@
     !vrij && gekozenCel && resultaat.modulair && uit === 0 ? celMaten(resultaat, gekozenCel).map((m) => ({ maat: m as Maat, actief: true, tekst: maatTekst(m as Maat) })) : [],
   );
   let weigerKlok: ReturnType<typeof setTimeout> | undefined;
+
+  // ---------------------------------------------------------------- H27, MU11 (AR9): controle tijdens het ontwerpen
+  /** De ontwerpen van 0.8.5: hun handleiding staat in de matrix op 0 fouten (MT2). De oudere kaarten volgen hun nullijn (D4). */
+  const controleAan = $derived(modulair || staat.ontwerp.template === "magneetdoos");
+  let controle = $state<ControleStaat | null>(null);
+  let controleur: ReturnType<typeof maakControle<ControleVraag>> | null = null;
+  /** De fout die de volgende klik kiest. */
+  let foutNr = 0;
+  $effect(() => {
+    if (!controleAan) {
+      controle = null;
+      return;
+    }
+    // de kern heeft geen DOM: `maakBeeldmodel` en de beeldcontrole draaien in een web worker, naast het tekenen
+    const werker = new Worker(new URL("./handleiding.worker.ts", import.meta.url), { type: "module" });
+    const c = maakControle<ControleVraag>({ stuur: (nr, vraag) => werker.postMessage({ ...vraag, nr }), meld: (s) => ((controle = s), (foutNr = 0)) });
+    werker.onmessage = (e: MessageEvent<ControleUitkomst>) => (e.data.mislukt ? c.mislukt(e.data.nr) : c.antwoord(e.data.nr, e.data));
+    werker.onerror = () => (controle = { soort: "onbekend", fouten: [], bekend: 0, ms: 0 });
+    controleur = c;
+    return () => {
+      c.stop();
+      werker.terminate();
+      controleur = null;
+    };
+  });
+  $effect(() => {
+    // na elke wijziging van het ontwerp (of van de taal: BC22 telt regels tekst): 400 ms rust, dan de vraag
+    const vraag: ControleVraag = { nr: 0, ontwerp: $state.snapshot(staat.ontwerp) as Ontwerp, taal: taal.huidig };
+    if (controleAan) untrack(() => controleur?.wijzig(vraag));
+  });
+  const controleTekst = $derived(
+    !controle
+      ? ""
+      : controle.soort === "fout"
+        ? controle.fouten.length === 1
+          ? t("box.status.handleidingFout")
+          : vul(t("box.status.handleidingFouten"), { n: String(controle.fouten.length) })
+        : t(({ goed: "box.status.handleidingGoed", bezig: "box.status.handleidingBezig", onbekend: "box.status.handleidingOnbekend" } as const)[controle.soort]),
+  );
+  const controleTip = $derived.by(() => {
+    if (!controle) return "";
+    if (controle.soort !== "fout") return t(({ goed: "box.status.handleidingGoedTip", bezig: "box.status.handleidingBezigTip", onbekend: "box.status.handleidingOnbekendTip" } as const)[controle.soort]);
+    const regels = controle.fouten.slice(0, 5).map((f) => (f.stap ? vul(t("box.status.handleidingRegel"), { stap: String(f.stap), beeld: f.beeld ?? "", code: f.code }) : vul(t("box.status.handleidingRegelKaal"), { code: f.code })));
+    return [...regels, ...(controle.fouten.length > 5 ? ["…"] : []), t("box.status.handleidingFoutTip")].join(" · ");
+  });
+  /** MU11: een klik kiest de cel van de volgende fout (geen cel = de basisdoos); zonder fout opent de Bouwvolgorde. */
+  function kiesFout(): void {
+    if (controle?.soort !== "fout") return wissel("bouwvolgorde");
+    const f = controle.fouten[foutNr % controle.fouten.length]!;
+    foutNr++;
+    gekozenCel = f.cel && cellen.some((c) => c.pad === f.cel) ? f.cel : null;
+  }
   const cellen = $derived(resultaat.modulair?.cellen ?? []);
   $effect(() => {
     // een cel die niet meer bestaat (gum, ongedaan maken, een andere template) is niet meer gekozen
@@ -1451,6 +1505,13 @@
         {#if meldingen.length}<Icoon naam="waarschuwing" maat={12} accent />{meldingen.length}{:else}<Icoon naam="goed" maat={14} />{/if}
       </button>
     </div>
+    {#if controle}
+      <div class="vak">
+        <button type="button" class="chip handleiding" data-handleiding={controle.soort} data-fouten={controle.fouten.length} data-bekend={controle.bekend} data-ms={controle.ms} data-tip={controleTip} onclick={kiesFout}>
+          <Icoon naam={controle.soort === "goed" ? "goed" : controle.soort === "bezig" ? "volgorde" : "waarschuwing"} maat={14} accent={controle.soort === "fout"} />{controleTekst}
+        </button>
+      </div>
+    {/if}
     <div class="vak" data-buitenmaat data-tip={t("box.info.buiten")}>{buitenTekst}</div>
     <div class="vak" data-delen>{vul(t("box.status.delen"), { n: String(aantalDelen) })}</div>
     <div class="vak" data-karton data-tip={t("box.info.karton")}>{g(kartonDm2)} dm²</div>
@@ -1682,6 +1743,11 @@
   }
   .chip:hover {
     background: var(--hover);
+  }
+  /* MU11, MT8: vaste breedte, zodat de statusbalk niet verspringt als het oordeel wisselt */
+  .chip.handleiding {
+    min-width: 172px;
+    white-space: nowrap;
   }
   .hulp {
     flex: 1 1 auto !important;

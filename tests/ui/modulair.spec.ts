@@ -168,3 +168,39 @@ test("MT7, MM10: Magneetdoos → magneet slepen in x en y → Export → PDF", a
   await page.screenshot({ path: "docs/0.8.5/png/studio/magneet-slepen.png" });
   await naarPdf(page, "Magneetdoos.pdf");
 });
+
+test("MU11: de statusbalk toont het oordeel over de handleiding; na een wijziging 'bezig' en dan opnieuw het oordeel", async ({ page }) => {
+  test.setTimeout(120_000);
+  await nieuwOntwerp(page, "modulair", "naaidoos");
+  const chip = page.locator("[data-handleiding]");
+  // de worker rekent naast het tekenen: eerst "bezig", dan "goed" of het aantal fouten
+  await expect(chip).toHaveAttribute("data-handleiding", /^(goed|fout)$/, { timeout: 30_000 });
+  const ms = Number(await chip.getAttribute("data-ms"));
+  const fouten = Number(await chip.getAttribute("data-fouten"));
+  console.log(`MU11 Naaidoos: rekentijd in de worker ${ms} ms, ${fouten} fouten, ${await chip.getAttribute("data-bekend")} bekend`);
+  // MU11: onder 2 s op de Naaidoos (anders: per onderdeel, of "bezig")
+  expect(ms).toBeGreaterThan(0);
+  expect(ms).toBeLessThan(2000);
+  await expect(chip).toHaveText(fouten === 0 ? "Handleiding: goed" : fouten === 1 ? "Handleiding: 1 fout" : `Handleiding: ${fouten} fouten`);
+  await page.screenshot({ path: "docs/0.8.5/png/studio/handleiding-oordeel.png" });
+
+  // een wijziging: het oordeel hoort niet meer bij het ontwerp → "bezig"; het canvas en de balk verspringen niet (MT8)
+  const vak = await chip.boundingBox();
+  await vanBoven(page);
+  const bodem = await scherm(page, PUNT_VAK2);
+  await gereedschap(page).locator('[data-gereedschap="niveau"]').click();
+  await page.mouse.click(bodem.x, bodem.y);
+  await expect(chip).toHaveAttribute("data-handleiding", "bezig");
+  await expect(chip).toHaveText("Handleiding: bezig");
+  expect((await chip.boundingBox())!.width).toBe(vak!.width);
+  await expect(chip).toHaveAttribute("data-handleiding", /^(goed|fout)$/, { timeout: 30_000 });
+
+  // ook de Magneetdoos (H28) heeft een oordeel
+  await nieuwOntwerp(page, "magneetdoos");
+  await expect(chip).toHaveAttribute("data-handleiding", /^(goed|fout)$/, { timeout: 30_000 });
+  console.log(`MU11 Magneetdoos: ${await chip.getAttribute("data-ms")} ms, ${await chip.getAttribute("data-fouten")} fouten, ${await chip.getAttribute("data-bekend")} bekend; ${await chip.getAttribute("data-tip")}`);
+
+  // een oude kaart (nullijn, D4) heeft geen oordeel in de statusbalk
+  await nieuwOntwerp(page, "o1");
+  await expect(chip).toHaveCount(0);
+});

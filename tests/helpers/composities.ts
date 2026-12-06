@@ -6,7 +6,7 @@ import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
 import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
-import { BEELDPROEF, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
+import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
@@ -329,7 +329,8 @@ export function modulaireVoorbeelden(): Compositie[] {
 }
 
 /** De controles waarvan de fouten in een bekleedstap bekend zijn uit de nullijn (plan 0.8.1: op elke kaart, niet op 0). */
-export const BEKEND_IN_BEKLEEDSTAP: readonly string[] = ["BC2b", "BC3x"];
+// één bron met de controle tijdens het ontwerpen (MU11)
+export { BEKEND_IN_BEKLEEDSTAP };
 
 /**
  * MT2: de proef voor een ontwerp van 0.8.5 (niet in de nullijn): elke fout telt (0). De fouten van BC2b en BC3x in een
