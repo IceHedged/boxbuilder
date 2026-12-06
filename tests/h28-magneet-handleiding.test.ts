@@ -228,7 +228,7 @@ describe("MG9, MM5: de inkeping op de aftekentekening en op de print 1:1", () =>
   it("MG9: de print 1:1 toont de omtrek van elke inkeping", () => {
     const print = grijsbordPaginas(stuklijst, tk, { aftekening: false, print: true }, 2).print.map((p) => p.maak("voet"));
     // de overzichtspagina's tellen niet mee: alleen de tegels
-    const tegels = print.filter((svg) => !svg.includes("data-overzicht"));
+    const tegels = print.filter((svg) => !svg.includes("data-tegel="));
     const omtrekken = tegels.join("\n").split('data-inkeping="omtrek"').length - 1;
     // elke inkeping staat op ten minste één tegel (een inkeping op een naad staat op twee tegels)
     expect(omtrekken).toBeGreaterThanOrEqual(4);
