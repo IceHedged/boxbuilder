@@ -6,6 +6,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan } from "../bouwplan";
 import { bakBinnen, binnen as binnenZijden, buiten, ladeVlakken, vlak, type Blokzijde } from "../bekleding/vlakken";
 
 /** H18.1: het O5-romp, ook voor D2 (lades met terugligging r, romp op hoogte y0). */
@@ -132,4 +133,11 @@ export const O5: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { lade, legplank, legplankenPlaatsen, ladePassen } = gedeeld(r);
+  return { delen: [{ id: "romp", soort: "romp" as const, bij: groep("kast") }, legplank, lade].filter((d) => r.blokken.some(d.bij)), samen: [...legplankenPlaatsen, ...ladePassen("romp")] };
+}

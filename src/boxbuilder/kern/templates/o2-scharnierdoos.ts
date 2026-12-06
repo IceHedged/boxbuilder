@@ -6,6 +6,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { groep, type Bouwplan, type OnderdeelDef } from "../bouwplan";
 import { bakBinnen, bakBuiten, binnen, kastVlakken, schotVlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
@@ -68,4 +69,13 @@ export const O2: TemplateInfo = {
   segmenten: { bak: gelijkeIndeling("lengte", [2]) },
   presets: [{ id: "speelkaarten", parameters: { Li: 135, Wi: 92.5, Hi: 24 }, segmenten: { bak: gelijkeIndeling("lengte", [2]) } }],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  return {
+    delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "kast", soort: "kast", bij: groep("kast", "deksel") }].filter((d): d is OnderdeelDef => r.blokken.some(d.bij)),
+    samen: [{ id: "bakOpKast", delen: ["kast", "bak"], verbinding: "lijm", plaat: "K1" }],
+  };
+}

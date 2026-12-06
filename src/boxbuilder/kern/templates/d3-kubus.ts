@@ -11,6 +11,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { groep, type Bouwplan } from "../bouwplan";
 import { binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
@@ -172,4 +173,22 @@ export const D3: TemplateInfo = {
   segmenten: { bak: gelijkeIndeling("lengte", [1]) },
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(): Bouwplan {
+  return {
+    delen: [
+      { id: "bak", soort: "bak", bij: groep("bak") },
+      { id: "klep", soort: "deksel", bij: groep("deksel") },
+      { id: "kraag", soort: "kraag", bij: groep("kraag") },
+    ],
+    samen: [
+      // 6.6, GV1, GV4 (plan 0.6.1): de kraag in de binnen beklede bak, vóór de klep eraan komt
+      { id: "kraagPlaatsen", delen: ["bak", "kraag"], verbinding: "inzet", eerst: true },
+      // BB8, N22 (V4, N49): de buitenstrook ligt onder het sierpapier: na de skeletten, vóór buiten bekleden
+      { id: "klepScharnier", delen: ["bak", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { bak: 1, klep: 1 }, voor: { bak: 3, klep: 3 } },
+    ],
+  };
+}

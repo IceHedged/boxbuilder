@@ -11,6 +11,7 @@ import { blokTussen, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { groep, type Bouwplan } from "../bouwplan";
 import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, schotVlak, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
@@ -112,4 +113,18 @@ export const D4: TemplateInfo = {
   segmenten: { middenbak: gelijkeIndeling("lengte", [1]) },
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(): Bouwplan {
+  return {
+    delen: [
+      { id: "middenbak", soort: "bak", bij: groep("bak") },
+      { id: "schaal", soort: "schaal", bij: groep("schaal"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
+    ],
+    // 6.11, BV5, BB15 (V4, N49): de stroken komen als de skeletten van bak en schalen klaar zijn: vóór de
+    // buitenbekleding van de schalen én van de middenbak (op kaal karton; het papier loopt erover)
+    samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { middenbak: 1, schaal: 1 }, voor: { middenbak: 3, schaal: 3 } }],
+  };
+}

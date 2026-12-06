@@ -16,6 +16,7 @@ import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 import { blokTussen, prismaBlok, verschuif, type Blok3D, type Scharnier } from "../ruimte";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken, voegSamen } from "./gemeen";
 import type { SegmentResultaat, TemplateInfo, TemplateMelding, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan, type OnderdeelDef } from "../bouwplan";
 
 /** K3: grenzen van het aantal lagen. */
 export const LAGEN = { min: 2, max: 12 } as const;
@@ -275,4 +276,42 @@ export const BAKKENTOREN: TemplateInfo = {
     { id: "d5", parameters: { Ab: 124, Db: 124, n: 2, bovenkant: 1, vast: 1, hb: 62 } },
   ],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat, bekleding: Bekledingsvlak[]): Bouwplan {
+  const { heeft } = gedeeld(r);
+  // N35, GV5 (plan 0.6.1): met "Bekleed alle bakken" uit zijn bakken met een eigen papier een eigen onderdeel
+  // (eigen reeks); bakken met hetzelfde papier blijven samen (× n). De groepen volgen uit de vlakken bakN.buiten.
+  const groepen = bekleding
+    .filter((v) => /^bak\d+\.buiten$/.test(v.id))
+    .map((v) => ({ nr: Number(/^bak(\d+)/.exec(v.id)![1]), lagen: new Set(v.blokken.map((z) => z.exemplaar).filter((x): x is string => !!x)) }));
+  const bakDefs: OnderdeelDef[] =
+    groepen.length > 1
+      ? groepen.map((g, i) => ({
+          id: i === 0 ? "bak" : `bak${g.nr}`,
+          soort: "bak" as const,
+          bij: (b: Blok3D) => g.lagen.has(b.groep),
+          exemplaar: (b: Blok3D) => b.groep,
+          // TS4: een exemplaar heet "Bak 2" (ook als er meer bakken met dit papier zijn: de stap zegt × n)
+          ...(i > 0 || g.lagen.size === 1 ? { naam: `onderdeel.bakNr.${g.nr}` } : {}),
+        }))
+      : [{ id: "bak", soort: "bak", bij: (b) => /^bak\d+$/.test(b.groep), exemplaar: (b) => b.groep }];
+  const delen: OnderdeelDef[] = [
+    { id: "helftA", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]A/.test(b.id) },
+    { id: "helftB", soort: "helft", bij: (b) => b.groep === "helft" && /^[WD]B/.test(b.id) },
+    ...bakDefs,
+    ...(heeft("deksel") ? [{ id: "deksel", soort: "deksel" as const, bij: groep("deksel") }] : []),
+  ];
+  return {
+    delen,
+    samen: [
+      // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
+      { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
+      // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
+      { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },
+      ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id), "deksel"], verbinding: "schuif" as const }] : []),
+    ],
+  };
+}

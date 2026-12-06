@@ -7,6 +7,7 @@ import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { gedeeld, type Bouwplan } from "../bouwplan";
 import { buiten, ladeVlakken, polyVlak, vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
@@ -116,4 +117,12 @@ export const D6: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { lade, ladePassen } = gedeeld(r);
+  // M6: het kruisschot KS hoort bij de koker (geen segment); schotten in een lade zijn een eigen onderdeel (SC1)
+  return { delen: [{ id: "romp", soort: "romp", bij: (b) => b.groep === "koker" || (b.groep === "schot" && !b.segment) }, lade], samen: ladePassen("romp") };
+}

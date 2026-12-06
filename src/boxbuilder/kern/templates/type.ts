@@ -5,6 +5,7 @@ import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
 import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
+import type { BouwplanFunctie } from "../bouwplan";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -108,4 +109,6 @@ export interface TemplateInfo {
   /** SP3 (plan 0.8.2, C): het paneel Sluiting toont altijd de keuze "Pen en lus" / "Geen sluitpennen". */
   sluitingKeuze?: boolean;
   bereken: (o: Ontwerp) => TemplateResultaat;
+  /** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+  bouwplan: BouwplanFunctie;
 }

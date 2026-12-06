@@ -12,6 +12,7 @@ import type { Blok3D } from "../ruimte";
 /** Plan 0.5, 8.3: speling opgezet deksel over de bak, totaal. */
 export const S_OPGEZET = 1.0;
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan, type OnderdeelDef } from "../bouwplan";
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
@@ -85,4 +86,14 @@ export const O1: TemplateInfo = {
     },
   ],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { heeft } = gedeeld(r);
+  return {
+    delen: [{ id: "bak", soort: "bak", bij: groep("bak") }, { id: "deksel", soort: "deksel", bij: groep("deksel") }].filter((d): d is OnderdeelDef => r.blokken.some(d.bij)),
+    samen: heeft("deksel") ? [{ id: "dekselPassen", delen: ["bak", "deksel"], verbinding: "schuif" as const }] : [],
+  };
+}

@@ -24,6 +24,7 @@ import { vulBekleding } from "../bekleding/toewijzing";
 import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../scharnieren";
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
+import { groep } from "../bouwplan";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
 function kraagdoosVlakken(m: Maten): Bekledingsvlak[] {
@@ -79,6 +80,18 @@ const KRAAGDOOS: TemplateInfo = {
       meldingen: m.meldingen.map((x) => ({ code: x.code, waarden: { hd: x.hd, minimum: x.minimum } })),
     };
   },
+  // OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van de kraagdoos, in de volgorde van BV1
+  bouwplan: () => ({
+    delen: [
+      { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
+      { id: "kraag", soort: "kraag", bij: groep("kraag") },
+      { id: "deksel", soort: "deksel", bij: groep("deksel") },
+    ],
+    samen: [
+      { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
+      { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
+    ],
+  }),
 };
 
 /** Templates die in deze versie gebouwd zijn, in de volgorde van de templatekeuze. */

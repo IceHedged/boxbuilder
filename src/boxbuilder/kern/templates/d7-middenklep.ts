@@ -12,6 +12,7 @@ import type { P2 } from "../polygoon";
 import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan } from "../bouwplan";
 import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
@@ -231,4 +232,30 @@ export const D7: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { heeft } = gedeeld(r);
+  const kappen = r.lades?.find((l) => l.id === "kappen");
+  return {
+    // H18.5, N50 (besluit gebruiker 1 en 2 dec 2026): de klep MK is geen deel van het skelet. Hij hangt aan de
+    // achterwand met twee stroken linnen. De vaste bovenplaten zijn inzetten (GV1, GV2): los bekleed, en op de doos
+    // gelijmd als de doos binnen bekleed is (V1).
+    delen: [
+      { id: "binnendoos", soort: "bak", bij: groep("bak") },
+      { id: "klep", soort: "deksel", bij: groep("klep") },
+      ...(heeft("bovenplaat") ? [{ id: "bovenplaat", soort: "plaat" as const, bij: groep("bovenplaat"), exemplaar: (b: Blok3D) => b.id }] : []),
+      { id: "kap", soort: "kap", bij: groep("kap"), exemplaar: (b) => (kappen?.tegen?.includes(b.id) ? "2" : "1") },
+    ],
+    samen: [
+      // BV5: de buitenstrook op het kale karton, vóór buiten bekleden van doos en klep
+      { id: "klepScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "scharnier", fase: { binnendoos: 1, klep: 1 }, voor: { binnendoos: 3, klep: 3 } },
+      // SN6: de binnenstrook ná buiten bekleden van doos en klep, vóór binnen bekleden
+      { id: "klepBinnenScharnier", delen: ["binnendoos", "klep"], verbinding: "linnen", vlak: "binnenscharnier", fase: { binnendoos: 3, klep: 3 }, voor: { binnendoos: 6, klep: 6 } },
+      ...(heeft("bovenplaat") ? [{ id: "bovenplatenOpDoos", delen: ["binnendoos", "bovenplaat"], verbinding: "lijm" as const }] : []),
+      { id: "kappenSchuiven", delen: ["binnendoos", "klep", ...(heeft("bovenplaat") ? ["bovenplaat"] : []), "kap"], verbinding: "schuif" },
+    ],
+  };
+}

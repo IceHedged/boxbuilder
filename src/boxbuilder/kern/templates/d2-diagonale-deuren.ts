@@ -12,6 +12,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
 import { berekenRomp } from "./o5-ladekast";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { gedeeld, groep, type Bouwplan } from "../bouwplan";
 import { binnen, buiten, polyVlak, schuineRand, schuineRanden, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
@@ -138,4 +139,26 @@ export const D2: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(r: TemplateResultaat): Bouwplan {
+  const { heeft, lade, legplank, legplankenPlaatsen, ladePassen } = gedeeld(r);
+  return {
+    delen: [
+      { id: "romp", soort: "romp", bij: groep("kast") },
+      ...(heeft("legplank") ? [legplank] : []),
+      { id: "deur", soort: "deur", bij: groep("deur"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
+      { id: "middendriehoek", soort: "plaat", bij: groep("middendriehoek") },
+      lade,
+    ],
+    samen: [
+      ...legplankenPlaatsen,
+      { id: "middendriehoekOpRomp", delen: ["romp", "middendriehoek"], verbinding: "lijm" },
+      // BB16 (V4, N49): zoals D4: de stroken van de deuren als de skeletten van romp en deuren klaar zijn
+      { id: "deurenOpRomp", delen: ["romp", "deur"], verbinding: "linnen", vlak: "scharnier", fase: { romp: 1, deur: 1 }, voor: { romp: 3, deur: 3 } },
+      ...ladePassen("romp"),
+    ],
+  };
+}

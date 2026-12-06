@@ -7,6 +7,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, type Blok3D, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, metCode } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import type { Bouwplan } from "../bouwplan";
 import { binnen, buiten, vlak } from "../bekleding/vlakken";
 
 /** N6: de opties van de familie uit de parameters (kleppen 0/1, verhouding F1 : Hc). */
@@ -170,4 +171,10 @@ export const CHITSU: TemplateInfo = {
     { id: "a5x3", parameters: { W: 148, H: 210, T: 15, aantal: 3, dikte: 5, ...preset("A") } },
   ],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(): Bouwplan {
+  return { delen: [{ id: "kast", soort: "kast", bij: () => true }], samen: [] };
+}

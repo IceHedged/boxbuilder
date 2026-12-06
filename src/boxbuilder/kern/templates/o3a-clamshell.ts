@@ -7,6 +7,7 @@ import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
+import { ids, type Bouwplan } from "../bouwplan";
 import { bakBinnen, binnen, buiten, kastVlakken, vlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
@@ -116,4 +117,20 @@ export const O3A: TemplateInfo = {
   segmenten: {},
   presets: [],
   bereken,
+  bouwplan,
 };
+
+/** OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van deze template, in de volgorde van BV1. */
+function bouwplan(): Bouwplan {
+  return {
+    delen: [
+      { id: "binnenbak", soort: "bak", bij: ids("A1", "C1a", "C1b", "B1") },
+      { id: "buitenbak", soort: "bak", bij: ids("A2", "C2a", "C2b", "B2") },
+      { id: "kast", soort: "kast", bij: ids("K1", "K2", "K3") },
+    ],
+    samen: [
+      { id: "binnenbakOpK1", delen: ["kast", "binnenbak"], verbinding: "lijm", plaat: "K1" },
+      { id: "buitenbakOpK3", delen: ["kast", "binnenbak", "buitenbak"], verbinding: "lijm", plaat: "K3" },
+    ],
+  };
+}
