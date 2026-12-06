@@ -11,6 +11,7 @@ import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
 import { papierAssen, uvVanPunt, type Draai } from "../kern/bekleding/papieruv";
+import { stukRanden } from "../kern/stuk";
 
 /**
  * H16.4, punt 5; H16.6, PZ1, PZ2: kleur per zijvlak (blok-id → index uit `vlakkenVan` → kleur). Een doos: 0 … 5 in de
@@ -373,6 +374,8 @@ export class Weergave {
       for (const x of p) plat.add(x.id);
       return [b, ...p];
     });
+    // H30, OP7: een plaat met een gat (blokken van één stuk) krijgt één omtrek, zonder naad
+    const stukLijnen = metPlat.some((b) => b.stuk !== undefined) ? stukRanden(metPlat) : new Map<string, [Vec3, Vec3][]>();
     for (const b of metPlat) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
       const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
@@ -408,8 +411,9 @@ export class Weergave {
       const vlak = new THREE.Mesh(geometrie, materiaal);
       if (isStrook) vlak.renderOrder = 2;
       this.vlakPerId.set(b.id, vlak);
+      const lijnen = stukLijnen.get(b.id);
       const rand = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geometrie),
+        lijnen ? Weergave.lijnenRond(lijnen, b) : new THREE.EdgesGeometry(geometrie),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
       );
       const deel = new THREE.Group();
@@ -799,6 +803,15 @@ export class Weergave {
    * H19.1, PZ2: prisma rond het midden van zijn omvattende doos, met een materiaalgroep per zijvlak in de volgorde van
    * `vlakkenVan` (2 kappen, dan de zijden), zodat elk zijvlak zijn eigen kleur krijgt en een klik het zijvlak geeft.
    */
+  /** H30, OP7: randen (wereld) als lijnstukken rond het midden van een blok. */
+  private static lijnenRond(lijnen: [Vec3, Vec3][], b: Blok3D): THREE.BufferGeometry {
+    const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
+    const punten = lijnen.flatMap(([p, q]) => [p, q]).flatMap((p) => [p[0] - m[0]!, p[1] - m[1]!, p[2] - m[2]!]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(punten, 3));
+    return g;
+  }
+
   private static prisma(b: Blok3D): THREE.BufferGeometry {
     const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
     const plat: Blok3D = { ...b };

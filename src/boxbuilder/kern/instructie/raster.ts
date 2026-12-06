@@ -3,6 +3,7 @@
 // doorzichtig (KH5). Zuiver, geen DOM. Alle maten in mm.
 import { matPunt, matRichting, type Vec3 } from "../ruimte";
 import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk } from "../zicht";
+import { stukNaden } from "../stuk";
 import type { Beeld } from "./handeling";
 
 export interface Veelhoek {
@@ -51,6 +52,8 @@ export function normaalVan(p: Vec3[]): Vec3 {
 export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const naden = strookNaden(b.delen);
+  // H30, OP7: een plaat met een gat (blokken met hetzelfde stuk) is één plaat: geen vlakken binnenin, geen naad
+  if (b.delen.some((d) => d.blok.stuk !== undefined)) for (const [k, v] of stukNaden(b.delen.map((d) => d.blok))) naden.set(k, v);
   for (const d of b.delen) {
     for (const v of vlakkenVan(d.blok)) {
       const n = naden.get(`${d.blok.id}#${v.index}`);

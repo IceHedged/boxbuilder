@@ -69,6 +69,13 @@ export interface Opening {
   wand: "voor" | "achter" | "links" | "rechts";
   z0: number;
   z1: number;
+  /**
+   * H30, MD15 (vanaf 0.8.6): een gedeeltelijke opening, x0 … x1 langs de wand vanaf de linkerrand van de wand, van buiten
+   * gezien (zoals Gat.x, OP5). Met z0 = 0 een uitsparing aan de onderrand, anders een gat. Zonder x0 en x1: een volle
+   * opening, zoals vóór 0.8.6.
+   */
+  x0?: number;
+  x1?: number;
 }
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
