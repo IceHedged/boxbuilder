@@ -61,6 +61,8 @@ export interface Samenvoeging {
   segment?: string;
   /** A10: maat pas na passen bekend (stopstrook). */
   meetNa?: boolean;
+  /** LC8 (bouwplan 0.8.6): het geschoven deel blijft daarna in de gastheer (een lade in een cel): later staat het erbij. */
+  blijftIn?: true;
   /** HM4, N52: de plaat van de kast waar het nieuwe onderdeel op gelijmd wordt ("K1", "K3"); niet uit het contact geraden. */
   plaat?: string;
   /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */

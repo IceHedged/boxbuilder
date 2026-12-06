@@ -68,3 +68,42 @@ De 4 beelden van spoor B (`docs/0.8.6/spoor-b/blind/` in de worktree van spoor B
 
 - **4 van 4 gelijk** (snijd het gat 70 × 56 op 166 en 8; snijd de halve maan; snijd het papier van hoek naar hoek in; vouw de flappen om).
 - De lezer zag zelf twee punten die spoor B al als open vraag meldt: de flappen van 17 steken over de rand van 8 (vraag 1 van spoor B), en het is niet duidelijk waar 116,5 meet (vraag 5). Verder: de rode stippellijn als snijlijn en de code LF staan niet in de legenda.
+
+## Stap E: lade met een volle opening
+
+Zelfde werkwijze. Steekproef: de nieuwe en gewijzigde recepten van E, uit `docs/0.8.6/pdf/sieradendoos.pdf`: bak bouwen met de strook boven (WB1), bak buiten bekleden met de opening, bak binnen bekleden zonder arm aan de kant van de lade, lade bouwen, lusje en lade passen. 29 beelden en de 3 legenda's in `docs/0.8.6/blind-e/`; de zinnen in `docs/0.8.6/blind-e-steekproef.json`; het antwoord in `docs/0.8.6/blind-e-antwoord.json`.
+
+```
+RECEPT='^(bak\.skelet|bak\.buiten|bak\.binnen|lade\.skelet|lade\.lusje|samen\.ladePassen)' ONTWERPEN=sieradendoos node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-e docs/0.8.6/blind-e-steekproef.json
+```
+
+### Uitkomst (MH10)
+
+- **29 van 29 gelijk.** Bij elk beeld noemde de lezer de goede handeling, het goede deel en de goede plaats. Ook 2d ("WB1 … bovenaan gelijk met hun bovenrand") en 3g ("de randen bij de opening naar binnen: om de onderrand van WB1 en om de voorranden van beide wanden C").
+
+### Wat de lezer verder zag (geen verschil in handeling, deel of plaats)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| E-1 | 2d | Dat WB1 bovenaan komt, blijkt pas in 2e; de hoogte van de opening staat er niet bij. | Een maat "41,5" (de opening) in 2d, zoals de maat van een steun. Stap M. |
+| E-2 | 4a | P4 heeft geen deel voor de binnenkant van WB1. | Open vraag 3 in de status (de binnenkant van de strook boven). |
+| E-3 | 16a | Een klein grijs stukje naast LB1. | **Hersteld:** dat was het lusje, dat al bestond na de stap "lussen" van de losse bak (`werkstuk.ts`). Nu verschijnt het in de stap "lusje" van de lade. |
+| E-4 | 16a, 16b | De kubus toont geen V: welke lange kant het front is, staat niet in het beeld. | Zoals bij de lade van O4 (bestaand recept); geen wijziging in 0.8.6. |
+| E-5 | 18a | Hoogte van de snede, en of 126,5 tot het midden meet. | Bestaand recept (LT2); geen wijziging. |
+| E-6 | 25b | Het symbool "meet na" lijkt op "omdraaien". | Zoals B-1 (0.8.7). |
+
+### Lade passen, na de wijziging (E2)
+
+De beelden van lade passen zijn na de eerste steekproef veranderd (de voorkant als actiedeel, een beeld "helemaal in" en een beeld "loopt vrij"). Een nieuwe lezer kreeg alleen die 3 beelden en de legenda's: `docs/0.8.6/blind-e2/`, `docs/0.8.6/blind-e2-steekproef.json`, `docs/0.8.6/blind-e2-antwoord.json`.
+
+```
+RECEPT='^samen\.ladePassen' ONTWERPEN=sieradendoos node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-e2 docs/0.8.6/blind-e2-steekproef.json
+```
+
+- **3 van 3 gelijk.** 25a: schuif de lade in de opening onder WB1. 25b: duw haar helemaal dicht. 25c: trek haar uit en schuif haar terug: zij loopt soepel.
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| E-7 | 25a | De voorkant van de lade is grijs; in 25c is hij blauw (bekleed). | **Hersteld:** de camera maakte het papier op de voorkant doorzichtig, omdat het voor het vak lag (KH5). Een paneel dat op de lade (het actiedeel) geplakt is, hoort nu bij het actiedeel en is nooit een geest (`camera.ts`, `maakGeesten`, `papierMetActie`). |
+| E-8 | 25b | Het symbool "meet na" lijkt op "omdraaien". | Zoals E-6 en B-1 (0.8.7). |
+| E-9 | 25a–25c | De voorkant van de lade heeft geen code. | Het front is LV1 (de voor- en achterkant zijn gelijk); het label staat op de achterkant. Geen wijziging. |

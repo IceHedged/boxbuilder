@@ -13,7 +13,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { legeRuimte, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
+import { bakIn, legeRuimte, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { gumDoel, pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
@@ -448,16 +448,16 @@ describe("V39: lussen onder een vast dek (MR20, GP1, DK7)", () => {
   it("V39: het gereedschap Bak onder een vast dek geeft een bak zonder lussen", () => {
     const metDek = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.1.0"));
     const uit = alsOntwerp(pasToe(metDek, gereedschap({ soort: "bak" }), "0.1.0"));
-    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(false);
+    expect(bakIn(uit.modulair!.ruimte.inhoud["0.1"]![0])!.lussen).toBe(false);
   });
   it("V39: zonder dek geeft het gereedschap Bak nog steeds lussen (MR20, G11)", () => {
     const uit = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "bak" }), "0.1.0"));
-    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(true);
+    expect(bakIn(uit.modulair!.ruimte.inhoud["0.1"]![0])!.lussen).toBe(true);
   });
   it("V39: een vast dek op een cel met een bak met lussen zet de lussen uit", () => {
     const metBak = alsOntwerp(pasToe(tweeNiveaus, gereedschap({ soort: "bak" }), "0.1.0"));
     const uit = alsOntwerp(pasToe(metBak, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.1.0"));
-    expect(uit.modulair!.ruimte.inhoud["0.1"]![0]!.module!.lussen).toBe(false);
+    expect(bakIn(uit.modulair!.ruimte.inhoud["0.1"]![0])!.lussen).toBe(false);
     // de band: alleen de lussen van de bak in vak 1 (zonder dek)
     expect(berekenTemplate(uit).band).toEqual(berekenTemplate(tweeNiveaus).band);
   });

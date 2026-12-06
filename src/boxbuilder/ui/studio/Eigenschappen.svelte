@@ -25,7 +25,7 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { celOp } from "../../kern/modulair/boom";
+  import { bakIn, celOp } from "../../kern/modulair/boom";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -314,7 +314,7 @@
   // H27, MU6: de groepen van een modulaire doos
   const modulair = $derived(o.template === "modulair");
   const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celOp(o.modulair, cel));
-  const celMetBak = $derived(celBestaat && !!celOp(o.modulair!, cel!)?.niveau.module);
+  const celMetBak = $derived(celBestaat && !!bakIn(celOp(o.modulair!, cel!)?.niveau));
   const ladeSegment = $derived(!!resultaat && !!staat.segment && /^lade\d+$/.test(staat.segment) && !!resultaat.segmenten[staat.segment]);
   const vakSegment = $derived(!!resultaat && !!staat.segment && !!resultaat.segmenten[staat.segment]);
 

@@ -90,7 +90,7 @@ export interface VlakExtra {
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
-  zonderArm?: "achter";
+  zonderArm?: "achter" | "voor" | "links" | "rechts" | readonly ("achter" | "voor" | "links" | "rechts")[];
   /** H2.1: kast-buiten: platen op linnen in één stuk (chitsu B, C: twee stukken). */
   stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[]; kolom?: number[]; kolomBreedte?: number }[];
   /** N10, CH3: hoekmarge van de knip van 45° (standaard 1,5 × t + 0,5). */

@@ -1,11 +1,15 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS } from "./boom";
+import { KADERS, STANDAARD_MODULAIR } from "./boom";
+import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel";
+
+/** H27, LC6 (bouwplan 0.8.6, voorstel V19): een lade is buiten (karton) ten minste 15 hoog en 30 breed. */
+export const LADE_KADER = { hoogte: 15, lengte: 30 } as const;
 
 export interface Kaderfout {
   code: Kadercode;
@@ -56,6 +60,16 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
         // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
         if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        if (!n.lade) continue;
+        // LC6: de lade (karton) ten minste 15 hoog en 30 breed
+        const l = n.lade.maten;
+        if (l.hoogte < LADE_KADER.hoogte - eps || l.lengte < LADE_KADER.lengte - eps) uit.push({ code: "lade", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, lengte: l.lengte, hoogte: l.hoogte, minLengte: LADE_KADER.lengte, minHoogte: LADE_KADER.hoogte } });
+        // MR28 (V30): bij de basis bak met deksel ligt de opening ten hoogste op (Hi + t) − (hd − t) − 1
+        const m = o.modulair ?? STANDAARD_MODULAIR;
+        if (m.basis === "bak" && m.deksel) {
+          const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
+          if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
+        }
       }
     }
   }

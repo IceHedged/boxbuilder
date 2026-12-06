@@ -71,7 +71,12 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     }
     // WS2: na de sluitingstap bestaan pen, lus en lipje; na de lusjestap de lusjes
     if (s.sluiting) for (const id of sluiting) blokken.add(id);
-    if ((s.lusjes ?? 0) > 0) for (const id of lusjes) blokken.add(id);
+    // LC8 (bouwplan 0.8.6): de stap "lussen" van een losse bak maakt geen lusje van een lade (dat komt in de stap van
+    // de lade); heeft het onderdeel eigen lusjesblokken, dan alleen die. Anders (de oude templates) alle, zoals eerst.
+    if ((s.lusjes ?? 0) > 0 && !s.id.endsWith(".lussen")) {
+      const eigen = (onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []).filter((id) => lusjes.has(id));
+      for (const id of eigen.length ? eigen : lusjes) blokken.add(id);
+    }
     if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);
     // WS2: na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het papier van v
     if (s.vlak) {

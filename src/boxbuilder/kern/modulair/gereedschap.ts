@@ -2,8 +2,10 @@
 // nieuwe ontwerp, of een weigering met een reden en een remedie als tekstsleutels (AR10). Geen stille correctie: een
 // gereedschap dat een kader van MA8 zou breken, verandert niets. Geen DOM.
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
+import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { celOp, herindeel, KADERS, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DragerSoort, type DragerZijden, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { bakIn, celOp, herindeel, KADERS, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DragerSoort, type DragerZijden, type Kant, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { buitenwanden, doosMaten } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
@@ -29,6 +31,10 @@ export type Gereedschap =
   | { soort: "schuif"; aan: boolean }
   | { soort: "lussen"; aan: boolean }
   | { soort: "speling"; waarde: number | null }
+  /** LC1, MR26, MD16 (bouwplan 0.8.6): een lade in de cel; zonder kant: de volgende buitenwand (voor, rechts, achter, links). */
+  | { soort: "lade"; kant?: Kant }
+  /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
+  | { soort: "greep"; greep?: string }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -48,11 +54,11 @@ const vast = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status
 
 /** Een andere bak in de cel op `pad`. */
 function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Modulair {
-  return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i && n.module ? { ...n, module: f(n.module) } : n)));
+  return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => { const b = bakIn(n); return j === i && b ? { ...n, module: f(b) } : n; }));
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -88,6 +94,13 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
       // DR6, MR27, MU31 (bouwplan 0.8.6, MD13): Vakken op een cel zonder bak: de vakken komen in die cel (een eigen ruimte)
       const cel = celOp(m, pad);
       if (!cel) return weiger("cel");
+      // LC5 (bouwplan 0.8.6): een lade is een segment met het pad van haar cel; Vakken werkt op haar vakindeling (H12.8)
+      const lade = ladeIn(cel.niveau);
+      if (lade) {
+        const indeling = g.soort === "vakken" ? bewerk(lade.vakindeling ?? EEN_VAK, g.bewerking) : g.vakindeling;
+        nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { ...lade, vakindeling: indeling } } : n)));
+        break;
+      }
       const boven = cel.niveaus[cel.stap.niveau + 1];
       // MU31: in een vak met één niveau en zonder dek werkt Vakken op de ruimte (de app kiest dan de ruimte, pad "")
       if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("cel");
@@ -103,7 +116,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     default: {
       const cel = celOp(m, pad);
       if (!cel) return weiger("cel");
-      const bak = cel.niveau.module;
+      const bak = bakIn(cel.niveau);
       switch (g.soort) {
         case "niveau":
           // MA8 (d)
@@ -111,8 +124,25 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // MU2: een nieuw niveau bovenop, drager kort (B10); het niveau eronder krijgt een afgeleide hoogte (MR18)
           nieuw = wijzigNiveaus(m, pad, (niveaus) => [...niveaus, { drager: "kort" }]);
           break;
+        case "lade": {
+          const uit = metLade(o, m, pad, g.kant);
+          if ("reden" in uit) return uit;
+          nieuw = uit;
+          break;
+        }
+        case "greep": {
+          // GP1, GP5: lade: lusje · halve maan · knop (de losse bak, klep en dekseltje volgen met hun stap)
+          const lade = ladeIn(cel.niveau);
+          if (!lade) return weiger("greep");
+          const nu = lade.greep ?? "lusje";
+          const greep = g.greep ?? LADE_GREPEN[(LADE_GREPEN.indexOf(nu) + 1) % LADE_GREPEN.length]!;
+          if (!LADE_GREPEN.includes(greep as LadeGreep)) return weiger("greep");
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(lade, "greep") : { ...lade, greep: greep as LadeGreep } } : n)));
+          break;
+        }
         case "bak":
           if (bak) return weiger("celVol");
+          if (ladeIn(cel.niveau)) return weiger("celLade");
           // DR10 (bouwplan 0.8.6): een cel met een eigen ruimte heeft zelf geen module; de bak gaat in een van haar vakken
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
           // MA8 (a)
@@ -121,17 +151,19 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "bak", ...(g.schuif ? { schuif: true, lussen: false } : { lussen: n.dek?.soort !== "vast" }), ruimte: legeRuimte() } } : n)));
           break;
         case "dek":
+          // LC2: boven een lade ligt altijd een vast dek
+          if (ladeIn(cel.niveau) && g.dek?.soort !== "vast") return weiger("ladeDek");
           // DK1, DK7 (AR10): een dek mag op elke cel; een cel eronder zonder lade of deurtje geeft een melding, geen weigering
           // GP1, MR20, V39: onder een vast dek staan de lussen van een losse bak standaard uit
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) =>
-            niveaus.map((n, j) => (j !== i ? n : g.dek === null ? zonder(n, "dek") : { ...n, dek: g.dek, ...(g.dek.soort === "vast" && n.module?.lussen ? { module: { ...n.module, lussen: false } } : {}) })),
+            niveaus.map((n, j) => (j !== i ? n : g.dek === null ? zonder(n, "dek") : { ...n, dek: g.dek, ...(g.dek.soort === "vast" && bakIn(n)?.lussen ? { module: { ...bakIn(n)!, lussen: false } } : {}) })),
           );
           // DR6: de schotten in een cel met een eigen ruimte dragen het dek op het bovenste niveau
           if (cel.niveau.ruimte) nieuw = normaliseerCel(nieuw, pad);
           break;
         case "gum":
-          // MR30 (bouwplan 0.8.6): de gum haalt weg: module → dek → niveau
-          if (bak) {
+          // MR30 (bouwplan 0.8.6): de gum haalt weg: module (bak of lade) → dek → niveau; het dek boven een lade blijft
+          if (cel.niveau.module) {
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? zonder(n, "module") : n)));
           } else if (cel.niveau.dek) {
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? zonder(n, "dek") : n)));
@@ -143,6 +175,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "drager":
           // MA5: niveau 1 ligt op de bodem
           if (cel.stap.niveau === 0) return weiger("drager");
+          // LC2: boven een lade zijn de zijden afgeleid (de twee zijden langs de schuifrichting)
+          if (ladeIn(cel.niveaus[cel.stap.niveau - 1])) return weiger("ladeDrager");
           // MR19: een schuifbak rust altijd op steunen aan de lange zijden
           if (bak?.schuif && g.drager !== "lang") return weiger("dragerSchuif");
           // MD17, DR7 (bouwplan 0.8.6): de zijden "geen" alleen als de schotten eronder dragen (de soort vakken)
@@ -152,6 +186,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "dragerSoort":
           // MA5: niveau 1 ligt op de bodem
           if (cel.stap.niveau === 0) return weiger("drager");
+          // LC2, DR10: boven een lade steun of richel; vakken niet (een cel met een lade heeft geen eigen ruimte)
+          if (g.dragerSoort === "vakken" && ladeIn(cel.niveaus[cel.stap.niveau - 1])) return weiger("ladeVakken");
           // DR1: "steun" is de standaard: geen veld (G11: een ontwerp zonder dragerSoort geeft de uitvoer van 0.8.5).
           // DR2: een richel boven een te lage cel weigert de kaderregel hieronder ("Kies steunen").
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? (g.dragerSoort === "steun" ? zonder(n, "dragerSoort") : { ...n, dragerSoort: g.dragerSoort }) : n)));
@@ -164,7 +200,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "schuif":
           if (!bak) return weiger("geenBak");
           // MR19: drager lang; MR20: bij een schuifbak staan de lussen standaard uit
-          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i && n.module ? { ...n, ...(g.aan && j > 0 ? { drager: "lang" as const } : {}), module: { ...n.module, schuif: g.aan, ...(g.aan ? { lussen: false } : {}) } } : n)));
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i && bakIn(n) ? { ...n, ...(g.aan && j > 0 ? { drager: "lang" as const } : {}), module: { ...bakIn(n)!, schuif: g.aan, ...(g.aan ? { lussen: false } : {}) } } : n)));
           break;
         case "lussen":
           if (!bak) return weiger("geenBak");
@@ -218,6 +254,72 @@ function normaliseerCel(m: Modulair, pad: string): Modulair {
   );
 }
 
+/**
+ * H27, LC1, LC2, MR26 (bouwplan 0.8.6, MD16): een lade in de cel op `pad`, aan de kant `kant`; zonder kant: de eerste
+ * buitenwand die mag, in de volgorde voor, rechts, achter, links, na de kant van de lade die er al staat. Het gereedschap
+ * zet er een vast dek boven (een tussenbodem, of op het bovenste niveau een dichte bovenkant) en, op niveau 2 of hoger,
+ * een tussenbodem eronder. De zijden van de drager onder het dek zijn afgeleid (cellen.ts, `ladeDrager`).
+ */
+function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | Weigering {
+  const cel = celOp(m, pad);
+  if (!cel) return weiger("cel");
+  // LC1 (c): een cel in een losse bak; ook een cel in de eigen ruimte van een cel (DR10) staat niet aan een wand van de doos
+  if (cel.bakken > 0) return weiger(bakIn(celOp(m, pad.split("/")[0]!)?.niveau) ? "ladeInBak" : "ladeVakken");
+  if (bakIn(cel.niveau)) return weiger("celVol");
+  // DR10, LC2: een cel met een eigen ruimte heeft geen lade
+  if (cel.niveau.ruimte) return weiger("ladeVakken");
+  const doos = doosMaten({ ...o, modulair: m });
+  const v = doos.vakken.find((x) => x.rij === cel.stap.rij && x.vak === cel.stap.vak);
+  if (!v) return weiger("cel");
+  const wanden = buitenwanden(v, doos.netto);
+  // de reden waarom een kant niet kan; undefined: hij kan
+  const kanNiet = (k: Kant): Weigering | undefined => {
+    const w = wanden.find((x) => x.kant === k);
+    // LC1 (a), MR26
+    if (!w) return weiger("ladeBuitenwand");
+    // LC1 (b): de rug van de kast ligt voor de achterwand
+    if (k === "achter" && m.basis === "scharnier") return weiger("ladeKast");
+    // OP2: een gedeeltelijke opening (uitsparing of gat) komt in stap I van het bouwplan 0.8.6
+    if (!w.vol) return weiger("ladeGedeeltelijk");
+    // LC4, OP2: een volle opening boven niveau 1 vraagt een strook onder én boven, met een opening midden in het papier
+    // (OP6): stap I van het bouwplan 0.8.6
+    if (cel.stap.niveau > 0) return weiger("ladeNiveau");
+    return undefined;
+  };
+  let gekozen: Kant;
+  if (kant) {
+    const fout = kanNiet(kant);
+    if (fout) return fout;
+    gekozen = kant;
+  } else {
+    // MR26, MU15: de volgende kant na de huidige (of de eerste), die de cel raakt en mag
+    const nu = ladeIn(cel.niveau)?.kant;
+    const start = nu ? LADE_KANTEN.indexOf(nu) + 1 : 0;
+    const volgorde = LADE_KANTEN.map((_, i) => LADE_KANTEN[(start + i) % LADE_KANTEN.length]!);
+    const kan = volgorde.find((k) => !kanNiet(k));
+    if (!kan) return kanNiet(volgorde.find((k) => wanden.some((w) => w.kant === k)) ?? volgorde[0]!)!;
+    gekozen = kan;
+  }
+  const oud = ladeIn(cel.niveau);
+  const vastDek = (n: Niveau): Niveau => (n.dek?.soort === "vast" ? n : { ...n, dek: { soort: "vast" } });
+  return wijzigNiveaus(m, pad, (niveaus, i) =>
+    niveaus.map((n, j) => {
+      // LC2: het dek boven de lade (vast); de lade zelf, met haar vakindeling en greep
+      if (j === i) {
+        const dek = vastDek(n);
+        // LC2: de soort vakken kan niet boven een lade (op het bovenste niveau: de soort van de deksteunen)
+        const dekZonderVakken = dek.dek?.dragerSoort === "vakken" ? { ...dek, dek: zonder(dek.dek, "dragerSoort") } : dek;
+        return { ...dekZonderVakken, module: { ...(oud ?? {}), soort: "lade" as const, kant: gekozen } };
+      }
+      // LC2: een lade op niveau 2 of hoger ligt op een tussenbodem
+      if (j === i - 1) return vastDek(n);
+      // LC2: de drager boven de lade: steun of richel, geen vakken
+      if (j === i + 1 && n.dragerSoort === "vakken") return zonder(n, "dragerSoort");
+      return n;
+    }),
+  );
+}
+
 function zonder<T extends object, K extends keyof T>(x: T, sleutel: K): T {
   const { [sleutel]: _weg, ...rest } = x;
   void _weg;
@@ -236,10 +338,10 @@ export type { Niveau };
  * Bouwplan 0.8.6, B6 (MU20, O9): wat de gum in de cel `pad` weghaalt, voor de statusbalk; dezelfde volgorde als `pasToe`
  * (eerst de bak, dan het bovenste niveau). null: de gum weigert hier.
  */
-export function gumDoel(o: Ontwerp, pad: string): "bak" | "dek" | "niveau" | null {
+export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "dek" | "niveau" | null {
   const cel = celOp(o.modulair ?? STANDAARD_MODULAIR, pad);
   if (!cel) return null;
-  if (cel.niveau.module) return "bak";
+  if (cel.niveau.module) return cel.niveau.module.soort;
   // MR30 (bouwplan 0.8.6): na de module het dek
   if (cel.niveau.dek) return "dek";
   return cel.niveaus.length > 1 && cel.stap.niveau === cel.niveaus.length - 1 ? "niveau" : null;

@@ -45,8 +45,8 @@ export interface Niveau {
   drager?: DragerZijden;
   /** DR1 (MD17): de soort van de drager van dit niveau; ontbreekt = "steun" (G11: de uitvoer van 0.8.5). */
   dragerSoort?: DragerSoort;
-  /** De module in deze cel. In 0.8.5: een losse bak. */
-  module?: LosseBak;
+  /** De module in deze cel: een losse bak, of (vanaf 0.8.6, MD7, MD8) een lade. */
+  module?: Module;
   /** DK1 (MD7): het dek op deze cel: een tussenbodem, of op het bovenste niveau een dichte bovenkant, dekseltje of klep. */
   dek?: Dek;
   /** MR27, DR6 (MD13): de eigen ruimte van deze cel: een vakindeling van H12 met inhoud. Alleen in een cel met een vloer. */
@@ -70,6 +70,38 @@ export interface LosseBak {
   /** MS4, ME2 (MK10): de speling van deze bak per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
 }
+
+/** H27, LC1 (MD8): de wand waar een lade uit schuift. */
+export type Kant = "voor" | "achter" | "links" | "rechts";
+
+/** H27, MR26, MU15 (bouwplan 0.8.6): de volgorde waarin het gereedschap Lade de wanden van een cel afloopt. */
+export const LADE_KANTEN: readonly Kant[] = ["voor", "rechts", "achter", "links"];
+
+/** H27, GP1 (MD8, MD12): de greep van een lade; standaard het lusje (K8). */
+export type LadeGreep = "lusje" | "halveMaan" | "knop";
+
+/** GP1, GP5: de grepen van een lade, in de volgorde van het gereedschap Greep. */
+export const LADE_GREPEN: readonly LadeGreep[] = ["lusje", "halveMaan", "knop"];
+
+/**
+ * H27, 27.15 (bouwplan 0.8.6, MD8): een lade in een cel. Een lade heeft een vakindeling (H12.8; LC5: zij is een segment
+ * met het pad van de cel), geen niveaus en geen bakken.
+ */
+export interface Lade {
+  soort: "lade";
+  kant: Kant;
+  vakindeling?: Vakindeling;
+  greep?: LadeGreep;
+}
+
+/** MD7: de module in een cel. */
+export type Module = LosseBak | Lade;
+
+/** De losse bak in een cel (geen lade). */
+export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);
+
+/** LC1 (MD8): de lade in een cel. */
+export const ladeIn = (n: Niveau | undefined): Lade | undefined => (n?.module?.soort === "lade" ? n.module : undefined);
 
 /** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
 export interface Modulair {
@@ -168,7 +200,7 @@ export function celOp(m: Modulair, pad: string): Cel | undefined {
 }
 
 /** MA6, MD13 (bouwplan 0.8.6): de ruimte ín een cel: haar eigen ruimte (MR27), of de ruimte van haar losse bak. */
-export const ruimteIn = (n: Niveau): Ruimte | undefined => n.ruimte ?? n.module?.ruimte;
+export const ruimteIn = (n: Niveau): Ruimte | undefined => n.ruimte ?? bakIn(n)?.ruimte;
 
 /** De ruimte op een pad: "" = de doos; anders de eigen ruimte van die cel (MD13) of de ruimte van de bak erin. */
 export function ruimteOp(m: Modulair, ruimtePad: string): Ruimte | undefined {
@@ -189,7 +221,7 @@ export function wijzigRuimte(m: Modulair, ruimtePad: string, f: (r: Ruimte) => R
     const cel = niveaus[stap.niveau];
     // MD13: de eigen ruimte van de cel; anders de ruimte van de bak
     if (cel?.ruimte) return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, ruimte: in_(cel.ruimte!, verder) } : n)) } };
-    const bak = cel?.module;
+    const bak = bakIn(cel);
     if (!bak) return ruimte;
     return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, module: { ...bak, ruimte: in_(bak.ruimte, verder) } } : n)) } };
   };
@@ -236,7 +268,7 @@ export function alleRuimtes(m: Modulair): RuimteInBoom[] {
           const stappen = [...voor, { rij: ri, vak: vi, niveau: ni }];
           const pad = maakPad(stappen);
           // MD13, MA7: de eigen ruimte van een cel is een segment met het pad van de cel als id
-          uit.push({ pad, segment: pad, ruimte: binnen, diepte: stappen.length, ...(n.ruimte ? { cel: true as const } : { bak: n.module! }) });
+          uit.push({ pad, segment: pad, ruimte: binnen, diepte: stappen.length, ...(n.ruimte ? { cel: true as const } : { bak: bakIn(n)! }) });
           loop(binnen, stappen);
         }),
       ),

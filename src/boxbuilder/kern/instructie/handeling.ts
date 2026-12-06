@@ -196,6 +196,10 @@ export interface Beeld {
   lijm: { blok: string; index: number; punten?: Vec3[] }[];
   /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
   doel?: { blok: string; index: number }[];
+  /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
+  zonderGeest?: true;
+  /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
+  papierMetActie?: true;
   pijlen: BeeldPijl[];
   richtlijnen: Richtlijn[];
   maten: BeeldMaat[];

@@ -5,6 +5,7 @@
 import { platteKast } from "../onderdelen";
 import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
+import { vlakkenVan } from "../zicht";
 import { SCHOT_FLAP } from "../bekleding/vormen";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
@@ -306,8 +307,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const lades = (c.r.lades ?? []).filter((l) => [...l.blokken, ...(l.tegen ?? [])].some((id) => inActie.has(id)));
   if (lades.length === 0) return undefined;
   const delen: { blokken: Blok3D[]; r: Vec3; nr: string }[] = [];
+  // LC8 (bouwplan 0.8.6): een lade in een cel van de modulaire doos (id = het pad van haar cel) heet naar haar vak (TS4)
+  const celLade = (id: string) => c.r.modulair?.lades?.flatMap((x) => x.exemplaren).find((e) => e.pad === id);
   lades.forEach((l, i) => {
-    const nr = l.id.replace(/\D+/g, "") || String(i + 1);
+    const nr = celLade(l.id) ? String(celLade(l.id)!.vak) : l.id.replace(/\D+/g, "") || String(i + 1);
     delen.push({ blokken: actie.filter((b) => l.blokken.includes(b.id)), r: l.richting, nr: l.tegen?.length ? "1" : nr });
     if (l.tegen?.length) delen.push({ blokken: actie.filter((b) => l.tegen!.includes(b.id)), r: maal(l.richting, -1), nr: "2" });
   });
@@ -335,11 +338,38 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
     const a = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifVoor", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } });
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
+    // LC8 (bouwplan 0.8.6, blinde lezer E-7): de bekleding van de lade in een cel blijft te zien (KH5)
+    if (lades.some((l) => celLade(l.id))) a.papierMetActie = true;
     const vl = voorPunt(voor, maal(gr.r, -1));
     a.pijlen.push({ soort: "recht", van: vl, naar: plus(vl, maal(gr.r, -1)), vast: "begin" });
   });
   const nrs = groepen.flatMap((x) => x.nrs);
   const alle = opsomming(nrs);
+  // LC8 (bouwplan 0.8.6, BC2b): een lade in de opening van een cel zit helemaal in de doos; wat je dan ziet en doet,
+  // is het front (met het lusje). Per richting een beeld "helemaal in" en een beeld "loopt vrij" (half uit, zo verschilt
+  // het van "helemaal in", BC11), met het front als actiedeel en zijn voorkant als doel (het papier erop hoort erbij).
+  // Het front moet te zien zijn als de geest afdekt; anders komt er een beeld van achter bij (KH4).
+  if (lades.some((l) => celLade(l.id))) {
+    groepen.forEach((gr, i) => {
+      const front = new Set(frontBlokken(gr.blokken, gr.r).map((b) => b.id));
+      const voorkant = (blokken: Blok3D[]) => blokken.filter((b) => front.has(b.id)).flatMap((b) => vlakkenVan(b).filter((f) => dot(f.normaal, gr.r) > 0.999).map((f) => ({ blok: b.id, index: f.index })));
+      const rol = (b: Blok3D) => (front.has(b.id) ? "actie" : "rest");
+      const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
+      const nr = opsomming(gr.nrs);
+      const half = verplaats(gr.blokken, maal(gr.r, (voorVan[i]!.d - 15) / 2));
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuif", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      inBeeld.doel = voorkant(gr.blokken);
+      inBeeld.zonderGeest = true;
+      const f0 = voorPunt(gr.blokken, gr.r);
+      inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
+      const loopt = uit.voeg({ soort: "schuiven", zin: zin("beeld.ladeLoopt", { nr }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
+      loopt.doel = voorkant(half);
+      loopt.zonderGeest = true;
+      const f1 = voorPunt(half, gr.r);
+      loopt.pijlen.push({ soort: "heenEnTerug", van: f1, naar: plus(f1, gr.r) });
+    });
+    return uit.lijst;
+  }
   const inBeeld = uit.voeg({ soort: "schuiven", zin: nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: naam }) : zin("beeld.schuif", { nr: alle }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
   // HM6b (plan 0.8.1, P7, blinde lezer): het beeld "helemaal in" toont de handeling: per richting een pijl die op het
   // front van de lade eindigt, in de richting van het vak
@@ -348,6 +378,23 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     inBeeld.pijlen.push({ soort: "recht", van: plus(front, gr.r), naar: front, vast: "eind" });
   }
   return uit.lijst;
+}
+
+/**
+ * LC8 (bouwplan 0.8.6): het front van een lade: de dunne plaat (≤ 3 mm in de richting `r`) die het verst in die
+ * richting ligt, met het lusje. Zonder zo'n plaat: de hele lade.
+ */
+function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
+  const proj = (b: Blok3D) => {
+    const h = omhulling([b]);
+    return { voor: Math.max(dot(h.min, r), dot(h.max, r)), dikte: Math.abs(dot([h.max[0] - h.min[0], h.max[1] - h.min[1], h.max[2] - h.min[2]], r)) };
+  };
+  const lusje = blokken.filter((b) => b.id.startsWith("lusje-"));
+  const romp = blokken.filter((b) => !lusje.includes(b));
+  if (!romp.length) return blokken;
+  const verst = Math.max(...romp.map((b) => proj(b).voor));
+  const plaat = romp.filter((b) => proj(b).voor >= verst - 0.05 && proj(b).dikte <= 3);
+  return plaat.length ? [...plaat, ...lusje] : blokken;
 }
 
 /** HM4d: raakt een lade op haar weg van vóór het vak naar haar plaats een ander blok? */

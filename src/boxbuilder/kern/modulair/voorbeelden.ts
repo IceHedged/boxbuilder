@@ -11,6 +11,7 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   naaidoos: { nl: "Naaidoos", en: "Sewing box" },
   schrijfdoos: { nl: "Schrijfdoos", en: "Writing box" },
   bakInBak: { nl: "Bak in bak", en: "Tray in tray" },
+  sieradendoos: { nl: "Sieradendoos", en: "Jewellery box" },
 };
 
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos) zijn gelijk aan hun kaart in het hoofdmenu. */

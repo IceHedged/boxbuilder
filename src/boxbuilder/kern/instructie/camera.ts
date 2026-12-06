@@ -213,7 +213,9 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
         nieuw = true;
       }
       const p = b.papier.find((x) => x.id === deel);
-      if (p && !p.actie && !p.geest) {
+      // KH5 (bouwplan 0.8.6, blinde lezer E-7): met `papierMetActie` hoort een paneel dat op het actiedeel geplakt is,
+      // bij het actiedeel (alleen daar: de oudere referenties blijven gelijk, G1)
+      if (p && !p.actie && !p.geest && !(b.papierMetActie && p.vastOp && doelBlokken.has(p.vastOp.split("#")[0]!))) {
         p.geest = true;
         nieuw = true;
       }
@@ -322,16 +324,18 @@ export function pasCameraToe(m: Beeldmodel): void {
       volgBlok(b);
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
-      if (heeftActie(b) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) {
+      // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
+      const zicht = (x: Beeld) => zichtDeel(x.zonderGeest ? veelhoekenVan(x).map((v) => (doelVan(x)(v) ? v : { ...v, geest: false })) : veelhoekenVan(x), doelVan(x), x.camera);
+      if (heeftActie(b) && zicht(b) < 0.6) {
         // KH4: eerst de tegenovergestelde camera; is het doel daar ook niet goed te zien (een strook op een achterrand,
         // D2), dan de camera waarin het doel het best te zien is
         const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
-        const nu = zichtDeel(veelhoekenVan(b), doelVan(b), b.camera);
+        const nu = zicht(b);
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
           const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
           maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
-          const z = zichtDeel(veelhoekenVan(achter), doelVan(achter), k);
+          const z = zicht(achter);
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
         }

@@ -41,7 +41,13 @@ const ruimte: RuimteSchema = z.lazy(() =>
             // bouwplan 0.8.6, MD17: de zijden "geen" (alleen bij de soort vakken) en de soort van de drager
             drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
             dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
-            module: z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional() }).optional(),
+            module: z
+              .union([
+                z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional() }),
+                // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
+                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional() }),
+              ])
+              .optional(),
             // bouwplan 0.8.6, MD7, MD9: het dek op de cel
             dek: z
               .object({

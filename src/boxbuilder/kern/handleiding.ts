@@ -354,7 +354,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const groep = new Set(s.delen.flatMap((d) => [...(aanElkaar.get(d) ?? [d])]));
         for (const d of groep) aanElkaar.set(d, groep);
       }
-      if (s.cel) inCel.set(s.delen[0]!, new Set([...(inCel.get(s.delen[0]!) ?? []), s.delen.at(-1)!]));
+      // LC8 (bouwplan 0.8.6): een lade in een cel van de modulaire doos zit daarna in de doos, zoals een losse bak
+      if (s.cel || s.blijftIn) inCel.set(s.delen[0]!, new Set([...(inCel.get(s.delen[0]!) ?? []), s.delen.at(-1)!]));
       const plaat = onderdelen.find((d) => d.id === s.delen.at(-1));
       if (s.verbinding === "lijm" && plaat?.soort === "plaat") ingelijfd.set(s.delen[0]!, [...(ingelijfd.get(s.delen[0]!) ?? []), plaat]);
       for (const id of s.scharnieren) gedaanStroken.add(id);

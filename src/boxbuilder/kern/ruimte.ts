@@ -279,6 +279,8 @@ export interface Ladebeweging {
   tegen?: string[];
   /** 8.6, KB: de blokken tellen mee in de botsingscontrole, op de stand van de schuif. */
   botsing?: boolean;
+  /** GP1 (bouwplan 0.8.6): een lade met een andere greep (halve maan, knop) heeft geen lusje. */
+  zonderLusje?: true;
 }
 
 /**

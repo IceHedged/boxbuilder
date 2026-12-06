@@ -295,8 +295,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   }
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));
-  // H27, MR24: een losse bak passen: zonder lijm
-  else if (s.soort !== "klaar" && !c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.cel) hulp.push(zin("hulp.lijm"));
+  // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
+  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn)(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));

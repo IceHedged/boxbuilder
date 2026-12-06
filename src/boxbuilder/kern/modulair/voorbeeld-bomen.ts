@@ -44,6 +44,21 @@ export const VOORBEELDEN = {
     modulair: naaidoos({ vakindeling: gelijkeIndeling("lengte", [1, 1]), inhoud: { "1.0": [{ module: { soort: "bak", lussen: false, ruimte: legeRuimte(gelijkeIndeling("lengte", [2])) } }] } }),
     kaart: false,
   },
+  /**
+   * Sieradendoos (bouwplan 0.8.6, MU26, K9, V34): scharnierdoos 260 × 160 × 110, één vak; niveau 1 van 42 met een lade
+   * voor (LC1–LC9, greep lusje) onder een tussenbodem; niveau 2 een losse bak met 3 vakken. De kaart komt met stap G.
+   */
+  sieradendoos: {
+    invoer: { Li: 260, Wi: 160, Hi: 110 },
+    modulair: {
+      basis: "scharnier",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: { "0.0": [{ hoogte: vast(42), module: { soort: "lade", kant: "voor" }, dek: { soort: "vast" } }, { module: { soort: "bak", lussen: true, ruimte: legeRuimte(gelijkeIndeling("lengte", [3])) } }] },
+      },
+    },
+    kaart: false,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

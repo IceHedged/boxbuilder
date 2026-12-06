@@ -107,6 +107,8 @@ export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number
   for (const l of r.lades ?? []) {
     // alleen lades: het deksel van D5 en de kappen van D7 (8.6) schuiven ook, maar hebben geen lusje
     if (l.id === "deksel" || l.id === "kappen") continue;
+    // GP1 (bouwplan 0.8.6): een lade met een halve maan of een knop
+    if (l.zonderLusje) continue;
     const blokken = r.blokken.filter((b) => l.blokken.includes(b.id));
     if (blokken.length === 0) continue;
     const r3 = l.richting;

@@ -106,7 +106,11 @@ export function strookRondom(
   let links: Punt = { x: 0, y: eind };
   const uitsparing = (van: number, tot: number) => {
     for (const ink of inkepingen) {
-      if (ink.x1 <= van && ink.x0 >= tot) contour.push({ x: ink.x1, y: eind }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: eind });
+      if (!(ink.x1 <= van && ink.x0 >= tot)) continue;
+      // LC4 (bouwplan 0.8.6): met een omslag onder valt ook de hoek onder elke zij-omslag weg (o × o): hij zit aan de
+      // zij-omslag (de opening in) én aan de omslag onder (onder de bodem) en kan niet gevouwen worden
+      if (onder === "omslag") contour.push({ x: ink.x1 + o, y: eind }, { x: ink.x1 + o, y: rib }, { x: ink.x1, y: rib }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: rib }, { x: ink.x0 - o, y: rib }, { x: ink.x0 - o, y: eind });
+      else contour.push({ x: ink.x1, y: eind }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: eind });
     }
   };
   let vorige = lengte;
@@ -198,33 +202,43 @@ export function binnenKruisMetArmen(Hi: number, o: number): boolean {
   return Hi - o + 2 >= ARM_MINIMUM;
 }
 
+/** H2 punt 5, LC4: een kant van het binnenkruis (een arm). */
+export type ArmKant = "achter" | "voor" | "links" | "rechts";
+
 /**
  * H15.3 binnen-kruis: bodem Li × Wi + 4 armen Hi − o + 2 hoog (2 mm over de omslag, zoals H4), lange
  * armen met zijflap, geen omslag. H2 punt 5: zonder arm aan de open kant (dekselbak O3).
  */
-export function binnenKruis(laag: Laag, Li: number, Wi: number, Hi: number, o: number, f: number, zonderArm?: "achter"): Uitslagdeel {
+export function binnenKruis(laag: Laag, Li: number, Wi: number, Hi: number, o: number, f: number, zonderArm?: ArmKant | readonly ArmKant[]): Uitslagdeel {
   // H15.3 (besluit 2 december 2026): arm lager dan 3 → alleen de bodem; de omslag van het buitenvel dekt de wand
   if (!binnenKruisMetArmen(Hi, o)) return vlakDeel(laag, "binnenkruis", Li, Wi, [], "y");
   const m: Maat = { Ho: Hi - o + 2, t: 0, o: 0, f, omslag: false };
-  if (!zonderArm) return { ...bouwKruis(laag, Li, Wi, m), naam: "binnenkruis" };
+  // LC4 (bouwplan 0.8.6): een of meer open kanten (twee lades: links en rechts)
+  const open = new Set<ArmKant>(zonderArm === undefined ? [] : typeof zonderArm === "string" ? [zonderArm] : zonderArm);
+  if (open.size === 0) return { ...bouwKruis(laag, Li, Wi, m), naam: "binnenkruis" };
   const A = m.Ho;
-  const armen: Arm[] = [
-    { oorsprong: { x: A + Li, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wi },
-    { oorsprong: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li, flapLinks: "voor-rechts", flapRechts: "voor-links" },
-    { oorsprong: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
+  // de vier armen van bouwKruis (achter, rechts, voor, links); de arm aan de open kant vervalt. LC4 (bouwplan 0.8.6): een
+  // lange arm heeft aan de kant van een open korte wand geen zijflap (de wand is daar open)
+  const alle: (Arm & { kant: ArmKant })[] = [
+    { kant: "achter", oorsprong: { x: A, y: A }, eu: { x: 1, y: 0 }, ev: { x: 0, y: -1 }, w: Li, ...(!open.has("links") ? { flapLinks: "achter-links" as const } : {}), ...(!open.has("rechts") ? { flapRechts: "achter-rechts" as const } : {}) },
+    { kant: "rechts", oorsprong: { x: A + Li, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wi },
+    { kant: "voor", oorsprong: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li, ...(!open.has("rechts") ? { flapLinks: "voor-rechts" as const } : {}), ...(!open.has("links") ? { flapRechts: "voor-links" as const } : {}) },
+    { kant: "links", oorsprong: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
   ];
+  // de volgorde begint na de open kant (H2 punt 5: dekselbak O3 zonder arm achter: rechts, voor, links)
+  const i0 = alle.findIndex((a) => open.has(a.kant));
+  const armen = [1, 2, 3].map((k) => alle[(i0 + k) % 4]!).filter((a) => !open.has(a.kant));
   const hoeken = [{ x: A, y: A }, { x: A + Li, y: A }, { x: A + Li, y: A + Wi }, { x: A, y: A + Wi }];
+  const ribVan = (a: (typeof alle)[number]) => {
+    const i = alle.indexOf(a);
+    return { van: hoeken[i]!, naar: hoeken[(i + 1) % 4]! };
+  };
   return normaliseer({
     naam: "binnenkruis",
     laag,
     methode: "kruis",
     contour: zonderDubbel(armen.flatMap((a) => armOmtrek(a, m))),
-    vouwlijnen: [
-      { van: hoeken[1]!, naar: hoeken[2]! },
-      { van: hoeken[2]!, naar: hoeken[3]! },
-      { van: hoeken[3]!, naar: hoeken[0]! },
-      ...armen.flatMap((a) => armVouwen(a, m)),
-    ],
+    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, m))],
     hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
     naDrogenSnijden: [],
     flappen: armen.flatMap((a) => armFlappen(a, m)),

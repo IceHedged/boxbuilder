@@ -316,6 +316,21 @@ function d086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/** Bouwplan 0.8.6, stap E: de lade in een cel (LC1–LC9) voor de matrix: elke kant, twee gelijke lades, richels, vakken. */
+function e086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const niveau42: [Gereedschap, string][] = [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 42 }, "0.0.0"]];
+  return [
+    met("lade-voor", [[lade("voor"), "0.0.0"]]),
+    met("lade-achter", [[lade("achter"), "0.0.0"]]),
+    met("lade-rechts-niveau", [...niveau42, [lade("rechts"), "0.0.0"], [{ soort: "bak" }, "0.0.1"]]),
+    met("twee-lades", [[{ soort: "indeling", vakindeling: twee }, ""], [lade("links"), "0.0.0"], [lade("rechts"), "0.1.0"]]),
+    met("lade-richels", [...niveau42, [lade("voor"), "0.0.0"], [{ soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1"]]),
+    met("lade-vakken", [...niveau42, [lade("voor"), "0.0.0"], [{ soort: "indeling", vakindeling: twee }, "0.0.0"]]),
+    met("lade-deksel", [[{ soort: "deksel", aan: true }, ""], ...niveau42, [lade("voor"), "0.0.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -342,6 +357,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     // bouwplan 0.8.6, stap D (MT21, MT22, DK1–DK10): richel, vakken als steun (met en zonder steunen), tussenbodem en
     // dichte bovenkant, elk met de gereedschappen gemaakt
     ...d086(met, twee),
+    // bouwplan 0.8.6, stap E (LC1–LC9): de lade in een cel
+    ...e086(met, twee),
   ];
 }
 

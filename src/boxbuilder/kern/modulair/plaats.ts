@@ -9,7 +9,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
-import { niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Ruimte } from "./boom";
+import { bakIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
 
@@ -193,7 +193,7 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
     nummer: i + 1,
     kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j): OpbouwKnoop => {
       const pad = `${voor}${v.rij}.${v.vak}.${j}`;
-      return { soort: "niveau", nummer: j + 1, pad, kinderen: n.module ? [{ soort: "bak", pad, schuif: !!n.module.schuif, kinderen: vakkenVan(n.module.ruimte, `${pad}/`) }] : [] };
+      return { soort: "niveau", nummer: j + 1, pad, kinderen: bakIn(n) ? [{ soort: "bak", pad, schuif: !!bakIn(n)!.schuif, kinderen: vakkenVan(bakIn(n)!.ruimte, `${pad}/`) }] : [] };
     }),
   }));
 }
