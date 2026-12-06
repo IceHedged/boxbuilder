@@ -157,3 +157,33 @@ describe("SH3: een loep van 20:1 (de speling van een losse bak) tekent zijn patr
     expect(ver).toHaveLength(0);
   });
 });
+
+describe("MR20: band en lint op het voorblad heeft een naam in beide talen", () => {
+  it("elke bandcode van de voorbeelden en de matrix is een sleutel `band.<code>` in nl en en", () => {
+    const codes = new Set<string>();
+    for (const c of alle) for (const b of berekenTemplate(c.maak()).band ?? []) codes.add(b.code);
+    expect([...codes]).toContain("lus");
+    for (const taal of ["nl", "en"] as const) {
+      const { t } = teksten(taal);
+      for (const code of codes) expect(t(`band.${code}`), `${taal} band.${code}`).not.toBe(`band.${code}`);
+    }
+  });
+});
+
+describe("MH5 (blinde lezer): wat de lezer zonder zin niet kon zien", () => {
+  it("MR20: het beeld van de tweede lus zegt dat de bak omgedraaid is (symbool en zin)", () => {
+    const x = model("modulair-vb-naaidoos@standaard");
+    const lussen = x.beelden(/\.lussen$/).filter((b) => b.soort === "lijmen");
+    expect(lussen).toHaveLength(2);
+    expect(lussen[0]!.symbolen.map((s) => s.soort)).not.toContain("omdraaien");
+    expect(lussen[1]!.symbolen.map((s) => s.soort)).toContain("omdraaien");
+    expect(teksten("nl").t("beeld.lusLijmVolgende", { l: "15", wand: "MB1" })).toMatch(/^Draai de bak om\./);
+  });
+  it("MR25: de maat van de hoogte staat aan het eind van de steun dat de lezer ziet (links of achter)", () => {
+    const x = model("modulair-vb-schrijfdoos@standaard");
+    const aan = x.beelden(/^samen\.steunenPlaatsen/).find((b) => b.soort === "aandrukken")!;
+    const steunen = aan.delen.filter((d) => d.rol === "actie");
+    const minX = Math.min(...steunen.map((d) => d.blok.min[0]));
+    expect(aan.maten[0]!.van[0]).toBeCloseTo(minX, 3);
+  });
+});

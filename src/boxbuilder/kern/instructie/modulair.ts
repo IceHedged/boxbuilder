@@ -125,7 +125,10 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // (de steun tegen de achter- of de linkerwand: zijn binnenkant ligt naar de kijker)
     const x = alle.find((q) => q.hoogte === h && (q.zijde === "achter" || q.zijde === "links")) ?? alle.find((q) => q.hoogte === h)!;
     const z = perId.get(x.blok)!;
-    const hoek: Vec3 = [x.richting[0] > 0 ? z.min[0] : z.max[0], z.min[1], x.richting[2] > 0 ? z.min[2] : z.max[2]];
+    // MH5 (blinde lezer): aan het eind van de steun dat de lezer ziet: links (steun achter of voor) of achter (steun
+    // links of rechts); het andere eind staat achter een wand die naar de kijker toe staat
+    const langs = (as: 0 | 2): number => (x.richting[as] === 0 ? z.min[as] : x.richting[as] > 0 ? z.min[as] : z.max[as]);
+    const hoek: Vec3 = [langs(0), z.min[1], langs(2)];
     e.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: h, naam: "h", ...(i === 0 ? { hoofd: true } : {}) });
   });
   e.inBak = true;
@@ -281,7 +284,8 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
       zin: i === 0 ? zin("beeld.lusLijm", { l: g(LUS.lijm), wand: wand?.code ?? "" }) : zin("beeld.lusLijmVolgende", { l: g(LUS.lijm), wand: wand?.code ?? "" }),
       noemt: ["rolkort.lus"],
       delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
-      symbolen: [{ soort: "lijm" }],
+      // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak staat omgedraaid (de camera van KH4a)
+      symbolen: [...(i > 0 ? [{ soort: "omdraaien" as const }] : []), { soort: "lijm" }],
     });
     a.vanBinnen = true;
     // KH5a (BC2b): een wand van de bak die de lus bedekt, is laag afgesneden in plaats van doorzichtig
