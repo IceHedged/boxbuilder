@@ -60,6 +60,8 @@ export interface HStap {
   sluiting?: boolean;
   /** HL7, BV3: het aantal lusjes (één per lade). */
   lusjes?: number;
+  /** H28, MG8 (vanaf 0.8.5): de magneten in de voorwand en de voorklep (soort `sluiting`, fase 2: vóór het bekleden). */
+  magneet?: boolean;
   segment?: string;
   meetNa?: boolean;
   /** HL4: blok-ids in de tekening; `nieuw` in de accentkleur, de rest grijs. */
@@ -187,7 +189,7 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
 type Taak = { soort: "fase"; o: string; f: number } | { soort: "samen"; s: Samenvoeging } | { soort: "sluiting"; delen: string[] };
 
 /** BV7: de volgorde volgt uit de onderdelen, de fases van BV2 en de samenvoegingen. */
-function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]): Taak[] {
+function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[], magneet?: { wand: string; klep: string }): Taak[] {
   const idx = new Map(onderdelen.map((o, i) => [o.id, i]));
   const taken: { taak: Taak; sleutel: string; na: string[]; prio: [number, number] }[] = [];
   const fk = (o: string, f: number) => `${o}#${f}`;
@@ -216,6 +218,9 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
     taken.push({ taak: { soort: "sluiting", delen: sluiting }, sleutel: "sluiting", na: sluiting.map((o) => fk(o, 4)), prio: [Math.max(...sluiting.map((o) => idx.get(o) ?? 0)), 5] });
     for (const o of sluiting) taken.find((t) => t.sleutel === fk(o, 6))!.na.push("sluiting");
   }
+  // H28, MG8: de magneet zit in de voorklep vóór de voorklep op het linnen komt: buiten bekleden (fase 3) van het
+  // onderdeel met de voorklep komt na fase 2 van het onderdeel met de voorwand (daar staat de magneetstap)
+  if (magneet && magneet.wand !== magneet.klep) taken.find((t) => t.sleutel === fk(magneet.klep, 3))?.na.push(fk(magneet.wand, 2));
   const klaar = new Set<string>();
   const uit: Taak[] = [];
   while (klaar.size < taken.length) {
@@ -249,6 +254,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const sluitingIds = r.sluiting ? sluitingBlokken(r).map((b) => b.id) : [];
   const sluitingDelen = [...new Set(sluitingIds.map((id) => vanBlok.get(id)).filter((x): x is string => x !== undefined))];
   const lusjes = lusjeBlokken(r);
+  // H28, MG8: de onderdelen met de voorwand en met de voorklep
+  const magneetWand = r.magneet ? vanBlok.get(r.magneet.wand) : undefined;
+  const magneetKlep = r.magneet ? vanBlok.get(r.magneet.klep) : undefined;
   const uit: Omit<HStap, "nummer" | "aanzicht">[] = [];
   const kaal = (b: Blok3D) => b.materiaal === "karton" && !b.volgt && !sluitingIds.includes(b.id);
   const codesVan = (x: Onderdeel) => [...new Set(x.blokken.map((id) => perBlok.get(id)!).filter(kaal).map((b) => b.code))].filter((c) => kartonCodes.has(c));
@@ -301,7 +309,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   };
   const naam = (x: Onderdeel) => ({ onderdeel: x.naam ?? `onderdeel.${x.id}` });
 
-  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen)) {
+  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep } : undefined)) {
     if (taak.soort === "sluiting") {
       sluitingGedaan = true;
       const x = onderdelen.find((d) => d.id === vanBlok.get(sluitingIds[0]!))!;
@@ -390,6 +398,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       // van een vlak zonder papier
       const onder = eigen.filter((s) => s.zijde === "buiten" && (s.onderPapier || !metPapier.has(s.vlak))).map((s) => s.id);
       if (onder.length) stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw: [], codes: [], scharnieren: onder, nieuw: strokenVan(onder) });
+      // H28, MG8: de magneet komt vóór het bekleden van zijn plaat (zoals het scharnier onder het papier, N49): na het
+      // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
+      if (r.magneet && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
     }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
@@ -563,9 +574,11 @@ export function dekking(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = han
   for (const x of r.linnenScharnieren ?? []) if (!scharnieren.has(x.id)) fouten.push(`scharnier ${x.id} in geen stap`);
   if (r.sluiting && !stappen.some((s) => s.sluiting)) fouten.push("sluiting in geen stap");
   if (lusjeBlokken(r).length > 0 && !stappen.some((s) => (s.lusjes ?? 0) > 0)) fouten.push("lusje in geen stap");
+  // H28, MG8: de magneten in precies één stap
+  if (r.magneet && stappen.filter((s) => s.magneet).length !== 1) fouten.push(`magneet in ${stappen.filter((s) => s.magneet).length} stappen`);
   for (const s of stappen) {
     if (s.soort === "klaar" || s.soort === "karton") continue;
-    const focus = s.nieuw.length > 0 || s.vlak !== undefined || s.scharnieren.length > 0 || s.sluiting || s.soort === "samenvoegen" || (s.lusjes ?? 0) > 0;
+    const focus = s.nieuw.length > 0 || s.vlak !== undefined || s.scharnieren.length > 0 || s.sluiting || s.soort === "samenvoegen" || (s.lusjes ?? 0) > 0 || s.magneet;
     if (!focus) fouten.push(`stap ${s.nummer} (${s.id}) toont alleen het eindresultaat`);
   }
   if (stappen.at(-1)?.soort !== "klaar") fouten.push("de laatste stap is niet Klaar");
@@ -590,12 +603,21 @@ export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[
     const binnen = eigen.filter((s) => s.fase === 6).map((s) => s.nummer);
     const laatsteBuiten = buiten.length ? Math.max(...buiten) : -Infinity;
     const eersteBinnen = binnen.length ? Math.min(...binnen) : Infinity;
-    for (const s of eigen.filter((z) => z.soort === "lusje" || z.soort === "sluiting" || z.fase === 4)) {
+    // (H28, MG8: de magneetstap is ook van de soort sluiting, maar hoort in fase 2: de regel van fase 2 hieronder geldt)
+    for (const s of eigen.filter((z) => z.soort === "lusje" || (z.soort === "sluiting" && !z.magneet) || z.fase === 4)) {
       if (!(s.nummer > laatsteBuiten && s.nummer < eersteBinnen)) fouten.push(`${x.id}: ${s.id} (stap ${s.nummer}) niet tussen buiten en binnen bekleden`);
     }
     for (const s of eigen.filter((z) => z.fase === 2)) {
       if (buiten.length && s.nummer > Math.min(...buiten)) fouten.push(`${x.id}: scharnier onder papier (stap ${s.nummer}) na buiten bekleden`);
     }
+  }
+  // H28, MG8: de magneetstap komt vóór buiten bekleden van de voorwand (fase 2, hierboven) en vóór de stap waarin de
+  // voorklep op het linnen komt
+  const magneetStap = stappen.find((z) => z.magneet);
+  if (r.magneet && magneetStap) {
+    const klepCode = r.blokken.find((b) => b.id === r.magneet!.klep)?.code;
+    const klepStap = klepCode ? stappen.find((z) => z.soort !== "karton" && z.bouw.includes(klepCode)) : undefined;
+    if (klepStap && klepStap.nummer < magneetStap.nummer) fouten.push(`magneet (stap ${magneetStap.nummer}) na de voorklep ${klepCode} (stap ${klepStap.nummer})`);
   }
   for (const s of stappen.filter((z) => z.samenvoeging)) {
     const sv = samenvoegingen.find((x) => x.id === s.samenvoeging)!;

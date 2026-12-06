@@ -287,10 +287,15 @@ export function bouwMagneet(i: MagneetInvoer): MagneetBouw {
  * "2 staalplaatjes 14 × 14 × 1,5". Een ander hulpmiddel (de mal van de ladekast, GV3) houdt zijn regel.
  */
 export function hulpmiddelTekst(h: Hulpmiddel, taal: Taal): string {
-  const g = (n: number) => getal(taal, n);
-  if (h.code !== "magneet" && h.code !== "staal") return `${vertaal(taal, `hulpmiddel.${h.code}` as Sleutel)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
-  const naam = vertaal(taal, `hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}` as Sleutel);
-  const vorm = h.code === "magneet" ? ` ${vertaal(taal, `magneet.vorm.${h.vorm ?? "blok"}` as Sleutel)}` : "";
+  return hulpmiddelRegel(h, { t: (sleutel) => vertaal(taal, sleutel as Sleutel), g: (n) => getal(taal, n) });
+}
+
+/** H28, MG4 (MM6): dezelfde regel met de teksten van de aanroeper (het voorblad van de PDF, het resultaatpaneel). */
+export function hulpmiddelRegel(h: Hulpmiddel, tk: { t: (sleutel: string) => string; g: (n: number) => string }): string {
+  const g = tk.g;
+  if (h.code !== "magneet" && h.code !== "staal") return `${tk.t(`hulpmiddel.${h.code}`)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
+  const naam = tk.t(`hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`);
+  const vorm = h.code === "magneet" ? ` ${tk.t(`magneet.vorm.${h.vorm ?? "blok"}`)}` : "";
   const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
   return `${h.aantal} ${naam}${vorm} ${maat}`;
 }

@@ -14,7 +14,6 @@ import { inkepingenOpVel } from "../src/boxbuilder/teken/aftekentekening";
 import { voorbladTemplate } from "../src/boxbuilder/teken/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { inhoudVan } from "../src/boxbuilder/teken/tegel";
-import { composities, CONTROLES, proef, telling } from "./helpers/composities";
 
 const nieuw = (): Ontwerp => nieuwOntwerpVan("magneetdoos", "nl", undefined, "Magneetdoos");
 const met = (s: Partial<Sluiting>): Ontwerp => ({ ...nieuw(), sluiting: { aantal: "auto", penLengte: 30, ...s } });
@@ -150,14 +149,9 @@ describe("MG10, MM8: het recept van de magneet", () => {
   });
 });
 
-describe("MM12, MT6: de beeldcontrole op de Magneetdoos: 0 fouten op elke controle", () => {
-  // (de hele matrix, 3 maatvarianten: GEVAL=magneetdoos ZWAAR=1 npx vitest run tests/composities.zwaar.test.ts)
-  it("MG10, MG14: de standaardmaat", () => {
-    const c = composities().find((x) => x.id === "magneetdoos@standaard")!;
-    const t = telling(proef(c));
-    expect(Object.fromEntries(CONTROLES.filter((k) => t[k]! > 0).map((k) => [k, t[k]]))).toEqual({});
-  });
-});
+// MM12, MT6: de hele beeldcontrole op de Magneetdoos (3 maatvarianten en andere magneten) duurt 1 tot 2 s per ontwerp
+// (W1) en staat in tests/h28-magneet.zwaar.test.ts (ZWAAR=1). De matrix: GEVAL=magneetdoos ZWAAR=1 npx vitest run
+// tests/composities.zwaar.test.ts.
 
 describe("MG11, MM11: de veiligheidsregel op het voorblad", () => {
   const voorblad = (o: Ontwerp) => {
