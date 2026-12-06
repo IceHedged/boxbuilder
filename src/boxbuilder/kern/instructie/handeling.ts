@@ -205,6 +205,11 @@ export interface Beeld {
   vanBinnen?: boolean;
   /** KH4: dit beeld is dezelfde handeling van achter gezien. */
   vanAchter?: boolean;
+  /**
+   * KH5a, H27 MR25: de handeling gebeurt binnen in een bak (een steun tegen de wand, een bak in zijn vak): een wand die
+   * het doel bedekt, is laag afgesneden (doorsnede) in plaats van doorzichtig, zoals bij binnen bekleden.
+   */
+  inBak?: boolean;
   /** BT9: een fout-beeld (✗) naast het goede beeld. */
   fout?: boolean;
   /** TS1, TS2: de zin, uit de handeling. */

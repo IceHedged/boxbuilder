@@ -76,6 +76,8 @@ const ontwerpSchema = z.object({
     binnenbodem: z.enum(["karton", "papier"]).optional(),
     vmin: positief.optional(),
     vmax: positief.optional(),
+    // H27, MS4 (MK9): de pasregels; een bestand zonder deze waarden gebruikt de standaard
+    pas: z.object({ losseBak: nietNegatief.optional(), schuifbak: nietNegatief.optional(), bovenrand: nietNegatief.optional() }).optional(),
   }),
   // Bouwplan 0.8.4, MP3 (G2): de naam van het materiaalprofiel, optioneel
   materiaalprofiel: z.string().optional(),

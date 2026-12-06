@@ -39,7 +39,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
         if (vast.length >= 2 && laag.some((n) => !n.vastgezet)) uit.push({ code: "vast", pad: vast[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), a: vast[0]!.niveau + 1, ha: vast[0]!.hoogte!, b: vast[1]!.niveau + 1, hb: vast[1]!.hoogte!, som, Hr: r.Hr } });
         // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
-        else for (const n of laag) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
+        // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
+        else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
       }
       for (const n of v.niveaus) {
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15

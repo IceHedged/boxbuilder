@@ -17,6 +17,8 @@ export interface Steun {
   /** MR2: karton, naar beneden op 0,5. */
   lengte: number;
   hoogte: number;
+  /** MR2: de vrije lengte vóór het afronden (exact). */
+  vrij: number;
   /** MR12: de afstand van de wand tot de steun: de beklede dikte van de hogere steunen aan dezelfde zijde. */
   afstand: number;
   /** MR2: de afstand van het begin van de zijde tot de steun (steunen die al aan zijn uiteinden staan). */
@@ -56,7 +58,7 @@ export function steunenVan(b: number, h: number, dragers: (Drager | undefined)[]
       // MR2: hoogte = de som van de niveaus eronder − p; lengte = de vrije lengte; beide naar beneden op 0,5 (H1.1)
       const lengte = rondKarton(vrij, "in");
       const hoogte = rondKarton(onder[j]! - p, "in");
-      uit.push({ zijde, niveau: j, lengte, hoogte, afstand: aantal(zijde) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t } });
+      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t } });
     }
   }
   return uit;

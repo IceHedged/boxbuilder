@@ -9,7 +9,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { composities, CONTROLES, leesNullijn, NULLIJN, proef, schrijfNullijn, telling, type Nullijn } from "./helpers/composities";
 
 const kies = process.env.GEVAL?.split(",");
-const alle = composities().filter((c) => !kies || kies.some((k) => c.id.startsWith(k)));
+// de kaarten van 0.8.5 (modulaire doos, Magneetdoos) hebben hun eigen matrix met een eigen nullijn (MT2, MT6):
+// tests/h27-matrix.zwaar.test.ts
+const alle = composities().filter((c) => !/^(modulair-|magneetdoos)/.test(c.kaart) && (!kies || kies.some((k) => c.id.startsWith(k))));
 const perOntwerp: Nullijn["perOntwerp"] = {};
 const voorbeelden: Nullijn["voorbeelden"] = {};
 

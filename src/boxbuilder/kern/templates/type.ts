@@ -7,6 +7,7 @@ import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import type { BouwplanFunctie } from "../bouwplan";
 import type { Modulair } from "../modulair/boom";
+import type { ModulairPlan } from "../modulair/modules";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -78,6 +79,8 @@ export interface TemplateResultaat {
   hulpmiddelen?: { code: string; lengte: number; breedte: number; aantal: number }[];
   /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
   botsing?: boolean;
+  /** H27, MR21 (bouwplan 0.8.5): de modules van een modulaire doos (steunen, losse bakken) voor het bouwplan. */
+  modulair?: ModulairPlan;
   /** H17, BT1: bakkentoren: per laag de helft en de onderkant van de bak. */
   lagen?: { i: number; helft: "A" | "B"; y0: number }[];
 }

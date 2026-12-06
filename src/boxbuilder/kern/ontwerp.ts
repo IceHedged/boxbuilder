@@ -147,6 +147,8 @@ export interface Instellingen {
   /** C3, H12: kleinste vakzijde (standaard 20) en grootste verhouding (standaard 4). */
   vmin: number;
   vmax: number;
+  /** H27, MS4 (bouwplan 0.8.5 MK9): de pasregels van de modulaire doos (MS1–MS3); ontbreekt = de standaard. */
+  pas?: { losseBak?: number; schuifbak?: number; bovenrand?: number };
 }
 
 /**

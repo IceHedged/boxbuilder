@@ -15,6 +15,12 @@ export const STANDAARD_PASREGELS: Pasregels = { losseBak: 1.0, schuifbak: 1.0, b
 
 /** H27, MS4: de pasregels van een ontwerp (uit het materiaalprofiel); een bestand zonder deze waarden: de standaard. */
 export function pasregels(o: Pick<Ontwerp, "instellingen">): Pasregels {
-  const eigen = (o.instellingen as { pas?: Partial<Pasregels> }).pas ?? {};
+  const eigen = o.instellingen.pas ?? {};
   return { ...STANDAARD_PASREGELS, ...Object.fromEntries(Object.entries(eigen).filter(([, w]) => typeof w === "number")) };
 }
+
+/** MS4: gelijk aan de standaard? Dan staat er niets in het bestand. */
+export const isStandaardPas = (x: Pasregels): boolean => PASVELDEN.every((k) => x[k] === STANDAARD_PASREGELS[k]);
+
+/** MS4: de velden van de groep Pasregels in het materiaalprofiel, in deze volgorde. */
+export const PASVELDEN = ["losseBak", "schuifbak", "bovenrand"] as const;

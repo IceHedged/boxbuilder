@@ -8,8 +8,11 @@ import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
+import type { BakPlaats, SteunPlaats } from "./modulair/modules";
 
-export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank";
+export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank"
+  // H27, MR21 (vanaf 0.8.5): de steunen van één vak van een modulaire doos
+  | "steun";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
@@ -62,6 +65,12 @@ export interface Samenvoeging {
   plaat?: string;
   /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */
   eerst?: boolean;
+  /** H27, MR24: deze samenvoeging komt ná deze samenvoegingen (een bak met zijn eigen bakken erin; het laagste niveau eerst). */
+  na?: string[];
+  /** H27, MR23 (MK5, L4): steunen plaatsen: per steun de wand en de richting; niet uit het contact geraden. */
+  steunen?: SteunPlaats[];
+  /** H27, MR24: bak passen: per exemplaar de cel (vak, niveau, speling). */
+  cel?: BakPlaats[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
   kop?: SamenTekst;
   uitleg?: SamenTekst;

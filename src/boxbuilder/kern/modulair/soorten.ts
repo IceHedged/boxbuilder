@@ -1,0 +1,122 @@
+// H27 (bouwplan 0.8.5, stap G; plan AR3, AR4): de twee modules van de modulaire doos als `ModuleSoort`: de steunen
+// van één vak (MR2, MR12, MR13) en de losse bak (MR4, MR5, MR19, MR20). Zij rekenen zelf niets uit: zij lezen wat de
+// ene motor (`MODULAIR`, G6) voor een voorbeeld oplevert en geven het deel van de module terug, zodat het contract
+// (AR3, `contractFouten`) het kan toetsen. Geen DOM.
+import type { Ontwerp } from "../ontwerp";
+import type { TemplateResultaat } from "../templates/type";
+import { MODULAIR } from "./bouw";
+import { doosMaten } from "./cellen";
+import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
+import { GROEP_LUS } from "./modules";
+import { voorbeeld } from "./voorbeelden";
+
+/** De parameter die de hoogte van een niveau draagt (MR18); eigenaar van de greep op een steun (ME3). */
+export const MAAT_NIVEAU = "niveauhoogte";
+/** De speling van een losse bak per zijde (MS1, MS2); vrij te geven (ME2). */
+export const MAAT_SPELING = "speling";
+
+interface Deel {
+  r: TemplateResultaat;
+  /** De ids van de onderdelen van deze module in dit ontwerp. */
+  ids: string[];
+}
+
+/** AR3 (2)–(5): de blokken, onderdelen, samenvoegingen en vlakken van de onderdelen `ids`; elk ander onderdeel is de gastheer. */
+function deelVan({ r, ids }: Deel, richting: (samen: string) => [number, number, number], plaat?: (samen: string) => string): Pick<ModuleUitvoer, "blokken" | "onderdelen" | "samen" | "bekleding"> {
+  const plan = MODULAIR.bouwplan(r, r.bekleding);
+  const onderdelen = plan.delen.filter((d) => ids.includes(d.id));
+  const blokken = r.blokken.filter((b) => onderdelen.some((d) => d.bij(b)) || (b.groep === GROEP_LUS && ids.some((id) => r.modulair!.bakken.some((x) => x.id === id && x.exemplaren.some((e) => e.blokken.includes(b.id.slice("lus.".length)))))));
+  const samen: ModuleSamen[] = plan.samen
+    .filter((s) => ids.includes(s.delen.at(-1)!))
+    .map((s) => {
+      const delen = s.delen.map((d) => (ids.includes(d) ? d : GASTHEER));
+      return { ...s, delen, richting: richting(s.id), fase: Object.fromEntries(delen.map((d) => [d, 6])), ...(plaat ? { plaat: plaat(s.id) } : {}) };
+    });
+  // de naam van een genummerd onderdeel staat in de teksten met "#" op de plaats van elk getal (i18n: `vertaal`)
+  return { blokken, onderdelen: onderdelen.map((d) => ({ ...d, naam: `onderdeel.${d.id.replace(/\d+/g, "#")}`, bij: (b) => d.bij(b) || (b.groep === GROEP_LUS && blokken.includes(b) && d.id === ids.find((id) => r.modulair!.bakken.some((x) => x.id === id && x.exemplaren.some((e) => e.blokken.includes(b.id.slice("lus.".length)))))) })), samen, bekleding: r.bekleding.filter((v) => ids.some((id) => v.id === id || v.id.startsWith(`${id}.`))) };
+}
+
+/** MR18: de vastgezette of afgeleide hoogte van het niveau onder de eerste steun (de eigenaar van zijn greep). */
+function steunUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.steunen ?? [];
+  const codes = new Set(soorten.flatMap((s) => s.codes));
+  // MR18: de hoogte van niveau 1 van het eerste vak met steunen
+  const niveau1 = doosMaten(o).vakken.find((v) => v.niveaus.length > 1)?.niveaus[0]?.hoogte;
+  const deel = deelVan(
+    { r, ids: soorten.map((s) => s.id) },
+    // MR23: de richting staat in de samenvoeging (naar de wand toe)
+    (id) => soorten.find((s) => `steunenPlaatsen.${s.id.slice("steunen.".length)}` === id)!.exemplaren[0]![0]!.richting,
+    // MR23: de wand: de lange wand (achter, voor) of de korte wand (links, rechts) van de gastheer
+    (id) => (["achter", "voor"].includes(soorten.find((s) => `steunenPlaatsen.${s.id.slice("steunen.".length)}` === id)!.exemplaren[0]![0]!.zijde) ? "B" : "C"),
+  );
+  return {
+    karton: r.karton.filter((d) => codes.has(d.code)),
+    // MR2: de steun is p lager dan de vloer van zijn niveau; de hoogte van het niveau is de eigenaar (ME1)
+    afgeleid: niveau1 === undefined ? {} : { [MAAT_NIVEAU]: niveau1 },
+    ...deel,
+    beweging: [],
+    // ME3: één greep per vak: de bovenkant van de steun (as y), eigenaar: de hoogte van het niveau eronder
+    grepen: soorten.map((s) => ({ blok: s.exemplaren[0]![0]!.blok, as: "y" as const, eigenaar: MAAT_NIVEAU })),
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => STEUN.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+function bakUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.bakken ?? [];
+  const codes = new Set(soorten.flatMap((b) => [b.codes.A, b.codes.B, b.codes.C]));
+  const eerste = soorten[0]?.exemplaren[0];
+  return {
+    karton: r.karton.filter((d) => codes.has(d.code)),
+    afgeleid: eerste ? { [MAAT_SPELING]: Math.max(eerste.speling.lengte, eerste.speling.breedte) } : {},
+    // MR24: de bak zakt recht in zijn cel
+    ...deelVan({ r, ids: soorten.map((b) => b.id) }, () => [0, -1, 0]),
+    // MR19: de beweging van de schuifbak (schuifweg) komt met de bediening (stap I)
+    beweging: [],
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => LOSSE_BAK.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** Een voorbeeld dat een kader breekt (MR22): de app meldt het, met de remedie. */
+const metNiveau1 = (o: Ontwerp, hoogte: number): Ontwerp => {
+  const m = o.modulair!;
+  const sleutel = Object.keys(m.ruimte.inhoud)[0]!;
+  const vak = m.ruimte.inhoud[sleutel]!;
+  return { ...o, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { ...m.ruimte.inhoud, [sleutel]: vak.map((n, i) => (i === 0 ? { ...n, hoogte: { waarde: hoogte, bron: "gebruiker" as const, status: "vastgezet" as const } } : n)) } } } };
+};
+
+/** H27, MR2, MR12, MR13, MR21, MR23: de steunen van één vak. */
+export const STEUN: ModuleSoort<Ontwerp> = {
+  id: "steun",
+  naam: "module.steun",
+  bereken: steunUitvoer,
+  voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), metNiveau1(voorbeeld("naaidoos"), 90)],
+  begrippen: { [MAAT_NIVEAU]: { begrip: "hoogte", plaats: "binnen" } },
+  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen", "huitleg.steunenBekleden"],
+  meldingen: [
+    { code: "kader-niveaus", remedie: "weiger.niveaus.remedie" },
+    { code: "kader-niveauhoogte", remedie: "weiger.niveauhoogte.remedie" },
+    { code: "kader-vast", remedie: "melding.kader-vast.remedie" },
+  ],
+  tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
+};
+
+/** H27, MR4, MR5, MR16, MR19, MR20, MR21, MR24: de losse bak (ook de schuifbak en de bak in een bak). */
+export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
+  id: "losseBak",
+  naam: "module.losseBak",
+  bereken: bakUitvoer,
+  voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), voorbeeld("bakInBak"), metNiveau1(voorbeeld("naaidoos"), 82)],
+  begrippen: { [MAAT_SPELING]: { begrip: "speling", plaats: "binnen" } },
+  teksten: ["beeld.bakOpSteunen", "beeld.bakInVak", "beeld.bakPast", "beeld.schuifbakPast", "beeld.lusLijm", "beeld.lusLijmVolgende", "beeld.lusAan"],
+  meldingen: [
+    { code: "kader-bakken", remedie: "weiger.bakken.remedie" },
+    { code: "kader-bakhoogte", remedie: "weiger.bakhoogte.remedie" },
+    { code: "kader-vak", remedie: "weiger.vak.remedie" },
+  ],
+  tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
+};

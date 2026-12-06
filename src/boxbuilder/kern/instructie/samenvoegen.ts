@@ -11,6 +11,7 @@ import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verpl
 import { Beelden, delenVan, g, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
+import { bakPassen, steunenPlaatsen } from "./modulair";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -69,6 +70,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     }
     return scharnierBeelden(c, dicht, s.scharnieren, uit);
   }
+  // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
+  if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
+  if (s.cel) return bakPassen(c, s, uit);
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);

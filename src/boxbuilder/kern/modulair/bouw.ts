@@ -6,7 +6,11 @@ import type { Ontwerp } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
+import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
+import { doosMaten } from "./cellen";
+import { kaderFouten } from "./kaders";
+import { bouwModules, modulesBouwplan } from "./modules";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
 
 /** H27, MA2: de template die de basisdoos uitrekent. */
@@ -37,14 +41,37 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   // MA2, MA3: de basisdoos is O1 of O2, ongewijzigd
   const basis = basisTemplate(m).bereken(basisOntwerp(o));
-  return { ...basis, template: "modulair", meldingen: [...basis.meldingen, ...meldingenZonderVak(m)] };
+  const doos = doosMaten(o);
+  // MR22, MK11: een maat die een kader breekt, gaat door; de app meldt wat niet past, met de remedie
+  const kaders: TemplateMelding[] = kaderFouten(o, doos).map((f) => ({ code: `kader-${f.code}`, waarden: f.waarden }));
+  const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
+  // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
+  const { t, p } = dikten(o);
+  const A = basis.blokken.find((b) => b.id === "A");
+  const seg = basis.segmenten[SEGMENT_DOOS];
+  const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0)) return { ...basis, template: "modulair", meldingen };
+  // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
+  const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
+  return {
+    ...basis,
+    template: "modulair",
+    karton: [...basis.karton, ...mod.karton],
+    blokken: [...basis.blokken, ...mod.blokken],
+    bekleding: [...basis.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
+    segmenten: { ...basis.segmenten, ...mod.segmenten },
+    ...(mod.band.length ? { band: [...(basis.band ?? []), ...mod.band] } : {}),
+    meldingen,
+    modulair: mod.plan,
+  };
 }
 
 /** OD4, AR2: de onderdelen en samenvoegingen: die van de basisdoos (O1 of O2), en daarna die van de modules (stap G). */
 function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan {
   // de basisdoos is te herkennen aan zijn kast (O2) of het ontbreken ervan (O1)
   const basis = r.blokken.some((b) => b.groep === "kast") ? O2 : O1;
-  return basis.bouwplan(r, bekleding);
+  // MR21, MR23, MR24: daarna de steunen en de losse bakken
+  return modulesBouwplan(r, basis.bouwplan(r, bekleding));
 }
 
 /** MU12: de kaarten van de groep Modulair: Lege basisdoos, Naaidoos en Schrijfdoos. */

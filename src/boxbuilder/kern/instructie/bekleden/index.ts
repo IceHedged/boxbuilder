@@ -330,7 +330,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     let exemplaar = 0;
     // SC4, SC6, N52 (O19): het vel van een schot hoort bij dat schot (de naam van het vel begint met de code: "SL",
     // "SK.1"). Alleen dat schot staat in de beelden van dit vel; een ander schot heeft zijn eigen vel.
-    if (soort === "schot" && x?.soort === "schotten") {
+    if (soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun")) {
       const doelCode = deel.naam.split(".")[0]!;
       const eigen = karton.filter((b) => b.code === doelCode);
       if (eigen.length && eigen.length < karton.length) {
@@ -350,7 +350,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
     // de doelplaten.
     // N56 d: een deel dat naar een plaat heet ("SD.1" bij de binnenvellen van een schaal van D4), komt op die plaat
-    const codeDoel = soort === "schot" && x?.soort === "schotten" ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
+    const codeDoel = soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun") ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
     // N50: het midden van het kruis komt op de bodem: de plaat van het vlak die geen wand en geen klep is
     const bodemDoel = v.extra?.klep && v.extra.wanden ? [...zijden.keys()].filter((id) => id !== v.extra!.klep!.blok && !Object.values(v.extra!.wanden!).includes(id)) : [];
     const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : bodemDoel.length ? new Set(bodemDoel) : undefined;
@@ -843,6 +843,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
+      // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
+      if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: "beeld.steunFlappen" };
       const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
       // BR7d (plan 0.8.1, P8): een flap aan een flap noemt het paneel waar de eerste flap aan vastzit (nooit "de flap
       // van de flap")

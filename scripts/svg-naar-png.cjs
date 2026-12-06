@@ -13,7 +13,12 @@ try {
   const doel = process.argv[3] ?? path.join(map, "..", "png");
   fs.mkdirSync(doel, { recursive: true });
   const opties = fs.existsSync("/opt/pw-browsers/chromium") ? {} : {};
-  const browser = await chromium.launch(opties).catch(() => chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }));
+  // (0.8.5: zonder de Chromium van Playwright: de browser van het systeem, Edge of Chrome)
+  const browser = await chromium
+    .launch(opties)
+    .catch(() => chromium.launch({ channel: "msedge" }))
+    .catch(() => chromium.launch({ channel: "chrome" }))
+    .catch(() => chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }));
   const page = await browser.newPage({ viewport: { width: 1188, height: 840 }, deviceScaleFactor: Number(process.env.SCHAAL ?? 2) });
   for (const f of fs.readdirSync(map).filter((x) => x.endsWith(".svg")).sort()) {
     const svg = fs.readFileSync(path.join(map, f), "utf8").replace(/width="297mm" height="210mm"/, 'width="1188" height="840"');

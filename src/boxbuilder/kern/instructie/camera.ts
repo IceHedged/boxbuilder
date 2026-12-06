@@ -113,7 +113,8 @@ export function rondeSchaal(s: number): number {
 const heeftActie = (b: Beeld) => b.delen.some((d) => d.rol === "actie") || b.papier.some((p) => p.actie) || (b.doel?.length ?? 0) > 0;
 const doelVan = (b: Beeld) => {
   const doel = new Set((b.doel ?? []).map((d) => `${d.blok}#${d.index}`));
-  return (v: Veelhoek) => v.actie === true || doel.has(v.id);
+  // (O7, zoals BC2: een eerder geplakt paneel op het doelvlak hoort bij dat vlak; H27, MR20: de lus komt op de omslag)
+  return (v: Veelhoek) => v.actie === true || doel.has(v.id) || (v.vastOp !== undefined && doel.has(v.vastOp));
 };
 
 /** KH3: de camera met de meeste zichtbaarheid van de actiedelen (zonder geest); gelijk (± 2 %): boven-voor-rechts. */
@@ -271,7 +272,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
-      maakGeesten(b, 90, binnen);
+      maakGeesten(b, 90, binnen || !!b.inBak);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       volgBlok(b);
