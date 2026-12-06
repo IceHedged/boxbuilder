@@ -594,8 +594,9 @@ describe("DK7 (lade): een cel met een lade onder een vast dek is bereikbaar", ()
 });
 
 describe("MR30 (lade): de gum haalt weg: module (lade) → dek → niveau", () => {
-  // H27, MR30: Sieradendoos, de cel met de lade: klik 1 haalt de lade weg (de melding "niet bereikbaar" volgt), klik 2 de
-  // tussenbodem van 258 × 158, klik 3 het niveau.
+  // H27, MR30 (besluit V54): Sieradendoos, de cel met de lade: klik 1 haalt de lade weg (de melding "niet bereikbaar"
+  // volgt), klik 2 de tussenbodem van 258 × 158, klik 3 weigert (boven niveau 1 ligt de losse bak op niveau 2). Daarna op
+  // niveau 2: klik 4 haalt de losse bak weg, klik 5 het niveau; vak 1 heeft dan nog één niveau.
   const gum1 = eens(() => alsOntwerp(pasToe(sier(), { soort: "gum" }, "0.0.0")));
   const gum2 = eens(() => alsOntwerp(pasToe(gum1(), { soort: "gum" }, "0.0.0")));
   it("MR30: klik 1: de lade is weg, het dek blijft liggen; de melding 'niet-bereikbaar' volgt", () => {
@@ -613,9 +614,15 @@ describe("MR30 (lade): de gum haalt weg: module (lade) → dek → niveau", () =
     expect(dekIn(gum2(), "0.0", 0)).toBeUndefined();
     expect(berekenTemplate(gum2()).karton.filter((d) => d.lengte === 258 && d.breedte === 158)).toEqual([]);
   });
-  it("MR30: klik 3: het niveau is weg (vak 1 heeft nog één niveau)", () => {
-    const gum3 = alsOntwerp(pasToe(gum2(), { soort: "gum" }, "0.0.0"));
-    expect(niveausIn(gum3)).toHaveLength(1);
+  it("MR30, V54: klik 3 op niveau 1 weigert: boven dit niveau ligt nog een niveau ('gumNiveau')", () => {
+    weigert(gum2(), { soort: "gum" }, "0.0.0", "gumNiveau");
+  });
+  it("MR30, V54: klik 4 op niveau 2 haalt de losse bak weg, klik 5 het niveau (vak 1 heeft nog één niveau)", () => {
+    const gum4 = alsOntwerp(pasToe(gum2(), { soort: "gum" }, "0.0.1"));
+    expect(moduleIn(gum4, "0.0", 1)).toBeUndefined();
+    expect(niveausIn(gum4)).toHaveLength(2);
+    const gum5 = alsOntwerp(pasToe(gum4, { soort: "gum" }, "0.0.1"));
+    expect(niveausIn(gum5)).toHaveLength(1);
   });
 });
 

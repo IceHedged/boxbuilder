@@ -127,6 +127,21 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(lijst).toMatch(/\| V14 \|/);
   });
 
+  it("de besluiten na stap E (V53–V62) staan in 27.19 en in de regels die ze noemen", () => {
+    // 27.19: V53–V62 (besluit gebruiker na stap E, 6 dec 2026)
+    const lijst = tussen("### 27.19", "### 27.20");
+    for (const v of reeks("V", 53, 62)) expect(lijst, v).toContain(`| ${v} |`);
+    const rij = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    // V54: MR30, klik 3 weigert; V56: BK1, de hoek o × o; V59: LT1, LT2; V60: LC6, kader-lade; V61: MR26; V62: LC1
+    expect(rij("MR30")).toMatch(/klik 3 weigert.*klik 4.*klik 5/);
+    expect(heel).toMatch(/Onder de zij-omslag van een volle opening vervalt de hoek o × o/);
+    expect(rij("LT1")).toMatch(/V59/);
+    expect(rij("LT2")).toMatch(/V59/);
+    expect(rij("LC6")).toContain("`kader-lade`");
+    expect(rij("MR26")).toMatch(/voor, rechts, achter, links/);
+    expect(rij("LC1")).toMatch(/geen eigen gereedschap `kant`/);
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);
