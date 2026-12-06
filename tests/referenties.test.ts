@@ -5,11 +5,12 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { leesReferentie, referentieKaarten, referentieLicht, zonderBeelden, REFERENTIE_MAP } from "../scripts/referenties";
 
-describe("stap A: referenties van de 19 kaarten en de fixtures van 0.8", () => {
+describe("stap A: referenties van de 19 kaarten en de fixtures van 0.8; stap L: de vijf van 0.8.5", () => {
   const kaarten = referentieKaarten();
 
-  it("A2: 19 kaarten en 2 fixtures, elk met een bestand; geen bestand te veel", () => {
-    expect(kaarten).toHaveLength(21);
+  it("A2: 19 kaarten en 2 fixtures, en de 5 van 0.8.5 (3.5, MM12), elk met een bestand; geen bestand te veel", () => {
+    expect(kaarten).toHaveLength(26);
+    expect(kaarten.slice(21).map((k) => k.naam)).toEqual(["magneetdoos", "modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-bakInBak"]);
     const bestanden = readdirSync(REFERENTIE_MAP).filter((f) => f.endsWith(".json")).sort();
     expect(bestanden).toEqual(kaarten.map((k) => `${k.naam}.json`).sort());
   });
