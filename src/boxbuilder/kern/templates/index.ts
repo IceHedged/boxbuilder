@@ -16,6 +16,7 @@ import { D4 } from "./d4-vleugelkubus";
 import { D6 } from "./d6-molenwiek";
 import { D7 } from "./d7-middenklep";
 import { VEELHOEK } from "./veelhoekbak";
+import { MAGNEETDOOS } from "./magneetdoos";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -111,6 +112,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   d6: D6,
   d7: D7,
   veelhoek: VEELHOEK,
+  magneetdoos: MAGNEETDOOS,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {
@@ -214,6 +216,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "o1", naam: "template.o1" },
   { template: "o1", preset: "pennenbak", naam: "preset.pennenbak" },
   { template: "o2", naam: "template.o2" },
+  // H28, MG14 (0.8.5, MM9): de Magneetdoos, in de groep Dozen direct na de scharnierdoos
+  { template: "magneetdoos", naam: "template.magneetdoos" },
   { template: "o3a", naam: "template.o3a" },
   { template: "o3", naam: "template.o3" },
   { template: "o4", naam: "template.o4" },

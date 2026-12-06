@@ -19,7 +19,8 @@ import { rekenSom, stapVan } from "../../src/boxbuilder/ui/som";
 
 const talen = [nl as Record<string, string>, en as Record<string, string>];
 
-describe("BG9: elke parameter van alle 19 templates heeft een regel in begrippen.ts", () => {
+// 0.8.5 (H28, MG14): de 19 kaarten van 0.8 en de Magneetdoos
+describe("BG9: elke parameter van alle templates heeft een regel in begrippen.ts", () => {
   for (const k of KAARTEN) {
     test(`${k.template}${k.preset ? ` (${k.preset})` : ""}`, () => {
       const info = TEMPLATE_INFO[k.template];

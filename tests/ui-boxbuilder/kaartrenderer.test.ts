@@ -11,13 +11,14 @@ import { GROEPEN, sleutelVan } from "../../src/boxbuilder/ui/hoofdmenu/groepen";
 const r = (id: TemplateId, preset?: string) => berekenTemplate(nieuwOntwerpVan(id, "nl", preset));
 
 describe("BB-B7, HM2: twee groepen templates", () => {
-  it("Dozen (12) en Kasten en lades (7), elke kaart precies één keer", () => {
+  // 0.8.5 (H28, MG14): de Magneetdoos erbij in de groep Dozen: 12 → 13 dozen, 19 → 20 kaarten
+  it("Dozen (13) en Kasten en lades (7), elke kaart precies één keer", () => {
     expect(GROEPEN.map((g) => [g.id, g.kaarten.length])).toEqual([
-      ["dozen", 12],
+      ["dozen", 13],
       ["kasten", 7],
     ]);
     const alle = GROEPEN.flatMap((g) => g.kaarten);
-    expect(new Set(alle).size).toBe(19);
+    expect(new Set(alle).size).toBe(20);
     expect([...alle].sort()).toEqual(KAARTEN.map(sleutelVan).sort());
   });
 

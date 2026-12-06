@@ -136,6 +136,20 @@ const ontwerpSchema = z.object({
       lusPositie: parameter(nietNegatief).optional(),
       // SG6: versleepte plaatsen
       posities: z.array(nietNegatief).optional(),
+      // H28, MG1 (0.8.5, MM1): de soort; ontbreekt = het gedrag van 0.8.4 (G2)
+      soort: z.enum(["pen", "magneet", "geen"]).optional(),
+      // H28, MG3, MG4, MG12 (MM2): de magneet en de vastgezette plaatsen
+      magneet: z
+        .object({
+          vorm: z.enum(["blok", "schijf"]),
+          l: positief,
+          b: positief,
+          d: positief,
+          paar: z.enum(["magneet", "staal"]),
+          symmetrisch: z.boolean(),
+          plaatsen: z.array(z.object({ x: nietNegatief, y: nietNegatief })).optional(),
+        })
+        .optional(),
     })
     .optional(),
   // SG2, SG5: plaats van de lusjes

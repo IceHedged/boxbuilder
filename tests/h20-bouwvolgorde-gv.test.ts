@@ -81,7 +81,8 @@ const STUKKEN_060: Record<string, number> = { kraagdoos: 8, o1: 7, "o1-pennenbak
 /** Nieuwe vlakken in 0.6.1: bakkentoren dak en bodem binnen (F6c, 4 driehoeken), D6 koker.binnen (F7b, 4 vakken). */
 // BB15 (plan 0.8, besluit gebruiker): D4 heeft per schaal ook een binnenstrook van linnen (+2)
 // N50 (plan 0.8.1, besluit gebruiker): D7 heeft naast de buitenstrook een binnenstrook van linnen aan de klep (+1)
-const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4, d4: 2, d7: 1 };
+// 0.8.5 (H28, MG14): de Magneetdoos is een nieuwe kaart (niet in 0.6.0): 7 stukken, 2 minder dan de scharnierdoos met schot
+const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4, d4: 2, d7: 1, magneetdoos: 7 };
 
 describe("GV7: minder stukken papier", () => {
   for (const k of KAARTEN) {
@@ -89,7 +90,7 @@ describe("GV7: minder stukken papier", () => {
     it(naam, () => {
       const o = nieuwOntwerpVan(k.template, "nl", k.preset);
       const n = berekenPapier(o, berekenTemplate(o)).flatMap((x) => x.keuzes).reduce((s, x) => s + x.optie.delen.length, 0);
-      expect(n).toBeLessThanOrEqual(STUKKEN_060[naam]! + (NIEUW[naam] ?? 0));
+      expect(n).toBeLessThanOrEqual((STUKKEN_060[naam] ?? 0) + (NIEUW[naam] ?? 0));
       if (naam === "o5" || naam === "d2") expect(n).toBeLessThan(STUKKEN_060[naam]!);
     });
   }

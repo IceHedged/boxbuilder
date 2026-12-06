@@ -285,14 +285,17 @@ describe("MG6, MM4: grenzen met melding en remedie", () => {
     expect(magneetRand(MAGNEET_STANDAARD)).toBe(10);
     expect(magneetRand({ ...MAGNEET_STANDAARD, b: 5 })).toBe(10);
     expect(magneetRand({ ...MAGNEET_STANDAARD, vorm: "schijf", l: 12, b: 12 })).toBe(11);
-    // y = 8 is te laag
+    // y = 8 is te laag (het voorbeeld van MG6): de voorwand is de bron, dus de app noemt de afstand op de voorwand
     const r = berekenTemplate(met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, plaatsen: [{ x: 45, y: 8 }, { x: 159, y: 11 }] } }));
     const m = r.meldingen.filter((x) => x.code === "magneet-rand");
-    expect(m).toEqual([{ code: "magneet-rand", waarden: { afstand: 7.5, minimum: 10 } }]);
-    expect(meldingTekst(m[0]!)).toBe("De magneet ligt 7,5 van de rand (minimum 10). Sleep hem naar binnen of kies Automatisch.");
-    // de regel van het document: 8 van de rand van de voorwand bij een klep tot op de onderrand
+    expect(m).toEqual([{ code: "magneet-rand", waarden: { afstand: 8, minimum: 10 } }]);
+    expect(meldingTekst(m[0]!)).toBe("De magneet ligt 8 van de rand (minimum 10). Sleep hem naar binnen of kies Automatisch.");
+    // ook langs de lengte: 8 van de linkerrand
     const o = met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, plaatsen: [{ x: 8, y: 30 }, { x: 159, y: 30 }] } });
-    expect(meldingTekst(berekenTemplate(o).meldingen.find((x) => x.code === "magneet-rand")!)).toBe("De magneet ligt 8 van de rand (minimum 10). Sleep hem naar binnen of kies Automatisch.");
+    expect(berekenTemplate(o).meldingen.filter((x) => x.code === "magneet-rand")).toEqual([{ code: "magneet-rand", waarden: { afstand: 8, minimum: 10 } }]);
+    // goed op de voorwand (10,2), te dicht bij de vrije rand van de voorklep (10,2 − 0,5 = 9,7)
+    const klep = met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, plaatsen: [{ x: 45, y: 10.2 }, { x: 159, y: 11 }] } });
+    expect(berekenTemplate(klep).meldingen.filter((x) => x.code === "magneet-rand")).toEqual([{ code: "magneet-rand", waarden: { afstand: 9.7, minimum: 10 } }]);
     // de standaard geeft geen melding
     expect(berekenTemplate(nieuw()).meldingen.filter((x) => x.code.startsWith("magneet"))).toEqual([]);
   });
@@ -327,15 +330,20 @@ describe("MG3, MG5, MG5a, MG7: inkeping, staal, verstopt en tussenlaag", () => {
     const r = berekenTemplate(o);
     const B = r.karton.find((x) => x.code === "B")!;
     const K4 = r.karton.find((x) => x.code === "K4")!;
-    // de voorwand (B2): het midden van links en van de onderrand; K4: van de vrije rand, aan de binnenkant gezien
+    // de voorwand (B2), van buiten gezien: het midden van links en van de onderrand
     expect(B.inkepingen).toEqual([
       { x: 45, y: 11, l: 10.5, b: 10.5, diepte: 1.5, blok: "B2" },
       { x: 159, y: 11, l: 10.5, b: 10.5, diepte: 1.5, blok: "B2" },
     ]);
+    // K4, van binnen gezien (daar wordt gesneden, MG5a): links en rechts wisselen (210,5 − 48,25 = 162,25); y van de vrije rand
     expect(K4.inkepingen).toEqual([
-      { x: 48.25, y: 10.5, l: 10.5, b: 10.5, diepte: 1.5 },
       { x: 162.25, y: 10.5, l: 10.5, b: 10.5, diepte: 1.5 },
+      { x: 48.25, y: 10.5, l: 10.5, b: 10.5, diepte: 1.5 },
     ]);
+    // niet symmetrisch: paar 1 op 30 van links (van voren) ligt in K4 op 210,5 − 33,25 = 177,25 van links (van binnen)
+    const scheef = berekenTemplate(met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, symmetrisch: false, plaatsen: [{ x: 30, y: 11 }, { x: 159, y: 20 }] } }));
+    expect(scheef.magneet!.inKlep).toEqual([{ x: 33.25, y: 10.5 }, { x: 162.25, y: 19.5 }]);
+    expect(scheef.karton.find((x) => x.code === "K4")!.inkepingen!.map((i) => [i.x, i.y])).toEqual([[177.25, 10.5], [48.25, 19.5]]);
     const zonder = berekenTemplate(met({ soort: "geen" }));
     expect(zonder.karton.some((x) => x.inkepingen)).toBe(false);
     // dezelfde platen, dezelfde maten, dezelfde aantallen
@@ -398,15 +406,15 @@ describe("MG3, MG5, MG5a, MG7: inkeping, staal, verstopt en tussenlaag", () => {
     const hoog = berekenTemplate(met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, plaatsen: [{ x: 45, y: 30 }, { x: 159, y: 30 }] } })).magneet!;
     expect(hoog.lagen.linnen).toBe(0);
     expect(hoog.tussenlaag).toBe(0.5);
-    // melding als de tussenlaag groter is dan 1,0 en de magneet 1,0 of dunner
+    // melding als de tussenlaag groter is dan 1,0 en de magneet 1,0 of dunner (p is vast 0,2, H7; dik linnen: l = 0,6)
     const dik = met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, d: 1 } });
-    dik.instellingen = { ...dik.instellingen, p: 0.45 };
+    dik.instellingen = { ...dik.instellingen, l: 0.6 };
     const r = berekenTemplate(dik);
-    expect(r.magneet!.tussenlaag).toBeGreaterThan(1);
-    expect(meldingTekst(r.meldingen.find((x) => x.code === "magneet-tussenlaag")!)).toContain("Kies een dikkere magneet.");
+    expect(r.magneet!.tussenlaag).toBe(1.1);
+    expect(meldingTekst(r.meldingen.find((x) => x.code === "magneet-tussenlaag")!)).toBe("De tussenlaag is 1,1 en de magneet is 1 dik. Kies een dikkere magneet.");
     // dezelfde lagen met de standaardmagneet (1,5 dik): geen melding
     const dik15 = met({ soort: "magneet" });
-    dik15.instellingen = { ...dik15.instellingen, p: 0.45 };
+    dik15.instellingen = { ...dik15.instellingen, l: 0.6 };
     expect(berekenTemplate(dik15).meldingen.filter((x) => x.code === "magneet-tussenlaag")).toEqual([]);
   });
 });
