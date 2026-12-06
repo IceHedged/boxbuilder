@@ -142,6 +142,32 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(rij("LC1")).toMatch(/geen eigen gereedschap `kant`/);
   });
 
+  it("de besluiten na stap F (V63–V81) staan in 27.19 en in de regels die ze noemen", () => {
+    // 27.19: V63–V81 (besluit gebruiker na stap F, 6 dec 2026)
+    const lijst = tussen("### 27.19", "### 27.20");
+    for (const v of reeks("V", 63, 81)) expect(lijst, v).toContain(`| ${v} |`);
+    const rij = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    const regels: [string, string[]][] = [
+      ["KP1", ["V76"]],
+      ["KP2", ["V74", "V75"]],
+      ["KP3", ["V70"]],
+      ["KP4", ["V77", "V80"]],
+      ["KP5", ["V71"]],
+      ["KP7", ["V63"]],
+      ["KP8", ["V67"]],
+      ["GP2", ["V64"]],
+      ["GP4", ["V65", "V66", "V78"]],
+      ["GP5", ["V72"]],
+      ["MR13", ["V68"]],
+      ["MR24", ["V79"]],
+      ["MR29", ["V73"]],
+    ];
+    for (const [c, vs] of regels) for (const v of vs) expect(rij(c), `${c}: ${v}`).toContain(`besluit ${v}`);
+    // V65: de plaats van de knop op een klep; V63: ten minste 90°
+    expect(rij("GP4")).toMatch(/midden op de breedte en 15 van de vrije rand/);
+    expect(rij("KP7")).toMatch(/ten minste 90°/);
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);
