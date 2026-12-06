@@ -8,7 +8,7 @@ import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
-import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
+import type { Ontwerp, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
 import { isAantal } from "../../src/boxbuilder/kern/velden";
@@ -302,6 +302,20 @@ export function gereedschapReeksen(aantal = 200, stappen = 8, seed = SEED): (Com
   });
 }
 
+/** Bouwplan 0.8.6, stap D: de ontwerpen van de drager (DR1–DR12) en het dek (DK1–DK10) voor de matrix. */
+function d086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const naai: [Gereedschap, string][] = [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"]];
+  const rij: [Gereedschap, string] = [{ soort: "vakken", bewerking: { soort: "rij-erbij" } }, "0.0.0"];
+  return [
+    met("richel", [...naai, [{ soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1"]]),
+    met("vakken-als-steun", [...naai, rij]),
+    met("vakken-zonder-steunen", [...naai, rij, rij, [{ soort: "drager", drager: "geen" }, "0.0.1"]]),
+    met("tussenbodem", [...naai, [{ soort: "dek", dek: { soort: "vast" } }, "0.0.0"], [{ soort: "bak" }, "0.0.0"]]),
+    met("dichte-bovenkant", [...naai, [{ soort: "dek", dek: { soort: "vast" } }, "0.1.0"]]),
+    met("richel-onder-dek", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "dek", dek: { soort: "vast", dragerSoort: "richel" } }, "0.1.0"], [{ soort: "bak" }, "0.1.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -325,6 +339,9 @@ export function modulaireVoorbeelden(): Compositie[] {
     met("steunen-in-bak", [[{ soort: "bak" }, "0.0.0"], [{ soort: "niveau" }, "0.0.0/0.0.0"], [{ soort: "bak" }, "0.0.0/0.0.1"]]),
     // MR13: drager rondom met een schuifbak ernaast in een tweede vak
     met("rondom-en-schuifbak", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "drager", drager: "rondom" }, "0.0.1"], [{ soort: "bak" }, "0.0.1"], [{ soort: "niveau" }, "0.1.0"], [{ soort: "bak", schuif: true }, "0.1.1"]]),
+    // bouwplan 0.8.6, stap D (MT21, MT22, DK1–DK10): richel, vakken als steun (met en zonder steunen), tussenbodem en
+    // dichte bovenkant, elk met de gereedschappen gemaakt
+    ...d086(met, twee),
   ];
 }
 

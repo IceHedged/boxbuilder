@@ -74,6 +74,30 @@ export function sleepNiveau(o: Ontwerp, pad: string, start: number, delta: numbe
   return pasToe(o, { soort: "hoogte", waarde: Math.round((start + delta) * per) / per }, pad);
 }
 
+/**
+ * ME1, ME3, DR8 (bouwplan 0.8.6): de eigenaar van de greep op een blok: de cel waarvan de hoogte verandert als de
+ * gebruiker de bovenkant sleept. Een steun en een richel: het niveau eronder. Een dragend schot (DR6): de cel met de
+ * eigen ruimte (dezelfde hoogte als die van de steun). Elk ander blok heeft geen greep: null.
+ */
+export function greepEigenaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, blok: string): string | null {
+  const plan = r.modulair;
+  if (!plan) return null;
+  for (const s of plan.steunen) for (const ex of s.exemplaren) for (const p of ex) if (p.blok === blok) return p.eigenaar;
+  const b = r.blokken.find((x) => x.id === blok);
+  const cel = b?.segment ? plan.celRuimtes?.find((c) => c.segment === b.segment && c.dragend) : undefined;
+  return cel && b!.groep === "schot" ? cel.segment : null;
+}
+
+/** ME1, DR8: alle grepen van een resultaat: blok → eigenaar (steunen, richels en dragende schotten). */
+export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const b of r.blokken) {
+    const e = greepEigenaar(r, b.id);
+    if (e !== null) uit.set(b.id, e);
+  }
+  return uit;
+}
+
 /** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen. */
 const LUCHT = 12;
 

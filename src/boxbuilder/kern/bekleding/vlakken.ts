@@ -116,7 +116,8 @@ export interface VlakExtra {
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
   /** BK3: vrije plaat. */
-  plaat?: { lengte: number; breedte: number };
+  /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
+  plaat?: { lengte: number; breedte: number; omslag?: number };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

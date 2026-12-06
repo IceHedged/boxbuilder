@@ -38,8 +38,23 @@ const ruimte: RuimteSchema = z.lazy(() =>
         .array(
           z.object({
             hoogte: parameter(positief).optional(),
-            drager: z.enum(["kort", "lang", "rondom"]).optional(),
+            // bouwplan 0.8.6, MD17: de zijden "geen" (alleen bij de soort vakken) en de soort van de drager
+            drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+            dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
             module: z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional() }).optional(),
+            // bouwplan 0.8.6, MD7, MD9: het dek op de cel
+            dek: z
+              .object({
+                soort: z.enum(["vast", "los", "klep"]),
+                drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+                dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
+                kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
+                greep: z.string().optional(),
+                speling: parameter(nietNegatief).optional(),
+              })
+              .optional(),
+            // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
+            ruimte: ruimte.optional(),
           }),
         )
         .min(1),

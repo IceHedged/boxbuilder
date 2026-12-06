@@ -11,7 +11,7 @@ import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verpl
 import { Beelden, delenVan, g, herzien, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
-import { bakPassen, steunenPlaatsen } from "./modulair";
+import { bakPassen, dekPlaatsen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -72,6 +72,10 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   }
   // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
   if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
+  // H27, DR5 (bouwplan 0.8.6): richels op de mal
+  if (s.richels) return richelsPlaatsen(c, s, uit, dicht);
+  // H27, DK10 (bouwplan 0.8.6): plaat op de steunen
+  if (s.dek) return dekPlaatsen(c, s, uit, dicht);
   if (s.cel) return bakPassen(c, s, uit);
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
@@ -217,13 +221,22 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       }
       return;
     }
-    const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
+    // H27, DR6 (bouwplan 0.8.6, hoofdstuk 7): dragende schotten: de zin en de maat noemen de hoogte (= de steun)
+    const dragend = s.celRuimte ? c.r.modulair?.celRuimtes?.find((x) => x.segment === s.celRuimte && x.dragend) : undefined;
+    const cc = uit.voeg({ soort: "aandrukken", zin: dragend ? zin("beeld.schottenAanHoogte", { h: g(dragend.hs) }, { actie: naam }) : zin("beeld.aandrukken", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
     if (flappen.length) cc.papier = flappen;
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak
     if (herzien(c.r) && s.verbinding === "inzet") cc.inBak = true;
     const top = middenVan(eind);
     const h = omhulling(eind);
+    if (dragend) {
+      // (aan het linker- of achtereind van het eerste schot, zoals de maat van een steun: daar kijkt de lezer)
+      const z = eind[0]!;
+      const langsX = z.max[0] - z.min[0] >= z.max[2] - z.min[2];
+      const hoek: Vec3 = langsX ? [z.min[0], z.min[1], (z.min[2] + z.max[2]) / 2] : [(z.min[0] + z.max[0]) / 2, z.min[1], z.min[2]];
+      cc.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: dragend.hs, naam: "h", hoofd: true });
+    }
     const bx = (h.max[0] - h.min[0]) * 0.2;
     cc.pijlen.push({ soort: "zigzag", van: [top[0] - bx, h.max[1] + 6, top[2]], naar: [top[0] + bx, h.max[1] + 6, top[2]] });
   }

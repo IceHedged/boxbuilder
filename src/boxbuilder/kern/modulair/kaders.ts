@@ -3,8 +3,9 @@
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { KADERS } from "./boom";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
+import { RICHEL_HOOGTE } from "./steun";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel";
 
 export interface Kaderfout {
   code: Kadercode;
@@ -15,6 +16,9 @@ export interface Kaderfout {
 
 /** H27, MR18: de kleinste netto hoogte van een niveau: een bak met een binnenhoogte van 15 past erin (MA8 c). */
 export const kleinsteNiveauhoogte = (t: number, p: number, bovenrand = 1.0): number => KADERS.bakhoogte + t + p + bovenrand;
+
+/** H27, DR2 (bouwplan 0.8.6, voorstel): de cel onder een richel is ten minste 12 + 15 hoog: een bak van 15 past eronder. */
+export const kleinsteCelOnderRichel = (): number => RICHEL_HOOGTE + KADERS.bakhoogte;
 
 /** H27, MA8, MR18, MR9: alle plaatsen waar een ontwerp buiten de kaders valt. */
 export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kaderfout[] {
@@ -41,6 +45,11 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
         // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
         else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
+      }
+      // DR2: de cel onder een richel is ten minste 12 + 15 hoog; anders "Kies steunen"
+      for (const n of v.niveaus.slice(1)) {
+        const onder = v.niveaus[n.niveau - 1]!;
+        if (n.dragerSoort === "richel" && onder.netto.hoogte < kleinsteCelOnderRichel() - eps) uit.push({ code: "richel", pad: onder.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoogte: onder.netto.hoogte, min: kleinsteCelOnderRichel() } });
       }
       for (const n of v.niveaus) {
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15

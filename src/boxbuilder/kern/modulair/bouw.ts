@@ -50,8 +50,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const A = basis.blokken.find((b) => b.id === "A");
   const seg = basis.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
+  if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {
@@ -62,6 +64,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bekleding: [...basis.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
     segmenten: { ...basis.segmenten, ...mod.segmenten },
     ...(mod.band.length ? { band: [...(basis.band ?? []), ...mod.band] } : {}),
+    // DR4 (bouwplan 0.8.6): de mallen van de richels bij de hulpmiddelen (GV3)
+    ...(mod.hulpmiddelen.length ? { hulpmiddelen: [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen] } : {}),
     meldingen,
     modulair: mod.plan,
   };

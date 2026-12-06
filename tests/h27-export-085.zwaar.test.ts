@@ -15,7 +15,14 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { modulaireVoorbeelden } from "./helpers/composities";
+
+const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+  const n = pasToe(o, g, pad);
+  if ("reden" in n) throw new Error(`geweigerd: ${n.reden}`);
+  return n;
+};
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
@@ -27,6 +34,11 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["magneetdoos", () => nieuwOntwerpVan("magneetdoos", "nl", undefined, "Magneetdoos")],
   ["drie-niveaus", uitMatrix("modulair-drie-niveaus@standaard")],
   ["rondom-en-schuifbak", uitMatrix("modulair-rondom-en-schuifbak@standaard")],
+  // bouwplan 0.8.6, stap D: de Naaidoos met richels (DR2–DR5), met vakken als steun (DR6), en een proefdoos met een
+  // tussenbodem (DK1–DK10)
+  ["naaidoos-richels", () => metGereedschap(voorbeeld("naaidoos"), { soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1")],
+  ["naaidoos-vakken", () => metGereedschap(voorbeeld("naaidoos"), { soort: "vakken", bewerking: { soort: "rij-erbij" } }, "0.0.0")],
+  ["tussenbodem", uitMatrix("modulair-tussenbodem@standaard")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

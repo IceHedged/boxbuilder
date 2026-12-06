@@ -81,7 +81,7 @@
   import { voorbeelden } from "../../kern/deellijn";
   import { tick } from "svelte";
   import { gumDoel, isWeigering, pasToe, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
-  import { cellenOnder, celMaat, celMaten, geest as geestVan, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
+  import { cellenOnder, celMaat, celMaten, geest as geestVan, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { DRAGERS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
@@ -902,7 +902,8 @@
   const uitWeg = $derived(modulair ? uitElkaarWeg(resultaat) : 0);
   // MU2: met het gereedschap Niveau is een steun te slepen (langs y): de hoogte van het niveau eronder
   const steunSleep = $derived(
-    modulair && gereedschap === "niveau" ? new Map((resultaat.modulair?.steunen ?? []).flatMap((s) => s.exemplaren.flat().map((p) => [p.blok, p.eigenaar] as const))) : null,
+    // DR8 (bouwplan 0.8.6): ook een richel en een dragend schot; de eigenaar komt uit de kern
+    modulair && gereedschap === "niveau" ? grepen(resultaat) : null,
   );
   /** De blokken in beeld: MU9 uit elkaar, en de sleepas van een steun. */
   const blokkenInBeeld = $derived.by(() => {

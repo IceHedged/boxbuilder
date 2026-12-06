@@ -382,12 +382,16 @@ export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte
     laag,
     methode: "rechthoek",
     contour,
-    vouwlijnen: [
-      { van: { x: d, y: d }, naar: { x: B - d, y: d } },
-      { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
-      { van: { x: B - d, y: H - d }, naar: { x: d, y: H - d } },
-      { van: { x: d, y: H - d }, naar: { x: d, y: d } },
-    ],
+    // DK9: een spiegel (omslag 0) heeft geen vouwlijnen
+    vouwlijnen:
+      d > 0
+        ? [
+            { van: { x: d, y: d }, naar: { x: B - d, y: d } },
+            { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
+            { van: { x: B - d, y: H - d }, naar: { x: d, y: H - d } },
+            { van: { x: d, y: H - d }, naar: { x: d, y: d } },
+          ]
+        : [],
     naDrogenSnijden: [],
     flappen: [],
     looprichting: null,

@@ -1,7 +1,7 @@
 // H27.3 (MR2, MR12, MR13), bouwplan 0.8.5 MK5: de module steun: een beklede strook van grijsbord tegen een binnenwand.
 // De bovenkant draagt een bak. Geen DOM.
 import { rondKarton } from "../afronden";
-import type { Drager } from "./boom";
+import type { Drager, DragerSoort, DragerZijden } from "./boom";
 
 /** De vier zijden van een vak: links en rechts (langs de breedte), achter en voor (langs de lengte). −z = achter. */
 export type Zijde = "links" | "rechts" | "achter" | "voor";
@@ -9,6 +9,10 @@ export const ZIJDEN: readonly Zijde[] = ["links", "rechts", "achter", "voor"];
 
 /** De code van een steun in de kartonstuklijst. */
 export const CODE_STEUN = "ST";
+/** H27, DR2 (bouwplan 0.8.6): de code van een richel in de kartonstuklijst. */
+export const CODE_RICHEL = "RI";
+/** H27, MS9, DR2 (besluit B4): de hoogte (karton) van een richel. */
+export const RICHEL_HOOGTE = 12;
 
 export interface Steun {
   zijde: Zijde;
@@ -25,6 +29,14 @@ export interface Steun {
   begin: number;
   /** MR2: papier zoals schotpapier (H11.2): (lengte + 2 × 8) × (2 × hoogte + t). */
   papier: { lengte: number; breedte: number };
+  /** DR2: een richel (12 hoog, hoog tegen de wand) in plaats van een steun; ontbreekt = een steun (G11). */
+  richel?: true;
+  /** DR2, DR4: de onderkant (karton) boven de vloerplaat; een steun staat op de vloerplaat (0). Ook de maat van de mal. */
+  voet: number;
+  /** DK4: de vloerplaat (boven de beklede bodem van de ruimte): 0, of de bovenkant van een beklede tussenbodem. */
+  basis: number;
+  /** DK4: het laagste niveau waar de steun langs loopt. */
+  vanaf: number;
 }
 
 /**
@@ -42,23 +54,50 @@ export function dragerZijden(drager: Drager, b: number, h: number): Zijde[] {
 const dwars = (z: Zijde): Zijde[] => (z === "links" || z === "rechts" ? ["achter", "voor"] : ["links", "rechts"]);
 
 /**
- * H27, MR2, MR12, MR13: de steunen van één vak. `dragers[j]` = de drager van niveau j (j ≥ 1), `onder[j]` = de som van
- * de hoogten van alle niveaus onder niveau j. De hoge steun komt eerst en staat tegen de wand; een lagere steun staat
- * daarbinnen (MR12) en tussen de steunen die al aan zijn uiteinden staan (MR2).
+ * De drager van één niveau (of van het dek op het bovenste niveau), zoals cellen.ts hem berekent: zijn zijden, zijn soort,
+ * de hoogte van zijn bovenkant (karton) boven zijn vloerplaat (MR2, DK3, DK5) en die vloerplaat (DK4).
  */
-export function steunenVan(b: number, h: number, dragers: (Drager | undefined)[], onder: number[], t: number, p: number): Steun[] {
+export interface DragerInvoer {
+  zijden: DragerZijden;
+  soort: DragerSoort;
+  /** MR2, DK3, DK5: de bovenkant (karton) boven de vloerplaat, al op 0,5. */
+  top: number;
+  /** DK4: de vloer waarop de drager staat (de beklede bodem 0, of de bovenkant van een beklede tussenbodem). */
+  basis: number;
+  /** DK4: het laagste niveau waar de drager langs loopt (het niveau op zijn vloerplaat). */
+  vanaf: number;
+}
+
+/**
+ * H27, MR2, MR12, MR13: de steunen van één vak. `dragers[j]` = de drager van niveau j (j ≥ 1); `dragers[n]` (n = het
+ * aantal niveaus) = de deksteunen van het bovenste niveau (DK2, DK5). De hoge steun komt eerst en staat tegen de wand;
+ * een lagere steun staat daarbinnen (MR12) en tussen de steunen die al aan zijn uiteinden staan (MR2).
+ * DR1, DR2 (bouwplan 0.8.6): een richel heeft dezelfde bovenkant als de steun, is 12 hoog en hangt alleen in de cel
+ * direct onder wat hij draagt: hij staat tegen de wand of tegen de hogere steunen, en een lagere steun of richel telt hem
+ * niet mee. Zijden "geen" (DR7, alleen bij vakken) en de soort vakken (DR6: de schotten dragen): geen steun aan die zijden
+ * als de zijden "geen" zijn. DK4: een steun boven een tussenbodem staat op de tussenbodem; hij duwt geen steun eronder op.
+ */
+export function steunenVan(b: number, h: number, dragers: (DragerInvoer | undefined)[], t: number, p: number): Steun[] {
+  void p;
   const ts = t + 2 * p;
   const uit: Steun[] = [];
-  const aantal = (z: Zijde) => uit.filter((s) => s.zijde === z).length;
+  // MR12: alleen een steun staat van de vloer tot zijn bovenkant; een richel (DR2) hangt hoger en schuift niets op.
+  // DK4: een steun op een tussenbodem hoger dan niveau j − 1 staat niet naast de steun van niveau j.
+  const aantal = (z: Zijde, j: number) => uit.filter((s) => s.zijde === z && !s.richel && s.vanaf <= j - 1).length;
   for (let j = dragers.length - 1; j >= 1; j--) {
-    for (const zijde of dragerZijden(dragers[j] ?? "kort", b, h)) {
+    const d = dragers[j];
+    if (!d || d.zijden === "geen") continue;
+    const richel = d.soort === "richel";
+    for (const zijde of dragerZijden(d.zijden, b, h)) {
       const [a, c] = dwars(zijde) as [Zijde, Zijde];
-      const begin = aantal(a) * ts;
-      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - aantal(c) * ts;
-      // MR2: hoogte = de som van de niveaus eronder − p; lengte = de vrije lengte; beide naar beneden op 0,5 (H1.1)
+      const begin = aantal(a, j) * ts;
+      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - aantal(c, j) * ts;
+      // MR2: lengte = de vrije lengte, naar beneden op 0,5 (H1.1); de hoogte (top) komt al afgerond uit cellen.ts
       const lengte = rondKarton(vrij, "in");
-      const hoogte = rondKarton(onder[j]! - p, "in");
-      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t } });
+      // DR1, DR2: de richel heeft de bovenkant van de steun en is MS9 = 12 hoog; de mal (DR4) = top − 12
+      const hoogte = richel ? RICHEL_HOOGTE : d.top;
+      const voet = richel ? d.top - RICHEL_HOOGTE : 0;
+      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde, j) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t }, voet, basis: d.basis, vanaf: d.vanaf, ...(richel ? { richel: true as const } : {}) });
     }
   }
   return uit;

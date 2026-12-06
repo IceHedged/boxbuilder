@@ -36,6 +36,9 @@ function deelVan({ r, ids }: Deel, richting: (samen: string) => [number, number,
   return { blokken, onderdelen: onderdelen.map((d) => ({ ...d, naam: `onderdeel.${d.id.replace(/\d+/g, "#")}`, bij: (b) => d.bij(b) || (b.groep === GROEP_LUS && blokken.includes(b) && d.id === ids.find((id) => r.modulair!.bakken.some((x) => x.id === id && x.exemplaren.some((e) => e.blokken.includes(b.id.slice("lus.".length)))))) })), samen, bekleding: r.bekleding.filter((v) => ids.some((id) => v.id === id || v.id.startsWith(`${id}.`))) };
 }
 
+/** MR23, DR5: de samenvoeging die een steunsoort plaatst: "steunenPlaatsen.bak.1" of (richels) "richelsPlaatsen.bak.1". */
+const plaatsId = (s: { id: string; richel?: true }): string => `${s.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${s.id.slice(s.id.indexOf(".") + 1)}`;
+
 /** MR18: de vastgezette of afgeleide hoogte van het niveau onder de eerste steun (de eigenaar van zijn greep). */
 function steunUitvoer(o: Ontwerp): ModuleUitvoer {
   const r = MODULAIR.bereken(o);
@@ -46,9 +49,9 @@ function steunUitvoer(o: Ontwerp): ModuleUitvoer {
   const deel = deelVan(
     { r, ids: soorten.map((s) => s.id) },
     // MR23: de richting staat in de samenvoeging (naar de wand toe)
-    (id) => soorten.find((s) => `steunenPlaatsen.${s.id.slice("steunen.".length)}` === id)!.exemplaren[0]![0]!.richting,
+    (id) => soorten.find((s) => plaatsId(s) === id)!.exemplaren[0]![0]!.richting,
     // MR23: de wand: de lange wand (achter, voor) of de korte wand (links, rechts) van de gastheer
-    (id) => (["achter", "voor"].includes(soorten.find((s) => `steunenPlaatsen.${s.id.slice("steunen.".length)}` === id)!.exemplaren[0]![0]!.zijde) ? "B" : "C"),
+    (id) => (["achter", "voor"].includes(soorten.find((s) => plaatsId(s) === id)!.exemplaren[0]![0]!.zijde) ? "B" : "C"),
   );
   return {
     karton: r.karton.filter((d) => codes.has(d.code)),
@@ -96,11 +99,15 @@ export const STEUN: ModuleSoort<Ontwerp> = {
   bereken: steunUitvoer,
   voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), metNiveau1(voorbeeld("naaidoos"), 90)],
   begrippen: { [MAAT_NIVEAU]: { begrip: "hoogte", plaats: "binnen" } },
-  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen", "huitleg.steunenBekleden"],
+  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen", "huitleg.steunenBekleden",
+    // DR2, DR5 (bouwplan 0.8.6): de richel
+    "beeld.richelFlappen", "huitleg.richelsBekleden", "beeld.malPlaats", "beeld.richelOpMal", "beeld.richelsOpMal", "beeld.malWeg"],
   meldingen: [
     { code: "kader-niveaus", remedie: "weiger.niveaus.remedie" },
     { code: "kader-niveauhoogte", remedie: "weiger.niveauhoogte.remedie" },
     { code: "kader-vast", remedie: "melding.kader-vast.remedie" },
+    // DR2 (bouwplan 0.8.6): de cel onder een richel is te laag
+    { code: "kader-richel", remedie: "weiger.richel.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
 };
@@ -117,6 +124,8 @@ export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
     { code: "kader-bakken", remedie: "weiger.bakken.remedie" },
     { code: "kader-bakhoogte", remedie: "weiger.bakhoogte.remedie" },
     { code: "kader-vak", remedie: "weiger.vak.remedie" },
+    // DR7 (bouwplan 0.8.6): een bak alleen op dragende schotten
+    { code: "kantelen", remedie: "melding.kantelen.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
 };

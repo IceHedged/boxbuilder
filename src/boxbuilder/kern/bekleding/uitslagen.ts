@@ -291,7 +291,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
 
     case "vrij-plaat": {
       const p = v.extra!.plaat!;
-      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, 15, v.maat.Ho || t), "plaat")]), meldingen };
+      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, p.omslag ?? 15, v.maat.Ho || t), "plaat")]), meldingen };
     }
   }
 }
