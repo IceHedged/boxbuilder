@@ -186,4 +186,31 @@ describe("MH5 (blinde lezer): wat de lezer zonder zin niet kon zien", () => {
     const minX = Math.min(...steunen.map((d) => d.blok.min[0]));
     expect(aan.maten[0]!.van[0]).toBeCloseTo(minX, 3);
   });
+  it("MR24: een steun die de bak niet draagt, heeft in het beeld van die bak geen code (bak op de bodem tussen steunen)", () => {
+    const x = model("modulair-drie-niveaus@standaard");
+    const passen = x.beelden(/^samen\.bakPassen/);
+    const opBodem = passen.filter((b) => /^beeld\.bak(InVak|Past)/.test(b.zin.sleutel) && b.delen.some((d) => d.blok.groep === "steun") && !b.delen.some((d) => d.blok.groep === "steun" && d.rol === "gastheer"));
+    expect(opBodem.length).toBeGreaterThan(0);
+    for (const b of opBodem) expect(b.delen.filter((d) => d.blok.groep === "steun").map((d) => d.code), b.id).toEqual(b.delen.filter((d) => d.blok.groep === "steun").map(() => undefined));
+    // de steunen die een bak wel dragen, houden hun code
+    const opSteunen = passen.filter((b) => b.delen.some((d) => d.blok.groep === "steun" && d.rol === "gastheer"));
+    expect(opSteunen.length).toBeGreaterThan(0);
+    for (const b of opSteunen) for (const d of b.delen.filter((z) => z.blok.groep === "steun")) expect(!!d.code, `${b.id} ${d.blok.id}`).toBe(d.rol === "gastheer");
+  });
+  it("MS1: de maat van de speling staat aan de zijde waar de camera in de spleet kijkt (ook de schuifbak)", () => {
+    let aantal = 0;
+    for (const id of ["modulair-rondom-en-schuifbak@standaard", "modulair-vb-schrijfdoos@standaard", "modulair-drie-niveaus@standaard", "modulair-vb-naaidoos@standaard"]) {
+      const x = model(id);
+      for (const b of x.beelden(/^samen\.bakPassen/).filter((z) => z.soort === "schuiven")) {
+        // de spleet ligt aan de verre zijde: van de wand naar de bak is naar de camera toe
+        const naarCamera = [b.camera.includes("rechts") ? 1 : -1, 0, b.camera.includes("voor") ? 1 : -1];
+        for (const m of b.maten.filter((z) => /^s2?$/.test(z.naam))) {
+          aantal++;
+          const d = [m.naar[0] - m.van[0], 0, m.naar[2] - m.van[2]];
+          expect(d[0]! * naarCamera[0]! + d[2]! * naarCamera[2]!, `${id} ${b.id} ${b.camera} ${m.naam}`).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect(aantal).toBeGreaterThan(4);
+  });
 });

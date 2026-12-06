@@ -270,6 +270,21 @@ function zichtNaSnijden(b: Beeld, k: Kijk): number {
 }
 
 /**
+ * MS1, MH5 (blinde lezer, 0.8.5): de maat van een spleet die aan beide zijden ligt (`overkant`), staat aan de verre
+ * zijde: daar kijkt de camera van boven in de spleet (van de wand naar de bak is naar de camera toe). Aan de nabije
+ * zijde ligt de spleet achter de wand.
+ */
+export function kiesZijde(b: Beeld): void {
+  if (!b.maten.some((m) => m.overkant)) return;
+  const naarCamera = [b.camera.includes("rechts") ? 1 : -1, b.camera.includes("voor") ? 1 : -1];
+  b.maten = b.maten.map((m) => {
+    if (!m.overkant) return m;
+    const naarBak = (m.naar[0] - m.van[0]) * naarCamera[0]! + (m.naar[2] - m.van[2]) * naarCamera[1]!;
+    return naarBak >= 0 ? m : { ...m, van: m.overkant.van, naar: m.overkant.naar, overkant: { van: m.van, naar: m.naar } };
+  });
+}
+
+/**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
  */
@@ -324,6 +339,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
     }
     nieuw.forEach((b, i) => {
+      kiesZijde(b);
       b.letter = letterVan(i);
       b.id = `${s.nummer}${b.letter}`;
     });

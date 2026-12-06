@@ -126,6 +126,11 @@ export interface BeeldMaat {
   hoofd?: boolean;
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
+  /**
+   * MS1, MH5 (blinde lezer, 0.8.5): dezelfde maat aan de overkant (een spleet aan beide zijden van een bak). De camera
+   * kiest de zijde waar de lezer in de spleet kijkt (camera.ts, `kiesZijde`).
+   */
+  overkant?: { van: Vec3; naar: Vec3 };
 }
 
 /** H25.2.3: de vaste set symbolen. */

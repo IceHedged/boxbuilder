@@ -2,7 +2,7 @@
 // richtlijnen, de maat van de hoogte), "bak op de steunen" (richtlijnen, de speling) en de lussen van een losse bak.
 // Geen reservebeeld (BC14) en geen tweede weg naar een tekening (G6): de recepten leveren beelden als elk ander recept.
 // Geen DOM.
-import { LUS, type BakPlaats, type SteunPlaats } from "../modulair/modules";
+import { GROEP_STEUN, LUS, type BakPlaats, type SteunPlaats } from "../modulair/modules";
 import type { Samenvoeging } from "../onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
@@ -188,6 +188,15 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
   // het vlak waar de bak op rust: de bovenkant van de steunen of de bodem
   const rust = contactVlakken(groepen.flatMap((x) => x.bak), rest, false, 1).filter((k) => k.normaal[1] > 0.5);
   const rustIds = new Set(rust.map((k) => k.gastheer.blok));
+  // MH5 (blinde lezer), MR24: een steun die deze bak niet draagt (de bak staat ertussen op de bodem, of zij hoort bij
+  // een ander niveau), heeft in dit beeld geen code: met de code ernaast leest de lezer "tot op de steunen"
+  const restDelen = () =>
+    delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")).map((x) => {
+      if (x.blok.groep !== GROEP_STEUN || rustIds.has(x.blok.id)) return x;
+      const { code: _c, ...zonder } = x;
+      void _c;
+      return zonder;
+    });
   const d = afstandVan(actie, rest, OMHOOG);
   const botst = baanVrij(actie, rest, OMHOOG, d);
   if (botst) throw new Error(`HM2: geen vrije baan (${botst}) voor ${s.id}`);
@@ -197,7 +206,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     soort: "plaatsen",
     zin: meer ? zin(`beeld.bakken${op}`, {}, { actie: naam }) : eerste.enigVak ? zin(`beeld.bak${op}In`, {}, { actie: naam, gastheer }) : zin(`beeld.bak${op}`, { vak: eerste.vak }, { actie: naam }),
     noemt: [naam],
-    delen: [...delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
+    delen: [...restDelen(), ...delenVan(begin, () => "actie")],
   });
   a.beweging = { actie: actie.map((z) => z.id), richting: OMLAAG, afstand: d, begin: middenVan(begin), eind: middenVan(actie) };
   // KH4, HM6: een bak op de bodem van één van meer vakken: het doel is de opening van zijn vak (een streeplijn op de
@@ -232,7 +241,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     weg[as] = 1;
     const ver = verplaats(actie, maal(weg, eerste.schuif.weg));
     const sp = rond(eerste.schuif.as === "lengte" ? eerste.speling.breedte : eerste.speling.lengte);
-    const b = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifbakPast", { s: g(sp) }, { actie: naam }), noemt: [naam], delen: [...delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(ver, () => "actie")], symbolen: meetNa });
+    const b = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuifbakPast", { s: g(sp) }, { actie: naam }), noemt: [naam], delen: [...restDelen(), ...delenVan(ver, () => "actie")], symbolen: meetNa });
     b.beweging = { actie: actie.map((z) => z.id), richting: weg, afstand: eerste.schuif.weg, begin: middenVan(actie), eind: middenVan(ver) };
     b.inBak = true;
     const voor = voorPunt(verplaats(groepen[0]!.bak, maal(weg, eerste.schuif.weg)), weg);
@@ -241,7 +250,9 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     // (de speling dwars op de schuifrichting, aan de achter- of de linkerkant: daar kijkt de lezer in de spleet)
     const van: Vec3 = as === 0 ? [(hv.min[0] + hv.max[0]) / 2, hv.max[1], hv.min[2] - p - sp] : [hv.min[0] - p - sp, hv.max[1], (hv.min[2] + hv.max[2]) / 2];
     const naar: Vec3 = as === 0 ? [van[0], hv.max[1], hv.min[2] - p] : [hv.min[0] - p, hv.max[1], van[2]];
-    b.maten.push({ van, naar, waarde: sp, naam: "s", hoofd: true });
+    // MH5 (blinde lezer): dezelfde speling aan de overkant, voor een camera die van de andere kant kijkt (camera.ts)
+    const over = { van: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p + sp] : [hv.max[0] + p + sp, hv.max[1], van[2]]) as Vec3, naar: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p] : [hv.max[0] + p, hv.max[1], van[2]]) as Vec3 };
+    b.maten.push({ van, naar, waarde: sp, naam: "s", hoofd: true, overkant: over });
     return uit.lijst;
   }
   // b. de bak past: MS1, de speling per zijde (na het afronden; langs de lengte en langs de breedte)
@@ -251,13 +262,14 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     soort: "schuiven",
     zin: sl === sb ? zin(meer ? "beeld.bakkenPassen" : "beeld.bakPast", { s: g(sl) }, { actie: naam }) : zin(meer ? "beeld.bakkenPassen2" : "beeld.bakPast2", { s: g(sl), s2: g(sb) }, { actie: naam }),
     noemt: [naam],
-    delen: [...delenVan(rest, (z) => (rustIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(actie, () => "actie")],
+    delen: [...restDelen(), ...delenVan(actie, () => "actie")],
     symbolen: meetNa,
   });
   b.inBak = true;
   // (aan de linkerkant en aan de achterkant: daar kijkt de lezer van boven in de spleet)
-  b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true });
-  if (sl !== sb) b.maten.push({ van: [mx, h.max[1], h.min[2] - p - sb], naar: [mx, h.max[1], h.min[2] - p], waarde: sb, naam: "s2" });
+  // (MH5: in een camera van de andere kant aan de rechterkant en aan de voorkant: `overkant`, camera.ts)
+  b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true, overkant: { van: [h.max[0] + p + sl, h.max[1], mz], naar: [h.max[0] + p, h.max[1], mz] } });
+  if (sl !== sb) b.maten.push({ van: [mx, h.max[1], h.min[2] - p - sb], naar: [mx, h.max[1], h.min[2] - p], waarde: sb, naam: "s2", overkant: { van: [mx, h.max[1], h.max[2] + p + sb], naar: [mx, h.max[1], h.max[2] + p] } });
   // BT6: de handeling: de bak zit op zijn plaats (een pijl die op de bak eindigt)
   for (const x of groepen) {
     const top: Vec3 = [(x.h.min[0] + x.h.max[0]) / 2, x.h.max[1], (x.h.min[2] + x.h.max[2]) / 2];

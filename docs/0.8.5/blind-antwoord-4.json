@@ -1,0 +1,38 @@
+[
+  {
+    "bestand": "beeld-071.png",
+    "handeling": "een losse inzetbak recht van boven in de doos laten zakken",
+    "deel": "inzetbak 1 (MA1, MB1, MC1)",
+    "plaats": "in het linkervak van de doos, naast SK; waar hij op rust is in dit beeld niet te zien",
+    "maat": "geen",
+    "zin": "Laat inzetbak 1 (MA1 met MB1 en MC1) recht van boven in het linkervak van de doos zakken, naast SK.",
+    "onduidelijk": "hoe diep de bak zakt en waarop hij rust; wat de smalle strookjes zijn"
+  },
+  {
+    "bestand": "beeld-072.png",
+    "handeling": "de inzetbak laten zakken tot hij op zijn plaats staat; de speling controleren",
+    "deel": "inzetbak 1 (MA1, MC1)",
+    "plaats": "in het linkervak, tegen wand C; de bodem MA1 lijkt op de bodem van de doos te rusten",
+    "maat": "1,1 mm (loep 20:1), gelezen als de speling tussen de bakwand MC1 en de dooswand C",
+    "zin": "Laat de inzetbak zakken tot hij op de bodem staat; tussen de bakwand MC1 en de dooswand blijft 1,1 mm speling.",
+    "onduidelijk": "het tweede eind van de maat ligt niet op een zichtbare lijn; de codes MC1 en SK staan over elkaar; B staat tweemaal"
+  },
+  {
+    "bestand": "beeld-110.png",
+    "handeling": "een tweede inzetbak recht van boven in de doos laten zakken",
+    "deel": "inzetbak 2 (MB2, MC2)",
+    "plaats": "in het vrije vak naast inzetbak 1; de richtlijnen lopen tot halverwege de hoogte, de bak komt dus hoger te staan",
+    "maat": "geen",
+    "zin": "Laat inzetbak 2 (MB2 en MC2) recht van boven in het vrije vak naast inzetbak 1 zakken.",
+    "onduidelijk": "waarop de bak rust; de kubus toont alleen B"
+  },
+  {
+    "bestand": "beeld-111.png",
+    "handeling": "de tweede inzetbak horizontaal schuiven; de speling controleren",
+    "deel": "inzetbak 2 (MB2, MC2)",
+    "plaats": "in het vrije vak, naar de achterste hoek",
+    "maat": "1,1 mm (loep 20:1): dooswand, gestippelde strook, oranje rand van de bakwand; gelezen als de speling tussen de wand van inzetbak 2 en de wand van de doos",
+    "zin": "Schuif inzetbak 2 naar achteren in de hoek tot er 1,1 mm speling tussen de bakwand en de dooswand overblijft.",
+    "onduidelijk": "waarop de bak rust; de pijl is kort en staat in de bak; de maatlijn begint niet zichtbaar op een rand"
+  }
+]
