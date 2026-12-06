@@ -116,11 +116,30 @@ export interface Flappen {
 
 /**
  * H30, OP6 (voorstel V33): een flap is t + o lang (de omslag o naar binnen, zoals een bovenrand, plus de dikte van de
- * rand). Is de flap langer dan de halve opening (haaks op zijn rand), dan wordt hij ingekort tot de halve opening.
+ * rand). Is de flap langer dan de halve opening (haaks op zijn rand), dan wordt hij ingekort tot de halve opening. Met
+ * de rechthoek van de plaat ook ten hoogste t + de afstand tot de plaatrand − 1 (besluit V44).
  */
-export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number): Flappen {
+export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand): Flappen {
   const f = t + o;
-  return { onder: r6(Math.min(f, g.b / 2)), boven: r6(Math.min(f, g.b / 2)), links: r6(Math.min(f, g.l / 2)), rechts: r6(Math.min(f, g.l / 2)) };
+  // besluit V44: de flap gaat om de rand naar de binnenkant en blijft daar 1 mm binnen de plaat (H3): ten hoogste
+  // t + de afstand van de opening tot de plaatrand − 1 (de rechthoek van de plaat in dezelfde assen als het gat)
+  const rand = (afstand: number) => (plaat && g.x !== undefined && g.y !== undefined ? t + afstand - 1 : Infinity);
+  const x = g.x ?? 0;
+  const y = g.y ?? 0;
+  return {
+    onder: r6(Math.min(f, g.b / 2, rand(y - (plaat?.y0 ?? 0)))),
+    boven: r6(Math.min(f, g.b / 2, rand((plaat?.y1 ?? 0) - y - g.b))),
+    links: r6(Math.min(f, g.l / 2, rand(x - (plaat?.x0 ?? 0)))),
+    rechts: r6(Math.min(f, g.l / 2, rand((plaat?.x1 ?? 0) - x - g.l))),
+  };
+}
+
+/** H30, OP6, besluit V44: de rechthoek van de plaat rond een gat (in dezelfde assen als het gat). */
+export interface PlaatRand {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
 }
 
 type P2 = [number, number];

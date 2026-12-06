@@ -162,8 +162,8 @@ Gebruik deze woorden in de code, de tests, de teksten en de documenten. Gebruik 
 | MD12 | `Greep` per module is een gesloten lijst (GP1). Elke maat van een greep is een `Parameter`: berekend, en vrij te geven (B15). |
 | MD13 | `Niveau.ruimte?`: de cel heeft een eigen ruimte: een vakindeling van H12 met inhoud (K5, K10). Alleen in een cel met een vloer: de bodem of een tussenbodem. Het pad van een cel daarin: het pad van de cel, een schuine streep, en het pad in de ruimte (zoals MA6). Het segment-id is het pad van de cel (MA7). Een cel met een eigen ruimte telt als één laag in MA8 (a). |
 | MD17 | `Niveau.dragerSoort?: "steun" \| "richel" \| "vakken"` (standaard "steun"). `Dek.dragerSoort?` op dezelfde manier voor het bovenste niveau. `Niveau.drager` en `Dek.drager` (de zijden) krijgen de extra waarde "geen"; die is alleen geldig bij de soort "vakken". Een bestand van 0.8.5 heeft deze velden niet en opent gelijk. |
-| MD14 | `Plaat.gaten?: Gat[]` met `Gat = { x, y, l, b }`: de hoek linksonder en de maat, op de kant waar gesneden wordt. Een uitsparing staat in `Plaat.vorm` (bestaat). |
-| MD15 | `Opening` in `kern/bekleding/vlakken.ts` (nu: `wand`, `z0`, `z1`) krijgt de optionele velden `x0` en `x1`. Zonder deze velden: een volle opening, zoals nu. |
+| MD14 | `Plaat.gaten?: Gat[]` met `Gat = { x, y, l, b }`: de hoek linksonder en de maat, op de kant waar gesneden wordt. Een uitsparing staat in `Plaat.vorm` (bestaat). De omvattende rechthoek van een uitsparing staat in `Plaat.uitsparingen` (besluit V45). |
+| MD15 | `Opening` in `kern/bekleding/vlakken.ts` (nu: `wand`, `z0`, `z1`) krijgt de optionele velden `x0` en `x1`. Zonder deze velden: een volle opening, zoals nu. `x0` en `x1` tellen vanaf de linkerrand van de wand, van buiten gezien; in de strook: x = rib + wand − x (besluit V49). |
 | MD16 | `pasToe` krijgt de gereedschappen `lade`, `dek`, `deur`, `greep` en `kant`. Elke weigering heeft een reden en een remedie (MR22). |
 
 ---

@@ -83,7 +83,9 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
     });
     const eerste = gaten[0] ?? uitsparingen[0]!;
-    const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(eerste.x), y: g(eerste.y) };
+    // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; de maten in het beeld blijven volgens OP5
+    const midden = gaten.length === 0 ? eerste.x + eerste.l / 2 : eerste.x;
+    const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
@@ -132,23 +134,34 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
   const maten: BeeldMaat[] = [];
   const lengtes: Flappen[] = [];
   gaten.forEach((gat, i) => {
-    const f = gatFlappen(gat, t, x.o);
+    // besluit V44: de flappen blijven 1 mm binnen de plaat
+    const f = gatFlappen(gat, t, x.o, { x0: 0, y0: 0, x1: p.lengte, y1: p.breedte });
     lengtes.push(f);
     vellen.push({ id: `${p.code}-papier-gat${i + 1}`, punten: [W(gat.x, gat.y, tafel), W(gat.x + gat.l, gat.y, tafel), W(gat.x + gat.l, gat.y + gat.b, tafel), W(gat.x, gat.y + gat.b, tafel)], materiaal, actie: true, vouw: [true, true, true, true] });
     for (const [a, c] of gatLijnen(gat, f).sneden) lijnen.push({ van: W(a[0], a[1], tafel), naar: W(c[0], c[1], tafel) });
-    // de flap aan de onderrand: van de rand van het gat tot zijn eind
+    // de flappen: van de rand van het gat tot hun eind; één maat per lengte (V44: de flappen kunnen per rand verschillen)
     const xm = gat.x + gat.l / 2;
-    maten.push({ van: W(xm, gat.y, tafel), naar: W(xm, gat.y + f.onder, tafel), waarde: r1(f.onder), naam: "flap", ...(i === 0 ? { hoofd: true } : {}), opzij: [1, 0, 0] });
-    if (Math.abs(f.links - f.onder) > 1e-9) {
-      const ym = gat.y + gat.b / 2;
-      maten.push({ van: W(gat.x, ym, tafel), naar: W(gat.x + f.links, ym, tafel), waarde: r1(f.links), naam: "flap", opzij: [0, 0, -1] });
+    const ym = gat.y + gat.b / 2;
+    const flapMaat: Record<keyof Flappen, () => BeeldMaat> = {
+      onder: () => ({ van: W(xm, gat.y, tafel), naar: W(xm, gat.y + f.onder, tafel), waarde: r1(f.onder), naam: "flap", opzij: [1, 0, 0] }),
+      links: () => ({ van: W(gat.x, ym, tafel), naar: W(gat.x + f.links, ym, tafel), waarde: r1(f.links), naam: "flap", opzij: [0, 0, -1] }),
+      boven: () => ({ van: W(xm, gat.y + gat.b, tafel), naar: W(xm, gat.y + gat.b - f.boven, tafel), waarde: r1(f.boven), naam: "flap", opzij: [1, 0, 0] }),
+      rechts: () => ({ van: W(gat.x + gat.l, ym, tafel), naar: W(gat.x + gat.l - f.rechts, ym, tafel), waarde: r1(f.rechts), naam: "flap", opzij: [0, 0, -1] }),
+    };
+    const gemeten: number[] = [];
+    for (const k of ["onder", "links", "boven", "rechts"] as const) {
+      if (gemeten.some((w) => Math.abs(w - f[k]) < 1e-9)) continue;
+      gemeten.push(f[k]);
+      maten.push({ ...flapMaat[k](), ...(i === 0 && k === "onder" ? { hoofd: true } : {}) });
     }
   });
-  const f0 = lengtes[0]!;
-  // V33: zijn de flappen niet even lang (de opening is smaller dan 2 (t + o)), dan noemt de zin beide lengtes
+  // V33, V44: zijn de flappen niet even lang (een smalle opening, of een gat dicht bij de plaatrand), dan noemt de zin
+  // de lengtes, van kort naar lang; bij meer dan twee lengtes staan ze alleen in het beeld
+  const waarden = [...new Set(lengtes.flatMap((f) => [f.onder, f.boven, f.links, f.rechts]).map((w) => Math.round(w * 1e6) / 1e6))].sort((a, b) => a - b);
   const zinA =
-    lengtes.every((f) => f.onder === f0.onder && f.links === f0.onder) ? zin("beeld.papierInsnijden", { f: g(f0.onder) })
-    : zin("beeld.papierInsnijdenTwee", { f: g(f0.onder), f2: g(f0.links) });
+    waarden.length === 1 ? zin("beeld.papierInsnijden", { f: g(waarden[0]!) })
+    : waarden.length === 2 ? zin("beeld.papierInsnijdenTwee", { f: g(waarden[0]!), f2: g(waarden[1]!) })
+    : zin("beeld.papierInsnijdenMaten");
   const a = nieuwBeeld(x.stap, 0, { soort: "snijden", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zinA, noemt: [p.code], delen: delen(), papier: vellen, symbolen: [{ soort: "snijden" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;

@@ -108,10 +108,14 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   }
   // H30, OP6: de lijnen van elk gat (vouwlijnen langs de randen, sneden van hoek naar hoek en waar een flap is ingekort)
   const o = deel.gatOmslag ?? Math.max(0, ...deel.omslag);
+  // besluit V44: de flappen blijven binnen de plaat (de omvattende rechthoek van de punten); V47: de sneden van het gat
+  // komen pas na het drogen (het papier wordt ingesneden als het op de plaat zit)
+  const plaatRand = { x0: Math.min(...deel.punten.map((q) => q[0])), y0: Math.min(...deel.punten.map((q) => q[1])), x1: Math.max(...deel.punten.map((q) => q[0])), y1: Math.max(...deel.punten.map((q) => q[1])) };
+  const naDrogen: [P2, P2][] = [];
   for (const gat of deel.gaten ?? []) {
-    const l = gatLijnen(gat, gatFlappen(gat, t, o));
+    const l = gatLijnen(gat, gatFlappen(gat, t, o, plaatRand));
     vouwlijnen.push(...l.vouwlijnen);
-    sneden.push(...l.sneden);
+    naDrogen.push(...l.sneden);
   }
   // naar de assen van een uitslag: x naar rechts, y naar beneden, oorsprong linksboven
   const minX = Math.min(...contour.map((q) => q[0]));
@@ -124,7 +128,7 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
     methode: "stuk",
     contour: contour.map(naar),
     vouwlijnen: vouwlijnen.map(lijn),
-    naDrogenSnijden: [],
+    naDrogenSnijden: naDrogen.map(lijn),
     flappen: [],
     looprichting: null,
   });

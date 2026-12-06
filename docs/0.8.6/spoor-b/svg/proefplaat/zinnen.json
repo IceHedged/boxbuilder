@@ -13,7 +13,7 @@
   "beeld": "2a",
   "soort": "snijden",
   "vanAchter": false,
-  "zin": "Snijd uit LF een halve maan van 20 × 10 mm: 116,5 mm van links."
+  "zin": "Snijd uit LF een halve maan van 20 × 10 mm, met het midden op 126,5 mm van links."
  },
  {
   "stap": "proef.papierInsnijden",
@@ -21,7 +21,7 @@
   "beeld": "3a",
   "soort": "snijden",
   "vanAchter": false,
-  "zin": "Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 17 mm."
+  "zin": "Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 9 en 17 mm."
  },
  {
   "stap": "proef.papierInsnijden",

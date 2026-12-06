@@ -113,10 +113,12 @@ export function strookRondom(
     if (op.z0 === 0 || op.x0 === undefined || op.x1 === undefined) continue;
     const i = WAND[op.wand];
     const gat = { x: opStrook(i, op.x1), y: rib - op.z1, l: op.x1 - op.x0, b: op.z1 - op.z0 };
-    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o));
+    // besluit V44: de flappen blijven binnen de wand (in de strook: van de bovenrand tot de onderrib); V47: de sneden
+    // van het gat komen na het drogen
+    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, { x0: ribben[i]!, y0: rand, x1: ribben[i]! + wanden[i]!, y1: rib }));
     const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
-    sneden.push(...lijnen.sneden.map(naar));
+    naDrogenSnijden.push(...lijnen.sneden.map(naar));
   }
 
   // onder, van rechts naar links: verstek bij elke hoek (H3) of recht (verborgen), met de openingen

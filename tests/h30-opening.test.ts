@@ -175,6 +175,13 @@ describe("H30, OP6: bekleden (BK1 uitgebreid), flap t + o, ten hoogste de halve 
     expect(gatFlappen({ x: 0, y: 0, l: 30, b: 20 }, t, o)).toEqual({ onder: 10, boven: 10, links: 15, rechts: 15 });
   });
 
+  it("V44: ten hoogste t + de afstand tot de plaatrand − 1 (H3): DT2 onder en boven 9, links 17, rechts 9", () => {
+    // H30, OP6, besluit V44: het gat ligt 8 van de onder-, boven- en rechterrand van B (244 × 72) en 166 van links
+    expect(gatFlappen(GAT, t, o, { x0: 0, y0: 0, x1: 244, y1: 72 })).toEqual({ onder: 9, boven: 9, links: 17, rechts: 9 });
+    // ver van de randen: t + o (V33)
+    expect(gatFlappen({ x: 50, y: 50, l: 70, b: 56 }, t, o, { x0: 0, y0: 0, x1: 300, y1: 200 })).toEqual({ onder: 17, boven: 17, links: 17, rechts: 17 });
+  });
+
   it("de lijnen in het papier: de randen van het gat zijn vouwlijnen; insnijden van hoek naar hoek tot de ingekorte flappen", () => {
     const l = gatLijnen({ x: 0, y: 0, l: 70, b: 56 }, gatFlappen({ x: 0, y: 0, l: 70, b: 56 }, t, o));
     expect(l.vouwlijnen).toHaveLength(4);
@@ -198,7 +205,9 @@ describe("H30, OP6: bekleden (BK1 uitgebreid), flap t + o, ten hoogste de halve 
     expect(polygoonUitslag("buiten", { ...deel, gaten: [] }, t)).toEqual(zonder);
     expect(met.contour).toEqual(zonder.contour);
     expect(met.vouwlijnen.length).toBe(zonder.vouwlijnen.length + 4);
-    expect((met.sneden?.length ?? 0) - (zonder.sneden?.length ?? 0)).toBe(8);
+    // besluit V47: de sneden van het gat horen bij "na drogen snijden", niet bij de sneden vóór het plakken
+    expect(met.sneden ?? []).toEqual(zonder.sneden ?? []);
+    expect(met.naDrogenSnijden.length - zonder.naDrogenSnijden.length).toBe(8);
     // het gat ligt op zijn plaats in het vel: 166 + 15 van de linkerrand van het vel, de bovenrand van het gat op
     // 15 + (72 − 64) van de bovenrand (y naar beneden)
     const v = met.vouwlijnen.slice(-4).flatMap((x) => [x.van, x.naar]);
@@ -221,7 +230,9 @@ describe("H30, OP6: bekleden (BK1 uitgebreid), flap t + o, ten hoogste de halve 
     const gewoon = strookRondom("buiten", 200, 130, m as never);
     expect(gat[0]!.contour).toEqual(gewoon[0]!.contour);
     expect(gat[0]!.vouwlijnen.length).toBe(gewoon[0]!.vouwlijnen.length + 4);
-    expect(gat[0]!.sneden?.length).toBe(8);
+    // besluit V47: de 8 sneden van het gat na het drogen
+    expect(gat[0]!.sneden ?? []).toEqual(gewoon[0]!.sneden ?? []);
+    expect(gat[0]!.naDrogenSnijden.length).toBe(gewoon[0]!.naDrogenSnijden.length + 8);
   });
 });
 
@@ -313,17 +324,18 @@ describe("H30, OP8 en OP6: de recepten 'opening snijden' en 'papier in de openin
     expect(openingSnijden({ platen: [plaat("B", 244, 72, "overig")], stap: 3, groep: "proef", t })).toHaveLength(0);
   });
 
-  it("OP6: insnijden van hoek naar hoek (de flappen 17), daarna de flappen om de randen vouwen", () => {
+  it("OP6: insnijden van hoek naar hoek (de flappen 9 en 17, besluit V44), daarna de flappen om de randen vouwen", () => {
     const beelden = papierInsnijden({ plaat: voorwand(), stap: 5, groep: "proef", t, o, kleur: "#7a9cc6" });
     expect(beelden.map((b) => b.soort)).toEqual(["snijden", "vouwen"]);
     const [a, b] = beelden as [Beeld, Beeld];
-    expect(tekst(a)).toBe("Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 17 mm.");
+    expect(tekst(a)).toBe("Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 9 en 17 mm.");
     expect(tekst(b)).toBe("Vouw de flappen om de randen van het gat en wrijf ze aan.");
     // het papier in het gat is het actiedeel; de lijnen van het insnijden staan erop
     expect(a.papier.some((x) => x.actie)).toBe(true);
     expect(a.richtlijnen.length).toBe(8);
-    expect(a.maten.map((m) => m.waarde)).toContain(17);
-    // gevouwen: 4 flappen, elk een deel tegen de rand (t) en een deel op de binnenkant (17 − t = 15)
+    // V44: een maat per lengte: 9 (onder, boven en rechts) en 17 (links)
+    expect(a.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([9, 17]);
+    // gevouwen: 4 flappen, elk een deel tegen de rand (t) en een deel op de binnenkant (9 − t of 17 − t)
     expect(b.papier.filter((x) => x.actie)).toHaveLength(8);
     expect(a.omgedraaid && b.omgedraaid).toBe(true);
   });

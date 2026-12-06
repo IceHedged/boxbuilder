@@ -197,6 +197,24 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(rijIn(plan, "MT19")).not.toContain("vak 2");
   });
 
+  it("de besluiten van spoor B (V44–V52) staan in hun regels; V52: koppelen in stap I en J", () => {
+    // 27.19: V44–V52 (na stap D), bevestigd na het samenvoegen van spoor B (7 dec 2026)
+    const rijIn = (tekst: string, c: string) => tekst.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    const plan = readFileSync("docs/Bound – bouwplan 0.8.6 modulaire dozen deel 2 (dek, lade, klep, deurtje, grepen, openingen).md", "utf8");
+    const regels: [string, string, string[]][] = [
+      [heel, "OP5", ["V48"]],
+      [heel, "OP6", ["V44", "V46", "V47"]],
+      [heel, "OP7", ["V51"]],
+      [heel, "OP8", ["V50"]],
+      [heel, "OP9", ["V52"]],
+      [heel, "GP3", ["V48"]],
+      [plan, "MD14", ["V45"]],
+      [plan, "MD15", ["V49"]],
+    ];
+    for (const [tekst, c, vs] of regels) for (const v of vs) expect(rijIn(tekst, c), `${c}: ${v}`).toContain(`besluit ${v}`);
+    expect(rijIn(heel, "V52")).toMatch(/stap I \(de lade\) en stap J \(het deurtje\)/);
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);
