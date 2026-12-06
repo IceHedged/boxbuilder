@@ -1,0 +1,59 @@
+// H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
+// een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
+import { standaardInstellingen, type Ontwerp } from "../ontwerp";
+import { KADERS } from "./boom";
+import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
+
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast";
+
+export interface Kaderfout {
+  code: Kadercode;
+  /** Het pad van de cel (of van de ruimte: "" = de doos). */
+  pad: string;
+  waarden: Record<string, number>;
+}
+
+/** H27, MR18: de kleinste netto hoogte van een niveau: een bak met een binnenhoogte van 15 past erin (MA8 c). */
+export const kleinsteNiveauhoogte = (t: number, p: number, bovenrand = 1.0): number => KADERS.bakhoogte + t + p + bovenrand;
+
+/** H27, MA8, MR18, MR9: alle plaatsen waar een ontwerp buiten de kaders valt. */
+export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kaderfout[] {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const vmin = o.instellingen.vmin ?? standaardInstellingen.vmin;
+  const p = 0.2;
+  const uit: Kaderfout[] = [];
+  const eps = 1e-9;
+  for (const r of alleRuimteMaten(doos)) {
+    // MA8 (a): ten hoogste 3 bakken in elkaar
+    if (r.diepte > KADERS.bakken) uit.push({ code: "bakken", pad: r.pad, waarden: { max: KADERS.bakken } });
+    for (const v of r.vakken) {
+      // MA8 (b): elke zijde van een vak ≥ vmin (V4)
+      if (Math.min(v.b, v.h) < vmin - eps) uit.push({ code: "vak", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), maat: Math.min(v.b, v.h), vmin } });
+      // MA8 (d): ten hoogste 3 niveaus per vak
+      if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
+      if (v.niveaus.length > 1) {
+        const min = kleinsteNiveauhoogte(t, p);
+        const laag = v.niveaus.filter((n) => n.netto.hoogte < min - eps);
+        const vast = v.niveaus.filter((n) => n.vastgezet);
+        // MR9: twee vastgezette hoogten die samen niet passen: de app noemt beide
+        const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
+        if (vast.length >= 2 && laag.some((n) => !n.vastgezet)) uit.push({ code: "vast", pad: vast[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), a: vast[0]!.niveau + 1, ha: vast[0]!.hoogte!, b: vast[1]!.niveau + 1, hb: vast[1]!.hoogte!, som, Hr: r.Hr } });
+        // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
+        else for (const n of laag) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
+      }
+      for (const n of v.niveaus) {
+        // MA8 (c): de binnenhoogte van een losse bak ≥ 15
+        if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
+      }
+    }
+  }
+  return uit;
+}
+
+/** TS4: het nummer van een vak voor de gebruiker: geteld per rij, vanaf 1. */
+export function nummer(r: Pick<RuimteMaten, "maten">, rij: number, vak: number): number {
+  return r.maten.rijen.slice(0, rij).reduce((s, x) => s + x.vakken.length, 0) + vak + 1;
+}
+
+/** De sleutel van een kaderfout, om twee lijsten te vergelijken. */
+export const kaderSleutel = (f: Kaderfout): string => `${f.code}@${f.pad}`;

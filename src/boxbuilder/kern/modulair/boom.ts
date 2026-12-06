@@ -1,0 +1,242 @@
+// H27 (modulaire doos, vanaf 0.8.5), bouwplan 0.8.5 MD1–MD6, MK1: de boom van een modulair ontwerp: typen, paden en
+// `herindeel`. Een ruimte is een vakindeling van H12 (ongewijzigd) met per vak de niveaus; een losse bak heeft
+// dezelfde boom als de doos (MR16). Zuivere functies, geen DOM.
+import type { Bewerking } from "../bouwstenen/vakindeling";
+import type { Parameter, Vakindeling } from "../ontwerp";
+
+/** H27, MR13: waar een niveau op rust: steunen aan de korte zijden, aan de lange zijden of rondom. */
+export type Drager = "kort" | "lang" | "rondom";
+export const DRAGERS: readonly Drager[] = ["kort", "lang", "rondom"];
+
+/** H27, MA5 (MD3): een niveau van één vak. Het bovenste niveau heeft geen hoogte; niveau 1 heeft geen drager. */
+export interface Niveau {
+  /** MR18: afgeleid of vastgezet. */
+  hoogte?: Parameter;
+  /** MR13: standaard "kort" (besluiten B3, B10). */
+  drager?: Drager;
+  /** De module in deze cel. In 0.8.5: een losse bak. */
+  module?: LosseBak;
+}
+
+/** H27, MA4 (MD2): een ruimte: de vakindeling van H12 en per vak ("rij.vak", vanaf 0) de niveaus van onder naar boven. */
+export interface Ruimte {
+  vakindeling: Vakindeling;
+  inhoud: Record<string, Niveau[]>;
+}
+
+/** H27, MR4, MR16 (MD4, daar `Bak`): een losse bak met een eigen ruimte. */
+export interface LosseBak {
+  soort: "bak";
+  ruimte: Ruimte;
+  /** MR20: 2 lussen van band (bij een schuifbak standaard uit). */
+  lussen?: boolean;
+  /** MR19: schuifbak. */
+  schuif?: boolean;
+  /** MS4, ME2 (MK10): de speling van deze bak per zijde; ontbreekt of afgeleid = de pasregel. */
+  speling?: Parameter;
+}
+
+/** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
+export interface Modulair {
+  basis: "bak" | "scharnier";
+  /** MR15: alleen bij de basis bak. */
+  deksel?: boolean;
+  ruimte: Ruimte;
+}
+
+/** H27, MA8 (MD5): de kaders. */
+export const KADERS = {
+  /** (a) ten hoogste 3 bakken in elkaar. */
+  bakken: 3,
+  /** (c) de binnenhoogte van een losse bak. */
+  bakhoogte: 15,
+  /** (d) ten hoogste 3 niveaus per vak. */
+  niveaus: 3,
+} as const;
+
+/** H27, MA7: het segment-id van de ruimte van de doos (zoals O1 en O2). */
+export const SEGMENT_DOOS = "bak";
+
+/** H27, MA4: de sleutel van een vak. */
+export const vakSleutel = (rij: number, vak: number): string => `${rij}.${vak}`;
+
+/** Eén stap van een pad: een cel in een ruimte. */
+export interface Stap {
+  rij: number;
+  vak: number;
+  niveau: number;
+}
+
+/** H27, MA6: "0.0.1/0.1.0" → de cellen van buiten naar binnen; een pad dat geen pad is: undefined. */
+export function leesPad(pad: string): Stap[] | undefined {
+  if (pad === "") return undefined;
+  const uit: Stap[] = [];
+  for (const deel of pad.split("/")) {
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(deel);
+    if (!m) return undefined;
+    uit.push({ rij: Number(m[1]), vak: Number(m[2]), niveau: Number(m[3]) });
+  }
+  return uit;
+}
+
+/** H27, MA6: het pad van een cel. */
+export const maakPad = (stappen: Stap[]): string => stappen.map((s) => `${s.rij}.${s.vak}.${s.niveau}`).join("/");
+
+/** Een lege ruimte met één vak. */
+export function legeRuimte(vakindeling?: Vakindeling): Ruimte {
+  return { vakindeling: vakindeling ?? { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} };
+}
+
+/** H27, MA1: een ontwerp zonder het veld `modulair` is een bak met één vak. */
+export const STANDAARD_MODULAIR: Modulair = { basis: "bak", ruimte: legeRuimte() };
+
+/** H27, MA4, MA5: de niveaus van een vak; een vak zonder inhoud heeft één leeg niveau. */
+export function niveausVan(ruimte: Ruimte, rij: number, vak: number): Niveau[] {
+  const n = ruimte.inhoud[vakSleutel(rij, vak)];
+  return n && n.length > 0 ? n : [{}];
+}
+
+const bestaat = (ruimte: Ruimte, rij: number, vak: number) => (ruimte.vakindeling.rijen[rij]?.vakken.length ?? 0) > vak;
+
+export interface Cel {
+  /** De ruimte waarin de cel ligt. */
+  ruimte: Ruimte;
+  /** Het pad van de cel met de bak van die ruimte; "" = de ruimte van de doos. */
+  ruimtePad: string;
+  stap: Stap;
+  niveaus: Niveau[];
+  niveau: Niveau;
+  /** MA8 (a): het aantal bakken om deze cel (0 = in de doos). */
+  bakken: number;
+}
+
+/** H27, MA6: de cel op een pad; bestaat het vak, het niveau of een bak onderweg niet: undefined. */
+export function celOp(m: Modulair, pad: string): Cel | undefined {
+  const stappen = leesPad(pad);
+  if (!stappen) return undefined;
+  let ruimte = m.ruimte;
+  let uit: Cel | undefined;
+  for (const [i, stap] of stappen.entries()) {
+    if (!bestaat(ruimte, stap.rij, stap.vak)) return undefined;
+    const niveaus = niveausVan(ruimte, stap.rij, stap.vak);
+    const niveau = niveaus[stap.niveau];
+    if (!niveau) return undefined;
+    uit = { ruimte, ruimtePad: maakPad(stappen.slice(0, i)), stap, niveaus, niveau, bakken: i };
+    if (i < stappen.length - 1) {
+      if (!niveau.module) return undefined;
+      ruimte = niveau.module.ruimte;
+    }
+  }
+  return uit;
+}
+
+/** De ruimte op een pad: "" = de doos; anders de ruimte van de bak in die cel. */
+export function ruimteOp(m: Modulair, ruimtePad: string): Ruimte | undefined {
+  if (ruimtePad === "") return m.ruimte;
+  return celOp(m, ruimtePad)?.niveau.module?.ruimte;
+}
+
+/** Een nieuwe boom met een andere ruimte op `ruimtePad` ("" = de doos). Het origineel blijft gelijk. */
+export function wijzigRuimte(m: Modulair, ruimtePad: string, f: (r: Ruimte) => Ruimte): Modulair {
+  const stappen = ruimtePad === "" ? [] : leesPad(ruimtePad);
+  if (!stappen) return m;
+  const in_ = (ruimte: Ruimte, rest: Stap[]): Ruimte => {
+    const [stap, ...verder] = rest;
+    if (!stap) return f(ruimte);
+    const sleutel = vakSleutel(stap.rij, stap.vak);
+    const niveaus = niveausVan(ruimte, stap.rij, stap.vak);
+    const bak = niveaus[stap.niveau]?.module;
+    if (!bak) return ruimte;
+    return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, module: { ...bak, ruimte: in_(bak.ruimte, verder) } } : n)) } };
+  };
+  return { ...m, ruimte: in_(m.ruimte, stappen) };
+}
+
+/** Een nieuwe boom met andere niveaus in het vak van de cel op `pad`. */
+export function wijzigNiveaus(m: Modulair, pad: string, f: (niveaus: Niveau[], niveau: number) => Niveau[]): Modulair {
+  const cel = celOp(m, pad);
+  if (!cel) return m;
+  const sleutel = vakSleutel(cel.stap.rij, cel.stap.vak);
+  return wijzigRuimte(m, cel.ruimtePad, (r) => {
+    const nieuw = f(niveausVan(r, cel.stap.rij, cel.stap.vak), cel.stap.niveau);
+    const inhoud = { ...r.inhoud };
+    // een vak met één leeg niveau heeft geen regel in de inhoud
+    if (nieuw.length === 1 && Object.keys(nieuw[0]!).length === 0) delete inhoud[sleutel];
+    else inhoud[sleutel] = nieuw;
+    return { ...r, inhoud };
+  });
+}
+
+export interface RuimteInBoom {
+  /** "" = de doos; anders het pad van de cel met de bak. */
+  pad: string;
+  /** MA7: "bak" voor de doos; het pad van de cel voor een losse bak. */
+  segment: string;
+  ruimte: Ruimte;
+  /** Het aantal bakken om deze ruimte heen, de bak van de ruimte zelf meegeteld (0 = de doos). */
+  diepte: number;
+  bak?: LosseBak;
+}
+
+/** H27, MA7: alle ruimtes van de boom, de doos eerst, daarna per vak en per niveau (van onder naar boven). */
+export function alleRuimtes(m: Modulair): RuimteInBoom[] {
+  const uit: RuimteInBoom[] = [{ pad: "", segment: SEGMENT_DOOS, ruimte: m.ruimte, diepte: 0 }];
+  const loop = (ruimte: Ruimte, voor: Stap[]) => {
+    ruimte.vakindeling.rijen.forEach((rij, ri) =>
+      rij.vakken.forEach((_v, vi) =>
+        niveausVan(ruimte, ri, vi).forEach((n, ni) => {
+          if (!n.module) return;
+          const stappen = [...voor, { rij: ri, vak: vi, niveau: ni }];
+          const pad = maakPad(stappen);
+          uit.push({ pad, segment: pad, ruimte: n.module.ruimte, diepte: stappen.length, bak: n.module });
+          loop(n.module.ruimte, stappen);
+        }),
+      ),
+    );
+  };
+  loop(m.ruimte, []);
+  return uit;
+}
+
+/** Alle losse bakken van de boom met het pad van hun cel. */
+export function alleBakken(m: Modulair): { pad: string; bak: LosseBak; diepte: number }[] {
+  return alleRuimtes(m).flatMap((x) => (x.bak ? [{ pad: x.pad, bak: x.bak, diepte: x.diepte }] : []));
+}
+
+/** Heeft een vak iets wat verloren kan gaan: meer dan één niveau of een module? */
+const heeftInhoud = (niveaus: Niveau[] | undefined) => !!niveaus && (niveaus.length > 1 || niveaus.some((n) => n.module));
+
+/** H27, MA4: de vakken ("rij.vak") met inhoud die niet meer in de vakindeling bestaan. */
+export function zonderVak(ruimte: Ruimte): string[] {
+  return Object.keys(ruimte.inhoud)
+    .filter((k) => {
+      const [rij, vak] = k.split(".").map(Number);
+      return !bestaat(ruimte, rij!, vak!) && heeftInhoud(ruimte.inhoud[k]);
+    })
+    .sort();
+}
+
+/**
+ * H27, MA4 (MD2, MT4): de vakindeling verandert; de inhoud verhuist mee met zijn vak. `op` is de bewerking van H12.3
+ * (zonder `op`: een hele nieuwe indeling; elk vak houdt zijn plaats "rij.vak"). Een vak dat verdwijnt met inhoud erin,
+ * blijft bewaard onder zijn sleutel en staat in `zonderVak`: de app meldt het (MR22) en bouwt het niet. Komt het vak
+ * terug, dan staat de inhoud er weer in. Bij "rij weg" schuiven de rijen erna op; de rij die verdwijnt, komt achteraan.
+ */
+export function herindeel(ruimte: Ruimte, nieuw: Vakindeling, op?: Bewerking): { ruimte: Ruimte; zonderVak: string[] } {
+  let inhoud: Record<string, Niveau[]> = {};
+  if (op?.soort === "rij-weg" && ruimte.vakindeling.rijen.length > 1 && op.rij < ruimte.vakindeling.rijen.length) {
+    const laatste = ruimte.vakindeling.rijen.length - 1;
+    for (const [k, v] of Object.entries(ruimte.inhoud)) {
+      const [rij, vak] = k.split(".").map(Number) as [number, number];
+      const naar = rij === op.rij ? laatste : rij > op.rij && rij <= laatste ? rij - 1 : rij;
+      inhoud[vakSleutel(naar, vak)] = v;
+    }
+  } else inhoud = { ...ruimte.inhoud };
+  // een leeg vak buiten de indeling heeft geen regel nodig
+  const uit: Ruimte = { vakindeling: nieuw, inhoud: {} };
+  for (const [k, v] of Object.entries(inhoud)) {
+    const [rij, vak] = k.split(".").map(Number) as [number, number];
+    if (bestaat(uit, rij, vak) || heeftInhoud(v)) uit.inhoud[k] = v;
+  }
+  return { ruimte: uit, zonderVak: zonderVak(uit) };
+}

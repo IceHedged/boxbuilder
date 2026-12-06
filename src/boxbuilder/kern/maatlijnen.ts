@@ -152,6 +152,14 @@ function bakMaten(b: Bouw, bodem = "A", wand = "B1") {
 }
 
 const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
+  // H27, MA2 (bouwplan 0.8.5): de basisdoos van de modulaire doos heeft de maatlijnen van O1 (bak) of O2 (scharnierdoos)
+  modulair: (b) => {
+    if (b.groep("kast")) PER_TEMPLATE.o2!(b);
+    else PER_TEMPLATE.o1!(b);
+    // H11.2: zonder schotten (één vak) staat hs op de bodem, in het midden van de bak (zoals bij de lade van D7)
+    const bin = b.binnen("A", "B1");
+    if (!b.groep("schot")) b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);
+  },
   kraagdoos: (b) => {
     const bin = bakMaten(b);
     const kraag = b.groep("kraag");

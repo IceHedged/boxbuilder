@@ -10,14 +10,17 @@ import { GROEPEN, sleutelVan } from "../../src/boxbuilder/ui/hoofdmenu/groepen";
 
 const r = (id: TemplateId, preset?: string) => berekenTemplate(nieuwOntwerpVan(id, "nl", preset));
 
-describe("BB-B7, HM2: twee groepen templates", () => {
-  it("Dozen (12) en Kasten en lades (7), elke kaart precies één keer", () => {
+describe("BB-B7, HM2: de groepen templates (bouwplan 0.8.5, MU12: de derde groep Modulair)", () => {
+  it("Dozen (12), Kasten en lades (7) en Modulair (3), elke kaart precies één keer", () => {
+    // G4 (bouwplan 0.8.5): 19 kaarten in 0.8.4; 0.8.5 voegt de groep Modulair toe (Lege basisdoos, Naaidoos, Schrijfdoos)
     expect(GROEPEN.map((g) => [g.id, g.kaarten.length])).toEqual([
       ["dozen", 12],
       ["kasten", 7],
+      ["modulair", 3],
     ]);
+    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos"]);
     const alle = GROEPEN.flatMap((g) => g.kaarten);
-    expect(new Set(alle).size).toBe(19);
+    expect(new Set(alle).size).toBe(22);
     expect([...alle].sort()).toEqual(KAARTEN.map(sleutelVan).sort());
   });
 

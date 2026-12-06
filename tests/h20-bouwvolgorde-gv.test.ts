@@ -84,8 +84,14 @@ const STUKKEN_060: Record<string, number> = { kraagdoos: 8, o1: 7, "o1-pennenbak
 const NIEUW: Record<string, number> = { bakkentoren: 4, d6: 4, d4: 2, d7: 1 };
 
 describe("GV7: minder stukken papier", () => {
-  for (const k of KAARTEN) {
-    const naam = `${k.template}${k.preset ? `-${k.preset}` : ""}`;
+  // de vergelijking is met 0.6.0: de 19 kaarten van toen (de kaarten van 0.8.5 bestonden niet)
+  const kaartNaam = (k: (typeof KAARTEN)[number]) => `${k.template}${k.preset ? `-${k.preset}` : ""}`;
+  it("alle 19 kaarten van 0.6.0 staan in KAARTEN", () => {
+    expect(Object.keys(STUKKEN_060).filter((n) => !KAARTEN.some((k) => kaartNaam(k) === n))).toEqual([]);
+    expect(Object.keys(STUKKEN_060)).toHaveLength(19);
+  });
+  for (const k of KAARTEN.filter((x) => kaartNaam(x) in STUKKEN_060)) {
+    const naam = kaartNaam(k);
     it(naam, () => {
       const o = nieuwOntwerpVan(k.template, "nl", k.preset);
       const n = berekenPapier(o, berekenTemplate(o)).flatMap((x) => x.keuzes).reduce((s, x) => s + x.optie.delen.length, 0);

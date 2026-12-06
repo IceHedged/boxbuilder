@@ -16,6 +16,8 @@ import { D4 } from "./d4-vleugelkubus";
 import { D6 } from "./d6-molenwiek";
 import { D7 } from "./d7-middenklep";
 import { VEELHOEK } from "./veelhoekbak";
+import { MODULAIR } from "../modulair/bouw";
+import { STANDAARD_MODULAIR } from "../modulair/boom";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { binnen, buiten, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Maten } from "../maten";
@@ -111,6 +113,7 @@ export const TEMPLATE_INFO: Record<TemplateId, TemplateInfo> = {
   d6: D6,
   d7: D7,
   veelhoek: VEELHOEK,
+  modulair: MODULAIR,
 };
 
 export function templateInfo(id: TemplateId): TemplateInfo {
@@ -199,6 +202,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
     },
     bekleding: [],
   };
+  // H27, MA1 (bouwplan 0.8.5, MD1): een modulair ontwerp heeft zijn boom (van de kaart, of een bak met één vak)
+  if (template === "modulair") ontwerp.modulair = structuredClone(preset?.modulair ?? STANDAARD_MODULAIR);
   if (Object.keys(segmentIndeling).length > 0) {
     ontwerp.segmenten = Object.fromEntries(
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
@@ -229,6 +234,10 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "d6", naam: "template.d6" },
   { template: "d7", naam: "template.d7" },
   { template: "veelhoek", naam: "template.veelhoek" },
+  // Bouwplan 0.8.5, MU12: de groep Modulair (H27)
+  { template: "modulair", preset: "leeg", naam: "preset.leeg" },
+  { template: "modulair", preset: "naaidoos", naam: "preset.naaidoos" },
+  { template: "modulair", preset: "schrijfdoos", naam: "preset.schrijfdoos" },
 ];
 
 /**
@@ -239,6 +248,8 @@ export function kaartNaam(o: Ontwerp): string {
   const p = (k: string) => o.parameters[k]?.waarde;
   if (o.template === "chitsu") return (p("kleppen") ?? 0) === 0 ? "preset.A" : (p("verhouding") ?? 0.5) === 0.5 ? "preset.B" : "preset.C";
   if (o.template === "bakkentoren") return (p("bovenkant") ?? 0) === 1 ? "preset.d5" : "template.bakkentoren";
+  // H27: een modulaire doos is geen kaart meer zodra de boom verandert; de titel is de naam van de template
+  if (o.template === "modulair") return "template.modulair";
   for (const k of KAARTEN.filter((x) => x.template === o.template && x.preset)) {
     const preset = TEMPLATE_INFO[o.template].presets.find((x) => x.id === k.preset);
     if (preset && Object.entries(preset.parameters).every(([n, w]) => p(n) === w)) return k.naam;

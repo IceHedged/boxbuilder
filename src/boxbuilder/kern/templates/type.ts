@@ -6,6 +6,7 @@ import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import type { BouwplanFunctie } from "../bouwplan";
+import type { Modulair } from "../modulair/boom";
 
 export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
@@ -85,6 +86,8 @@ export interface Preset {
   id: string;
   parameters: Record<string, number>;
   segmenten?: Record<string, Vakindeling>;
+  /** H27, MA1 (bouwplan 0.8.5, MU12): de boom van een kaart van de groep Modulair. */
+  modulair?: Modulair;
 }
 
 export interface TemplateInfo {

@@ -1,5 +1,6 @@
 // H9.1: opgeslagen gegevens van een ontwerp (deel dat de rekenkern nodig heeft).
 // Alle maten in mm.
+import type { Modulair } from "./modulair/boom";
 
 export type Binnenbodem = "karton" | "papier";
 export type ParameterStatus = "afgeleid" | "vastgezet";
@@ -30,7 +31,8 @@ export type ParameterNaam = "Li" | "Wi" | "Hi" | "u" | "s" | "hd";
 // Plan 0.2, 2.2: templates in 0.2.
 // Plan 0.4: bakkentoren (H17).
 // Plan 0.5: O3a clamshell (N2).
-export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7", "veelhoek"] as const;
+// Bouwplan 0.8.5, MD1: modulaire doos (H27).
+export const TEMPLATES = ["kraagdoos", "o1", "o2", "o3a", "o3", "o4", "o5", "chitsu", "bakkentoren", "d2", "d3", "d4", "d6", "d7", "veelhoek", "modulair"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 // H11.6, H11.7: invoer (bron "gebruiker") per template; die parameters zijn verplicht in het bestand.
@@ -57,6 +59,8 @@ export const INVOER: Record<TemplateId, readonly string[]> = {
   d7: ["Li", "Wi", "Hi", "e", "ov", "ru"],
   // 8.7 (N8): veelhoekbak: aantal zijden, W over de vlakken, Hi
   veelhoek: ["n", "W", "Hi"],
+  // H27, MA1: de binnenmaat van de basisdoos
+  modulair: ["Li", "Wi", "Hi"],
 };
 
 // H12, plan 0.2 2.2: vakindeling van één segment.
@@ -216,6 +220,8 @@ export interface Ontwerp {
   segmenten?: Record<string, Segment>;
   /** H13: O4 en chitsu. */
   sluiting?: Sluiting;
+  /** H27, MA1 (bouwplan 0.8.5, MD1; G2: optioneel): de boom van de modulaire doos: basisdoos en de ruimte van de doos. */
+  modulair?: Modulair;
   /** H8.1, B4 */
   wijzigingslog?: Wijziging[];
   /** Plan 0.7, N6 (BD4): de doos is gemaakt voor een boek van de steekbinding. */
