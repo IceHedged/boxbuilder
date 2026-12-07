@@ -231,5 +231,5 @@ De map `img/0.8.5/` staat alleen op de pc van de gebruiker. Zij staat niet op Gi
 
 | # | Regel |
 | --- | --- |
-| BA1 | De kaart Magneetdoos met inzet (MU46) volgt deze beschrijving: één vak, één inzet, één uitsnede "afgerond" met lippen langs de lange zijden en een vingeruitsparing. De smalle hals voor de dop hoort niet bij 0.8.7; de veelhoek kan die vorm later geven. |
+| BA1 | De kaart Magneetdoos met inzet (MU46) volgt deze beschrijving: één vak, één inzet, één uitsnede "afgerond" met lippen langs de lange zijden en een vingeruitsparing. De smalle hals voor de dop hoort niet bij de kaart. De veelhoek (K6) kan die vorm geven, maar alleen als open uitsnede (K10). |
 | BA2 | Kopieer de afbeelding niet in de PDF, de app of de documenten. |
