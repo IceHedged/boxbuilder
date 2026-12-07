@@ -66,12 +66,12 @@ const fH = hoogteLippen(magneet.h, flesje.h);
 const fU = { l: uitsnede(flesje.l), b: uitsnede(flesje.b) };
 
 describe("stap C: de nieuwe hoofdstukken staan in het regeldocument", () => {
-  it("H29 Gevouwen inzet staat tussen H28 en H30; 28.10, 28.11, 30.3 en 27.21 bestaan; alles 'voorstel 0.8.7' tot STOP 1", () => {
+  it("H29 Gevouwen inzet staat tussen H28 en H30; 28.10, 28.11, 30.3 en 27.21 bestaan; akkoord bij STOP 1 van 0.8.7 (7 dec 2026)", () => {
     expect(heel).toMatch(/^## 29\. Gevouwen inzet \(vanaf 0\.8\.7\)$/m);
     expect(heel.indexOf("## 28. Magneetsluiting")).toBeLessThan(heel.indexOf("## 29. Gevouwen inzet"));
     expect(heel.indexOf("## 29. Gevouwen inzet")).toBeLessThan(heel.indexOf("## 30. Opening"));
     for (const kop of ["### 28.10 Magneetdoos als basisdoos", "### 28.11 Magneet op een lade, klep, dekseltje of deurtje", "### 30.3 Venster", "### 27.21 Herstel van 0.8.6"]) expect(heel, kop).toContain(kop);
-    for (const deel of [h29, tussen("### 28.10", "### 28.11"), tussen("### 28.11", "## 29."), tussen("### 30.3"), tussen("### 27.21", "## 28.")]) expect(deel).toMatch(/\*\*Voorstel 0\.8\.7\*\*/);
+    for (const deel of [h29, tussen("### 28.10", "### 28.11"), tussen("### 28.11", "## 29."), tussen("### 30.3"), tussen("### 27.21", "## 28.")]) expect(deel).toMatch(/\*\*Akkoord 0\.8\.7\*\* \(besluit gebruiker, 7 dec 2026/);
   });
 
   it.each([
@@ -96,9 +96,9 @@ describe("stap C: de nieuwe hoofdstukken staan in het regeldocument", () => {
     for (const c of ["IZ3", "IZ6", "IZ7", "IZ13", "MG22", "VN2", "VN3", "VN5"]) expect(rij(c), c).toMatch(/voorstel/i);
   });
 
-  it("de voorlopige besluiten V142–V154 staan in 27.19 en noemen hun regel", () => {
+  it("de besluiten V142–V154 (akkoord bij STOP 1) staan in 27.19 en noemen hun regel", () => {
     const lijst = tussen("### 27.19", "### 27.20");
-    for (const v of reeks("V", 142, 154)) expect(lijst, v).toMatch(new RegExp(`\\| ${v} \\| \\*\\*Voorlopig 0\\.8\\.7\\*\\*`));
+    for (const v of reeks("V", 142, 154)) expect(lijst, v).toMatch(new RegExp(`\\| ${v} \\| \\*\\*Besluit 0\\.8\\.7\\*\\*`));
   });
 
   it("de keuzes K1–K10 van 0.8.7 staan met getallen in H29 (29.7), voor STOP 1", () => {
