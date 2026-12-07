@@ -196,6 +196,19 @@ describe("HS6, V125: in 'klep plaatsen' staat de code van de scharniersteun, ook
     const svg = beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
     expect(svg).toContain(`data-code="${ks[0]}"`);
   }, 60000);
+  it("blinde lezer B (27c): ook 'klep aandrukken' (beeld.klepAan) toont de code van de scharniersteun die de zin noemt", async () => {
+    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
+    const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = voorbeeld("luikjes");
+    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.klepAan")!;
+    expect(b, "een beeld 'klep aandrukken'").toBeDefined();
+    expect(b.codeNaast).toEqual([b.zin.waarden!.code]);
+    const tk = teksten("nl");
+    const svg = beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
+    expect(svg).toContain(`data-code="${b.zin.waarden!.code}"`);
+  }, 60000);
 });
 
 describe("HS6, V126: in 'dekseltje leggen' zijn de deksteunen onder het dekseltje gestippeld te zien", () => {

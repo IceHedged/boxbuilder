@@ -16,7 +16,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { modulaireVoorbeelden } from "./helpers/composities";
+import { gereedschapReeksen086, modulaireVoorbeelden } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -60,6 +60,10 @@ const ontwerpen: [string, () => Ontwerp][] = [
   // duimuitsparing in de korte wanden van de losse bak
   ["sieradendoos-halve-maan", () => metGereedschap(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0")],
   ["naaidoos-duim", () => metGereedschap(voorbeeld("naaidoos"), { soort: "greep", greep: "duim" }, "0.0.1")],
+  // bouwplan 0.8.7, stap B (blinde lezer op de gewijzigde beelden): het dek op steunen met de lijm eronder (HS1) en de
+  // ladekast O4 ("lade passen", HS8)
+  ["dek-op-steunen", () => gereedschapReeksen086().find((c) => c.id === "modulair-reeks086-127@standaard")!.maak()],
+  ["o4", () => nieuwOntwerpVan("o4", "nl")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

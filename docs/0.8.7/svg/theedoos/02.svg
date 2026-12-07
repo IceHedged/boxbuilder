@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Theedoos – Snijoverzicht grijsbord</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="18" font-family="sans-serif" font-size="7" font-weight="bold">Snijoverzicht grijsbord</text>
+<text x="10" y="25" font-family="sans-serif" font-size="3" fill="#444">Elk formaat één keer, alle delen op dezelfde schaal. × n = zo vaak snijden.</text>
+<rect x="10" y="32" width="86.727" height="33.737" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="F"/>
+<text x="53.363" y="48.268" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">F</text>
+<text x="53.363" y="52.168" font-family="sans-serif" font-size="2.55" text-anchor="middle">245,5 × 95,5</text>
+<rect x="10" y="69.737" width="84.784" height="31.794" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="A"/>
+<text x="52.392" y="85.034" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">A</text>
+<text x="52.392" y="88.934" font-family="sans-serif" font-size="2.55" text-anchor="middle">240 × 90</text>
+<rect x="10" y="105.531" width="86.197" height="25.435" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="B"/>
+<text x="53.098" y="117.648" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">B</text>
+<text x="53.098" y="121.548" font-family="sans-serif" font-size="2.55" text-anchor="middle">244 × 72</text>
+<text x="97.697" y="112.031" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="110.197" y="105.531" width="30.734" height="26.672" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="DS1"/>
+<text x="125.564" y="118.267" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">DS1</text>
+<text x="125.564" y="122.167" font-family="sans-serif" font-size="2.55" text-anchor="middle">87 × 75,5</text>
+<text x="142.431" y="112.031" font-family="sans-serif" font-size="5" font-weight="bold">× 3</text>
+<rect x="10" y="136.202" width="88.14" height="9.185" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="G"/>
+<text x="54.07" y="140.221" font-family="sans-serif" font-size="2.870282863075476" text-anchor="middle" font-weight="bold">G</text>
+<text x="54.07" y="143.952" font-family="sans-serif" font-size="2.4397404336141544" text-anchor="middle">249,5 × 26</text>
+<text x="99.64" y="142.702" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="112.14" y="136.202" width="31.794" height="25.435" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="C"/>
+<text x="128.037" y="148.32" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">C</text>
+<text x="128.037" y="152.22" font-family="sans-serif" font-size="2.55" text-anchor="middle">90 × 72</text>
+<text x="145.434" y="142.702" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="10" y="165.637" width="31.617" height="24.199" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="SK"/>
+<text x="25.809" y="177.137" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">SK</text>
+<text x="25.809" y="181.037" font-family="sans-serif" font-size="2.55" text-anchor="middle">89,5 × 68,5</text>
+<text x="43.117" y="172.137" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="55.617" y="165.637" width="27.555" height="23.492" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="ST1, ST2, ST3"/>
+<text x="69.395" y="176.784" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">ST1, ST2, ST3</text>
+<text x="69.395" y="180.684" font-family="sans-serif" font-size="2.55" text-anchor="middle">78 × 66,5</text>
+<text x="84.672" y="172.137" font-family="sans-serif" font-size="5" font-weight="bold">× 6</text>
+<rect x="97.172" y="165.637" width="33.737" height="9.185" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="H"/>
+<text x="114.04" y="169.656" font-family="sans-serif" font-size="2.870282863075476" text-anchor="middle" font-weight="bold">H</text>
+<text x="114.04" y="173.387" font-family="sans-serif" font-size="2.4397404336141544" text-anchor="middle">95,5 × 26</text>
+<text x="132.409" y="172.137" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<text x="186" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Code</text>
+<text x="202" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Naam</text>
+<text x="234" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Maat</text>
+<text x="256" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Aantal</text>
+<text x="264" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Dikte</text>
+<text x="271" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Vel</text>
+<text x="279" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Loop</text>
+<text x="186" y="40" font-family="sans-serif" font-size="2.2" >F</text>
+<text x="234" y="40" font-family="sans-serif" font-size="2.2" >245,5 × 95,5</text>
+<text x="256" y="40" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="40" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="40" font-family="sans-serif" font-size="2.2" >5</text>
+<text x="279" y="40" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="40" font-family="sans-serif" font-size="2.2" >Dekselplaat</text>
+<text x="186" y="44.2" font-family="sans-serif" font-size="2.2" >A</text>
+<text x="234" y="44.2" font-family="sans-serif" font-size="2.2" >240 × 90</text>
+<text x="256" y="44.2" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="44.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="44.2" font-family="sans-serif" font-size="2.2" >5</text>
+<text x="279" y="44.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="44.2" font-family="sans-serif" font-size="2.2" >Bodem</text>
+<text x="186" y="48.4" font-family="sans-serif" font-size="2.2" >B</text>
+<text x="234" y="48.4" font-family="sans-serif" font-size="2.2" >244 × 72</text>
+<text x="256" y="48.4" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="48.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="48.4" font-family="sans-serif" font-size="2.2" >6</text>
+<text x="279" y="48.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="48.4" font-family="sans-serif" font-size="2.2" >Lange wand</text>
+<text x="186" y="52.6" font-family="sans-serif" font-size="2.2" >DS1</text>
+<text x="234" y="52.6" font-family="sans-serif" font-size="2.2" >87 × 75,5</text>
+<text x="256" y="52.6" font-family="sans-serif" font-size="2.2" >3×</text>
+<text x="264" y="52.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="52.6" font-family="sans-serif" font-size="2.2" >1, 2</text>
+<text x="279" y="52.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="52.6" font-family="sans-serif" font-size="2.2" >deel.DS1</text>
+<text x="186" y="56.8" font-family="sans-serif" font-size="2.2" >G</text>
+<text x="234" y="56.8" font-family="sans-serif" font-size="2.2" >249,5 × 26</text>
+<text x="256" y="56.8" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="56.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="56.8" font-family="sans-serif" font-size="2.2" >6</text>
+<text x="279" y="56.8" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="56.8" font-family="sans-serif" font-size="2.2" >Lange dekselwand</text>
+<text x="186" y="61" font-family="sans-serif" font-size="2.2" >C</text>
+<text x="234" y="61" font-family="sans-serif" font-size="2.2" >90 × 72</text>
+<text x="256" y="61" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="61" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="61" font-family="sans-serif" font-size="2.2" >1, 2</text>
+<text x="279" y="61" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="61" font-family="sans-serif" font-size="2.2" >Korte wand</text>
+<text x="186" y="65.2" font-family="sans-serif" font-size="2.2" >SK</text>
+<text x="234" y="65.2" font-family="sans-serif" font-size="2.2" >89,5 × 68,5</text>
+<text x="256" y="65.2" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="65.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="65.2" font-family="sans-serif" font-size="2.2" >2, 3</text>
+<text x="279" y="65.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="65.2" font-family="sans-serif" font-size="2.2" >Kort schot</text>
+<text x="186" y="69.4" font-family="sans-serif" font-size="2.2" >ST1, ST2, ST3</text>
+<text x="234" y="69.4" font-family="sans-serif" font-size="2.2" >78 × 66,5</text>
+<text x="256" y="69.4" font-family="sans-serif" font-size="2.2" >6×</text>
+<text x="264" y="69.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="69.4" font-family="sans-serif" font-size="2.2" >3, 4</text>
+<text x="279" y="69.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="69.4" font-family="sans-serif" font-size="2.2" >Steun</text>
+<text x="186" y="73.6" font-family="sans-serif" font-size="2.2" >H</text>
+<text x="234" y="73.6" font-family="sans-serif" font-size="2.2" >95,5 × 26</text>
+<text x="256" y="73.6" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="73.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="73.6" font-family="sans-serif" font-size="2.2" >5</text>
+<text x="279" y="73.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="73.6" font-family="sans-serif" font-size="2.2" >Korte dekselwand</text>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Theedoos · Boxbuilder · pagina 2 van 45</text>
+</svg>

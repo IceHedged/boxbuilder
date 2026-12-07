@@ -1,0 +1,754 @@
+[
+ {
+  "stap": "karton",
+  "kop": "Karton snijden",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+ },
+ {
+  "stap": "karton",
+  "kop": "Karton snijden",
+  "beeld": "1b",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd in WG1 een gat van 70 × 56 mm: links 166, onder 8 mm."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg A plat op de tafel."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijrand van B1 en zet hem tegen A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijrand van WG1 en zet hem tegen A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2d",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, WG1 en B1."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2e",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "3a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "3b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg SK1 plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "3c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "3d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.boven",
+  "kop": "Dichte bovenkant van vak 3: bovenkant bekleden",
+  "beeld": "4a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P11 plat naast de plaat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.boven",
+  "kop": "Dichte bovenkant van vak 3: bovenkant bekleden",
+  "beeld": "4b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P11 op DK1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.boven",
+  "kop": "Dichte bovenkant van vak 3: bovenkant bekleden",
+  "beeld": "4c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange zijden om en wrijf aan."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.boven",
+  "kop": "Dichte bovenkant van vak 3: bovenkant bekleden",
+  "beeld": "4d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.onder",
+  "kop": "Dichte bovenkant van vak 3: onderkant bekleden",
+  "beeld": "5a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P12 plat naast de plaat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "dek.bak.3.buiten:dek.bak.3.onder",
+  "kop": "Dichte bovenkant van vak 3: onderkant bekleden",
+  "beeld": "5b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P12 op DK1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "klep.buiten:klep.boven",
+  "kop": "Klep: bovenkant bekleden",
+  "beeld": "6a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P13 plat naast de klep, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "klep.buiten:klep.boven",
+  "kop": "Klep: bovenkant bekleden",
+  "beeld": "6b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P13 op KL1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "klep.buiten:klep.boven",
+  "kop": "Klep: bovenkant bekleden",
+  "beeld": "6c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange zijden om en wrijf aan."
+ },
+ {
+  "stap": "klep.buiten:klep.boven",
+  "kop": "Klep: bovenkant bekleden",
+  "beeld": "6d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+ },
+ {
+  "stap": "klep.buiten:klep.scharniersteun",
+  "kop": "Klep: scharniersteun bekleden",
+  "beeld": "7a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P15 plat naast de klep, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "klep.buiten:klep.scharniersteun",
+  "kop": "Klep: scharniersteun bekleden",
+  "beeld": "7b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P15 op KS1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "klep.buiten:klep.scharniersteun",
+  "kop": "Klep: scharniersteun bekleden",
+  "beeld": "7c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de omslag naar binnen en wrijf aan."
+ },
+ {
+  "stap": "klep.buiten:klep.scharniersteun",
+  "kop": "Klep: scharniersteun bekleden",
+  "beeld": "7d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel om de onderrand en wrijf aan."
+ },
+ {
+  "stap": "klep.binnenlinnen:klep.linnen",
+  "kop": "Klep: klep en scharniersteun op het linnen",
+  "beeld": "8a",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de klep om."
+ },
+ {
+  "stap": "klep.binnenlinnen:klep.linnen",
+  "kop": "Klep: klep en scharniersteun op het linnen",
+  "beeld": "8b",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook P16 binnen, 10 mm op elke plaat."
+ },
+ {
+  "stap": "klep.binnenlinnen:klep.linnen",
+  "kop": "Klep: klep en scharniersteun op het linnen",
+  "beeld": "8c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf de binnenstrook P16 aan, ook in de vouw."
+ },
+ {
+  "stap": "klep.lipje",
+  "kop": "Klep: lipje",
+  "beeld": "9a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit."
+ },
+ {
+  "stap": "klep.binnen:klep.onderzijde",
+  "kop": "Klep: onderkant bekleden",
+  "beeld": "10a",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de klep om."
+ },
+ {
+  "stap": "klep.binnen:klep.onderzijde",
+  "kop": "Klep: onderkant bekleden",
+  "beeld": "10b",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "klep.binnen:klep.onderzijde",
+  "kop": "Klep: onderkant bekleden",
+  "beeld": "10c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "klep.binnen:klep.onderzijde",
+  "kop": "Klep: onderkant bekleden",
+  "beeld": "10d",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de klep terug."
+ },
+ {
+  "stap": "deurtje.skelet",
+  "kop": "Deurtje bouwen",
+  "beeld": "11a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet DE1a rechtop op de tafel."
+ },
+ {
+  "stap": "samen.deurtjeInOpening.deurtje",
+  "kop": "Deurtje in de opening van vak 3",
+  "beeld": "12a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook WG1–DE1 en leg hem over de spleet tussen WG1 en DE1."
+ },
+ {
+  "stap": "samen.deurtjeInOpening.deurtje",
+  "kop": "Deurtje in de opening van vak 3",
+  "beeld": "12b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf strook WG1–DE1 aan, ook in de spleet."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P1 op C, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13e",
+  "soort": "vouwen",
+  "vanAchter": true,
+  "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13g",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13h",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13i",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2)."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13j",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd van hoek naar hoek en langs het scharnier; flappen 9 mm."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "13k",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+ },
+ {
+  "stap": "deurtje.buiten:deurtje.buiten",
+  "kop": "Deurtje buiten bekleden",
+  "beeld": "14a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P3 plat naast het deurtje, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "deurtje.buiten:deurtje.buiten",
+  "kop": "Deurtje buiten bekleden",
+  "beeld": "14b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P3 op DE1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "deurtje.buiten:deurtje.buiten",
+  "kop": "Deurtje buiten bekleden",
+  "beeld": "14c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange zijden om en wrijf aan."
+ },
+ {
+  "stap": "deurtje.buiten:deurtje.buiten",
+  "kop": "Deurtje buiten bekleden",
+  "beeld": "14d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de omslag om de vrije rand en stop de hoekvouw in."
+ },
+ {
+  "stap": "deurtje.lipje",
+  "kop": "Deurtje: lipje",
+  "beeld": "15a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit."
+ },
+ {
+  "stap": "samen.deurtjeBinnenScharnier.deurtje",
+  "kop": "Deurtje: linnen binnen",
+  "beeld": "16a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook WG1–DE1 en leg hem over de spleet tussen WG1 en DE1."
+ },
+ {
+  "stap": "samen.deurtjeBinnenScharnier.deurtje",
+  "kop": "Deurtje: linnen binnen",
+  "beeld": "16b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf strook WG1–DE1 aan, ook in de spleet."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P4 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P4 glad op de bodem."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de lange wand van vel P4 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de flap van vel P4 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de korte wand van vel P4 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "17g",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd na het drogen het binnenpapier in de opening langs de rand weg."
+ },
+ {
+  "stap": "deurtje.binnen:deurtje.binnen",
+  "kop": "Deurtje binnen bekleden",
+  "beeld": "18a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P17 plat naast het deurtje, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "deurtje.binnen:deurtje.binnen",
+  "kop": "Deurtje binnen bekleden",
+  "beeld": "18b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P17 op DE1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+  "kop": "Aanslag bekleden",
+  "beeld": "19a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P18 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+  "kop": "Aanslag bekleden",
+  "beeld": "19b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg AS1a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+  "kop": "Aanslag bekleden",
+  "beeld": "19c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+  "kop": "Aanslag bekleden",
+  "beeld": "19d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de aanslag rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.aanslagPlaatsen.deurtje",
+  "kop": "Deurtje: aanslag plaatsen",
+  "beeld": "20a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de bak, op de plaats van de aanslag."
+ },
+ {
+  "stap": "samen.aanslagPlaatsen.deurtje",
+  "kop": "Deurtje: aanslag plaatsen",
+  "beeld": "20b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet aanslag AS1 tegen de wand; 5 mm steekt voor de opening uit."
+ },
+ {
+  "stap": "samen.aanslagPlaatsen.deurtje",
+  "kop": "Deurtje: aanslag plaatsen",
+  "beeld": "20c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de aanslag aan en laat drogen onder een gewicht."
+ },
+ {
+  "stap": "samen.schottenPlaatsen.bak",
+  "kop": "Schotten in de bak plaatsen",
+  "beeld": "21a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden."
+ },
+ {
+  "stap": "samen.schottenPlaatsen.bak",
+  "kop": "Schotten in de bak plaatsen",
+  "beeld": "21b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "22a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "22b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg ST1a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "22c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "22d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "23a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "23b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de steunen ST1 op de bodem, tegen de linker- en de rechterwand."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "23c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de steunen aan. De bovenkant ligt 66,5 mm boven de bodem."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "24a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "24b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg ST2a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "24c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "24d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "25a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST2 komen."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "25b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de steunen ST2 op de bodem, tegen de linker- en de rechterwand."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "25c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de steunen aan. De bovenkant ligt 66,5 mm boven de bodem."
+ },
+ {
+  "stap": "samen.dekPlaatsen.dek.bak.3",
+  "kop": "Dichte bovenkant van vak 3 plaatsen",
+  "beeld": "26a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de bovenkant van de steunen."
+ },
+ {
+  "stap": "samen.dekPlaatsen.dek.bak.3",
+  "kop": "Dichte bovenkant van vak 3 plaatsen",
+  "beeld": "26b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg de bovenkant (DK1) recht van boven op de steunen."
+ },
+ {
+  "stap": "samen.dekPlaatsen.dek.bak.3",
+  "kop": "Dichte bovenkant van vak 3 plaatsen",
+  "beeld": "26c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de bovenkant aan."
+ },
+ {
+  "stap": "samen.klepPlaatsen.klep",
+  "kop": "Klep in vak 1 plaatsen",
+  "beeld": "27a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de buitenkant van de scharniersteun KS1."
+ },
+ {
+  "stap": "samen.klepPlaatsen.klep",
+  "kop": "Klep in vak 1 plaatsen",
+  "beeld": "27b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de klep in het vak, de scharniersteun tegen de achterwand."
+ },
+ {
+  "stap": "samen.klepPlaatsen.klep",
+  "kop": "Klep in vak 1 plaatsen",
+  "beeld": "27c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "28a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos dicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "28b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos open."
+ }
+]
