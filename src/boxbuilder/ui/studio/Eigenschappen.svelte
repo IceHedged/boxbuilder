@@ -325,7 +325,8 @@
   const celLade = $derived(!!ladeIn(celNiveau));
   const celDek = $derived(!!celNiveau?.dek);
   const celDeur = $derived(!!celNiveau?.deur);
-  const celGreep = $derived(celLade || celDeur || (!!celNiveau?.dek && celNiveau.dek.soort !== "vast"));
+  // GP1 (stap K): ook de losse bak heeft een greep (lussen · duimuitsparing · geen)
+  const celGreep = $derived(celLade || celDeur || (!!celNiveau?.dek && celNiveau.dek.soort !== "vast") || celMetBak);
 
   const groepen = $derived.by((): Groep[] => {
     // BG3: de plaats staat één keer in de kop; een veld met een andere plaats krijgt een eigen groep (Kast · buiten)

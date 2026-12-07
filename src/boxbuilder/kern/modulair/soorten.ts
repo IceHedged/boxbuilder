@@ -153,7 +153,7 @@ function klepUitvoer(o: Ontwerp): ModuleUitvoer {
 function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
   const r = MODULAIR.bereken(o);
   const soorten = r.modulair?.lades ?? [];
-  const codes = new Set(soorten.flatMap((l) => [l.codes.B, l.codes.V, l.codes.Z]));
+  const codes = new Set(soorten.flatMap((l) => [l.codes.B, l.codes.V, l.codes.Z, ...(l.codes.H ? [l.codes.H] : [])]));
   // LC1: de lade schuift door haar opening de cel in (tegen de kant in)
   const erin: Record<Kant, [number, number, number]> = { voor: [0, 0, -1], achter: [0, 0, 1], links: [1, 0, 0], rechts: [-1, 0, 0] };
   const knop = soorten.find((l) => l.knop)?.knop;

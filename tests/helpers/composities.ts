@@ -405,6 +405,35 @@ function j086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/**
+ * Bouwplan 0.8.6, stap K: de halve maan in het front van een lade en de duimuitsparing in de korte wanden van een losse
+ * bak (GP1, GP3, GP5, V25, V85, V86) voor de matrix: elke kant van de lade, op niveau 2, onder een deksel, met een
+ * grotere straal; de losse bak op de bodem en op niveau 2, met een grotere straal, twee gelijke bakken (één soort) en een
+ * bak waarvan de korte wanden links en rechts staan (C).
+ */
+function k086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const greep = (naam: string) => ({ soort: "greep", greep: naam }) as Gereedschap;
+  const straal = (waarde: number) => ({ soort: "straal", waarde }) as unknown as Gereedschap;
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const niveau = (pad: string): [Gereedschap, string][] => [[{ soort: "niveau" }, pad], [{ soort: "hoogte", waarde: 30 }, pad]];
+  const vakken: [Gereedschap, string] = [{ soort: "indeling", vakindeling: twee }, ""];
+  const breed: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("breedte", [2]) }, ""];
+  return [
+    met("lade-halve-maan", [[lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("lade-halve-maan-straal", [[lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"], [straal(14), "0.0.0"]]),
+    met("lade-halve-maan-achter", [vakken, [lade("achter"), "0.1.0"], [greep("halveMaan"), "0.1.0"]]),
+    met("lade-halve-maan-rechts", [breed, [lade("rechts"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("lade-halve-maan-niveau-2", [...niveau("0.0.0"), [lade("voor"), "0.0.1"], [greep("halveMaan"), "0.0.1"]]),
+    // onder een deksel: de lade op niveau 1 van 30 hoog (LC1 (d), MR28: de opening onder de rand van het deksel)
+    met("lade-halve-maan-deksel", [[{ soort: "deksel", aan: true }, ""], ...niveau("0.0.0"), [lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("bak-duim", [[{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"]]),
+    met("bak-duim-niveau-2", [vakken, [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"], [greep("duim"), "0.0.1"]]),
+    met("bak-duim-straal", [[{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"], [straal(14), "0.0.0"]]),
+    met("twee-bakken-duim", [vakken, [{ soort: "bak" }, "0.0.0"], [{ soort: "bak" }, "0.1.0"], [greep("duim"), "0.0.0"], [greep("duim"), "0.1.0"]]),
+    met("bak-duim-breed", [breed, [{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -439,6 +468,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...i086(met),
     // bouwplan 0.8.6, stap J (DT1–DT8, MU18, GP1): het deurtje
     ...j086(met, twee),
+    // bouwplan 0.8.6, stap K (GP1, GP3, GP5, V85, V86): halve maan en duimuitsparing
+    ...k086(met, twee),
   ];
 }
 

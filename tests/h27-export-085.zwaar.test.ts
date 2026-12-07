@@ -53,6 +53,10 @@ const ontwerpen: [string, () => Ontwerp][] = [
   // van het eerste op het binnenlinnen van het tweede) en een laag deurtje onder een deksel (V102)
   ["twee-deuren", uitMatrix("modulair-twee-deuren@standaard")],
   ["deur-deksel", uitMatrix("modulair-deur-deksel@standaard")],
+  // bouwplan 0.8.6, stap K: de Sieradendoos met een halve maan in het front van de lade (GP3) en de Naaidoos met de
+  // duimuitsparing in de korte wanden van de losse bak
+  ["sieradendoos-halve-maan", () => metGereedschap(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0")],
+  ["naaidoos-duim", () => metGereedschap(voorbeeld("naaidoos"), { soort: "greep", greep: "duim" }, "0.0.1")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

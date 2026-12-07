@@ -4,7 +4,7 @@
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
 import { plaat as nieuwePlaat, type Gat, type Plaat, type Punt2 } from "../bouwstenen/karton";
-import { blokTussen, inverseMat, matPunt, omhulling, prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { blokTussen, inverseMat, matPunt, omhulling, prismaBlok, transformeer, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { draaiBeeld } from "./geheel";
 import { openingRuimte, WAND } from "../modulair/bouw";
 import type { Kant } from "../modulair/boom";
@@ -101,6 +101,101 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
     uit.push(...inDeDoos(c, plaat, vorige, beelden, { stukken: stroken, langs: lang ? 0 : c.t }));
   }
   return verder(uit, c.stap.nummer, eerder.length);
+}
+
+/**
+ * GP3, BK4 (stap K): na het buitenvel van een vlak met een halve maan of duimuitsparing: (a) het papier in de boog van
+ * het midden van de bovenrand uit insnijden, om de 10°, tot t van de boog; (b) de flappen om de boog naar binnen vouwen
+ * (een deel tegen de rand, t breed, de rest op de binnenkant). Het werkstuk staat zoals in het laatste beeld van de stap.
+ */
+export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] {
+  const vorige = eerder.at(-1);
+  const vlak = c.stap.vlak;
+  const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
+  if (!vorige || !v || !v.openingen?.some((o) => o.boog)) return [];
+  const mat = c.materiaalVan(v.id, c.stap.nummer);
+  if (!mat) return [];
+  const ids = new Set(v.blokken.map((z) => z.id));
+  const eigen = c.alle.filter((b) => ids.has(b.id));
+  const metBoog = new Set(c.r.karton.filter((p) => p.uitsparingen?.length && p.vorm).map((p) => p.code));
+  const wanden = eigen.filter((b) => metBoog.has(b.code) && b.prisma && b.prisma.punten.length >= 23);
+  if (wanden.length === 0) return [];
+  const doos = omhulling(eigen);
+  const t = c.t;
+  const materiaal: Exclude<Materiaal, { soort: "karton" }> = { soort: "papier", rol: "buiten", kleur: mat.kleur, vlak: v.id, stap: c.stap.nummer };
+  // het werkstuk staat zoals in het vorige beeld: zijn delen zijn daar verplaatst (en soms gedraaid, `vorm.matrix`)
+  const inBeeld = new Map(vorige.delen.map((d) => [d.blok.id, d.blok]));
+  const vellen: BeeldPapier[] = [];
+  const gevouwen: BeeldPapier[] = [];
+  const lijnen: Richtlijn[] = [];
+  const pijlen: Beeld["pijlen"] = [];
+  for (const w of wanden) {
+    const hier = inBeeld.get(w.id);
+    if (!hier) continue;
+    const vorm = vormVan(hier);
+    if (!vorm.prisma) continue;
+    const as = vorm.prisma.as;
+    const [a, b] = vlakAssen(as);
+    // de buitenkant: de kant van de plaat die het verst van het midden van het vlak ligt
+    const m = (doos.min[as]! + doos.max[as]!) / 2;
+    const buiten = Math.abs(w.max[as]! - m) > Math.abs(w.min[as]! - m) ? w.max[as]! : w.min[as]!;
+    const binnen = buiten === w.max[as]! ? w.min[as]! : w.max[as]!;
+    const naarBuiten = Math.sign(buiten - binnen);
+    const P = (u: number, x: number, f: number): Vec3 => {
+      const q: Vec3 = [0, 0, 0];
+      q[a] = u;
+      q[b] = x;
+      q[as] = f;
+      return matPunt(vorm.matrix, q);
+    };
+    // de boog: de punten 3 … 21 van de vorm van halveMaan (19 punten, van 0° tot 180°)
+    const boog = vorm.prisma.punten.slice(3, 22);
+    const k = [(boog[0]![0] + boog[18]![0]) / 2, (boog[0]![1] + boog[18]![1]) / 2] as const;
+    const r = Math.hypot(boog[0]![0] - k[0], boog[0]![1] - k[1]);
+    const opBoog = (q: readonly [number, number], s: number): [number, number] => [k[0] + (q[0] - k[0]) * s, k[1] + (q[1] - k[1]) * s];
+    const fb = buiten + naarBuiten * ZICHT;
+    // a. het papier in de boog (actie) met de sneden van het midden uit, tot t van de boog
+    vellen.push({ id: `${w.id}-papier-boog`, punten: [...boog.map(([u, x]) => P(u, x, fb))], materiaal, actie: true, vouw: boog.map((_, i) => i < boog.length - 1) });
+    for (let i = 1; i < boog.length - 1; i++) {
+      const e = opBoog(boog[i]!, (r - t) / r);
+      lijnen.push({ van: P(k[0], k[1], fb), naar: P(e[0], e[1], fb) });
+    }
+    // b. elke flap: tegen de rand (de dikte van de plaat) en op de binnenkant (naar buiten van de boog, r − t lang)
+    for (let i = 0; i < boog.length - 1; i++) {
+      const p0 = boog[i]!;
+      const p1 = boog[i + 1]!;
+      const z0 = opBoog(p0, 1 - ZICHT / r);
+      const z1 = opBoog(p1, 1 - ZICHT / r);
+      gevouwen.push({ id: `${w.id}-flap${i + 1}-rand`, punten: [P(z0[0], z0[1], buiten), P(z1[0], z1[1], buiten), P(z1[0], z1[1], binnen), P(z0[0], z0[1], binnen)], materiaal, actie: true, vouw: [true, false, true, false] });
+      const fi = binnen - naarBuiten * ZICHT;
+      const mid = opBoog([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], 1);
+      const top = opBoog(mid, (2 * r - t) / Math.hypot(mid[0] - k[0], mid[1] - k[1]));
+      const s = (r - t) / r;
+      const q0 = opBoog(p0, 1);
+      const q1 = opBoog(p1, 1);
+      // de basis op de boog: zo breed als de flap op r − t van het midden
+      const c0: [number, number] = [mid[0] + (q0[0] - mid[0]) * s, mid[1] + (q0[1] - mid[1]) * s];
+      const c1: [number, number] = [mid[0] + (q1[0] - mid[0]) * s, mid[1] + (q1[1] - mid[1]) * s];
+      gevouwen.push({ id: `${w.id}-flap${i + 1}-binnen`, punten: [P(c0[0], c0[1], fi), P(c1[0], c1[1], fi), P(top[0], top[1], fi)], materiaal, actie: true, vouw: [true, false, false] });
+    }
+    // BT6: vouwen heeft een pijl: de flap onderaan de boog gaat om de rand naar de binnenkant
+    const onder = boog[9]!;
+    const e = opBoog(onder, 0.5);
+    pijlen.push({ soort: "boog", van: P(e[0], e[1], fb), via: P(onder[0], onder[1], buiten + naarBuiten * 2), naar: P(onder[0] + (onder[0] - k[0]) * 0.3, onder[1] + (onder[1] - k[1]) * 0.3, binnen - naarBuiten * ZICHT) });
+  }
+  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
+  const rest = vorige.delen.map((d): BeeldDeel => ({ ...d, rol: "rest" }));
+  const papierRest = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));
+  const leeg = { lijm: [], pijlen: [], richtlijnen: [], maten: [] };
+  const codes = [...new Set(wanden.map((w) => w.code))];
+  // BT13 (blinde lezer K): het papier in de boog hoort bij het vel met de boog (de strook), niet bij het laatste vel van
+  // de stap (de bodem)
+  const keuze = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === (v.extra?.laag ?? vlak));
+  const vel = keuze?.optie.delen.find((d) => d.uitslag?.gatRanden?.length)?.label;
+  const naam = vel ? { actieNaam: { code: vel } } : {};
+  const insnijden: Beeld = { ...basis, ...leeg, ...naam, soort: "snijden", zin: zin("beeld.boogInsnijden", { t: g(t) }), noemt: codes, delen: rest, papier: [...papierRest, ...vellen], symbolen: [{ soort: "snijden" }], richtlijnen: lijnen };
+  const omvouwen: Beeld = { ...basis, ...leeg, ...naam, soort: "vouwen", zin: zin("beeld.boogOmvouwen"), noemt: codes, delen: rest, papier: [...papierRest, ...gevouwen], symbolen: [{ soort: "aandrukken" }], pijlen };
+  return verder([insnijden, omvouwen], c.stap.nummer, eerder.length);
 }
 
 /**
@@ -233,8 +328,10 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     [...gaten, ...uitsparingen].forEach((o, i) => {
       const hoofd = i === 0 ? { hoofd: true } : {};
       maten.push({ van: W(0, o.y, t), naar: W(o.x, o.y, t), waarde: r1(o.x), naam: "links", opzij: [0, 0, 1] });
-      // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0)
-      if (o.y > 1e-6) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
+      // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0); V106 (stap K): een uitsparing in de
+      // bovenrand (halve maan, duimuitsparing) raakt de bovenrand en heeft er ook geen
+      const inBovenrand = i >= gaten.length && o.y + o.b >= p.breedte - 1e-6;
+      if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
       maten.push({ van: W(o.x, o.y + o.b, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
     });

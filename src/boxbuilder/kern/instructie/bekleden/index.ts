@@ -44,6 +44,19 @@ export function basisRol(u: Pick<Uitslagdeel, "naam" | "methode">, type?: string
   return "plaat";
 }
 
+/** GP3, BK4: een uitslag met een boog in een opening (een halve maan): een rand van een gat die schuin loopt. */
+function metBoog(u: Uitslagdeel): boolean {
+  return (u.gatRanden ?? []).some((l) => Math.abs(l.van.x - l.naar.x) > 1e-6 && Math.abs(l.van.y - l.naar.y) > 1e-6);
+}
+
+/** BR7e: een paneel helemaal onder of boven de baan (y) van het basispaneel. */
+function buitenBaan(p: Paneel, basis: Paneel | undefined): boolean {
+  if (!basis) return false;
+  const ys = p.punten.map((q) => q.y);
+  const bs = basis.punten.map((q) => q.y);
+  return Math.min(Math.max(...ys), Math.max(...bs)) - Math.max(Math.min(...ys), Math.min(...bs)) <= 1;
+}
+
 /** BR1 (tijdelijk, W7): de rol van elk paneel uit de vouw; het basispaneel uit de uitslag (`basisRol`). */
 export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?: string): Map<string, Rol> {
   const perId = new Map(g0.map((x) => [x.paneel.id, x]));
@@ -90,6 +103,10 @@ export function rolVan(g0: Geplaatst[], soort: VouwSoort, u: Uitslagdeel, type?:
       const vierkant = kinderen.every((k) => lijnLengte(k) > langste - 0.5);
       uit.set(x.paneel.id, vierkant ? (richting(x) === richting(kinderen[0]!) ? "langeWand" : "korteWand") : lijnLengte(x) > langste - 0.5 ? "langeWand" : "korteWand");
     }
+    // BR7e, GP3 (stap K): een strook (methode strook, vouwsoort kruis) met een halve maan: de omslagen onder en boven
+    // hangen aan hun eigen wand (de inkeping knipt de bovenrand door). Wat helemaal buiten de baan van het basispaneel
+    // ligt, is omslag, geen flap, net als bij een strook zonder halve maan.
+    else if (metBoog(u) && basisRol(u, type) === "wand" && /Wand$/.test(uit.get(o.paneel.id) ?? "") && buitenBaan(x.paneel, basis?.paneel)) uit.set(x.paneel.id, "omslag");
     else if (richting(x) !== richting(o)) uit.set(x.paneel.id, "flap");
     else uit.set(x.paneel.id, "omslag");
   }
@@ -918,14 +935,15 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
       // OP6 (stap I): een ronde omslagen die ook om de randen van een gedeeltelijke opening gaat, noemt de opening. Zo'n
       // omslag raakt de bovenrand van de wand niet en ligt niet op de bodem.
-      if (hoofdRol === "omslag" && zinR.sleutel !== "beeld.omslagOpening" && v.openingen?.some((o) => o.x0 !== undefined)) {
+      // (GP3, stap K: een halve maan heeft geen omslag; het papier in de boog komt na het bekleden, boogPapierNaBekleden)
+      if (hoofdRol === "omslag" && zinR.sleutel !== "beeld.omslagOpening" && v.openingen?.some((o) => o.x0 !== undefined && !o.boog)) {
         const ys = g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
         const [laag, hoog] = [Math.min(...ys), Math.max(...ys)];
         const bijOpening = (y: Geplaatst) => {
           const top = Math.max(...y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
           return top > laag + 5 && top < hoog - 1;
         };
-        if (hier.some(bijOpening)) zinR = zin(hier.every(bijOpening) ? "beeld.omslagOpening" : v.openingen.filter((o) => o.x0 !== undefined).length > 1 ? "beeld.omslagBinnenOpeningen" : "beeld.omslagBinnenOpening");
+        if (hier.some(bijOpening)) zinR = zin(hier.every(bijOpening) ? "beeld.omslagOpening" : v.openingen.filter((o) => o.x0 !== undefined && !o.boog).length > 1 ? "beeld.omslagBinnenOpeningen" : "beeld.omslagBinnenOpening");
       }
       // H18.5, N50 (plan 0.8.1, P3): de zin noemt de klep als het vel in deze ronde ook op of om de klep gaat
       if (klepCode && rollen.includes("klep") && zinR.sleutel === "beeld.vouwOp") zinR = zin("beeld.vouwOpKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol), actie: naam });

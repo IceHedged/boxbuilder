@@ -85,6 +85,10 @@ export interface LosseBak {
   schuif?: boolean;
   /** MS4, ME2 (MK10): de speling van deze bak per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
+  /** GP1, GP3 (bouwplan 0.8.6, stap K): de greep duimuitsparing, in de twee korte wanden (dan geen lussen). */
+  duim?: boolean;
+  /** GP3, V86: de straal van de duimuitsparing; ontbreekt = 10 (V25). */
+  straal?: Parameter;
 }
 
 /** H27, LC1 (MD8): de wand waar een lade uit schuift. */
@@ -110,7 +114,15 @@ export interface Lade {
   greep?: LadeGreep;
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
+  /** GP3, V86 (stap K): de straal van de halve maan (alleen bij de greep halve maan); ontbreekt = 10 (V25). */
+  straal?: Parameter;
 }
+
+/** GP1 (stap K): de grepen van een losse bak, in de volgorde van het gereedschap Greep. */
+export const BAK_GREPEN = ["lussen", "duim", "geen"] as const;
+export type BakGreep = (typeof BAK_GREPEN)[number];
+/** GP1: de greep van een losse bak uit zijn velden (lussen, duim). */
+export const bakGreep = (b: Pick<LosseBak, "lussen" | "duim">): BakGreep => (b.duim ? "duim" : b.lussen ? "lussen" : "geen");
 
 /** H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. */
 export type DeurScharnier = "links" | "rechts";

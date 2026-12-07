@@ -26,6 +26,7 @@ import {
 } from "../uitslag";
 import type { Opening } from "./vlakken";
 import { gatFlappen, gatLijnen } from "../bouwstenen/opening";
+import { BOOGSTAP } from "../templates/d7-middenklep";
 
 /** Wandmaten van een bak, in de volgorde van de strook: achter, rechts, voor, links (F5: elk zijn eigen maat). */
 export type Wandmaten = [number, number, number, number];
@@ -69,8 +70,29 @@ export function strookRondom(
   const lengte = sluit + STROOK_OVERMAAT;
   const d = Math.max(0, o - t);
   const sneden: Lijn[] = [];
+  // GP3, BK4 (stap K): een boog (halve maan, duimuitsparing) in de bovenrand: x van … tot op de strook, midden op de rand
+  const opStrook = (i: number, x: number) => ribben[i]! + wanden[i]! - x;
+  const WAND = { achter: 0, rechts: 1, voor: 2, links: 3 } as const;
+  const bogen = openingen
+    .filter((op) => op.boog && op.x0 !== undefined && op.x1 !== undefined)
+    .map((op) => {
+      const i = WAND[op.wand];
+      return { xa: opStrook(i, op.x1!), xb: opStrook(i, op.x0!), r: op.boog!.straal };
+    })
+    .sort((a, b) => a.xa - b.xa);
+  // een lijn over de hele lengte op hoogte y, onderbroken waar een boog de bovenrand wegneemt
+  const onderbroken = (y: number): Lijn[] => {
+    const uit: Lijn[] = [];
+    let van = 0;
+    for (const b of bogen) {
+      uit.push({ van: { x: van, y }, naar: { x: b.xa, y } });
+      van = b.xb;
+    }
+    uit.push({ van: { x: van, y }, naar: { x: lengte, y } });
+    return uit;
+  };
   const vouwlijnen: Lijn[] = [
-    { van: { x: 0, y: rand }, naar: { x: lengte, y: rand } },
+    ...onderbroken(rand),
     ...ribben.map((rx) => ({ van: { x: rx, y: rand }, naar: { x: rx, y: rib } })),
   ];
   const naDrogenSnijden: Lijn[] = [{ van: { x: sluit, y: 0 }, naar: { x: sluit, y: eind } }];
@@ -79,18 +101,20 @@ export function strookRondom(
   else naDrogenSnijden.push({ van: { x: 0, y: rib }, naar: { x: lengte, y: rib } });
 
   const contour: Punt[] = [{ x: 0, y: 0 }];
-  // boven: V-inkeping bij elke hoek (H3)
-  for (const rx of ribben) contour.push({ x: rx - t, y: 0 }, { x: rx - t, y: o }, { x: rx, y: rand }, { x: rx + t, y: o }, { x: rx + t, y: 0 });
+  // boven: V-inkeping bij elke hoek (H3); GP3, BK4: boven een boog valt de omslag weg (tot de bovenrand)
+  const boven = [
+    ...ribben.map((rx) => ({ x: rx - t, punten: [{ x: rx - t, y: 0 }, { x: rx - t, y: o }, { x: rx, y: rand }, { x: rx + t, y: o }, { x: rx + t, y: 0 }] })),
+    ...bogen.map((b) => ({ x: b.xa, punten: [{ x: b.xa, y: 0 }, { x: b.xa, y: rand }, { x: b.xb, y: rand }, { x: b.xb, y: 0 }] })),
+  ].sort((a, b) => a.x - b.x);
+  for (const b of boven) contour.push(...b.punten);
   contour.push({ x: lengte, y: 0 }, { x: lengte, y: eind });
 
   // BK1: een opening in een wand krijgt de omslag o naar binnen, zoals een bovenrand; hoeken 45° ingesneden.
   // De opening loopt tussen de zijwanden (t van elke hoek) en begint aan de onderrand (z0 = 0).
-  const WAND = { achter: 0, rechts: 1, voor: 2, links: 3 } as const;
   // H30, MD15: x0 … x1 vanaf de linkerrand van de wand, van buiten gezien. De strook loopt van de naad achter-links over
   // achter, rechts, voor en links: van buiten gezien van rechts naar links. De linkerrand ligt dus aan het eind van de wand.
-  const opStrook = (i: number, x: number) => ribben[i]! + wanden[i]! - x;
   const inkepingen = openingen
-    .filter((op) => op.z0 === 0)
+    .filter((op) => op.z0 === 0 && !op.boog)
     .map((op) => {
       const i = WAND[op.wand];
       const deel = op.x0 !== undefined && op.x1 !== undefined;
@@ -111,7 +135,7 @@ export function strookRondom(
   // in het gat wordt van hoek naar hoek ingesneden, de flappen (t + o, ten hoogste de halve opening) gaan naar binnen
   const gatRanden: Lijn[] = [];
   for (const op of openingen) {
-    if (op.z0 === 0) continue;
+    if (op.z0 === 0 || op.boog) continue;
     const i = WAND[op.wand];
     const deel = op.x0 !== undefined && op.x1 !== undefined;
     // besluit V53 (stap I): een volle opening boven de onderrand (een lade op niveau 2) is in het buitenvel een gat
@@ -129,6 +153,18 @@ export function strookRondom(
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
     gatRanden.push(...lijnen.vouwlijnen.map(naar));
     naDrogenSnijden.push(...lijnen.sneden.map(naar));
+  }
+  // GP3, BK4: de boog is een vouwlijn (de rand van de plaat) in stappen van 10° (D7); het papier erin wordt van het midden
+  // van de bovenrand uit ingesneden, om de 10°, tot t van de boog; de flappen gaan om de boog naar binnen
+  for (const b of bogen) {
+    const cx = (b.xa + b.xb) / 2;
+    const punt = (g: number, r: number): Punt => ({ x: cx + r * Math.cos((g * Math.PI) / 180), y: rand + r * Math.sin((g * Math.PI) / 180) });
+    for (let g = 0; g < 180; g += BOOGSTAP) {
+      const l = { van: punt(g, b.r), naar: punt(g + BOOGSTAP, b.r) };
+      vouwlijnen.push(l);
+      gatRanden.push({ van: { ...l.van }, naar: { ...l.naar } });
+    }
+    for (let g = BOOGSTAP; g < 180; g += BOOGSTAP) naDrogenSnijden.push({ van: { x: cx, y: rand }, naar: punt(g, b.r - t) });
   }
 
   // onder, van rechts naar links: verstek bij elke hoek (H3) of recht (verborgen), met de openingen
@@ -160,7 +196,7 @@ export function strookRondom(
     methode: "strook",
     contour: zonderDubbel(contour),
     vouwlijnen,
-    hulpvouwen: [{ van: { x: 0, y: o }, naar: { x: lengte, y: o } }],
+    hulpvouwen: onderbroken(o),
     naDrogenSnijden,
     ...(gatRanden.length ? { gatRanden } : {}),
     flappen: [

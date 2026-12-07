@@ -76,10 +76,12 @@ describe("GP3: halve maan en duimuitsparing (uitsparing, OP1; boog van D7)", () 
     const op = gatenOpVel(a, { karton: [front] });
     expect(op.map((x) => [x.vanLinks, x.vanOnder, x.l, x.b, x.soort])).toEqual([[116.5, 27.5, 20, 10, "uitsparing"]]);
     const [b] = openingSnijden({ platen: [front], stap: 2, groep: "proef", t });
-    expect(b!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([10, 20, 27.5, 116.5]);
+    // V106 (stap K): de halve maan raakt de bovenrand: geen plaatsmaat van onder (zoals een uitsparing in de onderrand)
+    expect(b!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([10, 20, 116.5]);
     const z = vt(b!.zin.sleutel, Object.fromEntries(Object.entries(b!.zin.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])));
-    // besluit V48: de zin noemt het midden (GP3: 126,5); de maten in het beeld blijven volgens OP5 (116,5)
-    expect(z).toBe("Snijd uit LF een halve maan van 20 × 10 mm, met het midden op 126,5 mm van links.");
+    // besluit V48: de zin noemt het midden (GP3: 126,5); de maten in het beeld blijven volgens OP5 (116,5); V106 (stap K):
+    // ten hoogste 15 woorden (BC22)
+    expect(z).toBe("Snijd een halve maan van 20 × 10 uit LF, midden 126,5 mm van links.");
   });
 
   it("OP5: de boog krijgt in de aftekentekening zijn plaatsmaten en maat, geen inzet per stukje boog", () => {

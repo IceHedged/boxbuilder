@@ -242,3 +242,39 @@ RECEPT='^(deurtje1?\.buiten|deurtje2\.buiten|aanslag\.deurtje\.buiten)' ONTWERPE
 
 - **24 van 24 gelijk.** In elk van de drie ontwerpen: c "Vouw de boven- en onderrand van P3 om de lange randen van deur DE1", d "Vouw de laatste rand van P3 om de vrije (voorste) kant van deur DE1".
 - Opnieuw: de flappen van de aanslag "om de kopse kanten" (J-4), de kubus zonder V (J-9), de kant van het vel (J-10). Nieuw: de beige vulling met stippen (het beklede karton aan de achterkant, in eerdere stappen ook zo) en geen volgorde bij vier vouwpijlen (zoals I2, 3e). Geen wijziging.
+
+## Stap K: halve maan en duimuitsparing
+
+Zelfde werkwijze. Steekproef: het karton snijden (met de halve maan of de duimuitsparing) en elke stap van het buitenvel van de lade en de losse bak, uit `docs/0.8.6/pdf/sieradendoos-halve-maan.pdf` en `naaidoos-duim.pdf`. 32 beelden en 3 legenda's in `docs/0.8.6/blind-k/`; de zinnen in `docs/0.8.6/blind-k-steekproef.json`; het antwoord in `docs/0.8.6/blind-k-antwoord.json`.
+
+```
+RECEPT='^(karton$|lade\.buiten|losseBak\.buiten)' ONTWERPEN=sieradendoos-halve-maan,naaidoos-duim node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-k docs/0.8.6/blind-k-steekproef.json
+```
+
+`blind-k/` zijn de beelden die de lezer kreeg (vóór de herstelling hieronder).
+
+### Uitkomst (MH10)
+
+- **30 van 32 gelijk in handeling, deel en plaats.** Ook het insnijden van het papier in de boog (stervormig, tot 2 mm van de rand) en het omvouwen van de flappen naar binnen, bij de lade en bij de losse bak.
+- **2 verschillen (één oorzaak), hersteld:** 018 en 031 (18j, 10j): de code van het vel wees naar de boog, maar was die van het bodempapier (P4, P3): "welk papier je moet insnijden, is niet duidelijk". Nu draagt het papier in de boog de code van de strook (P3, P2). Test in `tests/h27-greep-k.test.ts`. Zie K3.
+
+### Wat de lezer verder zag (geen verschil in handeling, deel of plaats)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| K-1 | 002, 021 | "Snijd een halve maan … midden 126,5 mm van links": het beeld toont 116,5 (tot de rand van de boog); begint de maat bij het midden of bij de rand, en is 20 de straal of de breedte? | De zin noemt het midden, de maten in het beeld volgen OP5 (besluit V48). **V107 (voorstel, voor STOP 3):** bij een halve maan meet het beeld tot het midden (126,5), zoals de zin; de maten l en b blijven. Niet gedaan: V48 is een besluit. |
+| K-2 | 011, 024; 015, 028 | Gaat de onderrand van de strook onder de bodem of naar binnen? | Zo bij elke strook om een bak (bestaand recept, ook zonder boog). Geen wijziging. |
+| K-3 | 014, 027 | De voorwand heeft geen code in het beeld (LH1, MB1). | De code staat bij het eerste beeld van de wand; bestaand. Geen wijziging. |
+| K-4 | 010, 023 | Gaat de lade naar de strook of de strook naar de lade? | De zin zegt het ("Leg vel P3 op LZ1"). Geen wijziging. |
+| K-5 | 001 | Zes smalle stroken op het snijoverzicht zonder code. | Bestaand (de codes staan op het snijoverzicht zelf). Geen wijziging. |
+
+### Na de wijziging (K3)
+
+Alleen de vier beelden van de boog zijn veranderd (de code van het vel). Een nieuwe lezer kreeg die 4 beelden en de legenda: `docs/0.8.6/blind-k3/`, `docs/0.8.6/blind-k3-steekproef.json`, `docs/0.8.6/blind-k3-antwoord.json`.
+
+```
+RECEPT='^(lade\.buiten|losseBak\.buiten)' ONTWERPEN=sieradendoos-halve-maan,naaidoos-duim node scripts/blind-085.cjs docs/0.8.6/svg <map> <steekproef>   (de beelden 18j, 18k, 10j, 10k)
+```
+
+- **4 van 4 gelijk.** "Snijd papier P3 bij de halfronde uitsparing in LH1 … stervormig in", "Vouw de ingesneden lipjes van P3 over de rand naar binnen en wrijf aan"; bij de losse bak P2, bij beide uitsparingen.
+- Wat de lezer verder zag: alleen insnijden of ook iets wegsnijden, en hoe ver (de zin zegt "tot 2 mm van de rand"; het beeld heeft geen maat); geen lijmsymbool bij het omvouwen (het vel is al ingesmeerd, zoals bij het omvouwen in een gat, I2); de code P2 staat bij één van de twee uitsparingen (één vel). Geen wijziging.

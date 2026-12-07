@@ -2,7 +2,7 @@
 // steunen (MR2, MR12, MR13), losse bakken (MR4, MR5), bak in bak (MR16), schuifbak (MR19) en lussen (MR20). Zij leveren
 // wat de basisdoos ook levert: kartondelen, blokken, bekledingsvlakken, segmenten, band, en de gegevens voor het
 // bouwplan (MR21, MR23, MR24). De maten komen uit cellen.ts; hier staat geen formule dubbel. Geen DOM.
-import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
+import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, vlak, type Bekledingsvlak, type Opening } from "../bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { plaat, type Plaat } from "../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../bouwstenen/opening";
@@ -10,7 +10,8 @@ import { bouwSchotten, schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { LUSJE } from "../bouwstenen/lade";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
-import { blokTussen, verschuif, type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../ruimte";
+import { HALVE_MAAN, halveMaan } from "../bouwstenen/uitsparing";
+import { blokTussen, prismaBlok, verschuif, type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../ruimte";
 import { STROOK_PER_KANT, type LinnenScharnier } from "../scharnieren";
 import { bakBlokken, schotBlokken } from "../templates/gemeen";
 import type { Linnendeel, SegmentResultaat, TemplateMelding, TemplateResultaat } from "../templates/type";
@@ -93,6 +94,8 @@ export interface BakSoort {
   gastheer: string;
   schuif: boolean;
   lussen: boolean;
+  /** GP3 (stap K): de duimuitsparing in de twee korte wanden, met haar straal. */
+  duim?: number;
   /** De codes van bodem, lange wand en korte wand in de stuklijst. */
   codes: { A: string; B: string; C: string };
   maten: LosseBakMaten;
@@ -228,8 +231,11 @@ export interface LadePlaats {
 export interface LadeSoort {
   /** Het onderdeel: "lade" (één soort) of "lade1", "lade2" … */
   id: string;
-  /** De codes van bodem, voor- en achterwand en zijwand in de stuklijst (LB1, LV1, LZ1 …). */
-  codes: { B: string; V: string; Z: string };
+  /**
+   * De codes van bodem, voor- en achterwand en zijwand in de stuklijst (LB1, LV1, LZ1 …). GP3, V105 (stap K): een front
+   * met een halve maan heeft een eigen code (LH1 …); LV is dan alleen de achterwand.
+   */
+  codes: { B: string; V: string; Z: string; H?: string };
   maten: LadeInCel;
   exemplaren: LadePlaats[];
   /** GP1: zonder lusje (de greep is een halve maan of een knop). */
@@ -353,6 +359,8 @@ interface BakVerzameld {
   maten: LosseBakMaten;
   schuif: boolean;
   lussen: boolean;
+  /** GP3 (stap K): de straal van de duimuitsparing; ontbreekt: geen duimuitsparing. */
+  duim?: number;
   exemplaren: BakExemplaar[];
 }
 interface SteunVerzameld {
@@ -409,9 +417,11 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         const m = n.bak.maten;
         // een bak zonder maat (de cel is te klein: MA8, de melding staat erbij) wordt niet gebouwd
         if (m.Li <= 0 || m.Wi <= 0 || m.Hi <= 0) continue;
-        const sleutel = `${gast}|${m.Li}|${m.Wi}|${m.Hi}|${!!n.bak.bron.lussen}|${!!n.bak.bron.schuif}|${JSON.stringify(n.bak.bron.ruimte)}`;
+        // GP3 (stap K): de duimuitsparing (met haar straal) maakt een andere soort bak
+        const duim = n.bak.bron.duim ? (n.bak.bron.straal?.waarde ?? HALVE_MAAN) : undefined;
+        const sleutel = `${gast}|${m.Li}|${m.Wi}|${m.Hi}|${!!n.bak.bron.lussen}|${!!n.bak.bron.schuif}|${JSON.stringify(n.bak.bron.ruimte)}${duim !== undefined ? `|duim${duim}` : ""}`;
         let k = bakken.findIndex((x) => x.sleutel === sleutel);
-        if (k < 0) k = bakken.push({ sleutel, gast, maten: m, schuif: !!n.bak.bron.schuif, lussen: !!n.bak.bron.lussen, exemplaren: [] }) - 1;
+        if (k < 0) k = bakken.push({ sleutel, gast, maten: m, schuif: !!n.bak.bron.schuif, lussen: !!n.bak.bron.lussen, ...(duim !== undefined ? { duim } : {}), exemplaren: [] }) - 1;
         // MR4: de beklede bak staat met zijn speling in de cel; het karton ligt p binnen de beklede maat
         const hoek: Vec3 = [o[0] + n.bak.x + p, o[1] + n.vloer + p, o[2] + n.bak.y + p];
         // MR16: de ruimte van de bak: binnen de wanden (t) en de binnenbekleding (p), op de beklede bodem
@@ -509,8 +519,15 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
     const codes = { A: `MA${nr}`, B: `MB${nr}`, C: `MC${nr}` };
     const bak = b.maten.bak;
     const n = b.exemplaren.length;
-    uit.karton.push({ code: codes.A, ...bak.A, aantal: n }, { code: codes.B, ...bak.B, aantal: 2 * n }, { code: codes.C, ...bak.C, aantal: 2 * n });
-    const soort: BakSoort = { id, gastheer: gastId(b.gast), schuif: b.schuif, lussen: b.lussen, codes, maten: b.maten, exemplaren: [] };
+    // GP3, V25, V86 (stap K): de duimuitsparing in het midden van de bovenrand van de twee korte wanden (MR20: waar de
+    // lussen zitten); past zij niet (OP3), dan geen uitsparing: de kaderregel (straalPast) meldt het
+    const kortLangsZ = bak.A.lengte >= bak.A.breedte;
+    const kort = kortLangsZ ? "C" : "B";
+    const wandB = b.duim !== undefined && kort === "B" ? maanPlaat({ code: codes.B, ...bak.B, aantal: 2 * n }, b.duim) : undefined;
+    const wandC = b.duim !== undefined && kort === "C" ? maanPlaat({ code: codes.C, ...bak.C, aantal: 2 * n }, b.duim) : undefined;
+    const duimPlaat = wandB ?? wandC;
+    uit.karton.push({ code: codes.A, ...bak.A, aantal: n }, wandB ?? { code: codes.B, ...bak.B, aantal: 2 * n }, wandC ?? { code: codes.C, ...bak.C, aantal: 2 * n });
+    const soort: BakSoort = { id, gastheer: gastId(b.gast), schuif: b.schuif, lussen: b.lussen, ...(duimPlaat ? { duim: b.duim! } : {}), codes, maten: b.maten, exemplaren: [] };
     const alleIds: string[] = [];
     const schotIds: string[] = [];
     let schotPapier: { code: string; lengte: number; breedte: number; aantal: number }[] = [];
@@ -522,7 +539,14 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
       // bakBlokken zet de bak met zijn midden op x = z = 0
       const dx = ex.hoek[0] + bak.karton.lengte / 2;
       const dz = ex.hoek[2] + bak.karton.breedte / 2;
-      const eigen = verschuif(bakBlokken(bak, t, 0, 0, GROEP_LOSSE_BAK, segment), [dx, ex.hoek[1], dz]).map((z) => ({ ...z, id: `${naam[z.id]}${sfx}`, code: codes[z.code as "A" | "B" | "C"] }));
+      const eigen = verschuif(bakBlokken(bak, t, 0, 0, GROEP_LOSSE_BAK, segment), [dx, ex.hoek[1], dz]).map((z): Blok3D => {
+        const id = `${naam[z.id]}${sfx}`;
+        const code = codes[z.code as "A" | "B" | "C"];
+        // GP3: een korte wand met de duimuitsparing is een prisma met de vorm van de plaat (B dwars op z, C dwars op x)
+        if (!duimPlaat?.vorm || z.code !== kort) return { ...z, id, code };
+        const punten = duimPlaat.vorm.map(([a, y]) => (kort === "B" ? [z.min[0] + a, z.min[1] + y] : [z.min[1] + y, z.min[2] + a]) as [number, number]);
+        return { ...prismaBlok(id, code, z.groep, kort === "B" ? 2 : 0, punten, z.min[kort === "B" ? 2 : 0], z.max[kort === "B" ? 2 : 0]), ...(z.segment ? { segment: z.segment } : {}) };
+      });
       uit.blokken.push(...eigen);
       alleIds.push(...eigen.map((z) => z.id));
       const cel = ex.cel;
@@ -560,7 +584,6 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
       }
       // MR20: 2 lussen van band, in het midden van de korte wanden, aan de binnenkant; 25 vrij boven de rand
       if (b.lussen) {
-        const kortLangsZ = bak.A.lengte >= bak.A.breedte;
         const wanden = eigen.filter((z) => z.code === (kortLangsZ ? codes.C : codes.B));
         wanden.forEach((w, i) => {
           const as = kortLangsZ ? 0 : 2;
@@ -582,7 +605,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
     // H15.2: de vlakken van de bak: buiten (kruis of strook, H2), binnen (kruis, H15.3); bij herhaling per exemplaar
     const eerste = soort.exemplaren[0]!.blokken;
     const wanden = { achter: eerste[1]!, voor: eerste[2]!, links: eerste[3]!, rechts: eerste[4]! };
-    const basisBuiten = bakBuiten(bak, { id: `${id}.buiten` });
+    const basisBuiten = { ...bakBuiten(bak, { id: `${id}.buiten` }), ...(duimPlaat ? { openingen: duimOpeningen(bak, kort, b.duim!) } : {}) };
     uit.bekleding.push(
       { ...basisBuiten, blokken: buiten(...alleIds), extra: n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte })) } : { wanden } },
       bakBinnen(b.maten.Li, b.maten.Wi, b.maten.Hi, binnen(...alleIds), "bakBinnen", `${id}.binnen`, n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: b.maten.Hi })) } : undefined),
@@ -700,6 +723,29 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   return uit;
 }
 
+/**
+ * GP3, V25, V86 (bouwplan 0.8.6, stap K): een plaat met de halve maan (of duimuitsparing) in het midden van de bovenrand;
+ * past zij niet (OP3: 8 tot de zijrand, straal kleiner dan de hoogte), dan undefined (de kaderregel straalPast meldt het).
+ */
+function maanPlaat(p: Plaat, straal: number): Plaat | undefined {
+  try {
+    return halveMaan(p, straal);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * GP3, BK4 (stap K): de duimuitsparingen in het buitenvel van een losse bak: in de twee korte wanden (B: achter en voor,
+ * C: links en rechts), midden in de wand van de strook, van de bovenrand tot de straal eronder.
+ */
+function duimOpeningen(bak: LosseBakMaten["bak"], kort: "B" | "C", straal: number): Opening[] {
+  const breed = kort === "B" ? bak.karton.lengte : bak.karton.breedte;
+  const H = bak.karton.hoogte;
+  const wanden = kort === "B" ? (["achter", "voor"] as const) : (["links", "rechts"] as const);
+  return wanden.map((wand) => ({ wand, z0: H - straal, z1: H, x0: breed / 2 - straal, x1: breed / 2 + straal, boog: { straal } }));
+}
+
 /** LC7: de schuifrichting van een lade per kant (−z = achter). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 
@@ -714,7 +760,7 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
   const soorten: { sleutel: string; cellen: typeof cellen }[] = [];
   for (const c of cellen) {
     const l = c.cel.lade!;
-    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}`;
+    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}`;
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
@@ -723,12 +769,16 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
   soorten.forEach((s, k) => {
     const nr = k + 1;
     const id = soorten.length > 1 ? `lade${nr}` : "lade";
-    const codes = { B: `LB${nr}`, V: `LV${nr}`, Z: `LZ${nr}` };
     const eerste = s.cellen[0]!.cel.lade!;
     const l = eerste.maten;
     const n = s.cellen.length;
-    // LC9, H11.5: de delen van de lade (ladeDelen), met het nummer van de soort
-    uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: 2 * n }, { ...l.zij, code: codes.Z, aantal: 2 * n });
+    // GP3, V25, V86: de halve maan in de bovenrand van het front, midden; straal 10 of vrij gegeven. Past zij niet (OP3),
+    // dan geen halve maan: de kaderregel (straalPast) meldt het
+    const straal = eerste.bron.straal?.waarde ?? HALVE_MAAN;
+    const maan = eerste.bron.greep === "halveMaan" ? maanPlaat({ ...l.voorAchter, code: `LH${nr}`, aantal: n }, straal) : undefined;
+    const codes = { B: `LB${nr}`, V: `LV${nr}`, Z: `LZ${nr}`, ...(maan ? { H: maan.code } : {}) };
+    // LC9, H11.5: de delen van de lade (ladeDelen), met het nummer van de soort; V105: het front met de halve maan apart
+    uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: (maan ? 1 : 2) * n }, { ...l.zij, code: codes.Z, aantal: 2 * n }, ...(maan ? [maan] : []));
     const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
     const schotIds: string[] = [];
@@ -759,10 +809,20 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
       const H = l.hoogte;
       const D = l.diepte;
       // H11.5 (zoals rompBlokken): bodem tussen de wanden, voor- en achterwand over de hele lengte, zijwanden ertussen
-      const naam = { B: `${codes.B}${sfx}`, front: `${codes.V}a${sfx}`, achter: `${codes.V}b${sfx}`, z1: `${codes.Z}a${sfx}`, z2: `${codes.Z}b${sfx}` };
+      const naam = { B: `${codes.B}${sfx}`, front: maan ? `${maan.code}${sfx}` : `${codes.V}a${sfx}`, achter: `${codes.V}b${sfx}`, z1: `${codes.Z}a${sfx}`, z2: `${codes.Z}b${sfx}` };
+      // GP3: het front met de halve maan is een prisma met de vorm van de plaat (dwars op de schuifrichting)
+      const frontBlok = (): Blok3D => {
+        if (!maan?.vorm) return blok(naam.front, codes.V, [0, L], [0, H], [0, t]);
+        const as = langsZ ? 2 : 0;
+        const punten = maan.vorm.map(([a, y]) => {
+          const w = wereld(a, y, 0);
+          return (langsZ ? [w[0], w[1]] : [w[1], w[2]]) as [number, number];
+        });
+        return { ...prismaBlok(naam.front, maan.code, GROEP_LADE, as, punten, F, F + inwaarts * t), segment: cel.pad };
+      };
       const eigen = [
         blok(naam.B, codes.B, [t, L - t], [0, t], [t, D - t]),
-        blok(naam.front, codes.V, [0, L], [0, H], [0, t]),
+        frontBlok(),
         blok(naam.achter, codes.V, [0, L], [0, H], [D - t, D]),
         blok(naam.z1, codes.Z, [0, t], [0, H], [t, D - t]),
         blok(naam.z2, codes.Z, [L - t, L], [0, H], [t, D - t]),
@@ -807,7 +867,10 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
       (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}) });
     });
     // H11.5, BK2: de bekleding van de lade (buiten, binnen, front), per exemplaar haar eigen vel (BR1, N56)
-    uit.bekleding.push(...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({ ...v, id: v.id.replace(/^lade\./, `${id}.`) })));
+    // GP3, BK4 (stap K): de halve maan is een boog in de bovenrand van de voorwand in het buitenvel
+    const boog = maan?.uitsparingen?.[0];
+    const maanOpening = boog ? [{ wand: "voor" as const, z0: boog.y, z1: boog.y + boog.b, x0: boog.x, x1: boog.x + boog.l, boog: { straal } }] : undefined;
+    uit.bekleding.push(...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({ ...v, id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}) })));
     if (schotIds.length && schotPapier.length) {
       const eersteSchot = schotPapier[0]!;
       uit.bekleding.push(

@@ -4,7 +4,7 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { bakIn, celOp, deurIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { buitenwanden, doosMaten } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
@@ -44,6 +44,8 @@ export type Gereedschap =
   | { soort: "knop"; doorsnee?: number | null; hoogte?: number | null }
   /** MS5, MS7, MU21 (bouwplan 0.8.6): de speling per zijde van het dek op de cel; null = vrijgeven (de pasregel). */
   | { soort: "dekSpeling"; waarde: number | null }
+  /** GP3, V86 (bouwplan 0.8.6, stap K): de straal van de halve maan of de duimuitsparing in de cel; null = 10 (V25). */
+  | { soort: "straal"; waarde: number | null }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -67,7 +69,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -167,12 +169,39 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: greep === "lipje" ? zonder(dek, "greep") : { ...dek, greep: greep as DekGreep } } : n)));
             break;
           }
+          // GP1, GP3 (stap K): de losse bak: lussen · duimuitsparing · geen (de duimuitsparing in de twee korte wanden)
+          if (!lade && bak) {
+            const greep = g.greep ?? BAK_GREPEN[(BAK_GREPEN.indexOf(bakGreep(bak)) + 1) % BAK_GREPEN.length]!;
+            if (!BAK_GREPEN.includes(greep as BakGreep)) return weiger("greep");
+            nieuw = wijzigBak(m, pad, (b) => {
+              const { duim: _d, straal: _s, ...rest } = b;
+              void _d;
+              void _s;
+              return greep === "duim" ? { ...rest, lussen: false, duim: true, ...(b.straal ? { straal: b.straal } : {}) } : { ...rest, lussen: greep === "lussen" };
+            });
+            break;
+          }
           if (!lade) return weiger("greep");
           const nu = lade.greep ?? "lusje";
           const greep = g.greep ?? LADE_GREPEN[(LADE_GREPEN.indexOf(nu) + 1) % LADE_GREPEN.length]!;
           if (!LADE_GREPEN.includes(greep as LadeGreep)) return weiger("greep");
-          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(lade, "greep") : { ...lade, greep: greep as LadeGreep } } : n)));
+          // V86: de straal hoort bij de halve maan; een andere greep laat hem weg
+          const zonderStraal = greep === "halveMaan" ? lade : zonder(lade, "straal");
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(zonderStraal, "greep") : { ...zonderStraal, greep: greep as LadeGreep } } : n)));
           break;
+        }
+        case "straal": {
+          // GP3, V86: alleen bij de halve maan (lade) of de duimuitsparing (losse bak); OP3 toetst de kaderregel (straalPast)
+          const lade = ladeIn(cel.niveau);
+          if (lade?.greep === "halveMaan") {
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: g.waarde === null ? zonder(lade, "straal") : { ...lade, straal: vast(g.waarde) } } : n)));
+            break;
+          }
+          if (!lade && bak?.duim) {
+            nieuw = wijzigBak(m, pad, (b) => (g.waarde === null ? zonder(b, "straal") : { ...b, straal: vast(g.waarde) }));
+            break;
+          }
+          return weiger("geenUitsparing");
         }
         case "bak":
           if (bak) return weiger("celVol");
@@ -243,7 +272,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           break;
         case "lussen":
           if (!bak) return weiger("geenBak");
-          nieuw = wijzigBak(m, pad, (b) => ({ ...b, lussen: g.aan }));
+          // GP1: lussen en de duimuitsparing samen kan niet: lussen aan haalt de duimuitsparing weg
+          nieuw = wijzigBak(m, pad, (b) => (g.aan ? { ...zonder(zonder(b, "duim"), "straal"), lussen: true } : { ...b, lussen: false }));
           break;
         case "speling":
           if (!bak) return weiger("geenBak");

@@ -11,6 +11,7 @@
   import { celMaat } from "../../kern/modulair/plaats";
   import { draagvlakVan } from "../../kern/modulair/cellen";
   import { knopMaat } from "../../kern/modulair/grepen";
+  import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
   import { dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
@@ -175,6 +176,15 @@
         slot={vastK ? "vrij" : "berekend"} onslot={() => probeer({ soort: "knop", [veld]: vastK ? null : w }, pad, t(`box.knop.${veld}`))}
         onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x }, pad, t(`box.knop.${veld}`))} />
     {/each}
+  {/if}
+  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet) -->
+  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim)}
+    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : bak!.bron}
+    {@const vastS = boogEigenaar.straal?.status === "vastgezet"}
+    {@const ws = boogEigenaar.straal?.waarde ?? HALVE_MAAN}
+    <Getalveld id="greep-straal" label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}
+      slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws }, pad, t("box.greep.straal"))}
+      onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x }, pad, t("box.greep.straal"))} />
   {/if}
 {/if}
 {#if fout}<p class="fout" role="alert">{fout}</p>{/if}

@@ -174,6 +174,9 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
     return best;
   };
   const eind = (p: Punt, r: Punt): Punt => {
+    // GP3, BK4 (stap K): een vouwlijn die op het eind van een gatrand stopt (de bovenrand naast een halve maan) loopt
+    // niet door: daarachter ligt de boog (het punt erna ligt op de rand van de contour)
+    if ((u.gatRanden ?? []).some((g) => Math.hypot(g.van.x - p.x, g.van.y - p.y) < EPS || Math.hypot(g.naar.x - p.x, g.naar.y - p.y) < EPS)) return p;
     // (op de contour: klaar)
     if (!binnenVeelhoek(u.contour, p.x + (p.x - r.x) * 1e-6, p.y + (p.y - r.y) * 1e-6)) return p;
     // N50 (V14): een vouwlijn die op het eind van een snede eindigt (de zijrand van de klep op de snede langs de naad),
@@ -776,11 +779,14 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       if (eindFlap(P) && eindFlap(perId.get(id)!)) continue;
       const as = norm([s.naar.x - s.van.x, 0, s.naar.y - s.van.y]);
       const steun = lokaal(s.van);
-      const monsters = P.punten.map((q) => {
-        const c = P.punten.reduce((a, r) => ({ x: a.x + r.x / P.punten.length, y: a.y + r.y / P.punten.length }), { x: 0, y: 0 });
+      // GP3, BK4 (stap K): een wand met een halve maan heeft twee extra punten op zijn bovenrand (de hoeken van de boog);
+      // de meetpunten komen dan van de echte hoeken (anders liggen er twee in de boog, waar geen karton is)
+      const hoeken = u.gatRanden?.length ? zonderRechtePunten(P.punten) : P.punten;
+      const monsters = hoeken.map((q) => {
+        const c = hoeken.reduce((a, r) => ({ x: a.x + r.x / hoeken.length, y: a.y + r.y / hoeken.length }), { x: 0, y: 0 });
         return lokaal({ x: q.x + (c.x - q.x) * 0.15, y: q.y + (c.y - q.y) * 0.15 });
       });
-      const c = P.punten.reduce((a, r) => ({ x: a.x + r.x / P.punten.length, y: a.y + r.y / P.punten.length }), { x: 0, y: 0 });
+      const c = hoeken.reduce((a, r) => ({ x: a.x + r.x / hoeken.length, y: a.y + r.y / hoeken.length }), { x: 0, y: 0 });
       monsters.push(lokaal(c));
       let best = { score: Infinity, m: ouder.gevouwen, hoek: 0 };
       const probeer = (hoek: number, verschuif: number) => {
@@ -857,6 +863,16 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   for (const p of lijst) if (!uit.has(p.id)) uit.set(p.id, { paneel: p, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 });
   return { totaal, lijst: [...uit.values()] };
   }
+}
+
+/** De hoekpunten van een veelhoek zonder de punten die op een rechte rand liggen (tussen twee punten op één lijn). */
+function zonderRechtePunten(p: Punt[]): Punt[] {
+  const uit = p.filter((q, i) => {
+    const a = p[(i - 1 + p.length) % p.length]!;
+    const b = p[(i + 1) % p.length]!;
+    return Math.abs((q.x - a.x) * (b.y - a.y) - (q.y - a.y) * (b.x - a.x)) > 1e-6 * Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+  });
+  return uit.length >= 3 ? uit : p;
 }
 
 /** H23.3: de ronde van elk paneel (0 = plat met het basispaneel). */

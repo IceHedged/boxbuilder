@@ -18,7 +18,7 @@ import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
-import { binnenpapierNaDrogen, gatPapierNaBekleden, openingenInKarton } from "./opening";
+import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
@@ -39,7 +39,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   // een gedeeltelijke opening na het drogen afsnijden
   bekleed: (c) => {
     const a = bekleden(c);
-    return [...a, ...gatPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
+    // GP3, BK4 (stap K): een halve maan of duimuitsparing: het papier in de boog insnijden en omvouwen
+    return [...a, ...gatPapierNaBekleden(c, a), ...boogPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
   },
   scharnieren: scharnierStap,
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)

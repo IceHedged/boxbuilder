@@ -108,17 +108,19 @@ describe("MU17: Bovenkant dicht en Tussenbodem: een schakelaar per cel", () => {
 });
 
 describe("MU19: Greep: de cel met een greep onder de muis", () => {
-  it("MU19: van de cellen onder de muis de eerste met een lade, dekseltje of klep; anders geen", () => {
+  it("MU19: van de cellen onder de muis de eerste met een lade, dekseltje, klep of (stap K) losse bak; anders geen", () => {
     const sier = voorbeeld("sieradendoos");
-    expect(greepCel(sier, ["0.0.1/0.0.0", "0.0.1", "0.0.0"])).toBe("0.0.0");
+    // GP1 (stap K): de losse bak in 0.0.1 heeft nu ook een greep (lussen · duimuitsparing · geen): de binnenste eerst
+    expect(greepCel(sier, ["0.0.1/0.0.0", "0.0.1", "0.0.0"])).toBe("0.0.1");
+    expect(greepCel(sier, ["0.0.0"])).toBe("0.0.0");
     expect(greepCel(voorbeeld("theedoos"), ["0.1.0"])).toBe("0.1.0");
     expect(greepCel(voorbeeld("naaidoos"), ["0.0.0"])).toBeUndefined();
   });
   it("MU15, MU16, GP1: de keuzes van de greep in de optiezone: lade lusje · halve maan · knop; dekseltje lipje · knop", () => {
     const lade = greepKeuzes(voorbeeld("sieradendoos"), "0.0.0");
     expect(lade.map((x) => [x.waarde, x.aan])).toEqual([["lusje", true], ["halveMaan", false], ["knop", false]]);
-    // de halve maan komt in stap K (GP3): de chip is grijs met de reden
-    expect(lade.find((x) => x.waarde === "halveMaan")?.weigering).toBeDefined();
+    // V85 (stap K): de halve maan heeft haar vorm; de chip is niet meer grijs
+    expect(lade.find((x) => x.waarde === "halveMaan")?.weigering).toBeUndefined();
     const dek = greepKeuzes(voorbeeld("theedoos"), "0.2.0");
     expect(dek.map((x) => [x.waarde, x.aan])).toEqual([["lipje", true], ["knop", false]]);
     expect(dek[1]!.gereedschap).toEqual({ soort: "greep", greep: "knop" });

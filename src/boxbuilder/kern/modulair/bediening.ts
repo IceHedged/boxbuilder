@@ -5,7 +5,7 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
 import { cellenVan } from "./cellen";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
@@ -118,10 +118,10 @@ export function dekSchakelaar(o: Ontwerp, pad: string): Keuze<"dicht" | "tussenb
   return keuze(o, pad, bovenste ? "dicht" : "tussenbodem", aan, { soort: "dek", dek: aan ? null : { soort: "vast" } });
 }
 
-/** GP1, GP5: de cel heeft een greep: een lade, een dekseltje of een klep. */
+/** GP1, GP5: de cel heeft een greep: een lade, een deurtje, een dekseltje of een klep, of (stap K) een losse bak. */
 function heeftGreep(o: Ontwerp, pad: string): boolean {
   const n = celOp(modulair(o), pad)?.niveau;
-  return !!n && (!!ladeIn(n) || !!deurIn(n) || (!!n.dek && n.dek.soort !== "vast"));
+  return !!n && (!!ladeIn(n) || !!deurIn(n) || (!!n.dek && n.dek.soort !== "vast") || !!bakIn(n));
 }
 
 /** MU19, GP5: van de cellen onder de muis (de binnenste eerst) de eerste met een greep; anders geen. */
@@ -130,22 +130,25 @@ export function greepCel(o: Ontwerp, paden: readonly string[]): string | undefin
 }
 
 /**
- * GP3 (stap K van het bouwplan 0.8.6): de halve maan heeft nog geen vorm (geen uitsparing, geen recept). Tot dan is zij
- * alleen met `?proef=1` te kiezen (MU14), zoals een module met de status proef.
+ * MU14: grepen die alleen met `?proef=1` te kiezen zijn (zoals een module met de status proef). GP3, V85 (stap K): de
+ * halve maan heeft haar vorm en recept; de lijst is leeg.
  */
-export const GREPEN_PROEF: readonly string[] = ["halveMaan"];
+export const GREPEN_PROEF: readonly string[] = [];
 const greepProef: Weigering = { reden: "weiger.greepProef.reden", remedie: "weiger.greepProef.remedie" };
 
 /**
  * GP1, MU15, MU16, MU18: de keuzes van de greep van de cel in de optiezone (lade: lusje · halve maan · knop; deurtje en
- * dek: lipje · knop). Zoals `pasToe` (GP5): eerst de lade, dan het deurtje, dan het dek.
+ * dek: lipje · knop; losse bak: lussen · duimuitsparing · geen). Zoals `pasToe` (GP5): eerst de lade, dan het deurtje,
+ * dan het dek, dan de losse bak.
  */
 export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
   const n = celOp(modulair(o), pad)?.niveau;
   const lade = ladeIn(n);
   const deur = deurIn(n);
   const dek = n?.dek && n.dek.soort !== "vast" ? n.dek : undefined;
-  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : [[], ""];
+  // GP1 (stap K): de losse bak: lussen · duimuitsparing · geen (na het dek: de volgorde van pasToe)
+  const bak = bakIn(n);
+  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
   return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
 }
 
