@@ -2834,7 +2834,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 
 ### 27.19 Besluiten bij STOP 1 van 0.8.6 (6 dec 2026): K1–K10 en V14–V37
 
-**Akkoord 0.8.6** (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.6). De besluiten K1–K10 zijn genomen (6 dec 2026, bouwplan 0.8.6, hoofdstuk 3). Hier staan ze met de getallen van de voorbeelden. Daaronder de maten en keuzes die het bouwplan of dit document "voorstel" noemt. De gebruiker is akkoord met elk voorstel (V14–V37, 6 dec 2026; V38–V52 na stap D, 6 dec 2026; V53–V62 na stap E, 6 dec 2026; V63–V81 na stap F, 6 dec 2026; V82–V92 na stap G, 7 dec 2026; V93 bij stap I, 7 dec 2026); in de regels heet zo'n maat nog "voorstel", met het nummer van deze lijst.
+**Akkoord 0.8.6** (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.6). De besluiten K1–K10 zijn genomen (6 dec 2026, bouwplan 0.8.6, hoofdstuk 3). Hier staan ze met de getallen van de voorbeelden. Daaronder de maten en keuzes die het bouwplan of dit document "voorstel" noemt. De gebruiker is akkoord met elk voorstel (V14–V37, 6 dec 2026; V38–V52 na stap D, 6 dec 2026; V53–V62 na stap E, 6 dec 2026; V63–V81 na stap F, 6 dec 2026; V82–V92 na stap G, 7 dec 2026; V93 bij stap I, 7 dec 2026; V94–V100 na stap I, 7 dec 2026); in de regels heet zo'n maat nog "voorstel", met het nummer van deze lijst.
 
 | # | Besluit | Getallen |
 | --- | --- | --- |
@@ -2931,6 +2931,13 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V91 | Uiterste maten: geen werk in 0.8.6 (matrix 0 geldt voor de composities op hun eigen maat); een matrix van maten is een punt voor een later plan | 60 × 30 × 25; 600 × 40 × 40; 80 × 300 × 300 | – |
 | V92 | De naam van een vakkensegment noemt de cel: "vak 1 · niveau 1", met "Lade · " of "Bak · " ervoor | Lade · vak 1 · niveau 1 | MD8 |
 | V93 | Een wand met een gedeeltelijke opening (uitsparing of gat): het binnenkruis houdt zijn arm aan die kant; het binnenpapier ligt over de flappen van het buitenpapier en wordt na het drogen gelijk met de rand van de opening afgesneden ("na drogen snijden", zoals H15.3) | Lege basisdoos, 3 vakken, lade voor in vak 2: de arm voor krijgt een snede rond 61 × 29,5 | OP6, BK1 |
+| V94 | Een smalle, hoge lade (de zijwand van de lade dekt de binnenkant van het front af): de lade ligt voor "lusje vastzetten" en het binnenvel op haar rug, het front boven (zoals de wand bij "papier insnijden" van een gat); alleen die beelden veranderen; in stap M | lade van ongeveer 62 × 90 (binnen 240 × 66 × 100) | BC2b, BC3, LC8 |
+| V95 | BC19 bij een volle opening achter gaat mee met V94; in stap M | binnen 113 × 78 × 100 | BC19 |
+| V96 | Het gat in het buitenvel tussen de stroken bij een volle opening op niveau 2 (V53) krijgt "papier insnijden" zoals een gat (van hoek naar hoek, de flappen om de randen), in de doos; in stap J | – | OP6, V53 |
+| V97 | Het ladevak volgt de opening (naar buiten afgerond, OP3) en mag tot 0,5 breder zijn dan de cel; zo laten: de opening is de maat die de maker snijdt | tot 0,43 breder | LC3, OP3 |
+| V98 | De maat van de flap (17) in beeld 3a van "papier insnijden" komt goed in het beeld; in stap J, met het deurtje | gat 70 × 56: flap 17 | OP6 |
+| V99 | De strook om een wand met een volle opening ligt ook met de naad achter-links (BK1); de omslagen om de opening en om de bovenrand blijven twee rondes (de opening eerst); de referentie van de Sieradendoos wordt opnieuw geschreven (W4); in stap M | Sieradendoos | BK1, OP6 |
+| V100 | Bij een strook om een wand met openingen krijgt de laatste wand van de strook een eigen ronde, met de kijkrichting van de ronde ervoor; de lipjes bij de opening horen bij de ronde van de omslagen (de zin noemt de opening); in stap M | twee-openingen, 3d en 3e | BK1, OP6 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

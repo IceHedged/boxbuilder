@@ -225,6 +225,20 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(rijIn(heel, "V93")).toMatch(/na het drogen gelijk met de rand van de opening afgesneden/);
   });
 
+  it("de besluiten na stap I (V94–V100) staan in 27.19 met hun stap", () => {
+    // 27.19: V94–V100 (besluit gebruiker na stap I, 7 dec 2026: "Neem voorstellen over en ga verder")
+    const lijst = tussen("### 27.19", "### 27.20");
+    const rijIn = (c: string) => lijst.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    for (const v of ["V94", "V95", "V96", "V97", "V98", "V99", "V100"]) expect(rijIn(v), v).not.toBe("");
+    expect(rijIn("V94")).toMatch(/op haar rug, het front boven/);
+    expect(rijIn("V96")).toMatch(/in stap J/);
+    expect(rijIn("V98")).toMatch(/in stap J/);
+    for (const v of ["V94", "V95", "V99", "V100"]) expect(rijIn(v), v).toMatch(/in stap M/);
+    expect(rijIn("V97")).toMatch(/zo laten/);
+    expect(rijIn("V99")).toMatch(/naad achter-links/);
+    expect(lijst).toContain("V94–V100 na stap I");
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);
