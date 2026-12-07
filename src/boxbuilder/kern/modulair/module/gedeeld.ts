@@ -1,0 +1,404 @@
+// H27, bouwplan 0.8.7 HS10: wat de modules delen: de groepen, de gegevens voor het bouwplan en de hulpjes. Geen DOM.
+import { type Bekledingsvlak } from "../../bekleding/vlakken";
+import { type Plaat } from "../../bouwstenen/karton";
+import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
+import { LUSJE } from "../../bouwstenen/lade";
+import { type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../../ruimte";
+import { type LinnenScharnier } from "../../scharnieren";
+import type { Linnendeel, SegmentResultaat, TemplateMelding } from "../../templates/type";
+import { type CelMaten, type LadeInCel } from "../cellen";
+import type { DekGreep, DekSoort, DeurScharnier, Kant } from "../boom";
+import type { LosseBakMaten } from "../losse-bak";
+import type { Hulpmiddel } from "../../templates/type";
+import { type Steun, type Zijde } from "../steun";
+
+/** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */
+export const GROEP_LOSSE_BAK = "losseBak";
+export const GROEP_STEUN = "steun";
+/** DK1 (bouwplan 0.8.6): de groep van een dek (tussenbodem, dichte bovenkant). */
+export const GROEP_DEK = "dek";
+/** MR20: de groep van de lussen van een losse bak (band). */
+export const GROEP_LUS = "bandlus";
+/** LC8 (bouwplan 0.8.6): de groep van de blokken van een lade in een cel (zoals de lade van H11.5). */
+export const GROEP_LADE = "lade";
+/** GP2 (bouwplan 0.8.6): de groep van het lipje van een dekseltje of klep (linnen). */
+export const GROEP_LIPJE = "lipje";
+/** GP4 (bouwplan 0.8.6): de groep van een knop (gekocht). */
+/** DT5 (bouwplan 0.8.6): de groep van de aanslag van een deurtje. */
+export const GROEP_AANSLAG = "aanslag";
+export const GROEP_KNOP = "knop";
+/** KP4 (bouwplan 0.8.6): het vlak met de linnen stroken van de kleppen (pagina Linnen). */
+
+/** H27, MR20: een lus: 25 vrij boven de rand, de uiteinden 15 op de wand (zoals het lusje van een lade, LT1, LT5). */
+export const LUS = { breedte: LUSJE.breedte, vrij: LUSJE.vrij, lijm: LUSJE.lijm, lengte: 2 * LUSJE.vrij + 2 * LUSJE.lijm } as const;
+
+/** H27, MR23 (bouwplan MK5, L4): een steun in de samenvoeging "steunen plaatsen": de wand en de richting staan erbij. */
+export interface SteunPlaats {
+  blok: string;
+  zijde: Zijde;
+  /** De richting waarin de steun op zijn plaats komt (naar de wand toe). */
+  richting: Vec3;
+  /** Het niveau (vanaf 0) dat op deze steun rust. */
+  niveau: number;
+  /** MR2: de hoogte van het karton. */
+  hoogte: number;
+  lengte: number;
+  /** ME1, ME3: de cel (pad) waarvan deze steun de hoogte draagt: het niveau eronder. Slepen schrijft daar. */
+  eigenaar: string;
+  /** DR2, DR4 (bouwplan 0.8.6): een richel; `mal` = de hoogte van de mal (de onderkant van de richel boven de vloerplaat). */
+  richel?: true;
+  mal?: number;
+}
+
+/** H27, MR24: een losse bak in de samenvoeging "bak passen". */
+export interface BakPlaats {
+  /** De blokken van dit exemplaar (alleen de bak zelf). */
+  blokken: string[];
+  /** MA6: het pad van de cel waarin dit exemplaar staat. */
+  pad: string;
+  /** Het karton van de bak in de ruimte (dichte stand). */
+  min: Vec3;
+  max: Vec3;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** De ruimte van de gastheer heeft één vak (geen schotten): de teksten noemen dan de gastheer, niet "vak 1". */
+  enigVak: boolean;
+  /** MS1, MS2: de speling per zijde na het afronden (0 in de schuifrichting). */
+  speling: { lengte: number; breedte: number; boven: number };
+  /** De bak rust op steunen (niveau 2 of hoger); anders op de bodem. */
+  opSteunen: boolean;
+  /** DR6, DR7 (bouwplan 0.8.6): de bak rust (ook) op dragende schotten: "met" de steunen, of "alleen" (zijden "geen"). */
+  opSchotten?: "met" | "alleen";
+  /** MR19: een schuifbak, met zijn as en zijn schuifweg. */
+  schuif?: { as: "lengte" | "breedte"; weg: number };
+}
+
+export interface BakSoort {
+  /** Het onderdeel: "losseBak", "losseBak2", "schuifbak" … */
+  id: string;
+  /** Het onderdeel waarin deze bakken staan ("bak" = de basisdoos). */
+  gastheer: string;
+  schuif: boolean;
+  lussen: boolean;
+  /** GP3 (stap K): de duimuitsparing in de twee korte wanden, met haar straal. */
+  duim?: number;
+  /** De codes van bodem, lange wand en korte wand in de stuklijst. */
+  codes: { A: string; B: string; C: string };
+  maten: LosseBakMaten;
+  exemplaren: BakPlaats[];
+}
+
+export interface SteunSoort {
+  /**
+   * Het onderdeel: "steunen.bak.1" (gastheer, nummer van het vak); richels (DR11): "richels.bak.1". DK4, DK10: de steunen
+   * op een tussenbodem zijn een eigen onderdeel: "steunen.bak.1.1" (op de tussenbodem boven niveau 1).
+   */
+  id: string;
+  /** DR11: de richels van één cel: één onderdeel van de soort steun. */
+  richel?: true;
+  /** DK4, DK10: de steunen staan op de tussenbodem boven dit niveau (vanaf 1); zonder: op de bodem. */
+  op?: number;
+  /**
+   * K5, DK4 (stap L): de steunen staan op de vloer van een eigen ruimte (MD13) en die ligt op een tussenbodem: de
+   * samenvoeging "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg, HM2).
+   */
+  opDek?: string;
+  gastheer: string;
+  vak: number;
+  /** De codes in de stuklijst: één per maat (lengte × hoogte). */
+  codes: string[];
+  /** Per exemplaar (een gastheer met herhaling) de steunen, de hoge eerst (MR12). */
+  exemplaren: SteunPlaats[][];
+}
+
+/** De gegevens van de modules voor het bouwplan (MR21, MR23, MR24). */
+/** H27, MR1 (bouwplan MU2, MU3, MU5): een cel in de ruimte: haar netto maat als doos, op haar vloer. */
+export interface CelPlaats {
+  /** MA6 */
+  pad: string;
+  /** MA8 (a): het aantal bakken om de cel (0 = een cel van de doos). */
+  diepte: number;
+  /** TS4: het nummer van het vak (vanaf 1); het niveau vanaf 0. */
+  vak: number;
+  niveau: number;
+  min: Vec3;
+  max: Vec3;
+  /** De cel bevat een losse bak. */
+  bak: boolean;
+}
+
+/** DK1, DK9, DK10 (bouwplan 0.8.6): een dek: een tussenbodem of een dichte bovenkant, een eigen onderdeel van de soort plaat. */
+export interface DekPlaats {
+  /** Het onderdeel: "tussenbodem.bak.1.1" (vak 1, op niveau 1) of "dek.bak.2" (de bovenkant van vak 2). */
+  id: string;
+  gastheer: string;
+  /** DK1: een tussenbodem (tussen twee niveaus) of een dek op het bovenste niveau. */
+  tussen: boolean;
+  /** MA6: de cel waarop het dek ligt. */
+  pad: string;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau van de cel (vanaf 1). */
+  vak: number;
+  niveau: number;
+  blok: string;
+  code: string;
+  /** DK6: karton. */
+  lengte: number;
+  breedte: number;
+  /** DK10: de blokken van de drager waarop het dek ligt: lijm op hun bovenkant. */
+  dragers: string[];
+  /** K5 (stap L): het dek ligt in een vak van een eigen ruimte (MD13): het segment van die ruimte (haar schotten eerst). */
+  inRuimte?: string;
+}
+
+/** KP2–KP7 (bouwplan 0.8.6): één dekseltje of klep in een cel. */
+export interface KlepPlaats {
+  /** MA6: de cel waarop het dek ligt; ook het id van zijn beweging. */
+  pad: string;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau van de cel (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** Het karton van het dek. */
+  blok: string;
+  /** Alle blokken van dit exemplaar: de plaat, het lipje of de knop, de scharniersteun (klep). */
+  blokken: string[];
+  /** DK10, KP5: de deksteunen waarop het dek rust (zonder de scharniersteun). */
+  dragers: string[];
+  /** KP4: de scharniersteun (klep). */
+  scharniersteun?: string;
+}
+
+/**
+ * KP2–KP7, GP1–GP4 (bouwplan 0.8.6): gelijke dekseltjes of kleppen zijn één soort: één onderdeel, hun stappen samen (× n),
+ * zoals gelijke bakken (MR21) en lades (LC8).
+ */
+export interface KlepSoort {
+  /** Het onderdeel: "dekseltje" of "klep" (één soort), anders met een nummer. */
+  id: string;
+  soort: Exclude<DekSoort, "vast">;
+  gastheer: string;
+  /** De code van het karton (DS1, KL1 …). */
+  code: string;
+  lengte: number;
+  breedte: number;
+  greep: DekGreep;
+  /** KP3: de scharnierzijde van een klep. */
+  kant?: Kant;
+  /** KP4: de scharniersteun (karton), met de mal als hij een richel is (DR4). */
+  scharniersteun?: { code: string; lengte: number; hoogte: number; richel: boolean; mal?: number };
+  /** KP4: de linnen strook: breedte = spleet + 2 × 10 (BB8), lengte = de klep − 4. */
+  linnen?: { breedte: number; lengte: number };
+  /** GP4: de knop (doorsnee × hoogte). */
+  knop?: { doorsnee: number; hoogte: number };
+  exemplaren: KlepPlaats[];
+}
+
+/** MR27, DR6 (bouwplan 0.8.6, MD13): een cel met een eigen ruimte: haar schotten zijn een eigen onderdeel (DR11). */
+export interface CelRuimte {
+  /** MA7: het segment = het pad van de cel. */
+  segment: string;
+  /** Het onderdeel waarin de cel ligt ("bak" = de basisdoos). */
+  gastheer: string;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** DR6: de schotten dragen het niveau of het dek erboven; `hs`: hun hoogte (karton). */
+  dragend: boolean;
+  hs: number;
+  /** K5, DK4 (stap L): de cel ligt op een tussenbodem: de samenvoeging "dek plaatsen" daarvan (de schotten erna, HM2). */
+  opDek?: string;
+}
+
+/** H27, LC7, LC8 (bouwplan 0.8.6): een lade in een cel van de doos. */
+export interface LadePlaats {
+  /** MA6: het pad van de cel; ook het id van haar Ladebeweging en haar segment (LC5). */
+  pad: string;
+  kant: Kant;
+  /** De blokken van de lade zelf (bodem, voor- en achterwand, zijwanden), zonder haar schotten. */
+  blokken: string[];
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** OP2: vol of gedeeltelijk. */
+  vol: boolean;
+}
+
+/** H27, LC8: gelijke lades zijn één soort: één onderdeel, hun stappen samen (× n). */
+export interface LadeSoort {
+  /** Het onderdeel: "lade" (één soort) of "lade1", "lade2" … */
+  id: string;
+  /**
+   * De codes van bodem, voor- en achterwand en zijwand in de stuklijst (LB1, LV1, LZ1 …). GP3, V105 (stap K): een front
+   * met een halve maan heeft een eigen code (LH1 …); LV is dan alleen de achterwand.
+   */
+  codes: { B: string; V: string; Z: string; H?: string };
+  maten: LadeInCel;
+  exemplaren: LadePlaats[];
+  /** GP1: zonder lusje (de greep is een halve maan of een knop). */
+  lusje: boolean;
+  /** GP4, V59: de knop in het midden van het front (alleen bij de greep knop). */
+  knop?: { doorsnee: number; hoogte: number };
+}
+
+/** LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening: de wandplaat wordt een strook boven (en onder). */
+export interface WandOpening {
+  kant: Kant;
+  /** Het pad van de cel met de lade. */
+  pad: string;
+  /** Karton, vanaf de onderrand van de wand. */
+  z0: number;
+  z1: number;
+  wand: { lengte: number; hoogte: number };
+  strookOnder: number;
+  strookBoven: number;
+  /** OP2 (stap I): vol, uitsparing of gat. */
+  soort?: OpeningSoort;
+  /** LC4, OP3 (stap I): een gedeeltelijke opening in de wandplaat (x vanaf de linkerrand van buiten gezien, y vanaf de onderrand). */
+  gebied?: Gebied;
+  /** DT4, N54 (stap J): het gat van een deurtje: de scharnierzijde (van buiten gezien) heeft geen flap; het linnen ligt daar. */
+  scharnier?: DeurScharnier;
+}
+
+/** DT1–DT7 (bouwplan 0.8.6): één deurtje in een cel van de doos. */
+export interface DeurPlaats {
+  /** MA6: de cel met het deurtje. */
+  pad: string;
+  kant: Kant;
+  /** TS4: het nummer van het vak (vanaf 1) en van het niveau (vanaf 1). */
+  vak: number;
+  niveau: number;
+  /** Het karton van het deurtje. */
+  blok: string;
+  /** Alle blokken van dit exemplaar: het deurtje, het lipje of de knop. */
+  blokken: string[];
+  /** DT5: de aanslag (karton). */
+  aanslag: string;
+  /** DT7: het scharnier (de beweging), `deurtje.<pad>`. */
+  draai: string;
+}
+
+/** DT1–DT7, GP1 (bouwplan 0.8.6): gelijke deurtjes zijn één soort: één onderdeel, hun stappen samen (× n). */
+export interface DeurSoort {
+  /** Het onderdeel: "deurtje" (één soort), anders met een nummer. */
+  id: string;
+  /** De code van het karton (DE1 …). */
+  code: string;
+  lengte: number;
+  hoogte: number;
+  scharnier: DeurScharnier;
+  greep: DekGreep;
+  /** GP4: de knop (doorsnee × hoogte). */
+  knop?: { doorsnee: number; hoogte: number };
+  /** DT4: elke strook linnen (buiten en binnen): breedte g + 2 × 10, lengte = het deurtje − 4. */
+  linnen: { breedte: number; lengte: number };
+  /** DT3: de spleet aan de scharnierzijde: g (bekleed) en op het kale karton (g + 2p, de buitenstrook). */
+  spleet: { bekleed: number; kaal: number };
+  /** DT5: de aanslag: een eigen onderdeel (soort steun) met haar code. */
+  aanslag: { id: string; code: string; lengte: number; hoogte: number };
+  exemplaren: DeurPlaats[];
+}
+
+export interface ModulairPlan {
+  bakken: BakSoort[];
+  steunen: SteunSoort[];
+  /** MR27, DR6 (bouwplan 0.8.6): de cellen met een eigen ruimte. */
+  celRuimtes?: CelRuimte[];
+  /** DK1–DK10 (bouwplan 0.8.6): de dekken (tussenbodems en dichte bovenkanten). */
+  dekken?: DekPlaats[];
+  /** KP2–KP7 (bouwplan 0.8.6): de dekseltjes en kleppen, per soort. */
+  kleppen?: KlepSoort[];
+  /** LC1–LC9 (bouwplan 0.8.6): de lades in de cellen, per soort. */
+  lades?: LadeSoort[];
+  /** LC4, OP2 (bouwplan 0.8.6): de wanden van de doos met een volle opening. */
+  openingen?: WandOpening[];
+  /** DT1–DT8 (bouwplan 0.8.6): de deurtjes, per soort. */
+  deuren?: DeurSoort[];
+  /** Alle cellen van het ontwerp, de doos eerst (ook van een lege basisdoos). */
+  cellen: CelPlaats[];
+}
+
+export interface ModuleDelen {
+  karton: Plaat[];
+  blokken: Blok3D[];
+  bekleding: Bekledingsvlak[];
+  segmenten: Record<string, SegmentResultaat>;
+  band: Linnendeel[];
+  plan: ModulairPlan;
+  /** DR4 (bouwplan 0.8.6): de mallen van de richels, één per richelhoogte (stuklijst, Hulpmiddelen; GV3). */
+  hulpmiddelen: Hulpmiddel[];
+  /** DR7 (bouwplan 0.8.6): "De bak kan kantelen" (de app weigert niet, AR10). */
+  meldingen: TemplateMelding[];
+  /** LC7 (bouwplan 0.8.6): de lades in de cellen schuiven langs hun kant; een dekseltje gaat recht omhoog (KP2). */
+  lades: Ladebeweging[];
+  /** KP7 (bouwplan 0.8.6): de kleppen draaien om hun scharnier. */
+  scharnieren: Scharnier[];
+  /** KP4 (bouwplan 0.8.6): de linnen stroken van de kleppen. */
+  linnenScharnieren: LinnenScharnier[];
+}
+
+export const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+export const letter = (i: number) => LETTERS[i % 26]! + (i >= 26 ? String(Math.floor(i / 26)) : "");
+
+export interface BakExemplaar {
+  cel: CelMaten;
+  opSchotten?: "met" | "alleen";
+  vak: number;
+  enigVak: boolean;
+  /** De hoek (min) van het karton van de bak in de wereld. */
+  hoek: Vec3;
+  /** De oorsprong van zijn ruimte: de hoek links achter op de beklede bodem. */
+  oorsprong: Vec3;
+}
+export interface BakVerzameld {
+  sleutel: string;
+  gast: number;
+  maten: LosseBakMaten;
+  schuif: boolean;
+  lussen: boolean;
+  /** GP3 (stap K): de straal van de duimuitsparing; ontbreekt: geen duimuitsparing. */
+  duim?: number;
+  exemplaren: BakExemplaar[];
+}
+/** K5, DK4 (stap L): een tussenbodem als vloerplaat: de gastheer, het vak en het niveau eronder (vanaf 1). */
+export interface Vloerplaat {
+  gast: number;
+  vak: number;
+  niveau: number;
+}
+export interface SteunVerzameld {
+  sleutel: string;
+  gast: number;
+  vak: number;
+  /** K5 (stap L): de vloer van de ruimte van dit vak is een tussenbodem (een eigen ruimte op een tussenbodem). */
+  vloer?: Vloerplaat;
+  exemplaren: { oorsprong: Vec3; x: number; y: number; b: number; h: number; steunen: Steun[]; paden: string[] }[];
+}
+
+/** Stap 1 van bouwModules: een cel met een eigen ruimte (MR27, DR6, MD13). */
+export interface EigenRuimteCel {
+  cel: CelMaten;
+  vak: number;
+  oorsprong: Vec3;
+  gast: number;
+  vloer?: Vloerplaat;
+}
+
+/** Stap 1 van bouwModules: een cel met een vast dek (DK1). */
+export interface DekCel {
+  cel: CelMaten;
+  vak: number;
+  oorsprong: Vec3;
+  gast: number;
+  rect: { x: number; y: number; b: number; h: number };
+  inRuimte?: string;
+}
+
+
+/** KP3, GP2: de zijde tegenover het scharnier: de vrije rand van een klep. */
+export const TEGENOVER: Record<Kant, Kant> = { achter: "voor", voor: "achter", links: "rechts", rechts: "links" };
+
+/** Het laatste deel van een pad ("0.0.0/1.0.1" → voor "0.0.0/", 1, 0, 1). */
+export function leesStap(pad: string): { voor: string; rij: number; vak: number; niveau: number } | undefined {
+  const m = /^(.*\/)?(\d+)\.(\d+)\.(\d+)$/.exec(pad);
+  return m ? { voor: m[1] ?? "", rij: Number(m[2]), vak: Number(m[3]), niveau: Number(m[4]) } : undefined;
+}
