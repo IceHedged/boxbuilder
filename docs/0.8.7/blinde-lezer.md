@@ -90,3 +90,19 @@ Herstel (in `kern/instructie/inzet.ts`):
 | D-3 | 5a | De inkepingen in de hoeken (lijmlippen) hebben geen maat. | De maat staat op het vel vouwkarton (aftekening, IZ9); in het beeld alleen de omtrek. Geen wijziging. |
 | D-4 | legenda | Het materiaal van de inzet (stippen op crème) staat niet bij Grijsbord, Papier, Linnen. | Een vierde staal "Vouwkarton" in de legenda als het gebruikt wordt. Klein; stap E. |
 | D-5 | 5c (vouwen) | Twee pijlen voor vier zijden. | Zoals bij de bak: twee pijlen staan voor alle zijden; de zin zegt "vier". Geen wijziging. |
+
+### Ronde 2 (Inzet met open uitsnede 5a–6b, na de herstelling)
+
+Acht beelden in `docs/0.8.7/blind-d2/` (zinnen: `blind-d2-steekproef.json`, antwoord: `blind-d2-antwoord.json`), een nieuwe lezer zonder context.
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 5b | Snijd de uitsnede van 122 × 42, 38 van links, 43 van voor. | Snijd een venster van 122 uit en haal het stuk eruit; in de loep 38, 43 en 42 bij de linkerkant van het venster. | gelijk (alle maten gelezen; waartussen: D-6) |
+| 5f | Draai inzet om: het plateau boven, de zijden omlaag. | Draai de inzet 180° om, de bodem met het venster boven, de open kant naar de tafel. | gelijk (nieuw beeld) |
+| 6a | Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte. | Plaats de omgedraaide inzet (venster boven) van bovenaf in de doos. | gelijk (de fout van ronde 1 is weg) |
+| 5a, 5c–5e, 6b | (als ronde 1) | (als ronde 1) | gelijk |
+
+| # | Beeld | Verschil | Voorstel |
+| --- | --- | --- | --- |
+| D-6 | 5b | De lezer ziet 38, 43 en 42, maar niet tegen welke lijn ze beginnen (de rillijnen zijn nog niet gerild en daarom niet getekend). | De rillijnen als dunne lijn al in 5a en 5b ("waar later de rillijn komt"), of de maten vanaf de snijrand met de zijde erbij. Stap E (de uitsnede-editor gebruikt dezelfde maten, MU36). |
+| D-7 | 6a | Geen lijmsymbool; de lezer weet niet of de inzet vast moet. | De zin zegt "zonder lijm"; geen wijziging. |
