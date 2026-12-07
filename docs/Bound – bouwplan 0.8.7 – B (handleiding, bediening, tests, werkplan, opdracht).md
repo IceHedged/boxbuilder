@@ -1,6 +1,6 @@
 # Bound – bouwplan 0.8.7, deel B: handleiding, bediening, grenzen, tests, werkplan, opdracht
 
-> Dit is deel B van 2 (hoofdstuk 8 t/m 15 en de bijlage). Deel A heeft hoofdstuk 0 t/m 7 (staat, omvang, keuzes, cloud, begrippen, gegevens, regels).
+> Dit is deel B van 2 (hoofdstuk 8 t/m 15 en twee bijlagen). Deel A heeft hoofdstuk 0 t/m 7 (staat, omvang, keuzes, cloud, begrippen, gegevens, regels).
 
 ---
 
@@ -31,7 +31,7 @@ In gebruik als sneltoets: V, B, I, E, R, P, D, W, Q, F, N, K, T, M, S, L, C, U, 
 
 | # | Regel |
 | --- | --- |
-| MU34 | **Inzet (X).** Klik op een cel: een inzet zonder uitsnede. De geest toont de inzet en de speling. Weigering volgens IZ12. Het icoon staat in `img/icons/0.8.5/inzet.svg`; volg IC1–IC3. |
+| MU34 | **Inzet (X).** Klik op een cel: een inzet zonder uitsnede. De geest toont de inzet en de speling. Weigering volgens IZ12. Het goedgekeurde icoon `inzet` staat in de repo in `docs/ui-mockup-modulair/iconen-085.js` (sleutel `inzet`, raster van 24). Zet het in `img/icons/ui/inzet.svg` en in `iconen.ts`, zoals `klep` in 0.8.6; volg IC1–IC3. Het bronbestand `img/icons/0.8.5/inzet.svg` staat alleen op de pc van de gebruiker. |
 | MU35 | **Eigenschappen › Inzet:** materiaal (uit de categorie Vouwkarton), hoogte van het plateau, speling, de lijst uitsnedes en de knop "Uitsnedes bewerken". Elke berekende maat heeft het slot "berekend" (B15). |
 | MU36 | **Uitsnede-editor.** Een venster met het bovenaanzicht van het plateau op ware verhouding, een liniaal in mm en de vouwlijnen als rand. Links de vormen (K6). Klik op een vorm: de uitsnede komt in het midden. Slepen verplaatst; een greep op de rand verandert de maat; getallen typen kan in het paneel rechts (x, y, lengte, breedte, straal, draai, speling). Schakelaars: Open · Met lippen, Vingeruitsparing. Een controle van IZ8 die faalt, kleurt de uitsnede en toont de melding met de remedie. Ctrl + Z en Ctrl + Y werken. Sluiten bewaart. |
 | MU37 | **Veelhoek.** Klik zet punten; een klik op het eerste punt sluit de vorm. Een punt slepen verplaatst het; dubbelklik op een lijn voegt een punt toe; Delete haalt een punt weg. Eén straal rondt alle hoeken af. |
@@ -43,7 +43,7 @@ In gebruik als sneltoets: V, B, I, E, R, P, D, W, Q, F, N, K, T, M, S, L, C, U, 
 | MU43 | **Uit elkaar.** De inzet gaat omhoog uit zijn cel, na de dekseltjes en kleppen. |
 | MU44 | **Opbouw** toont de inzet, zijn uitsnedes, de magneet op een module en het venster in de boom. |
 | MU45 | **Weergave Uitslag en Vellen** tonen het vouwkarton als eigen groep. |
-| MU46 | **Kaarten** in de groep Modulair: Magneetdoos met inzet (naar `img/0.8.5/magneetdoos.jpg`: één vak, een inzet met één uitsnede met lippen), Magneetdoos met lade (naar het voorbeeld `maglade` van de mockup), Doos met venster (bak met Deksel; twee vakken, elk met een klep met een venster). |
+| MU46 | **Kaarten** in de groep Modulair: Magneetdoos met inzet (naar de afbeelding `magneetdoos`, beschreven in bijlage 2: één vak, een inzet met één uitsnede met lippen), Magneetdoos met lade (naar het voorbeeld `maglade` van de mockup), Doos met venster (bak met Deksel; twee vakken, elk met een klep met een venster). |
 | MU47 | **Rekentijd.** De controle in de worker blijft onder 2 s op het grootste voorbeeld, gemeten in Node en in de Chrome van de schermtest. Boven 2 s: controleer per onderdeel (AR9) en meld het. |
 | MU48 | Elke nieuwe module is `proef` tot haar stap klaar is. Het gereedschapsvenster leest het register (MU14). |
 
@@ -157,7 +157,7 @@ Lees ook:
 - docs/Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inzetten.md (hoofdstukken 7, 8, 9, 10)
 - docs/status/0.8.6-modulair.md en docs/0.8.6/blinde-lezer.md
 - docs/Boxbuilder – bekleedregels kartonnage.md: H11, H12, H21, H25, H26, H27, H28 en H30
-- de afbeelding img/0.8.5/magneetdoos.jpg
+- bijlage 2 van deel B: de afbeelding "magneetdoos" in woorden (het bestand zelf staat niet in de repo)
 
 Je draait in een cloudsessie. De gebruiker kijkt niet mee en zijn pc staat uit. Volg hoofdstuk 4 (CL1–CL14).
 Ontbreekt een van de documenten hierboven in de repo: stop en meld welk.
@@ -199,7 +199,7 @@ Alle regels van de startprompt in hoofdstuk 15.1 van deel B gelden.
 
 ---
 
-## Bijlage: zo start de gebruiker de cloudsessie
+## Bijlage 1: zo start de gebruiker de cloudsessie
 
 | # | Handeling |
 | --- | --- |
@@ -212,3 +212,24 @@ Alle regels van de startprompt in hoofdstuk 15.1 van deel B gelden.
 | 7 | Is de sessie gestopt zonder stop (limiet, verlopen machine): begin een nieuwe cloudsessie met de hervatprompt van hoofdstuk 15.2. |
 
 Wat de cloud niet doet: de app als Windows-programma starten en de .msi bouwen. De CI op GitHub bouwt de .msi bij elke push naar het pull request. De gebruiker test de .msi zelf na STOP 3.
+
+---
+
+## Bijlage 2: de afbeelding `magneetdoos` in woorden
+
+De map `img/0.8.5/` staat alleen op de pc van de gebruiker. Zij staat niet op GitHub. De afbeelding `magneetdoos.jpg` is een stockbeeld met een watermerk; de gebruiker beslist of zij in de repo komt. Deze beschrijving vervangt de afbeelding voor de cloudsessie. Ontbreekt het bestand, dan is dat geen reden om te stoppen.
+
+| Deel van de afbeelding | Wat het toont |
+| --- | --- |
+| De doos, dicht | Een platte, langwerpige doos. De kast ligt om de bak: bodem, rug, deksel en een voorklep die over de voorwand valt. |
+| De doos, open | De bak staat op de bodemplaat van de kast. Het deksel staat omhoog aan de rug. In de bak ligt een inzet. Het vlak van de inzet ligt een paar mm onder de rand van de bak. |
+| Het voorwerp | Een plat, langwerpig flesje met een smalle dop. Het ligt op zijn kant in één uitsnede in het midden van de inzet. Ongeveer de helft van zijn dikte ligt onder het plateau. |
+| De uitsnede | Zij volgt de vorm van het voorwerp: een lang deel voor het flesje en een smaller, korter deel voor de dop. Rond de dop is vrije ruimte om het flesje te pakken (de vingeruitsparing van IZ8). |
+| De uitslag van de inzet ("Hard Paper 350 gsm, Support Box") | Eén stuk: een rechthoek (het plateau) met vier zijden die omlaag vouwen en lijmlippen op de hoeken. In het plateau staat de uitsnede. Langs de lange zijden van de uitsnede staan lijnen evenwijdig aan de rand: de lippen die omlaag vouwen en het voorwerp dragen (K10, IZ6). |
+| De magneten | Twee magneten van 1 dik in de voorwand van de bak, vóór het bekleden. Twee magneten op dezelfde afstand in de voorklep van de kast, onder het papier (MG14–MG16). |
+| De stappen 1 t/m 5 | Karton van de kast op het papier; magneten in de klep; binnenvel erover; magneten in de bak; bak bekleden; bak in de kast; inzet in de bak. |
+
+| # | Regel |
+| --- | --- |
+| BA1 | De kaart Magneetdoos met inzet (MU46) volgt deze beschrijving: één vak, één inzet, één uitsnede "afgerond" met lippen langs de lange zijden en een vingeruitsparing. De smalle hals voor de dop hoort niet bij 0.8.7; de veelhoek kan die vorm later geven. |
+| BA2 | Kopieer de afbeelding niet in de PDF, de app of de documenten. |
