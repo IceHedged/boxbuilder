@@ -6,7 +6,7 @@ import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal";
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -66,6 +66,9 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
         if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
         if (!n.lade) continue;
+        // H30, OP3 (stap I): de gedeeltelijke opening van de lade is kleiner dan 20
+        const ow = n.lade.weigering;
+        if (ow) uit.push({ code: ow.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(ow.waarden ?? {}) } });
         // LC6: de lade (karton) ten minste 15 hoog en 30 breed
         const l = n.lade.maten;
         if (l.hoogte < LADE_KADER.hoogte - eps || l.lengte < LADE_KADER.lengte - eps) uit.push({ code: "lade", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, lengte: l.lengte, hoogte: l.hoogte, minLengte: LADE_KADER.lengte, minHoogte: LADE_KADER.hoogte } });

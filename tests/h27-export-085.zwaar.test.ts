@@ -44,6 +44,11 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["klep", uitMatrix("modulair-klep-achter@standaard")],
   ["klep-knop", uitMatrix("modulair-klep-knop-deksel@standaard")],
   ["lade-knop", uitMatrix("modulair-lade-knop@standaard")],
+  // bouwplan 0.8.6, stap I: een lade links en een lade achter (gedeeltelijke openingen: LC4, OP2, OP6), en een lade met
+  // een uitsparing en een lade met een gat in één wand (OP3)
+  ["lades-links-achter", uitMatrix("modulair-lades-links-achter@groot")],
+  ["lade-uitsparing", uitMatrix("modulair-lade-uitsparing@standaard")],
+  ["twee-openingen", uitMatrix("modulair-twee-openingen@standaard")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

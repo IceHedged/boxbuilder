@@ -124,7 +124,11 @@ export interface VlakExtra {
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
-  plaat?: { lengte: number; breedte: number; omslag?: number };
+  /**
+   * `inslag` (besluit V55, stap I): een spiegel zonder omslag die aan één rand om de dikte van de plaat wordt geslagen
+   * (de rand bij een opening); het vel is `maat` langer aan die rand, met een vouwlijn.
+   */
+  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number } };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

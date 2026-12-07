@@ -855,6 +855,14 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
+      // H2, BK1 (stap I, blinde lezer I2 3c): een strook om een wand met openingen vouwt als kruis vanaf een wand; elke
+      // vouwlijn is dan zo lang als de wand hoog is, dus de rol zegt niet of de wand lang of kort is. De zin noemt de
+      // wand naar de breedte van de panelen langs de strook (de rondes en de stand blijven gelijk).
+      if (zinR.sleutel === "beeld.vouwOp" && soort === "kruis" && u.naam === "strook" && (u.sneden?.length || u.gatRanden?.length) && (hoofdRol === "langeWand" || hoofdRol === "korteWand")) {
+        const wandB = (rl: Rol) => Math.max(0, ...g0.filter((y) => rol.get(y.paneel.id) === rl).map((y) => breedteVan(y.paneel)));
+        const lang = Math.max(...hier.map((y) => breedteVan(y.paneel))) > Math.max(wandB("langeWand"), wandB("korteWand"), breedteVan(g0.find((y) => !y.ouder)!.paneel)) - 0.5;
+        zinR = zin("beeld.vouwOp", {}, { rol: rolSleutel(lang ? "langeWand" : "korteWand"), actie: naam });
+      }
       // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
       // DR2 (bouwplan 0.8.6): een richel ook, en de zin noemt de richel
       if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: x.id.startsWith("richels.") ? "beeld.richelFlappen" : "beeld.steunFlappen" };
@@ -901,6 +909,17 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (zinR.sleutel === "beeld.omslagOnder" && v.openingen?.length) {
         const onderY = Math.min(...g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1])));
         if (hier.some((y) => hoogte(y) > onderY + 5)) zinR = zin("beeld.omslagOpening");
+      }
+      // OP6 (stap I): een ronde omslagen die ook om de randen van een gedeeltelijke opening gaat, noemt de opening. Zo'n
+      // omslag raakt de bovenrand van de wand niet en ligt niet op de bodem.
+      if (hoofdRol === "omslag" && zinR.sleutel !== "beeld.omslagOpening" && v.openingen?.some((o) => o.x0 !== undefined)) {
+        const ys = g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
+        const [laag, hoog] = [Math.min(...ys), Math.max(...ys)];
+        const bijOpening = (y: Geplaatst) => {
+          const top = Math.max(...y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
+          return top > laag + 5 && top < hoog - 1;
+        };
+        if (hier.some(bijOpening)) zinR = zin(hier.every(bijOpening) ? "beeld.omslagOpening" : v.openingen.filter((o) => o.x0 !== undefined).length > 1 ? "beeld.omslagBinnenOpeningen" : "beeld.omslagBinnenOpening");
       }
       // H18.5, N50 (plan 0.8.1, P3): de zin noemt de klep als het vel in deze ronde ook op of om de klep gaat
       if (klepCode && rollen.includes("klep") && zinR.sleutel === "beeld.vouwOp") zinR = zin("beeld.vouwOpKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol), actie: naam });
@@ -1024,6 +1043,8 @@ function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string
   // O3: het basispaneel ligt op de bodem, op een wand of op een plaat (een strook binnenlinnen: op de plaat)
   if (soort === "binnen" && (rol === "bodem" || rol === "wand" || rol === "plaat" || rol === "strook")) return zin("beeld.binnenBodem", { code }, { rol: rolSleutel(rol === "strook" ? "plaat" : rol) });
   if (soort === "binnen") return zin("beeld.binnenWand", { code }, { rol: rolSleutel(rol) });
+  // V55: de spiegel op een strook boven of onder een volle opening heeft één inslag, om de rand bij de opening
+  if (soort === "plaat" && u.naam === "spiegel") return zin("beeld.inslagOpening");
   if (soort === "kast" || soort === "plaat") return zin(k === max ? "beeld.omslagKort" : "beeld.omslagLang");
   if (soort === "strook" || soort === "veelhoekKraag") {
     if (rol === "omslag") return zin(k === max ? "beeld.omslagBoven" : "beeld.omslagOnder");

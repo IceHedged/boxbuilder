@@ -62,7 +62,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -316,11 +316,8 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
     if (!w) return weiger("ladeBuitenwand");
     // LC1 (b): de rug van de kast ligt voor de achterwand
     if (k === "achter" && m.basis === "scharnier") return weiger("ladeKast");
-    // OP2: een gedeeltelijke opening (uitsparing of gat) komt in stap I van het bouwplan 0.8.6
-    if (!w.vol) return weiger("ladeGedeeltelijk");
-    // LC4, OP2: een volle opening boven niveau 1 vraagt een strook onder én boven, met een opening midden in het papier
-    // (OP6): stap I van het bouwplan 0.8.6
-    if (cel.stap.niveau > 0) return weiger("ladeNiveau");
+    // OP2, V53 (stap I): een gedeeltelijke opening (uitsparing of gat) en een lade op niveau 2 of hoger kunnen; een
+    // opening die niet past (OP3), weigert als kader (openingLaag, openingSmal)
     return undefined;
   };
   let gekozen: Kant;

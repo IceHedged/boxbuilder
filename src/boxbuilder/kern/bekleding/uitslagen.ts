@@ -23,6 +23,7 @@ import {
   legplankPapier,
   veelhoekKraagPapier,
   spiegel,
+  spiegelMetInslag,
   binnenVelKeuzes,
   wand3,
   type Wandmaten,
@@ -92,9 +93,12 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
   const leden = v.blokken.map((z) => perId.get(z.id)).filter((b): b is Blok3D => b !== undefined);
   const afwijkend = leden.filter((b) => b.uitzondering).map((b) => b.id);
   if (afwijkend.length === 0) return null;
+  // OP7 (stap I): een plaat met een gat of uitsparing bestaat uit blokken met `stuk` = het id van de plaat
   const maat = (id: string, as: 0 | 1 | 2) => {
     const b = perId.get(id);
-    return b ? b.max[as] - b.min[as] : 0;
+    if (b) return b.max[as] - b.min[as];
+    const st = ctx.blokken!.filter((x) => x.stuk === id);
+    return st.length ? Math.max(...st.map((x) => x.max[as])) - Math.min(...st.map((x) => x.min[as])) : 0;
   };
   const t = ctx.t;
   // achter en voor: lengte langs x; links en rechts: langs z, met de dikte van de lange wanden erbij
@@ -179,7 +183,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const lades = v.extra?.lades;
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
-        const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm);
+        // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
+        const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined);
         const armen = binnenKruisMetArmen(m.Hi, o);
         const hoeken = v.extra?.zonderArm || !armen ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
         // BR1, N56: het kruis van lade i komt in lade i (een lade met een eigen hoogte heeft een eigen vel)
@@ -291,6 +296,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
 
     case "vrij-plaat": {
       const p = v.extra!.plaat!;
+      // V55 (stap I): een spiegel met een inslag om de rand bij de opening
+      if (p.inslag) return { opties: enkel("rechthoek", [alsDeel(laag, spiegelMetInslag(laag, p.lengte, p.breedte, p.inslag), "spiegel")]), meldingen };
       return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, p.omslag ?? 15, v.maat.Ho || t), "plaat")]), meldingen };
     }
   }

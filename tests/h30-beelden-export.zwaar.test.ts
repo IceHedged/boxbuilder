@@ -63,10 +63,10 @@ describe.skipIf(!process.env.EXPORT086B)("0.8.6 spoor B: beelden van de opening 
       writeFileSync(`${MAP}/${String(paginas.length + i + 1).padStart(2, "0")}-aftekening.svg`, svg);
     });
     expect(zinnen.map((z) => z.zin)).toEqual([
-      "Snijd in B een gat van 70 × 56 mm: 166 mm van links en 8 mm van onder.",
+      "Snijd in B een gat van 70 × 56 mm: links 166, onder 8 mm.",
       // besluit V48: het midden van de halve maan; V44: de flappen 9 (onder, boven, rechts) en 17 (links)
       "Snijd uit LF een halve maan van 20 × 10 mm, met het midden op 126,5 mm van links.",
-      "Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 9 en 17 mm.",
+      "Snijd het papier in het gat van hoek naar hoek; flappen 9 en 17 mm.",
       "Vouw de flappen om de randen van het gat en wrijf ze aan.",
     ]);
   }, 60000);

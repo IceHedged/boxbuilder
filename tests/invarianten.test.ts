@@ -39,13 +39,14 @@ const rVan = (naam: string): TemplateResultaat => {
 };
 
 describe("stap C: de invarianten op de 19 kaarten en de 2 fixtures (C3)", () => {
-  it("er zijn zes invarianten, INV1 … INV6", () => {
-    expect(INV_CODES).toEqual(["INV1", "INV2", "INV3", "INV4", "INV5", "INV6"]);
+  // Bouwplan 0.8.6, OP9 en MT13: INV7 (een opening en het deel dat erdoor beweegt) komt erbij (besluit V52)
+  it("er zijn zeven invarianten, INV1 … INV7", () => {
+    expect(INV_CODES).toEqual(["INV1", "INV2", "INV3", "INV4", "INV5", "INV6", "INV7"]);
     expect(Object.keys(INVARIANTEN)).toEqual([...INV_CODES]);
   });
 
   for (const k of kaarten) {
-    for (const inv of ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6"] as const) {
+    for (const inv of ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6", "INV7"] as const) {
       it(`${k.naam}: ${inv}`, () => {
         expect(INVARIANTEN[inv](rVan(k.naam))).toEqual(afwijking(k.naam, inv)?.fouten ?? []);
       });

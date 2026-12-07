@@ -215,6 +215,16 @@ describe("stap C: de nieuwe regels staan in het regeldocument", () => {
     expect(rijIn(heel, "V52")).toMatch(/stap I \(de lade\) en stap J \(het deurtje\)/);
   });
 
+  it("het besluit in stap I (V93) staat in 27.19 en in OP6", () => {
+    // 27.19: V93 (besluit gebruiker in stap I, 7 dec 2026: "Ja, voorstel A")
+    const lijst = tussen("### 27.19", "### 27.20");
+    expect(lijst).toContain("| V93 |");
+    const rijIn = (tekst: string, c: string) => tekst.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+    expect(rijIn(heel, "OP6")).toContain("besluit V93");
+    expect(rijIn(heel, "V93")).toMatch(/het binnenkruis houdt zijn arm/);
+    expect(rijIn(heel, "V93")).toMatch(/na het drogen gelijk met de rand van de opening afgesneden/);
+  });
+
   it("27.10 noemt wat 0.8.6 niet bouwt", () => {
     const later = tussen("### 27.10 Later", "### 27.11");
     for (const s of ["Klepstop", "Valklep", "Magneet op een klep, een deurtje of een lade", "Lade in een losse bak", "Venster in een klep", "Gevouwen inzet"]) expect(later, s).toContain(s);

@@ -10,8 +10,10 @@ import { blokMaten, omhulling, schuifMat, transformeer, vormVan, type Blok3D, ty
 import { dekselMaten, eerstSchuiven, losDeksel, standBij, standVan } from "./stand";
 import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
+import { inv7, type OpeningInRuimte } from "./bouwstenen/opening";
+import { openingRuimte, WAND } from "./modulair/bouw";
 
-export const INV_CODES = ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6"] as const;
+export const INV_CODES = ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6", "INV7"] as const;
 export type InvCode = (typeof INV_CODES)[number];
 
 /** INV1: zoveel volume (mm³) mogen twee kartonblokken delen (afronding van de machine, een raakvlak). */
@@ -112,7 +114,17 @@ function pastBij(b: Blok3D, p: TemplateResultaat["karton"][number]): boolean {
  */
 export function inv3(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // H30, OP7 (stap I): de blokken van een plaat met een gat of uitsparing (`stuk`) zijn samen één plaat
+  const stukken = new Map<string, Blok3D[]>();
+  const karton: Blok3D[] = [];
+  for (const b of kartonVan(r)) {
+    if (!b.stuk) karton.push(b);
+    else stukken.set(b.stuk, [...(stukken.get(b.stuk) ?? []), b]);
+  }
+  for (const [id, delen] of stukken) {
+    const h = omhulling(delen);
+    karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
+  }
   const telling = new Map<number, number>();
   for (const b of karton) {
     const i = r.karton.findIndex((p) => pastBij(b, p));
@@ -255,7 +267,39 @@ export function inv6(r: TemplateResultaat): string[] {
   return uit;
 }
 
-export const INVARIANTEN: Record<InvCode, (r: TemplateResultaat) => string[]> = { INV1: inv1, INV2: inv2, INV3: inv3, INV4: inv4, INV5: inv5, INV6: inv6 };
+/**
+ * H30, OP9 (besluit V52, stap I): INV7 voor de openingen van een modulaire doos. Een gedeeltelijke opening: het gat in
+ * de wandplaat (de blokken met `stuk` = de wand). Een volle opening: de wand tussen de strook onder en de strook boven,
+ * over de hele lengte en dikte. Het deel dat erdoor beweegt: de lade van de cel.
+ */
+export function inv7Doos(r: TemplateResultaat): string[] {
+  const plan = r.modulair?.openingen ?? [];
+  if (plan.length === 0) return [];
+  const openingen: OpeningInRuimte[] = [];
+  for (const op of plan) {
+    const id = WAND[op.kant];
+    const lade = (r.lades ?? []).find((l) => l.id === op.pad);
+    const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : [];
+    if (op.gebied && op.soort !== "vol") {
+      const ruimte = openingRuimte(r, op);
+      if (!ruimte) continue;
+      openingen.push({ id: `${op.kant}:${op.pad}`, ...ruimte, delen });
+    } else {
+      const stroken = r.blokken.filter((b) => b.id === `${id}.boven` || b.id === `${id}.onder`);
+      if (stroken.length === 0) continue;
+      const h = omhulling(stroken);
+      // de onderrand van de wand: die van de strook onder, of (zonder strook onder) z1 onder de strook boven
+      const so = stroken.find((b) => b.id === `${id}.onder`);
+      const onder = so ? so.min[1] : h.min[1] - op.z1;
+      const min: Vec3 = [h.min[0], onder + op.z0, h.min[2]];
+      const max: Vec3 = [h.max[0], onder + op.z1, h.max[2]];
+      openingen.push({ id: `${op.kant}:${op.pad}`, min, max, delen });
+    }
+  }
+  return inv7(openingen, r.blokken);
+}
+
+export const INVARIANTEN: Record<InvCode, (r: TemplateResultaat) => string[]> = { INV1: inv1, INV2: inv2, INV3: inv3, INV4: inv4, INV5: inv5, INV6: inv6, INV7: inv7Doos };
 
 /** AR7: alle invarianten van een berekend ontwerp; leeg = goed. */
 export function invarianten(r: TemplateResultaat, alleen: readonly InvCode[] = INV_CODES): { code: InvCode; fout: string }[] {

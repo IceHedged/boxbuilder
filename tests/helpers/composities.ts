@@ -355,6 +355,35 @@ function f086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/**
+ * Bouwplan 0.8.6, stap I: de lade met een gedeeltelijke opening (LC1–LC4, OP2–OP9) voor de matrix: een uitsparing, een
+ * gat, twee openingen in één wand, de lades links en achter in 2 × 2 vakken, een lade rechts en een lade op niveau 2
+ * met een volle opening (V53), ook onder een deksel. De lades aan de zijkant staan in een bredere doos: een smalle, hoge
+ * lade (62 × 90) heeft een bekend probleem in het beeld "lusje vastzetten" (BC2b), ook met een volle opening (stap E);
+ * zie de status van stap I.
+ */
+function i086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie): Compositie[] {
+  const metMaat = (naam: string, maat: { Li: number; Wi: number; Hi: number }, stappen: [Gereedschap, string][]): Compositie => ({
+    id: `modulair-${naam}@groot`,
+    kaart: `modulair-${naam}`,
+    variant: "groot",
+    maak: () => stappen.reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam)),
+  });
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const drie: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [3]) }, ""];
+  const niveau = (pad: string): [Gereedschap, string][] => [[{ soort: "niveau" }, pad], [{ soort: "hoogte", waarde: 30 }, pad]];
+  return [
+    met("lade-uitsparing", [drie, ...niveau("0.1.0"), [lade("voor"), "0.1.0"]]),
+    met("lade-gat", [drie, ...niveau("0.1.0"), [lade("voor"), "0.1.1"]]),
+    met("twee-openingen", [drie, ...niveau("0.1.0"), ...niveau("0.2.0"), [lade("voor"), "0.1.0"], [lade("voor"), "0.2.0"]]),
+    metMaat("lades-links-achter", { Li: 240, Wi: 240, Hi: 80 }, [[{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""], [lade("links"), "1.0.0"], [lade("achter"), "0.1.0"]]),
+    metMaat("lade-rechts-deel", { Li: 240, Wi: 200, Hi: 60 }, [[{ soort: "indeling", vakindeling: gelijkeIndeling("breedte", [2]) }, ""], [lade("rechts"), "0.0.0"]]),
+    met("lade-niveau-2", [...niveau("0.0.0"), [lade("voor"), "0.0.1"]]),
+    // onder een deksel: een uitsparing op niveau 1 (een gat op niveau 2 komt onder de rand van het deksel: weigering LC6)
+    met("lade-uitsparing-deksel", [[{ soort: "deksel", aan: true }, ""], drie, ...niveau("0.1.0"), [lade("voor"), "0.1.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -385,6 +414,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...e086(met, twee),
     // bouwplan 0.8.6, stap F (KP1–KP9, GP1, GP2, GP4): dekseltje, klep, lipje en knop
     ...f086(met, twee),
+    // bouwplan 0.8.6, stap I (LC1–LC4, OP2–OP9, V53, V55, V93): de lade met een gedeeltelijke opening
+    ...i086(met),
   ];
 }
 

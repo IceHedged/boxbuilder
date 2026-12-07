@@ -314,12 +314,12 @@
       "naam": "vel"
      },
      {
-      "b": 175.5,
-      "h": 80,
-      "laag": "steunen.bak.1",
+      "b": 256,
+      "h": 70.5,
+      "laag": "spiegel.strook.voor.boven.binnen",
       "label": "P6",
       "methode": "rechthoek",
-      "naam": "ST1.1"
+      "naam": "spiegel"
      },
      {
       "b": 175.5,
@@ -327,13 +327,21 @@
       "laag": "steunen.bak.1",
       "label": "P7",
       "methode": "rechthoek",
+      "naam": "ST1.1"
+     },
+     {
+      "b": 175.5,
+      "h": 80,
+      "laag": "steunen.bak.1",
+      "label": "P8",
+      "methode": "rechthoek",
       "naam": "ST1.2"
      },
      {
       "b": 357,
       "h": 257,
       "laag": "losseBak.binnen",
-      "label": "P8",
+      "label": "P9",
       "methode": "kruis",
       "naam": "kruis"
      },
@@ -341,7 +349,7 @@
       "b": 168.5,
       "h": 129,
       "laag": "schotten.losseBak",
-      "label": "P9",
+      "label": "P10",
       "methode": "rechthoek",
       "naam": "MK1.1"
      },
@@ -349,7 +357,7 @@
       "b": 168.5,
       "h": 129,
       "laag": "schotten.losseBak",
-      "label": "P10",
+      "label": "P11",
       "methode": "rechthoek",
       "naam": "MK1.2"
      },
@@ -357,7 +365,7 @@
       "b": 288,
       "h": 188,
       "laag": "tussenbodem.bak.1.1.boven",
-      "label": "P11",
+      "label": "P12",
       "methode": "rechthoek",
       "naam": "plaat"
      },
@@ -365,7 +373,7 @@
       "b": 254,
       "h": 154,
       "laag": "tussenbodem.bak.1.1.onder",
-      "label": "P12",
+      "label": "P13",
       "methode": "rechthoek",
       "naam": "plaat"
      },
@@ -373,7 +381,7 @@
       "b": 294,
       "h": 201,
       "laag": "lade.binnen",
-      "label": "P13",
+      "label": "P14",
       "methode": "kruis",
       "naam": "kruis"
      }
@@ -395,6 +403,10 @@
      {
       "status": "geen-maat",
       "vlak": "kast.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "spiegel.strook.voor.boven.binnen"
      },
      {
       "status": "geen-maat",
@@ -428,7 +440,7 @@
       "b": 487.5,
       "h": 300.5,
       "laag": "kast.buiten",
-      "label": "P14",
+      "label": "P15",
       "methode": "kast",
       "naam": "linnen"
      },
@@ -436,7 +448,7 @@
       "b": 266.5,
       "h": 23,
       "laag": "kast.buiten",
-      "label": "P15",
+      "label": "P16",
       "methode": "kast",
       "naam": "scharnier1"
      },
@@ -444,7 +456,7 @@
       "b": 266.5,
       "h": 23,
       "laag": "kast.buiten",
-      "label": "P16",
+      "label": "P17",
       "methode": "kast",
       "naam": "scharnier2"
      }
@@ -729,7 +741,7 @@
    "id": "bak.binnen:bak.binnen",
    "soort": "bekleed",
    "fase": 6,
-   "kop": "Bak binnen bekleden",
+   "kop": "Bak binnen bekleden – Bak binnen",
    "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -803,6 +815,50 @@
   },
   {
    "nummer": 5,
+   "id": "bak.binnen:spiegel.strook.voor.boven.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Bak binnen bekleden – Spiegel op de strook boven de opening (voor)",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "lijmen",
+     "zin": "Leg vel P6 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2.boven", "C2"]
+     }
+    },
+    {
+     "id": "5b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P6 op WB1, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2.boven", "C2"]
+     }
+    },
+    {
+     "id": "5c",
+     "soort": "vouwen",
+     "zin": "Vouw de inslag om de rand bij de opening en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2.boven", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 6,
    "id": "steunen.bak.1.buiten:steunen.bak.1",
    "soort": "bekleed",
    "fase": 3,
@@ -811,9 +867,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "5a",
+     "id": "6a",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -822,7 +878,7 @@
      }
     },
     {
-     "id": "5b",
+     "id": "6b",
      "soort": "plaatsen",
      "zin": "Leg ST1a plat op het vel, op de merktekens.",
      "camera": {
@@ -833,7 +889,7 @@
      }
     },
     {
-     "id": "5c",
+     "id": "6c",
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
@@ -845,7 +901,7 @@
      }
     },
     {
-     "id": "5d",
+     "id": "6d",
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
@@ -859,7 +915,7 @@
    ]
   },
   {
-   "nummer": 6,
+   "nummer": 7,
    "id": "samen.steunenPlaatsen.bak.1",
    "soort": "samenvoegen",
    "kop": "Steunen in vak 1 plaatsen",
@@ -867,7 +923,7 @@
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Tussenbodem in vak 1, boven niveau 1.",
    "beelden": [
     {
-     "id": "6a",
+     "id": "7a",
      "soort": "lijmen",
      "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen.",
      "camera": {
@@ -879,7 +935,7 @@
      }
     },
     {
-     "id": "6b",
+     "id": "7b",
      "soort": "plaatsen",
      "zin": "Zet de steunen ST1 op de bodem, tegen de linker- en de rechterwand.",
      "camera": {
@@ -892,7 +948,7 @@
      }
     },
     {
-     "id": "6c",
+     "id": "7c",
      "soort": "aandrukken",
      "zin": "Druk de steunen aan. De bovenkant ligt 39 mm boven de bodem.",
      "camera": {
@@ -906,68 +962,11 @@
    ]
   },
   {
-   "nummer": 7,
+   "nummer": 8,
    "id": "tussenbodem.bak.1.1.buiten:tussenbodem.bak.1.1.boven",
    "soort": "bekleed",
    "fase": 3,
    "kop": "Tussenbodem in vak 1, boven niveau 1: bovenkant bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
-   "drogen": "Droogtijd: 10 minuten onder gewicht.",
-   "beelden": [
-    {
-     "id": "7a",
-     "soort": "lijmen",
-     "zin": "Leg vel P11 plat naast de plaat, lijmkant boven, en smeer het in.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["TB1"]
-     }
-    },
-    {
-     "id": "7b",
-     "soort": "plaatsen",
-     "zin": "Leg vel P11 op TB1, op de merktekens, en wrijf het glad.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["TB1"]
-     }
-    },
-    {
-     "id": "7c",
-     "soort": "vouwen",
-     "zin": "Vouw de lange zijden om en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["TB1"],
-      "geest": ["TB1"]
-     }
-    },
-    {
-     "id": "7d",
-     "soort": "vouwen",
-     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["TB1"],
-      "geest": ["TB1"]
-     }
-    }
-   ]
-  },
-  {
-   "nummer": 8,
-   "id": "tussenbodem.bak.1.1.buiten:tussenbodem.bak.1.1.onder",
-   "soort": "bekleed",
-   "fase": 3,
-   "kop": "Tussenbodem in vak 1, boven niveau 1: onderkant bekleden",
    "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -990,6 +989,29 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
+      "rest": ["TB1"]
+     }
+    },
+    {
+     "id": "8c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange zijden om en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["TB1"],
+      "geest": ["TB1"]
+     }
+    },
+    {
+     "id": "8d",
+     "soort": "vouwen",
+     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
       "rest": ["TB1"],
       "geest": ["TB1"]
      }
@@ -998,6 +1020,40 @@
   },
   {
    "nummer": 9,
+   "id": "tussenbodem.bak.1.1.buiten:tussenbodem.bak.1.1.onder",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Tussenbodem in vak 1, boven niveau 1: onderkant bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "9a",
+     "soort": "lijmen",
+     "zin": "Leg vel P13 plat naast de plaat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["TB1"]
+     }
+    },
+    {
+     "id": "9b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P13 op TB1, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["TB1"],
+      "geest": ["TB1"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 10,
    "id": "samen.dekPlaatsen.tussenbodem.bak.1.1",
    "soort": "samenvoegen",
    "kop": "Tussenbodem in vak 1, boven niveau 1 plaatsen",
@@ -1005,7 +1061,7 @@
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Losse bak.",
    "beelden": [
     {
-     "id": "9a",
+     "id": "10a",
      "soort": "lijmen",
      "zin": "Smeer lijm op de bovenkant van de steunen.",
      "camera": {
@@ -1017,7 +1073,7 @@
      }
     },
     {
-     "id": "9b",
+     "id": "10b",
      "soort": "plaatsen",
      "zin": "Leg de tussenbodem (TB1) recht van boven op de steunen.",
      "camera": {
@@ -1030,7 +1086,7 @@
      }
     },
     {
-     "id": "9c",
+     "id": "10c",
      "soort": "aandrukken",
      "zin": "Druk de tussenbodem aan.",
      "camera": {
@@ -1044,7 +1100,7 @@
    ]
   },
   {
-   "nummer": 10,
+   "nummer": 11,
    "id": "losseBak.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -1053,7 +1109,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "10a",
+     "id": "11a",
      "soort": "plaatsen",
      "zin": "Leg MA1 plat op de tafel.",
      "camera": {
@@ -1064,7 +1120,7 @@
      }
     },
     {
-     "id": "10b",
+     "id": "11b",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van MB1a en MB1b en zet ze tegen MA1.",
      "camera": {
@@ -1076,7 +1132,7 @@
      }
     },
     {
-     "id": "10c",
+     "id": "11c",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1, MB1b en MB1a.",
      "camera": {
@@ -1088,7 +1144,7 @@
      }
     },
     {
-     "id": "10d",
+     "id": "11d",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -1101,7 +1157,7 @@
    ]
   },
   {
-   "nummer": 11,
+   "nummer": 12,
    "id": "losseBak.buiten:losseBak.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -1110,7 +1166,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "11a",
+     "id": "12a",
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1121,7 +1177,7 @@
      }
     },
     {
-     "id": "11b",
+     "id": "12b",
      "soort": "plaatsen",
      "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
      "camera": {
@@ -1132,7 +1188,7 @@
      }
     },
     {
-     "id": "11c",
+     "id": "12c",
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
@@ -1144,7 +1200,7 @@
      }
     },
     {
-     "id": "11d",
+     "id": "12d",
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
@@ -1156,7 +1212,7 @@
      }
     },
     {
-     "id": "11e",
+     "id": "12e",
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
@@ -1168,7 +1224,7 @@
      }
     },
     {
-     "id": "11f",
+     "id": "12f",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
@@ -1182,7 +1238,7 @@
    ]
   },
   {
-   "nummer": 12,
+   "nummer": 13,
    "id": "losseBak.lussen",
    "soort": "lusje",
    "fase": 5,
@@ -1191,7 +1247,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "12a",
+     "id": "13a",
      "soort": "lijmen",
      "zin": "Vouw elke band dubbel tot een lus. Lijm de uiteinden 15 mm binnen op MC1.",
      "camera": {
@@ -1205,7 +1261,7 @@
      }
     },
     {
-     "id": "12b",
+     "id": "13b",
      "soort": "lijmen",
      "zin": "Draai de bak een halve slag. Lijm de tweede lus zo op wand MC1.",
      "camera": {
@@ -1219,7 +1275,7 @@
      }
     },
     {
-     "id": "12c",
+     "id": "13c",
      "soort": "aandrukken",
      "zin": "Druk aan. Elke lus steekt 25 mm boven de rand uit.",
      "camera": {
@@ -1235,7 +1291,7 @@
    ]
   },
   {
-   "nummer": 13,
+   "nummer": 14,
    "id": "losseBak.binnen:losseBak.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -1244,9 +1300,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "13a",
+     "id": "14a",
      "soort": "lijmen",
-     "zin": "Leg vel P8 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P9 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1255,9 +1311,9 @@
      }
     },
     {
-     "id": "13b",
+     "id": "14b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P8 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P9 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1266,9 +1322,9 @@
      }
     },
     {
-     "id": "13c",
+     "id": "14c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P8 glad op de bodem.",
+     "zin": "Strijk vel P9 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1277,9 +1333,9 @@
      }
     },
     {
-     "id": "13d",
+     "id": "14d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P8 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P9 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1288,9 +1344,9 @@
      }
     },
     {
-     "id": "13e",
+     "id": "14e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P8 aan tegen de wand.",
+     "zin": "Druk de flap van vel P9 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1299,9 +1355,9 @@
      }
     },
     {
-     "id": "13f",
+     "id": "14f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P8 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P9 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1312,7 +1368,7 @@
    ]
   },
   {
-   "nummer": 14,
+   "nummer": 15,
    "id": "schotten.0.0.1.buiten:schotten.losseBak",
    "soort": "bekleed",
    "fase": 3,
@@ -1321,9 +1377,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "14a",
+     "id": "15a",
      "soort": "lijmen",
-     "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1332,7 +1388,7 @@
      }
     },
     {
-     "id": "14b",
+     "id": "15b",
      "soort": "plaatsen",
      "zin": "Leg MK1a plat op het vel, op de merktekens.",
      "camera": {
@@ -1343,7 +1399,7 @@
      }
     },
     {
-     "id": "14c",
+     "id": "15c",
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
@@ -1355,7 +1411,7 @@
      }
     },
     {
-     "id": "14d",
+     "id": "15d",
      "soort": "vouwen",
      "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
@@ -1369,7 +1425,7 @@
    ]
   },
   {
-   "nummer": 15,
+   "nummer": 16,
    "id": "samen.schottenPlaatsen.0.0.1",
    "soort": "samenvoegen",
    "kop": "Schotten in de losse bak plaatsen",
@@ -1377,7 +1433,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "15a",
+     "id": "16a",
      "soort": "plaatsen",
      "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
      "camera": {
@@ -1389,7 +1445,7 @@
      }
     },
     {
-     "id": "15b",
+     "id": "16b",
      "soort": "aandrukken",
      "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
      "camera": {
@@ -1403,7 +1459,7 @@
    ]
   },
   {
-   "nummer": 16,
+   "nummer": 17,
    "id": "lade.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -1412,7 +1468,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "16a",
+     "id": "17a",
      "soort": "plaatsen",
      "zin": "Leg LB1 plat op de tafel.",
      "camera": {
@@ -1423,7 +1479,7 @@
      }
     },
     {
-     "id": "16b",
+     "id": "17b",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
      "camera": {
@@ -1435,7 +1491,7 @@
      }
     },
     {
-     "id": "16c",
+     "id": "17c",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LZ1a en LZ1b en zet ze tegen LB1, LV1a en LV1b.",
      "camera": {
@@ -1447,7 +1503,7 @@
      }
     },
     {
-     "id": "16d",
+     "id": "17d",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -1460,7 +1516,7 @@
    ]
   },
   {
-   "nummer": 17,
+   "nummer": 18,
    "id": "lade.buiten:lade.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -1469,7 +1525,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "17a",
+     "id": "18a",
      "soort": "lijmen",
      "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1480,7 +1536,7 @@
      }
     },
     {
-     "id": "17b",
+     "id": "18b",
      "soort": "plaatsen",
      "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
      "camera": {
@@ -1491,7 +1547,7 @@
      }
     },
     {
-     "id": "17c",
+     "id": "18c",
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -1503,7 +1559,7 @@
      }
     },
     {
-     "id": "17d",
+     "id": "18d",
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
@@ -1515,7 +1571,7 @@
      }
     },
     {
-     "id": "17e",
+     "id": "18e",
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -1527,7 +1583,7 @@
      }
     },
     {
-     "id": "17f",
+     "id": "18f",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
@@ -1541,7 +1597,7 @@
    ]
   },
   {
-   "nummer": 18,
+   "nummer": 19,
    "id": "lade.lusje",
    "soort": "lusje",
    "fase": 5,
@@ -1550,7 +1606,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "18a",
+     "id": "19a",
      "soort": "snijden",
      "zin": "Snijd een snede van 6 mm in LV1, 126,5 mm van de rand.",
      "camera": {
@@ -1562,7 +1618,7 @@
      }
     },
     {
-     "id": "18b",
+     "id": "19b",
      "soort": "plaatsen",
      "zin": "Steek het lusje door de snede.",
      "camera": {
@@ -1575,7 +1631,7 @@
      }
     },
     {
-     "id": "18c",
+     "id": "19c",
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van het lusje aan de binnenkant vast en druk aan.",
      "camera": {
@@ -1591,7 +1647,7 @@
    ]
   },
   {
-   "nummer": 19,
+   "nummer": 20,
    "id": "lade.binnen:lade.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -1600,9 +1656,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "19a",
+     "id": "20a",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P14 plat naast de lade, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1611,9 +1667,9 @@
      }
     },
     {
-     "id": "19b",
+     "id": "20b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P13 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P14 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1622,9 +1678,9 @@
      }
     },
     {
-     "id": "19c",
+     "id": "20c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P13 glad op de bodem.",
+     "zin": "Strijk vel P14 glad op de bodem.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1633,9 +1689,9 @@
      }
     },
     {
-     "id": "19d",
+     "id": "20d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P13 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1644,9 +1700,9 @@
      }
     },
     {
-     "id": "19e",
+     "id": "20e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P13 aan tegen de wand.",
+     "zin": "Druk de flap van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1655,9 +1711,9 @@
      }
     },
     {
-     "id": "19f",
+     "id": "20f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P13 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1668,7 +1724,7 @@
    ]
   },
   {
-   "nummer": 20,
+   "nummer": 21,
    "id": "kast.buiten:kast.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -1677,9 +1733,9 @@
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
-     "id": "20a",
+     "id": "21a",
      "soort": "lijmen",
-     "zin": "Leg vel P14 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P15 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1688,7 +1744,7 @@
      }
     },
     {
-     "id": "20b",
+     "id": "21b",
      "soort": "plaatsen",
      "zin": "Leg K1, K2 en K3 op het linnen, 3 mm uit elkaar.",
      "camera": {
@@ -1699,7 +1755,7 @@
      }
     },
     {
-     "id": "20c",
+     "id": "21c",
      "soort": "snijden",
      "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
      "camera": {
@@ -1710,7 +1766,7 @@
      }
     },
     {
-     "id": "20d",
+     "id": "21d",
      "soort": "vouwen",
      "zin": "Vouw de lange zijden om en wrijf aan.",
      "camera": {
@@ -1721,7 +1777,7 @@
      }
     },
     {
-     "id": "20e",
+     "id": "21e",
      "soort": "vouwen",
      "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
      "camera": {
@@ -1734,7 +1790,7 @@
    ]
   },
   {
-   "nummer": 21,
+   "nummer": 22,
    "id": "kast.binnenScharnier",
    "soort": "scharnieren",
    "fase": 4,
@@ -1743,7 +1799,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "21a",
+     "id": "22a",
      "soort": "lijmen",
      "zin": "Lijm strook K1–K2 en leg hem over de spleet tussen K1 en K2.",
      "camera": {
@@ -1756,7 +1812,7 @@
      }
     },
     {
-     "id": "21b",
+     "id": "22b",
      "soort": "aandrukken",
      "zin": "Wrijf strook K1–K2 aan, ook in de spleet.",
      "camera": {
@@ -1768,7 +1824,7 @@
      }
     },
     {
-     "id": "21c",
+     "id": "22c",
      "soort": "lijmen",
      "zin": "Lijm strook K2–K3 en leg hem over de spleet tussen K2 en K3.",
      "camera": {
@@ -1781,7 +1837,7 @@
      }
     },
     {
-     "id": "21d",
+     "id": "22d",
      "soort": "aandrukken",
      "zin": "Wrijf strook K2–K3 aan, ook in de spleet.",
      "camera": {
@@ -1795,7 +1851,7 @@
    ]
   },
   {
-   "nummer": 22,
+   "nummer": 23,
    "id": "kast.binnen:kast.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -1804,7 +1860,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "22a",
+     "id": "23a",
      "soort": "lijmen",
      "zin": "Leg vel P5 plat naast de kast, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1815,7 +1871,7 @@
      }
     },
     {
-     "id": "22b",
+     "id": "23b",
      "soort": "plaatsen",
      "zin": "Leg vel P5 op de platen, 2 mm van de buitenrand.",
      "camera": {
@@ -1826,7 +1882,7 @@
      }
     },
     {
-     "id": "22c",
+     "id": "23c",
      "soort": "aandrukken",
      "zin": "Strijk vel P5 glad op de platen.",
      "camera": {
@@ -1837,7 +1893,7 @@
      }
     },
     {
-     "id": "22d",
+     "id": "23d",
      "soort": "aandrukken",
      "zin": "Druk het papier met het vouwbeen in elke spleet.",
      "camera": {
@@ -1848,7 +1904,7 @@
      }
     },
     {
-     "id": "22e",
+     "id": "23e",
      "soort": "controleren",
      "zin": "Vouw K3 90° omhoog: het scharnier draait licht.",
      "camera": {
@@ -1862,7 +1918,7 @@
    ]
   },
   {
-   "nummer": 23,
+   "nummer": 24,
    "id": "samen.bakOpKast",
    "soort": "samenvoegen",
    "kop": "Bak op de kast",
@@ -1870,7 +1926,7 @@
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
-     "id": "23a",
+     "id": "24a",
      "soort": "lijmen",
      "zin": "Smeer lijm op de kast, op de plaats van de bak.",
      "camera": {
@@ -1882,7 +1938,7 @@
      }
     },
     {
-     "id": "23b",
+     "id": "24b",
      "soort": "plaatsen",
      "zin": "Zet de bak op de kast: voor 3,3 mm, achter 2,2 mm van de rand.",
      "camera": {
@@ -1895,7 +1951,7 @@
      }
     },
     {
-     "id": "23c",
+     "id": "24c",
      "soort": "aandrukken",
      "zin": "Druk de bak aan en laat drogen onder een gewicht.",
      "camera": {
@@ -1907,7 +1963,7 @@
      }
     },
     {
-     "id": "23d",
+     "id": "24d",
      "soort": "dichtklappen",
      "zin": "Klap de kast half dicht: de rug rechtop.",
      "camera": {
@@ -1919,7 +1975,7 @@
      }
     },
     {
-     "id": "23e",
+     "id": "24e",
      "soort": "dichtklappen",
      "zin": "Klap de kast dicht.",
      "camera": {
@@ -1933,14 +1989,14 @@
    ]
   },
   {
-   "nummer": 24,
+   "nummer": 25,
    "id": "samen.bakPassen.losseBak",
    "soort": "samenvoegen",
    "kop": "Losse bak in de bak passen",
    "uitleg": "Zet de bak in zijn vak, op de steunen. Hij moet zonder kracht passen, met ongeveer 1,1 mm speling per zijde. Klemt hij: schuur de buitenkant licht bij.",
    "beelden": [
     {
-     "id": "24a",
+     "id": "25a",
      "soort": "plaatsen",
      "zin": "Laat de losse bak recht in de bak zakken, tot op de steunen.",
      "camera": {
@@ -1953,7 +2009,7 @@
      }
     },
     {
-     "id": "24b",
+     "id": "25b",
      "soort": "schuiven",
      "zin": "Controleer of de losse bak past: rondom 1,1 mm speling, zonder klemmen.",
      "camera": {
@@ -1968,14 +2024,14 @@
    ]
   },
   {
-   "nummer": 25,
+   "nummer": 26,
    "id": "samen.ladePassen",
    "soort": "samenvoegen",
    "kop": "Lade passen",
    "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
    "beelden": [
     {
-     "id": "25a",
+     "id": "26a",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 1.",
      "camera": {
@@ -1987,7 +2043,7 @@
      }
     },
     {
-     "id": "25b",
+     "id": "26b",
      "soort": "schuiven",
      "zin": "Schuif de lade helemaal in vak 1.",
      "camera": {
@@ -1999,7 +2055,7 @@
      }
     },
     {
-     "id": "25c",
+     "id": "26c",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
      "camera": {
@@ -2013,14 +2069,14 @@
    ]
   },
   {
-   "nummer": 26,
+   "nummer": 27,
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
    "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
    "beelden": [
     {
-     "id": "26a",
+     "id": "27a",
      "soort": "controleren",
      "zin": "Klaar: de doos dicht.",
      "camera": {
@@ -2031,7 +2087,7 @@
      }
     },
     {
-     "id": "26b",
+     "id": "27b",
      "soort": "controleren",
      "zin": "Klaar: de doos open.",
      "camera": {
@@ -2045,9 +2101,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "35eb39ab89a44d8a",
-  "stappen": 26,
-  "beelden": 106,
+  "hash": "3a80fd5325fcef6d",
+  "stappen": 27,
+  "beelden": 109,
   "fouten": []
  }
 }

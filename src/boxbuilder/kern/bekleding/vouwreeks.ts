@@ -5,7 +5,7 @@
 // die het best past). De fases volgen H23.3. Zuiver, geen DOM. Alle maten in mm.
 import { matMaal, matPunt, matRichting, draaiMat, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
-import type { Punt, Uitslagdeel } from "../uitslag";
+import type { Lijn, Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
 import { SCHOT_FLAP } from "./vormen";
 
@@ -192,7 +192,10 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
     lijnen.push({ van: p, naar: q, vouw: false });
     return p;
   };
-  for (const l of u.vouwlijnen) lijnen.push({ van: eind(l.van, l.naar), naar: eind(l.naar, l.van), vouw: true });
+  // H30, OP6 (stap I): de randen van een gat delen het vel bij het plakken niet op (het vel ligt over het gat)
+  const zelfde = (a: Lijn, b: Lijn) => (Math.hypot(a.van.x - b.van.x, a.van.y - b.van.y) < 0.01 && Math.hypot(a.naar.x - b.naar.x, a.naar.y - b.naar.y) < 0.01) || (Math.hypot(a.van.x - b.naar.x, a.van.y - b.naar.y) < 0.01 && Math.hypot(a.naar.x - b.van.x, a.naar.y - b.van.y) < 0.01);
+  const gatRand = (l: Lijn) => (u.gatRanden ?? []).some((g) => zelfde(g, l));
+  for (const l of u.vouwlijnen) if (!gatRand(l)) lijnen.push({ van: eind(l.van, l.naar), naar: eind(l.naar, l.van), vouw: true });
   for (const l of u.hulpvouwen) lijnen.push({ van: eind(l.van, l.naar), naar: eind(l.naar, l.van), vouw: true, hulp: true });
   // knippunten per lijn: snijpunten met andere lijnen en eindpunten op de lijn
   const knippen = lijnen.map(() => [0, 1]);
@@ -407,6 +410,32 @@ export interface Geplaatst {
   diepte: number;
 }
 
+/**
+ * H30, OP6, OP7 (stap I): het papier gaat over een gat of uitsparing heen; het wordt pas daarna ingesneden (buiten) of
+ * na het drogen afgesneden (binnen, V93). Bij het vouwen is een plaat met een gat dus één dichte plaat: de blokken met
+ * hetzelfde `stuk` worden één blok (hun omhulling) met de zijden van die blokken samen.
+ */
+function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[]; zijden: VlakIndexen } {
+  if (!skelet.some((b) => b.stuk)) return { skelet, zijden };
+  const stukken = new Map<string, Blok3D[]>();
+  const uit: Blok3D[] = [];
+  for (const b of skelet) {
+    if (!b.stuk) uit.push(b);
+    else stukken.set(b.stuk, [...(stukken.get(b.stuk) ?? []), b]);
+  }
+  const z = new Map(zijden);
+  for (const [id, delen] of stukken) {
+    const min: Vec3 = [0, 1, 2].map((k) => Math.min(...delen.map((d) => d.min[k]!))) as Vec3;
+    const max: Vec3 = [0, 1, 2].map((k) => Math.max(...delen.map((d) => d.max[k]!))) as Vec3;
+    const { stuk: _stuk, ...rest } = delen[0]!;
+    void _stuk;
+    uit.push({ ...rest, id, min, max });
+    const samen = new Set(delen.flatMap((d) => [...(zijden.get(d.id) ?? [])]));
+    if (samen.size) z.set(id, samen);
+  }
+  return { skelet: uit, zijden: z };
+}
+
 /** De doelzijden van het vlak als groepen per vlak in de ruimte (een kast: alle platen samen). */
 function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen, apart = false): { n: Vec3; punten: Vec3[]; opp: number }[] {
   const vlakken: Vlak3[] = skelet.flatMap((b) => {
@@ -549,7 +578,8 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3): Geplaatst[] {
+  const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
@@ -668,10 +698,36 @@ export function vouw(u: Uitslagdeel, skelet: Blok3D[], zijden: VlakIndexen, soor
   // M3a (plan 0.8.1, P3): het vel van een kraagdeel past met de rand onder en boven even goed: de stand met de rand
   // boven telt (het vel gaat over de bovenrand, niet onder de kraag door)
   const kraagvel = soort === "schot" && u.naam === "kraagvel";
-  const proef = (metKlep || kraagvel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // H2, BK1, OP2 (stap I): een strook rondom met openingen: de panelen staan in de volgorde achter, rechts, voor, links,
+  // vanaf de naad achter-links (de overlap). Bij gelijke wanden tegenover elkaar past de strook ook 180° gedraaid; dan
+  // ligt een inkeping op de verkeerde wand. De stand met de overlap op de hoek achter-links (kleinste x en z) telt.
+  // Alleen bij een wand met een gedeeltelijke opening (blokken met `stuk`, OP7); een volle opening houdt haar stand (G1).
+  const naad = u.naam === "strook" && skelet0.some((b) => b.stuk) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
+  const naadAf = (lijst0: Geplaatst[]): number => {
+    if (!naad) return 0;
+    const c = naad.vorm.reduce((a, q) => ({ x: a.x + q.x / naad.vorm.length, y: a.y + q.y / naad.vorm.length }), { x: 0, y: 0 });
+    const g = lijst0.find((x) => binnenVeelhoek(x.paneel.punten, c.x, c.y));
+    if (!g) return 0;
+    const w = matPunt(g.gevouwen, lokaal(c));
+    const x0 = Math.min(...skelet.map((b) => b.min[0]));
+    const z0 = Math.min(...skelet.map((b) => b.min[2]));
+    return Math.hypot(w[0] - x0, w[2] - z0);
+  };
+  const proef = (naad || metKlep || kraagvel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
+  let naadGekozen = Infinity;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
+    if (naad) {
+      // (alleen de stand met de naad het dichtst bij de hoek; bij gelijke afstand de best passende)
+      const d = naadAf(r.lijst);
+      r.totaal += k.score;
+      if (!gekozen || d < naadGekozen - 1 || (Math.abs(d - naadGekozen) <= 1 && r.totaal < gekozen.totaal - 1e-4)) {
+        gekozen = r;
+        naadGekozen = d;
+      }
+      continue;
+    }
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
     r.totaal += k.score;
     if (kraagvel) {

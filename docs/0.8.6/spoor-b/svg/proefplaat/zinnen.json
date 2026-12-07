@@ -5,7 +5,7 @@
   "beeld": "1a",
   "soort": "snijden",
   "vanAchter": false,
-  "zin": "Snijd in B een gat van 70 × 56 mm: 166 mm van links en 8 mm van onder."
+  "zin": "Snijd in B een gat van 70 × 56 mm: links 166, onder 8 mm."
  },
  {
   "stap": "proef.halveMaan",
@@ -21,7 +21,7 @@
   "beeld": "3a",
   "soort": "snijden",
   "vanAchter": false,
-  "zin": "Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 9 en 17 mm."
+  "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 9 en 17 mm."
  },
  {
   "stap": "proef.papierInsnijden",

@@ -5,6 +5,7 @@
 import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { plaat, type Plaat } from "../bouwstenen/karton";
+import type { Gebied, OpeningSoort } from "../bouwstenen/opening";
 import { bouwSchotten, schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { LUSJE } from "../bouwstenen/lade";
 import { vakMaten } from "../bouwstenen/vakindeling";
@@ -246,6 +247,10 @@ export interface WandOpening {
   wand: { lengte: number; hoogte: number };
   strookOnder: number;
   strookBoven: number;
+  /** OP2 (stap I): vol, uitsparing of gat. */
+  soort?: OpeningSoort;
+  /** LC4, OP3 (stap I): een gedeeltelijke opening in de wandplaat (x vanaf de linkerrand van buiten gezien, y vanaf de onderrand). */
+  gebied?: Gebied;
 }
 
 export interface ModulairPlan {
@@ -688,7 +693,9 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
       // de voorkant (karton) van de lade = de buitenkant van de wand; dwars midden in de cel; in de hoogte midden in het vak
       const F = kant === "voor" ? o[2] + c.netto.breedte + p + t : kant === "achter" ? o[2] - p - t : kant === "rechts" ? o[0] + c.netto.lengte + p + t : o[0] - p - t;
       const inwaarts = kant === "voor" || kant === "rechts" ? -1 : 1;
-      const A0 = langsZ ? o[0] + cel.x + (cel.netto.lengte - l.lengte) / 2 : o[2] + cel.y + (cel.netto.breedte - l.lengte) / 2;
+      // OP3 (stap I): volgt de lade een smallere opening, dan staat zij midden voor die opening (vak.van)
+      const vakVan = lc.vak.van ?? ((langsZ ? cel.netto.lengte : cel.netto.breedte) - lc.vak.lengte) / 2;
+      const A0 = (langsZ ? o[0] + cel.x : o[2] + cel.y) + vakVan + (lc.vak.lengte - l.lengte) / 2;
       const y0 = o[1] + cel.vloer + (lc.vak.hoogte - l.hoogte) / 2;
       // lokaal: a dwars (0 … lengte), y omhoog, d van de voorkant naar binnen (0 … diepte)
       const wereld = (a: number, y: number, d: number): Vec3 => (langsZ ? [A0 + a, y0 + y, F + inwaarts * d] : [F + inwaarts * d, y0 + y, A0 + a]);
@@ -746,7 +753,7 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
       uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }) });
       soort.exemplaren.push({ pad: cel.pad, kant, blokken: [...eigen.map((b) => b.id), ...knopIds], vak: c.vak, niveau: cel.niveau + 1, vol: lc.vol });
       // LC4, OP2: de wand aan de kant van de lade krijgt de opening
-      (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven });
+      (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}) });
     });
     // H11.5, BK2: de bekleding van de lade (buiten, binnen, front), per exemplaar haar eigen vel (BR1, N56)
     uit.bekleding.push(...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({ ...v, id: v.id.replace(/^lade\./, `${id}.`) })));

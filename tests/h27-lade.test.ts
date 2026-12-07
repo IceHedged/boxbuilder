@@ -263,10 +263,10 @@ describe("MR26: een cel raakt een buitenwand als er geen ander vak tussen de cel
     weigert(leeg3x3(), LADE, "1.1.0", "ladeBuitenwand");
   });
   it("MR26: 3 × 3 vakken: de 8 andere cellen raken een buitenwand (geen weigering 'ladeBuitenwand')", () => {
-    // in stap E zijn hun openingen gedeeltelijk (OP2): die weigering ('ladeGedeeltelijk') mag, 'ladeBuitenwand' niet
+    // stap I: hun openingen zijn gedeeltelijk (OP2); elk van de 8 krijgt de lade
     const buiten = ["0.0.0", "0.1.0", "0.2.0", "1.0.0", "1.2.0", "2.0.0", "2.1.0", "2.2.0"];
     const uit = buiten.map((pad) => [pad, pasToe(leeg3x3(), LADE, pad)] as const);
-    expect(uit.filter(([pad, x]) => !ladeOp(x, pad) && codeVan(x) !== "ladeGedeeltelijk").map(([pad, x]) => [pad, codeVan(x)])).toEqual([]);
+    expect(uit.filter(([pad, x]) => !ladeOp(x, pad)).map(([pad, x]) => [pad, codeVan(x)])).toEqual([]);
   });
   it("MR26, MU15: de eerste wand in de volgorde voor, rechts, achter, links; nog een klik: de volgende wand (Lege basisdoos)", () => {
     let o = leeg;
@@ -425,9 +425,9 @@ describe("LC4, OP2: een volle opening: de wandplaat aan de kant van de lade word
     expect(stroken.reduce((s, [, , n]) => s + n, 0)).toBe(2);
     expect(stroken.reduce((s, [, b, n]) => s + b * n, 0)).toBeLessThan(72);
   });
-  it("OP2: een gedeeltelijke opening (3 vakken, lade voor in vak 2) is in stap E nog niet gebouwd: 'ladeGedeeltelijk'", () => {
-    // bouwplan 0.8.6, stap I bouwt de gedeeltelijke opening (LC4: uitsparing 61 × 29,5)
-    weigert(leeg3(), ladeKant("voor"), "0.1.0", "ladeGedeeltelijk");
+  it("OP2: een gedeeltelijke opening (3 vakken, lade voor in vak 2): stap I bouwt haar (LC4: uitsparing 61 × 29,5)", () => {
+    // bouwplan 0.8.6, stap I: zie tests/h27-lade-i.test.ts
+    expect(ladeOp(pasToe(leeg3(), ladeKant("voor"), "0.1.0"), "0.1.0")).toBe(true);
   });
 });
 
@@ -486,9 +486,8 @@ describe("LC6: kaders: de lade is buiten (karton) ten minste 15 hoog en 30 breed
     const o = pasToeAlle(indeling(leeg, gelijkeIndeling("lengte", [6])), [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"]]);
     const voor = structuredClone(o);
     const uit = pasToe(o, ladeKant("voor"), "0.0.0");
-    // Deze opening is gedeeltelijk (OP2). In stap E weigert het gereedschap haar al als gedeeltelijk; vanaf stap I moet
-    // de code 'lade' zijn (LC6). Zie het verslag van stap E.
-    expect(["lade", "ladeGedeeltelijk"]).toContain(codeVan(uit));
+    // Deze opening is gedeeltelijk (OP2); vanaf stap I is de code 'lade' (LC6)
+    expect(codeVan(uit)).toBe("lade");
     expect(o).toEqual(voor);
   });
 });

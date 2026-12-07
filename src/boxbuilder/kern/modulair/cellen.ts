@@ -4,6 +4,7 @@
 import { bouwBak } from "../bouwstenen/bak";
 import { bouwLade, type Lade as LadeMaten } from "../bouwstenen/lade";
 import type { Rechthoek } from "../bouwstenen/karton";
+import { plaatsOpeningen, soortOpening, type Gebied, type OpeningSoort, type OpeningWeigering } from "../bouwstenen/opening";
 import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
@@ -239,11 +240,21 @@ export interface LadeInCel {
   kant: Kant;
   /** OP2, MR26: vol (het vak beslaat de hele lengte van de wand) of gedeeltelijk. De app kiest. */
   vol: boolean;
+  /** OP2 (bouwplan 0.8.6, stap I): vol, uitsparing (de opening raakt de onderrand) of gat. */
+  soort: OpeningSoort;
+  /**
+   * LC4, OP3 (stap I): een gedeeltelijke opening in de wandplaat (karton): x vanaf de linkerrand van de plaat, van buiten
+   * gezien (MD15, V49), y vanaf de onderrand. Naar buiten op 0,5, met de randen van OP3 (8 tot de zijrand, 10 tussen
+   * twee openingen; een gat ook 8 tot de onder- en bovenrand).
+   */
+  gebied?: Gebied;
+  /** OP3: de opening is kleiner dan 20 (het gereedschap weigert; uit een bestand: een melding). */
+  weigering?: OpeningWeigering;
   /**
    * LC3: het ladevak, gemeten na bekleden: `lengte` dwars op de schuifrichting, `hoogte` van de vloer tot het dek (of de
    * onderkant van de richels), `diepte` van de buitenkant van de wand tot de achtergrens van de cel.
    */
-  vak: { lengte: number; hoogte: number; diepte: number };
+  vak: { lengte: number; hoogte: number; diepte: number; /** OP3: de lade volgt een smallere opening: het begin van het ladevak dwars, vanaf de hoek van de cel. */ van?: number };
   /** LC3, H11.5: de bouwsteen lade met dit vak (+ 2p), sl uit het ontwerp, tf = 0, r = 0. */
   maten: LadeMaten;
   /** LC4, OP2: de wandplaat (karton) aan de kant van de lade, de opening erin (vanaf de onderrand) en de stroken. */
@@ -294,7 +305,7 @@ export interface RuimteMaten {
 export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0): RuimteMaten {
   const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht);
   const pad = maakPad(voor);
-  return {
+  const uit: RuimteMaten = {
     pad,
     segment: voor.length === 0 ? SEGMENT_DOOS : pad,
     diepte: voor.length,
@@ -332,6 +343,11 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
       }),
     })),
   };
+  if (voor.length > 0) return uit;
+  // OP3, LC4 (stap I): de gedeeltelijke openingen van de lades per wand samen plaatsen; de lade volgt haar opening
+  const geplaatst = plaatsLadeOpeningen(uit.vakken.flatMap((v) => v.niveaus), netto, t, p, sl);
+  const per = new Map(geplaatst.map((c) => [c.pad, c]));
+  return { ...uit, vakken: uit.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => per.get(c.pad) ?? c) })) };
 }
 
 const EPS = 1e-6;
@@ -372,7 +388,71 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   const strookOnder = n.vloer > EPS ? rondKarton(t + p + n.vloer, "in") : 0;
   const strookBoven = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
   const vol = buitenwanden(v, netto).find((w) => w.kant === kant)?.vol ?? false;
-  return { bron, kant, vol, vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
+  if (vol) return { bron, kant, vol, soort: "vol", vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
+  // LC4, OP2 (stap I): een gedeeltelijke opening: de ruwe doorsnede van het ladevak in de wandplaat (de plaatsing, OP3,
+  // volgt per wand in `plaatsLadeOpeningen`). Op niveau 1 tot de onderrand (een uitsparing); hoger op de vloer (een gat)
+  const naar = naarPlaat(kant, netto, t, p);
+  const [u0, u1] = langsY ? [n.x, n.x + lengte] : [n.y, n.y + lengte];
+  const y0 = n.vloer > EPS ? t + p + n.vloer : 0;
+  const ruw: Gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0, y1: t + p + n.vloer + hoogte };
+  return { bron, kant, vol, soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, ruw), gebied: ruw, vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: ruw.y0, z1: ruw.y1 }, strookOnder: 0, strookBoven: 0 };
+}
+
+/**
+ * MD15, V49 (stap I): van een maat dwars in de netto ruimte (x langs de lengte voor een wand voor of achter, y langs de
+ * breedte voor links of rechts) naar x in de wandplaat, vanaf haar linkerrand van buiten gezien. B (voor en achter) loopt
+ * over de koppen van C (Li + 2t); C (links en rechts) ligt ertussen (Wi). Voor: links = −x; achter: links = +x; links:
+ * links = achter; rechts: links = voor.
+ */
+function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: number) => number {
+  const langsY = kant === "voor" || kant === "achter";
+  const A = langsY ? netto.lengte : netto.breedte;
+  const rand = langsY ? p + t : p;
+  return kant === "voor" || kant === "links" ? (u) => u + rand : (u) => A + rand - u;
+}
+
+/**
+ * H30, OP3; LC4 (stap I): de gedeeltelijke openingen van de lades, per wand samen geplaatst (8 tot de zijrand, 10 tussen
+ * twee openingen, kleiner dan 20 weigert). De lade volgt de opening: is die smaller dan het ladevak, dan is het ladevak
+ * de opening, midden ervoor; is zij lager (een gat, 8 onder de bovenrand), dan het ladevak ook.
+ */
+function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p: number, sl: number): CelMaten[] {
+  const deel = cellen.filter((c) => c.lade && !c.lade.vol && c.lade.gebied);
+  if (deel.length === 0) return cellen;
+  const nieuw = new Map<string, LadeInCel>();
+  for (const kant of ["voor", "rechts", "achter", "links"] as const) {
+    const hier = deel.filter((c) => c.lade!.kant === kant);
+    if (hier.length === 0) continue;
+    const wand = hier[0]!.lade!.wand;
+    const { openingen, weigering } = plaatsOpeningen(hier.map((c) => c.lade!.gebied!), { lengte: wand.lengte, breedte: wand.hoogte }, "buiten");
+    const naar = naarPlaat(kant, netto, t, p);
+    hier.forEach((c, i) => {
+      const lc = c.lade!;
+      const gb = openingen[i]!;
+      const ruw = lc.gebied!;
+      const langsY = kant === "voor" || kant === "achter";
+      // OP3: de lade volgt de opening (dwars en in de hoogte). Het ladevak is de ruimte tussen de randen van de opening
+      // (in plaatmaten op 0,5 afgerond, dus tot 0,5 voorbij de cel); de lade zelf is smaller (de speling, H11.5)
+      const smal = gb.x1 - gb.x0 < ruw.x1 - ruw.x0 - EPS;
+      const lengte = smal ? gb.x1 - gb.x0 : lc.vak.lengte;
+      // terug van de plaat naar de netto ruimte: naar(u) is lineair met helling ±1
+      const u = (x: number) => (kant === "voor" || kant === "links" ? x - naar(0) : naar(0) - x);
+      const van = smal ? Math.min(u(gb.x0), u(gb.x1)) - (langsY ? c.x : c.y) : undefined;
+      const vloer = t + p + c.vloer;
+      const hoogte = Math.min(lc.vak.hoogte, gb.y1 - Math.max(vloer, gb.y0));
+      const maten = smal || hoogte < lc.vak.hoogte - EPS ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: lc.vak.diepte, t, p, sl, tf: 0, r: 0 }) : lc.maten;
+      nieuw.set(c.pad, {
+        ...lc,
+        soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, gb),
+        gebied: gb,
+        ...(weigering ? { weigering } : {}),
+        vak: { ...lc.vak, lengte, hoogte, ...(van !== undefined ? { van } : {}) },
+        maten,
+        opening: { z0: gb.y0, z1: gb.y1 },
+      });
+    });
+  }
+  return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : c));
 }
 
 /** De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. */

@@ -151,3 +151,51 @@ RECEPT='^(samen\.klepPlaatsen|klep\.knop|lade\.knop)' ONTWERPEN=klep,klep-knop,l
 - **4 van 5 gelijk.** 14a: lijm op de buitenkant van KS1. 14b: KL1/KS1 in het vak, KL1 over het vak. Knop van de klep: "15 mm van de lange rand tegenover KS1 en 58 mm van de korte rechterrand" (nu wel). Knop van de lade: gelijk.
 - **1 verschil:** 14c. De lezer drukt KL1 aan "langs de achterrand van KL1" (waar de pijl nu staat), niet KS1 tegen de wand. Met de zin eronder is het goed; het beeld alleen niet. Open vraag in de status (F, vraag 15).
 - Opnieuw: de lijmkant in 14a ("een kwart slag anders gedraaid dan in 14b"), de letter B van de wand bij de scharniersteun in 14c, en of de knopmaten tot het midden meten.
+
+## Stap I: lade met een gedeeltelijke opening
+
+Zelfde werkwijze. Steekproef: de stappen karton (de uitsparingen), bak buiten en bak binnen, uit `docs/0.8.6/pdf/lades-links-achter.pdf`, `twee-openingen.pdf` en `sieradendoos.pdf` (V55). 55 beelden en 3 legenda's (pagina 3 van elke handleiding) in `docs/0.8.6/blind-i/`; de zinnen in `docs/0.8.6/blind-i-steekproef.json`; het antwoord in `docs/0.8.6/blind-i-antwoord.json`.
+
+```
+RECEPT='^(karton$|bak\.buiten|bak\.binnen)' ONTWERPEN=lades-links-achter,twee-openingen,sieradendoos node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-i docs/0.8.6/blind-i-steekproef.json
+```
+
+`blind-i/` en de steekproef zijn de beelden die de lezer kreeg (vóór de herstellingen hieronder); de beelden van twee-openingen in de PDF zijn nu anders (zie I2).
+
+### Uitkomst (MH10)
+
+- **47 van 55 gelijk.** Ook de uitsparingen in het karton ("110,5 × 74 mm, 8 mm staander"), het binnenpapier dat na het drogen in de openingen weg moet (018, 037), de spiegel P6 op WB1 met de inslag om de rand bij de opening (053–055) en de omslagen om de opening van de Sieradendoos (045).
+- **8 verschillen:**
+  - 021–024 (twee-openingen 3a–3d): de inkepingen van de strook lagen op de achterwand B, niet op WU1 ("dit klopt niet met de doos ernaast"). **Hersteld:** de strook lag 180° gedraaid; nu ligt de naad (de overlap) op de hoek achter-links (BK1). Zie I2.
+  - 006, 023 (3c): de zin zei "Vouw de korte wand omhoog", het beeld vouwt de twee lange wanden. **Hersteld:** de zin noemt de wand naar de breedte van het paneel langs de strook ("de lange wand"); de rondes en de beelden blijven gelijk.
+  - 007, 024 (3d): de zin zegt "Vouw de flap om de hoek"; het beeld vouwt ook de lipjes bij de opening en de onderomslag. Niet hersteld: open vraag 7 in de status.
+  - 008, 025 (3e): de zin noemt de omslagen; het beeld vouwt ook de laatste wand van de strook om de hoek. Niet hersteld: open vraag 7.
+
+### Wat de lezer verder zag
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| I-1 | 002, 003, 020 | De hoogte van een uitsparing (74) is niet zeker de hoogte van de opening; in 020 staat 167,5 op dezelfde maatlijn als 85 (85 + 72 ≠ 167,5). | Voorstel: in stap M de maten per opening (begin en breedte) op een eigen maatlijn, en de hoogte bij de opening. |
+| I-2 | 001, 019 | Twee kleine delen zonder code in het snijoverzicht. | Ook in eerdere snijoverzichten; voorstel: nakijken in stap M. |
+| I-3 | 018, 037 | Gelijk met de rand afsnijden of een rand laten? | V93: gelijk met de rand ("langs de rand weg"). Geen wijziging. |
+| I-4 | 035 | Een schuine lijn in de rechter opening. | Voorstel: nakijken in stap M (de doorsnede van de lage wand). |
+| I-5 | 023, 040 | "omslag" staat op de overlap aan het eind van de strook; het vel heet ook "strook". | Voorstel: het label "overlap" op de overlap, in stap M. |
+| I-6 | 034 | Het label A (de bodem) staat op een wand. | Voorstel: in stap M. |
+| I-7 | 015, 033 | De aandrukpijl staat op de buitenkant van de wand. | Voorstel: in stap M. |
+| I-8 | 032, 034 | De kubus toont geen V (beeld van achter). | Zoals E-4. Geen wijziging. |
+| I-9 | 010, 027 | De bak is grijs getekend bij "Leg vel P2 plat". | Bestaand (0.8.5). Geen wijziging. |
+| I-10 | 055 | Twee lagen papier (de omslag van P1 en de inslag van P6). | V55: de inslag gaat over de omslag. Geen wijziging. |
+| I-11 | 012, 029 | De flap voor WU1 heeft in het eerste beeld geen label. | Zoals F-8; voorstel: in stap M. |
+
+### Na de wijzigingen (I2)
+
+De beelden van het buitenvel van twee-openingen zijn veranderd (de strook ligt nu goed). Een nieuwe lezer kreeg alleen die 9 beelden en de legenda: `docs/0.8.6/blind-i2/`, `docs/0.8.6/blind-i2-steekproef.json`, `docs/0.8.6/blind-i2-antwoord.json`.
+
+```
+RECEPT='^bak\.buiten' ONTWERPEN=twee-openingen node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-i2 docs/0.8.6/blind-i2-steekproef.json
+```
+
+- **De uitsparingen liggen in elk beeld op de voorwand (V, WU1)**: "in alle beelden op de voorwand, de wand aan de kant van V".
+- 3c: de lezer vouwt "op B" en het vak met de uitsparingen om de hoeken: de twee lange wanden. Daarna kreeg de zin "de lange wand" (zie boven; de beelden zijn byte-gelijk gebleven, nagekeken).
+- 3d en 3e: zoals in ronde 1 (open vraag 7).
+- Opnieuw: de letter B (wand) tegen de B van de kubus (boven), het oranje punt (het merkteken) staat niet in de legenda, de lichtblauwe stroken binnen op de bodem (de omslagen) zijn niet uitgelegd, en 3e heeft vijf pijlen zonder volgorde.

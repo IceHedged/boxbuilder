@@ -311,7 +311,7 @@ describe("H30, OP8 en OP6: de recepten 'opening snijden' en 'papier in de openin
     expect(b.soort).toBe("snijden");
     expect(b.symbolen.map((s) => s.soort)).toContain("snijden");
     expect(b.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([8, 56, 70, 166]);
-    expect(tekst(b)).toBe("Snijd in B een gat van 70 × 56 mm: 166 mm van links en 8 mm van onder.");
+    expect(tekst(b)).toBe("Snijd in B een gat van 70 × 56 mm: links 166, onder 8 mm.");
     // het gat is één plaat zonder naad: de delen van de plaat zijn één stuk; het uitgesneden stuk is het actiedeel
     expect(new Set(b.delen.filter((d) => d.rol !== "actie").map((d) => d.blok.stuk))).toEqual(new Set(["B"]));
     expect(b.delen.filter((d) => d.rol === "actie")).toHaveLength(1);
@@ -328,7 +328,7 @@ describe("H30, OP8 en OP6: de recepten 'opening snijden' en 'papier in de openin
     const beelden = papierInsnijden({ plaat: voorwand(), stap: 5, groep: "proef", t, o, kleur: "#7a9cc6" });
     expect(beelden.map((b) => b.soort)).toEqual(["snijden", "vouwen"]);
     const [a, b] = beelden as [Beeld, Beeld];
-    expect(tekst(a)).toBe("Snijd het papier in het gat van hoek naar hoek in. Snijd de flappen af op 9 en 17 mm.");
+    expect(tekst(a)).toBe("Snijd het papier in het gat van hoek naar hoek; flappen 9 en 17 mm.");
     expect(tekst(b)).toBe("Vouw de flappen om de randen van het gat en wrijf ze aan.");
     // het papier in het gat is het actiedeel; de lijnen van het insnijden staan erop
     expect(a.papier.some((x) => x.actie)).toBe(true);

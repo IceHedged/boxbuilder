@@ -51,6 +51,11 @@ export interface Uitslagdeel {
   looprichting: "x" | "y" | null;
   /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
   sneden?: Lijn[];
+  /**
+   * H30, OP6 (stap I): de randen van een gat in het vel. Ze staan ook in `vouwlijnen` (de tekening); bij het plakken ligt
+   * het vel over het gat, dus de vouwstanden (vouwreeks, panelen) delen het vel er niet mee op.
+   */
+  gatRanden?: Lijn[];
   /** H18.5, N50: een punt in het basispaneel, als dat niet het grootste paneel is (de bodem van een kruis met een klep). */
   basis?: Punt;
 }
@@ -308,6 +313,7 @@ export function normaliseer(
     hulpvouwen: (basis.hulpvouwen ?? []).map(l),
     naDrogenSnijden: basis.naDrogenSnijden.map(l),
     ...(basis.sneden ? { sneden: basis.sneden.map(l) } : {}),
+    ...(basis.gatRanden ? { gatRanden: basis.gatRanden.map(l) } : {}),
     ...(basis.basis ? { basis: p(basis.basis) } : {}),
     flappen: basis.flappen.map((f) => ({ naad: f.naad, vorm: f.vorm.map(p) })),
     breedte: schoon(Math.max(...xs) - dx),

@@ -4,9 +4,14 @@
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type Flappen, type PlaatAssen } from "../bouwstenen/opening";
 import type { Gat, Plaat, Punt2 } from "../bouwstenen/karton";
-import { blokTussen, prismaBlok, type Blok3D, type Vec3 } from "../ruimte";
-import { nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
-import { delenVan, g, zin } from "./recept";
+import { blokTussen, matPunt, omhulling, prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { openingRuimte, WAND } from "../modulair/bouw";
+import type { Kant } from "../modulair/boom";
+import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
+import { delenVan, g, zin, type ReceptContext } from "./recept";
+import { contextVan } from "../bekleding/uitslagen";
+import { vlakIdsVan } from "../bekleding/toewijzing";
+import { vlakFase } from "../onderdelen";
 
 /** HM5: het uitgesneden stuk hangt zo hoog boven zijn plaats. */
 const AFSTAND = 15;
@@ -40,9 +45,121 @@ function plaatDelen(blokken: Blok3D[]): BeeldDeel[] {
   });
 }
 
-/** De boog van een uitsparing (de punten van de vorm binnen haar omvattende rechthoek), van rechts naar links. */
+/**
+ * De boog van een uitsparing (de punten van de vorm binnen haar omvattende rechthoek), van rechts naar links. Een
+ * rechthoekige uitsparing (stap I) geeft haar vier hoeken.
+ */
 function boogVan(p: Plaat, u: Gat): Punt2[] {
-  return (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6);
+  return (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6 && y <= u.y + u.b + 1e-6);
+}
+
+/** De beelden van een recept achter `eerder` beelden van dezelfde stap: de letters lopen door. */
+function verder(beelden: Beeld[], stap: number, eerder: number): Beeld[] {
+  return beelden.map((b, i) => {
+    const letter = letterVan(eerder + i);
+    return { ...b, letter, id: `${stap}${letter}` };
+  });
+}
+
+/** OP8 (stap I): in de stap karton, na het snijoverzicht: elke plaat met een gat of een uitsparing (een lade in een wand). */
+export function openingenInKarton(c: ReceptContext, eerder: number): Beeld[] {
+  const platen = c.r.karton.filter((p) => p.aantal > 0 && ((p.gaten?.length ?? 0) > 0 || (p.uitsparingen?.length ?? 0) > 0));
+  return verder(openingSnijden({ platen, stap: c.stap.nummer, groep: "karton", t: c.t }), c.stap.nummer, eerder);
+}
+
+/**
+ * OP6 (stap I): na het buitenvel van een vlak met een plaat met een gat: het papier in het gat insnijden en de flappen
+ * omvouwen (a en b). Een uitsparing heeft geen eigen beeld: haar omslag gaat zoals een bovenrand (BK1).
+ */
+export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] {
+  const vorige = eerder.at(-1);
+  const vlak = c.stap.vlak;
+  const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
+  if (!v || vlakFase(v) !== 3) return [];
+  const mat = c.materiaalVan(v.id, c.stap.nummer);
+  if (!mat) return [];
+  const codes = new Set(v.blokken.map((z) => c.alle.find((b) => b.id === z.id)?.code).filter((x): x is string => !!x));
+  const platen = c.r.karton.filter((p) => codes.has(p.code) && (p.gaten?.length ?? 0) > 0);
+  const laag = (c.o.bekleding ?? []).filter((b) => b.vlakken === v.id || vlakIdsVan(b.vlakken).includes(v.id)).at(-1);
+  const o = laag?.o ?? contextVan(c.o).o;
+  const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorige, papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur })));
+  return verder(uit, c.stap.nummer, eerder.length);
+}
+
+/**
+ * OP6, besluit V93 (stap I): het binnenkruis houdt zijn arm bij een gedeeltelijke opening; na het drogen wordt het
+ * binnenpapier gelijk met de rand van de opening afgesneden. Eén beeld na het binnenvel: het papier in elke opening
+ * (actie), op de binnenkant van de wand; de doos zoals in het laatste beeld van de stap.
+ */
+export function binnenpapierNaDrogen(c: ReceptContext, eerder: Beeld[]): Beeld[] {
+  const vorige = eerder.at(-1);
+  const vlak = c.stap.vlak;
+  const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
+  if (!vorige || !v || v.groep !== "binnen" || !v.openingen?.some((o) => o.x0 !== undefined)) return [];
+  const mat = c.materiaalVan(v.id, c.stap.nummer);
+  if (!mat) return [];
+  const materiaal: Exclude<Materiaal, { soort: "karton" }> = { soort: "papier", rol: "binnen", kleur: mat.kleur, vlak: v.id, stap: c.stap.nummer };
+  const doos = omhulling(c.r.blokken);
+  const vellen: BeeldPapier[] = [];
+  for (const op of (c.r.modulair?.openingen ?? []).filter((o) => o.gebied && o.soort !== "vol")) {
+    const ru = openingRuimte(c.r, op);
+    if (!ru) continue;
+    // de dikte van de wand: z bij voor en achter, x bij links en rechts; de binnenkant is de kant naar het midden
+    const as = op.kant === "voor" || op.kant === "achter" ? 2 : 0;
+    const langs = as === 2 ? 0 : 2;
+    const m = (doos.min[as]! + doos.max[as]!) / 2;
+    const vlakBinnen = Math.abs(ru.min[as]! - m) < Math.abs(ru.max[as]! - m) ? ru.min[as]! : ru.max[as]!;
+    const f = vlakBinnen + Math.sign(m - vlakBinnen) * 2 * ZICHT;
+    const p = (h: number, y: number): Vec3 => (as === 2 ? [h, y, f] : [f, y, h]);
+    // het binnenpapier op de wand begint boven de bodem (H4: de arm van het kruis)
+    const y0 = Math.max(ru.min[1]!, doos.min[1]! + c.t);
+    const y1 = ru.max[1]!;
+    if (y1 <= y0) continue;
+    vellen.push({ id: `binnen-opening${vellen.length + 1}`, punten: [p(ru.min[langs]!, y0), p(ru.max[langs]!, y0), p(ru.max[langs]!, y1), p(ru.min[langs]!, y1)], materiaal, actie: true });
+  }
+  if (vellen.length === 0) return [];
+  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
+  const beeld: Beeld = {
+    ...basis,
+    soort: "snijden",
+    zin: zin(vellen.length > 1 ? "beeld.binnenpapierOpeningen" : "beeld.binnenpapierOpening"),
+    noemt: [],
+    delen: vorige.delen.map((d) => ({ ...d, rol: "rest" })),
+    papier: [...vorige.papier.map((q) => ({ ...q, actie: false, lijm: false })), ...vellen],
+    lijm: [],
+    pijlen: [],
+    richtlijnen: [],
+    maten: [],
+    symbolen: [{ soort: "snijden" }],
+  };
+  return verder([beeld], c.stap.nummer, eerder.length);
+}
+
+/**
+ * OP6 (stap I): het recept legt de plaat plat op de tafel (de buitenkant onder, de onderrand naar de lezer). In de doos
+ * zit de wand al vast: de doos ligt op die wand, de binnenkant boven. De delen en het geplakte papier van het laatste
+ * beeld van de stap gaan mee (zelfde stand als de plaat in het recept); de plaat van het recept vervalt.
+ */
+function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, beelden: Beeld[]): Beeld[] {
+  const stukken = c.alle.filter((b) => b.code === plaat.code && b.stuk);
+  const id = stukken[0]?.stuk;
+  const kant = (Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined;
+  if (!vorige || !id || !kant) return beelden;
+  const min: Vec3 = [0, 1, 2].map((k) => Math.min(...stukken.map((b) => b.min[k]!))) as Vec3;
+  const max: Vec3 = [0, 1, 2].map((k) => Math.max(...stukken.map((b) => b.max[k]!))) as Vec3;
+  const L = plaat.lengte;
+  const H = plaat.breedte;
+  // van de wereld naar de tafel van het recept: X = L − x (omgedraaid), Y = de diepte vanaf de buitenkant, Z = H − y
+  const Z: [number, number, number, number] = [0, -1, 0, H + min[1]];
+  const M: Mat =
+    kant === "voor" ? [-1, 0, 0, L + min[0], 0, 0, -1, max[2], ...Z]
+    : kant === "achter" ? [1, 0, 0, L - max[0], 0, 0, 1, -min[2], ...Z]
+    : kant === "links" ? [0, 0, -1, L + min[2], 1, 0, 0, -min[0], ...Z]
+    : [0, 0, 1, L - max[2], -1, 0, 0, max[0], ...Z];
+  const doos = vorige.delen.map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}), rol: "rest" }));
+  const papier = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)), actie: false, lijm: false }));
+  const eigen = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
+  return beelden.map((b) => ({ ...b, delen: [...b.delen.filter((d) => !eigen(d.blok)), ...doos], papier: [...papier, ...b.papier] }));
 }
 
 /**
@@ -78,17 +195,22 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     [...gaten, ...uitsparingen].forEach((o, i) => {
       const hoofd = i === 0 ? { hoofd: true } : {};
       maten.push({ van: W(0, o.y, t), naar: W(o.x, o.y, t), waarde: r1(o.x), naam: "links", opzij: [0, 0, 1] });
-      maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
+      // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0)
+      if (o.y > 1e-6) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
       maten.push({ van: W(o.x, o.y + o.b, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
     });
     const eerste = gaten[0] ?? uitsparingen[0]!;
+    // OP8 (stap I): een rechthoekige uitsparing (een lade in een wand) heeft vier hoeken in haar rechthoek; een halve
+    // maan heeft een boog
+    const rechthoekig = gaten.length === 0 && boogVan(p, eerste).length === 4;
     // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; de maten in het beeld blijven volgens OP5
-    const midden = gaten.length === 0 ? eerste.x + eerste.l / 2 : eerste.x;
+    const midden = gaten.length === 0 && !rechthoekig ? eerste.x + eerste.l / 2 : eerste.x;
     const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
+      : rechthoekig ? zin(eerste.y > 1e-6 ? "beeld.uitsparingRechthoekBoven" : "beeld.uitsparingRechthoek", maat)
       : zin("beeld.uitsparingSnijden", maat);
     const b = nieuwBeeld(x.stap, uit.length, {
       soort: "snijden",
@@ -105,7 +227,10 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       const c: Vec3 = [(s.min[0] + s.max[0]) / 2, s.max[1], (s.min[2] + s.max[2]) / 2];
       return { soort: "recht", van: c, naar: [c[0], c[1] + 1, c[2]], vast: "begin" };
     });
-    b.loepDelen = stukken.map((s) => s.id);
+    // SH3e: de loep op een klein uitgesneden stuk (de halve maan); een groot stuk (een uitsparing voor een lade, stap I)
+    // vult de loep met één kleur: dan staat de loep op een kleine maat, of er is geen loep
+    const klein = stukken.filter((s) => Math.max(s.max[0] - s.min[0], s.max[2] - s.min[2]) < 30);
+    if (klein.length) b.loepDelen = klein.map((s) => s.id);
     uit.push(b);
   }
   return uit;
@@ -198,6 +323,13 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
       if (lengte > t + 1e-9) gevouwen.push({ id: `${p.code}-flap${i + 1}-${k}-binnen`, punten: [b0, b1, a2, a3].map(opVlak), materiaal, actie: true, vouw: [true, false, false, false] });
     }
   });
-  uit.push(nieuwBeeld(x.stap, 1, { soort: "vouwen", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zin("beeld.papierOmvouwen"), noemt: [p.code], delen: delen(), papier: gevouwen, symbolen: [{ soort: "aandrukken" }] }));
+  const b = nieuwBeeld(x.stap, 1, { soort: "vouwen", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zin("beeld.papierOmvouwen"), noemt: [p.code], delen: delen(), papier: gevouwen, symbolen: [{ soort: "aandrukken" }] });
+  // BT6 (stap I): vouwen heeft een pijl: de flap onder gaat van het gat om de rand naar de binnenkant
+  b.pijlen = gaten.map((gat, i) => {
+    const f = lengtes[i]!.onder;
+    const xm = gat.x + gat.l / 2;
+    return { soort: "boog", van: W(xm, gat.y + f, tafel), via: W(xm, gat.y, t + 2), naar: W(xm, gat.y - Math.max(f - t, 1), t + ZICHT) };
+  });
+  uit.push(b);
   return uit;
 }

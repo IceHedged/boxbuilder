@@ -6,7 +6,7 @@ import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
-import { omhulling, transformeer } from "../ruimte";
+import { omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
@@ -18,6 +18,7 @@ import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
+import { binnenpapierNaDrogen, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
@@ -28,9 +29,18 @@ import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat,
 
 /** AR1: het recept per soort stap. */
 const RECEPT: Record<HStap["soort"], Recept> = {
-  karton: kartonSnijden,
+  // OP8 (stap I): na het snijoverzicht de platen met een gat of uitsparing
+  karton: (c) => {
+    const a = kartonSnijden(c);
+    return [...a, ...openingenInKarton(c, a.length)];
+  },
   bouw: skeletBouwen,
-  bekleed: bekleden,
+  // OP6 (stap I): na het buitenvel het papier in elk gat insnijden en omvouwen; na het binnenvel (V93) het papier in
+  // een gedeeltelijke opening na het drogen afsnijden
+  bekleed: (c) => {
+    const a = bekleden(c);
+    return [...a, ...gatPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
+  },
   scharnieren: scharnierStap,
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)
   sluiting: (c) => (c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
@@ -203,6 +213,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     }
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
     beelden = velOpTafel(beelden);
+    // OP7 (stap I): een plaat met een gat of uitsparing is één plaat uit meer blokken (`stuk`): haar code staat één keer
+    // in het beeld, op het grootste blok
+    for (const b of beelden) eenCodePerStuk(b);
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {
@@ -335,3 +348,11 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
 }
 
 export { RECEPT };
+
+/** OP7 (stap I): van de blokken van één plaat (`stuk`) draagt alleen het grootste de code. */
+function eenCodePerStuk(b: Beeld): void {
+  const maat = (z: Blok3D) => (z.max[0] - z.min[0]) * (z.max[1] - z.min[1]) * (z.max[2] - z.min[2]);
+  const grootste = new Map<string, Blok3D>();
+  for (const d of b.delen) if (d.code && d.blok.stuk && (!grootste.has(d.blok.stuk) || maat(d.blok) > maat(grootste.get(d.blok.stuk)!))) grootste.set(d.blok.stuk, d.blok);
+  for (const d of b.delen) if (d.code && d.blok.stuk && grootste.get(d.blok.stuk) !== d.blok) delete d.code;
+}
