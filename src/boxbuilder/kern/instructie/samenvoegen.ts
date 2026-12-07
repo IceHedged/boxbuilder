@@ -195,6 +195,11 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // dezelfde stijl: de lijm komt op het linnen), dan het contact op 1 mm: alleen tegen een wand (een staand vlak, niet
     // tegen wat scharniert, zoals het deurtje zelf) en alleen de grootste richting (zoals de klep, KP4).
     const strak = klepKs ? klepContact(eind, rest, klepKs) : contactVlakken(eind, rest);
+    // KP3, KP4 (stap M, blinde lezer M, 014): de zin noemt de wand van de scharniersteun ("tegen de achterwand"), of het
+    // schot als de steun daartegen staat; de lezer zocht de steun bij het schot
+    const opSchot = strak.length > 0 && strak.every((k) => rest.find((z) => z.id === k.gastheer.blok)?.groep === "schot");
+    // (zonder kant: het scharnier achter, de standaard, KP3)
+    const klepWand = opSchot ? "wand.schot" : `wand.${s.klep?.kant ?? "achter"}`;
     const beweegt = new Set((c.r.scharnieren ?? []).flatMap((x) => x.blokken));
     const opStrook = () => {
       const l = contactVlakken(eind, rest, true);
@@ -235,7 +240,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam }) : deurAanslag ? zin("beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam, wand: klepWand }) : deurAanslag ? zin("beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
@@ -260,7 +265,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // H27, DR6 (bouwplan 0.8.6, hoofdstuk 7): dragende schotten: de zin en de maat noemen de hoogte (= de steun)
     const dragend = s.celRuimte ? c.r.modulair?.celRuimtes?.find((x) => x.segment === s.celRuimte && x.dragend) : undefined;
     // KP4 (blinde lezer F): bij een klep druk je de scharniersteun tegen de wand, niet de klep (die ligt los)
-    const cc = uit.voeg({ soort: "aandrukken", zin: klepKs ? zin("beeld.klepAan", { code: klepKs }) : dragend ? zin("beeld.schottenAanHoogte", { h: g(dragend.hs) }, { actie: naam }) : zin("beeld.aandrukken", {}, { actie: naam }), noemt: [klepKs ?? naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
+    const cc = uit.voeg({ soort: "aandrukken", zin: klepKs ? zin("beeld.klepAan", { code: klepKs }, { wand: klepWand }) : dragend ? zin("beeld.schottenAanHoogte", { h: g(dragend.hs) }, { actie: naam }) : zin("beeld.aandrukken", {}, { actie: naam }), noemt: [klepKs ?? naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
     if (flappen.length) cc.papier = flappen;
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak

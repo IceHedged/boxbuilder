@@ -1053,6 +1053,10 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       kop: { sleutel: "samen.dekPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
       uitleg: { sleutel: d.tussen ? "samen.dekPlaatsen.uitlegTussen" : "samen.dekPlaatsen.uitleg", waarden: { l: String(d.lengte).replace(".", ","), b: String(d.breedte).replace(".", ",") } },
     });
+    // DK10, MT12 (stap M): het dek op een losse bak komt vóór "bak passen" van die bak: de losse bak is eerst af
+    const gast = plan.bakken.find((b) => b.id === d.gastheer);
+    const gp = gast && samen.find((x) => x.id === passen(gast));
+    if (gp) gp.na = [...(gp.na ?? []), id];
     // de bakken boven de tussenbodem komen erna, en ná de steunen op die tussenbodem (DK4)
     const erop = d.tussen ? plan.steunen.filter((x) => x.gastheer === d.gastheer && x.vak === d.vak && x.op === d.niveau).map(plaatsenId) : [];
     for (const b of plan.bakken.filter((x) => x.exemplaren.some((e) => zelfdeVak(d, x.gastheer, e.vak) && e.niveau > d.niveau))) {
@@ -1521,7 +1525,8 @@ function wandBlok(w: (X: number, Y: number, D: number) => Vec3, id: string, code
 /**
  * DT5, V23: de aanslag in de assen van de wand. De vrije rand ± 5 (5 voor de opening, 5 op de wand); aan de kant van de
  * wand stopt zij tegen de rand van de cel (een steun of een schot daar). Naar beneden op 0,5, vast aan de kant van de
- * opening. Voorbeeld: vrije rand 236, de cel tot 239,4: 239,4 − 231 = 8,4 → 8 × 56.
+ * opening. Voorbeeld: vrije rand 236, de cel tot 239,4: 239,4 − 231 = 8,4 → 8 × 56. V117: zonder wand eronder tegen de
+ * rand van de cel.
  */
 function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; exact: { lengte: number; breedte: number }; lengte: number; hoogte: number } {
   const gb = d.gebied;
@@ -1531,6 +1536,12 @@ function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; ex
   const exact = { lengte: a1 - a0, breedte: gb.y1 - gb.y0 };
   const lengte = rondKarton(exact.lengte, "in");
   const hoogte = rondKarton(exact.breedte, "in");
+  // V117 (stap M, voorstel): ligt er na het afronden niets van de aanslag op de wand (de opening loopt tot bijna aan een
+  // schot of steun), dan ligt zij tegen de rand van de cel: het schot of de steun is haar lijmvlak (DT5). Een spleet van
+  // ten hoogste 0,1 is al contact (O16): dan blijft zij vast aan de kant van de opening
+  const opWand = lengte > AANSLAG.voor + 1e-9;
+  const spleet = links ? d.ruw.x1 - (a0 + lengte) : a1 - lengte - d.ruw.x0;
+  if (!opWand && spleet > 0.1 + 1e-6) return { X: links ? [d.ruw.x1 - lengte, d.ruw.x1] : [d.ruw.x0, d.ruw.x0 + lengte], exact, lengte, hoogte };
   return { X: links ? [a0, a0 + lengte] : [a1 - lengte, a1], exact, lengte, hoogte };
 }
 

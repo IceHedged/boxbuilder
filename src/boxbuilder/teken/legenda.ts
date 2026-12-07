@@ -6,7 +6,7 @@ import { KLEUR } from "../kern/instructie/kleur";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
 import { breek, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
-import { BLAD, tekenInstelling } from "./stapblad";
+import { BLAD, kernTekst, tekenInstelling } from "./stapblad";
 import { symboolSvg } from "./symbolen";
 
 const doos = (id: string, min: Vec3, max: Vec3, code = ""): Blok3D => ({ id, code, groep: "bak", materiaal: "karton", min, max });
@@ -104,7 +104,7 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
   symbolen.forEach((s, i) => {
     const y = symKop + 3 + i * symStap;
-    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? "24 u" : s === "herhaal" ? "× 3" : undefined));
+    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined));
     uit.push(tekst(X + 8, y + 4, tk.t(`symbool.${s}`), 3));
   });
   for (const [i, r] of breek(tk.t("legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));

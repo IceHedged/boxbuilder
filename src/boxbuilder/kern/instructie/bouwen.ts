@@ -25,9 +25,11 @@ export function bouwvolgorde(blokken: Blok3D[]): Blok3D[][] {
   const laag = Math.min(...blokken.map((b) => Math.min(...hoekenVan(b).map((p) => p[1]))));
   const opTafel = blokken.filter((b) => Math.min(...hoekenVan(b).map((p) => p[1])) < laag + 0.05);
   const bodem = [...opTafel].sort((a, b) => opp(b) - opp(a))[0]!;
-  const groepen: Blok3D[][] = [[bodem]];
-  const geplaatst = new Set([bodem.id]);
-  let rest = blokken.filter((b) => b !== bodem);
+  // (H30, OP7: een bodem met een gat ligt met al zijn delen op de tafel)
+  const eersteGroep = blokken.filter((b) => b === bodem || (bodem.stuk !== undefined && b.stuk === bodem.stuk));
+  const groepen: Blok3D[][] = [eersteGroep];
+  const geplaatst = new Set(eersteGroep.map((b) => b.id));
+  let rest = blokken.filter((b) => !eersteGroep.includes(b));
   while (rest.length) {
     const hier = blokken.filter((b) => geplaatst.has(b.id));
     const bodemRaak = rest.filter((b) => contactVlakken([b], [bodem]).length > 0);
@@ -37,7 +39,10 @@ export function bouwvolgorde(blokken: Blok3D[]): Blok3D[][] {
     const kies = wanden.length ? wanden : raak.length ? raak : rest;
     // per code, langste eerst (RC1: B vóór C)
     const code = [...kies].sort((a, b) => langste(b) - langste(a) || a.code.localeCompare(b.code))[0]!.code;
-    const groep = rest.filter((b) => b.code === code && kies.includes(b));
+    const eerst = rest.filter((b) => b.code === code && kies.includes(b));
+    // H30, OP7 (bouwplan 0.8.6, stap M): een plaat met een gat is één plaat in delen (`stuk`): alle delen samen
+    const stukken = new Set(eerst.map((b) => b.stuk).filter((s) => s !== undefined));
+    const groep = rest.filter((b) => eerst.includes(b) || (b.stuk !== undefined && stukken.has(b.stuk)));
     groepen.push(groep);
     for (const b of groep) geplaatst.add(b.id);
     rest = rest.filter((b) => !groep.includes(b));

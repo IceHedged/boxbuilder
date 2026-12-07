@@ -132,6 +132,9 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "niveau":
           // MA8 (d)
           if (cel.niveaus.length >= KADERS.niveaus) return weiger("niveaus", { max: KADERS.niveaus });
+          // KP1, V121 (stap M, MT12, voorstel): een dekseltje of klep ligt alleen op het bovenste niveau; een niveau
+          // erboven zou het eronder leggen. Een vaste bovenkant mag: zij wordt een tussenbodem (DK4).
+          if (cel.niveaus.at(-1)?.dek && cel.niveaus.at(-1)!.dek!.soort !== "vast") return weiger("niveauOnderDek");
           // MU2: een nieuw niveau bovenop, drager kort (B10); het niveau eronder krijgt een afgeleide hoogte (MR18)
           nieuw = wijzigNiveaus(m, pad, (niveaus) => [...niveaus, { drager: "kort" }]);
           break;
@@ -307,12 +310,77 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     }
   }
   const uit: Ontwerp = { ...o, modulair: nieuw };
+  // LC1, DT1, MR22, V116 (bouwplan 0.8.6, stap M): LC1 en DT1 gelden ook na de lade of het deurtje: een gereedschap dat
+  // een steun voor de opening zet, iets in de cel van een deurtje, de cel van haar buitenwand haalt (Vakken) of de rug
+  // van een kast voor de opening zet (Basis), wordt geweigerd
+  const moduleAl = moduleFouten(o);
+  for (const [cel, w] of moduleFouten(uit)) if (!moduleAl.has(cel)) return w;
+  // V120 (stap M, voorstel): een dekseltje of klep op een losse bak onder een vast dek kan niet open (INV5)
+  const dekAl = dekOnderDek(o);
+  const dekFout = dekOnderDek(uit).find((pad) => !dekAl.includes(pad));
+  if (dekFout !== undefined) return weiger("dekOnderDek");
   // MR22: een gereedschap dat een kader breekt, wordt geweigerd. Een kader dat al gebroken was (door een maat), telt niet.
   const al = new Set(kaderFouten(o).map(kaderSleutel));
   const fout = kaderFouten(uit).find((f) => !al.has(kaderSleutel(f)));
   if (fout) return weiger(KADER_WEIGERING[fout.code], fout.waarden);
   return uit;
 }
+
+/**
+ * LC1, DT1, V35, V116 (bouwplan 0.8.6, stap M): de lades en deurtjes in een cel van de doos die LC1 of DT1 breken, per
+ * pad van hun cel: de cel raakt haar buitenwand niet (meer) (a); de rug van de kast ligt voor de opening (b); voor een
+ * deurtje ook: een bak, vakken of een lade in de cel (celDeur), of een steun van het vak voor de opening (deurSteun; ook
+ * de deksteunen van een klep).
+ */
+function moduleFouten(o: Ontwerp): Map<string, Weigering> {
+  const uit = new Map<string, Weigering>();
+  const m = o.modulair;
+  if (!m || !heeftModule(m.ruimte)) return uit;
+  const doos = doosMaten(o);
+  for (const v of doos.vakken) {
+    const wanden = buitenwanden(v, doos.netto);
+    for (const n of v.niveaus) {
+      const cel = celOp(m, n.pad);
+      if (!cel) continue;
+      const d = deurIn(cel.niveau);
+      const l = ladeIn(cel.niveau);
+      const kant = d?.kant ?? l?.kant;
+      if (!kant) continue;
+      const soort = d ? "deur" : "lade";
+      if (!wanden.some((w) => w.kant === kant)) uit.set(n.pad, weiger(`${soort}Buitenwand`));
+      else if (kant === "achter" && m.basis === "scharnier") uit.set(n.pad, weiger(`${soort}Kast`));
+      else if (d && (bakIn(cel.niveau) || cel.niveau.ruimte || l)) uit.set(n.pad, weiger("celDeur"));
+      else if (d && v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === kant)) uit.set(n.pad, weiger("deurSteun"));
+    }
+  }
+  // OP2, V118 (stap M, voorstel): een wand met een volle opening (de wand wordt stroken, H11.4) heeft geen tweede opening
+  const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
+  for (const x of openingen) {
+    const wand = openingen.filter((y) => y.kant === x.kant);
+    if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
+  }
+  return uit;
+}
+
+/**
+ * V120 (bouwplan 0.8.6, stap M, voorstel): de cellen van de doos met een vast dek (een dichte bovenkant of een
+ * tussenbodem) boven een losse bak met een dekseltje of klep: dat dek kan niet omhoog (INV5), zoals de lussen (V39).
+ */
+function dekOnderDek(o: Ontwerp): string[] {
+  const m = o.modulair;
+  if (!m) return [];
+  const uit: string[] = [];
+  for (const [sleutel, niveaus] of Object.entries(m.ruimte.inhoud))
+    niveaus.forEach((n, i) => {
+      const bak = bakIn(n);
+      if (n.dek?.soort !== "vast" || !bak) return;
+      if (Object.values(bak.ruimte.inhoud).some((ns) => ns.some((x) => x.dek && x.dek.soort !== "vast"))) uit.push(`${sleutel}.${i}`);
+    });
+  return uit;
+}
+
+/** LC1, DT1: staat er ergens in de doos een lade of een deurtje (in een cel van de doos). */
+const heeftModule = (r: Ruimte): boolean => Object.values(r.inhoud).some((niveaus) => niveaus.some((n) => deurIn(n) || ladeIn(n)));
 
 /** H12: het aantal vakken van een ruimte. */
 const vakken = (r: Ruimte) => r.vakindeling.rijen.reduce((n, rij) => n + rij.vakken.length, 0);
@@ -426,6 +494,8 @@ function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: 
   if (cel.niveau.ruimte) return weiger("deurVakken");
   // DT1: een cel met een lade heeft geen deurtje
   if (ladeIn(cel.niveau)) return weiger("deurLade");
+  // V116 (stap M): een cel met een losse bak heeft geen deurtje: de aanslag (DT5) steekt in de cel
+  if (bakIn(cel.niveau)) return weiger("celVol");
   const oud = deurIn(cel.niveau);
   // MU18: een klik op een verticale rand van het deurtje: alleen de scharnierzijde
   if (oud && scharnier && !kant) return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...oud, scharnier } } : n)));

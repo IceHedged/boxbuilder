@@ -28,9 +28,12 @@ import { testLetters } from "./helpers/letters";
 
 // bouwplan 0.8.6 (SP1–SP10): MAP=docs/0.8.6 schrijft naar de map van 0.8.6
 const MAP = process.env.MAP ?? "docs/0.8.5";
+// bouwplan 0.8.6, stap M: TAAL=en maakt de Engelse PDF (een voorbeeld: `<naam>-en.pdf`, svg in `<naam>-en/`)
+const TAAL: "nl" | "en" = process.env.TAAL === "en" ? "en" : "nl";
+const ACHTER = TAAL === "en" ? "-en" : "";
 const uitMatrix = (id: string) => () => modulaireVoorbeelden().find((c) => c.id === id)!.maak();
 const ontwerpen: [string, () => Ontwerp][] = [
-  ...(Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]).map((n): [string, () => Ontwerp] => [n, () => voorbeeld(n)]),
+  ...(Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]).map((n): [string, () => Ontwerp] => [n, () => voorbeeld(n, TAAL)]),
   ["magneetdoos", () => nieuwOntwerpVan("magneetdoos", "nl", undefined, "Magneetdoos")],
   ["drie-niveaus", uitMatrix("modulair-drie-niveaus@standaard")],
   ["rondom-en-schuifbak", uitMatrix("modulair-rondom-en-schuifbak@standaard")],
@@ -79,16 +82,17 @@ describe.skipIf(!process.env.EXPORT085)("0.8.5: PDF van de voorbeelden van de mo
       // zoals de app: elk vlak heeft papier (BA5)
       const o = vulBekleding(kaal, berekenTemplate(kaal));
       const r = berekenTemplate(o);
-      const h = maakHandleidingVan(o, r, "nl");
-      const tk = teksten("nl");
+      const h = maakHandleidingVan(o, r, TAAL);
+      const tk = teksten(TAAL);
       const { model } = maakBeeldmodel(o, r);
       const zinnen = model.stappen.flatMap((s) => s.beelden.map((b) => ({ stap: s.id, kop: zinTekst(tk, s.kop), beeld: b.id, soort: b.soort, vanAchter: !!b.vanAchter, zin: zinTekst(tk, b.zin) })));
-      mkdirSync(`${MAP}/svg/${naam}`, { recursive: true });
-      h.paginas.forEach((p, i) => writeFileSync(`${MAP}/svg/${naam}/${String(i + 1).padStart(2, "0")}.svg`, p.svg));
-      writeFileSync(`${MAP}/svg/${naam}/titels.json`, JSON.stringify(h.paginas.map((p) => p.titel), null, 1));
-      writeFileSync(`${MAP}/svg/${naam}/zinnen.json`, JSON.stringify(zinnen, null, 1));
+      const map = `${MAP}/svg/${naam}${ACHTER}`;
+      mkdirSync(map, { recursive: true });
+      h.paginas.forEach((p, i) => writeFileSync(`${map}/${String(i + 1).padStart(2, "0")}.svg`, p.svg));
+      writeFileSync(`${map}/titels.json`, JSON.stringify(h.paginas.map((p) => p.titel), null, 1));
+      writeFileSync(`${map}/zinnen.json`, JSON.stringify(zinnen, null, 1));
       const pdf = await maakPdf(h.paginas, o.naam, testLetters);
-      writeFileSync(`${MAP}/pdf/${naam}.pdf`, pdf);
+      writeFileSync(`${MAP}/pdf/${naam}${ACHTER}.pdf`, pdf);
       expect(Buffer.from(pdf).toString("latin1").startsWith("%PDF-")).toBe(true);
     }, 600000);
   }

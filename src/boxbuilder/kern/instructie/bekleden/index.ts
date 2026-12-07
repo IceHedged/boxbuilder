@@ -752,15 +752,36 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // Een kind volgt zijn ouder (de flap van een losse lange wand helt mee).
     const HELLING = (70 * Math.PI) / 180;
     const perId = new Map(g0.map((y) => [y.paneel.id, y]));
+    // V94: alleen het binnenvel van een lade
+    const inLade = /^lade\d*$/.test(c.stap.onderdeel ?? "");
+    const hellingen = new Map<string, Mat>();
     const helling = (y: Geplaatst): Mat => {
+      const al = hellingen.get(y.paneel.id);
+      if (al) return al;
+      const m = hellingVan(y);
+      hellingen.set(y.paneel.id, m);
+      return m;
+    };
+    const hellingVan = (y: Geplaatst): Mat => {
       if (!y.scharnier) return y.gevouwen;
       const a = matPunt(y.gevouwen, lokaal(y.scharnier.van));
       const e = matPunt(y.gevouwen, lokaal(y.scharnier.naar));
       const as = eenheid(min(e, a));
       const n = eenheid(matRichting(y.gevouwen, [0, 1, 0]));
       const c0 = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
-      const kies = [HELLING, -HELLING].map((h) => draaiMat(a, as, h)).find((R) => dot(min(matPunt(R, c0), c0), n) > 0) ?? EENHEID;
-      return kies;
+      const teken = [1, -1].find((s) => dot(min(matPunt(draaiMat(a, as, s * HELLING), c0), c0), n) > 0);
+      if (teken === undefined) return EENHEID;
+      // V94 (stap M, MT12): in een smalle, hoge lade komt een lange wand die 70° helt (met zijn flappen) tegen de
+      // overkant, in het karton. Dan helt hij minder (stappen van 10°), tot het papier vrij is. Alleen die beelden veranderen.
+      // (een kind helt mee met zijn ouder en om zijn eigen vouwlijn, zoals in `standK`)
+      const vrijMet = (z: Geplaatst, R: Mat): boolean =>
+        !papierInKarton(z.paneel.punten.map((q) => matPunt(R, matPunt(z.gevouwen, lokaal(q)))), vast) &&
+        g0.filter((x) => x.ouder === z.paneel.id && x.scharnier).every((x) => vrijMet(x, matMaal(R, helling(x))));
+      for (const graad of inLade ? [70, 60, 50, 40, 30, 20, 10] : [70]) {
+        const R = draaiMat(a, as, (teken * graad * Math.PI) / 180);
+        if (vrijMet(y, R)) return R;
+      }
+      return draaiMat(a, as, teken * HELLING);
     };
     const standK = (k: number) => {
       const cache = new Map<string, Mat>();

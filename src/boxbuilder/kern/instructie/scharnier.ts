@@ -43,7 +43,10 @@ export function plaatNamen(r: { linnenScharnieren?: readonly LinnenScharnier[] }
   const paar = (p: readonly string[]) => p.map(code).join("–");
   const stroken = r.linnenScharnieren ?? [];
   const uit = new Map<string, string>();
-  const dubbel = stroken.filter((s) => stroken.filter((t) => paar(t.platen) === paar(s.platen)).length > 1);
+  // TS3a (stap M, paginacontrole): alleen stroken op andere platen tellen; de strook buiten en binnen van één deurtje
+  // (dezelfde twee platen) zijn geen twee deuren
+  const zelfde = (p: readonly string[], q: readonly string[]) => p.length === q.length && p.every((x, i) => x === q[i]);
+  const dubbel = stroken.filter((s) => stroken.some((t) => paar(t.platen) === paar(s.platen) && !zelfde(t.platen, s.platen)));
   const ids = [...new Set(dubbel.flatMap((s) => s.platen))];
   for (const c of new Set(ids.map(code))) {
     const groep = ids.filter((x) => code(x) === c).map((x) => ({ x, b: blok(x) })).filter((y): y is { x: string; b: Blok3D } => !!y.b);

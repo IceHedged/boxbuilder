@@ -317,6 +317,24 @@ describe("LC1: waar: in elke cel van de doos die een buitenwand raakt; anders ge
   it("LC1 (d), MR28: niveau 1 van 46: opening tot 45,5 ≤ 47: geen weigering", () => {
     expect(ladeOp(pasToe(leegDeksel(46), ladeKant("voor"), "0.0.0"), "0.0.0")).toBe(true);
   });
+  // Stap M (MT12): LC1 geldt ook na de lade (MR22: het gereedschap dat een regel breekt, wordt geweigerd)
+  it("LC1 (a), MR22 (stap M): een rij vakken erbij haalt de cel met de lade voor van de voorwand: 'ladeBuitenwand'", () => {
+    const o = alsOntwerp(pasToe(leeg, ladeKant("voor"), "0.0.0"));
+    weigert(o, { soort: "vakken", bewerking: { soort: "rij-erbij" } } as Gereedschap, "", "ladeBuitenwand");
+  });
+  it("OP2, V118 (stap M, voorstel): een wand met een volle opening krijgt geen tweede opening: 'openingVol'", () => {
+    // Lege basisdoos, één vak, twee niveaus: de lade voor op niveau 2 is vol (OP2); een lade of deurtje voor op niveau 1
+    const twee = alsOntwerp(pasToe(leeg, { soort: "niveau" } as Gereedschap, "0.0.0"));
+    const boven = alsOntwerp(pasToe(twee, ladeKant("voor"), "0.0.1"));
+    weigert(boven, ladeKant("voor"), "0.0.0", "openingVol");
+    weigert(boven, { soort: "deur", kant: "voor" } as Gereedschap, "0.0.0", "openingVol");
+    // een andere wand mag
+    expect(ladeOp(pasToe(boven, ladeKant("links"), "0.0.0"), "0.0.0")).toBe(true);
+  });
+  it("LC1 (b), MR22 (stap M): een lade achter, daarna de basis scharnier: 'ladeKast'", () => {
+    const o = alsOntwerp(pasToe(leeg, ladeKant("achter"), "0.0.0"));
+    weigert(o, { soort: "basis", basis: "scharnier" } as Gereedschap, "", "ladeKast");
+  });
 });
 
 describe("MR28: de opening ligt geheel onder de rand van het deksel, met 1 ertussen", () => {

@@ -36,6 +36,11 @@ import { vertaal, vul } from "../src/i18n";
 /** Een tekst uit nl.json met de waarden ingevuld. */
 const vt = (s: string, w: Record<string, string | number> = {}) => vul(vertaal("nl", s as never), Object.fromEntries(Object.entries(w).map(([k, v]) => [k, String(v)])));
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
+import { bouwvolgorde } from "../src/boxbuilder/kern/instructie/bouwen";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { modulaireVoorbeelden } from "./helpers/composities";
 
 const t = 2;
 const p = 0.2;
@@ -260,6 +265,17 @@ describe("H30, OP7 (H1): een plaat met een gat is één plaat, zonder naad (MT15
     expect(gatBlokken(wandBlok(), [], ASSEN)).toEqual([wandBlok()]);
   });
 
+  it("OP2, OP7, DT4 (stap M, MT12): een uitsparing naast het gat: het stuk tussen beide is even hoog als het gat", () => {
+    // een lade op de bodem (uitsparing 60 × 30, links) en het deurtje (gat 70 × 56): de snede op 30 loopt alleen door
+    // de kolom van de uitsparing; het linnen van het deurtje ligt op één stuk naast het gat
+    const u = { x: 10, y: 0, l: 60, b: 30 };
+    const d = gatBlokken(wandBlok(), [GAT, u], ASSEN);
+    const vol = (b: Blok3D) => (b.max[0] - b.min[0]) * (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]);
+    expect(d.reduce((s, x) => s + vol(x), 0)).toBeCloseTo((244 * 72 - 70 * 56 - 60 * 30) * t, 6);
+    const naast = d.filter((x) => x.max[0] === -122 + 166 && x.min[0] === -122 + 70);
+    expect(naast.map((x) => [x.min[1], x.max[1]])).toEqual([[0, 8], [8, 64], [64, 72]]);
+  });
+
   it("3D zonder naad: alleen de randen van de plaat en van het gat (12 + 12)", () => {
     const r = [...stukRanden(delen).values()].flat();
     expect(r).toHaveLength(24);
@@ -293,6 +309,30 @@ describe("H30, OP7 (H1): een plaat met een gat is één plaat, zonder naad (MT15
     }
   });
 
+  it("RC1 (stap M): skelet bouwen zet een plaat met een gat in één keer; de blokken van één stuk zijn één groep", () => {
+    const bodem = blokTussen("A", "A", "bak", [-122, -2, -40], [122, 0, 42]);
+    const groepen = bouwvolgorde([bodem, ...delen]);
+    expect(groepen).toHaveLength(2);
+    expect(new Set(groepen[1]!.map((b) => b.id))).toEqual(new Set(delen.map((d) => d.id)));
+  });
+
+  it.each([
+    ["Doos met luikjes (deurtje)", () => voorbeeld("luikjes")],
+    ["lade met een uitsparing", () => modulaireVoorbeelden().find((c) => c.id === "modulair-lade-uitsparing@standaard")!.maak()],
+    ["twee openingen in één wand", () => modulaireVoorbeelden().find((c) => c.id === "modulair-twee-openingen@standaard")!.maak()],
+  ])("RC1 (stap M), %s: in 'bak bouwen' komt elke plaat één keer; geen plaat wordt op zichzelf gezet", (_n, maak) => {
+    const o = maak();
+    const { model } = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    const stap = model.stappen.find((s) => s.id === "bak.skelet")!;
+    const zinnen = stap.beelden.filter((b) => b.soort === "plaatsen").map((b) => tekst(b));
+    const genoemd = stap.beelden.filter((b) => b.soort === "plaatsen").flatMap((b) => b.noemt ?? []);
+    expect(genoemd.length, zinnen.join(" | ")).toBe(new Set(genoemd).size);
+    for (const z of zinnen) {
+      const m = /van (\S+) en zet (?:hem|ze) (?:op|tegen) (.+)\.$/.exec(z);
+      if (m) expect(m[2]!.split(/, | en /), z).not.toContain(m[1]);
+    }
+  });
+
   it("BC2 door een gat: een deel achter de plaat is door het gat te zien; zonder gat niet", () => {
     const achter: Blok3D = blokTussen("X", "X", "doel", [-122 + 180, 20, 20], [-122 + 220, 50, 22]);
     const doel = (v: { deel: string }) => v.deel === "X";
@@ -318,6 +358,23 @@ describe("H30, OP8 en OP6: de recepten 'opening snijden' en 'papier in de openin
     // de code één keer
     expect(b.delen.filter((d) => d.code).length).toBe(1);
     expect(beeldSvg(b, { kader: { x: 0, y: 0, b: 100, h: 80 }, actie: "#d2462b", lijm: "#2f6f9f", patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => c, getal: tk.g })).toContain("<path");
+  });
+
+  it("OP2, OP7 (stap M, MT12): een uitsparing en een gat in één wand (een lade op de bodem naast een deurtje): één plaat", () => {
+    // de vorm van de plaat met de uitsparing in de onderrand (bouw.ts, MD14) en het gat van het deurtje
+    const u = { x: 10, y: 0, l: 60, b: 30 };
+    const wand: Plaat = { ...plaat("WG1", 244, 72, "overig"), vorm: [[0, 0], [u.x, 0], [u.x, u.b], [u.x + u.l, u.b], [u.x + u.l, 0], [244, 0], [244, 72], [0, 72]], uitsparingen: [u], gaten: [{ x: 166, y: 8, l: 70, b: 56, zonderFlap: "links" }] };
+    const [b, ...rest] = openingSnijden({ platen: [wand], stap: 3, groep: "proef", t });
+    expect(rest).toHaveLength(0);
+    expect(tekst(b!)).toBe("Snijd de 2 openingen uit WG1: maten van links en onder in het beeld.");
+    expect(new Set(b!.delen.filter((d) => d.rol !== "actie").map((d) => d.blok.stuk))).toEqual(new Set(["WG1"]));
+    expect(b!.delen.filter((d) => d.rol === "actie")).toHaveLength(2);
+    // geen deel van de plaat ligt in de uitsparing of in het gat
+    const plaatDelen = b!.delen.filter((d) => d.rol !== "actie").map((d) => d.blok);
+    const opp = plaatDelen.reduce((s, x) => s + (x.max[0] - x.min[0]) * (x.max[2] - x.min[2]), 0);
+    expect(Math.round(opp)).toBe(244 * 72 - 60 * 30 - 70 * 56);
+    // het papier insnijden: alleen in het gat
+    expect(papierInsnijden({ plaat: wand, stap: 5, groep: "proef", t, o, kleur: "#7a9cc6" }).map((x) => x.soort)).toEqual(["snijden", "vouwen"]);
   });
 
   it("een plaat zonder gat of uitsparing: geen beeld", () => {

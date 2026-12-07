@@ -528,3 +528,45 @@ describe("V42: de lijmzin van 'plaat op de steunen' noemt de soort drager (DK10)
     expect(heeft("beeld.dekLijmSchotten") && nlTekst("beeld.dekLijmSchotten").includes("schotten")).toBe(true);
   });
 });
+
+describe("DK10, MT12 (stap M): de dichte bovenkant van een losse bak komt vóór 'bak passen'", () => {
+  // Eerder kwam het dek van de losse bak ná "bak passen" (en zelfs ná het dek van de doos erboven): de losse bak zat
+  // dan al in de doos (BC10: de doos ontbrak in het beeld). De losse bak is eerst af, dan gaat hij in zijn vak.
+  it.each([
+    ["Naaidoos, vak 1", naaidoos, "0.0.1/0.0.0"],
+    ["Lege basisdoos met een losse bak", alsOntwerp(pasToe(voorbeeld("leeg"), gereedschap({ soort: "bak" }), "0.0.0")), "0.0.0/0.0.0"],
+  ] as const)("DK10: %s, een dichte bovenkant op de cel van de losse bak: dek plaatsen, daarna bak passen", (_naam, basis, pad) => {
+    const o = alsOntwerp(pasToe(basis, gereedschap({ soort: "dek", dek: { soort: "vast" } }), pad));
+    const ids = stappenVan(o).map((s) => s.id);
+    const dek = ids.findIndex((id) => id.startsWith("samen.dekPlaatsen.dek.losseBak"));
+    const passen = ids.findIndex((id) => id.startsWith("samen.bakPassen.losseBak"));
+    expect(dek).toBeGreaterThan(-1);
+    expect(passen).toBeGreaterThan(-1);
+    expect(dek).toBeLessThan(passen);
+  });
+});
+
+describe("MH4, BC12 (stap M, MT12): de namen van een dek of tussenbodem in een schuifbak", () => {
+  it("de kop noemt geen interne naam: 'onderdeel.dek.schuifbak.#' en de tussenbodem bestaan, in beide talen", () => {
+    for (const s of ["onderdeel.dek.schuifbak.#", "onderdeel.dek.schuifbak#.#", "onderdeel.tussenbodem.schuifbak.#.#", "onderdeel.tussenbodem.schuifbak#.#.#"]) expect(heeft(s), s).toBe(true);
+  });
+});
+
+describe("V120 (stap M, MT12, voorstel): een dekseltje of klep op een losse bak onder een vast dek kan niet open", () => {
+  // Eerder: INV5 "DS1a raakt DK1 na 2,86 mm". Zoals de lussen onder een vast dek (V39): het gereedschap weigert.
+  const isW = (x: Ontwerp | Weigering, code: string) => isWeigering(x) && x.reden === `weiger.${code}.reden` && heeft(x.reden) && heeft(x.remedie);
+  const leegBak = (schuif: boolean) => alsOntwerp(pasToe(voorbeeld("leeg"), gereedschap({ soort: "bak", schuif }), "0.0.0"));
+  it.each([false, true])("V120: eerst het vaste dek, dan het dekseltje op de bak (schuifbak: %s)", (schuif) => {
+    const o = alsOntwerp(pasToe(leegBak(schuif), gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.0.0"));
+    expect(isW(pasToe(o, gereedschap({ soort: "dek", dek: { soort: "los" } }), "0.0.0/0.0.0"), "dekOnderDek")).toBe(true);
+    expect(isW(pasToe(o, gereedschap({ soort: "dek", dek: { soort: "klep" } }), "0.0.0/0.0.0"), "dekOnderDek")).toBe(true);
+  });
+  it("V120: eerst het dekseltje, dan het vaste dek erboven", () => {
+    const o = alsOntwerp(pasToe(leegBak(false), gereedschap({ soort: "dek", dek: { soort: "los" } }), "0.0.0/0.0.0"));
+    expect(isW(pasToe(o, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.0.0"), "dekOnderDek")).toBe(true);
+  });
+  it("V120: een vaste bovenkant op de bak zelf onder het vaste dek mag (er gaat niets open)", () => {
+    const o = alsOntwerp(pasToe(leegBak(false), gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.0.0"));
+    expect(isWeigering(pasToe(o, gereedschap({ soort: "dek", dek: { soort: "vast" } }), "0.0.0/0.0.0"))).toBe(false);
+  });
+});

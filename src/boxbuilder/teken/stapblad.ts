@@ -32,16 +32,31 @@ export const BLAD = {
 /** TS: de tekst van een zin (sleutels als plaatshouder, getallen in de schrijfwijze van de taal). */
 export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   const waarden: Record<string, string> = {};
-  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : v;
-  for (const [k, s] of Object.entries(t.sleutels ?? {})) waarden[k] = tk.t(s);
+  // stap M (Engelse PDF): de kern somt op met "en" (`opsomming`); de zin volgt de taal ("A and B1")
+  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `);
+  // stap M (Engelse PDF): een naam na een woord met een kleine letter begint klein ("Place supports in compartment 4");
+  // in het Nederlands staat de naam vooraan ("Steunen in vak 4 plaatsen")
+  const vorm = tk.t(t.sleutel);
+  for (const [k, s] of Object.entries(t.sleutels ?? {})) {
+    const w = tk.t(s);
+    waarden[k] = new RegExp(`[a-z] \{${k}\}`).test(vorm) && /^[A-Z][a-z]/.test(w) ? w[0]!.toLowerCase() + w.slice(1) : w;
+  }
   const z = tk.t(t.sleutel, waarden);
   // BR8: met meer vellen in een stap noemt de zin het vel
   return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
 }
 
+/**
+ * Stap M (Engelse PDF): een tekst uit de kern in de taal. De kern kent geen taal: zij somt op met "en" (`opsomming`) en
+ * schrijft de droogtijd als "24 u". In het Nederlands verandert er niets.
+ */
+export function kernTekst(tk: HandleidingTeksten, s: string): string {
+  return s.replaceAll(" en ", ` ${tk.t("woord.en")} `).replace(/ u$/, ` ${tk.t("eenheid.uur")}`);
+}
+
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s) };
 }
 
 export interface StapbladInhoud {

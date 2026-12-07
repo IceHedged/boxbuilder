@@ -223,7 +223,9 @@ export function inv5(r: TemplateResultaat): string[] {
   }
   // lades
   if (lades.length > 0) {
-    const stand = { open: eerstSchuiven(r) ? 0 : 1, lades: {}, deksel: 0 };
+    // MR29, V119 (stap M, MT12): lades en deurtjes zijn onafhankelijk: een deurtje (van een andere cel) blijft dicht
+    const deurtjesDicht = Object.fromEntries((r.scharnieren ?? []).filter((s) => s.id.startsWith("deurtje.")).map((s) => [s.id, 0]));
+    const stand = { open: eerstSchuiven(r) ? 0 : 1, lades: {}, deksel: 0, scharnieren: deurtjesDicht };
     const nuAlle = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
     // MR29: een dekseltje gaat omhoog als het deksel weg is en de kast open staat
     const naDeksel = (r.scharnieren?.length ?? 0) > 0 ? standVan(r, { ...stand, open: 1 }, karton) : karton;

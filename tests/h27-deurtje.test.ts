@@ -18,6 +18,7 @@ import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { plaatCode } from "../src/boxbuilder/kern/instructie/scharnier";
 import type { Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { celVanBlok, deurGereedschap, deurKeuzes, deurRand, greepCel, greepKeuzes, openDeel } from "../src/boxbuilder/kern/modulair/bediening";
 import { opbouwBoom, type OpbouwKnoop } from "../src/boxbuilder/kern/modulair/plaats";
@@ -25,7 +26,7 @@ import { GROEPEN } from "../src/boxbuilder/ui/begrippen";
 import { papierInsnijden } from "../src/boxbuilder/kern/instructie/opening";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { gatLijnen } from "../src/boxbuilder/kern/bouwstenen/opening";
-import { composities, modulaireVoorbeelden } from "./helpers/composities";
+import { composities, matrix086, modulaireVoorbeelden } from "./helpers/composities";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 
@@ -242,6 +243,65 @@ describe("DT1, MT14: waar een deurtje kan; elke weigering met reden en remedie",
   });
   it("DT1: een lade in een cel met een deurtje", () => {
     weigert(alleenDeur(), gr({ soort: "lade" }), "0.2.0", "celDeur");
+  });
+});
+
+// Stap M (MT12): DT1 geldt ook na het deurtje. Een gereedschap dat een steun voor de opening zet, of iets in de cel van
+// het deurtje, wordt geweigerd (MR22: het gereedschap dat een regel breekt). Zonder deze controle botste de aanslag (DT5)
+// met de steun, de scharniersteun van een klep of de losse bak.
+describe("DT1, MR22, V116 (stap M): een gereedschap ná het deurtje breekt DT1 niet", () => {
+  it("DT1, V35: het dek boven het deurtje op drager kort: de deksteun staat voor de opening", () => {
+    weigert(alleenDeur(), gr({ soort: "dek", dek: { soort: "vast", drager: "kort" } }), "0.2.0", "deurSteun");
+  });
+  it("DT1, V35: een klep met het scharnier aan de kant van het deurtje", () => {
+    weigert(alleenDeur(), gr({ soort: "dek", dek: { soort: "klep", kant: "voor" } }), "0.2.0", "deurSteun");
+  });
+  it("DT1, V35: een niveau erop: de steunen aan de korte zijden staan voor de opening", () => {
+    weigert(alleenDeur(), gr({ soort: "niveau" }), "0.2.0", "deurSteun");
+  });
+  it("V116: een losse bak of een schuifbak in de cel met het deurtje (de aanslag steekt in de cel)", () => {
+    weigert(alleenDeur(), gr({ soort: "bak" }), "0.2.0", "celDeur");
+    weigert(alleenDeur(), gr({ soort: "bak", schuif: true }), "0.2.0", "celDeur");
+  });
+  it("DT1: vakken in de cel met het deurtje", () => {
+    weigert(alleenDeur(), gr({ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }), "0.2.0", "celDeur");
+  });
+  it("V117 (stap M, MT12): het scharnier rechts, de opening tot 0,3 van het schot: de aanslag ligt tegen het schot", () => {
+    const twee = indeling(voorbeeld("leeg"), gelijkeIndeling("lengte", [2]));
+    const o = alsOntwerp(pasToe(alsOntwerp(pasToe(twee, deur({ kant: "voor" }), "0.1.0")), deur({ scharnier: "rechts" }), "0.1.0"));
+    const r = berekenTemplate(o);
+    // de wand voor in plaatmaten: x vanaf de linkerrand van buiten gezien (MD15)
+    const links = Math.min(...r.blokken.filter((b) => b.id === "B2" || b.stuk === "B2").map((b) => b.min[0]));
+    const schot = r.blokken.find((b) => b.groep === "schot" && b.max[0] - b.min[0] < 5 && b.max[2] > 0)!;
+    const gat = r.modulair!.openingen!.find((x) => x.kant === "voor")!.gebied!;
+    const aanslag = r.blokken.find((b) => b.groep === "aanslag")!;
+    // het schot (karton) en zijn papier (p): de aanslag raakt het beklede schot; zij is 5 breed, 4,7 voor de opening
+    expect(r6(aanslag.min[0] - schot.max[0])).toBe(p);
+    expect(r6(aanslag.max[0] - aanslag.min[0])).toBe(5);
+    expect(aanslag.max[0] - links).toBeGreaterThan(gat.x0);
+  });
+  it("V117: de Doos met luikjes blijft gelijk: het gat 166 tot 236, met het scharnier links en rechts", () => {
+    expect(rRechts().modulair!.openingen!.find((o) => o.kant === "voor")!.gebied).toMatchObject({ x0: 166, x1: 236 });
+    expect(rDeur().modulair!.openingen!.find((o) => o.kant === "voor")!.gebied).toMatchObject({ x0: 166, x1: 236 });
+  });
+  it("DT1 (b), MR22: een deurtje achter, daarna de basis scharnier: 'deurKast'", () => {
+    const o = alsOntwerp(pasToe(bak240(), deur({ kant: "achter" }), "0.2.0"));
+    weigert(o, gr({ soort: "basis", basis: "scharnier" }), "", "deurKast");
+  });
+  it("BC11 (stap M, MT12): twee deurtjes in verschillende wanden: de zinnen van het insnijden noemen de wand", () => {
+    const o = vulBekleding(alsOntwerp(pasToe(alleenDeur(), deur({ kant: "achter" }), "0.1.0")));
+    const { model } = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    const zinnen = model.stappen.flatMap((s) => s.beelden).filter((b) => /^beeld\.papier(Insnijden|Omvouwen)/.test(b.zin.sleutel)).map((b) => JSON.stringify(b.zin));
+    expect(zinnen.length).toBe(4);
+    expect(new Set(zinnen).size).toBe(4);
+    for (const s of ["beeld.papierInsnijdenScharnierIn", "beeld.papierInsnijdenScharnierMatenIn"]) expect(heeftPrecies(s), s).toBe(true);
+  });
+  it("V116: een deurtje in een cel met een losse bak", () => {
+    const o = alsOntwerp(pasToe(dicht3(), gr({ soort: "bak" }), "0.2.0"));
+    weigert(o, DEUR, "0.2.0", "celVol");
+  });
+  it("DT1: wat het deurtje niet raakt, mag: drager lang blijft, het dek wordt een klep met het scharnier achter", () => {
+    expect(isWeigering(pasToe(alleenDeur(), gr({ soort: "dek", dek: { soort: "klep", kant: "achter", drager: "lang" } }), "0.2.0"))).toBe(false);
   });
 });
 
@@ -594,5 +654,39 @@ describe("MT18: elke sleutel van de stappen van de Doos met luikjes bestaat in n
   it("MT18: de stappen en de namen van de onderdelen", () => {
     expect(ontbreekt(handleidingStappen(luikjes(), rLuikjes()))).toEqual([]);
     for (const o of onderdelenVan(rLuikjes()).onderdelen) expect(heeft(o.naam ?? `onderdeel.${o.id}`), o.id).toBe(true);
+  });
+});
+
+describe("MR29, V119 (stap M, MT12, voorstel): een lade naast een deurtje schuift uit met het deurtje dicht", () => {
+  // Eerder (MT12 002, 051): INV5 zette voor de lade alle scharnieren open, ook het deurtje van een andere cel, dat dan
+  // in de baan van de lade hing ("LV1a raakt DE1a"); in "Klaar, open" overlapten lade en deurtje (BC3). MR29: lades en
+  // deurtjes zijn onafhankelijk.
+  it.each(["modulair-mt12-002", "modulair-mt12-051"])("V119: %s: INV5 vindt geen botsing van de lade met het deurtje", (id) => {
+    const c = matrix086().find((x) => x.id.startsWith(id))!;
+    const r = berekenTemplate(c.maak());
+    expect(invarianten(r, ["INV5"]).map((x) => x.fout).filter((f) => f.startsWith("lade"))).toEqual([]);
+  });
+  it("V119: 'Klaar, open' (051): de lade staat uit en raakt het deurtje niet; het deurtje blijft dicht", () => {
+    const c = matrix086().find((x) => x.id.startsWith("modulair-mt12-051"))!;
+    const o = c.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const open = m.stappen.find((s) => s.id === "klaar")!.beelden.at(-1)!;
+    const per = new Map(open.delen.map((d) => [d.blok.id, d.blok]));
+    const overlap = (a: Blok3D, b: Blok3D) => [0, 1, 2].every((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!) > 0.01);
+    const deur = [...per.values()].filter((b) => b.code === "DE1");
+    const lade = [...per.values()].filter((b) => /^L[VZB]\d/.test(b.code ?? ""));
+    expect(deur.length).toBeGreaterThan(0);
+    expect(lade.length).toBeGreaterThan(0);
+    for (const d of deur) for (const l of lade) expect(overlap(d, l), `${d.id} en ${l.id}`).toBe(false);
+  });
+});
+
+describe("TS3, TS3a (stap M, paginacontrole): de strook buiten en binnen van één deurtje heet naar de codes van de platen", () => {
+  it("TS3: luikjes: de wand met het gat heet WG1 (niet het blok-id van het stuk naast het gat), het deurtje DE1", () => {
+    const o = vulBekleding(voorbeeld("luikjes"));
+    const r = berekenTemplate(o) as TemplateResultaat & { linnenScharnieren?: { id: string; platen: string[] }[] };
+    const stroken = (r.linnenScharnieren ?? []).filter((s) => s.id.startsWith("deurtje."));
+    expect(stroken.length).toBe(2);
+    for (const s of stroken) expect(s.platen.map((id) => plaatCode(r, r.blokken, id)), s.id).toEqual(["WG1", "DE1"]);
   });
 });

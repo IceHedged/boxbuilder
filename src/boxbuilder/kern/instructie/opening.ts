@@ -21,15 +21,18 @@ const ZICHT = 0.05;
 
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
-/** De plaat plat op de tafel: x langs de lengte, de dikte omhoog (y), de onderrand naar de lezer (+z). */
-function plat(p: Plaat, t: number, omgedraaid: boolean) {
+/**
+ * De plaat plat op de tafel: x langs de lengte, de dikte omhoog (y), de onderrand naar de lezer (+z). `rechthoek`: de
+ * omvattende rechthoek, ook bij een vorm (een plaat met gaten en rechthoekige uitsparingen, zie `openingDelen`).
+ */
+function plat(p: Plaat, t: number, omgedraaid: boolean, rechthoek = false) {
   const L = p.lengte;
   const H = p.breedte;
   // omgedraaid (om de staande as van de plaat): de binnenkant boven, de linkerrand rechts
   const X = (x: number) => (omgedraaid ? L - x : x);
   const W = (x: number, y: number, h: number): Vec3 => [X(x), h, H - y];
   const assen: PlaatAssen = { u: 0, v: 2, vTegen: true, ...(omgedraaid ? { uTegen: true } : {}) };
-  const blok = p.vorm
+  const blok = p.vorm && !rechthoek
     ? prismaBlok(p.code, p.code, "plaat", 1, p.vorm.map(([x, y]) => [X(x), H - y] as [number, number]), 0, t)
     : blokTussen(p.code, p.code, "plaat", [0, 0, 0], [L, t, H]);
   return { L, H, W, assen, blok };
@@ -52,6 +55,20 @@ function plaatDelen(blokken: Blok3D[]): BeeldDeel[] {
  */
 function boogVan(p: Plaat, u: Gat): Punt2[] {
   return (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6 && y <= u.y + u.b + 1e-6);
+}
+
+/**
+ * H30, OP2, OP7 (bouwplan 0.8.6, stap M): de plaat in de beelden: met gaten een plaat in delen zonder naad
+ * (`gatBlokken`). Een plaat met gaten én uitsparingen (een lade op de bodem naast een deurtje in dezelfde wand) is
+ * de omvattende rechthoek, met de rechthoekige uitsparingen als gaten aan de rand, zoals in 3D (modulair/bouw.ts).
+ */
+function openingDelen(p: Plaat, t: number, omgedraaid: boolean) {
+  const gaten = p.gaten ?? [];
+  const uitsparingen = p.uitsparingen ?? [];
+  // een gat in een plaat met een boog (halve maan) bestaat niet: een deurtje zit in een wand van de doos (DT1)
+  if (p.vorm && gaten.length > 0 && !uitsparingen.every((u) => boogVan(p, u).length === 4)) throw new Error(`H30, OP7: een gat in een veelhoek kan niet (${p.code})`);
+  const vlak = plat(p, t, omgedraaid, gaten.length > 0);
+  return { ...vlak, delen: () => plaatDelen(gaten.length > 0 ? gatBlokken(vlak.blok, [...gaten, ...uitsparingen], vlak.assen) : [vlak.blok]) };
 }
 
 /** De beelden van een recept achter `eerder` beelden van dezelfde stap: de letters lopen door. */
@@ -83,7 +100,13 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   const platen = c.r.karton.filter((p) => codes.has(p.code) && (p.gaten?.length ?? 0) > 0);
   const laag = (c.o.bekleding ?? []).filter((b) => b.vlakken === v.id || vlakIdsVan(b.vlakken).includes(v.id)).at(-1);
   const o = laag?.o ?? contextVan(c.o).o;
-  const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorige, papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur })));
+  // BC11 (stap M, MT12): meer platen met een gat in één vel (twee deurtjes in twee wanden): de zin noemt de wand
+  const wandVan = (plaat: Plaat) => {
+    const stuk = c.alle.find((b) => b.code === plaat.code && b.stuk)?.stuk;
+    const kant = Object.entries(WAND).find(([, w]) => w === stuk)?.[0];
+    return platen.length > 1 && kant ? { wand: `wand.${kant}` } : {};
+  };
+  const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorige, papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, ...wandVan(plaat) })));
   // besluit V96 (stap J): een volle opening boven de onderrand (V53, een lade op niveau 2) is in het buitenvel een gat
   // tussen de zijwanden (t van elke hoek). Het krijgt "papier insnijden" zoals een gat, in de doos. Er is geen plaat met
   // een gat: het recept krijgt de hele wand (buitenmaat, zoals de strook) met dat gat; de zijflappen gaan om de kopse
@@ -282,7 +305,11 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
     const mee = new Set(bw?.actie ?? []);
     const schuif = (b: Blok3D) => (mee.has(b.id) || (b.volgt !== undefined && mee.has(b.volgt)) ? transformeer(b, [1, 0, 0, dv[0], 0, 1, 0, dv[1], 0, 0, 1, dv[2]]) : b);
     const doosW = vorige.delen.map((d): BeeldDeel => ({ ...d, blok: schuif(d.blok), ...(d.vol ? { vol: schuif(d.vol) } : {}), rol: "rest" }));
-    const papierW = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));
+    // stap M (MT12): het papier dat al om de doos zit (een buitenvel om het skelet, dat op het bodemvel gaat), gaat mee
+    // naar de eindplaats; het vel op de tafel blijft liggen
+    const omDoos = omhulling(vorige.delen.filter((d) => mee.has(d.blok.id) && d.blok.groep === "bak").map((d) => d.blok));
+    const opDoos = (q: BeeldPapier) => bw !== undefined && [0, 1, 2].every((i) => Math.max(...q.punten.map((pt) => pt[i]!)) >= omDoos.min[i]! - 1 && Math.min(...q.punten.map((pt) => pt[i]!)) <= omDoos.max[i]! + 1);
+    const papierW = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, ...(opDoos(q) ? { punten: q.punten.map((pt) => [pt[0]! + dv[0], pt[1]! + dv[1], pt[2]! + dv[2]] as Vec3) } : {}), actie: false, lijm: false }));
     return beelden.map((b) => {
       const { omgedraaid: _o, ...w } = draaiBeeld(b, terug, new Set(b.delen.map((d) => d.blok.id)));
       void _o;
@@ -304,10 +331,10 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const gaten = p.gaten ?? [];
     const uitsparingen = p.uitsparingen ?? [];
     if (gaten.length === 0 && uitsparingen.length === 0) continue;
-    if (p.vorm && gaten.length > 0) throw new Error(`H30, OP7: een gat in een veelhoek kan niet (${p.code})`);
-    const { W, assen, blok } = plat(p, x.t, false);
+    const vlak = openingDelen(p, x.t, false);
+    const { W, assen, blok } = vlak;
     const t = x.t;
-    const delen = plaatDelen(gaten.length > 0 ? gatBlokken(blok, gaten, assen) : [blok]);
+    const delen = vlak.delen();
     // de uitgesneden stukken: boven hun plaats (HM5)
     const stukken: Blok3D[] = [];
     const richtlijnen: Richtlijn[] = [];
@@ -382,9 +409,8 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
   const uit: Beeld[] = [];
   const gaten = p.gaten ?? [];
   if (gaten.length === 0) return uit;
-  const { W, assen, blok } = plat(p, t, true);
+  const { W, assen, blok, delen } = openingDelen(p, t, true);
   const materiaal: Exclude<Materiaal, { soort: "karton" }> = { soort: "papier", rol: "buiten", kleur: x.kleur, vlak: "", stap: x.stap };
-  const delen = () => plaatDelen(gatBlokken(blok, gaten, assen));
   const tafel = -ZICHT;
 
   // a. insnijden: het papier in het gat (actie), de sneden als lijnen erop, de lengte van een flap als maat
@@ -436,7 +462,7 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
   const In = x.wand ? "In" : "";
   const welke = x.wand ? { wand: x.wand } : undefined;
   const zinA =
-    scharnier ? (waarden.length === 1 ? zin("beeld.papierInsnijdenScharnier", { f: g(waarden[0]!) }) : zin("beeld.papierInsnijdenScharnierMaten"))
+    scharnier ? (waarden.length === 1 ? zin(`beeld.papierInsnijdenScharnier${In}`, { f: g(waarden[0]!) }, welke) : zin(`beeld.papierInsnijdenScharnierMaten${In}`, {}, welke))
     : waarden.length === 1 ? zin(`beeld.papierInsnijden${In}`, { f: g(waarden[0]!) }, welke)
     : waarden.length === 2 ? zin(`beeld.papierInsnijdenTwee${In}`, { f: g(waarden[0]!), f2: g(waarden[1]!) }, welke)
     : zin(`beeld.papierInsnijdenMaten${In}`, {}, welke);

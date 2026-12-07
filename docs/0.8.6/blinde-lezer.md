@@ -305,3 +305,51 @@ RECEPT='^(bak\.binnen|samen\.(steunenPlaatsen\.bak\.4|dekPlaatsen\.tussenbodem|s
 | L-7 | 022 | Is 47 mm de hoogte van ST2 of de afstand tot de bovenrand? | De zin zegt "boven de tussenbodem" (DK4). Geen wijziging. |
 | L-8 | 023, 026 | Het bouwen van de lades en de dichte bovenkant DK2 staan niet in de steekproef. | Klopt (eigen stappen 17, 18 … 28). Geen wijziging. |
 | L-9 | 024, 027 | Het teken rechtsboven: "meet na" of "draaien"? | Bestaand teken (stap E). Geen wijziging. |
+
+## Stap M: steekproef van de nieuwe recepten (MT12, MH10)
+
+Zelfde werkwijze. Steekproef van de recepten van 0.8.6 deel 2 uit drie kaarten:
+- **Doos met luikjes (15 beelden):** de klep (omdraaien, binnenstrook, lipje), het deurtje (lipje, strook buiten en binnen), de aanslag, en de klep plaatsen.
+- **Theedoos (3 beelden):** het lipje van het dekseltje en het dekseltje in de vakken.
+- **Sieradendoos (15 beelden):** het lusje van de lade, de kast (stroken binnen, bak op de kast, dichtklappen) en de lade passen.
+
+De grepen (knop, halve maan) zaten in de rondes F en K. Het lusje van een smalle, hoge lade (V94) staat in geen kaart, alleen in de matrix.
+
+33 beelden en 3 legenda's staan in `docs/0.8.6/blind-m/`. De zinnen staan in `docs/0.8.6/blind-m-steekproef.json`, het antwoord in `docs/0.8.6/blind-m-antwoord.json`.
+
+```
+RECEPT='^(klep\.(lipje|binnenlinnen)|samen\.klepPlaatsen|deurtje\.lipje|samen\.(deurtjeInOpening|deurtjeBinnenScharnier|aanslagPlaatsen|dekseltjePassen|ladePassen|bakOpKast)|dekseltje\.lipje|lade\.lusje|kast\.binnenScharnier)' ONTWERPEN=luikjes,theedoos,sieradendoos node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-m docs/0.8.6/blind-m-steekproef.json
+```
+
+De legenda's zijn de pagina's "Zo lees je de tekeningen" (03.svg) van de drie kaarten, als PNG.
+
+### Uitkomst (MH10)
+
+- **31 van 33 gelijk in handeling, deel en plaats.** Gelezen zoals bedoeld:
+  - de klep omdraaien en de binnenstrook P16 (10 mm op elke plaat);
+  - de stroken WG1–DE1 buiten en binnen (9,8 + 3,4 + 9,8);
+  - de aanslag (5 mm voor de opening);
+  - het lusje door de snede van LV1;
+  - de stroken van de kast;
+  - de bak op de kast, het dichtklappen en de lade passen.
+- **2 verschillen in de plaats:**
+  - **014 (Doos met luikjes, 27b, "Zet de klep in het vak, de scharniersteun tegen de wand"):** de lezer zette de scharniersteun KS1 tegen het schot SK. Hij staat tegen de achterwand B. In het beeld heeft KS1 geen code: de plaat is bekleed en ligt in projectie achter KL1 (BT12a). En de richtlijnen van de beweging vallen bij SK.
+    - Hersteld: de zinnen 27b en 27c noemen nu de wand ("… tegen de achterwand", "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht."). Staat de steun tegen een schot, dan "tegen het schot".
+    - Niet hersteld: het beeld zelf. Zie **V125**.
+  - **017 (Theedoos, 16a, "Leg het dekseltje op de deksteunen in vak 1, 2 en 3"):** de lezer legde de dekseltjes "op de schotten SK". De deksteunen zijn niet te zien: de dekseltjes dekken ze af. De schotten zijn te zien. Zie **V126**.
+- Een ronde 2 heeft geen zin: de herstelling van 014 zit in de zin, en die ziet de lezer niet.
+
+### Wat de lezer verder zag (geen verschil in handeling, deel of plaats)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| M-1 | 004, 007, 016 | Het lipje heeft geen code. Hoe ver het uitsteekt, staat niet in het beeld. | De zin zegt "15 mm steekt uit". Zie V81 (F-5: de maat "15 uit" in beeld), in stap M uitgesteld. |
+| M-2 | 001, 007, 016 | De kubus toont geen V. | Zoals E-4 en J-9. |
+| M-3 | 005, 008 | De lengte van de strook staat niet in het beeld. | Hij staat in "Nodig" (23 × 49). Geen wijziging. |
+| M-4 | 010, 011 | De aanslag heeft in het beeld geen code. Is 5 mm de breedte of de overlap? | De zin noemt AS1 en "5 mm steekt voor de opening uit". De lezer las de overlap goed. Geen wijziging. |
+| M-5 | 017, 018 | Het dekseltje heeft geen lijmteken. Blijft het los? De deksteunen zijn niet te zien (de dekseltjes dekken ze af). | "Ligt los" staat in 018 (de zin). Geen wijziging. |
+| M-6 | 019 | Loopt 126,5 mm tot het begin of het midden van de snede? De hoogte van de snede ontbreekt. | Zoals K-1 (V107). |
+| M-7 | 027 | Vanaf welke lijn wordt 2,2 mm gemeten? | De zin noemt "voor 3,3 mm, achter 2,2 mm van de rand". Bestaand recept (stap I). Geen wijziging. |
+| M-8 | 029 | Er is geen lijmteken. Wordt K2 tegen de bak gelijmd? | Nee: dichtklappen. De zin zegt "half dicht". Geen wijziging. |
+| M-9 | 031 | LV1 staat bij de achterste wand. Het lusje zit vooraan. | Zie V105 en V108 (de voor- en achterkant van de lade hebben dezelfde code). Geen wijziging. |
+| M-10 | 032 | Het teken rechtsboven: "meet na" of "omdraaien"? | Zoals L-9 en B-1. |

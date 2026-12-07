@@ -30,6 +30,7 @@ import { klepHoek } from "../src/boxbuilder/kern/modulair/modules";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
+import { vul } from "../src/i18n";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Hulp (zoals tests/h27-lade.test.ts en tests/h27-dek.test.ts)
@@ -731,3 +732,41 @@ describe("KP5, DR2 (voorstel): een scharniersteun als richel ligt tussen de twee
 function scharnierGraden(r: TemplateResultaat): number[] {
   return (r.scharnieren ?? []).filter((s) => s.module).map((s) => Math.round(((s.hoek * 180) / Math.PI) * 100) / 100);
 }
+
+describe("KP4, HM3, MT12 (stap M): een klep in een losse bak gaat mee als de bak in zijn vak komt", () => {
+  // Eerder: "HM2: geen vrije baan (ST1a raakt KL1a) voor bakPassen.losseBak": de klep bleef op zijn plaats in de doos
+  // staan en de bak (met zijn deksteunen) zakte erdoorheen. De klep zit al in de bak (KP4: klepPlaatsen vóór bakPassen).
+  it.each(["voor", "links"] as const)("KP4: losse bak in de lege basisdoos, klep %s in de bak: het beeldmodel geeft geen fouten", (kant) => {
+    const bak = alsOntwerp(pasToe(voorbeeld("leeg"), { soort: "bak" } as Gereedschap, "0.0.0"));
+    const o = alsOntwerp(pasToe(bak, { soort: "dek", dek: { soort: "klep", kant } } as Gereedschap, "0.0.0/0.0.0"));
+    const r = berekenTemplate(o);
+    const m = maakBeeldmodel(o, r, { camera: false });
+    expect(m.fouten).toEqual([]);
+    const ids = m.model.stappen.map((s) => s.id);
+    expect(ids.findIndex((id) => id.startsWith("samen.klepPlaatsen"))).toBeLessThan(ids.findIndex((id) => id.startsWith("samen.bakPassen")));
+  });
+});
+
+describe("KP1, V121 (stap M, MT12, voorstel): geen niveau erbij boven een dekseltje of klep", () => {
+  // Eerder: reeks 066 (klep, dan een niveau erbij): de klep bleef op het onderste niveau liggen, onder de steunen van het
+  // nieuwe niveau (INV5 "KL1a raakt ST2a"). KP1: een dekseltje of klep ligt alleen op het bovenste niveau.
+  it.each(["los", "klep"] as const)("V121: lege basisdoos, %s op vak 1, dan een niveau erbij: het gereedschap weigert", (soort) => {
+    const o = alsOntwerp(pasToe(voorbeeld("leeg"), { soort: "dek", dek: { soort } } as Gereedschap, "0.0.0"));
+    weigert(o, { soort: "niveau" } as Gereedschap, "0.0.0", "niveauOnderDek");
+  });
+  it("V121: een vaste bovenkant mag: zij wordt een tussenbodem (DK4)", () => {
+    const o = alsOntwerp(pasToe(voorbeeld("leeg"), { soort: "dek", dek: { soort: "vast" } } as Gereedschap, "0.0.0"));
+    expect(isWeigering(pasToe(o, { soort: "niveau" } as Gereedschap, "0.0.0"))).toBe(false);
+  });
+});
+
+describe("KP4 (stap M, blinde lezer M, 014): de zin noemt de wand van de scharniersteun", () => {
+  it("luikjes: de scharniersteun KS1 staat tegen de achterwand; 'Zet … tegen de achterwand' en 'Druk … tegen de achterwand'", () => {
+    const o = vulBekleding(voorbeeld("luikjes"));
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const stap = m.stappen.find((s) => s.id.startsWith("samen.klepPlaatsen"))!;
+    const zinnen = stap.beelden.map((b) => vul(nl[b.zin.sleutel as keyof typeof nl], { ...(b.zin.waarden as Record<string, string>), ...Object.fromEntries(Object.entries(b.zin.sleutels ?? {}).map(([k, v]) => [k, nl[v as keyof typeof nl]])) }));
+    expect(zinnen.some((z) => /^Zet .* in het vak, de scharniersteun tegen de achterwand\.$/.test(z)), zinnen.join(" | ")).toBe(true);
+    expect(zinnen).toContain("Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht.");
+  });
+});

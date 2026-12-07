@@ -12,6 +12,9 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { cellenVan, doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { tekenInstelling, zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { beeldSvg } from "../src/boxbuilder/teken/beeld";
+import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { tekstVan } from "../src/boxbuilder/teken/handleiding";
 import type { Ontwerp, Vakindeling } from "../src/boxbuilder/kern/ontwerp";
@@ -177,3 +180,49 @@ describe("LC1, MR26, LC2 (stap L): een lade in een vak van de eigen ruimte", () 
     expect(berekenTemplate(o).meldingen.some((m) => m.code === "niet-bereikbaar")).toBe(true);
   });
 });
+
+describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
+  it("'A en B1' wordt in het Engels 'A and B1'; in het Nederlands blijft het 'A en B1'", () => {
+    const z = { sleutel: "beeld.wandTegen", waarden: { actie: "C1", gastheer: "A en B1" } };
+    expect(zinTekst(teksten("en"), z)).toBe("Glue the side edge of C1 and set it against A and B1.");
+    expect(zinTekst(teksten("nl"), z)).toContain("A en B1");
+  });
+  it("in de hele Engelse handleiding van de Ladedoos staat geen ' en ' meer in een zin", () => {
+    const o = vulBekleding(voorbeeld("ladedoos", "en"));
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const tk = teksten("en");
+    const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => zinTekst(tk, b.zin)));
+    expect(zinnen.filter((z) => / en /.test(z))).toEqual([]);
+  });
+  it("het droogteken: '24 u' wordt in het Engels '24 h', in het beeld en in de legenda", () => {
+    const o = vulBekleding(voorbeeld("ladedoos", "en"));
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const beelden = m.stappen.flatMap((s) => s.beelden).filter((b) => b.symbolen?.some((x) => x.soort === "drogen" && x.tekst === "24 u"));
+    expect(beelden.length).toBeGreaterThan(0);
+    const t = { ...tekenInstelling(m, teksten("en"), { x: 0, y: 0, b: 100, h: 80 }), letter: false };
+    const svg = beeldSvg(beelden[0]!, t);
+    expect(svg).toContain(">24 h<");
+    expect(svg).not.toContain(">24 u<");
+    expect(legendaPagina(m, teksten("en"), [], "voet")).toContain(">24 h<");
+    expect(legendaPagina(m, teksten("nl"), [], "voet")).toContain(">24 u<");
+  });
+  it("de koppen: een naam midden in een Engelse kop begint met een kleine letter ('Place supports in compartment 4')", () => {
+    const o = vulBekleding(voorbeeld("ladedoos", "en"));
+    const stappen = handleidingStappen(o, berekenTemplate(o));
+    const en = stappen.map((s) => zinTekst(teksten("en"), s.kop));
+    expect(en).toContain("Place supports in compartment 4");
+    expect(en.filter((k) => /(Place|Fit|the) [A-Z][a-z]/.test(k))).toEqual([]);
+    // in het Nederlands staat de naam vooraan: ongewijzigd
+    expect(stappen.map((s) => zinTekst(teksten("nl"), s.kop))).toContain("Steunen in vak 4 plaatsen");
+  });
+  it("het nummer van het doelvak ('1, 2 en 3', HM6) volgt de taal: in het Engels '1, 2 and 3'", () => {
+    const o = vulBekleding(voorbeeld("theedoos", "en"));
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.vak?.nummer === "1, 2 en 3")!;
+    expect(b).toBeDefined();
+    const svg = (taal: "nl" | "en") => beeldSvg(b, { ...tekenInstelling(m, teksten(taal), { x: 0, y: 0, b: 100, h: 80 }), letter: false });
+    expect(svg("en")).toContain(">1, 2 and 3<");
+    expect(svg("nl")).toContain(">1, 2 en 3<");
+  });
+});
+

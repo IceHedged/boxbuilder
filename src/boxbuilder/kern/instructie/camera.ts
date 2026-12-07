@@ -127,17 +127,56 @@ export function kiesCamera(beelden: Beeld[]): Kijk {
 }
 
 /** KH5a: een staande kartonwand (hoger dan breed of diep in één richting) die afgesneden kan worden. */
-function kanSnijden(blok: BeeldDeel["blok"]): boolean {
-  if (blok.materiaal !== "karton" || blok.vorm || blok.prisma) return false;
+function kanSnijden(blok: BeeldDeel["blok"], prisma = false): boolean {
+  if (blok.materiaal !== "karton" || blok.vorm || (blok.prisma && !(prisma && blok.prisma.as !== 1))) return false;
   const h = blok.max[1] - blok.min[1];
   const dun = Math.min(blok.max[0] - blok.min[0], blok.max[2] - blok.min[2]);
   return h > 8 && dun < h;
 }
 
+/**
+ * V94 (stap M, MT12): het papier op een afgesneden wand wordt mee afgesneden (zoals het karton), in plaats van een geest
+ * die het doel toch afdekt. Alleen in de beelden van V94 (de oudere referenties blijven gelijk, G1).
+ */
+function snijPapierMee(b: Beeld): void {
+  const gesneden = b.delen.filter((d) => d.doorsnede && d.vol);
+  if (gesneden.length === 0) return;
+  b.papier = b.papier.flatMap((p) => {
+    const d = gesneden.find((x) => ligtOp(p.punten, x.vol!));
+    if (!d || p.actie) return [p];
+    const punten = knipOnder(p.punten, d.blok.max[1]!);
+    return punten.length >= 3 ? [{ ...p, punten, geest: false }] : [];
+  });
+}
+
+/** Een veelhoek afgeknipt op de hoogte y ≤ h (Sutherland–Hodgman, één vlak). */
+function knipOnder(punten: Vec3[], h: number): Vec3[] {
+  const uit: Vec3[] = [];
+  for (let i = 0; i < punten.length; i++) {
+    const a = punten[i]!;
+    const c = punten[(i + 1) % punten.length]!;
+    const binnenA = a[1] <= h + 1e-9;
+    const binnenC = c[1] <= h + 1e-9;
+    if (binnenA) uit.push(a);
+    if (binnenA !== binnenC) {
+      const t = (h - a[1]) / (c[1] - a[1]);
+      uit.push([a[0] + t * (c[0] - a[0]), h, a[2] + t * (c[2] - a[2])]);
+    }
+  }
+  return uit;
+}
+
 /** KH5a: de wand tot 1/10 van zijn hoogte (ten minste 3 mm). */
 export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   const h = blok.max[1] - blok.min[1];
-  return { ...blok, max: [blok.max[0], blok.min[1] + Math.max(3, h / 10), blok.max[2]] };
+  const y1 = blok.min[1] + Math.max(3, h / 10);
+  // GP3 (stap M, MT12): een staande wand als prisma (de korte wand met de duimuitsparing): het profiel afgeknipt
+  if (blok.prisma && blok.prisma.as !== 1) {
+    const i = blok.prisma.as === 0 ? 0 : 1;
+    const punten = knipOnder(blok.prisma.punten.map((q): Vec3 => [q[0], q[1], 0].map((v, k) => (k === 1 ? q[i] : k === 0 ? q[1 - i] : 0)) as Vec3), y1).map((q): [number, number] => (i === 0 ? [q[1], q[0]] : [q[0], q[1]]));
+    return { ...blok, prisma: { ...blok.prisma, punten }, max: [blok.max[0], y1, blok.max[2]] };
+  }
+  return { ...blok, max: [blok.max[0], y1, blok.max[2]] };
 }
 
 /** Het paneel ligt op één zijvlak van het blok (alle punten binnen 0,6 mm van dat vlak en van het blok). */
@@ -214,7 +253,8 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       if ((w ? perWand.get(w)! : n) / totaal <= 0.15) continue;
       const d = b.delen.find((x) => x.blok.id === deel);
       if (d && !doelBlokken.has(deel) && !d.geest) {
-        if (doorsnede && !d.doorsnede && kanSnijden(d.blok)) {
+        // GP3 (stap M): binnen in een losse bak (modulair) ook een staande prisma-wand (de duimuitsparing)
+        if (doorsnede && !d.doorsnede && kanSnijden(d.blok, !!b.inBak)) {
           d.vol = d.blok;
           d.blok = snijAf(d.blok);
           d.doorsnede = true;
@@ -315,6 +355,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
       // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien
       const meet = (k: Kijk) => (b.inBak ? zichtNaSnijden(b, k) : zichtDeel(veelhoekenVan(b), doelVan(b), k));
+      let v94 = false;
       if (b.vanBinnen && heeftActie(b) && meet(b.camera) < 0.6) {
         const groep = b.camera;
         let beste: { k: Kijk; zicht: number } | undefined;
@@ -324,10 +365,33 @@ export function pasCameraToe(m: Beeldmodel): void {
           if (z >= 0.6) break;
         }
         b.camera = beste!.k;
+        // V94 (stap M, MT12): haalt geen camera 60 % als de geest afdekt (BC2b: een smalle, hoge lade, waarvan de
+        // zijwand de binnenkant van het front afdekt), dan worden de wanden die het doel bedekken laag afgesneden, zoals
+        // binnen in een bak (MR20); alleen deze beelden veranderen
+        const bc2b = (k: Kijk) => {
+          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+          maakGeesten(kopie, 90);
+          const doel = doelVan(kopie);
+          return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
+        };
+        // (alleen het lusje van een lade, niet dat van een sluiting: de oudere referenties blijven gelijk, G1)
+        const ladeLusje = /^lade\d*$/.test(b.groep) && b.actieNaam?.sleutel === "rolkort.lusje";
+        if (ladeLusje && !b.inBak && !CAMERAS.some((k) => bc2b(k) >= 0.6)) {
+          b.inBak = true;
+          v94 = true;
+          let snij: { k: Kijk; zicht: number } | undefined;
+          for (const k of [b.camera, ...CAMERAS.filter((x) => x !== b.camera)]) {
+            const z = zichtNaSnijden(b, k);
+            if (!snij || z > snij.zicht + 0.05) snij = { k, zicht: z };
+            if (z >= 0.6) break;
+          }
+          b.camera = snij!.k;
+        }
       }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
       maakGeesten(b, 90, binnen || !!b.inBak);
+      if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       volgBlok(b);

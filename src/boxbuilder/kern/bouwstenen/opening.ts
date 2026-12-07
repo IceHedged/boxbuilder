@@ -252,16 +252,27 @@ export function gatBlokken(b: Blok3D, gaten: readonly Gat[], a: PlaatAssen): Blo
   if (b.prisma || b.vorm) throw new Error(`H30, OP7: een gat in een veelhoek of een gedraaid blok kan niet (${b.id})`);
   const { L, H, doos } = wereld(b, a);
   const xs = [...new Set([0, L, ...gaten.flatMap((g) => [g.x, g.x + g.l])].map(r6))].sort((p, q) => p - q);
-  const ys = [...new Set([0, H, ...gaten.flatMap((g) => [g.y, g.y + g.b])].map(r6))].sort((p, q) => p - q);
+  // OP2, OP7 (stap M): een uitsparing (aan de rand) naast een echt gat: haar snede in de hoogte loopt alleen door haar
+  // eigen kolom. Zo blijft het stuk naast het gat even hoog als het gat (het linnen van een deurtje ligt op één stuk,
+  // DT4). Zonder echt gat (of zonder uitsparing) lopen alle sneden over de hele plaat, zoals eerder.
+  const rand = (g: Gat) => g.y <= E || g.y + g.b >= H - E;
+  const gemengd = gaten.some(rand) && gaten.some((g) => !rand(g));
+  const ysVan = (x0: number, x1: number) =>
+    [...new Set([0, H, ...gaten.filter((g) => !gemengd || !rand(g) || (g.x < x1 - E && g.x + g.l > x0 + E)).flatMap((g) => [g.y, g.y + g.b])].map(r6))].sort((p, q) => p - q);
   const inGat = (x: number, y: number) => gaten.some((g) => x > g.x + E && x < g.x + g.l - E && y > g.y + E && y < g.y + g.b - E);
-  const uit: Blok3D[] = [];
-  for (let j = 0; j + 1 < ys.length; j++) {
-    for (let i = 0; i + 1 < xs.length; i++) {
-      if (inGat((xs[i]! + xs[i + 1]!) / 2, (ys[j]! + ys[j + 1]!) / 2)) continue;
-      uit.push({ ...b, id: `${b.id}-g${uit.length + 1}`, ...doos(xs[i]!, xs[i + 1]!, ys[j]!, ys[j + 1]!), stuk: b.id });
+  const cellen: [number, number, number, number][] = [];
+  const kolommen = xs.slice(0, -1).map((x, i) => [x, xs[i + 1]!, ysVan(x, xs[i + 1]!)] as const);
+  const rijen = [...new Set(kolommen.flatMap(([, , ys]) => ys))].sort((p, q) => p - q);
+  // (de volgorde zoals eerder: rij voor rij, van links naar rechts)
+  for (let j = 0; j + 1 < rijen.length; j++)
+    for (const [x0, x1, ys] of kolommen) {
+      const k = ys.indexOf(rijen[j]!);
+      if (k < 0 || k + 1 >= ys.length) continue;
+      const [y0, y1] = [ys[k]!, ys[k + 1]!];
+      if (inGat((x0 + x1) / 2, (y0 + y1) / 2)) continue;
+      cellen.push([x0, x1, y0, y1]);
     }
-  }
-  return uit;
+  return cellen.map(([x0, x1, y0, y1], i) => ({ ...b, id: `${b.id}-g${i + 1}`, ...doos(x0, x1, y0, y1), stuk: b.id }));
 }
 
 /** H30, OP9: de ruimte van elk gat (de rechthoek over de hele dikte van de plaat), in de wereld. */

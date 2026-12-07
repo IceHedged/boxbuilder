@@ -34,6 +34,8 @@ export interface BeeldTeken {
   /** BT13: de naam van het actiedeel zonder code (de P-code van een vel, "lusje", "band"). */
   actieNaam?: (b: Beeld) => string | undefined;
   getal: (n: number) => string;
+  /** Stap M (Engelse PDF): een tekst uit de kern in de taal ("24 u" bij een symbool, "1, 2 en 3" bij een doelvak). */
+  inTaal?: (tekst: string) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
@@ -650,7 +652,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (b.vak) {
     const q = b.vak.punten.map(P);
     uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.4" stroke-dasharray="1.5 1" data-vak="1"/>`);
-    if (b.vak.nummer) uit.push(tekstMidden(q, b.vak.nummer, 4, t.actie, true));
+    if (b.vak.nummer) uit.push(tekstMidden(q, t.inTaal ? t.inTaal(b.vak.nummer) : b.vak.nummer, 4, t.actie, true));
   }
   // BT7: richtlijnen
   for (const r of b.richtlijnen) {
@@ -678,7 +680,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
   const symbolen = [...b.symbolen];
   if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
-  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
+  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst !== undefined && t.inTaal ? t.inTaal(x.tekst) : x.tekst)));
   // BT11: oriëntatiekubus linksonder
   uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 11));
   return uit.join("\n");

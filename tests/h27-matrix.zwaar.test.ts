@@ -4,11 +4,12 @@
 // mogen alleen dalen. Draait met ZWAAR=1; bijwerken: BIJWERKEN=1; een deel: GEVAL=modulair-reeks (begin van het id).
 import { writeFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
-import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, leesNullijnModulair, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfNullijnModulair, telling } from "./helpers/composities";
+import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesNullijnModulair, matrix086, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfNullijnModulair, telling } from "./helpers/composities";
 
 const kies = process.env.GEVAL?.split(",");
 const kaarten = composities().filter((c) => c.kaart.startsWith("modulair-") || c.kaart.startsWith("magneetdoos"));
-const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k)));
+// MT12 (bouwplan 0.8.6): de paarsgewijze matrix van de nieuwe assen en 200 reeksen met de nieuwe gereedschappen
+const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k)));
 const bekend: Record<string, Record<string, number>> = {};
 const rood: string[] = [];
 

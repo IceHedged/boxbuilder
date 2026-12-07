@@ -564,7 +564,7 @@
      "delen": {
       "gastheer": ["A"],
       "rest": ["B1"],
-      "actie": ["B2-g1", "B2-g2", "B2-g3"]
+      "actie": ["B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8"]
      }
     },
     {
@@ -575,46 +575,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["A", "B1", "B2-g1", "B2-g3"],
-      "rest": ["B2-g2"],
+      "gastheer": ["A", "B1", "B2-g1", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g8"],
+      "rest": ["B2-g2", "B2-g7"],
       "actie": ["C1", "C2"]
      }
     },
     {
      "id": "2e",
-     "soort": "plaatsen",
-     "zin": "Lijm de onderrand van WG1 en zet hem op WG1, C1 en C2.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "B2-g2"],
-      "gastheer": ["B2-g1", "B2-g3", "C1", "C2"],
-      "actie": ["B2-g4", "B2-g5", "B2-g6", "B2-g8"]
-     }
-    },
-    {
-     "id": "2f",
-     "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WG1 en zet hem tegen WG1.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "B2-g1", "B2-g2", "B2-g3", "C1", "C2", "B2-g4", "B2-g5"],
-      "gastheer": ["B2-g6", "B2-g8"],
-      "actie": ["B2-g7"]
-     }
-    },
-    {
-     "id": "2g",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "B2-g1", "B2-g2", "B2-g3", "C1", "C2", "B2-g4", "B2-g5", "B2-g6", "B2-g8", "B2-g7"]
+      "rest": ["A", "B1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C1", "C2"]
      }
     }
    ]
@@ -1039,7 +1013,7 @@
     {
      "id": "12a",
      "soort": "lijmen",
-     "zin": "Lijm strook B2-g4–DE1a en leg hem over de spleet tussen B2-g4 en DE1a.",
+     "zin": "Lijm strook WG1–DE1 en leg hem over de spleet tussen WG1 en DE1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1052,7 +1026,7 @@
     {
      "id": "12b",
      "soort": "aandrukken",
-     "zin": "Wrijf strook B2-g4–DE1a aan, ook in de spleet.",
+     "zin": "Wrijf strook WG1–DE1 aan, ook in de spleet.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1295,7 +1269,7 @@
     {
      "id": "16a",
      "soort": "lijmen",
-     "zin": "Lijm strook B2-g4–DE1a en leg hem over de spleet tussen B2-g4 en DE1a.",
+     "zin": "Lijm strook WG1–DE1 en leg hem over de spleet tussen WG1 en DE1.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -1308,7 +1282,7 @@
     {
      "id": "16b",
      "soort": "aandrukken",
-     "zin": "Wrijf strook B2-g4–DE1a aan, ook in de spleet.",
+     "zin": "Wrijf strook WG1–DE1 aan, ook in de spleet.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -1866,7 +1840,7 @@
     {
      "id": "27b",
      "soort": "plaatsen",
-     "zin": "Zet de klep in het vak, de scharniersteun tegen de wand.",
+     "zin": "Zet de klep in het vak, de scharniersteun tegen de achterwand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1879,7 +1853,7 @@
     {
      "id": "27c",
      "soort": "aandrukken",
-     "zin": "Druk de scharniersteun KS1 tegen de wand. Laat drogen onder een gewicht.",
+     "zin": "Druk de scharniersteun KS1 tegen de achterwand. Laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1923,9 +1897,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "804ad14591146b37",
+  "hash": "7db6fdd9e6672a63",
   "stappen": 28,
-  "beelden": 96,
+  "beelden": 94,
   "fouten": []
  }
 }

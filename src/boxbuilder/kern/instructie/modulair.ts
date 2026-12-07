@@ -342,14 +342,17 @@ function malMaat(x: SteunPlaats, mal: Blok3D, h: number): Beeld["maten"][number]
   return { van: hoek, naar: [hoek[0], mal.max[1], hoek[2]], waarde: h, naam: "m", hoofd: true };
 }
 
-/** H27, MR24, HM3: wat in een bak zit en meegaat als hij in zijn cel komt: zijn schotten, zijn steunen en zijn eigen bakken. */
+/**
+ * H27, MR24, HM3: wat in een bak zit en meegaat als hij in zijn cel komt: zijn schotten, zijn steunen en zijn eigen bakken;
+ * KP4, DK10 (stap M, MT12): ook zijn kleppen, dekseltjes en dekken (die zitten er al in).
+ */
 export function inhoudVan(c: Pick<ReceptContext, "samen" | "samenvoegingen">, bak: string): Set<string> {
   const uit = new Set<string>();
   const loop = (id: string) => {
     for (const d of c.samen?.get(id) ?? [id]) {
       if (uit.has(d)) continue;
       uit.add(d);
-      for (const k of c.samenvoegingen.filter((x) => x.cel && x.delen[0] === d)) loop(k.delen.at(-1)!);
+      for (const k of c.samenvoegingen.filter((x) => (x.cel || x.klep || x.dek) && x.delen[0] === d)) loop(k.delen.at(-1)!);
     }
   };
   loop(bak);
@@ -366,8 +369,9 @@ const bakNaam = (id: string, meer: boolean) => `${meer ? "leden" : "lid"}.${id}`
  */
 export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beeld[] {
   const zicht = new Set(c.stap.zichtbaar);
-  // MR24: een scharnierdoos ligt open op de tafel (HM4): de bak komt van boven
-  const hangt = (c.r.scharnieren?.length ?? 0) > 0;
+  // MR24: een scharnierdoos ligt open op de tafel (HM4): de bak komt van boven. KP4 (stap M, MT12): alleen een scharnier
+  // van de doos zelf; de klep van een module (MR29) blijft dicht, ook een klep in de losse bak (die gaat dicht mee)
+  const hangt = (c.r.scharnieren ?? []).some((x) => !x.module);
   const stand = standVan(c.r, hangt ? { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) } : { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => zicht.has(b.id));
   const bakId = s.delen.at(-1)!;
   const meeIds = new Set([...inhoudVan(c, bakId)].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
