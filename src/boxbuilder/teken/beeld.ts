@@ -757,7 +757,9 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   for (const r of b.richtlijnen) {
     const a = P(r.van);
     const c = P(r.naar);
-    uit.push(`<path d="M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}" stroke="${t.actie}" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>`);
+    // IZ9, IZ10 (bouwplan 0.8.7): een rillijn op het vel: gestreept en donker (zoals de rillijn in de uitslag)
+    if (r.ril) uit.push(`<path d="M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}" stroke="${KLEUR.lijn}" stroke-width="0.3" stroke-dasharray="2.5 1.2" fill="none" data-ril="1"/>`);
+    else uit.push(`<path d="M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}" stroke="${t.actie}" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>`);
   }
   // BB6: breuklijn van een afgebroken vel
   for (const p of b.papier.filter((x) => x.breuk)) {
@@ -843,7 +845,7 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   for (const r of b.richtlijnen) {
     const a0 = Pw(r.van);
     const c0 = Pw(r.naar);
-    maten.unshift(`<path d="M${n3(a0.x)} ${n3(a0.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${t.actie}" stroke-width="0.5" stroke-dasharray="1.2 0.8" fill="none" data-richtlijn="1"/>`);
+    maten.unshift(`<path d="M${n3(a0.x)} ${n3(a0.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${r.ril ? KLEUR.lijn : t.actie}" stroke-width="0.5" stroke-dasharray="${r.ril ? "2.5 1.2" : "1.2 0.8"}" fill="none" ${r.ril ? 'data-ril="1"' : 'data-richtlijn="1"'}/>`);
   }
   const klein = l.straal * (b.schaal ?? 1);
   const d = { x: c.x - doel.x, y: c.y - doel.y };

@@ -351,3 +351,6 @@
 | I227 | De netto maat van de gekozen cel op het model | nieuw in 0.8.5 | 3D-weergave, `Maatlaag` (MU10) | – | unit/h27-bediening |
 | I228 | Vakken (W) en Gum (E) op een modulaire ruimte; Shift + Gum = niet bekleden op een module | nieuw in 0.8.5 | `Vakkenpaneel`, `Vakkenopties`, 3D (MU1) | – | unit/h27-bediening, ui/modulair |
 | I229 | Een magneet slepen in 3D, in x en y (dubbelklik = automatisch) | nieuw in 0.8.5 | 3D-weergave met het gereedschap Sluiting P (MM10) | – | ui/modulair (MT7), unit/h28-magneet |
+| I230 | Vouwkarton: de delen van de inzetten, het aantal vellen en de aftekening per vel (SVG opslaan) | nieuw in 0.8.7 | `Vouwkartonpaneel` in de weergave Vellen (H29, MD22) | – | unit/h29-inzet-module (MT29) |
+| I231 | Vouwkarton in de stuklijst: VK1 Inzet l × b, n×, met het materiaal | nieuw in 0.8.7 | `Templateresultaat`, venster Stuklijst (MD22) | `vouwkarton` | unit/h29-inzet-module (MT29) |
+| I232 | De uitslag van elke inzet (snijlijnen, rillijnen, uitsnedes), SVG opslaan | nieuw in 0.8.7 | `VlakUitslagen`, groep Vouwkarton (IZ9, MU45) | – | unit/h29-inzet-module |

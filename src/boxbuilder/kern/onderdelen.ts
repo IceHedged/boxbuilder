@@ -14,7 +14,9 @@ export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | 
   // H27, MR21 (vanaf 0.8.5): de steunen van één vak van een modulaire doos
   | "steun"
   // H27, KP3 (bouwplan 0.8.6): een klep met haar scharniersteun
-  | "klep";
+  | "klep"
+  // H29, IZ11 (bouwplan 0.8.7): een gevouwen inzet van vouwkarton
+  | "inzet";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */

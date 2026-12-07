@@ -9,6 +9,8 @@ import type { Dek, Deur, Kant } from "./boom";
 import { doosMaten } from "./cellen";
 import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
 import { GROEP_LUS } from "./modules";
+import { pasToe, type Gereedschap } from "./gereedschap";
+import type { Uitsnede } from "../bouwstenen/inzet";
 import { DEK_PAS } from "./pasregels";
 import { voorbeeld } from "./voorbeelden";
 
@@ -315,4 +317,49 @@ export const DEURTJE: ModuleSoort<Ontwerp> = {
     { code: "kader-deurDeksel", remedie: "melding.kader-deurDeksel.remedie" },
   ],
   tests: ["tests/h27-deurtje.test.ts", "tests/h27-bediening-g.test.ts"],
+};
+
+/** MD18 (bouwplan 0.8.7): de hoogte en de speling van een inzet; vrij te geven. */
+export const MAAT_INZET = { hoogte: "inzetHoogte", speling: "inzetSpeling" } as const;
+
+/** Een voorbeeld met een gereedschap op een cel (zoals de gebruiker het doet, MU34). */
+const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+  const n = pasToe(o, g, pad);
+  if ("reden" in n) throw new Error(`H29: het voorbeeld wordt geweigerd: ${n.reden}`);
+  return n;
+};
+const FLES: Uitsnede = { vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" };
+
+/** H29, IZ1, IZ3, IZ9, IZ14, IZ16 (bouwplan 0.8.7): de inzetten. AR3 (1): geen karton, wel vouwkarton. */
+function inzetUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.inzetten ?? [];
+  const eerste = soorten[0];
+  // IZ14: de inzet gaat recht omhoog uit de cel; erin: recht omlaag
+  const deel = deelVan({ r, ids: soorten.map((z) => z.id) }, () => [0, -1, 0]);
+  return {
+    karton: [],
+    vouwkarton: r.vouwkarton ?? [],
+    afgeleid: eerste ? { [MAAT_INZET.hoogte]: eerste.maten.hoogte, [MAAT_INZET.speling]: eerste.maten.speling } : {},
+    ...deel,
+    beweging: [],
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => INZET.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** H29 (bouwplan 0.8.7): de gevouwen inzet. `proef` tot stap F (MU34–MU45). */
+export const INZET: ModuleSoort<Ontwerp> = {
+  id: "inzet",
+  naam: "module.inzet",
+  bereken: inzetUitvoer,
+  voorbeelden: [
+    metGereedschap(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0"),
+    metGereedschap(metGereedschap(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [FLES] }, "0.0.0"),
+  ],
+  begrippen: { [MAAT_INZET.hoogte]: { begrip: "hoogte", plaats: "binnen" }, [MAAT_INZET.speling]: { begrip: "speling", plaats: "binnen" } },
+  teksten: ["hkop.inzet", "huitleg.inzet", "beeld.inzetOmtrek", "beeld.inzetUitsnede", "beeld.inzetUitsnedes", "beeld.inzetRillen", "beeld.inzetVouwen", "beeld.inzetLijmlippen", "beeld.inzetInVak", "beeld.inzetInVakken", "beeld.inzetControle", "rolkort.inzet", "rolkort.lijmlip", "symbool.ril", "stuklijst.vouwkarton", "stuklijst.vouwkartonDeel"],
+  meldingen: (["inzetPlateau", "inzetLaag", "inzetHoog", "inzetVoorwerp", "inzetRand", "inzetOverlap"] as const).map((c) => ({ code: `kader-${c}`, remedie: `melding.kader-${c}.remedie` })),
+  tests: ["tests/h29-inzet.test.ts", "tests/h29-inzet-module.test.ts"],
 };

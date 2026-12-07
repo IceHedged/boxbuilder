@@ -9,7 +9,8 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
-import { bakIn, deurIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
+import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -304,6 +305,26 @@ export interface CelMaten extends NiveauMaat {
   lade?: LadeInCel;
   /** DT1–DT3 (bouwplan 0.8.6): het deurtje in deze cel (alleen in een cel van de doos). */
   deur?: DeurInCel;
+  /** H29, IZ1, IZ3 (bouwplan 0.8.7): de gevouwen inzet in deze cel. */
+  inzet?: InzetInCel;
+}
+
+/** H29, IZ3, IZ7 (bouwplan 0.8.7): een inzet in haar cel: de cel (lengte, breedte, hoogte), de maten en de hoek (x, y). */
+export interface InzetInCel {
+  bron: Inzet;
+  cel: InzetCel;
+  maten: InzetMaten;
+  /** De hoek van de buitenmaat van de inzet in de ruimte: midden in de cel, met de speling rondom. */
+  x: number;
+  y: number;
+}
+
+/** H29, IZ3, IZ7, MD18: de maten van een inzet in een cel; de speling en de hoogte uit de parameters van de gebruiker. */
+export function inzetInCel(bron: Inzet, vlak: { lengte: number; breedte: number; x: number; y: number }, hoogte: number): InzetInCel {
+  const cel: InzetCel = { lengte: vlak.lengte, breedte: vlak.breedte, hoogte };
+  const opties = { ...(bron.speling ? { speling: bron.speling.waarde } : {}), ...(bron.hoogte?.status === "vastgezet" ? { hoogte: bron.hoogte.waarde } : {}) };
+  const maten = inzetMaten(cel, opties, bron.uitsnedes);
+  return { bron, cel, maten, x: vlak.x + (vlak.lengte - maten.plateau.lengte) / 2, y: vlak.y + (vlak.breedte - maten.plateau.breedte) / 2 };
 }
 
 export interface RuimteMaten {
@@ -358,6 +379,9 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // LC1 (c): een lade staat alleen in een cel van de doos
         const lade = ladeIn(n.bron);
         if (lade && voor.length === 0) return { ...cel, lade: ladeInCel(lade, n, v, netto, Hr, t, p, sl) };
+        // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
+        const inzet = inzetIn(n.bron);
+        if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
         const bron = bakIn(n.bron);
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)

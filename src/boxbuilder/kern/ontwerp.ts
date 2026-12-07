@@ -202,8 +202,15 @@ export interface Papiersoort {
   naam: string;
   kleur: string;
   vellen: Vel[];
-  /** F3: linnen is een papiersoort (dikte l, vel = baan). Ontbreekt = papier (H16.3). */
-  soort?: "papier" | "linnen";
+  /**
+   * F3: linnen is een papiersoort (dikte l, vel = baan). Ontbreekt = papier (H16.3). H29, MD21 (bouwplan 0.8.7):
+   * vouwkarton is een eigen categorie (de inzet; niet in het palet van de bekleding).
+   */
+  soort?: "papier" | "linnen" | "vouwkarton";
+  /** MD21 (bouwplan 0.8.7): het gewicht in g/m² (vouwkarton). */
+  gewicht?: number;
+  /** MD21 (bouwplan 0.8.7): de dikte in mm (vouwkarton). */
+  dikte?: number;
   /** K15: linnen op rol: de breedte in mm (standaard 1000); de app geeft de lengte. Ontbreekt = vel. */
   rol?: number;
   /** H16.6, PS1: vaste rol in het palet; ontbreekt = extra rol (Sierpapier 4 …) of een bestand van 0.4. */

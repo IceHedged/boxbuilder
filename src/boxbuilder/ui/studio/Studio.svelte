@@ -30,6 +30,9 @@
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
   import Maatinvoer from "../Maatinvoer.svelte";
   import { LINNEN, OPLICHTEN, PEN } from "../../drie-d/kleuren";
+  import Vouwkartonpaneel from "../Vouwkartonpaneel.svelte";
+  import { GROEP_INZET } from "../../kern/modulair/module/inzet";
+  import { vouwkartonVan } from "../../kern/vouwkarton";
   import type { VeldOpModel } from "../getalregels";
   import { berekenMaten } from "../../kern/maten";
   import { controleerBoek } from "../../../koppeling/controleer";
@@ -403,6 +406,8 @@
       if (Object.keys(staat.ontwerp.lusjes).length === 0) delete staat.ontwerp.lusjes;
     }
   }
+  // H29, MD21 (bouwplan 0.8.7): de inzet in de kleur van zijn vouwkarton
+  const inzetKleur = $derived(vouwkartonVan(staat.ontwerp).kleur);
   const linnenKleur = $derived(staat.ontwerp.papiersoorten?.find((p) => p.soort === "linnen")?.kleur ?? LINNEN);
   const scharnierVan = (b: Blok3D | null) => (b && b.groep.startsWith("scharnier-") ? (linnenScharnieren.find((s) => b.id.startsWith(`${s.id}:`)) ?? null) : null);
   function opZweef(b: Blok3D | null, zijde: number | null) {
@@ -1474,7 +1479,7 @@
     {#if staat.weergave === "3d"}
       <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken")} onwijs={opWijs} geest={celGeest}
         blokken={[...blokkenInBeeld, ...sluitDelen, ...magneetDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
-        kleuren={{ pen: PEN, band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+        kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht} doorsnede={modulair && staat.weergave === "3d" ? doorsnede : 0}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
@@ -1491,11 +1496,12 @@
         {/snippet}
       </Weergave3D>
     {:else if staat.weergave === "uitslagen"}
-      <div class="blad" class:rechtsvrij={vensters.eigenschappen || vensters.bekleding} class:bovenvrij={vensters.palet && !vrij}><VlakUitslagen uitslagen={vlakUitslagen} /></div>
+      <div class="blad" class:rechtsvrij={vensters.eigenschappen || vensters.bekleding} class:bovenvrij={vensters.palet && !vrij}><VlakUitslagen uitslagen={vlakUitslagen} vouwkarton={resultaat.vouwkarton ?? []} /></div>
     {:else}
       <!-- 6.10: Vellen = de indeling van papier en grijsbord -->
       <div class="blad vellen" class:rechtsvrij={vensters.eigenschappen || vensters.bekleding} class:bovenvrij={vensters.palet && !vrij}>
         <Papierpaneel resultaten={papier} />
+        <Vouwkartonpaneel {resultaat} />
         <Grijsbordpaneel {stuklijst} />
       </div>
     {/if}

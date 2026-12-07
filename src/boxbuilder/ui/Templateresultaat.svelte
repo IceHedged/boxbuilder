@@ -8,6 +8,9 @@
   import Stuklijst from "./Stuklijst.svelte";
   import Papierlijst from "./Papierlijst.svelte";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
+  import { vouwkartonVan } from "../kern/vouwkarton";
+  import { staat } from "./staat.svelte";
+  import { inzetNaam } from "./uitslagnamen";
 
   let { resultaat, stuklijst, dikte, papier }: { resultaat: TemplateResultaat; stuklijst: StuklijstData; dikte: number; papier: PapierPerVlak[] } = $props();
 
@@ -33,6 +36,15 @@
   {/each}
   <!-- plan 0.3, hoofdstuk 5: papier per soort; linnen is een papiersoort (F3) -->
   <Papierlijst resultaten={papier} />
+  {#if resultaat.vouwkarton?.length}
+    <!-- H29, MD22 (bouwplan 0.8.7): het vouwkarton als eigen groep -->
+    <h3>{t("stuklijst.vouwkarton")}</h3>
+    <ul class="band" data-testid="vouwkarton">
+      {#each resultaat.vouwkarton as d (d.id)}
+        <li>{d.code} {vul(t("stuklijst.vouwkartonDeel"), { naam: inzetNaam(d.id), l: g(d.uitslag.lengte), b: g(d.uitslag.breedte), n: String(d.aantal) })} · {vouwkartonVan(staat.ontwerp, d.materiaal).naam}</li>
+      {/each}
+    </ul>
+  {/if}
   {#if resultaat.sluiting}
     {@const s = resultaat.sluiting}
     <h3>{t("resultaat.sluiting")}</h3>

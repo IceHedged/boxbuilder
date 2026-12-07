@@ -111,6 +111,13 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const as = lijn([[cx, Y(0.08)], [cx, Y(0.95)]], zw, d * 0.8, ` stroke-dasharray="${n3(s * 0.08)} ${n3(s * 0.06)}"`);
       return `<g data-symbool="halveSlag">${as}<path d="M${n3(cx - rx)} ${n3(cy)} A${n3(rx)} ${n3(ry)} 0 0 0 ${n3(cx + rx)} ${n3(cy)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx + rx, cy - 0.01], [0, -1], s * 0.16, zw)}</g>`;
     }
+    case "ril": {
+      // H29, IZ10 (bouwplan 0.8.7): een vouwbeen (schuin, de punt linksonder) op een gestreepte rillijn: rillen
+      const g = (inhoud: string) => `<g transform="translate(${n3(X(0.56))} ${n3(Y(0.42))}) rotate(-40) scale(${n3(s / 10)})">${inhoud}</g>`;
+      const been = `<path d="M-0.9 -4.8 L0.9 -4.8 L0.9 2.6 Q0 4.6 -0.9 2.6 Z" fill="#efe6d2" stroke="${zw}" stroke-width="0.22"/>`;
+      const rillijn = lijn([[X(0.04), Y(0.9)], [X(0.96), Y(0.9)]], zw, d * 0.8, ` stroke-dasharray="${n3(s * 0.1)} ${n3(s * 0.06)}"`);
+      return `<g data-symbool="ril">${rillijn}${g(been)}</g>`;
+    }
     case "herhaal":
       return `<g data-symbool="herhaal"><text x="${n3(X(0.5))}" y="${n3(Y(0.68))}" font-family="sans-serif" font-size="${n3(s * 0.5)}" text-anchor="middle" font-weight="bold" fill="${zw}">${tekst ?? "× n"}</text></g>`;
   }

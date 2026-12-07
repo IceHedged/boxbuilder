@@ -17,6 +17,23 @@ const parameter = (waarde: z.ZodNumber) =>
     status: z.enum(["afgeleid", "vastgezet"]),
   });
 
+// bouwplan 0.8.7, MD19, MD20: een uitsnede van een inzet en haar voorwerp (een kopie van de maten)
+const vormUitsnede = z.enum(["rechthoek", "afgerond", "cirkel", "ovaal", "veelhoek"]);
+const uitsnede = z.object({
+  vorm: vormUitsnede,
+  x: maat,
+  y: maat,
+  l: positief,
+  b: positief,
+  straal: nietNegatief.optional(),
+  punten: z.array(z.tuple([maat, maat])).optional(),
+  draai: maat.optional(),
+  soort: z.enum(["open", "lippen"]),
+  vinger: z.boolean().optional(),
+  voorwerp: z.object({ id: z.string(), naam: z.string().max(80), vorm: vormUitsnede, l: positief, b: positief, h: positief }).optional(),
+  speling: nietNegatief.optional(),
+});
+
 const punt3 = z.object({ x: maat, y: maat, z: maat });
 
 // H12, plan 0.2 2.2: vakindeling.
@@ -48,6 +65,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional() }),
                 // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
                 z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() }),
+                // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
+                z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
               ])
               .optional(),
             // bouwplan 0.8.6, MD7, MD9: het dek op de cel
@@ -124,7 +143,10 @@ const ontwerpSchema = z.object({
         naam: z.string(),
         kleur: z.string(),
         // H16.1, F3
-        soort: z.enum(["papier", "linnen"]).optional(),
+        soort: z.enum(["papier", "linnen", "vouwkarton"]).optional(),
+        // bouwplan 0.8.7, MD21: gewicht en dikte van vouwkarton
+        gewicht: positief.optional(),
+        dikte: positief.optional(),
         // K15: linnen op rol (breedte)
         rol: positief.optional(),
         // H16.6, PS1: vaste rol in het palet

@@ -62,7 +62,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
   if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
   const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
@@ -80,6 +80,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     ...(mod.linnenScharnieren.length ? { linnenScharnieren: mod.linnenScharnieren.map((s) => opStuk(s, wanden.blokken)) } : {}),
     segmenten: { ...basis.segmenten, ...mod.segmenten },
     ...(mod.band.length ? { band: [...(basis.band ?? []), ...mod.band] } : {}),
+    // IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton
+    ...(mod.vouwkarton.length ? { vouwkarton: mod.vouwkarton } : {}),
     // DR4 (bouwplan 0.8.6): de mallen van de richels bij de hulpmiddelen (GV3)
     ...(mod.hulpmiddelen.length ? { hulpmiddelen: [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen] } : {}),
     meldingen,

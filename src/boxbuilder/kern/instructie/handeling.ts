@@ -115,6 +115,8 @@ export interface BeeldPijl {
 export interface Richtlijn {
   van: Vec3;
   naar: Vec3;
+  /** IZ9, IZ10 (bouwplan 0.8.7): een rillijn op een vel vouwkarton (gestreept, donker), geen richtlijn van een beweging. */
+  ril?: true;
 }
 
 /** BT8, HM8: een maat die de lezer voor deze handeling nodig heeft. */
@@ -139,13 +141,13 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
 /**
  * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
  * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
  */
-export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag"];
+export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril"];
 
 export interface BeeldSymbool {
   soort: SymboolSoort;
@@ -267,7 +269,8 @@ export interface Beeld {
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
   karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string }[];
+  /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];
   drogen?: Tekst;
   /** W9 (X11, H17.5, H19.4, H13): korte regels onder "Let op": laaghoogte, deellijn, plaats van de sluitingen. */

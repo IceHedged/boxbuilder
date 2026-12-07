@@ -17,6 +17,8 @@ import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, 
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
+import { vouwkartonVan } from "../vouwkarton";
+import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
@@ -48,8 +50,11 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   lusje: lusjeStap,
   // GP2, GP4 (bouwplan 0.8.6): het lipje en de knop (instructie/greep.ts)
   greep: greepStap,
-  samenvoegen,
+  // H29, IZ10 (f), (g) (bouwplan 0.8.7): de inzet in zijn vak (instructie/inzet.ts)
+  samenvoegen: (c) => (c.stap.samenvoeging?.startsWith("inzetPlaatsen.") ? inzetPlaatsen(c) : samenvoegen(c)),
   klaar,
+  // H29, IZ10 (bouwplan 0.8.7): de inzet van vouwkarton (instructie/inzet.ts)
+  vouwkarton: inzetStap,
 };
 
 export interface BeeldmodelUit {
@@ -72,7 +77,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   // SN4: een strook over een andere strook ligt erbovenop
   const alle = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
   // BT1–BT3 (BB5): alleen het papier dat het ontwerp gebruikt
-  const gebruikt = [...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k);
+  // H29, IZ2 (bouwplan 0.8.7): ook de kleur van het vouwkarton van de inzetten (BT3: dicht bij karton → een patroon)
+  const gebruikt = [...[...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k), ...(r.modulair?.inzetten ?? []).map((z) => vouwkartonKleur(o, z))];
   const kleuren = kiesKleuren(gebruikt);
   const fouten: string[] = [];
   // HM4, N52: de plaat van de kast per onderdeel, uit de samenvoegingen
@@ -324,7 +330,13 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     }
   }
   const hulp: Tekst[] = [];
-  if (s.soort === "karton") hulp.push(zin("hulp.mes"));
+  // H29, IZ2, IZ10 (bouwplan 0.8.7): het vel vouwkarton van de inzet, met de maat van de uitslag
+  const inzet = s.soort === "vouwkarton" ? inzetVan(c) : undefined;
+  if (inzet) {
+    const naam = vouwkartonVan(c.o, inzet.materiaal).naam;
+    uitPapier.push({ naam, kleur: kleurVan(c, inzet), codes: [inzet.code], maat: `${g(inzet.uitslag.lengte)} × ${g(inzet.uitslag.breedte)}`, vouwkarton: true });
+    hulp.push(zin("hulp.mes"), zin("hulp.vouwbeen"), zin("hulp.lijm"));
+  } else if (s.soort === "karton") hulp.push(zin("hulp.mes"));
   // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
   // GP4 (bouwplan 0.8.6): de knop: een priem voor het gat, geen lijm
   else if (s.soort === "greep" && s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));

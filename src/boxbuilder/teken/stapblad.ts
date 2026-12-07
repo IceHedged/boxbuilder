@@ -150,7 +150,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     } else y += 1.5;
   }
   if (n.papier.length) {
-    regel(tk.t("nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
+    regel(tk.t(n.papier.every((p) => p.vouwkarton) ? "nodig.vouwkarton" : "nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
     for (const p of n.papier) {
       uit.push(`<circle cx="${X + 3.5}" cy="${n3(y - 1)}" r="1.5" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
       regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);

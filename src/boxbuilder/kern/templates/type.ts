@@ -1,4 +1,5 @@
 // Plan 0.2, 2.1: wat elke template teruggeeft en wat het register over een template weet.
+import type { Vouwkartondeel } from "../modulair/module/inzet";
 import type { Blok, Plaat, Rechthoek } from "../bouwstenen/karton";
 import type { VakMaten } from "../bouwstenen/vakindeling";
 import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
@@ -124,6 +125,8 @@ export interface TemplateResultaat {
   botsing?: boolean;
   /** H27, MR21 (bouwplan 0.8.5): de modules van een modulaire doos (steunen, losse bakken) voor het bouwplan. */
   modulair?: ModulairPlan;
+  /** H29, IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton (de gevouwen inzetten), elk met omtrek, snijlijnen en rillijnen. */
+  vouwkarton?: Vouwkartondeel[];
   /** H17, BT1: bakkentoren: per laag de helft en de onderkant van de bak. */
   lagen?: { i: number; helft: "A" | "B"; y0: number }[];
 }

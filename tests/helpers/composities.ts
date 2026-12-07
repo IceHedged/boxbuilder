@@ -626,6 +626,30 @@ function l086(met: (naam: string, stappen: [Gereedschap, string][], maat?: (type
   ];
 }
 
+/**
+ * Bouwplan 0.8.7, stap D (MT27, MT33, het deel van de inzet): de inzet zonder uitsnede en met één open rechthoek, in de
+ * doos, in vakken (IZ16), in een losse bak, op een niveau, onder een deksel en in een scharnierdoos, elk met de
+ * gereedschappen gemaakt. De hele paarsgewijze matrix van 0.8.7 volgt in stap K.
+ */
+function d087(met: (naam: string, stappen: [Gereedschap, string][], maat?: (typeof MODULAIR_MATEN)[number]) => Compositie, twee: Vakindeling): Compositie[] {
+  const inzet = (pad: string): [Gereedschap, string] => [{ soort: "inzet" } as Gereedschap, pad];
+  const open = (pad: string, l: number, b: number): [Gereedschap, string] => [{ soort: "uitsnedes", uitsnedes: [{ vorm: "rechthoek", x: 60, y: 40, l, b, soort: "open" }] } as Gereedschap, pad];
+  const drie: [Gereedschap, string][] = [[{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, ""], [{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, ""]];
+  return [
+    met("inzet", [inzet("0.0.0")]),
+    met("inzet", [inzet("0.0.0")], MODULAIR_MATEN[1]),
+    met("inzet-open", [inzet("0.0.0"), open("0.0.0", 80, 40)]),
+    met("inzet-open", [inzet("0.0.0"), open("0.0.0", 60, 30)], MODULAIR_MATEN[1]),
+    met("inzet-drie-vakken", [...drie, inzet("0.0.0"), inzet("0.1.0"), inzet("0.2.0")]),
+    met("inzet-twee-soorten", [[{ soort: "indeling", vakindeling: twee }, ""], inzet("0.0.0"), inzet("0.1.0"), open("0.1.0", 50, 30)]),
+    met("inzet-naast-bak", [[{ soort: "indeling", vakindeling: twee }, ""], inzet("0.0.0"), [{ soort: "bak" }, "0.1.0"]]),
+    met("inzet-in-bak", [[{ soort: "bak" }, "0.0.0"], inzet("0.0.0/0.0.0")]),
+    met("inzet-onder-niveau", [[{ soort: "niveau" }, "0.0.0"], inzet("0.0.0")]),
+    met("inzet-deksel", [[{ soort: "deksel", aan: true }, ""], inzet("0.0.0")]),
+    met("inzet-scharnier", [[{ soort: "basis", basis: "scharnier" }, ""], inzet("0.0.0"), open("0.0.0", 80, 40)]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -664,6 +688,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...k086(met, twee),
     // bouwplan 0.8.6, stap L (K5, MR27, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem
     ...l086(met),
+    // bouwplan 0.8.7, stap D (H29): de inzet
+    ...d087(met, twee),
   ];
 }
 

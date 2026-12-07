@@ -10,6 +10,7 @@ import { onderdelenVan } from "../onderdelen";
 import { lusjeBlokken, sluitingBlokken } from "../sluiting3d";
 import type { TemplateResultaat } from "../templates";
 import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { vouwkartonVan } from "../vouwkarton";
 import { vlakIndexen, vlakkenVan } from "../zicht";
 import type { Beeld, BeeldPapier, Materiaal } from "./handeling";
 import { normaalVan } from "./raster";
@@ -81,6 +82,16 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     }
     if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);
     if (s.soort === "greep" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (grepen.has(id) && perBlok.get(id)?.groep === s.greep) blokken.add(id);
+    // H29, IZ2 (bouwplan 0.8.7): na de vouwkartonstap bestaan alle exemplaren van de inzet, elk zijvlak in vouwkarton
+    if (s.soort === "vouwkarton" && s.onderdeel) {
+      const z = r.modulair?.inzetten?.find((x) => x.id === s.onderdeel);
+      const kleur = vouwkartonVan(o, z?.materiaal).kleur;
+      for (const id of (z?.exemplaren ?? []).flatMap((e) => e.blokken)) {
+        blokken.add(id);
+        const b = perBlok.get(id);
+        if (b) for (const v of vlakkenVan(b)) materiaal.set(sleutel(id, v.index), { soort: "papier", rol: "vouwkarton", kleur, vlak: "", stap: s.nummer });
+      }
+    }
     // WS2: na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het papier van v
     if (s.vlak) {
       const v = perVlak.get(s.vlak);

@@ -17,6 +17,7 @@ import { bouwBakken } from "./module/bak";
 import { bouwLades } from "./module/lade";
 import { bouwCelSchotten, bouwSteunen, meldKantelen } from "./module/drager";
 import { type KlepCel, bouwKleppen } from "./module/klep";
+import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
 import { type BakSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat } from "./module/gedeeld";
 
 export * from "./module/gedeeld";
@@ -39,6 +40,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const kleppen: KlepCel[] = [];
   const ladeCellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto: RuimteMaten["netto"] }[] = [];
   const deurCellen: DeurCel[] = [];
+  const inzetCellen: InzetCelPlaats[] = [];
   // V111 (voorstel, stap L): de vakken van een eigen ruimte (MD13) tellen door na de vakken van de ruimte van hun
   // gastheer (de doos: vak 1; de drie vakken van de eigen ruimte daarin: vak 2, 3, 4). Zo heeft elk vak een eigen nummer
   // in de namen van de onderdelen ("Steunen in vak 4"), ook als de eigen ruimte zelf "vak 1" heet.
@@ -71,6 +73,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         if (n.lade) ladeCellen.push({ cel: n, vak: vakNr, oorsprong: o, netto: rm.netto });
         // DT1–DT3 (bouwplan 0.8.6): een deurtje in een cel van de doos; een opening die niet past, meldt het kader (OP3)
         if (n.deur && !n.deur.weigering) deurCellen.push({ cel: n, vak: vakNr, oorsprong: o, netto: rm.netto });
+        // IZ1, IZ12 (bouwplan 0.8.7): een gevouwen inzet op de vloer van de cel (van de doos of van een losse bak)
+        if (n.inzet) inzetCellen.push({ cel: n, vak: vakNr, oorsprong: o, gast });
         // MR27, DR6 (MD13): de eigen ruimte van de cel begint op haar vloer, in haar hoek; haar cellen horen bij dezelfde gastheer
         if (n.eigen) {
           const vloer = vloerOnder(n.niveau);
@@ -109,7 +113,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   // K5, DK4 (stap L): de samenvoeging "dek plaatsen" van een tussenbodem (zie de dekken hieronder)
   const dekPlaatsenVan = (x: Vloerplaat) => `dekPlaatsen.tussenbodem.${gastId(x.gast)}.${x.vak}.${x.niveau}`;
 
-  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen }, hulpmiddelen: [], meldingen: [], lades: [], scharnieren: [], linnenScharnieren: [] };
+  const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen }, hulpmiddelen: [], meldingen: [], lades: [], scharnieren: [], linnenScharnieren: [], vouwkarton: [] };
 
   // 2. steunen (MR2, MR12, MR13; DR2, DR11): module/drager.ts
   bouwSteunen(steunen, uit, gastId, dekPlaatsenVan, t, p);
@@ -132,6 +136,9 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   // 9. DT1–DT7, GP1 (bouwplan 0.8.6): de deurtjes, met hun linnen en hun aanslag
   bouwDeuren(deurCellen, uit, t, p);
 
+  // 10. IZ1, IZ9, IZ14, IZ16 (bouwplan 0.8.7): de gevouwen inzetten
+  uit.vouwkarton.push(...bouwInzetten(inzetCellen, uit, gastId));
+
   // 5. DR7, V29: een bak die alleen op dragende schotten rust: module/drager.ts
   meldKantelen(uit, schottenVan, p);
   return uit;
@@ -143,7 +150,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
  */
 export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan {
   const plan = r.modulair;
-  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length && !plan.deuren?.length)) return basis;
+  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length && !plan.deuren?.length && !plan.inzetten?.length)) return basis;
   const vanBlok = new Map<string, { deel: string; exemplaar: string }>();
   for (const d of plan.dekken ?? []) vanBlok.set(d.blok, { deel: d.id, exemplaar: "1" });
   for (const s of plan.steunen) s.exemplaren.forEach((ex, e) => ex.forEach((x) => vanBlok.set(x.blok, { deel: s.id, exemplaar: String(e + 1) })));
@@ -159,6 +166,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       ex.blokken.forEach((id) => vanBlok.set(id, { deel: d.id, exemplaar: String(e + 1) }));
       vanBlok.set(ex.aanslag, { deel: d.aanslag.id, exemplaar: String(e + 1) });
     });
+  // IZ11 (bouwplan 0.8.7): de inzet is één onderdeel per soort (× n)
+  for (const z of plan.inzetten ?? []) z.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: z.id, exemplaar: String(e + 1) })));
   const def = (id: string, soort: OnderdeelDef["soort"]): OnderdeelDef => ({ id, soort, bij: (z) => vanBlok.get(z.id)?.deel === id, exemplaar: (z) => vanBlok.get(z.id)?.exemplaar ?? "1" });
   // de volgorde (BV1): per gastheer eerst zijn steunen, dan zijn bakken (met hun eigen steunen en bakken)
   const delen: OnderdeelDef[] = [];
@@ -172,6 +181,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       delen.push(def(b.id, "bak"));
       na(b.id);
     }
+    // IZ11 (bouwplan 0.8.7): de inzetten in de cellen van deze gastheer
+    for (const z of (plan.inzetten ?? []).filter((x) => x.gastheer === gast)) delen.push(def(z.id, "inzet"));
   };
   na("bak");
   // LC8 (bouwplan 0.8.6): de lades (soort lade), na de bakken van de doos; gelijke lades zijn één onderdeel (× n)
@@ -352,8 +363,34 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     const vakken = new Set(d.exemplaren.map((e) => e.vak));
     for (const x of samen.filter((y) => y.dek && y.dek.gastheer === "bak" && vakken.has(y.dek.vak))) x.na = [...(x.na ?? []), `aanslagPlaatsen.${d.id}`];
   }
-  // het deksel van de basisdoos komt als laatste: eerst de bakken, de lades, de dekseltjes en de kleppen erin
-  const top = [...plan.bakken.filter((b) => b.gastheer === "bak").map(passen), ...(plan.lades ?? []).map(ladePassen), ...kleppen];
+  // IZ11, IZ14 (bouwplan 0.8.7): inzet plaatsen: los (schuif, recht omlaag in de cel); de inzet blijft in de cel. Ná de
+  // dragers van het vak; vóór het dek op de cel of erboven, vóór "bak passen" van zijn losse bak en vóór het deksel.
+  const inzetten = (plan.inzetten ?? []).map((z) => {
+    const id = `inzetPlaatsen.${z.id}`;
+    const vakken = new Set(z.exemplaren.map((e) => e.vak));
+    const meer = z.exemplaren.length > 1;
+    const dragers = plan.steunen.filter((x) => x.gastheer === z.gastheer && vakken.has(x.vak)).map(plaatsenId);
+    const g = (x: number) => String(x).replace(".", ",");
+    samen.push({
+      id,
+      delen: [z.gastheer, z.id],
+      verbinding: "schuif",
+      blijftIn: true,
+      na: dragers,
+      kop: { sleutel: `samen.inzetPlaatsen.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${z.id}` }, waarden: { vak: String(z.exemplaren[0]!.vak) } },
+      uitleg: { sleutel: "samen.inzetPlaatsen.uitleg", waarden: { s: g(z.maten.speling), h: g(z.maten.hoogte) } },
+    });
+    // het dek op dezelfde cel of erboven (dezelfde gastheer, hetzelfde vak) komt erna
+    for (const x of samen.filter((y) => y.dek && y.dek.gastheer === z.gastheer && z.exemplaren.some((e) => e.vak === y.dek!.vak && e.niveau <= y.dek!.niveau))) x.na = [...(x.na ?? []), id];
+    // KP2, KP4: een dekseltje of klep op het vak gaat er pas op als de inzet erin staat
+    for (const x of samen.filter((y) => y.klep && y.klep.gastheer === z.gastheer && y.klep.exemplaren.some((e) => vakken.has(e.vak)))) x.na = [...(x.na ?? []), id];
+    // een inzet in een losse bak: de bak is pas af als de inzet erin staat
+    const gp = samen.find((x) => x.id === `bakPassen.${z.gastheer}`);
+    if (gp) gp.na = [...(gp.na ?? []), id];
+    return { id, gastheer: z.gastheer };
+  });
+  // het deksel van de basisdoos komt als laatste: eerst de bakken, de lades, de dekseltjes, de kleppen en de inzetten erin
+  const top = [...plan.bakken.filter((b) => b.gastheer === "bak").map(passen), ...(plan.lades ?? []).map(ladePassen), ...kleppen, ...inzetten.filter((x) => x.gastheer === "bak").map((x) => x.id)];
   const basisSamen = basis.samen.map((x) => (x.verbinding === "schuif" && x.delen.includes("deksel") ? { ...x, na: [...(x.na ?? []), ...top] } : x));
   // MR21: de volgorde van de onderdelen: bak, (schotten,) steunen, losse bakken, en dan de rest van de basisdoos (kast, deksel)
   const i = basis.delen.findIndex((d) => d.id === "bak") + 1;

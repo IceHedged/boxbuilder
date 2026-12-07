@@ -1,4 +1,5 @@
 // H27, bouwplan 0.8.7 HS10: wat de modules delen: de groepen, de gegevens voor het bouwplan en de hulpjes. Geen DOM.
+import type { InzetSoort, Vouwkartondeel } from "./inzet";
 import { type Bekledingsvlak } from "../../bekleding/vlakken";
 import { type Plaat } from "../../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
@@ -313,6 +314,8 @@ export interface ModulairPlan {
   openingen?: WandOpening[];
   /** DT1–DT8 (bouwplan 0.8.6): de deurtjes, per soort. */
   deuren?: DeurSoort[];
+  /** IZ1, IZ11, IZ16 (bouwplan 0.8.7): de gevouwen inzetten, per soort. */
+  inzetten?: InzetSoort[];
   /** Alle cellen van het ontwerp, de doos eerst (ook van een lege basisdoos). */
   cellen: CelPlaats[];
 }
@@ -334,6 +337,8 @@ export interface ModuleDelen {
   scharnieren: Scharnier[];
   /** KP4 (bouwplan 0.8.6): de linnen stroken van de kleppen. */
   linnenScharnieren: LinnenScharnier[];
+  /** IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton (de inzetten). */
+  vouwkarton: Vouwkartondeel[];
 }
 
 export const LETTERS = "abcdefghijklmnopqrstuvwxyz";

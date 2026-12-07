@@ -3,7 +3,6 @@
 // (IZ2: vouwkarton wordt niet bekleed). B6, G12: deze functie deelt geen code met de andere bouwsteen voor vakken.
 // Alle maten in mm; intern exact, afronden op één plaats (H1.1).
 import { rondKarton } from "../afronden";
-import type { TemplateMelding } from "../templates/type";
 
 /** IZ2, MD21, IZ3, IZ8: de standaardwaarden. */
 export const INZET = {
@@ -169,33 +168,36 @@ function uitsnedeVorm(u: Uitsnede): Punt[] {
   }
 }
 
-/** IZ7, IZ13, IZ15 (INV8): de meldingen bij deze inzet. Leeg = goed. */
-export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: Uitsnede[] = []): TemplateMelding[] {
+/** IZ7, IZ13, IZ15: de kaders van een inzet (in de lijst van de kaders: melding "kader-<code>", weigering "weiger.<code>"). */
+export type InzetKadercode = "inzetPlateau" | "inzetLaag" | "inzetHoog" | "inzetVoorwerp" | "inzetRand" | "inzetOverlap";
+
+/** IZ7, IZ13, IZ15 (INV8): de kaders die deze inzet breekt. Leeg = goed. */
+export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: Uitsnede[] = []): { code: InzetKadercode; waarden: Record<string, number> }[] {
   const m = inzetMaten(cel, opties, uitsnedes);
-  const uit: TemplateMelding[] = [];
+  const uit: { code: InzetKadercode; waarden: Record<string, number> }[] = [];
   // IZ13: plateau ten minste 40 × 40.
-  if (m.plateau.lengte < INZET.minPlateau || m.plateau.breedte < INZET.minPlateau) uit.push({ code: "inzet-plateau", waarden: { lengte: m.plateau.lengte, breedte: m.plateau.breedte, min: INZET.minPlateau } });
+  if (m.plateau.lengte < INZET.minPlateau || m.plateau.breedte < INZET.minPlateau) uit.push({ code: "inzetPlateau", waarden: { lengte: m.plateau.lengte, breedte: m.plateau.breedte, min: INZET.minPlateau } });
   const lippen = voorwerpenVan(uitsnedes).filter((v) => v.lippen);
   // IZ7: met lippen raakt het voorwerp het deksel als de berekende hoogte kleiner is dan 10.
-  if (!m.hoogteVast && lippen.length > 0 && m.hoogte < INZET.minHoogte) uit.push({ code: "inzet-voorwerpHoog", waarden: { hoogte: m.hoogte, cel: cel.hoogte } });
+  if (!m.hoogteVast && lippen.length > 0 && m.hoogte < INZET.minHoogte) uit.push({ code: "inzetVoorwerp", waarden: { hoogte: m.hoogte, cel: cel.hoogte } });
   // IZ13: zijden ten minste 10 en ten hoogste de cel − 3.
-  else if (m.hoogte < INZET.minHoogte) uit.push({ code: "inzet-laag", waarden: { hoogte: m.hoogte, min: INZET.minHoogte } });
-  if (m.hoogte > cel.hoogte - INZET.vrij + 1e-9) uit.push({ code: "inzet-hoog", waarden: { hoogte: m.hoogte, max: cel.hoogte - INZET.vrij } });
+  else if (m.hoogte < INZET.minHoogte) uit.push({ code: "inzetLaag", waarden: { hoogte: m.hoogte, min: INZET.minHoogte } });
+  if (m.hoogte > cel.hoogte - INZET.vrij + 1e-9) uit.push({ code: "inzetHoog", waarden: { hoogte: m.hoogte, max: cel.hoogte - INZET.vrij } });
   // IZ7: een voorwerp in een open uitsnede zakt tot de vloer; h + 3 > de cel raakt het deksel.
-  for (const u of uitsnedes) if (u.soort === "open" && u.voorwerp && u.voorwerp.h + INZET.vrij > cel.hoogte + 1e-9) uit.push({ code: "inzet-voorwerpHoog", waarden: { hoogte: u.voorwerp.h, cel: cel.hoogte } });
+  for (const u of uitsnedes) if (u.soort === "open" && u.voorwerp && u.voorwerp.h + INZET.vrij > cel.hoogte + 1e-9) uit.push({ code: "inzetVoorwerp", waarden: { hoogte: u.voorwerp.h, cel: cel.hoogte } });
   // IZ15 (INV8): elke uitsnede binnen het plateau met de marge van IZ8 (6) tot de rillijn.
   for (const u of uitsnedes) {
     const { links, voor } = plaatsVan(u);
     const rechts = m.tussenRil.lengte - links - u.l;
     const achter = m.tussenRil.breedte - voor - u.b;
-    if (Math.min(links, voor, rechts, achter) < INZET.marge - 1e-9) uit.push({ code: "inzet-uitsnedeRand", waarden: { marge: INZET.marge } });
+    if (Math.min(links, voor, rechts, achter) < INZET.marge - 1e-9) uit.push({ code: "inzetRand", waarden: { marge: INZET.marge } });
   }
   // IZ15 (INV8): twee uitsnedes overlappen niet.
   for (let i = 0; i < uitsnedes.length; i++) {
     for (let j = i + 1; j < uitsnedes.length; j++) {
       const a = uitsnedes[i]!;
       const b = uitsnedes[j]!;
-      if (Math.abs(a.x - b.x) < (a.l + b.l) / 2 && Math.abs(a.y - b.y) < (a.b + b.b) / 2) uit.push({ code: "inzet-uitsnedeOverlap" });
+      if (Math.abs(a.x - b.x) < (a.l + b.l) / 2 && Math.abs(a.y - b.y) < (a.b + b.b) / 2) uit.push({ code: "inzetOverlap", waarden: { a: i + 1, b: j + 1 } });
     }
   }
   return uit;

@@ -55,18 +55,18 @@ describe("IZ7 (V144): de hoogte van het plateau", () => {
 
 describe("IZ13: kaders", () => {
   it("plateau ten minste 40 × 40: een vak van 40,6 breed geeft 39,5", () => {
-    expect(inzetKaders({ lengte: 100, breedte: 40.6, hoogte: 69.8 }).map((x) => x.code)).toContain("inzet-plateau");
+    expect(inzetKaders({ lengte: 100, breedte: 40.6, hoogte: 69.8 }).map((x) => x.code)).toContain("inzetPlateau");
     expect(inzetKaders(leeg)).toEqual([]);
   });
   it("hoogte ten minste 10 en ten hoogste de cel − 3", () => {
-    expect(inzetKaders(magneet, { hoogte: 67 }).map((x) => x.code)).toEqual(["inzet-hoog"]);
+    expect(inzetKaders(magneet, { hoogte: 67 }).map((x) => x.code)).toEqual(["inzetHoog"]);
     expect(inzetKaders(magneet, { hoogte: 66.8 })).toEqual([]);
-    expect(inzetKaders(magneet, { hoogte: 9.5 }).map((x) => x.code)).toEqual(["inzet-laag"]);
-    expect(inzetKaders({ lengte: 100, breedte: 100, hoogte: 12 }).map((x) => x.code)).toContain("inzet-laag");
+    expect(inzetKaders(magneet, { hoogte: 9.5 }).map((x) => x.code)).toEqual(["inzetLaag"]);
+    expect(inzetKaders({ lengte: 100, breedte: 100, hoogte: 12 }).map((x) => x.code)).toContain("inzetLaag");
   });
   it("IZ7: een voorwerp in een open uitsnede dat het deksel raakt (h + 3 > de cel): melding met remedie", () => {
     const u: Uitsnede = { vorm: "rechthoek", x: 99, y: 64, l: 72, b: 52, soort: "open", voorwerp: { id: "v", naam: "doosje", vorm: "rechthoek", l: 70, b: 50, h: 70 } };
-    expect(inzetKaders(leeg, {}, [u]).map((x) => x.code)).toEqual(["inzet-voorwerpHoog"]);
+    expect(inzetKaders(leeg, {}, [u]).map((x) => x.code)).toEqual(["inzetVoorwerp"]);
   });
 });
 
@@ -101,7 +101,7 @@ describe("IZ3, IZ9, IZ15: de uitslag", () => {
   });
   it("INV8 (IZ15): een uitsnede buiten het plateau of te dicht bij de rillijn (< 6) geeft een melding", () => {
     expect(inzetKaders(leeg, {}, [{ vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" }])).toEqual([]);
-    expect(inzetKaders(leeg, {}, [{ vorm: "rechthoek", x: 30, y: 64, l: 50, b: 42, soort: "open" }]).map((x) => x.code)).toEqual(["inzet-uitsnedeRand"]);
+    expect(inzetKaders(leeg, {}, [{ vorm: "rechthoek", x: 30, y: 64, l: 50, b: 42, soort: "open" }]).map((x) => x.code)).toEqual(["inzetRand"]);
   });
   it("zelfKruisend herkent een acht", () => {
     expect(zelfKruisend([[0, 0], [10, 10], [10, 0], [0, 10]])).toBe(true);

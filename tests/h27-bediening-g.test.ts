@@ -35,6 +35,8 @@ describe("W4, MU14: de modules van D, E en F zijn vrij; het venster toont hun ge
       ["lade", "vrij"],
       ["klep", "vrij"],
       ["deurtje", "vrij"],
+      // bouwplan 0.8.7, stap D (AR4): een nieuwe module begint als proef (de inzet, vrij na stap F)
+      ["inzet", "proef"],
     ]);
     for (const id of ["dek", "lade", "klep", "deurtje"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
   });

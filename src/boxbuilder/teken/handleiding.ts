@@ -97,6 +97,14 @@ export interface PapierInfo {
   vlakken: string[];
 }
 
+/** H29, MD22 (bouwplan 0.8.7): een soort vouwkarton op het voorblad, met de regels van zijn delen. */
+export interface VouwkartonInfo {
+  naam: string;
+  kleur: string;
+  vellen: string;
+  delen: string[];
+}
+
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
 export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string): string {
   // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
@@ -201,6 +209,7 @@ export function voorbladTemplate(
   papier: PapierInfo[],
   grijsbord: string[] = [],
   kaart = `template.${r.template}`,
+  vouwkarton: VouwkartonInfo[] = [],
 ): string {
   const g = tk.g;
   const uit: string[] = [];
@@ -236,6 +245,22 @@ export function voorbladTemplate(
       uit.push(tekst(MARGE + 52, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.6));
       uit.push(tekst(MARGE + 76, y, p.vellen, 2.6));
       y += 3.6;
+    }
+  }
+  // H29, MD22 (bouwplan 0.8.7): het vouwkarton als eigen groep, met de delen (VK1 Inzet: l × b, n×) en de vellen
+  if (vouwkarton.length) {
+    y += 2;
+    uit.push(tekst(MARGE, y, tk.t("stuklijst.vouwkarton"), 3.6, 'font-weight="bold"'));
+    y += 5;
+    for (const v of vouwkarton) {
+      uit.push(`<circle cx="${MARGE + 1.2}" cy="${n3(y - 1)}" r="1.2" fill="${v.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      uit.push(tekst(MARGE + 4, y, v.naam, 2.6, 'font-weight="bold"'));
+      uit.push(tekst(MARGE + 76, y, v.vellen, 2.6));
+      y += 3.6;
+      for (const d of v.delen) {
+        uit.push(tekst(MARGE + 4, y, d, 2.6));
+        y += 3.6;
+      }
     }
   }
   // GB4: de vellen grijsbord ("Grijsbord: 4 × A5, 1 × A4, dikte 2") en een melding voor een te groot deel

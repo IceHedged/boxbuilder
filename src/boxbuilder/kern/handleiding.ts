@@ -16,7 +16,9 @@ import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 /** H27, MR20, GP2, GP4: lussen, lipjes en knoppen bestaan pas na hun eigen stap. */
 export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP];
 
-export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "greep" | "samenvoegen" | "klaar";
+export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "greep" | "samenvoegen" | "klaar"
+  // H29, IZ10 (bouwplan 0.8.7): een inzet van vouwkarton maken (een eigen recept)
+  | "vouwkarton";
 
 /** Een tekst uit i18n: de sleutel, plaatshouders die zelf een sleutel zijn (`sleutels`) en vaste waarden. */
 export interface Tekst {
@@ -447,7 +449,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const vlakKop = (v: Bekledingsvlak, basis: string, n: number): Tekst =>
       n > 1 && genummerd(v) ? { sleutel: `${basis}VlakNr`, sleutels: { ...naam(x), vlak: `vlak.${genummerd(v)![1]}.${genummerd(v)![3]}` }, waarden: { nr: genummerd(v)![2]! } } :
       n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${v.id}` } } : { sleutel: basis, sleutels: naam(x) };
-    if (f === 1 && !samen) {
+    // H29, IZ10 (bouwplan 0.8.7): een inzet heeft geen skelet: snijden, rillen, vouwen en lijmen in één stap
+    if (f === 1 && x.soort === "inzet") stap(x, 1, { id: `${x.id}.maken`, soort: "vouwkarton", kop: { sleutel: "hkop.inzet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.inzet" }, bouw: [], codes: [], scharnieren: [], nieuw: x.exemplaren[0] ?? x.blokken });
+    else if (f === 1 && !samen) {
       const nieuw = (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!));
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze

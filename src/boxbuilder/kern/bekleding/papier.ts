@@ -82,9 +82,10 @@ export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): P
   const anderFront = papier["lade.front"] !== papier["lade.buiten"];
   const ctx = contextVan(ontwerp, blokken, anderFront);
 
-  // H16.6: een rol van het palet die niets bekleedt, staat niet in de uitvoer (stuklijst, handleiding)
+  // H16.6: een rol van het palet die niets bekleedt, staat niet in de uitvoer (stuklijst, handleiding); MD21: vouwkarton
+  // bekleedt niets (IZ2), het heeft een eigen groep
   const inGebruik = new Set(Object.values(papier));
-  const resultaten = (ontwerp.papiersoorten ?? []).filter((p) => !p.palet || inGebruik.has(p.id)).map((soort): PapierPerVlak => {
+  const resultaten = (ontwerp.papiersoorten ?? []).filter((p) => p.soort !== "vouwkarton" && (!p.palet || inGebruik.has(p.id))).map((soort): PapierPerVlak => {
     const meldingen: TemplateMelding[] = volgt.meldingen.filter((m) => papier[String(m.waarden?.vlak)] === soort.id);
     const lagen: LaagOpties[] = [];
     for (const v of vlakken.filter((x) => papier[x.id] === soort.id)) {

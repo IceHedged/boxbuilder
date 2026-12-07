@@ -4,7 +4,8 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
+import type { Uitsnede } from "../bouwstenen/inzet";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { buitenwanden, doosMaten, vakInDoos } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
@@ -46,6 +47,12 @@ export type Gereedschap =
   | { soort: "dekSpeling"; waarde: number | null }
   /** GP3, V86 (bouwplan 0.8.6, stap K): de straal van de halve maan of de duimuitsparing in de cel; null = 10 (V25). */
   | { soort: "straal"; waarde: number | null }
+  /** IZ11, IZ12, MU34 (bouwplan 0.8.7): een gevouwen inzet zonder uitsnede in de cel. */
+  | { soort: "inzet" }
+  /** IZ3, IZ7, MD18, MU35: de speling of de hoogte van de inzet in de cel vastzetten; null = vrijgeven (berekend). */
+  | { soort: "inzetMaat"; maat: "hoogte" | "speling"; waarde: number | null }
+  /** MD19, MU36: de uitsnedes van de inzet in de cel (de uitsnede-editor bewaart ze in één keer). */
+  | { soort: "uitsnedes"; uitsnedes: Uitsnede[] }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -69,7 +76,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -112,6 +119,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { ...lade, vakindeling: indeling } } : n)));
         break;
       }
+      // IZ12 (bouwplan 0.8.7): een cel met een inzet krijgt geen eigen ruimte (één ding per cel)
+      if (inzetIn(cel.niveau)) return weiger("celInzet");
       const boven = cel.niveaus[cel.stap.niveau + 1];
       // MU31: in een vak met één niveau en zonder dek werkt Vakken op de ruimte (de app kiest dan de ruimte, pad "")
       if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("cel");
@@ -206,8 +215,30 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           }
           return weiger("geenUitsparing");
         }
+        case "inzet":
+          // IZ12: één inzet (of één module) per cel; niet in een cel met een lade, een losse bak of een eigen ruimte
+          if (inzetIn(cel.niveau)) return weiger("celInzet");
+          if (bak) return weiger("celVol");
+          if (ladeIn(cel.niveau)) return weiger("celLade");
+          if (cel.niveau.ruimte) return weiger("eigenRuimte");
+          // IZ12: de cel heeft een vloer: de bodem (niveau 1, van de doos of van een losse bak) of een tussenbodem (DK1)
+          if (cel.stap.niveau > 0 && !cel.niveaus[cel.stap.niveau - 1]?.dek) return weiger("inzetVloer");
+          // IZ13: een cel waarin de inzet niet past, weigert de kaderregel hieronder (MR22)
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "inzet", uitsnedes: [] } } : n)));
+          break;
+        case "inzetMaat":
+        case "uitsnedes": {
+          const inzet = inzetIn(cel.niveau);
+          if (!inzet) return weiger("geenInzet");
+          const maat = g.soort === "inzetMaat" ? g.maat : undefined;
+          const nieuweInzet: Inzet = g.soort === "uitsnedes" ? { ...inzet, uitsnedes: g.uitsnedes } : g.waarde === null ? zonder(inzet, maat!) : { ...inzet, [maat!]: vast(g.waarde) };
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: nieuweInzet } : n)));
+          break;
+        }
         case "bak":
           if (bak) return weiger("celVol");
+          // IZ12 (bouwplan 0.8.7): één ding per cel
+          if (inzetIn(cel.niveau)) return weiger("celInzet");
           if (ladeIn(cel.niveau)) return weiger("celLade");
           // DR10 (bouwplan 0.8.6): een cel met een eigen ruimte heeft zelf geen module; de bak gaat in een van haar vakken
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
@@ -433,6 +464,7 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
   if (cel.bakken > 0 && bakIn(celOp(m, pad.split("/")[0]!)?.niveau)) return weiger("ladeInBak");
   if (cel.bakken > 1) return weiger("ladeVakken");
   if (bakIn(cel.niveau)) return weiger("celVol");
+  if (inzetIn(cel.niveau)) return weiger("celInzet");
   // DR10, LC2: een cel met een eigen ruimte heeft geen lade
   if (cel.niveau.ruimte) return weiger("ladeVakken");
   const doos = doosMaten({ ...o, modulair: m });
@@ -549,7 +581,7 @@ export type { Niveau };
  * Bouwplan 0.8.6, B6 (MU20, O9): wat de gum in de cel `pad` weghaalt, voor de statusbalk; dezelfde volgorde als `pasToe`
  * (eerst de bak, dan het bovenste niveau). null: de gum weigert hier.
  */
-export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "deur" | "dek" | "niveau" | null {
+export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "inzet" | "deur" | "dek" | "niveau" | null {
   const cel = celOp(o.modulair ?? STANDAARD_MODULAIR, pad);
   if (!cel) return null;
   if (cel.niveau.module) return cel.niveau.module.soort;

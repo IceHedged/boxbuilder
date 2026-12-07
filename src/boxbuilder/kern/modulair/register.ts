@@ -2,7 +2,7 @@
 // De app toont alleen `vrij` (`vrijeModules`). Een module wordt `vrij` als zij haar contract nakomt (AR3,
 // `contractFouten`) en de matrix nul fouten geeft (AR6, tests/helpers/composities.ts). Geen DOM.
 import type { ModuleSoort } from "./contract";
-import { DEK, DEURTJE, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
+import { DEK, DEURTJE, INZET, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
 
 export type ModuleStatus = "proef" | "vrij";
 
@@ -23,6 +23,8 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: LADE as ModuleSoort<unknown>, status: "vrij" },
   { soort: KLEP as ModuleSoort<unknown>, status: "vrij" },
   { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
+  // H29 (bouwplan 0.8.7, stap D): de inzet is `proef` tot zijn bediening klaar is (stap F, MU34–MU45)
+  { soort: INZET as ModuleSoort<unknown>, status: "proef" },
 ];
 
 /**

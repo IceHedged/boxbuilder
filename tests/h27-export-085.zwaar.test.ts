@@ -64,6 +64,10 @@ const ontwerpen: [string, () => Ontwerp][] = [
   // ladekast O4 ("lade passen", HS8)
   ["dek-op-steunen", () => gereedschapReeksen086().find((c) => c.id === "modulair-reeks086-127@standaard")!.maak()],
   ["o4", () => nieuwOntwerpVan("o4", "nl")],
+  // bouwplan 0.8.7, stap D: de Lege basisdoos met een inzet zonder uitsnede (IZ4: "Bak met inzet") en met één open
+  // rechthoek van 122 × 42 in het midden (IZ5, IZ9)
+  ["bak-met-inzet", () => metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Bak met inzet" }, { soort: "inzet" }, "0.0.0")],
+  ["inzet-open", () => metGereedschap(metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Inzet met open uitsnede" }, { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [{ vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" }] }, "0.0.0")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

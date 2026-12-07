@@ -51,6 +51,8 @@ describe("B1 (AR4, MU14): het register; de Studio toont een module met de status
       ["lade", "vrij"],
       ["klep", "vrij"],
       ["deurtje", "vrij"],
+      // bouwplan 0.8.7, stap D (AR4): een nieuwe module begint als proef (de inzet, vrij na stap F)
+      ["inzet", "proef"],
     ]);
     expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje"]);
   });
@@ -133,7 +135,8 @@ describe("B4 (MH9): drie nieuwe symbolen: dubbele pijl heen en terug, merk (potl
   const k = { actie: KLEUR.actie, lijm: KLEUR.lijm };
   it("de vaste set blijft gelijk; de twee nieuwe symbolen tekenen iets en hebben een tekst", () => {
     expect(SYMBOLEN).toEqual(["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"]);
-    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag"]);
+    // bouwplan 0.8.7, stap D (IZ10): het symbool "ril" komt erbij, in de legenda alleen als het gebruikt wordt
+    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag", "ril"]);
     for (const s of SYMBOLEN_EXTRA) {
       expect(symboolSvg(s, 0, 0, 6, k), s).toContain(`data-symbool="${s}"`);
       expect(heeft(`symbool.${s}`), s).toBe(true);

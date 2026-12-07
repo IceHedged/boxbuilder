@@ -19,3 +19,9 @@ export function deelNaam(d: PapierDeel): string {
 }
 
 export const uitslagTitel = (d: PapierDeel) => `${deelNaam(d)} – ${laagNaam(d.uitslag!.laag)}`;
+
+/** H29, IZ16 (bouwplan 0.8.7): de naam van een inzet (Inzet, Inzet 2 …). */
+export function inzetNaam(id: string): string {
+  const nr = /^inzet(\d+)$/.exec(id);
+  return nr ? t("onderdeel.inzet#").replace("{n1}", nr[1]!) : t("onderdeel.inzet");
+}

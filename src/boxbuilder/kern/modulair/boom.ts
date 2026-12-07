@@ -2,6 +2,7 @@
 // `herindeel`. Een ruimte is een vakindeling van H12 (ongewijzigd) met per vak de niveaus; een losse bak heeft
 // dezelfde boom als de doos (MR16). Zuivere functies, geen DOM.
 import type { Bewerking } from "../bouwstenen/vakindeling";
+import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Parameter, Vakindeling } from "../ontwerp";
 
 /** H27, MR13: waar een niveau op rust: steunen aan de korte zijden, aan de lange zijden of rondom. */
@@ -142,8 +143,24 @@ export interface Deur {
 /** DT1 (MD10): het deurtje van een cel. */
 export const deurIn = (n: Niveau | undefined): Deur | undefined => n?.deur;
 
-/** MD7: de module in een cel. */
-export type Module = LosseBak | Lade;
+/**
+ * H29, MD18 (bouwplan 0.8.7): een gevouwen inzet in een cel: één stuk vouwkarton (IZ1). `materiaal` = de naam van een
+ * vouwkarton uit de papierbibliotheek (MD21; ontbreekt = de standaard). `hoogte` en `speling` zijn een Parameter:
+ * berekend (IZ7, IZ3) en vrij te geven (B15).
+ */
+export interface Inzet {
+  soort: "inzet";
+  materiaal?: string;
+  hoogte?: Parameter;
+  speling?: Parameter;
+  uitsnedes: Uitsnede[];
+}
+
+/** MD7, MD18: de module in een cel. */
+export type Module = LosseBak | Lade | Inzet;
+
+/** IZ11, IZ12 (MD18): de inzet in een cel. */
+export const inzetIn = (n: Niveau | undefined): Inzet | undefined => (n?.module?.soort === "inzet" ? n.module : undefined);
 
 /** De losse bak in een cel (geen lade). */
 export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);
