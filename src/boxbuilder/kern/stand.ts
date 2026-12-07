@@ -27,7 +27,7 @@ export const LADE_OPEN = 0.6;
 
 /** Lades die helemaal bewegen (deksel van de bakkentoren D5, kappen van D7). */
 function heelUit(l: Ladebeweging): boolean {
-  return l.id === "deksel" || l.id === "kappen" || l.botsing === true;
+  return l.id === "deksel" || l.id === "kappen" || l.botsing === true || l.naDeksel === true;
 }
 
 /**
@@ -46,6 +46,25 @@ export function eerstSchuiven(r: Pick<Beweging, "scharnieren" | "lades">): boole
  */
 export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number): Stand {
   const lades = r.lades ?? [];
+  // MR29 (bouwplan 0.8.6): met kleppen of dekseltjes van modules gaan eerst het deksel en de kast open (t 0–0,5), dan de
+  // kleppen en dekseltjes (t 0,5–1); lades schuiven zoals altijd. De eindstand (t = 1) is gelijk.
+  // Stap J (de Doos met luikjes): zonder deksel en zonder kast gaat er niets eerst open; dan bewegen de kleppen en het
+  // deurtje meteen, zoals in de 3D-weergave (AZ4: voorblad open = 3D open).
+  const scharnieren = r.scharnieren ?? [];
+  const ietsEerst = scharnieren.some((s) => !s.module) || ("blokken" in r && losDeksel(r as Beweging).length > 0);
+  if ((scharnieren.some((s) => s.module) || lades.some((l) => l.naDeksel)) && ietsEerst) {
+    const eerst = Math.min(1, 2 * t);
+    const daarna = Math.max(0, 2 * t - 1);
+    const basis = scharnieren.filter((s) => !s.module);
+    const module = scharnieren.filter((s) => s.module);
+    const hoek = (lijst: Scharnier[], open: number) => Object.entries(scharnierHoeken(lijst, open)).map(([id, h]) => [id, (lijst.find((s) => s.id === id)!.hoek === 0 ? 0 : h / lijst.find((s) => s.id === id)!.hoek) + 0] as const);
+    return {
+      open: eerst,
+      lades: Object.fromEntries(lades.map((l) => [l.id, l.naDeksel ? daarna : heelUit(l) ? t : LADE_OPEN * t])),
+      deksel: eerst,
+      scharnieren: Object.fromEntries([...hoek(basis, eerst), ...hoek(module, daarna)]),
+    };
+  }
   const eerst = eerstSchuiven(r);
   const schuif = eerst ? Math.min(1, 2 * t) : t;
   const open = eerst ? Math.max(0, 2 * t - 1) : t;
@@ -63,7 +82,8 @@ export function zacht(f: number): number {
 
 /** Het losse deksel: blokken van de groep "deksel" zonder scharnier en zonder lade, alleen als er geen scharnieren zijn. */
 export function losDeksel(r: Beweging): string[] {
-  if ((r.scharnieren?.length ?? 0) > 0) return [];
+  // MR29 (bouwplan 0.8.6): de kleppen van modules maken het deksel van de basisdoos niet vast
+  if ((r.scharnieren ?? []).some((s) => !s.module)) return [];
   const inLade = new Set((r.lades ?? []).flatMap((l) => [...l.blokken, ...(l.tegen ?? [])]));
   return r.blokken.filter((b) => b.groep === "deksel" && !inLade.has(b.volgt ?? b.id)).map((b) => b.id);
 }

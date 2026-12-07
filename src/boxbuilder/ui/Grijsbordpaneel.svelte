@@ -24,7 +24,7 @@
 
   const formaten = $derived<Grijsbordformaat[]>(staat.ontwerp.grijsbord?.formaten?.length ? staat.ontwerp.grijsbord.formaten : [...STANDAARD_FORMATEN]);
   // GB8, GB13 (plan 0.6.1): formaat (A5 met A4 als nodig, A4 of een eigen formaat) en velrand
-  const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord));
+  const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template));
   const indeling = $derived(grijsbordPerDikte(stuklijst, keuze.formaten, keuze.instelling));
   function zetSamen(aan: boolean): void {
     const { samenPlaatsen: _oud, ...rest } = staat.ontwerp.grijsbord ?? {};

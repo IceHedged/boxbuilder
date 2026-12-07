@@ -171,13 +171,14 @@ describe("MR20: band en lint op het voorblad heeft een naam in beide talen", () 
 });
 
 describe("MH5 (blinde lezer): wat de lezer zonder zin niet kon zien", () => {
-  it("MR20: het beeld van de tweede lus zegt dat de bak omgedraaid is (symbool en zin)", () => {
+  // bouwplan 0.8.6, B4 (MH9): "omdraaien" werd "halve slag" (blinde lezer 0.8.5, punt 7)
+  it("MR20: het beeld van de tweede lus zegt dat de bak een halve slag gedraaid is (symbool en zin)", () => {
     const x = model("modulair-vb-naaidoos@standaard");
     const lussen = x.beelden(/\.lussen$/).filter((b) => b.soort === "lijmen");
     expect(lussen).toHaveLength(2);
-    expect(lussen[0]!.symbolen.map((s) => s.soort)).not.toContain("omdraaien");
-    expect(lussen[1]!.symbolen.map((s) => s.soort)).toContain("omdraaien");
-    expect(teksten("nl").t("beeld.lusLijmVolgende", { l: "15", wand: "MB1" })).toMatch(/^Draai de bak om\./);
+    expect(lussen[0]!.symbolen.map((s) => s.soort)).not.toContain("halveSlag");
+    expect(lussen[1]!.symbolen.map((s) => s.soort)).toContain("halveSlag");
+    expect(teksten("nl").t("beeld.lusLijmVolgende", { l: "15", wand: "MB1" })).toMatch(/^Draai de bak een halve slag\./);
   });
   it("MR25: de maat van de hoogte staat aan het eind van de steun dat de lezer ziet (links of achter)", () => {
     const x = model("modulair-vb-schrijfdoos@standaard");

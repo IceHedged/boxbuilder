@@ -48,7 +48,9 @@ test.beforeEach(async ({ page }) => {
 test("MU1: Niveau (N) en Bak (K) alleen bij een modulaire doos; Vrij boetseren is daar grijs met de reden", async ({ page }) => {
   await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(10);
   await nieuwOntwerp(page, "modulair", "naaidoos");
-  await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(12);
+  // 0.8.6 stap J (MU18): ook Deurtje (U): 16 (was 15)
+  await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(16);
+  await expect(gereedschap(page).locator('[data-gereedschap="deur"]')).toHaveCount(1);
   await expect(gereedschap(page).locator('[data-gereedschap="vrij"]')).toBeDisabled();
   await expect(gereedschap(page).locator('[data-gereedschap="vrij"]')).toHaveAttribute("data-tip", /modulaire doos/);
   await page.locator("body").click({ position: { x: 2, y: 300 } });
@@ -203,4 +205,29 @@ test("MU11: de statusbalk toont het oordeel over de handleiding; na een wijzigin
   // een oude kaart (nullijn, D4) heeft geen oordeel in de statusbalk
   await nieuwOntwerp(page, "o1");
   await expect(chip).toHaveCount(0);
+});
+
+test("0.8.6 B3, B6: Cel toont het draagvlak per steun; de gum noemt wat hij weghaalt; dicht liggen de lussen plat", async ({ page }) => {
+  await nieuwOntwerp(page, "modulair", "naaidoos");
+  // B6 (O9): de doos dicht (de schuif op 0): de lussen liggen plat onder de klep
+  await openDicht(page);
+  await page.locator("[data-open-dicht] input[type=range]").first().fill("0");
+  await expect(doek(page)).toHaveAttribute("data-open", "0");
+  await page.screenshot({ path: "docs/0.8.6/png/studio/lussen-dicht.png" });
+  // B3 (MU22): de cel met de bak: draagvlak 2,4 − 1,1 = 1,3
+  await toonVenster(page, "Opbouw");
+  await page.locator('[data-opbouw="bak"]').first().click();
+  await expect(page.locator("#cel-draagvlak")).toHaveValue("1,3");
+  await page.screenshot({ path: "docs/0.8.6/png/studio/draagvlak.png" });
+  // B6 (MU20): de gum op een modulaire doos; boven de bak noemt de statusbalk de bak
+  await vanBoven(page);
+  await page.locator("body").click({ position: { x: 2, y: 300 } });
+  await page.keyboard.press("e");
+  await expect(page.locator("[data-gum-status]")).toContainText("Gum: klik op een bak of een steun");
+  // de bovenrand van wand MB1 van de bak (de binnenbodem is de cel in de bak: daar weigert de gum)
+  const p = await scherm(page, [-60, 102.6, -72.5]);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.move(p.x + 2, p.y + 1);
+  await expect(page.locator("[data-gum-status]")).toContainText("weg: de bak van vak 1");
+  await page.screenshot({ path: "docs/0.8.6/png/studio/gum.png" });
 });

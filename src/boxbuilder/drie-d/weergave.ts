@@ -6,9 +6,12 @@ import { omhulling, type Blok3D } from "./blokken";
 import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
+import { lusPlat } from "./lus";
+import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
 import { papierAssen, uvVanPunt, type Draai } from "../kern/bekleding/papieruv";
+import { stukRanden } from "../kern/stuk";
 
 /**
  * H16.4, punt 5; H16.6, PZ1, PZ2: kleur per zijvlak (blok-id → index uit `vlakkenVan` → kleur). Een doos: 0 … 5 in de
@@ -137,6 +140,9 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
+  // K7, MU27: de doorsnede (0 … 1) en haar snijvlak (normaal naar achter: alles vóór het vlak valt weg)
+  private doorsnede = 0;
+  private snijvlak: THREE.Plane | null = null;
   private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging; zijden?: Zijdekleuren; scharnierWeergave?: ScharnierWeergave } = { blokken: [], kleuren: {} };
   /** SZ5: "Half open": elke klep op deze hoek (radialen); null = de schuif "open – dicht" geldt. */
   private vasteHoek: number | null = null;
@@ -147,6 +153,8 @@ export class Weergave {
   private scharnierGroepen = new Map<string, { groep: THREE.Group; s: Scharnier }>();
   private ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
+  /** Bouwplan 0.8.6, B6 (O9): de lussen staand (open doos) en plat (dichte doos). */
+  private lusDelen: { deel: THREE.Object3D; plat: boolean }[] = [];
   private ladeStand: Record<string, number> = {};
 
   private vlakPerId = new Map<string, THREE.Mesh>();
@@ -357,7 +365,21 @@ export class Weergave {
     this.ladeGroepen = boom.ladeGroepen;
     this.dekselBoom = boom.deksel;
 
-    for (const b of blokken) {
+    // B6 (O9): elke lus van band ook plat (`lusPlat`); `zetLussen` toont de staande of de platte
+    this.lusDelen = [];
+    const plat = new Set<string>();
+    const lussen = new Set<string>();
+    const metPlat = blokken.flatMap((b) => {
+      const wand = b.groep === GROEP_LUS && b.volgt ? this.blokPerId.get(b.volgt) : undefined;
+      if (!wand) return [b];
+      lussen.add(b.id);
+      const p = lusPlat(b, wand);
+      for (const x of p) plat.add(x.id);
+      return [b, ...p];
+    });
+    // H30, OP7: een plaat met een gat (blokken van één stuk) krijgt één omtrek, zonder naad
+    const stukLijnen = metPlat.some((b) => b.stuk !== undefined) ? stukRanden(metPlat) : new Map<string, [Vec3, Vec3][]>();
+    for (const b of metPlat) {
       const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
       const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
@@ -392,8 +414,9 @@ export class Weergave {
       const vlak = new THREE.Mesh(geometrie, materiaal);
       if (isStrook) vlak.renderOrder = 2;
       this.vlakPerId.set(b.id, vlak);
+      const lijnen = stukLijnen.get(b.id);
       const rand = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geometrie),
+        lijnen ? Weergave.lijnenRond(lijnen, b) : new THREE.EdgesGeometry(geometrie),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
       );
       const deel = new THREE.Group();
@@ -406,6 +429,7 @@ export class Weergave {
       );
       // SZ2: een strook volgt zijn plaat
       boom.plaats(b, deel);
+      if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id) });
     }
 
     // SZ2: de draaias als stippellijn; een as van een beweging draait mee met zijn ouder
@@ -433,6 +457,7 @@ export class Weergave {
     }
     this.naToon?.();
 
+    this.pasDoorsnedeToe();
     if (blokken.length === 0) return;
     const alles = omhulling(blokken);
     this.zetDekselStand();
@@ -577,10 +602,22 @@ export class Weergave {
     return scherm(verder).sub(scherm(punt)).divideScalar(10);
   }
 
+  /**
+   * Bouwplan 0.8.6, B6 (O9): in een dichte doos (alle kleppen dicht, of het losse deksel op de doos) liggen de lussen
+   * plat; anders staan zij. Zonder klep en zonder deksel staan zij altijd.
+   */
+  private zetLussen(): void {
+    const klep = this.scharnierGroepen.size > 0 && this.vasteHoek === null && this.openStand < 0.02;
+    const deksel = this.dekselBoom.ids.size > 0 && this.dekselOpen < 0.02;
+    const dicht = klep || deksel;
+    for (const { deel, plat } of this.lusDelen) deel.traverse((o) => (o.visible = plat === dicht));
+  }
+
   /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
   zetOpen(stand: number): void {
     this.openStand = stand;
     zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek);
+    this.zetLussen();
     // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
     if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
       this.model.updateMatrixWorld(true);
@@ -607,6 +644,30 @@ export class Weergave {
     if (!x) return;
     zetLadeGroep(x, stand);
     this.vraagTeken();
+  }
+
+  /**
+   * K7, MU27 (bouwplan 0.8.6, stap L): de doorsnede. Een snijvlak evenwijdig aan de voorwand; wat ervoor ligt, valt weg.
+   * 0 = geen doorsnede, 1 = tot de achterwand. Alleen de weergave: geen kern, geen invloed op de handleiding.
+   */
+  zetDoorsnede(deel: number): void {
+    this.doorsnede = Math.max(0, Math.min(1, deel));
+    this.pasDoorsnedeToe();
+    this.vraagTeken();
+  }
+
+  /** De diepte van het snijvlak volgt de doos in rust (een open lade of deksel verschuift het niet). */
+  private pasDoorsnedeToe(): void {
+    const blokken = this.laatste.blokken;
+    if (this.doorsnede <= 0 || blokken.length === 0) {
+      this.renderer.clippingPlanes = [];
+      return;
+    }
+    const alles = omhulling(blokken);
+    // de voorkant is +z (MD15); het vlak houdt z ≤ constant
+    this.snijvlak ??= new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    this.snijvlak.constant = alles.max[2] - this.doorsnede * (alles.max[2] - alles.min[2]);
+    this.renderer.clippingPlanes = [this.snijvlak];
   }
 
   /** SL9: camera loodrecht boven het segment; draaien uit, deksel verborgen. */
@@ -688,6 +749,11 @@ export class Weergave {
     return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
   }
 
+  /** Rooktest (bouwplan 0.8.6, MT23): het id van het zichtbare blok onder een schermpunt (zoals een klik), of null. */
+  blokOp(x: number, y: number): string | null {
+    return this.trefZijde({ clientX: x, clientY: y } as PointerEvent)?.blok.id ?? null;
+  }
+
   private treffer(e: PointerEvent): Blok3D | null {
     return this.trefZijde(e)?.blok ?? null;
   }
@@ -765,6 +831,15 @@ export class Weergave {
    * H19.1, PZ2: prisma rond het midden van zijn omvattende doos, met een materiaalgroep per zijvlak in de volgorde van
    * `vlakkenVan` (2 kappen, dan de zijden), zodat elk zijvlak zijn eigen kleur krijgt en een klik het zijvlak geeft.
    */
+  /** H30, OP7: randen (wereld) als lijnstukken rond het midden van een blok. */
+  private static lijnenRond(lijnen: [Vec3, Vec3][], b: Blok3D): THREE.BufferGeometry {
+    const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
+    const punten = lijnen.flatMap(([p, q]) => [p, q]).flatMap((p) => [p[0] - m[0]!, p[1] - m[1]!, p[2] - m[2]!]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(punten, 3));
+    return g;
+  }
+
   private static prisma(b: Blok3D): THREE.BufferGeometry {
     const m = [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
     const plat: Blok3D = { ...b };
@@ -926,6 +1001,9 @@ export class Weergave {
     if (this.penseel || this.scharnierAan) {
       const raak = this.trefZijde(e);
       this.onZweef?.(raak?.blok ?? null, raak?.zijde ?? null);
+      // bouwplan 0.8.6, B6 (MU20): de gum is een penseelstand; op een modulaire doos wijst hij ook een cel aan (geest,
+      // statusbalk)
+      if (this.wijzen && e.buttons === 0) this.onWijs?.(raak ? { blok: raak.blok, punt: raak.punt } : null);
       return;
     }
     // MU4: een gereedschap dat een cel aanwijst: het punt onder de muis (niet tijdens draaien van de camera)
@@ -1025,6 +1103,7 @@ export class Weergave {
   /** Open: deksel boogt omhoog, draait een halve slag en ligt ondersteboven naast de bak. */
   private zetDekselStand(): void {
     zetDekselGroep(this.dekselBoom, this.dekselOpen);
+    this.zetLussen();
   }
 
   private pasGrootteAan(): void {

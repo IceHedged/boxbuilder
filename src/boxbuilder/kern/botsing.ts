@@ -149,6 +149,8 @@ export function controleerBotsing(blokken: Blok3D[], scharnieren: Scharnier[], o
         const ga = perGroep.get(a.groep);
         const gb = perGroep.get(b.groep);
         if (!open.has(a.groep) && !open.has(b.groep)) continue;
+        // MR29 (bouwplan 0.8.6): een klep van een module draait pas als het deksel of de kast van de basisdoos open is
+        if (ga && gb && !!ga.s.module !== !!gb.s.module) continue;
         // het vlak van de bewegende groep; twee bewegende groepen alleen bij evenwijdige assen
         const as = (open.has(a.groep) ? ga : gb)!.as;
         if (ga && gb && open.has(a.groep) && open.has(b.groep) && ga.as !== gb.as) continue;

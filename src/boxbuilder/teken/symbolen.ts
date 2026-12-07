@@ -94,6 +94,23 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
     }
     case "geest":
       return `<g data-symbool="geest"><path d="M${n3(X(0.05))} ${n3(Y(0.5))} Q${n3(X(0.5))} ${n3(Y(0.1))} ${n3(X(0.95))} ${n3(Y(0.5))} Q${n3(X(0.5))} ${n3(Y(0.9))} ${n3(X(0.05))} ${n3(Y(0.5))} Z" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/><circle cx="${n3(X(0.5))}" cy="${n3(Y(0.5))}" r="${n3(s * 0.12)}" fill="${zw}"/>${lijn([[X(0.05), Y(0.92)], [X(0.95), Y(0.92)]], zw, d * 0.7, ` stroke-dasharray="${n3(s * 0.08)} ${n3(s * 0.06)}"`)}</g>`;
+    case "merk": {
+      // bouwplan 0.8.6, MH9: een potlood (schuin, punt linksonder) en een stip: een teken zetten, niets plaatsen
+      const g = (inhoud: string) => `<g transform="translate(${n3(X(0.52))} ${n3(Y(0.46))}) rotate(-45) scale(${n3(s / 10)})">${inhoud}</g>`;
+      const hout = `<path d="M-1 -4.6 L1 -4.6 L1 2 L-1 2 Z" fill="#e8b84a" stroke="${zw}" stroke-width="0.2"/><path d="M-1 -4.6 L1 -4.6 L1 -5.6 L-1 -5.6 Z" fill="#d98c8c" stroke="${zw}" stroke-width="0.2"/>`;
+      const punt = `<path d="M-1 2 L1 2 L0 4.6 Z" fill="#f1dfc0" stroke="${zw}" stroke-width="0.2"/><path d="M-0.38 3.6 L0.38 3.6 L0 4.6 Z" fill="${zw}"/>`;
+      return `<g data-symbool="merk">${g(hout + punt)}<circle cx="${n3(X(0.16))}" cy="${n3(Y(0.86))}" r="${n3(s * 0.08)}" fill="${zw}"/></g>`;
+    }
+    case "halveSlag": {
+      // bouwplan 0.8.6, MH9: een staande as (streeplijn) met een halve ellips eromheen en een punt: een halve slag om
+      // de verticale as. Verschilt van "omdraaien" (een cirkel: op de kop).
+      const cx = X(0.5);
+      const rx = s * 0.4;
+      const ry = s * 0.14;
+      const cy = Y(0.58);
+      const as = lijn([[cx, Y(0.08)], [cx, Y(0.95)]], zw, d * 0.8, ` stroke-dasharray="${n3(s * 0.08)} ${n3(s * 0.06)}"`);
+      return `<g data-symbool="halveSlag">${as}<path d="M${n3(cx - rx)} ${n3(cy)} A${n3(rx)} ${n3(ry)} 0 0 0 ${n3(cx + rx)} ${n3(cy)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx + rx, cy - 0.01], [0, -1], s * 0.16, zw)}</g>`;
+    }
     case "herhaal":
       return `<g data-symbool="herhaal"><text x="${n3(X(0.5))}" y="${n3(Y(0.68))}" font-family="sans-serif" font-size="${n3(s * 0.5)}" text-anchor="middle" font-weight="bold" fill="${zw}">${tekst ?? "× n"}</text></g>`;
   }

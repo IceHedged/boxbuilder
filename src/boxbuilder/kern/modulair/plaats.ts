@@ -9,7 +9,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
-import { niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type Ruimte } from "./boom";
+import { bakIn, ladeIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type Niveau, type Ruimte } from "./boom";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
 
@@ -72,6 +72,30 @@ export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakinde
 export function sleepNiveau(o: Ontwerp, pad: string, start: number, delta: number, fijn: boolean): Ontwerp | Weigering {
   const per = fijn ? 2 : 1;
   return pasToe(o, { soort: "hoogte", waarde: Math.round((start + delta) * per) / per }, pad);
+}
+
+/**
+ * ME1, ME3, DR8 (bouwplan 0.8.6): de eigenaar van de greep op een blok: de cel waarvan de hoogte verandert als de
+ * gebruiker de bovenkant sleept. Een steun en een richel: het niveau eronder. Een dragend schot (DR6): de cel met de
+ * eigen ruimte (dezelfde hoogte als die van de steun). Elk ander blok heeft geen greep: null.
+ */
+export function greepEigenaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, blok: string): string | null {
+  const plan = r.modulair;
+  if (!plan) return null;
+  for (const s of plan.steunen) for (const ex of s.exemplaren) for (const p of ex) if (p.blok === blok) return p.eigenaar;
+  const b = r.blokken.find((x) => x.id === blok);
+  const cel = b?.segment ? plan.celRuimtes?.find((c) => c.segment === b.segment && c.dragend) : undefined;
+  return cel && b!.groep === "schot" ? cel.segment : null;
+}
+
+/** ME1, DR8: alle grepen van een resultaat: blok → eigenaar (steunen, richels en dragende schotten). */
+export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const b of r.blokken) {
+    const e = greepEigenaar(r, b.id);
+    if (e !== null) uit.set(b.id, e);
+  }
+  return uit;
 }
 
 /** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen. */
@@ -152,13 +176,36 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
   /** MR19 */
   schuif?: boolean;
+  /** MU24 (bouwplan 0.8.6): de kant van een lade (LC1) of een deurtje (DT1). */
+  kant?: Kant;
+  /** MU24, stap J: de scharnierzijde van een deurtje (DT1, van buiten gezien). */
+  scharnier?: DeurScharnier;
+  /** MU24: de greep van een lade, deurtje, dekseltje of klep (GP1). */
+  greep?: string;
+  /** MU24: de soort van een dek (DK1, KP1) en of het een tussenbodem is. */
+  dek?: DekSoort;
+  tussen?: boolean;
   kinderen: OpbouwKnoop[];
+}
+
+/** MU24 (bouwplan 0.8.6): de module (bak of lade), het deurtje en het dek van een niveau, in die volgorde (MR30). */
+function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
+  const bak = bakIn(n);
+  const lade = ladeIn(n);
+  const uit: OpbouwKnoop[] = [];
+  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: vakkenVan(bak.ruimte, `${pad}/`) });
+  if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: [] });
+  // GP1: een deurtje heeft een greep (standaard het lipje)
+  if (n.deur) uit.push({ soort: "deur", pad, kant: n.deur.kant, scharnier: n.deur.scharnier, greep: n.deur.greep ?? "lipje", kinderen: [] });
+  // GP1: een dekseltje of klep heeft een greep (standaard het lipje, K8); een vast dek niet
+  if (n.dek) uit.push({ soort: "dek", pad, dek: n.dek.soort, tussen: !bovenste, ...(n.dek.soort !== "vast" ? { greep: n.dek.greep ?? "lipje" } : {}), kinderen: [] });
+  return uit;
 }
 
 function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
@@ -167,9 +214,9 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
   return vakken.map((v, i): OpbouwKnoop => ({
     soort: "vak",
     nummer: i + 1,
-    kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j): OpbouwKnoop => {
+    kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j, alle): OpbouwKnoop => {
       const pad = `${voor}${v.rij}.${v.vak}.${j}`;
-      return { soort: "niveau", nummer: j + 1, pad, kinderen: n.module ? [{ soort: "bak", pad, schuif: !!n.module.schuif, kinderen: vakkenVan(n.module.ruimte, `${pad}/`) }] : [] };
+      return { soort: "niveau", nummer: j + 1, pad, kinderen: inhoudVan(n, pad, j === alle.length - 1) };
     }),
   }));
 }

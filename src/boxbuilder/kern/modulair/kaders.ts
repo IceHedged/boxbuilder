@@ -1,10 +1,29 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS } from "./boom";
+import { KADERS, STANDAARD_MODULAIR } from "./boom";
+import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
+import { RICHEL_HOOGTE } from "./steun";
+import { HALVE_MAAN } from "../bouwstenen/uitsparing";
+import { OPENING } from "../bouwstenen/opening";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast";
+/**
+ * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
+ * een plaat van lengte × hoogte: r kleiner dan de hoogte en ten minste 8 tot elke zijrand. Anders: de grootste straal.
+ */
+export function straalPast(lengte: number, hoogte: number, r: number): { past: boolean; max: number } {
+  const max = Math.min(lengte / 2 - OPENING.rand, hoogte - 0.5);
+  return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
+}
+
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal";
+
+/** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
+export const KLEP_KADER = 30;
+
+/** H27, LC6 (bouwplan 0.8.6, voorstel V19): een lade is buiten (karton) ten minste 15 hoog en 30 breed. */
+export const LADE_KADER = { hoogte: 15, lengte: 30 } as const;
 
 export interface Kaderfout {
   code: Kadercode;
@@ -15,6 +34,9 @@ export interface Kaderfout {
 
 /** H27, MR18: de kleinste netto hoogte van een niveau: een bak met een binnenhoogte van 15 past erin (MA8 c). */
 export const kleinsteNiveauhoogte = (t: number, p: number, bovenrand = 1.0): number => KADERS.bakhoogte + t + p + bovenrand;
+
+/** H27, DR2 (bouwplan 0.8.6, voorstel): de cel onder een richel is ten minste 12 + 15 hoog: een bak van 15 past eronder. */
+export const kleinsteCelOnderRichel = (): number => RICHEL_HOOGTE + KADERS.bakhoogte;
 
 /** H27, MA8, MR18, MR9: alle plaatsen waar een ontwerp buiten de kaders valt. */
 export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kaderfout[] {
@@ -42,9 +64,57 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
         else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
       }
+      // DR2: de cel onder een richel is ten minste 12 + 15 hoog; anders "Kies steunen"
+      for (const n of v.niveaus.slice(1)) {
+        const onder = v.niveaus[n.niveau - 1]!;
+        if (n.dragerSoort === "richel" && onder.netto.hoogte < kleinsteCelOnderRichel() - eps) uit.push({ code: "richel", pad: onder.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoogte: onder.netto.hoogte, min: kleinsteCelOnderRichel() } });
+      }
       for (const n of v.niveaus) {
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
         if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
+        // GP3, V86 (stap K): de duimuitsparing past in de korte wanden van de losse bak (OP3)
+        if (n.bak?.bron.duim) {
+          const b = n.bak.maten.bak;
+          const wand = b.A.lengte >= b.A.breedte ? b.C : b.B;
+          const straal = n.bak.bron.straal?.waarde ?? HALVE_MAAN;
+          const s = straalPast(wand.lengte, wand.breedte, straal);
+          if (!s.past) uit.push({ code: "straal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: s.max } });
+        }
+        // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
+        if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
+        if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
+        if (n.deur) {
+          // DT2, H30, OP3: de opening van het deurtje is kleiner dan 20
+          const dw = n.deur.weigering;
+          if (dw) uit.push({ code: dw.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(dw.waarden ?? {}) } });
+          // DT1, LC1 (d), MR28 (V30): de opening ligt niet achter de rand van het deksel
+          const m = o.modulair ?? STANDAARD_MODULAIR;
+          if (m.basis === "bak" && m.deksel) {
+            const max = n.deur.wand.hoogte - (dekselHoogte(o) - t) - 1;
+            if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
+          }
+        }
+        if (!n.lade) continue;
+        // GP3, V86 (stap K): de halve maan past in het front van de lade (OP3)
+        if (n.lade.bron.greep === "halveMaan") {
+          const f = n.lade.maten.voorAchter;
+          const straal = n.lade.bron.straal?.waarde ?? HALVE_MAAN;
+          const s = straalPast(f.lengte, f.breedte, straal);
+          if (!s.past) uit.push({ code: "straal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: s.max } });
+        }
+        // H30, OP3 (stap I): de gedeeltelijke opening van de lade is kleiner dan 20
+        const ow = n.lade.weigering;
+        if (ow) uit.push({ code: ow.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(ow.waarden ?? {}) } });
+        // LC6: de lade (karton) ten minste 15 hoog en 30 breed
+        const l = n.lade.maten;
+        if (l.hoogte < LADE_KADER.hoogte - eps || l.lengte < LADE_KADER.lengte - eps) uit.push({ code: "lade", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, lengte: l.lengte, hoogte: l.hoogte, minLengte: LADE_KADER.lengte, minHoogte: LADE_KADER.hoogte } });
+        // MR28 (V30): bij de basis bak met deksel ligt de opening ten hoogste op (Hi + t) − (hd − t) − 1
+        const m = o.modulair ?? STANDAARD_MODULAIR;
+        if (m.basis === "bak" && m.deksel) {
+          const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
+          if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
+        }
       }
     }
   }

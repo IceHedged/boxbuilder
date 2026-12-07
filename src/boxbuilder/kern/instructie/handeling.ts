@@ -88,8 +88,8 @@ export interface BeeldPapier {
   breuk?: [Vec3, Vec3];
 }
 
-/** BT6: soorten pijlen. */
-export type PijlSoort = "recht" | "boog" | "zigzag" | "draai";
+/** BT6: soorten pijlen. Bouwplan 0.8.6, MH9: "heenEnTerug", een rechte pijl met een punt aan beide einden. */
+export type PijlSoort = "recht" | "boog" | "zigzag" | "draai" | "heenEnTerug";
 
 export interface BeeldPijl {
   soort: PijlSoort;
@@ -134,8 +134,13 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
+/**
+ * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
+ * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
+ */
+export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag"];
 
 export interface BeeldSymbool {
   soort: SymboolSoort;
@@ -191,6 +196,10 @@ export interface Beeld {
   lijm: { blok: string; index: number; punten?: Vec3[] }[];
   /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
   doel?: { blok: string; index: number }[];
+  /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
+  zonderGeest?: true;
+  /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
+  papierMetActie?: true;
   pijlen: BeeldPijl[];
   richtlijnen: Richtlijn[];
   maten: BeeldMaat[];
@@ -201,13 +210,27 @@ export interface Beeld {
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };
+  /** V81, F-6 (stap M2): meer doelvakken in één beeld (elk dekseltje zijn eigen vak met zijn nummer). */
+  vakken?: { punten: Vec3[]; nummer?: string }[];
   /**
    * BT13 (plan 0.8.1, P7, blinde lezer): de naam van het actiedeel als het geen code op de tekening heeft: de P-code
    * van een vel ("P4") of een sleutel van een naam ("rolkort.lusje"). De tekening zet de naam op of naast het deel.
    */
   actieNaam?: { code?: string; sleutel?: string };
+  /** V81, F-8 (stap M2): delen zonder code (blok-ids) met hun naam (een rol: `rolkort.<rol>`), zoals BT13. */
+  namen?: { blokken: string[]; rol: string }[];
   /** KH4a (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
   vanBinnen?: boolean;
+  /**
+   * V43, D-3 (blinde lezer D, stap M2): de normaal van het vlak waar de lezer tegenaan moet kijken (de binnenkant van de
+   * wand van een richel): kijkt het van de camera van de groep af, dan klapt de camera om (camera.ts, `kijkNaar`).
+   */
+  kijkOp?: Vec3;
+  /**
+   * V43, D-7 (blinde lezer D, stap M2): dit beeld toont de delen zoals het volgende beeld van de groep (de snede van de
+   * wanden binnen in een bak, MR25), zodat beide beelden dezelfde delen tonen (camera.ts, `neemSnedeOver`).
+   */
+  snedeAls?: "volgende";
   /** KH4: dit beeld is dezelfde handeling van achter gezien. */
   vanAchter?: boolean;
   /**

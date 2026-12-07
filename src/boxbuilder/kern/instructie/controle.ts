@@ -824,7 +824,10 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       // Een vel met meer doelplaten (een strook om de wanden) ligt op elke doelplaat die in het beeld staat: een strook
       // die plat tegen één wand blijft staan, is niet geplakt.
       else if (doel.length > 1 && !groot.doelEen) {
-        const mist = doel.filter((z) => !panelen.some((p) => opBlokken(p.punten, [z], true) >= 0.5)).map((z) => z.id);
+        // H30, OP7 (stap I): de blokken van een plaat met een gat (`stuk`) zijn samen één doelplaat
+        const platen = new Map<string, Blok3D[]>();
+        for (const z of doel) platen.set(z.stuk ?? z.id, [...(platen.get(z.stuk ?? z.id) ?? []), z]);
+        const mist = [...platen].filter(([, zs]) => !panelen.some((p) => opBlokken(p.punten, zs, true) >= 0.5)).map(([id]) => id);
         if (mist.length) uit.push(`${fmt(b)}: vel ${vel} ligt niet op ${mist.join(", ")} (doel: ${groot.doel!.join(", ")})`);
       }
     }

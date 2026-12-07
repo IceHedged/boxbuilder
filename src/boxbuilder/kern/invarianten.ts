@@ -10,8 +10,10 @@ import { blokMaten, omhulling, schuifMat, transformeer, vormVan, type Blok3D, ty
 import { dekselMaten, eerstSchuiven, losDeksel, standBij, standVan } from "./stand";
 import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
+import { inv7, type OpeningInRuimte } from "./bouwstenen/opening";
+import { openingRuimte, WAND } from "./modulair/bouw";
 
-export const INV_CODES = ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6"] as const;
+export const INV_CODES = ["INV1", "INV2", "INV3", "INV4", "INV5", "INV6", "INV7"] as const;
 export type InvCode = (typeof INV_CODES)[number];
 
 /** INV1: zoveel volume (mm³) mogen twee kartonblokken delen (afronding van de machine, een raakvlak). */
@@ -112,7 +114,17 @@ function pastBij(b: Blok3D, p: TemplateResultaat["karton"][number]): boolean {
  */
 export function inv3(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // H30, OP7 (stap I): de blokken van een plaat met een gat of uitsparing (`stuk`) zijn samen één plaat
+  const stukken = new Map<string, Blok3D[]>();
+  const karton: Blok3D[] = [];
+  for (const b of kartonVan(r)) {
+    if (!b.stuk) karton.push(b);
+    else stukken.set(b.stuk, [...(stukken.get(b.stuk) ?? []), b]);
+  }
+  for (const [id, delen] of stukken) {
+    const h = omhulling(delen);
+    karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
+  }
   const telling = new Map<number, number>();
   for (const b of karton) {
     const i = r.karton.findIndex((p) => pastBij(b, p));
@@ -176,15 +188,19 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
  *   van 1 mm. De scharnieren staan dan open (een lade achter een deur of een klep: eerst de deur), behalve als de lade
  *   eerst schuift (`eerstSchuiven`).
  * - Los deksel (TK9): recht omhoog tot het vrij is van bak en kraag; daarna hangt het 5 mm boven alles.
+ * - MR29 (bouwplan 0.8.6): een klep of dekseltje van een module beweegt na het deksel of de kast van de basisdoos: het
+ *   losse deksel is dan weg, de kast staat open.
  */
 export function inv5(r: TemplateResultaat): string[] {
   const uit: string[] = [];
   const karton = kartonVan(r);
   const open = standBij(r, 1);
   const lades = r.lades ?? [];
+  const losIds = new Set(losDeksel(r));
   // scharnieren
   if ((r.scharnieren?.length ?? 0) > 0) {
-    const weg = new Set<string>();
+    // MR29: het losse deksel is weg voordat een klep van een module opengaat
+    const weg = new Set<string>(losIds);
     const verschoven = new Map<string, Vec3>();
     for (const l of lades) {
       if (!l.botsing) {
@@ -207,12 +223,17 @@ export function inv5(r: TemplateResultaat): string[] {
   }
   // lades
   if (lades.length > 0) {
-    const stand = { open: eerstSchuiven(r) ? 0 : 1, lades: {}, deksel: 0 };
-    const nu = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
+    // MR29, V119 (stap M, MT12): lades en deurtjes zijn onafhankelijk: een deurtje (van een andere cel) blijft dicht
+    const deurtjesDicht = Object.fromEntries((r.scharnieren ?? []).filter((s) => s.id.startsWith("deurtje.")).map((s) => [s.id, 0]));
+    const stand = { open: eerstSchuiven(r) ? 0 : 1, lades: {}, deksel: 0, scharnieren: deurtjesDicht };
+    const nuAlle = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
+    // MR29: een dekseltje gaat omhoog als het deksel weg is en de kast open staat
+    const naDeksel = (r.scharnieren?.length ?? 0) > 0 ? standVan(r, { ...stand, open: 1 }, karton) : karton;
     for (const l of lades) {
       const afstand = (open.lades[l.id] ?? 0) * l.afstand;
       const heen = new Set(l.blokken);
       const terug = new Set(l.tegen ?? []);
+      const nu = l.naDeksel ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
       const rest = nu.filter((b) => !heen.has(b.id) && !terug.has(b.id));
       const fout =
         baanFout(nu.filter((b) => heen.has(b.id)), rest, l.richting, afstand) ??
@@ -221,7 +242,7 @@ export function inv5(r: TemplateResultaat): string[] {
     }
   }
   // los deksel
-  const los = new Set(losDeksel(r));
+  const los = losIds;
   const dm = los.size > 0 ? dekselMaten(r) : null;
   if (dm) {
     const fout = baanFout(karton.filter((b) => los.has(b.id)), karton.filter((b) => !los.has(b.id)), [0, 1, 0], dm.optil);
@@ -248,7 +269,42 @@ export function inv6(r: TemplateResultaat): string[] {
   return uit;
 }
 
-export const INVARIANTEN: Record<InvCode, (r: TemplateResultaat) => string[]> = { INV1: inv1, INV2: inv2, INV3: inv3, INV4: inv4, INV5: inv5, INV6: inv6 };
+/**
+ * H30, OP9 (besluit V52, stap I): INV7 voor de openingen van een modulaire doos. Een gedeeltelijke opening: het gat in
+ * de wandplaat (de blokken met `stuk` = de wand). Een volle opening: de wand tussen de strook onder en de strook boven,
+ * over de hele lengte en dikte. Het deel dat erdoor beweegt: de lade van de cel. DT7 (stap J): het deel dat erin draait:
+ * het deurtje (zijn scharnier `deurtje.<pad>`), met wat het volgt (lipje, knop).
+ */
+export function inv7Doos(r: TemplateResultaat): string[] {
+  const plan = r.modulair?.openingen ?? [];
+  if (plan.length === 0) return [];
+  const openingen: OpeningInRuimte[] = [];
+  for (const op of plan) {
+    const id = WAND[op.kant];
+    const lade = (r.lades ?? []).find((l) => l.id === op.pad);
+    const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
+    const draait = deur ? new Set(deur.blokken) : undefined;
+    const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : deur ? [{ id: deur.id, blokken: r.blokken.filter((b) => draait!.has(b.id) || (b.volgt && draait!.has(b.volgt))).map((b) => b.id) }] : [];
+    if (op.gebied && op.soort !== "vol") {
+      const ruimte = openingRuimte(r, op);
+      if (!ruimte) continue;
+      openingen.push({ id: `${op.kant}:${op.pad}`, ...ruimte, delen });
+    } else {
+      const stroken = r.blokken.filter((b) => b.id === `${id}.boven` || b.id === `${id}.onder`);
+      if (stroken.length === 0) continue;
+      const h = omhulling(stroken);
+      // de onderrand van de wand: die van de strook onder, of (zonder strook onder) z1 onder de strook boven
+      const so = stroken.find((b) => b.id === `${id}.onder`);
+      const onder = so ? so.min[1] : h.min[1] - op.z1;
+      const min: Vec3 = [h.min[0], onder + op.z0, h.min[2]];
+      const max: Vec3 = [h.max[0], onder + op.z1, h.max[2]];
+      openingen.push({ id: `${op.kant}:${op.pad}`, min, max, delen });
+    }
+  }
+  return inv7(openingen, r.blokken);
+}
+
+export const INVARIANTEN: Record<InvCode, (r: TemplateResultaat) => string[]> = { INV1: inv1, INV2: inv2, INV3: inv3, INV4: inv4, INV5: inv5, INV6: inv6, INV7: inv7Doos };
 
 /** AR7: alle invarianten van een berekend ontwerp; leeg = goed. */
 export function invarianten(r: TemplateResultaat, alleen: readonly InvCode[] = INV_CODES): { code: InvCode; fout: string }[] {

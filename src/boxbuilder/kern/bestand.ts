@@ -29,6 +29,8 @@ const vakindeling = z.object({
 
 // H27, MA1, MA4, MA5 (bouwplan 0.8.5, MD1–MD4; G2: het veld is optioneel): de boom van de modulaire doos.
 type RuimteSchema = z.ZodType<Ruimte>;
+// bouwplan 0.8.6, GP4, MD12: de maat van een knop (doorsnee × hoogte)
+const knopMaat = z.object({ doorsnee: parameter(positief).optional(), hoogte: parameter(positief).optional() });
 const ruimte: RuimteSchema = z.lazy(() =>
   z.object({
     vakindeling,
@@ -38,8 +40,40 @@ const ruimte: RuimteSchema = z.lazy(() =>
         .array(
           z.object({
             hoogte: parameter(positief).optional(),
-            drager: z.enum(["kort", "lang", "rondom"]).optional(),
-            module: z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional() }).optional(),
+            // bouwplan 0.8.6, MD17: de zijden "geen" (alleen bij de soort vakken) en de soort van de drager
+            drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+            dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
+            module: z
+              .union([
+                z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional() }),
+                // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
+                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() }),
+              ])
+              .optional(),
+            // bouwplan 0.8.6, MD7, MD9: het dek op de cel
+            dek: z
+              .object({
+                soort: z.enum(["vast", "los", "klep"]),
+                drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+                dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
+                kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
+                // bouwplan 0.8.6, GP1, GP4, MD12: lipje of knop, met de maat van de knop
+                greep: z.enum(["lipje", "knop"]).optional(),
+                knop: knopMaat.optional(),
+                speling: parameter(nietNegatief).optional(),
+              })
+              .optional(),
+            // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
+            deur: z
+              .object({
+                kant: z.enum(["voor", "achter", "links", "rechts"]),
+                scharnier: z.enum(["links", "rechts"]),
+                greep: z.enum(["lipje", "knop"]).optional(),
+                knop: knopMaat.optional(),
+              })
+              .optional(),
+            // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
+            ruimte: ruimte.optional(),
           }),
         )
         .min(1),

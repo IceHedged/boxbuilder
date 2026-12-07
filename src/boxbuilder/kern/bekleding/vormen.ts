@@ -25,6 +25,8 @@ import {
   type Uitslagdeel,
 } from "../uitslag";
 import type { Opening } from "./vlakken";
+import { gatFlappen, gatLijnen } from "../bouwstenen/opening";
+import { BOOGSTAP } from "../templates/d7-middenklep";
 
 /** Wandmaten van een bak, in de volgorde van de strook: achter, rechts, voor, links (F5: elk zijn eigen maat). */
 export type Wandmaten = [number, number, number, number];
@@ -68,8 +70,29 @@ export function strookRondom(
   const lengte = sluit + STROOK_OVERMAAT;
   const d = Math.max(0, o - t);
   const sneden: Lijn[] = [];
+  // GP3, BK4 (stap K): een boog (halve maan, duimuitsparing) in de bovenrand: x van … tot op de strook, midden op de rand
+  const opStrook = (i: number, x: number) => ribben[i]! + wanden[i]! - x;
+  const WAND = { achter: 0, rechts: 1, voor: 2, links: 3 } as const;
+  const bogen = openingen
+    .filter((op) => op.boog && op.x0 !== undefined && op.x1 !== undefined)
+    .map((op) => {
+      const i = WAND[op.wand];
+      return { xa: opStrook(i, op.x1!), xb: opStrook(i, op.x0!), r: op.boog!.straal };
+    })
+    .sort((a, b) => a.xa - b.xa);
+  // een lijn over de hele lengte op hoogte y, onderbroken waar een boog de bovenrand wegneemt
+  const onderbroken = (y: number): Lijn[] => {
+    const uit: Lijn[] = [];
+    let van = 0;
+    for (const b of bogen) {
+      uit.push({ van: { x: van, y }, naar: { x: b.xa, y } });
+      van = b.xb;
+    }
+    uit.push({ van: { x: van, y }, naar: { x: lengte, y } });
+    return uit;
+  };
   const vouwlijnen: Lijn[] = [
-    { van: { x: 0, y: rand }, naar: { x: lengte, y: rand } },
+    ...onderbroken(rand),
     ...ribben.map((rx) => ({ van: { x: rx, y: rand }, naar: { x: rx, y: rib } })),
   ];
   const naDrogenSnijden: Lijn[] = [{ van: { x: sluit, y: 0 }, naar: { x: sluit, y: eind } }];
@@ -78,19 +101,25 @@ export function strookRondom(
   else naDrogenSnijden.push({ van: { x: 0, y: rib }, naar: { x: lengte, y: rib } });
 
   const contour: Punt[] = [{ x: 0, y: 0 }];
-  // boven: V-inkeping bij elke hoek (H3)
-  for (const rx of ribben) contour.push({ x: rx - t, y: 0 }, { x: rx - t, y: o }, { x: rx, y: rand }, { x: rx + t, y: o }, { x: rx + t, y: 0 });
+  // boven: V-inkeping bij elke hoek (H3); GP3, BK4: boven een boog valt de omslag weg (tot de bovenrand)
+  const boven = [
+    ...ribben.map((rx) => ({ x: rx - t, punten: [{ x: rx - t, y: 0 }, { x: rx - t, y: o }, { x: rx, y: rand }, { x: rx + t, y: o }, { x: rx + t, y: 0 }] })),
+    ...bogen.map((b) => ({ x: b.xa, punten: [{ x: b.xa, y: 0 }, { x: b.xa, y: rand }, { x: b.xb, y: rand }, { x: b.xb, y: 0 }] })),
+  ].sort((a, b) => a.x - b.x);
+  for (const b of boven) contour.push(...b.punten);
   contour.push({ x: lengte, y: 0 }, { x: lengte, y: eind });
 
   // BK1: een opening in een wand krijgt de omslag o naar binnen, zoals een bovenrand; hoeken 45° ingesneden.
   // De opening loopt tussen de zijwanden (t van elke hoek) en begint aan de onderrand (z0 = 0).
-  const WAND = { achter: 0, rechts: 1, voor: 2, links: 3 } as const;
+  // H30, MD15: x0 … x1 vanaf de linkerrand van de wand, van buiten gezien. De strook loopt van de naad achter-links over
+  // achter, rechts, voor en links: van buiten gezien van rechts naar links. De linkerrand ligt dus aan het eind van de wand.
   const inkepingen = openingen
-    .filter((op) => op.z0 === 0)
+    .filter((op) => op.z0 === 0 && !op.boog)
     .map((op) => {
       const i = WAND[op.wand];
-      const xa = ribben[i]! + t;
-      const xb = ribben[i]! + wanden[i]! - t;
+      const deel = op.x0 !== undefined && op.x1 !== undefined;
+      const xa = deel ? opStrook(i, op.x1!) : ribben[i]! + t;
+      const xb = deel ? opStrook(i, op.x0!) : ribben[i]! + wanden[i]! - t;
       const boven = rib - op.z1; // bovenrand van de opening
       vouwlijnen.push(
         { van: { x: xa, y: boven }, naar: { x: xb, y: boven } },
@@ -102,11 +131,51 @@ export function strookRondom(
     })
     .sort((a, b) => b.x0 - a.x0);
 
+  // H30, OP6: een gat (een gedeeltelijke opening boven de onderrand) in een wand: de randen zijn vouwlijnen; het papier
+  // in het gat wordt van hoek naar hoek ingesneden, de flappen (t + o, ten hoogste de halve opening) gaan naar binnen
+  const gatRanden: Lijn[] = [];
+  for (const op of openingen) {
+    if (op.z0 === 0 || op.boog) continue;
+    const i = WAND[op.wand];
+    const deel = op.x0 !== undefined && op.x1 !== undefined;
+    // besluit V53 (stap I): een volle opening boven de onderrand (een lade op niveau 2) is in het buitenvel een gat
+    // tussen de zijwanden (t van elke hoek); de zijflappen gaan om de kopse kant van de zijwand (niet ingekort)
+    const gat = deel
+      ? { x: opStrook(i, op.x1!), y: rib - op.z1, l: op.x1! - op.x0!, b: op.z1 - op.z0 }
+      : { x: ribben[i]! + t, y: rib - op.z1, l: wanden[i]! - 2 * t, b: op.z1 - op.z0 };
+    // besluit V44: de flappen blijven binnen de wand (in de strook: van de bovenrand tot de onderrib); V47: de sneden
+    // van het gat komen na het drogen
+    const plaat = deel ? { x0: ribben[i]!, y0: rand, x1: ribben[i]! + wanden[i]!, y1: rib } : { x0: -Infinity, y0: rand, x1: Infinity, y1: rib };
+    // N54 (stap J): de scharnierzijde van een deurtje zonder flap; in de strook ligt de linkerrand van de wand rechts
+    const zonder = op.zonderFlap ? (op.zonderFlap === "links" ? "rechts" : "links") : undefined;
+    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
+    const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
+    vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
+    gatRanden.push(...lijnen.vouwlijnen.map(naar));
+    naDrogenSnijden.push(...lijnen.sneden.map(naar));
+  }
+  // GP3, BK4: de boog is een vouwlijn (de rand van de plaat) in stappen van 10° (D7); het papier erin wordt van het midden
+  // van de bovenrand uit ingesneden, om de 10°, tot t van de boog; de flappen gaan om de boog naar binnen
+  for (const b of bogen) {
+    const cx = (b.xa + b.xb) / 2;
+    const punt = (g: number, r: number): Punt => ({ x: cx + r * Math.cos((g * Math.PI) / 180), y: rand + r * Math.sin((g * Math.PI) / 180) });
+    for (let g = 0; g < 180; g += BOOGSTAP) {
+      const l = { van: punt(g, b.r), naar: punt(g + BOOGSTAP, b.r) };
+      vouwlijnen.push(l);
+      gatRanden.push({ van: { ...l.van }, naar: { ...l.naar } });
+    }
+    for (let g = BOOGSTAP; g < 180; g += BOOGSTAP) naDrogenSnijden.push({ van: { x: cx, y: rand }, naar: punt(g, b.r - t) });
+  }
+
   // onder, van rechts naar links: verstek bij elke hoek (H3) of recht (verborgen), met de openingen
   let links: Punt = { x: 0, y: eind };
   const uitsparing = (van: number, tot: number) => {
     for (const ink of inkepingen) {
-      if (ink.x1 <= van && ink.x0 >= tot) contour.push({ x: ink.x1, y: eind }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: eind });
+      if (!(ink.x1 <= van && ink.x0 >= tot)) continue;
+      // LC4 (bouwplan 0.8.6): met een omslag onder valt ook de hoek onder elke zij-omslag weg (o × o): hij zit aan de
+      // zij-omslag (de opening in) én aan de omslag onder (onder de bodem) en kan niet gevouwen worden
+      if (onder === "omslag") contour.push({ x: ink.x1 + o, y: eind }, { x: ink.x1 + o, y: rib }, { x: ink.x1, y: rib }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: rib }, { x: ink.x0 - o, y: rib }, { x: ink.x0 - o, y: eind });
+      else contour.push({ x: ink.x1, y: eind }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: eind });
     }
   };
   let vorige = lengte;
@@ -127,8 +196,9 @@ export function strookRondom(
     methode: "strook",
     contour: zonderDubbel(contour),
     vouwlijnen,
-    hulpvouwen: [{ van: { x: 0, y: o }, naar: { x: lengte, y: o } }],
+    hulpvouwen: onderbroken(o),
     naDrogenSnijden,
+    ...(gatRanden.length ? { gatRanden } : {}),
     flappen: [
       {
         naad: "achter-links",
@@ -198,43 +268,116 @@ export function binnenKruisMetArmen(Hi: number, o: number): boolean {
   return Hi - o + 2 >= ARM_MINIMUM;
 }
 
+/** H2 punt 5, LC4: een kant van het binnenkruis (een arm). */
+export type ArmKant = "achter" | "voor" | "links" | "rechts";
+
 /**
  * H15.3 binnen-kruis: bodem Li × Wi + 4 armen Hi − o + 2 hoog (2 mm over de omslag, zoals H4), lange
  * armen met zijflap, geen omslag. H2 punt 5: zonder arm aan de open kant (dekselbak O3).
  */
-export function binnenKruis(laag: Laag, Li: number, Wi: number, Hi: number, o: number, f: number, zonderArm?: "achter"): Uitslagdeel {
+export function binnenKruis(
+  laag: Laag,
+  Li: number,
+  Wi: number,
+  Hi: number,
+  o: number,
+  f: number,
+  zonderArm?: ArmKant | readonly ArmKant[],
+  snede?: { openingen: readonly Opening[]; t: number },
+): Uitslagdeel {
   // H15.3 (besluit 2 december 2026): arm lager dan 3 → alleen de bodem; de omslag van het buitenvel dekt de wand
   if (!binnenKruisMetArmen(Hi, o)) return vlakDeel(laag, "binnenkruis", Li, Wi, [], "y");
   const m: Maat = { Ho: Hi - o + 2, t: 0, o: 0, f, omslag: false };
-  if (!zonderArm) return { ...bouwKruis(laag, Li, Wi, m), naam: "binnenkruis" };
+  // LC4 (bouwplan 0.8.6): een of meer open kanten (twee lades: links en rechts)
+  const open = new Set<ArmKant>(zonderArm === undefined ? [] : typeof zonderArm === "string" ? [zonderArm] : zonderArm);
   const A = m.Ho;
-  const armen: Arm[] = [
-    { oorsprong: { x: A + Li, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wi },
-    { oorsprong: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li, flapLinks: "voor-rechts", flapRechts: "voor-links" },
-    { oorsprong: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
+  // V93 (stap I): een gedeeltelijke opening in een wand met een arm: na het drogen gelijk met de rand afsnijden. Het kruis
+  // met vier armen begint bij (0, 0) (de arm links en de arm achter), dus deze lijnen hoeven niet te verschuiven.
+  const sneden = snede ? kruisSneden(A, Li, Wi, snede.openingen.filter((x) => !open.has(x.wand as ArmKant)), snede.t) : [];
+  if (open.size === 0) {
+    const k = bouwKruis(laag, Li, Wi, m);
+    return { ...k, naam: "binnenkruis", naDrogenSnijden: [...k.naDrogenSnijden, ...sneden] };
+  }
+  // de vier armen van bouwKruis (achter, rechts, voor, links); de arm aan de open kant vervalt. LC4 (bouwplan 0.8.6): een
+  // lange arm heeft aan de kant van een open korte wand geen zijflap (de wand is daar open)
+  const alle: (Arm & { kant: ArmKant })[] = [
+    { kant: "achter", oorsprong: { x: A, y: A }, eu: { x: 1, y: 0 }, ev: { x: 0, y: -1 }, w: Li, ...(!open.has("links") ? { flapLinks: "achter-links" as const } : {}), ...(!open.has("rechts") ? { flapRechts: "achter-rechts" as const } : {}) },
+    { kant: "rechts", oorsprong: { x: A + Li, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wi },
+    { kant: "voor", oorsprong: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li, ...(!open.has("rechts") ? { flapLinks: "voor-rechts" as const } : {}), ...(!open.has("links") ? { flapRechts: "voor-links" as const } : {}) },
+    { kant: "links", oorsprong: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
   ];
+  // de volgorde begint na de open kant (H2 punt 5: dekselbak O3 zonder arm achter: rechts, voor, links)
+  const i0 = alle.findIndex((a) => open.has(a.kant));
+  const armen = [1, 2, 3].map((k) => alle[(i0 + k) % 4]!).filter((a) => !open.has(a.kant));
   const hoeken = [{ x: A, y: A }, { x: A + Li, y: A }, { x: A + Li, y: A + Wi }, { x: A, y: A + Wi }];
+  const ribVan = (a: (typeof alle)[number]) => {
+    const i = alle.indexOf(a);
+    return { van: hoeken[i]!, naar: hoeken[(i + 1) % 4]! };
+  };
   return normaliseer({
     naam: "binnenkruis",
     laag,
     methode: "kruis",
-    contour: zonderDubbel(armen.flatMap((a) => armOmtrek(a, m))),
-    vouwlijnen: [
-      { van: hoeken[1]!, naar: hoeken[2]! },
-      { van: hoeken[2]!, naar: hoeken[3]! },
-      { van: hoeken[3]!, naar: hoeken[0]! },
-      ...armen.flatMap((a) => armVouwen(a, m)),
-    ],
+    // K5, LC4 (stap L, Ladedoos): twee open kanten naast elkaar (een lade voor en een opening rechts): de hoek van de
+    // bodem tussen die twee kanten hoort bij de omtrek (zonder die hoek sneed de omtrek schuin over de bodem)
+    contour: zonderDubbel(
+      [1, 2, 3, 4].flatMap((k) => {
+        const i = (i0 + k) % 4;
+        if (!open.has(alle[i]!.kant)) return armOmtrek(alle[i]!, m);
+        return open.has(alle[(i + 1) % 4]!.kant) ? [hoeken[(i + 1) % 4]!] : [];
+      }),
+    ),
+    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, m))],
     hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
-    naDrogenSnijden: [],
+    naDrogenSnijden: sneden,
     flappen: armen.flatMap((a) => armFlappen(a, m)),
     looprichting: "y",
+  });
+}
+
+/**
+ * V93 (stap I): de rechthoek van elke gedeeltelijke opening op de arm van haar wand, vóór het verschuiven van de uitslag.
+ * x0 … x1 en z0 … z1 zijn de buitenmaten van de wand (MD15: x vanaf de linkerrand van buiten gezien, z vanaf de
+ * onderrand). De arm begint op de binnenkant van de bodem (t boven de onderrand) en loopt tot A; langs de arm is
+ * u = w + t − x (de arm loopt van binnen gezien, de wand is t verder dan de binnenmaat).
+ */
+function kruisSneden(A: number, Li: number, Wi: number, openingen: readonly Opening[], t: number): Lijn[] {
+  const arm: Record<ArmKant, { o: Punt; eu: Punt; ev: Punt; w: number }> = {
+    achter: { o: { x: A, y: A }, eu: { x: 1, y: 0 }, ev: { x: 0, y: -1 }, w: Li },
+    rechts: { o: { x: A + Li, y: A }, eu: { x: 0, y: 1 }, ev: { x: 1, y: 0 }, w: Wi },
+    voor: { o: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li },
+    links: { o: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
+  };
+  const klem = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
+  return openingen.flatMap((op) => {
+    if (op.x0 === undefined || op.x1 === undefined) return [];
+    const a = arm[op.wand as ArmKant];
+    if (!a) return [];
+    const u0 = klem(a.w + t - op.x1, 0, a.w);
+    const u1 = klem(a.w + t - op.x0, 0, a.w);
+    const v0 = klem(op.z0 - t, 0, A);
+    const v1 = klem(op.z1 - t, 0, A);
+    if (u1 - u0 < 1e-9 || v1 - v0 < 1e-9) return [];
+    const P = (u: number, v: number): Punt => ({ x: a.o.x + u * a.eu.x + v * a.ev.x, y: a.o.y + u * a.eu.y + v * a.ev.y });
+    const h = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
+    return h.map((van, i) => ({ van, naar: h[(i + 1) % 4]! }));
   });
 }
 
 /** Rechthoek met vouwlijnen; voor spiegels, schotpapier, opleg en binnenscharnieren. */
 function vlakDeel(laag: Laag, naam: string, b: number, h: number, vouwlijnen: Lijn[], looprichting: "x" | "y" | null): Uitslagdeel {
   return normaliseer({ naam, laag, methode: "rechthoek", contour: rechthoek(b, h), vouwlijnen, naDrogenSnijden: [], flappen: [], looprichting });
+}
+
+/**
+ * Besluit V55 (stap I): een spiegel (zonder omslag) die aan één rand om de dikte van de plaat gaat: lengte × (breedte +
+ * inslag), met een vouwlijn op de inslag. "boven": de inslag aan de bovenrand van het vel (y = 0), "onder": aan de
+ * onderrand.
+ */
+export function spiegelMetInslag(laag: Laag, lengte: number, breedte: number, inslag: { rand: "boven" | "onder"; maat: number }): Uitslagdeel {
+  const H = breedte + inslag.maat;
+  const y = inslag.rand === "boven" ? inslag.maat : breedte;
+  return normaliseer({ naam: "spiegel", laag, methode: "rechthoek", contour: rechthoek(lengte, H), vouwlijnen: [{ van: { x: 0, y }, naar: { x: lengte, y } }], naDrogenSnijden: [], flappen: [], looprichting: "x" });
 }
 
 /** H2.1: spiegel per plaat = plaat − 2 rondom; looprichting evenwijdig aan de scharnieren (de plaatlengte). */
@@ -366,7 +509,8 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts"): Uitslagdeel {
+  if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
   const k = Math.max(0, 2 * (omslag - t));
@@ -382,12 +526,50 @@ export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte
     laag,
     methode: "rechthoek",
     contour,
-    vouwlijnen: [
-      { van: { x: d, y: d }, naar: { x: B - d, y: d } },
-      { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
-      { van: { x: B - d, y: H - d }, naar: { x: d, y: H - d } },
-      { van: { x: d, y: H - d }, naar: { x: d, y: d } },
-    ],
+    // DK9: een spiegel (omslag 0) heeft geen vouwlijnen
+    vouwlijnen:
+      d > 0
+        ? [
+            { van: { x: d, y: d }, naar: { x: B - d, y: d } },
+            { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
+            { van: { x: B - d, y: H - d }, naar: { x: d, y: H - d } },
+            { van: { x: d, y: H - d }, naar: { x: d, y: d } },
+          ]
+        : [],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: null,
+  });
+}
+
+/**
+ * DT6, N54 (bouwplan 0.8.6, stap J): het buitenvel van een deurtje: een omslag aan drie randen, geen aan de scharnierrand
+ * (`zonder`, van buiten gezien; in de uitslag links = x 0). De hoeken aan de scharnierrand zijn recht (de omslag boven en
+ * onder loopt tot de rand); aan de vrije rand ingesneden zoals `plaatMetOmslag`.
+ */
+function plaatZonderOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder: "links" | "rechts"): Uitslagdeel {
+  const d = omslag;
+  const B = lengte + d;
+  const H = breedte + 2 * d;
+  const k = Math.max(0, 2 * (d - t));
+  // eerst met de scharnierrand links (x = 0); rechts: gespiegeld
+  const links: Punt[] = [
+    { x: 0, y: 0 }, { x: B - k, y: 0 },
+    { x: B, y: k }, { x: B, y: H - k },
+    { x: B - k, y: H }, { x: 0, y: H },
+  ];
+  const vouw: Lijn[] = [
+    { van: { x: 0, y: d }, naar: { x: B - d, y: d } },
+    { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
+    { van: { x: B - d, y: H - d }, naar: { x: 0, y: H - d } },
+  ];
+  const sp = (q: Punt): Punt => (zonder === "links" ? q : { x: B - q.x, y: q.y });
+  return normaliseer({
+    naam,
+    laag,
+    methode: "rechthoek",
+    contour: zonder === "links" ? links : links.map(sp).reverse(),
+    vouwlijnen: vouw.map((l) => ({ van: sp(l.van), naar: sp(l.naar) })),
     naDrogenSnijden: [],
     flappen: [],
     looprichting: null,

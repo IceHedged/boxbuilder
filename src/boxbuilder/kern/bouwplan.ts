@@ -16,6 +16,8 @@ export interface OnderdeelDef {
   exemplaar?: (b: Blok3D) => string;
   /** i18n-sleutel van de naam (standaard onderdeel.<id>). */
   naam?: string;
+  /** i18n-sleutel van de naam in een zin (standaard lid.<soort>). */
+  lid?: string;
 }
 
 /** Een samenvoeging zonder haar scharnieren (die volgen uit de linnen scharnieren van het resultaat). */

@@ -69,6 +69,20 @@ export interface Opening {
   wand: "voor" | "achter" | "links" | "rechts";
   z0: number;
   z1: number;
+  /**
+   * H30, MD15 (vanaf 0.8.6): een gedeeltelijke opening, x0 … x1 langs de wand vanaf de linkerrand van de wand, van buiten
+   * gezien (zoals Gat.x, OP5). Met z0 = 0 een uitsparing aan de onderrand, anders een gat. Zonder x0 en x1: een volle
+   * opening, zoals vóór 0.8.6.
+   */
+  x0?: number;
+  x1?: number;
+  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. */
+  zonderFlap?: "links" | "rechts";
+  /**
+   * GP3, BK4 (stap K): een halve maan of duimuitsparing in de bovenrand (z1 = de hoogte van de wand, z0 = z1 − straal):
+   * de omvattende rechthoek is x0 … x1 × z0 … z1; de rand is een boog om het midden van de bovenrand.
+   */
+  boog?: { straal: number };
 }
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
@@ -90,7 +104,7 @@ export interface VlakExtra {
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
-  zonderArm?: "achter";
+  zonderArm?: "achter" | "voor" | "links" | "rechts" | readonly ("achter" | "voor" | "links" | "rechts")[];
   /** H2.1: kast-buiten: platen op linnen in één stuk (chitsu B, C: twee stukken). */
   stukken?: { naam: string; rij: number[]; lengte: number; spleten?: number[]; kolom?: number[]; kolomBreedte?: number }[];
   /** N10, CH3: hoekmarge van de knip van 45° (standaard 1,5 × t + 0,5). */
@@ -116,7 +130,16 @@ export interface VlakExtra {
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
   /** BK3: vrije plaat. */
-  plaat?: { lengte: number; breedte: number };
+  /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
+  /**
+   * `inslag` (besluit V55, stap I): een spiegel zonder omslag die aan één rand om de dikte van de plaat wordt geslagen
+   * (de rand bij een opening); het vel is `maat` langer aan die rand, met een vouwlijn.
+   */
+  /**
+   * `zonderOmslag` (DT6, N54, stap J): het buitenvel van een deurtje heeft aan de scharnierrand geen omslag (het linnen
+   * ligt daar); links of rechts, van buiten gezien.
+   */
+  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts" };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

@@ -8,14 +8,65 @@ import type { Parameter, Vakindeling } from "../ontwerp";
 export type Drager = "kort" | "lang" | "rondom";
 export const DRAGERS: readonly Drager[] = ["kort", "lang", "rondom"];
 
+/** H27, DR1 (bouwplan 0.8.6, MD17): de soort van een drager: steun (standaard), richel of vakken. */
+export type DragerSoort = "steun" | "richel" | "vakken";
+export const DRAGERSOORTEN: readonly DragerSoort[] = ["steun", "richel", "vakken"];
+
+/** H27, DR7 (MD17): de zijden van een drager; "geen" alleen bij de soort vakken (alleen de schotten dragen). */
+export type DragerZijden = Drager | "geen";
+
+/** H27, DK1 (bouwplan 0.8.6, MD9): de soort van een dek: vast (tussenbodem of dichte bovenkant), los (dekseltje), klep. */
+export type DekSoort = "vast" | "los" | "klep";
+
+/**
+ * H27, DK1, DK2 (MD9): een dek op een cel. Op een niveau dat niet het bovenste is: een tussenbodem; die rust op de
+ * drager van het niveau erboven. Op het bovenste niveau: een dichte bovenkant, een dekseltje of een klep op deksteunen
+ * met een eigen soort en eigen zijden (`dragerSoort`, `drager`; standaard steun, kort).
+ */
+export interface Dek {
+  soort: DekSoort;
+  /** DK2: de zijden van de deksteunen (alleen op het bovenste niveau). */
+  drager?: DragerZijden;
+  /** DK2: de soort van de deksteunen (alleen op het bovenste niveau). */
+  dragerSoort?: DragerSoort;
+  /** KP3: de scharnierzijde van een klep. */
+  kant?: "links" | "rechts" | "achter" | "voor";
+  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). */
+  greep?: DekGreep;
+  /** GP4, MD12: de maat van de knop (doorsnee × hoogte); ontbreekt = 10 × 10 (voorstel). */
+  knop?: KnopMaat;
+  /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
+  speling?: Parameter;
+}
+
+/** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
+export type DekGreep = "lipje" | "knop";
+
+/** GP1, GP5: de grepen van een dekseltje of een klep, in de volgorde van het gereedschap Greep. */
+export const DEK_GREPEN: readonly DekGreep[] = ["lipje", "knop"];
+
+/** H27, GP4, MD12 (bouwplan 0.8.6): de maat van een knop; elke maat is een Parameter (B15). */
+export interface KnopMaat {
+  doorsnee?: Parameter;
+  hoogte?: Parameter;
+}
+
 /** H27, MA5 (MD3): een niveau van één vak. Het bovenste niveau heeft geen hoogte; niveau 1 heeft geen drager. */
 export interface Niveau {
   /** MR18: afgeleid of vastgezet. */
   hoogte?: Parameter;
-  /** MR13: standaard "kort" (besluiten B3, B10). */
-  drager?: Drager;
-  /** De module in deze cel. In 0.8.5: een losse bak. */
-  module?: LosseBak;
+  /** MR13: standaard "kort" (besluiten B3, B10); "geen" alleen bij de soort vakken (DR7, MD17). */
+  drager?: DragerZijden;
+  /** DR1 (MD17): de soort van de drager van dit niveau; ontbreekt = "steun" (G11: de uitvoer van 0.8.5). */
+  dragerSoort?: DragerSoort;
+  /** De module in deze cel: een losse bak, of (vanaf 0.8.6, MD7, MD8) een lade. */
+  module?: Module;
+  /** DK1 (MD7): het dek op deze cel: een tussenbodem, of op het bovenste niveau een dichte bovenkant, dekseltje of klep. */
+  dek?: Dek;
+  /** DT1 (MD7, MD10): het deurtje in een buitenwand van deze cel. */
+  deur?: Deur;
+  /** MR27, DR6 (MD13): de eigen ruimte van deze cel: een vakindeling van H12 met inhoud. Alleen in een cel met een vloer. */
+  ruimte?: Ruimte;
 }
 
 /** H27, MA4 (MD2): een ruimte: de vakindeling van H12 en per vak ("rij.vak", vanaf 0) de niveaus van onder naar boven. */
@@ -34,7 +85,71 @@ export interface LosseBak {
   schuif?: boolean;
   /** MS4, ME2 (MK10): de speling van deze bak per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
+  /** GP1, GP3 (bouwplan 0.8.6, stap K): de greep duimuitsparing, in de twee korte wanden (dan geen lussen). */
+  duim?: boolean;
+  /** GP3, V86: de straal van de duimuitsparing; ontbreekt = 10 (V25). */
+  straal?: Parameter;
 }
+
+/** H27, LC1 (MD8): de wand waar een lade uit schuift. */
+export type Kant = "voor" | "achter" | "links" | "rechts";
+
+/** H27, MR26, MU15 (bouwplan 0.8.6): de volgorde waarin het gereedschap Lade de wanden van een cel afloopt. */
+export const LADE_KANTEN: readonly Kant[] = ["voor", "rechts", "achter", "links"];
+
+/** H27, GP1 (MD8, MD12): de greep van een lade; standaard het lusje (K8). */
+export type LadeGreep = "lusje" | "halveMaan" | "knop";
+
+/** GP1, GP5: de grepen van een lade, in de volgorde van het gereedschap Greep. */
+export const LADE_GREPEN: readonly LadeGreep[] = ["lusje", "halveMaan", "knop"];
+
+/**
+ * H27, 27.15 (bouwplan 0.8.6, MD8): een lade in een cel. Een lade heeft een vakindeling (H12.8; LC5: zij is een segment
+ * met het pad van de cel), geen niveaus en geen bakken.
+ */
+export interface Lade {
+  soort: "lade";
+  kant: Kant;
+  vakindeling?: Vakindeling;
+  greep?: LadeGreep;
+  /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
+  knop?: KnopMaat;
+  /** GP3, V86 (stap K): de straal van de halve maan (alleen bij de greep halve maan); ontbreekt = 10 (V25). */
+  straal?: Parameter;
+}
+
+/** GP1 (stap K): de grepen van een losse bak, in de volgorde van het gereedschap Greep. */
+export const BAK_GREPEN = ["lussen", "duim", "geen"] as const;
+export type BakGreep = (typeof BAK_GREPEN)[number];
+/** GP1: de greep van een losse bak uit zijn velden (lussen, duim). */
+export const bakGreep = (b: Pick<LosseBak, "lussen" | "duim">): BakGreep => (b.duim ? "duim" : b.lussen ? "lussen" : "geen");
+
+/** H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. */
+export type DeurScharnier = "links" | "rechts";
+
+/**
+ * H27, 27.17 (bouwplan 0.8.6, MD10): een deurtje in een buitenwand van een cel: de wand (`kant`), de scharnierzijde
+ * (standaard links) en de greep (GP1: lipje, standaard, of knop).
+ */
+export interface Deur {
+  kant: Kant;
+  scharnier: DeurScharnier;
+  greep?: DekGreep;
+  /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
+  knop?: KnopMaat;
+}
+
+/** DT1 (MD10): het deurtje van een cel. */
+export const deurIn = (n: Niveau | undefined): Deur | undefined => n?.deur;
+
+/** MD7: de module in een cel. */
+export type Module = LosseBak | Lade;
+
+/** De losse bak in een cel (geen lade). */
+export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);
+
+/** LC1 (MD8): de lade in een cel. */
+export const ladeIn = (n: Niveau | undefined): Lade | undefined => (n?.module?.soort === "lade" ? n.module : undefined);
 
 /** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
 export interface Modulair {
@@ -123,17 +238,23 @@ export function celOp(m: Modulair, pad: string): Cel | undefined {
     if (!niveau) return undefined;
     uit = { ruimte, ruimtePad: maakPad(stappen.slice(0, i)), stap, niveaus, niveau, bakken: i };
     if (i < stappen.length - 1) {
-      if (!niveau.module) return undefined;
-      ruimte = niveau.module.ruimte;
+      // MD13, DR10: een cel met een eigen ruimte heeft zelf geen module; anders de ruimte van de losse bak
+      const binnen = ruimteIn(niveau);
+      if (!binnen) return undefined;
+      ruimte = binnen;
     }
   }
   return uit;
 }
 
-/** De ruimte op een pad: "" = de doos; anders de ruimte van de bak in die cel. */
+/** MA6, MD13 (bouwplan 0.8.6): de ruimte ín een cel: haar eigen ruimte (MR27), of de ruimte van haar losse bak. */
+export const ruimteIn = (n: Niveau): Ruimte | undefined => n.ruimte ?? bakIn(n)?.ruimte;
+
+/** De ruimte op een pad: "" = de doos; anders de eigen ruimte van die cel (MD13) of de ruimte van de bak erin. */
 export function ruimteOp(m: Modulair, ruimtePad: string): Ruimte | undefined {
   if (ruimtePad === "") return m.ruimte;
-  return celOp(m, ruimtePad)?.niveau.module?.ruimte;
+  const n = celOp(m, ruimtePad)?.niveau;
+  return n ? ruimteIn(n) : undefined;
 }
 
 /** Een nieuwe boom met een andere ruimte op `ruimtePad` ("" = de doos). Het origineel blijft gelijk. */
@@ -145,7 +266,10 @@ export function wijzigRuimte(m: Modulair, ruimtePad: string, f: (r: Ruimte) => R
     if (!stap) return f(ruimte);
     const sleutel = vakSleutel(stap.rij, stap.vak);
     const niveaus = niveausVan(ruimte, stap.rij, stap.vak);
-    const bak = niveaus[stap.niveau]?.module;
+    const cel = niveaus[stap.niveau];
+    // MD13: de eigen ruimte van de cel; anders de ruimte van de bak
+    if (cel?.ruimte) return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, ruimte: in_(cel.ruimte!, verder) } : n)) } };
+    const bak = bakIn(cel);
     if (!bak) return ruimte;
     return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, module: { ...bak, ruimte: in_(bak.ruimte, verder) } } : n)) } };
   };
@@ -176,6 +300,8 @@ export interface RuimteInBoom {
   /** Het aantal bakken om deze ruimte heen, de bak van de ruimte zelf meegeteld (0 = de doos). */
   diepte: number;
   bak?: LosseBak;
+  /** MD13: de eigen ruimte van een cel (geen bak); zij telt als één laag in MA8 (a). */
+  cel?: true;
 }
 
 /** H27, MA7: alle ruimtes van de boom, de doos eerst, daarna per vak en per niveau (van onder naar boven). */
@@ -185,11 +311,13 @@ export function alleRuimtes(m: Modulair): RuimteInBoom[] {
     ruimte.vakindeling.rijen.forEach((rij, ri) =>
       rij.vakken.forEach((_v, vi) =>
         niveausVan(ruimte, ri, vi).forEach((n, ni) => {
-          if (!n.module) return;
+          const binnen = ruimteIn(n);
+          if (!binnen) return;
           const stappen = [...voor, { rij: ri, vak: vi, niveau: ni }];
           const pad = maakPad(stappen);
-          uit.push({ pad, segment: pad, ruimte: n.module.ruimte, diepte: stappen.length, bak: n.module });
-          loop(n.module.ruimte, stappen);
+          // MD13, MA7: de eigen ruimte van een cel is een segment met het pad van de cel als id
+          uit.push({ pad, segment: pad, ruimte: binnen, diepte: stappen.length, ...(n.ruimte ? { cel: true as const } : { bak: bakIn(n)! }) });
+          loop(binnen, stappen);
         }),
       ),
     );
@@ -204,7 +332,7 @@ export function alleBakken(m: Modulair): { pad: string; bak: LosseBak; diepte: n
 }
 
 /** Heeft een vak iets wat verloren kan gaan: meer dan één niveau of een module? */
-const heeftInhoud = (niveaus: Niveau[] | undefined) => !!niveaus && (niveaus.length > 1 || niveaus.some((n) => n.module));
+const heeftInhoud = (niveaus: Niveau[] | undefined) => !!niveaus && (niveaus.length > 1 || niveaus.some((n) => n.module || n.ruimte || n.dek));
 
 /** H27, MA4: de vakken ("rij.vak") met inhoud die niet meer in de vakindeling bestaan. */
 export function zonderVak(ruimte: Ruimte): string[] {

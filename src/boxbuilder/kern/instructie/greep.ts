@@ -1,0 +1,160 @@
+// H27, GP2, GP4 (bouwplan 0.8.6, hoofdstuk 7): de recepten van de greep van een dekseltje, klep of lade. Het lipje:
+// dubbel gevouwen, 15 mm gelijmd op de onderzijde, midden op de vrije rand (onder het papier van de onderzijde, KP6).
+// De knop: "prik een gat en zet de knop vast" (één beeld, GP4). Eén handeling per beeld (MH1); geen opvulbeeld (MH7).
+import { context, stapBlokken } from "../handleiding";
+import { LIPJE } from "../modulair/grepen";
+import type { Blok3D, Vec3 } from "../ruimte";
+import type { Beeld } from "./handeling";
+import { contactVlakken, maal, middenVan, plus, verplaats } from "./geometrie";
+import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
+
+/** De as van de kleinste maat van een blok (de dikte van een plaat). */
+function dunsteAs(b: Blok3D): 0 | 1 | 2 {
+  const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+  return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
+}
+
+/** GP2, GP4: de stap "lipje" of "knop" van een dekseltje, klep of lade. */
+export function greepStap(c: ReceptContext): Beeld[] {
+  const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
+  const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
+  const blokken = stapBlokken(c.r, c.stap, ctx);
+  const ids = new Set(c.stap.nieuw);
+  const actie = blokken.filter((b) => ids.has(b.id));
+  const rest = blokken.filter((b) => !ids.has(b.id));
+  if (actie.length === 0) throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
+  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
+  for (const b of lijst) {
+    if (c.stap.aanzicht.omgedraaid) b.omgedraaid = true;
+    // KH4, BC2b: de greep moet te zien zijn als de geest afdekt (de scharniersteun van een klep staat ervoor); anders
+    // komt er een beeld van achter bij
+    b.zonderGeest = true;
+  }
+  return lijst;
+}
+
+/**
+ * GP2, KP6: het lipje. Per plaat één lipje: de strook linnen dubbel gevouwen (15 breed), 15 mm gelijmd op de
+ * onderzijde, midden op de vrije rand; 15 mm steekt uit. De plaat ligt omgedraaid (de onderzijde boven).
+ */
+function lipjeBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const plaatId = actie[0]!.volgt;
+  const plaat = rest.find((b) => b.id === plaatId);
+  const gelijmd = actie.filter((b) => b.id.endsWith(".onder"));
+  const contact = plaat ? contactVlakken(gelijmd, [plaat], "alle", 0.5) : [];
+  // V81, F-5 (blinde lezer F, stap M2): "15 mm steekt uit": in het lijmbeeld steekt het vrije eind recht uit, in het
+  // vlak van het gelijmde deel, buiten de rand. Om de rand en op de bovenzijde ligt het pas als het dicht is (3D). Kan
+  // dat niet (het vrije eind zou in een ander deel steken: een deurtje in zijn wand), dan blijft het gevouwen.
+  const uit_ = gelijmd[0] ? uitgevouwen(gelijmd[0], actie, rest.filter((b) => b !== plaat)) : undefined;
+  const getoond = uit_ ? [gelijmd[0]!, uit_.vrij] : actie;
+  const a = uit.voeg({
+    soort: "lijmen",
+    zin: zin("beeld.lipjeLijm", { l: g(LIPJE.lijm), v: g(LIPJE.vrij) }),
+    noemt: ["rolkort.lipje"],
+    delen: [...delenVan(rest, (z) => (z === plaat ? "gastheer" : "rest")), ...delenVan(getoond, () => "actie")],
+    symbolen: [{ soort: "lijm" }],
+  });
+  a.actieNaam = { sleutel: "rolkort.lipje" };
+  a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  // de gelijmde lengte (15) langs de korte maat van het lipje op de plaat; de pijl van boven op het lipje
+  const lijm = gelijmd[0];
+  if (lijm && plaat) {
+    const d = dunsteAs(plaat);
+    const m = middenVan([lijm]);
+    // V81, F-5: de maten loodrecht op de rand (de breedte van het lipje is ook 15: de as volgt uit de rand van de plaat)
+    const langs = randAs(lijm, plaat, d);
+    const van: Vec3 = [m[0], m[1], m[2]];
+    const naar: Vec3 = [m[0], m[1], m[2]];
+    van[langs] = lijm.min[langs];
+    naar[langs] = lijm.max[langs];
+    a.maten.push({ van, naar, waarde: LIPJE.lijm, naam: "l", hoofd: true });
+    if (uit_) {
+      const v0: Vec3 = [m[0], m[1], m[2]];
+      const v1: Vec3 = [m[0], m[1], m[2]];
+      v0[langs] = uit_.rand;
+      v1[langs] = uit_.rand + uit_.teken * LIPJE.vrij;
+      a.maten.push({ van: v0, naar: v1, waarde: LIPJE.vrij, naam: "v" });
+    }
+    const boven = m[d] >= middenVan([plaat])[d] ? 1 : -1;
+    const normaal: Vec3 = [0, 0, 0];
+    normaal[d] = boven;
+    const punt: Vec3 = [m[0], m[1], m[2]];
+    punt[d] = boven > 0 ? lijm.max[d] : lijm.min[d];
+    a.pijlen.push({ soort: "recht", van: plus(punt, maal(normaal, 20)), naar: punt, vast: "eind" });
+  }
+  return uit.lijst;
+}
+
+/** V81, F-5: de as loodrecht op de rand waar het lipje zit: daar raakt het gelijmde deel de rand van de plaat. */
+function randAs(lijm: Blok3D, plaat: Blok3D, d: number): 0 | 1 | 2 {
+  const assen = ([0, 1, 2] as const).filter((i) => i !== d && Math.abs(lijm.max[i] - lijm.min[i] - LIPJE.lijm) < 1e-6);
+  return assen.find((i) => Math.abs(lijm.max[i] - plaat.max[i]) < 1e-6 || Math.abs(lijm.min[i] - plaat.min[i]) < 1e-6) ?? assen[0] ?? 0;
+}
+
+/**
+ * V81, F-5: het vrije eind van het lipje recht uit (15), in het vlak van het gelijmde deel, aan de kant van de rand
+ * (waar het deel om de rand ligt). Undefined als het in een ander deel zou steken.
+ */
+function uitgevouwen(onder: Blok3D, actie: Blok3D[], anderen: Blok3D[]): { vrij: Blok3D; rand: number; teken: 1 | -1 } | undefined {
+  const om = actie.find((b) => b.id.endsWith(".rand"));
+  if (!om) return undefined;
+  // de as loodrecht op de rand: het gelijmde deel is daar 15 lang, het deel om de rand zo dik als het linnen
+  const as = ([0, 1, 2] as const).find((i) => Math.abs(onder.max[i] - onder.min[i] - LIPJE.lijm) < 1e-6 && Math.abs(om.max[i] - om.min[i] - LIPJE.dikte) < 1e-6);
+  if (as === undefined) return undefined;
+  const teken = middenVan([om])[as] > middenVan([onder])[as] ? 1 : -1;
+  const rand = teken > 0 ? onder.max[as] : onder.min[as];
+  // het gelijmde deel 15 opgeschoven (gelijmd en vrij zijn even lang, GP2); `verplaats` neemt ook de vorm van een
+  // omgedraaide plaat mee
+  const schuif: Vec3 = [0, 0, 0];
+  schuif[as] = teken * LIPJE.lijm;
+  const vrij: Blok3D = { ...verplaats([onder], schuif)[0]!, id: onder.id.replace(/\.onder$/, ".vrij") };
+  const { min, max } = vrij;
+  const steekt = anderen.some((b) => [0, 1, 2].every((i) => Math.min(b.max[i]!, max[i]!) - Math.max(b.min[i]!, min[i]!) > 0.05));
+  return steekt ? undefined : { vrij, rand, teken };
+}
+
+/**
+ * GP4: de knop. Eén beeld: prik een gat (midden op de plek van de knop) en zet de knop vast. De maten geven het midden
+ * van de knop vanaf de dichtstbijzijnde randen van de plaat waar hij op staat.
+ */
+function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const knop = actie[0]!;
+  const plaat = rest.find((b) => b.id === knop.volgt);
+  const as = knop.prisma?.as ?? 1;
+  const m = middenVan([knop]);
+  // de plaats van het gat: het midden van de knop, vanaf de dichtstbijzijnde rand van de plaat, langs de twee assen van
+  // de plaat (BC12: beide maten staan in de zin)
+  const assen = ([0, 1, 2] as const).filter((i) => i !== as);
+  const plaatsen = assen.map((i) => {
+    const vanMin = plaat ? m[i] - plaat.min[i] : 0;
+    const vanMax = plaat ? plaat.max[i] - m[i] : 0;
+    return { i, rand: plaat ? (vanMin <= vanMax ? plaat.min[i] : plaat.max[i]) : 0, waarde: Math.round(Math.min(vanMin, vanMax) * 10) / 10 };
+  });
+  const a = uit.voeg({
+    soort: "plaatsen",
+    zin: zin("beeld.knop", { a: g(plaatsen[0]!.waarde), b: g(plaatsen[1]!.waarde) }),
+    noemt: ["rolkort.knop"],
+    delen: [...delenVan(rest, (z) => (z === plaat ? "gastheer" : "rest"))],
+    symbolen: [],
+  });
+  a.actieNaam = { sleutel: "rolkort.knop" };
+  if (plaat) {
+    // de knop staat op de buitenkant van de plaat: de richting van de plaat naar de knop
+    const naarBuiten = m[as] >= middenVan([plaat])[as] ? 1 : -1;
+    const voet: Vec3 = [m[0], m[1], m[2]];
+    voet[as] = naarBuiten > 0 ? knop.min[as] : knop.max[as];
+    const normaal: Vec3 = [0, 0, 0];
+    normaal[as] = naarBuiten;
+    // (blinde lezer F) de knop hangt boven zijn gat (2 × zijn hoogte): het gat en de maten ernaar blijven zichtbaar
+    const hoog = knop.max[as] - knop.min[as];
+    a.delen.push(...delenVan(verplaats(actie, maal(normaal, 2 * hoog)), () => "actie"));
+    a.pijlen.push({ soort: "recht", van: plus(voet, maal(normaal, 2 * hoog)), naar: voet, vast: "eind" });
+    plaatsen.forEach(({ i, rand, waarde }, k) => {
+      const van: Vec3 = [voet[0], voet[1], voet[2]];
+      van[i] = rand;
+      a.maten.push({ van, naar: voet, waarde, naam: k === 0 ? "a" : "b", ...(k === 0 ? { hoofd: true } : {}) });
+    });
+  } else a.delen.push(...delenVan(actie, () => "actie"));
+  return uit.lijst;
+}

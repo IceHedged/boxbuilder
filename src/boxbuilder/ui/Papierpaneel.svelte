@@ -12,6 +12,7 @@
   import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
   import { binnenPunt } from "../kern/polygoon";
   import { tekenAftekening } from "../teken/aftekentekening";
+  import { herzien } from "../kern/herzien";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
@@ -56,6 +57,8 @@
         ],
         getal: g,
         deelnaam: (label) => namen.get(label) ?? label,
+        // bouwplan 0.8.6, B5: de naam van een smalle strook ernaast (modulair, magneetdoos)
+        ...(herzien(staat.ontwerp) ? { naamBuiten: true } : {}),
       },
       r.papier.kleur,
     );

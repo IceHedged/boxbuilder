@@ -82,7 +82,8 @@ export function celVanStap(r: TemplateResultaat, s: HStap): string | undefined {
   if (!plan || !naam) return undefined;
   const bak = plan.bakken.find((b) => naam === b.id || naam.endsWith(`.${b.id}`));
   if (bak) return bak.exemplaren[0]?.pad;
-  const steun = plan.steunen.find((x) => naam === x.id || naam === `steunenPlaatsen.${x.id.replace(/^steunen\./, "")}`);
+  // DR5 (bouwplan 0.8.6): ook richels ("richelsPlaatsen.bak.1")
+  const steun = plan.steunen.find((x) => naam === x.id || naam === `steunenPlaatsen.${x.id.replace(/^steunen\./, "")}` || naam === `richelsPlaatsen.${x.id.replace(/^richels\./, "")}`);
   if (steun) return steun.exemplaren[0]?.[0]?.eigenaar;
   const rest = naam.slice(naam.indexOf(".") + 1);
   return /^schotten(Plaatsen)?\./.test(naam) && plan.cellen.some((c) => c.pad === rest) ? rest : undefined;

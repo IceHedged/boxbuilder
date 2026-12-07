@@ -2,7 +2,7 @@
 // De app toont alleen `vrij` (`vrijeModules`). Een module wordt `vrij` als zij haar contract nakomt (AR3,
 // `contractFouten`) en de matrix nul fouten geeft (AR6, tests/helpers/composities.ts). Geen DOM.
 import type { ModuleSoort } from "./contract";
-import { LOSSE_BAK, STEUN } from "./soorten";
+import { DEK, DEURTJE, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
 
 export type ModuleStatus = "proef" | "vrij";
 
@@ -12,13 +12,45 @@ export interface RegisterRegel {
 }
 
 /**
- * AR4: de modules van Bound. Fase 2 van 0.8.5: de steun en de losse bak (H27); de magneet komt in fase 3. Elke module
- * is eerst `proef` en wordt `vrij` als zij haar contract nakomt en de matrix nul fouten geeft (stap K).
+ * AR4: de modules van Bound. Elke module is eerst `proef` en wordt `vrij` als zij haar contract nakomt en de matrix nul
+ * fouten geeft. Bouwplan 0.8.6, B1 (O1): de steun en de losse bak van 0.8.5 zijn vrij; stap G (W4): het dek, de lade
+ * en de klep (stap D, E en F) ook. Stap J: het deurtje, `vrij` sinds de stap klaar is (W4).
  */
 export const MODULES: readonly RegisterRegel[] = [
-  { soort: STEUN as ModuleSoort<unknown>, status: "proef" },
-  { soort: LOSSE_BAK as ModuleSoort<unknown>, status: "proef" },
+  { soort: STEUN as ModuleSoort<unknown>, status: "vrij" },
+  { soort: LOSSE_BAK as ModuleSoort<unknown>, status: "vrij" },
+  { soort: DEK as ModuleSoort<unknown>, status: "vrij" },
+  { soort: LADE as ModuleSoort<unknown>, status: "vrij" },
+  { soort: KLEP as ModuleSoort<unknown>, status: "vrij" },
+  { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
 ];
+
+/**
+ * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
+ * MU15, MU16, MU18, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant), Deurtje en Greep (van elke module met
+ * een greep).
+ */
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
+export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
+
+/**
+ * MU14 (AR4): de modulaire gereedschappen die het venster toont: van een `vrij` module altijd, van een `proef` module
+ * alleen met `proef` (`?proef=1`). Zo kan een halve module op `main` staan zonder dat de gebruiker haar ziet. Een
+ * gereedschap van meer modules (Greep) staat er zodra één van hen zichtbaar is.
+ */
+export function zichtbareGereedschappen(proef: boolean, register: readonly RegisterRegel[] = MODULES): ModulairGereedschap[] {
+  return (Object.keys(GEREEDSCHAP_MODULE) as ModulairGereedschap[]).filter((g) => {
+    return GEREEDSCHAP_MODULE[g].some((id) => {
+      const s = moduleStatus(id, register);
+      return s === "vrij" || (proef && s === "proef");
+    });
+  });
+}
+
+/** MU14: `?proef=1` in het adres van de app. */
+export function proefAan(zoek: string): boolean {
+  return new URLSearchParams(zoek).get("proef") === "1";
+}
 
 /** AR4: de modules die de app toont. */
 export function vrijeModules(register: readonly RegisterRegel[] = MODULES): ModuleSoort<unknown>[] {

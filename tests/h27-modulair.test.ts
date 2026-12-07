@@ -5,7 +5,7 @@ import { referentieLicht } from "../scripts/referenties";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { bewerk, gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { alleBakken, alleRuimtes, celOp, herindeel, KADERS, leesPad, maakPad, niveausVan, zonderVak, type Modulair, type Ruimte } from "../src/boxbuilder/kern/modulair/boom";
+import { alleBakken, bakIn, alleRuimtes, celOp, herindeel, KADERS, leesPad, maakPad, niveausVan, zonderVak, type Modulair, type Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, ruimteCellen } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
@@ -37,7 +37,8 @@ describe("H27.2 opbouw (MA1–MA8)", () => {
     expect([o.parameters.Li?.waarde, o.parameters.Wi?.waarde, o.parameters.Hi?.waarde]).toEqual([200, 130, 70]);
     expect(o.modulair).toMatchObject({ basis: "bak", ruimte: { vakindeling: { rijen: [{ vakken: [{}] }] } } });
     expect(o.modulair?.deksel ?? false).toBe(false);
-    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak"]);
+    // bouwplan 0.8.6, MU26 (K9): de Sieradendoos (stap E), de Theedoos (stap F), de Doos met luikjes (stap J, V90) en de Ladedoos (stap L) staan erbij
+    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak", "sieradendoos", "theedoos", "luikjes", "ladedoos"]);
   });
 
   it("MA2: basis bak = O1 (A 200 × 130; B 204 × 72; C 130 × 72); basis scharnier = O2 (K1 = K3 = 250,5 × 159,5; K2 = 250,5 × 102,5)", () => {
@@ -430,9 +431,9 @@ describe("MK4, MT3, MR22: pasToe is zuiver; een weigering heeft een reden en een
     expect(celOp(o.modulair!, "0.0.1")?.niveau.drager).toBe("rondom");
     expect(pasToe(o, { soort: "drager", drager: "lang" }, "0.0.0")).toMatchObject({ reden: "weiger.drager.reden" });
     o = pasToe(o, { soort: "lussen", aan: false }, "0.0.1") as Ontwerp;
-    expect(celOp(o.modulair!, "0.0.1")?.niveau.module?.lussen).toBe(false);
+    expect(bakIn(celOp(o.modulair!, "0.0.1")?.niveau)?.lussen).toBe(false);
     o = pasToe(o, { soort: "schuif", aan: true }, "0.0.1") as Ontwerp;
-    expect(celOp(o.modulair!, "0.0.1")?.niveau.module?.schuif).toBe(true);
+    expect(bakIn(celOp(o.modulair!, "0.0.1")?.niveau)?.schuif).toBe(true);
     const d = pasToe(voorbeeld("leeg"), { soort: "deksel", aan: true }, "") as Ontwerp;
     expect(d.modulair?.deksel).toBe(true);
   });

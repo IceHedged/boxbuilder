@@ -14,6 +14,13 @@ export const S_OPGEZET = 1.0;
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { gedeeld, groep, type Bouwplan, type OnderdeelDef } from "../bouwplan";
 
+/** Plan 0.5, 8.3: hd = max(15, 0,35 × Ho), naar boven op 1; Ho = beklede buitenhoogte (H11.1); vast te zetten (B2). */
+export function dekselHoogte(o: Ontwerp): number {
+  const { t, p } = dikten(o);
+  const Ho = waarde(o, "Hi") + t + p;
+  return afgeleidOf(o, "hd", Math.max(15, Math.ceil(0.35 * Ho - 1e-9)));
+}
+
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
   const Li = waarde(o, "Li");
@@ -31,9 +38,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // Plan 0.5, 8.3: F = karton bak buiten + 2p + s (s = 1,0 totaal), naar boven op 0,5 (het deksel past óm de bak)
     const Fl = rondKarton(bak.karton.lengte + 2 * p + S_OPGEZET, "om");
     const Fb = rondKarton(bak.karton.breedte + 2 * p + S_OPGEZET, "om");
-    // hd = max(15, 0,35 × Ho), naar boven op 1; Ho = beklede buitenhoogte (H11.1); vast te zetten (B2)
-    const Ho = Hi + t + p;
-    const hd = afgeleidOf(o, "hd", Math.max(15, Math.ceil(0.35 * Ho - 1e-9)));
+    const hd = dekselHoogte(o);
     afgeleid.hd = hd;
     // G = (F-lengte + 2t) × hd, 2×; H = F-breedte × hd, 2×: een bak met binnenhoogte hd − t, ondersteboven
     const deksel = bouwBak(Fl, Fb, hd - t, t, p);

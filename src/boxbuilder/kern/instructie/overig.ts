@@ -112,7 +112,17 @@ export function klaar(c: ReceptContext): Beeld[] {
   const kanOpen = (c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel");
   uit.voeg({ soort: "controleren", zin: zin(kanOpen ? "beeld.klaarDicht" : "beeld.klaarBak"), delen: delenVan(standVan(c.r, 0, [...w, ...ook]), () => "rest") });
   if (kanOpen) {
-    uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(standVan(c.r, { ...standBij(c.r, 1), scharnieren: tafelHoeken(c.r, c.alle) }, [...w, ...ook]), () => "rest") });
+    // MR29, V119 (stap M, MT12): lades en deurtjes zijn onafhankelijk; een deurtje dat een uitgeschoven lade zou raken, blijft dicht
+    const hoeken = tafelHoeken(c.r, c.alle);
+    const open = () => standVan(c.r, { ...standBij(c.r, 1), scharnieren: hoeken }, [...w, ...ook]);
+    const ladeIds = new Set((c.r.lades ?? []).flatMap((l) => l.blokken));
+    const overlapt = (a: Blok3D, b: Blok3D) => [0, 1, 2].every((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!) > 0.01);
+    const nu = open();
+    for (const s of (c.r.scharnieren ?? []).filter((x) => x.id.startsWith("deurtje."))) {
+      const deur = nu.filter((b) => s.blokken.includes(b.id) && b.materiaal === "karton");
+      if (nu.some((b) => ladeIds.has(b.id) && b.materiaal === "karton" && deur.some((d) => overlapt(d, b)))) hoeken[s.id] = 0;
+    }
+    uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(open(), () => "rest") });
   }
   void omhulling;
   return uit.lijst;

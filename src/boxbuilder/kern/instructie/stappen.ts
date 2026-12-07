@@ -5,8 +5,8 @@ import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
-import { eigenBlokken, kantelen, kantelMat, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
-import { omhulling, transformeer } from "../ruimte";
+import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
+import { omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
@@ -18,21 +18,36 @@ import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
+import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
+import { greepStap } from "./greep";
+import { GROEP_KNOP } from "../modulair/modules";
 import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 
 /** AR1: het recept per soort stap. */
 const RECEPT: Record<HStap["soort"], Recept> = {
-  karton: kartonSnijden,
+  // OP8 (stap I): na het snijoverzicht de platen met een gat of uitsparing
+  karton: (c) => {
+    const a = kartonSnijden(c);
+    return [...a, ...openingenInKarton(c, a.length)];
+  },
   bouw: skeletBouwen,
-  bekleed: bekleden,
+  // OP6 (stap I): na het buitenvel het papier in elk gat insnijden en omvouwen; na het binnenvel (V93) het papier in
+  // een gedeeltelijke opening na het drogen afsnijden
+  bekleed: (c) => {
+    const a = bekleden(c);
+    // GP3, BK4 (stap K): een halve maan of duimuitsparing: het papier in de boog insnijden en omvouwen
+    return [...a, ...gatPapierNaBekleden(c, a), ...boogPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
+  },
   scharnieren: scharnierStap,
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)
   sluiting: (c) => (c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
   lusje: lusjeStap,
+  // GP2, GP4 (bouwplan 0.8.6): het lipje en de knop (instructie/greep.ts)
+  greep: greepStap,
   samenvoegen,
   klaar,
 };
@@ -82,6 +97,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   };
   const ligt = new Set<string>();
   let vast: VastPaneel[] = [];
+  // V81, F-8 (blinde lezer F, stap M2): het lipje heet "lipje" in het eerste beeld waarin het af is: de eerste
+  // samenvoeging na zijn stap (dan is ook de onderzijde bekleed). De blok-ids van de lipjes die nog wachten.
+  const lipjes = new Set<string>();
   for (const stap of stappen) {
     const index = stappen.indexOf(stap);
     const kd = kantelDeel(stap);
@@ -116,7 +134,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const rond = alle.filter((b) => gast.blokken.includes(b.id));
       const M = kantelMat(rond, alle, open);
       const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)), kantel: { M, rechtop: alle } };
-      const naam = `lid.${gast.soort}`;
+      const naam = lidSleutel(gast);
       const ids = new Set(stap.zichtbaar);
       const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel.blokken.includes(b.id));
       const k0 = new Beelden(c, `samen.${sv.id}`);
@@ -164,7 +182,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const ys = terug.map((x) => x.blok);
       const h = { min: [0, 1, 2].map((i) => Math.min(...ys.map((b) => b.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...ys.map((b) => b.max[i]!))) };
       const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
-      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
       const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatste.groep, zin: zin("beeld.draaiTerug", {}, { actie: naam }), noemt: [naam] });
       b.delen = terug;
       b.symbolen = [{ soort: "omdraaien" }];
@@ -177,7 +195,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     if (kantel && laatst && !blijft) {
       // (een afgesneden wand is weer heel: KH5a)
       const recht = kantelen(laatst.delen.map((y) => y.vol ?? y.blok), kantel, true);
-      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
       const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
       b.delen = laatst.delen.map(({ vol: _v, ...x }, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
       b.symbolen = [{ soort: "omdraaien" }];
@@ -199,6 +217,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     }
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
     beelden = velOpTafel(beelden);
+    // OP7 (stap I): een plaat met een gat of uitsparing is één plaat uit meer blokken (`stuk`): haar code staat één keer
+    // in het beeld, op het grootste blok
+    for (const b of beelden) eenCodePerStuk(b);
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {
@@ -213,6 +234,15 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // aan zijn blok, in elk later beeld
     for (const b of beelden) metVastePanelen(b, vast);
     vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer);
+    if (stap.greep === "lipje") for (const id of stap.nieuw) lipjes.add(id);
+    else if (stap.samenvoeging && lipjes.size) {
+      const eerste = beelden.find((b) => b.delen.some((d) => lipjes.has(d.blok.id) && !d.geest));
+      const ids = eerste ? eerste.delen.filter((d) => lipjes.has(d.blok.id) && !d.geest).map((d) => d.blok.id) : [];
+      if (eerste && ids.length) {
+        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: "lipje" }];
+        for (const id of ids) lipjes.delete(id);
+      }
+    }
     if (stap.samenvoeging) {
       const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
       if (s) {
@@ -295,8 +325,10 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   }
   const hulp: Tekst[] = [];
   if (s.soort === "karton") hulp.push(zin("hulp.mes"));
-  // H27, MR24: een losse bak passen: zonder lijm
-  else if (s.soort !== "klaar" && !c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.cel) hulp.push(zin("hulp.lijm"));
+  // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
+  // GP4 (bouwplan 0.8.6): de knop: een priem voor het gat, geen lijm
+  else if (s.soort === "greep" && s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
+  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn)(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
@@ -329,3 +361,11 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
 }
 
 export { RECEPT };
+
+/** OP7 (stap I): van de blokken van één plaat (`stuk`) draagt alleen het grootste de code. */
+function eenCodePerStuk(b: Beeld): void {
+  const maat = (z: Blok3D) => (z.max[0] - z.min[0]) * (z.max[1] - z.min[1]) * (z.max[2] - z.min[2]);
+  const grootste = new Map<string, Blok3D>();
+  for (const d of b.delen) if (d.code && d.blok.stuk && (!grootste.has(d.blok.stuk) || maat(d.blok) > maat(grootste.get(d.blok.stuk)!))) grootste.set(d.blok.stuk, d.blok);
+  for (const d of b.delen) if (d.code && d.blok.stuk && grootste.get(d.blok.stuk) !== d.blok) delete d.code;
+}

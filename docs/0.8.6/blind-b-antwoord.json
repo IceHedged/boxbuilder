@@ -1,0 +1,22 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "zin": "Snijd uit grijsbord B een rechthoekig venster van 70 × 56 mm, 166 mm vanaf de linker kopse kant en 8 mm vanaf de voorrand (loep 2:1), en neem het uitgesneden stuk eruit (pijl omhoog).",
+    "onduidelijk": "De afstand van het venster tot de rechter kopse kant en tot de achterrand staat er niet bij. Het is ook niet te zien of die gelijk is aan 8 mm. Het uitgesneden stuk heeft geen letter, dus het is niet duidelijk of het weg mag of later nog nodig is. Ik neem aan dat 70 de lengte is (in de richting van 166) en 56 de breedte."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "zin": "Snijd in strook LF aan de achterrand een halfronde uitsparing (duimgat) van 20 mm breed en 10 mm diep. De plaats is 116,5 mm vanaf de linker kopse kant en 27,5 mm vanaf de voorrand. Haal het halve rondje eruit (pijl omhoog).",
+    "onduidelijk": "Het is niet duidelijk waar 116,5 en 27,5 precies eindigen: bij het midden van de halve cirkel, bij de rand of bij het diepste punt. Ik lees 27,5 + 10 als de volle breedte van de strook (37,5), maar die breedte staat er niet. Wat betekent de F in 'LF'? De legenda verklaart alleen L/R achter een code. In de loep staat een rode rand met een kammetje/blokjespatroon op het snijvlak. Dat staat niet in de legenda."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "zin": "Het werkstuk is omgedraaid (B onder). Snijd het papier dat over het venster van B ligt in langs de rode stippellijnen: een binnenrechthoek op 17 mm van de vensterrand (loep 2:1) en schuine sneden vanuit de hoeken. Zo krijg je vier omslagflappen.",
+    "onduidelijk": "Het papier heeft geen letter of code. De rode stippellijn als snijlijn staat niet in de legenda; ik leid het af uit het mes-symbool. Het is niet duidelijk of de schuine sneden precies tot in de vensterhoek lopen of er kort voor stoppen. Ik neem aan dat het papier al aan de andere kant op B is gelijmd, maar die stap zie ik niet."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "zin": "Vouw de vier papierflappen door het venster om de rand van B en druk ze aan op de achterkant van B. Wrijf ze aan met het vouwbeen.",
+    "onduidelijk": "Er is geen lijm-arcering en geen lijmsymbool; het is niet duidelijk of er lijm op de flappen moet. Er is ook geen vouwpijl, dus de vouwrichting moet je zelf afleiden. De flappen (17 mm) steken in de tekening aan de voorkant en de kopse kant buiten de buitenrand van B uit. Bij een rand van 8 mm (beeld 1) past dat niet: moeten ze worden ingekort? Het papier heeft geen code."
+  }
+]

@@ -224,7 +224,9 @@ export function pasSjabloonToe(origineel: Ontwerp, sjabloon: Sjabloon, r: Templa
   const vlakken = alleVlakken(ontwerp, r).filter((v) => v.groep !== "vrij");
   const rol = (x: Parameters<typeof rolId>[1]) => rolId(ontwerp, x);
   // binnenkant: de binnenvlakken, kraag, binnenbodem en schotten (romp.buiten van O3 is de buitenkant van de bak)
-  const binnenkant = (v: Bekledingsvlak) => /.binnen/.test(v.id) || v.id === "kraag" || v.groep === "schotten";
+  // H27, DK9, V40 (bouwplan 0.8.6): de onderkant van een dek en een hele tussenbodem liggen binnen
+  const dekBinnen = (id: string) => /^tussenbodem\..*\.(boven|onder)$/.test(id) || /^dek\..*\.onder$/.test(id);
+  const binnenkant = (v: Bekledingsvlak) => /.binnen/.test(v.id) || v.id === "kraag" || v.groep === "schotten" || dekBinnen(v.id);
   const keuze = (v: Bekledingsvlak): string | null => {
     // PS6: scharnieren zijn altijd linnen
     if (isScharnierVlak(v.id)) return rol("linnen");

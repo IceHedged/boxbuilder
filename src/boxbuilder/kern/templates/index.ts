@@ -128,7 +128,8 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   // H12.8 (LD1–LD4): elke lade is een segment met een eigen vakindeling
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
-  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: onderSierpapier(o, linnenScharnierenVan(r), r) }));
+  // KP4 (bouwplan 0.8.6): de stroken van de kleppen van een modulaire doos komen uit de template zelf
+  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
 }
 
 /** Heeft kast.buiten een andere rol dan linnen (sierpapier)? */
@@ -242,6 +243,13 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "leeg", naam: "preset.leeg" },
   { template: "modulair", preset: "naaidoos", naam: "preset.naaidoos" },
   { template: "modulair", preset: "schrijfdoos", naam: "preset.schrijfdoos" },
+  // Bouwplan 0.8.6, MU26 (K9): de Sieradendoos (lade, stap E) en de Theedoos (dekseltjes, stap F)
+  { template: "modulair", preset: "sieradendoos", naam: "preset.sieradendoos" },
+  { template: "modulair", preset: "theedoos", naam: "preset.theedoos" },
+  // Bouwplan 0.8.6, MU26 (K9, V90): de Doos met luikjes (deurtje, stap J)
+  { template: "modulair", preset: "luikjes", naam: "preset.luikjes" },
+  // Bouwplan 0.8.6, MU26 (K5, K9, V90): de Ladedoos (vaste vakken op een tussenbodem, stap L)
+  { template: "modulair", preset: "ladedoos", naam: "preset.ladedoos" },
 ];
 
 /**

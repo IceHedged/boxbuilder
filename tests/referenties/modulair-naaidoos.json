@@ -999,7 +999,7 @@
     {
      "id": "11b",
      "soort": "lijmen",
-     "zin": "Draai de bak om. Lijm de tweede lus net zo op de andere wand MB1.",
+     "zin": "Draai de bak een halve slag. Lijm de tweede lus zo op wand MB1.",
      "camera": {
       "kijk": "boven-achter-links",
       "vanBinnen": true
@@ -1436,7 +1436,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3079c8519635a851",
+  "hash": "1c5f4e688d0f5850",
   "stappen": 18,
   "beelden": 73,
   "fouten": []

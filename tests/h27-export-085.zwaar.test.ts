@@ -15,17 +15,51 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { modulaireVoorbeelden } from "./helpers/composities";
+
+const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+  const n = pasToe(o, g, pad);
+  if ("reden" in n) throw new Error(`geweigerd: ${n.reden}`);
+  return n;
+};
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
-const MAP = "docs/0.8.5";
+// bouwplan 0.8.6 (SP1–SP10): MAP=docs/0.8.6 schrijft naar de map van 0.8.6
+const MAP = process.env.MAP ?? "docs/0.8.5";
+// bouwplan 0.8.6, stap M: TAAL=en maakt de Engelse PDF (een voorbeeld: `<naam>-en.pdf`, svg in `<naam>-en/`)
+const TAAL: "nl" | "en" = process.env.TAAL === "en" ? "en" : "nl";
+const ACHTER = TAAL === "en" ? "-en" : "";
 const uitMatrix = (id: string) => () => modulaireVoorbeelden().find((c) => c.id === id)!.maak();
 const ontwerpen: [string, () => Ontwerp][] = [
-  ...(Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]).map((n): [string, () => Ontwerp] => [n, () => voorbeeld(n)]),
+  ...(Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]).map((n): [string, () => Ontwerp] => [n, () => voorbeeld(n, TAAL)]),
   ["magneetdoos", () => nieuwOntwerpVan("magneetdoos", "nl", undefined, "Magneetdoos")],
   ["drie-niveaus", uitMatrix("modulair-drie-niveaus@standaard")],
   ["rondom-en-schuifbak", uitMatrix("modulair-rondom-en-schuifbak@standaard")],
+  // bouwplan 0.8.6, stap D: de Naaidoos met richels (DR2–DR5), met vakken als steun (DR6), en een proefdoos met een
+  // tussenbodem (DK1–DK10)
+  ["naaidoos-richels", () => metGereedschap(voorbeeld("naaidoos"), { soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1")],
+  ["naaidoos-vakken", () => metGereedschap(voorbeeld("naaidoos"), { soort: "vakken", bewerking: { soort: "rij-erbij" } }, "0.0.0")],
+  ["tussenbodem", uitMatrix("modulair-tussenbodem@standaard")],
+  // bouwplan 0.8.6, stap F: een klep (KP3–KP7, lipje), een klep met een knop onder het deksel (KP8, GP4) en een lade
+  // met een knop (GP4, V59); de Theedoos (dekseltjes met lipje) staat bij de voorbeelden
+  ["klep", uitMatrix("modulair-klep-achter@standaard")],
+  ["klep-knop", uitMatrix("modulair-klep-knop-deksel@standaard")],
+  ["lade-knop", uitMatrix("modulair-lade-knop@standaard")],
+  // bouwplan 0.8.6, stap I: een lade links en een lade achter (gedeeltelijke openingen: LC4, OP2, OP6), en een lade met
+  // een uitsparing en een lade met een gat in één wand (OP3)
+  ["lades-links-achter", uitMatrix("modulair-lades-links-achter@groot")],
+  ["lade-uitsparing", uitMatrix("modulair-lade-uitsparing@standaard")],
+  ["twee-openingen", uitMatrix("modulair-twee-openingen@standaard")],
+  // bouwplan 0.8.6, stap J: de Doos met luikjes staat bij de voorbeelden; twee deurtjes naast elkaar (DT5: de aanslag
+  // van het eerste op het binnenlinnen van het tweede) en een laag deurtje onder een deksel (V102)
+  ["twee-deuren", uitMatrix("modulair-twee-deuren@standaard")],
+  ["deur-deksel", uitMatrix("modulair-deur-deksel@standaard")],
+  // bouwplan 0.8.6, stap K: de Sieradendoos met een halve maan in het front van de lade (GP3) en de Naaidoos met de
+  // duimuitsparing in de korte wanden van de losse bak
+  ["sieradendoos-halve-maan", () => metGereedschap(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0")],
+  ["naaidoos-duim", () => metGereedschap(voorbeeld("naaidoos"), { soort: "greep", greep: "duim" }, "0.0.1")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 
@@ -48,16 +82,17 @@ describe.skipIf(!process.env.EXPORT085)("0.8.5: PDF van de voorbeelden van de mo
       // zoals de app: elk vlak heeft papier (BA5)
       const o = vulBekleding(kaal, berekenTemplate(kaal));
       const r = berekenTemplate(o);
-      const h = maakHandleidingVan(o, r, "nl");
-      const tk = teksten("nl");
+      const h = maakHandleidingVan(o, r, TAAL);
+      const tk = teksten(TAAL);
       const { model } = maakBeeldmodel(o, r);
       const zinnen = model.stappen.flatMap((s) => s.beelden.map((b) => ({ stap: s.id, kop: zinTekst(tk, s.kop), beeld: b.id, soort: b.soort, vanAchter: !!b.vanAchter, zin: zinTekst(tk, b.zin) })));
-      mkdirSync(`${MAP}/svg/${naam}`, { recursive: true });
-      h.paginas.forEach((p, i) => writeFileSync(`${MAP}/svg/${naam}/${String(i + 1).padStart(2, "0")}.svg`, p.svg));
-      writeFileSync(`${MAP}/svg/${naam}/titels.json`, JSON.stringify(h.paginas.map((p) => p.titel), null, 1));
-      writeFileSync(`${MAP}/svg/${naam}/zinnen.json`, JSON.stringify(zinnen, null, 1));
+      const map = `${MAP}/svg/${naam}${ACHTER}`;
+      mkdirSync(map, { recursive: true });
+      h.paginas.forEach((p, i) => writeFileSync(`${map}/${String(i + 1).padStart(2, "0")}.svg`, p.svg));
+      writeFileSync(`${map}/titels.json`, JSON.stringify(h.paginas.map((p) => p.titel), null, 1));
+      writeFileSync(`${map}/zinnen.json`, JSON.stringify(zinnen, null, 1));
       const pdf = await maakPdf(h.paginas, o.naam, testLetters);
-      writeFileSync(`${MAP}/pdf/${naam}.pdf`, pdf);
+      writeFileSync(`${MAP}/pdf/${naam}${ACHTER}.pdf`, pdf);
       expect(Buffer.from(pdf).toString("latin1").startsWith("%PDF-")).toBe(true);
     }, 600000);
   }

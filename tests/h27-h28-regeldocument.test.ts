@@ -72,7 +72,9 @@ describe("stap E: H27 en H28 staan in het regeldocument (E1)", () => {
   });
 
   it("elke regel heeft een voorbeeld met getallen (E2)", () => {
-    const rijen = regels.split("\n").filter((r) => /^\| (MA|MR|MS|ME|MG)\d+a? \|/.test(r));
+    // de 50 regels van 0.8.5; de regels van 0.8.6 (MR26–MR30, MS5–MS9) telt tests/h27-h30-regeldocument.test.ts
+    const nieuw086 = /^\| (MR2[6-9]|MR30|MS[5-9]) \|/;
+    const rijen = regels.split("\n").filter((r) => /^\| (MA|MR|MS|ME|MG)\d+a? \|/.test(r) && !nieuw086.test(r));
     expect(rijen.length).toBe(50);
     expect(rijen.filter((r) => !/Voorbeeld: .*\d/.test(r)).map((r) => r.slice(0, 9))).toEqual([]);
   });

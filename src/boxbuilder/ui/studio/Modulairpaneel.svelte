@@ -1,23 +1,53 @@
 <script lang="ts">
   // H27, bouwplan 0.8.5 MU6: de groepen Basisdoos, Cel en Losse bak in Eigenschappen. Elke wijziging gaat door
-  // `pasToe` (MK4, via `doe`): een weigering toont reden en remedie en verandert niets (MB2).
+  // `pasToe` (MK4, via `doe`): een weigering toont reden en remedie en verandert niets (MB2). Bouwplan 0.8.6, MU17,
+  // MU21, MU29: in Cel de soort en de zijden van de drager en de schakelaar van het dek; de groepen Lade, Dek, Deurtje en Greep,
+  // elke berekende maat met het slot "berekend" (vrij te geven).
   import Getalveld from "../Getalveld.svelte";
   import { staat } from "../staat.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { begripVeld } from "../namen";
-  import { DRAGERS, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
+  import { celOp, LADE_KANTEN, ladeIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { celMaat } from "../../kern/modulair/plaats";
+  import { draagvlakVan } from "../../kern/modulair/cellen";
+  import { knopMaat } from "../../kern/modulair/grepen";
+  import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
-  import type { Gereedschap } from "../../kern/modulair/gereedschap";
+  import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
+  import { dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
+  import { proefAan } from "../../kern/modulair/register";
+  import { weigerTekst } from "../namen";
+  import type { Sleutel } from "../../../i18n";
+  import type { Ontwerp } from "../../kern/ontwerp";
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+
+  const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
+  /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
+  let fout = $state<string | null>(null);
+  function kies(k: Keuze, pad: string, tekst: string) {
+    if (k.weigering) fout = weigerTekst(k.weigering);
+    else if (doe(k.gereedschap, pad, tekst)) fout = null;
+  }
+  /** Een gereedschap dat niet uit een chip komt: eerst de proef, zodat de reden hier staat (MB2). */
+  function probeer(g: Gereedschap, pad: string, tekst: string) {
+    const na = pasToe($state.snapshot(o) as Ontwerp, g, pad);
+    fout = isWeigering(na) ? weigerTekst(na) : null;
+    if (!fout) doe(g, pad, tekst);
+  }
 
   const o = $derived(staat.ontwerp);
   const m = $derived(o.modulair ?? STANDAARD_MODULAIR);
   const maat = $derived(cel ? celMaat(o, cel) : undefined);
   const bak = $derived(maat?.bak);
+  // bouwplan 0.8.6, B3 (MU22, besluit V2): het draagvlak per steun; verschilt het per zijde, dan het kleinste
+  const draagvlak = $derived(cel ? draagvlakVan(o, cel) : []);
   const hoogte = $derived(begripVeld("modulair", MAAT_NIVEAU));
   const speling = $derived(begripVeld("modulair", MAAT_SPELING));
+  const niveau = $derived(cel ? celOp(m, cel)?.niveau : undefined);
+  const lade = $derived(ladeIn(niveau));
+  const dek = $derived(niveau?.dek);
+  const deur = $derived(niveau?.deur);
 </script>
 
 {#if deel === "basisdoos"}
@@ -44,14 +74,25 @@
   {:else}
     <p class="uitleg">{t("weiger.hoogteBoven.reden")}</p>
   {/if}
-  {#if maat.niveau > 0}
-    {@const pad = cel}
+  {@const dk = dragerKeuzes(o, cel, "niveau")}
+  {@const sch = dekSchakelaar(o, cel)}
+  {@const pad = cel}
+  {#if dk}
+    <!-- MU29 (K2): soort en zijden van de drager; grijs met de reden (DR2, DR6, LC2) -->
     <div class="rij" role="group" aria-label={t("box.cel.drager")}>
       <span class="woord">{t("box.cel.drager")}</span>
-      {#each DRAGERS as d (d)}
-        <button type="button" class="chip" data-eg-drager={d} aria-pressed={(maat.drager ?? "kort") === d} onclick={() => doe({ soort: "drager", drager: d }, pad, t("box.cel.drager"))}>{t(`box.cel.drager.${d}`)}</button>
-      {/each}
+      {#each dk.soorten as k (k.waarde)}{@render chip(k, pad, t(`box.cel.dragerSoort.${k.waarde}`), "data-eg-dragersoort")}{/each}
     </div>
+    <div class="rij" role="group" aria-label={t("box.cel.drager")}>
+      {#each dk.zijden as k (k.waarde)}{@render chip(k, pad, t(`box.cel.drager.${k.waarde}`), "data-eg-drager")}{/each}
+    </div>
+  {/if}
+  {#if sch}
+    <!-- MU17: Bovenkant dicht (bovenste niveau) of Tussenbodem, zoals Deksel -->
+    <label class="vink" data-tip={sch.weigering ? weigerTekst(sch.weigering) : undefined}><input type="checkbox" data-eg-dek-schakel={sch.waarde} checked={sch.aan} onchange={(e) => { e.currentTarget.checked = sch.aan; kies(sch, pad, t(sch.waarde === "dicht" ? "box.cel.dicht" : "box.cel.tussenbodem")); }} />{t(sch.waarde === "dicht" ? "box.cel.dicht" : "box.cel.tussenbodem")}</label>
+  {/if}
+  {#if draagvlak.length}
+    <Getalveld id="cel-draagvlak" label={t("box.cel.draagvlak")} tip={t("box.cel.draagvlak.tip")} icoon={speling.icoon} waarde={Math.round(Math.min(...draagvlak.map((x) => x.mm)) * 100) / 100} slot="alleen" uit onwijzig={() => {}} />
   {/if}
 {:else if deel === "lossebak" && cel && bak}
   {@const pad = cel}
@@ -62,7 +103,97 @@
   <Getalveld id="bak-speling" label={speling.label} icoon={speling.icoon} tip={speling.tip} begrip={speling.begrip} waarde={vast ? bak.bron.speling!.waarde : bak.maten.speling.lengte}
     slot={vast ? "vrij" : "berekend"} onslot={() => doe({ soort: "speling", waarde: vast ? null : bak.maten.speling.lengte }, pad, speling.label)}
     onwijzig={(w) => w !== undefined && doe({ soort: "speling", waarde: w }, pad, speling.label)} />
+{:else if deel === "lade" && cel && lade}
+  {@const pad = cel}
+  {@const sl = o.parameters.sl}
+  <!-- MU15, MU21: de kant van de lade; MS8: de speling van de lade per zijde (sl) -->
+  <div class="rij" role="group" aria-label={t("box.lade.kant")}>
+    <span class="woord">{t("box.lade.kant")}</span>
+    {#each ladeKanten(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-lade-kant")}{/each}
+  </div>
+  <Getalveld id="lade-speling" label={t("box.lade.speling")} icoon="b-speling" tip={t("box.lade.speling.tip")} begrip="speling" waarde={sl?.waarde ?? 1}
+    slot={sl?.status === "vastgezet" ? "vrij" : "berekend"}
+    onslot={() => (sl?.status === "vastgezet" ? delete staat.ontwerp.parameters.sl : (staat.ontwerp.parameters.sl = { waarde: sl?.waarde ?? 1, bron: "gebruiker", status: "vastgezet" }))}
+    onwijzig={(w) => w !== undefined && (staat.ontwerp.parameters.sl = { waarde: w, bron: "gebruiker", status: "vastgezet" })} />
+{:else if deel === "dek" && cel && dek && maat?.dek}
+  {@const pad = cel}
+  {@const spleet = maat.dek.plaat.spleet}
+  {@const s = Math.min(spleet.links, spleet.rechts, spleet.achter, spleet.voor)}
+  {@const vast = dek.speling?.status === "vastgezet"}
+  {@const dk = dragerKeuzes(o, pad, "dek")}
+  <!-- MU16: Klep · Dekseltje · Dicht (op het bovenste niveau); KP3: de scharnierzijde; MU29: de deksteunen -->
+  {#if !maat.dek.tussen}
+    <div class="rij" role="group" aria-label={t("bb.groep.dek")}>
+      {#each klepKeuzes(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.klep.${k.waarde}`), "data-eg-klep")}{/each}
+    </div>
+  {/if}
+  {#if dek.soort === "klep"}
+    <div class="rij" role="group" aria-label={t("box.klep.scharnier")}>
+      <span class="woord">{t("box.klep.scharnier")}</span>
+      {#each LADE_KANTEN as k (k)}
+        <button type="button" class="chip" data-eg-scharnier={k} aria-pressed={(dek.kant ?? "achter") === k} onclick={() => probeer(klepGereedschap(o, pad, "klep", k), pad, t("box.klep.scharnier"))}>{t(`box.lade.kant.${k}`)}</button>
+      {/each}
+    </div>
+  {/if}
+  {#if dk}
+    <div class="rij" role="group" aria-label={t("box.cel.deksteunen")}>
+      <span class="woord">{t("box.cel.deksteunen")}</span>
+      {#each dk.soorten as k (k.waarde)}{@render chip(k, pad, t(`box.cel.dragerSoort.${k.waarde}`), "data-eg-dek-dragersoort")}{/each}
+    </div>
+    <div class="rij" role="group" aria-label={t("box.cel.deksteunen")}>
+      {#each dk.zijden as k (k.waarde)}{@render chip(k, pad, t(`box.cel.drager.${k.waarde}`), "data-eg-dek-drager")}{/each}
+    </div>
+  {/if}
+  <!-- MS5, MS7, MU21: de speling per zijde: de pasregel (berekend) of vastgezet -->
+  <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}
+    slot={vast ? "vrij" : "berekend"} onslot={() => probeer({ soort: "dekSpeling", waarde: vast ? null : s }, pad, t("box.dek.speling"))}
+    onwijzig={(w) => w !== undefined && probeer({ soort: "dekSpeling", waarde: w }, pad, t("box.dek.speling"))} />
+{:else if deel === "deurtje" && cel && deur}
+  {@const pad = cel}
+  {@const dk = deurKeuzes(o, pad)}
+  <!-- MU18, MU21: de wand en de scharnierzijde van het deurtje (grijs met de reden) -->
+  <div class="rij" role="group" aria-label={t("box.lade.kant")}>
+    <span class="woord">{t("box.lade.kant")}</span>
+    {#each dk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-deur-kant")}{/each}
+  </div>
+  <div class="rij" role="group" aria-label={t("box.deur.scharnier")}>
+    <span class="woord">{t("box.deur.scharnier")}</span>
+    {#each dk.scharnieren as k (k.waarde)}{@render chip(k, pad, t(`box.deur.scharnier.${k.waarde}`), "data-eg-deur-scharnier")}{/each}
+  </div>
+{:else if deel === "greep" && cel}
+  {@const pad = cel}
+  <!-- GP5: de eigenaar van de knop: eerst de lade, dan het deurtje, dan het dek (zoals pasToe) -->
+  {@const eigenaar = lade?.greep === "knop" ? lade : deur?.greep === "knop" ? deur : dek?.greep === "knop" ? dek : undefined}
+  <!-- GP1, GP5: de greep; GP4, MU21: de maat van de knop (berekend of vastgezet) -->
+  <div class="rij" role="group" aria-label={t("box.greep")}>
+    {#each greepKeuzes(o, pad, PROEF) as k (k.waarde)}{@render chip(k, pad, t(`box.greep.${k.waarde}` as Sleutel), "data-eg-greep")}{/each}
+  </div>
+  {#if eigenaar}
+    {@const km = knopMaat(eigenaar.knop)}
+    {#each [["doorsnee", km.doorsnee], ["hoogte", km.hoogte]] as const as [veld, w] (veld)}
+      {@const vastK = eigenaar.knop?.[veld]?.status === "vastgezet"}
+      <Getalveld id={`knop-${veld}`} label={t(`box.knop.${veld}`)} icoon={veld === "doorsnee" ? "b-x" : "b-y"} waarde={w}
+        slot={vastK ? "vrij" : "berekend"} onslot={() => probeer({ soort: "knop", [veld]: vastK ? null : w }, pad, t(`box.knop.${veld}`))}
+        onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x }, pad, t(`box.knop.${veld}`))} />
+    {/each}
+  {/if}
+  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet) -->
+  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim)}
+    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : bak!.bron}
+    {@const vastS = boogEigenaar.straal?.status === "vastgezet"}
+    {@const ws = boogEigenaar.straal?.waarde ?? HALVE_MAAN}
+    <Getalveld id="greep-straal" label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}
+      slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws }, pad, t("box.greep.straal"))}
+      onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x }, pad, t("box.greep.straal"))} />
+  {/if}
 {/if}
+{#if fout}<p class="fout" role="alert">{fout}</p>{/if}
+
+{#snippet chip(k: Keuze, pad: string, tekst: string, data: string)}
+  <!-- MB2: grijs met de reden en de remedie -->
+  <button type="button" class="chip" class:grijs={!!k.weigering} aria-pressed={k.aan} aria-disabled={k.weigering ? "true" : undefined} {...{ [data]: k.waarde }}
+    data-tip={k.weigering ? weigerTekst(k.weigering) : undefined} onclick={() => kies(k, pad, tekst)}>{tekst}</button>
+{/snippet}
 
 <style>
   .rij {
@@ -94,6 +225,15 @@
     gap: 6px;
     align-items: center;
     padding: 2px 0;
+  }
+  .chip.grijs {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .fout {
+    margin: 2px 0;
+    color: var(--vermiljoen);
+    font-size: 0.85em;
   }
   .uitleg {
     margin: 2px 0;

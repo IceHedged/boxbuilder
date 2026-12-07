@@ -71,7 +71,7 @@ CI: `.github/workflows/build.yml` draait typecontrole, tests en bouwt een .msi o
 ## Steekbinding (plan 0.7, hoofdstuk 6)
 
 - Bron voor elke regel: `SKILL.md`, `references/*.md` en `motif-format.md` van stab-binding (alleen lezen), en `tests/stab/referentie/` (één keer gemaakt met de Python-`jsb`, B5). Daarna is `src/stab/kern` de enige bron.
-- W1: `npm test` draait alle tests van de kern en de tekeningen in < 20 s. Een test van meer dan 1 s is een fout.
+- W1: `npm test` draait alle tests van de kern en de tekeningen in < 45 s (besluit K6 c, bouwplan 0.8.6; was 20 s). Een test van meer dan 1 s is een fout.
 - W2: elke regel uit `SKILL.md` krijgt een verwijzing in de code en een test (`// S: twist – later wraps pass under the whole twist`, of de naam van de paragraaf).
 - W3: geen byte-gelijke PDF's (B6): een vergelijking van inhoud (gaten, lijnen, teksten, maten) en beeld.
 - W4: een wijziging in een tekst of tekening werkt de snapshot bij en noemt hem in CHANGELOG.md. Geen goedkeuring per baseline.

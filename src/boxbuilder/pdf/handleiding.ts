@@ -1,11 +1,12 @@
 // Handleiding samenstellen (H20, plan 0.8): voorblad, snijoverzicht, de stappagina's uit het beeldmodel (H25) en de
 // aftekentekeningen, als SVG-pagina's (A4 liggend). Geen DOM; de PDF wordt gemaakt in pdf.ts.
+import { herzien } from "../kern/herzien";
 import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
 import type { Ontwerp } from "../kern/ontwerp";
 import type { PapierResultaat } from "../kern/papier";
-import { inkepingenOpVel, tekenAftekening } from "../teken/aftekentekening";
+import { gatenOpVel, inkepingenOpVel, tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo } from "../teken/handleiding";
@@ -80,7 +81,8 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
  * H6: aftekentekening per vel (of per deel zonder velmaat) van elke papiersoort, ook linnen (H16.5);
  * P7: de print 1:1 als eigen hoofdstuk. Gedeeld door de handleiding van de kraagdoos en van de templates.
  */
-export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
+/** Bouwplan 0.8.6, B5: `naamBuiten` (modulair en magneetdoos): de naam van een smalle strook naast de strook. */
+export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
   const pastNiet: string[] = [];
@@ -148,6 +150,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               ],
               getal: tk.g,
               deelnaam: (label) => namen.get(label) ?? label,
+              ...(naamBuiten ? { naamBuiten } : {}),
             },
             r.papier.kleur,
           ),
@@ -205,7 +208,9 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
-            inkepingenOpVel(a, stuklijst),
+            inkepingenOpVel(a, stuklijst, instelling.naamPunt),
+            // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat
+            gatenOpVel(a, stuklijst, instelling.naamPunt),
           ),
       });
     }
@@ -217,7 +222,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
       const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
       print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
       for (const tegel of tegels) {
-        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst)) }); // H28, MG9
+        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.naamPunt), gatenOpVel(a, stuklijst, instelling.naamPunt)) }); // H28, MG9; H30, OP5
       }
     }
   });
@@ -270,7 +275,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const open = standVan(r, 1, werkstukBlokken(r));
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
   // GB8, GB13 (plan 0.6.1): de gekozen formaten (standaard, A4 of een eigen formaat) en de velrand
-  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord);
+  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template);
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
   const grijsbordRegel = reeksen
     .map((x) => {
@@ -306,7 +311,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling);
   bij("grijsbord", grijs.inhoud);
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
-  const papierDeel = papierPaginas(gesorteerd, tk, keuze);
+  const papierDeel = papierPaginas(gesorteerd, tk, keuze, herzien(ontwerp));
   bij("papier", papierDeel.inhoud);
   bij("print", [...grijs.print, ...papierDeel.print]);
   const totaal = inhoud.length;

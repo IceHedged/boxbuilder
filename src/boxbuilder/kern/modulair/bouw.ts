@@ -10,7 +10,14 @@ import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten } from "./cellen";
 import { kaderFouten } from "./kaders";
-import { bouwModules, modulesBouwplan } from "./modules";
+import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
+import type { Kant } from "./boom";
+import { plaat } from "../bouwstenen/karton";
+import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
+import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
+import type { Gat, Punt2 } from "../bouwstenen/karton";
+import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
+import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
 
 /** H27, MA2: de template die de basisdoos uitrekent. */
@@ -50,21 +57,196 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const A = basis.blokken.find((b) => b.id === "A");
   const seg = basis.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
+  if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
+  const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {
     ...basis,
     template: "modulair",
-    karton: [...basis.karton, ...mod.karton],
-    blokken: [...basis.blokken, ...mod.blokken],
-    bekleding: [...basis.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
+    karton: [...wanden.karton, ...mod.karton],
+    blokken: [...wanden.blokken, ...mod.blokken],
+    bekleding: [...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
+    // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
+    ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades] } : {}),
+    // KP4, KP7 (bouwplan 0.8.6): de kleppen draaien om hun linnen scharnier
+    ...(mod.scharnieren.length ? { scharnieren: [...(basis.scharnieren ?? []), ...mod.scharnieren] } : {}),
+    ...(mod.linnenScharnieren.length ? { linnenScharnieren: mod.linnenScharnieren.map((s) => opStuk(s, wanden.blokken)) } : {}),
     segmenten: { ...basis.segmenten, ...mod.segmenten },
     ...(mod.band.length ? { band: [...(basis.band ?? []), ...mod.band] } : {}),
+    // DR4 (bouwplan 0.8.6): de mallen van de richels bij de hulpmiddelen (GV3)
+    ...(mod.hulpmiddelen.length ? { hulpmiddelen: [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen] } : {}),
     meldingen,
     modulair: mod.plan,
   };
+}
+
+/** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
+export const WAND: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
+
+/** MD15: de assen van een wandplaat: x vanaf de linkerrand van buiten gezien (voor: x min, achter: x max, links: achter (z min), rechts: voor (z max)), y vanaf de onderrand. */
+export function wandAssen(kant: Kant): PlaatAssen {
+  return kant === "voor" ? { u: 0, v: 1 } : kant === "achter" ? { u: 0, v: 1, uTegen: true } : kant === "links" ? { u: 2, v: 1 } : { u: 2, v: 1, uTegen: true };
+}
+/**
+ * OP2, OP7 (stap I): de ruimte van een gedeeltelijke opening (gat of uitsparing) in de wereld: het gebied op de
+ * omhulling van de blokken van haar wand (één plaat, OP7), door de hele dikte.
+ */
+export function openingRuimte(r: Pick<TemplateResultaat, "blokken">, op: Pick<WandOpening, "kant" | "gebied">): { min: Vec3; max: Vec3 } | undefined {
+  const id = WAND[op.kant];
+  const stukken = r.blokken.filter((b) => b.stuk === id);
+  if (!op.gebied || stukken.length === 0) return undefined;
+  const h = omhulling(stukken);
+  const plaat: Blok3D = { ...stukken[0]!, id, min: h.min, max: h.max };
+  const g = op.gebied;
+  const [ruimte] = gatRuimte(plaat, [{ x: g.x0, y: g.y0, l: g.x1 - g.x0, b: g.y1 - g.y0 }], wandAssen(op.kant));
+  return ruimte ? { min: ruimte.min, max: ruimte.max } : undefined;
+}
+const EPS = 1e-9;
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/**
+ * H27, LC4, OP2, LC9 (bouwplan 0.8.6): de wanden van de basisdoos met een volle opening. De wandplaat (B of C) vervalt;
+ * er komt een strook boven (WB) en, als de opening niet op de onderrand begint, een strook onder (WO), met dezelfde
+ * lengte en dikte (zoals de voorwand boven van de romp, H11.4). Een strook met hoogte 0 vervalt. De bekleding van de doos
+ * krijgt de opening (BK1); het binnenkruis heeft aan die kant geen arm (H2 punt 5).
+ */
+function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+  if (alle.length === 0) return basis;
+  const openingen = alle.filter((o) => !o.gebied || o.soort === "vol");
+  const delen = alle.filter((o) => o.gebied && o.soort !== "vol");
+  const karton = basis.karton.map((x) => ({ ...x }));
+  let blokken = [...basis.blokken];
+  const nieuw = new Map<string, string[]>();
+  const codes = new Map<string, string>();
+  const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
+  // OP4, OP7 (stap I): een wand met een gedeeltelijke opening is één plaat met de uitsparingen of gaten (een eigen
+  // code, de omvattende rechthoek van B of C); in 3D blokken zonder naad (`stuk`)
+  for (const kant of [...new Set(delen.map((o) => o.kant))]) {
+    const id = WAND[kant];
+    const wand = blokken.find((b) => b.id === id);
+    const regel = wand && karton.find((x) => x.code === wand.code);
+    if (!wand || !regel) continue;
+    regel.aantal -= 1;
+    const L = regel.lengte;
+    const H = regel.breedte;
+    // DT4, N54 (stap J): het gat van een deurtje kent zijn scharnierzijde (geen flap van het papier)
+    const gaten = delen
+      .filter((o) => o.kant === kant)
+      .sort((a, b) => a.gebied!.x0 - b.gebied!.x0)
+      .map((o): Gat => ({ x: o.gebied!.x0, y: o.gebied!.y0, l: r6(o.gebied!.x1 - o.gebied!.x0), b: r6(o.gebied!.y1 - o.gebied!.y0), ...(o.scharnier ? { zonderFlap: o.scharnier } : {}) }));
+    const rand = (g: (typeof gaten)[number]) => g.y <= EPS || g.y + g.b >= H - EPS;
+    const uitsparingen = gaten.filter(rand);
+    const echt = gaten.filter((g) => !rand(g));
+    // OP1, MD14: een uitsparing staat in de vorm van de plaat (onderrand van links naar rechts, bovenrand terug)
+    const onder = uitsparingen.filter((g) => g.y <= EPS).flatMap((g): Punt2[] => [[g.x, 0], [g.x, g.b], [g.x + g.l, g.b], [g.x + g.l, 0]]);
+    const boven = uitsparingen.filter((g) => g.y > EPS).reverse().flatMap((g): Punt2[] => [[g.x + g.l, H], [g.x + g.l, g.y], [g.x, g.y], [g.x, H]]);
+    const vorm: Punt2[] | undefined = uitsparingen.length ? [[0, 0], ...onder, [L, 0], [L, H], ...boven, [0, H]] : undefined;
+    const soort = echt.length ? "WG" : "WU";
+    const maat = `${soort}|${L}|${H}|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.zonderFlap ? `,${g.zonderFlap}` : ""}`).join(";")}`;
+    if (!codes.has(maat)) {
+      const code = `${soort}${++nr[soort]}`;
+      codes.set(maat, code);
+      karton.push({ ...regel, code, aantal: 0, ...(vorm ? { vorm } : {}), ...(echt.length ? { gaten: echt } : {}), ...(uitsparingen.length ? { uitsparingen } : {}) });
+    }
+    const code = codes.get(maat)!;
+    karton.find((x) => x.code === code)!.aantal += 1;
+    const stukken = gatBlokken({ ...wand, code }, gaten, wandAssen(kant));
+    blokken = blokken.flatMap((b) => (b.id === id ? stukken : [b]));
+    nieuw.set(id, stukken.map((b) => b.id));
+  }
+  const spiegels: Bekledingsvlak[] = [];
+  for (const op of openingen) {
+    const id = WAND[op.kant];
+    const wand = blokken.find((b) => b.id === id);
+    if (!wand) continue;
+    // de plaat B of C: één minder in de stuklijst
+    const regel = karton.find((x) => x.code === wand.code);
+    if (regel) regel.aantal -= 1;
+    const stroken: Blok3D[] = [];
+    for (const [soort, h, y0] of [["WO", op.strookOnder, wand.min[1]], ["WB", op.strookBoven, wand.max[1] - op.strookBoven]] as const) {
+      if (h <= 0) continue;
+      const maat = `${soort}|${op.wand.lengte}|${h}`;
+      if (!codes.has(maat)) {
+        const code = `${soort}${++nr[soort]}`;
+        codes.set(maat, code);
+        karton.push({ ...plaat(code, op.wand.lengte, h, "overig"), aantal: 0 });
+      }
+      const code = codes.get(maat)!;
+      karton.find((x) => x.code === code)!.aantal += 1;
+      const sid = `${id}.${soort === "WB" ? "boven" : "onder"}`;
+      stroken.push({ ...wand, id: sid, code, min: [wand.min[0], y0, wand.min[2]], max: [wand.max[0], y0 + h, wand.max[2]] });
+      // besluit V55 (stap I): een spiegel van binnenpapier op de binnenkant van de strook, 2 van de randen (H2.1), om de
+      // rand bij de opening geslagen (t). De binnenkant van een lange wand (B) ligt tussen de zijwanden; die van de
+      // strook onder begint op de bodem (t boven de onderrand)
+      const lengte = op.wand.lengte - (op.kant === "voor" || op.kant === "achter" ? 2 * t : 0) - 4;
+      const hoogte = soort === "WB" ? h - 2 : h - t - 2;
+      if (lengte > 0 && hoogte > 0) {
+        spiegels.push(
+          vlak(`spiegel.strook.${op.kant}.${soort === "WB" ? "boven" : "onder"}.binnen`, "binnen", "vrij-plaat", { Lo: lengte, Wo: t, Ho: hoogte }, [{ id: sid, zijde: "binnen" }], "spiegelStrook", {
+            extra: { plaat: { lengte, breedte: hoogte, omslag: 0, inslag: { rand: soort === "WB" ? "onder" : "boven", maat: t } } },
+          }),
+        );
+      }
+    }
+    blokken = blokken.flatMap((b) => (b.id === id ? stroken : [b]));
+    nieuw.set(id, stroken.map((b) => b.id));
+  }
+  const vervang = (ids: Blokzijde[]) => ids.flatMap((b) => (nieuw.has(b.id) ? nieuw.get(b.id)!.map((x) => ({ ...b, id: x })) : [b]));
+  const open = [...new Set(openingen.map((o) => o.kant))];
+  const openWand = new Set(open.map((k) => WAND[k]));
+  const bekleding = basis.bekleding.map((v): Bekledingsvlak => {
+    if (v.id === "bak.buiten") {
+      const w = v.extra?.wanden;
+      return {
+        ...v,
+        blokken: vervang(v.blokken),
+        // BK1: de opening krijgt de omslag naar binnen, zoals een bovenrand
+        openingen: [...(v.openingen ?? []), ...openingen.map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1 })), ...delen.map((o) => opBuitenmaat(o, t))],
+        ...(w ? { extra: { ...v.extra, wanden: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, nieuw.has(x) && !openingen.some((o) => WAND[o.kant] === x) ? x : (nieuw.get(x)?.at(-1) ?? x)])) as typeof w } } : {}),
+      };
+    }
+    // H2 punt 5: het binnenkruis zonder arm aan de kant van elke opening; de stroken van die wand liggen dan niet onder
+    // het vel (BC19)
+    // V93 (stap I): bij een gedeeltelijke opening houdt het kruis zijn arm; het binnenpapier wordt na het drogen gelijk
+    // met de rand van de opening afgesneden
+    if (v.id === "bak.binnen") {
+      const met = delen.length ? { openingen: [...(v.openingen ?? []), ...delen.map((o) => opBuitenmaat(o, t))] } : {};
+      if (open.length === 0) return { ...v, blokken: vervang(v.blokken), ...met };
+      return { ...v, blokken: vervang(v.blokken.filter((b) => !openWand.has(b.id))), ...met, extra: { ...v.extra, zonderArm: open.length === 1 ? open[0]! : open } };
+    }
+    return { ...v, blokken: vervang(v.blokken) };
+  });
+  return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding: [...bekleding, ...spiegels] };
+}
+
+/**
+ * DT4 (stap J): een strook linnen aan een wandplaat met een gat ligt op één stuk van die plaat (OP7, `gatBlokken`): de
+ * plaat en de helft van de strook op de wand volgen dat stuk (het stuk waarin het midden van de helft ligt).
+ */
+function opStuk(s: LinnenScharnier, blokken: readonly Blok3D[]): LinnenScharnier {
+  const ids = new Set(blokken.map((b) => b.id));
+  const stukVan = (id: string, helft: Blok3D): string => {
+    if (ids.has(id)) return id;
+    const m = [0, 1, 2].map((i) => (helft.min[i]! + helft.max[i]!) / 2);
+    const stukken = blokken.filter((b) => b.stuk === id);
+    // het stuk dat het midden van de helft bevat (of er het dichtst bij ligt: de strook ligt op het karton)
+    const afstand = (b: Blok3D) => [0, 1, 2].reduce((som, i) => som + Math.max(0, b.min[i]! - m[i]!, m[i]! - b.max[i]!) ** 2, 0);
+    return [...stukken].sort((a, b) => afstand(a) - afstand(b))[0]?.id ?? id;
+  };
+  const platen = s.platen.map((p, i) => stukVan(p, s.stroken[i] ?? s.stroken[0])) as [string, string];
+  const stroken = s.stroken.map((b) => (b.volgt && !ids.has(b.volgt) ? { ...b, volgt: stukVan(b.volgt, b) } : b)) as [Blok3D, Blok3D];
+  return { ...s, platen, stroken };
+}
+
+/** BK1, MD15 (stap I): de opening op de buitenmaat van de wand: links en rechts liggen tussen B, dus t verder. */
+function opBuitenmaat(o: WandOpening, t: number): { wand: Kant; z0: number; z1: number; x0: number; x1: number; zonderFlap?: "links" | "rechts" } {
+  const d = o.kant === "links" || o.kant === "rechts" ? t : 0;
+  return { wand: o.kant, z0: o.gebied!.y0, z1: o.gebied!.y1, x0: r6(o.gebied!.x0 + d), x1: r6(o.gebied!.x1 + d), ...(o.scharnier ? { zonderFlap: o.scharnier } : {}) };
 }
 
 /** OD4, AR2: de onderdelen en samenvoegingen: die van de basisdoos (O1 of O2), en daarna die van de modules (stap G). */
@@ -75,7 +257,7 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
   return modulesBouwplan(r, basis.bouwplan(r, bekleding));
 }
 
-/** MU12: de kaarten van de groep Modulair: Lege basisdoos, Naaidoos en Schrijfdoos. */
+/** MU12: de kaarten van de groep Modulair: Lege basisdoos, Naaidoos en Schrijfdoos; MU26 (bouwplan 0.8.6): Sieradendoos en Theedoos. */
 const presets: Preset[] = Object.entries(VOORBEELDEN)
   .filter(([, v]) => v.kaart)
   .map(([id, v]) => ({ id, parameters: { ...v.invoer }, modulair: v.modulair }));

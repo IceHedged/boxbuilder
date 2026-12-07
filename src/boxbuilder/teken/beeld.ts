@@ -34,6 +34,8 @@ export interface BeeldTeken {
   /** BT13: de naam van het actiedeel zonder code (de P-code van een vel, "lusje", "band"). */
   actieNaam?: (b: Beeld) => string | undefined;
   getal: (n: number) => string;
+  /** Stap M (Engelse PDF): een tekst uit de kern in de taal ("24 u" bij een symbool, "1, 2 en 3" bij een doelvak). */
+  inTaal?: (tekst: string) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
@@ -323,7 +325,17 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const s = st.get(f.bron.id);
       return !!s && s.actie && !s.geest;
     });
-    if (act.length && !act.some((f) => st.get(f.bron.id)?.code)) {
+    if (act.length && !act.some((f) => st.get(f.bron.id)?.code)) zetNaam(naam, act);
+  }
+  // V81, F-8 (blinde lezer F, stap M2): een deel zonder code met zijn naam ("lipje"), net zo geplaatst
+  if (opties.labels)
+    for (const n of b.namen ?? []) {
+      const ids = new Set(n.blokken);
+      const zicht = frags.filter((f) => ids.has(f.bron.deel) && !st.get(f.bron.id)?.geest);
+      if (zicht.length) zetNaam(t.rolLabel(n.rol), zicht, "#555");
+    }
+  function zetNaam(naam: string, act: Fragment[], lijn = t.actie): void {
+    {
       const qs = act.map((f) => f.punten.map(P));
       const groot = qs.reduce((a, q) => (opp2(q) > opp2(a) ? q : a));
       const c0 = zwaartepunt(groot);
@@ -352,7 +364,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
             { x: (x0 + x1) / 2, y: y1 + TEKST_MIN + 1.5 },
           ].map(klem);
           c = naast.find(vrijOp) ?? naast[0]!;
-          uit.push(`<path d="M${n3(c.x)} ${n3(c.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${t.actie}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+          uit.push(`<path d="M${n3(c.x)} ${n3(c.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${lijn}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
         }
         bezet.push(tekstVak(c, naam, TEKST_MIN));
         uit.push(tekstOp(c, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
@@ -418,6 +430,42 @@ function tekstOp(c: P2, tekst: string, grootte: number, kleur: string, vet: bool
 export const PIJL = { recht: 8, kop: 2.5, zigzag: 12, boog: 8, dikte: 0.5 } as const;
 
 /** BT6, BT6a: een pijl op papier. De lijn eindigt altijd in het midden van de basis van de punt (op de as). */
+/** De lijn van een pijl op papier, zoals pijlSvg hem tekent (BT6a: een rechte pijl heeft een vaste lengte). */
+function pijlLijn(p: BeeldPijl, P: (x: Vec3) => P2): [P2, P2] {
+  const a = P(p.van);
+  const b = P(p.naar);
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (p.soort !== "recht" || l < 1e-6) return [a, b];
+  const u = [(b.x - a.x) / l, (b.y - a.y) / l] as const;
+  if (p.vast === "eind") return [{ x: b.x - u[0] * PIJL.recht, y: b.y - u[1] * PIJL.recht }, b];
+  if (p.vast === "begin") return [a, { x: a.x + u[0] * PIJL.recht, y: a.y + u[1] * PIJL.recht }];
+  return [a, b];
+}
+
+/** V81, F-6 (stap M2): een tekstmidden dat dichter dan `vrij` mm bij een pijl ligt, schuift van die pijl af. */
+function naastPijlen(c: P2, lijnen: [P2, P2][], vrij = 3.5): P2 {
+  let p = c;
+  for (let n = 0; n < 4; n++) {
+    let verschoven = false;
+    for (const [a, b] of lijnen) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const l2 = dx * dx + dy * dy;
+      const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d >= vrij) continue;
+      // van de pijl af; ligt het midden op de pijl: loodrecht erop, naar rechts
+      let r: [number, number] = d > 1e-6 ? [(p.x - q.x) / d, (p.y - q.y) / d] : l2 < 1e-12 ? [1, 0] : [-dy / Math.sqrt(l2), dx / Math.sqrt(l2)];
+      if (d <= 1e-6 && r[0] < 0) r = [-r[0], -r[1]];
+      p = { x: q.x + r[0] * (vrij + 0.5), y: q.y + r[1] * (vrij + 0.5) };
+      verschoven = true;
+    }
+    if (!verschoven) break;
+  }
+  return p;
+}
+
 function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
   let a = P(p.van);
   const b = P(p.naar);
@@ -437,6 +485,20 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string): string {
     const tot = p.vast === "eind" ? b : p.vast === "begin" ? { x: a.x + u[0] * L, y: a.y + u[1] * L } : b;
     const d = lijnNaarKop(van, tot, u);
     return `<g data-pijl="recht"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([tot.x, tot.y], u, kop, kleur)}</g>`;
+  }
+  if (p.soort === "heenEnTerug") {
+    // bouwplan 0.8.6, MH9: heen en terug: een rechte lijn met een punt aan beide einden, ten minste 2 × de rechte pijl
+    if (l < 1e-6) return "";
+    const u: [number, number] = [(b.x - a.x) / l, (b.y - a.y) / l];
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const L = Math.max(l, 2 * PIJL.recht) / 2;
+    const A = { x: m.x - u[0] * L, y: m.y - u[1] * L };
+    const B = { x: m.x + u[0] * L, y: m.y + u[1] * L };
+    const e = (q: P2, r: [number, number]) => ({ x: q.x - r[0] * kop * 0.95, y: q.y - r[1] * kop * 0.95 });
+    const s1 = e(A, [-u[0], -u[1]]);
+    const s2 = e(B, u);
+    const d = `M${n3(s1.x)} ${n3(s1.y)} L${n3(s2.x)} ${n3(s2.y)}`;
+    return `<g data-pijl="heenEnTerug"><path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([B.x, B.y], u, kop, kleur)}${punt([A.x, A.y], [-u[0], -u[1]], kop, kleur)}</g>`;
   }
   if (p.soort === "boog") {
     let v = p.via ? P(p.via) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 5 };
@@ -631,12 +693,22 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const lijn = [p.van, ...(p.via ? [p.via] : []), p.naar].map(P);
     return lijn.slice(1).flatMap((e, i) => [0, 0.25, 0.5, 0.75, 1].map((f) => ({ x: lijn[i]!.x + (e.x - lijn[i]!.x) * f, y: lijn[i]!.y + (e.y - lijn[i]!.y) * f }))).map((c) => ({ x0: c.x - 1, x1: c.x + 1, y0: c.y - 1, y1: c.y + 1 }));
   });
+  // V43, D-2 (blinde lezer D, stap M2): geen label of naam onder de loep (die komt er later overheen)
+  if (b.loep && !t.klein) {
+    const c = loepMidden(b, frags, P, k, metLoep, Pk);
+    const r = loepStraal(k);
+    bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
+  }
   uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet }));
   // HM6: het doelvak (streeplijn in de actiekleur) met het nummer
-  if (b.vak) {
-    const q = b.vak.punten.map(P);
+  // V81, F-6: meer doelvakken (elk dekseltje zijn eigen vak)
+  for (const vak of [b.vak, ...(b.vakken ?? [])]) {
+    if (!vak) continue;
+    const q = vak.punten.map(P);
     uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.4" stroke-dasharray="1.5 1" data-vak="1"/>`);
-    if (b.vak.nummer) uit.push(tekstMidden(q, b.vak.nummer, 4, t.actie, true));
+    // V81, F-6 (stap M2): een nummer onder een pijl schuift opzij (de pijl naar een dekseltje eindigt midden in zijn vak)
+    const c = vak.nummer ? zwaartepunt(q) : undefined;
+    if (c && vak.nummer) uit.push(tekstOp(naastPijlen(c, b.pijlen.map((x) => pijlLijn(x, P))), t.inTaal ? t.inTaal(vak.nummer) : vak.nummer, 4, t.actie, true).replace("<text", '<text data-vaknummer="1"'));
   }
   // BT7: richtlijnen
   for (const r of b.richtlijnen) {
@@ -664,7 +736,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
   const symbolen = [...b.symbolen];
   if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
-  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst)));
+  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst !== undefined && t.inTaal ? t.inTaal(x.tekst) : x.tekst)));
   // BT11: oriëntatiekubus linksonder
   uit.push(kubusSvg(b, k.x + 1.5, k.y + k.h - 11));
   return uit.join("\n");
@@ -675,7 +747,8 @@ function loepStraal(k: Kader): number {
   return Math.min(LOEP_STRAAL, (k.h - 12) / 2);
 }
 
-function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
+/** SH3a: het midden van de loep (in mm op de pagina). */
+function loepMidden(b: Beeld, frags: Fragment[], P: (p: Vec3) => P2, k: Kader, rechts: boolean, Pkam: (p: Vec3) => P2): P2 {
   const l = b.loep!;
   const r = loepStraal(k);
   const doel = P(l.midden);
@@ -689,7 +762,6 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   ];
   // SH3a (STOP 1): de loep op de plaats waar hij het minst van de tekening bedekt (punten in de cirkel getest op de
   // getekende vlakken), en niet op het detail zelf
-  void geo;
   const vlak = frags.map((f) => f.punten.map(Pkam));
   const bedekt = (c: P2) => {
     let n = 0;
@@ -701,7 +773,15 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
     }
     return n + (Math.hypot(c.x - doel.x, c.y - doel.y) < r + 3 ? 1000 : 0);
   };
-  const c = rechts ? kandidaten[0]! : [...kandidaten].sort((a, b2) => bedekt(a) - bedekt(b2))[0]!;
+  return rechts ? kandidaten[0]! : [...kandidaten].sort((a, b2) => bedekt(a) - bedekt(b2))[0]!;
+}
+
+function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
+  const l = b.loep!;
+  const r = loepStraal(k);
+  void geo;
+  const doel = P(l.midden);
+  const c = loepMidden(b, frags, P, k, rechts, Pkam);
   const v = l.vergroting;
   const s = (b.schaal ?? 1) * v;
   const m = KIJK_MAT[b.camera];

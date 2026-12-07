@@ -8,11 +8,13 @@ import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
 import type { TemplateResultaat } from "./templates/type";
-import type { BakPlaats, SteunPlaats } from "./modulair/modules";
+import type { BakPlaats, DekPlaats, KlepSoort, SteunPlaats } from "./modulair/modules";
 
 export type OnderdeelSoort = "bak" | "deksel" | "dekselbak" | "romp" | "kast" | "lade" | "kap" | "helft" | "deur" | "schaal" | "kraag" | "schotten" | "plaat" | "legplank"
   // H27, MR21 (vanaf 0.8.5): de steunen van één vak van een modulaire doos
-  | "steun";
+  | "steun"
+  // H27, KP3 (bouwplan 0.8.6): een klep met haar scharniersteun
+  | "klep";
 
 export interface Onderdeel {
   /** "bak", "deksel", "lade", "kap", "helftA" …; ook de tekstsleutel onderdeel.<id>. */
@@ -30,8 +32,15 @@ export interface Onderdeel {
   herhaling?: number;
   /** i18n-sleutel van de naam (standaard onderdeel.<id>). */
   naam?: string;
+  /** i18n-sleutel van de naam in een zin (standaard lid.<soort>): het deurtje is een deur, de aanslag een steun. */
+  lid?: string;
   /** H12.9, SC1, SC2: schotten: het onderdeel waarin ze staan en de exemplaren daarvan (index) met schotten. */
   gastheer?: { id: string; exemplaren: number[] };
+}
+
+/** De naam van een onderdeel in een zin ("de bak", "het deurtje"). */
+export function lidSleutel(x: Pick<Onderdeel, "soort" | "lid"> | undefined): string {
+  return x ? (x.lid ?? `lid.${x.soort}`) : "lid.bak";
 }
 
 /** Een tekst uit i18n (zoals Tekst in de handleiding). */
@@ -61,6 +70,8 @@ export interface Samenvoeging {
   segment?: string;
   /** A10: maat pas na passen bekend (stopstrook). */
   meetNa?: boolean;
+  /** LC8 (bouwplan 0.8.6): het geschoven deel blijft daarna in de gastheer (een lade in een cel): later staat het erbij. */
+  blijftIn?: true;
   /** HM4, N52: de plaat van de kast waar het nieuwe onderdeel op gelijmd wordt ("K1", "K3"); niet uit het contact geraden. */
   plaat?: string;
   /** SC3, N24: deze samenvoeging komt vóór elke andere samenvoeging met het eerste onderdeel (de gastheer). */
@@ -69,6 +80,14 @@ export interface Samenvoeging {
   na?: string[];
   /** H27, MR23 (MK5, L4): steunen plaatsen: per steun de wand en de richting; niet uit het contact geraden. */
   steunen?: SteunPlaats[];
+  /** H27, MR27, DR6 (bouwplan 0.8.6): schotten plaatsen in de eigen ruimte van deze cel (het segment): ná de steunen. */
+  celRuimte?: string;
+  /** H27, DR5 (bouwplan 0.8.6): richels plaatsen: per richel de wand, de richting en de hoogte van de mal. */
+  richels?: SteunPlaats[];
+  /** H27, DK10 (bouwplan 0.8.6): dek plaatsen: de plaat op de drager (lijm op de bovenkant van de steunen). */
+  dek?: DekPlaats;
+  /** H27, KP2, KP4 (bouwplan 0.8.6): dekseltje past (schuif) of klep in de cel (lijm): de soort, met haar exemplaren. */
+  klep?: KlepSoort;
   /** H27, MR24: bak passen: per exemplaar de cel (vak, niveau, speling). */
   cel?: BakPlaats[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
@@ -92,6 +111,8 @@ export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 
   if (v.type === "binnenlinnen" || v.id === "scharnier") return 4;
   if (v.type === "lade-front") return 7;
   if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
+  // KP6 (bouwplan 0.8.6): de onderzijde van een dekseltje of klep: ná het linnen en het lipje
+  if (/\.onderzijde$/.test(v.id)) return 6;
   return 3;
 }
 
@@ -147,19 +168,25 @@ function schottenPerSegment(
     const metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
-  const perGastheer = new Map<string, { segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
+  // MR27, DR6, DR11 (bouwplan 0.8.6): de schotten van een cel met een eigen ruimte zijn een eigen onderdeel bij hun
+  // gastheer (SC2); zij komen ná de steunen en richels van die gastheer (zij staan ertussen)
+  const celRuimte = new Map((r.modulair?.celRuimtes ?? []).map((c) => [c.segment, c]));
+  const perGastheer = new Map<string, { gastheer: string; segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
   for (const b of schotten) {
     const g = gastheerVan(b);
     if (!g) continue; // OD1: blijft zonder onderdeel en geeft een fout
-    const x = perGastheer.get(g.id) ?? { segmenten: new Set<string>(), exemplaren: new Map() };
-    perGastheer.set(g.id, x);
+    const sleutel = celRuimte.has(b.segment!) ? `${g.id}|${b.segment}` : g.id;
+    const x = perGastheer.get(sleutel) ?? { gastheer: g.id, segmenten: new Set<string>(), exemplaren: new Map() };
+    perGastheer.set(sleutel, x);
     x.segmenten.add(b.segment!);
     const ex = x.exemplaren.get(g.sleutel) ?? { index: g.index, ids: [] };
     x.exemplaren.set(g.sleutel, ex);
     ex.ids.push(b.id);
   }
-  for (const [gastheer, x] of perGastheer) {
+  for (const x of perGastheer.values()) {
+    const gastheer = x.gastheer;
     const segmenten = [...x.segmenten];
+    const cel = segmenten.length === 1 ? celRuimte.get(segmenten[0]!) : undefined;
     const id = segmenten.length === 1 ? `schotten.${segmenten[0]}` : `schotten.${gastheer}`;
     const leden = new Map([...x.exemplaren.entries()].flatMap(([sleutel, ex]) => ex.ids.map((i) => [i, sleutel] as const)));
     const exemplaren = [...x.exemplaren.values()].map((e) => e.index).sort((a, b) => a - b);
@@ -170,7 +197,7 @@ function schottenPerSegment(
       soort: "schotten",
       bij: (b) => leden.has(b.id),
       exemplaar: (b) => leden.get(b.id) ?? "1",
-      naam: `onderdeel.schottenVan.${gastheer}`,
+      naam: cel ? `onderdeel.schottenInVak${cel.vak}` : `onderdeel.schottenVan.${gastheer}`,
       gastheer: { id: gastheer, exemplaren },
     });
     for (const s of schotten) if (leden.has(s.id)) vanBlok.set(s.id, id);
@@ -181,12 +208,16 @@ function schottenPerSegment(
       delen: [gastheer, id],
       verbinding: "inzet",
       segment: segmenten[0]!,
-      // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt
-      eerst: true,
-      kop: alle
+      // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt. K5, DK4
+      // (stap L): een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg)
+      ...(cel?.opDek ? { na: [cel.opDek] } : { eerst: true as const }),
+      ...(cel ? { celRuimte: cel.segment } : {}),
+      kop: cel
+        ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }
+        : alle
         ? { sleutel: "samen.schottenPlaatsen.kop", sleutels: { gastheer: `gastheer.${gastheer}` } }
         : { sleutel: "samen.schottenPlaatsenNr.kop", sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
-      uitleg: { sleutel: "samen.schottenPlaatsen.uitleg" },
+      uitleg: cel?.dragend ? { sleutel: "samen.schottenInVakPlaatsen.uitleg", waarden: { h: String(cel.hs).replace(".", ",") } } : { sleutel: "samen.schottenPlaatsen.uitleg" },
     });
   }
 }
@@ -210,7 +241,7 @@ export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] 
   }
   // H12.9, SC1–SC3 (N23, N24): de schotten van elk segment zijn een eigen onderdeel bij hun gastheer
   schottenPerSegment(r, blokken, delen, samen, vanBlok);
-  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [], ...(d.naam ? { naam: d.naam } : {}), ...(d.gastheer ? { gastheer: d.gastheer } : {}) }));
+  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [], ...(d.naam ? { naam: d.naam } : {}), ...(d.lid ? { lid: d.lid } : {}), ...(d.gastheer ? { gastheer: d.gastheer } : {}) }));
   const exemplaarSleutels = new Map<string, Map<string, string[]>>();
   for (const b of blokken.filter((x) => x.volgt)) {
     const o = vanBlok.get(volgtOp(b));

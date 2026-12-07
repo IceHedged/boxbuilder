@@ -36,7 +36,8 @@ test("HM1, RM1: Boxbuilder opent in het hoofdmenu met drie grote tabs en de sche
 test("HM2, MU12: drie groepen met kop en aantal; alleen de naam onder de kaart", async ({ page }) => {
   await expect(page.locator("[data-groep]")).toHaveCount(3);
   await expect(page.locator('[data-groep="modulair"] h3')).toContainText("Modulair");
-  await expect(page.locator('[data-groep="modulair"] [data-kaart]')).toHaveCount(3);
+  // 0.8.6 (MU26, K9): ook Sieradendoos, Theedoos, Doos met luikjes en Ladedoos
+  await expect(page.locator('[data-groep="modulair"] [data-kaart]')).toHaveCount(7);
   await expect(page.locator('[data-groep="dozen"] h3')).toContainText("Dozen");
   await expect(page.locator('[data-groep="dozen"] h3')).toContainText("13");
   await expect(page.locator('[data-groep="kasten"] h3')).toContainText("Kasten en lades");

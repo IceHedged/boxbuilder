@@ -1,0 +1,46 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "sieradendoos-halve-maan",
+    "pagina": "23.svg",
+    "stap": "lade.buiten:lade.buiten",
+    "kop": "Lade buiten bekleden",
+    "beeld": "18j",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in de boog stervormig in, tot 2 mm van de rand."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "sieradendoos-halve-maan",
+    "pagina": "23.svg",
+    "stap": "lade.buiten:lade.buiten",
+    "kop": "Lade buiten bekleden",
+    "beeld": "18k",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de boog naar binnen en wrijf ze aan."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "naaidoos-duim",
+    "pagina": "15.svg",
+    "stap": "losseBak.buiten:losseBak.buiten",
+    "kop": "Losse bak buiten bekleden",
+    "beeld": "10j",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in de boog stervormig in, tot 2 mm van de rand."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "naaidoos-duim",
+    "pagina": "15.svg",
+    "stap": "losseBak.buiten:losseBak.buiten",
+    "kop": "Losse bak buiten bekleden",
+    "beeld": "10k",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de boog naar binnen en wrijf ze aan."
+  }
+]

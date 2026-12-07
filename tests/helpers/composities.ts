@@ -8,7 +8,7 @@ import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
-import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
+import type { Ontwerp, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
 import { isAantal } from "../../src/boxbuilder/kern/velden";
@@ -209,7 +209,7 @@ export function metGereedschap(o: Ontwerp, g: Gereedschap, pad: string): { o: On
   return isWeigering(n) ? { o, geweigerd: true } : { o: vulBekleding(n), geweigerd: false };
 }
 
-function basisdoos(maat: { Li: number; Wi: number; Hi: number }, naam: string): Ontwerp {
+export function basisdoos(maat: { Li: number; Wi: number; Hi: number }, naam: string): Ontwerp {
   const o = nieuwOntwerpVan("modulair", "nl", undefined, naam);
   const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
   return vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(maat.Li), Wi: par(maat.Wi), Hi: par(maat.Hi) }, bekleding: [] });
@@ -302,6 +302,327 @@ export function gereedschapReeksen(aantal = 200, stappen = 8, seed = SEED): (Com
   });
 }
 
+/** MT12: de assen van de matrix 0.8.6 (bouwplan 0.8.6). */
+export const MATRIX086_ASSEN = {
+  maat: ["standaard", "klein"],
+  basis: ["bak", "bak-deksel", "scharnier"],
+  // dragersoort: steun (elke zijde), richel, vakken met en zonder steunen aan de wand
+  drager: ["steun-kort", "steun-lang", "steun-rondom", "richel", "vakken", "vakken-zonder-steunen"],
+  // lade: geen, vol (een eigen vak over de hele hoogte) of gedeeltelijk (niveau 1 onder een niveau), op elke kant
+  lade: ["geen", "vol-voor", "vol-achter", "vol-links", "vol-rechts", "deel-voor", "deel-achter", "deel-links", "deel-rechts"],
+  // dek op het bovenste niveau: open, vast, los, klep op elke scharnierzijde
+  dek: ["open", "vast", "los", "klep-achter", "klep-voor", "klep-links", "klep-rechts"],
+  deur: ["geen", "links", "rechts"],
+  // GP1: de grepen; elk op de lade, het deurtje en het dek (een greep die niet past, weigert het gereedschap)
+  greep: ["standaard", "knop", "halveMaan"],
+} as const;
+type As = keyof typeof MATRIX086_ASSEN;
+export type Combinatie086 = { [K in As]: (typeof MATRIX086_ASSEN)[K][number] };
+
+/**
+ * MT12: de combinaties paarsgewijs (elk paar waarden van twee assen komt ten minste één keer voor), met een vaste seed:
+ * telkens de beste van 40 willekeurige kandidaten (de meeste nieuwe paren), tot alle paren gedekt zijn.
+ */
+export function paarsgewijs086(seed = SEED): Combinatie086[] {
+  const assen = Object.keys(MATRIX086_ASSEN) as As[];
+  const waarden = (a: As) => MATRIX086_ASSEN[a] as readonly string[];
+  const sleutel = (a: number, x: string, b: number, y: string) => `${a}=${x}|${b}=${y}`;
+  const open = new Set<string>();
+  for (let i = 0; i < assen.length; i++) for (let j = i + 1; j < assen.length; j++) for (const x of waarden(assen[i]!)) for (const y of waarden(assen[j]!)) open.add(sleutel(i, x, j, y));
+  const kans = willekeur(seed * 1000 + 86);
+  const nieuw = (c: string[]) => {
+    let n = 0;
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (open.has(sleutel(i, c[i]!, j, c[j]!))) n++;
+    return n;
+  };
+  const uit: Combinatie086[] = [];
+  while (open.size) {
+    // (de eerste kandidaat begint bij een open paar: zo dekt elke ronde ten minste één paar)
+    const [eerste] = open;
+    const [p, q] = eerste!.split("|").map((d) => d.split("=") as [string, string]);
+    let beste: string[] = [];
+    let score = -1;
+    for (let k = 0; k < 40; k++) {
+      const c = assen.map((a) => waarden(a)[Math.floor(kans() * waarden(a).length)]!);
+      if (k === 0) {
+        c[Number(p![0])] = p![1];
+        c[Number(q![0])] = q![1];
+      }
+      const s = nieuw(c);
+      if (s > score) [beste, score] = [c, s];
+    }
+    for (let i = 0; i < beste.length; i++) for (let j = i + 1; j < beste.length; j++) open.delete(sleutel(i, beste[i]!, j, beste[j]!));
+    uit.push(Object.fromEntries(assen.map((a, i) => [a, beste[i]])) as Combinatie086);
+  }
+  return uit;
+}
+
+/**
+ * MT12: één ontwerp per combinatie, met het gereedschap gemaakt (MK4), in 2 × 2 vakken. Het "niveauvak" krijgt niveau 1
+ * (40 hoog) en niveau 2 met de drager en het dek. Een volle lade staat in een vak aan haar kant over de hele hoogte, een
+ * gedeeltelijke op niveau 1 van het niveauvak (dat dan aan haar kant ligt). Het deurtje staat voor rechts in een eigen vak.
+ * Een combinatie die een regel verbiedt (een volle opening onder het deksel, LC1 d, DT; een lade aan de scharnierzijde),
+ * weigert het gereedschap, zoals in de app: dat ontwerp heeft die module dan niet.
+ */
+export function matrix086(): Compositie[] {
+  return paarsgewijs086().map((c, i) => {
+    const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+    const kaart = `modulair-mt12-${String(i + 1).padStart(3, "0")}`;
+    return {
+      id: `${kaart}@${maat.id}`,
+      kaart,
+      variant: maat.id,
+      maak: () => maakCombinatie086(c, maat, kaart),
+    };
+  });
+}
+
+export function maakCombinatie086(c: Combinatie086, maat: (typeof MODULAIR_MATEN)[number], naam: string): Ontwerp {
+  return stappenCombinatie086(c).reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam));
+}
+
+/** MT12: de stappen van het gereedschap voor één combinatie. */
+export function stappenCombinatie086(c: Combinatie086): [Gereedschap, string][] {
+  const [ladeSoort, ladeKant] = c.lade === "geen" ? ["geen", undefined] : (c.lade.split("-") as ["vol" | "deel", "voor" | "achter" | "links" | "rechts"]);
+  // 2 × 2 vakken: 0.0 achter-links, 0.1 achter-rechts, 1.0 voor-links, 1.1 voor-rechts. Het deurtje (voor) in 1.1; de
+  // lade in een vak aan haar kant; het niveauvak is het vak van een gedeeltelijke lade, anders 0.0 (of 0.1)
+  const LADE_VAK = { voor: "1.0", achter: "0.1", links: "0.0", rechts: "0.1" } as const;
+  const ladeVak = ladeKant ? LADE_VAK[ladeKant] : undefined;
+  const nv = ladeSoort === "deel" ? ladeVak! : ladeVak === "0.0" ? "0.1" : "0.0";
+  const stappen: [Gereedschap, string][] = [];
+  if (c.basis === "scharnier") stappen.push([{ soort: "basis", basis: "scharnier" }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
+  stappen.push([{ soort: "niveau" }, `${nv}.0`], [{ soort: "hoogte", waarde: 40 }, `${nv}.0`]);
+  // de lade (vóór de drager: in een cel met vakken staat geen lade, LC1)
+  const ladeCel = ladeVak ? `${ladeVak}.0` : undefined;
+  if (ladeCel) stappen.push([{ soort: "lade", kant: ladeKant }, ladeCel]);
+  // de drager van niveau 2
+  const rij: [Gereedschap, string] = [{ soort: "vakken", bewerking: { soort: "rij-erbij" } }, `${nv}.0`];
+  if (c.drager.startsWith("steun-")) stappen.push([{ soort: "drager", drager: c.drager.slice(6) as Drager }, `${nv}.1`]);
+  if (c.drager === "richel") stappen.push([{ soort: "dragerSoort", dragerSoort: "richel" }, `${nv}.1`]);
+  if (c.drager === "vakken") stappen.push(rij);
+  if (c.drager === "vakken-zonder-steunen") stappen.push(rij, rij, [{ soort: "drager", drager: "geen" }, `${nv}.1`]);
+  // het dek op niveau 2
+  if (c.dek !== "open") {
+    const [soort, kant] = c.dek.split("-") as ["vast" | "los" | "klep", string | undefined];
+    stappen.push([{ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, `${nv}.1`]);
+  }
+  // het deurtje (voor), in zijn eigen vak
+  const deurCel = c.deur === "geen" ? undefined : "1.1.0";
+  if (deurCel) stappen.push([{ soort: "deur", kant: "voor" } as Gereedschap, deurCel], ...(c.deur === "rechts" ? [[{ soort: "deur", scharnier: "rechts" } as unknown as Gereedschap, deurCel] as [Gereedschap, string]] : []));
+  // de greep (GP1): de knop op de lade, het deurtje en een dekseltje of klep; de halve maan alleen op de lade
+  const dekCel = c.dek.startsWith("los") || c.dek.startsWith("klep") ? `${nv}.1` : undefined;
+  const cellen = c.greep === "knop" ? [ladeCel, deurCel, dekCel] : c.greep === "halveMaan" ? [ladeCel] : [];
+  for (const cel of cellen) if (cel) stappen.push([{ soort: "greep", greep: c.greep } as Gereedschap, cel]);
+  return stappen;
+}
+
+/** MT12: de gereedschappen van een willekeurige reeks, met de nieuwe gereedschappen van 0.8.6. */
+function willekeurigGereedschap086(kans: () => number): Gereedschap {
+  const kies = <T>(lijst: readonly T[]): T => lijst[Math.floor(kans() * lijst.length)]!;
+  const kant = () => kies(["voor", "achter", "links", "rechts", undefined] as const);
+  const lijst: (() => Gereedschap)[] = [
+    () => willekeurigGereedschap(kans),
+    () => willekeurigGereedschap(kans),
+    () => ({ soort: "lade", ...(kant() ? { kant: kant() } : {}) }) as Gereedschap,
+    () => ({ soort: "lade" }),
+    () => ({ soort: "deur", ...(kant() ? { kant: kant() } : {}) }) as Gereedschap,
+    () => ({ soort: "deur", scharnier: kies(["links", "rechts"] as const) }),
+    () => ({ soort: "greep", ...(kans() < 0.5 ? { greep: kies(["lusje", "halveMaan", "knop", "lipje", "lussen", "duim", "geen"]) } : {}) }) as Gereedschap,
+    () => ({ soort: "dek", dek: kies([null, { soort: "vast" }, { soort: "los" }, { soort: "klep" }, { soort: "klep", kant: kies(["voor", "links", "rechts"]) }]) }) as unknown as Gereedschap,
+    () => ({ soort: "dek", dek: { soort: "vast" } }) as unknown as Gereedschap,
+    () => ({ soort: "dragerSoort", dragerSoort: kies(["steun", "richel", "vakken"] as const) }),
+    () => ({ soort: "knop", doorsnee: kies([8, 12, null]), hoogte: kies([8, 12, null]) }) as unknown as Gereedschap,
+    () => ({ soort: "dekSpeling", waarde: kies([0.5, 1, null]) }),
+    () => ({ soort: "straal", waarde: kies([8, 14, null]) }),
+  ];
+  return kies(lijst)();
+}
+
+/**
+ * MT12: 200 willekeurige reeksen van 8 gereedschap-stappen met de nieuwe gereedschappen (lade, deurtje, greep, dek,
+ * dragersoort, knop, speling van het dek, straal) en die van 0.8.5, met een vaste seed. Andere id's dan de reeksen van
+ * 0.8.5 (`modulair-reeks086-…`): die blijven gelijk.
+ */
+export function gereedschapReeksen086(aantal = 200, stappen = 8, seed = SEED): (Compositie & { reeks: () => { g: Gereedschap; pad: string; geweigerd: boolean }[] })[] {
+  return Array.from({ length: aantal }, (_, i) => {
+    const maat = MODULAIR_MATEN[i % MODULAIR_MATEN.length]!;
+    const loop = () => {
+      const kans = willekeur(seed * 1000 + 860 + i * 7);
+      let o = basisdoos(maat, `Reeks 0.8.6 ${i + 1}`);
+      const reeks: { g: Gereedschap; pad: string; geweigerd: boolean }[] = [];
+      for (let k = 0; k < stappen; k++) {
+        const g = willekeurigGereedschap086(kans);
+        const opRuimte = g.soort === "vakken" || g.soort === "indeling";
+        const paden = opRuimte ? alleRuimteMaten(doosMaten(o)).map((r) => r.pad) : cellenVan(o).map((c) => c.pad);
+        const pad = g.soort === "deksel" || g.soort === "basis" ? "" : paden[Math.floor(kans() * paden.length)]!;
+        const na = metGereedschap(o, g, pad);
+        o = na.o;
+        reeks.push({ g, pad, geweigerd: na.geweigerd });
+      }
+      return { o, reeks };
+    };
+    return { id: `modulair-reeks086-${String(i + 1).padStart(3, "0")}@${maat.id}`, kaart: "modulair-reeks086", variant: maat.id, maak: () => loop().o, reeks: () => loop().reeks };
+  });
+}
+
+/** Bouwplan 0.8.6, stap D: de ontwerpen van de drager (DR1–DR12) en het dek (DK1–DK10) voor de matrix. */
+function d086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const naai: [Gereedschap, string][] = [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"]];
+  const rij: [Gereedschap, string] = [{ soort: "vakken", bewerking: { soort: "rij-erbij" } }, "0.0.0"];
+  return [
+    met("richel", [...naai, [{ soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1"]]),
+    met("vakken-als-steun", [...naai, rij]),
+    met("vakken-zonder-steunen", [...naai, rij, rij, [{ soort: "drager", drager: "geen" }, "0.0.1"]]),
+    met("tussenbodem", [...naai, [{ soort: "dek", dek: { soort: "vast" } }, "0.0.0"], [{ soort: "bak" }, "0.0.0"]]),
+    met("dichte-bovenkant", [...naai, [{ soort: "dek", dek: { soort: "vast" } }, "0.1.0"]]),
+    met("richel-onder-dek", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "dek", dek: { soort: "vast", dragerSoort: "richel" } }, "0.1.0"], [{ soort: "bak" }, "0.1.0"]]),
+  ];
+}
+
+/** Bouwplan 0.8.6, stap E: de lade in een cel (LC1–LC9) voor de matrix: elke kant, twee gelijke lades, richels, vakken. */
+function e086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const niveau42: [Gereedschap, string][] = [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 42 }, "0.0.0"]];
+  return [
+    met("lade-voor", [[lade("voor"), "0.0.0"]]),
+    met("lade-achter", [[lade("achter"), "0.0.0"]]),
+    met("lade-rechts-niveau", [...niveau42, [lade("rechts"), "0.0.0"], [{ soort: "bak" }, "0.0.1"]]),
+    met("twee-lades", [[{ soort: "indeling", vakindeling: twee }, ""], [lade("links"), "0.0.0"], [lade("rechts"), "0.1.0"]]),
+    met("lade-richels", [...niveau42, [lade("voor"), "0.0.0"], [{ soort: "dragerSoort", dragerSoort: "richel" }, "0.0.1"]]),
+    met("lade-vakken", [...niveau42, [lade("voor"), "0.0.0"], [{ soort: "indeling", vakindeling: twee }, "0.0.0"]]),
+    met("lade-deksel", [[{ soort: "deksel", aan: true }, ""], ...niveau42, [lade("voor"), "0.0.0"]]),
+  ];
+}
+
+/**
+ * Bouwplan 0.8.6, stap F: dekseltje en klep (KP1–KP9) en de grepen lipje en knop (GP1, GP2, GP4) voor de matrix: de
+ * klep aan elke kant (ook tegen een schot), drager rondom en richel, knop onder een deksel (KP8), in een losse bak, in
+ * een scharnierdoos, en de knop van een lade.
+ */
+function f086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const dek = (d: Record<string, unknown>) => ({ soort: "dek", dek: d }) as unknown as Gereedschap;
+  const greep = (naam: string) => ({ soort: "greep", greep: naam }) as Gereedschap;
+  const vakken: [Gereedschap, string] = [{ soort: "indeling", vakindeling: twee }, ""];
+  const deksel: [Gereedschap, string] = [{ soort: "deksel", aan: true }, ""];
+  const naai: [Gereedschap, string][] = [vakken, [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"]];
+  return [
+    met("dekseltjes", [deksel, vakken, [dek({ soort: "los" }), "0.0.0"], [dek({ soort: "los" }), "0.1.0"]]),
+    met("dekseltje-knop", [deksel, vakken, [dek({ soort: "los" }), "0.0.0"], [greep("knop"), "0.0.0"]]),
+    ...(["achter", "voor", "links", "rechts"] as const).map((kant) => met(`klep-${kant}`, [vakken, [dek({ soort: "klep", kant }), "0.0.0"]])),
+    met("klep-rondom", [vakken, [dek({ soort: "klep", drager: "rondom" }), "0.1.0"]]),
+    met("klep-richel", [vakken, [dek({ soort: "klep", dragerSoort: "richel" }), "0.1.0"]]),
+    met("klep-knop-deksel", [deksel, vakken, [dek({ soort: "klep" }), "0.0.0"], [greep("knop"), "0.0.0"]]),
+    met("dekseltje-in-bak", [...naai, [dek({ soort: "los" }), "0.0.1/0.0.0"]]),
+    met("klep-scharnierdoos", [[{ soort: "basis", basis: "scharnier" }, ""], ...naai, [dek({ soort: "klep" }), "0.1.0"]]),
+    met("lade-knop", [[{ soort: "lade", kant: "voor" } as Gereedschap, "0.0.0"], [greep("knop"), "0.0.0"]]),
+  ];
+}
+
+/**
+ * Bouwplan 0.8.6, stap I: de lade met een gedeeltelijke opening (LC1–LC4, OP2–OP9) voor de matrix: een uitsparing, een
+ * gat, twee openingen in één wand, de lades links en achter in 2 × 2 vakken, een lade rechts en een lade op niveau 2
+ * met een volle opening (V53), ook onder een deksel. De lades aan de zijkant staan in een bredere doos: een smalle, hoge
+ * lade (62 × 90) heeft een bekend probleem in het beeld "lusje vastzetten" (BC2b), ook met een volle opening (stap E);
+ * zie de status van stap I.
+ */
+function i086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie): Compositie[] {
+  const metMaat = (naam: string, maat: { Li: number; Wi: number; Hi: number }, stappen: [Gereedschap, string][]): Compositie => ({
+    id: `modulair-${naam}@groot`,
+    kaart: `modulair-${naam}`,
+    variant: "groot",
+    maak: () => stappen.reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam)),
+  });
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const drie: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [3]) }, ""];
+  const niveau = (pad: string): [Gereedschap, string][] => [[{ soort: "niveau" }, pad], [{ soort: "hoogte", waarde: 30 }, pad]];
+  return [
+    met("lade-uitsparing", [drie, ...niveau("0.1.0"), [lade("voor"), "0.1.0"]]),
+    met("lade-gat", [drie, ...niveau("0.1.0"), [lade("voor"), "0.1.1"]]),
+    met("twee-openingen", [drie, ...niveau("0.1.0"), ...niveau("0.2.0"), [lade("voor"), "0.1.0"], [lade("voor"), "0.2.0"]]),
+    metMaat("lades-links-achter", { Li: 240, Wi: 240, Hi: 80 }, [[{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""], [lade("links"), "1.0.0"], [lade("achter"), "0.1.0"]]),
+    metMaat("lade-rechts-deel", { Li: 240, Wi: 200, Hi: 60 }, [[{ soort: "indeling", vakindeling: gelijkeIndeling("breedte", [2]) }, ""], [lade("rechts"), "0.0.0"]]),
+    met("lade-niveau-2", [...niveau("0.0.0"), [lade("voor"), "0.0.1"]]),
+    // onder een deksel: een uitsparing op niveau 1 (een gat op niveau 2 komt onder de rand van het deksel: weigering LC6)
+    met("lade-uitsparing-deksel", [[{ soort: "deksel", aan: true }, ""], drie, ...niveau("0.1.0"), [lade("voor"), "0.1.0"]]),
+  ];
+}
+
+/**
+ * Bouwplan 0.8.6, stap J: het deurtje (DT1–DT8, MU18, GP1) voor de matrix: elke buitenwand, het scharnier rechts, de
+ * knop, op niveau 2, onder een dichte bovenkant (drager lang, V35), onder het deksel, in een scharnierdoos en twee
+ * deurtjes naast elkaar (de aanslag van het eerste stuit op het schot en is korter, DT5: twee soorten).
+ */
+function j086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const deur = (x: Record<string, unknown> = {}) => ({ soort: "deur", ...x }) as unknown as Gereedschap;
+  const drie: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [3]) }, ""];
+  const dicht = (pad: string): [Gereedschap, string] => [{ soort: "dek", dek: { soort: "vast", drager: "lang" } } as unknown as Gereedschap, pad];
+  return [
+    ...(["voor", "achter", "links", "rechts"] as const).map((kant) => met(`deur-${kant}`, [[deur({ kant }), "0.0.0"]])),
+    met("deur-scharnier-rechts", [[deur(), "0.0.0"], [deur({ scharnier: "rechts" }), "0.0.0"]]),
+    met("deur-knop", [[deur(), "0.0.0"], [{ soort: "greep", greep: "knop" } as Gereedschap, "0.0.0"]]),
+    met("deur-niveau-2", [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], [deur(), "0.0.1"]]),
+    met("deur-dicht", [drie, dicht("0.2.0"), [deur(), "0.2.0"]]),
+    met("deur-deksel", [[{ soort: "deksel", aan: true }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], [deur(), "0.0.0"]]),
+    met("deur-scharnierdoos", [[{ soort: "basis", basis: "scharnier" }, ""], [deur(), "0.0.0"]]),
+    met("twee-deuren", [[{ soort: "indeling", vakindeling: twee }, ""], [deur(), "0.0.0"], [deur(), "0.1.0"]]),
+  ];
+}
+
+/**
+ * Bouwplan 0.8.6, stap K: de halve maan in het front van een lade en de duimuitsparing in de korte wanden van een losse
+ * bak (GP1, GP3, GP5, V25, V85, V86) voor de matrix: elke kant van de lade, op niveau 2, onder een deksel, met een
+ * grotere straal; de losse bak op de bodem en op niveau 2, met een grotere straal, twee gelijke bakken (één soort) en een
+ * bak waarvan de korte wanden links en rechts staan (C).
+ */
+function k086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const greep = (naam: string) => ({ soort: "greep", greep: naam }) as Gereedschap;
+  const straal = (waarde: number) => ({ soort: "straal", waarde }) as unknown as Gereedschap;
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const niveau = (pad: string): [Gereedschap, string][] => [[{ soort: "niveau" }, pad], [{ soort: "hoogte", waarde: 30 }, pad]];
+  const vakken: [Gereedschap, string] = [{ soort: "indeling", vakindeling: twee }, ""];
+  const breed: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("breedte", [2]) }, ""];
+  return [
+    met("lade-halve-maan", [[lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("lade-halve-maan-straal", [[lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"], [straal(14), "0.0.0"]]),
+    met("lade-halve-maan-achter", [vakken, [lade("achter"), "0.1.0"], [greep("halveMaan"), "0.1.0"]]),
+    met("lade-halve-maan-rechts", [breed, [lade("rechts"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("lade-halve-maan-niveau-2", [...niveau("0.0.0"), [lade("voor"), "0.0.1"], [greep("halveMaan"), "0.0.1"]]),
+    // onder een deksel: de lade op niveau 1 van 30 hoog (LC1 (d), MR28: de opening onder de rand van het deksel)
+    met("lade-halve-maan-deksel", [[{ soort: "deksel", aan: true }, ""], ...niveau("0.0.0"), [lade("voor"), "0.0.0"], [greep("halveMaan"), "0.0.0"]]),
+    met("bak-duim", [[{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"]]),
+    met("bak-duim-niveau-2", [vakken, [{ soort: "niveau" }, "0.0.0"], [{ soort: "bak" }, "0.0.1"], [greep("duim"), "0.0.1"]]),
+    met("bak-duim-straal", [[{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"], [straal(14), "0.0.0"]]),
+    met("twee-bakken-duim", [vakken, [{ soort: "bak" }, "0.0.0"], [{ soort: "bak" }, "0.1.0"], [greep("duim"), "0.0.0"], [greep("duim"), "0.1.0"]]),
+    met("bak-duim-breed", [breed, [{ soort: "bak" }, "0.0.0"], [greep("duim"), "0.0.0"]]),
+  ];
+}
+
+/**
+ * Bouwplan 0.8.6, stap L (K5, MR27, DR6, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem, met een lade of een dek in
+ * haar vakken: de Ladedoos met het gereedschap gemaakt (twee maten), een lade links of voor in een vak van de eigen
+ * ruimte, twee lades in één eigen ruimte, een losse bak en een dek zonder lade (DK7) op de tussenbodem.
+ */
+function l086(met: (naam: string, stappen: [Gereedschap, string][], maat?: (typeof MODULAIR_MATEN)[number]) => Compositie): Compositie[] {
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const dek = (pad: string): [Gereedschap, string] => [{ soort: "dek", dek: { soort: "vast" } } as unknown as Gereedschap, pad];
+  const vakken = (richting: "lengte" | "breedte", n: number[]): [Gereedschap, string] => [{ soort: "indeling", vakindeling: gelijkeIndeling(richting, n) }, "0.0.1"];
+  // niveau 1 van 30 hoog met een tussenbodem (DK1) en een lade voor; niveau 2 krijgt de vakken
+  const onder: [Gereedschap, string][] = [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], dek("0.0.0"), [lade("voor"), "0.0.0"]];
+  const ladedoos: [Gereedschap, string][] = [...onder, vakken("lengte", [3]), dek("0.0.1/0.2.0"), [lade("rechts"), "0.0.1/0.2.0"]];
+  return [
+    met("ladedoos-gereedschap", ladedoos),
+    met("ladedoos-gereedschap", ladedoos, MODULAIR_MATEN[1]),
+    met("vakken-op-tussenbodem-lade-links", [...onder, vakken("lengte", [3]), dek("0.0.1/0.0.0"), [lade("links"), "0.0.1/0.0.0"]]),
+    // (de lade onder de tussenbodem achter: twee volle openingen boven elkaar in één wand zijn nog geen regel, voorstel V115)
+    met("vakken-op-tussenbodem-lade-voor", [...onder.slice(0, 3), [lade("achter"), "0.0.0"], vakken("breedte", [2]), dek("0.0.1/0.1.0"), [lade("voor"), "0.0.1/0.1.0"]]),
+    met("vakken-op-tussenbodem-twee-lades", [...onder, vakken("lengte", [3]), dek("0.0.1/0.0.0"), [lade("links"), "0.0.1/0.0.0"], dek("0.0.1/0.2.0"), [lade("rechts"), "0.0.1/0.2.0"]]),
+    met("vakken-op-tussenbodem-bak", [...onder, vakken("lengte", [2]), [{ soort: "bak" }, "0.0.1/0.1.0"]]),
+    met("vakken-op-tussenbodem-dek", [...onder, vakken("lengte", [2]), dek("0.0.1/0.0.0")]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -325,6 +646,21 @@ export function modulaireVoorbeelden(): Compositie[] {
     met("steunen-in-bak", [[{ soort: "bak" }, "0.0.0"], [{ soort: "niveau" }, "0.0.0/0.0.0"], [{ soort: "bak" }, "0.0.0/0.0.1"]]),
     // MR13: drager rondom met een schuifbak ernaast in een tweede vak
     met("rondom-en-schuifbak", [[{ soort: "indeling", vakindeling: twee }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "drager", drager: "rondom" }, "0.0.1"], [{ soort: "bak" }, "0.0.1"], [{ soort: "niveau" }, "0.1.0"], [{ soort: "bak", schuif: true }, "0.1.1"]]),
+    // bouwplan 0.8.6, stap D (MT21, MT22, DK1–DK10): richel, vakken als steun (met en zonder steunen), tussenbodem en
+    // dichte bovenkant, elk met de gereedschappen gemaakt
+    ...d086(met, twee),
+    // bouwplan 0.8.6, stap E (LC1–LC9): de lade in een cel
+    ...e086(met, twee),
+    // bouwplan 0.8.6, stap F (KP1–KP9, GP1, GP2, GP4): dekseltje, klep, lipje en knop
+    ...f086(met, twee),
+    // bouwplan 0.8.6, stap I (LC1–LC4, OP2–OP9, V53, V55, V93): de lade met een gedeeltelijke opening
+    ...i086(met),
+    // bouwplan 0.8.6, stap J (DT1–DT8, MU18, GP1): het deurtje
+    ...j086(met, twee),
+    // bouwplan 0.8.6, stap K (GP1, GP3, GP5, V85, V86): halve maan en duimuitsparing
+    ...k086(met, twee),
+    // bouwplan 0.8.6, stap L (K5, MR27, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem
+    ...l086(met),
   ];
 }
 

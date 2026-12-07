@@ -306,8 +306,8 @@ describe("H27.8, H27.9 meldingen (MR9, MR22)", () => {
 
 describe("AR3, AR4: de modules steun en losse bak in het register", () => {
   const echt: ContractOmgeving = { heeftTekst: (taal, s) => Object.hasOwn(taal === "nl" ? nl : en, s), bestaat: (pad) => existsSync(pad) };
-  it("de steun en de losse bak staan in het register", () => {
-    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak"]);
+  it("de steun en de losse bak staan in het register (bouwplan 0.8.6, stap G: daarna het dek, de lade en de klep; stap J: het deurtje)", () => {
+    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje"]);
     expect(moduleStatus("steun")).toBeDefined();
   });
   for (const m of [STEUN, LOSSE_BAK]) {
@@ -339,7 +339,9 @@ describe("MT9: elke regel van H27 die 0.8.5 bouwt, heeft een verwijzing in de co
     const h27 = doc.slice(doc.indexOf("# 27"), doc.indexOf("# 28"));
     expect(h27.length).toBeGreaterThan(1000);
     const later = ["MR3", "MR6", "MR7", "MR8", "MR10", "MR11", "MR14"];
-    const alle = [...new Set(h27.match(/\bM[ARSE]\d+\b/g) ?? [])].filter((x) => !later.includes(x)).sort();
+    // de regels van 0.8.6 (concept, bouwplan 0.8.6 stap C): hun verwijzing en test komen met de stappen D t/m L (MT20)
+    const nieuw086 = ["MR26", "MR27", "MR28", "MR29", "MR30", "MS5", "MS6", "MS7", "MS8", "MS9"];
+    const alle = [...new Set(h27.match(/\bM[ARSE]\d+\b/g) ?? [])].filter((x) => !later.includes(x) && !nieuw086.includes(x)).sort();
     expect(alle).toEqual([...REGELS].sort());
   });
   for (const regel of REGELS) {

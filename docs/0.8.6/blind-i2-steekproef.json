@@ -1,0 +1,101 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P1 op C, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3e",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw alle omslagen naar binnen, ook om de openingen, en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "08.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3f",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "08.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3g",
+    "soort": "vouwen",
+    "vanAchter": true,
+    "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "08.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3h",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "twee-openingen",
+    "pagina": "08.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3i",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2)."
+  }
+]

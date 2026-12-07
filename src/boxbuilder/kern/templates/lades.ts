@@ -13,6 +13,8 @@ export const EEN_VAK: Vakindeling = { richting: "lengte", methode: "doorlopend",
 
 /** LD1: de lades van een resultaat (zonder het deksel van de bakkentoren), met hun segment-id. */
 export function ladeSegmentIds(r: TemplateResultaat): { segment: string; lade: string }[] {
+  // LC5 (bouwplan 0.8.6): een lade in een cel van de modulaire doos is al een segment met het pad van haar cel
+  if (r.template === "modulair") return [];
   return (r.lades ?? []).filter((l) => l.id !== "deksel" && l.blokken.some((b) => b.startsWith("LB"))).map((l, i) => ({ segment: `lade${i + 1}`, lade: l.id }));
 }
 

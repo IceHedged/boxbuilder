@@ -11,9 +11,13 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   naaidoos: { nl: "Naaidoos", en: "Sewing box" },
   schrijfdoos: { nl: "Schrijfdoos", en: "Writing box" },
   bakInBak: { nl: "Bak in bak", en: "Tray in tray" },
+  sieradendoos: { nl: "Sieradendoos", en: "Jewellery box" },
+  theedoos: { nl: "Theedoos", en: "Tea box" },
+  luikjes: { nl: "Doos met luikjes", en: "Box with hatches" },
+  ladedoos: { nl: "Ladedoos", en: "Drawer box" },
 };
 
-/** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos) zijn gelijk aan hun kaart in het hoofdmenu. */
+/** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */
 export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwerp {
   const v = VOORBEELDEN[naam];
   if (v.kaart) return nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]);

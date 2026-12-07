@@ -1,0 +1,35 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "sieradendoos",
+    "pagina": "29.svg",
+    "stap": "samen.ladePassen",
+    "kop": "Lade passen",
+    "beeld": "25a",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Schuif de lade in vak 1."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "sieradendoos",
+    "pagina": "29.svg",
+    "stap": "samen.ladePassen",
+    "kop": "Lade passen",
+    "beeld": "25b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Schuif de lade helemaal in vak 1."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "sieradendoos",
+    "pagina": "29.svg",
+    "stap": "samen.ladePassen",
+    "kop": "Lade passen",
+    "beeld": "25c",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij."
+  }
+]

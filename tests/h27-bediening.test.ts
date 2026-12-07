@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { bewerk } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { bakIn } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenOnder, celMaten, geest, opbouwBoom, ouderCel, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../src/boxbuilder/kern/modulair/plaats";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -90,11 +91,11 @@ describe("MU1, MA7: Vakken werkt ook op een modulaire ruimte", () => {
   });
   it("een losse bak: het segment is het pad van de bak", () => {
     const o = voorbeeld("naaidoos");
-    const bak = o.modulair!.ruimte.inhoud["0.0"]![1]!.module!;
+    const bak = bakIn(o.modulair!.ruimte.inhoud["0.0"]![1])!;
     const vi = bewerk(bak.ruimte.vakindeling, { soort: "vak-erbij", rij: 0 });
     const uit = zetVakindeling(o, "0.0.1", vi);
     if (isWeigering(uit)) throw new Error("geweigerd");
-    expect(uit.modulair!.ruimte.inhoud["0.0"]![1]!.module!.ruimte.vakindeling).toEqual(vi);
+    expect(bakIn(uit.modulair!.ruimte.inhoud["0.0"]![1])!.ruimte.vakindeling).toEqual(vi);
     // de bak krijgt een schot
     expect(berekenTemplate(uit).karton.some((d) => d.code === "MK1")).toBe(true);
   });

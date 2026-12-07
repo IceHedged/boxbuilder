@@ -160,8 +160,9 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     const zLos = klepPlat.max[2] + AFSTAND + Math.max(m.l, m.b) / 2;
     const los = inWand.map((z) => transformeer(z, [1, 0, 0, 0, 0, 0, 1, tafel - z.min[2], 0, -1, 0, zLos + (z.min[1] + z.max[1]) / 2]));
     const stips = los.map((z) => stipOp(z, 1));
-    const cc = uit.voeg({ soort: "plaatsen", zin: zin("beeld.magneetStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...los.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))] });
-    cc.pijlen = stips.map((z) => pijlNaar([middenVan([z])[0], z.max[1], middenVan([z])[2]], op));
+    // bouwplan 0.8.6, MH9 (blinde lezer, punt 4): een stip zetten is merken met potlood, geen plaatsen: het symbool
+    // "merk" en geen pijl (een pijl leest als "leg hier iets neer")
+    const cc = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...los.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
     cc.actieNaam = { sleutel: "rolkort.magneet" };
     cc.loepDelen = [los[0]!.id, stips[0]!.id];
   }

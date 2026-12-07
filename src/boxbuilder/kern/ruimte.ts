@@ -39,6 +39,11 @@ export interface Blok3D {
    * zelf de vorm (niet gedraaid).
    */
   vorm?: Vorm;
+  /**
+   * H30, OP7 (vanaf 0.8.6): blokken met hetzelfde stuk zijn één plaat (een plaat met een gat, in delen: `gatBlokken`).
+   * 3D en de beelden tekenen ze zonder naad (kern/stuk.ts). Zonder `stuk`: elk blok is zijn eigen plaat (zoals vóór 0.8.6).
+   */
+  stuk?: string;
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */
@@ -136,6 +141,14 @@ export function blokMaten(b: Blok3D): [number, number, number] {
 const rond6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
 /** AZ7: een blok met een matrix toepassen; de vorm blijft (geen omvattende doos als vorm). */
+/** De inverse van een starre matrix (draaiing + verschuiving). (Uit bekleden/index.ts; ook voor V103 in opening.ts.) */
+export function inverseMat(m: Mat): Mat {
+  const r = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]];
+  const t = [m[3], m[7], m[11]];
+  const ti = [0, 1, 2].map((i) => -(r[i * 3]! * t[0]! + r[i * 3 + 1]! * t[1]! + r[i * 3 + 2]! * t[2]!));
+  return [r[0]!, r[1]!, r[2]!, ti[0]!, r[3]!, r[4]!, r[5]!, ti[1]!, r[6]!, r[7]!, r[8]!, ti[2]!];
+}
+
 export function transformeer(b: Blok3D, m: Mat): Blok3D {
   const v = vormVan(b);
   const matrix = matMaal(m, v.matrix);
@@ -267,6 +280,8 @@ export interface Scharnier {
   ouder?: string;
   /** Volgorde van sluiten (1 = eerst dicht). Openen gaat andersom. */
   volgorde: number;
+  /** MR29, KP7 (bouwplan 0.8.6): de klep van een module: zij opent na het deksel of de kast van de basisdoos. */
+  module?: true;
 }
 
 /** Een lade die uitschuift langs een richting. */
@@ -279,6 +294,10 @@ export interface Ladebeweging {
   tegen?: string[];
   /** 8.6, KB: de blokken tellen mee in de botsingscontrole, op de stand van de schuif. */
   botsing?: boolean;
+  /** GP1 (bouwplan 0.8.6): een lade met een andere greep (halve maan, knop) heeft geen lusje. */
+  zonderLusje?: true;
+  /** MR29, KP2 (bouwplan 0.8.6): een dekseltje: het gaat helemaal omhoog, na het deksel of de kast van de basisdoos. */
+  naDeksel?: true;
 }
 
 /**

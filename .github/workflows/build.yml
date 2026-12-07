@@ -42,6 +42,11 @@ jobs:
       - name: Zware tests
         run: npm run test:zwaar
 
+      # Bouwplan 0.8.6, B2 (K6 b): de referenties en de composities van Boxbuilder. De volle modulaire matrix
+      # (het script voor de matrix in package.json, ongeveer 6 min lokaal) draait alleen met de hand en vóór een release.
+      - name: Zware tests Boxbuilder
+        run: npm run test:zwaar:boxbuilder
+
       # Bouwplan H1: Playwright voor de UI-rooktest, met de Edge van de runner.
       - name: UI-rooktest
         run: npm run test:ui

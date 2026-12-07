@@ -44,6 +44,76 @@ export const VOORBEELDEN = {
     modulair: naaidoos({ vakindeling: gelijkeIndeling("lengte", [1, 1]), inhoud: { "1.0": [{ module: { soort: "bak", lussen: false, ruimte: legeRuimte(gelijkeIndeling("lengte", [2])) } }] } }),
     kaart: false,
   },
+  /**
+   * Sieradendoos (bouwplan 0.8.6, MU26, K9, V34): scharnierdoos 260 × 160 × 110, één vak; niveau 1 van 42 met een lade
+   * voor (LC1–LC9, greep lusje) onder een tussenbodem; niveau 2 een losse bak met 3 vakken. Een kaart sinds stap G.
+   */
+  sieradendoos: {
+    invoer: { Li: 260, Wi: 160, Hi: 110 },
+    modulair: {
+      basis: "scharnier",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: { "0.0": [{ hoogte: vast(42), module: { soort: "lade", kant: "voor" }, dek: { soort: "vast" } }, { module: { soort: "bak", lussen: true, ruimte: legeRuimte(gelijkeIndeling("lengte", [3])) } }] },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Theedoos (bouwplan 0.8.6, MU26, K9, V34): bak met deksel 240 × 90 × 70; 3 vakken naast elkaar, elk met een
+   * dekseltje met lipje (KP2, GP2). Een kaart sinds stap G.
+   */
+  theedoos: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: { vakindeling: gelijkeIndeling("lengte", [3]), inhoud: { "0.0": [{ dek: { soort: "los" } }], "0.1": [{ dek: { soort: "los" } }], "0.2": [{ dek: { soort: "los" } }] } },
+    },
+    kaart: true,
+  },
+  /**
+   * Doos met luikjes (bouwplan 0.8.6, MU26, K4, K9, V35, V90): bak 240 × 90 × 70 zonder deksel, 3 vakken; vak 1 een klep
+   * (scharnier achter, KP3), vak 2 open, vak 3 een dichte bovenkant op steunen links en rechts (drager lang) met een
+   * deurtje voor, scharnier links (DT1–DT8). Een kaart sinds stap J.
+   */
+  luikjes: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: { "0.0": [{ dek: { soort: "klep" } }], "0.2": [{ dek: { soort: "vast", drager: "lang" }, deur: { kant: "voor", scharnier: "links" } }] },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Ladedoos (bouwplan 0.8.6, MU26, K5, K9, V90; img/0.8.5/modulair_d1.jpg): bak 240 × 150 × 80 zonder deksel, één vak;
+   * niveau 1 van 30 met een lade voor onder een tussenbodem; niveau 2 een cel met een eigen ruimte van drie vakken
+   * (1 : 1 : 2, MR27): vak 1 en 2 open, vak 3 een lade rechts onder een dichte bovenkant (LC1, LC2). Een kaart sinds stap L.
+   */
+  ladedoos: {
+    invoer: { Li: 240, Wi: 150, Hi: 80 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(30), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } },
+            {
+              ruimte: {
+                vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }, { aandeel: 2 }] }] },
+                inhoud: { "0.2": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "rechts" } }] },
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

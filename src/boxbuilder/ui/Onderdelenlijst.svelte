@@ -2,23 +2,13 @@
   // H12.3 punt 1: lijst "Onderdelen": een segment kiezen opent het paneel "Vakken".
   import { staat } from "./staat.svelte";
   import { t } from "../../i18n/taal.svelte";
-  import { segmentNaam } from "./namen";
-  import { vul } from "../../i18n";
+  import { segmentNaamIn } from "./namen";
   import type { TemplateResultaat } from "../kern/templates";
 
   let { resultaat }: { resultaat: TemplateResultaat } = $props();
   const segmenten = $derived(Object.keys(resultaat.segmenten));
   // H27, MA7: het segment van een losse bak heet naar zijn cel ("Losse bak · vak 1 · niveau 2")
-  const naam = (id: string): string => {
-    const cellen = resultaat.modulair?.cellen ?? [];
-    if (!cellen.some((c) => c.pad === id)) return segmentNaam(id);
-    const delen = id.split("/");
-    const kruimels = delen.map((_, i) => {
-      const c = cellen.find((x) => x.pad === delen.slice(0, i + 1).join("/"));
-      return vul(t("box.cel.kruimel"), { vak: String(c?.vak ?? 1), niveau: String((c?.niveau ?? 0) + 1) });
-    });
-    return `${t("box.opbouw.bak")} · ${kruimels.join(" › ")}`;
-  };
+  const naam = (id: string): string => segmentNaamIn(id, resultaat.modulair?.cellen ?? [], (resultaat.lades ?? []).map((l) => l.id));
 </script>
 
 {#if segmenten.length > 0}

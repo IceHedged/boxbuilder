@@ -27,6 +27,32 @@ export interface Plaat extends Karton {
   vorm?: Punt2[];
   /** H28, MG5, MG9 (vanaf 0.8.5, MM5): inkepingen in het bord (voor een magneet); de kartonindeling verandert niet. */
   inkepingen?: Inkeping[];
+  /**
+   * H30, OP1, MD14 (vanaf 0.8.6): gaten door de plaat, binnen de omtrek. De kartonindeling rekent met de omvattende
+   * rechthoek (OP4); zonder `gaten` is de plaat zoals vóór 0.8.6 (G1, G2).
+   */
+  gaten?: Gat[];
+  /**
+   * H30, OP1, OP5 (vanaf 0.8.6): de omvattende rechthoek van elke uitsparing aan de rand (plaatsmaten en maat). De vorm
+   * zelf staat in `vorm` (MD14: een uitsparing staat in Plaat.vorm); dit veld noemt alleen waar zij ligt.
+   */
+  uitsparingen?: Gat[];
+}
+
+/**
+ * H30, MD14: een gat (of de omvattende rechthoek van een uitsparing): de hoek linksonder en de maat, op de kant waar
+ * gesneden wordt. x langs de lengte vanaf de linkerrand, y langs de breedte (de hoogte van een wand) vanaf de onderrand.
+ */
+export interface Gat {
+  x: number;
+  y: number;
+  l: number;
+  b: number;
+  /**
+   * DT4, N54 (bouwplan 0.8.6, stap J): het gat van een deurtje: aan de scharnierzijde (x klein = links, zoals van
+   * buiten gezien) heeft het papier geen flap; het linnen ligt daar (OP6: "papier insnijden").
+   */
+  zonderFlap?: "links" | "rechts";
 }
 
 /**
