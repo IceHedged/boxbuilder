@@ -87,8 +87,9 @@ test("MT19: Lege basisdoos → Niveau → Lade (klik, klik) → Klep op niveau 2
   await klik(page, { x: midden.x + 4, y: midden.y });
   await expect(knoop("lade", "0.0.0")).toContainText("Lade rechts");
   await expect(page.locator('[data-lade-kant="rechts"]')).toHaveAttribute("aria-pressed", "true");
-  // GP1, GP5: de halve maan is grijs met de reden (stap K)
-  await expect(page.locator('[data-greep="halveMaan"]')).toHaveAttribute("aria-disabled", "true");
+  // GP1, GP3, GP5: tot stap K was de halve maan grijs (V85); sinds stap K kan zij, in het front van de lade
+  await expect(page.locator('[data-greep="halveMaan"]')).toBeVisible();
+  await expect(page.locator('[data-greep="halveMaan"]')).not.toHaveAttribute("aria-disabled", "true");
 
   // MU16: Klep op niveau 2: het scharnier achter, het lipje als greep
   await knoop("niveau", "0.0.1").click();

@@ -603,6 +603,10 @@ Besluit na STOP 3: "Stap M2, dan N". V99, V100 en J-9 gaan naar 0.8.7.
 - De changelog van de branch (`docs/changelog/0.8.6-modulair.md`) is de sectie 0.8.6 van `CHANGELOG.md` (SP3).
 - Opgeruimd: `tests/tmp-klad/` (kladbestanden, nooit in git).
 - Referenties: 30 van 30 gelijk (`ZWAAR=1`); de versie staat er niet in.
+- Playwright (`npx playwright test`, alles): 197 groen, 22 overgeslagen. Vijf UI-tests liepen achter op het plan (rood sinds stap G, J, K en L; Playwright was sinds stap H niet meer helemaal gedraaid). Aangepast aan het plan, niet versoepeld:
+  - `tests/ui/modulair.spec.ts` (MU1): 16 gereedschappen bij een modulaire doos (was 15); Deurtje (U) is erbij (MU18, stap J).
+  - `tests/ui/modulair-086.spec.ts` (MT19): de halve maan is niet meer grijs (GP3: "tot stap K grijs", V85).
+  - `tests/ui/hoofdmenu.spec.ts` (HM2): 7 kaarten in de groep Modulair (was 3); `tests/ui/templatekeuze.spec.ts` (8.1, TN1–TN3): 27 kaarten (was 23), met de namen Sieradendoos, Theedoos, Doos met luikjes en Ladedoos (MU26, K9).
 
 ## 0.8.5 – 6 december 2026 – plan 0.8.5
 
