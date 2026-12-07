@@ -165,6 +165,21 @@ describe("BR1a, BT12 (plan 0.8.1, P5; V7, O17): labels", () => {
     const met = vakken(teken(beeld({ delen: [deel(plaat)], papier: [strook], pijlen: [pijl] }))).filter((v) => v.tekst === "bodem");
     expect(met.length === 0 || Math.hypot(met[0]!.x0 - zonder[0]!.x0, met[0]!.y0 - zonder[0]!.y0) > 1).toBe(true);
   });
+  it("HS6, V127 (bouwplan 0.8.7): een code zonder vrije plek in haar vlak (een pijl erover) staat naast het deel, met een korte lijn", () => {
+    const klein = doos("DS1", [0, 0, 0], [14, 2, 10]);
+    const pijlen = [
+      { soort: "recht" as const, van: [-5, 2, 5] as Vec3, naar: [19, 2, 5] as Vec3 },
+      { soort: "recht" as const, van: [7, 2, -5] as Vec3, naar: [7, 2, 15] as Vec3 },
+      { soort: "recht" as const, van: [0, 2, 0] as Vec3, naar: [14, 2, 10] as Vec3 },
+      { soort: "recht" as const, van: [14, 2, 0] as Vec3, naar: [0, 2, 10] as Vec3 },
+    ];
+    const zonder = vakken(teken(beeld({ delen: [deel(klein)] }))).find((v) => v.tekst === "DS1")!;
+    const svg = teken(beeld({ delen: [deel(klein)], pijlen }));
+    const met = vakken(svg).find((v) => v.tekst === "DS1")!;
+    expect(met, "de code blijft").toBeDefined();
+    expect(Math.hypot(met.x0 - zonder.x0, met.y0 - zonder.y0)).toBeGreaterThan(3);
+    expect(svg).toContain('data-codelijn="DS1"');
+  });
   it("BR1a, BT12: een scharnierdoos: 'op A' op het kruis; geen twee teksten over elkaar op de plaat van het schot", () => {
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
     const { model } = maakBeeldmodel(o, berekenTemplate(o));

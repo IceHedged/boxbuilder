@@ -45,6 +45,11 @@ export interface BeeldDeel {
   bekleed?: { index: number; materiaal: Materiaal }[];
   /** De code op het deel (alleen kartondelen). */
   code?: string;
+  /**
+   * HS6, V126 (bouwplan 0.8.7): het deel ligt onder het actiedeel (een deksteun onder een dekseltje); zijn bovenkant is
+   * gestippeld in de actiekleur te zien, over het beeld heen.
+   */
+  doorzien?: true;
   /** SN4: een strook over een andere strook (0,7), zodat de plaat eronder zichtbaar blijft. */
   dekking?: number;
   /** KH5a (besluit gebruiker, STOP 2): binnen bekleden: de wand is laag afgesneden (doorsnede); het snijvlak is donker. */
@@ -198,6 +203,11 @@ export interface Beeld {
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
   zonderGeest?: true;
+  /**
+   * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
+   * naast het deel met een korte lijn.
+   */
+  codeNaast?: string[];
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];

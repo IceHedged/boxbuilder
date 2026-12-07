@@ -301,6 +301,27 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // BT12 (plan 0.8.1, P5, O17): één plaatsing voor alle teksten op de delen, na de vlakken (geen vlak over een tekst).
   // Eerst de codes, dan de labels. Een tekst die een andere tekst of een pijl raakt, schuift binnen haar vlak
   // (boven, onder, links, rechts). Past een label nergens, dan vervalt het; een code blijft op haar midden.
+  // HS6, V127 (bouwplan 0.8.7): een code zonder vrije plek in haar vlak (een pijl of een andere tekst erover) staat
+  // naast het deel, met een korte lijn naar het midden (zoals de naam, BT13); alleen als daar plaats is
+  function zetNaast(q: P2[], c0: P2, tekst: string, kleur: string): boolean {
+    const xs = q.map((p) => p.x);
+    const ys = q.map((p) => p.y);
+    const w = tekst.length * TEKST_MIN * 0.55 + 0.6;
+    const g = tekenGebied(t.kader);
+    const inKader = (p: P2) => p.x - w / 2 >= g.x && p.x + w / 2 <= g.x + g.b && p.y - TEKST_MIN >= g.y && p.y + TEKST_MIN <= g.y + g.h;
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const naast = [
+      { x: x1 + w / 2 + 2, y: (y0 + y1) / 2 },
+      { x: (x0 + x1) / 2, y: y0 - TEKST_MIN - 1.5 },
+      { x: x0 - w / 2 - 2, y: (y0 + y1) / 2 },
+      { x: (x0 + x1) / 2, y: y1 + TEKST_MIN + 1.5 },
+    ].find((c) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)));
+    if (!naast) return false;
+    bezet.push(tekstVak(naast, tekst, TEKST_MIN));
+    uit.push(`<path d="M${n3(naast.x)} ${n3(naast.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${kleur}" stroke-width="0.15" fill="none" data-codelijn="${esc(tekst)}"/>`);
+    uit.push(tekstOp(naast, tekst, TEKST_MIN, kleur, true).replace("<text ", `<text data-code="${esc(tekst)}" `));
+    return true;
+  }
   const bezet: Vak[] = [...(opties.bezet ?? [])];
   for (const x of [...teksten.filter((y) => y.code), ...teksten.filter((y) => !y.code)]) {
     const c0 = zwaartepunt(x.q);
@@ -313,9 +334,20 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     })];
     const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)));
     if (!vrij && !x.code) continue;
+    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur)) continue;
     const c = vrij ?? c0;
     bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
     uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
+  }
+  // HS6, V125 (bouwplan 0.8.7): een code die het beeld altijd toont (de scharniersteun achter de klep): ontbreekt zij
+  // (afgedekt, BT12a), dan naast het grootste stuk van het deel, met een korte lijn
+  if (opties.labels) for (const code of b.codeNaast ?? []) {
+    if (teksten.some((x) => x.code && x.tekst === code)) continue;
+    const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => st.get(f.bron.id)?.code === code && !st.get(f.bron.id)?.geest);
+    if (!stukken.length) continue;
+    const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
+    const c0 = zwaartepunt(g0.q);
+    if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a");
   }
   // BT13 (plan 0.8.1, P7, blinde lezer): het actiedeel zonder code krijgt zijn naam: op het grootste zichtbare stuk als
   // de naam daar past, anders ernaast met een dunne lijn naar het deel. De naam blijft binnen het kader.
@@ -600,8 +632,12 @@ function opzijVan(m: BeeldMaat): Vec3 | undefined {
 function kubusSvg(b: Beeld, x: number, y: number): string {
   const m = KIJK_MAT[b.camera];
   const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
+  // HS6, J-9 (bouwplan 0.8.7): staat de doos gedraaid in het beeld (de bodem A heeft een matrix), dan draait de kubus mee:
+  // V blijft de voorkant van de doos
+  const r = b.delen.find((d) => d.blok.code === "A" && d.blok.vorm)?.blok.vorm?.matrix;
+  const draai = (p: Vec3): Vec3 => (r ? [r[0] * (p[0] - 0.5) + r[1] * (p[1] - 0.5) + r[2] * (p[2] - 0.5) + 0.5, r[4] * (p[0] - 0.5) + r[5] * (p[1] - 0.5) + r[6] * (p[2] - 0.5) + 0.5, r[8] * (p[0] - 0.5) + r[9] * (p[1] - 0.5) + r[10] * (p[2] - 0.5) + 0.5] : p);
   const hoek = (p: Vec3) => {
-    const q = projecteer(matPunt(m, p));
+    const q = projecteer(matPunt(m, draai(p)));
     return { x: q.x, y: q.y };
   };
   const zijden: { naam: string; n: Vec3; punten: Vec3[] }[] = [
@@ -627,7 +663,8 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
   const verborgen: { q: P2[]; label: string }[] = [];
   const midden = (q: P2[]) => ({ x: q.reduce((t, p) => t + p.x, 0) / q.length, y: q.reduce((t, p) => t + p.y, 0) / q.length });
   for (const s of zijden) {
-    const n = matRichting(m, s.n);
+    const sn = s.n;
+    const n = matRichting(m, r ? [r[0] * sn[0] + r[1] * sn[1] + r[2] * sn[2], r[4] * sn[0] + r[5] * sn[1] + r[6] * sn[2], r[8] * sn[0] + r[9] * sn[1] + r[10] * sn[2]] : sn);
     const zicht = n[0] + n[1] + n[2] > 1e-6;
     const q = s.punten.map(P);
     const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
@@ -641,7 +678,7 @@ function kubusSvg(b: Beeld, x: number, y: number): string {
   }
   // een verborgen letter alleen als hij niet over een zichtbare letter valt (de kubus na omdraaien: B onder, V voor)
   for (const v of verborgen) if (zichtbaar.every((c) => Math.hypot(c.x - midden(v.q).x, c.y - midden(v.q).y) > TEKST_MIN * 1.2)) achter.push(tekstMidden(v.q, v.label, TEKST_MIN, "#888", true));
-  return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}">${uit.join("")}${achter.join("")}</g>`;
+  return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}"${r ? ' data-kubus-draai="1"' : ""}>${uit.join("")}${achter.join("")}</g>`;
 }
 
 let teller = 0;
@@ -700,6 +737,12 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
   }
   uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet }));
+  // HS6, V126 (bouwplan 0.8.7): de bovenkant van een deel onder het actiedeel, gestippeld in de actiekleur
+  for (const d of b.delen.filter((x) => x.doorzien)) {
+    const [l, h] = [d.blok.min, d.blok.max];
+    const q = ([[l[0], h[1], l[2]], [h[0], h[1], l[2]], [h[0], h[1], h[2]], [l[0], h[1], h[2]]] as Vec3[]).map((p) => P(p));
+    uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" data-doorzien="1"/>`);
+  }
   // HM6: het doelvak (streeplijn in de actiekleur) met het nummer
   // V81, F-6: meer doelvakken (elk dekseltje zijn eigen vak)
   for (const vak of [b.vak, ...(b.vakken ?? [])]) {

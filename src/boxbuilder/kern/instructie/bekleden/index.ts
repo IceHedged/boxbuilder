@@ -966,6 +966,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
         };
         if (hier.some(bijOpening)) zinR = zin(hier.every(bijOpening) ? "beeld.omslagOpening" : v.openingen.filter((o) => o.x0 !== undefined && !o.boog).length > 1 ? "beeld.omslagBinnenOpeningen" : "beeld.omslagBinnenOpening");
       }
+      // HS4 (bouwplan 0.8.7), V134 (voorlopig): twee openingen in twee rondes (beide tot de bovenrand): de tweede ronde
+      // heet "de volgende opening" (geen twee gelijke zinnen, BC11)
+      if (zinR.sleutel === "beeld.omslagOpening" && uit.lijst.some((y) => y.zin.sleutel === "beeld.omslagOpening")) zinR = zin("beeld.omslagOpeningVolgende");
       // H18.5, N50 (plan 0.8.1, P3): de zin noemt de klep als het vel in deze ronde ook op of om de klep gaat
       if (klepCode && rollen.includes("klep") && zinR.sleutel === "beeld.vouwOp") zinR = zin("beeld.vouwOpKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol), actie: naam });
       if (klepCode && zinR.sleutel === "beeld.vouwBinnen" && hier.some((y) => y.ouder && rol.get(y.ouder) === "klep")) zinR = zin("beeld.vouwBinnenKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol) });

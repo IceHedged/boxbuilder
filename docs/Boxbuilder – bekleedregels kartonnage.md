@@ -2941,6 +2941,10 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V130 | **Voorlopig 0.8.7** (HS1, V122). De lijm op de onderkant van het dek, langs de rand, geldt bij een dek op steunen; de proef: in een van de vier camera's is de drager na het afsnijden van de wanden minder dan 60 % te zien. Op richels en dragende schotten houdt het dek zijn zin (DK10, V42) | reeks086-127: beeld 18a, 52 % → "Draai het dek om" | DK10, HS1 |
 | V131 | **Voorlopig 0.8.7** (HS5, V99). De naad achter-links bij een volle opening geldt voor de strook van een modulaire doos; de romp van de ladekast (o3, o4: het ladevak) houdt zijn stand, want V99 noemt die niet (G1) | o3, o4: referenties gelijk | BK1, G1 |
 | V132 | **Voorlopig 0.8.7** (HS5, V99). Ligt de volle opening in de wand achter of links (de wanden aan de naad), dan houdt de strook haar stand: de overlap zou in de opening vallen | Basisdoos standaard, lade achter | BK1 |
+| V133 | **Voorlopig 0.8.7** (HS4, HS5). Een volle opening die tot de bovenrand loopt (de strook boven is vervallen, HS4), telt niet voor de naad achter-links (V99): daar heeft de strook geen omslag boven de opening | reeks086-010 klein: zonder dit BC3 in beeld 3c | BK1, HS4 |
+| V134 | **Voorlopig 0.8.7** (HS4). Twee openingen tot de bovenrand in twee rondes: de tweede ronde zegt "Vouw de omslagen om de randen van de volgende opening en wrijf aan." | reeks086-171: zonder dit BC11 in 3e en 3j | BK1, BC11 |
+| V135 | **Voorlopig 0.8.7** (HS6, V125). Een beeld kan codes noemen die er altijd staan (`codeNaast`); is het deel afgedekt (BT12a), dan staat de code naast het deel met een korte lijn. Zo bij "klep plaatsen" de scharniersteun | mt12-002: KS bij de klep | BT12a, V125 |
+| V136 | **Voorlopig 0.8.7** (HS6, J-9). De oriëntatiekubus draait mee met de bodem A als die in het beeld gedraaid staat; anders volgt hij de camera (zoals voorheen) | Doos met luikjes 14a: V en B zichtbaar | BT11 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

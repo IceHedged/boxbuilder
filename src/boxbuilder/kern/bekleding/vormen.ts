@@ -199,7 +199,8 @@ export function strookRondom(
     hulpvouwen: onderbroken(o),
     naDrogenSnijden,
     ...(gatRanden.length ? { gatRanden } : {}),
-    ...(inkepingen.length ? { volleOpening: openingen.filter((op) => op.z0 === 0 && !op.boog).map((op) => op.wand) } : {}),
+    // (V133, voorlopig: een opening tot de bovenrand, HS4, telt niet: daar heeft de strook geen omslag boven de opening)
+    ...(inkepingen.length ? { volleOpening: openingen.filter((op) => op.z0 === 0 && !op.boog && op.z1 < Ho - 1e-6).map((op) => op.wand) } : {}),
     flappen: [
       {
         naad: "achter-links",

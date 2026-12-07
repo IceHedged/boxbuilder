@@ -2418,6 +2418,7 @@
   "beeld.omslagOp": "Fold the turn-ins over onto {plaat} and rub down.",
   "beeld.omslagOpenRand": "Fold the turn-in round the open edges inwards and rub down.",
   "beeld.omslagOpening": "Fold the turn-ins round the edges of the opening and rub down.",
+  "beeld.omslagOpeningVolgende": "Fold the turn-ins round the edges of the next opening and rub down.",
   "beeld.omslagBinnenOpening": "Fold all turn-ins inwards, also around the opening, and rub them down.",
   "beeld.omslagBinnenOpeningen": "Fold all turn-ins inwards, also around the openings, and rub them down.",
   "beeld.inslagOpening": "Fold the turn-in around the edge at the opening and rub it down.",

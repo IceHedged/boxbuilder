@@ -706,7 +706,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // ligt een inkeping op de verkeerde wand. De stand met de overlap op de hoek achter-links (kleinste x en z) telt.
   // HS5, V99 (bouwplan 0.8.7): ook bij een wand met een volle opening (eerst alleen een gedeeltelijke opening, OP7).
   // Voorlopig (W6): niet bij de romp van de ladekast (o3, o4: het ladevak), die V99 niet noemt; die houdt zijn stand (G1).
-  // En niet als de opening in een wand aan de naad ligt (achter of links): de overlap zou in de opening vallen.
+  // En niet als de opening in een wand aan de naad ligt (achter of links): de overlap zou in de opening vallen (V132).
   const volleNaad = !!u.volleOpening?.length && !String(u.laag).startsWith("romp.") && !u.volleOpening.some((w) => w === "achter" || w === "links");
   const naad = u.naam === "strook" && (skelet0.some((b) => b.stuk) || volleNaad) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
   const naadAf = (lijst0: Geplaatst[]): number => {

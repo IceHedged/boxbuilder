@@ -250,6 +250,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
     });
+    // HS6, V125 (bouwplan 0.8.7): de scharniersteun ligt achter de klep; haar code staat er toch (naast de plaat)
+    if (klepKs) b.codeNaast = [klepKs];
     if (flappen.length) b.papier = flappen.map((p) => ({ ...p, punten: p.punten.map((q) => plus(q, maal(baan.weg, baan.afstand))) }));
     // V43, D-7 (blinde lezer D, stap M2): schotten in een bak: dezelfde delen als bij aandrukken (de wanden laag
     // afgesneden, MR25), en de maat tot de wand als het schot niet in het midden van zijn vak staat
@@ -477,6 +479,13 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
     const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes ? "beeld.dekseltjeLeg" : "beeld.schuifVoor", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } });
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
+    // HS6, V126 (bouwplan 0.8.7, blinde lezer M, 017): de deksteunen waarop het dekseltje komt, zijn onder het dekseltje
+    // gestippeld te zien (hun bovenkant raakt de onderkant van het dekseltje)
+    if (dekseltjes) {
+      // (tot 1 mm eronder: papier en lijm)
+      const onder = (z: Blok3D) => gr.blokken.some((x) => z.max[1] <= x.min[1] + 0.05 && z.max[1] >= x.min[1] - 1 && z.max[0] > x.min[0] + 0.05 && x.max[0] > z.min[0] + 0.05 && z.max[2] > x.min[2] + 0.05 && x.max[2] > z.min[2] + 0.05);
+      for (const dl of a.delen) if (dl.rol !== "actie" && onder(dl.blok)) dl.doorzien = true;
+    }
     // LC8 (bouwplan 0.8.6, blinde lezer E-7): de bekleding van de lade in een cel blijft te zien (KH5)
     if (lades.some((l) => celLade(l.id))) a.papierMetActie = true;
     // V81, F-6 (blinde lezer F, stap M2): meer dekseltjes in één beeld: elk dekseltje zijn eigen doelvak met zijn nummer

@@ -353,7 +353,9 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const maten: BeeldMaat[] = [];
     [...gaten, ...uitsparingen].forEach((o, i) => {
       const hoofd = i === 0 ? { hoofd: true } : {};
-      maten.push({ van: W(0, o.y, t), naar: W(o.x, o.y, t), waarde: r1(o.x), naam: "links", opzij: [0, 0, 1] });
+      // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
+      const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
+      maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
       // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0); V106 (stap K): een uitsparing in de
       // bovenrand (halve maan, duimuitsparing) raakt de bovenrand en heeft er ook geen
       const inBovenrand = i >= gaten.length && o.y + o.b >= p.breedte - 1e-6;
@@ -365,7 +367,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     // OP8 (stap I): een rechthoekige uitsparing (een lade in een wand) heeft vier hoeken in haar rechthoek; een halve
     // maan heeft een boog
     const rechthoekig = gaten.length === 0 && boogVan(p, eerste).length === 4;
-    // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; de maten in het beeld blijven volgens OP5
+    // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; het beeld ook (V107)
     const midden = gaten.length === 0 && !rechthoekig ? eerste.x + eerste.l / 2 : eerste.x;
     const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
     const tekst =

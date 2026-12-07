@@ -164,3 +164,89 @@ describe("HS5, V99: de strook om een wand met een volle opening ligt met de naad
     expect(zinnen.slice(0, 2)).toEqual(["beeld.omslagOpening", "beeld.omslagBoven"]);
   });
 });
+
+// ------------------------------------------------------------------ B4: HS6 (V125, V126, V127, J-9, V107)
+describe("HS6, V107: het beeld van de halve maan meet tot het midden, zoals de zin", () => {
+  it("Sieradendoos met halve maan: de maat 'links' is 126,5 (116,5 + 20 / 2) en eindigt in het midden van de boog", () => {
+    const o = toe(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0");
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.uitsparingSnijden")!;
+    expect(b, "een beeld 'halve maan snijden'").toBeDefined();
+    const links = b.maten.find((x) => x.naam === "links")!;
+    expect(links.waarde).toBe(126.5);
+    expect(Math.hypot(links.naar[0] - links.van[0], links.naar[2] - links.van[2])).toBeCloseTo(126.5, 6);
+    // de zin noemt dezelfde maat
+    expect(b.zin.waarden?.x).toBe("126,5");
+  });
+});
+
+describe("HS6, V125: in 'klep plaatsen' staat de code van de scharniersteun, ook als de klep haar afdekt", () => {
+  it("mt12-002: het beeld beeld.klepPlaats noemt de scharniersteun in codeNaast en het SVG toont haar code", async () => {
+    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
+    const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = geval("modulair-mt12-002@klein").maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.klepPlaats")!;
+    expect(b, "een beeld 'klep plaatsen'").toBeDefined();
+    const ks = b.codeNaast ?? [];
+    expect(ks.length).toBe(1);
+    expect(ks[0]).toMatch(/^KS/);
+    const tk = teksten("nl");
+    const svg = beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
+    expect(svg).toContain(`data-code="${ks[0]}"`);
+  }, 60000);
+});
+
+describe("HS6, V126: in 'dekseltje leggen' zijn de deksteunen onder het dekseltje gestippeld te zien", () => {
+  it("Theedoos: elke deksteun onder het dekseltje is 'doorzien'; het SVG tekent hun bovenkant gestippeld in de actiekleur", async () => {
+    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
+    const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = vulBekleding(voorbeeld("theedoos"));
+    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.dekseltjeLeg")!;
+    expect(b, "een beeld 'dekseltje leggen'").toBeDefined();
+    const door = b.delen.filter((d) => d.doorzien);
+    expect(door.length).toBeGreaterThan(0);
+    // het zijn steunen (geen actiedeel), elk onder het doelvak
+    for (const d of door) expect(d.rol).not.toBe("actie");
+    const tk = teksten("nl");
+    const svg = beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
+    expect((svg.match(/data-doorzien="1"/g) ?? []).length).toBe(door.length);
+  }, 60000);
+});
+
+describe("HS6, J-9: de oriëntatiekubus volgt de stand van de bak", () => {
+  it("Doos met luikjes 14a (de doos gedraaid, bekleden van het deurtje): de kubus is gedraaid zoals de bodem A", async () => {
+    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
+    const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = vulBekleding(voorbeeld("luikjes"));
+    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const tk = teksten("nl");
+    const svg = (id: string) => beeldSvg(m.stappen.flatMap((s) => s.beelden).find((x) => x.id === id)!, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
+    const kubus = (s: string) => /<g data-kubus="[^"]*"[^>]*>(.*?)<\/g>/.exec(s)?.[1] ?? "";
+    // 14a: de doos staat gedraaid (de bodem A heeft een matrix); de kubus heeft het attribuut data-kubus-draai
+    expect(svg("14a")).toMatch(/data-kubus="boven" data-kubus-draai="1"/);
+    // 12a: de doos staat recht; de kubus ook (zoals voorheen)
+    expect(svg("12a")).not.toContain("data-kubus-draai");
+    // de letter V staat op een zichtbare zijde van de gedraaide kubus (donker, niet gestippeld)
+    expect(kubus(svg("14a"))).toMatch(/fill="#222"[^>]*>V</);
+  }, 60000);
+});
+
+describe("HS4, HS5 samen (voorlopig V133, V134): openingen tot de bovenrand", () => {
+  // de matrix na B3: 11 reeksen (klein, lade met de opening tot de bovenrand) BC3 in beeld 3c; reeks 171 BC11
+  for (const id of ["modulair-reeks086-010@klein", "modulair-reeks086-171@standaard"]) {
+    it(`${id}: geen fout van de beeldcontrole`, () => {
+      const uit = proefNieuw(geval(id));
+      const t = telling(uit.fouten);
+      expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
+    }, 60000);
+  }
+  it("V134: de zin voor de tweede opening bestaat in nl en en", () => {
+    expect((nl as Record<string, string>)["beeld.omslagOpeningVolgende"]).toContain("volgende opening");
+    expect((en as Record<string, string>)["beeld.omslagOpeningVolgende"]).toContain("next opening");
+  });
+});
