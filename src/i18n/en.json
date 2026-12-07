@@ -2392,6 +2392,7 @@
   "beeld.inzetRillen": "Crease the dashed lines with bone folder and ruler; a side is {z} wide.",
   "beeld.inzetVouwen": "Fold the four sides of {naam} up square along the crease lines.",
   "beeld.inzetLijmlippen": "Glue the four glue tabs inside against the short sides and press.",
+  "beeld.inzetOmdraaien": "Turn {naam} over: the platform on top, the sides down.",
   "beeld.inzetInVak": "Place {actie} in compartment {vak}, no glue; {s} mm all round.",
   "beeld.inzetInVakken": "Place {actie} in compartments {vak}, no glue; {s} mm all round.",
   "beeld.inzetControle": "Check: {actie} sits flat on the floor and lifts out without force.",

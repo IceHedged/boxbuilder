@@ -84,10 +84,13 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     b.richtlijnen = u.uitsnedes.flatMap((x) => lijnen(x.omtrek));
     const p0 = u.plateau;
     const hoek: [number, number] = [p0.x + s.links, p0.y + s.voor];
+    // blinde lezer (stap D): de maten komen samen in de hoek linksvoor van het gat, elk getal aan een eigen kant: x links
+    // (het getal vóór de lijn), y voor en b langs de linkerrand (het getal rechts van de lijn), l langs de voorrand. De loep toont de hoek.
     const maten: BeeldMaat[] = [
-      { van: W([p0.x, hoek[1]]), naar: W(hoek), waarde: s.links, naam: "x", hoofd: true, opzij: [0, 0, 1] },
-      { van: W([hoek[0], p0.y]), naar: W(hoek), waarde: s.voor, naam: "y", opzij: [-1, 0, 0] },
-      { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
+      { van: W([p0.x, hoek[1]]), naar: W(hoek), waarde: s.links, naam: "x", opzij: [0, 0, 1] },
+      { van: W([hoek[0], p0.y]), naar: W(hoek), waarde: s.voor, naam: "y", hoofd: true, opzij: [1, 0, 0] },
+      { van: W(hoek), naar: W([hoek[0], hoek[1] + s.b]), waarde: s.b, naam: "b", opzij: [1, 0, 0] },
+      { van: W(hoek), naar: W([hoek[0] + s.l, hoek[1]]), waarde: s.l, naam: "l", opzij: [0, 0, 1] },
     ];
     b.maten = maten;
     b.actieNaam = { code: z.code };
@@ -132,6 +135,21 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   e.lijm = lijm;
   e.doel = lijm.map((x) => ({ blok: x.blok, index: x.index }));
   e.loepDelen = kort.slice(0, 1).map((b) => b.id);
+
+  // f. omdraaien: het plateau komt boven, de zijden omlaag (blinde lezer, stap D: zonder dit beeld staat de inzet in
+  // "inzet in vak" ineens omgekeerd)
+  const ids = new Set(z.exemplaren[0]!.blokken);
+  const recht = c.alle.filter((b) => ids.has(b.id));
+  const m0 = recht.reduce((m, b) => [Math.min(m[0], b.min[0]), Math.min(m[1], b.min[1]), Math.min(m[2], b.min[2])] as Vec3, [Infinity, Infinity, Infinity] as Vec3);
+  const rechtop = recht.map((b) => ({ ...b, min: [b.min[0] - m0[0], b.min[1] - m0[1], b.min[2] - m0[2]] as Vec3, max: [b.max[0] - m0[0], b.max[1] - m0[1], b.max[2] - m0[2]] as Vec3 }));
+  uit.voeg({
+    soort: "omdraaien",
+    zin: zin("beeld.inzetOmdraaien", {}, naam),
+    noemt: [],
+    delen: rechtop.map((b) => deel(b, "actie", stap, kleur)),
+    symbolen: [{ soort: "omdraaien" }],
+    pijlen: [{ soort: "draai", van: [0, H / 2, B + 5], naar: [L, H / 2, B + 5], tekst: "180°" }],
+  }).actieNaam = { sleutel: "rolkort.inzet" };
   return uit.lijst;
 }
 

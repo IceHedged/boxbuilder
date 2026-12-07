@@ -53,3 +53,40 @@ Drie beelden in `docs/0.8.7/blind-b2/` (zinnen: `blind-b2-steekproef.json`, antw
 | # | Beeld | Verschil | Voorstel |
 | --- | --- | --- | --- |
 | B-11 | Luikjes 27b, 27c | De wand waar KS1 tegen komt heeft geen code in het beeld; de lezer nam het dichtstbijzijnde label (SK). | De code van de gastheer (de achterwand) in het beeld, zoals "op B". Klein; met B-8. |
+
+## Stap D: de inzet (H29, IZ10)
+
+De lezer kreeg alleen `docs/0.8.7/blind-d/`: 17 beelden zonder zin (de stappen "Inzet maken", "Inzet in vak 1" en "Klaar" van de kaarten Bak met inzet en Inzet met open uitsnede) en de twee legenda's. Zinnen: `blind-d-steekproef.json`; antwoord: `blind-d-antwoord.json`. Beelden maken:
+
+```
+MAP=docs/0.8.7 EXPORT085=1 KAART=bak-met-inzet,inzet-open ZWAAR=1 npx vitest run tests/h27-export-085.zwaar.test.ts
+RECEPT='(^inzet\.maken$|samen\.inzetPlaatsen|^klaar)' ONTWERPEN=bak-met-inzet,inzet-open node scripts/blind-085.cjs docs/0.8.7/svg docs/0.8.7/blind-d docs/0.8.7/blind-d-steekproef.json
+```
+
+### Ronde 1: twee fouten (MH10), hersteld
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 5a (beide) | Snijd inzet uit vouwkarton: de omtrek, 266,5 × 196,5. | Snijd VK1 uit langs de omtrek, 266,5 × 196,5, met een inkeping in elke hoek. | gelijk |
+| 5b (open) | Snijd de uitsnede van 122 × 42, 38 van links, 43 van voor. | Snijd een uitsnede van 122 × 43 uit het midden; geen afstand tot de randen. | **fout (plaats en maat):** 38 en 43 lagen op elkaar, 42 ontbrak |
+| 5b/5c (ril) | Ril de gestreepte lijnen …; een zijde is 34,25 breed. | Ril de vier gestreepte lijnen, 34,25 van de rand. | gelijk |
+| 5c/5d (vouwen) | Vouw de vier zijden van inzet haaks om langs de rillijnen. | Vouw de vier wanden omhoog langs de rillijnen. | gelijk |
+| 5d/5e (lijmen) | Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan. | Lijm de hoekflappen en druk aan. | gelijk (zie D-1) |
+| 6a | Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte. | Zet de inzet omlaag in de bak; "omgekeerd?" | **fout (handeling):** in 5c–5e staan de zijden omhoog, in 6a omlaag; het omdraaien stond nergens |
+| 6b | Controleer: inzet staat vlak op de vloer … | Controleer of de inzet haaks en passend ligt. | gelijk |
+| 7a, 7b | Klaar: de doos dicht / open. | 7b spreekt 7a tegen: de inzet steekt boven de bak uit. | geen handeling; de zin zegt "open" (D-2) |
+
+Herstel (in `kern/instructie/inzet.ts`):
+
+- **Omdraaien:** een nieuw beeld na het lijmen: "Draai inzet om: het plateau boven, de zijden omlaag." (symbool en pijl omdraaien, 180°). IZ10 (d) zegt "vouw de zijden omlaag" (gezien vanaf de goede kant); op de tafel ligt het plateau onder, dus dit beeld hoort erbij. Voorlopig V156 (zie het statusbestand).
+- **Maten van de uitsnede:** de vier maten komen samen in de hoek linksvoor van het gat, elk getal aan een eigen kant; x, y en b staan in de loep (2:1), l in het beeld. De twee getallen lagen op elkaar omdat in de isometrie een stap van 19 mm naar links en 21,5 mm naar voren op dezelfde plek uitkomen.
+
+### Wat de lezer verder zag (geen fout volgens MH10)
+
+| # | Beeld | Verschil | Voorstel |
+| --- | --- | --- | --- |
+| D-1 | 5d/5e lijmen | Lijm is in één of twee hoeken te zien; geen "× 4"; de lijmlippen zitten binnen. | Een loep op één lijmlip met de arcering. Klein; in stap E, met de lippen van IZ6. |
+| D-2 | 7b | De inzet staat in "open" boven de bak; de lezer weet niet of dat de eindstand is. | Zoals bij een lade (half open): bewust. Geen wijziging. |
+| D-3 | 5a | De inkepingen in de hoeken (lijmlippen) hebben geen maat. | De maat staat op het vel vouwkarton (aftekening, IZ9); in het beeld alleen de omtrek. Geen wijziging. |
+| D-4 | legenda | Het materiaal van de inzet (stippen op crème) staat niet bij Grijsbord, Papier, Linnen. | Een vierde staal "Vouwkarton" in de legenda als het gebruikt wordt. Klein; stap E. |
+| D-5 | 5c (vouwen) | Twee pijlen voor vier zijden. | Zoals bij de bak: twee pijlen staan voor alle zijden; de zin zegt "vier". Geen wijziging. |

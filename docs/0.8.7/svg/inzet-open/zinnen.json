@@ -176,6 +176,14 @@
   "zin": "Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan."
  },
  {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5f",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai inzet om: het plateau boven, de zijden omlaag."
+ },
+ {
   "stap": "samen.inzetPlaatsen.inzet",
   "kop": "Inzet in vak 1",
   "beeld": "6a",

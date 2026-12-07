@@ -2392,6 +2392,7 @@
   "beeld.inzetRillen": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is {z} breed.",
   "beeld.inzetVouwen": "Vouw de vier zijden van {naam} haaks om langs de rillijnen.",
   "beeld.inzetLijmlippen": "Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan.",
+  "beeld.inzetOmdraaien": "Draai {naam} om: het plateau boven, de zijden omlaag.",
   "beeld.inzetInVak": "Zet {actie} recht in vak {vak}, zonder lijm; rondom {s} mm ruimte.",
   "beeld.inzetInVakken": "Zet {actie} recht in de vakken {vak}, zonder lijm; rondom {s} mm.",
   "beeld.inzetControle": "Controleer: {actie} staat vlak op de vloer en gaat er zonder kracht uit.",
