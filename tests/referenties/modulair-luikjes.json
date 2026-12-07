@@ -919,7 +919,7 @@
      "delen": {
       "gastheer": ["KL1a"],
       "rest": ["KS1a", "klep.scharnier:a", "klep.scharnier:b"],
-      "actie": ["lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven"]
+      "actie": ["lipje.KL1a.onder", "lipje.KL1a.vrij"]
      }
     }
    ]
@@ -1253,7 +1253,7 @@
      "delen": {
       "gastheer": ["DE1a"],
       "rest": ["deurtje.scharnier.buiten:b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a"],
-      "actie": ["lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven"]
+      "actie": ["lipje.DE1a.onder", "lipje.DE1a.vrij"]
      }
     }
    ]
@@ -1542,6 +1542,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a"],
+      "geest": ["B2-g1", "B2-g2", "B2-g6", "B2-g7"],
       "actie": ["SK1", "SK2"]
      }
     },
@@ -1830,7 +1831,8 @@
      "soort": "lijmen",
      "zin": "Smeer lijm op de buitenkant van de scharniersteun KS1.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "DK1", "DE1a", "AS1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:a", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:a", "deurtje.scharnier.binnen:b"],
@@ -1853,7 +1855,7 @@
     {
      "id": "27c",
      "soort": "aandrukken",
-     "zin": "Druk de scharniersteun KS1 tegen de achterwand. Laat drogen onder een gewicht.",
+     "zin": "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1897,7 +1899,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7db6fdd9e6672a63",
+  "hash": "4c1b10d40a31dc20",
   "stappen": 28,
   "beelden": 94,
   "fouten": []

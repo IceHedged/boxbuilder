@@ -336,6 +336,38 @@ export function kiesZijde(b: Beeld): void {
 }
 
 /**
+ * V43, D-7 (blinde lezer D, stap M2): een beeld met `snedeAls: "volgende"` neemt van het volgende beeld van zijn groep
+ * de snede en de geest van elk deel over (niet van het actiedeel): zo tonen "plaatsen" en "aandrukken" dezelfde delen.
+ */
+export function neemSnedeOver(beelden: Beeld[]): void {
+  beelden.forEach((b, i) => {
+    if (b.snedeAls !== "volgende") return;
+    const v = beelden.slice(i + 1).find((x) => !x.vanAchter && x.groep === b.groep);
+    if (!v) return;
+    const per = new Map(v.delen.map((d) => [d.blok.id, d]));
+    b.delen = b.delen.map((d) => {
+      const e = per.get(d.blok.id);
+      if (d.rol === "actie" || !e) return d;
+      const { vol: _v, doorsnede: _d, geest: _g, ...rest } = d;
+      return { ...rest, blok: e.blok, ...(e.vol ? { vol: e.vol } : {}), ...(e.doorsnede ? { doorsnede: true } : {}), ...(e.geest ? { geest: true } : {}) };
+    });
+    if (v.inBak) b.inBak = true;
+  });
+}
+
+/**
+ * V43, D-3 (blinde lezer D, stap M2): de camera die tegen een vlak met normaal n aan kijkt: wijst n van de camera af
+ * (links/rechts of voor/achter), dan klapt die kant om; boven blijft boven.
+ */
+export function kijkNaar(k: Kijk, n: Vec3): Kijk {
+  const rechts = k.includes("rechts") ? 1 : -1;
+  const voor = k.includes("voor") ? 1 : -1;
+  const x = n[0] * rechts < -0.5 ? -rechts : rechts;
+  const z = n[2] * voor < -0.5 ? -voor : voor;
+  return `boven-${z > 0 ? "voor" : "achter"}-${x > 0 ? "rechts" : "links"}` as Kijk;
+}
+
+/**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
  */
@@ -350,6 +382,8 @@ export function pasCameraToe(m: Beeldmodel): void {
     const nieuw: Beeld[] = [];
     for (const b of s.beelden) {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
+      // V43, D-3: de camera kijkt tegen de binnenkant van de wand van een richel aan
+      if (b.kijkOp) b.camera = kijkNaar(b.camera, b.kijkOp);
       // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
       // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
@@ -415,6 +449,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
     }
+    neemSnedeOver(nieuw);
     nieuw.forEach((b, i) => {
       kiesZijde(b);
       b.letter = letterVan(i);

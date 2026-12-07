@@ -30,28 +30,33 @@ describe("KP4: klep plaatsen: lijm alleen op de rug van de scharniersteun, die t
   // H27, KP4 (bouwplan 0.8.6): de scharniersteun staat tegen de wand (of het schot), in de cel; de uitleg: "Smeer lijm
   // op de buitenkant van de scharniersteun". MR2: een steun wordt gelijmd tegen de wand; de klep ligt los op de steunen
   // haaks op het scharnier (niet gelijmd), de steun niet op de bodem.
-  it("KP4: het lijmbeeld heeft één lijmvlak: de rug van KS1a, naast de doos naar de kijker gedraaid (+z); de zin noemt KS1", () => {
+  // V77 (stap M2): naast de doos in de stand van het plaatsbeeld, van achteren gezien (was: een halve slag, +z)
+  it("KP4, V77: het lijmbeeld heeft één lijmvlak: de rug van KS1a, naast de doos in de stand van het plaatsbeeld (−z); de zin noemt KS1", () => {
     const [lijmen, plaats] = beeldenVan(klepAchter(), /^samen\.klepPlaatsen\./);
     expect(lijmen?.soort).toBe("lijmen");
     expect(lijmen!.lijm.map((l) => l.blok)).toEqual(["KS1a"]);
     const ks = lijmen!.delen.find((d) => d.blok.id === "KS1a")!.blok;
     const z = lijmen!.lijm[0]!.punten!.map((q) => q[2]);
     expect(Math.max(...z) - Math.min(...z)).toBeLessThan(1e-9);
-    expect(z[0]).toBeCloseTo(ks.max[2], 9);
+    expect(z[0]).toBeCloseTo(ks.min[2], 9);
+    expect(lijmen!.vanBinnen).toBe(true);
     expect(lijmen!.zin).toMatchObject({ sleutel: "beeld.klepLijm", waarden: { code: "KS1" } });
     // in het plaatsbeeld: dezelfde rug, naar de achterwand (−z)
     const ks2 = plaats!.delen.find((d) => d.blok.id === "KS1a")!.blok;
     expect(plaats!.lijm.map((l) => l.blok)).toEqual(["KS1a"]);
     expect(plaats!.lijm[0]!.punten![0]![2]).toBeCloseTo(ks2.min[2], 9);
   });
-  it("KP4 (blinde lezer F): aandrukken noemt de scharniersteun; de pijl staat boven KS1a, niet midden op de klep", () => {
+  // V77 (stap M2): een rechte pijl op de hoogte van KS1a naar de wand (was: de wrijfpijl boven KS1a)
+  it("KP4 (blinde lezer F), V77: aandrukken noemt de scharniersteun; de pijl wijst op KS1a naar de achterwand, niet midden op de klep", () => {
     const aan = beeldenVan(klepAchter(), /^samen\.klepPlaatsen\./).find((b) => b.soort === "aandrukken")!;
     expect(aan.zin).toMatchObject({ sleutel: "beeld.klepAan", waarden: { code: "KS1" } });
     const ks = aan.delen.find((d) => d.blok.id === "KS1a")!.blok;
-    const [p] = aan.pijlen.filter((q) => q.soort === "zigzag");
+    const [p] = aan.pijlen.filter((q) => q.soort === "recht");
+    expect(p!.naar[2]).toBeCloseTo(ks.max[2], 9);
+    expect(p!.van[2]).toBeGreaterThan(ks.max[2]);
     for (const q of [p!.van, p!.naar]) {
-      expect(q[2]).toBeGreaterThanOrEqual(ks.min[2] - 1e-9);
-      expect(q[2]).toBeLessThanOrEqual(ks.max[2] + 1e-9);
+      expect(q[1]).toBeGreaterThan(ks.min[1]);
+      expect(q[1]).toBeLessThan(ks.max[1]);
     }
   });
   it("KP4: het plaatsbeeld heeft geen aanslagmaat (de steun staat tegen de wand)", () => {

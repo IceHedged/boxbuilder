@@ -614,7 +614,7 @@
     {
      "id": "2e",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB1 en zet hem tegen C1 en WO1.",
+     "zin": "Lijm de zijrand van WB1 tegen C1 en WO1, 29,5 mm boven de vloer.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -627,7 +627,7 @@
     {
      "id": "2f",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB2 en zet hem tegen WB1 en B1.",
+     "zin": "Lijm de zijrand van WB2 tegen WB1 en B1, 47,5 mm boven de vloer.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2208,7 +2208,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "509df5b701ad8015",
+  "hash": "1f39230ee5ee3a58",
   "stappen": 30,
   "beelden": 116,
   "fouten": []

@@ -97,6 +97,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   };
   const ligt = new Set<string>();
   let vast: VastPaneel[] = [];
+  // V81, F-8 (blinde lezer F, stap M2): het lipje heet "lipje" in het eerste beeld waarin het af is: de eerste
+  // samenvoeging na zijn stap (dan is ook de onderzijde bekleed). De blok-ids van de lipjes die nog wachten.
+  const lipjes = new Set<string>();
   for (const stap of stappen) {
     const index = stappen.indexOf(stap);
     const kd = kantelDeel(stap);
@@ -231,6 +234,15 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // aan zijn blok, in elk later beeld
     for (const b of beelden) metVastePanelen(b, vast);
     vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer);
+    if (stap.greep === "lipje") for (const id of stap.nieuw) lipjes.add(id);
+    else if (stap.samenvoeging && lipjes.size) {
+      const eerste = beelden.find((b) => b.delen.some((d) => lipjes.has(d.blok.id) && !d.geest));
+      const ids = eerste ? eerste.delen.filter((d) => lipjes.has(d.blok.id) && !d.geest).map((d) => d.blok.id) : [];
+      if (eerste && ids.length) {
+        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: "lipje" }];
+        for (const id of ids) lipjes.delete(id);
+      }
+    }
     if (stap.samenvoeging) {
       const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
       if (s) {

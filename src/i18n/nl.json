@@ -2174,6 +2174,8 @@
   "beeld.wandOpTafel": "Zet {actie} rechtop op de tafel.",
   "beeld.wandTegen": "Lijm de zijrand van {actie} en zet hem tegen {gastheer}.",
   "beeld.wandenTegen": "Lijm de zijranden van {actie} en zet ze tegen {gastheer}.",
+  "beeld.wandTegenBoven": "Lijm de zijrand van {actie} tegen {gastheer}, {o} mm boven de vloer.",
+  "beeld.wandenTegenBoven": "Lijm de zijranden van {actie} tegen {gastheer}, {o} mm boven de vloer.",
   "beeld.wandOp": "Lijm de onderrand van {actie} en zet hem op {gastheer}.",
   "beeld.wandenOp": "Lijm de onderranden van {actie} en zet ze op {gastheer}.",
   "beeld.wandOpTegen": "Lijm de randen van {actie} en zet {actie} op {gastheer}, tegen {tegen}.",

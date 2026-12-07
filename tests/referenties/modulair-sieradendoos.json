@@ -610,7 +610,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB1 en zet hem tegen C1 en C2.",
+     "zin": "Lijm de zijrand van WB1 tegen C1 en C2, 41,5 mm boven de vloer.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2101,7 +2101,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3a80fd5325fcef6d",
+  "hash": "482a429b38199050",
   "stappen": 27,
   "beelden": 109,
   "fouten": []

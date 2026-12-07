@@ -205,7 +205,7 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
     const e = opBoog(onder, 0.5);
     pijlen.push({ soort: "boog", van: P(e[0], e[1], fb), via: P(onder[0], onder[1], buiten + naarBuiten * 2), naar: P(onder[0] + (onder[0] - k[0]) * 0.3, onder[1] + (onder[1] - k[1]) * 0.3, binnen - naarBuiten * ZICHT) });
   }
-  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
+  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, vakken: _vk, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
   const rest = vorige.delen.map((d): BeeldDeel => ({ ...d, rol: "rest" }));
   const papierRest = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));
   const leeg = { lijm: [], pijlen: [], richtlijnen: [], maten: [] };
@@ -252,7 +252,7 @@ export function binnenpapierNaDrogen(c: ReceptContext, eerder: Beeld[]): Beeld[]
     vellen.push({ id: `binnen-opening${vellen.length + 1}`, punten: [p(ru.min[langs]!, y0), p(ru.max[langs]!, y0), p(ru.max[langs]!, y1), p(ru.min[langs]!, y1)], materiaal, actie: true });
   }
   if (vellen.length === 0) return [];
-  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
+  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, vakken: _vk, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
   const beeld: Beeld = {
     ...basis,
     soort: "snijden",

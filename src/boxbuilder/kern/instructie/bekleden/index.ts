@@ -1017,6 +1017,20 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const kan = (k0.max[0] - k0.min[0]) * (k0.max[1] - k0.min[1]) >= 100;
         const M: Mat = kan ? staand : [1, 0, 0, 0, 0, 1, 0, Math.max(0, k0.min[1] - laagVel), 0, 0, 1, 0];
         if (!kan) b.zin = { ...b.zin, sleutel: b.zin.sleutel === "beeld.aanslagFlappen" ? "beeld.aanslagFlappenPlat" : "beeld.flappenPlat" };
+        // J-4 (blinde lezer 0.8.5 punt 3 en J-4, stap M2): "haaks naar buiten": de boogpijlen om de kopse kant lazen als
+        // "om de kopse kant vouwen". Per flap (in haar eindstand, haaks) een rechte pijl van de vouwlijn af, naar buiten.
+        const kb = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok));
+        const afst = (q: Vec3) => Math.hypot(...[0, 1, 2].map((i) => Math.max(kb.min[i]! - q[i]!, 0, q[i]! - kb.max[i]!)));
+        const rechtUit = b.papier
+          .filter((q) => q.actie && q.punten.length >= 4)
+          .flatMap((q) => {
+            const pts = [...q.punten].sort((a, c) => afst(a) - afst(c));
+            const vouwlijn = midden(pts.slice(0, 2));
+            const vrij = midden(pts.slice(-2));
+            const d = min(vrij, vouwlijn);
+            return lengte(d) < 1 ? [] : [{ soort: "recht" as const, van: plus(vouwlijn, maal(d, 0.15)), naar: plus(vrij, maal(d, 0.35)), vast: "begin" as const }];
+          });
+        if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];
         b.delen = b.delen.map((d) => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}) }));
         b.papier = b.papier.map((q) => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
         b.pijlen = b.pijlen.map((q) => ({ ...q, van: matPunt(M, q.van), naar: matPunt(M, q.naar), ...(q.via ? { via: matPunt(M, q.via) } : {}) }));

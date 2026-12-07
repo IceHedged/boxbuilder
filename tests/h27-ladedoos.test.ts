@@ -194,6 +194,15 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
     const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => zinTekst(tk, b.zin)));
     expect(zinnen.filter((z) => / en /.test(z))).toEqual([]);
   });
+  it("stap M2: een getal dat de kern als tekst geeft ('29,5') volgt de taal: in het Engels '29.5', in het Nederlands '29,5'", () => {
+    const z = { sleutel: "beeld.wandTegenBoven", waarden: { actie: "WB1", gastheer: "C1 en WO1", o: "29,5" } };
+    expect(zinTekst(teksten("en"), z)).toBe("Glue the side edge of WB1 to C1 and WO1, 29.5 mm above the floor.");
+    expect(zinTekst(teksten("nl"), z)).toBe("Lijm de zijrand van WB1 tegen C1 en WO1, 29,5 mm boven de vloer.");
+    const o = vulBekleding(voorbeeld("ladedoos", "en"));
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => zinTekst(teksten("en"), b.zin)));
+    expect(zinnen.filter((x) => /\d,\d/.test(x))).toEqual([]);
+  });
   it("het droogteken: '24 u' wordt in het Engels '24 h', in het beeld en in de legenda", () => {
     const o = vulBekleding(voorbeeld("ladedoos", "en"));
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
@@ -215,11 +224,14 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
     // in het Nederlands staat de naam vooraan: ongewijzigd
     expect(stappen.map((s) => zinTekst(teksten("nl"), s.kop))).toContain("Steunen in vak 4 plaatsen");
   });
+  // V81, F-6 (stap M2): elk dekseltje van de Theedoos heeft nu zijn eigen doelvak (1, 2, 3); een opsomming in één vak
+  // blijft mogelijk (lades in één richting): de tekenlaag vertaalt haar
   it("het nummer van het doelvak ('1, 2 en 3', HM6) volgt de taal: in het Engels '1, 2 and 3'", () => {
     const o = vulBekleding(voorbeeld("theedoos", "en"));
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
-    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.vak?.nummer === "1, 2 en 3")!;
-    expect(b).toBeDefined();
+    const b0 = m.stappen.flatMap((s) => s.beelden).find((x) => x.vak?.nummer === "1")!;
+    expect(b0).toBeDefined();
+    const b = { ...b0, vak: { ...b0.vak!, nummer: "1, 2 en 3" }, vakken: [] };
     const svg = (taal: "nl" | "en") => beeldSvg(b, { ...tekenInstelling(m, teksten(taal), { x: 0, y: 0, b: 100, h: 80 }), letter: false });
     expect(svg("en")).toContain(">1, 2 and 3<");
     expect(svg("nl")).toContain(">1, 2 en 3<");

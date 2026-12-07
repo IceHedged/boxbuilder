@@ -3,7 +3,7 @@
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
 import { lidSleutel, platteKast } from "../onderdelen";
-import { draaiMat, EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { vlakkenVan } from "../zicht";
 import { SCHOT_FLAP } from "../bekleding/vormen";
@@ -211,19 +211,24 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const deurAanslag = naam === "lid.aanslag" ? opening5(eind, rest.filter((b) => !beweegt.has(b.id))) : undefined;
     const maten = klepKs ? [] : deurAanslag ? [deurAanslag] : aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
     const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
-    /** De rug van de scharniersteun (het contactvlak van het actiedeel) op deze blokken; `gedraaid`: een halve slag om y. */
-    const rugOp = (blokken: Blok3D[], gedraaid = false) =>
+    /** De rug van de scharniersteun (het contactvlak van het actiedeel) op deze blokken. */
+    const rugOp = (blokken: Blok3D[]) =>
       contact.flatMap((k) => {
         const z = blokken.find((x) => x.id === k.actie.blok);
-        const v = z ? vlakkenVan(z).find((f) => (gedraaid ? dot(f.normaal, k.normaal) > 0.999 : f.index === k.actie.index)) : undefined;
+        const v = z ? vlakkenVan(z).find((f) => f.index === k.actie.index) : undefined;
         return z && v ? [{ blok: z.id, index: v.index, punten: v.punten }] : [];
       });
     if (lijm && s.verbinding === "lijm" && klepKs) {
-      // (naast de doos een halve slag gedraaid: de rug met de lijm naar de kijker, KH4)
-      const naast = halveSlag(opzij([...eind, ...wachtend], rest));
+      // V77 (besluit na stap F, stap M2): naast de doos in dezelfde stand als in het plaatsbeeld (een halve slag leek een
+      // kwart slag); de rug met de lijm is dan van achteren te zien: de camera waarin het doel te zien is (KH4a)
+      const naast = opzij([...eind, ...wachtend], rest);
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.klepLijm", { code: klepKs }), noemt: [klepKs], delen: [...delenVan(rest, () => "rest"), ...delenVan(naast, () => "actie")], symbolen: [{ soort: "lijm" }] });
-      a.lijm = rugOp(naast, true);
+      a.lijm = rugOp(naast);
       a.doel = a.lijm.map((l) => ({ blok: l.blok, index: l.index }));
+      a.vanBinnen = true;
+      // V77 (stap M2): van achteren gezien: de camera kijkt op de rug (D-3, kijkNaar)
+      const rug = a.lijm[0] ? naast.find((z) => z.id === a.lijm[0]!.blok) : undefined;
+      a.kijkOp = (rug && vlakkenVan(rug).find((f) => f.index === a.lijm[0]!.index)?.normaal) ?? [0, 0, -1];
     } else if (lijm && s.verbinding === "lijm") {
       // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
@@ -246,6 +251,13 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       maten,
     });
     if (flappen.length) b.papier = flappen.map((p) => ({ ...p, punten: p.punten.map((q) => plus(q, maal(baan.weg, baan.afstand))) }));
+    // V43, D-7 (blinde lezer D, stap M2): schotten in een bak: dezelfde delen als bij aandrukken (de wanden laag
+    // afgesneden, MR25), en de maat tot de wand als het schot niet in het midden van zijn vak staat
+    if (herzien(c.r) && s.verbinding === "inzet") {
+      b.snedeAls = "volgende";
+      const wm = maten.length ? undefined : wandMaat(eind, rest);
+      if (wm) b.maten.push(wm);
+    }
     b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
@@ -282,14 +294,18 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       const hoek: Vec3 = langsX ? [z.min[0], z.min[1], (z.min[2] + z.max[2]) / 2] : [(z.min[0] + z.max[0]) / 2, z.min[1], z.min[2]];
       cc.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: dragend.hs, naam: "h", hoofd: true });
     }
-    // KP4 (blinde lezer F): de pijl van een klep staat boven de scharniersteun (langs het scharnier), niet midden op de klep
+    // V77 (besluit na stap F, stap M2; KP4, blinde lezer F): bij een klep druk je de scharniersteun tegen de wand: een
+    // rechte pijl op zijn hoogte, loodrecht op de wand, met de punt op de binnenkant van de steun
     const ks = klepKs ? eind.find((z) => z.id.startsWith(klepKs)) : undefined;
     if (ks) {
       const m = middenVan([ks]);
-      const langsX = ks.max[0] - ks.min[0] >= ks.max[2] - ks.min[2];
-      const d = (langsX ? ks.max[0] - ks.min[0] : ks.max[2] - ks.min[2]) * 0.2;
-      const y = h.max[1] + 6;
-      cc.pijlen.push({ soort: "zigzag", van: langsX ? [m[0] - d, y, m[2]] : [m[0], y, m[2] - d], naar: langsX ? [m[0] + d, y, m[2]] : [m[0], y, m[2] + d] });
+      const rug = contact.map((k) => (k.actie.blok === ks.id ? vlakkenVan(ks).find((f) => f.index === k.actie.index) : undefined)).find((f) => f !== undefined);
+      // (naar de wand: de normaal van de rug; zonder contact naar de achterwand, KP3)
+      const n: Vec3 = rug ? rug.normaal : [0, 0, -1];
+      const as = [0, 1, 2].reduce((a, i) => (Math.abs(n[i]!) > Math.abs(n[a]!) ? i : a), 0);
+      const punt: Vec3 = [m[0], m[1], m[2]];
+      punt[as] = n[as]! > 0 ? ks.min[as]! : ks.max[as]!;
+      cc.pijlen.push({ soort: "recht", van: plus(punt, maal(n, -15)), naar: punt, vast: "eind" });
       return;
     }
     const bx = (h.max[0] - h.min[0]) * 0.2;
@@ -359,27 +375,37 @@ function klepContact(eind: Blok3D[], rest: Blok3D[], code: string) {
   return beste ? alle.filter((k) => dot(k.normaal, beste.normaal) > 0.999) : [];
 }
 
-/**
- * Een halve slag om de verticale as door het midden (x en z gespiegeld): een klep naast de doos met de rug van haar
- * scharniersteun naar de kijker. Een prisma (de knop, as y) draait mee.
- */
-function halveSlag(blokken: Blok3D[]): Blok3D[] {
-  const h = omhulling(blokken);
-  const [cx, cz] = [h.min[0] + h.max[0], h.min[2] + h.max[2]];
-  return blokken.map((b) => {
-    if (b.vorm) return transformeer(b, draaiMat([cx / 2, 0, cz / 2], [0, 1, 0], Math.PI));
-    const uit: Blok3D = { ...b, min: [cx - b.max[0], b.min[1], cz - b.max[2]], max: [cx - b.min[0], b.max[1], cz - b.min[2]] };
-    // (de punten van een prisma liggen in de twee andere assen, in volgorde: as y → (x, z), as x → (y, z), as z → (x, y))
-    const as = b.prisma?.as;
-    if (b.prisma) uit.prisma = { as: b.prisma.as, punten: b.prisma.punten.map(([u, w]) => (as === 1 ? [cx - u, cz - w] : as === 0 ? [u, cz - w] : [cx - u, w]) as [number, number]) };
-    return uit;
-  });
-}
-
 function opzij(actie: Blok3D[], rest: Blok3D[]): Blok3D[] {
   const ha = omhulling(actie);
   const hr = omhulling(rest.length ? rest : actie);
   return verplaats(actie, [hr.max[0] + 20 - ha.min[0], hr.min[1] - ha.min[1], 0]);
+}
+
+/**
+ * V43, D-7 (blinde lezer D, stap M2): staat een schot niet in het midden tussen de twee evenwijdige wanden (of schotten)
+ * die tot op de vloer komen, dan de maat tot de dichtste, op de vloer, midden langs het schot. Anders undefined.
+ */
+export function wandMaat(actie: Blok3D[], rest: Blok3D[]): BeeldMaat | undefined {
+  const h = omhulling(actie);
+  const as = h.max[0] - h.min[0] <= h.max[2] - h.min[2] ? 0 : 2;
+  const ander = as === 0 ? 2 : 0;
+  const y = h.min[1];
+  const ernaast = (b: Blok3D) => Math.min(b.max[ander], h.max[ander]) - Math.max(b.min[ander], h.min[ander]) > 1 && b.min[1] <= y + 1 && b.max[1] > y + 1;
+  const laag = rest.filter((b) => ernaast(b) && b.max[as] <= h.min[as] + 0.05).map((b) => h.min[as] - b.max[as]);
+  const hoog = rest.filter((b) => ernaast(b) && b.min[as] >= h.max[as] - 0.05).map((b) => b.min[as] - h.max[as]);
+  if (!laag.length || !hoog.length) return undefined;
+  const [dl, dh] = [Math.min(...laag), Math.min(...hoog)];
+  if (Math.abs(dl - dh) <= 1) return undefined;
+  const m = (h.min[ander] + h.max[ander]) / 2;
+  const punt = (w: number): Vec3 => {
+    const q: Vec3 = [0, y, 0];
+    q[as] = w;
+    q[ander] = m;
+    return q;
+  };
+  return dl < dh
+    ? { van: punt(h.min[as] - dl), naar: punt(h.min[as]), waarde: Math.round(dl * 10) / 10, naam: "wand", hoofd: true }
+    : { van: punt(h.max[as]), naar: punt(h.max[as] + dh), waarde: Math.round(dh * 10) / 10, naam: "wand", hoofd: true };
 }
 
 /** HM8: aanslagmaten: de afstand van het actiedeel tot de randen van de gastheer (voor, achter, links, rechts). */
@@ -453,6 +479,13 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
     // LC8 (bouwplan 0.8.6, blinde lezer E-7): de bekleding van de lade in een cel blijft te zien (KH5)
     if (lades.some((l) => celLade(l.id))) a.papierMetActie = true;
+    // V81, F-6 (blinde lezer F, stap M2): meer dekseltjes in één beeld: elk dekseltje zijn eigen doelvak met zijn nummer
+    const eigen = dekseltjes ? delen.filter((dl) => dl.blokken.length && dot(dl.r, gr.r) > 0.999) : [];
+    if (eigen.length > 1) {
+      const [eerste, ...verder] = eigen.map((dl) => ({ punten: vakVoor(dl.blokken, gr.r), nummer: dl.nr }));
+      a.vak = eerste;
+      a.vakken = verder;
+    }
     const vl = voorPunt(voor, maal(gr.r, -1));
     a.pijlen.push({ soort: "recht", van: vl, naar: plus(vl, maal(gr.r, -1)), vast: "begin" });
   });

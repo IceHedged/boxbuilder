@@ -2174,6 +2174,8 @@
   "beeld.wandOpTafel": "Stand {actie} upright on the table.",
   "beeld.wandTegen": "Glue the side edge of {actie} and set it against {gastheer}.",
   "beeld.wandenTegen": "Glue the side edges of {actie} and set them against {gastheer}.",
+  "beeld.wandTegenBoven": "Glue the side edge of {actie} to {gastheer}, {o} mm above the floor.",
+  "beeld.wandenTegenBoven": "Glue the side edges of {actie} to {gastheer}, {o} mm above the floor.",
   "beeld.wandOp": "Glue the bottom edge of {actie} and stand it on {gastheer}.",
   "beeld.wandenOp": "Glue the bottom edges of {actie} and stand them on {gastheer}.",
   "beeld.wandOpTegen": "Glue the edges of {actie} and stand {actie} on {gastheer}, against {tegen}.",

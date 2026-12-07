@@ -6,7 +6,7 @@ import { eigenBlokken } from "../onderdelen";
 import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, kruisMetInkeping, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, g, isStrook, naamOpTekening, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, herzien, isStrook, naamOpTekening, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 
 const opp = (b: Blok3D) => {
   const h = hoekenVan(b);
@@ -139,11 +139,18 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     const tussen = liggend(groep) && baan0.weg[1] > 0.999 && contact.every((k) => Math.abs(k.normaal[1]) < 0.5) && hp.min[1] > hg.min[1] + 0.5 && diep > 0.5;
     const baan = tussen ? { weg: baan0.weg, afstand: Math.max(baan0.afstand, hg.max[1] - hp.min[1] + 15) } : baan0;
     const begin = verplaats(groep, maal(baan.weg, baan.afstand));
+    // V58, E-1 (blinde lezer E, stap M2): een staande wand die niet tot op de vloer komt (de wandstrook boven een
+    // opening): de maat van de opening eronder, van de vloer tot zijn onderkant, aan zijn linker voorhoek in zijn
+    // eindstand (zoals de maat van een steun); de zin noemt haar. Alleen de modulaire doos (G1: de oude kaarten blijven)
+    const onder = geplaatst.filter((z) => z.max[1] <= hp.min[1] + 0.05 && [0, 2].every((i) => Math.min(z.max[i]!, hp.max[i]!) - Math.max(z.min[i]!, hp.min[i]!) > 0.5));
+    const vloer = onder.length ? Math.max(...onder.map((z) => z.max[1])) : Math.min(hg.min[1], 0);
+    const open = herzien(c.r) && !liggend(groep) && !tussen ? Math.round((hp.min[1] - vloer) * 10) / 10 : 0;
+    const hoog = open > 0.5 ? "Boven" : "";
     const b = uit.voeg({
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
       noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
@@ -161,6 +168,8 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     b.richtlijnen = richtlijnen(begin, groep, w);
     // RC2a: de diepte onder de bovenrand, op de buitenhoek vooraan (daar is zij te zien; de plaat hangt er nog boven)
     if (tussen) b.maten.push({ van: [hg.max[0], hg.max[1], hg.max[2]], naar: [hg.max[0], hp.max[1], hg.max[2]], waarde: diep, naam: "diep", hoofd: true });
+    // V58, E-1: de maat van de opening
+    if (hoog && !b.maten.length) b.maten.push({ van: [hp.min[0], vloer, hp.max[2]], naar: [hp.min[0], hp.min[1], hp.max[2]], waarde: open, naam: "opening", hoofd: true });
     geplaatst.push(...groep);
   };
   // RC1b (O16): een groep die nog niets raakt, wacht tot een latere groep geplaatst is (een kleine kraag: de tweede

@@ -96,6 +96,8 @@ export function draaiBeeld(b: Beeld, Q: Mat, ids: ReadonlySet<string>): Beeld {
     maten: b.maten.map((x) => ({ ...x, van: p(x.van), naar: p(x.naar), ...(x.opzij ? { opzij: r(x.opzij) } : {}) })),
     ...(b.loep ? { loep: { ...b.loep, midden: p(b.loep.midden) } } : {}),
     ...(b.vak ? { vak: { ...b.vak, punten: b.vak.punten.map(p) } } : {}),
+    ...(b.vakken ? { vakken: b.vakken.map((v) => ({ ...v, punten: v.punten.map(p) })) } : {}),
+    ...(b.kijkOp ? { kijkOp: r(b.kijkOp) } : {}),
     ...(b.beweging ? { beweging: { ...b.beweging, richting: r(b.beweging.richting), begin: p(b.beweging.begin), eind: p(b.beweging.eind) } } : {}),
   };
 }

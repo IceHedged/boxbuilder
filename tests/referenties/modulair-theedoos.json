@@ -1087,7 +1087,7 @@
      },
      "delen": {
       "gastheer": ["DS1a"],
-      "actie": ["lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
+      "actie": ["lipje.DS1a.onder", "lipje.DS1a.vrij"]
      }
     }
    ]
@@ -1490,7 +1490,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ed5e2f17df248df3",
+  "hash": "6d82521a9527be76",
   "stappen": 21,
   "beelden": 77,
   "fouten": []

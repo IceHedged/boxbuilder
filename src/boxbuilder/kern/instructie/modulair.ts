@@ -265,6 +265,8 @@ export function richelsPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // DR4: de mal staat onder elke richel van deze ronde, op de vloerplaat, tegen de wand: zo lang als de richel en t dik
     const mallen: Blok3D[] = blokken.map((b) => ({ id: `mal.${b.id}`, code: "", groep: "mal", materiaal: "karton", min: [b.min[0], b.min[1] - mal, b.min[2]], max: [b.max[0], b.min[1], b.max[2]] }));
     const naarWand = x0.richting;
+    // V43, D-3 (blinde lezer D, stap M2): de lezer kijkt tegen de binnenkant van de wand (bij de voorwand van achter)
+    const kijkOp = naarWand.map((v) => -v + 0) as Vec3;
     // a. de mal op de vloer, tegen de wand (van boven); de richels liggen ernaast
     const da = afstandVan(mallen, vast, OMHOOG);
     const botstA = baanVrij(mallen, vast, OMHOOG, da);
@@ -284,6 +286,7 @@ export function richelsPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
       a.richtlijnen.push(...richtlijnen([beginA[i]!], [z], OMLAAG));
     });
     a.inBak = true;
+    a.kijkOp = kijkOp;
     a.maten.push(malMaat(x0, mallen[0]!, mal));
     // b. lijm op de wand, waar de richel komt; de richel van boven op de mal, tegen de wand (HM1, N40: het lijmvlak)
     const metMal = [...vast, ...mallen];
@@ -299,8 +302,10 @@ export function richelsPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
       zin: zin(blokken.length > 1 ? "beeld.richelsOpMal" : "beeld.richelOpMal", { code }, { wand }),
       noemt: [wand, code],
       delen: [...delenVan(vast, (z) => (doelIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(mallen, () => "rest"), ...delenVan(naast(wachtend, vast), () => "rest"), ...delenVan(beginB, () => "actie")],
-      symbolen: [{ soort: "lijm" }],
+      // V43, D-4 (blinde lezer D, stap M2): het droogteken bij de lijm, niet bij "mal weg"
+      symbolen: [{ soort: "lijm" }, ...drogen(c)],
     });
+    b.kijkOp = kijkOp;
     b.beweging = { actie: blokken.map((z) => z.id), richting: OMLAAG, afstand: db, begin: middenVan(beginB), eind: middenVan(blokken) };
     blokken.forEach((z, i) => {
       const vp = voorPunt([beginB[i]!], OMLAAG);
@@ -321,8 +326,8 @@ export function richelsPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
       zin: zin("beeld.malWeg", {}, { wand }),
       noemt: ["rolkort.mal"],
       delen: [...delenVan([...rest, ...geplaatst], (z) => (eigen.has(z.id) && blokken.includes(z) ? "gastheer" : "rest")), ...delenVan(naast(wachtend, vast), () => "rest"), ...delenVan(ver, () => "actie")],
-      symbolen: drogen(c),
     });
+    e.kijkOp = kijkOp;
     e.actieNaam = { sleutel: "rolkort.mal" };
     e.beweging = { actie: mallen.map((z) => z.id), richting: weg, afstand: dc, begin: middenVan(mallen), eind: middenVan(ver) };
     // MH10 (blinde lezer D): de pijl begint aan de mal en wijst van de wand af; de richtlijnen tonen waar hij stond
