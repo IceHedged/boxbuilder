@@ -862,7 +862,10 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
 /** H23.3: de ronde van elk paneel (0 = plat met het basispaneel). */
 export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<string, number> {
   const perId = new Map(g.map((x) => [x.paneel.id, x]));
-  const lang = u.breedte >= u.hoogte; // lange as van het vel: x
+  // lange as van het vel: x. DT6, N54 (stap J, blinde lezer J): een plaat met omslagen aan drie randen (het deurtje) heeft
+  // een vel dat anders ligt dan de plaat (65 × 53 geeft 80 × 83); dan volgt de lange as de langste vouwlijn (de plaat)
+  const vouwLang = (as: "x" | "y") => Math.max(0, ...(u.vouwlijnen ?? []).filter((l) => (Math.abs(l.naar.x - l.van.x) >= Math.abs(l.naar.y - l.van.y)) === (as === "x")).map((l) => Math.hypot(l.naar.x - l.van.x, l.naar.y - l.van.y)));
+  const lang = soort === "plaat" && (u.vouwlijnen ?? []).length === 3 ? vouwLang("x") >= vouwLang("y") : u.breedte >= u.hoogte;
   const richting = (x: Geplaatst) => {
     if (!x.scharnier) return "geen";
     const dx = Math.abs(x.scharnier.naar.x - x.scharnier.van.x);

@@ -43,25 +43,26 @@ function beeldmodel(o: Ontwerp): { m: Beeldmodel; beelden: (id: RegExp) => Beeld
 const compositie = (id: string) => modulaireVoorbeelden().find((c) => c.id === id)!.maak();
 
 describe("B1 (AR4, MU14): het register; de Studio toont een module met de status proef alleen met ?proef=1", () => {
-  it("de steun en de losse bak zijn vrij (O1); stap G (W4): het dek, de lade en de klep ook", () => {
+  it("de steun en de losse bak zijn vrij (O1); stap G (W4): het dek, de lade en de klep ook; stap J (W4): het deurtje ook", () => {
     expect(MODULES.map((m) => [m.soort.id, m.status])).toEqual([
       ["steun", "vrij"],
       ["losseBak", "vrij"],
       ["dek", "vrij"],
       ["lade", "vrij"],
       ["klep", "vrij"],
+      ["deurtje", "vrij"],
     ]);
-    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep"]);
+    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje"]);
   });
   it("elk modulair gereedschap hoort bij een module uit het register", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], greep: ["lade", "klep"] });
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] });
     for (const id of Object.values(GEREEDSCHAP_MODULE).flat()) expect(MODULES.some((m) => m.soort.id === id), id).toBe(true);
   });
   it("de gereedschappen van vrije modules zijn zichtbaar; van een proefmodule alleen met ?proef=1", () => {
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "greep"]);
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "losseBak" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "greep"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "greep"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "deur", "greep"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
   });
   it("?proef=1 in het adres zet de proefmodules aan; elke andere waarde niet", () => {
     expect(proefAan("?proef=1")).toBe(true);

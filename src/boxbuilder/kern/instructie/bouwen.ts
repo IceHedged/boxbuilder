@@ -57,6 +57,15 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
   const om = ondersteboven(blokken) ? draaiMat(middenVan(blokken), [1, 0, 0], Math.PI) : undefined;
   if (om) blokken.splice(0, blokken.length, ...blokken.map((b) => transformeer(b, om)));
   const al = om ? al0.map((b) => transformeer(b, om)) : al0;
+  // BC31 (bouwplan 0.8.6, stap J): één staande plaat die op haar rand geen 100 mm² heeft (een klein deurtje), ligt plat
+  const enkel = blokken.length === 1 && al.length === 0 ? blokken[0]! : undefined;
+  if (enkel && !liggend([enkel])) {
+    const m = [0, 1, 2].map((i) => enkel.max[i]! - enkel.min[i]!);
+    if (m[0]! * m[2]! < 100) {
+      const plat = transformeer(enkel, draaiMat(middenVan([enkel]), m[2]! <= m[0]! ? [1, 0, 0] : [0, 0, 1], Math.PI / 2));
+      blokken[0] = transformeer(plat, [1, 0, 0, 0, 0, 1, 0, enkel.min[1]! - plat.min[1]!, 0, 0, 1, 0]);
+    }
+  }
   const uit = new Beelden(c, x.id);
   const groepen = bouwvolgorde(blokken);
   const geplaatst: Blok3D[] = [...al];

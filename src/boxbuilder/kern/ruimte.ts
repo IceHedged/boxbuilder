@@ -141,6 +141,14 @@ export function blokMaten(b: Blok3D): [number, number, number] {
 const rond6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
 /** AZ7: een blok met een matrix toepassen; de vorm blijft (geen omvattende doos als vorm). */
+/** De inverse van een starre matrix (draaiing + verschuiving). (Uit bekleden/index.ts; ook voor V103 in opening.ts.) */
+export function inverseMat(m: Mat): Mat {
+  const r = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]];
+  const t = [m[3], m[7], m[11]];
+  const ti = [0, 1, 2].map((i) => -(r[i * 3]! * t[0]! + r[i * 3 + 1]! * t[1]! + r[i * 3 + 2]! * t[2]!));
+  return [r[0]!, r[1]!, r[2]!, ti[0]!, r[3]!, r[4]!, r[5]!, ti[1]!, r[6]!, r[7]!, r[8]!, ti[2]!];
+}
+
 export function transformeer(b: Blok3D, m: Mat): Blok3D {
   const v = vormVan(b);
   const matrix = matMaal(m, v.matrix);

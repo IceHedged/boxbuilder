@@ -5,7 +5,7 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { celOp, DEK_GREPEN, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DragerZijden, type Kant } from "./boom";
+import { celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
 import { cellenVan } from "./cellen";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
@@ -54,6 +54,39 @@ export function klepKant(plan: ModulairPlan, pad: string, x: number, z: number):
 }
 
 /**
+ * MU18: de verticale rand van het deurtje van de cel `pad` onder de muis (x, z in mm, in de ruimte van het model), van
+ * buiten gezien (MD15: links is voor de kleinste x, achter de grootste x, links de kleinste z, rechts de grootste z).
+ * Binnen een vijfde van de breedte van het deurtje: die rand is de scharnierzijde. In het midden, of geen deurtje: geen.
+ */
+export function deurRand(r: TemplateResultaat, pad: string, x: number, z: number): DeurScharnier | undefined {
+  const e = r.modulair?.deuren?.flatMap((d) => d.exemplaren).find((x) => x.pad === pad);
+  const b = e && r.blokken.find((x) => x.id === e.blok);
+  if (!e || !b) return undefined;
+  const [a, lo, hi, omgekeerd] = e.kant === "voor" || e.kant === "achter" ? [x, b.min[0], b.max[0], e.kant === "achter"] : [z, b.min[2], b.max[2], e.kant === "rechts"];
+  const u = (a - lo) / (hi - lo);
+  const v = omgekeerd ? 1 - u : u;
+  return v <= 0.2 ? "links" : v >= 0.8 ? "rechts" : undefined;
+}
+
+/**
+ * MU18: het gereedschap van een klik met Deurtje (U). Op de verticale rand van het deurtje dat er staat: die
+ * scharnierzijde. Anders: een deurtje, of (er staat er al een) de volgende buitenwand (`pasToe`, MD16).
+ */
+export function deurGereedschap(o: Ontwerp, pad: string, rand?: DeurScharnier): Gereedschap {
+  const nu = deurIn(celOp(modulair(o), pad)?.niveau);
+  return nu && rand ? { soort: "deur", scharnier: rand } : { soort: "deur" };
+}
+
+/** MU18: de chips van het deurtje: de wand (in de volgorde van het gereedschap) en, als het er staat, de scharnierzijde. */
+export function deurKeuzes(o: Ontwerp, pad: string): { kanten: Keuze<Kant>[]; scharnieren: Keuze<DeurScharnier>[] } {
+  const nu = deurIn(celOp(modulair(o), pad)?.niveau);
+  return {
+    kanten: LADE_KANTEN.map((k) => keuze(o, pad, k, nu?.kant === k, { soort: "deur", kant: k })),
+    scharnieren: nu ? (["links", "rechts"] as const).map((s) => keuze(o, pad, s, nu.scharnier === s, { soort: "deur", scharnier: s })) : [],
+  };
+}
+
+/**
  * MU16: het gereedschap van de chips Klep · Dekseltje · Dicht. De greep, de knop, de speling en de deksteunen blijven;
  * het scharnier achter is de standaard (G11: geen veld). Een dicht dek heeft geen greep en geen scharnier (KP2, KP3).
  */
@@ -88,7 +121,7 @@ export function dekSchakelaar(o: Ontwerp, pad: string): Keuze<"dicht" | "tussenb
 /** GP1, GP5: de cel heeft een greep: een lade, een dekseltje of een klep. */
 function heeftGreep(o: Ontwerp, pad: string): boolean {
   const n = celOp(modulair(o), pad)?.niveau;
-  return !!n && (!!ladeIn(n) || (!!n.dek && n.dek.soort !== "vast"));
+  return !!n && (!!ladeIn(n) || !!deurIn(n) || (!!n.dek && n.dek.soort !== "vast"));
 }
 
 /** MU19, GP5: van de cellen onder de muis (de binnenste eerst) de eerste met een greep; anders geen. */
@@ -103,12 +136,16 @@ export function greepCel(o: Ontwerp, paden: readonly string[]): string | undefin
 export const GREPEN_PROEF: readonly string[] = ["halveMaan"];
 const greepProef: Weigering = { reden: "weiger.greepProef.reden", remedie: "weiger.greepProef.remedie" };
 
-/** GP1, MU15, MU16: de keuzes van de greep van de cel in de optiezone (lade: lusje · halve maan · knop; dek: lipje · knop). */
+/**
+ * GP1, MU15, MU16, MU18: de keuzes van de greep van de cel in de optiezone (lade: lusje · halve maan · knop; deurtje en
+ * dek: lipje · knop). Zoals `pasToe` (GP5): eerst de lade, dan het deurtje, dan het dek.
+ */
 export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
   const n = celOp(modulair(o), pad)?.niveau;
   const lade = ladeIn(n);
+  const deur = deurIn(n);
   const dek = n?.dek && n.dek.soort !== "vast" ? n.dek : undefined;
-  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : [[], ""];
+  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : [[], ""];
   return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
 }
 
@@ -128,7 +165,7 @@ export function volgendeGreep(o: Ontwerp, pad: string, proef = false): Gereedsch
  * helft: het eerste kwart de doos, het tweede kwart de modules (standBij: t 0–0,5 en 0,5–1); anders een kwart.
  */
 export function openDeel(r: TemplateResultaat): number {
-  return r.modulair?.kleppen?.length || r.modulair?.lades?.length ? 0.5 : 0.25;
+  return r.modulair?.kleppen?.length || r.modulair?.lades?.length || r.modulair?.deuren?.length ? 0.5 : 0.25;
 }
 
 /** MU29: de twee rijen chips van een drager: de soort en de zijden. */
@@ -189,8 +226,8 @@ export function vakkenDoel(o: Ontwerp, pad: string, alt: boolean): string {
 }
 
 /**
- * MU19, MU20: de cel van een blok van een module (lade, dek, dekseltje, klep, lipje, knop): de cel waar de module op
- * of in staat. Een ander blok: undefined.
+ * MU19, MU20: de cel van een blok van een module (lade, dek, dekseltje, klep, deurtje en zijn aanslag, lipje, knop):
+ * de cel waar de module op of in staat. Een ander blok: undefined.
  */
 export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): string | undefined {
   const plan = r.modulair;
@@ -199,7 +236,8 @@ export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): st
   return (
     plan.dekken?.find((d) => ids.includes(d.blok))?.pad ??
     plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
-    plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad
+    plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
+    plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad
   );
 }
 

@@ -122,7 +122,9 @@ export function strookRondom(
     // besluit V44: de flappen blijven binnen de wand (in de strook: van de bovenrand tot de onderrib); V47: de sneden
     // van het gat komen na het drogen
     const plaat = deel ? { x0: ribben[i]!, y0: rand, x1: ribben[i]! + wanden[i]!, y1: rib } : { x0: -Infinity, y0: rand, x1: Infinity, y1: rib };
-    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat));
+    // N54 (stap J): de scharnierzijde van een deurtje zonder flap; in de strook ligt de linkerrand van de wand rechts
+    const zonder = op.zonderFlap ? (op.zonderFlap === "links" ? "rechts" : "links") : undefined;
+    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
     const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
     gatRanden.push(...lijnen.vouwlijnen.map(naar));
@@ -463,7 +465,8 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts"): Uitslagdeel {
+  if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
   const k = Math.max(0, 2 * (omslag - t));
@@ -489,6 +492,40 @@ export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte
             { van: { x: d, y: H - d }, naar: { x: d, y: d } },
           ]
         : [],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: null,
+  });
+}
+
+/**
+ * DT6, N54 (bouwplan 0.8.6, stap J): het buitenvel van een deurtje: een omslag aan drie randen, geen aan de scharnierrand
+ * (`zonder`, van buiten gezien; in de uitslag links = x 0). De hoeken aan de scharnierrand zijn recht (de omslag boven en
+ * onder loopt tot de rand); aan de vrije rand ingesneden zoals `plaatMetOmslag`.
+ */
+function plaatZonderOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder: "links" | "rechts"): Uitslagdeel {
+  const d = omslag;
+  const B = lengte + d;
+  const H = breedte + 2 * d;
+  const k = Math.max(0, 2 * (d - t));
+  // eerst met de scharnierrand links (x = 0); rechts: gespiegeld
+  const links: Punt[] = [
+    { x: 0, y: 0 }, { x: B - k, y: 0 },
+    { x: B, y: k }, { x: B, y: H - k },
+    { x: B - k, y: H }, { x: 0, y: H },
+  ];
+  const vouw: Lijn[] = [
+    { van: { x: 0, y: d }, naar: { x: B - d, y: d } },
+    { van: { x: B - d, y: d }, naar: { x: B - d, y: H - d } },
+    { van: { x: B - d, y: H - d }, naar: { x: 0, y: H - d } },
+  ];
+  const sp = (q: Punt): Punt => (zonder === "links" ? q : { x: B - q.x, y: q.y });
+  return normaliseer({
+    naam,
+    laag,
+    methode: "rechthoek",
+    contour: zonder === "links" ? links : links.map(sp).reverse(),
+    vouwlijnen: vouw.map((l) => ({ van: sp(l.van), naar: sp(l.naar) })),
     naDrogenSnijden: [],
     flappen: [],
     looprichting: null,

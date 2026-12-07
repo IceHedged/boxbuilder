@@ -6,7 +6,7 @@ import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel";
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -65,6 +65,17 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
         // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
         if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
+        if (n.deur) {
+          // DT2, H30, OP3: de opening van het deurtje is kleiner dan 20
+          const dw = n.deur.weigering;
+          if (dw) uit.push({ code: dw.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(dw.waarden ?? {}) } });
+          // DT1, LC1 (d), MR28 (V30): de opening ligt niet achter de rand van het deksel
+          const m = o.modulair ?? STANDAARD_MODULAIR;
+          if (m.basis === "bak" && m.deksel) {
+            const max = n.deur.wand.hoogte - (dekselHoogte(o) - t) - 1;
+            if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
+          }
+        }
         if (!n.lade) continue;
         // H30, OP3 (stap I): de gedeeltelijke opening van de lade is kleiner dan 20
         const ow = n.lade.weigering;

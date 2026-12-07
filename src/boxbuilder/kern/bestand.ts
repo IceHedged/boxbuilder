@@ -63,6 +63,15 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 speling: parameter(nietNegatief).optional(),
               })
               .optional(),
+            // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
+            deur: z
+              .object({
+                kant: z.enum(["voor", "achter", "links", "rechts"]),
+                scharnier: z.enum(["links", "rechts"]),
+                greep: z.enum(["lipje", "knop"]).optional(),
+                knop: knopMaat.optional(),
+              })
+              .optional(),
             // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
             ruimte: ruimte.optional(),
           }),

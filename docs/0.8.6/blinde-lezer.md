@@ -199,3 +199,46 @@ RECEPT='^bak\.buiten' ONTWERPEN=twee-openingen node scripts/blind-085.cjs docs/0
 - 3c: de lezer vouwt "op B" en het vak met de uitsparingen om de hoeken: de twee lange wanden. Daarna kreeg de zin "de lange wand" (zie boven; de beelden zijn byte-gelijk gebleven, nagekeken).
 - 3d en 3e: zoals in ronde 1 (open vraag 7).
 - Opnieuw: de letter B (wand) tegen de B van de kubus (boven), het oranje punt (het merkteken) staat niet in de legenda, de lichtblauwe stroken binnen op de bodem (de omslagen) zijn niet uitgelegd, en 3e heeft vijf pijlen zonder volgorde.
+
+## Stap J: deurtje
+
+Zelfde werkwijze. Steekproef: elke stap van het deurtje (bouwen, in de opening, buiten en binnen bekleden, lipje, binnenscharnier) en van de aanslag (bekleden en plaatsen), uit `docs/0.8.6/pdf/luikjes.pdf`, `twee-deuren.pdf` en `deur-deksel.pdf`. 76 beelden en 3 legenda's (pagina 3 van elke handleiding) in `docs/0.8.6/blind-j/`; de zinnen in `docs/0.8.6/blind-j-steekproef.json`; het antwoord in `docs/0.8.6/blind-j-antwoord.json`. Daarnaast het buitenvel van de bak met het gat van het deurtje (V96, V103): 11 beelden van luikjes in `docs/0.8.6/blind-j2/` (`blind-j2-steekproef.json`, `blind-j2-antwoord.json`).
+
+```
+RECEPT='^(deurtje\d*\.|aanslag\.deurtje|samen\.(deurtjeInOpening|deurtjeBinnenScharnier|aanslagPlaatsen))' ONTWERPEN=luikjes,deur-deksel,twee-deuren node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-j docs/0.8.6/blind-j-steekproef.json
+RECEPT='^bak\.buiten' ONTWERPEN=luikjes node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-j2 docs/0.8.6/blind-j2-steekproef.json
+```
+
+`blind-j/` en `blind-j2/` zijn de beelden die de lezer kreeg (vóór de herstelling hieronder).
+
+### Uitkomst (MH10)
+
+- **J: 74 van 76 gelijk.** Ook het deurtje in de opening met de strook over de spleet (9,8 op de wand, 3,4 spleet, 9,8 op het deurtje), het binnenscharnier, het lipje aan de vrije rand, de lijm op de wand naast de vrije rand en de aanslag die 5 mm voor de opening uitsteekt (018, 037, 066, 075: "zodat hij 5 mm over de deurrand steekt").
+- **2 verschillen:** 006 en 007 (luikjes 14c, 14d): de zin zei "Vouw de lange zijden om", het beeld vouwde de omslag aan de vrije rand (de korte zijde); daarna "Vouw de korte zijden om" bij boven en onder. **Hersteld:** de rondes van een plaat met drie omslagen volgen de plaat (65 × 53), niet het vel (80 × 83): eerst boven en onder ("de lange zijden"), dan de vrije rand, met een eigen zin: "Vouw de omslag om de vrije rand en stop de hoekvouw in." (`beeld.omslagVrijeRandHoek`; `…VrijeRand` als de vrije rand de lange zijde is). Bij twee-deuren en deur-deksel was de volgorde al goed; daar verandert alleen de zin. Test in `tests/h27-deurtje.test.ts`. Zie J3.
+- **J2: 9 van 11 gelijk.** Ook het insnijden in het gat met het deurtje open (010: "snijd bij de deuropening in") en het omvouwen naar binnen (011). 004 en 005 (13d, 13e: "Vouw de flap om de hoek"; het beeld vouwt ook om de rand van de opening): hetzelfde als 007/024 van stap I, besloten als V100 (in stap M).
+
+### Wat de lezer verder zag (geen verschil in handeling, deel of plaats)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| J-1 | 001, 020, 039, 051 | "Zet DE1a rechtop op de tafel": alleen een pijl op de bovenrand, geen symbool. | Zoals het bouwen van andere losse platen. Geen wijziging. |
+| J-2 | 002, 021, 040 | De strook over de spleet heeft geen materiaal en geen lengte in het beeld; waarom 9,8 / 3,4 / 9,8. | De stuklijst (Nodig) noemt het linnen met de maat. Geen wijziging. |
+| J-3 | 040 | Het label A staat in de lege tweede opening (de bodem, door het gat gezien). | Zoals I-6: het label van een deel niet in een gat; voorstel: in stap M. |
+| J-4 | 016, 035, 050, 073 | "Vouw de flaps om": de lezer ziet niet dat de flappen haaks naar buiten blijven staan. | Bekend uit 0.8.5 (blinde lezer 0.8.5, punt 3: het recept van het schot, ook op de bestaande kaarten). De zin zegt "haaks naar buiten". Voorstel: met het beeld van de flap van de steun, in stap M (nieuwe referenties). |
+| J-5 | 065 | Twee-deuren 18a: de lijm ligt op het binnenlinnen van het tweede deurtje; de lezer ziet "een lijmbaan op de binnenwand". | Juist (V101). Geen wijziging. |
+| J-6 | J2 008 | De bak is grijs getekend bij "Leg vel P2 plat" (na vel P1). | Zoals I-9: bestaand. Geen wijziging. |
+| J-7 | J2 010 | De maat 9 in de loep: een snijlijn of een omslag? | De zin noemt "flappen 9 mm". Geen wijziging. |
+| J-8 | 008, 027 | Het lipje: geen hoogte en geen materiaal in het beeld. | De stuklijst noemt band 15 × 60 (GP2). Geen wijziging. |
+| J-9 | 004–007 en J3 001–020 | De kubus toont alleen B, geen V, terwijl de voorwand met het deurtje naar de lezer staat. | De kubus volgt de camera in het assenstelsel van het deurtje (bekleed van buiten: van achter gezien), niet de bak eromheen (N57). Zoals E-4. Voorstel: in stap M volgt de kubus de bak als die erbij staat; dat verandert ook beelden van de klep en het dekseltje (nieuwe referenties, W4). |
+| J-10 | J3 002, 010, 014, 018 | Op welke kant van het deurtje komt het vel? Het vel is doorzichtig getekend. | Het oog (doorzichtig, legenda) en het volgende beeld (de omslagen komen naar de lezer toe) zeggen het. Zoals bij een klep. Geen wijziging. |
+
+### Na de wijziging (J3)
+
+De beelden van het buitenvel van het deurtje zijn veranderd (de volgorde van de omslagen in luikjes; de zin van de vrije rand in alle drie), en de zin van de korte aanslag ("Til de aanslag op", BC22). Een nieuwe lezer kreeg alleen die 24 beelden en de legenda: `docs/0.8.6/blind-j3/`, `docs/0.8.6/blind-j3-steekproef.json`, `docs/0.8.6/blind-j3-antwoord.json`.
+
+```
+RECEPT='^(deurtje1?\.buiten|deurtje2\.buiten|aanslag\.deurtje\.buiten)' ONTWERPEN=luikjes,twee-deuren,deur-deksel node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-j3 docs/0.8.6/blind-j3-steekproef.json
+```
+
+- **24 van 24 gelijk.** In elk van de drie ontwerpen: c "Vouw de boven- en onderrand van P3 om de lange randen van deur DE1", d "Vouw de laatste rand van P3 om de vrije (voorste) kant van deur DE1".
+- Opnieuw: de flappen van de aanslag "om de kopse kanten" (J-4), de kubus zonder V (J-9), de kant van het vel (J-10). Nieuw: de beige vulling met stippen (het beklede karton aan de achterkant, in eerdere stappen ook zo) en geen volgorde bij vier vouwpijlen (zoals I2, 3e). Geen wijziging.

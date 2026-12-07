@@ -186,6 +186,10 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   // TX3: een linnen strook binnen een onderdeel (D7: de klep) is een scharnier, geen buitenkant
   if (fase === 4 || v.id === "scharnier") return "huitleg.linnenStrook";
   if (v.type === "veelhoek-kraag") return "huitleg.kraagMaken";
+  // DT5, DT6 (bouwplan 0.8.6): de aanslag (papier als een steun), het buitenvel en de spiegel van een deurtje
+  if (/^deurtje\d*\.aanslag$/.test(v.id)) return "huitleg.aanslagBekleden";
+  if (/^deurtje\d*\.buiten$/.test(v.id)) return "huitleg.deurtjeBuiten";
+  if (/^deurtje\d*\.binnen$/.test(v.id)) return "huitleg.deurtjeBinnen";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
   // H27, MR23: een steun krijgt het papier van een schot (SC4), maar heet steun (TX4)
   // DR2, DR5 (bouwplan 0.8.6): een richel ook, en heet richel

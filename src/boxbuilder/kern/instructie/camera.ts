@@ -200,9 +200,18 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       if (v.vastOp) dekt.set(v.vastOp.split("#")[0]!, (dekt.get(v.vastOp.split("#")[0]!) ?? 0) + 1);
     }
     if (totaal === 0) return;
+    // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
+    // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
+    const wandVan = (deel: string) => (doorsnede ? b.delen.find((x) => x.blok.id === deel)?.blok.stuk : undefined);
+    const perWand = new Map<string, number>();
+    for (const [deel, n] of dekt) {
+      const w = wandVan(deel);
+      if (w) perWand.set(w, (perWand.get(w) ?? 0) + n);
+    }
     let nieuw = false;
     for (const [deel, n] of dekt) {
-      if (n / totaal <= 0.15) continue;
+      const w = wandVan(deel);
+      if ((w ? perWand.get(w)! : n) / totaal <= 0.15) continue;
       const d = b.delen.find((x) => x.blok.id === deel);
       if (d && !doelBlokken.has(deel) && !d.geest) {
         if (doorsnede && !d.doorsnede && kanSnijden(d.blok)) {

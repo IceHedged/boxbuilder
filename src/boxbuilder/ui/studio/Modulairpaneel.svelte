@@ -1,7 +1,7 @@
 <script lang="ts">
   // H27, bouwplan 0.8.5 MU6: de groepen Basisdoos, Cel en Losse bak in Eigenschappen. Elke wijziging gaat door
   // `pasToe` (MK4, via `doe`): een weigering toont reden en remedie en verandert niets (MB2). Bouwplan 0.8.6, MU17,
-  // MU21, MU29: in Cel de soort en de zijden van de drager en de schakelaar van het dek; de groepen Lade, Dek en Greep,
+  // MU21, MU29: in Cel de soort en de zijden van de drager en de schakelaar van het dek; de groepen Lade, Dek, Deurtje en Greep,
   // elke berekende maat met het slot "berekend" (vrij te geven).
   import Getalveld from "../Getalveld.svelte";
   import { staat } from "../staat.svelte";
@@ -13,13 +13,13 @@
   import { knopMaat } from "../../kern/modulair/grepen";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { dekSchakelaar, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
+  import { dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
   import type { Ontwerp } from "../../kern/ontwerp";
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "greep"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
 
   const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
   /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
@@ -46,6 +46,7 @@
   const niveau = $derived(cel ? celOp(m, cel)?.niveau : undefined);
   const lade = $derived(ladeIn(niveau));
   const dek = $derived(niveau?.dek);
+  const deur = $derived(niveau?.deur);
 </script>
 
 {#if deel === "basisdoos"}
@@ -146,9 +147,22 @@
   <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}
     slot={vast ? "vrij" : "berekend"} onslot={() => probeer({ soort: "dekSpeling", waarde: vast ? null : s }, pad, t("box.dek.speling"))}
     onwijzig={(w) => w !== undefined && probeer({ soort: "dekSpeling", waarde: w }, pad, t("box.dek.speling"))} />
+{:else if deel === "deurtje" && cel && deur}
+  {@const pad = cel}
+  {@const dk = deurKeuzes(o, pad)}
+  <!-- MU18, MU21: de wand en de scharnierzijde van het deurtje (grijs met de reden) -->
+  <div class="rij" role="group" aria-label={t("box.lade.kant")}>
+    <span class="woord">{t("box.lade.kant")}</span>
+    {#each dk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-deur-kant")}{/each}
+  </div>
+  <div class="rij" role="group" aria-label={t("box.deur.scharnier")}>
+    <span class="woord">{t("box.deur.scharnier")}</span>
+    {#each dk.scharnieren as k (k.waarde)}{@render chip(k, pad, t(`box.deur.scharnier.${k.waarde}`), "data-eg-deur-scharnier")}{/each}
+  </div>
 {:else if deel === "greep" && cel}
   {@const pad = cel}
-  {@const eigenaar = lade?.greep === "knop" ? lade : dek?.greep === "knop" ? dek : undefined}
+  <!-- GP5: de eigenaar van de knop: eerst de lade, dan het deurtje, dan het dek (zoals pasToe) -->
+  {@const eigenaar = lade?.greep === "knop" ? lade : deur?.greep === "knop" ? deur : dek?.greep === "knop" ? dek : undefined}
   <!-- GP1, GP5: de greep; GP4, MU21: de maat van de knop (berekend of vastgezet) -->
   <div class="rij" role="group" aria-label={t("box.greep")}>
     {#each greepKeuzes(o, pad, PROEF) as k (k.waarde)}{@render chip(k, pad, t(`box.greep.${k.waarde}` as Sleutel), "data-eg-greep")}{/each}

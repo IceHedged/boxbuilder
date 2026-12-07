@@ -2,7 +2,7 @@
 // De app toont alleen `vrij` (`vrijeModules`). Een module wordt `vrij` als zij haar contract nakomt (AR3,
 // `contractFouten`) en de matrix nul fouten geeft (AR6, tests/helpers/composities.ts). Geen DOM.
 import type { ModuleSoort } from "./contract";
-import { DEK, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
+import { DEK, DEURTJE, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
 
 export type ModuleStatus = "proef" | "vrij";
 
@@ -14,7 +14,7 @@ export interface RegisterRegel {
 /**
  * AR4: de modules van Bound. Elke module is eerst `proef` en wordt `vrij` als zij haar contract nakomt en de matrix nul
  * fouten geeft. Bouwplan 0.8.6, B1 (O1): de steun en de losse bak van 0.8.5 zijn vrij; stap G (W4): het dek, de lade
- * en de klep (stap D, E en F) ook.
+ * en de klep (stap D, E en F) ook. Stap J: het deurtje, `vrij` sinds de stap klaar is (W4).
  */
 export const MODULES: readonly RegisterRegel[] = [
   { soort: STEUN as ModuleSoort<unknown>, status: "vrij" },
@@ -22,13 +22,15 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: DEK as ModuleSoort<unknown>, status: "vrij" },
   { soort: LADE as ModuleSoort<unknown>, status: "vrij" },
   { soort: KLEP as ModuleSoort<unknown>, status: "vrij" },
+  { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
 ];
 
 /**
  * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
- * MU15, MU16, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant) en Greep (van elke module met een greep).
+ * MU15, MU16, MU18, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant), Deurtje en Greep (van elke module met
+ * een greep).
  */
-export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], greep: ["lade", "klep"] } as const satisfies Record<string, readonly string[]>;
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
 export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
 
 /**

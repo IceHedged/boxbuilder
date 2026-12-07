@@ -2,7 +2,7 @@
 // De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
-import { platteKast } from "../onderdelen";
+import { lidSleutel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { vlakkenVan } from "../zicht";
@@ -50,7 +50,7 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
 /** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
 export function lidVan(c: ReceptContext, id: string): string {
   const x = c.onderdelen.find((d) => d.id === id);
-  return x ? `lid.${x.soort}` : "lid.bak";
+  return lidSleutel(x);
 }
 
 export function samenvoegen(c: ReceptContext): Beeld[] {
@@ -189,8 +189,22 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // KP4 (bouwplan 0.8.6): een klep: de lijm op de rug van de scharniersteun (zoals de uitleg zegt), die tegen de wand
     // komt; geen aanslagmaat (de steun staat tegen de wand)
     const klepKs = s.klep?.scharniersteun?.code;
-    const contact = klepKs ? klepContact(eind, rest, klepKs) : contactVlakken(eind, rest);
-    const maten = klepKs ? [] : aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
+    // DT5 (bouwplan 0.8.6, stap J): een bekleed deel tegen een beklede wand (de aanslag van een deurtje) raakt het karton
+    // niet: de spleet is het papier van beide (2p), zoals bij de scharniersteun van een klep (KP4). Zonder contact op
+    // 0,1 mm zoekt een lijmverbinding eerst een strook waar het deel op ligt (het binnenlinnen van een ander deurtje op
+    // dezelfde stijl: de lijm komt op het linnen), dan het contact op 1 mm: alleen tegen een wand (een staand vlak, niet
+    // tegen wat scharniert, zoals het deurtje zelf) en alleen de grootste richting (zoals de klep, KP4).
+    const strak = klepKs ? klepContact(eind, rest, klepKs) : contactVlakken(eind, rest);
+    const beweegt = new Set((c.r.scharnieren ?? []).flatMap((x) => x.blokken));
+    const opStrook = () => {
+      const l = contactVlakken(eind, rest, true);
+      return l.length ? l : wandContact(eind, rest.filter((b) => !beweegt.has(b.id)));
+    };
+    const contact = strak.length || klepKs || s.verbinding !== "lijm" ? strak : opStrook();
+    // DT5 (blinde lezer J): de aanslag van een deurtje: de maat is wat voor de opening uitsteekt (5), niet de afstand tot
+    // de voorrand van de bak
+    const deurAanslag = naam === "lid.aanslag" ? opening5(eind, rest.filter((b) => !beweegt.has(b.id))) : undefined;
+    const maten = klepKs ? [] : deurAanslag ? [deurAanslag] : aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
     const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
     /** De rug van de scharniersteun (het contactvlak van het actiedeel) op deze blokken; `gedraaid`: een halve slag om y. */
     const rugOp = (blokken: Blok3D[], gedraaid = false) =>
@@ -210,6 +224,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
       a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+      // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
+      // afgesneden, zoals bij een steun
+      if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
     }
     // HM7 b: erboven, richtlijnen, pijl, aanslagmaten
     // H11.2, SC6 c: de flappen van het schotpapier gaan mee met het schot en komen op de wanden
@@ -218,7 +235,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam }) : deurAanslag ? zin("beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
@@ -248,7 +265,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak
     // KP4 (bouwplan 0.8.6): een klep aandrukken ook (de scharniersteun zit in de cel, tegen de wand)
-    if (herzien(c.r) && (s.verbinding === "inzet" || s.klep)) cc.inBak = true;
+    // DT5: de aanslag van een deurtje ook (de lijm op het contact op 1 mm, binnen tegen de wand)
+    if (herzien(c.r) && (s.verbinding === "inzet" || s.klep || (s.verbinding === "lijm" && !strak.length))) cc.inBak = true;
+    if (herzien(c.r) && s.verbinding === "lijm" && !strak.length && !klepKs) cc.vanBinnen = true;
     const top = middenVan(eind);
     const h = omhulling(eind);
     if (dragend) {
@@ -301,6 +320,33 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
  * KP4, MR2 (bouwplan 0.8.6): de lijm van een klep: alleen de scharniersteun, en alleen tegen de wand of het schot (de
  * grootste rug; de spleet is het papier van beide). Niet de klep op de steunen, niet de steun op de bodem.
  */
+/**
+ * DT5, V23: wat de aanslag voor de opening uitsteekt: het deel van de aanslag (langs de wand) waar geen karton van de
+ * wand achter zit. De maatlijn bovenaan, op het vlak tegen de wand.
+ */
+function opening5(eind: Blok3D[], rest: Blok3D[]): BeeldMaat | undefined {
+  const k = wandContact(eind, rest.filter((b) => b.materiaal === "karton"));
+  if (!k.length) return undefined;
+  const n = k[0]!.normaal;
+  const as = Math.abs(n[2]) > 0.5 ? 0 : 2;
+  const ha = omhulling(eind);
+  const hw = omhulling(rest.filter((b) => k.some((x) => x.gastheer.blok === b.id)));
+  const [laag, hoog] = [hw.min[as]! - ha.min[as]!, ha.max[as]! - hw.max[as]!];
+  if (Math.max(laag, hoog) < 0.05) return undefined;
+  const vlak = k[0]!.actie.punten[0]!;
+  const punt = (w: number): Vec3 => [as === 0 ? w : vlak[0], ha.max[1], as === 2 ? w : vlak[2]];
+  const [van, naar] = hoog >= laag ? [hw.max[as]!, ha.max[as]!] : [ha.min[as]!, hw.min[as]!];
+  return { van: punt(van), naar: punt(naar), waarde: Math.round(Math.max(laag, hoog) * 10) / 10, naam: "aanslag", hoofd: true };
+}
+
+/** DT5: het contact op 1 mm tegen staande vlakken, in de richting met de grootste oppervlakte. */
+function wandContact(eind: Blok3D[], rest: Blok3D[]) {
+  const alle = contactVlakken(eind, rest, false, 1).filter((k) => Math.abs(k.normaal[1]) < 1e-6);
+  const som = (n: Vec3) => alle.filter((k) => dot(k.normaal, n) > 0.999).reduce((x, k) => x + k.oppervlak, 0);
+  const beste = alle.reduce<Contact | undefined>((x, k) => (!x || som(k.normaal) > som(x.normaal) ? k : x), undefined);
+  return beste ? alle.filter((k) => dot(k.normaal, beste.normaal) > 0.999) : [];
+}
+
 function klepContact(eind: Blok3D[], rest: Blok3D[], code: string) {
   const alle = contactVlakken(eind.filter((z) => z.code === code), rest, false, 1).filter((k) => Math.abs(k.normaal[1]) < 1e-6);
   const som = (n: Vec3) => alle.filter((k) => dot(k.normaal, n) > 0.999).reduce((x, k) => x + k.oppervlak, 0);

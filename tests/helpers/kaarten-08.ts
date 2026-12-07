@@ -27,7 +27,7 @@ export function kaarten08(): { naam: string; o: Ontwerp }[] {
 
 /**
  * Bouwplan 0.8.5 (3.5, MM12; stap L): de referenties van 0.8.5: de kaart Magneetdoos, de drie kaarten van de groep
- * Modulair (Lege basisdoos, Naaidoos, Schrijfdoos), bouwplan 0.8.6 (MU26): Sieradendoos en Theedoos, en het voorbeeld
+ * Modulair (Lege basisdoos, Naaidoos, Schrijfdoos), bouwplan 0.8.6 (MU26): Sieradendoos, Theedoos en Doos met luikjes (stap J), en het voorbeeld
  * "Bak in bak" (alleen test).
  */
 export function kaarten085(): { naam: string; o: Ontwerp }[] {

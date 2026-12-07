@@ -32,8 +32,15 @@ export interface Onderdeel {
   herhaling?: number;
   /** i18n-sleutel van de naam (standaard onderdeel.<id>). */
   naam?: string;
+  /** i18n-sleutel van de naam in een zin (standaard lid.<soort>): het deurtje is een deur, de aanslag een steun. */
+  lid?: string;
   /** H12.9, SC1, SC2: schotten: het onderdeel waarin ze staan en de exemplaren daarvan (index) met schotten. */
   gastheer?: { id: string; exemplaren: number[] };
+}
+
+/** De naam van een onderdeel in een zin ("de bak", "het deurtje"). */
+export function lidSleutel(x: Pick<Onderdeel, "soort" | "lid"> | undefined): string {
+  return x ? (x.lid ?? `lid.${x.soort}`) : "lid.bak";
 }
 
 /** Een tekst uit i18n (zoals Tekst in de handleiding). */
@@ -233,7 +240,7 @@ export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] 
   }
   // H12.9, SC1–SC3 (N23, N24): de schotten van elk segment zijn een eigen onderdeel bij hun gastheer
   schottenPerSegment(r, blokken, delen, samen, vanBlok);
-  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [], ...(d.naam ? { naam: d.naam } : {}), ...(d.gastheer ? { gastheer: d.gastheer } : {}) }));
+  const onderdelen: Onderdeel[] = delen.map((d) => ({ id: d.id, soort: d.soort, blokken: [], exemplaren: [], scharnieren: [], vlakken: [], ...(d.naam ? { naam: d.naam } : {}), ...(d.lid ? { lid: d.lid } : {}), ...(d.gastheer ? { gastheer: d.gastheer } : {}) }));
   const exemplaarSleutels = new Map<string, Map<string, string[]>>();
   for (const b of blokken.filter((x) => x.volgt)) {
     const o = vanBlok.get(volgtOp(b));

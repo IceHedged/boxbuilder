@@ -9,8 +9,8 @@ import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
 import { binnenVeelhoek, platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
-import { kantelen, omdraaien, opTafel } from "../../onderdelen";
-import { draaiMat, EENHEID, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
+import { kantelen, lidSleutel, omdraaien, opTafel } from "../../onderdelen";
+import { draaiMat, EENHEID, inverseMat, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
@@ -238,7 +238,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, groep);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
   let skelet = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
-  const naam = x ? `lid.${x.soort}` : "lid.bak";
+  const naam = lidSleutel(x);
   // KH2, OM1: binnenkant van een omgekeerd deel: eerst een beeld "Draai om"
   if (c.stap.aanzicht.omgedraaid) {
     const h = omhulling(skelet);
@@ -863,9 +863,15 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const lang = Math.max(...hier.map((y) => breedteVan(y.paneel))) > Math.max(wandB("langeWand"), wandB("korteWand"), breedteVan(g0.find((y) => !y.ouder)!.paneel)) - 0.5;
         zinR = zin("beeld.vouwOp", {}, { rol: rolSleutel(lang ? "langeWand" : "korteWand"), actie: naam });
       }
+      // DT6, N54 (blinde lezer J): het buitenvel van een deurtje heeft één omslag aan de vrije rand; de zin noemt die rand
+      const wortel = g0.find((y) => !y.ouder)?.paneel.id;
+      if (soort === "plaat" && u.vouwlijnen.length === 3 && hier.filter((y) => y.ouder === wortel).length === 1 && hoofdRol === "omslag" && (zinR.sleutel === "beeld.omslagLang" || zinR.sleutel === "beeld.omslagKort")) {
+        zinR = zin(zinR.sleutel === "beeld.omslagKort" ? "beeld.omslagVrijeRandHoek" : "beeld.omslagVrijeRand");
+      }
       // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
       // DR2 (bouwplan 0.8.6): een richel ook, en de zin noemt de richel
-      if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: x.id.startsWith("richels.") ? "beeld.richelFlappen" : "beeld.steunFlappen" };
+      // DT5 (blinde lezer J): de aanslag van een deurtje ook, en de zin noemt de aanslag
+      if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: x.id.startsWith("richels.") ? "beeld.richelFlappen" : x.id.startsWith("aanslag.") ? "beeld.aanslagFlappen" : "beeld.steunFlappen" };
       // KP4 (blinde lezer F): de scharniersteun hangt onder de klep; zijn vel gaat om de vrije rand, onderaan
       if (zinR.sleutel === "beeld.vouwOverRand" && (c.r.modulair?.kleppen ?? []).some((k) => v?.id === `${k.id}.scharniersteun`)) zinR = { ...zinR, sleutel: "beeld.vouwOverOnderrand" };
       const perId0 = new Map(g0.map((y) => [y.paneel.id, y]));
@@ -964,7 +970,14 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const zRand = rand ? midden(rand.paneel.punten.map((q) => matPunt(rand.gevouwen, lokaal(q))))[2] : h.max[2];
         const [ym, zm] = [(h.min[1] + h.max[1]) / 2, (h.min[2] + h.max[2]) / 2];
         // (de bovenrand komt boven: +z of −z wordt +y; het schot blijft op zijn plaats boven de tafel)
-        const M: Mat = zRand > zm ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
+        const staand: Mat = zRand > zm ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
+        // V102 (stap J, BC31): een korte steun of aanslag (een laag deurtje) kan niet op zijn onderrand staan (minder dan
+        // 100 mm²). Hij blijft liggen; de maker houdt hem op, zo hoog als de flappen naar beneden wijzen.
+        const k0 = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok));
+        const laagVel = Math.min(...b.papier.flatMap((q) => q.punten.map((pt) => pt[1])));
+        const kan = (k0.max[0] - k0.min[0]) * (k0.max[1] - k0.min[1]) >= 100;
+        const M: Mat = kan ? staand : [1, 0, 0, 0, 0, 1, 0, Math.max(0, k0.min[1] - laagVel), 0, 0, 1, 0];
+        if (!kan) b.zin = { ...b.zin, sleutel: b.zin.sleutel === "beeld.aanslagFlappen" ? "beeld.aanslagFlappenPlat" : "beeld.flappenPlat" };
         b.delen = b.delen.map((d) => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}) }));
         b.papier = b.papier.map((q) => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
         b.pijlen = b.pijlen.map((q) => ({ ...q, van: matPunt(M, q.van), naar: matPunt(M, q.naar), ...(q.via ? { via: matPunt(M, q.via) } : {}) }));
@@ -1233,14 +1246,6 @@ function richtlijnenNaar(boven: Blok3D[], doel: Blok3D[]): { van: Vec3; naar: Ve
   const hd = omhulling(doel);
   const hoek = (h: { min: Vec3; max: Vec3 }, i: number): Vec3 => [i & 1 ? h.max[0] : h.min[0], h.min[1], i & 2 ? h.max[2] : h.min[2]];
   return [0, 1, 2, 3].map((i) => ({ van: hoek(hb, i), naar: hoek(hd, i) }));
-}
-
-/** De inverse van een starre matrix (draaiing + verschuiving). */
-function inverseMat(m: Mat): Mat {
-  const r = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]];
-  const t = [m[3], m[7], m[11]];
-  const ti = [0, 1, 2].map((i) => -(r[i * 3]! * t[0]! + r[i * 3 + 1]! * t[1]! + r[i * 3 + 2]! * t[2]!));
-  return [r[0]!, r[1]!, r[2]!, ti[0]!, r[3]!, r[4]!, r[5]!, ti[1]!, r[6]!, r[7]!, r[8]!, ti[2]!];
 }
 
 /**

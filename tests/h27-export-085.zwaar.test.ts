@@ -49,6 +49,10 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["lades-links-achter", uitMatrix("modulair-lades-links-achter@groot")],
   ["lade-uitsparing", uitMatrix("modulair-lade-uitsparing@standaard")],
   ["twee-openingen", uitMatrix("modulair-twee-openingen@standaard")],
+  // bouwplan 0.8.6, stap J: de Doos met luikjes staat bij de voorbeelden; twee deurtjes naast elkaar (DT5: de aanslag
+  // van het eerste op het binnenlinnen van het tweede) en een laag deurtje onder een deksel (V102)
+  ["twee-deuren", uitMatrix("modulair-twee-deuren@standaard")],
+  ["deur-deksel", uitMatrix("modulair-deur-deksel@standaard")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

@@ -298,7 +298,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const p = v.extra!.plaat!;
       // V55 (stap I): een spiegel met een inslag om de rand bij de opening
       if (p.inslag) return { opties: enkel("rechthoek", [alsDeel(laag, spiegelMetInslag(laag, p.lengte, p.breedte, p.inslag), "spiegel")]), meldingen };
-      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, p.omslag ?? 15, v.maat.Ho || t), "plaat")]), meldingen };
+      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, p.omslag ?? 15, v.maat.Ho || t, p.zonderOmslag), "plaat")]), meldingen };
     }
   }
 }

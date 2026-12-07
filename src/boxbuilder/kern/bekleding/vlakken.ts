@@ -76,6 +76,8 @@ export interface Opening {
    */
   x0?: number;
   x1?: number;
+  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. */
+  zonderFlap?: "links" | "rechts";
 }
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
@@ -128,7 +130,11 @@ export interface VlakExtra {
    * `inslag` (besluit V55, stap I): een spiegel zonder omslag die aan één rand om de dikte van de plaat wordt geslagen
    * (de rand bij een opening); het vel is `maat` langer aan die rand, met een vouwlijn.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number } };
+  /**
+   * `zonderOmslag` (DT6, N54, stap J): het buitenvel van een deurtje heeft aan de scharnierrand geen omslag (het linnen
+   * ligt daar); links of rechts, van buiten gezien.
+   */
+  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts" };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

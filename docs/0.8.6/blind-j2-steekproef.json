@@ -1,0 +1,123 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P1 op C, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13e",
+    "soort": "vouwen",
+    "vanAchter": true,
+    "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "luikjes",
+    "pagina": "17.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13f",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "luikjes",
+    "pagina": "18.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13g",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "luikjes",
+    "pagina": "18.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13h",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "luikjes",
+    "pagina": "18.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13i",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2)."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "luikjes",
+    "pagina": "18.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13j",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd van hoek naar hoek en langs het scharnier; flappen 9 mm."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "luikjes",
+    "pagina": "18.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13k",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+  }
+]

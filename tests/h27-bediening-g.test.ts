@@ -34,18 +34,19 @@ describe("W4, MU14: de modules van D, E en F zijn vrij; het venster toont hun ge
       ["dek", "vrij"],
       ["lade", "vrij"],
       ["klep", "vrij"],
+      ["deurtje", "vrij"],
     ]);
-    for (const id of ["dek", "lade", "klep"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
+    for (const id of ["dek", "lade", "klep", "deurtje"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
   });
-  it("MU14, MU15, MU16, MU19: Niveau, Bak, Lade, Klep en Greep; Greep hoort bij elke module met een greep", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], greep: ["lade", "klep"] });
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "greep"]);
+  it("MU14, MU15, MU16, MU18, MU19: Niveau, Bak, Lade, Klep, Deurtje en Greep; Greep hoort bij elke module met een greep", () => {
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] });
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
     // een proefmodule: haar gereedschap alleen met ?proef=1; Greep blijft zolang één van zijn modules vrij is
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "greep"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "greep"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "deur", "greep"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
     const geen: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" || m.soort.id === "klep" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak"]);
+    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak", "deur", "greep"]);
   });
 });
 
@@ -234,8 +235,9 @@ describe("MU25, MU26: iconen en kaarten", () => {
     // klep: het goedgekeurde icoon van 0.8.5 (IC1, img/icons/0.8.5/klep.svg, niet in git), zonder te veranderen
     expect(createHash("sha256").update(readFileSync("img/icons/ui/klep.svg")).digest("hex")).toBe("a8a72d31311baa37f15365a7fd42c5a4d22198dfe88e7c89ef38042780302a67");
   });
-  it("MU26: de kaarten Sieradendoos en Theedoos (K9); de Doos met luikjes komt met het deurtje (stap J)", () => {
+  it("MU26: de kaarten Sieradendoos en Theedoos (K9); stap J: de Doos met luikjes (het deurtje)", () => {
     expect(VOORBEELDEN.sieradendoos.kaart).toBe(true);
     expect(VOORBEELDEN.theedoos.kaart).toBe(true);
+    expect(VOORBEELDEN.luikjes.kaart).toBe(true);
   });
 });

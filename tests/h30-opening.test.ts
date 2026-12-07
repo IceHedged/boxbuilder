@@ -339,6 +339,14 @@ describe("H30, OP8 en OP6: de recepten 'opening snijden' en 'papier in de openin
     expect(b.papier.filter((x) => x.actie)).toHaveLength(8);
     expect(a.omgedraaid && b.omgedraaid).toBe(true);
   });
+
+  it("besluit V98 (stap J): de flappen 9 en 17 als een hoek: twee maten met één eindpunt (één ketting, SH3b), zodat beide in de loep staan", () => {
+    const [a] = papierInsnijden({ plaat: voorwand(), stap: 5, groep: "proef", t, o, kleur: "#7a9cc6" }) as [Beeld];
+    const [m9, m17] = [a.maten.find((m) => m.waarde === 9)!, a.maten.find((m) => m.waarde === 17)!];
+    expect(m9.hoofd).toBe(true);
+    const zelfde = (p: number[], q: number[]) => p.every((x, i) => Math.abs(x - q[i]!) < 1e-9);
+    expect([m9.van, m9.naar].some((p) => [m17.van, m17.naar].some((q) => zelfde(p, q)))).toBe(true);
+  });
 });
 
 describe("H30, OP9: invariant INV7 (op een proefgeval)", () => {

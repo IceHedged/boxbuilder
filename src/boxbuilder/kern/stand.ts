@@ -48,8 +48,11 @@ export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number):
   const lades = r.lades ?? [];
   // MR29 (bouwplan 0.8.6): met kleppen of dekseltjes van modules gaan eerst het deksel en de kast open (t 0–0,5), dan de
   // kleppen en dekseltjes (t 0,5–1); lades schuiven zoals altijd. De eindstand (t = 1) is gelijk.
+  // Stap J (de Doos met luikjes): zonder deksel en zonder kast gaat er niets eerst open; dan bewegen de kleppen en het
+  // deurtje meteen, zoals in de 3D-weergave (AZ4: voorblad open = 3D open).
   const scharnieren = r.scharnieren ?? [];
-  if (scharnieren.some((s) => s.module) || lades.some((l) => l.naDeksel)) {
+  const ietsEerst = scharnieren.some((s) => !s.module) || ("blokken" in r && losDeksel(r as Beweging).length > 0);
+  if ((scharnieren.some((s) => s.module) || lades.some((l) => l.naDeksel)) && ietsEerst) {
     const eerst = Math.min(1, 2 * t);
     const daarna = Math.max(0, 2 * t - 1);
     const basis = scharnieren.filter((s) => !s.module);

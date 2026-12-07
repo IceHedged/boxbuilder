@@ -72,6 +72,22 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Doos met luikjes (bouwplan 0.8.6, MU26, K4, K9, V35, V90): bak 240 × 90 × 70 zonder deksel, 3 vakken; vak 1 een klep
+   * (scharnier achter, KP3), vak 2 open, vak 3 een dichte bovenkant op steunen links en rechts (drager lang) met een
+   * deurtje voor, scharnier links (DT1–DT8). Een kaart sinds stap J.
+   */
+  luikjes: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: { "0.0": [{ dek: { soort: "klep" } }], "0.2": [{ dek: { soort: "vast", drager: "lang" }, deur: { kant: "voor", scharnier: "links" } }] },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

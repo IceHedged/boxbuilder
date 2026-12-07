@@ -270,7 +270,8 @@ export function inv6(r: TemplateResultaat): string[] {
 /**
  * H30, OP9 (besluit V52, stap I): INV7 voor de openingen van een modulaire doos. Een gedeeltelijke opening: het gat in
  * de wandplaat (de blokken met `stuk` = de wand). Een volle opening: de wand tussen de strook onder en de strook boven,
- * over de hele lengte en dikte. Het deel dat erdoor beweegt: de lade van de cel.
+ * over de hele lengte en dikte. Het deel dat erdoor beweegt: de lade van de cel. DT7 (stap J): het deel dat erin draait:
+ * het deurtje (zijn scharnier `deurtje.<pad>`), met wat het volgt (lipje, knop).
  */
 export function inv7Doos(r: TemplateResultaat): string[] {
   const plan = r.modulair?.openingen ?? [];
@@ -279,7 +280,9 @@ export function inv7Doos(r: TemplateResultaat): string[] {
   for (const op of plan) {
     const id = WAND[op.kant];
     const lade = (r.lades ?? []).find((l) => l.id === op.pad);
-    const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : [];
+    const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
+    const draait = deur ? new Set(deur.blokken) : undefined;
+    const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : deur ? [{ id: deur.id, blokken: r.blokken.filter((b) => draait!.has(b.id) || (b.volgt && draait!.has(b.volgt))).map((b) => b.id) }] : [];
     if (op.gebied && op.soort !== "vol") {
       const ruimte = openingRuimte(r, op);
       if (!ruimte) continue;

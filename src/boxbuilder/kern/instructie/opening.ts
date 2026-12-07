@@ -2,9 +2,10 @@
 // "papier in de opening insnijden" (bij het bekleden). De plaat ligt plat op de tafel, de onderrand naar de lezer. Een
 // plaat met een gat bestaat uit blokken van één stuk (OP7, `gatBlokken`): de tekening toont één plaat zonder naad.
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
-import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type Flappen, type PlaatAssen } from "../bouwstenen/opening";
-import type { Gat, Plaat, Punt2 } from "../bouwstenen/karton";
-import { blokTussen, matPunt, omhulling, prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
+import { plaat as nieuwePlaat, type Gat, type Plaat, type Punt2 } from "../bouwstenen/karton";
+import { blokTussen, inverseMat, matPunt, omhulling, prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { draaiBeeld } from "./geheel";
 import { openingRuimte, WAND } from "../modulair/bouw";
 import type { Kant } from "../modulair/boom";
 import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
@@ -83,6 +84,22 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   const laag = (c.o.bekleding ?? []).filter((b) => b.vlakken === v.id || vlakIdsVan(b.vlakken).includes(v.id)).at(-1);
   const o = laag?.o ?? contextVan(c.o).o;
   const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorige, papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur })));
+  // besluit V96 (stap J): een volle opening boven de onderrand (V53, een lade op niveau 2) is in het buitenvel een gat
+  // tussen de zijwanden (t van elke hoek). Het krijgt "papier insnijden" zoals een gat, in de doos. Er is geen plaat met
+  // een gat: het recept krijgt de hele wand (buitenmaat, zoals de strook) met dat gat; de zijflappen gaan om de kopse
+  // kant van de zijwand (niet ingekort, zoals de uitslag)
+  for (const op of c.r.modulair?.openingen ?? []) {
+    if ((op.gebied && op.soort !== "vol") || op.z0 <= 1e-9) continue;
+    if (!(v.openingen ?? []).some((x) => x.wand === op.kant && x.x0 === undefined && Math.abs(x.z0 - op.z0) < 1e-9)) continue;
+    const id = WAND[op.kant];
+    const stroken = c.alle.filter((b) => b.id.startsWith(`${id}.`) && /^W[OB]\d/.test(b.code));
+    if (stroken.length === 0) continue;
+    const lang = op.kant === "voor" || op.kant === "achter";
+    const L = op.wand.lengte + (lang ? 0 : 2 * c.t);
+    const plaat: Plaat = { ...nieuwePlaat(id, L, op.wand.hoogte, "overig"), gaten: [{ x: c.t, y: op.z0, l: L - 2 * c.t, b: op.z1 - op.z0 }] };
+    const beelden = papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, rand: { x0: -Infinity, y0: 0, x1: Infinity, y1: op.wand.hoogte }, noemt: [...new Set(stroken.map((b) => b.code))] });
+    uit.push(...inDeDoos(c, plaat, vorige, beelden, { stukken: stroken, langs: lang ? 0 : c.t }));
+  }
   return verder(uit, c.stap.nummer, eerder.length);
 }
 
@@ -140,13 +157,16 @@ export function binnenpapierNaDrogen(c: ReceptContext, eerder: Beeld[]): Beeld[]
  * zit de wand al vast: de doos ligt op die wand, de binnenkant boven. De delen en het geplakte papier van het laatste
  * beeld van de stap gaan mee (zelfde stand als de plaat in het recept); de plaat van het recept vervalt.
  */
-function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, beelden: Beeld[]): Beeld[] {
-  const stukken = c.alle.filter((b) => b.code === plaat.code && b.stuk);
-  const id = stukken[0]?.stuk;
+function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, beelden: Beeld[], wand?: { stukken: Blok3D[]; langs: number }): Beeld[] {
+  // V96: een wand met een volle opening: de stroken (het recept heeft de hele wand, `langs` verder aan elke kant)
+  const stukken = wand?.stukken ?? c.alle.filter((b) => b.code === plaat.code && b.stuk);
+  const id = wand ? plaat.code : stukken[0]?.stuk;
   const kant = (Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined;
   if (!vorige || !id || !kant) return beelden;
-  const min: Vec3 = [0, 1, 2].map((k) => Math.min(...stukken.map((b) => b.min[k]!))) as Vec3;
-  const max: Vec3 = [0, 1, 2].map((k) => Math.max(...stukken.map((b) => b.max[k]!))) as Vec3;
+  const as = kant === "voor" || kant === "achter" ? 0 : 2;
+  const langs = (k: number) => (k === as ? (wand?.langs ?? 0) : 0);
+  const min: Vec3 = [0, 1, 2].map((k) => Math.min(...stukken.map((b) => b.min[k]!)) - langs(k)) as Vec3;
+  const max: Vec3 = [0, 1, 2].map((k) => Math.max(...stukken.map((b) => b.max[k]!)) + langs(k)) as Vec3;
   const L = plaat.lengte;
   const H = plaat.breedte;
   // van de wereld naar de tafel van het recept: X = L − x (omgedraaid), Y = de diepte vanaf de buitenkant, Z = H − y
@@ -156,9 +176,27 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
     : kant === "achter" ? [1, 0, 0, L - max[0], 0, 0, 1, -min[2], ...Z]
     : kant === "links" ? [0, 0, -1, L + min[2], 1, 0, 0, -min[0], ...Z]
     : [0, 0, 1, L - max[2], -1, 0, 0, max[0], ...Z];
+  const eigen = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
+  // V103 (stap J, BC31): een gat met een deurtje (de scharnierzijde zonder flap). Het deurtje staat open, zoals de wanden
+  // van D2 met de deuren open bekleed worden (N55); de bak kan dan niet op die wand liggen (het deurtje hangt door de
+  // tafel). De bak blijft op zijn bodem staan; het recept gaat terug naar de doos en wordt van binnen bekeken (KH4a).
+  if (plaat.gaten?.some((x) => x.zonderFlap)) {
+    const terug = inverseMat(M);
+    // (de doos op haar eindplaats: in het vorige beeld hangt zij boven het vel)
+    const bw = vorige.beweging;
+    const dv: Vec3 = bw ? [0, 1, 2].map((i) => bw.eind[i]! - bw.begin[i]!) as Vec3 : [0, 0, 0];
+    const mee = new Set(bw?.actie ?? []);
+    const schuif = (b: Blok3D) => (mee.has(b.id) || (b.volgt !== undefined && mee.has(b.volgt)) ? transformeer(b, [1, 0, 0, dv[0], 0, 1, 0, dv[1], 0, 0, 1, dv[2]]) : b);
+    const doosW = vorige.delen.map((d): BeeldDeel => ({ ...d, blok: schuif(d.blok), ...(d.vol ? { vol: schuif(d.vol) } : {}), rol: "rest" }));
+    const papierW = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));
+    return beelden.map((b) => {
+      const { omgedraaid: _o, ...w } = draaiBeeld(b, terug, new Set(b.delen.map((d) => d.blok.id)));
+      void _o;
+      return { ...w, vanBinnen: true, delen: [...w.delen.filter((d) => !eigen(d.blok)), ...doosW], papier: [...papierW, ...w.papier] };
+    });
+  }
   const doos = vorige.delen.map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}), rol: "rest" }));
   const papier = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)), actie: false, lijm: false }));
-  const eigen = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
   return beelden.map((b) => ({ ...b, delen: [...b.delen.filter((d) => !eigen(d.blok)), ...doos], papier: [...papier, ...b.papier] }));
 }
 
@@ -242,7 +280,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
  * t + o (V33: ten hoogste de halve opening). (b) De flappen om de randen van het gat vouwen: elke flap een deel tegen de
  * rand (t) en een deel op de binnenkant.
  */
-export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; t: number; o: number; kleur: string }): Beeld[] {
+export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; t: number; o: number; kleur: string; rand?: PlaatRand; noemt?: string[] }): Beeld[] {
   const p = x.plaat;
   const t = x.t;
   const uit: Beeld[] = [];
@@ -259,8 +297,9 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
   const maten: BeeldMaat[] = [];
   const lengtes: Flappen[] = [];
   gaten.forEach((gat, i) => {
-    // besluit V44: de flappen blijven 1 mm binnen de plaat
-    const f = gatFlappen(gat, t, x.o, { x0: 0, y0: 0, x1: p.lengte, y1: p.breedte });
+    // besluit V44: de flappen blijven 1 mm binnen de plaat; DT4, N54 (stap J): aan de scharnierzijde van een deurtje
+    // geen flap (de snede loopt daar langs de rand)
+    const f = gatFlappen(gat, t, x.o, x.rand ?? { x0: 0, y0: 0, x1: p.lengte, y1: p.breedte }, gat.zonderFlap);
     lengtes.push(f);
     vellen.push({ id: `${p.code}-papier-gat${i + 1}`, punten: [W(gat.x, gat.y, tafel), W(gat.x + gat.l, gat.y, tafel), W(gat.x + gat.l, gat.y + gat.b, tafel), W(gat.x, gat.y + gat.b, tafel)], materiaal, actie: true, vouw: [true, true, true, true] });
     for (const [a, c] of gatLijnen(gat, f).sneden) lijnen.push({ van: W(a[0], a[1], tafel), naar: W(c[0], c[1], tafel) });
@@ -274,20 +313,35 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
       rechts: () => ({ van: W(gat.x + gat.l, ym, tafel), naar: W(gat.x + gat.l - f.rechts, ym, tafel), waarde: r1(f.rechts), naam: "flap", opzij: [0, 0, -1] }),
     };
     const gemeten: number[] = [];
+    // besluit V98 (stap J): twee lengtes: de flap onder en een zijflap met een andere lengte als een hoek (twee maten met
+    // één eindpunt, SH3b: één ketting), zodat beide in de loep staan: de maat onder op de snede van de zijflap, de maat
+    // opzij op de snede van de flap onder
+    const zij = f.onder > 1e-9 ? (["links", "rechts"] as const).find((k) => f[k] > 1e-9 && Math.abs(f[k] - f.onder) > 1e-9) : undefined;
+    if (zij) {
+      const rand = zij === "links" ? gat.x : gat.x + gat.l;
+      const cx = zij === "links" ? gat.x + f.links : gat.x + gat.l - f.rechts;
+      const y = gat.y + f.onder;
+      maten.push({ van: W(cx, gat.y, tafel), naar: W(cx, y, tafel), waarde: r1(f.onder), naam: "flap", opzij: [1, 0, 0], ...(i === 0 ? { hoofd: true } : {}) });
+      maten.push({ van: W(rand, y, tafel), naar: W(cx, y, tafel), waarde: r1(f[zij]), naam: "flap", opzij: [0, 0, -1] });
+      gemeten.push(f.onder, f[zij]);
+    }
     for (const k of ["onder", "links", "boven", "rechts"] as const) {
-      if (gemeten.some((w) => Math.abs(w - f[k]) < 1e-9)) continue;
+      if (f[k] <= 1e-9 || gemeten.some((w) => Math.abs(w - f[k]) < 1e-9)) continue;
       gemeten.push(f[k]);
       maten.push({ ...flapMaat[k](), ...(i === 0 && k === "onder" ? { hoofd: true } : {}) });
     }
   });
   // V33, V44: zijn de flappen niet even lang (een smalle opening, of een gat dicht bij de plaatrand), dan noemt de zin
   // de lengtes, van kort naar lang; bij meer dan twee lengtes staan ze alleen in het beeld
-  const waarden = [...new Set(lengtes.flatMap((f) => [f.onder, f.boven, f.links, f.rechts]).map((w) => Math.round(w * 1e6) / 1e6))].sort((a, b) => a - b);
+  const waarden = [...new Set(lengtes.flatMap((f) => [f.onder, f.boven, f.links, f.rechts]).filter((w) => w > 1e-9).map((w) => Math.round(w * 1e6) / 1e6))].sort((a, b) => a - b);
+  // DT4, N54 (stap J): bij een deurtje snijdt de maker ook langs de scharnierzijde (daar geen flap)
+  const scharnier = gaten.some((gat) => gat.zonderFlap);
   const zinA =
-    waarden.length === 1 ? zin("beeld.papierInsnijden", { f: g(waarden[0]!) })
+    scharnier ? (waarden.length === 1 ? zin("beeld.papierInsnijdenScharnier", { f: g(waarden[0]!) }) : zin("beeld.papierInsnijdenScharnierMaten"))
+    : waarden.length === 1 ? zin("beeld.papierInsnijden", { f: g(waarden[0]!) })
     : waarden.length === 2 ? zin("beeld.papierInsnijdenTwee", { f: g(waarden[0]!), f2: g(waarden[1]!) })
     : zin("beeld.papierInsnijdenMaten");
-  const a = nieuwBeeld(x.stap, 0, { soort: "snijden", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zinA, noemt: [p.code], delen: delen(), papier: vellen, symbolen: [{ soort: "snijden" }] });
+  const a = nieuwBeeld(x.stap, 0, { soort: "snijden", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zinA, noemt: x.noemt ?? [p.code], delen: delen(), papier: vellen, symbolen: [{ soort: "snijden" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;
   uit.push(a);
@@ -303,6 +357,8 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
       const [a0, a1, a2, a3] = vormen[k] as [Punt2, Punt2, Punt2, Punt2];
       const n = naarBinnen[k];
       const lengte = f[k];
+      // N54: een rand zonder flap (de scharnierzijde van een deurtje) vouwt niets om
+      if (lengte <= 1e-9) continue;
       const s = Math.min(1, t / lengte);
       const tussen = (p: Punt2, q: Punt2): Punt2 => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
       const b0 = tussen(a0, a3);
@@ -323,7 +379,7 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
       if (lengte > t + 1e-9) gevouwen.push({ id: `${p.code}-flap${i + 1}-${k}-binnen`, punten: [b0, b1, a2, a3].map(opVlak), materiaal, actie: true, vouw: [true, false, false, false] });
     }
   });
-  const b = nieuwBeeld(x.stap, 1, { soort: "vouwen", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zin("beeld.papierOmvouwen"), noemt: [p.code], delen: delen(), papier: gevouwen, symbolen: [{ soort: "aandrukken" }] });
+  const b = nieuwBeeld(x.stap, 1, { soort: "vouwen", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zin("beeld.papierOmvouwen"), noemt: x.noemt ?? [p.code], delen: delen(), papier: gevouwen, symbolen: [{ soort: "aandrukken" }] });
   // BT6 (stap I): vouwen heeft een pijl: de flap onder gaat van het gat om de rand naar de binnenkant
   b.pijlen = gaten.map((gat, i) => {
     const f = lengtes[i]!.onder;

@@ -384,6 +384,27 @@ function i086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/**
+ * Bouwplan 0.8.6, stap J: het deurtje (DT1–DT8, MU18, GP1) voor de matrix: elke buitenwand, het scharnier rechts, de
+ * knop, op niveau 2, onder een dichte bovenkant (drager lang, V35), onder het deksel, in een scharnierdoos en twee
+ * deurtjes naast elkaar (de aanslag van het eerste stuit op het schot en is korter, DT5: twee soorten).
+ */
+function j086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositie, twee: Vakindeling): Compositie[] {
+  const deur = (x: Record<string, unknown> = {}) => ({ soort: "deur", ...x }) as unknown as Gereedschap;
+  const drie: [Gereedschap, string] = [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [3]) }, ""];
+  const dicht = (pad: string): [Gereedschap, string] => [{ soort: "dek", dek: { soort: "vast", drager: "lang" } } as unknown as Gereedschap, pad];
+  return [
+    ...(["voor", "achter", "links", "rechts"] as const).map((kant) => met(`deur-${kant}`, [[deur({ kant }), "0.0.0"]])),
+    met("deur-scharnier-rechts", [[deur(), "0.0.0"], [deur({ scharnier: "rechts" }), "0.0.0"]]),
+    met("deur-knop", [[deur(), "0.0.0"], [{ soort: "greep", greep: "knop" } as Gereedschap, "0.0.0"]]),
+    met("deur-niveau-2", [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], [deur(), "0.0.1"]]),
+    met("deur-dicht", [drie, dicht("0.2.0"), [deur(), "0.2.0"]]),
+    met("deur-deksel", [[{ soort: "deksel", aan: true }, ""], [{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], [deur(), "0.0.0"]]),
+    met("deur-scharnierdoos", [[{ soort: "basis", basis: "scharnier" }, ""], [deur(), "0.0.0"]]),
+    met("twee-deuren", [[{ soort: "indeling", vakindeling: twee }, ""], [deur(), "0.0.0"], [deur(), "0.1.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -416,6 +437,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...f086(met, twee),
     // bouwplan 0.8.6, stap I (LC1–LC4, OP2–OP9, V53, V55, V93): de lade met een gedeeltelijke opening
     ...i086(met),
+    // bouwplan 0.8.6, stap J (DT1–DT8, MU18, GP1): het deurtje
+    ...j086(met, twee),
   ];
 }
 

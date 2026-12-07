@@ -249,6 +249,20 @@ describe("V53: een lade op niveau 2 met een volle opening: gat in het buitenvel,
   it("V53, LC4: de handleiding heeft een beeld zonder fouten (BC, HM)", () => {
     expect(maakBeeldmodel(niveau2(), rNiveau2(), { camera: false }).fouten).toEqual([]);
   });
+  it("V96 (stap J): het gat tussen de stroken krijgt 'papier insnijden' en 'omvouwen', in de doos (op de stroken WO en WB)", () => {
+    const stap = maakBeeldmodel(niveau2(), rNiveau2(), { camera: false }).model.stappen.find((s) => s.beelden.some((b) => b.zin.sleutel.startsWith("beeld.papierInsnijden")));
+    expect(stap, "een stap met papier insnijden").toBeDefined();
+    const [a, b] = stap!.beelden.filter((x) => x.zin.sleutel.startsWith("beeld.papierInsnijden") || x.zin.sleutel === "beeld.papierOmvouwen");
+    // V33, V44: boven 4 (de strook boven is 3: t + 3 − 1), onder 16,8 (de halve opening van 33,5), opzij 17 (t + o)
+    expect(a!.zin.sleutel).toBe("beeld.papierInsnijdenMaten");
+    expect(a!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([4, 16.8, 17]);
+    expect(b!.zin.sleutel).toBe("beeld.papierOmvouwen");
+    // in de doos: de stroken onder en boven, geen losse plaat
+    const codes = new Set(a!.delen.map((d) => d.blok.code));
+    expect(codes.has("WO1") && codes.has("WB1")).toBe(true);
+    expect([...codes].some((x) => x === "B2" || x === "B1")).toBe(false);
+    expect(a!.noemt).toEqual(expect.arrayContaining(["WO1", "WB1"]));
+  });
 });
 
 describe("LC6, V60: het kader van de lade met een volle opening", () => {

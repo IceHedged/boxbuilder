@@ -15,13 +15,15 @@
     if (k.soort === "bak") return t(k.schuif ? "box.opbouw.schuifbak" : "box.opbouw.bak");
     // MU24: de lade met haar kant en greep; het dek: dicht, tussenbodem, dekseltje of klep (met de greep)
     if (k.soort === "lade") return vul(t("box.opbouw.lade"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
+    // stap J: het deurtje met zijn wand, scharnierzijde en greep
+    if (k.soort === "deur") return vul(t("box.opbouw.deur"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), scharnier: t(`box.deur.scharnier.${k.scharnier ?? "links"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
     if (k.soort === "dek") {
       if (k.dek === "vast") return t(k.tussen ? "box.opbouw.tussenbodem" : "box.opbouw.dicht");
       return vul(t(k.dek === "klep" ? "box.opbouw.klep" : "box.opbouw.dekseltje"), { greep: greep(k).toLowerCase() });
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", dek: "klep" } as const;
+  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>

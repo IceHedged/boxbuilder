@@ -51,13 +51,17 @@ export function soortOpening(m: Rechthoek, o: Gebied): OpeningSoort {
  * 3. Tussen twee openingen naast elkaar ten minste 10: elke opening wijkt de helft (naar binnen op 0,5).
  * 4. Kleiner dan 20: een weigering met reden en remedie. Het ontwerp verandert niet (de functie is zuiver).
  */
-export function plaatsOpeningen(ruw: readonly Gebied[], m: Rechthoek, afronding: "binnen" | "buiten"): { openingen: Gebied[]; weigering?: OpeningWeigering } {
+export function plaatsOpeningen(ruw: readonly Gebied[], m: Rechthoek, afronding: "binnen" | "buiten" | readonly ("binnen" | "buiten")[]): { openingen: Gebied[]; weigering?: OpeningWeigering } {
   const L = m.lengte;
   const H = m.breedte;
-  const binnen = afronding === "binnen";
-  const uit = ruw.map((o): Gebied => {
-    const onder = o.y0 <= E;
-    const boven = o.y1 >= H - E;
+  // per opening: een deurtje naar binnen (DT2), een lade naar buiten (LC4); op één wand kunnen beide staan
+  const naarBinnen = (i: number) => (typeof afronding === "string" ? afronding : afronding[i]) === "binnen";
+  const uit = ruw.map((o, i): Gebied => {
+    const binnen = naarBinnen(i);
+    // DT2 (stap J): een deurtje (naar binnen) heeft altijd een gat: 8 wand rondom, ook aan de onder- en bovenrand (een
+    // drempel onder, een rand boven); alleen een lade kan een uitsparing in de rand hebben (LC4)
+    const onder = !binnen && o.y0 <= E;
+    const boven = !binnen && o.y1 >= H - E;
     // 1. DT2: naar binnen; LC4: naar buiten
     let x0 = binnen ? omhoog(o.x0) : omlaag(o.x0);
     let x1 = binnen ? omlaag(o.x1) : omhoog(o.x1);
@@ -119,7 +123,9 @@ export interface Flappen {
  * rand). Is de flap langer dan de halve opening (haaks op zijn rand), dan wordt hij ingekort tot de halve opening. Met
  * de rechthoek van de plaat ook ten hoogste t + de afstand tot de plaatrand − 1 (besluit V44).
  */
-export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand): Flappen {
+export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand, zonder?: keyof Flappen): Flappen {
+  // DT4, N54 (stap J): aan de scharnierzijde van een deurtje geen flap (het linnen ligt daar; het papier stopt op de rand)
+  if (zonder) return { ...gatFlappen(g, t, o, plaat), [zonder]: 0 };
   const f = t + o;
   // besluit V44: de flap gaat om de rand naar de binnenkant en blijft daar 1 mm binnen de plaat (H3): ten hoogste
   // t + de afstand van de opening tot de plaatrand − 1 (de rechthoek van de plaat in dezelfde assen als het gat)
@@ -158,12 +164,17 @@ export function gatLijnen(g: Gat, f: Flappen): { vouwlijnen: [P2, P2][]; sneden:
   const hl = g.l / 2;
   const hb = g.b / 2;
   const p = (x: number, y: number): P2 => [r6(x), r6(y)];
-  const vouwlijnen: [P2, P2][] = [
-    [p(x0, y0), p(x1, y0)],
-    [p(x1, y0), p(x1, y1)],
-    [p(x1, y1), p(x0, y1)],
-    [p(x0, y1), p(x0, y0)],
-  ];
+  // N54 (stap J): een rand zonder flap is geen vouwlijn; het papier wordt er langs gesneden (de snede hieronder)
+  const vouwlijnen: [P2, P2][] = (
+    [
+      [[p(x0, y0), p(x1, y0)], f.onder],
+      [[p(x1, y0), p(x1, y1)], f.rechts],
+      [[p(x1, y1), p(x0, y1)], f.boven],
+      [[p(x0, y1), p(x0, y0)], f.links],
+    ] as [[P2, P2], number][]
+  )
+    .filter(([, lengte]) => lengte > 0)
+    .map(([l]) => l);
   // de diagonalen: van elke hoek naar het midden, tot het eind van de langste flap ernaast (s = 1: het midden)
   const s = (fy: number, fx: number) => Math.min(1, Math.max(fy / hb, fx / hl));
   const hoeken: [P2, number, number, number][] = [

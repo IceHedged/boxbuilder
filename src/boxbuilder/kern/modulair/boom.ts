@@ -63,6 +63,8 @@ export interface Niveau {
   module?: Module;
   /** DK1 (MD7): het dek op deze cel: een tussenbodem, of op het bovenste niveau een dichte bovenkant, dekseltje of klep. */
   dek?: Dek;
+  /** DT1 (MD7, MD10): het deurtje in een buitenwand van deze cel. */
+  deur?: Deur;
   /** MR27, DR6 (MD13): de eigen ruimte van deze cel: een vakindeling van H12 met inhoud. Alleen in een cel met een vloer. */
   ruimte?: Ruimte;
 }
@@ -109,6 +111,24 @@ export interface Lade {
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
 }
+
+/** H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. */
+export type DeurScharnier = "links" | "rechts";
+
+/**
+ * H27, 27.17 (bouwplan 0.8.6, MD10): een deurtje in een buitenwand van een cel: de wand (`kant`), de scharnierzijde
+ * (standaard links) en de greep (GP1: lipje, standaard, of knop).
+ */
+export interface Deur {
+  kant: Kant;
+  scharnier: DeurScharnier;
+  greep?: DekGreep;
+  /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
+  knop?: KnopMaat;
+}
+
+/** DT1 (MD10): het deurtje van een cel. */
+export const deurIn = (n: Niveau | undefined): Deur | undefined => n?.deur;
 
 /** MD7: de module in een cel. */
 export type Module = LosseBak | Lade;

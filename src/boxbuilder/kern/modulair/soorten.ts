@@ -5,7 +5,7 @@
 import type { Ontwerp } from "../ontwerp";
 import type { TemplateResultaat } from "../templates/type";
 import { MODULAIR } from "./bouw";
-import type { Dek, Kant } from "./boom";
+import type { Dek, Deur, Kant } from "./boom";
 import { doosMaten } from "./cellen";
 import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
 import { GROEP_LUS } from "./modules";
@@ -169,6 +169,43 @@ function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
   };
 }
 
+/** DT1–DT8, GP1 (bouwplan 0.8.6): de deurtjes in een buitenwand, met hun aanslag (DT5). */
+function deurUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.deuren ?? [];
+  const codes = new Set(soorten.flatMap((d) => [d.code, d.aanslag.code]));
+  const draaien = soorten.flatMap((d) => d.exemplaren.map((e) => e.draai));
+  const soortVan = (id: string) => soorten.find((d) => id.endsWith(`.${d.id}`))!;
+  const kant = (id: string): Kant => soortVan(id).exemplaren[0]!.kant;
+  // DT3: het deurtje komt van buiten in de opening; DT5: de aanslag van binnen tegen de wand
+  const naarBinnen: Record<Kant, [number, number, number]> = { voor: [0, 0, -1], achter: [0, 0, 1], links: [1, 0, 0], rechts: [-1, 0, 0] };
+  const naarWand: Record<Kant, [number, number, number]> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
+  const knop = soorten.find((d) => d.knop)?.knop;
+  return {
+    karton: r.karton.filter((d) => codes.has(d.code)),
+    // GP4: de knop
+    afgeleid: knop ? { [MAAT_KNOP.doorsnee]: knop.doorsnee, [MAAT_KNOP.hoogte]: knop.hoogte } : {},
+    ...deelVan(
+      { r, ids: soorten.flatMap((d) => [d.id, d.aanslag.id]) },
+      (id) => (id.startsWith("aanslagPlaatsen.") ? naarWand : naarBinnen)[kant(id)],
+      // DT4, DT5: de wand van de opening: de lange wand (voor, achter) of de korte wand (links, rechts)
+      (id) => (["achter", "voor"].includes(kant(id)) ? "B" : "C"),
+    ),
+    // DT7, MR29: het deurtje draait naar buiten; AR3 (6): binnen de module sluit het als eerste
+    beweging: (r.scharnieren ?? []).filter((s) => draaien.includes(s.id)).map((s) => ({ soort: "scharnier" as const, scharnier: { ...s, volgorde: s.volgorde + 1 } })),
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => DEURTJE.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** Een ander deurtje op één niveau van een voorbeeld (de Doos met luikjes met het scharnier rechts en een knop). */
+const metDeur = (o: Ontwerp, sleutel: string, deur: Deur): Ontwerp => {
+  const m = o.modulair!;
+  const vak = m.ruimte.inhoud[sleutel]!;
+  return { ...o, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { ...m.ruimte.inhoud, [sleutel]: vak.map((n, i) => (i === 0 ? { ...n, deur } : n)) } } } };
+};
+
 /** Een ander dek op één niveau van een voorbeeld (de Theedoos met een klep, MU16). */
 const metDek = (o: Ontwerp, sleutel: string, dek: Dek): Ontwerp => {
   const m = o.modulair!;
@@ -260,4 +297,20 @@ export const KLEP: ModuleSoort<Ontwerp> = {
   teksten: ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt", "beeld.klepLijm", "beeld.klepPlaats", "beeld.klepAan", "beeld.lipjeLijm", "beeld.lipjePen", "beeld.knop", "beeld.vouwOverOnderrand"],
   meldingen: [{ code: "kader-klep", remedie: "melding.kader-klep.remedie" }],
   tests: ["tests/h27-klep.test.ts", "tests/h27-greep-f.test.ts", "tests/h27-beeld-f.test.ts", "tests/h27-bediening-g.test.ts"],
+};
+
+/** H27, DT1–DT8, GP1 (bouwplan 0.8.6): het deurtje in een buitenwand, met lipje of knop en zijn aanslag. */
+export const DEURTJE: ModuleSoort<Ontwerp> = {
+  id: "deurtje",
+  naam: "module.deurtje",
+  bereken: deurUitvoer,
+  voorbeelden: [voorbeeld("luikjes"), metDeur(voorbeeld("luikjes"), "0.2", { kant: "voor", scharnier: "rechts", greep: "knop" })],
+  begrippen: { [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
+  teksten: ["huitleg.deurtjeBuiten", "huitleg.deurtjeBinnen", "huitleg.aanslagBekleden", "beeld.lipjeLijm", "beeld.lipjePen", "beeld.knop"],
+  meldingen: [
+    { code: "kader-openingLaag", remedie: "weiger.openingLaag.remedie" },
+    { code: "kader-openingSmal", remedie: "weiger.openingSmal.remedie" },
+    { code: "kader-deurDeksel", remedie: "melding.kader-deurDeksel.remedie" },
+  ],
+  tests: ["tests/h27-deurtje.test.ts", "tests/h27-bediening-g.test.ts"],
 };

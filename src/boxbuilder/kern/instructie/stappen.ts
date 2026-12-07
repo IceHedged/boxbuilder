@@ -5,7 +5,7 @@ import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
-import { eigenBlokken, kantelen, kantelMat, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
+import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { vlakkenVan } from "../zicht";
@@ -130,7 +130,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const rond = alle.filter((b) => gast.blokken.includes(b.id));
       const M = kantelMat(rond, alle, open);
       const gekanteld: ReceptContext = { ...c, gekanteld: true, alle: alle.map((b) => transformeer(b, M)), kantel: { M, rechtop: alle } };
-      const naam = `lid.${gast.soort}`;
+      const naam = lidSleutel(gast);
       const ids = new Set(stap.zichtbaar);
       const voorKantel = alle.filter((b) => ids.has(b.id) && !nieuwDeel.blokken.includes(b.id));
       const k0 = new Beelden(c, `samen.${sv.id}`);
@@ -178,7 +178,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const ys = terug.map((x) => x.blok);
       const h = { min: [0, 1, 2].map((i) => Math.min(...ys.map((b) => b.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...ys.map((b) => b.max[i]!))) };
       const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
-      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
       const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatste.groep, zin: zin("beeld.draaiTerug", {}, { actie: naam }), noemt: [naam] });
       b.delen = terug;
       b.symbolen = [{ soort: "omdraaien" }];
@@ -191,7 +191,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     if (kantel && laatst && !blijft) {
       // (een afgesneden wand is weer heel: KH5a)
       const recht = kantelen(laatst.delen.map((y) => y.vol ?? y.blok), kantel, true);
-      const naam = stap.onderdeel ? `lid.${onderdelen.find((x) => x.id === stap.onderdeel)?.soort ?? "bak"}` : "lid.bak";
+      const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
       const b = nieuwBeeld(stap.nummer, beelden.length, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
       b.delen = laatst.delen.map(({ vol: _v, ...x }, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
       b.symbolen = [{ soort: "omdraaien" }];

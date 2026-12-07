@@ -9,7 +9,7 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
-import { bakIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { bakIn, deurIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -264,6 +264,28 @@ export interface LadeInCel {
   strookBoven: number;
 }
 
+/**
+ * H27, 27.17 (bouwplan 0.8.6): een deurtje in een buitenwand van een cel van de doos: de wandplaat, de opening (DT2, een
+ * gat met 8 rondom, naar binnen op 0,5) en het karton van het deurtje (DT3).
+ */
+export interface DeurInCel {
+  bron: Deur;
+  kant: Kant;
+  /** De wandplaat (karton) aan de kant van het deurtje (zoals LC4). */
+  wand: { lengte: number; hoogte: number };
+  /** DT2: de doorsnede van de cel aan die wand (plaatassen: x vanaf de linkerrand van buiten gezien, y vanaf de onderrand). */
+  ruw: Gebied;
+  /** DT2, OP3: de opening; per wand samen met de andere openingen geplaatst. */
+  gebied: Gebied;
+  /** OP3: de opening is kleiner dan 20 (het gereedschap weigert; uit een bestand: een melding). */
+  weigering?: OpeningWeigering;
+  /** DT3: het karton van het deurtje (lengte langs de wand, hoogte), exact en naar beneden op 0,5. */
+  plaat: { lengte: number; hoogte: number; exact: { lengte: number; hoogte: number } };
+}
+
+/** DT3 (voorstel): de spleet aan de scharnierzijde van een deurtje: g = t + 1 (H11.3, H18.1). */
+export const deurSpleet = (t: number) => t + 1;
+
 export interface CelMaten extends NiveauMaat {
   /** MA6 */
   pad: string;
@@ -280,6 +302,8 @@ export interface CelMaten extends NiveauMaat {
   eigen?: { ruimte: RuimteMaten; dragend: boolean; hs: number };
   /** LC1–LC4 (bouwplan 0.8.6): de lade in deze cel (alleen in een cel van de doos). */
   lade?: LadeInCel;
+  /** DT1–DT3 (bouwplan 0.8.6): het deurtje in deze cel (alleen in een cel van de doos). */
+  deur?: DeurInCel;
 }
 
 export interface RuimteMaten {
@@ -317,7 +341,10 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
       ...v,
       niveaus: v.niveaus.map((n): CelMaten => {
         const stappen = [...voor, { rij: v.rij, vak: v.vak, niveau: n.niveau }];
-        const cel: CelMaten = { ...n, pad: maakPad(stappen), segment: voor.length === 0 ? SEGMENT_DOOS : pad, rij: v.rij, vak: v.vak };
+        const basis: CelMaten = { ...n, pad: maakPad(stappen), segment: voor.length === 0 ? SEGMENT_DOOS : pad, rij: v.rij, vak: v.vak };
+        // DT1, DT2: een deurtje in een cel van de doos (zonder eigen ruimte)
+        const deur = voor.length === 0 && !n.bron.ruimte ? deurIn(n.bron) : undefined;
+        const cel: CelMaten = deur ? { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) } : basis;
         // MR27, DR6 (MD13, DR10): een cel met een eigen ruimte heeft zelf geen module
         if (n.bron.ruimte) {
           const boven = v.niveaus[n.niveau + 1];
@@ -344,7 +371,8 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
     })),
   };
   if (voor.length > 0) return uit;
-  // OP3, LC4 (stap I): de gedeeltelijke openingen van de lades per wand samen plaatsen; de lade volgt haar opening
+  // OP3, LC4 (stap I), DT2 (stap J): de gedeeltelijke openingen van de lades en de deurtjes per wand samen plaatsen; de
+  // lade volgt haar opening, het deurtje past erin
   const geplaatst = plaatsLadeOpeningen(uit.vakken.flatMap((v) => v.niveaus), netto, t, p, sl);
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
   return { ...uit, vakken: uit.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => per.get(c.pad) ?? c) })) };
@@ -399,6 +427,35 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
 }
 
 /**
+ * H27, DT2, DT3 (bouwplan 0.8.6): het deurtje in een cel van de doos. De ruwe opening is de doorsnede van de cel aan de
+ * wand (tussen de steunen; van haar vloer tot het dek of het niveau erboven); de plaatsing (OP3: 8 rondom, naar binnen
+ * op 0,5) volgt per wand in `plaatsLadeOpeningen`.
+ */
+function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: number, p: number): DeurInCel {
+  const kant = bron.kant;
+  const langsY = kant === "voor" || kant === "achter";
+  const wand = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
+  const naar = naarPlaat(kant, netto, t, p);
+  const [u0, u1] = langsY ? [n.x, n.x + n.netto.lengte] : [n.y, n.y + n.netto.breedte];
+  const hoogte = n.moduleHoogte ?? n.netto.hoogte;
+  const ruw: Gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0: t + p + n.vloer, y1: t + p + n.vloer + hoogte };
+  const { openingen, weigering } = plaatsOpeningen([ruw], { lengte: wand.lengte, breedte: wand.hoogte }, "binnen");
+  const gebied = openingen[0]!;
+  return { bron, kant, wand, ruw, gebied, ...(weigering ? { weigering } : {}), plaat: deurPlaat(gebied, t, p) };
+}
+
+/**
+ * DT3: het deurtje in de opening (karton): de opening is bekleed (2p kleiner); speling MS5 (1,0) aan de vrije zijden,
+ * aan de scharnierzijde de spleet g = t + 1; het deurtje zelf is bekleed (2p); naar beneden op 0,5. Voorbeeld: opening
+ * 70 × 56: 70 − 0,4 − 1,0 − 3 − 0,4 = 65,2 → 65; 56 − 0,4 − 2,0 − 0,4 = 53,2 → 53.
+ */
+function deurPlaat(o: Gebied, t: number, p: number): DeurInCel["plaat"] {
+  const lengte = o.x1 - o.x0 - 2 * p - DEK_PAS.dekseltje - deurSpleet(t) - 2 * p;
+  const hoogte = o.y1 - o.y0 - 2 * p - 2 * DEK_PAS.dekseltje - 2 * p;
+  return { lengte: rondKarton(lengte, "in"), hoogte: rondKarton(hoogte, "in"), exact: { lengte, hoogte } };
+}
+
+/**
  * MD15, V49 (stap I): van een maat dwars in de netto ruimte (x langs de lengte voor een wand voor of achter, y langs de
  * breedte voor links of rechts) naar x in de wandplaat, vanaf haar linkerrand van buiten gezien. B (voor en achter) loopt
  * over de koppen van C (Li + 2t); C (links en rechts) ligt ertussen (Wi). Voor: links = −x; achter: links = +x; links:
@@ -418,13 +475,23 @@ function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: numb
  */
 function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p: number, sl: number): CelMaten[] {
   const deel = cellen.filter((c) => c.lade && !c.lade.vol && c.lade.gebied);
-  if (deel.length === 0) return cellen;
+  const deuren = cellen.filter((c) => c.deur);
+  if (deel.length === 0 && deuren.length === 0) return cellen;
   const nieuw = new Map<string, LadeInCel>();
+  const nieuweDeur = new Map<string, DeurInCel>();
   for (const kant of ["voor", "rechts", "achter", "links"] as const) {
     const hier = deel.filter((c) => c.lade!.kant === kant);
-    if (hier.length === 0) continue;
-    const wand = hier[0]!.lade!.wand;
-    const { openingen, weigering } = plaatsOpeningen(hier.map((c) => c.lade!.gebied!), { lengte: wand.lengte, breedte: wand.hoogte }, "buiten");
+    const deurHier = deuren.filter((c) => c.deur!.kant === kant);
+    if (hier.length === 0 && deurHier.length === 0) continue;
+    const wand = hier[0]?.lade!.wand ?? deurHier[0]!.deur!.wand;
+    // OP3: alle openingen van een wand samen (10 ertussen); een lade naar buiten op 0,5 (LC4), een deurtje naar binnen (DT2)
+    const geplaatst = plaatsOpeningen([...hier.map((c) => c.lade!.gebied!), ...deurHier.map((c) => c.deur!.ruw)], { lengte: wand.lengte, breedte: wand.hoogte }, [...hier.map(() => "buiten" as const), ...deurHier.map(() => "binnen" as const)]);
+    const weigering = geplaatst.weigering;
+    const openingen = geplaatst.openingen;
+    deurHier.forEach((c, i) => {
+      const gb = openingen[hier.length + i]!;
+      nieuweDeur.set(c.pad, { ...c.deur!, gebied: gb, plaat: deurPlaat(gb, t, p), ...(weigering ? { weigering } : {}) });
+    });
     const naar = naarPlaat(kant, netto, t, p);
     hier.forEach((c, i) => {
       const lc = c.lade!;
@@ -452,7 +519,7 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
       });
     });
   }
-  return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : c));
+  return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : nieuweDeur.has(c.pad) ? { ...c, deur: nieuweDeur.get(c.pad)! } : c));
 }
 
 /** De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. */
