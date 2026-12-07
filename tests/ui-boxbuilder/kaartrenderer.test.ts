@@ -11,17 +11,17 @@ import { GROEPEN, sleutelVan } from "../../src/boxbuilder/ui/hoofdmenu/groepen";
 const r = (id: TemplateId, preset?: string) => berekenTemplate(nieuwOntwerpVan(id, "nl", preset));
 
 describe("BB-B7, HM2: de groepen templates (bouwplan 0.8.5, MU12: de derde groep Modulair)", () => {
-  it("Dozen (13), Kasten en lades (7) en Modulair (6: MU26 van het bouwplan 0.8.6), elke kaart precies één keer", () => {
+  it("Dozen (13), Kasten en lades (7) en Modulair (7: MU26 van het bouwplan 0.8.6), elke kaart precies één keer", () => {
     // G4 (bouwplan 0.8.5): 19 kaarten in 0.8.4; 0.8.5 voegt de groep Modulair toe (Lege basisdoos, Naaidoos, Schrijfdoos)
-    // en de Magneetdoos in de groep Dozen (H28, MG14): 12 → 13 dozen, 23 kaarten; 0.8.6 (MU26): 25; stap J (V90): 26
+    // en de Magneetdoos in de groep Dozen (H28, MG14): 12 → 13 dozen, 23 kaarten; 0.8.6 (MU26): 25; stap J (V90): 26; stap L: 27
     expect(GROEPEN.map((g) => [g.id, g.kaarten.length])).toEqual([
       ["dozen", 13],
       ["kasten", 7],
-      ["modulair", 6],
+      ["modulair", 7],
     ]);
-    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes"]);
+    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos"]);
     const alle = GROEPEN.flatMap((g) => g.kaarten);
-    expect(new Set(alle).size).toBe(26);
+    expect(new Set(alle).size).toBe(27);
     expect([...alle].sort()).toEqual(KAARTEN.map(sleutelVan).sort());
   });
 

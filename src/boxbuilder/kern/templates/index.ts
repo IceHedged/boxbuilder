@@ -248,6 +248,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "theedoos", naam: "preset.theedoos" },
   // Bouwplan 0.8.6, MU26 (K9, V90): de Doos met luikjes (deurtje, stap J)
   { template: "modulair", preset: "luikjes", naam: "preset.luikjes" },
+  // Bouwplan 0.8.6, MU26 (K5, K9, V90): de Ladedoos (vaste vakken op een tussenbodem, stap L)
+  { template: "modulair", preset: "ladedoos", naam: "preset.ladedoos" },
 ];
 
 /**

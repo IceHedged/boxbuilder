@@ -88,6 +88,32 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Ladedoos (bouwplan 0.8.6, MU26, K5, K9, V90; img/0.8.5/modulair_d1.jpg): bak 240 × 150 × 80 zonder deksel, één vak;
+   * niveau 1 van 30 met een lade voor onder een tussenbodem; niveau 2 een cel met een eigen ruimte van drie vakken
+   * (1 : 1 : 2, MR27): vak 1 en 2 open, vak 3 een lade rechts onder een dichte bovenkant (LC1, LC2). Een kaart sinds stap L.
+   */
+  ladedoos: {
+    invoer: { Li: 240, Wi: 150, Hi: 80 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(30), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } },
+            {
+              ruimte: {
+                vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }, { aandeel: 2 }] }] },
+                inhoud: { "0.2": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "rechts" } }] },
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

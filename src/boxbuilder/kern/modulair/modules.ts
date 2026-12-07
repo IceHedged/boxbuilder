@@ -112,6 +112,11 @@ export interface SteunSoort {
   richel?: true;
   /** DK4, DK10: de steunen staan op de tussenbodem boven dit niveau (vanaf 1); zonder: op de bodem. */
   op?: number;
+  /**
+   * K5, DK4 (stap L): de steunen staan op de vloer van een eigen ruimte (MD13) en die ligt op een tussenbodem: de
+   * samenvoeging "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg, HM2).
+   */
+  opDek?: string;
   gastheer: string;
   vak: number;
   /** De codes in de stuklijst: één per maat (lengte × hoogte). */
@@ -155,6 +160,8 @@ export interface DekPlaats {
   breedte: number;
   /** DK10: de blokken van de drager waarop het dek ligt: lijm op hun bovenkant. */
   dragers: string[];
+  /** K5 (stap L): het dek ligt in een vak van een eigen ruimte (MD13): het segment van die ruimte (haar schotten eerst). */
+  inRuimte?: string;
 }
 
 /** KP2–KP7 (bouwplan 0.8.6): één dekseltje of klep in een cel. */
@@ -211,6 +218,8 @@ export interface CelRuimte {
   /** DR6: de schotten dragen het niveau of het dek erboven; `hs`: hun hoogte (karton). */
   dragend: boolean;
   hs: number;
+  /** K5, DK4 (stap L): de cel ligt op een tussenbodem: de samenvoeging "dek plaatsen" daarvan (de schotten erna, HM2). */
+  opDek?: string;
 }
 
 /** H27, LC7, LC8 (bouwplan 0.8.6): een lade in een cel van de doos. */
@@ -363,10 +372,18 @@ interface BakVerzameld {
   duim?: number;
   exemplaren: BakExemplaar[];
 }
+/** K5, DK4 (stap L): een tussenbodem als vloerplaat: de gastheer, het vak en het niveau eronder (vanaf 1). */
+interface Vloerplaat {
+  gast: number;
+  vak: number;
+  niveau: number;
+}
 interface SteunVerzameld {
   sleutel: string;
   gast: number;
   vak: number;
+  /** K5 (stap L): de vloer van de ruimte van dit vak is een tussenbodem (een eigen ruimte op een tussenbodem). */
+  vloer?: Vloerplaat;
   exemplaren: { oorsprong: Vec3; x: number; y: number; b: number; h: number; steunen: Steun[]; paden: string[] }[];
 }
 
@@ -381,18 +398,29 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const cellen: CelPlaats[] = [];
 
   // 1. verzamelen: gelijke bakken in dezelfde gastheer zijn één soort (MR21: hun stappen samen, × n)
-  const celRuimtes: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number }[] = [];
-  const dekken: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number; rect: { x: number; y: number; b: number; h: number } }[] = [];
+  const celRuimtes: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number; vloer?: Vloerplaat }[] = [];
+  const dekken: { cel: CelMaten; vak: number; oorsprong: Vec3; gast: number; rect: { x: number; y: number; b: number; h: number }; inRuimte?: string }[] = [];
   const kleppen: KlepCel[] = [];
   const ladeCellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto: RuimteMaten["netto"] }[] = [];
   const deurCellen: DeurCel[] = [];
-  const loop = (rm: RuimteMaten, o: Vec3, gast: number) => {
+  // V111 (voorstel, stap L): de vakken van een eigen ruimte (MD13) tellen door na de vakken van de ruimte van hun
+  // gastheer (de doos: vak 1; de drie vakken van de eigen ruimte daarin: vak 2, 3, 4). Zo heeft elk vak een eigen nummer
+  // in de namen van de onderdelen ("Steunen in vak 4"), ook als de eigen ruimte zelf "vak 1" heet.
+  const volgend = new Map<number, number>();
+  /** `basisNr`: het nummer vóór het eerste vak van een eigen ruimte; `vloer0`: de tussenbodem onder die ruimte (K5). */
+  const loop = (rm: RuimteMaten, o: Vec3, gast: number, basisNr?: number, vloer0?: Vloerplaat) => {
+    if (basisNr === undefined) volgend.set(gast, rm.vakken.length);
     for (const v of rm.vakken) {
-      const vakNr = nummer(rm, v.rij, v.vak);
+      const vakNr = (basisNr ?? 0) + nummer(rm, v.rij, v.vak);
+      // DK4: de vloerplaat onder niveau i: de hoogste tussenbodem eronder in dit vak, anders die onder de ruimte (K5)
+      const vloerOnder = (i: number): Vloerplaat | undefined => {
+        for (let k = i - 1; k >= 0; k--) if (v.niveaus[k]!.dek?.tussen) return { gast, vak: vakNr, niveau: k + 1 };
+        return vloer0;
+      };
       if (v.steunen.length) {
-        const sleutel = `${gast}|${v.rij}.${v.vak}`;
+        const sleutel = `${gast}|${vakNr}`;
         let s = steunen.find((x) => x.sleutel === sleutel);
-        if (!s) steunen.push((s = { sleutel, gast, vak: vakNr, exemplaren: [] }));
+        if (!s) steunen.push((s = { sleutel, gast, vak: vakNr, ...(vloer0 ? { vloer: vloer0 } : {}), exemplaren: [] }));
         s.exemplaren.push({ oorsprong: o, x: v.x, y: v.y, b: v.b, h: v.h, steunen: v.steunen, paden: v.niveaus.map((n) => n.pad) });
       }
       for (const n of v.niveaus) {
@@ -400,7 +428,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         const min: Vec3 = [o[0] + n.x, o[1] + n.vloer, o[2] + n.y];
         cellen.push({ pad: n.pad, diepte: rm.diepte, vak: vakNr, niveau: n.niveau, min, max: [min[0] + n.netto.lengte, min[1] + n.netto.hoogte, min[2] + n.netto.breedte], bak: !!n.bak });
         // DK1 (bouwplan 0.8.6): een vast dek op de cel (de soorten los, klep en dekseltje komen met hun stap)
-        if (n.dek && n.bron.dek?.soort === "vast") dekken.push({ cel: n, vak: vakNr, oorsprong: o, gast, rect: { x: v.x, y: v.y, b: v.b, h: v.h } });
+        if (n.dek && n.bron.dek?.soort === "vast") dekken.push({ cel: n, vak: vakNr, oorsprong: o, gast, rect: { x: v.x, y: v.y, b: v.b, h: v.h }, ...(basisNr !== undefined ? { inRuimte: rm.segment } : {}) });
         // KP2–KP7 (bouwplan 0.8.6): een dekseltje of een klep op het bovenste niveau
         else if (n.dek) kleppen.push({ cel: n, vak: vakNr, oorsprong: o, gast, rect: { x: v.x, y: v.y, b: v.b, h: v.h }, steunen: v.steunen, Hr: rm.Hr });
         // LC1–LC4 (bouwplan 0.8.6): een lade in een cel van de doos
@@ -409,8 +437,11 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         if (n.deur && !n.deur.weigering) deurCellen.push({ cel: n, vak: vakNr, oorsprong: o, netto: rm.netto });
         // MR27, DR6 (MD13): de eigen ruimte van de cel begint op haar vloer, in haar hoek; haar cellen horen bij dezelfde gastheer
         if (n.eigen) {
-          celRuimtes.push({ cel: n, vak: vakNr, oorsprong: min, gast });
-          loop(n.eigen.ruimte, min, gast);
+          const vloer = vloerOnder(n.niveau);
+          celRuimtes.push({ cel: n, vak: vakNr, oorsprong: min, gast, ...(vloer ? { vloer } : {}) });
+          const start = volgend.get(gast) ?? 0;
+          volgend.set(gast, start + n.eigen.ruimte.vakken.length);
+          loop(n.eigen.ruimte, min, gast, start, vloer);
           continue;
         }
         if (!n.bak) continue;
@@ -439,6 +470,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   // TS4, MH4: één losse bak heet "Losse bak"; meer soorten krijgen een nummer
   const bakId = (k: number) => `${bakken[k]!.schuif ? "schuifbak" : "losseBak"}${bakken.length > 1 ? k + 1 : ""}`;
   const gastId = (g: number) => (g < 0 ? "bak" : bakId(g));
+  // K5, DK4 (stap L): de samenvoeging "dek plaatsen" van een tussenbodem (zie de dekken hieronder)
+  const dekPlaatsenVan = (x: Vloerplaat) => `dekPlaatsen.tussenbodem.${gastId(x.gast)}.${x.vak}.${x.niveau}`;
 
   const uit: ModuleDelen = { karton: [], blokken: [], bekleding: [], segmenten: {}, band: [], plan: { bakken: [], steunen: [], cellen }, hulpmiddelen: [], meldingen: [], lades: [], scharnieren: [], linnenScharnieren: [] };
 
@@ -458,7 +491,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   );
   groepen.forEach(({ s, richel, op }) => {
     const id = `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
-    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
+    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : s.vloer ? { opDek: dekPlaatsenVan(s.vloer) } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
     const ids: string[] = [];
     const prefix = richel ? CODE_RICHEL : CODE_STEUN;
     // H12.2: elke maat (lengte × hoogte) heeft haar eigen code in de stuklijst: ST1, ST2 …
@@ -650,7 +683,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         extra: { schotten: papier },
       }),
     );
-    (uit.plan.celRuimtes ??= []).push({ segment, gastheer: gastId(c.gast), vak: c.vak, niveau, dragend: e.dragend, hs: e.hs });
+    (uit.plan.celRuimtes ??= []).push({ segment, gastheer: gastId(c.gast), vak: c.vak, niveau, dragend: e.dragend, hs: e.hs, ...(c.vloer ? { opDek: dekPlaatsenVan(c.vloer) } : {}) });
     schottenVan.set(segment, schotten);
   });
 
@@ -686,7 +719,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0 } },
       }),
     );
-    (uit.plan.dekken ??= []).push({ id, gastheer, tussen, pad: d.cel.pad, vak: d.vak, niveau, blok: code, code, lengte: L, breedte: B, dragers });
+    (uit.plan.dekken ??= []).push({ id, gastheer, tussen, pad: d.cel.pad, vak: d.vak, niveau, blok: code, code, lengte: L, breedte: B, dragers, ...(d.inRuimte ? { inRuimte: d.inRuimte } : {}) });
     // DK7 (MR6, MR14): de cel onder een vast dek zonder lade en zonder deurtje is niet bereikbaar; de app weigert niet
     if (!d.cel.lade && !(d.cel.deur && !d.cel.deur.weigering)) uit.meldingen.push({ code: "niet-bereikbaar", waarden: { vak: d.vak, niveau } });
   });
@@ -944,7 +977,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const samen: SamenDef[] = [];
   const plaatsenId = (x: SteunSoort) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`;
   // DK4, DK10 (bouwplan 0.8.6): steunen op een tussenbodem komen ná "dek plaatsen" van die tussenbodem (niet `eerst`)
-  const opTussenbodem = (x: SteunSoort) => (x.op ? { na: [`dekPlaatsen.tussenbodem.${x.gastheer}.${x.vak}.${x.op}`] } : { eerst: true as const });
+  // K5 (stap L): steunen in een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem
+  const opTussenbodem = (x: SteunSoort) => (x.op ? { na: [`dekPlaatsen.tussenbodem.${x.gastheer}.${x.vak}.${x.op}`] } : x.opDek ? { na: [x.opDek] } : { eerst: true as const });
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
   for (const s of plan.steunen.filter((x) => !x.richel)) {
     const zijden = new Set(s.exemplaren[0]!.map((x) => x.zijde));
@@ -1008,11 +1042,13 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     const onder = plan.bakken.filter((b) => b.exemplaren.some((e) => zelfdeVak(d, b.gastheer, e.vak) && e.niveau <= d.niveau)).map(passen);
     // DK4: onder een tussenbodem alleen de dragers die lager staan (de steunen erop komen erna)
     const dragers = plan.steunen.filter((x) => x.gastheer === d.gastheer && x.vak === d.vak && (!d.tussen || (x.op ?? 0) < d.niveau)).map(plaatsenId);
+    // K5 (stap L): een dek in een vak van een eigen ruimte komt ná de schotten van die ruimte (het dek ligt ertussen)
+    const schotten = d.inRuimte && plan.celRuimtes?.some((c) => c.segment === d.inRuimte) ? [`schottenPlaatsen.${d.inRuimte}`] : [];
     samen.push({
       id,
       delen: [d.gastheer, d.id],
       verbinding: "lijm",
-      na: [...dragers, ...onder],
+      na: [...dragers, ...onder, ...schotten],
       dek: d,
       kop: { sleutel: "samen.dekPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
       uitleg: { sleutel: d.tussen ? "samen.dekPlaatsen.uitlegTussen" : "samen.dekPlaatsen.uitleg", waarden: { l: String(d.lengte).replace(".", ","), b: String(d.breedte).replace(".", ",") } },
@@ -1038,7 +1074,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // LC8: de lade blijft daarna in de doos (zij staat erbij als het deksel komt)
       blijftIn: true,
       na: [...dragers, ...dekken, ...basisNa],
-      kop: { sleutel: "samen.ladePassen.kop" },
+      // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
+      kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
       uitleg: { sleutel: "samen.ladePassen.uitleg" },
     });
   }

@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
-import { buitenwanden, doosMaten } from "./cellen";
+import { buitenwanden, doosMaten, vakInDoos } from "./cellen";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
@@ -356,13 +356,16 @@ function normaliseerCel(m: Modulair, pad: string): Modulair {
 function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | Weigering {
   const cel = celOp(m, pad);
   if (!cel) return weiger("cel");
-  // LC1 (c): een cel in een losse bak; ook een cel in de eigen ruimte van een cel (DR10) staat niet aan een wand van de doos
-  if (cel.bakken > 0) return weiger(bakIn(celOp(m, pad.split("/")[0]!)?.niveau) ? "ladeInBak" : "ladeVakken");
+  // LC1 (c): een cel in een losse bak staat niet aan een wand van de doos. K5, MR26 (stap L): een cel in de eigen ruimte
+  // van een cel van de doos (MD13) wel, als haar vak een buitenwand raakt; dieper (een eigen ruimte in een eigen
+  // ruimte) niet
+  if (cel.bakken > 0 && bakIn(celOp(m, pad.split("/")[0]!)?.niveau)) return weiger("ladeInBak");
+  if (cel.bakken > 1) return weiger("ladeVakken");
   if (bakIn(cel.niveau)) return weiger("celVol");
   // DR10, LC2: een cel met een eigen ruimte heeft geen lade
   if (cel.niveau.ruimte) return weiger("ladeVakken");
   const doos = doosMaten({ ...o, modulair: m });
-  const v = doos.vakken.find((x) => x.rij === cel.stap.rij && x.vak === cel.stap.vak);
+  const v = vakInDoos(doos, pad);
   if (!v) return weiger("cel");
   const wanden = buitenwanden(v, doos.netto);
   // de reden waarom een kant niet kan; undefined: hij kan

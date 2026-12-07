@@ -371,11 +371,45 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
     })),
   };
   if (voor.length > 0) return uit;
+  // K5, MR26, LC1 (stap L): een lade in een vak van de eigen ruimte van een cel van de doos (MD13). Haar vak, haar opening
+  // en de wand zijn die van de doos: de cel gemeten vanaf de hoek van de doos (x, y) en vanaf haar bodem (de vloer).
+  const binnen: CelMaten[] = [];
+  const metBinnen = uit.vakken.map((v) => ({
+    ...v,
+    niveaus: v.niveaus.map((n): CelMaten => {
+      if (!n.eigen) return n;
+      const er = n.eigen.ruimte;
+      const vakken = er.vakken.map((iv) => ({
+        ...iv,
+        niveaus: iv.niveaus.map((c): CelMaten => {
+          const lade = ladeIn(c.bron);
+          if (!lade || c.bron.ruimte) return c;
+          const inDoos: CelMaten = { ...c, x: n.x + c.x, y: n.y + c.y, vloer: n.vloer + c.vloer };
+          const lc = ladeInCel(lade, inDoos, { x: n.x + iv.x, y: n.y + iv.y, b: iv.b, h: iv.h }, netto, Hr, t, p, sl);
+          binnen.push({ ...inDoos, lade: lc });
+          return { ...c, lade: lc };
+        }),
+      }));
+      return { ...n, eigen: { ...n.eigen, ruimte: { ...er, vakken } } };
+    }),
+  }));
   // OP3, LC4 (stap I), DT2 (stap J): de gedeeltelijke openingen van de lades en de deurtjes per wand samen plaatsen; de
   // lade volgt haar opening, het deurtje past erin
-  const geplaatst = plaatsLadeOpeningen(uit.vakken.flatMap((v) => v.niveaus), netto, t, p, sl);
+  const geplaatst = plaatsLadeOpeningen([...metBinnen.flatMap((v) => v.niveaus), ...binnen], netto, t, p, sl);
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
-  return { ...uit, vakken: uit.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => per.get(c.pad) ?? c) })) };
+  // (een cel in een eigen ruimte houdt haar eigen maten; alleen haar lade komt uit de plaatsing)
+  const binnenLade = (c: CelMaten): CelMaten => (c.lade && per.get(c.pad)?.lade ? { ...c, lade: per.get(c.pad)!.lade! } : c);
+  return {
+    ...uit,
+    vakken: metBinnen.map((v) => ({
+      ...v,
+      niveaus: v.niveaus.map((c) => {
+        const x = per.get(c.pad) ?? c;
+        if (!x.eigen) return x;
+        return { ...x, eigen: { ...x.eigen, ruimte: { ...x.eigen.ruimte, vakken: x.eigen.ruimte.vakken.map((iv) => ({ ...iv, niveaus: iv.niveaus.map(binnenLade) })) } } };
+      }),
+    })),
+  };
 }
 
 const EPS = 1e-6;
@@ -520,6 +554,23 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
     });
   }
   return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : nieuweDeur.has(c.pad) ? { ...c, deur: nieuweDeur.get(c.pad)! } : c));
+}
+
+/**
+ * H27, MR26, MR27 (bouwplan 0.8.6, stap L): het vak van een cel in de ruimte van de doos (x langs de lengte, y langs de
+ * breedte, vanaf de hoek van de netto ruimte). Een cel van de doos: haar vak. Een cel in de eigen ruimte van een cel van
+ * de doos (MD13): haar vak, verschoven naar de hoek van die cel. Anders (een losse bak ertussen): undefined.
+ */
+export function vakInDoos(doos: RuimteMaten, pad: string): { x: number; y: number; b: number; h: number } | undefined {
+  const [eerste, tweede, ...rest] = pad.split("/");
+  if (rest.length) return undefined;
+  for (const v of doos.vakken)
+    for (const n of v.niveaus) {
+      if (n.pad === pad) return { x: v.x, y: v.y, b: v.b, h: v.h };
+      if (tweede === undefined || n.pad !== eerste || !n.eigen) continue;
+      for (const iv of n.eigen.ruimte.vakken) if (iv.niveaus.some((c) => c.pad === pad)) return { x: n.x + iv.x, y: n.y + iv.y, b: iv.b, h: iv.h };
+    }
+  return undefined;
 }
 
 /** De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. */

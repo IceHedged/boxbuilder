@@ -766,6 +766,8 @@
   let weigering = $state<{ tekst: string; x: number; y: number } | null>(null);
   /** MU9: de schuif Uit elkaar (0 … 1) */
   let uit = $state(0);
+  /** K7, MU27 (bouwplan 0.8.6, stap L): de schuif Doorsnede (0 = geen, 1 = tot de achterwand); alleen de weergave */
+  let doorsnede = $state(0);
   /** MU13: de naam van de laatste handeling op de opbouw */
   let celNaam = "";
   // H27, MU10: de netto maat van de gekozen cel staat op het model (lengte, breedte, hoogte)
@@ -1363,6 +1365,11 @@
         <Icoon naam="uit-elkaar" maat={20} />
         <input type="range" min="0" max="1" step="0.01" data-uit-elkaar aria-label={t("box.studio.uitElkaar")} disabled={!uitKan || vrij || staat.weergave !== "3d"} value={uit} oninput={(e) => zetUit(e.currentTarget.valueAsNumber)} />
       </label>
+      <!-- K7, MU27 (stap L): Doorsnede: een snijvlak evenwijdig aan de voorwand, van voor naar achter -->
+      <label class="uit" data-tip={t("box.studio.doorsnede")}>
+        <Icoon naam="doorsnede" maat={20} />
+        <input type="range" min="0" max="0.95" step="0.01" data-doorsnede aria-label={t("box.studio.doorsnede")} disabled={staat.weergave !== "3d"} value={doorsnede} oninput={(e) => (doorsnede = e.currentTarget.valueAsNumber)} />
+      </label>
     {/if}
     <span class="streep"></span>
     <!-- 6.4: de optiezone volgt het gereedschap en de keuze -->
@@ -1469,7 +1476,7 @@
         blokken={[...blokkenInBeeld, ...sluitDelen, ...magneetDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
         kleuren={{ pen: PEN, band: linnenKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
-        vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht}
+        vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht} doorsnede={modulair && staat.weergave === "3d" ? doorsnede : 0}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}) }}
         open={openStand} {ladeStand} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
         kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}

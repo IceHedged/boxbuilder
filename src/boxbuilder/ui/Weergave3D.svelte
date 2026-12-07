@@ -14,6 +14,7 @@
     kleuren = {},
     dekselOpen,
     bovenaanzicht = false,
+    doorsnede = 0,
     kader = "",
     beweging,
     open = 0,
@@ -51,6 +52,8 @@
     /** DW2: het gekozen deel (blok-id) */
     gekozen?: string | null;
     bovenaanzicht?: boolean;
+    /** K7, MU27 (bouwplan 0.8.6, stap L): de doorsnede, 0 = geen, 1 = tot de achterwand. */
+    doorsnede?: number;
     /** Verandert deze waarde (bijv. de template), dan zet de camera zich opnieuw om het model. */
     kader?: string;
     /** Hoofdstuk 9: scharnieren en lades, de schuif "open – dicht" en de stand van elke lade. */
@@ -155,6 +158,12 @@
 
   $effect(() => {
     weergave?.zetBovenaanzicht(bovenaanzicht);
+  });
+
+  $effect(() => {
+    weergave?.zetDoorsnede(doorsnede);
+    // rooktest (MU27): de stand is af te lezen
+    if (houder) houder.dataset.doorsnede = String(Math.round(doorsnede * 1000) / 1000);
   });
 
   $effect(() => {

@@ -208,8 +208,9 @@ function schottenPerSegment(
       delen: [gastheer, id],
       verbinding: "inzet",
       segment: segmenten[0]!,
-      // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt
-      eerst: true,
+      // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt. K5, DK4
+      // (stap L): een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg)
+      ...(cel?.opDek ? { na: [cel.opDek] } : { eerst: true as const }),
       ...(cel ? { celRuimte: cel.segment } : {}),
       kop: cel
         ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }

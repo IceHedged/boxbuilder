@@ -434,6 +434,30 @@ function k086(met: (naam: string, stappen: [Gereedschap, string][]) => Compositi
   ];
 }
 
+/**
+ * Bouwplan 0.8.6, stap L (K5, MR27, DR6, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem, met een lade of een dek in
+ * haar vakken: de Ladedoos met het gereedschap gemaakt (twee maten), een lade links of voor in een vak van de eigen
+ * ruimte, twee lades in één eigen ruimte, een losse bak en een dek zonder lade (DK7) op de tussenbodem.
+ */
+function l086(met: (naam: string, stappen: [Gereedschap, string][], maat?: (typeof MODULAIR_MATEN)[number]) => Compositie): Compositie[] {
+  const lade = (kant: "voor" | "achter" | "links" | "rechts") => ({ soort: "lade", kant }) as Gereedschap;
+  const dek = (pad: string): [Gereedschap, string] => [{ soort: "dek", dek: { soort: "vast" } } as unknown as Gereedschap, pad];
+  const vakken = (richting: "lengte" | "breedte", n: number[]): [Gereedschap, string] => [{ soort: "indeling", vakindeling: gelijkeIndeling(richting, n) }, "0.0.1"];
+  // niveau 1 van 30 hoog met een tussenbodem (DK1) en een lade voor; niveau 2 krijgt de vakken
+  const onder: [Gereedschap, string][] = [[{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 30 }, "0.0.0"], dek("0.0.0"), [lade("voor"), "0.0.0"]];
+  const ladedoos: [Gereedschap, string][] = [...onder, vakken("lengte", [3]), dek("0.0.1/0.2.0"), [lade("rechts"), "0.0.1/0.2.0"]];
+  return [
+    met("ladedoos-gereedschap", ladedoos),
+    met("ladedoos-gereedschap", ladedoos, MODULAIR_MATEN[1]),
+    met("vakken-op-tussenbodem-lade-links", [...onder, vakken("lengte", [3]), dek("0.0.1/0.0.0"), [lade("links"), "0.0.1/0.0.0"]]),
+    // (de lade onder de tussenbodem achter: twee volle openingen boven elkaar in één wand zijn nog geen regel, voorstel V115)
+    met("vakken-op-tussenbodem-lade-voor", [...onder.slice(0, 3), [lade("achter"), "0.0.0"], vakken("breedte", [2]), dek("0.0.1/0.1.0"), [lade("voor"), "0.0.1/0.1.0"]]),
+    met("vakken-op-tussenbodem-twee-lades", [...onder, vakken("lengte", [3]), dek("0.0.1/0.0.0"), [lade("links"), "0.0.1/0.0.0"], dek("0.0.1/0.2.0"), [lade("rechts"), "0.0.1/0.2.0"]]),
+    met("vakken-op-tussenbodem-bak", [...onder, vakken("lengte", [2]), [{ soort: "bak" }, "0.0.1/0.1.0"]]),
+    met("vakken-op-tussenbodem-dek", [...onder, vakken("lengte", [2]), dek("0.0.1/0.0.0")]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -470,6 +494,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...j086(met, twee),
     // bouwplan 0.8.6, stap K (GP1, GP3, GP5, V85, V86): halve maan en duimuitsparing
     ...k086(met, twee),
+    // bouwplan 0.8.6, stap L (K5, MR27, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem
+    ...l086(met),
   ];
 }
 

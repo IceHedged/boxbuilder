@@ -41,6 +41,9 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
   if (alle.length === 0) return [];
   const eigen = new Set(alle.map((x) => x.blok));
   const rest = dicht.filter((b) => !eigen.has(b.id));
+  // DK4, K5 (stap L, eigen controle): steunen op een tussenbodem (ook onder de vloer van een eigen ruimte): de zin noemt
+  // de tussenbodem, niet de bodem; de hoogte is de bovenkant boven die tussenbodem
+  const tb = soort?.op || soort?.opDek ? "Tb" : "";
   const rondes: SteunPlaats[][] = [];
   for (const x of alle) {
     const r = rondes.find((q) => q[0]!.hoogte === x.hoogte && langsX(q[0]!) === langsX(x));
@@ -96,7 +99,7 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     const begin = verplaats(blokken, maal(OMHOOG, d));
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin(`beeld.${meer}Plaats`, { code }, { wand }),
+      zin: zin(`beeld.${meer}Plaats${tb}`, { code }, { wand }),
       noemt: [wand, code],
       delen: [...delenVan(vast, (z) => (doelIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(naast(wachtend, vast), () => "rest"), ...delenVan(begin, () => "actie")],
     });
@@ -116,7 +119,7 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
   const hoogten = [...new Set(alle.map((x) => x.hoogte))].sort((p, q) => q - p);
   const e = uit.voeg({
     soort: "aandrukken",
-    zin: zin(hoogten.length > 1 ? "beeld.steunAanMeer" : "beeld.steunAan", { h: hoogten.map(g).join(" / ") }),
+    zin: zin(`${hoogten.length > 1 ? "beeld.steunAanMeer" : "beeld.steunAan"}${tb}`, { h: hoogten.map(g).join(" / ") }),
     noemt: ["lid.steun"],
     delen: [...delenVan(rest, () => "rest"), ...delenVan(geplaatst, () => "actie")],
     symbolen: [{ soort: "aandrukken" }, ...drogen(c)],

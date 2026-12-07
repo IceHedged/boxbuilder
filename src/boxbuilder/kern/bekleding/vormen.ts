@@ -318,7 +318,15 @@ export function binnenKruis(
     naam: "binnenkruis",
     laag,
     methode: "kruis",
-    contour: zonderDubbel(armen.flatMap((a) => armOmtrek(a, m))),
+    // K5, LC4 (stap L, Ladedoos): twee open kanten naast elkaar (een lade voor en een opening rechts): de hoek van de
+    // bodem tussen die twee kanten hoort bij de omtrek (zonder die hoek sneed de omtrek schuin over de bodem)
+    contour: zonderDubbel(
+      [1, 2, 3, 4].flatMap((k) => {
+        const i = (i0 + k) % 4;
+        if (!open.has(alle[i]!.kant)) return armOmtrek(alle[i]!, m);
+        return open.has(alle[(i + 1) % 4]!.kant) ? [hoeken[(i + 1) % 4]!] : [];
+      }),
+    ),
     vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, m))],
     hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
     naDrogenSnijden: sneden,

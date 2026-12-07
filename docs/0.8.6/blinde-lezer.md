@@ -278,3 +278,30 @@ RECEPT='^(lade\.buiten|losseBak\.buiten)' ONTWERPEN=sieradendoos-halve-maan,naai
 
 - **4 van 4 gelijk.** "Snijd papier P3 bij de halfronde uitsparing in LH1 … stervormig in", "Vouw de ingesneden lipjes van P3 over de rand naar binnen en wrijf aan"; bij de losse bak P2, bij beide uitsparingen.
 - Wat de lezer verder zag: alleen insnijden of ook iets wegsnijden, en hoe ver (de zin zegt "tot 2 mm van de rand"; het beeld heeft geen maat); geen lijmsymbool bij het omvouwen (het vel is al ingesmeerd, zoals bij het omvouwen in een gat, I2); de code P2 staat bij één van de twee uitsparingen (één vel). Geen wijziging.
+
+## Stap L: vaste vakken op een tussenbodem, Ladedoos
+
+Zelfde werkwijze. Steekproef uit `docs/0.8.6/pdf/ladedoos.pdf`: de bak binnen bekleden (het binnenkruis P5 met twee open kanten, de spiegels P6, P7, P8), de tussenbodem plaatsen, de schotten en de steunen op de tussenbodem, en het passen van beide lades. 28 beelden en 3 legenda's in `docs/0.8.6/blind-l/`; de zinnen in `docs/0.8.6/blind-l-steekproef.json`; het antwoord in `docs/0.8.6/blind-l-antwoord.json`.
+
+```
+RECEPT='^(bak\.binnen|samen\.(steunenPlaatsen\.bak\.4|dekPlaatsen\.tussenbodem|schottenPlaatsen|ladePassen))' ONTWERPEN=ladedoos node scripts/blind-085.cjs docs/0.8.6/svg docs/0.8.6/blind-l docs/0.8.6/blind-l-steekproef.json
+```
+
+### Uitkomst (MH10)
+
+- **28 van 28 gelijk in handeling, deel en plaats.** Het binnenkruis P5 (bodem, lange wand, flap, korte wand), de schotten CK1 op de tussenbodem TB1, de steunen ST2 in het vak naast de lade, "op 47 mm" boven de tussenbodem, en de twee lades elk in hun eigen opening (onder WB1, boven WO1).
+- Geen verschil, dus geen herstelling.
+
+### Wat de lezer verder zag (geen verschil in handeling, deel of plaats)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| L-1 | 008, 009 | Hoe ver komt de spiegel P6 naar beneden, en hoe breed is de inslag om de rand bij de opening? | Bestaand recept van de spiegel (stap E). Geen wijziging. |
+| L-2 | 011 | Na P7 op WO1 volgt geen beeld met omvouwen. | P7 heeft geen inslag (de strook onder de opening): klopt. Geen wijziging. |
+| L-3 | 012–014 | De strook P8 is zo smal (3 mm) dat de lijm niet te zien is en de kant van de lat onduidelijk. | Zie **V114** (een strook boven van 3 mm vervalt). |
+| L-4 | 015, 016 | De lijm op de bovenkant van de steunen ST1 is niet te zien; hoe diep TB1 komt. | Bestaand recept "dek plaatsen" (stap D). Geen wijziging. |
+| L-5 | 018 | Geen lijm getekend bij de schotten, geen maat tussen de schotten. | De maten staan in "Nodig" (netto vakmaten); bestaand recept. Geen wijziging. |
+| L-6 | 020 | De lijm is op één wand te zien; krijgt de andere wand ook lijm? | De zin noemt beide wanden; de tweede ligt achter de eerste. Bestaand recept (steunen plaatsen). Geen wijziging. |
+| L-7 | 022 | Is 47 mm de hoogte van ST2 of de afstand tot de bovenrand? | De zin zegt "boven de tussenbodem" (DK4). Geen wijziging. |
+| L-8 | 023, 026 | Het bouwen van de lades en de dichte bovenkant DK2 staan niet in de steekproef. | Klopt (eigen stappen 17, 18 … 28). Geen wijziging. |
+| L-9 | 024, 027 | Het teken rechtsboven: "meet na" of "draaien"? | Bestaand teken (stap E). Geen wijziging. |

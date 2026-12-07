@@ -140,6 +140,9 @@ export class Weergave {
   }
 
   /** Bouwt het model opnieuw op uit de blokken; de kijkhoek blijft staan. */
+  // K7, MU27: de doorsnede (0 … 1) en haar snijvlak (normaal naar achter: alles vóór het vlak valt weg)
+  private doorsnede = 0;
+  private snijvlak: THREE.Plane | null = null;
   private laatste: { blokken: Blok3D[]; kleuren: Record<string, string>; beweging?: Beweging; zijden?: Zijdekleuren; scharnierWeergave?: ScharnierWeergave } = { blokken: [], kleuren: {} };
   /** SZ5: "Half open": elke klep op deze hoek (radialen); null = de schuif "open – dicht" geldt. */
   private vasteHoek: number | null = null;
@@ -454,6 +457,7 @@ export class Weergave {
     }
     this.naToon?.();
 
+    this.pasDoorsnedeToe();
     if (blokken.length === 0) return;
     const alles = omhulling(blokken);
     this.zetDekselStand();
@@ -640,6 +644,30 @@ export class Weergave {
     if (!x) return;
     zetLadeGroep(x, stand);
     this.vraagTeken();
+  }
+
+  /**
+   * K7, MU27 (bouwplan 0.8.6, stap L): de doorsnede. Een snijvlak evenwijdig aan de voorwand; wat ervoor ligt, valt weg.
+   * 0 = geen doorsnede, 1 = tot de achterwand. Alleen de weergave: geen kern, geen invloed op de handleiding.
+   */
+  zetDoorsnede(deel: number): void {
+    this.doorsnede = Math.max(0, Math.min(1, deel));
+    this.pasDoorsnedeToe();
+    this.vraagTeken();
+  }
+
+  /** De diepte van het snijvlak volgt de doos in rust (een open lade of deksel verschuift het niet). */
+  private pasDoorsnedeToe(): void {
+    const blokken = this.laatste.blokken;
+    if (this.doorsnede <= 0 || blokken.length === 0) {
+      this.renderer.clippingPlanes = [];
+      return;
+    }
+    const alles = omhulling(blokken);
+    // de voorkant is +z (MD15); het vlak houdt z ≤ constant
+    this.snijvlak ??= new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    this.snijvlak.constant = alles.max[2] - this.doorsnede * (alles.max[2] - alles.min[2]);
+    this.renderer.clippingPlanes = [this.snijvlak];
   }
 
   /** SL9: camera loodrecht boven het segment; draaien uit, deksel verborgen. */

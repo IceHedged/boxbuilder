@@ -305,6 +305,60 @@ function gedeeldeLengte(vellen: OpenVel[]): number {
   return som;
 }
 
+/**
+ * GB9, doel 3 (voorstel V113, bouwplan 0.8.6 stap L): geen spleet van minder dan 2 mm tussen twee rechthoekige buren
+ * (twee sneden vlak naast elkaar waar één snee kan). Een deel dat aan de andere kant geen buur raakt, schuift tegen de
+ * buur aan; de rest blijft daardoor aan de velrand (GB8), niet als reepje tussen twee delen. Zelfde maatstaf als de
+ * controlelijst (H11, plan 0.6.1). Zonder spleet verandert er niets.
+ */
+function sluitSpleten(v: OpenVel, rand: number): OpenVel {
+  const delen = v.delen.map((d) => ({ ...d }));
+  const recht = (d: Geplaatst) => d.deel.uitslag!.contour.length === 4;
+  const over = (p0: number, p1: number, q0: number, q1: number) => Math.min(p1, q1) - Math.max(p0, q0);
+  const raakt = (p: Geplaatst, kant: "links" | "rechts" | "boven" | "onder") =>
+    delen.some((c) => {
+      if (c === p || !recht(c)) return false;
+      const oy = over(p.y, p.y + p.h, c.y, c.y + c.h) > 1;
+      const ox = over(p.x, p.x + p.b, c.x, c.x + c.b) > 1;
+      if (kant === "links") return oy && Math.abs(c.x + c.b - p.x) < 0.01;
+      if (kant === "rechts") return oy && Math.abs(p.x + p.b - c.x) < 0.01;
+      if (kant === "boven") return ox && Math.abs(c.y + c.h - p.y) < 0.01;
+      return ox && Math.abs(p.y + p.h - c.y) < 0.01;
+    });
+  // schuif p over (dx, dy) als het niets raakt (een polygoon houdt zijn tussenruimte, GB7) en op het vel blijft
+  const schuif = (p: Geplaatst, dx: number, dy: number): boolean => {
+    const x = p.x + dx;
+    const y = p.y + dy;
+    if (x < rand - EPS || y < rand - EPS || x + p.b > v.f.breedte - rand + EPS || y + p.h > v.f.hoogte - rand + EPS) return false;
+    const vrij = delen.every((c) => {
+      if (c === p) return true;
+      const g = recht(c) ? 0 : TUSSENRUIMTE;
+      return over(x, x + p.b, c.x - g, c.x + c.b + g) < 0.01 || over(y, y + p.h, c.y - g, c.y + c.h + g) < 0.01;
+    });
+    if (vrij) Object.assign(p, { x, y });
+    return vrij;
+  };
+  for (let ronde = 0; ronde < 4 * delen.length; ronde++) {
+    let veranderd = false;
+    for (const a of delen.filter(recht))
+      for (const b of delen.filter(recht)) {
+        if (a === b) continue;
+        const gx = b.x - (a.x + a.b);
+        const gy = b.y - (a.y + a.h);
+        if (over(a.y, a.y + a.h, b.y, b.y + b.h) > 1 && gx > 0.01 && gx < 1.99) {
+          if (!raakt(a, "links") && schuif(a, gx, 0)) veranderd = true;
+          else if (!raakt(b, "rechts") && schuif(b, -gx, 0)) veranderd = true;
+        }
+        if (over(a.x, a.x + a.b, b.x, b.x + b.b) > 1 && gy > 0.01 && gy < 1.99) {
+          if (!raakt(a, "boven") && schuif(a, 0, gy)) veranderd = true;
+          else if (!raakt(b, "onder") && schuif(b, 0, -gy)) veranderd = true;
+        }
+      }
+    if (!veranderd) break;
+  }
+  return { ...v, delen };
+}
+
 /** GB12: de grootste vrije rechthoek van een vel (b × h). */
 function grootsteRest(v: OpenVel): { b: number; h: number } | null {
   const r = [...v.vrij].sort((a, c) => c.b * c.h - a.b * a.h)[0];
@@ -343,7 +397,7 @@ function beste(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], rand: nu
       }
     }
   }
-  return { vellen: top!.vellen.map((v) => ({ ...v, delen: pakPapierUit(v.delen) })) };
+  return { vellen: top!.vellen.map((v) => sluitSpleten({ ...v, delen: pakPapierUit(v.delen) }, rand)) };
 }
 
 function naarAftekening(v: OpenVel, maat: VelMaat): Aftekening {

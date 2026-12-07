@@ -754,7 +754,9 @@ export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = ha
       for (const x of stappen.filter((z) => z.onderdeel === gastheer && z.fase === 6 && z.nummer > s.nummer)) fouten.push(`GV1: ${gastheer} binnen bekleden (stap ${x.nummer}) na ${sv.id} (stap ${s.nummer})`);
       for (const x of stappen.filter((z) => z.onderdeel === inzet && z.nummer > s.nummer)) fouten.push(`GV2: ${inzet} stap ${x.nummer} na het plaatsen (stap ${s.nummer})`);
       // N49 (besluit V16): een linnen scharnier onder het papier (`voor`) valt buiten GV4 en N24
-      for (const ander of samenvoegingen.filter((a) => a !== sv && !a.meetNa && !(a.verbinding === "linnen" && a.voor) && a.delen.includes(gastheer) && !isInzet(a, onderdelen))) {
+      // DK4, V112 (voorstel, stap L): een inzet die op een plaat in de gastheer staat (steunen of schotten op een
+      // tussenbodem), komt ná het plaatsen van die plaat (`na`); dat is geen fout
+      for (const ander of samenvoegingen.filter((a) => a !== sv && !a.meetNa && !(a.verbinding === "linnen" && a.voor) && !(sv.na ?? []).includes(a.id) && a.delen.includes(gastheer) && !isInzet(a, onderdelen))) {
         const a = stapVan(ander.id);
         if (a && a.nummer < s.nummer) fouten.push(`GV4: ${ander.id} (stap ${a.nummer}) vóór ${sv.id} (stap ${s.nummer})`);
       }
