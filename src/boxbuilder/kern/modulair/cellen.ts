@@ -413,6 +413,8 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
 }
 
 const EPS = 1e-6;
+/** HS4 (bouwplan 0.8.7, K4): de laagste strook boven een volle opening. */
+export const STROOK_MIN = 8;
 
 /** H27, MR26: de buitenwanden die een vak raakt (geen ander vak ertussen), met OP2: beslaat het vak die hele wand? */
 export function buitenwanden(v: { x: number; y: number; b: number; h: number }, netto: Rechthoek): { kant: Kant; vol: boolean }[] {
@@ -448,7 +450,10 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   // LC4: de opening begint op de vloer (op niveau 1 tot de onderrand: geen strook onder); de strook boven = de wand −
   // (t + p + de vloer + het ladevak), naar beneden op 0,5
   const strookOnder = n.vloer > EPS ? rondKarton(t + p + n.vloer, "in") : 0;
-  const strookBoven = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
+  // HS4 (bouwplan 0.8.7, V114, K4): een strook lager dan 8 vervalt (zij breekt), met haar spiegel; de opening loopt
+  // dan tot de bovenrand
+  const strookRuw = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
+  const strookBoven = strookRuw < STROOK_MIN ? 0 : strookRuw;
   const vol = buitenwanden(v, netto).find((w) => w.kant === kant)?.vol ?? false;
   if (vol) return { bron, kant, vol, soort: "vol", vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
   // LC4, OP2 (stap I): een gedeeltelijke opening: de ruwe doorsnede van het ladevak in de wandplaat (de plaatsing, OP3,

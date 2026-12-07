@@ -326,7 +326,8 @@ describe("LC1: waar: in elke cel van de doos die een buitenwand raakt; anders ge
     // Lege basisdoos, één vak, twee niveaus: de lade voor op niveau 2 is vol (OP2); een lade of deurtje voor op niveau 1
     const twee = alsOntwerp(pasToe(leeg, { soort: "niveau" } as Gereedschap, "0.0.0"));
     const boven = alsOntwerp(pasToe(twee, ladeKant("voor"), "0.0.1"));
-    weigert(boven, ladeKant("voor"), "0.0.0", "openingVol");
+    // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar hebben een eigen weigering
+    weigert(boven, ladeKant("voor"), "0.0.0", "openingBoven");
     weigert(boven, { soort: "deur", kant: "voor" } as Gereedschap, "0.0.0", "openingVol");
     // een andere wand mag
     expect(ladeOp(pasToe(boven, ladeKant("links"), "0.0.0"), "0.0.0")).toBe(true);
@@ -434,14 +435,17 @@ describe("LC4, OP2: een volle opening: de wandplaat aan de kant van de lade word
   it("LC4, DR3: met richels: de achterwand 264 × 112 en de strook boven 264 × 82,5", () => {
     expect(kartonMetLengte(rSierRichel(), 264)).toEqual([[264, 82.5, 1], [264, 112, 1]]);
   });
-  it("LC4, OP2: een lade op niveau 2 (Lege basisdoos): de voorwand wordt een strook onder en een strook boven", () => {
+  it("LC4, OP2, HS4 (bouwplan 0.8.7): een lade op niveau 2 (Lege basisdoos): de voorwand wordt een strook onder; de strook boven is lager dan 8 en vervalt", () => {
     const r = berekenTemplate(leegNiveau2());
     const wanden = kartonMetLengte(r, 204);
-    // de achterwand blijft heel (204 × 72, 1×); de voorwand: 2 stroken, samen lager dan de wand (de opening ertussen)
+    // de achterwand blijft heel (204 × 72, 1×); de voorwand: 1 strook onder (de opening loopt tot de bovenrand, HS4)
     expect(wanden.filter(([, b]) => b === 72).map(([, , n]) => n)).toEqual([1]);
     const stroken = wanden.filter(([, b]) => b < 72);
-    expect(stroken.reduce((s, [, , n]) => s + n, 0)).toBe(2);
+    expect(stroken.reduce((s, [, , n]) => s + n, 0)).toBe(1);
     expect(stroken.reduce((s, [, b, n]) => s + b * n, 0)).toBeLessThan(72);
+    const op = r.modulair!.openingen!.find((x) => x.kant === "voor")!;
+    expect(op.strookBoven).toBe(0);
+    expect(op.z1).toBeCloseTo(op.wand.hoogte, 6);
   });
   it("OP2: een gedeeltelijke opening (3 vakken, lade voor in vak 2): stap I bouwt haar (LC4: uitsparing 61 × 29,5)", () => {
     // bouwplan 0.8.6, stap I: zie tests/h27-lade-i.test.ts

@@ -704,8 +704,11 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // H2, BK1, OP2 (stap I): een strook rondom met openingen: de panelen staan in de volgorde achter, rechts, voor, links,
   // vanaf de naad achter-links (de overlap). Bij gelijke wanden tegenover elkaar past de strook ook 180° gedraaid; dan
   // ligt een inkeping op de verkeerde wand. De stand met de overlap op de hoek achter-links (kleinste x en z) telt.
-  // Alleen bij een wand met een gedeeltelijke opening (blokken met `stuk`, OP7); een volle opening houdt haar stand (G1).
-  const naad = u.naam === "strook" && skelet0.some((b) => b.stuk) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
+  // HS5, V99 (bouwplan 0.8.7): ook bij een wand met een volle opening (eerst alleen een gedeeltelijke opening, OP7).
+  // Voorlopig (W6): niet bij de romp van de ladekast (o3, o4: het ladevak), die V99 niet noemt; die houdt zijn stand (G1).
+  // En niet als de opening in een wand aan de naad ligt (achter of links): de overlap zou in de opening vallen.
+  const volleNaad = !!u.volleOpening?.length && !String(u.laag).startsWith("romp.") && !u.volleOpening.some((w) => w === "achter" || w === "links");
+  const naad = u.naam === "strook" && (skelet0.some((b) => b.stuk) || volleNaad) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
   const naadAf = (lijst0: Geplaatst[]): number => {
     if (!naad) return 0;
     const c = naad.vorm.reduce((a, q) => ({ x: a.x + q.x / naad.vorm.length, y: a.y + q.y / naad.vorm.length }), { x: 0, y: 0 });
@@ -837,9 +840,15 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // VK4c (plan 0.8.1, P3): de kraag rolt tot een regelmatige n-hoek: elke volgende wand maakt dezelfde hoek als de
         // vorige wand (de laatste wand is breder door de overlap en past anders het best onder een andere hoek)
         const vorige = soort === "veelhoekKraag" && wand && ouder.scharnier && Math.abs(ouder.scharnier.van.x - ouder.scharnier.naar.x) < EPS && Math.abs(ouder.hoek) > 1e-6 ? ouder.hoek : undefined;
-        for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6)) probeer(h, 0);
+        const xs = u.contour.map((q) => q.x);
+        const eindStrook = P.punten.some((q) => Math.abs(q.x - Math.min(...xs)) < EPS || Math.abs(q.x - Math.max(...xs)) < EPS);
+        // HS5, V99 (BK1): bij een strook met de naad achter-links gaat een smalle omslag om de opening 180° om de rand
+        // (om de dikte); hij blijft niet plat en gaat niet haaks. De overlap aan het eind van de strook valt hier niet onder,
+        // en een gedeeltelijke opening (OP7) houdt haar vouw (G1).
+        const nietPlat = naad !== undefined && !skelet0.some((b) => b.stuk) && smal && aanRand && !eindStrook;
+        for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6) && !nietPlat) probeer(h, 0);
         const haaks = best;
-        if (!wand) for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);
+        if (!wand) for (const kant of [1, -1]) for (const r of nietPlat ? [Math.PI, -Math.PI] : [Math.PI]) probeer(r, (kant * t) / 2);
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;

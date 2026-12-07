@@ -56,6 +56,8 @@ export interface Uitslagdeel {
    * het vel over het gat, dus de vouwstanden (vouwreeks, panelen) delen het vel er niet mee op.
    */
   gatRanden?: Lijn[];
+  /** HS5, V99 (bouwplan 0.8.7): de wanden met een inkeping voor een volle opening (BK1); de naad ligt dan achter-links. */
+  volleOpening?: ("achter" | "voor" | "links" | "rechts")[];
   /** H18.5, N50: een punt in het basispaneel, als dat niet het grootste paneel is (de bodem van een kruis met een klep). */
   basis?: Punt;
 }

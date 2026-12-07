@@ -199,6 +199,7 @@ export function strookRondom(
     hulpvouwen: onderbroken(o),
     naDrogenSnijden,
     ...(gatRanden.length ? { gatRanden } : {}),
+    ...(inkepingen.length ? { volleOpening: openingen.filter((op) => op.z0 === 0 && !op.boog).map((op) => op.wand) } : {}),
     flappen: [
       {
         naad: "achter-links",
@@ -332,6 +333,10 @@ export function binnenKruis(
     naDrogenSnijden: sneden,
     flappen: armen.flatMap((a) => armFlappen(a, m)),
     looprichting: "y",
+    // HS5 (bouwplan 0.8.7, V95): het vel begint op de bodem. Zonder arm aan een kant ligt het midden van het vel niet
+    // meer in de bodem als een arm langer is dan de halve bodem (een smalle, hoge bak): de uitslag noemt de bodem.
+    // Alleen zonder arm (een kruis met vier armen houdt zijn stand, G1)
+    ...(zonderArm !== undefined && [zonderArm].flat().length ? { basis: { x: A + Li / 2, y: A + Wi / 2 } } : {}),
   });
 }
 

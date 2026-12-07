@@ -313,7 +313,7 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
 }
 
 /** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
-function zichtNaSnijden(b: Beeld, k: Kijk): number {
+export function zichtNaSnijden(b: Beeld, k: Kijk): number {
   const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
   maakGeesten(kopie, 90, true);
   const doel = doelVan(kopie);

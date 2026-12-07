@@ -1,0 +1,166 @@
+// Bouwplan 0.8.7, stap B (7.1, HS1–HS10): het herstel van 0.8.6. Elk punt heeft een test die eerst rood is (MT26).
+import { describe, expect, it } from "vitest";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
+import { geest } from "../src/boxbuilder/kern/modulair/plaats";
+import type { Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { gereedschapReeksen086, maakCombinatie086, MODULAIR_MATEN, proefNieuw, telling, CONTROLES, matrix086 } from "./helpers/composities";
+
+/** Eén keer rekenen, bij het eerste gebruik. */
+function eens<T>(f: () => T): () => T {
+  let x: { w: T } | undefined;
+  return () => (x ??= { w: f() }).w;
+}
+const geval = (id: string) => [...matrix086(), ...gereedschapReeksen086()].find((c) => c.id === id)!;
+
+describe("HS1 (V122): een dek op steunen die een module afdekt: lijm op de onderkant van het dek, langs de rand", () => {
+  const c = geval("modulair-reeks086-127@standaard");
+  const model = eens(() => {
+    const o = c.maak();
+    return maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+  });
+  it("de lijm ligt op het dek zelf (naast de doos), niet op de afgedekte steunen", () => {
+    const stap = model().stappen.find((s) => s.beelden.some((b) => b.zin.sleutel === "beeld.dekLijmOnder"));
+    expect(stap, "een stap met de zin beeld.dekLijmOnder").toBeDefined();
+    const a = stap!.beelden.find((b) => b.zin.sleutel === "beeld.dekLijmOnder")! as Beeld;
+    const actie = new Set(a.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id));
+    expect(a.lijm.length).toBeGreaterThan(0);
+    for (const l of a.lijm) expect(actie.has(l.blok), l.blok).toBe(true);
+    // omgedraaid: het dek ligt met de onderkant boven
+    expect(a.symbolen.map((s) => s.soort)).toContain("omdraaien");
+  });
+  it("de matrix: geen BC2b meer in dit ontwerp", () => {
+    const uit = proefNieuw(c);
+    const t = telling(uit.fouten);
+    expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
+  }, 60000);
+});
+
+describe("HS2 (V123): een richel aan de scharnierzijde van een klep vervalt; de scharniersteun is daar de drager", () => {
+  const c = geval("modulair-mt12-002@klein");
+  it("geen richel tegen de scharniersteun; de andere richel blijft", () => {
+    const o = c.maak();
+    const r = berekenTemplate(o);
+    const klep = r.modulair!.kleppen!.find((k) => k.soort === "klep")!;
+    expect(klep.kant).toBe("rechts");
+    const richels = r.modulair!.steunen.filter((s) => s.richel).flatMap((s) => s.exemplaren.flat());
+    expect(richels.length).toBeGreaterThan(0);
+    for (const x of richels) expect(x.zijde, x.blok).not.toBe("rechts");
+  });
+  it("de matrix: geen BC21 meer in dit ontwerp", () => {
+    const uit = proefNieuw(c);
+    const t = telling(uit.fouten);
+    expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
+  }, 60000);
+  it("de geest van het gereedschap Klep toont dat de richel aan de scharnierzijde vervalt", () => {
+    const o = maakCombinatie086({ maat: "klein", basis: "scharnier", drager: "richel", lade: "vol-voor", dek: "open", deur: "links", greep: "halveMaan" } as never, MODULAIR_MATEN.find((m) => m.id === "klein")!, "proef");
+    const voor = berekenTemplate(o);
+    const rechts = voor.modulair!.steunen.filter((s) => s.richel).flatMap((s) => s.exemplaren.flat()).filter((x) => x.zijde === "rechts").map((x) => x.blok);
+    expect(rechts.length).toBe(1);
+    const g = geest(o, { soort: "dek", dek: { soort: "klep", kant: "rechts" } } as unknown as Gereedschap, "0.0.1");
+    expect("weg" in g && g.weg).toContain(rechts[0]);
+  });
+  it("zonder klep blijft de richel aan die zijde staan (alleen de scharnierzijde)", () => {
+    const o = maakCombinatie086({ maat: "klein", basis: "scharnier", drager: "richel", lade: "vol-voor", dek: "vast", deur: "links", greep: "halveMaan" } as never, MODULAIR_MATEN.find((m) => m.id === "klein")!, "proef");
+    const r = berekenTemplate(o);
+    const zijden = r.modulair!.steunen.filter((s) => s.richel).flatMap((s) => s.exemplaren.flat().map((x) => x.zijde));
+    expect(zijden).toContain("rechts");
+  });
+});
+
+// ------------------------------------------------------------------ B2: HS3 en HS4
+import { pasToe, isWeigering } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { basisdoos } from "./helpers/composities";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import nl from "../src/i18n/nl.json";
+import en from "../src/i18n/en.json";
+
+const toe = (o: Ontwerp, g: unknown, pad: string): Ontwerp => {
+  const x = pasToe(o, g as Gereedschap, pad);
+  if (isWeigering(x)) throw new Error(`geweigerd: ${x.reden}`);
+  return x;
+};
+
+describe("HS3 (V115, K3): twee volle openingen boven elkaar in één wand: weigering openingBoven", () => {
+  const leeg = basisdoos(MODULAIR_MATEN[0]!, "proef");
+  const twee = toe(leeg, { soort: "niveau" }, "0.0.0");
+  const boven = toe(twee, { soort: "lade", kant: "voor" }, "0.0.1");
+  it("een tweede lade voor, onder de eerste: geweigerd met reden en remedie (K3)", () => {
+    const w = pasToe(boven, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0");
+    expect(isWeigering(w) && w.reden).toBe("weiger.openingBoven.reden");
+    expect(isWeigering(w) && w.remedie).toBe("weiger.openingBoven.remedie");
+    expect((nl as Record<string, string>)["weiger.openingBoven.remedie"]).toBe("Zet de tweede lade aan een andere kant, of gebruik de Ladekast.");
+    expect((en as Record<string, string>)["weiger.openingBoven.reden"]).toBeTruthy();
+  });
+  it("een deurtje onder een volle opening blijft openingVol (V118)", () => {
+    const w = pasToe(boven, { soort: "deur", kant: "voor" } as Gereedschap, "0.0.0");
+    expect(isWeigering(w) && w.reden).toBe("weiger.openingVol.reden");
+  });
+  it("aan een andere kant mag het", () => {
+    expect(isWeigering(pasToe(boven, { soort: "lade", kant: "links" } as Gereedschap, "0.0.0"))).toBe(false);
+  });
+});
+
+describe("HS4 (V114, K4): een strook boven een volle opening lager dan 8 vervalt; de opening loopt tot de bovenrand", () => {
+  it("Ladedoos: geen strook boven van 0 < h < 8; zonder strook loopt de opening tot de bovenrand", () => {
+    const r = berekenTemplate(voorbeeld("ladedoos"));
+    const op = r.modulair!.openingen ?? [];
+    expect(op.length).toBeGreaterThan(0);
+    for (const x of op) {
+      expect(x.strookBoven === 0 || x.strookBoven >= 8, `${x.pad}: ${x.strookBoven}`).toBe(true);
+      if (x.soort === "vol" && x.strookBoven === 0) expect(x.z1).toBeCloseTo(x.wand.hoogte, 6);
+    }
+    // de Ladedoos had een strook van 3 (WB2 150 × 3, spiegel P8 146 × 3): nu geen blok WB2 van 3 hoog
+    expect(r.blokken.filter((b) => /^WB/.test(b.code) && b.max[1] - b.min[1] < 8 - 1e-6)).toEqual([]);
+  });
+  it("een strook van 8 of meer blijft (Sieradendoos)", () => {
+    const r = berekenTemplate(voorbeeld("sieradendoos"));
+    expect((r.modulair!.openingen ?? []).some((x) => x.strookBoven >= 8)).toBe(true);
+  });
+});
+
+// ------------------------------------------------------------------ B3: HS5 (V95, V99, V100)
+describe("HS5, V95: het binnenvel van een smalle, hoge doos met een volle opening ligt op de bodem", () => {
+  // Basisdoos binnen 113 × 78 × 100 met een lade achter (of voor): de arm van het binnenkruis (87) is langer dan de
+  // halve bodem; zonder arm aan de kant van de lade lag het midden van het vel in de arm voor (BC19 in beeld 4f)
+  for (const kant of ["achter", "voor"] as const) {
+    it(`lade ${kant}: geen BC19 en geen BC3`, () => {
+      const maak = () => toe(basisdoos({ Li: 113, Wi: 78, Hi: 100 }, "v95"), { soort: "lade", kant }, "0.0.0");
+      const uit = proefNieuw({ id: `v95-${kant}`, kaart: "v95", variant: "standaard", maak });
+      expect([...(uit.fouten.BC19 ?? []), ...(uit.fouten.BC3 ?? [])]).toEqual([]);
+    }, 60000);
+  }
+  it("het binnenkruis zonder arm noemt zijn bodem als basispaneel", async () => {
+    const { binnenKruis } = await import("../src/boxbuilder/kern/bekleding/vormen");
+    const u = binnenKruis("bak.binnen" as never, 113, 78, 100, 15, 8, "achter");
+    expect(u.basis).toBeDefined();
+    // de bodem: 113 × 78; het basispunt ligt in het midden ervan, niet in de arm voor
+    expect(u.basis!.y).toBeLessThan(78);
+  });
+});
+
+describe("HS5, V99: de strook om een wand met een volle opening ligt met de naad achter-links; twee rondes, de opening eerst", () => {
+  const model = eens(() => {
+    const o = vulBekleding(voorbeeld("sieradendoos"));
+    const r = berekenTemplate(o);
+    return { r, m: maakBeeldmodel(o, r, { camera: false }).model };
+  });
+  it("de overlap van de strook ligt op de hoek achter-links (kleinste x en z van de bak)", () => {
+    const { r, m } = model();
+    const bak = r.blokken.filter((b) => /^B/.test(b.code));
+    const [x0, z0] = [Math.min(...bak.map((b) => b.min[0])), Math.min(...bak.map((b) => b.min[2]))];
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.overlap")!;
+    expect(b, "een beeld met de overlap").toBeDefined();
+    const p = b.papier.filter((x) => x.actie).flatMap((x) => x.punten);
+    expect(Math.min(...p.map((q) => q[0]))).toBeCloseTo(x0, 1);
+    expect(Math.min(...p.map((q) => q[2]))).toBeCloseTo(z0, 1);
+  });
+  it("de omslagen om de opening en om de bovenrand: twee beelden, de opening eerst", () => {
+    const { m } = model();
+    const zinnen = m.stappen.flatMap((s) => s.beelden).map((x) => x.zin.sleutel).filter((z) => z === "beeld.omslagOpening" || z === "beeld.omslagBoven");
+    expect(zinnen.slice(0, 2)).toEqual(["beeld.omslagOpening", "beeld.omslagBoven"]);
+  });
+});

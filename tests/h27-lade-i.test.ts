@@ -91,7 +91,9 @@ const rTwee = eens(() => berekenTemplate(twee()));
 const linksAchter = eens(() => pasToeAlle(indeling(leeg, gelijkeIndeling("lengte", [2, 2])), [[lade("links"), "1.0.0"], [lade("achter"), "0.1.0"]]));
 const rLinksAchter = eens(() => berekenTemplate(linksAchter()));
 /** V53: de Lege basisdoos met 2 niveaus en een lade voor op niveau 2 (één vak: een volle opening). */
-const niveau2 = eens(() => pasToeAlle(leeg, [[NIVEAU, "0.0.0"], [lade("voor"), "0.0.1"]]));
+// HS4 (bouwplan 0.8.7): op het bovenste niveau is de strook boven 3 en vervalt zij (< 8); de lade staat daarom op
+// niveau 2 van 3 (strook boven 27), zodat er een strook onder en een strook boven is
+const niveau2 = eens(() => pasToeAlle(leeg, [[NIVEAU, "0.0.0"], [NIVEAU, "0.0.0"], [lade("voor"), "0.0.1"]]));
 const rNiveau2 = eens(() => berekenTemplate(niveau2()));
 /** V55: de Sieradendoos (een volle opening op niveau 1: een strook boven). */
 const sier = eens(() => voorbeeld("sieradendoos" as never));
@@ -253,9 +255,10 @@ describe("V53: een lade op niveau 2 met een volle opening: gat in het buitenvel,
     const stap = maakBeeldmodel(niveau2(), rNiveau2(), { camera: false }).model.stappen.find((s) => s.beelden.some((b) => b.zin.sleutel.startsWith("beeld.papierInsnijden")));
     expect(stap, "een stap met papier insnijden").toBeDefined();
     const [a, b] = stap!.beelden.filter((x) => x.zin.sleutel.startsWith("beeld.papierInsnijden") || x.zin.sleutel === "beeld.papierOmvouwen");
-    // V33, V44: boven 4 (de strook boven is 3: t + 3 − 1), onder 16,8 (de halve opening van 33,5), opzij 17 (t + o)
-    expect(a!.zin.sleutel).toBe("beeld.papierInsnijdenMaten");
-    expect(a!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([4, 16.8, 17]);
+    // V33, V44: boven en onder 10,3 (ten hoogste de halve opening van 20,5), opzij 17 (t + o). (Tot 0.8.7: boven 4 bij
+    // een strook boven van 3; die vervalt nu, HS4.)
+    expect(a!.zin.sleutel).toBe("beeld.papierInsnijdenTwee");
+    expect(a!.maten.map((m) => m.waarde).sort((x, y) => x - y)).toEqual([10.3, 17]);
     expect(b!.zin.sleutel).toBe("beeld.papierOmvouwen");
     // in de doos: de stroken onder en boven, geen losse plaat
     const codes = new Set(a!.delen.map((d) => d.blok.code));

@@ -102,6 +102,9 @@ export function steunenVan(b: number, h: number, dragers: (DragerInvoer | undefi
     if (!d || d.zijden === "geen") continue;
     const richel = d.soort === "richel";
     for (const zijde of d.lijst ?? dragerZijden(d.zijden, b, h)) {
+      // HS2 (bouwplan 0.8.7, V123): een richel aan de scharnierzijde van een klep vervalt; de scharniersteun staat daar
+      // van de vloer tot het dek en is daar de drager (KP4)
+      if (richel && uit.some((s) => s.scharnier && s.zijde === zijde && s.vanaf <= j - 1)) continue;
       const [a, c] = dwars(zijde) as [Zijde, Zijde];
       const begin = (aantal(a, j) + (richel ? dwarsRichels(a, j) : 0)) * ts;
       const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - (aantal(c, j) + (richel ? dwarsRichels(c, j) : 0)) * ts;

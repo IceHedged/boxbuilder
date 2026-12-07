@@ -2938,6 +2938,9 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V98 | De maat van de flap (17) in beeld 3a van "papier insnijden" komt goed in het beeld; in stap J, met het deurtje | gat 70 × 56: flap 17 | OP6 |
 | V99 | De strook om een wand met een volle opening ligt ook met de naad achter-links (BK1); de omslagen om de opening en om de bovenrand blijven twee rondes (de opening eerst); de referentie van de Sieradendoos wordt opnieuw geschreven (W4); in stap M | Sieradendoos | BK1, OP6 |
 | V100 | Bij een strook om een wand met openingen krijgt de laatste wand van de strook een eigen ronde, met de kijkrichting van de ronde ervoor; de lipjes bij de opening horen bij de ronde van de omslagen (de zin noemt de opening); in stap M | twee-openingen, 3d en 3e | BK1, OP6 |
+| V130 | **Voorlopig 0.8.7** (HS1, V122). De lijm op de onderkant van het dek, langs de rand, geldt bij een dek op steunen; de proef: in een van de vier camera's is de drager na het afsnijden van de wanden minder dan 60 % te zien. Op richels en dragende schotten houdt het dek zijn zin (DK10, V42) | reeks086-127: beeld 18a, 52 % → "Draai het dek om" | DK10, HS1 |
+| V131 | **Voorlopig 0.8.7** (HS5, V99). De naad achter-links bij een volle opening geldt voor de strook van een modulaire doos; de romp van de ladekast (o3, o4: het ladevak) houdt zijn stand, want V99 noemt die niet (G1) | o3, o4: referenties gelijk | BK1, G1 |
+| V132 | **Voorlopig 0.8.7** (HS5, V99). Ligt de volle opening in de wand achter of links (de wanden aan de naad), dan houdt de strook haar stand: de overlap zou in de opening vallen | Basisdoos standaard, lade achter | BK1 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

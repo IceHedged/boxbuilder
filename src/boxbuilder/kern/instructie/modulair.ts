@@ -8,6 +8,8 @@ import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { dikten } from "../templates/gemeen";
 import type { Beeld, BeeldPapier, BeeldSymbool } from "./handeling";
+import { CAMERAS, zichtNaSnijden } from "./camera";
+import { vlakkenVan } from "../zicht";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
 import { delenVan, g, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
 import { schotFlappen } from "./samenvoegen";
@@ -199,6 +201,25 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   a.lijm = lijm;
   a.doel = doel;
   a.inBak = true;
+  // HS1 (bouwplan 0.8.7, V122): dekt een module in de cel de drager af (in een camera minder dan 60 % te zien, ook na
+  // het afsnijden van de wanden, MR20; de camera van de groep ligt nog niet vast), dan ligt de lijm op de onderkant van
+  // het dek, langs de rand: het dek ligt omgedraaid naast de doos. Alleen op steunen (HS1); richels en schotten houden hun
+  // zin (DK10, V42)
+  if (lijm.length && soortZin.zin === "beeld.dekLijm" && CAMERAS.some((k) => zichtNaSnijden(a, k) < 0.6)) {
+    const omgedraaid = naast(dek, rest);
+    const plaat = omgedraaid.find((z) => z.id === d.blok)!;
+    const boven = vlakkenVan(plaat).find((f) => f.normaal[1] > 0.999)!;
+    const dx = plaat.min[0] - h.min[0];
+    // omdraaien om de lengteas: voor en achter wisselen
+    const spiegel = (z: number) => h.min[2] + h.max[2] - z;
+    a.zin = zin("beeld.dekLijmOnder", {}, { actie: naam });
+    a.noemt = [naam];
+    a.delen = [...delenVan(rest, () => "rest"), ...delenVan(omgedraaid, () => "actie")];
+    a.symbolen = [{ soort: "omdraaien" }, { soort: "lijm" }];
+    a.lijm = lijm.map((l) => ({ blok: plaat.id, index: boven.index, punten: l.punten.map((q): Vec3 => [q[0] + dx, plaat.max[1], spiegel(q[2])]) }));
+    a.doel = [{ blok: plaat.id, index: boven.index }];
+    a.inBak = false;
+  }
   // b. het dek recht van boven op de drager (HM2: de baan is vrij)
   const afstand = afstandVan(dek, rest, OMHOOG);
   const botst = baanVrij(dek, rest, OMHOOG, afstand);

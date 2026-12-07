@@ -357,7 +357,10 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
   const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
   for (const x of openingen) {
     const wand = openingen.filter((y) => y.kant === x.kant);
-    if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
+    // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar in één wand: eigen weigering
+    // BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)
+    if (wand.filter((y) => y.vol).length > 1 && !uit.has(x.pad)) uit.set(x.pad, weiger("openingBoven"));
+    else if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
   }
   return uit;
 }
