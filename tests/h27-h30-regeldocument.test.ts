@@ -83,10 +83,11 @@ const lBak = bouwBak(200, 130, 70, t, p);
 const lHr = ruimtehoogte(70);
 
 describe("stap C: de nieuwe regels staan in het regeldocument", () => {
-  it("27.14 t/m 27.18 en H30 bestaan, akkoord bij STOP 1 van 0.8.6; H29 blijft vrij", () => {
+  it("27.14 t/m 27.18 en H30 bestaan, akkoord bij STOP 1 van 0.8.6; H29 is alleen de gevouwen inzet", () => {
     for (const kop of ["### 27.14 Dek", "### 27.15 Lade in een cel", "### 27.16 Klep en dekseltje", "### 27.17 Deurtje", "### 27.18 Greep"]) expect(h27, kop).toContain(kop);
     expect(heel).toContain("## 30. Opening (vanaf 0.8.6)");
-    expect(heel).not.toMatch(/^## 29\./m);
+    // H29 bleef vrij voor de gevouwen inzet; sinds bouwplan 0.8.7 (stap C) staat die er (tests/h29-regeldocument.test.ts)
+    expect(heel.match(/^## 29\..*$/gm)).toEqual(["## 29. Gevouwen inzet (vanaf 0.8.7)"]);
     // STOP 1 (6 dec 2026): de gebruiker gaf akkoord op alle voorstellen; geen concept meer
     for (const deel of [h27.slice(h27.indexOf("### 27.14")), h30]) expect(deel).toMatch(/\*\*Akkoord 0\.8\.6\*\* \(besluit gebruiker, 6 dec 2026; STOP 1/);
     expect(heel).not.toMatch(/Concept 0\.8\.6/);

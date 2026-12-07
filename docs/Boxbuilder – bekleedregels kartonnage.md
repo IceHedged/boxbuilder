@@ -2721,6 +2721,12 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | 0.8.7 |
 | Toren, zwenkniveaus, oude templates omzetten | 0.9 |
 
+**Bewaard voor later** (bouwplan 0.8.7, 2.1; besluit gebruiker, 7 dec 2026):
+
+| Onderwerp | Wanneer |
+| --- | --- |
+| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9, bij het omzetten van de Ladekast naar een modulaire beschrijving |
+
 ### 27.11 Botsingen met het plan en de mockup
 
 Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (bouwplan E2). De mockup is een voorbeeld van het gedrag, geen bron (G8).
@@ -2950,6 +2956,19 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V139 | **Voorlopig 0.8.7** (HS9, V109). Een opleg (BK2, front zonder frontplaat met een ander papier) op een front met een halve maan heeft dezelfde boog in haar bovenrand, ook 1 ruimer: midden − 1, straal + 1, om de 10° (D7) | Sieradendoos: opleg 251 × 35,5, boog midden 125,5, straal 11 | BK2, GP3 |
 | V140 | **Voorlopig 0.8.7** (HS9, V110). Het kader `straal` meldt (geen weigering): een schot in de losse bak dat de korte wand binnen de straal van het midden raakt (`kader-straalSchot`), en een straal groter dan o − 2 (de arm van het binnenkruis eindigt o − 2 onder de rand, H15.3; `kader-straalKruis`). Een melding, zodat bestaande ontwerpen met straal 14 blijven | Naaidoos met duimuitsparing, straal 14 (o = 15): ten hoogste 13 | GP3, H15.3, MR22 |
 | V141 | **Voorlopig 0.8.7** (HS9, P10). Een naam naast een smalle strook (`naamBuiten`) ligt niet over een ander deel van het vel | Naaidoos, linnenvel: P10 naast P9 | B5 (0.8.6) |
+| V142 | **Voorlopig 0.8.7** (IZ3). De dikte van het vouwkarton in de vouw: de rillijn ligt in het midden van de vouw; tussen twee rillijnen de buitenmaat − d; een zijde van de rillijn tot de snijrand de hoogte − d ÷ 2. Het plateau is de buitenmaat, naar beneden op 0,5 | plateau 198,5 × 128,5 × 34,5: tussen de rillijnen 198 × 128; zijde 34,25 | IZ3, H1.1 |
+| V143 | **Voorlopig 0.8.7** (IZ3). De lijmlippen aan de uiteinden van de lange zijden: 12 breed, zo lang als de zijde − 1, schuin (45°) aan de kant van het plateau; gelijmd aan de binnenkant van de korte zijde | lijmlip 12 × 33,25 | IZ3 |
+| V144 | **Voorlopig 0.8.7** (IZ7). Met lippen hangt het voorwerp half in het plateau (boven = h ÷ 2); een open uitsnede laat het voorwerp tot de vloer zakken en het plateau houdt de helft van de cel; meer uitsnedes met lippen: de laagste; naar beneden op 0,5 | flesje 24: 69,8 − 12 − 3 = 54,8 → 54,5 | IZ7 |
+| V145 | **Voorlopig 0.8.7** (IZ6, K10). Is de halve uitsnede langer dan de hoogte van het plateau − 2, dan wordt de lip ingekort en is het midden van de uitsnede open | Ø 32 in een plateau van 12: lip 10, midden open Ø 12 | IZ6 |
+| V146 | **Voorlopig 0.8.7** (IZ8). De binnenstraal (≥ 1,5) geldt voor de afgeronde rechthoek (standaard straal 5) en de afgeronde hoeken van een veelhoek; een rechthoek heeft scherpe hoeken | afgerond met straal 1: melding | IZ8, K6 |
+| V147 | **Voorlopig 0.8.7** (IZ8). De indeling legt de rillijnen langs de lange zijden evenwijdig aan de looprichting; past de uitslag alleen gedraaid, dan volgt de melding | 306,5 × 216,5 op 500 × 700: geen melding | IZ8, MD21 |
+| V148 | **Voorlopig 0.8.7** (IZ9, MD19). De maten in het plateau (plaatsmaten, `x` en `y`) meten vanaf de rillijnen | uitsnede 122 × 42: 38 en 33 | IZ9 |
+| V149 | **Voorlopig 0.8.7** (MG20). De strook boven een volle opening is een eigen plaat: MG6 meet vanaf de bovenkant van de opening (10 bij een blok 10 × 10), dat is meer dan de 3 van MG20 | 29,5 + 10 = 39,5 → 40 | MG6, MG20 |
+| V150 | **Voorlopig 0.8.7** (MG22). Met een ladevanger: diepte = D − 4p − 0,1, naar beneden op 0,5; tussenlaag 0,5 tot 1,0 | D = 112: 110 → 111, tussenlaag 0,6 | H11.5, MG7 |
+| V151 | **Voorlopig 0.8.7** (MG23, K8). Het magneetvlak is (grootste maat + 10) + de spleet aan de vrije rand breed, naar boven op 0,5, niet 20: zo ligt de magneet ook in de klep 10 van de rand (MG6). De steun: de deksteun − ts, naar beneden op 0,5 | KL1: 21,5 breed, steun 64 | MG6, K8 |
+| V152 | **Voorlopig 0.8.7** (MG24, K8). De aanslag ligt (spleet + 10 + 10) voor de opening, naar boven op 0,5, niet 15: zo ligt de magneet ook in het deurtje 10 van de rand (MG6) | DE1: 22 voor de opening, 25 breed | MG6, K8 |
+| V153 | **Voorlopig 0.8.7** (VN2, VN3). Een venster is ten minste 20 in elke richting (zoals OP3); het gat in de spiegel is 1 per zijde groter | 55 × 55: geweigerd; KL1: spiegel 37,5 × 47 | VN2, OP3 |
+| V154 | **Voorlopig 0.8.7** (MG23). Bij een dekseltje is de vrije rand de rand met de greep; het dekseltje blijft los | Theedoos: de rand met het lipje | MG23, GP2 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 
@@ -2961,6 +2980,23 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | Sieradendoos 260 × 160 × 110 | steunen 159,5 × 39 (2×); tussenbodem 258 × 158; vloer 41,6; ladevak 254,8 × 39,2 × 162; lade 253 × 37,5 × 160, bodem 249 × 156; voorwand: strook boven 264 × 70,5; halve maan 20 × 10 |
 | Theedoos 240 × 90 × 70 met deksel | vakken 78,27 × 89,6; deksteunen 78 × 66,5 (2× per vak); dekseltje 75,5 × 87 (3×); lipje 15 × 60 (3×) |
 | Doos met luikjes 240 × 90 × 70 | klep 75,5 × 85, deksteunen 89,5 × 66,5 (2×), scharniersteun 73 × 66,5, linnen 20,6 × 71,5; vak 3: opening 70 × 56 (166 en 8), deurtje 65 × 53, linnen 23 × 49 (2×), aanslag 8 × 56 |
+
+### 27.21 Herstel van 0.8.6 (aanvulling op H27 en H30, vanaf 0.8.7)
+
+**Voorstel 0.8.7** (bouwplan 0.8.7, 7.1; uitgevoerd in stap B; de gebruiker beslist bij STOP 1). De voorlopige besluiten van stap B staan in 27.19 (V130–V141). De test `tests/h27-herstel-087.test.ts` toetst elke regel in de code; `tests/h29-regeldocument.test.ts` toetst de voorbeelden hieronder.
+
+| # | Regel |
+| --- | --- |
+| HS1 | **V122.** Ligt een dek op steunen die een module in het beeld afdekt, dan ligt de lijm op de onderkant van het dek, langs de rand (zoals bij een dek op schotten, DK10). Voorbeeld: reeks086-127, beeld 18a: de steunen zijn na het afsnijden van de wanden voor 52 % te zien (minder dan 60 %): "Draai het dek om. Smeer lijm op de onderkant, langs de randen." (V130) |
+| HS2 | **V123.** Een richel aan de scharnierzijde van een klep vervalt: de scharniersteun is daar de drager (KP4). Het gereedschap toont dit in de geest. Voorbeeld: een klep met het scharnier rechts op een cel met richels aan 2 zijden: 1 richel (links) en 1 scharniersteun (rechts); zonder klep blijven er 2 richels. |
+| HS3 | **V115** (K3). Twee volle openingen boven elkaar in één wand: weigering `weiger.openingBoven`, met de remedie "Zet de tweede lade aan een andere kant, of gebruik de Ladekast." In de code: `// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)`. Voorbeeld: één vak met een lade voor op niveau 1 en een tweede lade voor op niveau 2: geweigerd; de tweede lade links: toegestaan. |
+| HS4 | **V114** (K4). Een strook boven een volle opening die lager is dan 8 vervalt, met haar spiegel. De opening loopt tot de bovenrand. Voorbeeld: Ladedoos (240 × 150 × 80), lade rechts op niveau 2: de opening loopt van 31,5 tot de bovenrand (82); geen strook boven. De Sieradendoos houdt haar strook boven van 264 × 70,5 (8 of meer). |
+| HS5 | **V95, V99, V100.** De volle opening in het binnenvel: de strook boven de opening is een eigen vel. De naad van een strook met openingen ligt achter-links (BK1), met de omslagen om de opening in een eigen ronde. De laatste wand van zo'n strook heeft een eigen ronde, met de kijkrichting van de ronde ervoor. Voorbeeld: Sieradendoos: de overlap van de strook ligt op de hoek achter-links; 2 rondes: eerst de opening, dan de bovenrand (V99). V100 bleef open (W10; zie het statusbestand). |
+| HS6 | **Beelden.** V125: de code van de scharniersteun staat naast de plaat, met een korte lijn. V126: de deksteunen onder een dekseltje zijn gestippeld te zien. V127: een label ligt niet onder een pijl; anders staat het ernaast met een korte lijn. J-9: de kubus volgt de stand van de bak. V107: het beeld van de halve maan meet tot het midden, zoals de zin. Voorbeeld: Sieradendoos met halve maan, beeld 1b: 116,5 + 20 ÷ 2 = 126,5 tot het midden; Theedoos 16a: 6 deksteunen gestippeld (2 per vak, 3 vakken). |
+| HS7 | **Engels.** V124: de namen van uitslagdelen komen uit de taal (`uitslag.deel.<naam>`, V137). V128: BC22 (ten hoogste 15 woorden) geldt ook voor de Engelse zin; de matrix toetst beide talen. V129: een maat in het vak "Nodig" volgt het getal van de taal. Voorbeeld: een Engelse zin van 16 woorden is een fout; "strook" heet "Wrap-around strip"; 0,5 wordt in het Engels 0.5. |
+| HS8 | **V57** (K5). In de oudere templates: bij "lade passen" staat geen "Lijm en kwast" bij Nodig, en het papier op de lade is niet doorzichtig. Alleen deze twee wijzigingen. De gewijzigde referenties staan met naam in het changelog. Voorbeeld: 5 templates (o3, o4, o5, d2, d6); o4 stap 16 (V138). |
+| HS9 | **Klein.** V108: "Achterkant lade" als LV alleen de achterkant is. V109: een opleg op een front met een halve maan heeft dezelfde boog. V110: het kader `straal` meldt een schot onder de duimuitsparing en een arm van het binnenkruis bij een grote straal. De naam van P10 op het linnenvel raakt geen ander deel. Voorbeeld: Sieradendoos met halve maan: LV1 "Achterkant lade"; opleg 251 × 35,5, boog midden 125,5, straal 11 (V139); Naaidoos met duimuitsparing: straal 14 > 15 − 2 = 13: melding (V140). |
+| HS10 | **Opruimen zonder gedrag te veranderen.** `kern/modulair/modules.ts` wordt gesplitst in een bestand per module (drager, dek, lade, klep, deurtje, greep). Voorbeeld: `modules.ts` van 103 kB naar 25 kB, met 8 bestanden in `kern/modulair/module/`; de 30 referenties gelijk en de matrix 840 van 840, vóór en na. |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
@@ -3049,6 +3085,122 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | Magneetdoos 200 × 110 × 70 | K1 = K3 = 210,5 × 118,5; K2 = 210,5 × 72,5; K4 = 210,5 × 72; doos 210,5 × 118,5 × 76,5; linnen 240,5 × 420,5 |
 | Magneten | blok 10 × 10 × 1,5, 2 paren, 4 stuks; inkeping 10,5 × 10,5 × 1,5; voorwand: x = 45 en 159, y = 11; K4: 48,25 en 162,25 van de rand, 10,5 van de vrije rand; tussenlaag 0,8 |
 
+### 28.10 Magneetdoos als basisdoos (vanaf 0.8.7)
+
+**Voorstel 0.8.7** (bouwplan 0.8.7, stap C, 7.3; de gebruiker beslist bij STOP 1). `Modulair.basis` krijgt de waarde "magneet" (MD23). De voorbeelden: **Magneetdoos met inzet** (200 × 110 × 70, één vak, een inzet, H29) en **Magneetdoos met lade** (200 × 110 × 70, één vak; niveau 1 van 30 met een lade voor en een tussenbodem; niveau 2 leeg). De test `tests/h29-regeldocument.test.ts` rekent elk voorbeeld na.
+
+| # | Regel |
+| --- | --- |
+| MG17 | Met de basis "magneet" staat de bak van de modulaire doos in de kast K1–K4 van MG14. Voor de bak gelden alle regels van H27. Voor de kast gelden MG14–MG16. Bij "magneet" gelden de velden van de template `magneetdoos`: de hoogte van K4 (MG15) en de sluiting (MD23). Voorbeeld: Magneetdoos met inzet: bak karton buiten 204 × 114 × 72; de cel 199,6 × 109,6 × 69,8 (MR1); de kast zoals MG14. |
+| MG18 | **Gelijkheid.** Een modulaire doos met de basis "magneet", één vak, één niveau en geen module geeft de stuklijst en de stappen van de template `magneetdoos` met dezelfde maten (zoals MK3). Voorbeeld: 200 × 110 × 70: K1 = K3 = 210,5 × 118,5; K2 = 210,5 × 72,5; K4 = 210,5 × 72; 2 paren magneten op x = 45 en 159, y = 11 (28.9). |
+| MG19 | **Openingen en de kast.** Achter: geweigerd (de rug, K2). Voor: toegestaan; de voorklep K4 ligt ervoor en opent eerst (MG16, MR29). Een knop aan de voorkant is geweigerd (hij raakt K4); een lusje en een halve maan mogen. Links en rechts: vrij. Elke weigering heeft een reden en een remedie (MR22). Voorbeeld: Magneetdoos met lade 200 × 110 × 70: een lade voor: toegestaan; een lade achter: geweigerd, "Zet de lade aan de voorkant of aan een zijkant"; de greep knop op de lade voor: geweigerd, "Kies een lusje of een halve maan". |
+| MG20 | **Magneten boven de hoogste opening** (MG12). De lijst openingen is nu echt (H30). De automatische plaats ligt ten minste 3 boven de hoogste opening in de voorwand en volgt MG6. **Maat (voorstel, V149):** de strook boven een volle opening is een eigen plaat (H11.4); MG6 meet dus vanaf de bovenkant van de opening: het midden ligt ten minste (grootste maat ÷ 2 + 5) boven de opening; dat is meer dan 3 + grootste maat ÷ 2. Naar boven op 1 (V10). In K4 ligt de magneet 0,5 lager (de vrije rand van K4, MG13). Is er geen plaats, dan volgt een melding met de remedie "Maak de opening lager of zet de lade aan een andere kant". Voorbeeld: Magneetdoos met lade: de opening voor loopt van 0 tot 29,5; strook boven 204 × 42,5; y = 29,5 + 10 = 39,5 → y = 40 (de automatische plaats van MG13, y = 11, ligt in de opening); in K4 39,5 van de vrije rand. Niveau 1 van 60: 59,5 + 10 = 69,5 > 72 − 10 = 62: geen plaats, melding. |
+| MG21 | De voorklep K4 valt over de hele voorwand. Een deurtje of een lade aan de voorkant ligt in de dichte stand achter K4: INV5 en INV7 tellen K4 als het deel dat eerst opent. Voorbeeld: Magneetdoos met lade: volgorde 1 = K4 (90°), 2 = de lade (naar voren); het deksel K3 (105°) is voor de lade niet nodig. |
+
+### 28.11 Magneet op een lade, klep, dekseltje of deurtje (vanaf 0.8.7)
+
+**Voorstel 0.8.7** (bouwplan 0.8.7, stap C, 7.4; keuze K8; de gebruiker beslist bij STOP 1). `Lade.vanger?`, `Dek.magneet?` en `Deur.magneet?`: elk `{ magneet, paar: "magneet" | "staal", plaats? }`, zoals `sluiting.magneet` (MD24). Doorsneden: `docs/0.8.7/schets/ladevanger`, `magneetvlak-klep` en `aanslag-magneet`. De voorbeelden: de Magneetdoos met lade (28.10) en de Doos met luikjes (27.17: klep KL1 75,5 × 85 in vak 1, deurtje DE1 65 × 53 in vak 3), magneet blok 10 × 10 × 1,5.
+
+**Botsing met het bouwplan (K8, MG6).** K8 noemt een magneetvlak van 20 breed en een aanslag die 15 voor de opening ligt ("een magneet van 10 × 10 heeft 20 × 20 nodig"). MG6 vraagt (grootste maat ÷ 2 + 5) = 10 tot elke rand van **elke** plaat van het paar: ook tot de vrije rand van de klep of het deurtje. Die rand ligt een spleet (MS5) van de wand of de opening. Met 20 en 15 ligt de magneet in de klep 8,8 en in het deurtje 3,4 van de rand. Voorstel (V151, V152): MG6 blijft; het vlak en de aanslag worden zo breed als MG6 met de spleet vraagt.
+
+| # | Regel |
+| --- | --- |
+| MG22 | **Ladevanger.** Eén of twee paren (S3, ten hoogste 2). De ene magneet ligt in de buitenkant van de achterwand van de lade, de andere in de achtergrens van het ladevak (wand of schot). Beide liggen in een inkeping (MG5) en onder het papier (MG5a). Met een ladevanger vervalt de stopstrook van H11.5: de lade is zo diep dat de tussenlaag (MG7) ten hoogste 1,0 is (voorstel). **Diepte (voorstel, V150):** diepte = D − 4p − 0,1, naar beneden op 0,5 (H11.5 met 0,1 in plaats van de 1 van de stopstrook); de tussenlaag = 2p + de rest, dus 0,5 tot 1,0. Voorbeeld: Magneetdoos met lade, D = 112: diepte 110 → 111; bodem 189 × 107; tussenlaag 0,6 (0,4 papier + 0,2 lucht). 2 paren: lade 193 lang, 0,22 × 193 = 42,46 → 42 en 151 van de linkerrand; 54,5 links en rechts van de middenlijn, in de lade en in de achterwand. |
+| MG23 | **Klep en dekseltje** (K8). Het magneetvlak is een plaat van grijsbord, over de lengte van de vrije rand, op een eigen steun tegen de wand aan die zijde; de bovenkant ligt op de hoogte van de deksteunen. De klep rust erop. De ene magneet ligt in de bovenkant van het magneetvlak, de andere in de onderkant van de klep. Een cel die korter is dan 60 haaks op de vrije rand krijgt geen magneet: weigering met reden. **Breedte (voorstel, V151):** (grootste maat + 10) + de spleet tussen de vrije rand van de klep en het vlak, naar boven op 0,5; het midden van de magneet ligt 10 van de vrije rand van de klep. De steun: de deksteun − ts, naar beneden op 0,5 (zoals DK3). **Dekseltje (voorstel, V154):** de vrije rand is de rand met de greep (lipje of knop); het vlak houdt het dekseltje dicht, het blijft los. Voorbeeld: Doos met luikjes, KL1 (scharnier achter, vrije rand voor): 10 + 10 + 1,2 = 21,2 → 21,5; magneetvlak 73 × 21,5 op een steun van 73 × 64 (66,5 − 2,4 = 64,1 → 64); 1 paar in het midden; de magneet 10 van de vrije rand van de klep en 11,2 van de wand. Een cel van 55 haaks op de vrije rand: geweigerd. |
+| MG24 | **Deurtje** (K8). De aanslag is op de plaats van de magneet breder: één plaat, met een uitstek van (grootste maat + 10) hoog. De ene magneet ligt in de aanslag, de andere in de binnenkant van het deurtje. **Breedte (voorstel, V152):** voor de opening = de spleet aan de vrije rand van het deurtje + 10 + 10, naar boven op 0,5; achter de wand blijft de aanslag zoals DT; het midden van de magneet ligt 10 van de vrije rand van het deurtje, in de hoogte in het midden van het deurtje. Voorbeeld: Doos met luikjes, DE1 (scharnier links): 1,6 + 10 + 10 = 21,6 → 22 voor de opening; met 3 achter de wand: de aanslag is daar 25 breed (elders 8: 5 voor, 3 achter), het uitstek 20 hoog. |
+| MG25 | MG6 (afstand tot de rand), MG7 (tussenlaag) en MG11 (veiligheid op het voorblad) gelden voor elk paar. Het recept is MG10, één keer per paar, vóór het bekleden van de twee platen. Voorbeeld: de ladevanger met 2 paren: 2 × 7 handelingen (MG10, a–g); 1 regel over veiligheid op het voorblad. |
+| MG26 | Een magneet op een module is een keuze per module. Standaard: geen. Voorbeeld: Magneetdoos met lade: 0 paren op de lade tot de gebruiker de ladevanger kiest; Doos met luikjes: 0 op KL1 en 0 op DE1. |
+
+## 29. Gevouwen inzet (vanaf 0.8.7)
+
+**Voorstel 0.8.7** (bouwplan 0.8.7, stap C; de gebruiker beslist bij STOP 1). Bron: het plan 0.8.5 (8.2, besluit B6, IZ1–IZ11) en het bouwplan 0.8.7 (7.2, IZ1–IZ16; hoofdstuk 5 en 6, MD18–MD22). Een maat met "voorstel" geeft het bouwplan niet; een besluit met een V-nummer staat in 27.19 als "Voorlopig 0.8.7" (W6). De inzet en de steun zijn twee functies; zij delen geen code, geen materiaal en geen gereedschap (B6, G12).
+
+- De voorbeelden rekenen met t = 2, p = 0,2 en vouwkarton d = 0,5. **Lege basisdoos** (bak 200 × 130 × 70, één vak; cel 199,6 × 129,6 × 69,8), **Magneetdoos met inzet** (basis magneet 200 × 110 × 70, één vak; cel 199,6 × 109,6 × 69,8; een flesje van 120 × 40 × 24 op zijn kant, bijlage 2 van het bouwplan) en de **Lege basisdoos met 3 vakken** (OP3).
+- Doorsneden en schetsen: `docs/0.8.7/schets/` (`inzet-uitslag`, `uitsnede-lippen`, `inzet-in-cel`). De test `tests/h29-regeldocument.test.ts` rekent elk voorbeeld na.
+
+### 29.1 Begrippen
+
+| Begrip | Betekenis |
+| --- | --- |
+| **Gevouwen inzet** (kort: inzet) | Eén stuk vouwkarton: een plateau, vier zijden en vier lijmlippen. De inzet staat los in een cel en houdt een voorwerp op zijn plaats. |
+| **Vouwkarton** | Een materiaal naast grijsbord, papier en linnen. Standaard 350 g, 0,5 dik. Niet bekleed. |
+| **Plateau** | Het vlakke bovendeel van een inzet. |
+| **Uitsnede** | Een gat in het plateau voor een voorwerp. Open of met lippen. |
+| **Lip** | Een deel van het plateau in een uitsnede dat omlaag vouwt en het voorwerp klemt. |
+| **Lijmlip** | Een lip op de hoek van een zijde. Hij lijmt twee zijden aan elkaar. |
+| **Rillijn** | Een lijn waar de maker het vouwkarton indrukt en vouwt. Gestreept getekend. |
+| **Voorwerp** | Het ding dat in een uitsnede ligt: naam, vorm en maten. |
+| **Vingeruitsparing** | Een halve cirkel aan de rand van een uitsnede om het voorwerp te pakken. |
+
+### 29.2 Materiaal, maten en hoogte
+
+| # | Regel |
+| --- | --- |
+| IZ1 | Een inzet is één stuk vouwkarton: een plateau, vier zijden en vier lijmlippen. Hij staat op de vloer van de cel. Hij gebruikt geen drager en hij draagt niets. Voorbeeld: de Magneetdoos met inzet heeft 1 inzet: 1 stuk met 1 plateau, 4 zijden en 4 lijmlippen; hij staat op de beklede bodem (de vloer op 0). |
+| IZ2 | Vouwkarton wordt niet bekleed. De kleur van het materiaal is de kleur van de inzet. Vouwkarton is een categorie in de papierbibliotheek (H26, MD21): naam, gewicht, dikte, kleur, velformaat, looprichting. Voorbeeld: de standaard "Vouwkarton 350 g": 0,5 dik, vel 500 × 700; 0 vellen papier op de inzet. |
+| IZ3 | **Maten.** Plateau = de netto maat van de cel − 2 × de speling (standaard 0,5 per zijde), naar beneden op 0,5 (H1.1: de inzet past ín de cel). Het plateau is de buitenmaat van de gevouwen inzet. De zijden zijn zo hoog als het plateau (IZ7). **Dikte in de vouw (voorstel, V142):** de rillijn ligt in het midden van de vouw; tussen twee rillijnen ligt de buitenmaat − d; een zijde loopt van de rillijn tot de snijrand: de hoogte − d ÷ 2. Uitslag = (tussen de rillijnen + 2 × zijde) in beide richtingen; dat is (lengte + 2 × hoogte − 2d) × (breedte + 2 × hoogte − 2d). **Lijmlippen (voorstel, V143):** vier, aan de uiteinden van de twee lange zijden, 12 breed (van de rillijn), zo lang als de zijde − 1, met een schuine kant van 45° aan de kant van het plateau, zodat de lip niet in de vouw van het plateau komt. De lijmlip lijmt aan de binnenkant van de korte zijde. Voorbeeld: Lege basisdoos, cel 199,6 × 129,6 × 69,8: plateau 198,5 × 128,5 (199,6 − 1 = 198,6 → 198,5), hoogte 34,5 (IZ7); tussen de rillijnen 198 × 128; zijde 34,25; uitslag 266,5 × 196,5; lijmlip 12 × 33,25 (4×). |
+| IZ7 | **Hoogte van het plateau** = de hoogte van de cel − de hoogte van het voorwerp boven het plateau − 3, naar beneden op 0,5. **Boven het plateau (voorstel, V144):** met lippen hangt het voorwerp half in het plateau (zoals op de afbeelding `magneetdoos`): boven = h ÷ 2. Een open uitsnede laat het voorwerp tot de vloer zakken; het plateau houdt dan de standaard. Zonder voorwerp, of met alleen open uitsnedes: de helft van de hoogte van de cel (voorstel). Met meer uitsnedes met lippen geldt de laagste hoogte. Raakt het voorwerp het deksel of een dek (open: h + 3 > de hoogte van de cel; met lippen: de hoogte zou kleiner zijn dan 10, IZ13), dan volgt een melding met de remedie "Kies een hogere cel of zet het voorwerp plat". De hoogte is een `Parameter`: berekend, en vrij te geven (MD18, B15). Voorbeeld: Lege basisdoos zonder voorwerp: 69,8 ÷ 2 = 34,9 → 34,5. Magneetdoos met inzet, flesje 24 dik met lippen: 69,8 − 12 − 3 = 54,8 → 54,5; de bovenkant van het flesje ligt op 66,5, 3,3 onder de rand. Een voorwerp van 70 hoog in een open uitsnede in de Lege basisdoos: 70 + 3 > 69,8: melding. |
+| IZ13 | **Kaders** (voorstel). Plateau ten minste 40 × 40. Hoogte van de zijden ten minste 10 en ten hoogste de hoogte van de cel − 3. Het gereedschap weigert een cel waarin dat niet past; een maat die het kader breekt (getypt of vrijgegeven), geeft een melding met remedie (MR22). Voorbeeld: Magneetdoos met inzet: hoogte ten hoogste 69,8 − 3 = 66,8. Een vak van 40,6 breed: 40,6 → 39,5 < 40: geweigerd, "Maak het vak breder of kies minder vakken". Een cel van 12 hoog: 10 + 3 > 12: geweigerd. |
+
+### 29.3 Uitsnede
+
+| # | Regel |
+| --- | --- |
+| IZ4 | De vormen van een uitsnede (K6): rechthoek, afgeronde rechthoek, cirkel, ovaal en veelhoek (punten slepen, hoeken afronden). Een inzet heeft nul of meer uitsnedes. `Uitsnede.vorm` is een gesloten lijst die een waarde erbij kan krijgen; de veelhoek bewaart zijn punten in mm (BL5). Geen SVG-pad inlezen (BL2, 29.6). Voorbeeld: Bak met inzet: 0 uitsnedes; Magneetdoos met inzet: 1 (afgerond, straal 5); Inzet met drie uitsnedes: 3. |
+| IZ5 | De gebruiker geeft de maat van het voorwerp (MD20, uit de voorwerpenlijst of getypt). Uitsnede = voorwerp + 2 × speling (standaard 1,0). De uitsnede bewaart een kopie van de maten. De uitsnede is vrij te geven: dan volgt zij het voorwerp niet meer. Voorbeeld: flesje 120 × 40 × 24 → uitsnede 122 × 42. Vrijgegeven en op 130 gezet: het flesje wordt 125 lang, de uitsnede blijft 130. |
+| IZ6 | Een uitsnede is **open** (het voorwerp zakt tot de vloer) of **met lippen** (K10). Rechthoek en afgeronde rechthoek: twee lippen langs de lange zijden (H-snede: een snede in het midden over de lengte en de twee korte zijden; rillijnen langs de lange zijden). Cirkel en ovaal: acht lippen (stersnede: acht sneden van het midden naar de rand, om de 45°; een rillijn langs de rand). Veelhoek: alleen open. Een lip is ten hoogste zo lang als de hoogte van het plateau − 2 (voorstel). **Te lang (voorstel, V145):** is de halve uitsnede langer, dan wordt de lip ingekort en is het midden open. Voorbeeld: Magneetdoos met inzet, uitsnede 122 × 42: 2 lippen van 122 × 21; ten hoogste 52,5. Cirkel Ø 30 → uitsnede Ø 32 in de Lege basisdoos (34,5): 8 lippen van 16. Dezelfde cirkel in een plateau van 12 hoog: lip 10, midden open, Ø 12. |
+| IZ8 | **Controles**, elk met een melding en een remedie: binnenstraal ≥ 1,5; afstand tussen twee uitsnedes en van een uitsnede tot een rillijn ≥ 6; de uitslag past op het vel; een vouwlijn dwars op de looprichting. Een vingeruitsparing is 15 breed (een halve cirkel, Ø 15, aan een korte rand van de uitsnede). **Hoeken (voorstel, V146):** de binnenstraal geldt voor de afgeronde rechthoek (standaard straal 5) en de afgeronde hoeken van een veelhoek; een rechthoek heeft scherpe hoeken (met het mes). **Looprichting (voorstel, V147):** de indeling van de vellen legt de rillijnen langs de lange zijden evenwijdig aan de looprichting; past de uitslag alleen gedraaid op het vel, dan volgt de melding. Voorbeeld: Magneetdoos met inzet: uitslag 306,5 × 216,5 past op 500 × 700; de uitsnede ligt 38 van de rillijn; met de vingeruitsparing rechts: 38 − 7,5 = 30,5 ≥ 6. Twee uitsnedes 4 uit elkaar: melding "Schuif de uitsnedes uit elkaar (ten minste 6)". Afgeronde rechthoek met straal 1: melding (minimum 1,5). |
+
+### 29.4 Plaats, beweging en invariant
+
+| # | Regel |
+| --- | --- |
+| IZ11 | De inzet is een onderdeel van de soort `inzet` (nieuw in de gesloten lijst; G7), met een samenvoeging "inzet" in zijn cel (verbinding: los). Voorbeeld: Magneetdoos met inzet: 1 onderdeel `inzet` (IZ1), met de samenvoeging "Inzet in vak 1". |
+| IZ12 | **Waar.** In een cel met een vloer, van de doos of van een losse bak. Eén inzet per cel. Geweigerd, met reden en remedie: een cel met een lade, met een losse bak of met een eigen ruimte; een cel zonder vloer (de cel ligt op een drager zonder tussenbodem). Voorbeeld: Sieradendoos: vak 1, niveau 1 (de lade): geweigerd; niveau 2 (de losse bak): geweigerd; in de losse bak, vak 1 van 3: toegestaan. |
+| IZ14 | **Beweging.** De inzet is los: hij gaat recht omhoog uit de cel. "Uit elkaar" tilt hem op. INV5: de baan is vrij als wat boven de cel ligt open is (het deksel, de klep of het dekseltje opent eerst). Voorbeeld: Magneetdoos met inzet: eerst K4 (90°), dan het deksel K3 (105°), dan de inzet 54,5 recht omhoog. |
+| IZ15 | **Invariant INV8.** Elke uitsnede ligt binnen het plateau met de marge van IZ8 (6). Twee uitsnedes overlappen niet. De omtrek van de uitslag is één gesloten lijn zonder kruising. Voorbeeld: de uitsnede 122 × 42 ligt 38 en 33 van de rillijnen; de omtrek van de uitslag van 306,5 × 216,5 heeft 1 lus en 0 kruisingen. |
+| IZ16 | **Gelijke inzetten** in gelijke cellen doen hun stappen samen (× n). Voorbeeld: Lege basisdoos met 3 vakken: elk vak 64,93 × 129,6 → plateau 63,5 × 128,5; de stappen van de inzet één keer, met "× 3". |
+
+### 29.5 Uitvoer en handleiding
+
+| # | Regel |
+| --- | --- |
+| IZ9 | **Uitvoer:** de uitslag met snijlijnen (vol) en rillijnen (gestreept) in de weergave Uitslag, in de indeling van de vellen en in de print 1:1. `TemplateResultaat.vouwkarton` (MD22) heeft per deel een omtrek, snijlijnen en rillijnen; de stuklijst krijgt de groep "Vouwkarton". Elke uitsnede heeft twee plaatsmaten (vanaf de linkerrand en de voorrand van het plateau) en haar maat. **Meten (voorstel, V148):** de maten in het plateau meten vanaf de rillijnen (de rand van het plateau op het vel); `x` en `y` van MD19 ook. Voorbeeld: Magneetdoos met inzet: uitsnede in het midden, plaatsmaten 38 en 33; maat 122 × 42; stuklijst: "Vouwkarton: inzet 306,5 × 216,5, 1×". |
+| IZ10 | **Handleiding**, een eigen recept (niet de vouwreeks van de bekleding): (a) snijd de omtrek, (b) snijd de uitsnedes, (c) ril de vouwlijnen, (d) vouw de zijden omlaag, (e) lijm de vier lijmlippen, (f) zet de inzet in de cel, (g) leg het voorwerp erin en controleer. Met lippen: tussen (c) en (d) "vouw de lippen omlaag". Voorbeeld: Bak met inzet: 7 handelingen (a–g); Magneetdoos met inzet: 8. |
+
+### 29.6 Later (niet in 0.8.7)
+
+| Onderwerp | Wanneer |
+| --- | --- |
+| BL2: een SVG-pad inlezen als uitsnede van een inzet (IZ4 van het plan 0.8.5; I16). De app zet het pad om in een veelhoek; de gebruiker schaalt en plaatst de vorm in de uitsnede-editor. In 0.8.7: rechthoek, afgeronde rechthoek, cirkel, ovaal of veelhoek met vrije punten (K6). | later; de gebruiker kiest de versie |
+| Plateau van grijsbord; verdiept bed van gelijmde lagen (I14) | later |
+| De cel neemt de maat van het voorwerp over (MR8) | later |
+
+### 29.7 Keuzes van het bouwplan 0.8.7 (K1–K10), voor STOP 1
+
+Zonder antwoord van de gebruiker geldt het voorstel (bouwplan 0.8.7, hoofdstuk 3). De getallen komen uit de voorbeelden van dit hoofdstuk, 27.21, 28.10, 28.11 en 30.3.
+
+| # | Keuze | Voorstel | Getallen |
+| --- | --- | --- | --- |
+| K1 | Volgorde | Herstel → inzet → Magneetdoos als basisdoos → magneet op modules → venster | 12 stappen (A–L), 3 stops |
+| K2 | Wachten bij een stop | Wachten bij STOP 1, 2 en 3; tussen de stops niet (W6) | 3 stops |
+| K3 | V115: twee lades boven elkaar aan dezelfde kant | Weigeren met de remedie "Zet de tweede lade aan een andere kant, of gebruik de Ladekast" (HS3); bewaard als BL1 | 1 weigering |
+| K4 | V114: een smalle strook boven een volle opening | Lager dan 8: de strook vervalt, de opening loopt tot de bovenrand (HS4) | Ladedoos: van 31,5 tot 82 |
+| K5 | V57: "lade passen" in de oudere templates | Herstellen in een eigen stap (HS8) | 5 templates (o3, o4, o5, d2, d6) |
+| K6 | Vormen van een uitsnede | Rechthoek, afgeronde rechthoek, cirkel, ovaal, veelhoek; geen SVG-pad (BL2) | 5 vormen |
+| K7 | Voorwerpenlijst | Klein: naam, vorm, l, b, h; in de bibliotheek | flesje 120 × 40 × 24 → uitsnede 122 × 42 |
+| K8 | Aanslagvlak voor een magneet | Klep en dekseltje: een magneetvlak op een steun; deurtje: een bredere aanslag op de plaats van de magneet. Het bouwplan noemt 20 en 15; met MG6 en de spleet wordt het 21,5 en 22 (V151, V152) | magneetvlak 73 × 21,5 op een steun van 73 × 64; aanslag 25 breed, 22 voor de opening |
+| K9 | Venster | Een open gat (standaard), of met folie tussen het dek en de spiegel | KL1 75,5 × 85: venster 35,5 × 45, folie 55,5 × 65 |
+| K10 | Uitsnede met lippen | Rechthoek en afgerond: 2 lippen (H-snede); cirkel en ovaal: 8 (stersnede); veelhoek: open | 2 lippen van 122 × 21; 8 lippen van 16 |
+
+### 29.8 Testwaarden (t = 2, p = 0,2, d = 0,5)
+
+| Voorbeeld | Waarden |
+| --- | --- |
+| Lege basisdoos 200 × 130 × 70 met inzet | cel 199,6 × 129,6 × 69,8; plateau 198,5 × 128,5 × 34,5; tussen de rillijnen 198 × 128; zijde 34,25; uitslag 266,5 × 196,5; lijmlip 12 × 33,25 (4×) |
+| Magneetdoos met inzet 200 × 110 × 70 | cel 199,6 × 109,6 × 69,8; flesje 120 × 40 × 24; uitsnede 122 × 42 met 2 lippen van 21, plaatsmaten 38 en 33; plateau 198,5 × 108,5 × 54,5; uitslag 306,5 × 216,5 |
+| Lege basisdoos met 3 vakken | vak 64,93 × 129,6; plateau 63,5 × 128,5 (3×) |
+
 ## 30. Opening (vanaf 0.8.6)
 
 **Akkoord 0.8.6** (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.6); bouwplan 0.8.6, 6.2; de voorstellen staan in 27.19 en zijn besluiten. H29 blijft vrij voor de gevouwen inzet (0.8.7). Dit hoofdstuk is de enige bron voor een opening (G10): de lade (27.15), het deurtje (27.17) en de halve maan en de duimuitsparing (27.18) gebruiken het. Een volle opening bestaat al (BK1 en de romp met ladevak, H11.4); een uitsparing aan de rand bestaat al als veelhoek (H19.1, de boog van D7). Nieuw is het gat. De voorbeelden rekenen met t = 2, p = 0,2, o = 15; de Doos met luikjes (27.17) heeft een voorwand B van 244 × 72. De test `tests/h27-h30-regeldocument.test.ts` rekent elk voorbeeld na.
@@ -3074,3 +3226,17 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | Venster in een klep | 0.8.7 |
 | Een opening in een schot (deurtje in een schot) | later |
 | Een gat dat geen rechthoek is (behalve de boog van GP3) | later |
+| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9, bij het omzetten van de Ladekast naar een modulaire beschrijving |
+
+### 30.3 Venster (vanaf 0.8.7)
+
+**Voorstel 0.8.7** (bouwplan 0.8.7, stap C, 7.5; keuze K9; de gebruiker beslist bij STOP 1). `Dek.venster?: { x, y, l, b, folie? }` (MD25). Doorsnede: `docs/0.8.7/schets/venster-folie`. Het voorbeeld: de klep KL1 van de Doos met luikjes (75,5 × 85, 27.17), o = 15.
+
+| # | Regel |
+| --- | --- |
+| VN1 | Een venster is een gat (OP1) in een dek van de soort vast (dichte bovenkant), los of klep. Niet in een tussenbodem. Eén venster per dek. Voorbeeld: Doos met luikjes: venster in KL1 (klep, vak 1) en in DK1 (dichte bovenkant, vak 3) toegestaan; in een tussenbodem geweigerd; een tweede venster in KL1: geweigerd. |
+| VN2 | Het venster is een rechthoek. Rondom blijft ten minste 15 dek staan (voorstel). Standaard: het dek − 20 rondom. Een dek dat daarvoor te klein is, krijgt geen venster: weigering met reden. **Kleinste venster (voorstel, V153):** 20 in elke richting (zoals de opening, OP3). Voorbeeld: KL1 75,5 × 85: venster 35,5 × 45, op 20 van elke rand. Een dekseltje van 55 × 55: 55 − 40 = 15 < 20: geweigerd. |
+| VN3 | **Bekleden** volgt OP6: het bovenvel krijgt de omslag om de randen van het gat; de spiegel aan de onderkant heeft een gat dat 2 groter is (voorstel; 1 per zijde, over de flappen). Voorbeeld: KL1: flap 17 (t + o; de halve opening is 17,75; ten hoogste 2 + 20 − 1 = 21); gat in de spiegel 37,5 × 47. |
+| VN4 | **Folie** (K9). Een vel van (venster + 2 × 10) ligt tussen de onderkant van het dek en de spiegel, op de flappen. Het staat in de stuklijst onder Hulpmiddelen. Zonder folie is het venster een open gat (standaard). Voorbeeld: KL1: folie 55,5 × 65. |
+| VN5 | Het scharnier, het lipje, de knop en een magneet liggen ten minste 5 van het venster (voorstel). Past dat niet: weigering met reden en remedie ("Maak het venster kleiner"). Voorbeeld: KL1 met een magneet (MG23) aan de vrije rand: midden 10 van de rand, de magneet tot 15; het venster op 20: 20 − 10 − 5 = 5: past precies. |
+| VN6 | In 3D en in de beelden kijk je door het venster (OP7). De folie is een doorzichtig vlak. Voorbeeld: KL1 dicht: door het gat van 35,5 × 45 is de cel van vak 1 te zien; de beeldcontrole (BC2) telt het venster niet als dekking. |
