@@ -328,7 +328,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
   // GP4 (bouwplan 0.8.6): de knop: een priem voor het gat, geen lijm
   else if (s.soort === "greep" && s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
-  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn)(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
+  // HS8, V57 (bouwplan 0.8.7): ook "lade passen" in de oudere templates: schuiven, geen lijm
+  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));

@@ -487,7 +487,8 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       for (const dl of a.delen) if (dl.rol !== "actie" && onder(dl.blok)) dl.doorzien = true;
     }
     // LC8 (bouwplan 0.8.6, blinde lezer E-7): de bekleding van de lade in een cel blijft te zien (KH5)
-    if (lades.some((l) => celLade(l.id))) a.papierMetActie = true;
+    // HS8, V57 (bouwplan 0.8.7): ook bij "lade passen" in de oudere templates
+    if (lades.some((l) => celLade(l.id)) || c.stap.samenvoeging?.startsWith("ladePassen")) a.papierMetActie = true;
     // V81, F-6 (blinde lezer F, stap M2): meer dekseltjes in één beeld: elk dekseltje zijn eigen doelvak met zijn nummer
     const eigen = dekseltjes ? delen.filter((dl) => dl.blokken.length && dot(dl.r, gr.r) > 0.999) : [];
     if (eigen.length > 1) {

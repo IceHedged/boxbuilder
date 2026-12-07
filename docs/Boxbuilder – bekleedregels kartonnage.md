@@ -2946,6 +2946,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V135 | **Voorlopig 0.8.7** (HS6, V125). Een beeld kan codes noemen die er altijd staan (`codeNaast`); is het deel afgedekt (BT12a), dan staat de code naast het deel met een korte lijn. Zo bij "klep plaatsen" de scharniersteun | mt12-002: KS bij de klep | BT12a, V125 |
 | V136 | **Voorlopig 0.8.7** (HS6, J-9). De oriëntatiekubus draait mee met de bodem A als die in het beeld gedraaid staat; anders volgt hij de camera (zoals voorheen) | Doos met luikjes 14a: V en B zichtbaar | BT11 |
 | V137 | **Voorlopig 0.8.7** (HS7, V124). De naam van een uitslagdeel in de PDF komt uit de bestaande sleutels `uitslag.deel.<naam>` (dezelfde als het paneel Papier en Export › Uitslagen), niet uit nieuwe sleutels `uitslagdeel.<naam>` | "strook" → "Wrap-around strip" | TS4 |
+| V138 | **Voorlopig 0.8.7** (HS8, V57). Geen lijm bij Nodig en het papier zichtbaar geldt voor "lade passen" in de oudere templates (o3, o4, o5, d2, d6); "deksel passen" en "kappen schuiven" blijven gelijk | o4 stap 16 | LC8, KH5 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

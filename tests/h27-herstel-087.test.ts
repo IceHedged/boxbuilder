@@ -299,3 +299,19 @@ describe("HS7, V124: de namen van de uitslagdelen in de PDF komen uit de taal (u
     expect(tekst).not.toMatch(/– (strook|kruis|bodem|spiegel|binnenkruis)\b/);
   });
 });
+
+// ------------------------------------------------------------------ B6: HS8 (V57)
+describe("HS8, V57: 'lade passen' in de oudere templates: geen lijm bij Nodig; het papier op de lade blijft te zien", () => {
+  it("o3, o4, o5, d2, d6: de stap ladePassen heeft geen 'Lijm en kwast' en het eerste beeld papierMetActie", async () => {
+    const { referentieKaarten } = await import("../scripts/referenties");
+    const kaarten = referentieKaarten().filter((k) => ["o3", "o4", "o5", "d2", "d6"].includes(k.naam));
+    expect(kaarten).toHaveLength(5);
+    for (const k of kaarten) {
+      const m = maakBeeldmodel(k.o, berekenTemplate(k.o)).model;
+      const s = m.stappen.find((x) => x.id === "samen.ladePassen")!;
+      expect(s, k.naam).toBeDefined();
+      expect(s.nodig.hulp.map((h) => h.sleutel), k.naam).not.toContain("hulp.lijm");
+      expect(s.beelden[0]!.papierMetActie, k.naam).toBe(true);
+    }
+  }, 120000);
+});
