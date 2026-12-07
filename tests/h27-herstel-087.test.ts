@@ -315,3 +315,103 @@ describe("HS8, V57: 'lade passen' in de oudere templates: geen lijm bij Nodig; h
     }
   }, 120000);
 });
+
+// ------------------------------------------------------------------ B7: HS9 (V108, V109, V110, P10)
+describe("HS9, V108: 'Achterkant lade' als LV alleen de achterkant is (het front met de halve maan is LH)", () => {
+  it("Sieradendoos met halve maan: LV1 heet 'Achterkant lade' (nl) en 'Drawer back' (en) in de PDF en in Nodig", async () => {
+    const { deelNaamVan } = await import("../src/boxbuilder/teken/handleiding");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = toe(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0");
+    const r = berekenTemplate(o);
+    const lv = r.karton.find((k) => k.code === "LV1")!;
+    expect(lv.naam).toBe("deel.modulair.LVachter#");
+    expect(deelNaamVan(teksten("nl"), "modulair", "LV1", lv.naam)).toBe("Achterkant lade");
+    expect(deelNaamVan(teksten("en"), "modulair", "LV1", lv.naam)).toBe("Drawer back");
+    // zonder halve maan: voor- en achterkant
+    const zonder = berekenTemplate(voorbeeld("sieradendoos")).karton.find((k) => k.code === "LV1")!;
+    expect(zonder.naam).toBeUndefined();
+    // Nodig van de stap met LV1 noemt de sleutel
+    const m = maakBeeldmodel(o, r, { camera: false }).model;
+    const k = m.stappen.flatMap((s) => s.nodig.karton).find((x) => x.code === "LV1")!;
+    expect(k.naam.sleutel).toBe("deel.modulair.LVachter#");
+  });
+});
+
+describe("HS9, V109: een opleg op een front met een halve maan heeft dezelfde boog", () => {
+  it("Sieradendoos met halve maan en een ander frontpapier: de opleg (front − 1 rondom) heeft de boog, 1 mm ruimer", async () => {
+    const { alleVlakken } = await import("../src/boxbuilder/kern/bekleding/toewijzing");
+    const { optiesVoorVlak, contextVan } = await import("../src/boxbuilder/kern/bekleding/uitslagen");
+    const o = toe(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0");
+    const r = berekenTemplate(o);
+    const lh = r.karton.find((k) => k.code === "LH1")!;
+    const u = lh.uitsparingen![0]!;
+    const v = alleVlakken(o, r).find((x) => x.type === "lade-front")!;
+    const d = optiesVoorVlak(v, { methode: "automatisch" }, contextVan(o, r.blokken, true)).opties[0]!.delen[0]!;
+    expect([d.b, d.h]).toEqual([lh.lengte - 2, lh.breedte - 2]);
+    // de boog: in de bovenrand van de opleg (y = 0), midden boven het midden van de halve maan (− 1), straal + 1
+    const cx = u.x + u.l / 2 - 1;
+    const r1 = u.b + 1;
+    const opBoog = d.uitslag!.contour.filter((p) => p.y > 1e-6 && p.y < d.h - 1e-6);
+    expect(opBoog.length).toBeGreaterThanOrEqual(17);
+    for (const p of opBoog) expect(Math.hypot(p.x - cx, p.y)).toBeCloseTo(r1, 4);
+    expect(Math.max(...opBoog.map((p) => p.y))).toBeCloseTo(r1, 4);
+  });
+  it("zonder halve maan blijft de opleg een rechthoek", async () => {
+    const { alleVlakken } = await import("../src/boxbuilder/kern/bekleding/toewijzing");
+    const { optiesVoorVlak, contextVan } = await import("../src/boxbuilder/kern/bekleding/uitslagen");
+    const o = voorbeeld("sieradendoos");
+    const r = berekenTemplate(o);
+    const v = alleVlakken(o, r).find((x) => x.type === "lade-front")!;
+    const d = optiesVoorVlak(v, { methode: "automatisch" }, contextVan(o, r.blokken, true)).opties[0]!.delen[0]!;
+    expect(d.uitslag!.contour).toHaveLength(4);
+  });
+});
+
+describe("HS9, V110: het kader straal meldt een schot onder de duimuitsparing en de arm van het binnenkruis (r > o − 2)", () => {
+  const naaiDuim = eens(() => toe(voorbeeld("naaidoos"), { soort: "greep", greep: "duim" }, "0.0.1"));
+  const codes = (o: Ontwerp) => berekenTemplate(o).meldingen.filter((m) => String(m.code).startsWith("kader-straal"));
+  it("Naaidoos met duimuitsparing (straal 10, o 15): geen melding", () => {
+    expect(codes(naaiDuim())).toEqual([]);
+  });
+  it("straal 14 > o − 2 = 13: de arm van het binnenkruis (melding, geen weigering)", () => {
+    const o = toe(naaiDuim(), { soort: "straal", waarde: 14 }, "0.0.1");
+    expect(codes(o)).toEqual([{ code: "kader-straalKruis", waarden: { vak: 1, niveau: 2, straal: 14, max: 13 } }]);
+  });
+  it("een schot in de bak dat de korte wand in het midden raakt: kader-straalSchot", () => {
+    const o = structuredClone(naaiDuim());
+    const bak = (o.modulair!.ruimte.inhoud["0.0"]![1]!.module as { ruimte: { vakindeling: { rijen: { aandeel: number; vakken: { aandeel: number }[] }[] } } });
+    bak.ruimte.vakindeling.rijen = [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }];
+    const m = codes(o);
+    expect(m.map((x) => x.code)).toEqual(["kader-straalSchot"]);
+    expect(m[0]!.waarden).toMatchObject({ vak: 1, niveau: 2, straal: 10, max: 1 });
+  });
+  it("de halve maan van een lade: straal 14 > 13 meldt het binnenkruis", () => {
+    const o = toe(toe(voorbeeld("sieradendoos"), { soort: "greep", greep: "halveMaan" }, "0.0.0"), { soort: "straal", waarde: 14 }, "0.0.0");
+    expect(codes(o).map((x) => x.code)).toEqual(["kader-straalKruis"]);
+  });
+});
+
+describe("HS9, P10: de naam naast een smalle strook op het linnenvel raakt geen ander deel", () => {
+  it("Naaidoos, linnenvel: een naam buiten zijn deel ligt niet over een ander deel", async () => {
+    const { aftekeningen } = await import("../src/boxbuilder/kern/aftekenen");
+    const { berekenPapier } = await import("../src/boxbuilder/kern/bekleding/papier");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const { opmaakAftekening } = await import("../src/boxbuilder/teken/aftekentekening");
+    const { overlappen } = await import("../src/boxbuilder/teken/labels");
+    const tk = teksten("nl");
+    const o = voorbeeld("naaidoos");
+    const papier = berekenPapier(o, berekenTemplate(o)).filter((x) => x.papier.soort === "linnen");
+    const opties = { getal: tk.g, recht: tk.t("afteken.recht"), schuin: tk.t("afteken.schuin"), naamBuiten: true };
+    let buiten = 0;
+    for (const a of papier.flatMap((r) => aftekeningen(r))) {
+      const m = opmaakAftekening(a, opties);
+      const s = m.schaal;
+      const rect = (d: (typeof a.delen)[number]) => ({ x: m.vlak.x + d.x * s, y: m.vlak.y + d.y * s, b: d.breedte * s, h: d.hoogte * s });
+      for (const n of m.namen.filter((x) => x.leider)) {
+        buiten++;
+        for (const d of a.delen.filter((x) => x.label !== n.label)) expect(overlappen(n.kader, rect(d)), `${n.label} over ${d.label}`).toBe(false);
+      }
+    }
+    expect(buiten).toBeGreaterThan(0);
+  });
+});

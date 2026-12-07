@@ -9,7 +9,7 @@ import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from ".
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten } from "./cellen";
-import { kaderFouten } from "./kaders";
+import { kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
 import type { Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
@@ -51,6 +51,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const doos = doosMaten(o);
   // MR22, MK11: een maat die een kader breekt, gaat door; de app meldt wat niet past, met de remedie
   const kaders: TemplateMelding[] = kaderFouten(o, doos).map((f) => ({ code: `kader-${f.code}`, waarden: f.waarden }));
+  // HS9, V110: wat de boog nog raakt (een schot, de arm van het binnenkruis): een melding, geen weigering
+  kaders.push(...straalMeldingen(o, doos));
   const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
   const { t, p } = dikten(o);

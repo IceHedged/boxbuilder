@@ -125,7 +125,8 @@ export interface VlakExtra {
   /** H11.2: schotpapier. */
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
-  front?: { lengte: number; hoogte: number; tf: number; aantal: number };
+  /** V109 (voorlopig V139): `boog` = de halve maan in de bovenrand van het front (midden vanaf links, straal). */
+  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number } };
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];

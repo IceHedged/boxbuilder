@@ -2947,6 +2947,9 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V136 | **Voorlopig 0.8.7** (HS6, J-9). De oriëntatiekubus draait mee met de bodem A als die in het beeld gedraaid staat; anders volgt hij de camera (zoals voorheen) | Doos met luikjes 14a: V en B zichtbaar | BT11 |
 | V137 | **Voorlopig 0.8.7** (HS7, V124). De naam van een uitslagdeel in de PDF komt uit de bestaande sleutels `uitslag.deel.<naam>` (dezelfde als het paneel Papier en Export › Uitslagen), niet uit nieuwe sleutels `uitslagdeel.<naam>` | "strook" → "Wrap-around strip" | TS4 |
 | V138 | **Voorlopig 0.8.7** (HS8, V57). Geen lijm bij Nodig en het papier zichtbaar geldt voor "lade passen" in de oudere templates (o3, o4, o5, d2, d6); "deksel passen" en "kappen schuiven" blijven gelijk | o4 stap 16 | LC8, KH5 |
+| V139 | **Voorlopig 0.8.7** (HS9, V109). Een opleg (BK2, front zonder frontplaat met een ander papier) op een front met een halve maan heeft dezelfde boog in haar bovenrand, ook 1 ruimer: midden − 1, straal + 1, om de 10° (D7) | Sieradendoos: opleg 251 × 35,5, boog midden 125,5, straal 11 | BK2, GP3 |
+| V140 | **Voorlopig 0.8.7** (HS9, V110). Het kader `straal` meldt (geen weigering): een schot in de losse bak dat de korte wand binnen de straal van het midden raakt (`kader-straalSchot`), en een straal groter dan o − 2 (de arm van het binnenkruis eindigt o − 2 onder de rand, H15.3; `kader-straalKruis`). Een melding, zodat bestaande ontwerpen met straal 14 blijven | Naaidoos met duimuitsparing, straal 14 (o = 15): ten hoogste 13 | GP3, H15.3, MR22 |
+| V141 | **Voorlopig 0.8.7** (HS9, P10). Een naam naast een smalle strook (`naamBuiten`) ligt niet over een ander deel van het vel | Naaidoos, linnenvel: P10 naast P9 | B5 (0.8.6) |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

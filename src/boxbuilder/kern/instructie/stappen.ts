@@ -301,7 +301,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const codes = s.soort === "karton" ? s.codes : s.bouw;
   const karton = c.r.karton
     .filter((d) => codes.includes(d.code) && d.aantal > 0)
-    .map((d) => ({ code: d.code, naam: { sleutel: `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
+    .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
   const uitPapier: Nodig["papier"] = [];
   if (s.vlak) {
     const m = c.materiaalVan(s.vlak, s.nummer);

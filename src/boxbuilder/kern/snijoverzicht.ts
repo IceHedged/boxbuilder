@@ -6,6 +6,8 @@ import type { Stuklijst } from "./stuklijst";
 export interface Snijregel {
   /** Codes van de delen met dit formaat, in de volgorde van de stuklijst (bijv. LV, LF). */
   codes: string[];
+  /** HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel per code (Plaat.naam), als een deel die heeft. */
+  namen?: Record<string, string>;
   /** Lengte ≥ breedte (de maat staat zo in de tabel). */
   lengte: number;
   breedte: number;
@@ -36,9 +38,10 @@ export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);
+      if (d.naam) r.namen = { ...r.namen, [d.label]: d.naam };
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: null });
+      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: null });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

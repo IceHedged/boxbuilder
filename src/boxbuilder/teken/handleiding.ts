@@ -98,7 +98,9 @@ export interface PapierInfo {
 }
 
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
-export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string): string {
+export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string): string {
+  // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
+  if (naam && tk.t(naam) !== naam) return tk.t(naam);
   const eigen = `deel.${template}.${code}`;
   const tekstEigen = tk.t(eigen);
   return tekstEigen === eigen ? tk.t(`deel.${code}`) : tekstEigen;
@@ -173,7 +175,7 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
   koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
   y += 4;
   for (const r of regels) {
-    const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c)))].join(" / ");
+    const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c, r.namen?.[c])))].join(" / ");
     const naamRegels = breek(namen, kol[2]! - kol[1]! - 1, 2.2);
     const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
     const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
@@ -216,7 +218,7 @@ export function voorbladTemplate(
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
     const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
-    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
+    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
     if (d.eigenMaat && d.parameter) {
       // H14, E4: icoon van de uitzondering en de parametrische maat
       uit.push(tekst(MARGE - 4, y, "◆", grootte, `fill="${ACCENT}"`));

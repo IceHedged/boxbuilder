@@ -811,7 +811,7 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
     const maan = eerste.bron.greep === "halveMaan" ? maanPlaat({ ...l.voorAchter, code: `LH${nr}`, aantal: n }, straal) : undefined;
     const codes = { B: `LB${nr}`, V: `LV${nr}`, Z: `LZ${nr}`, ...(maan ? { H: maan.code } : {}) };
     // LC9, H11.5: de delen van de lade (ladeDelen), met het nummer van de soort; V105: het front met de halve maan apart
-    uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: (maan ? 1 : 2) * n }, { ...l.zij, code: codes.Z, aantal: 2 * n }, ...(maan ? [maan] : []));
+    uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: (maan ? 1 : 2) * n, ...(maan ? { naam: "deel.modulair.LVachter#" } : {}) }, { ...l.zij, code: codes.Z, aantal: 2 * n }, ...(maan ? [maan] : []));
     const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
     const schotIds: string[] = [];
@@ -903,7 +903,14 @@ function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto:
     // GP3, BK4 (stap K): de halve maan is een boog in de bovenrand van de voorwand in het buitenvel
     const boog = maan?.uitsparingen?.[0];
     const maanOpening = boog ? [{ wand: "voor" as const, z0: boog.y, z1: boog.y + boog.b, x0: boog.x, x1: boog.x + boog.l, boog: { straal } }] : undefined;
-    uit.bekleding.push(...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({ ...v, id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}) })));
+    uit.bekleding.push(
+      ...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({
+        ...v,
+        id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}),
+        // HS9, V109: een opleg op het front (ander frontpapier) krijgt dezelfde boog
+        ...(boog && v.id === "lade.front" && v.extra?.front ? { extra: { ...v.extra, front: { ...v.extra.front, boog: { midden: boog.x + boog.l / 2, straal: boog.b } } } } : {}),
+      })),
+    );
     if (schotIds.length && schotPapier.length) {
       const eersteSchot = schotPapier[0]!;
       uit.bekleding.push(

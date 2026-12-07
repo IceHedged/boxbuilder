@@ -276,7 +276,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // rondom), alleen als het papier anders is dan dat van lade.buiten
       if (fr.tf === 0 && !ctx.anderFrontpapier) return { opties: enkel("rechthoek", []), meldingen };
       const delen = lades.map((l, i) => {
-        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte);
+        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte, fr.boog);
         const doel = "front" in l && l.front ? [l.front] : undefined;
         return { ...alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front"), ...(doel ? { doel } : {}) };
       });

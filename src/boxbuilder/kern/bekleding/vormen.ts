@@ -582,9 +582,20 @@ function plaatZonderOmslag(laag: Laag, naam: string, lengte: number, breedte: nu
   });
 }
 
-/** BK2 zonder frontplaat: opleg = front − 1 rondom. */
-export function opleg(laag: Laag, lengte: number, hoogte: number): Uitslagdeel {
-  return vlakDeel(laag, "opleg", lengte - 2, hoogte - 2, [], "y");
+/**
+ * BK2 zonder frontplaat: opleg = front − 1 rondom. HS9, V109 (voorlopig V139): heeft het front een halve maan (GP3), dan
+ * heeft de opleg dezelfde boog in haar bovenrand (y = 0), ook 1 ruimer: midden − 1, straal + 1, om de 10° (D7).
+ */
+export function opleg(laag: Laag, lengte: number, hoogte: number, boog?: { midden: number; straal: number }): Uitslagdeel {
+  if (!boog) return vlakDeel(laag, "opleg", lengte - 2, hoogte - 2, [], "y");
+  const b = lengte - 2;
+  const h = hoogte - 2;
+  const cx = boog.midden - 1;
+  const r = boog.straal + 1;
+  const punten: Punt[] = [];
+  for (let g = 0; g <= 180; g += BOOGSTAP) punten.push({ x: cx - r * Math.cos((g * Math.PI) / 180), y: r * Math.sin((g * Math.PI) / 180) });
+  const contour: Punt[] = [{ x: 0, y: 0 }, ...punten, { x: b, y: 0 }, { x: b, y: h }, { x: 0, y: h }];
+  return normaliseer({ naam: "opleg", laag, methode: "rechthoek", contour, vouwlijnen: [], naDrogenSnijden: [], flappen: [], looprichting: "y" });
 }
 
 /** Linnen zonder bord (chitsu B, stofklep) of een los rechthoekig stuk. */

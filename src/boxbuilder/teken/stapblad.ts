@@ -134,7 +134,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
   if (n.karton.length) {
     regel(tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
     for (const k of n.karton) {
-      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = k.maat.split(" × ").map((v) => Number(v.replace(",", ".")) / 5) as [number, number];
       if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
