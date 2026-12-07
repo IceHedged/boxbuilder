@@ -250,3 +250,52 @@ describe("HS4, HS5 samen (voorlopig V133, V134): openingen tot de bovenrand", ()
     expect((en as Record<string, string>)["beeld.omslagOpeningVolgende"]).toContain("next opening");
   });
 });
+
+// ------------------------------------------------------------------ B5: HS7 (V124, V128, V129)
+describe("HS7, V129: een maat in het vak 'Nodig' volgt het getal van de taal", () => {
+  it("Ladedoos in het Engels: in de kolom Nodig geen maat met een komma; in het Nederlands wel", async () => {
+    const { stapbladen } = await import("../src/boxbuilder/teken/stapblad");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = vulBekleding(voorbeeld("ladedoos"));
+    const model = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const tekstVan = (taal: "nl" | "en") => model.stappen.flatMap((s) => stapbladen({ model, stap: s, template: "ladedoos" }, teksten(taal), () => "")).join("").replace(/<[^>]+>/g, " ");
+    // een maat: twee getallen met × ertussen
+    const maten = (t: string) => [...t.matchAll(/\d+(?:[.,]\d+)? × \d+(?:[.,]\d+)?/g)].map((m) => m[0]);
+    expect(maten(tekstVan("en")).filter((m) => m.includes(","))).toEqual([]);
+    expect(maten(tekstVan("nl")).some((m) => m.includes(","))).toBe(true);
+  }, 60000);
+});
+
+describe("HS7, V128: BC22 (ten hoogste 15 woorden) geldt ook voor de Engelse zin; de matrix toetst beide talen", () => {
+  it("de proef van de matrix toetst het Engels: een Engelse zin van 16 woorden is een fout", async () => {
+    const { bc22 } = await import("../src/boxbuilder/kern/instructie/controle");
+    const o = vulBekleding(voorbeeld("ladedoos"));
+    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    const lang = "a b c d e f g h i j k l m n o p";
+    expect(bc22(m, () => "kort", undefined, () => lang).length).toBeGreaterThan(0);
+  });
+  it("de Ladedoos: geen fout van BC22 in het Engels (11c, 17c en 13a zijn korter)", () => {
+    const uit = proefNieuw({ id: "ladedoos", kaart: "ladedoos", variant: "standaard", maak: () => voorbeeld("ladedoos") });
+    expect(uit.fouten.BC22 ?? []).toEqual([]);
+  }, 60000);
+});
+
+describe("HS7, V124: de namen van de uitslagdelen in de PDF komen uit de taal (uitslag.deel.<naam>)", () => {
+  it("uitslagdeelNaam: 'strook' heet in het Engels 'Wrap-around strip'; een onbekende naam blijft", async () => {
+    const { uitslagdeelNaam, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const deel = (naam: string, uitslag: string) => ({ naam, uitslag: { naam: uitslag } }) as never;
+    expect(uitslagdeelNaam(teksten("en"), deel("strook", "strook"))).toBe("Wrap-around strip");
+    expect(uitslagdeelNaam(teksten("nl"), deel("strook", "strook"))).toBe((nl as Record<string, string>)["uitslag.deel.strook"]);
+    expect(uitslagdeelNaam(teksten("en"), deel("spiegel WB1", "spiegel"))).toBe("Panel lining");
+    expect(uitslagdeelNaam(teksten("en"), deel("onbekend", "onbekend"))).toBe("onbekend");
+  });
+  it("de titels van de Engelse aftekeningen van de Sieradendoos noemen geen Nederlandse deelnaam", async () => {
+    const { papierPaginas, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = vulBekleding(voorbeeld("sieradendoos"));
+    const r = berekenTemplate(o);
+    const { berekenPapier } = await import("../src/boxbuilder/kern/bekleding/papier");
+    const p = papierPaginas(berekenPapier(o, r), teksten("en"), { aftekening: true, print: false });
+    const tekst = p.inhoud.map((x) => JSON.stringify(x)).join(" ");
+    expect(tekst).not.toMatch(/– (strook|kruis|bodem|spiegel|binnenkruis)\b/);
+  });
+});

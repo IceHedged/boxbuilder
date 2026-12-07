@@ -5,7 +5,7 @@ import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
 import type { Ontwerp } from "../kern/ontwerp";
-import type { PapierResultaat } from "../kern/papier";
+import type { PapierDeel, PapierResultaat } from "../kern/papier";
 import { gatenOpVel, inkepingenOpVel, tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
@@ -82,6 +82,17 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
  * P7: de print 1:1 als eigen hoofdstuk. Gedeeld door de handleiding van de kraagdoos en van de templates.
  */
 /** Bouwplan 0.8.6, B5: `naamBuiten` (modulair en magneetdoos): de naam van een smalle strook naast de strook. */
+/**
+ * HS7, V124 (bouwplan 0.8.7): de naam van een uitslagdeel in de taal (`uitslag.deel.<naam>`, dezelfde sleutels als het
+ * paneel Papier en Export › Uitslagen); spiegels, schotpapier en fronten krijgen hun code erbij.
+ */
+export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag">): string {
+  const naam = d.uitslag?.naam ?? d.naam;
+  const tekst = tk.t(`uitslag.deel.${naam}`);
+  const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
+  return d.naam !== naam && !d.naam.startsWith(naam) ? `${basis} ${d.naam}` : basis;
+}
+
 export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
@@ -100,12 +111,12 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
         r.status === "geen-maat"
           ? tk.t("afteken.deel", {
               soort: r.papier.naam,
-              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0]?.deel.naam ?? ""}`,
+              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel) : ""}`,
               breedte: tk.g(a.vel.breedte),
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${d.deel.naam}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${uitslagdeelNaam(tk, d.deel)}`]));
       if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);

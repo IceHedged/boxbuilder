@@ -2945,6 +2945,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V134 | **Voorlopig 0.8.7** (HS4). Twee openingen tot de bovenrand in twee rondes: de tweede ronde zegt "Vouw de omslagen om de randen van de volgende opening en wrijf aan." | reeks086-171: zonder dit BC11 in 3e en 3j | BK1, BC11 |
 | V135 | **Voorlopig 0.8.7** (HS6, V125). Een beeld kan codes noemen die er altijd staan (`codeNaast`); is het deel afgedekt (BT12a), dan staat de code naast het deel met een korte lijn. Zo bij "klep plaatsen" de scharniersteun | mt12-002: KS bij de klep | BT12a, V125 |
 | V136 | **Voorlopig 0.8.7** (HS6, J-9). De oriëntatiekubus draait mee met de bodem A als die in het beeld gedraaid staat; anders volgt hij de camera (zoals voorheen) | Doos met luikjes 14a: V en B zichtbaar | BT11 |
+| V137 | **Voorlopig 0.8.7** (HS7, V124). De naam van een uitslagdeel in de PDF komt uit de bestaande sleutels `uitslag.deel.<naam>` (dezelfde als het paneel Papier en Export › Uitslagen), niet uit nieuwe sleutels `uitslagdeel.<naam>` | "strook" → "Wrap-around strip" | TS4 |
 
 ### 27.20 Testwaarden 0.8.6 (t = 2, p = 0,2)
 

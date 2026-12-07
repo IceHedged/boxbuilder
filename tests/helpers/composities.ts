@@ -139,8 +139,11 @@ export function proef(c: Compositie): Uitkomst {
   if (!o || !r) return fouten;
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
   const tk = teksten("nl");
+  const tkEn = teksten("en");
   const f = beeldproef(o, r, {
     tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
+    // HS7, V128 (bouwplan 0.8.7): BC22 ook in het Engels
+    tekstEn: (t) => zinTekst(tkEn, t as Parameters<typeof zinTekst>[1]),
     volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
     regels: (z) => breek(z, 73 - 1, BLAD.zin).length,

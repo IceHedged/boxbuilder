@@ -26,6 +26,8 @@ export interface ControleContext {
   vlakken: Bekledingsvlak[];
   /** TS: de tekst van een zin of kop (i18n). */
   tekst: (t: Tekst) => string;
+  /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels, voor BC22. */
+  tekstEn?: (t: Tekst) => string;
   /** BR3, BC14: de vlaktypen met een recept. */
   recepten: ReadonlySet<string>;
   /** TS4: alle sleutels uit nl.json. */
@@ -884,14 +886,18 @@ export function bc21(m: Beeldmodel, ctx: { stappen: Pick<HStap, "nummer" | "soor
 }
 
 /** BC22, TS1: een zin heeft ten hoogste 15 woorden en past in 2 regels (`regels` = het aantal regels in het smalste kader). */
-export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: string) => number): string[] {
+// HS7, V128 (bouwplan 0.8.7): ook de Engelse zin (`tekstEn`), als die er is
+export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: string) => number, tekstEn?: (t: Tekst) => string): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     if (b.vanAchter) continue;
-    const z = tekst(b.zin);
-    const n = z.split(/\s+/).length;
-    if (n > 15) uit.push(`${fmt(b)}: ${n} woorden: "${z}"`);
-    else if (regels && regels(z) > 2) uit.push(`${fmt(b)}: ${regels(z)} regels: "${z}"`);
+    for (const [taal, f] of [["", tekst], ["en: ", tekstEn]] as const) {
+      if (!f) continue;
+      const z = f(b.zin);
+      const n = z.split(/\s+/).length;
+      if (n > 15) uit.push(`${fmt(b)}: ${taal}${n} woorden: "${z}"`);
+      else if (regels && regels(z) > 2) uit.push(`${fmt(b)}: ${taal}${regels(z)} regels: "${z}"`);
+    }
   }
   return uit;
 }
@@ -1140,7 +1146,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC19: bc19(m),
     BC20: bc20(m, ctx),
     BC21: bc21(m, ctx),
-    BC22: bc22(m, ctx.tekst, regels),
+    BC22: bc22(m, ctx.tekst, regels, ctx.tekstEn),
     BC23: bc23(m),
     BC27: bc27(m, vastGegevens(ctx)),
     BC29: bc29(m),

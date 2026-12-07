@@ -55,6 +55,14 @@ export function kernTekst(tk: HandleidingTeksten, s: string): string {
   return s.replaceAll(" en ", ` ${tk.t("woord.en")} `).replace(/ u$/, ` ${tk.t("eenheid.uur")}`);
 }
 
+/**
+ * HS7, V129 (bouwplan 0.8.7): een maat uit de kern ("244 × 52,5") met het getal van de taal ("244 × 52.5"). De kern
+ * schrijft een maat met een komma (zoals de stuklijst in het Nederlands).
+ */
+export function maatTekst(tk: HandleidingTeksten, s: string): string {
+  return s.replace(/(\d+),(\d+)/g, (_, a: string, b: string) => tk.g(Number(`${a}.${b}`)));
+}
+
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
   return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s) };
@@ -126,7 +134,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
   if (n.karton.length) {
     regel(tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
     for (const k of n.karton) {
-      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code)}  ${k.aantal}×  ${k.maat}`, 2.9);
+      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = k.maat.split(" × ").map((v) => Number(v.replace(",", ".")) / 5) as [number, number];
       if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
@@ -145,7 +153,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     regel(tk.t("nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
     for (const p of n.papier) {
       uit.push(`<circle cx="${X + 3.5}" cy="${n3(y - 1)}" r="1.5" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
-      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.maat ? ` · ${p.maat}` : ""}`, 2.9, "", 6.5);
+      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);
     }
     y += 1.5;
   }

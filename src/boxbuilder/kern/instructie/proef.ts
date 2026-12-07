@@ -16,6 +16,8 @@ export interface ProefHulp {
   volgorde: Parameters<typeof beeldcontrole>[2];
   /** BC22: het aantal regels van een zin in het smalste kader van de pagina. */
   regels: (zin: string) => number;
+  /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels (BC22 toetst beide talen). */
+  tekstEn?: (t: Tekst | HTekst) => string;
 }
 
 /** De controles van de beeldproef, in vaste volgorde. */
@@ -28,7 +30,7 @@ export function beeldproef(o: Ontwerp, r: TemplateResultaat, hulp: ProefHulp): R
     const { model, staat, stappen, fouten: hard } = maakBeeldmodel(o, r);
     fouten.N45 = hard.map(String);
     const kleuren = [...new Set(alleBeelden(model).flatMap((b) => [...b.papier.map((p) => p.materiaal.kleur), ...b.delen.flatMap((d) => (d.bekleed ?? []).flatMap((x) => (x.materiaal.soort !== "karton" ? [x.materiaal.kleur] : [])))]))];
-    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, recepten: RECEPTEN, papierKleuren: kleuren };
+    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, ...(hulp.tekstEn ? { tekstEn: hulp.tekstEn as (t: Tekst) => string } : {}), recepten: RECEPTEN, papierKleuren: kleuren };
     const f = beeldcontrole(model, ctx, hulp.volgorde, BC.filter((x) => x !== "BC8"));
     for (const code of BC) if (code !== "BC8") fouten[code] = f[code];
     // BC8: alleen beelden zonder overlap van karton (waar BC3 de fout al vindt, bestaat geen goede volgorde)
