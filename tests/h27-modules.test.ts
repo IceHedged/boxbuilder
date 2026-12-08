@@ -218,14 +218,13 @@ describe("H27.11 recepten (MR25, bouwplan MH1–MH4)", () => {
     expect(beelden.flatMap((b) => b.maten).map((m) => r1(m.waarde))).toContain(1.1);
     expect(tekst(beelden[1]!.zin)).toContain("1,1");
   });
-  it("MR25: geen opvulbeeld en geen reservebeeld: elke stap van elk voorbeeld heeft een recept (BC14) en geen harde fout", () => {
-    for (const c of modulaireVoorbeelden()) {
-      const ontwerp = c.maak();
-      const m = maakBeeldmodel(ontwerp, berekenTemplate(ontwerp), { camera: false });
-      expect(m.fouten, c.id).toEqual([]);
-      expect(m.model.stappen.map((s) => s.id), c.id).toEqual(m.stappen.map((s) => s.id));
-      for (const s of m.model.stappen) expect(s.beelden.length, `${c.id} stap ${s.nummer} ${s.id}`).toBeGreaterThan(0);
-    }
+  // W1 (stap E): één test per voorbeeld (de lijst groeide tot 97; samen meer dan 20 s in één test)
+  it.each(modulaireVoorbeelden().map((c) => [c.id, c] as const))("MR25: geen opvulbeeld en geen reservebeeld: elke stap heeft een recept (BC14) en geen harde fout: %s", (_, c) => {
+    const ontwerp = c.maak();
+    const m = maakBeeldmodel(ontwerp, berekenTemplate(ontwerp), { camera: false });
+    expect(m.fouten, c.id).toEqual([]);
+    expect(m.model.stappen.map((s) => s.id), c.id).toEqual(m.stappen.map((s) => s.id));
+    for (const s of m.model.stappen) expect(s.beelden.length, `${c.id} stap ${s.nummer} ${s.id}`).toBeGreaterThan(0);
   });
 });
 
