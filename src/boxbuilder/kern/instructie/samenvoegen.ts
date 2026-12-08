@@ -157,6 +157,23 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
         const lijst = schuiven(c, uit, a2, r2, naam);
         if (lijst) return lijst;
       }
+      // MG20 (bouwplan 0.8.7, stap G, matrix): de basis magneet: K4 hangt voor de opening van de lade. Staat met alles
+      // open een deurtje of klep in de weg, dan alleen de kast open (de andere delen aan een scharnier blijven dicht)
+      const kastOd = c.onderdelen.find((x) => x.soort === "kast");
+      if (kastOd) {
+        const hoeken = tafelHoeken(c.r, c.kantel?.rechtop ?? c.alle);
+        const vanKast = Object.fromEntries(Object.entries(hoeken).filter(([id]) => (c.r.scharnieren ?? []).find((x) => x.id === id)?.blokken.some((b) => kastOd.blokken.includes(b))));
+        if (Object.keys(vanKast).length) {
+          const kastOpen = standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: vanKast }, c.kantel?.rechtop ?? c.alle)
+            .map((b) => (c.kantel ? transformeer(b, c.kantel.M) : b))
+            .filter((b) => zicht.has(b.id));
+          const [a3, r3] = [kastOpen.filter((b) => actieIds.has(b.id)), kastOpen.filter((b) => !actieIds.has(b.id))];
+          if (!ladeGeblokkeerd(c, a3, r3)) {
+            const lijst = schuiven(c, uit, a3, r3, naam);
+            if (lijst) return lijst;
+          }
+        }
+      }
     }
     const lijst = schuiven(c, uit, eind, rest, naam);
     if (lijst) return lijst;
