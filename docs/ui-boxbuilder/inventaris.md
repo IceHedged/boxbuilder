@@ -354,3 +354,9 @@
 | I230 | Vouwkarton: de delen van de inzetten, het aantal vellen en de aftekening per vel (SVG opslaan) | nieuw in 0.8.7 | `Vouwkartonpaneel` in de weergave Vellen (H29, MD22) | – | unit/h29-inzet-module (MT29) |
 | I231 | Vouwkarton in de stuklijst: VK1 Inzet l × b, n×, met het materiaal | nieuw in 0.8.7 | `Templateresultaat`, venster Stuklijst (MD22) | `vouwkarton` | unit/h29-inzet-module (MT29) |
 | I232 | De uitslag van elke inzet (snijlijnen, rillijnen, uitsnedes), SVG opslaan | nieuw in 0.8.7 | `VlakUitslagen`, groep Vouwkarton (IZ9, MU45) | – | unit/h29-inzet-module |
+| I233 | Gereedschap Inzet (X): een klik in een cel zet een inzet van vouwkarton | nieuw in 0.8.7 | venster Gereedschap, `studio/Studio.svelte` (MU34) | – | ui/inzet-087 (MT37), unit/h29-bediening |
+| I234 | Eigenschappen › Inzet: het vouwkarton, de hoogte, de speling, de lijst van de uitsnedes, Uitsnedes bewerken | nieuw in 0.8.7 | `studio/Modulairpaneel.svelte` (MU35, MU39) | `eg-inzet-materiaal` | ui/inzet-087 (MT37) |
+| I235 | De uitsnede-editor: het plateau van boven, vijf vormen, slepen, grepen, veelhoekpunten, de getallen, open of met lippen, vinger, voorwerp, de controles van IZ8, Ctrl + Z / Ctrl + Y | nieuw in 0.8.7 | `studio/Uitsnedeeditor.svelte` (MU36, MU37) | `uitsnede-voorwerp` | ui/inzet-087 (MT37), unit/h29-bediening |
+| I236 | De voorwerpenlijst: toevoegen, wijzigen, verwijderen (bewaard op deze computer) | nieuw in 0.8.7 | `studio/Uitsnedeeditor.svelte`, uitklapdeel Voorwerpenlijst; `voorwerpen.svelte.ts` (MU38, K7) | – | unit/h29-bediening |
+| I237 | Opbouw: de inzet en haar uitsnedes | nieuw in 0.8.7 | `studio/Opbouw.svelte` (MU44) | – | ui/inzet-087, unit/h29-bediening |
+| I238 | Papierbibliotheek: de soort Vouwkarton | nieuw in 0.8.7 | `Papierbibliotheek.svelte` (MU39) | – | unit/h29-bediening |

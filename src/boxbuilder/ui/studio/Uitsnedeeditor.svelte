@@ -6,6 +6,7 @@
   // bewaart (één stap, door `pasToe`, MK4). Alle rekenwerk in kern/modulair/uitsnede-bewerking.ts; hier alleen de muis.
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal } from "../../../i18n/taal.svelte";
@@ -211,7 +212,7 @@
 
   // ---- toetsen (MU36, MU37): niet naar de Studio eronder ----
   function toets(e: KeyboardEvent) {
-    const typen = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+    const typen = e.target instanceof HTMLInputElement || (e.target instanceof HTMLElement && e.target.getAttribute("role") === "combobox");
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && (e.key === "z" || e.key === "Z")) {
       e.preventDefault();
@@ -340,12 +341,10 @@
           <label class="vink"><input type="checkbox" data-uitsnede-vinger checked={!!u.vinger} onchange={(e) => vinger(e.currentTarget.checked)} />{t("box.uitsnede.vinger")}</label>
         {/if}
         <!-- MU38, IZ5: het voorwerp -->
-        <label class="kies">{t("box.uitsnede.voorwerp")}
-          <select data-uitsnede-voorwerp value={u.voorwerp?.id ?? ""} onchange={(e) => kiesVoorwerp(e.currentTarget.value)}>
-            <option value="">{t("box.uitsnede.geenVoorwerp")}</option>
-            {#each voorwerpen.lijst as v (v.id)}<option value={v.id}>{v.naam} ({g(v.l)} × {g(v.b)} × {g(v.h)})</option>{/each}
-          </select>
-        </label>
+        <div class="kies"><span>{t("box.uitsnede.voorwerp")}</span>
+          <Keuzelijst label={t("box.uitsnede.voorwerp")} testid="uitsnede-voorwerp" waarde={u.voorwerp?.id ?? ""} kies={kiesVoorwerp}
+            opties={[{ waarde: "", tekst: t("box.uitsnede.geenVoorwerp") }, ...voorwerpen.lijst.map((v) => ({ waarde: v.id, tekst: `${v.naam} (${g(v.l)} × ${g(v.b)} × ${g(v.h)})` }))]} />
+        </div>
         <button type="button" class="chip" data-uitsnede-verwijder onclick={verwijder}>{gekozenPunt !== null && u.vorm === "veelhoek" ? t("box.uitsnede.puntWeg") : t("box.uitsnede.verwijder")}</button>
       {:else}
         <p class="uitleg">{t("box.uitsnede.kies")}</p>
@@ -363,9 +362,8 @@
         {#each voorwerpen.lijst as v (v.id)}
           <div class="voorwerp" data-voorwerp={v.id}>
             <input type="text" aria-label={t("box.uitsnede.voorwerpNaam")} value={v.naam} onchange={(e) => pasVoorwerpAan(v.id, { naam: e.currentTarget.value })} />
-            <select aria-label={t("box.uitsnede.vorm")} value={v.vorm} onchange={(e) => pasVoorwerpAan(v.id, { vorm: e.currentTarget.value as UitsnedeVorm })}>
-              {#each VORMEN as f (f)}<option value={f}>{t(`box.inzet.vorm.${f}`)}</option>{/each}
-            </select>
+            <Keuzelijst label={t("box.uitsnede.vorm")} waarde={v.vorm} kies={(w) => pasVoorwerpAan(v.id, { vorm: w as UitsnedeVorm })}
+              opties={VORMEN.map((f) => ({ waarde: f, tekst: t(`box.inzet.vorm.${f}`) }))} />
             {#each ["l", "b", "h"] as const as m (m)}
               <input type="number" step="0.5" min="1" aria-label={t(`box.uitsnede.${m}`)} value={v[m]} onchange={(e) => e.currentTarget.valueAsNumber > 0 && pasVoorwerpAan(v.id, { [m]: e.currentTarget.valueAsNumber })} />
             {/each}
@@ -421,7 +419,7 @@
     user-select: none;
   }
   .plateau {
-    fill: #faf7ef;
+    fill: var(--papier);
     stroke: var(--inkt-55);
     stroke-width: 0.4;
     stroke-dasharray: 2.5 1.2;
@@ -445,7 +443,7 @@
     cursor: move;
   }
   .uitsnede.gekozen .lijf {
-    stroke: #e3540f;
+    stroke: var(--vermiljoen);
     stroke-width: 0.6;
   }
   .uitsnede.fout .lijf {
@@ -471,22 +469,22 @@
     cursor: copy;
   }
   .greep {
-    fill: #ffffff;
-    stroke: #e3540f;
+    fill: var(--papier);
+    stroke: var(--vermiljoen);
     stroke-width: 0.4;
     cursor: pointer;
   }
   .greep.gekozen {
-    fill: #e3540f;
+    fill: var(--vermiljoen);
   }
   .teken {
     fill: none;
-    stroke: #e3540f;
+    stroke: var(--vermiljoen);
     stroke-width: 0.4;
     stroke-dasharray: 1 0.6;
   }
   .tekenpunt {
-    fill: #e3540f;
+    fill: var(--vermiljoen);
   }
   .paneel {
     display: flex;

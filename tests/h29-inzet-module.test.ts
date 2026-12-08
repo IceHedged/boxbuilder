@@ -13,6 +13,8 @@ import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { handleidingStappen as handleiding } from "../src/boxbuilder/kern/handleiding";
 import { werkstukStaat, materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
+import { handleidingLui } from "../src/boxbuilder/pdf/handleiding";
+import { soortenVoorExport } from "../src/boxbuilder/kern/export-soorten";
 import { berekenVouwkarton, STANDAARD_VOUWKARTON, VOUWKARTON_KLEUR } from "../src/boxbuilder/kern/vouwkarton";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
@@ -118,6 +120,15 @@ describe("MD21, MD22, MT29: het vouwkarton", () => {
     expect(v[0]!.status).not.toBe("past-niet");
     expect(v[0]!.vellen.length).toBe(1);
     expect(berekenPapier({ ...o, papiersoorten: [...(o.papiersoorten ?? []), STANDAARD_VOUWKARTON] }, r).some((x) => x.papier.soort === "vouwkarton")).toBe(false);
+  });
+  it("MT37, MD22: de keuze van het exportscherm (de papiersoorten van het ontwerp) houdt het vel vouwkarton in de PDF", () => {
+    const o = bakMetInzet();
+    const r = MODULAIR.bereken(o);
+    const soorten = soortenVoorExport(o, r);
+    expect(soorten.map((p) => p.naam)).toContain("Vouwkarton 350 g");
+    const ids = ["grijsbord", ...soorten.map((p) => p.id)];
+    const titels = handleidingLui(o, r, "nl", { aftekening: true, print: false, papiersoorten: ids }).paginas.map((p) => p.titel);
+    expect(titels.some((x) => x.startsWith("Vouwkarton 350 g – vel 1 van 1"))).toBe(true);
   });
   it("zonder inzet: geen vouwkarton (MT25)", () => {
     const o = voorbeeld("leeg");

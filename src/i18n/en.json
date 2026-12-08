@@ -2834,6 +2834,7 @@
   "box.hulp.klep": "Click a cell on the top level: a flap hinged at the back · Click near an edge: the hinge at that edge · Esc: Select",
   "box.hulp.deur": "Click a cell at an outer wall: a small door · Click near a vertical edge of the door: the hinge at that edge · Click again: the next wall · Esc: Select",
   "box.hulp.greep": "Click a drawer, small door, small lid, flap or loose tray: the next grip · Esc: Select",
+  "box.hulp.inzet": "Click a cell: an insert of folding board · Cut-outs: Properties › Insert › Edit cut-outs · Esc: Select",
   "box.lade.kant": "Side",
   "box.lade.kant.voor": "Front",
   "box.lade.kant.rechts": "Right",

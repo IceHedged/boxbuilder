@@ -2834,6 +2834,7 @@
   "box.hulp.klep": "Klik op een cel op het bovenste niveau: een klep met het scharnier achter · Klik bij een rand: het scharnier aan die rand · Esc: Kiezen",
   "box.hulp.deur": "Klik op een cel aan een buitenwand: een deurtje · Klik bij een verticale rand van het deurtje: het scharnier aan die rand · Nog een klik: de volgende wand · Esc: Kiezen",
   "box.hulp.greep": "Klik op een lade, deurtje, dekseltje, klep of losse bak: de volgende greep · Esc: Kiezen",
+  "box.hulp.inzet": "Klik op een cel: een inzet van vouwkarton · Uitsnedes: Eigenschappen › Inzet › Uitsnedes bewerken · Esc: Kiezen",
   "box.lade.kant": "Kant",
   "box.lade.kant.voor": "Voor",
   "box.lade.kant.rechts": "Rechts",

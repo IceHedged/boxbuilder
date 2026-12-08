@@ -49,6 +49,14 @@ describe("MU34: het gereedschap Inzet", () => {
     expect(GEREEDSCHAP_MODULE.inzet).toEqual(["inzet"]);
     expect(zichtbareGereedschappen(false)).toContain("inzet");
   });
+  it("elk gereedschap van een module heeft een hulptekst in de statusbalk (box.hulp.*, nl en en)", () => {
+    const nl = JSON.parse(readFileSync("src/i18n/nl.json", "utf8")) as Record<string, string>;
+    const en = JSON.parse(readFileSync("src/i18n/en.json", "utf8")) as Record<string, string>;
+    for (const g of Object.keys(GEREEDSCHAP_MODULE)) {
+      expect(nl[`box.hulp.${g}`], g).toBeTruthy();
+      expect(en[`box.hulp.${g}`], g).toBeTruthy();
+    }
+  });
 });
 
 describe("MU35, MU39: het vouwkarton van de inzet", () => {

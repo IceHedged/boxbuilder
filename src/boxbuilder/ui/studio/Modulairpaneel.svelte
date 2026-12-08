@@ -4,6 +4,7 @@
   // MU21, MU29: in Cel de soort en de zijden van de drager en de schakelaar van het dek; de groepen Lade, Dek, Deurtje en Greep,
   // elke berekende maat met het slot "berekend" (vrij te geven).
   import Getalveld from "../Getalveld.svelte";
+  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { staat } from "../staat.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { begripVeld } from "../namen";
@@ -208,11 +209,10 @@
   {@const vastH = i.bron.hoogte?.status === "vastgezet"}
   {@const vastS = i.bron.speling?.status === "vastgezet"}
   <!-- MU35, MU39, MD21: het vouwkarton (de standaard, het ontwerp en de papierbibliotheek) -->
-  <label class="kies">{t("box.inzet.materiaal")}
-    <select data-eg-inzet-materiaal value={i.bron.materiaal ?? STANDAARD_VOUWKARTON.naam} onchange={(e) => kiesVouwkarton(e.currentTarget.value, pad)}>
-      {#each vouwkartonKeuzes(o, bib.regels) as k (k.naam)}<option value={k.naam}>{k.naam}</option>{/each}
-    </select>
-  </label>
+  <div class="kies"><span>{t("box.inzet.materiaal")}</span>
+    <Keuzelijst label={t("box.inzet.materiaal")} testid="eg-inzet-materiaal" waarde={i.bron.materiaal ?? STANDAARD_VOUWKARTON.naam} kies={(w) => kiesVouwkarton(w, pad)}
+      opties={vouwkartonKeuzes(o, bib.regels).map((k) => ({ waarde: k.naam, tekst: k.naam }))} />
+  </div>
   <!-- MU35, B15: de hoogte van het plateau (IZ7) en de speling (IZ3), berekend of vastgezet -->
   <Getalveld id="inzet-hoogte" label={t("box.inzet.hoogte")} icoon="b-y" tip={t("box.inzet.hoogte.tip")} waarde={i.maten.hoogte}
     slot={vastH ? "vrij" : "berekend"} onslot={() => probeer({ soort: "inzetMaat", maat: "hoogte", waarde: vastH ? null : i.maten.hoogte }, pad, t("box.inzet.hoogte"))}
