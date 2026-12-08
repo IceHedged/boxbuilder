@@ -7,6 +7,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { INVARIANTEN } from "../src/boxbuilder/kern/invarianten";
+import { basisKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
 import { celMaat } from "../src/boxbuilder/kern/modulair/plaats";
 import type { Modulair, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { basisWeigering, pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
@@ -229,5 +230,16 @@ describe("Stap G: de kaarten Magneetdoos met inzet en Magneetdoos met lade (28.1
     expect(VOORBEELDEN.magneetInzet.kaart && VOORBEELDEN.magneetLade.kaart).toBe(true);
     expect(nl["preset.magneetInzet" as keyof typeof nl]).toBe("Magneetdoos met inzet");
     expect(nl["preset.magneetLade" as keyof typeof nl]).toBe("Magneetdoos met lade");
+  });
+});
+
+describe("MU40: de keuze van de basisdoos heeft drie chips", () => {
+  it("Bak · Scharnierdoos · Magneetdoos; de huidige is aan; een keuze die een module breekt is grijs met de reden", () => {
+    const o = met(met(modulair(200, 110, 70, { basis: "bak", ruimte: leeg() }), { soort: "niveau" }, "0.0.0"), { soort: "lade", kant: "achter" }, "0.0.0");
+    const k = basisKeuzes(o);
+    expect(k.map((x) => x.waarde)).toEqual(["bak", "scharnier", "magneet"]);
+    expect(k.map((x) => x.aan)).toEqual([true, false, false]);
+    expect(k.map((x) => x.weigering?.reden)).toEqual([undefined, "weiger.ladeKast.reden", "weiger.ladeMagneetRug.reden"]);
+    expect(nl["box.cel.basis.magneet" as keyof typeof nl]).toBe("Magneetdoos");
   });
 });

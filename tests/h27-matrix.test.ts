@@ -7,9 +7,10 @@ import { CONTROLES, gereedschapReeksen, modulaireMatrix, modulaireVoorbeelden, p
 
 describe("MT2 (licht): elk ontwerp van de matrix rekent zonder fout en houdt de invarianten", () => {
   const matrix = modulaireMatrix();
-  it("de matrix: 3 basisdozen × 3 dragers × 3 vakindelingen × 5 bakken × 2 maten = 270 ontwerpen, elk met een eigen id", () => {
-    expect(matrix).toHaveLength(270);
-    expect(new Set(matrix.map((c) => c.id)).size).toBe(270);
+  // bouwplan 0.8.7, stap G (MD23): de vierde basisdoos, magneet (was 3 × … = 270)
+  it("de matrix: 4 basisdozen × 3 dragers × 3 vakindelingen × 5 bakken × 2 maten = 360 ontwerpen, elk met een eigen id", () => {
+    expect(matrix).toHaveLength(360);
+    expect(new Set(matrix.map((c) => c.id)).size).toBe(360);
   });
   for (const c of matrix) {
     it(c.id, () => {

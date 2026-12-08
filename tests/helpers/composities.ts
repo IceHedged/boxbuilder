@@ -203,7 +203,8 @@ export const MODULAIR_MATEN = [
   { id: "standaard", Li: 240, Wi: 150, Hi: 100 },
   { id: "klein", Li: 192, Wi: 120, Hi: 80 },
 ] as const;
-export const MODULAIR_BASIS = ["bak", "bak-deksel", "scharnier"] as const;
+// bouwplan 0.8.7, stap G (MD23, MG17): ook de basis magneet
+export const MODULAIR_BASIS = ["bak", "bak-deksel", "scharnier", "magneet"] as const;
 export const MODULAIR_VAKKEN = { "1": [1], "2": [2], "2x2": [2, 2] } as const;
 export const MODULAIR_BAKKEN = ["geen", "een", "vakken", "bakInBak", "schuifbak"] as const;
 
@@ -237,7 +238,7 @@ export function modulaireMatrix(): Compositie[] {
         const doe = (g: Gereedschap, pad: string) => {
           o = metGereedschap(o, g, pad).o;
         };
-        doe({ soort: "basis", basis: basis === "scharnier" ? "scharnier" : "bak" }, "");
+        doe({ soort: "basis", basis: basis === "bak-deksel" ? "bak" : basis }, "");
         if (basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
         doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [...rijen]) }, "");
         doe({ soort: "niveau" }, "0.0.0");
@@ -381,6 +382,19 @@ export function matrix086(): Compositie[] {
   });
 }
 
+/**
+ * Bouwplan 0.8.7, stap G (MD23, MG17–MG21): dezelfde combinaties van MT12 met de basis magneet (een eigen reeks, zodat
+ * de nummers van MT12 gelijk blijven). Een stap die de Magneetdoos verbiedt (een lade achter, een knop voor, MG19),
+ * weigert het gereedschap, zoals in de app.
+ */
+export function matrix087Magneet(): Compositie[] {
+  return paarsgewijs086().map((c, i) => {
+    const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+    const kaart = `modulair-mg-${String(i + 1).padStart(3, "0")}`;
+    return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => maakCombinatie086({ ...c, basis: "magneet" as Combinatie086["basis"] }, maat, kaart) };
+  });
+}
+
 export function maakCombinatie086(c: Combinatie086, maat: (typeof MODULAIR_MATEN)[number], naam: string): Ontwerp {
   return stappenCombinatie086(c).reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam));
 }
@@ -395,6 +409,7 @@ export function stappenCombinatie086(c: Combinatie086): [Gereedschap, string][] 
   const nv = ladeSoort === "deel" ? ladeVak! : ladeVak === "0.0" ? "0.1" : "0.0";
   const stappen: [Gereedschap, string][] = [];
   if (c.basis === "scharnier") stappen.push([{ soort: "basis", basis: "scharnier" }, ""]);
+  if ((c.basis as string) === "magneet") stappen.push([{ soort: "basis", basis: "magneet" }, ""]);
   if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
   stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
   stappen.push([{ soort: "niveau" }, `${nv}.0`], [{ soort: "hoogte", waarde: 40 }, `${nv}.0`]);

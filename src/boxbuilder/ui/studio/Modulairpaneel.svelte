@@ -15,7 +15,7 @@
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -70,8 +70,9 @@
 {#if deel === "basisdoos"}
   <!-- MA2: de soort van de basisdoos; MR15: de schakelaar Deksel bij basis bak -->
   <div class="rij" role="group" aria-label={t("bb.groep.basisdoos")}>
-    {#each ["bak", "scharnier"] as const as b (b)}
-      <button type="button" class="chip" data-basis={b} aria-pressed={m.basis === b} onclick={() => doe({ soort: "basis", basis: b }, "", t("bb.groep.basisdoos"))}>{t(`box.cel.basis.${b}`)}</button>
+    <!-- MU40 (bouwplan 0.8.7): drie chips; een keuze die een module breekt (MG19) is grijs met de reden -->
+    {#each basisKeuzes(o) as k (k.waarde)}
+      {@render chip(k, "", t(`box.cel.basis.${k.waarde}`), "data-basis")}
     {/each}
   </div>
   {#if m.basis === "bak"}

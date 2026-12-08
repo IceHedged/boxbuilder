@@ -2764,6 +2764,7 @@
   "bb.begrip.pasBovenrand": "space above the tray",
   "box.cel.basis.bak": "Tray",
   "box.cel.basis.scharnier": "Hinged box",
+  "box.cel.basis.magneet": "Magnetic box",
   "box.cel.lussen": "Ribbon loops",
   "param.modulair.niveauhoogte": "Height of the level",
   "param.modulair.speling": "Clearance of the loose tray per side",

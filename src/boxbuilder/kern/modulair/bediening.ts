@@ -35,6 +35,12 @@ export function ladeKanten(o: Ontwerp, pad: string): Keuze<Kant>[] {
   return LADE_KANTEN.map((k) => keuze(o, pad, k, nu === k, { soort: "lade", kant: k }));
 }
 
+/** MA2, MU40 (bouwplan 0.8.7): de keuzes van de basisdoos: Bak · Scharnierdoos · Magneetdoos, grijs met de reden (MG19). */
+export function basisKeuzes(o: Ontwerp): Keuze<"bak" | "scharnier" | "magneet">[] {
+  const nu = modulair(o).basis;
+  return (["bak", "scharnier", "magneet"] as const).map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
+}
+
 /**
  * MU16: de rand van de cel onder de muis (x, z in mm, in de ruimte van het model): binnen een vijfde van de kleinste
  * maat van de cel. Midden in de cel: geen rand (het scharnier blijft achter, KP3).
