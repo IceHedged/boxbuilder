@@ -19,8 +19,15 @@
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
   import type { Ontwerp } from "../../kern/ontwerp";
+  import { getal, vul } from "../../../i18n";
+  import { taal } from "../../../i18n/taal.svelte";
+  import { vouwkartonKeuzes } from "../../kern/modulair/uitsnede-bewerking";
+  import { STANDAARD_VOUWKARTON } from "../../kern/vouwkarton";
+  import { voegBibliotheekPapierToe } from "../../kern/papierbibliotheek";
+  import { bib } from "../bibliotheekopslag.svelte";
+  import { uitsnedeEditor } from "./uitsnede-editor.svelte";
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
 
   const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
   /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
@@ -34,6 +41,15 @@
     const na = pasToe($state.snapshot(o) as Ontwerp, g, pad);
     fout = isWeigering(na) ? weigerTekst(na) : null;
     if (!fout) doe(g, pad, tekst);
+  }
+
+  const g = (n: number) => getal(taal.huidig, Math.round(n * 100) / 100);
+  /** MU35, MU39: een vouwkarton uit de bibliotheek komt eerst in het ontwerp (als papiersoort), dan bij de inzet. */
+  function kiesVouwkarton(naam: string, pad: string) {
+    const k = vouwkartonKeuzes(o, bib.regels).find((x) => x.naam === naam);
+    if (!k) return;
+    if (k.regel) staat.ontwerp = voegBibliotheekPapierToe($state.snapshot(o) as Ontwerp, k.regel).ontwerp;
+    probeer({ soort: "inzetMateriaal", materiaal: naam === STANDAARD_VOUWKARTON.naam ? null : naam }, pad, t("box.inzet.materiaal"));
   }
 
   const o = $derived(staat.ontwerp);
@@ -186,6 +202,34 @@
       slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws }, pad, t("box.greep.straal"))}
       onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x }, pad, t("box.greep.straal"))} />
   {/if}
+{:else if deel === "inzet" && cel && maat?.inzet}
+  {@const pad = cel}
+  {@const i = maat.inzet}
+  {@const vastH = i.bron.hoogte?.status === "vastgezet"}
+  {@const vastS = i.bron.speling?.status === "vastgezet"}
+  <!-- MU35, MU39, MD21: het vouwkarton (de standaard, het ontwerp en de papierbibliotheek) -->
+  <label class="kies">{t("box.inzet.materiaal")}
+    <select data-eg-inzet-materiaal value={i.bron.materiaal ?? STANDAARD_VOUWKARTON.naam} onchange={(e) => kiesVouwkarton(e.currentTarget.value, pad)}>
+      {#each vouwkartonKeuzes(o, bib.regels) as k (k.naam)}<option value={k.naam}>{k.naam}</option>{/each}
+    </select>
+  </label>
+  <!-- MU35, B15: de hoogte van het plateau (IZ7) en de speling (IZ3), berekend of vastgezet -->
+  <Getalveld id="inzet-hoogte" label={t("box.inzet.hoogte")} icoon="b-y" tip={t("box.inzet.hoogte.tip")} waarde={i.maten.hoogte}
+    slot={vastH ? "vrij" : "berekend"} onslot={() => probeer({ soort: "inzetMaat", maat: "hoogte", waarde: vastH ? null : i.maten.hoogte }, pad, t("box.inzet.hoogte"))}
+    onwijzig={(x) => x !== undefined && probeer({ soort: "inzetMaat", maat: "hoogte", waarde: x }, pad, t("box.inzet.hoogte"))} />
+  <Getalveld id="inzet-speling" label={t("box.inzet.speling")} icoon="b-speling" tip={t("box.inzet.speling.tip")} begrip="speling" waarde={i.maten.speling}
+    slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "inzetMaat", maat: "speling", waarde: vastS ? null : i.maten.speling }, pad, t("box.inzet.speling"))}
+    onwijzig={(x) => x !== undefined && probeer({ soort: "inzetMaat", maat: "speling", waarde: x }, pad, t("box.inzet.speling"))} />
+  <!-- MU35: de lijst uitsnedes en de knop "Uitsnedes bewerken" (MU36) -->
+  <span class="woord">{t("box.inzet.uitsnedes")}</span>
+  <ul class="uitsnedes" data-eg-uitsnedes>
+    {#each i.bron.uitsnedes as u, k (k)}
+      <li>{vul(t("box.inzet.regel"), { vorm: u.voorwerp?.naam ?? t(`box.inzet.vorm.${u.vorm}`), l: g(u.l), b: g(u.b), soort: t(`box.inzet.soort.${u.soort}`) })}</li>
+    {:else}
+      <li class="uitleg">{t("box.inzet.geen")}</li>
+    {/each}
+  </ul>
+  <button type="button" class="chip" data-eg-uitsnedes-bewerken onclick={() => (uitsnedeEditor.pad = pad)}>{t("box.inzet.bewerken")}</button>
 {/if}
 {#if fout}<p class="fout" role="alert">{fout}</p>{/if}
 
@@ -234,6 +278,16 @@
     margin: 2px 0;
     color: var(--vermiljoen);
     font-size: 0.85em;
+  }
+  .kies {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .uitsnedes {
+    margin: 2px 0 4px;
+    padding-left: 18px;
   }
   .uitleg {
     margin: 2px 0;

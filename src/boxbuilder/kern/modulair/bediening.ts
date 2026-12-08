@@ -240,7 +240,9 @@ export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): st
     plan.dekken?.find((d) => ids.includes(d.blok))?.pad ??
     plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
     plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
-    plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad
+    plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad ??
+    // bouwplan 0.8.7, MU34: de inzet
+    plan.inzetten?.flatMap((i) => i.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad
   );
 }
 

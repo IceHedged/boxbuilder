@@ -552,7 +552,7 @@
         if (!doeCel(actie.gr, actie.pad, naam)) return;
         // de optiezone toont de keuzes van de cel waar Lade, Klep, Greep of Vakken op werkte; Niveau en Bak kiezen
         // geen cel (zoals 0.8.5: de volgende klik gaat naar de cel onder de muis, MT7)
-        if (["lade", "klep", "deur", "greep", "vakken"].includes(gereedschap)) gekozenCel = actie.pad;
+        if (["lade", "klep", "deur", "greep", "vakken", "inzet"].includes(gereedschap)) gekozenCel = actie.pad;
         // MU31: de vakken van de cel: de groep Vakken van haar eigen ruimte
         if (gereedschap === "vakken") staat.segment = actie.pad;
         // MB3: zonder vasthouden gaan Niveau en Bak na één keer terug naar Kiezen; Lade, Klep, Greep en Vakken blijven
@@ -655,7 +655,7 @@
   }
 
   // ---------------------------------------------------------------- 6.3 gereedschap
-  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep";
+  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep" | "inzet";
   const GEREEDSCHAP: [Gereedschap, string, string][] = [
     ["kiezen", "selection", "V"],
     ["penseel", "penseel", "B"],
@@ -677,6 +677,8 @@
     ["klep", "klep", "C"],
     ["deur", "deur", "U"],
     ["greep", "greep", "G"],
+    // bouwplan 0.8.7, MU34: Inzet (X)
+    ["inzet", "inzet", "X"],
   ];
   const IS_MODULAIR_GEREEDSCHAP = (id: Gereedschap) => GEREEDSCHAP_MODULAIR.some(([g]) => g === id);
   /** MU14: ?proef=1 (ook de grepen van stap K, GREPEN_PROEF) */
@@ -840,7 +842,8 @@
     if (uit > 0 && uitElkaarWeg(resultaat) === 0 && openDeel(resultaat) === 0.25) uit = 0;
   });
   // MU20 (bouwplan 0.8.6): ook de lade, het dek, het dekseltje, de klep, het lipje en de knop; stap J: het deurtje en zijn aanslag
-  const MODULE_GROEPEN: readonly (string | undefined)[] = [GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, GROEP_DEK, GROEP_LADE, GROEP_LIPJE, GROEP_KNOP, GROEP_AANSLAG];
+  // bouwplan 0.8.7, MU34: ook de inzet (de gum haalt haar weg)
+  const MODULE_GROEPEN: readonly (string | undefined)[] = [GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, GROEP_DEK, GROEP_LADE, GROEP_LIPJE, GROEP_KNOP, GROEP_AANSLAG, GROEP_INZET];
   const isModuleBlok = (b: Blok3D) => MODULE_GROEPEN.includes(b.groep) || celVanBlok(resultaat, b.id, b.volgt) !== undefined;
   /** MU1–MU3, MU15, MU16, MU19, MU31: het gereedschap dat een klik op dit blok op een cel toepast (null = een ander gereedschap). */
   function gereedschapOp(b: Blok3D | null): CelGereedschap | null {
@@ -854,6 +857,8 @@
     // MU18: zonder kant de volgende buitenwand; op een verticale rand van het deurtje de scharnierzijde (celActie)
     if (gereedschap === "deur") return { soort: "deur" };
     if (gereedschap === "greep") return { soort: "greep" };
+    // MU34: een inzet zonder uitsnede in de cel (IZ11, IZ12)
+    if (gereedschap === "inzet") return { soort: "inzet" };
     if (gereedschap === "vakken") return { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } };
     // MU1: Gum op een bak of een steun haalt de module weg; Shift + klik (en elk ander vlak) = niet bekleden (PS4)
     if (gereedschap === "gum" && b && isModuleBlok(b) && !muis.shift) return { soort: "gum" };

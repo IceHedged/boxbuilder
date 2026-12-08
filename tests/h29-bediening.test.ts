@@ -151,3 +151,48 @@ describe("MU37: de veelhoek", () => {
     expect(verwijderPunt(u, 0)).toBe(u);
   });
 });
+
+import { celVanBlok } from "../src/boxbuilder/kern/modulair/bediening";
+import { gumDoel } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+
+describe("MU34, MU43: de inzet in het venster", () => {
+  const o = pasToeOk(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0");
+  const r = berekenTemplate(o);
+  it("een klik op een blok van de inzet hoort bij haar cel (de gum haalt haar weg)", () => {
+    const id = r.modulair!.inzetten![0]!.exemplaren[0]!.blokken[0]!;
+    expect(celVanBlok(r, id)).toBe("0.0.0");
+    expect(gumDoel(o, "0.0.0")).toBe("inzet");
+  });
+  it("MU43: uit elkaar gaat de inzet recht omhoog, na de dekseltjes en kleppen", () => {
+    const l = r.lades!.find((x) => x.id === "inzet.0.0.0")!;
+    expect(l.richting).toEqual([0, 1, 0]);
+    expect(l.naDeksel).toBe(true);
+  });
+});
+
+import { palet } from "../src/boxbuilder/kern/bekleding/palet";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+
+describe("MU39, MU45: vouwkarton is geen papier", () => {
+  it("vouwkarton uit de bibliotheek staat niet in het palet en niet in de papierlijst (het heeft zijn eigen groep)", () => {
+    const regel: PapierRegel = { id: "vk1", naam: "Grijs vouwkarton", breedte: 700, hoogte: 1000, soort: "vouwkarton", kleur: "#dddddd", origineel: "a", werkbeeld: "b", toegevoegd: "x" };
+    const o = voegBibliotheekPapierToe(pasToeOk(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0"), regel).ontwerp;
+    expect(palet(o).map((p) => p.naam)).not.toContain("Grijs vouwkarton");
+    expect(berekenPapier(o, berekenTemplate(o)).map((p) => p.papier.naam)).not.toContain("Grijs vouwkarton");
+  });
+});
+
+import { opbouwBoom, type OpbouwKnoop } from "../src/boxbuilder/kern/modulair/plaats";
+
+describe("MU44: Opbouw toont de inzet en haar uitsnedes", () => {
+  it("niveau → inzet → uitsnedes (vorm en soort)", () => {
+    const o = pasToeOk(pasToeOk(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [nieuweUitsnede("cirkel", vlak), { ...nieuweUitsnede("rechthoek", vlak), x: 40, soort: "lippen" }] }, "0.0.0");
+    const alle: OpbouwKnoop[] = [];
+    const loop = (k: OpbouwKnoop) => (alle.push(k), k.kinderen.forEach(loop));
+    loop(opbouwBoom(o));
+    const inzet = alle.find((k) => k.soort === "inzet")!;
+    expect(inzet.pad).toBe("0.0.0");
+    expect(inzet.kinderen.map((k) => [k.soort, k.vorm, k.uitsnede])).toEqual([["uitsnede", "cirkel", "open"], ["uitsnede", "rechthoek", "lippen"]]);
+  });
+});

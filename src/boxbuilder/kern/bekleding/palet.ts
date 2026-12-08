@@ -96,7 +96,8 @@ export function zorgVoorPalet(ontwerp: Ontwerp): Ontwerp {
 
 /** PS1: het palet: de 5 vaste rollen en daarna de extra rollen. */
 export function palet(ontwerp: Ontwerp): Papiersoort[] {
-  const soorten = ontwerp.papiersoorten ?? [];
+  // MU39 (bouwplan 0.8.7): vouwkarton is het materiaal van de inzet, geen papier om mee te bekleden
+  const soorten = (ontwerp.papiersoorten ?? []).filter((p) => p.soort !== "vouwkarton");
   const vast = PALET_ROLLEN.map((r) => soorten.find((p) => p.palet === r)).filter((p): p is Papiersoort => p !== undefined);
   return [...vast, ...soorten.filter((p) => !vast.includes(p))];
 }

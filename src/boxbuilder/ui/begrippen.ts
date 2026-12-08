@@ -59,6 +59,8 @@ export type GroepId =
   // stap J (MU21): het deurtje van de cel
   | "deurtje"
   | "greep"
+  // bouwplan 0.8.7, MU35: de inzet van de cel
+  | "inzet"
   | "materiaal";
 
 export interface Regel {
@@ -131,6 +133,7 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "dek", icoon: "klep" },
   { id: "deurtje", icoon: "deur" },
   { id: "greep", icoon: "greep" },
+  { id: "inzet", icoon: "inzet" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 
