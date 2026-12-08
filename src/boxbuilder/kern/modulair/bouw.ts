@@ -211,7 +211,8 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     const stroken: Blok3D[] = [];
     for (const [soort, h, y0] of [["WO", op.strookOnder, wand.min[1]], ["WB", op.strookBoven, wand.max[1] - op.strookBoven]] as const) {
       if (h <= 0) continue;
-      const eigen = soort === "WB" ? inkepingen.map((k) => ({ ...k, y: r6(k.y - (op.wand.hoogte - h)), blok: `${id}.boven` })) : [];
+      // MG9: zonder blok, want de strook heeft een eigen code (de inkepingen zitten in de sleutel); het snijplan zoekt op het label
+      const eigen = soort === "WB" ? inkepingen.map(({ blok: _b, ...k }) => ({ ...k, y: r6(k.y - (op.wand.hoogte - h)) })) : [];
       const maat = `${soort}|${op.wand.lengte}|${h}${eigen.length ? `|${eigen.map((k) => `${k.x},${k.y}`).join(";")}` : ""}`;
       if (!codes.has(maat)) {
         const code = `${soort}${++nr[soort]}`;

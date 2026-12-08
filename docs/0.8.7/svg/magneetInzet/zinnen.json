@@ -1,0 +1,458 @@
+[
+ {
+  "stap": "karton",
+  "kop": "Karton snijden",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg A plat op de tafel."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2d",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3b",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd in B2 en K4 inkepingen van 10,5 × 10,5 mm; pel 1,5 mm diep."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3c",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Zet op elke magneet voor B2 een stip: die kant wijst straks naar buiten."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3d",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm elke magneet vlak in zijn inkeping in B2, met de stip naar buiten."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3e",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg op elke magneet een tweede magneet en zet daar een stip op."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3f",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm elke tweede magneet vlak in K4, met de stip naar beneden."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Bak: magneten",
+  "beeld": "3g",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Houd K4 tegen B2 en controleer vóór het bekleden of de magneten aantrekken."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg het begin van de strook tegen de lange wand van de bak."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de overlap van 5 mm om de hoek en lijm hem vast."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de strook om naar wand 2, de korte wand, en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de strook om naar wand 3, de lange wand, en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de strook om naar wand 4, de korte wand, en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "4g",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de bovenrand naar binnen en wrijf aan."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P2 glad op de bodem."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de lange wand van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de flap van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "5f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de korte wand van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd inzet uit vouwkarton: de omtrek, 306,5 × 216,5."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6b",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd de uitsnede van 122 × 42, 38 van links, 33 van voor."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54,25 breed."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de 2 lippen haaks om, naar dezelfde kant als de zijden."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de vier zijden van inzet haaks om langs de rillijnen."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6f",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "6g",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai inzet om: het plateau boven, de zijden omlaag."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Inzet in vak 1",
+  "beeld": "7a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Inzet in vak 1",
+  "beeld": "7b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg Flesje in de uitsnede; controleer: het blijft onder de rand."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Kast buiten bekleden",
+  "beeld": "8a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Kast buiten bekleden",
+  "beeld": "8b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg K1, K2, K3 en K4 op het linnen, 3 mm uit elkaar."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Kast buiten bekleden",
+  "beeld": "8c",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Kast buiten bekleden",
+  "beeld": "8d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange zijden om en wrijf aan."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Kast buiten bekleden",
+  "beeld": "8e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook K1–K2 en leg hem over de spleet tussen K1 en K2."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf strook K1–K2 aan, ook in de spleet."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9c",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook K2–K3 en leg hem over de spleet tussen K2 en K3."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf strook K2–K3 aan, ook in de spleet."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9e",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm strook K3–K4 en leg hem over de spleet tussen K3 en K4."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Kast: binnenscharnieren",
+  "beeld": "9f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Wrijf strook K3–K4 aan, ook in de spleet."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Kast binnen bekleden",
+  "beeld": "10a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P3 plat naast de kast, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Kast binnen bekleden",
+  "beeld": "10b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P3 op de platen, 2 mm van de buitenrand."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Kast binnen bekleden",
+  "beeld": "10c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P3 glad op de platen."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Kast binnen bekleden",
+  "beeld": "10d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk het papier met het vouwbeen in elke spleet."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Kast binnen bekleden",
+  "beeld": "10e",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Vouw K4 90° omhoog: het scharnier draait licht."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Bak op de kast",
+  "beeld": "11a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de kast, op de plaats van de bak."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Bak op de kast",
+  "beeld": "11b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de bak op de kast: voor 2,3 mm, achter 2,2 mm van de rand."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Bak op de kast",
+  "beeld": "11c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de bak aan en laat drogen onder een gewicht."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Bak op de kast",
+  "beeld": "11d",
+  "soort": "dichtklappen",
+  "vanAchter": false,
+  "zin": "Klap de kast half dicht: de rug rechtop."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Bak op de kast",
+  "beeld": "11e",
+  "soort": "dichtklappen",
+  "vanAchter": false,
+  "zin": "Klap de kast dicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "12a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos dicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "12b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos open."
+ }
+]

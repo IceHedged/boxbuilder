@@ -204,10 +204,29 @@ function tekstVak(c: P2, tekst: string, grootte: number): Vak {
 
 const raakt = (a: Vak, b: Vak) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+/** Loopt het lijnstuk a–e door het vak v (Liang–Barsky)? */
+function lijnDoorVak(a: P2, e: P2, v: Vak): boolean {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = e.x - a.x;
+  const dy = e.y - a.y;
+  for (const [p, q] of [[-dx, a.x - v.x0], [dx, v.x1 - a.x], [-dy, a.y - v.y0], [dy, v.y1 - a.y]] as const) {
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
 /** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
 function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster }): string[] {
   const uit: string[] = [];
-  const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean }[] = [];
+  const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean; deel?: string }[] = [];
   // de grootste stukken per veelhoek dragen de code en het label
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
@@ -288,7 +307,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
     if (!s.geest && opties.labels) {
       const g = perDeel.get(f.bron.deel);
-      if (s.code && g?.f === f && g.a > 30) teksten.push({ q, tekst: s.code, kleur: "#3a3a3a", code: true });
+      if (s.code && g?.f === f && g.a > 30) teksten.push({ q, tekst: s.code, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
       const gl = grootste.get(f.bron.id);
       const tekst = s.op ? t.opLabel(s.op) : s.label ? t.rolLabel(s.label) : undefined;
       if (tekst && gl?.f === f) {
@@ -303,26 +322,43 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // (boven, onder, links, rechts). Past een label nergens, dan vervalt het; een code blijft op haar midden.
   // HS6, V127 (bouwplan 0.8.7): een code zonder vrije plek in haar vlak (een pijl of een andere tekst erover) staat
   // naast het deel, met een korte lijn naar het midden (zoals de naam, BT13); alleen als daar plaats is
-  function zetNaast(q: P2[], c0: P2, tekst: string, kleur: string): boolean {
+  // blinde lezer stap G (bouwplan 0.8.7, 19d): "naast het deel" is niet op een ander deel (een zichtbaar stuk, karton of
+  // papier, dat niet op het eigen deel ligt), en de korte lijn loopt niet door een andere tekst; liefst loopt zij alleen
+  // over het eigen deel. Een latere tekst komt niet op zo'n lijn.
+  const leiders: [P2, P2][] = [];
+  const opAnderDeel = (c: P2, eigen: P2[][]) =>
+    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && binnen(Q[i]!, c.x, c.y));
+  function zetNaast(q: P2[], c0: P2, tekst: string, kleur: string, eigen: P2[][]): boolean {
     const xs = q.map((p) => p.x);
     const ys = q.map((p) => p.y);
     const w = tekst.length * TEKST_MIN * 0.55 + 0.6;
     const g = tekenGebied(t.kader);
     const inKader = (p: P2) => p.x - w / 2 >= g.x && p.x + w / 2 <= g.x + g.b && p.y - TEKST_MIN >= g.y && p.y + TEKST_MIN <= g.y + g.h;
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const naast = [
+    const kandidaten = [
       { x: x1 + w / 2 + 2, y: (y0 + y1) / 2 },
       { x: (x0 + x1) / 2, y: y0 - TEKST_MIN - 1.5 },
       { x: x0 - w / 2 - 2, y: (y0 + y1) / 2 },
       { x: (x0 + x1) / 2, y: y1 + TEKST_MIN + 1.5 },
-    ].find((c) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)));
+    ].filter((c) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)) && !opAnderDeel(c, eigen) && !bezet.slice(vooraf).some((o) => lijnDoorVak(c, c0, o)));
+    // liefst een plek waar de lijn alleen over het eigen deel loopt
+    const overAnder = (c: P2) => [0.2, 0.35, 0.5, 0.65, 0.8].some((f) => opAnderDeel({ x: c.x + (c0.x - c.x) * f, y: c.y + (c0.y - c.y) * f }, eigen));
+    const naast = kandidaten.find((c) => !overAnder(c)) ?? kandidaten[0];
     if (!naast) return false;
     bezet.push(tekstVak(naast, tekst, TEKST_MIN));
-    uit.push(`<path d="M${n3(naast.x)} ${n3(naast.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${kleur}" stroke-width="0.15" fill="none" data-codelijn="${esc(tekst)}"/>`);
+    leiders.push([naast, c0]);
+    // blinde lezer stap G, ronde 2 (19b): de lijn begint aan de rand van de tekst (met 0,2 mm lucht), niet in haar midden
+    const v = tekstVak(naast, tekst, TEKST_MIN);
+    const [ddx, ddy] = [c0.x - naast.x, c0.y - naast.y];
+    const uitVak = Math.min(ddx ? (v.x1 - v.x0) / 2 / Math.abs(ddx) : Infinity, ddy ? (v.y1 - v.y0) / 2 / Math.abs(ddy) : Infinity) + 0.2 / Math.max(Math.hypot(ddx, ddy), 1e-9);
+    const begin = { x: naast.x + ddx * Math.min(uitVak, 1), y: naast.y + ddy * Math.min(uitVak, 1) };
+    uit.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${kleur}" stroke-width="0.15" fill="none" data-codelijn="${esc(tekst)}"/>`);
     uit.push(tekstOp(naast, tekst, TEKST_MIN, kleur, true).replace("<text ", `<text data-code="${esc(tekst)}" `));
     return true;
   }
   const bezet: Vak[] = [...(opties.bezet ?? [])];
+  // de teksten van dit beeld staan in bezet na de pijlen en maten van buiten (opties.bezet)
+  const vooraf = bezet.length;
   for (const x of [...teksten.filter((y) => y.code), ...teksten.filter((y) => !y.code)]) {
     const c0 = zwaartepunt(x.q);
     if (!c0) continue;
@@ -332,9 +368,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const k = tekstVak(c, x.tekst, TEKST_MIN);
       return [[k.x0, k.y0], [k.x1, k.y0], [k.x1, k.y1], [k.x0, k.y1]].every(([px, py]) => binnen(x.q, px!, py!));
     })];
-    const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)));
+    const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)) && !leiders.some(([a, e]) => lijnDoorVak(a, e, tekstVak(c, x.tekst, TEKST_MIN))));
     if (!vrij && !x.code) continue;
-    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur)) continue;
+    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur, x.deel ? frags.flatMap((f, i) => (f.bron.deel === x.deel ? [Q[i]!] : [])) : [x.q])) continue;
     const c = vrij ?? c0;
     bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
     uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
@@ -347,7 +383,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (!stukken.length) continue;
     const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
     const c0 = zwaartepunt(g0.q);
-    if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a");
+    if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q));
   }
   // BT13 (plan 0.8.1, P7, blinde lezer): het actiedeel zonder code krijgt zijn naam: op het grootste zichtbare stuk als
   // de naam daar past, anders ernaast met een dunne lijn naar het deel. De naam blijft binnen het kader.

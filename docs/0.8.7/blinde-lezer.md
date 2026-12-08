@@ -155,3 +155,36 @@ Herstel:
 | E-4 | 6b | Alleen het lange voorwerp heeft een label. | Het label staat op het grootste actiedeel (BT13); de zin noemt het aantal. Geen wijziging. |
 | E-5 | 5c | 55,25 heeft twee decimalen. | De zijde is de hoogte van de inzet, exact (H1.1: afronden aan het eind); de andere maten zijn op 0,5. Te bekijken bij de maten van de inzet (open). |
 | D-1 | 5f | Een loep op één lijmlip. | Niet gedaan in stap E: daarvoor is een loep op een deel van een vlak nodig. Open. |
+
+## Stap G – Magneetdoos met inzet en Magneetdoos met lade
+
+Steekproef: de recepten `bak.skelet`, `bak.magneet`, `bak.binnen:spiegel…` en `samen.bakOpKast` van beide kaarten (ronde 1: 36 beelden, `docs/0.8.7/blind-g/`; antwoord `blind-g-antwoord.json`, echte zinnen `blind-g-steekproef.json`). De beelden van "Magneetdoos met inzet" in deze recepten zijn gelijk aan de template Magneetdoos (MG18); nieuw zijn de strook WB1 met de magneten, de spiegel op de strook en de bak met lade op de kast.
+
+### Ronde 1: de handelingen gelijk; één fout in deel (MH10), hersteld; één tekening hersteld
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 2d (lade) | Lijm de zijrand van WB1 tegen C1 en C2, 29,5 mm boven de vloer. | Lijm de lage voorwand WB1 tussen de wanden C, met de onderrand 29,5 boven de bodem. | gelijk |
+| 3a (lade) | Teken op WB1 en K4 inkepingen af: 57 uit het midden, 10,5 en 39,5 hoog. | 57 links en rechts van het midden, 10,5 boven de onderrand; op K4 39,5 (van welke rand?). | gelijk (G-4) |
+| 3b–3g (lade) | de magneten in WB1 en K4 | inkepingen snijden, magneten in WB1, tweede magneten, in K4, K4 ertegen | gelijk (G-1, G-2) |
+| 6a–6c (lade) | Spiegel P5 op WB1, inslag om de rand bij de opening. | Lijm P5, plak hem binnen op WB1, vouw om de onderrand. | gelijk |
+| 19d (lade) | Klap de kast half dicht: de rug rechtop. | Vouw K2, K3 en K4 omhoog; K3 staat boven K4, tegenstrijdig met 11d. | **fout (deel):** de code K3 stond boven het blok met een lijn dwars door K4 |
+| 19b (lade) | Zet de bak op de kast: voor 2,3, achter 2,2 van de rand. | Zet de doos op K1 … de lijn van TB1 streept de tekst door. | gelijk; tekening hersteld |
+
+Herstel (V174, `teken/beeld.ts`): een code naast haar deel staat niet op een ander deel; haar lijn loopt niet door een andere tekst en liefst alleen over het eigen deel; de lijn begint aan de rand van de tekst. Test in `tests/h28-magneet-basis.test.ts` (eerst rood). Ook gevonden bij de eigen controle van de contactbladen (niet door de lezer): de inkepingen van WB1 stonden niet op het snijplan (MG9); hersteld.
+
+### Ronde 2 (`docs/0.8.7/blind-g2/`, 13 beelden: bak op de kast van beide kaarten en de spiegel op WB1)
+
+Geen fout. Handeling, deel en maat gelijk in alle 13 beelden; 19d toont K2, K3, K4 in volgorde (K3 links met een korte lijn); de lijn van TB1 begint naast de tekst. De lezer noemde de volgorde 11 – 6 – 19 vreemd: dat komt doordat de steekproef twee handleidingen mengt.
+
+### Wat de lezer verder zag (geen fout volgens MH10)
+
+| # | Beeld | Verschil | Voorstel |
+| --- | --- | --- | --- |
+| G-1 | 3c | Het potloodsymbool (stip zetten) staat niet in de legenda; de magneet ligt los op de tafel. | Gelijk aan de Magneetdoos van 0.8.5. Het symbool in de legenda opnemen (pagina "Zo lees je de tekeningen"). Open. |
+| G-2 | 3e, 3f | De tweede magneten zweven; hoe ze van de wand naar K4 gaan, is niet te zien. | Gelijk aan 0.8.5; de zin zegt het. Geen wijziging. |
+| G-3 | 11a, 19a, 11e | De kubus toont alleen B (V gestreept, dus van achteren gezien); de lezer leest de stand daardoor verkeerd (WB1 achter, pijl van achter naar voor). | De kubus is juist (BT11); de beelden zijn gelijk aan 0.8.5. Geen wijziging. |
+| G-4 | 3a | Vanaf welke rand van K4 de 39,5 (10,5) gemeten is. | Zoals 0.8.5 (MG9 meet vanaf de vrije rand); de zin noemt de hoogte. Geen wijziging. |
+| G-5 | 11b, 19b | De maat 2,2 in de loep lijkt de groef tussen K1 en K2. | Het is de afstand van de bak tot de rand achter (de zin). Gelijk aan 0.8.5. Open: de maat in de loep een label "rand" geven. |
+| G-6 | 19d | Het label WB1 staat naast het opgeklapte paneel. | WB1 is de strook in de bak, rechts naast het paneel te zien. Geen wijziging. |
+| G-7 | 6b | De lijn van de naam P5 wijst naar de bodem. | De naam staat op het grootste stuk van het vel (BT13). Open, te bekijken met G-6. |
