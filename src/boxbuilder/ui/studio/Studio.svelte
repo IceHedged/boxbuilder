@@ -72,6 +72,8 @@
   import Optiezone from "../../../gedeeld/ui/raam/Optiezone.svelte";
   import Statusbalk from "../../../gedeeld/ui/raam/Statusbalk.svelte";
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
+  import Uitsnedeeditor from "./Uitsnedeeditor.svelte";
+  import { uitsnedeEditor } from "./uitsnede-editor.svelte";
   import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
   import { getal } from "../../../i18n";
@@ -1684,6 +1686,18 @@
   </Statusbalk>
 </div>
 
+{#if uitsnedeEditor.pad}
+  {@const ec = cellen.find((c) => c.pad === uitsnedeEditor.pad)}
+  <!-- MU36: de uitsnede-editor; Sluiten bewaart door pasToe (MK4, één stap); een weigering blijft in de editor staan -->
+  <Uitsnedeeditor pad={uitsnedeEditor.pad} vak={ec?.vak ?? 1} niveau={(ec?.niveau ?? 0) + 1}
+    bewaar={(u) => {
+      const na = pasToe($state.snapshot(staat.ontwerp) as Ontwerp, { soort: "uitsnedes", uitsnedes: u }, uitsnedeEditor.pad!);
+      if (isWeigering(na)) return weigerTekst(na);
+      doeCel({ soort: "uitsnedes", uitsnedes: u }, uitsnedeEditor.pad!, t("box.inzet.bewerken"));
+      return null;
+    }}
+    sluit={() => (uitsnedeEditor.pad = null)} />
+{/if}
 {#if sneltoetsenOpen}
   <Dialoog titel={t("box.menu.sneltoetsen")} sluit={() => (sneltoetsenOpen = false)}>
     <table class="toetsen">

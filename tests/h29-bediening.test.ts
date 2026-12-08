@@ -196,3 +196,21 @@ describe("MU44: Opbouw toont de inzet en haar uitsnedes", () => {
     expect(inzet.kinderen.map((k) => [k.soort, k.vorm, k.uitsnede])).toEqual([["uitsnede", "cirkel", "open"], ["uitsnede", "rechthoek", "lippen"]]);
   });
 });
+
+import { STANDAARD_VOORWERPEN, verwijderVoorwerp, voegVoorwerpToe, wijzigVoorwerp } from "../src/boxbuilder/kern/voorwerpen";
+
+describe("MU38: de voorwerpenlijst (toevoegen, wijzigen, verwijderen)", () => {
+  it("een nieuw voorwerp krijgt een eigen id; wijzigen houdt het id; verwijderen haalt het weg", () => {
+    let l = voegVoorwerpToe([...STANDAARD_VOORWERPEN], { naam: "Potje", vorm: "cirkel", l: 30, b: 30, h: 20 });
+    expect(l.map((v) => v.id)).toEqual(["flesje", "potje"]);
+    l = voegVoorwerpToe(l, { naam: "Potje", vorm: "cirkel", l: 40, b: 40, h: 20 });
+    expect(l.map((v) => v.id)).toEqual(["flesje", "potje", "potje-2"]);
+    l = wijzigVoorwerp(l, "potje", { l: 32, b: 32 });
+    expect(l[1]).toMatchObject({ id: "potje", l: 32, b: 32, naam: "Potje" });
+    expect(verwijderVoorwerp(l, "flesje").map((v) => v.id)).toEqual(["potje", "potje-2"]);
+  });
+  it("een cirkel heeft gelijke lengte en breedte", () => {
+    const l = wijzigVoorwerp([...STANDAARD_VOORWERPEN], "flesje", { vorm: "cirkel" });
+    expect([l[0]!.l, l[0]!.b]).toEqual([120, 120]);
+  });
+});

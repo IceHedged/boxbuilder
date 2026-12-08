@@ -38,3 +38,35 @@ export function leesVoorwerpen(tekst: string | null): Voorwerp[] {
 export function schrijfVoorwerpen(lijst: readonly Voorwerp[]): string {
   return JSON.stringify({ versie: 1, voorwerpen: lijst }, null, 2);
 }
+
+/** Een id uit de naam: kleine letters, streepjes; bestaat het al, dan -2, -3 … */
+function nieuwId(lijst: readonly Voorwerp[], naam: string): string {
+  const basis =
+    naam
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "voorwerp";
+  let id = basis;
+  for (let i = 2; lijst.some((v) => v.id === id); i++) id = `${basis}-${i}`;
+  return id;
+}
+
+/** MU38: een cirkel is rond: lengte = breedte (de grootste). */
+const rond = (v: Voorwerp): Voorwerp => (v.vorm === "cirkel" && v.l !== v.b ? { ...v, l: Math.max(v.l, v.b), b: Math.max(v.l, v.b) } : v);
+
+/** MU38: een voorwerp toevoegen (een eigen id). */
+export function voegVoorwerpToe(lijst: readonly Voorwerp[], v: Omit<Voorwerp, "id">): Voorwerp[] {
+  return [...lijst, rond({ id: nieuwId(lijst, v.naam), ...v })];
+}
+
+/** MU38: een voorwerp wijzigen; het id blijft (een uitsnede bewaart een kopie van de maten, IZ5). */
+export function wijzigVoorwerp(lijst: readonly Voorwerp[], id: string, velden: Partial<Omit<Voorwerp, "id">>): Voorwerp[] {
+  return lijst.map((v) => (v.id === id ? rond({ ...v, ...velden }) : v));
+}
+
+/** MU38: een voorwerp verwijderen (de uitsnedes houden hun kopie). */
+export function verwijderVoorwerp(lijst: readonly Voorwerp[], id: string): Voorwerp[] {
+  return lijst.filter((v) => v.id !== id);
+}
