@@ -3,7 +3,7 @@
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
 import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
 import { KLEUR, tint } from "../kern/instructie/kleur";
-import { veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
+import { gladdeNaden, veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
@@ -687,7 +687,8 @@ let teller = 0;
 export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const k = t.kader;
   const id = `b${(teller++).toString(36)}`;
-  const vh = veelhoekenVan(b);
+  // V166: geen streepjes op een rond vlak van facetten
+  const vh = gladdeNaden(veelhoekenVan(b), b.camera);
   const st = stijlen(b, vh);
   const frags = bspVolgorde(vh, b.camera);
   const m = KIJK_MAT[b.camera];

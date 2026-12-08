@@ -85,6 +85,44 @@ export function inCamera(v: Veelhoek, k: Kijk): Veelhoek {
 
 const NAAR_KIJKER = norm([1, 1, 1]);
 
+/** Twee buurvlakken van één deel met bijna dezelfde richting (≤ 12°): een gebogen vlak van facetten (V166). */
+const GLAD_COS = Math.cos((12 * Math.PI) / 180);
+
+/**
+ * V166 (blinde lezer, stap E): een rond voorwerp of een ronde rand bestaat uit smalle facetten; hun naden tekenen als
+ * streepjes. De naad tussen twee zichtbare buurvlakken van hetzelfde deel met bijna dezelfde richting is geen rand.
+ * Een naad naast een vlak dat van de kijker af staat, blijft: dat is de omtrek. Alleen voor de tekening.
+ */
+export function gladdeNaden(vh: Veelhoek[], k: Kijk): Veelhoek[] {
+  const sleutel = (p: Vec3) => p.map((x) => Math.round(x * 1e4)).join(",");
+  const randen = new Map<string, { v: number; i: number }[]>();
+  const zicht = vh.map((v) => !v.tweezijdig && zichtbaarVanKijker(inCamera(v, k)));
+  vh.forEach((v, n) => {
+    if (!zicht[n]) return;
+    v.punten.forEach((a, i) => {
+      const b = v.punten[(i + 1) % v.punten.length]!;
+      const [x, y] = [sleutel(a), sleutel(b)];
+      const r = `${v.deel}|${x < y ? x : y}|${x < y ? y : x}`;
+      const l = randen.get(r);
+      if (l) l.push({ v: n, i });
+      else randen.set(r, [{ v: n, i }]);
+    });
+  });
+  const geen = new Map<number, boolean[]>();
+  for (const l of randen.values()) {
+    if (l.length !== 2) continue;
+    const [p, q] = l as [{ v: number; i: number }, { v: number; i: number }];
+    const c = dot(vh[p.v]!.normaal, vh[q.v]!.normaal);
+    if (c < GLAD_COS || c > 1 - 1e-9) continue;
+    for (const e of [p, q]) {
+      const g = geen.get(e.v) ?? vh[e.v]!.punten.map((_, i) => vh[e.v]!.geenRand?.[i] ?? false);
+      g[e.i] = true;
+      geen.set(e.v, g);
+    }
+  }
+  return geen.size ? vh.map((v, n) => (geen.has(n) ? { ...v, geenRand: geen.get(n)! } : v)) : vh;
+}
+
 /** Is de veelhoek zichtbaar van de kijker (na de draaiing)? Papier altijd (tweezijdig), behalve precies op de kant. */
 export function zichtbaarVanKijker(v: Veelhoek): boolean {
   const d = dot(v.normaal, NAAR_KIJKER);

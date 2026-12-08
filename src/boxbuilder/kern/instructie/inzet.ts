@@ -71,7 +71,8 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   const naam = { naam: `onderdeel.${z.id}` };
 
   // a. de omtrek snijden (IZ9: snijlijn vol): de maat van de uitslag
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte) }, naam), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
+  // KH2 (blinde lezer E2): tot het omdraaien ligt de inzet met zijn bovenkant (het plateau) op de tafel: de kubus toont B onder
+  const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte) }, naam), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
   a.maten = [
     { van: W([0, 0], d), naar: W([u.lengte, 0], d), waarde: u.lengte, naam: "l", hoofd: true, opzij: [0, 0, 1] },
     { van: W([u.lengte, 0], d), naar: W([u.lengte, u.breedte], d), waarde: u.breedte, naam: "b", opzij: [1, 0, 0] },
@@ -86,7 +87,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     // wat eruit gaat, ligt opgetild boven zijn gat (BC11: het beeld verschilt van a); de lippen blijven in het vel
     const til = 12;
     const los = uitGaten.map((x, i) => prismaBlok(`${z.id}.uitsnede${i + 1}`, z.code, "inzet", 1, x.map(([px, py]) => [px, u.breedte - py] as [number, number]), til, til + d));
-    const b = uit.voeg({ soort: "snijden", zin: zin(meer ? "beeld.inzetUitsnedes" : "beeld.inzetUitsnede", { n: u.uitsnedes.length, l: g(s.l), b: g(s.b), x: g(s.links), y: g(s.voor) }), noemt: [z.code], delen: [...gesneden.map((x) => deel(x, "actie", stap, kleur)), ...los.map((x) => deel(x, "actie", stap, kleur))], symbolen: [{ soort: "snijden" }] });
+    const b = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin(meer ? "beeld.inzetUitsnedes" : "beeld.inzetUitsnede", { n: u.uitsnedes.length, l: g(s.l), b: g(s.b), x: g(s.links), y: g(s.voor) }), noemt: [z.code], delen: [...gesneden.map((x) => deel(x, "actie", stap, kleur)), ...los.map((x) => deel(x, "actie", stap, kleur))], symbolen: [{ soort: "snijden" }] });
     b.pijlen = los.map((x) => {
       const m: Vec3 = [(x.min[0] + x.max[0]) / 2, d, (x.min[2] + x.max[2]) / 2];
       return { soort: "recht" as const, van: m, naar: [m[0], til - 1, m[2]] as Vec3, vast: "begin" as const };
@@ -101,14 +102,15 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       { van: W([p0.x, hoek[1]]), naar: W(hoek), waarde: s.links, naam: "x", opzij: [0, 0, 1] },
       { van: W([hoek[0], p0.y]), naar: W(hoek), waarde: s.voor, naam: "y", hoofd: true, opzij: [1, 0, 0] },
       { van: W(hoek), naar: W([hoek[0], hoek[1] + s.b]), waarde: s.b, naam: "b", opzij: [1, 0, 0] },
-      { van: W(hoek), naar: W([hoek[0] + s.l, hoek[1]]), waarde: s.l, naam: "l", opzij: [0, 0, 1] },
+      // blinde lezer (stap E): l langs de achterrand van het gat, weg van y (bij een smalle uitsnede lagen 52 en 82 op elkaar)
+      { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
     ];
     b.maten = maten;
     b.actieNaam = { code: z.code };
   }
 
   // c. de vouwlijnen rillen (IZ9: rillijnen gestreept), met de maat van een zijde
-  const cc = uit.voeg({ soort: "aandrukken", zin: zin("beeld.inzetRillen", { z: String(z.maten.zijde).replace(".", ",") }), noemt: [z.code], delen: (u.uitsnedes.length ? gesneden : [vel]).map((x) => deel(x, "actie", stap, kleur)), symbolen: [{ soort: "ril" }] });
+  const cc = uit.voeg({ omgedraaid: true, soort: "aandrukken", zin: zin("beeld.inzetRillen", { z: String(z.maten.zijde).replace(".", ",") }), noemt: [z.code], delen: (u.uitsnedes.length ? gesneden : [vel]).map((x) => deel(x, "actie", stap, kleur)), symbolen: [{ soort: "ril" }] });
   // de rillijnen gestreept (ook die van de lippen, IZ6); de sneden van (b) blijven zichtbaar
   cc.richtlijnen = [...u.ril.map((l) => ({ van: W(l.a), naar: W(l.b), ril: true as const })), ...u.uitsnedes.flatMap((x) => x.ril.flatMap((l) => lijnen(l, true))), ...sneden];
   cc.maten = [{ van: W([u.plateau.x + u.plateau.lengte / 2, 0], d), naar: W([u.plateau.x + u.plateau.lengte / 2, u.plateau.y]), waarde: z.maten.zijde, naam: "z", hoofd: true, opzij: [1, 0, 0] }];
@@ -120,7 +122,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     const naarVel = ([px, py]: Punt): [number, number] => [px, u.breedte - py];
     const staand = lippen.map(({ l, id }) => lipBlok(id, z.code, l, naarVel, d, false, d));
     const open = velMet(u.uitsnedes.map((x) => x.omtrek));
-    const lp = uit.voeg({ soort: "vouwen", zin: zin("beeld.inzetLippen", { n: lippen.length }), noemt: [], delen: [...open.map((x) => deel(x, "gastheer", stap, kleur)), ...staand.map((x) => deel(x, "actie", stap, kleur))] });
+    const lp = uit.voeg({ omgedraaid: true, soort: "vouwen", zin: zin("beeld.inzetLippen", { n: lippen.length }), noemt: [], delen: [...open.map((x) => deel(x, "gastheer", stap, kleur)), ...staand.map((x) => deel(x, "actie", stap, kleur))] });
     // per uitsnede één pijl: van plat in het vel naar haaks omhoog, bij de eerste lip
     lp.pijlen = u.uitsnedes.flatMap((x) => {
       const l = x.lippen[0];
@@ -145,7 +147,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   const L = z.maten.plateau.lengte;
   const B = z.maten.plateau.breedte;
   const H = z.maten.hoogte;
-  const dd = uit.voeg({ soort: "vouwen", zin: zin("beeld.inzetVouwen", {}, naam), noemt: [], delen: om.map((b) => deel(b, "actie", stap, kleur)) });
+  const dd = uit.voeg({ omgedraaid: true, soort: "vouwen", zin: zin("beeld.inzetVouwen", {}, naam), noemt: [], delen: om.map((b) => deel(b, "actie", stap, kleur)) });
   // de pijlen: de voorzijde en de rechterzijde gaan van plat (op de tafel) naar haaks omhoog
   dd.pijlen = [
     { soort: "boog", van: [L / 2, d, B + H * 0.8], via: [L / 2, H * 0.6, B + H * 0.6], naar: [L / 2, H * 0.85, B + 1] },
@@ -168,7 +170,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     const [p, q] = lang ? [b.min[2], b.max[2]] : [b.min[0], b.max[0]];
     return [{ blok: b.id, index, punten: strook(p, p + lip.breedte) }, { blok: b.id, index, punten: strook(q - lip.breedte, q) }];
   });
-  const e = uit.voeg({ soort: "lijmen", zin: zin("beeld.inzetLijmlippen", { l: g(lip.lengte), b: g(lip.breedte) }), noemt: [], delen: om.map((b) => deel(b, kort.includes(b) ? "gastheer" : "actie", stap, kleur)), symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  const e = uit.voeg({ omgedraaid: true, soort: "lijmen", zin: zin("beeld.inzetLijmlippen", { l: g(lip.lengte), b: g(lip.breedte) }), noemt: [], delen: om.map((b) => deel(b, kort.includes(b) ? "gastheer" : "actie", stap, kleur)), symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
   e.lijm = lijm;
   e.doel = lijm.map((x) => ({ blok: x.blok, index: x.index }));
   e.loepDelen = kort.slice(0, 1).map((b) => b.id);
@@ -182,7 +184,8 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     noemt: [],
     delen: rechtop.map((b) => deel(b, "actie", stap, kleur)),
     symbolen: [{ soort: "omdraaien" }],
-    pijlen: [{ soort: "draai", van: [0, H / 2, B + 5], naar: [L, H / 2, B + 5], tekst: "180°" }],
+    // blinde lezer (stap E): de pijl vóór de inzet, zodat "180°" niet over een uitsnede valt
+    pijlen: [{ soort: "draai", van: [0, H * 0.3, B + 20], naar: [L, H * 0.3, B + 20], tekst: "180°" }],
   }).actieNaam = { sleutel: "rolkort.inzet" };
   return uit.lijst;
 }
@@ -276,7 +279,8 @@ export function inzetPlaatsen(c: ReceptContext): Beeld[] {
   const voorwerpen = voorwerpBlokken(z, actie);
   if (voorwerpen.length) {
     const vb = voorwerpen.map((x) => x.blok);
-    const dv = afstandVan(vb, stand, OMHOOG);
+    // blinde lezer (stap E): de voorwerpen beginnen boven de rand van de doos (een laag voorwerp leek anders plat in het gat)
+    const dv = Math.max(afstandVan(vb, stand, OMHOOG), Math.max(...stand.map((b) => b.max[1])) - Math.min(...vb.map((b) => b.min[1])) + 10);
     const boven = vb.map((b) => verschuifBlok(b, [0, dv, 0]));
     const per = voorwerpen.length / z.exemplaren.length;
     const gv = uit.voeg({

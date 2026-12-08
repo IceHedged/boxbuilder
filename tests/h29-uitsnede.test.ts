@@ -297,6 +297,10 @@ describe("IZ10 (stap E): het recept met uitsnedes", () => {
     expect(maken.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.inzetOmtrek", "beeld.inzetUitsnede", "beeld.inzetRillen", "beeld.inzetLippen", "beeld.inzetVouwen", "beeld.inzetLijmlippen", "beeld.inzetOmdraaien"]);
     expect(plaatsen.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.inzetInVak", "beeld.inzetVoorwerp"]);
   });
+  it("KH2 (blinde lezer E2): tot het omdraaien ligt de inzet omgedraaid (de kubus: B onder); daarna niet", () => {
+    expect(maken.beelden.map((b) => !!b.omgedraaid)).toEqual([true, true, true, true, true, true, false]);
+    expect(plaatsen.beelden.some((b) => b.omgedraaid)).toBe(false);
+  });
   it("(b): de lippen zijn los gesneden, het halve rondje van de vinger gaat eruit", () => {
     const b = maken.beelden[1]!;
     expect(b.delen.filter((d) => /\.lip1\.\d$/.test(d.blok.id))).toHaveLength(2);
@@ -319,5 +323,26 @@ describe("IZ10 (stap E): het recept met uitsnedes", () => {
     const ids = r.modulair!.inzetten![0]!.exemplaren[0]!.blokken;
     expect(ids.filter((i) => /\.lip\d\.\d$/.test(i))).toHaveLength(2);
     expect(ids.filter((i) => /\.plateau\.\d+$/.test(i)).length).toBeGreaterThan(1);
+  });
+});
+
+import { gladdeNaden, inCamera, veelhoekenVan, zichtbaarVanKijker } from "../src/boxbuilder/kern/instructie/raster";
+import { prismaBlok } from "../src/boxbuilder/kern/ruimte";
+
+describe("V166: een rond voorwerp zonder streepjes", () => {
+  const rond = Array.from({ length: 64 }, (_, k) => [15 * Math.cos((k * Math.PI) / 32), 15 * Math.sin((k * Math.PI) / 32)] as [number, number]);
+  const cilinder = prismaBlok("potje", "", "voorwerp", 1, rond, 0, 20);
+  const vh = veelhoekenVan({ delen: [{ blok: cilinder }], papier: [] } as never);
+  it("de naden tussen zichtbare facetten zijn weg; de omtrek blijft", () => {
+    const g = gladdeNaden(vh, "boven-voor-rechts");
+    const zij = g.filter((v) => Math.abs(v.normaal[1]) < 1e-6 && zichtbaarVanKijker(inCamera(v, "boven-voor-rechts")));
+    expect(zij.length).toBeGreaterThan(20);
+    // elk zichtbaar facet heeft zijn twee staande naden kwijt, behalve de twee aan de omtrek
+    const metRand = zij.filter((v) => v.punten.some((_, i) => !v.geenRand?.[i] && Math.abs(v.punten[i]![1] - v.punten[(i + 1) % v.punten.length]![1]) > 1));
+    expect(metRand).toHaveLength(2);
+  });
+  it("een doos blijft zoals hij was (haakse vlakken)", () => {
+    const doos = veelhoekenVan({ delen: [{ blok: { id: "d", code: "", groep: "g", materiaal: "karton", min: [0, 0, 0], max: [10, 10, 10] } }], papier: [] } as never);
+    expect(gladdeNaden(doos, "boven-voor-rechts")).toBe(doos);
   });
 });

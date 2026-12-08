@@ -106,3 +106,52 @@ Acht beelden in `docs/0.8.7/blind-d2/` (zinnen: `blind-d2-steekproef.json`, antw
 | --- | --- | --- | --- |
 | D-6 | 5b | De lezer ziet 38, 43 en 42, maar niet tegen welke lijn ze beginnen (de rillijnen zijn nog niet gerild en daarom niet getekend). | De rillijnen als dunne lijn al in 5a en 5b ("waar later de rillijn komt"), of de maten vanaf de snijrand met de zijde erbij. Stap E (de uitsnede-editor gebruikt dezelfde maten, MU36). |
 | D-7 | 6a | Geen lijmsymbool; de lezer weet niet of de inzet vast moet. | De zin zegt "zonder lijm"; geen wijziging. |
+
+## Stap E – Inzet met drie uitsnedes (5a–6b)
+
+Negen beelden van "Inzet met drie uitsnedes" (potje met stersnede, stift met H-snede, steen open): `docs/0.8.7/blind-e/` en, na de herstelling, `docs/0.8.7/blind-e2/` (zinnen: `blind-e-steekproef.json`, `blind-e2-steekproef.json`; antwoorden: `blind-e-antwoord.json`, `blind-e2-antwoord.json`). Elke ronde had een nieuwe lezer zonder context, met alleen de legenda en de beelden.
+
+```
+MAP=docs/0.8.7 EXPORT085=1 KAART=inzet-drie ZWAAR=1 npx vitest run tests/h27-export-085.zwaar.test.ts
+RECEPT='^(inzet\..*maken|samen\.inzetPlaatsen)' ONTWERPEN=inzet-drie node scripts/blind-085.cjs docs/0.8.7/svg docs/0.8.7/blind-e2 docs/0.8.7/blind-e2-steekproef.json
+```
+
+### Ronde 1: geen fout in handeling of deel; twee fouten in plaats en maat (MH10), hersteld
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 5a | Snijd inzet uit vouwkarton: de omtrek, 308,5 × 238,5. | Snijd VK1 uit, 308,5 × 238,5, met een inkeping op elke hoek. | gelijk (D-3) |
+| 5b | Snijd de 3 uitsnedes; de grootste: 82 × 24, 64 van links, 52 van voor. | Drie openingen: een ster, een sleuf van 24 met een snede in de lengte, een ovaal eruit; 64, 82, 52. | **fout (maat):** 52 en 82 lagen half op elkaar |
+| 5c | Ril de gestreepte lijnen …; een zijde is 55,25 breed. | Ril de vier gestreepte lijnen; 55,25 van de voorrand. | gelijk |
+| 5d | Vouw de 10 lippen haaks om, naar dezelfde kant als de zijden. | Zet de punten van de ster rechtop en vouw de twee klepjes van de sleuf om. | gelijk (8 + 2) |
+| 5e, 5f | Vouw de vier zijden …; Lijm de vier lijmlippen … | Vouw de wanden omhoog; lijm de hoeklipjes. | gelijk (als stap D) |
+| 5g | Draai inzet om: het plateau boven, de zijden omlaag. | Draai de inzet 180° om; "180°" ligt over de ster. | gelijk; de tekst lag over een uitsnede |
+| 6a | Zet inzet recht in vak 1 … | Laat de omgekeerde inzet in de doos zakken. | gelijk |
+| 6b | Leg de 3 voorwerpen erin; controleer: ze blijven onder de rand. | De koker in de ster, het lange voorwerp in de sleuf, het ovale in het ovale gat. Het ovale lijkt plat; zijn pijl wijst door wand C. | **fout (plaats):** het lage ovale voorwerp begon in de doos |
+
+Herstel:
+
+- **5b:** de maat l staat langs de achterrand van het gat, niet langs de voorrand (bij een smalle uitsnede kwamen 52 en 82 op dezelfde plek).
+- **5g:** de pijl "180°" staat vóór de inzet.
+- **6b:** de voorwerpen beginnen 10 boven de rand van de doos.
+- **Streepjes:** een rond voorwerp (64 facetten) toonde zijn naden als streepjes. Een naad tussen twee zichtbare buurvlakken met bijna dezelfde richting is nu geen rand (V166).
+
+### Ronde 2: geen fout
+
+| Beeld | De lezer | Uitkomst |
+| --- | --- | --- |
+| 5a–5f | als ronde 1 | gelijk |
+| 5b | 64, 52 en 82 los van elkaar; waartussen ze meten weet de lezer niet zeker. | gelijk (E-1) |
+| 5g | Draai de inzet 180° om. De kubus toont na het omdraaien "B boven", net als ervoor. | gelijk in handeling; **tegenstrijdig (kubus)**, hersteld: tot het omdraaien toont de kubus "B onder" (KH2) |
+| 6a, 6b | Laat de inzet in de doos zakken; zet een rond, een lang en een ovaal voorwerp in de drie openingen. | gelijk (de fout van ronde 1 is weg) |
+
+### Wat de lezer verder zag (geen fout volgens MH10)
+
+| # | Beeld | Verschil | Voorstel |
+| --- | --- | --- | --- |
+| E-1 | 5b | De ster en het ovaal hebben geen maat in het beeld; alleen de grootste uitsnede (V165). | De maten van elke uitsnede staan op het vel 1:1 (IZ9) en in de uitsnede-editor (stap F, MU36). Geen wijziging. |
+| E-2 | 5b | De middenlijn van de sleuf: snede of ril? | De snede is een volle lijn, de rillijnen van de lippen staan in 5c (gestreept). Geen wijziging. |
+| E-3 | 5d | Geen symbool; de richting van de lippen. | Zoals 5e (D-5): de zin zegt "naar dezelfde kant als de zijden". Een vouwsymbool voor alle vouwbeelden is een keuze voor later. |
+| E-4 | 6b | Alleen het lange voorwerp heeft een label. | Het label staat op het grootste actiedeel (BT13); de zin noemt het aantal. Geen wijziging. |
+| E-5 | 5c | 55,25 heeft twee decimalen. | De zijde is de hoogte van de inzet, exact (H1.1: afronden aan het eind); de andere maten zijn op 0,5. Te bekijken bij de maten van de inzet (open). |
+| D-1 | 5f | Een loep op één lijmlip. | Niet gedaan in stap E: daarvoor is een loep op een deel van een vlak nodig. Open. |
