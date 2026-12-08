@@ -15,6 +15,8 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   theedoos: { nl: "Theedoos", en: "Tea box" },
   luikjes: { nl: "Doos met luikjes", en: "Box with hatches" },
   ladedoos: { nl: "Ladedoos", en: "Drawer box" },
+  magneetInzet: { nl: "Magneetdoos met inzet", en: "Magnetic box with insert" },
+  magneetLade: { nl: "Magneetdoos met lade", en: "Magnetic box with drawer" },
 };
 
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */

@@ -17,11 +17,12 @@ describe("BB-B7, HM2: de groepen templates (bouwplan 0.8.5, MU12: de derde groep
     expect(GROEPEN.map((g) => [g.id, g.kaarten.length])).toEqual([
       ["dozen", 13],
       ["kasten", 7],
-      ["modulair", 7],
+      // bouwplan 0.8.7, stap G: de Magneetdoos met inzet en de Magneetdoos met lade (9)
+      ["modulair", 9],
     ]);
-    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos"]);
+    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade"]);
     const alle = GROEPEN.flatMap((g) => g.kaarten);
-    expect(new Set(alle).size).toBe(27);
+    expect(new Set(alle).size).toBe(29);
     expect([...alle].sort()).toEqual(KAARTEN.map(sleutelVan).sort());
   });
 

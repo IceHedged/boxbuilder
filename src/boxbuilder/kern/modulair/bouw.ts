@@ -77,6 +77,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
   const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
+  // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
+  const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {
@@ -87,6 +89,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bekleding: [...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
     // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
     ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades] } : {}),
+    ...(magneet ? { magneet } : {}),
     // KP4, KP7 (bouwplan 0.8.6): de kleppen draaien om hun linnen scharnier
     ...(mod.scharnieren.length ? { scharnieren: [...(basis.scharnieren ?? []), ...mod.scharnieren] } : {}),
     ...(mod.linnenScharnieren.length ? { linnenScharnieren: mod.linnenScharnieren.map((s) => opStuk(s, wanden.blokken)) } : {}),
@@ -99,6 +102,21 @@ function bereken(o: Ontwerp): TemplateResultaat {
     meldingen,
     modulair: mod.plan,
   };
+}
+
+/**
+ * MG20 (bouwplan 0.8.7): de voorwand van de magneet is na een opening een of meer stukken. De magneten liggen in het stuk
+ * dat hun middens bevat (bij een volle opening: de strook boven); de plaatsen blijven op de hele voorwand gemeten.
+ */
+function magneetInStuk(m: NonNullable<TemplateResultaat["magneet"]>, oud: Blok3D[], nieuw: Blok3D[]): NonNullable<TemplateResultaat["magneet"]> {
+  if (nieuw.some((b) => b.id === m.wand)) return m;
+  const wand = oud.find((b) => b.id === m.wand);
+  if (!wand) return m;
+  const stukken = nieuw.filter((b) => b.id.startsWith(`${m.wand}.`) || b.stuk === m.wand);
+  const binnen = (b: Blok3D) => m.plaatsen.every((p) => wand.min[0] + p.x >= b.min[0] - EPS && wand.min[0] + p.x <= b.max[0] + EPS && wand.min[1] + p.y >= b.min[1] - EPS && wand.min[1] + p.y <= b.max[1] + EPS);
+  const stuk = stukken.find(binnen) ?? stukken.find((b) => b.id === `${m.wand}.boven`);
+  if (!stuk) return m;
+  return { ...m, wand: stuk.id, wandOnder: r6(stuk.min[1] - wand.min[1]), wandLinks: r6(stuk.min[0] - wand.min[0]) };
 }
 
 /** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */

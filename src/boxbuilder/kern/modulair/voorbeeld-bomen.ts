@@ -114,6 +114,46 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Magneetdoos met inzet (bouwplan 0.8.7, stap G; regeldocument 28.10, 29.8; img/0.8.5/magneetdoos.jpg): basis magneet
+   * 200 × 110 × 70, één vak, een inzet met het flesje (120 × 40 × 24, op zijn kant) in het midden: uitsnede afgerond
+   * 122 × 42 met lippen en de vingeruitsparing (IZ5, IZ6, IZ8).
+   */
+  magneetInzet: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: {
+      basis: "magneet",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            {
+              module: {
+                soort: "inzet",
+                uitsnedes: [{ vorm: "afgerond", x: 99, y: 54, l: 122, b: 42, soort: "lippen", vinger: true, voorwerp: { id: "flesje", naam: "Flesje", vorm: "afgerond", l: 120, b: 40, h: 24 }, speling: 1 }],
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Magneetdoos met lade (bouwplan 0.8.7, stap G; regeldocument 28.10): basis magneet 200 × 110 × 70, één vak; niveau 1
+   * van 30 met een lade voor (lusje) onder een tussenbodem; niveau 2 leeg. De magneten liggen boven de opening (MG20).
+   */
+  magneetLade: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: {
+      basis: "magneet",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: { "0.0": [{ hoogte: vast(30), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }, {}] },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

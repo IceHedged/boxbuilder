@@ -59,6 +59,13 @@ export interface MagneetResultaat {
   /** MG2: de voorwand (de bron) en de voorklep (blok-ids). */
   wand: string;
   klep: string;
+  /**
+   * MG20 (bouwplan 0.8.7): de plaat `wand` is een deel van de voorwand (de strook boven een volle opening): haar
+   * onderrand ligt `wandOnder` boven die van de voorwand, haar linkerrand `wandLinks` rechts ervan. De plaatsen blijven
+   * gemeten op de hele voorwand (MG12).
+   */
+  wandOnder?: number;
+  wandLinks?: number;
   /** MG12, MG13: het midden van elk paar op de voorwand: x van de linkerrand (van voren gezien), y van de onderkant. */
   plaatsen: { x: number; y: number }[];
   /** MG2: dezelfde paren in de voorklep, via de dichte stand: x van de rand (van voren gezien), y van de vrije rand. */

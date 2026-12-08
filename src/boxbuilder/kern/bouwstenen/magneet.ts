@@ -330,8 +330,10 @@ export function magneetBlokken(r: Pick<TemplateResultaat, "magneet" | "blokken">
   if (!wand || !klep) return [];
   const inKlep = m.staal ?? { l: m.l, b: m.b, d: m.d };
   const blok = (id: string, code: string, plaat: Blok3D, p: Plaats, deel: { l: number; b: number; d: number }, buitenkant: boolean): Blok3D => {
-    const mx = plaat.min[0] + p.x;
-    const my = plaat.min[1] + p.y;
+    // MG20: in een strook van de voorwand telt de plaats vanaf de rand van de hele voorwand
+    const [dx, dy] = plaat === wand ? [m.wandLinks ?? 0, m.wandOnder ?? 0] : [0, 0];
+    const mx = plaat.min[0] + p.x - dx;
+    const my = plaat.min[1] + p.y - dy;
     // vlak met het bord: aan de buitenkant (+z) van de voorwand, aan de binnenkant (−z) van de voorklep
     const [z0, z1] = buitenkant ? [plaat.max[2] - deel.d, plaat.max[2]] : [plaat.min[2], plaat.min[2] + deel.d];
     const basis = m.vorm === "schijf" ? prismaBlok(id, code, "magneet", 2, schijf(mx, my, deel.l / 2), z0, z1) : { id, code, groep: "magneet", min: [mx - deel.l / 2, my - deel.b / 2, z0], max: [mx + deel.l / 2, my + deel.b / 2, z1] };
