@@ -35,20 +35,20 @@ describe("W4, MU14: de modules van D, E en F zijn vrij; het venster toont hun ge
       ["lade", "vrij"],
       ["klep", "vrij"],
       ["deurtje", "vrij"],
-      // bouwplan 0.8.7, stap D (AR4): een nieuwe module begint als proef (de inzet, vrij na stap F)
-      ["inzet", "proef"],
+      // bouwplan 0.8.7 (AR4): een nieuwe module begint als proef; de inzet is vrij sinds stap F (MU34–MU45)
+      ["inzet", "vrij"],
     ]);
     for (const id of ["dek", "lade", "klep", "deurtje"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
   });
   it("MU14, MU15, MU16, MU18, MU19: Niveau, Bak, Lade, Klep, Deurtje en Greep; Greep hoort bij elke module met een greep", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] });
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] });
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
     // een proefmodule: haar gereedschap alleen met ?proef=1; Greep blijft zolang één van zijn modules vrij is
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "deur", "greep"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
     const geen: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" || m.soort.id === "klep" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak", "deur", "greep"]);
+    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak", "deur", "greep", "inzet"]);
   });
 });
 

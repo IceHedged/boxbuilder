@@ -30,9 +30,9 @@ const FLES = { vorm: "rechthoek" as const, x: 99, y: 64, l: 122, b: 42, soort: "
 const bakMetInzet = () => met(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0");
 
 describe("AR3, AR4: de module inzet", () => {
-  it("staat in het register als proef (vrij na stap F) en komt haar contract na", () => {
-    expect(MODULES.find((m) => m.soort.id === "inzet")?.status).toBe("proef");
-    expect(vrijeModules().map((m) => m.id)).not.toContain("inzet");
+  it("staat in het register (proef tot stap F, daarna vrij: MU34) en komt haar contract na", () => {
+    expect(MODULES.find((m) => m.soort.id === "inzet")?.status).toBe("vrij");
+    expect(vrijeModules().map((m) => m.id)).toContain("inzet");
     expect(contractFouten(INZET, omgeving)).toEqual([]);
   });
   it("AR3 (1): geen karton, wel één deel vouwkarton; de afgeleide maten zijn de hoogte en de speling", () => {

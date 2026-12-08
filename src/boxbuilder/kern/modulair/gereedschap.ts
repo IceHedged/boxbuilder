@@ -53,6 +53,8 @@ export type Gereedschap =
   | { soort: "inzetMaat"; maat: "hoogte" | "speling"; waarde: number | null }
   /** MD19, MU36: de uitsnedes van de inzet in de cel (de uitsnede-editor bewaart ze in één keer). */
   | { soort: "uitsnedes"; uitsnedes: Uitsnede[] }
+  /** MD21, MU35: het vouwkarton van de inzet (de naam uit de papierbibliotheek); null = de standaard. */
+  | { soort: "inzetMateriaal"; materiaal: string | null }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -227,11 +229,21 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "inzet", uitsnedes: [] } } : n)));
           break;
         case "inzetMaat":
+        case "inzetMateriaal":
         case "uitsnedes": {
           const inzet = inzetIn(cel.niveau);
           if (!inzet) return weiger("geenInzet");
           const maat = g.soort === "inzetMaat" ? g.maat : undefined;
-          const nieuweInzet: Inzet = g.soort === "uitsnedes" ? { ...inzet, uitsnedes: g.uitsnedes } : g.waarde === null ? zonder(inzet, maat!) : { ...inzet, [maat!]: vast(g.waarde) };
+          const nieuweInzet: Inzet =
+            g.soort === "uitsnedes"
+              ? { ...inzet, uitsnedes: g.uitsnedes }
+              : g.soort === "inzetMateriaal"
+                ? g.materiaal === null
+                  ? zonder(inzet, "materiaal")
+                  : { ...inzet, materiaal: g.materiaal }
+                : g.waarde === null
+                  ? zonder(inzet, maat!)
+                  : { ...inzet, [maat!]: vast(g.waarde) };
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: nieuweInzet } : n)));
           break;
         }

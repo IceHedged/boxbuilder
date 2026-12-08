@@ -2,6 +2,7 @@
 // controle van de verhouding en het kiezen van een papier in het palet. Zuiver: geen DOM, geen bestanden.
 import { z } from "zod";
 import type { Ontwerp, Papiersoort } from "./ontwerp";
+import { STANDAARD_VOUWKARTON } from "./vouwkarton";
 
 /** PB3: één regel in bibliotheek.json. */
 export interface PapierRegel {
@@ -13,7 +14,8 @@ export interface PapierRegel {
   /** mm */
   hoogte: number;
   looprichting?: "breedte" | "hoogte";
-  soort: "papier" | "linnen";
+  /** MU39 (bouwplan 0.8.7): vouwkarton voor de inzet, met dezelfde bediening als papier. */
+  soort: "papier" | "linnen" | "vouwkarton";
   /** B5: gemiddelde kleur van de scan (hex). */
   kleur: string;
   /** Bestandsnaam van de scan (origineel, ongewijzigd). */
@@ -40,7 +42,7 @@ export const bibliotheekSchema = z.object({
       breedte: positief,
       hoogte: positief,
       looprichting: z.enum(["breedte", "hoogte"]).optional(),
-      soort: z.enum(["papier", "linnen"]),
+      soort: z.enum(["papier", "linnen", "vouwkarton"]),
       kleur: z.string().regex(/^#[0-9a-fA-F]{6}$/),
       origineel: z.string().min(1),
       werkbeeld: z.string().min(1),
@@ -216,6 +218,8 @@ export function voegBibliotheekPapierToe(ontwerp: Ontwerp, regel: PapierRegel): 
     soort: regel.soort,
     bibliotheek: regel.id,
     vellen: [{ breedte: regel.breedte, hoogte: regel.hoogte, aantal: 1, ...(regel.looprichting ? { looprichting: regel.looprichting } : {}) }],
+    // MU39, MD21: vouwkarton krijgt de dikte en het gewicht van de standaard (de bibliotheek bewaart ze niet)
+    ...(regel.soort === "vouwkarton" ? { dikte: STANDAARD_VOUWKARTON.dikte, gewicht: STANDAARD_VOUWKARTON.gewicht } : {}),
   };
   soorten.push(nieuw);
   return { ontwerp: { ...ontwerp, papiersoorten: soorten }, id };

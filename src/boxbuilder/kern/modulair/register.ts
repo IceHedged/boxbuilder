@@ -23,16 +23,16 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: LADE as ModuleSoort<unknown>, status: "vrij" },
   { soort: KLEP as ModuleSoort<unknown>, status: "vrij" },
   { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
-  // H29 (bouwplan 0.8.7, stap D): de inzet is `proef` tot zijn bediening klaar is (stap F, MU34–MU45)
-  { soort: INZET as ModuleSoort<unknown>, status: "proef" },
+  // H29 (bouwplan 0.8.7): de inzet was `proef` tot zijn bediening klaar was; stap F (MU34–MU45): `vrij`
+  { soort: INZET as ModuleSoort<unknown>, status: "vrij" },
 ];
 
 /**
  * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
  * MU15, MU16, MU18, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant), Deurtje en Greep (van elke module met
- * een greep).
+ * een greep). Bouwplan 0.8.7, MU34: Inzet.
  */
-export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] } as const satisfies Record<string, readonly string[]>;
 export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
 
 /**
