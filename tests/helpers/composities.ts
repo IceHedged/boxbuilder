@@ -196,6 +196,7 @@ import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
 import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
+import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
 
 /** MT2: de twee maten van de matrix (de binnenmaat van de basisdoos). */
 export const MODULAIR_MATEN = [
@@ -647,6 +648,9 @@ function d087(met: (naam: string, stappen: [Gereedschap, string][], maat?: (type
     met("inzet-onder-niveau", [[{ soort: "niveau" }, "0.0.0"], inzet("0.0.0")]),
     met("inzet-deksel", [[{ soort: "deksel", aan: true }, ""], inzet("0.0.0")]),
     met("inzet-scharnier", [[{ soort: "basis", basis: "scharnier" }, ""], inzet("0.0.0"), open("0.0.0", 80, 40)]),
+    // stap E (MT28, MT33): elke vorm van K6, open en met lippen (K10), de vingeruitsparing en het voorwerp
+    ...VORMEN.map(([naam, uitsnedes]) => met(`inzet-${naam}`, [inzet("0.0.0"), [{ soort: "uitsnedes", uitsnedes } as Gereedschap, "0.0.0"]])),
+    met("inzet-lippen-deksel", [[{ soort: "deksel", aan: true }, ""], inzet("0.0.0"), [{ soort: "uitsnedes", uitsnedes: [FLESJE_LIPPEN] } as Gereedschap, "0.0.0"]]),
   ];
 }
 

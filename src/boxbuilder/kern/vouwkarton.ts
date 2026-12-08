@@ -47,13 +47,16 @@ export function vouwkartonUitslag(d: Vouwkartondeel): Uitslagdeel {
   }, 0);
   if (oppervlak < 0) contour = [...contour].reverse();
   const lijn = (a: [number, number], b: [number, number]): Lijn => ({ van: p(a), naar: p(b) });
-  const sneden = u.uitsnedes.flatMap((s) => s.omtrek.map((a, i) => lijn(a, s.omtrek[(i + 1) % s.omtrek.length]!)));
+  // IZ6, IZ9: de sneden van de uitsnedes (vol) en de rillijnen van hun lippen (gestreept, bij de vouwlijnen)
+  const stukjes = (l: [number, number][]) => l.slice(0, -1).map((a, i) => lijn(a, l[i + 1]!));
+  const sneden = u.uitsnedes.flatMap((s) => s.snij.flatMap(stukjes));
+  const lipRil = u.uitsnedes.flatMap((s) => s.ril.flatMap(stukjes));
   return normaliseer({
     naam: d.id,
     laag: vouwkartonLaag(d),
     methode: "stuk",
     contour,
-    vouwlijnen: u.ril.map((l) => lijn(l.a, l.b)),
+    vouwlijnen: [...u.ril.map((l) => lijn(l.a, l.b)), ...lipRil],
     naDrogenSnijden: [],
     flappen: [],
     // V147: de lange rillijnen (langs de lengte van de uitslag, x) evenwijdig aan de looprichting

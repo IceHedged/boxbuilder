@@ -4,6 +4,7 @@
 // niet hebben (drie niveaus: steun tegen steun; rondom en schuifbak). Bij elke export: de verwachte zin per beeld naar
 // docs/0.8.5/svg/<naam>/zinnen.json (voor de blinde lezer, MH5: scripts/blind-085.cjs).
 // Alleen met EXPORT085=1; één voorbeeld: KAART=naaidoos.
+import { DRIE_UITSNEDES } from "./helpers/inzet-voorbeelden";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -67,6 +68,8 @@ const ontwerpen: [string, () => Ontwerp][] = [
   // bouwplan 0.8.7, stap D: de Lege basisdoos met een inzet zonder uitsnede (IZ4: "Bak met inzet") en met één open
   // rechthoek van 122 × 42 in het midden (IZ5, IZ9)
   ["bak-met-inzet", () => metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Bak met inzet" }, { soort: "inzet" }, "0.0.0")],
+  // stap E: "Inzet met drie uitsnedes" (IZ4): een cirkel en een afgeronde rechthoek met lippen, een ovaal open
+  ["inzet-drie", () => metGereedschap(metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Inzet met drie uitsnedes" }, { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: DRIE_UITSNEDES }, "0.0.0")],
   ["inzet-open", () => metGereedschap(metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Inzet met open uitsnede" }, { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [{ vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" }] }, "0.0.0")],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));

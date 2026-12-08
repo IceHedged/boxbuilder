@@ -1,8 +1,8 @@
 // H29 (bouwplan 0.8.7, stap D): de gevouwen inzetten in de cellen. Eén stuk vouwkarton per inzet (IZ1), niet bekleed
 // (IZ2): geen grijsbord, geen papier. De maten komen uit cellen.ts (`inzetInCel`) en de bouwsteen (bouwstenen/inzet.ts);
 // hier staan geen formules dubbel. B6, G12: deze module deelt geen code met de dragers. Geen DOM.
-import { inzetUitslag, type InzetMaten, type InzetUitslag, type Uitsnede } from "../../bouwstenen/inzet";
-import type { Blok3D, Vec3 } from "../../ruimte";
+import { inzetUitslag, plateauStukken, uitsnedeGeometrie, type InzetMaten, type InzetUitslag, type Lip, type Punt, type Uitsnede } from "../../bouwstenen/inzet";
+import { prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { CelMaten } from "../cellen";
 import type { ModuleDelen } from "./gedeeld";
 
@@ -49,11 +49,47 @@ export interface Vouwkartondeel {
 const blok = (id: string, code: string, min: Vec3, max: Vec3): Blok3D => ({ id, code, groep: GROEP_INZET, materiaal: "papier", min, max });
 
 /**
- * IZ1, IZ3, IZ9: de blokken van een inzet in de dichte stand: het plateau (dikte d, met de open uitsnedes als gat) op de
- * hoogte van de inzet en de vier zijden eronder. `hoek` = de hoek links achter van de buitenmaat, op de vloer van de cel.
- * De blokken zijn één stuk (zoals OP7): 3D tekent ze zonder naad.
+ * IZ6: een lip als plaat (dikte d), gevouwen langs haar rillijn. `naar` zet een punt van het plateau (vanaf de rillijnen
+ * linksvoor) in de wereld (x, z); `y` = de hoogte van de vouw; `omlaag`: de lip hangt omlaag (de inzet rechtop),
+ * anders staat zij omhoog (het plateau op de tafel). De dikte ligt aan de kant van het gat.
  */
-export function inzetBlokken(id: string, code: string, m: InzetMaten, uitsnedes: Uitsnede[], hoek: Vec3): Blok3D[] {
+export function lipBlok(id: string, code: string, lip: Lip, naar: (p: Punt) => [number, number], y: number, omlaag: boolean, d: number): Blok3D {
+  const [A, B] = lip.vouw;
+  const lab = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  const e: Punt = [(B[0] - A[0]) / lab, (B[1] - A[1]) / lab];
+  let n: Punt = [-e[1], e[0]];
+  const c = lip.vlak.reduce((m, p) => [m[0] + p[0] / lip.vlak.length, m[1] + p[1] / lip.vlak.length], [0, 0]);
+  if ((c[0] - A[0]) * n[0] + (c[1] - A[1]) * n[1] < 0) n = [-n[0], -n[1]];
+  // de richtingen in de wereld: (u, v) van het plateau → (x, z) via `naar` (zonder verschuiving)
+  const o = naar([0, 0]);
+  const richting = (p: Punt): Vec3 => {
+    const q = naar(p);
+    return [q[0] - o[0], 0, q[1] - o[1]];
+  };
+  const E = richting(e);
+  const N = richting(n);
+  // de lokale as y wijst omhoog of omlaag zodat de matrix een draaiing is (determinant +1)
+  const det = (as: number) => E[0] * (as * N[2]) - E[2] * (as * N[0]);
+  const as = det(1) > 0 ? 1 : -1;
+  const richtingY = omlaag ? -1 : 1;
+  const punten = lip.vlak.map((p) => {
+    const s = (p[0] - A[0]) * e[0] + (p[1] - A[1]) * e[1];
+    const w = (p[0] - A[0]) * n[0] + (p[1] - A[1]) * n[1];
+    return [s, w * richtingY * as] as [number, number];
+  });
+  const plaat = { ...prismaBlok(id, code, GROEP_INZET, 2, punten, 0, d), materiaal: "papier" as const };
+  const Aw = naar(A);
+  const m: Mat = [E[0], 0, N[0], Aw[0], 0, as, 0, y, E[2], 0, N[2], Aw[1]];
+  return transformeer(plaat, m);
+}
+
+/**
+ * IZ1, IZ3, IZ6, IZ9: de blokken van een inzet: het plateau (dikte d) met de gaten van de uitsnedes, de vier zijden en
+ * de lippen. `hoek` = de hoek links achter van de buitenmaat, op de vloer van de cel. `stand`: "dicht" = rechtop in de
+ * cel (de lippen hangen omlaag); "omgekeerd" = het plateau op de tafel, de zijden en de lippen omhoog (IZ10 (d), (e);
+ * x en z blijven gelijk). De blokken zijn één stuk (zoals OP7): 3D tekent ze zonder naad.
+ */
+export function inzetBlokken(id: string, code: string, m: InzetMaten, uitsnedes: Uitsnede[], hoek: Vec3, stand: "dicht" | "omgekeerd" = "dicht"): Blok3D[] {
   const [x0, y0, z0] = hoek;
   const L = m.plateau.lengte;
   const B = m.plateau.breedte;
@@ -61,35 +97,35 @@ export function inzetBlokken(id: string, code: string, m: InzetMaten, uitsnedes:
   const d = m.dikte;
   const x1 = x0 + L;
   const z1 = z0 + B;
-  const yP = y0 + H - d;
+  const dicht = stand === "dicht";
+  // het plateau en de zijden in hoogte: rechtop het plateau boven, omgekeerd onder
+  const [p0, p1] = dicht ? [y0 + H - d, y0 + H] : [y0, y0 + d];
+  const [z0y, z1y] = dicht ? [y0, y0 + H - d] : [y0 + d, y0 + H];
   const stuk = id;
   const uit: Blok3D[] = [];
-  // het plateau: zonder uitsnede één plaat; een rechthoekige uitsnede laat vier stroken over (links, rechts, achter, voor)
-  const gaten = uitsnedes.map((u) => {
-    // V148: x en y vanaf de rillijnen (d ÷ 2 binnen de buitenmaat); y vanaf de voorrand (+z)
-    const lx = x0 + d / 2 + u.x - u.l / 2;
-    const vz = z1 - d / 2 - u.y - u.b / 2;
-    return { x0: lx, x1: lx + u.l, z0: vz, z1: vz + u.b };
-  });
-  if (gaten.length === 0) uit.push(blok(`${id}.plateau`, code, [x0, yP, z0], [x1, y0 + H, z1]));
+  const geo = uitsnedes.map((u) => uitsnedeGeometrie(u, H));
+  // V148: x en y van het plateau vanaf de rillijnen (d ÷ 2 binnen de buitenmaat); y vanaf de voorrand (+z)
+  const naar = ([u, v]: Punt): [number, number] => [x0 + d / 2 + u, z1 - d / 2 - v];
+  const gaten = geo.map((g) => g.omtrek.map(([u, v]) => [u + d / 2, v + d / 2] as Punt));
+  if (gaten.length === 0) uit.push(blok(`${id}.plateau`, code, [x0, p0, z0], [x1, p1, z1]));
   else {
-    // stap D: één open rechthoek (de vormen en meer uitsnedes volgen in stap E)
-    const g = gaten[0]!;
-    uit.push(
-      blok(`${id}.plateau.links`, code, [x0, yP, z0], [g.x0, y0 + H, z1]),
-      blok(`${id}.plateau.rechts`, code, [g.x1, yP, z0], [x1, y0 + H, z1]),
-      blok(`${id}.plateau.achter`, code, [g.x0, yP, z0], [g.x1, y0 + H, g.z0]),
-      blok(`${id}.plateau.voor`, code, [g.x0, yP, g.z1], [g.x1, y0 + H, z1]),
-    );
+    // IZ4: het plateau rond de gaten (de lippen zijn omgevouwen): stukken met de vorm van het gat als rand
+    const st = plateauStukken(L, B, gaten);
+    st.forEach((p, k) => {
+      const wereld = p.map(([u, v]) => [x0 + u, z1 - v] as [number, number]);
+      uit.push({ ...prismaBlok(`${id}.plateau.${k + 1}`, code, GROEP_INZET, 1, wereld, p0, p1), materiaal: "papier" });
+    });
   }
-  // de vier zijden onder het plateau: achter en voor over de hele lengte, links en rechts ertussen
+  // de vier zijden: achter en voor over de hele lengte, links en rechts ertussen
   uit.push(
-    blok(`${id}.achter`, code, [x0, y0, z0], [x1, yP, z0 + d]),
-    blok(`${id}.voor`, code, [x0, y0, z1 - d], [x1, yP, z1]),
-    blok(`${id}.links`, code, [x0, y0, z0 + d], [x0 + d, yP, z1 - d]),
-    blok(`${id}.rechts`, code, [x1 - d, y0, z0 + d], [x1, yP, z1 - d]),
+    blok(`${id}.achter`, code, [x0, z0y, z0], [x1, z1y, z0 + d]),
+    blok(`${id}.voor`, code, [x0, z0y, z1 - d], [x1, z1y, z1]),
+    blok(`${id}.links`, code, [x0, z0y, z0 + d], [x0 + d, z1y, z1 - d]),
+    blok(`${id}.rechts`, code, [x1 - d, z0y, z0 + d], [x1, z1y, z1 - d]),
   );
-  return uit.map((b) => ({ ...b, stuk }));
+  // IZ6: de lippen, omgevouwen langs hun rillijn (rechtop: omlaag onder het plateau; omgekeerd: omhoog)
+  geo.forEach((g, i) => g.lippen.forEach((l, k) => uit.push(lipBlok(`${id}.lip${i + 1}.${k + 1}`, code, l, naar, dicht ? p0 : p1, dicht, d))));
+  return uit.map((b) => ({ ...b, groep: GROEP_INZET, stuk }));
 }
 
 /**

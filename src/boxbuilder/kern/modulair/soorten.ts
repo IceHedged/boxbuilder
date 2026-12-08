@@ -359,7 +359,7 @@ export const INZET: ModuleSoort<Ontwerp> = {
     metGereedschap(metGereedschap(voorbeeld("leeg"), { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [FLES] }, "0.0.0"),
   ],
   begrippen: { [MAAT_INZET.hoogte]: { begrip: "hoogte", plaats: "binnen" }, [MAAT_INZET.speling]: { begrip: "speling", plaats: "binnen" } },
-  teksten: ["hkop.inzet", "huitleg.inzet", "beeld.inzetOmtrek", "beeld.inzetUitsnede", "beeld.inzetUitsnedes", "beeld.inzetRillen", "beeld.inzetVouwen", "beeld.inzetLijmlippen", "beeld.inzetOmdraaien", "beeld.inzetInVak", "beeld.inzetInVakken", "beeld.inzetControle", "rolkort.inzet", "rolkort.lijmlip", "symbool.ril", "stuklijst.vouwkarton", "stuklijst.vouwkartonDeel"],
-  meldingen: (["inzetPlateau", "inzetLaag", "inzetHoog", "inzetVoorwerp", "inzetRand", "inzetOverlap"] as const).map((c) => ({ code: `kader-${c}`, remedie: `melding.kader-${c}.remedie` })),
+  teksten: ["hkop.inzet", "huitleg.inzet", "beeld.inzetOmtrek", "beeld.inzetUitsnede", "beeld.inzetUitsnedes", "beeld.inzetRillen", "beeld.inzetLippen", "beeld.inzetVouwen", "beeld.inzetLijmlippen", "beeld.inzetOmdraaien", "beeld.inzetInVak", "beeld.inzetInVakken", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "rolkort.inzet", "rolkort.voorwerp", "rolkort.lijmlip", "symbool.ril", "stuklijst.vouwkarton", "stuklijst.vouwkartonDeel", "legenda.vouwkarton"],
+  meldingen: (["inzetPlateau", "inzetLaag", "inzetHoog", "inzetVoorwerp", "inzetRand", "inzetOverlap", "inzetAfstand", "inzetStraal", "inzetVel", "inzetLooprichting"] as const).map((c) => ({ code: `kader-${c}`, remedie: `melding.kader-${c}.remedie` })),
   tests: ["tests/h29-inzet.test.ts", "tests/h29-inzet-module.test.ts"],
 };

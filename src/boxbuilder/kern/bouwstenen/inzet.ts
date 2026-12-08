@@ -3,6 +3,9 @@
 // (IZ2: vouwkarton wordt niet bekleed). B6, G12: deze functie deelt geen code met de andere bouwsteen voor vakken.
 // Alle maten in mm; intern exact, afronden op één plaats (H1.1).
 import { rondKarton } from "../afronden";
+import { afstandVeelhoeken, UITSNEDE, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeGeometrie } from "./uitsnede";
+
+export { geefVrij, plateauStukken, stukken, uitsnedeGeometrie, uitsnedeMaat, uitsnedeVanVoorwerp, UITSNEDE, type Lip, type Punt, type Uitsnede, type UitsnedeGeometrie, type UitsnedeVorm, type Voorwerp } from "./uitsnede";
 
 /** IZ2, MD21, IZ3, IZ8: de standaardwaarden. */
 export const INZET = {
@@ -20,33 +23,13 @@ export const INZET = {
   vrij: 3,
   /** IZ8, IZ15: afstand van een uitsnede tot een rillijn en tot een andere uitsnede. */
   marge: 6,
+  /** V146: de afgeronde rechthoek, standaard straal 5 (uitsnede.ts). */
+  straal: UITSNEDE.straal,
+  /** IZ8: binnenstraal ten minste 1,5. */
+  minStraal: UITSNEDE.minStraal,
+  /** IZ8: de vingeruitsparing, Ø 15. */
+  vinger: UITSNEDE.vinger,
 } as const;
-
-/** MD20: een voorwerp uit de voorwerpenlijst (een kopie van de maten). */
-export interface Voorwerp {
-  id: string;
-  naam: string;
-  vorm: "rechthoek" | "afgerond" | "cirkel" | "ovaal" | "veelhoek";
-  l: number;
-  b: number;
-  h: number;
-}
-
-/** MD19: een uitsnede. `x` en `y` zijn het midden, gemeten vanaf de rillijnen linksvoor van het plateau (V148). */
-export interface Uitsnede {
-  vorm: "rechthoek" | "afgerond" | "cirkel" | "ovaal" | "veelhoek";
-  x: number;
-  y: number;
-  l: number;
-  b: number;
-  straal?: number;
-  punten?: [number, number][];
-  draai?: number;
-  soort: "open" | "lippen";
-  vinger?: boolean;
-  voorwerp?: Voorwerp;
-  speling?: number;
-}
 
 /** De cel waarin de inzet komt: de netto maat (lengte en breedte) en de vrije hoogte boven de vloer. */
 export interface InzetCel {
@@ -61,7 +44,6 @@ export interface InzetOpties {
   hoogte?: number;
 }
 
-export type Punt = [number, number];
 export interface Lijn {
   a: Punt;
   b: Punt;
@@ -86,16 +68,16 @@ export interface InzetMaten {
   speling: number;
 }
 
-/** IZ5: een uitsnede in de uitslag, met haar plaatsmaten (IZ9, V148). */
-export interface UitsnedeUitslag {
-  /** Plaatsmaat van de linker rillijn tot de linkerrand van de uitsnede. */
+/** IZ4–IZ6, IZ9: een uitsnede in de uitslag, met haar plaatsmaten (V148). Alle lijnen in de coördinaten van de uitslag. */
+export interface UitsnedeUitslag extends Omit<UitsnedeGeometrie, "lipMax"> {
+  /** Plaatsmaat van de linker rillijn tot de linkerrand van de uitsnede (zonder de vingeruitsparing). */
   links: number;
   /** Plaatsmaat van de voorste rillijn tot de voorrand van de uitsnede. */
   voor: number;
   l: number;
   b: number;
-  /** De snijlijn, in de coördinaten van de uitslag. */
-  omtrek: Punt[];
+  vorm: Uitsnede["vorm"];
+  soort: Uitsnede["soort"];
 }
 
 /** IZ9: de uitslag in mm, met de oorsprong linksonder (de buitenhoek van de uitslag). */
@@ -126,7 +108,9 @@ export function inzetHoogte(celHoogte: number, voorwerpen: HoogteVoorwerp[] = []
   return Math.min(...metLippen.map((v) => rondKarton(celHoogte - v.h / 2 - INZET.vrij, "in")));
 }
 
-const voorwerpenVan = (uitsnedes: Uitsnede[]): HoogteVoorwerp[] => uitsnedes.flatMap((u) => (u.voorwerp ? [{ h: u.voorwerp.h, lippen: u.soort === "lippen" }] : []));
+/** K10: een veelhoek is alleen open. */
+export const metLippen = (u: Uitsnede): boolean => u.soort === "lippen" && u.vorm !== "veelhoek";
+const voorwerpenVan = (uitsnedes: Uitsnede[]): HoogteVoorwerp[] => uitsnedes.flatMap((u) => (u.voorwerp ? [{ h: u.voorwerp.h, lippen: metLippen(u) }] : []));
 
 /** IZ3, IZ7, V142, V143: de maten van een inzet in een cel. */
 export function inzetMaten(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: Uitsnede[] = []): InzetMaten {
@@ -147,32 +131,27 @@ export function inzetMaten(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: U
   return { plateau, hoogte, hoogteVast, tussenRil, zijde, uitslag, lijmlip, dikte: d, speling };
 }
 
-/** MD19, V148: de plaatsmaten van een uitsnede vanaf de rillijnen linksvoor. */
-function plaatsVan(u: Uitsnede): { links: number; voor: number } {
-  return { links: u.x - u.l / 2, voor: u.y - u.b / 2 };
-}
-
-/** IZ4: de snijlijn van een uitsnede, in de coördinaten van het plateau (vanaf de rillijnen). Stap D: de rechthoek. */
-function uitsnedeVorm(u: Uitsnede): Punt[] {
-  const { links, voor } = plaatsVan(u);
-  switch (u.vorm) {
-    case "rechthoek": // V146: scherpe hoeken (met het mes)
-      return [
-        [links, voor],
-        [links + u.l, voor],
-        [links + u.l, voor + u.b],
-        [links, voor + u.b],
-      ];
-    default:
-      throw new Error(`IZ4: de vorm ${u.vorm} komt in stap E`);
-  }
+/** MD19, V148, IZ9: de plaatsmaten van een uitsnede vanaf de rillijnen linksvoor (de omvattende rechthoek, zonder vinger). */
+function plaatsVan(u: Uitsnede, hoogte: number): { links: number; voor: number; l: number; b: number } {
+  const g = uitsnedeGeometrie({ ...u, vinger: false }, hoogte);
+  const xs = g.omtrek.map((p) => p[0]);
+  const ys = g.omtrek.map((p) => p[1]);
+  const r = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+  return { links: r(Math.min(...xs)), voor: r(Math.min(...ys)), l: r(Math.max(...xs) - Math.min(...xs)), b: r(Math.max(...ys) - Math.min(...ys)) };
 }
 
 /** IZ7, IZ13, IZ15: de kaders van een inzet (in de lijst van de kaders: melding "kader-<code>", weigering "weiger.<code>"). */
-export type InzetKadercode = "inzetPlateau" | "inzetLaag" | "inzetHoog" | "inzetVoorwerp" | "inzetRand" | "inzetOverlap";
+export type InzetKadercode = "inzetPlateau" | "inzetLaag" | "inzetHoog" | "inzetVoorwerp" | "inzetRand" | "inzetOverlap" | "inzetAfstand" | "inzetStraal" | "inzetVel" | "inzetLooprichting";
 
-/** IZ7, IZ13, IZ15 (INV8): de kaders die deze inzet breekt. Leeg = goed. */
-export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: Uitsnede[] = []): { code: InzetKadercode; waarden: Record<string, number> }[] {
+/** MD21, IZ8, V147: het vel vouwkarton; `looprichting` = de zijde waarlangs de vezel loopt. */
+export interface InzetVel {
+  breedte: number;
+  hoogte: number;
+  looprichting?: "breedte" | "hoogte";
+}
+
+/** IZ7, IZ8, IZ13, IZ15 (INV8): de kaders die deze inzet breekt. Leeg = goed. */
+export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: Uitsnede[] = [], vel?: InzetVel): { code: InzetKadercode; waarden: Record<string, number> }[] {
   const m = inzetMaten(cel, opties, uitsnedes);
   const uit: { code: InzetKadercode; waarden: Record<string, number> }[] = [];
   // IZ13: plateau ten minste 40 × 40.
@@ -184,21 +163,36 @@ export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: 
   else if (m.hoogte < INZET.minHoogte) uit.push({ code: "inzetLaag", waarden: { hoogte: m.hoogte, min: INZET.minHoogte } });
   if (m.hoogte > cel.hoogte - INZET.vrij + 1e-9) uit.push({ code: "inzetHoog", waarden: { hoogte: m.hoogte, max: cel.hoogte - INZET.vrij } });
   // IZ7: een voorwerp in een open uitsnede zakt tot de vloer; h + 3 > de cel raakt het deksel.
-  for (const u of uitsnedes) if (u.soort === "open" && u.voorwerp && u.voorwerp.h + INZET.vrij > cel.hoogte + 1e-9) uit.push({ code: "inzetVoorwerp", waarden: { hoogte: u.voorwerp.h, cel: cel.hoogte } });
-  // IZ15 (INV8): elke uitsnede binnen het plateau met de marge van IZ8 (6) tot de rillijn.
-  for (const u of uitsnedes) {
-    const { links, voor } = plaatsVan(u);
-    const rechts = m.tussenRil.lengte - links - u.l;
-    const achter = m.tussenRil.breedte - voor - u.b;
-    if (Math.min(links, voor, rechts, achter) < INZET.marge - 1e-9) uit.push({ code: "inzetRand", waarden: { marge: INZET.marge } });
-  }
-  // IZ15 (INV8): twee uitsnedes overlappen niet.
-  for (let i = 0; i < uitsnedes.length; i++) {
-    for (let j = i + 1; j < uitsnedes.length; j++) {
-      const a = uitsnedes[i]!;
-      const b = uitsnedes[j]!;
-      if (Math.abs(a.x - b.x) < (a.l + b.l) / 2 && Math.abs(a.y - b.y) < (a.b + b.b) / 2) uit.push({ code: "inzetOverlap", waarden: { a: i + 1, b: j + 1 } });
+  for (const u of uitsnedes) if (!metLippen(u) && u.voorwerp && u.voorwerp.h + INZET.vrij > cel.hoogte + 1e-9) uit.push({ code: "inzetVoorwerp", waarden: { hoogte: u.voorwerp.h, cel: cel.hoogte } });
+  // IZ8, V146: binnenstraal ten minste 1,5 (de afgeronde rechthoek; een veelhoek met afgeronde hoeken)
+  uitsnedes.forEach((u, i) => {
+    const r = u.vorm === "afgerond" ? (u.straal ?? INZET.straal) : u.vorm === "veelhoek" && u.straal ? u.straal : undefined;
+    if (r !== undefined && r < INZET.minStraal - 1e-9) uit.push({ code: "inzetStraal", waarden: { uitsnede: i + 1, straal: r, min: INZET.minStraal } });
+  });
+  // IZ8, IZ15 (INV8): elke uitsnede (met de vingeruitsparing) binnen het plateau, ten minste 6 van de rillijnen
+  const vormen = uitsnedes.map((u) => uitsnedeGeometrie(u, m.hoogte).omtrek);
+  vormen.forEach((p, i) => {
+    const rand = Math.min(...p.map(([x, y]) => Math.min(x, y, m.tussenRil.lengte - x, m.tussenRil.breedte - y)));
+    if (rand < INZET.marge - 1e-9) uit.push({ code: "inzetRand", waarden: { uitsnede: i + 1, marge: INZET.marge } });
+  });
+  // IZ8, IZ15 (INV8): twee uitsnedes overlappen niet en liggen ten minste 6 uit elkaar (langs hun vorm)
+  for (let i = 0; i < vormen.length; i++) {
+    for (let j = i + 1; j < vormen.length; j++) {
+      const a = afstandVeelhoeken(vormen[i]!, vormen[j]!);
+      if (a <= 1e-9) uit.push({ code: "inzetOverlap", waarden: { a: i + 1, b: j + 1 } });
+      else if (a < INZET.marge - 1e-9) uit.push({ code: "inzetAfstand", waarden: { a: i + 1, b: j + 1, afstand: Math.round(a * 10) / 10, marge: INZET.marge } });
     }
+  }
+  // IZ8, V147: de uitslag past op het vel, met de lange rillijnen evenwijdig aan de looprichting
+  if (vel) {
+    const lang = Math.max(m.uitslag.lengte, m.uitslag.breedte);
+    const kort = Math.min(m.uitslag.lengte, m.uitslag.breedte);
+    const langs = vel.looprichting === "breedte" ? vel.breedte : vel.hoogte;
+    const dwars = vel.looprichting === "breedte" ? vel.hoogte : vel.breedte;
+    const past = lang <= langs + 1e-9 && kort <= dwars + 1e-9;
+    const gedraaid = lang <= dwars + 1e-9 && kort <= langs + 1e-9;
+    if (!past && gedraaid) uit.push({ code: "inzetLooprichting", waarden: { lengte: m.uitslag.lengte, breedte: m.uitslag.breedte } });
+    else if (!past) uit.push({ code: "inzetVel", waarden: { lengte: m.uitslag.lengte, breedte: m.uitslag.breedte, velB: vel.breedte, velH: vel.hoogte } });
   }
   return uit;
 }
@@ -259,8 +253,20 @@ export function inzetUitslag(m: InzetMaten, uitsnedes: Uitsnede[] = []): InzetUi
     ril: ril.map(([a, b]) => ({ a: naar(a), b: naar(b) })),
     plateau,
     uitsnedes: uitsnedes.map((u) => {
-      const { links, voor } = plaatsVan(u);
-      return { links, voor, l: u.l, b: u.b, omtrek: uitsnedeVorm(u).map(([x, y]) => [x + z, y + z] as Punt) };
+      const plaats = plaatsVan(u, m.hoogte);
+      const g = uitsnedeGeometrie(u, m.hoogte);
+      const v = (p: Punt[]) => p.map(([x, y]) => [x + z, y + z] as Punt);
+      return {
+        ...plaats,
+        vorm: u.vorm,
+        soort: metLippen(u) ? "lippen" : "open",
+        omtrek: v(g.omtrek),
+        snij: g.snij.map(v),
+        ril: g.ril.map(v),
+        gaten: g.gaten.map(v),
+        lippen: g.lippen.map((l) => ({ ...l, vouw: v(l.vouw) as [Punt, Punt], vlak: v(l.vlak) })),
+        ...(g.midden !== undefined ? { midden: g.midden } : {}),
+      };
     }),
   };
 }

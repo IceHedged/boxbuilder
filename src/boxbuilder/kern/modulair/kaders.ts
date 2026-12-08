@@ -8,6 +8,7 @@ import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
 import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
+import { vouwkartonVan } from "../vouwkarton";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -96,11 +97,12 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
             if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
           }
         }
-        // IZ7, IZ13, IZ15 (bouwplan 0.8.7): de kaders van de inzet in de cel
+        // IZ7, IZ8, IZ13, IZ15 (bouwplan 0.8.7): de kaders van de inzet in de cel; IZ8, V147: het eerste vel van het vouwkarton
         if (n.inzet) {
           const i = n.inzet;
           const opties = { ...(i.bron.speling ? { speling: i.bron.speling.waarde } : {}), ...(i.bron.hoogte?.status === "vastgezet" ? { hoogte: i.bron.hoogte.waarde } : {}) };
-          for (const f of inzetKaders(i.cel, opties, i.bron.uitsnedes)) uit.push({ code: f.code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...f.waarden } });
+          const vel = vouwkartonVan(o, i.bron.materiaal).vellen[0];
+          for (const f of inzetKaders(i.cel, opties, i.bron.uitsnedes, vel)) uit.push({ code: f.code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...f.waarden } });
         }
         if (!n.lade) continue;
         // GP3, V86 (stap K): de halve maan past in het front van de lade (OP3)

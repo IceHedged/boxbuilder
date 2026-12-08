@@ -30,12 +30,20 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(tekst(BLAD.marge, 30, tk.t("legenda.kanalen"), 3.6, 'font-weight="bold"'));
   const plaat = doos("P", [0, 0, 0], [60, 2, 40], "A");
   const mat = (kleur: string, soort: "papier" | "linnen") => ({ soort, rol: soort, kleur, vlak: "v", stap: 1 });
-  const k1 = kader(BLAD.marge, 33, 56, 40);
+  // H29 (bouwplan 0.8.7, blinde lezer D-4): een vierde staal "Vouwkarton" als de handleiding een inzet heeft; zonder
+  // inzet staan de drie stalen op hun plaats van 0.8.5 (G1)
+  const vouwkarton = model.stappen.flatMap((s) => s.beelden).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? [])).map((x) => x.materiaal).find((m) => m.soort === "papier" && m.rol === "vouwkarton");
+  const [kb, ks] = vouwkarton ? [42, 45] : [56, 60];
+  const k1 = kader(BLAD.marge, 33, kb, 40);
   uit.push(teken(voorbeeld({ delen: [deel(plaat)] }), k1), ...onder(k1, tk.t("legenda.karton")));
-  const k2 = kader(BLAD.marge + 60, 33, 56, 40);
+  const k2 = kader(BLAD.marge + ks, 33, kb, 40);
   uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: mat(sier, "papier") })) })] }), k2), ...onder(k2, tk.t("legenda.papier")));
-  const k3 = kader(BLAD.marge + 120, 33, 56, 40);
+  const k3 = kader(BLAD.marge + 2 * ks, 33, kb, 40);
   uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: mat(linnen, "linnen") })) })] }), k3), ...onder(k3, tk.t("legenda.linnen")));
+  if (vouwkarton && vouwkarton.soort === "papier") {
+    const k3b = kader(BLAD.marge + 3 * ks, 33, kb, 40);
+    uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: { ...mat(vouwkarton.kleur, "papier"), rol: "vouwkarton" } })) })] }), k3b), ...onder(k3b, tk.t("legenda.vouwkarton")));
+  }
   // contour = actie, arcering = lijm, geest = doorzichtig
   const wand = doos("W", [0, 2, 0], [60, 32, 2], "B");
   const bodem = doos("A", [0, 0, 0], [60, 2, 40], "A");
