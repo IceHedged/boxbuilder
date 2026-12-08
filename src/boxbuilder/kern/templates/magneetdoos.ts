@@ -3,7 +3,7 @@
 // (MG1–MG13, bouwsteen magneet).
 import { bouwBak } from "../bouwstenen/bak";
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwMagneet } from "../bouwstenen/magneet";
+import { bouwMagneet, type WandOpening } from "../bouwstenen/magneet";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import { standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif } from "../ruimte";
@@ -14,7 +14,11 @@ import { bakBinnen, bakBuiten, binnen, kastVlakken, schotVlak } from "../bekledi
 
 const GRAAD = Math.PI / 180;
 
-function bereken(o: Ontwerp): TemplateResultaat {
+/**
+ * MG17, MG20 (bouwplan 0.8.7): de Magneetdoos, met de openingen in de voorwand van de modulaire doos (de basis magneet):
+ * de magneten liggen erboven (MG12). De template zelf heeft geen openingen.
+ */
+export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[] = []): TemplateResultaat {
   const { t, p } = dikten(o);
   const l = o.instellingen.l ?? standaardInstellingen.l;
   const Li = waarde(o, "Li");
@@ -67,6 +71,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
           l,
           // MG7: de speling = de afronding van de diepte van de kast
           speling: K.breedte - (bak.bekleed.breedte + 2 * t),
+          ...(openingen.length ? { openingen } : {}),
         })
       : undefined;
   if (magneet) meldingen.push(...magneet.meldingen);
@@ -120,7 +125,7 @@ export const MAGNEETDOOS: TemplateInfo = {
   afgeleid: ["hs", "uk", "g", "K4"],
   segmenten: { bak: gelijkeIndeling("lengte", [1]) },
   presets: [],
-  bereken,
+  bereken: (o) => berekenMagneetdoos(o),
   bouwplan,
 };
 

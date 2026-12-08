@@ -5,6 +5,8 @@ import type { Bouwplan } from "../bouwplan";
 import type { Ontwerp } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
+import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
+import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
@@ -20,8 +22,15 @@ import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken"
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
 
-/** H27, MA2: de template die de basisdoos uitrekent. */
-const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : O2);
+/** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
+const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : m.basis === "magneet" ? MAGNEETDOOS : O2);
+
+/** MG20 (bouwplan 0.8.7): de openingen in de voorwand, in de maten van de magneet (x van links, y van de onderrand). */
+function voorOpeningen(openingen: readonly WandOpening[]): MagneetOpening[] {
+  return openingen
+    .filter((o) => o.kant === "voor")
+    .map((o) => (o.gebied && o.soort !== "vol" ? { x0: o.gebied.x0, x1: o.gebied.x1, y0: o.gebied.y0, y1: o.gebied.y1 } : { x0: 0, x1: o.wand.lengte, y0: o.z0, y1: o.z1 }));
+}
 
 /**
  * H27, MA2, MA3 (MK2): het ontwerp zoals de template van de basisdoos het leest: de vakindeling van de ruimte van de
@@ -46,19 +55,22 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
-  // MA2, MA3: de basisdoos is O1 of O2, ongewijzigd
-  const basis = basisTemplate(m).bereken(basisOntwerp(o));
+  // MA2, MA3: de basisdoos is O1, O2 of (MG17) de Magneetdoos, ongewijzigd
+  const basis0 = basisTemplate(m).bereken(basisOntwerp(o));
   const doos = doosMaten(o);
   // MR22, MK11: een maat die een kader breekt, gaat door; de app meldt wat niet past, met de remedie
   const kaders: TemplateMelding[] = kaderFouten(o, doos).map((f) => ({ code: `kader-${f.code}`, waarden: f.waarden }));
   // HS9, V110: wat de boog nog raakt (een schot, de arm van het binnenkruis): een melding, geen weigering
   kaders.push(...straalMeldingen(o, doos));
-  const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
   const { t, p } = dikten(o);
-  const A = basis.blokken.find((b) => b.id === "A");
-  const seg = basis.segmenten[SEGMENT_DOOS];
+  const A = basis0.blokken.find((b) => b.id === "A");
+  const seg = basis0.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  // MG20 (bouwplan 0.8.7): de magneten liggen boven de openingen in de voorwand; de bak en de kast blijven gelijk
+  const voor = m.basis === "magneet" ? voorOpeningen(mod?.plan.openingen ?? []) : [];
+  const basis = voor.length ? berekenMagneetdoos(basisOntwerp(o), voor) : basis0;
+  const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
   if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
@@ -171,14 +183,22 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     // de plaat B of C: één minder in de stuklijst
     const regel = karton.find((x) => x.code === wand.code);
     if (regel) regel.aantal -= 1;
+    // MG20 (bouwplan 0.8.7): de inkepingen van de magneten in deze wand gaan naar de strook boven (de opening ligt eronder)
+    const inkepingen = (regel?.inkepingen ?? []).filter((k) => k.blok === id);
+    if (regel && inkepingen.length) {
+      const rest = regel.inkepingen!.filter((k) => k.blok !== id);
+      if (rest.length) regel.inkepingen = rest;
+      else delete regel.inkepingen;
+    }
     const stroken: Blok3D[] = [];
     for (const [soort, h, y0] of [["WO", op.strookOnder, wand.min[1]], ["WB", op.strookBoven, wand.max[1] - op.strookBoven]] as const) {
       if (h <= 0) continue;
-      const maat = `${soort}|${op.wand.lengte}|${h}`;
+      const eigen = soort === "WB" ? inkepingen.map((k) => ({ ...k, y: r6(k.y - (op.wand.hoogte - h)), blok: `${id}.boven` })) : [];
+      const maat = `${soort}|${op.wand.lengte}|${h}${eigen.length ? `|${eigen.map((k) => `${k.x},${k.y}`).join(";")}` : ""}`;
       if (!codes.has(maat)) {
         const code = `${soort}${++nr[soort]}`;
         codes.set(maat, code);
-        karton.push({ ...plaat(code, op.wand.lengte, h, "overig"), aantal: 0 });
+        karton.push({ ...plaat(code, op.wand.lengte, h, "overig"), aantal: 0, ...(eigen.length ? { inkepingen: eigen } : {}) });
       }
       const code = codes.get(maat)!;
       karton.find((x) => x.code === code)!.aantal += 1;

@@ -610,8 +610,8 @@ export function doosMaten(o: Ontwerp): RuimteMaten {
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
-  // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier)
-  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis === "scharnier" || !!m.deksel);
+  // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
+  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
 }
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */

@@ -99,7 +99,7 @@ const ruimte: RuimteSchema = z.lazy(() =>
     ),
   }),
 ) as RuimteSchema;
-const modulair = z.object({ basis: z.enum(["bak", "scharnier"]), deksel: z.boolean().optional(), ruimte });
+const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({

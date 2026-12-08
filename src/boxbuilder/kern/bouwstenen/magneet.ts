@@ -38,7 +38,7 @@ export interface Plaats {
   y: number;
 }
 
-/** H28, MG12: een opening in de voorwand (x van links, y van de onderkant). In 0.8.5 is de lijst altijd leeg. */
+/** H28, MG12: een opening in de voorwand (x van links, y van de onderkant). Sinds 0.8.7 (MG20) de echte openingen van de modulaire doos. */
 export interface WandOpening {
   x0: number;
   x1: number;
@@ -218,10 +218,21 @@ export function bouwMagneet(i: MagneetInvoer): MagneetBouw {
   const randKlep = magneetRand(inKlepDeel);
   const meldingen: TemplateMelding[] = [];
 
+  // MG20 (bouwplan 0.8.7, V149): een paar dat te dicht bij een opening in de voorwand ligt, of (automatisch) boven de
+  // hoogste opening niet meer in de wand past: één melding met de remedie "Maak de opening lager …"
+  const openingen = i.openingen ?? [];
+  const inOpening = (p: Plaats) => openingen.some((o) => p.x > o.x0 - rand + 1e-9 && p.x < o.x1 + rand - 1e-9 && p.y > o.y0 - rand + 1e-9 && p.y < o.y1 + rand - 1e-9);
+  const teHoog = (p: Plaats) => openingen.length > 0 && !vast && totRand(p, i.wand) < rand - 1e-9;
+  const opening = plaatsen.some((p) => inOpening(p) || teHoog(p));
+  if (opening) {
+    const hoogste = Math.max(...openingen.map((o) => o.y1));
+    meldingen.push({ code: "magneet-opening", waarden: { opening: r6(hoogste), y: r6(hoogste + rand), max: r6(i.wand.hoogte - rand) } });
+  }
   // MG6: grenzen; een getypte maat buiten een grens geeft een melding met remedie (de voorwand is de bron: eerst)
   plaatsen.forEach((p, n) => {
     const wand = totRand(p, i.wand);
     const klep = totRand(inKlep[n]!, i.klep);
+    if (opening) return;
     if (wand < rand - 1e-9) meldingen.push({ code: "magneet-rand", waarden: { afstand: wand, minimum: rand } });
     else if (klep < randKlep - 1e-9) meldingen.push({ code: "magneet-rand", waarden: { afstand: klep, minimum: randKlep } });
   });

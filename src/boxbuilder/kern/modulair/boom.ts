@@ -170,7 +170,8 @@ export const ladeIn = (n: Niveau | undefined): Lade | undefined => (n?.module?.s
 
 /** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
 export interface Modulair {
-  basis: "bak" | "scharnier";
+  /** MA2; MD23 (bouwplan 0.8.7): "magneet" = de bak in de kast van de Magneetdoos (MG17). */
+  basis: "bak" | "scharnier" | "magneet";
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
   ruimte: Ruimte;
