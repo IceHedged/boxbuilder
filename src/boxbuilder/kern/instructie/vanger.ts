@@ -86,7 +86,13 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   const mw = aftekenen(wandPlat, opWand, [-1, 0, 0], true);
   const ml = aftekenen(ladePlat, opLade, [1, 0, 0], false);
   const hoogte = { yw: g(mw.y), yl: g(ml.y) };
-  const zinA: Tekst = mw.x === 0 && ml.x === 0 ? zin("beeld.vangerAftekenenMidden", { ...namen, ...hoogte }) : zin("beeld.vangerAftekenen", { ...namen, xw: g(mw.x), xl: g(ml.x), ...hoogte });
+  // BC22: ten hoogste 15 woorden; een gelijke afstand uit het midden (de gewone stand) één keer
+  const zinA: Tekst =
+    mw.x === 0 && ml.x === 0
+      ? zin("beeld.vangerAftekenenMidden", { ...namen, ...hoogte })
+      : g(mw.x) === g(ml.x)
+        ? zin("beeld.vangerAftekenen", { ...namen, x: g(mw.x), ...hoogte })
+        : zin("beeld.vangerAftekenenApart", { ...namen, xw: g(mw.x), xl: g(ml.x), ...hoogte });
   // bouwplan 0.8.6, B-1 (blinde lezer): aftekenen is merken: het symbool "merk" naast "meet na"
   const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [namen.wand, namen.lade], delen: platen("actie", "actie"), symbolen: [{ soort: "merk" }, { soort: "meetNa" }] });
   a.richtlijnen = lijnen;
