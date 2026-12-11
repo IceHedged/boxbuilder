@@ -8,7 +8,8 @@ import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
 import type { Lade, ModuleMagneet, Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { VOORBEELDEN, voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { vangerBlokken } from "../src/boxbuilder/kern/modulair/module/vanger";
+import { sleepVanger, vangerBlokken, vangerGrenzen } from "../src/boxbuilder/kern/modulair/module/vanger";
+import { vangerKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
@@ -226,4 +227,52 @@ describe("MU41: het gereedschap Magneet op een lade", () => {
     expect(isWeigering(w)).toBe(true);
     if (isWeigering(w)) expect(w.reden).toBeTruthy();
   });
+
+  it("MU41: de optiezone: aan/uit, vier magneten, het paar en 'Automatisch'; elke chip door pasToe", () => {
+    const o = voorbeeld("sieradendoos", "nl");
+    const pad = berekenTemplate(o).modulair!.lades![0]!.exemplaren[0]!.pad;
+    expect(vangerKeuzes(voorbeeld("leeg", "nl"), "0.0.0")).toBeNull();
+    const uit = vangerKeuzes(o, pad)!;
+    expect(uit.aan.aan).toBe(false);
+    // zonder vanger: alleen aan/uit; de rest verschijnt als de vanger aan staat
+    expect(uit.magneten).toEqual([]);
+    const aan = pasToe(o, uit.aan.gereedschap, pad) as Ontwerp;
+    const k = vangerKeuzes(aan, pad)!;
+    expect(k.aan.aan).toBe(true);
+    expect(k.magneten.map((x) => x.waarde)).toEqual(["blok-10x10x1.5", "blok-10x5x1", "schijf-10x10x1", "schijf-10x10x1.5"]);
+    expect(k.magneten.filter((x) => x.aan).map((x) => x.waarde)).toEqual(["blok-10x10x1.5"]);
+    expect(k.paren.map((x) => [x.waarde, x.aan])).toEqual([["magneet", true], ["staal", false]]);
+    expect(k.automatisch.aan).toBe(true);
+    const staal = pasToe(aan, k.paren[1]!.gereedschap, pad) as Ontwerp;
+    expect(eersteLade(staal).lade.vanger!.paar).toBe("staal");
+    const schijf = pasToe(aan, k.magneten[2]!.gereedschap, pad) as Ontwerp;
+    expect(eersteLade(schijf).lade.vanger!.magneet).toEqual({ vorm: "schijf", l: 10, b: 10, d: 1 });
+  });
+
+  it("MU41, MG6: slepen binnen de achterwand van de lade (grootste maat ÷ 2 + 5 van elke rand), 40 tussen de paren", () => {
+    const o = metVanger(voorbeeld("sieradendoos", "nl"));
+    const r = berekenTemplate(o);
+    const v = r.vangers![0]!;
+    const g = vangerGrenzen(v);
+    // de achterwand van de lade: de lengte en de hoogte (LA1)
+    const la = r.blokken.find((b) => b.id === v.lade)!;
+    const as = v.kant === "voor" || v.kant === "achter" ? 0 : 2;
+    expect(g.wand.lengte).toBeCloseTo(la.max[as]! - la.min[as]!, 6);
+    expect(g.wand.hoogte).toBeCloseTo(la.max[1] - la.min[1], 6);
+    expect(g.rand).toBe(Math.max(v.rand, v.randLade));
+    // naar links buiten de rand: het paar stopt op de rand (10 × 10: 10)
+    const links = sleepVanger(v, 0, { x: -50, y: v.inLade[0]!.y }, { symmetrie: false });
+    expect(links[0]!.x).toBe(10);
+    expect(links[1]).toEqual(v.inLade[1]);
+    // met symmetrie spiegelt het andere paar om het midden
+    const sym = sleepVanger(v, 0, { x: 30, y: v.inLade[0]!.y }, { symmetrie: true });
+    expect(sym[1]!.x).toBeCloseTo(g.wand.lengte - 30, 6);
+    // omhoog buiten de rand: de hoogte stopt op hoogte − 10 (naar beneden op 1)
+    const hoog = sleepVanger(v, 0, { x: 40, y: 500 }, { symmetrie: false });
+    expect(hoog[0]!.y).toBe(Math.floor(g.wand.hoogte - 10 + 1e-9));
+    // het gesleepte resultaat is een geldige plaats voor pasToe, zonder melding
+    const na = pasToe(o, { soort: "magneet", plaats: sym }, v.pad) as Ontwerp;
+    expect(berekenTemplate(na).meldingen.filter((m) => m.code.startsWith("magneet"))).toEqual([]);
+  });
 });
+

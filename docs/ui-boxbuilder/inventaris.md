@@ -360,3 +360,4 @@
 | I236 | De voorwerpenlijst: toevoegen, wijzigen, verwijderen (bewaard op deze computer) | nieuw in 0.8.7 | `studio/Uitsnedeeditor.svelte`, uitklapdeel Voorwerpenlijst; `voorwerpen.svelte.ts` (MU38, K7) | – | unit/h29-bediening |
 | I237 | Opbouw: de inzet en haar uitsnedes | nieuw in 0.8.7 | `studio/Opbouw.svelte` (MU44) | – | ui/inzet-087, unit/h29-bediening |
 | I238 | Papierbibliotheek: de soort Vouwkarton | nieuw in 0.8.7 | `Papierbibliotheek.svelte` (MU39) | – | unit/h29-bediening |
+| I239 | Sluiting (M) op een lade: een klik zet de ladevanger aan of uit; de optiezone toont Ladevanger, de magneet (keuzelijst), het paar (+ magneet, + staal) en Automatisch; slepen aan een magneet binnen MG6, dubbelklik = automatisch | nieuw in 0.8.7 | venster Gereedschap, optiezone, `studio/Studio.svelte` (MU41) | `vanger-magneet` | ui/vanger-087, unit/h28-ladevanger |

@@ -3137,5 +3137,9 @@
   "box.e.klaar": "Export ready: {n} files",
   "box.e.hulp": "Click a row: the preview jumps there · the switch includes it or not",
   "box.e.geenPapier": "No paper in this design",
-  "box.menu.instellingen": "Settings"
+  "box.menu.instellingen": "Settings",
+  "box.vanger.aan": "Drawer catch",
+  "box.hulp.vanger": "Click a drawer: drawer catch on or off · Drag a magnet across the back of the drawer · Double-click: automatic",
+  "box.vanger.paarMagneet": "+ magnet",
+  "box.vanger.paarStaal": "+ steel"
 }

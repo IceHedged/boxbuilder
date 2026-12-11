@@ -7,6 +7,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
 import { cellenVan } from "./cellen";
+import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
 
@@ -266,4 +267,23 @@ export function vakkenSegment(o: Ontwerp, r: TemplateResultaat, pad: string): Se
   const netto = { lengte: cel.netto.lengte, breedte: cel.netto.breedte };
   const vakindeling = legeRuimte().vakindeling;
   return { netto, vakindeling, maten: vakMaten(vakindeling, netto, schotDikte(t, P)), hs: schotHoogte(cel.netto.hoogte + P, P), voet: plaats.min[1] };
+}
+
+/** MU41: de naam van een magneet uit de lijst (MG4): vorm-l×b×d. */
+export const magneetNaam = (m: { vorm: string; l: number; b: number; d: number }): string => `${m.vorm}-${m.l}x${m.b}x${m.d}`;
+
+/**
+ * MU41 (bouwplan 0.8.7): de optiezone van het gereedschap Sluiting op een lade: aan/uit; met de vanger aan de magneten
+ * van MG4, het paar (magneet of staal) en "Automatisch" (de plaats van S3, MG22). Geen lade in de cel: null.
+ */
+export function vangerKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"aan">; magneten: Keuze[]; paren: Keuze<"magneet" | "staal">[]; automatisch: Keuze<"auto"> } | null {
+  const lade = ladeIn(celOp(modulair(o), pad)?.niveau);
+  if (!lade) return null;
+  const v = lade.vanger;
+  const aan = keuze(o, pad, "aan" as const, !!v, { soort: "magneet" });
+  const automatisch = keuze(o, pad, "auto" as const, !v?.plaats, { soort: "magneet", plaats: null });
+  if (!v) return { aan, magneten: [], paren: [], automatisch };
+  const magneten = MAGNEET_LIJST.map((m) => keuze(o, pad, magneetNaam(m), magneetNaam(m) === magneetNaam(v.magneet), { soort: "magneet", magneet: { vorm: m.vorm, l: m.l, b: m.b, d: m.d } }));
+  const paren = (["magneet", "staal"] as const).map((p) => keuze(o, pad, p, v.paar === p, { soort: "magneet", paar: p }));
+  return { aan, magneten, paren, automatisch };
 }

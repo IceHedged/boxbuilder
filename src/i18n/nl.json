@@ -3137,5 +3137,9 @@
   "box.e.klaar": "Export klaar: {n} bestanden",
   "box.e.hulp": "Klik op een regel: het voorbeeld springt erheen · de schakelaar neemt het mee of niet",
   "box.e.geenPapier": "Geen papier in dit ontwerp",
-  "box.menu.instellingen": "Instellingen"
+  "box.menu.instellingen": "Instellingen",
+  "box.vanger.aan": "Ladevanger",
+  "box.hulp.vanger": "Klik op een lade: ladevanger aan of uit · Sleep een magneet over de achterkant van de lade · Dubbelklik: automatisch",
+  "box.vanger.paarMagneet": "+ magneet",
+  "box.vanger.paarStaal": "+ staal"
 }

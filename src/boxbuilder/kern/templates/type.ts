@@ -111,6 +111,8 @@ export interface VangerResultaat {
   /** MG6: de kleinste afstand van een midden tot een rand, in de achtergrens en in de lade. */
   rand: number;
   randLade: number;
+  /** MU41: de achterwand van de lade (lengte langs de wand, hoogte), voor het slepen binnen MG6. */
+  achterwand: { lengte: number; hoogte: number };
 }
 
 /** GV3, H28 MG4: een hulpmiddel in de stuklijst (de mal van de ladekast; magneten en staalplaatjes met dikte en vorm). */

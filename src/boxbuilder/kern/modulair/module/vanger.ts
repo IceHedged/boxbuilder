@@ -1,7 +1,7 @@
 // H28, 28.11 (bouwplan 0.8.7, stap H): de ladevanger. MG22: één of twee magneetparen; de ene magneet ligt in de
 // buitenkant van de achterwand van de lade, de andere in de achtergrens van het ladevak (wand of schot), beide in een
 // inkeping (MG5) onder het papier (MG5a). MG25: MG6, MG7 en MG11 gelden voor elk paar. Geen DOM, geen bijwerkingen.
-import { inkepingVan, klepDeel, MAGNEET_REST, MAGNEET_TUSSEN, magneetRand, staalVan } from "../../bouwstenen/magneet";
+import { inkepingVan, klepDeel, MAGNEET_REST, MAGNEET_TUSSEN, magneetRand, sleepMagneet, staalVan, type MagneetGrenzen } from "../../bouwstenen/magneet";
 import type { Inkeping } from "../../bouwstenen/karton";
 import { sluitingen } from "../../bouwstenen/sluiting";
 import type { Magneet } from "../../ontwerp";
@@ -159,6 +159,7 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
         lagen,
         rand,
         randLade,
+        achterwand: { lengte: l.lengte, hoogte: l.hoogte },
       });
       // MG4, MG3: de magneten (en staalplaatjes) bij de hulpmiddelen
       const n = inLade.length;
@@ -173,6 +174,23 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
     }
   }
   return uit;
+}
+
+/** MU41: de as langs de achterwand van de lade (wereldas): x in de lade loopt mee met die as. */
+export const vangerAs = (kant: Kant): 0 | 2 => assen(kant).a;
+
+/** MU41, MG6: de grenzen van een paar in de achterwand van de lade: (grootste maat ÷ 2 + 5) van elke rand, in beide platen. */
+export function vangerGrenzen(v: VangerResultaat): MagneetGrenzen {
+  const rand = Math.max(v.rand, v.randLade);
+  return { wand: v.achterwand, klep: v.achterwand, vrij: 0, rand, randKlep: rand };
+}
+
+/**
+ * MU41, MG6: paar i naar `doel` slepen over de achterwand van de lade (zoals MG12: stap 1, fijn 0,1; met symmetrie
+ * spiegelt het andere paar om het midden; 40 tussen de middens). Het resultaat gaat als `plaats` door `pasToe`.
+ */
+export function sleepVanger(v: VangerResultaat, i: number, doel: { x: number; y: number }, opties: { symmetrie: boolean; fijn?: boolean }): { x: number; y: number }[] {
+  return sleepMagneet(v.inLade, i, doel, vangerGrenzen(v), opties);
 }
 
 /** MG4: een hulpmiddel erbij; een gelijk hulpmiddel (code, maat, vorm) telt op. */
