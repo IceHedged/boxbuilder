@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Binnenpapier – P4 Bak binnen – Binnenkruis kruis – kleinste vel 454 × 257 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Binnenpapier – P4 Bak binnen – Binnenkruis kruis – kleinste vel 454 × 257 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Binnenpapier</text>
+<path d="M28 139.366 L28 78.749 L64.749 78.749 L60.203 74.203 L60.203 42.379 L64.749 42.379 L64.749 42 L163.251 42 L163.251 42.379 L167.797 42.379 L167.797 74.203 L163.251 78.749 L200 78.749 L200 139.366 Z" fill="white"/>
+<path d="M28 139.366 L28 78.749 L64.749 78.749 L60.203 74.203 L60.203 42.379 L64.749 42.379 L64.749 42 L163.251 42 L163.251 42.379 L167.797 42.379 L167.797 74.203 L163.251 78.749 L200 78.749 L200 139.366 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M64.749 139.366 L64.749 42.379" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M64.749 78.749 L163.251 78.749" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M163.251 42.379 L163.251 139.366" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 139.366 L28 78.749 L64.749 78.749 L60.203 74.203 L60.203 42.379 L64.749 42.379 L64.749 42 L163.251 42 L163.251 42.379 L167.797 42.379 L167.797 74.203 L163.251 78.749 L200 78.749 L200 139.366 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="172" height="97.366" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="64.749" y1="40" x2="64.749" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="163.251" y1="40" x2="163.251" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="78.749" x2="28" y2="78.749" stroke="#111" stroke-width="0.2"/>
+<text x="114" y="90.683" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P4</text>
+<line x1="64.749" y1="40" x2="64.749" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="163.251" y1="40" x2="163.251" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="78.749" x2="21.5" y2="78.749" stroke="#777" stroke-width="0.12"/>
+<rect x="63.594" y="32.536" width="2.31" height="2.464" fill="white" fill-opacity="0.85"/>
+<text x="64.749" y="33.768" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 64.749 33.768)">97</text>
+<rect x="162.096" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="163.251" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 163.251 33.152)">357</text>
+<rect x="18.536" y="77.594" width="2.464" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.768" y="78.749" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">97</text>
+<rect x="56.663" y="57.136" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="57.983" y="58.291" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">84</text>
+<rect x="168.697" y="57.136" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="170.017" y="58.291" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">84</text>
+<rect x="45.054" y="75.539" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="46.374" y="76.694" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">97</text>
+<rect x="180.306" y="75.539" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="181.626" y="76.694" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">97</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P4</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >454 × 257</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Bak binnen – Binnenkruis kruis</text>
+<text x="208" y="45.4" font-family="sans-serif" font-weight="bold" font-size="3">Details</text>
+<rect x="208" y="48.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="70.4" x2="244" y2="70.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="227.77" y1="52.4" x2="227.77" y2="76.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="51.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 97, y 97</text>
+<line x1="227.77" y1="70.4" x2="223.434" y2="66.064" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="225.956" y1="68.586" x2="225.249" y2="67.879" stroke="white" stroke-width="0.8"/><line x1="225.673" y1="69.717" x2="226.238" y2="67.454" stroke="#111" stroke-width="0.2"/><line x1="224.966" y1="69.01" x2="225.531" y2="66.747" stroke="#111" stroke-width="0.2"/>
+<line x1="223.434" y1="66.064" x2="223.434" y2="59.933" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="223.434" y1="63.499" x2="223.434" y2="62.499" stroke="white" stroke-width="0.8"/><line x1="222.434" y1="64.099" x2="224.434" y2="62.899" stroke="#111" stroke-width="0.2"/><line x1="222.434" y1="63.099" x2="224.434" y2="61.899" stroke="#111" stroke-width="0.2"/>
+<line x1="223.434" y1="59.933" x2="229.566" y2="59.933" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="226" y1="59.933" x2="227" y2="59.933" stroke="white" stroke-width="0.8"/><line x1="225.4" y1="58.933" x2="226.6" y2="60.933" stroke="#111" stroke-width="0.2"/><line x1="226.4" y1="58.933" x2="227.6" y2="60.933" stroke="#111" stroke-width="0.2"/>
+<line x1="229.566" y1="59.933" x2="229.566" y2="58.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<circle cx="227.77" cy="70.4" r="0.6" fill="#111"/>
+<line x1="225.602" y1="68.232" x2="225.602" y2="72.094" stroke="#1d4e89" stroke-width="0.12"/><circle cx="225.602" cy="68.232" r="0.35" fill="#1d4e89"/>
+<text x="220.743" y="73.091" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">12 × 12 schuin</text>
+<text x="218.278" y="62.999" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 84</text>
+<text x="224.661" y="58.035" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 12</text>
+<text x="234.19" y="59.166" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 1</text>
+<text x="209.5" y="78.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">2× – andere hoeken: gespiegeld</text>
+</svg>

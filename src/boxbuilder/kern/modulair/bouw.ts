@@ -17,7 +17,8 @@ import type { Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
-import type { Gat, Punt2 } from "../bouwstenen/karton";
+import type { Gat, Inkeping, Punt2 } from "../bouwstenen/karton";
+import { bouwVangers, voegHulpmiddelToe } from "./module/vanger";
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
@@ -79,17 +80,24 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
   // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
   const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
+  // MG22, MG25 (bouwplan 0.8.7): de ladevangers: de magneten in de achterwand van de lade en in de achtergrens
+  const vanger = bouwVangers(mod.plan.lades ?? [], [...wanden.blokken, ...mod.blokken], t, p);
+  meldingen.push(...vanger.meldingen);
+  const hulpmiddelen = [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen].map((h) => ({ ...h }));
+  for (const h of vanger.hulpmiddelen) voegHulpmiddelToe(hulpmiddelen, h);
+  const metInkepingen = <T extends { code: string; inkepingen?: Inkeping[] }>(k: T): T => (vanger.inkepingen.has(k.code) ? { ...k, inkepingen: [...(k.inkepingen ?? []), ...vanger.inkepingen.get(k.code)!] } : k);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {
     ...basis,
     template: "modulair",
-    karton: [...wanden.karton, ...mod.karton],
+    karton: [...wanden.karton, ...mod.karton].map(metInkepingen),
     blokken: [...wanden.blokken, ...mod.blokken],
     bekleding: [...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
     // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
     ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades] } : {}),
     ...(magneet ? { magneet } : {}),
+    ...(vanger.vangers.length ? { vangers: vanger.vangers } : {}),
     // KP4, KP7 (bouwplan 0.8.6): de kleppen draaien om hun linnen scharnier
     ...(mod.scharnieren.length ? { scharnieren: [...(basis.scharnieren ?? []), ...mod.scharnieren] } : {}),
     ...(mod.linnenScharnieren.length ? { linnenScharnieren: mod.linnenScharnieren.map((s) => opStuk(s, wanden.blokken)) } : {}),
@@ -98,7 +106,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton
     ...(mod.vouwkarton.length ? { vouwkarton: mod.vouwkarton } : {}),
     // DR4 (bouwplan 0.8.6): de mallen van de richels bij de hulpmiddelen (GV3)
-    ...(mod.hulpmiddelen.length ? { hulpmiddelen: [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen] } : {}),
+    // MG4 (bouwplan 0.8.7): de magneten van de ladevangers erbij (gelijke magneten tellen op)
+    ...(hulpmiddelen.length ? { hulpmiddelen } : {}),
     meldingen,
     modulair: mod.plan,
   };

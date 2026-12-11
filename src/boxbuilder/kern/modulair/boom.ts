@@ -117,7 +117,24 @@ export interface Lade {
   knop?: KnopMaat;
   /** GP3, V86 (stap K): de straal van de halve maan (alleen bij de greep halve maan); ontbreekt = 10 (V25). */
   straal?: Parameter;
+  /** MD24, MG22 (bouwplan 0.8.7): de ladevanger; ontbreekt = geen (MG26). */
+  vanger?: ModuleMagneet;
 }
+
+/**
+ * MD24 (bouwplan 0.8.7, 28.11): een magneet op een module (de ladevanger; later de klep, het dekseltje en het deurtje),
+ * zoals `sluiting.magneet` (H28): de magneet (MG4), het paar (MG3) en de vastgezette plaatsen (MG12; ontbreekt =
+ * automatisch). Bij een lade: ten hoogste 2 paren (MG22); x van de linkerrand van de achterwand van de lade (van voren
+ * gezien), y van haar onderrand.
+ */
+export interface ModuleMagneet {
+  magneet: { vorm: "blok" | "schijf"; l: number; b: number; d: number };
+  paar: "magneet" | "staal";
+  plaats?: { x: number; y: number }[];
+}
+
+/** MG22: ten hoogste 2 paren in een ladevanger. */
+export const VANGER_PAREN = 2;
 
 /** GP1 (stap K): de grepen van een losse bak, in de volgorde van het gereedschap Greep. */
 export const BAK_GREPEN = ["lussen", "duim", "geen"] as const;

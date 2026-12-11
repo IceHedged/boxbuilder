@@ -11,7 +11,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:zwaar": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/stab tests/gedeeld --no-file-parallelism', {stdio: 'inherit', env: process.env})\"",
-    "test:zwaar:boxbuilder": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/referenties.zwaar.test.ts tests/composities.zwaar.test.ts tests/h28-magneet.zwaar.test.ts tests/h28-magneet-basis.zwaar.test.ts --no-file-parallelism', {stdio: 'inherit', env: process.env})\"",
+    "test:zwaar:boxbuilder": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/referenties.zwaar.test.ts tests/composities.zwaar.test.ts tests/h28-magneet.zwaar.test.ts tests/h28-magneet-basis.zwaar.test.ts tests/h28-ladevanger.zwaar.test.ts --no-file-parallelism', {stdio: 'inherit', env: process.env})\"",
     "test:matrix": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/h27-matrix.zwaar.test.ts', {stdio: 'inherit', env: process.env})\"",
     "test:watch": "vitest",
     "test:ui": "playwright test",

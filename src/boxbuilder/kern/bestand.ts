@@ -47,6 +47,12 @@ const vakindeling = z.object({
 // H27, MA1, MA4, MA5 (bouwplan 0.8.5, MD1–MD4; G2: het veld is optioneel): de boom van de modulaire doos.
 type RuimteSchema = z.ZodType<Ruimte>;
 // bouwplan 0.8.6, GP4, MD12: de maat van een knop (doorsnee × hoogte)
+// MD24 (bouwplan 0.8.7): een magneet op een module; MG22: ten hoogste 2 paren in een ladevanger
+const moduleMagneet = z.object({
+  magneet: z.object({ vorm: z.enum(["blok", "schijf"]), l: positief, b: positief, d: positief }),
+  paar: z.enum(["magneet", "staal"]),
+  plaats: z.array(z.object({ x: nietNegatief, y: nietNegatief })).max(2).optional(),
+});
 const knopMaat = z.object({ doorsnee: parameter(positief).optional(), hoogte: parameter(positief).optional() });
 const ruimte: RuimteSchema = z.lazy(() =>
   z.object({
@@ -64,7 +70,7 @@ const ruimte: RuimteSchema = z.lazy(() =>
               .union([
                 z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional() }),
                 // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
-                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() }),
+                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional() }),
                 // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
                 z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
               ])

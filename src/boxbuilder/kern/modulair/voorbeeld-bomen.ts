@@ -154,6 +154,26 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Sieradendoos met ladevanger (bouwplan 0.8.7, stap H, MG22): de Sieradendoos met een ladevanger (2 paren, blok 10 ×
+   * 10 × 1,5) op de lade. Geen kaart (MG26: de Sieradendoos zelf heeft geen magneet); het voorbeeld voor de PDF.
+   */
+  sieradendoosVanger: {
+    invoer: { Li: 260, Wi: 160, Hi: 110 },
+    modulair: {
+      basis: "scharnier",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(42), module: { soort: "lade", kant: "voor", vanger: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } }, dek: { soort: "vast" } },
+            { module: { soort: "bak", lussen: true, ruimte: legeRuimte(gelijkeIndeling("lengte", [3])) } },
+          ],
+        },
+      },
+    },
+    kaart: false,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

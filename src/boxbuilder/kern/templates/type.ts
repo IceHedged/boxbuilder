@@ -83,6 +83,36 @@ export interface MagneetResultaat {
   grenzen: { wand: { lengte: number; hoogte: number }; klep: { lengte: number; hoogte: number }; vrij: number; rand: number; randKlep: number };
 }
 
+/**
+ * H28, 28.11 (bouwplan 0.8.7, MG22): een ladevanger, per lade in een cel. De plaatsen zijn de middens van de paren:
+ * `inLade` in de achterwand van de lade (x langs de wand vanaf haar begin, y van haar onderrand), `inWand` in de
+ * achtergrens van het ladevak (x langs dezelfde as vanaf het begin van die plaat, y van haar onderrand).
+ */
+export interface VangerResultaat {
+  /** Het pad van de cel met de lade. */
+  pad: string;
+  kant: "voor" | "achter" | "links" | "rechts";
+  vorm: "blok" | "schijf";
+  l: number;
+  b: number;
+  d: number;
+  paar: "magneet" | "staal";
+  /** De achterwand van de lade en de achtergrens van het ladevak (blok-ids). */
+  lade: string;
+  wand: string;
+  inLade: { x: number; y: number }[];
+  inWand: { x: number; y: number }[];
+  /** MG5: de inkeping in de achtergrens (in de lade: die van het deel in de lade, MG3). */
+  inkeping: { l: number; b: number; diepte: number; rond?: boolean };
+  staal?: { l: number; b: number; d: number };
+  /** MG7, V150: papier + lucht tussen de twee magneten in de dichte stand. */
+  tussenlaag: number;
+  lagen: { papier: number; lucht: number };
+  /** MG6: de kleinste afstand van een midden tot een rand, in de achtergrens en in de lade. */
+  rand: number;
+  randLade: number;
+}
+
 /** GV3, H28 MG4: een hulpmiddel in de stuklijst (de mal van de ladekast; magneten en staalplaatjes met dikte en vorm). */
 export interface Hulpmiddel {
   code: string;
@@ -128,6 +158,8 @@ export interface TemplateResultaat {
   hulpmiddelen?: Hulpmiddel[];
   /** H28, MG1 (vanaf 0.8.5): de magneetsluiting; ontbreekt = geen magneten. De magneetblokken staan niet in `blokken` (MG5a). */
   magneet?: MagneetResultaat;
+  /** H28, MG22 (bouwplan 0.8.7): de ladevangers; de magneetblokken staan niet in `blokken` (MG5a). */
+  vangers?: VangerResultaat[];
   /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
   botsing?: boolean;
   /** H27, MR21 (bouwplan 0.8.5): de modules van een modulaire doos (steunen, losse bakken) voor het bouwplan. */

@@ -14,6 +14,7 @@ import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STAN
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
+import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, type DragerInvoer, type Steun, type Zijde } from "./steun";
 
 export interface NiveauMaat {
@@ -468,7 +469,9 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   const diepte =
     kant === "voor" || kant === "rechts" ? A + p + t - (a0 < EPS ? -p : a0) : (a1 > A - EPS ? A + p : a1) - (-p - t);
   // V32: het ladevak is gemeten na bekleden; in H11.5 is het vak de kartonmaat: + 2p
-  const maten = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0 });
+  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0 });
+  // MG22, V150 (bouwplan 0.8.7): met een ladevanger (die past, MG6) vervalt de stopstrook: de lade is dieper
+  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;
   // LC4: de wandplaat: B (Li + 2t) × (Hi + t) voor en achter, C Wi × (Hi + t) links en rechts (H1); Hi + t = Hr + p + t
   const wand = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
   // LC4: de opening begint op de vloer (op niveau 1 tot de onderrand: geen strook onder); de strook boven = de wand −

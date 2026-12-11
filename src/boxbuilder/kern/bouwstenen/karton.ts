@@ -74,6 +74,8 @@ export interface Inkeping {
   rond?: boolean;
   /** Alleen dit exemplaar van de plaat (blok-id, bijv. "B2"); ontbreekt = elk exemplaar. */
   blok?: string;
+  /** MG22 (bouwplan 0.8.7): alleen het exemplaar met dit volgnummer (vanaf 0) van de plaat; ontbreekt = elk exemplaar. */
+  exemplaar?: number;
 }
 
 /** H1.1: intern exact, afronden op één plaats (hier) naar 0,5. */

@@ -8,6 +8,7 @@ import type { Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
+import type { Hulpmiddel } from "../templates/type";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
@@ -17,6 +18,7 @@ import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, 
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
+import { vangerStap } from "./vanger";
 import { vouwkartonVan } from "../vouwkarton";
 import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
 import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
@@ -46,7 +48,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   },
   scharnieren: scharnierStap,
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)
-  sluiting: (c) => (c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
+  // MG22, MG25 (bouwplan 0.8.7): de ladevanger, per paar (instructie/vanger.ts)
+  sluiting: (c) => (c.stap.vanger ? vangerStap(c) : c.stap.magneet ? magneetStap(c) : sluitingStap(c)),
   lusje: lusjeStap,
   // GP2, GP4 (bouwplan 0.8.6): het lipje en de knop (instructie/greep.ts)
   greep: greepStap,
@@ -346,9 +349,16 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
-  if (s.magneet) {
+  if (s.magneet || s.vanger) {
     hulp.push(zin("hulp.mes"));
-    for (const h of r0.hulpmiddelen ?? []) {
+    // MG25 (bouwplan 0.8.7): de stap van een ladevanger is één paar: 2 magneten (of 1 magneet en 1 staalplaatje)
+    const v = s.vanger ? r0.vangers?.[s.vanger.index] : undefined;
+    const lijst: Hulpmiddel[] = v
+      ? v.staal
+        ? [{ code: "magneet", lengte: v.l, breedte: v.b, aantal: 1, dikte: v.d, vorm: v.vorm }, { code: "staal", lengte: v.staal.l, breedte: v.staal.b, aantal: 1, dikte: v.staal.d, vorm: v.vorm }]
+        : [{ code: "magneet", lengte: v.l, breedte: v.b, aantal: 2, dikte: v.d, vorm: v.vorm }]
+      : (r0.hulpmiddelen ?? []);
+    for (const h of lijst) {
       if (h.code !== "magneet" && h.code !== "staal") continue;
       const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
       hulp.push(zin(`hulp.${h.code}`, { n: String(h.aantal), maat }, { naam: `hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`, ...(h.code === "magneet" ? { vorm: `magneet.vorm.${h.vorm ?? "blok"}` } : {}) }));

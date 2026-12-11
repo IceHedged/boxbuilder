@@ -5,8 +5,10 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
-import { buitenwanden, doosMaten, vakInDoos } from "./cellen";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
+import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
+import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
@@ -39,6 +41,12 @@ export type Gereedschap =
    * links). Alleen `scharnier`: de scharnierzijde van het deurtje dat er al staat (een klik op zijn verticale rand).
    */
   | { soort: "deur"; kant?: Kant; scharnier?: DeurScharnier }
+  /**
+   * MU41, MD24 (bouwplan 0.8.7): de magneet op de module in de cel (de ladevanger, MG22). Zonder velden: aan (de
+   * standaard, MG26) of uit. `paar` en `vorm`/maat: de magneet wijzigen (en aanzetten); `plaats`: vastzetten (MG12), null
+   * = Automatisch.
+   */
+  | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
   /** GP4, MU21 (bouwplan 0.8.6): de maat van de knop van de lade of het dek in de cel; null = vrijgeven (berekend). */
@@ -212,6 +220,26 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // V86: de straal hoort bij de halve maan; een andere greep laat hem weg
           const zonderStraal = greep === "halveMaan" ? lade : zonder(lade, "straal");
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(zonderStraal, "greep") : { ...zonderStraal, greep: greep as LadeGreep } } : n)));
+          break;
+        }
+        case "magneet": {
+          // MU41 (bouwplan 0.8.7): op een lade de ladevanger (MG22); de klep, het dekseltje en het deurtje volgen (stap I)
+          const lade = ladeIn(cel.niveau);
+          if (!lade) return weiger("magneetModule");
+          const wijzig = g.paar !== undefined || g.magneet !== undefined || g.plaats !== undefined;
+          if (lade.vanger && !wijzig) {
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: zonder(lade, "vanger") } : n)));
+            break;
+          }
+          // MG26, MG4: de standaard is het blok 10 × 10 × 1,5, magneet + magneet
+          const oud: ModuleMagneet = lade.vanger ?? { magneet: { vorm: MAGNEET_STANDAARD.vorm, l: MAGNEET_STANDAARD.l, b: MAGNEET_STANDAARD.b, d: MAGNEET_STANDAARD.d }, paar: MAGNEET_STANDAARD.paar };
+          const vanger: ModuleMagneet = { ...oud, ...(g.paar ? { paar: g.paar } : {}), ...(g.magneet ? { magneet: { ...g.magneet } } : {}) };
+          if (g.plaats === null) delete vanger.plaats;
+          else if (g.plaats) vanger.plaats = g.plaats.map((q) => ({ x: q.x, y: q.y }));
+          // MG6: in een lade die te laag is, past geen magneet
+          const maten = cellenVan(o).find((c) => c.pad === pad)?.lade?.maten;
+          if (maten && !vangerPast(maten.voorAchter, vanger)) return weiger("magneetLaag", { hoogte: maten.voorAchter.breedte });
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { ...lade, vanger } } : n)));
           break;
         }
         case "straal": {

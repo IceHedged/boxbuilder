@@ -13,9 +13,9 @@ import { dot, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometri
 import { Beelden, delenVan, g, naamOpTekening, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** HM5: de afstand van het begin van een beweging tot de plaats (een magneet is klein: de kleinste afstand). */
-const AFSTAND = 15;
+export const AFSTAND = 15;
 /** Een magneet die vlak in het bord ligt, is 0,05 hoger getekend: zo ligt zijn vlak vóór het vlak van het bord (TV2). */
-const ZICHT = 0.05;
+export const ZICHT = 0.05;
 /** De stip op een pool: 3 mm doorsnee. */
 const STIP = 3;
 /** N38 (kleur = materiaal), BC13 (ΔE ≥ 12 van karton): de magneet staalgrijs, het staalplaatje donkerder, de stip donker. */
@@ -24,14 +24,14 @@ const KLEUR = { magneet: "#8d99a6", staal: "#66727f", stip: "#1c1c1c" } as const
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /** Een magneet, staalplaatje of stip als deel van een beeld, in zijn eigen kleur. */
-function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
+export function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
   const kleur = b.code === "stip" ? KLEUR.stip : b.code === "staal" ? KLEUR.staal : KLEUR.magneet;
   const materiaal: Materiaal = { soort: "papier", rol: "magneet", kleur, vlak: "", stap };
   return { blok: b, rol, bekleed: vlakkenVan(b).map((v) => ({ index: v.index, materiaal })) };
 }
 
 /** De stip op het vlak van een blok aan de +kant van as `as` (1 = boven, 2 = voor). */
-function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
+export function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
   const c = middenVan([b]);
   const [u, v] = as === 1 ? [c[0], c[2]] : [c[0], c[1]];
   const rond = Array.from({ length: 12 }, (_, k) => [u + (STIP / 2) * Math.cos((k * Math.PI) / 6), v + (STIP / 2) * Math.sin((k * Math.PI) / 6)] as [number, number]);
@@ -39,12 +39,12 @@ function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
 }
 
 /** Het zijvlak van een blok met normaal `n` (de punten in de wereld). */
-function vlakVan(b: Blok3D, n: Vec3): Vec3[] {
+export function vlakVan(b: Blok3D, n: Vec3): Vec3[] {
   return vlakkenVan(b).find((v) => dot(v.normaal, n) > 0.999)?.punten ?? [];
 }
 
 /** De omtrek van een inkeping op een vlak: een rechthoek l × b (langs u en v) of een cirkel (12 lijnen). */
-function omtrek(midden: Vec3, u: Vec3, v: Vec3, l: number, b: number, rond: boolean): Richtlijn[] {
+export function omtrek(midden: Vec3, u: Vec3, v: Vec3, l: number, b: number, rond: boolean): Richtlijn[] {
   const punt = (a: number, c: number): Vec3 => plus(midden, plus(maal(u, a), maal(v, c)));
   const p = rond
     ? Array.from({ length: 12 }, (_, k) => punt((l / 2) * Math.cos((k * Math.PI) / 6), (l / 2) * Math.sin((k * Math.PI) / 6)))

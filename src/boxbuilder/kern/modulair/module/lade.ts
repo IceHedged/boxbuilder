@@ -13,6 +13,7 @@ import type { Kant } from "../boom";
 import { knopMaat } from "../grepen";
 import { knopBlok, maanPlaat, voegKnopToe } from "./greep";
 import { GROEP_LADE, type LadeSoort, type ModuleDelen, letter } from "./gedeeld";
+import { ladeInkepingen, vangerPast } from "./vanger";
 
 /** LC7: de schuifrichting van een lade per kant (−z = achter). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
@@ -28,7 +29,7 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
   const soorten: { sleutel: string; cellen: typeof cellen }[] = [];
   for (const c of cellen) {
     const l = c.cel.lade!;
-    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}`;
+    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}`;
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
@@ -44,9 +45,19 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
     // dan geen halve maan: de kaderregel (straalPast) meldt het
     const straal = eerste.bron.straal?.waarde ?? HALVE_MAAN;
     const maan = eerste.bron.greep === "halveMaan" ? maanPlaat({ ...l.voorAchter, code: `LH${nr}`, aantal: n }, straal) : undefined;
-    const codes = { B: `LB${nr}`, V: `LV${nr}`, Z: `LZ${nr}`, ...(maan ? { H: maan.code } : {}) };
+    // MG22 (bouwplan 0.8.7): met een ladevanger (die past, MG6) is de achterwand een eigen plaat met de inkepingen
+    const vanger = eerste.bron.vanger && vangerPast(l.voorAchter, eerste.bron.vanger) ? eerste.bron.vanger : undefined;
+    const codes = { B: `LB${nr}`, V: `LV${nr}`, Z: `LZ${nr}`, ...(maan ? { H: maan.code } : {}), ...(vanger ? { A: `LA${nr}` } : {}) };
     // LC9, H11.5: de delen van de lade (ladeDelen), met het nummer van de soort; V105: het front met de halve maan apart
-    uit.karton.push({ ...l.bodem, code: codes.B, aantal: n }, { ...l.voorAchter, code: codes.V, aantal: (maan ? 1 : 2) * n, ...(maan ? { naam: "deel.modulair.LVachter#" } : {}) }, { ...l.zij, code: codes.Z, aantal: 2 * n }, ...(maan ? [maan] : []));
+    const voorAchter = (maan ? 1 : 2) - (vanger ? 1 : 0);
+    const naamV = maan ? "deel.modulair.LVachter#" : vanger ? "deel.modulair.LVvoor#" : undefined;
+    uit.karton.push(
+      { ...l.bodem, code: codes.B, aantal: n },
+      ...(voorAchter > 0 ? [{ ...l.voorAchter, code: codes.V, aantal: voorAchter * n, ...(naamV ? { naam: naamV } : {}) }] : []),
+      ...(vanger ? [{ ...l.voorAchter, code: codes.A!, aantal: n, inkepingen: ladeInkepingen(l.voorAchter.lengte, l.voorAchter.breedte, vanger) }] : []),
+      { ...l.zij, code: codes.Z, aantal: 2 * n },
+      ...(maan ? [maan] : []),
+    );
     const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
     const schotIds: string[] = [];
@@ -77,7 +88,7 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       const H = l.hoogte;
       const D = l.diepte;
       // H11.5 (zoals rompBlokken): bodem tussen de wanden, voor- en achterwand over de hele lengte, zijwanden ertussen
-      const naam = { B: `${codes.B}${sfx}`, front: maan ? `${maan.code}${sfx}` : `${codes.V}a${sfx}`, achter: `${codes.V}b${sfx}`, z1: `${codes.Z}a${sfx}`, z2: `${codes.Z}b${sfx}` };
+      const naam = { B: `${codes.B}${sfx}`, front: maan ? `${maan.code}${sfx}` : `${codes.V}a${sfx}`, achter: codes.A ? `${codes.A}${sfx}` : `${codes.V}b${sfx}`, z1: `${codes.Z}a${sfx}`, z2: `${codes.Z}b${sfx}` };
       // GP3: het front met de halve maan is een prisma met de vorm van de plaat (dwars op de schuifrichting)
       const frontBlok = (): Blok3D => {
         if (!maan?.vorm) return blok(naam.front, codes.V, [0, L], [0, H], [0, t]);
@@ -91,7 +102,7 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       const eigen = [
         blok(naam.B, codes.B, [t, L - t], [0, t], [t, D - t]),
         frontBlok(),
-        blok(naam.achter, codes.V, [0, L], [0, H], [D - t, D]),
+        blok(naam.achter, codes.A ?? codes.V, [0, L], [0, H], [D - t, D]),
         blok(naam.z1, codes.Z, [0, t], [0, H], [t, D - t]),
         blok(naam.z2, codes.Z, [L - t, L], [0, H], [t, D - t]),
       ];
