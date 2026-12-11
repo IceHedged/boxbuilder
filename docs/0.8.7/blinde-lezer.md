@@ -188,3 +188,32 @@ Geen fout. Handeling, deel en maat gelijk in alle 13 beelden; 19d toont K2, K3, 
 | G-5 | 11b, 19b | De maat 2,2 in de loep lijkt de groef tussen K1 en K2. | Het is de afstand van de bak tot de rand achter (de zin). Gelijk aan 0.8.5. Open: de maat in de loep een label "rand" geven. |
 | G-6 | 19d | Het label WB1 staat naast het opgeklapte paneel. | WB1 is de strook in de bak, rechts naast het paneel te zien. Geen wijziging. |
 | G-7 | 6b | De lijn van de naam P5 wijst naar de bodem. | De naam staat op het grootste stuk van het vel (BT13). Open, te bekijken met G-6. |
+
+## Stap H – Sieradendoos met ladevanger en Magneetdoos met lade (B-1 t/m B-3)
+
+Steekproef: het recept `vanger1.1` van "Sieradendoos met ladevanger" (2a–2g) en `bak.magneet` van "Magneetdoos met lade" (3a–3g, met B-1 t/m B-3); 14 beelden in `docs/0.8.7/blind-h/`, antwoord `blind-h-antwoord.json`, echte zinnen `blind-h-steekproef.json`.
+
+### Uitkomst: de handelingen gelijk; geen fout in deel of richting
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 2a | Teken op B en LA1 een inkeping af: 70,5 en 70,5 uit het midden, 21,5 en 18,5 hoog. | Teken op B en LA1 de plek van een magneet af, 70,5 in de lengte, 21,5 uit de rand. | gelijk (H-2) |
+| 2b, 3b | Snijd een inkeping van 10,5 × 10,5; pel 1,5 diep. | Snijd een gat van 10,5 × 10,5 (2 keer). | gelijk |
+| 2c, 3c | Zet op de magneet een stip. | Leg een magneet klaar. | **anders (symbool):** het potlood met stip (merk, B-1) leest niet als "stip zetten" (H-1) |
+| 2d, 3d | Lijm de magneet vlak in de inkeping in B / WB1. | Lijm, zet de magneet erin. | gelijk (H-3) |
+| 2e, 3e | Leg een tweede magneet op de eerste en zet er een stip op. | Zet een tweede magneet op de eerste. | gelijk, de stip niet gelezen (H-1) |
+| 2f, 3f | Lijm de tweede magneet vlak in LA1 / K4, met de stip naar beneden. | Lijm de tweede magneet in LA1 / K4. | gelijk; de lijm is te zien (B-3 hersteld) |
+| 2g | Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken. | Leg LA1 op B en wrijf hem aan. | gelijk in deel en plaats; "aandrukken" leest als aanwrijven (H-4) |
+| 3g | Houd K4 tegen B2 en controleer. | Klap K4 tegen WB1 en druk aan. | gelijk (H-4) |
+
+### Punten met voorstel
+
+| Nr | Punt | Voorstel |
+| --- | --- | --- |
+| H-1 | Het symbool "merk" (potlood met stip, B-1, B-2) en "meet na" (↻) staan niet in de legenda; het potlood leest als aftekenen, ↻ als omdraaien. Dat is ook B-10 (O4 16b, "helemaal inschuiven": het symbool is "meet na"). | De legenda krijgt "merk" en "meet na"; "meet na" een eigen teken (liniaal met vinkje) in plaats van ↻. Vraag aan de gebruiker (tekening, W4). |
+| H-2 | "70,5 uit het midden": het midden van de plaat is niet getekend; de maat lijkt nergens aan vast te zitten. | Een middenlijn (streep-punt) bij een maat "uit het midden". |
+| H-3 | Na 2b/3b is de inkeping niet meer getekend; de lijm lijkt naast het gat te liggen. | De inkeping als dunne lijn blijven tekenen tot de magneet erin zit. |
+| H-4 | Bij g (de proef) leest het symbool "aandrukken" als aanwrijven of lijmen. | Het symbool "controleren" bij g; of de zin houden en de lezer volgt de tekst. |
+| H-5 | 3f heeft loep 3:1, de andere loepen van stap 3 4:1. | Geen: de loep kiest de kleinste vergroting waarin het deel past. |
+
+Geen fout in deel, plaats of richting; de punten H-1 t/m H-4 zijn open (tabel Open).

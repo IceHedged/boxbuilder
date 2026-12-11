@@ -44,20 +44,20 @@
 <rect x="89.237" y="111.956" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
 <text x="91.217" y="113.111" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">264</text>
 <line x1="88.337" y1="113.111" x2="28" y2="113.111" stroke="#1d4e89" stroke-width="0.2" stroke-dasharray="2 0.8 0.4 0.8" data-inkeping="middenlijn"/>
-<path d="M42.438 72.303 L42.438 77.96 L36.781 77.96 L36.781 72.303 Z" fill="white" fill-opacity="0.6" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>
-<line x1="39.609" y1="113.111" x2="39.609" y2="75.131" stroke="#1d4e89" stroke-width="0.15"/>
-<rect x="40.209" y="93.021" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
-<text x="42.337" y="94.121" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="midden">70,5</text>
-<line x1="28" y1="75.131" x2="39.609" y2="75.131" stroke="#1d4e89" stroke-width="0.15"/>
-<rect x="31.145" y="72.731" width="5.32" height="2.2" fill="white" fill-opacity="0.85"/>
-<text x="33.805" y="73.831" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="rand">21,55</text>
-<path d="M42.438 148.263 L42.438 153.919 L36.781 153.919 L36.781 148.263 Z" fill="white" fill-opacity="0.6" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>
-<line x1="39.609" y1="113.111" x2="39.609" y2="151.091" stroke="#1d4e89" stroke-width="0.15"/>
-<rect x="40.209" y="131.001" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
-<text x="42.337" y="132.101" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="midden">70,5</text>
-<line x1="28" y1="151.091" x2="39.609" y2="151.091" stroke="#1d4e89" stroke-width="0.15"/>
-<rect x="31.145" y="148.691" width="5.32" height="2.2" fill="white" fill-opacity="0.85"/>
-<text x="33.805" y="149.791" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="rand">21,55</text>
+<path d="M42.411 72.303 L42.411 77.96 L36.754 77.96 L36.754 72.303 Z" fill="white" fill-opacity="0.6" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>
+<line x1="39.582" y1="113.111" x2="39.582" y2="75.131" stroke="#1d4e89" stroke-width="0.15"/>
+<rect x="40.182" y="93.021" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
+<text x="42.31" y="94.121" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="midden">70,5</text>
+<line x1="28" y1="75.131" x2="39.582" y2="75.131" stroke="#1d4e89" stroke-width="0.15"/>
+<rect x="31.663" y="72.731" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
+<text x="33.791" y="73.831" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="rand">21,5</text>
+<path d="M42.411 148.263 L42.411 153.919 L36.754 153.919 L36.754 148.263 Z" fill="white" fill-opacity="0.6" stroke="#1d4e89" stroke-width="0.3" data-inkeping="omtrek"/>
+<line x1="39.582" y1="113.111" x2="39.582" y2="151.091" stroke="#1d4e89" stroke-width="0.15"/>
+<rect x="40.182" y="131.001" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
+<text x="42.31" y="132.101" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="midden">70,5</text>
+<line x1="28" y1="151.091" x2="39.582" y2="151.091" stroke="#1d4e89" stroke-width="0.15"/>
+<rect x="31.663" y="148.691" width="4.256" height="2.2" fill="white" fill-opacity="0.85"/>
+<text x="33.791" y="149.791" font-family="sans-serif" font-size="1.9" fill="#1d4e89" text-anchor="middle" dominant-baseline="central" data-inkeping-maat="rand">21,5</text>
 <text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
 <text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">B</text>
 <text x="217" y="35" font-family="sans-serif" font-size="2.3" >112 × 264</text>

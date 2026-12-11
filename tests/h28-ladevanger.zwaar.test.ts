@@ -8,6 +8,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { matrix087Vanger } from "./helpers/composities";
 
 const tk = teksten("nl");
 const gemaakt = new Map<string, ReturnType<typeof maakBeeldmodel> & { r: ReturnType<typeof berekenTemplate> }>();
@@ -97,3 +98,16 @@ describe("MG10, MG25: het recept van de ladevanger, per paar", () => {
     }
   });
 });
+
+describe("Matrix (bouwplan 0.8.7, stap H): de reeks met een ladevanger", () => {
+  it("matrix087Vanger: elk ontwerp heeft een ladevanger, of (de lade werd later te laag, MG6) de melding met de remedie", () => {
+    const reeks = matrix087Vanger();
+    expect(reeks.length).toBeGreaterThan(20);
+    const zonder = reeks.filter((c) => {
+      const r = berekenTemplate(c.maak());
+      return !r.vangers?.length && !r.meldingen.some((m) => m.code === "magneet-lade-laag");
+    }).map((c) => c.id);
+    expect(zonder).toEqual([]);
+  });
+});
+

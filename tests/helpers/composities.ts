@@ -395,6 +395,37 @@ export function matrix087Magneet(): Compositie[] {
   });
 }
 
+/**
+ * Bouwplan 0.8.7, stap H (MG22, MU41): de combinaties van MT12 met een lade, met een ladevanger op die lade (om en om
+ * magneet + magneet en magneet + staalplaatje). Een eigen reeks (ids `modulair-lv-NNN@maat`); de nummers van 0.8.6
+ * blijven gelijk (zoals V171).
+ */
+export function matrix087Vanger(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.lade !== "geen")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-lv-${String(i + 1).padStart(3, "0")}`;
+      const maak = () => {
+        const stappen = stappenCombinatie086(c);
+        const k = stappen.findIndex(([g]) => g.soort === "lade");
+        stappen.splice(k + 1, 0, [{ soort: "magneet", ...(i % 2 ? { paar: "staal" as const } : {}) }, stappen[k]![1]]);
+        return stappen.reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, kaart));
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak };
+    })
+    // alleen waar de lade er staat (in sommige combinaties weigert het gereedschap haar al, MT12)
+    .filter((x) => heeftLade(x.maak()));
+}
+
+/** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
+function heeftLade(o: Ontwerp): boolean {
+  const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>
+    !!r && Object.values(r.inhoud).some((l) => l.some((n) => n.module?.soort === "lade" || zoek(n.ruimte as never)));
+  return zoek(o.modulair?.ruimte as never);
+}
+
 export function maakCombinatie086(c: Combinatie086, maat: (typeof MODULAIR_MATEN)[number], naam: string): Ontwerp {
   return stappenCombinatie086(c).reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam));
 }
