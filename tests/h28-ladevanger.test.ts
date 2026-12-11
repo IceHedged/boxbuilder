@@ -56,12 +56,14 @@ describe("MD24: Lade.vanger in het ontwerp en in het bestand", () => {
 });
 
 describe("MG26: een magneet op een module is een keuze; standaard geen", () => {
-  it("MG26: geen enkele kaart of voorbeeld heeft een ladevanger, behalve het voorbeeld voor de PDF", () => {
+  it("MG26: geen enkele kaart of voorbeeld heeft een ladevanger, behalve de voorbeelden voor de PDF (stap H en I)", () => {
+    // stap I: de Theedoos met magneten (3 dekseltjes) en de Doos met luikjes met een magneet op het deurtje
+    const pdf: Record<string, number> = { sieradendoosVanger: 1, theedoosMagneet: 3, luikjesMagneet: 1 };
     for (const naam of Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]) {
       const r = berekenTemplate(voorbeeld(naam, "nl"));
-      expect(r.vangers?.length ?? 0, naam).toBe(naam === "sieradendoosVanger" ? 1 : 0);
+      expect(r.vangers?.length ?? 0, naam).toBe(pdf[naam] ?? 0);
     }
-    expect(VOORBEELDEN.sieradendoosVanger.kaart).toBe(false);
+    for (const naam of Object.keys(pdf)) expect(VOORBEELDEN[naam as keyof typeof VOORBEELDEN].kaart, naam).toBe(false);
   });
 
   it("MG26: de Magneetdoos met lade: 0 paren op de lade; met de ladevanger 2", () => {

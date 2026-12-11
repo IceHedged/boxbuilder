@@ -91,7 +91,7 @@
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
   import { celVanBlok, deurGereedschap, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, volgendeGreep, type Keuze } from "../../kern/modulair/bediening";
-  import { sleepVanger, vangerAs, vangerBlokken } from "../../kern/modulair/module/vanger";
+  import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
   import { sleepMagneet, magneetVan } from "../../kern/bouwstenen/magneet";
@@ -745,14 +745,15 @@
           const n = /^vanger(\d+)\.(\d+)l?$/.exec(b.id);
           // de ids tellen vanaf 1 (vanger1.1); de sleutel vanaf 0: "vanger.paar"
           const v = n ? resultaat.vangers?.[Number(n[1]) - 1] : undefined;
-          return n && v && gereedschap === "sluiting" ? { ...b, sleep: { soort: "vanger", sleutel: `${Number(n[1]) - 1}.${Number(n[2]) - 1}`, as: vangerAs(v.kant), as2: 1, begin: 0 } } : b;
+          // MU41 (stap I): langs de assen van het paar (een klep ligt plat: x en z; een deurtje staat: langs de wand en y)
+          return n && v && gereedschap === "sluiting" ? { ...b, sleep: { soort: "vanger", sleutel: `${Number(n[1]) - 1}.${Number(n[2]) - 1}`, as: vangerAssen(v).a, as2: vangerAssen(v).h, begin: 0 } } : b;
         })
       : [],
   );
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
   // MU41: ook een modulaire doos met een lade (de ladevanger)
-  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || (!!staat.ontwerp.modulair && !!resultaat.modulair?.lades?.length));
+  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar
@@ -1467,7 +1468,8 @@
         {#if vk}
           <!-- MU41 (bouwplan 0.8.7): de ladevanger van de gekozen lade: aan/uit, magneet, paar, Automatisch (elke chip door pasToe) -->
           <span class="vanger" data-vanger={gekozenCel}>
-            {@render keuzeChip(vk.aan, t("box.vanger.aan"), "data-vanger-aan")}
+            <!-- MU41 (stap I): op een klep, dekseltje of deurtje heet de chip "Magneet" -->
+            {@render keuzeChip(vk.aan, t(vk.module === "lade" ? "box.vanger.aan" : "box.vanger.magneet"), "data-vanger-aan")}
             {#if vk.magneten.length}
               <!-- MG4: de magneet als keuzelijst (vier chips passen niet op één regel); elke keuze door pasToe -->
               <Keuzelijst testid="vanger-magneet" label={t("sluitingpaneel.magneet")} waarde={vk.magneten.find((k) => k.aan)?.waarde ?? ""}
@@ -1482,7 +1484,7 @@
             {#each vk.paren as k (k.waarde)}{@render keuzeChip(k, t(k.waarde === "staal" ? "box.vanger.paarStaal" : "box.vanger.paarMagneet"), "data-vanger-paar")}{/each}
             {#if vk.aan.aan}{@render keuzeChip(vk.automatisch, t("sluitingpaneel.automatisch"), "data-vanger-auto")}{/if}
           </span>
-        {:else if modulair && resultaat.modulair?.lades?.length && !resultaat.magneet}
+        {:else if modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) && !resultaat.magneet}
           <span class="zacht">{t("box.hulp.vanger")}</span>
         {/if}
         {#if !vk}<span class="zacht">{t(resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>{/if}
@@ -1738,7 +1740,7 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && resultaat.modulair?.lades?.length ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
+    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>

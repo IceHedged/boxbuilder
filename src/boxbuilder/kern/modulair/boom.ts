@@ -38,6 +38,8 @@ export interface Dek {
   knop?: KnopMaat;
   /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
+  /** MD24, MG23 (bouwplan 0.8.7): een magneet onder de vrije rand van een klep of een dekseltje; ontbreekt = geen (MG26). */
+  magneet?: ModuleMagneet;
 }
 
 /** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
@@ -155,6 +157,8 @@ export interface Deur {
   greep?: DekGreep;
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
+  /** MD24, MG24 (bouwplan 0.8.7): een magneet in de aanslag van het deurtje; ontbreekt = geen (MG26). */
+  magneet?: ModuleMagneet;
 }
 
 /** DT1 (MD10): het deurtje van een cel. */

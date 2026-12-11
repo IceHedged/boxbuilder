@@ -6,7 +6,7 @@
 // in de lade · (g) de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand. Bij magneet +
 // staalplaatje (MG3) vervallen (c) en (e). Geen DOM.
 import { inkepingVan } from "../bouwstenen/magneet";
-import { vangerBlokken } from "../modulair/module/vanger";
+import { vangerAssen, vangerBlokken } from "../modulair/module/vanger";
 import { transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { Beeld, BeeldDeel, BeeldMaat, DeelRol, Richtlijn, Tekst } from "./handeling";
 import { maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
@@ -17,16 +17,14 @@ import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "./rec
 const TUSSEN = 20;
 const OP: Vec3 = [0, 1, 0];
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
-const RICHTING: Record<string, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 const kruis = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /**
- * De draaiing die een staande plaat plat legt: de normaal `n` van de kant met de magneet wijst omhoog, de onderrand naar
- * de lezer (+z) en de as langs de plaat (van links naar rechts, gezien vanaf die kant) langs +x.
+ * De draaiing die een plaat plat legt: de normaal `n` van de kant met de magneet wijst omhoog, de richting `onder` naar
+ * de lezer (+z; bij een staande plaat de onderrand, bij een klep of deurtje de vrije rand) en n × onder langs +x.
  */
-function platLeggen(n: Vec3): [Vec3, Vec3, Vec3] {
-  const u = kruis([0, 1, 0], n);
-  return [u, n, [0, -1, 0]];
+function platLeggen(n: Vec3, onder: Vec3): [Vec3, Vec3, Vec3] {
+  return [kruis(n, onder), n, onder];
 }
 const mat = (rij: [Vec3, Vec3, Vec3], t: Vec3): Mat => [rij[0][0], rij[0][1], rij[0][2], t[0], rij[1][0], rij[1][1], rij[1][2], t[1], rij[2][0], rij[2][1], rij[2][2], t[2]];
 
@@ -43,9 +41,13 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   const inWand0 = alle.find((b) => b.id === `vanger${sv.index + 1}.${sv.paar + 1}`);
   const inLade0 = alle.find((b) => b.id === `vanger${sv.index + 1}.${sv.paar + 1}l`);
   if (!wand0 || !lade0 || !inWand0 || !inLade0) throw new Error(`H28, MG22: de achtergrens ${v.wand}, de lade ${v.lade} of een magneet ontbreekt (${c.stap.id})`);
-  const n = RICHTING[v.kant]!;
-  const rijW = platLeggen(n);
-  const rijL = platLeggen(maal(n, -1));
+  // de normaal van de wand wijst naar de lade (tegen `naar` in); die van de lade naar de wand
+  const as = vangerAssen(v);
+  const N: Vec3 = [0, 0, 0];
+  N[as.d] = as.naar;
+  const module = v.module === "klep" || v.module === "deur";
+  const rijW = platLeggen(maal(N, -1), as.onder);
+  const rijL = platLeggen(N, as.onder);
   // de achtergrens plat, op de tafel (y = 0), midden op x = 0, de onderrand op z = 0
   const rw = transformeer(wand0, mat(rijW, [0, 0, 0]));
   const Mw = mat(rijW, [-(rw.min[0] + rw.max[0]) / 2, -rw.min[1], -rw.max[2]]);
@@ -87,12 +89,14 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   const ml = aftekenen(ladePlat, opLade, [1, 0, 0], false);
   const hoogte = { yw: g(mw.y), yl: g(ml.y) };
   // BC22: ten hoogste 15 woorden; een gelijke afstand uit het midden (de gewone stand) één keer
+  // MG23, MG24: een klep of deurtje ligt met de vrije rand naar de lezer: de maat is "van de rand", niet "hoog"
+  const rand = module ? "Rand" : "";
   const zinA: Tekst =
     mw.x === 0 && ml.x === 0
-      ? zin("beeld.vangerAftekenenMidden", { ...namen, ...hoogte })
+      ? zin(`beeld.vangerAftekenen${rand}Midden`, { ...namen, ...hoogte })
       : g(mw.x) === g(ml.x)
-        ? zin("beeld.vangerAftekenen", { ...namen, x: g(mw.x), ...hoogte })
-        : zin("beeld.vangerAftekenenApart", { ...namen, xw: g(mw.x), xl: g(ml.x), ...hoogte });
+        ? zin(`beeld.vangerAftekenen${rand}`, { ...namen, x: g(mw.x), ...hoogte })
+        : zin(`beeld.vangerAftekenen${rand}Apart`, { ...namen, xw: g(mw.x), xl: g(ml.x), ...hoogte });
   // bouwplan 0.8.6, B-1 (blinde lezer): aftekenen is merken: het symbool "merk" naast "meet na"
   const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [namen.wand, namen.lade], delen: platen("actie", "actie"), symbolen: [{ soort: "merk" }, { soort: "meetNa" }] });
   a.richtlijnen = lijnen;
@@ -115,7 +119,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
     const los = verplaats([inWand], [wandPlat.max[0] + AFSTAND + v.l / 2 - middenVan([inWand])[0], -inWand.min[1], 0])[0]!;
     const stip = stipOp(los, 1);
     // bouwplan 0.8.6, MH9: een stip zetten is merken met potlood: het symbool "merk" en geen pijl
-    const cc = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(los, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
+    const cc = uit.voeg({ soort: "controleren", zin: zin(module ? "beeld.vangerStipModule" : "beeld.vangerStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(los, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
     cc.actieNaam = { sleutel: "rolkort.magneet" };
     cc.loepDelen = [los.id, stip.id];
   }

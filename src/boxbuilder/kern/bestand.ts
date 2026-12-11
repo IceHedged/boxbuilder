@@ -86,6 +86,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 greep: z.enum(["lipje", "knop"]).optional(),
                 knop: knopMaat.optional(),
                 speling: parameter(nietNegatief).optional(),
+                // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
+                magneet: moduleMagneet.optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
@@ -95,6 +97,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 scharnier: z.enum(["links", "rechts"]),
                 greep: z.enum(["lipje", "knop"]).optional(),
                 knop: knopMaat.optional(),
+                // bouwplan 0.8.7, MD24, MG24: de magneet in de aanslag
+                magneet: moduleMagneet.optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD13: de eigen ruimte van de cel

@@ -18,7 +18,7 @@ import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
 import type { Gat, Inkeping, Punt2 } from "../bouwstenen/karton";
-import { bouwVangers, voegHulpmiddelToe } from "./module/vanger";
+import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vanger";
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
@@ -82,6 +82,12 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
   // MG22, MG25 (bouwplan 0.8.7): de ladevangers: de magneten in de achterwand van de lade en in de achtergrens
   const vanger = bouwVangers(mod.plan.lades ?? [], [...wanden.blokken, ...mod.blokken], t, p);
+  // MG23, MG24 (bouwplan 0.8.7, stap I): de magneten op de kleppen, dekseltjes en deurtjes, na de ladevangers
+  const opModule = bouwModuleVangers(mod.plan.kleppen ?? [], mod.plan.deuren ?? [], mod.blokken, t, p);
+  vanger.vangers.push(...opModule.vangers);
+  vanger.meldingen.push(...opModule.meldingen);
+  for (const h of opModule.hulpmiddelen) voegHulpmiddelToe(vanger.hulpmiddelen, h);
+  for (const [code, lijst] of opModule.inkepingen) vanger.inkepingen.set(code, [...(vanger.inkepingen.get(code) ?? []), ...lijst]);
   meldingen.push(...vanger.meldingen);
   const hulpmiddelen = [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen].map((h) => ({ ...h }));
   for (const h of vanger.hulpmiddelen) voegHulpmiddelToe(hulpmiddelen, h);

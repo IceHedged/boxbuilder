@@ -419,6 +419,38 @@ export function matrix087Vanger(): Compositie[] {
     .filter((x) => heeftLade(x.maak()));
 }
 
+/**
+ * MT31, MG23, MG24 (bouwplan 0.8.7, stap I): de paarsgewijze combinaties van 0.8.6 met een dekseltje, een klep of een
+ * deurtje, met een magneet erop (het gereedschap Sluiting op die cel, MU41; om en om magneet + magneet en magneet +
+ * staalplaatje). Een eigen reeks (ids `modulair-mm-NNN@maat`); de nummers van 0.8.6 blijven gelijk. Alleen waar het
+ * gereedschap ten minste één magneet aannam (een cel korter dan 60 weigert, MG23).
+ */
+export function matrix087Module(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.dek.startsWith("los") || c.dek.startsWith("klep") || c.deur !== "geen")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-mm-${String(i + 1).padStart(3, "0")}`;
+      const loop = () => {
+        const stappen = stappenCombinatie086(c);
+        const cellen = [...new Set(stappen.filter(([g]) => g.soort === "deur" || (g.soort === "dek" && /los|klep/.test(JSON.stringify(g)))).map(([, pad]) => pad))];
+        let o = basisdoos(maat, kaart);
+        for (const [g, pad] of stappen) o = metGereedschap(o, g, pad).o;
+        let aangenomen = 0;
+        for (const pad of cellen) {
+          const na = metGereedschap(o, { soort: "magneet", ...(i % 2 ? { paar: "staal" as const } : {}) }, pad);
+          if (!na.geweigerd) aangenomen++;
+          o = na.o;
+        }
+        return { o, aangenomen };
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => loop().o, aangenomen: () => loop().aangenomen };
+    })
+    .filter((x) => x.aangenomen() > 0)
+    .map(({ aangenomen: _a, ...x }) => x);
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

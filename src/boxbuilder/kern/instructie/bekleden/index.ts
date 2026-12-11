@@ -909,6 +909,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // H27, MR2, MR23: een steun gebruikt het recept van het schot; de zin noemt de steun
       // DR2 (bouwplan 0.8.6): een richel ook, en de zin noemt de richel
       // DT5 (blinde lezer J): de aanslag van een deurtje ook, en de zin noemt de aanslag
+      // MG23 (blinde lezer I, I-1): de magneetsteun ook, en de zin noemt de magneetsteun
+      if (zinR.sleutel === "beeld.schotFlappen" && x?.id.startsWith("magneetsteun.")) zinR = { ...zinR, sleutel: "beeld.magneetsteunFlappen" };
       if (zinR.sleutel === "beeld.schotFlappen" && x?.soort === "steun") zinR = { ...zinR, sleutel: x.id.startsWith("richels.") ? "beeld.richelFlappen" : x.id.startsWith("aanslag.") ? "beeld.aanslagFlappen" : "beeld.steunFlappen" };
       // KP4 (blinde lezer F): de scharniersteun hangt onder de klep; zijn vel gaat om de vrije rand, onderaan
       if (zinR.sleutel === "beeld.vouwOverRand" && (c.r.modulair?.kleppen ?? []).some((k) => v?.id === `${k.id}.scharniersteun`)) zinR = { ...zinR, sleutel: "beeld.vouwOverOnderrand" };

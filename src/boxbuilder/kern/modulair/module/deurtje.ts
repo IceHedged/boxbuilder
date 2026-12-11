@@ -2,7 +2,11 @@
 import { binnen, buiten, vlak } from "../../bekleding/vlakken";
 import { plaat } from "../../bouwstenen/karton";
 import { schotDikte } from "../../bouwstenen/schotten";
-import { blokTussen, type Blok3D, type Vec3 } from "../../ruimte";
+import { blokTussen, prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../../ruimte";
+import type { Punt2 } from "../../bouwstenen/karton";
+import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
+import type { ModuleMagneet } from "../boom";
+import { moduleMagneet } from "./vanger";
 import { STROOK_PER_KANT } from "../../scharnieren";
 import { deurSpleet, type CelMaten, type RuimteMaten } from "../cellen";
 import type { DeurScharnier, Kant } from "../boom";
@@ -24,6 +28,8 @@ export const DEUR_HOEK = (110 * Math.PI) / 180;
 
 /** DT5 (voorstel, besluit V23): de aanslag is 10 breed; 5 ervan ligt voor de opening. */
 export const AANSLAG = { breedte: 10, voor: 5 } as const;
+
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** H1, bakBlokken: de wandplaat van de basisdoos per kant (zoals WAND in bouw.ts). */
 const WANDPLAAT: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
@@ -75,6 +81,35 @@ function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; ex
 }
 
 /**
+ * MG24, V152 (bouwplan 0.8.7, stap I): de aanslag met een magneet: één plaat, met een uitstek van (grootste maat + 10)
+ * hoog, in de hoogte in het midden van het deurtje. Voor de opening ligt zij (de spleet aan de vrije rand + 10 + 10),
+ * naar boven op 0,5; achter de wand blijft zij zoals DT5. Het uitstek ligt aan de kant van de opening. De vorm in de
+ * assen van de wand (X, Y vanaf de onderkant van de aanslag), linksom. Voorbeeld: DE1: 1,6 + 20 = 21,6 → 22; 22 + 3 = 25.
+ */
+function aanslagMetUitstek(d: NonNullable<CelMaten["deur"]>, a: ReturnType<typeof aanslagVan>, deurX: [number, number], ym: number, bron: ModuleMagneet): { X: [number, number]; lengte: number; vorm: [number, number][]; uitstek: { breedte: number; hoogte: number } } {
+  const m = moduleMagneet(bron);
+  const afstand = Math.max(magneetRand(m), magneetRand(klepDeel(m)));
+  const links = d.bron.scharnier !== "rechts";
+  const gb = d.gebied;
+  const e = links ? gb.x1 : gb.x0;
+  const spleet = links ? e - deurX[1] : deurX[0] - e;
+  const voor = rondKarton(spleet + 2 * afstand, "om");
+  const X: [number, number] = links ? [e - voor, a.X[1]] : [a.X[0], e + voor];
+  const lengte = X[1] - X[0];
+  const H = a.hoogte;
+  const U = Math.min(H, 2 * magneetRand(m));
+  const u0 = Math.max(0, Math.min(H - U, ym - gb.y0 - U / 2));
+  const u1 = u0 + U;
+  // de strook (zonder uitstek) in de assen van de plaat
+  const s0 = a.X[0] - X[0];
+  const s1 = a.X[1] - X[0];
+  const vorm: [number, number][] = links
+    ? [[0, u0], [s0, u0], [s0, 0], [lengte, 0], [lengte, H], [s0, H], [s0, u1], [0, u1]]
+    : [[0, 0], [s1, 0], [s1, u0], [lengte, u0], [lengte, u1], [s1, u1], [s1, H], [0, H]];
+  return { X, lengte, vorm, uitstek: { breedte: links ? s0 : lengte - s1, hoogte: U } };
+}
+
+/**
  * H27, DT2–DT7, GP1–GP4 (bouwplan 0.8.6): de deurtjes. De opening en het karton van het deurtje komen uit cellen.ts.
  * Het deurtje ligt vlak met de buitenkant van de wand (K4), aan de scharnierzijde op de spleet g = t + 1 van de beklede
  * opening, in de hoogte midden in de opening. Twee stroken linnen (DT4): buiten op het kale karton (onder het papier,
@@ -91,7 +126,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     const d = c.cel.deur!;
     const greep = dekGreep(d.bron.greep);
     const a = aanslagVan(d);
-    const sleutel = [d.kant, d.plaat.lengte, d.plaat.hoogte, d.bron.scharnier, greep, greep === "knop" ? JSON.stringify(knopMaat(d.bron.knop)) : "", a.lengte, a.hoogte].join("|");
+    const sleutel = [d.kant, d.plaat.lengte, d.plaat.hoogte, d.bron.scharnier, greep, greep === "knop" ? JSON.stringify(knopMaat(d.bron.knop)) : "", a.lengte, a.hoogte, JSON.stringify(d.bron.magneet ?? null)].join("|");
     const x = groepen.find((y) => y.sleutel === sleutel);
     if (x) x.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -112,7 +147,16 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     // DT4, BB8: de strook = de spleet g + 2 × 10; lengte = het deurtje − 4
     const linnen = { breedte: g + 2 * STROOK_PER_KANT, lengte: H - 4 };
     const n = gr.cellen.length;
-    const soort: DeurSoort = { id, code, lengte: L, hoogte: H, scharnier, greep, ...(knop ? { knop } : {}), linnen, spleet: { bekleed: g, kaal: g + 2 * p }, aanslag: { id: `aanslag.${id}`, code: aCode, lengte: a0.lengte, hoogte: a0.hoogte }, exemplaren: [] };
+    // MG24: met een magneet krijgt de aanslag een uitstek (de maat van het eerste exemplaar; gelijke deurtjes zijn gelijk)
+    const bronM = eerste.bron.magneet;
+    const metUitstek = (d: NonNullable<CelMaten["deur"]>) => {
+      if (!bronM) return undefined;
+      const X0 = scharnier === "links" ? d.gebied.x0 + p + g + p : d.gebied.x1 - p - g - p - L;
+      return aanslagMetUitstek(d, aanslagVan(d), [X0, X0 + L], (d.gebied.y0 + d.gebied.y1) / 2, bronM);
+    };
+    const u0 = metUitstek(eerste);
+    const soort: DeurSoort = { id, code, lengte: L, hoogte: H, scharnier, greep, ...(knop ? { knop } : {}), linnen, spleet: { bekleed: g, kaal: g + 2 * p }, aanslag: { id: `aanslag.${id}`, code: aCode, lengte: u0?.lengte ?? a0.lengte, hoogte: a0.hoogte }, ...(u0 && bronM ? { magneet: { bron: bronM, uitstek: u0.uitstek } } : {}), exemplaren: [] };
+    let vormKarton: Punt2[] | undefined;
     const deurIds: string[] = [];
     const aanslagIds: string[] = [];
     gr.cellen.forEach((c, e) => {
@@ -131,7 +175,19 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       const blokken = [blok];
       // DT5: de aanslag op het binnenpapier van de wand (p), zelf bekleed (p)
       const a = aanslagVan(d);
-      const aBlok = wandBlok(w, `${aCode}${letter(e)}`, aCode, GROEP_AANSLAG, a.X, [gb.y0, gb.y0 + a.hoogte], [t + 2 * p, 2 * t + 2 * p]);
+      const u = metUitstek(d);
+      let aBlok = wandBlok(w, `${aCode}${letter(e)}`, aCode, GROEP_AANSLAG, u ? u.X : a.X, [gb.y0, gb.y0 + a.hoogte], [t + 2 * p, 2 * t + 2 * p]);
+      if (u) {
+        // MG24: één plaat met een vorm: een prisma langs de dikte (de normaal van de wand); de vorm van het karton in de
+        // assen van de wereld vanaf het minimum (zoals de inkepingen van de magneet)
+        const as: 0 | 2 = kant === "voor" || kant === "achter" ? 2 : 0;
+        const [p0, p1] = vlakAssen(as);
+        const wereld = u.vorm.map(([x, y]) => w(u.X[0] + x, gb.y0 + y, t + 2 * p));
+        const diep = [w(0, 0, t + 2 * p)[as]!, w(0, 0, 2 * t + 2 * p)[as]!] as const;
+        aBlok = { ...prismaBlok(aBlok.id, aCode, GROEP_AANSLAG, as, wereld.map((q) => [q[p0]!, q[p1]!]), diep[0], diep[1]) };
+        const la = as === 2 ? 0 : 2;
+        vormKarton ??= wereld.map((q) => [r6(q[la]! - aBlok.min[la]!), r6(q[1] - aBlok.min[1])] as Punt2);
+      }
       uit.blokken.push(aBlok);
       aanslagIds.push(aBlok.id);
       // GP2 (voor een deurtje): het lipje in het midden van de vrije rand: 15 gelijmd op de binnenkant (onder de spiegel),
@@ -204,7 +260,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     });
     // DT3: het karton van het deurtje; DT5: de aanslag
     uit.karton.push({ ...plaat(code, L, H, "in"), exact: { lengte: eerste.plaat.exact.lengte, breedte: eerste.plaat.exact.hoogte }, aantal: n });
-    uit.karton.push({ ...plaat(aCode, a0.lengte, a0.hoogte, "in"), exact: a0.exact, aantal: n });
+    uit.karton.push({ ...plaat(aCode, soort.aanslag.lengte, a0.hoogte, "in"), exact: u0 ? { lengte: u0.lengte, breedte: a0.exact.breedte } : a0.exact, aantal: n, ...(vormKarton ? { vorm: vormKarton } : {}) });
     // DT6, N54: een eigen vel buiten (omslag 15 aan de drie vrije randen, geen omslag aan de scharnierrand) en een spiegel
     // binnen, 2 van de rand
     const k0 = gr.cellen[0]!.cel.deur!.kant;
@@ -229,9 +285,10 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       }),
       // V101 (voorstel): de aanslag bekleed als een steun (MR2): papier (lengte + 2 × 8) × (2 × breedte + t), over de rand
       // bij de opening
-      vlak(`${id}.aanslag`, "schotten", "schotpapier", { Lo: a0.hoogte, Wo: ts, Ho: a0.lengte }, aanslagIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
+      // MG24: met een magneet de hele aanslag (met het uitstek)
+      vlak(`${id}.aanslag`, "schotten", "schotpapier", { Lo: a0.hoogte, Wo: ts, Ho: soort.aanslag.lengte }, aanslagIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
         zichtbaar: "open",
-        extra: { schotten: [{ code: aCode, lengte: a0.hoogte + 2 * 8, breedte: 2 * a0.lengte + t, aantal: n }] },
+        extra: { schotten: [{ code: aCode, lengte: a0.hoogte + 2 * 8, breedte: 2 * soort.aanslag.lengte + t, aantal: n }] },
       }),
     );
     // DT4: de twee stroken (× n) op de pagina Linnen; elk een eigen vlak, zodat elke strook bij haar samenvoeging hoort

@@ -113,6 +113,17 @@ export interface VangerResultaat {
   randLade: number;
   /** MU41: de achterwand van de lade (lengte langs de wand, hoogte), voor het slepen binnen MG6. */
   achterwand: { lengte: number; hoogte: number };
+  /**
+   * MG23, MG24 (bouwplan 0.8.7, stap I): de module van het paar; ontbreekt = de lade. Bij een klep (of dekseltje) is
+   * `lade` de klep en `wand` het magneetvlak; bij een deurtje is `lade` het deurtje en `wand` de aanslag.
+   */
+  module?: "lade" | "klep" | "deur";
+  /**
+   * De assen van de platen (ontbreekt bij een lade: zie `vangerAssen`): x langs `a` en y langs `h`, elk vanaf het minimum
+   * van de plaat; `d` de dikte; `naar` = de richting (langs d) van de plaat `lade` naar de plaat `wand`; `onder` = de
+   * richting die op tafel naar de lezer wijst (het recept).
+   */
+  assen?: { a: 0 | 1 | 2; h: 0 | 1 | 2; d: 0 | 1 | 2; naar: 1 | -1; onder: [number, number, number] };
 }
 
 /** GV3, H28 MG4: een hulpmiddel in de stuklijst (de mal van de ladekast; magneten en staalplaatjes met dikte en vorm). */

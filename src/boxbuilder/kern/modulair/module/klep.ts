@@ -8,6 +8,9 @@ import { type CelMaten } from "../cellen";
 import type { Kant } from "../boom";
 import { dekGreep, knopMaat, LIPJE } from "../grepen";
 import { type Steun } from "../steun";
+import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
+import { rondKarton } from "../../afronden";
+import { moduleMagneet } from "./vanger";
 import { knopBlok, lipjeBlokken, voegKnopToe } from "./greep";
 import { steunRechthoek } from "./drager";
 import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
@@ -58,13 +61,13 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : ""].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null)].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
   }
   const aantal = { los: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "los").length, klep: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "klep").length };
-  const nr = { los: 0, klep: 0, ks: 0 };
+  const nr = { los: 0, klep: 0, ks: 0, mv: 0 };
   for (const g of groepen) {
     const eerste = g.cellen[0]!;
     const bron = eerste.cel.bron.dek!;
@@ -100,6 +103,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     };
     const plaatIds: string[] = [];
     const ksIds: string[] = [];
+    // MG23: het magneetvlak en zijn steun (karton), per exemplaar
+    const mvIds: string[] = [];
+    const msIds: string[] = [];
+    const mvCode = bron.magneet ? `MV${++nr.mv}` : undefined;
+    const msCode = mvCode?.replace("MV", "MS");
     g.cellen.forEach((c, e) => {
       const dm = c.cel.dek!;
       const o = c.oorsprong;
@@ -135,8 +143,22 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       }
       // GP2, KP3: het lipje in het midden van de vrije rand. Een klep: tegenover het scharnier. Een dekseltje: de eerste
       // rand (voor, rechts, achter, links) zonder deksteun.
-      const vrij: Kant = kant ? TEGENOVER[kant] : ((["voor", "rechts", "achter", "links"] as const).find((z) => !deksteunen(c).some((s) => s.zijde === z)) ?? "voor");
+      const vrij: Kant = vrijeZijde(kant, new Set(deksteunen(c).map((s) => s.zijde)));
       if (greep === "lipje") blokken.push(...lipjeBlokken(plaatBlok, vrij, t, p, uit));
+      // MG23, V151, V154: het magneetvlak onder de vrije rand (klep: tegenover het scharnier; dekseltje: de rand met de greep)
+      if (bron.magneet && mvCode && msCode) {
+        const mv = magneetvlak(c, plaatBlok, vrij, dragers, uit.blokken, bron.magneet, y0, t, p);
+        if (mv) {
+          const vlakBlok = blokTussen(`${mvCode}${letter(e)}`, mvCode, GROEP_STEUN, mv.vlak.min, mv.vlak.max);
+          const steunBlok = blokTussen(`${msCode}${letter(e)}`, msCode, GROEP_STEUN, mv.steun.min, mv.steun.max);
+          uit.blokken.push(steunBlok, vlakBlok);
+          mvIds.push(vlakBlok.id);
+          msIds.push(steunBlok.id);
+          plaats.magneet = { vlak: vlakBlok.id, steun: steunBlok.id, vrij };
+          soort.magneet ??= { bron: bron.magneet, vlak: { id: `magneetvlak.${id}`, code: mvCode, lengte: mv.lengte, breedte: mv.breedte }, steun: { id: `magneetsteun.${id}`, code: msCode, lengte: mv.lengte, hoogte: mv.hoogte } };
+        } else if (celHaaks(R, vrij) < MAGNEET_CEL - 1e-9) uit.meldingen.push({ code: "magneet-kort", waarden: { maat: r6(celHaaks(R, vrij)), minimum: MAGNEET_CEL } });
+        else uit.meldingen.push({ code: "magneet-cel", waarden: {} });
+      }
       // GP4: de knop op de bovenzijde: een dekseltje in het midden; een klep midden langs het scharnier, 15 van de vrije
       // rand (zoals de vrije lengte van het lipje)
       if (knop) {
@@ -206,8 +228,97 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       else uit.band.push({ code: "lipje", lengte: LIPJE.lengte, breedte: LIPJE.breedte, aantal: n });
     }
     if (knop) voegKnopToe(uit, knop, n);
+    // MG23: het magneetvlak en zijn steun (karton), elk bekleed als een steun (MR2): papier (lengte + 2 × 8) × (2 × breedte + t)
+    const mg = soort.magneet;
+    if (mg && mvIds.length === n) {
+      uit.karton.push({ ...plaat(mg.vlak.code, mg.vlak.lengte, mg.vlak.breedte, "in"), aantal: n }, { ...plaat(mg.steun.code, mg.steun.lengte, mg.steun.hoogte, "in"), aantal: n });
+      uit.bekleding.push(
+        vlak(`${id}.magneetsteun`, "schotten", "schotpapier", { Lo: mg.steun.lengte, Wo: ts, Ho: mg.steun.hoogte }, msIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
+          zichtbaar: "open",
+          extra: { schotten: [{ code: mg.steun.code, lengte: mg.steun.lengte + 2 * 8, breedte: 2 * mg.steun.hoogte + t, aantal: n }] },
+        }),
+        vlak(`${id}.magneetvlak`, "schotten", "schotpapier", { Lo: mg.vlak.lengte, Wo: ts, Ho: mg.vlak.breedte }, mvIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
+          zichtbaar: "open",
+          extra: { schotten: [{ code: mg.vlak.code, lengte: mg.vlak.lengte + 2 * 8, breedte: 2 * mg.vlak.breedte + t, aantal: n }] },
+        }),
+      );
+    } else delete soort.magneet;
     (uit.plan.kleppen ??= []).push(soort);
   }
+}
+
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/**
+ * GP2, KP3, V154: de vrije rand van een klep (tegenover het scharnier) of een dekseltje (de rand met de greep: de eerste
+ * zijde, voor, rechts, achter, links, zonder deksteun).
+ */
+export function vrijeZijde(kant: Kant | undefined, deksteunZijden: ReadonlySet<string>): Kant {
+  return kant ? TEGENOVER[kant] : ((["voor", "rechts", "achter", "links"] as const).find((z) => !deksteunZijden.has(z)) ?? "voor");
+}
+/** MG23: een cel die haaks op de vrije rand korter is dan 60, krijgt geen magneet. */
+export const MAGNEET_CEL = 60;
+/** De as langs een zijde (x voor voor en achter, z voor links en rechts) en het teken naar buiten. */
+const langs = (k: Kant): { a: 0 | 2; h: 0 | 2; s: 1 | -1 } => (k === "voor" ? { a: 0, h: 2, s: 1 } : k === "achter" ? { a: 0, h: 2, s: -1 } : k === "rechts" ? { a: 2, h: 0, s: 1 } : { a: 2, h: 0, s: -1 });
+
+/** MG23: de maat van de cel haaks op de vrije rand. */
+export const celHaaks = (rect: { b: number; h: number }, vrij: Kant): number => (langs(vrij).a === 0 ? rect.h : rect.b);
+
+/**
+ * MG23, V151 (bouwplan 0.8.7): het magneetvlak onder de vrije rand van een klep of dekseltje, op een eigen steun tegen de
+ * wand (of het schot) aan die zijde. Langs de rand: tussen de beklede deksteunen aan de zijden ernaast, − 2p (het papier
+ * op de kopse kanten), naar beneden op 0,5, in het midden. Breedte = (grootste maat + 10) + de spleet tussen het karton
+ * van de klep en dat van het vlak, naar boven op 0,5. De bovenkant op de hoogte van de deksteunen. De steun: de deksteun
+ * − ts, naar beneden op 0,5 (DK3), op de vloerplaat. Geen vlak als de cel haaks op de vrije rand korter is dan 60.
+ */
+function magneetvlak(c: KlepCel, klep: Blok3D, vrij: Kant, dragers: string[], blokken: readonly Blok3D[], mm: NonNullable<KlepCel["cel"]["bron"]["dek"]>["magneet"] & object, y0: number, t: number, p: number): { vlak: { min: Vec3; max: Vec3 }; steun: { min: Vec3; max: Vec3 }; lengte: number; breedte: number; hoogte: number } | undefined {
+  const R = c.rect;
+  const o = c.oorsprong;
+  const dm = c.cel.dek!;
+  if (celHaaks(R, vrij) < MAGNEET_CEL - 1e-9) return undefined;
+  // V181 (voorlopig): het vlak en zijn steun staan in een lege cel (geen module, geen eigen ruimte)
+  if (c.cel.bron.module || c.cel.bron.ruimte) return undefined;
+  const ts = schotDikte(t, p);
+  const { a, h, s } = langs(vrij);
+  const oa = a === 0 ? o[0] + R.x : o[2] + R.y;
+  let lo = oa;
+  let hi = oa + (a === 0 ? R.b : R.h);
+  const grens = h === 2 ? o[2] + R.y + (s > 0 ? R.h : 0) : o[0] + R.x + (s > 0 ? R.b : 0);
+  // de deksteunen aan de zijden ernaast (dun langs a) begrenzen het vlak
+  for (const id of dragers) {
+    const d = blokken.find((b) => b.id === id);
+    if (!d || d.max[a] - d.min[a] > 3 * t) continue;
+    if ((d.min[a] + d.max[a]) / 2 < (lo + hi) / 2) lo = Math.max(lo, d.max[a] + p);
+    else hi = Math.min(hi, d.min[a] - p);
+  }
+  const m = moduleMagneet(mm);
+  const afstand = Math.max(magneetRand(m), magneetRand(klepDeel(m)));
+  const rand = s > 0 ? klep.max[h] : klep.min[h];
+  const vlakRand = grens - s * p;
+  const spleet = s * (vlakRand - rand);
+  const lengte = rondKarton(hi - lo - 2 * p, "in");
+  const breedte = rondKarton(2 * afstand + spleet, "om");
+  const hoogte = rondKarton(dm.top - ts, "in");
+  const midden = (lo + hi) / 2;
+  const top = y0 - 2 * p;
+  const vloer = o[1] + dm.basis;
+  const kader = (y: [number, number], diep: number): { min: Vec3; max: Vec3 } => {
+    const min: Vec3 = [0, y[0], 0];
+    const max: Vec3 = [0, y[1], 0];
+    min[a] = r6(midden - lengte / 2);
+    max[a] = r6(midden + lengte / 2);
+    min[h] = r6(Math.min(vlakRand, vlakRand - s * diep));
+    max[h] = r6(Math.max(vlakRand, vlakRand - s * diep));
+    return { min, max };
+  };
+  const vlak = kader([r6(top - t), r6(top)], breedte);
+  const steun = kader([r6(vloer), r6(vloer + hoogte)], t);
+  // V181 (voorlopig): de steun staat op de vloer van de cel; staat daar al iets (een steun of richel van een lager
+  // niveau, een bak), dan is er geen plaats
+  // (het lipje, papier, ligt tussen de klep en het vlak: V182, voorlopig)
+  const raakt = (k: { min: Vec3; max: Vec3 }) => blokken.some((b) => b.materiaal !== "papier" && [0, 1, 2].every((i) => Math.min(k.max[i]!, b.max[i]!) - Math.max(k.min[i]!, b.min[i]!) > 0.01));
+  if (raakt(vlak) || raakt(steun)) return undefined;
+  return { vlak, steun, lengte, breedte, hoogte };
 }
 
 /**

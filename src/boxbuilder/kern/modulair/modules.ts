@@ -11,7 +11,7 @@ import { type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates/type";
 import { type CelMaten, type RuimteMaten } from "./cellen";
 import { nummer } from "./kaders";
-import { type DeurCel, bouwDeuren } from "./module/deurtje";
+import { type DeurCel, AANSLAG, bouwDeuren } from "./module/deurtje";
 import { bouwDekken } from "./module/dek";
 import { bouwBakken } from "./module/bak";
 import { bouwLades } from "./module/lade";
@@ -160,6 +160,13 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   for (const l of plan.lades ?? []) l.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: l.id, exemplaar: String(e + 1) })));
   // KP2, KP3 (bouwplan 0.8.6): een dekseltje of klep met haar lipje, knop en scharniersteun
   for (const k of plan.kleppen ?? []) k.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: k.id, exemplaar: String(e + 1) })));
+  // MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun zijn elk een eigen onderdeel (soort steun), zoals de aanslag
+  for (const k of plan.kleppen ?? [])
+    k.exemplaren.forEach((ex, e) => {
+      if (!ex.magneet || !k.magneet) return;
+      vanBlok.set(ex.magneet.vlak, { deel: k.magneet.vlak.id, exemplaar: String(e + 1) });
+      vanBlok.set(ex.magneet.steun, { deel: k.magneet.steun.id, exemplaar: String(e + 1) });
+    });
   // DT3, DT5 (bouwplan 0.8.6): een deurtje met zijn lipje of knop; de aanslag is een eigen onderdeel
   for (const d of plan.deuren ?? [])
     d.exemplaren.forEach((ex, e) => {
@@ -176,7 +183,13 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     // DK1, DK9 (bouwplan 0.8.6): een dek is een eigen onderdeel van de soort plaat, na de steunen van zijn gastheer
     for (const d of (plan.dekken ?? []).filter((x) => x.gastheer === gast)) delen.push(def(d.id, "plaat"));
     // KP2, KP3 (bouwplan 0.8.6): een dekseltje is een plaat; een klep (met haar scharniersteun) een eigen soort
-    for (const k of (plan.kleppen ?? []).filter((x) => x.gastheer === gast)) delen.push(def(k.id, k.soort === "klep" ? "klep" : "plaat"));
+    // MG23 (bouwplan 0.8.7): de steun en het magneetvlak (soort steun) vóór de klep
+    for (const k of (plan.kleppen ?? []).filter((x) => x.gastheer === gast)) {
+      // het magneetvlak is een plaat op zijn steun en de deksteunen, zoals een dek (DK10)
+      // V181: de steun staat in de lege cel, ná de dragers en de tussenbodem van het vak: ook een plaat (geen inzet, GV4)
+      if (k.magneet) delen.push({ ...def(k.magneet.steun.id, "plaat"), lid: "lid.magneetsteun" }, { ...def(k.magneet.vlak.id, "plaat"), lid: "lid.magneetvlak" });
+      delen.push(def(k.id, k.soort === "klep" ? "klep" : "plaat"));
+    }
     for (const b of plan.bakken.filter((x) => x.gastheer === gast)) {
       delen.push(def(b.id, "bak"));
       na(b.id);
@@ -308,12 +321,37 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     const los = k.soort === "los";
     const id = `${los ? "dekseltjePassen" : "klepPlaatsen"}.${k.id}`;
     const meer = k.exemplaren.length > 1;
+    // MG23 (bouwplan 0.8.7): eerst de steun tegen de wand (zoals een steun, vóór de rest), dan het magneetvlak erop, ná de
+    // deksteunen van het vak; de klep komt erna
+    const mg = k.magneet;
+    if (mg) {
+      const gt = (x: number) => String(x).replace(".", ",");
+      samen.push(
+        {
+          id: `magneetsteunPlaatsen.${k.id}`,
+          delen: [k.gastheer, mg.steun.id],
+          verbinding: "lijm",
+          // ná de steunen, richels en tussenbodems van het vak (de steun staat ertussen of erop)
+          na: [...dragers, ...onder, ...(plan.dekken ?? []).filter((d) => d.tussen && d.gastheer === k.gastheer && vakken.has(d.vak)).map((d) => `dekPlaatsen.${d.id}`)],
+          kop: { sleutel: `samen.magneetsteunPlaatsen.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${k.id}` }, waarden: { vak: String(k.exemplaren[0]!.vak) } },
+          uitleg: { sleutel: "samen.magneetsteunPlaatsen.uitleg", waarden: { l: gt(mg.steun.lengte), h: gt(mg.steun.hoogte) } },
+        },
+        {
+          id: `magneetvlakPlaatsen.${k.id}`,
+          delen: [k.gastheer, mg.vlak.id],
+          verbinding: "lijm",
+          na: [`magneetsteunPlaatsen.${k.id}`],
+          kop: { sleutel: `samen.magneetvlakPlaatsen.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${k.id}` }, waarden: { vak: String(k.exemplaren[0]!.vak) } },
+          uitleg: { sleutel: "samen.magneetvlakPlaatsen.uitleg", waarden: { l: gt(mg.vlak.lengte), b: gt(mg.vlak.breedte) } },
+        },
+      );
+    }
     samen.push({
       id,
       delen: [k.gastheer, k.id],
       verbinding: los ? "schuif" : "lijm",
       ...(los ? { blijftIn: true } : {}),
-      na: [...dragers, ...onder],
+      na: [...dragers, ...onder, ...(mg ? [`magneetvlakPlaatsen.${k.id}`] : [])],
       klep: k,
       kop: { sleutel: `samen.${los ? "dekseltjePassen" : "klepPlaatsen"}.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${k.id}` }, waarden: { vak: String(k.exemplaren[0]!.vak) } },
       uitleg: { sleutel: `samen.${los ? "dekseltjePassen" : "klepPlaatsen"}.uitleg${!los && k.scharniersteun?.richel ? "Richel" : ""}`, waarden: { m: String(k.scharniersteun?.mal ?? 0).replace(".", ",") } },
@@ -356,7 +394,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
         // GV4, N24: zoals de steunen een inzet: vóór elke andere samenvoeging met de doos (behalve het linnen onder het papier)
         eerst: true,
         kop: { sleutel: "samen.aanslagPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
-        uitleg: { sleutel: "samen.aanslagPlaatsen.uitleg", waarden: { l: g(d.aanslag.lengte), h: g(d.aanslag.hoogte) } },
+        // MG24 (bouwplan 0.8.7): met een magneet het uitstek erbij
+        uitleg: d.magneet ? { sleutel: "samen.aanslagPlaatsen.uitlegMagneet", waarden: { l: g(d.aanslag.lengte), h: g(d.aanslag.hoogte), u: g(AANSLAG.voor + d.magneet.uitstek.breedte) } } : { sleutel: "samen.aanslagPlaatsen.uitleg", waarden: { l: g(d.aanslag.lengte), h: g(d.aanslag.hoogte) } },
       },
     );
     // het dek boven de cel komt ná de aanslag

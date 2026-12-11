@@ -174,6 +174,41 @@ export const VOORBEELDEN = {
     },
     kaart: false,
   },
+  /**
+   * Theedoos met magneten (bouwplan 0.8.7, stap I, MG23, V154): de Theedoos met een magneet onder de vrije rand (de rand
+   * met het lipje) van elk dekseltje: een magneetvlak op een eigen steun. Geen kaart (MG26); het voorbeeld voor de PDF.
+   */
+  theedoosMagneet: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+          "0.1": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+          "0.2": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+        },
+      },
+    },
+    kaart: false,
+  },
+  /**
+   * Doos met luikjes met een magneet op het deurtje (bouwplan 0.8.7, stap I, MG24, V152): de Doos met luikjes; de aanslag
+   * van het deurtje krijgt een uitstek met de magneet. Geen kaart (MG26); het voorbeeld voor de PDF.
+   */
+  luikjesMagneet: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: { "0.0": [{ dek: { soort: "klep" } }], "0.2": [{ dek: { soort: "vast", drager: "lang" }, deur: { kant: "voor", scharnier: "links", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }] },
+      },
+    },
+    kaart: false,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

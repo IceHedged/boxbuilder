@@ -217,3 +217,36 @@ Steekproef: het recept `vanger1.1` van "Sieradendoos met ladevanger" (2a–2g) e
 | H-5 | 3f heeft loep 3:1, de andere loepen van stap 3 4:1. | Geen: de loep kiest de kleinste vergroting waarin het deel past. |
 
 Geen fout in deel, plaats of richting; de punten H-1 t/m H-4 zijn open (tabel Open).
+
+## Stap I – Theedoos met magneten en Doos met luikjes met magneet (MG23, MG24)
+
+Steekproef: de recepten van de magneetsteun (13–15), de vanger (16, 11), het magneetvlak (17–19) en de aanslag met uitstek (20–21) uit "Theedoos met magneten" en "Doos met luikjes met magneet"; 37 beelden in `docs/0.8.7/blind-i/`, antwoord `blind-i-antwoord.json`, echte zinnen `blind-i-steekproef.json`. De lezer kreeg alleen de beelden en de legenda.
+
+### Uitkomst: de handelingen gelijk; geen fout in deel of richting; één fout in de zin (I-1, hersteld)
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 13a, 17a | Zet MS1a rechtop / leg MV1a plat op de tafel. | Neem MS1 en zet het rechtop / leg MV1 plat. | gelijk; alleen een pijl, geen symbool (I-4) |
+| 14a–c, 18a–c, 20a–c | Smeer het vel in, leg het deel erop, vouw over de rand. | Gelijk (14b: "schuif tot tegen de rand"). | gelijk |
+| 14d | Houd het schot rechtop. Vouw de flappen haaks naar buiten. | Wrijf aan de randen aan. | **fout in de zin:** het deel is de magneetsteun, geen schot (I-1, hersteld) |
+| 18d, 20d | Til het deel op / houd de aanslag rechtop; vouw de flappen. | Vouw de uitstekende stukken om. | gelijk |
+| 15a–c | Lijm op de bak; zet de magneetsteun; druk aan. | Lijm op de wanden; zet de drie MS1 erin; druk aan, 24 u. | gelijk; de 3 heeft geen duidelijk vertrekpunt (I-3) |
+| 19a–c | Lijm op de bak; zet het magneetvlak; druk aan. | Lijm op de bovenranden; leg de drie MV1 erop; druk aan. | gelijk; I-3 |
+| 16a, 11a | Teken op MV1 en DS1 af: op de middenlijn, 11 en 10 van de voorrand. | Teken een vierkantje af op 11 (14,5) van de rand. | gelijk in deel; de middenlijn en het vertrekpunt niet gelezen (H-2) |
+| 16b, 11b | Snijd inkepingen van 10,5 × 10,5; pel 1,5 diep. | Snijd het vierkant uit (2 keer). | gelijk |
+| 16c, e / 11c, e | Zet een stip op de magneet. | Markeer de bovenkant met potlood. | gelijk (het merkteken is nu gelezen; H-1 voor "meet na" blijft) |
+| 16d, f / 11d, f | Lijm de magneet in MV1 (AS1); de tweede in DS1 (DE1), stip naar beneden. | Gelijk, met de stip naar beneden. | gelijk |
+| 16g, 11g | Leg DS1 op MV1 en controleer. | Wrijf DS1 aan. | gelijk in deel; "controleren" leest als aanwrijven (H-4) |
+| 21a–c | Lijm; zet AS1 tegen de wand, 22 steekt voor de opening uit; druk aan. | Lijm in de hoek; zet AS1 op 22 van de rand; druk aan. | gelijk; welk deel de lijm krijgt is niet zeker (I-5) |
+
+### Punten met voorstel
+
+| Nr | Punt | Voorstel |
+| --- | --- | --- |
+| I-1 | 14d: de zin noemt de magneetsteun "het schot" (het recept van het schot). | Hersteld: `beeld.magneetsteunFlappen` (nl, en). |
+| I-2 | De lezer las de twee PDF's als één reeks (11 na 19): geen punt van de beelden. | Geen. |
+| I-3 | 15b, 19b: "voor 3, achter 3 van de rand" met een loep 14:1 en 16:1; de 3 lijkt nergens aan vast te zitten. | De loep kleiner (de rand van de bak erin); zoals H-2. |
+| I-4 | 13a, 17a: alleen een pijl, geen symbool. | Zoals de steun en het schot (bestond al); geen wijziging in 0.8.7. |
+| I-5 | 21a: of de lijm op de wand of op AS1 komt, is niet zeker; 20b/20c: het omvouwen rond de vorm van AS1 is moeilijk te volgen (het vel is rechthoekig, V183). | Bij een aanslag met uitstek een eigen vel dat de vorm volgt (na 0.8.7). |
+
+Geen fout in deel, plaats of richting. I-1 is hersteld; I-3 en I-5 zijn open (tabel Open).

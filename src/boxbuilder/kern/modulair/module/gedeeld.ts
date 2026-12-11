@@ -8,7 +8,7 @@ import { type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../..
 import { type LinnenScharnier } from "../../scharnieren";
 import type { Linnendeel, SegmentResultaat, TemplateMelding } from "../../templates/type";
 import { type CelMaten, type LadeInCel } from "../cellen";
-import type { DekGreep, DekSoort, DeurScharnier, Kant } from "../boom";
+import type { DekGreep, DekSoort, DeurScharnier, Kant, ModuleMagneet } from "../boom";
 import type { LosseBakMaten } from "../losse-bak";
 import type { Hulpmiddel } from "../../templates/type";
 import { type Steun, type Zijde } from "../steun";
@@ -167,6 +167,8 @@ export interface KlepPlaats {
   dragers: string[];
   /** KP4: de scharniersteun (klep). */
   scharniersteun?: string;
+  /** MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun (blok-ids), en de vrije zijde. */
+  magneet?: { vlak: string; steun: string; vrij: Kant };
 }
 
 /**
@@ -191,6 +193,11 @@ export interface KlepSoort {
   linnen?: { breedte: number; lengte: number };
   /** GP4: de knop (doorsnee × hoogte). */
   knop?: { doorsnee: number; hoogte: number };
+  /**
+   * MD24, MG23 (bouwplan 0.8.7): de magneet onder de vrije rand: het magneetvlak (een eigen onderdeel, soort steun) op
+   * zijn steun (ook een eigen onderdeel), met hun codes en maten (karton).
+   */
+  magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
   exemplaren: KlepPlaats[];
 }
 
@@ -296,6 +303,8 @@ export interface DeurSoort {
   spleet: { bekleed: number; kaal: number };
   /** DT5: de aanslag: een eigen onderdeel (soort steun) met haar code. */
   aanslag: { id: string; code: string; lengte: number; hoogte: number };
+  /** MD24, MG24 (bouwplan 0.8.7): de magneet in de aanslag; de aanslag heeft dan een uitstek (voor de opening, in het midden). */
+  magneet?: { bron: ModuleMagneet; uitstek: { breedte: number; hoogte: number } };
   exemplaren: DeurPlaats[];
 }
 

@@ -195,6 +195,9 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (v.type === "veelhoek-kraag") return "huitleg.kraagMaken";
   // DT5, DT6 (bouwplan 0.8.6): de aanslag (papier als een steun), het buitenvel en de spiegel van een deurtje
   if (/^deurtje\d*\.aanslag$/.test(v.id)) return "huitleg.aanslagBekleden";
+  // MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun, bekleed als een steun
+  if (/^(klep|dekseltje)\d*\.magneetsteun$/.test(v.id)) return "huitleg.magneetsteunBekleden";
+  if (/^(klep|dekseltje)\d*\.magneetvlak$/.test(v.id)) return "huitleg.magneetvlakBekleden";
   if (/^deurtje\d*\.buiten$/.test(v.id)) return "huitleg.deurtjeBuiten";
   if (/^deurtje\d*\.binnen$/.test(v.id)) return "huitleg.deurtjeBinnen";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
@@ -380,7 +383,17 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   // MG22, MG25: de onderdelen met de achtergrens en met de lade, per ladevanger
   // TS3: de naam zoals de tekening van de losse plaat hem toont: de code
   const opTekening = (id: string) => perBlok.get(id)?.code ?? id;
-  const vangers = (r.vangers ?? []).map((v) => ({ wand: vanBlok.get(v.wand) ?? "", lade: vanBlok.get(v.lade) ?? "", paren: v.inLade.length }));
+  // HL8 (stap I): gelijke paren van één soort (de dekseltjes van de Theedoos: één onderdeel × 3) zijn één stap met × n
+  const vangerSleutel = (v: NonNullable<typeof r.vangers>[number]) => JSON.stringify([vanBlok.get(v.wand), vanBlok.get(v.lade), v.module, v.inLade, v.inWand, v.vorm, v.l, v.b, v.d, v.paar]);
+  const vangerAantal = new Map<string, number>();
+  for (const v of r.vangers ?? []) vangerAantal.set(vangerSleutel(v), (vangerAantal.get(vangerSleutel(v)) ?? 0) + 1);
+  const vangerEerst = new Set<string>();
+  const vangers = (r.vangers ?? []).map((v) => {
+    const k = vangerSleutel(v);
+    const eerste = !vangerEerst.has(k);
+    vangerEerst.add(k);
+    return { wand: vanBlok.get(v.wand) ?? "", lade: vanBlok.get(v.lade) ?? "", paren: eerste ? v.inLade.length : 0, herhaling: vangerAantal.get(k)! };
+  });
   for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep } : undefined, vangers)) {
     if (taak.soort === "vanger") {
       const v = r.vangers![taak.index]!;
@@ -389,7 +402,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       uit.push({
         id: `vanger${taak.index + 1}.${taak.paar + 1}`,
         soort: "sluiting",
-        kop: { sleutel: "hkop.vanger", ...(lade ? { sleutels: naam(lade) } : {}), waarden: { nr } },
+        // MG23, MG24 (stap I): op een klep, dekseltje of deurtje heet het "magneet", niet "ladevanger"
+        kop: { sleutel: v.module === "klep" || v.module === "deur" ? "hkop.magneetModule" : "hkop.vanger", ...(lade ? { sleutels: naam(lade) } : {}), waarden: { nr } },
         uitleg: { sleutel: "huitleg.vanger", waarden: { wand: opTekening(v.wand), lade: opTekening(v.lade) } },
         bouw: [],
         codes: [],
@@ -397,6 +411,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         vanger: { index: taak.index, paar: taak.paar },
         zichtbaar: [],
         nieuw: [],
+        ...(vangers[taak.index]!.herhaling > 1 ? { herhaling: vangers[taak.index]!.herhaling } : {}),
       });
       continue;
     }

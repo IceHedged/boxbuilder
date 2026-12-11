@@ -245,7 +245,8 @@ export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): st
   const ids = volgt ? [id, volgt] : [id];
   return (
     plan.dekken?.find((d) => ids.includes(d.blok))?.pad ??
-    plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
+    // MG23 (bouwplan 0.8.7): ook het magneetvlak en zijn steun horen bij de cel van de klep
+    plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => [...e.blokken, ...(e.magneet ? [e.magneet.vlak, e.magneet.steun] : [])].some((b) => ids.includes(b)))?.pad ??
     plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
     plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad ??
     // bouwplan 0.8.7, MU34: de inzet
@@ -276,14 +277,19 @@ export const magneetNaam = (m: { vorm: string; l: number; b: number; d: number }
  * MU41 (bouwplan 0.8.7): de optiezone van het gereedschap Sluiting op een lade: aan/uit; met de vanger aan de magneten
  * van MG4, het paar (magneet of staal) en "Automatisch" (de plaats van S3, MG22). Geen lade in de cel: null.
  */
-export function vangerKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"aan">; magneten: Keuze[]; paren: Keuze<"magneet" | "staal">[]; automatisch: Keuze<"auto"> } | null {
-  const lade = ladeIn(celOp(modulair(o), pad)?.niveau);
-  if (!lade) return null;
-  const v = lade.vanger;
+export function vangerKeuzes(o: Ontwerp, pad: string): { module: "lade" | "klep" | "deur"; aan: Keuze<"aan">; magneten: Keuze[]; paren: Keuze<"magneet" | "staal">[]; automatisch: Keuze<"auto"> } | null {
+  // MU41 (bouwplan 0.8.7, stap I): ook op een deurtje, een klep en een dekseltje (niet op een vast dek)
+  const niveau = celOp(modulair(o), pad)?.niveau;
+  const lade = ladeIn(niveau);
+  const deur = deurIn(niveau);
+  const dek = niveau?.dek && niveau.dek.soort !== "vast" ? niveau.dek : undefined;
+  if (!lade && !deur && !dek) return null;
+  const v = lade ? lade.vanger : deur ? deur.magneet : dek!.magneet;
+  const module = lade ? ("lade" as const) : deur ? ("deur" as const) : ("klep" as const);
   const aan = keuze(o, pad, "aan" as const, !!v, { soort: "magneet" });
   const automatisch = keuze(o, pad, "auto" as const, !v?.plaats, { soort: "magneet", plaats: null });
-  if (!v) return { aan, magneten: [], paren: [], automatisch };
+  if (!v) return { module, aan, magneten: [], paren: [], automatisch };
   const magneten = MAGNEET_LIJST.map((m) => keuze(o, pad, magneetNaam(m), magneetNaam(m) === magneetNaam(v.magneet), { soort: "magneet", magneet: { vorm: m.vorm, l: m.l, b: m.b, d: m.d } }));
   const paren = (["magneet", "staal"] as const).map((p) => keuze(o, pad, p, v.paar === p, { soort: "magneet", paar: p }));
-  return { aan, magneten, paren, automatisch };
+  return { module, aan, magneten, paren, automatisch };
 }

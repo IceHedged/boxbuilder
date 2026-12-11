@@ -5,10 +5,10 @@ import { inkepingVan, klepDeel, MAGNEET_REST, MAGNEET_TUSSEN, magneetRand, sleep
 import type { Inkeping } from "../../bouwstenen/karton";
 import { sluitingen } from "../../bouwstenen/sluiting";
 import type { Magneet } from "../../ontwerp";
-import { prismaBlok, type Blok3D, type Vec3 } from "../../ruimte";
+import { prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../../ruimte";
 import type { Hulpmiddel, TemplateMelding, TemplateResultaat, VangerResultaat } from "../../templates/type";
 import { VANGER_PAREN, type Kant, type ModuleMagneet } from "../boom";
-import type { LadeSoort } from "./gedeeld";
+import type { DeurSoort, KlepSoort, LadeSoort } from "./gedeeld";
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 const EPS = 1e-6;
@@ -179,6 +179,169 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
 /** MU41: de as langs de achterwand van de lade (wereldas): x in de lade loopt mee met die as. */
 export const vangerAs = (kant: Kant): 0 | 2 => assen(kant).a;
 
+/** MG22, MG23, MG24: de assen van een paar (zie `VangerResultaat.assen`); een lade: langs de achterwand, y omhoog. */
+export function vangerAssen(v: Pick<VangerResultaat, "kant" | "assen">): NonNullable<VangerResultaat["assen"]> {
+  if (v.assen) return v.assen;
+  const { a, d } = assen(v.kant);
+  return { a, h: 1, d, naar: -RICHTING[v.kant][d]! as 1 | -1, onder: [0, -1, 0] };
+}
+
+/** Op 0,5 afgerond (V176: aftekenen met een liniaal). */
+const op05 = (x: number) => Math.round(2 * x) / 2 + 0;
+/** De as langs een zijde en het teken naar buiten (zoals in klep.ts). */
+const zijdeAs = (k: Kant): { a: 0 | 2; h: 0 | 2; s: 1 | -1 } => (k === "voor" ? { a: 0, h: 2, s: 1 } : k === "achter" ? { a: 0, h: 2, s: -1 } : k === "rechts" ? { a: 2, h: 0, s: 1 } : { a: 2, h: 0, s: -1 });
+
+/** Eén paar (of twee) van een module, met de twee platen (blokken) en de plaatsen in de plaat `lade`. */
+interface ModulePaar {
+  module: "klep" | "deur";
+  pad: string;
+  kant: Kant;
+  bron: ModuleMagneet;
+  lade: Blok3D;
+  wand: Blok3D;
+  assen: NonNullable<VangerResultaat["assen"]>;
+  /** De middens in de wereld (automatisch), of de vastgezette plaatsen in de plaat `lade`. */
+  auto: Vec3[];
+}
+
+/**
+ * MG23, MG24, MG25 (bouwplan 0.8.7, stap I): de magneten van de kleppen, dekseltjes en deurtjes. Klep en dekseltje: de
+ * ene magneet in de bovenkant van het magneetvlak, de andere recht erboven in de onderkant van de klep, 10 van de vrije
+ * rand (V151); langs de rand de verdeling van S3 over het vlak (ten hoogste 2 paren). Deurtje: in de aanslag en in de
+ * binnenkant van het deurtje, 10 van de vrije rand, in de hoogte in het midden (V152). De plaatsen in de klep (het
+ * deurtje) op 0,5; die in het vlak (de aanslag) recht ertegenover, op 0,5 (V176). MG6, MG5, MG7 en MG4 zoals bij de lade.
+ */
+export function bouwModuleVangers(kleppen: readonly KlepSoort[], deuren: readonly DeurSoort[], blokken: readonly Blok3D[], t: number, p: number): VangerBouw {
+  const paren: ModulePaar[] = [];
+  const blok = (id: string | undefined) => blokken.find((b) => b.id === id);
+  for (const k of kleppen) {
+    if (!k.magneet) continue;
+    const m = moduleMagneet(k.magneet.bron);
+    const afstand = Math.max(magneetRand(m), magneetRand(klepDeel(m)));
+    for (const ex of k.exemplaren) {
+      const klep = blok(ex.blok);
+      const vlak = blok(ex.magneet?.vlak);
+      if (!klep || !vlak || !ex.magneet) continue;
+      const { a, h, s } = zijdeAs(ex.magneet.vrij);
+      const rand = s > 0 ? klep.max[h]! : klep.min[h]!;
+      const lengte = vlak.max[a]! - vlak.min[a]!;
+      const xs = sluitingen(lengte, "auto");
+      const auto = (xs.length > VANGER_PAREN ? sluitingen(lengte, VANGER_PAREN) : xs).map((x) => {
+        const q: Vec3 = [0, klep.min[1], 0];
+        q[a] = vlak.min[a]! + x;
+        q[h] = rand - s * afstand;
+        return q;
+      });
+      const onder: Vec3 = [0, 0, 0];
+      onder[h] = s;
+      paren.push({ module: "klep", pad: ex.pad, kant: ex.magneet.vrij, bron: k.magneet.bron, lade: klep, wand: vlak, assen: { a, h, d: 1, naar: -1, onder: onder as [number, number, number] }, auto });
+    }
+  }
+  for (const d of deuren) {
+    if (!d.magneet) continue;
+    const m = moduleMagneet(d.magneet.bron);
+    const afstand = Math.max(magneetRand(m), magneetRand(klepDeel(m)));
+    for (const ex of d.exemplaren) {
+      const deur = blok(ex.blok);
+      const aanslag = blok(ex.aanslag);
+      if (!deur || !aanslag) continue;
+      const a: 0 | 2 = ex.kant === "voor" || ex.kant === "achter" ? 0 : 2;
+      const dd: 0 | 2 = a === 0 ? 2 : 0;
+      // de vrije rand: de kant van de aanslag (zij ligt bij de vrije rand)
+      const s = (aanslag.min[a]! + aanslag.max[a]!) / 2 > (deur.min[a]! + deur.max[a]!) / 2 ? 1 : -1;
+      const rand = s > 0 ? deur.max[a]! : deur.min[a]!;
+      const q: Vec3 = [0, (deur.min[1] + deur.max[1]) / 2, 0];
+      q[a] = rand - s * afstand;
+      q[dd] = deur.min[dd]!;
+      // van het deurtje naar binnen (naar de aanslag)
+      const naar = (aanslag.min[dd]! + aanslag.max[dd]!) / 2 > (deur.min[dd]! + deur.max[dd]!) / 2 ? 1 : -1;
+      const onder: Vec3 = [0, 0, 0];
+      onder[a] = s;
+      paren.push({ module: "deur", pad: ex.pad, kant: ex.kant, bron: d.magneet.bron, lade: deur, wand: aanslag, assen: { a, h: 1, d: dd, naar, onder: onder as [number, number, number] }, auto: [q] });
+    }
+  }
+  const uit: VangerBouw = { vangers: [], meldingen: [], hulpmiddelen: [], inkepingen: new Map() };
+  for (const x of paren) {
+    const m = moduleMagneet(x.bron);
+    const deel = klepDeel(m);
+    const rand = magneetRand(m);
+    const randLade = magneetRand(deel);
+    const { a, h, d, naar } = x.assen;
+    const L = x.lade;
+    const W = x.wand;
+    const inLade = x.bron.plaats?.length
+      ? x.bron.plaats.slice(0, VANGER_PAREN).map((q) => ({ x: q.x, y: q.y }))
+      : x.auto.map((q) => ({ x: op05(q[a]! - L.min[a]!), y: op05(q[h]! - L.min[h]!) }));
+    const inWand = inLade.map((q) => ({ x: op05(L.min[a]! + q.x - W.min[a]!), y: op05(L.min[h]! + q.y - W.min[h]!) }));
+    const plaatLade = { lengte: r6(L.max[a]! - L.min[a]!), hoogte: r6(L.max[h]! - L.min[h]!) };
+    const plaatWand = { lengte: r6(W.max[a]! - W.min[a]!), hoogte: r6(W.max[h]! - W.min[h]!) };
+    // MG7: de spleet tussen het karton van de twee platen (het papier op beide en de lucht)
+    const vlakLade = naar > 0 ? L.max[d]! : L.min[d]!;
+    const vlakWand = naar > 0 ? W.min[d]! : W.max[d]!;
+    const tussenlaag = r6(Math.abs(vlakWand - vlakLade));
+    const lagen = { papier: r6(Math.min(2 * p, tussenlaag)), lucht: r6(Math.max(0, tussenlaag - 2 * p)) };
+    const totRand = (q: { x: number; y: number }, vl: { lengte: number; hoogte: number }) => r6(Math.min(q.x, vl.lengte - q.x, q.y, vl.hoogte - q.y));
+    inLade.forEach((q, n) => {
+      const inL = totRand(q, plaatLade);
+      const inW = totRand(inWand[n]!, plaatWand);
+      if (inL < randLade - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inL, minimum: randLade } });
+      else if (inW < rand - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inW, minimum: rand } });
+    });
+    inLade.forEach((q, n) => {
+      for (const z of inLade.slice(n + 1)) {
+        const afstand = r6(Math.hypot(q.x - z.x, q.y - z.y));
+        if (afstand < MAGNEET_TUSSEN - EPS) uit.meldingen.push({ code: "magneet-tussen", waarden: { afstand, minimum: MAGNEET_TUSSEN } });
+      }
+    });
+    if (t - m.d < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(t - m.d)), minimum: MAGNEET_REST } });
+    if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
+    // MG9: de inkepingen op het snijplan: in de plaat `wand` zoals gezien van de kant van de magneet; in de plaat `lade`
+    // ook (de klep van onder, het deurtje van binnen: x gespiegeld als die kant tegen de as in kijkt)
+    const ink = inkepingVan(m);
+    const inkL = inkepingVan({ ...deel, vorm: m.vorm });
+    const voeg = (plaat: Blok3D, lijst: { x: number; y: number }[], maat: ReturnType<typeof inkepingVan>, lengte: number) => {
+      const exemplaar = blokken.filter((b) => b.code === plaat.code).findIndex((b) => b.id === plaat.id);
+      const oud = uit.inkepingen.get(plaat.code) ?? [];
+      oud.push(...lijst.map((q) => ({ x: r6(lengte === 0 ? q.x : lengte - q.x), y: q.y, ...maat, exemplaar })));
+      uit.inkepingen.set(plaat.code, oud);
+    };
+    voeg(W, inWand, ink, 0);
+    voeg(L, inLade, inkL, x.module === "klep" ? plaatLade.lengte : 0);
+    uit.vangers.push({
+      pad: x.pad,
+      kant: x.kant,
+      vorm: m.vorm,
+      l: m.l,
+      b: m.b,
+      d: m.d,
+      paar: m.paar,
+      lade: L.id,
+      wand: W.id,
+      inLade,
+      inWand,
+      inkeping: ink,
+      ...(m.paar === "staal" ? { staal: staalVan(m) } : {}),
+      tussenlaag,
+      lagen,
+      rand,
+      randLade,
+      achterwand: plaatLade,
+      module: x.module,
+      assen: x.assen,
+    });
+    const n = inLade.length;
+    const erbij: Hulpmiddel[] =
+      m.paar === "staal"
+        ? [
+            { code: "magneet", lengte: m.l, breedte: m.b, aantal: n, dikte: m.d, vorm: m.vorm },
+            { code: "staal", lengte: deel.l, breedte: deel.b, aantal: n, dikte: deel.d, vorm: m.vorm },
+          ]
+        : [{ code: "magneet", lengte: m.l, breedte: m.b, aantal: 2 * n, dikte: m.d, vorm: m.vorm }];
+    for (const hm of erbij) voegHulpmiddelToe(uit.hulpmiddelen, hm);
+  }
+  return uit;
+}
+
 /** MU41, MG6: de grenzen van een paar in de achterwand van de lade: (grootste maat ÷ 2 + 5) van elke rand, in beide platen. */
 export function vangerGrenzen(v: VangerResultaat): MagneetGrenzen {
   const rand = Math.max(v.rand, v.randLade);
@@ -216,28 +379,28 @@ export function vangerBlokken(r: Pick<TemplateResultaat, "vangers" | "blokken">)
     const wand = r.blokken.find((b) => b.id === v.wand);
     const lade = r.blokken.find((b) => b.id === v.lade);
     if (!wand || !lade) return [];
-    const { a, d } = assen(v.kant);
-    const naar = -RICHTING[v.kant][d]!;
+    const { a, h, d, naar } = vangerAssen(v);
+    const [p0, p1] = vlakAssen(d);
     const deel = v.staal ?? { l: v.l, b: v.b, d: v.d };
     const blok = (id: string, code: string, plaat: Blok3D, q: { x: number; y: number }, maat: { l: number; b: number; d: number }, buitenwaarts: number): Blok3D => {
-      const ma = plaat.min[a]! + q.x;
-      const my = plaat.min[1] + q.y;
+      const c: Vec3 = [0, 0, 0];
+      c[a] = plaat.min[a]! + q.x;
+      c[h] = plaat.min[h]! + q.y;
       // vlak met het bord, aan de kant waar het vlak naar `buitenwaarts` wijst
       const [d0, d1] = buitenwaarts > 0 ? [plaat.max[d]! - maat.d, plaat.max[d]!] : [plaat.min[d]!, plaat.min[d]! + maat.d];
-      if (v.vorm === "schijf") {
-        // het prisma ligt langs de schuifrichting (as d); de punten in het vlak (a, y) of (y, a)
-        const punten = d === 2 ? schijf(ma, my, maat.l / 2) : schijf(my, ma, maat.l / 2);
-        return { ...prismaBlok(id, code, "magneet", d, punten, d0, d1), materiaal: "papier", volgt: plaat.id } as Blok3D;
-      }
-      const min: Vec3 = [0, my - maat.b / 2, 0];
-      const max: Vec3 = [0, my + maat.b / 2, 0];
-      min[a] = ma - maat.l / 2;
-      max[a] = ma + maat.l / 2;
+      if (v.vorm === "schijf") return { ...prismaBlok(id, code, "magneet", d, schijf(c[p0]!, c[p1]!, maat.l / 2), d0, d1), materiaal: "papier", volgt: plaat.id } as Blok3D;
+      const min: Vec3 = [0, 0, 0];
+      const max: Vec3 = [0, 0, 0];
+      min[a] = c[a]! - maat.l / 2;
+      max[a] = c[a]! + maat.l / 2;
+      min[h] = c[h]! - maat.b / 2;
+      max[h] = c[h]! + maat.b / 2;
       min[d] = d0;
       max[d] = d1;
       return { id, code, groep: "magneet", min, max, materiaal: "papier", volgt: plaat.id } as Blok3D;
     };
-    // de magneet in de achtergrens ligt in het vlak naar de lade (tegen `naar` in); die in de lade in het vlak naar de achtergrens
+    // de magneet in de wand (de achtergrens, het magneetvlak, de aanslag) ligt in het vlak naar de lade (tegen `naar`
+    // in); die in de lade (de klep, het deurtje) in het vlak naar de wand
     return v.inLade.flatMap((q, n) => [
       blok(`vanger${i + 1}.${n + 1}`, "magneet", wand, v.inWand[n]!, { l: v.l, b: v.b, d: v.d }, -naar),
       blok(`vanger${i + 1}.${n + 1}l`, v.staal ? "staal" : "magneet", lade, q, deel, naar),
