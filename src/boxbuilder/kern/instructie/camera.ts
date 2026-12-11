@@ -620,10 +620,17 @@ export function zetLoep(b: Beeld): void {
       const set = new Set(b.loepDelen);
       const kies = vh.filter((v) => set.has(v.deel));
       if (kies.length) {
-        const pts = kies.flatMap((v) => v.punten.map(projecteer));
+        // B-3 (bouwplan 0.8.7): de punten van `loepPunten` (de lijm waar het deel heen gaat) horen er ook bij
+        const extra = b.loepPunten ?? [];
+        const pts = [...kies.flatMap((v) => v.punten), ...extra].map(projecteer);
         klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
-        midden = zwaartepunt(wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten));
+        const eigen = wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten);
+        // met extra punten: het midden van het omvattende vak (deel en lijm), niet het zwaartepunt van de punten
+        if (extra.length) {
+          const alle = [...eigen, ...extra];
+          midden = [0, 1, 2].map((i) => (Math.min(...alle.map((p) => p[i]!)) + Math.max(...alle.map((p) => p[i]!))) / 2) as Vec3;
+        } else midden = zwaartepunt(eigen);
       }
     }
     const alle = vh.flatMap((v) => v.punten.map(projecteer));

@@ -10,7 +10,7 @@ import { vangerBlokken } from "../modulair/module/vanger";
 import { transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { Beeld, BeeldDeel, BeeldMaat, DeelRol, Richtlijn, Tekst } from "./handeling";
 import { maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
-import { AFSTAND, deel, omtrek, stipOp, vlakVan, ZICHT } from "./magneet";
+import { AFSTAND, AFSTAND_LIJM, deel, omtrek, stipOp, vlakVan, ZICHT } from "./magneet";
 import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** De ruimte tussen de twee platen op tafel. */
@@ -117,10 +117,10 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   // d. de magneet vlak in de achtergrens, met lijm in de inkeping (MG5a: aan de kant van de lade), de stip boven
   {
     const eind = [inWandZ, ...(stipWand ? [stipWand] : [])];
-    const begin = verplaats(eind, maal(OP, AFSTAND));
+    const begin = verplaats(eind, maal(OP, AFSTAND_LIJM));
     const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.vangerLijmenStaal" : "beeld.vangerLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
     dd.lijm = [{ blok: wandPlat.id, index: wandVlak, punten: vlakVan(inWand, OP) }];
-    dd.beweging = { actie: eind.map((z) => z.id), richting: maal(OP, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan(eind) };
+    dd.beweging = { actie: eind.map((z) => z.id), richting: maal(OP, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt([begin[0]!], maal(OP, -1));
     dd.pijlen = [{ soort: "recht", van: vp, naar: plus(vp, maal(OP, -1)), vast: "begin" }];
     dd.actieNaam = { sleutel: "rolkort.magneet" };
@@ -141,7 +141,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
 
   // f. de tweede magneet (of het staalplaatje, MG3) vlak in de achterwand van de lade; de stip naar beneden
   {
-    const begin = verplaats([inLadeZ], maal(OP, AFSTAND));
+    const begin = verplaats([inLadeZ], maal(OP, AFSTAND_LIJM));
     const ff = uit.voeg({
       soort: "plaatsen",
       zin: zin(staal ? "beeld.vangerLadeStaal" : "beeld.vangerLade", namen),
@@ -150,11 +150,13 @@ export function vangerStap(c: ReceptContext): Beeld[] {
       symbolen: [{ soort: "lijm" }],
     });
     ff.lijm = [{ blok: ladePlat.id, index: ladeVlak, punten: vlakVan(inLade, OP) }];
-    ff.beweging = { actie: [inLadeZ.id], richting: maal(OP, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan([inLadeZ]) };
+    ff.beweging = { actie: [inLadeZ.id], richting: maal(OP, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan([inLadeZ]) };
     const vp = voorPunt([begin[0]!], maal(OP, -1));
     ff.pijlen = [{ soort: "recht", van: vp, naar: plus(vp, maal(OP, -1)), vast: "begin" }];
     ff.actieNaam = { sleutel: staal ? "rolkort.staalplaatje" : "rolkort.magneetTwee" };
     ff.loepDelen = [begin[0]!.id];
+    // blinde lezer 0.8.6, B-3: de lijm in de lade staat mee in de loep
+    ff.loepPunten = ff.lijm[0]!.punten;
   }
 
   // g. de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand (de lade ligt op haar eigen

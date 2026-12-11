@@ -60,6 +60,10 @@ describe("MG10, MG25: het recept van de ladevanger, per paar", () => {
     expect(b[5]!.lijm.map((l) => l.blok)).toEqual(["LA1"]);
     for (const i of [3, 5]) expect(b[i]!.beweging).toBeDefined();
     expect(b[4]!.symbolen.map((s) => s.soort)).toContain("merk");
+    // B-3: de lijm in LA1 staat in de loep
+    const f = b[5]!;
+    const c = f.lijm[0]!.punten!.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4, a[2] + q[2] / 4], [0, 0, 0]);
+    expect(Math.hypot(c[0] - f.loep!.midden[0], c[1] - f.loep!.midden[1], c[2] - f.loep!.midden[2])).toBeLessThan(f.loep!.straal);
     expect(b[6]!.pijlen.filter((p) => p.soort === "recht")).toEqual([]);
     expect(b[6]!.symbolen.map((s) => s.soort)).toContain("aandrukken");
   });

@@ -264,9 +264,22 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (wilCode) perDeel.set(f.bron.deel, { f, a });
     if (wilLabel) grootste.set(f.bron.id, { f, a });
   }
-  const lijmGetekend = new Set<string>();
   const m = KIJK_MAT[b.camera];
-  for (const f of frags) {
+  // N40, B-3 (bouwplan 0.8.7): een lijmstrook hoort bij het stuk van haar vlak waar haar midden in ligt (een vlak kan in
+  // stukken gedeeld zijn; een later stuk van hetzelfde vlak zou de lijm anders overschilderen); geen: het laatste stuk
+  const lijmBij = new Map<number, typeof b.lijm>();
+  for (const l of b.lijm.filter((x) => x.punten)) {
+    const z = l.punten!.map((p) => P(matPunt(m, p)));
+    const mid = { x: z.reduce((a, q) => a + q.x, 0) / z.length, y: z.reduce((a, q) => a + q.y, 0) / z.length };
+    const passend = frags.map((f, i) => i).filter((i) => `${l.blok}#${l.index}` === frags[i]!.bron.id || `${l.blok}#${l.index}` === frags[i]!.bron.vastOp);
+    // N40a: één keer per bron (het vlak zelf en elk vast papier erop)
+    for (const id of new Set(passend.map((i) => frags[i]!.bron.id))) {
+      const groep = passend.filter((i) => frags[i]!.bron.id === id);
+      const doel = groep.find((i) => binnen(Q[i]!, mid.x, mid.y)) ?? groep.at(-1)!;
+      lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), l]);
+    }
+  }
+  for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     const q = f.punten.map(P);
     const vul = tint(s.kleur, licht(f.bron.normaal));
@@ -279,14 +292,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm, 1.2, 0.15, opties.venster));
     }
     // N40: een lijmstrook op een deel van het zijvlak
-    if (!lijmGetekend.has(f.bron.id)) {
-      // N40a (plan 0.8.1, P7, blinde lezer): ligt er vast papier of linnen op het vlak (de inslag van de kast), dan
-      // staat de lijm ook boven dat papier; anders is het lijmvlak niet te zien
-      for (const l of b.lijm.filter((x) => x.punten && (`${x.blok}#${x.index}` === f.bron.id || `${x.blok}#${x.index}` === f.bron.vastOp))) {
-        const z = l.punten!.map((p) => P(matPunt(m, p)));
-        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15, opties.venster));
-      }
-      lijmGetekend.add(f.bron.id);
+    // N40a (plan 0.8.1, P7, blinde lezer): ligt er vast papier of linnen op het vlak (de inslag van de kast), dan staat de
+    // lijm ook boven dat papier; anders is het lijmvlak niet te zien
+    for (const l of lijmBij.get(i) ?? []) {
+      const z = l.punten!.map((p) => P(matPunt(m, p)));
+      uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15, opties.venster));
     }
     // de randen: echt (geen snede van de BSP); een vouwlijn van het papier dun gestreept
     const randen: string[] = [];
