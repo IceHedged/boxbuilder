@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">15</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Klep 1: folie</text>
-<defs><clipPath id="b2q"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b2q)" data-beeld="15a">
+<defs><clipPath id="b15v"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b15v)" data-beeld="15a">
 <path d="M272.396 7.382 L286.813 15.705 L277.604 21.023 L263.187 12.699 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.266 4.729 L285.723 12.498 L285.723 10.844 L272.266 3.075 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.266 4.729 L285.723 12.498 M285.723 10.844 L272.266 3.075 M272.266 3.075 L272.266 4.729" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -264,8 +264,8 @@
 <text x="17" y="49.245" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="53.16" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="111" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2r"><rect x="67" y="25" width="111" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b2r)" data-beeld="15a">
+<defs><clipPath id="b15w"><rect x="67" y="25" width="111" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b15w)" data-beeld="15a">
 <path d="M117.564 151.859 L70.798 124.859 L127.436 92.159 L174.202 119.159 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M126.137 104.359 L93.661 123.109 L93.661 124.109 L126.137 105.359 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M125.911 105.109 h0.01 M122.911 106.609 h0.01 M119.911 108.109 h0.01 M118.411 109.609 h0.01 M115.411 111.109 h0.01 M112.411 112.609 h0.01 M109.411 114.109 h0.01 M110.911 114.109 h0.01 M107.911 115.609 h0.01 M104.911 117.109 h0.01 M101.911 118.609 h0.01 M98.911 120.109 h0.01 M100.411 120.109 h0.01 M97.411 121.609 h0.01 M94.411 123.109 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
@@ -465,8 +465,8 @@
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Smeer lijm op KL1 rondom het venster, op de flappen; niet in</text>
 <text x="67.5" y="194.84" font-family="sans-serif" font-size="3.2" >het venster.</text>
 <rect x="181" y="25" width="111" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2s"><rect x="181" y="25" width="111" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b2s)" data-beeld="15b">
+<defs><clipPath id="b15x"><rect x="181" y="25" width="111" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b15x)" data-beeld="15b">
 <path d="M231.564 151.859 L184.798 124.859 L241.436 92.159 L288.202 119.159 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M240.137 104.359 L207.661 123.109 L207.661 124.109 L240.137 105.359 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M239.911 105.109 h0.01 M236.911 106.609 h0.01 M233.911 108.109 h0.01 M232.411 109.609 h0.01 M229.411 111.109 h0.01 M226.411 112.609 h0.01 M223.411 114.109 h0.01 M224.911 114.109 h0.01 M221.911 115.609 h0.01 M218.911 117.109 h0.01 M215.911 118.609 h0.01 M212.911 120.109 h0.01 M214.411 120.109 h0.01 M211.411 121.609 h0.01 M208.411 123.109 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>

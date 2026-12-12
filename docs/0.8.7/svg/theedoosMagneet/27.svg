@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">23</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Dekseltje passen (× 3)</text>
-<defs><clipPath id="b3u"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b3u)" data-beeld="23a">
+<defs><clipPath id="bwc"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#bwc)" data-beeld="23a">
 <path d="M270.406 7.831 L286.423 17.078 L279.594 21.021 L263.577 11.774 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.284 4.91 L270.406 4.98 L270.406 3.141 L270.284 3.071 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.284 4.91 L270.406 4.98 M270.406 3.141 L270.284 3.071 M270.284 3.071 L270.284 4.91" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -322,8 +322,8 @@
 </g>
 <path d="M6 22 L291 22" stroke="#222" stroke-width="0.3"/>
 <rect x="6" y="25" width="141" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b3v"><rect x="6" y="25" width="141" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b3v)" data-beeld="23a">
+<defs><clipPath id="bwd"><rect x="6" y="25" width="141" height="161.68"/></clipPath></defs>
+<g clip-path="url(#bwd)" data-beeld="23a">
 <path d="M50.519 88.502 L139.2 139.702 L102.481 160.902 L13.8 109.702 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M49.826 91.182 L133.658 139.582 L133.658 138.782 L49.826 90.382 Z" fill="#bab0a0" stroke="#bab0a0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M50.576 91.132 h0.01 M53.576 92.632 h0.01 M55.076 94.132 h0.01 M58.076 95.632 h0.01 M61.076 97.132 h0.01 M64.076 98.632 h0.01 M65.576 100.132 h0.01 M68.576 101.632 h0.01 M71.576 103.132 h0.01 M76.076 106.132 h0.01 M79.076 107.632 h0.01 M82.076 109.132 h0.01 M83.576 110.632 h0.01 M86.576 112.132 h0.01 M89.576 113.632 h0.01 M92.576 115.132 h0.01 M94.076 116.632 h0.01 M97.076 118.132 h0.01 M100.076 119.632 h0.01 M103.076 121.132 h0.01 M104.576 122.632 h0.01 M107.576 124.132 h0.01 M110.576 125.632 h0.01 M115.076 128.632 h0.01 M118.076 130.132 h0.01 M121.076 131.632 h0.01 M122.576 133.132 h0.01 M125.576 134.632 h0.01 M128.576 136.132 h0.01 M131.576 137.632 h0.01 M133.076 139.132 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
@@ -615,8 +615,8 @@
 <g data-kubus="boven"><path d="M11.602 175.68 L15.704 178.048 L11.602 180.417 L7.5 178.048 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="11.602" y="179.028" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M7.5 182.785 L7.5 178.048 L11.602 180.417 L11.602 185.154 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="9.551" y="182.581" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M15.704 182.785 L11.602 185.154 L11.602 180.417 L15.704 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
 <text x="6.5" y="190.68" font-family="sans-serif" font-size="3.2" >Leg het dekseltje op de deksteunen in vak 1, 2 en 3.</text>
 <rect x="150" y="25" width="141" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b3w"><rect x="150" y="25" width="141" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b3w)" data-beeld="23b">
+<defs><clipPath id="bwe"><rect x="150" y="25" width="141" height="161.68"/></clipPath></defs>
+<g clip-path="url(#bwe)" data-beeld="23b">
 <path d="M194.519 85.71 L283.2 136.91 L246.481 158.11 L157.8 106.91 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M193.826 88.39 L277.658 136.79 L277.658 135.99 L193.826 87.59 Z" fill="#bab0a0" stroke="#bab0a0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M194.576 88.34 h0.01 M197.576 89.84 h0.01 M199.076 91.34 h0.01 M202.076 92.84 h0.01 M205.076 94.34 h0.01 M208.076 95.84 h0.01 M209.576 97.34 h0.01 M212.576 98.84 h0.01 M215.576 100.34 h0.01 M220.076 103.34 h0.01 M223.076 104.84 h0.01 M226.076 106.34 h0.01 M227.576 107.84 h0.01 M230.576 109.34 h0.01 M233.576 110.84 h0.01 M236.576 112.34 h0.01 M238.076 113.84 h0.01 M241.076 115.34 h0.01 M244.076 116.84 h0.01 M247.076 118.34 h0.01 M248.576 119.84 h0.01 M251.576 121.34 h0.01 M254.576 122.84 h0.01 M259.076 125.84 h0.01 M262.076 127.34 h0.01 M265.076 128.84 h0.01 M266.576 130.34 h0.01 M269.576 131.84 h0.01 M272.576 133.34 h0.01 M275.576 134.84 h0.01 M277.076 136.34 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>

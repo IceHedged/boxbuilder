@@ -5,8 +5,8 @@
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">12</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Lade bouwen</text>
 <text x="22" y="18" font-family="sans-serif" font-size="3.4" fill="#555">Onderdeel: Lade</text>
-<defs><clipPath id="b32"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b32)" data-beeld="12a">
+<defs><clipPath id="bk3"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#bk3)" data-beeld="12a">
 <path d="M272.471 8.055 L286.229 15.998 L277.529 21.021 L263.771 13.078 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M265.144 12.693 L278.16 20.207 L278.16 20.065 L265.144 12.55 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M265.144 12.693 L278.16 20.207 M278.16 20.207 L278.16 20.065 M278.16 20.065 L265.144 12.55 M265.144 12.55 L265.144 12.693" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -146,8 +146,8 @@
 <text x="17" y="106.435" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="110.35" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b33"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b33)" data-beeld="12a">
+<defs><clipPath id="bk4"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bk4)" data-beeld="12a">
 <path d="M161.966 59.497 L112.231 88.211 L83.034 71.354 L132.769 42.64 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M158.997 59.411 L158.997 58.84 L112.231 85.84 L112.231 86.411 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M158.997 59.411 L158.997 58.84 M158.997 58.84 L112.231 85.84 M112.231 85.84 L112.231 86.411 M112.231 86.411 L158.997 59.411" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M158.997 59.411 L158.997 58.84 M158.997 58.84 L112.231 85.84 M112.231 85.84 L112.231 86.411 M112.231 86.411 L158.997 59.411" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
@@ -162,8 +162,8 @@
 <g data-kubus="boven"><path d="M76.704 91.548 L72.602 93.917 L68.5 91.548 L72.602 89.18 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="72.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M76.704 96.285 L72.602 98.654 L72.602 93.917 L76.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M72.602 98.654 L68.5 96.285 L68.5 91.548 L72.602 93.917 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M72.602 93.917 L72.602 89.18 L68.5 91.548 L68.5 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Leg LB1 plat op de tafel.</text>
 <rect x="181" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b34"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b34)" data-beeld="12b">
+<defs><clipPath id="bk5"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bk5)" data-beeld="12b">
 <path d="M276.956 64.426 L226.231 93.711 L196.044 76.283 L246.769 46.997 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.997 64.34 L272.997 63.769 L226.231 90.769 L226.231 91.34 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.997 64.34 L226.231 91.34 L226.231 90.769 L272.997 63.769 Z" fill="#2b8a3e" fill-opacity="0.28" stroke="#2b8a3e" stroke-width="0.12"/>
@@ -200,8 +200,8 @@
 <g data-kubus="boven"><path d="M190.704 91.548 L186.602 93.917 L182.5 91.548 L186.602 89.18 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="186.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M190.704 96.285 L186.602 98.654 L186.602 93.917 L190.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M186.602 98.654 L182.5 96.285 L182.5 91.548 L186.602 93.917 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M186.602 93.917 L186.602 89.18 L182.5 91.548 L182.5 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="181.5" y="104.18" font-family="sans-serif" font-size="3.2" >Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.</text>
 <rect x="67" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b35"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b35)" data-beeld="12c">
+<defs><clipPath id="bk6"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bk6)" data-beeld="12c">
 <path d="M162.956 153.069 L112.231 182.354 L82.044 164.926 L132.769 135.64 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M133.263 137.554 L133.263 130.269 L85.508 157.84 L85.508 165.126 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M133.263 137.554 L132.769 137.84 L132.769 130.554 L133.263 130.269 Z" fill="#2b8a3e" fill-opacity="0.28" stroke="#2b8a3e" stroke-width="0.12"/>
@@ -257,8 +257,8 @@
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Lijm de zijranden van LZ1a en LZ1b en zet ze tegen LB1, LV1a</text>
 <text x="67.5" y="194.84" font-family="sans-serif" font-size="3.2" >en LV1b.</text>
 <rect x="181" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b36"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b36)" data-beeld="12d">
+<defs><clipPath id="bk7"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bk7)" data-beeld="12d">
 <path d="M276.956 148.783 L226.231 178.069 L196.044 160.64 L246.769 131.354 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M247.263 133.269 L247.263 125.983 L199.508 153.554 L199.508 160.84 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M247.263 133.269 L247.263 125.983 M247.263 125.983 L199.508 153.554 M199.508 153.554 L199.508 160.84 M199.508 160.84 L247.263 133.269" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>

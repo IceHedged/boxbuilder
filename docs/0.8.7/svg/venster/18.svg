@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">14</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Klep 1: lipje</text>
-<defs><clipPath id="b2o"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b2o)" data-beeld="14a">
+<defs><clipPath id="b15t"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b15t)" data-beeld="14a">
 <path d="M272.396 7.382 L286.813 15.705 L277.604 21.023 L263.187 12.699 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.266 4.729 L285.723 12.498 L285.723 10.844 L272.266 3.075 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.266 4.729 L285.723 12.498 M285.723 10.844 L272.266 3.075 M272.266 3.075 L272.266 4.729" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -264,8 +264,8 @@
 <text x="17" y="49.245" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="53.16" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="225" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2p"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b2p)" data-beeld="14a">
+<defs><clipPath id="b15u"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b15u)" data-beeld="14a">
 <path d="M166.683 180.34 L91.858 137.14 L192.317 79.14 L267.142 122.34 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M190.239 99.3 L138.277 129.3 L138.277 130.9 L190.239 100.9 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M190.027 100.05 h0.01 M187.027 101.55 h0.01 M188.527 101.55 h0.01 M184.027 103.05 h0.01 M185.527 103.05 h0.01 M182.527 104.55 h0.01 M179.527 106.05 h0.01 M181.027 106.05 h0.01 M176.527 107.55 h0.01 M178.027 107.55 h0.01 M173.527 109.05 h0.01 M175.027 109.05 h0.01 M172.027 110.55 h0.01 M169.027 112.05 h0.01 M170.527 112.05 h0.01 M166.027 113.55 h0.01 M167.527 113.55 h0.01 M163.027 115.05 h0.01 M164.527 115.05 h0.01 M161.527 116.55 h0.01 M163.027 116.55 h0.01 M158.527 118.05 h0.01 M160.027 118.05 h0.01 M155.527 119.55 h0.01 M157.027 119.55 h0.01 M154.027 121.05 h0.01 M151.027 122.55 h0.01 M152.527 122.55 h0.01 M148.027 124.05 h0.01 M149.527 124.05 h0.01 M145.027 125.55 h0.01 M146.527 125.55 h0.01 M143.527 127.05 h0.01 M140.527 128.55 h0.01 M142.027 128.55 h0.01 M139.027 130.05 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
