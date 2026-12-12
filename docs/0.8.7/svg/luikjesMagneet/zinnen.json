@@ -235,14 +235,6 @@
   "stap": "klep.binnen:klep.onderzijde",
   "kop": "Klep: onderkant bekleden",
   "beeld": "10a",
-  "soort": "omdraaien",
-  "vanAchter": false,
-  "zin": "Draai de klep om."
- },
- {
-  "stap": "klep.binnen:klep.onderzijde",
-  "kop": "Klep: onderkant bekleden",
-  "beeld": "10b",
   "soort": "lijmen",
   "vanAchter": false,
   "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in."
@@ -250,7 +242,7 @@
  {
   "stap": "klep.binnen:klep.onderzijde",
   "kop": "Klep: onderkant bekleden",
-  "beeld": "10c",
+  "beeld": "10b",
   "soort": "plaatsen",
   "vanAchter": false,
   "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad."
@@ -258,7 +250,7 @@
  {
   "stap": "klep.binnen:klep.onderzijde",
   "kop": "Klep: onderkant bekleden",
-  "beeld": "10d",
+  "beeld": "10c",
   "soort": "omdraaien",
   "vanAchter": false,
   "zin": "Draai de klep terug."
@@ -380,8 +372,8 @@
   "kop": "Bak buiten bekleden",
   "beeld": "14e",
   "soort": "vouwen",
-  "vanAchter": true,
-  "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  "vanAchter": false,
+  "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1)."
  },
  {
   "stap": "bak.buiten:bak.buiten",
@@ -389,20 +381,12 @@
   "beeld": "14f",
   "soort": "vouwen",
   "vanAchter": false,
-  "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1)."
- },
- {
-  "stap": "bak.buiten:bak.buiten",
-  "kop": "Bak buiten bekleden",
-  "beeld": "14g",
-  "soort": "vouwen",
-  "vanAchter": false,
   "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1)."
  },
  {
   "stap": "bak.buiten:bak.buiten",
   "kop": "Bak buiten bekleden",
-  "beeld": "14h",
+  "beeld": "14g",
   "soort": "lijmen",
   "vanAchter": false,
   "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in."
@@ -410,7 +394,7 @@
  {
   "stap": "bak.buiten:bak.buiten",
   "kop": "Bak buiten bekleden",
-  "beeld": "14i",
+  "beeld": "14h",
   "soort": "plaatsen",
   "vanAchter": false,
   "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2)."
@@ -418,7 +402,7 @@
  {
   "stap": "bak.buiten:bak.buiten",
   "kop": "Bak buiten bekleden",
-  "beeld": "14j",
+  "beeld": "14i",
   "soort": "snijden",
   "vanAchter": false,
   "zin": "Snijd van hoek naar hoek en langs het scharnier; flappen 9 mm."
@@ -426,7 +410,7 @@
  {
   "stap": "bak.buiten:bak.buiten",
   "kop": "Bak buiten bekleden",
-  "beeld": "14k",
+  "beeld": "14j",
   "soort": "vouwen",
   "vanAchter": false,
   "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."

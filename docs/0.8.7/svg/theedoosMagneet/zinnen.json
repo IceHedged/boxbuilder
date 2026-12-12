@@ -571,6 +571,14 @@
   "stap": "dekseltje.lipje",
   "kop": "Dekseltje: lipje",
   "beeld": "21a",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de plaat om."
+ },
+ {
+  "stap": "dekseltje.lipje",
+  "kop": "Dekseltje: lipje",
+  "beeld": "21b",
   "soort": "lijmen",
   "vanAchter": false,
   "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit."
@@ -579,14 +587,6 @@
   "stap": "dekseltje.binnen:dekseltje.onderzijde",
   "kop": "Dekseltje: onderkant bekleden",
   "beeld": "22a",
-  "soort": "omdraaien",
-  "vanAchter": false,
-  "zin": "Draai de plaat om."
- },
- {
-  "stap": "dekseltje.binnen:dekseltje.onderzijde",
-  "kop": "Dekseltje: onderkant bekleden",
-  "beeld": "22b",
   "soort": "lijmen",
   "vanAchter": false,
   "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in."
@@ -594,7 +594,7 @@
  {
   "stap": "dekseltje.binnen:dekseltje.onderzijde",
   "kop": "Dekseltje: onderkant bekleden",
-  "beeld": "22c",
+  "beeld": "22b",
   "soort": "plaatsen",
   "vanAchter": false,
   "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad."
@@ -602,7 +602,7 @@
  {
   "stap": "dekseltje.binnen:dekseltje.onderzijde",
   "kop": "Dekseltje: onderkant bekleden",
-  "beeld": "22d",
+  "beeld": "22c",
   "soort": "omdraaien",
   "vanAchter": false,
   "zin": "Draai de plaat terug."

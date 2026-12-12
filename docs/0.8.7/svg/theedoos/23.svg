@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">19</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Deksel binnen bekleden (omgedraaid) (vervolg)</text>
-<defs><clipPath id="b82"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b82)" data-beeld="19a">
+<defs><clipPath id="b36"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b36)" data-beeld="19a">
 <path d="M270.406 7.831 L286.423 17.078 L279.594 21.021 L263.577 11.774 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.284 4.91 L285.275 13.565 L285.275 11.867 L270.284 3.212 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.284 4.91 L285.275 13.565 M270.284 3.212 L270.284 4.91" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M270.284 4.91 L285.275 13.565 M270.284 3.212 L270.284 4.91" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
@@ -242,8 +242,8 @@
 </g>
 <path d="M6 22 L291 22" stroke="#222" stroke-width="0.3"/>
 <rect x="36" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b83"><rect x="36" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b83)" data-beeld="19e">
+<defs><clipPath id="b37"><rect x="36" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b37)" data-beeld="19e">
 <path d="M72.942 41.64 L137.647 78.997 L110.058 94.926 L45.353 57.569 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M72.447 36.126 L72.447 43.554 L134.183 79.197 L134.183 71.769 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M72.447 36.126 L72.447 43.554 M72.447 43.554 L134.183 79.197 M134.183 79.197 L134.183 71.769 M134.183 71.769 L72.447 36.126" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -386,7 +386,7 @@
 <path d="M134.183 71.769 L134.183 79.197 M134.183 79.197 L134.678 78.911 M134.678 78.911 L134.678 71.483 M134.678 71.483 L134.183 71.769" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
 <path d="M110.553 85.411 L110.553 92.84 L134.183 79.197 L134.183 71.769 Z" fill="#709ebb" stroke="#709ebb" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M110.553 85.411 L110.553 92.84 M110.553 92.84 L134.183 79.197 M134.183 79.197 L134.183 71.769 M134.183 71.769 L110.553 85.411" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
-<path d="M137.253 57.661 L103.315 57.661" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="G"/>
+<path d="M135.983 57.661 L103.315 57.661" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="G"/>
 <text data-code="G" x="137.253" y="58.641" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">G</text>
 <text data-code="F" x="91.5" y="68.606" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">F</text>
 <text data-code="H" x="61.127" y="47.641" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">H</text>
@@ -399,11 +399,11 @@
 <text x="37.5" y="30" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">19e</text>
 <g data-symbool="aandrukken"><path d="M139.74 27.8 L140.82 27.8 L141.51 28.28 L142.2 27.32 L142.89 28.28 L143.58 27.8 L144.3 27.8" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M145.26 27.8 L144.18 27.314 L144.18 28.286 Z" fill="#222"/><path d="M139.74 30.32 L140.82 30.32 L141.51 30.8 L142.2 29.84 L142.89 30.8 L143.58 30.32 L144.3 30.32" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M145.26 30.32 L144.18 29.834 L144.18 30.806 Z" fill="#222"/></g>
 <g data-symbool="geest"><path d="M130.3 29 Q133 26.6 135.7 29 Q133 31.4 130.3 29 Z" fill="none" stroke="#222" stroke-width="0.42"/><circle cx="133" cy="29" r="0.72" fill="#222"/><path d="M130.3 31.52 L135.7 31.52" fill="none" stroke="#222" stroke-width="0.294" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.48 0.36"/></g>
-<g data-kubus="boven"><path d="M41.602 89.18 L45.704 91.548 L41.602 93.917 L37.5 91.548 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="41.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M37.5 96.285 L37.5 91.548 L41.602 93.917 L41.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="39.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M45.704 96.285 L41.602 98.654 L41.602 93.917 L45.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
+<g data-kubus="omgedraaid"><path d="M41.602 89.18 L45.704 91.548 L41.602 93.917 L37.5 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M37.5 96.285 L37.5 91.548 L41.602 93.917 L41.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="39.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M45.704 96.285 L41.602 98.654 L41.602 93.917 L45.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M41.602 93.917 L37.5 96.285 L41.602 98.654 L45.704 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="36.5" y="104.18" font-family="sans-serif" font-size="3.2" >Druk de lange wand van vel P6 aan tegen de wand.</text>
 <rect x="150" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b84"><rect x="150" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b84)" data-beeld="19f">
+<defs><clipPath id="b38"><rect x="150" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b38)" data-beeld="19f">
 <path d="M186.942 41.64 L251.647 78.997 L224.058 94.926 L159.353 57.569 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M186.447 36.126 L186.447 43.554 L248.183 79.197 L248.183 71.769 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M186.447 36.126 L186.447 43.554 M186.447 43.554 L248.183 79.197 M248.183 79.197 L248.183 71.769 M248.183 71.769 L186.447 36.126" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -517,11 +517,11 @@
 <text x="151.5" y="30" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">19f</text>
 <g data-symbool="aandrukken"><path d="M253.74 27.8 L254.82 27.8 L255.51 28.28 L256.2 27.32 L256.89 28.28 L257.58 27.8 L258.3 27.8" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M259.26 27.8 L258.18 27.314 L258.18 28.286 Z" fill="#222"/><path d="M253.74 30.32 L254.82 30.32 L255.51 30.8 L256.2 29.84 L256.89 30.8 L257.58 30.32 L258.3 30.32" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M259.26 30.32 L258.18 29.834 L258.18 30.806 Z" fill="#222"/></g>
 <g data-symbool="geest"><path d="M244.3 29 Q247 26.6 249.7 29 Q247 31.4 244.3 29 Z" fill="none" stroke="#222" stroke-width="0.42"/><circle cx="247" cy="29" r="0.72" fill="#222"/><path d="M244.3 31.52 L249.7 31.52" fill="none" stroke="#222" stroke-width="0.294" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.48 0.36"/></g>
-<g data-kubus="boven"><path d="M155.602 89.18 L159.704 91.548 L155.602 93.917 L151.5 91.548 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="155.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M151.5 96.285 L151.5 91.548 L155.602 93.917 L155.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="153.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M159.704 96.285 L155.602 98.654 L155.602 93.917 L159.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
+<g data-kubus="omgedraaid"><path d="M155.602 89.18 L159.704 91.548 L155.602 93.917 L151.5 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M151.5 96.285 L151.5 91.548 L155.602 93.917 L155.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="153.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M159.704 96.285 L155.602 98.654 L155.602 93.917 L159.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M155.602 93.917 L151.5 96.285 L155.602 98.654 L159.704 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="150.5" y="104.18" font-family="sans-serif" font-size="3.2" >Druk de flap van vel P6 aan tegen de wand.</text>
 <rect x="36" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b85"><rect x="36" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b85)" data-beeld="19g">
+<defs><clipPath id="b39"><rect x="36" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b39)" data-beeld="19g">
 <path d="M72.942 128.14 L137.647 165.497 L110.058 181.426 L45.353 144.069 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M72.447 122.626 L72.447 130.054 L134.183 165.697 L134.183 158.269 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M72.447 122.626 L72.447 130.054 M72.447 130.054 L134.183 165.697 M134.183 165.697 L134.183 158.269 M134.183 158.269 L72.447 122.626" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -615,8 +615,8 @@
 <path d="M110.553 171.911 L110.553 179.34 L134.183 165.697 L134.183 158.269 Z" fill="#709ebb" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M110.553 171.911 L110.553 179.34 M110.553 179.34 L134.183 165.697 M134.183 165.697 L134.183 158.269 M134.183 158.269 L110.553 171.911" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
 <text data-code="G" x="103.315" y="145.141" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">G</text>
-<path d="M76.012 133.447 L61.127 133.447" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="H"/>
-<text data-code="H" x="76.012" y="134.427" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">H</text>
+<path d="M47.512 133.447 L61.127 133.447" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="H"/>
+<text data-code="H" x="46.242" y="134.427" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">H</text>
 <text data-code="F" x="91.5" y="155.106" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">F</text>
 <text data-code="G" x="79.19" y="159.07" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">G</text>
 <path d="M137.544 152.278 L121.889 169.813" stroke="#e8590c" stroke-width="0.15" fill="none" data-naamlijn="1"/>
@@ -627,11 +627,11 @@
 <text x="37.5" y="116.5" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">19g</text>
 <g data-symbool="aandrukken"><path d="M139.74 114.3 L140.82 114.3 L141.51 114.78 L142.2 113.82 L142.89 114.78 L143.58 114.3 L144.3 114.3" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M145.26 114.3 L144.18 113.814 L144.18 114.786 Z" fill="#222"/><path d="M139.74 116.82 L140.82 116.82 L141.51 117.3 L142.2 116.34 L142.89 117.3 L143.58 116.82 L144.3 116.82" fill="none" stroke="#222" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/><path d="M145.26 116.82 L144.18 116.334 L144.18 117.306 Z" fill="#222"/></g>
 <g data-symbool="geest"><path d="M130.3 115.5 Q133 113.1 135.7 115.5 Q133 117.9 130.3 115.5 Z" fill="none" stroke="#222" stroke-width="0.42"/><circle cx="133" cy="115.5" r="0.72" fill="#222"/><path d="M130.3 118.02 L135.7 118.02" fill="none" stroke="#222" stroke-width="0.294" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.48 0.36"/></g>
-<g data-kubus="boven"><path d="M41.602 175.68 L45.704 178.048 L41.602 180.417 L37.5 178.048 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="41.602" y="179.028" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M37.5 182.785 L37.5 178.048 L41.602 180.417 L41.602 185.154 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="39.551" y="182.581" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M45.704 182.785 L41.602 185.154 L41.602 180.417 L45.704 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
+<g data-kubus="omgedraaid"><path d="M41.602 175.68 L45.704 178.048 L41.602 180.417 L37.5 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M37.5 182.785 L37.5 178.048 L41.602 180.417 L41.602 185.154 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="39.551" y="182.581" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M45.704 182.785 L41.602 185.154 L41.602 180.417 L45.704 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M41.602 180.417 L37.5 182.785 L41.602 185.154 L45.704 182.785 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="36.5" y="190.68" font-family="sans-serif" font-size="3.2" >Druk de korte wand van vel P6 aan tegen de wand.</text>
 <rect x="150" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b86"><rect x="150" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b86)" data-beeld="19h">
+<defs><clipPath id="b3a"><rect x="150" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b3a)" data-beeld="19h">
 <path d="M186.942 128.14 L251.647 165.497 L224.058 181.426 L159.353 144.069 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M186.447 130.054 L248.183 165.697 L248.183 158.269 L186.447 122.626 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M186.447 130.054 L248.183 165.697 M248.183 165.697 L248.183 158.269 M248.183 158.269 L186.447 122.626 M186.447 122.626 L186.447 130.054" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M186.447 130.054 L248.183 165.697 M248.183 165.697 L248.183 158.269 M248.183 158.269 L186.447 122.626 M186.447 122.626 L186.447 130.054" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
@@ -703,8 +703,8 @@
 <path d="M224.553 179.34 L224.553 171.911 M224.553 171.911 L224.058 172.197 M224.058 172.197 L224.058 179.626 M224.058 179.626 L224.553 179.34" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M224.553 179.34 L224.553 171.911 M224.553 171.911 L224.058 172.197 M224.058 172.197 L224.058 179.626 M224.058 179.626 L224.553 179.34" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
 <text data-code="H" x="236.368" y="169.784" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">H</text>
 <text data-code="F" x="205.5" y="148.249" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">F</text>
-<path d="M227.128 158.09 L193.19 158.09" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="G"/>
-<text data-code="G" x="227.128" y="159.07" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">G</text>
+<path d="M160.522 158.09 L193.19 158.09" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="G"/>
+<text data-code="G" x="159.252" y="159.07" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">G</text>
 <g data-pijl="draai"><path d="M161.085 140.983 Q191.953 108.904 221.835 174.465" stroke="#e8590c" stroke-width="0.5" fill="none"/><path d="M222.821 176.626 L222.807 173.884 L220.76 174.817 Z" fill="#e8590c"/><text x="191.953" y="132.354" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="#e8590c">180°</text></g>
 </g>
 <text x="151.5" y="116.5" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">19h</text>

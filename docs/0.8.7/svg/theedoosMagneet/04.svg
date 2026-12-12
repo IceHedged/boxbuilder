@@ -334,11 +334,12 @@
 <text x="8" y="66.32" font-family="sans-serif" font-size="2.9" >ST1 Steun 2× 78 × 66,5</text>
 <text x="8" y="70.235" font-family="sans-serif" font-size="2.9" >ST2 Steun 2× 78 × 66,5</text>
 <text x="8" y="74.15" font-family="sans-serif" font-size="2.9" >ST3 Steun 2× 78 × 66,5</text>
-<text x="8" y="78.065" font-family="sans-serif" font-size="2.9" >DS1 deel.DS1 3× 75,5 × 87</text>
-<text x="8" y="81.98" font-family="sans-serif" font-size="2.9" >MV1 deel.MV1 3× 84 × 21,5</text>
-<text x="8" y="85.895" font-family="sans-serif" font-size="2.9" >MS1 deel.MS1 3× 84 × 64</text>
-<text x="8" y="91.31" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Hulpmiddelen</text>
-<text x="8" y="95.225" font-family="sans-serif" font-size="2.9" >Mes, liniaal en snijmat</text>
+<text x="8" y="78.065" font-family="sans-serif" font-size="2.9" >DS1 Dekseltje 3× 75,5 × 87</text>
+<text x="8" y="81.98" font-family="sans-serif" font-size="2.9" >MV1 Magneetvlak 3× 84 × 21,5</text>
+<text x="8" y="85.895" font-family="sans-serif" font-size="2.9" >MS1 Steun van het magneetvlak 3×</text>
+<text x="8" y="89.81" font-family="sans-serif" font-size="2.9" >84 × 64</text>
+<text x="8" y="95.225" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Hulpmiddelen</text>
+<text x="8" y="99.14" font-family="sans-serif" font-size="2.9" >Mes, liniaal en snijmat</text>
 <rect x="67" y="25" width="225" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
 <defs><clipPath id="bg"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
 <g clip-path="url(#bg)" data-beeld="1a">

@@ -325,7 +325,7 @@
 <rect x="6" y="25" width="58" height="171" fill="#f7f6f3" stroke="none"/>
 <text x="8" y="29" font-family="sans-serif" font-size="3.4" font-weight="bold" letter-spacing="0.3">NODIG</text>
 <text x="8" y="35" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Karton</text>
-<text x="8" y="38.915" font-family="sans-serif" font-size="2.9" >DS1 deel.DS1 3× 75,5 × 87</text>
+<text x="8" y="38.915" font-family="sans-serif" font-size="2.9" >DS1 Dekseltje 3× 75,5 × 87</text>
 <rect x="10" y="41.33" width="15.1" height="14" fill="#cfccc4" stroke="#333" stroke-width="0.15"/>
 <path d="M10 58.33 h10 M10 57.53 v1.6 M20 57.53 v1.6" stroke="#333" stroke-width="0.2"/>
 <text x="22" y="59.33" font-family="sans-serif" font-size="2.8" fill="#555">50 mm · 1:5</text>

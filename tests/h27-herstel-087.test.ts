@@ -302,6 +302,23 @@ describe("HS7, V124: de namen van de uitslagdelen in de PDF komen uit de taal (u
     expect(uitslagdeelNaam(teksten("en"), deel("spiegel WB1", "spiegel"))).toBe("Panel lining");
     expect(uitslagdeelNaam(teksten("en"), deel("onbekend", "onbekend"))).toBe("onbekend");
   });
+  it("stap K: een deelnaam die zelf een uitslagdeel is, komt er niet achter ('Inner cross', niet 'Inner cross kruis'); 'vel' heeft een naam", async () => {
+    const { uitslagdeelNaam, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const deel = (naam: string, uitslag: string) => ({ naam, uitslag: { naam: uitslag } }) as never;
+    expect(uitslagdeelNaam(teksten("en"), deel("kruis", "binnenkruis"))).toBe("Inner cross");
+    expect(uitslagdeelNaam(teksten("nl"), deel("kruis", "binnenkruis"))).toBe("Binnenkruis");
+    expect(uitslagdeelNaam(teksten("en"), deel("vel", "vel"))).toBe("Sheet");
+    expect(uitslagdeelNaam(teksten("nl"), deel("vel", "vel"))).toBe("Vel");
+  });
+  it("stap K: de titels van de Engelse aftekeningen van de Magneetdoos met inzet noemen geen Nederlandse deelnaam", async () => {
+    const { papierPaginas, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const o = vulBekleding(voorbeeld("magneetInzet", "en"));
+    const r = berekenTemplate(o);
+    const { berekenPapier } = await import("../src/boxbuilder/kern/bekleding/papier");
+    const p = papierPaginas(berekenPapier(o, r), teksten("en"), { aftekening: true, print: false });
+    const tekst = p.inhoud.map((x) => JSON.stringify(x)).join(" ");
+    expect(tekst).not.toMatch(/\b(vel|kruis|strook|bodem|spiegel|binnenkruis)\b/);
+  });
   it("de titels van de Engelse aftekeningen van de Sieradendoos noemen geen Nederlandse deelnaam", async () => {
     const { papierPaginas, teksten } = await import("../src/boxbuilder/pdf/handleiding");
     const o = vulBekleding(voorbeeld("sieradendoos"));
@@ -427,4 +444,44 @@ describe("HS9, P10: de naam naast een smalle strook op het linnenvel raakt geen 
     }
     expect(buiten).toBeGreaterThan(0);
   });
+});
+
+describe("stap K: elk kartondeel van een voorbeeld heeft een naam (geen 'deel.KL1' in de PDF)", () => {
+  it("de namen van KL, DS, KS, MV, MS en de andere codes komen uit de taal, in nl en en", async () => {
+    const { deelNaamVan } = await import("../src/boxbuilder/teken/handleiding");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const { VOORBEELDEN } = await import("../src/boxbuilder/kern/modulair/voorbeelden");
+    const zonder: string[] = [];
+    for (const taal of ["nl", "en"] as const) {
+      const tk = teksten(taal);
+      for (const naam of Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]) {
+        const o = voorbeeld(naam, taal);
+        for (const p of berekenTemplate(o).karton) {
+          const n = deelNaamVan(tk, "modulair", p.code);
+          if (n.startsWith("deel.")) zonder.push(`${taal} ${naam} ${p.code}`);
+        }
+      }
+    }
+    expect([...new Set(zonder)]).toEqual([]);
+  }, 30000);
+});
+
+describe("stap K: de titels van de aftekeningen noemen geen intern id (klep1.boven, klep.scharnier)", () => {
+  it("elk voorbeeld, nl en en: geen 'woord.woord' en geen 'deel.' in de titels", async () => {
+    const { papierPaginas, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const { berekenPapier } = await import("../src/boxbuilder/kern/bekleding/papier");
+    const { VOORBEELDEN } = await import("../src/boxbuilder/kern/modulair/voorbeelden");
+    const fout: string[] = [];
+    for (const taal of ["nl", "en"] as const) {
+      for (const naam of Object.keys(VOORBEELDEN) as (keyof typeof VOORBEELDEN)[]) {
+        const o = vulBekleding(voorbeeld(naam, taal));
+        const p = papierPaginas(berekenPapier(o, berekenTemplate(o)), teksten(taal), { aftekening: true, print: false });
+        for (const x of p.inhoud) {
+          const t = JSON.stringify(x);
+          for (const m of t.match(/\b[a-z]+\d*\.[a-z]+\b|\bdeel\.\w+/g) ?? []) fout.push(`${taal} ${naam}: ${m}`);
+        }
+      }
+    }
+    expect([...new Set(fout)]).toEqual([]);
+  }, 60000);
 });

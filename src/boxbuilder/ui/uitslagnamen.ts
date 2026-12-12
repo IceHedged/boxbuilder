@@ -15,7 +15,9 @@ export function deelNaam(d: PapierDeel): string {
   const tekst = t(`uitslag.deel.${naam}` as Sleutel);
   const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
   // spiegels, schotpapier en fronten: de code of het nummer van het deel erbij
-  return d.naam !== naam && !d.naam.startsWith(naam) ? `${basis} ${d.naam}` : basis;
+  // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) niet nog eens
+  const eigen = t(`uitslag.deel.${d.naam}` as Sleutel) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${d.naam}` : basis;
 }
 
 export const uitslagTitel = (d: PapierDeel) => `${deelNaam(d)} – ${laagNaam(d.uitslag!.laag)}`;

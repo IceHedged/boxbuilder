@@ -625,8 +625,7 @@
 <path d="M91.978 96.369 L91.978 96.311 M91.978 96.311 L89.937 97.49 M89.937 97.49 L89.937 97.547 M89.937 97.547 L91.978 96.369" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
 <text data-code="C" x="80.974" y="108.481" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">C</text>
 <text data-code="WB1" x="54.498" y="105.059" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">WB1</text>
-<path d="M71.109 114.036 L50.848 114.036" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LV1"/>
-<text data-code="LV1" x="71.109" y="115.016" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
+<text data-code="LV1" x="50.848" y="115.016" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
 <text data-code="LZ1" x="25.795" y="111.695" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
 <text data-code="LB1" x="41.198" y="122.981" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LB1</text>
 <text data-code="LZ1" x="56.849" y="129.624" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>

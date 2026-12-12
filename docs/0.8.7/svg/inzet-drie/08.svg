@@ -5,8 +5,8 @@
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">5</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Inzet maken</text>
 <text x="22" y="18" font-family="sans-serif" font-size="3.4" fill="#555">Onderdeel: Inzet</text>
-<defs><clipPath id="b2f"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b2f)" data-beeld="5a">
+<defs><clipPath id="b11"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b11)" data-beeld="5a">
 <path d="M272.791 7.832 L286.423 15.702 L277.209 21.022 L263.577 13.151 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.665 8.32 L285.413 15.68 L285.413 15.534 L272.665 8.174 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.665 8.32 L285.413 15.68 M272.665 8.174 L272.665 8.32" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -740,8 +740,8 @@
 <text x="17" y="70.32" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="74.235" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2g"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2g)" data-beeld="5a">
+<defs><clipPath id="b12"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b12)" data-beeld="5a">
 <path d="M116.438 36.85 L171.95 68.9 L128.562 93.95 L73.05 61.9 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M155.063 68.74 L150.906 68.74 L150.906 68.64 L155.063 68.64 Z" fill="#d6d4cd" stroke="#d6d4cd" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -782,8 +782,8 @@
 <g data-kubus="omgedraaid"><path d="M72.602 89.18 L76.704 91.548 L72.602 93.917 L68.5 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M68.5 96.285 L68.5 91.548 L72.602 93.917 L72.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="70.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M76.704 96.285 L72.602 98.654 L72.602 93.917 L76.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M72.602 93.917 L68.5 96.285 L72.602 98.654 L76.704 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Snijd inzet uit vouwkarton: de omtrek, 308,5 × 238,5.</text>
 <rect x="181" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2h"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2h)" data-beeld="5b">
+<defs><clipPath id="b13"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b13)" data-beeld="5b">
 <path d="M230.438 36.85 L285.95 68.9 L242.562 93.95 L187.05 61.9 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M222.644 57.34 L222.385 57.505 L222.385 57.405 L222.644 57.24 Z" fill="#dcd9d2" stroke="#dcd9d2" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -1688,8 +1688,8 @@
 <text x="181.5" y="104.18" font-family="sans-serif" font-size="3.2" >Snijd de 3 uitsnedes; de grootste: 82 × 24, 64 van links, 52</text>
 <text x="181.5" y="108.34" font-family="sans-serif" font-size="3.2" >van voor.</text>
 <rect x="67" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2i"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2i)" data-beeld="5c">
+<defs><clipPath id="b14"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b14)" data-beeld="5c">
 <path d="M116.438 123.35 L171.95 155.4 L128.562 180.45 L73.05 148.4 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M108.644 143.84 L108.385 144.005 L108.385 143.905 L108.644 143.74 Z" fill="#dcd9d2" stroke="#dcd9d2" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -2561,8 +2561,8 @@
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde</text>
 <text x="67.5" y="194.84" font-family="sans-serif" font-size="3.2" >is 55,25 breed.</text>
 <rect x="181" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2j"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2j)" data-beeld="5d">
+<defs><clipPath id="b15"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b15)" data-beeld="5d">
 <path d="M230.438 123.35 L285.95 155.4 L242.562 180.45 L187.05 148.4 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M222.644 143.84 L222.385 144.005 L222.385 143.905 L222.644 143.74 Z" fill="#dcd9d2" stroke="#dcd9d2" stroke-width="0.08" stroke-linejoin="round"/>
 

@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">24</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Steunen in vak 1 plaatsen</text>
-<defs><clipPath id="b53"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b53)" data-beeld="24a">
+<defs><clipPath id="b50"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b50)" data-beeld="24a">
 <path d="M270.3 7.824 L286.43 17.137 L279.7 21.022 L263.57 11.709 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.174 8.311 L285.422 17.115 L285.422 16.969 L270.174 8.166 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.174 8.311 L285.422 17.115 M270.174 8.166 L270.174 8.311" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -209,8 +209,8 @@
 <text x="17" y="53.16" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht; ga intussen verder</text>
 <text x="17" y="57.075" font-family="sans-serif" font-size="2.9" font-style="italic">met: Steunen in vak 3.</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b54"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b54)" data-beeld="24a">
+<defs><clipPath id="b51"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b51)" data-beeld="24a">
 <path d="M78.172 85.73 L146.274 46.411 L166.828 58.278 L98.726 97.596 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M163.546 58.095 L163.931 57.872 L163.931 43.095 L163.546 43.317 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -460,8 +460,8 @@
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Smeer lijm op de linker- en de rechterwand, waar de steunen</text>
 <text x="67.5" y="108.34" font-family="sans-serif" font-size="3.2" >ST1 komen.</text>
 <rect x="181" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b55"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b55)" data-beeld="24b">
+<defs><clipPath id="b52"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b52)" data-beeld="24b">
 <path d="M201.59 81.029 L250.857 52.584 L271.41 64.451 L222.143 92.896 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M204.669 80.962 L251.242 54.073 L251.242 53.629 L204.669 80.518 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M250.419 54.379 h0.01 M247.419 55.879 h0.01 M239.919 60.379 h0.01 M232.419 64.879 h0.01 M229.419 66.379 h0.01 M221.919 70.879 h0.01 M218.919 72.379 h0.01 M211.419 76.879 h0.01 M208.419 78.379 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
@@ -709,8 +709,8 @@
 <text x="181.5" y="104.18" font-family="sans-serif" font-size="3.2" >Zet de steunen ST1 op de bodem, tegen de linker- en de</text>
 <text x="181.5" y="108.34" font-family="sans-serif" font-size="3.2" >rechterwand.</text>
 <rect x="67" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b56"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b56)" data-beeld="24c">
+<defs><clipPath id="b53"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b53)" data-beeld="24c">
 <path d="M87.59 167.529 L136.857 139.084 L157.41 150.951 L108.143 179.396 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M90.669 167.462 L137.242 140.573 L137.242 140.129 L90.669 167.018 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M136.419 140.879 h0.01 M133.419 142.379 h0.01 M125.919 146.879 h0.01 M118.419 151.379 h0.01 M115.419 152.879 h0.01 M107.919 157.379 h0.01 M104.919 158.879 h0.01 M97.419 163.379 h0.01 M94.419 164.879 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>

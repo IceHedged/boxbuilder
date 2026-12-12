@@ -997,7 +997,7 @@
 <path d="M111.006 174.007 L111.006 172.89 M111.006 172.89 L110.717 173.057 M110.717 173.057 L110.717 174.173 M110.717 174.173 L111.006 174.007" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
 <path d="M133.089 161.257 L133.089 150.09 L111.006 162.84 L111.006 174.007 Z" fill="#709ebb" stroke="#709ebb" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M133.089 161.257 L133.089 150.09 M133.089 150.09 L111.006 162.84 M111.006 162.84 L111.006 174.007 M111.006 174.007 L133.089 161.257" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
-<path d="M114.542 124.373 L114.542 144.965" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="MB1"/>
+<path d="M114.542 126.273 L114.542 144.965" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="MB1"/>
 <text data-code="MB1" x="114.542" y="125.353" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MB1</text>
 <text data-code="MA1" x="103.5" y="157.57" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MA1</text>
 <text data-code="MC1" x="85.241" y="141.612" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MC1</text>
@@ -1320,8 +1320,8 @@
 <path d="M285.089 161.257 L285.089 160.14 M285.089 160.14 L263.006 172.89 M263.006 172.89 L263.006 174.007 M263.006 174.007 L285.089 161.257" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
 <text data-code="MA1" x="255.5" y="157.57" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MA1</text>
 <text data-code="MB1" x="266.397" y="145.695" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MB1</text>
-<path d="M252.893 140.632 L237.241 140.632" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="MC1"/>
-<text data-code="MC1" x="252.893" y="141.612" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MC1</text>
+<path d="M237.241 126.44 L237.241 140.632" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="MC1"/>
+<text data-code="MC1" x="237.241" y="125.52" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MC1</text>
 <text data-code="MB1" x="244.17" y="158.862" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">MB1</text>
 <path d="M288.65 152.262 L273.768 162.412" stroke="#e8590c" stroke-width="0.15" fill="none" data-naamlijn="1"/>
 <text data-naam="P9" x="288.65" y="153.242" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">P9</text>

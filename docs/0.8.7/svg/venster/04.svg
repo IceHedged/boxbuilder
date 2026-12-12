@@ -267,10 +267,10 @@
 <text x="8" y="62.405" font-family="sans-serif" font-size="2.9" >H Korte dekselwand 2× 125,5 × 22</text>
 <text x="8" y="66.32" font-family="sans-serif" font-size="2.9" >ST1 Steun 2× 119,5 × 56,5</text>
 <text x="8" y="70.235" font-family="sans-serif" font-size="2.9" >ST2 Steun 2× 119,5 × 56,5</text>
-<text x="8" y="74.15" font-family="sans-serif" font-size="2.9" >KL1 deel.KL1 1× 96 × 115</text>
-<text x="8" y="78.065" font-family="sans-serif" font-size="2.9" >KS1 deel.KS1 1× 93,5 × 56,5</text>
-<text x="8" y="81.98" font-family="sans-serif" font-size="2.9" >KL2 deel.KL2 1× 96 × 115</text>
-<text x="8" y="85.895" font-family="sans-serif" font-size="2.9" >KS2 deel.KS2 1× 93,5 × 56,5</text>
+<text x="8" y="74.15" font-family="sans-serif" font-size="2.9" >KL1 Klep 1× 96 × 115</text>
+<text x="8" y="78.065" font-family="sans-serif" font-size="2.9" >KS1 Scharniersteun 1× 93,5 × 56,5</text>
+<text x="8" y="81.98" font-family="sans-serif" font-size="2.9" >KL2 Klep 1× 96 × 115</text>
+<text x="8" y="85.895" font-family="sans-serif" font-size="2.9" >KS2 Scharniersteun 1× 93,5 × 56,5</text>
 <text x="8" y="91.31" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Hulpmiddelen</text>
 <text x="8" y="95.225" font-family="sans-serif" font-size="2.9" >Mes, liniaal en snijmat</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>

@@ -294,7 +294,7 @@
 <path d="M193.537 60.173 L174.015 71.444 L186.248 78.507 L205.769 67.236 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M193.537 60.173 L174.015 71.444 M174.015 71.444 L186.248 78.507 M186.248 78.507 L205.769 67.236 M205.769 67.236 L193.537 60.173" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M193.537 60.173 L174.015 71.444 M174.015 71.444 L186.248 78.507 M186.248 78.507 L205.769 67.236 M205.769 67.236 L193.537 60.173" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
 <text data-code="K1" x="169.108" y="58.32" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">K1</text>
-<path d="M179.5 51.061 L179.5 63.34" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="K2"/>
+<path d="M179.5 52.961 L179.5 63.34" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="K2"/>
 <text data-code="K2" x="179.5" y="52.041" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">K2</text>
 <text data-code="K3" x="189.892" y="70.32" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">K3</text>
 <path d="M205.769 67.403 L205.769 69.486" stroke="#e8590c" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>

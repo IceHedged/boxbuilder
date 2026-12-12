@@ -429,7 +429,7 @@
 <text data-code="B" x="131.052" y="147.382" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">B</text>
 <text data-code="C" x="108.427" y="144.32" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">C</text>
 <text data-code="ST1" x="136.53" y="164.832" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">ST1</text>
-<path d="M149.627 153.015 L122.5 153.015" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="TB1"/>
+<path d="M146.817 153.015 L122.5 153.015" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="TB1"/>
 <text data-code="TB1" x="149.627" y="153.995" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">TB1</text>
 <g data-pijl="zigzag"><path d="M119.361 150.453 L120.4 151.052 L120.55 152.409 L122.35 150.908 L121.95 153.218 L123.75 151.717 L123.35 154.026 L124.6 153.478 L125.639 154.078" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linejoin="round"/><path d="M119.361 150.453 L120.4 151.052 L120.55 152.409 L122.35 150.908 L121.95 153.218 L123.75 151.717 L123.35 154.026 L124.6 153.478 L125.639 154.078" stroke="#e8590c" stroke-width="0.5" fill="none" stroke-linejoin="round"/><path d="M127.696 155.265 L126.094 153.041 L124.969 154.989 Z" fill="#e8590c"/><path d="M117.304 149.265 L118.906 151.489 L120.031 149.541 Z" fill="#e8590c"/></g>
 </g>

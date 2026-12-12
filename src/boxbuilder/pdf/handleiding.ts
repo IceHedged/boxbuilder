@@ -72,7 +72,8 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
   // H29, MD22 (bouwplan 0.8.7): de laag van een inzet heet "Vouwkarton"
   if (/^inzet\./.test(laag)) return tk.t("stuklijst.vouwkarton");
   // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
-  const nr = /^(lade|bak)(\d+)\.(.+)$/.exec(laag);
+  // stap K (0.8.7): ook klep2.boven → "Klep boven 2", dekseltje2.…, deurtje2.… (zoals de app, ui/namen.ts)
+  const nr = /^(lade|bak|klep|dekseltje|deurtje)(\d+)\.(.+)$/.exec(laag);
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
@@ -101,7 +102,10 @@ export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naa
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
   const tekst = tk.t(`uitslag.deel.${naam}`);
   const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
-  return d.naam !== naam && !d.naam.startsWith(naam) ? `${basis} ${d.naam}` : basis;
+  // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
+  // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
+  const eigen = tk.t(`uitslag.deel.${d.naam}`) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${d.naam}` : basis;
 }
 
 export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {

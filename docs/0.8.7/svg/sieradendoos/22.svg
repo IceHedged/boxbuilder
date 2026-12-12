@@ -658,7 +658,7 @@
 <path d="M251.226 72.4 L251.226 70.733 M251.226 70.733 L275.186 56.9 M275.186 56.9 L275.186 58.567" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
 <text data-code="LZ1" x="267.48" y="57.403" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
 <text data-code="LB1" x="255.5" y="66.181" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LB1</text>
-<path d="M279.98 67.784 L263.198 67.784" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LV1"/>
+<path d="M277.17 67.784 L263.198 67.784" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LV1"/>
 <text data-code="LV1" x="279.98" y="68.764" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
 <text data-code="LZ1" x="243.328" y="71.348" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
 <path d="M279.216 63.343 L263.203 67.787" stroke="#e8590c" stroke-width="0.15" fill="none" data-naamlijn="1"/>
@@ -1014,8 +1014,8 @@
 <text data-code="LV1" x="171.994" y="148.001" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
 <text data-code="LB1" x="179.5" y="154.195" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LB1</text>
 <text data-code="LV1" x="187.198" y="156.778" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
-<path d="M179.443 158.382 L167.328 158.382" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
-<text data-code="LZ1" x="179.443" y="159.362" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
+<path d="M158.022 158.382 L167.328 158.382" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
+<text data-code="LZ1" x="155.212" y="159.362" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
 <path d="M203.204 151.358 L167.321 158.385" stroke="#e8590c" stroke-width="0.15" fill="none" data-naamlijn="1"/>
 <text data-naam="P3" x="203.204" y="152.338" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">P3</text>
 <g data-pijl="boog"><path d="M163.328 165.31 Q161.863 159.846 165.033 158.996" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M163.328 165.31 Q161.863 159.846 165.033 158.996" stroke="#e8590c" stroke-width="0.5" fill="none"/><path d="M167.328 158.382 L164.622 157.942 L165.204 160.115 Z" fill="#e8590c"/></g>
@@ -1221,13 +1221,13 @@
 <path d="M235.621 152.067 L235.814 151.956 M235.814 151.956 L250.825 160.623 M250.825 160.623 L251.017 160.956 M251.017 160.956 L235.621 152.067" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
 <path d="M235.813 151.956 L235.813 150.29 L250.824 158.956 L250.824 160.623 Z" fill="#668faa" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M235.813 151.956 L235.813 150.29 M235.813 150.29 L250.824 158.956 M250.824 158.956 L250.824 160.623 M250.824 160.623 L235.813 151.956" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
-<path d="M264.777 147.173 L248.091 147.173" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LV1"/>
-<text data-code="LV1" x="264.777" y="148.153" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
+<path d="M248.091 135.718 L248.091 147.173" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LV1"/>
+<text data-code="LV1" x="248.091" y="134.798" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LV1</text>
 <text data-code="LB1" x="255.5" y="154.403" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LB1</text>
-<path d="M279.596 144.534 L267.48 144.534" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
+<path d="M276.786 144.534 L267.48 144.534" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
 <text data-code="LZ1" x="279.596" y="145.514" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
-<path d="M255.443 158.59 L243.328 158.59" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
-<text data-code="LZ1" x="255.443" y="159.57" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
+<path d="M234.022 158.59 L243.328 158.59" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="LZ1"/>
+<text data-code="LZ1" x="231.212" y="159.57" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">LZ1</text>
 <path d="M279.21 150.261 L263.01 154.652" stroke="#e8590c" stroke-width="0.15" fill="none" data-naamlijn="1"/>
 <text data-naam="P3" x="279.21" y="151.241" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">P3</text>
 <g data-pijl="boog"><path d="M243.994 138.328 Q249.459 139.793 248.609 142.963" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M243.994 138.328 Q249.459 139.793 248.609 142.963" stroke="#e8590c" stroke-width="0.5" fill="none"/><path d="M247.994 145.257 L249.728 143.133 L247.555 142.551 Z" fill="#e8590c"/></g>

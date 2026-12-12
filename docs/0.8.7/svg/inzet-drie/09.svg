@@ -5,8 +5,8 @@
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">5</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Inzet maken (vervolg)</text>
 <text x="22" y="18" font-family="sans-serif" font-size="3.4" fill="#555">Onderdeel: Inzet</text>
-<defs><clipPath id="b2t"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b2t)" data-beeld="5a">
+<defs><clipPath id="b1f"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b1f)" data-beeld="5a">
 <path d="M272.791 7.832 L286.423 15.702 L277.209 21.022 L263.577 13.151 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.665 8.32 L285.413 15.68 L285.413 15.534 L272.665 8.174 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.665 8.32 L285.413 15.68 M272.665 8.174 L272.665 8.32" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -726,8 +726,8 @@
 </g>
 <path d="M6 22 L291 22" stroke="#222" stroke-width="0.3"/>
 <rect x="36" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2u"><rect x="36" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2u)" data-beeld="5e">
+<defs><clipPath id="b1g"><rect x="36" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1g)" data-beeld="5e">
 <path d="M85.438 52.8 L121.897 73.85 L97.562 87.9 L61.103 66.85 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M77.644 62.29 L77.385 62.455 L77.385 62.355 L77.644 62.19 Z" fill="#dcd9d2" stroke="#dcd9d2" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -1239,8 +1239,8 @@
 <g data-kubus="omgedraaid"><path d="M41.602 89.18 L45.704 91.548 L41.602 93.917 L37.5 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M37.5 96.285 L37.5 91.548 L41.602 93.917 L41.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="39.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M45.704 96.285 L41.602 98.654 L41.602 93.917 L45.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M41.602 93.917 L37.5 96.285 L41.602 98.654 L45.704 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="36.5" y="104.18" font-family="sans-serif" font-size="3.2" >Vouw de vier zijden van inzet haaks om langs de rillijnen.</text>
 <rect x="150" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2v"><rect x="150" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2v)" data-beeld="5f">
+<defs><clipPath id="b1h"><rect x="150" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1h)" data-beeld="5f">
 <path d="M199.438 52.8 L235.897 73.85 L211.562 87.9 L175.103 66.85 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M191.644 62.29 L191.385 62.455 L191.385 62.355 L191.644 62.19 Z" fill="#dcd9d2" stroke="#dcd9d2" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -1755,8 +1755,8 @@
 <text x="150.5" y="104.18" font-family="sans-serif" font-size="3.2" >Lijm de vier lijmlippen binnen tegen de korte zijden en druk</text>
 <text x="150.5" y="108.34" font-family="sans-serif" font-size="3.2" >aan.</text>
 <rect x="36" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2w"><rect x="36" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#b2w)" data-beeld="5g">
+<defs><clipPath id="b1i"><rect x="36" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1i)" data-beeld="5g">
 <path d="M86.131 139.3 L122.59 160.35 L98.255 174.4 L61.795 153.35 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M86.044 140.49 L98.422 147.636 L98.422 136.636 L86.044 129.49 Z" fill="#c8c6bf" stroke="#c8c6bf" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M86.794 130.24 h0.01 M86.794 131.74 h0.01 M88.294 131.74 h0.01 M89.794 131.74 h0.01 M86.794 133.24 h0.01 M88.294 133.24 h0.01 M89.794 133.24 h0.01 M91.294 133.24 h0.01 M86.794 134.74 h0.01 M88.294 134.74 h0.01 M89.794 134.74 h0.01 M91.294 134.74 h0.01 M92.794 134.74 h0.01 M94.294 134.74 h0.01 M86.794 136.24 h0.01 M88.294 136.24 h0.01 M89.794 136.24 h0.01 M91.294 136.24 h0.01 M92.794 136.24 h0.01 M94.294 136.24 h0.01 M95.794 136.24 h0.01 M97.294 136.24 h0.01 M86.794 137.74 h0.01 M88.294 137.74 h0.01 M89.794 137.74 h0.01 M91.294 137.74 h0.01 M92.794 137.74 h0.01 M94.294 137.74 h0.01 M95.794 137.74 h0.01 M97.294 137.74 h0.01 M86.794 139.24 h0.01 M88.294 139.24 h0.01 M89.794 139.24 h0.01 M91.294 139.24 h0.01 M92.794 139.24 h0.01 M94.294 139.24 h0.01 M95.794 139.24 h0.01 M97.294 139.24 h0.01 M86.794 140.74 h0.01 M88.294 140.74 h0.01 M89.794 140.74 h0.01 M91.294 140.74 h0.01 M92.794 140.74 h0.01 M94.294 140.74 h0.01 M95.794 140.74 h0.01 M97.294 140.74 h0.01 M89.794 142.24 h0.01 M91.294 142.24 h0.01 M92.794 142.24 h0.01 M94.294 142.24 h0.01 M95.794 142.24 h0.01 M97.294 142.24 h0.01 M92.794 143.74 h0.01 M94.294 143.74 h0.01 M95.794 143.74 h0.01 M97.294 143.74 h0.01 M94.294 145.24 h0.01 M95.794 145.24 h0.01 M97.294 145.24 h0.01 M97.294 146.74 h0.01" stroke="#96948f" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>

@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">6</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Inzet in vak 1</text>
-<defs><clipPath id="b2x"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b2x)" data-beeld="6a">
+<defs><clipPath id="b1j"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b1j)" data-beeld="6a">
 <path d="M272.791 7.832 L286.423 15.702 L277.209 21.022 L263.577 13.151 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.665 8.32 L285.413 15.68 L285.413 15.534 L272.665 8.174 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.665 8.32 L285.413 15.68 M272.665 8.174 L272.665 8.32" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -725,8 +725,8 @@
 </g>
 <path d="M6 22 L291 22" stroke="#222" stroke-width="0.3"/>
 <rect x="6" y="25" width="141" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2y"><rect x="6" y="25" width="141" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b2y)" data-beeld="6a">
+<defs><clipPath id="b1k"><rect x="6" y="25" width="141" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b1k)" data-beeld="6a">
 <path d="M64.376 97.45 L139.2 140.65 L88.624 169.85 L13.8 126.65 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M63.683 100.13 L133.658 140.53 L133.658 139.73 L63.683 99.33 Z" fill="#bab0a0" stroke="#bab0a0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M64.433 100.08 h0.01 M67.433 101.58 h0.01 M68.933 103.08 h0.01 M71.933 104.58 h0.01 M74.933 106.08 h0.01 M77.933 107.58 h0.01 M79.433 109.08 h0.01 M82.433 110.58 h0.01 M85.433 112.08 h0.01 M89.933 115.08 h0.01 M92.933 116.58 h0.01 M95.933 118.08 h0.01 M97.433 119.58 h0.01 M100.433 121.08 h0.01 M103.433 122.58 h0.01 M106.433 124.08 h0.01 M107.933 125.58 h0.01 M110.933 127.08 h0.01 M113.933 128.58 h0.01 M116.933 130.08 h0.01 M118.433 131.58 h0.01 M121.433 133.08 h0.01 M124.433 134.58 h0.01 M128.933 137.58 h0.01 M131.933 139.08 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
@@ -1593,8 +1593,8 @@
 <g data-kubus="boven"><path d="M11.602 175.68 L15.704 178.048 L11.602 180.417 L7.5 178.048 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="11.602" y="179.028" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M7.5 182.785 L7.5 178.048 L11.602 180.417 L11.602 185.154 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="9.551" y="182.581" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M15.704 182.785 L11.602 185.154 L11.602 180.417 L15.704 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
 <text x="6.5" y="190.68" font-family="sans-serif" font-size="3.2" >Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.</text>
 <rect x="150" y="25" width="141" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b2z"><rect x="150" y="25" width="141" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b2z)" data-beeld="6b">
+<defs><clipPath id="b1l"><rect x="150" y="25" width="141" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b1l)" data-beeld="6b">
 <path d="M208.376 92.431 L283.2 135.631 L232.624 164.831 L157.8 121.631 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M207.683 95.111 L277.658 135.511 L277.658 134.711 L207.683 94.311 Z" fill="#bab0a0" stroke="#bab0a0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M208.433 95.061 h0.01 M211.433 96.561 h0.01 M212.933 98.061 h0.01 M215.933 99.561 h0.01 M218.933 101.061 h0.01 M221.933 102.561 h0.01 M223.433 104.061 h0.01 M226.433 105.561 h0.01 M229.433 107.061 h0.01 M233.933 110.061 h0.01 M236.933 111.561 h0.01 M239.933 113.061 h0.01 M241.433 114.561 h0.01 M244.433 116.061 h0.01 M247.433 117.561 h0.01 M250.433 119.061 h0.01 M251.933 120.561 h0.01 M254.933 122.061 h0.01 M257.933 123.561 h0.01 M260.933 125.061 h0.01 M262.433 126.561 h0.01 M265.433 128.061 h0.01 M268.433 129.561 h0.01 M272.933 132.561 h0.01 M275.933 134.061 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
