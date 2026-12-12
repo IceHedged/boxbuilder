@@ -294,3 +294,37 @@ Hersteld: J-2 (`opening.ts`, `liggend`: om, insnijden, terug), J-3 (`vouwreeks.t
 | J-8 | 15b: "folie" is geen code en staat niet in de legenda; de folie staat wel in Nodig (hulpmiddel, met maat). | Voorlopig zo (V193). |
 | J-9 | Stippen op het papier P10/P11 lezen als vouwkarton (BT3: een papierkleur dicht bij karton krijgt stippen; vouwkarton van de inzet ook). | Een ander patroon voor papier of voor vouwkarton (een tekening: vraag aan de gebruiker); open. |
 | J-10 | De lezer mist de stappen tussen 1 en 11 en 11 en 15 (steekproef, geen punt van de PDF). | Geen. |
+
+## Stap K – steekproef van de nieuwe recepten
+
+Steekproef (36 beelden, `docs/0.8.7/blind-k/`; antwoord `blind-k-antwoord.json`, echte zinnen `blind-k-steekproef.json`): `inzet.maken` en `samen.inzetPlaatsen` (Magneetdoos met inzet, 6a–7b), `vanger1.1` (Sieradendoos met ladevanger 2a–2g en Theedoos met magneten 16a–16g), `samen.magneetvlakPlaatsen` (Theedoos met magneten 19a–19c) en `klep1.buiten:klep1.boven`, `klep1.folie` (Doos met venster 11a–11h, 15a–15b). Een nieuwe lezer zonder context, met alleen de beelden en de legenda.
+
+```
+RECEPT='^(inzet\.maken|samen\.inzetPlaatsen\..*|vanger1\.1|samen\.magneetvlakPlaatsen\..*|klep1\.folie|klep1\.buiten:klep1\.boven)$' ONTWERPEN=magneetInzet,sieradendoosVanger,theedoosMagneet,venster node scripts/blind-085.cjs docs/0.8.7/svg docs/0.8.7/blind-k docs/0.8.7/blind-k-steekproef.json
+```
+
+### Uitkomst: 30 van 36 handelingen gelijk; geen fout in deel of richting; 5 beelden "laag" (12, 19, 23, 24, 28)
+
+| Beeld | Echt | Lezer | Oordeel |
+|---|---|---|---|
+| 6a–6g | snijden, uitsnede, rillen, lippen, zijden, lijmlippen, omdraaien | gelijk (6d: "flappen in de opening omhoog") | gelijk; de kubus "B onder" in 6a–6f klopt (de inzet ligt omgekeerd tot 6g) |
+| 7a, 7b | inzet in vak 1; Flesje in de uitsnede | gelijk | gelijk |
+| 2a–2f, 16a–16f | aftekenen, inkepingen, stip, magneet lijmen, tweede magneet, lijmen | gelijk, behalve de stip (2c, 16c: "laag") | de stip op de magneet leest niet (K-2) |
+| 2g, 16g | LA1/DS1 op B/MV1, controleren | "druk aan met het vouwbeen" | het symbool zegt aandrukken, de zin controleren (K-3) |
+| 19a | lijm op de bak, op de plaats van het magneetvlak | "lijm op de doos" (laag) | geen arcering te zien (K-1; ook in stap I) |
+| 19b, 19c | magneetvlak zetten, aandrukken | gelijk | gelijk; de 3 zonder vertrekpunt (I-3) |
+| 11a–11h | vel P10 op KL1, omvouwen, omdraaien, insnijden, flappen, terug | gelijk; 11b "laag" (wat op wat) | J-7, J-9 (bekend) |
+| 15a, 15b | lijm rond het venster; folie | gelijk | gelijk |
+
+### Punten
+
+| Nr | Punt | Voorstel |
+|---|---|---|
+| K-1 | 19a (Theedoos met magneten): "Smeer lijm op de bak, op de plaats van het magneetvlak" toont geen arcering; de actiecontour ligt op de schotten en de voorwand. Ook de lezer van stap I zag geen lijm (21). | De lijm op de bovenkant van de magneetsteun tekenen (het vlak waar het magneetvlak op komt), of de lijm op het magneetvlak zelf (zoals de steun); open. |
+| K-2 | 2c, 16c: "Zet een stip op de magneet": de stip is te klein en het symbool (potlood met stip) staat niet in de legenda (H-1). | Met H-1: "merk" in de legenda; de stip in de loep groter. |
+| K-3 | 2g, 16g: de zin is "controleer of de magneten aantrekken", het symbool is aandrukken. | Geen symbool of het symbool "controleer" (winkelhaak is fout); open. |
+| K-4 | 11e/11h: de kubus in het beeld "draai om" toont de stand vóór het omdraaien; de lezer verwacht de stand erna. | Zo gelaten (de kubus hoort bij de tekening, die de stand vóór de handeling toont; J-1). |
+| K-5 | 6b: de pijl met krul bij de uitsnede (de lip) staat niet in de legenda. | Bekend (D-1, de lip); open. |
+| K-6 | Kleine punten (beeldnummers van de steekproef): 17, 20, 22 labels die het vierkantje, een ander label of de loep raken; 25 een losse "G" half onder een strook; 35, 36 een grijs deel zonder label (KS1); 18 loep 2:1 tegen 4:1 in 11 bij hetzelfde vierkantje; 16, 23 geen eerdere stap waarin LA1/DS1 erop komt (de lade en het dekseltje zijn elders gemaakt). | Geen fout van de handeling; na 0.8.7. |
+
+Geen fout in deel, plaats of richting. K-1, K-3 open; K-2 bij H-1.
