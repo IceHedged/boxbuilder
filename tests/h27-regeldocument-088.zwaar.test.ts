@@ -1,0 +1,177 @@
+// Bouwplan 0.8.8, stap B (STOP 1): de voorbeelden van 27.22 en 25.12 die een beeldmodel nodig hebben (> 1 s per
+// ontwerp; daarom in de zware tests: `npm run test:zwaar:boxbuilder`). De stand van nu, zoals het document hem noemt
+// ("was", "nu"); het herstel zelf heeft zijn tests in stap F, G en H (MT45). De lichte test ernaast rekent de formules.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { basisdoos, modulaireVoorbeelden, proefNieuw } from "./helpers/composities";
+
+const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+const rij = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+
+/** V209: de zinnen van een proef (12 sleutels). "Haaks" (beeld.haaks) hoort er niet bij: dat houdt de winkelhaak. */
+const PROEF = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+
+const modellen = new Map<string, Beeldmodel>();
+function model(naam: string, maak: () => Ontwerp): Beeldmodel {
+  let m = modellen.get(naam);
+  if (!m) {
+    const o = maak();
+    m = maakBeeldmodel(o, berekenTemplate(o)).model;
+    modellen.set(naam, m);
+  }
+  return m;
+}
+const vb = (naam: Parameters<typeof voorbeeld>[0]) => model(naam, () => voorbeeld(naam));
+const beelden = (m: Beeldmodel): Beeld[] => m.stappen.flatMap((s) => s.beelden);
+const beeld = (m: Beeldmodel, id: string): Beeld => beelden(m).find((b) => b.id === id)!;
+const vanStap = (m: Beeldmodel, nr: number): Beeld[] => m.stappen.find((s) => s.nummer === nr)!.beelden;
+const symbolen = (m: Beeldmodel) => [...new Set(beelden(m).flatMap((b) => b.symbolen.map((s) => s.soort)))].sort();
+const pijlen = (m: Beeldmodel) => [...new Set(beelden(m).flatMap((b) => b.pijlen.map((p) => p.soort)))].sort();
+const proeven = (m: Beeldmodel) => beelden(m).filter((b) => PROEF.includes(b.zin.sleutel));
+const codes = (b: Beeld, rol?: string) => b.delen.filter((d) => !rol || d.rol === rol).map((d) => d.code);
+
+describe("HS22 (V209): de proefbeelden van nu hebben geen symbool", () => {
+  it("V209 noemt 12 zinnen", () => {
+    expect(PROEF).toHaveLength(12);
+    expect(rij("V209")).toContain("| 12 zinnen |");
+  });
+  it("Sieradendoos met ladevanger: 5 proefbeelden (2g, 3g, 25e, 27b, 28c), nu zonder symbool", () => {
+    const p = proeven(vb("sieradendoosVanger"));
+    expect(p.map((b) => [b.id, b.zin.sleutel])).toEqual([
+      ["2g", "beeld.vangerProef"],
+      ["3g", "beeld.vangerProef"],
+      ["25e", "beeld.proef"],
+      ["27b", "beeld.bakPast"],
+      ["28c", "beeld.ladeLoopt"],
+    ]);
+    for (const b of p) expect(b.symbolen, b.id).toEqual([]);
+    expect(rij("HS22")).toContain("Sieradendoos met ladevanger: 5 proefbeelden (2g en 3g: de magneten; 25e: het scharnier; 27b: de losse bak; 28c: de lade), elk met het symbool; nu 0");
+  });
+  it("Magneetdoos met inzet: 3 proefbeelden (3g, 7b, 10e)", () => {
+    expect(proeven(vb("magneetInzet")).map((b) => b.id)).toEqual(["3g", "7b", "10e"]);
+    expect(rij("HS22")).toContain("Magneetdoos met inzet: 3 (3g, 7b, 10e)");
+  });
+  it("Theedoos met magneten 16g: DS1 komt op MV1 (L-3: MV1 moet te zien blijven)", () => {
+    const b = beeld(vb("theedoosMagneet"), "16g");
+    expect(b.zin).toMatchObject({ sleutel: "beeld.vangerProef", waarden: { wand: "MV1", lade: "DS1" } });
+    expect(codes(b, "actie")).toEqual(["DS1"]);
+    expect(codes(b)).toContain("MV1");
+    expect(rij("HS22")).toContain("Theedoos met magneten 16g: DS1 ligt op MV1; MV1 blijft te zien");
+  });
+});
+
+describe("HS21: symbolen, pijlen en materialen van de beelden", () => {
+  it("Magneetdoos met inzet: 10 symbolen, 4 pijlsoorten, vouwkarton als vierde staal", () => {
+    const m = vb("magneetInzet");
+    expect(symbolen(m)).toEqual(["aandrukken", "drogen", "haaks", "herhaal", "lijm", "meetNa", "merk", "omdraaien", "ril", "snijden"]);
+    expect(pijlen(m)).toEqual(["boog", "draai", "recht", "zigzag"]);
+    const rollen = new Set(beelden(m).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? []).map((x) => (x.materiaal as { rol?: string }).rol)));
+    expect(rollen.has("vouwkarton")).toBe(true);
+    const r = rij("HS21");
+    expect(r).toContain("Magneetdoos met inzet: 10 symbolen in de beelden (aandrukken, drogen, haaks, lijm, meet na, merk, omdraaien, ril, snijden, × n)");
+    expect(r).toContain("4 pijlsoorten (recht, boog, zigzag, draai); 4 stalen (grijsbord, papier, linnen, vouwkarton)");
+  });
+  it("Lege basisdoos: 5 symbolen, 3 pijlsoorten, geen vouwkarton (3 stalen)", () => {
+    const m = vb("leeg");
+    expect(symbolen(m)).toEqual(["aandrukken", "drogen", "haaks", "lijm", "snijden"]);
+    expect(pijlen(m)).toEqual(["boog", "recht", "zigzag"]);
+    expect(rij("HS21")).toContain("Lege basisdoos: 5 symbolen in de beelden; de legenda toont de 9 vaste; 3 stalen");
+  });
+});
+
+describe("HS23: een maat uit het midden", () => {
+  it("Sieradendoos met ladevanger 2a: twee maten 70,5 'uit het midden', op B en op LA1", () => {
+    const b = beeld(vb("sieradendoosVanger"), "2a");
+    expect(b.zin.sleutel).toBe("beeld.vangerAftekenen");
+    expect(b.maten.filter((x) => x.naam === "midden").map((x) => x.waarde)).toEqual([70.5, 70.5]);
+    expect(b.maten.filter((x) => x.naam === "hoog").map((x) => x.waarde)).toEqual([21.5, 18.5]);
+    expect(codes(b, "actie")).toEqual(["B", "LA1"]);
+    expect(rij("HS23")).toContain('Sieradendoos met ladevanger 2a: "70,5 uit het midden": 2 middenlijnen (op B en op LA1)');
+  });
+  it("Magneetdoos met inzet 3a: 57 uit het midden, op B2 en op K4", () => {
+    const b = beeld(vb("magneetInzet"), "3a");
+    expect(b.zin).toMatchObject({ sleutel: "beeld.magneetAftekenen", waarden: { wand: "B2", klep: "K4", x: "57" } });
+    expect(b.maten.filter((x) => x.naam === "midden").map((x) => x.waarde)).toEqual([57, 57]);
+    expect(rij("HS23")).toContain("Magneetdoos met inzet 3a: 57 uit het midden, op B2 en op K4");
+  });
+});
+
+describe("HS19, HS28 (V100): twee-openingen, stap 3", () => {
+  it("nu 8 beelden (3a–3h) met één kijkrichting; in 3e de omslagen, de overlap en de laatste wand: 6 pijlen", () => {
+    const m = model("twee", () => modulaireVoorbeelden().find((c) => c.id === "modulair-twee-openingen@standaard")!.maak());
+    const stap = vanStap(m, 3);
+    expect(stap.map((b) => b.id)).toEqual(["3a", "3b", "3c", "3d", "3e", "3f", "3g", "3h"]);
+    expect(new Set(stap.map((b) => b.camera)).size).toBe(1);
+    const e = stap[4]!;
+    expect(e.zin.sleutel).toBe("beeld.omslagBinnenOpeningen");
+    expect(e.pijlen).toHaveLength(6);
+    expect(stap[5]!.zin.sleutel).toBe("beeld.flapOmslag");
+    expect(rij("HS19")).toContain("nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen");
+  });
+});
+
+describe("HS20: de naam van de inzet in de beelden van nu", () => {
+  it("Magneetdoos met inzet: 6a noemt 'inzet' en 306,5 × 216,5; 7a 'inzet'", () => {
+    const m = vb("magneetInzet");
+    expect(beeld(m, "6a").zin).toMatchObject({ sleutel: "beeld.inzetOmtrek", waarden: { l: "306,5", b: "216,5" }, sleutels: { naam: "onderdeel.inzet" } });
+    expect(beeld(m, "7a").zin).toMatchObject({ sleutel: "beeld.inzetInVak", sleutels: { actie: "onderdeel.inzet" } });
+    expect(beeld(m, "6d").actieNaam).toEqual({ sleutel: "rolkort.inzet" });
+    expect(beeld(m, "7a").actieNaam).toEqual({ sleutel: "rolkort.inzet" });
+    expect(rij("HS20")).toContain('het label in de beelden 6d tot en met 7a is "VK1" (was "inzet")');
+  });
+});
+
+describe("HS25, HS26, HS27: de beelden van de voorbeelden bestaan zoals het document ze noemt", () => {
+  it("HS25: Doos met luikjes 27c: KS1 is het actiedeel, B ligt in het beeld; Doos met venster 1a: één strook G, 2 nodig", () => {
+    const b = beeld(vb("luikjes"), "27c");
+    expect(b.zin).toMatchObject({ sleutel: "beeld.klepAan", waarden: { code: "KS1" }, sleutels: { wand: "wand.achter" } });
+    expect(codes(b, "actie")).toContain("KS1");
+    expect(codes(b, "rest")).toContain("B");
+    const snij = beeld(vb("venster"), "1a");
+    expect(codes(snij).filter((c) => c === "G")).toHaveLength(1);
+    const G = berekenTemplate(voorbeeld("venster")).karton.find((k) => k.code === "G")!;
+    expect([G.aantal, G.lengte, G.breedte]).toEqual([2, 209.5, 22]);
+    expect(rij("HS25")).toContain('Doos met venster 1a: G is 2 keer nodig (209,5 × 22): het snijbeeld toont 2 stroken, elk met "G" (nu 1 strook)');
+  });
+  it("HS26: Theedoos met magneten 19c: MV1 is het actiedeel, met twee symbolen rechtsboven", () => {
+    const b = beeld(vb("theedoosMagneet"), "19c");
+    expect(new Set(codes(b, "actie"))).toEqual(new Set(["MV1"]));
+    expect(b.symbolen.map((s) => s.soort)).toEqual(["aandrukken", "drogen"]);
+  });
+  it("HS27: Sieradendoos met ladevanger stap 2: 7 beelden (2a–2g); Doos met venster: 11c, 11d de omslagen, 11f het insnijden", () => {
+    expect(vanStap(vb("sieradendoosVanger"), 2).map((b) => b.id)).toEqual(["2a", "2b", "2c", "2d", "2e", "2f", "2g"]);
+    expect(vanStap(vb("sieradendoosVanger"), 2).map((b) => b.zin.sleutel.replace("beeld.", ""))).toEqual(["vangerAftekenen", "vangerSnijden", "vangerStip", "vangerLijmen", "vangerTweede", "vangerLade", "vangerProef"]);
+    const v = vanStap(vb("venster"), 11);
+    expect(v.map((b) => [b.id, b.zin.sleutel.replace("beeld.", "")]).filter(([id]) => ["11c", "11d", "11f"].includes(id!))).toEqual([
+      ["11c", "omslagLang"],
+      ["11d", "omslagKort"],
+      ["11f", "papierInsnijden"],
+    ]);
+    expect(rij("HS27")).toContain("stap 2 (7 beelden, 2a–2g)");
+  });
+});
+
+describe("HS17 (O2): de fouten van het ontwerp van V95", () => {
+  const maak = (papier: boolean) => () => {
+    const x = pasToe(basisdoos({ Li: 113, Wi: 78, Hi: 100 }, "v95"), { soort: "lade", kant: "achter" } as Gereedschap, "0.0.0");
+    if (isWeigering(x)) throw new Error("geweigerd");
+    return papier ? vulBekleding(x) : x;
+  };
+  const fouten = (papier: boolean) => Object.fromEntries(Object.entries(proefNieuw({ id: `v95-${papier}`, kaart: "v95", variant: "standaard", maak: maak(papier) }).fouten).filter(([, v]) => v.length));
+  it("zonder papier op de steunen: BC23 en BC34, elk 1, in de skeletstap van de steunen (5b: ST1b wordt klaargelegd)", () => {
+    const f = fouten(false);
+    expect(Object.keys(f).sort()).toEqual(["BC23", "BC34"]);
+    expect(f.BC23).toHaveLength(1);
+    expect(f.BC34).toEqual(["stap 5 (steunen.bak.1.skelet), beeld 5b: ST1b raakt niets en wordt klaargelegd"]);
+  });
+  it("met papier op de steunen: 0 fouten", () => {
+    expect(fouten(true)).toEqual({});
+  });
+});

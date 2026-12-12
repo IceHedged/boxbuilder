@@ -87,7 +87,7 @@ describe("stap C: de nieuwe hoofdstukken staan in het regeldocument", () => {
   });
 
   it("elke nieuwe regel heeft een voorbeeld met getallen", () => {
-    const rijen = heel.split(/\r?\n/).filter((r) => /^\| (IZ\d+|MG(1[7-9]|2\d)|VN\d|HS\d+) \|/.test(r));
+    const rijen = heel.split(/\r?\n/).filter((r) => /^\| (IZ\d+|MG(1[7-9]|2\d)|VN\d|HS([1-9]|10)) \|/.test(r)); // HS11–HS28 zijn van 0.8.8 (h27-regeldocument-088)
     expect(rijen.length).toBe(16 + 10 + 6 + 10);
     expect(rijen.filter((r) => !/Voorbeeld: .*\d/.test(r)).map((r) => r.slice(0, 7))).toEqual([]);
   });
@@ -112,7 +112,7 @@ describe("bewaard voor later (bouwplan 0.8.7, 2.1): BL1 en BL2 (BL3)", () => {
     for (const deel of [tussen("### 27.10", "### 27.11"), tussen("### 30.2", "### 30.3")]) expect(deel).toMatch(/\| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast.*\| 0\.9/);
   });
   it("BL2 staat in de tabel 'Later' van H29", () => {
-    expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| later/);
+    expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| (later|0\.9 \(kandidaat\))/); // bouwplan 0.8.8, FB2: bewaard voor 0.9
   });
   it("de verwijzingen in de code (BL4) en in plan 0.8.5 (I15, I16, BL6)", () => {
     expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");

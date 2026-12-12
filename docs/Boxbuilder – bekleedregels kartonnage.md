@@ -2396,6 +2396,44 @@ De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 
 Start (V3): 1. lijm op de verkeerde kant van het papier; 2. looprichting dwars. De atelierproef (plan 0.8, W11) vult de lijst aan.
 
+### 25.12 Herstel van de tekeningen (concept, vanaf 0.8.8)
+
+**Concept voor STOP 1 van het bouwplan 0.8.8** (hoofdstuk 6.3; stap B). Het herstel gaat per mechanisme, niet per punt van de blinde lezer. Elk mechanisme krijgt, waar dat kan, een beeldcontrole (BC35–BC40) die over de hele matrix loopt (MT46). Een nieuw teken (HS22, HS23, HS28) wordt pas gebouwd na het akkoord van de gebruiker (K8). De schetsen staan in `docs/0.8.8/schets/`. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h25-tekening-088.test.ts` toetst elke regel in de code (stap G en H).
+
+| # | Regel |
+| --- | --- |
+| HS21 | **De legenda is compleet** (BC35; blinde lezer G-1, K-2, K-5, J-8, L-1). Elk symbool, elke pijlsoort en elk materiaal in de beelden van een handleiding staat in de legenda van die handleiding. De legenda en de controle lezen dezelfde lijst. Folie krijgt een staal "Folie: doorzichtig" als de handleiding folie gebruikt. Het teken ⟲ achter een maat in de onderdelenlijst wordt het getekende symbool "meet na" (de liniaal met het vinkje). Voorbeeld: Magneetdoos met inzet: 10 symbolen in de beelden (aandrukken, drogen, haaks, lijm, meet na, merk, omdraaien, ril, snijden, × n); de legenda toont de 9 vaste en 2 extra (merk, ril); 4 pijlsoorten (recht, boog, zigzag, draai); 4 stalen (grijsbord, papier, linnen, vouwkarton). Lege basisdoos: 5 symbolen in de beelden; de legenda toont de 9 vaste; 3 stalen. |
+| HS22 | **Het symbool "controleer"** (BC36; K8; blinde lezer L-3, H-4, K-3). Een vinkje in een cirkel. Het staat rechtsboven in elk beeld van een proef: een beeld waarvan de zin de lezer laat controleren of iets past, loopt, draait of aantrekt (voorstel V209). De winkelhaak blijft het symbool van "haaks". In het proefbeeld van de magneten blijft het deel met de eerste magneet te zien: het tweede deel dekt het niet af. Voorbeeld: Sieradendoos met ladevanger: 5 proefbeelden (2g en 3g: de magneten; 25e: het scharnier; 27b: de losse bak; 28c: de lade), elk met het symbool; nu 0. Magneetdoos met inzet: 3 (3g, 7b, 10e). Theedoos met magneten 16g: DS1 ligt op MV1; MV1 blijft te zien. Schets: `symbool-controleer`. |
+| HS23 | **Een maat heeft twee zichtbare einden** (BC37; blinde lezer H-2, B-7, I-3, G-5). Elke maatlijn begint en eindigt op een getekende lijn: de rand van een deel, een middenlijn of de rand van een gat. Een maat "uit het midden" heeft een middenlijn: een streep-punt-lijn over het deel, 2 mm voorbij elke rand (K8; voorstel V212). Een loep met een maat toont de twee lijnen waar de maat tussen ligt. Voorbeeld: Sieradendoos met ladevanger 2a: "70,5 uit het midden": 2 middenlijnen (op B en op LA1); elke maat 70,5 loopt van de middenlijn tot het midden van de inkeping. Magneetdoos met inzet 3a: 57 uit het midden, op B2 en op K4. Sieradendoos met halve maan 1b: de maat 126,5 eindigt op een middenlijn in de boog. Schets: `middenlijn`. |
+| HS24 | **Een loep op een deel van een vlak** (blinde lezer D-1, L-4, K-2). Een loep kan op een punt van een vlak staan, niet alleen op een heel deel. De lijm op een lijmlip staat in een loep van ten minste 3:1, met de arcering en "× 4". De stip op een magneet is in de loep ten minste 2 mm op papier. Voorbeeld: Bak met inzet: de lijmlip is 12 × 33 (HS15); op schaal 1:4 is dat 3 × 8,25 mm op papier; in een loep 3:1 is het 9 × 24,75 mm. De stip op een magneet (Ø 3) op schaal 1:4 in een loep 3:1: 3 × 0,25 × 3 = 2,25 mm. Schets: `loep-lijmlip`. |
+| HS25 | **Elk deel in een beeld heeft zijn code** (BC38; blinde lezer B-8, B-11, J-5, J-6, K-7, K-6). Elk kartondeel dat in een beeld te zien is en geen geest is, heeft zijn code in het beeld: het actiedeel, de gastheer waar een deel tegen komt, de plaat in "gat snijden", elk exemplaar in een snijbeeld, de platen op de pagina's van de kast binnen, en een deel dat grijs is. Het rollabel "plaat" krijgt de code erbij. Is er geen plaats op het deel, dan staat de code ernaast met een korte lijn (BT12, V127). De stukken van één plaat (OP2) delen één code. Voorbeeld: Doos met luikjes 27c: KS1 komt tegen de achterwand (B): het beeld toont "KS1" en "B". Doos met venster 1a: G is 2 keer nodig (209,5 × 22): het snijbeeld toont 2 stroken, elk met "G" (nu 1 strook). |
+| HS26 | **Een label ligt vrij** (BC39; blinde lezer K-6, G-7). Een label raakt geen symbool, geen loep, geen vierkantje van een loep, geen pijl en geen ander label. De lijn van een naam eindigt op het eigen deel. Past een label niet op zijn deel, dan staat het ernaast met een korte lijn; een code vervalt niet (BT12). Voorbeeld: Theedoos met magneten 19c: "MV1" lag onder het symbool rechtsboven; nu ligt het ten minste 1 mm van het symbool. |
+| HS27 | **Het beeld toont de staat van het werk** (blinde lezer H-3, J-7, B-6). (a) Een inkeping blijft getekend tot de magneet erin ligt. (b) De randen van een gat op een vel verschijnen pas in het beeld van het insnijden. (c) Lijm op een omgedraaid deel is gearceerd, zoals op een vel. Voorbeeld: Sieradendoos met ladevanger, stap 2 (7 beelden, 2a–2g): de inkeping in B is te zien tot de magneet erin ligt (2d); de inkeping in LA1 tot 2f. Doos met venster: de gatranden op het vel staan in 11f (insnijden), niet in 11c en 11d. |
+| HS28 | **Volgorde bij meer pijlen** (BC40; K8; blinde lezer B-9). Hebben de pijlen van één beeld een volgorde, dan staat bij elke pijl een nummer (1, 2, …) in een cirkel, aan het begin van de pijl. Een volgorde is er als het ene deel van het vel over het andere komt: het deel dat onder ligt, gaat eerst (voorstel V211). Pijlen zonder volgorde hebben geen nummer. Voorbeeld: twee-openingen 3e (HS19): pijl 1 de overlap van 5 om de hoek achter-links, pijl 2 de laatste wand erover. De 5 pijlen van de omslagen in 3f hebben geen nummer. Schets: `pijlen-nummers`. |
+
+**Nieuwe beeldcontroles** (na BC34; elk 0 fouten op elk ontwerp van de matrix, MT46):
+
+| # | Test | Regel |
+| --- | --- | --- |
+| BC35 | Elk symbool, elke pijlsoort en elk materiaal van de beelden staat in de legenda | HS21 |
+| BC36 | Elk proefbeeld heeft het symbool "controleer"; geen ander beeld heeft het | HS22 |
+| BC37 | Elk einde van een maatlijn ligt op een getekende lijn (≤ 0,5 mm); een maat uit het midden heeft een middenlijn | HS23 |
+| BC38 | Elk kartondeel dat te zien is en geen geest is, heeft een code in het beeld | HS25 |
+| BC39 | Geen label raakt een symbool, een loep, een pijl of een ander label; de lijn van een naam eindigt op het eigen deel | HS26 |
+| BC40 | Pijlen van delen die over elkaar komen, hebben een nummer; het nummer volgt de vouwreeks | HS28 |
+
+HS24 en HS27 hebben geen eigen beeldcontrole: BC25 (de loep toont het detail) en BC9 (de werkstukstaat) bewaken ze al; een test per regel staat in `tests/h25-tekening-088.test.ts`. G19: een nieuwe controle die een doel van de snelheid breekt, wordt sneller gemaakt, niet weggelaten.
+
+**Aanvulling op 25.2.3 (symbolen) en BT6, BT8 (na akkoord, K8):**
+
+| Teken | Betekenis | Vorm |
+| --- | --- | --- |
+| Vinkje in een cirkel | Controleer (een proef) | cirkel met straal 0,4 × de maat van het symbool, lijn 0,07; het vinkje 1,4 keer zo dik |
+| Middenlijn | Het midden van een deel, bij een maat "uit het midden" | streep-punt: 4 / 1 / 0,5 / 1 mm, 0,15 mm, zwart; 2 mm voorbij elke rand |
+| Nummer bij een pijl | De volgorde van twee of meer pijlen in één beeld | cijfer 2,2 mm in een cirkel van 3,4 mm, in de actiekleur, aan het begin van de pijl |
+
+---
+
 ## 26. Papierbibliotheek en papier in 3D (vanaf 0.8.2)
 
 Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije hoek. B4 een ontwerp bewaart een verwijzing naar het papier in de bibliotheek, niet de scan; ontbreekt de scan (ander pc), dan toont 3D de kleur. B5 de scan is alleen voor 3D; de PDF (handleiding, aftekentekening) blijft met de kleur; de kleur van een bibliotheekpapier is de gemiddelde kleur van de scan.
@@ -2696,15 +2734,15 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | Schotten dragen mee | MR3 | later |
 | Tussenbodem; "Niveau 1 is niet bereikbaar" | MR6 | 0.8.6 |
 | Lade of deurtje in een cel aan een buitenwand | MR7 | 0.8.6 |
-| Van binnen naar buiten: de netto maat van een cel vastzetten, de basisdoos volgt | MR8 | later (zie V5) |
-| Eigen borddikte per module | MR10 | later |
+| Van binnen naar buiten: de netto maat van een cel vastzetten, de basisdoos volgt | MR8 | 0.9 (kandidaat) (F6; zie V5) |
+| Eigen borddikte per module | MR10 | 0.9 (kandidaat) (F8) |
 | Een cel met een klep: de module blijft onder de richels | MR11 | 0.8.6 |
 | Een steun staat op de dekplaat van een lade (tweede zin van MR12) | MR12 | 0.8.6 |
 | Bovenkant dicht | MR14 | 0.8.6 |
 | Pasregels: los dekseltje 1,0; richel 12; lade (H11.5); scharnierspleet van klep en deurtje (H21) | 5.4 | 0.8.6 |
 | Modules lade, klep, dekseltje, deurtje, tussenbodem, greep; plaat met gaten | 5.2, AR12 | 0.8.6 |
 | Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | hoofdstuk 8 | 0.8.7 |
-| Toren, zwenkniveaus, bestaande templates omzetten | hoofdstuk 12 | 0.9 |
+| Toren, zwenkniveaus, bestaande templates omzetten | hoofdstuk 12 | 0.9 (kandidaat) (F10) |
 
 **Stand na 0.8.6 (akkoord).** Wat de tabel hierboven aan 0.8.6 gaf, staat nu hier: schotten dragen mee (MR3) → DR6–DR10; tussenbodem en "niet bereikbaar" (MR6) → DK1–DK4, DK7; lade of deurtje (MR7) → 27.15 en 27.17; een module onder een dek (MR11) → DK8; een steun boven een tussenbodem (tweede zin van MR12) → DK4; bovenkant dicht (MR14) → DK5, DK6; de pasregels → MS5–MS9; de modules en de plaat met gaten → 27.14–27.18 en H30.
 
@@ -2712,21 +2750,37 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 | Onderwerp | Wanneer |
 | --- | --- |
-| `herzien` voor de 19 oude kaarten (O5); kraagdoos en chitsu (O10) | 0.9; eigen kleine versie |
-| Schotten die schuin of gebogen dragen; eigen borddikte per drager | later |
-| Klepstop; valse bodem; schuifdeksel | later |
-| Lade in een losse bak; niveaus of bakken in een lade; frontplaat aan een lade in een cel | later |
+| `herzien` voor de 19 oude kaarten (O5); kraagdoos en chitsu (O10) | 0.9 (kandidaat) (F9); eigen kleine versie |
+| Schotten die schuin of gebogen dragen; eigen borddikte per drager | 0.9 (kandidaat) (F8) |
+| Klepstop; valse bodem; schuifdeksel | 0.9 (kandidaat) (F1) |
+| Lade in een losse bak; niveaus of bakken in een lade; frontplaat aan een lade in een cel | 0.9 (kandidaat) (F2) |
 | Venster in een klep | 0.8.7 |
-| Valklep (scharnier onder of boven); deurtje in een schot | later |
+| Valklep (scharnier onder of boven); deurtje in een schot | 0.9 (kandidaat) (F1, F4) |
 | Magneet op een klep, een deurtje of een lade (K1) | 0.8.7 |
 | Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos | 0.8.7 |
-| Toren, zwenkniveaus, oude templates omzetten | 0.9 |
+| Toren, zwenkniveaus, oude templates omzetten | 0.9 (kandidaat) (F10) |
 
 **Bewaard voor later** (bouwplan 0.8.7, 2.1; besluit gebruiker, 7 dec 2026):
 
 | Onderwerp | Wanneer |
 | --- | --- |
-| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9, bij het omzetten van de Ladekast naar een modulaire beschrijving |
+| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9 (kandidaat) (F3), bij het omzetten van de Ladekast naar een modulaire beschrijving |
+
+**Bewaard voor 0.9** (bouwplan 0.8.8, 2.1; besluit gebruiker, 12 dec 2026). 0.8.8 is alleen herstel en snelheid; 0.8.8 bouwt geen functie uit deze tabel (FB1). Het plan 0.9 kiest eruit (FB3). De rijen van de tabellen "Later" (27.10, 28.6, 29.6, 30.2) die bij F1–F11 horen, hebben de waarde "0.9 (kandidaat)" (FB2). De verwijzingen `// BL1` en `// BL2` in de code blijven staan (FB4). De test `tests/h27-regeldocument-088.test.ts` controleert dat geen rij verdwijnt (MT49).
+
+| # | Functie | Bron | Wanneer |
+| --- | --- | --- | --- |
+| F1 | Klepstop; valse bodem; schuifdeksel; valklep | 27.10 | 0.9 (kandidaat) |
+| F2 | Lade in een losse bak; niveaus of bakken in een lade; frontplaat aan een lade in een cel | 27.10 | 0.9 (kandidaat) |
+| F3 | Lades boven elkaar aan dezelfde kant, zoals de Ladekast | BL1, I15 | 0.9 (kandidaat) |
+| F4 | Deurtje in een schot; een gat dat geen rechthoek is; een venster dat geen rechthoek is; spiegel | 30.2 | 0.9 (kandidaat) |
+| F5 | Een SVG-pad inlezen als uitsnede | BL2, I16 | 0.9 (kandidaat) |
+| F6 | Plateau van grijsbord met een verdiept bed; de cel neemt de maat van het voorwerp over | 29.6, I14, MR8 | 0.9 (kandidaat) |
+| F7 | Pen en lus op de Magneetdoos; magneetfolie | 28.6 | 0.9 (kandidaat) |
+| F8 | Eigen borddikte per module of drager; schotten die schuin of gebogen dragen | 27.10 | 0.9 (kandidaat) |
+| F9 | `herzien` voor de oude kaarten; kraagdoos en chitsu | 27.10 | 0.9 (kandidaat) |
+| F10 | Toren, zwenkniveaus, ladetoren; de oude templates omzetten; eigen modules | plan 0.8.5, fase 6 | 0.9 (kandidaat) |
+| F11 | Losse tussenwand; sierkeuzes; looprichting per deel en tegenkasjeren; een vouwsymbool voor alle vouwbeelden | I3, I11, I12, E-3 | 0.9 (kandidaat) |
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -2999,6 +3053,34 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | HS9 | **Klein.** V108: "Achterkant lade" als LV alleen de achterkant is. V109: een opleg op een front met een halve maan heeft dezelfde boog. V110: het kader `straal` meldt een schot onder de duimuitsparing en een arm van het binnenkruis bij een grote straal. De naam van P10 op het linnenvel raakt geen ander deel. Voorbeeld: Sieradendoos met halve maan: LV1 "Achterkant lade"; opleg 251 × 35,5, boog midden 125,5, straal 11 (V139); Naaidoos met duimuitsparing: straal 14 > 15 − 2 = 13: melding (V140). |
 | HS10 | **Opruimen zonder gedrag te veranderen.** `kern/modulair/modules.ts` wordt gesplitst in een bestand per module (drager, dek, lade, klep, deurtje, greep). Voorbeeld: `modules.ts` van 103 kB naar 25 kB, met 8 bestanden in `kern/modulair/module/`; de 30 referenties gelijk en de matrix 840 van 840, vóór en na. |
 
+### 27.22 Herstel van 0.8.7 (concept, vanaf 0.8.8)
+
+**Concept voor STOP 1 van het bouwplan 0.8.8** (hoofdstuk 6.2; stap B). HS11–HS13 gaan over de repository en de tests (bouwplan 0.8.8, 6.1); zij hebben hier geen regel. De keuzes K6, K7 en K9 van het bouwplan volgen het voorstel; de gebruiker kan ze bij STOP 1 veranderen. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h27-herstel-088.test.ts` toetst elke regel in de code (stap F). De regels voor de tekeningen (HS21–HS28) staan in 25.12.
+
+| # | Regel |
+| --- | --- |
+| HS14 | **De straal in de uitsnede-editor.** Het veld "straal" toont de waarde waarmee de kern rekent. Een afgeronde rechthoek zonder eigen straal: 5 (V146). Een veelhoek zonder eigen straal: 0. De editor en de kern lezen de straal met dezelfde functie. Voorbeeld: Magneetdoos met inzet, de uitsnede van 122 × 42 (afgerond, zonder eigen straal): het veld toont 5 (was 0); de kern tekent de hoeken met straal 5. |
+| HS15 | **Maten op het vel vouwkarton** (K7; blinde lezer E-5). Elke maat op het vel en in de beelden van de inzet is een veelvoud van 0,5. De zijde = de hoogte − d ÷ 2, naar beneden op 0,5 (H1.1: de inzet past ín de cel). De uitslag = tussen de rillijnen + 2 × de zijde. De lijmlip is zo lang als de zijde − 1. De som van de delen is gelijk aan het geheel. De gevouwen inzet is zijde + d ÷ 2 hoog; bij d = 0,5 is dat 0,25 lager dan de hoogte van IZ7. Dit vervangt "de hoogte − d ÷ 2" van IZ3 (V142). Voorbeeld: Lege basisdoos met inzet, hoogte 34,5: zijde 34,25 → 34; uitslag 198 + 2 × 34 = 266 bij 128 + 2 × 34 = 196 (was 266,5 × 196,5); lijmlip 12 × 33 (was 33,25); de inzet is 34,25 hoog (was 34,5). Magneetdoos met inzet, hoogte 54,5: zijde 54 (was 54,25); uitslag 306 × 216 (was 306,5 × 216,5); op het vel van de zijde tot de tweede rillijn 54 + 108 = 162 (was 162,25). |
+| HS16 | **Een opening tot de bovenrand** (K9; O1). Loopt een opening tot de bovenrand van de wand (HS4), dan loopt het gat in het buitenvel ook tot de bovenrand van het vel. Het papier slaat om de twee zijden en om de onderkant van de opening; boven is geen flap. Voorbeeld: Lege basisdoos 240 × 150 × 100 met een tweede niveau en een lade voor op niveau 2: de opening loopt van 50,5 tot 102 (de bovenrand); het gat is 240 breed en 51,5 hoog; de flappen: onder 17, links 17, rechts 17 (t + o), boven 0 (was 1: t + 0 − 1). Schets: `buitenvel-o1`. |
+| HS17 | **Steunen zonder papier** (O2). De steunen van een cel zijn losse platen; zij raken elkaar niet. Zij krijgen geen stap "skelet", ook niet als zij geen papier hebben: zij gaan dan kaal naar de stap "steunen plaatsen" (voorstel V207). Oorzaak van O2: in het ontwerp van V95 hebben de steunen geen papier; de handleiding maakte dan een skeletstap met "Zet ST1a rechtop op de tafel" en "Leg ST1b klaar naast het werkstuk" (BC23 en BC34). Het ontwerp is te bouwen: het gereedschap weigert niet. Voorbeeld: Basisdoos binnen 113 × 78 × 100 met een lade achter, zonder papier op de steunen: 2 steunen ST1 van 77,5 × 96,5; 11 stappen (was 12); BC23 en BC34: 0 (was 1 en 1). Met papier op de steunen: 15 stappen, 0 fouten, zoals nu. |
+| HS18 | **Het vel van een aanslag met uitstek** (blinde lezer I-5; vervangt V183). Het vel volgt de vorm van de plaat. Het is zo lang als de plaat + 2 × 8 (de flappen, SC4) en op elke hoogte zo breed als 2 × de breedte van de plaat + t. In elke binnenhoek van het vel loopt een snede tot de plaat (voorstel V208). Voorbeeld: Doos met luikjes met magneet, AS1: de plaat is 56 hoog en 8 breed, met een uitstek van 20 hoog tot 25 breed (MG24). Het vel was een rechthoek van 72 × 52. Nu: 72 lang; 2 × 8 + 2 = 18 breed langs de strook en 2 × 25 + 2 = 52 breed over de 20 van het uitstek. Schets: `vel-aanslag`. |
+| HS19 | **V100** (K6; O5). Een vel of een strook om de wanden van een bak met openingen: de laatste wand heeft een eigen ronde, vóór de ronde van de omslagen. Het beeld van die ronde houdt de kijkrichting van de ronde ervoor. De ronde van de omslagen noemt de openingen. Eén poging (K6): lukt het niet binnen drie pogingen (W10), dan sluit het punt, met de reden in deze regel. Voorbeeld: twee-openingen (240 × 150 × 100, twee lades voor), stap 3: nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen. Voorstel: 9 beelden; 3e "Vouw de laatste wand om de hoek en wrijf aan" (2 pijlen, met een nummer: HS28); 3f de omslagen; beide van voor-rechts, zoals 3d. Schets: `v100-voor-na`. |
+| HS20 | **De naam van de inzet.** Het beeld en de zin noemen de inzet met zijn code, zoals elk ander deel; het vel noemt hem al zo. Voorbeeld: Magneetdoos met inzet: "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216." en "Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte." (was: "Snijd inzet uit vouwkarton …" en "Zet inzet recht in vak 1 …"); het label in de beelden 6d tot en met 7a is "VK1" (was "inzet"). |
+
+**Voorlopige besluiten 0.8.8** (W6; de besluiten V200–V203 en V213 gaan over het meten en de tests en staan alleen in `docs/status/0.8.8-herstel.md`):
+
+| # | Besluit | Getal | Regel |
+| --- | --- | --- | --- |
+| V204 | HS15 bij een ander vouwkarton en bij een uitsnede: ook "tussen de rillijnen" (de buitenmaat − d) gaat naar beneden op 0,5. Een plaatsmaat van een uitsnede (van links en van voor) gaat naar beneden op 0,5; de maat van een uitsnede naar boven op 0,5 (het voorwerp past erin) | d = 0,4: 198,5 − 0,4 = 198,1 → 198; een plaatsmaat 15,25 → 15; een uitsnede 122,3 → 122,5 | HS15, H1.1 |
+| V205 | HS15: de hoogte van IZ7 blijft de parameter van de inzet (34,5). Het 3D-model en de beelden tonen de echte hoogte: zijde + d ÷ 2 | 34 + 0,25 = 34,25 | HS15, IZ7 |
+| V206 | HS16: een zijflap eindigt boven met een verstek van 45° op de bovenrand van de wand, zoals de V-inkeping van een hoek (H3). De omslag van de bovenrand stopt aan beide kanten van de opening | – | HS16, H3 |
+| V207 | HS17 geldt voor elk onderdeel van de soort steun (steunen en richels van een cel) | 12 → 11 stappen | HS17 |
+| V208 | HS18: de flappen van 8 zitten aan de twee korte einden van de plaat (boven en onder), zoals bij een schot; langs het uitstek zit geen extra flap | 56 + 2 × 8 = 72 | HS18, SC4 |
+| V209 | HS22: een proefbeeld is een beeld met een van deze zinnen: de losse bak past (2 zinnen), de bakken passen (2), het deksel past, de lade loopt, het scharnier draait, de magneten trekken aan (klep; ladevanger), de inzet staat vlak, het voorwerp blijft onder de rand (1 voorwerp; meer voorwerpen). "Haaks" houdt de winkelhaak | 12 zinnen | HS22 |
+| V210 | HS21: een magneet en een voorwerp zijn geen staal in de legenda: zij hebben hun naam in het beeld (BT13) | – | HS21 |
+| V211 | HS28: de volgorde komt uit de vouwreeks: van twee delen van een vel die in één beeld vouwen en over elkaar komen, gaat het deel dat onder ligt eerst | 1 = de overlap, 2 = de wand | HS28 |
+| V212 | HS23: de middenlijn is een streep-punt-lijn van 4 / 1 / 0,5 / 1 mm, 0,15 mm dik, zwart, en loopt 2 mm voorbij elke rand van het deel | – | HS23, BT8 |
+
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
 **Status: akkoord (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.5).** De voorstellen V8 … V12 (28.8) zijn besluiten. Bron: het plan 0.8.5 (MG1–MG12, 7.3 Template Magneetdoos), de besluiten B5 en B12 en het bouwplan 0.8.5 (MM1–MM12). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 28.6.
@@ -3056,7 +3138,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | "Boven de hoogste opening in de wand" met echte openingen (MG12) | 0.8.6 |
 | Plaat met gaten en inkepingen aan de rand (AR12); 0.8.5 heeft alleen de inkeping van MG5 | 0.8.6 |
 | Magneetdoos als basisdoos van de modulaire doos | 0.8.7 |
-| Pen en lus op de Magneetdoos; magneetfolie | later |
+| Pen en lus op de Magneetdoos; magneetfolie | 0.9 (kandidaat) (F7) |
 
 ### 28.7 Botsingen met het plan en de mockup
 
@@ -3173,9 +3255,9 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 
 | Onderwerp | Wanneer |
 | --- | --- |
-| BL2: een SVG-pad inlezen als uitsnede van een inzet (IZ4 van het plan 0.8.5; I16). De app zet het pad om in een veelhoek; de gebruiker schaalt en plaatst de vorm in de uitsnede-editor. In 0.8.7: rechthoek, afgeronde rechthoek, cirkel, ovaal of veelhoek met vrije punten (K6). | later; de gebruiker kiest de versie |
-| Plateau van grijsbord; verdiept bed van gelijmde lagen (I14) | later |
-| De cel neemt de maat van het voorwerp over (MR8) | later |
+| BL2: een SVG-pad inlezen als uitsnede van een inzet (IZ4 van het plan 0.8.5; I16). De app zet het pad om in een veelhoek; de gebruiker schaalt en plaatst de vorm in de uitsnede-editor. In 0.8.7: rechthoek, afgeronde rechthoek, cirkel, ovaal of veelhoek met vrije punten (K6). | 0.9 (kandidaat) (F5); was: later, de gebruiker kiest de versie |
+| Plateau van grijsbord; verdiept bed van gelijmde lagen (I14) | 0.9 (kandidaat) (F6) |
+| De cel neemt de maat van het voorwerp over (MR8) | 0.9 (kandidaat) (F6) |
 
 ### 29.7 Keuzes van het bouwplan 0.8.7 (K1–K10), voor STOP 1
 
@@ -3225,9 +3307,10 @@ Zonder antwoord van de gebruiker geldt het voorstel (bouwplan 0.8.7, hoofdstuk 3
 | Onderwerp | Wanneer |
 | --- | --- |
 | Venster in een klep | 0.8.7 |
-| Een opening in een schot (deurtje in een schot) | later |
-| Een gat dat geen rechthoek is (behalve de boog van GP3) | later |
-| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9, bij het omzetten van de Ladekast naar een modulaire beschrijving |
+| Een opening in een schot (deurtje in een schot) | 0.9 (kandidaat) (F4) |
+| Een gat dat geen rechthoek is (behalve de boog van GP3) | 0.9 (kandidaat) (F4) |
+| Een venster dat geen rechthoek is; spiegel (spiegelglas in een klep of een deksel) | 0.9 (kandidaat) (F4) |
+| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15) | 0.9 (kandidaat) (F3), bij het omzetten van de Ladekast naar een modulaire beschrijving |
 
 ### 30.3 Venster (vanaf 0.8.7)
 

@@ -1,0 +1,50 @@
+{
+ "27.10": [
+  "Onderwerp",
+  "Schotten dragen mee",
+  "Tussenbodem; \"Niveau 1 is niet bereikbaar\"",
+  "Lade of deurtje in een cel aan een buitenwand",
+  "Van binnen naar buiten: de netto maat van een cel vastzetten, de basisdoos volgt",
+  "Eigen borddikte per module",
+  "Een cel met een klep: de module blijft onder de richels",
+  "Een steun staat op de dekplaat van een lade (tweede zin van MR12)",
+  "Bovenkant dicht",
+  "Pasregels: los dekseltje 1,0; richel 12; lade (H11.5); scharnierspleet van klep en deurtje (H21)",
+  "Modules lade, klep, dekseltje, deurtje, tussenbodem, greep; plaat met gaten",
+  "Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos",
+  "Toren, zwenkniveaus, bestaande templates omzetten",
+  "Onderwerp",
+  "`herzien` voor de 19 oude kaarten (O5); kraagdoos en chitsu (O10)",
+  "Schotten die schuin of gebogen dragen; eigen borddikte per drager",
+  "Klepstop; valse bodem; schuifdeksel",
+  "Lade in een losse bak; niveaus of bakken in een lade; frontplaat aan een lade in een cel",
+  "Venster in een klep",
+  "Valklep (scharnier onder of boven); deurtje in een schot",
+  "Magneet op een klep, een deurtje of een lade (K1)",
+  "Gevouwen inzet en vouwkarton; Magneetdoos als basisdoos",
+  "Toren, zwenkniveaus, oude templates omzetten",
+  "Onderwerp",
+  "BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15)"
+ ],
+ "28.6": [
+  "Onderwerp",
+  "Magneet op een klep, een deurtje of een lade (ladevanger)",
+  "\"Boven de hoogste opening in de wand\" met echte openingen (MG12)",
+  "Plaat met gaten en inkepingen aan de rand (AR12); 0.8.5 heeft alleen de inkeping van MG5",
+  "Magneetdoos als basisdoos van de modulaire doos",
+  "Pen en lus op de Magneetdoos; magneetfolie"
+ ],
+ "29.6": [
+  "Onderwerp",
+  "BL2: een SVG-pad inlezen als uitsnede van een inzet (IZ4 van het plan 0.8.5; I16). De app zet het pad om in een veelhoek; de gebruiker schaalt en plaatst de vorm in de uitsnede-editor. In 0.8.7: rechthoek, afgeronde rechthoek, cirkel, ovaal of veelhoek met vrije punten (K6).",
+  "Plateau van grijsbord; verdiept bed van gelijmde lagen (I14)",
+  "De cel neemt de maat van het voorwerp over (MR8)"
+ ],
+ "30.2": [
+  "Onderwerp",
+  "Venster in een klep",
+  "Een opening in een schot (deurtje in een schot)",
+  "Een gat dat geen rechthoek is (behalve de boog van GP3)",
+  "BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast. Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht tussen de ladefronten, zoals de legplank van de Ladekast (O5). Geen wandstrook tussen de lades. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand (HS3; I15)"
+ ]
+}
