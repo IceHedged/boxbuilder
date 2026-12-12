@@ -9,6 +9,8 @@ import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS,
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
+import { berekenTemplate } from "../templates";
+import { VENSTER, vensterFout, vensterMinimum, vensterStandaard } from "./module/venster";
 import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
@@ -47,6 +49,8 @@ export type Gereedschap =
    * standaard, MG26) of uit. `paar` en `vorm`/maat: de magneet wijzigen (en aanzetten); `plaats`: vastzetten (MG12), null
    * = Automatisch.
    */
+  /** MD26, VN1, MU42 (bouwplan 0.8.7): het venster in een dek: aan/uit (een klik), de folie, de maat. */
+  | { soort: "venster"; aan?: boolean; folie?: boolean; maat?: { x: number; y: number; l: number; b: number }; standaard?: boolean }
   | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
@@ -275,6 +279,34 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
             }
           }
           nieuw = zet(vanger);
+          break;
+        }
+        case "venster": {
+          // VN1: een venster in een klep, een dekseltje of een dichte bovenkant; niet in een tussenbodem; één per dek
+          const dek = cel.niveau.dek;
+          const r = berekenTemplate(o);
+          const klep = (r.modulair?.kleppen ?? []).flatMap((k) => k.exemplaren.map((x) => ({ k, x }))).find((y) => y.x.pad === pad);
+          const vast = (r.modulair?.dekken ?? []).find((d) => d.pad === pad && !d.tussen);
+          if (!dek || (!klep && !vast)) return weiger("vensterDek");
+          const L = klep ? klep.k.lengte : vast!.lengte;
+          const B = klep ? klep.k.breedte : vast!.breedte;
+          const minimum = klep ? vensterMinimum(dek, klep.x.vrij ?? "voor") : vensterMinimum(dek, "voor");
+          const zet = (v: Dek["venster"]) => wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : { ...n, dek: v ? { ...n.dek!, venster: v } : zonder(n.dek!, "venster") })));
+          const huidig = dek.venster;
+          if (g.aan === false || (g.aan === undefined && g.folie === undefined && !g.maat && !g.standaard && huidig)) {
+            nieuw = zet(undefined);
+            break;
+          }
+          if (g.aan === true && huidig) return weiger("vensterEen");
+          // VN2, VN5: de standaard, of de gekozen maat; past het niet, dan een weigering met reden en remedie
+          // MU42: standaard (dubbelklik) = terug naar VN2, ook met een venster
+          const basis = g.maat ?? (huidig && !g.standaard ? { x: huidig.x, y: huidig.y, l: huidig.l, b: huidig.b } : vensterStandaard(L, B, minimum));
+          if (!basis) return weiger(minimum === null ? "vensterAfstand" : "vensterKlein", { lengte: L, breedte: B, minimum: VENSTER.min + 2 * VENSTER.rand });
+          const fout = vensterFout(basis, L, B, minimum);
+          if (fout === "rand") return weiger("vensterRand", { minimum: VENSTER.min, rand: VENSTER.minRand });
+          if (fout === "afstand") return weiger("vensterAfstand", { afstand: VENSTER.afstand });
+          const folie = g.folie ?? huidig?.folie ?? false;
+          nieuw = zet({ x: basis.x, y: basis.y, l: basis.l, b: basis.b, ...(folie ? { folie: true } : {}) });
           break;
         }
         case "straal": {

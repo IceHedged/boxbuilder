@@ -140,7 +140,11 @@ export interface VlakExtra {
    * `zonderOmslag` (DT6, N54, stap J): het buitenvel van een deurtje heeft aan de scharnierrand geen omslag (het linnen
    * ligt daar); links of rechts, van buiten gezien.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts" };
+  /**
+   * VN3 (bouwplan 0.8.7): `gat` = het venster in de plaat (x vanaf de linkerrand, y vanaf de voorrand van de plaat; bij
+   * een spiegel in de assen van de spiegel). Het bovenvel krijgt de flappen van OP6, de spiegel een uitgesneden gat.
+   */
+  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts"; gat?: { x: number; y: number; l: number; b: number } };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

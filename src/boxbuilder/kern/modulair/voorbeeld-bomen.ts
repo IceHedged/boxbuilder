@@ -5,6 +5,9 @@ import type { Parameter } from "../ontwerp";
 import { legeRuimte, type Modulair } from "./boom";
 
 const vast = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
+/** VN2 (stap J): de vensters van de Doos met venster: het dek − 20 rondom (de klep 96 × 115). */
+const VENSTER_A = { x: 20, y: 20, l: 56, b: 75, folie: true };
+const VENSTER_B = { x: 20, y: 20, l: 56, b: 75 };
 
 export interface Voorbeeld {
   /** De binnenmaat van de basisdoos. */
@@ -208,6 +211,22 @@ export const VOORBEELDEN = {
       },
     },
     kaart: false,
+  },
+  /**
+   * Doos met venster (bouwplan 0.8.7, stap J, MU46; regeldocument 30.3): bak met deksel 200 × 120 × 60, twee vakken,
+   * elk met een klep met een venster (VN2: het dek − 20 rondom); vak 1 met folie (VN4), vak 2 een open gat.
+   */
+  venster: {
+    invoer: { Li: 200, Wi: 120, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [2]),
+        inhoud: { "0.0": [{ dek: { soort: "klep", venster: VENSTER_A } }], "0.1": [{ dek: { soort: "klep", venster: VENSTER_B } }] },
+      },
+    },
+    kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;
 

@@ -39,7 +39,7 @@ describe("H27.2 opbouw (MA1–MA8)", () => {
     expect(o.modulair?.deksel ?? false).toBe(false);
     // bouwplan 0.8.6, MU26 (K9): de Sieradendoos (stap E), de Theedoos (stap F), de Doos met luikjes (stap J, V90) en de Ladedoos (stap L) staan erbij
     // bouwplan 0.8.7, stap G: de Magneetdoos met inzet en de Magneetdoos met lade; stap H: de Sieradendoos met ladevanger (geen kaart, MG26)
-    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak", "sieradendoos", "theedoos", "luikjes", "ladedoos", "magneetInzet", "magneetLade", "sieradendoosVanger", "theedoosMagneet", "luikjesMagneet"]);
+    expect(Object.keys(VOORBEELDEN)).toEqual(["leeg", "naaidoos", "schrijfdoos", "bakInBak", "sieradendoos", "theedoos", "luikjes", "ladedoos", "magneetInzet", "magneetLade", "sieradendoosVanger", "theedoosMagneet", "luikjesMagneet", "venster"]);
   });
 
   it("MA2: basis bak = O1 (A 200 × 130; B 204 × 72; C 130 × 72); basis scharnier = O2 (K1 = K3 = 250,5 × 159,5; K2 = 250,5 × 102,5)", () => {

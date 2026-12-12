@@ -762,3 +762,35 @@ export function binnenVelKeuzes(laag: Laag, spec: BinnenVelSpec, t: number): Vel
   if (n >= 2) uit.push(binnenVelStukken(laag, spec, t, Array.from({ length: n - 1 }, (_, i) => i)));
   return uit;
 }
+
+/**
+ * VN3 (bouwplan 0.8.7, OP6): het bovenvel van een dek met een venster. Het vel ligt met de lijmkant naar de lezer (zoals
+ * de strook van een wand: gespiegeld langs x); de voorrand van de plaat onder. De randen van het gat zijn vouwlijnen; het
+ * papier in het gat wordt na het drogen van hoek naar hoek ingesneden (V47); de flappen zijn t + o, ten hoogste de halve
+ * opening en 1 binnen de plaat (V33, V44).
+ */
+export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number; l: number; b: number }, lengte: number, breedte: number, omslag: number, t: number, o: number): Uitslagdeel {
+  const gat = { x: omslag + lengte - venster.x - venster.l, y: omslag + breedte - venster.y - venster.b, l: venster.l, b: venster.b };
+  const plaat = { x0: omslag, y0: omslag, x1: omslag + lengte, y1: omslag + breedte };
+  const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat));
+  const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
+  return {
+    ...u,
+    vouwlijnen: [...u.vouwlijnen, ...lijnen.vouwlijnen.map(naar)],
+    gatRanden: [...(u.gatRanden ?? []), ...lijnen.vouwlijnen.map(naar)],
+    naDrogenSnijden: [...u.naDrogenSnijden, ...lijnen.sneden.map(naar)],
+  };
+}
+
+/**
+ * VN3: de spiegel van een dek met een venster: een gat, 1 groter per zijde, vooraf uitgesneden (vier sneden). De spiegel
+ * ligt met de lijmkant naar de lezer onder de plaat: niet gespiegeld; de voorrand onder.
+ */
+export function spiegelMetVenster(u: Uitslagdeel, gat: { x: number; y: number; l: number; b: number }, breedte: number): Uitslagdeel {
+  const x0 = gat.x;
+  const x1 = gat.x + gat.l;
+  const y0 = breedte - gat.y - gat.b;
+  const y1 = breedte - gat.y;
+  const l = (a: [number, number], b: [number, number]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
+  return { ...u, sneden: [...(u.sneden ?? []), l([x0, y0], [x1, y0]), l([x1, y0], [x1, y1]), l([x1, y1], [x0, y1]), l([x0, y1], [x0, y0])] };
+}

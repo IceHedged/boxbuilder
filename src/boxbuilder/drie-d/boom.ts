@@ -73,8 +73,13 @@ export function maakBoom(model: THREE.Group, deksel: THREE.Group, blokken: Blok3
 }
 
 /** Hoofdstuk 9: schuif "open – dicht"; SZ5: met een vaste hoek (radialen) staat elke klep op die hoek. */
-export function zetScharnieren(boom: Pick<Boom, "scharnierGroepen">, stand: number, vasteHoek: number | null = null): void {
+export function zetScharnieren(boom: Pick<Boom, "scharnierGroepen">, stand: number, vasteHoek: number | null = null, per?: Record<string, number>): void {
   const hoeken = scharnierHoeken([...boom.scharnierGroepen.values()].map((x) => x.s), stand);
+  // AZ4, MR29: de stand per scharnier uit standBij (eerst het deksel, dan de kleppen van modules), zoals standMatrices
+  for (const [id, f] of Object.entries(per ?? {})) {
+    const s = boom.scharnierGroepen.get(id)?.s;
+    if (s) hoeken[id] = s.hoek * f;
+  }
   for (const { groep, s } of boom.scharnierGroepen.values()) {
     const hoek = vasteHoek !== null ? Math.sign(s.hoek) * Math.min(Math.abs(s.hoek), vasteHoek) : (hoeken[s.id] ?? 0);
     groep.setRotationFromAxisAngle(new THREE.Vector3(...s.as), hoek);

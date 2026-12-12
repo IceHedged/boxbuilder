@@ -24,7 +24,8 @@ function hoeken3D(blokken: Blok3D[], r: ReturnType<typeof berekenTemplate>, t: n
     delen.set(b.id, deel);
   }
   const s = standBij(r, t);
-  zetScharnieren(boom, s.open);
+  // AZ4, MR29: zoals de Studio (schuif Alles): de stand per scharnier uit standBij
+  zetScharnieren(boom, s.open, null, s.scharnieren);
   for (const x of boom.ladeGroepen.values()) zetLadeGroep(x, s.lades[x.l.id] ?? 0);
   zetDekselGroep(boom.deksel, s.deksel);
   model.updateMatrixWorld(true);

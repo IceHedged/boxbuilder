@@ -613,10 +613,14 @@ export class Weergave {
     for (const { deel, plat } of this.lusDelen) deel.traverse((o) => (o.visible = plat === dicht));
   }
 
+  /** AZ4, MR29: de stand per scharnier uit standBij (leeg = alle scharnieren volgen `stand`). */
+  private scharnierStand: Record<string, number> = {};
+
   /** Hoofdstuk 9: schuif "open – dicht" (0 = dicht, 1 = open); kleppen draaien in de goede volgorde. */
-  zetOpen(stand: number): void {
+  zetOpen(stand: number, per?: Record<string, number>): void {
     this.openStand = stand;
-    zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek);
+    if (per !== undefined) this.scharnierStand = per;
+    zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek, this.scharnierStand);
     this.zetLussen();
     // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
     if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {

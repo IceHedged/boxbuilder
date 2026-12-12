@@ -8,7 +8,7 @@ import { type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../..
 import { type LinnenScharnier } from "../../scharnieren";
 import type { Linnendeel, SegmentResultaat, TemplateMelding } from "../../templates/type";
 import { type CelMaten, type LadeInCel } from "../cellen";
-import type { DekGreep, DekSoort, DeurScharnier, Kant, ModuleMagneet } from "../boom";
+import type { DekGreep, DekSoort, DekVenster, DeurScharnier, Kant, ModuleMagneet } from "../boom";
 import type { LosseBakMaten } from "../losse-bak";
 import type { Hulpmiddel } from "../../templates/type";
 import { type Steun, type Zijde } from "../steun";
@@ -150,6 +150,9 @@ export interface DekPlaats {
   dragers: string[];
   /** K5 (stap L): het dek ligt in een vak van een eigen ruimte (MD13): het segment van die ruimte (haar schotten eerst). */
   inRuimte?: string;
+  /** VN1, VN6 (bouwplan 0.8.7): het venster (als het past) en de stukken van de plaat (OP7). */
+  venster?: DekVenster;
+  blokken?: string[];
 }
 
 /** KP2–KP7 (bouwplan 0.8.6): één dekseltje of klep in een cel. */
@@ -163,6 +166,8 @@ export interface KlepPlaats {
   blok: string;
   /** Alle blokken van dit exemplaar: de plaat, het lipje of de knop, de scharniersteun (klep). */
   blokken: string[];
+  /** GP2, KP3, VN5 (bouwplan 0.8.7): de vrije rand (klep: tegenover het scharnier; dekseltje: de rand met de greep). */
+  vrij?: Kant;
   /** DK10, KP5: de deksteunen waarop het dek rust (zonder de scharniersteun). */
   dragers: string[];
   /** KP4: de scharniersteun (klep). */
@@ -198,6 +203,8 @@ export interface KlepSoort {
    * zijn steun (ook een eigen onderdeel), met hun codes en maten (karton).
    */
   magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
+  /** MD25, VN1 (bouwplan 0.8.7): het venster in de klep of het dekseltje (als het past, VN2, VN5). */
+  venster?: DekVenster;
   exemplaren: KlepPlaats[];
 }
 

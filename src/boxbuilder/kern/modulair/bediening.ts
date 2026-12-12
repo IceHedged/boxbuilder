@@ -293,3 +293,17 @@ export function vangerKeuzes(o: Ontwerp, pad: string): { module: "lade" | "klep"
   const paren = (["magneet", "staal"] as const).map((p) => keuze(o, pad, p, v.paar === p, { soort: "magneet", paar: p }));
   return { module, aan, magneten, paren, automatisch };
 }
+
+/**
+ * MU42 (bouwplan 0.8.7, stap J): de schakelaars Venster en Folie van het dek van de cel. Venster aan zet de standaard
+ * (VN2), uit haalt het weg; Folie (VN4) is er pas met een venster. Een tussenbodem: de schakelaar grijs met de reden
+ * (VN1). Een cel zonder dek: geen schakelaar. `maat` is het venster zoals het nu is (de getallen van Eigenschappen).
+ */
+export function vensterKeuzes(o: Ontwerp, pad: string): { venster: Keuze<"venster">; folie: Keuze<"folie"> | null; maat?: { x: number; y: number; l: number; b: number } } | null {
+  const dek = celOp(modulair(o), pad)?.niveau.dek;
+  if (!dek) return null;
+  const v = dek.venster;
+  const venster = keuze(o, pad, "venster" as const, !!v, { soort: "venster", aan: !v });
+  if (!v) return { venster, folie: null };
+  return { venster, folie: keuze(o, pad, "folie" as const, !!v.folie, { soort: "venster", folie: !v.folie }), maat: { x: v.x, y: v.y, l: v.l, b: v.b } };
+}

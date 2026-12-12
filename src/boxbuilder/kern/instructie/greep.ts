@@ -23,7 +23,7 @@ export function greepStap(c: ReceptContext): Beeld[] {
   const actie = blokken.filter((b) => ids.has(b.id));
   const rest = blokken.filter((b) => !ids.has(b.id));
   if (actie.length === 0) throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
-  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
+  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
   for (const b of lijst) {
     if (c.stap.aanzicht.omgedraaid) b.omgedraaid = true;
     // KH4, BC2b: de greep moet te zien zijn als de geest afdekt (de scharniersteun van een klep staat ervoor); anders
@@ -156,5 +156,61 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
       a.maten.push({ van, naar: voet, waarde, naam: k === 0 ? "a" : "b", ...(k === 0 ? { hoofd: true } : {}) });
     });
   } else a.delen.push(...delenVan(actie, () => "actie"));
+  return uit.lijst;
+}
+
+/**
+ * VN4 (bouwplan 0.8.7, tabel recepten): de folie over het venster. Het dek ligt omgedraaid (de onderzijde boven). (a)
+ * Lijm rondom het venster, op de flappen; niet in het venster. (b) Leg de folie over het venster en wrijf de rand aan.
+ */
+function folieBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const folie = actie[0]!;
+  const plaat = rest.filter((b) => b.stuk !== undefined && b.stuk === rest.find((x) => x.id === folie.volgt)?.stuk);
+  const contact = contactVlakken([folie], plaat, "alle", 0.5);
+  const d = dunsteAs(folie);
+  const onder = middenVan(plaat)[d] > middenVan([folie])[d] ? -1 : 1;
+  const maat = { l: g(folie.max[0] - folie.min[0]), b: g(folie.max[2] - folie.min[2]) };
+  const a = uit.voeg({
+    soort: "lijmen",
+    zin: zin("beeld.folieLijm"),
+    noemt: [],
+    delen: delenVan(rest, (z) => (plaat.includes(z) ? "gastheer" : "rest")),
+    symbolen: [{ soort: "lijm" }],
+  });
+  // de lijm alleen waar de folie op de plaat ligt (de rand rondom het venster): per stuk de overlap met de folie
+  a.lijm = contact.flatMap((k) => {
+    const p = plaat.find((x) => x.id === k.gastheer.blok);
+    if (!p) return [];
+    const [u, v] = ([0, 1, 2] as const).filter((i) => i !== d) as [0 | 1 | 2, 0 | 1 | 2];
+    const u0 = Math.max(p.min[u], folie.min[u]);
+    const u1 = Math.min(p.max[u], folie.max[u]);
+    const v0 = Math.max(p.min[v], folie.min[v]);
+    const v1 = Math.min(p.max[v], folie.max[v]);
+    if (u1 - u0 < 1e-6 || v1 - v0 < 1e-6) return [];
+    const h = k.actie.punten[0]![d]!;
+    const punt = (x: number, y: number): Vec3 => {
+      const q: Vec3 = [0, 0, 0];
+      q[d] = h;
+      q[u] = x;
+      q[v] = y;
+      return q;
+    };
+    return [{ blok: k.gastheer.blok, index: k.gastheer.index, punten: [punt(u0, v0), punt(u1, v0), punt(u1, v1), punt(u0, v1)] }];
+  });
+  a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  const normaal: Vec3 = [0, 0, 0];
+  normaal[d] = onder;
+  const hoog = 20;
+  const b = uit.voeg({
+    soort: "plaatsen",
+    zin: zin("beeld.folieLeggen", maat),
+    noemt: ["rolkort.folie"],
+    delen: [...delenVan(rest, (z) => (plaat.includes(z) ? "gastheer" : "rest")), ...delenVan(verplaats(actie, maal(normaal, hoog)), () => "actie")],
+    symbolen: [{ soort: "aandrukken" }],
+  });
+  b.actieNaam = { sleutel: "rolkort.folie" };
+  const m = middenVan([folie]);
+  const voet: Vec3 = [m[0], m[1], m[2]];
+  b.pijlen.push({ soort: "recht", van: plus(voet, maal(normaal, hoog)), naar: voet, vast: "eind" });
   return uit.lijst;
 }

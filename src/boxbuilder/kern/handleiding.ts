@@ -12,9 +12,10 @@ import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
+import { GROEP_FOLIE } from "./modulair/module/venster";
 
 /** H27, MR20, GP2, GP4: lussen, lipjes en knoppen bestaan pas na hun eigen stap. */
-export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP];
+export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP, GROEP_FOLIE];
 
 export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "greep" | "samenvoegen" | "klaar"
   // H29, IZ10 (bouwplan 0.8.7): een inzet van vouwkarton maken (een eigen recept)
@@ -74,7 +75,7 @@ export interface HStap {
    */
   vanger?: { index: number; paar: number };
   /** GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje, klep of lade (soort `greep`): het lipje of de knop. */
-  greep?: "lipje" | "knop";
+  greep?: "lipje" | "knop" | "folie";
   segment?: string;
   meetNa?: boolean;
   /** HL4: blok-ids in de tekening; `nieuw` in de accentkleur, de rest grijs. */
@@ -574,7 +575,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     }
     // KP6, GP2 (bouwplan 0.8.6): het lipje van een dekseltje of klep: na de bovenzijde en het linnen, vóór de onderzijde
     // (het lipje ligt onder het papier van de onderzijde); GP4: de knop na het bekleden (er gaat een gat door het papier)
-    for (const [groep, f0, soort] of [[GROEP_LIPJE, 5, "lipje"], [GROEP_KNOP, 7, "knop"]] as const) {
+    // VN4 (bouwplan 0.8.7): de folie van een venster: na het lipje, vóór de onderzijde (zij ligt onder de spiegel)
+    for (const [groep, f0, soort] of [[GROEP_LIPJE, 5, "lipje"], [GROEP_FOLIE, 5, "folie"], [GROEP_KNOP, 7, "knop"]] as const) {
       const ids = f === f0 ? x.blokken.filter((id) => perBlok.get(id)?.groep === groep) : [];
       if (ids.length === 0) continue;
       laterGedaan.add(`${x.id}|${groep}`);

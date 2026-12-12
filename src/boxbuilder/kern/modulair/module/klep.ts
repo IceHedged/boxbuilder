@@ -13,6 +13,7 @@ import { rondKarton } from "../../afronden";
 import { moduleMagneet } from "./vanger";
 import { knopBlok, lipjeBlokken, voegKnopToe } from "./greep";
 import { steunRechthoek } from "./drager";
+import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, vensterSplits } from "./venster";
 import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
 
 /** KP2–KP7 (bouwplan 0.8.6): een cel met een dekseltje of een klep, met de steunen van haar vak. */
@@ -61,7 +62,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null)].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null)].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -108,6 +109,8 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const msIds: string[] = [];
     const mvCode = bron.magneet ? `MV${++nr.mv}` : undefined;
     const msCode = mvCode?.replace("MV", "MS");
+    // VN1, VN2, VN5 (stap J): het venster, als het past (anders een melding en geen venster)
+    let venster = bron.venster;
     g.cellen.forEach((c, e) => {
       const dm = c.cel.dek!;
       const o = c.oorsprong;
@@ -127,7 +130,6 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         .filter((z) => z.max[0] > X0 - p && z.min[0] < X0 + L + p && z.max[2] > Z0 - p && z.min[2] < Z0 + B + p)
         .map((z) => z.id);
       uit.blokken.push(plaatBlok);
-      plaatIds.push(blok);
       const blokken = [blok];
       const plaats: KlepPlaats = { pad: c.cel.pad, vak: c.vak, niveau: c.cel.niveau + 1, blok, blokken, dragers };
       // KP4: de scharniersteun, op de plaats van een steun aan de scharnierzijde (MR2, MR12)
@@ -144,6 +146,14 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       // GP2, KP3: het lipje in het midden van de vrije rand. Een klep: tegenover het scharnier. Een dekseltje: de eerste
       // rand (voor, rechts, achter, links) zonder deksteun.
       const vrij: Kant = vrijeZijde(kant, new Set(deksteunen(c).map((s) => s.zijde)));
+      plaats.vrij = vrij;
+      if (venster && e === 0) {
+        const fout = vensterFout(venster, L, B, vensterMinimum(bron, vrij));
+        if (fout) {
+          uit.meldingen.push({ code: `venster-${fout}`, waarden: { code } });
+          venster = undefined;
+        }
+      }
       if (greep === "lipje") blokken.push(...lipjeBlokken(plaatBlok, vrij, t, p, uit));
       // MG23, V151, V154: het magneetvlak onder de vrije rand (klep: tegenover het scharnier; dekseltje: de rand met de greep)
       if (bron.magneet && mvCode && msCode) {
@@ -187,20 +197,31 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         const boven = o[1] + c.Hr;
         uit.lades.push({ id: `dekseltje.${c.cel.pad}`, blokken: [...blokken], richting: [0, 1, 0], afstand: boven - (y0 - p) + LIPJE.vrij, zonderLusje: true, naDeksel: true });
       }
+      // VN6, OP7: met een venster is de plaat één stuk in delen (zonder naad), met de folie eronder; wat de plaat volgde
+      // of noemde, volgt nu het deel waar het op ligt
+      if (venster) {
+        const { stukken, folie } = vensterBlokken(plaatBlok, venster);
+        vensterSplits(uit, plaatBlok, stukken, folie);
+        blokken.splice(0, 1, ...stukken.map((b) => b.id), ...(folie ? [folie.id] : []));
+        plaatIds.push(...stukken.map((b) => b.id));
+      } else plaatIds.push(blok);
       soort.exemplaren.push(plaats);
     });
+    if (venster) soort.venster = venster;
     // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
-    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n });
+    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}) });
+    // VN4: de folie bij de hulpmiddelen
+    if (venster?.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: n });
     if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n });
     // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
     // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
     uit.bekleding.push(
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: t, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
-        extra: { plaat: { lengte: L, breedte: B } },
+        extra: { plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: t, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
-        extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0 } },
+        extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt

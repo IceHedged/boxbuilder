@@ -40,6 +40,20 @@ export interface Dek {
   speling?: Parameter;
   /** MD24, MG23 (bouwplan 0.8.7): een magneet onder de vrije rand van een klep of een dekseltje; ontbreekt = geen (MG26). */
   magneet?: ModuleMagneet;
+  /** MD25, VN1 (bouwplan 0.8.7): een venster in een klep, een dekseltje of een dichte bovenkant; ontbreekt = geen. */
+  venster?: DekVenster;
+}
+
+/**
+ * MD25, VN1–VN4 (regeldocument 30.3): het venster, een rechthoekig gat in het dek. x vanaf de linkerrand, y vanaf de
+ * voorrand van de plaat (OP5); l × b. `folie`: een vel folie tussen het dek en de spiegel (K9); ontbreekt = een open gat.
+ */
+export interface DekVenster {
+  x: number;
+  y: number;
+  l: number;
+  b: number;
+  folie?: boolean;
 }
 
 /** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */

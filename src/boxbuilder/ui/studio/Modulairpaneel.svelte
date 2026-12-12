@@ -15,7 +15,7 @@
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, vensterKeuzes, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -161,6 +161,21 @@
     <div class="rij" role="group" aria-label={t("box.cel.deksteunen")}>
       {#each dk.zijden as k (k.waarde)}{@render chip(k, pad, t(`box.cel.drager.${k.waarde}`), "data-eg-dek-drager")}{/each}
     </div>
+  {/if}
+  {@const vk = vensterKeuzes(o, pad)}
+  {#if vk}
+    <!-- MU42 (bouwplan 0.8.7): de schakelaars Venster en Folie; de maat van het venster als getallen (door pasToe, VN2, VN5) -->
+    <div class="rij" role="group" aria-label={t("box.klep.venster")}>
+      {@render chip(vk.venster, pad, t("box.klep.venster"), "data-eg-venster")}
+      {#if vk.folie}{@render chip(vk.folie, pad, t("box.klep.folie"), "data-eg-folie")}{/if}
+    </div>
+    {#if vk.maat}
+      {@const vm = vk.maat}
+      {#each [["x", "b-x"], ["y", "b-z"], ["l", "b-x"], ["b", "b-z"]] as const as [veld, icoon] (veld)}
+        <Getalveld id={`venster-${veld}`} label={t(`box.klep.venster.${veld}`)} {icoon} tip={t("box.klep.venster.tip")} waarde={vm[veld]} slot="vrij"
+          onwijzig={(w) => w !== undefined && probeer({ soort: "venster", maat: { ...vm, [veld]: w } }, pad, t("box.klep.venster"))} />
+      {/each}
+    {/if}
   {/if}
   <!-- MS5, MS7, MU21: de speling per zijde: de pasregel (berekend) of vastgezet -->
   <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}

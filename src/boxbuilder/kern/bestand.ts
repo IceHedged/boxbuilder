@@ -88,6 +88,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 speling: parameter(nietNegatief).optional(),
                 // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
                 magneet: moduleMagneet.optional(),
+                // bouwplan 0.8.7, MD25, VN1: het venster (x, y vanaf de linker- en de voorrand), met of zonder folie
+                venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional() }).optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
