@@ -14,6 +14,7 @@
     "test:zwaar:boxbuilder": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/referenties.zwaar.test.ts tests/composities.zwaar.test.ts tests/h28-magneet.zwaar.test.ts tests/h28-magneet-basis.zwaar.test.ts tests/h28-ladevanger.zwaar.test.ts tests/h28-magneet-module.zwaar.test.ts --no-file-parallelism', {stdio: 'inherit', env: process.env})\"",
     "test:matrix": "node -e \"process.env.ZWAAR='1'; require('child_process').execSync('npx vitest run tests/h27-matrix.zwaar.test.ts', {stdio: 'inherit', env: process.env})\"",
     "test:watch": "vitest",
+    "meet": "node scripts/meet.mjs",
     "test:ui": "playwright test",
     "tauri": "tauri"
   },
