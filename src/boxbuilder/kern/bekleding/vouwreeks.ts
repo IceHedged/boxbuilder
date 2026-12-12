@@ -510,7 +510,7 @@ function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen, apart = false): { n:
 }
 
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet): { score: number; m: Mat }[] {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet, gatRand?: { punten: Punt[]; stukken: Blok3D[] }): { score: number; m: Mat }[] {
   const alle: { score: number; m: Mat }[] = [];
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
@@ -537,6 +537,10 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
   const inPaneel = monsters0.filter((q) => binnenVeelhoek(basis.punten, q.x, q.y));
   const monsters = inPaneel.length >= 3 ? inPaneel : monsters0;
   const naast = (m: Mat) => monsters.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), lichamen), 0) / monsters.length;
+  // VN3 (stap J): een vel met een gat (de spiegel) ligt met de rand van zijn gat op het karton van de plaat met gat (de
+  // stukken): een rechthoekig vel past in twee standen even goed, maar bij een venster uit het midden alleen in één
+  const stukLichamen = (gatRand?.stukken ?? []).map(lichaamVan);
+  const gatNaast = (m: Mat) => (gatRand && stukLichamen.length ? gatRand.punten.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), stukLichamen), 0) : 0);
   const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
     // assen in het vlak van de groep
@@ -613,7 +617,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
           // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
           // (de echte oppervlakte van het paneel: een driehoek vult de helft van zijn omhulling)
           const rand = (g.opp ?? Infinity) < 0.5 * Math.abs(oppervlak2(basis.punten)) ? 30 : 0;
-          const s = score + boven + rand + naast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          const s = score + boven + rand + naast(mm) + 10 * gatNaast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
@@ -678,7 +682,18 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const [y0, y1, ky] = grens("y");
     return kx || ky ? { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(x1, Math.max(x0, q.x)), y: Math.min(y1, Math.max(y0, q.y)) })) } : p;
   };
-  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  // VN3: de punten net buiten het gat van een spiegel (0,5 van het midden van elke rand), voor plaatsBasis
+  const gatPunten = gatRingen(u).flatMap((g) => {
+    const c = g.punten.reduce((a, q) => ({ x: a.x + q.x / g.punten.length, y: a.y + q.y / g.punten.length }), { x: 0, y: 0 });
+    return g.punten.map((a, i) => {
+      const b = g.punten[(i + 1) % g.punten.length]!;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const d = Math.hypot(mid.x - c.x, mid.y - c.y) || 1;
+      return { x: mid.x + ((mid.x - c.x) / d) * 0.5, y: mid.y + ((mid.y - c.y) / d) * 0.5 };
+    });
+  });
+  const stukken = skelet0.filter((b) => b.stuk !== undefined && zijden.has(b.stuk));
+  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)), gatPunten.length && stukken.length ? { punten: gatPunten, stukken } : undefined);
   // VK4, N57 (plan 0.8.1, P3): een strook staat niet ondersteboven: de stand waarbij een groot deel van het platte vel
   // (meer dan 0,4 × de hoogte van de uitslag: de binnenkant van een kraag) onder het karton uitsteekt, komt achteraan
   const onderKarton = (m: Mat): boolean => {
