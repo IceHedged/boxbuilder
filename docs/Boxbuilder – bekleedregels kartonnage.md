@@ -3240,3 +3240,52 @@ Zonder antwoord van de gebruiker geldt het voorstel (bouwplan 0.8.7, hoofdstuk 3
 | VN4 | **Folie** (K9). Een vel van (venster + 2 × 10) ligt tussen de onderkant van het dek en de spiegel, op de flappen. Het staat in de stuklijst onder Hulpmiddelen. Zonder folie is het venster een open gat (standaard). Voorbeeld: KL1: folie 55,5 × 65. |
 | VN5 | Het scharnier, het lipje, de knop en een magneet liggen ten minste 5 van het venster (voorstel). Past dat niet: weigering met reden en remedie ("Maak het venster kleiner"). Voorbeeld: KL1 met een magneet (MG23) aan de vrije rand: midden 10 van de rand, de magneet tot 15; het venster op 20: 20 − 10 − 5 = 5: past precies. |
 | VN6 | In 3D en in de beelden kijk je door het venster (OP7). De folie is een doorzichtig vlak. Voorbeeld: KL1 dicht: door het gat van 35,5 × 45 is de cel van vak 1 te zien; de beeldcontrole (BC2) telt het venster niet als dekking. |
+
+### 30.4 Voorlopige besluiten 0.8.7, stappen D–J
+
+**Voorlopig 0.8.7** (bouwplan 0.8.7, W6). Tussen STOP 1 en STOP 3 nam Claude Code bij een open vraag zijn voorstel en voerde het uit; de gebruiker ziet ze bij STOP 3 bij elkaar. Elk besluit staat ook in de tabel "Voorlopig" van `docs/status/0.8.7-inzet.md`, met de stap.
+
+| # | Besluit (voorlopig 0.8.7) | Waar in de code |
+| --- | --- | --- |
+| V155 | IZ3: de lijmlip is min(12, zijde − 1) breed; bij een lage zijde (cel van 12 hoog) wordt de lip een driehoek. | `bouwstenen/inzet.ts` |
+| V156 | IZ10: zonder uitsnede valt (b) weg. Na (e) een beeld "Draai inzet om" (de blinde lezer): (c)–(e) gebeuren met het plateau op de tafel; "vouw de zijden omlaag" is gezien vanaf de goede kant. Bak met inzet: a, c, d, e, omdraaien, f, g = 7 beelden. | `instructie/inzet.ts` |
+| V157 | IZ14: in de stand "open" gaat de inzet uit de cel tot zijn onderrand 5 mm boven de rand (anders lijkt hij een deksel). | `module/inzet.ts` |
+| V158 | IZ12: een inzet staat op een vloer; boven steunen (zonder tussenbodem) weigert het gereedschap (`inzetVloer`). | `gereedschap.ts` |
+| V159 | IZ10: met lippen 9 beelden (a, b, c, lippen, d, e, omdraaien, f, g); het regeldocument noemt er 8 (het omdraaien is V156). | `instructie/inzet.ts` |
+| V160 | IZ8: de vinger zit aan de korte rand rechts (staand: boven); bij de cirkel rechts; een veelhoek krijgt geen vinger. | `bouwstenen/uitsnede.ts` |
+| V161 | IZ6: de stersnede ligt op de parameterhoeken van de ellips (k · 45°); een te lange lip wordt radiaal ingekort; een plat midden wordt een snede. | `bouwstenen/uitsnede.ts` |
+| V162 | IZ6: een sterlip vouwt langs de raaklijn aan de boog (3D), zodat zij buiten het voorwerp staat. | `module/inzet.ts` |
+| V163 | IZ5: de uitsnede volgt het voorwerp zolang zij een speling heeft; een veelhoekig voorwerp geeft een rechthoekige veelhoek. | `bouwstenen/uitsnede.ts` |
+| V164 | IZ10 (g): het voorwerp heeft een eigen kleur en de vorm zonder speling; met lippen hangt het half in het plateau; bij meer voorwerpen één beeld "Leg de n voorwerpen erin". | `instructie/inzet.ts` |
+| V165 | IZ8: de afstand wordt langs de vorm gemeten (met vinger); nieuwe melding `inzetAfstand`; de plaatsmaten zijn de omvattende rechthoek zonder vinger; in (b) de maten van de grootste uitsnede. | `bouwstenen/inzet.ts` |
+| V166 | Tekening: de naad tussen twee zichtbare buurvlakken van één deel met bijna dezelfde richting (≤ 12°) is geen rand (geen streepjes op een rond voorwerp); de omtrek blijft. | `instructie/raster.ts` |
+| V167 | MU38, K7: de voorwerpenlijst staat in localStorage (`bound.boxbuilder.voorwerpen`), zoals de materiaalprofielen; beheer in de editor (uitklapdeel "Voorwerpenlijst"), niet in een eigen venster. | `ui/voorwerpen.svelte.ts`, `Uitsnedeeditor.svelte` |
+| V168 | MU36, MU37: Esc tijdens het tekenen van een veelhoek stopt het tekenen; anders sluit Esc de editor zonder te bewaren. "Sluiten en bewaren" is één stap in de geschiedenis van de Studio; een weigering blijft als melding in de editor. Een veelhoek krijgt geen vinger en geen lippen (V160). | `Uitsnedeeditor.svelte` |
+| V169 | EX3: het vouwkarton staat als eigen knop onder "Papier en linnen" in het exportscherm (aan of uit zoals een papiersoort). | `kern/export-soorten.ts` |
+| V170 | MG20: boven een volle opening gaan de inkepingen van de voorwand naar de strook WB (een eigen code; geen blok); de wand van de magneet in de bouwstappen is die strook. | `kern/modulair/bouw.ts` |
+| V171 | De matrix krijgt de basis magneet als aparte reeks (`matrix087Magneet`, 71 ontwerpen); de nummers van de reeks van 0.8.6 blijven gelijk. | `tests/helpers/composities.ts` |
+| V172 | MU40: of een basisdoos een module breekt, beslist `pasToe` (dezelfde weigering als bij het gereedschap), voor alle drie de basisdozen. | `kern/modulair/gereedschap.ts`, `bediening.ts` |
+| V173 | Het paneel Sluiting toont de magneten ook bij de modulaire doos met de basis Magneetdoos (MM10). | `ui/Sluitingpaneel.svelte` |
+| V174 | Een code naast haar deel (V127): niet op een ander deel, de lijn niet door een andere tekst en liefst alleen over het eigen deel; de lijn begint aan de rand van de tekst. | `teken/beeld.ts` |
+| V175 | HM4d: staat de lade met alle scharnieren open nog vast, dan alleen de kast open (de andere delen aan een scharnier blijven dicht). | `kern/instructie/samenvoegen.ts` |
+| V176 | MG22: in de hoogte het midden van de achterwand van de lade, naar beneden op 0,5; de plaats in de achtergrens op 0,5 afgerond (de afwijking, ten hoogste 0,25, valt binnen de inkeping). | `kern/modulair/module/vanger.ts` |
+| V177 | De achterkant van een lade met een ladevanger is een eigen plaat (code LA1, "Achterkant lade met magneten"); de voorkant blijft LV1. | `module/lade.ts` |
+| V178 | Het recept van de ladevanger (MG10) werkt met beide platen plat op tafel, vóór het skelet van de doos en van de lade; g is de proef (LA1 op B, inkeping op inkeping). | `kern/instructie/vanger.ts`, `kern/handleiding.ts` |
+| V179 | MU41: in de optiezone is de magneet een keuzelijst (vier chips passen niet op één regel); Ladevanger, het paar en Automatisch zijn chips. De magneten van de vanger liggen in de dichte doos binnen: slepen kan aan de greep, ook als de magneet achter een ander deel ligt. | `ui/studio/Studio.svelte` |
+| V180 | De matrix krijgt de ladevanger als eigen reeks (`matrix087Vanger`: de combinaties van MT12 waarin de lade er staat, plus een vanger, om en om met staalplaatje); wordt de lade later te laag, dan geldt de melding `magneet-lade-laag` (MG6). | `tests/helpers/composities.ts` |
+| V181 | MG23: een magneet op een klep of dekseltje alleen in een cel zonder module of ruimte, met een vloer (de bodem of een vast dek eronder); de magneetsteun staat op die vloer. Anders weigert het gereedschap (`weiger.magneetCel`) en meldt de kern `magneet-cel`. Het regeldocument zegt niet waar de steun staat als de cel niet leeg is. | `module/klep.ts`, `gereedschap.ts` |
+| V182 | MG23: het lipje van de klep (papier) ligt tussen de klep en het magneetvlak; de magneet ligt onder het lipje. De tussenlaag (MG7) aan de vrije rand is daardoor groter dan papier 2p. | `module/klep.ts`, `module/vanger.ts` |
+| V183 | MG24: de aanslag met uitstek wordt bekleed met een rechthoekig vel van de nieuwe lengte; het papier volgt de vorm van het uitstek niet (blinde lezer I-5). | `module/deurtje.ts` |
+| V184 | MG24: de zin `beeld.aanslagPlaats` noemt de grootste uitsteekmaat (voor + uitstek). | `kern/modulair/modules.ts` |
+| V185 | MU41: slepen bij een klep is niet begrensd tot het magneetvlak; de kern meldt `magneet-rand` als de magneet te dicht bij de rand komt. | `ui/studio/Studio.svelte`, `module/vanger.ts` |
+| V186 | MG25, HL8: gelijke paren (hetzelfde onderdeel van de wand en de klep, dezelfde plaats in beide) zijn één stap met × n. | `kern/handleiding.ts` |
+| V187 | De matrix krijgt de magneet op een module als eigen reeks (`matrix087Module`, 51 ontwerpen). | `tests/helpers/composities.ts` |
+| V188 | VN2, VN5: het standaardvenster (20 rondom) wijkt aan een zijde met scharnier, lipje, knop of magneet zo ver als VN5 vraagt (5 van het venster). | `module/venster.ts` |
+| V189 | MD25: x vanaf de linkerrand, y vanaf de voorrand van de plaat (zoals OP5); in de Studio "Venster van links", "Venster van voor". | `kern/modulair/boom.ts` |
+| V190 | VN3: het bovenvel ligt met de lijmkant naar de lezer (gespiegeld langs x, zoals de strook); de spiegel niet. Het gat van de spiegel is 1 groter per zijde, vooraf uitgesneden (geen insnijden). | `bekleding/vormen.ts` |
+| V191 | VN6: de folie in 3D 0,05 dik, doorzichtig; in de beelden met dekking 0,25. | `module/venster.ts` |
+| V192 | VN4: de folie bij een klep of dekseltje na het lipje en vóór de onderzijde; bij een dichte bovenkant tussen boven- en onderzijde. Folie en spiegel met het dek omgedraaid. | `kern/handleiding.ts` |
+| V193 | VN4: de folie heeft geen code; zij staat in Nodig als hulpmiddel met haar maat (`hulpmiddel.folie`). In het lijmbeeld is de plaat het actiedeel. | `instructie/greep.ts` |
+| V194 | De matrix krijgt het venster als eigen reeks (`matrix087Venster`: de paarsgewijze combinaties van MT12 met een klep, dekseltje of dichte bovenkant, om en om met folie; 23 ontwerpen; een te klein dek weigert, VN2). | `tests/helpers/composities.ts` |
+| V195 | MU42: slepen van het venster alleen in de dichte stand; een klik is een sleep zonder verschuiving; dubbelklik = de standaard. Het venster is een optie van Klep (geen eigen gereedschap; het register MU48 blijft gelijk). | `ui/studio/Studio.svelte` |
+| V196 | OM1 (J-1, J-4): "Draai om" alleen als het deel nog niet omgedraaid ligt; in een omgedraaide stap toont de kubus B onder in elk beeld na "Draai om". Een plaat met gat telt bij de geesten als één plaat (V104 ook buiten de bak). | `instructie/stappen.ts`, `instructie/camera.ts` |
