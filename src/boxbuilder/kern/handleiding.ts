@@ -486,6 +486,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       sluiting: sluitingDelen.includes(x.id),
     };
     const vanFase = (n: number) => vlakken.filter((v) => (vlakFase(v) === 7 ? 7 : vlakFase(v)) === n);
+    const folieStap = (x: Onderdeel, f0: number) => {
+      const ids = x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_FOLIE);
+      if (ids.length === 0 || laterGedaan.has(`${x.id}|${GROEP_FOLIE}`)) return;
+      laterGedaan.add(`${x.id}|${GROEP_FOLIE}`);
+      const eerste = new Set(x.exemplaren[0] ?? x.blokken);
+      stap(x, f0, { id: `${x.id}.folie`, soort: "greep", greep: "folie", kop: { sleutel: "hkop.folie", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.folie" }, bouw: [], codes: [], scharnieren: [], nieuw: ids.filter((id) => eerste.has(id)) });
+    };
     const codes = codesVan(x);
     // een kast, schotten en legplanken: snijden en bekleden in één stap (geen skelet)
     // VK5 (plan 0.6.1): de kraag van de veelhoekbak wordt op het papier gemaakt: één stap "Kraag maken en bekleden"
@@ -524,6 +531,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const lijst = vanFase(f);
       const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
       lijst.forEach((v, i) => {
+        // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
+        // (vóór de spiegel, die over haar rand ligt)
+        if (f === 3 && dek && v.id.endsWith(".onder")) folieStap(x, 3);
         const bouw = samen && f === 3 && i === 0 ? codes : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
@@ -577,7 +587,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // (het lipje ligt onder het papier van de onderzijde); GP4: de knop na het bekleden (er gaat een gat door het papier)
     // VN4 (bouwplan 0.8.7): de folie van een venster: na het lipje, vóór de onderzijde (zij ligt onder de spiegel)
     for (const [groep, f0, soort] of [[GROEP_LIPJE, 5, "lipje"], [GROEP_FOLIE, 5, "folie"], [GROEP_KNOP, 7, "knop"]] as const) {
-      const ids = f === f0 ? x.blokken.filter((id) => perBlok.get(id)?.groep === groep) : [];
+      const ids = f === f0 && !laterGedaan.has(`${x.id}|${groep}`) ? x.blokken.filter((id) => perBlok.get(id)?.groep === groep) : [];
       if (ids.length === 0) continue;
       laterGedaan.add(`${x.id}|${groep}`);
       const eerste = new Set(x.exemplaren[0] ?? x.blokken);
@@ -700,7 +710,10 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   if (x && binnen && x.soort !== "kast" && !isKlep) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
   // KP6 (bouwplan 0.8.6): een dekseltje of klep ligt omgedraaid voor het linnen, het lipje en de onderzijde (fase 4–6)
   const klep = isKlep && (stap.fase === 4 || stap.fase === 5 || stap.fase === 6);
-  const omgedraaid = klep || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
+  // VN4 (stap J): een dek met een venster ligt omgedraaid voor de folie en de onderzijde (de spiegel): beide komen
+  // aan de onderkant
+  const dekVenster = !!x && !!r.modulair?.dekken?.some((d) => d.id === x.id) && eigenBlokken(r, x).some((b) => b.groep === GROEP_FOLIE) && (stap.greep === "folie" || !!stap.vlak?.endsWith(".onder"));
+  const omgedraaid = klep || dekVenster || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
   const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;

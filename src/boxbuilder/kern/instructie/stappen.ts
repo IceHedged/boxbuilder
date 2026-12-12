@@ -182,10 +182,31 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     if (beelden.length === 0) beelden = reserve(c);
     // BR5: papier nooit door karton (afronding van de uitslag)
     for (const b of beelden) papierBuitenKarton(b.papier, b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
+    // OM1 (stap J, blinde lezer): "Draai om" alleen als het deel nog niet omgedraaid ligt. Liet de vorige stap het deel
+    // omgedraaid (de klep na het lipje en de folie), dan niet opnieuw; een stap zonder eigen beeld "Draai om" (de folie
+    // van een dek, na de bovenzijde) krijgt er een.
+    const vorigeStap = stappen[stappen.indexOf(stap) - 1];
+    const alOm = !!vorigeStap?.aanzicht.omgedraaid && !!stap.onderdeel && vorigeStap.onderdeel === stap.onderdeel;
+    if (stap.aanzicht.omgedraaid && alOm && beelden.length > 1 && beelden[0]!.soort === "omdraaien" && beelden[0]!.zin.sleutel === "beeld.omdraaien") beelden = beelden.slice(1);
+    else if (stap.aanzicht.omgedraaid && !alOm && beelden[0] && beelden[0].soort !== "omdraaien") {
+      const eerste = beelden[0];
+      const recht = omdraaien(eerste.delen.map((y) => y.vol ?? y.blok));
+      const ys = recht;
+      const h = { min: [0, 1, 2].map((i) => Math.min(...ys.map((b) => b.min[i]!))), max: [0, 1, 2].map((i) => Math.max(...ys.map((b) => b.max[i]!))) };
+      const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
+      const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
+      const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: eerste.groep, zin: zin("beeld.omdraaien", {}, { actie: naam }), noemt: [naam] });
+      // (de delen die in de stap nog niet bestaan, de folie: niet in het beeld "Draai om")
+      const nieuw = new Set(stap.nieuw);
+      b.delen = eerste.delen.flatMap((x, i) => (nieuw.has(x.blok.id) ? [] : [{ ...x, rol: "actie" as const, geest: false, blok: recht[i]! }]));
+      b.symbolen = [{ soort: "omdraaien" }];
+      b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
+      beelden = [b, ...beelden];
+    }
     // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
     const volgende = stappen[stappen.indexOf(stap) + 1];
     const laatste = beelden.at(-1);
-    if (stap.aanzicht.omgedraaid && laatste && beelden[0]?.soort === "omdraaien" && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
+    if (stap.aanzicht.omgedraaid && laatste && (beelden[0]?.soort === "omdraaien" || alOm) && !(volgende?.aanzicht.omgedraaid && volgende.onderdeel === stap.onderdeel)) {
       const gedraaid = omdraaien(laatste.delen.map((y) => y.blok));
       const terug = laatste.delen.map((x, i) => ({ ...x, rol: "actie" as const, geest: false, blok: gedraaid[i]! }));
       const ys = terug.map((x) => x.blok);

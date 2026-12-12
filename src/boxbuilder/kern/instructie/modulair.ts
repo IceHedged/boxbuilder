@@ -163,16 +163,19 @@ function dragerZin(c: ReceptContext, dragers: string[]): { zin: string; lid: str
 
 export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, gesloten: Blok3D[], openStand?: () => Blok3D[]): Beeld[] {
   const d = s.dek!;
+  // VN6, OP7 (bouwplan 0.8.7): een dek met een venster is stukken (en de folie): samen het dek
+  const eigen = new Set(d.blokken ?? [d.blok]);
+  const isDek = (b: Blok3D) => eigen.has(b.id);
   // N49: is de baan in de gesloten stand niet vrij (een klep of deksel dicht boven het vak), dan staat die open
   const vrijIn = (model: Blok3D[]) => {
-    const p = model.filter((b) => b.id === d.blok);
-    const r = model.filter((b) => b.id !== d.blok);
+    const p = model.filter(isDek);
+    const r = model.filter((b) => !isDek(b));
     return p.length > 0 && !baanVrij(p, r, OMHOOG, afstandVan(p, r, OMHOOG));
   };
   const dicht = !vrijIn(gesloten) && openStand && vrijIn(openStand()) ? openStand() : gesloten;
-  const dek = dicht.filter((b) => b.id === d.blok);
+  const dek = dicht.filter(isDek);
   if (dek.length === 0) return [];
-  const rest = dicht.filter((b) => b.id !== d.blok);
+  const rest = dicht.filter((b) => !isDek(b));
   // het lijmvlak: de bovenkant van de drager onder het dek
   const contact = contactVlakken(dek, rest, false, 1).filter((k) => k.normaal[1] > 0.999 && d.dragers.includes(k.gastheer.blok));
   // HM1: het lijmvlak is de bovenkant van elke drager, binnen de omtrek van het dek (niet de hele onderkant van het dek)
@@ -207,7 +210,7 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   // zin (DK10, V42)
   if (lijm.length && soortZin.zin === "beeld.dekLijm" && CAMERAS.some((k) => zichtNaSnijden(a, k) < 0.6)) {
     const omgedraaid = naast(dek, rest);
-    const plaat = omgedraaid.find((z) => z.id === d.blok)!;
+    const plaat = omgedraaid.find(isDek)!;
     const boven = vlakkenVan(plaat).find((f) => f.normaal[1] > 0.999)!;
     const dx = plaat.min[0] - h.min[0];
     // omdraaien om de lengteas: voor en achter wisselen
@@ -231,7 +234,7 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
     noemt: [naam, d.code],
     delen: [...delenVan(rest, (z) => (draagIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
   });
-  b.beweging = { actie: [d.blok], richting: OMLAAG, afstand, begin: middenVan(begin), eind: middenVan(dek) };
+  b.beweging = { actie: [...eigen], richting: OMLAAG, afstand, begin: middenVan(begin), eind: middenVan(dek) };
   const vp = voorPunt(begin, OMLAAG);
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
   b.richtlijnen.push(...richtlijnen(begin, dek, OMLAAG));

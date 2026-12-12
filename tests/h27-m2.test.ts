@@ -41,7 +41,7 @@ describe("V81, F-5: het lipje steekt in het lijmbeeld recht uit, met de maten 15
     ["luikjes (klep)", luikjes, /^klep\.lipje$/, "KL1a"],
   ] as const) {
     it(`${naam}: twee maten van 15 (l en v) op één lijn loodrecht op de rand`, () => {
-      const [b] = beelden(m(), stap);
+      const b = beelden(m(), stap).find((x) => x.zin.sleutel === "beeld.lipjeLijm");
       const l = b!.maten.find((x) => x.naam === "l")!;
       const v = b!.maten.find((x) => x.naam === "v")!;
       expect(l.waarde).toBe(15);
@@ -58,7 +58,7 @@ describe("V81, F-5: het lipje steekt in het lijmbeeld recht uit, met de maten 15
       expect(buiten < p.min[as]! - 14.9 || buiten > p.max[as]! + 14.9).toBe(true);
     });
     it(`${naam}: het vrije eind is een actiedeel buiten de plaat, in het vlak van het gelijmde deel`, () => {
-      const [b] = beelden(m(), stap);
+      const b = beelden(m(), stap).find((x) => x.zin.sleutel === "beeld.lipjeLijm");
       const vrij = blok(b!, `lipje.${plaat}.vrij`)!;
       const onder = blok(b!, `lipje.${plaat}.onder`)!;
       expect(b!.delen.find((d) => d.blok.id === vrij.id)?.rol).toBe("actie");

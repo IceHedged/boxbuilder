@@ -12,6 +12,7 @@ import { gatFlappen } from "../src/boxbuilder/kern/bouwstenen/opening";
 import { uitslagVanVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { contextVan } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { normaalVan, rondGat } from "../src/boxbuilder/kern/instructie/raster";
 
 const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const isWeigering = (x: Ontwerp | Weigering): x is Weigering => "reden" in x;
@@ -286,5 +287,33 @@ describe("MU44: Opbouw toont het venster (met de folie) en de magneet op een mod
       ["magneet", KLEP, null, { vorm: "blok", l: 10, b: 10, d: 1.5, paar: "magneet" }],
       ["venster", KLEP, true, null],
     ]);
+  });
+});
+
+describe("VN3 (stap J): de spiegel met een gat in het beeld", () => {
+  it("een vel met een gat wordt stukken rond het gat; de gatranden zijn rand, de hulplijnen niet", () => {
+    const P: [number, number, number][] = [[0, 0, 0], [10, 0, 0], [10, 0, 10], [0, 0, 10]];
+    const G: [number, number, number][] = [[3, 0, 3], [7, 0, 3], [7, 0, 7], [3, 0, 7]];
+    const st = rondGat(P, [true, false, false, false], [G], normaalVan(P));
+    const opp = (p: number[][]) => {
+      let a = 0;
+      p.forEach((q, i) => {
+        const r = p[(i + 1) % p.length]!;
+        a += q[0]! * r[2]! - r[0]! * q[2]!;
+      });
+      return Math.abs(a) / 2;
+    };
+    let rand = 0;
+    let vouw = 0;
+    for (const s of st)
+      s.punten.forEach((a, i) => {
+        const b = s.punten[(i + 1) % s.punten.length]!;
+        const l = Math.hypot(a[0] - b[0], a[2] - b[2]);
+        if (!s.geenRand?.[i]) rand += l;
+        if (s.vouw?.[i]) vouw += l;
+      });
+    expect(st.reduce((s, x) => s + opp(x.punten), 0)).toBeCloseTo(84);
+    expect(rand).toBeCloseTo(40 + 16);
+    expect(vouw).toBeCloseTo(10);
   });
 });

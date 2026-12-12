@@ -172,9 +172,11 @@ function folieBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
   const maat = { l: g(folie.max[0] - folie.min[0]), b: g(folie.max[2] - folie.min[2]) };
   const a = uit.voeg({
     soort: "lijmen",
-    zin: zin("beeld.folieLijm"),
-    noemt: [],
-    delen: delenVan(rest, (z) => (plaat.includes(z) ? "gastheer" : "rest")),
+    // BC12: de zin noemt de plaat (het actiedeel)
+    zin: zin("beeld.folieLijm", { code: plaat[0]?.code ?? "" }),
+    noemt: plaat[0] ? [plaat[0].code] : [],
+    // BC21: in dit beeld is de plaat het actiedeel (de lijm komt erop); de folie ligt nog klaar
+    delen: delenVan(rest, (z) => (plaat.includes(z) ? "actie" : "rest")),
     symbolen: [{ soort: "lijm" }],
   });
   // de lijm alleen waar de folie op de plaat ligt (de rand rondom het venster): per stuk de overlap met de folie

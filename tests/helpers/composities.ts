@@ -451,6 +451,33 @@ export function matrix087Module(): Compositie[] {
     .map(({ aangenomen: _a, ...x }) => x);
 }
 
+/**
+ * MT32, VN1–VN6 (bouwplan 0.8.7, stap J): de paarsgewijze combinaties van 0.8.6 met een dek (dicht, dekseltje of klep)
+ * op het bovenste niveau, met een venster in dat dek: om en om open en met folie (VN4). "Geen" venster zijn de
+ * combinaties van 0.8.6 zelf. Een eigen reeks (ids `modulair-vn-NNN@maat`); alleen waar het gereedschap het venster
+ * aannam (een dek kleiner dan 60 weigert, VN2; een greep of magneet te dicht bij, VN5).
+ */
+export function matrix087Venster(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.dek !== "open")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-vn-${String(i + 1).padStart(3, "0")}`;
+      const loop = () => {
+        const stappen = stappenCombinatie086(c);
+        const pad = stappen.filter(([g]) => g.soort === "dek").map(([, p]) => p)[0]!;
+        let o = basisdoos(maat, kaart);
+        for (const [g, p] of stappen) o = metGereedschap(o, g, p).o;
+        const na = metGereedschap(o, { soort: "venster", aan: true, ...(i % 2 ? { folie: true } : {}) }, pad);
+        return { o: na.o, aangenomen: !na.geweigerd };
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => loop().o, aangenomen: () => loop().aangenomen };
+    })
+    .filter((x) => x.aangenomen())
+    .map(({ aangenomen: _a, ...x }) => x);
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

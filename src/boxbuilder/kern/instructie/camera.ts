@@ -241,7 +241,8 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     if (totaal === 0) return;
     // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
     // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
-    const wandVan = (deel: string) => (doorsnede ? b.delen.find((x) => x.blok.id === deel)?.blok.stuk : undefined);
+    // VN3 (stap J, BC2): ook buiten de bak: een plaat met een gat (het dek met een venster, onder de spiegel) is één plaat
+    const wandVan = (deel: string) => b.delen.find((x) => x.blok.id === deel)?.blok.stuk;
     const perWand = new Map<string, number>();
     for (const [deel, n] of dekt) {
       const w = wandVan(deel);

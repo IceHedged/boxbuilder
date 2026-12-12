@@ -152,7 +152,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const plan = r.modulair;
   if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length && !plan.deuren?.length && !plan.inzetten?.length)) return basis;
   const vanBlok = new Map<string, { deel: string; exemplaar: string }>();
-  for (const d of plan.dekken ?? []) vanBlok.set(d.blok, { deel: d.id, exemplaar: "1" });
+  // VN6, OP7 (bouwplan 0.8.7): een dek met een venster is stukken (en de folie); elk hoort bij het dek
+  for (const d of plan.dekken ?? []) for (const id of d.blokken ?? [d.blok]) vanBlok.set(id, { deel: d.id, exemplaar: "1" });
   for (const s of plan.steunen) s.exemplaren.forEach((ex, e) => ex.forEach((x) => vanBlok.set(x.blok, { deel: s.id, exemplaar: String(e + 1) })));
   for (const b of plan.bakken) b.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: b.id, exemplaar: String(e + 1) })));
   // LC8: de lade zelf; haar schotten zijn een eigen onderdeel (zoals bij een losse bak, H11.2), in de lade geplaatst; in

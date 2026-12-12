@@ -7,7 +7,7 @@
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
 import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
-import { binnenVeelhoek, platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
+import { binnenVeelhoek, gatRingen, platBij, rondes as vouwRondes, vouw, lokaal, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
 import { kantelen, lidSleutel, omdraaien, opTafel } from "../../onderdelen";
 import { draaiMat, EENHEID, inverseMat, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
@@ -558,6 +558,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const doelVel = alleenBodem ? naastePlaat(g0[0]!, kartonE.filter((z) => doelVlak.includes(z.id))) : doelVlak;
     const doelEen = !deel.doel && opCode.length > 1;
     const r = receptRondes(g0, soort, rol, u);
+    const ringen = gatRingen(u);
     const max = Math.max(0, ...r.values());
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
       // BR7b (besluit gebruiker): wat later wordt gevouwen of aangedrukt, ligt erover: de vellen in de volgorde van
@@ -572,7 +573,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (pts.length < 3) return [];
         const breuk = tot !== undefined && voorbij(heel, tot) ? breukVan(pts, tot, m, opties.schuif) : undefined;
         const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
-        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...(opPlaats(m, y) ? { kaal: true } : labelVan(y.paneel.id)), lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
+        // VN3 (stap J): het gat van een spiegel ligt in het paneel (het vel blijft één paneel; het gat is uitgesneden)
+        const gaten = tot === undefined ? ringen.filter((g) => g.punten.every((q) => binnenVeelhoek(heel, q.x, q.y))).map((g) => g.punten.map((q) => plus(matPunt(m, lokaal(q)), opties.schuif ?? [0, 0, 0]))) : [];
+        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(gaten.length ? { gaten } : {}), ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...(opPlaats(m, y) ? { kaal: true } : labelVan(y.paneel.id)), lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
       });
     // kast, plaat: het vel vóór het knippen is één rechthoek (de hoeken komen er in de knipstap af)
     const heelVel = (sel: (y: Geplaatst) => Mat, opties: { actie?: boolean; lijm?: boolean }): BeeldPapier[] => {

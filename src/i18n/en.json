@@ -3202,7 +3202,7 @@
   "melding.venster-dek.remedie": "Put the window in the flap, the small lid or the closed top.",
   "hkop.folie": "{onderdeel}: clear film",
   "huitleg.folie": "Glue the clear film to the underside, over the window, before the lining.",
-  "beeld.folieLijm": "Apply glue around the window, on the flaps; not inside the window.",
+  "beeld.folieLijm": "Apply glue to {code} around the window, on the flaps; not inside the window.",
   "beeld.folieLeggen": "Lay the {l} × {b} mm film over the window; rub down the edge.",
   "rolkort.folie": "film",
   "hulp.folie": "Clear film",

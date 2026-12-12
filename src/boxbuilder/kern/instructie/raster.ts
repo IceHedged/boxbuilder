@@ -48,6 +48,89 @@ export function normaalVan(p: Vec3[]): Vec3 {
   return norm(s);
 }
 
+/**
+ * VN3 (stap J): een vlakke veelhoek met bolle gaten als stukken zonder gat. Per gat en per rand e_i van dat gat: het
+ * stuk buiten e_i en binnen e_1 … e_(i-1) (samen precies de veelhoek zonder het gat). Een rand van een stuk is een
+ * rand van de veelhoek (met zijn vouwvlag), een stuk van een gatrand, of een hulplijn (geenRand).
+ */
+export function rondGat(punten: Vec3[], vouw: boolean[] | undefined, gaten: Vec3[][], n: Vec3): { punten: Vec3[]; vouw?: boolean[]; geenRand?: boolean[] }[] {
+  // een rand: "o<i>" (rand i van de veelhoek) of "g<gat>.<i>" (de lijn door rand i van een gat)
+  type R = { p: Vec3; l: string };
+  let stukken: R[][] = [punten.map((p, i) => ({ p, l: `o${i}` }))];
+  const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  gaten.forEach((g0, gi) => {
+    // (de rondgang van het gat in dezelfde zin als de normaal: "binnen" ligt links van elke rand)
+    const g = dot(normaalVan(g0), n) < 0 ? [...g0].reverse() : g0;
+    const zijde = (j: number, q: Vec3) => dot(sub(q, g[j]!), kruis(n, sub(g[(j + 1) % g.length]!, g[j]!)));
+    const knip = (poly: R[], j: number, buiten: boolean): R[] => {
+      const uit: R[] = [];
+      const f = (q: Vec3) => (buiten ? -zijde(j, q) : zijde(j, q));
+      for (let k = 0; k < poly.length; k++) {
+        const a = poly[k]!;
+        const b = poly[(k + 1) % poly.length]!;
+        const fa = f(a.p);
+        const fb = f(b.p);
+        if (fa >= -1e-9) uit.push(a);
+        if ((fa >= -1e-9) !== (fb >= -1e-9)) {
+          const t = fa / (fa - fb);
+          const s: Vec3 = [a.p[0] + t * (b.p[0] - a.p[0]), a.p[1] + t * (b.p[1] - a.p[1]), a.p[2] + t * (b.p[2] - a.p[2])];
+          // (het nieuwe punt: de rand ervan loopt verder als de rand van a, of langs de kniplijn)
+          uit.push({ p: s, l: fa >= -1e-9 ? `g${gi}.${j}` : a.l });
+        }
+      }
+      return uit;
+    };
+    const nieuw: R[][] = [];
+    for (const st of stukken) {
+      for (let j = 0; j < g.length; j++) {
+        let s = knip(st, j, true);
+        for (let k = 0; k < j && s.length >= 3; k++) s = knip(s, k, false);
+        if (s.length >= 3) nieuw.push(s);
+      }
+    }
+    stukken = nieuw;
+  });
+  // de randen langs een gatlijn: alleen het stuk tussen de hoekpunten van het gat is een rand
+  const uit: { punten: Vec3[]; vouw?: boolean[]; geenRand?: boolean[] }[] = [];
+  for (const st of stukken) {
+    const pts: Vec3[] = [];
+    const vw: boolean[] = [];
+    const geen: boolean[] = [];
+    st.forEach((a, k) => {
+      const b = st[(k + 1) % st.length]!;
+      const m = /^g(\d+)\.(\d+)$/.exec(a.l);
+      if (!m) {
+        const i = Number(a.l.slice(1));
+        pts.push(a.p);
+        vw.push(!!vouw?.[i]);
+        geen.push(false);
+        return;
+      }
+      const g = gaten[Number(m[1])]!;
+      const gg = dot(normaalVan(g), n) < 0 ? [...g].reverse() : g;
+      const j = Number(m[2]);
+      const h0 = gg[j]!;
+      const h1 = gg[(j + 1) % gg.length]!;
+      const d = sub(b.p, a.p);
+      const L = dot(d, d) || 1;
+      const ts = [0, dot(sub(h0, a.p), d) / L, dot(sub(h1, a.p), d) / L, 1].map((t) => Math.min(1, Math.max(0, t))).sort((x, y) => x - y);
+      for (let q = 0; q < 3; q++) {
+        if (ts[q + 1]! - ts[q]! < 1e-9) continue;
+        pts.push([a.p[0] + ts[q]! * d[0], a.p[1] + ts[q]! * d[1], a.p[2] + ts[q]! * d[2]]);
+        vw.push(false);
+        // (het midden van dit stuk ligt op de gatrand: een rand; anders een hulplijn)
+        const tm = (ts[q]! + ts[q + 1]!) / 2;
+        const mid: Vec3 = [a.p[0] + tm * d[0], a.p[1] + tm * d[1], a.p[2] + tm * d[2]];
+        const e = sub(h1, h0);
+        const u = dot(sub(mid, h0), e) / (dot(e, e) || 1);
+        geen.push(!(u > 1e-6 && u < 1 - 1e-6));
+      }
+    });
+    uit.push({ punten: pts, ...(vw.some(Boolean) ? { vouw: vw } : {}), ...(geen.some(Boolean) ? { geenRand: geen } : {}) });
+  }
+  return uit;
+}
+
 /** Alle veelhoeken van een beeld (wereld): de zijvlakken van de delen en de vellen papier. */
 export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
@@ -65,7 +148,11 @@ export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   uit.push(...gleufBanden(b.delen));
   b.papier.forEach((p, i) => {
     if (p.punten.length < 3) return;
-    uit.push({ id: `papier:${p.id}`, deel: p.id, punten: p.punten, normaal: normaalVan(p.punten), tweezijdig: true, lift: 0.05 + 0.002 * i, ...(p.vouw ? { vouw: p.vouw } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}), ...(p.vastOp ? { vastOp: p.vastOp } : {}) });
+    const normaal = normaalVan(p.punten);
+    // VN3 (stap J): een vel met een gat (de spiegel van een venster) in stukken rond het gat; de hulplijnen tussen de
+    // stukken zijn geen rand
+    const stukken = p.gaten?.length ? rondGat(p.punten, p.vouw, p.gaten, normaal) : [{ punten: p.punten, ...(p.vouw ? { vouw: p.vouw } : {}) }];
+    for (const st of stukken) uit.push({ id: `papier:${p.id}`, deel: p.id, punten: st.punten, normaal, tweezijdig: true, lift: 0.05 + 0.002 * i, ...(st.vouw ? { vouw: st.vouw } : {}), ...(st.geenRand ? { geenRand: st.geenRand } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}), ...(p.vastOp ? { vastOp: p.vastOp } : {}) });
   });
   return uit;
 }

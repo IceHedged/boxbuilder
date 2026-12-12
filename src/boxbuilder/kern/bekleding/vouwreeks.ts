@@ -99,6 +99,43 @@ function opLijn(p: Punt, q: Punt, r: Punt): number | null {
   return d < 1e-3 ? t : null;
 }
 
+/**
+ * VN3 (stap J): de gesloten ringen van sneden binnen de contour van een uitslag (het vooraf uitgesneden gat van een
+ * spiegel). Elke ring: zijn sneden en zijn hoekpunten op volgorde.
+ */
+export function gatRingen(u: Uitslagdeel): { lijnen: Lijn[]; punten: Punt[] }[] {
+  const sneden = u.sneden ?? [];
+  const gelijk = (a: Punt, b: Punt) => Math.hypot(a.x - b.x, a.y - b.y) < EPS;
+  const binnen = (p: Punt) => binnenVeelhoek(u.contour, p.x, p.y) && u.contour.every((a, i) => opLijn(a, u.contour[(i + 1) % u.contour.length]!, p) === null);
+  const buren = (s: Lijn, q: Punt) => sneden.filter((x) => x !== s && (gelijk(x.van, q) || gelijk(x.naar, q)));
+  const kandidaat = new Set(sneden.filter((s) => binnen(s.van) && binnen(s.naar) && buren(s, s.van).length === 1 && buren(s, s.naar).length === 1));
+  const uit: { lijnen: Lijn[]; punten: Punt[] }[] = [];
+  const gezien = new Set<Lijn>();
+  for (const s0 of kandidaat) {
+    if (gezien.has(s0)) continue;
+    const lijnen = [s0];
+    const punten = [s0.van];
+    let s = s0;
+    let p = s0.naar;
+    let dicht = false;
+    for (let n = 0; n < sneden.length; n++) {
+      if (gelijk(p, s0.van)) {
+        dicht = true;
+        break;
+      }
+      const v = buren(s, p)[0];
+      if (!v || !kandidaat.has(v) || lijnen.includes(v)) break;
+      punten.push(p);
+      lijnen.push(v);
+      p = gelijk(v.van, p) ? v.naar : v.van;
+      s = v;
+    }
+    for (const l of lijnen) gezien.add(l);
+    if (dicht && lijnen.length >= 3) uit.push({ lijnen, punten });
+  }
+  return uit;
+}
+
 export function binnenVeelhoek(p: Punt[], x: number, y: number): boolean {
   let in_ = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -160,11 +197,14 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   // krijgt een snede naar die punt: zo is elke omslag een eigen paneel, en blijft het vlak één paneel.
   const BIJ_PUNT = 5;
   // BK4: de inkepingen binnen de contour (op de bissectrice van een hoek, tot t van het hoekpunt) zijn sneden
-  for (const s of u.sneden ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
+  // VN3 (stap J): een gesloten ring van sneden binnen de contour (het vooraf uitgesneden gat van een spiegel) deelt het
+  // vel niet op: het vel blijft één paneel, zoals bij de randen van een gat (OP6)
+  const ring = new Set<Lijn>(gatRingen(u).flatMap((r) => r.lijnen));
+  for (const s of u.sneden ?? []) if (!ring.has(s)) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
   const puntBij = (p: Punt): Punt | undefined => {
     let best: Punt | undefined;
     let d = BIJ_PUNT;
-    for (const q of (u.sneden ?? []).flatMap((s) => [s.van, s.naar])) {
+    for (const q of (u.sneden ?? []).filter((s) => !ring.has(s)).flatMap((s) => [s.van, s.naar])) {
       const a = Math.hypot(q.x - p.x, q.y - p.y);
       if (a > EPS && a <= d) {
         d = a;
@@ -430,9 +470,14 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
   for (const [id, delen] of stukken) {
     const min: Vec3 = [0, 1, 2].map((k) => Math.min(...delen.map((d) => d.min[k]!))) as Vec3;
     const max: Vec3 = [0, 1, 2].map((k) => Math.max(...delen.map((d) => d.max[k]!))) as Vec3;
-    const { stuk: _stuk, ...rest } = delen[0]!;
+    const { stuk: _stuk, vorm: _vorm, ...rest } = delen[0]!;
     void _stuk;
-    uit.push({ ...rest, id, min, max });
+    // VN3 (stap J): een gedraaide plaat (de klep, omgedraaid): de vormen van de stukken samen, met hun ene matrix (niet
+    // de vorm van het eerste stuk alleen)
+    const vormen = delen.map((d) => d.vorm);
+    const zelfde = vormen.every((v) => v && v.matrix.every((w, i) => Math.abs(w - vormen[0]!.matrix[i]!) < 1e-9) && !v.prisma);
+    const vorm = vormen[0] && zelfde ? { min: [0, 1, 2].map((k) => Math.min(...vormen.map((v) => v!.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...vormen.map((v) => v!.max[k]!))) as Vec3, matrix: vormen[0].matrix } : undefined;
+    uit.push({ ...rest, id, min, max, ...(vorm ? { vorm } : {}) });
     const samen = new Set(delen.flatMap((d) => [...(zijden.get(d.id) ?? [])]));
     if (samen.size) z.set(id, samen);
   }

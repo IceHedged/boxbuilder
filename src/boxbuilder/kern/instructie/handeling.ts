@@ -83,6 +83,8 @@ export interface BeeldPapier {
   dekking?: number;
   /** Per rand (punt i → i + 1): true = een vouwlijn (dun gestreept), anders een snijrand. */
   vouw?: boolean[];
+  /** VN3 (stap J): gaten in het paneel (het vooraf uitgesneden gat van een spiegel), elk als veelhoek. */
+  gaten?: Vec3[][];
   /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template), voor BC19. */
   doel?: string[];
   /** BR1, N56 d: de doelplaten zijn exemplaren van één plaat (KV1, KV2 bij "× 2"): het vel ligt op één ervan. */

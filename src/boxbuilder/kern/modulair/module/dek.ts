@@ -36,10 +36,13 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
       }
     }
     let ids = [code];
+    let alle = ids;
     if (venster) {
       const { stukken, folie } = vensterBlokken(blok, venster);
       vensterSplits(uit, blok, stukken, folie);
       ids = stukken.map((b) => b.id);
+      // INV2: de folie hoort bij het dek (zij ligt eronder en komt mee bij "dek plaatsen")
+      alle = [...ids, ...(folie ? [folie.id] : [])];
       if (venster.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: 1 });
     }
     const gat = venster ? { x: venster.x, y: venster.y, l: venster.l, b: venster.b } : undefined;
@@ -58,7 +61,7 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
         extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
       }),
     );
-    (uit.plan.dekken ??= []).push({ id, gastheer, tussen, pad: d.cel.pad, vak: d.vak, niveau, blok: code, code, lengte: L, breedte: B, dragers, ...(venster ? { venster, blokken: ids } : {}), ...(d.inRuimte ? { inRuimte: d.inRuimte } : {}) });
+    (uit.plan.dekken ??= []).push({ id, gastheer, tussen, pad: d.cel.pad, vak: d.vak, niveau, blok: code, code, lengte: L, breedte: B, dragers, ...(venster ? { venster, blokken: alle } : {}), ...(d.inRuimte ? { inRuimte: d.inRuimte } : {}) });
     // DK7 (MR6, MR14): de cel onder een vast dek zonder lade en zonder deurtje is niet bereikbaar; de app weigert niet
     if (!d.cel.lade && !(d.cel.deur && !d.cel.deur.weigering)) uit.meldingen.push({ code: "niet-bereikbaar", waarden: { vak: d.vak, niveau } });
   });

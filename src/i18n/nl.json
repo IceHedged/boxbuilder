@@ -3202,7 +3202,7 @@
   "melding.venster-dek.remedie": "Zet het venster in de klep, het dekseltje of de dichte bovenkant.",
   "hkop.folie": "{onderdeel}: folie",
   "huitleg.folie": "Lijm de folie op de onderkant, over het venster, vóór de spiegel.",
-  "beeld.folieLijm": "Smeer lijm rondom het venster, op de flappen; niet in het venster.",
+  "beeld.folieLijm": "Smeer lijm op {code} rondom het venster, op de flappen; niet in het venster.",
   "beeld.folieLeggen": "Leg de folie van {l} × {b} mm over het venster; wrijf de rand aan.",
   "rolkort.folie": "folie",
   "hulp.folie": "Folie",
