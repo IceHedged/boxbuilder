@@ -11,7 +11,7 @@ import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
-import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapVolume } from "./geometrie";
+import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
@@ -152,13 +152,19 @@ export function botsingInBaan(b: Beeld): string | undefined {
   // inkeping: dat paar is geen botsing
   const fe = start + w.afstand;
   const eind = schuifMat([w.richting[0] * fe, w.richting[1] * fe, w.richting[2] * fe]);
-  const inkeping = (x: Blok3D, r: Blok3D) => kruisMetInkeping(transformeer(x, eind), r);
+  // SD14 c (bouwplan 0.8.8): het kruis met inkepingen hangt niet van de stap af: één keer per paar (wanneer nodig);
+  // de dozen van de rest één keer. Dezelfde volgorde, dezelfde uitkomst (G15).
+  const ink = actie.map(() => new Array<boolean | undefined>(rest.length));
+  const inkeping = (ai: number, ri: number) => (ink[ai]![ri] ??= kruisMetInkeping(transformeer(actie[ai]!, eind), rest[ri]!));
+  const dr = rest.map(doos);
   for (let i = 0; i <= n; i++) {
     const f = start + (w.afstand * i) / n;
     const t = schuifMat([w.richting[0] * f, w.richting[1] * f, w.richting[2] * f]);
-    for (const a of actie) {
+    for (let ai = 0; ai < actie.length; ai++) {
+      const a = actie[ai]!;
       const at = transformeer(a, t);
-      for (const r of rest) if (!inkeping(a, r) && overlapVolume(at, r) >= 0.01) return `${a.id} raakt ${r.id}`;
+      const da = doos(at);
+      for (let ri = 0; ri < rest.length; ri++) if (!inkeping(ai, ri) && overlapMetDozen(at, rest[ri]!, da, dr[ri]!) >= 0.01) return `${a.id} raakt ${rest[ri]!.id}`;
     }
   }
   return undefined;

@@ -54,21 +54,21 @@ const t = 2;
 const o = 15;
 const d = 0.5;
 
-describe("27.22 en 25.12 staan in het regeldocument (concept voor STOP 1)", () => {
+describe("27.22 en 25.12 staan in het regeldocument (akkoord STOP 1, 12 dec 2026)", () => {
   it("elke regel HS14–HS20 heeft een rij met een voorbeeld met getallen", () => {
-    expect(h2722).toContain("**Concept voor STOP 1 van het bouwplan 0.8.8**");
+    expect(h2722).toContain("**Akkoord STOP 1 van het bouwplan 0.8.8** (besluit gebruiker, 12 dec 2026");
     for (const c of reeks("HS", 14, 20)) expect(rij(h2722, c), c).toMatch(/Voorbeeld: .*\d/);
   });
   it("elke regel HS21–HS28 heeft een rij met een voorbeeld; BC35–BC40 hebben een regel", () => {
-    expect(h2512).toContain("**Concept voor STOP 1 van het bouwplan 0.8.8**");
+    expect(h2512).toContain("**Akkoord STOP 1 van het bouwplan 0.8.8** (besluit gebruiker, 12 dec 2026");
     for (const c of reeks("HS", 21, 28)) expect(rij(h2512, c), c).toMatch(/Voorbeeld: .*\d/);
     for (const c of reeks("BC", 35, 40)) expect(rij(h2512, c), c).toMatch(/\| HS2\d \|$/);
   });
-  it("de voorlopige besluiten V204–V212 staan in 27.22, elk met zijn regel", () => {
+  it("de besluiten V204–V212 (goedgekeurd bij STOP 1) staan in 27.22, elk met zijn regel", () => {
     for (const c of reeks("V", 204, 212)) expect(rij(h2722, c), c).toMatch(/\| HS\d\d[^|]* \|$/);
   });
-  it("K8: een nieuw teken wordt pas gebouwd na het akkoord; het concept zegt dat", () => {
-    expect(h2512).toMatch(/Een nieuw teken \(HS22, HS23, HS28\) wordt pas gebouwd na het akkoord van de gebruiker \(K8\)/);
+  it("K8: een nieuw teken wordt pas gebouwd na het akkoord; het akkoord is er", () => {
+    expect(h2512).toMatch(/Een nieuw teken \(HS22, HS23, HS28\) wordt pas gebouwd na het akkoord van de gebruiker \(K8\); dat akkoord is er \(12 dec 2026\)/);
     for (const teken of ["Vinkje in een cirkel", "Middenlijn", "Nummer bij een pijl"]) expect(rij(h2512, teken), teken).not.toBe("");
   });
 });

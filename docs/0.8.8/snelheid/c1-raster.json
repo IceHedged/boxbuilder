@@ -1,7 +1,7 @@
 {
  "naam": "c1-raster",
  "datum": "2026-12-12T19:36:30.411Z",
- "commit": "e13ac99",
+ "commit": "e13ac99 + SD14 a",
  "machine": {
   "platform": "linux x64",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",

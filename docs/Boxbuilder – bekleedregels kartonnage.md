@@ -2396,9 +2396,9 @@ De oude tests HL9 (dekking), BV6, GV9 blijven groen.
 
 Start (V3): 1. lijm op de verkeerde kant van het papier; 2. looprichting dwars. De atelierproef (plan 0.8, W11) vult de lijst aan.
 
-### 25.12 Herstel van de tekeningen (concept, vanaf 0.8.8)
+### 25.12 Herstel van de tekeningen (vanaf 0.8.8)
 
-**Concept voor STOP 1 van het bouwplan 0.8.8** (hoofdstuk 6.3; stap B). Het herstel gaat per mechanisme, niet per punt van de blinde lezer. Elk mechanisme krijgt, waar dat kan, een beeldcontrole (BC35–BC40) die over de hele matrix loopt (MT46). Een nieuw teken (HS22, HS23, HS28) wordt pas gebouwd na het akkoord van de gebruiker (K8). De schetsen staan in `docs/0.8.8/schets/`. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h25-tekening-088.test.ts` toetst elke regel in de code (stap G en H).
+**Akkoord STOP 1 van het bouwplan 0.8.8** (besluit gebruiker, 12 dec 2026: akkoord met de voorstellen 1–7 van STOP 1, ook met de drie nieuwe tekens zoals de schetsen, K8) (hoofdstuk 6.3; stap B). Het herstel gaat per mechanisme, niet per punt van de blinde lezer. Elk mechanisme krijgt, waar dat kan, een beeldcontrole (BC35–BC40) die over de hele matrix loopt (MT46). Een nieuw teken (HS22, HS23, HS28) wordt pas gebouwd na het akkoord van de gebruiker (K8); dat akkoord is er (12 dec 2026): de tekens worden gebouwd zoals de schetsen, in stap G en H. De schetsen staan in `docs/0.8.8/schets/`. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h25-tekening-088.test.ts` toetst elke regel in de code (stap G en H).
 
 | # | Regel |
 | --- | --- |
@@ -3053,9 +3053,9 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | HS9 | **Klein.** V108: "Achterkant lade" als LV alleen de achterkant is. V109: een opleg op een front met een halve maan heeft dezelfde boog. V110: het kader `straal` meldt een schot onder de duimuitsparing en een arm van het binnenkruis bij een grote straal. De naam van P10 op het linnenvel raakt geen ander deel. Voorbeeld: Sieradendoos met halve maan: LV1 "Achterkant lade"; opleg 251 × 35,5, boog midden 125,5, straal 11 (V139); Naaidoos met duimuitsparing: straal 14 > 15 − 2 = 13: melding (V140). |
 | HS10 | **Opruimen zonder gedrag te veranderen.** `kern/modulair/modules.ts` wordt gesplitst in een bestand per module (drager, dek, lade, klep, deurtje, greep). Voorbeeld: `modules.ts` van 103 kB naar 25 kB, met 8 bestanden in `kern/modulair/module/`; de 30 referenties gelijk en de matrix 840 van 840, vóór en na. |
 
-### 27.22 Herstel van 0.8.7 (concept, vanaf 0.8.8)
+### 27.22 Herstel van 0.8.7 (vanaf 0.8.8)
 
-**Concept voor STOP 1 van het bouwplan 0.8.8** (hoofdstuk 6.2; stap B). HS11–HS13 gaan over de repository en de tests (bouwplan 0.8.8, 6.1); zij hebben hier geen regel. De keuzes K6, K7 en K9 van het bouwplan volgen het voorstel; de gebruiker kan ze bij STOP 1 veranderen. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h27-herstel-088.test.ts` toetst elke regel in de code (stap F). De regels voor de tekeningen (HS21–HS28) staan in 25.12.
+**Akkoord STOP 1 van het bouwplan 0.8.8** (besluit gebruiker, 12 dec 2026: akkoord met de voorstellen 1–7 van STOP 1) (hoofdstuk 6.2; stap B). HS11–HS13 gaan over de repository en de tests (bouwplan 0.8.8, 6.1); zij hebben hier geen regel. De keuzes K6, K7 en K9 van het bouwplan volgen het voorstel; de gebruiker heeft ze bij STOP 1 goedgekeurd. De test `tests/h27-regeldocument-088.test.ts` rekent de voorbeelden na; `tests/h27-herstel-088.test.ts` toetst elke regel in de code (stap F). De regels voor de tekeningen (HS21–HS28) staan in 25.12.
 
 | # | Regel |
 | --- | --- |
@@ -3067,7 +3067,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | HS19 | **V100** (K6; O5). Een vel of een strook om de wanden van een bak met openingen: de laatste wand heeft een eigen ronde, vóór de ronde van de omslagen. Het beeld van die ronde houdt de kijkrichting van de ronde ervoor. De ronde van de omslagen noemt de openingen. Eén poging (K6): lukt het niet binnen drie pogingen (W10), dan sluit het punt, met de reden in deze regel. Voorbeeld: twee-openingen (240 × 150 × 100, twee lades voor), stap 3: nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen. Voorstel: 9 beelden; 3e "Vouw de laatste wand om de hoek en wrijf aan" (2 pijlen, met een nummer: HS28); 3f de omslagen; beide van voor-rechts, zoals 3d. Schets: `v100-voor-na`. |
 | HS20 | **De naam van de inzet.** Het beeld en de zin noemen de inzet met zijn code, zoals elk ander deel; het vel noemt hem al zo. Voorbeeld: Magneetdoos met inzet: "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216." en "Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte." (was: "Snijd inzet uit vouwkarton …" en "Zet inzet recht in vak 1 …"); het label in de beelden 6d tot en met 7a is "VK1" (was "inzet"). |
 
-**Voorlopige besluiten 0.8.8** (W6; de besluiten V200–V203 en V213 gaan over het meten en de tests en staan alleen in `docs/status/0.8.8-herstel.md`):
+**Besluiten 0.8.8** (eerst voorlopig, W6; goedgekeurd bij STOP 1, 12 dec 2026; de besluiten V200–V203 en V213 gaan over het meten en de tests en staan alleen in `docs/status/0.8.8-herstel.md`):
 
 | # | Besluit | Getal | Regel |
 | --- | --- | --- | --- |
