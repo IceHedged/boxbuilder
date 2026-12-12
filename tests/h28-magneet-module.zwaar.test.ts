@@ -19,7 +19,7 @@ describe.runIf(process.env.ZWAAR === "1")("MG23, MG24: de matrixreeks modulair-m
 // Blinde lezer 0.8.7, K-1 (besluit STOP 3, 12 dec 2026): "Smeer lijm op de bak, op de plaats van het magneetvlak" toonde
 // geen lijm (de strook van 2 mm tegen de wand). De lijm ligt op de bovenkant van de magneetsteun, met een loep.
 describe.runIf(process.env.ZWAAR === "1")("MG23, K-1: de lijm voor het magneetvlak ligt op de magneetsteun", () => {
-  it("Theedoos met magneten: lijm op de bovenkant van elke MS1 (2 × 84), de steun is gastheer, de loep staat op de lijm", async () => {
+  it("Theedoos met magneten: lijm op de bovenkant van elke MS1 (2 × 84), de steun is het actiedeel (BC21), de loep staat op de lijm (BC25)", async () => {
     const { voorbeeld } = await import("../src/boxbuilder/kern/modulair/voorbeelden");
     const { vulBekleding } = await import("../src/boxbuilder/kern/bekleding/toewijzing");
     const { maakBeeldmodel } = await import("../src/boxbuilder/kern/instructie/stappen");
@@ -32,7 +32,7 @@ describe.runIf(process.env.ZWAAR === "1")("MG23, K-1: de lijm voor het magneetvl
     for (const l of a.lijm) {
       const deel = a.delen.find((d) => d.blok.id === l.blok)!;
       expect(deel.blok.code).toBe("MS1");
-      expect(deel.rol).toBe("gastheer");
+      expect(deel.rol).toBe("actie");
       const p = l.punten!;
       // een liggend vlak op de bovenkant van de steun
       for (const q of p) expect(q[1]).toBeCloseTo(deel.blok.max[1], 6);
@@ -40,7 +40,9 @@ describe.runIf(process.env.ZWAAR === "1")("MG23, K-1: de lijm voor het magneetvl
       expect(dx).toBeCloseTo(2, 6);
       expect(dz).toBeCloseTo(84, 6);
     }
-    expect(a.delen.filter((d) => d.rol === "actie")).toEqual([]);
+    expect(a.delen.filter((d) => d.rol === "actie").map((d) => d.blok.code)).toEqual(["MS1", "MS1", "MS1"]);
+    // de strook van 2 mm is in de loep ten minste 3 mm breed op papier
+    expect(a.loep!.vergroting * 2 * (a.schaal ?? 1)).toBeGreaterThanOrEqual(3);
     expect(a.loep).toBeDefined();
     const m = a.loep!.midden;
     const p0 = a.lijm[0]!.punten!;

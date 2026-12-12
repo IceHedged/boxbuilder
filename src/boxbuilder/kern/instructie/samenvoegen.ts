@@ -250,11 +250,11 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
       // MG23 (bouwplan 0.8.7, blinde lezer K-1, besluit STOP 3): het magneetvlak ligt op zijn steun, met het papier van
       // beide ertussen (geen contact op 0,1 mm). De lijm komt op de bovenkant van de magneetsteun, niet op de smalle
-      // strook tegen de wand: het contact op 1 mm met een vlak dat naar boven wijst. De steun is gastheer (geen dikke
-      // contour, zoals de plaat onder een magneet, MG10 d): een contour dekt de strook van 2 mm af.
+      // strook tegen de wand: het contact op 1 mm met een vlak dat naar boven wijst. De steun is het actiedeel (N39,
+      // BC21); de contour dekt in het beeld de strook van 2 mm af: daarom de loep (BC25: zij toont het actiedeel).
       const opSteun = s.id.startsWith("magneetvlakPlaatsen.") ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
       const lijmOp = opSteun.length ? opSteun : contact;
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? (opSteun.length ? "gastheer" : "actie") : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : k.actie.punten }));
       a.doel = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
       // K-1: de bovenkant van de steun is 2 mm breed: een loep op een stuk van 6 mm van de eerste lijmstrook
