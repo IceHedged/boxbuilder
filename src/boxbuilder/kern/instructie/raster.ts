@@ -290,11 +290,30 @@ export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; m
     const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - kader.minX) / stap));
     const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - kader.minY) / stap));
     const y1 = Math.min(ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - kader.minY) / stap));
+    // SD14 a (bouwplan 0.8.8): vullen per rij. De kruisingen van de rij met de randen worden één keer berekend, met
+    // dezelfde vergelijking en dezelfde formule als `binnen`; een vakje ligt binnen als het aantal kruisingen rechts
+    // ervan (x < kruising) oneven is. Elk vakje krijgt zo precies dezelfde uitkomst als `binnen(p2, x, y)` (G15).
+    const kruis: number[] = [];
     for (let gy = y0; gy <= y1; gy++) {
+      const y = kader.minY + gy * stap;
+      kruis.length = 0;
+      for (let a_ = 0, b_ = p2.length - 1; a_ < p2.length; b_ = a_++) {
+        const a = p2[a_]!;
+        const b = p2[b_]!;
+        if (a.y > y !== b.y > y) {
+          const xk = ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+          // een kruising NaN telt in `binnen` nooit (x < NaN is onwaar)
+          if (!Number.isNaN(xk)) kruis.push(xk);
+        }
+      }
+      if (kruis.length === 0) continue;
+      kruis.sort((p, q) => p - q);
+      let links = 0; // het aantal kruisingen ≤ x
       for (let gx = x0; gx <= x1; gx++) {
         const x = kader.minX + gx * stap;
-        const y = kader.minY + gy * stap;
-        if (!binnen(p2, x, y)) continue;
+        while (links < kruis.length && kruis[links]! <= x) links++;
+        if (links === kruis.length) break;
+        if (((kruis.length - links) & 1) === 0) continue;
         const d = dz(x, y);
         const c = gy * nx + gx;
         if (d > best[c]! + 1e-6) {
