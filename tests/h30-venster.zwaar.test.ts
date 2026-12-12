@@ -60,3 +60,18 @@ describe.runIf(process.env.ZWAAR === "1")("VN3, OP6: de flappen liggen om het ec
     expect(midV).toBeCloseTo(40, 0);
   }, 60_000);
 });
+
+// stap K (MT33): de kaart Doos met venster in de maat groot. Het venster blijft even groot; de klep wordt groter. Het
+// linnen van het scharnier ligt dan over drie stukken van de klep (links, onder en rechts van het venster), niet in het
+// midden van het middelste stuk. SN5 (BC15) meet de hele plaat, niet één stuk ervan.
+describe.runIf(process.env.ZWAAR === "1")("stap K, SN5 (BC15): de middellijn van het scharnier van een klep met venster", () => {
+  it("modulair-venster@groot: geen fout in BC15; de plaat van het scharnier is één stuk van de klep", async () => {
+    const { composities } = await import("./helpers/composities");
+    const { bc15 } = await import("../src/boxbuilder/kern/instructie/controle");
+    const o = composities().find((c) => c.id === "modulair-venster@groot")!.maak();
+    const r = berekenTemplate(o);
+    const s = r.linnenScharnieren!.find((x) => x.id === "klep1.scharnier")!;
+    expect(s.platen[0]).toMatch(/-g\d+$/);
+    expect(bc15(maakBeeldmodel(o, r).model, r)).toEqual([]);
+  });
+});

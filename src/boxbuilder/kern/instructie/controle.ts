@@ -491,7 +491,14 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
       continue;
     }
     const blok = (id: string) => laatst!.delen.find((d) => d.blok.id === id)!.blok;
-    const [A, B, PA, PB] = [blok(ida), blok(idb), blok(pa), blok(pb)];
+    // stap K (SN5): een plaat met gat bestaat uit stukken (OP2); het scharnier verwijst naar één ervan, maar de spleet
+    // ligt langs de hele plaat: meet met alle stukken van die plaat samen (een venster uit het midden, maat groot)
+    const heel = (p: Blok3D): Blok3D => {
+      if (!p.stuk) return p;
+      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk);
+      return { ...p, min: [0, 1, 2].map((i) => Math.min(...st.map((x) => x.min[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...st.map((x) => x.max[i]!))) as Vec3 };
+    };
+    const [A, B, PA, PB] = [blok(ida), blok(idb), heel(blok(pa)), heel(blok(pb))];
     // SN4: een helft mag op een eerdere strook op dezelfde plaat liggen
     const dikte = (x: Blok3D) => Math.min(...[0, 1, 2].map((i) => x.max[i]! - x.min[i]!));
     const opPlaat = (x: Blok3D, p: Blok3D) => ligtOp(x, p, 0.1) || laatst!.delen.some((d) => d.blok.volgt === p.id && d.blok.id !== x.id && isStrook(d.blok) && overlapVolume({ ...d.blok, min: [d.blok.min[0] - 0.5, d.blok.min[1] - 0.5, d.blok.min[2] - 0.5], max: [d.blok.max[0] + 0.5, d.blok.max[1] + 0.5, d.blok.max[2] + 0.5] }, x) > 0 && ligtOp(x, p, 0.1 + dikte(d.blok)));
