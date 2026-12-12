@@ -935,17 +935,6 @@
    "beelden": [
     {
      "id": "10a",
-     "soort": "omdraaien",
-     "zin": "Draai de klep om.",
-     "camera": {
-      "kijk": "boven-achter-rechts"
-     },
-     "delen": {
-      "actie": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"]
-     }
-    },
-    {
-     "id": "10b",
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
@@ -957,7 +946,7 @@
      }
     },
     {
-     "id": "10c",
+     "id": "10b",
      "soort": "plaatsen",
      "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -968,7 +957,7 @@
      }
     },
     {
-     "id": "10d",
+     "id": "10c",
      "soort": "omdraaien",
      "zin": "Draai de klep terug.",
      "camera": {
@@ -1089,24 +1078,11 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "DE1a", "deurtje.scharnier.buiten:b"],
-      "geest": ["A"]
+      "geest": ["A", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5"]
      }
     },
     {
      "id": "13e",
-     "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "DE1a", "deurtje.scharnier.buiten:b"],
-      "geest": ["A", "B1"]
-     }
-    },
-    {
-     "id": "13f",
      "soort": "vouwen",
      "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1).",
      "camera": {
@@ -1114,11 +1090,11 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "DE1a", "deurtje.scharnier.buiten:b"],
-      "geest": ["C1", "B2-g4", "C2"]
+      "geest": ["C1", "B2-g1", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2"]
      }
     },
     {
-     "id": "13g",
+     "id": "13f",
      "soort": "vouwen",
      "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1).",
      "camera": {
@@ -1126,11 +1102,11 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "DE1a", "deurtje.scharnier.buiten:b"],
-      "geest": ["A", "B2-g4"]
+      "geest": ["A", "B2-g1", "B2-g4", "B2-g6"]
      }
     },
     {
-     "id": "13h",
+     "id": "13g",
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1141,7 +1117,7 @@
      }
     },
     {
-     "id": "13i",
+     "id": "13h",
      "soort": "plaatsen",
      "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
      "camera": {
@@ -1153,7 +1129,7 @@
      }
     },
     {
-     "id": "13j",
+     "id": "13i",
      "soort": "snijden",
      "zin": "Snijd van hoek naar hoek en langs het scharnier; flappen 9 mm.",
      "camera": {
@@ -1165,7 +1141,7 @@
      }
     },
     {
-     "id": "13k",
+     "id": "13j",
      "soort": "vouwen",
      "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan.",
      "camera": {
@@ -1899,9 +1875,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "1b9c9a7ea1e5808b",
+  "hash": "94409e34dbe9c683",
   "stappen": 28,
-  "beelden": 94,
+  "beelden": 92,
   "fouten": []
  }
 }

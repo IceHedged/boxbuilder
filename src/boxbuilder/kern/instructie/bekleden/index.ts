@@ -580,7 +580,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // kast, plaat: het vel vóór het knippen is één rechthoek (de hoeken komen er in de knipstap af)
     const heelVel = (sel: (y: Geplaatst) => Mat, opties: { actie?: boolean; lijm?: boolean }): BeeldPapier[] => {
       const m = sel(g0[0]!);
-      return [{ id: `${code}:vel`, punten: rechthoek(u.contour).map((p) => matPunt(m, lokaal(p))), materiaal: mat, ...(opties.actie ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
+      // VN3 (stap J): het gat van een spiegel staat ook in het hele vel
+      const gaten = ringen.map((g) => g.punten.map((q) => matPunt(m, lokaal(q))));
+      return [{ id: `${code}:vel`, punten: rechthoek(u.contour).map((p) => matPunt(m, lokaal(p))), materiaal: mat, ...(gaten.length ? { gaten } : {}), ...(opties.actie ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
     };
     // BC10: staat nog niets van het onderdeel (de schotten, waarvan elk vel een eigen beeld krijgt), dan het skelet zelf
     const vast = skeletD.filter(bestaat).length ? skeletD.filter(bestaat) : skeletD.filter((b) => b.materiaal === "karton");
@@ -745,7 +747,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const pts = tot !== undefined ? knip(y.paneel.punten, tot) : y.paneel.punten;
         if (pts.length < 3) return [];
         const breuk = tot !== undefined && voorbij(y.paneel.punten, tot) ? ([op({ x: tot, y: Math.min(...pts.map((q) => q.y)) }), op({ x: tot, y: Math.max(...pts.map((q) => q.y)) })] as [Vec3, Vec3]) : undefined;
-        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...labelVan(y.paneel.id), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
+        // VN3 (stap J): het gat van een spiegel ook in het vel naast het werkstuk
+        const gaten = tot === undefined ? ringen.filter((g) => g.punten.every((q) => binnenVeelhoek(pts, q.x, q.y))).map((g) => g.punten.map((q) => op(q))) : [];
+        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, ...(gaten.length ? { gaten } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...labelVan(y.paneel.id), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
       });
     }
     // BR6: binnen: een paneel dat nog niet is aangedrukt, staat losjes (2 mm van zijn wand, naar binnen); de bodem

@@ -1079,6 +1079,17 @@
    "beelden": [
     {
      "id": "14a",
+     "soort": "omdraaien",
+     "zin": "Draai de plaat om.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["DS1a"]
+     }
+    },
+    {
+     "id": "14b",
      "soort": "lijmen",
      "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit.",
      "camera": {
@@ -1104,17 +1115,6 @@
    "beelden": [
     {
      "id": "15a",
-     "soort": "omdraaien",
-     "zin": "Draai de plaat om.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
-     }
-    },
-    {
-     "id": "15b",
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1125,7 +1125,7 @@
      }
     },
     {
-     "id": "15c",
+     "id": "15b",
      "soort": "plaatsen",
      "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1136,7 +1136,7 @@
      }
     },
     {
-     "id": "15d",
+     "id": "15c",
      "soort": "omdraaien",
      "zin": "Draai de plaat terug.",
      "camera": {
@@ -1490,7 +1490,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c2aa95f41b08eac4",
+  "hash": "804b89fcd833feac",
   "stappen": 21,
   "beelden": 77,
   "fouten": []

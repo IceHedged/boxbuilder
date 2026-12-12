@@ -3,7 +3,7 @@
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
-import { handleidingBlokken, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
+import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
 import type { Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D } from "../ruimte";
@@ -196,9 +196,10 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const m: [number, number, number] = [0, 1, 2].map((i) => (h.min[i]! + h.max[i]!) / 2) as [number, number, number];
       const naam = lidSleutel(stap.onderdeel ? onderdelen.find((x) => x.id === stap.onderdeel) : undefined);
       const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: eerste.groep, zin: zin("beeld.omdraaien", {}, { actie: naam }), noemt: [naam] });
-      // (de delen die in de stap nog niet bestaan, de folie: niet in het beeld "Draai om")
+      // (de delen die in de stap pas komen, het lipje en de folie: niet in het beeld "Draai om")
       const nieuw = new Set(stap.nieuw);
-      b.delen = eerste.delen.flatMap((x, i) => (nieuw.has(x.blok.id) ? [] : [{ ...x, rol: "actie" as const, geest: false, blok: recht[i]! }]));
+      const later = (z: Blok3D) => nieuw.has(z.id) || (z.groep !== undefined && LATER_GROEPEN.includes(z.groep));
+      b.delen = eerste.delen.flatMap((x, i) => (later(x.blok) ? [] : [{ ...x, rol: "actie" as const, geest: false, blok: recht[i]! }]));
       b.symbolen = [{ soort: "omdraaien" }];
       b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
       beelden = [b, ...beelden];

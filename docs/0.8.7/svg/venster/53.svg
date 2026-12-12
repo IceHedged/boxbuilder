@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Binnenpapier – P12 klep1.scharniersteun – Schotpapier KS1 – kleinste vel 110 × 115 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Binnenpapier – P12 klep1.scharniersteun – Schotpapier KS1 – kleinste vel 110 × 115 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Binnenpapier</text>
+<path d="M28 42 L180.348 42 L180.348 202 L28 202 Z" fill="white"/>
+<path d="M28 42 L180.348 42 L180.348 202 L28 202 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M39.13 42 L39.13 202" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M169.217 42 L169.217 202" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 120.609 L180.348 120.609" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 123.391 L180.348 123.391" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 42 L180.348 42 L180.348 202 L28 202 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="153.043" height="160" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="39.13" y1="40" x2="39.13" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="169.217" y1="40" x2="169.217" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="180.348" y1="40" x2="180.348" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="120.609" x2="28" y2="120.609" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="123.391" x2="28" y2="123.391" stroke="#111" stroke-width="0.2"/>
+<text x="104.174" y="122" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P12</text>
+<line x1="39.13" y1="40" x2="39.13" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="169.217" y1="40" x2="169.217" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="180.348" y1="40" x2="180.348" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="120.609" x2="21.5" y2="120.595" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="123.391" x2="21.5" y2="123.405" stroke="#777" stroke-width="0.12"/>
+<rect x="37.975" y="33.768" width="2.31" height="1.232" fill="white" fill-opacity="0.85"/>
+<text x="39.13" y="34.384" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 39.13 34.384)">8</text>
+<rect x="168.062" y="28.84" width="2.31" height="6.16" fill="white" fill-opacity="0.85"/>
+<text x="169.217" y="31.92" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 169.217 31.92)">101,5</text>
+<rect x="179.193" y="28.84" width="2.31" height="6.16" fill="white" fill-opacity="0.85"/>
+<text x="180.348" y="31.92" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 180.348 31.92)">109,5</text>
+<rect x="16.072" y="119.44" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="120.595" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">56,5</text>
+<rect x="16.072" y="122.25" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="123.405" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">58,5</text>
+<rect x="175.488" y="120.845" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="177.468" y="122" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">115</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P12</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >109,5 × 115</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">klep1.scharniersteun – Schotpapier KS1</text>
+</svg>
