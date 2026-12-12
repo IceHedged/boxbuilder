@@ -12,6 +12,10 @@ const browser = opLinux
 export default defineConfig({
   testDir: "tests/ui",
   timeout: 30_000,
+  // De app één keer openen vóór de tests: de eerste start van Edge op de runner duurt langer dan 30 s (zie het bestand).
+  globalSetup: "./tests/ui/helpers/opwarmen.ts",
+  // In de CI één herhaling: een test die pas de tweede keer slaagt, staat als "flaky" in het verslag (niet verborgen).
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: "http://localhost:4173",
     ...browser,
