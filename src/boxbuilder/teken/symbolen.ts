@@ -87,10 +87,12 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
     case "haaks":
       return `<g data-symbool="haaks">${lijn([[X(0.15), Y(0.1)], [X(0.15), Y(0.85)], [X(0.9), Y(0.85)]], zw, d * 2.2)}${lijn([[X(0.15), Y(0.65)], [X(0.35), Y(0.65)], [X(0.35), Y(0.85)]], zw, d * 0.7)}</g>`;
     case "meetNa": {
-      const r = s * 0.34;
-      const cx = X(0.5);
-      const cy = Y(0.5);
-      return `<g data-symbool="meetNa"><path d="M${n3(cx + r)} ${n3(cy)} A${n3(r)} ${n3(r)} 0 1 0 ${n3(cx)} ${n3(cy + r)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${punt([cx + r, cy + 0.02], [0, 1], s * 0.16, zw)}</g>`;
+      // H25.2.3 (bouwplan 0.8.7, blinde lezer H-1, besluit STOP 3): een liniaal met maatstreepjes en een vinkje erboven.
+      // Was een ronde pijl: die las als "omdraaien".
+      const liniaal = `<rect x="${n3(X(0.04))}" y="${n3(Y(0.56))}" width="${n3(s * 0.92)}" height="${n3(s * 0.34)}" fill="#f1dfc0" stroke="${zw}" stroke-width="${n3(d * 0.8)}"/>`;
+      const streepjes = [0.2, 0.35, 0.5, 0.65, 0.8].map((f, i) => lijn([[X(f), Y(0.56)], [X(f), Y(i % 2 ? 0.68 : 0.74)]], zw, d * 0.6)).join("");
+      const vink = lijn([[X(0.3), Y(0.24)], [X(0.46), Y(0.42)], [X(0.78), Y(0.06)]], zw, d * 1.4);
+      return `<g data-symbool="meetNa">${liniaal}${streepjes}${vink}</g>`;
     }
     case "geest":
       return `<g data-symbool="geest"><path d="M${n3(X(0.05))} ${n3(Y(0.5))} Q${n3(X(0.5))} ${n3(Y(0.1))} ${n3(X(0.95))} ${n3(Y(0.5))} Q${n3(X(0.5))} ${n3(Y(0.9))} ${n3(X(0.05))} ${n3(Y(0.5))} Z" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/><circle cx="${n3(X(0.5))}" cy="${n3(Y(0.5))}" r="${n3(s * 0.12)}" fill="${zw}"/>${lijn([[X(0.05), Y(0.92)], [X(0.95), Y(0.92)]], zw, d * 0.7, ` stroke-dasharray="${n3(s * 0.08)} ${n3(s * 0.06)}"`)}</g>`;

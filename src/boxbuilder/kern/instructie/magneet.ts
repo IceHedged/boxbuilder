@@ -225,9 +225,11 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   {
     const recht = verplaats([klep0], [d[0], d[1], voor - klep0.min[2]])[0]!;
     const mid = middenVan([recht]);
-    // blinde lezer 0.8.6, B-3: een rechte pijl leest als "verplaatsen"; houd tegen en controleer: het symbool "aandrukken"
-    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetProef", namen), noemt: [klepNaam, wandNaam], delen: [...delenVan(werk, () => "rest"), ...delenVan([recht], () => "actie")], symbolen: [{ soort: "aandrukken" }] });
+    // blinde lezer 0.8.6, B-3: een rechte pijl leest als "verplaatsen": geen pijl. Blinde lezer 0.8.7, K-3 (besluit
+    // STOP 3): ook geen symbool "aandrukken": de zin zegt controleren, niet aandrukken
+    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetProef", namen), noemt: [klepNaam, wandNaam], delen: [...delenVan(werk, () => "rest"), ...delenVan([recht], () => "actie")] });
     void mid;
+    void gg;
   }
   return uit.lijst;
 }

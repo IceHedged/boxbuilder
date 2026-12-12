@@ -248,9 +248,17 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       a.kijkOp = (rug && vlakkenVan(rug).find((f) => f.index === a.lijm[0]!.index)?.normaal) ?? [0, 0, -1];
     } else if (lijm && s.verbinding === "lijm") {
       // HM7 a: lijm op het contactvlak van de gastheer; N39: het deel dat de lijm krijgt is het actiedeel (W10, punt 3)
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (contact.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
-      a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
-      a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+      // MG23 (bouwplan 0.8.7, blinde lezer K-1, besluit STOP 3): het magneetvlak ligt op zijn steun, met het papier van
+      // beide ertussen (geen contact op 0,1 mm). De lijm komt op de bovenkant van de magneetsteun, niet op de smalle
+      // strook tegen de wand: het contact op 1 mm met een vlak dat naar boven wijst. De steun is gastheer (geen dikke
+      // contour, zoals de plaat onder een magneet, MG10 d): een contour dekt de strook van 2 mm af.
+      const opSteun = s.id.startsWith("magneetvlakPlaatsen.") ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
+      const lijmOp = opSteun.length ? opSteun : contact;
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? (opSteun.length ? "gastheer" : "actie") : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+      a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : k.actie.punten }));
+      a.doel = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+      // K-1: de bovenkant van de steun is 2 mm breed: een loep op een stuk van 6 mm van de eerste lijmstrook
+      if (opSteun.length && a.lijm[0]?.punten) a.loepPunten = stukVan(a.lijm[0].punten, 6);
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
       // afgesneden, zoals bij een steun
       if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
@@ -379,6 +387,21 @@ function opening5(eind: Blok3D[], rest: Blok3D[]): BeeldMaat | undefined {
   const punt = (w: number): Vec3 => [as === 0 ? w : vlak[0], ha.max[1], as === 2 ? w : vlak[2]];
   const [van, naar] = hoog >= laag ? [hw.max[as]!, ha.max[as]!] : [ha.min[as]!, hw.min[as]!];
   return { van: punt(van), naar: punt(naar), waarde: Math.round(Math.max(laag, hoog) * 10) / 10, naam: "aanslag", hoofd: true };
+}
+
+/** Het deel van twee liggende rechthoeken (y gelijk, zijden langs x en z) dat zij delen. */
+function overlapRechthoek(a: Vec3[], b: Vec3[]): Vec3[] {
+  const grens = (as: 0 | 2, f: (...n: number[]) => number, g: (...n: number[]) => number) => g(f(...a.map((p) => p[as])), f(...b.map((p) => p[as])));
+  const [x0, x1, z0, z1] = [grens(0, Math.min, Math.max), grens(0, Math.max, Math.min), grens(2, Math.min, Math.max), grens(2, Math.max, Math.min)];
+  const y = b[0]![1];
+  return [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+}
+
+/** Het middelste stuk van `lengte` mm van een liggende strook, langs haar lange zijde. */
+function stukVan(strook: Vec3[], lengte: number): Vec3[] {
+  const as = Math.max(...strook.map((p) => p[0])) - Math.min(...strook.map((p) => p[0])) > Math.max(...strook.map((p) => p[2])) - Math.min(...strook.map((p) => p[2])) ? 0 : 2;
+  const m = (Math.min(...strook.map((p) => p[as]!)) + Math.max(...strook.map((p) => p[as]!))) / 2;
+  return strook.map((p) => p.map((w, i) => (i === as ? m + Math.sign(w - m) * Math.min(Math.abs(w - m), lengte / 2) : w)) as Vec3);
 }
 
 /** DT5: het contact op 1 mm tegen staande vlakken, in de richting met de grootste oppervlakte. */

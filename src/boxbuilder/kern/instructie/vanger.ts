@@ -170,11 +170,11 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   }
 
   // g. de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand (de lade ligt op haar eigen
-  // plaats ten opzichte van de achtergrens). B-3 (blinde lezer): geen rechte pijl (die leest als "verplaatsen"), maar
-  // het symbool "aandrukken": houd tegen en controleer
+  // plaats ten opzichte van de achtergrens). B-3 (blinde lezer): geen rechte pijl (die leest als "verplaatsen"). K-3
+  // (blinde lezer 0.8.7, besluit STOP 3): ook geen symbool "aandrukken": de zin zegt controleren
   {
     const op = transformeer(lade0, Mw);
-    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...delenVan([op], () => "actie")], symbolen: [{ soort: "aandrukken" }] });
+    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...delenVan([op], () => "actie")] });
     void gg;
   }
   return uit.lijst;

@@ -641,6 +641,15 @@ export function zetLoep(b: Beeld): void {
     // SH3e: een actiedeel zonder maat: ten hoogste 4:1 (een grotere vergroting toont één kleur)
     if (klein !== undefined) grens = 4;
   }
+  // K-1 (bouwplan 0.8.7, besluit STOP 3): alleen `loepPunten` (een stuk van een smalle lijmstrook): de loep staat op
+  // die punten
+  if (klein === undefined && b.loepPunten?.length) {
+    const pts = b.loepPunten.map(projecteer);
+    const [w, h] = [Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y))];
+    klein = Math.min(w, h);
+    lang = Math.max(w, h);
+    midden = [0, 1, 2].map((i) => (Math.min(...b.loepPunten!.map((p) => p[i]!)) + Math.max(...b.loepPunten!.map((p) => p[i]!))) / 2) as Vec3;
+  }
   let ketting: number;
   if (hoofd && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {
     klein = hoofd.waarde;

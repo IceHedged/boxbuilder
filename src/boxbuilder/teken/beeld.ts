@@ -115,17 +115,29 @@ function weefsel(p: P2[], kleur: string, venster?: Venster): string {
   return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${tint(kleur, 0.82)}" stroke-width="0.06" fill="none" data-linnen="1"/>` : "";
 }
 
-/** BT3: stippelpatroon (0,15 mm stippen, afstand 1,5 mm). */
-function stippels(p: P2[], kleur: string, venster?: Venster): string {
+/**
+ * BT3: stippelpatroon (0,15 mm stippen, afstand 1,5 mm). BT3a (bouwplan 0.8.7, blinde lezer J-9, besluit STOP 3):
+ * vouwkarton krijgt streepjes van 0,7 mm op hetzelfde raster, om de rij een half raster verschoven: zo leest papier
+ * met stippen niet als vouwkarton.
+ */
+function stippels(p: P2[], kleur: string, venster?: Venster, streepjes = false): string {
   const uit: string[] = [];
   const xs = p.map((q) => q.x);
   const ys = p.map((q) => q.y);
   const [x0, y0] = [Math.min(...xs) + 0.75, Math.min(...ys) + 0.75];
   const [x1, y1] = [venster ? Math.min(Math.max(...xs), venster.x1 + 1e-9) : Math.max(...xs), venster ? Math.min(Math.max(...ys), venster.y1 + 1e-9) : Math.max(...ys)];
   for (let y = venster ? eersteVanaf(y0, 1.5, venster.y0) : y0; y < y1; y += 1.5) {
-    for (let x = venster ? eersteVanaf(x0, 1.5, venster.x0) : x0; x < x1; x += 1.5) if (binnen(p, x, y)) uit.push(`M${n3(x)} ${n3(y)} h0.01`);
+    const schuif = streepjes && Math.round((y - y0) / 1.5) % 2 ? 0.75 : 0;
+    for (let x = (venster ? eersteVanaf(x0, 1.5, venster.x0) : x0) + schuif; x < x1; x += 1.5) {
+      if (!binnen(p, x, y)) continue;
+      if (!streepjes) uit.push(`M${n3(x)} ${n3(y)} h0.01`);
+      else if (binnen(p, x + 0.7, y)) uit.push(`M${n3(x)} ${n3(y)} h0.7`);
+    }
   }
-  return uit.length ? `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>` : "";
+  if (!uit.length) return "";
+  return streepjes
+    ? `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.15" stroke-linecap="round" fill="none" data-patroon="vouwkarton"/>`
+    : `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>`;
 }
 
 function binnen(p: P2[], x: number, y: number): boolean {
@@ -147,6 +159,8 @@ function licht(n: Vec3): number {
 interface Stijl {
   kleur: string;
   linnen: boolean;
+  /** BT3a: vouwkarton (de inzet): streepjes in plaats van stippen. */
+  vouwkarton?: boolean;
   geest: boolean;
   actie: boolean;
   dekking?: number;
@@ -169,7 +183,7 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
     for (const v of vh.filter((x) => x.deel === d.blok.id && !x.tweezijdig)) {
       const index = Number(v.id.split("#")[1]);
       const m = snede.has(index) ? undefined : per.get(index);
-      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
+      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", ...(m?.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
     }
   }
   // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
@@ -179,7 +193,7 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
     uit.set(v.id, { kleur: tint(m && m.soort !== "karton" ? m.kleur : KLEUR.karton, 0.72), linnen: false, geest: !!helft?.geest, actie: false, lijm: false });
   }
   for (const p of b.papier) {
-    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...labelVanPapier(p) });
+    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", ...(p.materiaal.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...labelVanPapier(p) });
   }
   return uit;
 }
@@ -288,7 +302,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
     if (!s.geest) {
       if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
-      else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur, opties.venster));
+      else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));
       if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm, 1.2, 0.15, opties.venster));
     }
     // N40: een lijmstrook op een deel van het zijvlak
