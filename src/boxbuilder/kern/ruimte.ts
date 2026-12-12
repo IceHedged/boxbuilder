@@ -179,8 +179,8 @@ function isVerschuiving(m: Mat): boolean {
 /** SG3: de as waarlangs een sluiting (of lusje) schuift, met het begin van de rand (gesloten stand). */
 export interface SleepAs {
   /** niveau (H27, MU2): een steun, langs y; magneet (H28, MG12, MM10): over de voorwand, in x en y. */
-  soort: "sluiting" | "lusje" | "niveau" | "magneet";
-  /** sluiting en magneet: index; lusje: lade-id; niveau: het pad van de cel (MA6). */
+  soort: "sluiting" | "lusje" | "niveau" | "magneet" | "vanger" | "venster";
+  /** sluiting en magneet: index; lusje: lade-id; niveau: het pad van de cel (MA6); vanger (MU41): "i.n" (vanger i, paar n); venster (MU42): het blok-id. */
   sleutel: number | string;
   /** Wereldas (0 = x, 1 = y, 2 = z) en het begin van de rand op die as. */
   as: 0 | 1 | 2;

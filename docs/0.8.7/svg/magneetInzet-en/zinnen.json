@@ -1,0 +1,458 @@
+[
+ {
+  "stap": "karton",
+  "kop": "Cut the board",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Cut the parts from the board, as on the cutting list."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Box: build",
+  "beeld": "2a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lay A flat on the table."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Box: build",
+  "beeld": "2b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Glue the side edges of B1 and B2 to A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Box: build",
+  "beeld": "2c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Glue the side edges of C1 and C2 to A, B2 and B1."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Box: build",
+  "beeld": "2d",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Check with the square that all corners are square."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Mark recesses on B2 and K4: 57 from centre, 11 and 10.5 up."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3b",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Cut 10.5 × 10.5 mm recesses in B2 and K4; peel 1.5 mm deep."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3c",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Put a dot on each magnet for B2: that side will face outwards."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3d",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Glue each magnet flush into its recess in B2, dot facing out."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3e",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Place a second magnet on each magnet and put a dot on it."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3f",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Glue each second magnet flush into K4, with the dot facing down."
+ },
+ {
+  "stap": "bak.magneet",
+  "kop": "Box: magnets",
+  "beeld": "3g",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Hold K4 against B2 and check before covering that the magnets attract."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lay sheet P1 flat beside the tray, glue side up; spread the glue."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lay the start of the strip against the long wall of the tray."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the overlap of 5 mm round the corner and glue it down."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the strip round onto wall 2, the short wall, and rub down."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the strip round onto wall 3, the long wall, and rub down."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the strip round onto wall 4, the short wall, and rub down."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Box: cover the outside",
+  "beeld": "4g",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the top edge inwards and rub down."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lay sheet P2 flat beside the tray, glue side up; spread the glue."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Pre-fold sheet P2 loosely and lower it into the opening."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Smooth sheet P2 onto the base."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Press the long wall of sheet P2 against the wall."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Press the flap of sheet P2 against the wall."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Box: cover the inside",
+  "beeld": "5f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Press the short wall of sheet P2 against the wall."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Cut insert from folding board: the outline, 306.5 × 216.5."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6b",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Cut the cut-out of 122 × 42, 38 from left, 33 from front."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Crease the dashed lines with bone folder and ruler; a side is 54.25 wide."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the 2 flaps square, the same way as the sides."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold the four sides of insert up square along the crease lines."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6f",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Glue the four glue tabs inside against the short sides and press."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Making insert",
+  "beeld": "6g",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Turn insert over: the platform on top, the sides down."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Insert into compartment 1",
+  "beeld": "7a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Place insert in compartment 1, no glue; 0.5 mm all round."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Insert into compartment 1",
+  "beeld": "7b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Put Flesje in the cut-out; check: it stays below the rim."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Case: cover the outside",
+  "beeld": "8a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lay sheet P4 flat, glue side up, and spread the glue."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Case: cover the outside",
+  "beeld": "8b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lay K1, K2, K3 and K4 on the cloth, 3 mm apart."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Case: cover the outside",
+  "beeld": "8c",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Cut the corners off at 45°, 3.5 mm from the board."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Case: cover the outside",
+  "beeld": "8d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold over the long sides and rub down."
+ },
+ {
+  "stap": "kast.buiten:kast.buiten",
+  "kop": "Case: cover the outside",
+  "beeld": "8e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Fold over the short sides and tuck in the corner fold."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Glue strip K1–K2 across the gap between K1 and K2."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Rub strip K1–K2 down, also into the gap."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9c",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Glue strip K2–K3 across the gap between K2 and K3."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Rub strip K2–K3 down, also into the gap."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9e",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Glue strip K3–K4 across the gap between K3 and K4."
+ },
+ {
+  "stap": "kast.binnenScharnier",
+  "kop": "Case: inner hinges",
+  "beeld": "9f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Rub strip K3–K4 down, also into the gap."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Case: cover the inside",
+  "beeld": "10a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lay sheet P3 flat beside the case, glue side up; spread the glue."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Case: cover the inside",
+  "beeld": "10b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lay sheet P3 on the boards, 2 mm from the outer edge."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Case: cover the inside",
+  "beeld": "10c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Smooth sheet P3 onto the boards."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Case: cover the inside",
+  "beeld": "10d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Press the paper into each gap with the bone folder."
+ },
+ {
+  "stap": "kast.binnen:kast.binnen",
+  "kop": "Case: cover the inside",
+  "beeld": "10e",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Fold K4 up 90°: the hinge turns easily."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Box onto the case",
+  "beeld": "11a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Spread glue on the case, where the tray goes."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Box onto the case",
+  "beeld": "11b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Place the tray on the case: front 2.3, back 2.2 mm from the edge."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Box onto the case",
+  "beeld": "11c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Press the tray down and let it dry under a weight."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Box onto the case",
+  "beeld": "11d",
+  "soort": "dichtklappen",
+  "vanAchter": false,
+  "zin": "Fold the case halfway: the spine upright."
+ },
+ {
+  "stap": "samen.bakOpKast",
+  "kop": "Box onto the case",
+  "beeld": "11e",
+  "soort": "dichtklappen",
+  "vanAchter": false,
+  "zin": "Close the case."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Done",
+  "beeld": "12a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Done: the box closed."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Done",
+  "beeld": "12b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Done: the box open."
+ }
+]

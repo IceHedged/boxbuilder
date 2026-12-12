@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Grijsbord – vel 3 van 7 (A5, 148 × 210) · Rest (bruikbaar) 24 × 84,5</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Grijsbord – vel 3 van 7 (A5, 148 × 210) · Rest (bruikbaar) 24 × 84,5</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<rect x="32" y="17" width="8" height="4" fill="#b9b6ae" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >Karton</text>
+<path d="M75.238 42 L75.238 197.429 L28 197.429 L28 42 Z" fill="white"/>
+<path d="M75.238 42 L75.238 197.429 L28 197.429 L28 42 Z" fill="#b9b6ae" fill-opacity="0.35"/>
+<path d="M122.476 42 L122.476 197.429 L75.238 197.429 L75.238 42 Z" fill="white"/>
+<path d="M122.476 42 L122.476 197.429 L75.238 197.429 L75.238 42 Z" fill="#b9b6ae" fill-opacity="0.35"/>
+<path d="M139.238 42 L139.238 137.619 L122.476 137.619 L122.476 42 Z" fill="white"/>
+<path d="M139.238 42 L139.238 137.619 L122.476 137.619 L122.476 42 Z" fill="#b9b6ae" fill-opacity="0.35"/>
+<path d="M75.238 42 L75.238 197.429 L28 197.429 L28 42 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<path d="M122.476 42 L122.476 197.429 L75.238 197.429 L75.238 42 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<path d="M139.238 42 L139.238 137.619 L122.476 137.619 L122.476 42 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="112.762" height="160" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="75.238" y1="40" x2="75.238" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="122.476" y1="40" x2="122.476" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="139.238" y1="40" x2="139.238" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="137.619" x2="28" y2="137.619" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="197.429" x2="28" y2="197.429" stroke="#111" stroke-width="0.2"/>
+<text x="51.619" y="119.714" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">B1</text>
+<text x="98.857" y="119.714" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">B2</text>
+<text x="130.857" y="89.81" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">H1</text>
+<line x1="75.238" y1="40" x2="75.238" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="122.476" y1="40" x2="122.476" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="139.238" y1="40" x2="139.238" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="137.619" x2="21.5" y2="137.619" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="197.429" x2="21.5" y2="197.429" stroke="#777" stroke-width="0.12"/>
+<rect x="74.083" y="32.536" width="2.31" height="2.464" fill="white" fill-opacity="0.85"/>
+<text x="75.238" y="33.768" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 75.238 33.768)">62</text>
+<rect x="121.321" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="122.476" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 122.476 33.152)">124</text>
+<rect x="138.083" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="139.238" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 139.238 33.152)">146</text>
+<rect x="14.84" y="136.464" width="6.16" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="17.92" y="137.619" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">125,5</text>
+<rect x="17.304" y="196.274" width="3.696" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.152" y="197.429" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">204</text>
+<rect x="129.537" y="138.519" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="130.857" y="139.674" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">22</text>
+<rect x="50.299" y="198.329" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="51.619" y="199.484" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">62</text>
+<rect x="97.537" y="198.329" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="98.857" y="199.484" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">62</text>
+<rect x="131.738" y="74.312" width="6.6" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="135.038" y="75.467" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">125,5</text>
+<rect x="114.976" y="88.655" width="6.6" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="118.276" y="89.81" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">125,5</text>
+<rect x="76.138" y="118.559" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="78.118" y="119.714" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">204</text>
+<rect x="123.376" y="118.559" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="125.356" y="119.714" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">204</text>
+<rect x="70.378" y="118.559" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="72.358" y="119.714" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">204</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">B1</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >62 × 204</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="208" y="38.4" font-family="sans-serif" font-size="2.3" font-weight="bold">B2</text>
+<text x="217" y="38.4" font-family="sans-serif" font-size="2.3" >62 × 204</text>
+<text x="248" y="38.4" font-family="sans-serif" font-size="2.3" fill="#444">x 62 · y 0</text>
+<text x="208" y="41.8" font-family="sans-serif" font-size="2.3" font-weight="bold">H1</text>
+<text x="217" y="41.8" font-family="sans-serif" font-size="2.3" >22 × 125,5</text>
+<text x="248" y="41.8" font-family="sans-serif" font-size="2.3" fill="#444">x 124 · y 0</text>
+<text x="208" y="45.2" font-family="sans-serif" font-size="2.3" font-weight="bold" fill="#1d4e89">x 62 is één snee (B1, B2)</text>
+<text x="208" y="49.2" font-family="sans-serif" font-size="2.3" font-weight="bold" fill="#1d4e89">x 124 is één snee (B2, H1)</text>
+</svg>

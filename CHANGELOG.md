@@ -1,5 +1,357 @@
 # Wijzigingen
 
+## 0.8.7 – 12 december 2026 – bouwplan 0.8.7
+
+Bouwplan 0.8.7 (stappen A t/m L, branch `0.8.7-inzet`): herstel van 0.8.6 (HS1–HS10), de gevouwen inzet van vouwkarton met uitsnedes (H29), de Magneetdoos als basisdoos van de modulaire doos (H28, 28.10), de magneet op modules: de ladevanger en de magneet op een klep, een dekseltje en een deurtje (28.11), en het venster met folie (30.3). Nieuwe kaarten in de groep Modulair: Magneetdoos met inzet, Magneetdoos met lade en Doos met venster. Bij STOP 3 (12 december 2026) heeft de gebruiker de voorstellen overgenomen: het symbool "meet na" is een liniaal met een vinkje, vouwkarton krijgt streepjes, de lijm voor het magneetvlak ligt op de magneetsteun en de proef van de magneten heeft geen symbool (stap L). Geen nieuwe bibliotheken (W7). De stand per stap, de voorlopige besluiten (V155–V199) en de open punten staan in `docs/status/0.8.7-inzet.md`.
+
+**Versie:** 0.8.7 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock`.
+
+### Stap A – start in de cloud
+
+- `playwright.config.ts` (CL4): op Linux (niet in CI) start Playwright de Chrome van `CHROME_PATH`, met `--disable-gpu`; op Windows en in CI blijft het Edge.
+- Geen nieuwe bibliotheken (W7).
+
+### Stap B – herstel van 0.8.6
+
+#### B1: de matrix naar 0 (HS1, HS2)
+
+- **HS1 (V122)**, `kern/instructie/modulair.ts` (`dekPlaatsen`): dekt een module in de cel de steunen af (in een van de vier camera's minder dan 60 % te zien na het afsnijden van de wanden), dan draait het dek om en ligt de lijm op zijn onderkant, langs de rand. Nieuwe zin `beeld.dekLijmOnder` (nl, en). Alleen bij steunen; richels en schotten houden hun zin (V42), voorlopig V130. `zichtNaSnijden` in `camera.ts` is nu geëxporteerd.
+- **HS2 (V123)**, `kern/modulair/steun.ts` (`steunenVan`): een richel aan de scharnierzijde van een klep vervalt; de scharniersteun is daar de drager (KP4). De geest van het gereedschap Klep toont de richel bij "weg".
+
+#### B2: HS3 en HS4
+
+- **HS3 (V115, K3)**, `kern/modulair/gereedschap.ts`: twee volle openingen boven elkaar in één wand: weigering `weiger.openingBoven` met reden en remedie (nl, en). Een deurtje onder een volle opening houdt `openingVol`.
+- **HS4 (V114, K4)**, `kern/modulair/cellen.ts`: een strook boven een volle opening lager dan 8 (`STROOK_MIN`) vervalt, met haar spiegel; de opening loopt tot de bovenrand.
+
+#### B3: HS5 (V95, V99)
+
+- **V95**, `kern/bekleding/vormen.ts` (`binnenKruis`): een binnenkruis zonder arm noemt zijn bodem als basispaneel (`basis`); het binnenvel ligt dan op de bodem, ook als een arm langer is dan de halve bodem. Een kruis met vier armen houdt zijn stand.
+- **V99**, `kern/bekleding/vormen.ts`, `kern/uitslag.ts`, `kern/bekleding/vouwreeks.ts`: de strook om een wand met een volle opening krijgt `volleOpening` (de wanden) en ligt met de naad achter-links; een smalle omslag om de opening gaat dan 180° om de rand. De overlap aan het eind van de strook en een gedeeltelijke opening houden hun vouw. Niet bij de romp (V131) en niet bij een opening in de wand achter of links (V132).
+
+- **V133, V134** (na de matrix van B3, 12 rood): een volle opening tot de bovenrand (HS4) telt niet voor V99 (`vormen.ts`: `op.z1 < Ho`); twee openingen tot de bovenrand in twee rondes: de tweede ronde krijgt `beeld.omslagOpeningVolgende` (nl, en) (`instructie/bekleden/index.ts`).
+
+#### B4: HS6 (V107, V125, V126, V127, J-9)
+
+- **V107**, `instructie/opening.ts`: bij een halve maan meet de maat "links" in het beeld tot het midden van de boog (126,5), zoals de zin.
+- **V127**, `teken/beeld.ts` (BT12): een code zonder vrije plek in haar vlak staat naast het deel, met een korte lijn (`data-codelijn`).
+- **V125**, `instructie/handeling.ts`, `instructie/samenvoegen.ts`, `teken/beeld.ts`: een beeld kan codes noemen die er altijd staan (`codeNaast`); bij "klep plaatsen" de scharniersteun, naast de plaat met een korte lijn als zij afgedekt is (V135).
+- **V126**, `instructie/samenvoegen.ts`, `teken/beeld.ts`: bij "dekseltje leggen" zijn de deksteunen onder het dekseltje `doorzien`: hun bovenkant staat gestippeld in de actiekleur in het beeld.
+- **J-9**, `teken/beeld.ts`: de oriëntatiekubus draait mee met de bodem A als die gedraaid in het beeld staat (V136).
+
+#### B5: HS7 (V124, V128, V129)
+
+- **V124**, `pdf/handleiding.ts`: `uitslagdeelNaam`: de naam van een uitslagdeel in de titels van de aftekeningen komt uit `uitslag.deel.<naam>` (de sleutels die het paneel Papier en Export › Uitslagen al gebruiken; voorlopig V137).
+- **V128**, `instructie/controle.ts`, `instructie/proef.ts`, `tests/helpers/composities.ts`: BC22 toetst ook de Engelse zin (`tekstEn`); de matrix geeft het Engels mee. Engelse zinnen korter gemaakt (zelfde betekenis, zelfde plaatshouders): `beeld.wandenTegen`, `beeld.steunenPlaatsTb`, `beeld.lusLijm`, `beeld.schuifbakPast`, `beeld.lipjeLijm`, `beeld.aanslagPlaats`, `beeld.steunFlappen`, `beeld.richelFlappen`, `beeld.aanslagFlappen`, `beeld.schotFlappen`, `beeld.kraagDelen`, `beeld.kraagDelenSpleet`, `beeld.strookDoor`, `beeld.magneetAftekenen*`, `beeld.magneetSnijden*`, `beeld.magneetLijmen`, `beeld.uitsparingSnijden`, `beeld.uitsparingRechthoek*`, `beeld.openingenSnijden`, `beeld.papierInsnijden*` (Twee, Maten, ScharnierMaten, MatenIn, ScharnierMatenIn), `beeld.boogInsnijden`, `beeld.velNaast`, `beeld.steunAan*`.
+- **V129**, `teken/stapblad.ts`: `maatTekst`: de maten in de kolom "Nodig" (karton en papier) met het getal van de taal.
+
+#### B6: HS8 (V57)
+
+- `instructie/stappen.ts`: de stap "lade passen" (`ladePassen`) in de oudere templates heeft geen "Lijm en kwast" bij Nodig.
+- `instructie/samenvoegen.ts`: het papier op de lade blijft te zien (`papierMetActie`, KH5), zoals in de modulaire doos (LC8).
+- Alleen "lade passen"; "deksel passen" (o1, d5, veelhoek) en "kappen schuiven" (d7) blijven gelijk (voorlopig V138).
+
+#### B7: HS9 (V108, V109, V110, P10)
+
+- **V108**, `bouwstenen/karton.ts` (`Plaat.naam`), `modulair/modules.ts`, `teken/handleiding.ts`, `kern/snijoverzicht.ts`, `instructie/stappen.ts`, `ui/Stuklijst.svelte`: een plaat kan een eigen naam hebben. Met een halve maan is LV alleen de achterkant: `deel.modulair.LVachter#` "Achterkant lade" / "Drawer back" (nl, en), in de stuklijst, het snijoverzicht, de PDF en Nodig.
+- **V109**, `bekleding/vormen.ts` (`opleg`), `bekleding/vlakken.ts` (`front.boog`), `bekleding/uitslagen.ts`, `modulair/modules.ts`: een opleg op een front met een halve maan heeft dezelfde boog, 1 ruimer (voorlopig V139).
+- **V110**, `modulair/kaders.ts` (`straalMeldingen`), `modulair/bouw.ts`: het kader `straal` meldt een schot onder de duimuitsparing (`kader-straalSchot`) en een straal groter dan o − 2 (`kader-straalKruis`), met remedie (nl, en). Een melding, geen weigering (voorlopig V140).
+- **P10**, `teken/aftekentekening.ts`: een naam naast een smalle strook ligt niet over een ander deel van het vel (voorlopig V141).
+
+- **Matrix van B5** (152 rood, allemaal BC22 in het Engels, V128): korter gemaakt (zelfde betekenis, zelfde plaatshouders): `beeld.omslagBinnenOpening`, `beeld.omslagBinnenOpeningen` ("Fold all turn-ins in, also around the opening, and rub down."), `beeld.bakOpSteunenSchotten` (zonder "straight"), `beeld.papierOmvouwenIn` ("around the hole edges").
+
+#### B8: HS10 (opruimen, geen ander gedrag)
+
+- `kern/modulair/modules.ts` (103 kB) is gesplitst: per module een bestand in `kern/modulair/module/`: `drager.ts` (steunen, richels, schotten van een eigen ruimte, de melding "kantelen"), `bak.ts` (losse bak), `dek.ts` (vast dek, tussenbodem), `lade.ts`, `klep.ts` (dekseltje en klep), `deurtje.ts`, `greep.ts` (halve maan, duimuitsparing, knop, lipje) en `gedeeld.ts` (de groepen, de gegevens voor het bouwplan, `letter`, `leesStap`, `TEGENOVER`). `modules.ts` (25 kB) houdt het verzamelen (stap 1), de volgorde van de stappen en `modulesBouwplan`, en exporteert wat het eerder exporteerde (geen import elders veranderd).
+- Bewijs (HS10): de 30 referenties gelijk; tests 4530 groen; de matrix vóór (B7) en na (B8) gelijk (zie het statusbestand).
+
+#### Blinde lezer van stap B
+
+- `instructie/samenvoegen.ts`: ook "klep aandrukken" (`beeld.klepAan`) toont de code van de scharniersteun (`codeNaast`, V125); de lezer zag KS1 niet in Luikjes 27c. Referentie `modulair-luikjes.json`: alleen de hash van het beeldmodel.
+- `tests/h27-export-085.zwaar.test.ts`: twee ontwerpen erbij voor de export (`dek-op-steunen`: reeks 127, HS1; `o4`: HS8).
+- Verslag: `docs/0.8.7/blinde-lezer.md`; beelden in `docs/0.8.7/blind-b/` en `blind-b2/`; PDF's en SVG's van de export in `docs/0.8.7/pdf/` en `docs/0.8.7/svg/`.
+
+#### CI (na B5 rood)
+
+- `tests/composities.zwaar.test.ts` (de oude templates, in de CI) faalde op BC22 in het Engels (V128): o3 "Place the lid tray on the case: front 2 mm, back 3 mm from the edge." (16 woorden) en d4 "Glue strip SZ L–C L and lay it across the gap …" (17). Korter: `beeld.plaatsVoorAchter` ("front {voor}, back {achter} mm from the edge") en `beeld.strookLijm` ("Glue strip {code} across the gap between {a} and {b}."). De Nederlandse zin van d4 (17 woorden) staat al in de nullijn; niet veranderd (G1).
+
+#### Tests die veranderen (met reden)
+
+- `tests/h27-lade.test.ts`: een tweede lade onder een volle opening geeft nu `openingBoven` (HS3), niet `openingVol`; de lade op niveau 2 van de Lege basisdoos heeft geen strook boven meer (HS4: 3 < 8).
+- `tests/h27-ladedoos.test.ts`: de opening rechts heeft geen strook boven meer (was 3, HS4); z1 is de hoogte van de wand.
+- `tests/h27-lade-i.test.ts` (V53, V96, V55): het ontwerp had een lade op het bovenste niveau, met een strook boven van 3; die vervalt (HS4). Het ontwerp is nu een lade op niveau 2 van 3 (strook boven 27), zodat er een strook onder en boven blijft. V96: de flappen zijn 10,3 (de halve opening van 20,5) en 17 (t + o): zin `beeld.papierInsnijdenTwee`.
+- `tests/h27-greep.test.ts` (OP5, OP8): de maat "links" van de halve maan is 126,5 (V107), niet 116,5.
+- Nieuw: `tests/h27-herstel-087.test.ts` (HS1–HS9) en in `tests/h25-tekenen.test.ts` de test van V127.
+
+#### Referenties die veranderen (G1, W4)
+
+- `tests/referenties/modulair-sieradendoos.json`: V99 (de naad achter-links; de overlap ligt nu op de hoek achter-links).
+- `tests/referenties/modulair-ladedoos.json`: HS4 (de strook boven van 3 en haar spiegel vervallen).
+- `tests/referenties/modulair-theedoos.json`: alleen de hash van het beeldmodel (V126: de deksteunen `doorzien`).
+- `tests/referenties/modulair-luikjes.json`: alleen de hash van het beeldmodel (V125: `codeNaast` bij "klep plaatsen" en, na de blinde lezer, bij "klep aandrukken").
+- `tests/referenties/o3.json`, `o4.json`, `o5.json`, `d2.json`, `d6.json`: alleen de hash van het beeldmodel (HS8: `papierMetActie` bij "lade passen"). Het plan noemde ongeveer 21; het zijn er 5 (de stuklijst en de stappen in de referentie veranderen niet, Nodig staat er niet in).
+- De andere 21 referenties zijn gelijk.
+
+### Stap C – regeldocument en schetsen (STOP 1)
+
+- Regeldocument: nieuw **H29 Gevouwen inzet** (IZ1–IZ16, 29.1–29.8, met de keuzes K1–K10 in 29.7), **28.10** Magneetdoos als basisdoos (MG17–MG21), **28.11** magneet op een lade, klep, dekseltje of deurtje (MG22–MG26), **30.3** Venster (VN1–VN6) en **27.21** Herstel van 0.8.6 (HS1–HS10). Elke regel heeft een voorbeeld met getallen; alles "Voorstel 0.8.7" tot STOP 1.
+- Voorlopige besluiten V142–V154 in 27.19 (W6). Twee ervan wijken af van een maat van het bouwplan, met reden: V151 (magneetvlak 21,5 in plaats van 20) en V152 (aanslag 22 voor de opening in plaats van 15); met 20 en 15 ligt de magneet in de klep 8,8 en in het deurtje 3,4 van de rand, tegen MG6.
+- BL1 in de tabellen "Later" van 27.10 en 30.2; BL2 in 29.6 (BL3). I15 en I16 stonden al in het plan 0.8.5; BL4 (HS3) stond al in `gereedschap.ts`. BL1 en BL2 staan in de tabel Open van het statusbestand als "bewaard" (BL6).
+- Schetsen: `scripts/schets-087.cjs` → `docs/0.8.7/schets/*.svg` en `png/` (7: inzet-uitslag, uitsnede-lippen, inzet-in-cel, ladevanger, magneetvlak-klep, aanslag-magneet, venster-folie). Geen nieuwe bibliotheek.
+- Geen code van de app veranderd; de matrix en de referenties blijven die van stap B.
+
+#### Tests (stap C)
+
+- Nieuw: `tests/h29-regeldocument.test.ts` (32 tests): de hoofdstukken, elke regel met voorbeeld, de voorstellen, V142–V154, K1–K10, BL1 en BL2, en elk voorbeeld nagerekend met de bouwstenen en de kern (de cel, de opening van de Magneetdoos met lade, de klep en het deurtje van de Doos met luikjes); de schetsen als SVG en PNG met hun maten.
+- `tests/h27-h30-regeldocument.test.ts`: "H29 blijft vrij" wordt "H29 is alleen de gevouwen inzet" (bouwplan 0.8.7 vult H29).
+- `tests/h27-h28-regeldocument.test.ts` (E2): de telling van de 50 regels van 0.8.5 laat MG17–MG26 weg, zoals zij de regels van 0.8.6 al wegliet; die telt `tests/h29-regeldocument.test.ts`.
+
+#### STOP 1 (7 dec 2026)
+
+- De gebruiker is akkoord met alle voorstellen (K1–K10, V130–V154). In het regeldocument: "Voorstel 0.8.7" wordt "Akkoord 0.8.7", "Voorlopig 0.8.7" wordt "Besluit 0.8.7". `tests/h29-regeldocument.test.ts` toetst nu het akkoord.
+
+### Stap D – de inzet zonder uitsnede en met één open rechthoek (H29)
+
+- **Bouwsteen** `kern/bouwstenen/inzet.ts`: de maten (IZ3, IZ7), de kaders (IZ13, IZ15) en de uitslag (IZ9) van een gevouwen inzet. Deelt geen code met de steun (G12; de test zoekt naar "schotten" en "steun" in het bestand).
+- **Module** `kern/modulair/module/inzet.ts`: de inzetten in de cellen; gelijke inzetten zijn één soort × n (IZ16); de inzet gaat recht omhoog uit de cel, tot 5 mm boven de rand (IZ14). In het register als `proef` (AR4); `vrij` na stap F. Het gereedschap Inzet komt in stap F in het venster.
+- **Contract AR3 (1):** een module zonder karton is goed als zij ten minste één deel vouwkarton heeft, met een omtrek die zichzelf niet kruist (IZ15).
+- **Gereedschap** (IZ12): `inzet`, `inzetMaat`, `uitsnedes`; de weigeringen `celInzet`, `inzetVloer`, `geenInzet` en de kaders van IZ13 met remedie. Bak, lade en vakken weigeren een cel met een inzet.
+- **Vouwkarton** (MD21, MD22) `kern/vouwkarton.ts`: de standaard "Vouwkarton 350 g" (0,5 dik, vel 500 × 700), de uitslag als uitslagdeel (rillijnen gestreept, uitsnedes als snede), de indeling van de vellen met dezelfde motor als papier (H5). Vouwkarton bekleedt niets: het staat niet in het papier.
+- **Handleiding** (IZ10): de stap "Inzet maken" (soort `vouwkarton`): omtrek snijden, uitsnede snijden (het stuk gaat eruit), rillen, vouwen, lijmlippen lijmen; de samenvoeging "Inzet in vak n" (plaatsen zonder lijm, controleren). Nieuw symbool **ril** (vouwbeen over een gestreepte lijn), in de legenda alleen als het gebruikt wordt. Een rillijn wordt gestreept getekend (`Richtlijn.ril`). Nodig: kop "Vouwkarton".
+- **Werkstukstaat** (WS2): na de vouwkartonstap is elk zijvlak van de inzet vouwkarton (de beelden "Klaar" en de miniatuur).
+- **PDF:** het voorblad heeft de groep "Vouwkarton" (VK1 Inzet: 266,5 × 196,5, 1×, en het aantal vellen); de vellen vouwkarton (aftekening en print 1:1) komen na het papier.
+- **App:** de stuklijst (venster Stuklijst) heeft de groep Vouwkarton; de weergave Uitslag een groep Vouwkarton met de uitslag van elke inzet (SVG opslaan); de weergave Vellen het paneel `Vouwkartonpaneel`; 3D tekent de inzet in de kleur van zijn vouwkarton. Inventaris: I230–I232.
+- **Matrix** (MT33, het deel van de inzet): 11 nieuwe ontwerpen in `modulaireVoorbeelden` (inzet, open rechthoek, drie vakken, twee soorten, naast een bak, in een bak, onder een niveau, met deksel, in een scharnierdoos).
+- **Blinde lezer** (twee rondes): een beeld "Draai inzet om" na het lijmen; de maten van de uitsnede samen in de hoek linksvoor van het gat (x, y, b in de loep, l in het beeld).
+- **Voorlopig** (W6): V155 (lijmlip min(12, zijde − 1)), V156 (zonder uitsnede geen (b); het beeld omdraaien), V157 (open stand: 5 mm boven de rand), V158 (geen inzet boven steunen).
+- Geen nieuwe bibliotheek.
+
+#### Tests (stap D)
+
+- Nieuw: `tests/h29-inzet.test.ts` (19, de bouwsteen) en `tests/h29-inzet-module.test.ts` (14: module, contract, gereedschap, IZ16 met 3 vakken, handleiding, werkstukstaat, vouwkarton, bewaren en openen).
+- Verwachtingen die veranderen omdat er een module en een symbool bijkomen (geen versoepeling): het register in `tests/h27-modules.test.ts`, `tests/h27-achterstand-086.test.ts` en `tests/h27-bediening-g.test.ts` heeft de regel `["inzet", "proef"]`; `SYMBOLEN_EXTRA` in `tests/h27-achterstand-086.test.ts` heeft `ril`.
+- `docs/ui-boxbuilder/inventaris.md`: I230–I232 (de test van de inventaris eist elk Svelte-onderdeel en elke testid).
+
+### Stap E – uitsnedes (H29, IZ4–IZ6, IZ8)
+
+- **Bouwsteen** `kern/bouwstenen/uitsnede.ts` (nieuw): de vormen van K6 (rechthoek, afgeronde rechthoek met standaard straal 5, cirkel, ovaal, veelhoek met punten in mm en afgeronde hoeken), gedraaid (`draai`); open of met lippen (K10): H-snede (twee lippen langs de lange zijden) en stersnede (acht lippen); een te lange lip wordt ingekort en het midden is open (V145); de vingeruitsparing (Ø 15 aan een korte rand, IZ8). De vorm wordt gemaakt met de lange as langs x (een staande uitsnede wordt een kwart gedraaid). `BL2: SVG-pad inlezen, later` staat in de kop (BL4).
+- **Voorwerp** (MD20, K7) `kern/voorwerpen.ts`: de voorwerpenlijst (standaard het flesje 120 × 40 × 24) met lezen en schrijven (voorwerpen.json). Een uitsnede voor een voorwerp is het voorwerp + 2 × 1,0 en bewaart een kopie; zij volgt het voorwerp zolang zij een speling heeft; vrijgeven (`geefVrij`) houdt de maat (IZ5).
+- **Controles** (IZ8, IZ15): afstand tot de rillijn en tussen uitsnedes langs de vorm (met de vinger), nieuw `inzetAfstand` (minder dan 6, niet overlappend), `inzetStraal` (binnenstraal kleiner dan 1,5), `inzetVel` (past niet op het vel), `inzetLooprichting` (past alleen dwars op de looprichting, V147). Elk met melding en remedie, en als weigering van het gereedschap (MR22).
+- **Uitslag** (IZ9): de sneden en de rillijnen van de lippen staan in de uitslag, de vellen en de print 1:1 (`vouwkartonUitslag`).
+- **3D** (IZ1, IZ6): het plateau rond de gaten is één stuk uit delen (`stukken`: stroken die weer samengaan; twee delen delen hun rand in dezelfde punten, zodat de naad niet getekend wordt, OP7); de lippen hangen gevouwen onder het plateau (`lipBlok`, een gedraaide plaat).
+- **Handleiding** (IZ10): (b) de lippen zijn los gesneden, wat eruit gaat ligt opgetild boven zijn gat; de rillijnen staan al gestreept in (b) (blinde lezer D-6); met lippen tussen (c) en (d) "Vouw de n lippen haaks om"; (d)–(f) tekenen de inzet met gaten en lippen; met een voorwerp is (g) "Leg … in de uitsnede; controleer: het blijft onder de rand" (het voorwerp in een eigen kleur, met lippen half in het plateau). De legenda heeft een vierde staal "Vouwkarton" als de handleiding een inzet heeft (D-4).
+- **Matrix** (MT28, MT33): 11 nieuwe ontwerpen: elke vorm open en met lippen, de vinger, gedraaid, drie uitsnedes, lippen met deksel.
+- **PDF:** `docs/0.8.7/pdf/inzet-drie.pdf` ("Inzet met drie uitsnedes"); `bak-met-inzet.pdf` en `inzet-open.pdf` opnieuw (het vel heeft een echt gat; de legenda het staal Vouwkarton).
+- **Blinde lezer, ronde 1** (`docs/0.8.7/blind-e/`): in (b) staat de maat l langs de achterrand van het gat (52 en 82 lagen op elkaar bij een smalle uitsnede); in (omdraaien) staat de pijl "180°" vóór de inzet en niet over de ster; in (g) beginnen de voorwerpen boven de rand van de doos (het lage ovale voorwerp leek plat in zijn gat, de pijl wees door wand C).
+- **Blinde lezer, ronde 2** (`docs/0.8.7/blind-e2/`): alle handelingen gelezen zoals bedoeld. De lezer zag dat de kubus vóór en na het omdraaien "B boven" toonde. Nu toont hij in (a) t/m het lijmen "B onder" (KH2: de inzet ligt met het plateau op de tafel) en na het omdraaien "B boven".
+- **Tekening** (V166): de naad tussen twee zichtbare buurvlakken van één deel met bijna dezelfde richting (≤ 12°) is geen rand: een rond voorwerp (64 facetten) toont geen streepjes meer. De omtrek blijft. Alleen voor de tekening (`gladdeNaden`), de controles rekenen zoals eerst. Snapshots met afgeronde of ronde delen veranderen (W4).
+- **Voorlopig** (W6): V159–V166 (zie het statusbestand).
+- Geen nieuwe bibliotheek.
+
+#### Tests (stap E)
+
+- Nieuw: `tests/h29-uitsnede.test.ts` (39; KH2: de kubus tot het omdraaien; V166: een cilinder zonder naden, de omtrek blijft; een doos verandert niet): elke vorm, IZ5 met het flesje (122 × 42, 127, vrijgegeven 130), IZ6 (2 lippen van 122 × 21; Ø 32: 8 lippen van 16; plateau 12: lip 10, midden Ø 12), IZ8 (30,5; 4 uit elkaar; straal 1; het vel; de looprichting), IZ15, de stukken van het plateau, het recept en V166.
+- Een verwachting in mijn eigen nieuwe test is veranderd vóór de eerste vastlegging: het ovaal met lippen en vinger staat in een plateau van 50 in plaats van 34,5 (bij 34,5 wordt de lip ingekort en komt er een snede bij; dat toetst een andere test).
+- `tests/h27-modules.test.ts`, MR25 "geen opvulbeeld en geen reservebeeld": één test per voorbeeld (`it.each`) in plaats van één test voor alle 97. Dezelfde controles, geen andere verwachting. Reden: W1 (een test van meer dan 1 s is een fout); met de 11 nieuwe voorbeelden kwam de ene test boven 20 s (CI d54f65c rood, time-out). Nu ten hoogste ongeveer 0,5 s per voorbeeld.
+
+### Stap F – de bediening van de inzet (MU34–MU39, MU43–MU45)
+
+- **Icoon** (MU34, IC1–IC3): `img/icons/ui/inzet.svg`, gelijk aan het goedgekeurde voorstel in `docs/ui-mockup-modulair/iconen-085.js` (sleutel `inzet`). `iconen.ts` leest de map vanzelf.
+- **Register** (AR4): de inzet is `vrij`; het gereedschap Inzet hoort bij de module inzet (`GEREEDSCHAP_MODULE.inzet`).
+- **Vouwkarton** (MU35, MU39, MD21): nieuw gereedschap `inzetMateriaal` (de naam van het vouwkarton; null = de standaard). De papierbibliotheek kent de soort `vouwkarton`; in het ontwerp krijgt hij de dikte en het gewicht van de standaard (0,5; 350 g).
+- **Bewerkmodel** (MU36–MU38) `kern/modulair/uitsnede-bewerking.ts` (nieuw, zonder DOM): een nieuwe vorm in het midden, slepen, een greep op de rand (de rand ertegenover blijft staan), de getallen, het voorwerp (IZ5), de veelhoek (punten zetten, slepen, invoegen, weghalen; ten minste 3), de controles van IZ8 per uitsnede, ongedaan maken en opnieuw, de keuzes voor het vouwkarton.
+- **Gereedschap Inzet (X)** (MU34): in het venster Gereedschap, ook zonder `?proef=1`; een klik in een cel zet een inzet (MK4, `pasToe`); hulptekst in de statusbalk (`box.hulp.inzet`). `celVanBlok` kent ook de inzet (kiezen, gum).
+- **Eigenschappen › Inzet** (MU35): het vouwkarton (standaard, ontwerp, bibliotheek), de hoogte en de speling (berekend/vrij, met slot), de lijst van de uitsnedes en de knop "Uitsnedes bewerken".
+- **Uitsnede-editor** (MU36–MU38) `ui/studio/Uitsnedeeditor.svelte` (nieuw): het plateau van boven op ware verhouding met liniaal in mm; de vijf vormen; slepen, grepen, veelhoekpunten (dubbelklik op een lijn voegt een punt in); de velden x, y, lengte, breedte, straal, draai, speling; open of met lippen; vingeruitsparing; het voorwerp; de meldingen van IZ8 per uitsnede; Ctrl + Z / Ctrl + Y; Delete. "Sluiten en bewaren" gaat door `pasToe` (één stap in de geschiedenis van de Studio); een weigering blijft in de editor staan.
+- **Voorwerpenlijst** (MU38, K7): toevoegen, wijzigen, verwijderen (`kern/voorwerpen.ts`); bewaard in localStorage (`bound.boxbuilder.voorwerpen`), zoals de materiaalprofielen (V167); beheer in de editor (uitklapdeel "Voorwerpenlijst").
+- **Opbouw** (MU44): de inzet en haar uitsnedes als knopen.
+- **Palet** (MU45): vouwkarton staat niet in het palet (het is geen bekleding).
+- **Papierbibliotheek** (MU39): de soort "Vouwkarton (voor de inzet)".
+- **Herstel (gevonden door MT37):** het exportscherm gaf alleen het papier en linnen door als papiersoorten van de PDF; het vel vouwkarton viel daardoor weg uit de PDF van de app (de kern en de matrix hadden het wel). Nieuw `kern/export-soorten.ts` (`soortenVoorExport`): papier, linnen en daarna het vouwkarton; ook als knop onder "Papier en linnen" in het exportscherm.
+
+#### Tests (stap F)
+
+- Nieuw: `tests/h29-bediening.test.ts`.
+- Een verwachting in mijn eigen nieuwe test is veranderd vóór de eerste vastlegging: een greep naar binnen is een negatieve verschuiving (−500, niet 500).
+- Veranderd met reden (bouwplan 0.8.7, stap F: "De inzet is `vrij`"): `tests/h27-achterstand-086.test.ts`, `tests/h27-bediening-g.test.ts` en `tests/h29-inzet-module.test.ts` verwachtten de inzet als `proef` en zonder gereedschap; nu `vrij`, met het gereedschap Inzet achteraan in de lijst.
+- Nieuw: `tests/ui/inzet-087.spec.ts` (MT37, het deel van de inzet; schermbeelden `docs/0.8.7/png/studio/uitsnede-editor.png` en `inzet-eigenschappen.png`). Eerst rood: de PDF had geen vel vouwkarton (herstel hierboven); daarna groen. Een verwachting in deze nieuwe test is veranderd vóór de eerste vastlegging: de lijst in Eigenschappen noemt het voorwerp ("Flesje 122 × 42, met lippen"), niet de vorm.
+- CI van e6ca8ea en 9781fe2 rood: `tests/ui-boxbuilder/systeemvensters.test.ts` (geen `<select>` van het systeem; regel 0.8.4). Hersteld met de Keuzelijst (Eigenschappen › Inzet › Vouwkarton, het voorwerp en de vorm in de voorwerpenlijst); de test is niet veranderd. Ook `kleuren.test.ts` (kleuren op de tokens) en `inventaris.test.ts` (I233–I238 in `docs/ui-boxbuilder/inventaris.md`).
+- CI van cfbaf87 rood (Playwright op Windows, 192 groen, 1 rood): `tests/ui/modulair.spec.ts` MU1 telde 16 gereedschappen bij een modulaire doos. Veranderd met reden (bouwplan 0.8.7, stap F, MU34: de inzet is `vrij`, het gereedschap Inzet (X) staat in het venster): 17, en Inzet staat erin (zoals Deurtje in 0.8.6, stap J).
+- Nieuw in `h29-inzet-module.test.ts`: de keuze van het exportscherm houdt het vel vouwkarton (eerst rood). Nieuw in `h29-bediening.test.ts`: elk gereedschap van een module heeft een hulptekst (eerst rood: `box.hulp.inzet` ontbrak).
+
+
+### Stap G – de Magneetdoos als basisdoos (MD23, MG17–MG21, MU40)
+
+- **MD23** `kern/modulair/boom.ts`, `kern/bestand.ts`: `Modulair.basis` heeft de waarde `magneet` (naast `bak` en `scharnier`); het bestand leest en schrijft haar.
+- **MG17** `kern/modulair/bouw.ts`: de basis magneet is de template Magneetdoos, ongewijzigd (MA2, MA3): de bak staat in de kast K1–K4; de cel is de binnenmaat van de bak. `cellen.ts`: bij de basis magneet is boven de bak een deksel (K3), net als bij de scharnierdoos.
+- **MG18**: de modulaire doos met de basis magneet en zonder modules is gelijk aan de template magneetdoos (K1–K4, de magneten, de plaatsen; test zoals MK3).
+- **MG19** `kern/modulair/gereedschap.ts`: een lade of deurtje aan de achterkant (`weiger.ladeMagneetRug`, `weiger.deurMagneetRug`) en een knop op de voorklep (`weiger.knopVoorklep`) worden geweigerd, met reden en remedie (nl, en). `basisWeigering(o, basis)` zegt of een andere basisdoos een module breekt (via `pasToe`; V172).
+- **MG20** `kern/bouwstenen/magneet.ts`, `kern/templates/magneetdoos.ts`: de magneten liggen boven de hoogste volle opening in de voorwand (MG6 vanaf de opening, V149); is daar geen plaats, dan één melding `magneet-opening` met remedie (nl, en) en geen `magneet-rand`. `berekenMagneetdoos(o, openingen)` krijgt de openingen van de modulaire doos. In `modulair/bouw.ts` gaan de inkepingen van de voorwand naar de strook boven de opening (WB, eigen code; de inkepingen zitten in de sleutel van de code) en de wand van de magneet wordt dat stuk (`magneetInStuk`, met `wandOnder`/`wandLinks`; V170).
+- **MG21**: K4 valt over de hele voorwand en opent eerst (volgorde van de kleppen; −90°). `kern/maatlijnen.ts` en `ui/begrippen.ts` kennen K4 bij de modulaire doos.
+- **MU40** `kern/modulair/bediening.ts` (`basisKeuzes`), `ui/studio/Modulairpaneel.svelte`: drie chips Bak · Scharnierdoos · Magneetdoos; een keuze die een module breekt, is grijs met de reden. `box.cel.basis.magneet` (nl, en).
+- **Sluiting** `ui/Sluitingpaneel.svelte`: bij de basis magneet toont het paneel Sluiting de magneten met hun plaats, zoals bij de template Magneetdoos (MM10; V173).
+- **Kaarten** `kern/modulair/voorbeeld-bomen.ts`, `voorbeelden.ts`, `templates/index.ts`: "Magneetdoos met inzet" (200 × 110 × 70; inzet met een afgeronde uitsnede met lippen en vinger voor het Flesje) en "Magneetdoos met lade" (niveau 1 van 30 met een lade voor, dek vast).
+- **Snijplan (MG9)**: de inkepingen van de strook WB1 stonden niet op het snijplan (zij droegen het blok `B2.boven`, het snijplan zoekt op het label `WB1`). De strook heeft nu inkepingen zonder blok (eigen code).
+- **Lade passen (HM4d, matrix)** `kern/instructie/samenvoegen.ts`: bij de basis magneet hangt K4 voor de opening van de lade. Staat de lade met alle scharnieren open nog vast (een deurtje of een klep in de bak staat dan in de weg), dan gaat alleen de kast open (V175). Aanleiding: de matrix van stap G, 3 rood (`modulair-mg-002@klein` BC4 en BC2b, `mg-051@klein` en `mg-055@standaard` BC2b): de kast stond dicht.
+- **Tekening (V127, blinde lezer)** `teken/beeld.ts`: een code naast haar deel (V127) staat niet op een ander deel (een zichtbaar stuk, ook papier, dat niet op het eigen deel ligt); haar korte lijn loopt niet door een andere tekst en liefst alleen over het eigen deel; een latere tekst komt niet op zo'n lijn; de lijn begint aan de rand van de tekst, niet in haar midden (V174). Aanleiding: 19d (K3 stond boven K4 met een lijn door K4) en 19b (de lijn van TB1 streepte de tekst door).
+
+#### Tests (stap G)
+
+- Nieuw: `tests/h28-magneet-basis.test.ts` (MD23, MG17–MG21, MU40, de kaarten; MG9 op het snijplan van WB1; de codelijnen). Eerst rood, daarna groen.
+- Nieuw: `tests/ui/magneet-087.spec.ts` (MU40 en het deel van MT37 "Basis Magneetdoos → Lade voor → de magneten staan boven de opening"; schermbeelden `docs/0.8.7/png/studio/magneet-basis.png` en `magneet-basis-grijs.png`). Eerst rood (het paneel Sluiting ontbrak bij de basis magneet). Een stap in deze nieuwe test is veranderd vóór de eerste vastlegging: de klik op de grijze chip wachtte op de tip die over de chip ligt; nu een klik zonder wachten (`dispatchEvent`).
+- Veranderd met reden (bouwplan 0.8.7, stap G: twee nieuwe kaarten en een vierde basisdoos): `tests/h27-modulair.test.ts` (MA1: de lijst van de voorbeelden met `magneetInzet` en `magneetLade`), `tests/ui-boxbuilder/kaartrenderer.test.ts` (modulair 9 kaarten, 29 in totaal), `tests/referenties.test.ts` (32 kaarten), `tests/h27-matrix.test.ts` (4 basisdozen × … = 360).
+- `tests/helpers/composities.ts`: `MODULAIR_BASIS` kent `magneet`; nieuwe reeks `matrix087Magneet()` (de combinaties van 0.8.6 met de basis magneet, ids `modulair-mg-NNN@maat`), in `tests/h27-matrix.zwaar.test.ts`. `MATRIX086_ASSEN` blijft gelijk: een extra waarde daar verschoof de nummers van MT12 (`h27-deurtje` 051, `h27-herstel` HS2); teruggedraaid (V171).
+- Nieuwe referenties (W4): `tests/referenties/modulair-magneetInzet.json`, `tests/referenties/modulair-magneetLade.json`. De referentie `modulair-magneetLade.json` is opnieuw geschreven na de herstelling van het snijplan: alleen de twee regels `"blok": "B2.boven"` vielen weg.
+- Nieuw: `tests/h28-magneet-basis.zwaar.test.ts` (in `test:zwaar:boxbuilder`, `package.json`): de codelijnen in alle beelden van beide kaarten en de drie rode ontwerpen van de matrix (eerst rood). Zwaar omdat elke test langer dan 1 s duurt (W1); de codelijn-test stond eerst in `h28-magneet-basis.test.ts` en is verplaatst.
+- Geen nieuwe bibliotheken (W7).
+
+### Stap H – de ladevanger (MD24, MG22, MG25, MG26, MU41; B-1 t/m B-3)
+
+- **MD24** `kern/modulair/boom.ts`, `kern/bestand.ts`: `Lade.vanger?: { magneet, paar, plaats? }` (ten hoogste 2 plaatsen); het bestand leest en schrijft haar.
+- **MG22** `kern/modulair/module/vanger.ts` (nieuw): één of twee paren (S3, ten hoogste 2); de ene magneet in de buitenkant van de achterwand van de lade (een eigen plaat LA1, met inkepingen), de andere recht ertegenover in de achtergrens van het ladevak (wand of schot), beide in een inkeping (MG5) onder het papier (MG5a). Met een ladevanger vervalt de stopstrook (H11.5): achter de lade blijft 0,1 over (`VANGER_STOP`, V150); `bouwstenen/lade.ts` kent `stop`. De tussenlaag (MG7) = papier 2p + lucht. Meldingen `magneet-lade-laag` (met remedie, nl en en), `magneet-rand`, `magneet-tussen`, `magneet-te-dik`, `magneet-tussenlaag`. In de hoogte het midden, naar beneden op 0,5; in de achtergrens op 0,5 afgerond (V176).
+- **MG9** `teken/aftekentekening.ts`: een inkeping kan bij één exemplaar van een plaat horen (`Inkeping.exemplaar`); de inkepingen staan op het snijplan in LA1 en in de achtergrens.
+- **MG25, MG10** `kern/handleiding.ts`, `kern/instructie/vanger.ts` (nieuw): het recept per paar ("ladevanger, paar n"), vóór het skelet van de doos en van de lade, met beide platen plat: aftekenen, snijden, stip, lijmen, tweede magneet, in de lade, proef. De namen in de zin zijn de codes van de tekening. MG11: één regel over veiligheid op het voorblad.
+- **MG26**: standaard geen ladevanger; nieuw voorbeeld "Sieradendoos met ladevanger" (`sieradendoosVanger`, geen kaart) voor de PDF.
+- **MU41** `kern/modulair/gereedschap.ts` (`soort: "magneet"`), `kern/modulair/bediening.ts` (`vangerKeuzes`), `module/vanger.ts` (`vangerGrenzen`, `sleepVanger`, `vangerAs`), `ui/studio/Studio.svelte`: het gereedschap Sluiting (M) op een lade zet de ladevanger aan of uit; de optiezone toont Ladevanger, de magneet (keuzelijst: vier chips passen niet op één regel), het paar (+ magneet, + staal) en Automatisch; slepen aan een magneet in 3D binnen MG6 (en 40 tussen de paren), dubbelklik = automatisch. Op een cel zonder lade: geweigerd met reden (`weiger.magneetModule`); een te lage lade: `weiger.magneetLaag`. Nieuwe teksten (nl, en): `box.vanger.aan`, `box.vanger.paarMagneet`, `box.vanger.paarStaal`, `box.hulp.vanger`. `kern/ruimte.ts`: `SleepAs.soort` kent `vanger`. Inventaris I239.
+- **B-1, B-2** `kern/instructie/magneet.ts`: bij aftekenen de symbolen merk en meet na; bij de tweede magneet het symbool merk.
+- **B-3** `kern/instructie/magneet.ts`, `instructie/camera.ts`, `instructie/handeling.ts`, `teken/beeld.ts`: de lijm in 3f staat in de loep (`Beeld.loepPunten`); g zonder rechte pijl, met het symbool aandrukken. De lijm was in 3f onzichtbaar omdat een later stuk van hetzelfde (door de BSP gedeelde) vlak eroverheen schilderde: een lijmstrook wordt nu getekend bij het stuk van haar vlak waar haar midden in ligt, één keer per bron (het vlak en elk vast papier erop, N40a).
+
+- **BC22 (matrix)** `kern/instructie/vanger.ts`, nl/en: de zin van 2a had 18 woorden ("70,5 en 70,5 uit het midden"); de matrix gaf 1 rood (`modulair-vb-sieradendoosVanger@standaard`). Nu bij gelijke afstand één getal en "een inkeping" zonder "af" (15 woorden, `beeld.vangerAftekenen`); bij een verschillende afstand een eigen vorm (`beeld.vangerAftekenenApart`, 15 woorden). De nieuwe reeks `modulair-lv` gaf daarna 46 rood, alle BC22: de afwijkende aftekenzin (16 woorden) en de snijzin (16). Nu "Teken af op {wand}: … ; op {lade}: … en …" en "Snijd in {wand} en {lade} inkepingen van …" (zoals de Magneetdoos). Alle zinnen van de ladevanger hebben ten hoogste 15 woorden, in nl en en.
+
+#### Tests (stap H)
+
+- Nieuw: `tests/h28-ladevanger.test.ts` (MD24, MG22, MG25, MG26, MU41, de optiezone en het slepen; eerst rood) en `tests/h28-ladevanger.zwaar.test.ts` (het beeldmodel, het recept, de lijm in de loep, de matrixreeks; in `test:zwaar:boxbuilder`).
+- Nieuw: `tests/ui/vanger-087.spec.ts` (MU41: klik op de lade, keuzelijst, paar, slepen, Automatisch, uit; schermbeelden `docs/0.8.7/png/studio/vanger-aan.png` en `vanger-slepen.png`). Vóór de eerste vastlegging veranderd: de controle op het aantal delen viel weg (LV1b wordt LA1, het aantal blijft gelijk); de magneet werd een keuzelijst.
+- Nieuw in `tests/h28-magneet-handleiding.test.ts`: B-1/B-2 (merk) en B-3 (lijm in de loep, g zonder rechte pijl).
+- Veranderd met reden (nieuw voorbeeld, stap H): `tests/h27-modulair.test.ts` (MA1: de lijst met `sieradendoosVanger`).
+- Nieuwe matrixreeks `matrix087Vanger()` in `tests/helpers/composities.ts` (ids `modulair-lv-NNN@maat`: de combinaties van MT12 met een lade die er staat, plus een ladevanger, om en om met een staalplaatje), in `tests/h27-matrix.zwaar.test.ts`. De nieuwe test van de reeks verwachtte eerst in elk ontwerp een vanger; in twee ontwerpen wordt de lade ná de vanger lager (de richel), en dan geeft de kern de melding `magneet-lade-laag` met remedie (MG6). De test (nog niet vastgelegd) aanvaardt nu een vanger óf die melding.
+
+#### Referenties die veranderen (W4)
+
+- `tests/referenties/magneetdoos.json`, `modulair-magneetInzet.json`, `modulair-magneetLade.json`: het beeldmodel van het recept `bak.magneet` (B-1 t/m B-3: symbolen, loep, pijl, begin van de lijmbeweging). Geen andere referentie verandert.
+- PDF's opnieuw: `docs/0.8.7/pdf/magneetInzet.pdf`, `magneetLade.pdf` (B-1 t/m B-3), `sieradendoosVanger.pdf` (nieuw).
+- Geen nieuwe bibliotheken (W7).
+
+### Stap I – magneet op de klep, het dekseltje en het deurtje (MD24, MG23, MG24, MG25, MG26, MU41)
+
+- **MD24** `kern/modulair/boom.ts`, `kern/bestand.ts`: `Dek.magneet?` en `Deur.magneet?` (`{ magneet, paar, plaats? }`, zoals `Lade.vanger`); het bestand leest en schrijft ze.
+- **MG23** `kern/modulair/module/klep.ts`, `module/vanger.ts`: onder de vrije rand van een klep of dekseltje een magneetvlak MV (plaat "in", lengte tussen de dragers, breedte 2 · afstand + spleet, de bovenkant op de hoogte van de deksteunen) op een magneetsteun MS (rechtop tegen de wand aan de vrije zijde). De vrije zijde: bij een klep tegenover het scharnier; bij een dekseltje de eerste zijde zonder deksteun (`vrijeZijde`). Eén of twee paren (`sluitingen`, automatisch), 10 van de vrije rand, op 0,5. Meldingen `magneet-kort` (cel < 60 haaks op de vrije rand, `MAGNEET_CEL`) en `magneet-cel` (V181).
+- **MG24** `module/deurtje.ts`, `module/vanger.ts`: met een magneet is de aanslag één plaat van 25 breed met een uitstek (2 · rand hoog) waar de magneet in komt; de magneet in het deurtje 10 van de vrije rand, in de hoogte in het midden; die in de aanslag ertegenover. De aanslag wordt bekleed met een vel van de nieuwe lengte (BC19).
+- **MG25** `kern/handleiding.ts`, `kern/instructie/vanger.ts`, `kern/modulair/modules.ts`: hetzelfde recept per paar (aftekenen, snijden, stip, lijmen, tweede magneet, proef) met beide platen plat; nieuwe kop `hkop.magneetModule`; de onderdelen magneetsteun en magneetvlak (bekleden, plaatsen: `samen.magneetsteunPlaatsen`, `samen.magneetvlakPlaatsen`) vóór de klep. Gelijke paren (één soort klep × n) zijn één stap met × n (HL8). `vangerBlokken` is veralgemeend (`vangerAssen`: de as langs, de hoogte, de dikterichting en "onder").
+- **MG26**: standaard geen magneet; twee nieuwe voorbeelden zonder kaart voor de PDF: "Theedoos met magneten" (`theedoosMagneet`, drie dekseltjes) en "Doos met luikjes met magneet" (`luikjesMagneet`, het deurtje).
+- **MU41** `kern/modulair/gereedschap.ts`, `bediening.ts`, `ui/studio/Studio.svelte`: het gereedschap Sluiting (M) op een klep, dekseltje of deurtje zet de magneet aan of uit; de optiezone toont "Magneet" (in plaats van "Ladevanger"), het paar en Automatisch; slepen langs de vrije rand (en bij het deurtje in de hoogte). Weigeringen met reden en remedie: `weiger.magneetKort`, `weiger.magneetVrij` (een deksteun aan de vrije zijde), `weiger.magneetCel` (een module of ruimte in de cel, of geen vast dek eronder); een vast dek: `weiger.magneetModule`.
+- **I-1 (blinde lezer)** `kern/instructie/bekleden/index.ts`: de zin bij de flappen van de magneetsteun noemde "het schot"; nu `beeld.magneetsteunFlappen` (nl, en).
+- Nieuwe teksten (nl, en): `lid.magneetvlak`, `lid.magneetsteun`, `onderdeel.magneetvlak.*`, `onderdeel.magneetsteun.*`, `vlak.*.magneetvlak`, `vlak.*.magneetsteun`, `huitleg.magneetvlakBekleden`, `huitleg.magneetsteunBekleden`, `samen.magneetsteunPlaatsen.*`, `samen.magneetvlakPlaatsen.*`, `samen.aanslagPlaatsen.uitlegMagneet`, `melding.magneet-kort`, `melding.magneet-cel`, `hkop.magneetModule`, `beeld.vangerStipModule`, `beeld.vangerAftekenenRand*`, `beeld.magneetsteunFlappen`, `box.vanger.magneet`; veranderd: `weiger.magneetModule.remedie`, `box.hulp.vanger` (algemeen).
+
+#### Tests (stap I)
+
+- Nieuw: `tests/h28-magneet-module.test.ts` (MD24, MG23, MG24, MG25 met × 3, MG11, MG26, MU41; eerst rood) en `tests/h28-magneet-module.zwaar.test.ts` (de matrixreeks; in `test:zwaar:boxbuilder`).
+- Nieuw: `tests/ui/magneet-module-087.spec.ts` (MU41 op de klep en het deurtje; schermbeelden `docs/0.8.7/png/studio/magneet-klep.png` en `magneet-deurtje.png`).
+- Nieuwe matrixreeks `matrix087Module()` in `tests/helpers/composities.ts` (51 ontwerpen `modulair-mm-NNN@maat`: kleppen, dekseltjes en deurtjes met een magneet), in `tests/h27-matrix.zwaar.test.ts`. Rood eerst: 34 van 53 (de magneetsteun botste met lagere steunen, richels en schotten; kringen in de volgorde; HM2; BC22; BC19). Hersteld met V181 en V182 (zie de status); daarna 44 van 44 in het deel.
+- Veranderd met reden (nieuwe voorbeelden, stap I): `tests/h27-modulair.test.ts` (MA1: de lijst met `theedoosMagneet` en `luikjesMagneet`), `tests/h28-ladevanger.test.ts` (MG26: het aantal vangers per voorbeeld; de twee nieuwe voorbeelden hebben er 3 en 1).
+
+#### Referenties die veranderen (W4)
+
+- Geen: de 32 referenties blijven gelijk (`test:zwaar:boxbuilder` 114 groen).
+- Schermbeelden opnieuw (Playwright): `docs/0.8.7/png/studio/vanger-aan.png`, `vanger-slepen.png` (het label van de optiezone).
+- PDF's nieuw: `docs/0.8.7/pdf/theedoosMagneet.pdf`, `docs/0.8.7/pdf/luikjesMagneet.pdf`.
+- Geen nieuwe bibliotheken (W7).
+
+### Stap J – het venster (MD25, VN1–VN6, MU42, MU44)
+
+- **MD25** `kern/modulair/boom.ts`, `kern/bestand.ts`: `Dek.venster?` (`DekVenster`: `{ x, y, l, b, folie? }`, x van de linkerrand, y van de voorrand, zoals OP5; zonder folie een open gat); het bestand leest en schrijft het.
+- **VN1–VN5** `kern/modulair/module/venster.ts` (nieuw): het venster in een klep, een dekseltje of een dichte bovenkant (niet in een tussenbodem: `melding.venster-dek`). Standaard 20 rondom (`vensterStandaard`); rondom ten minste 15, het kleinste venster 20 (`vensterMinimum`, V153); scharnier, lipje, knop en magneet ten minste 5 van het venster (VN5; `melding.venster-afstand`, `melding.venster-rand`). De plaat wordt een plaat met gat (OP7: stukken `-g1` … `-g8`).
+- **VN3** `kern/bekleding/vormen.ts`, `uitslagen.ts`, `vlakken.ts`: het bovenvel loopt over het gat en wordt na het drogen van hoek naar hoek ingesneden (`plaatMetVenster`: gatranden als vouwlijnen, flappen t + o); de spiegel krijgt een gat 1 groter per zijde, vooraf uitgesneden (`spiegelMetVenster`).
+- **VN4, VN6** `kern/handleiding.ts`, `kern/instructie/greep.ts`: de folie (`folieMaat`: 10 groter rondom) als greepstap "folie": lijm rondom het venster op de flappen, folie leggen. Bij een klep of dekseltje na het lipje, vóór de onderzijde; bij een dichte bovenkant tussen boven- en onderzijde, met het dek omgedraaid. In 3D een doorzichtig vlak van 0,05 (`FOLIE_DIKTE`, `GROEP_FOLIE`), in de werkstukstaat pas na haar stap (`werkstuk.ts`).
+- **MU42** `kern/modulair/gereedschap.ts`, `bediening.ts`, `ui/studio/Studio.svelte`, `ui/studio/Modulairpaneel.svelte`: het gereedschap Klep zet het venster aan en uit (`vensterKeuzes`: schakelaars Venster en Folie, de vier maten om te typen); slepen van een rand schaalt het venster, slepen in het midden schuift het (`vensterGreep`, `sleepVenster`); dubbelklik zet de standaard terug. Weigeringen met reden en remedie: `weiger.vensterDek`, `weiger.vensterEen`, `weiger.vensterKlein`, `weiger.vensterRand`, `weiger.vensterAfstand`.
+- **MU44** `kern/modulair/plaats.ts`, `ui/studio/Opbouw.svelte`: de Opbouw toont de magneet op een module ("Magneet 10 × 3 · 2 paar") en het venster ("Venster", "Venster · folie").
+- **3D** `drie-d/boom.ts`, `drie-d/weergave.ts`, `ui/Weergave3D.svelte`: de stand per scharnier uit `standBij` (AZ4, MR29): eerst het deksel, dan de kleppen; anders sneed een klep met venster door de bak (h20).
+- **Voorbeeld** `kern/modulair/voorbeeld-bomen.ts`: "Doos met venster" (`venster`, een klep met venster en folie).
+- **Het insnijden in het beeld** `kern/instructie/opening.ts` (`liggend`): het bovenvel van een plaat met gat wordt ingesneden met het werkstuk omgedraaid: "Draai om", de beelden van het recept met de stukken van het werkstuk (BC10), "Draai terug". Een spiegel (gat vooraf uitgesneden) krijgt geen insnijden.
+- **De spiegel als één vel** `kern/bekleding/vouwreeks.ts` (`gatRingen`), `instructie/bekleden/index.ts`, `instructie/raster.ts` (`rondGat`), `instructie/handeling.ts` (`BeeldPapier.gaten`), `instructie/controle.ts` (BC19): een gesloten ring van sneden binnen het vel (het gat van de spiegel) deelt het vel niet in panelen; het beeld tekent het vel met zijn gat (in stukken rond het gat, de hulplijnen zonder rand); BC19 telt het vel buiten zijn gat tegen de doelplaten samen. Ook gerepareerd: `heleStukken` nam bij een gedraaide plaat met gat de vorm van het eerste stuk over (het vel lag op één hoekstuk, blinde lezer: "P11 ligt verkeerd").
+- **Geesten** `instructie/camera.ts`: een plaat met gat (stukken) telt als één plaat, ook buiten de bak (V104 veralgemeend).
+- **Draai om (OM1)** `instructie/stappen.ts`: geen tweede "Draai om" als de vorige stap het deel omgedraaid liet (de onderzijde van een klep na lipje en folie: blinde lezer); een stap op een deel dat nog niet omgedraaid ligt, zonder eigen beeld "Draai om" (het lipje van een dekseltje, de folie van een dek), krijgt er een.
+- **Dek** `kern/modulair/modules.ts`, `module/dek.ts`, `instructie/modulair.ts`: alle stukken van een dek met gat (en de folie) horen bij het dek (INV2, INV4); "dek plaatsen" kent de stukken (BC22).
+- **Folie-lijmbeeld** `instructie/greep.ts`: de plaat is het actiedeel (BC21) en de zin noemt haar code (BC12); veranderde tekst `beeld.folieLijm` (nl, en).
+- Nieuwe teksten (nl, en): `hulpmiddel.folie`, `weiger.venster*`, `melding.venster-*`, `hkop.folie`, `huitleg.folie`, `beeld.folieLijm`, `beeld.folieLeggen`, `rolkort.folie`, `hulp.folie`, `box.klep.venster*`, `box.klep.folie`, `box.opbouw.magneet`, `box.opbouw.venster`, `box.opbouw.vensterFolie`.
+
+#### Tests (stap J)
+
+- Nieuw: `tests/h30-venster.test.ts` (MD25, VN1–VN6, het recept, MU42 keuzes en slepen, MU44, `rondGat`; eerst rood) en `tests/h30-venster.zwaar.test.ts` (de matrixreeks; het insnijden met omdraaien bij een klep en een dek).
+- Nieuw: `tests/ui/venster-087.spec.ts` (MU42: schakelaars, maten, slepen; schermbeelden `docs/0.8.7/png/studio/venster-folie.png` en `venster-slepen.png`).
+- Nieuwe matrixreeks `matrix087Venster()` in `tests/helpers/composities.ts` (23 ontwerpen `modulair-vn-NNN@standaard`: de paarsgewijze combinaties van MT12 met een klep, dekseltje of dichte bovenkant, om en om met folie; een klein ontwerp weigert terecht, VN2), in `tests/h27-matrix.zwaar.test.ts`. Rood eerst in het deel: INV2, INV4, BC10, BC12, BC19, BC21, BC22, BC2, BC2b; hersteld (zie boven).
+- Veranderd met reden: `tests/h20-stand-os1.test.ts` (de helper zet de stand per scharnier, zoals de Studio: `zetScharnieren(boom, open, null, scharnieren)`), `tests/h27-modulair.test.ts` (MA1: de lijst met `venster`), `tests/h27-m2.test.ts` (V81, F-5: het lijmbeeld van het lipje is niet meer het eerste beeld van de stap, want het dekseltje wordt nu eerst omgedraaid; de test zoekt het lijmbeeld, de verwachtingen blijven gelijk).
+- **De stand van de spiegel** `bekleding/vouwreeks.ts` (`plaatsBasis`): een rechthoekig vel met gat past in twee standen even goed; bij een venster uit het midden kiest de vouwreeks de stand waarin de rand van het gat op het karton van de plaat ligt (matrix: BC19 bij `modulair-vn-013`, `-065`).
+- **Kubus (J-1, blinde lezer)** `instructie/stappen.ts`: in een omgedraaide stap toont de oriëntatiekubus B onder in elk beeld na "Draai om", ook in de beelden van het bekleden (bestond al bij het binnen bekleden van een deksel).
+- **Het gat van de spiegel in elk beeld** `instructie/bekleden/index.ts`: ook in het vel naast het werkstuk (16a) en in het hele vel.
+
+#### Referenties die veranderen (W4)
+
+- `tests/referenties/modulair-theedoos.json`: "Draai de plaat om" vóór het lipje van het dekseltje (14a); het dubbele "Draai de plaat om" vóór de onderzijde valt weg; de kubus B onder.
+- `tests/referenties/modulair-luikjes.json`: het dubbele "Draai de klep om" vóór de onderzijde valt weg (10a); in stap 13 is een beeld van achter niet meer nodig (de wand B2 met opening is als geheel doorzichtig); de kubus B onder.
+- `tests/referenties/kraagdoos.json`, `o3.json`, `bakkentoren-d5.json`, `d3.json`, `d7.json`: alleen de kubus (`omgedraaid`) in de beelden van een omgedraaide stap (39 beelden in 7 referenties samen).
+- PDF nieuw: `docs/0.8.7/pdf/venster.pdf` (Doos met venster, 58 pagina's); PNG's `docs/0.8.7/png/venster/`, contactbladen `docs/0.8.7/contact/venster-01.png` … `-15.png`.
+- Schermbeelden nieuw: `docs/0.8.7/png/studio/venster-folie.png`, `venster-slepen.png`.
+- Blinde lezer: `docs/0.8.7/blind-j1/` (ronde 1), `docs/0.8.7/blind-j/` (ronde 2); zie `docs/0.8.7/blinde-lezer.md`.
+- Geen nieuwe bibliotheken (W7).
+
+### Stap K – de hele matrix, blinde lezer, paginacontrole, Engelse PDF, rekentijd (STOP 3)
+
+#### Hersteld
+
+- **Kaart Doos met venster (MU46)** `kern/templates/index.ts`: de kaart stond niet in `KAARTEN` (in stap J vergeten; Playwright vond het, de groep Modulair had 9 kaarten). Nieuwe tekst `preset.venster` (nl "Doos met venster", en "Box with a window").
+- **BC15 (SN5) bij een plaat in stukken** `instructie/controle.ts`: de spleet wordt gemeten langs de stukken van de plaat onder de helft van de strook (een klep met een venster uit het midden: het linnen ligt over drie stukken; een deurtje: één stuk, DT4). Gevonden door de matrix: `modulair-venster@groot` ("middellijn 51,95 mm naast de spleet"). Test eerst rood in `tests/h30-venster.zwaar.test.ts`. Geen beeld verandert.
+- **Namen in de PDF (eigen paginacontrole)** `pdf/handleiding.ts` (`laagNaam`, `uitslagdeelNaam`), `ui/uitslagnamen.ts`, `ui/namen.ts`:
+  - de laag van een klep, dekseltje of deurtje met nummer heet "Klep boven 2" (was "klep2.boven" in de titel van de aftekening);
+  - een deelnaam die zelf een uitslagdeel is komt er niet nog eens achter ("Binnenkruis", was "Binnenkruis kruis"; en "Inner cross", was "Inner cross kruis"), en een intern id ook niet ("Binnenlinnen", was "binnenlinnen klep1.scharnier");
+  - de onderdelenlijst en het snijoverzicht noemden "deel.KL1", "deel.KS1", "deel.DS1", "deel.MV1", "deel.MS1" (ouder dan 0.8.7: Theedoos, Doos met luikjes, de magneetvoorbeelden, Doos met venster).
+  - Nieuwe teksten (nl, en): `uitslag.deel.vel`, `uitslag.deel.binnenlinnen`, `deel.modulair.KL#`, `DS#`, `KS#`, `MV#`, `MS#`, `preset.venster`.
+
+#### Tests (stap K)
+
+- Nieuw in `tests/h27-herstel-087.test.ts` (eerst rood): de namen van de uitslagdelen (nl, en), elk kartondeel van elk voorbeeld heeft een naam, de titels van de aftekeningen noemen geen intern id, de drie kaarten van MU46.
+- Nieuw in `tests/ui/modulair-snelheid.spec.ts`: MU47, de rekentijd in de worker op de drie nieuwe kaarten.
+- Veranderd met reden (MU46, drie nieuwe kaarten in de groep Modulair; zo ook in stap G voor de kern, maar daar vergeten in Playwright): `tests/ui-boxbuilder/kaartrenderer.test.ts` (modulair 10, 30 kaarten), `tests/referenties.test.ts` (33), `tests/ui/hoofdmenu.spec.ts` (HM2: modulair 10, was 7), `tests/ui/templatekeuze.spec.ts` (8.1, TN1–TN3: 30 kaarten met de namen, was 27).
+
+#### Referenties die veranderen (W4)
+
+- Nieuw: `tests/referenties/modulair-venster.json` (de kaart Doos met venster).
+- Alle 17 PDF's in `docs/0.8.7/pdf/` opnieuw gemaakt met de code van stap K (de stappen D–J veranderden de beelden; de namen hierboven), met hun PNG's en contactbladen. Nieuw: `docs/0.8.7/pdf/magneetInzet-en.pdf` (de Engelse PDF), `docs/0.8.7/png/magneetInzet-en/`, `docs/0.8.7/contact/magneetInzet-en-01.png` … `-07.png`.
+- Schermbeeld nieuw: `docs/0.8.7/png/studio/hoofdmenu-modulair.png` (de groep Modulair, 10 kaarten).
+- Blinde lezer: `docs/0.8.7/blind-k/`; zie `docs/0.8.7/blinde-lezer.md`.
+- Geen nieuwe bibliotheken (W7).
+
+### Stap L – besluit STOP 3, opruimen, versie 0.8.7
+
+#### STOP 3 (12 dec 2026): "neem de voorstellen over"
+
+De gebruiker neemt de voorstellen van STOP 3 over. V197, V198 en V199 zijn besloten zoals voorgesteld (geen controle per onderdeel in 0.8.7; de rekentijd wordt op Windows gemeten). De vier punten van de blinde lezer met een voorstel zijn uitgevoerd:
+
+- **H-1 (ook B-10, K-2), `teken/symbolen.ts`:** het symbool "meet na" is een liniaal met maatstreepjes en een vinkje. Het was een ronde pijl; die las als "omdraaien". Het symbool staat in de legenda van elke handleiding (dat was al zo); "merk" staat in de legenda van een handleiding die het gebruikt (MH9). De blinde lezer kreeg een legenda van een handleiding zonder "merk". In de onderdelenlijst blijft het teken ⟲ achter een maat staan (tekst, geen tekening).
+- **J-9, `teken/beeld.ts` (BT3a):** vouwkarton in een kleur dicht bij karton krijgt streepjes (0,7 mm, om de rij verschoven) in plaats van stippen. Papier houdt de stippen van BT3.
+- **K-1, `kern/instructie/samenvoegen.ts`, `kern/instructie/camera.ts` (MG23):** het beeld "Smeer lijm op de bak, op de plaats van het magneetvlak" toont de lijm op de bovenkant van de magneetsteun (2 breed), met een loep op een stuk van 6 mm van de eerste strook. De steun is het actiedeel (BC21, BC25); in de loep (10:1) ligt de lijm tussen de contouren. `zetLoep` kent nu een beeld met alleen `loepPunten`. Een eerste poging met de steun als gastheer (zonder contour) gaf 17 rood in de matrix (BC21 "geen actiedeel", BC25): teruggedraaid, geen controle veranderd.
+- **K-3, `kern/instructie/magneet.ts`, `kern/instructie/vanger.ts` (MG10 g, MG22–MG24):** het beeld "controleer of de magneten aantrekken" heeft geen symbool meer (was "aandrukken").
+- **Regeldocument:** 25.2.3 (liniaal met een vinkje), BT3a (nieuw), MG10 (beeld g zonder symbool), MG23 (de lijm op de magneetsteun).
+
+#### Tests (stap L)
+
+- Nieuw `tests/h25-besluit-stop3-087.test.ts` (4 tests): het symbool "meet na" (liniaal, geen boog); stippen voor papier en streepjes voor vouwkarton.
+- `tests/h28-magneet-module.zwaar.test.ts`: K-1 (Theedoos met magneten: 3 lijmstroken van 2 × 84 op MS1, de steun is het actiedeel, de loep staat op de lijm).
+- `tests/h28-magneet-handleiding.test.ts` en `tests/h28-ladevanger.zwaar.test.ts`: het proefbeeld heeft geen symbool (was: bevat "aandrukken"). De regel is veranderd door het besluit bij K-3, niet versoepeld.
+
+#### Referenties die veranderen (W4, W9)
+
+- `magneetdoos`, `modulair-magneetInzet`, `modulair-magneetLade`: alleen de hash van het beeldmodel (K-3: het proefbeeld zonder symbool). De beelden per stap en de stuklijst zijn gelijk. De andere 30 referenties zijn gelijk.
+
+#### PDF's en beelden
+
+- Alle 18 PDF's in `docs/0.8.7/pdf/` opnieuw, met PNG's en contactbladen: de legenda van elke PDF heeft het nieuwe symbool "meet na"; de PDF's met een inzet (`bak-met-inzet`, `inzet-open`, `inzet-drie`, `magneetInzet`, `magneetInzet-en`) hebben streepjes op het vouwkarton; `theedoosMagneet` pagina 23 (19a–19c: de lijm op de magneetsteun, een andere kijkrichting voor de stap); de proefbeelden met magneten zonder symbool (`magneetInzet`, `magneetLade`, `sieradendoosVanger`, `theedoosMagneet`, `luikjesMagneet`).
+
+#### Versie en opruimen
+
+- Versie 0.8.7 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock`.
+- `CHANGELOG.md`: het blok 0.8.7.
+- Alle modules van 0.8.7 zijn `vrij` (W4); geen tijdelijke tests. Geen nieuwe bibliotheken (W7).
+
 ## 0.8.6 – 7 december 2026 – plan 0.8.6
 
 Bouwplan 0.8.6: modulaire dozen deel 2 (stappen A t/m N, branch `0.8.6-modulair`). Nieuw in de modulaire doos: de richel en vakken als steun, het vaste dek, de lade (met een volle of een gedeeltelijke opening), het dekseltje en de klep, het deurtje, een gat en een uitsparing in een wand, vaste vakken op een tussenbodem, en de grepen lipje, knop, halve maan en duimuitsparing (H27, H30). Nieuwe kaarten in de groep Modulair: Sieradendoos, Theedoos, Doos met luikjes en Ladedoos. De handleiding kan een doorsnede tonen (K7), en een voorbeeld kan als Engelse PDF. De zware matrix (MT12) toetst 840 gevallen (een ontwerp in een maat). Eén motor (G6): alles gaat langs dezelfde weg naar stuklijst, uitslagen, tekeningen en handleiding. De oude kaarten geven dezelfde uitvoer (G1), behalve de pijlen van de flappen van een schot (J-4, stap M2): de referenties `o1`, `o2`, `o4` en `scharnierdoos-li150` hebben daardoor een nieuwe hash. Geen nieuwe bibliotheken (W7). Het verslag van de blinde lezer staat in `docs/0.8.6/blinde-lezer.md`; de open voorstellen staan in `docs/status/0.8.6-modulair.md`.

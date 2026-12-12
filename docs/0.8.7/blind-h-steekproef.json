@@ -1,0 +1,156 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "05.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2a",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Teken op B en LA1 een inkeping af: 70,5 en 70,5 uit het midden, 21,5 en 18,5 hoog."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "05.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in B en LA1 een inkeping van 10,5 × 10,5 mm; pel 1,5 mm diep."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "05.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2c",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet op de magneet voor B een stip: die kant wijst straks naar de lade."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "05.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm de magneet vlak in de inkeping in B, met de stip naar boven."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "06.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg een tweede magneet op de eerste en zet er een stip op."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "06.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2f",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm de tweede magneet vlak in LA1, met de stip naar beneden."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "06.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "magneetLade",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3a",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Teken op WB1 en K4 inkepingen af: 57 uit het midden, 10,5 en 39,5 hoog."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "magneetLade",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in WB1 en K4 inkepingen van 10,5 × 10,5 mm; pel 1,5 mm diep."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "magneetLade",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3c",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet op elke magneet voor WB1 een stip: die kant wijst straks naar buiten."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "magneetLade",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm elke magneet vlak in zijn inkeping in WB1, met de stip naar buiten."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "magneetLade",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg op elke magneet een tweede magneet en zet daar een stip op."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "magneetLade",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3f",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm elke tweede magneet vlak in K4, met de stip naar beneden."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "magneetLade",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Houd K4 tegen WB1 en controleer vóór het bekleden of de magneten aantrekken."
+  }
+]

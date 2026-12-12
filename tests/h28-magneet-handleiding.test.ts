@@ -116,6 +116,27 @@ describe("MG10, MM8: het recept van de magneet", () => {
     expect(blok("K4").min[2]).toBeCloseTo(blok("B2").max[2], 6);
   });
 
+  it("Blinde lezer 0.8.6, B-1, B-2 (bouwplan 0.8.7, stap H): aftekenen (a) en de stip (e) hebben het symbool 'merk'", () => {
+    const beelden = standaard().model.stappen.find((s) => s.id === "bak.magneet")!.beelden;
+    expect(beelden[0]!.symbolen.map((x) => x.soort)).toContain("merk");
+    expect(beelden[4]!.symbolen.map((x) => x.soort)).toContain("merk");
+  });
+
+  it("Blinde lezer 0.8.6, B-3: (f) de lijm in K4 staat in de loep; (g) geen rechte pijl; K-3 (0.8.7, besluit STOP 3): geen symbool bij 'controleer'", () => {
+    const beelden = standaard().model.stappen.find((s) => s.id === "bak.magneet")!.beelden;
+    const f = beelden[5]!;
+    expect(f.loep).toBeDefined();
+    for (const l of f.lijm) {
+      const pt = l.punten!;
+      const c = pt.reduce((a, q) => [a[0] + q[0] / pt.length, a[1] + q[1] / pt.length, a[2] + q[2] / pt.length], [0, 0, 0]);
+      const m = f.loep!.midden;
+      if (l === f.lijm[0]) expect(Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2])).toBeLessThan(f.loep!.straal);
+    }
+    const g = beelden[6]!;
+    expect(g.pijlen.filter((x) => x.soort === "recht")).toEqual([]);
+    expect(g.symbolen).toEqual([]);
+  });
+
   it("MG10: een loep waar de magneet kleiner is dan 8 mm op papier (BC7)", () => {
     const beelden = standaard().model.stappen.find((s) => s.id === "bak.magneet")!.beelden;
     for (const b of beelden.filter((x) => ["beeld.magneetStip", "beeld.magneetLijmen", "beeld.magneetTweede", "beeld.magneetKlep"].includes(x.zin.sleutel))) {

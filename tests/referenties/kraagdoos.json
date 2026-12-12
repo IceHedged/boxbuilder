@@ -993,7 +993,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P8 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"]
@@ -1004,7 +1005,8 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P8 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"]
@@ -1015,7 +1017,8 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P8 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"],
@@ -1027,7 +1030,8 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P8 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"],
@@ -1039,7 +1043,8 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P8 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"],
@@ -1051,7 +1056,8 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P8 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["F", "G1", "H1", "G2", "H2"],
@@ -1138,7 +1144,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "17ef0206849d3784",
+  "hash": "da215b527fded535",
   "stappen": 12,
   "beelden": 65,
   "fouten": []

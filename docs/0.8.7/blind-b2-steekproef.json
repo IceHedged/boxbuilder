@@ -1,0 +1,35 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "luikjes",
+    "pagina": "32.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "27a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de buitenkant van de scharniersteun KS1."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "luikjes",
+    "pagina": "32.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "27b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de klep in het vak, de scharniersteun tegen de achterwand."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "luikjes",
+    "pagina": "32.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "27c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht."
+  }
+]

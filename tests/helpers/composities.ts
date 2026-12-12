@@ -139,8 +139,11 @@ export function proef(c: Compositie): Uitkomst {
   if (!o || !r) return fouten;
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
   const tk = teksten("nl");
+  const tkEn = teksten("en");
   const f = beeldproef(o, r, {
     tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
+    // HS7, V128 (bouwplan 0.8.7): BC22 ook in het Engels
+    tekstEn: (t) => zinTekst(tkEn, t as Parameters<typeof zinTekst>[1]),
     volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
     regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
@@ -193,13 +196,15 @@ import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
 import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
+import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
 
 /** MT2: de twee maten van de matrix (de binnenmaat van de basisdoos). */
 export const MODULAIR_MATEN = [
   { id: "standaard", Li: 240, Wi: 150, Hi: 100 },
   { id: "klein", Li: 192, Wi: 120, Hi: 80 },
 ] as const;
-export const MODULAIR_BASIS = ["bak", "bak-deksel", "scharnier"] as const;
+// bouwplan 0.8.7, stap G (MD23, MG17): ook de basis magneet
+export const MODULAIR_BASIS = ["bak", "bak-deksel", "scharnier", "magneet"] as const;
 export const MODULAIR_VAKKEN = { "1": [1], "2": [2], "2x2": [2, 2] } as const;
 export const MODULAIR_BAKKEN = ["geen", "een", "vakken", "bakInBak", "schuifbak"] as const;
 
@@ -233,7 +238,7 @@ export function modulaireMatrix(): Compositie[] {
         const doe = (g: Gereedschap, pad: string) => {
           o = metGereedschap(o, g, pad).o;
         };
-        doe({ soort: "basis", basis: basis === "scharnier" ? "scharnier" : "bak" }, "");
+        doe({ soort: "basis", basis: basis === "bak-deksel" ? "bak" : basis }, "");
         if (basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
         doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [...rijen]) }, "");
         doe({ soort: "niveau" }, "0.0.0");
@@ -377,6 +382,109 @@ export function matrix086(): Compositie[] {
   });
 }
 
+/**
+ * Bouwplan 0.8.7, stap G (MD23, MG17–MG21): dezelfde combinaties van MT12 met de basis magneet (een eigen reeks, zodat
+ * de nummers van MT12 gelijk blijven). Een stap die de Magneetdoos verbiedt (een lade achter, een knop voor, MG19),
+ * weigert het gereedschap, zoals in de app.
+ */
+export function matrix087Magneet(): Compositie[] {
+  return paarsgewijs086().map((c, i) => {
+    const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+    const kaart = `modulair-mg-${String(i + 1).padStart(3, "0")}`;
+    return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => maakCombinatie086({ ...c, basis: "magneet" as Combinatie086["basis"] }, maat, kaart) };
+  });
+}
+
+/**
+ * Bouwplan 0.8.7, stap H (MG22, MU41): de combinaties van MT12 met een lade, met een ladevanger op die lade (om en om
+ * magneet + magneet en magneet + staalplaatje). Een eigen reeks (ids `modulair-lv-NNN@maat`); de nummers van 0.8.6
+ * blijven gelijk (zoals V171).
+ */
+export function matrix087Vanger(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.lade !== "geen")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-lv-${String(i + 1).padStart(3, "0")}`;
+      const maak = () => {
+        const stappen = stappenCombinatie086(c);
+        const k = stappen.findIndex(([g]) => g.soort === "lade");
+        stappen.splice(k + 1, 0, [{ soort: "magneet", ...(i % 2 ? { paar: "staal" as const } : {}) }, stappen[k]![1]]);
+        return stappen.reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, kaart));
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak };
+    })
+    // alleen waar de lade er staat (in sommige combinaties weigert het gereedschap haar al, MT12)
+    .filter((x) => heeftLade(x.maak()));
+}
+
+/**
+ * MT31, MG23, MG24 (bouwplan 0.8.7, stap I): de paarsgewijze combinaties van 0.8.6 met een dekseltje, een klep of een
+ * deurtje, met een magneet erop (het gereedschap Sluiting op die cel, MU41; om en om magneet + magneet en magneet +
+ * staalplaatje). Een eigen reeks (ids `modulair-mm-NNN@maat`); de nummers van 0.8.6 blijven gelijk. Alleen waar het
+ * gereedschap ten minste één magneet aannam (een cel korter dan 60 weigert, MG23).
+ */
+export function matrix087Module(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.dek.startsWith("los") || c.dek.startsWith("klep") || c.deur !== "geen")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-mm-${String(i + 1).padStart(3, "0")}`;
+      const loop = () => {
+        const stappen = stappenCombinatie086(c);
+        const cellen = [...new Set(stappen.filter(([g]) => g.soort === "deur" || (g.soort === "dek" && /los|klep/.test(JSON.stringify(g)))).map(([, pad]) => pad))];
+        let o = basisdoos(maat, kaart);
+        for (const [g, pad] of stappen) o = metGereedschap(o, g, pad).o;
+        let aangenomen = 0;
+        for (const pad of cellen) {
+          const na = metGereedschap(o, { soort: "magneet", ...(i % 2 ? { paar: "staal" as const } : {}) }, pad);
+          if (!na.geweigerd) aangenomen++;
+          o = na.o;
+        }
+        return { o, aangenomen };
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => loop().o, aangenomen: () => loop().aangenomen };
+    })
+    .filter((x) => x.aangenomen() > 0)
+    .map(({ aangenomen: _a, ...x }) => x);
+}
+
+/**
+ * MT32, VN1–VN6 (bouwplan 0.8.7, stap J): de paarsgewijze combinaties van 0.8.6 met een dek (dicht, dekseltje of klep)
+ * op het bovenste niveau, met een venster in dat dek: om en om open en met folie (VN4). "Geen" venster zijn de
+ * combinaties van 0.8.6 zelf. Een eigen reeks (ids `modulair-vn-NNN@maat`); alleen waar het gereedschap het venster
+ * aannam (een dek kleiner dan 60 weigert, VN2; een greep of magneet te dicht bij, VN5).
+ */
+export function matrix087Venster(): Compositie[] {
+  return paarsgewijs086()
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => c.dek !== "open")
+    .map(({ c, i }) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-vn-${String(i + 1).padStart(3, "0")}`;
+      const loop = () => {
+        const stappen = stappenCombinatie086(c);
+        const pad = stappen.filter(([g]) => g.soort === "dek").map(([, p]) => p)[0]!;
+        let o = basisdoos(maat, kaart);
+        for (const [g, p] of stappen) o = metGereedschap(o, g, p).o;
+        const na = metGereedschap(o, { soort: "venster", aan: true, ...(i % 2 ? { folie: true } : {}) }, pad);
+        return { o: na.o, aangenomen: !na.geweigerd };
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, maak: () => loop().o, aangenomen: () => loop().aangenomen };
+    })
+    .filter((x) => x.aangenomen())
+    .map(({ aangenomen: _a, ...x }) => x);
+}
+
+/** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
+function heeftLade(o: Ontwerp): boolean {
+  const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>
+    !!r && Object.values(r.inhoud).some((l) => l.some((n) => n.module?.soort === "lade" || zoek(n.ruimte as never)));
+  return zoek(o.modulair?.ruimte as never);
+}
+
 export function maakCombinatie086(c: Combinatie086, maat: (typeof MODULAIR_MATEN)[number], naam: string): Ontwerp {
   return stappenCombinatie086(c).reduce((o, [g, pad]) => metGereedschap(o, g, pad).o, basisdoos(maat, naam));
 }
@@ -391,6 +499,7 @@ export function stappenCombinatie086(c: Combinatie086): [Gereedschap, string][] 
   const nv = ladeSoort === "deel" ? ladeVak! : ladeVak === "0.0" ? "0.1" : "0.0";
   const stappen: [Gereedschap, string][] = [];
   if (c.basis === "scharnier") stappen.push([{ soort: "basis", basis: "scharnier" }, ""]);
+  if ((c.basis as string) === "magneet") stappen.push([{ soort: "basis", basis: "magneet" }, ""]);
   if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
   stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
   stappen.push([{ soort: "niveau" }, `${nv}.0`], [{ soort: "hoogte", waarde: 40 }, `${nv}.0`]);
@@ -623,6 +732,33 @@ function l086(met: (naam: string, stappen: [Gereedschap, string][], maat?: (type
   ];
 }
 
+/**
+ * Bouwplan 0.8.7, stap D (MT27, MT33, het deel van de inzet): de inzet zonder uitsnede en met één open rechthoek, in de
+ * doos, in vakken (IZ16), in een losse bak, op een niveau, onder een deksel en in een scharnierdoos, elk met de
+ * gereedschappen gemaakt. De hele paarsgewijze matrix van 0.8.7 volgt in stap K.
+ */
+function d087(met: (naam: string, stappen: [Gereedschap, string][], maat?: (typeof MODULAIR_MATEN)[number]) => Compositie, twee: Vakindeling): Compositie[] {
+  const inzet = (pad: string): [Gereedschap, string] => [{ soort: "inzet" } as Gereedschap, pad];
+  const open = (pad: string, l: number, b: number): [Gereedschap, string] => [{ soort: "uitsnedes", uitsnedes: [{ vorm: "rechthoek", x: 60, y: 40, l, b, soort: "open" }] } as Gereedschap, pad];
+  const drie: [Gereedschap, string][] = [[{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, ""], [{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, ""]];
+  return [
+    met("inzet", [inzet("0.0.0")]),
+    met("inzet", [inzet("0.0.0")], MODULAIR_MATEN[1]),
+    met("inzet-open", [inzet("0.0.0"), open("0.0.0", 80, 40)]),
+    met("inzet-open", [inzet("0.0.0"), open("0.0.0", 60, 30)], MODULAIR_MATEN[1]),
+    met("inzet-drie-vakken", [...drie, inzet("0.0.0"), inzet("0.1.0"), inzet("0.2.0")]),
+    met("inzet-twee-soorten", [[{ soort: "indeling", vakindeling: twee }, ""], inzet("0.0.0"), inzet("0.1.0"), open("0.1.0", 50, 30)]),
+    met("inzet-naast-bak", [[{ soort: "indeling", vakindeling: twee }, ""], inzet("0.0.0"), [{ soort: "bak" }, "0.1.0"]]),
+    met("inzet-in-bak", [[{ soort: "bak" }, "0.0.0"], inzet("0.0.0/0.0.0")]),
+    met("inzet-onder-niveau", [[{ soort: "niveau" }, "0.0.0"], inzet("0.0.0")]),
+    met("inzet-deksel", [[{ soort: "deksel", aan: true }, ""], inzet("0.0.0")]),
+    met("inzet-scharnier", [[{ soort: "basis", basis: "scharnier" }, ""], inzet("0.0.0"), open("0.0.0", 80, 40)]),
+    // stap E (MT28, MT33): elke vorm van K6, open en met lippen (K10), de vingeruitsparing en het voorwerp
+    ...VORMEN.map(([naam, uitsnedes]) => met(`inzet-${naam}`, [inzet("0.0.0"), [{ soort: "uitsnedes", uitsnedes } as Gereedschap, "0.0.0"]])),
+    met("inzet-lippen-deksel", [[{ soort: "deksel", aan: true }, ""], inzet("0.0.0"), [{ soort: "uitsnedes", uitsnedes: [FLESJE_LIPPEN] } as Gereedschap, "0.0.0"]]),
+  ];
+}
+
 /** MT2: de voorbeelden van H27.13 en een paar gevallen die de matrix niet raakt (bak op de bodem, gelijke bakken, drie niveaus). */
 export function modulaireVoorbeelden(): Compositie[] {
   const met = (naam: string, stappen: [Gereedschap, string][], maat: (typeof MODULAIR_MATEN)[number] = MODULAIR_MATEN[0]): Compositie => ({
@@ -661,6 +797,8 @@ export function modulaireVoorbeelden(): Compositie[] {
     ...k086(met, twee),
     // bouwplan 0.8.6, stap L (K5, MR27, LC1–LC4, DK4, DK7): vaste vakken op een tussenbodem
     ...l086(met),
+    // bouwplan 0.8.7, stap D (H29): de inzet
+    ...d087(met, twee),
   ];
 }
 

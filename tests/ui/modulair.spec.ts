@@ -48,8 +48,9 @@ test.beforeEach(async ({ page }) => {
 test("MU1: Niveau (N) en Bak (K) alleen bij een modulaire doos; Vrij boetseren is daar grijs met de reden", async ({ page }) => {
   await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(10);
   await nieuwOntwerp(page, "modulair", "naaidoos");
-  // 0.8.6 stap J (MU18): ook Deurtje (U): 16 (was 15)
-  await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(16);
+  // 0.8.6 stap J (MU18): ook Deurtje (U): 16 (was 15); 0.8.7 stap F (MU34, de inzet is vrij): ook Inzet (X): 17
+  await expect(gereedschap(page).locator("[data-gereedschap]")).toHaveCount(17);
+  await expect(gereedschap(page).locator('[data-gereedschap="inzet"]')).toHaveCount(1);
   await expect(gereedschap(page).locator('[data-gereedschap="deur"]')).toHaveCount(1);
   await expect(gereedschap(page).locator('[data-gereedschap="vrij"]')).toBeDisabled();
   await expect(gereedschap(page).locator('[data-gereedschap="vrij"]')).toHaveAttribute("data-tip", /modulaire doos/);

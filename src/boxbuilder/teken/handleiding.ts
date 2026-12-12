@@ -97,8 +97,18 @@ export interface PapierInfo {
   vlakken: string[];
 }
 
+/** H29, MD22 (bouwplan 0.8.7): een soort vouwkarton op het voorblad, met de regels van zijn delen. */
+export interface VouwkartonInfo {
+  naam: string;
+  kleur: string;
+  vellen: string;
+  delen: string[];
+}
+
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
-export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string): string {
+export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string): string {
+  // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
+  if (naam && tk.t(naam) !== naam) return tk.t(naam);
   const eigen = `deel.${template}.${code}`;
   const tekstEigen = tk.t(eigen);
   return tekstEigen === eigen ? tk.t(`deel.${code}`) : tekstEigen;
@@ -173,7 +183,7 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
   koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
   y += 4;
   for (const r of regels) {
-    const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c)))].join(" / ");
+    const namen = [...new Set(r.codes.map((c) => deelNaamVan(tk, template, c, r.namen?.[c])))].join(" / ");
     const naamRegels = breek(namen, kol[2]! - kol[1]! - 1, 2.2);
     const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
     const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
@@ -199,6 +209,7 @@ export function voorbladTemplate(
   papier: PapierInfo[],
   grijsbord: string[] = [],
   kaart = `template.${r.template}`,
+  vouwkarton: VouwkartonInfo[] = [],
 ): string {
   const g = tk.g;
   const uit: string[] = [];
@@ -216,7 +227,7 @@ export function voorbladTemplate(
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
     const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
-    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
+    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
     if (d.eigenMaat && d.parameter) {
       // H14, E4: icoon van de uitzondering en de parametrische maat
       uit.push(tekst(MARGE - 4, y, "◆", grootte, `fill="${ACCENT}"`));
@@ -234,6 +245,22 @@ export function voorbladTemplate(
       uit.push(tekst(MARGE + 52, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.6));
       uit.push(tekst(MARGE + 76, y, p.vellen, 2.6));
       y += 3.6;
+    }
+  }
+  // H29, MD22 (bouwplan 0.8.7): het vouwkarton als eigen groep, met de delen (VK1 Inzet: l × b, n×) en de vellen
+  if (vouwkarton.length) {
+    y += 2;
+    uit.push(tekst(MARGE, y, tk.t("stuklijst.vouwkarton"), 3.6, 'font-weight="bold"'));
+    y += 5;
+    for (const v of vouwkarton) {
+      uit.push(`<circle cx="${MARGE + 1.2}" cy="${n3(y - 1)}" r="1.2" fill="${v.kleur}" stroke="#555" stroke-width="0.15"/>`);
+      uit.push(tekst(MARGE + 4, y, v.naam, 2.6, 'font-weight="bold"'));
+      uit.push(tekst(MARGE + 76, y, v.vellen, 2.6));
+      y += 3.6;
+      for (const d of v.delen) {
+        uit.push(tekst(MARGE + 4, y, d, 2.6));
+        y += 3.6;
+      }
     }
   }
   // GB4: de vellen grijsbord ("Grijsbord: 4 × A5, 1 × A4, dikte 2") en een melding voor een te groot deel
@@ -259,7 +286,8 @@ export function voorbladTemplate(
   // H28, MG4 (MM6): de magneten en staalplaatjes staan onder Hulpmiddelen ("4 magneten blok 10 × 10 × 1,5")
   for (const h of r.hulpmiddelen ?? []) overig.push(hulpmiddelRegel(h, tk));
   // H28, MG11 (MM11): heeft het ontwerp magneten, dan één regel over veiligheid
-  if (r.magneet) overig.push(tk.t("magneet.veiligheid"));
+  // MG25 (bouwplan 0.8.7): ook bij een ladevanger, en één regel voor alle magneten samen
+  if (r.magneet || r.vangers?.length) overig.push(tk.t("magneet.veiligheid"));
   if (overig.length) {
     y += 2;
     uit.push(tekst(MARGE, y, tk.t("handleiding.overig"), 3.6, 'font-weight="bold"'));

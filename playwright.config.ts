@@ -1,17 +1,23 @@
 // Bouwplan H1: Playwright voor de UI-rooktest. Gebruikt de Edge van Windows (geen browser downloaden).
+// Bouwplan 0.8.7, CL4: op Windows en in de CI blijft het Edge; op Linux (de cloudsessie) de Chrome van CHROME_PATH.
 import { defineConfig } from "@playwright/test";
+
+const opLinux = process.platform !== "win32" && !process.env.CI;
+// Zoals op de CI-runner: geen grafische kaart (software-rendering).
+const args = ["--disable-gpu"];
+const browser = opLinux
+  ? { launchOptions: { args, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) } }
+  : { channel: "msedge", launchOptions: { args } };
 
 export default defineConfig({
   testDir: "tests/ui",
   timeout: 30_000,
   use: {
     baseURL: "http://localhost:4173",
-    channel: "msedge",
+    ...browser,
     locale: "nl-NL",
     // Plan 0.7, 3.1: de Boxbuilder-tests starten direct in Boxbuilder (keuze onthouden); tests/ui/start.spec.ts test het startvenster.
     storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "boxbuilder" }] }] },
-    // Zoals op de CI-runner: geen grafische kaart (software-rendering).
-    launchOptions: { args: ["--disable-gpu"] },
   },
   // Plan 0.7, 3.4: de snelheidstest draait als laatste en alleen (zie tests/ui/stab-snelheid.spec.ts).
   projects: [

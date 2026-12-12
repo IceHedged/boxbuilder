@@ -10,7 +10,9 @@
 
   const g = (w: number) => getal(taal.huidig, w);
   /** Naam van een deel; per template mag een code een eigen naam hebben (deel.<template>.<code>). */
-  function naam(code: string): string {
+  function naam(code: string, sleutel?: string): string {
+    // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
+    if (sleutel && t(sleutel as Sleutel) !== sleutel) return t(sleutel as Sleutel);
     const groep = template.startsWith("chitsu") ? "chitsu" : template;
     const eigen = `deel.${groep}.${code}`;
     const tekst = t(eigen as Sleutel);
@@ -36,7 +38,7 @@
           <th>
             {#if d.eigenMaat}<span class="icoon" data-tip={t("stuklijst.eigenMaat")}>◆</span>{/if}{d.label}
           </th>
-          <td>{naam(d.code)}</td>
+          <td>{naam(d.code, d.naam)}</td>
           <td class="getal">{d.aantal}×</td>
           <td class="getal">
             {g(d.lengte)} × {g(d.breedte)}{#if d.vorm}<span class="vorm" data-vorm={vormNaam(d.vorm)}>&nbsp;({t(`vorm.${vormNaam(d.vorm)}` as Sleutel)})</span>{/if}{#if d.dikte !== dikte}<span class="dikte"> (t {g(d.dikte)})</span>{/if}

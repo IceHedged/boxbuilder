@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>o4 – Snijoverzicht grijsbord</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="18" font-family="sans-serif" font-size="7" font-weight="bold">Snijoverzicht grijsbord</text>
+<text x="10" y="25" font-family="sans-serif" font-size="3" fill="#444">Elk formaat één keer, alle delen op dezelfde schaal. × n = zo vaak snijden.</text>
+<rect x="10" y="32" width="49.168" height="37.832" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K1, K3"/>
+<text x="34.584" y="50.316" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K1, K3</text>
+<text x="34.584" y="54.216" font-family="sans-serif" font-size="2.55" text-anchor="middle">180 × 138,5</text>
+<text x="60.668" y="38.5" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="73.168" y="32" width="49.168" height="35.237" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K2"/>
+<text x="97.753" y="49.019" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K2</text>
+<text x="97.753" y="52.919" font-family="sans-serif" font-size="2.55" text-anchor="middle">180 × 129</text>
+<rect x="10" y="73.832" width="47.53" height="35.237" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="RA"/>
+<text x="33.765" y="90.851" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">RA</text>
+<text x="33.765" y="94.751" font-family="sans-serif" font-size="2.55" text-anchor="middle">174 × 129</text>
+<rect x="71.53" y="73.832" width="46.437" height="35.511" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="A, T"/>
+<text x="94.748" y="90.988" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">A, T</text>
+<text x="94.748" y="94.888" font-family="sans-serif" font-size="2.55" text-anchor="middle">170 × 130</text>
+<text x="119.466" y="80.332" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="10" y="113.343" width="44.798" height="33.325" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="LB"/>
+<text x="32.399" y="129.406" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">LB</text>
+<text x="32.399" y="133.306" font-family="sans-serif" font-size="2.55" text-anchor="middle">164 × 122</text>
+<rect x="68.798" y="113.343" width="35.511" height="35.237" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="RZ"/>
+<text x="86.553" y="130.362" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">RZ</text>
+<text x="86.553" y="134.262" font-family="sans-serif" font-size="2.55" text-anchor="middle">130 × 129</text>
+<text x="105.808" y="119.843" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="118.308" y="113.343" width="49.168" height="21.716" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K4"/>
+<text x="142.893" y="123.601" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K4</text>
+<text x="142.893" y="127.501" font-family="sans-serif" font-size="2.55" text-anchor="middle">180 × 79,5</text>
+<rect x="10" y="152.58" width="47.53" height="22.399" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="RV"/>
+<text x="33.765" y="163.18" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">RV</text>
+<text x="33.765" y="167.08" font-family="sans-serif" font-size="2.55" text-anchor="middle">174 × 82</text>
+<rect x="71.53" y="152.58" width="35.374" height="21.443" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="SK"/>
+<text x="89.217" y="162.702" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">SK</text>
+<text x="89.217" y="166.602" font-family="sans-serif" font-size="2.55" text-anchor="middle">129,5 × 78,5</text>
+<rect x="10" y="178.979" width="49.168" height="13.385" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K0"/>
+<text x="34.584" y="185.072" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K0</text>
+<text x="34.584" y="188.972" font-family="sans-serif" font-size="2.55" text-anchor="middle">180 × 49</text>
+<rect x="73.168" y="178.979" width="45.891" height="11.746" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="LV"/>
+<text x="96.114" y="184.252" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">LV</text>
+<text x="96.114" y="188.152" font-family="sans-serif" font-size="2.55" text-anchor="middle">168 × 43</text>
+<text x="120.559" y="185.479" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="133.059" y="178.979" width="33.325" height="11.746" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="LZ"/>
+<text x="149.722" y="184.252" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">LZ</text>
+<text x="149.722" y="188.152" font-family="sans-serif" font-size="2.55" text-anchor="middle">122 × 43</text>
+<text x="167.884" y="185.479" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<text x="186" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Code</text>
+<text x="202" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Naam</text>
+<text x="234" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Maat</text>
+<text x="256" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Aantal</text>
+<text x="264" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Dikte</text>
+<text x="271" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Vel</text>
+<text x="279" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Loop</text>
+<text x="186" y="40" font-family="sans-serif" font-size="2.2" >K1, K3</text>
+<text x="234" y="40" font-family="sans-serif" font-size="2.2" >180 × 138,5</text>
+<text x="256" y="40" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="40" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="40" font-family="sans-serif" font-size="2.2" >1, 2</text>
+<text x="279" y="40" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="40" font-family="sans-serif" font-size="2.2" >Bodemplaat kast /</text>
+<text x="202" y="42.8" font-family="sans-serif" font-size="2.2" >Dekselplaat kast</text>
+<text x="186" y="47" font-family="sans-serif" font-size="2.2" >K2</text>
+<text x="234" y="47" font-family="sans-serif" font-size="2.2" >180 × 129</text>
+<text x="256" y="47" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="47" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="47" font-family="sans-serif" font-size="2.2" >3</text>
+<text x="279" y="47" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="47" font-family="sans-serif" font-size="2.2" >Rug</text>
+<text x="186" y="51.2" font-family="sans-serif" font-size="2.2" >RA</text>
+<text x="234" y="51.2" font-family="sans-serif" font-size="2.2" >174 × 129</text>
+<text x="256" y="51.2" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="51.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="51.2" font-family="sans-serif" font-size="2.2" >4</text>
+<text x="279" y="51.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="51.2" font-family="sans-serif" font-size="2.2" >Achterwand romp</text>
+<text x="186" y="55.4" font-family="sans-serif" font-size="2.2" >A, T</text>
+<text x="234" y="55.4" font-family="sans-serif" font-size="2.2" >170 × 130</text>
+<text x="256" y="55.4" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="55.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="55.4" font-family="sans-serif" font-size="2.2" >5, 6</text>
+<text x="279" y="55.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="55.4" font-family="sans-serif" font-size="2.2" >Bodem / Tussenbodem</text>
+<text x="186" y="59.6" font-family="sans-serif" font-size="2.2" >LB</text>
+<text x="234" y="59.6" font-family="sans-serif" font-size="2.2" >164 × 122</text>
+<text x="256" y="59.6" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="59.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="59.6" font-family="sans-serif" font-size="2.2" >7</text>
+<text x="279" y="59.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="59.6" font-family="sans-serif" font-size="2.2" >Bodem lade</text>
+<text x="186" y="63.8" font-family="sans-serif" font-size="2.2" >RZ</text>
+<text x="234" y="63.8" font-family="sans-serif" font-size="2.2" >130 × 129</text>
+<text x="256" y="63.8" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="63.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="63.8" font-family="sans-serif" font-size="2.2" >8, 9</text>
+<text x="279" y="63.8" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="63.8" font-family="sans-serif" font-size="2.2" >Zijwand romp</text>
+<text x="186" y="68" font-family="sans-serif" font-size="2.2" >K4</text>
+<text x="234" y="68" font-family="sans-serif" font-size="2.2" >180 × 79,5</text>
+<text x="256" y="68" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="68" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="68" font-family="sans-serif" font-size="2.2" >10</text>
+<text x="279" y="68" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="68" font-family="sans-serif" font-size="2.2" >Bovenklep</text>
+<text x="186" y="72.2" font-family="sans-serif" font-size="2.2" >RV</text>
+<text x="234" y="72.2" font-family="sans-serif" font-size="2.2" >174 × 82</text>
+<text x="256" y="72.2" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="72.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="72.2" font-family="sans-serif" font-size="2.2" >11</text>
+<text x="279" y="72.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="72.2" font-family="sans-serif" font-size="2.2" >Voorwand boven</text>
+<text x="186" y="76.4" font-family="sans-serif" font-size="2.2" >SK</text>
+<text x="234" y="76.4" font-family="sans-serif" font-size="2.2" >129,5 × 78,5</text>
+<text x="256" y="76.4" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="76.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="76.4" font-family="sans-serif" font-size="2.2" >8</text>
+<text x="279" y="76.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="76.4" font-family="sans-serif" font-size="2.2" >Kort schot</text>
+<text x="186" y="80.6" font-family="sans-serif" font-size="2.2" >K0</text>
+<text x="234" y="80.6" font-family="sans-serif" font-size="2.2" >180 × 49</text>
+<text x="256" y="80.6" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="80.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="80.6" font-family="sans-serif" font-size="2.2" >10</text>
+<text x="279" y="80.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="80.6" font-family="sans-serif" font-size="2.2" >Onderklep</text>
+<text x="186" y="84.8" font-family="sans-serif" font-size="2.2" >LV</text>
+<text x="234" y="84.8" font-family="sans-serif" font-size="2.2" >168 × 43</text>
+<text x="256" y="84.8" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="84.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="84.8" font-family="sans-serif" font-size="2.2" >11, 12</text>
+<text x="279" y="84.8" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="84.8" font-family="sans-serif" font-size="2.2" >Voor- en achterkant lade</text>
+<text x="186" y="89" font-family="sans-serif" font-size="2.2" >LZ</text>
+<text x="234" y="89" font-family="sans-serif" font-size="2.2" >122 × 43</text>
+<text x="256" y="89" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="89" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="89" font-family="sans-serif" font-size="2.2" >7, 9</text>
+<text x="279" y="89" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="89" font-family="sans-serif" font-size="2.2" >Zijkant lade</text>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">o4 · Boxbuilder · pagina 2 van 41</text>
+</svg>

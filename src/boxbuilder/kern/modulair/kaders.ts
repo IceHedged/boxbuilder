@@ -7,6 +7,8 @@ import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
+import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
+import { vouwkartonVan } from "../vouwkarton";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -17,7 +19,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal";
+export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -95,6 +97,13 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
             if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
           }
         }
+        // IZ7, IZ8, IZ13, IZ15 (bouwplan 0.8.7): de kaders van de inzet in de cel; IZ8, V147: het eerste vel van het vouwkarton
+        if (n.inzet) {
+          const i = n.inzet;
+          const opties = { ...(i.bron.speling ? { speling: i.bron.speling.waarde } : {}), ...(i.bron.hoogte?.status === "vastgezet" ? { hoogte: i.bron.hoogte.waarde } : {}) };
+          const vel = vouwkartonVan(o, i.bron.materiaal).vellen[0];
+          for (const f of inzetKaders(i.cel, opties, i.bron.uitsnedes, vel)) uit.push({ code: f.code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...f.waarden } });
+        }
         if (!n.lade) continue;
         // GP3, V86 (stap K): de halve maan past in het front van de lade (OP3)
         if (n.lade.bron.greep === "halveMaan") {
@@ -115,6 +124,48 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
           const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
           if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
         }
+      }
+    }
+  }
+  return uit;
+}
+
+/**
+ * HS9, V110 (bouwplan 0.8.7, voorlopig V140): wat de boog van een halve maan of duimuitsparing nog raakt, als melding
+ * (geen weigering): (a) een schot in de losse bak dat de korte wand onder de duimuitsparing raakt (zijn vlak ligt
+ * binnen de straal van het midden); (b) de arm van het binnenkruis: die eindigt o − 2 onder de bovenrand (2 onder de
+ * omslag); een straal groter dan o − 2 snijdt in de arm, die geen boog heeft.
+ */
+export function straalMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): { code: string; waarden: Record<string, number> }[] {
+  const om = o.instellingen.o ?? standaardInstellingen.o;
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  const eps = 1e-9;
+  const kruis = (r: RuimteMaten, v: { rij: number; vak: number }, n: { niveau: number }, straal: number) => {
+    if (straal > om - 2 + eps) uit.push({ code: "kader-straalKruis", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: om - 2 } });
+  };
+  for (const r of alleRuimteMaten(doos)) {
+    for (const v of r.vakken) {
+      for (const n of v.niveaus) {
+        if (n.lade?.bron.greep === "halveMaan") kruis(r, v, n, n.lade.bron.straal?.waarde ?? HALVE_MAAN);
+        if (!n.bak?.bron.duim) continue;
+        const straal = n.bak.bron.straal?.waarde ?? HALVE_MAAN;
+        kruis(r, v, n, straal);
+        // (a) de korte wand: B (achter, voor: langs x) of C (links, rechts: langs y), zoals de bak (modules.ts)
+        const b = n.bak.maten.bak;
+        const kortB = !(b.A.lengte >= b.A.breedte);
+        const rm = n.bak.ruimte;
+        const L = rm.netto.lengte;
+        const W = rm.netto.breedte;
+        const midden = kortB ? L / 2 : W / 2;
+        const randen = rm.vakken.flatMap((iv) => {
+          const aanWand = kortB ? iv.y < eps || iv.y + iv.h > W - eps : iv.x < eps || iv.x + iv.b > L - eps;
+          if (!aanWand) return [];
+          const [a, z, eind] = kortB ? [iv.x, iv.x + iv.b, L] : [iv.y, iv.y + iv.h, W];
+          return [a, z].filter((e) => e > eps && e < eind - eps);
+        });
+        if (!randen.length) continue;
+        const afstand = Math.min(...randen.map((e) => Math.abs(e - midden)));
+        if (straal >= afstand - eps) uit.push({ code: "kader-straalSchot", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: Math.max(0, Math.ceil(afstand * 2 - eps) / 2 - 0.5) } });
       }
     }
   }

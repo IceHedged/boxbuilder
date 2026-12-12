@@ -99,6 +99,43 @@ function opLijn(p: Punt, q: Punt, r: Punt): number | null {
   return d < 1e-3 ? t : null;
 }
 
+/**
+ * VN3 (stap J): de gesloten ringen van sneden binnen de contour van een uitslag (het vooraf uitgesneden gat van een
+ * spiegel). Elke ring: zijn sneden en zijn hoekpunten op volgorde.
+ */
+export function gatRingen(u: Uitslagdeel): { lijnen: Lijn[]; punten: Punt[] }[] {
+  const sneden = u.sneden ?? [];
+  const gelijk = (a: Punt, b: Punt) => Math.hypot(a.x - b.x, a.y - b.y) < EPS;
+  const binnen = (p: Punt) => binnenVeelhoek(u.contour, p.x, p.y) && u.contour.every((a, i) => opLijn(a, u.contour[(i + 1) % u.contour.length]!, p) === null);
+  const buren = (s: Lijn, q: Punt) => sneden.filter((x) => x !== s && (gelijk(x.van, q) || gelijk(x.naar, q)));
+  const kandidaat = new Set(sneden.filter((s) => binnen(s.van) && binnen(s.naar) && buren(s, s.van).length === 1 && buren(s, s.naar).length === 1));
+  const uit: { lijnen: Lijn[]; punten: Punt[] }[] = [];
+  const gezien = new Set<Lijn>();
+  for (const s0 of kandidaat) {
+    if (gezien.has(s0)) continue;
+    const lijnen = [s0];
+    const punten = [s0.van];
+    let s = s0;
+    let p = s0.naar;
+    let dicht = false;
+    for (let n = 0; n < sneden.length; n++) {
+      if (gelijk(p, s0.van)) {
+        dicht = true;
+        break;
+      }
+      const v = buren(s, p)[0];
+      if (!v || !kandidaat.has(v) || lijnen.includes(v)) break;
+      punten.push(p);
+      lijnen.push(v);
+      p = gelijk(v.van, p) ? v.naar : v.van;
+      s = v;
+    }
+    for (const l of lijnen) gezien.add(l);
+    if (dicht && lijnen.length >= 3) uit.push({ lijnen, punten });
+  }
+  return uit;
+}
+
 export function binnenVeelhoek(p: Punt[], x: number, y: number): boolean {
   let in_ = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -160,11 +197,14 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   // krijgt een snede naar die punt: zo is elke omslag een eigen paneel, en blijft het vlak één paneel.
   const BIJ_PUNT = 5;
   // BK4: de inkepingen binnen de contour (op de bissectrice van een hoek, tot t van het hoekpunt) zijn sneden
-  for (const s of u.sneden ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
+  // VN3 (stap J): een gesloten ring van sneden binnen de contour (het vooraf uitgesneden gat van een spiegel) deelt het
+  // vel niet op: het vel blijft één paneel, zoals bij de randen van een gat (OP6)
+  const ring = new Set<Lijn>(gatRingen(u).flatMap((r) => r.lijnen));
+  for (const s of u.sneden ?? []) if (!ring.has(s)) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
   const puntBij = (p: Punt): Punt | undefined => {
     let best: Punt | undefined;
     let d = BIJ_PUNT;
-    for (const q of (u.sneden ?? []).flatMap((s) => [s.van, s.naar])) {
+    for (const q of (u.sneden ?? []).filter((s) => !ring.has(s)).flatMap((s) => [s.van, s.naar])) {
       const a = Math.hypot(q.x - p.x, q.y - p.y);
       if (a > EPS && a <= d) {
         d = a;
@@ -430,9 +470,14 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
   for (const [id, delen] of stukken) {
     const min: Vec3 = [0, 1, 2].map((k) => Math.min(...delen.map((d) => d.min[k]!))) as Vec3;
     const max: Vec3 = [0, 1, 2].map((k) => Math.max(...delen.map((d) => d.max[k]!))) as Vec3;
-    const { stuk: _stuk, ...rest } = delen[0]!;
+    const { stuk: _stuk, vorm: _vorm, ...rest } = delen[0]!;
     void _stuk;
-    uit.push({ ...rest, id, min, max });
+    // VN3 (stap J): een gedraaide plaat (de klep, omgedraaid): de vormen van de stukken samen, met hun ene matrix (niet
+    // de vorm van het eerste stuk alleen)
+    const vormen = delen.map((d) => d.vorm);
+    const zelfde = vormen.every((v) => v && v.matrix.every((w, i) => Math.abs(w - vormen[0]!.matrix[i]!) < 1e-9) && !v.prisma);
+    const vorm = vormen[0] && zelfde ? { min: [0, 1, 2].map((k) => Math.min(...vormen.map((v) => v!.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...vormen.map((v) => v!.max[k]!))) as Vec3, matrix: vormen[0].matrix } : undefined;
+    uit.push({ ...rest, id, min, max, ...(vorm ? { vorm } : {}) });
     const samen = new Set(delen.flatMap((d) => [...(zijden.get(d.id) ?? [])]));
     if (samen.size) z.set(id, samen);
   }
@@ -465,7 +510,7 @@ function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen, apart = false): { n:
 }
 
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet): { score: number; m: Mat }[] {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet, gatRand?: { punten: Punt[]; stukken: Blok3D[] }): { score: number; m: Mat }[] {
   const alle: { score: number; m: Mat }[] = [];
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
@@ -492,6 +537,10 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
   const inPaneel = monsters0.filter((q) => binnenVeelhoek(basis.punten, q.x, q.y));
   const monsters = inPaneel.length >= 3 ? inPaneel : monsters0;
   const naast = (m: Mat) => monsters.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), lichamen), 0) / monsters.length;
+  // VN3 (stap J): een vel met een gat (de spiegel) ligt met de rand van zijn gat op het karton van de plaat met gat (de
+  // stukken): een rechthoekig vel past in twee standen even goed, maar bij een venster uit het midden alleen in één
+  const stukLichamen = (gatRand?.stukken ?? []).map(lichaamVan);
+  const gatNaast = (m: Mat) => (gatRand && stukLichamen.length ? gatRand.punten.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), stukLichamen), 0) : 0);
   const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
     // assen in het vlak van de groep
@@ -568,7 +617,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
           // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
           // (de echte oppervlakte van het paneel: een driehoek vult de helft van zijn omhulling)
           const rand = (g.opp ?? Infinity) < 0.5 * Math.abs(oppervlak2(basis.punten)) ? 30 : 0;
-          const s = score + boven + rand + naast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          const s = score + boven + rand + naast(mm) + 10 * gatNaast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
         }
@@ -633,7 +682,18 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const [y0, y1, ky] = grens("y");
     return kx || ky ? { id: p.id, punten: p.punten.map((q) => ({ x: Math.min(x1, Math.max(x0, q.x)), y: Math.min(y1, Math.max(y0, q.y)) })) } : p;
   };
-  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)));
+  // VN3: de punten net buiten het gat van een spiegel (0,5 van het midden van elke rand), voor plaatsBasis
+  const gatPunten = gatRingen(u).flatMap((g) => {
+    const c = g.punten.reduce((a, q) => ({ x: a.x + q.x / g.punten.length, y: a.y + q.y / g.punten.length }), { x: 0, y: 0 });
+    return g.punten.map((a, i) => {
+      const b = g.punten[(i + 1) % g.punten.length]!;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const d = Math.hypot(mid.x - c.x, mid.y - c.y) || 1;
+      return { x: mid.x + ((mid.x - c.x) / d) * 0.5, y: mid.y + ((mid.y - c.y) / d) * 0.5 };
+    });
+  });
+  const stukken = skelet0.filter((b) => b.stuk !== undefined && zijden.has(b.stuk));
+  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)), gatPunten.length && stukken.length ? { punten: gatPunten, stukken } : undefined);
   // VK4, N57 (plan 0.8.1, P3): een strook staat niet ondersteboven: de stand waarbij een groot deel van het platte vel
   // (meer dan 0,4 × de hoogte van de uitslag: de binnenkant van een kraag) onder het karton uitsteekt, komt achteraan
   const onderKarton = (m: Mat): boolean => {
@@ -704,8 +764,11 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // H2, BK1, OP2 (stap I): een strook rondom met openingen: de panelen staan in de volgorde achter, rechts, voor, links,
   // vanaf de naad achter-links (de overlap). Bij gelijke wanden tegenover elkaar past de strook ook 180° gedraaid; dan
   // ligt een inkeping op de verkeerde wand. De stand met de overlap op de hoek achter-links (kleinste x en z) telt.
-  // Alleen bij een wand met een gedeeltelijke opening (blokken met `stuk`, OP7); een volle opening houdt haar stand (G1).
-  const naad = u.naam === "strook" && skelet0.some((b) => b.stuk) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
+  // HS5, V99 (bouwplan 0.8.7): ook bij een wand met een volle opening (eerst alleen een gedeeltelijke opening, OP7).
+  // Voorlopig (W6): niet bij de romp van de ladekast (o3, o4: het ladevak), die V99 niet noemt; die houdt zijn stand (G1).
+  // En niet als de opening in een wand aan de naad ligt (achter of links): de overlap zou in de opening vallen (V132).
+  const volleNaad = !!u.volleOpening?.length && !String(u.laag).startsWith("romp.") && !u.volleOpening.some((w) => w === "achter" || w === "links");
+  const naad = u.naam === "strook" && (skelet0.some((b) => b.stuk) || volleNaad) && (u.sneden?.length || u.gatRanden?.length) ? u.flappen.find((f) => f.naad === "achter-links") : undefined;
   const naadAf = (lijst0: Geplaatst[]): number => {
     if (!naad) return 0;
     const c = naad.vorm.reduce((a, q) => ({ x: a.x + q.x / naad.vorm.length, y: a.y + q.y / naad.vorm.length }), { x: 0, y: 0 });
@@ -837,9 +900,15 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // VK4c (plan 0.8.1, P3): de kraag rolt tot een regelmatige n-hoek: elke volgende wand maakt dezelfde hoek als de
         // vorige wand (de laatste wand is breder door de overlap en past anders het best onder een andere hoek)
         const vorige = soort === "veelhoekKraag" && wand && ouder.scharnier && Math.abs(ouder.scharnier.van.x - ouder.scharnier.naar.x) < EPS && Math.abs(ouder.hoek) > 1e-6 ? ouder.hoek : undefined;
-        for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6)) probeer(h, 0);
+        const xs = u.contour.map((q) => q.x);
+        const eindStrook = P.punten.some((q) => Math.abs(q.x - Math.min(...xs)) < EPS || Math.abs(q.x - Math.max(...xs)) < EPS);
+        // HS5, V99 (BK1): bij een strook met de naad achter-links gaat een smalle omslag om de opening 180° om de rand
+        // (om de dikte); hij blijft niet plat en gaat niet haaks. De overlap aan het eind van de strook valt hier niet onder,
+        // en een gedeeltelijke opening (OP7) houdt haar vouw (G1).
+        const nietPlat = naad !== undefined && !skelet0.some((b) => b.stuk) && smal && aanRand && !eindStrook;
+        for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6) && !nietPlat) probeer(h, 0);
         const haaks = best;
-        if (!wand) for (const kant of [1, -1]) probeer(Math.PI, (kant * t) / 2);
+        if (!wand) for (const kant of [1, -1]) for (const r of nietPlat ? [Math.PI, -Math.PI] : [Math.PI]) probeer(r, (kant * t) / 2);
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;

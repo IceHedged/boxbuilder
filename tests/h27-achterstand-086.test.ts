@@ -51,18 +51,20 @@ describe("B1 (AR4, MU14): het register; de Studio toont een module met de status
       ["lade", "vrij"],
       ["klep", "vrij"],
       ["deurtje", "vrij"],
+      // bouwplan 0.8.7 (AR4): een nieuwe module begint als proef; de inzet is vrij sinds stap F (MU34–MU45)
+      ["inzet", "vrij"],
     ]);
-    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje"]);
+    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet"]);
   });
   it("elk modulair gereedschap hoort bij een module uit het register", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"] });
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] });
     for (const id of Object.values(GEREEDSCHAP_MODULE).flat()) expect(MODULES.some((m) => m.soort.id === id), id).toBe(true);
   });
   it("de gereedschappen van vrije modules zijn zichtbaar; van een proefmodule alleen met ?proef=1", () => {
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "losseBak" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "deur", "greep"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
   });
   it("?proef=1 in het adres zet de proefmodules aan; elke andere waarde niet", () => {
     expect(proefAan("?proef=1")).toBe(true);
@@ -133,7 +135,8 @@ describe("B4 (MH9): drie nieuwe symbolen: dubbele pijl heen en terug, merk (potl
   const k = { actie: KLEUR.actie, lijm: KLEUR.lijm };
   it("de vaste set blijft gelijk; de twee nieuwe symbolen tekenen iets en hebben een tekst", () => {
     expect(SYMBOLEN).toEqual(["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"]);
-    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag"]);
+    // bouwplan 0.8.7, stap D (IZ10): het symbool "ril" komt erbij, in de legenda alleen als het gebruikt wordt
+    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag", "ril"]);
     for (const s of SYMBOLEN_EXTRA) {
       expect(symboolSvg(s, 0, 0, 6, k), s).toContain(`data-symbool="${s}"`);
       expect(heeft(`symbool.${s}`), s).toBe(true);

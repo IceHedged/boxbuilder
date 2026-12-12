@@ -1,0 +1,42 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "zin": "Stap 5a (mes): snijd deel VK1 uit langs de dikke oranje contour, een rechthoek van 266,5 mm (linker voorrand) bij 196,5 mm (rechter voorrand) met op elk van de vier hoeken een uitsparing (inkeping), zodat aan de randen flappen/lipjes ontstaan.",
+    "onduidelijk": "Het materiaal van VK1 staat niet in de legenda: het vlak is lichtbeige met een stippelpatroon, geen grijs (grijsbord), geen papierkleur en geen weefsel. Ik weet dus niet of het karton of papier is. De maten van de hoekuitsparingen staan niet in het beeld."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "zin": "Stap 5b (mes): snijd in het midden van VK1 een rechthoekig venster uit (dikke oranje contour, lengte 122 mm) en haal het losgesneden stuk eruit (oranje pijl omhoog = verplaatsen); de loep (2:1) geeft de maten 38, 43 en 42 mm bij de linkerkant van het venster.",
+    "onduidelijk": "Waar de maten 38, 43 en 42 precies tussen liggen is niet duidelijk: ze lijken van de linkerkant van het venster naar verschillende lijnen te lopen, en in de loep staat een dubbele oranje stippellijn naast de contour waarvan ik de betekenis niet ken (snijlijn? ril? lijmrand?). De breedte van het venster en de afstand van het venster tot de buitenrand van VK1 staan niet (herkenbaar) in het beeld. Ook de dunne oranje stippellijnen rond het venster in de overzichtstekening worden niet in de legenda uitgelegd."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "zin": "Stap 5c (rilsymbool): ril op VK1 de vier zwarte gestreepte lijnen die rondom evenwijdig aan de buitenrand lopen, op 34,25 mm van de oranje buitenrand (loep 2:1); daardoor ontstaan een bodem en vier randstroken.",
+    "onduidelijk": "Of 34,25 mm voor alle vier de randen geldt, toont het beeld niet; de maat staat alleen bij één rand in de loep. De dunne oranje stippelrechthoek in het midden (het venster van 5b?) wordt niet uitgelegd. Of je aan de voorkant of de achterkant rilt, zie ik niet (er is geen omdraaisymbool)."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "zin": "Stap 5d: vouw de randstroken van VK1 langs de rillijnen omhoog (oranje gebogen pijlen), zodat een open bakje ontstaat, de 'inzet', met het venster in de bodem.",
+    "onduidelijk": "Het beeld toont niet wat er met de hoeklipjes gebeurt (naar binnen of naar buiten vouwen). De oranje lijnen op de bodem rond het lichte middenvak (venster) zijn niet duidelijk: zijn het vouwlijnen, losse delen of alleen randen van het venster? Er staan geen maten in het beeld."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "zin": "Stap 5e (lijm + aandrukken): breng lijm aan op de hoek waar twee wanden van de inzet samenkomen (groene arcering in de achterste linkerhoek) en druk deze hoek aan met het vouwbeen.",
+    "onduidelijk": "Alleen de achterste hoek heeft arcering en er staat geen '× 4'; ik weet niet of alle vier hoeken gelijmd moeten worden. Of de lijm op een hoeklipje of direct op de wand komt, is niet duidelijk. Er staat geen droogtijd en geen maat."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "zin": "Stap 5f (omdraaisymbool): draai de inzet 180° om, zodat de bodem met het venster boven ligt en de open kant naar de tafel wijst.",
+    "onduidelijk": "Om welke as gedraaid wordt is niet helemaal duidelijk (de pijl loopt van achter-links naar voren). Er staan geen maten."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "zin": "Stap 6a: plaats de omgedraaide inzet (venster boven) van bovenaf in de doos met de met papier beklede wanden B en C (oranje pijl naar beneden = verplaatsen), met de hoeken van de inzet boven de hoeken van de doos (oranje streepjeslijnen als richtlijnen).",
+    "onduidelijk": "Of de inzet vastgelijmd wordt, toont het beeld niet (geen lijmsymbool, geen arcering). Er staan geen maten. Het venster ziet er hier uit als een verdiept donker vak; of dat de doosbodem is die erdoor zichtbaar is, weet ik niet zeker."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "zin": "Stap 6b (haaks-symbool): controleer of de inzet haaks en sluitend in de doos zit, tegen de achterwanden C (links) en B (rechts); de voorste wanden B en C zijn laag afgesneden getekend zodat je de inzet ziet.",
+    "onduidelijk": "Er staan geen maten of toleranties. Het beeld toont niet wat je moet doen als de inzet niet haaks zit."
+  }
+]

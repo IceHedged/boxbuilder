@@ -161,6 +161,8 @@ const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
   modulair: (b) => {
     if (b.groep("kast")) PER_TEMPLATE.o2!(b);
     else PER_TEMPLATE.o1!(b);
+    // MG17 (bouwplan 0.8.7): de basis magneet heeft ook de hoogte van de voorklep K4 (zoals de Magneetdoos, MG15)
+    if (b.blok("K4")) b.rand("K4", b.doos(["K4"]), 1, "K4");
     // H11.2: zonder schotten (één vak) staat hs op de bodem, in het midden van de bak (zoals bij de lade van D7)
     const bin = b.binnen("A", "B1");
     if (!b.schotVanDoos()) b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);

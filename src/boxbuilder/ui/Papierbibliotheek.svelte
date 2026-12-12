@@ -409,8 +409,8 @@
             ]} />
         </label>
         <label>{t("bib.soort")}
-          <Keuzelijst label={t("bib.soort")} waarde={velden.soort ?? "papier"} kies={(w) => (velden.soort = w as "papier" | "linnen")}
-            opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }]} />
+          <Keuzelijst label={t("bib.soort")} waarde={velden.soort ?? "papier"} kies={(w) => (velden.soort = w as "papier" | "linnen" | "vouwkarton")}
+            opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }, { waarde: "vouwkarton", tekst: t("papier.soortVouwkarton") }]} />
         </label>
         <!-- PC2: vrije tekst met voorstellen uit de bestaande categorieën (een lijst van de app, geen datalist) -->
         <label>{t("bib.categorie")}

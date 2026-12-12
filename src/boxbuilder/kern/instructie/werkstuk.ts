@@ -1,6 +1,7 @@
 // H25.4 (plan 0.8, WS1–WS5): de werkstukstaat per stap. Welke delen bestaan en welke zijvlakken bekleed zijn, met
 // welk papier. Eén bron (WS2): na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het
 // papier van v; na een scharnierstap zijn de stroken linnen; na de sluitingstap bestaan pen, lus en lipje. Geen DOM.
+import { GROEP_FOLIE } from "../modulair/module/venster";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "../modulair/modules";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { toewijzing } from "../bekleding/toewijzing";
@@ -10,6 +11,7 @@ import { onderdelenVan } from "../onderdelen";
 import { lusjeBlokken, sluitingBlokken } from "../sluiting3d";
 import type { TemplateResultaat } from "../templates";
 import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { vouwkartonVan } from "../vouwkarton";
 import { vlakIndexen, vlakkenVan } from "../zicht";
 import type { Beeld, BeeldPapier, Materiaal } from "./handeling";
 import { normaalVan } from "./raster";
@@ -49,7 +51,8 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
   // H27, MR20: de lussen van een losse bak bestaan na hun eigen stap (ná buiten bekleden); GP2, GP4: het lipje en de
   // knop van een dekseltje, klep of lade ook
   const lussen = new Set(alle.filter((b) => b.groep === GROEP_LUS).map((b) => b.id));
-  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP).map((b) => b.id));
+  // VN4 (bouwplan 0.8.7): de folie van een venster bestaat ook pas na haar stap
+  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP || b.groep === GROEP_FOLIE).map((b) => b.id));
   const later = (id: string) => strookIds.has(id) || sluiting.has(id) || lusjes.has(id) || lussen.has(id) || grepen.has(id);
 
   let nu: Staat = { na: 0, blokken: new Set(), materiaal: new Map() };
@@ -81,6 +84,16 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     }
     if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);
     if (s.soort === "greep" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (grepen.has(id) && perBlok.get(id)?.groep === s.greep) blokken.add(id);
+    // H29, IZ2 (bouwplan 0.8.7): na de vouwkartonstap bestaan alle exemplaren van de inzet, elk zijvlak in vouwkarton
+    if (s.soort === "vouwkarton" && s.onderdeel) {
+      const z = r.modulair?.inzetten?.find((x) => x.id === s.onderdeel);
+      const kleur = vouwkartonVan(o, z?.materiaal).kleur;
+      for (const id of (z?.exemplaren ?? []).flatMap((e) => e.blokken)) {
+        blokken.add(id);
+        const b = perBlok.get(id);
+        if (b) for (const v of vlakkenVan(b)) materiaal.set(sleutel(id, v.index), { soort: "papier", rol: "vouwkarton", kleur, vlak: "", stap: s.nummer });
+      }
+    }
     // WS2: na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het papier van v
     if (s.vlak) {
       const v = perVlak.get(s.vlak);

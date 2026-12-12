@@ -7,6 +7,8 @@ import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { OnderdeelDef, SamenDef } from "../bouwplan";
 import type { Plaat } from "../bouwstenen/karton";
+import { zelfKruisend } from "../bouwstenen/inzet";
+import type { Vouwkartondeel } from "./module/inzet";
 import type { Maat } from "../maatlijnen";
 import type { Blok3D, Ladebeweging, Scharnier, Vec3 } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
@@ -36,6 +38,8 @@ export interface ModuleGreep {
 export interface ModuleUitvoer {
   /** (1) De kartondelen, met de exacte maat en de afronding (H1.1). */
   karton: Plaat[];
+  /** (1) H29, MD22 (bouwplan 0.8.7): de delen van vouwkarton (een inzet heeft geen karton). */
+  vouwkarton?: Vouwkartondeel[];
   /** (1) De maten die de module afleidt en die de gebruiker kan vastzetten (MK10). */
   afgeleid: Record<string, number>;
   /** (2) De blokken in de dichte stand. */
@@ -96,7 +100,12 @@ export function contractFouten<Invoer>(m: ModuleSoort<Invoer>, omgeving: Contrac
   for (const invoer of m.voorbeelden) {
     const u = m.bereken(invoer);
     // (1) maten met afronding
-    if (u.karton.length === 0) fout(1, "geen kartondeel");
+    // H29 (bouwplan 0.8.7): een module van vouwkarton (de inzet) heeft geen karton, wel ten minste één deel vouwkarton
+    if (u.karton.length === 0 && !u.vouwkarton?.length) fout(1, "geen kartondeel");
+    for (const v of u.vouwkarton ?? []) {
+      if (v.aantal < 1) fout(1, `${v.code}: geen exemplaar`);
+      if (zelfKruisend(v.uitslag.omtrek)) fout(1, `${v.code}: de omtrek van de uitslag kruist zichzelf (IZ15)`);
+    }
     for (const p of u.karton) {
       for (const k of ["lengte", "breedte"] as const) {
         if (Math.abs(p[k] - rondKarton(p.exact[k], p.afronding)) > 1e-9) fout(1, `${p.code}: de ${k} ${p[k]} is niet de afronding (${p.afronding}) van ${p.exact[k]}`);

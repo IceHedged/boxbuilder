@@ -235,7 +235,11 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const staand = d.hoogte >= d.breedte;
     const a0 = P(staand ? { x: d.x + d.breedte / 2, y: d.y } : { x: d.x, y: d.y + d.hoogte / 2 });
     const b0 = P(staand ? { x: d.x + d.breedte / 2, y: d.y + d.hoogte } : { x: d.x + d.breedte, y: d.y + d.hoogte / 2 });
+    // HS9, P10 (bouwplan 0.8.7): de naam ligt ook niet over een ander deel van het vel (alleen bij deze plaatsing)
+    const anderen = a.delen.filter((x) => x !== d).map((x) => ({ x: vlak.x + x.x * s, y: vlak.y + x.y * s, b: x.breedte * s, h: x.hoogte * s }));
+    pl.vast.push(...anderen);
     const l = plaatsBijLijn(pl, a0, b0, d.label, 4, true, staand ? { x: 1, y: 0 } : { x: 0, y: 1 });
+    pl.vast.splice(pl.vast.length - anderen.length, anderen.length);
     const midden = { x: l.kader.x + l.kader.b / 2, y: l.kader.y + l.kader.h / 2 };
     namen.push({ label: d.label, midden, kader: l.kader, leider: l.leider ?? { van: l.anker, naar: dichtstePunt(l.kader, l.anker) } });
   }
@@ -295,7 +299,7 @@ interface PlaatMetInkepingen {
   lengte: number;
   breedte: number;
   blokken?: string[];
-  inkepingen?: { x: number; y: number; l: number; b: number; diepte: number; rond?: boolean; blok?: string }[];
+  inkepingen?: { x: number; y: number; l: number; b: number; diepte: number; rond?: boolean; blok?: string; exemplaar?: number }[];
 }
 
 /**
@@ -317,6 +321,8 @@ export function inkepingenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetInke
         d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
       for (const k of p.inkepingen) {
         if (k.blok && k.blok !== d.label) continue;
+        // MG22 (bouwplan 0.8.7): alleen het exemplaar met dit volgnummer (de achtergrens van een ladevak)
+        if (k.exemplaar !== undefined && p.aantal > 1 && labels.indexOf(d.label) !== k.exemplaar) continue;
         const u = k.x;
         const v = B - k.y;
         const omtrek = k.rond

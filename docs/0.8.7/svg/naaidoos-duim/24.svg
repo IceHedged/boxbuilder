@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Grijsbord – vel 2 van 8 (A5, 148 × 210) · Rest (bruikbaar) 148 × 60</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Grijsbord – vel 2 van 8 (A5, 148 × 210) · Rest (bruikbaar) 148 × 60</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<rect x="32" y="17" width="8" height="4" fill="#b9b6ae" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >Karton</text>
+<path d="M105.714 42 L105.714 156.286 L28 156.286 L28 42 Z" fill="white"/>
+<path d="M105.714 42 L105.714 156.286 L28 156.286 L28 42 Z" fill="#b9b6ae" fill-opacity="0.35"/>
+<path d="M105.714 42 L105.714 156.286 L28 156.286 L28 42 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="112.762" height="160" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="105.714" y1="40" x2="105.714" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="156.286" x2="28" y2="156.286" stroke="#111" stroke-width="0.2"/>
+<text x="66.857" y="99.143" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">C2</text>
+<line x1="105.714" y1="40" x2="105.714" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="156.286" x2="21.5" y2="156.286" stroke="#777" stroke-width="0.12"/>
+<rect x="104.559" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="105.714" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 105.714 33.152)">102</text>
+<rect x="17.304" y="155.131" width="3.696" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.152" y="156.286" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">150</text>
+<rect x="64.877" y="157.186" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="66.857" y="158.341" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">102</text>
+<rect x="106.614" y="97.988" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="108.594" y="99.143" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">150</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">C2</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >102 × 150</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+</svg>

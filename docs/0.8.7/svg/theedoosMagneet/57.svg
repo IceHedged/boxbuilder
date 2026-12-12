@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Binnenpapier – P18 Magneetvlak – Schotpapier MV1.1 – kleinste vel 100 × 45 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Binnenpapier – P18 Magneetvlak – Schotpapier MV1.1 – kleinste vel 100 × 45 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Binnenpapier</text>
+<path d="M28 42 L200 42 L200 119.4 L28 119.4 Z" fill="white"/>
+<path d="M28 42 L200 42 L200 119.4 L28 119.4 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M41.76 42 L41.76 119.4" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M186.24 42 L186.24 119.4" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 78.98 L200 78.98" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 82.42 L200 82.42" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 42 L200 42 L200 119.4 L28 119.4 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="172" height="77.4" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="41.76" y1="40" x2="41.76" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="186.24" y1="40" x2="186.24" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="78.98" x2="28" y2="78.98" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="82.42" x2="28" y2="82.42" stroke="#111" stroke-width="0.2"/>
+<text x="114" y="80.7" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P18</text>
+<line x1="41.76" y1="40" x2="41.76" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="186.24" y1="40" x2="186.24" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="78.98" x2="21.5" y2="78.98" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="82.42" x2="21.5" y2="82.42" stroke="#777" stroke-width="0.12"/>
+<rect x="40.605" y="33.768" width="2.31" height="1.232" fill="white" fill-opacity="0.85"/>
+<text x="41.76" y="34.384" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 41.76 34.384)">8</text>
+<rect x="185.085" y="32.536" width="2.31" height="2.464" fill="white" fill-opacity="0.85"/>
+<text x="186.24" y="33.768" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 186.24 33.768)">92</text>
+<rect x="16.072" y="77.825" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="78.98" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">21,5</text>
+<rect x="16.072" y="81.265" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="82.42" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">23,5</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P18</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >100 × 45</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Magneetvlak – Schotpapier MV1.1</text>
+</svg>

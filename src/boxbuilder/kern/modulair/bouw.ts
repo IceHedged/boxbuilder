@@ -5,23 +5,33 @@ import type { Bouwplan } from "../bouwplan";
 import type { Ontwerp } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
+import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
+import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten } from "./cellen";
-import { kaderFouten } from "./kaders";
+import { kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
 import type { Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
-import type { Gat, Punt2 } from "../bouwstenen/karton";
+import type { Gat, Inkeping, Punt2 } from "../bouwstenen/karton";
+import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vanger";
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
 
-/** H27, MA2: de template die de basisdoos uitrekent. */
-const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : O2);
+/** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
+const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : m.basis === "magneet" ? MAGNEETDOOS : O2);
+
+/** MG20 (bouwplan 0.8.7): de openingen in de voorwand, in de maten van de magneet (x van links, y van de onderrand). */
+function voorOpeningen(openingen: readonly WandOpening[]): MagneetOpening[] {
+  return openingen
+    .filter((o) => o.kant === "voor")
+    .map((o) => (o.gebied && o.soort !== "vol" ? { x0: o.gebied.x0, x1: o.gebied.x1, y0: o.gebied.y0, y1: o.gebied.y1 } : { x0: 0, x1: o.wand.lengte, y0: o.z0, y1: o.z1 }));
+}
 
 /**
  * H27, MA2, MA3 (MK2): het ontwerp zoals de template van de basisdoos het leest: de vakindeling van de ruimte van de
@@ -46,43 +56,82 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
-  // MA2, MA3: de basisdoos is O1 of O2, ongewijzigd
-  const basis = basisTemplate(m).bereken(basisOntwerp(o));
+  // MA2, MA3: de basisdoos is O1, O2 of (MG17) de Magneetdoos, ongewijzigd
+  const basis0 = basisTemplate(m).bereken(basisOntwerp(o));
   const doos = doosMaten(o);
   // MR22, MK11: een maat die een kader breekt, gaat door; de app meldt wat niet past, met de remedie
   const kaders: TemplateMelding[] = kaderFouten(o, doos).map((f) => ({ code: `kader-${f.code}`, waarden: f.waarden }));
-  const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
+  // HS9, V110: wat de boog nog raakt (een schot, de arm van het binnenkruis): een melding, geen weigering
+  kaders.push(...straalMeldingen(o, doos));
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
   const { t, p } = dikten(o);
-  const A = basis.blokken.find((b) => b.id === "A");
-  const seg = basis.segmenten[SEGMENT_DOOS];
+  const A = basis0.blokken.find((b) => b.id === "A");
+  const seg = basis0.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  // MG20 (bouwplan 0.8.7): de magneten liggen boven de openingen in de voorwand; de bak en de kast blijven gelijk
+  const voor = m.basis === "magneet" ? voorOpeningen(mod?.plan.openingen ?? []) : [];
+  const basis = voor.length ? berekenMagneetdoos(basisOntwerp(o), voor) : basis0;
+  const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
   if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
   const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
+  // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
+  const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
+  // MG22, MG25 (bouwplan 0.8.7): de ladevangers: de magneten in de achterwand van de lade en in de achtergrens
+  const vanger = bouwVangers(mod.plan.lades ?? [], [...wanden.blokken, ...mod.blokken], t, p);
+  // MG23, MG24 (bouwplan 0.8.7, stap I): de magneten op de kleppen, dekseltjes en deurtjes, na de ladevangers
+  const opModule = bouwModuleVangers(mod.plan.kleppen ?? [], mod.plan.deuren ?? [], mod.blokken, t, p);
+  vanger.vangers.push(...opModule.vangers);
+  vanger.meldingen.push(...opModule.meldingen);
+  for (const h of opModule.hulpmiddelen) voegHulpmiddelToe(vanger.hulpmiddelen, h);
+  for (const [code, lijst] of opModule.inkepingen) vanger.inkepingen.set(code, [...(vanger.inkepingen.get(code) ?? []), ...lijst]);
+  meldingen.push(...vanger.meldingen);
+  const hulpmiddelen = [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen].map((h) => ({ ...h }));
+  for (const h of vanger.hulpmiddelen) voegHulpmiddelToe(hulpmiddelen, h);
+  const metInkepingen = <T extends { code: string; inkepingen?: Inkeping[] }>(k: T): T => (vanger.inkepingen.has(k.code) ? { ...k, inkepingen: [...(k.inkepingen ?? []), ...vanger.inkepingen.get(k.code)!] } : k);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
   return {
     ...basis,
     template: "modulair",
-    karton: [...wanden.karton, ...mod.karton],
+    karton: [...wanden.karton, ...mod.karton].map(metInkepingen),
     blokken: [...wanden.blokken, ...mod.blokken],
     bekleding: [...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
     // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
     ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades] } : {}),
+    ...(magneet ? { magneet } : {}),
+    ...(vanger.vangers.length ? { vangers: vanger.vangers } : {}),
     // KP4, KP7 (bouwplan 0.8.6): de kleppen draaien om hun linnen scharnier
     ...(mod.scharnieren.length ? { scharnieren: [...(basis.scharnieren ?? []), ...mod.scharnieren] } : {}),
     ...(mod.linnenScharnieren.length ? { linnenScharnieren: mod.linnenScharnieren.map((s) => opStuk(s, wanden.blokken)) } : {}),
     segmenten: { ...basis.segmenten, ...mod.segmenten },
     ...(mod.band.length ? { band: [...(basis.band ?? []), ...mod.band] } : {}),
+    // IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton
+    ...(mod.vouwkarton.length ? { vouwkarton: mod.vouwkarton } : {}),
     // DR4 (bouwplan 0.8.6): de mallen van de richels bij de hulpmiddelen (GV3)
-    ...(mod.hulpmiddelen.length ? { hulpmiddelen: [...(basis.hulpmiddelen ?? []), ...mod.hulpmiddelen] } : {}),
+    // MG4 (bouwplan 0.8.7): de magneten van de ladevangers erbij (gelijke magneten tellen op)
+    ...(hulpmiddelen.length ? { hulpmiddelen } : {}),
     meldingen,
     modulair: mod.plan,
   };
+}
+
+/**
+ * MG20 (bouwplan 0.8.7): de voorwand van de magneet is na een opening een of meer stukken. De magneten liggen in het stuk
+ * dat hun middens bevat (bij een volle opening: de strook boven); de plaatsen blijven op de hele voorwand gemeten.
+ */
+function magneetInStuk(m: NonNullable<TemplateResultaat["magneet"]>, oud: Blok3D[], nieuw: Blok3D[]): NonNullable<TemplateResultaat["magneet"]> {
+  if (nieuw.some((b) => b.id === m.wand)) return m;
+  const wand = oud.find((b) => b.id === m.wand);
+  if (!wand) return m;
+  const stukken = nieuw.filter((b) => b.id.startsWith(`${m.wand}.`) || b.stuk === m.wand);
+  const binnen = (b: Blok3D) => m.plaatsen.every((p) => wand.min[0] + p.x >= b.min[0] - EPS && wand.min[0] + p.x <= b.max[0] + EPS && wand.min[1] + p.y >= b.min[1] - EPS && wand.min[1] + p.y <= b.max[1] + EPS);
+  const stuk = stukken.find(binnen) ?? stukken.find((b) => b.id === `${m.wand}.boven`);
+  if (!stuk) return m;
+  return { ...m, wand: stuk.id, wandOnder: r6(stuk.min[1] - wand.min[1]), wandLinks: r6(stuk.min[0] - wand.min[0]) };
 }
 
 /** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
@@ -167,14 +216,23 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     // de plaat B of C: één minder in de stuklijst
     const regel = karton.find((x) => x.code === wand.code);
     if (regel) regel.aantal -= 1;
+    // MG20 (bouwplan 0.8.7): de inkepingen van de magneten in deze wand gaan naar de strook boven (de opening ligt eronder)
+    const inkepingen = (regel?.inkepingen ?? []).filter((k) => k.blok === id);
+    if (regel && inkepingen.length) {
+      const rest = regel.inkepingen!.filter((k) => k.blok !== id);
+      if (rest.length) regel.inkepingen = rest;
+      else delete regel.inkepingen;
+    }
     const stroken: Blok3D[] = [];
     for (const [soort, h, y0] of [["WO", op.strookOnder, wand.min[1]], ["WB", op.strookBoven, wand.max[1] - op.strookBoven]] as const) {
       if (h <= 0) continue;
-      const maat = `${soort}|${op.wand.lengte}|${h}`;
+      // MG9: zonder blok, want de strook heeft een eigen code (de inkepingen zitten in de sleutel); het snijplan zoekt op het label
+      const eigen = soort === "WB" ? inkepingen.map(({ blok: _b, ...k }) => ({ ...k, y: r6(k.y - (op.wand.hoogte - h)) })) : [];
+      const maat = `${soort}|${op.wand.lengte}|${h}${eigen.length ? `|${eigen.map((k) => `${k.x},${k.y}`).join(";")}` : ""}`;
       if (!codes.has(maat)) {
         const code = `${soort}${++nr[soort]}`;
         codes.set(maat, code);
-        karton.push({ ...plaat(code, op.wand.lengte, h, "overig"), aantal: 0 });
+        karton.push({ ...plaat(code, op.wand.lengte, h, "overig"), aantal: 0, ...(eigen.length ? { inkepingen: eigen } : {}) });
       }
       const code = codes.get(maat)!;
       karton.find((x) => x.code === code)!.aantal += 1;

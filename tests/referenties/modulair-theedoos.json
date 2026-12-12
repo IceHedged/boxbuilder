@@ -1079,6 +1079,17 @@
    "beelden": [
     {
      "id": "14a",
+     "soort": "omdraaien",
+     "zin": "Draai de plaat om.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["DS1a"]
+     }
+    },
+    {
+     "id": "14b",
      "soort": "lijmen",
      "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit.",
      "camera": {
@@ -1104,21 +1115,23 @@
    "beelden": [
     {
      "id": "15a",
-     "soort": "omdraaien",
-     "zin": "Draai de plaat om.",
+     "soort": "lijmen",
+     "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
-      "actie": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
+      "rest": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
      }
     },
     {
      "id": "15b",
-     "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in.",
+     "soort": "plaatsen",
+     "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
@@ -1126,17 +1139,6 @@
     },
     {
      "id": "15c",
-     "soort": "plaatsen",
-     "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
-     }
-    },
-    {
-     "id": "15d",
      "soort": "omdraaien",
      "zin": "Draai de plaat terug.",
      "camera": {
@@ -1345,7 +1347,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P6 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1356,7 +1359,8 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1367,7 +1371,8 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P6 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1379,7 +1384,8 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1391,7 +1397,8 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1403,7 +1410,8 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1490,7 +1498,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6d82521a9527be76",
+  "hash": "af4090c3be6de6c1",
   "stappen": 21,
   "beelden": 77,
   "fouten": []

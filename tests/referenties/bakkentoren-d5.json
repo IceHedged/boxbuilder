@@ -1163,7 +1163,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P12 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1174,7 +1175,8 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P12 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1185,7 +1187,8 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P12 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1197,7 +1200,8 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1209,7 +1213,8 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P12 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1221,7 +1226,8 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1307,7 +1313,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c1dd3bf594de4d20",
+  "hash": "480b074ecdae22bd",
   "stappen": 17,
   "beelden": 68,
   "fouten": []

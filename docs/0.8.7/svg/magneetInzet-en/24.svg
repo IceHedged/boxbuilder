@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Lining paper – P2 Tray inside – Inner cross – smallest sheet 314 × 224 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Lining paper – P2 Tray inside – Inner cross – smallest sheet 314 × 224 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >cut line</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >fold line</text>
+<line x1="55.25" y1="19" x2="63.25" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="65.25" y="19.8" font-family="sans-serif" font-size="2.3" >trim after drying</text>
+<rect x="88.5" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="98.5" y="19.8" font-family="sans-serif" font-size="2.3" >Lining paper</text>
+<path d="M59.223 73.223 L52.65 66.65 L52.65 42.548 L59.223 42.548 L59.223 42 L168.777 42 L168.777 42.548 L175.35 42.548 L175.35 66.65 L168.777 73.223 L200 73.223 L200 133.478 L168.777 133.478 L175.35 140.051 L175.35 164.153 L168.777 164.153 L168.777 164.701 L59.223 164.701 L59.223 164.153 L52.65 164.153 L52.65 140.051 L59.223 133.478 L28 133.478 L28 73.223 Z" fill="white"/>
+<path d="M59.223 73.223 L52.65 66.65 L52.65 42.548 L59.223 42.548 L59.223 42 L168.777 42 L168.777 42.548 L175.35 42.548 L175.35 66.65 L168.777 73.223 L200 73.223 L200 133.478 L168.777 133.478 L175.35 140.051 L175.35 164.153 L168.777 164.153 L168.777 164.701 L59.223 164.701 L59.223 164.153 L52.65 164.153 L52.65 140.051 L59.223 133.478 L28 133.478 L28 73.223 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M59.223 73.223 L168.777 73.223" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M168.777 42.548 L168.777 164.153" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M168.777 133.478 L59.223 133.478" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M59.223 164.153 L59.223 42.548" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M59.223 73.223 L52.65 66.65 L52.65 42.548 L59.223 42.548 L59.223 42 L168.777 42 L168.777 42.548 L175.35 42.548 L175.35 66.65 L168.777 73.223 L200 73.223 L200 133.478 L168.777 133.478 L175.35 140.051 L175.35 164.153 L168.777 164.153 L168.777 164.701 L59.223 164.701 L59.223 164.153 L52.65 164.153 L52.65 140.051 L59.223 133.478 L28 133.478 L28 73.223 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="172" height="122.701" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">from left edge →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">from top edge ↓</text>
+<line x1="59.223" y1="40" x2="59.223" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="168.777" y1="40" x2="168.777" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="73.223" x2="28" y2="73.223" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="133.478" x2="28" y2="133.478" stroke="#111" stroke-width="0.2"/>
+<text x="114" y="103.35" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P2</text>
+<line x1="59.223" y1="40" x2="59.223" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="168.777" y1="40" x2="168.777" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="73.223" x2="21.5" y2="73.223" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="133.478" x2="21.5" y2="133.478" stroke="#777" stroke-width="0.12"/>
+<rect x="58.068" y="32.536" width="2.31" height="2.464" fill="white" fill-opacity="0.85"/>
+<text x="59.223" y="33.768" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59.223 33.768)">57</text>
+<rect x="167.622" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="168.777" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 168.777 33.152)">257</text>
+<rect x="18.536" y="72.068" width="2.464" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.768" y="73.223" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">57</text>
+<rect x="17.304" y="132.323" width="3.696" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.152" y="133.478" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">167</text>
+<rect x="49.11" y="53.444" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="50.43" y="54.599" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">44</text>
+<rect x="176.25" y="53.444" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="177.57" y="54.599" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">44</text>
+<rect x="176.25" y="150.947" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="177.57" y="152.102" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">44</text>
+<rect x="49.11" y="150.947" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="50.43" y="152.102" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">44</text>
+<rect x="183.069" y="70.013" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="184.389" y="71.168" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">57</text>
+<rect x="183.069" y="134.378" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="184.389" y="135.533" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">57</text>
+<rect x="42.291" y="134.378" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="43.611" y="135.533" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">57</text>
+<rect x="42.291" y="70.013" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="43.611" y="71.168" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">57</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Check block (measure before cutting)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P2</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >314 × 224</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Tray inside – Inner cross</text>
+<text x="208" y="45.4" font-family="sans-serif" font-weight="bold" font-size="3">Details</text>
+<rect x="208" y="48.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="70.4" x2="244" y2="70.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="227.77" y1="52.4" x2="227.77" y2="76.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="51.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 57, y 57</text>
+<line x1="227.77" y1="70.4" x2="223.434" y2="66.064" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="225.956" y1="68.586" x2="225.249" y2="67.879" stroke="white" stroke-width="0.8"/><line x1="225.673" y1="69.717" x2="226.238" y2="67.454" stroke="#111" stroke-width="0.2"/><line x1="224.966" y1="69.01" x2="225.531" y2="66.747" stroke="#111" stroke-width="0.2"/>
+<line x1="223.434" y1="66.064" x2="223.434" y2="59.933" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="223.434" y1="63.499" x2="223.434" y2="62.499" stroke="white" stroke-width="0.8"/><line x1="222.434" y1="64.099" x2="224.434" y2="62.899" stroke="#111" stroke-width="0.2"/><line x1="222.434" y1="63.099" x2="224.434" y2="61.899" stroke="#111" stroke-width="0.2"/>
+<line x1="223.434" y1="59.933" x2="229.566" y2="59.933" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="226" y1="59.933" x2="227" y2="59.933" stroke="white" stroke-width="0.8"/><line x1="225.4" y1="58.933" x2="226.6" y2="60.933" stroke="#111" stroke-width="0.2"/><line x1="226.4" y1="58.933" x2="227.6" y2="60.933" stroke="#111" stroke-width="0.2"/>
+<line x1="229.566" y1="59.933" x2="229.566" y2="58.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<circle cx="227.77" cy="70.4" r="0.6" fill="#111"/>
+<line x1="225.602" y1="68.232" x2="225.602" y2="72.626" stroke="#1d4e89" stroke-width="0.12"/><circle cx="225.602" cy="68.232" r="0.35" fill="#1d4e89"/>
+<line x1="226.5" y1="59.933" x2="226.5" y2="56.933" stroke="#1d4e89" stroke-width="0.12"/><circle cx="226.5" cy="59.933" r="0.35" fill="#1d4e89"/>
+<text x="220.211" y="73.623" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">12 × 12 diagonal</text>
+<text x="216.682" y="62.999" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">straight 44</text>
+<text x="226.5" y="55.935" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">straight 12</text>
+<text x="235.786" y="59.166" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">straight 1</text>
+<text x="209.5" y="78.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">4× – other corners: mirrored</text>
+</svg>

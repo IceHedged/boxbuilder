@@ -9,10 +9,12 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
-import { bakIn, deurIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
+import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
+import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, type DragerInvoer, type Steun, type Zijde } from "./steun";
 
 export interface NiveauMaat {
@@ -304,6 +306,26 @@ export interface CelMaten extends NiveauMaat {
   lade?: LadeInCel;
   /** DT1–DT3 (bouwplan 0.8.6): het deurtje in deze cel (alleen in een cel van de doos). */
   deur?: DeurInCel;
+  /** H29, IZ1, IZ3 (bouwplan 0.8.7): de gevouwen inzet in deze cel. */
+  inzet?: InzetInCel;
+}
+
+/** H29, IZ3, IZ7 (bouwplan 0.8.7): een inzet in haar cel: de cel (lengte, breedte, hoogte), de maten en de hoek (x, y). */
+export interface InzetInCel {
+  bron: Inzet;
+  cel: InzetCel;
+  maten: InzetMaten;
+  /** De hoek van de buitenmaat van de inzet in de ruimte: midden in de cel, met de speling rondom. */
+  x: number;
+  y: number;
+}
+
+/** H29, IZ3, IZ7, MD18: de maten van een inzet in een cel; de speling en de hoogte uit de parameters van de gebruiker. */
+export function inzetInCel(bron: Inzet, vlak: { lengte: number; breedte: number; x: number; y: number }, hoogte: number): InzetInCel {
+  const cel: InzetCel = { lengte: vlak.lengte, breedte: vlak.breedte, hoogte };
+  const opties = { ...(bron.speling ? { speling: bron.speling.waarde } : {}), ...(bron.hoogte?.status === "vastgezet" ? { hoogte: bron.hoogte.waarde } : {}) };
+  const maten = inzetMaten(cel, opties, bron.uitsnedes);
+  return { bron, cel, maten, x: vlak.x + (vlak.lengte - maten.plateau.lengte) / 2, y: vlak.y + (vlak.breedte - maten.plateau.breedte) / 2 };
 }
 
 export interface RuimteMaten {
@@ -358,6 +380,9 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // LC1 (c): een lade staat alleen in een cel van de doos
         const lade = ladeIn(n.bron);
         if (lade && voor.length === 0) return { ...cel, lade: ladeInCel(lade, n, v, netto, Hr, t, p, sl) };
+        // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
+        const inzet = inzetIn(n.bron);
+        if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
         const bron = bakIn(n.bron);
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)
@@ -413,6 +438,8 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
 }
 
 const EPS = 1e-6;
+/** HS4 (bouwplan 0.8.7, K4): de laagste strook boven een volle opening. */
+export const STROOK_MIN = 8;
 
 /** H27, MR26: de buitenwanden die een vak raakt (geen ander vak ertussen), met OP2: beslaat het vak die hele wand? */
 export function buitenwanden(v: { x: number; y: number; b: number; h: number }, netto: Rechthoek): { kant: Kant; vol: boolean }[] {
@@ -442,13 +469,18 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   const diepte =
     kant === "voor" || kant === "rechts" ? A + p + t - (a0 < EPS ? -p : a0) : (a1 > A - EPS ? A + p : a1) - (-p - t);
   // V32: het ladevak is gemeten na bekleden; in H11.5 is het vak de kartonmaat: + 2p
-  const maten = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0 });
+  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0 });
+  // MG22, V150 (bouwplan 0.8.7): met een ladevanger (die past, MG6) vervalt de stopstrook: de lade is dieper
+  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;
   // LC4: de wandplaat: B (Li + 2t) × (Hi + t) voor en achter, C Wi × (Hi + t) links en rechts (H1); Hi + t = Hr + p + t
   const wand = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
   // LC4: de opening begint op de vloer (op niveau 1 tot de onderrand: geen strook onder); de strook boven = de wand −
   // (t + p + de vloer + het ladevak), naar beneden op 0,5
   const strookOnder = n.vloer > EPS ? rondKarton(t + p + n.vloer, "in") : 0;
-  const strookBoven = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
+  // HS4 (bouwplan 0.8.7, V114, K4): een strook lager dan 8 vervalt (zij breekt), met haar spiegel; de opening loopt
+  // dan tot de bovenrand
+  const strookRuw = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
+  const strookBoven = strookRuw < STROOK_MIN ? 0 : strookRuw;
   const vol = buitenwanden(v, netto).find((w) => w.kant === kant)?.vol ?? false;
   if (vol) return { bron, kant, vol, soort: "vol", vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
   // LC4, OP2 (stap I): een gedeeltelijke opening: de ruwe doorsnede van het ladevak in de wandplaat (de plaatsing, OP3,
@@ -581,8 +613,8 @@ export function doosMaten(o: Ontwerp): RuimteMaten {
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
-  // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier)
-  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis === "scharnier" || !!m.deksel);
+  // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
+  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
 }
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */

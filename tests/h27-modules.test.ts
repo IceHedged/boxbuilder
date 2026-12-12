@@ -218,14 +218,13 @@ describe("H27.11 recepten (MR25, bouwplan MH1–MH4)", () => {
     expect(beelden.flatMap((b) => b.maten).map((m) => r1(m.waarde))).toContain(1.1);
     expect(tekst(beelden[1]!.zin)).toContain("1,1");
   });
-  it("MR25: geen opvulbeeld en geen reservebeeld: elke stap van elk voorbeeld heeft een recept (BC14) en geen harde fout", () => {
-    for (const c of modulaireVoorbeelden()) {
-      const ontwerp = c.maak();
-      const m = maakBeeldmodel(ontwerp, berekenTemplate(ontwerp), { camera: false });
-      expect(m.fouten, c.id).toEqual([]);
-      expect(m.model.stappen.map((s) => s.id), c.id).toEqual(m.stappen.map((s) => s.id));
-      for (const s of m.model.stappen) expect(s.beelden.length, `${c.id} stap ${s.nummer} ${s.id}`).toBeGreaterThan(0);
-    }
+  // W1 (stap E): één test per voorbeeld (de lijst groeide tot 97; samen meer dan 20 s in één test)
+  it.each(modulaireVoorbeelden().map((c) => [c.id, c] as const))("MR25: geen opvulbeeld en geen reservebeeld: elke stap heeft een recept (BC14) en geen harde fout: %s", (_, c) => {
+    const ontwerp = c.maak();
+    const m = maakBeeldmodel(ontwerp, berekenTemplate(ontwerp), { camera: false });
+    expect(m.fouten, c.id).toEqual([]);
+    expect(m.model.stappen.map((s) => s.id), c.id).toEqual(m.stappen.map((s) => s.id));
+    for (const s of m.model.stappen) expect(s.beelden.length, `${c.id} stap ${s.nummer} ${s.id}`).toBeGreaterThan(0);
   });
 });
 
@@ -307,7 +306,8 @@ describe("H27.8, H27.9 meldingen (MR9, MR22)", () => {
 describe("AR3, AR4: de modules steun en losse bak in het register", () => {
   const echt: ContractOmgeving = { heeftTekst: (taal, s) => Object.hasOwn(taal === "nl" ? nl : en, s), bestaat: (pad) => existsSync(pad) };
   it("de steun en de losse bak staan in het register (bouwplan 0.8.6, stap G: daarna het dek, de lade en de klep; stap J: het deurtje)", () => {
-    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje"]);
+    // bouwplan 0.8.7, stap D: de inzet erbij (proef)
+    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet"]);
     expect(moduleStatus("steun")).toBeDefined();
   });
   for (const m of [STEUN, LOSSE_BAK]) {

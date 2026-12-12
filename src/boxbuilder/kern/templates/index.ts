@@ -250,6 +250,11 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "luikjes", naam: "preset.luikjes" },
   // Bouwplan 0.8.6, MU26 (K5, K9, V90): de Ladedoos (vaste vakken op een tussenbodem, stap L)
   { template: "modulair", preset: "ladedoos", naam: "preset.ladedoos" },
+  // Bouwplan 0.8.7, stap G (MG17–MG21): de Magneetdoos als basisdoos, met inzet (H29) en met lade
+  { template: "modulair", preset: "magneetInzet", naam: "preset.magneetInzet" },
+  { template: "modulair", preset: "magneetLade", naam: "preset.magneetLade" },
+  // Bouwplan 0.8.7, stap J/K (MU46): de Doos met venster (VN1–VN6); in stap J vergeten, in stap K gevonden
+  { template: "modulair", preset: "venster", naam: "preset.venster" },
 ];
 
 /**

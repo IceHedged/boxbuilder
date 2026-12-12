@@ -4,6 +4,7 @@
   // MU21, MU29: in Cel de soort en de zijden van de drager en de schakelaar van het dek; de groepen Lade, Dek, Deurtje en Greep,
   // elke berekende maat met het slot "berekend" (vrij te geven).
   import Getalveld from "../Getalveld.svelte";
+  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { staat } from "../staat.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { begripVeld } from "../namen";
@@ -14,13 +15,20 @@
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, vensterKeuzes, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
   import type { Ontwerp } from "../../kern/ontwerp";
+  import { getal, vul } from "../../../i18n";
+  import { taal } from "../../../i18n/taal.svelte";
+  import { vouwkartonKeuzes } from "../../kern/modulair/uitsnede-bewerking";
+  import { STANDAARD_VOUWKARTON } from "../../kern/vouwkarton";
+  import { voegBibliotheekPapierToe } from "../../kern/papierbibliotheek";
+  import { bib } from "../bibliotheekopslag.svelte";
+  import { uitsnedeEditor } from "./uitsnede-editor.svelte";
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
 
   const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
   /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
@@ -34,6 +42,15 @@
     const na = pasToe($state.snapshot(o) as Ontwerp, g, pad);
     fout = isWeigering(na) ? weigerTekst(na) : null;
     if (!fout) doe(g, pad, tekst);
+  }
+
+  const g = (n: number) => getal(taal.huidig, Math.round(n * 100) / 100);
+  /** MU35, MU39: een vouwkarton uit de bibliotheek komt eerst in het ontwerp (als papiersoort), dan bij de inzet. */
+  function kiesVouwkarton(naam: string, pad: string) {
+    const k = vouwkartonKeuzes(o, bib.regels).find((x) => x.naam === naam);
+    if (!k) return;
+    if (k.regel) staat.ontwerp = voegBibliotheekPapierToe($state.snapshot(o) as Ontwerp, k.regel).ontwerp;
+    probeer({ soort: "inzetMateriaal", materiaal: naam === STANDAARD_VOUWKARTON.naam ? null : naam }, pad, t("box.inzet.materiaal"));
   }
 
   const o = $derived(staat.ontwerp);
@@ -53,8 +70,9 @@
 {#if deel === "basisdoos"}
   <!-- MA2: de soort van de basisdoos; MR15: de schakelaar Deksel bij basis bak -->
   <div class="rij" role="group" aria-label={t("bb.groep.basisdoos")}>
-    {#each ["bak", "scharnier"] as const as b (b)}
-      <button type="button" class="chip" data-basis={b} aria-pressed={m.basis === b} onclick={() => doe({ soort: "basis", basis: b }, "", t("bb.groep.basisdoos"))}>{t(`box.cel.basis.${b}`)}</button>
+    <!-- MU40 (bouwplan 0.8.7): drie chips; een keuze die een module breekt (MG19) is grijs met de reden -->
+    {#each basisKeuzes(o) as k (k.waarde)}
+      {@render chip(k, "", t(`box.cel.basis.${k.waarde}`), "data-basis")}
     {/each}
   </div>
   {#if m.basis === "bak"}
@@ -144,6 +162,21 @@
       {#each dk.zijden as k (k.waarde)}{@render chip(k, pad, t(`box.cel.drager.${k.waarde}`), "data-eg-dek-drager")}{/each}
     </div>
   {/if}
+  {@const vk = vensterKeuzes(o, pad)}
+  {#if vk}
+    <!-- MU42 (bouwplan 0.8.7): de schakelaars Venster en Folie; de maat van het venster als getallen (door pasToe, VN2, VN5) -->
+    <div class="rij" role="group" aria-label={t("box.klep.venster")}>
+      {@render chip(vk.venster, pad, t("box.klep.venster"), "data-eg-venster")}
+      {#if vk.folie}{@render chip(vk.folie, pad, t("box.klep.folie"), "data-eg-folie")}{/if}
+    </div>
+    {#if vk.maat}
+      {@const vm = vk.maat}
+      {#each [["x", "b-x"], ["y", "b-z"], ["l", "b-x"], ["b", "b-z"]] as const as [veld, icoon] (veld)}
+        <Getalveld id={`venster-${veld}`} label={t(`box.klep.venster.${veld}`)} {icoon} tip={t("box.klep.venster.tip")} waarde={vm[veld]} slot="vrij"
+          onwijzig={(w) => w !== undefined && probeer({ soort: "venster", maat: { ...vm, [veld]: w } }, pad, t("box.klep.venster"))} />
+      {/each}
+    {/if}
+  {/if}
   <!-- MS5, MS7, MU21: de speling per zijde: de pasregel (berekend) of vastgezet -->
   <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}
     slot={vast ? "vrij" : "berekend"} onslot={() => probeer({ soort: "dekSpeling", waarde: vast ? null : s }, pad, t("box.dek.speling"))}
@@ -186,6 +219,33 @@
       slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws }, pad, t("box.greep.straal"))}
       onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x }, pad, t("box.greep.straal"))} />
   {/if}
+{:else if deel === "inzet" && cel && maat?.inzet}
+  {@const pad = cel}
+  {@const i = maat.inzet}
+  {@const vastH = i.bron.hoogte?.status === "vastgezet"}
+  {@const vastS = i.bron.speling?.status === "vastgezet"}
+  <!-- MU35, MU39, MD21: het vouwkarton (de standaard, het ontwerp en de papierbibliotheek) -->
+  <div class="kies"><span>{t("box.inzet.materiaal")}</span>
+    <Keuzelijst label={t("box.inzet.materiaal")} testid="eg-inzet-materiaal" waarde={i.bron.materiaal ?? STANDAARD_VOUWKARTON.naam} kies={(w) => kiesVouwkarton(w, pad)}
+      opties={vouwkartonKeuzes(o, bib.regels).map((k) => ({ waarde: k.naam, tekst: k.naam }))} />
+  </div>
+  <!-- MU35, B15: de hoogte van het plateau (IZ7) en de speling (IZ3), berekend of vastgezet -->
+  <Getalveld id="inzet-hoogte" label={t("box.inzet.hoogte")} icoon="b-y" tip={t("box.inzet.hoogte.tip")} waarde={i.maten.hoogte}
+    slot={vastH ? "vrij" : "berekend"} onslot={() => probeer({ soort: "inzetMaat", maat: "hoogte", waarde: vastH ? null : i.maten.hoogte }, pad, t("box.inzet.hoogte"))}
+    onwijzig={(x) => x !== undefined && probeer({ soort: "inzetMaat", maat: "hoogte", waarde: x }, pad, t("box.inzet.hoogte"))} />
+  <Getalveld id="inzet-speling" label={t("box.inzet.speling")} icoon="b-speling" tip={t("box.inzet.speling.tip")} begrip="speling" waarde={i.maten.speling}
+    slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "inzetMaat", maat: "speling", waarde: vastS ? null : i.maten.speling }, pad, t("box.inzet.speling"))}
+    onwijzig={(x) => x !== undefined && probeer({ soort: "inzetMaat", maat: "speling", waarde: x }, pad, t("box.inzet.speling"))} />
+  <!-- MU35: de lijst uitsnedes en de knop "Uitsnedes bewerken" (MU36) -->
+  <span class="woord">{t("box.inzet.uitsnedes")}</span>
+  <ul class="uitsnedes" data-eg-uitsnedes>
+    {#each i.bron.uitsnedes as u, k (k)}
+      <li>{vul(t("box.inzet.regel"), { vorm: u.voorwerp?.naam ?? t(`box.inzet.vorm.${u.vorm}`), l: g(u.l), b: g(u.b), soort: t(`box.inzet.soort.${u.soort}`) })}</li>
+    {:else}
+      <li class="uitleg">{t("box.inzet.geen")}</li>
+    {/each}
+  </ul>
+  <button type="button" class="chip" data-eg-uitsnedes-bewerken onclick={() => (uitsnedeEditor.pad = pad)}>{t("box.inzet.bewerken")}</button>
 {/if}
 {#if fout}<p class="fout" role="alert">{fout}</p>{/if}
 
@@ -234,6 +294,16 @@
     margin: 2px 0;
     color: var(--vermiljoen);
     font-size: 0.85em;
+  }
+  .kies {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .uitsnedes {
+    margin: 2px 0 4px;
+    padding-left: 18px;
   }
   .uitleg {
     margin: 2px 0;

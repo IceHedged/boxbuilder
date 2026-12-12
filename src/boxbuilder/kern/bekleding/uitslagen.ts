@@ -24,6 +24,8 @@ import {
   veelhoekKraagPapier,
   spiegel,
   spiegelMetInslag,
+  plaatMetVenster,
+  spiegelMetVenster,
   binnenVelKeuzes,
   wand3,
   type Wandmaten,
@@ -276,7 +278,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // rondom), alleen als het papier anders is dan dat van lade.buiten
       if (fr.tf === 0 && !ctx.anderFrontpapier) return { opties: enkel("rechthoek", []), meldingen };
       const delen = lades.map((l, i) => {
-        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte);
+        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte, fr.boog);
         const doel = "front" in l && l.front ? [l.front] : undefined;
         return { ...alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front"), ...(doel ? { doel } : {}) };
       });
@@ -298,7 +300,11 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const p = v.extra!.plaat!;
       // V55 (stap I): een spiegel met een inslag om de rand bij de opening
       if (p.inslag) return { opties: enkel("rechthoek", [alsDeel(laag, spiegelMetInslag(laag, p.lengte, p.breedte, p.inslag), "spiegel")]), meldingen };
-      return { opties: enkel("rechthoek", [alsDeel(laag, plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, p.omslag ?? 15, v.maat.Ho || t, p.zonderOmslag), "plaat")]), meldingen };
+      const omslag = p.omslag ?? 15;
+      let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag);
+      // VN3 (bouwplan 0.8.7): het venster: in het bovenvel de flappen van OP6; in de spiegel (omslag 0) een uitgesneden gat
+      if (p.gat) deel = omslag > 0 ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag) : spiegelMetVenster(deel, p.gat, p.breedte);
+      return { opties: enkel("rechthoek", [alsDeel(laag, deel, "plaat")]), meldingen };
     }
   }
 }

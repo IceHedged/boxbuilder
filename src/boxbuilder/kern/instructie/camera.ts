@@ -241,7 +241,8 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     if (totaal === 0) return;
     // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
     // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
-    const wandVan = (deel: string) => (doorsnede ? b.delen.find((x) => x.blok.id === deel)?.blok.stuk : undefined);
+    // VN3 (stap J, BC2): ook buiten de bak: een plaat met een gat (het dek met een venster, onder de spiegel) is één plaat
+    const wandVan = (deel: string) => b.delen.find((x) => x.blok.id === deel)?.blok.stuk;
     const perWand = new Map<string, number>();
     for (const [deel, n] of dekt) {
       const w = wandVan(deel);
@@ -313,7 +314,7 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
 }
 
 /** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
-function zichtNaSnijden(b: Beeld, k: Kijk): number {
+export function zichtNaSnijden(b: Beeld, k: Kijk): number {
   const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
   maakGeesten(kopie, 90, true);
   const doel = doelVan(kopie);
@@ -620,10 +621,17 @@ export function zetLoep(b: Beeld): void {
       const set = new Set(b.loepDelen);
       const kies = vh.filter((v) => set.has(v.deel));
       if (kies.length) {
-        const pts = kies.flatMap((v) => v.punten.map(projecteer));
+        // B-3 (bouwplan 0.8.7): de punten van `loepPunten` (de lijm waar het deel heen gaat) horen er ook bij
+        const extra = b.loepPunten ?? [];
+        const pts = [...kies.flatMap((v) => v.punten), ...extra].map(projecteer);
         klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
-        midden = zwaartepunt(wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten));
+        const eigen = wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten);
+        // met extra punten: het midden van het omvattende vak (deel en lijm), niet het zwaartepunt van de punten
+        if (extra.length) {
+          const alle = [...eigen, ...extra];
+          midden = [0, 1, 2].map((i) => (Math.min(...alle.map((p) => p[i]!)) + Math.max(...alle.map((p) => p[i]!))) / 2) as Vec3;
+        } else midden = zwaartepunt(eigen);
       }
     }
     const alle = vh.flatMap((v) => v.punten.map(projecteer));
@@ -632,6 +640,15 @@ export function zetLoep(b: Beeld): void {
     if (klein === undefined && !proef() && Math.min(wa, ha) * s < 8 && Math.max(wa, ha) * s < 30) proef(vh[0]!.deel);
     // SH3e: een actiedeel zonder maat: ten hoogste 4:1 (een grotere vergroting toont één kleur)
     if (klein !== undefined) grens = 4;
+  }
+  // K-1 (bouwplan 0.8.7, besluit STOP 3): alleen `loepPunten` (een stuk van een smalle lijmstrook): de loep staat op
+  // die punten
+  if (klein === undefined && b.loepPunten?.length) {
+    const pts = b.loepPunten.map(projecteer);
+    const [w, h] = [Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y))];
+    klein = Math.min(w, h);
+    lang = Math.max(w, h);
+    midden = [0, 1, 2].map((i) => (Math.min(...b.loepPunten!.map((p) => p[i]!)) + Math.max(...b.loepPunten!.map((p) => p[i]!))) / 2) as Vec3;
   }
   let ketting: number;
   if (hoofd && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {

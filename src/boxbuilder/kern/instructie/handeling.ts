@@ -45,6 +45,11 @@ export interface BeeldDeel {
   bekleed?: { index: number; materiaal: Materiaal }[];
   /** De code op het deel (alleen kartondelen). */
   code?: string;
+  /**
+   * HS6, V126 (bouwplan 0.8.7): het deel ligt onder het actiedeel (een deksteun onder een dekseltje); zijn bovenkant is
+   * gestippeld in de actiekleur te zien, over het beeld heen.
+   */
+  doorzien?: true;
   /** SN4: een strook over een andere strook (0,7), zodat de plaat eronder zichtbaar blijft. */
   dekking?: number;
   /** KH5a (besluit gebruiker, STOP 2): binnen bekleden: de wand is laag afgesneden (doorsnede); het snijvlak is donker. */
@@ -78,6 +83,8 @@ export interface BeeldPapier {
   dekking?: number;
   /** Per rand (punt i → i + 1): true = een vouwlijn (dun gestreept), anders een snijrand. */
   vouw?: boolean[];
+  /** VN3 (stap J): gaten in het paneel (het vooraf uitgesneden gat van een spiegel), elk als veelhoek. */
+  gaten?: Vec3[][];
   /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template), voor BC19. */
   doel?: string[];
   /** BR1, N56 d: de doelplaten zijn exemplaren van één plaat (KV1, KV2 bij "× 2"): het vel ligt op één ervan. */
@@ -110,6 +117,8 @@ export interface BeeldPijl {
 export interface Richtlijn {
   van: Vec3;
   naar: Vec3;
+  /** IZ9, IZ10 (bouwplan 0.8.7): een rillijn op een vel vouwkarton (gestreept, donker), geen richtlijn van een beweging. */
+  ril?: true;
 }
 
 /** BT8, HM8: een maat die de lezer voor deze handeling nodig heeft. */
@@ -134,13 +143,13 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
 /**
  * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
  * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
  */
-export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag"];
+export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril"];
 
 export interface BeeldSymbool {
   soort: SymboolSoort;
@@ -198,6 +207,11 @@ export interface Beeld {
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
   zonderGeest?: true;
+  /**
+   * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
+   * naast het deel met een korte lijn.
+   */
+  codeNaast?: string[];
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
@@ -207,6 +221,8 @@ export interface Beeld {
   loep?: Loep;
   /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */
   loepDelen?: string[];
+  /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
+  loepPunten?: Vec3[];
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };
@@ -257,7 +273,8 @@ export interface Beeld {
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
   karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string }[];
+  /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];
   drogen?: Tekst;
   /** W9 (X11, H17.5, H19.4, H13): korte regels onder "Let op": laaghoogte, deellijn, plaats van de sluitingen. */

@@ -2,6 +2,7 @@
 // `herindeel`. Een ruimte is een vakindeling van H12 (ongewijzigd) met per vak de niveaus; een losse bak heeft
 // dezelfde boom als de doos (MR16). Zuivere functies, geen DOM.
 import type { Bewerking } from "../bouwstenen/vakindeling";
+import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Parameter, Vakindeling } from "../ontwerp";
 
 /** H27, MR13: waar een niveau op rust: steunen aan de korte zijden, aan de lange zijden of rondom. */
@@ -37,6 +38,22 @@ export interface Dek {
   knop?: KnopMaat;
   /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
   speling?: Parameter;
+  /** MD24, MG23 (bouwplan 0.8.7): een magneet onder de vrije rand van een klep of een dekseltje; ontbreekt = geen (MG26). */
+  magneet?: ModuleMagneet;
+  /** MD25, VN1 (bouwplan 0.8.7): een venster in een klep, een dekseltje of een dichte bovenkant; ontbreekt = geen. */
+  venster?: DekVenster;
+}
+
+/**
+ * MD25, VN1–VN4 (regeldocument 30.3): het venster, een rechthoekig gat in het dek. x vanaf de linkerrand, y vanaf de
+ * voorrand van de plaat (OP5); l × b. `folie`: een vel folie tussen het dek en de spiegel (K9); ontbreekt = een open gat.
+ */
+export interface DekVenster {
+  x: number;
+  y: number;
+  l: number;
+  b: number;
+  folie?: boolean;
 }
 
 /** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
@@ -116,7 +133,24 @@ export interface Lade {
   knop?: KnopMaat;
   /** GP3, V86 (stap K): de straal van de halve maan (alleen bij de greep halve maan); ontbreekt = 10 (V25). */
   straal?: Parameter;
+  /** MD24, MG22 (bouwplan 0.8.7): de ladevanger; ontbreekt = geen (MG26). */
+  vanger?: ModuleMagneet;
 }
+
+/**
+ * MD24 (bouwplan 0.8.7, 28.11): een magneet op een module (de ladevanger; later de klep, het dekseltje en het deurtje),
+ * zoals `sluiting.magneet` (H28): de magneet (MG4), het paar (MG3) en de vastgezette plaatsen (MG12; ontbreekt =
+ * automatisch). Bij een lade: ten hoogste 2 paren (MG22); x van de linkerrand van de achterwand van de lade (van voren
+ * gezien), y van haar onderrand.
+ */
+export interface ModuleMagneet {
+  magneet: { vorm: "blok" | "schijf"; l: number; b: number; d: number };
+  paar: "magneet" | "staal";
+  plaats?: { x: number; y: number }[];
+}
+
+/** MG22: ten hoogste 2 paren in een ladevanger. */
+export const VANGER_PAREN = 2;
 
 /** GP1 (stap K): de grepen van een losse bak, in de volgorde van het gereedschap Greep. */
 export const BAK_GREPEN = ["lussen", "duim", "geen"] as const;
@@ -137,13 +171,31 @@ export interface Deur {
   greep?: DekGreep;
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
+  /** MD24, MG24 (bouwplan 0.8.7): een magneet in de aanslag van het deurtje; ontbreekt = geen (MG26). */
+  magneet?: ModuleMagneet;
 }
 
 /** DT1 (MD10): het deurtje van een cel. */
 export const deurIn = (n: Niveau | undefined): Deur | undefined => n?.deur;
 
-/** MD7: de module in een cel. */
-export type Module = LosseBak | Lade;
+/**
+ * H29, MD18 (bouwplan 0.8.7): een gevouwen inzet in een cel: één stuk vouwkarton (IZ1). `materiaal` = de naam van een
+ * vouwkarton uit de papierbibliotheek (MD21; ontbreekt = de standaard). `hoogte` en `speling` zijn een Parameter:
+ * berekend (IZ7, IZ3) en vrij te geven (B15).
+ */
+export interface Inzet {
+  soort: "inzet";
+  materiaal?: string;
+  hoogte?: Parameter;
+  speling?: Parameter;
+  uitsnedes: Uitsnede[];
+}
+
+/** MD7, MD18: de module in een cel. */
+export type Module = LosseBak | Lade | Inzet;
+
+/** IZ11, IZ12 (MD18): de inzet in een cel. */
+export const inzetIn = (n: Niveau | undefined): Inzet | undefined => (n?.module?.soort === "inzet" ? n.module : undefined);
 
 /** De losse bak in een cel (geen lade). */
 export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);
@@ -153,7 +205,8 @@ export const ladeIn = (n: Niveau | undefined): Lade | undefined => (n?.module?.s
 
 /** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
 export interface Modulair {
-  basis: "bak" | "scharnier";
+  /** MA2; MD23 (bouwplan 0.8.7): "magneet" = de bak in de kast van de Magneetdoos (MG17). */
+  basis: "bak" | "scharnier" | "magneet";
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
   ruimte: Ruimte;

@@ -351,3 +351,13 @@
 | I227 | De netto maat van de gekozen cel op het model | nieuw in 0.8.5 | 3D-weergave, `Maatlaag` (MU10) | – | unit/h27-bediening |
 | I228 | Vakken (W) en Gum (E) op een modulaire ruimte; Shift + Gum = niet bekleden op een module | nieuw in 0.8.5 | `Vakkenpaneel`, `Vakkenopties`, 3D (MU1) | – | unit/h27-bediening, ui/modulair |
 | I229 | Een magneet slepen in 3D, in x en y (dubbelklik = automatisch) | nieuw in 0.8.5 | 3D-weergave met het gereedschap Sluiting P (MM10) | – | ui/modulair (MT7), unit/h28-magneet |
+| I230 | Vouwkarton: de delen van de inzetten, het aantal vellen en de aftekening per vel (SVG opslaan) | nieuw in 0.8.7 | `Vouwkartonpaneel` in de weergave Vellen (H29, MD22) | – | unit/h29-inzet-module (MT29) |
+| I231 | Vouwkarton in de stuklijst: VK1 Inzet l × b, n×, met het materiaal | nieuw in 0.8.7 | `Templateresultaat`, venster Stuklijst (MD22) | `vouwkarton` | unit/h29-inzet-module (MT29) |
+| I232 | De uitslag van elke inzet (snijlijnen, rillijnen, uitsnedes), SVG opslaan | nieuw in 0.8.7 | `VlakUitslagen`, groep Vouwkarton (IZ9, MU45) | – | unit/h29-inzet-module |
+| I233 | Gereedschap Inzet (X): een klik in een cel zet een inzet van vouwkarton | nieuw in 0.8.7 | venster Gereedschap, `studio/Studio.svelte` (MU34) | – | ui/inzet-087 (MT37), unit/h29-bediening |
+| I234 | Eigenschappen › Inzet: het vouwkarton, de hoogte, de speling, de lijst van de uitsnedes, Uitsnedes bewerken | nieuw in 0.8.7 | `studio/Modulairpaneel.svelte` (MU35, MU39) | `eg-inzet-materiaal` | ui/inzet-087 (MT37) |
+| I235 | De uitsnede-editor: het plateau van boven, vijf vormen, slepen, grepen, veelhoekpunten, de getallen, open of met lippen, vinger, voorwerp, de controles van IZ8, Ctrl + Z / Ctrl + Y | nieuw in 0.8.7 | `studio/Uitsnedeeditor.svelte` (MU36, MU37) | `uitsnede-voorwerp` | ui/inzet-087 (MT37), unit/h29-bediening |
+| I236 | De voorwerpenlijst: toevoegen, wijzigen, verwijderen (bewaard op deze computer) | nieuw in 0.8.7 | `studio/Uitsnedeeditor.svelte`, uitklapdeel Voorwerpenlijst; `voorwerpen.svelte.ts` (MU38, K7) | – | unit/h29-bediening |
+| I237 | Opbouw: de inzet en haar uitsnedes | nieuw in 0.8.7 | `studio/Opbouw.svelte` (MU44) | – | ui/inzet-087, unit/h29-bediening |
+| I238 | Papierbibliotheek: de soort Vouwkarton | nieuw in 0.8.7 | `Papierbibliotheek.svelte` (MU39) | – | unit/h29-bediening |
+| I239 | Sluiting (M) op een lade: een klik zet de ladevanger aan of uit; de optiezone toont Ladevanger, de magneet (keuzelijst), het paar (+ magneet, + staal) en Automatisch; slepen aan een magneet binnen MG6, dubbelklik = automatisch | nieuw in 0.8.7 | venster Gereedschap, optiezone, `studio/Studio.svelte` (MU41) | `vanger-magneet` | ui/vanger-087, unit/h28-ladevanger |

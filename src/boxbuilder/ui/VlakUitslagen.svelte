@@ -1,19 +1,31 @@
 <script lang="ts">
   // Plan 0.3, hoofdstuk 5: voor elk bekledingsvlak een uitslag (snij-, vouw- en overmaatlijnen, H6),
   // per groep in te klappen; klik op een uitslag = het vlak licht op in 3D. Opslaan als SVG op ware grootte.
-  import { getal, type Sleutel } from "../../i18n";
+  import { getal, vul, type Sleutel } from "../../i18n";
+  import type { Vouwkartondeel } from "../kern/modulair/module/inzet";
+  import { vouwkartonUitslag, vouwkartonVan } from "../kern/vouwkarton";
   import { taal, t } from "../../i18n/taal.svelte";
   import type { VlakUitslag } from "../kern/bekleding/uitslagen";
   import { VLAKGROEPEN } from "../kern/bekleding/vlakken";
   import type { PapierDeel } from "../kern/papier";
   import { tekenUitslag } from "../teken/uitslag";
   import { kiesEnSchrijf } from "./bestanden";
-  import { laagNaam, uitslagTitel } from "./uitslagnamen";
+  import { inzetNaam, laagNaam, uitslagTitel } from "./uitslagnamen";
   import { staat } from "./staat.svelte";
   import { penseelOpVlak } from "../kern/bekleding/palet";
   import type { Ontwerp } from "../kern/ontwerp";
 
-  let { uitslagen }: { uitslagen: VlakUitslag[] } = $props();
+  let { uitslagen, vouwkarton = [] }: { uitslagen: VlakUitslag[]; vouwkarton?: Vouwkartondeel[] } = $props();
+
+  // H29, IZ9, MU45 (bouwplan 0.8.7): de uitslag van elke inzet, met snijlijnen, rillijnen en uitsnedes
+  async function bewaarInzet(d: Vouwkartondeel) {
+    const naam = `${d.code} ${inzetNaam(d.id)}`;
+    try {
+      await kiesEnSchrijf(tekenUitslag(vouwkartonUitslag(d), naam), `${staat.ontwerp.naam} – ${naam}`, "SVG", "svg", "image/svg+xml");
+    } catch (e) {
+      staat.fout = { kop: t("bestand.foutSchrijven"), regels: [String(e)] };
+    }
+  }
 
   const g = (n: number) => getal(taal.huidig, n);
   // Alle voorbeelden op dezelfde schaal (px per mm), zodat de delen onderling te vergelijken zijn.
@@ -79,6 +91,34 @@
       {/each}
     </details>
   {/each}
+  {#if vouwkarton.length}
+    <details open>
+      <summary>{t("stuklijst.vouwkarton")}</summary>
+      {#each vouwkarton as d (d.id)}
+        {@const p = vouwkartonVan(staat.ontwerp, d.materiaal)}
+        {@const u = vouwkartonUitslag(d)}
+        <section data-inzet={d.id}>
+          <h2>
+            <span class="stip" style:background={p.kleur}></span>
+            {d.code} {inzetNaam(d.id)}
+            <span class="maat">{p.naam} · {g(u.breedte)} × {g(u.hoogte)} · {d.aantal}×</span>
+          </h2>
+          <div class="rij">
+            <figure>
+              <div class="tekening" style:width="{(u.breedte + 10) * SCHAAL}px">
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG -->
+                {@html tekenUitslag(u, `${d.code} ${inzetNaam(d.id)}`)}
+              </div>
+              <figcaption>
+                <span>{d.code} · {g(u.breedte)} × {g(u.hoogte)}</span>
+                <button onclick={() => bewaarInzet(d)}>{t("uitslag.opslaanSvg")}</button>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      {/each}
+    </details>
+  {/if}
 </div>
 
 <style>

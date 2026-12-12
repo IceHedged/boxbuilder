@@ -8,6 +8,8 @@ import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { dikten } from "../templates/gemeen";
 import type { Beeld, BeeldPapier, BeeldSymbool } from "./handeling";
+import { CAMERAS, zichtNaSnijden } from "./camera";
+import { vlakkenVan } from "../zicht";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
 import { delenVan, g, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
 import { schotFlappen } from "./samenvoegen";
@@ -161,16 +163,19 @@ function dragerZin(c: ReceptContext, dragers: string[]): { zin: string; lid: str
 
 export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, gesloten: Blok3D[], openStand?: () => Blok3D[]): Beeld[] {
   const d = s.dek!;
+  // VN6, OP7 (bouwplan 0.8.7): een dek met een venster is stukken (en de folie): samen het dek
+  const eigen = new Set(d.blokken ?? [d.blok]);
+  const isDek = (b: Blok3D) => eigen.has(b.id);
   // N49: is de baan in de gesloten stand niet vrij (een klep of deksel dicht boven het vak), dan staat die open
   const vrijIn = (model: Blok3D[]) => {
-    const p = model.filter((b) => b.id === d.blok);
-    const r = model.filter((b) => b.id !== d.blok);
+    const p = model.filter(isDek);
+    const r = model.filter((b) => !isDek(b));
     return p.length > 0 && !baanVrij(p, r, OMHOOG, afstandVan(p, r, OMHOOG));
   };
   const dicht = !vrijIn(gesloten) && openStand && vrijIn(openStand()) ? openStand() : gesloten;
-  const dek = dicht.filter((b) => b.id === d.blok);
+  const dek = dicht.filter(isDek);
   if (dek.length === 0) return [];
-  const rest = dicht.filter((b) => b.id !== d.blok);
+  const rest = dicht.filter((b) => !isDek(b));
   // het lijmvlak: de bovenkant van de drager onder het dek
   const contact = contactVlakken(dek, rest, false, 1).filter((k) => k.normaal[1] > 0.999 && d.dragers.includes(k.gastheer.blok));
   // HM1: het lijmvlak is de bovenkant van elke drager, binnen de omtrek van het dek (niet de hele onderkant van het dek)
@@ -199,6 +204,25 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   a.lijm = lijm;
   a.doel = doel;
   a.inBak = true;
+  // HS1 (bouwplan 0.8.7, V122): dekt een module in de cel de drager af (in een camera minder dan 60 % te zien, ook na
+  // het afsnijden van de wanden, MR20; de camera van de groep ligt nog niet vast), dan ligt de lijm op de onderkant van
+  // het dek, langs de rand: het dek ligt omgedraaid naast de doos. Alleen op steunen (HS1); richels en schotten houden hun
+  // zin (DK10, V42)
+  if (lijm.length && soortZin.zin === "beeld.dekLijm" && CAMERAS.some((k) => zichtNaSnijden(a, k) < 0.6)) {
+    const omgedraaid = naast(dek, rest);
+    const plaat = omgedraaid.find(isDek)!;
+    const boven = vlakkenVan(plaat).find((f) => f.normaal[1] > 0.999)!;
+    const dx = plaat.min[0] - h.min[0];
+    // omdraaien om de lengteas: voor en achter wisselen
+    const spiegel = (z: number) => h.min[2] + h.max[2] - z;
+    a.zin = zin("beeld.dekLijmOnder", {}, { actie: naam });
+    a.noemt = [naam];
+    a.delen = [...delenVan(rest, () => "rest"), ...delenVan(omgedraaid, () => "actie")];
+    a.symbolen = [{ soort: "omdraaien" }, { soort: "lijm" }];
+    a.lijm = lijm.map((l) => ({ blok: plaat.id, index: boven.index, punten: l.punten.map((q): Vec3 => [q[0] + dx, plaat.max[1], spiegel(q[2])]) }));
+    a.doel = [{ blok: plaat.id, index: boven.index }];
+    a.inBak = false;
+  }
   // b. het dek recht van boven op de drager (HM2: de baan is vrij)
   const afstand = afstandVan(dek, rest, OMHOOG);
   const botst = baanVrij(dek, rest, OMHOOG, afstand);
@@ -210,7 +234,7 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
     noemt: [naam, d.code],
     delen: [...delenVan(rest, (z) => (draagIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
   });
-  b.beweging = { actie: [d.blok], richting: OMLAAG, afstand, begin: middenVan(begin), eind: middenVan(dek) };
+  b.beweging = { actie: [...eigen], richting: OMLAAG, afstand, begin: middenVan(begin), eind: middenVan(dek) };
   const vp = voorPunt(begin, OMLAAG);
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
   b.richtlijnen.push(...richtlijnen(begin, dek, OMLAAG));

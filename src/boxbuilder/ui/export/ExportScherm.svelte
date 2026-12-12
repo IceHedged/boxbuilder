@@ -24,7 +24,7 @@
   import type { Ontwerp } from "../../kern/ontwerp";
   import { standaardInstellingen } from "../../kern/ontwerp";
   import { berekenTemplate } from "../../kern/templates";
-  import { berekenPapier } from "../../kern/bekleding/papier";
+  import { soortenVoorExport } from "../../kern/export-soorten";
   import { alleVlakken } from "../../kern/bekleding/toewijzing";
   import { uitslagenPerVlak } from "../../kern/bekleding/uitslagen";
   import { effectieveStuklijst } from "../../kern/stuklijst";
@@ -94,11 +94,7 @@
   const effectiefRes = $derived(effectief === o ? resultaat : berekenTemplate(effectief));
   const stuklijst = $derived(effectieveStuklijst(effectief, effectiefRes));
   /** de papiersoorten die in dit ontwerp gebruikt worden (de keuzes onder Papier en linnen) */
-  const soorten = $derived(
-    berekenPapier(o, resultaat)
-      .filter((x) => x.keuzes.length > 0)
-      .map((x) => x.papier),
-  );
+  const soorten = $derived(soortenVoorExport(o, resultaat));
   const uitslagen = $derived.by(() => {
     const blokken = pasOnderdelenToe(resultaat.blokken, o.onderdelen);
     return uitslagenPerVlak(o, alleVlakken(o, resultaat), blokken).flatMap((u) => (u.opties[0]?.delen ?? []).filter((d) => d.uitslag).map((d) => ({ titel: uitslagTitel(d), maak: () => tekenUitslag(d.uitslag!, uitslagTitel(d)) })));

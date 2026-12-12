@@ -7,6 +7,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
 import { cellenVan } from "./cellen";
+import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
 
@@ -33,6 +34,12 @@ function keuze<T extends string>(o: Ontwerp, pad: string, waarde: T, aan: boolea
 export function ladeKanten(o: Ontwerp, pad: string): Keuze<Kant>[] {
   const nu = ladeIn(celOp(modulair(o), pad)?.niveau)?.kant;
   return LADE_KANTEN.map((k) => keuze(o, pad, k, nu === k, { soort: "lade", kant: k }));
+}
+
+/** MA2, MU40 (bouwplan 0.8.7): de keuzes van de basisdoos: Bak · Scharnierdoos · Magneetdoos, grijs met de reden (MG19). */
+export function basisKeuzes(o: Ontwerp): Keuze<"bak" | "scharnier" | "magneet">[] {
+  const nu = modulair(o).basis;
+  return (["bak", "scharnier", "magneet"] as const).map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
 }
 
 /**
@@ -238,9 +245,12 @@ export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): st
   const ids = volgt ? [id, volgt] : [id];
   return (
     plan.dekken?.find((d) => ids.includes(d.blok))?.pad ??
-    plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
+    // MG23 (bouwplan 0.8.7): ook het magneetvlak en zijn steun horen bij de cel van de klep
+    plan.kleppen?.flatMap((k) => k.exemplaren).find((e) => [...e.blokken, ...(e.magneet ? [e.magneet.vlak, e.magneet.steun] : [])].some((b) => ids.includes(b)))?.pad ??
     plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
-    plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad
+    plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad ??
+    // bouwplan 0.8.7, MU34: de inzet
+    plan.inzetten?.flatMap((i) => i.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad
   );
 }
 
@@ -258,4 +268,42 @@ export function vakkenSegment(o: Ontwerp, r: TemplateResultaat, pad: string): Se
   const netto = { lengte: cel.netto.lengte, breedte: cel.netto.breedte };
   const vakindeling = legeRuimte().vakindeling;
   return { netto, vakindeling, maten: vakMaten(vakindeling, netto, schotDikte(t, P)), hs: schotHoogte(cel.netto.hoogte + P, P), voet: plaats.min[1] };
+}
+
+/** MU41: de naam van een magneet uit de lijst (MG4): vorm-l×b×d. */
+export const magneetNaam = (m: { vorm: string; l: number; b: number; d: number }): string => `${m.vorm}-${m.l}x${m.b}x${m.d}`;
+
+/**
+ * MU41 (bouwplan 0.8.7): de optiezone van het gereedschap Sluiting op een lade: aan/uit; met de vanger aan de magneten
+ * van MG4, het paar (magneet of staal) en "Automatisch" (de plaats van S3, MG22). Geen lade in de cel: null.
+ */
+export function vangerKeuzes(o: Ontwerp, pad: string): { module: "lade" | "klep" | "deur"; aan: Keuze<"aan">; magneten: Keuze[]; paren: Keuze<"magneet" | "staal">[]; automatisch: Keuze<"auto"> } | null {
+  // MU41 (bouwplan 0.8.7, stap I): ook op een deurtje, een klep en een dekseltje (niet op een vast dek)
+  const niveau = celOp(modulair(o), pad)?.niveau;
+  const lade = ladeIn(niveau);
+  const deur = deurIn(niveau);
+  const dek = niveau?.dek && niveau.dek.soort !== "vast" ? niveau.dek : undefined;
+  if (!lade && !deur && !dek) return null;
+  const v = lade ? lade.vanger : deur ? deur.magneet : dek!.magneet;
+  const module = lade ? ("lade" as const) : deur ? ("deur" as const) : ("klep" as const);
+  const aan = keuze(o, pad, "aan" as const, !!v, { soort: "magneet" });
+  const automatisch = keuze(o, pad, "auto" as const, !v?.plaats, { soort: "magneet", plaats: null });
+  if (!v) return { module, aan, magneten: [], paren: [], automatisch };
+  const magneten = MAGNEET_LIJST.map((m) => keuze(o, pad, magneetNaam(m), magneetNaam(m) === magneetNaam(v.magneet), { soort: "magneet", magneet: { vorm: m.vorm, l: m.l, b: m.b, d: m.d } }));
+  const paren = (["magneet", "staal"] as const).map((p) => keuze(o, pad, p, v.paar === p, { soort: "magneet", paar: p }));
+  return { module, aan, magneten, paren, automatisch };
+}
+
+/**
+ * MU42 (bouwplan 0.8.7, stap J): de schakelaars Venster en Folie van het dek van de cel. Venster aan zet de standaard
+ * (VN2), uit haalt het weg; Folie (VN4) is er pas met een venster. Een tussenbodem: de schakelaar grijs met de reden
+ * (VN1). Een cel zonder dek: geen schakelaar. `maat` is het venster zoals het nu is (de getallen van Eigenschappen).
+ */
+export function vensterKeuzes(o: Ontwerp, pad: string): { venster: Keuze<"venster">; folie: Keuze<"folie"> | null; maat?: { x: number; y: number; l: number; b: number } } | null {
+  const dek = celOp(modulair(o), pad)?.niveau.dek;
+  if (!dek) return null;
+  const v = dek.venster;
+  const venster = keuze(o, pad, "venster" as const, !!v, { soort: "venster", aan: !v });
+  if (!v) return { venster, folie: null };
+  return { venster, folie: keuze(o, pad, "folie" as const, !!v.folie, { soort: "venster", folie: !v.folie }), maat: { x: v.x, y: v.y, l: v.l, b: v.b } };
 }

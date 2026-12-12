@@ -361,6 +361,8 @@ De gevouwen inzet en de steun zijn twee verschillende functies. Zij delen geen c
 | I12 | **Looprichting per deel** en "tegenkasjeren" als melding tegen kromtrekken. | later |
 | I13 | **Proefpas-stap** in de PDF vóór het bekleden van elke losse module. | 2 |
 | I14 | **Plateau van grijsbord** met een uitsnede of een verdiept bed, bekleed (kartonnage-variant van de inzet; techniek van AR12). | later |
+| I15 | **Lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast** (bewaard op 7 dec 2026; bouwplan 0.8.7, 2.1, BL1). Eén opening over alle lades; de tussenbodem loopt door tot de buitenkant van de wand; zijn voorrand is bekleed en ligt in het zicht, zoals de legplank van O5. In 0.8.7 weigert de app twee volle openingen boven elkaar in één wand. | 6 (0.9) |
+| I16 | **Een SVG-pad inlezen als uitsnede van een inzet** (bewaard op 7 dec 2026; bouwplan 0.8.7, 2.1, BL2; IZ4). De app zet het pad om in een veelhoek; de gebruiker schaalt en plaatst de vorm in de uitsnede-editor. In 0.8.7 is de uitsnede een rechthoek, afgeronde rechthoek, cirkel, ovaal of veelhoek met vrije punten. | later |
 
 ---
 

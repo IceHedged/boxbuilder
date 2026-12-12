@@ -15,6 +15,8 @@ export interface LadeInvoer {
   tf: number;
   /** Terugligging van de front. */
   r: number;
+  /** H11.5: de ruimte achter de lade (de stopstrook, A10); ontbreekt = 1. MG22, V150 (bouwplan 0.8.7): met een ladevanger 0,1. */
+  stop?: number;
 }
 
 export interface Lade {
@@ -35,7 +37,8 @@ export function bouwLade(l: LadeInvoer): Lade {
   const lengte = rondKarton(l.B - 2 * p - l.sl - 2 * p, "in");
   const hoogte = rondKarton(l.H - 2 * p - l.sl - 2 * p, "in");
   // H11.5: diepte = D − p − 1 − tf − 3p − r, naar beneden; de 1 mm vult een stopstrook (A10)
-  const diepte = rondKarton(l.D - p - 1 - l.tf - 3 * p - l.r, "in");
+  // MG22, V150: met een ladevanger vervalt de stopstrook: 0,1 in plaat van 1 (de tussenlaag wordt 0,5 tot 1,0)
+  const diepte = rondKarton(l.D - p - (l.stop ?? 1) - l.tf - 3 * p - l.r, "in");
   // H11.5: bodem (L − 2t) × (D − 2t); voor/achter L × H, 2×; zij (D − 2t) × H, 2×; front L × H
   return {
     lengte,

@@ -5,6 +5,9 @@ import type { Parameter } from "../ontwerp";
 import { legeRuimte, type Modulair } from "./boom";
 
 const vast = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
+/** VN2 (stap J): de vensters van de Doos met venster: het dek − 20 rondom (de klep 96 × 115). */
+const VENSTER_A = { x: 20, y: 20, l: 56, b: 75, folie: true };
+const VENSTER_B = { x: 20, y: 20, l: 56, b: 75 };
 
 export interface Voorbeeld {
   /** De binnenmaat van de basisdoos. */
@@ -110,6 +113,117 @@ export const VOORBEELDEN = {
             },
           ],
         },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Magneetdoos met inzet (bouwplan 0.8.7, stap G; regeldocument 28.10, 29.8; img/0.8.5/magneetdoos.jpg): basis magneet
+   * 200 × 110 × 70, één vak, een inzet met het flesje (120 × 40 × 24, op zijn kant) in het midden: uitsnede afgerond
+   * 122 × 42 met lippen en de vingeruitsparing (IZ5, IZ6, IZ8).
+   */
+  magneetInzet: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: {
+      basis: "magneet",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            {
+              module: {
+                soort: "inzet",
+                uitsnedes: [{ vorm: "afgerond", x: 99, y: 54, l: 122, b: 42, soort: "lippen", vinger: true, voorwerp: { id: "flesje", naam: "Flesje", vorm: "afgerond", l: 120, b: 40, h: 24 }, speling: 1 }],
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Magneetdoos met lade (bouwplan 0.8.7, stap G; regeldocument 28.10): basis magneet 200 × 110 × 70, één vak; niveau 1
+   * van 30 met een lade voor (lusje) onder een tussenbodem; niveau 2 leeg. De magneten liggen boven de opening (MG20).
+   */
+  magneetLade: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: {
+      basis: "magneet",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: { "0.0": [{ hoogte: vast(30), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }, {}] },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Sieradendoos met ladevanger (bouwplan 0.8.7, stap H, MG22): de Sieradendoos met een ladevanger (2 paren, blok 10 ×
+   * 10 × 1,5) op de lade. Geen kaart (MG26: de Sieradendoos zelf heeft geen magneet); het voorbeeld voor de PDF.
+   */
+  sieradendoosVanger: {
+    invoer: { Li: 260, Wi: 160, Hi: 110 },
+    modulair: {
+      basis: "scharnier",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(42), module: { soort: "lade", kant: "voor", vanger: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } }, dek: { soort: "vast" } },
+            { module: { soort: "bak", lussen: true, ruimte: legeRuimte(gelijkeIndeling("lengte", [3])) } },
+          ],
+        },
+      },
+    },
+    kaart: false,
+  },
+  /**
+   * Theedoos met magneten (bouwplan 0.8.7, stap I, MG23, V154): de Theedoos met een magneet onder de vrije rand (de rand
+   * met het lipje) van elk dekseltje: een magneetvlak op een eigen steun. Geen kaart (MG26); het voorbeeld voor de PDF.
+   */
+  theedoosMagneet: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+          "0.1": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+          "0.2": [{ dek: { soort: "los", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }],
+        },
+      },
+    },
+    kaart: false,
+  },
+  /**
+   * Doos met luikjes met een magneet op het deurtje (bouwplan 0.8.7, stap I, MG24, V152): de Doos met luikjes; de aanslag
+   * van het deurtje krijgt een uitstek met de magneet. Geen kaart (MG26); het voorbeeld voor de PDF.
+   */
+  luikjesMagneet: {
+    invoer: { Li: 240, Wi: 90, Hi: 70 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: { "0.0": [{ dek: { soort: "klep" } }], "0.2": [{ dek: { soort: "vast", drager: "lang" }, deur: { kant: "voor", scharnier: "links", magneet: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } }] },
+      },
+    },
+    kaart: false,
+  },
+  /**
+   * Doos met venster (bouwplan 0.8.7, stap J, MU46; regeldocument 30.3): bak met deksel 200 × 120 × 60, twee vakken,
+   * elk met een klep met een venster (VN2: het dek − 20 rondom); vak 1 met folie (VN4), vak 2 een open gat.
+   */
+  venster: {
+    invoer: { Li: 200, Wi: 120, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [2]),
+        inhoud: { "0.0": [{ dek: { soort: "klep", venster: VENSTER_A } }], "0.1": [{ dek: { soort: "klep", venster: VENSTER_B } }] },
       },
     },
     kaart: true,

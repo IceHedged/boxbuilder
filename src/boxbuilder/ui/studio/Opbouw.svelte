@@ -4,7 +4,8 @@
   // ook de lade en het dek van een niveau, met hun greep.
   import type { OpbouwKnoop } from "../../kern/modulair/plaats";
   import { t } from "../../../i18n/taal.svelte";
-  import { vul, type Sleutel } from "../../../i18n";
+  import { getal, vul, type Sleutel } from "../../../i18n";
+  import { taal } from "../../../i18n/taal.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
 
   let { boom, gekozen, kies }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void } = $props();
@@ -17,13 +18,23 @@
     if (k.soort === "lade") return vul(t("box.opbouw.lade"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
     // stap J: het deurtje met zijn wand, scharnierzijde en greep
     if (k.soort === "deur") return vul(t("box.opbouw.deur"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), scharnier: t(`box.deur.scharnier.${k.scharnier ?? "links"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
+    // MU44 (bouwplan 0.8.7): de inzet en haar uitsnedes (de vorm of het voorwerp, en de soort)
+    if (k.soort === "inzet") return t("box.opbouw.inzet");
+    if (k.soort === "uitsnede") return vul(t("box.opbouw.uitsnede"), { vorm: k.voorwerp ?? t(`box.inzet.vorm.${k.vorm ?? "rechthoek"}`), soort: t(`box.inzet.soort.${k.uitsnede ?? "open"}`) });
+    // MU44 (stap J): de magneet op een module (maat en paar) en het venster (met of zonder folie)
+    if (k.soort === "magneet" && k.magneet) {
+      const m = k.magneet;
+      const maat = m.vorm === "schijf" ? `Ø ${getal(taal.huidig, m.l)} × ${getal(taal.huidig, m.d)}` : `${getal(taal.huidig, m.l)} × ${getal(taal.huidig, m.b)} × ${getal(taal.huidig, m.d)}`;
+      return vul(t("box.opbouw.magneet"), { maat, paar: t(m.paar === "staal" ? "box.vanger.paarStaal" : "box.vanger.paarMagneet").toLowerCase() });
+    }
+    if (k.soort === "venster") return t(k.folie ? "box.opbouw.vensterFolie" : "box.opbouw.venster");
     if (k.soort === "dek") {
       if (k.dek === "vast") return t(k.tussen ? "box.opbouw.tussenbodem" : "box.opbouw.dicht");
       return vul(t(k.dek === "klep" ? "box.opbouw.klep" : "box.opbouw.dekseltje"), { greep: greep(k).toLowerCase() });
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep" } as const;
+  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>

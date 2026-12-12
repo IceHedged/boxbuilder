@@ -13,9 +13,14 @@ import { dot, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometri
 import { Beelden, delenVan, g, naamOpTekening, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** HM5: de afstand van het begin van een beweging tot de plaats (een magneet is klein: de kleinste afstand). */
-const AFSTAND = 15;
+export const AFSTAND = 15;
 /** Een magneet die vlak in het bord ligt, is 0,05 hoger getekend: zo ligt zijn vlak vóór het vlak van het bord (TV2). */
-const ZICHT = 0.05;
+export const ZICHT = 0.05;
+/**
+ * Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7, V177, voorlopig): bij (f) ligt de magneet boven zijn lijm; op 15 (HM5) dekt
+ * hij in het aanzicht van boven de lijm af. Daarom begint hij hoger: 25, zodat de lijm eronder vrij ligt.
+ */
+export const AFSTAND_LIJM = 15;
 /** De stip op een pool: 3 mm doorsnee. */
 const STIP = 3;
 /** N38 (kleur = materiaal), BC13 (ΔE ≥ 12 van karton): de magneet staalgrijs, het staalplaatje donkerder, de stip donker. */
@@ -24,14 +29,14 @@ const KLEUR = { magneet: "#8d99a6", staal: "#66727f", stip: "#1c1c1c" } as const
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /** Een magneet, staalplaatje of stip als deel van een beeld, in zijn eigen kleur. */
-function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
+export function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
   const kleur = b.code === "stip" ? KLEUR.stip : b.code === "staal" ? KLEUR.staal : KLEUR.magneet;
   const materiaal: Materiaal = { soort: "papier", rol: "magneet", kleur, vlak: "", stap };
   return { blok: b, rol, bekleed: vlakkenVan(b).map((v) => ({ index: v.index, materiaal })) };
 }
 
 /** De stip op het vlak van een blok aan de +kant van as `as` (1 = boven, 2 = voor). */
-function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
+export function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
   const c = middenVan([b]);
   const [u, v] = as === 1 ? [c[0], c[2]] : [c[0], c[1]];
   const rond = Array.from({ length: 12 }, (_, k) => [u + (STIP / 2) * Math.cos((k * Math.PI) / 6), v + (STIP / 2) * Math.sin((k * Math.PI) / 6)] as [number, number]);
@@ -39,12 +44,12 @@ function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
 }
 
 /** Het zijvlak van een blok met normaal `n` (de punten in de wereld). */
-function vlakVan(b: Blok3D, n: Vec3): Vec3[] {
+export function vlakVan(b: Blok3D, n: Vec3): Vec3[] {
   return vlakkenVan(b).find((v) => dot(v.normaal, n) > 0.999)?.punten ?? [];
 }
 
 /** De omtrek van een inkeping op een vlak: een rechthoek l × b (langs u en v) of een cirkel (12 lijnen). */
-function omtrek(midden: Vec3, u: Vec3, v: Vec3, l: number, b: number, rond: boolean): Richtlijn[] {
+export function omtrek(midden: Vec3, u: Vec3, v: Vec3, l: number, b: number, rond: boolean): Richtlijn[] {
   const punt = (a: number, c: number): Vec3 => plus(midden, plus(maal(u, a), maal(v, c)));
   const p = rond
     ? Array.from({ length: 12 }, (_, k) => punt((l / 2) * Math.cos((k * Math.PI) / 6), (l / 2) * Math.sin((k * Math.PI) / 6)))
@@ -137,7 +142,8 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     : enkel && naast.length === 0 ? zin("beeld.magneetAftekenenMidden", { ...namen, ...hoogte })
     : enkel && naast.length === 1 ? zin("beeld.magneetAftekenenDrie", { ...namen, x: g(naast[0]!), ...hoogte })
     : zin("beeld.magneetAftekenenBeeld", namen);
-  const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [wandNaam, klepNaam], delen: platen("actie", "actie"), symbolen: [{ soort: "meetNa" }] });
+  // blinde lezer 0.8.6, B-1 (bouwplan 0.8.7, stap H): aftekenen is merken: ook het symbool "merk"
+  const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [wandNaam, klepNaam], delen: platen("actie", "actie"), symbolen: [{ soort: "merk" }, { soort: "meetNa" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;
 
@@ -186,7 +192,8 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   if (!staal) {
     const tweede = inWand.map((z, i) => ({ ...verplaats([z], maal(n, m.d))[0]!, id: inKlep0[i]!.id }));
     const stips = tweede.map((z) => stipOp(z, 2));
-    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.magneetTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...inWandZ.map((z) => deel(z, "rest", stap)), ...tweede.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))] });
+    // blinde lezer 0.8.6, B-2: de stip is merken: het symbool "merk"
+    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.magneetTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...inWandZ.map((z) => deel(z, "rest", stap)), ...tweede.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
     ee.pijlen = stips.map((z) => pijlNaar([middenVan([z])[0], middenVan([z])[1], z.max[2]], n));
     ee.actieNaam = { sleutel: "rolkort.magneetTwee" };
     ee.loepDelen = [tweede[0]!.id, stips[0]!.id];
@@ -194,7 +201,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
 
   // f. de tweede magneet (of het staalplaatje, MG3) vlak in de voorklep, aan de binnenkant (MG5a); de stip naar beneden
   {
-    const begin = verplaats(inKlepZ, maal(op, AFSTAND));
+    const begin = verplaats(inKlepZ, maal(op, AFSTAND_LIJM));
     const ff = uit.voeg({
       soort: "plaatsen",
       zin: zin(staal ? "beeld.magneetKlepStaal" : "beeld.magneetKlep", namen),
@@ -203,21 +210,26 @@ export function magneetStap(c: ReceptContext): Beeld[] {
       symbolen: [{ soort: "lijm" }],
     });
     ff.lijm = inKlep.map((z) => ({ blok: m.klep, index: klepVlak, punten: vlakVan(z, op) }));
-    ff.beweging = { actie: inKlepZ.map((z) => z.id), richting: maal(op, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan(inKlepZ) };
+    ff.beweging = { actie: inKlepZ.map((z) => z.id), richting: maal(op, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan(inKlepZ) };
     ff.pijlen = begin.map((z) => {
       const vp = voorPunt([z], maal(op, -1));
       return { soort: "recht", van: vp, naar: plus(vp, maal(op, -1)), vast: "begin" };
     });
     ff.actieNaam = { sleutel: staal ? "rolkort.staalplaatje" : "rolkort.magneetTwee" };
     ff.loepDelen = [begin[0]!.id];
+    // blinde lezer 0.8.6, B-3: de lijm in de voorklep staat mee in de loep
+    ff.loepPunten = ff.lijm[0]!.punten;
   }
 
   // g. de proef vóór het bekleden: de voorklep tegen de voorwand, zoals zij straks hangt (MG2: de dichte stand)
   {
     const recht = verplaats([klep0], [d[0], d[1], voor - klep0.min[2]])[0]!;
     const mid = middenVan([recht]);
+    // blinde lezer 0.8.6, B-3: een rechte pijl leest als "verplaatsen": geen pijl. Blinde lezer 0.8.7, K-3 (besluit
+    // STOP 3): ook geen symbool "aandrukken": de zin zegt controleren, niet aandrukken
     const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetProef", namen), noemt: [klepNaam, wandNaam], delen: [...delenVan(werk, () => "rest"), ...delenVan([recht], () => "actie")] });
-    gg.pijlen = [pijlNaar([mid[0], mid[1], recht.max[2]], n)];
+    void mid;
+    void gg;
   }
   return uit.lijst;
 }

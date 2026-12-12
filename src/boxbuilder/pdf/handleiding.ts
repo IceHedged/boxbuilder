@@ -5,11 +5,12 @@ import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
 import type { Ontwerp } from "../kern/ontwerp";
-import type { PapierResultaat } from "../kern/papier";
+import type { PapierDeel, PapierResultaat } from "../kern/papier";
 import { gatenOpVel, inkepingenOpVel, tekenAftekening } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
-import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo } from "../teken/handleiding";
+import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VouwkartonInfo } from "../teken/handleiding";
+import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -68,8 +69,11 @@ type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand
 
 /** Naam van een laag (kraagdoos) of een bekledingsvlak (H15.2). */
 export function laagNaam(tk: HandleidingTeksten, laag: string): string {
+  // H29, MD22 (bouwplan 0.8.7): de laag van een inzet heet "Vouwkarton"
+  if (/^inzet\./.test(laag)) return tk.t("stuklijst.vouwkarton");
   // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
-  const nr = /^(lade|bak)(\d+)\.(.+)$/.exec(laag);
+  // stap K (0.8.7): ook klep2.boven → "Klep boven 2", dekseltje2.…, deurtje2.… (zoals de app, ui/namen.ts)
+  const nr = /^(lade|bak|klep|dekseltje|deurtje)(\d+)\.(.+)$/.exec(laag);
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
@@ -82,6 +86,28 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
  * P7: de print 1:1 als eigen hoofdstuk. Gedeeld door de handleiding van de kraagdoos en van de templates.
  */
 /** Bouwplan 0.8.6, B5: `naamBuiten` (modulair en magneetdoos): de naam van een smalle strook naast de strook. */
+/**
+ * HS7, V124 (bouwplan 0.8.7): de naam van een uitslagdeel in de taal (`uitslag.deel.<naam>`, dezelfde sleutels als het
+ * paneel Papier en Export › Uitslagen); spiegels, schotpapier en fronten krijgen hun code erbij.
+ */
+/** H29, IZ16: de naam van een inzet (onderdeel.inzet, onderdeel.inzet#). */
+export function inzetNaam(tk: HandleidingTeksten, id: string): string {
+  const nr = /^inzet(\d+)$/.exec(id);
+  return nr ? tk.t("onderdeel.inzet#", { n1: nr[1]! }) : tk.t("onderdeel.inzet");
+}
+
+export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag">): string {
+  const naam = d.uitslag?.naam ?? d.naam;
+  // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
+  if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
+  const tekst = tk.t(`uitslag.deel.${naam}`);
+  const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
+  // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
+  // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
+  const eigen = tk.t(`uitslag.deel.${d.naam}`) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${d.naam}` : basis;
+}
+
 export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
@@ -100,12 +126,12 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
         r.status === "geen-maat"
           ? tk.t("afteken.deel", {
               soort: r.papier.naam,
-              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0]?.deel.naam ?? ""}`,
+              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel) : ""}`,
               breedte: tk.g(a.vel.breedte),
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${d.deel.naam}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${uitslagdeelNaam(tk, d.deel)}`]));
       if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);
@@ -271,6 +297,16 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
           : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
       vlakken: x.vlakken.map((v) => laagNaam(tk, v.vlak)),
     }));
+  // H29, MD22, IZ9 (bouwplan 0.8.7): het vouwkarton van de inzetten, eigen groep in de stuklijst en eigen vellen
+  const vouwkarton = berekenVouwkarton(ontwerp, r);
+  const vouwkartonLijst: VouwkartonInfo[] = vouwkarton.map((x) => ({
+    naam: x.papier.naam,
+    kleur: x.papier.kleur,
+    vellen: x.status === "past-niet" ? "" : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
+    delen: (r.vouwkarton ?? [])
+      .filter((d) => vouwkartonVan(ontwerp, d.materiaal) === x.papier)
+      .map((d) => `${d.code}  ${tk.t("stuklijst.vouwkartonDeel", { naam: inzetNaam(tk, d.id), l: tk.g(d.uitslag.lengte), b: tk.g(d.uitslag.breedte), n: String(d.aantal) })}`),
+  }));
   const dicht = standVan(r, 0, werkstukBlokken(r));
   const open = standVan(r, 1, werkstukBlokken(r));
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
@@ -292,7 +328,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   }
   const grijsMeldingen = reeksen.flatMap((x) => x.meldingen).map((m) => tk.t(`melding.${m.code}`, m.waarden));
   if (hand && hand.voorblad)
-    bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp)) }]);
+    bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp), vouwkartonLijst) }]);
   // HL3: snijoverzicht grijsbord (pagina 2)
   if (hand && hand.snijoverzicht) {
     const snij = snijoverzicht(stuklijst);
@@ -313,7 +349,10 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
   const papierDeel = papierPaginas(gesorteerd, tk, keuze, herzien(ontwerp));
   bij("papier", papierDeel.inhoud);
-  bij("print", [...grijs.print, ...papierDeel.print]);
+  // MD22: de vellen vouwkarton na het papier (aftekening en print 1:1, H6)
+  const vouwDeel = papierPaginas(vouwkarton, tk, keuze);
+  bij("papier", vouwDeel.inhoud);
+  bij("print", [...grijs.print, ...papierDeel.print, ...vouwDeel.print]);
   const totaal = inhoud.length;
   return {
     paginas: inhoud.map((p, i) => ({
@@ -322,7 +361,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
       ...(p.formaat ? { formaat: p.formaat } : {}),
       maak: () => p.maak(tk.t("handleiding.voet", { naam: ontwerp.naam, n: String(i + 1), totaal: String(totaal) })),
     })),
-    pastNiet: papierDeel.pastNiet,
+    pastNiet: [...papierDeel.pastNiet, ...vouwDeel.pastNiet],
   };
 }
 

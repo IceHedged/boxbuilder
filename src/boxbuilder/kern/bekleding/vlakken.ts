@@ -125,7 +125,8 @@ export interface VlakExtra {
   /** H11.2: schotpapier. */
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
-  front?: { lengte: number; hoogte: number; tf: number; aantal: number };
+  /** V109 (voorlopig V139): `boog` = de halve maan in de bovenrand van het front (midden vanaf links, straal). */
+  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number } };
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
@@ -139,7 +140,11 @@ export interface VlakExtra {
    * `zonderOmslag` (DT6, N54, stap J): het buitenvel van een deurtje heeft aan de scharnierrand geen omslag (het linnen
    * ligt daar); links of rechts, van buiten gezien.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts" };
+  /**
+   * VN3 (bouwplan 0.8.7): `gat` = het venster in de plaat (x vanaf de linkerrand, y vanaf de voorrand van de plaat; bij
+   * een spiegel in de assen van de spiegel). Het bovenvel krijgt de flappen van OP6, de spiegel een uitgesneden gat.
+   */
+  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts"; gat?: { x: number; y: number; l: number; b: number } };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

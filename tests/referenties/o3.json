@@ -1059,7 +1059,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P5 plat naast de dekselbak, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
@@ -1070,7 +1071,8 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
@@ -1081,7 +1083,8 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P5 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
@@ -1093,7 +1096,8 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P5 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
@@ -1105,7 +1109,8 @@
      "soort": "aandrukken",
      "zin": "Druk de omslag van vel P5 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
@@ -1446,7 +1451,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "86355828536e1b10",
+  "hash": "b97ad54bf0033747",
   "stappen": 17,
   "beelden": 74,
   "fouten": []

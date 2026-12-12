@@ -37,6 +37,11 @@ export interface Plaat extends Karton {
    * zelf staat in `vorm` (MD14: een uitsparing staat in Plaat.vorm); dit veld noemt alleen waar zij ligt.
    */
   uitsparingen?: Gat[];
+  /**
+   * HS9, V108 (bouwplan 0.8.7): een eigen naamsleutel voor dit deel (i18n), als de code alleen niet genoeg zegt: LV is
+   * "Achterkant lade" als het front met de halve maan een eigen code heeft (LH). Zonder: de naam van de code.
+   */
+  naam?: string;
 }
 
 /**
@@ -69,6 +74,8 @@ export interface Inkeping {
   rond?: boolean;
   /** Alleen dit exemplaar van de plaat (blok-id, bijv. "B2"); ontbreekt = elk exemplaar. */
   blok?: string;
+  /** MG22 (bouwplan 0.8.7): alleen het exemplaar met dit volgnummer (vanaf 0) van de plaat; ontbreekt = elk exemplaar. */
+  exemplaar?: number;
 }
 
 /** H1.1: intern exact, afronden op één plaats (hier) naar 0,5. */

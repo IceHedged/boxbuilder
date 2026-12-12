@@ -35,7 +35,8 @@
   }
 
   // H28 (bouwplan 0.8.5, MM10): de magneetsluiting van de Magneetdoos. Pen en lus op de Magneetdoos hoort niet bij 0.8.5.
-  const magneetdoos = $derived(o.template === "magneetdoos");
+  // MG17, MU40 (bouwplan 0.8.7): ook de modulaire doos met de basis Magneetdoos (de sluiting gaat mee naar de basis)
+  const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && o.modulair?.basis === "magneet"));
   const m = $derived(resultaat.magneet);
   const soort = $derived(o.sluiting?.soort ?? "magneet");
   const basis = (): Sluiting => ({ ...(o.sluiting ?? { aantal: "auto", penLengte: PEN.lengte }) });

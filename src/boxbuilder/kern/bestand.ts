@@ -17,6 +17,23 @@ const parameter = (waarde: z.ZodNumber) =>
     status: z.enum(["afgeleid", "vastgezet"]),
   });
 
+// bouwplan 0.8.7, MD19, MD20: een uitsnede van een inzet en haar voorwerp (een kopie van de maten)
+const vormUitsnede = z.enum(["rechthoek", "afgerond", "cirkel", "ovaal", "veelhoek"]);
+const uitsnede = z.object({
+  vorm: vormUitsnede,
+  x: maat,
+  y: maat,
+  l: positief,
+  b: positief,
+  straal: nietNegatief.optional(),
+  punten: z.array(z.tuple([maat, maat])).optional(),
+  draai: maat.optional(),
+  soort: z.enum(["open", "lippen"]),
+  vinger: z.boolean().optional(),
+  voorwerp: z.object({ id: z.string(), naam: z.string().max(80), vorm: vormUitsnede, l: positief, b: positief, h: positief }).optional(),
+  speling: nietNegatief.optional(),
+});
+
 const punt3 = z.object({ x: maat, y: maat, z: maat });
 
 // H12, plan 0.2 2.2: vakindeling.
@@ -30,6 +47,12 @@ const vakindeling = z.object({
 // H27, MA1, MA4, MA5 (bouwplan 0.8.5, MD1–MD4; G2: het veld is optioneel): de boom van de modulaire doos.
 type RuimteSchema = z.ZodType<Ruimte>;
 // bouwplan 0.8.6, GP4, MD12: de maat van een knop (doorsnee × hoogte)
+// MD24 (bouwplan 0.8.7): een magneet op een module; MG22: ten hoogste 2 paren in een ladevanger
+const moduleMagneet = z.object({
+  magneet: z.object({ vorm: z.enum(["blok", "schijf"]), l: positief, b: positief, d: positief }),
+  paar: z.enum(["magneet", "staal"]),
+  plaats: z.array(z.object({ x: nietNegatief, y: nietNegatief })).max(2).optional(),
+});
 const knopMaat = z.object({ doorsnee: parameter(positief).optional(), hoogte: parameter(positief).optional() });
 const ruimte: RuimteSchema = z.lazy(() =>
   z.object({
@@ -47,7 +70,9 @@ const ruimte: RuimteSchema = z.lazy(() =>
               .union([
                 z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional() }),
                 // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
-                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() }),
+                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional() }),
+                // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
+                z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
               ])
               .optional(),
             // bouwplan 0.8.6, MD7, MD9: het dek op de cel
@@ -61,6 +86,10 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 greep: z.enum(["lipje", "knop"]).optional(),
                 knop: knopMaat.optional(),
                 speling: parameter(nietNegatief).optional(),
+                // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
+                magneet: moduleMagneet.optional(),
+                // bouwplan 0.8.7, MD25, VN1: het venster (x, y vanaf de linker- en de voorrand), met of zonder folie
+                venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional() }).optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
@@ -70,6 +99,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 scharnier: z.enum(["links", "rechts"]),
                 greep: z.enum(["lipje", "knop"]).optional(),
                 knop: knopMaat.optional(),
+                // bouwplan 0.8.7, MD24, MG24: de magneet in de aanslag
+                magneet: moduleMagneet.optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
@@ -80,7 +111,7 @@ const ruimte: RuimteSchema = z.lazy(() =>
     ),
   }),
 ) as RuimteSchema;
-const modulair = z.object({ basis: z.enum(["bak", "scharnier"]), deksel: z.boolean().optional(), ruimte });
+const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({
@@ -124,7 +155,10 @@ const ontwerpSchema = z.object({
         naam: z.string(),
         kleur: z.string(),
         // H16.1, F3
-        soort: z.enum(["papier", "linnen"]).optional(),
+        soort: z.enum(["papier", "linnen", "vouwkarton"]).optional(),
+        // bouwplan 0.8.7, MD21: gewicht en dikte van vouwkarton
+        gewicht: positief.optional(),
+        dikte: positief.optional(),
         // K15: linnen op rol (breedte)
         rol: positief.optional(),
         // H16.6, PS1: vaste rol in het palet

@@ -9,8 +9,10 @@ describe("stap A: referenties van de 19 kaarten en de fixtures van 0.8; stap L: 
   const kaarten = referentieKaarten();
 
   it("A2: 19 kaarten en 2 fixtures, en de 5 van 0.8.5 (3.5, MM12) en de 4 kaarten van 0.8.6 (MU26; de Doos met luikjes sinds stap J, V90; de Ladedoos sinds stap L), elk met een bestand; geen bestand te veel", () => {
-    expect(kaarten).toHaveLength(30);
-    expect(kaarten.slice(21).map((k) => k.naam)).toEqual(["magneetdoos", "modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-bakInBak"]);
+    // bouwplan 0.8.7, stap G: de Magneetdoos met inzet en de Magneetdoos met lade (32)
+    // stap K (MU46): de Doos met venster (33)
+    expect(kaarten).toHaveLength(33);
+    expect(kaarten.slice(21).map((k) => k.naam)).toEqual(["magneetdoos", "modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade", "modulair-venster", "modulair-bakInBak"]);
     const bestanden = readdirSync(REFERENTIE_MAP).filter((f) => f.endsWith(".json")).sort();
     expect(bestanden).toEqual(kaarten.map((k) => `${k.naam}.json`).sort());
   });

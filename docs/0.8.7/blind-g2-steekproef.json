@@ -1,0 +1,145 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "17.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de kast, op de plaats van de bak."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "17.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de bak op de kast: voor 2,3 mm, achter 2,2 mm van de rand."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "17.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de bak aan en laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "17.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11d",
+    "soort": "dichtklappen",
+    "vanAchter": false,
+    "zin": "Klap de kast half dicht: de rug rechtop."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "17.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11e",
+    "soort": "dichtklappen",
+    "vanAchter": false,
+    "zin": "Klap de kast dicht."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "magneetLade",
+    "pagina": "11.svg",
+    "stap": "bak.binnen:spiegel.strook.voor.boven.binnen",
+    "kop": "Bak binnen bekleden – Spiegel op de strook boven de opening (voor)",
+    "beeld": "6a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P5 plat naast de bak, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "magneetLade",
+    "pagina": "11.svg",
+    "stap": "bak.binnen:spiegel.strook.voor.boven.binnen",
+    "kop": "Bak binnen bekleden – Spiegel op de strook boven de opening (voor)",
+    "beeld": "6b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P5 op WB1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "magneetLade",
+    "pagina": "11.svg",
+    "stap": "bak.binnen:spiegel.strook.voor.boven.binnen",
+    "kop": "Bak binnen bekleden – Spiegel op de strook boven de opening (voor)",
+    "beeld": "6c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de inslag om de rand bij de opening en wrijf aan."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "magneetLade",
+    "pagina": "24.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "19a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de kast, op de plaats van de bak."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "magneetLade",
+    "pagina": "24.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "19b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de bak op de kast: voor 2,3 mm, achter 2,2 mm van de rand."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "magneetLade",
+    "pagina": "24.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "19c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de bak aan en laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "magneetLade",
+    "pagina": "24.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "19d",
+    "soort": "dichtklappen",
+    "vanAchter": false,
+    "zin": "Klap de kast half dicht: de rug rechtop."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "magneetLade",
+    "pagina": "24.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "19e",
+    "soort": "dichtklappen",
+    "vanAchter": false,
+    "zin": "Klap de kast dicht."
+  }
+]

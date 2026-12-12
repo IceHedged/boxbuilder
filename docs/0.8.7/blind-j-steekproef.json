@@ -1,0 +1,178 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "venster",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1a",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "venster",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in KL1 een gat van 56 × 75 mm: links 20, onder 20 mm."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "venster",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1c",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in KL2 een gat van 56 × 75 mm: links 20, onder 20 mm."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P10 plat naast de klep, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P10 op KL1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange zijden om en wrijf aan."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11e",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai de klep om."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11f",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 17 mm."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11g",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11h",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai de klep terug."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "venster",
+    "pagina": "19.svg",
+    "stap": "klep1.folie",
+    "kop": "Klep 1: folie",
+    "beeld": "15a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op KL1 rondom het venster, op de flappen; niet in het venster."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "venster",
+    "pagina": "19.svg",
+    "stap": "klep1.folie",
+    "kop": "Klep 1: folie",
+    "beeld": "15b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg de folie van 76 × 95 mm over het venster; wrijf de rand aan."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "venster",
+    "pagina": "20.svg",
+    "stap": "klep1.binnen:klep1.onderzijde",
+    "kop": "Klep 1: onderkant bekleden",
+    "beeld": "16a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P11 plat naast de klep, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "venster",
+    "pagina": "20.svg",
+    "stap": "klep1.binnen:klep1.onderzijde",
+    "kop": "Klep 1: onderkant bekleden",
+    "beeld": "16b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P11 op KL1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-016.png",
+    "ontwerp": "venster",
+    "pagina": "20.svg",
+    "stap": "klep1.binnen:klep1.onderzijde",
+    "kop": "Klep 1: onderkant bekleden",
+    "beeld": "16c",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai de klep terug."
+  }
+]

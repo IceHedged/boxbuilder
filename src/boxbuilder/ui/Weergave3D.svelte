@@ -18,6 +18,7 @@
     kader = "",
     beweging,
     open = 0,
+    scharnierStand = {},
     ladeStand = {},
     rechts = 0,
     gekozen = null,
@@ -59,6 +60,8 @@
     /** Hoofdstuk 9: scharnieren en lades, de schuif "open – dicht" en de stand van elke lade. */
     beweging?: Beweging;
     open?: number;
+    /** AZ4, MR29: de stand per scharnier uit standBij (leeg = alle scharnieren volgen `open`). */
+    scharnierStand?: Record<string, number>;
     ladeStand?: Record<string, number>;
     onkies?: (b: Blok3D, zijde?: number, extra?: { punt: [number, number, number] | null; alt: boolean; dubbel: boolean }) => void;
     /** H27, MU2–MU5: een gereedschap wijst een cel aan: het punt onder de muis; MU4: de geest vóór de klik. */
@@ -167,7 +170,7 @@
   });
 
   $effect(() => {
-    weergave?.zetOpen(open);
+    weergave?.zetOpen(open, scharnierStand);
     // bouwplan 0.8.4, DW4: de stand is af te lezen (rooktest Open en dicht)
     if (houder) houder.dataset.open = String(Math.round(open * 1000) / 1000);
   });

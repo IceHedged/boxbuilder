@@ -4,8 +4,14 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type Modulair, type Niveau, type Ruimte } from "./boom";
-import { buitenwanden, doosMaten, vakInDoos } from "./cellen";
+import type { Uitsnede } from "../bouwstenen/inzet";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
+import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
+import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
+import { berekenTemplate } from "../templates";
+import { VENSTER, vensterFout, vensterMinimum, vensterStandaard } from "./module/venster";
+import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
@@ -38,6 +44,14 @@ export type Gereedschap =
    * links). Alleen `scharnier`: de scharnierzijde van het deurtje dat er al staat (een klik op zijn verticale rand).
    */
   | { soort: "deur"; kant?: Kant; scharnier?: DeurScharnier }
+  /**
+   * MU41, MD24 (bouwplan 0.8.7): de magneet op de module in de cel (de ladevanger, MG22). Zonder velden: aan (de
+   * standaard, MG26) of uit. `paar` en `vorm`/maat: de magneet wijzigen (en aanzetten); `plaats`: vastzetten (MG12), null
+   * = Automatisch.
+   */
+  /** MD26, VN1, MU42 (bouwplan 0.8.7): het venster in een dek: aan/uit (een klik), de folie, de maat. */
+  | { soort: "venster"; aan?: boolean; folie?: boolean; maat?: { x: number; y: number; l: number; b: number }; standaard?: boolean }
+  | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
   /** GP4, MU21 (bouwplan 0.8.6): de maat van de knop van de lade of het dek in de cel; null = vrijgeven (berekend). */
@@ -46,6 +60,14 @@ export type Gereedschap =
   | { soort: "dekSpeling"; waarde: number | null }
   /** GP3, V86 (bouwplan 0.8.6, stap K): de straal van de halve maan of de duimuitsparing in de cel; null = 10 (V25). */
   | { soort: "straal"; waarde: number | null }
+  /** IZ11, IZ12, MU34 (bouwplan 0.8.7): een gevouwen inzet zonder uitsnede in de cel. */
+  | { soort: "inzet" }
+  /** IZ3, IZ7, MD18, MU35: de speling of de hoogte van de inzet in de cel vastzetten; null = vrijgeven (berekend). */
+  | { soort: "inzetMaat"; maat: "hoogte" | "speling"; waarde: number | null }
+  /** MD19, MU36: de uitsnedes van de inzet in de cel (de uitsnede-editor bewaart ze in één keer). */
+  | { soort: "uitsnedes"; uitsnedes: Uitsnede[] }
+  /** MD21, MU35: het vouwkarton van de inzet (de naam uit de papierbibliotheek); null = de standaard. */
+  | { soort: "inzetMateriaal"; materiaal: string | null }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -61,6 +83,15 @@ const weiger = (code: string, waarden?: Weigering["waarden"]): Weigering => ({ r
 
 export const isWeigering = (x: object): x is Weigering => "reden" in x && "remedie" in x;
 
+/**
+ * MU40 (bouwplan 0.8.7): de weigering van een keuze van de basisdoos (de chip is grijs met de reden), of undefined als
+ * de keuze kan. Dezelfde weg als het gereedschap Basis (MK4: één motor).
+ */
+export function basisWeigering(o: Ontwerp, basis: Modulair["basis"]): Weigering | undefined {
+  const x = pasToe(o, { soort: "basis", basis }, "");
+  return isWeigering(x) ? x : undefined;
+}
+
 const vast = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
 
 /** Een andere bak in de cel op `pad`. */
@@ -69,7 +100,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast" };
+const KADER_WEIGERING: Record<Kadercode, string> = { bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -87,7 +118,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     case "basis": {
       const { deksel: _d, ...rest } = m;
       void _d;
-      nieuw = g.basis === "bak" ? { ...m, basis: "bak" } : { ...rest, basis: "scharnier" };
+      // MR15: het deksel hoort bij de basis bak; MD23 (bouwplan 0.8.7): de basis magneet (MG17)
+      nieuw = g.basis === "bak" ? { ...m, basis: "bak" } : { ...rest, basis: g.basis };
       break;
     }
     case "vakken":
@@ -112,6 +144,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { ...lade, vakindeling: indeling } } : n)));
         break;
       }
+      // IZ12 (bouwplan 0.8.7): een cel met een inzet krijgt geen eigen ruimte (één ding per cel)
+      if (inzetIn(cel.niveau)) return weiger("celInzet");
       const boven = cel.niveaus[cel.stap.niveau + 1];
       // MU31: in een vak met één niveau en zonder dek werkt Vakken op de ruimte (de app kiest dan de ruimte, pad "")
       if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("cel");
@@ -193,6 +227,88 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(zonderStraal, "greep") : { ...zonderStraal, greep: greep as LadeGreep } } : n)));
           break;
         }
+        case "magneet": {
+          // MU41 (bouwplan 0.8.7): op een lade de ladevanger (MG22); op een klep of dekseltje het magneetvlak (MG23); op
+          // een deurtje de aanslag met magneet (MG24). Een klik zet de magneet aan (de standaard, MG26) en weer uit; een
+          // keuze (paar, magneet, plaats) wijzigt hem
+          const lade = ladeIn(cel.niveau);
+          const deur = deurIn(cel.niveau);
+          const dek = cel.niveau.dek;
+          const huidig: ModuleMagneet | undefined = lade ? lade.vanger : deur ? deur.magneet : dek && dek.soort !== "vast" ? dek.magneet : undefined;
+          if (!lade && !deur && !(dek && dek.soort !== "vast")) return weiger("magneetModule");
+          const wijzig = g.paar !== undefined || g.magneet !== undefined || g.plaats !== undefined;
+          const zet = (v: ModuleMagneet | undefined) =>
+            wijzigNiveaus(m, pad, (niveaus, i) =>
+              niveaus.map((n, j) => {
+                if (j !== i) return n;
+                if (lade) return { ...n, module: v ? { ...lade, vanger: v } : zonder(lade, "vanger") };
+                if (deur) return { ...n, deur: v ? { ...deur, magneet: v } : zonder(deur, "magneet") };
+                return { ...n, dek: v ? { ...dek!, magneet: v } : zonder(dek!, "magneet") };
+              }),
+            );
+          if (huidig && !wijzig) {
+            nieuw = zet(undefined);
+            break;
+          }
+          // MG26, MG4: de standaard is het blok 10 × 10 × 1,5, magneet + magneet
+          const oud: ModuleMagneet = huidig ?? { magneet: { vorm: MAGNEET_STANDAARD.vorm, l: MAGNEET_STANDAARD.l, b: MAGNEET_STANDAARD.b, d: MAGNEET_STANDAARD.d }, paar: MAGNEET_STANDAARD.paar };
+          const vanger: ModuleMagneet = { ...oud, ...(g.paar ? { paar: g.paar } : {}), ...(g.magneet ? { magneet: { ...g.magneet } } : {}) };
+          if (g.plaats === null) delete vanger.plaats;
+          else if (g.plaats) vanger.plaats = g.plaats.map((q) => ({ x: q.x, y: q.y }));
+          if (lade) {
+            // MG6: in een lade die te laag is, past geen magneet
+            const maten = cellenVan(o).find((c) => c.pad === pad)?.lade?.maten;
+            if (maten && !vangerPast(maten.voorAchter, vanger)) return weiger("magneetLaag", { hoogte: maten.voorAchter.breedte });
+          } else if (!deur && dek) {
+            // V181 (voorlopig): het magneetvlak en zijn steun staan in een lege cel met een vloer: geen module of eigen
+            // ruimte, en het niveau eronder (als dat er is) heeft een dichte bovenkant (een tussenbodem, DK4)
+            const onder = cel.stap.niveau > 0 ? cel.niveaus[cel.stap.niveau - 1] : undefined;
+            if (cel.niveau.module || cel.niveau.ruimte || (cel.stap.niveau > 0 && onder?.dek?.soort !== "vast")) return weiger("magneetCel");
+            // MG23: een cel die haaks op de vrije rand korter is dan 60, krijgt geen magneet; een deksteun aan de vrije
+            // rand laat geen plaats voor het magneetvlak
+            const plek = alleRuimteMaten(doosMaten(o))
+              .flatMap((r) => r.vakken)
+              .map((v) => ({ v, c: v.niveaus.find((n) => n.pad === pad) }))
+              .find((x) => x.c);
+            if (plek?.c) {
+              const zijden = new Set(plek.v.steunen.filter((s) => s.niveau === plek.c!.niveau + 1 && !s.scharnier).map((s) => s.zijde as string));
+              const vrij = vrijeZijde(dek.soort === "klep" ? (dek.kant ?? "achter") : undefined, zijden);
+              const maat = celHaaks({ b: plek.v.b, h: plek.v.h }, vrij);
+              if (maat < MAGNEET_CEL - 1e-9) return weiger("magneetKort", { maat: Math.round(maat * 10) / 10, minimum: MAGNEET_CEL });
+              if (zijden.has(vrij)) return weiger("magneetVrij");
+            }
+          }
+          nieuw = zet(vanger);
+          break;
+        }
+        case "venster": {
+          // VN1: een venster in een klep, een dekseltje of een dichte bovenkant; niet in een tussenbodem; één per dek
+          const dek = cel.niveau.dek;
+          const r = berekenTemplate(o);
+          const klep = (r.modulair?.kleppen ?? []).flatMap((k) => k.exemplaren.map((x) => ({ k, x }))).find((y) => y.x.pad === pad);
+          const vast = (r.modulair?.dekken ?? []).find((d) => d.pad === pad && !d.tussen);
+          if (!dek || (!klep && !vast)) return weiger("vensterDek");
+          const L = klep ? klep.k.lengte : vast!.lengte;
+          const B = klep ? klep.k.breedte : vast!.breedte;
+          const minimum = klep ? vensterMinimum(dek, klep.x.vrij ?? "voor") : vensterMinimum(dek, "voor");
+          const zet = (v: Dek["venster"]) => wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : { ...n, dek: v ? { ...n.dek!, venster: v } : zonder(n.dek!, "venster") })));
+          const huidig = dek.venster;
+          if (g.aan === false || (g.aan === undefined && g.folie === undefined && !g.maat && !g.standaard && huidig)) {
+            nieuw = zet(undefined);
+            break;
+          }
+          if (g.aan === true && huidig) return weiger("vensterEen");
+          // VN2, VN5: de standaard, of de gekozen maat; past het niet, dan een weigering met reden en remedie
+          // MU42: standaard (dubbelklik) = terug naar VN2, ook met een venster
+          const basis = g.maat ?? (huidig && !g.standaard ? { x: huidig.x, y: huidig.y, l: huidig.l, b: huidig.b } : vensterStandaard(L, B, minimum));
+          if (!basis) return weiger(minimum === null ? "vensterAfstand" : "vensterKlein", { lengte: L, breedte: B, minimum: VENSTER.min + 2 * VENSTER.rand });
+          const fout = vensterFout(basis, L, B, minimum);
+          if (fout === "rand") return weiger("vensterRand", { minimum: VENSTER.min, rand: VENSTER.minRand });
+          if (fout === "afstand") return weiger("vensterAfstand", { afstand: VENSTER.afstand });
+          const folie = g.folie ?? huidig?.folie ?? false;
+          nieuw = zet({ x: basis.x, y: basis.y, l: basis.l, b: basis.b, ...(folie ? { folie: true } : {}) });
+          break;
+        }
         case "straal": {
           // GP3, V86: alleen bij de halve maan (lade) of de duimuitsparing (losse bak); OP3 toetst de kaderregel (straalPast)
           const lade = ladeIn(cel.niveau);
@@ -206,8 +322,40 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           }
           return weiger("geenUitsparing");
         }
+        case "inzet":
+          // IZ12: één inzet (of één module) per cel; niet in een cel met een lade, een losse bak of een eigen ruimte
+          if (inzetIn(cel.niveau)) return weiger("celInzet");
+          if (bak) return weiger("celVol");
+          if (ladeIn(cel.niveau)) return weiger("celLade");
+          if (cel.niveau.ruimte) return weiger("eigenRuimte");
+          // IZ12: de cel heeft een vloer: de bodem (niveau 1, van de doos of van een losse bak) of een tussenbodem (DK1)
+          if (cel.stap.niveau > 0 && !cel.niveaus[cel.stap.niveau - 1]?.dek) return weiger("inzetVloer");
+          // IZ13: een cel waarin de inzet niet past, weigert de kaderregel hieronder (MR22)
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "inzet", uitsnedes: [] } } : n)));
+          break;
+        case "inzetMaat":
+        case "inzetMateriaal":
+        case "uitsnedes": {
+          const inzet = inzetIn(cel.niveau);
+          if (!inzet) return weiger("geenInzet");
+          const maat = g.soort === "inzetMaat" ? g.maat : undefined;
+          const nieuweInzet: Inzet =
+            g.soort === "uitsnedes"
+              ? { ...inzet, uitsnedes: g.uitsnedes }
+              : g.soort === "inzetMateriaal"
+                ? g.materiaal === null
+                  ? zonder(inzet, "materiaal")
+                  : { ...inzet, materiaal: g.materiaal }
+                : g.waarde === null
+                  ? zonder(inzet, maat!)
+                  : { ...inzet, [maat!]: vast(g.waarde) };
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: nieuweInzet } : n)));
+          break;
+        }
         case "bak":
           if (bak) return weiger("celVol");
+          // IZ12 (bouwplan 0.8.7): één ding per cel
+          if (inzetIn(cel.niveau)) return weiger("celInzet");
           if (ladeIn(cel.niveau)) return weiger("celLade");
           // DR10 (bouwplan 0.8.6): een cel met een eigen ruimte heeft zelf geen module; de bak gaat in een van haar vakken
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
@@ -349,6 +497,9 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
       const soort = d ? "deur" : "lade";
       if (!wanden.some((w) => w.kant === kant)) uit.set(n.pad, weiger(`${soort}Buitenwand`));
       else if (kant === "achter" && m.basis === "scharnier") uit.set(n.pad, weiger(`${soort}Kast`));
+      // MG19 (bouwplan 0.8.7): achter ligt de rug van de kast (K2); voor ligt de voorklep K4: een knop raakt haar
+      else if (kant === "achter" && m.basis === "magneet") uit.set(n.pad, weiger(`${soort}MagneetRug`));
+      else if (kant === "voor" && m.basis === "magneet" && (d ?? l)?.greep === "knop") uit.set(n.pad, weiger("knopVoorklep"));
       else if (d && (bakIn(cel.niveau) || cel.niveau.ruimte || l)) uit.set(n.pad, weiger("celDeur"));
       else if (d && v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === kant)) uit.set(n.pad, weiger("deurSteun"));
     }
@@ -357,7 +508,10 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
   const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
   for (const x of openingen) {
     const wand = openingen.filter((y) => y.kant === x.kant);
-    if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
+    // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar in één wand: eigen weigering
+    // BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)
+    if (wand.filter((y) => y.vol).length > 1 && !uit.has(x.pad)) uit.set(x.pad, weiger("openingBoven"));
+    else if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
   }
   return uit;
 }
@@ -430,6 +584,7 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
   if (cel.bakken > 0 && bakIn(celOp(m, pad.split("/")[0]!)?.niveau)) return weiger("ladeInBak");
   if (cel.bakken > 1) return weiger("ladeVakken");
   if (bakIn(cel.niveau)) return weiger("celVol");
+  if (inzetIn(cel.niveau)) return weiger("celInzet");
   // DR10, LC2: een cel met een eigen ruimte heeft geen lade
   if (cel.niveau.ruimte) return weiger("ladeVakken");
   const doos = doosMaten({ ...o, modulair: m });
@@ -443,6 +598,8 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
     if (!w) return weiger("ladeBuitenwand");
     // LC1 (b): de rug van de kast ligt voor de achterwand
     if (k === "achter" && m.basis === "scharnier") return weiger("ladeKast");
+    // MG19 (bouwplan 0.8.7): de rug van de kast van de Magneetdoos
+    if (k === "achter" && m.basis === "magneet") return weiger("ladeMagneetRug");
     // OP2, V53 (stap I): een gedeeltelijke opening (uitsparing of gat) en een lade op niveau 2 of hoger kunnen; een
     // opening die niet past (OP3), weigert als kader (openingLaag, openingSmal)
     return undefined;
@@ -508,6 +665,8 @@ function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: 
     if (!wanden.some((x) => x.kant === k)) return weiger("deurBuitenwand");
     // DT1, LC1 (b): de rug van de kast ligt voor de achterwand
     if (k === "achter" && m.basis === "scharnier") return weiger("deurKast");
+    // MG19 (bouwplan 0.8.7): de rug van de kast van de Magneetdoos
+    if (k === "achter" && m.basis === "magneet") return weiger("deurMagneetRug");
     // DT1, V35: een steun van dit vak (een drager van het niveau of het dek boven de cel) staat voor de opening
     if (v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === k)) return weiger("deurSteun");
     return undefined;
@@ -546,7 +705,7 @@ export type { Niveau };
  * Bouwplan 0.8.6, B6 (MU20, O9): wat de gum in de cel `pad` weghaalt, voor de statusbalk; dezelfde volgorde als `pasToe`
  * (eerst de bak, dan het bovenste niveau). null: de gum weigert hier.
  */
-export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "deur" | "dek" | "niveau" | null {
+export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "inzet" | "deur" | "dek" | "niveau" | null {
   const cel = celOp(o.modulair ?? STANDAARD_MODULAIR, pad);
   if (!cel) return null;
   if (cel.niveau.module) return cel.niveau.module.soort;

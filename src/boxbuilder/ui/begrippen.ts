@@ -59,6 +59,8 @@ export type GroepId =
   // stap J (MU21): het deurtje van de cel
   | "deurtje"
   | "greep"
+  // bouwplan 0.8.7, MU35: de inzet van de cel
+  | "inzet"
   | "materiaal";
 
 export interface Regel {
@@ -131,6 +133,7 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "dek", icoon: "klep" },
   { id: "deurtje", icoon: "deur" },
   { id: "greep", icoon: "greep" },
+  { id: "inzet", icoon: "inzet" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 
@@ -197,6 +200,8 @@ const TABEL: Record<string, Begrip> = {
   g: r("scharnier", undefined, "afstand"),
   // H28, MG15 (0.8.5): de hoogte van de voorklep K4 van de Magneetdoos
   "K4@magneetdoos": r("klep", undefined, "y"),
+  // MG17, MD23 (bouwplan 0.8.7): bij de basis magneet gelden de velden van de Magneetdoos, ook de hoogte van K4
+  "K4@modulair": r("klep", undefined, "y"),
   // D2: kast en mantel buiten (BG7: Mantel, niet Middenbak), berekend
   "Kx@d2": r("kast", "buiten", "x", undefined, true),
   "Kz@d2": r("kast", "buiten", "z", undefined, true),

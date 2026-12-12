@@ -12,7 +12,7 @@ import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type
 import { delenVan, g, zin, type ReceptContext } from "./recept";
 import { contextVan } from "../bekleding/uitslagen";
 import { vlakIdsVan } from "../bekleding/toewijzing";
-import { vlakFase } from "../onderdelen";
+import { lidSleutel, vlakFase } from "../onderdelen";
 
 /** HM5: het uitgesneden stuk hangt zo hoog boven zijn plaats. */
 const AFSTAND = 15;
@@ -98,6 +98,10 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   if (!mat) return [];
   const codes = new Set(v.blokken.map((z) => c.alle.find((b) => b.id === z.id)?.code).filter((x): x is string => !!x));
   const platen = c.r.karton.filter((p) => codes.has(p.code) && (p.gaten?.length ?? 0) > 0);
+  // VN3 (bouwplan 0.8.7): een spiegel met een gat (het ondervel van een dek of klep) heeft geen flappen om het gat: het gat
+  // is al uit het vel gesneden (de sneden van de uitslag); dan geen insnijden
+  const keuzeV = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === (v.extra?.laag ?? vlak));
+  if (keuzeV && v.extra?.plaat?.gat && !keuzeV.optie.delen.some((d) => d.uitslag?.gatRanden?.length)) return [];
   const laag = (c.o.bekleding ?? []).filter((b) => b.vlakken === v.id || vlakIdsVan(b.vlakken).includes(v.id)).at(-1);
   const o = laag?.o ?? contextVan(c.o).o;
   // BC11 (stap M, MT12): meer platen met een gat in één vel (twee deurtjes in twee wanden): de zin noemt de wand
@@ -279,6 +283,7 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
   const stukken = wand?.stukken ?? c.alle.filter((b) => b.code === plaat.code && b.stuk);
   const id = wand ? plaat.code : stukken[0]?.stuk;
   const kant = (Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined;
+  if (vorige && id && !kant) return liggend(c, plaat, id, vorige, beelden);
   if (!vorige || !id || !kant) return beelden;
   const as = kant === "voor" || kant === "achter" ? 0 : 2;
   const langs = (k: number) => (k === as ? (wand?.langs ?? 0) : 0);
@@ -322,6 +327,52 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
 }
 
 /**
+ * VN3, OP6 (bouwplan 0.8.7, stap J; blinde lezer J-1): een liggende plaat met een gat (een klep, een dekseltje, een
+ * dichte bovenkant): het bovenvel ligt erop, de buitenkant boven. Het recept legt de plaat met de buitenkant onder: eerst
+ * "Draai … om" (de delen van het laatste beeld, met wat eraan vastzit), dan insnijden en omvouwen in die stand (de
+ * delen gaan mee), dan "Draai … terug". De plaat ligt in het laatste beeld van de stap; staat zij daar niet plat (of niet
+ * met de buitenkant boven), dan blijven de beelden van het recept zoals zij zijn.
+ */
+function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beelden: Beeld[]): Beeld[] {
+  const eigen = (b: Blok3D) => b.id === id || b.stuk === id;
+  const stukken = vorige.delen.map((d) => d.blok).filter(eigen);
+  if (stukken.length === 0) return beelden;
+  const h = omhulling(stukken);
+  const L = plaat.lengte;
+  const H = plaat.breedte;
+  const plat = Math.abs(h.max[0]! - h.min[0]! - L) < 0.5 && Math.abs(h.max[2]! - h.min[2]! - H) < 0.5 && Math.abs(h.max[1]! - h.min[1]! - c.t) < 0.5;
+  if (!plat) return beelden;
+  // van het beeld naar de tafel van het recept (180° om z): X = L − (x − min x), Y = de diepte vanaf de bovenkant,
+  // Z = H − (de afstand tot de voorrand) = z − max z + H
+  const M: Mat = [-1, 0, 0, L + h.min[0]!, 0, -1, 0, h.max[1]!, 0, 0, 1, H - h.max[2]!];
+  const naam = lidSleutel(c.stap.onderdeel ? c.onderdelen.find((x) => x.id === c.stap.onderdeel) : undefined);
+  const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, vakken: _vk, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
+  const papierV = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));
+  const draai = (soort: "om" | "terug", delen: BeeldDeel[], papier: BeeldPapier[]): Beeld => {
+    const ys = delen.map((d) => d.blok);
+    const o = omhulling(ys);
+    const my = (o.min[1]! + o.max[1]!) / 2;
+    return { ...basis, soort: "omdraaien", zin: zin(soort === "om" ? "beeld.omdraaien" : "beeld.draaiTerug", {}, { actie: naam }), noemt: [naam], delen: delen.map((d) => ({ ...d, rol: "actie", geest: false })), papier, lijm: [], richtlijnen: [], maten: [], symbolen: [{ soort: "omdraaien" }], pijlen: [{ soort: "draai", van: [o.min[0]!, my, o.max[2]! + 5], naar: [o.max[0]!, my, o.max[2]! + 5], tekst: "180°" }] };
+  };
+  const doos = vorige.delen.filter((d) => !eigen(d.blok)).map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}), rol: "rest" }));
+  const papier = papierV.map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
+  // BC10: de plaat in de beelden van het recept is die van het werkstuk (zijn stukken, gedraaid), niet die van het recept
+  const eigenRecept = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
+  const recept = beelden.map((b) => {
+    const vorm = b.delen.find((d) => eigenRecept(d.blok));
+    const plaatW = stukken.map((z): BeeldDeel => ({ ...(vorm ?? { rol: "rest" as const }), blok: transformeer(z, M) }));
+    return { ...b, delen: [...b.delen.filter((d) => !eigenRecept(d.blok)), ...plaatW, ...doos], papier: [...papier, ...b.papier] };
+  });
+  // "terug": het werkstuk weer in de stand van het begin, met wat het recept eraan deed (het omgevouwen papier)
+  const laatste = recept.at(-1);
+  if (!laatste) return beelden;
+  const terug = inverseMat(M);
+  const terugDelen = laatste.delen.map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, terug), ...(d.vol ? { vol: transformeer(d.vol, terug) } : {}) }));
+  const terugPapier = laatste.papier.map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(terug, pt)), actie: false, lijm: false }));
+  return [draai("om", vorige.delen, papierV), ...recept, draai("terug", terugDelen, terugPapier)];
+}
+
+/**
  * H30, OP8: "opening snijden": één beeld per plaat met een gat of een uitsparing, met de maten van OP5 (twee plaatsmaten
  * vanaf de linkerrand en de onderrand, en de lengte en hoogte). Het uitgesneden stuk hangt boven zijn plaats (actie).
  */
@@ -353,7 +404,9 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const maten: BeeldMaat[] = [];
     [...gaten, ...uitsparingen].forEach((o, i) => {
       const hoofd = i === 0 ? { hoofd: true } : {};
-      maten.push({ van: W(0, o.y, t), naar: W(o.x, o.y, t), waarde: r1(o.x), naam: "links", opzij: [0, 0, 1] });
+      // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
+      const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
+      maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
       // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0); V106 (stap K): een uitsparing in de
       // bovenrand (halve maan, duimuitsparing) raakt de bovenrand en heeft er ook geen
       const inBovenrand = i >= gaten.length && o.y + o.b >= p.breedte - 1e-6;
@@ -365,7 +418,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     // OP8 (stap I): een rechthoekige uitsparing (een lade in een wand) heeft vier hoeken in haar rechthoek; een halve
     // maan heeft een boog
     const rechthoekig = gaten.length === 0 && boogVan(p, eerste).length === 4;
-    // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; de maten in het beeld blijven volgens OP5
+    // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; het beeld ook (V107)
     const midden = gaten.length === 0 && !rechthoekig ? eerste.x + eerste.l / 2 : eerste.x;
     const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
     const tekst =

@@ -1,0 +1,110 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "08.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5a",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd inzet uit vouwkarton: de omtrek, 308,5 × 238,5.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "08.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd de 3 uitsnedes; de grootste: 82 × 24, 64 van links, 52 van voor.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "08.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 55,25 breed.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "08.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de 10 lippen haaks om, naar dezelfde kant als de zijden.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "09.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5e",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de vier zijden van inzet haaks om langs de rillijnen.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "09.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5f",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "09.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "5g",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai inzet om: het plateau boven, de zijden omlaag.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "10.svg",
+    "stap": "samen.inzetPlaatsen.inzet",
+    "kop": "Inzet in vak 1",
+    "beeld": "6a",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.",
+    "legenda": "legenda-1.png"
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "inzet-drie",
+    "pagina": "10.svg",
+    "stap": "samen.inzetPlaatsen.inzet",
+    "kop": "Inzet in vak 1",
+    "beeld": "6b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg de 3 voorwerpen erin; controleer: ze blijven onder de rand.",
+    "legenda": "legenda-1.png"
+  }
+]

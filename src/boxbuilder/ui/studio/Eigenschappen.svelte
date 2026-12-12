@@ -25,7 +25,7 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { bakIn, celOp, ladeIn } from "../../kern/modulair/boom";
+  import { bakIn, celOp, inzetIn, ladeIn } from "../../kern/modulair/boom";
   import { vakkenSegment } from "../../kern/modulair/bediening";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
@@ -311,7 +311,7 @@
     plaats?: string;
     rijen: Rij[];
   }
-  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak", dek: "klep", deurtje: "deur", greep: "greep" };
+  const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak", dek: "klep", deurtje: "deur", greep: "greep", inzet: "inzet" };
   // H27, MU6: de groepen van een modulaire doos
   const modulair = $derived(o.template === "modulair");
   const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celOp(o.modulair, cel));
@@ -325,6 +325,8 @@
   const celLade = $derived(!!ladeIn(celNiveau));
   const celDek = $derived(!!celNiveau?.dek);
   const celDeur = $derived(!!celNiveau?.deur);
+  // bouwplan 0.8.7, MU35: de groep Inzet
+  const celInzet = $derived(!!inzetIn(celNiveau));
   // GP1 (stap K): ook de losse bak heeft een greep (lussen · duimuitsparing · geen)
   const celGreep = $derived(celLade || celDeur || (!!celNiveau?.dek && celNiveau.dek.soort !== "vast") || celMetBak);
 
@@ -355,6 +357,7 @@
         if (celDek) extra.push("dek");
         if (celDeur) extra.push("deurtje");
         if (celGreep) extra.push("greep");
+        if (celInzet) extra.push("inzet");
       }
       extra.push("sluiting", "onderdelen");
       if (ladeSegment) extra.push("lade");
@@ -484,7 +487,7 @@
             </label>
           {/if}
         {/each}
-        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
+        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep" || g.id === "inzet") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
         {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} />{/if}
         {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}

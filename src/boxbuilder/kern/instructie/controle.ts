@@ -26,6 +26,8 @@ export interface ControleContext {
   vlakken: Bekledingsvlak[];
   /** TS: de tekst van een zin of kop (i18n). */
   tekst: (t: Tekst) => string;
+  /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels, voor BC22. */
+  tekstEn?: (t: Tekst) => string;
   /** BR3, BC14: de vlaktypen met een recept. */
   recepten: ReadonlySet<string>;
   /** TS4: alle sleutels uit nl.json. */
@@ -489,7 +491,16 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
       continue;
     }
     const blok = (id: string) => laatst!.delen.find((d) => d.blok.id === id)!.blok;
-    const [A, B, PA, PB] = [blok(ida), blok(idb), blok(pa), blok(pb)];
+    // stap K (SN5): een plaat met gat bestaat uit stukken (OP2); het scharnier verwijst naar één ervan. Ligt de helft
+    // van de strook over meer stukken (een klep met een venster uit het midden, maat groot), dan meet de spleet langs
+    // al die stukken samen; ligt zij op één stuk (het deurtje, DT4), dan alleen dat stuk
+    const heel = (p: Blok3D, helft: Blok3D): Blok3D => {
+      if (!p.stuk) return p;
+      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk && (x.id === p.id || overlapVolume(verdikt(x, 0.1), verdikt(helft, 0.1)) > 0));
+      return { ...p, min: [0, 1, 2].map((i) => Math.min(...st.map((x) => x.min[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...st.map((x) => x.max[i]!))) as Vec3 };
+    };
+    const [A, B] = [blok(ida), blok(idb)];
+    const [PA, PB] = [heel(blok(pa), A), heel(blok(pb), B)];
     // SN4: een helft mag op een eerdere strook op dezelfde plaat liggen
     const dikte = (x: Blok3D) => Math.min(...[0, 1, 2].map((i) => x.max[i]! - x.min[i]!));
     const opPlaat = (x: Blok3D, p: Blok3D) => ligtOp(x, p, 0.1) || laatst!.delen.some((d) => d.blok.volgt === p.id && d.blok.id !== x.id && isStrook(d.blok) && overlapVolume({ ...d.blok, min: [d.blok.min[0] - 0.5, d.blok.min[1] - 0.5, d.blok.min[2] - 0.5], max: [d.blok.max[0] + 0.5, d.blok.max[1] + 0.5, d.blok.max[2] + 0.5] }, x) > 0 && ligtOp(x, p, 0.1 + dikte(d.blok)));
@@ -737,7 +748,7 @@ export function bc18(m: Beeldmodel, grens = 35): string[] {
  * iets groter is dan zijn plaat (het loopt over de dikte van de buurplaten) of iets kleiner (spiegel − 2) is goed.
  * Gemeten met monsterpunten in het vlak, zodat ook een plaat met een boog of een driehoek klopt.
  */
-function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false): number {
+function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec3[][] = []): number {
   if (oppervlak3(p) < 1) return 1;
   // (de normaal uit de eerste drie punten die niet op één lijn liggen)
   let n: Vec3 = [0, 0, 0];
@@ -766,6 +777,26 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false): number {
   };
   const paneel = p.map(plat);
   let best = 0;
+  // VN3 (stap J): een paneel met een gat (de spiegel van een venster) ligt op een plaat met een gat, die uit stukken
+  // bestaat: het paneel buiten zijn gat telt tegen alle zijvlakken van de doelplaten in zijn vlak samen
+  if (gaten.length) {
+    const vlakken = blokken.flatMap((b) => vlakkenVan(b)).filter((v) => Math.abs(dot(v.normaal, n)) >= 0.999 && Math.abs(dot(n, p[0]!) - dot(n, v.punten[0]!)) <= 0.5).map((v) => v.punten.map(plat));
+    const gat = gaten.map((g) => g.map(plat));
+    const xs = paneel.map((q) => q[0]);
+    const ys = paneel.map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const N = 80;
+    let inP = 0;
+    let beide = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = x0 + ((i + 0.5) / N) * (x1 - x0);
+      const y = y0 + ((j + 0.5) / N) * (y1 - y0);
+      if (!inVeelhoek(paneel, x, y) || gat.some((g) => inVeelhoek(g, x, y))) continue;
+      inP++;
+      if (vlakken.some((v) => inVeelhoek(v, x, y))) beide++;
+    }
+    return inP ? beide / inP : 1;
+  }
   for (const b of blokken) {
     const vl = vlakkenVan(b);
     // (alleenGroot: een kopse rand van 2 mm is geen zijde waar een vel op ligt)
@@ -819,7 +850,7 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       const doel = b.delen.filter((d) => groot.doel!.includes(d.blok.id)).map((d) => naar(d.vol ?? d.blok));
       if (doel.length === 0) continue;
       // (twee panelen van bijna dezelfde grootte: een smalle wand en zijn omslag; het paneel dat het best ligt telt)
-      const deel = Math.max(...panelen.filter((p) => oppervlak3(p.punten) >= 0.9 * oppervlak3(groot.punten)).map((p) => opBlokken(p.punten, doel)));
+      const deel = Math.max(...panelen.filter((p) => oppervlak3(p.punten) >= 0.9 * oppervlak3(groot.punten)).map((p) => opBlokken(p.punten, doel, false, p.gaten)));
       if (deel < grens) uit.push(`${fmt(b)}: vel ${vel} ligt voor ${Math.round(deel * 100)} % op zijn doel (${groot.doel!.join(", ")})`);
       // Een vel met meer doelplaten (een strook om de wanden) ligt op elke doelplaat die in het beeld staat: een strook
       // die plat tegen één wand blijft staan, is niet geplakt.
@@ -884,14 +915,18 @@ export function bc21(m: Beeldmodel, ctx: { stappen: Pick<HStap, "nummer" | "soor
 }
 
 /** BC22, TS1: een zin heeft ten hoogste 15 woorden en past in 2 regels (`regels` = het aantal regels in het smalste kader). */
-export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: string) => number): string[] {
+// HS7, V128 (bouwplan 0.8.7): ook de Engelse zin (`tekstEn`), als die er is
+export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: string) => number, tekstEn?: (t: Tekst) => string): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     if (b.vanAchter) continue;
-    const z = tekst(b.zin);
-    const n = z.split(/\s+/).length;
-    if (n > 15) uit.push(`${fmt(b)}: ${n} woorden: "${z}"`);
-    else if (regels && regels(z) > 2) uit.push(`${fmt(b)}: ${regels(z)} regels: "${z}"`);
+    for (const [taal, f] of [["", tekst], ["en: ", tekstEn]] as const) {
+      if (!f) continue;
+      const z = f(b.zin);
+      const n = z.split(/\s+/).length;
+      if (n > 15) uit.push(`${fmt(b)}: ${taal}${n} woorden: "${z}"`);
+      else if (regels && regels(z) > 2) uit.push(`${fmt(b)}: ${taal}${regels(z)} regels: "${z}"`);
+    }
   }
   return uit;
 }
@@ -1140,7 +1175,7 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC19: bc19(m),
     BC20: bc20(m, ctx),
     BC21: bc21(m, ctx),
-    BC22: bc22(m, ctx.tekst, regels),
+    BC22: bc22(m, ctx.tekst, regels, ctx.tekstEn),
     BC23: bc23(m),
     BC27: bc27(m, vastGegevens(ctx)),
     BC29: bc29(m),

@@ -1,4 +1,5 @@
 // Plan 0.2, 2.1: wat elke template teruggeeft en wat het register over een template weet.
+import type { Vouwkartondeel } from "../modulair/module/inzet";
 import type { Blok, Plaat, Rechthoek } from "../bouwstenen/karton";
 import type { VakMaten } from "../bouwstenen/vakindeling";
 import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
@@ -58,6 +59,13 @@ export interface MagneetResultaat {
   /** MG2: de voorwand (de bron) en de voorklep (blok-ids). */
   wand: string;
   klep: string;
+  /**
+   * MG20 (bouwplan 0.8.7): de plaat `wand` is een deel van de voorwand (de strook boven een volle opening): haar
+   * onderrand ligt `wandOnder` boven die van de voorwand, haar linkerrand `wandLinks` rechts ervan. De plaatsen blijven
+   * gemeten op de hele voorwand (MG12).
+   */
+  wandOnder?: number;
+  wandLinks?: number;
   /** MG12, MG13: het midden van elk paar op de voorwand: x van de linkerrand (van voren gezien), y van de onderkant. */
   plaatsen: { x: number; y: number }[];
   /** MG2: dezelfde paren in de voorklep, via de dichte stand: x van de rand (van voren gezien), y van de vrije rand. */
@@ -73,6 +81,49 @@ export interface MagneetResultaat {
   lagen: { papier: number; linnen: number; binnenvel: number; speling: number };
   /** MG6, MG12: de maten en grenzen voor het slepen (MM10). */
   grenzen: { wand: { lengte: number; hoogte: number }; klep: { lengte: number; hoogte: number }; vrij: number; rand: number; randKlep: number };
+}
+
+/**
+ * H28, 28.11 (bouwplan 0.8.7, MG22): een ladevanger, per lade in een cel. De plaatsen zijn de middens van de paren:
+ * `inLade` in de achterwand van de lade (x langs de wand vanaf haar begin, y van haar onderrand), `inWand` in de
+ * achtergrens van het ladevak (x langs dezelfde as vanaf het begin van die plaat, y van haar onderrand).
+ */
+export interface VangerResultaat {
+  /** Het pad van de cel met de lade. */
+  pad: string;
+  kant: "voor" | "achter" | "links" | "rechts";
+  vorm: "blok" | "schijf";
+  l: number;
+  b: number;
+  d: number;
+  paar: "magneet" | "staal";
+  /** De achterwand van de lade en de achtergrens van het ladevak (blok-ids). */
+  lade: string;
+  wand: string;
+  inLade: { x: number; y: number }[];
+  inWand: { x: number; y: number }[];
+  /** MG5: de inkeping in de achtergrens (in de lade: die van het deel in de lade, MG3). */
+  inkeping: { l: number; b: number; diepte: number; rond?: boolean };
+  staal?: { l: number; b: number; d: number };
+  /** MG7, V150: papier + lucht tussen de twee magneten in de dichte stand. */
+  tussenlaag: number;
+  lagen: { papier: number; lucht: number };
+  /** MG6: de kleinste afstand van een midden tot een rand, in de achtergrens en in de lade. */
+  rand: number;
+  randLade: number;
+  /** MU41: de achterwand van de lade (lengte langs de wand, hoogte), voor het slepen binnen MG6. */
+  achterwand: { lengte: number; hoogte: number };
+  /**
+   * MG23, MG24 (bouwplan 0.8.7, stap I): de module van het paar; ontbreekt = de lade. Bij een klep (of dekseltje) is
+   * `lade` de klep en `wand` het magneetvlak; bij een deurtje is `lade` het deurtje en `wand` de aanslag.
+   */
+  module?: "lade" | "klep" | "deur";
+  /**
+   * De assen van de platen (ontbreekt bij een lade: zie `vangerAssen`): x langs `a` en y langs `h`, elk vanaf het minimum
+   * van de plaat; `d` de dikte; `naar` = de richting (langs d) van de plaat `lade` naar de plaat `wand`; `onder` = de
+   * richting die op tafel naar de lezer wijst (het recept).
+   */
+  assen?: { a: 0 | 1 | 2; h: 0 | 1 | 2; d: 0 | 1 | 2; naar: 1 | -1; onder: [number, number, number] };
 }
 
 /** GV3, H28 MG4: een hulpmiddel in de stuklijst (de mal van de ladekast; magneten en staalplaatjes met dikte en vorm). */
@@ -120,10 +171,14 @@ export interface TemplateResultaat {
   hulpmiddelen?: Hulpmiddel[];
   /** H28, MG1 (vanaf 0.8.5): de magneetsluiting; ontbreekt = geen magneten. De magneetblokken staan niet in `blokken` (MG5a). */
   magneet?: MagneetResultaat;
+  /** H28, MG22 (bouwplan 0.8.7): de ladevangers; de magneetblokken staan niet in `blokken` (MG5a). */
+  vangers?: VangerResultaat[];
   /** H17.6: de botsingscontrole (KB) geldt voor deze template (bakkentoren, D2, D3, D4, D7). */
   botsing?: boolean;
   /** H27, MR21 (bouwplan 0.8.5): de modules van een modulaire doos (steunen, losse bakken) voor het bouwplan. */
   modulair?: ModulairPlan;
+  /** H29, IZ9, MD22 (bouwplan 0.8.7): de delen van vouwkarton (de gevouwen inzetten), elk met omtrek, snijlijnen en rillijnen. */
+  vouwkarton?: Vouwkartondeel[];
   /** H17, BT1: bakkentoren: per laag de helft en de onderkant van de bak. */
   lagen?: { i: number; helft: "A" | "B"; y0: number }[];
 }

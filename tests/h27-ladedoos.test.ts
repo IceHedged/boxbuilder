@@ -148,11 +148,12 @@ describe("LC1, MR26, LC2 (stap L): een lade in een vak van de eigen ruimte", () 
     expect(cel.lade!.vak.diepte).toBeCloseTo(d.netto.lengte + p + t - (buiten.x + cel.x), 6);
     expect(cel.lade!.vol).toBe(true);
   });
-  it("LC4: de rechterwand van de doos heeft een volle opening van de tussenbodem tot het dek (stroken onder en boven)", () => {
+  it("LC4, HS4 (bouwplan 0.8.7, V114): de rechterwand van de doos heeft een volle opening van de tussenbodem tot de bovenrand (de strook boven van 3 vervalt)", () => {
     const op = r().modulair!.openingen!.find((x) => x.kant === "rechts")!;
     expect(op.pad).toBe(PAD);
     expect(op.strookOnder).toBeGreaterThan(30);
-    expect(op.strookBoven).toBeGreaterThan(0);
+    expect(op.strookBoven).toBe(0);
+    expect(op.z1).toBeCloseTo(op.wand.hoogte, 6);
   });
   it("LC7: de lade schuift naar rechts over haar diepte; haar voorkant ligt op de buitenkant van de rechterwand", () => {
     const l = r().lades!.find((x) => x.id === PAD)!;
