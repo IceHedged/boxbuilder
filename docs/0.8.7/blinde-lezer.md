@@ -250,3 +250,47 @@ Steekproef: de recepten van de magneetsteun (13–15), de vanger (16, 11), het m
 | I-5 | 21a: of de lijm op de wand of op AS1 komt, is niet zeker; 20b/20c: het omvouwen rond de vorm van AS1 is moeilijk te volgen (het vel is rechthoekig, V183). | Bij een aanslag met uitstek een eigen vel dat de vorm volgt (na 0.8.7). |
 
 Geen fout in deel, plaats of richting. I-1 is hersteld; I-3 en I-5 zijn open (tabel Open).
+
+## Stap J – Doos met venster (MD25, VN3, VN4, VN6)
+
+Steekproef: de recepten `karton` (1a–1c), `klep1.buiten:klep1.boven` (stap 11: het bovenvel over het venster, insnijden), `klep1.folie` (15) en `klep1.binnen:klep1.onderzijde` (16: de spiegel) van "Doos met venster". Twee rondes, elk met een nieuwe lezer zonder context, met alleen de beelden en de legenda.
+
+- Ronde 1: 15 beelden in `docs/0.8.7/blind-j1/` (antwoord `blind-j1-antwoord.json`, echte zinnen `blind-j1-steekproef.json`).
+- Ronde 2 (na de herstellingen): 16 beelden in `docs/0.8.7/blind-j/` (antwoord `blind-j-antwoord.json`, echte zinnen `blind-j-steekproef.json`).
+
+### Ronde 1: twee fouten in de beelden (J-2, J-3), en twee keer "Draai om" (J-4)
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 11e | Snijd het papier in het gat van hoek naar hoek. | Draai om en snijd in. | **fout:** de klep lag omgedraaid zonder beeld "Draai om" (J-2) |
+| 16c | Leg vel P11 op KL1. | Het vel ligt half naast KL1. | **fout:** het spiegelvel lag op één hoekstuk van de plaat met gat (J-3) |
+| 16a, 16d | Draai de klep om / terug. | Twee gelijke beelden. | **fout:** de klep lag al omgedraaid na lipje en folie; "Draai om" was dubbel (J-4) |
+| overige | | Gelijk. | gelijk |
+
+Hersteld: J-2 (`opening.ts`, `liggend`: om, insnijden, terug), J-3 (`vouwreeks.ts`, `heleStukken`: de vorm van een gedraaide plaat met gat; het gat van de spiegel deelt het vel niet meer, `gatRingen`), J-4 (`stappen.ts`, OM1: geen tweede "Draai om").
+
+### Ronde 2: de handelingen gelijk; geen fout in deel, plaats of richting
+
+| Beeld | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- |
+| 1a | Snijd de delen uit het grijsbord. | Snijd alle kartondelen (A … KS2). | gelijk; een smalle strook naast G zonder code (J-6) |
+| 1b, 1c | Snijd in KL1 / KL2 een gat van 56 × 75: links 20, onder 20. | Snijd een venster van 75 × 56, 20 uit de rand. | gelijk in maat; het deel heeft geen code in het beeld (J-5) |
+| 11a, 11b | Leg P10 naast de klep, smeer in; leg op KL1. | Gelijk. | gelijk |
+| 11c, 11d | Vouw de lange / korte zijden om. | Snijd in en vouw om, ook in het venster. | gelijk voor de buitenrand; de gatranden (vouwlijnen) lezen als al ingesneden (J-7) |
+| 11e–11h | Draai om; snijd in van hoek naar hoek, flappen 17; vouw om; draai terug. | Gelijk (11f: "sterinsnede tot 17 mm"). | gelijk |
+| 15a, 15b | Lijm rondom het venster; leg de folie van 76 × 95. | Gelijk, zonder maat. | gelijk; "folie" is geen code (J-8) |
+| 16a, 16b | Leg P11 naast de klep, smeer in; leg op KL1. | Gelijk ("P11, het binnenpapier met venster"). | gelijk: het vel met gat ligt op de plaat (J-3 hersteld) |
+| 16c | Draai de klep terug. | Gelijk. | gelijk |
+
+### Punten met voorstel
+
+| Nr | Punt | Voorstel |
+| --- | --- | --- |
+| J-1 | De kubus toonde in de beelden van het bekleden na "Draai om" nog B boven (15b B onder, 16a B boven zonder omdraaien). Bestond al (0.8.6: binnen bekleden van een deksel). | Hersteld: in een omgedraaide stap staat B onder in elk beeld na "Draai om" (`stappen.ts`); 7 referenties (alleen de vlag `omgedraaid`). |
+| J-2 … J-4 | Zie ronde 1. | Hersteld. |
+| J-5 | 1b, 1c: het beeld "gat snijden" noemt het deel niet in de tekening (de zin wel: KL1, KL2); twee gelijke beelden. | De code op de plaat in het beeld van OP8 (bestaat sinds 0.8.6); na 0.8.7. |
+| J-6 | 1a: twee smalle stroken G, één label. | Gelijke delen hebben één code (× 2 in Nodig); de code op elk exemplaar in het snijbeeld, na 0.8.7. |
+| J-7 | 11c/11d: de vouwlijnen van de gatranden op het vel lezen als een vel dat al is ingesneden. | De gatranden pas na het insnijden tonen (11f); voorstel, open. |
+| J-8 | 15b: "folie" is geen code en staat niet in de legenda; de folie staat wel in Nodig (hulpmiddel, met maat). | Voorlopig zo (V193). |
+| J-9 | Stippen op het papier P10/P11 lezen als vouwkarton (BT3: een papierkleur dicht bij karton krijgt stippen; vouwkarton van de inzet ook). | Een ander patroon voor papier of voor vouwkarton (een tekening: vraag aan de gebruiker); open. |
+| J-10 | De lezer mist de stappen tussen 1 en 11 en 11 en 15 (steekproef, geen punt van de PDF). | Geen. |
