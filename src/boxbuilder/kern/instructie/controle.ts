@@ -491,14 +491,16 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
       continue;
     }
     const blok = (id: string) => laatst!.delen.find((d) => d.blok.id === id)!.blok;
-    // stap K (SN5): een plaat met gat bestaat uit stukken (OP2); het scharnier verwijst naar één ervan, maar de spleet
-    // ligt langs de hele plaat: meet met alle stukken van die plaat samen (een venster uit het midden, maat groot)
-    const heel = (p: Blok3D): Blok3D => {
+    // stap K (SN5): een plaat met gat bestaat uit stukken (OP2); het scharnier verwijst naar één ervan. Ligt de helft
+    // van de strook over meer stukken (een klep met een venster uit het midden, maat groot), dan meet de spleet langs
+    // al die stukken samen; ligt zij op één stuk (het deurtje, DT4), dan alleen dat stuk
+    const heel = (p: Blok3D, helft: Blok3D): Blok3D => {
       if (!p.stuk) return p;
-      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk);
+      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk && (x.id === p.id || overlapVolume(verdikt(x, 0.1), verdikt(helft, 0.1)) > 0));
       return { ...p, min: [0, 1, 2].map((i) => Math.min(...st.map((x) => x.min[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...st.map((x) => x.max[i]!))) as Vec3 };
     };
-    const [A, B, PA, PB] = [blok(ida), blok(idb), heel(blok(pa)), heel(blok(pb))];
+    const [A, B] = [blok(ida), blok(idb)];
+    const [PA, PB] = [heel(blok(pa), A), heel(blok(pb), B)];
     // SN4: een helft mag op een eerdere strook op dezelfde plaat liggen
     const dikte = (x: Blok3D) => Math.min(...[0, 1, 2].map((i) => x.max[i]! - x.min[i]!));
     const opPlaat = (x: Blok3D, p: Blok3D) => ligtOp(x, p, 0.1) || laatst!.delen.some((d) => d.blok.volgt === p.id && d.blok.id !== x.id && isStrook(d.blok) && overlapVolume({ ...d.blok, min: [d.blok.min[0] - 0.5, d.blok.min[1] - 0.5, d.blok.min[2] - 0.5], max: [d.blok.max[0] + 0.5, d.blok.max[1] + 0.5, d.blok.max[2] + 0.5] }, x) > 0 && ligtOp(x, p, 0.1 + dikte(d.blok)));
