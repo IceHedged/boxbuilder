@@ -2978,6 +2978,7 @@
   "box.status.handleidingOnbekend": "Handleiding: niet gecontroleerd",
   "box.status.handleidingGoedTip": "Elk beeld van elke stap van de bouwhandleiding is gecontroleerd.",
   "box.status.handleidingFoutTip": "Klik om de cel van de volgende fout te kiezen.",
+  "box.status.rekentijd": "Rekentijd: {ms} ms",
   "box.status.handleidingBezigTip": "De bouwhandleiding van dit ontwerp wordt gecontroleerd.",
   "box.status.handleidingOnbekendTip": "De controle van de bouwhandleiding kon niet draaien.",
   "box.status.handleidingRegel": "Stap {stap}, beeld {beeld}: controle {code}",

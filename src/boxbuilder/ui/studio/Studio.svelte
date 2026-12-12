@@ -870,10 +870,22 @@
       return;
     }
     // de kern heeft geen DOM: `maakBeeldmodel` en de beeldcontrole draaien in een web worker, naast het tekenen
-    const werker = new Worker(new URL("./handleiding.worker.ts", import.meta.url), { type: "module" });
-    const c = maakControle<ControleVraag>({ stuur: (nr, vraag) => werker.postMessage({ ...vraag, nr }), meld: (s) => ((controle = s), (foutNr = 0)) });
-    werker.onmessage = (e: MessageEvent<ControleUitkomst>) => (e.data.mislukt ? c.mislukt(e.data.nr) : c.antwoord(e.data.nr, e.data));
-    werker.onerror = () => (controle = { soort: "onbekend", fouten: [], bekend: 0, ms: 0 });
+    const nieuweWerker = (): Worker => {
+      const w = new Worker(new URL("./handleiding.worker.ts", import.meta.url), { type: "module" });
+      w.onmessage = (e: MessageEvent<ControleUitkomst>) => (e.data.mislukt ? c.mislukt(e.data.nr) : c.antwoord(e.data.nr, e.data));
+      w.onerror = () => (controle = { soort: "onbekend", fouten: [], bekend: 0, ms: 0 });
+      return w;
+    };
+    // SD19 (bouwplan 0.8.8): een wijziging tijdens het rekenen stopt de worker; de nieuwe start tijdens de rust
+    const c = maakControle<ControleVraag>({
+      stuur: (nr, vraag) => werker.postMessage({ ...vraag, nr }),
+      meld: (s) => ((controle = s), (foutNr = 0)),
+      breekAf: () => {
+        werker.terminate();
+        werker = nieuweWerker();
+      },
+    });
+    let werker = nieuweWerker();
     controleur = c;
     return () => {
       c.stop();
@@ -897,9 +909,11 @@
   );
   const controleTip = $derived.by(() => {
     if (!controle) return "";
-    if (controle.soort !== "fout") return t(({ goed: "box.status.handleidingGoedTip", bezig: "box.status.handleidingBezigTip", onbekend: "box.status.handleidingOnbekendTip" } as const)[controle.soort]);
+    // SD5 (bouwplan 0.8.8): de rekentijd van het oordeel staat in de tooltip (niet alleen in `data-ms`)
+    const tijd = controle.soort === "goed" || controle.soort === "fout" ? [vul(t("box.status.rekentijd"), { ms: String(Math.round(controle.ms)) })] : [];
+    if (controle.soort !== "fout") return [t(({ goed: "box.status.handleidingGoedTip", bezig: "box.status.handleidingBezigTip", onbekend: "box.status.handleidingOnbekendTip" } as const)[controle.soort]), ...tijd].join(" · ");
     const regels = controle.fouten.slice(0, 5).map((f) => (f.stap ? vul(t("box.status.handleidingRegel"), { stap: String(f.stap), beeld: f.beeld ?? "", code: f.code }) : vul(t("box.status.handleidingRegelKaal"), { code: f.code })));
-    return [...regels, ...(controle.fouten.length > 5 ? ["…"] : []), t("box.status.handleidingFoutTip")].join(" · ");
+    return [...regels, ...(controle.fouten.length > 5 ? ["…"] : []), t("box.status.handleidingFoutTip"), ...tijd].join(" · ");
   });
   /** MU11: een klik kiest de cel van de volgende fout (geen cel = de basisdoos); zonder fout opent de Bouwvolgorde. */
   function kiesFout(): void {

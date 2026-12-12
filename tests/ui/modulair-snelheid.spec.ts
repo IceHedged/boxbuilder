@@ -17,6 +17,8 @@ test("MU11: het oordeel over de handleiding van de Naaidoos: rekentijd in de wor
   console.log(`MU11 Naaidoos (alleen): rekentijd in de worker ${ms} ms`);
   expect(ms).toBeGreaterThan(0);
   expect(ms).toBeLessThan(grens(2000));
+  // Bouwplan 0.8.8, SD5: de rekentijd staat ook in de tooltip van de chip
+  expect(await chip.getAttribute("data-tip")).toContain(`Rekentijd: ${Math.round(ms)} ms`);
 });
 
 // Bouwplan 0.8.7, MU47: dezelfde meting op de nieuwe kaarten (de grootste: Doos met venster); de waarden staan in het statusbestand

@@ -10,10 +10,13 @@ import { afterAll, describe, expect, it } from "vitest";
 import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
 
 const kies = process.env.GEVAL?.split(",");
+// Bouwplan 0.8.8, SD17: een deel van de matrix (DEEL=i/n: elk n-de ontwerp vanaf het i-de); `npm run test:matrix` start
+// de delen naast elkaar (scripts/matrix-delen.mjs) en telt ze samen. MATRIX_UIT: de ids en "bekend" van dit deel (JSON).
+const deel = process.env.DEEL ? (process.env.DEEL.split("/").map(Number) as [number, number]) : undefined;
 const kaarten = composities().filter((c) => c.kaart.startsWith("modulair-") || c.kaart.startsWith("magneetdoos"));
 // MT12 (bouwplan 0.8.6): de paarsgewijze matrix van de nieuwe assen en 200 reeksen met de nieuwe gereedschappen;
 // bouwplan 0.8.7, stap G: dezelfde combinaties met de basis magneet
-const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k)));
+const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
 const bekend: Record<string, Record<string, number>> = {};
 const rood: string[] = [];
 // SD21, SD22: de matrixhash
@@ -42,6 +45,11 @@ describe("MT2: de matrix van de modulaire doos (zwaar)", () => {
   }
   afterAll(() => {
     if (process.env.ROOD) writeFileSync(process.env.ROOD, rood.join("\n") + "\n");
+    // SD17: een deel schrijft zijn ids en "bekend"; het script telt de delen samen (de controles hieronder doet het script)
+    if (deel) {
+      if (process.env.MATRIX_UIT) writeFileSync(process.env.MATRIX_UIT, JSON.stringify({ ids: Object.keys(bekend), bekend, hashes }));
+      return;
+    }
     // een deel van de matrix (GEVAL) houdt de andere ontwerpen van het bestand
     if (schrijfHash) schrijfMatrixHash(hashes, hashPad, kies ? leesMatrixHash(hashPad) : {});
     if (kies) return;

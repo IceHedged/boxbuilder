@@ -21,7 +21,12 @@ export interface ControleStaat extends ControleAntwoord {
 
 const LEEG: ControleAntwoord = { fouten: [], bekend: 0, ms: 0 };
 
-export function maakControle<O>(opties: { stuur: (nr: number, ontwerp: O) => void; meld: (s: ControleStaat) => void }) {
+/**
+ * SD19, SD8 (bouwplan 0.8.8): met `breekAf` breekt een wijziging de vraag af waaraan de worker nog rekent (de Studio
+ * stopt de worker en start een nieuwe, tijdens de rust). Dan duurt het van de laatste wijziging tot het oordeel ten
+ * hoogste de rust plus één rekentijd. Zonder `breekAf`: de vraag gaat uit zodra het lopende antwoord er is (0.8.7).
+ */
+export function maakControle<O>(opties: { stuur: (nr: number, ontwerp: O) => void; meld: (s: ControleStaat) => void; breekAf?: () => void }) {
   let nr = 0;
   let lopend: number | null = null;
   let laatste: O | undefined;
@@ -52,6 +57,12 @@ export function maakControle<O>(opties: { stuur: (nr: number, ontwerp: O) => voi
       if (gestopt) return;
       laatste = ontwerp;
       vuil = true;
+      // SD19: de vraag waaraan de worker rekent, hoort niet meer bij het ontwerp: afbreken (het antwoord telt niet)
+      if (lopend !== null && opties.breekAf) {
+        opties.breekAf();
+        lopend = null;
+        rijp = false;
+      }
       opties.meld({ soort: "bezig", ...LEEG });
       clearTimeout(klok);
       klok = setTimeout(() => (lopend === null ? vraag() : (rijp = true)), RUST_MS);

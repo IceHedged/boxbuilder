@@ -2978,6 +2978,7 @@
   "box.status.handleidingOnbekend": "Guide: not checked",
   "box.status.handleidingGoedTip": "Every picture of every step of the building guide is checked.",
   "box.status.handleidingFoutTip": "Click to select the cell of the next error.",
+  "box.status.rekentijd": "Computing time: {ms} ms",
   "box.status.handleidingBezigTip": "The building guide of this design is being checked.",
   "box.status.handleidingOnbekendTip": "The check of the building guide could not run.",
   "box.status.handleidingRegel": "Step {stap}, picture {beeld}: check {code}",
