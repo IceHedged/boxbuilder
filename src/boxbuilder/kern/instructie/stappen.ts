@@ -204,6 +204,15 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
       beelden = [b, ...beelden];
     }
+    // OM1, J-1 (stap J, blinde lezer): in een omgedraaide stap ligt het deel omgedraaid in elk beeld na "Draai om": de
+    // kubus toont B onder (ook in de beelden van het bekleden)
+    if (stap.aanzicht.omgedraaid) {
+      let om = alOm;
+      for (const b of beelden) {
+        if (b.soort === "omdraaien") om = b.zin.sleutel === "beeld.omdraaien";
+        else if (om) b.omgedraaid = true;
+      }
+    }
     // OM1: na het werk aan een omgedraaid deel: "Draai terug", als de volgende stap het deel niet omgedraaid wil
     const volgende = stappen[stappen.indexOf(stap) + 1];
     const laatste = beelden.at(-1);

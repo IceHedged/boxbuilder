@@ -880,7 +880,8 @@
      "soort": "lijmen",
      "zin": "Lijm strook P16 binnen, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["KL1a", "KS1a"]
@@ -891,7 +892,8 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook P16 aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KL1a", "KS1a"]
@@ -938,7 +940,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"],
@@ -950,7 +953,8 @@
      "soort": "plaatsen",
      "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"]
@@ -1875,7 +1879,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "94409e34dbe9c683",
+  "hash": "37002d456824fb17",
   "stappen": 28,
   "beelden": 92,
   "fouten": []

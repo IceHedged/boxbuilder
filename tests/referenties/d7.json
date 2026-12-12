@@ -850,7 +850,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P15 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["MK", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
@@ -861,7 +862,8 @@
      "soort": "plaatsen",
      "zin": "Leg vel P15 op MK, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["MK", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"],
@@ -1414,7 +1416,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ac590ce152c4eb58",
+  "hash": "329b6411ac777979",
   "stappen": 16,
   "beelden": 64,
   "fouten": []

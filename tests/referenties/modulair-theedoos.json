@@ -1118,7 +1118,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
@@ -1129,7 +1130,8 @@
      "soort": "plaatsen",
      "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["DS1a", "lipje.DS1a.onder", "lipje.DS1a.rand", "lipje.DS1a.boven"]
@@ -1345,7 +1347,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P6 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1356,7 +1359,8 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1367,7 +1371,8 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P6 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1379,7 +1384,8 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1391,7 +1397,8 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1403,7 +1410,8 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
@@ -1490,7 +1498,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "804b89fcd833feac",
+  "hash": "af4090c3be6de6c1",
   "stappen": 21,
   "beelden": 77,
   "fouten": []
