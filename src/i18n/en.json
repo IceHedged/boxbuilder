@@ -850,6 +850,7 @@
   "preset.ladedoos": "Drawer box",
   "preset.magneetInzet": "Magnetic box with insert",
   "preset.magneetLade": "Magnetic box with drawer",
+  "preset.venster": "Box with a window",
   "melding.module-zonder-vak": "Compartment {vak} no longer exists, but it held a tray or a level. The contents are kept and are not built. Add the compartment again, or undo the change.",
   "onderdeel.losseBak": "Loose tray",
   "onderdeel.losseBak#": "Loose tray {n1}",

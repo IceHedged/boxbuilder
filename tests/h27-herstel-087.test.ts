@@ -485,3 +485,17 @@ describe("stap K: de titels van de aftekeningen noemen geen intern id (klep1.bov
     expect([...new Set(fout)]).toEqual([]);
   }, 60000);
 });
+
+// ------------------------------------------------------------------ stap K: MU46, de drie nieuwe kaarten
+describe("stap K, MU46: de drie nieuwe kaarten staan in de groep Modulair", () => {
+  it("Magneetdoos met inzet, Magneetdoos met lade en Doos met venster zijn kaarten met een naam in nl en en", async () => {
+    const { KAARTEN } = await import("../src/boxbuilder/kern/templates");
+    for (const preset of ["magneetInzet", "magneetLade", "venster"]) {
+      const k = KAARTEN.find((p) => p.template === "modulair" && p.preset === preset);
+      expect(k, preset).toBeDefined();
+      expect((nl as Record<string, string>)[k!.naam], preset).toBeTruthy();
+      expect((en as Record<string, string>)[k!.naam], preset).toBeTruthy();
+    }
+    expect((nl as Record<string, string>)["preset.venster"]).toBe("Doos met venster");
+  });
+});
