@@ -80,11 +80,22 @@ export function strookRondom(
       return { xa: opStrook(i, op.x1!), xb: opStrook(i, op.x0!), r: op.boog!.straal };
     })
     .sort((a, b) => a.xa - b.xa);
-  // een lijn over de hele lengte op hoogte y, onderbroken waar een boog de bovenrand wegneemt
+  // HS16 (K9, O1): een opening (boven de onderrand) die tot de bovenrand van de wand loopt: het gat loopt in het vel
+  // tot de bovenrand; de omslag van de bovenrand stopt aan beide kanten van de opening (V206)
+  const totBoven = openingen
+    .filter((op) => op.z0 > 0 && !op.boog && Math.abs(op.z1 - Ho) < 1e-6)
+    .map((op) => {
+      const i = WAND[op.wand];
+      const deel = op.x0 !== undefined && op.x1 !== undefined;
+      return deel ? { xa: opStrook(i, op.x1!), xb: opStrook(i, op.x0!) } : { xa: ribben[i]! + t, xb: ribben[i]! + wanden[i]! - t };
+    })
+    .sort((a, b) => a.xa - b.xa);
+  const weg = [...bogen.map((b) => ({ xa: b.xa, xb: b.xb })), ...totBoven].sort((a, b) => a.xa - b.xa);
+  // een lijn over de hele lengte op hoogte y, onderbroken waar een boog of een opening (HS16) de bovenrand wegneemt
   const onderbroken = (y: number): Lijn[] => {
     const uit: Lijn[] = [];
     let van = 0;
-    for (const b of bogen) {
+    for (const b of weg) {
       uit.push({ van: { x: van, y }, naar: { x: b.xa, y } });
       van = b.xb;
     }
@@ -102,9 +113,19 @@ export function strookRondom(
 
   const contour: Punt[] = [{ x: 0, y: 0 }];
   // boven: V-inkeping bij elke hoek (H3); GP3, BK4: boven een boog valt de omslag weg (tot de bovenrand)
+  // HS16: grenst de opening aan een hoek (een opening tussen de zijwanden), dan loopt de V-inkeping van die hoek recht
+  // over in de opening (de omslag tussen de hoek en de opening is niet breder dan t)
+  const naHoek = (x: number) => ribben.some((rx) => Math.abs(x - rx - t) < 1e-6);
+  const voorHoek = (x: number) => ribben.some((rx) => Math.abs(x - rx + t) < 1e-6);
   const boven = [
-    ...ribben.map((rx) => ({ x: rx - t, punten: [{ x: rx - t, y: 0 }, { x: rx - t, y: o }, { x: rx, y: rand }, { x: rx + t, y: o }, { x: rx + t, y: 0 }] })),
+    ...ribben.map((rx) => {
+      const rechtsOpen = totBoven.some((w) => Math.abs(w.xa - rx - t) < 1e-6);
+      const linksOpen = totBoven.some((w) => Math.abs(w.xb - rx + t) < 1e-6);
+      const punten = [...(linksOpen ? [] : [{ x: rx - t, y: 0 }, { x: rx - t, y: o }]), { x: rx, y: rand }, ...(rechtsOpen ? [] : [{ x: rx + t, y: o }, { x: rx + t, y: 0 }])];
+      return { x: rx - t, punten };
+    }),
     ...bogen.map((b) => ({ x: b.xa, punten: [{ x: b.xa, y: 0 }, { x: b.xa, y: rand }, { x: b.xb, y: rand }, { x: b.xb, y: 0 }] })),
+    ...totBoven.map((w) => ({ x: w.xa, punten: [...(naHoek(w.xa) ? [] : [{ x: w.xa, y: 0 }]), { x: w.xa, y: rand }, { x: w.xb, y: rand }, ...(voorHoek(w.xb) ? [] : [{ x: w.xb, y: 0 }])] })),
   ].sort((a, b) => a.x - b.x);
   for (const b of boven) contour.push(...b.punten);
   contour.push({ x: lengte, y: 0 }, { x: lengte, y: eind });
@@ -422,7 +443,7 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
  * HS18, V208 (bouwplan 0.8.8; vervangt V183): het vel van een aanslag met uitstek volgt de vorm van de plaat. Langs de
  * strook is het `strook` breed (2 × de strook + t), over het uitstek (`van` … `tot` langs de lengte) `breedte` breed
  * (2 × het uitstek + t); de plaat ligt op de rand y = 0. De flappen van 8 aan de twee korte einden (SC4), geen flap langs
- * het uitstek. In elke binnenhoek een snede tot de plaat (tot de vouw aan de overkant van de rand).
+ * het uitstek. In elke binnenhoek een snede tot de plaat (tot de rand van de strook: de rand t vouwt dan los).
  */
 export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, t: number, u: { van: number; tot: number; strook: number }): Uitslagdeel {
   const S = u.strook;
@@ -442,7 +463,7 @@ export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, 
       langs(ws, 0, u.van), langs(ws + t, 0, u.van), langs(ws, u.tot, lengte), langs(ws + t, u.tot, lengte),
       langs(wu, u.van, u.tot), langs(wu + t, u.van, u.tot),
     ],
-    sneden: [{ van: { x: u.van, y: S }, naar: { x: u.van, y: ws + t } }, { van: { x: u.tot, y: S }, naar: { x: u.tot, y: ws + t } }],
+    sneden: [{ van: { x: u.van, y: S }, naar: { x: u.van, y: ws } }, { van: { x: u.tot, y: S }, naar: { x: u.tot, y: ws } }],
     naDrogenSnijden: [],
     flappen: [],
     looprichting: "y",

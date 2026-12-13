@@ -4,6 +4,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rondKarton } from "../src/boxbuilder/kern/afronden";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { schotpapierUitstek } from "../src/boxbuilder/kern/bekleding/vormen";
+import { flapVormen, gatFlappen, gatLijnen } from "../src/boxbuilder/kern/bouwstenen/opening";
+import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { basisdoos, MODULAIR_MATEN } from "./helpers/composities";
 import { gevouwenHoogte, inzetKaders, inzetMaten, inzetUitslag, straalVan, uitsnedeGeometrie, UITSNEDE, type Uitsnede } from "../src/boxbuilder/kern/bouwstenen/inzet";
 import { inzetBlokken } from "../src/boxbuilder/kern/modulair/module/inzet";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
@@ -110,5 +116,71 @@ describe("HS20: de naam van de inzet", () => {
     expect(bron).not.toMatch(/`onderdeel\.\$\{z\.id\}`/);
     expect(bron).toContain("const naam = { naam: z.code };");
     expect(bron).toContain("const naam = { actie: z.code };");
+  });
+});
+
+describe("HS16 (K9, O1, V206): een opening tot de bovenrand", () => {
+  const toe = (o: Ontwerp, g: unknown, pad: string): Ontwerp => {
+    const x = pasToe(o, g as Gereedschap, pad);
+    if (isWeigering(x)) throw new Error(x.reden);
+    return x;
+  };
+  const ontwerp = () => toe(toe(basisdoos(MODULAIR_MATEN[0]!, "o1"), { soort: "niveau" }, "0.0.0"), { soort: "lade", kant: "voor" }, "0.0.1");
+  it("de flappen van het gat 240 × 51,5: boven 0 (was 1), onder, links en rechts 17 (t + o); de zijflappen met een verstek van 45°", () => {
+    // in de strook loopt y omlaag: "onder" van het gat is de bovenrand van de wand
+    const gat = { x: 2, y: 0, l: 240, b: 51.5 };
+    const f = gatFlappen(gat, 2, 15, { x0: -Infinity, y0: 0, x1: Infinity, y1: 102 });
+    expect(f).toEqual({ onder: 0, boven: 17, links: 17, rechts: 17, verstek: "onder" });
+    const v = flapVormen(gat, f);
+    const verwacht = [[2, 51.5], [2, 0], [19, 17], [19, 51.5 - 17 * (51.5 / 240)]];
+    v.links.forEach((p, i) => p.forEach((x, j) => expect(x).toBeCloseTo(verwacht[i]![j]!, 5)));
+    const l = gatLijnen(gat, f);
+    // geen vouwlijn aan de rand zonder flap, en geen snede langs die rand (daar houdt het vel op)
+    expect(l.vouwlijnen).toHaveLength(3);
+    expect(l.sneden).toContainEqual([[2, 0], [19, 17]]);
+    expect(l.sneden).toContainEqual([[242, 0], [225, 17]]);
+    expect(l.sneden.some(([a, b]) => a[1] === 0 && b[1] === 0)).toBe(false);
+  });
+  it("het buitenvel: boven de opening geen omslag; het gat loopt tot de bovenrand van het vel (y = t + o = 17)", () => {
+    const o = ontwerp();
+    const r = berekenTemplate(o);
+    const v = uitslagenPerVlak(o, r.bekleding, r.blokken).find((x) => x.vlak.id === "bak.buiten")!;
+    const u = v.opties[0]!.delen[0]!.uitslag!;
+    // de voorwand ligt op de strook van 403 tot 647 (de hoeken); de omslag (y < 17) houdt daar op
+    const i = u.contour.findIndex((p) => p.x === 403 && p.y === 17);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(u.contour[i + 1]).toEqual({ x: 647, y: 17 });
+    // de vouwlijnen van de bovenrand (y = 15 en y = 17) lopen niet over de opening
+    for (const l of u.vouwlijnen.filter((x) => x.van.y === x.naar.y && (x.van.y === 17 || x.van.y === 15))) {
+      const [a, b] = [Math.min(l.van.x, l.naar.x), Math.max(l.van.x, l.naar.x)];
+      expect(b <= 405 + 1e-6 || a >= 645 - 1e-6, `${a}–${b}`).toBe(true);
+    }
+    // het verstek van 45° van elke zijflap
+    expect(u.naDrogenSnijden).toContainEqual({ van: { x: 405, y: 17 }, naar: { x: 422, y: 34 } });
+  });
+});
+
+describe("HS18 (I-5, V208): het vel van een aanslag met uitstek volgt de plaat", () => {
+  it("Doos met luikjes met magneet, AS1: 72 lang; 18 breed langs de strook, 52 over de 20 van het uitstek", () => {
+    const r = berekenTemplate(voorbeeld("luikjesMagneet"));
+    const s = r.bekleding.find((v) => v.id === "deurtje.aanslag")!.extra!.schotten![0]!;
+    expect(s).toEqual({ code: "AS1", lengte: 72, breedte: 52, aantal: 1, uitstek: { van: 26, tot: 46, strook: 18 } });
+    const u = schotpapierUitstek("buiten", s.lengte, s.breedte, 2, s.uitstek!);
+    const xs = u.contour.map((p) => p.x);
+    const ys = u.contour.map((p) => p.y);
+    expect([Math.max(...xs), Math.max(...ys)]).toEqual([72, 52]);
+    // de breedte op elke plaats langs de lengte
+    const breedte = (x: number) => (x > 26 && x < 46 ? 52 : 18);
+    for (const p of u.contour) expect(p.y <= breedte(p.x) + 1e-9 || p.x === 26 || p.x === 46, `${p.x},${p.y}`).toBe(true);
+    // een snede in elke binnenhoek, tot de plaat (de rand van de strook, 8)
+    expect(u.sneden).toEqual([{ van: { x: 26, y: 18 }, naar: { x: 26, y: 8 } }, { van: { x: 46, y: 18 }, naar: { x: 46, y: 8 } }]);
+    // de flappen van 8 aan de korte einden (SC4)
+    expect(u.vouwlijnen).toContainEqual({ van: { x: 8, y: 0 }, naar: { x: 8, y: 18 } });
+    expect(u.vouwlijnen).toContainEqual({ van: { x: 64, y: 0 }, naar: { x: 64, y: 18 } });
+  });
+  it("zonder magneet blijft het vel een rechthoek (geen uitstek)", () => {
+    const r = berekenTemplate(voorbeeld("luikjes"));
+    const s = r.bekleding.find((v) => /^deurtje\d*\.aanslag$/.test(v.id))!.extra!.schotten![0]!;
+    expect(s.uitstek).toBeUndefined();
   });
 });

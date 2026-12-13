@@ -620,6 +620,22 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
           const s = score + boven + rand + naast(mm) + 10 * gatNaast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
+          // HS18 (bouwplan 0.8.8): een plaat die geen rechthoek is (de T van een aanslag met uitstek) en een paneel dat
+          // smaller is dan haar omhulling: het paneel ligt ook tegen een rand van de omhulling, niet alleen in het
+          // midden (daar ligt het deels in de lucht). Alleen als zo'n stand duidelijk beter past (0,5).
+          if (monstersVan.length && (ga - w > 0.5 || gb - h > 0.5)) {
+            const da = Math.max(0, (ga - w) / 2);
+            const db = Math.max(0, (gb - h) / 2);
+            for (const [fa, fb] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]] as const) {
+              if ((fa && da < 0.25) || (fb && db < 0.25)) continue;
+              const sch: Vec3 = [0, 1, 2].map((i) => ax[i]! * fa * da + bz[i]! * fb * db) as Vec3;
+              const m2: Mat = mm.map((x0, i) => (i === 3 ? x0 + sch[0] : i === 7 ? x0 + sch[1] : i === 11 ? x0 + sch[2] : x0)) as unknown as Mat;
+              const s2 = score + boven + rand + naast(m2) + 10 * gatNaast(m2) + 2 * ongedekt(ax, bz, m2) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0) + 1e-3;
+              if (s2 > s - 0.5) continue;
+              alle.push({ score: s2, m: m2 });
+              if (s2 < best.score - 1e-9) best = { score: s2, m: m2 };
+            }
+          }
         }
       }
     }

@@ -2,7 +2,7 @@
 // "papier in de opening insnijden" (bij het bekleden). De plaat ligt plat op de tafel, de onderrand naar de lezer. Een
 // plaat met een gat bestaat uit blokken van één stuk (OP7, `gatBlokken`): de tekening toont één plaat zonder naad.
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
-import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
+import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, type FlapRand, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
 import { plaat as nieuwePlaat, type Gat, type Plaat, type Punt2 } from "../bouwstenen/karton";
 import { blokTussen, inverseMat, matPunt, omhulling, prismaBlok, transformeer, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { draaiBeeld } from "./geheel";
@@ -481,7 +481,7 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
     // de flappen: van de rand van het gat tot hun eind; één maat per lengte (V44: de flappen kunnen per rand verschillen)
     const xm = gat.x + gat.l / 2;
     const ym = gat.y + gat.b / 2;
-    const flapMaat: Record<keyof Flappen, () => BeeldMaat> = {
+    const flapMaat: Record<FlapRand, () => BeeldMaat> = {
       onder: () => ({ van: W(xm, gat.y, tafel), naar: W(xm, gat.y + f.onder, tafel), waarde: r1(f.onder), naam: "flap", opzij: [1, 0, 0] }),
       links: () => ({ van: W(gat.x, ym, tafel), naar: W(gat.x + f.links, ym, tafel), waarde: r1(f.links), naam: "flap", opzij: [0, 0, -1] }),
       boven: () => ({ van: W(xm, gat.y + gat.b, tafel), naar: W(xm, gat.y + gat.b - f.boven, tafel), waarde: r1(f.boven), naam: "flap", opzij: [1, 0, 0] }),
@@ -530,7 +530,7 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
     const f = lengtes[i]!;
     const vormen = flapVormen(gat, f);
     // per rand: de richting in het gat (loodrecht op de rand)
-    const naarBinnen: Record<keyof Flappen, Punt2> = { onder: [0, 1], boven: [0, -1], links: [1, 0], rechts: [-1, 0] };
+    const naarBinnen: Record<FlapRand, Punt2> = { onder: [0, 1], boven: [0, -1], links: [1, 0], rechts: [-1, 0] };
     for (const k of ["onder", "rechts", "boven", "links"] as const) {
       const [a0, a1, a2, a3] = vormen[k] as [Punt2, Punt2, Punt2, Punt2];
       const n = naarBinnen[k];

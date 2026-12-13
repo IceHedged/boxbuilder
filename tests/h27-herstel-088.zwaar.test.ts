@@ -11,7 +11,8 @@ import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/mo
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { basisdoos, proefNieuw } from "./helpers/composities";
+import { basisdoos, matrix087Module, proefNieuw } from "./helpers/composities";
+import { bc19 } from "../src/boxbuilder/kern/instructie/controle";
 
 const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
 const rij = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
@@ -69,5 +70,20 @@ describe("HS20: het beeld en de zin noemen de inzet VK1", () => {
       expect(JSON.stringify(b.zin), b.id).not.toContain("onderdeel.inzet");
     }
     for (const id of ["6a", "6d", "7a"]) expect(beeld(m(), id).actieNaam, id).toEqual({ code: "VK1" });
+  });
+});
+
+describe("HS18 (V209): het vel van de aanslag met uitstek ligt in het beeld op de T van de plaat", () => {
+  // (het basispaneel is de strook; tot 0.8.8 lag het midden op de omhullende rechthoek van de T: 95 %, BC19)
+  const m = () => model("mm-044", () => matrix087Module().find((x) => x.id === "modulair-mm-044@klein")!.maak());
+  it("BC19: geen melding voor het vel van AS1", () => {
+    expect(bc19(m()).filter((t) => t.includes("AS1"))).toEqual([]);
+  });
+  it("de strook van het vel ligt op de strook van AS1 (x 5,5 … 15,5), niet in het midden van de omhulling", () => {
+    const b = beeld(m(), "14d");
+    const p1 = b.papier.find((p) => p.id.endsWith(":p1") && p.doel?.some((d) => b.delen.find((z) => z.blok.id === d)?.blok.code === "AS1"))!;
+    const xs = p1.punten.map((q) => q[0]);
+    expect(Math.min(...xs)).toBeCloseTo(5.5, 3);
+    expect(Math.max(...xs)).toBeCloseTo(15.5, 3);
   });
 });

@@ -142,13 +142,13 @@ describe("HS16 (K9, O1): een opening tot de bovenrand", () => {
     const vlak = r.bekleding.find((v) => v.id === "bak.buiten")!;
     expect(vlak.openingen).toEqual([{ wand: "voor", z0: 50.5, z1: 102 }]);
   });
-  it("nu: het gat van 240 × 51,5 heeft aan de bovenrand een flap van 1 (t + 0 − 1); de andere zijn 17 (t + o)", () => {
+  it("stap F: het gat van 240 × 51,5 heeft aan de bovenrand geen flap (was 1: t + 0 − 1); de andere zijn 17 (t + o)", () => {
     // V53: het gat ligt tussen de zijwanden (t van elke hoek); in de strook loopt y van de bovenrand naar beneden
     const gat = { x: t, y: 0, l: 244 - 2 * t, b: 102 - 50.5 };
     expect([gat.l, gat.b]).toEqual([240, 51.5]);
     const f = gatFlappen(gat, t, o, { x0: -Infinity, y0: 0, x1: Infinity, y1: 102 });
     // de as y van de strook loopt omlaag: "onder" van het gat is de bovenrand van de wand
-    expect(f).toEqual({ onder: 1, boven: 17, links: 17, rechts: 17 });
+    expect(f).toEqual({ onder: 0, boven: 17, links: 17, rechts: 17, verstek: "onder" });
     expect(t + 0 - 1).toBe(1);
     expect(t + o).toBe(17);
     expect(rij(h2722, "HS16")).toContain("het gat is 240 breed en 51,5 hoog; de flappen: onder 17, links 17, rechts 17 (t + o), boven 0 (was 1: t + 0 − 1)");
