@@ -154,6 +154,12 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
       const van: Vec3 = [voet[0], voet[1], voet[2]];
       van[i] = rand;
       a.maten.push({ van, naar: voet, waarde, naam: k === 0 ? "a" : "b", ...(k === 0 ? { hoofd: true } : {}) });
+      // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): het midden van de knop is een kruisje van twee peillijnen (2 × 4
+      // mm, langs de assen van de plaat): de maten eindigen op een getekende lijn
+      const [p, q]: [Vec3, Vec3] = [[voet[0], voet[1], voet[2]], [voet[0], voet[1], voet[2]]];
+      p[i] -= 4;
+      q[i] += 4;
+      a.richtlijnen.push({ van: p, naar: q });
     });
   } else a.delen.push(...delenVan(actie, () => "actie"));
   return uit.lijst;

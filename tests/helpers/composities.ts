@@ -17,6 +17,7 @@ import { isAantal } from "../../src/boxbuilder/kern/velden";
 import { teksten } from "../../src/boxbuilder/pdf/handleiding";
 import { bspStukken } from "../../src/boxbuilder/teken/bsp";
 import { breek } from "../../src/boxbuilder/teken/handleiding";
+import { bc39 } from "../../src/boxbuilder/teken/labelcontrole";
 import { BLAD, zinTekst } from "../../src/boxbuilder/teken/stapblad";
 import { vertaal, type Sleutel } from "../../src/i18n";
 
@@ -149,6 +150,8 @@ export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
     volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
     regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
+    // HS26, BC39 (bouwplan 0.8.8): de labels in de kaders van de pagina
+    labels: (m) => bc39(m, tk),
     // SD21 (bouwplan 0.8.8): het beeldmodel voor de matrixhash
     ...(zie ? { zie } : {}),
   });

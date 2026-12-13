@@ -286,6 +286,8 @@ export function nodigLeeg(n: Nodig): boolean {
 }
 
 /** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
+/** HS24 (bouwplan 0.8.8; V232, voorlopig): de stip op een magneet is in de loep ten minste zoveel mm op papier. */
+export const STIP_LOEP = 2;
 export const LOEP_STRAAL = 15;
 
 /** BT10: de tafel steekt zoveel mm buiten het werkstuk uit. */
@@ -677,7 +679,16 @@ export function zetLoep(b: Beeld): void {
   // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
-  const vergroting = Math.max(2, Math.min(nodig, past, grens));
+  let vergroting = Math.max(2, Math.min(nodig, past, grens), b.loepMin ?? 0);
+  // HS24 (bouwplan 0.8.8, blinde lezer K-2): de stip op een magneet is in de loep ten minste 2 mm op papier
+  const midden0 = midden;
+  for (const d of b.delen) {
+    if (d.blok.code !== "stip" || d.geest) continue;
+    const c = [0, 1, 2].map((i) => (d.blok.min[i]! + d.blok.max[i]!) / 2);
+    if (Math.hypot(c[0]! - midden0[0], c[1]! - midden0[1], c[2]! - midden0[2]) > LOEP_STRAAL / (vergroting * s)) continue;
+    const ds = [0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!).sort((p, q) => q - p);
+    vergroting = Math.max(vergroting, Math.ceil(STIP_LOEP / Math.max(ds[0]! * s, 1e-6) - 1e-9));
+  }
   // SH3c: de loep is 30 mm op papier; in de wereld: straal / (vergroting × schaal)
   b.loep = { midden, straal: LOEP_STRAAL / (vergroting * s), vergroting };
 }

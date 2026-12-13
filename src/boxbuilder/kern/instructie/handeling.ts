@@ -111,6 +111,8 @@ export interface BeeldPijl {
    * actiedeel) en wijst naar `naar`; "eind": de pijl eindigt in `naar` (op het doel).
    */
   vast?: "begin" | "eind";
+  /** HS28 (bouwplan 0.8.8, K8): de plaats in de volgorde (1, 2, …) als de pijlen van het beeld een volgorde hebben. */
+  nummer?: number;
 }
 
 /** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */
@@ -263,6 +265,11 @@ export interface Beeld {
   papierMetActie?: true;
   pijlen: BeeldPijl[];
   richtlijnen: Richtlijn[];
+  /**
+   * HS23, V212 (bouwplan 0.8.8): de middenlijn van een deel (wereld), voor een maat "uit het midden": een streep-punt-
+   * lijn over het deel; de tekenlaag verlengt haar 2 mm voorbij elke rand.
+   */
+  middenlijnen?: Richtlijn[];
   maten: BeeldMaat[];
   symbolen: BeeldSymbool[];
   loep?: Loep;
@@ -270,6 +277,10 @@ export interface Beeld {
   loepDelen?: string[];
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
+  /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
+  loepMin?: number;
+  /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
+  loepAantal?: number;
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };

@@ -78,6 +78,8 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
           { van: [60, 20, 2], naar: [60, 2, 2] },
         ],
         pijlen: [{ soort: "recht", van: [30, 50, 1], naar: [30, 33, 1] }],
+        // LG-7 (blinde lezer G; HS23, bouwplan 0.8.8): de middenlijn (streep-punt) staat bij de richtlijnen en de snijlijn
+        middenlijnen: [{ van: [30, 2, 8], naar: [30, 2, 40] }],
       }),
       k7,
     ),

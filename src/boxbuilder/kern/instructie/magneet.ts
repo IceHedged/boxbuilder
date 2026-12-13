@@ -6,7 +6,7 @@
 // vóór de voorwand, de binnenkant boven, de vrije rand tegen de voet van de wand. Geen DOM.
 import { inkepingVan, magneetBlokken } from "../bouwstenen/magneet";
 import { stapBlokken } from "../handleiding";
-import { omhulling, prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { omhulling, prismaBlok, transformeer, vlakAssen, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vlakkenVan } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, BeeldPijl, DeelRol, Materiaal, Richtlijn, Tekst } from "./handeling";
 import { dot, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
@@ -24,13 +24,13 @@ export const AFSTAND_LIJM = 15;
 /** De stip op een pool: 3 mm doorsnee. */
 const STIP = 3;
 /** N38 (kleur = materiaal), BC13 (ΔE ≥ 12 van karton): de magneet staalgrijs, het staalplaatje donkerder, de stip donker. */
-const KLEUR = { magneet: "#8d99a6", staal: "#66727f", stip: "#1c1c1c" } as const;
+const KLEUR = { magneet: "#8d99a6", staal: "#66727f", stip: "#1c1c1c", inkeping: "#9a917f" } as const;
 
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /** Een magneet, staalplaatje of stip als deel van een beeld, in zijn eigen kleur. */
 export function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
-  const kleur = b.code === "stip" ? KLEUR.stip : b.code === "staal" ? KLEUR.staal : KLEUR.magneet;
+  const kleur = b.code === "stip" ? KLEUR.stip : b.code === "staal" ? KLEUR.staal : b.code === "inkeping" ? KLEUR.inkeping : KLEUR.magneet;
   const materiaal: Materiaal = { soort: "papier", rol: "magneet", kleur, vlak: "", stap };
   return { blok: b, rol, bekleed: vlakkenVan(b).map((v) => ({ index: v.index, materiaal })) };
 }
@@ -41,6 +41,20 @@ export function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
   const [u, v] = as === 1 ? [c[0], c[2]] : [c[0], c[1]];
   const rond = Array.from({ length: 12 }, (_, k) => [u + (STIP / 2) * Math.cos((k * Math.PI) / 6), v + (STIP / 2) * Math.sin((k * Math.PI) / 6)] as [number, number]);
   return { ...prismaBlok(`${b.id}-stip`, "stip", "magneet", as, rond, b.max[as], b.max[as] + ZICHT), materiaal: "papier" };
+}
+
+/**
+ * HS27a (bouwplan 0.8.8, blinde lezer H-3; V234, voorlopig): een ingesneden inkeping blijft te zien tot de magneet erin ligt: de bodem
+ * (de weggepelde lagen) donkerder, als dun vlak op de plaat, met de omtrek van de richtlijnen. Geen karton (geen code).
+ * `normaal` langs een as (de voorkant van een wand, de bovenkant van een klep).
+ */
+export function inkepingBlok(id: string, omtrekLijnen: Richtlijn[], normaal: Vec3): Blok3D {
+  const as = ([0, 1, 2] as const).find((i) => Math.abs(normaal[i]) > 0.999)!;
+  const [a, b] = vlakAssen(as);
+  const vlak = omtrekLijnen[0]!.van[as];
+  const pts = omtrekLijnen.map((r) => [r.van[a], r.van[b]] as [number, number]);
+  const z = vlak + Math.sign(normaal[as]) * ZICHT;
+  return { ...prismaBlok(id, "inkeping", "magneet", as, pts, Math.min(vlak, z), Math.max(vlak, z)), materiaal: "papier" };
 }
 
 /** Het zijvlak van een blok met normaal `n` (de punten in de wereld). */
@@ -109,6 +123,9 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     ...opKlep.flatMap((p) => omtrek(p, [1, 0, 0], n, inkKlep.l, inkKlep.b, !!inkKlep.rond)),
   ];
   const platen = (wandRol: DeelRol, klepRol: DeelRol): BeeldDeel[] => [...delenVan(werk, (z) => (z.id === m.wand ? wandRol : "rest")), ...delenVan([klepPlat], () => klepRol)];
+  // HS27a (bouwplan 0.8.8): de ingesneden inkepingen, te zien tot de magneet erin ligt (met lijm: dan toont de lijm de plaats)
+  const inkWand = opWand.map((p, i) => inkepingBlok(`${m.wand}-inkeping${i}`, omtrek(p, [1, 0, 0], op, ink.l, ink.b, !!ink.rond), n));
+  const inkKlepB = opKlep.map((p, i) => inkepingBlok(`${m.klep}-inkeping${i}`, omtrek(p, [1, 0, 0], n, inkKlep.l, inkKlep.b, !!inkKlep.rond), op));
 
   // a. aftekenen (MG9, MG10): langs de lengte vanaf de middenlijn, in de hoogte vanaf de onderrand (voorwand) of de
   // vrije rand (voorklep)
@@ -120,6 +137,10 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     if (!uitMidden.includes(w)) uitMidden.push(w);
     if (w > 0) maten.push({ van: [xm, p[1], voor], naar: p, waarde: w, naam: "midden", opzij: op });
   });
+  // HS23, V212 (bouwplan 0.8.8): de maat uit het midden begint op de middenlijn van de wand; de klep krijgt de zijne
+  // (dezelfde afstand uit het midden, MG9)
+  const xk = (klepPlat.min[0] + klepPlat.max[0]) / 2;
+  const middenlijnen: Richtlijn[] = uitMidden.some((w) => w > 0) ? [{ van: [xm, wand.min[1], voor], naar: [xm, wand.max[1], voor] }, { van: [xk, klepPlat.max[1], klepPlat.min[2]], naar: [xk, klepPlat.max[1], klepPlat.max[2]] }] : [];
   const hoogWand: number[] = [];
   opWand.forEach((p) => {
     const w = r1(p[1] - wand.min[1]);
@@ -146,6 +167,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [wandNaam, klepNaam], delen: platen("actie", "actie"), symbolen: [{ soort: "merk" }, { soort: "meetNa" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;
+  if (middenlijnen.length) a.middenlijnen = middenlijnen;
 
   // b. de omtrek insnijden en de lagen wegpellen tot de diepte van de magneet (MG5)
   const maat = { l: g(ink.l), b: g(ink.b), d: g(ink.diepte), ls: g(inkKlep.l), bs: g(inkKlep.b) };
@@ -168,7 +190,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     const stips = los.map((z) => stipOp(z, 1));
     // bouwplan 0.8.6, MH9 (blinde lezer, punt 4): een stip zetten is merken met potlood, geen plaatsen: het symbool
     // "merk" en geen pijl (een pijl leest als "leg hier iets neer")
-    const cc = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...los.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
+    const cc = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...[...inkWand, ...inkKlepB].map((z) => deel(z, "rest", stap)), ...los.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
     cc.actieNaam = { sleutel: "rolkort.magneet" };
     cc.loepDelen = [los[0]!.id, stips[0]!.id];
   }
@@ -177,7 +199,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   {
     const eind = [...inWandZ, ...stipsWand];
     const begin = verplaats(eind, maal(n, AFSTAND));
-    const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.magneetLijmenStaal" : "beeld.magneetLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
+    const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.magneetLijmenStaal" : "beeld.magneetLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), ...inkKlepB.map((z) => deel(z, "rest", stap)), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
     dd.lijm = inWand.map((z) => ({ blok: m.wand, index: wandVlak, punten: vlakVan(z, n) }));
     dd.beweging = { actie: eind.map((z) => z.id), richting: maal(n, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan(eind) };
     dd.pijlen = begin.slice(0, paren).map((z) => {
@@ -193,7 +215,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     const tweede = inWand.map((z, i) => ({ ...verplaats([z], maal(n, m.d))[0]!, id: inKlep0[i]!.id }));
     const stips = tweede.map((z) => stipOp(z, 2));
     // blinde lezer 0.8.6, B-2: de stip is merken: het symbool "merk"
-    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.magneetTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...inWandZ.map((z) => deel(z, "rest", stap)), ...tweede.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
+    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.magneetTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), ...inkKlepB.map((z) => deel(z, "rest", stap)), ...inWandZ.map((z) => deel(z, "rest", stap)), ...tweede.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "merk" }] });
     ee.pijlen = stips.map((z) => pijlNaar([middenVan([z])[0], middenVan([z])[1], z.max[2]], n));
     ee.actieNaam = { sleutel: "rolkort.magneetTwee" };
     ee.loepDelen = [tweede[0]!.id, stips[0]!.id];

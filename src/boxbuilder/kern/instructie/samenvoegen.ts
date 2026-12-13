@@ -12,7 +12,7 @@ import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verpl
 import { Beelden, delenVan, g, herzien, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
-import { bakPassen, dekPlaatsen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
+import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 import { GROEP_KNOP } from "../modulair/modules";
 
 /**
@@ -292,6 +292,15 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
+    // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): de maat tot de wand begint op de plaats van het schot op de vloer; het
+    // schot hangt erboven: een peillijn op de vloer (10 mm, dwars op de maat) waar het schot komt
+    const wm = b.maten.find((x) => x.naam === "wand");
+    if (wm) {
+      const he = omhulling(eind);
+      const eindAs = [0, 2].find((k) => Math.abs(wm.van[k]! - wm.naar[k]!) > 1e-9) ?? 0;
+      const opSchot = [wm.van, wm.naar].find((q) => Math.abs(q[eindAs]! - he.min[eindAs]!) < 1e-6 || Math.abs(q[eindAs]! - he.max[eindAs]!) < 1e-6);
+      if (opSchot) b.richtlijnen.push(...peilLijnen([opSchot], eindAs === 0 ? 2 : 0));
+    }
     if (lijm && s.verbinding === "lijm") b.lijm = klepKs ? rugOp(begin) : contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     // HM7 c: op zijn plaats, aandrukken, drogen
     // HM7: schuiven zonder lijm (een deksel passen): c. op zijn plaats, zonder aandrukken en drogen
@@ -704,6 +713,8 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       const ver = (p: Vec3) => Math.hypot(p[0] - mw[0], p[2] - mw[2]);
       const hoek = hoeken.filter((p) => p[1] < onder + 0.05).reduce((a, p) => (ver(p) > ver(a) ? p : a));
       b.maten.push({ van: [hoek[0], tafel, hoek[2]], naar: [hoek[0], onder, hoek[2]], waarde: hoog, naam: "hoog", hoofd: true });
+      // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): de maat begint op de tafel, waar geen rand is: een korte peillijn op de tafel
+      b.richtlijnen.push(...peilLijnen([[hoek[0], tafel, hoek[2]]], 0));
     }
     for (const id of ids) geplaatst.add(id);
   }

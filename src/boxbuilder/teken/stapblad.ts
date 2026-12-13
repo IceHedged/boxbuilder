@@ -93,6 +93,22 @@ export function raster(beelden: Beeld[], nodig: boolean): { x: number; y: number
   return uit;
 }
 
+/**
+ * LY5a, LY3: per beeld van de stap zijn kader op de pagina, zoals `stapbladen` ze tekent (HS26, BC39: de controle van
+ * de labels gebruikt dezelfde kaders).
+ */
+export function kadersVanStap(s: StapBeelden): { beeld: Beeld; kader: { x: number; y: number; b: number; h: number } }[] {
+  const uit: { beeld: Beeld; kader: { x: number; y: number; b: number; h: number } }[] = [];
+  let begin = 0;
+  verdeling(s.beelden.length).forEach((n, p) => {
+    const hier = s.beelden.slice(begin, begin + n);
+    begin += n;
+    const kaders = raster(hier, p === 0 && !nodigLeeg(s.nodig));
+    hier.forEach((beeld, i) => uit.push({ beeld, kader: kaders[i]! }));
+  });
+  return uit;
+}
+
 /** LY1: de kop: stapnummer in een zwart vak, kop, "Onderdeel: …", locator rechts. */
 function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): string[] {
   const s = x.stap;

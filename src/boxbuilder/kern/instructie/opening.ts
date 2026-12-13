@@ -419,6 +419,13 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
       maten.push({ van: W(o.x, o.y + o.b, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
+      // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): bij een boog (halve maan) ligt het diepste punt in het midden, niet
+      // op de lijn van de maat b: een peillijn van het diepste punt tot de maat (de raaklijn aan de boog)
+      const bg = i >= gaten.length ? boogVan(p, o) : [];
+      if (bg.length !== 0 && bg.length !== 4) {
+        const diep = bg.reduce((a, q) => (Math.abs(q[1] - bg[0]![1]) > Math.abs(a[1] - bg[0]![1]) ? q : a));
+        richtlijnen.push({ van: W(diep[0], diep[1], t), naar: W(o.x + o.l, diep[1], t) });
+      }
     });
     const eerste = gaten[0] ?? uitsparingen[0]!;
     // OP8 (stap I): een rechthoekige uitsparing (een lade in een wand) heeft vier hoeken in haar rechthoek; een halve
@@ -443,6 +450,10 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     });
     b.richtlijnen = richtlijnen;
     b.maten = maten;
+    // HS23, V212 (bouwplan 0.8.8, blinde lezer B-7): "links" van een halve maan loopt tot het midden van de boog: een
+    // middenlijn in de boog, van het diepste punt tot de rand
+    const bogen = uitsparingen.filter((o) => boogVan(p, o).length !== 4);
+    if (bogen.length) b.middenlijnen = bogen.map((o) => ({ van: W(o.x + o.l / 2, o.y, t), naar: W(o.x + o.l / 2, o.y + o.b, t) }));
     b.pijlen = stukken.map((s) => {
       const c: Vec3 = [(s.min[0] + s.max[0]) / 2, s.max[1], (s.min[2] + s.max[2]) / 2];
       return { soort: "recht", van: c, naar: [c[0], c[1] + 1, c[2]], vast: "begin" };

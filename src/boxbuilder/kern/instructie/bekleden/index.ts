@@ -845,7 +845,16 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const vp = voorPunt(boven, [0, -1, 0]);
       b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
       b.richtlijnen = richtlijnenNaar(boven, doel);
-      if (kastAchtig && doel.length > 1) b.maten.push(...spleetMaten(doel));
+      if (kastAchtig && doel.length > 1) {
+        // HS23 (bouwplan 0.8.8, blinde lezer H-2; V233, voorlopig): de platen zijn opgetild; de maat van de spleet ligt op het vel, tussen
+        // de omtrekken van de platen op hun plaats (richtlijnen): de twee einden van de maat zijn getekend
+        b.richtlijnen.push(...doel.flatMap((z) => {
+          const h = omhulling([z]);
+          const q: Vec3[] = [[h.min[0], h.min[1], h.min[2]], [h.max[0], h.min[1], h.min[2]], [h.max[0], h.min[1], h.max[2]], [h.min[0], h.min[1], h.max[2]]];
+          return q.map((p, i) => ({ van: p, naar: q[(i + 1) % 4]! }));
+        }));
+        b.maten.push(...spleetMaten(doel, true));
+      }
     } else {
       // W10 (STOP 2): een vel dat geen strook is (één plaat met omslagen) ligt op zijn plaat: "Leg vel P13 op WK"
       const c0 = midden(g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p))));
@@ -1277,7 +1286,7 @@ function spleet(platen: Blok3D[]): number {
 }
 
 /** BT8: maatlijnen van de spleten tussen naburige platen (plat op de tafel). */
-function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean; opzij?: Vec3 }[] {
+function spleetMaten(platen: Blok3D[], opVel = false): { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean; opzij?: Vec3 }[] {
   const uit: { van: Vec3; naar: Vec3; waarde: number; naam: string; hoofd?: boolean; opzij?: Vec3 }[] = [];
   const dozen = platen.map((b) => omhulling([b]));
   for (let i = 0; i < platen.length; i++) for (let j = 0; j < platen.length; j++) {
@@ -1292,8 +1301,10 @@ function spleetMaten(platen: Blok3D[]): { van: Vec3; naar: Vec3; waarde: number;
       const hi = Math.min(a.max[ander], b.max[ander]);
       if (hi - lo < 5) continue;
       // BT8a: aan het eind van de spleet, op het bovenvlak; de hulplijnen naar buiten, langs de spleet (in het vlak)
-      const van: Vec3 = [0, a.max[1], 0];
-      const naar: Vec3 = [0, a.max[1], 0];
+      // HS23: of op het vel (onder de platen), als de platen erboven hangen
+      const y = opVel ? a.min[1] : a.max[1];
+      const van: Vec3 = [0, y, 0];
+      const naar: Vec3 = [0, y, 0];
       van[as] = a.max[as];
       naar[as] = b.min[as];
       van[ander] = naar[ander] = hi;

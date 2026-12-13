@@ -74,9 +74,15 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   // a. de omtrek snijden (IZ9: snijlijn vol): de maat van de uitslag
   // KH2 (blinde lezer E2): tot het omdraaien ligt de inzet met zijn bovenkant (het plateau) op de tafel: de kubus toont B onder
   const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte), ...naam }), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
+  // HS23 (bouwplan 0.8.8, blinde lezer; V233, voorlopig): de uitslag is een kruis; de hoeken van de omhulling zijn weggesneden. De maten
+  // lopen tussen echte randen: l van de linker- tot de rechterzijde (op de voorste hoek van de zijden), b van de voor- tot
+  // de achterzijde (op de rechter hoek van de voorzijde)
+  const opRand = (as: 0 | 1, w: number) => u.omtrek.filter((p) => Math.abs(p[as] - w) < 1e-6);
+  const vL = Math.min(...opRand(0, 0).map((p) => p[1]));
+  const uV = Math.max(...opRand(1, 0).map((p) => p[0]));
   a.maten = [
-    { van: W([0, 0], d), naar: W([u.lengte, 0], d), waarde: u.lengte, naam: "l", hoofd: true, opzij: [0, 0, 1] },
-    { van: W([u.lengte, 0], d), naar: W([u.lengte, u.breedte], d), waarde: u.breedte, naam: "b", opzij: [1, 0, 0] },
+    { van: W([0, vL], d), naar: W([u.lengte, vL], d), waarde: u.lengte, naam: "l", hoofd: true, opzij: [0, 0, 1] },
+    { van: W([uV, 0], d), naar: W([uV, u.breedte], d), waarde: u.breedte, naam: "b", opzij: [1, 0, 0] },
   ];
   a.actieNaam = { code: z.code };
 
@@ -107,6 +113,12 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
     ];
     b.maten = maten;
+    // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
+    // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
+    if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
+      const q: [number, number][] = [hoek, [hoek[0] + s.l, hoek[1]], [hoek[0] + s.l, hoek[1] + s.b], [hoek[0], hoek[1] + s.b]];
+      b.richtlijnen.push(...q.map((p, i) => ({ van: W(p), naar: W(q[(i + 1) % 4]!) })));
+    }
     b.actieNaam = { code: z.code };
   }
 
@@ -175,7 +187,11 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   const e = uit.voeg({ omgedraaid: true, soort: "lijmen", zin: zin("beeld.inzetLijmlippen", { l: g(lip.lengte), b: g(lip.breedte) }), noemt: [], delen: om.map((b) => deel(b, kort.includes(b) ? "gastheer" : "actie", stap, kleur)), symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
   e.lijm = lijm;
   e.doel = lijm.map((x) => ({ blok: x.blok, index: x.index }));
-  e.loepDelen = kort.slice(0, 1).map((b) => b.id);
+  // HS24 (bouwplan 0.8.8, blinde lezer D-1, L-4): de loep staat op één lijmlip (een punt van het vlak), ten minste 3:1,
+  // met de arcering van de lijm en "× 4"
+  e.loepPunten = lijm[0]?.punten;
+  e.loepMin = 3;
+  e.loepAantal = lijm.length;
 
   // f. omdraaien: het plateau komt boven, de zijden omlaag (blinde lezer, stap D: zonder dit beeld staat de inzet in
   // "inzet in vak" ineens omgekeerd)

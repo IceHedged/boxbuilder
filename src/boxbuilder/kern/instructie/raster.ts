@@ -133,6 +133,15 @@ export function rondGat(punten: Vec3[], vouw: boolean[] | undefined, gaten: Vec3
 
 /** Alle veelhoeken van een beeld (wereld): de zijvlakken van de delen en de vellen papier. */
 export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
+  // SD13, G19: binnen `metZichtGeheugen` één keer per beeld (de aanroepers lezen alleen)
+  const oud = geheugen?.vlakken.get(b);
+  if (oud) return oud;
+  const uit = veelhoekenRekenen(b);
+  geheugen?.vlakken.set(b, uit);
+  return uit;
+}
+
+function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const naden = strookNaden(b.delen);
   // H30, OP7: een plaat met een gat (blokken met hetzelfde stuk) is één plaat: geen vlakken binnenin, geen naad
@@ -407,6 +416,29 @@ export function teZien(zicht: number, eigen: number): boolean {
  * kijker toe (bij een blok overlappen die niet).
  */
 export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
+  const oud = geheugen?.eigen.get(b);
+  if (oud) return oud;
+  const uit = eigenKartonRekenen(b);
+  geheugen?.eigen.set(b, uit);
+  return uit;
+}
+
+/**
+ * SD13 (bouwplan 0.8.8, stap H, G19): tijdens één proef verandert het beeldmodel niet meer; BC38 en BC39 (de tekening)
+ * rekenen het zicht van een beeld dan één keer. Buiten `metZichtGeheugen` wordt niets onthouden. Dezelfde uitkomst.
+ */
+let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]> } | undefined;
+export function metZichtGeheugen<T>(f: () => T): T {
+  const oud = geheugen;
+  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap() };
+  try {
+    return f();
+  } finally {
+    geheugen = oud;
+  }
+}
+
+function eigenKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
   const schaal = b.schaal ?? 1;
   const opp = new Map<string, number>();
   for (const v0 of veelhoekenVan(b)) {
@@ -427,6 +459,14 @@ export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "scha
  * niet mee (een code staat ook op het karton onder vast papier, BT12a), geesten en de banden van een gleuf ook niet.
  */
 export function zichtbaarKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">, raster = 160): Map<string, number> {
+  const oud = raster === 160 ? geheugen?.zicht.get(b) : undefined;
+  if (oud) return oud;
+  const uit = zichtbaarKartonRekenen(b, raster);
+  if (raster === 160) geheugen?.zicht.set(b, uit);
+  return uit;
+}
+
+function zichtbaarKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">, raster: number): Map<string, number> {
   const vh = veelhoekenVan(b).filter((v) => !v.id.startsWith("papier:") && !v.geest && !v.id.startsWith("gleuf:"));
   const r = maakRaster(vh, b.camera, { raster });
   const schaal = b.schaal ?? 1;

@@ -7,7 +7,7 @@ import type { TemplateResultaat } from "../templates/type";
 import { RECEPTEN } from "./bekleden";
 import { alleBeelden, BC, BC_EXTRA, bc16, bc8, beeldcontrole, beeldcontroleExtra } from "./controle";
 import type { Tekst } from "./handeling";
-import { veelhoekenVan } from "./raster";
+import { metZichtGeheugen, veelhoekenVan } from "./raster";
 import { maakBeeldmodel } from "./stappen";
 
 /** Wat de proef van de tekenlaag nodig heeft (de kern kent geen SVG): de zin als tekst, de volgorde van de vlakken, en het aantal regels van een zin. */
@@ -16,6 +16,8 @@ export interface ProefHulp {
   volgorde: Parameters<typeof beeldcontrole>[2];
   /** BC22: het aantal regels van een zin in het smalste kader van de pagina. */
   regels: (zin: string) => number;
+  /** HS26, BC39 (bouwplan 0.8.8): de labels van elk beeld in zijn kader op de pagina (teken/labelcontrole.ts, `bc39`). */
+  labels?: (m: ReturnType<typeof maakBeeldmodel>["model"]) => string[];
   /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels (BC22 toetst beide talen). */
   tekstEn?: (t: Tekst | HTekst) => string;
   /** SD1 (bouwplan 0.8.8): de rekentijd per deel van de proef, in ms. Alleen meten: de uitkomst hangt er niet van af. */
@@ -47,21 +49,24 @@ export function beeldproef(o: Ontwerp, r: TemplateResultaat, hulp: ProefHulp): R
     klok("beeldmodel");
     hulp.zie?.(model);
     fouten.N45 = hard.map(String);
-    const kleuren = [...new Set(alleBeelden(model).flatMap((b) => [...b.papier.map((p) => p.materiaal.kleur), ...b.delen.flatMap((d) => (d.bekleed ?? []).flatMap((x) => (x.materiaal.soort !== "karton" ? [x.materiaal.kleur] : [])))]))];
-    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, ...(hulp.tekstEn ? { tekstEn: hulp.tekstEn as (t: Tekst) => string } : {}), recepten: RECEPTEN, papierKleuren: kleuren };
-    const f = beeldcontrole(model, ctx, hulp.volgorde, BC.filter((x) => x !== "BC8"));
-    for (const code of BC) if (code !== "BC8") fouten[code] = f[code];
-    klok("beeldcontrole");
-    // BC8: alleen beelden zonder overlap van karton (waar BC3 de fout al vindt, bestaat geen goede volgorde)
-    const overlap = new Set(f.BC3.filter((x) => x.includes("overlappen")).map((x) => x.split(":")[0]));
-    const zonder = { ...model, stappen: model.stappen.map((s) => ({ ...s, beelden: s.beelden.filter((b) => !overlap.has(`beeld ${b.id}`)) })) };
-    fouten.BC8 = bc8(zonder, hulp.volgorde, 0.995, 1000);
-    klok("BC8");
-    fouten.BC16 = bc16(model);
-    fouten.reserve = alleBeelden(model).filter((b) => /^h(uitleg|kop)\./.test(b.zin.sleutel)).map((b) => `beeld ${b.id}: ${b.zin.sleutel}`);
-    const extra = beeldcontroleExtra(model, ctx, hulp.regels);
-    for (const code of BC_EXTRA) fouten[code] = extra[code];
-    klok("extra");
+    // SD13, G19 (bouwplan 0.8.8, stap H): het model is af; de controles rekenen het zicht van elk beeld één keer (BC38, BC39)
+    metZichtGeheugen(() => {
+      const kleuren = [...new Set(alleBeelden(model).flatMap((b) => [...b.papier.map((p) => p.materiaal.kleur), ...b.delen.flatMap((d) => (d.bekleed ?? []).flatMap((x) => (x.materiaal.soort !== "karton" ? [x.materiaal.kleur] : [])))]))];
+      const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, ...(hulp.tekstEn ? { tekstEn: hulp.tekstEn as (t: Tekst) => string } : {}), recepten: RECEPTEN, papierKleuren: kleuren };
+      const f = beeldcontrole(model, ctx, hulp.volgorde, BC.filter((x) => x !== "BC8"));
+      for (const code of BC) if (code !== "BC8") fouten[code] = f[code];
+      klok("beeldcontrole");
+      // BC8: alleen beelden zonder overlap van karton (waar BC3 de fout al vindt, bestaat geen goede volgorde)
+      const overlap = new Set(f.BC3.filter((x) => x.includes("overlappen")).map((x) => x.split(":")[0]));
+      const zonder = { ...model, stappen: model.stappen.map((s) => ({ ...s, beelden: s.beelden.filter((b) => !overlap.has(`beeld ${b.id}`)) })) };
+      fouten.BC8 = bc8(zonder, hulp.volgorde, 0.995, 1000);
+      klok("BC8");
+      fouten.BC16 = bc16(model);
+      fouten.reserve = alleBeelden(model).filter((b) => /^h(uitleg|kop)\./.test(b.zin.sleutel)).map((b) => `beeld ${b.id}: ${b.zin.sleutel}`);
+      const extra = beeldcontroleExtra(model, ctx, hulp.regels, hulp.labels);
+      for (const code of BC_EXTRA) fouten[code] = extra[code];
+      klok("extra");
+    });
     if (alleBeelden(model).length === 0) fouten.N45!.push("geen beelden");
   } catch (e) {
     fouten.N45!.push(`gooit: ${(e as Error).message}`);
