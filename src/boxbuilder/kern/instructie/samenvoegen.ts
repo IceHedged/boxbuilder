@@ -277,6 +277,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     });
     // HS6, V125 (bouwplan 0.8.7): de scharniersteun ligt achter de klep; haar code staat er toch (naast de plaat)
     if (klepKs) b.codeNaast = [klepKs];
+    // HS18 (blinde lezer F, stap F; zoals V125): de aanslag van een deurtje heeft altijd zijn code (AS1) in het beeld
+    const aanslagCode = deurAanslag ? eind[0]?.code : undefined;
+    if (aanslagCode) b.codeNaast = [aanslagCode];
     if (flappen.length) b.papier = flappen.map((p) => ({ ...p, punten: p.punten.map((q) => plus(q, maal(baan.weg, baan.afstand))) }));
     // V43, D-7 (blinde lezer D, stap M2): schotten in een bak: dezelfde delen als bij aandrukken (de wanden laag
     // afgesneden, MR25), en de maat tot de wand als het schot niet in het midden van zijn vak staat
@@ -307,6 +310,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const cc = uit.voeg({ soort: "aandrukken", zin: klepKs ? zin("beeld.klepAan", { code: klepKs }, { wand: klepWand }) : dragend ? zin("beeld.schottenAanHoogte", { h: g(dragend.hs) }, { actie: naam }) : zin("beeld.aandrukken", {}, { actie: naam }), noemt: [klepKs ?? naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
     // HS6, V125 (blinde lezer B, 27c): ook bij het aandrukken noemt de zin de scharniersteun; haar code staat er
     if (klepKs) cc.codeNaast = [klepKs];
+    if (aanslagCode) cc.codeNaast = [aanslagCode];
     if (flappen.length) cc.papier = flappen;
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak

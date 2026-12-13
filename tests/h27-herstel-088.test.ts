@@ -194,3 +194,13 @@ describe("HS13 (K-8): in het contactblad valt het paginanummer niet over de pagi
     expect(script).toContain("height: 2 * (840 + STROOK)");
   });
 });
+
+describe("HS19 (K6, W10): V100 is gesloten na drie pogingen, met de reden in het regeldocument", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const rij = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
+  it("de regel HS19 noemt de sluiting, de drie pogingen en het voorstel voor 0.9; V220 is vervallen", () => {
+    expect(rij("HS19")).toContain("Gesloten (stap F, 13 dec 2026; K6, W10): niet gebouwd; stap 3 blijft zoals in 0.8.7 (8 beelden).");
+    for (const t of ["(1)", "(2)", "(3)", "BC2b + 1 (26 → 27)", "91 ontwerpen met BC23", "Voorstel voor 0.9"]) expect(rij("HS19")).toContain(t);
+    expect(rij("V220")).toContain("vervallen");
+  });
+});

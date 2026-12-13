@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Binnenpapier – P18 Lade binnen 1 – Binnenkruis – kleinste vel 250 × 167 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Binnenpapier – P18 Lade binnen 1 – Binnenkruis – kleinste vel 250 × 167 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Binnenpapier</text>
+<path d="M35.224 49.224 L28.688 42.688 L35.224 42.688 L35.224 42 L192.776 42 L192.776 42.688 L199.312 42.688 L192.776 49.224 L200 49.224 L200 149.672 L192.776 149.672 L199.312 156.208 L192.776 156.208 L192.776 156.896 L35.224 156.896 L35.224 156.208 L28.688 156.208 L35.224 149.672 L28 149.672 L28 49.224 Z" fill="white"/>
+<path d="M35.224 49.224 L28.688 42.688 L35.224 42.688 L35.224 42 L192.776 42 L192.776 42.688 L199.312 42.688 L192.776 49.224 L200 49.224 L200 149.672 L192.776 149.672 L199.312 156.208 L192.776 156.208 L192.776 156.896 L35.224 156.896 L35.224 156.208 L28.688 156.208 L35.224 149.672 L28 149.672 L28 49.224 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M35.224 49.224 L192.776 49.224" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M192.776 42.688 L192.776 156.208" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M192.776 149.672 L35.224 149.672" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M35.224 156.208 L35.224 42.688" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M35.224 49.224 L28.688 42.688 L35.224 42.688 L35.224 42 L192.776 42 L192.776 42.688 L199.312 42.688 L192.776 49.224 L200 49.224 L200 149.672 L192.776 149.672 L199.312 156.208 L192.776 156.208 L192.776 156.896 L35.224 156.896 L35.224 156.208 L28.688 156.208 L35.224 149.672 L28 149.672 L28 49.224 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="172" height="114.896" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="35.224" y1="40" x2="35.224" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="192.776" y1="40" x2="192.776" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="49.224" x2="28" y2="49.224" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="149.672" x2="28" y2="149.672" stroke="#111" stroke-width="0.2"/>
+<text x="114" y="99.448" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P18</text>
+<line x1="35.224" y1="40" x2="35.224" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="192.776" y1="40" x2="192.776" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="49.224" x2="21.5" y2="49.224" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="149.672" x2="21.5" y2="149.672" stroke="#777" stroke-width="0.12"/>
+<rect x="34.069" y="30.072" width="2.31" height="4.928" fill="white" fill-opacity="0.85"/>
+<text x="35.224" y="32.536" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 35.224 32.536)">10,5</text>
+<rect x="191.621" y="28.84" width="2.31" height="6.16" fill="white" fill-opacity="0.85"/>
+<text x="192.776" y="31.92" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 192.776 31.92)">239,5</text>
+<rect x="16.072" y="48.069" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="49.224" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">10,5</text>
+<rect x="14.84" y="148.517" width="6.16" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="17.92" y="149.672" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">156,5</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P18</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >250 × 167</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Lade binnen 1 – Binnenkruis</text>
+<text x="208" y="45.4" font-family="sans-serif" font-weight="bold" font-size="3">Details</text>
+<rect x="208" y="48.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="70.4" x2="244" y2="70.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="229.097" y1="52.4" x2="229.097" y2="76.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="51.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 10,5, y 10,5</text>
+<line x1="229.097" y1="70.4" x2="220.231" y2="61.534" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="225.017" y1="66.321" x2="224.31" y2="65.614" stroke="white" stroke-width="0.8"/><line x1="224.735" y1="67.452" x2="225.3" y2="65.189" stroke="#111" stroke-width="0.2"/><line x1="224.027" y1="66.745" x2="224.593" y2="64.482" stroke="#111" stroke-width="0.2"/>
+<line x1="220.231" y1="61.534" x2="232.769" y2="61.534" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="226" y1="61.534" x2="227" y2="61.534" stroke="white" stroke-width="0.8"/><line x1="225.4" y1="60.534" x2="226.6" y2="62.534" stroke="#111" stroke-width="0.2"/><line x1="226.4" y1="60.534" x2="227.6" y2="62.534" stroke="#111" stroke-width="0.2"/>
+<line x1="232.769" y1="61.534" x2="232.769" y2="58.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<circle cx="229.097" cy="70.4" r="0.6" fill="#111"/>
+<text x="219.273" y="71.358" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">9,5 × 9,5 schuin</text>
+<text x="226.5" y="59.637" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 9,5</text>
+<text x="237.393" y="59.967" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 1</text>
+<text x="209.5" y="78.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">4× – andere hoeken: gespiegeld</text>
+</svg>

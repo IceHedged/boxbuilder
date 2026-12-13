@@ -704,7 +704,7 @@
     {
      "id": "3h",
      "soort": "snijden",
-     "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 1 en 17 mm.",
+     "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 17 mm.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -2112,7 +2112,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "65b59a57d1aaabe1",
+  "hash": "3c7e5cef1525d990",
   "stappen": 29,
   "beelden": 111,
   "fouten": []

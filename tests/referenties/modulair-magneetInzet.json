@@ -698,7 +698,7 @@
     {
      "id": "6a",
      "soort": "snijden",
-     "zin": "Snijd inzet uit vouwkarton: de omtrek, 306,5 × 216,5.",
+     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -722,7 +722,7 @@
     {
      "id": "6c",
      "soort": "aandrukken",
-     "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54,25 breed.",
+     "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54 breed.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -747,7 +747,7 @@
     {
      "id": "6e",
      "soort": "vouwen",
-     "zin": "Vouw de vier zijden van inzet haaks om langs de rillijnen.",
+     "zin": "Vouw de vier zijden van VK1 haaks om langs de rillijnen.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -772,7 +772,7 @@
     {
      "id": "6g",
      "soort": "omdraaien",
-     "zin": "Draai inzet om: het plateau boven, de zijden omlaag.",
+     "zin": "Draai VK1 om: het plateau boven, de zijden omlaag.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -792,7 +792,7 @@
     {
      "id": "7a",
      "soort": "plaatsen",
-     "zin": "Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.",
+     "zin": "Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1139,7 +1139,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "1e6b89bd478982f1",
+  "hash": "b9a62d4b04d0298e",
   "stappen": 12,
   "beelden": 57,
   "fouten": []

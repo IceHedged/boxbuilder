@@ -87,3 +87,14 @@ describe("HS18 (V209): het vel van de aanslag met uitstek ligt in het beeld op d
     expect(Math.max(...xs)).toBeCloseTo(15.5, 3);
   });
 });
+
+
+describe("HS18, blinde lezer F: de aanslag heeft zijn code in de beelden van 'aanslag plaatsen'", () => {
+  // (de lezer noemde het deel in 21b en 21c "DE1": AS1 had geen label; zoals V125 bij de scharniersteun)
+  it("Doos met luikjes met magneet 21b en 21c: codeNaast AS1", () => {
+    const m = model("luikjesMagneet", () => voorbeeld("luikjesMagneet"));
+    expect(beeld(m, "21b").zin.sleutel).toBe("beeld.aanslagPlaats");
+    expect(beeld(m, "21b").codeNaast).toEqual(["AS1"]);
+    expect(beeld(m, "21c").codeNaast).toEqual(["AS1"]);
+  });
+});
