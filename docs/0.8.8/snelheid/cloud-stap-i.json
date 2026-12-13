@@ -1,0 +1,323 @@
+{
+ "naam": "cloud-stap-i",
+ "datum": "2026-12-13T11:06:27.420Z",
+ "commit": "b820f85",
+ "machine": {
+  "platform": "linux x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "kernen": 4,
+  "geheugenGb": 16,
+  "node": "v22.23.5"
+ },
+ "keren": 5,
+ "voorbeelden": [
+  {
+   "id": "leeg",
+   "naam": "Lege basisdoos",
+   "totaal": 134.7,
+   "delen": {
+    "template": 0.3,
+    "beeldmodel": 59.9,
+    "beeldcontrole": 13.7,
+    "BC8": 17.1,
+    "extra": 43.8,
+    "rest": 0.3
+   },
+   "keren": [
+    170.7,
+    162,
+    134.7,
+    131.2,
+    121.8
+   ],
+   "fouten": 0,
+   "bekend": 5
+  },
+  {
+   "id": "naaidoos",
+   "naam": "Naaidoos",
+   "totaal": 578,
+   "delen": {
+    "template": 0.7,
+    "beeldmodel": 288.9,
+    "beeldcontrole": 58.8,
+    "BC8": 66.3,
+    "extra": 168.8,
+    "rest": 0.8
+   },
+   "keren": [
+    608,
+    608.2,
+    578,
+    561.3,
+    566.7
+   ],
+   "fouten": 0,
+   "bekend": 14
+  },
+  {
+   "id": "schrijfdoos",
+   "naam": "Schrijfdoos",
+   "totaal": 548.7,
+   "delen": {
+    "template": 0.6,
+    "beeldmodel": 258.7,
+    "beeldcontrole": 61.7,
+    "BC8": 72.4,
+    "extra": 154.9,
+    "rest": 0.7
+   },
+   "keren": [
+    603.8,
+    512.5,
+    548.7,
+    567.4,
+    541.3
+   ],
+   "fouten": 0,
+   "bekend": 13
+  },
+  {
+   "id": "theedoos",
+   "naam": "Theedoos",
+   "totaal": 477.7,
+   "delen": {
+    "template": 0.6,
+    "beeldmodel": 195.5,
+    "beeldcontrole": 52.9,
+    "BC8": 71,
+    "extra": 153.5,
+    "rest": 1.1
+   },
+   "keren": [
+    512.6,
+    513.9,
+    462.1,
+    477.7,
+    477.7
+   ],
+   "fouten": 0,
+   "bekend": 24
+  },
+  {
+   "id": "theedoosMagneet",
+   "naam": "Theedoos met magneten",
+   "totaal": 600.8,
+   "delen": {
+    "template": 0.7,
+    "beeldmodel": 248.4,
+    "beeldcontrole": 69.6,
+    "BC8": 86.1,
+    "extra": 194.2,
+    "rest": 1.4
+   },
+   "keren": [
+    607.9,
+    598.7,
+    585.5,
+    600.8,
+    641
+   ],
+   "fouten": 0,
+   "bekend": 27
+  },
+  {
+   "id": "magneetLade",
+   "naam": "Magneetdoos met lade",
+   "totaal": 626.2,
+   "delen": {
+    "template": 1.1,
+    "beeldmodel": 270.8,
+    "beeldcontrole": 72.7,
+    "BC8": 88.1,
+    "extra": 193.2,
+    "rest": 0.9
+   },
+   "keren": [
+    674.6,
+    665.9,
+    621.1,
+    603.6,
+    626.2
+   ],
+   "fouten": 0,
+   "bekend": 16
+  },
+  {
+   "id": "ladedoos",
+   "naam": "Ladedoos",
+   "totaal": 671.2,
+   "delen": {
+    "template": 0.9,
+    "beeldmodel": 268,
+    "beeldcontrole": 78.9,
+    "BC8": 100.3,
+    "extra": 214.5,
+    "rest": 1.3
+   },
+   "keren": [
+    671.2,
+    760.1,
+    711.8,
+    662.1,
+    637.8
+   ],
+   "fouten": 0,
+   "bekend": 30
+  },
+  {
+   "id": "bakInBak",
+   "naam": "Bak in bak",
+   "totaal": 810,
+   "delen": {
+    "template": 0.8,
+    "beeldmodel": 378.8,
+    "beeldcontrole": 90.5,
+    "BC8": 91.3,
+    "extra": 243.5,
+    "rest": 1.8
+   },
+   "keren": [
+    821.7,
+    876.2,
+    788.5,
+    769.4,
+    810
+   ],
+   "fouten": 0,
+   "bekend": 23
+  },
+  {
+   "id": "luikjes",
+   "naam": "Doos met luikjes",
+   "totaal": 860.6,
+   "delen": {
+    "template": 1.1,
+    "beeldmodel": 447.5,
+    "beeldcontrole": 80.3,
+    "BC8": 84.8,
+    "extra": 236.2,
+    "rest": 1.4
+   },
+   "keren": [
+    952.8,
+    930.7,
+    860.6,
+    829.6,
+    848.3
+   ],
+   "fouten": 0,
+   "bekend": 25
+  },
+  {
+   "id": "luikjesMagneet",
+   "naam": "Doos met luikjes met magneet",
+   "totaal": 924,
+   "delen": {
+    "template": 1,
+    "beeldmodel": 506.5,
+    "beeldcontrole": 90.7,
+    "BC8": 90.6,
+    "extra": 248,
+    "rest": 1.9
+   },
+   "keren": [
+    924,
+    919.7,
+    975.8,
+    949.8,
+    922.3
+   ],
+   "fouten": 0,
+   "bekend": 24
+  },
+  {
+   "id": "magneetInzet",
+   "naam": "Magneetdoos met inzet",
+   "totaal": 837.2,
+   "delen": {
+    "template": 2.1,
+    "beeldmodel": 444.9,
+    "beeldcontrole": 96.4,
+    "BC8": 74.9,
+    "extra": 237.5,
+    "rest": 0.5
+   },
+   "keren": [
+    889.7,
+    905.3,
+    836,
+    837.2,
+    826.4
+   ],
+   "fouten": 0,
+   "bekend": 5
+  },
+  {
+   "id": "sieradendoosVanger",
+   "naam": "Sieradendoos met ladevanger",
+   "totaal": 804.1,
+   "delen": {
+    "template": 1,
+    "beeldmodel": 343.4,
+    "beeldcontrole": 98.7,
+    "BC8": 111,
+    "extra": 252.6,
+    "rest": 1.3
+   },
+   "keren": [
+    827.7,
+    804.1,
+    781.2,
+    810.5,
+    776.9
+   ],
+   "fouten": 0,
+   "bekend": 23
+  },
+  {
+   "id": "sieradendoos",
+   "naam": "Sieradendoos",
+   "totaal": 766.1,
+   "delen": {
+    "template": 0.9,
+    "beeldmodel": 321.6,
+    "beeldcontrole": 98.7,
+    "BC8": 103.5,
+    "extra": 243.5,
+    "rest": 1.3
+   },
+   "keren": [
+    765.4,
+    766.1,
+    782.8,
+    743.3,
+    812.6
+   ],
+   "fouten": 0,
+   "bekend": 23
+  },
+  {
+   "id": "venster",
+   "naam": "Doos met venster",
+   "totaal": 898.9,
+   "delen": {
+    "template": 0.9,
+    "beeldmodel": 425.9,
+    "beeldcontrole": 98.6,
+    "BC8": 102,
+    "extra": 260.7,
+    "rest": 1.2
+   },
+   "keren": [
+    898.9,
+    900.1,
+    868.4,
+    942.9,
+    854
+   ],
+   "fouten": 0,
+   "bekend": 28
+  }
+ ]
+}

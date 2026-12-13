@@ -1,0 +1,995 @@
+{
+ "naam": "npm-test-i (stap I)",
+ "wandtijd_s": [
+  72.4,
+  71.7,
+  73.9
+ ],
+ "mediaan_s": 72.4,
+ "tests": {
+  "groen": 5115,
+  "rood": 0,
+  "overgeslagen": 51
+ },
+ "testtijd_s": 202,
+ "top10_procent": 56,
+ "top20_procent": 77,
+ "boxbuilder_s": 168,
+ "tests_boven_1s": [
+  40,
+  37,
+  41
+ ],
+ "bestanden": [
+  {
+   "bestand": "tests/h9-handleiding-template.test.ts",
+   "ms": 26026,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h27-herstel-087.test.ts",
+   "ms": 15780,
+   "tests": 43
+  },
+  {
+   "bestand": "tests/stab/s10-stappenblad-kop.test.ts",
+   "ms": 13524,
+   "tests": 56
+  },
+  {
+   "bestand": "tests/h17-h19-handleiding.test.ts",
+   "ms": 13109,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h27-modules.test.ts",
+   "ms": 9875,
+   "tests": 168
+  },
+  {
+   "bestand": "tests/h27-matrix.test.ts",
+   "ms": 7768,
+   "tests": 565
+  },
+  {
+   "bestand": "tests/h25-skelet.test.ts",
+   "ms": 7255,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h27-beelden.test.ts",
+   "ms": 6831,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/h25-sluiting.test.ts",
+   "ms": 6331,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/m7-pdf.test.ts",
+   "ms": 5658,
+   "tests": 2
+  },
+  {
+   "bestand": "tests/stab/s6-stappenblad-keten.test.ts",
+   "ms": 5360,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h15-handleiding.test.ts",
+   "ms": 5305,
+   "tests": 12
+  },
+  {
+   "bestand": "tests/h25-samenvoegen.test.ts",
+   "ms": 5094,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/h25-tekenen.test.ts",
+   "ms": 4455,
+   "tests": 29
+  },
+  {
+   "bestand": "tests/h15-uitslagen-scherm.test.ts",
+   "ms": 4339,
+   "tests": 13
+  },
+  {
+   "bestand": "tests/h20-scharnier-onder-papier.test.ts",
+   "ms": 4095,
+   "tests": 25
+  },
+  {
+   "bestand": "tests/stab/s3-handleiding.test.ts",
+   "ms": 3912,
+   "tests": 51
+  },
+  {
+   "bestand": "tests/h25-bekleden.test.ts",
+   "ms": 3671,
+   "tests": 86
+  },
+  {
+   "bestand": "tests/stab/s3-stappenblad.test.ts",
+   "ms": 3662,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/stab/s3b-skill.test.ts",
+   "ms": 3382,
+   "tests": 31
+  },
+  {
+   "bestand": "tests/composities.test.ts",
+   "ms": 3283,
+   "tests": 97
+  },
+  {
+   "bestand": "tests/h5-h6-handleiding.test.ts",
+   "ms": 2696,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/exportkeuze.test.ts",
+   "ms": 2394,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h16-zichtbare-zijden.test.ts",
+   "ms": 2264,
+   "tests": 32
+  },
+  {
+   "bestand": "tests/h25-geheel.test.ts",
+   "ms": 2113,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h25-werkstuk.test.ts",
+   "ms": 2099,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h23-vouwreeks.test.ts",
+   "ms": 2011,
+   "tests": 41
+  },
+  {
+   "bestand": "tests/h27-lade-i.test.ts",
+   "ms": 1984,
+   "tests": 38
+  },
+  {
+   "bestand": "tests/h27-snelheid-088.test.ts",
+   "ms": 1846,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h24-grijsbord.test.ts",
+   "ms": 1815,
+   "tests": 55
+  },
+  {
+   "bestand": "tests/h27-deurtje.test.ts",
+   "ms": 1548,
+   "tests": 73
+  },
+  {
+   "bestand": "tests/stab/s3-template.test.ts",
+   "ms": 1181,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/h14-stuklijst.test.ts",
+   "ms": 1072,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/h27-achterstand-086.test.ts",
+   "ms": 1057,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h27-dek.test.ts",
+   "ms": 1039,
+   "tests": 60
+  },
+  {
+   "bestand": "tests/stab/s7-bundel.test.ts",
+   "ms": 1010,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/h6-print-1op1.test.ts",
+   "ms": 936,
+   "tests": 11
+  },
+  {
+   "bestand": "tests/h27-m2.test.ts",
+   "ms": 918,
+   "tests": 24
+  },
+  {
+   "bestand": "tests/h8-vrij-handleiding.test.ts",
+   "ms": 902,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/h28-magneet-handleiding.test.ts",
+   "ms": 873,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h27-ladedoos.test.ts",
+   "ms": 872,
+   "tests": 24
+  },
+  {
+   "bestand": "tests/h27-lade.test.ts",
+   "ms": 852,
+   "tests": 89
+  },
+  {
+   "bestand": "tests/stab/s6-export.test.ts",
+   "ms": 705,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/h30-opening.test.ts",
+   "ms": 555,
+   "tests": 34
+  },
+  {
+   "bestand": "tests/h27-klep.test.ts",
+   "ms": 512,
+   "tests": 77
+  },
+  {
+   "bestand": "tests/h13-geen-sluitpennen.test.ts",
+   "ms": 454,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h20-templates-06.test.ts",
+   "ms": 453,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h27-greep-k.test.ts",
+   "ms": 452,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/h27-drager.test.ts",
+   "ms": 441,
+   "tests": 56
+  },
+  {
+   "bestand": "tests/h20-controle-061.test.ts",
+   "ms": 428,
+   "tests": 46
+  },
+  {
+   "bestand": "tests/h6-leesbaarheid.test.ts",
+   "ms": 418,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h13-sluiting-3d.test.ts",
+   "ms": 402,
+   "tests": 11
+  },
+  {
+   "bestand": "tests/gedeeld/raam.test.ts",
+   "ms": 374,
+   "tests": 32
+  },
+  {
+   "bestand": "tests/h27-controle.test.ts",
+   "ms": 321,
+   "tests": 13
+  },
+  {
+   "bestand": "tests/stab/s3b-cli.test.ts",
+   "ms": 304,
+   "tests": 61
+  },
+  {
+   "bestand": "tests/stab/s2-kern-referentie.test.ts",
+   "ms": 296,
+   "tests": 48
+  },
+  {
+   "bestand": "tests/h20-handleiding.test.ts",
+   "ms": 290,
+   "tests": 120
+  },
+  {
+   "bestand": "tests/h27-meet.test.ts",
+   "ms": 278,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h27-beeld-f.test.ts",
+   "ms": 271,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h12-vakindeling.test.ts",
+   "ms": 217,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h27-greep.test.ts",
+   "ms": 198,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h20-stand-os1.test.ts",
+   "ms": 193,
+   "tests": 71
+  },
+  {
+   "bestand": "tests/h15-binnen-buiten.test.ts",
+   "ms": 191,
+   "tests": 106
+  },
+  {
+   "bestand": "tests/h20-bouwvolgorde-gv.test.ts",
+   "ms": 173,
+   "tests": 91
+  },
+  {
+   "bestand": "tests/invarianten.test.ts",
+   "ms": 172,
+   "tests": 159
+  },
+  {
+   "bestand": "tests/h18-templates-061.test.ts",
+   "ms": 158,
+   "tests": 21
+  },
+  {
+   "bestand": "tests/h29-inzet-module.test.ts",
+   "ms": 152,
+   "tests": 14
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w10-binnen.test.ts",
+   "ms": 142,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/stab/s2-motief-knippen.test.ts",
+   "ms": 132,
+   "tests": 55
+  },
+  {
+   "bestand": "tests/stab/s4-ontwerp.test.ts",
+   "ms": 128,
+   "tests": 93
+  },
+  {
+   "bestand": "tests/h27-modulair.test.ts",
+   "ms": 119,
+   "tests": 62
+  },
+  {
+   "bestand": "tests/referenties.test.ts",
+   "ms": 116,
+   "tests": 34
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w12-raster.test.ts",
+   "ms": 113,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h30-venster.test.ts",
+   "ms": 97,
+   "tests": 21
+  },
+  {
+   "bestand": "tests/h28-ladevanger.test.ts",
+   "ms": 95,
+   "tests": 20
+  },
+  {
+   "bestand": "tests/h17-bakkentoren.test.ts",
+   "ms": 72,
+   "tests": 22
+  },
+  {
+   "bestand": "tests/h9-3d-beweging.test.ts",
+   "ms": 70,
+   "tests": 24
+  },
+  {
+   "bestand": "tests/h21-scharnieren.test.ts",
+   "ms": 69,
+   "tests": 62
+  },
+  {
+   "bestand": "tests/stab/s8-snelheid.test.ts",
+   "ms": 63,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/h28-magneet-basis.test.ts",
+   "ms": 62,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/h19-bekleding-schuin.test.ts",
+   "ms": 61,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/h27-h30-regeldocument.test.ts",
+   "ms": 61,
+   "tests": 62
+  },
+  {
+   "bestand": "tests/h20-onderdelen.test.ts",
+   "ms": 60,
+   "tests": 54
+  },
+  {
+   "bestand": "tests/h28-magneet.test.ts",
+   "ms": 59,
+   "tests": 43
+  },
+  {
+   "bestand": "tests/stab/s3-schets.test.ts",
+   "ms": 56,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/stab/s5-bibliotheek.test.ts",
+   "ms": 52,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/h27-bediening-g.test.ts",
+   "ms": 51,
+   "tests": 20
+  },
+  {
+   "bestand": "tests/h28-magneet-module.test.ts",
+   "ms": 50,
+   "tests": 14
+  },
+  {
+   "bestand": "tests/h29-regeldocument.test.ts",
+   "ms": 47,
+   "tests": 32
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/begrippen.test.ts",
+   "ms": 47,
+   "tests": 39
+  },
+  {
+   "bestand": "tests/h18-templates.test.ts",
+   "ms": 45,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/tk-084-standen.test.ts",
+   "ms": 44,
+   "tests": 14
+  },
+  {
+   "bestand": "tests/h16-palet.test.ts",
+   "ms": 41,
+   "tests": 69
+  },
+  {
+   "bestand": "tests/h6-aftekentekening-svg.test.ts",
+   "ms": 41,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/h12-schotten-segment.test.ts",
+   "ms": 39,
+   "tests": 39
+  },
+  {
+   "bestand": "tests/h27-herstel-088.test.ts",
+   "ms": 39,
+   "tests": 16
+  },
+  {
+   "bestand": "tests/h8-vrij-boetseren.test.ts",
+   "ms": 39,
+   "tests": 31
+  },
+  {
+   "bestand": "tests/h17-botsing.test.ts",
+   "ms": 36,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h27-bediening.test.ts",
+   "ms": 36,
+   "tests": 24
+  },
+  {
+   "bestand": "tests/talen.test.ts",
+   "ms": 34,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/maatlijnen.test.ts",
+   "ms": 33,
+   "tests": 33
+  },
+  {
+   "bestand": "tests/h25-tekening-088-h.test.ts",
+   "ms": 31,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h27-regeldocument-088.test.ts",
+   "ms": 31,
+   "tests": 36
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/kaartrenderer.test.ts",
+   "ms": 29,
+   "tests": 21
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/systeemvensters.test.ts",
+   "ms": 29,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h27-greep-f.test.ts",
+   "ms": 28,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h15-uitslagen.test.ts",
+   "ms": 27,
+   "tests": 22
+  },
+  {
+   "bestand": "tests/h25-beeldcontrole-081.test.ts",
+   "ms": 26,
+   "tests": 44
+  },
+  {
+   "bestand": "tests/h16-papier-datamodel.test.ts",
+   "ms": 25,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h18-d7-kappen.test.ts",
+   "ms": 22,
+   "tests": 16
+  },
+  {
+   "bestand": "tests/h6-potloodtekening.test.ts",
+   "ms": 22,
+   "tests": 11
+  },
+  {
+   "bestand": "tests/h25-tekening-088.test.ts",
+   "ms": 21,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/h11-chitsu-sierpapier.test.ts",
+   "ms": 20,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/stab/s7-rij.test.ts",
+   "ms": 20,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h2-h9-papier.test.ts",
+   "ms": 18,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h15-bekledingsvlakken.test.ts",
+   "ms": 17,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h16-papierindeling.test.ts",
+   "ms": 17,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h18-veelhoekbak.test.ts",
+   "ms": 17,
+   "tests": 33
+  },
+  {
+   "bestand": "tests/h29-uitsnede.test.ts",
+   "ms": 17,
+   "tests": 39
+  },
+  {
+   "bestand": "tests/h25-regeldocument-08.test.ts",
+   "ms": 16,
+   "tests": 16
+  },
+  {
+   "bestand": "tests/modulair-contract.test.ts",
+   "ms": 16,
+   "tests": 16
+  },
+  {
+   "bestand": "tests/stab/s9-formaat.test.ts",
+   "ms": 16,
+   "tests": 30
+  },
+  {
+   "bestand": "tests/h5-samen-plaatsen.test.ts",
+   "ms": 15,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w11-schema.test.ts",
+   "ms": 15,
+   "tests": 27
+  },
+  {
+   "bestand": "tests/h16-k14-k15.test.ts",
+   "ms": 14,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/h11-lusje.test.ts",
+   "ms": 13,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/stab/s9-motief-invoegen.test.ts",
+   "ms": 13,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h29-bediening.test.ts",
+   "ms": 12,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h2-h3-uitslag.test.ts",
+   "ms": 11,
+   "tests": 28
+  },
+  {
+   "bestand": "tests/h2-strook-stuk-kast.test.ts",
+   "ms": 10,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h20-bouwplan-data.test.ts",
+   "ms": 10,
+   "tests": 24
+  },
+  {
+   "bestand": "tests/h26-papierbibliotheek.test.ts",
+   "ms": 10,
+   "tests": 56
+  },
+  {
+   "bestand": "tests/h27-snelheid-d-088.test.ts",
+   "ms": 10,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/stab/s4-motiefmodus.test.ts",
+   "ms": 10,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/stab/s7-simulatie.test.ts",
+   "ms": 10,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/stab/s7-naaiproef.test.ts",
+   "ms": 9,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/stab/s7-versies.test.ts",
+   "ms": 9,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h11-chitsu-familie.test.ts",
+   "ms": 8,
+   "tests": 13
+  },
+  {
+   "bestand": "tests/h20-regeldocument.test.ts",
+   "ms": 8,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/h23-regeldocument-06.test.ts",
+   "ms": 8,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/h11-h13-chitsu-sluiting.test.ts",
+   "ms": 7,
+   "tests": 11
+  },
+  {
+   "bestand": "tests/h12-lades-bewerken.test.ts",
+   "ms": 7,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h20-terminologie.test.ts",
+   "ms": 7,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h25-beeldcontrole.test.ts",
+   "ms": 7,
+   "tests": 20
+  },
+  {
+   "bestand": "tests/h11-o4-l-deksel.test.ts",
+   "ms": 6,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/h11-templates-o3-o5.test.ts",
+   "ms": 6,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h16-sjablonen.test.ts",
+   "ms": 6,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h25-binnenvel.test.ts",
+   "ms": 6,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/materiaalprofiel.test.ts",
+   "ms": 6,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/geschiedenis.test.ts",
+   "ms": 6,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/kleuren.test.ts",
+   "ms": 6,
+   "tests": 1
+  },
+  {
+   "bestand": "tests/h11-h17-deksels.test.ts",
+   "ms": 5,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h9-bestand.test.ts",
+   "ms": 5,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/h11-templates-o1-o2.test.ts",
+   "ms": 4,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/h20-snijoverzicht.test.ts",
+   "ms": 4,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h27-h28-regeldocument.test.ts",
+   "ms": 4,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h5-h6-aftekenen.test.ts",
+   "ms": 4,
+   "tests": 16
+  },
+  {
+   "bestand": "tests/h9-schema2.test.ts",
+   "ms": 4,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/koppeling/s7-boekdoos.test.ts",
+   "ms": 4,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/stab/s4-analyse-nummers.test.ts",
+   "ms": 4,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/stab/s4-controletekst.test.ts",
+   "ms": 4,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/stab/s9-formaat-bib.test.ts",
+   "ms": 4,
+   "tests": 2
+  },
+  {
+   "bestand": "tests/start/s0-bound.test.ts",
+   "ms": 4,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w3-tekening.test.ts",
+   "ms": 4,
+   "tests": 12
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w6-status-bewaren.test.ts",
+   "ms": 4,
+   "tests": 12
+  },
+  {
+   "bestand": "tests/h11-frontplaat.test.ts",
+   "ms": 3,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/h19-polygoonplaten.test.ts",
+   "ms": 3,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/h6-uitslag-svg.test.ts",
+   "ms": 3,
+   "tests": 10
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/inventaris.test.ts",
+   "ms": 3,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w9-gemengd.test.ts",
+   "ms": 3,
+   "tests": 12
+  },
+  {
+   "bestand": "tests/h11-bouwstenen.test.ts",
+   "ms": 2,
+   "tests": 20
+  },
+  {
+   "bestand": "tests/h11-o3a-clamshell.test.ts",
+   "ms": 2,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h19-deellijn.test.ts",
+   "ms": 2,
+   "tests": 8
+  },
+  {
+   "bestand": "tests/h25-besluit-stop3-087.test.ts",
+   "ms": 2,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h5-indeling.test.ts",
+   "ms": 2,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/stab/s7-onderlaag.test.ts",
+   "ms": 2,
+   "tests": 5
+  },
+  {
+   "bestand": "tests/stab/s9-liniaal.test.ts",
+   "ms": 2,
+   "tests": 14
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w2-vel-tekst.test.ts",
+   "ms": 2,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w4-afbeelding.test.ts",
+   "ms": 2,
+   "tests": 11
+  },
+  {
+   "bestand": "tests/drie-d-blokken.test.ts",
+   "ms": 1,
+   "tests": 9
+  },
+  {
+   "bestand": "tests/h29-inzet.test.ts",
+   "ms": 1,
+   "tests": 19
+  },
+  {
+   "bestand": "tests/h4-kraag-deksel.test.ts",
+   "ms": 1,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/x1-geldige-xml.test.ts",
+   "ms": 1,
+   "tests": 1
+  },
+  {
+   "bestand": "tests/stab/s7-afdrukken.test.ts",
+   "ms": 1,
+   "tests": 2
+  },
+  {
+   "bestand": "tests/ui-boxbuilder/getalregels.test.ts",
+   "ms": 1,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w0-bestanden.test.ts",
+   "ms": 1,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w7-stempel.test.ts",
+   "ms": 1,
+   "tests": 6
+  },
+  {
+   "bestand": "tests/h1-afronden.test.ts",
+   "ms": 0,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h1-maten.test.ts",
+   "ms": 0,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h20-export.test.ts",
+   "ms": 0,
+   "tests": 45
+  },
+  {
+   "bestand": "tests/h20-schermafdrukken-061.test.ts",
+   "ms": 0,
+   "tests": 4
+  },
+  {
+   "bestand": "tests/h22-aantal-velden.test.ts",
+   "ms": 0,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w1-register.test.ts",
+   "ms": 0,
+   "tests": 3
+  },
+  {
+   "bestand": "tests/gedeeld/wikkel/w8-vellen.test.ts",
+   "ms": 0,
+   "tests": 3
+  }
+ ]
+}

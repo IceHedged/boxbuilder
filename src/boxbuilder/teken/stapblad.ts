@@ -34,7 +34,7 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   const waarden: Record<string, string> = {};
   // stap M (Engelse PDF): de kern somt op met "en" (`opsomming`); de zin volgt de taal ("A and B1")
   // stap M2: een getal dat de kern als tekst geeft ("29,5") volgt ook de taal ("29.5")
-  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : /^-?\d+(,\d+)?$/.test(v) ? tk.g(Number(v.replace(",", "."))) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `);
+  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : /^-?\d+(,\d+)?$/.test(v) ? tk.g(Number(v.replace(",", "."))) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `).replace(/\d+,\d+/g, (m) => tk.g(Number(m.replace(",", ".")))); // stap I (eigen paginacontrole, Engels): ook een getal in een maat ("10 × 10 × 1,5")
   // stap M (Engelse PDF): een naam na een woord met een kleine letter begint klein ("Place supports in compartment 4");
   // in het Nederlands staat de naam vooraan ("Steunen in vak 4 plaatsen")
   const vorm = tk.t(t.sleutel);

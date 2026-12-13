@@ -26,8 +26,16 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */
 export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwerp {
   const v = VOORBEELDEN[naam];
-  if (v.kaart) return nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]);
+  if (v.kaart) return inTaal(nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]), taal);
   const par = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
   const o = nieuwOntwerpVan("modulair", taal, undefined, NAMEN[naam][taal]);
-  return vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(v.invoer.Li), Wi: par(v.invoer.Wi), Hi: par(v.invoer.Hi) }, modulair: structuredClone(v.modulair), bekleding: [] });
+  return inTaal(vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(v.invoer.Li), Wi: par(v.invoer.Wi), Hi: par(v.invoer.Hi) }, modulair: structuredClone(v.modulair), bekleding: [] }), taal);
+}
+
+/** Bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): de voorwerpen van een voorbeeld heten in het Engels Engels ("Put Bottle in the cut-out", was "Flesje"). */
+const VOORWERP_EN: Record<string, string> = { Flesje: "Bottle" };
+function inTaal(o: Ontwerp, taal: "nl" | "en"): Ontwerp {
+  if (taal === "nl" || !o.modulair) return o;
+  const tekst = JSON.stringify(o.modulair).replace(/"naam":"([^"]*)"/g, (m, n: string) => (VOORWERP_EN[n] ? `"naam":"${VOORWERP_EN[n]}"` : m));
+  return { ...o, modulair: JSON.parse(tekst) as Ontwerp["modulair"] };
 }
