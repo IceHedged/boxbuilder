@@ -546,6 +546,26 @@ export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kij
 }
 
 /** De afstand (op papier, vóór schalen) van een punt tot de dichtstbijzijnde rand van een veelhoek op papier. */
+/**
+ * G19 (bouwplan 0.8.8): ligt (x, y) dichter dan `rand` bij een rand van de veelhoek? Zoals `randAfstand(…) < rand`,
+ * met het kwadraat van de afstand (zonder wortel) en klaar bij de eerste rand.
+ */
+function opDeRand(p2: { x: number; y: number }[], x: number, y: number, rand: number): boolean {
+  const r2 = rand * rand;
+  for (let i = 0; i < p2.length; i++) {
+    const a = p2[i]!;
+    const b = p2[(i + 1) % p2.length]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+    const ex = a.x + dx * t - x;
+    const ey = a.y + dy * t - y;
+    if (ex * ex + ey * ey < r2) return true;
+  }
+  return false;
+}
+
 export function randAfstand(p2: { x: number; y: number }[], x: number, y: number): number {
   let best = Infinity;
   for (let i = 0; i < p2.length; i++) {
@@ -592,7 +612,11 @@ export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { pu
     let opRand = false;
     for (const j of rooster(x, y)) {
       if (!binnenDoos(p2[j]!, d2[j]!, x, y)) continue;
-      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+      // G19 (bouwplan 0.8.8): een punt op een rand telt niet mee; is er één rand dichtbij, dan is de rest niet nodig
+      if (opDeRand(p2[j]!, x, y, rand)) {
+        opRand = true;
+        break;
+      }
       const d = dz[j]!(x, y);
       if (d > bz) {
         bz = d;
@@ -655,7 +679,11 @@ export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: 
     let opRand = false;
     for (const j of rooster(x, y)) {
       if (!binnenDoos(p2[j]!, d2[j]!, x, y)) continue;
-      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+      // G19 (bouwplan 0.8.8): een punt op een rand telt niet mee; is er één rand dichtbij, dan is de rest niet nodig
+      if (opDeRand(p2[j]!, x, y, rand)) {
+        opRand = true;
+        break;
+      }
       const d = dz[j]!(x, y);
       if (d > bz) {
         bz = d;

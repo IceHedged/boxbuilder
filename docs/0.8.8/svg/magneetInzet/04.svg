@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Karton snijden</text>
-<defs><clipPath id="b5a"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b5a)" data-beeld="1a">
+<defs><clipPath id="bdt"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#bdt)" data-beeld="1a">
 <path d="M272.097 8.16 L286.139 16.267 L277.903 21.022 L263.861 12.915 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M264.618 12.893 L277.903 20.563 L277.903 20.417 L264.618 12.747 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M264.618 12.893 L277.903 20.563 M277.903 20.563 L277.903 20.417 M277.903 20.417 L264.618 12.747 M264.618 12.747 L264.618 12.893" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -360,8 +360,8 @@
 <text x="8" y="75.65" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Hulpmiddelen</text>
 <text x="8" y="79.565" font-family="sans-serif" font-size="2.9" >Mes, liniaal en snijmat</text>
 <rect x="67" y="25" width="225" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b5b"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b5b)" data-beeld="1a">
+<defs><clipPath id="bdu"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
+<g clip-path="url(#bdu)" data-beeld="1a">
 <path d="M200.621 48.573 L283.567 96.462 L158.379 168.74 L75.433 120.851 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M179.452 62.062 L217.942 84.284 L217.942 83.84 L179.452 61.618 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M179.452 62.062 L217.942 84.284 M217.942 84.284 L217.942 83.84 M217.942 83.84 L179.452 61.618 M179.452 61.618 L179.452 62.062" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M179.452 62.062 L217.942 84.284 M217.942 84.284 L217.942 83.84 M217.942 83.84 L179.452 61.618 M179.452 61.618 L179.452 62.062" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>

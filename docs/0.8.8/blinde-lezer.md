@@ -105,3 +105,48 @@ De punten heten LG-1 … LG-7 (lezer, stap G), om ze niet te verwarren met G-1 �
 | LG-6 | 25e, 10e, 11c, 21a | De kubus toont alleen B; de legenda zegt niet wat dat betekent. | Zoals F-4: in stap H een zin over de kubus in de legenda. |
 | LG-7 | 11f | De oranje streep-stiplijn (snijlijn) staat niet in de legenda. | In stap H met de middenlijn (HS23) in de legenda. |
 | – | 28c | De dubbele pijl staat in één van de zes legenda's. | Geen fout: de legenda toont "heen en terug" alleen waar de handleiding hem gebruikt (HS21). |
+
+## Stap H: maten, loep, labels, staat van het werk en volgorde (HS23, HS24, HS26, HS27, HS28)
+
+De lezer (een aparte agent zonder context, AG10) kreeg alleen `docs/0.8.8/blind-h/`: 19 beelden zonder zin, gemengd (zaad 88), en de 7 legenda's (de pagina "Zo lees je") van de handleidingen waar ze uit komen. De echte zinnen: `docs/0.8.8/blind-h-steekproef.json`; het antwoord: `docs/0.8.8/blind-h-antwoord.json`.
+
+Beelden maken: `MAP=docs/0.8.8 EXPORT085=1 KAART=naaidoos,ladedoos,venster,theedoosMagneet,sieradendoosVanger,luikjes,magneetInzet ZWAAR=1 npx vitest run tests/h27-export-085.zwaar.test.ts`, daarna de beelden met een lijst (`BEELDEN="…"`) uitsnijden en mengen.
+
+Gekozen: de beelden met een maat die nu op een getekende lijn eindigt (HS23: Sieradendoos met ladevanger 2a, Magneetdoos met inzet 3a), met een loep op een deel (HS24: Magneetdoos met inzet 6f, Theedoos met magneten 16c), met labels die verplaatst zijn (HS26: Doos met luikjes 13d, 27c; Magneetdoos met inzet 7b, 10e; Sieradendoos met ladevanger 25e; Theedoos met magneten 19c; Doos met venster 1a), met de staat van het werk (HS27: Sieradendoos met ladevanger 2d, 2g; Doos met venster 11c, 11d) en met nummers bij de pijlen (HS28: Naaidoos 3g, Ladedoos 3d, Doos met luikjes 13e, Magneetdoos met inzet 4g).
+
+### De gewijzigde beelden
+
+| Beeld | Wijziging | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- | --- |
+| Theedoos met magneten 19c | HS26 | Druk het magneetvlak aan en laat drogen onder een gewicht. | MV1 op de tussenwanden aanwrijven, 24 uur drogen | gelijk; "B" en "ST3" wijzen naar de strook (LH-3) |
+| Sieradendoos met ladevanger 2g | HS27, LG-1 | Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken. | LA1 op B leggen; proef; "een donker blokje" zonder naam | half: de magneet in de inkeping is te zien, "magneten" niet herkend (LG-1, rest: LH-1) |
+| Doos met luikjes 13e | HS28 | Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1). | Eerst pijl 1, dan pijl 2; de andere randen ook | gelijk; drie pijlen zonder nummer (V211: alleen de delen die over elkaar komen) |
+| Magneetdoos met inzet 6f | HS24 | Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan. | Lijm op de lijmstrook in de hoek; "loep 3:1, × 4: in alle vier de hoeken" | gelijk (was: de loep op het hele vlak) |
+| Doos met venster 11c | HS27 (V237) | Vouw de lange zijden om en wrijf aan. | De randen van P10 omvouwen, "een kader van papier" | half: het gat onder het vel is nog te zien als een lichter vlak (HS27b, Open) |
+| Theedoos met magneten 16c | HS24 (V232) | Zet op de magneet voor MV1 een stip: die kant wijst straks naar DS1. | De plek van de magneet afmerken; de magneet vergroot in de loep | half: de stip in de loep niet gelezen als "stip op de magneet" (K-2, LH-2) |
+| Doos met venster 1a | HS26 (LG-4) | Snijd de delen uit het grijsbord, zoals op het snijoverzicht. | Alle delen, G en H elk 2 stroken; 18 delen | gelijk; de lijnen van G en H "kruisen elkaar bijna" (LG-4, rest) |
+| Doos met luikjes 27c | HS26 (LG-2) | Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht. | KL1 tegen KS1 schuiven, aanwrijven, drogen | niet: de labels KL1 en KS1 staan tegen elkaar ("KL1KS1", LH-4) |
+| Magneetdoos met inzet 7b | HS26 (LG-5) | Leg Flesje in de uitsnede; controleer: het blijft onder de rand. | Het voorwerp in de uitsparing; proef | gelijk; B en C dubbel (buiten en binnen, LH-3) |
+| Sieradendoos met ladevanger 25e | HS26 (LG-5) | Vouw K3 90° omhoog: het scharnier draait licht. | K3 omhoog klappen langs K2; proef | gelijk (was: K2 en K3 op één paneel) |
+| Doos met luikjes 13d | HS26 (LG-3) | Vouw de flap om de hoek en wrijf aan (vel P1). | Het papier P1 omvouwen; "erg vol beeld" | half: handeling gelijk, het beeld blijft vol (LG-3, rest) |
+| Sieradendoos met ladevanger 2d | HS27a (V234) | Lijm de magneet vlak in de inkeping in B, met de stip naar boven. | Lijm op de plek en de magneet erop; op LA1 "een donker vierkantje" | gelijk |
+| Sieradendoos met ladevanger 2a | HS23 (V212) | Teken op B en LA1 een inkeping: 70,5 uit het midden, 21,5 en 18,5 hoog. | De plek op B en LA1, "70,5 mm van de middellijn" | gelijk (was: maat zonder einde); LA1 op de maatlijn (LH-3) |
+| Doos met venster 11d | HS27 (V237) | Vouw de korte zijden om en stop de hoekvouw in. | De randen van P10 omvouwen | half: als 11c |
+| Naaidoos 3g | HS28 | Vouw de bovenrand naar binnen en wrijf aan. | Eerst pijl 1 (hoekflap), dan pijl 2 | gelijk |
+| Ladedoos 3d | HS28 | Vouw de omslag naar binnen en wrijf aan (vel P1). | Volgorde 1 … 5; "cirkel 3 half bedekt door cirkel 5 en een pijl" | half → hersteld: de nummers liggen niet meer over elkaar en boven alle pijlen (BC39 meldt twee nummers over elkaar) |
+| Magneetdoos met inzet 4g | HS28 | Vouw de bovenrand naar binnen en wrijf aan. | Eerst pijl 1, dan pijl 2 | gelijk |
+| Magneetdoos met inzet 10e | HS26 (LG-5) | Vouw K4 90° omhoog: het scharnier draait licht. | K4 omhoog klappen langs K3; proef | gelijk (was: K3 en K4 op één paneel) |
+| Magneetdoos met inzet 3a | HS23 (V212) | Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog. | "57 mm links en rechts van de middellijn" | gelijk; B op de middenlijn (LH-3) |
+
+De nummers bij de pijlen las de lezer in alle 4 beelden als "eerst 1, dan 2" (de legenda heeft er nu een regel voor). De middenlijn (streep-punt) las hij in 2a en 3a als "het midden"; de loep met "× 4" in 6f als "in alle vier de hoeken". 13 van de 19 beelden gelijk, 5 half, 1 niet (27c).
+
+### Wat de lezer verder zag (open, met voorstel)
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| LH-1 | Sieradendoos met ladevanger 2g | De magneet onder LA1 is een "donker blokje"; de proef "trekken de magneten aan" is uit het beeld niet af te lezen. | 0.9: een label "magneet" bij een magneet in een proefbeeld, of het symbool magneet in de legenda. |
+| LH-2 | Theedoos met magneten 16c | De stip in de loep is niet herkend als stip op de magneet (K-2). | 0.9: de stip groter in de loep met een label "stip". |
+| LH-3 | 19c, 2a, 3a, 7b | Een label op een maatlijn of een middenlijn (LA1 op 70,5; B op de middenlijn); B en C dubbel (buiten en binnen). | 0.9: BC39 ook maatlijnen en middenlijnen als hindernis; een binnenwand met de code van de buitenwand alleen eenmaal. |
+| LH-4 | Doos met luikjes 27c | De labels KL1 en KS1 raken elkaar bijna ("KL1KS1"). BC39 vindt geen overlap (de vakken raken niet), de lucht tussen de labels is klein. | 0.9: BC39 met ten minste 1 mm lucht tussen twee labels. |
+| LH-5 | 6f, 7b, 10e | De streepjesvlakken (vouwkarton, oranje streepjes) staan niet in de legenda. | 0.9 (F-2): een staal "vouwkarton" in de legenda. |
+| LH-6 | 13e, 3g, 4g | Pijlen zonder nummer naast pijlen met een nummer: de volgorde van de andere pijlen is onbekend. | Zo bedoeld (V211: alleen delen die over elkaar komen krijgen een nummer); geen wijziging. |

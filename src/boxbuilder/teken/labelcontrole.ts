@@ -78,6 +78,9 @@ export function labelFoutenVan(id: string, v: BeeldVerslag): string[] {
     if (x.lijn && x.eigenDelen && x.eindDelen && !x.eindDelen.some((d) => x.eigenDelen!.includes(d)))
       fouten.push(`beeld ${id}: de lijn van ${wat} eindigt niet op het eigen deel (${x.eindDelen[0] ?? "op de tafel"})`);
   }
+  // HS26 (blinde lezer H, 3d): twee nummers van pijlen liggen niet over elkaar
+  const nrs = v.hindernissen.filter((h) => h.soort === "nummer" && h.cirkel).map((h) => h.cirkel!);
+  for (const [i, a] of nrs.entries()) for (const c of nrs.slice(i + 1)) if (Math.hypot(a.x - c.x, a.y - c.y) < a.r + c.r) fouten.push(`beeld ${id}: twee nummers van pijlen liggen over elkaar`);
   return fouten;
 }
 

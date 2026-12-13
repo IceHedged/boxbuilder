@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">21</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Schotten in de bak plaatsen</text>
-<defs><clipPath id="b3y"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b3y)" data-beeld="21a">
+<defs><clipPath id="b7f"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b7f)" data-beeld="21a">
 <path d="M270.3 7.824 L286.43 17.137 L279.7 21.022 L263.57 11.709 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.174 8.311 L285.422 17.115 L285.422 16.969 L270.174 8.166 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.174 8.311 L285.422 17.115 M270.174 8.166 L270.174 8.311" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -207,8 +207,8 @@
 <text x="17" y="101.94" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="105.855" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="111" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b3z"><rect x="67" y="25" width="111" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b3z)" data-beeld="21a">
+<defs><clipPath id="b7g"><rect x="67" y="25" width="111" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b7g)" data-beeld="21a">
 <path d="M100.907 95.718 L174.808 138.384 L144.093 156.118 L70.192 113.451 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M100.907 73.618 L100.33 73.951 L170.766 114.618 L171.344 114.284 Z" fill="#7fb3d5" stroke="#7fb3d5" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M100.907 73.618 L100.33 73.951 M100.33 73.951 L170.766 114.618 M170.766 114.618 L171.344 114.284 M171.344 114.284 L100.907 73.618" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -351,7 +351,7 @@
 <text data-code="SK" x="134.49" y="96.087" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">SK</text>
 <text data-code="WG1" x="97.732" y="124.498" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">WG1</text>
 <text data-code="C" x="157.776" y="135.098" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">C</text>
-<path d="M73.126 125.443 L122.558 125.118" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="A"/>
+<path d="M73.115 125.001 L103.505 114.118" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="A"/>
 <text data-code="A" x="71.856" y="126.431" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">A</text>
 <path d="M123.558 85.279 L123.558 110.696" stroke="#e8590c" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>
 <path d="M97.693 100.212 L97.693 125.629" stroke="#e8590c" stroke-width="0.15" stroke-dasharray="1 1" fill="none" data-richtlijn="1"/>
@@ -365,8 +365,8 @@
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Zet de schotten in de bak; de flappen van 8 mm komen op de</text>
 <text x="67.5" y="194.84" font-family="sans-serif" font-size="3.2" >wanden.</text>
 <rect x="181" y="25" width="111" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b40"><rect x="181" y="25" width="111" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b40)" data-beeld="21b">
+<defs><clipPath id="b7h"><rect x="181" y="25" width="111" height="161.68"/></clipPath></defs>
+<g clip-path="url(#b7h)" data-beeld="21b">
 <path d="M214.907 89.49 L288.808 132.157 L258.093 149.89 L184.192 107.223 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M214.907 67.39 L214.33 67.723 L284.766 108.39 L285.344 108.057 Z" fill="#7fb3d5" stroke="#7fb3d5" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M214.907 67.39 L214.33 67.723 M214.33 67.723 L284.766 108.39 M284.766 108.39 L285.344 108.057 M285.344 108.057 L214.907 67.39" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -517,8 +517,8 @@
 <text data-code="SK" x="248.49" y="115.276" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">SK</text>
 <text data-code="WG1" x="211.732" y="118.27" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">WG1</text>
 <text data-code="C" x="271.776" y="128.87" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">C</text>
-<path d="M187.126 119.215 L236.558 118.89" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="A"/>
-<text data-code="A" x="185.856" y="120.203" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">A</text>
+<path d="M236.083 149.463 L227.031 113.39" stroke="#3a3a3a" stroke-width="0.15" fill="none" data-codelijn="A"/>
+<text data-code="A" x="236.558" y="152.337" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#3a3a3a" font-weight="bold">A</text>
 <g data-pijl="zigzag"><path d="M233.418 92.178 L234.458 92.778 L234.608 94.134 L236.408 92.633 L236.008 94.943 L237.808 93.442 L237.408 95.751 L238.658 95.203 L239.697 95.803" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linejoin="round"/><path d="M233.418 92.178 L234.458 92.778 L234.608 94.134 L236.408 92.633 L236.008 94.943 L237.808 93.442 L237.408 95.751 L238.658 95.203 L239.697 95.803" stroke="#e8590c" stroke-width="0.5" fill="none" stroke-linejoin="round"/><path d="M241.754 96.99 L240.151 94.766 L239.026 96.714 Z" fill="#e8590c"/><path d="M231.362 90.99 L232.964 93.214 L234.089 91.266 Z" fill="#e8590c"/></g>
 </g>
 <text x="182.5" y="30" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">21b</text>

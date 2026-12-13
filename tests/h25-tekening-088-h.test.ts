@@ -67,6 +67,11 @@ describe("HS26: een label ligt vrij (BC39)", () => {
     expect(labelFoutenVan("1a", { ...v, hindernissen: [{ soort: "loep", cirkel: { x: 13, y: 11, r: 15 } }] })).toEqual(['beeld 1a: code "B" raakt de loep']);
     expect(labelFoutenVan("1a", { ...v, hindernissen: [{ soort: "nummer", cirkel: { x: 13, y: 11, r: 2 }, vak: vak(11, 10) }] })).toEqual(['beeld 1a: code "B" raakt het nummer van een pijl']);
   });
+  it("twee nummers van pijlen liggen niet over elkaar (blinde lezer H, 3d)", () => {
+    const n = (x: number) => ({ soort: "nummer" as const, cirkel: { x, y: 10, r: 2 } });
+    expect(labelFoutenVan("3d", { teksten: [], hindernissen: [n(10), n(15)] })).toEqual([]);
+    expect(labelFoutenVan("3d", { teksten: [], hindernissen: [n(10), n(12)] })).toEqual(["beeld 3d: twee nummers van pijlen liggen over elkaar"]);
+  });
   it("de lijn van een naam eindigt op het eigen deel; ligt het deel nergens vooraan, dan oordeelt BC2 (V229)", () => {
     const naam = (eindDelen?: string[]) => ({ teksten: [{ tekst: "KS1", soort: "naam" as const, vak: vak(10, 10), lijn: [{ x: 10, y: 10 }, { x: 30, y: 30 }] as [{ x: number; y: number }, { x: number; y: number }], eigenDelen: ["KS1"], ...(eindDelen ? { eindDelen } : {}) }], hindernissen: [] });
     expect(labelFoutenVan("27c", naam(["KS1"]))).toEqual([]);
@@ -114,6 +119,8 @@ describe("HS28: nummers bij pijlen met een volgorde (BC40, V211)", () => {
     expect(svg).toContain('data-nummer="2"');
     expect(NUMMER).toEqual({ r: 2, tekst: 2.8 });
     expect(svg).toContain(`stroke="${KLEUR.actie}"`);
+    // blinde lezer H, 3d: de nummers liggen boven alle pijlen (een latere pijl bedekt geen nummer)
+    expect(svg.indexOf('data-nummer="1"')).toBeGreaterThan(svg.lastIndexOf("data-pijl="));
   });
 });
 
