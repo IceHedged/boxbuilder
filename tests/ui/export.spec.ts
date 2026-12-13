@@ -165,6 +165,6 @@ test.describe("Export", () => {
     await page.getByRole("menuitem", { name: /^Alles in één map/ }).click();
     await expect.poll(() => namen.length, { timeout: 60_000 }).toBeGreaterThan(2);
     expect(namen[0]).toBe("Vakkenbak.pdf");
-    expect(namen.slice(1).every((n) => n.endsWith(".svg"))).toBe(true);
+    expect(namen.slice(1).every((n) => n.endsWith(".svg")), JSON.stringify(namen)).toBe(true);
   });
 });

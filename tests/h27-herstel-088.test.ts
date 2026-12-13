@@ -184,3 +184,13 @@ describe("HS18 (I-5, V208): het vel van een aanslag met uitstek volgt de plaat",
     expect(s.uitstek).toBeUndefined();
   });
 });
+
+describe("HS13 (K-8): in het contactblad valt het paginanummer niet over de pagina", () => {
+  const script = readFileSync("scripts/contact-085.cjs", "utf8");
+  it("elke tegel is hoger dan de pagina (840): het nummer staat in een strook eronder", () => {
+    expect(script).toMatch(/const STROOK = \d+;/);
+    expect(Number(/const STROOK = (\d+);/.exec(script)?.[1] ?? 0)).toBeGreaterThanOrEqual(28);
+    expect(script).toContain("height:${840 + STROOK}px");
+    expect(script).toContain("height: 2 * (840 + STROOK)");
+  });
+});

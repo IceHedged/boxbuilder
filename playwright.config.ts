@@ -5,8 +5,12 @@ import { defineConfig } from "@playwright/test";
 const opLinux = process.platform !== "win32" && !process.env.CI;
 // Zoals op de CI-runner: geen grafische kaart (software-rendering).
 const args = ["--disable-gpu"];
+// Bouwplan 0.8.8, HS12 (O3): Chrome op Linux maakt een bestandsnaam met een teken buiten ASCII ("Vakkenbak – B1.svg")
+// alleen met een UTF-8-locale; zonder (LANG leeg, de cloudsessie) heet elke download "download". Op Windows is er geen
+// locale nodig (de namen zijn UTF-16): de app is in orde.
+const utf8 = /utf-?8/i.test(process.env.LC_ALL || process.env.LANG || "") ? {} : { env: { ...process.env, LANG: "C.UTF-8" } };
 const browser = opLinux
-  ? { launchOptions: { args, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) } }
+  ? { launchOptions: { args, ...utf8, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) } }
   : { channel: "msedge", launchOptions: { args } };
 
 export default defineConfig({
