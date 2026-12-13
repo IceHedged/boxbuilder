@@ -12,6 +12,7 @@ import { STIP_LOEP } from "../src/boxbuilder/kern/instructie/camera";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { beeldSvg, NUMMER, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
 import { labelFoutenVan } from "../src/boxbuilder/teken/labelcontrole";
+import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { getal, vertaal, vul, type Sleutel } from "../src/i18n";
 import en from "../src/i18n/en.json";
@@ -154,8 +155,18 @@ describe("LG-7, F-4, LG-6: de legenda", () => {
   it("de snijlijn en de middenlijn staan bij de richtlijnen; de kubus zegt waarom V of B ontbreekt", () => {
     expect(NL["legenda.richtlijn"]).toBe("Streepjes: richtlijn (hoek naar hoek) of snijlijn. Streep-punt: het midden van een deel.");
     expect(EN["legenda.richtlijn"]).toBe("Dashes: guide line (corner to corner) or cutting line. Dash-dot: the middle of a part.");
-    expect(NL["legenda.kubus"]).toContain("Zie je V of B niet, dan ligt die zijde onder of achter.");
+    expect(NL["legenda.kubus"]).toContain("Geen V of B: die zijde ligt onder of achter.");
     expect(EN["legenda.kubus"]).toContain("No V or B: that side faces down or away.");
+  });
+});
+
+describe("HS28, HS21: het nummer staat in de legenda als de handleiding het gebruikt", () => {
+  it("met een pijl met nummer een regel \"Volgorde van de pijlen\"; zonder niet", () => {
+    const met = beeld({ pijlen: [{ soort: "boog", van: [0, 0, 0], naar: [10, 0, 0], nummer: 1 }] });
+    const zonder = beeld({ pijlen: [{ soort: "boog", van: [0, 0, 0], naar: [10, 0, 0] }] });
+    expect(legendaPagina(model(met), tk as never, [], "voet")).toContain("data-legenda-nummer");
+    expect(legendaPagina(model(met), tk as never, [], "voet")).toContain("Volgorde van de pijlen: eerst 1, dan 2");
+    expect(legendaPagina(model(zonder), tk as never, [], "voet")).not.toContain("data-legenda-nummer");
   });
 });
 

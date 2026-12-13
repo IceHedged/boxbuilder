@@ -97,10 +97,13 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // gebruikt; zonder die staat alles op de plaats van 0.8.5 (G1).
   const pijlSoorten: PijlSoort[] = inhoud.pijlen;
   const symbolen = inhoud.symbolen;
-  const nieuw = pijlSoorten.length > 4 || symbolen.length > 9;
+  // HS28 (bouwplan 0.8.8, K8): het nummer bij een pijl (volgorde) als laatste regel, alleen als de handleiding het gebruikt
+  const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined)));
+  const rijen = symbolen.length + (nummers ? 1 : 0);
+  const nieuw = pijlSoorten.length > 4 || rijen > 9;
   const pijlStap = nieuw ? 19 : 23;
   const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
-  const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / symbolen.length) : 6.6;
+  const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
   const symMaat = Math.min(5.6, symStap - 0.6);
   const X = 190;
   uit.push(tekst(X, 30, tk.t("legenda.pijlen"), 3.6, 'font-weight="bold"'));
@@ -125,6 +128,12 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined));
     uit.push(tekst(X + 8, y + 4, tk.t(`symbool.${s}`), 3));
   });
+  if (nummers) {
+    const y = symKop + 3 + symbolen.length * symStap;
+    const c = { x: X + symMaat / 2, y: y + symMaat / 2 };
+    uit.push(`<g data-legenda-nummer="1"><circle cx="${c.x}" cy="${c.y}" r="2" fill="#ffffff" stroke="${model.actiekleur}" stroke-width="0.3"/>${tekst(c.x, c.y + 1, "1", 2.8, `font-weight="bold" fill="${model.actiekleur}" text-anchor="middle"`)}</g>`);
+    uit.push(tekst(X + 8, y + 4, tk.t("legenda.nummer"), 3));
+  }
   for (const [i, r] of breek(tk.t("legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));
   uit.push(tekst(BLAD.marge, PAGINA.h - 5, voet, 2.8, 'fill="#555"'));
   return pagina(uit, tk.t("legenda.kop"));
