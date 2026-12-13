@@ -73,7 +73,7 @@ export function labelFoutenVan(id: string, v: BeeldVerslag): string[] {
       if (raak) fouten.push(`beeld ${id}: ${wat} raakt ${NAAM[h.soort]}`);
     }
     for (const y of teksten.slice(i + 1)) if (raakt(vak, krimp(y.vak))) fouten.push(`beeld ${id}: ${wat} raakt ${y.soort} "${y.tekst}"`);
-    // de lijn van een naam (en van een code naast haar deel) eindigt op het eigen deel; V229 (voorlopig): ligt het deel
+    // de lijn van een naam (en van een code naast haar deel) eindigt op het eigen deel; V229: ligt het deel
     // nergens vooraan, dan oordeelt BC2 of BC2b (het deel is niet te zien), niet BC39
     if (x.lijn && x.eigenDelen && x.eindDelen && !x.eindDelen.some((d) => x.eigenDelen!.includes(d)))
       fouten.push(`beeld ${id}: de lijn van ${wat} eindigt niet op het eigen deel (${x.eindDelen[0] ?? "op de tafel"})`);

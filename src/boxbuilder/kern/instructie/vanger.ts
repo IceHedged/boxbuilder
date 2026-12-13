@@ -184,7 +184,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   // tweede deel ligt erop als geest (doorzichtig), met zijn contour in de actiekleur
   {
     const op = transformeer(lade0, Mw);
-    // LG-1 (blinde lezer G, bouwplan 0.8.8, HS27; V235, voorlopig): de magneten staan in het beeld; door de doorzichtige lade heen te zien
+    // LG-1 (blinde lezer G, bouwplan 0.8.8, HS27; V235): de magneten staan in het beeld; door de doorzichtige lade heen te zien
     const magneten = [deel(inWandZ, "rest", stap), deel(transformeer(inLade0, Mw), "rest", stap)];
     const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...magneten, ...delenVan([op], () => "actie").map((x) => ({ ...x, geest: true }))] });
     // HS25: de geest houdt zijn code (zoals V125)

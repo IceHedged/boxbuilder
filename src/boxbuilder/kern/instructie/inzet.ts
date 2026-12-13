@@ -74,7 +74,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   // a. de omtrek snijden (IZ9: snijlijn vol): de maat van de uitslag
   // KH2 (blinde lezer E2): tot het omdraaien ligt de inzet met zijn bovenkant (het plateau) op de tafel: de kubus toont B onder
   const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte), ...naam }), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
-  // HS23 (bouwplan 0.8.8, blinde lezer; V233, voorlopig): de uitslag is een kruis; de hoeken van de omhulling zijn weggesneden. De maten
+  // HS23 (bouwplan 0.8.8, blinde lezer; V233): de uitslag is een kruis; de hoeken van de omhulling zijn weggesneden. De maten
   // lopen tussen echte randen: l van de linker- tot de rechterzijde (op de voorste hoek van de zijden), b van de voor- tot
   // de achterzijde (op de rechter hoek van de voorzijde)
   const opRand = (as: 0 | 1, w: number) => u.omtrek.filter((p) => Math.abs(p[as] - w) < 1e-6);
@@ -113,7 +113,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
     ];
     b.maten = maten;
-    // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
+    // HS23, BC37 (bouwplan 0.8.8; V233): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
     // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
     if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
       const q: [number, number][] = [hoek, [hoek[0] + s.l, hoek[1]], [hoek[0] + s.l, hoek[1] + s.b], [hoek[0], hoek[1] + s.b]];

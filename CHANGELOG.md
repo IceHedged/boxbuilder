@@ -1,5 +1,44 @@
 # Wijzigingen
 
+## 0.8.8 – 13 december 2026 – bouwplan 0.8.8 (herstel en snelheid)
+
+Bouwplan 0.8.8 (stappen A t/m J, branch `0.8.8-herstel`): alleen herstel en snelheid; geen nieuwe functie (FB1–FB4, G17). De uitvoer van de snelheidsstappen is gelijk (de matrixhash van 1150 ontwerpen, SD21–SD24). Bij STOP 1 (12 december), STOP 2 en STOP 3 (13 december 2026) heeft de gebruiker de voorstellen overgenomen (V200–V213, V214–V219, V221–V237; V220 vervalt); wat 0.8.8 niet herstelt, gaat naar 0.9 (regeldocument 27.10: F1–F11 en R1–R7). Geen nieuwe bibliotheken (W7). Alle details per stap: `docs/changelog/0.8.8-herstel.md`; de stand, de metingen en de open punten: `docs/status/0.8.8-herstel.md`.
+
+**Versie:** 0.8.8 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+### Snelheid (stap A, C, D; gemeten in stap I naast een nieuwe nulmeting op v0.8.7)
+
+- **`npm run meet`** (SD1): de proef van de worker op de 14 voorbeelden, met de tijd per deel (template, beeldmodel, beeldcontrole, BC8, extra); schrijft `docs/0.8.8/snelheid/<naam>.json`.
+- **De controle tijdens het ontwerpen** (SD7): 46 tot 65 % van de tijd van 0.8.7 (de Doos met venster 899 ms, was 1644 ms). Het raster per rij, een snellere orakeltoets en botsingstoets (SD14); de veelhoeken van een beeld één keer per run (SD13); SD15 (gelijke beelden één keer) niet gebouwd: er is niets te winnen.
+- **Van wijziging tot oordeel** (SD8, SD19): een wijziging tijdens het rekenen breekt de oude vraag af; het oordeel komt na de rust van 400 ms en één rekentijd.
+- **De tooltip van de chip Handleiding** (SD5) eindigt met **"Rekentijd: … ms"** ("Rekentijd: {ms} ms", sleutel `box.status.rekentijd`, nl en en).
+- **`npm test`** 62 % van 0.8.7 (72 s; `isolate: false`, SD16); **de matrix** 19 % (280 s; `npm run test:matrix` in 4 delen, SD17); **de CI** 84 % (19,6 min), breekt een oude run van dezelfde branch af en slaat het bouwen over bij een push met alleen documenten (SD18); **de export** 84–89 % (Sieradendoos, Doos met venster).
+
+### Herstel van maat, constructie en bediening (stap F: HS12–HS20)
+
+- **HS12** Playwright EX5 op Linux (de naam van de download). **HS13** het paginanummer in het contactblad onder de pagina. **HS14** de straal in de uitsnede-editor toont de straal van de kern (5).
+- **HS15** de maten van de inzet op het vel vouwkarton zijn veelvouden van 0,5 (de zijde naar beneden). **HS16** een opening tot de bovenrand: het gat in het buitenvel loopt tot de bovenrand. **HS17** steunen zonder papier krijgen geen skeletstap (O2).
+- **HS18** het vel van een aanslag met uitstek volgt de vorm van de plaat (V221). **HS19** (V100) gesloten na drie pogingen (W10). **HS20** de inzet heet in zin en beeld met zijn code (VK1).
+
+### Herstel van de tekeningen (stap G en H: HS21–HS28)
+
+- **HS21** de legenda is compleet (BC35): de staal "Folie: doorzichtig", het symbool "meet na" in de onderdelenlijst. **HS22** het symbool "controleer" (vinkje in een cirkel) in elk proefbeeld (BC36). **HS25** elk deel dat te zien is, heeft zijn code (BC38); het snijbeeld toont elk exemplaar.
+- **HS23** een maat heeft twee zichtbare einden (BC37): de middenlijn (streep-punt) en peillijnen. **HS24** een loep op een deel van een vlak (één lijmlip, "× 4"); de stip op een magneet ten minste 2 mm in de loep.
+- **HS26** een label ligt vrij van symbolen, loep, pijlen, getallen en andere labels (BC39); de lijn van een naam eindigt op het eigen deel.
+- **HS27** de staat van het werk: de ingesneden inkeping blijft te zien tot de magneet erin ligt; geen geestranden van een gat onder een vel dat nog niet is ingesneden (deels; de rest in 0.9, R1); de magneten in het proefbeeld van de ladevanger.
+- **HS28** pijlen met een volgorde krijgen een nummer in een cirkel (BC40), met een regel in de legenda; de nummers raken elkaar niet.
+- De legenda: streepjes zijn ook een snijlijn, streep-punt het midden van een deel; de kubus "Geen V of B: die zijde ligt onder of achter".
+
+### Eigen paginacontrole (stap I)
+
+- Het snijoverzicht in het Engels: de koppen "Thickness" en "Sheet" liggen niet meer over elkaar. Getallen in een maat in een zin in de notatie van de taal ("10 × 10 × 1.5"). In een Engels ontwerp "Folding board 350 g" en "Bottle" (was "Vouwkarton 350 g", "Flesje"); "Supplies" boven de magneten (was "Tools"). "Linnen" zonder "(linnen)" erachter.
+- Alle PDF's opnieuw in `docs/0.8.8/pdf/`, met contactbladen in `docs/0.8.8/contact/` en de Engelse PDF `magneetInzet-en.pdf`.
+
+### Tests
+
+- Nieuw: `tests/h27-meet.test.ts`, `tests/h27-herstel-088.test.ts` (en `.zwaar`), `tests/h27-regeldocument-088.test.ts` (en `.zwaar`), `tests/h27-snelheid-d-088.test.ts`, `tests/h25-tekening-088.test.ts` (en `.zwaar`), `tests/h25-tekening-088-h.test.ts` (en `.zwaar`), `tests/h27-paginacontrole-088.test.ts`. Elke herstelregel heeft een test die op v0.8.7 rood was (MT45).
+- `npm test`: 5122 groen (0.8.7: 5007). Matrix: 1150 van 1150. De referenties en de matrixhash zijn bij elk herstel opnieuw geschreven, met naam en reden (G18, `docs/changelog/0.8.8-herstel.md`).
+
 ## 0.8.7 – 12 december 2026 – bouwplan 0.8.7
 
 Bouwplan 0.8.7 (stappen A t/m L, branch `0.8.7-inzet`): herstel van 0.8.6 (HS1–HS10), de gevouwen inzet van vouwkarton met uitsnedes (H29), de Magneetdoos als basisdoos van de modulaire doos (H28, 28.10), de magneet op modules: de ladevanger en de magneet op een klep, een dekseltje en een deurtje (28.11), en het venster met folie (30.3). Nieuwe kaarten in de groep Modulair: Magneetdoos met inzet, Magneetdoos met lade en Doos met venster. Bij STOP 3 (12 december 2026) heeft de gebruiker de voorstellen overgenomen: het symbool "meet na" is een liniaal met een vinkje, vouwkarton krijgt streepjes, de lijm voor het magneetvlak ligt op de magneetsteun en de proef van de magneten heeft geen symbool (stap L). Geen nieuwe bibliotheken (W7). De stand per stap, de voorlopige besluiten (V155–V199) en de open punten staan in `docs/status/0.8.7-inzet.md`.

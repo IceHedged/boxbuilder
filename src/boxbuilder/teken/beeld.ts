@@ -236,7 +236,7 @@ function labelVanPapier(p: BeeldPapier): { label?: string; op?: string } {
 }
 
 /**
- * HS27b (bouwplan 0.8.8, blinde lezer J-7; V237, voorlopig): een plaat met een gat (stukken, OP7) die een geest is, onder
+ * HS27b (bouwplan 0.8.8, blinde lezer J-7; V237): een plaat met een gat (stukken, OP7) die een geest is, onder
  * of op een vel dat het gat nog bedekt (het papier is nog niet ingesneden): de randen van het gat staan niet in de
  * tekening, anders lezen ze als het al ingesneden gat in het vel. Per deel: is dit punt (wereld) binnen de plaat, niet
  * op haar buitenrand?
@@ -453,7 +453,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const opAnderDeel = (c: P2, eigen: P2[][], ookPapier = true) =>
     !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && binnen(Q[i]!, c.x, c.y));
   // HS26, BC39: waar de lijn van een tekst eindigt en welke delen daar vooraan liggen
-  // V229 (voorlopig): ligt het deel nergens vooraan (BC2, BC2b), dan is er geen punt om op te eindigen: `eindDelen` blijft weg
+  // V229: ligt het deel nergens vooraan (BC2, BC2b), dan is er geen punt om op te eindigen: `eindDelen` blijft weg
   const nergens = new Set<P2>();
   const eindOp = (c0: P2, eigen: string[]) => (nergens.has(c0) ? { eigenDelen: eigen } : { eigenDelen: eigen, eindDelen: bovenAan(c0) });
   // HS26 (bouwplan 0.8.8): de lijn van een naam of een code eindigt op het eigen deel, op een plek waar dat deel vooraan
@@ -810,7 +810,7 @@ function boogPunten(a: P2, c: P2, b: P2, n = 8): P2[] {
 /** BT6: een pijl op papier. HS26, BC39: `vorm` krijgt de lijn van de pijl (punten op papier), voor de labels. */
 /**
  * HS28 (bouwplan 0.8.8, K8, schets `pijlen-nummers`): het nummer van een pijl met een volgorde, in een cirkel in de
- * actiekleur, aan het begin van de pijl (tegen de richting van de pijl in, vrij van de lijn). V230 (voorlopig): het
+ * actiekleur, aan het begin van de pijl (tegen de richting van de pijl in, vrij van de lijn). V230: het
  * cijfer is 2,8 mm (H25.8: geen tekst kleiner dan 2,8 mm; de schets had 2,2 mm), de cirkel Ø 4 mm.
  */
 export const NUMMER = { r: 2, tekst: 2.8 } as const;

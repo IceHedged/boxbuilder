@@ -419,7 +419,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
       maten.push({ van: W(o.x, o.y + o.b, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
-      // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): bij een boog (halve maan) ligt het diepste punt in het midden, niet
+      // HS23, BC37 (bouwplan 0.8.8; V233): bij een boog (halve maan) ligt het diepste punt in het midden, niet
       // op de lijn van de maat b: een peillijn van het diepste punt tot de maat (de raaklijn aan de boog)
       const bg = i >= gaten.length ? boogVan(p, o) : [];
       if (bg.length !== 0 && bg.length !== 4) {

@@ -846,7 +846,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
       b.richtlijnen = richtlijnenNaar(boven, doel);
       if (kastAchtig && doel.length > 1) {
-        // HS23 (bouwplan 0.8.8, blinde lezer H-2; V233, voorlopig): de platen zijn opgetild; de maat van de spleet ligt op het vel, tussen
+        // HS23 (bouwplan 0.8.8, blinde lezer H-2; V233): de platen zijn opgetild; de maat van de spleet ligt op het vel, tussen
         // de omtrekken van de platen op hun plaats (richtlijnen): de twee einden van de maat zijn getekend
         b.richtlijnen.push(...doel.flatMap((z) => {
           const h = omhulling([z]);

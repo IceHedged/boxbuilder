@@ -222,7 +222,7 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
     a.lijm = lijm.map((l) => ({ blok: plaat.id, index: boven.index, punten: l.punten.map((q): Vec3 => [q[0] + dx, plaat.max[1], spiegel(q[2])]) }));
     a.doel = [{ blok: plaat.id, index: boven.index }];
     a.inBak = false;
-    // HS27c (bouwplan 0.8.8, blinde lezer B-6; V231, voorlopig): de lijm langs de randen is smal (de dikte van een
+    // HS27c (bouwplan 0.8.8, blinde lezer B-6; V231): de lijm langs de randen is smal (de dikte van een
     // steun) en valt weg onder de rand van het dek. Een loep op een stuk van de eerste strook toont de arcering, zoals op
     // een vel, met "× n" (K-1, bouwplan 0.8.7: de loep op een stuk van een smalle lijmstrook)
     const eerste = a.lijm[0]?.punten;
@@ -577,7 +577,7 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
 export type { BakPlaats };
 
 /**
- * HS23 (bouwplan 0.8.8, blinde lezer; V233, voorlopig): de speling begint op de binnenkant van de wand, op de hoogte van de bovenrand
+ * HS23 (bouwplan 0.8.8, blinde lezer; V233): de speling begint op de binnenkant van de wand, op de hoogte van de bovenrand
  * van de bak; daar is geen rand van een deel. Een korte peillijn (10 mm, langs de wand, as `langs`) op die hoogte geeft
  * het begin van de maat een getekende lijn, aan beide kanten (de camera kiest de kant, MH5).
  */

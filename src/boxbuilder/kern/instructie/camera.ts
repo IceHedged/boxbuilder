@@ -286,7 +286,7 @@ export function nodigLeeg(n: Nodig): boolean {
 }
 
 /** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
-/** HS24 (bouwplan 0.8.8; V232, voorlopig): de stip op een magneet is in de loep ten minste zoveel mm op papier. */
+/** HS24 (bouwplan 0.8.8; V232): de stip op een magneet is in de loep ten minste zoveel mm op papier. */
 export const STIP_LOEP = 2;
 export const LOEP_STRAAL = 15;
 

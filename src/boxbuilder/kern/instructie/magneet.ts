@@ -44,7 +44,7 @@ export function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
 }
 
 /**
- * HS27a (bouwplan 0.8.8, blinde lezer H-3; V234, voorlopig): een ingesneden inkeping blijft te zien tot de magneet erin ligt: de bodem
+ * HS27a (bouwplan 0.8.8, blinde lezer H-3; V234): een ingesneden inkeping blijft te zien tot de magneet erin ligt: de bodem
  * (de weggepelde lagen) donkerder, als dun vlak op de plaat, met de omtrek van de richtlijnen. Geen karton (geen code).
  * `normaal` langs een as (de voorkant van een wand, de bovenkant van een klep).
  */

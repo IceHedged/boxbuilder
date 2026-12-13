@@ -292,7 +292,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
-    // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): de maat tot de wand begint op de plaats van het schot op de vloer; het
+    // HS23, BC37 (bouwplan 0.8.8; V233): de maat tot de wand begint op de plaats van het schot op de vloer; het
     // schot hangt erboven: een peillijn op de vloer (10 mm, dwars op de maat) waar het schot komt
     const wm = b.maten.find((x) => x.naam === "wand");
     if (wm) {
@@ -713,7 +713,7 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       const ver = (p: Vec3) => Math.hypot(p[0] - mw[0], p[2] - mw[2]);
       const hoek = hoeken.filter((p) => p[1] < onder + 0.05).reduce((a, p) => (ver(p) > ver(a) ? p : a));
       b.maten.push({ van: [hoek[0], tafel, hoek[2]], naar: [hoek[0], onder, hoek[2]], waarde: hoog, naam: "hoog", hoofd: true });
-      // HS23, BC37 (bouwplan 0.8.8; V233, voorlopig): de maat begint op de tafel, waar geen rand is: een korte peillijn op de tafel
+      // HS23, BC37 (bouwplan 0.8.8; V233): de maat begint op de tafel, waar geen rand is: een korte peillijn op de tafel
       b.richtlijnen.push(...peilLijnen([[hoek[0], tafel, hoek[2]]], 0));
     }
     for (const id of ids) geplaatst.add(id);
