@@ -419,6 +419,37 @@ export function schotpapier(laag: Laag, lengte: number, breedte: number, t: numb
 }
 
 /**
+ * HS18, V208 (bouwplan 0.8.8; vervangt V183): het vel van een aanslag met uitstek volgt de vorm van de plaat. Langs de
+ * strook is het `strook` breed (2 × de strook + t), over het uitstek (`van` … `tot` langs de lengte) `breedte` breed
+ * (2 × het uitstek + t); de plaat ligt op de rand y = 0. De flappen van 8 aan de twee korte einden (SC4), geen flap langs
+ * het uitstek. In elke binnenhoek een snede tot de plaat (tot de vouw aan de overkant van de rand).
+ */
+export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, t: number, u: { van: number; tot: number; strook: number }): Uitslagdeel {
+  const S = u.strook;
+  const ws = (S - t) / 2;
+  const wu = (breedte - t) / 2;
+  const contour: Punt[] = [{ x: 0, y: 0 }, { x: lengte, y: 0 }, { x: lengte, y: S }, { x: u.tot, y: S }, { x: u.tot, y: breedte }, { x: u.van, y: breedte }, { x: u.van, y: S }, { x: 0, y: S }];
+  const langs = (y: number, x0: number, x1: number) => ({ van: { x: x0, y }, naar: { x: x1, y } });
+  return normaliseer({
+    naam: "schot",
+    laag,
+    methode: "rechthoek",
+    contour,
+    vouwlijnen: [
+      { van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: S } },
+      { van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: S } },
+      // H11.2: de rand (t breed) met een vouwlijn aan elke kant; over het uitstek ligt de rand verder van de plaat
+      langs(ws, 0, u.van), langs(ws + t, 0, u.van), langs(ws, u.tot, lengte), langs(ws + t, u.tot, lengte),
+      langs(wu, u.van, u.tot), langs(wu + t, u.van, u.tot),
+    ],
+    sneden: [{ van: { x: u.van, y: S }, naar: { x: u.van, y: ws + t } }, { van: { x: u.tot, y: S }, naar: { x: u.tot, y: ws + t } }],
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
+  });
+}
+
+/**
  * M3a (besluit 2 dec 2026; plan 0.8.1, P3): het vel van een kraagdeel van D3, op de gebouwde kraag. Zo lang als het
  * deel: geen flappen, geen vouwlijnen op 8. Over de bovenrand (`rand` breed) naar binnen; de binnenhelft is aan elk
  * eind `korter` korter (het deel KV loopt door over de kopse kanten van KZ: binnen is zijn vrije lengte 2 × kt minder).

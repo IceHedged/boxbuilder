@@ -4,7 +4,7 @@
 // inzet in de cel en (g) controleer (met een voorwerp: leg het erin). Zonder uitsnede vervalt (b) (voorlopig, V156).
 // Het vel ligt plat op de tafel (x langs de lengte van de uitslag, −z = achter); bij (d) en (e) ligt het plateau op de
 // tafel en staan de zijden omhoog. Geen DOM.
-import { stukken, uitsnedeGeometrie, type Punt } from "../bouwstenen/inzet";
+import { gevouwenHoogte, stukken, uitsnedeGeometrie, type Punt } from "../bouwstenen/inzet";
 import { inzetBlokken, lipBlok, type InzetSoort } from "../modulair/module/inzet";
 import type { Ontwerp } from "../ontwerp";
 import { vouwkartonVan } from "../vouwkarton";
@@ -68,11 +68,12 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   // IZ6: na (b) zijn de lippen los gesneden: zij liggen plat in hun gat, elk een eigen deel (de sneden zijn hun randen)
   const platteLippen = u.uitsnedes.flatMap((x, i) => x.lippen.map((l, k) => prismaBlok(`${z.id}.lip${i + 1}.${k + 1}`, z.code, "inzet", 1, l.vlak.map(([px, py]) => [px, u.breedte - py] as [number, number]), 0, d)));
   const gesneden = platteLippen.length ? [...velMet(u.uitsnedes.map((x) => x.omtrek)), ...platteLippen] : velMet(uitGaten);
-  const naam = { naam: `onderdeel.${z.id}` };
+  // HS20: de zin noemt de inzet met zijn code (VK1), zoals elk ander deel
+  const naam = { naam: z.code };
 
   // a. de omtrek snijden (IZ9: snijlijn vol): de maat van de uitslag
   // KH2 (blinde lezer E2): tot het omdraaien ligt de inzet met zijn bovenkant (het plateau) op de tafel: de kubus toont B onder
-  const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte) }, naam), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
+  const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte), ...naam }), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
   a.maten = [
     { van: W([0, 0], d), naar: W([u.lengte, 0], d), waarde: u.lengte, naam: "l", hoofd: true, opzij: [0, 0, 1] },
     { van: W([u.lengte, 0], d), naar: W([u.lengte, u.breedte], d), waarde: u.breedte, naam: "b", opzij: [1, 0, 0] },
@@ -139,21 +140,22 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       const [nx, nz] = op(0.08);
       return [{ soort: "boog" as const, van: [vx, d, vz] as Vec3, via: [wx, k * 0.55, wz] as Vec3, naar: [nx, k * 0.85, nz] as Vec3 }];
     });
-    lp.actieNaam = { sleutel: "rolkort.inzet" };
+    lp.actieNaam = { code: z.code };
   }
 
   // d. de vier zijden omvouwen langs de rillijnen; het plateau ligt plat op de tafel
   const om = omgekeerd(z);
   const L = z.maten.plateau.lengte;
   const B = z.maten.plateau.breedte;
-  const H = z.maten.hoogte;
-  const dd = uit.voeg({ omgedraaid: true, soort: "vouwen", zin: zin("beeld.inzetVouwen", {}, naam), noemt: [], delen: om.map((b) => deel(b, "actie", stap, kleur)) });
+  // HS15, V205: de echte hoogte van de gevouwen inzet
+  const H = gevouwenHoogte(z.maten);
+  const dd = uit.voeg({ omgedraaid: true, soort: "vouwen", zin: zin("beeld.inzetVouwen", naam), noemt: [], delen: om.map((b) => deel(b, "actie", stap, kleur)) });
   // de pijlen: de voorzijde en de rechterzijde gaan van plat (op de tafel) naar haaks omhoog
   dd.pijlen = [
     { soort: "boog", van: [L / 2, d, B + H * 0.8], via: [L / 2, H * 0.6, B + H * 0.6], naar: [L / 2, H * 0.85, B + 1] },
     { soort: "boog", van: [L + H * 0.8, d, B / 2], via: [L + H * 0.6, H * 0.6, B / 2], naar: [L + 1, H * 0.85, B / 2] },
   ];
-  dd.actieNaam = { sleutel: "rolkort.inzet" };
+  dd.actieNaam = { code: z.code };
 
   // e. de vier lijmlippen lijmen: aan de binnenkant van de korte zijden (V143), en aandrukken
   const lang = L >= B;
@@ -180,13 +182,13 @@ export function inzetStap(c: ReceptContext): Beeld[] {
   const rechtop = inzetBlokken(z.id, z.code, z.maten, z.uitsnedes, [0, 0, 0], "dicht");
   uit.voeg({
     soort: "omdraaien",
-    zin: zin("beeld.inzetOmdraaien", {}, naam),
+    zin: zin("beeld.inzetOmdraaien", naam),
     noemt: [],
     delen: rechtop.map((b) => deel(b, "actie", stap, kleur)),
     symbolen: [{ soort: "omdraaien" }],
     // blinde lezer (stap E): de pijl vóór de inzet, zodat "180°" niet over een uitsnede valt
     pijlen: [{ soort: "draai", van: [0, H * 0.3, B + 20], naar: [L, H * 0.3, B + 20], tekst: "180°" }],
-  }).actieNaam = { sleutel: "rolkort.inzet" };
+  }).actieNaam = { code: z.code };
   return uit.lijst;
 }
 
@@ -253,12 +255,13 @@ export function inzetPlaatsen(c: ReceptContext): Beeld[] {
   if (botst) throw new Error(`HM2: geen vrije baan (${botst}) voor inzet plaatsen ${z.id}`);
   const begin = actie.map((b) => ({ ...b, min: plus(b.min, [0, d, 0]), max: plus(b.max, [0, d, 0]) }));
   const meer = z.exemplaren.length > 1;
-  const naam = { actie: `onderdeel.${z.id}` };
+  // HS20: de zin noemt de inzet met zijn code
+  const naam = { actie: z.code };
   const vak = [...new Set(z.exemplaren.map((e) => e.vak))].join(", ");
   // f. de inzet recht in het vak, zonder lijm
   const f = uit.voeg({
     soort: "plaatsen",
-    zin: zin(meer ? "beeld.inzetInVakken" : "beeld.inzetInVak", { vak, s: g(z.maten.speling) }, naam),
+    zin: zin(meer ? "beeld.inzetInVakken" : "beeld.inzetInVak", { vak, s: g(z.maten.speling), ...naam }),
     noemt: [],
     delen: [...delenVan(rest, () => "rest"), ...begin.map((b) => deel(b, "actie", stap, kleur))],
   });
@@ -274,7 +277,7 @@ export function inzetPlaatsen(c: ReceptContext): Beeld[] {
     f.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
     f.richtlijnen.push(...richtlijnen(boven, op, OMLAAG));
   }
-  f.actieNaam = { sleutel: "rolkort.inzet" };
+  f.actieNaam = { code: z.code };
   // g. IZ10: met een voorwerp: leg het erin en controleer; zonder: controleer dat de inzet vlak op de vloer staat
   const voorwerpen = voorwerpBlokken(z, actie);
   if (voorwerpen.length) {
@@ -304,8 +307,8 @@ export function inzetPlaatsen(c: ReceptContext): Beeld[] {
     gv.actieNaam = { sleutel: "rolkort.voorwerp" };
     return uit.lijst;
   }
-  const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.inzetControle", {}, naam), noemt: [], delen: [...delenVan(rest, () => "rest"), ...actie.map((b) => deel(b, "actie", stap, kleur))], symbolen: [{ soort: "haaks" }] });
+  const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.inzetControle", naam), noemt: [], delen: [...delenVan(rest, () => "rest"), ...actie.map((b) => deel(b, "actie", stap, kleur))], symbolen: [{ soort: "haaks" }] });
   gg.inBak = true;
-  gg.actieNaam = { sleutel: "rolkort.inzet" };
+  gg.actieNaam = { code: z.code };
   return uit.lijst;
 }

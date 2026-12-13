@@ -456,13 +456,16 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         return lusZichtbaar(id);
       });
       const vlak = s.vlak && metPapier.has(s.vlak) ? s.vlak : undefined;
+      // HS17: een kale steun (zonder papier, zonder skelet) wordt in deze stap gebouwd
+      const kaleSteun = nieuwDeel.soort === "steun" ? codesVan(nieuwDeel).filter((c) => !gebouwd.has(c)) : [];
+      for (const c of kaleSteun) gebouwd.add(c);
       uit.push({
         id: `samen.${s.id}`,
         soort: "samenvoegen",
         samenvoeging: s.id,
         kop: s.kop ?? { sleutel: `samen.${s.id}.kop` },
         uitleg: s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` },
-        bouw: [],
+        bouw: kaleSteun,
         codes: [...new Set(s.delen.flatMap((d) => codesVan(onderdelen.find((x) => x.id === d)!)))],
         ...(vlak ? { vlak } : {}),
         scharnieren: s.scharnieren,
@@ -510,7 +513,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${v.id}` } } : { sleutel: basis, sleutels: naam(x) };
     // H29, IZ10 (bouwplan 0.8.7): een inzet heeft geen skelet: snijden, rillen, vouwen en lijmen in één stap
     if (f === 1 && x.soort === "inzet") stap(x, 1, { id: `${x.id}.maken`, soort: "vouwkarton", kop: { sleutel: "hkop.inzet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.inzet" }, bouw: [], codes: [], scharnieren: [], nieuw: x.exemplaren[0] ?? x.blokken });
-    else if (f === 1 && !samen) {
+    // HS17, V207 (O2): een steun of een richel is een losse plaat (zij raken elkaar niet): geen skelet, ook zonder papier.
+    // Zonder papier gaat zij kaal naar de stap "steunen plaatsen" (die stap bouwt haar, HL9).
+    else if (f === 1 && !samen && x.soort !== "steun") {
       const nieuw = (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!));
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
@@ -595,7 +600,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       stap(x, f0, { id: `${x.id}.${soort}`, soort: "greep", greep: soort, kop: { sleutel: `hkop.${soort}`, sleutels: naam(x) }, uitleg: { sleutel: `huitleg.${soort}` }, bouw: [], codes: [], scharnieren: [], nieuw });
     }
     // een onderdeel zonder skelet- en bekleedstap (bijv. een kast zonder papier): toch een bouwstap (HL9)
-    if (f === 7 && codes.some((c) => !gebouwd.has(c))) {
+    if (f === 7 && x.soort !== "steun" && codes.some((c) => !gebouwd.has(c))) {
       const rest = codes.filter((c) => !gebouwd.has(c));
       for (const c of rest) gebouwd.add(c);
       stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: { sleutel: skeletUitleg(r, x) }, bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });

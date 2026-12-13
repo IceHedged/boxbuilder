@@ -19,17 +19,17 @@ describe("IZ1, IZ2: één stuk vouwkarton, niet bekleed", () => {
   });
 });
 
-describe("IZ3 (V142, V143): de maten van de Lege basisdoos", () => {
+describe("IZ3 (V142, V143; HS15): de maten van de Lege basisdoos", () => {
   const m = inzetMaten(leeg);
   it("plateau 198,5 × 128,5, hoogte 34,5 (IZ7)", () => {
     expect([m.plateau.lengte, m.plateau.breedte, m.hoogte]).toEqual([198.5, 128.5, 34.5]);
   });
-  it("tussen de rillijnen 198 × 128; zijde 34,25; uitslag 266,5 × 196,5", () => {
-    expect([m.tussenRil.lengte, m.tussenRil.breedte, m.zijde]).toEqual([198, 128, 34.25]);
-    expect([m.uitslag.lengte, m.uitslag.breedte]).toEqual([266.5, 196.5]);
+  it("tussen de rillijnen 198 × 128; zijde 34,25 → 34 (HS15); uitslag 266 × 196", () => {
+    expect([m.tussenRil.lengte, m.tussenRil.breedte, m.zijde]).toEqual([198, 128, 34]);
+    expect([m.uitslag.lengte, m.uitslag.breedte]).toEqual([266, 196]);
   });
-  it("lijmlip 12 × 33,25", () => {
-    expect([m.lijmlip.breedte, m.lijmlip.lengte]).toEqual([12, 33.25]);
+  it("lijmlip 12 × 33 (HS15)", () => {
+    expect([m.lijmlip.breedte, m.lijmlip.lengte]).toEqual([12, 33]);
   });
   it("de speling is vrij te geven (MD18): speling 1,0 geeft plateau 197,5 × 127,5", () => {
     const n = inzetMaten(leeg, { speling: 1 });
@@ -73,21 +73,21 @@ describe("IZ13: kaders", () => {
 describe("IZ3, IZ9, IZ15: de uitslag", () => {
   const m = inzetMaten(leeg);
   const u = inzetUitslag(m);
-  it("de omtrek is één gesloten lijn zonder kruising, binnen 266,5 × 196,5", () => {
+  it("de omtrek is één gesloten lijn zonder kruising, binnen 266 × 196 (HS15)", () => {
     expect(u.omtrek.length).toBeGreaterThan(8);
     expect(zelfKruisend(u.omtrek)).toBe(false);
     const xs = u.omtrek.map((p) => p[0]);
     const ys = u.omtrek.map((p) => p[1]);
-    expect([r2(Math.min(...xs)), r2(Math.max(...xs)), r2(Math.min(...ys)), r2(Math.max(...ys))]).toEqual([0, 266.5, 0, 196.5]);
+    expect([r2(Math.min(...xs)), r2(Math.max(...xs)), r2(Math.min(...ys)), r2(Math.max(...ys))]).toEqual([0, 266, 0, 196]);
   });
   it("de rillijnen: de vier randen van het plateau (198 × 128) en de vier lijmlippen", () => {
     expect(u.ril.length).toBe(8);
     const plateau = u.ril.slice(0, 4).map((l) => r2(Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1])));
     expect(plateau.sort((a, b) => a - b)).toEqual([128, 128, 198, 198]);
-    for (const l of u.ril.slice(4)) expect(r2(Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]))).toBe(33.25);
+    for (const l of u.ril.slice(4)) expect(r2(Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]))).toBe(33);
   });
-  it("de plateau-rechthoek in de uitslag ligt op (34,25; 34,25)", () => {
-    expect([u.plateau.x, u.plateau.y, u.plateau.lengte, u.plateau.breedte]).toEqual([34.25, 34.25, 198, 128]);
+  it("de plateau-rechthoek in de uitslag ligt op (34; 34) (HS15)", () => {
+    expect([u.plateau.x, u.plateau.y, u.plateau.lengte, u.plateau.breedte]).toEqual([34, 34, 198, 128]);
   });
   it("een open rechthoek (stap D): de snijlijn in het plateau, met twee plaatsmaten vanaf de rillijnen (V148)", () => {
     const fles: Uitsnede = { vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" };
@@ -97,7 +97,7 @@ describe("IZ3, IZ9, IZ15: de uitslag", () => {
     expect([s.links, s.voor, s.l, s.b]).toEqual([38, 43, 122, 42]);
     expect(zelfKruisend(s.omtrek)).toBe(false);
     const xs = s.omtrek.map((p) => p[0]);
-    expect([Math.min(...xs), Math.max(...xs)]).toEqual([34.25 + 38, 34.25 + 160]);
+    expect([Math.min(...xs), Math.max(...xs)]).toEqual([34 + 38, 34 + 160]);
   });
   it("INV8 (IZ15): een uitsnede buiten het plateau of te dicht bij de rillijn (< 6) geeft een melding", () => {
     expect(inzetKaders(leeg, {}, [{ vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" }])).toEqual([]);

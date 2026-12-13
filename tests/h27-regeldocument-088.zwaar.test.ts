@@ -117,13 +117,14 @@ describe("HS19, HS28 (V100): twee-openingen, stap 3", () => {
   });
 });
 
-describe("HS20: de naam van de inzet in de beelden van nu", () => {
-  it("Magneetdoos met inzet: 6a noemt 'inzet' en 306,5 × 216,5; 7a 'inzet'", () => {
+describe("HS20: de naam van de inzet in de beelden (stap F: de code)", () => {
+  it("Magneetdoos met inzet: 6a noemt VK1 en 306 × 216 (HS15); 7a VK1; het label 6d–7a is VK1 (was 'inzet')", () => {
     const m = vb("magneetInzet");
-    expect(beeld(m, "6a").zin).toMatchObject({ sleutel: "beeld.inzetOmtrek", waarden: { l: "306,5", b: "216,5" }, sleutels: { naam: "onderdeel.inzet" } });
-    expect(beeld(m, "7a").zin).toMatchObject({ sleutel: "beeld.inzetInVak", sleutels: { actie: "onderdeel.inzet" } });
-    expect(beeld(m, "6d").actieNaam).toEqual({ sleutel: "rolkort.inzet" });
-    expect(beeld(m, "7a").actieNaam).toEqual({ sleutel: "rolkort.inzet" });
+    expect(beeld(m, "6a").zin).toMatchObject({ sleutel: "beeld.inzetOmtrek", waarden: { l: "306", b: "216", naam: "VK1" } });
+    expect(beeld(m, "6a").zin.sleutels).toBeUndefined();
+    expect(beeld(m, "7a").zin).toMatchObject({ sleutel: "beeld.inzetInVak", waarden: { actie: "VK1" } });
+    expect(beeld(m, "6d").actieNaam).toEqual({ code: "VK1" });
+    expect(beeld(m, "7a").actieNaam).toEqual({ code: "VK1" });
     expect(rij("HS20")).toContain('het label in de beelden 6d tot en met 7a is "VK1" (was "inzet")');
   });
 });
@@ -158,18 +159,16 @@ describe("HS25, HS26, HS27: de beelden van de voorbeelden bestaan zoals het docu
   });
 });
 
-describe("HS17 (O2): de fouten van het ontwerp van V95", () => {
+describe("HS17 (O2): de fouten van het ontwerp van V95 (hersteld in stap F)", () => {
   const maak = (papier: boolean) => () => {
     const x = pasToe(basisdoos({ Li: 113, Wi: 78, Hi: 100 }, "v95"), { soort: "lade", kant: "achter" } as Gereedschap, "0.0.0");
     if (isWeigering(x)) throw new Error("geweigerd");
     return papier ? vulBekleding(x) : x;
   };
   const fouten = (papier: boolean) => Object.fromEntries(Object.entries(proefNieuw({ id: `v95-${papier}`, kaart: "v95", variant: "standaard", maak: maak(papier) }).fouten).filter(([, v]) => v.length));
-  it("zonder papier op de steunen: BC23 en BC34, elk 1, in de skeletstap van de steunen (5b: ST1b wordt klaargelegd)", () => {
-    const f = fouten(false);
-    expect(Object.keys(f).sort()).toEqual(["BC23", "BC34"]);
-    expect(f.BC23).toHaveLength(1);
-    expect(f.BC34).toEqual(["stap 5 (steunen.bak.1.skelet), beeld 5b: ST1b raakt niets en wordt klaargelegd"]);
+  it("stap F: zonder papier op de steunen 0 fouten (was BC23 en BC34, elk 1, in de skeletstap van de steunen)", () => {
+    expect(fouten(false)).toEqual({});
+    expect(rij("HS17")).toContain("BC23 en BC34: 0 (was 1 en 1)");
   });
   it("met papier op de steunen: 0 fouten", () => {
     expect(fouten(true)).toEqual({});

@@ -81,8 +81,10 @@ describe("HS14: de straal in de uitsnede-editor", () => {
     for (const u of uitsnedes) expect(u.straal).toBeUndefined();
     expect(rij(h2722, "HS14")).toContain("de uitsnede van 122 × 42 (afgerond, zonder eigen straal): het veld toont 5 (was 0)");
   });
-  it("de editor toont nu 0 als de uitsnede geen eigen straal heeft (de fout van HS14)", () => {
-    expect(readFileSync("src/boxbuilder/ui/studio/Uitsnedeeditor.svelte", "utf8")).toMatch(/u\.straal \?\? (0|UITSNEDE\.straal|straalVan)/);
+  it("stap F: de editor toont de straal van de kern (straalVan); was `u.straal ?? 0`", () => {
+    const bron = readFileSync("src/boxbuilder/ui/studio/Uitsnedeeditor.svelte", "utf8");
+    expect(bron).toContain("value={straalVan(u)}");
+    expect(bron).not.toMatch(/u\.straal \?\? 0/);
   });
 });
 
@@ -102,15 +104,15 @@ describe("HS15 (K7): maten op het vel vouwkarton op 0,5", () => {
     const r = rij(h2722, "HS15");
     expect(r).toContain("zijde 34,25 → 34; uitslag 198 + 2 × 34 = 266 bij 128 + 2 × 34 = 196 (was 266,5 × 196,5); lijmlip 12 × 33 (was 33,25); de inzet is 34,25 hoog (was 34,5)");
   });
-  it("Magneetdoos met inzet, hoogte 54,5: nu 54,25 en 306,5 × 216,5 (de kern); voorstel 54 en 306 × 216; 54 + 108 = 162", () => {
+  it("Magneetdoos met inzet, hoogte 54,5: de kern (stap F) 54 en 306 × 216 (was 54,25 en 306,5 × 216,5); 54 + 108 = 162", () => {
     const v = nu("magneetInzet");
     expect(v.hoogte).toBe(54.5);
-    expect([v.zijde, v.uitslag.lengte, v.uitslag.breedte, v.lijmlip.lengte]).toEqual([54.25, 306.5, 216.5, 53.25]);
+    expect([v.zijde, v.uitslag.lengte, v.uitslag.breedte, v.lijmlip.lengte]).toEqual([54, 306, 216, 53]);
     expect([v.tussenRil.lengte, v.tussenRil.breedte]).toEqual([198, 108]);
     expect(zijde(v.hoogte)).toBe(54);
     expect([uitslag(v.tussenRil.lengte, v.hoogte), uitslag(v.tussenRil.breedte, v.hoogte)]).toEqual([306, 216]);
     expect(zijde(v.hoogte) + v.tussenRil.breedte).toBe(162);
-    expect(v.zijde + v.tussenRil.breedte).toBe(162.25);
+    expect(v.zijde + v.tussenRil.breedte).toBe(162);
     expect(rij(h2722, "HS15")).toContain("zijde 54 (was 54,25); uitslag 306 × 216 (was 306,5 × 216,5); op het vel van de zijde tot de tweede rillijn 54 + 108 = 162 (was 162,25)");
   });
   it("de som van de delen is het geheel, en elke maat is een veelvoud van 0,5", () => {
@@ -158,12 +160,12 @@ describe("HS17 (O2): steunen zonder papier", () => {
     const x = toe(basisdoos({ Li: 113, Wi: 78, Hi: 100 }, "v95"), { soort: "lade", kant: "achter" }, "0.0.0");
     return papier ? vulBekleding(x) : x;
   };
-  it("zonder papier op de steunen: 12 stappen, met de stap 'steunen.bak.1.skelet' (de oorzaak van O2); voorstel 11", () => {
+  it("zonder papier op de steunen: 11 stappen (stap F; was 12 met de stap 'steunen.bak.1.skelet', de oorzaak van O2)", () => {
     const x = maak(false);
     const r = berekenTemplate(x);
     const stappen = handleidingStappen(x, r);
-    expect(stappen).toHaveLength(12);
-    expect(stappen.map((s) => s.id)).toContain("steunen.bak.1.skelet");
+    expect(stappen).toHaveLength(11);
+    expect(stappen.map((s) => s.id)).not.toContain("steunen.bak.1.skelet");
     expect((x.bekleding ?? []).some((b) => /^steunen/.test(String(b.vlakken)))).toBe(false);
     const st = r.karton.find((k) => k.code === "ST1")!;
     expect([st.aantal, st.lengte, st.breedte]).toEqual([2, 77.5, 96.5]);

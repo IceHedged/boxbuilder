@@ -220,12 +220,12 @@ describe("Stap G: de kaarten Magneetdoos met inzet en Magneetdoos met lade (28.1
     const u = o.modulair!.ruimte.inhoud["0.0"]![0]!.module;
     expect(u).toEqual({ soort: "inzet", uitsnedes: [{ ...uitsnedeVanVoorwerp(STANDAARD_VOORWERPEN[0]!, { x: 99, y: 54 }, "lippen"), vinger: true }] });
   });
-  it("Magneetdoos met inzet (29.8): plateau 198,5 × 108,5 × 54,5; uitslag 306,5 × 216,5; plaatsmaten 38 en 33", () => {
+  it("Magneetdoos met inzet (29.8): plateau 198,5 × 108,5 × 54,5; uitslag 306 × 216 (HS15); plaatsmaten 38 en 33", () => {
     const o = voorbeeld("magneetInzet");
     const r = berekenTemplate(o);
     const d = r.vouwkarton![0]!;
     expect([d.maten.plateau.lengte, d.maten.plateau.breedte, d.maten.hoogte]).toEqual([198.5, 108.5, 54.5]);
-    expect([d.uitslag.lengte, d.uitslag.breedte]).toEqual([306.5, 216.5]);
+    expect([d.uitslag.lengte, d.uitslag.breedte]).toEqual([306, 216]);
     expect([d.uitslag.uitsnedes[0]!.links, d.uitslag.uitsnedes[0]!.voor]).toEqual([38, 33]);
     expect(r.magneet?.plaatsen).toEqual([{ x: 45, y: 11 }, { x: 159, y: 11 }]);
   });
