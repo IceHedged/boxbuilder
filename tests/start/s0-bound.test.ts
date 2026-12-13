@@ -45,14 +45,14 @@ describe("3.1: keuze onthouden", () => {
   });
 });
 
-describe("B15: versie 0.8.7 (plan 0.8.7), naam Bound", () => {
+describe("B15: versie 0.8.8 (plan 0.8.8), naam Bound", () => {
   it("package.json, tauri.conf.json en Cargo.toml", () => {
-    expect(json("package.json").version).toBe("0.8.7");
+    expect(json("package.json").version).toBe("0.8.8");
     expect(json("package.json").name).toBe("bound");
     const conf = json("src-tauri/tauri.conf.json");
-    expect(conf.version).toBe("0.8.7");
+    expect(conf.version).toBe("0.8.8");
     expect(conf.productName).toBe("Bound");
-    expect(readFileSync("src-tauri/Cargo.toml", "utf8")).toMatch(/^version = "0.8.7"$/m);
+    expect(readFileSync("src-tauri/Cargo.toml", "utf8")).toMatch(/^version = "0.8.8"$/m);
   });
   it("startvenster in beide talen", () => {
     for (const t of [nl, en] as Record<string, string>[]) {

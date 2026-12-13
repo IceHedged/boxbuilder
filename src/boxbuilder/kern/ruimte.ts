@@ -70,7 +70,8 @@ export function matMaal(a: Mat, b: Mat): Mat {
 }
 
 export function matPunt(m: Mat, p: Vec3): Vec3 {
-  return [0, 1, 2].map((r) => m[r * 4]! * p[0] + m[r * 4 + 1]! * p[1] + m[r * 4 + 2]! * p[2] + m[r * 4 + 3]!) as Vec3;
+  // SD14 c (bouwplan 0.8.8): zonder tussenlijst; dezelfde som in dezelfde volgorde (G15)
+  return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]];
 }
 
 export function matRichting(m: Mat, p: Vec3): Vec3 {

@@ -1,0 +1,45 @@
+{
+ "naam": "export stap I (SD12, V202): de duur van de exporttest per kaart, drie keer, de mediaan (ms)",
+ "nul": {
+  "code": "v0.8.7",
+  "sieradendoos": [
+   6016,
+   6150,
+   6197
+  ],
+  "venster": [
+   5191,
+   5380,
+   5258
+  ]
+ },
+ "stap_i": {
+  "code": "b820f85",
+  "sieradendoos": [
+   5335,
+   4874,
+   5145
+  ],
+  "venster": [
+   4727,
+   4657,
+   4669
+  ]
+ },
+ "mediaan": {
+  "nul": {
+   "sieradendoos": 6150,
+   "venster": 5258
+  },
+  "stap_i": {
+   "sieradendoos": 5145,
+   "venster": 4669
+  }
+ },
+ "matrix": {
+  "nul_s": 1478.4,
+  "nul": "v0.8.7, één proces, 1150 van 1150",
+  "stap_i_s": 279.6,
+  "stap_i": "b820f85, 4 delen (npm run test:matrix), 1150 van 1150"
+ }
+}

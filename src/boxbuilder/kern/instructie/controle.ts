@@ -1,5 +1,6 @@
 // H25.10 (plan 0.8, BC1–BC15, N45; plan 0.8.1, N48: BC2b, BC3x, BC17–BC29): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
 // Elke controle geeft een lijst fouten (tekst); leeg = goed. De export stopt bij een fout (N45). Geen DOM.
+import { overElkaar, paneelVanPijl } from "./pijlnummers";
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { handleidingBlokken, type HStap } from "../handleiding";
@@ -9,10 +10,10 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
+import { gebruiktInBeelden, legendaInhoud, PROEF_ZINNEN, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
-import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapVolume } from "./geometrie";
-import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
+import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
+import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, zichtbaarKarton, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
 export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
@@ -152,13 +153,19 @@ export function botsingInBaan(b: Beeld): string | undefined {
   // inkeping: dat paar is geen botsing
   const fe = start + w.afstand;
   const eind = schuifMat([w.richting[0] * fe, w.richting[1] * fe, w.richting[2] * fe]);
-  const inkeping = (x: Blok3D, r: Blok3D) => kruisMetInkeping(transformeer(x, eind), r);
+  // SD14 c (bouwplan 0.8.8): het kruis met inkepingen hangt niet van de stap af: één keer per paar (wanneer nodig);
+  // de dozen van de rest één keer. Dezelfde volgorde, dezelfde uitkomst (G15).
+  const ink = actie.map(() => new Array<boolean | undefined>(rest.length));
+  const inkeping = (ai: number, ri: number) => (ink[ai]![ri] ??= kruisMetInkeping(transformeer(actie[ai]!, eind), rest[ri]!));
+  const dr = rest.map(doos);
   for (let i = 0; i <= n; i++) {
     const f = start + (w.afstand * i) / n;
     const t = schuifMat([w.richting[0] * f, w.richting[1] * f, w.richting[2] * f]);
-    for (const a of actie) {
+    for (let ai = 0; ai < actie.length; ai++) {
+      const a = actie[ai]!;
       const at = transformeer(a, t);
-      for (const r of rest) if (!inkeping(a, r) && overlapVolume(at, r) >= 0.01) return `${a.id} raakt ${r.id}`;
+      const da = doos(at);
+      for (let ri = 0; ri < rest.length; ri++) if (!inkeping(ai, ri) && overlapMetDozen(at, rest[ri]!, da, dr[ri]!) >= 0.01) return `${a.id} raakt ${rest[ri]!.id}`;
     }
   }
   return undefined;
@@ -620,8 +627,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC37" | "BC38" | "BC39" | "BC40";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC37", "BC38", "BC39", "BC40"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -766,14 +773,23 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec
   const e1: Vec3 = [e1r[0] / l1, e1r[1] / l1, e1r[2] / l1];
   const e2: Vec3 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
   const plat = (q: Vec3): [number, number] => [dot(q, e1), dot(q, e2)];
-  const inVeelhoek = (pts: [number, number][], x: number, y: number) => {
-    let in_ = false;
+  // SD13, G19 (bouwplan 0.8.8, stap H): een rij monsterpunten (x oplopend) in één keer. Een punt ligt binnen bij een
+  // oneven aantal snijpunten van de randen rechts ervan; dezelfde rekensom als het oude punt-voor-punt, dus dezelfde uitkomst
+  const rij = (pts: [number, number][], y: number, xs: number[]): boolean[] => {
+    const c: number[] = [];
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
       const [ax, ay] = pts[i]!;
       const [bx, by] = pts[j]!;
-      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) in_ = !in_;
+      if (ay > y !== by > y) c.push(((bx - ax) * (y - ay)) / (by - ay) + ax);
     }
-    return in_;
+    c.sort((a, b) => a - b);
+    const uit: boolean[] = new Array(xs.length);
+    let k = 0;
+    for (let i = 0; i < xs.length; i++) {
+      while (k < c.length && c[k]! <= xs[i]!) k++;
+      uit[i] = ((c.length - k) & 1) === 1;
+    }
+    return uit;
   };
   const paneel = p.map(plat);
   let best = 0;
@@ -788,12 +804,17 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec
     const N = 80;
     let inP = 0;
     let beide = 0;
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const x = x0 + ((i + 0.5) / N) * (x1 - x0);
+    const xsN = Array.from({ length: N }, (_, i) => x0 + ((i + 0.5) / N) * (x1 - x0));
+    for (let j = 0; j < N; j++) {
       const y = y0 + ((j + 0.5) / N) * (y1 - y0);
-      if (!inVeelhoek(paneel, x, y) || gat.some((g) => inVeelhoek(g, x, y))) continue;
-      inP++;
-      if (vlakken.some((v) => inVeelhoek(v, x, y))) beide++;
+      const inPaneel = rij(paneel, y, xsN);
+      const inGat = gat.map((g) => rij(g, y, xsN));
+      const inVlak = vlakken.map((v) => rij(v, y, xsN));
+      for (let i = 0; i < N; i++) {
+        if (!inPaneel[i] || inGat.some((g) => g[i])) continue;
+        inP++;
+        if (inVlak.some((v) => v[i])) beide++;
+      }
     }
     return inP ? beide / inP : 1;
   }
@@ -813,14 +834,18 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec
     let inP = 0;
     let inV = 0;
     let beide = 0;
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const x = x0 + ((i + 0.5) / N) * (x1 - x0);
+    const xsN = Array.from({ length: N }, (_, i) => x0 + ((i + 0.5) / N) * (x1 - x0));
+    for (let j = 0; j < N; j++) {
       const y = y0 + ((j + 0.5) / N) * (y1 - y0);
-      const a = inVeelhoek(paneel, x, y);
-      const c = inVeelhoek(vlak, x, y);
-      if (a) inP++;
-      if (c) inV++;
-      if (a && c) beide++;
+      const ra = rij(paneel, y, xsN);
+      const rc = rij(vlak, y, xsN);
+      for (let i = 0; i < N; i++) {
+        const a = ra[i];
+        const c = rc[i];
+        if (a) inP++;
+        if (c) inV++;
+        if (a && c) beide++;
+      }
     }
     if (inP && inV) best = Math.max(best, beide / inP, beide / inV);
     }
@@ -1165,8 +1190,175 @@ export function bc34(m: Beeldmodel): string[] {
   return uit;
 }
 
+/**
+ * BC35 (HS21, bouwplan 0.8.8): elk symbool, elke pijlsoort en elk materiaal (staal) van de beelden staat in de legenda
+ * van de handleiding. De legenda tekent `legendaInhoud`; deze controle leest dezelfde lijst.
+ */
+export function bc35(m: Beeldmodel): string[] {
+  const g = gebruiktInBeelden(m);
+  const l = legendaInhoud(m);
+  return [
+    ...g.symbolen.filter((x) => !l.symbolen.includes(x)).map((x) => `symbool ${x} staat niet in de legenda`),
+    ...g.pijlen.filter((x) => !l.pijlen.includes(x)).map((x) => `pijl ${x} staat niet in de legenda`),
+    ...g.stalen.filter((x) => !l.stalen.includes(x)).map((x) => `materiaal ${x} staat niet in de legenda`),
+  ];
+}
+
+/** BC36 (HS22, V209): elk proefbeeld heeft het symbool "controleer" (rechtsboven, als eerste); geen ander beeld heeft het. */
+export function bc36(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const proef = PROEF_ZINNEN.includes(b.zin.sleutel);
+    const heeft = b.symbolen.some((x) => x.soort === "controleer");
+    if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
+    if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);
+  }
+  return uit;
+}
+
+/**
+ * BC37 (HS23, bouwplan 0.8.8, blinde lezer H-2, B-7, I-3, G-5): elk einde van een maatlijn ligt op een getekende lijn:
+ * een rand van een vlak (karton of papier, geen geest), de omtrek van een lijmstrook, een richtlijn of een middenlijn, binnen 0,5 mm op papier (zoals de
+ * lezer het ziet: de afstand in de tekening); of in het midden van een getekende omtrek (de inkeping van een magneet: de richtlijnen die samen een gesloten lijn vormen).
+ * Een maat van 0 (een aanslag, "tegen de rug") en een maat die op papier korter is dan 0,3 mm (niet getekend) tellen niet.
+ */
+export function bc37(m: Beeldmodel): string[] {
+  const fouten: string[] = [];
+  type Q = { x: number; y: number };
+  const afstand = (p: Q, a: Q, b: Q): number => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  };
+  for (const b of alleBeelden(m)) {
+    if (!b.maten.length) continue;
+    const s = b.schaal ?? 1;
+    const km = KIJK_MAT[b.camera];
+    // op papier (mm): de projectie van de camera maal de schaal
+    const P = (p: Vec3): Q => {
+      const q = projecteer(matPunt(km, p));
+      return { x: q.x * s, y: q.y * s };
+    };
+    const grens = 0.5;
+    const randen: [Q, Q][] = [];
+    for (const v of veelhoekenVan(b)) if (!v.geest) {
+      const q = v.punten.map(P);
+      q.forEach((p, i) => randen.push([p, q[(i + 1) % q.length]!]));
+    }
+    const lijnen: [Q, Q][] = [...b.richtlijnen, ...(b.middenlijnen ?? [])].map((r) => [P(r.van), P(r.naar)]);
+    // de omtrek van een lijmstrook (N40) is getekend
+    for (const l of b.lijm) if (l.punten) {
+      const q = l.punten.map(P);
+      q.forEach((p, i) => randen.push([p, q[(i + 1) % q.length]!]));
+    }
+    // de omtrekken: richtlijnen die aan elkaar sluiten (gedeelde einden), met het midden van hun hoeken
+    const groep = b.richtlijnen.map((_, i) => i);
+    const wortel = (i: number): number => (groep[i] === i ? i : (groep[i] = wortel(groep[i]!)));
+    const zelfde = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01;
+    b.richtlijnen.forEach((r, i) => b.richtlijnen.forEach((o, j) => {
+      if (j > i && [r.van, r.naar].some((p) => zelfde(p, o.van) || zelfde(p, o.naar))) groep[wortel(i)] = wortel(j);
+    }));
+    const midden: Q[] = [];
+    for (const w of new Set(b.richtlijnen.map((_, i) => wortel(i)))) {
+      const leden = b.richtlijnen.filter((_, i) => wortel(i) === w);
+      if (leden.length < 3) continue;
+      const pt = leden.map((r) => r.van);
+      midden.push(P([pt.reduce((t, p) => t + p[0], 0) / pt.length, pt.reduce((t, p) => t + p[1], 0) / pt.length, pt.reduce((t, p) => t + p[2], 0) / pt.length]));
+    }
+    // (een beeld met een loep tekent geen maat in de loep en geen maat onder 8 mm op papier: teken/beeld.ts)
+    const inLoep = (x: BeeldMaat) => !!b.loep && [x.van, x.naar].every((p) => Math.hypot(p[0] - b.loep!.midden[0], p[1] - b.loep!.midden[1], p[2] - b.loep!.midden[2]) <= b.loep!.straal * 1.05);
+    for (const x of b.maten) {
+      if (x.waarde === 0 || x.tegen) continue;
+      if (b.loep && (inLoep(x) || x.waarde * s < 8)) continue;
+      if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < 0.3) continue;
+      for (const [eind, w] of [["begin", x.van], ["einde", x.naar]] as const) {
+        const p = P(w);
+        const op = [...randen, ...lijnen].some(([a, c]) => afstand(p, a, c) <= grens) || midden.some((c) => Math.hypot(p.x - c.x, p.y - c.y) <= grens);
+        if (!op) fouten.push(`beeld ${b.id}: maat ${x.naam} (${Math.round(x.waarde * 10) / 10}): ${eind} ligt niet op een getekende lijn`);
+      }
+    }
+  }
+  return fouten;
+}
+
+/**
+ * BC40 (HS28, bouwplan 0.8.8; V211): de pijlen van delen van een vel die in één beeld over elkaar komen, hebben een
+ * nummer; het deel dat onder ligt (eerder in het papier van het beeld) heeft het lagere nummer. De nummers zijn 1 … n.
+ * Een pijl zonder volgorde heeft geen nummer.
+ */
+export function bc40(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const bij = b.pijlen.map((p) => (p.soort === "boog" ? paneelVanPijl(b, p.naar) : undefined));
+    const paren: [number, number][] = [];
+    for (let i = 0; i < bij.length; i++) for (let j = i + 1; j < bij.length; j++) {
+      const [pi, pj] = [bij[i], bij[j]];
+      if (pi !== undefined && pj !== undefined && pi !== pj && overElkaar(b.papier[pi]!.punten, b.papier[pj]!.punten)) paren.push(pi < pj ? [i, j] : [j, i]);
+    }
+    const moet = new Set(paren.flat());
+    b.pijlen.forEach((p, i) => {
+      if (moet.has(i) && p.nummer === undefined) uit.push(`beeld ${b.id}: pijl ${i + 1} komt over een ander deel en heeft geen nummer`);
+      if (!moet.has(i) && p.nummer !== undefined) uit.push(`beeld ${b.id}: pijl ${i + 1} heeft een nummer zonder volgorde`);
+    });
+    const nrs = b.pijlen.flatMap((p) => (p.nummer === undefined ? [] : [p.nummer])).sort((x, y) => x - y);
+    if (nrs.some((n, i) => n !== i + 1)) uit.push(`beeld ${b.id}: de nummers van de pijlen zijn niet 1 … ${nrs.length}`);
+    for (const [onder, boven] of paren) {
+      const [a, c] = [b.pijlen[onder]!.nummer, b.pijlen[boven]!.nummer];
+      if (a !== undefined && c !== undefined && a > c) uit.push(`beeld ${b.id}: pijl ${boven + 1} (boven) heeft een lager nummer dan pijl ${onder + 1} (onder)`);
+    }
+  }
+  return uit;
+}
+
+/**
+ * BC38 (HS25, bouwplan 0.8.8): elk kartondeel dat te zien is en geen geest is, heeft zijn code in het beeld. "Te zien":
+ * `teZien`: ten minste CODE_OPP mm² op papier, of een klein deel dat (bijna) vrij ligt (CODE_MIN, CODE_HEEL); papier niet
+ * meegeteld (een code staat ook op het karton onder vast papier, BT12a).
+ * De stukken van één plaat (OP2) delen één code: het stuk met de code moet zelf te zien zijn. Een code in `codeNaast`
+ * staat altijd in het beeld (V125).
+ */
+export function bc38(m: Beeldmodel, raster = 160): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.schaal === undefined) continue;
+    // V224: wat uit een gat valt (groep "uitgesneden") is geen deel van de doos. V223 (MH5, blinde lezer 0.8.5): een
+    // steun die de bak niet draagt, heeft bewust geen code ("tot op de steunen"). V225: een mal (DR4) is gereedschap
+    // van restkarton, geen deel: hij heeft zijn naam (BT13), geen code; de pen van een sluiting en een deel dat een
+    // ander volgt hebben geen code, zoals in `delenVan`
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
+    if (!karton.length) continue;
+    const opp = zichtbaarKarton(b, raster);
+    const eigen = eigenKarton(b);
+    const zien = (d: (typeof karton)[number]) => teZien(opp.get(d.blok.id) ?? 0, eigen.get(d.blok.id) ?? 0);
+    const groepen = new Map<string, typeof karton>();
+    for (const d of karton) groepen.set(d.blok.stuk ?? d.blok.id, [...(groepen.get(d.blok.stuk ?? d.blok.id) ?? []), d]);
+    const naast = new Set(b.codeNaast ?? []);
+    // BT13: een actiedeel zonder code heeft de naam van het beeld (`actieNaam`, een P-code of de code van de inzet)
+    const naam = b.actieNaam?.code;
+    for (const [sleutel, ds] of groepen) {
+      // te zien: het grootste stuk van de plaat (de tekening zet een code op één stuk, zoals hier gemeten)
+      const totaal = Math.max(...ds.map((d) => opp.get(d.blok.id) ?? 0));
+      if (!ds.some(zien)) continue;
+      if (ds.some((d) => d.code && (zien(d) || naast.has(d.code)))) continue;
+      if (naam && ds.every((d) => d.rol === "actie" || d.blok.code === naam) && b.delen.every((d) => d.rol !== "actie" || !d.code)) continue;
+      // HS25 (K-7): het vel op de plaat draagt haar code: het rollabel "plaat KL1", of "op KL1" (BR1a)
+      const ids = new Set(ds.map((d) => d.blok.id));
+      if (b.papier.some((p) => !p.kaal && !p.vastOp && !p.geest && ((p.op && ds.some((d) => d.blok.code === p.op)) || (p.rol === "plaat" && !p.op && p.doel?.some((id) => ids.has(id)))))) continue;
+      const code = ds.find((d) => d.code)?.code ?? ds.map((d) => d.blok.code).find((c) => c);
+      uit.push(`${fmt(b)}: ${code ? `de code ${code} staat op een stuk dat niet te zien is` : "een deel zonder code"} (${sleutel}, ${Math.round(totaal)} mm² te zien)`);
+    }
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
-export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
+/**
+ * De extra controles. `regels` (BC22) en `labels` (BC39) komen van de tekenlaag (de kern kent geen SVG); zonder `labels`
+ * blijft BC39 leeg.
+ */
+export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number, labels?: (m: Beeldmodel) => string[]): Record<BcExtra, string[]> {
   return {
     BC2b: bc2b(m),
     BC3x: bc3x(m),
@@ -1184,6 +1376,13 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC33: bc33(m),
     BC25: bc25(m),
     BC34: bc34(m),
+    BC35: bc35(m),
+    BC36: bc36(m),
+    BC37: bc37(m),
+    BC38: bc38(m),
+    // HS26, BC39 (bouwplan 0.8.8): een label ligt vrij (teken/labelcontrole.ts)
+    BC39: labels ? labels(m) : [],
+    BC40: bc40(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

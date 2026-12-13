@@ -6,7 +6,7 @@ import { matPunt, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
 import { letterVan } from "./handeling";
-import { diepteFunctie, inCamera, zichtbaarVanKijker, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
 /** KH1: alleen de vier camera's van boven. */
 export const CAMERAS: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
@@ -121,7 +121,9 @@ const doelVan = (b: Beeld) => {
 export function kiesCamera(beelden: Beeld[]): Kijk {
   const met = beelden.filter(heeftActie);
   if (met.length === 0) return "boven-voor-rechts";
-  const score = CAMERAS.map((k) => met.reduce((s, b) => s + zichtDeel(veelhoekenVan(b), doelVan(b), k, 48), 0) / met.length);
+  // SD13 (bouwplan 0.8.8): de veelhoeken en het doel van elk beeld één keer, niet per camera
+  const vd = met.map((b) => [veelhoekenVan(b), doelVan(b)] as const);
+  const score = CAMERAS.map((k) => vd.reduce((s, [vh, doel]) => s + zichtDeel(vh, doel, k, 48), 0) / met.length);
   const best = Math.max(...score);
   return score[0]! >= best - 0.02 ? CAMERAS[0]! : CAMERAS[score.indexOf(best)]!;
 }
@@ -223,8 +225,11 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
   for (let ronde = 0; ronde < 6; ronde++) {
     const vh = veelhoekenVan(b);
     const kader = omhullingOpPapier(vh.map((v) => inCamera(v, b.camera)));
-    const alles = maakRaster(vh, b.camera, { raster, kader, mee: (v) => !v.geest || doel(v) });
     const alleen = maakRaster(vh.filter(doel), b.camera, { raster, kader, mee: () => true });
+    // SD14 a (bouwplan 0.8.8): het volle raster alleen in de vakjes van het doel (alleen die tellen); geen: totaal 0
+    const vakken = gevuldeVakken(alleen);
+    if (!vakken) return;
+    const alles = maakRaster(vh, b.camera, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
     let totaal = 0;
     const dekt = new Map<string, number>();
     for (let c = 0; c < alleen.winnaar.length; c++) {
@@ -281,6 +286,8 @@ export function nodigLeeg(n: Nodig): boolean {
 }
 
 /** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
+/** HS24 (bouwplan 0.8.8; V232): de stip op een magneet is in de loep ten minste zoveel mm op papier. */
+export const STIP_LOEP = 2;
 export const LOEP_STRAAL = 15;
 
 /** BT10: de tafel steekt zoveel mm buiten het werkstuk uit. */
@@ -389,7 +396,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
       // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
       // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien
-      const meet = (k: Kijk) => (b.inBak ? zichtNaSnijden(b, k) : zichtDeel(veelhoekenVan(b), doelVan(b), k));
+      // SD13 (bouwplan 0.8.8): de veelhoeken van b één keer (b verandert niet zolang `meet` wordt gebruikt)
+      let vhB: Veelhoek[] | undefined;
+      const meet = (k: Kijk) => (b.inBak ? zichtNaSnijden(b, k) : zichtDeel((vhB ??= veelhoekenVan(b)), doelVan(b), k));
       let v94 = false;
       if (b.vanBinnen && heeftActie(b) && meet(b.camera) < 0.6) {
         const groep = b.camera;
@@ -434,11 +443,12 @@ export function pasCameraToe(m: Beeldmodel): void {
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
       const zicht = (x: Beeld) => zichtDeel(x.zonderGeest ? veelhoekenVan(x).map((v) => (doelVan(x)(v) ? v : { ...v, geest: false })) : veelhoekenVan(x), doelVan(x), x.camera);
-      if (heeftActie(b) && zicht(b) < 0.6) {
+      // SD13 (bouwplan 0.8.8): het zicht van b één keer (was twee keer: in de test en als `nu`)
+      const nu = heeftActie(b) ? zicht(b) : 1;
+      if (heeftActie(b) && nu < 0.6) {
         // KH4: eerst de tegenovergestelde camera; is het doel daar ook niet goed te zien (een strook op een achterrand,
         // D2), dan de camera waarin het doel het best te zien is
         const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
-        const nu = zicht(b);
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
           const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
@@ -669,7 +679,16 @@ export function zetLoep(b: Beeld): void {
   // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
-  const vergroting = Math.max(2, Math.min(nodig, past, grens));
+  let vergroting = Math.max(2, Math.min(nodig, past, grens), b.loepMin ?? 0);
+  // HS24 (bouwplan 0.8.8, blinde lezer K-2): de stip op een magneet is in de loep ten minste 2 mm op papier
+  const midden0 = midden;
+  for (const d of b.delen) {
+    if (d.blok.code !== "stip" || d.geest) continue;
+    const c = [0, 1, 2].map((i) => (d.blok.min[i]! + d.blok.max[i]!) / 2);
+    if (Math.hypot(c[0]! - midden0[0], c[1]! - midden0[1], c[2]! - midden0[2]) > LOEP_STRAAL / (vergroting * s)) continue;
+    const ds = [0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!).sort((p, q) => q - p);
+    vergroting = Math.max(vergroting, Math.ceil(STIP_LOEP / Math.max(ds[0]! * s, 1e-6) - 1e-9));
+  }
   // SH3c: de loep is 30 mm op papier; in de wereld: straal / (vergroting × schaal)
   b.loep = { midden, straal: LOEP_STRAAL / (vergroting * s), vergroting };
 }

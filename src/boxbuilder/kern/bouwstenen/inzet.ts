@@ -3,9 +3,9 @@
 // (IZ2: vouwkarton wordt niet bekleed). B6, G12: deze functie deelt geen code met de andere bouwsteen voor vakken.
 // Alle maten in mm; intern exact, afronden op één plaats (H1.1).
 import { rondKarton } from "../afronden";
-import { afstandVeelhoeken, UITSNEDE, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeGeometrie } from "./uitsnede";
+import { afstandVeelhoeken, straalVan, UITSNEDE, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeGeometrie } from "./uitsnede";
 
-export { geefVrij, plateauStukken, stukken, uitsnedeGeometrie, uitsnedeMaat, uitsnedeVanVoorwerp, UITSNEDE, type Lip, type Punt, type Uitsnede, type UitsnedeGeometrie, type UitsnedeVorm, type Voorwerp } from "./uitsnede";
+export { geefVrij, plateauStukken, straalVan, stukken, uitsnedeGeometrie, uitsnedeMaat, uitsnedeVanVoorwerp, UITSNEDE, type Lip, type Punt, type Uitsnede, type UitsnedeGeometrie, type UitsnedeVorm, type Voorwerp } from "./uitsnede";
 
 /** IZ2, MD21, IZ3, IZ8: de standaardwaarden. */
 export const INZET = {
@@ -58,7 +58,7 @@ export interface InzetMaten {
   hoogteVast: boolean;
   /** V142: de maat tussen de rillijnen = de buitenmaat − d. */
   tussenRil: { lengte: number; breedte: number };
-  /** V142: een zijde van de rillijn tot de snijrand = de hoogte − d ÷ 2. */
+  /** HS15 (vervangt V142): een zijde van de rillijn tot de snijrand = de hoogte − d ÷ 2, naar beneden op 0,5. */
   zijde: number;
   /** IZ3: de uitslag = tussen de rillijnen + 2 × zijde. */
   uitslag: { lengte: number; breedte: number };
@@ -121,8 +121,10 @@ export function inzetMaten(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: U
   const hoogteVast = opties.hoogte !== undefined;
   const hoogte = opties.hoogte ?? inzetHoogte(cel.hoogte, voorwerpenVan(uitsnedes));
   // V142: de rillijn ligt in het midden van de vouw.
-  const tussenRil = { lengte: plateau.lengte - d, breedte: plateau.breedte - d };
-  const zijde = hoogte - d / 2;
+  // HS15, V204: elke maat op het vel is een veelvoud van 0,5; tussen de rillijnen naar beneden (de inzet past ín de cel)
+  const tussenRil = { lengte: rondKarton(plateau.lengte - d, "in"), breedte: rondKarton(plateau.breedte - d, "in") };
+  // HS15 (K7; vervangt "de hoogte − d ÷ 2" van V142): de zijde naar beneden op 0,5 (H1.1)
+  const zijde = rondKarton(hoogte - d / 2, "in");
   const uitslag = { lengte: tussenRil.lengte + 2 * zijde, breedte: tussenRil.breedte + 2 * zijde };
   // V143: 12 breed, zo lang als de zijde − 1; 45° aan de kant van het plateau. Bij een zijde lager dan 13 wordt de
   // lip een driehoek (breedte = lengte), zodat hij niet buiten de uitslag komt (voorlopig, V155).
@@ -137,7 +139,8 @@ function plaatsVan(u: Uitsnede, hoogte: number): { links: number; voor: number; 
   const xs = g.omtrek.map((p) => p[0]);
   const ys = g.omtrek.map((p) => p[1]);
   const r = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
-  return { links: r(Math.min(...xs)), voor: r(Math.min(...ys)), l: r(Math.max(...xs) - Math.min(...xs)), b: r(Math.max(...ys) - Math.min(...ys)) };
+  // HS15, V204: een plaatsmaat naar beneden op 0,5, de maat van de uitsnede naar boven op 0,5 (het voorwerp past erin)
+  return { links: rondKarton(r(Math.min(...xs)), "in"), voor: rondKarton(r(Math.min(...ys)), "in"), l: rondKarton(r(Math.max(...xs) - Math.min(...xs)), "om"), b: rondKarton(r(Math.max(...ys) - Math.min(...ys)), "om") };
 }
 
 /** IZ7, IZ13, IZ15: de kaders van een inzet (in de lijst van de kaders: melding "kader-<code>", weigering "weiger.<code>"). */
@@ -166,7 +169,8 @@ export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: 
   for (const u of uitsnedes) if (!metLippen(u) && u.voorwerp && u.voorwerp.h + INZET.vrij > cel.hoogte + 1e-9) uit.push({ code: "inzetVoorwerp", waarden: { hoogte: u.voorwerp.h, cel: cel.hoogte } });
   // IZ8, V146: binnenstraal ten minste 1,5 (de afgeronde rechthoek; een veelhoek met afgeronde hoeken)
   uitsnedes.forEach((u, i) => {
-    const r = u.vorm === "afgerond" ? (u.straal ?? INZET.straal) : u.vorm === "veelhoek" && u.straal ? u.straal : undefined;
+    // HS14: dezelfde functie als de editor
+    const r = u.vorm === "afgerond" || (u.vorm === "veelhoek" && straalVan(u) > 0) ? straalVan(u) : undefined;
     if (r !== undefined && r < INZET.minStraal - 1e-9) uit.push({ code: "inzetStraal", waarden: { uitsnede: i + 1, straal: r, min: INZET.minStraal } });
   });
   // IZ8, IZ15 (INV8): elke uitsnede (met de vingeruitsparing) binnen het plateau, ten minste 6 van de rillijnen
@@ -295,4 +299,9 @@ export function zelfKruisend(poly: Punt[]): boolean {
     }
   }
   return false;
+}
+
+/** HS15, V205: de echte hoogte van de gevouwen inzet: de zijde + d ÷ 2 (de parameter `hoogte` van IZ7 blijft). */
+export function gevouwenHoogte(m: Pick<InzetMaten, "zijde" | "dikte">): number {
+  return m.zijde + m.dikte / 2;
 }

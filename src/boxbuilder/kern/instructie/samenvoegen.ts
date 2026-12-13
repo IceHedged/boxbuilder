@@ -12,7 +12,7 @@ import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verpl
 import { Beelden, delenVan, g, herzien, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
-import { bakPassen, dekPlaatsen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
+import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 import { GROEP_KNOP } from "../modulair/modules";
 
 /**
@@ -277,6 +277,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     });
     // HS6, V125 (bouwplan 0.8.7): de scharniersteun ligt achter de klep; haar code staat er toch (naast de plaat)
     if (klepKs) b.codeNaast = [klepKs];
+    // HS18 (blinde lezer F, stap F; zoals V125): de aanslag van een deurtje heeft altijd zijn code (AS1) in het beeld
+    const aanslagCode = deurAanslag ? eind[0]?.code : undefined;
+    if (aanslagCode) b.codeNaast = [aanslagCode];
     if (flappen.length) b.papier = flappen.map((p) => ({ ...p, punten: p.punten.map((q) => plus(q, maal(baan.weg, baan.afstand))) }));
     // V43, D-7 (blinde lezer D, stap M2): schotten in een bak: dezelfde delen als bij aandrukken (de wanden laag
     // afgesneden, MR25), en de maat tot de wand als het schot niet in het midden van zijn vak staat
@@ -289,6 +292,15 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
+    // HS23, BC37 (bouwplan 0.8.8; V233): de maat tot de wand begint op de plaats van het schot op de vloer; het
+    // schot hangt erboven: een peillijn op de vloer (10 mm, dwars op de maat) waar het schot komt
+    const wm = b.maten.find((x) => x.naam === "wand");
+    if (wm) {
+      const he = omhulling(eind);
+      const eindAs = [0, 2].find((k) => Math.abs(wm.van[k]! - wm.naar[k]!) > 1e-9) ?? 0;
+      const opSchot = [wm.van, wm.naar].find((q) => Math.abs(q[eindAs]! - he.min[eindAs]!) < 1e-6 || Math.abs(q[eindAs]! - he.max[eindAs]!) < 1e-6);
+      if (opSchot) b.richtlijnen.push(...peilLijnen([opSchot], eindAs === 0 ? 2 : 0));
+    }
     if (lijm && s.verbinding === "lijm") b.lijm = klepKs ? rugOp(begin) : contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     // HM7 c: op zijn plaats, aandrukken, drogen
     // HM7: schuiven zonder lijm (een deksel passen): c. op zijn plaats, zonder aandrukken en drogen
@@ -307,6 +319,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const cc = uit.voeg({ soort: "aandrukken", zin: klepKs ? zin("beeld.klepAan", { code: klepKs }, { wand: klepWand }) : dragend ? zin("beeld.schottenAanHoogte", { h: g(dragend.hs) }, { actie: naam }) : zin("beeld.aandrukken", {}, { actie: naam }), noemt: [klepKs ?? naam], delen: [...delenVan(rest, () => "rest"), ...delenVan(wachtend, () => "rest"), ...delenVan(eind, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])] });
     // HS6, V125 (blinde lezer B, 27c): ook bij het aandrukken noemt de zin de scharniersteun; haar code staat er
     if (klepKs) cc.codeNaast = [klepKs];
+    if (aanslagCode) cc.codeNaast = [aanslagCode];
     if (flappen.length) cc.papier = flappen;
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak
@@ -700,6 +713,8 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       const ver = (p: Vec3) => Math.hypot(p[0] - mw[0], p[2] - mw[2]);
       const hoek = hoeken.filter((p) => p[1] < onder + 0.05).reduce((a, p) => (ver(p) > ver(a) ? p : a));
       b.maten.push({ van: [hoek[0], tafel, hoek[2]], naar: [hoek[0], onder, hoek[2]], waarde: hoog, naam: "hoog", hoofd: true });
+      // HS23, BC37 (bouwplan 0.8.8; V233): de maat begint op de tafel, waar geen rand is: een korte peillijn op de tafel
+      b.richtlijnen.push(...peilLijnen([[hoek[0], tafel, hoek[2]]], 0));
     }
     for (const id of ids) geplaatst.add(id);
   }

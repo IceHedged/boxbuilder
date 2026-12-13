@@ -1,0 +1,618 @@
+[
+ {
+  "stap": "karton",
+  "kop": "Karton snijden",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg A plat op de tafel."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2d",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flap om de hoek en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de omslag naar binnen en wrijf aan."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P3 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P3 glad op de bodem."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de lange wand van vel P3 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de flap van vel P3 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de korte wand van vel P3 aan tegen de wand."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "5a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "5b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg SK1 plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "5c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "schotten.bak.buiten:schotten",
+  "kop": "Schotten (bak) buiten bekleden",
+  "beeld": "5d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.schottenPlaatsen.bak",
+  "kop": "Schotten in de bak plaatsen",
+  "beeld": "6a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden."
+ },
+ {
+  "stap": "samen.schottenPlaatsen.bak",
+  "kop": "Schotten in de bak plaatsen",
+  "beeld": "6b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de schotten aan en laat drogen onder een gewicht."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "7a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "7b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg ST1a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "7c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "steunen.bak.1.buiten:steunen.bak.1",
+  "kop": "Steunen in vak 1 bekleden",
+  "beeld": "7d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "8a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST1 komen."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "8b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de steunen ST1 op de bodem, tegen de achter- en de voorwand."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.1",
+  "kop": "Steunen in vak 1 plaatsen",
+  "beeld": "8c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de steunen aan. De bovenkant ligt 66,5 mm boven de bodem."
+ },
+ {
+  "stap": "steunen.bak.2.buiten:steunen.bak.2",
+  "kop": "Steunen in vak 2 bekleden",
+  "beeld": "9a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "steunen.bak.2.buiten:steunen.bak.2",
+  "kop": "Steunen in vak 2 bekleden",
+  "beeld": "9b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg ST2a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "steunen.bak.2.buiten:steunen.bak.2",
+  "kop": "Steunen in vak 2 bekleden",
+  "beeld": "9c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "steunen.bak.2.buiten:steunen.bak.2",
+  "kop": "Steunen in vak 2 bekleden",
+  "beeld": "9d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.2",
+  "kop": "Steunen in vak 2 plaatsen",
+  "beeld": "10a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST2 komen."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.2",
+  "kop": "Steunen in vak 2 plaatsen",
+  "beeld": "10b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de steunen ST2 op de bodem, tegen de achter- en de voorwand."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.2",
+  "kop": "Steunen in vak 2 plaatsen",
+  "beeld": "10c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de steunen aan. De bovenkant ligt 66,5 mm boven de bodem."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "11a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P11 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "11b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg ST3a plat op het vel, op de merktekens."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "11c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw het vel over de bovenrand en wrijf aan."
+ },
+ {
+  "stap": "steunen.bak.3.buiten:steunen.bak.3",
+  "kop": "Steunen in vak 3 bekleden",
+  "beeld": "11d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "12a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST3 komen."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "12b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de steunen ST3 op de bodem, tegen de achter- en de voorwand."
+ },
+ {
+  "stap": "samen.steunenPlaatsen.bak.3",
+  "kop": "Steunen in vak 3 plaatsen",
+  "beeld": "12c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de steunen aan. De bovenkant ligt 66,5 mm boven de bodem."
+ },
+ {
+  "stap": "dekseltje.buiten:dekseltje.boven",
+  "kop": "Dekseltje: bovenkant bekleden",
+  "beeld": "13a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P13 plat naast de plaat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "dekseltje.buiten:dekseltje.boven",
+  "kop": "Dekseltje: bovenkant bekleden",
+  "beeld": "13b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P13 op DS1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "dekseltje.buiten:dekseltje.boven",
+  "kop": "Dekseltje: bovenkant bekleden",
+  "beeld": "13c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange zijden om en wrijf aan."
+ },
+ {
+  "stap": "dekseltje.buiten:dekseltje.boven",
+  "kop": "Dekseltje: bovenkant bekleden",
+  "beeld": "13d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+ },
+ {
+  "stap": "dekseltje.lipje",
+  "kop": "Dekseltje: lipje",
+  "beeld": "14a",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de plaat om."
+ },
+ {
+  "stap": "dekseltje.lipje",
+  "kop": "Dekseltje: lipje",
+  "beeld": "14b",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit."
+ },
+ {
+  "stap": "dekseltje.binnen:dekseltje.onderzijde",
+  "kop": "Dekseltje: onderkant bekleden",
+  "beeld": "15a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "dekseltje.binnen:dekseltje.onderzijde",
+  "kop": "Dekseltje: onderkant bekleden",
+  "beeld": "15b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad."
+ },
+ {
+  "stap": "dekseltje.binnen:dekseltje.onderzijde",
+  "kop": "Dekseltje: onderkant bekleden",
+  "beeld": "15c",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai de plaat terug."
+ },
+ {
+  "stap": "samen.dekseltjePassen.dekseltje",
+  "kop": "Dekseltje passen",
+  "beeld": "16a",
+  "soort": "schuiven",
+  "vanAchter": false,
+  "zin": "Leg het dekseltje op de deksteunen in vak 1, 2 en 3."
+ },
+ {
+  "stap": "samen.dekseltjePassen.dekseltje",
+  "kop": "Dekseltje passen",
+  "beeld": "16b",
+  "soort": "schuiven",
+  "vanAchter": false,
+  "zin": "Klaar: het dekseltje ligt los en vlak in vak 1, 2 en 3."
+ },
+ {
+  "stap": "deksel.skelet",
+  "kop": "Deksel bouwen",
+  "beeld": "17a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg F plat op de tafel."
+ },
+ {
+  "stap": "deksel.skelet",
+  "kop": "Deksel bouwen",
+  "beeld": "17b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijrand van G en zet hem tegen F."
+ },
+ {
+  "stap": "deksel.skelet",
+  "kop": "Deksel bouwen",
+  "beeld": "17c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijrand van H en zet hem tegen F en G."
+ },
+ {
+  "stap": "deksel.skelet",
+  "kop": "Deksel bouwen",
+  "beeld": "17d",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet het deksel met de bodem op het vel, op de merktekens."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flap om de hoek en wrijf aan."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan."
+ },
+ {
+  "stap": "deksel.buiten:deksel.buiten",
+  "kop": "Deksel buiten bekleden",
+  "beeld": "18f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de omslag naar binnen en wrijf aan."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19a",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai het deksel om."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19b",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P6 plat naast het deksel, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P6 glad op de bodem."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de lange wand van vel P6 aan tegen de wand."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de flap van vel P6 aan tegen de wand."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19g",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de korte wand van vel P6 aan tegen de wand."
+ },
+ {
+  "stap": "deksel.binnen:deksel.binnen",
+  "kop": "Deksel binnen bekleden (omgedraaid)",
+  "beeld": "19h",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai het deksel terug."
+ },
+ {
+  "stap": "samen.dekselPassen",
+  "kop": "Deksel passen",
+  "beeld": "20a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet het deksel op de bak."
+ },
+ {
+  "stap": "samen.dekselPassen",
+  "kop": "Deksel passen",
+  "beeld": "20b",
+  "soort": "schuiven",
+  "vanAchter": false,
+  "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "21a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos dicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "21b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos open."
+ }
+]

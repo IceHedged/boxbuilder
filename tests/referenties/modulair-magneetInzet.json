@@ -359,7 +359,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["snij:A", "snij:B", "snij:C", "snij:K1", "snij:K2", "snij:K3", "snij:K4"]
+      "actie": ["snij:A", "snij:B", "snij:B:2", "snij:C", "snij:C:2", "snij:K1", "snij:K2", "snij:K3", "snij:K4"]
      }
     }
    ]
@@ -462,7 +462,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "K4"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "K4", "B2-inkeping0", "B2-inkeping1", "K4-inkeping0", "K4-inkeping1"],
       "actie": ["magneet1", "magneet2", "magneet1-stip", "magneet2-stip"]
      }
     },
@@ -474,7 +474,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2", "K4"],
+      "rest": ["A", "B1", "C1", "C2", "K4", "K4-inkeping0", "K4-inkeping1"],
       "gastheer": ["B2"],
       "actie": ["magneet1", "magneet2", "magneet1-stip", "magneet2-stip"]
      }
@@ -487,7 +487,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "K4", "magneet1", "magneet2"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "K4", "K4-inkeping0", "K4-inkeping1", "magneet1", "magneet2"],
       "actie": ["magneet1k", "magneet2k", "magneet1k-stip", "magneet2k-stip"]
      }
     },
@@ -698,7 +698,7 @@
     {
      "id": "6a",
      "soort": "snijden",
-     "zin": "Snijd inzet uit vouwkarton: de omtrek, 306,5 × 216,5.",
+     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -722,7 +722,7 @@
     {
      "id": "6c",
      "soort": "aandrukken",
-     "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54,25 breed.",
+     "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54 breed.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -747,7 +747,7 @@
     {
      "id": "6e",
      "soort": "vouwen",
-     "zin": "Vouw de vier zijden van inzet haaks om langs de rillijnen.",
+     "zin": "Vouw de vier zijden van VK1 haaks om langs de rillijnen.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -772,7 +772,7 @@
     {
      "id": "6g",
      "soort": "omdraaien",
-     "zin": "Draai inzet om: het plateau boven, de zijden omlaag.",
+     "zin": "Draai VK1 om: het plateau boven, de zijden omlaag.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -792,7 +792,7 @@
     {
      "id": "7a",
      "soort": "plaatsen",
-     "zin": "Zet inzet recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.",
+     "zin": "Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1139,7 +1139,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "1e6b89bd478982f1",
+  "hash": "473e274cb4f24938",
   "stappen": 12,
   "beelden": 57,
   "fouten": []

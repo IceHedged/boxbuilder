@@ -111,11 +111,19 @@ export function plaatToevoeging(p: Pick<Plaat, "gaten" | "uitsparingen">): Tekst
 }
 
 /** H30, OP6: de lengte van de flap aan elke rand van een gat. */
+/** De vier randen van een gat. */
+export type FlapRand = "onder" | "boven" | "links" | "rechts";
+
 export interface Flappen {
   onder: number;
   boven: number;
   links: number;
   rechts: number;
+  /**
+   * HS16, V206 (bouwplan 0.8.8): het gat loopt tot deze rand van de plaat (een opening tot de bovenrand). Daar is geen
+   * flap; de zijflappen eindigen er met een verstek van 45°.
+   */
+  verstek?: "onder" | "boven";
 }
 
 /**
@@ -123,9 +131,17 @@ export interface Flappen {
  * rand). Is de flap langer dan de halve opening (haaks op zijn rand), dan wordt hij ingekort tot de halve opening. Met
  * de rechthoek van de plaat ook ten hoogste t + de afstand tot de plaatrand − 1 (besluit V44).
  */
-export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand, zonder?: keyof Flappen): Flappen {
+export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand, zonder?: FlapRand): Flappen {
+  const basis = basisFlappen(g, t, o, plaat);
+  // HS16 (K9, O1): een gat dat tot de rand van de plaat loopt (boven of onder), heeft daar geen flap; de zijflappen
+  // eindigen er met een verstek van 45° (V206)
+  const tot = gatTotRand(g, plaat);
+  const uit: Flappen = tot ? { ...basis, [tot]: 0, verstek: tot } : basis;
   // DT4, N54 (stap J): aan de scharnierzijde van een deurtje geen flap (het linnen ligt daar; het papier stopt op de rand)
-  if (zonder) return { ...gatFlappen(g, t, o, plaat), [zonder]: 0 };
+  return zonder ? { ...uit, [zonder]: 0 } : uit;
+}
+
+function basisFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o: number, plaat?: PlaatRand): Flappen {
   const f = t + o;
   // besluit V44: de flap gaat om de rand naar de binnenkant en blijft daar 1 mm binnen de plaat (H3): ten hoogste
   // t + de afstand van de opening tot de plaatrand − 1 (de rechthoek van de plaat in dezelfde assen als het gat)
@@ -138,6 +154,14 @@ export function gatFlappen(g: Pick<Gat, "l" | "b"> & Partial<Gat>, t: number, o:
     links: r6(Math.min(f, g.l / 2, rand(x - (plaat?.x0 ?? 0)))),
     rechts: r6(Math.min(f, g.l / 2, rand((plaat?.x1 ?? 0) - x - g.l))),
   };
+}
+
+/** HS16: de rand van de plaat (onder of boven, in de assen van het gat) waar het gat tot loopt; anders undefined. */
+export function gatTotRand(g: Partial<Gat> & Pick<Gat, "b">, plaat?: PlaatRand): "onder" | "boven" | undefined {
+  if (!plaat || g.y === undefined) return undefined;
+  if (Math.abs(g.y - plaat.y0) < 1e-6) return "onder";
+  if (Math.abs(g.y + g.b - plaat.y1) < 1e-6) return "boven";
+  return undefined;
 }
 
 /** H30, OP6, besluit V44: de rechthoek van de plaat rond een gat (in dezelfde assen als het gat). */
@@ -183,12 +207,22 @@ export function gatLijnen(g: Gat, f: Flappen): { vouwlijnen: [P2, P2][]; sneden:
     [p(x1, y1), -1, -1, s(f.boven, f.rechts)],
     [p(x0, y1), 1, -1, s(f.boven, f.links)],
   ];
-  const sneden: [P2, P2][] = hoeken.map(([c, dx, dy, k]) => [c, p(c[0] + dx * k * hl, c[1] + dy * k * hb)]);
+  // HS16, V206: aan de rand zonder flap (het gat loopt tot de rand van de plaat) eindigt elke zijflap met een verstek
+  // van 45°: de diagonaal uit die hoek loopt tot het eind van de zijflap, onder 45°
+  const v = verstekVan(g, f);
+  const sneden: [P2, P2][] = hoeken.map(([c, dx, dy, k], i) => {
+    const hoekV = (f.verstek === "onder" && i < 2) || (f.verstek === "boven" && i >= 2);
+    if (hoekV) return [c, p(c[0] + dx * (i === 0 || i === 3 ? f.links : f.rechts), c[1] + dy * (i === 0 || i === 3 ? v.links : v.rechts))];
+    return [c, p(c[0] + dx * k * hl, c[1] + dy * k * hb)];
+  });
   // de ingekorte flappen: een snede evenwijdig aan de rand, tussen de twee diagonalen
-  if (f.onder < hb - E) sneden.push([p(x0 + (f.onder * g.l) / g.b, y0 + f.onder), p(x1 - (f.onder * g.l) / g.b, y0 + f.onder)]);
-  if (f.rechts < hl - E) sneden.push([p(x1 - f.rechts, y0 + (f.rechts * g.b) / g.l), p(x1 - f.rechts, y1 - (f.rechts * g.b) / g.l)]);
-  if (f.boven < hb - E) sneden.push([p(x1 - (f.boven * g.l) / g.b, y1 - f.boven), p(x0 + (f.boven * g.l) / g.b, y1 - f.boven)]);
-  if (f.links < hl - E) sneden.push([p(x0 + f.links, y1 - (f.links * g.b) / g.l), p(x0 + f.links, y0 + (f.links * g.b) / g.l)]);
+  const ya = (k: "links" | "rechts") => (f.verstek === "onder" ? y0 + v[k] : y0 + (f[k] * g.b) / g.l);
+  const yb = (k: "links" | "rechts") => (f.verstek === "boven" ? y1 - v[k] : y1 - (f[k] * g.b) / g.l);
+  // (HS16: aan de rand van de plaat is geen snede nodig: daar houdt het vel op)
+  if (f.onder < hb - E && f.verstek !== "onder") sneden.push([p(x0 + (f.onder * g.l) / g.b, y0 + f.onder), p(x1 - (f.onder * g.l) / g.b, y0 + f.onder)]);
+  if (f.rechts < hl - E) sneden.push([p(x1 - f.rechts, ya("rechts")), p(x1 - f.rechts, yb("rechts"))]);
+  if (f.boven < hb - E && f.verstek !== "boven") sneden.push([p(x1 - (f.boven * g.l) / g.b, y1 - f.boven), p(x0 + (f.boven * g.l) / g.b, y1 - f.boven)]);
+  if (f.links < hl - E) sneden.push([p(x0 + f.links, yb("links")), p(x0 + f.links, ya("links"))]);
   return { vouwlijnen, sneden };
 }
 
@@ -196,19 +230,34 @@ export function gatLijnen(g: Gat, f: Flappen): { vouwlijnen: [P2, P2][]; sneden:
  * H30, OP6: de vorm van elke flap in het papier (assen van de plaat), van de rand van het gat (de vouwlijn, de eerste
  * twee punten) tot zijn eind. Voor de beelden (de flappen omgevouwen).
  */
-export function flapVormen(g: Gat, f: Flappen): Record<keyof Flappen, P2[]> {
+export function flapVormen(g: Gat, f: Flappen): Record<FlapRand, P2[]> {
   const x0 = g.x;
   const y0 = g.y;
   const x1 = g.x + g.l;
   const y1 = g.y + g.b;
   const p = (x: number, y: number): P2 => [r6(x), r6(y)];
   const k = g.l / g.b;
+  // HS16, V206: aan de rand zonder flap eindigt een zijflap met een verstek van 45°
+  const v = verstekVan(g, f);
+  const ya = (z: "links" | "rechts") => (f.verstek === "onder" ? y0 + v[z] : y0 + f[z] / k);
+  const yb = (z: "links" | "rechts") => (f.verstek === "boven" ? y1 - v[z] : y1 - f[z] / k);
   return {
     onder: [p(x0, y0), p(x1, y0), p(x1 - f.onder * k, y0 + f.onder), p(x0 + f.onder * k, y0 + f.onder)],
     boven: [p(x1, y1), p(x0, y1), p(x0 + f.boven * k, y1 - f.boven), p(x1 - f.boven * k, y1 - f.boven)],
-    links: [p(x0, y1), p(x0, y0), p(x0 + f.links, y0 + f.links / k), p(x0 + f.links, y1 - f.links / k)],
-    rechts: [p(x1, y0), p(x1, y1), p(x1 - f.rechts, y1 - f.rechts / k), p(x1 - f.rechts, y0 + f.rechts / k)],
+    links: [p(x0, y1), p(x0, y0), p(x0 + f.links, ya("links")), p(x0 + f.links, yb("links"))],
+    rechts: [p(x1, y0), p(x1, y1), p(x1 - f.rechts, yb("rechts")), p(x1 - f.rechts, ya("rechts"))],
   };
+}
+
+/**
+ * HS16, V206: hoe ver het verstek van een zijflap langs de rand loopt: 45° (de lengte van de flap), ten hoogste tot de
+ * diagonaal van de flap aan de overkant (bij een laag gat).
+ */
+function verstekVan(g: Pick<Gat, "l" | "b">, f: Flappen): { links: number; rechts: number } {
+  const tegen = f.verstek === "onder" ? f.boven : f.onder;
+  const k = g.l / g.b;
+  const m = (z: number) => Math.max(0, Math.min(z, g.b - z / k, g.b - tegen));
+  return { links: m(f.links), rechts: m(f.rechts) };
 }
 
 /**

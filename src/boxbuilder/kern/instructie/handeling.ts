@@ -111,6 +111,8 @@ export interface BeeldPijl {
    * actiedeel) en wijst naar `naar`; "eind": de pijl eindigt in `naar` (op het doel).
    */
   vast?: "begin" | "eind";
+  /** HS28 (bouwplan 0.8.8, K8): de plaats in de volgorde (1, 2, …) als de pijlen van het beeld een volgorde hebben. */
+  nummer?: number;
 }
 
 /** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */
@@ -143,13 +145,60 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril" | "controleer";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
 /**
  * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
  * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
  */
-export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril"];
+export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril", "controleer"];
+
+/**
+ * HS22, V209 (bouwplan 0.8.8): de zinnen van een proef: de lezer controleert of iets past, loopt, draait of aantrekt.
+ * Elk beeld met een van deze zinnen heeft het symbool "controleer" (BC36). "Haaks" (beeld.haaks) hoort er niet bij: dat
+ * houdt de winkelhaak.
+ */
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+
+/** HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd. */
+export type Staal = "karton" | "papier" | "linnen" | "vouwkarton" | "folie";
+export const STALEN_VAST: readonly Staal[] = ["karton", "papier", "linnen"];
+/** HS21: de pijlsoorten die altijd in de legenda staan; "heenEnTerug" alleen als de handleiding hem gebruikt (MH9). */
+export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "draai"];
+/** De groep van de folie over een venster (`modulair/module/venster.ts`, GROEP_FOLIE). */
+const GROEP_FOLIE_BEELD = "folie";
+
+/** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+  const beelden = model.stappen.flatMap((s) => s.beelden);
+  const symbolen = new Set<SymboolSoort>();
+  const pijlen = new Set<PijlSoort>();
+  const stalen = new Set<Staal>();
+  for (const b of beelden) {
+    for (const x of b.symbolen) symbolen.add(x.soort);
+    for (const p of b.pijlen) pijlen.add(p.soort);
+    for (const d of b.delen) {
+      if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
+      else if (d.blok.materiaal === "karton") stalen.add("karton");
+      for (const x of d.bekleed ?? []) if (x.materiaal.soort !== "karton") stalen.add(x.materiaal.rol === "vouwkarton" ? "vouwkarton" : x.materiaal.soort);
+    }
+    for (const p of b.papier) stalen.add(p.materiaal.rol === "vouwkarton" ? "vouwkarton" : p.materiaal.soort);
+  }
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen] };
+}
+
+/**
+ * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
+ * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
+ */
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+  const g = gebruiktInBeelden(model);
+  return {
+    symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
+    pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
+    stalen: [...STALEN_VAST, ...(["vouwkarton", "folie"] as const).filter((x) => g.stalen.includes(x))],
+  };
+}
 
 export interface BeeldSymbool {
   soort: SymboolSoort;
@@ -216,6 +265,11 @@ export interface Beeld {
   papierMetActie?: true;
   pijlen: BeeldPijl[];
   richtlijnen: Richtlijn[];
+  /**
+   * HS23, V212 (bouwplan 0.8.8): de middenlijn van een deel (wereld), voor een maat "uit het midden": een streep-punt-
+   * lijn over het deel; de tekenlaag verlengt haar 2 mm voorbij elke rand.
+   */
+  middenlijnen?: Richtlijn[];
   maten: BeeldMaat[];
   symbolen: BeeldSymbool[];
   loep?: Loep;
@@ -223,6 +277,10 @@ export interface Beeld {
   loepDelen?: string[];
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
+  /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
+  loepMin?: number;
+  /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
+  loepAantal?: number;
   beweging?: Beweging;
   /** HM6: het doelvak (streeplijn in de actiekleur) met een nummer. */
   vak?: { punten: Vec3[]; nummer?: string };

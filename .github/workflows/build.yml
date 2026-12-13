@@ -6,14 +6,53 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Bouwplan 0.8.8, SD18 (K5): een pull request met alleen documenten start geen run
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
+
 
 permissions:
   contents: write # nodig om bij een tag de release te maken
 
 jobs:
+  # SD18: paths-ignore kijkt bij een pull request naar de hele diff van het pull request. Deze job kijkt naar de push
+  # zelf: verandert zij alleen documenten (docs/** of *.md), dan bouwt de run niets (en breekt hij niets af).
+  wijziging:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.kijk.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: kijk
+        shell: bash
+        env:
+          VOOR: ${{ github.event.before }}
+          NA: ${{ github.event.after }}
+        run: |
+          # alleen een nieuwe push naar een pull request kan "alleen documenten" zijn; al het andere bouwt
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.action }}" != "synchronize" ] || [ -z "$VOOR" ] || ! git cat-file -e "$VOOR^{commit}" 2>/dev/null || ! git cat-file -e "$NA^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$VOOR" "$NA" | grep -qvE '^docs/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+          git diff --name-only "$VOOR" "$NA" 2>/dev/null | head -20 || true
+
   bouwen:
+    needs: wijziging
+    if: needs.wijziging.outputs.code == 'true'
+    # SD18: een nieuwe push naar een pull request breekt de lopende bouw van dezelfde branch af. Een push naar main en
+    # een tag draaien altijd helemaal (een eigen groep per run). Een push met alleen documenten bouwt niet en breekt
+    # dus ook niets af.
+    concurrency:
+      group: bouwen-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5

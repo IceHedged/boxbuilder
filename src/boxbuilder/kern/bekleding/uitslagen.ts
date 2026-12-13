@@ -20,6 +20,7 @@ import {
   rechthoekDeel,
   kraagvel,
   schotpapier,
+  schotpapierUitstek,
   legplankPapier,
   veelhoekKraagPapier,
   spiegel,
@@ -252,7 +253,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     case "schotpapier": {
       const delen: PapierDeel[] = [];
       for (const s of v.extra?.schotten ?? []) {
-        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
+        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
       }
       return { opties: enkel("rechthoek", delen), meldingen };
     }

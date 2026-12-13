@@ -1,15 +1,11 @@
 // H27, bouwplan 0.8.5 MU11 (AR9): de web worker van de controle tijdens het ontwerpen. Hij rekent het ontwerp uit
 // (`berekenTemplate`), maakt het beeldmodel en draait de beeldcontrole: dezelfde proef als de matrix
-// (kern/instructie/proef.ts, G6: geen tweede weg naar een oordeel). De kern heeft geen DOM; de tekenlaag geeft alleen
-// de zin als tekst, de volgorde van de vlakken en het aantal regels.
-import { getal, vertaal, vul, type Sleutel, type Taal } from "../../../i18n";
-import { oordeel, type ProefFout } from "../../kern/instructie/proef";
-import { veelhoekenVan } from "../../kern/instructie/raster";
+// (kern/instructie/proef.ts, G6: geen tweede weg naar een oordeel). Het rekenen staat in handleidingoordeel.ts
+// (bouwplan 0.8.8, SD24: de meetopdracht `npm run meet` gebruikt dezelfde functie).
+import type { Taal } from "../../../i18n";
+import type { ProefFout } from "../../kern/instructie/proef";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { berekenTemplate } from "../../kern/templates";
-import { bspStukken } from "../../teken/bsp";
-import { breek, type HandleidingTeksten } from "../../teken/handleiding";
-import { BLAD, zinTekst } from "../../teken/stapblad";
+import { werkerOordeel } from "./handleidingoordeel";
 
 export interface ControleVraag {
   nr: number;
@@ -24,13 +20,7 @@ werker.onmessage = (e) => {
   const { nr, ontwerp, taal } = e.data;
   try {
     const t0 = performance.now();
-    const tk: HandleidingTeksten = { t: (sleutel, waarden) => vul(vertaal(taal, sleutel as Sleutel), waarden ?? {}), g: (n) => getal(taal, n) };
-    const u = oordeel(ontwerp, berekenTemplate(ontwerp), {
-      tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
-      volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
-      // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
-      regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
-    });
+    const u = werkerOordeel(ontwerp, taal);
     werker.postMessage({ nr, ...u, ms: Math.round(performance.now() - t0) });
   } catch {
     werker.postMessage({ nr, mislukt: true });

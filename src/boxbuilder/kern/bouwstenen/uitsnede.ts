@@ -56,6 +56,16 @@ export const UITSNEDE = {
   stukken: 64,
 } as const;
 
+/**
+ * HS14, V146: de straal waarmee de kern een uitsnede tekent. Een afgeronde rechthoek zonder eigen straal: 5; een veelhoek
+ * zonder eigen straal: 0; een rechthoek en een ellips hebben geen straal (0). De uitsnede-editor toont deze waarde.
+ */
+export function straalVan(u: Pick<Uitsnede, "vorm" | "straal">): number {
+  if (u.vorm === "afgerond") return u.straal ?? UITSNEDE.straal;
+  if (u.vorm === "veelhoek") return u.straal ?? 0;
+  return 0;
+}
+
 /** IZ6: een lip, plat in het plateau: de vouwlijn (de rillijn) en de vorm; `lengte` van de vouw tot de punt. */
 export interface Lip {
   vouw: [Punt, Punt];
@@ -269,11 +279,11 @@ export function uitsnedeGeometrie(u: Uitsnede, hoogte: number): UitsnedeGeometri
 
   // K10: een veelhoek is alleen open; de punten zijn ten opzichte van het midden
   if (u.vorm === "veelhoek") {
-    const p = afgerondeVeelhoek((u.punten ?? []).map(([x, y]) => [x, y] as Punt), u.straal ?? 0);
+    const p = afgerondeVeelhoek((u.punten ?? []).map(([x, y]) => [x, y] as Punt), straalVan(u));
     // IZ8 (voorlopig, V159): de veelhoek krijgt geen vingeruitsparing (zij heeft geen vaste korte rand)
     return uit({ omtrek: p, snij: [dicht(p)], ril: [], gaten: [p], lippen: [] });
   }
-  const s = u.vorm === "rechthoek" ? afgerondeRechthoek(L, B, 0) : u.vorm === "afgerond" ? afgerondeRechthoek(L, B, u.straal ?? UITSNEDE.straal) : ellips(L, B);
+  const s = u.vorm === "rechthoek" ? afgerondeRechthoek(L, B, 0) : u.vorm === "afgerond" ? afgerondeRechthoek(L, B, straalVan(u)) : ellips(L, B);
   const v = u.vinger ? metVinger(s, [L / 2, 0]) : undefined;
   const omtrek = v ? v.rand : s;
 
@@ -290,7 +300,7 @@ export function uitsnedeGeometrie(u: Uitsnede, hoogte: number): UitsnedeGeometri
   }
   if (u.vorm === "rechthoek" || u.vorm === "afgerond") {
     // K10, IZ6: H-snede: twee lippen langs de lange zijden; rillijnen langs de rechte lange zijden
-    const r = u.vorm === "afgerond" ? Math.min(u.straal ?? UITSNEDE.straal, L / 2, B / 2) : 0;
+    const r = u.vorm === "afgerond" ? Math.min(straalVan(u), L / 2, B / 2) : 0;
     const lip = Math.min(B / 2, lipMax);
     const onder: [Punt, Punt] = [[-L / 2 + r, -B / 2], [L / 2 - r, -B / 2]];
     const boven: [Punt, Punt] = [[L / 2 - r, B / 2], [-L / 2 + r, B / 2]];

@@ -1,0 +1,35 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "27.svg",
+    "stap": "samen.aanslagPlaatsen.deurtje",
+    "kop": "Deurtje: aanslag plaatsen",
+    "beeld": "21c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de aanslag aan en laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "27.svg",
+    "stap": "samen.aanslagPlaatsen.deurtje",
+    "kop": "Deurtje: aanslag plaatsen",
+    "beeld": "21a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de bak, op de plaats van de aanslag."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "27.svg",
+    "stap": "samen.aanslagPlaatsen.deurtje",
+    "kop": "Deurtje: aanslag plaatsen",
+    "beeld": "21b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet aanslag AS1 tegen de wand; 22 mm steekt voor de opening uit."
+  }
+]

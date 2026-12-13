@@ -1,5 +1,7 @@
 // Pagina's van de handleiding (H20) als SVG, A4 liggend (297 × 210 mm): voorblad en snijoverzicht, en de tekst-
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
+import { breedtePt } from "../../gedeeld/lettertype/maten";
+import { symboolSvg } from "./symbolen";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
@@ -180,6 +182,13 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
   // GB4: een kolom "Vel" met de nummers van de vellen waar het deel op ligt
   const kol = vellen ? [0, 16, 48, 70, 78, 85, 93] : [0, 20, 58, 80, 89, 97];
   const koppen = (vellen ? ["code", "naam", "maat", "aantal", "dikte", "vel", "loop"] : ["code", "naam", "maat", "aantal", "dikte", "loop"]).map((k) => tk.t(`snijoverzicht.${k}`));
+  // bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): een kop die breder is dan zijn kolom ("Thickness") schuift de
+  // volgende kolommen op, met 1 mm lucht; past elke kop (zoals in het Nederlands), dan blijven de kolommen gelijk
+  for (let i = 1; i < koppen.length; i++) {
+    const eind = kol[i - 1]! + koppen[i - 1]!.length * 2.4 * 0.5;
+    const schuif = eind + 1 - kol[i]!;
+    if (schuif > 1) for (let j = i; j < kol.length; j++) kol[j] = kol[j]! + schuif;
+  }
   koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
   y += 4;
   for (const r of regels) {
@@ -196,6 +205,12 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
   }
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, `${naam} – ${kop}`);
+}
+
+/** HL2: de naam van een papiersoort op het voorblad; linnen met "(linnen)" erachter, behalve als het al zo heet (stap I, bouwplan 0.8.8: was "Linnen (linnen)", "Cloth (cloth)"). */
+export function papierNaam(p: { naam: string; linnen?: boolean }, tk: HandleidingTeksten): string {
+  const soort = tk.t("papier.soortLinnen");
+  return p.linnen && p.naam.toLowerCase() !== soort.toLowerCase() ? `${p.naam} (${soort})` : p.naam;
 }
 
 /** HL2: voorblad: isometrie dicht en open, buitenmaat, stuklijst karton, papier per paletrol, linnen, overige materialen. */
@@ -227,7 +242,11 @@ export function voorbladTemplate(
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
     const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
-    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
+    const regel = `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}`;
+    uit.push(tekst(MARGE, y, regel, grootte));
+    // HS21 (bouwplan 0.8.8, blinde lezer L-1): "meet na" is het getekende symbool van de legenda (de liniaal met het
+    // vinkje), niet het teken ⟲ (dat las als "omdraaien")
+    if (d.meetNa) uit.push(symboolSvg("meetNa", MARGE + breedtePt(regel, "Libron", grootte) + 1.2, y - grootte * 1.05, grootte * 1.3, { actie: ACCENT, lijm: ACCENT }));
     if (d.eigenMaat && d.parameter) {
       // H14, E4: icoon van de uitzondering en de parametrische maat
       uit.push(tekst(MARGE - 4, y, "◆", grootte, `fill="${ACCENT}"`));
@@ -241,7 +260,7 @@ export function voorbladTemplate(
     y += 5;
     for (const p of papier) {
       uit.push(`<circle cx="${MARGE + 1.2}" cy="${n3(y - 1)}" r="1.2" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
-      uit.push(tekst(MARGE + 4, y, `${p.naam}${p.linnen ? ` (${tk.t("papier.soortLinnen")})` : ""}`, 2.6, 'font-weight="bold"'));
+      uit.push(tekst(MARGE + 4, y, papierNaam(p, tk), 2.6, 'font-weight="bold"'));
       uit.push(tekst(MARGE + 52, y, tk.t("stuklijst.oppervlak", { cm2: g(p.oppervlak) }), 2.6));
       uit.push(tekst(MARGE + 76, y, p.vellen, 2.6));
       y += 3.6;

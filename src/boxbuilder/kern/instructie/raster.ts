@@ -133,6 +133,15 @@ export function rondGat(punten: Vec3[], vouw: boolean[] | undefined, gaten: Vec3
 
 /** Alle veelhoeken van een beeld (wereld): de zijvlakken van de delen en de vellen papier. */
 export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
+  // SD13, G19: binnen `metZichtGeheugen` één keer per beeld (de aanroepers lezen alleen)
+  const oud = geheugen?.vlakken.get(b);
+  if (oud) return oud;
+  const uit = veelhoekenRekenen(b);
+  geheugen?.vlakken.set(b, uit);
+  return uit;
+}
+
+function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const naden = strookNaden(b.delen);
   // H30, OP7: een plaat met een gat (blokken met hetzelfde stuk) is één plaat: geen vlakken binnenin, geen naad
@@ -238,6 +247,56 @@ function binnen(p: { x: number; y: number }[], x: number, y: number): boolean {
   return in_;
 }
 
+/** De omhullende rechthoek van een veelhoek op papier (SD14 b). */
+interface Doos2 {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+function doos2(p: { x: number; y: number }[]): Doos2 {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const q of p) {
+    if (q.x < minX) minX = q.x;
+    if (q.x > maxX) maxX = q.x;
+    if (q.y < minY) minY = q.y;
+    if (q.y > maxY) maxY = q.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
+/**
+ * SD14 b (bouwplan 0.8.8): `binnen`, maar eerst de omhullende rechthoek: dezelfde uitkomst (G15). Onder de rechthoek
+ * (y < minY) of erop of erboven (y ≥ maxY) kruist geen rand de rij: `binnen` is onwaar. Links van de rechthoek ligt
+ * elke kruising rechts van x, en een gesloten veelhoek heeft een even aantal kruisingen per rij; rechts ervan ligt
+ * geen kruising rechts van x. De marge van 1e-6 mm vangt de afronding van de kruising op.
+ */
+function binnenDoos(p: { x: number; y: number }[], d: Doos2, x: number, y: number): boolean {
+  if (y < d.minY || y >= d.maxY || x < d.minX - 1e-6 || x > d.maxX + 1e-6) return false;
+  return binnen(p, x, y);
+}
+
+/**
+ * SD14 b (bouwplan 0.8.8): een grof rooster over het papier; per vak de veelhoeken (index, oplopend) waarvan de
+ * rechthoek (met de marge van `binnenDoos`) het vak raakt. Een punt buiten die rechthoek geeft in `binnenDoos` altijd
+ * onwaar: wie alleen de veelhoeken van het vak van het punt bekijkt, in dezelfde volgorde, krijgt dezelfde uitkomst.
+ */
+function maakRooster(dozen: Doos2[], om: { minX: number; minY: number; maxX: number; maxY: number }, n = 24): (x: number, y: number) => number[] {
+  const bx = Math.max(om.maxX - om.minX, 1e-9) / n;
+  const by = Math.max(om.maxY - om.minY, 1e-9) / n;
+  const ix = (x: number) => Math.min(n - 1, Math.max(0, Math.floor((x - om.minX) / bx)));
+  const iy = (y: number) => Math.min(n - 1, Math.max(0, Math.floor((y - om.minY) / by)));
+  const vak: number[][] = Array.from({ length: n * n }, () => []);
+  dozen.forEach((d, j) => {
+    if (!(d.minX <= d.maxX && d.minY <= d.maxY)) return; // een lege veelhoek: nooit binnen
+    for (let gy = iy(d.minY); gy <= iy(d.maxY); gy++) for (let gx = ix(d.minX - 1e-6); gx <= ix(d.maxX + 1e-6); gx++) vak[gy * n + gx]!.push(j);
+  });
+  return (x, y) => vak[iy(y) * n + ix(x)]!;
+}
+
 /** De diepte van een vlakke veelhoek als functie van (x, y) op papier. */
 export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
   const n = v.normaal;
@@ -273,7 +332,7 @@ export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
  * Een z-buffer van de veelhoeken in camera k. `mee` bepaalt welke veelhoeken meedoen (standaard: alles behalve de
  * geesten, KH5). `kader` = het gebied op papier (vóór schalen); standaard de omhulling van alle veelhoeken.
  */
-export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; mee?: (v: Veelhoek) => boolean; kader?: { minX: number; minY: number; maxX: number; maxY: number } } = {}): Raster {
+export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; mee?: (v: Veelhoek) => boolean; kader?: { minX: number; minY: number; maxX: number; maxY: number }; /** SD14 a: alleen deze vakjes (de rest blijft −1). */ vakken?: Vakken } = {}): Raster {
   const mee = opties.mee ?? ((v: Veelhoek) => !v.geest);
   const lijst = vh.map((v) => inCamera(v, k)).filter((v) => mee(v) && zichtbaarVanKijker(v));
   const kader = opties.kader ?? omhullingOpPapier(lijst);
@@ -286,15 +345,35 @@ export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; m
   lijst.forEach((v, i) => {
     const p2 = v.punten.map(projecteer);
     const dz = diepteFunctie(v);
-    const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - kader.minX) / stap));
-    const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - kader.minX) / stap));
-    const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - kader.minY) / stap));
-    const y1 = Math.min(ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - kader.minY) / stap));
+    const v_ = opties.vakken;
+    const x0 = Math.max(v_ ? v_.x0 : 0, Math.floor((Math.min(...p2.map((p) => p.x)) - kader.minX) / stap));
+    const x1 = Math.min(v_ ? v_.x1 : nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - kader.minX) / stap));
+    const y0 = Math.max(v_ ? v_.y0 : 0, Math.floor((Math.min(...p2.map((p) => p.y)) - kader.minY) / stap));
+    const y1 = Math.min(v_ ? v_.y1 : ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - kader.minY) / stap));
+    // SD14 a (bouwplan 0.8.8): vullen per rij. De kruisingen van de rij met de randen worden één keer berekend, met
+    // dezelfde vergelijking en dezelfde formule als `binnen`; een vakje ligt binnen als het aantal kruisingen rechts
+    // ervan (x < kruising) oneven is. Elk vakje krijgt zo precies dezelfde uitkomst als `binnen(p2, x, y)` (G15).
+    const kruis: number[] = [];
     for (let gy = y0; gy <= y1; gy++) {
+      const y = kader.minY + gy * stap;
+      kruis.length = 0;
+      for (let a_ = 0, b_ = p2.length - 1; a_ < p2.length; b_ = a_++) {
+        const a = p2[a_]!;
+        const b = p2[b_]!;
+        if (a.y > y !== b.y > y) {
+          const xk = ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+          // een kruising NaN telt in `binnen` nooit (x < NaN is onwaar)
+          if (!Number.isNaN(xk)) kruis.push(xk);
+        }
+      }
+      if (kruis.length === 0) continue;
+      kruis.sort((p, q) => p - q);
+      let links = 0; // het aantal kruisingen ≤ x
       for (let gx = x0; gx <= x1; gx++) {
         const x = kader.minX + gx * stap;
-        const y = kader.minY + gy * stap;
-        if (!binnen(p2, x, y)) continue;
+        while (links < kruis.length && kruis[links]! <= x) links++;
+        if (links === kruis.length) break;
+        if (((kruis.length - links) & 1) === 0) continue;
         const d = dz(x, y);
         const c = gy * nx + gx;
         if (d > best[c]! + 1e-6) {
@@ -305,6 +384,123 @@ export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; m
     }
   });
   return { nx, ny, stap, minX: kader.minX, minY: kader.minY, winnaar, lijst };
+}
+
+/** SD14 a: een rechthoek van vakjes van een raster (gx van x0 tot en met x1, gy van y0 tot en met y1). */
+export interface Vakken {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+/** HS25: een code staat op een stuk van ten minste zoveel mm² op papier (zoals `teken/beeld.ts`). */
+export const CODE_OPP = 30;
+/** HS25 (blinde lezer F-5, J-6): een klein deel dat (bijna) vrij ligt, is ook te zien: ten minste zoveel mm² … */
+export const CODE_MIN = 5;
+/** … en ten minste dit deel van zijn eigen oppervlak op papier. */
+export const CODE_HEEL = 0.8;
+/** HS25 (BT12a): van een groot deel ligt ten minste dit deel vooraan; de rand van een wand achter een andere niet. */
+export const CODE_DEEL = 0.05;
+
+/**
+ * HS25, BC38: een deel is te zien als er ten minste CODE_OPP van vooraan ligt en dat ten minste CODE_DEEL van het deel
+ * is, of als het klein is en (bijna) vrij ligt.
+ */
+export function teZien(zicht: number, eigen: number): boolean {
+  return (zicht >= CODE_OPP && zicht >= CODE_DEEL * eigen) || (zicht >= CODE_MIN && zicht >= CODE_HEEL * eigen);
+}
+
+/**
+ * HS25: per kartondeel zijn eigen oppervlak op papier (mm²), alsof niets ervoor ligt: de som van de vlakken naar de
+ * kijker toe (bij een blok overlappen die niet).
+ */
+export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
+  const oud = geheugen?.eigen.get(b);
+  if (oud) return oud;
+  const uit = eigenKartonRekenen(b);
+  geheugen?.eigen.set(b, uit);
+  return uit;
+}
+
+/**
+ * SD13 (bouwplan 0.8.8, stap H, G19): tijdens één proef verandert het beeldmodel niet meer; BC38 en BC39 (de tekening)
+ * rekenen het zicht van een beeld dan één keer. Buiten `metZichtGeheugen` wordt niets onthouden. Dezelfde uitkomst.
+ */
+let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]> } | undefined;
+export function metZichtGeheugen<T>(f: () => T): T {
+  const oud = geheugen;
+  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap() };
+  try {
+    return f();
+  } finally {
+    geheugen = oud;
+  }
+}
+
+function eigenKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
+  const schaal = b.schaal ?? 1;
+  const opp = new Map<string, number>();
+  for (const v0 of veelhoekenVan(b)) {
+    if (v0.id.startsWith("papier:") || v0.geest || v0.id.startsWith("gleuf:")) continue;
+    const v = inCamera(v0, b.camera);
+    if (!zichtbaarVanKijker(v)) continue;
+    const p = v.punten.map(projecteer);
+    let a = 0;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j]!.x - p[i]!.x) * (p[j]!.y + p[i]!.y);
+    opp.set(v.deel, (opp.get(v.deel) ?? 0) + (Math.abs(a) / 2) * schaal * schaal);
+  }
+  return opp;
+}
+
+
+/**
+ * HS25, BC38 (bouwplan 0.8.8): per deel het oppervlak (mm² op papier) waar karton van dat deel vooraan ligt. Papier telt
+ * niet mee (een code staat ook op het karton onder vast papier, BT12a), geesten en de banden van een gleuf ook niet.
+ */
+export function zichtbaarKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">, raster = 160): Map<string, number> {
+  const oud = raster === 160 ? geheugen?.zicht.get(b) : undefined;
+  if (oud) return oud;
+  const uit = zichtbaarKartonRekenen(b, raster);
+  if (raster === 160) geheugen?.zicht.set(b, uit);
+  return uit;
+}
+
+function zichtbaarKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">, raster: number): Map<string, number> {
+  const vh = veelhoekenVan(b).filter((v) => !v.id.startsWith("papier:") && !v.geest && !v.id.startsWith("gleuf:"));
+  const r = maakRaster(vh, b.camera, { raster });
+  const schaal = b.schaal ?? 1;
+  const cel = r.stap * r.stap * schaal * schaal;
+  const opp = new Map<string, number>();
+  for (let c = 0; c < r.winnaar.length; c++) {
+    const w = r.winnaar[c]!;
+    if (w < 0) continue;
+    const deel = r.lijst[w]!.deel;
+    opp.set(deel, (opp.get(deel) ?? 0) + cel);
+  }
+  return opp;
+}
+
+/**
+ * SD14 a (bouwplan 0.8.8): de vakjes van een raster waar iets ligt (winnaar ≥ 0), als rechthoek; geen: undefined.
+ * Wie alleen deze vakjes telt (`zichtDeel`, `maakGeesten`), vult het volle raster alleen daar: per vakje dezelfde
+ * winnaar, want het kader, de stap en de volgorde van de veelhoeken zijn gelijk (G15).
+ */
+export function gevuldeVakken(r: Raster): Vakken | undefined {
+  let x0 = Infinity;
+  let x1 = -1;
+  let y0 = Infinity;
+  let y1 = -1;
+  for (let c = 0; c < r.winnaar.length; c++) {
+    if (r.winnaar[c]! < 0) continue;
+    const gx = c % r.nx;
+    const gy = (c - gx) / r.nx;
+    if (gx < x0) x0 = gx;
+    if (gx > x1) x1 = gx;
+    if (gy < y0) y0 = gy;
+    if (gy > y1) y1 = gy;
+  }
+  return x1 < 0 ? undefined : { x0, x1, y0, y1 };
 }
 
 export function omhullingOpPapier(lijst: Pick<Veelhoek, "punten">[]): { minX: number; minY: number; maxX: number; maxY: number } {
@@ -333,8 +529,11 @@ export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kij
   const doelen = vh.filter(doel);
   if (doelen.length === 0) return 1;
   const kader = omhullingOpPapier(vh.map((v) => inCamera(v, k)));
-  const alles = maakRaster(vh, k, { raster, kader, mee: (v) => !v.geest || doel(v) });
   const alleen = maakRaster(doelen, k, { raster, kader, mee: () => true });
+  // SD14 a: alleen de vakjes waar het doel ligt tellen; daar is het volle raster gelijk aan dat van v0.8.7
+  const vakken = gevuldeVakken(alleen);
+  if (!vakken) return 1;
+  const alles = maakRaster(vh, k, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
   let totaal = 0;
   let zicht = 0;
   for (let c = 0; c < alleen.winnaar.length; c++) {
@@ -347,6 +546,26 @@ export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kij
 }
 
 /** De afstand (op papier, vóór schalen) van een punt tot de dichtstbijzijnde rand van een veelhoek op papier. */
+/**
+ * G19 (bouwplan 0.8.8): ligt (x, y) dichter dan `rand` bij een rand van de veelhoek? Zoals `randAfstand(…) < rand`,
+ * met het kwadraat van de afstand (zonder wortel) en klaar bij de eerste rand.
+ */
+function opDeRand(p2: { x: number; y: number }[], x: number, y: number, rand: number): boolean {
+  const r2 = rand * rand;
+  for (let i = 0; i < p2.length; i++) {
+    const a = p2[i]!;
+    const b = p2[(i + 1) % p2.length]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+    const ex = a.x + dx * t - x;
+    const ey = a.y + dy * t - y;
+    if (ex * ex + ey * ey < r2) return true;
+  }
+  return false;
+}
+
 export function randAfstand(p2: { x: number; y: number }[], x: number, y: number): number {
   let best = Infinity;
   for (let i = 0; i < p2.length; i++) {
@@ -372,8 +591,10 @@ export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { pu
   const lijst = vh.map((v) => inCamera(v, k)).filter((v) => !v.geest && zichtbaarVanKijker(v));
   const plaats = new Map(volgorde.map((id, i) => [id, i]));
   const p2 = lijst.map((v) => v.punten.map(projecteer));
+  const d2 = p2.map(doos2);
   const dz = lijst.map(diepteFunctie);
   const om = omhullingOpPapier(lijst);
+  const rooster = maakRooster(d2, om);
   let zaad = opties.zaad ?? 12345;
   const willekeurig = () => {
     zaad = (zaad * 1103515245 + 12345) % 2147483648;
@@ -389,9 +610,13 @@ export function orakel(vh: Veelhoek[], volgorde: string[], k: Kijk, opties: { pu
     let wp = -1;
     let bp = -Infinity;
     let opRand = false;
-    for (let j = 0; j < lijst.length; j++) {
-      if (!binnen(p2[j]!, x, y)) continue;
-      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+    for (const j of rooster(x, y)) {
+      if (!binnenDoos(p2[j]!, d2[j]!, x, y)) continue;
+      // G19 (bouwplan 0.8.8): een punt op een rand telt niet mee; is er één rand dichtbij, dan is de rest niet nodig
+      if (opDeRand(p2[j]!, x, y, rand)) {
+        opRand = true;
+        break;
+      }
       const d = dz[j]!(x, y);
       if (d > bz) {
         bz = d;
@@ -433,8 +658,12 @@ export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: 
   const lijst = vh.map((v) => inCamera(v, k)).filter((v) => !v.geest && zichtbaarVanKijker(v));
   const p2 = lijst.map((v) => v.punten.map(projecteer));
   const dz = lijst.map(diepteFunctie);
+  const d2 = p2.map(doos2);
   const s2 = stukken.map((s) => s.punten.map(projecteer));
+  const sd2 = s2.map(doos2);
   const om = omhullingOpPapier(lijst);
+  const rooster = maakRooster(d2, om);
+  const roosterS = maakRooster(sd2, om);
   let zaad = opties.zaad ?? 12345;
   const willekeurig = () => {
     zaad = (zaad * 1103515245 + 12345) % 2147483648;
@@ -448,9 +677,13 @@ export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: 
     let wz = -1;
     let bz = -Infinity;
     let opRand = false;
-    for (let j = 0; j < lijst.length; j++) {
-      if (!binnen(p2[j]!, x, y)) continue;
-      if (randAfstand(p2[j]!, x, y) < rand) opRand = true;
+    for (const j of rooster(x, y)) {
+      if (!binnenDoos(p2[j]!, d2[j]!, x, y)) continue;
+      // G19 (bouwplan 0.8.8): een punt op een rand telt niet mee; is er één rand dichtbij, dan is de rest niet nodig
+      if (opDeRand(p2[j]!, x, y, rand)) {
+        opRand = true;
+        break;
+      }
       const d = dz[j]!(x, y);
       if (d > bz) {
         bz = d;
@@ -459,8 +692,10 @@ export function orakelStukken(vh: Veelhoek[], stukken: Stuk[], k: Kijk, opties: 
     }
     if (wz < 0 || opRand) continue;
     let wp = -1;
-    for (let j = stukken.length - 1; j >= 0; j--) {
-      if (!stukken[j]!.geest && binnen(s2[j]!, x, y)) {
+    const vs = roosterS(x, y);
+    for (let t = vs.length - 1; t >= 0; t--) {
+      const j = vs[t]!;
+      if (!stukken[j]!.geest && binnenDoos(s2[j]!, sd2[j]!, x, y)) {
         wp = j;
         break;
       }

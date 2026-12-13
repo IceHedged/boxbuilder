@@ -231,22 +231,22 @@ describe("IZ8: de vingeruitsparing en de controles", () => {
     expect(inzetKaders(leeg, {}, [u]).map((x) => x.code)).toEqual(["inzetStraal"]);
     expect(inzetKaders(leeg, {}, [{ ...u, straal: 1.5 }])).toEqual([]);
   });
-  it("de uitslag past op het vel: 306,5 × 216,5 op 500 × 700; te groot: melding", () => {
+  it("de uitslag past op het vel: 306 × 216 (HS15) op 500 × 700; te groot: melding", () => {
     const vel = { breedte: 500, hoogte: 700, looprichting: "hoogte" as const };
     expect(inzetKaders(magneet, {}, [], vel)).toEqual([]);
     expect(inzetKaders({ lengte: 600, breedte: 450, hoogte: 69.8 }, {}, [], vel).map((x) => x.code)).toEqual(["inzetVel"]);
   });
   it("V147: past de uitslag alleen gedraaid (de rillijnen dwars op de looprichting): melding", () => {
-    // uitslag 306,5 × 216,5 op een vel van 320 × 240 met de looprichting langs de korte zijde (240): alleen gedraaid
+    // uitslag 306 × 216 (HS15) op een vel van 320 × 240 met de looprichting langs de korte zijde (240): alleen gedraaid
     expect(inzetKaders(magneet, {}, [], { breedte: 320, hoogte: 240, looprichting: "hoogte" }).map((x) => x.code)).toEqual(["inzetLooprichting"]);
     expect(inzetKaders(magneet, {}, [], { breedte: 320, hoogte: 240, looprichting: "breedte" })).toEqual([]);
   });
 });
 
 describe("IZ15 (INV8) en IZ9: de uitslag met uitsnedes", () => {
-  it("de omtrek van de uitslag 306,5 × 216,5 heeft 1 lus en 0 kruisingen; de uitsnede ligt 38 en 33 van de rillijnen", () => {
+  it("de omtrek van de uitslag 306 × 216 (HS15) heeft 1 lus en 0 kruisingen; de uitsnede ligt 38 en 33 van de rillijnen", () => {
     const { uitslag } = magneetInzet();
-    expect([uitslag.lengte, uitslag.breedte]).toEqual([306.5, 216.5]);
+    expect([uitslag.lengte, uitslag.breedte]).toEqual([306, 216]);
     expect(zelfKruisend(uitslag.omtrek)).toBe(false);
     expect([uitslag.uitsnedes[0]!.links, uitslag.uitsnedes[0]!.voor, uitslag.uitsnedes[0]!.l, uitslag.uitsnedes[0]!.b]).toEqual([38, 33, 122, 42]);
   });
@@ -255,8 +255,8 @@ describe("IZ15 (INV8) en IZ9: de uitslag met uitsnedes", () => {
     const s = uitslag.uitsnedes[0]!;
     expect(s.ril).toHaveLength(2);
     expect(s.snij.length).toBeGreaterThan(0);
-    // in de coördinaten van de uitslag: de uitsnede begint 38 rechts van de rillijn (54,25 + 38)
-    expect(r2(Math.min(...s.snij.flat().map((p) => p[0])))).toBe(r2(54.25 + 38));
+    // in de coördinaten van de uitslag: de uitsnede begint 38 rechts van de rillijn (54 + 38; HS15)
+    expect(r2(Math.min(...s.snij.flat().map((p) => p[0])))).toBe(r2(54 + 38));
   });
 });
 

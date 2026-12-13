@@ -532,7 +532,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["snij:A", "snij:B", "snij:C", "snij:K1", "snij:K2", "snij:K3", "snij:K4", "snij:WB1", "snij:ST1", "snij:TB1", "snij:LB1", "snij:LV1", "snij:LZ1"]
+      "actie": ["snij:A", "snij:B", "snij:C", "snij:C:2", "snij:K1", "snij:K2", "snij:K3", "snij:K4", "snij:WB1", "snij:ST1", "snij:ST1:2", "snij:TB1", "snij:LB1", "snij:LV1", "snij:LV1:2", "snij:LZ1", "snij:LZ1:2"]
      }
     }
    ]
@@ -648,7 +648,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2.boven", "C2", "K4"],
+      "rest": ["A", "B1", "C1", "B2.boven", "C2", "K4", "B2.boven-inkeping0", "B2.boven-inkeping1", "K4-inkeping0", "K4-inkeping1"],
       "actie": ["magneet1", "magneet2", "magneet1-stip", "magneet2-stip"]
      }
     },
@@ -660,7 +660,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2", "K4"],
+      "rest": ["A", "B1", "C1", "C2", "K4", "K4-inkeping0", "K4-inkeping1"],
       "gastheer": ["B2.boven"],
       "actie": ["magneet1", "magneet2", "magneet1-stip", "magneet2-stip"]
      }
@@ -673,7 +673,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2.boven", "C2", "K4", "magneet1", "magneet2"],
+      "rest": ["A", "B1", "C1", "B2.boven", "C2", "K4", "K4-inkeping0", "K4-inkeping1", "magneet1", "magneet2"],
       "actie": ["magneet1k", "magneet2k", "magneet1k-stip", "magneet2k-stip"]
      }
     },
@@ -1803,7 +1803,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2a3d1246e8a700bc",
+  "hash": "4c2ca9ad13c0439a",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

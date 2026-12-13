@@ -1,12 +1,14 @@
 // Bouwplan 0.8.5, stap D (D2–D4; plan AR6): de compositiematrix. Een generator van ontwerpen met een vaste seed, en
 // de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { beeldmodelHash } from "../../scripts/referenties";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
 import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
-import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef } from "../../src/boxbuilder/kern/instructie/proef";
+import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
 import type { Ontwerp, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
@@ -15,6 +17,7 @@ import { isAantal } from "../../src/boxbuilder/kern/velden";
 import { teksten } from "../../src/boxbuilder/pdf/handleiding";
 import { bspStukken } from "../../src/boxbuilder/teken/bsp";
 import { breek } from "../../src/boxbuilder/teken/handleiding";
+import { bc39 } from "../../src/boxbuilder/teken/labelcontrole";
 import { BLAD, zinTekst } from "../../src/boxbuilder/teken/stapblad";
 import { vertaal, type Sleutel } from "../../src/i18n";
 
@@ -134,7 +137,7 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
  * beeldcontroles, zoals tests/h25-beeldcontrole-08 en -081: BC1–BC15 (BC8 op de beelden zonder overlap van karton),
  * BC16, het reservebeeld en de extra controles.
  */
-export function proef(c: Compositie): Uitkomst {
+export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
   const { o, r, fouten } = proefLicht(c);
   if (!o || !r) return fouten;
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
@@ -147,6 +150,10 @@ export function proef(c: Compositie): Uitkomst {
     volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
     regels: (z) => breek(z, 73 - 1, BLAD.zin).length,
+    // HS26, BC39 (bouwplan 0.8.8): de labels in de kaders van de pagina
+    labels: (m) => bc39(m, tk),
+    // SD21 (bouwplan 0.8.8): het beeldmodel voor de matrixhash
+    ...(zie ? { zie } : {}),
   });
   for (const code of BEELDPROEF) fouten[code] = f[code]!;
   return fouten;
@@ -813,8 +820,11 @@ export { BEKEND_IN_BEKLEEDSTAP };
  * (tests/fixtures/0.8.5/nullijn-modulair.json). In een nieuwe stap (steunen plaatsen, lussen, bak passen) telt elke
  * fout, ook van BC2b en BC3x.
  */
-export function proefNieuw(c: Compositie): { fouten: Uitkomst; bekend: Record<string, number> } {
-  const fouten = proef(c);
+export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
+  let model = "geen";
+  const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
+  // SD21: de hele lijst fouten van de proef, vóór de splitsing in "telt" en "bekend"
+  hash?.(matrixHash(model, fouten));
   const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
   let bekleed = new Set<number>();
   try {
@@ -845,4 +855,31 @@ export function schrijfNullijnModulair(perOntwerp: NullijnModulair["perOntwerp"]
   const ids = Object.keys(perOntwerp).sort();
   const totaal = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((c) => [c, ids.reduce((s, id) => s + (perOntwerp[id]![c] ?? 0), 0)]));
   writeFileSync(NULLIJN_MODULAIR, JSON.stringify({ ontwerpen: ids.length, totaal, perOntwerp: Object.fromEntries(ids.map((id) => [id, perOntwerp[id]])) }, null, 1) + "\n");
+}
+
+// ------------------------------------------------------------------ de matrixhash (bouwplan 0.8.8, SD21, SD22)
+
+/** SD21: de hash van elk ontwerp van de matrix: het bewijs dat werk aan de snelheid geen uitvoer verandert (G15). */
+export const MATRIXHASH = "tests/referenties/matrix-088.json";
+export interface MatrixHash {
+  /** De hash van het beeldmodel (zoals de referenties, A3); "geen" als het beeldmodel niet is gemaakt. */
+  model: string;
+  /** De hash van de hele lijst fouten van de proef (elke controle, elke tekst, in de volgorde van `CONTROLES`). */
+  fouten: string;
+  /** Het aantal fouten per controle (alleen wat niet 0 is): zo is in een verschil te zien welke controle veranderde. */
+  telling: Record<string, number>;
+}
+export function matrixHash(model: string, fouten: Uitkomst): MatrixHash {
+  const lijst = CONTROLES.map((code) => [code, fouten[code] ?? []] as const);
+  return { model, fouten: createHash("sha256").update(JSON.stringify(lijst)).digest("hex").slice(0, 16), telling: Object.fromEntries(lijst.filter(([, f]) => f.length > 0).map(([code, f]) => [code, f.length])) };
+}
+export function leesMatrixHash(pad = MATRIXHASH): Record<string, MatrixHash> | undefined {
+  return existsSync(pad) ? (JSON.parse(readFileSync(pad, "utf8")) as Record<string, MatrixHash>) : undefined;
+}
+/** Schrijft de hashes, gesorteerd op id, één ontwerp per regel (een leesbare diff). `houd`: de ontwerpen die niet opnieuw zijn gerekend. */
+export function schrijfMatrixHash(nieuw: Record<string, MatrixHash>, pad = MATRIXHASH, houd: Record<string, MatrixHash> = {}): void {
+  const alle = { ...houd, ...nieuw };
+  const ids = Object.keys(alle).sort();
+  mkdirSync(pad.replace(/[\\/][^\\/]*$/, ""), { recursive: true });
+  writeFileSync(pad, `{\n${ids.map((id) => ` ${JSON.stringify(id)}: ${JSON.stringify(alle[id])}`).join(",\n")}\n}\n`);
 }

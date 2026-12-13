@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Magnetic box with insert – Board cutting overview</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="18" font-family="sans-serif" font-size="7" font-weight="bold">Board cutting overview</text>
+<text x="10" y="25" font-family="sans-serif" font-size="3" fill="#444">Each size once, all parts at the same scale. × n = cut this many.</text>
+<rect x="10" y="32" width="68.633" height="38.637" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K1, K3"/>
+<text x="44.317" y="50.718" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K1, K3</text>
+<text x="44.317" y="54.618" font-family="sans-serif" font-size="2.55" text-anchor="middle">210.5 × 118.5</text>
+<text x="80.133" y="38.5" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="92.633" y="32" width="65.21" height="35.865" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="A"/>
+<text x="125.238" y="49.333" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">A</text>
+<text x="125.238" y="53.233" font-family="sans-serif" font-size="2.55" text-anchor="middle">200 × 110</text>
+<rect x="10" y="74.637" width="68.633" height="23.639" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K2"/>
+<text x="44.317" y="85.856" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K2</text>
+<text x="44.317" y="89.756" font-family="sans-serif" font-size="2.55" text-anchor="middle">210.5 × 72.5</text>
+<rect x="92.633" y="74.637" width="68.633" height="23.476" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="K4"/>
+<text x="126.95" y="85.775" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">K4</text>
+<text x="126.95" y="89.675" font-family="sans-serif" font-size="2.55" text-anchor="middle">210.5 × 72</text>
+<rect x="10" y="102.275" width="66.514" height="23.476" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="B"/>
+<text x="43.257" y="113.413" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">B</text>
+<text x="43.257" y="117.313" font-family="sans-serif" font-size="2.55" text-anchor="middle">204 × 72</text>
+<text x="78.014" y="108.775" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="90.514" y="102.275" width="35.865" height="23.476" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="C"/>
+<text x="108.447" y="113.413" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">C</text>
+<text x="108.447" y="117.313" font-family="sans-serif" font-size="2.55" text-anchor="middle">110 × 72</text>
+<text x="127.879" y="108.775" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<text x="186" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Code</text>
+<text x="202" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Name</text>
+<text x="234" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Size</text>
+<text x="256" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Qty</text>
+<text x="264" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Thickness</text>
+<text x="275.8" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Sheet</text>
+<text x="283.8" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Grain</text>
+<text x="186" y="40" font-family="sans-serif" font-size="2.2" >K1, K3</text>
+<text x="234" y="40" font-family="sans-serif" font-size="2.2" >210.5 × 118.5</text>
+<text x="256" y="40" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="40" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="40" font-family="sans-serif" font-size="2.2" >3, 4</text>
+<text x="283.8" y="40" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="40" font-family="sans-serif" font-size="2.2" >Case base board / Case</text>
+<text x="202" y="42.8" font-family="sans-serif" font-size="2.2" >lid board</text>
+<text x="186" y="47" font-family="sans-serif" font-size="2.2" >A</text>
+<text x="234" y="47" font-family="sans-serif" font-size="2.2" >200 × 110</text>
+<text x="256" y="47" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="47" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="47" font-family="sans-serif" font-size="2.2" >1</text>
+<text x="283.8" y="47" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="47" font-family="sans-serif" font-size="2.2" >Bottom</text>
+<text x="186" y="51.2" font-family="sans-serif" font-size="2.2" >K2</text>
+<text x="234" y="51.2" font-family="sans-serif" font-size="2.2" >210.5 × 72.5</text>
+<text x="256" y="51.2" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="51.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="51.2" font-family="sans-serif" font-size="2.2" >3</text>
+<text x="283.8" y="51.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="51.2" font-family="sans-serif" font-size="2.2" >Spine</text>
+<text x="186" y="55.4" font-family="sans-serif" font-size="2.2" >K4</text>
+<text x="234" y="55.4" font-family="sans-serif" font-size="2.2" >210.5 × 72</text>
+<text x="256" y="55.4" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="55.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="55.4" font-family="sans-serif" font-size="2.2" >4</text>
+<text x="283.8" y="55.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="55.4" font-family="sans-serif" font-size="2.2" >Upper flap</text>
+<text x="186" y="59.6" font-family="sans-serif" font-size="2.2" >B</text>
+<text x="234" y="59.6" font-family="sans-serif" font-size="2.2" >204 × 72</text>
+<text x="256" y="59.6" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="59.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="59.6" font-family="sans-serif" font-size="2.2" >3, 4</text>
+<text x="283.8" y="59.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="59.6" font-family="sans-serif" font-size="2.2" >Long wall</text>
+<text x="186" y="63.8" font-family="sans-serif" font-size="2.2" >C</text>
+<text x="234" y="63.8" font-family="sans-serif" font-size="2.2" >110 × 72</text>
+<text x="256" y="63.8" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="63.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="275.8" y="63.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="283.8" y="63.8" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="63.8" font-family="sans-serif" font-size="2.2" >Short wall</text>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Magnetic box with insert · Boxbuilder · page 2 of 27</text>
+</svg>

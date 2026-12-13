@@ -328,3 +328,23 @@ RECEPT='^(inzet\.maken|samen\.inzetPlaatsen\..*|vanger1\.1|samen\.magneetvlakPla
 | K-6 | Kleine punten (beeldnummers van de steekproef): 17, 20, 22 labels die het vierkantje, een ander label of de loep raken; 25 een losse "G" half onder een strook; 35, 36 een grijs deel zonder label (KS1); 18 loep 2:1 tegen 4:1 in 11 bij hetzelfde vierkantje; 16, 23 geen eerdere stap waarin LA1/DS1 erop komt (de lade en het dekseltje zijn elders gemaakt). | Geen fout van de handeling; na 0.8.7. |
 
 Geen fout in deel, plaats of richting. K-1, K-3 open; K-2 bij H-1.
+
+## Stap L – de vier gewijzigde tekeningen (besluit STOP 3)
+
+Steekproef: 24 beelden (`docs/0.8.7/blind-l/`, `blind-l-steekproef.json`, antwoord `blind-l-antwoord.json`): de magneet op het dekseltje en het magneetvlak plaatsen (Theedoos met magneten 16a–16g, 19a–19c), de ladevanger (Sieradendoos met ladevanger 2a–2g), de inzet (Bak met inzet 5a–5e, 6a–6b). De lezer kreeg de legenda van de Theedoos met magneten (met "merk"; zonder het staal Vouwkarton en zonder "rillen": die staan alleen in de legenda van een handleiding met een inzet).
+
+| Punt | Beelden | Gelezen | Oordeel |
+|---|---|---|---|
+| H-1 "meet na" | 16a, 2a | "de liniaal met vinkje (meet na) en het potlood (merk met potlood)" | **gelijk**: beide symbolen goed gelezen; niemand las "omdraaien" |
+| K-1 lijm op de magneetsteun | 19a | "Breng lijm aan op de smalle bovenrand van de drie schotten MS1 (loep 10:1: groene strook tussen twee oranje lijnen); de stroken MV1 liggen klaar" | **gelijk**: de lijm is gelezen, in de loep; in het beeld zelf is de rand te smal |
+| K-3 proef zonder symbool | 2g | "Leg LA1 plat op B, zodat de twee magneten op elkaar komen"; niet te zien of het een proef is of lijmen | **deels**: niet meer "druk aan", maar "controleer" is niet te lezen |
+| K-3 proef zonder symbool | 16g | "Leg DS1 plat op een ander deel"; MV1 en de magneten zijn niet te zien | **laag**: de handeling is niet af te lezen (L-3) |
+| J-9 vouwkarton | 5a–6b | "crème met streepjes" voor de inzet, "beige met stippen" voor het papier binnen | **gelijk in het onderscheid**: de lezer zag twee materialen; de naam kon hij niet lezen (zijn legenda had het staal Vouwkarton niet) |
+
+| Nr | Punt | Voorstel |
+|---|---|---|
+| L-3 | 16g en 2g: zonder symbool en zonder pijl leest het proefbeeld als "leg neer"; "controleer of de magneten aantrekken" is niet te zien. In 16g is MV1 onder DS1 niet te zien. | Een eigen symbool "controleer" (een vinkje in een cirkel) met een regel in H25.2.3, en in 16g MV1 zichtbaar houden. Een tekening: vraag aan de gebruiker. Open. |
+| L-4 | 5d (Bak met inzet): de lijm op de lijmlippen is een klein groen strookje in één hoek, zonder loep. | Bij D-1 (de loep op een lijmlip); open. |
+
+Geen fout in deel, plaats of richting. De andere opmerkingen van de lezer (de stip op de magneet, 16c en 2c; de tweede magneet, 16e/16f en 2e/2f; maten in 16a en 2a) zijn bekend: H-1 … H-5, I-3, K-2.
+

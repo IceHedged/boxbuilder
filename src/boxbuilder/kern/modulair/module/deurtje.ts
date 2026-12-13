@@ -86,7 +86,7 @@ function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; ex
  * naar boven op 0,5; achter de wand blijft zij zoals DT5. Het uitstek ligt aan de kant van de opening. De vorm in de
  * assen van de wand (X, Y vanaf de onderkant van de aanslag), linksom. Voorbeeld: DE1: 1,6 + 20 = 21,6 → 22; 22 + 3 = 25.
  */
-function aanslagMetUitstek(d: NonNullable<CelMaten["deur"]>, a: ReturnType<typeof aanslagVan>, deurX: [number, number], ym: number, bron: ModuleMagneet): { X: [number, number]; lengte: number; vorm: [number, number][]; uitstek: { breedte: number; hoogte: number } } {
+function aanslagMetUitstek(d: NonNullable<CelMaten["deur"]>, a: ReturnType<typeof aanslagVan>, deurX: [number, number], ym: number, bron: ModuleMagneet): { X: [number, number]; lengte: number; vorm: [number, number][]; uitstek: { breedte: number; hoogte: number; van: number } } {
   const m = moduleMagneet(bron);
   const afstand = Math.max(magneetRand(m), magneetRand(klepDeel(m)));
   const links = d.bron.scharnier !== "rechts";
@@ -106,7 +106,7 @@ function aanslagMetUitstek(d: NonNullable<CelMaten["deur"]>, a: ReturnType<typeo
   const vorm: [number, number][] = links
     ? [[0, u0], [s0, u0], [s0, 0], [lengte, 0], [lengte, H], [s0, H], [s0, u1], [0, u1]]
     : [[0, 0], [s1, 0], [s1, u0], [lengte, u0], [lengte, u1], [s1, u1], [s1, H], [0, H]];
-  return { X, lengte, vorm, uitstek: { breedte: links ? s0 : lengte - s1, hoogte: U } };
+  return { X, lengte, vorm, uitstek: { breedte: links ? s0 : lengte - s1, hoogte: U, van: u0 } };
 }
 
 /**
@@ -288,7 +288,8 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       // MG24: met een magneet de hele aanslag (met het uitstek)
       vlak(`${id}.aanslag`, "schotten", "schotpapier", { Lo: a0.hoogte, Wo: ts, Ho: soort.aanslag.lengte }, aanslagIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
         zichtbaar: "open",
-        extra: { schotten: [{ code: aCode, lengte: a0.hoogte + 2 * 8, breedte: 2 * soort.aanslag.lengte + t, aantal: n }] },
+        // HS18, V208: met een uitstek volgt het vel de plaat: 2 × de strook + t breed, 2 × het uitstek + t over het uitstek
+        extra: { schotten: [{ code: aCode, lengte: a0.hoogte + 2 * 8, breedte: 2 * soort.aanslag.lengte + t, aantal: n, ...(u0 ? { uitstek: { van: 8 + u0.uitstek.van, tot: 8 + u0.uitstek.van + u0.uitstek.hoogte, strook: 2 * a0.lengte + t } } : {}) }] },
       }),
     );
     // DT4: de twee stroken (× n) op de pagina Linnen; elk een eigen vlak, zodat elke strook bij haar samenvoeging hoort

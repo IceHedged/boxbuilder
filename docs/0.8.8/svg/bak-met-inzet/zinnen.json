@@ -1,0 +1,210 @@
+[
+ {
+  "stap": "karton",
+  "kop": "Karton snijden",
+  "beeld": "1a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Leg A plat op de tafel."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2c",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1."
+ },
+ {
+  "stap": "bak.skelet",
+  "kop": "Bak bouwen",
+  "beeld": "2d",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet de bak met de bodem op het vel, op de merktekens."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3d",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de flap om de hoek en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3e",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan."
+ },
+ {
+  "stap": "bak.buiten:bak.buiten",
+  "kop": "Bak buiten bekleden",
+  "beeld": "3f",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de omslag naar binnen en wrijf aan."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4a",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4b",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Vouw vel P2 losjes voor en laat het in de opening zakken."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4c",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Strijk vel P2 glad op de bodem."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4d",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de lange wand van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4e",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de flap van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "bak.binnen:bak.binnen",
+  "kop": "Bak binnen bekleden",
+  "beeld": "4f",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Druk de korte wand van vel P2 aan tegen de wand."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5a",
+  "soort": "snijden",
+  "vanAchter": false,
+  "zin": "Snijd VK1 uit vouwkarton: de omtrek, 266 × 196."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5b",
+  "soort": "aandrukken",
+  "vanAchter": false,
+  "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 34 breed."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5c",
+  "soort": "vouwen",
+  "vanAchter": false,
+  "zin": "Vouw de vier zijden van VK1 haaks om langs de rillijnen."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5d",
+  "soort": "lijmen",
+  "vanAchter": false,
+  "zin": "Lijm de vier lijmlippen binnen tegen de korte zijden en druk aan."
+ },
+ {
+  "stap": "inzet.maken",
+  "kop": "Inzet maken",
+  "beeld": "5e",
+  "soort": "omdraaien",
+  "vanAchter": false,
+  "zin": "Draai VK1 om: het plateau boven, de zijden omlaag."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Inzet in vak 1",
+  "beeld": "6a",
+  "soort": "plaatsen",
+  "vanAchter": false,
+  "zin": "Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte."
+ },
+ {
+  "stap": "samen.inzetPlaatsen.inzet",
+  "kop": "Inzet in vak 1",
+  "beeld": "6b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Controleer: VK1 staat vlak op de vloer en gaat er zonder kracht uit."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "7a",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos dicht."
+ },
+ {
+  "stap": "klaar",
+  "kop": "Klaar",
+  "beeld": "7b",
+  "soort": "controleren",
+  "vanAchter": false,
+  "zin": "Klaar: de doos open."
+ }
+]

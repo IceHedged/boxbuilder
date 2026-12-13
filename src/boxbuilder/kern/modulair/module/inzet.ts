@@ -1,7 +1,7 @@
 // H29 (bouwplan 0.8.7, stap D): de gevouwen inzetten in de cellen. Eén stuk vouwkarton per inzet (IZ1), niet bekleed
 // (IZ2): geen grijsbord, geen papier. De maten komen uit cellen.ts (`inzetInCel`) en de bouwsteen (bouwstenen/inzet.ts);
 // hier staan geen formules dubbel. B6, G12: deze module deelt geen code met de dragers. Geen DOM.
-import { inzetUitslag, plateauStukken, uitsnedeGeometrie, type InzetMaten, type InzetUitslag, type Lip, type Punt, type Uitsnede } from "../../bouwstenen/inzet";
+import { gevouwenHoogte, inzetUitslag, plateauStukken, uitsnedeGeometrie, type InzetMaten, type InzetUitslag, type Lip, type Punt, type Uitsnede } from "../../bouwstenen/inzet";
 import { prismaBlok, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { CelMaten } from "../cellen";
 import type { ModuleDelen } from "./gedeeld";
@@ -93,7 +93,8 @@ export function inzetBlokken(id: string, code: string, m: InzetMaten, uitsnedes:
   const [x0, y0, z0] = hoek;
   const L = m.plateau.lengte;
   const B = m.plateau.breedte;
-  const H = m.hoogte;
+  // HS15, V205: het model toont de echte hoogte (de zijde + d ÷ 2); de lippen volgen de parameter (IZ6, zoals de uitslag)
+  const H = gevouwenHoogte(m);
   const d = m.dikte;
   const x1 = x0 + L;
   const z1 = z0 + B;
@@ -103,7 +104,7 @@ export function inzetBlokken(id: string, code: string, m: InzetMaten, uitsnedes:
   const [z0y, z1y] = dicht ? [y0, y0 + H - d] : [y0 + d, y0 + H];
   const stuk = id;
   const uit: Blok3D[] = [];
-  const geo = uitsnedes.map((u) => uitsnedeGeometrie(u, H));
+  const geo = uitsnedes.map((u) => uitsnedeGeometrie(u, m.hoogte));
   // V148: x en y van het plateau vanaf de rillijnen (d ÷ 2 binnen de buitenmaat); y vanaf de voorrand (+z)
   const naar = ([u, v]: Punt): [number, number] => [x0 + d / 2 + u, z1 - d / 2 - v];
   const gaten = geo.map((g) => g.omtrek.map(([u, v]) => [u + d / 2, v + d / 2] as Punt));

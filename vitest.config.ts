@@ -14,6 +14,10 @@ export default defineConfig({
     // `npm run test:zwaar` (ook in CI).
     exclude: process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"],
     environment: "node",
+    // Bouwplan 0.8.8, SD16: `npm test` zonder isolatie per bestand (de modules worden één keer per werker geladen).
+    // Bewijs: in vier runs dezelfde 5120 tests met dezelfde uitkomst als met isolatie (statusbestand 0.8.8, stap D).
+    // De zware tests (ZWAAR=1) houden de isolatie.
+    isolate: !!process.env.ZWAAR,
     // Release 0.8.1: de computer van GitHub (windows-latest) is drie tot vijf keer trager dan lokaal. Een test van
     // 1 tot 1,5 s lokaal haalde daar de standaardgrens van 5 s niet (vijf tests, alle een tijdgrens, geen fout).
     testTimeout: 20000,

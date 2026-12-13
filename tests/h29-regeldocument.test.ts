@@ -41,8 +41,8 @@ const d = 0.5;
 const plateau = (netto: number, speling = 0.5) => rondKarton(netto - 2 * speling, "in");
 /** IZ3, V142: de rillijn ligt in het midden van de vouw: tussen twee rillijnen de buitenmaat − d. */
 const tussenRil = (P: number) => P - d;
-/** IZ3, V142: een zijde van de rillijn tot de snijrand: de hoogte − d ÷ 2. */
-const zijde = (h: number) => h - d / 2;
+/** IZ3, HS15 (vervangt V142): een zijde van de rillijn tot de snijrand: de hoogte − d ÷ 2, naar beneden op 0,5. */
+const zijde = (h: number) => rondKarton(h - d / 2, "in");
 /** IZ3: de uitslag. */
 const uitslag = (P: number, h: number) => tussenRil(P) + 2 * zijde(h);
 /** IZ3, V143: de lijmlip: 12 breed, zo lang als de zijde − 1. */
@@ -87,7 +87,7 @@ describe("stap C: de nieuwe hoofdstukken staan in het regeldocument", () => {
   });
 
   it("elke nieuwe regel heeft een voorbeeld met getallen", () => {
-    const rijen = heel.split(/\r?\n/).filter((r) => /^\| (IZ\d+|MG(1[7-9]|2\d)|VN\d|HS\d+) \|/.test(r));
+    const rijen = heel.split(/\r?\n/).filter((r) => /^\| (IZ\d+|MG(1[7-9]|2\d)|VN\d|HS([1-9]|10)) \|/.test(r)); // HS11–HS28 zijn van 0.8.8 (h27-regeldocument-088)
     expect(rijen.length).toBe(16 + 10 + 6 + 10);
     expect(rijen.filter((r) => !/Voorbeeld: .*\d/.test(r)).map((r) => r.slice(0, 7))).toEqual([]);
   });
@@ -112,7 +112,7 @@ describe("bewaard voor later (bouwplan 0.8.7, 2.1): BL1 en BL2 (BL3)", () => {
     for (const deel of [tussen("### 27.10", "### 27.11"), tussen("### 30.2", "### 30.3")]) expect(deel).toMatch(/\| BL1: lades boven elkaar aan dezelfde kant, met de constructie van de Ladekast.*\| 0\.9/);
   });
   it("BL2 staat in de tabel 'Later' van H29", () => {
-    expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| later/);
+    expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| (later|0\.9 \(kandidaat\))/); // bouwplan 0.8.8, FB2: bewaard voor 0.9
   });
   it("de verwijzingen in de code (BL4) en in plan 0.8.5 (I15, I16, BL6)", () => {
     expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");
@@ -155,7 +155,7 @@ describe("H29: de voorbeelden rekenen na", () => {
 
   it("IZ3, IZ8, IZ9: de uitslag van de Magneetdoos met inzet, de plaatsmaten en de afstand tot de vouwlijn", () => {
     const u = { l: uitslag(fP.l, fH), b: uitslag(fP.b, fH) };
-    expect([u.l, u.b]).toEqual([306.5, 216.5]);
+    expect([u.l, u.b]).toEqual([306, 216]); // HS15 (was 306,5 × 216,5)
     expect(rij("IZ8")).toContain(`uitslag ${m(u.l, u.b)} past op 500 × 700`);
     const links = (tussenRil(fP.l) - fU.l) / 2;
     const voor = (tussenRil(fP.b) - fU.b) / 2;

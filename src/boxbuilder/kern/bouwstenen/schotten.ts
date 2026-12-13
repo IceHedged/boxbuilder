@@ -33,6 +33,11 @@ export interface Schotpapier {
   flappen?: boolean;
   /** M3a: de binnenhelft van het vel is aan elk eind zoveel korter (KV van D3: kt). */
   binnenKorter?: number;
+  /**
+   * HS18, V208: een aanslag met uitstek (MG24). Het vel volgt de plaat: alleen tussen `van` en `tot` (langs de lengte van
+   * het vel, de flap van 8 meegeteld) is het `breedte` breed; daarbuiten `strook` breed (2 × de strook + t).
+   */
+  uitstek?: { van: number; tot: number; strook: number };
 }
 
 export interface Schotten {

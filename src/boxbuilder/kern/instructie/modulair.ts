@@ -7,7 +7,7 @@ import type { Samenvoeging } from "../onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { dikten } from "../templates/gemeen";
-import type { Beeld, BeeldPapier, BeeldSymbool } from "./handeling";
+import type { Beeld, BeeldPapier, BeeldSymbool, Richtlijn } from "./handeling";
 import { CAMERAS, zichtNaSnijden } from "./camera";
 import { vlakkenVan } from "../zicht";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
@@ -222,6 +222,14 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
     a.lijm = lijm.map((l) => ({ blok: plaat.id, index: boven.index, punten: l.punten.map((q): Vec3 => [q[0] + dx, plaat.max[1], spiegel(q[2])]) }));
     a.doel = [{ blok: plaat.id, index: boven.index }];
     a.inBak = false;
+    // HS27c (bouwplan 0.8.8, blinde lezer B-6; V231): de lijm langs de randen is smal (de dikte van een
+    // steun) en valt weg onder de rand van het dek. Een loep op een stuk van de eerste strook toont de arcering, zoals op
+    // een vel, met "× n" (K-1, bouwplan 0.8.7: de loep op een stuk van een smalle lijmstrook)
+    const eerste = a.lijm[0]?.punten;
+    if (eerste && eerste.length === 4) {
+      a.loepPunten = stukVanStrook(eerste, 10);
+      a.loepAantal = a.lijm.length;
+    }
   }
   // b. het dek recht van boven op de drager (HM2: de baan is vrij)
   const afstand = afstandVan(dek, rest, OMHOOG);
@@ -490,6 +498,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     // MH5 (blinde lezer): dezelfde speling aan de overkant, voor een camera die van de andere kant kijkt (camera.ts)
     const over = { van: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p + sp] : [hv.max[0] + p + sp, hv.max[1], van[2]]) as Vec3, naar: (as === 0 ? [van[0], hv.max[1], hv.max[2] + p] : [hv.max[0] + p, hv.max[1], van[2]]) as Vec3 };
     b.maten.push({ van, naar, waarde: sp, naam: "s", hoofd: true, overkant: over });
+    b.richtlijnen.push(...peilLijnen([van, over.van], as === 0 ? 0 : 2));
     return uit.lijst;
   }
   // b. de bak past: MS1, de speling per zijde (na het afronden; langs de lengte en langs de breedte)
@@ -507,6 +516,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
   // (MH5: in een camera van de andere kant aan de rechterkant en aan de voorkant: `overkant`, camera.ts)
   b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true, overkant: { van: [h.max[0] + p + sl, h.max[1], mz], naar: [h.max[0] + p, h.max[1], mz] } });
   if (sl !== sb) b.maten.push({ van: [mx, h.max[1], h.min[2] - p - sb], naar: [mx, h.max[1], h.min[2] - p], waarde: sb, naam: "s2", overkant: { van: [mx, h.max[1], h.max[2] + p + sb], naar: [mx, h.max[1], h.max[2] + p] } });
+  b.richtlijnen.push(...peilLijnen([[h.min[0] - p - sl, h.max[1], mz], [h.max[0] + p + sl, h.max[1], mz]], 2), ...(sl !== sb ? peilLijnen([[mx, h.max[1], h.min[2] - p - sb], [mx, h.max[1], h.max[2] + p + sb]], 0) : []));
   // BT6: de handeling: de bak zit op zijn plaats (een pijl die op de bak eindigt)
   for (const x of groepen) {
     const top: Vec3 = [(x.h.min[0] + x.h.max[0]) / 2, x.h.max[1], (x.h.min[2] + x.h.max[2]) / 2];
@@ -565,3 +575,29 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
 }
 
 export type { BakPlaats };
+
+/**
+ * HS23 (bouwplan 0.8.8, blinde lezer; V233): de speling begint op de binnenkant van de wand, op de hoogte van de bovenrand
+ * van de bak; daar is geen rand van een deel. Een korte peillijn (10 mm, langs de wand, as `langs`) op die hoogte geeft
+ * het begin van de maat een getekende lijn, aan beide kanten (de camera kiest de kant, MH5).
+ */
+/** HS27c: een stuk van `lengte` mm aan het eind van een smalle strook (vier punten, de korte zijde eerst of tweede). */
+function stukVanStrook(p: Vec3[], lengte: number): Vec3[] {
+  const l = (a: Vec3, b: Vec3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  // (de korte zijde a–b; de lange zijde b–c)
+  const k = l(p[0]!, p[1]!) <= l(p[1]!, p[2]!) ? 0 : 1;
+  const [a, b, c] = [p[k]!, p[k + 1]!, p[(k + 2) % 4]!];
+  const lang = l(b, c);
+  const f = Math.min(1, lengte / Math.max(lang, 1e-9));
+  const u: Vec3 = [(c[0] - b[0]) * f, (c[1] - b[1]) * f, (c[2] - b[2]) * f];
+  return [a, b, [b[0] + u[0], b[1] + u[1], b[2] + u[2]], [a[0] + u[0], a[1] + u[1], a[2] + u[2]]];
+}
+
+export function peilLijnen(punten: Vec3[], langs: 0 | 2): Richtlijn[] {
+  return punten.map((p) => {
+    const [a, b] = [[...p] as Vec3, [...p] as Vec3];
+    a[langs] -= 5;
+    b[langs] += 5;
+    return { van: a, naar: b };
+  });
+}

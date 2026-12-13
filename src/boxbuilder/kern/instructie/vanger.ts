@@ -10,7 +10,7 @@ import { vangerAssen, vangerBlokken } from "../modulair/module/vanger";
 import { transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { Beeld, BeeldDeel, BeeldMaat, DeelRol, Richtlijn, Tekst } from "./handeling";
 import { maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
-import { AFSTAND, AFSTAND_LIJM, deel, omtrek, stipOp, vlakVan, ZICHT } from "./magneet";
+import { AFSTAND, AFSTAND_LIJM, deel, inkepingBlok, omtrek, stipOp, vlakVan, ZICHT } from "./magneet";
 import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** De ruimte tussen de twee platen op tafel. */
@@ -74,13 +74,20 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   const opWand: Vec3 = [middenVan([inWand])[0], wandPlat.max[1], middenVan([inWand])[2]];
   const opLade: Vec3 = [middenVan([inLade])[0], ladePlat.max[1], middenVan([inLade])[2]];
   const lijnen: Richtlijn[] = [...omtrek(opWand, [1, 0, 0], [0, 0, 1], ink.l, ink.b, !!ink.rond), ...omtrek(opLade, [1, 0, 0], [0, 0, 1], inkLade.l, inkLade.b, !!inkLade.rond)];
+  // HS27a (bouwplan 0.8.8, blinde lezer H-3): de ingesneden inkepingen blijven te zien tot de magneet erin ligt (in het
+  // beeld met de lijm toont de lijm de plaats)
+  const inkW = inkepingBlok(`${wandPlat.id}-inkeping`, omtrek(opWand, [1, 0, 0], [0, 0, 1], ink.l, ink.b, !!ink.rond), OP);
+  const inkL = inkepingBlok(`${ladePlat.id}-inkeping`, omtrek(opLade, [1, 0, 0], [0, 0, 1], inkLade.l, inkLade.b, !!inkLade.rond), OP);
 
   // a. aftekenen (MG9, MG10): langs de lengte vanaf de middenlijn, in de hoogte vanaf de onderrand (naar de lezer)
   const maten: BeeldMaat[] = [];
+  const middenlijnen: Richtlijn[] = [];
   const aftekenen = (plaat: Blok3D, p: Vec3, opzij: Vec3, hoofd: boolean) => {
     const xm = (plaat.min[0] + plaat.max[0]) / 2;
     const x = r1(Math.abs(p[0] - xm));
     const y = r1(plaat.max[2] - p[2]);
+    // HS23, V212 (bouwplan 0.8.8): een maat uit het midden begint op de middenlijn van de plaat
+    if (x > 0) middenlijnen.push({ van: [xm, p[1], plaat.min[2]], naar: [xm, p[1], plaat.max[2]] });
     if (x > 0) maten.push({ van: [xm, p[1], p[2]], naar: p, waarde: x, naam: "midden", opzij: [0, 0, 1] });
     maten.push({ van: [p[0], p[1], plaat.max[2]], naar: p, waarde: y, naam: "hoog", ...(hoofd ? { hoofd: true } : {}), opzij });
     return { x, y };
@@ -101,6 +108,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   const a = uit.voeg({ soort: "controleren", zin: zinA, noemt: [namen.wand, namen.lade], delen: platen("actie", "actie"), symbolen: [{ soort: "merk" }, { soort: "meetNa" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;
+  if (middenlijnen.length) a.middenlijnen = middenlijnen;
 
   // b. de omtrek insnijden en de lagen wegpellen tot de diepte van de magneet (MG5)
   const maat = { l: g(ink.l), b: g(ink.b), d: g(ink.diepte), ls: g(inkLade.l), bs: g(inkLade.b) };
@@ -119,7 +127,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
     const los = verplaats([inWand], [wandPlat.max[0] + AFSTAND + v.l / 2 - middenVan([inWand])[0], -inWand.min[1], 0])[0]!;
     const stip = stipOp(los, 1);
     // bouwplan 0.8.6, MH9: een stip zetten is merken met potlood: het symbool "merk" en geen pijl
-    const cc = uit.voeg({ soort: "controleren", zin: zin(module ? "beeld.vangerStipModule" : "beeld.vangerStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(los, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
+    const cc = uit.voeg({ soort: "controleren", zin: zin(module ? "beeld.vangerStipModule" : "beeld.vangerStip", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(inkW, "rest", stap), deel(inkL, "rest", stap), deel(los, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
     cc.actieNaam = { sleutel: "rolkort.magneet" };
     cc.loepDelen = [los.id, stip.id];
   }
@@ -128,7 +136,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
   {
     const eind = [inWandZ, ...(stipWand ? [stipWand] : [])];
     const begin = verplaats(eind, maal(OP, AFSTAND_LIJM));
-    const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.vangerLijmenStaal" : "beeld.vangerLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
+    const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.vangerLijmenStaal" : "beeld.vangerLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), deel(inkL, "rest", stap), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
     dd.lijm = [{ blok: wandPlat.id, index: wandVlak, punten: vlakVan(inWand, OP) }];
     dd.beweging = { actie: eind.map((z) => z.id), richting: maal(OP, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt([begin[0]!], maal(OP, -1));
@@ -142,7 +150,7 @@ export function vangerStap(c: ReceptContext): Beeld[] {
     const tweede = { ...verplaats([inWandZ], maal(OP, v.d))[0]!, id: inLade0.id };
     const stip = stipOp(tweede, 1);
     // bouwplan 0.8.6, B-2 (blinde lezer): de stip is merken: ook hier het symbool "merk"
-    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.vangerTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(inWandZ, "rest", stap), deel(tweede, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
+    const ee = uit.voeg({ soort: "plaatsen", zin: zin("beeld.vangerTweede", namen), noemt: ["magneet"], delen: [...platen("rest", "rest"), deel(inkL, "rest", stap), deel(inWandZ, "rest", stap), deel(tweede, "actie", stap), deel(stip, "actie", stap)], symbolen: [{ soort: "merk" }] });
     const top: Vec3 = [middenVan([stip])[0], stip.max[1], middenVan([stip])[2]];
     ee.pijlen = [{ soort: "recht", van: plus(top, OP), naar: top, vast: "eind" }];
     ee.actieNaam = { sleutel: "rolkort.magneetTwee" };
@@ -171,11 +179,16 @@ export function vangerStap(c: ReceptContext): Beeld[] {
 
   // g. de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand (de lade ligt op haar eigen
   // plaats ten opzichte van de achtergrens). B-3 (blinde lezer): geen rechte pijl (die leest als "verplaatsen"). K-3
-  // (blinde lezer 0.8.7, besluit STOP 3): ook geen symbool "aandrukken": de zin zegt controleren
+  // (blinde lezer 0.8.7, besluit STOP 3): ook geen symbool "aandrukken": de zin zegt controleren. HS22 (bouwplan 0.8.8,
+  // blinde lezer L-3, V222): het symbool "controleer" (stappen.ts), en het deel met de eerste magneet blijft te zien: het
+  // tweede deel ligt erop als geest (doorzichtig), met zijn contour in de actiekleur
   {
     const op = transformeer(lade0, Mw);
-    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...delenVan([op], () => "actie")] });
-    void gg;
+    // LG-1 (blinde lezer G, bouwplan 0.8.8, HS27; V235): de magneten staan in het beeld; door de doorzichtige lade heen te zien
+    const magneten = [deel(inWandZ, "rest", stap), deel(transformeer(inLade0, Mw), "rest", stap)];
+    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...magneten, ...delenVan([op], () => "actie").map((x) => ({ ...x, geest: true }))] });
+    // HS25: de geest houdt zijn code (zoals V125)
+    if (namen.lade) gg.codeNaast = [namen.lade];
   }
   return uit.lijst;
 }

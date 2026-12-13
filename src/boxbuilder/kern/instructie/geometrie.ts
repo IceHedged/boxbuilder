@@ -34,14 +34,27 @@ export function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
 
 /** De doos om een blok (wereld). */
 export function doos(b: Blok3D): { min: Vec3; max: Vec3 } {
+  // SD14 c (bouwplan 0.8.8): één lus in plaats van zes lijsten; hetzelfde minimum en maximum (G15)
   const h = hoekenVan(b);
-  return { min: [0, 1, 2].map((i) => Math.min(...h.map((p) => p[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...h.map((p) => p[i]!))) as Vec3 };
+  const min: Vec3 = [Infinity, Infinity, Infinity];
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (const p of h) {
+    for (let i = 0; i < 3; i++) {
+      // Math.min en Math.max zoals vóór 0.8.8: ook −0 en NaN geven dezelfde uitkomst
+      min[i] = Math.min(min[i]!, p[i]!);
+      max[i] = Math.max(max[i]!, p[i]!);
+    }
+  }
+  return { min, max };
 }
 
 /** BC3, HM2: het volume (mm³) dat twee blokken delen; recht: exact, gedraaid of prisma: een raster van 8³ punten. */
 export function overlapVolume(a: Blok3D, b: Blok3D): number {
-  const da = doos(a);
-  const db = doos(b);
+  return overlapMetDozen(a, b, doos(a), doos(b));
+}
+
+/** SD14 c (bouwplan 0.8.8): `overlapVolume` met de dozen van de twee blokken al berekend (een lus over vele paren). */
+export function overlapMetDozen(a: Blok3D, b: Blok3D, da: { min: Vec3; max: Vec3 }, db: { min: Vec3; max: Vec3 }): number {
   const lo = [0, 1, 2].map((i) => Math.max(da.min[i]!, db.min[i]!));
   const hi = [0, 1, 2].map((i) => Math.min(da.max[i]!, db.max[i]!));
   const d = [0, 1, 2].map((i) => hi[i]! - lo[i]!);
@@ -135,10 +148,15 @@ export function baanVrij(actie: Blok3D[], rest: Blok3D[], richting: Vec3, d: num
   // HM2: een deel dat in de eindstand al overlapt (een eigen maat in de vrije modus, ES2), telt niet: dat is een fout
   // van het ontwerp (BC3), geen fout van de baan
   const r = rest.filter(vast).filter((b) => !a0.some((a) => overlapVolume(a, b) >= 0.01));
+  // SD14 c: de dozen van de rest één keer
+  const dr = r.map(doos);
   const n = Math.max(2, Math.ceil(d));
   for (let i = 1; i <= n; i++) {
     const f = (d * i) / n;
-    for (const a of verplaats(a0, maal(richting, f))) for (const b of r) if (overlapVolume(a, b) >= 0.01) return `${a.id} raakt ${b.id}`;
+    for (const a of verplaats(a0, maal(richting, f))) {
+      const da = doos(a);
+      for (let j = 0; j < r.length; j++) if (overlapMetDozen(a, r[j]!, da, dr[j]!) >= 0.01) return `${a.id} raakt ${r[j]!.id}`;
+    }
   }
   return undefined;
 }

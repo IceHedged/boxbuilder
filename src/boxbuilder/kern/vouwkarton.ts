@@ -23,10 +23,13 @@ export const STANDAARD_VOUWKARTON: Papiersoort = {
   dikte: 0.5,
 };
 
+/** Bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): de standaard heet in een Engels ontwerp "Folding board 350 g" (zoals "Decorative paper 1"); één vast object, zodat de soort als sleutel blijft werken. */
+export const STANDAARD_VOUWKARTON_EN: Papiersoort = { ...STANDAARD_VOUWKARTON, naam: "Folding board 350 g" };
+
 /** MD21: het vouwkarton van een deel: de papiersoort met die naam in het ontwerp, anders de standaard. */
 export function vouwkartonVan(o: Ontwerp, materiaal?: string): Papiersoort {
   const eigen = (o.papiersoorten ?? []).filter((p) => p.soort === "vouwkarton");
-  return eigen.find((p) => p.naam === materiaal) ?? (materiaal ? undefined : eigen[0]) ?? STANDAARD_VOUWKARTON;
+  return eigen.find((p) => p.naam === materiaal) ?? (materiaal ? undefined : eigen[0]) ?? (o.taal === "en" ? STANDAARD_VOUWKARTON_EN : STANDAARD_VOUWKARTON);
 }
 
 /** De laag (id) van een inzet in de indeling en de aftekening. */

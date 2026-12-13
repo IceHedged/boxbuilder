@@ -10,7 +10,7 @@
   import { t } from "../../../i18n/taal.svelte";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal } from "../../../i18n/taal.svelte";
-  import { uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeVorm } from "../../kern/bouwstenen/inzet";
+  import { straalVan, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeVorm } from "../../kern/bouwstenen/inzet";
   import { celMaat } from "../../kern/modulair/plaats";
   import {
     begin,
@@ -322,7 +322,7 @@
           {/each}
           {#if u.vorm === "afgerond" || u.vorm === "veelhoek"}
             <label for="uits-straal">{t("box.uitsnede.straal")}</label>
-            <input id="uits-straal" type="number" step="0.5" min="0" data-uitsnede-veld="straal" value={u.straal ?? 0} onchange={(e) => getalVeld("straal", e.currentTarget.valueAsNumber)} />
+            <input id="uits-straal" type="number" step="0.5" min="0" data-uitsnede-veld="straal" value={straalVan(u)} onchange={(e) => getalVeld("straal", e.currentTarget.valueAsNumber)} />
           {/if}
           <label for="uits-draai">{t("box.uitsnede.draai")}</label>
           <input id="uits-draai" type="number" step="1" data-uitsnede-veld="draai" value={u.draai ?? 0} onchange={(e) => getalVeld("draai", e.currentTarget.valueAsNumber)} />

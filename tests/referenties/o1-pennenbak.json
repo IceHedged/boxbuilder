@@ -164,7 +164,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["snij:A", "snij:B", "snij:C", "snij:SK"]
+      "actie": ["snij:A", "snij:B", "snij:B:2", "snij:C", "snij:C:2", "snij:SK"]
      }
     }
    ]
@@ -509,7 +509,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "09d707f14b7b0b1d",
+  "hash": "a882b08aa7f0d4c5",
   "stappen": 7,
   "beelden": 25,
   "fouten": []

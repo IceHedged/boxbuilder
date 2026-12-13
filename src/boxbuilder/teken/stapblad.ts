@@ -34,7 +34,7 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   const waarden: Record<string, string> = {};
   // stap M (Engelse PDF): de kern somt op met "en" (`opsomming`); de zin volgt de taal ("A and B1")
   // stap M2: een getal dat de kern als tekst geeft ("29,5") volgt ook de taal ("29.5")
-  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : /^-?\d+(,\d+)?$/.test(v) ? tk.g(Number(v.replace(",", "."))) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `);
+  for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : /^-?\d+(,\d+)?$/.test(v) ? tk.g(Number(v.replace(",", "."))) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `).replace(/\d+,\d+/g, (m) => tk.g(Number(m.replace(",", ".")))); // stap I (eigen paginacontrole, Engels): ook een getal in een maat ("10 × 10 × 1,5")
   // stap M (Engelse PDF): een naam na een woord met een kleine letter begint klein ("Place supports in compartment 4");
   // in het Nederlands staat de naam vooraan ("Steunen in vak 4 plaatsen")
   const vorm = tk.t(t.sleutel);
@@ -90,6 +90,22 @@ export function raster(beelden: Beeld[], nodig: boolean): { x: number; y: number
     const totaal = r.kolommen * r.b + (r.kolommen - 1) * RASTER.gat;
     uit.push({ x: x0 + (breed - totaal) / 2 + k * (r.b + RASTER.gat), y: BLAD.rasterY + rij * (r.h + RASTER.zin + RASTER.rijGat), b: r.b, h: r.h });
   }
+  return uit;
+}
+
+/**
+ * LY5a, LY3: per beeld van de stap zijn kader op de pagina, zoals `stapbladen` ze tekent (HS26, BC39: de controle van
+ * de labels gebruikt dezelfde kaders).
+ */
+export function kadersVanStap(s: StapBeelden): { beeld: Beeld; kader: { x: number; y: number; b: number; h: number } }[] {
+  const uit: { beeld: Beeld; kader: { x: number; y: number; b: number; h: number } }[] = [];
+  let begin = 0;
+  verdeling(s.beelden.length).forEach((n, p) => {
+    const hier = s.beelden.slice(begin, begin + n);
+    begin += n;
+    const kaders = raster(hier, p === 0 && !nodigLeeg(s.nodig));
+    hier.forEach((beeld, i) => uit.push({ beeld, kader: kaders[i]! }));
+  });
   return uit;
 }
 
