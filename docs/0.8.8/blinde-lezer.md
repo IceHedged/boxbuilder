@@ -56,3 +56,52 @@ Maat MH13: een verschil in handeling, deel of plaats is een fout. Eén fout door
 | F-3 | Magneetdoos met inzet 6b | De pijl met een cirkel aan het eind (de snede beginnen) staat niet in de legenda. | In stap H (legenda, HS21) meenemen. |
 | F-4 | 6a–7b, 21a–21c | De kubus toont soms alleen V of alleen B; de legenda zegt niet wat dat betekent. | In stap H (legenda) een zin over de kubus. |
 | F-5 | Luikjes met magneet 21a | Het losse T-deel naast de bak heeft in het lijmbeeld geen code. | Ook in 21a `codeNaast` voor de aanslag; klein, voor stap H. |
+
+## Stap G: legenda, proef en codes (HS21, HS22, HS25)
+
+De lezer (een aparte agent zonder context, AG10) kreeg alleen `docs/0.8.8/blind-g/`: 19 beelden zonder zin, gemengd (zaad 88), en de 6 legenda's van de handleidingen waar ze uit komen. De echte zinnen: `docs/0.8.8/blind-g-steekproef.json`; het antwoord: `docs/0.8.8/blind-g-antwoord.json`.
+
+Beelden maken: `MAP=docs/0.8.8 EXPORT085=1 KAART=venster,theedoosMagneet,sieradendoosVanger,luikjesMagneet,luikjes,magneetInzet ZWAAR=1 npx vitest run tests/h27-export-085.zwaar.test.ts`, daarna `scripts/blind-085.cjs` met een lijst van beelden in plaats van een recept (`BEELDEN="venster:1a,11c,…"`).
+
+Gekozen: alle proefbeelden met het nieuwe symbool (HS22: Sieradendoos met ladevanger 2g, 3g, 25e, 27b, 28c; Magneetdoos met inzet 3g, 7b, 10e; Theedoos met magneten 16g; Doos met venster 27b) en de beelden met een nieuwe of verplaatste code (HS25: Doos met venster 1a, 11c, 11f, 11g, 11h; Doos met luikjes met magneet 21a; Doos met luikjes 13d, 17e, 27c).
+
+### De gewijzigde beelden
+
+| Beeld | Wijziging | Echte zin | De lezer | Uitkomst |
+| --- | --- | --- | --- | --- |
+| Sieradendoos met ladevanger 2g | HS22, V222 | Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken. | LA1 op B leggen, gelijk met de voorrand; proef (vinkje) | gelijk in deel, plaats en proef; "de magneten" niet genoemd, LA1 niet als doorzichtig gezien (LG-1) |
+| Sieradendoos met ladevanger 3g | HS22, V222 | (als 2g, het tweede paar) | als 2g; "het beeld is gelijk aan 2g" | gelijk (LG-1); twee gelijke beelden voor twee paren: bekend |
+| Sieradendoos met ladevanger 25e | HS22 | Vouw K3 90° omhoog: het scharnier draait licht. | K3 omhoog klappen langs K1; proef: of het draait | gelijk; K2 en K3 wijzen naar één paneel (LG-5) |
+| Sieradendoos met ladevanger 27b | HS22 | Controleer of de losse bak past: rondom 1,1 mm speling, zonder klemmen. | De inzet recht omlaag in de bak; proef; loep 1,1 mm | gelijk; lijnen van de namen dicht op elkaar (LG-5) |
+| Sieradendoos met ladevanger 28c | HS22 | Schuif de lade in vak 1 heen en terug: zij loopt vrij. | De lade heen en weer schuiven; proef: of hij loopt | gelijk |
+| Magneetdoos met inzet 3g | HS22 | Houd K4 tegen B2 en controleer vóór het bekleden of de magneten aantrekken. | K4 als voorwand tegen de wanden zetten; proef | gelijk in deel en proef; "A" en "K4" op één wand (LG-5) |
+| Magneetdoos met inzet 7b | HS22 | Leg Flesje in de uitsnede; controleer: het blijft onder de rand. | Het voorwerp recht omlaag in de uitsparing; proef | gelijk; de labels A, B en C staan dubbel (LG-5) |
+| Magneetdoos met inzet 10e | HS22 | Vouw K4 90° omhoog: het scharnier draait licht. | K3 en K4 omhoog klappen; proef | gelijk; K3 en K4 wijzen naar één paneel (LG-5) |
+| Theedoos met magneten 16g | HS22, V222 | Leg DS1 op MV1, inkeping op inkeping, en controleer of de magneten aantrekken. | DS1 op MV1 leggen, "DS1 licht getekend, MV1 eronder"; proef | gelijk (was: MV1 niet te zien, L-3) |
+| Doos met venster 27b | HS22 | Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf. | Het deksel recht omlaag op de doos; proef | gelijk |
+| Doos met venster 1a | HS25 (J-6) | Snijd de delen uit het grijsbord, zoals op het snijoverzicht. | Alle delen: … G (2 smalle stroken), H (2 smalle stroken) …; 18 delen | gelijk (was 1 strook G zonder label voor H); welke lijn bij welke strook: LG-4 |
+| Doos met venster 11c | HS25 (KL1) | Vouw de lange zijden om en wrijf aan. | De randen van P10 om de randen van KL1 vouwen | gelijk in handeling en deel; welke pijl bij welke flap niet zeker |
+| Doos met venster 11f | HS25 (KL1 na omdraaien) | Snijd het papier in het gat van hoek naar hoek; flappen 17 mm. | P10 in de opening van KL1 insnijden; 17 mm in de loep | gelijk (was: geen code van de klep) |
+| Doos met venster 11g | HS25 | Vouw de flappen om de randen van het gat en wrijf ze aan. | De flappen van P10 om de binnenrand van KL1 vouwen | gelijk |
+| Doos met venster 11h | HS25 | Draai de klep terug. | KL1 180° omdraaien | gelijk |
+| Doos met luikjes met magneet 21a | HS25 (F-5) | Smeer lijm op de bak, op de plaats van de aanslag. | Lijm op WG1 bij DE1; "AS1 staat links klaar" | gelijk (was: het T-deel zonder code) |
+| Doos met luikjes 13d | HS25 (WG1) | Vouw de flap om de hoek en wrijf aan (vel P1). | De randen van P1 naar binnen vouwen; labels DE1 en C bedekt | gelijk in handeling en deel; labels over elkaar (LG-3) |
+| Doos met luikjes 17e | HS25 | Druk de flap van vel P4 aan tegen de wand. | P4 aanwrijven in de binnenhoeken | gelijk |
+| Doos met luikjes 27c | HS25 (B-11) | Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht. | KL1 tegen "tussenschot KS1" schuiven en aandrukken | niet gelijk: de lijn van KS1 eindigt op de klep (LG-2) |
+
+Het symbool "controleer" las de lezer in alle 10 proefbeelden als "proef: controleer of het past, loopt, draait of aantrekt". 17 van de 19 beelden gelijk in handeling en deel; 13d half (labels), 27c niet (LG-2).
+
+### Wat de lezer verder zag (open, met voorstel)
+
+De punten heten LG-1 … LG-7 (lezer, stap G), om ze niet te verwarren met G-1 … G-7 van de blinde lezer van 0.8.7.
+
+| # | Beeld | Wat | Voorstel |
+| --- | --- | --- | --- |
+| LG-1 | Sieradendoos met ladevanger 2g, 3g | Het oog staat rechtsboven, maar de lezer zag LA1 niet als doorzichtig; "de magneten" ziet hij niet. In 16g (Theedoos met magneten) zag hij het wel. | In stap H (HS27, het beeld) de geest van LA1 en de stippen van de magneten bekijken. |
+| LG-2 | Doos met luikjes 27c | De lijn van "KS1" eindigt op de klep KL1 (KS1 ligt eronder); de lezer neemt KL1 als het bewegende deel en KS1 als het schot. | HS26 (stap H): de lijn van een naam eindigt op het eigen deel. |
+| LG-3 | Doos met luikjes 13d | "DE1" en "C" liggen over elkaar en onder een pijl; de lijn van WG1 wijst naar een hoek. | HS26 (stap H). |
+| LG-4 | Doos met venster 1a | De lijnen van G, G en H liggen dicht bij elkaar. | HS26 (stap H). |
+| LG-5 | 25e, 27b, 10e, 3g, 7b | Twee codes wijzen naar één paneel (K2/K3, K3/K4, A/K4); de labels A, B, C staan dubbel. | HS26 (stap H): een label raakt geen ander label; de lijn eindigt op het eigen deel. |
+| LG-6 | 25e, 10e, 11c, 21a | De kubus toont alleen B; de legenda zegt niet wat dat betekent. | Zoals F-4: in stap H een zin over de kubus in de legenda. |
+| LG-7 | 11f | De oranje streep-stiplijn (snijlijn) staat niet in de legenda. | In stap H met de middenlijn (HS23) in de legenda. |
+| – | 28c | De dubbele pijl staat in één van de zes legenda's. | Geen fout: de legenda toont "heen en terug" alleen waar de handleiding hem gebruikt (HS21). |
