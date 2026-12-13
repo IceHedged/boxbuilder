@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">14</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Magneetsteun buiten bekleden (× 3)</text>
-<defs><clipPath id="bpv"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#bpv)" data-beeld="14a">
+<defs><clipPath id="b133"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b133)" data-beeld="14a">
 <path d="M270.406 7.831 L286.423 17.078 L279.594 21.021 L263.577 11.774 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.284 4.91 L270.406 4.98 L270.406 3.141 L270.284 3.071 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.284 4.91 L270.406 4.98 M270.406 3.141 L270.284 3.071 M270.284 3.071 L270.284 4.91" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -335,8 +335,8 @@
 <text x="17" y="66.405" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="70.32" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bpw"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bpw)" data-beeld="14a">
+<defs><clipPath id="b134"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b134)" data-beeld="14a">
 <path d="M139.078 44.64 L166.791 60.64 L105.922 95.783 L78.209 79.783 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M151.697 53.554 L151.697 35.269 L130.913 47.269 L130.913 65.554 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M151.697 53.554 L151.697 35.269 M151.697 35.269 L130.913 47.269 M130.913 47.269 L130.913 65.554 M130.913 65.554 L151.697 53.554" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -409,8 +409,8 @@
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Leg vel P15 plat naast de magneetsteun, lijmkant boven, en</text>
 <text x="67.5" y="108.34" font-family="sans-serif" font-size="3.2" >smeer het in.</text>
 <rect x="181" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bpx"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bpx)" data-beeld="14b">
+<defs><clipPath id="b135"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b135)" data-beeld="14b">
 <path d="M250.645 75.44 L254.687 77.773 L222.355 96.44 L218.313 94.107 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M224.087 70.673 L224.664 71.007 L224.664 49.673 L224.087 49.34 Z" fill="#a6a39d" stroke="#a6a39d" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M224.087 70.673 L224.664 71.007 M224.664 71.007 L224.664 49.673 M224.664 49.673 L224.087 49.34 M224.087 49.34 L224.087 70.673" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -463,8 +463,8 @@
 <g data-kubus="boven"><path d="M186.602 89.18 L190.704 91.548 L186.602 93.917 L182.5 91.548 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="186.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M182.5 96.285 L182.5 91.548 L186.602 93.917 L186.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="184.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M190.704 96.285 L186.602 98.654 L186.602 93.917 L190.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
 <text x="181.5" y="104.18" font-family="sans-serif" font-size="3.2" >Leg vel P15 op MS1, op de merktekens, en wrijf het glad.</text>
 <rect x="67" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bpy"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bpy)" data-beeld="14c">
+<defs><clipPath id="b136"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b136)" data-beeld="14c">
 <path d="M136.645 162.107 L140.687 164.44 L108.355 183.107 L104.313 180.773 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M110.103 157.332 L110.103 157.349 L134.351 143.349 L134.351 143.332 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 
@@ -538,8 +538,8 @@
 <g data-kubus="boven"><path d="M72.602 175.68 L76.704 178.048 L72.602 180.417 L68.5 178.048 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="72.602" y="179.028" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M68.5 182.785 L68.5 178.048 L72.602 180.417 L72.602 185.154 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="70.551" y="182.581" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M76.704 182.785 L72.602 185.154 L72.602 180.417 L76.704 178.048 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Vouw het vel over de bovenrand en wrijf aan.</text>
 <rect x="181" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bpz"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bpz)" data-beeld="14d">
+<defs><clipPath id="b137"><rect x="181" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b137)" data-beeld="14d">
 <path d="M244.294 156.773 L252.954 161.773 L228.706 175.773 L220.046 170.773 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M244.295 158.691 L244.31 158.682 L244.31 158.662 L244.295 158.671 Z" fill="#ccc2b0" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M244.301 161.361 L244.316 161.353 L244.316 158.686 L244.301 158.695 Z" fill="#ccc2b0" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>

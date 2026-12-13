@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Sierpapier 1 – P3 Lade buiten – Strook rondom – kleinste vel 833 × 70 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Sierpapier 1 – P3 Lade buiten – Strook rondom – kleinste vel 833 × 70 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#7fb3d5" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Sierpapier 1</text>
+<path d="M28 42 L28.619 42 L28.619 45.097 L29.032 45.51 L29.445 45.097 L29.445 42 L80.86 42 L80.86 45.097 L81.273 45.51 L81.685 45.097 L81.685 42 L113.897 42 L113.897 45.097 L114.31 45.51 L114.723 45.097 L114.723 42 L138.365 42 L138.365 45.51 L142.495 45.51 L142.495 42 L166.137 42 L166.137 45.097 L166.55 45.51 L166.963 45.097 L166.963 42 L200 42 L200 56.351 L169.234 56.351 L166.55 53.666 L163.866 56.351 L116.994 56.351 L114.31 53.666 L111.625 56.351 L83.957 56.351 L81.273 53.666 L78.588 56.351 L31.717 56.351 L29.032 53.666 L28 54.699 Z" fill="white"/>
+<path d="M28 42 L28.619 42 L28.619 45.097 L29.032 45.51 L29.445 45.097 L29.445 42 L80.86 42 L80.86 45.097 L81.273 45.51 L81.685 45.097 L81.685 42 L113.897 42 L113.897 45.097 L114.31 45.51 L114.723 45.097 L114.723 42 L138.365 42 L138.365 45.51 L142.495 45.51 L142.495 42 L166.137 42 L166.137 45.097 L166.55 45.51 L166.963 45.097 L166.963 42 L200 42 L200 56.351 L169.234 56.351 L166.55 53.666 L163.866 56.351 L116.994 56.351 L114.31 53.666 L111.625 56.351 L83.957 56.351 L81.273 53.666 L78.588 56.351 L31.717 56.351 L29.032 53.666 L28 54.699 Z" fill="#7fb3d5" fill-opacity="0.35"/>
+<path d="M28 45.51 L138.365 45.51" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.495 45.51 L200 45.51" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M29.032 45.51 L29.032 53.253" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M81.273 45.51 L81.273 53.253" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M114.31 45.51 L114.31 53.253" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M166.55 45.51 L166.55 53.253" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 53.253 L200 53.253" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.495 45.51 L142.463 45.869" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.463 45.869 L142.37 46.216" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.37 46.216 L142.218 46.543" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.218 46.543 L142.012 46.837" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M142.012 46.837 L141.757 47.092" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M141.757 47.092 L141.462 47.298" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M141.462 47.298 L141.136 47.451" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M141.136 47.451 L140.788 47.544" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M140.788 47.544 L140.43 47.575" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M140.43 47.575 L140.071 47.544" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M140.071 47.544 L139.724 47.451" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M139.724 47.451 L139.397 47.298" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M139.397 47.298 L139.103 47.092" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M139.103 47.092 L138.848 46.837" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M138.848 46.837 L138.642 46.543" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M138.642 46.543 L138.489 46.216" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M138.489 46.216 L138.396 45.869" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M138.396 45.869 L138.365 45.51" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M199.587 42 L199.587 56.351" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L142.057 45.797" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L141.982 46.075" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L141.86 46.336" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L141.695 46.572" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L141.492 46.776" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L141.256 46.941" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L140.995 47.062" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L140.717 47.137" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L140.43 47.162" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L140.143 47.137" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L139.865 47.062" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L139.604 46.941" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L139.368 46.776" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L139.164 46.572" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L138.999 46.336" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L138.878 46.075" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M140.43 45.51 L138.803 45.797" fill="none" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<path d="M28 42 L28.619 42 L28.619 45.097 L29.032 45.51 L29.445 45.097 L29.445 42 L80.86 42 L80.86 45.097 L81.273 45.51 L81.685 45.097 L81.685 42 L113.897 42 L113.897 45.097 L114.31 45.51 L114.723 45.097 L114.723 42 L138.365 42 L138.365 45.51 L142.495 45.51 L142.495 42 L166.137 42 L166.137 45.097 L166.55 45.51 L166.963 45.097 L166.963 42 L200 42 L200 56.351 L169.234 56.351 L166.55 53.666 L163.866 56.351 L116.994 56.351 L114.31 53.666 L111.625 56.351 L83.957 56.351 L81.273 53.666 L78.588 56.351 L31.717 56.351 L29.032 53.666 L28 54.699 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="172" height="14.454" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="29.032" y1="40" x2="29.032" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="81.273" y1="40" x2="81.273" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="114.31" y1="40" x2="114.31" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="140.43" y1="40" x2="140.43" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="166.55" y1="40" x2="166.55" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="199.587" y1="40" x2="199.587" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="45.51" x2="28" y2="45.51" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="53.253" x2="28" y2="53.253" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="56.351" x2="28" y2="56.351" stroke="#111" stroke-width="0.2"/>
+<text x="42.333" y="49.167" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P3</text>
+<line x1="29.032" y1="40" x2="29.032" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="81.273" y1="40" x2="81.273" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="114.31" y1="40" x2="114.31" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="140.43" y1="40" x2="140.43" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="166.55" y1="40" x2="166.55" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="199.587" y1="40" x2="199.587" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="45.51" x2="21.5" y2="45.51" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="53.253" x2="21.5" y2="53.253" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="56.351" x2="21.5" y2="56.351" stroke="#777" stroke-width="0.12"/>
+<rect x="27.877" y="33.768" width="2.31" height="1.232" fill="white" fill-opacity="0.85"/>
+<text x="29.032" y="34.384" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 29.032 34.384)">5</text>
+<rect x="80.118" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="81.273" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 81.273 33.152)">258</text>
+<rect x="113.155" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="114.31" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 114.31 33.152)">418</text>
+<rect x="139.275" y="28.84" width="2.31" height="6.16" fill="white" fill-opacity="0.85"/>
+<text x="140.43" y="31.92" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 140.43 31.92)">544,5</text>
+<rect x="165.395" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="166.55" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 166.55 33.152)">671</text>
+<rect x="198.432" y="31.304" width="2.31" height="3.696" fill="white" fill-opacity="0.85"/>
+<text x="199.587" y="33.152" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 199.587 33.152)">831</text>
+<rect x="18.536" y="44.355" width="2.464" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.768" y="45.51" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">17</text>
+<rect x="16.072" y="52.098" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="53.253" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">54,5</text>
+<rect x="16.072" y="55.196" width="4.928" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="18.536" y="56.351" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">69,5</text>
+<rect x="139.11" y="42.3" width="2.64" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="140.43" y="43.455" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">20</text>
+<rect x="95.811" y="57.251" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="97.791" y="58.406" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">134</text>
+<rect x="182.637" y="57.251" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="184.617" y="58.406" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">149</text>
+<rect x="138.45" y="57.251" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="140.43" y="58.406" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">227</text>
+<rect x="53.172" y="57.251" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="55.152" y="58.406" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">227</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P3</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >833 × 69,5</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Lade buiten – Strook rondom</text>
+<text x="208" y="45.4" font-family="sans-serif" font-weight="bold" font-size="3">Details</text>
+<rect x="208" y="48.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="58.4" x2="244" y2="58.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="221.5" y1="52.4" x2="221.5" y2="76.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="51.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 0, y 0</text>
+<line x1="221.5" y1="58.4" x2="227.5" y2="58.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="227.5" y1="58.4" x2="227.5" y2="66.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="227.5" y1="61.9" x2="227.5" y2="62.9" stroke="white" stroke-width="0.8"/><line x1="228.5" y1="61.3" x2="226.5" y2="62.5" stroke="#111" stroke-width="0.2"/><line x1="228.5" y1="62.3" x2="226.5" y2="63.5" stroke="#111" stroke-width="0.2"/>
+<line x1="227.5" y1="66.4" x2="231.5" y2="70.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<circle cx="221.5" cy="58.4" r="0.6" fill="#111"/>
+<text x="224.5" y="56.503" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 3</text>
+<text x="232.656" y="62.4" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 15</text>
+<text x="235.027" y="65.273" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">2 × 2 schuin</text>
+<text x="209.5" y="78.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">1×</text>
+<rect x="248" y="48.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="249" y1="70.4" x2="284" y2="70.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="264.5" y1="52.4" x2="264.5" y2="76.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="249.5" y="51.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 5, y 17</text>
+<line x1="264.5" y1="70.4" x2="268.5" y2="66.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="268.5" y1="66.4" x2="268.5" y2="58.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="268.5" y1="62.9" x2="268.5" y2="61.9" stroke="white" stroke-width="0.8"/><line x1="267.5" y1="63.5" x2="269.5" y2="62.3" stroke="#111" stroke-width="0.2"/><line x1="267.5" y1="62.5" x2="269.5" y2="61.3" stroke="#111" stroke-width="0.2"/>
+<circle cx="264.5" cy="70.4" r="0.6" fill="#111"/>
+<text x="261.573" y="64.673" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">2 × 2 schuin</text>
+<text x="263.344" y="61.2" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 15</text>
+<text x="249.5" y="78.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">7× – andere hoeken: gespiegeld</text>
+<rect x="208" y="83.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="93.4" x2="244" y2="93.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="232.5" y1="87.4" x2="232.5" y2="111.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="86.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 544,5, y 0</text>
+<line x1="232.5" y1="93.4" x2="220.5" y2="93.4" stroke="#8a8a8a" stroke-width="0.2" stroke-dasharray="2 1.5" stroke-linecap="round"/>
+<line x1="220.5" y1="93.4" x2="220.5" y2="105.4" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="220.5" y1="98.9" x2="220.5" y2="99.9" stroke="white" stroke-width="0.8"/><line x1="221.5" y1="98.3" x2="219.5" y2="99.5" stroke="#111" stroke-width="0.2"/><line x1="221.5" y1="99.3" x2="219.5" y2="100.5" stroke="#111" stroke-width="0.2"/>
+<circle cx="232.5" cy="93.4" r="0.6" fill="#111"/>
+<text x="226.5" y="95.298" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">10</text>
+<text x="225.656" y="99.4" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">recht 17</text>
+<text x="209.5" y="113.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">2× – andere hoeken: gespiegeld</text>
+<rect x="248" y="83.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="249" y1="104.65" x2="284" y2="104.65" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="262.151" y1="87.4" x2="262.151" y2="111.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="249.5" y="86.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 671, y 69,5</text>
+<line x1="262.151" y1="104.65" x2="277" y2="104.65" stroke="#8a8a8a" stroke-width="0.2" stroke-dasharray="2 1.5" stroke-linecap="round"/>
+<line x1="277" y1="104.65" x2="266.5" y2="94.15" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="272.104" y1="99.754" x2="271.396" y2="99.046" stroke="white" stroke-width="0.8"/><line x1="271.821" y1="100.885" x2="272.386" y2="98.622" stroke="#111" stroke-width="0.2"/><line x1="271.114" y1="100.178" x2="271.679" y2="97.915" stroke="#111" stroke-width="0.2"/>
+<line x1="266.5" y1="94.15" x2="256" y2="104.65" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="261.604" y1="99.046" x2="260.896" y2="99.754" stroke="white" stroke-width="0.8"/><line x1="262.735" y1="99.329" x2="260.472" y2="98.764" stroke="#111" stroke-width="0.2"/><line x1="262.028" y1="100.036" x2="259.765" y2="99.471" stroke="#111" stroke-width="0.2"/>
+<circle cx="262.151" cy="104.65" r="0.6" fill="#111"/>
+<text x="269.575" y="102.753" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">13</text>
+<text x="268.466" y="105.834" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">13 × 13 schuin</text>
+<text x="256.391" y="94.541" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">13 × 13 schuin</text>
+<text x="249.5" y="113.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">3×</text>
+<rect x="208" y="118.4" width="37" height="32" fill="white" stroke="#8a4300" stroke-width="0.25"/>
+<line x1="209" y1="139.65" x2="244" y2="139.65" stroke="#c9d3e0" stroke-width="0.12"/>
+<line x1="222.151" y1="122.4" x2="222.151" y2="146.4" stroke="#c9d3e0" stroke-width="0.12"/>
+<text x="209.5" y="121.4" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#111">x 0, y 69,5</text>
+<line x1="222.151" y1="139.65" x2="237" y2="139.65" stroke="#8a8a8a" stroke-width="0.2" stroke-dasharray="2 1.5" stroke-linecap="round"/>
+<line x1="237" y1="139.65" x2="226.5" y2="129.15" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="232.104" y1="134.754" x2="231.396" y2="134.046" stroke="white" stroke-width="0.8"/><line x1="231.821" y1="135.885" x2="232.386" y2="133.622" stroke="#111" stroke-width="0.2"/><line x1="231.114" y1="135.178" x2="231.679" y2="132.915" stroke="#111" stroke-width="0.2"/>
+<line x1="226.5" y1="129.15" x2="216" y2="139.65" stroke="#1d4e89" stroke-width="0.5" stroke-linecap="round"/>
+<line x1="221.604" y1="134.046" x2="220.896" y2="134.754" stroke="white" stroke-width="0.8"/><line x1="222.735" y1="134.329" x2="220.472" y2="133.764" stroke="#111" stroke-width="0.2"/><line x1="222.028" y1="135.036" x2="219.765" y2="134.471" stroke="#111" stroke-width="0.2"/>
+<circle cx="222.151" cy="139.65" r="0.6" fill="#111"/>
+<text x="229.575" y="137.753" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">18</text>
+<text x="228.466" y="140.834" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">13 × 13 schuin</text>
+<text x="216.923" y="130.073" font-family="sans-serif" font-size="1.9" fill="#222" text-anchor="middle" dominant-baseline="central">5 × 5 schuin</text>
+<text x="209.5" y="148.9" font-family="sans-serif" font-size="1.9" fill="#8a4300">1×</text>
+</svg>

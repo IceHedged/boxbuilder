@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="6.5" text-anchor="middle" fill="#ffffff" font-weight="bold">22</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Lade 1 binnen bekleden</text>
-<defs><clipPath id="bc5"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#bc5)" data-beeld="22a">
+<defs><clipPath id="bkj"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#bkj)" data-beeld="22a">
 <path d="M272.658 7.586 L286.633 15.654 L277.342 21.018 L263.367 12.95 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.554 7.988 L285.149 15.26 L285.149 15.14 L272.554 7.868 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.554 7.988 L285.149 15.26 M272.554 7.868 L272.554 7.988" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -190,8 +190,8 @@
 <text x="17" y="62.49" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="66.405" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bc6"><rect x="67" y="25" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bc6)" data-beeld="22a">
+<defs><clipPath id="bkk"><rect x="67" y="25" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bkk)" data-beeld="22a">
 <path d="M137.248 68.487 L108.886 84.862 L69.752 62.268 L98.114 45.893 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M113.919 57.035 L89.129 71.348 L73.324 62.223 L98.114 47.91 Z" fill="#e8dcc8" stroke="#e8dcc8" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M98.074 48.66 h0.01 M95.074 50.16 h0.01 M96.574 50.16 h0.01 M98.074 50.16 h0.01 M99.574 50.16 h0.01 M101.074 50.16 h0.01 M92.074 51.66 h0.01 M93.574 51.66 h0.01 M95.074 51.66 h0.01 M96.574 51.66 h0.01 M98.074 51.66 h0.01 M99.574 51.66 h0.01 M101.074 51.66 h0.01 M102.574 51.66 h0.01 M104.074 51.66 h0.01 M89.074 53.16 h0.01 M90.574 53.16 h0.01 M92.074 53.16 h0.01 M93.574 53.16 h0.01 M95.074 53.16 h0.01 M96.574 53.16 h0.01 M98.074 53.16 h0.01 M99.574 53.16 h0.01 M101.074 53.16 h0.01 M102.574 53.16 h0.01 M104.074 53.16 h0.01 M105.574 53.16 h0.01 M107.074 53.16 h0.01 M87.574 54.66 h0.01 M89.074 54.66 h0.01 M90.574 54.66 h0.01 M92.074 54.66 h0.01 M93.574 54.66 h0.01 M95.074 54.66 h0.01 M96.574 54.66 h0.01 M98.074 54.66 h0.01 M99.574 54.66 h0.01 M101.074 54.66 h0.01 M102.574 54.66 h0.01 M104.074 54.66 h0.01 M105.574 54.66 h0.01 M107.074 54.66 h0.01 M108.574 54.66 h0.01 M84.574 56.16 h0.01 M86.074 56.16 h0.01 M87.574 56.16 h0.01 M89.074 56.16 h0.01 M90.574 56.16 h0.01 M92.074 56.16 h0.01 M93.574 56.16 h0.01 M95.074 56.16 h0.01 M96.574 56.16 h0.01 M98.074 56.16 h0.01 M99.574 56.16 h0.01 M101.074 56.16 h0.01 M102.574 56.16 h0.01 M104.074 56.16 h0.01 M105.574 56.16 h0.01 M107.074 56.16 h0.01 M108.574 56.16 h0.01 M110.074 56.16 h0.01 M111.574 56.16 h0.01 M81.574 57.66 h0.01 M83.074 57.66 h0.01 M84.574 57.66 h0.01 M86.074 57.66 h0.01 M87.574 57.66 h0.01 M89.074 57.66 h0.01 M90.574 57.66 h0.01 M92.074 57.66 h0.01 M93.574 57.66 h0.01 M95.074 57.66 h0.01 M96.574 57.66 h0.01 M98.074 57.66 h0.01 M99.574 57.66 h0.01 M101.074 57.66 h0.01 M102.574 57.66 h0.01 M104.074 57.66 h0.01 M105.574 57.66 h0.01 M107.074 57.66 h0.01 M108.574 57.66 h0.01 M110.074 57.66 h0.01 M111.574 57.66 h0.01 M80.074 59.16 h0.01 M81.574 59.16 h0.01 M83.074 59.16 h0.01 M84.574 59.16 h0.01 M86.074 59.16 h0.01 M87.574 59.16 h0.01 M89.074 59.16 h0.01 M90.574 59.16 h0.01 M92.074 59.16 h0.01 M93.574 59.16 h0.01 M95.074 59.16 h0.01 M96.574 59.16 h0.01 M98.074 59.16 h0.01 M99.574 59.16 h0.01 M101.074 59.16 h0.01 M102.574 59.16 h0.01 M104.074 59.16 h0.01 M105.574 59.16 h0.01 M107.074 59.16 h0.01 M108.574 59.16 h0.01 M110.074 59.16 h0.01 M77.074 60.66 h0.01 M78.574 60.66 h0.01 M80.074 60.66 h0.01 M81.574 60.66 h0.01 M83.074 60.66 h0.01 M84.574 60.66 h0.01 M86.074 60.66 h0.01 M87.574 60.66 h0.01 M89.074 60.66 h0.01 M90.574 60.66 h0.01 M92.074 60.66 h0.01 M93.574 60.66 h0.01 M95.074 60.66 h0.01 M96.574 60.66 h0.01 M98.074 60.66 h0.01 M99.574 60.66 h0.01 M101.074 60.66 h0.01 M102.574 60.66 h0.01 M104.074 60.66 h0.01 M105.574 60.66 h0.01 M107.074 60.66 h0.01 M74.074 62.16 h0.01 M75.574 62.16 h0.01 M77.074 62.16 h0.01 M78.574 62.16 h0.01 M80.074 62.16 h0.01 M81.574 62.16 h0.01 M83.074 62.16 h0.01 M84.574 62.16 h0.01 M86.074 62.16 h0.01 M87.574 62.16 h0.01 M89.074 62.16 h0.01 M90.574 62.16 h0.01 M92.074 62.16 h0.01 M93.574 62.16 h0.01 M95.074 62.16 h0.01 M96.574 62.16 h0.01 M98.074 62.16 h0.01 M99.574 62.16 h0.01 M101.074 62.16 h0.01 M102.574 62.16 h0.01 M104.074 62.16 h0.01 M77.074 63.66 h0.01 M78.574 63.66 h0.01 M80.074 63.66 h0.01 M81.574 63.66 h0.01 M83.074 63.66 h0.01 M84.574 63.66 h0.01 M86.074 63.66 h0.01 M87.574 63.66 h0.01 M89.074 63.66 h0.01 M90.574 63.66 h0.01 M92.074 63.66 h0.01 M93.574 63.66 h0.01 M95.074 63.66 h0.01 M96.574 63.66 h0.01 M98.074 63.66 h0.01 M99.574 63.66 h0.01 M101.074 63.66 h0.01 M78.574 65.16 h0.01 M80.074 65.16 h0.01 M81.574 65.16 h0.01 M83.074 65.16 h0.01 M84.574 65.16 h0.01 M86.074 65.16 h0.01 M87.574 65.16 h0.01 M89.074 65.16 h0.01 M90.574 65.16 h0.01 M92.074 65.16 h0.01 M93.574 65.16 h0.01 M95.074 65.16 h0.01 M96.574 65.16 h0.01 M98.074 65.16 h0.01 M99.574 65.16 h0.01 M81.574 66.66 h0.01 M83.074 66.66 h0.01 M84.574 66.66 h0.01 M86.074 66.66 h0.01 M87.574 66.66 h0.01 M89.074 66.66 h0.01 M90.574 66.66 h0.01 M92.074 66.66 h0.01 M93.574 66.66 h0.01 M95.074 66.66 h0.01 M96.574 66.66 h0.01 M84.574 68.16 h0.01 M86.074 68.16 h0.01 M87.574 68.16 h0.01 M89.074 68.16 h0.01 M90.574 68.16 h0.01 M92.074 68.16 h0.01 M93.574 68.16 h0.01 M87.574 69.66 h0.01 M89.074 69.66 h0.01 M90.574 69.66 h0.01 M89.074 71.16 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
@@ -355,8 +355,8 @@
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Leg vel P18 plat naast de lade, lijmkant</text>
 <text x="67.5" y="108.34" font-family="sans-serif" font-size="3.2" >boven, en smeer het in.</text>
 <rect x="143" y="25" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bc7"><rect x="143" y="25" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bc7)" data-beeld="22b">
+<defs><clipPath id="bkl"><rect x="143" y="25" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bkl)" data-beeld="22b">
 <path d="M209.775 64.557 L174.412 84.973 L149.225 70.432 L184.588 50.015 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M170.01 59.29 L168.206 58.248 L167.34 58.748 L169.144 59.79 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M170.01 59.29 L168.206 58.248 M168.206 58.248 L167.34 58.748 M167.34 58.748 L169.144 59.79 M169.144 59.79 L170.01 59.29" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -545,8 +545,8 @@
 <text x="143.5" y="104.18" font-family="sans-serif" font-size="3.2" >Vouw vel P18 losjes voor en laat het in</text>
 <text x="143.5" y="108.34" font-family="sans-serif" font-size="3.2" >de opening zakken.</text>
 <rect x="219" y="25" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bc8"><rect x="219" y="25" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bc8)" data-beeld="22c">
+<defs><clipPath id="bkm"><rect x="219" y="25" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bkm)" data-beeld="22c">
 <path d="M285.775 63.557 L250.412 83.973 L225.225 69.432 L260.588 49.015 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M246.01 58.29 L244.206 57.248 L243.34 57.748 L245.144 58.79 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M246.01 58.29 L244.206 57.248 M244.206 57.248 L243.34 57.748 M243.34 57.748 L245.144 58.79 M245.144 58.79 L246.01 58.29" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -810,8 +810,8 @@
 <g data-kubus="boven"><path d="M228.704 91.548 L224.602 93.917 L220.5 91.548 L224.602 89.18 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="224.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M228.704 96.285 L224.602 98.654 L224.602 93.917 L228.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M224.602 98.654 L220.5 96.285 L220.5 91.548 L224.602 93.917 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/><path d="M224.602 93.917 L224.602 89.18 L220.5 91.548 L220.5 96.285 Z" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/></g>
 <text x="219.5" y="104.18" font-family="sans-serif" font-size="3.2" >Strijk vel P18 glad op de bodem.</text>
 <rect x="67" y="111.5" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bc9"><rect x="67" y="111.5" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bc9)" data-beeld="22d">
+<defs><clipPath id="bkn"><rect x="67" y="111.5" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bkn)" data-beeld="22d">
 <path d="M133.775 150.057 L98.412 170.473 L73.225 155.932 L108.588 135.515 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M94.01 144.79 L92.206 143.748 L91.34 144.248 L93.144 145.29 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M94.01 144.79 L92.206 143.748 M92.206 143.748 L91.34 144.248 M91.34 144.248 L93.144 145.29 M93.144 145.29 L94.01 144.79" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -996,8 +996,8 @@
 <text x="67.5" y="190.68" font-family="sans-serif" font-size="3.2" >Druk de lange wand van vel P18 aan tegen</text>
 <text x="67.5" y="194.84" font-family="sans-serif" font-size="3.2" >de wand.</text>
 <rect x="143" y="111.5" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bca"><rect x="143" y="111.5" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bca)" data-beeld="22e">
+<defs><clipPath id="bko"><rect x="143" y="111.5" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bko)" data-beeld="22e">
 <path d="M209.775 150.057 L174.412 170.473 L149.225 155.932 L184.588 135.515 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M170.01 144.79 L168.206 143.748 L167.34 144.248 L169.144 145.29 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M170.01 144.79 L168.206 143.748 M168.206 143.748 L167.34 144.248 M167.34 144.248 L169.144 145.29 M169.144 145.29 L170.01 144.79" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -1133,8 +1133,8 @@
 <text x="143.5" y="190.68" font-family="sans-serif" font-size="3.2" >Druk de flap van vel P18 aan tegen de</text>
 <text x="143.5" y="194.84" font-family="sans-serif" font-size="3.2" >wand.</text>
 <rect x="219" y="111.5" width="73" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="bcb"><rect x="219" y="111.5" width="73" height="75.18"/></clipPath></defs>
-<g clip-path="url(#bcb)" data-beeld="22f">
+<defs><clipPath id="bkp"><rect x="219" y="111.5" width="73" height="75.18"/></clipPath></defs>
+<g clip-path="url(#bkp)" data-beeld="22f">
 <path d="M285.775 150.057 L250.412 170.473 L225.225 155.932 L260.588 135.515 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M246.01 144.79 L244.206 143.748 L243.34 144.248 L245.144 145.29 Z" fill="#cfccc4" stroke="#cfccc4" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M246.01 144.79 L244.206 143.748 M244.206 143.748 L243.34 144.248 M243.34 144.248 L245.144 145.29 M245.144 145.29 L246.01 144.79" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>

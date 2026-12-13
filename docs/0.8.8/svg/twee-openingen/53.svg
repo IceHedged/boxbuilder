@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Binnenpapier – P14 Tussenbodem in vak 3, bovenkant – Plaat – kleinste vel 107 × 178 mm</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="12" font-family="sans-serif" font-size="4" font-weight="bold">Binnenpapier – P14 Tussenbodem in vak 3, bovenkant – Plaat – kleinste vel 107 × 178 mm</text>
+<line x1="10" y1="19" x2="18" y2="19" stroke="#1d4e89" stroke-width="0.5"/>
+<text x="20" y="19.8" font-family="sans-serif" font-size="2.3" >snijlijn</text>
+<line x1="32" y1="19" x2="40" y2="19" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<text x="42" y="19.8" font-family="sans-serif" font-size="2.3" >vouwlijn</text>
+<line x1="54" y1="19" x2="62" y2="19" stroke="#d0302b" stroke-width="0.35" stroke-dasharray="1.5 1"/>
+<text x="64" y="19.8" font-family="sans-serif" font-size="2.3" >na drogen snijden</text>
+<rect x="87.25" y="17" width="8" height="4" fill="#e8dcc8" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>
+<text x="97.25" y="19.8" font-family="sans-serif" font-size="2.3" >Binnenpapier</text>
+<path d="M28 42 L123.73 42 L123.73 42 L123.73 202 L123.73 202 L28 202 L28 202 L28 42 Z" fill="white"/>
+<path d="M28 42 L123.73 42 L123.73 42 L123.73 202 L123.73 202 L28 202 L28 202 L28 42 Z" fill="#e8dcc8" fill-opacity="0.35"/>
+<path d="M41.483 55.483 L110.247 55.483" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M110.247 55.483 L110.247 188.517" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M110.247 188.517 L41.483 188.517" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M41.483 188.517 L41.483 55.483" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
+<path d="M28 42 L123.73 42 L123.73 42 L123.73 202 L123.73 202 L28 202 L28 202 L28 42 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<rect x="28" y="42" width="96.18" height="160" fill="none" stroke="#111" stroke-width="0.9"/>
+<text x="28" y="25" font-family="sans-serif" font-size="2.3" font-weight="bold">vanaf linkerrand →</text>
+<text x="7" y="42" font-family="sans-serif" font-size="2.3" font-weight="bold" transform="rotate(-90 7 42)" text-anchor="end">vanaf bovenrand ↓</text>
+<line x1="41.483" y1="40" x2="41.483" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="110.247" y1="40" x2="110.247" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="123.73" y1="40" x2="123.73" y2="42" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="55.483" x2="28" y2="55.483" stroke="#111" stroke-width="0.2"/>
+<line x1="26" y1="188.517" x2="28" y2="188.517" stroke="#111" stroke-width="0.2"/>
+<text x="75.865" y="122" font-family="sans-serif" font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central">P14</text>
+<line x1="41.483" y1="40" x2="41.483" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="110.247" y1="40" x2="110.247" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="123.73" y1="40" x2="123.73" y2="35.5" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="55.483" x2="21.5" y2="55.483" stroke="#777" stroke-width="0.12"/>
+<line x1="26" y1="188.517" x2="21.5" y2="188.517" stroke="#777" stroke-width="0.12"/>
+<rect x="40.328" y="32.536" width="2.31" height="2.464" fill="white" fill-opacity="0.85"/>
+<text x="41.483" y="33.768" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 41.483 33.768)">15</text>
+<rect x="109.092" y="30.072" width="2.31" height="4.928" fill="white" fill-opacity="0.85"/>
+<text x="110.247" y="32.536" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 110.247 32.536)">91,5</text>
+<rect x="122.575" y="28.84" width="2.31" height="6.16" fill="white" fill-opacity="0.85"/>
+<text x="123.73" y="31.92" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 123.73 31.92)">106,5</text>
+<rect x="18.536" y="54.328" width="2.464" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.768" y="55.483" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">15</text>
+<rect x="17.304" y="187.362" width="3.696" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="19.152" y="188.517" font-family="sans-serif" font-size="2.2" fill="#111" text-anchor="middle" dominant-baseline="central">163</text>
+<rect x="118.87" y="120.845" width="3.96" height="2.31" fill="white" fill-opacity="0.85"/>
+<text x="120.85" y="122" font-family="sans-serif" font-size="2.2" font-weight="bold" fill="#1d4e89" text-anchor="middle" dominant-baseline="central">178</text>
+<text x="208" y="30" font-family="sans-serif" font-weight="bold" font-size="3">Controleblok (nameten vóór het snijden)</text>
+<text x="208" y="35" font-family="sans-serif" font-size="2.3" font-weight="bold">P14</text>
+<text x="217" y="35" font-family="sans-serif" font-size="2.3" >106,5 × 178</text>
+<text x="248" y="35" font-family="sans-serif" font-size="2.3" fill="#444">x 0 · y 0</text>
+<text x="217" y="38.4" font-family="sans-serif" fill="#444" font-size="2">Tussenbodem in vak 3, bovenkant – Plaat</text>
+</svg>

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Reeks 0.8.6 127 – Snijoverzicht grijsbord</title>
+<rect width="297" height="210" fill="white"/>
+<text x="10" y="18" font-family="sans-serif" font-size="7" font-weight="bold">Snijoverzicht grijsbord</text>
+<text x="10" y="25" font-family="sans-serif" font-size="3" fill="#444">Elk formaat één keer, alle delen op dezelfde schaal. × n = zo vaak snijden.</text>
+<rect x="10" y="32" width="57.139" height="35.712" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="A"/>
+<text x="38.569" y="49.256" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">A</text>
+<text x="38.569" y="53.156" font-family="sans-serif" font-size="2.55" text-anchor="middle">240 × 150</text>
+<rect x="81.139" y="32" width="56.663" height="35.236" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="DK1"/>
+<text x="109.47" y="49.018" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">DK1</text>
+<text x="109.47" y="52.918" font-family="sans-serif" font-size="2.55" text-anchor="middle">238 × 148</text>
+<rect x="10" y="71.712" width="54.282" height="34.045" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="MA1"/>
+<text x="37.141" y="88.135" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">MA1</text>
+<text x="37.141" y="92.035" font-family="sans-serif" font-size="2.55" text-anchor="middle">228 × 143</text>
+<rect x="78.282" y="71.712" width="53.806" height="33.569" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="DK2"/>
+<text x="105.185" y="87.896" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">DK2</text>
+<text x="105.185" y="91.796" font-family="sans-serif" font-size="2.55" text-anchor="middle">226 × 141</text>
+<rect x="10" y="109.757" width="58.091" height="24.284" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="B"/>
+<text x="39.046" y="121.299" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">B</text>
+<text x="39.046" y="125.199" font-family="sans-serif" font-size="2.55" text-anchor="middle">244 × 102</text>
+<text x="69.591" y="116.257" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="82.091" y="109.757" width="55.234" height="22.737" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="MB1"/>
+<text x="109.708" y="120.525" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">MB1</text>
+<text x="109.708" y="124.425" font-family="sans-serif" font-size="2.55" text-anchor="middle">232 × 95,5</text>
+<text x="138.826" y="116.257" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="10" y="138.041" width="35.712" height="24.284" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="C"/>
+<text x="27.856" y="149.583" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">C</text>
+<text x="27.856" y="153.483" font-family="sans-serif" font-size="2.55" text-anchor="middle">150 × 102</text>
+<text x="47.212" y="144.541" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="59.712" y="138.041" width="35.593" height="22.975" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="ST1"/>
+<text x="77.508" y="148.929" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">ST1</text>
+<text x="77.508" y="152.829" font-family="sans-serif" font-size="2.55" text-anchor="middle">149,5 × 96,5</text>
+<text x="96.805" y="144.541" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="109.305" y="138.041" width="34.045" height="22.737" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="MC1"/>
+<text x="126.327" y="148.81" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">MC1</text>
+<text x="126.327" y="152.71" font-family="sans-serif" font-size="2.55" text-anchor="middle">143 × 95,5</text>
+<text x="144.85" y="144.541" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<rect x="10" y="166.325" width="33.926" height="21.427" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="ST2"/>
+<text x="26.963" y="176.439" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold">ST2</text>
+<text x="26.963" y="180.339" font-family="sans-serif" font-size="2.55" text-anchor="middle">142,5 × 90</text>
+<text x="45.426" y="172.825" font-family="sans-serif" font-size="5" font-weight="bold">× 2</text>
+<text x="186" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Code</text>
+<text x="202" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Naam</text>
+<text x="234" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Maat</text>
+<text x="256" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Aantal</text>
+<text x="264" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Dikte</text>
+<text x="271" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Vel</text>
+<text x="279" y="36" font-family="sans-serif" font-size="2.4" font-weight="bold">Loop</text>
+<text x="186" y="40" font-family="sans-serif" font-size="2.2" >A</text>
+<text x="234" y="40" font-family="sans-serif" font-size="2.2" >240 × 150</text>
+<text x="256" y="40" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="40" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="40" font-family="sans-serif" font-size="2.2" >7</text>
+<text x="279" y="40" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="40" font-family="sans-serif" font-size="2.2" >Bodem</text>
+<text x="186" y="44.2" font-family="sans-serif" font-size="2.2" >DK1</text>
+<text x="234" y="44.2" font-family="sans-serif" font-size="2.2" >238 × 148</text>
+<text x="256" y="44.2" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="44.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="44.2" font-family="sans-serif" font-size="2.2" >8</text>
+<text x="279" y="44.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="44.2" font-family="sans-serif" font-size="2.2" >Dichte bovenkant</text>
+<text x="186" y="48.4" font-family="sans-serif" font-size="2.2" >MA1</text>
+<text x="234" y="48.4" font-family="sans-serif" font-size="2.2" >228 × 143</text>
+<text x="256" y="48.4" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="48.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="48.4" font-family="sans-serif" font-size="2.2" >9</text>
+<text x="279" y="48.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="48.4" font-family="sans-serif" font-size="2.2" >Bodem van losse bak 1</text>
+<text x="186" y="52.6" font-family="sans-serif" font-size="2.2" >DK2</text>
+<text x="234" y="52.6" font-family="sans-serif" font-size="2.2" >226 × 141</text>
+<text x="256" y="52.6" font-family="sans-serif" font-size="2.2" >1×</text>
+<text x="264" y="52.6" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="52.6" font-family="sans-serif" font-size="2.2" >10</text>
+<text x="279" y="52.6" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="52.6" font-family="sans-serif" font-size="2.2" >Dichte bovenkant</text>
+<text x="186" y="56.8" font-family="sans-serif" font-size="2.2" >B</text>
+<text x="234" y="56.8" font-family="sans-serif" font-size="2.2" >244 × 102</text>
+<text x="256" y="56.8" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="56.8" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="56.8" font-family="sans-serif" font-size="2.2" >11</text>
+<text x="279" y="56.8" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="56.8" font-family="sans-serif" font-size="2.2" >Lange wand</text>
+<text x="186" y="61" font-family="sans-serif" font-size="2.2" >MB1</text>
+<text x="234" y="61" font-family="sans-serif" font-size="2.2" >232 × 95,5</text>
+<text x="256" y="61" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="61" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="61" font-family="sans-serif" font-size="2.2" >12</text>
+<text x="279" y="61" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="61" font-family="sans-serif" font-size="2.2" >Lange wand van losse bak</text>
+<text x="202" y="63.8" font-family="sans-serif" font-size="2.2" >1</text>
+<text x="186" y="68" font-family="sans-serif" font-size="2.2" >C</text>
+<text x="234" y="68" font-family="sans-serif" font-size="2.2" >150 × 102</text>
+<text x="256" y="68" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="68" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="68" font-family="sans-serif" font-size="2.2" >1, 2</text>
+<text x="279" y="68" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="68" font-family="sans-serif" font-size="2.2" >Korte wand</text>
+<text x="186" y="72.2" font-family="sans-serif" font-size="2.2" >ST1</text>
+<text x="234" y="72.2" font-family="sans-serif" font-size="2.2" >149,5 × 96,5</text>
+<text x="256" y="72.2" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="72.2" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="72.2" font-family="sans-serif" font-size="2.2" >3, 4</text>
+<text x="279" y="72.2" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="72.2" font-family="sans-serif" font-size="2.2" >Steun</text>
+<text x="186" y="76.4" font-family="sans-serif" font-size="2.2" >MC1</text>
+<text x="234" y="76.4" font-family="sans-serif" font-size="2.2" >143 × 95,5</text>
+<text x="256" y="76.4" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="76.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="76.4" font-family="sans-serif" font-size="2.2" >5</text>
+<text x="279" y="76.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="76.4" font-family="sans-serif" font-size="2.2" >Korte wand van losse bak</text>
+<text x="202" y="79.2" font-family="sans-serif" font-size="2.2" >1</text>
+<text x="186" y="83.4" font-family="sans-serif" font-size="2.2" >ST2</text>
+<text x="234" y="83.4" font-family="sans-serif" font-size="2.2" >142,5 × 90</text>
+<text x="256" y="83.4" font-family="sans-serif" font-size="2.2" >2×</text>
+<text x="264" y="83.4" font-family="sans-serif" font-size="2.2" >2</text>
+<text x="271" y="83.4" font-family="sans-serif" font-size="2.2" >6</text>
+<text x="279" y="83.4" font-family="sans-serif" font-size="2.2" >–</text>
+<text x="202" y="83.4" font-family="sans-serif" font-size="2.2" >Steun</text>
+<text x="10" y="205" font-family="sans-serif" font-size="2.5" fill="#555">Reeks 0.8.6 127 · Boxbuilder · pagina 2 van 46</text>
+</svg>

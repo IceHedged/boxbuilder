@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Karton snijden</text>
-<defs><clipPath id="bta"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#bta)" data-beeld="1a">
+<defs><clipPath id="b1c6"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#b1c6)" data-beeld="1a">
 <path d="M272.396 7.382 L286.813 15.705 L277.604 21.023 L263.187 12.699 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M272.266 4.729 L285.723 12.498 L285.723 10.844 L272.266 3.075 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M272.266 4.729 L285.723 12.498 M285.723 10.844 L272.266 3.075 M272.266 3.075 L272.266 4.729" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -274,8 +274,8 @@
 <text x="8" y="91.31" font-family="sans-serif" font-size="2.9" font-weight="bold" fill="#555">Hulpmiddelen</text>
 <text x="8" y="95.225" font-family="sans-serif" font-size="2.9" >Mes, liniaal en snijmat</text>
 <rect x="67" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="btb"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#btb)" data-beeld="1a">
+<defs><clipPath id="b1c7"><rect x="67" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1c7)" data-beeld="1a">
 <path d="M136.97 39.053 L168.075 57.011 L108.03 91.678 L76.925 73.719 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M151.404 47.861 L151.404 47.694 L142.743 52.694 L142.743 52.861 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M151.404 47.861 L151.404 47.694 M151.404 47.694 L142.743 52.694 M142.743 52.694 L142.743 52.861 M142.743 52.861 L151.404 47.861" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="M151.404 47.861 L151.404 47.694 M151.404 47.694 L142.743 52.694 M142.743 52.694 L142.743 52.861 M142.743 52.861 L151.404 47.861" stroke="#e8590c" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>
@@ -420,8 +420,8 @@
 <g data-kubus="boven"><path d="M72.602 89.18 L76.704 91.548 L72.602 93.917 L68.5 91.548 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="72.602" y="92.528" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">B</text><path d="M68.5 96.285 L68.5 91.548 L72.602 93.917 L72.602 98.654 Z" fill="#ffffff" stroke="#555" stroke-width="0.15"/><text x="70.551" y="96.081" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#222" font-weight="bold">V</text><path d="M76.704 96.285 L72.602 98.654 L72.602 93.917 L76.704 91.548 Z" fill="#eeeeee" stroke="#555" stroke-width="0.15"/></g>
 <text x="67.5" y="104.18" font-family="sans-serif" font-size="3.2" >Snijd de delen uit het grijsbord, zoals op het snijoverzicht.</text>
 <rect x="181" y="25" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="btc"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#btc)" data-beeld="1b">
+<defs><clipPath id="b1c8"><rect x="181" y="25" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1c8)" data-beeld="1b">
 <path d="M240.614 36.115 L287.379 63.115 L232.386 94.865 L185.621 67.865 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M240.614 48.965 L240.614 47.965 L208.138 66.715 L208.138 67.715 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M240.614 48.965 L240.614 47.965 M240.614 47.965 L208.138 66.715 M208.138 66.715 L208.138 67.715 M208.138 67.715 L240.614 48.965" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>
@@ -479,8 +479,8 @@
 <text x="290" y="97.68" font-family="sans-serif" font-size="3" text-anchor="end" font-weight="bold" fill="#333">Schaal 1:2</text>
 <text x="181.5" y="104.18" font-family="sans-serif" font-size="3.2" >Snijd in KL1 een gat van 56 × 75 mm: links 20, onder 20 mm.</text>
 <rect x="67" y="111.5" width="111" height="75.18" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="btd"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
-<g clip-path="url(#btd)" data-beeld="1c">
+<defs><clipPath id="b1c9"><rect x="67" y="111.5" width="111" height="75.18"/></clipPath></defs>
+<g clip-path="url(#b1c9)" data-beeld="1c">
 <path d="M126.614 122.615 L173.379 149.615 L118.386 181.365 L71.621 154.365 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M126.614 135.465 L126.614 134.465 L94.138 153.215 L94.138 154.215 Z" fill="#b6b4ac" stroke="#b6b4ac" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M126.614 135.465 L126.614 134.465 M126.614 134.465 L94.138 153.215 M94.138 153.215 L94.138 154.215 M94.138 154.215 L126.614 135.465" stroke="#333333" stroke-width="0.2" fill="none" stroke-linecap="round"/>

@@ -4,8 +4,8 @@
 <rect x="6" y="5" width="12" height="12" fill="#111"/>
 <text x="12" y="13.8" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#ffffff" font-weight="bold">9</text>
 <text x="22" y="11.5" font-family="sans-serif" font-size="6" font-weight="bold">Klep: lipje</text>
-<defs><clipPath id="b4y"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
-<g clip-path="url(#b4y)" data-beeld="9a">
+<defs><clipPath id="bdc"><rect x="259" y="2" width="32" height="20"/></clipPath></defs>
+<g clip-path="url(#bdc)" data-beeld="9a">
 <path d="M270.3 7.824 L286.43 17.137 L279.7 21.022 L263.57 11.709 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M270.174 8.311 L285.422 17.115 L285.422 16.969 L270.174 8.166 Z" fill="#a6a39d" fill-opacity="0.12" stroke="none" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M270.174 8.311 L285.422 17.115 M270.174 8.166 L270.174 8.311" stroke="#8a8a8a" stroke-width="0.2" fill="none" stroke-linecap="round" stroke-dasharray="0.8 0.5"/>
@@ -204,8 +204,8 @@
 <text x="17" y="49.245" font-family="sans-serif" font-size="2.9" font-style="italic">Droogtijd: 10 minuten onder</text>
 <text x="17" y="53.16" font-family="sans-serif" font-size="2.9" font-style="italic">gewicht.</text>
 <rect x="67" y="25" width="225" height="161.68" fill="none" stroke="#c9c6bf" stroke-width="0.25" rx="1"/>
-<defs><clipPath id="b4z"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
-<g clip-path="url(#b4z)" data-beeld="9a">
+<defs><clipPath id="bdd"><rect x="67" y="25" width="225" height="161.68"/></clipPath></defs>
+<g clip-path="url(#bdd)" data-beeld="9a">
 <path d="M249.648 139.24 L189.026 174.24 L109.352 128.24 L169.974 93.24 Z" fill="#f4f2ee" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>
 <path d="M230.942 131.4 L178.634 161.6 L178.634 163.2 L230.942 133 Z" fill="#ccc2b0" stroke="#ccc2b0" stroke-width="0.08" stroke-linejoin="round"/>
 <path d="M230.384 132.15 h0.01 M227.384 133.65 h0.01 M228.884 133.65 h0.01 M225.884 135.15 h0.01 M222.884 136.65 h0.01 M224.384 136.65 h0.01 M219.884 138.15 h0.01 M221.384 138.15 h0.01 M216.884 139.65 h0.01 M218.384 139.65 h0.01 M215.384 141.15 h0.01 M212.384 142.65 h0.01 M213.884 142.65 h0.01 M209.384 144.15 h0.01 M210.884 144.15 h0.01 M206.384 145.65 h0.01 M207.884 145.65 h0.01 M204.884 147.15 h0.01 M206.384 147.15 h0.01 M201.884 148.65 h0.01 M203.384 148.65 h0.01 M198.884 150.15 h0.01 M200.384 150.15 h0.01 M195.884 151.65 h0.01 M197.384 151.65 h0.01 M194.384 153.15 h0.01 M195.884 153.15 h0.01 M191.384 154.65 h0.01 M192.884 154.65 h0.01 M188.384 156.15 h0.01 M189.884 156.15 h0.01 M186.884 157.65 h0.01 M183.884 159.15 h0.01 M185.384 159.15 h0.01 M180.884 160.65 h0.01 M182.384 160.65 h0.01 M179.384 162.15 h0.01" stroke="#8b8478" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>
