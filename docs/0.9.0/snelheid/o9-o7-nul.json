@@ -1,0 +1,30 @@
+{
+ "naam": "o9-o7-nul (ronde 0.9.0, stap A; commit cb33b1b0 = v0.8.8 + het bouwplan + de meethaak MEET_O9)",
+ "o9": {
+  "test": "tests/h12-vakindeling.test.ts, H12.2 generator > rekentijd n = 24 < 50 ms",
+  "grens_ms": 50,
+  "doel_o9_1_ms": 25,
+  "snelste_van_5_in_de_volle_run_ms": [18.44, 23.22, 19.39],
+  "pc_gebruiker_ms": 51.7,
+  "npm_test_wandtijd_s": [67.2, 68.0, 67.8],
+  "tests": { "groen": 5122, "overgeslagen": 51, "rood": 0 }
+ },
+ "o7": {
+  "reeks": "Playwright, project snelheid, 1 werker, cloud (1 run)",
+  "alles_exporteren_lotus_ms": 5431,
+  "grens_alles_exporteren_ms": 5000,
+  "stappenblad_lotus_210_ms": 1035,
+  "grens_stappenblad_ms": 1000,
+  "mu11_naaidoos_ms": 850,
+  "mu47_ms": { "magneetInzet": 1057, "magneetLade": 945, "venster": 1093 },
+  "eb4_ms": 1361,
+  "app_starten_ms": 233,
+  "uitkomst": "6 groen, 2 rood (O7)"
+ },
+ "export_ms": {
+  "sieradendoos": [5040, 5221, 5058],
+  "venster": [4443, 4257, 4458],
+  "mediaan": { "sieradendoos": 5058, "venster": 4443 }
+ },
+ "matrix": { "ontwerpen": 1150, "groen": 1150, "delen": 4, "wandtijd_s": 249.3 }
+}

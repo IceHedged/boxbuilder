@@ -1,6 +1,6 @@
 // Bouwplan 0.8.8, SD1: `npm run meet`. Bouwt scripts/meet-proef.ts tot één bestand (rolldown, zoals scripts/bouw-cli.mjs)
 // en start het met node: zo meet de opdracht het rekenen zelf, zonder de testomgeving eromheen. Werkt op Linux en op
-// Windows (MT42). Instellingen (omgeving): MEET_NAAM (naam van het bestand in docs/0.8.8/snelheid/), MEET_NAAST (een
+// Windows (MT42). Instellingen (omgeving): MEET_MAP (de map van de ronde, standaard docs/0.9.0/snelheid; bouwplan 0.9, RS1), MEET_NAAM (naam van het bestand in die map), MEET_NAAST (een
 // eerdere meting ernaast, SD4), MEET_VOORBEELD (een deel van de voorbeelden), MEET_PROFIEL=<map> (ook een profiel van
 // de processor in die map, met `node --cpu-prof`; lees het met scripts/profiel-top.mjs).
 import { spawnSync } from "node:child_process";

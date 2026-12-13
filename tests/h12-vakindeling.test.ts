@@ -1,4 +1,5 @@
 // H12: vakindeling: generator V1–V8, vastzetten, bewerkingen, slepen (SL), methode kruis (H12.6).
+import { appendFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   bewerk,
@@ -74,6 +75,9 @@ describe("H12.2 generator", () => {
       v = varianten(24, { lengte: 400, breedte: 300 }, ts, regels);
       snelste = Math.min(snelste, performance.now() - start);
     }
+    // O9-1 (bouwplan 0.9, ronde 0.9.0): MEET_O9=<bestand> schrijft de snelste meting weg, voor de meting in de volle run
+    // van `npm test`. De grens van 50 ms blijft (SD6, G16).
+    if (process.env.MEET_O9) appendFileSync(process.env.MEET_O9, `${snelste.toFixed(2)}\n`);
     expect(snelste).toBeLessThan(50);
     expect(v.length).toBeGreaterThan(0);
   });
