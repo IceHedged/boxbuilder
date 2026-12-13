@@ -45,7 +45,8 @@
 | E-3 | Eén vouwsymbool (F11) | 0.9.0 |
 | F-1 | Het bekende punt J-4 (blinde lezer F, 20d) | 0.9.0 |
 | O7 | Twee snelheidstests van StabApp zijn rood in de cloud | 0.9.0 |
-| O4 | `npm test` op de pc van de gebruiker (grens 45 s) | 0.9.0, bijlage 2 |
+| O4 | `npm test` op de pc van de gebruiker (grens 45 s). **Gemeten op 13 december 2026** op `main` (`16c24b0`): 36,06 s; 5121 groen, 51 overgeslagen, 1 rood (O9). | gesloten: de grens is gehaald |
+| O9 | **Nieuw (13 december 2026).** `tests/h12-vakindeling.test.ts`, "H12.2 generator > rekentijd n = 24 < 50 ms": rood in de volle run op de pc (51,7 ms). Alleen gedraaid: groen (19 tests, 414 ms). De test hangt af van de belasting door de andere testbestanden. | 0.9.0 (O9-1) |
 | O5 | V100: een eigen ronde voor de laatste wand van een strook met openingen. Voorstel: eerst BC2b per beeld. | 0.9.3 |
 | V37, B-5 | De lussen in het beeld "dicht" en de blinde lezer B-5 van de oude kaarten | 0.9.6 |
 
@@ -80,7 +81,7 @@
 
 | Ronde | Naam | Inhoud | Waarom op deze plaats |
 | --- | --- | --- | --- |
-| **0.9.0** | Beeldtaal en sluiting | R1–R7, E-3, F-1, O7, F7 | Elk nieuw beeld van 0.9 gebruikt de beeldtaal. Een betere BC39 (R3) vindt fouten in de nieuwe beelden meteen. F7 is klein en hangt van niets af. |
+| **0.9.0** | Beeldtaal en sluiting | R1–R7, E-3, F-1, O7, O9, F7 | Elk nieuw beeld van 0.9 gebruikt de beeldtaal. Een betere BC39 (R3) vindt fouten in de nieuwe beelden meteen. F7 is klein en hangt van niets af. |
 | **0.9.1** | Materiaal | F8a (eigen borddikte), F11c (looprichting, tegenkasjeren) | Een module die na deze ronde komt, kent haar eigen dikte vanaf het begin. Zo is er later geen tweede ronde door alle modules nodig. |
 | **0.9.2** | Dek, deur en wand | F1, F4a, F11a | Deze ronde bouwt twee nieuwe bouwstenen, het lint en de geleider. Vijf functies gebruiken ze. |
 | **0.9.3** | Vrije vorm | F4b–d, F5, F6, O5 | Eén vorm en één recept voor het bekleden dienen vijf functies. |
@@ -183,6 +184,7 @@ De regels hieronder zijn **voorstellen**. In stap B van elke ronde schrijft Clau
 | MF1 | **Magneetfolie** (K5). Een paar is magneet + magneet, magneet + staal (MG3), of folie + folie. Een strook folie is 10 breed (voorstel). De lengte is de vrije rand min 2 × 10. Zij ligt onder het papier. Er is geen inkeping. | F7 |
 | MF2 | **Tussenlaag.** Bij folie is de tussenlaag (MG7) ten hoogste 0,5. Is zij groter, dan geeft de app een melding met de remedie "Leg de folie op het papier". Met die remedie ligt de folie op het binnenpapier, en de stuklijst noemt zelfklevende folie. | F7 |
 | MF3 | Folie staat in de stuklijst onder Hulpmiddelen (lengte × breedte). Het voorblad krijgt geen regel over veiligheid. | F7 |
+| O9-1 | **O9.** Claude Code maakt een profiel van de generator van H12.2 bij n = 24. Hij maakt de generator sneller, tot de snelste meting in de volle run van `npm test` in de cloud ten hoogste de helft van de grens is (25 ms). De grens van 50 ms verandert niet (SD6, G16). De test blijft in `npm test`. Lukt het niet in drie pogingen: W10, met de metingen in het statusbestand. | O9 |
 | O7-1 | **O7.** Claude Code maakt een profiel van de twee tests van StabApp ("alles exporteren (lotus)" en "stappenblad lotus 210"). Hij maakt de code sneller tot de tests in de cloud groen zijn. De grens verandert niet (SD6). Lukt het niet in drie pogingen: W10. | O7 |
 
 **Referenties.** HT1–HT7 en VT1 veranderen de beelden van `modulair` en `magneetdoos`. De oude kaarten veranderen niet (G22).
@@ -481,5 +483,5 @@ Alle regels van de startprompt in hoofdstuk 11.1 gelden.
 | # | Handeling | Wanneer |
 | --- | --- | --- |
 | 1 | **Test de .msi van de vorige ronde.** Installeer haar. Maak één doos met de nieuwe functies van die ronde. Exporteer de PDF. Schrijf op wat niet klopt, met de naam van de kaart en de handeling. Geef de lijst in de sessie. Een fout krijgt een nummer U-… en wordt hersteld in stap G van de lopende ronde. | Vóór de start of bij STOP 1 |
-| 2 | **`npm test` op de pc** (O4). Draai op `main`: `npm ci`, dan `npm test`. Lees de regel "Duration". De grens is 45 s. | Eén keer, bij STOP 1 van 0.9.0 |
+| 2 | **`npm test` op de pc** (O4). Gedaan (13 december 2026): 36,06 s op `main` (`16c24b0`). Eén tijdtest was rood in de volle run en groen alleen (O9). Herhaal de meting na ronde 0.9.1 en 0.9.5: `git switch main`, `git pull`, `npm ci`, `npm test`. | Na 0.9.1 en na 0.9.5 |
 | 3 | **De tekens.** Beslis over elk nieuw teken met de schetsen in `docs/0.9.x/schets/` (W17). | Bij STOP 1 |
