@@ -1,7 +1,7 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { nieuwBeeld, SYMBOLEN, SYMBOLEN_EXTRA, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort } from "../kern/instructie/handeling";
+import { legendaInhoud, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
 import { KLEUR } from "../kern/instructie/kleur";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
@@ -30,20 +30,31 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(tekst(BLAD.marge, 30, tk.t("legenda.kanalen"), 3.6, 'font-weight="bold"'));
   const plaat = doos("P", [0, 0, 0], [60, 2, 40], "A");
   const mat = (kleur: string, soort: "papier" | "linnen") => ({ soort, rol: soort, kleur, vlak: "v", stap: 1 });
-  // H29 (bouwplan 0.8.7, blinde lezer D-4): een vierde staal "Vouwkarton" als de handleiding een inzet heeft; zonder
-  // inzet staan de drie stalen op hun plaats van 0.8.5 (G1)
+  // HS21 (bouwplan 0.8.8): de legenda en de controle (BC35) lezen dezelfde lijst (`legendaInhoud`). H29 (bouwplan 0.8.7,
+  // blinde lezer D-4): "Vouwkarton" als de handleiding een inzet heeft; HS21 (blinde lezer J-8): "Folie" als de
+  // handleiding folie gebruikt. Met drie stalen staan zij op hun plaats van 0.8.5 (G1).
+  const inhoud = legendaInhoud(model);
   const vouwkarton = model.stappen.flatMap((s) => s.beelden).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? [])).map((x) => x.materiaal).find((m) => m.soort === "papier" && m.rol === "vouwkarton");
-  const [kb, ks] = vouwkarton ? [42, 45] : [56, 60];
-  const k1 = kader(BLAD.marge, 33, kb, 40);
-  uit.push(teken(voorbeeld({ delen: [deel(plaat)] }), k1), ...onder(k1, tk.t("legenda.karton")));
-  const k2 = kader(BLAD.marge + ks, 33, kb, 40);
-  uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: mat(sier, "papier") })) })] }), k2), ...onder(k2, tk.t("legenda.papier")));
-  const k3 = kader(BLAD.marge + 2 * ks, 33, kb, 40);
-  uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: mat(linnen, "linnen") })) })] }), k3), ...onder(k3, tk.t("legenda.linnen")));
-  if (vouwkarton && vouwkarton.soort === "papier") {
-    const k3b = kader(BLAD.marge + 3 * ks, 33, kb, 40);
-    uit.push(teken(voorbeeld({ delen: [deel(plaat, "rest", { bekleed: [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: { ...mat(vouwkarton.kleur, "papier"), rol: "vouwkarton" } })) })] }), k3b), ...onder(k3b, tk.t("legenda.vouwkarton")));
-  }
+  const n = inhoud.stalen.length;
+  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : [33, 36];
+  const alle = (m: { soort: "papier" | "linnen"; rol: string; kleur: string; vlak: string; stap: number }) => [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: m }));
+  const staal = (x: Staal): { beeld: Partial<Beeld>; tekst: string } => {
+    if (x === "papier") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(sier, "papier")) })] }, tekst: tk.t("legenda.papier") };
+    if (x === "linnen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(linnen, "linnen")) })] }, tekst: tk.t("legenda.linnen") };
+    if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton && vouwkarton.soort !== "karton" ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkarton") };
+    if (x === "folie") {
+      // een plaat met een venster en de folie erover, zoals in de beelden (groep "folie")
+      const rand = [doos("F1", [0, 0, 0], [60, 2, 10], "A"), doos("F2", [0, 0, 30], [60, 2, 40]), doos("F3", [0, 0, 10], [12, 2, 30]), doos("F4", [48, 0, 10], [60, 2, 30])];
+      const folie: Blok3D = { id: "folie.legenda", code: "", groep: "folie", materiaal: "papier", min: [8, 2, 6], max: [52, 2.3, 34] };
+      return { beeld: { delen: [...rand.map((b) => deel(b)), deel(folie)] }, tekst: tk.t("legenda.folie") };
+    }
+    return { beeld: { delen: [deel(plaat)] }, tekst: tk.t("legenda.karton") };
+  };
+  inhoud.stalen.forEach((x, i) => {
+    const k = kader(BLAD.marge + i * ks, 33, kb, 40);
+    const v = staal(x);
+    uit.push(teken(voorbeeld(v.beeld), k), ...onder(k, v.tekst));
+  });
   // contour = actie, arcering = lijm, geest = doorzichtig
   const wand = doos("W", [0, 2, 0], [60, 32, 2], "B");
   const bodem = doos("A", [0, 0, 0], [60, 2, 40], "A");
@@ -82,12 +93,9 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));
   // pijlen en symbolen (rechts). Bouwplan 0.8.6, MH9: de dubbele pijl en de nieuwe symbolen alleen als de handleiding ze
   // gebruikt; zonder die staat alles op de plaats van 0.8.5 (G1).
-  const beelden = model.stappen.flatMap((s) => s.beelden);
-  const extraPijl = beelden.some((b) => b.pijlen.some((p) => p.soort === "heenEnTerug"));
-  const extraSym = SYMBOLEN_EXTRA.filter((x) => beelden.some((b) => b.symbolen.some((y) => y.soort === x)));
-  const nieuw = extraPijl || extraSym.length > 0;
-  const pijlSoorten: PijlSoort[] = ["recht", "boog", "zigzag", "draai", ...(extraPijl ? ["heenEnTerug" as const] : [])];
-  const symbolen = [...SYMBOLEN, ...extraSym];
+  const pijlSoorten: PijlSoort[] = inhoud.pijlen;
+  const symbolen = inhoud.symbolen;
+  const nieuw = pijlSoorten.length > 4 || symbolen.length > 9;
   const pijlStap = nieuw ? 19 : 23;
   const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
   const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / symbolen.length) : 6.6;

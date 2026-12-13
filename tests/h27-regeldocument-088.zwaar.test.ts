@@ -37,12 +37,12 @@ const pijlen = (m: Beeldmodel) => [...new Set(beelden(m).flatMap((b) => b.pijlen
 const proeven = (m: Beeldmodel) => beelden(m).filter((b) => PROEF.includes(b.zin.sleutel));
 const codes = (b: Beeld, rol?: string) => b.delen.filter((d) => !rol || d.rol === rol).map((d) => d.code);
 
-describe("HS22 (V209): de proefbeelden van nu hebben geen symbool", () => {
+describe("HS22 (V209): de proefbeelden (stap G: met het symbool \"controleer\")", () => {
   it("V209 noemt 12 zinnen", () => {
     expect(PROEF).toHaveLength(12);
     expect(rij("V209")).toContain("| 12 zinnen |");
   });
-  it("Sieradendoos met ladevanger: 5 proefbeelden (2g, 3g, 25e, 27b, 28c), nu zonder symbool", () => {
+  it("Sieradendoos met ladevanger: 5 proefbeelden (2g, 3g, 25e, 27b, 28c), elk met het symbool (was zonder)", () => {
     const p = proeven(vb("sieradendoosVanger"));
     expect(p.map((b) => [b.id, b.zin.sleutel])).toEqual([
       ["2g", "beeld.vangerProef"],
@@ -51,8 +51,9 @@ describe("HS22 (V209): de proefbeelden van nu hebben geen symbool", () => {
       ["27b", "beeld.bakPast"],
       ["28c", "beeld.ladeLoopt"],
     ]);
-    for (const b of p) expect(b.symbolen, b.id).toEqual([]);
-    expect(rij("HS22")).toContain("Sieradendoos met ladevanger: 5 proefbeelden (2g en 3g: de magneten; 25e: het scharnier; 27b: de losse bak; 28c: de lade), elk met het symbool; nu 0");
+    // G18, HS22 (stap G): "controleer" staat als eerste symbool rechtsboven (was: geen symbool)
+    for (const b of p) expect(b.symbolen[0]?.soort, b.id).toBe("controleer");
+    expect(rij("HS22")).toContain("Sieradendoos met ladevanger: 5 proefbeelden (2g en 3g: de magneten; 25e: het scharnier; 27b: de losse bak; 28c: de lade), elk met het symbool (was 0)");
   });
   it("Magneetdoos met inzet: 3 proefbeelden (3g, 7b, 10e)", () => {
     expect(proeven(vb("magneetInzet")).map((b) => b.id)).toEqual(["3g", "7b", "10e"]);
@@ -68,14 +69,15 @@ describe("HS22 (V209): de proefbeelden van nu hebben geen symbool", () => {
 });
 
 describe("HS21: symbolen, pijlen en materialen van de beelden", () => {
-  it("Magneetdoos met inzet: 10 symbolen, 4 pijlsoorten, vouwkarton als vierde staal", () => {
+  it("Magneetdoos met inzet: 11 symbolen (stap G: met controleer), 4 pijlsoorten, vouwkarton als vierde staal", () => {
     const m = vb("magneetInzet");
-    expect(symbolen(m)).toEqual(["aandrukken", "drogen", "haaks", "herhaal", "lijm", "meetNa", "merk", "omdraaien", "ril", "snijden"]);
+    // G18, HS22 (stap G): "controleer" in de 3 proefbeelden (V227)
+    expect(symbolen(m)).toEqual(["aandrukken", "controleer", "drogen", "haaks", "herhaal", "lijm", "meetNa", "merk", "omdraaien", "ril", "snijden"]);
     expect(pijlen(m)).toEqual(["boog", "draai", "recht", "zigzag"]);
     const rollen = new Set(beelden(m).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? []).map((x) => (x.materiaal as { rol?: string }).rol)));
     expect(rollen.has("vouwkarton")).toBe(true);
     const r = rij("HS21");
-    expect(r).toContain("Magneetdoos met inzet: 10 symbolen in de beelden (aandrukken, drogen, haaks, lijm, meet na, merk, omdraaien, ril, snijden, × n)");
+    expect(r).toContain("Magneetdoos met inzet: 11 symbolen in de beelden (aandrukken, controleer, drogen, haaks, lijm, meet na, merk, omdraaien, ril, snijden, × n)");
     expect(r).toContain("4 pijlsoorten (recht, boog, zigzag, draai); 4 stalen (grijsbord, papier, linnen, vouwkarton)");
   });
   it("Lege basisdoos: 5 symbolen, 3 pijlsoorten, geen vouwkarton (3 stalen)", () => {
@@ -130,16 +132,17 @@ describe("HS20: de naam van de inzet in de beelden (stap F: de code)", () => {
 });
 
 describe("HS25, HS26, HS27: de beelden van de voorbeelden bestaan zoals het document ze noemt", () => {
-  it("HS25: Doos met luikjes 27c: KS1 is het actiedeel, B ligt in het beeld; Doos met venster 1a: één strook G, 2 nodig", () => {
+  it("HS25: Doos met luikjes 27c: KS1 is het actiedeel, B ligt in het beeld; Doos met venster 1a: 2 stroken G (was 1)", () => {
     const b = beeld(vb("luikjes"), "27c");
     expect(b.zin).toMatchObject({ sleutel: "beeld.klepAan", waarden: { code: "KS1" }, sleutels: { wand: "wand.achter" } });
     expect(codes(b, "actie")).toContain("KS1");
     expect(codes(b, "rest")).toContain("B");
     const snij = beeld(vb("venster"), "1a");
-    expect(codes(snij).filter((c) => c === "G")).toHaveLength(1);
+    // G18, HS25 (stap G; J-6): elk exemplaar ligt in het snijbeeld, met zijn code (was 1 strook)
+    expect(codes(snij).filter((c) => c === "G")).toHaveLength(2);
     const G = berekenTemplate(voorbeeld("venster")).karton.find((k) => k.code === "G")!;
     expect([G.aantal, G.lengte, G.breedte]).toEqual([2, 209.5, 22]);
-    expect(rij("HS25")).toContain('Doos met venster 1a: G is 2 keer nodig (209,5 × 22): het snijbeeld toont 2 stroken, elk met "G" (nu 1 strook)');
+    expect(rij("HS25")).toContain('Doos met venster 1a: G is 2 keer nodig (209,5 × 22): het snijbeeld toont 2 stroken, elk met "G" (was 1 strook)');
   });
   it("HS26: Theedoos met magneten 19c: MV1 is het actiedeel, met twee symbolen rechtsboven", () => {
     const b = beeld(vb("theedoosMagneet"), "19c");

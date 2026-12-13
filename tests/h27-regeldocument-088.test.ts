@@ -223,10 +223,11 @@ describe("HS20: de naam van de inzet", () => {
 });
 
 describe("25.12: de getallen van de voorbeelden", () => {
-  it("HS21: 9 vaste symbolen en 3 extra (merk, halve slag, ril) in de lijst van de legenda", () => {
+  it("HS21: 9 vaste symbolen en 4 extra (merk, halve slag, ril, controleer) in de lijst van de legenda", () => {
     expect(SYMBOLEN).toHaveLength(9);
-    expect([...SYMBOLEN_EXTRA].sort()).toEqual(["halveSlag", "merk", "ril"]);
-    expect(rij(h2512, "HS21")).toContain("de legenda toont de 9 vaste en 2 extra (merk, ril)");
+    // G18, HS22 (stap G): "controleer" is het vierde extra symbool; de Magneetdoos met inzet gebruikt het (V227)
+    expect([...SYMBOLEN_EXTRA].sort()).toEqual(["controleer", "halveSlag", "merk", "ril"]);
+    expect(rij(h2512, "HS21")).toContain("de legenda toont de 9 vaste en 3 extra (merk, ril, controleer;");
   });
   it("HS24: de lijmlip van 12 × 33 op schaal 1:4 en in een loep 3:1; de stip op een magneet", () => {
     expect([12 * 0.25, 33 * 0.25]).toEqual([3, 8.25]);

@@ -120,6 +120,13 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const rillijn = lijn([[X(0.04), Y(0.9)], [X(0.96), Y(0.9)]], zw, d * 0.8, ` stroke-dasharray="${n3(s * 0.1)} ${n3(s * 0.06)}"`);
       return `<g data-symbool="ril">${rillijn}${g(been)}</g>`;
     }
+    case "controleer": {
+      // HS22 (bouwplan 0.8.8, K8, schets symbool-controleer): een vinkje in een cirkel. De cirkel heeft een straal van
+      // 0,4 × de maat en een lijn van 0,07; het vinkje is 1,4 keer zo dik. De winkelhaak blijft "haaks".
+      const cirkel = `<circle cx="${n3(X(0.5))}" cy="${n3(Y(0.5))}" r="${n3(s * 0.4)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>`;
+      const vink = lijn([[X(0.31), Y(0.52)], [X(0.45), Y(0.66)], [X(0.7), Y(0.36)]], zw, d * 1.4);
+      return `<g data-symbool="controleer">${cirkel}${vink}</g>`;
+    }
     case "herhaal":
       return `<g data-symbool="herhaal"><text x="${n3(X(0.5))}" y="${n3(Y(0.68))}" font-family="sans-serif" font-size="${n3(s * 0.5)}" text-anchor="middle" font-weight="bold" fill="${zw}">${tekst ?? "× n"}</text></g>`;
   }

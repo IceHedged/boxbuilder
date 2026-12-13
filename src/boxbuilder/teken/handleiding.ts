@@ -1,5 +1,7 @@
 // Pagina's van de handleiding (H20) als SVG, A4 liggend (297 × 210 mm): voorblad en snijoverzicht, en de tekst-
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
+import { breedtePt } from "../../gedeeld/lettertype/maten";
+import { symboolSvg } from "./symbolen";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
@@ -227,7 +229,11 @@ export function voorbladTemplate(
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
     const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
-    uit.push(tekst(MARGE, y, `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}${d.meetNa ? " ⟲" : ""}`, grootte));
+    const regel = `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}`;
+    uit.push(tekst(MARGE, y, regel, grootte));
+    // HS21 (bouwplan 0.8.8, blinde lezer L-1): "meet na" is het getekende symbool van de legenda (de liniaal met het
+    // vinkje), niet het teken ⟲ (dat las als "omdraaien")
+    if (d.meetNa) uit.push(symboolSvg("meetNa", MARGE + breedtePt(regel, "Libron", grootte) + 1.2, y - grootte * 1.05, grootte * 1.3, { actie: ACCENT, lijm: ACCENT }));
     if (d.eigenMaat && d.parameter) {
       // H14, E4: icoon van de uitzondering en de parametrische maat
       uit.push(tekst(MARGE - 4, y, "◆", grootte, `fill="${ACCENT}"`));

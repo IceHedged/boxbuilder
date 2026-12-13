@@ -13,8 +13,9 @@ import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
+import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
-import { nieuwBeeld, type Beeld, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { nieuwBeeld, PROEF_ZINNEN, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
@@ -260,6 +261,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // OP7 (stap I): een plaat met een gat of uitsparing is één plaat uit meer blokken (`stuk`): haar code staat één keer
     // in het beeld, op het grootste blok
     for (const b of beelden) eenCodePerStuk(b);
+    // HS22, V209 (bouwplan 0.8.8): elk proefbeeld heeft het symbool "controleer" rechtsboven, als eerste symbool; de
+    // winkelhaak (haaks) en "aandrukken" horen niet bij een proef
+    for (const b of beelden) if (PROEF_ZINNEN.includes(b.zin.sleutel)) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {
@@ -322,7 +326,10 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       else if (code) b.actieNaam = { code };
     }
   }
-  if (opties.camera !== false) pasCameraToe(model);
+  if (opties.camera !== false) {
+    pasCameraToe(model);
+    for (const st of model.stappen) for (const b of st.beelden) codeOpZichtbaarStuk(b);
+  }
   return { model, staat, stappen, fouten };
 }
 
@@ -417,6 +424,32 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
 }
 
 export { RECEPT };
+
+/**
+ * HS25 (bouwplan 0.8.8, blinde lezer J-5): de code van een plaat uit meer blokken (OP7) staat op het blok dat in de
+ * camera van het beeld het meest te zien is (karton, zonder papier en geesten; BC38), niet op het grootste blok: dat kan
+ * achter de rest liggen (de plaat in "gat snijden", de inzet, een steun met een uitsparing).
+ */
+function codeOpZichtbaarStuk(b: Beeld): void {
+  const stukken = new Map<string, BeeldDeel[]>();
+  for (const d of b.delen) if (d.blok.stuk && d.blok.materiaal === "karton") stukken.set(d.blok.stuk, [...(stukken.get(d.blok.stuk) ?? []), d]);
+  const metCode = [...stukken.values()].filter((ds) => ds.length > 1 && ds.some((d) => d.code));
+  if (!metCode.length || b.schaal === undefined) return;
+  const opp = zichtbaarKarton(b);
+  const eigen = eigenKarton(b);
+  const zien = (d: BeeldDeel) => !d.geest && teZien(opp.get(d.blok.id) ?? 0, eigen.get(d.blok.id) ?? 0);
+  for (const ds of metCode) {
+    const nu = ds.find((d) => d.code)!;
+    // alleen als het blok met de code niet te zien is (zoals BC38); anders blijft de code waar zij was (G15)
+    if (zien(nu)) continue;
+    const code = nu.code!;
+    // een geest draagt geen code (HS25): het blok van het stuk dat te zien is, met het meeste oppervlak
+    const beste = ds.filter(zien).reduce<BeeldDeel | undefined>((a, d) => (!a || (opp.get(d.blok.id) ?? 0) > (opp.get(a.blok.id) ?? 0) ? d : a), undefined);
+    if (!beste) continue;
+    for (const d of ds) delete d.code;
+    beste.code = code;
+  }
+}
 
 /** OP7 (stap I): van de blokken van één plaat (`stuk`) draagt alleen het grootste de code. */
 function eenCodePerStuk(b: Beeld): void {

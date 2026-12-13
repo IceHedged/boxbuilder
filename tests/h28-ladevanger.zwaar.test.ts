@@ -66,8 +66,9 @@ describe("MG10, MG25: het recept van de ladevanger, per paar", () => {
     const c = f.lijm[0]!.punten!.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4, a[2] + q[2] / 4], [0, 0, 0]);
     expect(Math.hypot(c[0] - f.loep!.midden[0], c[1] - f.loep!.midden[1], c[2] - f.loep!.midden[2])).toBeLessThan(f.loep!.straal);
     expect(b[6]!.pijlen.filter((p) => p.soort === "recht")).toEqual([]);
-    // blinde lezer 0.8.7, K-3 (besluit STOP 3): de zin zegt controleren: geen symbool "aandrukken"
-    expect(b[6]!.symbolen).toEqual([]);
+    // blinde lezer 0.8.7, K-3 (besluit STOP 3): de zin zegt controleren: geen symbool "aandrukken". G18, HS22 (bouwplan
+    // 0.8.8, stap G): wel het symbool "controleer" (was: geen symbool)
+    expect(b[6]!.symbolen.map((x) => x.soort)).toEqual(["controleer"]);
   });
 
   it("MG10, BC7: een loep waar de magneet kleiner is dan 8 mm op papier", () => {

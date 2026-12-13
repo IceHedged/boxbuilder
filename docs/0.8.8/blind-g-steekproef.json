@@ -1,0 +1,211 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "31.svg",
+    "stap": "kast.binnen:kast.binnen",
+    "kop": "Kast binnen bekleden",
+    "beeld": "25e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Vouw K3 90° omhoog: het scharnier draait licht."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "16.svg",
+    "stap": "kast.binnen:kast.binnen",
+    "kop": "Kast binnen bekleden",
+    "beeld": "10e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Vouw K4 90° omhoog: het scharnier draait licht."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11g",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11h",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai de klep terug."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "13.svg",
+    "stap": "samen.inzetPlaatsen.inzet",
+    "kop": "Inzet in vak 1",
+    "beeld": "7b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg Flesje in de uitsnede; controleer: het blijft onder de rand."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "luikjes",
+    "pagina": "22.svg",
+    "stap": "bak.binnen:bak.binnen",
+    "kop": "Bak binnen bekleden",
+    "beeld": "17e",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de flap van vel P4 aan tegen de wand."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange zijden om en wrijf aan."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11f",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 17 mm."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "06.svg",
+    "stap": "vanger1.1",
+    "kop": "Lade: ladevanger, paar 1",
+    "beeld": "2g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "luikjes",
+    "pagina": "32.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "27c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "luikjes",
+    "pagina": "16.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "13d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "34.svg",
+    "stap": "samen.ladePassen",
+    "kop": "Lade passen",
+    "beeld": "28c",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "08.svg",
+    "stap": "vanger1.2",
+    "kop": "Lade: ladevanger, paar 2",
+    "beeld": "3g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg LA1 op B, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "venster",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1a",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Houd K4 tegen B2 en controleer vóór het bekleden of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-016.png",
+    "ontwerp": "venster",
+    "pagina": "33.svg",
+    "stap": "samen.dekselPassen",
+    "kop": "Deksel passen",
+    "beeld": "27b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf."
+  },
+  {
+    "bestand": "beeld-017.png",
+    "ontwerp": "sieradendoosVanger",
+    "pagina": "33.svg",
+    "stap": "samen.bakPassen.losseBak",
+    "kop": "Losse bak in de bak passen",
+    "beeld": "27b",
+    "soort": "schuiven",
+    "vanAchter": false,
+    "zin": "Controleer of de losse bak past: rondom 1,1 mm speling, zonder klemmen."
+  },
+  {
+    "bestand": "beeld-018.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "20.svg",
+    "stap": "vanger1.1",
+    "kop": "Dekseltje: magneet, paar 1",
+    "beeld": "16g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg DS1 op MV1, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-019.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "27.svg",
+    "stap": "samen.aanslagPlaatsen.deurtje",
+    "kop": "Deurtje: aanslag plaatsen",
+    "beeld": "21a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Smeer lijm op de bak, op de plaats van de aanslag."
+  }
+]

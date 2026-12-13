@@ -51,16 +51,18 @@ export function kartonSnijden(c: ReceptContext): Beeld[] {
   let z = 0;
   let rij = 0;
   const breed = 420;
+  // HS25 (bouwplan 0.8.8, stap G; blinde lezer J-6): elk exemplaar van een deel ligt in het beeld, elk met zijn code
   for (const d of c.r.karton) {
-    if (d.aantal <= 0) continue;
-    if (x > 0 && x + d.lengte > breed) {
-      x = 0;
-      z += rij + 15;
-      rij = 0;
+    for (let i = 0; i < d.aantal; i++) {
+      if (x > 0 && x + d.lengte > breed) {
+        x = 0;
+        z += rij + 15;
+        rij = 0;
+      }
+      blokken.push({ id: i === 0 ? `snij:${d.code}` : `snij:${d.code}:${i + 1}`, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, c.t, z + d.breedte] });
+      x += d.lengte + 15;
+      rij = Math.max(rij, d.breedte);
     }
-    blokken.push({ id: `snij:${d.code}`, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, c.t, z + d.breedte] });
-    x += d.lengte + 15;
-    rij = Math.max(rij, d.breedte);
   }
   uit.voeg({ soort: "snijden", zin: zin("beeld.snijden"), noemt: ["lid.delen"], delen: delenVan(blokken, () => "actie") /* N39: wat gesneden wordt */, symbolen: [{ soort: "snijden" }] });
   return uit.lijst;

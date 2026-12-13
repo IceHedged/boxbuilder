@@ -136,7 +136,8 @@ describe("B4 (MH9): drie nieuwe symbolen: dubbele pijl heen en terug, merk (potl
   it("de vaste set blijft gelijk; de twee nieuwe symbolen tekenen iets en hebben een tekst", () => {
     expect(SYMBOLEN).toEqual(["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"]);
     // bouwplan 0.8.7, stap D (IZ10): het symbool "ril" komt erbij, in de legenda alleen als het gebruikt wordt
-    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag", "ril"]);
+    // G18, HS22 (bouwplan 0.8.8, stap G): het symbool "controleer" komt erbij, ook alleen als het gebruikt wordt
+    expect(SYMBOLEN_EXTRA).toEqual(["merk", "halveSlag", "ril", "controleer"]);
     for (const s of SYMBOLEN_EXTRA) {
       expect(symboolSvg(s, 0, 0, 6, k), s).toContain(`data-symbool="${s}"`);
       expect(heeft(`symbool.${s}`), s).toBe(true);

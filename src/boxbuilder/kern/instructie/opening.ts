@@ -336,6 +336,7 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
 function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beelden: Beeld[]): Beeld[] {
   const eigen = (b: Blok3D) => b.id === id || b.stuk === id;
   const stukken = vorige.delen.map((d) => d.blok).filter(eigen);
+  const codeVan = new Map(vorige.delen.filter((d) => eigen(d.blok) && d.code).map((d) => [d.blok, d.code!] as const));
   if (stukken.length === 0) return beelden;
   const h = omhulling(stukken);
   const L = plaat.lengte;
@@ -360,7 +361,12 @@ function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beel
   const eigenRecept = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
   const recept = beelden.map((b) => {
     const vorm = b.delen.find((d) => eigenRecept(d.blok));
-    const plaatW = stukken.map((z): BeeldDeel => ({ ...(vorm ?? { rol: "rest" as const }), blok: transformeer(z, M) }));
+    // HS25 (bouwplan 0.8.8, stap G): elk stuk houdt de code die het in het werkstuk had (niet die van het receptdeel)
+    const plaatW = stukken.map((z): BeeldDeel => {
+      const { code: _c, ...v } = vorm ?? { rol: "rest" as const };
+      const code = codeVan.get(z);
+      return { ...v, blok: transformeer(z, M), ...(code ? { code } : {}) };
+    });
     return { ...b, delen: [...b.delen.filter((d) => !eigenRecept(d.blok)), ...plaatW, ...doos], papier: [...papier, ...b.papier] };
   });
   // "terug": het werkstuk weer in de stand van het begin, met wat het recept eraan deed (het omgevouwen papier)

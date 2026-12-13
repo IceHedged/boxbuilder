@@ -171,11 +171,14 @@ export function vangerStap(c: ReceptContext): Beeld[] {
 
   // g. de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand (de lade ligt op haar eigen
   // plaats ten opzichte van de achtergrens). B-3 (blinde lezer): geen rechte pijl (die leest als "verplaatsen"). K-3
-  // (blinde lezer 0.8.7, besluit STOP 3): ook geen symbool "aandrukken": de zin zegt controleren
+  // (blinde lezer 0.8.7, besluit STOP 3): ook geen symbool "aandrukken": de zin zegt controleren. HS22 (bouwplan 0.8.8,
+  // blinde lezer L-3, V222): het symbool "controleer" (stappen.ts), en het deel met de eerste magneet blijft te zien: het
+  // tweede deel ligt erop als geest (doorzichtig), met zijn contour in de actiekleur
   {
     const op = transformeer(lade0, Mw);
-    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...delenVan([op], () => "actie")] });
-    void gg;
+    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...delenVan([op], () => "actie").map((x) => ({ ...x, geest: true }))] });
+    // HS25: de geest houdt zijn code (zoals V125)
+    if (namen.lade) gg.codeNaast = [namen.lade];
   }
   return uit.lijst;
 }

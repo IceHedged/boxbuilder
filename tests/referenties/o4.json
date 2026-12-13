@@ -509,7 +509,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["snij:A", "snij:T", "snij:RA", "snij:RV", "snij:RZ", "snij:K0", "snij:K1", "snij:K2", "snij:K3", "snij:K4", "snij:LB", "snij:LV", "snij:LZ", "snij:SK"]
+      "actie": ["snij:A", "snij:T", "snij:RA", "snij:RV", "snij:RZ", "snij:RZ:2", "snij:K0", "snij:K1", "snij:K2", "snij:K3", "snij:K4", "snij:LB", "snij:LV", "snij:LV:2", "snij:LZ", "snij:LZ:2", "snij:SK"]
      }
     }
    ]
@@ -1592,7 +1592,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "646e184303e1a2dd",
+  "hash": "1597fbd5b5af999e",
   "stappen": 17,
   "beelden": 78,
   "fouten": []

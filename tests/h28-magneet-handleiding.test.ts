@@ -122,7 +122,7 @@ describe("MG10, MM8: het recept van de magneet", () => {
     expect(beelden[4]!.symbolen.map((x) => x.soort)).toContain("merk");
   });
 
-  it("Blinde lezer 0.8.6, B-3: (f) de lijm in K4 staat in de loep; (g) geen rechte pijl; K-3 (0.8.7, besluit STOP 3): geen symbool bij 'controleer'", () => {
+  it("Blinde lezer 0.8.6, B-3: (f) de lijm in K4 staat in de loep; (g) geen rechte pijl; K-3 (0.8.7) en HS22 (0.8.8): alleen het symbool 'controleer'", () => {
     const beelden = standaard().model.stappen.find((s) => s.id === "bak.magneet")!.beelden;
     const f = beelden[5]!;
     expect(f.loep).toBeDefined();
@@ -134,7 +134,9 @@ describe("MG10, MM8: het recept van de magneet", () => {
     }
     const g = beelden[6]!;
     expect(g.pijlen.filter((x) => x.soort === "recht")).toEqual([]);
-    expect(g.symbolen).toEqual([]);
+    // G18, HS22 (bouwplan 0.8.8, stap G): het proefbeeld van de magneten heeft nu het symbool "controleer" (was: geen
+    // symbool, K-3); de winkelhaak blijft weg
+    expect(g.symbolen.map((x) => x.soort)).toEqual(["controleer"]);
   });
 
   it("MG10: een loep waar de magneet kleiner is dan 8 mm op papier (BC7)", () => {

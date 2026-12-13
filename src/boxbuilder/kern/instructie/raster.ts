@@ -385,6 +385,62 @@ export interface Vakken {
   y1: number;
 }
 
+/** HS25: een code staat op een stuk van ten minste zoveel mm² op papier (zoals `teken/beeld.ts`). */
+export const CODE_OPP = 30;
+/** HS25 (blinde lezer F-5, J-6): een klein deel dat (bijna) vrij ligt, is ook te zien: ten minste zoveel mm² … */
+export const CODE_MIN = 5;
+/** … en ten minste dit deel van zijn eigen oppervlak op papier. */
+export const CODE_HEEL = 0.8;
+/** HS25 (BT12a): van een groot deel ligt ten minste dit deel vooraan; de rand van een wand achter een andere niet. */
+export const CODE_DEEL = 0.05;
+
+/**
+ * HS25, BC38: een deel is te zien als er ten minste CODE_OPP van vooraan ligt en dat ten minste CODE_DEEL van het deel
+ * is, of als het klein is en (bijna) vrij ligt.
+ */
+export function teZien(zicht: number, eigen: number): boolean {
+  return (zicht >= CODE_OPP && zicht >= CODE_DEEL * eigen) || (zicht >= CODE_MIN && zicht >= CODE_HEEL * eigen);
+}
+
+/**
+ * HS25: per kartondeel zijn eigen oppervlak op papier (mm²), alsof niets ervoor ligt: de som van de vlakken naar de
+ * kijker toe (bij een blok overlappen die niet).
+ */
+export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
+  const schaal = b.schaal ?? 1;
+  const opp = new Map<string, number>();
+  for (const v0 of veelhoekenVan(b)) {
+    if (v0.id.startsWith("papier:") || v0.geest || v0.id.startsWith("gleuf:")) continue;
+    const v = inCamera(v0, b.camera);
+    if (!zichtbaarVanKijker(v)) continue;
+    const p = v.punten.map(projecteer);
+    let a = 0;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j]!.x - p[i]!.x) * (p[j]!.y + p[i]!.y);
+    opp.set(v.deel, (opp.get(v.deel) ?? 0) + (Math.abs(a) / 2) * schaal * schaal);
+  }
+  return opp;
+}
+
+
+/**
+ * HS25, BC38 (bouwplan 0.8.8): per deel het oppervlak (mm² op papier) waar karton van dat deel vooraan ligt. Papier telt
+ * niet mee (een code staat ook op het karton onder vast papier, BT12a), geesten en de banden van een gleuf ook niet.
+ */
+export function zichtbaarKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">, raster = 160): Map<string, number> {
+  const vh = veelhoekenVan(b).filter((v) => !v.id.startsWith("papier:") && !v.geest && !v.id.startsWith("gleuf:"));
+  const r = maakRaster(vh, b.camera, { raster });
+  const schaal = b.schaal ?? 1;
+  const cel = r.stap * r.stap * schaal * schaal;
+  const opp = new Map<string, number>();
+  for (let c = 0; c < r.winnaar.length; c++) {
+    const w = r.winnaar[c]!;
+    if (w < 0) continue;
+    const deel = r.lijst[w]!.deel;
+    opp.set(deel, (opp.get(deel) ?? 0) + cel);
+  }
+  return opp;
+}
+
 /**
  * SD14 a (bouwplan 0.8.8): de vakjes van een raster waar iets ligt (winnaar ≥ 0), als rechthoek; geen: undefined.
  * Wie alleen deze vakjes telt (`zichtDeel`, `maakGeesten`), vult het volle raster alleen daar: per vakje dezelfde

@@ -9,10 +9,10 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import type { Beeld, Beeldmodel, StapBeelden, Tekst } from "./handeling";
+import { gebruiktInBeelden, legendaInhoud, PROEF_ZINNEN, type Beeld, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
 import { deltaE, KLEUR } from "./kleur";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
-import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, zichtDeel, type Stuk, type Veelhoek } from "./raster";
+import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, zichtbaarKarton, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
 export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
@@ -626,8 +626,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC38";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC38"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -1171,6 +1171,74 @@ export function bc34(m: Beeldmodel): string[] {
   return uit;
 }
 
+/**
+ * BC35 (HS21, bouwplan 0.8.8): elk symbool, elke pijlsoort en elk materiaal (staal) van de beelden staat in de legenda
+ * van de handleiding. De legenda tekent `legendaInhoud`; deze controle leest dezelfde lijst.
+ */
+export function bc35(m: Beeldmodel): string[] {
+  const g = gebruiktInBeelden(m);
+  const l = legendaInhoud(m);
+  return [
+    ...g.symbolen.filter((x) => !l.symbolen.includes(x)).map((x) => `symbool ${x} staat niet in de legenda`),
+    ...g.pijlen.filter((x) => !l.pijlen.includes(x)).map((x) => `pijl ${x} staat niet in de legenda`),
+    ...g.stalen.filter((x) => !l.stalen.includes(x)).map((x) => `materiaal ${x} staat niet in de legenda`),
+  ];
+}
+
+/** BC36 (HS22, V209): elk proefbeeld heeft het symbool "controleer" (rechtsboven, als eerste); geen ander beeld heeft het. */
+export function bc36(m: Beeldmodel): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const proef = PROEF_ZINNEN.includes(b.zin.sleutel);
+    const heeft = b.symbolen.some((x) => x.soort === "controleer");
+    if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
+    if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);
+  }
+  return uit;
+}
+
+
+/**
+ * BC38 (HS25, bouwplan 0.8.8): elk kartondeel dat te zien is en geen geest is, heeft zijn code in het beeld. "Te zien":
+ * `teZien`: ten minste CODE_OPP mm² op papier, of een klein deel dat (bijna) vrij ligt (CODE_MIN, CODE_HEEL); papier niet
+ * meegeteld (een code staat ook op het karton onder vast papier, BT12a).
+ * De stukken van één plaat (OP2) delen één code: het stuk met de code moet zelf te zien zijn. Een code in `codeNaast`
+ * staat altijd in het beeld (V125).
+ */
+export function bc38(m: Beeldmodel, raster = 160): string[] {
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    if (b.schaal === undefined) continue;
+    // V224: wat uit een gat valt (groep "uitgesneden") is geen deel van de doos. V223 (MH5, blinde lezer 0.8.5): een
+    // steun die de bak niet draagt, heeft bewust geen code ("tot op de steunen"). V225: een mal (DR4) is gereedschap
+    // van restkarton, geen deel: hij heeft zijn naam (BT13), geen code; de pen van een sluiting en een deel dat een
+    // ander volgt hebben geen code, zoals in `delenVan`
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
+    if (!karton.length) continue;
+    const opp = zichtbaarKarton(b, raster);
+    const eigen = eigenKarton(b);
+    const zien = (d: (typeof karton)[number]) => teZien(opp.get(d.blok.id) ?? 0, eigen.get(d.blok.id) ?? 0);
+    const groepen = new Map<string, typeof karton>();
+    for (const d of karton) groepen.set(d.blok.stuk ?? d.blok.id, [...(groepen.get(d.blok.stuk ?? d.blok.id) ?? []), d]);
+    const naast = new Set(b.codeNaast ?? []);
+    // BT13: een actiedeel zonder code heeft de naam van het beeld (`actieNaam`, een P-code of de code van de inzet)
+    const naam = b.actieNaam?.code;
+    for (const [sleutel, ds] of groepen) {
+      // te zien: het grootste stuk van de plaat (de tekening zet een code op één stuk, zoals hier gemeten)
+      const totaal = Math.max(...ds.map((d) => opp.get(d.blok.id) ?? 0));
+      if (!ds.some(zien)) continue;
+      if (ds.some((d) => d.code && (zien(d) || naast.has(d.code)))) continue;
+      if (naam && ds.every((d) => d.rol === "actie" || d.blok.code === naam) && b.delen.every((d) => d.rol !== "actie" || !d.code)) continue;
+      // HS25 (K-7): het vel op de plaat draagt haar code: het rollabel "plaat KL1", of "op KL1" (BR1a)
+      const ids = new Set(ds.map((d) => d.blok.id));
+      if (b.papier.some((p) => !p.kaal && !p.vastOp && !p.geest && ((p.op && ds.some((d) => d.blok.code === p.op)) || (p.rol === "plaat" && !p.op && p.doel?.some((id) => ids.has(id)))))) continue;
+      const code = ds.find((d) => d.code)?.code ?? ds.map((d) => d.blok.code).find((c) => c);
+      uit.push(`${fmt(b)}: ${code ? `de code ${code} staat op een stuk dat niet te zien is` : "een deel zonder code"} (${sleutel}, ${Math.round(totaal)} mm² te zien)`);
+    }
+  }
+  return uit;
+}
+
 /** Plan 0.8.1: de extra controles; per code de fouten. `regels` = het aantal regels van een zin in het smalste kader (BC22). */
 export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?: (zin: string) => number): Record<BcExtra, string[]> {
   return {
@@ -1190,6 +1258,9 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     BC33: bc33(m),
     BC25: bc25(m),
     BC34: bc34(m),
+    BC35: bc35(m),
+    BC36: bc36(m),
+    BC38: bc38(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
 }

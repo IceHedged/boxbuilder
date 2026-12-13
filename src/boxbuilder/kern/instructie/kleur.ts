@@ -16,6 +16,8 @@ export const KLEUR = {
   maat: "#000000",
   fout: "#c92a2a",
   goed: "#2b8a3e",
+  /** HS21 (bouwplan 0.8.8, blinde lezer J-8): folie, lichtblauw en half doorzichtig (de legenda: "Folie: doorzichtig"). */
+  folie: "#cfe6ee",
 } as const;
 
 function hex(c: string): [number, number, number] {

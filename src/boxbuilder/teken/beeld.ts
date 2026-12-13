@@ -3,7 +3,7 @@
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
 import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
 import { KLEUR, tint } from "../kern/instructie/kleur";
-import { gladdeNaden, veelhoekenVan, type Veelhoek } from "../kern/instructie/raster";
+import { eigenKarton, gladdeNaden, teZien, veelhoekenVan, zichtbaarKarton, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
@@ -168,6 +168,8 @@ interface Stijl {
   label?: string;
   /** BR1a (V7): de code van de plaat waar het paneel op komt. */
   op?: string;
+  /** HS25 (bouwplan 0.8.8, blinde lezer K-7): het rollabel "plaat" met de code van de plaat erbij. */
+  labelCode?: string;
   code?: string;
 }
 
@@ -183,7 +185,9 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
     for (const v of vh.filter((x) => x.deel === d.blok.id && !x.tweezijdig)) {
       const index = Number(v.id.split("#")[1]);
       const m = snede.has(index) ? undefined : per.get(index);
-      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", ...(m?.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
+      // HS21 (bouwplan 0.8.8): folie is lichtblauw en half doorzichtig, zoals de staal in de legenda
+      const folie = d.blok.groep === "folie";
+      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : folie ? KLEUR.folie : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", ...(m?.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : folie ? { dekking: 0.55 } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
     }
   }
   // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
@@ -193,7 +197,10 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
     uit.set(v.id, { kleur: tint(m && m.soort !== "karton" ? m.kleur : KLEUR.karton, 0.72), linnen: false, geest: !!helft?.geest, actie: false, lijm: false });
   }
   for (const p of b.papier) {
-    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", ...(p.materiaal.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...labelVanPapier(p) });
+    const label = labelVanPapier(p);
+    // HS25 (blinde lezer K-7): het rollabel "plaat" krijgt de code van de plaat waar het vel op komt
+    const code = label.label === "plaat" ? b.delen.find((d) => d.blok.materiaal === "karton" && p.doel?.includes(d.blok.id) && d.blok.code)?.blok.code : undefined;
+    uit.set(`papier:${p.id}`, { kleur: p.materiaal.kleur, linnen: p.materiaal.soort === "linnen", ...(p.materiaal.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!p.geest, actie: !!p.actie, ...(p.dekking ? { dekking: p.dekking } : {}), lijm: !!p.lijm, ...label, ...(code ? { labelCode: code } : {}) });
   }
   return uit;
 }
@@ -241,6 +248,14 @@ function lijnDoorVak(a: P2, e: P2, v: Vak): boolean {
 function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster }): string[] {
   const uit: string[] = [];
   const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean; deel?: string }[] = [];
+  // HS25 (bouwplan 0.8.8, blinde lezer J-5): de blokken van één plaat (OP7, `stuk`) delen één code; die staat op het
+  // grootste vrije stuk van de hele plaat, niet alleen op het blok dat de code in het model draagt
+  const sleutelVan = new Map(b.delen.map((d) => [d.blok.id, d.blok.stuk ?? d.blok.id]));
+  const stukCode = new Map<string, string>();
+  for (const d of b.delen) if (d.code && d.blok.stuk) stukCode.set(d.blok.stuk, d.code);
+  const karton = new Set(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.id));
+  const codeVan = (f: Fragment, sf: Stijl | undefined): string | undefined => sf?.code ?? (sf && !sf.geest && !f.bron.id.startsWith("papier:") && karton.has(f.bron.deel) ? stukCode.get(sleutelVan.get(f.bron.deel)!) : undefined);
+  const sleutel = (f: Fragment) => sleutelVan.get(f.bron.deel) ?? f.bron.deel;
   // de grootste stukken per veelhoek dragen de code en het label
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
@@ -269,13 +284,14 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (sf?.geest) continue;
     // het grootste stuk van het deel draagt de code, ook als zij er niet in past (zoals vóór BT12a); een kleiner stuk
     // alleen als de code erin past (geen code op de smalle rand van een wand die verder bedekt is)
-    const eerste = !gezien.has(f.bron.deel);
-    gezien.add(f.bron.deel);
-    const wilCode = !perDeel.has(f.bron.deel) && !!sf?.code && a > 30 && (eerste || pastIn(Q[i]!, sf.code, TEKST_MIN));
+    const code = codeVan(f, sf);
+    const eerste = !gezien.has(sleutel(f));
+    gezien.add(sleutel(f));
+    const wilCode = !perDeel.has(sleutel(f)) && !!code && a > 30 && (eerste || pastIn(Q[i]!, code, TEKST_MIN));
     const wilLabel = !grootste.has(f.bron.id) && !!(sf?.op || sf?.label);
     if (!wilCode && !wilLabel) continue;
     if (bedekt(i)) continue;
-    if (wilCode) perDeel.set(f.bron.deel, { f, a });
+    if (wilCode) perDeel.set(sleutel(f), { f, a });
     if (wilLabel) grootste.set(f.bron.id, { f, a });
   }
   const m = KIJK_MAT[b.camera];
@@ -330,14 +346,17 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     }
     // de code van een kartondeel op zijn grootste zichtbare stuk; het label van een paneel
     if (!s.geest && opties.labels) {
-      const g = perDeel.get(f.bron.deel);
-      if (s.code && g?.f === f && g.a > 30) teksten.push({ q, tekst: s.code, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
+      const g = perDeel.get(sleutel(f));
+      const code = codeVan(f, s);
+      if (code && g?.f === f && g.a > 30) teksten.push({ q, tekst: code, kleur: "#3a3a3a", code: true, deel: sleutel(f) });
       const gl = grootste.get(f.bron.id);
-      const tekst = s.op ? t.opLabel(s.op) : s.label ? t.rolLabel(s.label) : undefined;
+      const tekst = s.op ? t.opLabel(s.op) : s.label ? `${t.rolLabel(s.label)}${s.labelCode ? ` ${s.labelCode}` : ""}` : undefined;
       if (tekst && gl?.f === f) {
         const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));
         const h = Math.max(...q.map((p) => p.y)) - Math.min(...q.map((p) => p.y));
         if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) teksten.push({ q, tekst, kleur: tint(s.kleur, 0.45), code: false });
+        // HS25: past "plaat KL1" niet, dan staat de code alleen, als code (op het vel of ernaast)
+        else if (s.labelCode) teksten.push({ q, tekst: s.labelCode, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
       }
     }
   }
@@ -394,7 +413,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     })];
     const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)) && !leiders.some(([a, e]) => lijnDoorVak(a, e, tekstVak(c, x.tekst, TEKST_MIN))));
     if (!vrij && !x.code) continue;
-    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur, x.deel ? frags.flatMap((f, i) => (f.bron.deel === x.deel ? [Q[i]!] : [])) : [x.q])) continue;
+    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur, x.deel ? frags.flatMap((f, i) => (sleutel(f) === x.deel ? [Q[i]!] : [])) : [x.q])) continue;
     const c = vrij ?? c0;
     bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
     uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
@@ -403,11 +422,43 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // (afgedekt, BT12a), dan naast het grootste stuk van het deel, met een korte lijn
   if (opties.labels) for (const code of b.codeNaast ?? []) {
     if (teksten.some((x) => x.code && x.tekst === code)) continue;
-    const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => st.get(f.bron.id)?.code === code && !st.get(f.bron.id)?.geest);
+    // HS22, HS25 (bouwplan 0.8.8): ook een actiedeel dat een geest is (de proef van de magneten) houdt zijn code
+    const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => st.get(f.bron.id)?.code === code && (!st.get(f.bron.id)?.geest || st.get(f.bron.id)?.actie));
     if (!stukken.length) continue;
     const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
     const c0 = zwaartepunt(g0.q);
     if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q));
+  }
+  // HS25 (bouwplan 0.8.8, blinde lezer B-8, B-11, K-6): een kartondeel met een code dat te zien is (`teZien`, zoals
+  // BC38) en waarvan de code nergens op een vrij stuk paste (afgedekt in het midden, of alleen
+  // smalle stukken), krijgt zijn code naast het deel met een korte lijn; is daar geen plaats, op het grootste stuk
+  if (opties.labels) {
+    const geplaatst = new Set(teksten.filter((x) => x.code && x.deel).map((x) => x.deel!));
+    const open = new Map<string, string>();
+    for (const d of b.delen) {
+      if (d.geest || d.blok.materiaal !== "karton") continue;
+      const k = sleutelVan.get(d.blok.id)!;
+      const code = d.code ?? (d.blok.stuk ? stukCode.get(d.blok.stuk) : undefined);
+      if (code && !geplaatst.has(k) && !(b.codeNaast ?? []).includes(code)) open.set(k, code);
+    }
+    // zoals BC38: alleen met een schaal (de oppervlakken zijn mm² op papier)
+    if (open.size && b.schaal !== undefined) {
+      const zicht = zichtbaarKarton(b);
+      const eigen = eigenKarton(b);
+      for (const [k, code] of open) {
+        const leden = b.delen.filter((d) => sleutelVan.get(d.blok.id) === k);
+        // ook een klein deel dat vrij ligt (een strook in het snijbeeld, J-6; de aanslag, F-5)
+        if (!leden.some((d) => teZien(zicht.get(d.blok.id) ?? 0, eigen.get(d.blok.id) ?? 0))) continue;
+        const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => sleutel(f) === k && karton.has(f.bron.deel) && !f.bron.id.startsWith("papier:") && !st.get(f.bron.id)?.geest);
+        if (!stukken.length) continue;
+        const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
+        const c0 = zwaartepunt(g0.q);
+        if (!c0) continue;
+        if (zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q))) continue;
+        bezet.push(tekstVak(c0, code, TEKST_MIN));
+        uit.push(tekstOp(c0, code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(code)}" `));
+      }
+    }
   }
   // BT13 (plan 0.8.1, P7, blinde lezer): het actiedeel zonder code krijgt zijn naam: op het grootste zichtbare stuk als
   // de naam daar past, anders ernaast met een dunne lijn naar het deel. De naam blijft binnen het kader.
