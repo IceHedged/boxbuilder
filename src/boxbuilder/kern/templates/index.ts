@@ -207,6 +207,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   };
   // H27, MA1 (bouwplan 0.8.5, MD1): een modulair ontwerp heeft zijn boom (van de kaart, of een bak met één vak)
   if (template === "modulair") ontwerp.modulair = structuredClone(preset?.modulair ?? STANDAARD_MODULAIR);
+  // Bouwplan 0.9, MT55 (ronde 0.9.0): een kaart met de basis magneet kan haar sluiting meegeven (pen en lus, folie)
+  if (preset?.sluiting) ontwerp.sluiting = structuredClone(preset.sluiting);
   if (Object.keys(segmentIndeling).length > 0) {
     ontwerp.segmenten = Object.fromEntries(
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
@@ -255,6 +257,9 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "magneetLade", naam: "preset.magneetLade" },
   // Bouwplan 0.8.7, stap J/K (MU46): de Doos met venster (VN1–VN6); in stap J vergeten, in stap K gevonden
   { template: "modulair", preset: "venster", naam: "preset.venster" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.0): de Magneetdoos met pen en lus (PN1–PN3) en met magneetfolie (MF1–MF3)
+  { template: "modulair", preset: "magneetPen", naam: "preset.magneetPen" },
+  { template: "modulair", preset: "magneetFolie", naam: "preset.magneetFolie" },
 ];
 
 /**

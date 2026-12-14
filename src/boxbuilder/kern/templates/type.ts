@@ -2,7 +2,7 @@
 import type { Vouwkartondeel } from "../modulair/module/inzet";
 import type { Blok, Plaat, Rechthoek } from "../bouwstenen/karton";
 import type { VakMaten } from "../bouwstenen/vakindeling";
-import type { Ontwerp, TemplateId, Vakindeling } from "../ontwerp";
+import type { Ontwerp, Sluiting, TemplateId, Vakindeling } from "../ontwerp";
 import type { Blok3D, Ladebeweging, Scharnier } from "../ruimte";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
@@ -204,6 +204,8 @@ export interface Preset {
   segmenten?: Record<string, Vakindeling>;
   /** H27, MA1 (bouwplan 0.8.5, MU12): de boom van een kaart van de groep Modulair. */
   modulair?: Modulair;
+  /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van een kaart met de basis magneet (PN1, MF1). */
+  sluiting?: Sluiting;
 }
 
 export interface TemplateInfo {

@@ -340,7 +340,7 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
 /** MU12: de kaarten van de groep Modulair: Lege basisdoos, Naaidoos en Schrijfdoos; MU26 (bouwplan 0.8.6): Sieradendoos en Theedoos. */
 const presets: Preset[] = Object.entries(VOORBEELDEN)
   .filter(([, v]) => v.kaart)
-  .map(([id, v]) => ({ id, parameters: { ...v.invoer }, modulair: v.modulair }));
+  .map(([id, v]) => ({ id, parameters: { ...v.invoer }, modulair: v.modulair, ...("sluiting" in v && v.sluiting ? { sluiting: v.sluiting } : {}) }));
 
 export const MODULAIR: TemplateInfo = {
   id: "modulair",

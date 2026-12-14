@@ -143,3 +143,32 @@ test("PN1, MG17: de modulaire doos met de basis Magneetdoos heeft dezelfde keuze
   await expect(p.getByTestId("sluiting-soort-magneet")).toBeChecked();
   await expect.poll(async () => await info(page, "pen1")).toBeNull();
 });
+
+// Bouwplan 0.9, MT55 (ronde 0.9.0, stap F): de twee nieuwe kaarten in de groep Modulair openen met hun sluiting.
+test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart Magneetdoos met magneetfolie met de stroken", async ({ page }) => {
+  test.setTimeout(120_000);
+  await nieuwOntwerp(page, "modulair", "magneetPen");
+  const p = paneel(page);
+  await expect(p.getByTestId("sluiting-soort-pen")).toBeChecked();
+  await expect(p.getByTestId("sluiting-plaatsen")).toContainText("44,9, 159,1");
+  await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
+  expect(await info(page, "pen2")).not.toBeNull();
+  await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-pen.png" });
+
+  await nieuwOntwerp(page, "modulair", "magneetFolie");
+  await expect(p.getByTestId("sluiting-soort-magneet")).toBeChecked();
+  await expect(p.getByTestId("sluiting-paar")).toHaveAttribute("data-waarde", "folie");
+  await expect(p.getByTestId("sluiting-strook")).toContainText("2 × 176,5 × 10");
+  await expect(p.getByTestId("sluiting-tussenlaag")).toContainText("0,5");
+  await expect(p.getByTestId("sluiting-plaatsen")).toHaveCount(0);
+  await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-folie.png" });
+
+  // het hoofdmenu: de twee kaarten staan in de groep Modulair, met hun naam
+  await page.getByRole("button", { name: "Nieuw" }).first().click();
+  const groep = page.locator('[data-groep="modulair"]');
+  await expect(groep.locator('button[data-template="modulair"][data-preset="magneetPen"]')).toContainText("Magneetdoos met pen en lus");
+  await expect(groep.locator('button[data-template="modulair"][data-preset="magneetFolie"]')).toContainText("Magneetdoos met magneetfolie");
+  await groep.locator('button[data-template="modulair"][data-preset="magneetFolie"]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "docs/0.9.0/png/studio/kaarten-090.png" });
+});

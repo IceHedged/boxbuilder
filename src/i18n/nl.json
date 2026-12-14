@@ -851,6 +851,8 @@
   "preset.magneetInzet": "Magneetdoos met inzet",
   "preset.magneetLade": "Magneetdoos met lade",
   "preset.venster": "Doos met venster",
+  "preset.magneetPen": "Magneetdoos met pen en lus",
+  "preset.magneetFolie": "Magneetdoos met magneetfolie",
   "melding.module-zonder-vak": "Vak {vak} bestaat niet meer, maar er zat een bak of een niveau in. De inhoud is bewaard en wordt niet gebouwd. Voeg het vak weer toe, of maak de wijziging ongedaan.",
   "onderdeel.losseBak": "Losse bak",
   "onderdeel.losseBak#": "Losse bak {n1}",

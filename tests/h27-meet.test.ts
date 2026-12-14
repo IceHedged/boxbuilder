@@ -13,8 +13,9 @@ const lees = (pad: string): string => readFileSync(pad, "utf8");
 const haalt = (bron: string, uit: string): string[] => (new RegExp(`import (?:type )?\\{([^}]*)\\} from "[^"]*${uit}"`).exec(bron)?.[1] ?? "").split(",").map((x) => x.trim().replace(/^type /, ""));
 
 describe("MT42: npm run meet (SD1, SD4, SD24)", () => {
-  it("SD1: de 14 voorbeelden van de tabel van stap K van 0.8.7, elk één keer", () => {
-    expect(MEET_VOORBEELDEN).toHaveLength(14);
+  it("SD1: de 14 voorbeelden van de tabel van stap K van 0.8.7 en de 2 kaarten van 0.9.0 (MT55), elk één keer", () => {
+    expect(MEET_VOORBEELDEN).toHaveLength(16);
+    expect(MEET_VOORBEELDEN.slice(14)).toEqual(["magneetPen", "magneetFolie"]);
     expect([...MEET_VOORBEELDEN].sort()).toEqual(Object.keys(VOORBEELDEN).sort());
     expect(MEET_KEREN).toBe(5);
   });
