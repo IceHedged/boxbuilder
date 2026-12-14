@@ -6,10 +6,19 @@
 // De voorbeelden die een beeldmodel of een handleiding nodig hebben, staan in `tests/h25-090.zwaar.test.ts`.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { STIP_LOEP } from "../src/boxbuilder/kern/instructie/camera";
+import { bc23, bc35, bc41 } from "../src/boxbuilder/kern/instructie/controle";
+import { legendaInhoud, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { boogVanVouw, voegVouwenSamen, vouwVan } from "../src/boxbuilder/kern/instructie/vouw";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { PIJL, VOUW, vouwSvg } from "../src/boxbuilder/teken/beeld";
+import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
+import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 
 const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
@@ -279,7 +288,7 @@ describe("HT8, VT1 en VT2: het vouwsymbool", () => {
     expect(13 + 20 + 2 + 1 + 1).toBe(37);
     expect(rij("HT8")).toContain("in de 15 voorbeelden zijn er 37 van deze beelden; elk heeft nu 0 boogpijlen");
     expect(rij("VT1")).toContain("37 vouwbeelden hebben geen boogpijl (HT8)");
-    expect(rij("HT8")).toContain("AS1 is 25 × 56, de flappen zijn 8; 6 rechte pijlen en \"aandrukken\" worden 2 vouwlijnen met elk een kwartboog");
+    expect(rij("HT8")).toContain("AS1 is 25 × 56, de flappen zijn 8; 6 rechte pijlen en \"aandrukken\" worden 4 vouwlijnen met elk een kwartboog");
   });
 
   it("VT1: de vouwlijn verschilt van de middenlijn in kleur, dikte en ritme (V240)", () => {
@@ -295,10 +304,196 @@ describe("HT8, VT1 en VT2: het vouwsymbool", () => {
     const r = rij("VT1");
     expect(r).toContain('"Vouw: om de streep-punt-lijn, zoals de pijl wijst"');
     expect(r).toContain('De regel van de boogpijl wordt "Klappen" (was "Vouwen, klappen")');
+    // SP4: de oude sleutel blijft (de 19 oude kaarten, G22); de nieuwe sleutels komen erbij
     expect((nl as Record<string, string>)["legenda.pijlBoog"]).toBe("Vouwen, klappen");
+    expect((nl as Record<string, string>)["legenda.pijlKlappen"]).toBe("Klappen");
+    expect(r).toContain(`"${(nl as Record<string, string>)["legenda.vouw"]}"`);
+    expect(r).toContain(`"${(nl as Record<string, string>)["legenda.richtlijnVouw"]!.replace("Streepjes: richtlijn (hoek naar hoek) of snijlijn. ", "")}"`);
+    expect((nl as Record<string, string>)["legenda.richtlijnVouw"]!.startsWith("Streepjes: richtlijn (hoek naar hoek) of snijlijn. ")).toBe(true);
+    for (const k of ["legenda.vouw", "legenda.pijlKlappen", "legenda.richtlijnVouw"]) expect((en as Record<string, string>)[k], k).toBeTruthy();
     // geteld in de zware test: de proef 8, half klappen 8, dicht klappen 8
     expect(8 + 8 + 8).toBe(24);
     expect(r).toContain("24 beelden met een boogpijl die geen vouw is (klappen en de proef)");
+  });
+});
+
+// ------------------------------------------------------------------ stap E: de regels in de code (MT50)
+
+/** Het beeldmodel van een voorbeeld of een template (zonder camera: snel; de vouwen hangen er niet van af). */
+const modellen = new Map<string, Beeldmodel>();
+function modelVan(naam: string): Beeldmodel {
+  let m = modellen.get(naam);
+  if (!m) {
+    const kaal = naam === "leeg" ? voorbeeld("leeg", "nl") : nieuwOntwerpVan(naam as "magneetdoos", "nl", undefined, naam);
+    const o = vulBekleding(kaal, berekenTemplate(kaal));
+    m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    modellen.set(naam, m);
+  }
+  return m;
+}
+const kopie = (m: Beeldmodel): Beeldmodel => JSON.parse(JSON.stringify(m)) as Beeldmodel;
+
+describe("VT1 (stap E): het vouwsymbool in het beeldmodel en in de tekening", () => {
+  it("vouwVan: een kwart voor haaks, een half voor plat om; minder dan 10° is geen vouw (V241)", () => {
+    // de vouwlijn langs x; het paneel ligt eerst plat naar +z
+    const haaks = vouwVan([0, 0, 0], [40, 0, 0], [20, 0, 10], [20, 10, 0])!;
+    expect(Math.abs(haaks.hoek)).toBe(90);
+    expect(haaks.vanaf).toEqual([0, 0, 1]);
+    // plat om: `via` kiest de kant (hier: over de bovenkant)
+    const om = vouwVan([0, 0, 0], [40, 0, 0], [20, 0, 10], [20, 0, -10], [20, 10, 0])!;
+    const onder = vouwVan([0, 0, 0], [40, 0, 0], [20, 0, 10], [20, 0, -10], [20, -10, 0])!;
+    expect(Math.abs(om.hoek)).toBe(180);
+    expect(onder.hoek).toBe(-om.hoek);
+    // binnen 12° van haaks (de dikte van het bord verschuift het midden): een kwart
+    expect(Math.abs(vouwVan([0, 0, 0], [40, 0, 0], [20, 0, 10], [20, 10, 2])!.hoek)).toBe(90);
+    expect(vouwVan([0, 0, 0], [40, 0, 0], [20, 0, 10], [20, 1, 10])).toBeUndefined();
+  });
+
+  it("VT1 a: panelen om dezelfde rechte lijn delen één teken, van eind tot eind; om een bordrand één halve boog", () => {
+    const v = (x0: number, x1: number, extra: Partial<Vouw> = {}): Vouw => ({ van: [x0, 0, 0], naar: [x1, 0, 0], vanaf: [0, 0, 1], hoek: -90, paneel: [(x0 + x1) / 2, 10, 0], ...extra });
+    const samen = voegVouwenSamen([v(0, 40), v(43, 100, { nummer: 2 }), v(100, 104, { nummer: 1 })]);
+    expect(samen).toHaveLength(1);
+    expect([samen[0]!.van[0], samen[0]!.naar[0]].sort((a, b) => a - b)).toEqual([0, 104]);
+    expect(samen[0]!.nummer).toBe(1);
+    // een andere draaiing op dezelfde lijn (de flappen van de twee zijden van een schot): twee tekens
+    expect(voegVouwenSamen([v(0, 40), v(0, 40, { hoek: 90 })])).toHaveLength(2);
+    // om de rand van een bord van 2 mm: haaks om de buitenrand en haaks om de binnenrand = één keer plat om
+    const rand = voegVouwenSamen([v(0, 40), { van: [0, 2, 0], naar: [40, 2, 0], vanaf: [0, 1, 0], hoek: -90, paneel: [20, 2, -8] }]);
+    expect(rand).toHaveLength(1);
+    expect(rand[0]).toMatchObject({ van: [0, 0, 0], hoek: -180, paneel: [20, 2, -8] });
+  });
+
+  it("de Lege basisdoos en de Magneetdoos: elk vouwbeeld heeft vouwsymbolen (90° of 180°) en geen boogpijl", () => {
+    for (const [naam, n] of [["leeg", 4], ["magneetdoos", 7]] as const) {
+      const vouw = modelVan(naam).stappen.flatMap((s) => s.beelden).filter((b) => b.soort === "vouwen");
+      expect(vouw, naam).toHaveLength(n);
+      for (const b of vouw) {
+        expect(b.vouwen?.length, `${naam} ${b.id}`).toBeGreaterThan(0);
+        expect(b.pijlen.filter((p) => p.soort === "boog"), `${naam} ${b.id}`).toEqual([]);
+        for (const x of b.vouwen!) expect([90, 180], `${naam} ${b.id}`).toContain(Math.abs(x.hoek));
+      }
+    }
+  });
+
+  it("Magneetdoos 6d (de lange zijden om): twee vouwlijnen over de hele lengte, elk één halve boog", () => {
+    const b = modelVan("magneetdoos").stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.omslagLang")!;
+    expect(b.vouwen).toHaveLength(2);
+    for (const x of b.vouwen!) {
+      expect(Math.abs(x.hoek)).toBe(180);
+      // van eind tot eind: de vier platen (118,5 + 72,5 + 118,5 + 72), de drie spleten van 3 en de twee hoekvouwen van 5
+      expect(Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2])).toBeCloseTo(118.5 + 72.5 + 118.5 + 72 + 3 * 3 + 2 * 5, 0);
+    }
+  });
+
+  it("G22: een oude kaart (Kraagdoos) heeft geen vouwsymbool en houdt haar boogpijlen en haar legenda", () => {
+    const m = modelVan("kraagdoos");
+    const beelden = m.stappen.flatMap((s) => s.beelden);
+    expect(beelden.filter((b) => b.vouwen !== undefined)).toEqual([]);
+    expect(beelden.filter((b) => b.soort === "vouwen" && b.pijlen.some((p) => p.soort === "boog")).length).toBeGreaterThan(0);
+    expect(bc41(m)).toEqual([]);
+    expect(legendaInhoud(m).vouw).toBe(false);
+    const svg = legendaPagina(m, teksten("nl"), [], "voet");
+    expect(svg).toContain(">Vouwen, klappen<");
+    expect(svg).not.toContain("data-vouw=");
+    expect(svg).toContain((nl as Record<string, string>)["legenda.richtlijn"]!.slice(0, 20));
+  });
+
+  it("de tekening: de vouwlijn in de actiekleur, 0,35 dik, ritme 3 / 0,8 / 0,4 / 0,8; de boog 4 mm op papier", () => {
+    expect(VOUW).toMatchObject({ straal: 4, lijn: 0.35, ritme: "3 0.8 0.4 0.8", boog: PIJL.dikte });
+    const v: Vouw = { van: [0, 0, 0], naar: [40, 0, 0], vanaf: [0, 0, 1], hoek: -90, paneel: [20, 10, 0] };
+    // schaal 0,5 mm papier per mm: de boog heeft in de wereld een straal van 8
+    const s = 0.5;
+    const P = (p: readonly number[]) => ({ x: p[0]! * s, y: -(p[1]! + p[2]! * 0.5) * s });
+    const svg = vouwSvg(v, P, s, "#e8590c", [0, 0, 1], []);
+    expect(svg).toContain('data-vouw="90"');
+    expect(svg).toMatch(/<path d="M0 0 L20 0" stroke="#e8590c" stroke-width="0\.35" stroke-dasharray="3 0\.8 0\.4 0\.8" fill="none" data-vouwlijn="1"\/>/);
+    expect(svg).not.toContain("data-achter");
+    const boog = boogVanVouw(v, VOUW.straal / s, [0, 0, 1], []);
+    for (const q of boog) expect(Math.hypot(q.punt[0] - 20, q.punt[1], q.punt[2])).toBeCloseTo(8, 6);
+    // de boog begint waar het paneel ligt (+z) en eindigt waar het komt (+y): een kwart
+    expect(boog[0]!.punt.map((x) => Math.round(x))).toEqual([20, 0, 8]);
+    expect(boog.at(-1)!.punt.map((x) => Math.round(x))).toEqual([20, 8, 0]);
+  });
+
+  it("VT1 c: van je af: het deel van de boog achter een deel is gestreept", () => {
+    // de flap gaat om de bovenrand van een wand naar achter (−z); de kijker staat vóór de wand (+z)
+    const v: Vouw = { van: [0, 30, 0], naar: [40, 30, 0], vanaf: [0, 1, 0], hoek: -180, paneel: [20, 20, -2] };
+    const wand = { min: [0, 0, -2] as [number, number, number], max: [40, 30, 0] as [number, number, number] };
+    const boog = boogVanVouw(v, 4, [0, 0, 1], [wand]);
+    expect(boog[0]!.achter).toBe(false);
+    // het stuk van de boog dat achter de wand zakt (lager dan de bovenrand, achter het voorvlak)
+    const achter = boog.filter((q) => q.achter);
+    expect(achter.length).toBeGreaterThan(3);
+    for (const q of achter) expect(q.punt[1] < 30 && q.punt[2] < 0).toBe(true);
+    const P = (p: readonly number[]) => ({ x: p[0]!, y: -p[1]! });
+    const svg = vouwSvg(v, P, 1, "#e8590c", [0, 0, 1], [wand]);
+    expect(svg).toMatch(/stroke-dasharray="1\.2 0\.8" data-achter="1"/);
+    // naar je toe (geen deel ervoor): de hele boog is een doorgetrokken lijn
+    expect(vouwSvg({ ...v, hoek: 180, paneel: [20, 20, 2] }, P, 1, "#e8590c", [0, 0, 1], [wand])).not.toContain("data-achter");
+  });
+
+  it("VT1 d: de legenda van de Magneetdoos heeft de regel \"Vouw\", \"Klappen\" en de twee streep-punt-lijnen", () => {
+    const m = modelVan("magneetdoos");
+    expect(legendaInhoud(m).vouw).toBe(true);
+    expect(bc35(m)).toEqual([]);
+    const svg = legendaPagina(m, teksten("nl"), [], "voet");
+    expect(svg.match(/data-vouw="180"/g)).toHaveLength(1);
+    expect(svg).toContain(">Klappen<");
+    expect(svg).not.toContain(">Vouwen, klappen<");
+    expect(svg).toContain(">Vouw: om de streep-punt-lijn, zoals de<");
+    expect(svg).toContain("kleur: een vouw.<");
+    const engels = legendaPagina(m, teksten("en"), [], "voet");
+    expect(engels).toContain(">Swing<");
+    expect(engels).toMatch(/>Fold: around the dash-dot line, the[^<]*</);
+  });
+});
+
+describe("VT2 (stap E): beeldcontrole BC41", () => {
+  it("0 fouten op de Lege basisdoos en de Magneetdoos; BC23 telt het vouwsymbool als pijl", () => {
+    for (const naam of ["leeg", "magneetdoos"]) {
+      expect(bc41(modelVan(naam)), naam).toEqual([]);
+      expect(bc23(modelVan(naam)), naam).toEqual([]);
+    }
+  });
+
+  it("een vouwbeeld zonder vouwsymbool is een fout", () => {
+    const m = kopie(modelVan("leeg"));
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.soort === "vouwen")!;
+    delete b.vouwen;
+    expect(bc41(m)).toEqual([`beeld ${b.id}: vouwbeeld zonder vouwsymbool`]);
+    expect(bc23(m)).toEqual([`beeld ${b.id}: vouwen zonder pijl`]);
+  });
+
+  it("een paneel dat vouwt zonder vouwlijn aan zijn rand is een fout", () => {
+    const m = kopie(modelVan("magneetdoos"));
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.omslagLang")!;
+    // één van de twee lange zijden verliest haar teken
+    b.vouwen = b.vouwen!.slice(0, 1);
+    const fout = bc41(m);
+    expect(fout).toHaveLength(1);
+    expect(fout[0]).toMatch(new RegExp(`^beeld ${b.id}: \\d+ panelen vouwen zonder vouwlijn`));
+  });
+
+  it("een vouwlijn in een beeld dat geen vouwbeeld is, is een fout", () => {
+    const m = kopie(modelVan("leeg"));
+    const beelden = m.stappen.flatMap((s) => s.beelden);
+    const b = beelden.find((x) => x.soort !== "vouwen")!;
+    b.vouwen = [{ ...beelden.find((x) => x.vouwen?.length)!.vouwen![0]! }];
+    expect(bc41(m)).toEqual([`beeld ${b.id}: 1 vouwlijnen in een beeld dat geen vouwbeeld is (${b.soort})`]);
+  });
+
+  it("een boog die van het paneel af wijst, is een fout", () => {
+    const m = kopie(modelVan("leeg"));
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.vouwen?.some((v) => Math.abs(v.hoek) === 90))!;
+    const v = b.vouwen!.find((x) => Math.abs(x.hoek) === 90)!;
+    v.hoek = -v.hoek;
+    expect(bc41(m)).toContain(`beeld ${b.id}: de boog van een vouw wijst van het paneel af`);
+  });
+
+  it("G22: op een kaart zonder `herzien` telt BC41 niets, ook niet met een vouwlijn in het model", () => {
+    const m = kopie(modelVan("kraagdoos"));
+    m.stappen[0]!.beelden[0]!.vouwen = [{ van: [0, 0, 0], naar: [10, 0, 0], vanaf: [0, 0, 1], hoek: 90, paneel: [5, 5, 0] }];
+    expect(bc41(m)).toEqual([]);
   });
 });
 

@@ -2,6 +2,7 @@
 // schaal per onderdeel en per samenvoeging (KH3, SH1, SH2); een deel dat het actiedeel of het doelvlak voor meer dan
 // 15 % bedekt, wordt een geest (KH5); haalt het beeld dan nog geen 60 %, dan volgt een beeld van achter (KH4); een
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
+import { boogPunt } from "./vouw";
 import { matPunt, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
@@ -302,6 +303,8 @@ export function tekenGebied(k: { x: number; y: number; b: number; h: number }): 
 export function puntenVanBeeld(b: Beeld): Vec3[] {
   const vh = veelhoekenVan(b).flatMap((v) => v.punten);
   const uit: Vec3[] = [...vh, ...b.pijlen.flatMap((p) => [p.van, p.naar, ...(p.via ? [p.via] : [])]), ...b.maten.flatMap((m) => [m.van, m.naar])];
+  // VT1 (0.9.0): de vouwlijn en de boog om haar midden (4 mm op papier; hier 10 mm in de wereld: de schaal volgt nog)
+  for (const v of b.vouwen ?? []) uit.push(v.van, v.naar, ...[0, 0.5, 1].map((t) => boogPunt(v, 10, t)));
   if (vh.length) {
     const y = Math.min(...vh.map((p) => p[1]));
     const xs = vh.map((p) => p[0]);

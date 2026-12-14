@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { VOORBEELDEN } from "../src/boxbuilder/kern/modulair/voorbeeld-bomen";
@@ -63,7 +64,10 @@ const pijlen = (b: Beeld, soort: string) => b.pijlen.filter((p) => p.soort === s
 const symbolen = (b: Beeld) => b.symbolen.map((s) => (s.tekst ? `${s.soort}:${s.tekst}` : s.soort));
 const tel = <T>(xs: T[], sleutel: (x: T) => string) => xs.reduce<Record<string, number>>((uit, x) => ({ ...uit, [sleutel(x)]: (uit[sleutel(x)] ?? 0) + 1 }), {});
 
-describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden (nulmeting)", () => {
+describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
+  // Stap B telde hier de nulmeting (0.8.8): 675 boogpijlen en 222 rechte pijlen in de 265 vouwbeelden, 0 vouwsymbolen.
+  // Stap E (na het akkoord van STOP 1): elk vouwbeeld heeft het vouwsymbool; de boogpijlen van de vouw en de rechte
+  // pijlen van "flappen haaks" zijn weg. De getallen van de nulmeting blijven in het regeldocument staan ("was").
   it("265 vouwbeelden in 23 recepten, per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
@@ -74,13 +78,32 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden (nulmeting)", ()
     expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(23);
   }, 120000);
 
-  it("675 boogpijlen en 222 rechte pijlen; 37 vouwbeelden zonder boogpijl: de vijf recepten met flappen haaks", () => {
+  it("VT1: elk vouwbeeld heeft vouwsymbolen: 670 tekens (354 kwart, 316 half); 0 boogpijlen (was 675)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
-    expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(675);
-    expect(vouw.reduce((n, b) => n + b.pijlen.length - pijlen(b, "boog"), 0)).toBe(222);
-    const zonder = vouw.filter((b) => pijlen(b, "boog") === 0);
-    expect(tel(zonder, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 13, "beeld.steunFlappen": 20, "beeld.aanslagFlappen": 2, "beeld.magneetsteunFlappen": 1, "beeld.flappenPlat": 1 });
-    expect(zonder).toHaveLength(37);
+    expect(vouw.filter((b) => !b.vouwen?.length)).toEqual([]);
+    expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(0);
+    const hoeken = tel(vouw.flatMap((b) => b.vouwen!), (v) => String(Math.abs(v.hoek)));
+    expect(hoeken).toEqual({ "90": 354, "180": 316 });
+    expect(rij("VT1")).toContain("670 vouwsymbolen (354 met een kwartboog, 316 met een halve boog)");
+  }, 120000);
+
+  it("VT2: BC41 geeft 0 fouten op de 15 voorbeelden; geen ander beeld heeft een vouwlijn", () => {
+    for (const [naam] of NAMEN) expect(bc41(geval(naam).m), naam).toEqual([]);
+    expect(NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort !== "vouwen" && b.vouwen !== undefined)).toEqual([]);
+  }, 120000);
+
+  it("HT8: de 37 beelden \"flappen haaks\": alleen kwartbogen, geen pijl, geen \"aandrukken\" (was 222 rechte pijlen)", () => {
+    const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
+    const haaks = vouw.filter((b) => ["beeld.schotFlappen", "beeld.steunFlappen", "beeld.aanslagFlappen", "beeld.magneetsteunFlappen", "beeld.flappenPlat"].includes(b.zin.sleutel));
+    expect(tel(haaks, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 13, "beeld.steunFlappen": 20, "beeld.aanslagFlappen": 2, "beeld.magneetsteunFlappen": 1, "beeld.flappenPlat": 1 });
+    expect(haaks).toHaveLength(37);
+    for (const b of haaks) {
+      expect(b.pijlen, b.id).toEqual([]);
+      expect(symbolen(b), b.id).not.toContain("aandrukken");
+      expect(b.vouwen!.map((v) => Math.abs(v.hoek)).every((h) => h === 90), b.id).toBe(true);
+    }
+    // de rechte pijlen van de andere vouwbeelden waren er niet: alle 222 stonden in deze 37 beelden
+    expect(vouw.reduce((n, b) => n + pijlen(b, "recht"), 0)).toBe(0);
   }, 120000);
 
   it("24 andere beelden met een boogpijl: klappen en de proef (V242)", () => {
@@ -88,22 +111,36 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden (nulmeting)", ()
     expect(tel(ander, (b) => b.zin.sleutel)).toEqual({ "beeld.proef": 8, "beeld.klapHalf": 8, "beeld.klapDicht": 8 });
   }, 120000);
 
-  it("HT8: Doos met luikjes met magneet 20d: 6 rechte pijlen en \"aandrukken\", flappen van 8", () => {
+  it("HT8: Doos met luikjes met magneet 20d: 4 vouwlijnen met elk een kwartboog (was 6 rechte pijlen en \"aandrukken\")", () => {
     const b = beeld("luikjesMagneet", "20d");
     expect(b.zin).toMatchObject({ sleutel: "beeld.aanslagFlappen", waarden: { f: "8" } });
-    expect([pijlen(b, "recht"), pijlen(b, "boog")]).toEqual([6, 0]);
-    expect(symbolen(b)).toEqual(["aandrukken"]);
+    expect([pijlen(b, "recht"), pijlen(b, "boog")]).toEqual([0, 0]);
+    expect(symbolen(b)).toEqual([]);
     expect(b.delen.map((d) => d.code)).toEqual(["AS1"]);
     const as1 = geval("luikjesMagneet").r.karton.find((k) => k.code === "AS1")!;
     expect([as1.lengte, as1.breedte].sort((a, c) => a - c)).toEqual([25, 56]);
+    // per kopse kant twee flappen van 8 (voor en achter), elk met een kwartboog; het strookje van 2 mm over de rand
+    // heeft alleen zijn lijn (V261)
+    expect(b.vouwen!.map((v) => Math.abs(v.hoek))).toEqual([90, 90, 90, 90]);
+    expect(b.vouwen!.map((v) => Math.round(Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2])))).toEqual([8, 8, 8, 8]);
+    expect(b.vouwen!.reduce((n, v) => n + (v.extra?.length ?? 0), 0)).toBe(2);
+    expect(rij("HT8")).toContain("6 rechte pijlen en \"aandrukken\" worden 4 vouwlijnen met elk een kwartboog");
   }, 60000);
 
-  it("VT1: Magneetdoos met inzet 6d: 2 lippen, 1 boogpijl; Doos met venster 11d: 3 boogpijlen", () => {
+  it("VT1: Magneetdoos met inzet 6d: 2 lippen, 2 tekens met een kwartboog; Doos met venster 11d: één teken per vouwlijn", () => {
     const b = beeld("magneetInzet", "6d");
     expect(b.zin).toMatchObject({ sleutel: "beeld.inzetLippen", waarden: { n: 2 } });
-    expect(pijlen(b, "boog")).toBe(1);
+    expect(pijlen(b, "boog")).toBe(0);
     expect(b.delen.filter((d) => d.rol === "actie")).toHaveLength(2);
-    expect(pijlen(beeld("venster", "11d"), "boog")).toBe(3);
+    expect(b.vouwen!.map((v) => Math.abs(v.hoek))).toEqual([90, 90]);
+    // 11d: de twee korte zijden om KL1, van je af (plat om); was 3 boogpijlen
+    const d = beeld("venster", "11d");
+    expect(pijlen(d, "boog")).toBe(0);
+    expect(d.vouwen!.map((v) => Math.abs(v.hoek))).toEqual([180, 180]);
+    // van je af: een deel van de boog ligt achter de klep en is in de tekening gestreept
+    const svg = beeldSvg(d, { ...tekenInstelling(geval("venster").m, teksten("nl"), { x: 0, y: 0, b: 80, h: 60 }) });
+    expect(svg.match(/data-vouwlijn="1"/g)).toHaveLength(2);
+    expect(svg).toContain('data-achter="1"');
   }, 60000);
 });
 
@@ -167,7 +204,7 @@ describe("HT3: de labels (nulmeting van stap B)", () => {
     return uit;
   }
 
-  it("171 paren van labels liggen dichter dan 1 mm bij elkaar, in 142 van de 1279 beelden", () => {
+  it("nulmeting (stap B): 171 paren van labels dichter dan 1 mm bij elkaar, in 142 van de 1279 beelden; met het vouwsymbool 175 in 146", () => {
     let paren = 0;
     let metPaar = 0;
     for (const [naam] of NAMEN) {
@@ -175,8 +212,9 @@ describe("HT3: de labels (nulmeting van stap B)", () => {
       paren += x.length;
       metPaar += new Set(x.map((p) => p.id)).size;
     }
-    expect([paren, metPaar]).toEqual([171, 142]);
-    expect(rij("HT3")).toContain(`${paren} paren van labels dichter dan 1 mm bij elkaar, in ${metPaar} van de 1279 beelden`);
+    // stap E, VT1: de labels wijken voor het vouwsymbool; vier paren meer. HT3 (hierna in stap E) brengt het naar 0.
+    expect([paren, metPaar]).toEqual([175, 146]);
+    expect(rij("HT3")).toContain("171 paren van labels dichter dan 1 mm bij elkaar, in 142 van de 1279 beelden");
   }, 180000);
 
   it("Doos met luikjes 27c: \"KL1\" en \"KS1\" liggen 0,11 mm van elkaar", () => {

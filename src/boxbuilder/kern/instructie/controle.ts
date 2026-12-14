@@ -11,7 +11,9 @@ import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import { gebruiktInBeelden, legendaInhoud, PROEF_ZINNEN, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { HERZIEN_085 } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
+import { eindRichting } from "./vouw";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, zichtbaarKarton, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
@@ -629,8 +631,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC37" | "BC38" | "BC39" | "BC40";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC37", "BC38", "BC39", "BC40"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC37" | "BC38" | "BC39" | "BC40" | "BC41";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC37", "BC38", "BC39", "BC40", "BC41"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -959,10 +961,11 @@ export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: 
 }
 
 /** BC23, BT6: vouwen heeft een pijl; plaatsen en schuiven hebben een pijl of richtlijnen. */
+// VT1 (0.9.0): het vouwsymbool heeft zijn eigen boogpijl: een vouwbeeld met een vouwsymbool heeft een pijl
 export function bc23(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    if (b.soort === "vouwen" && b.pijlen.length === 0) uit.push(`${fmt(b)}: vouwen zonder pijl`);
+    if (b.soort === "vouwen" && b.pijlen.length === 0 && !b.vouwen?.length) uit.push(`${fmt(b)}: vouwen zonder pijl`);
     if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) uit.push(`${fmt(b)}: ${b.soort} zonder pijl en zonder richtlijnen`);
   }
   return uit;
@@ -1203,6 +1206,8 @@ export function bc35(m: Beeldmodel): string[] {
     ...g.symbolen.filter((x) => !l.symbolen.includes(x)).map((x) => `symbool ${x} staat niet in de legenda`),
     ...g.pijlen.filter((x) => !l.pijlen.includes(x)).map((x) => `pijl ${x} staat niet in de legenda`),
     ...g.stalen.filter((x) => !l.stalen.includes(x)).map((x) => `materiaal ${x} staat niet in de legenda`),
+    // VT1 d (0.9.0): het vouwsymbool
+    ...(g.vouw && !l.vouw ? ["het vouwsymbool staat niet in de legenda"] : []),
   ];
 }
 
@@ -1385,6 +1390,92 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     // HS26, BC39 (bouwplan 0.8.8): een label ligt vrij (teken/labelcontrole.ts)
     BC39: labels ? labels(m) : [],
     BC40: bc40(m),
+    BC41: bc41(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
+}
+
+// ------------------------------------------------------------------ bouwplan 0.9, ronde 0.9.0 (H25.13): BC41
+
+/** De afstand van punt `p` tot de rechte lijn door `a` met de eenheidsrichting `u`. */
+function totLijn(p: Vec3, a: Vec3, u: Vec3): number {
+  const d: Vec3 = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const t = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
+  return Math.hypot(d[0] - t * u[0], d[1] - t * u[1], d[2] - t * u[2]);
+}
+
+/** Ligt een rand van de veelhoek op het lijnstuk `van`–`naar` (binnen `tol`; de dikte van het bord telt mee)? */
+function randOpLijn(punten: Vec3[], van: Vec3, naar: Vec3, tol: number): boolean {
+  const l = Math.hypot(naar[0] - van[0], naar[1] - van[1], naar[2] - van[2]);
+  if (l < 1e-6) return false;
+  const u: Vec3 = [(naar[0] - van[0]) / l, (naar[1] - van[1]) / l, (naar[2] - van[2]) / l];
+  return punten.some((p, i) => {
+    const q = punten[(i + 1) % punten.length]!;
+    const e = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    if (e < 0.5) return false;
+    if (totLijn(p, van, u) > tol || totLijn(q, van, u) > tol) return false;
+    const m: Vec3 = [(p[0] + q[0]) / 2 - van[0], (p[1] + q[1]) / 2 - van[1], (p[2] + q[2]) / 2 - van[2]];
+    const t = m[0] * u[0] + m[1] * u[1] + m[2] * u[2];
+    return t > -1 && t < l + 1;
+  });
+}
+
+/** Delen twee veelhoeken een rand (een paneel dat meegaat met een paneel dat vouwt)? */
+function deeltRand(a: Vec3[], b: Vec3[], tol: number): boolean {
+  return a.some((p, i) => {
+    const q = a[(i + 1) % a.length]!;
+    return Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) >= 0.5 && randOpLijn(b, p, q, tol);
+  });
+}
+
+/**
+ * BC41, VT2 (H25.13; bouwplan 0.9, ronde 0.9.0): in elk vouwbeeld heeft elke vouwlijn die in dat beeld vouwt ten minste
+ * één vouwsymbool (de lijn en de boog); geen ander beeld heeft een vouwlijn; de boog wijst in de richting van de vouw.
+ * Een paneel dat vouwt, is een paneel van het actievel: een rand ervan ligt op een vouwlijn, of het zit vast aan een
+ * paneel dat vouwt (het gaat mee). De dikte van het bord mag tussen de rand en de lijn liggen. Bij vouwkarton (geen vel) wijst elke boog naar een actiedeel. Alleen op de kaarten
+ * met `herzien` (G22): de andere kaarten hebben het teken niet.
+ */
+export function bc41(m: Beeldmodel): string[] {
+  if (!HERZIEN_085.includes(m.template)) return [];
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const vouwen = b.vouwen ?? [];
+    if (b.soort !== "vouwen") {
+      if (vouwen.length) uit.push(`${fmt(b)}: ${vouwen.length} vouwlijnen in een beeld dat geen vouwbeeld is (${b.soort})`);
+      continue;
+    }
+    if (b.fout) continue;
+    if (vouwen.length === 0) {
+      uit.push(`${fmt(b)}: vouwbeeld zonder vouwsymbool`);
+      continue;
+    }
+    const lijnen = vouwen.flatMap((v) => [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])]);
+    // een vel om de rand van een bord ligt de dikte van het bord naast zijn vouwlijn (schuin over de rand: × √2)
+    const dikte = Math.max(2, ...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => Math.min(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!))));
+    const tol = Math.min(dikte, 4) * Math.SQRT2 + 0.6;
+    const panelen = b.papier.filter((p) => p.actie && !p.geest && p.punten.length >= 3);
+    // de panelen met een rand op een vouwlijn, en wat daaraan vastzit
+    const goed = new Set(panelen.filter((p) => lijnen.some(([a, c]) => randOpLijn(p.punten, a, c, tol))));
+    for (let ronde = 0, groeit = true; groeit && ronde < 12; ronde++) {
+      groeit = false;
+      for (const p of panelen) {
+        if (goed.has(p) || ![...goed].some((q) => deeltRand(p.punten, q.punten, 0.6))) continue;
+        goed.add(p);
+        groeit = true;
+      }
+    }
+    const zonder = panelen.filter((p) => !goed.has(p));
+    if (zonder.length) uit.push(`${fmt(b)}: ${zonder.length} panelen vouwen zonder vouwlijn (${zonder.slice(0, 3).map((p) => p.id).join(", ")}${zonder.length > 3 ? " …" : ""})`);
+    const actie = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+    for (const v of vouwen) {
+      const mid: Vec3 = [(v.van[0] + v.naar[0]) / 2, (v.van[1] + v.naar[1]) / 2, (v.van[2] + v.naar[2]) / 2];
+      const e = eindRichting(v);
+      const naar: Vec3 = [v.paneel[0] - mid[0], v.paneel[1] - mid[1], v.paneel[2] - mid[2]];
+      if (naar[0] * e[0] + naar[1] * e[1] + naar[2] * e[2] <= 0) uit.push(`${fmt(b)}: de boog van een vouw wijst van het paneel af`);
+      if (Math.abs(v.hoek) < 10 || Math.abs(v.hoek) > 180) uit.push(`${fmt(b)}: een vouw van ${v.hoek}°`);
+      // vouwkarton (geen actievel): de boog wijst naar een actiedeel
+      if (panelen.length === 0 && actie.length && !actie.some((k) => [0, 1, 2].every((i) => v.paneel[i]! >= k.min[i]! - 2 && v.paneel[i]! <= k.max[i]! + 2))) uit.push(`${fmt(b)}: de boog van een vouw wijst niet naar een actiedeel`);
+    }
+  }
+  return uit;
 }

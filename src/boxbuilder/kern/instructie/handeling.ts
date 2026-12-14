@@ -115,6 +115,26 @@ export interface BeeldPijl {
   nummer?: number;
 }
 
+/**
+ * H25.13, VT1 (bouwplan 0.9, ronde 0.9.0): het vouwsymbool: de vouwlijn (streep-punt, in de actiekleur) en een boogpijl
+ * om het midden van de lijn, in het vlak haaks op de lijn. Alleen op de kaarten met `herzien` (G22).
+ */
+export interface Vouw {
+  /** De vouwlijn (wereld), van eind tot eind van de vouw. */
+  van: Vec3;
+  naar: Vec3;
+  /** De richting (eenheid, haaks op de lijn) van de lijn naar het paneel vóór de vouw: daar begint de boog. */
+  vanaf: Vec3;
+  /** De hoek van de vouw in graden, met teken: rechtsom gezien langs van → naar (V241: 90 = haaks, 180 = plat om). */
+  hoek: number;
+  /** Het midden van het paneel ná de vouw (wereld): de boog wijst daarheen (BC41). */
+  paneel: Vec3;
+  /** HS28: de plaats in de volgorde, als de vouwen van het beeld een volgorde hebben. */
+  nummer?: number;
+  /** De rest van een kromme vouwlijn (de flappen in een boog, GP3): stukken lijn zonder eigen boogpijl. */
+  extra?: [Vec3, Vec3][];
+}
+
 /** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */
 export interface Richtlijn {
   van: Vec3;
@@ -169,7 +189,7 @@ export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "dr
 const GROEP_FOLIE_BEELD = "folie";
 
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean } {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -184,19 +204,22 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbole
     }
     for (const p of b.papier) stalen.add(p.materiaal.rol === "vouwkarton" ? "vouwkarton" : p.materiaal.soort);
   }
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen] };
+  // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length) };
 }
 
 /**
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean } {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
     stalen: [...STALEN_VAST, ...(["vouwkarton", "folie"] as const).filter((x) => g.stalen.includes(x))],
+    // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
+    vouw: g.vouw,
   };
 }
 
@@ -269,6 +292,8 @@ export interface Beeld {
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
+  /** VT1 (0.9.0): de vouwsymbolen van een vouwbeeld (alleen op de kaarten met `herzien`). */
+  vouwen?: Vouw[];
   richtlijnen: Richtlijn[];
   /**
    * HS23, V212 (bouwplan 0.8.8): de middenlijn van een deel (wereld), voor een maat "uit het midden": een streep-punt-

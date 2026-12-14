@@ -1,6 +1,7 @@
 // H25.4, HM3, N52 (plan 0.8.1, O8 en O18): één werkstuk. Wat aan een onderdeel vastzit (lijm, inzet of linnen), hoort
 // in elk beeld van een stap van dat onderdeel, in de stand van dat onderdeel. Een recept tekent alleen zijn eigen
 // onderdeel; deze module leest uit het beeld de stand van dat onderdeel en zet de rest erbij. Geen DOM.
+import { vouwenMet } from "./vouw";
 import type { HStap } from "../handleiding";
 import { platteKast, type Onderdeel } from "../onderdelen";
 import { EENHEID, hoekenVan, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -92,6 +93,7 @@ export function draaiBeeld(b: Beeld, Q: Mat, ids: ReadonlySet<string>): Beeld {
     papier: b.papier.map((x) => ({ ...x, punten: x.punten.map(p), ...(x.lijmkant ? { lijmkant: r(x.lijmkant) } : {}), ...(x.breuk ? { breuk: [p(x.breuk[0]), p(x.breuk[1])] as [Vec3, Vec3] } : {}) })),
     lijm: b.lijm.map((x) => (x.punten ? { ...x, punten: x.punten.map(p) } : x)),
     pijlen: b.pijlen.map((x) => ({ ...x, van: p(x.van), naar: p(x.naar), ...(x.via ? { via: p(x.via) } : {}) })),
+    ...(b.vouwen ? { vouwen: vouwenMet(b.vouwen, Q)! } : {}),
     richtlijnen: b.richtlijnen.map((x) => ({ van: p(x.van), naar: p(x.naar) })),
     maten: b.maten.map((x) => ({ ...x, van: p(x.van), naar: p(x.naar), ...(x.opzij ? { opzij: r(x.opzij) } : {}) })),
     ...(b.loep ? { loep: { ...b.loep, midden: p(b.loep.midden) } } : {}),

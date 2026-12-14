@@ -171,21 +171,31 @@ describe("V77: klep plaatsen: 14a in de stand van 14b (van achteren gezien), 14c
   });
 });
 
-describe("J-4: de flappen haaks naar buiten: een rechte pijl van het karton af, geen boog", () => {
+describe("J-4, HT8: de flappen haaks naar buiten: het vouwsymbool met een kwartboog, geen losse pijl", () => {
   // H12.9, MR2, DT5 (blinde lezer 0.8.5 punt 3, blinde lezer J-4): "Vouw de flappen haaks naar buiten". De boogpijlen
-  // om de kopse kant lazen als "om de kopse kant vouwen". Voorstel (besloten, stap M2): per flap een rechte pijl van
-  // de vouwlijn af, naar buiten, op de flap in haar eindstand (haaks).
+  // om de kopse kant lazen als "om de kopse kant vouwen"; stap M2 (0.8.5) gaf per flap een rechte pijl naar buiten.
+  // H25.13, HT8 (bouwplan 0.9, ronde 0.9.0; V243; akkoord bij STOP 1): de blinde lezer las ook de rechte pijlen verkeerd
+  // ("glad trekken", F-1). De beelden "flappen haaks" hebben nu het vouwsymbool van VT1 met een kwartboog per vouwlijn;
+  // de rechte pijlen en het symbool "aandrukken" vervallen. De boog wijst van het karton af (naar buiten).
   const afstand = (q: readonly number[], b: { min: readonly number[]; max: readonly number[] }) =>
     Math.hypot(...[0, 1, 2].map((i) => Math.max(b.min[i]! - q[i]!, 0, q[i]! - b.max[i]!)));
   for (const sleutel of ["beeld.schotFlappen", "beeld.aanslagFlappen"]) {
-    it(`luikjes, ${sleutel}: per flap één rechte pijl die van het karton af wijst`, () => {
+    it(`luikjes, ${sleutel}: per vouwlijn een kwartboog die van het karton af wijst; geen rechte pijl, geen boogpijl`, () => {
       const b = luikjes().stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === sleutel)!;
       expect(b.pijlen.filter((p) => p.soort === "boog")).toEqual([]);
+      expect(b.pijlen.filter((p) => p.soort === "recht")).toEqual([]);
+      expect(b.symbolen.map((s) => s.soort)).not.toContain("aandrukken");
       const karton = b.delen.find((d) => d.blok.materiaal === "karton")!.blok;
       const flappen = b.papier.filter((p) => p.actie);
-      const recht = b.pijlen.filter((p) => p.soort === "recht");
-      expect(recht).toHaveLength(flappen.length);
-      for (const p of recht) expect(afstand(p.naar, karton)).toBeGreaterThan(afstand(p.van, karton) + 3);
+      const vouwen = b.vouwen ?? [];
+      expect(vouwen.length).toBeGreaterThan(0);
+      expect(vouwen.length).toBeLessThanOrEqual(flappen.length);
+      for (const v of vouwen) {
+        expect(Math.abs(v.hoek)).toBe(90);
+        // de flap eindigt buiten het karton: verder van het karton dan de vouwlijn
+        const midden = [0, 1, 2].map((i) => (v.van[i]! + v.naar[i]!) / 2);
+        expect(afstand(v.paneel, karton)).toBeGreaterThan(afstand(midden, karton) + 3);
+      }
     });
   }
 });

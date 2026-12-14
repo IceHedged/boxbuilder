@@ -1,6 +1,8 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { herzien } from "../herzien";
+import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
@@ -329,6 +331,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   }
   // HS28 (bouwplan 0.8.8): nummers bij pijlen met een volgorde (pijlnummers.ts)
   for (const st of model.stappen) for (const b of st.beelden) nummerPijlen(b);
+  // H25.13, VT1 (bouwplan 0.9, ronde 0.9.0; G22): het vouwsymbool, alleen op de kaarten met `herzien`
+  const nieuwTeken = herzien(r);
+  for (const st of model.stappen) for (const b of st.beelden) zetVouwsymbolen(b, nieuwTeken);
   if (opties.camera !== false) {
     pasCameraToe(model);
     for (const st of model.stappen) for (const b of st.beelden) codeOpZichtbaarStuk(b);

@@ -66,7 +66,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const voor = doos("V", [0, 2, 38], [60, 32, 40], "B");
   uit.push(teken(voorbeeld({ delen: [deel(bodem), deel(wand), deel(voor, "rest", { geest: true })], doel: [{ blok: "A", index: 2 }] }), k6), ...onder(k6, tk.t("legenda.geest")));
   // richtlijnen, maat, loep, kubus
-  const k7 = kader(BLAD.marge, 150, 56, 35);
+  // VT1 d (0.9.0): met het vouwsymbool noemt de regel van de richtlijn de twee streep-punt-lijnen (vijf regels tekst):
+  // de drie kaders van deze rij zijn dan 29 mm hoog (was 35)
+  const h3 = inhoud.vouw ? 29 : 35;
+  const k7 = kader(BLAD.marge, 150, 56, h3);
   const zweef = doos("W", [0, 20, 0], [60, 50, 2], "B");
   uit.push(
     teken(
@@ -83,43 +86,54 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
       }),
       k7,
     ),
-    ...onder(k7, tk.t("legenda.richtlijn")),
+    ...(inhoud.vouw ? breek(tk.t("legenda.richtlijnVouw"), k7.b, 3).slice(0, 5).map((r, i) => tekst(k7.x, k7.y + k7.h + 4 + i * 3.9, r, 3)) : onder(k7, tk.t("legenda.richtlijn"))),
   );
-  const k8 = kader(BLAD.marge + 60, 150, 56, 35);
+  const k8 = kader(BLAD.marge + 60, 150, 56, h3);
   // SH3: een klein voorbeeld, zodat de loep ernaast past
   const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
   const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
   uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
-  const k9 = kader(BLAD.marge + 120, 150, 27, 35);
-  const k9b = kader(BLAD.marge + 149, 150, 27, 35);
+  const k9 = kader(BLAD.marge + 120, 150, 27, h3);
+  const k9b = kader(BLAD.marge + 149, 150, 27, h3);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));
   // pijlen en symbolen (rechts). Bouwplan 0.8.6, MH9: de dubbele pijl en de nieuwe symbolen alleen als de handleiding ze
   // gebruikt; zonder die staat alles op de plaats van 0.8.5 (G1).
-  const pijlSoorten: PijlSoort[] = inhoud.pijlen;
+  // VT1 d (0.9.0): de regel "Vouw" (het vouwsymbool) vóór de boogpijl; de boogpijl heet dan "Klappen" (V242)
+  const pijlSoorten: (PijlSoort | "vouw")[] = inhoud.pijlen.flatMap((p) => (p === "boog" && inhoud.vouw ? (["vouw", p] as const) : [p]));
   const symbolen = inhoud.symbolen;
   // HS28 (bouwplan 0.8.8, K8): het nummer bij een pijl (volgorde) als laatste regel, alleen als de handleiding het gebruikt
   const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined)));
   const rijen = symbolen.length + (nummers ? 1 : 0);
   const nieuw = pijlSoorten.length > 4 || rijen > 9;
-  const pijlStap = nieuw ? 19 : 23;
+  // (zes regels pijlen: 15,5 mm per regel, zodat de symbolen eronder passen)
+  const pijlStap = nieuw ? (pijlSoorten.length > 5 ? 15.5 : 19) : 23;
   const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
   const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
   const symMaat = Math.min(5.6, symStap - 0.6);
   const X = 190;
   uit.push(tekst(X, 30, tk.t("legenda.pijlen"), 3.6, 'font-weight="bold"'));
   const pk = (y: number) => kader(X, y, 34, 22);
-  const pijl = (soort: PijlSoort, y: number) => {
+  const pijl = (soort: PijlSoort | "vouw", y: number) => {
     const k = pk(y);
+    if (soort === "vouw") {
+      // VT1: de vouwlijn (streep-punt, in de actiekleur) en de boog om haar midden (plat om, naar je toe)
+      uit.push(beeldSvg(voorbeeld({ vouwen: [{ van: [-12, 2, 20], naar: [52, 2, 20], vanaf: [0, 0, 1], hoek: -180, paneel: [20, 2, 8] }], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }));
+      breek(tk.t("legenda.vouw"), PAGINA.b - BLAD.marge - (X + 37), 3).slice(0, 2).forEach((r, i) => uit.push(tekst(X + 37, y + 10 + i * 3.9, r, 3)));
+      return;
+    }
+    const klein = pijlStap < 19;
     // BT6a: de pijlen op hun echte grootte (vaste lengte, punt op de as)
     const p =
       soort === "boog"
-        ? { soort, van: [0, 2, 30] as Vec3, naar: [0, 40, 0] as Vec3, via: [0, 34, 26] as Vec3 }
+        ? klein
+          ? { soort, van: [0, 2, 22] as Vec3, naar: [0, 30, 0] as Vec3, via: [0, 25, 19] as Vec3 }
+          : { soort, van: [0, 2, 30] as Vec3, naar: [0, 40, 0] as Vec3, via: [0, 34, 26] as Vec3 }
         : soort === "draai"
           ? { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3, tekst: "180°" }
           : soort === "recht"
             ? { soort, van: [0, 2, 20] as Vec3, naar: [10, 2, 20] as Vec3, vast: "begin" as const }
             : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
-    uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(`legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
+    uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(soort === "boog" && inhoud.vouw ? "legenda.pijlKlappen" : `legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
   };
   pijlSoorten.forEach((p, i) => pijl(p, 33 + i * pijlStap));
   uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));

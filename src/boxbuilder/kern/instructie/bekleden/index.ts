@@ -16,6 +16,7 @@ import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, zin, type ReceptContext } from "../recept";
+import { vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
 
@@ -674,7 +675,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (laatste) {
           const van = middenP(laatste, voor.m(laatste));
           const naar = middenP(laatste, nu.m(laatste));
-          bb.pijlen.push({ soort: "boog", van, naar, via: plus(maal(plus(van, naar), 0.5), [0, lengte(min(naar, van)) * 0.35 + 10, 0]) });
+          const via = plus(maal(plus(van, naar), 0.5), [0, lengte(min(naar, van)) * 0.35 + 10, 0]);
+          bb.pijlen.push({ soort: "boog", van, naar, via });
+          // VT1, VT2 (0.9.0): elke wand die in dit beeld om een hoek gaat, heeft haar vouwlijn
+          for (const y of wanden.filter(actief)) voegVouw(bb, y, g0, nu.m, eigenPlat(y, g0, r, k), nu.m(y), y === laatste ? via : plus(maal(plus(middenP(y, voor.m(y)), middenP(y, nu.m(y))), 0.5), [0, 10, 0]));
           bb.papier.push({ id: `${code}:${laatste.paneel.id}:voor`, punten: laatste.paneel.punten.map((p) => matPunt(voor.m(laatste), lokaal(p))), materiaal: mat, geest: true });
         }
         return bb;
@@ -695,6 +699,12 @@ export function bekleden(c: ReceptContext): Beeld[] {
         d0.papier = papier(nu.m, { actie: actief });
         // (de grootste panelen die bovenaan liggen: de pijlen staan op wat te zien is)
         const grote = g0.filter((y) => actief(y) && Math.abs(y.hoek) > 1e-6 && Math.abs(opp(y.paneel.punten)) > 400);
+        // VT1 (0.9.0): elk paneel dat vouwt, heeft zijn vouwlijn (ook de kleine)
+        for (const y of g0.filter((z) => actief(z) && Math.abs(z.hoek) > 1e-6)) {
+          const van = middenP(y, voor.m(y));
+          const naar = middenP(y, nu.m(y));
+          voegVouw(d0, y, g0, nu.m, eigenPlat(y, g0, r, max), nu.m(y), plus(maal(plus(van, naar), 0.5), [0, 0, lengte(min(naar, van)) * 0.5 + 6]));
+        }
         for (const y of grote.sort((p0, q0) => middenP(q0, voor.m(q0))[1] - middenP(p0, voor.m(p0))[1]).slice(0, 3)) {
           const van = middenP(y, voor.m(y));
           const naar = middenP(y, nu.m(y));
@@ -1008,10 +1018,15 @@ export function bekleden(c: ReceptContext): Beeld[] {
           b.pijlen.push({ soort: "zigzag", van: plus(c0, maal(langs, -l4)), naar: plus(c0, maal(langs, l4)) });
         }
       }
-      for (const y of hier.filter((z) => soort !== "binnen" && Math.abs(z.hoek) > 1e-6).slice(0, 6)) {
+      for (const [nr, y] of hier.filter((z) => soort !== "binnen" && Math.abs(z.hoek) > 1e-6).entries()) {
         const voorM = platBij(y, g0, r, k - 1);
         const van = midden(y.paneel.punten.map((p) => matPunt(voorM, lokaal(p))));
         const naar = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
+        // VT1 (0.9.0): elk paneel dat vouwt, heeft zijn vouwlijn; de boogpijl (en de geest) alleen de eerste zes
+        // (ligt het scharnier op de ouder, zoals die in dit beeld staat, niet aan het paneel – de ouder vouwt later en
+        // het paneel staat al in zijn eindstand – dan is de vouwlijn het scharnier op de ouder in diens eindstand)
+        voegVouw(b, y, g0, stand(g0, r, k), eigenPlat(y, g0, r, k), y.gevouwen, boogPunt(y, g0, van, naar), { m: (x) => x.gevouwen, voorM: eigenPlat(y, g0, r, Number.MAX_SAFE_INTEGER) });
+        if (nr >= 6) continue;
         b.pijlen.push({ soort: "boog", van, naar, via: boogPunt(y, g0, van, naar) });
         // W10 (STOP 2): het paneel in zijn stand vóór de vouw, doorzichtig: de pijl begint bij iets wat je ziet
         b.papier.push({ id: `${code}:${y.paneel.id}:voor`, punten: y.paneel.punten.map((p) => matPunt(voorM, lokaal(p))), materiaal: mat, geest: true });
@@ -1051,10 +1066,16 @@ export function bekleden(c: ReceptContext): Beeld[] {
             const d = min(vrij, vouwlijn);
             return lengte(d) < 1 ? [] : [{ soort: "recht" as const, van: plus(vouwlijn, maal(d, 0.15)), naar: plus(vrij, maal(d, 0.35)), vast: "begin" as const }];
           });
-        if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];
+        // HT8, V243 (0.9.0): op een kaart met `herzien` toont het vouwsymbool (een kwartboog per vouwlijn) de vouw: geen
+        // rechte pijlen en geen "aandrukken" (dat las als "glad trekken", F-1)
+        if (herzien(c.r) && b.vouwen?.length) {
+          b.pijlen = b.pijlen.filter((q) => q.soort !== "boog");
+          b.symbolen = b.symbolen.filter((q) => q.soort !== "aandrukken");
+        } else if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];
         b.delen = b.delen.map((d) => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}) }));
         b.papier = b.papier.map((q) => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
         b.pijlen = b.pijlen.map((q) => ({ ...q, van: matPunt(M, q.van), naar: matPunt(M, q.naar), ...(q.via ? { via: matPunt(M, q.via) } : {}) }));
+        if (b.vouwen) b.vouwen = vouwenMet(b.vouwen, M)!;
       }
     }
     // HL8 (STOP 2): de gelijke (gespiegelde) vellen van "× n" bezetten hun eigen zijde (P7 op de bovenste driehoek): het
@@ -1177,6 +1198,46 @@ function eersteWand(p: Paneel[], u: Uitslagdeel): Paneel | undefined {
   const mx = (x: Paneel) => x.punten.reduce((s0, q) => s0 + q.x, 0) / x.punten.length;
   if (overlap) return [...hoog].sort((a, b) => Math.abs(mx(a) - mx(overlap)) - Math.abs(mx(b) - mx(overlap)))[0];
   return [...hoog].sort((a, b) => Math.min(...a.punten.map((q) => q.x)) - Math.min(...b.punten.map((q) => q.x)))[0];
+}
+
+/**
+ * VT1 (bouwplan 0.9, ronde 0.9.0): de vouw van paneel `y` in dit beeld: de vouwlijn is zijn scharnier op de ouder, in de
+ * stand `m` van het beeld; `van` en `naar` zijn het midden van het paneel vóór en ná de vouw.
+ */
+/**
+ * VT2: de stand van een paneel vóór zijn eigen vouw, met alles wat tot en met ronde k vouwt al gevouwen (ook zijn
+ * ouder, als die in hetzelfde beeld vouwt): zo is de hoek de vouw om de eigen vouwlijn.
+ */
+function eigenPlat(y: Geplaatst, g0: Geplaatst[], r: Map<string, number>, k: number): Mat {
+  return platBij(y, g0, new Map(r).set(y.paneel.id, Number.POSITIVE_INFINITY), k);
+}
+
+function voegVouw(b: Beeld, y: Geplaatst, g0: Geplaatst[], m: (x: Geplaatst) => Mat, voorM: Mat, naM: Mat, via: Vec3, anders?: { m: (x: Geplaatst) => Mat; voorM: Mat }): void {
+  const o = g0.find((z) => z.paneel.id === y.ouder);
+  if (!y.scharnier || !o) return;
+  let [l0, l1] = [matPunt(m(o), lokaal(y.scharnier.van)), matPunt(m(o), lokaal(y.scharnier.naar))];
+  if (anders) {
+    // het scharnier aan het paneel zelf, zoals het in het beeld staat (de dikte van het bord en een hoekvouw mogen ertussen liggen: een hoekvouw verschuift ten hoogste twee keer de omslag, 45 mm)
+    const [e0, e1] = [matPunt(naM, lokaal(y.scharnier.van)), matPunt(naM, lokaal(y.scharnier.naar))];
+    if (Math.max(lengte(min(l0, e0)), lengte(min(l1, e1))) > 45) {
+      [l0, l1] = [matPunt(anders.m(o), lokaal(y.scharnier.van)), matPunt(anders.m(o), lokaal(y.scharnier.naar))];
+      voorM = anders.voorM;
+    }
+  }
+  // de hoek is de draaiing van het vlak van het paneel (niet van zijn midden: om een rand van karton verschuift het
+  // paneel ook de dikte van het bord, en dan is "plat om" geen 180° tussen de twee middens)
+  const lm = maal(plus(l0, l1), 0.5);
+  const uitLijn = min(midden(y.paneel.punten.map(lokaal)), maal(plus(lokaal(y.scharnier.van), lokaal(y.scharnier.naar)), 0.5));
+  const na = midden(y.paneel.punten.map((p) => matPunt(naM, lokaal(p))));
+  // plat om (180°): de kant van de boog is de kant waar het paneel komt te liggen (het ligt de dikte van het bord naast
+  // de vouwlijn: op de plaat, niet eronder); alleen zonder dikte kiest `via`
+  const as = eenheid(min(l1, l0));
+  const u0 = matRichting(voorM, uitLijn);
+  const e0 = eenheid(min(u0, maal(as, dot(u0, as))));
+  const w = min(na, lm);
+  const zij = min(min(w, maal(as, dot(w, as))), maal(e0, dot(w, e0)));
+  const v = vouwVan(l0, l1, plus(lm, u0), plus(lm, matRichting(naM, uitLijn)), lengte(zij) > 0.05 ? plus(lm, zij) : via);
+  if (v) (b.vouwen ??= []).push({ ...v, paneel: na });
 }
 
 /** Een punt op de boog van een vouw: weg van de vouwlijn, tussen begin en eind. */
