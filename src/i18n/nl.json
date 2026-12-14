@@ -1595,6 +1595,7 @@
   "grijsbord.weg": "Weg",
   "grijsbord.standaard": "Standaard (A5, A4)",
   "snijoverzicht.velrand": "Snijd eerst een rand van {r} mm recht.",
+  "afteken.schaalGroot": "Schaal {n}:1",
   "afteken.rest": "Rest (bruikbaar) {b} × {h}",
   "grijsbord.formaat": "Formaat",
   "grijsbord.formaatStandaard": "A5 (A4 als nodig)",

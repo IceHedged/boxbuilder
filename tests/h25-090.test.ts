@@ -17,7 +17,10 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { boogVanVouw, voegVouwenSamen, vouwVan, zetVouwsymbolen } from "../src/boxbuilder/kern/instructie/vouw";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { grijsbordKeuze, grijsbordPerDikte, plaatLabels, stukNaam } from "../src/boxbuilder/kern/kartonindeling";
+import { teksten, uitslagdeelNaam } from "../src/boxbuilder/pdf/handleiding";
+import { MAAT_LUCHT, opmaakAftekening, tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { beeldSvg, PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { nodigKolom, nodigSchaal, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
@@ -784,6 +787,98 @@ describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
     const svg = legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet");
     expect(svg).toContain('data-tijd="naast"');
     expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
+  });
+});
+
+describe("HT6 (stap E): de vellen", () => {
+  const tk = teksten("nl");
+  const basis = { getal: tk.g, recht: tk.t("afteken.recht"), schuin: tk.t("afteken.schuin") };
+  const ht6 = { voet: tk.t("handleiding.voet", { naam: "Doos met venster", n: "35", totaal: "58" }), schaal: (n: string, groot: boolean) => tk.t(groot ? "afteken.schaalGroot" : "stapblad.schaal", { n }) };
+  const vellenVan = (naam: "venster" | "sieradendoosVanger") => {
+    const o = voorbeeld(naam, "nl");
+    const k = grijsbordKeuze(o.grijsbord, o.template);
+    return grijsbordPerDikte(effectieveStuklijst(o, berekenTemplate(o)), k.formaten, k.instelling).flatMap((x) => x.vellen.map((v) => v.aftekening));
+  };
+  const vel1 = () => vellenVan("venster")[0]!;
+  const volledig = (extra: object) => ({ ...basis, titel: "Grijsbord – vel 1", vanafLinks: "", vanafBoven: "", controleblok: "", details: "", inzetPunt: () => "", inzetAantal: () => "", gedeeldeSnee: () => "", gedeeldeSchuin: () => "", snijSchuinNa: () => "", legenda: [] as [string, "snij"][], deelnaam: (l: string) => l, kompact: true, ...extra });
+  const afstand = (x: { x: number; y: number; b: number; h: number }, y: { x: number; y: number; b: number; h: number }) => Math.max(0, Math.max(x.x, y.x) - Math.min(x.x + x.b, y.x + y.b), Math.max(x.y, y.y) - Math.min(x.y + x.h, y.y + y.h));
+
+  it("HT6 b: Doos met venster, vel 1: \"205,5\" ligt in F en \"209,5\" in G1 (was andersom; een oude kaart blijft zo)", () => {
+    const a = vel1();
+    const [F, G] = [a.delen.find((d) => d.label === "F")!, a.delen.find((d) => d.label === "G1")!];
+    expect([F.breedte, F.hoogte, G.breedte, G.hoogte]).toEqual([125.5, 205.5, 22, 209.5]);
+    const waar = (metHt6: boolean) => {
+      const op = opmaakAftekening(a, metHt6 ? { ...basis, ht6 } : basis);
+      // de twee maten aan de snijlijn tussen F en G1 (x = 125,5 op het vel)
+      const xs = op.vlak.x + 125.5 * op.schaal;
+      const aanSnee = op.labels.filter((l) => l.soort === "segment" && Math.abs(l.lijn[0].x - xs) < 1e-6 && Math.abs(l.lijn[1].x - xs) < 1e-6);
+      return Object.fromEntries(aanSnee.map((l) => [l.tekst, l.kader.x + l.kader.b / 2 < xs ? "F" : "G1"]));
+    };
+    expect(waar(true)).toEqual({ "205,5": "F", "209,5": "G1" });
+    expect(waar(false)).toEqual({ "205,5": "G1", "209,5": "F" });
+  });
+
+  it("HT6 d (V249): elke maat ligt ten minste 2 mm van de velrand en van een andere maat (Doos met venster, 7 vellen grijsbord)", () => {
+    expect(MAAT_LUCHT).toBe(2);
+    let oud = 0;
+    for (const a of vellenVan("venster")) {
+      for (const metHt6 of [true, false]) {
+        const op = opmaakAftekening(a, metHt6 ? { ...basis, ht6 } : basis);
+        const seg = op.labels.filter((l) => l.soort === "segment");
+        const [x0, y0, x1, y1] = [op.vlak.x, op.vlak.y, op.vlak.x + a.vel.breedte * op.schaal, op.vlak.y + a.vel.hoogte * op.schaal];
+        const rand = [{ x: x0, y: y0, b: x1 - x0, h: 0 }, { x: x0, y: y1, b: x1 - x0, h: 0 }, { x: x0, y: y0, b: 0, h: y1 - y0 }, { x: x1, y: y0, b: 0, h: y1 - y0 }];
+        let teDicht = 0;
+        for (const [i, l] of seg.entries()) {
+          if (rand.some((r) => afstand(l.kader, r) < MAAT_LUCHT - 1e-6)) teDicht++;
+          for (const q of seg.slice(i + 1)) if (afstand(l.kader, q.kader) < MAAT_LUCHT - 1e-6) teDicht++;
+        }
+        if (metHt6) expect(teDicht, a.delen.map((d) => d.label).join(" ")).toBe(0);
+        else oud += teDicht;
+        // de voet: het vel en de liniaal blijven boven de strook van 6 mm
+        if (metHt6) expect(y1).toBeLessThanOrEqual(42 + 160 - 6 + 1e-9);
+      }
+    }
+    // zonder HT6 (de 19 oude kaarten, G22): zoals het was
+    expect(oud).toBeGreaterThan(0);
+  });
+
+  it("HT6 a en d: de voet, de schaal en de snijlijn op de velrand staan op het vel; een oude kaart heeft ze niet", () => {
+    const a = vel1();
+    const svg = tekenAftekening(a, volledig({ ht6 }), "#b9b6ae");
+    expect(svg).toContain('data-voet="1">Doos met venster · Boxbuilder · pagina 35 van 58</text>');
+    expect(svg).toContain('data-schaal="1">Schaal 1:1,4</text>');
+    // F en G1 liggen met hun linker- en bovenrand op de velrand: 3 snijlijnen van 0,5 mm boven op de velrand
+    const opRand = a.delen.flatMap((d) => d.segmenten).filter((sg) => sg.opRand).length;
+    expect(opRand).toBe(3);
+    expect(svg.match(/stroke-width="0\.5" stroke-linecap="butt" data-snijlijn="velrand"/g)).toHaveLength(opRand);
+    expect(svg.indexOf('data-snijlijn="velrand"')).toBeGreaterThan(svg.indexOf('stroke-width="0.9"'));
+    const oud = tekenAftekening(a, volledig({}), "#b9b6ae");
+    for (const x of ["data-voet", "data-schaal", "data-snijlijn"]) expect(oud, x).not.toContain(x);
+  });
+
+  it("HT6 a: 1:1 is ook een schaal; een vel dat groter getekend is, heeft \"Schaal n:1\"", () => {
+    const klein = (b: number, h: number) => ({ ...vel1(), vel: { breedte: b, hoogte: h }, delen: [], controle: [], gedeeldeSneden: [], inzetten: [], xLiniaal: [], yLiniaal: [] }) as ReturnType<typeof vel1>;
+    // het tekenvlak is 172 × 154: een vel van 172 × 100 is 1:1, een vel van 86 × 50 is 2:1
+    expect(tekenAftekening(klein(172, 100), volledig({ ht6 }), "#fff")).toContain(">Schaal 1:1</text>");
+    expect(tekenAftekening(klein(86, 50), volledig({ ht6 }), "#fff")).toContain(">Schaal 2:1</text>");
+    expect((nl as Record<string, string>)["afteken.schaalGroot"]).toBe("Schaal {n}:1");
+    expect((en as Record<string, string>)["afteken.schaalGroot"]).toBe("Scale {n}:1");
+  });
+
+  it("HT6 c: een stuk heeft op het vel de schrijfwijze van de zin: ST1a en MB1a, niet ST1.1", () => {
+    expect(plaatLabels({ code: "ST1", aantal: 2 }, true)).toEqual(["ST1a", "ST1b"]);
+    expect(plaatLabels({ code: "ST1", aantal: 2 }, false)).toEqual(["ST11", "ST12"]);
+    expect([0, 1, 25, 26, 27].map(stukNaam)).toEqual(["a", "b", "z", "aa", "ab"]);
+    const labels = vellenVan("sieradendoosVanger").flatMap((a) => a.delen.map((d) => d.label));
+    expect(labels).toEqual(expect.arrayContaining(["ST1a", "ST1b", "MB1a", "MB1b"]));
+    expect(labels.filter((l) => l.includes("."))).toEqual([]);
+    // de blokken van het beeld (en de zin) heten gelijk
+    const ids = new Set(berekenTemplate(voorbeeld("sieradendoosVanger", "nl")).blokken.map((b) => b.id));
+    for (const l of ["ST1a", "ST1b", "MB1a", "MB1b"]) expect(ids.has(l), l).toBe(true);
+    // het papier van een stuk: "Schotpapier ST1a" (de kern houdt de naam ST1.1)
+    const deel = { naam: "ST1.2", uitslag: { naam: "schot" } } as Parameters<typeof uitslagdeelNaam>[1];
+    expect(uitslagdeelNaam(tk, deel, true)).toBe("Schotpapier ST1b");
+    expect(uitslagdeelNaam(tk, deel)).toBe("Schotpapier ST1.2");
   });
 });
 

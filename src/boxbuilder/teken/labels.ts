@@ -79,6 +79,11 @@ export interface Plaatser {
   leiders: [Punt, Punt][];
   grens: Kader;
   marge: number;
+  /** HT6 d (0.9.0): lijnen waar een label ten minste `randMarge` vandaan blijft (de velrand). */
+  randen?: [Punt, Punt][];
+  randMarge?: number;
+  /** HT6 d (0.9.0): de lucht tussen twee maatlabels (zonder: `marge`). */
+  margeBezet?: number;
 }
 
 export function nieuwePlaatser(grens: Kader, lijnen: [Punt, Punt][] = [], marge = 0.35): Plaatser {
@@ -107,7 +112,8 @@ export const DIRECT = 1.2;
 /** Vrije plek: binnen de grens, niet over een ander label, een snijlijn of een verwijslijn. */
 function vrij(pl: Plaatser, k: Kader, leider?: { van: Punt; naar: Punt }): boolean {
   if (!binnen(k, pl.grens)) return false;
-  if (pl.bezet.some((b) => overlappen(k, b, pl.marge))) return false;
+  if (pl.bezet.some((b) => overlappen(k, b, pl.margeBezet ?? pl.marge))) return false;
+  if (pl.randen?.some(([a, b]) => afstandKaderLijn(k, a, b) < (pl.randMarge ?? 0) - 1e-9)) return false;
   if (pl.vast.some((b) => overlappen(k, b, pl.marge))) return false;
   if (pl.lijnen.some(([a, b]) => lijnRaaktKader(a, b, k))) return false;
   if (pl.leiders.some(([a, b]) => lijnRaaktKader(a, b, k))) return false;
@@ -132,6 +138,8 @@ export function plaatsBijLijn(
   vet: boolean,
   /** Buitennormaal (eenheidsvector) van de lijn. */
   normaal: Punt,
+  /** HT6 b (0.9.0): een plaats waar dit label niet mag liggen (het deel aan de andere kant van de snijlijn). */
+  mag?: (k: Kader) => boolean,
 ): GeplaatstLabel {
   const proef = (cx: number, cy: number) => tekstKader(cx, cy, tekst, grootte, vet);
   const half = (k: Kader) => Math.abs(normaal.x) * (k.b / 2) + Math.abs(normaal.y) * (k.h / 2);
@@ -140,6 +148,7 @@ export function plaatsBijLijn(
     afstandKaderLijn(k, a, b) > DIRECT ? { van: anker, naar: dichtstePunt(k, anker) } : undefined;
   const probeer = (k: Kader, anker: Punt): GeplaatstLabel | null => {
     const leider = leiderVoor(k, anker);
+    if (mag && !mag(k)) return null;
     if (!vrij(pl, k, leider)) return null;
     pl.bezet.push(k);
     if (leider) pl.leiders.push([leider.van, leider.naar]);

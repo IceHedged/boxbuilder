@@ -194,26 +194,28 @@ describe("B4 (MH9): drie nieuwe symbolen: dubbele pijl heen en terug, merk (potl
 });
 
 describe("B5 (G1): namen op het snijvel en het linnenvel, alleen voor modulair en magneetdoos", () => {
-  it("een code die op een cijfer eindigt krijgt een punt voor het stuknummer: MC1.1", () => {
-    expect(plaatLabels({ code: "MC1", aantal: 2 }, true)).toEqual(["MC1.1", "MC1.2"]);
+  // H25.13, HT6 c (bouwplan 0.9, ronde 0.9.0): de punt van B5 is de letter van de zin geworden: MC1a, niet MC1.1
+  it("een code die op een cijfer eindigt krijgt de letter van het stuk: MC1a (HT6 c; was een punt: MC1.1)", () => {
+    expect(plaatLabels({ code: "MC1", aantal: 2 }, true)).toEqual(["MC1a", "MC1b"]);
     expect(plaatLabels({ code: "SK", aantal: 2 }, true)).toEqual(["SK1", "SK2"]);
     expect(plaatLabels({ code: "MC1", aantal: 1 }, true)).toEqual(["MC1"]);
     // de oude templates houden hun namen
     expect(plaatLabels({ code: "MC1", aantal: 2 }, false)).toEqual(["MC11", "MC12"]);
   });
-  it("grijsbordKeuze zet de punt aan voor modulair en magneetdoos, niet voor de andere templates", () => {
-    expect(grijsbordKeuze(undefined, "modulair").instelling.naamPunt).toBe(true);
-    expect(grijsbordKeuze(undefined, "magneetdoos").instelling.naamPunt).toBe(true);
+  it("grijsbordKeuze zet de letter aan voor modulair en magneetdoos, niet voor de andere templates", () => {
+    expect(grijsbordKeuze(undefined, "modulair").instelling.stukLetter).toBe(true);
+    expect(grijsbordKeuze(undefined, "magneetdoos").instelling.stukLetter).toBe(true);
     expect(grijsbordKeuze(undefined, "o1").instelling).toEqual({ velrand: 0 });
     expect(grijsbordKeuze(undefined).instelling).toEqual({ velrand: 0 });
   });
-  it("Naaidoos: op het snijvel MC1.1 en MC1.2, geen MC11", () => {
+  it("Naaidoos: op het snijvel MC1a en MC1b (HT6 c), geen MC11", () => {
     const o = voorbeeld("naaidoos");
     const s = effectieveStuklijst(o, berekenTemplate(o));
     const k = grijsbordKeuze(o.grijsbord, o.template);
     const labels = grijsbordPerDikte(s, k.formaten, k.instelling).flatMap((x) => x.aftekeningen.flatMap((a) => a.delen.map((d) => d.label)));
-    expect(labels).toEqual(expect.arrayContaining(["MC1.1", "MC1.2"]));
+    expect(labels).toEqual(expect.arrayContaining(["MC1a", "MC1b"]));
     expect(labels).not.toContain("MC11");
+    expect(labels).not.toContain("MC1.1");
   });
   it("Naaidoos, linnenvel: de namen vallen niet over elkaar; een smalle strook heeft haar naam ernaast met een lijntje", () => {
     const o = voorbeeld("naaidoos");
