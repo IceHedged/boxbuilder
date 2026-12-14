@@ -1,6 +1,7 @@
 // H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
+import { HERZIEN_085 } from "../herzien";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
 
@@ -189,16 +190,36 @@ export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
 /** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
 export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
-/** HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd. */
-export type Staal = "karton" | "papier" | "linnen" | "vouwkarton" | "folie";
+/**
+ * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.
+ * V288 (0.9.0, stap I; besluit van de gebruiker na STOP 3: "regels in legenda"): "stippen" (BT3: papier met bijna de
+ * kleur van karton heeft stippen) en "magneetfolie" (MF3: de donkere strook met het gele merk), alleen als de beelden
+ * ze gebruiken en alleen op een kaart met `herzien` (G22).
+ */
+export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "magneetfolie";
 export const STALEN_VAST: readonly Staal[] = ["karton", "papier", "linnen"];
 /** HS21: de pijlsoorten die altijd in de legenda staan; "heenEnTerug" alleen als de handleiding hem gebruikt (MH9). */
 export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "draai"];
 /** De groep van de folie over een venster (`modulair/module/venster.ts`, GROEP_FOLIE). */
 const GROEP_FOLIE_BEELD = "folie";
 
+/**
+ * BT3, V288: de kleur van het eerste papier met stippen in de beelden (niet het vouwkarton: dat heeft streepjes; niet
+ * een magneet). Alleen op een kaart met `herzien`; anders undefined.
+ */
+export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): string | undefined {
+  if (!model.patroon?.length || !model.template || !HERZIEN_085.includes(model.template)) return undefined;
+  const patroon = new Set(model.patroon.map((k) => k.toLowerCase()));
+  for (const b of model.stappen.flatMap((s) => s.beelden)) {
+    for (const m of [...b.papier.map((p) => p.materiaal), ...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal)]) {
+      if (m.soort === "papier" && m.rol !== "vouwkarton" && m.rol !== "magneet" && patroon.has(m.kleur.toLowerCase())) return m.kleur;
+    }
+  }
+  return undefined;
+}
+
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -208,11 +229,15 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbole
     for (const p of b.pijlen) pijlen.add(p.soort);
     for (const d of b.delen) {
       if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
+      // V288: de strook magneetfolie (MF3)
+      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
       for (const x of d.bekleed ?? []) if (x.materiaal.soort !== "karton") stalen.add(x.materiaal.rol === "vouwkarton" ? "vouwkarton" : x.materiaal.soort);
     }
     for (const p of b.papier) stalen.add(p.materiaal.rol === "vouwkarton" ? "vouwkarton" : p.materiaal.soort);
   }
+  // V288: papier met stippen (BT3)
+  if (stippelPapier(model)) stalen.add("stippen");
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
   return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => !!b.inzet) };
 }
@@ -232,12 +257,13 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
-    stalen: [...STALEN_VAST, ...(["vouwkarton", "folie"] as const).filter((x) => g.stalen.includes(x))],
+    // V288: "stippen" direct na "papier"; "magneetfolie" als laatste
+    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
     // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
     vouw: g.vouw,
     // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft

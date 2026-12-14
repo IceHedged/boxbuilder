@@ -2501,6 +2501,8 @@
   "legenda.vouwkarton": "Vouwkarton (de inzet): niet bekleed",
   "legenda.vouwkartonStreepjes": "Vouwkarton (de inzet): met streepjes; niet bekleed",
   "legenda.folie": "Folie: doorzichtig",
+  "legenda.stippen": "Gestippeld: papier met bijna de kleur van karton",
+  "legenda.magneetfolie": "Magneetfolie: de donkere strook; geel: het merk",
   "legenda.actie": "Dikke gekleurde contour: dit deel beweeg of bewerk je nu",
   "legenda.lijm": "Arcering: hier komt lijm",
   "legenda.geest": "Doorzichtig: dit deel staat in de weg. Een lage wand met een donkere bovenkant is afgesneden.",

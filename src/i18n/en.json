@@ -2501,6 +2501,8 @@
   "legenda.vouwkarton": "Folding board (the insert): not covered",
   "legenda.vouwkartonStreepjes": "Folding board (the insert): with dashes; not covered",
   "legenda.folie": "Film: transparent",
+  "legenda.stippen": "Dotted: paper almost the colour of board",
+  "legenda.magneetfolie": "Magnetic sheet: the dark strip; yellow: the mark",
   "legenda.actie": "Thick outline: this is the part you move or work on now",
   "legenda.lijm": "Hatching: glue goes here",
   "legenda.geest": "See-through: this part is in the way. A low wall with a dark top is cut away.",

@@ -1,9 +1,10 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { legendaInhoud, nieuwBeeld, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { legendaInhoud, nieuwBeeld, stippelPapier, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
 import { HERZIEN_085 } from "../kern/herzien";
 import { KLEUR } from "../kern/instructie/kleur";
+import { deel as magneetDeel } from "../kern/instructie/magneet";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
 import { breek, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
@@ -40,9 +41,21 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // HT4 (0.9.0): het materiaal van het vouwkarton in de beelden (één bron met BC35)
   const vouwkarton = vouwkartonMateriaal(model);
   const n = inhoud.stalen.length;
-  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : [33, 36];
+  // V288 (0.9.0): met "stippen" en "magneetfolie" kunnen het zes of zeven stalen zijn (alleen met `herzien`)
+  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : n === 5 ? [33, 36] : n === 6 ? [28, 29.5] : [24, 25.5];
+  // V288: op een kaart met `herzien` en vijf of meer stalen is het kader 36 hoog en de tekst ten hoogste vier regels
+  // (een smal kader breekt "Vouwkarton (de inzet): met streepjes; niet bekleed" in vier regels)
+  const [kh, regels] = nieuweTaal && n >= 5 ? [36, 4] : [40, 3];
   const alle = (m: { soort: "papier" | "linnen"; rol: string; kleur: string; vlak: string; stap: number }) => [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: m }));
   const staal = (x: Staal): { beeld: Partial<Beeld>; tekst: string } => {
+    // V288 (BT3): papier met bijna de kleur van karton heeft stippen, zoals in de beelden
+    if (x === "stippen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(stippelPapier(model) ?? "#e8dcc8", "papier")) })] }, tekst: tk.t("legenda.stippen") };
+    // V288 (MF3): de strook magneetfolie op een plaat, met het merk, in de kleuren van de beelden (`magneet.ts`)
+    if (x === "magneetfolie") {
+      const strook: Blok3D = { id: "strook.legenda", code: "magneetfolie", groep: "magneet", materiaal: "papier", min: [4, 2, 14], max: [56, 2.6, 26] };
+      const merk: Blok3D = { id: "merk.legenda", code: "merk", groep: "magneet", materiaal: "papier", min: [12, 2.6, 18], max: [20, 2.8, 22] };
+      return { beeld: { delen: [deel(doos("P", [0, 0, 0], [60, 2, 40])), magneetDeel(strook, "rest", 1), magneetDeel(merk, "rest", 1)] }, tekst: tk.t("legenda.magneetfolie") };
+    }
     if (x === "papier") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(sier, "papier")) })] }, tekst: tk.t("legenda.papier") };
     if (x === "linnen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(linnen, "linnen")) })] }, tekst: tk.t("legenda.linnen") };
     if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkartonStreepjes") };
@@ -55,9 +68,9 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     return { beeld: { delen: [deel(plaat)] }, tekst: tk.t("legenda.karton") };
   };
   inhoud.stalen.forEach((x, i) => {
-    const k = kader(BLAD.marge + i * ks, 33, kb, 40);
+    const k = kader(BLAD.marge + i * ks, 33, kb, kh);
     const v = staal(x);
-    uit.push(teken(voorbeeld(v.beeld), k), ...onder(k, v.tekst));
+    uit.push(teken(voorbeeld(v.beeld), k), ...breek(v.tekst, k.b, 3).slice(0, regels).map((r, j) => tekst(k.x, k.y + k.h + 4 + j * 3.9, r, 3, x === "stippen" || x === "magneetfolie" ? `data-legenda-staal="${x}"` : "")));
   });
   // contour = actie, arcering = lijm, geest = doorzichtig
   const wand = doos("W", [0, 2, 0], [60, 32, 2], "B");

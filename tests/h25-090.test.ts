@@ -838,13 +838,14 @@ describe("HT3 (stap E): een label ligt vrij, strenger", () => {
 });
 
 describe("HT4 (stap E): het staal vouwkarton", () => {
-  it("Magneetdoos met inzet: 4 stalen; het staal vouwkarton heeft de streepjes en de nieuwe tekst", () => {
+  it("Magneetdoos met inzet: 5 stalen (sinds V288 ook \"stippen\"); het staal vouwkarton heeft de streepjes en de nieuwe tekst", () => {
     const m = modelVan("magneetInzet");
-    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "linnen", "vouwkarton"]);
+    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "stippen", "linnen", "vouwkarton"]);
     expect(bc35(m)).toEqual([]);
     const svg = legendaPagina(m, teksten("nl"), [], "voet");
-    expect(svg).toContain(">Vouwkarton (de inzet):<");
-    expect(svg).toContain(">met streepjes; niet<");
+    // V288: vijf stalen, het kader smaller: de tekst in vier regels
+    expect(svg).toContain(">Vouwkarton (de<");
+    expect(svg).toContain(">bekleed<");
     expect((nl as Record<string, string>)["legenda.vouwkartonStreepjes"]).toBe("Vouwkarton (de inzet): met streepjes; niet bekleed");
     expect((en as Record<string, string>)["legenda.vouwkartonStreepjes"]).toBe("Folding board (the insert): with dashes; not covered");
     // het patroon van de beelden: het staal is getekend met het materiaal van het vouwkarton (streepjes van 0,7 mm)
@@ -853,7 +854,7 @@ describe("HT4 (stap E): het staal vouwkarton", () => {
     expect(zonder).not.toMatch(/ h0\.7/);
     expect(svg).toContain('data-patroon="vouwkarton"');
     expect(zonder).not.toContain("Vouwkarton");
-    expect(legendaInhoud(modelVan("leeg")).stalen).toHaveLength(3);
+    expect(legendaInhoud(modelVan("leeg")).stalen).toEqual(["karton", "papier", "stippen", "linnen"]);
   });
 
   it("BC35: een staal vouwkarton zonder vouwkarton in de beelden is een fout", () => {

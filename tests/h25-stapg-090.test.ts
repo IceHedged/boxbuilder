@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { pasCameraToe } from "../src/boxbuilder/kern/instructie/camera";
-import { bc36 } from "../src/boxbuilder/kern/instructie/controle";
-import { isProefZin, legendaInhoud, PROEF_ZINNEN, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
+import { bc35, bc36 } from "../src/boxbuilder/kern/instructie/controle";
+import { gebruiktInBeelden, isProefZin, legendaInhoud, PROEF_ZINNEN, stippelPapier, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -370,5 +370,41 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
     expect(legendaInhoud(modelVan("o1")).inzet).toBe(false);
     expect(legendaPagina(modelVan("o1"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
     expect(Object.keys(en)).toContain("legenda.inzet");
+  });
+});
+
+describe("V288 (stap I; besluit van de gebruiker na STOP 3: \"regels in legenda\"): gestippeld papier en magneetfolie in de legenda", () => {
+  it("een kaart met papier met stippen (BT3) heeft het staal \"stippen\" direct na papier, met het patroon en de tekst", () => {
+    const m = modelVan("luikjesMagneet");
+    expect(stippelPapier(m)?.toLowerCase()).toBe("#e8dcc8");
+    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "stippen", "linnen"]);
+    expect(bc35(m)).toEqual([]);
+    const svg = legendaPagina(m, teksten("nl") as never, [], "voet");
+    const tekst = [...svg.matchAll(/data-legenda-staal="stippen">([^<]*)</g)].map((x) => x[1]).join(" ");
+    expect(tekst).toBe(nl["legenda.stippen"]);
+    expect(nl["legenda.stippen"]).toBe("Gestippeld: papier met bijna de kleur van karton");
+    expect(en["legenda.stippen"]).toBe("Dotted: paper almost the colour of board");
+  });
+
+  it("de Magneetdoos met magneetfolie heeft het staal \"magneetfolie\" (de donkere strook met het merk) als laatste; een andere kaart niet", () => {
+    const m = modelVan("magneetFolie");
+    expect(gebruiktInBeelden(m).stalen).toContain("magneetfolie");
+    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "stippen", "linnen", "magneetfolie"]);
+    expect(bc35(m)).toEqual([]);
+    const svg = legendaPagina(m, teksten("nl") as never, [], "voet");
+    expect([...svg.matchAll(/data-legenda-staal="magneetfolie">([^<]*)</g)].map((x) => x[1]).join(" ")).toBe(nl["legenda.magneetfolie"]);
+    // de strook in de kleur van de beelden (MF3: #4a4541) en het merk (#ffe066)
+    expect(svg.toLowerCase()).toContain("#4a4541");
+    expect(svg.toLowerCase()).toContain("#ffe066");
+    expect(legendaInhoud(modelVan("magneetPen")).stalen).not.toContain("magneetfolie");
+    expect(en["legenda.magneetfolie"]).toBe("Magnetic sheet: the dark strip; yellow: the mark");
+  });
+
+  it("G22: een oude kaart houdt haar legenda (geen stippen, ook als haar papier stippen heeft)", () => {
+    const m = modelVan("o1");
+    expect(m.patroon.length).toBeGreaterThan(0);
+    expect(stippelPapier(m)).toBeUndefined();
+    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "linnen"]);
+    expect(legendaPagina(m, teksten("nl") as never, [], "voet")).not.toContain("data-legenda-staal");
   });
 });
