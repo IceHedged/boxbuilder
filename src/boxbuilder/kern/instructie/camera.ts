@@ -3,7 +3,9 @@
 // 15 % bedekt, wordt een geest (KH5); haalt het beeld dan nog geen 60 %, dan volgt een beeld van achter (KH4); een
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
 import { boogPunt } from "./vouw";
-import { matPunt, type Vec3 } from "../ruimte";
+import { plaatOnderVel } from "./gat";
+import { HERZIEN_085 } from "../herzien";
+import { matPunt, vlakAssen, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
 import { letterVan } from "./handeling";
@@ -519,8 +521,47 @@ export function pasCameraToe(m: Beeldmodel): void {
       if (!nxt.symbolen.some((x) => x.soort === "meetNa")) nxt.symbolen.push({ soort: "meetNa" });
     });
   }
+  // HT1 (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): een plaat met een gat onder een vel dat
+  // nog niet is ingesneden, is één vlak
+  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
+  // HT2 b (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): de stip in de loep is ten minste 3 mm
+  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) groteStip(b);
+}
+
+/** HT2 b (V245): de stip op een magneet is in de loep ten minste zoveel mm op het papier (was 2, HS24: `STIP_LOEP`). */
+export const STIP_LOEP_090 = 3;
+
+/**
+ * HT2 b: is de stip (Ø 3) in de loep op schaal kleiner dan 3 mm, dan tekent de app haar 3 mm groot: het blok van de
+ * stip wordt om zijn midden vergroot. De vergroting van de loep verandert niet (V245).
+ */
+export function groteStip(b: Beeld): void {
+  const l = b.loep;
+  const s = b.schaal;
+  if (!l || !s) return;
+  b.delen = b.delen.map((d) => {
+    const pr = d.blok.prisma;
+    if (d.blok.code !== "stip" || d.geest || !pr) return d;
+    const c = [0, 1, 2].map((i) => (d.blok.min[i]! + d.blok.max[i]!) / 2);
+    if (Math.hypot(c[0]! - l.midden[0], c[1]! - l.midden[1], c[2]! - l.midden[2]) > l.straal) return d;
+    const breed = Math.max(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!));
+    const f = STIP_LOEP_090 / Math.max(breed * s * l.vergroting, 1e-6);
+    if (f <= 1 + 1e-9) return d;
+    const xs = pr.punten.map((q) => q[0]);
+    const ys = pr.punten.map((q) => q[1]);
+    const [mx, my] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    const punten = pr.punten.map((q) => [mx + (q[0] - mx) * f, my + (q[1] - my) * f] as [number, number]);
+    const [u, v] = vlakAssen(pr.as);
+    const min = [...d.blok.min] as Vec3;
+    const max = [...d.blok.max] as Vec3;
+    min[u] = Math.min(...punten.map((q) => q[0]));
+    max[u] = Math.max(...punten.map((q) => q[0]));
+    min[v] = Math.min(...punten.map((q) => q[1]));
+    max[v] = Math.max(...punten.map((q) => q[1]));
+    return { ...d, blok: { ...d.blok, min, max, prisma: { ...pr, punten } } };
+  });
 }
 
 /** SH3b: de maten die via gedeelde eindpunten aan `hoofd` vastzitten (een maatketting), met `hoofd`. */

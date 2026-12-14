@@ -4,6 +4,7 @@
 // magneet op de eerste, met een stip · (f) de tweede magneet in de voorklep · (g) de proef vóór het bekleden. Bij
 // magneet + staalplaatje (MG3) vervallen (c) en (e). De voorklep is in deze stap nog een losse plaat: zij ligt plat
 // vóór de voorwand, de binnenkant boven, de vrije rand tegen de voet van de wand. Geen DOM.
+import { herzien } from "../herzien";
 import { inkepingVan, magneetBlokken } from "../bouwstenen/magneet";
 import { stapBlokken } from "../handleiding";
 import { standVan } from "../stand";
@@ -254,9 +255,12 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     const mid = middenVan([recht]);
     // blinde lezer 0.8.6, B-3: een rechte pijl leest als "verplaatsen": geen pijl. Blinde lezer 0.8.7, K-3 (besluit
     // STOP 3): ook geen symbool "aandrukken": de zin zegt controleren, niet aandrukken
-    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetProef", namen), noemt: [klepNaam, wandNaam], delen: [...delenVan(werk, () => "rest"), ...delenVan([recht], () => "actie")] });
+    // HT2 a (bouwplan 0.9, ronde 0.9.0; V245; G22: alleen de kaarten met `herzien`): elk paar heeft het label
+    // "magneet" met een korte lijn; de magneet in de voorwand staat daarvoor in het beeld (de voorklep ligt ervoor)
+    const nieuw = herzien(c.r);
+    const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.magneetProef", namen), noemt: [klepNaam, wandNaam], delen: [...delenVan(werk, () => "rest"), ...(nieuw ? inWandZ.map((z) => deel(z, "rest", stap)) : []), ...delenVan([recht], () => "actie")] });
     void mid;
-    void gg;
+    if (nieuw) gg.namen = inWandZ.map((z) => ({ blokken: [z.id], rol: "magneet" }));
   }
   return uit.lijst;
 }

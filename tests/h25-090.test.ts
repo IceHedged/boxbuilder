@@ -7,7 +7,10 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import { STIP_LOEP } from "../src/boxbuilder/kern/instructie/camera";
+import { groteStip, pasCameraToe, STIP_LOEP, STIP_LOEP_090 } from "../src/boxbuilder/kern/instructie/camera";
+import { plaatOnderVel } from "../src/boxbuilder/kern/instructie/gat";
+import { stipOp } from "../src/boxbuilder/kern/instructie/magneet";
+import { blok } from "../src/boxbuilder/kern/ruimte";
 import { bc23, bc35, bc40, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import { legendaInhoud, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -15,7 +18,7 @@ import { boogVanVouw, voegVouwenSamen, vouwVan, zetVouwsymbolen } from "../src/b
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg } from "../src/boxbuilder/teken/beeld";
+import { beeldSvg, PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { nodigKolom, nodigSchaal, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { DROGEN_TEKST, symboolSvg } from "../src/boxbuilder/teken/symbolen";
@@ -565,6 +568,152 @@ describe("HS28 op het vouwsymbool, V262 en V263 (stap E)", () => {
     expect(bc41(m)).toEqual([]);
     expect(rij("V262")).toContain("Sieradendoos");
     expect(rij("V263")).toContain("schuift");
+  });
+});
+
+describe("HT2 (stap E): het label \"magneet\" en de stip van 3 mm", () => {
+  const proef = (naam: string) => modelVan(naam).stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel === "beeld.magneetProef" || b.zin.sleutel === "beeld.vangerProef");
+
+  it("HT2 a: Magneetdoos met inzet 3g: 2 paren, 2 labels \"magneet\"; de magneten in de voorwand staan in het beeld", () => {
+    const [b] = proef("magneetInzet");
+    expect(b!.id).toBe("3g");
+    expect(b!.namen).toEqual([{ blokken: ["magneet1"], rol: "magneet" }, { blokken: ["magneet2"], rol: "magneet" }]);
+    for (const n of b!.namen!) expect(b!.delen.some((d) => d.blok.id === n.blokken[0] && !d.geest)).toBe(true);
+    expect((nl as Record<string, string>)["rolkort.magneet"]).toBe("magneet");
+  });
+
+  it("HT2 a: Sieradendoos met ladevanger 2g en 3g: per paar één label voor de twee magneten", () => {
+    const beelden = proef("sieradendoosVanger");
+    expect(beelden.map((b) => b.id)).toEqual(["2g", "3g"]);
+    for (const b of beelden) {
+      expect(b.namen).toHaveLength(1);
+      expect(b.namen![0]!.rol).toBe("magneet");
+      expect(b.namen![0]!.blokken).toHaveLength(2);
+    }
+  });
+
+  it("HT2 b: de stip in de loep is 3 mm op het papier; de vergroting van de loep verandert niet (V245)", () => {
+    expect(STIP_LOEP).toBe(2);
+    expect(STIP_LOEP_090).toBe(3);
+    const magneet = blok("m", "magneet", "magneet", [0, 0.75, 0], [10, 1.5, 10]);
+    const stip = stipOp(magneet, 1);
+    const b = kopie(modelVan("magneetdoos")).stappen[0]!.beelden[0]!;
+    b.delen = [{ blok: magneet, rol: "actie" }, { blok: stip, rol: "actie" }] as typeof b.delen;
+    // Sieradendoos met ladevanger 2c: schaal 0,25, loep 3 : 1: 3 × 0,25 × 3 = 2,25 → 3 mm
+    b.schaal = 0.25;
+    b.loep = { midden: [0, 1.5, 0], straal: 15 / (3 * 0.25), vergroting: 3 };
+    const breed = (x: typeof b) => Math.max(...[0, 2].map((i) => x.delen[1]!.blok.max[i]! - x.delen[1]!.blok.min[i]!));
+    expect(breed(b) * 0.25 * 3).toBeCloseTo(2.25, 6);
+    groteStip(b);
+    expect(breed(b) * 0.25 * 3).toBeCloseTo(3, 6);
+    expect(b.loep.vergroting).toBe(3);
+    // het midden en de hoogte van de stip blijven; de magneet verandert niet
+    const s1 = b.delen[1]!.blok;
+    expect([(s1.min[0] + s1.max[0]) / 2, (s1.min[2] + s1.max[2]) / 2].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([0, 0]);
+    expect([s1.min[1], s1.max[1]]).toEqual([stip.min[1], stip.max[1]]);
+    expect(b.delen[0]!.blok).toBe(magneet);
+    // Doos met luikjes met magneet 11c: schaal 0,5, loep 2 : 1: 3,0 mm (blijft)
+    b.delen = [{ blok: magneet, rol: "actie" }, { blok: stip, rol: "actie" }] as typeof b.delen;
+    b.schaal = 0.5;
+    b.loep = { midden: [0, 1.5, 0], straal: 15, vergroting: 2 };
+    groteStip(b);
+    expect(b.delen[1]!.blok).toBe(stip);
+    // een stip buiten de loep houdt haar maat
+    b.schaal = 0.25;
+    b.loep = { midden: [100, 1.5, 0], straal: 20, vergroting: 3 };
+    groteStip(b);
+    expect(b.delen[1]!.blok).toBe(stip);
+    expect((nl as Record<string, string>)["rolkort.stip"]).toBe("stip");
+    expect((en as Record<string, string>)["rolkort.stip"]).toBe("dot");
+  });
+
+  it("HT2 in de tekening: Magneetdoos met inzet 3c–3f: het label \"stip\" met een lijn in de loep; 3g: 2 labels \"magneet\"; een oude kaart: geen label \"stip\"", () => {
+    const m = kopie(modelVan("magneetInzet"));
+    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => b.id === "3g"));
+    pasCameraToe(m);
+    const kader = { x: 0, y: 0, b: 80, h: 70 };
+    const t = tekenInstelling(m, teksten("nl"), kader);
+    const telt = (svg: string, naam: string) => (svg.match(new RegExp(`data-naam="${naam}"`, "g")) ?? []).length;
+    const beelden = m.stappen[0]!.beelden;
+    for (const id of ["3c", "3d", "3e", "3f"]) {
+      const b = beelden.find((x) => x.id === id)!;
+      // de stip in de loep is 3 mm op het papier
+      const breed = Math.max(...b.delen.filter((d) => d.blok.code === "stip").map((d) => (d.blok.max[0] - d.blok.min[0]) * b.schaal! * b.loep!.vergroting));
+      expect(breed, id).toBeCloseTo(STIP_LOEP_090, 6);
+      const svg = beeldSvg(b, t);
+      expect(telt(svg, "stip"), id).toBe(1);
+      expect(svg.slice(svg.indexOf("data-loep=")), id).toMatch(/data-naamlijn="1"\/><text data-naam="stip"/);
+      // G22: dezelfde beelden zonder `herzien` (de oude kaarten) hebben het label niet
+      expect(telt(beeldSvg(b, { ...t, herzien: false }), "stip"), id).toBe(0);
+    }
+    const g = beelden.find((x) => x.id === "3g")!;
+    expect(telt(beeldSvg(g, t), "magneet")).toBe(2);
+  });
+});
+
+describe("HT1 (stap E): de plaat met een gat onder een vel is één vlak", () => {
+  // Doos met venster, stap 11 (klep KL1) en stap 18 (klep KL2): 96 × 115 × 2 met een venster van 56 × 75 (8 stukken, OP7)
+  const beeld = (id: string) => (JSON.parse(JSON.stringify(modelVan("venster").stappen.flatMap((s) => s.beelden).find((b) => b.id === id)!)) as Beeldmodel["stappen"][number]["beelden"][number]);
+  const stukken = (b: ReturnType<typeof beeld>, code: string) => b.delen.filter((d) => d.blok.code === code && d.blok.stuk);
+  const maat = (b: ReturnType<typeof beeld>, code: string) => b.delen.filter((d) => d.blok.code === code).map((d) => [0, 2, 1].map((k) => Math.round((d.blok.max[k]! - d.blok.min[k]!) * 100) / 100));
+
+  it("HT1: 11b–11e (het vel ligt op de plaat, niet ingesneden): 1 vlak van 96 × 115, geen stuk, geen rand van het gat", () => {
+    for (const id of ["11b", "11c", "11d", "11e"]) {
+      const b = beeld(id);
+      expect(stukken(b, "KL1"), id).toHaveLength(8);
+      expect(plaatOnderVel(b), id).toEqual(["KL1"]);
+      expect(stukken(b, "KL1"), id).toHaveLength(0);
+      expect(maat(b, "KL1"), id).toEqual([[96, 115, 2]]);
+      // een tweede keer verandert niets
+      expect(plaatOnderVel(b), id).toEqual([]);
+    }
+    for (const id of ["18b", "18c", "18d", "18e"]) expect(plaatOnderVel(beeld(id)), id).toEqual(["KL2"]);
+  });
+
+  it("HT1: de plaat naast het vel (11a), boven op het vel (11f) of met een ingesneden vel (11g, 11h): het gat blijft", () => {
+    for (const id of ["11a", "11f", "11g", "11h", "18a", "18f", "18g", "18h"]) {
+      const b = beeld(id);
+      const code = id.startsWith("11") ? "KL1" : "KL2";
+      expect(plaatOnderVel(b), id).toEqual([]);
+      expect(stukken(b, code), id).toHaveLength(8);
+    }
+    // 11f (insnijden, HS27b): het gat van 56 × 75 staat op het vel (actie), de flap is 17
+    const f = beeld("11f");
+    const gat = f.papier.find((p) => p.id === "KL1-papier-gat1")!;
+    expect(gat.actie).toBe(true);
+    expect([0, 2].map((k) => Math.round(Math.max(...gat.punten.map((q) => q[k]!)) - Math.min(...gat.punten.map((q) => q[k]!))))).toEqual([56, 75]);
+    expect(JSON.stringify(f.zin.waarden)).toContain("17");
+  });
+
+  it("HT1: wat naar een stuk wees, wijst naar de plaat (lijm, doel, labels); de plaat houdt haar code en haar bekleding", () => {
+    const b = beeld("11c");
+    b.lijm = [{ blok: "KL1a-g3", index: 2 }, { blok: "KL1a-g5", index: 2 }] as typeof b.lijm;
+    b.namen = [{ blokken: ["KL1a-g2", "KL1a-g7"], rol: "kern" }] as typeof b.namen;
+    b.delen.find((d) => d.blok.id === "KL1a-g4")!.rol = "actie";
+    plaatOnderVel(b);
+    const plaat = b.delen.find((d) => d.blok.code === "KL1")!;
+    expect(plaat.rol).toBe("actie");
+    expect(plaat.blok.stuk).toBeUndefined();
+    expect(b.lijm).toEqual([{ blok: plaat.blok.id, index: 2 }]);
+    expect(b.namen![0]!.blokken).toEqual([plaat.blok.id]);
+    const ids = new Set(b.delen.map((d) => d.blok.id));
+    for (const l of [...b.lijm, ...(b.doel ?? [])]) expect(ids.has(l.blok)).toBe(true);
+    for (const p of b.papier) for (const d of p.doel ?? []) expect(ids.has(d), `${p.id} → ${d}`).toBe(true);
+  });
+
+  it("HT1 in de handleiding (met de camera): 11c en 11d hebben 1 blok KL1, 11a en 11f hebben er 8", () => {
+    const m = kopie(modelVan("venster"));
+    pasCameraToe(m);
+    const telt = (id: string) => m.stappen.flatMap((s) => s.beelden).find((b) => b.id === id)!.delen.filter((d) => d.blok.code === "KL1").length;
+    expect(["11a", "11b", "11c", "11d", "11e", "11f", "11g", "11h"].map(telt)).toEqual([8, 1, 1, 1, 1, 8, 8, 8]);
+  });
+
+  it("G22: op een oude kaart blijft de plaat 8 stukken (HT1 geldt alleen met `herzien`)", () => {
+    const m = kopie(modelVan("venster"));
+    (m as { template: string }).template = "kraagdoos";
+    pasCameraToe(m);
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.id === "11c")!;
+    expect(b.delen.filter((d) => d.blok.code === "KL1" && d.blok.stuk)).toHaveLength(8);
   });
 });
 

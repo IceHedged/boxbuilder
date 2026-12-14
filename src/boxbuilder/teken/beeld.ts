@@ -1411,6 +1411,23 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   const naarKijker: Vec3 = [m[0] + m[4] + m[8], m[1] + m[5] + m[9], m[2] + m[6] + m[10]];
   const dekkers = b.delen.filter((d) => !d.geest).map((d) => d.blok);
   for (const x of (b.vouwen ?? []).filter((y) => vouwInLoep(b, y))) maten.push(vouwSvg(x, Pw, s, t.actie, naarKijker, dekkers));
+  // HT2 b (0.9.0; alleen `herzien`): de stip op een magneet in de loep heeft het label "stip" met een korte lijn
+  if (t.herzien) {
+    const stip = b.delen.find((d) => d.blok.code === "stip" && !d.geest && Math.hypot(...([0, 1, 2] as const).map((i) => (d.blok.min[i] + d.blok.max[i]) / 2 - l.midden[i])) <= l.straal);
+    if (stip) {
+      const naam = t.rolLabel("stip");
+      const ms = Pw([0, 1, 2].map((i) => (stip.blok.min[i]! + stip.blok.max[i]!) / 2) as Vec3);
+      const half = { b: (naam.length * TEKST_MIN * 0.55 + 0.6) / 2, h: TEKST_MIN / 2 };
+      const past = (p: P2) => [[-half.b, -half.h], [half.b, -half.h], [half.b, half.h], [-half.b, half.h]].every(([dx, dy]) => Math.hypot(p.x + dx! - c.x, p.y + dy! - c.y) <= r - 0.8);
+      const plaatsen = [[1, -1], [-1, -1], [1, 1], [-1, 1]].flatMap(([dx, dy]) => [6, 5, 4.5].map((a) => ({ x: ms.x + dx! * (a + half.b * 0.5), y: ms.y + dy! * a })));
+      const w = plaatsen.find(past);
+      if (w) {
+        const naar = { x: ms.x + (w.x - ms.x) * 0.25, y: ms.y + (w.y - ms.y) * 0.25 };
+        maten.push(`<path d="M${n3(w.x)} ${n3(w.y)} L${n3(naar.x)} ${n3(naar.y)}" stroke="#555" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+        maten.push(tekstOp(w, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
+      }
+    }
+  }
   const { doel: { r: klein }, lijn: [plek, rand] } = loepLijn(b, P, c, r);
   return [
     `<g data-loep="${v}:1">`,

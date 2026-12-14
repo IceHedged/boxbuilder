@@ -6,6 +6,7 @@
 // in de lade · (g) de proef: de achterwand van de lade op de achtergrens, zoals in de dichte stand. Bij magneet +
 // staalplaatje (MG3) vervallen (c) en (e). Geen DOM.
 import { inkepingVan } from "../bouwstenen/magneet";
+import { herzien } from "../herzien";
 import { vangerAssen, vangerBlokken } from "../modulair/module/vanger";
 import { transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { Beeld, BeeldDeel, BeeldMaat, DeelRol, Richtlijn, Tekst } from "./handeling";
@@ -189,6 +190,9 @@ export function vangerStap(c: ReceptContext): Beeld[] {
     const gg = uit.voeg({ soort: "controleren", zin: zin("beeld.vangerProef", namen), noemt: [namen.lade, namen.wand], delen: [...delenVan([wandPlat], () => "rest"), ...magneten, ...delenVan([op], () => "actie").map((x) => ({ ...x, geest: true }))] });
     // HS25: de geest houdt zijn code (zoals V125)
     if (namen.lade) gg.codeNaast = [namen.lade];
+    // HT2 a (bouwplan 0.9, ronde 0.9.0; V245): het paar heeft één label "magneet" met een korte lijn (de vanger bestaat
+    // alleen op de kaarten met `herzien`)
+    if (herzien(c.r)) gg.namen = [{ blokken: magneten.map((x) => x.blok.id), rol: "magneet" }];
   }
   return uit.lijst;
 }
