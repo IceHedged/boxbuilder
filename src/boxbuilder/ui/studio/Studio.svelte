@@ -1536,7 +1536,7 @@
         {:else if modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) && !resultaat.magneet}
           <span class="zacht">{t("box.hulp.vanger")}</span>
         {/if}
-        {#if !vk}<span class="zacht">{t(resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>{/if}
+        {#if !vk}<span class="zacht">{t(resultaat.magneet?.paar === "folie" ? "box.studio.optiesFolie" : resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>{/if}
       {:else if gereedschap === "vakken" && staat.segment && resultaat.segmenten[staat.segment]}
         <!-- 6.4: Vakken: rij erbij / weg, vakken ±, draai, gelijk, methode -->
         <Vakkenopties id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
@@ -1795,7 +1795,7 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
+    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>

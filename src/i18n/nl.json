@@ -3235,5 +3235,13 @@
   "melding.pen-lus-plaats": "Er is geen plaats voor de lus onder de voorklep: K4 is {K4} hoog; zij moet ten minste {minimum} en ten hoogste {max} hoog zijn. Maak de opening lager of kies een magneet.",
   "melding.pen-lus-plaats.remedie": "Maak de opening lager of kies een magneet.",
   "melding.folie-tussenlaag": "De tussenlaag is {tussenlaag}; bij magneetfolie is dat ten hoogste {max}. Leg de folie op het papier.",
-  "melding.folie-tussenlaag.remedie": "Leg de folie op het papier."
+  "melding.folie-tussenlaag.remedie": "Leg de folie op het papier.",
+  "sluitingpaneel.paarFolie": "Magneetfolie + magneetfolie",
+  "sluitingpaneel.strook": "Stroken",
+  "sluitingpaneel.folieDikte": "dikte van de folie",
+  "sluitingpaneel.opPapier": "Op het papier (zelfklevende folie)",
+  "sluitingpaneel.uitlegFolie": "De stroken liggen verstopt onder het papier, buiten de omslag van het linnen. Typ de hoogte (stap 1 mm) of kies Automatisch.",
+  "sluitingpaneel.uitlegFolieOpPapier": "De stroken liggen op het papier. Je plakt ze na het bekleden.",
+  "box.hulp.folie": "Sleep de strook folie omhoog of omlaag over de voorwand · Alt: stap 0,1 mm · Dubbelklik: automatisch",
+  "box.studio.optiesFolie": "Sleep de strook folie in 3D · opties in Eigenschappen › Sluiting"
 }

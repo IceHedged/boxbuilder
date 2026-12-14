@@ -3235,5 +3235,13 @@
   "melding.pen-lus-plaats": "There is no room for the loop below the front flap: K4 is {K4} high; it must be at least {minimum} and at most {max} high. Make the opening lower or choose a magnet.",
   "melding.pen-lus-plaats.remedie": "Make the opening lower or choose a magnet.",
   "melding.folie-tussenlaag": "The layer between the strips is {tussenlaag}; with magnetic sheet it is at most {max}. Put the magnetic sheet on the paper.",
-  "melding.folie-tussenlaag.remedie": "Put the magnetic sheet on the paper."
+  "melding.folie-tussenlaag.remedie": "Put the magnetic sheet on the paper.",
+  "sluitingpaneel.paarFolie": "Magnetic sheet + magnetic sheet",
+  "sluitingpaneel.strook": "Strips",
+  "sluitingpaneel.folieDikte": "thickness of the sheet",
+  "sluitingpaneel.opPapier": "On the paper (self-adhesive sheet)",
+  "sluitingpaneel.uitlegFolie": "The strips are hidden under the paper, clear of the cloth turn-in. Type the height (step 1 mm) or choose Automatic.",
+  "sluitingpaneel.uitlegFolieOpPapier": "The strips lie on the paper. You stick them on after covering.",
+  "box.hulp.folie": "Drag the strip of magnetic sheet up or down the front wall · Alt: step 0.1 mm · Double-click: automatic",
+  "box.studio.optiesFolie": "Drag the strip of magnetic sheet in 3D · options in Properties › Closure"
 }

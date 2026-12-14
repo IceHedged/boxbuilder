@@ -419,8 +419,8 @@ export function magneetBlokken(r: Pick<TemplateResultaat, "magneet" | "blokken">
   const klep = r.blokken.find((b) => b.id === m.klep);
   if (!wand || !klep) return [];
   const inKlep = m.staal ?? { l: m.l, b: m.b, d: m.d };
-  // MF1 (0.9.0): folie ligt óp het bord (geen inkeping): buiten op de voorwand, binnen op de voorklep; met `opPapier`
-  // op het papier (0,2 verder van het bord)
+  // MF1 (0.9.0): folie ligt óp het bord (geen inkeping): buiten op de voorwand, binnen op de voorklep. Met `opPapier`
+  // ligt zij op het papier; 3D tekent het papier zonder dikte, dus het blok is hetzelfde.
   const folie = m.paar === "folie";
   const blok = (id: string, code: string, plaat: Blok3D, p: Plaats, deel: { l: number; b: number; d: number }, buitenkant: boolean): Blok3D => {
     // MG20: in een strook van de voorwand telt de plaats vanaf de rand van de hele voorwand

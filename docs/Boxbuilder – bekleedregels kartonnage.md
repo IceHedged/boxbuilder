@@ -3318,6 +3318,7 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | V255 | Hoe dik is de folie, en wat doet zij met de kast? | 0,5 dik (vrij te geven). De kast is 2 × 0,5 dieper (K1 = K3 = 210,5 × 119,5), zodat K4 recht hangt. Andere keuze: de kast blijft 118,5 en K4 staat onderaan 1 naar buiten. |
 | V256 | Waar is folie te kiezen? | Alleen bij de sluiting van de Magneetdoos (de template en de basis "magneet"). Niet bij de ladevanger, de klep, het dekseltje en het deurtje (MG22–MG24): daar is geen vrije rand met plaats voor een strook (G20). |
 | V257 | Hoe staat folie in het bestand (G21)? | `Magneet.paar` krijgt de waarde "folie"; bij folie is `b` de breedte (10) en `d` de dikte (0,5). Nieuw en optioneel: `Magneet.opPapier` (MF2). Een bestand van 0.8.8 heeft deze waarden niet en opent gelijk. |
+| V258 | **Voorlopig (W6, stap D, 14 december 2026).** MF1 zegt: "de dikte is vrij te geven". Welke dikte neemt de bediening aan? | 0,3 tot 1,5, in stappen van 0,1 (gangbare magneetfolie). Een getypte waarde daarbuiten wordt de dichtste grens. Voorbeeld: 0,8 → K1 = K3 = 210,5 × 120 (114,4 + 4 + 1,6 = 120); 9 → 1,5. Het bestand kent geen grens (V257). |
 
 ## 29. Gevouwen inzet (vanaf 0.8.7)
 
