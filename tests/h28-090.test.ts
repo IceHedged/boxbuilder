@@ -17,6 +17,11 @@ import type { Ontwerp, Sluiting } from "../src/boxbuilder/kern/ontwerp";
 import { sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { voorbladTemplate } from "../src/boxbuilder/teken/handleiding";
+import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 
 const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
 const tussen = (van: string, tot: string, bron = heel) => {
@@ -575,5 +580,172 @@ describe("G21, MT51 (kern): het bestand", () => {
     const tekst = schrijfOntwerp(voorbeeld("sieradendoosVanger", "nl")).replace(/"paar":\s*"magneet"/, '"paar":"folie"');
     expect(tekst).toContain('"paar":"folie"');
     expect(leesOntwerp(tekst).ok).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────
+// Stap E: de handleiding (de recepten van PN3 en MF3)
+// ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+const OP_PAPIER: Sluiting = { ...FOLIE, magneet: { ...FOLIE.magneet!, opPapier: true } };
+// W1: elk model één keer, zonder camera (0,1 s per ontwerp)
+const modellen = new Map<Sluiting, { o: Ontwerp; r: ReturnType<typeof berekenTemplate> } & ReturnType<typeof maakBeeldmodel>>();
+const modelVan = (s: Sluiting) => {
+  if (!modellen.has(s)) {
+    const x = met(s);
+    const rx = berekenTemplate(x);
+    modellen.set(s, { o: x, r: rx, ...maakBeeldmodel(x, rx, { camera: false }) });
+  }
+  return modellen.get(s)!;
+};
+const nl = teksten("nl");
+const en = teksten("en");
+
+describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () => {
+  const stap = () => modelVan(PEN_LUS).model.stappen.find((s) => s.id === "kast.sluiting")!;
+
+  it("de stap heeft 5 beelden: sneden, band door de sneden, band vast, lipje op K4, proef; geen terugval (N45)", () => {
+    const { fouten } = modelVan(PEN_LUS);
+    expect(fouten).toEqual([]);
+    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.sneden", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "controleren"]);
+  });
+
+  it("a–c tonen de bak alleen (de lus zit op B2 en de bak zit nog niet vast); d toont de kast plat met K4", () => {
+    const [a, b, c, d, e] = stap().beelden;
+    for (const x of [a!, b!, c!]) {
+      expect(x.groep, x.id).toBe("bak");
+      expect(x.werkstuk, x.id).toBe("bak");
+      const codes = new Set(x.delen.map((z) => z.blok.id));
+      for (const id of ["A", "B1", "B2", "C1", "C2"]) expect(codes.has(id), `${x.id} ${id}`).toBe(true);
+      expect([...codes].filter((id) => /^K\d$/.test(id)), x.id).toEqual([]);
+    }
+    expect(d!.werkstuk).toBeUndefined();
+    expect(d!.delen.filter((z) => /^K\d$/.test(z.blok.id)).map((z) => z.blok.id).sort()).toEqual(["K1", "K2", "K3", "K4"]);
+    expect(d!.delen.some((z) => z.blok.id === "B2")).toBe(false);
+    // de kast ligt plat: K4 is zo dik als het bord
+    const k4 = d!.delen.find((z) => z.blok.id === "K4")!.blok;
+    expect(k4.max[1] - k4.min[1]).toBeCloseTo(t, 6);
+    // de proef: de hele doos dicht, de bak los in de kast
+    const ids = new Set(e!.delen.map((z) => z.blok.id));
+    for (const id of ["A", "B2", "K1", "K4"]) expect(ids.has(id), id).toBe(true);
+  });
+
+  it("de zinnen noemen 4 sneden van 6 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
+    const [a, , , d] = stap().beelden;
+    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar.");
+    expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen op K4; het lipje is 24 mm.");
+    for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);
+  });
+
+  it("V260: in beeld c zijn de uiteinden van één lus het actiedeel, met het symbool × 2", () => {
+    const c = stap().beelden[2]!;
+    const einden = c.delen.filter((z) => z.blok.id.endsWith("-eind"));
+    expect(einden.length).toBe(4);
+    expect(einden.filter((z) => z.rol === "actie").length).toBe(2);
+    expect(c.symbolen).toContainEqual({ soort: "herhaal", tekst: "× 2" });
+    // de lijm ligt onder alle vier de uiteinden
+    expect(c.lijm.length).toBe(4);
+  });
+});
+
+describe("MF3 (handleiding): het recept van de magneetfolie", () => {
+  const stap = (s: Sluiting) => modelVan(s).model.stappen.find((x) => x.id === "bak.magneet")!;
+  const hulp = (s: Sluiting) => stap(s).nodig.hulp.map((h) => zinTekst(nl, h));
+
+  it("onder het papier: 5 beelden (de stap magneten heeft er 7); de kop is 'Bak: magneetfolie'", () => {
+    expect(modelVan(FOLIE).fouten).toEqual([]);
+    const s = stap(FOLIE);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.folieAftekenen", "beeld.folieLijmen", "beeld.folieTweede", "beeld.folieKlep", "beeld.folieProef"]);
+    expect(s.beelden.map((b) => b.soort)).toEqual(["controleren", "plaatsen", "plaatsen", "plaatsen", "controleren"]);
+    const hs = handleidingStappen(modelVan(FOLIE).o, modelVan(FOLIE).r).find((x) => x.id === "bak.magneet")!;
+    expect(hs.kop.sleutel).toBe("hkop.magneetfolie");
+    expect(hs.uitleg.sleutel).toBe("huitleg.magneetfolie");
+    // met magneten: 7 beelden en de oude kop (G21)
+    const mag = maakBeeldmodel(o, r, { camera: false }).model.stappen.find((x) => x.id === "bak.magneet")!;
+    expect(mag.beelden.length).toBe(7);
+    expect(handleidingStappen(o, r).find((x) => x.id === "bak.magneet")!.kop.sleutel).toBe("hkop.magneet");
+  });
+
+  it("(a) aftekenen: de omtrek van de strook op B2 en op K4, 22,5 en 22 hoog, op de middenlijn", () => {
+    const a = stap(FOLIE).beelden[0]!;
+    expect(zinTekst(nl, a.zin)).toBe("Teken op B2 en K4 de strook af: op de middenlijn, 22,5 en 22 hoog.");
+    expect(zinTekst(en, a.zin)).toBe("Mark the strip on B2 and K4: on the centre line, 22.5 and 22 up.");
+    expect(a.richtlijnen.length).toBe(8);
+    expect(a.middenlijnen?.length).toBe(2);
+    expect(a.maten.map((x) => [x.naam, x.waarde])).toEqual([["hoog", 22.5], ["hoog", 22]]);
+    expect(a.symbolen.map((x) => x.soort)).toEqual(["merk", "meetNa"]);
+    // de omtrek op de voorwand: 176,5 × 10
+    const xs = a.richtlijnen.slice(0, 4).flatMap((l) => [l.van[0], l.naar[0]]);
+    const ys = a.richtlijnen.slice(0, 4).flatMap((l) => [l.van[1], l.naar[1]]);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(176.5, 6);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(10, 6);
+  });
+
+  it("(b) lijm op B2 onder strook 1; (c) strook 2 op strook 1 met een merk; (d) lijm op K4; (e) K4 tegen B2", () => {
+    const [, b, c, d, e] = stap(FOLIE).beelden;
+    expect(b!.lijm.map((l) => l.blok)).toEqual(["B2"]);
+    expect(b!.pijlen.length).toBe(1);
+    expect(c!.delen.filter((z) => z.blok.code === "magneetfolie").length).toBe(2);
+    expect(c!.delen.filter((z) => z.blok.code === "merk").length).toBe(1);
+    expect(c!.symbolen.map((x) => x.soort)).toEqual(["merk"]);
+    expect(d!.lijm.map((l) => l.blok)).toEqual(["K4"]);
+    expect(zinTekst(nl, d!.zin)).toBe("Lijm de tweede strook op K4, binnen de lijnen, met het merk naar de plaat.");
+    expect(zinTekst(nl, e!.zin)).toBe("Houd K4 tegen B2 en controleer vóór het bekleden of de stroken aantrekken.");
+    // (e) de voorklep staat rechtop tegen de voorwand, met de twee stroken ertussen
+    const k4 = e!.delen.find((z) => z.blok.id === "K4")!.blok;
+    const b2 = e!.delen.find((z) => z.blok.id === "B2")!.blok;
+    expect(k4.min[2] - b2.max[2]).toBeCloseTo(2 * 0.5, 6);
+  });
+
+  it("de regel onder Nodig: '2 stroken magneetfolie 176,5 × 10'; lijm en droogtijd", () => {
+    expect(hulp(FOLIE)).toContain("2 stroken magneetfolie 176,5 × 10");
+    expect(stap(FOLIE).nodig.hulp.map((h) => h.sleutel)).toContain("hulp.lijm");
+    expect(stap(FOLIE).nodig.drogen).toBeDefined();
+  });
+
+  it("op het papier (MF2, V259): 6 beelden; zelfklevend: geen lijm, geen gewicht, geen droogtijd", () => {
+    expect(modelVan(OP_PAPIER).fouten).toEqual([]);
+    const s = stap(OP_PAPIER);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.folieAftekenenWand", "beeld.folieLijmenPlakken", "beeld.folieTweede", "beeld.folieAftekenenKlep", "beeld.folieKlepPlakken", "beeld.folieProefDicht"]);
+    expect(hulp(OP_PAPIER)).toContain("2 stroken zelfklevende magneetfolie 176,5 × 10");
+    const sleutels = s.nodig.hulp.map((h) => h.sleutel);
+    expect(sleutels).not.toContain("hulp.lijm");
+    expect(sleutels).not.toContain("hulp.gewicht");
+    expect(s.nodig.drogen).toBeUndefined();
+    for (const b of s.beelden) expect(b.lijm, b.id).toEqual([]);
+    // d en e tonen de kast plat (haar eigen tafereel); de proef toont de doos dicht
+    const [, , , d, e, f] = s.beelden;
+    for (const x of [d!, e!]) {
+      expect(x.werkstuk, x.id).toBe("kast");
+      expect(x.delen.filter((z) => /^K\d$/.test(z.blok.id)).length, x.id).toBe(4);
+      expect(x.delen.some((z) => z.blok.id === "B2"), x.id).toBe(false);
+    }
+    expect(zinTekst(nl, d!.zin)).toBe("Leg de kast plat. Teken op K4 de strook af: midden, 22 uit de rand.");
+    expect(f!.delen.some((z) => z.blok.id === "B2") && f!.delen.some((z) => z.blok.id === "K1")).toBe(true);
+    const hs = handleidingStappen(modelVan(OP_PAPIER).o, modelVan(OP_PAPIER).r).find((x) => x.id === "bak.magneet")!;
+    expect(hs.uitleg.sleutel).toBe("huitleg.magneetfolieOpPapier");
+    expect(hs.drogen).toBeUndefined();
+  });
+
+  it("elke zin heeft ten hoogste 15 woorden, in het Nederlands en in het Engels (BC22)", () => {
+    for (const s of [FOLIE, OP_PAPIER]) for (const b of stap(s).beelden) for (const tk of [nl, en]) {
+      const z = zinTekst(tk, b.zin);
+      expect(z, b.id).not.toMatch(/\{\w+\}|beeld\./);
+      expect(z.split(/\s+/).length, z).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it("het voorblad: de regel van de stuklijst en geen regel over veiligheid (MG11 geldt alleen voor magneten)", () => {
+    const voorblad = (x: Ontwerp) => {
+      const rx = berekenTemplate(x);
+      return voorbladTemplate(x.naam, rx, { dicht: [], open: [] }, nl, "voet", effectieveStuklijst(x, rx), []);
+    };
+    const regel = nl.t("magneet.veiligheid");
+    expect(voorblad(o).split(regel).length - 1).toBe(1);
+    expect(voorblad(met(FOLIE))).not.toContain(regel);
+    expect(voorblad(met(FOLIE))).toContain("2 stroken magneetfolie 176,5 × 10");
+    expect(voorblad(met(OP_PAPIER))).not.toContain(regel);
+    expect(voorblad(met(OP_PAPIER))).toContain("2 stroken zelfklevende magneetfolie 176,5 × 10");
   });
 });

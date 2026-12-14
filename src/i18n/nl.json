@@ -3243,5 +3243,21 @@
   "sluitingpaneel.uitlegFolie": "De stroken liggen verstopt onder het papier, buiten de omslag van het linnen. Typ de hoogte (stap 1 mm) of kies Automatisch.",
   "sluitingpaneel.uitlegFolieOpPapier": "De stroken liggen op het papier. Je plakt ze na het bekleden.",
   "box.hulp.folie": "Sleep de strook folie omhoog of omlaag over de voorwand · Alt: stap 0,1 mm · Dubbelklik: automatisch",
-  "box.studio.optiesFolie": "Sleep de strook folie in 3D · opties in Eigenschappen › Sluiting"
+  "box.studio.optiesFolie": "Sleep de strook folie in 3D · opties in Eigenschappen › Sluiting",
+  "beeld.folieAftekenen": "Teken op {wand} en {klep} de strook af: op de middenlijn, {yw} en {yk} hoog.",
+  "beeld.folieAftekenenWand": "Teken op {wand} de strook af: op de middenlijn, {yw} hoog.",
+  "beeld.folieAftekenenKlep": "Leg de kast plat. Teken op {klep} de strook af: midden, {yk} uit de rand.",
+  "beeld.folieLijmen": "Lijm een strook folie op {wand}, binnen de lijnen.",
+  "beeld.folieLijmenPlakken": "Plak een strook folie op {wand}, binnen de lijnen, en druk aan.",
+  "beeld.folieTweede": "Leg de tweede strook op de eerste. Merk de kant naar je toe.",
+  "beeld.folieKlep": "Lijm de tweede strook op {klep}, binnen de lijnen, met het merk naar de plaat.",
+  "beeld.folieKlepPlakken": "Plak de tweede strook op {klep}, binnen de lijnen, met het merk naar de plaat.",
+  "beeld.folieProef": "Houd {klep} tegen {wand} en controleer vóór het bekleden of de stroken aantrekken.",
+  "beeld.folieProefDicht": "Zet de bak in de kast, sluit {klep} en controleer of de stroken aantrekken.",
+  "rolkort.magneetfolie": "strook folie",
+  "rolkort.magneetfolieTwee": "tweede strook",
+  "hulp.magneetfolie": "{n} {naam} {maat}",
+  "hkop.magneetfolie": "{onderdeel}: magneetfolie",
+  "huitleg.magneetfolie": "Lijm een strook magneetfolie op de voorwand en een op de voorklep. Doe dit vóór het bekleden: het papier dekt de folie af.",
+  "huitleg.magneetfolieOpPapier": "Plak een strook zelfklevende magneetfolie op de voorwand en een op de voorklep, op het papier."
 }

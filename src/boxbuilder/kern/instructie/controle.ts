@@ -307,7 +307,9 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       // SC4, N52 (O19): schotten bekleden: elk vel toont alleen zijn eigen schot; een beeld met één schot mist de andere niet
       const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
       const losseSchotten = hs?.soort === "bekleed" && ["schotten", "steun"].includes(onderdelen.find((o) => o.id === hs.onderdeel)?.soort ?? "") && [...want].some((id) => heeft.has(id));
-      const mist = losseSchotten ? [] : [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
+      // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`): dan staat dát onderdeel er heel in
+      const eigen = b.werkstuk !== undefined ? new Set(onderdelen.find((o) => o.id === b.werkstuk)?.exemplaren[0] ?? onderdelen.find((o) => o.id === b.werkstuk)?.blokken ?? []) : want;
+      const mist = losseSchotten ? [] : [...eigen].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
   }

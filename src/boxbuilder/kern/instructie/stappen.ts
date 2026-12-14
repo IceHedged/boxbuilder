@@ -387,6 +387,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // VN4 (bouwplan 0.8.7): de stap van de folie
   else if (s.soort === "greep" && s.greep === "folie") hulp.push(zin("hulp.folie"));
   // HS8, V57 (bouwplan 0.8.7): ook "lade passen" in de oudere templates: schuiven, geen lijm
+  // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm
+  else if (s.magneet && r0.magneet?.paar === "folie" && r0.magneet.opPapier) hulp.push(zin("hulp.vouwbeen"));
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
@@ -402,6 +404,11 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
         : [{ code: "magneet", lengte: v.l, breedte: v.b, aantal: 2, dikte: v.d, vorm: v.vorm }]
       : (r0.hulpmiddelen ?? []);
     for (const h of lijst) {
+      // MF3 (0.9.0): de stroken magneetfolie, met lengte × breedte
+      if (h.code === "magneetfolie" && !v) {
+        hulp.push(zin("hulp.magneetfolie", { n: String(h.aantal), maat: `${g(h.lengte)} × ${g(h.breedte)}` }, { naam: `hulpmiddel.magneetfolie${h.zelfklevend ? "Zelfklevend" : ""}.${h.aantal === 1 ? "een" : "meer"}` }));
+        continue;
+      }
       if (h.code !== "magneet" && h.code !== "staal") continue;
       const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
       hulp.push(zin(`hulp.${h.code}`, { n: String(h.aantal), maat }, { naam: `hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`, ...(h.code === "magneet" ? { vorm: `magneet.vorm.${h.vorm ?? "blok"}` } : {}) }));

@@ -3243,5 +3243,21 @@
   "sluitingpaneel.uitlegFolie": "The strips are hidden under the paper, clear of the cloth turn-in. Type the height (step 1 mm) or choose Automatic.",
   "sluitingpaneel.uitlegFolieOpPapier": "The strips lie on the paper. You stick them on after covering.",
   "box.hulp.folie": "Drag the strip of magnetic sheet up or down the front wall · Alt: step 0.1 mm · Double-click: automatic",
-  "box.studio.optiesFolie": "Drag the strip of magnetic sheet in 3D · options in Properties › Closure"
+  "box.studio.optiesFolie": "Drag the strip of magnetic sheet in 3D · options in Properties › Closure",
+  "beeld.folieAftekenen": "Mark the strip on {wand} and {klep}: on the centre line, {yw} and {yk} up.",
+  "beeld.folieAftekenenWand": "Mark the strip on {wand}: on the centre line, {yw} up.",
+  "beeld.folieAftekenenKlep": "Lay the case flat. Mark the strip on {klep}: centred, {yk} from the edge.",
+  "beeld.folieLijmen": "Glue one strip of magnetic sheet onto {wand}, inside the lines.",
+  "beeld.folieLijmenPlakken": "Stick one strip of magnetic sheet onto {wand}, inside the lines, and press down.",
+  "beeld.folieTweede": "Lay the second strip on the first. Mark the side facing you.",
+  "beeld.folieKlep": "Glue the second strip on {klep}, inside the lines, mark to the board.",
+  "beeld.folieKlepPlakken": "Stick the second strip on {klep}, inside the lines, mark to the board.",
+  "beeld.folieProef": "Hold {klep} against {wand} and check before covering that the strips attract.",
+  "beeld.folieProefDicht": "Put the tray in the case, close {klep} and check that the strips attract.",
+  "rolkort.magneetfolie": "strip of sheet",
+  "rolkort.magneetfolieTwee": "second strip",
+  "hulp.magneetfolie": "{n} {naam} {maat}",
+  "hkop.magneetfolie": "{onderdeel}: magnetic sheet",
+  "huitleg.magneetfolie": "Glue one strip of magnetic sheet on the front wall and one on the front flap. Do this before covering: the paper hides the sheet.",
+  "huitleg.magneetfolieOpPapier": "Stick one strip of self-adhesive magnetic sheet on the front wall and one on the front flap, on the paper."
 }

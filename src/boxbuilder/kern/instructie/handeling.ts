@@ -158,7 +158,7 @@ export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ri
  * Elk beeld met een van deze zinnen heeft het symbool "controleer" (BC36). "Haaks" (beeld.haaks) hoort er niet bij: dat
  * houdt de winkelhaak.
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
 
 /** HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd. */
 export type Staal = "karton" | "papier" | "linnen" | "vouwkarton" | "folie";
@@ -239,6 +239,11 @@ export interface Beeld {
   omgedraaid?: boolean;
   /** SH1, SH2: de schaalgroep (onderdeel of samenvoeging). */
   groep: string;
+  /**
+   * H28, PN3, MF3 (bouwplan 0.9, ronde 0.9.0): dit beeld toont een ander onderdeel dan dat van de stap (de bak met de
+   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel.
+   */
+  werkstuk?: string;
   /**
    * SH1b (STOP 1, voorstel): dit beeld (een groot vel plat naast het werkstuk) heeft een eigen, kleinere schaal; de
    * andere beelden van de stap vullen hun kader. De schaal staat dan in het beeld zelf.

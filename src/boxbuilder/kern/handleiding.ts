@@ -406,7 +406,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (taak.soort === "folie") {
       // MF3: de stap folie op het papier (zelfklevend), bij het onderdeel met de voorwand
       const x = onderdelen.find((d) => d.id === magneetWand)!;
-      stap(x, 7, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      stap(x, 7, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneetfolie", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneetfolieOpPapier" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
       continue;
     }
     if (taak.soort === "vanger") {
@@ -543,7 +543,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       if (onder.length) stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw: [], codes: [], scharnieren: onder, nieuw: strokenVan(onder) });
       // H28, MG8: de magneet komt vóór het bekleden van zijn plaat (zoals het scharnier onder het papier, N49): na het
       // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
-      if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: r.magneet.paar === "folie" ? "hkop.magneetfolie" : "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: r.magneet.paar === "folie" ? "huitleg.magneetfolie" : "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
     }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
@@ -643,6 +643,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (s.soort === "karton" || s.soort === "klaar") return;
     // GP4 (bouwplan 0.8.6): de knop wordt door een gat vastgezet: geen lijm, geen droogtijd
     if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
+    // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm, geen droogtijd
+    if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && sv.verbinding === "schuif") return;
     const lang = (sv?.verbinding === "lijm") || (s.vlak !== undefined && perVlak.get(s.vlak)?.type === "kast-buiten");
