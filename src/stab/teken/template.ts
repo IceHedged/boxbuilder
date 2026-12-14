@@ -189,6 +189,21 @@ export const DIAG_CLEAR = 1.9; // diagram: kleine gatcirkels, dus nummers mogen 
 export function diagramNumbers(F: Frame, inst: Instance, sizePt = 7): [Map<number, Box>, string[]] {
   const H = holesOf(inst);
   const [segs] = wrapSegments(inst);
+  // O7-1 (0.9.0): de handleiding probeert tot drie indelingen van de reekspagina, elk met dezelfde vier lettergroottes
+  // op dezelfde schaal: 12 keer rekenen voor 4 uitkomsten. De uitkomst hangt alleen af van de schaal, de lettergrootte,
+  // de gaten, de lijnen, de wikkels en de modules; dezelfde vraag krijgt het bewaarde antwoord (een kopie).
+  const sleutel = JSON.stringify([F.s, sizePt, [...H], inst.lines, segs, (inst.modules ?? []).map((m) => m.holes)]);
+  const bewaard = NUMMERS.get(sleutel);
+  if (bewaard) return kopieVan(bewaard);
+  const uitkomst = diagramNumbersNu(F, inst, sizePt, H, segs);
+  if (NUMMERS.size >= 16) NUMMERS.delete(NUMMERS.keys().next().value!);
+  NUMMERS.set(sleutel, uitkomst);
+  return kopieVan(uitkomst);
+}
+const NUMMERS = new Map<string, [Map<number, Box>, string[]]>();
+const kopieVan = ([boxes, probs]: [Map<number, Box>, string[]]): [Map<number, Box>, string[]] => [new Map([...boxes].map(([h, b]) => [h, b.kopie()])), [...probs]];
+
+function diagramNumbersNu(F: Frame, inst: Instance, sizePt: number, H: Map<number, Punt>, segs: Stuk[]): [Map<number, Box>, string[]] {
   const avoid: Stuk[] = [...inst.lines.map(([a, b]) => [H.get(a)!, H.get(b)!] as Stuk), ...segs];
   const cross = DIAG_CROSS / F.s;
   const clear = DIAG_CLEAR / F.s;
