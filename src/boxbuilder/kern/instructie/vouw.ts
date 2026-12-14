@@ -5,6 +5,7 @@ import type { Blok3D, Mat, Vec3 } from "../ruimte";
 import { matPunt, matRichting } from "../ruimte";
 import { dot, eenheid, lengte, maal, min, plus } from "./geometrie";
 import type { Beeld, BeeldPapier, Vouw } from "./handeling";
+import { pijlVolgorde } from "./pijlnummers";
 
 const kruis = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** Het deel van `v` haaks op de eenheidsvector `a`. */
@@ -201,7 +202,7 @@ export function vouwenOmRand(papier: BeeldPapier[]): Vouw[] {
 
 /**
  * VT1, G22: na de recepten. Op een kaart met `herzien` krijgt elk vouwbeeld zijn vouwsymbolen (per vouwlijn één) en
- * vervallen de boogpijlen van de vouw (HS28: het nummer van de pijl gaat mee). Op de andere kaarten vervalt `vouwen`:
+ * vervallen de boogpijlen van de vouw (HS28: het nummer van de volgorde staat op het vouwsymbool). Op de andere kaarten vervalt `vouwen`:
  * het beeld is letter voor letter gelijk aan 0.8.8.
  */
 export function zetVouwsymbolen(b: Beeld, nieuw: boolean): void {
@@ -210,19 +211,21 @@ export function zetVouwsymbolen(b: Beeld, nieuw: boolean): void {
     delete b.vouwen;
     return;
   }
-  // het nummer van de boogpijl die bij dit paneel eindigt
-  const vouwen = b.vouwen.map((v) => {
-    const pijl = b.pijlen.find((p) => p.soort === "boog" && p.nummer !== undefined && lengte(min(p.naar, v.paneel)) < 0.5);
-    return pijl?.nummer !== undefined ? { ...v, nummer: pijl.nummer } : v;
-  });
-  b.vouwen = voegVouwenSamen(vouwen);
+  // HS28 (V211): het nummer staat op het vouwsymbool; de volgorde komt uit het papier, zoals bij de boogpijlen
+  const vouwen = voegVouwenSamen(b.vouwen.map(({ nummer: _n, ...v }) => v));
+  const volgorde = pijlVolgorde({ pijlen: vouwen.map((v) => ({ soort: "boog", van: v.van, naar: v.paneel })), papier: b.papier });
+  volgorde.forEach((i, n) => (vouwen[i] = { ...vouwen[i]!, nummer: n + 1 }));
+  b.vouwen = vouwen;
   b.pijlen = b.pijlen.filter((p) => p.soort !== "boog");
 }
 
-/** Een punt op de boog van een vouw: `t` van 0 (begin) tot 1 (eind), met straal `r` (wereld). */
-export function boogPunt(v: Vouw, r: number, t: number): Vec3 {
+/**
+ * Een punt op de boog van een vouw: `t` van 0 (begin) tot 1 (eind), met straal `r` (wereld). `bij`: de plaats van de
+ * boog op de vouwlijn (0 = begin, 1 = eind; VT1 b: het midden, tenzij de boog daar een andere boog raakt, V263).
+ */
+export function boogPunt(v: Vouw, r: number, t: number, bij = 0.5): Vec3 {
   const a = eenheid(min(v.naar, v.van));
-  const m = maal(plus(v.van, v.naar), 0.5);
+  const m = plus(v.van, maal(min(v.naar, v.van), bij));
   return plus(m, maal(draaiOm(v.vanaf, a, (t * v.hoek * Math.PI) / 180), r));
 }
 
@@ -255,10 +258,10 @@ function achterBlok(p: Vec3, d: Vec3, b: Pick<Blok3D, "min" | "max">, marge = 0.
  * VT1 c: de boog als punten, elk met "achter": het punt ligt achter een deel (van je af: dat stuk is gestreept).
  * `naarKijker`: de richting van het werkstuk naar de kijker (wereld); `blokken`: de delen van het beeld die afdekken.
  */
-export function boogVanVouw(v: Vouw, r: number, naarKijker: Vec3, blokken: Pick<Blok3D, "min" | "max">[], stappen = 24): { punt: Vec3; achter: boolean }[] {
+export function boogVanVouw(v: Vouw, r: number, naarKijker: Vec3, blokken: Pick<Blok3D, "min" | "max">[], stappen = 24, bij = 0.5): { punt: Vec3; achter: boolean }[] {
   const d = eenheid(naarKijker);
   return Array.from({ length: stappen + 1 }, (_, i) => {
-    const punt = boogPunt(v, r, i / stappen);
+    const punt = boogPunt(v, r, i / stappen, bij);
     return { punt, achter: blokken.some((b) => achterBlok(punt, d, b)) };
   });
 }

@@ -2,14 +2,14 @@
 // arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
 import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal, Vouw } from "../kern/instructie/handeling";
-import { boogVanVouw } from "../kern/instructie/vouw";
+import { boogPunt, boogVanVouw } from "../kern/instructie/vouw";
 import { KLEUR, tint } from "../kern/instructie/kleur";
 import { eigenKarton, gladdeNaden, teZien, veelhoekenVan, zichtbaarKarton, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
 import { LOEP_STRAAL, puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
-import { punt, symboolSvg, zigzag } from "./symbolen";
+import { punt, DROGEN_TEKST, symboolSvg, zigzag } from "./symbolen";
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 type P2 = { x: number; y: number };
@@ -39,6 +39,8 @@ export interface BeeldTeken {
   inTaal?: (tekst: string) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
+  /** H25.13 (bouwplan 0.9, ronde 0.9.0): de beeldtaal van de kaarten met `herzien` (HT1–HT7); de 19 oude kaarten niet (G22). */
+  herzien?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
   klein?: boolean;
   /**
@@ -396,7 +398,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
       if (!s.geest && !t.alleenPlaats) {
         if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
-        else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));
+        // HT4 (H25.13, 0.9.0): vouwkarton heeft altijd zijn streepjes, ook in een kleur die ver van karton ligt (de
+        // legenda zegt "met streepjes")
+        else if (t.patroon.has(s.kleur.toLowerCase()) || s.vouwkarton) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));
         if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm, 1.2, 0.15, opties.venster));
       }
       // N40: een lijmstrook op een deel van het zijvlak
@@ -839,10 +843,16 @@ export const VOUW = { straal: 4, lijn: 0.35, ritme: "3 0.8 0.4 0.8", boog: PIJL.
  * van de lijn (straal 4 mm op papier, in het vlak haaks op de lijn). Het deel van de boog achter een deel (van je af)
  * is gestreept. `s`: mm op papier per mm in de wereld; `naarKijker`: de richting naar de kijker (wereld).
  */
-export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, naarKijker: Vec3, blokken: { min: Vec3; max: Vec3 }[], vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[]): string {
+export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, naarKijker: Vec3, blokken: { min: Vec3; max: Vec3 }[], vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[], bij: number | null = 0.5): string {
   const lijnen = [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])].map(([p, q]) => [P(p), P(q)] as [P2, P2]);
   const lijn = lijnen.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ");
-  const boog = boogVanVouw(v, VOUW.straal / Math.max(s, 1e-6), naarKijker, blokken).map((q) => ({ ...P(q.punt), achter: q.achter }));
+  const lijnSvg = `<path d="${lijn}" stroke="${kleur}" stroke-width="${VOUW.lijn}" stroke-dasharray="${VOUW.ritme}" fill="none" data-vouwlijn="1"/>`;
+  if (bij === null) {
+    // V263: geen vrije plaats voor de boog: alleen de vouwlijn
+    vorm?.push(...lijnen.map(([p, q]) => [p, q]));
+    return `<g data-vouw="${Math.abs(v.hoek)}" data-zonder-boog="1">${lijnSvg}</g>`;
+  }
+  const boog = boogVanVouw(v, VOUW.straal / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter }));
   const eind = boog.at(-1)!;
   // de as van de punt: de raaklijn aan het eind van de boog (over de laatste punten, ten minste 0,3 mm)
   let i = boog.length - 2;
@@ -867,7 +877,39 @@ export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, n
   vorm?.push(...lijnen.map(([a, b]) => [a, b]), boog);
   const richting = { x: boog[0]!.x + (boog[1]!.x - boog[0]!.x), y: boog[0]!.y + (boog[1]!.y - boog[0]!.y) };
   const nummer = v.nummer !== undefined ? nummerSvg({ soort: "boog", van: v.van, naar: v.naar, nummer: v.nummer }, boog[0]!, richting, kleur, nummers) : "";
-  return `<g data-vouw="${Math.abs(v.hoek)}"><path d="${lijn}" stroke="${kleur}" stroke-width="${VOUW.lijn}" stroke-dasharray="${VOUW.ritme}" fill="none" data-vouwlijn="1"/><path d="${heel}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/>${delen.join("")}${punt([eind.x, eind.y], u, kop, kleur)}${nummer}</g>`;
+  return `<g data-vouw="${Math.abs(v.hoek)}"${Math.abs(bij - 0.5) > 1e-6 ? ` data-bij="${n3(bij)}"` : ""}>${lijnSvg}<path d="${heel}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/>${delen.join("")}${punt([eind.x, eind.y], u, kop, kleur)}${nummer}</g>`;
+}
+
+/**
+ * VT1 b, V263 (voorlopig): de plaats van de boog op elke vouwlijn (0 … 1; het midden = 0,5). De langste lijn kiest
+ * eerst. Raakt een boog een boog die er al staat (2,5 mm, gemeten over het deel van de boog na het eerste derde: twee
+ * bogen die op één plaats beginnen en uit elkaar gaan, raken elkaar niet), dan schuift hij langs zijn lijn, in stappen
+ * van 1 mm, zo dicht mogelijk bij het midden; de boog blijft tussen de einden van de lijn. Is er geen vrije plaats, dan
+ * heeft de vouw alleen haar lijn (`null`).
+ */
+export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (number | null)[] {
+  const r = VOUW.straal / Math.max(s, 1e-6);
+  const lang = vouwen.map((v) => {
+    const [a, b] = [P(v.van), P(v.naar)];
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  });
+  const monsters = (v: Vouw, bij: number) => [1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((t) => P(boogPunt(v, r, t, bij)));
+  const staan: P2[][] = [];
+  const uit: (number | null)[] = vouwen.map(() => null);
+  for (const i of vouwen.map((_, k) => k).sort((p, q) => lang[q]! - lang[p]! || p - q)) {
+    const l = lang[i]!;
+    const rand = l > 0 ? Math.min(0.5, VOUW.straal / l) : 0.5;
+    const kandidaten = [0.5];
+    for (let d = 1; l > 0 && 0.5 - d / l >= rand - 1e-9; d++) kandidaten.push(0.5 + d / l, 0.5 - d / l);
+    for (const bij of kandidaten) {
+      const m = monsters(vouwen[i]!, bij);
+      if (staan.some((x) => x.some((p) => m.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 2.5)))) continue;
+      uit[i] = bij;
+      staan.push(m);
+      break;
+    }
+  }
+  return uit;
 }
 
 function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[]): string {
@@ -1169,7 +1211,14 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const dekkers = b.delen.filter((d) => !d.geest).map((d) => d.blok);
     // SH3: een vouw in het detail van de loep die op papier korter is dan 8 mm, staat in de loep (zoals de maten, SH3b)
     const inLoep = (v: Vouw) => !!b.loep && !t.klein && !t.alleenPlaats && vouwInLoep(b, v) && Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]) * s < 8;
-    pijlen.push(...b.vouwen.filter((v) => !inLoep(v)).map((v) => vouwSvg(v, P, s, t.actie, naarKijker, dekkers, pijlVorm, pijlNummers)));
+    const hier = b.vouwen.filter((v) => !inLoep(v));
+    const plaats = vouwPlaatsen(hier, P, s);
+    // HS28, V263: het nummer staat aan het begin van de boog; een vouw zonder boog heeft geen nummer. De nummers in het
+    // beeld zijn dan 1 … n in dezelfde volgorde (minder dan twee: geen nummer)
+    const metNr = hier.map((v, i) => (plaats[i] !== null && v.nummer !== undefined ? v.nummer : undefined));
+    const rang = metNr.filter((n): n is number => n !== undefined).sort((p, q) => p - q);
+    const zoals = hier.map(({ nummer: _n, ...v }, i): Vouw => (metNr[i] !== undefined && rang.length > 1 ? { ...v, nummer: rang.indexOf(metNr[i]!) + 1 } : v));
+    pijlen.push(...zoals.map((v, i) => vouwSvg(v, P, s, t.actie, naarKijker, dekkers, pijlVorm, pijlNummers, plaats[i]!)));
   }
   for (const c of pijlNummers) hind.push({ soort: "nummer", cirkel: { x: c.x, y: c.y, r: c.r }, vak: { x0: c.x - c.r, x1: c.x + c.r, y0: c.y - c.r, y1: c.y + c.r } });
   const symbolen = [...b.symbolen];
@@ -1178,7 +1227,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak);
   if (!t.klein) {
     if (t.letter !== false) hind.push({ soort: "letter", vak: { x0: k.x + 1.5, x1: k.x + 1.5 + b.id.length * 4 * 0.6, y0: k.y + 1.8, y1: k.y + 5.4 } });
-    symbolen.forEach((x, i) => hind.push({ soort: "symbool", vak: { x0: k.x + k.b - 7.5 - i * 9.5, x1: k.x + k.b - 1.5 - i * 9.5, y0: k.y + 1, y1: k.y + (x.tekst !== undefined && x.soort === "drogen" ? 7.6 : 7) } }));
+    symboolPlaatsen(symbolen, k, t).forEach((p) => hind.push({ soort: "symbool", vak: p.vak }));
     for (const v of kubusVak) hind.push({ soort: "kubus", vak: v });
   }
   if (b.loep && !t.klein) {
@@ -1255,7 +1304,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (t.klein) return uit.join("\n");
   // LY3: de letter; 3.3: de symbolen rechtsboven; BT5: "doorzichtig" bij een geest
   if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
-  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst !== undefined && t.inTaal ? t.inTaal(x.tekst) : x.tekst)));
+  symboolPlaatsen(symbolen, k, t).forEach((p) => uit.push(symboolSvg(p.soort, p.x, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, p.tekst, p.naast)));
   // BT11: oriëntatiekubus linksonder
   uit.push(kubus);
   return uit.join("\n");
@@ -1305,6 +1354,23 @@ function loepLijn(b: Beeld, P: (p: Vec3) => P2, c: P2, r: number): { doel: { x: 
   const rand = { x: c.x - (d.x / dl) * r, y: c.y - (d.y / dl) * r };
   const plek = { x: doel.x + (d.x / dl) * klein, y: doel.y + (d.y / dl) * klein };
   return { doel: { x: doel.x, y: doel.y, r: klein }, lijn: [plek, rand] };
+}
+
+/**
+ * 3.3: de symbolen rechtsboven in het kader, van rechts naar links (6 mm, 3,5 mm ertussen), met hun vak voor BC39.
+ * HT5 (H25.13, 0.9.0; alleen `herzien`): de tijd van "drogen" staat rechts naast het symbool; het vak van het symbool
+ * is het symbool met de tekst. Anders (0.8.8): de tijd onder het symbool, het vak 0,6 mm hoger.
+ */
+export function symboolPlaatsen(symbolen: Beeld["symbolen"], k: Kader, t: BeeldTeken): { soort: Beeld["symbolen"][number]["soort"]; x: number; tekst?: string; naast: boolean; vak: Vak }[] {
+  let rechts = k.x + k.b - 1.5;
+  return symbolen.map((s) => {
+    const tekst = s.tekst !== undefined && t.inTaal ? t.inTaal(s.tekst) : s.tekst;
+    const naast = !!t.herzien && s.soort === "drogen" && !!tekst;
+    const breed = 6 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(tekst!, 6) : 0);
+    const x = rechts - breed;
+    rechts = x - 3.5;
+    return { soort: s.soort, x, ...(tekst !== undefined ? { tekst } : {}), naast, vak: { x0: x, x1: x + breed, y0: k.y + 1, y1: k.y + (!naast && s.tekst !== undefined && s.soort === "drogen" ? 7.6 : 7) } };
+  });
 }
 
 /** SH3, VT1: ligt het midden van een vouwlijn in het detail van de loep? */

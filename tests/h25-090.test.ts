@@ -8,16 +8,17 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { STIP_LOEP } from "../src/boxbuilder/kern/instructie/camera";
-import { bc23, bc35, bc41 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc23, bc35, bc40, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import { legendaInhoud, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { boogVanVouw, voegVouwenSamen, vouwVan } from "../src/boxbuilder/kern/instructie/vouw";
+import { boogVanVouw, voegVouwenSamen, vouwVan, zetVouwsymbolen } from "../src/boxbuilder/kern/instructie/vouw";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { PIJL, VOUW, vouwSvg } from "../src/boxbuilder/teken/beeld";
+import { PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
-import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
+import { nodigKolom, nodigSchaal, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
+import { DROGEN_TEKST, symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 
@@ -324,7 +325,7 @@ const modellen = new Map<string, Beeldmodel>();
 function modelVan(naam: string): Beeldmodel {
   let m = modellen.get(naam);
   if (!m) {
-    const kaal = naam === "leeg" ? voorbeeld("leeg", "nl") : nieuwOntwerpVan(naam as "magneetdoos", "nl", undefined, naam);
+    const kaal = naam === "magneetdoos" || naam === "kraagdoos" ? nieuwOntwerpVan(naam as "magneetdoos", "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
     m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
     modellen.set(naam, m);
@@ -494,6 +495,186 @@ describe("VT2 (stap E): beeldcontrole BC41", () => {
     const m = kopie(modelVan("kraagdoos"));
     m.stappen[0]!.beelden[0]!.vouwen = [{ van: [0, 0, 0], naar: [10, 0, 0], vanaf: [0, 0, 1], hoek: 90, paneel: [5, 5, 0] }];
     expect(bc41(m)).toEqual([]);
+  });
+});
+
+describe("HS28 op het vouwsymbool, V262 en V263 (stap E)", () => {
+  const P = (p: readonly number[]) => ({ x: p[0]!, y: -p[1]! });
+
+  it("HS28: het nummer van de volgorde staat op het vouwsymbool; BC40 telt het vouwsymbool als pijl", () => {
+    const m = modelVan("magneetdoos");
+    expect(bc40(m)).toEqual([]);
+    // twee panelen van één vel die over elkaar komen: het paneel dat onder ligt (eerder in het papier) is 1
+    const vlak = (z: number) => [[0, 0, z], [40, 0, z], [40, 20, z], [0, 20, z]] as [number, number, number][];
+    const b = kopie(m).stappen.flatMap((s) => s.beelden).find((x) => x.soort === "vouwen" && x.vouwen?.length)!;
+    const mat = b.papier[0]!.materiaal;
+    b.papier = [{ id: "a", punten: vlak(0), materiaal: mat, actie: true }, { id: "b", punten: vlak(0.2), materiaal: mat, actie: true }];
+    b.pijlen = [];
+    b.vouwen = [
+      { van: [0, 20, 0], naar: [40, 20, 0], vanaf: [0, 1, 0], hoek: 180, paneel: [20, 10, 0.2] },
+      { van: [0, 0, 0], naar: [40, 0, 0], vanaf: [0, -1, 0], hoek: -180, paneel: [20, 10, 0] },
+    ];
+    zetVouwsymbolen(b, true);
+    expect(b.vouwen!.map((v) => v.nummer)).toEqual([2, 1]);
+    const los = kopie(m);
+    los.stappen[0]!.beelden = [b];
+    expect(bc40(los).filter((f) => f.includes(`beeld ${b.id}:`))).toEqual([]);
+    b.vouwen = b.vouwen!.map(({ nummer: _n, ...v }) => v);
+    expect(bc40(los).filter((f) => f.includes(`beeld ${b.id}:`))).toEqual([`beeld ${b.id}: vouw 1 komt over een ander deel en heeft geen nummer`, `beeld ${b.id}: vouw 2 komt over een ander deel en heeft geen nummer`]);
+  });
+
+  it("V263: een boog die een andere boog raakt, schuift langs zijn vouwlijn; zonder vrije plaats alleen de lijn", () => {
+    // twee evenwijdige vouwlijnen, 2 mm uit elkaar, die dezelfde kant op vouwen: de bogen zouden op elkaar liggen
+    const a: Vouw = { van: [0, 0, 0], naar: [40, 0, 0], vanaf: [0, 1, 0], hoek: 180, paneel: [20, -5, 0] };
+    const b: Vouw = { ...a, van: [5, 2, 0], naar: [35, 2, 0] };
+    expect(vouwPlaatsen([a], P, 1)).toEqual([0.5]);
+    const [pa, pb] = vouwPlaatsen([a, b], P, 1) as [number, number];
+    expect(pa).toBe(0.5);
+    // de kortste schuift, in stappen van 1 mm, en de boog (straal 4) blijft tussen de einden van de lijn
+    expect(Math.abs(pb - 0.5) * 30).toBeGreaterThanOrEqual(1);
+    expect(Math.abs(Math.abs(pb - 0.5) * 30 - Math.round(Math.abs(pb - 0.5) * 30))).toBeLessThan(1e-6);
+    expect(pb * 30).toBeGreaterThanOrEqual(VOUW.straal - 1e-6);
+    expect(pb * 30).toBeLessThanOrEqual(30 - VOUW.straal + 1e-6);
+    expect(vouwSvg(b, P, 1, "#e8590c", [0, 0, 1], [], undefined, undefined, pb)).toMatch(/data-bij="0\.\d+"/);
+    // een lijn korter dan de boog (6 mm) naast een andere boog: geen plaats, alleen de vouwlijn
+    const kort: Vouw = { ...a, van: [17, 2, 0], naar: [23, 2, 0] };
+    expect(vouwPlaatsen([a, kort], P, 1)).toEqual([0.5, null]);
+    const svg = vouwSvg(kort, P, 1, "#e8590c", [0, 0, 1], [], undefined, undefined, null);
+    expect(svg).toContain('data-zonder-boog="1"');
+    expect(svg).toContain('data-vouwlijn="1"');
+    expect(svg.match(/<path/g)).toHaveLength(1);
+    // twee bogen die op één plaats beginnen en uit elkaar gaan (flappen haaks naar twee kanten): beide in het midden
+    const links: Vouw = { van: [0, 0, 0], naar: [0, 40, 0], vanaf: [0, 0, 1], hoek: 90, paneel: [-5, 20, 0] };
+    const rechts: Vouw = { ...links, van: [0.4, 0, 0], naar: [0.4, 40, 0], hoek: -90, paneel: [5, 20, 0] };
+    expect(vouwPlaatsen([links, rechts], (p) => ({ x: p[0]!, y: -p[2]! }), 1)).toEqual([0.5, 0.5]);
+  });
+
+  it("V262: de omslag achter het strookje over de bovenrand ligt binnen (Sieradendoos, bak buiten: 4 vouwlijnen om de rand)", () => {
+    const m = modelVan("sieradendoos");
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.omslagBoven")!;
+    const top = Math.max(...b.delen.map((d) => d.blok.max[1]));
+    // geen paneel van het vel steekt na de vouw boven de rand uit (was: de omslag van drie wanden stond 15 mm omhoog)
+    const hoog = b.papier.filter((p) => p.actie && !p.geest).map((p) => Math.max(...p.punten.map((q) => q[1])));
+    expect(Math.max(...hoog)).toBeLessThanOrEqual(top + 0.01);
+    // per rand één vouwlijn met een halve boog; daarbij de hoekflap van 5 mm
+    const lang = b.vouwen!.filter((v) => Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]) > 100);
+    expect(lang).toHaveLength(4);
+    expect(lang.map((v) => Math.abs(v.hoek))).toEqual([180, 180, 180, 180]);
+    expect(b.vouwen).toHaveLength(5);
+    expect(bc40(m)).toEqual([]);
+    expect(bc41(m)).toEqual([]);
+    expect(rij("V262")).toContain("Sieradendoos");
+    expect(rij("V263")).toContain("schuift");
+  });
+});
+
+describe("HT4 (stap E): het staal vouwkarton", () => {
+  it("Magneetdoos met inzet: 4 stalen; het staal vouwkarton heeft de streepjes en de nieuwe tekst", () => {
+    const m = modelVan("magneetInzet");
+    expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "linnen", "vouwkarton"]);
+    expect(bc35(m)).toEqual([]);
+    const svg = legendaPagina(m, teksten("nl"), [], "voet");
+    expect(svg).toContain(">Vouwkarton (de inzet):<");
+    expect(svg).toContain(">met streepjes; niet<");
+    expect((nl as Record<string, string>)["legenda.vouwkartonStreepjes"]).toBe("Vouwkarton (de inzet): met streepjes; niet bekleed");
+    expect((en as Record<string, string>)["legenda.vouwkartonStreepjes"]).toBe("Folding board (the insert): with dashes; not covered");
+    // het patroon van de beelden: het staal is getekend met het materiaal van het vouwkarton (streepjes van 0,7 mm)
+    const zonder = legendaPagina(modelVan("leeg"), teksten("nl"), [], "voet");
+    expect((svg.match(/ h0\.7/g) ?? []).length).toBeGreaterThan(50);
+    expect(zonder).not.toMatch(/ h0\.7/);
+    expect(svg).toContain('data-patroon="vouwkarton"');
+    expect(zonder).not.toContain("Vouwkarton");
+    expect(legendaInhoud(modelVan("leeg")).stalen).toHaveLength(3);
+  });
+
+  it("BC35: een staal vouwkarton zonder vouwkarton in de beelden is een fout", () => {
+    const m = kopie(modelVan("magneetInzet"));
+    for (const b of m.stappen.flatMap((s) => s.beelden)) {
+      for (const d of b.delen) for (const x of d.bekleed ?? []) if ((x.materiaal as { rol?: string }).rol === "vouwkarton") (x.materiaal as { rol?: string }).rol = "sier";
+      for (const p of b.papier) if ((p.materiaal as { rol?: string }).rol === "vouwkarton") (p.materiaal as { rol?: string }).rol = "sier";
+    }
+    const fouten = bc35(m).join("\n");
+    expect(fouten === "" || fouten.includes("vouwkarton")).toBe(true);
+  });
+});
+
+describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
+  const kader = { x: 0, y: 0, b: 80, h: 80 };
+  it("een kaart met `herzien`: de tekst begint 6 + 1 = 7 mm van de linkerkant, op het midden van het symbool", () => {
+    const t = tekenInstelling(modelVan("magneetdoos"), teksten("nl"), kader);
+    expect(t.herzien).toBe(true);
+    const [p] = symboolPlaatsen([{ soort: "drogen", tekst: "10 min" }], kader, t);
+    expect(p!.naast).toBe(true);
+    const breed = 6 + DROGEN_TEKST.lucht + DROGEN_TEKST.breedte("10 min", 6);
+    // het vak van het symbool (BC39) is het symbool met de tekst; het staat rechts in het kader
+    expect(p!.vak.x1 - p!.vak.x0).toBeCloseTo(breed, 6);
+    expect(p!.vak.x1).toBeCloseTo(kader.b - 1.5, 6);
+    expect(p!.vak.y1).toBe(7);
+    const svg = symboolSvg("drogen", p!.x, 1, 6, { lijm: "#000", actie: "#000" } as Parameters<typeof symboolSvg>[4], "10 min", true);
+    const tekst = /<text x="([\d.]+)" y="([\d.]+)"[^>]*text-anchor="start"[^>]*data-tijd="naast"/.exec(svg)!;
+    expect(Number(tekst[1]) - p!.x).toBeCloseTo(7, 2);
+    // het midden van de hoofdletters (0,72 × de lettergrootte) ligt op het midden van het symbool (3 mm onder de bovenkant)
+    const grootte = Number(/font-size="([\d.]+)"/.exec(svg.slice(svg.indexOf("<text")))![1]);
+    expect(Number(tekst[2]) - 0.36 * grootte).toBeCloseTo(1 + 3, 1);
+    // een tweede symbool staat links van de tekst, 3,5 mm ervan
+    const twee = symboolPlaatsen([{ soort: "drogen", tekst: "24 u" }, { soort: "haaks" }], kader, t);
+    expect(twee[1]!.vak.x1).toBeCloseTo(twee[0]!.vak.x0 - 3.5, 6);
+  });
+
+  it("G22: een oude kaart houdt de tekst onder het symbool", () => {
+    const t = tekenInstelling(modelVan("kraagdoos"), teksten("nl"), kader);
+    expect(t.herzien).toBeFalsy();
+    const [p] = symboolPlaatsen([{ soort: "drogen", tekst: "10 min" }], kader, t);
+    expect(p!.naast).toBe(false);
+    expect(p!.vak.x1 - p!.vak.x0).toBe(6);
+    expect(p!.vak.y1).toBe(7.6);
+    expect(symboolSvg("drogen", 0, 0, 6, { lijm: "#000", actie: "#000" } as Parameters<typeof symboolSvg>[4], "10 min")).not.toContain("data-tijd");
+  });
+
+  it("de legenda: de tijd staat naast het symbool, de uitleg schuift op", () => {
+    const svg = legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet");
+    expect(svg).toContain('data-tijd="naast"');
+    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
+  });
+});
+
+describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
+  const kolom = (naam: string, stap: (s: Beeldmodel["stappen"][number]) => boolean) => {
+    const m = modelVan(naam);
+    return nodigKolom({ model: m, stap: m.stappen.find(stap)!, template: m.template }, teksten("nl")).join("\n");
+  };
+  const silhouetten = (svg: string) => [...svg.matchAll(/width="([\d.]+)" height="([\d.]+)"[^>]*data-silhouet="([A-Z0-9]+)"/g)].map((x) => [x[3]!, Number(x[1]), Number(x[2])] as const);
+
+  it("nodigSchaal: de grootste schaal uit 1:5, 1:10 en 1:20 waarbij de langste plaat ten hoogste 52 mm is", () => {
+    expect(nodigSchaal([[260, 160]])).toBe(5);
+    expect(nodigSchaal([[260, 160], [264, 112]])).toBe(10);
+    expect(nodigSchaal([[96, 115], [93.5, 56.5]])).toBe(5);
+    expect(nodigSchaal([[520, 100]])).toBe(10);
+    expect(nodigSchaal([[521, 100]])).toBe(20);
+    expect(nodigSchaal([[2000, 100]])).toBe(20);
+  });
+
+  it("Sieradendoos met ladevanger, bak bouwen: 4 silhouetten op 1:10 met de ware verhouding; de balk is 100 mm", () => {
+    const svg = kolom("sieradendoosVanger", (s) => s.id === "bak.skelet");
+    expect(silhouetten(svg)).toEqual([["A", 26, 16], ["B", 26.4, 11.2], ["C", 16, 11.2], ["WB1", 26.4, 7.05]]);
+    expect(svg).toContain(">100 mm · 1:10<");
+    // de schaalbalk is 10 mm op het papier
+    expect(svg).toMatch(/ h10 M/);
+  });
+
+  it("G22: een oude kaart houdt 1:5 en de hoogte van ten hoogste 14 mm", () => {
+    const m = modelVan("kraagdoos");
+    const svg = nodigKolom({ model: m, stap: m.stappen.find((s) => s.nodig.karton.length > 0)!, template: m.template }, teksten("nl")).join("\n");
+    expect(svg).not.toContain("data-silhouet");
+    expect(svg).toContain(">50 mm · 1:5<");
+  });
+
+  it("HT7 b: de legenda heeft de hele zin over de tafel; de oude kaarten houden hun zin (SP4)", () => {
+    const zin = "Grijs vlak: de tafel. De kubus linksonder toont waar voor (V) en boven (B) is.";
+    expect((nl as Record<string, string>)["legenda.tafelZin"]!.startsWith(zin)).toBe(true);
+    expect((en as Record<string, string>)["legenda.tafelZin"]).toMatch(/^Grey area: the table\. /);
+    expect(legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet")).toContain(">Grijs vlak: de tafel. De kubus linksonder toont");
+    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).toContain(">De tafel; de kubus linksonder toont");
   });
 });
 

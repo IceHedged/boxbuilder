@@ -1,13 +1,14 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { legendaInhoud, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { legendaInhoud, nieuwBeeld, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { HERZIEN_085 } from "../kern/herzien";
 import { KLEUR } from "../kern/instructie/kleur";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
 import { breek, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
 import { BLAD, kernTekst, tekenInstelling } from "./stapblad";
-import { symboolSvg } from "./symbolen";
+import { DROGEN_TEKST, symboolSvg } from "./symbolen";
 
 const doos = (id: string, min: Vec3, max: Vec3, code = ""): Blok3D => ({ id, code, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, ...(b.code ? { code: b.code } : {}), ...extra });
@@ -34,14 +35,17 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // blinde lezer D-4): "Vouwkarton" als de handleiding een inzet heeft; HS21 (blinde lezer J-8): "Folie" als de
   // handleiding folie gebruikt. Met drie stalen staan zij op hun plaats van 0.8.5 (G1).
   const inhoud = legendaInhoud(model);
-  const vouwkarton = model.stappen.flatMap((s) => s.beelden).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? [])).map((x) => x.materiaal).find((m) => m.soort === "papier" && m.rol === "vouwkarton");
+  // H25.13 (0.9.0): de beeldtaal van de kaarten met `herzien` (HT5, HT7); de 19 oude kaarten houden hun legenda (G22)
+  const nieuweTaal = HERZIEN_085.includes(model.template);
+  // HT4 (0.9.0): het materiaal van het vouwkarton in de beelden (één bron met BC35)
+  const vouwkarton = vouwkartonMateriaal(model);
   const n = inhoud.stalen.length;
   const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : [33, 36];
   const alle = (m: { soort: "papier" | "linnen"; rol: string; kleur: string; vlak: string; stap: number }) => [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: m }));
   const staal = (x: Staal): { beeld: Partial<Beeld>; tekst: string } => {
     if (x === "papier") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(sier, "papier")) })] }, tekst: tk.t("legenda.papier") };
     if (x === "linnen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(linnen, "linnen")) })] }, tekst: tk.t("legenda.linnen") };
-    if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton && vouwkarton.soort !== "karton" ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkarton") };
+    if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkartonStreepjes") };
     if (x === "folie") {
       // een plaat met een venster en de folie erover, zoals in de beelden (groep "folie")
       const rand = [doos("F1", [0, 0, 0], [60, 2, 10], "A"), doos("F2", [0, 0, 30], [60, 2, 40]), doos("F3", [0, 0, 10], [12, 2, 30]), doos("F4", [48, 0, 10], [60, 2, 30])];
@@ -139,8 +143,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
   symbolen.forEach((s, i) => {
     const y = symKop + 3 + i * symStap;
-    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined));
-    uit.push(tekst(X + 8, y + 4, tk.t(`symbool.${s}`), 3));
+    // HT5 (0.9.0): de tijd naast het symbool "drogen", zoals in de beelden; de tekst van de regel schuift op
+    const naast = nieuweTaal && s === "drogen";
+    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined, naast));
+    uit.push(tekst(X + 8 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(kernTekst(tk, "24 u"), symMaat) + 1 : 0), y + 4, tk.t(`symbool.${s}`), 3));
   });
   if (nummers) {
     const y = symKop + 3 + symbolen.length * symStap;
@@ -148,7 +154,8 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     uit.push(`<g data-legenda-nummer="1"><circle cx="${c.x}" cy="${c.y}" r="2" fill="#ffffff" stroke="${model.actiekleur}" stroke-width="0.3"/>${tekst(c.x, c.y + 1, "1", 2.8, `font-weight="bold" fill="${model.actiekleur}" text-anchor="middle"`)}</g>`);
     uit.push(tekst(X + 8, y + 4, tk.t("legenda.nummer"), 3));
   }
-  for (const [i, r] of breek(tk.t("legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));
+  // HT7 b (0.9.0): een hele zin over de tafel (de kaarten met `herzien`)
+  for (const [i, r] of breek(tk.t(nieuweTaal ? "legenda.tafelZin" : "legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));
   uit.push(tekst(BLAD.marge, PAGINA.h - 5, voet, 2.8, 'fill="#555"'));
   return pagina(uit, tk.t("legenda.kop"));
 }

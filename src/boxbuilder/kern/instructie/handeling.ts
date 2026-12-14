@@ -209,6 +209,17 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbole
 }
 
 /**
+ * HT4 (H25.13, 0.9.0): het materiaal van het vouwkarton in de beelden (de inzet). Het staal van de legenda neemt
+ * hetzelfde materiaal: zo heeft het de streepjes van de beelden. BC35 leest het ook.
+ */
+export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude<Materiaal, { soort: "karton" }> | undefined {
+  for (const b of model.stappen.flatMap((s) => s.beelden)) {
+    for (const m of [...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal), ...b.papier.map((p) => p.materiaal)]) if (m.soort !== "karton" && m.rol === "vouwkarton") return m;
+  }
+  return undefined;
+}
+
+/**
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */

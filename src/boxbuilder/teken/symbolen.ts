@@ -37,8 +37,11 @@ export function zigzag(a: [number, number], b: [number, number], n: number, hoog
   return uit;
 }
 
-/** 3.3: één symbool. */
-export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number, k: SymboolKleuren, tekst?: string): string {
+/** HT5 (H25.13, 0.9.0): de tijd naast het symbool "drogen": 1 mm lucht; de breedte van de tekst (schreefloos, 0,55 × de grootte per teken). */
+export const DROGEN_TEKST = { lucht: 1, breedte: (tekst: string, s: number): number => tekst.length * Math.max(2.8, s * 0.26) * 0.55 };
+
+/** 3.3: één symbool. `naast` (HT5): de tekst van "drogen" rechts van het symbool in plaats van eronder. */
+export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number, k: SymboolKleuren, tekst?: string, naast = false): string {
   const X = (f: number) => x + f * s;
   const Y = (f: number) => y + f * s;
   const d = s * 0.07;
@@ -74,6 +77,12 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const cy = Y(0.32);
       const klok = `<circle cx="${n3(cx)}" cy="${n3(cy)}" r="${n3(r)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>${lijn([[cx, cy - r * 0.7], [cx, cy], [cx + r * 0.55, cy]], zw, d)}`;
       const gewicht = `<path d="M${n3(X(0.58))} ${n3(Y(0.55))} L${n3(X(0.92))} ${n3(Y(0.55))} L${n3(X(1))} ${n3(Y(0.72))} L${n3(X(0.5))} ${n3(Y(0.72))} Z" fill="${zw}"/>`;
+      // HT5 (H25.13, 0.9.0): de tijd rechts van het symbool, 1 mm ernaast, met het midden van de tekst op het midden
+      // van het symbool: zij ligt niet over de klok en niet over het gewicht
+      if (tekst && naast) {
+        const grootte = Math.max(2.8, s * 0.26);
+        return `<g data-symbool="drogen">${klok}${gewicht}<text x="${n3(X(1) + DROGEN_TEKST.lucht)}" y="${n3(Y(0.5) + 0.36 * grootte)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="start" fill="${zw}" data-tijd="naast">${tekst}</text></g>`;
+      }
       return `<g data-symbool="drogen">${klok}${gewicht}${tekst ? `<text x="${n3(X(0.5))}" y="${n3(Y(1.02))}" font-family="sans-serif" font-size="${n3(Math.max(2.8, s * 0.26))}" text-anchor="middle" fill="${zw}">${tekst}</text>` : ""}</g>`;
     }
     case "snijden": {

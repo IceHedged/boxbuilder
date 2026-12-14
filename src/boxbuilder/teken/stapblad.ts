@@ -2,6 +2,7 @@
 // locator), kolom "Nodig" links (alleen op de eerste pagina van een stap), rechts een raster van grote beelden met
 // onder elk beeld één zin (9 pt), voet met schaal en legenda-sleutel. Een stap met meer dan 6 beelden loopt door
 // op een vervolgpagina (LY5). Zonder DOM: geeft SVG-tekst.
+import { HERZIEN_085 } from "../kern/herzien";
 import { vakdiagramSvg } from "./vakdiagram";
 import { vakRechthoeken } from "../kern/bouwstenen/vakindeling";
 import { rondKarton } from "../kern/afronden";
@@ -65,7 +66,7 @@ export function maatTekst(tk: HandleidingTeksten, s: string): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s) };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN_085.includes(m.template) ? { herzien: true } : {}) };
 }
 
 export interface StapbladInhoud {
@@ -126,8 +127,15 @@ function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): strin
   return uit;
 }
 
+/** HT7 a: de schaal van de silhouetten in de kolom NODIG: de grootste uit 1:5, 1:10 en 1:20 waarbij de langste plaat ten hoogste 52 mm lang is. */
+export const NODIG_LANGST = 52;
+export function nodigSchaal(platen: [number, number][]): 5 | 10 | 20 {
+  const langst = Math.max(0, ...platen.flat());
+  return ([5, 10, 20] as const).find((n) => langst / n <= NODIG_LANGST) ?? 20;
+}
+
 /** LY2: de kolom "Nodig": kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
-function nodig(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
+export function nodigKolom(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
   // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
   const met = nodigMet(x, tk, true);
   return met.y <= PAGINA.h - 16 ? met.uit : nodigMet(x, tk, false).uit;
@@ -149,19 +157,29 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
   };
   if (n.karton.length) {
     regel(tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
-    for (const k of n.karton) {
+    // HT7 a (0.9.0; alleen de kaarten met `herzien`, G22): alle silhouetten van de kolom op één schaal
+    const nieuw = HERZIEN_085.includes(x.model.template);
+    const maten = n.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]);
+    const schaal = nieuw ? nodigSchaal(maten) : 5;
+    for (const [i, k] of n.karton.entries()) {
       regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       // SH4: een mini-tekening op een vaste schaal (1:5)
-      const [l, b] = k.maat.split(" × ").map((v) => Number(v.replace(",", ".")) / 5) as [number, number];
-      if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
+      const [l, b] = maten[i]!.map((v) => v / schaal) as [number, number];
+      if (nieuw) {
+        // HT7 a: de ware verhouding; de hoogte wordt niet afgekapt
+        if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
+          uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(b)}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15" data-silhouet="${k.code}"/>`);
+          y += b + 1.5;
+        }
+      } else if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
         uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(Math.min(b, 14))}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15"/>`);
         y += Math.min(b, 14) + 1.5;
       }
     }
-    // SH4: schaalbalk van 50 mm op 1:5
+    // SH4: schaalbalk van 50 mm op 1:5 (HT7 a, V250: altijd 10 mm op het papier: 50, 100 of 200 mm)
     if (tekeningen) {
       uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
-      uit.push(tekst(X + 16, y + 1, "50 mm · 1:5", 2.8, 'fill="#555"'));
+      uit.push(tekst(X + 16, y + 1, `${schaal * 10} mm · 1:${schaal}`, 2.8, 'fill="#555"'));
       y += 5;
     } else y += 1.5;
   }
@@ -256,7 +274,7 @@ export function stapbladen(x: StapbladInhoud, tk: HandleidingTeksten, voetVan: (
     // W10 (STOP 2): een lege kolom "Nodig" (Klaar) staat er niet; de beelden krijgen de ruimte
     const metNodig = p === 0 && !nodigLeeg(s.nodig);
     const uit: string[] = [...kop(x, tk, p > 0)];
-    if (metNodig) uit.push(...nodig(x, tk));
+    if (metNodig) uit.push(...nodigKolom(x, tk));
     const kaders = raster(hier, metNodig);
     hier.forEach((b, i) => {
       const k = kaders[i]!;
