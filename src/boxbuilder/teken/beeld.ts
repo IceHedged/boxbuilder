@@ -886,8 +886,15 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
           // HT3 a, b (alleen `herzien`): ook net buiten elke rand van het deel; liefst vrij van lijnen en niet op een ander deel
           const naast = (streng ? [...r0.slice(0, 4), ...buitenRanden(qs, w), ...r0.slice(4)] : r0).map(klem);
           c = (streng ? (naast.find((p) => vrijOp(p) && !opAnderDeel(p, qs)) ?? naast.find((p) => vrijOp(p))) : undefined) ?? naast.find((p) => vrijOp(p, false)) ?? naast[0]!;
-          uit.push(`<path d="M${n3(c.x)} ${n3(c.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${lijn}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
-          t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: tekstVak(c, naam, TEKST_MIN), lijn: [c, c0], ...eindOp(c0, [...new Set(act.map(sleutel))]) });
+          // HT3, V280 (bouwplan 0.9, stap G, blinde lezer G-5; alleen `herzien`): de lijn van een naam begint aan de rand
+          // van de tekst (met 0,2 mm lucht), niet in haar midden: zij loopt niet door haar eigen letters (zoals de lijn
+          // van een code, 0.8.8). Ligt het punt op het deel in het vak van de tekst, dan is er geen lijn.
+          const vk = tekstVak(c, naam, TEKST_MIN);
+          const [ex, ey] = [c0.x - c.x, c0.y - c.y];
+          const uitVak = streng ? Math.min(ex ? (vk.x1 - vk.x0) / 2 / Math.abs(ex) : Infinity, ey ? (vk.y1 - vk.y0) / 2 / Math.abs(ey) : Infinity) + 0.2 / Math.max(Math.hypot(ex, ey), 1e-9) : 0;
+          const begin = { x: c.x + ex * Math.min(uitVak, 1), y: c.y + ey * Math.min(uitVak, 1) };
+          if (uitVak < 1) uit.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${lijn}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+          t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: vk, ...(uitVak < 1 ? { lijn: [begin, c0] as [P2, P2], ...eindOp(c0, [...new Set(act.map(sleutel))]) } : {}) });
         } else t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: tekstVak(c, naam, TEKST_MIN), ...(regel2 ? { groep } : {}) });
         zet(tekstVak(c, naam, TEKST_MIN), regel2 ? groep : undefined);
         uit.push(...rand04(c, naam), tekstOp(c, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
@@ -1139,7 +1146,31 @@ export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (nu
   const monsters = (v: Vouw, bij: number) => [1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((t) => P(boogPunt(v, r, t, bij)));
   const staan: P2[][] = [];
   const uit: (number | null)[] = vouwen.map(() => null);
+  // HT8, V277 (stap G, blinde lezer G-1): twee flappen die op één plaats beginnen en haaks uit elkaar gaan (een T: de
+  // flappen aan één eind van een schot): hun bogen samen lazen als één boog met twee punten. Elke boog schuift langs
+  // zijn lijn van het midden af, de ene naar de ene kant, de andere naar de andere (3,5 mm, of tot 1 mm van het eind).
+  const paar = new Set<number>();
+  for (let i = 0; i < vouwen.length; i++) {
+    if (paar.has(i)) continue;
+    const [vi, ai] = [vouwen[i]!, P(boogPunt(vouwen[i]!, r, 0))];
+    const j = vouwen.findIndex((vj, k) => {
+      if (k <= i || paar.has(k) || Math.abs(Math.abs(vi.hoek) - 90) > 1 || Math.abs(Math.abs(vj.hoek) - 90) > 1) return false;
+      const [aj, ei, ej] = [P(boogPunt(vj, r, 0)), P(boogPunt(vi, r, 1)), P(boogPunt(vj, r, 1))];
+      return Math.hypot(ai.x - aj.x, ai.y - aj.y) < 2.5 && Math.hypot(ei.x - ej.x, ei.y - ej.y) > VOUW.straal;
+    });
+    if (j < 0 || lang[i]! < 3 || lang[j]! < 3) continue;
+    const ui = { x: (P(vi.naar).x - P(vi.van).x) / lang[i]!, y: (P(vi.naar).y - P(vi.van).y) / lang[i]! };
+    const vj = vouwen[j]!;
+    const zelfde = (P(vj.naar).x - P(vj.van).x) * ui.x + (P(vj.naar).y - P(vj.van).y) * ui.y >= 0 ? 1 : -1;
+    const e = Math.min(3.5, Math.max(0, lang[i]! / 2 - 1), Math.max(0, lang[j]! / 2 - 1));
+    if (e < 1.5) continue;
+    uit[i] = 0.5 - e / lang[i]!;
+    uit[j] = 0.5 + (zelfde * e) / lang[j]!;
+    paar.add(i).add(j);
+    staan.push(monsters(vi, uit[i]!), monsters(vj, uit[j]!));
+  }
   for (const i of vouwen.map((_, k) => k).sort((p, q) => lang[q]! - lang[p]! || p - q)) {
+    if (paar.has(i)) continue;
     const l = lang[i]!;
     const rand = l > 0 ? Math.min(0.5, VOUW.straal / l) : 0.5;
     const kandidaten = [0.5];

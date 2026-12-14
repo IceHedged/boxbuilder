@@ -569,8 +569,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -785,7 +784,7 @@
      "delen": {
       "rest": ["K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"],
       "gastheer": ["K4"],
-      "actie": ["pen1", "lipje1", "pen2", "lipje2"]
+      "actie": ["lipje1", "lipje2", "pen1", "pen2", "lipje1-lijmvlak", "lipje2-lijmvlak"]
      }
     },
     {
@@ -1084,7 +1083,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "15b30ed5f8fd7a61",
+  "hash": "da2ffda6f7d7ee51",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

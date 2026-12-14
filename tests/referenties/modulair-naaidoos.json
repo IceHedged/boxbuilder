@@ -691,8 +691,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -782,8 +781,7 @@
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     }
    ]
@@ -1436,7 +1434,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a1bf935b07675438",
+  "hash": "d8b4612ff23c870d",
   "stappen": 18,
   "beelden": 73,
   "fouten": []

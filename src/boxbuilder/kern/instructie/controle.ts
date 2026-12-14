@@ -10,7 +10,7 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import { gebruiktInBeelden, legendaInhoud, PROEF_ZINNEN, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
 import { HERZIEN_085 } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
 import { eindRichting } from "./vouw";
@@ -1222,7 +1222,7 @@ export function bc35(m: Beeldmodel): string[] {
 export function bc36(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    const proef = PROEF_ZINNEN.includes(b.zin.sleutel);
+    const proef = isProefZin(b.zin.sleutel, HERZIEN_085.includes(m.template));
     const heeft = b.symbolen.some((x) => x.soort === "controleer");
     if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
     if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);

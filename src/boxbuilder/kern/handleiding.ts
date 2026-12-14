@@ -7,7 +7,8 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, kantelen, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
-import type { Blok3D, Vec3 } from "./ruimte";
+import { vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
+import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
@@ -686,7 +687,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
-    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b);
+    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b, herzien(r));
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);
     else if (stap.aanzicht?.kantel) b = kantelen(b, stap.aanzicht.kantel);
     return opTafel(b);
@@ -695,7 +696,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
 }
 
 /** SC4: van elke soort schot (code) het eerste, plat (de dikte omhoog), naast elkaar met 15 ertussen. */
-function platteSchotten(blokken: Blok3D[]): Blok3D[] {
+function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   const uit: Blok3D[] = [];
   let z = 0;
   for (const code of [...new Set(blokken.map((b) => b.code))]) {
@@ -704,7 +705,22 @@ function platteSchotten(blokken: Blok3D[]): Blok3D[] {
     const vorm = { min: [0, 0, z] as Vec3, max: [m[0]!, m[2]!, z + m[1]!] as Vec3 };
     const { vorm: _weg, ...rest } = b;
     void _weg;
-    uit.push({ ...rest, ...vorm });
+    // V278 (bouwplan 0.9, stap G, blinde lezer G-2): een plaat met een vorm (de aanslag met een uitstek, MG24: een prisma
+    // langs de dikte) houdt die vorm als zij plat ligt: de langste maat langs x, de andere langs z, de dikte omhoog.
+    // (alleen op een kaart met `herzien`, G22; daarbuiten bleef het prisma in zijn oude assen staan)
+    const pr = metVorm && !b.vorm ? b.prisma : undefined;
+    const dikte = ([0, 1, 2] as const).reduce((k, i) => (b.max[i] - b.min[i] < b.max[k] - b.min[k] ? i : k), 0 as 0 | 1 | 2);
+    if (pr && pr.as === dikte) {
+      const [pa, pb] = vlakAssen(pr.as);
+      const langA = b.max[pa] - b.min[pa] >= b.max[pb] - b.min[pb];
+      const ruw = pr.punten.map(([u, w]): [number, number] => (langA ? [u - b.min[pa], w - b.min[pb]] : [w - b.min[pb], u - b.min[pa]]));
+      // (HS18: het vel ligt met zijn strook op de strook van de plaat, op de rand y = 0 van de uitslag, en loopt van daar
+      // over het uitstek: de strook – de rand waar de plaat over haar hele lengte loopt – komt op z = 0, het uitstek erna)
+      const breed = (zr: number) => { const xs = ruw.filter((q) => Math.abs(q[1] - zr) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
+      const om = breed(m[1]!) > breed(0) + 1e-6;
+      const punten = ruw.map(([x, w]): [number, number] => [x, z + (om ? m[1]! - w : w)]);
+      uit.push({ ...rest, ...vorm, prisma: { as: 1, punten: om ? punten.reverse() : punten } });
+    } else uit.push({ ...rest, ...vorm });
     z += m[1]! + 15;
   }
   return uit;

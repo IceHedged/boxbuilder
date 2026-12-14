@@ -793,8 +793,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -884,8 +883,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     }
    ]
@@ -988,8 +986,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     }
    ]
@@ -2051,7 +2048,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "41eea04d790c8efc",
+  "hash": "ca725f6ea30e142b",
   "stappen": 28,
   "beelden": 107,
   "fouten": []

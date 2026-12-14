@@ -18,7 +18,7 @@ import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
-import { nieuwBeeld, PROEF_ZINNEN, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
@@ -266,7 +266,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     for (const b of beelden) eenCodePerStuk(b);
     // HS22, V209 (bouwplan 0.8.8): elk proefbeeld heeft het symbool "controleer" rechtsboven, als eerste symbool; de
     // winkelhaak (haaks) en "aandrukken" horen niet bij een proef
-    for (const b of beelden) if (PROEF_ZINNEN.includes(b.zin.sleutel)) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
+    // (PN3, V279: op een kaart met `herzien` ook de proef van pen en lus)
+    for (const b of beelden) if (isProefZin(b.zin.sleutel, herzien(r))) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {

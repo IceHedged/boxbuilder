@@ -480,7 +480,10 @@ function folieBeelden(c: ReceptContext, uit: Beelden, t: FolieTafereel): Beeld[]
     ee.richtlijnen = lijnKlep;
     ee.beweging = { actie: [sKlepZ.id], richting: maal(op, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan([sKlepZ]) };
     const vp = voorPunt(begin, maal(op, -1));
-    ee.pijlen = [{ soort: "recht", van: vp, naar: plus(vp, maal(op, -1)), vast: "begin" }];
+    // MF3, V281 (bouwplan 0.9, stap G, blinde lezer G-4; alleen `herzien`): de pijl eindigt op de plaats van de strook
+    // (de punt op de afgetekende lijnen), niet een vaste lengte verder (zij wees het scharnier naast de klep aan)
+    const vpEind = plus(vp, maal(op, -AFSTAND_LIJM));
+    ee.pijlen = herzien(c.r) ? [{ soort: "recht", van: plus(vpEind, op), naar: vpEind, vast: "eind" }] : [{ soort: "recht", van: vp, naar: plus(vp, maal(op, -1)), vast: "begin" }];
     ee.actieNaam = naamTwee;
   }
 

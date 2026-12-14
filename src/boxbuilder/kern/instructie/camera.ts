@@ -261,6 +261,10 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       const w = wandVan(deel);
       if ((w ? perWand.get(w)! : n) / totaal <= 0.15) continue;
       const d = b.delen.find((x) => x.blok.id === deel);
+      // HT8, V277 (0.9.0): een plaat die het beeld dicht houdt (`dicht`), wordt geen geest; het vel erop ook niet
+      if (b.dicht?.includes(deel)) continue;
+      const pv = b.papier.find((x) => x.id === deel)?.vastOp?.split("#")[0];
+      if (pv && b.dicht?.includes(pv)) continue;
       if (d && !doelBlokken.has(deel) && !d.geest) {
         // GP3 (stap M): binnen in een losse bak (modulair) ook een staande prisma-wand (de duimuitsparing)
         if (doorsnede && !d.doorsnede && kanSnijden(d.blok, !!b.inBak)) {

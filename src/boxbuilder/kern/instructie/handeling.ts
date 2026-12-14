@@ -181,6 +181,13 @@ export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ri
  * houdt de winkelhaak.
  */
 export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+/**
+ * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
+ * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
+ */
+export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
+/** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
 /** HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd. */
 export type Staal = "karton" | "papier" | "linnen" | "vouwkarton" | "folie";
@@ -297,6 +304,11 @@ export interface Beeld {
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
   zonderGeest?: true;
+  /**
+   * HT8, V277 (bouwplan 0.9, stap G, blinde lezer G-1): de plaat van de flappen haaks blijft dicht (geen geest, KH5), met
+   * haar code: de flappen in hun beginstand (gestreept) zijn dan het enige doorzichtige in het beeld. Blok-id's.
+   */
+  dicht?: string[];
   /**
    * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
    * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).

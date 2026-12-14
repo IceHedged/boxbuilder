@@ -1044,13 +1044,20 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const h = omhulling(b.delen.map((d) => d.blok));
         const zRand = rand ? midden(rand.paneel.punten.map((q) => matPunt(rand.gevouwen, lokaal(q))))[2] : h.max[2];
         const [ym, zm] = [(h.min[1] + h.max[1]) / 2, (h.min[2] + h.max[2]) / 2];
+        // V278 (bouwplan 0.9, stap G): een plaat met een vorm (de aanslag met een uitstek, een T) staat op het stuk van
+        // haar omtrek dat onder komt: de rand waar zij het langst is (de strook, de kale rand van HS18), niet het eind
+        // van het uitstek (20 × 2 = 40 mm²: dan blijft zij liggen, V102)
+        const vormen = b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.prisma?.as === 1).map((d) => d.blok.prisma!.punten);
+        const voetOp = (zr: number) => Math.max(0, ...vormen.map((pts) => { const xs = pts.filter((q) => Math.abs(q[1] - zr) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; }));
+        const opMin = vormen.length ? voetOp(h.min[2]) >= voetOp(h.max[2]) : zRand > zm;
         // (de bovenrand komt boven: +z of −z wordt +y; het schot blijft op zijn plaats boven de tafel)
-        const staand: Mat = zRand > zm ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
+        const staand: Mat = opMin ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
         // V102 (stap J, BC31): een korte steun of aanslag (een laag deurtje) kan niet op zijn onderrand staan (minder dan
         // 100 mm²). Hij blijft liggen; de maker houdt hem op, zo hoog als de flappen naar beneden wijzen.
         const k0 = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok));
         const laagVel = Math.min(...b.papier.flatMap((q) => q.punten.map((pt) => pt[1])));
-        const kan = (k0.max[0] - k0.min[0]) * (k0.max[1] - k0.min[1]) >= 100;
+        const voet = vormen.length ? voetOp(opMin ? h.min[2] : h.max[2]) : k0.max[0] - k0.min[0];
+        const kan = voet * (k0.max[1] - k0.min[1]) >= 100;
         const M: Mat = kan ? staand : [1, 0, 0, 0, 0, 1, 0, Math.max(0, k0.min[1] - laagVel), 0, 0, 1, 0];
         if (!kan) b.zin = { ...b.zin, sleutel: b.zin.sleutel === "beeld.aanslagFlappen" ? "beeld.aanslagFlappenPlat" : "beeld.flappenPlat" };
         // J-4 (blinde lezer 0.8.5 punt 3 en J-4, stap M2): "haaks naar buiten": de boogpijlen om de kopse kant lazen als
@@ -1071,11 +1078,37 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (herzien(c.r) && b.vouwen?.length) {
           b.pijlen = b.pijlen.filter((q) => q.soort !== "boog");
           b.symbolen = b.symbolen.filter((q) => q.soort !== "aandrukken");
+          // V277 (stap G, blinde lezer G-1; de schets van STOP 1): de plaat blijft dicht, met haar code; alleen de
+          // flappen in hun beginstand zijn doorzichtig.
+          b.dicht = [...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.id), ...b.papier.filter((q) => !q.actie && !q.geest).map((q) => q.id)];
+          b.codeNaast = [...new Set([...(b.codeNaast ?? []), ...b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.code).map((d) => d.blok.code!)])];
         } else if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];
         b.delen = b.delen.map((d) => ({ ...d, blok: transformeer(d.blok, M), ...(d.vol ? { vol: transformeer(d.vol, M) } : {}) }));
         b.papier = b.papier.map((q) => ({ ...q, punten: q.punten.map((pt) => matPunt(M, pt)) }));
         b.pijlen = b.pijlen.map((q) => ({ ...q, van: matPunt(M, q.van), naar: matPunt(M, q.naar), ...(q.via ? { via: matPunt(M, q.via) } : {}) }));
         if (b.vouwen) b.vouwen = vouwenMet(b.vouwen, M)!;
+        // V277: de maat van de flap (8) staat op één flap, zoals in de schets van STOP 1
+        if (b.dicht) {
+          const kb2 = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok));
+          const afst2 = (q: Vec3) => Math.hypot(...[0, 1, 2].map((i) => Math.max(kb2.min[i]! - q[i]!, 0, q[i]! - kb2.max[i]!)));
+          const flap = b.papier
+            .filter((q) => q.actie && q.punten.length >= 4)
+            .map((q) => {
+              const pts = [...q.punten].sort((a, c) => afst2(a) - afst2(c));
+              return { vouwlijn: pts.slice(0, 2), vrij: pts.slice(-2) };
+            })
+            .map((q) => ({ ...q, maat: lengte(min(midden(q.vrij), midden(q.vouwlijn))) }))
+            .filter((q) => q.maat > 3 && lengte(min(q.vouwlijn[1]!, q.vouwlijn[0]!)) > 3)
+            .sort((a, c) => c.maat - a.maat)[0];
+          if (flap) {
+            // (aan het eind van de flap dat het dichtst bij de kijker ligt: +x, −y, +z; de maatlijn steekt langs de vouwlijn uit)
+            const voor = (q: Vec3) => q[0] - q[1] + q[2];
+            const [e0, e1] = voor(flap.vouwlijn[0]!) >= voor(flap.vouwlijn[1]!) ? [0, 1] : [1, 0];
+            const d = min(midden(flap.vrij), midden(flap.vouwlijn));
+            const van = flap.vouwlijn[e0]!;
+            b.maten.push({ van, naar: plus(van, d), waarde: flap.maat, naam: "flap", hoofd: true, opzij: eenheid(min(flap.vouwlijn[e0]!, flap.vouwlijn[e1]!)) });
+          }
+        }
       }
     }
     // HL8 (STOP 2): de gelijke (gespiegelde) vellen van "× n" bezetten hun eigen zijde (P7 op de bovenste driehoek): het

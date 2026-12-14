@@ -1,6 +1,7 @@
 // H25 (plan 0.8): de recepten zonder eigen hoofdstuk: karton snijden (LY8), sluiting en lusje (SU2, SU3: in 0.8.0
 // W8 uitgebreid met sneden en lus; nu: plaatsen met lijm), scharnierstappen van een onderdeel (SN2) en "Klaar" (WS4).
 // Geen DOM.
+import { herzien } from "../herzien";
 import { eigenBlokken, opTafel } from "../onderdelen";
 import { omhulling, type Blok3D } from "../ruimte";
 import { standBij, standVan, tafelHoeken } from "../stand";
@@ -268,7 +269,15 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // S4, BV4, SU1 (STOP 2): het lipje heeft een lijmvlak van ≥ 25 op de plaat met de pen (binnen, onder het
   // binnenpapier). Raakt het vrije deel de plaat niet (o4: het lipje steekt voorbij de rand van K4), dan ligt het in
   // dit beeld op de plaat, met een lijmdeel van 25 vanaf de rand; de lijm komt op de plaat
-  if (contact.length === 0) {
+  // PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): raakt het vrije deel alleen de snijkant van de plaat (de
+  // Magneetdoos: 0,6 × 8 mm), dan is dat geen lijmvlak: ook dan ligt het lipje met een lijmdeel van 25 op de plaat
+  // (alleen op een kaart met `herzien`, G22)
+  const vlakVan = (pts: [number, number, number][]) => {
+    const e = [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i]!)) - Math.min(...pts.map((q) => q[i]!))).sort((x, y) => y - x);
+    return e[0]! * e[1]!;
+  };
+  const alleenSnijkant = herzien(c.r) && contact.length > 0 && contact.every((k) => vlakVan(k.actie.punten as [number, number, number][]) < 25);
+  if (contact.length === 0 || alleenSnijkant) {
     const dp = dunsteAs(penPlaat);
     // (de kast ligt plat met de binnenkant boven: het lipje en de pen, die in de lus op de andere plaat haakt, liggen
     // aan de binnenkant)
@@ -322,6 +331,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const oz: [number, number, number] = [0, 0, 0];
   oz[([0, 1, 2] as const).find((i) => i !== la && i !== dl)!] = 1;
   dd.maten.push({ van: lv, naar: ln, waarde: Math.round(ll * 10) / 10, naam: "lipje", hoofd: true, opzij: oz });
+  // PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): de pen heeft haar naam (de zin noemt haar; zij heeft geen code)
+  if (herzien(c.r)) dd.namen = [...(dd.namen ?? []), { blokken: begin2.filter((z) => z.code === "pen").map((z) => z.id), rol: "pen" }];
   // e. proef: de lus over de pen
   // e. de proef in de stand dicht (de lus over de pen)
   // (PN3: de bak los in de kast, met wat er al aan vastzit (HM3). Een onderdeel dat klaar is en nog los ligt (een klep,
@@ -344,6 +355,12 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     // SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op de eerste lus met zijn pen en lipje (binnen 20 mm);
     // de lussen liggen uit elkaar en zijn samen te groot voor een loep
     proef.loepDelen ??= [bg.id, ...pt.map((z) => z.id), ...dicht.filter((z) => (z.code === "pen" || z.code === "lipje") && ids.has(z.id) && Math.hypot(...middenVan([z]).map((v, i) => v - mb[i]!)) < 20).map((z) => z.id)];
+  }
+  // PN3, V279 (stap G, blinde lezer G-3): de proef noemt de lus en de pen; beide hebben in het beeld hun naam
+  if (herzien(c.r)) {
+    const bij = new Set(proef.loepDelen ?? dicht.map((z) => z.id));
+    const van = (code: string) => dicht.filter((z) => z.code === code && bij.has(z.id)).map((z) => z.id);
+    proef.namen = [...(proef.namen ?? []), ...(["lus", "pen"] as const).filter((x) => van(x).length).map((x) => ({ blokken: van(x), rol: x }))];
   }
   return uit.lijst;
 }
