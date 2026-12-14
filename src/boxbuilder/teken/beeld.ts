@@ -350,6 +350,29 @@ function lijnInVak(a: P2, e: P2, v: Vak): [number, number] | undefined {
   return [t0, t1];
 }
 
+/** De omhulling van een veelhoek. */
+function omhullingVan(q: P2[]): Vak {
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const p of q) {
+    if (p.x < x0) x0 = p.x;
+    if (p.x > x1) x1 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.y > y1) y1 = p.y;
+  }
+  return { x0, x1, y0, y1 };
+}
+
+/**
+ * Ligt het punt zeker buiten de veelhoek met omhulling o? Dan geeft `binnen` false (buiten de omhulling snijdt de
+ * horizontale straal geen rand, of elke rand: een even aantal). Met een kleine marge in x, voor de afronding van het
+ * snijpunt. Alleen om sneller te rekenen; de uitkomst blijft die van `binnen`.
+ */
+const zekerBuiten = (o: Vak, x: number, y: number): boolean => y < o.y0 || y >= o.y1 || x > o.x1 + 1e-6 || x < o.x0 - 1e-6;
+
+/** Het rooster van de lijnproef (mm per vakje). */
+const ROOSTER = 8;
+const roosterSleutel = (gx: number, gy: number): number => (gx + 50000) * 100000 + (gy + 50000);
+
 /**
  * HT3 a (H25.13, 0.9.0): de proef "welke lijnen lopen door dit vak?". De getekende randen: van elk stuk de echte randen
  * (een vouwlijn van papier is geen rand; de snede van de BSP ook niet), alleen waar zij te zien zijn: een later,
@@ -357,7 +380,7 @@ function lijnInVak(a: P2, e: P2, v: Vak): [number, number] | undefined {
  * middenlijnen van het beeld (zij komen erbij terwijl de maten geplaatst worden).
  */
 function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[]): (v: Vak) => LijnSoort[] {
-  let klaar: { Q: P2[][]; dekt: boolean[]; randLijnen: { a: P2; e: P2; i: number; soort: LijnSoort; x0: number; x1: number; y0: number; y1: number }[]; omhulling: Vak[] } | undefined;
+  let klaar: { Q: P2[][]; dekt: boolean[]; randLijnen: { a: P2; e: P2; i: number; soort: LijnSoort; x0: number; x1: number; y0: number; y1: number }[]; omhulling: Vak[]; rooster: Map<number, number[]> } | undefined;
   // pas rekenen bij de eerste vraag (een beeld zonder labels vraagt niets)
   const maak = () => {
     const Q = frags.map((f) => f.punten.map(P));
@@ -372,7 +395,27 @@ function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =
         randLijnen.push({ a, e, i, soort, x0: Math.min(a.x, e.x), x1: Math.max(a.x, e.x), y0: Math.min(a.y, e.y), y1: Math.max(a.y, e.y) });
       });
     });
-    return { Q, dekt: stijlVan.map((sf) => !sf?.geest && sf?.dekking === undefined), randLijnen, omhulling: Q.map((q) => ({ x0: Math.min(...q.map((p) => p.x)), x1: Math.max(...q.map((p) => p.x)), y0: Math.min(...q.map((p) => p.y)), y1: Math.max(...q.map((p) => p.y)) })) };
+    // een rooster van vakjes van ROOSTER mm: welke randen (op volgorde) liggen in welk vakje (alleen om sneller te zoeken)
+    const rooster = new Map<number, number[]>();
+    randLijnen.forEach((r, k) => {
+      for (let gx = Math.floor(r.x0 / ROOSTER); gx <= Math.floor(r.x1 / ROOSTER); gx++)
+        for (let gy = Math.floor(r.y0 / ROOSTER); gy <= Math.floor(r.y1 / ROOSTER); gy++) {
+          const sleutel = roosterSleutel(gx, gy);
+          const lijst = rooster.get(sleutel);
+          if (lijst) lijst.push(k);
+          else rooster.set(sleutel, [k]);
+        }
+    });
+    return { Q, dekt: stijlVan.map((sf) => !sf?.geest && sf?.dekking === undefined), randLijnen, omhulling: Q.map(omhullingVan), rooster };
+  };
+  /** De randen die het vak v kunnen raken, in hun eigen volgorde (zoals de lijst ze heeft). */
+  const kandidaten = (v: Vak): number[] => {
+    const { rooster } = klaar!;
+    const [gx0, gx1, gy0, gy1] = [Math.floor(v.x0 / ROOSTER), Math.floor(v.x1 / ROOSTER), Math.floor(v.y0 / ROOSTER), Math.floor(v.y1 / ROOSTER)];
+    if (gx0 === gx1 && gy0 === gy1) return rooster.get(roosterSleutel(gx0, gy0)) ?? [];
+    const gezien = new Set<number>();
+    for (let gx = gx0; gx <= gx1; gx++) for (let gy = gy0; gy <= gy1; gy++) for (const k of rooster.get(roosterSleutel(gx, gy)) ?? []) gezien.add(k);
+    return [...gezien].sort((a, e) => a - e);
   };
   const teZienOp = (p: P2, i: number): boolean => {
     const { Q, dekt, omhulling } = klaar!;
@@ -387,7 +430,8 @@ function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =
   return (v) => {
     klaar ??= maak();
     const uit = new Set<LijnSoort>();
-    for (const r of klaar.randLijnen) {
+    for (const k of kandidaten(v)) {
+      const r = klaar.randLijnen[k]!;
       if (r.x1 <= v.x0 || r.x0 >= v.x1 || r.y1 <= v.y0 || r.y0 >= v.y1 || uit.has(r.soort)) continue;
       const stuk = lijnInVak(r.a, r.e, v);
       if (!stuk) continue;
@@ -421,6 +465,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
   const Q = frags.map((f) => f.punten.map(P));
+  // de omhulling van elk stuk: een punt erbuiten ligt niet op het stuk (`zekerBuiten`; alleen om sneller te rekenen)
+  const O = Q.map(omhullingVan);
+  const opStuk = (j: number, c: P2): boolean => !zekerBuiten(O[j]!, c.x, c.y) && binnen(Q[j]!, c.x, c.y);
   // HT3 (H25.13, 0.9.0; alleen `herzien`, G22). (a) Een label ligt niet op een getekende lijn: de randen waar zij te
   // zien zijn, de maatlijnen en de middenlijnen. (b) Tussen twee labels is 1 mm lucht (`labelVakken`: de labels van
   // dit beeld en de getallen van de maten en de doelvakken); twee regels van één label (`groep`) tellen als één.
@@ -442,7 +489,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const f = frags[i]!;
       // een geest telt niet, behalve het actiedeel dat een geest is (HS22: de proef van de magneten; zijn contour staat er)
       const sf = st.get(f.bron.id);
-      if ((sf?.geest && !sf.actie) || !binnen(Q[i]!, c.x, c.y)) continue;
+      if ((sf?.geest && !sf.actie) || !opStuk(i, c)) continue;
       uit2.push(f.bron.deel, ...(f.bron.vastOp ? [f.bron.vastOp.split("#")[0]!] : []));
       if (!f.bron.id.startsWith("papier:")) break;
     }
@@ -461,7 +508,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (o.deel === deel || o.id.startsWith("papier:")) continue;
       const so = st.get(o.id);
       if (so?.geest || so?.dekking !== undefined) continue;
-      if (binnen(Q[j]!, c.x, c.y)) return true;
+      if (opStuk(j, c)) return true;
     }
     return false;
   };
@@ -571,7 +618,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // over het eigen deel. Een latere tekst komt niet op zo'n lijn.
   const leiders: [P2, P2][] = [];
   const opAnderDeel = (c: P2, eigen: P2[][], ookPapier = true) =>
-    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && binnen(Q[i]!, c.x, c.y));
+    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && opStuk(i, c));
   // HS26, BC39: waar de lijn van een tekst eindigt en welke delen daar vooraan liggen
   // V229: ligt het deel nergens vooraan (BC2, BC2b), dan is er geen punt om op te eindigen: `eindDelen` blijft weg
   const nergens = new Set<P2>();
@@ -618,7 +665,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const o = frags[j]!.bron;
       const so = st.get(o.id);
       if (o.id === id || so?.geest || so?.dekking !== undefined) continue;
-      if (binnen(Q[j]!, c.x, c.y)) return false;
+      if (opStuk(j, c)) return false;
     }
     return true;
   };
@@ -637,7 +684,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (o.deel === eigen.deel || (!papier && o.id.startsWith("papier:"))) continue;
       const so = st.get(o.id);
       if (so?.geest || so?.dekking !== undefined) continue;
-      if (binnen(Q[j]!, c.x, c.y)) return false;
+      if (opStuk(j, c)) return false;
     }
     return true;
   };
@@ -664,7 +711,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const goed = (c: P2): boolean => {
         if (!binnen(q, c.x, c.y)) return false;
         const v = inkt(tekstVak(c, tekst, TEKST_MIN));
-        return !eigenRand.some(([a, e]) => lijnInVak(a, e, v)) && vrijHier(c) && teZienIn(i, c);
+        // (de volgorde van de proeven verandert de uitkomst niet; de duurste, de lijnen in `vrijHier`, als laatste)
+        return !eigenRand.some(([a, e]) => lijnInVak(a, e, v)) && teZienIn(i, c) && vrijHier(c);
       };
       if (goed(c0)) return c0;
       const xs = q.map((p) => p.x);

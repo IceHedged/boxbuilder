@@ -19,10 +19,12 @@ Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldt
 - **HT1** het gat onder een vel dat nog niet is ingesneden, is niet meer te zien. **HT2** het label "magneet" en een grotere stip. **HT3** een label ligt vrij van lijnen en van andere labels (1 mm); de lijn van een naam begint aan de rand van de tekst en eindigt op het dichtstbijzijnde stuk van het eigen deel. **HT4** het staal vouwkarton in de legenda. **HT5** de tijd naast het teken "drogen". **HT6** de vellen met voet en schaal, maten vrij van de velrand. **HT7** de silhouetten in NODIG op één schaal per kolom; de zin over de tafel.
 - De legenda: "Vouw: om de streep-punt-lijn, zoals de pijl wijst. Gestreept: de pijl gaat achter het vel langs."; "Volgorde van de pijlen"; "Cirkel "van boven": de vouw recht van boven. Gestreept: de flap vóór het vouwen." (alleen als de handleiding het gebruikt, HS21).
 - Een plaat met een vorm (de T van een aanslag) houdt die vorm als zij plat ligt (V278).
+- De legenda noemt gestippeld papier ("Gestippeld: papier met bijna de kleur van karton", BT3) en magneetfolie ("Magneetfolie: de donkere strook; geel: het merk"), met een staal, alleen als de handleiding ze gebruikt (V288; antwoord van de gebruiker "regels in legenda").
 
 ### Snelheid
 
 - De voorbeelden: 99 tot 120 % van de nulmeting in de cloud na stap I (grens 130 % en 1500 ms, RS2); `npm test` 70 s (grens 100 s, RS3); de matrix 337 s (grens 600 s, RS4). De export van StabApp is sneller (O7-1: 4143 ms, grens 5000). De generator van de vakindeling is sneller (O9-1). Geen grens is ruimer gemaakt.
+- **Op de pc (`pc-090`): 103 tot 140 % van v0.8.8 op dezelfde pc; vijf rijen boven 130 % (RS2 niet gehaald).** De labelproef van HT3 is sneller gemaakt met dezelfde uitvoer (een rooster voor de randen, eerst de omhulling van een stuk; de 1698 SVG's van de export byte voor byte gelijk). Een tweede meting op de pc, met de verdeling over de delen, staat open.
 
 ### Tests
 
@@ -35,7 +37,7 @@ Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldt
 
 ### Open na 0.9.0
 
-- De meting van de snelheid op de pc (RS2, O9). Twee regels in de legenda (gestippeld papier, magneetfolie): wacht op een antwoord van de gebruiker. Het recept van pen en lus in NODIG en een sleepbeweging als één stap in "ongedaan maken": ronde 0.9.1. De punten die al zo waren in 0.8.8: zie de tabel "Open" in het statusbestand.
+- De snelheid op de pc (RS2: vijf rijen boven 130 %; O9): een tweede meting met de verdeling over de delen. Het recept van pen en lus in NODIG en een sleepbeweging als één stap in "ongedaan maken": ronde 0.9.1. De punten die al zo waren in 0.8.8: zie de tabel "Open" in het statusbestand.
 
 ## 0.8.8 – 13 december 2026 – bouwplan 0.8.8 (herstel en snelheid)
 
