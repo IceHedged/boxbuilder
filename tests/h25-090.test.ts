@@ -42,9 +42,9 @@ const SCHETSEN_28 = ["pen-lus-magneetdoos", "magneetfolie"];
 const genoemd = (deel: string) => [...new Set([...deel.matchAll(/Schets 0\.9\.0: ((?:`[a-z0-9-]+`(?: en )?)+)/g)].flatMap((x) => [...x[1]!.matchAll(/`([a-z0-9-]+)`/g)].map((y) => y[1]!)))].sort();
 
 describe("25.13 (bouwplan 0.9, hoofdstuk 6.0; MT50): elke regel heeft een voorbeeld", () => {
-  it("de paragraaf is een voorstel voor STOP 1 en noemt W17 en G22", () => {
-    expect(h2513).toContain("Voorstel voor STOP 1 van het bouwplan 0.9, ronde 0.9.0 (nog geen akkoord)");
-    expect(h2513).toMatch(/Een nieuw teken wordt pas gebouwd na het akkoord van de gebruiker \(W17\)/);
+  it("de paragraaf heeft het akkoord van STOP 1 en noemt W17 en G22", () => {
+    expect(h2513).toContain("Akkoord van de gebruiker bij STOP 1 van het bouwplan 0.9, ronde 0.9.0 (14 december 2026)");
+    expect(h2513).toContain("De nieuwe tekens zijn bij STOP 1 goedgekeurd (W17)");
     expect(h2513).toContain("de 19 oude kaarten veranderen niet (G22)");
     expect(h2513).toContain("tests/h25-090.test.ts");
   });
@@ -109,7 +109,7 @@ describe("W17, stap B: de schetsen in docs/0.9.0/schets/", () => {
 
   it("de drie nieuwe tekens (vouwsymbool, label \"magneet\", label \"stip\") wachten op akkoord", () => {
     for (const naam of ["vouwsymbool", "flappen-haaks", "magneet-stip"]) expect(readFileSync(`docs/0.9.0/schets/${naam}.svg`, "utf8"), naam).toMatch(/[Ww]acht op akkoord \(W17\)/);
-    const tekens = tussen("**Aanvulling op 25.2.3 (symbolen), BT6 en BT8 (na akkoord, W17):**", "**Voorlopige besluiten 0.9.0, beeldtaal**", h2513);
+    const tekens = tussen("**Aanvulling op 25.2.3 (symbolen), BT6 en BT8 (akkoord bij STOP 1, W17):**", "**Besluiten 0.9.0, beeldtaal**", h2513);
     for (const t of ["Vouwlijn", "Boogpijl om de vouwlijn", 'Label "magneet"', 'Label "stip"']) expect(rij(t, tekens), t).not.toBe("");
   });
 });

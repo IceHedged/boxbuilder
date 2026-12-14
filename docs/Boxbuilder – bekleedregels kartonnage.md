@@ -2434,7 +2434,7 @@ HS24 en HS27 hebben geen eigen beeldcontrole: BC25 (de loep toont het detail) en
 
 ### 25.13 Beeldtaal (vanaf 0.9.0)
 
-**Voorstel voor STOP 1 van het bouwplan 0.9, ronde 0.9.0 (nog geen akkoord)** (hoofdstuk 6.0; stap B). De regels HT1–HT8 herstellen de punten R1–R7 en F-1 (27.10). VT1 en VT2 zijn het vouwsymbool (E-3, F11). De regels gelden voor de kaarten met `herzien` (`modulair`, `magneetdoos`); de 19 oude kaarten veranderen niet (G22). **Een nieuw teken wordt pas gebouwd na het akkoord van de gebruiker (W17):** het vouwsymbool (VT1), het label "magneet" en het label "stip" (HT2). De schetsen staan in `docs/0.9.0/schets/`. De test `tests/h25-090.test.ts` rekent de voorbeelden na. De voorlopige besluiten V240–V250 staan onder de tabellen. De voorbeelden: de 14 voorbeelden van de groep Modulair en de template Magneetdoos (samen 15; 1279 beelden).
+**Akkoord van de gebruiker bij STOP 1 van het bouwplan 0.9, ronde 0.9.0 (14 december 2026)** (hoofdstuk 6.0; stap B). De regels HT1–HT8 herstellen de punten R1–R7 en F-1 (27.10). VT1 en VT2 zijn het vouwsymbool (E-3, F11). De regels gelden voor de kaarten met `herzien` (`modulair`, `magneetdoos`); de 19 oude kaarten veranderen niet (G22). **De nieuwe tekens zijn bij STOP 1 goedgekeurd (W17):** het vouwsymbool (VT1, variant A van de schets), het label "magneet" en het label "stip" (HT2). De schetsen staan in `docs/0.9.0/schets/`. De test `tests/h25-090.test.ts` rekent de voorbeelden na. De besluiten V240–V250 staan onder de tabellen. De voorbeelden: de 14 voorbeelden van de groep Modulair en de template Magneetdoos (samen 15; 1279 beelden).
 
 | # | Regel |
 | --- | --- |
@@ -2457,7 +2457,7 @@ HS24 en HS27 hebben geen eigen beeldcontrole: BC25 (de loep toont het detail) en
 
 BC39 wordt strenger (HT3 a, b, d). BC35 telt ook het staal vouwkarton (HT4) en het vouwsymbool in de legenda (VT1 d). HT1, HT2, HT5, HT6 en HT7 hebben geen eigen beeldcontrole; een test per regel staat in `tests/h25-090.test.ts` (stap C en E). RS5: een nieuwe controle die een grens van de snelheid breekt, wordt sneller gemaakt, niet weggelaten.
 
-**Aanvulling op 25.2.3 (symbolen), BT6 en BT8 (na akkoord, W17):**
+**Aanvulling op 25.2.3 (symbolen), BT6 en BT8 (akkoord bij STOP 1, W17):**
 
 | Teken | Betekenis | Vorm |
 | --- | --- | --- |
@@ -2466,7 +2466,7 @@ BC39 wordt strenger (HT3 a, b, d). BC35 telt ook het staal vouwkarton (HT4) en h
 | Label "magneet" | De magneet in een proefbeeld | tekst 2,8 mm met een korte lijn (zoals een naam, BT12) |
 | Label "stip" | De stip op een magneet, in de loep | tekst 2,8 mm met een korte lijn; de stip ten minste 3 mm |
 
-**Voorlopige besluiten 0.9.0, beeldtaal** (W6; voor STOP 1):
+**Besluiten 0.9.0, beeldtaal** (W6; akkoord van de gebruiker bij STOP 1, 14 december 2026: het voorstel geldt):
 
 | # | Vraag | Voorstel |
 | --- | --- | --- |
@@ -3278,7 +3278,7 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 
 ### 28.12 Pen en lus op de Magneetdoos (vanaf 0.9.0)
 
-**Voorstel voor STOP 1 van het bouwplan 0.9, ronde 0.9.0 (nog geen akkoord)** (hoofdstuk 6.0, F7, keuze K4; stap B). De sluiting van de template `magneetdoos` en van de basis "magneet" (MG17) krijgt de soort "pen" (MG1). H13 (S1–S10) geldt zonder wijziging. De voorbeelden: de Magneetdoos 200 × 110 × 70 (28.9) en de Magneetdoos met lade (28.10). De test `tests/h28-090.test.ts` rekent elk voorbeeld na. Schets 0.9.0: `pen-lus-magneetdoos` (de doorsnede dicht en open, het vooraanzicht). De voorlopige besluiten V251–V253 staan onder de tabel.
+**Akkoord van de gebruiker bij STOP 1 van het bouwplan 0.9, ronde 0.9.0 (14 december 2026)** (hoofdstuk 6.0, F7, keuze K4; stap B). De sluiting van de template `magneetdoos` en van de basis "magneet" (MG17) krijgt de soort "pen" (MG1). H13 (S1–S10) geldt zonder wijziging. De voorbeelden: de Magneetdoos 200 × 110 × 70 (28.9) en de Magneetdoos met lade (28.10). De test `tests/h28-090.test.ts` rekent elk voorbeeld na. Schets 0.9.0: `pen-lus-magneetdoos` (de doorsnede dicht en open, het vooraanzicht). De besluiten V251–V253 staan onder de tabel.
 
 **Botsing met het bouwplan (PN1, MG14).** Het plan zegt: "de pen aan een lipje op de binnenkant van K4, de lus door twee sneden in de voorwand van de bak". K4 hangt over de hele voorwand (MG14: K4 = Ho − 0,5). De lus moet op de voorwand liggen, **onder** de vrije rand van K4: anders ligt K4 op de lus en kan de pen er niet in (S2: de lus zit op het vlak waar de klep op valt; O4: de lus ligt 12 onder de naad). Met pen en lus is K4 daarom lager (PN1, V251).
 
@@ -3289,7 +3289,7 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | PN2 | **Plaats van de lus.** Langs de lengte: S3 over de lengte van de voorwand (1, 2 of 3 sluitingen; afstand tot het eind 0,22 × de lengte, ten minste 30). De voorwand is de bron, zoals bij de magneten (MG2); de plaats in K4 volgt uit de dichte stand. Slepen, symmetrie en de grenzen volgen SG3–SG6. In de hoogte: de onderste snede ligt ten minste 10 boven de bovenkant van de hoogste opening in de voorwand (zoals MG20). Is K4 dan lager dan 30, of is een vastgezette K4 te hoog voor de lus, dan volgt een melding met de remedie "Maak de opening lager of kies een magneet". Voorbeeld: voorwand 204 lang: 2 sluitingen op 0,22 × 204 = 44,88 en 159,12 van de linkerrand; in K4 (210,5 lang): 44,88 + 3,25 = 48,13 en 162,37. Li = 80 (voorwand 84): 1 sluiting op 42. Magneetdoos met lade: de opening voor loopt van 0 tot 29,5: K4 = 72,2 − 0,5 − 27 − 29,5 = 15,2 → 15,5; dat is lager dan 30: melding. Met K4 vastgezet op 72 (de hele voorwand): er is geen plaats voor de lus: melding. |
 | PN3 | **Moment en recept.** De lus komt ná het buiten bekleden van de bak en vóór het binnen bekleden (S6): de uiteinden liggen onder het binnenpapier. Het lipje komt ná het linnen van de kast en vóór het binnenvel van de kast. De bak is een romp (S10): de sluiting wordt gemaakt met de kast plat en de bak er los in; de bak wordt pas daarna vastgelijmd. De stap gebruikt het bestaande recept SU2a (vijf handelingen) en de geometrie van SU1; het lusje (SU3) is niet nodig. Voorbeeld: de Magneetdoos met pen en lus heeft 10 stappen (met magneet ook 10): 1 karton · 2 bak: skelet · 3 bak: buiten · 4 kast: buiten · 5 kast: scharnier binnen · 6 sluiting (a sneden in de voorwand, b de band door de sneden, c de band binnen vastlijmen, d het lipje met de pen op K4, e de proef in de stand dicht) · 7 bak: binnen · 8 kast: binnen · 9 de bak op de kast · 10 klaar. De stap "magneten" vervalt. |
 
-**Voorlopige besluiten 0.9.0, pen en lus** (W6; voor STOP 1):
+**Besluiten 0.9.0, pen en lus** (W6; akkoord van de gebruiker bij STOP 1, 14 december 2026: het voorstel geldt):
 
 | # | Vraag | Voorstel |
 | --- | --- | --- |
@@ -3299,7 +3299,7 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 
 ### 28.13 Magneetfolie (vanaf 0.9.0)
 
-**Voorstel voor STOP 1 van het bouwplan 0.9, ronde 0.9.0 (nog geen akkoord)** (hoofdstuk 6.0, F7, keuze K5; stap B). Een paar van de sluiting van de Magneetdoos (de template en de basis "magneet") kan ook folie + folie zijn. De voorbeelden: de Magneetdoos 200 × 110 × 70 (28.9), t = 2, p = 0,2, l = 0,3. De test `tests/h28-090.test.ts` rekent elk voorbeeld na. Schets 0.9.0: `magneetfolie` (de doorsnede onder het papier en op het papier, het vooraanzicht). De voorlopige besluiten V254–V257 staan onder de tabel. "Magneetfolie" is niet de folie van het venster (VN4).
+**Akkoord van de gebruiker bij STOP 1 van het bouwplan 0.9, ronde 0.9.0 (14 december 2026)** (hoofdstuk 6.0, F7, keuze K5; stap B). Een paar van de sluiting van de Magneetdoos (de template en de basis "magneet") kan ook folie + folie zijn. De voorbeelden: de Magneetdoos 200 × 110 × 70 (28.9), t = 2, p = 0,2, l = 0,3. De test `tests/h28-090.test.ts` rekent elk voorbeeld na. Schets 0.9.0: `magneetfolie` (de doorsnede onder het papier en op het papier, het vooraanzicht). De besluiten V254–V257 staan onder de tabel. "Magneetfolie" is niet de folie van het venster (VN4).
 
 **Botsing met het bouwplan (MF1, MF2, H2.1).** MF1 zegt: de lengte is de vrije rand min 2 × 10, "langs de vrije rand". MF2 zegt: de tussenlaag is ten hoogste 0,5. Het linnen heeft 15 omslag rondom op de binnenkant van K4 (H2.1). Een strook tot 10 van elk eind en dicht langs de vrije rand ligt onder die omslag: de tussenlaag is daar 0,2 + 0,3 + 0,2 + 0,1 = 0,8 (MG7, V9), en de app zou altijd melden. H2.1 en MF2 gaan voor: de strook ligt buiten de omslag (MF1, V254).
 
@@ -3310,7 +3310,7 @@ De gebruiker is akkoord met elk voorstel. Bij V9 geldt: de tussenlaag telt het l
 | MF2 | **Tussenlaag.** De tussenlaag (MG7) telt de lagen tussen de twee stroken in de dichte stand, plus de speling 0,1. Bij folie is zij ten hoogste 0,5. Is zij groter (dikker papier, of een strook die de gebruiker onder de omslag sleept), dan volgt een melding met de remedie "Leg de folie op het papier". Met die remedie ligt elke strook op het papier (zelfklevende folie, na het bekleden); de tussenlaag is dan alleen de speling. Voorbeeld: Magneetdoos, automatische plaats: 0,2 (papier van de bak) + 0,2 (binnenvel van de kast) + 0,1 = 0,5: geen melding. Dezelfde strook op 10,5 van de vrije rand (onder de omslag): 0,2 + 0,3 + 0,2 + 0,1 = 0,8: melding. Met papier van 0,3: 0,3 + 0,3 + 0,1 = 0,7: melding. Op het papier: 0,1. |
 | MF3 | **Stuklijst, voorblad en recept.** De folie staat in de stuklijst onder Hulpmiddelen, met lengte × breedte: "2 stroken magneetfolie 176,5 × 10"; met de remedie van MF2: "2 stroken zelfklevende magneetfolie 176,5 × 10". Het voorblad krijgt geen regel over veiligheid (MG11 geldt alleen voor magneten). Het recept is een stap van de soort `sluiting`, vóór het bekleden van de twee platen (MG8): (a) teken de strook af op de voorwand en op K4 (22 uit de vrije rand, 17 van elk eind), (b) lijm strook 1 op de voorwand, (c) leg strook 2 op strook 1: zij zoekt zelf haar plaats; zet een merk op de kant die naar je toe wijst, (d) lijm strook 2 met het merk naar de plaat op K4, op de lijnen, (e) houd K4 tegen de voorwand en controleer vóór het bekleden of de stroken aantrekken. Met de folie op het papier komt de stap ná het bekleden, vóór "de bak op de kast". Voorbeeld: Magneetdoos met folie: 2 stroken, 0 magneten, 0 inkepingen, 0 regels over veiligheid; 10 stappen (zoals met magneet); de stap folie heeft 5 beelden (de stap magneten heeft er 7). |
 
-**Voorlopige besluiten 0.9.0, magneetfolie** (W6; voor STOP 1):
+**Besluiten 0.9.0, magneetfolie** (W6; akkoord van de gebruiker bij STOP 1, 14 december 2026: het voorstel geldt):
 
 | # | Vraag | Voorstel |
 | --- | --- | --- |

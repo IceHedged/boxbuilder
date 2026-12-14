@@ -51,8 +51,8 @@ describe("28.12 en 28.13 (bouwplan 0.9, hoofdstuk 6.0; MT50): elke regel heeft e
   it.each([
     ["28.12", h2812, ["PN1", "PN1a", "PN2", "PN3"], "pen-lus-magneetdoos", reeks("V", 251, 253)],
     ["28.13", h2813, ["MF1", "MF1a", "MF2", "MF3"], "magneetfolie", reeks("V", 254, 257)],
-  ])("%s: een voorstel voor STOP 1, met een schets, een botsing met het plan en voorlopige besluiten", (_naam, deel, regels, schets, besluiten) => {
-    expect(deel).toContain("Voorstel voor STOP 1 van het bouwplan 0.9, ronde 0.9.0 (nog geen akkoord)");
+  ])("%s: het akkoord van STOP 1, met een schets, een botsing met het plan en de besluiten", (_naam, deel, regels, schets, besluiten) => {
+    expect(deel).toContain("Akkoord van de gebruiker bij STOP 1 van het bouwplan 0.9, ronde 0.9.0 (14 december 2026)");
     expect(deel).toContain("tests/h28-090.test.ts");
     expect(deel).toContain(`Schets 0.9.0: \`${schets}\``);
     expect(deel).toContain("**Botsing met het bouwplan (");
