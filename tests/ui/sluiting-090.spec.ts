@@ -153,6 +153,12 @@ test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart M
   await expect(p.getByTestId("sluiting-plaatsen")).toContainText("44,9, 159,1");
   await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
   expect(await info(page, "pen2")).not.toBeNull();
+  // besluit 4 bij STOP 2: het gereedschap Sluiting is aan bij de basis Magneetdoos (was uit: "Dit ontwerp heeft geen sluiting")
+  const sluit = gereedschap(page).locator('[data-gereedschap="sluiting"]');
+  await expect(sluit).toBeEnabled();
+  await expect(sluit).not.toHaveAttribute("aria-disabled", "true");
+  await sluit.click();
+  await expect(page.locator(".hulp")).toContainText("Sleep pen, lus of lusje langs de rand");
   await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-pen.png" });
 
   await nieuwOntwerp(page, "modulair", "magneetFolie");
@@ -161,6 +167,10 @@ test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart M
   await expect(p.getByTestId("sluiting-strook")).toContainText("2 × 176,5 × 10");
   await expect(p.getByTestId("sluiting-tussenlaag")).toContainText("0,5");
   await expect(p.getByTestId("sluiting-plaatsen")).toHaveCount(0);
+  await expect(sluit).toBeEnabled();
+  await sluit.click();
+  await expect(page.locator(".hulp")).toContainText("Sleep de strook folie");
+  await expect.poll(async () => (await info(page, "magneet1")) !== null).toBe(true);
   await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-folie.png" });
 
   // het hoofdmenu: de twee kaarten staan in de groep Modulair, met hun naam

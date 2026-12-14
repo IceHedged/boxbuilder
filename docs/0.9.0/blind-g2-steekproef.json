@@ -1,0 +1,322 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "sieradendoos",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3g",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de omslagen om de randen van de opening en wrijf aan."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "11.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "6c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is 54 breed."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "17.svg",
+    "stap": "magneetsteun.dekseltje.buiten:dekseltje.magneetsteun",
+    "kop": "Magneetsteun buiten bekleden",
+    "beeld": "14d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd de magneetsteun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "ladedoos",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3h",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 17 mm."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de korte zijden om en stop de hoekvouw in."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "ladedoos",
+    "pagina": "06.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "20.svg",
+    "stap": "vanger1.1",
+    "kop": "Dekseltje: magneet, paar 1",
+    "beeld": "16e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg een tweede magneet op de eerste en zet er een stip op."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "12.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "6e",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de vier zijden van VK1 haaks om langs de rillijnen."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "sieradendoos",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3h",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de bovenrand naar binnen en wrijf aan."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "20.svg",
+    "stap": "vanger1.1",
+    "kop": "Dekseltje: magneet, paar 1",
+    "beeld": "16g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg DS1 op MV1, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "ladedoos",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3i",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "11.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "6d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de 2 lippen haaks om, naar dezelfde kant als de zijden."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "14.svg",
+    "stap": "vanger1.1",
+    "kop": "Deurtje: magneet, paar 1",
+    "beeld": "11d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm de magneet vlak in de inkeping in AS1, met de stip naar boven."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw het vel over de bovenrand en wrijf aan."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "15.svg",
+    "stap": "vanger1.1",
+    "kop": "Deurtje: magneet, paar 1",
+    "beeld": "11g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg DE1 op AS1, inkeping op inkeping, en controleer of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-016.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11g",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flappen om de randen van het gat en wrijf ze aan."
+  },
+  {
+    "bestand": "beeld-017.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3c",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet op elke magneet voor B2 een stip: die kant wijst straks naar buiten."
+  },
+  {
+    "bestand": "beeld-018.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "22.svg",
+    "stap": "magneetvlak.dekseltje.buiten:dekseltje.magneetvlak",
+    "kop": "Magneetvlak buiten bekleden",
+    "beeld": "18d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Til het deel op. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-019.png",
+    "ontwerp": "venster",
+    "pagina": "15.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11f",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 17 mm."
+  },
+  {
+    "bestand": "beeld-020.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "07.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneten",
+    "beeld": "3g",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Houd K4 tegen B2 en controleer vóór het bekleden of de magneten aantrekken."
+  },
+  {
+    "bestand": "beeld-021.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P10 op KL1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-022.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "14.svg",
+    "stap": "vanger1.1",
+    "kop": "Deurtje: magneet, paar 1",
+    "beeld": "11c",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet op de magneet voor AS1 een stip: die kant wijst straks naar DE1."
+  },
+  {
+    "bestand": "beeld-023.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd de aanslag rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-024.png",
+    "ontwerp": "magneetInzet",
+    "pagina": "11.svg",
+    "stap": "inzet.maken",
+    "kop": "Inzet maken",
+    "beeld": "6a",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216."
+  },
+  {
+    "bestand": "beeld-025.png",
+    "ontwerp": "ladedoos",
+    "pagina": "07.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3g",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2)."
+  },
+  {
+    "bestand": "beeld-026.png",
+    "ontwerp": "ladedoos",
+    "pagina": "06.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3e",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de flap om de hoek en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-027.png",
+    "ontwerp": "ladedoos",
+    "pagina": "06.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-028.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "stap": "klep1.buiten:klep1.boven",
+    "kop": "Klep 1: bovenkant bekleden",
+    "beeld": "11c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de lange zijden om en wrijf aan."
+  },
+  {
+    "bestand": "vel-1.png",
+    "ontwerp": "venster",
+    "pagina": "51.svg",
+    "soort": "vel"
+  },
+  {
+    "bestand": "nodig-1.png",
+    "ontwerp": "venster",
+    "pagina": "14.svg",
+    "soort": "nodig"
+  }
+]

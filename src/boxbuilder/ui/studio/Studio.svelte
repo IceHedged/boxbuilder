@@ -783,7 +783,9 @@
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
   // MU41: ook een modulaire doos met een lade (de ladevanger)
-  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
+  // Bouwplan 0.9, ronde 0.9.0 (besluit 4 bij STOP 2): ook een modulaire doos met de basis Magneetdoos, zoals de
+  // template Magneetdoos (magneten, folie of pen en lus zijn daar met dit gereedschap te slepen)
+  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || staat.ontwerp.modulair?.basis === "magneet" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar

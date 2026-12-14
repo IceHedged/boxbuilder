@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, modulaireVoorbeelden } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -71,6 +71,13 @@ const ontwerpen: [string, () => Ontwerp][] = [
   // stap E: "Inzet met drie uitsnedes" (IZ4): een cirkel en een afgeronde rechthoek met lippen, een ovaal open
   ["inzet-drie", () => metGereedschap(metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Inzet met drie uitsnedes" }, { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: DRIE_UITSNEDES }, "0.0.0")],
   ["inzet-open", () => metGereedschap(metGereedschap({ ...voorbeeld("leeg", TAAL), naam: "Inzet met open uitsnede" }, { soort: "inzet" }, "0.0.0"), { soort: "uitsnedes", uitsnedes: [{ vorm: "rechthoek", x: 99, y: 64, l: 122, b: 42, soort: "open" }] }, "0.0.0")],
+  // bouwplan 0.9, ronde 0.9.0, stap G en H (blinde lezer, PDF's): de template Magneetdoos met pen en lus (PN1–PN3)
+  // en met magneetfolie (MF1–MF3), de kaart Magneetdoos met magneetfolie met de folie op het papier (MF2), en het
+  // ontwerp van de matrix waar "klep aandrukken" een andere camera kiest (V274)
+  ["magneetdoos-pen", () => matrix090Magneetdoos().find((c) => c.id === "magneetdoos-sl-pen@standaard")!.maak()],
+  ["magneetdoos-folie", () => matrix090Magneetdoos().find((c) => c.id === "magneetdoos-sl-folie@standaard")!.maak()],
+  ["folie-op-papier", () => ({ ...voorbeeld("magneetFolie", TAAL), sluiting: sluiting090("folie-papier") })],
+  ["klep-andere-camera", () => matrix090Sluiting().find((c) => c.id === "modulair-sl-012@standaard")!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 
