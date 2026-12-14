@@ -3227,5 +3227,13 @@
   "box.klep.venster.tip": "A hole in the lid. At least 15 remains around it; the default is 20.",
   "box.opbouw.magneet": "Magnet {maat} · {paar}",
   "box.opbouw.venster": "Window",
-  "box.opbouw.vensterFolie": "Window · film"
+  "box.opbouw.vensterFolie": "Window · film",
+  "hulpmiddel.magneetfolie.een": "strip of magnetic sheet",
+  "hulpmiddel.magneetfolie.meer": "strips of magnetic sheet",
+  "hulpmiddel.magneetfolieZelfklevend.een": "strip of self-adhesive magnetic sheet",
+  "hulpmiddel.magneetfolieZelfklevend.meer": "strips of self-adhesive magnetic sheet",
+  "melding.pen-lus-plaats": "There is no room for the loop below the front flap: K4 is {K4} high; it must be at least {minimum} and at most {max} high. Make the opening lower or choose a magnet.",
+  "melding.pen-lus-plaats.remedie": "Make the opening lower or choose a magnet.",
+  "melding.folie-tussenlaag": "The layer between the strips is {tussenlaag}; with magnetic sheet it is at most {max}. Put the magnetic sheet on the paper.",
+  "melding.folie-tussenlaag.remedie": "Put the magnetic sheet on the paper."
 }

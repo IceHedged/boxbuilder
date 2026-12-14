@@ -50,8 +50,11 @@ describe("MG1, MM1, MM2: de soort sluiting en de magneet in het ontwerp", () => 
     expect(r.sluiting).toBeUndefined();
     expect(berekenTemplate(met({ soort: "magneet" })).magneet).toEqual(r.magneet);
     expect(berekenTemplate(met({ soort: "geen" })).magneet).toBeUndefined();
-    // V12: de Magneetdoos heeft in 0.8.5 geen pen en lus
-    expect(berekenTemplate(met({ soort: "pen" })).sluiting).toBeUndefined();
+    // V12 gold tot 0.8.8: geen pen en lus. Sinds 0.9.0 (PN1, 28.12, V251; akkoord bij STOP 1) heeft de
+    // Magneetdoos met de soort "pen" een sluiting met pen en lus en geen magneten (tests/h28-090.test.ts).
+    const pen = berekenTemplate(met({ soort: "pen" }));
+    expect(pen.sluiting).toBeDefined();
+    expect(pen.magneet).toBeUndefined();
   });
 
   it("MG1: zonder soort houdt een bestaande kaart het gedrag van 0.8.4 (aantal 0 = geen sluitpennen, SP1)", () => {

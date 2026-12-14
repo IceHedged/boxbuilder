@@ -114,7 +114,8 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   const namen = { wand: wandNaam, klep: klepNaam };
 
   // de inkepingen: het midden op het vlak van de plaat, met de omtrek (MG5: de magneet + 0,5)
-  const ink = m.inkeping;
+  // MF1 (0.9.0): folie heeft geen inkeping en krijgt een eigen recept (`folieRecept`, MF3)
+  const ink = m.inkeping ?? inkepingVan(m);
   const inkKlep = inkepingVan({ ...(m.staal ?? { l: m.l, b: m.b, d: m.d }), vorm: m.vorm });
   const opWand = inWand.map((b): Vec3 => [middenVan([b])[0], middenVan([b])[1], voor]);
   const opKlep = inKlep.map((b): Vec3 => [middenVan([b])[0], klepPlat.max[1], middenVan([b])[2]]);

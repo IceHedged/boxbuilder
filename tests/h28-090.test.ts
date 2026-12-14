@@ -3,11 +3,18 @@
 // rekent de getallen na: de stand van nu met de bestaande kern (de Magneetdoos met magneten, H13), het voorstel met de
 // formules zoals ze in het document staan. De code van de regels komt in stap C (na het akkoord van STOP 1). Ook: de
 // voorlopige besluiten V251–V257 en de stand van 28.6. De schetsen toetst `tests/h25-090.test.ts`.
+// Stap C (na het akkoord van STOP 1): onderaan de tests van de kern zelf (eerst rood): de Magneetdoos met pen en lus
+// en met magneetfolie, het bestand (G21, MT51), de stappen van de handleiding en de blokken in 3D.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rondKarton } from "../src/boxbuilder/kern/afronden";
 import { bouwSluiting, GRENS, LIJMVLAK, LIPJE_BREEDTE, lus, LUS_BREEDTE, PEN, sluitingen, vrijeLengte } from "../src/boxbuilder/kern/bouwstenen/sluiting";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { bouwMagneet, hulpmiddelTekst, magneetBlokken } from "../src/boxbuilder/kern/bouwstenen/magneet";
+import { dekking, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { invarianten } from "../src/boxbuilder/kern/invarianten";
+import type { Ontwerp, Sluiting } from "../src/boxbuilder/kern/ontwerp";
+import { sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 
@@ -279,5 +286,283 @@ describe("MF3: stuklijst, voorblad en recept", () => {
     for (const s of ["`Magneet.paar`", '"folie"', "`Magneet.opPapier`", "Een bestand van 0.8.8 heeft deze waarden niet en opent gelijk"]) expect(v, s).toContain(s);
     // nu: het paar van de Magneetdoos is magneet + magneet
     expect(r.magneet!.paar).toBe("magneet");
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Stap C: de kern (na het akkoord van STOP 1)
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const met = (sluiting: Sluiting, basis: Ontwerp = o): Ontwerp => ({ ...basis, sluiting });
+/** De verplichte velden van een sluiting (H13): het aantal automatisch, de pen 30 lang. */
+const S0 = { aantal: "auto", penLengte: 30 } as const;
+const PEN_LUS: Sluiting = { ...S0, soort: "pen" };
+const FOLIE: Sluiting = { ...S0, soort: "magneet", magneet: { vorm: "blok", l: 10, b: 10, d: 0.5, paar: "folie", symmetrisch: true } };
+const kartonVan = (x: ReturnType<typeof berekenTemplate>, code: string) => {
+  const k = x.karton.find((y) => y.code === code)!;
+  return { maat: [k.lengte, k.breedte], inkepingen: k.inkepingen?.length ?? 0 };
+};
+const ids = (x: Ontwerp) => handleidingStappen(x, berekenTemplate(x)).map((s) => s.id.split(":")[0]);
+
+describe("PN1 (kern): de Magneetdoos met pen en lus", () => {
+  const op = met(PEN_LUS);
+  const rp = berekenTemplate(op);
+
+  it("K4 is afgeleid 45; de andere platen en de buitenmaat blijven gelijk", () => {
+    expect(rp.afgeleid.K4).toBe(45);
+    expect(kartonVan(rp, "K4").maat).toEqual([210.5, 45]);
+    for (const c of ["A", "B", "C", "K1", "K2", "K3"]) expect(kartonVan(rp, c).maat, c).toEqual(kartonVan(r, c).maat);
+    expect(rp.buitenmaat).toEqual(r.buitenmaat);
+    expect(rp.meldingen).toEqual([]);
+  });
+
+  it("geen magneten, geen inkepingen; wel een sluiting met pen, lipje en lus (H13)", () => {
+    expect(rp.magneet).toBeUndefined();
+    expect(rp.hulpmiddelen ?? []).toEqual([]);
+    expect(kartonVan(rp, "B").inkepingen + kartonVan(rp, "K4").inkepingen).toBe(0);
+    expect(rp.sluiting).toMatchObject({ penAan: "K4", lusOp: "B2", rand: 204, vrijeLengte: 24, vastgezet: false, pen: { lengte: 30, breedte: 7, dikte: 3 }, lipje: { breedte: 8, lengte: 49 }, lus: { afstandSneden: 10, snedeLengte: 7, hoogte: 4, breedte: 6 } });
+    expect(rp.sluiting!.posities.map(g)).toEqual(["44,88", "159,12"]);
+  });
+
+  it("3D: de lus ligt op de buitenkant van de voorwand, 15,5 boven haar onderkant en 12 onder de vrije rand van K4", () => {
+    const wand = rp.blokken.find((b) => b.id === "B2")!;
+    const klep = rp.blokken.find((b) => b.id === "K4")!;
+    const blokken = sluitingBlokken(rp);
+    expect(blokken.map((b) => b.id)).toEqual(["pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b"]);
+    const midden = (id: string, as: number) => {
+      const b = blokken.find((x) => x.id === id)!;
+      return (b.min[as]! + b.max[as]!) / 2;
+    };
+    expect(g(klep.min[1]! - wand.min[1]!)).toBe("27,5");
+    for (const n of [1, 2]) {
+      expect(g(midden(`lus${n}`, 1) - wand.min[1]!), `lus${n}`).toBe("15,5");
+      expect(g(klep.min[1]! - midden(`pen${n}`, 1)), `pen${n}`).toBe("12");
+      // de sneden: de pootjes van de lus op 10,5 en 20,5
+      expect([`lus${n}a`, `lus${n}b`].map((id) => g(midden(id, 1) - wand.min[1]!))).toEqual(["10,5", "20,5"]);
+      // op de buitenkant van de voorwand (z naar voren)
+      expect(blokken.find((b) => b.id === `pen${n}`)!.min[2]!).toBeGreaterThanOrEqual(wand.max[2]! - 1e-9);
+      // het lipje: van de vrije rand van K4 24 naar beneden
+      const lip = blokken.find((b) => b.id === `lipje${n}`)!;
+      expect([g(lip.max[1]! - klep.min[1]!), g(lip.max[1]! - lip.min[1]!)]).toEqual(["0", "24"]);
+    }
+    // PN2 (V252): de voorwand is de bron: de plaats telt vanaf haar linkerrand
+    expect(g(midden("lus1", 0) - wand.min[0]!)).toBe("44,88");
+    expect(g(midden("lus2", 0) - wand.min[0]!)).toBe("159,12");
+    expect(g(midden("lus1", 0) - klep.min[0]!)).toBe("48,13");
+  });
+
+  it("de invarianten en de beweging: geen fout", () => {
+    expect(invarianten(rp)).toEqual([]);
+  });
+
+  it("K4 is vrij te geven (MG15); te hoog voor de lus, of lager dan 30: een melding met de waarden", () => {
+    const vast = (K4: number) => berekenTemplate({ ...op, parameters: { ...op.parameters, K4: { waarde: K4, bron: "gebruiker", status: "vastgezet" } } });
+    expect(vast(40).meldingen).toEqual([]);
+    expect(vast(40).afgeleid.K4).toBe(40);
+    expect(vast(72).meldingen).toEqual([{ code: "pen-lus-plaats", waarden: { K4: 72, max: 45, minimum: 30 } }]);
+    expect(vast(25).meldingen).toEqual([{ code: "pen-lus-plaats", waarden: { K4: 25, max: 45, minimum: 30 } }]);
+  });
+
+  it("het aantal en de versleepte plaatsen van H13 gelden (SG6)", () => {
+    expect(berekenTemplate(met({ ...S0, soort: "pen", aantal: 3 })).sluiting!.posities).toHaveLength(3);
+    const vast = berekenTemplate(met({ ...S0, soort: "pen", posities: [50, 150] })).sluiting!;
+    expect([vast.posities, vast.vastgezet]).toEqual([[50, 150], true]);
+    // SP1: 0 sluitingen = geen pen en geen lus; K4 blijft laag (de soort is pen en lus)
+    const nul = berekenTemplate(met({ ...S0, soort: "pen", aantal: 0 }));
+    expect(nul.sluiting).toBeUndefined();
+  });
+
+  it("de soort \"geen\" en de standaard (magneet) veranderen niet (G21)", () => {
+    expect(berekenTemplate(met({ ...S0, soort: "geen" })).afgeleid.K4).toBe(72);
+    expect(berekenTemplate(met({ ...S0, soort: "geen" })).sluiting).toBeUndefined();
+    expect(berekenTemplate(met({ ...S0, soort: "magneet" }))).toEqual(r);
+  });
+});
+
+describe("PN2 (kern): de plaats van de lus", () => {
+  it("Li = 80: één sluiting in het midden van de voorwand", () => {
+    const klein = berekenTemplate(met(PEN_LUS, { ...o, parameters: { ...o.parameters, Li: { waarde: 80, bron: "gebruiker", status: "vastgezet" } } }));
+    expect(klein.sluiting!.posities).toEqual([42]);
+  });
+
+  it("Magneetdoos met lade: K4 zou 15,5 zijn: de melding met de remedie", () => {
+    const lade = berekenTemplate(met(PEN_LUS, voorbeeld("magneetLade", "nl")));
+    expect(lade.afgeleid.K4).toBe(15.5);
+    expect(lade.meldingen.filter((x) => x.code.startsWith("pen-lus"))).toEqual([{ code: "pen-lus-plaats", waarden: { K4: 15.5, max: 15.5, minimum: 30, opening: 29.5 } }]);
+  });
+
+  it("een lage opening in de voorwand: de lus ligt erboven, in het stuk van de wand", () => {
+    // een lade van 10 hoog onderin: de opening loopt tot 9,5 + de tussenbodem
+    const basis = voorbeeld("magneetLade", "nl");
+    const inhoud = structuredClone(basis.modulair!.ruimte.inhoud!);
+    (inhoud["0.0"]![0] as { hoogte: { waarde: number } }).hoogte.waarde = 12;
+    const laag = berekenTemplate(met(PEN_LUS, { ...basis, modulair: { ...basis.modulair!, ruimte: { ...basis.modulair!.ruimte, inhoud } } }));
+    const opening = Math.max(...(laag.modulair!.openingen ?? []).filter((x) => x.kant === "voor").map((x) => x.z1));
+    expect(laag.afgeleid.K4).toBe(rondKarton(Ho - 0.5 - ONDER - opening, "om"));
+    expect(laag.afgeleid.K4).toBeGreaterThanOrEqual(30);
+    expect(laag.meldingen.filter((x) => x.code.startsWith("pen-lus"))).toEqual([]);
+    const s = laag.sluiting!;
+    const wand = laag.blokken.find((b) => b.id === s.lusOp)!;
+    expect(wand, s.lusOp).toBeDefined();
+    const lus = sluitingBlokken(laag).find((b) => b.id === "lus1a")!;
+    // de onderste snede ligt ten minste 10 boven de opening
+    const onder = laag.blokken.find((b) => b.id === "K1")!.max[1]!;
+    expect((lus.min[1]! + lus.max[1]!) / 2 - onder).toBeGreaterThanOrEqual(opening + 10 - 1e-9);
+    expect(invarianten(laag)).toEqual([]);
+  });
+});
+
+describe("PN3 (kern): de stappen van de handleiding", () => {
+  it("10 stappen: de sluiting na het scharnier binnen en vóór de twee binnenkanten", () => {
+    const op = met(PEN_LUS);
+    expect(ids(op)).toEqual(["karton", "bak.skelet", "bak.buiten", "kast.buiten", "kast.binnenScharnier", "kast.sluiting", "bak.binnen", "kast.binnen", "samen.bakOpKast", "klaar"]);
+    const rp = berekenTemplate(op);
+    expect(dekking(op, rp)).toEqual([]);
+    expect(volgordeFouten(op, rp)).toEqual([]);
+  });
+});
+
+describe("MF1, MF1a (kern): de Magneetdoos met magneetfolie", () => {
+  const of = met(FOLIE);
+  const rf = berekenTemplate(of);
+
+  it("één paar stroken van 176,5 × 10 × 0,5, het midden 22 van de vrije rand; geen inkeping", () => {
+    expect(rf.magneet).toMatchObject({ paar: "folie", vorm: "blok", l: 176.5, b: 10, d: 0.5, wand: "B2", klep: "K4", plaatsen: [{ x: 102, y: 22.5 }], inKlep: [{ x: 105.25, y: 22 }], vastgezet: false });
+    expect(rf.magneet!.inkeping).toBeUndefined();
+    expect(kartonVan(rf, "B").inkepingen + kartonVan(rf, "K4").inkepingen).toBe(0);
+    expect(rf.meldingen).toEqual([]);
+  });
+
+  it("de kast is 2 × 0,5 dieper: K1 = K3 = 210,5 × 119,5; K2 en K4 blijven", () => {
+    expect(kartonVan(rf, "K1").maat).toEqual([210.5, 119.5]);
+    expect(kartonVan(rf, "K3").maat).toEqual([210.5, 119.5]);
+    for (const c of ["A", "B", "C", "K2", "K4"]) expect(kartonVan(rf, c).maat, c).toEqual(kartonVan(r, c).maat);
+  });
+
+  it("3D: twee stroken op het bord, tegenover elkaar; geen botsing en geen fout van een invariant", () => {
+    const [opWand, opKlep] = magneetBlokken(rf);
+    const wand = rf.blokken.find((b) => b.id === "B2")!;
+    const klep = rf.blokken.find((b) => b.id === "K4")!;
+    expect([opWand!.id, opWand!.code, opKlep!.id, opKlep!.code]).toEqual(["magneet1", "magneetfolie", "magneet1k", "magneetfolie"]);
+    const maat = (b: typeof wand) => [0, 1, 2].map((i) => g(b.max[i]! - b.min[i]!));
+    expect(maat(opWand!)).toEqual(["176,5", "10", "0,5"]);
+    expect(maat(opKlep!)).toEqual(["176,5", "10", "0,5"]);
+    // op het bord, niet erin
+    expect(opWand!.min[2]!).toBeCloseTo(wand.max[2]!, 6);
+    expect(opKlep!.max[2]!).toBeCloseTo(klep.min[2]!, 6);
+    expect(opWand!.max[2]!).toBeLessThanOrEqual(opKlep!.min[2]! + 1e-9);
+    // recht tegenover elkaar (MG2)
+    for (const i of [0, 1]) expect(opWand!.min[i]!).toBeCloseTo(opKlep!.min[i]!, 6);
+    expect(g(opKlep!.min[0]! - klep.min[0]!)).toBe("17");
+    expect(g(opKlep!.min[1]! - klep.min[1]!)).toBe("17");
+    expect(g(opWand!.min[0]! - wand.min[0]!)).toBe("13,75");
+    expect(invarianten(rf)).toEqual([]);
+  });
+
+  it("de dikte is vrij te geven; de kast volgt", () => {
+    const dik = berekenTemplate(met({ ...S0, soort: "magneet", magneet: { ...FOLIE.magneet!, d: 0.8 } }));
+    // 114,4 + 4 + 1,6 = 120
+    expect(kartonVan(dik, "K1").maat).toEqual([210.5, 120]);
+    expect(dik.magneet!.d).toBe(0.8);
+  });
+
+  it("boven een opening in de voorwand (MG20): Magneetdoos met lade", () => {
+    const lade = berekenTemplate(met(FOLIE, voorbeeld("magneetLade", "nl")));
+    // de opening loopt tot 29,5; de rand van de strook ligt 5 erboven: het midden op 29,5 + 10 = 39,5 → 40
+    expect(lade.magneet!.plaatsen).toEqual([{ x: 102, y: 40 }]);
+    expect(lade.meldingen.filter((x) => /magneet|folie/.test(x.code))).toEqual([]);
+  });
+});
+
+describe("MF2 (kern): de tussenlaag van folie", () => {
+  const invoer = (extra: Partial<Parameters<typeof bouwMagneet>[0]> = {}) =>
+    bouwMagneet({ sluiting: FOLIE, wand: { id: "B2", lengte: 204, hoogte: 72 }, klep: { id: "K4", lengte: 210.5, hoogte: 72 }, vrij: 0.5, t: 2, p: 0.2, l: 0.3, speling: 0.1, ...extra });
+
+  it("buiten de omslag: 0,2 + 0,2 + 0,1 = 0,5: geen melding", () => {
+    const b = invoer();
+    expect(b.magneet.lagen).toEqual({ papier: 0.2, linnen: 0, binnenvel: 0.2, speling: 0.1 });
+    expect(b.magneet.tussenlaag).toBe(0.5);
+    expect(b.meldingen).toEqual([]);
+  });
+
+  it("onder de omslag gesleept (10,5 van de vrije rand): 0,8: de melding met de remedie", () => {
+    const b = invoer({ sluiting: { ...FOLIE, magneet: { ...FOLIE.magneet!, plaatsen: [{ x: 102, y: 11 }] } } });
+    expect(b.magneet.vastgezet).toBe(true);
+    expect(b.magneet.inKlep).toEqual([{ x: 105.25, y: 10.5 }]);
+    expect(b.magneet.tussenlaag).toBe(0.8);
+    expect(b.meldingen).toEqual([{ code: "folie-tussenlaag", waarden: { tussenlaag: 0.8, max: 0.5 } }]);
+  });
+
+  it("papier van 0,3: 0,7: melding", () => {
+    const b = invoer({ p: 0.3 });
+    expect(b.magneet.tussenlaag).toBe(0.7);
+    expect(b.meldingen.map((x) => x.code)).toEqual(["folie-tussenlaag"]);
+  });
+
+  it("op het papier (de remedie): alleen de speling; zelfklevende folie", () => {
+    const b = invoer({ p: 0.3, sluiting: { ...FOLIE, magneet: { ...FOLIE.magneet!, opPapier: true } } });
+    expect(b.magneet.tussenlaag).toBe(0.1);
+    expect(b.magneet.opPapier).toBe(true);
+    expect(b.meldingen).toEqual([]);
+    expect(b.hulpmiddelen).toEqual([{ code: "magneetfolie", lengte: 176.5, breedte: 10, aantal: 2, dikte: 0.5, zelfklevend: true }]);
+  });
+});
+
+describe("MF3 (kern): stuklijst en stappen", () => {
+  it("de regel van de stuklijst, in beide talen", () => {
+    const rf = berekenTemplate(met(FOLIE));
+    expect(rf.hulpmiddelen).toEqual([{ code: "magneetfolie", lengte: 176.5, breedte: 10, aantal: 2, dikte: 0.5 }]);
+    expect(hulpmiddelTekst(rf.hulpmiddelen![0]!, "nl")).toBe("2 stroken magneetfolie 176,5 × 10");
+    expect(hulpmiddelTekst(rf.hulpmiddelen![0]!, "en")).toBe("2 strips of magnetic sheet 176.5 × 10");
+    const zelf = berekenTemplate(met({ ...FOLIE, magneet: { ...FOLIE.magneet!, opPapier: true } }));
+    expect(hulpmiddelTekst(zelf.hulpmiddelen![0]!, "nl")).toBe("2 stroken zelfklevende magneetfolie 176,5 × 10");
+    expect(hulpmiddelTekst(zelf.hulpmiddelen![0]!, "en")).toBe("2 strips of self-adhesive magnetic sheet 176.5 × 10");
+    expect(hulpmiddelTekst({ code: "magneetfolie", lengte: 100, breedte: 10, aantal: 1, dikte: 0.5 }, "nl")).toBe("1 strook magneetfolie 100 × 10");
+  });
+
+  it("onder het papier: 10 stappen zoals met magneten (de stap vóór het bekleden, MG8)", () => {
+    const of = met(FOLIE);
+    expect(ids(of)).toEqual(ids(o));
+    const rf = berekenTemplate(of);
+    expect(dekking(of, rf)).toEqual([]);
+    expect(volgordeFouten(of, rf)).toEqual([]);
+  });
+
+  it("op het papier: de stap komt na het bekleden, vóór \"de bak op de kast\"", () => {
+    const op = met({ ...FOLIE, magneet: { ...FOLIE.magneet!, opPapier: true } });
+    expect(ids(op)).toEqual(["karton", "bak.skelet", "bak.buiten", "bak.binnen", "kast.buiten", "kast.binnenScharnier", "kast.binnen", "bak.magneet", "samen.bakOpKast", "klaar"]);
+    const rp = berekenTemplate(op);
+    expect(dekking(op, rp)).toEqual([]);
+    expect(volgordeFouten(op, rp)).toEqual([]);
+  });
+});
+
+describe("G21, MT51 (kern): het bestand", () => {
+  const rond = (x: Ontwerp) => {
+    const gelezen = leesOntwerp(schrijfOntwerp(x));
+    if (!gelezen.ok) throw new Error(JSON.stringify(gelezen));
+    return gelezen.ontwerp;
+  };
+
+  it("pen en lus en folie (met opPapier) gaan heen en terug door het bestand", () => {
+    expect(rond(met(PEN_LUS)).sluiting).toEqual(PEN_LUS);
+    expect(rond(met(FOLIE)).sluiting).toEqual(FOLIE);
+    const opPapier: Sluiting = { ...FOLIE, magneet: { ...FOLIE.magneet!, opPapier: true } };
+    expect(rond(met(opPapier)).sluiting).toEqual(opPapier);
+    expect(berekenTemplate(rond(met(FOLIE)))).toEqual(berekenTemplate(met(FOLIE)));
+  });
+
+  it("een bestand van 0.8.8 (zonder de nieuwe waarden) opent met dezelfde uitvoer", () => {
+    const oud = rond(o);
+    expect(oud.sluiting).toBeUndefined();
+    expect(berekenTemplate(oud)).toEqual(r);
+    const staal: Sluiting = { ...S0, soort: "magneet", magneet: { vorm: "schijf", l: 10, b: 10, d: 1, paar: "staal", symmetrisch: true } };
+    expect(rond(met(staal)).sluiting).toEqual(staal);
+  });
+
+  it("de magneet op een module (MG22–MG24) kent geen folie (V256)", () => {
+    const tekst = schrijfOntwerp(voorbeeld("sieradendoosVanger", "nl")).replace(/"paar":\s*"magneet"/, '"paar":"folie"');
+    expect(tekst).toContain('"paar":"folie"');
+    expect(leesOntwerp(tekst).ok).toBe(false);
   });
 });

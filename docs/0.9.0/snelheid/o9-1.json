@@ -1,0 +1,39 @@
+{
+ "naam": "o9-1 (ronde 0.9.0, stap C): de generator van H12.2 bij n = 24, voor en na",
+ "test": "tests/h12-vakindeling.test.ts, H12.2 generator > rekentijd n = 24 < 50 ms",
+ "grens_ms": 50,
+ "doel_o9_1_ms": 25,
+ "doel_v239_ms": 12,
+ "voor": {
+  "commit": "cb33b1b0 (v0.8.8)",
+  "snelste_van_5_in_de_volle_run_ms": [18.44, 23.22, 19.39],
+  "alleen_warm_per_aanroep_ms": 18.36,
+  "profiel_eigen_tijd": [" 41.5 %  (anoniem):175", " 14.9 %  varianten:202", " 12.2 %  (garbage collector):0", "  6.0 %  (anoniem):0", "  4.2 %  afstand:200", "  3.4 %  kenmerken:181", "  3.1 %  post:118", "  2.6 %  (anoniem):153"]
+ },
+ "poging_1": {
+  "wat": "V4: de maten één keer en stoppen bij het eerste vak; V5: de tekst van elke maat één keer; V6: de kleinste afstand per kandidaat bijhouden",
+  "alleen_warm_per_aanroep_ms": 11.07,
+  "profiel_eigen_tijd": [" 53.3 %  sleutelVan:182", " 11.4 %  (garbage collector):0", " 10.3 %  varianten:233", "  4.7 %  kenmerken:212", "  3.8 %  kandidaten:147", "  3.6 %  post:118"]
+ },
+ "poging_2": {
+  "wat": "V5: een vingerafdruk (getal) per kandidaat; de sleutel (tekst) alleen bij een gelijke vingerafdruk en in de uitkomst",
+  "alleen_warm_per_aanroep_ms": 4.04,
+  "profiel_eigen_tijd": [" 12.1 %  (anoniem):76", " 11.2 %  (garbage collector):0", " 10.4 %  kandidaten:147", " 10.1 %  kenmerken:236", "  9.6 %  varianten:257", "  9.4 %  sleutelVan:182", "  9.1 %  post:118", "  6.8 %  vakMaten:44"],
+  "snelste_van_5_in_de_volle_run_ms": [7.97, 3.37, 4.34],
+  "npm_test_wandtijd_s": [70.9, 69.5, 73.1],
+  "tests": { "groen": 5223, "overgeslagen": 51, "rood": 0 }
+ },
+ "gelijk": {
+  "aanroepen": 4608,
+  "met_varianten": 3920,
+  "reeks": "8 maten × ts 1,4 / 2 / 2,4 / 3 × 3 regels (vmin, vmax) × n = 1 … 24 × max 8 en 3",
+  "uitkomst": "JSON van de oude en de nieuwe generator letter voor letter gelijk",
+  "blijvende_test": "tests/h12-090.test.ts (288 aanroepen, sha256)"
+ },
+ "mt51": {
+  "vergeleken_met": "cb33b1b0 (v0.8.8)",
+  "fixtures": 49, "kaarten": 30, "voorbeelden": 14,
+  "wat": "berekenTemplate, handleidingStappen en alleBlokken (sha256 van de JSON)",
+  "anders": 0
+ }
+}

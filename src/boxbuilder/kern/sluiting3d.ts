@@ -58,10 +58,16 @@ function ruimte(r: TemplateResultaat) {
   const haaks = dikteAs(P) === neerAs;
   const verst = Math.abs(P.max[neerAs]! - Lmidden) >= Math.abs(P.min[neerAs]! - Lmidden) ? P.max[neerAs]! : P.min[neerAs]!;
   const dichtst = verst === P.max[neerAs]! ? P.min[neerAs]! : P.max[neerAs]!;
-  const klepkant = haaks ? verst : dichtst;
-  const neer = Lmidden < klepkant ? -1 : 1;
-  // S3: de plaatsen langs de rand vanaf het begin van de rand (de kleinste waarde op de as)
-  const begin = Math.min(L.min[randAs]!, P.min[randAs]!);
+  // H28.12, PN1 (bouwplan 0.9, ronde 0.9.0): op de Magneetdoos hangt de klep (K4) vóór het vlak van de lus (de voorwand)
+  // en is zij korter dan de wand: de klepkant is haar vrije rand (de rand het verst van haar scharnier bovenaan), en de
+  // lus ligt daaronder, van de klep af.
+  const voorLus = s.bron === "lus";
+  const Pmidden = (P.min[neerAs]! + P.max[neerAs]!) / 2;
+  const klepkant = voorLus ? (Pmidden >= Lmidden ? P.min[neerAs]! : P.max[neerAs]!) : haaks ? verst : dichtst;
+  const neer = voorLus ? (klepkant < Pmidden ? -1 : 1) : Lmidden < klepkant ? -1 : 1;
+  // S3: de plaatsen langs de rand vanaf het begin van de rand (de kleinste waarde op de as). PN2 (V252): met de voorwand
+  // als bron tellen zij vanaf de linkerrand van de wand (`lusLinks`: het blok is een stuk van de wand, MG20).
+  const begin = voorLus ? L.min[randAs]! - (s.lusLinks ?? 0) : Math.min(L.min[randAs]!, P.min[randAs]!);
   return { s, L, P, d, randAs, neerAs, vlakWaarde, normaal, klepkant, neer, begin };
 }
 

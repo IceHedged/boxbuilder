@@ -3227,5 +3227,13 @@
   "box.klep.venster.tip": "Een gat in het dek. Rondom blijft ten minste 15 staan; de standaard is 20.",
   "box.opbouw.magneet": "Magneet {maat} · {paar}",
   "box.opbouw.venster": "Venster",
-  "box.opbouw.vensterFolie": "Venster · folie"
+  "box.opbouw.vensterFolie": "Venster · folie",
+  "hulpmiddel.magneetfolie.een": "strook magneetfolie",
+  "hulpmiddel.magneetfolie.meer": "stroken magneetfolie",
+  "hulpmiddel.magneetfolieZelfklevend.een": "strook zelfklevende magneetfolie",
+  "hulpmiddel.magneetfolieZelfklevend.meer": "stroken zelfklevende magneetfolie",
+  "melding.pen-lus-plaats": "Er is geen plaats voor de lus onder de voorklep: K4 is {K4} hoog; zij moet ten minste {minimum} en ten hoogste {max} hoog zijn. Maak de opening lager of kies een magneet.",
+  "melding.pen-lus-plaats.remedie": "Maak de opening lager of kies een magneet.",
+  "melding.folie-tussenlaag": "De tussenlaag is {tussenlaag}; bij magneetfolie is dat ten hoogste {max}. Leg de folie op het papier.",
+  "melding.folie-tussenlaag.remedie": "Leg de folie op het papier."
 }

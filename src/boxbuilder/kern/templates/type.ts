@@ -43,6 +43,14 @@ export interface SluitingResultaat {
   pen: { lengte: number; breedte: number; dikte: number };
   lipje: { breedte: number; lengte: number };
   lus: { afstandSneden: number; snedeLengte: number; hoogte: number; breedte: number };
+  /**
+   * H28.12, PN2 (bouwplan 0.9, ronde 0.9.0; V252): de plaat `lusOp` (de voorwand) is de bron: de plaatsen tellen vanaf
+   * haar linkerrand, en de lus ligt op die plaat ónder de vrije rand van de klep `penAan`. Ontbreekt = het gedrag van
+   * H13 (de rand begint bij de kleinste waarde van de pen- en de lusplaat).
+   */
+  bron?: "lus";
+  /** PN2 (zoals MG20): het blok `lusOp` is een stuk van de voorwand; zijn linkerrand ligt zo ver rechts van die van de hele wand. */
+  lusLinks?: number;
 }
 
 /** H28 (vanaf 0.8.5, MM1–MM6): de magneetsluiting, zoals 3D, de stuklijst, de tekeningen en de handleiding hem nodig hebben. */
@@ -52,8 +60,13 @@ export interface MagneetResultaat {
   l: number;
   b: number;
   d: number;
-  /** MG3: magneet + magneet of magneet + staalplaatje. */
-  paar: "magneet" | "staal";
+  /**
+   * MG3: magneet + magneet of magneet + staalplaatje. H28.13, MF1 (0.9.0): "folie" = één paar stroken magneetfolie:
+   * `l` is de lengte van de strook, `b` de breedte en `d` de dikte; `plaatsen` en `inKlep` hebben één midden.
+   */
+  paar: "magneet" | "staal" | "folie";
+  /** MF2 (0.9.0): de folie ligt op het papier (zelfklevend). */
+  opPapier?: boolean;
   /** MG12: de paren spiegelen om het midden van de voorwand. */
   symmetrisch: boolean;
   /** MG2: de voorwand (de bron) en de voorklep (blok-ids). */
@@ -72,8 +85,8 @@ export interface MagneetResultaat {
   inKlep: { x: number; y: number }[];
   /** MG12: de plaatsen zijn getypt of versleept (slotje); de knop Automatisch zet MG13 terug. */
   vastgezet: boolean;
-  /** MG5: de inkeping in de voorwand. */
-  inkeping: { l: number; b: number; diepte: number; rond?: boolean };
+  /** MG5: de inkeping in de voorwand. MF1 (0.9.0): folie heeft geen inkeping (het veld ontbreekt). */
+  inkeping?: { l: number; b: number; diepte: number; rond?: boolean };
   /** MG3: het staalplaatje in de voorklep (alleen bij magneet + staalplaatje). */
   staal?: { l: number; b: number; d: number };
   /** MG7: alle lagen tussen de twee magneten in de dichte stand, plus de speling. */
@@ -134,6 +147,8 @@ export interface Hulpmiddel {
   aantal: number;
   dikte?: number;
   vorm?: "blok" | "schijf";
+  /** H28.13, MF3 (0.9.0): zelfklevende magneetfolie (de folie op het papier, MF2). */
+  zelfklevend?: boolean;
 }
 
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */

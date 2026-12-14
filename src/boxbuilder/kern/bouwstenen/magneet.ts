@@ -6,6 +6,7 @@ import type { Magneet, Sluiting } from "../ontwerp";
 import { prismaBlok, type Blok3D } from "../ruimte";
 import type { Hulpmiddel, MagneetResultaat, TemplateMelding, TemplateResultaat } from "../templates/type";
 import type { Inkeping } from "./karton";
+import { rondKarton } from "../afronden";
 import { LINNEN_OMSLAG } from "./kast";
 import { sluitingen } from "./sluiting";
 
@@ -13,6 +14,13 @@ const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
 /** H28, MG4 (besluit B5): de standaardmagneet: blok 10 × 10 × 1,5, magneet + magneet (MG3, B12), symmetrisch (MG12). */
 export const MAGNEET_STANDAARD: Magneet = { vorm: "blok", l: 10, b: 10, d: 1.5, paar: "magneet", symmetrisch: true };
+
+/** H28.13, MF1 (bouwplan 0.9, ronde 0.9.0): een strook magneetfolie is 10 breed en 0,5 dik (de dikte is vrij te geven). */
+export const FOLIE_STANDAARD = { b: 10, d: 0.5 } as const;
+/** MF1 (V254): de strook blijft 2 buiten de omslag van het linnen (H2.1: 15), aan elk eind en aan de vrije rand. */
+export const FOLIE_BUITEN_OMSLAG = 2;
+/** MF2: bij folie is de tussenlaag ten hoogste 0,5. */
+export const FOLIE_TUSSENLAAG_MAX = 0.5;
 
 /** H28, MG4: de keuzelijst (daarna: eigen maat). Een schijf heeft l = b = de doorsnee. */
 export const MAGNEET_LIJST: readonly Pick<Magneet, "vorm" | "l" | "b" | "d">[] = [
@@ -67,6 +75,8 @@ export interface MagneetGrenzen {
 /** H28, MG1, MG4: de magneet van een sluiting; zonder eigen magneet de standaard. */
 export function magneetVan(s: Sluiting | undefined): Magneet {
   const m = { ...MAGNEET_STANDAARD, ...(s?.magneet ?? {}) };
+  // MF1 (0.9.0): folie is een strook: geen schijf; b = de breedte, d = de dikte
+  if (m.paar === "folie") return { ...m, vorm: "blok" };
   // MG4: een schijf heeft één doorsnee
   return m.vorm === "schijf" ? { ...m, b: m.l } : m;
 }
@@ -79,6 +89,19 @@ export function magneetRand(m: Maat): number {
 /** H28, MG3: het staalplaatje: 4 groter in lengte en breedte (schijf: in doorsnee), even dik als de magneet (V11). */
 export function staalVan(m: Pick<Magneet, "l" | "b" | "d"> & Partial<Magneet>): { l: number; b: number; d: number } {
   return { l: m.l + STAAL_GROTER, b: m.b + STAAL_GROTER, d: m.d };
+}
+
+/** H28.13, MF1a (0.9.0): de dikte van de folie op de voorwand (en op de voorklep); 0 zonder folie. De kast is 2 × zo veel dieper. */
+export function folieDikte(s: Sluiting | undefined): number {
+  return (s?.soort ?? "magneet") === "magneet" && s?.magneet?.paar === "folie" ? magneetVan(s).d : 0;
+}
+
+/**
+ * H28.13, MF1 (V254): de lengte van een strook folie = de vrije rand van de voorklep − 2 × (15 + 2), naar beneden op
+ * 0,5; het midden ligt 15 + breedte ÷ 2 + 2 van de vrije rand.
+ */
+export function folieStrook(klepLengte: number, breedte: number): { lengte: number; midden: number } {
+  return { lengte: rondKarton(klepLengte - 2 * (LINNEN_OMSLAG + FOLIE_BUITEN_OMSLAG), "in"), midden: LINNEN_OMSLAG + breedte / 2 + FOLIE_BUITEN_OMSLAG };
 }
 
 /** H28, MG3: het deel in de voorklep: de tweede magneet of het staalplaatje. */
@@ -206,6 +229,7 @@ export interface MagneetBouw {
  */
 export function bouwMagneet(i: MagneetInvoer): MagneetBouw {
   const m = magneetVan(i.sluiting);
+  if (m.paar === "folie") return bouwFolie(i, m);
   const inKlepDeel = klepDeel(m);
   const maten = { wand: i.wand.lengte, klep: i.klep.lengte, vrij: i.vrij };
   // MG13 automatisch; MG12: een getypte of versleepte plaats is vastgezet (zolang het aantal paren gelijk is, SG6)
@@ -294,6 +318,70 @@ export function bouwMagneet(i: MagneetInvoer): MagneetBouw {
 }
 
 /**
+ * H28.13, MF1–MF3 (bouwplan 0.9, ronde 0.9.0): folie + folie. Eén paar stroken, in de dichte stand recht tegenover
+ * elkaar (MG2): één op de buitenkant van de voorwand, één op de binnenkant van de voorklep. Geen inkeping (MG5 en MG9
+ * vervallen); de strook ligt óp het bord, onder het papier (MG5a, MG8), of met `opPapier` op het papier (MF2).
+ */
+function bouwFolie(i: MagneetInvoer, m: Magneet): MagneetBouw {
+  const { lengte, midden } = folieStrook(i.klep.lengte, m.b);
+  const maten = { wand: i.wand.lengte, klep: i.klep.lengte, vrij: i.vrij };
+  const rand = m.b / 2 + 5;
+  const openingen = i.openingen ?? [];
+  // MF1: de strook ligt midden voor de wand; in de hoogte 22 van de vrije rand, en boven de hoogste opening (MG20)
+  const x = r6(i.wand.lengte / 2);
+  const autoY = Math.max(i.vrij + midden, openingen.length ? Math.ceil(bovenOpeningen(0, rand, openingen) - 1e-9) : 0);
+  // MG12: een getypte of versleepte hoogte is vastgezet; langs de lengte blijft de strook in het midden
+  const vast = m.plaatsen?.length === 1 ? { x, y: m.plaatsen[0]!.y } : undefined;
+  const plaatsen = [vast ?? { x, y: r6(autoY) }];
+  const inKlep = plaatsen.map((p) => plaatsInKlep(p, maten));
+  const meldingen: TemplateMelding[] = [];
+  const p0 = plaatsen[0]!;
+  const k0 = inKlep[0]!;
+  // MG20: de strook ligt over de hele lengte: elke opening in de voorwand telt
+  const hoogste = openingen.length ? Math.max(...openingen.map((o) => o.y1)) : 0;
+  const wandBoven = r6(i.wand.hoogte - p0.y);
+  if (openingen.length && (p0.y < hoogste + rand - 1e-9 || (!vast && wandBoven < rand - 1e-9))) {
+    meldingen.push({ code: "magneet-opening", waarden: { opening: r6(hoogste), y: r6(hoogste + rand), max: r6(i.wand.hoogte - rand) } });
+  } else {
+    // MG6: (breedte ÷ 2 + 5) van de onder- en de bovenrand van de voorwand en van de voorklep
+    const wand = r6(Math.min(p0.y, wandBoven));
+    const klep = r6(Math.min(k0.y, i.klep.hoogte - k0.y));
+    if (wand < rand - 1e-9) meldingen.push({ code: "magneet-rand", waarden: { afstand: wand, minimum: rand } });
+    else if (klep < rand - 1e-9) meldingen.push({ code: "magneet-rand", waarden: { afstand: klep, minimum: rand } });
+  }
+  // MF2: de tussenlaag: het papier van de bak, het binnenvel van de kast en, onder de omslag van het linnen (15 van de
+  // vrije rand en van de zijranden van de klep, H2.1), het linnen. Op het papier: alleen de speling.
+  const opPapier = m.opPapier === true;
+  const onderOmslag = Math.min(k0.y - m.b / 2, k0.x - lengte / 2, i.klep.lengte - k0.x - lengte / 2) < LINNEN_OMSLAG - 1e-9;
+  const lagen = opPapier ? { papier: 0, linnen: 0, binnenvel: 0, speling: r6(i.speling) } : { papier: i.p, linnen: onderOmslag ? i.l : 0, binnenvel: i.p, speling: r6(i.speling) };
+  const tussenlaag = r6(lagen.papier + lagen.linnen + lagen.binnenvel + lagen.speling);
+  if (tussenlaag > FOLIE_TUSSENLAAG_MAX + 1e-9) meldingen.push({ code: "folie-tussenlaag", waarden: { tussenlaag, max: FOLIE_TUSSENLAAG_MAX } });
+  return {
+    magneet: {
+      vorm: "blok",
+      l: lengte,
+      b: m.b,
+      d: m.d,
+      paar: "folie",
+      ...(opPapier ? { opPapier: true } : {}),
+      symmetrisch: true,
+      wand: i.wand.id,
+      klep: i.klep.id,
+      plaatsen,
+      inKlep,
+      vastgezet: vast !== undefined,
+      tussenlaag,
+      lagen,
+      grenzen: { wand: { lengte: i.wand.lengte, hoogte: i.wand.hoogte }, klep: { lengte: i.klep.lengte, hoogte: i.klep.hoogte }, vrij: i.vrij, rand, randKlep: rand },
+    },
+    meldingen,
+    // MF3: de stuklijst onder Hulpmiddelen: lengte × breedte
+    hulpmiddelen: [{ code: "magneetfolie", lengte, breedte: m.b, aantal: 2, dikte: m.d, ...(opPapier ? { zelfklevend: true } : {}) }],
+    inkepingen: { wand: [], klep: [] },
+  };
+}
+
+/**
  * H28, MG4, MG3 (MM6): de regel van een hulpmiddel in de stuklijst, bijv. "4 magneten blok 10 × 10 × 1,5" of
  * "2 staalplaatjes 14 × 14 × 1,5". Een ander hulpmiddel (de mal van de ladekast, GV3) houdt zijn regel.
  */
@@ -304,6 +392,8 @@ export function hulpmiddelTekst(h: Hulpmiddel, taal: Taal): string {
 /** H28, MG4 (MM6): dezelfde regel met de teksten van de aanroeper (het voorblad van de PDF, het resultaatpaneel). */
 export function hulpmiddelRegel(h: Hulpmiddel, tk: { t: (sleutel: string) => string; g: (n: number) => string }): string {
   const g = tk.g;
+  // MF3 (0.9.0): "2 stroken magneetfolie 176,5 × 10"; op het papier: zelfklevende folie
+  if (h.code === "magneetfolie") return `${h.aantal} ${tk.t(`hulpmiddel.magneetfolie${h.zelfklevend ? "Zelfklevend" : ""}.${h.aantal === 1 ? "een" : "meer"}`)} ${g(h.lengte)} × ${g(h.breedte)}`;
   if (h.code !== "magneet" && h.code !== "staal") return `${tk.t(`hulpmiddel.${h.code}`)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
   const naam = tk.t(`hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`);
   const vorm = h.code === "magneet" ? ` ${tk.t(`magneet.vorm.${h.vorm ?? "blok"}`)}` : "";
@@ -329,18 +419,21 @@ export function magneetBlokken(r: Pick<TemplateResultaat, "magneet" | "blokken">
   const klep = r.blokken.find((b) => b.id === m.klep);
   if (!wand || !klep) return [];
   const inKlep = m.staal ?? { l: m.l, b: m.b, d: m.d };
+  // MF1 (0.9.0): folie ligt óp het bord (geen inkeping): buiten op de voorwand, binnen op de voorklep; met `opPapier`
+  // op het papier (0,2 verder van het bord)
+  const folie = m.paar === "folie";
   const blok = (id: string, code: string, plaat: Blok3D, p: Plaats, deel: { l: number; b: number; d: number }, buitenkant: boolean): Blok3D => {
     // MG20: in een strook van de voorwand telt de plaats vanaf de rand van de hele voorwand
     const [dx, dy] = plaat === wand ? [m.wandLinks ?? 0, m.wandOnder ?? 0] : [0, 0];
     const mx = plaat.min[0] + p.x - dx;
     const my = plaat.min[1] + p.y - dy;
     // vlak met het bord: aan de buitenkant (+z) van de voorwand, aan de binnenkant (−z) van de voorklep
-    const [z0, z1] = buitenkant ? [plaat.max[2] - deel.d, plaat.max[2]] : [plaat.min[2], plaat.min[2] + deel.d];
+    const [z0, z1] = folie ? (buitenkant ? [plaat.max[2], plaat.max[2] + deel.d] : [plaat.min[2] - deel.d, plaat.min[2]]) : buitenkant ? [plaat.max[2] - deel.d, plaat.max[2]] : [plaat.min[2], plaat.min[2] + deel.d];
     const basis = m.vorm === "schijf" ? prismaBlok(id, code, "magneet", 2, schijf(mx, my, deel.l / 2), z0, z1) : { id, code, groep: "magneet", min: [mx - deel.l / 2, my - deel.b / 2, z0], max: [mx + deel.l / 2, my + deel.b / 2, z1] };
     return { ...basis, materiaal: "papier", volgt: plaat.id } as Blok3D;
   };
   return m.plaatsen.flatMap((p, n) => [
-    blok(`magneet${n + 1}`, "magneet", wand, p, { l: m.l, b: m.b, d: m.d }, true),
-    blok(`magneet${n + 1}k`, m.staal ? "staal" : "magneet", klep, m.inKlep[n]!, inKlep, false),
+    blok(`magneet${n + 1}`, folie ? "magneetfolie" : "magneet", wand, p, { l: m.l, b: m.b, d: m.d }, true),
+    blok(`magneet${n + 1}k`, folie ? "magneetfolie" : m.staal ? "staal" : "magneet", klep, m.inKlep[n]!, inKlep, false),
   ]);
 }

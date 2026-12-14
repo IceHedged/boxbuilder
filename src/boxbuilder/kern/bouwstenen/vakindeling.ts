@@ -92,6 +92,18 @@ export interface Vakprobleem {
   reden: "te-klein" | "verhouding";
 }
 
+/** H12, V4: is er een vak met een zijde < vmin of een verhouding > 1 : vmax? Zelfde grenzen als `controleer`; stopt bij het eerste vak (O9-1). */
+function heeftProbleem(m: VakMaten, regels: Vakregels): boolean {
+  for (const rij of m.rijen) {
+    for (const v of rij.vakken) {
+      const klein = Math.min(v, rij.maat);
+      const groot = Math.max(v, rij.maat);
+      if (klein < regels.vmin - 1e-9 || groot / klein > regels.vmax + 1e-9) return true;
+    }
+  }
+  return false;
+}
+
 /** H12, V4: elke vakzijde ≥ vmin; verhouding van elk vak ≤ 1 : vmax. */
 export function controleer(vi: Vakindeling, netto: Rechthoek, ts: number, regels: Vakregels): Vakprobleem[] {
   const m = vakMaten(vi, netto, ts);
@@ -169,26 +181,60 @@ function kandidaten(n: number): Vakindeling[] {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** V5: sleutel van de vakken op hun plaats, gelijk na spiegelen in x en y. */
-function sleutelVan(m: VakMaten, netto: Rechthoek): string {
-  const rh = vakRechthoeken(m);
-  const vormen = [
-    (v: VakRechthoek) => [v.x, v.y],
-    (v: VakRechthoek) => [netto.lengte - v.x - v.b, v.y],
-    (v: VakRechthoek) => [v.x, netto.breedte - v.y - v.h],
-    (v: VakRechthoek) => [netto.lengte - v.x - v.b, netto.breedte - v.y - v.h],
-  ];
-  return vormen
-    .map((f) =>
-      rh
-        .map((v) => {
-          const [x, y] = f(v);
-          return `${r1(x!)},${r1(y!)},${r1(v.b)},${r1(v.h)}`;
-        })
-        .sort()
-        .join(";"),
-    )
-    .sort()[0]!;
+/**
+ * V5: sleutel van de vakken op hun plaats, gelijk na spiegelen in x en y.
+ * Per vak "x,y,b,h" op 0,1; de vier spiegelingen (x, y, x en y); de kleinste van de vier gesorteerde lijsten.
+ * O9-1: de tekst van elke maat wordt één keer gemaakt (was vier keer per vak); de sleutel is letter voor letter gelijk.
+ */
+function sleutelVan(rh: VakRechthoek[], netto: Rechthoek): string {
+  const n = rh.length;
+  const a: string[] = new Array<string>(n);
+  const b: string[] = new Array<string>(n);
+  const c: string[] = new Array<string>(n);
+  const d: string[] = new Array<string>(n);
+  for (let i = 0; i < n; i++) {
+    const v = rh[i]!;
+    const maat = `,${r1(v.b)},${r1(v.h)}`;
+    const x0 = r1(v.x);
+    const x1 = r1(netto.lengte - v.x - v.b);
+    const y0 = `,${r1(v.y)}${maat}`;
+    const y1 = `,${r1(netto.breedte - v.y - v.h)}${maat}`;
+    a[i] = x0 + y0;
+    b[i] = x1 + y0;
+    c[i] = x0 + y1;
+    d[i] = x1 + y1;
+  }
+  let kleinste = a.sort().join(";");
+  for (const lijst of [b, c, d]) {
+    const s = lijst.sort().join(";");
+    if (s < kleinste) kleinste = s;
+  }
+  return kleinste;
+}
+
+/**
+ * O9-1: een getal dat gelijk is voor twee indelingen met dezelfde sleutel (V5). Dezelfde maten op 0,1 als in
+ * `sleutelVan`; per spiegeling de som over de vakken (de volgorde telt dus niet); de kleinste van de vier.
+ * Twee indelingen met een verschillend getal hebben zeker een verschillende sleutel. Bij een gelijk getal beslist
+ * de sleutel zelf (`varianten`). Zo is de tekst van de sleutel alleen nodig bij een mogelijke dubbele en in de uitkomst.
+ */
+function vingerafdruk(rh: VakRechthoek[], netto: Rechthoek): number {
+  let a = 0;
+  let b = 0;
+  let c = 0;
+  let d = 0;
+  for (const v of rh) {
+    const maat = Math.imul(Math.round(v.b * 10), 0x3d4d51cb) ^ Math.imul(Math.round(v.h * 10), 0x27d4eb2f);
+    const x0 = Math.imul(Math.round(v.x * 10), 0x1e3779b1);
+    const x1 = Math.imul(Math.round((netto.lengte - v.x - v.b) * 10), 0x1e3779b1);
+    const y0 = Math.imul(Math.round(v.y * 10), 0x05ebca77) ^ maat;
+    const y1 = Math.imul(Math.round((netto.breedte - v.y - v.h) * 10), 0x05ebca77) ^ maat;
+    a += (x0 ^ y0) >>> 0;
+    b += (x1 ^ y0) >>> 0;
+    c += (x0 ^ y1) >>> 0;
+    d += (x1 ^ y1) >>> 0;
+  }
+  return Math.min(a, b, c, d);
 }
 
 interface Kenmerken {
@@ -197,8 +243,7 @@ interface Kenmerken {
 }
 
 /** V6: regelmaat en kenmerken van een kandidaat. */
-function kenmerken(m: VakMaten): Kenmerken {
-  const rh = vakRechthoeken(m);
+function kenmerken(m: VakMaten, rh: VakRechthoek[]): Kenmerken {
   const opp = rh.map((v) => v.b * v.h);
   const spreiding = Math.log(Math.max(...opp) / Math.min(...opp));
   const verhouding = rh.reduce((s, v) => s + Math.abs(Math.log(v.b / v.h)), 0) / rh.length;
@@ -211,22 +256,39 @@ function kenmerken(m: VakMaten): Kenmerken {
   };
 }
 
-const afstand = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
+/** V6: afstand tussen twee vectoren van kenmerken (vijf getallen, zie `kenmerken`). */
+const afstand = (a: number[], b: number[]) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!, a[3]! - b[3]!, a[4]! - b[4]!);
 
 /** H12.2, V1–V8: hoogstens 8 varianten voor n vakken; leeg = geen indeling mogelijk (V8). */
 export function varianten(n: number, netto: Rechthoek, ts: number, regels: Vakregels = STANDAARD_VAKREGELS, max = 8): Variant[] {
   if (n < 1 || n > 24) return [];
-  const gezien = new Set<string>();
-  const geldig: (Variant & { vector: number[] })[] = [];
+  // V5, O9-1: per vingerafdruk de geldige kandidaten; de sleutel (tekst) alleen als twee kandidaten hetzelfde getal hebben
+  const gezien = new Map<number, number[]>();
+  const geldig: (Omit<Variant, "sleutel"> & { sleutel?: string; rh: VakRechthoek[]; vector: number[] })[] = [];
   for (const vi of kandidaten(n)) {
-    // V4
-    if (controleer(vi, netto, ts, regels).length > 0) continue;
+    // V4 (O9-1: de maten één keer berekenen; stoppen bij het eerste vak dat niet voldoet)
     const m = vakMaten(vi, netto, ts);
+    if (heeftProbleem(m, regels)) continue;
     // V5
-    const sleutel = sleutelVan(m, netto);
-    if (gezien.has(sleutel)) continue;
-    gezien.add(sleutel);
-    const k = kenmerken(m);
+    const rh = vakRechthoeken(m);
+    const afdruk = vingerafdruk(rh, netto);
+    const zelfde = gezien.get(afdruk);
+    let sleutel: string | undefined;
+    if (zelfde) {
+      sleutel = sleutelVan(rh, netto);
+      let dubbel = false;
+      for (const j of zelfde) {
+        const g = geldig[j]!;
+        g.sleutel ??= sleutelVan(g.rh, netto);
+        if (g.sleutel === sleutel) {
+          dubbel = true;
+          break;
+        }
+      }
+      if (dubbel) continue;
+      zelfde.push(geldig.length);
+    } else gezien.set(afdruk, [geldig.length]);
+    const k = kenmerken(m, rh);
     geldig.push({
       vakindeling: vi,
       maten: m,
@@ -237,29 +299,42 @@ export function varianten(n: number, netto: Rechthoek, ts: number, regels: Vakre
       },
       sleutel,
       score: k.score,
+      rh,
       vector: k.vector,
     });
   }
   if (geldig.length === 0) return [];
   // V6: eerst de meest regelmatige; daarna steeds de grootste afstand tot de gekozen varianten
   const volgorde = geldig.map((_, i) => i).sort((a, b) => geldig[a]!.score - geldig[b]!.score || a - b);
-  const gekozen = [volgorde[0]!];
-  while (gekozen.length < Math.min(max, geldig.length)) {
+  // O9-1: de kleinste afstand tot de gekozen varianten wordt per kandidaat bijgehouden (was: bij elke keuze opnieuw
+  // tot alle gekozen varianten). De uitkomst is gelijk: het minimum van dezelfde afstanden, in dezelfde volgorde.
+  const eerste = volgorde[0]!;
+  const gekozen = [eerste];
+  const isGekozen = new Uint8Array(geldig.length);
+  isGekozen[eerste] = 1;
+  const dichtst = new Float64Array(geldig.length).fill(Infinity);
+  let laatste = eerste;
+  const aantal = Math.min(max, geldig.length);
+  while (gekozen.length < aantal) {
+    const vLaatste = geldig[laatste]!.vector;
     let beste = -1;
     let besteAfstand = -1;
     for (const i of volgorde) {
-      if (gekozen.includes(i)) continue;
-      const d = Math.min(...gekozen.map((j) => afstand(geldig[i]!.vector, geldig[j]!.vector)));
+      if (isGekozen[i]) continue;
+      const d = Math.min(dichtst[i]!, afstand(geldig[i]!.vector, vLaatste));
+      dichtst[i] = d;
       if (d > besteAfstand + 1e-12) {
         beste = i;
         besteAfstand = d;
       }
     }
     gekozen.push(beste);
+    isGekozen[beste] = 1;
+    laatste = beste;
   }
   return gekozen.map((i) => {
-    const { vector: _, ...variant } = geldig[i]!;
-    return variant;
+    const g = geldig[i]!;
+    return { vakindeling: g.vakindeling, maten: g.maten, label: g.label, sleutel: g.sleutel ?? sleutelVan(g.rh, netto), score: g.score };
   });
 }
 

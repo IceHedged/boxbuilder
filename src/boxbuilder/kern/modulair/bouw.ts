@@ -80,6 +80,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
   // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
   const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
+  // H28.12, PN2 (bouwplan 0.9, ronde 0.9.0): de lus van pen en lus ligt in het stuk van de voorwand boven de opening
+  const sluiting = basis.sluiting ? sluitingInStuk(basis.sluiting, basis.blokken, wanden.blokken) : undefined;
   // MG22, MG25 (bouwplan 0.8.7): de ladevangers: de magneten in de achterwand van de lade en in de achtergrens
   const vanger = bouwVangers(mod.plan.lades ?? [], [...wanden.blokken, ...mod.blokken], t, p);
   // MG23, MG24 (bouwplan 0.8.7, stap I): de magneten op de kleppen, dekseltjes en deurtjes, na de ladevangers
@@ -103,6 +105,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
     ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades] } : {}),
     ...(magneet ? { magneet } : {}),
+    ...(sluiting ? { sluiting } : {}),
     ...(vanger.vangers.length ? { vangers: vanger.vangers } : {}),
     // KP4, KP7 (bouwplan 0.8.6): de kleppen draaien om hun linnen scharnier
     ...(mod.scharnieren.length ? { scharnieren: [...(basis.scharnieren ?? []), ...mod.scharnieren] } : {}),
@@ -132,6 +135,25 @@ function magneetInStuk(m: NonNullable<TemplateResultaat["magneet"]>, oud: Blok3D
   const stuk = stukken.find(binnen) ?? stukken.find((b) => b.id === `${m.wand}.boven`);
   if (!stuk) return m;
   return { ...m, wand: stuk.id, wandOnder: r6(stuk.min[1] - wand.min[1]), wandLinks: r6(stuk.min[0] - wand.min[0]) };
+}
+
+/**
+ * H28.12, PN2 (bouwplan 0.9, ronde 0.9.0; zoals MG20): de voorwand is na een opening een of meer stukken. De lus ligt in
+ * het stuk dat het midden van elke lus bevat (bij een volle opening: de strook boven); de plaatsen blijven op de hele
+ * voorwand gemeten (`lusLinks`).
+ */
+function sluitingInStuk(s: NonNullable<TemplateResultaat["sluiting"]>, oud: Blok3D[], nieuw: Blok3D[]): NonNullable<TemplateResultaat["sluiting"]> {
+  if (nieuw.some((b) => b.id === s.lusOp)) return s;
+  const wand = oud.find((b) => b.id === s.lusOp);
+  const klep = oud.find((b) => b.id === s.penAan);
+  if (!wand || !klep) return s;
+  const stukken = nieuw.filter((b) => b.id.startsWith(`${s.lusOp}.`) || b.stuk === s.lusOp);
+  // PN1: het midden van de lus ligt (vrije lengte − 12) onder de vrije rand van de klep
+  const y = klep.min[1] - (s.vrijeLengte - 12);
+  const binnen = (b: Blok3D) => s.posities.every((x) => wand.min[0] + x >= b.min[0] - EPS && wand.min[0] + x <= b.max[0] + EPS) && y >= b.min[1] - EPS && y <= b.max[1] + EPS;
+  const stuk = stukken.find(binnen) ?? stukken.find((b) => b.id === `${s.lusOp}.boven`);
+  if (!stuk) return s;
+  return { ...s, lusOp: stuk.id, lusLinks: r6(stuk.min[0] - wand.min[0]) };
 }
 
 /** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */

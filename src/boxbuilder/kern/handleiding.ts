@@ -218,10 +218,10 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
 
 // ------------------------------------------------------------------ planning (BV1, BV2, BV5, BV7)
 
-type Taak = { soort: "fase"; o: string; f: number } | { soort: "samen"; s: Samenvoeging } | { soort: "sluiting"; delen: string[] } | { soort: "vanger"; index: number; paar: number };
+type Taak = { soort: "fase"; o: string; f: number } | { soort: "samen"; s: Samenvoeging } | { soort: "sluiting"; delen: string[] } | { soort: "vanger"; index: number; paar: number } | { soort: "folie" };
 
 /** BV7: de volgorde volgt uit de onderdelen, de fases van BV2 en de samenvoegingen. */
-function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[], magneet?: { wand: string; klep: string }, vangers: { wand: string; lade: string; paren: number }[] = []): Taak[] {
+function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[], magneet?: { wand: string; klep: string; opPapier?: boolean }, vangers: { wand: string; lade: string; paren: number }[] = []): Taak[] {
   const idx = new Map(onderdelen.map((o, i) => [o.id, i]));
   const taken: { taak: Taak; sleutel: string; na: string[]; prio: [number, number] }[] = [];
   const fk = (o: string, f: number) => `${o}#${f}`;
@@ -262,7 +262,14 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
   }
   // H28, MG8: de magneet zit in de voorklep vóór de voorklep op het linnen komt: buiten bekleden (fase 3) van het
   // onderdeel met de voorklep komt na fase 2 van het onderdeel met de voorwand (daar staat de magneetstap)
-  if (magneet && magneet.wand !== magneet.klep) taken.find((t) => t.sleutel === fk(magneet.klep, 3))?.na.push(fk(magneet.wand, 2));
+  if (magneet && !magneet.opPapier && magneet.wand !== magneet.klep) taken.find((t) => t.sleutel === fk(magneet.klep, 3))?.na.push(fk(magneet.wand, 2));
+  // H28.13, MF2, MF3 (bouwplan 0.9, ronde 0.9.0): de folie op het papier komt ná het bekleden van de twee onderdelen
+  // (fase 7) en vóór de samenvoeging waarin de voorwand en de voorklep samenkomen ("de bak op de kast")
+  if (magneet?.opPapier) {
+    const delen = [...new Set([magneet.wand, magneet.klep])];
+    taken.push({ taak: { soort: "folie" }, sleutel: "folie", na: delen.map((o) => fk(o, 7)), prio: [Math.max(...delen.map((o) => idx.get(o) ?? 0)), 7.2] });
+    for (const t of taken) if (t.taak.soort === "samen" && delen.every((d) => (t.taak as { s: Samenvoeging }).s.delen.includes(d))) t.na.push("folie");
+  }
   // MG22, MG25 (bouwplan 0.8.7): de ladevanger per paar, met de twee platen nog los: vóór het skelet van het onderdeel
   // met de achtergrens en van de lade (het papier dekt de magneten later af)
   vangers.forEach((v, index) => {
@@ -395,7 +402,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     vangerEerst.add(k);
     return { wand: vanBlok.get(v.wand) ?? "", lade: vanBlok.get(v.lade) ?? "", paren: eerste ? v.inLade.length : 0, herhaling: vangerAantal.get(k)! };
   });
-  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep } : undefined, vangers)) {
+  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep, ...(r.magneet?.opPapier ? { opPapier: true } : {}) } : undefined, vangers)) {
+    if (taak.soort === "folie") {
+      // MF3: de stap folie op het papier (zelfklevend), bij het onderdeel met de voorwand
+      const x = onderdelen.find((d) => d.id === magneetWand)!;
+      stap(x, 7, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      continue;
+    }
     if (taak.soort === "vanger") {
       const v = r.vangers![taak.index]!;
       const lade = onderdelen.find((d) => d.id === vangers[taak.index]!.lade);
@@ -530,7 +543,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       if (onder.length) stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw: [], codes: [], scharnieren: onder, nieuw: strokenVan(onder) });
       // H28, MG8: de magneet komt vóór het bekleden van zijn plaat (zoals het scharnier onder het papier, N49): na het
       // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
-      if (r.magneet && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
     }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
@@ -784,7 +797,7 @@ export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[
   // H28, MG8: de magneetstap komt vóór buiten bekleden van de voorwand (fase 2, hierboven) en vóór de stap waarin de
   // voorklep op het linnen komt
   const magneetStap = stappen.find((z) => z.magneet);
-  if (r.magneet && magneetStap) {
+  if (r.magneet && magneetStap && !r.magneet.opPapier) {
     const klepCode = r.blokken.find((b) => b.id === r.magneet!.klep)?.code;
     const klepStap = klepCode ? stappen.find((z) => z.soort !== "karton" && z.bouw.includes(klepCode)) : undefined;
     if (klepStap && klepStap.nummer < magneetStap.nummer) fouten.push(`magneet (stap ${magneetStap.nummer}) na de voorklep ${klepCode} (stap ${klepStap.nummer})`);
