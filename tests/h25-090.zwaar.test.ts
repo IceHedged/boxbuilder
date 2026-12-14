@@ -16,6 +16,7 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { handleidingLui, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
+import { labelFoutenVan } from "../src/boxbuilder/teken/labelcontrole";
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 
 const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
@@ -78,13 +79,14 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
     expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(23);
   }, 120000);
 
-  it("VT1: elk vouwbeeld heeft vouwsymbolen: 670 tekens (354 kwart, 316 half); 0 boogpijlen (was 675)", () => {
+  it("VT1: elk vouwbeeld heeft vouwsymbolen: 660 tekens (356 kwart, 304 half) na V262 (stap B: 670); 0 boogpijlen (was 675)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
     expect(vouw.filter((b) => !b.vouwen?.length)).toEqual([]);
     expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(0);
     const hoeken = tel(vouw.flatMap((b) => b.vouwen!), (v) => String(Math.abs(v.hoek)));
-    expect(hoeken).toEqual({ "90": 354, "180": 316 });
-    expect(rij("VT1")).toContain("670 vouwsymbolen (354 met een kwartboog, 316 met een halve boog)");
+    // stap E, V262: de omslag achter het strookje over de bovenrand vouwt niet meer terug (per rand één vouwlijn)
+    expect(hoeken).toEqual({ "90": 356, "180": 304 });
+    expect(rij("VT1")).toContain("660 vouwsymbolen (356 met een kwartboog, 304 met een halve boog)");
   }, 120000);
 
   it("VT2: BC41 geeft 0 fouten op de 15 voorbeelden; geen ander beeld heeft een vouwlijn", () => {
@@ -145,11 +147,14 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
 });
 
 describe("HT1: Doos met venster, stap 11", () => {
-  it("de klep is 8 stukken met één code; in 11c en 11d ligt het vel P10 erop; 11f snijdt in, flap 17", () => {
+  it("de klep is 8 stukken met één code; in 11c en 11d ligt het vel P10 erop en is de klep één vlak (HT1, stap E); 11f snijdt in, flap 17", () => {
     for (const id of ["11a", "11c", "11d", "11f"]) {
       const b = beeld("venster", id);
       const stukken = b.delen.filter((d) => d.blok.id.startsWith("KL1a-g"));
-      expect(stukken, id).toHaveLength(8);
+      // HT1 (stap E): onder het vel dat nog niet is ingesneden (11b–11e) is de plaat één blok zonder gat
+      const onderVel = id === "11c" || id === "11d";
+      expect(stukken, id).toHaveLength(onderVel ? 1 : 8);
+      expect(stukken.filter((d) => d.blok.stuk), id).toHaveLength(onderVel ? 0 : 8);
       expect(stukken.filter((d) => d.code === "KL1"), id).toHaveLength(1);
       expect(b.actieNaam, id).toMatchObject({ code: "P10" });
     }
@@ -183,9 +188,11 @@ describe("HT2: de proefbeelden van de magneten en de stip in de loep", () => {
   }, 60000);
 });
 
-describe("HT3: de labels (nulmeting van stap B)", () => {
+describe("HT3: de labels (nulmeting van stap B; stap E: 0)", () => {
   const tk = teksten("nl");
   /** De paren van labels die dichter dan 1 mm bij elkaar liggen, per beeld. */
+  const opLijn: string[] = [];
+  const bc39: string[] = [];
   function dicht(naam: Naam): { id: string; a: string; b: string; d: number }[] {
     const { m } = geval(naam);
     const uit: { id: string; a: string; b: string; d: number }[] = [];
@@ -193,8 +200,12 @@ describe("HT3: de labels (nulmeting van stap B)", () => {
       for (const { beeld: b, kader } of kadersVanStap(s)) {
         const v: BeeldVerslag = { teksten: [], hindernissen: [] };
         beeldSvg(b, { ...tekenInstelling(m, tk, kader), verslag: v, alleenPlaats: true });
+        opLijn.push(...v.teksten.filter((x) => x.op).map((x) => `${naam} ${b.id}: "${x.tekst}" op ${x.op!.join()}`));
+        bc39.push(...labelFoutenVan(b.id, v).map((f) => `${naam}: ${f}`));
         for (const [i, p] of v.teksten.entries())
           for (const q of v.teksten.slice(i + 1)) {
+            // HT3 b: twee regels van één label (de naam van een vel boven "op B") tellen als één label
+            if (p.groep !== undefined && p.groep === q.groep) continue;
             const dx = Math.max(p.vak.x0 - q.vak.x1, q.vak.x0 - p.vak.x1, 0);
             const dy = Math.max(p.vak.y0 - q.vak.y1, q.vak.y0 - p.vak.y1, 0);
             const d = Math.hypot(dx, dy);
@@ -204,7 +215,7 @@ describe("HT3: de labels (nulmeting van stap B)", () => {
     return uit;
   }
 
-  it("nulmeting (stap B): 171 paren van labels dichter dan 1 mm bij elkaar, in 142 van de 1279 beelden; met het vouwsymbool 175 in 146", () => {
+  it("stap E: 0 paren van labels dichter dan 1 mm, 0 labels op een lijn, BC39 0 (nulmeting stap B: 171 paren in 142 van de 1279 beelden; met het vouwsymbool 175 in 146)", () => {
     let paren = 0;
     let metPaar = 0;
     for (const [naam] of NAMEN) {
@@ -212,14 +223,24 @@ describe("HT3: de labels (nulmeting van stap B)", () => {
       paren += x.length;
       metPaar += new Set(x.map((p) => p.id)).size;
     }
-    // stap E, VT1: de labels wijken voor het vouwsymbool; vier paren meer. HT3 (hierna in stap E) brengt het naar 0.
-    expect([paren, metPaar]).toEqual([175, 146]);
+    // stap E, VT1: de labels wijken voor het vouwsymbool; vier paren meer (175 in 146). HT3 brengt het naar 0.
+    expect([paren, metPaar]).toEqual([0, 0]);
+    // HT3 a: geen label op de rand van een deel, op een maatlijn of op een middenlijn (was: 681 beelden)
+    expect(opLijn).toEqual([]);
+    expect(bc39).toEqual([]);
     expect(rij("HT3")).toContain("171 paren van labels dichter dan 1 mm bij elkaar, in 142 van de 1279 beelden");
   }, 180000);
 
-  it("Doos met luikjes 27c: \"KL1\" en \"KS1\" liggen 0,11 mm van elkaar", () => {
-    const paar = dicht("luikjes").find((p) => p.id === "27c" && [p.a, p.b].sort().join() === "KL1,KS1")!;
-    expect(paar.d.toFixed(2)).toBe("0.11");
+  it("Doos met luikjes 27c: \"KL1\" en \"KS1\" liggen ten minste 1 mm van elkaar (was 0,11 mm)", () => {
+    const { m } = geval("luikjes");
+    const s = m.stappen.find((x) => x.beelden.some((b) => b.id === "27c"))!;
+    const { beeld: b, kader } = kadersVanStap(s).find((x) => x.beeld.id === "27c")!;
+    const v: BeeldVerslag = { teksten: [], hindernissen: [] };
+    beeldSvg(b, { ...tekenInstelling(m, tk, kader), verslag: v, alleenPlaats: true });
+    const [kl, ks] = ["KL1", "KS1"].map((c) => v.teksten.find((x) => x.soort === "code" && x.tekst === c)!.vak);
+    const d = Math.hypot(Math.max(kl!.x0 - ks!.x1, ks!.x0 - kl!.x1, 0), Math.max(kl!.y0 - ks!.y1, ks!.y0 - kl!.y1, 0));
+    expect(d).toBeGreaterThanOrEqual(1 - 1e-6);
+    expect(rij("HT3")).toContain('"KL1" en "KS1" liggen 0,11 mm van elkaar; nieuw: ten minste 1 mm');
   }, 60000);
 
   it("Magneetdoos met inzet 7b: de codes B, C, A, B, C: 5 platen, 5 codes", () => {
@@ -241,14 +262,14 @@ describe("HT5 en HT7: drogen en de kolom NODIG (Sieradendoos met ladevanger, Doo
   }, 60000);
 });
 
-describe("HT6: de vellen (nu zonder voet en zonder schaal)", () => {
+describe("HT6: de vellen (stap E: met voet en schaal; was zonder)", () => {
   const vellen = (naam: Naam) => {
     const { o, r } = geval(naam);
     const h = handleidingLui(o, r, "nl");
     return { paginas: h.paginas.length, vellen: h.paginas.filter((p) => p.deel !== "handleiding").map((p) => p.maak()) };
   };
 
-  it("Doos met venster: 58 pagina's; de vellen zijn pagina 35 tot en met 58: 24 vellen, 0 met een voet of een schaal", () => {
+  it("Doos met venster: 58 pagina's; de vellen zijn pagina 35 tot en met 58: 24 vellen, 24 met een voet en een schaal (was 0)", () => {
     const { o, r } = geval("venster");
     const h = handleidingLui(o, r, "nl");
     expect(h.paginas).toHaveLength(58);
@@ -257,16 +278,18 @@ describe("HT6: de vellen (nu zonder voet en zonder schaal)", () => {
     expect(v.every((p) => p.deel !== "handleiding")).toBe(true);
     expect(v).toHaveLength(24);
     const svg = v.map((p) => p.maak());
-    expect(svg.filter((s) => /pagina \d+ van \d+/.test(s))).toHaveLength(0);
-    expect(svg.filter((s) => /Schaal 1:\d/.test(s))).toHaveLength(0);
+    svg.forEach((s, i) => expect(s, `vel ${i + 1}`).toContain(`Doos met venster · Boxbuilder · pagina ${35 + i} van 58`));
+    // V265: een vel dat groter getekend is dan het is, heeft "Schaal n:1"
+    expect(svg.filter((s) => /Schaal (1:\d|\d[\d,]*:1)/.test(s))).toHaveLength(24);
+    expect(svg.filter((s) => /Schaal \d[\d,]*:1</.test(s)).length).toBeGreaterThan(0);
     // de handleiding zelf heeft de voet wel
     expect(h.paginas[1]!.maak()).toContain("Doos met venster · Boxbuilder · pagina 2 van 58");
   }, 120000);
 
-  it("Sieradendoos met ladevanger: \"ST1.1\" en \"MB1.1\" op het vel (de zin schrijft ST1a)", () => {
+  it("Sieradendoos met ladevanger: \"ST1a\" en \"MB1a\" op het vel, zoals de zin (was \"ST1.1\" en \"MB1.1\")", () => {
     const tekst = vellen("sieradendoosVanger").vellen.join("\n");
-    for (const c of ["ST1.1", "MB1.1"]) expect(tekst, c).toContain(`>${c}<`);
-    expect(tekst).not.toContain(">ST1a<");
+    for (const c of ["ST1a", "MB1a"]) expect(tekst, c).toContain(`>${c}<`);
+    for (const c of ["ST1.1", "MB1.1"]) expect(tekst, c).not.toContain(`>${c}<`);
   }, 120000);
 });
 

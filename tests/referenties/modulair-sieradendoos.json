@@ -731,7 +731,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2.boven", "C2"],
-      "geest": ["C1"]
+      "geest": ["C1", "B2.boven"]
      }
     }
    ]
@@ -2101,7 +2101,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ac12a91b451808b9",
+  "hash": "2acbd188940769ae",
   "stappen": 27,
   "beelden": 109,
   "fouten": []

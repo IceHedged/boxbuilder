@@ -2,8 +2,11 @@
 // code, een rollabel, een naam, een vaknummer, het getal van een maat) raakt geen symbool, geen loep, geen vierkantje van
 // een loep, geen pijl en geen ander label; de lijn van een naam (of van een code naast haar deel) eindigt op het eigen
 // deel. De kern kent geen SVG: de proef krijgt deze controle van de tekenlaag (zoals BC22 het aantal regels). Zonder DOM.
+// HT3 (H25.13, bouwplan 0.9, ronde 0.9.0; alleen de kaarten met `herzien`: het verslag is `streng`): (a) een label ligt
+// ook niet op de getekende rand van een deel, op een maatlijn of op een middenlijn; (b) tussen twee labels is ten
+// minste 1 mm lucht (twee regels van één label tellen als één); (d) één plaat heeft ten hoogste één code.
 import type { Beeld, Beeldmodel } from "../kern/instructie/handeling";
-import { beeldSvg, type BeeldTeken, type BeeldVerslag, type Vak } from "./beeld";
+import { beeldSvg, LABEL_LUCHT, type BeeldTeken, type BeeldVerslag, type LijnSoort, type Vak } from "./beeld";
 import type { HandleidingTeksten } from "./handleiding";
 import { kadersVanStap, tekenInstelling } from "./stapblad";
 
@@ -54,6 +57,17 @@ const NAAM: Record<BeeldVerslag["hindernissen"][number]["soort"], string> = {
   nummer: "het nummer van een pijl",
 };
 
+const LIJN: Record<LijnSoort, string> = {
+  rand: "de rand van een deel",
+  geestrand: "de rand van een doorzichtig deel",
+  maatlijn: "een maatlijn",
+  middenlijn: "een middenlijn",
+  verwijslijn: "de korte lijn van een maat of een nummer",
+};
+
+/** De afstand tussen twee vakken (0: zij raken of overlappen). */
+const afstand = (a: Vak, b: Vak): number => Math.hypot(Math.max(a.x0 - b.x1, b.x0 - a.x1, 0), Math.max(a.y0 - b.y1, b.y0 - a.y1, 0));
+
 /** BC39 voor één beeld met zijn verslag. */
 export function labelFoutenVan(id: string, v: BeeldVerslag): string[] {
   const fouten: string[] = [];
@@ -72,7 +86,16 @@ export function labelFoutenVan(id: string, v: BeeldVerslag): string[] {
       if (!raak && h.lijn) raak = h.lijn.slice(1).some((e, j) => lijnDoorVak(h.lijn![j]!, e, vak));
       if (raak) fouten.push(`beeld ${id}: ${wat} raakt ${NAAM[h.soort]}`);
     }
-    for (const y of teksten.slice(i + 1)) if (raakt(vak, krimp(y.vak))) fouten.push(`beeld ${id}: ${wat} raakt ${y.soort} "${y.tekst}"`);
+    for (const y of teksten.slice(i + 1)) {
+      if (raakt(vak, krimp(y.vak))) fouten.push(`beeld ${id}: ${wat} raakt ${y.soort} "${y.tekst}"`);
+      // HT3 b: 1 mm lucht; de twee regels van één label (de naam van een vel boven "op B") tellen als één label
+      else if (v.streng && !(x.groep !== undefined && x.groep === y.groep) && afstand(x.vak, y.vak) < LABEL_LUCHT - 1e-6)
+        fouten.push(`beeld ${id}: ${wat} ligt minder dan ${LABEL_LUCHT} mm van ${y.soort} "${y.tekst}"`);
+      // HT3 d: één plaat, ten hoogste één code
+      if (v.streng && x.soort === "code" && y.soort === "code" && x.deel !== undefined && x.deel === y.deel) fouten.push(`beeld ${id}: de plaat ${x.deel} heeft twee codes ("${x.tekst}" en "${y.tekst}")`);
+    }
+    // HT3 a: geen label op een getekende lijn
+    if (v.streng) for (const op of x.op ?? []) fouten.push(`beeld ${id}: ${wat} ligt op ${LIJN[op]}`);
     // de lijn van een naam (en van een code naast haar deel) eindigt op het eigen deel; V229: ligt het deel
     // nergens vooraan, dan oordeelt BC2 of BC2b (het deel is niet te zien), niet BC39
     if (x.lijn && x.eigenDelen && x.eindDelen && !x.eindDelen.some((d) => x.eigenDelen!.includes(d)))

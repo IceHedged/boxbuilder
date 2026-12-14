@@ -1069,7 +1069,7 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL1a-g1", "KL1a-g2", "KL1a-g3", "KL1a-g4", "KL1a-g5", "KL1a-g6", "KL1a-g7", "KL1a-g8", "KS1a"]
+      "rest": ["KL1a-g1", "KS1a"]
      }
     },
     {
@@ -1080,8 +1080,8 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL1a-g1", "KL1a-g2", "KL1a-g3", "KL1a-g4", "KL1a-g5", "KL1a-g6", "KL1a-g7", "KL1a-g8", "KS1a"],
-      "geest": ["KL1a-g1", "KL1a-g3", "KL1a-g4", "KL1a-g5", "KL1a-g6", "KL1a-g8"]
+      "rest": ["KL1a-g1", "KS1a"],
+      "geest": ["KL1a-g1"]
      }
     },
     {
@@ -1092,8 +1092,8 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL1a-g1", "KL1a-g2", "KL1a-g3", "KL1a-g4", "KL1a-g5", "KL1a-g6", "KL1a-g7", "KL1a-g8", "KS1a"],
-      "geest": ["KL1a-g1", "KL1a-g2", "KL1a-g3", "KL1a-g6", "KL1a-g7", "KL1a-g8"]
+      "rest": ["KL1a-g1", "KS1a"],
+      "geest": ["KL1a-g1"]
      }
     },
     {
@@ -1104,7 +1104,7 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "actie": ["KL1a-g1", "KL1a-g2", "KL1a-g3", "KL1a-g4", "KL1a-g5", "KL1a-g6", "KL1a-g7", "KL1a-g8", "KS1a"]
+      "actie": ["KL1a-g1", "KS1a"]
      }
     },
     {
@@ -1436,7 +1436,7 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL2a-g1", "KL2a-g2", "KL2a-g3", "KL2a-g4", "KL2a-g5", "KL2a-g6", "KL2a-g7", "KL2a-g8", "KS2a"]
+      "rest": ["KL2a-g1", "KS2a"]
      }
     },
     {
@@ -1447,8 +1447,8 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL2a-g1", "KL2a-g2", "KL2a-g3", "KL2a-g4", "KL2a-g5", "KL2a-g6", "KL2a-g7", "KL2a-g8", "KS2a"],
-      "geest": ["KL2a-g1", "KL2a-g3", "KL2a-g4", "KL2a-g5", "KL2a-g6", "KL2a-g8"]
+      "rest": ["KL2a-g1", "KS2a"],
+      "geest": ["KL2a-g1"]
      }
     },
     {
@@ -1459,8 +1459,8 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["KL2a-g1", "KL2a-g2", "KL2a-g3", "KL2a-g4", "KL2a-g5", "KL2a-g6", "KL2a-g7", "KL2a-g8", "KS2a"],
-      "geest": ["KL2a-g1", "KL2a-g2", "KL2a-g3", "KL2a-g6", "KL2a-g7", "KL2a-g8"]
+      "rest": ["KL2a-g1", "KS2a"],
+      "geest": ["KL2a-g1"]
      }
     },
     {
@@ -1471,7 +1471,7 @@
       "kijk": "boven-achter-links"
      },
      "delen": {
-      "actie": ["KL2a-g1", "KL2a-g2", "KL2a-g3", "KL2a-g4", "KL2a-g5", "KL2a-g6", "KL2a-g7", "KL2a-g8", "KS2a"]
+      "actie": ["KL2a-g1", "KS2a"]
      }
     },
     {
@@ -2051,7 +2051,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "f28cd4f93985d9ee",
+  "hash": "7c61c06ca84a85c7",
   "stappen": 28,
   "beelden": 107,
   "fouten": []

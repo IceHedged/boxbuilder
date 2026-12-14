@@ -21,9 +21,10 @@ import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { grijsbordKeuze, grijsbordPerDikte, plaatLabels, stukNaam } from "../src/boxbuilder/kern/kartonindeling";
 import { teksten, uitslagdeelNaam } from "../src/boxbuilder/pdf/handleiding";
 import { MAAT_LUCHT, opmaakAftekening, tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
-import { beeldSvg, PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg } from "../src/boxbuilder/teken/beeld";
+import { beeldSvg, LABEL_LUCHT, PIJL, symboolPlaatsen, VOUW, vouwPlaatsen, vouwSvg, WITTE_RAND, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
+import { labelFoutenVan } from "../src/boxbuilder/teken/labelcontrole";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
-import { nodigKolom, nodigSchaal, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
+import { kadersVanStap, nodigKolom, nodigSchaal, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { DROGEN_TEKST, symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
@@ -717,6 +718,121 @@ describe("HT1 (stap E): de plaat met een gat onder een vel is één vlak", () =>
     pasCameraToe(m);
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.id === "11c")!;
     expect(b.delen.filter((d) => d.blok.code === "KL1" && d.blok.stuk)).toHaveLength(8);
+  });
+});
+
+describe("HT3 (stap E): een label ligt vrij, strenger", () => {
+  const tk = teksten("nl");
+  /** De beelden van één stap in hun kader, met de camera, en het verslag van de tekening (BC39). */
+  function stap(naam: string, id: string, herzien = true) {
+    const m = kopie(modelVan(naam));
+    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => b.id === id));
+    pasCameraToe(m);
+    return kadersVanStap(m.stappen[0]!).map(({ beeld, kader }) => {
+      const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
+      const svg = beeldSvg(beeld, { ...tekenInstelling(m, tk, kader), herzien, verslag });
+      return { id: beeld.id, verslag, svg };
+    });
+  }
+  const afstand = (a: BeeldVerslag["teksten"][number], b: BeeldVerslag["teksten"][number]) => Math.hypot(Math.max(a.vak.x0 - b.vak.x1, b.vak.x0 - a.vak.x1, 0), Math.max(a.vak.y0 - b.vak.y1, b.vak.y0 - a.vak.y1, 0));
+  const vak = { x0: 10, x1: 14, y0: 10, y1: 13.4 };
+  const tekst = (t: string, dx: number, meer: Partial<BeeldVerslag["teksten"][number]> = {}): BeeldVerslag["teksten"][number] => ({ tekst: t, soort: "code", vak: { ...vak, x0: vak.x0 + dx, x1: vak.x1 + dx }, ...meer });
+
+  it("BC39 (a): een label op een rand, een maatlijn of een middenlijn is een fout; alleen in een streng verslag (G22)", () => {
+    const teksten = [tekst("A", 0, { op: ["rand"] }), tekst("B", 20, { op: ["maatlijn", "middenlijn"] }), tekst("C", 40, { op: ["geestrand"] })];
+    expect(labelFoutenVan("1a", { teksten, hindernissen: [], streng: true })).toEqual([
+      'beeld 1a: code "A" ligt op de rand van een deel',
+      'beeld 1a: code "B" ligt op een maatlijn',
+      'beeld 1a: code "B" ligt op een middenlijn',
+      'beeld 1a: code "C" ligt op de rand van een doorzichtig deel',
+    ]);
+    expect(labelFoutenVan("1a", { teksten, hindernissen: [] })).toEqual([]);
+  });
+
+  it("BC39 (b): twee labels op minder dan 1 mm zijn een fout; op 1 mm niet; twee regels van één label niet", () => {
+    expect(LABEL_LUCHT).toBe(1);
+    const fout = (dx: number, a = {}, b = {}) => labelFoutenVan("1a", { teksten: [tekst("A", 0, a), tekst("B", dx, b)], hindernissen: [], streng: true });
+    expect(fout(4.5)).toEqual(['beeld 1a: code "A" ligt minder dan 1 mm van code "B"']);
+    expect(fout(5)).toEqual([]);
+    expect(fout(4.1, { groep: "papier:P1" }, { groep: "papier:P1", soort: "naam" })).toEqual([]);
+    expect(fout(4.1, { groep: "papier:P1" }, { groep: "papier:P2" })).toHaveLength(1);
+    // zoals 0.8.8: raken is een fout, ook zonder HT3; 0,5 mm lucht is dat op een oude kaart niet
+    expect(fout(3)).toEqual(['beeld 1a: code "A" raakt code "B"']);
+    expect(labelFoutenVan("1a", { teksten: [tekst("A", 0), tekst("B", 4.5)], hindernissen: [] })).toEqual([]);
+  });
+
+  it("BC39 (d): één plaat met twee codes is een fout; twee platen met dezelfde code niet (V246)", () => {
+    const fout = (a: string, b: string) => labelFoutenVan("7b", { teksten: [tekst("B", 0, { deel: a }), tekst("B", 20, { deel: b })], hindernissen: [], streng: true });
+    expect(fout("wand1", "wand1")).toEqual(['beeld 7b: de plaat wand1 heeft twee codes ("B" en "B")']);
+    expect(fout("wand1", "wand3")).toEqual([]);
+  });
+
+  it("HT3 a: Magneetdoos met inzet 3a: \"B\" ligt naast de middenlijn (was erop); geen label op een lijn", () => {
+    const [nieuw] = stap("magneetInzet", "3a");
+    const [oud] = stap("magneetInzet", "3a", false);
+    expect(nieuw!.id).toBe("3a");
+    expect(nieuw!.verslag.streng).toBe(true);
+    expect(nieuw!.verslag.teksten.filter((x) => x.op)).toEqual([]);
+    expect(labelFoutenVan("3a", nieuw!.verslag)).toEqual([]);
+    // G22: zonder `herzien` staat "B" waar zij stond; het verslag is niet streng en noemt geen lijnen
+    expect(oud!.verslag.streng).toBeUndefined();
+    expect(oud!.verslag.teksten.some((x) => x.op)).toBe(false);
+    const b = (v: BeeldVerslag) => v.teksten.filter((x) => x.tekst === "B").map((x) => [x.vak.x0, x.vak.y0].map((n) => Math.round(n * 10) / 10).join());
+    expect(b(nieuw!.verslag)).not.toEqual(b(oud!.verslag));
+    // een code vervalt niet
+    const codes = (v: BeeldVerslag) => v.teksten.filter((x) => x.soort === "code").map((x) => x.tekst).sort();
+    expect(codes(nieuw!.verslag)).toEqual(codes(oud!.verslag));
+  });
+
+  it("HT3 a, b: Lege basisdoos, bak buiten bekleden (3a–3f): geen label op een lijn, 1 mm lucht, elke code van 0.8.8 staat er nog", () => {
+    const nieuw = stap("leeg", "3a");
+    const oud = stap("leeg", "3a", false);
+    expect(nieuw.map((x) => x.id)).toEqual(["3a", "3b", "3c", "3d", "3e", "3f"]);
+    for (const [i, { id, verslag }] of nieuw.entries()) {
+      expect(labelFoutenVan(id, verslag), id).toEqual([]);
+      for (const [k, x] of verslag.teksten.entries()) for (const y of verslag.teksten.slice(k + 1)) if (x.groep === undefined || x.groep !== y.groep) expect(afstand(x, y), `${id} ${x.tekst} ${y.tekst}`).toBeGreaterThanOrEqual(LABEL_LUCHT - 1e-6);
+      const codes = (v: BeeldVerslag) => v.teksten.filter((x) => x.soort === "code").map((x) => x.tekst).sort();
+      for (const c of codes(oud[i]!.verslag)) expect(codes(verslag), `${id} ${c}`).toContain(c);
+    }
+    // past een label niet, dan staat het naast het deel met een korte lijn (BT12): "op C" in 3d
+    const opC = nieuw[3]!.verslag.teksten.filter((x) => x.soort === "label" && x.lijn);
+    expect(opC.map((x) => x.tekst)).toEqual(["op C"]);
+    expect(nieuw[3]!.svg).toContain('data-labellijn="1"');
+    expect(oud[3]!.svg).not.toContain("data-labellijn");
+  });
+
+  it("HT3 b: de naam van een vel boven \"op A\" is één label van twee regels (Lege basisdoos 4a)", () => {
+    const [a] = stap("leeg", "4a");
+    const naam = a!.verslag.teksten.find((x) => x.soort === "naam" && x.tekst === "P2")!;
+    const op = a!.verslag.teksten.find((x) => x.soort === "label" && x.groep === naam.groep)!;
+    expect(op.tekst).toBe("op A");
+    expect(naam.groep).toMatch(/^papier:/);
+    // de naam staat boven het label, op minder dan 1 mm; BC39 keurt dat goed
+    expect(naam.vak.y1).toBeLessThanOrEqual(op.vak.y0 + 1e-6);
+    expect(afstand(naam, op)).toBeLessThan(LABEL_LUCHT);
+    expect(labelFoutenVan("4a", a!.verslag)).toEqual([]);
+  });
+
+  it("HT3 c: een label op een arcering heeft een witte rand van 0,4 mm (Lege basisdoos 3a: \"P1\" op de lijm); een code op karton niet", () => {
+    expect(WITTE_RAND).toBe(0.4);
+    const [a] = stap("leeg", "3a");
+    const wit = [...a!.svg.matchAll(/<text [^>]*data-witte-rand="1">([^<]*)<\/text>\s*(<text [^>]*>)/g)];
+    expect(wit.map((x) => x[1])).toEqual(["P1"]);
+    expect(wit[0]![0]).toContain('fill="#ffffff" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"');
+    // de tekst zelf volgt direct op haar witte rand, op dezelfde plaats
+    expect(wit[0]![2]).toContain('data-naam="P1"');
+    const plek = (x: string) => /x="([\d.]+)" y="([\d.]+)"/.exec(x)!.slice(1, 3).join();
+    expect(plek(wit[0]![0])).toBe(plek(wit[0]![2]!));
+    // G22: een oude kaart heeft geen witte rand
+    expect(stap("leeg", "3a", false)[0]!.svg).not.toContain("data-witte-rand");
+  });
+
+  it("HT3 d: Magneetdoos met inzet 7b: 5 platen, 5 codes; geen plaat heeft 2 codes (V246: B en B zijn twee platen)", () => {
+    const b = stap("magneetInzet", "7b").find((x) => x.id === "7b")!;
+    const codes = b.verslag.teksten.filter((x) => x.soort === "code");
+    expect(codes.map((x) => x.tekst).sort()).toEqual(["A", "B", "B", "C", "C"]);
+    expect(new Set(codes.map((x) => x.deel)).size).toBe(5);
+    expect(labelFoutenVan("7b", b.verslag)).toEqual([]);
   });
 });
 

@@ -80,10 +80,13 @@ describe("HS21: symbolen, pijlen en materialen van de beelden", () => {
     expect(r).toContain("Magneetdoos met inzet: 11 symbolen in de beelden (aandrukken, controleer, drogen, haaks, lijm, meet na, merk, omdraaien, ril, snijden, × n)");
     expect(r).toContain("4 pijlsoorten (recht, boog, zigzag, draai); 4 stalen (grijsbord, papier, linnen, vouwkarton)");
   });
-  it("Lege basisdoos: 5 symbolen, 3 pijlsoorten, geen vouwkarton (3 stalen)", () => {
+  it("Lege basisdoos: 5 symbolen, 2 pijlsoorten en het vouwsymbool (0.9.0; was 3 pijlsoorten), geen vouwkarton (3 stalen)", () => {
     const m = vb("leeg");
     expect(symbolen(m)).toEqual(["aandrukken", "drogen", "haaks", "lijm", "snijden"]);
-    expect(pijlen(m)).toEqual(["boog", "recht", "zigzag"]);
+    // bouwplan 0.9, ronde 0.9.0 (VT1): een vouw heeft het vouwsymbool, geen boogpijl; de Lege basisdoos heeft geen
+    // klap en geen proef, dus geen boogpijl meer (2 pijlsoorten en het vouwsymbool)
+    expect(pijlen(m)).toEqual(["recht", "zigzag"]);
+    expect(beelden(m).some((b) => b.vouwen?.length)).toBe(true);
     expect(rij("HS21")).toContain("Lege basisdoos: 5 symbolen in de beelden; de legenda toont de 9 vaste; 3 stalen");
   });
 });
@@ -106,14 +109,18 @@ describe("HS23: een maat uit het midden", () => {
 });
 
 describe("HS19, HS28 (V100): twee-openingen, stap 3", () => {
-  it("nu 8 beelden (3a–3h) met één kijkrichting; in 3e de omslagen, de overlap en de laatste wand: 6 pijlen", () => {
+  it("nu 8 beelden (3a–3h) met één kijkrichting; in 3e de omslagen, de overlap en de laatste wand: 7 vouwlijnen (0.9.0, VT1; was 6 pijlen)", () => {
     const m = model("twee", () => modulaireVoorbeelden().find((c) => c.id === "modulair-twee-openingen@standaard")!.maak());
     const stap = vanStap(m, 3);
     expect(stap.map((b) => b.id)).toEqual(["3a", "3b", "3c", "3d", "3e", "3f", "3g", "3h"]);
     expect(new Set(stap.map((b) => b.camera)).size).toBe(1);
     const e = stap[4]!;
     expect(e.zin.sleutel).toBe("beeld.omslagBinnenOpeningen");
-    expect(e.pijlen).toHaveLength(6);
+    // bouwplan 0.9, ronde 0.9.0 (VT1): één vouwsymbool per vouwlijn in plaats van één boogpijl per paneel
+    expect(e.pijlen).toHaveLength(0);
+    expect(e.soort).toBe("vouwen");
+    expect(e.vouwen).toHaveLength(7);
+    expect(e.vouwen!.map((v) => v.nummer).filter((n) => n !== undefined)).toEqual([1, 2]);
     expect(stap[5]!.zin.sleutel).toBe("beeld.flapOmslag");
     expect(rij("HS19")).toContain("nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen");
   });
