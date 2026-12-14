@@ -218,4 +218,48 @@ describe("G-6 (HS28, V282): het nummer van de volgorde staat in de legenda, ook 
     const zonder = { ...m, stappen: m.stappen.map((s) => ({ ...s, beelden: s.beelden.map((b) => ({ ...b, vouwen: b.vouwen?.map(({ nummer: _n, ...v }) => v) })) })) };
     expect(legendaPagina(zonder as never, teksten("nl") as never, [], "voet")).not.toContain("data-legenda-nummer");
   });
+  it("paginacontrole (stap H): met twaalf regels symbolen staan zij ten minste 6 mm uit elkaar (Doos met luikjes met magneet)", () => {
+    // (was 4,9 mm: de regel van V282 erbij maakte er twaalf; de zin over de tafel sloot zonder wit aan)
+    const svg = legendaPagina(modelVan("luikjesMagneet"), teksten("nl") as never, [], "voet");
+    const yVan = (tekst: string) => Number(new RegExp(`<text x="[^"]+" y="([^"]+)"[^>]*>${tekst.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}<`).exec(svg)![1]);
+    const eerste = yVan(nl["symbool.lijm"]);
+    const laatste = yVan(nl["legenda.nummer"]);
+    expect((laatste - eerste) / 11).toBeGreaterThanOrEqual(6);
+    expect(laatste).toBeLessThanOrEqual(194);
+  });
+});
+
+describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt op het dichtstbijzijnde stuk van het deel", () => {
+  const tk = teksten("nl");
+  function naamlijnen(herzien: boolean) {
+    const m: Beeldmodel = structuredClone(modelVan("luikjesMagneet", false));
+    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => b.zin.sleutel === "beeld.steunFlappen")).slice(0, 1);
+    pasCameraToe(m);
+    return kadersVanStap(m.stappen[0]!)
+      .filter(({ beeld }) => beeld.zin.sleutel === "beeld.steunFlappen")
+      .flatMap(({ beeld, kader }) => {
+        const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
+        beeldSvg(beeld, { ...tekenInstelling(m, tk, kader), herzien, verslag });
+        return verslag.teksten.filter((x) => x.soort === "naam" && x.lijn).map((x) => ({ ...x, codes: verslag.teksten.filter((c) => c.soort === "code") }));
+      });
+  }
+  const lengte = (l: readonly [{ x: number; y: number }, { x: number; y: number }]) => Math.hypot(l[1].x - l[0].x, l[1].y - l[0].y);
+  it("Doos met luikjes met magneet 23d: de lijn van P7 gaat naar de flap naast de tekst (< 8 mm), niet over de plaat naar de verste flap", () => {
+    const nieuw = naamlijnen(true);
+    expect(nieuw.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(lengte(nieuw[0]!.lijn!)).toBeLessThan(8);
+    // de lijn eindigt op het vel zelf (HS26)
+    expect(nieuw[0]!.eindDelen!.some((d) => nieuw[0]!.eigenDelen!.includes(d))).toBe(true);
+    // zij loopt niet onder de code van de plaat door (binnen 3 mm van het vak van ST1)
+    const [a, e] = nieuw[0]!.lijn!;
+    for (const c of nieuw[0]!.codes)
+      for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+        const p = { x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f };
+        expect(p.x > c.vak.x0 - 3 && p.x < c.vak.x1 + 3 && p.y > c.vak.y0 - 3 && p.y < c.vak.y1 + 3, c.tekst).toBe(false);
+      }
+    // G22: zonder `herzien` het oude eindpunt (het grootste stuk)
+    const oud = naamlijnen(false);
+    expect(oud.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(lengte(oud[0]!.lijn!)).toBeGreaterThan(20);
+  });
 });

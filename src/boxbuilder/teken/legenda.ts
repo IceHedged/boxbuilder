@@ -111,7 +111,9 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const rijen = symbolen.length + (nummers ? 1 : 0);
   const nieuw = pijlSoorten.length > 4 || rijen > 9;
   // (zes regels pijlen: 15,5 mm per regel, zodat de symbolen eronder passen)
-  const pijlStap = nieuw ? (pijlSoorten.length > 5 ? 15.5 : 19) : 23;
+  // Paginacontrole 0.9.0 (stap H): ook bij meer dan tien regels symbolen (met de regel van V282 erbij worden het er twaalf):
+  // anders staan zij 4,9 mm uit elkaar en sluit de zin over de tafel zonder wit aan op de laatste regel.
+  const pijlStap = nieuw ? (pijlSoorten.length > 5 || rijen > 10 ? 15.5 : 19) : 23;
   const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
   const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
   const symMaat = Math.min(5.6, symStap - 0.6);

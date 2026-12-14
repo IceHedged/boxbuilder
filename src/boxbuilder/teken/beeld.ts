@@ -886,6 +886,21 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
           // HT3 a, b (alleen `herzien`): ook net buiten elke rand van het deel; liefst vrij van lijnen en niet op een ander deel
           const naast = (streng ? [...r0.slice(0, 4), ...buitenRanden(qs, w), ...r0.slice(4)] : r0).map(klem);
           c = (streng ? (naast.find((p) => vrijOp(p) && !opAnderDeel(p, qs)) ?? naast.find((p) => vrijOp(p))) : undefined) ?? naast.find((p) => vrijOp(p, false)) ?? naast[0]!;
+          // HT3, V268, V286 (bouwplan 0.9, stap H, paginacontrole; alleen `herzien`): heeft het deel meer stukken (een vel
+          // met twee flappen aan weerszijden van een plaat), dan eindigt de lijn op het stuk dat het dichtst bij de tekst
+          // ligt: zij loopt niet dwars over de plaat en door haar code naar het verste stuk
+          if (streng && qs.length > 1) {
+            const eigenNaam = [...new Set(act.map(sleutel))];
+            const cc = c;
+            const ver = (p: P2) => Math.hypot(p.x - cc.x, p.y - cc.y);
+            for (const q of [...qs].sort((a, e) => opp2(e) - opp2(a)).slice(0, 8)) {
+              if (q === groot) continue;
+              const m = zwaartepunt(q);
+              if (!m || ver(m) >= ver(c0)) continue;
+              const p = zichtbaarPunt([q], eigenNaam, m);
+              if (!nergens.has(p) && ver(p) < ver(c0)) c0 = p;
+            }
+          }
           // HT3, V280 (bouwplan 0.9, stap G, blinde lezer G-5; alleen `herzien`): de lijn van een naam begint aan de rand
           // van de tekst (met 0,2 mm lucht), niet in haar midden: zij loopt niet door haar eigen letters (zoals de lijn
           // van een code, 0.8.8). Ligt het punt op het deel in het vak van de tekst, dan is er geen lijn.
