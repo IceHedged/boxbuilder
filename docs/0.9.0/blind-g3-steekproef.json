@@ -1,0 +1,167 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "ladedoos",
+    "pagina": "06.svg",
+    "stap": "bak.buiten:bak.buiten",
+    "kop": "Bak buiten bekleden",
+    "beeld": "3d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1)."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Plak de tweede strook op K4, binnen de lijnen, met het merk naar de plaat."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "17.svg",
+    "stap": "magneetsteun.dekseltje.buiten:dekseltje.magneetsteun",
+    "kop": "Magneetsteun buiten bekleden",
+    "beeld": "14d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd de magneetsteun rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20c",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Vouw het vel over de bovenrand en wrijf aan."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7c",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "magneetPen",
+    "pagina": "08.svg",
+    "stap": "schotten.bak.buiten:schotten",
+    "kop": "Schotten (bak) buiten bekleden",
+    "beeld": "4d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "magneetdoos-pen",
+    "pagina": "10.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "6e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Sluit de doos: de lus gaat over de pen."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Plak een strook folie op B2, binnen de lijnen, en druk aan."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm het lipje met de pen op K4; het lipje is 24 mm."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "theedoosMagneet",
+    "pagina": "22.svg",
+    "stap": "magneetvlak.dekseltje.buiten:dekseltje.magneetvlak",
+    "kop": "Magneetvlak buiten bekleden",
+    "beeld": "18d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Til het deel op. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "magneetdoos-pen",
+    "pagina": "10.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "6d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm het lipje met de pen op K4; het lipje is 24 mm."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd de aanslag rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg AS1a plat op het vel, op de merktekens."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "luikjesMagneet",
+    "pagina": "26.svg",
+    "stap": "aanslag.deurtje.buiten:deurtje.aanslag",
+    "kop": "Aanslag bekleden",
+    "beeld": "20a",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Leg vel P18 plat, lijmkant boven, en smeer het in."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Sluit de doos: de lus gaat over de pen."
+  }
+]

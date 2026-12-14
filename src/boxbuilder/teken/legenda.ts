@@ -106,7 +106,8 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const pijlSoorten: (PijlSoort | "vouw")[] = inhoud.pijlen.flatMap((p) => (p === "boog" && inhoud.vouw ? (["vouw", p] as const) : [p]));
   const symbolen = inhoud.symbolen;
   // HS28 (bouwplan 0.8.8, K8): het nummer bij een pijl (volgorde) als laatste regel, alleen als de handleiding het gebruikt
-  const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined)));
+  // V282 (bouwplan 0.9, stap G, blinde lezer G-6): sinds VT1 staat het nummer aan de boog van een vouwsymbool (V263): ook dan
+  const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined) || !!b.vouwen?.some((v) => v.nummer !== undefined)));
   const rijen = symbolen.length + (nummers ? 1 : 0);
   const nieuw = pijlSoorten.length > 4 || rijen > 9;
   // (zes regels pijlen: 15,5 mm per regel, zodat de symbolen eronder passen)
@@ -122,7 +123,9 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     if (soort === "vouw") {
       // VT1: de vouwlijn (streep-punt, in de actiekleur) en de boog om haar midden (plat om, naar je toe)
       uit.push(beeldSvg(voorbeeld({ vouwen: [{ van: [-12, 2, 20], naar: [52, 2, 20], vanaf: [0, 0, 1], hoek: -180, paneel: [20, 2, 8] }], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }));
-      breek(tk.t("legenda.vouw"), PAGINA.b - BLAD.marge - (X + 37), 3).slice(0, 2).forEach((r, i) => uit.push(tekst(X + 37, y + 10 + i * 3.9, r, 3)));
+      // (V284, stap G: de zin noemt ook de gestreepte boog van VT1 c; drie regels, de eerste iets hoger)
+      const regels = breek(tk.t("legenda.vouw"), PAGINA.b - BLAD.marge - (X + 37), 3).slice(0, 3);
+      regels.forEach((r, i) => uit.push(tekst(X + 37, y + (regels.length > 2 ? 8 : 10) + i * 3.9, r, 3)));
       return;
     }
     const klein = pijlStap < 19;

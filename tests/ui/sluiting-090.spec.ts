@@ -55,9 +55,20 @@ test("PN1, PN2: Magneetdoos → Pen en lus: twee sluitingen op 44,9 en 159,1; pe
   await expect(p.getByTestId("sluiting-plaatsen")).toContainText("65, 139");
   await expect(p.getByTestId("sluiting-slot")).toBeVisible();
 
-  // ongedaan maken: eerst het slepen, dan de soort
-  await ongedaan(page);
+  // ongedaan maken: eerst het slepen, dan de soort.
+  // OM1 (bouwplan 0.8.4): wijzigingen binnen 400 ms rust zijn één stap. Op een snelle machine is het slepen één stap; op de
+  // trage machine van de CI kost een muisbeweging meer dan 400 ms en is het slepen een stap per beweging (run van
+  // 21051c45: na één keer ongedaan maken stond de pen op 50 en op 60). De test telt daarom tot de 8 bewegingen (V285).
+  await rust(page);
+  let terug = 0;
+  for (; terug < 8; terug++) {
+    await ongedaan(page);
+    const klaar = await expect(p.getByTestId("sluiting-plaatsen")).toContainText("44,9, 159,1", { timeout: 1500 }).then(() => true, () => false);
+    if (klaar) break;
+  }
+  expect(terug, "het slepen is ten hoogste 8 stappen (één per muisbeweging)").toBeLessThan(8);
   await expect(p.getByTestId("sluiting-plaatsen")).toContainText("44,9, 159,1");
+  await expect(p.getByTestId("sluiting-soort-pen")).toBeChecked();
   await ongedaan(page);
   await expect(p.getByTestId("sluiting-soort-magneet")).toBeChecked();
   await expect(p.getByLabel("Hoogte")).toHaveCount(2);
@@ -89,9 +100,14 @@ test("MF1, MF2: Magneetdoos → paar Magneetfolie: twee stroken 176,5 × 10, tus
   await dikte.fill("0.8");
   await dikte.blur();
   await expect(status).toContainText("210,5 × 120 × 76,5");
+  // V285: 0,8 is een eigen stap (rust), dan 9 → 1,5. Zonder de rust hing het van de machine af of de twee wijzigingen
+  // één stap waren (OM1: 400 ms): op de CI (run van 0768feba) stond na één keer ongedaan maken 0,8 in het veld.
+  await rust(page);
   await dikte.fill("9");
   await dikte.blur();
   await expect(dikte).toHaveValue("1.5");
+  await ongedaan(page);
+  await expect(dikte).toHaveValue("0.8");
   await ongedaan(page);
   await expect(dikte).toHaveValue("0.5");
   await expect(status).toContainText("210,5 × 119,5 × 76,5");

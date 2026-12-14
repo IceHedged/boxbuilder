@@ -467,6 +467,10 @@ export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, 
     naDrogenSnijden: [],
     flappen: [],
     looprichting: "y",
+    // V278 (bouwplan 0.9, stap G, tweede lezer): het vel begint op de strook van de plaat (de zijde op de rand y = 0), ook
+    // als de achterkant van het uitstek groter is: dan ligt de T van het vel in het beeld op de T van de plaat (was: de
+    // plaat op het eind van het vel, de twee T's tegen elkaar in). Het punt ligt in het langste stuk strook naast het uitstek.
+    basis: { x: u.van - SCHOT_FLAP >= lengte - SCHOT_FLAP - u.tot ? (SCHOT_FLAP + u.van) / 2 : (u.tot + lengte - SCHOT_FLAP) / 2, y: ws / 2 },
   });
 }
 

@@ -88,23 +88,30 @@ describe("HS18 (V209): het vel van de aanslag met uitstek ligt in het beeld op d
     expect(b.zin.sleutel).toBe("beeld.vouwOverRand");
     const as1 = b.delen.find((z) => z.blok.code === "AS1")!.blok;
     expect([as1.min, as1.max]).toEqual([[0, 0, 0], [66, 2, 31]]);
-    const p1 = b.papier.find((p) => p.id.endsWith(":p1") && p.doel?.some((d) => b.delen.find((z) => z.blok.id === d)?.blok.code === "AS1"))!;
-    const [xs, zs] = [p1.punten.map((q) => q[0]), p1.punten.map((q) => q[2])];
-    expect([Math.min(...xs), Math.max(...xs)].map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 66]);
-    expect([Math.min(...zs), Math.max(...zs)].map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 10]);
+    // V278 (stap G, tweede lezer): het basispaneel is de T-zijde van het vel (p1, onder de plaat: de strook en het uitstek in één
+    // paneel). De stroken van het vel die over de rand gevouwen zijn (p8 en p5), liggen op de strook van de plaat (z 0 … 10),
+    // de achterkant van het uitstek (p7) op de hele hoogte, de rand (p6) om het eind van het uitstek.
+    const bereik = (id: string, as: 0 | 2) => { const p = b.papier.find((q) => q.id.endsWith(id) && !q.id.includes(":voor"))!; const v = p.punten.map((q) => q[as]); return [Math.min(...v), Math.max(...v)].map((x) => Math.round(x * 1000) / 1000 + 0); };
+    expect([bereik(":p1", 0), bereik(":p1", 2)]).toEqual([[0, 66], [0, 31]]);
+    expect([bereik(":p8", 0), bereik(":p8", 2)]).toEqual([[0, 23], [0, 10]]);
+    expect([bereik(":p5", 0), bereik(":p5", 2)]).toEqual([[43, 66], [0, 10]]);
+    expect([bereik(":p7", 0), bereik(":p7", 2)]).toEqual([[23, 43], [0, 31]]);
+    expect(bereik(":p6", 2)).toEqual([31, 31]);
   });
   it("V278 (0.9.0, stap G): een vel met een rechthoek als basispaneel (het uitstek is groter dan de strook) ligt met de rand om het eind van het uitstek", () => {
-    // modulair-mm-064@klein: AS1 is 66 × 26,3 met een strook van 5; het basispaneel van het vel is de achterkant van het
-    // uitstek (20 × 26,3). Het past in twee standen even goed op de plaat; in de verkeerde lag de rand op z = 0 (de
-    // kale rand van de strook) en de strook van het vel in de lucht (z 16,3 … 21,3).
+    // modulair-mm-064@klein: AS1 is 66 × 26,3 met een strook van 5. Tot de tweede lezer was het basispaneel de achterkant van
+    // het uitstek (20 × 26,3): het past in twee standen even goed op de plaat; in de verkeerde lag de rand op z = 0 (de
+    // kale rand van de strook) en de strook van het vel in de lucht (z 16,3 … 21,3). Nu is het basispaneel de T-zijde (p1).
     const m64 = model("mm-064", () => matrix087Module().find((x) => x.id === "modulair-mm-064@klein")!.maak());
     const b = beelden(m64).find((x) => x.zin.sleutel === "beeld.vouwOverRand" && x.delen.some((z) => z.blok.code === "AS1"))!;
     const as1 = b.delen.find((z) => z.blok.code === "AS1")!.blok;
     expect([as1.min, as1.max].map((v) => v.map((x) => Math.round(x * 10) / 10))).toEqual([[0, 0, 0], [66, 2, 26.3]]);
-    const z = (id: string) => { const p = b.papier.find((q) => q.id.endsWith(id) && !q.geest)!; const zs = p.punten.map((q) => q[2]); return [Math.min(...zs), Math.max(...zs)].map((v) => Math.round(v * 10) / 10 + 0); };
-    // de rand (p7) om het eind van het uitstek, de strook van het vel (p1) op de strook van de plaat
-    expect(z(":p7")).toEqual([26.3, 26.3]);
-    expect(z(":p1")).toEqual([0, 5]);
+    const z = (id: string) => { const p = b.papier.find((q) => q.id.endsWith(id) && !q.id.includes(":voor"))!; const zs = p.punten.map((q) => q[2]); return [Math.min(...zs), Math.max(...zs)].map((v) => Math.round(v * 10) / 10 + 0); };
+    // de rand (p6) om het eind van het uitstek, de stroken van het vel (p8, p5) op de strook van de plaat, de T-zijde (p1) op de hele plaat
+    expect(z(":p6")).toEqual([26.3, 26.3]);
+    expect(z(":p8")).toEqual([0, 5]);
+    expect(z(":p5")).toEqual([0, 5]);
+    expect(z(":p1")).toEqual([0, 26.3]);
   });
 });
 

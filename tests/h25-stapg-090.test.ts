@@ -10,6 +10,7 @@ import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg, vouwPlaatsen, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
+import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
@@ -164,9 +165,9 @@ describe("G-3 (PN3, V279): pen en lus op de Magneetdoos", () => {
   });
 });
 
-describe("G-4 (MF3, V281): de pijl van de tweede strook eindigt op haar plaats", () => {
-  it("Magneetdoos met magneetfolie op het papier 8e: de punt van de pijl ligt op de eindstand van de strook", () => {
-    const b = modelVan("folie-op-papier", false).stappen.flatMap((x) => x.beelden).find((x) => x.zin.sleutel === "beeld.folieKlepPlakken")!;
+describe("G-4 (MF3, V281): de pijl van een strook folie eindigt op haar plaats", () => {
+  it.each([["8e, de tweede strook", "beeld.folieKlepPlakken"], ["8b, de eerste strook (tweede lezer)", "beeld.folieLijmenPlakken"]])("Magneetdoos met magneetfolie op het papier %s: de punt van de pijl ligt op de eindstand van de strook", (_naam, sleutel) => {
+    const b = modelVan("folie-op-papier", false).stappen.flatMap((x) => x.beelden).find((x) => x.zin.sleutel === sleutel)!;
     expect(b.pijlen).toHaveLength(1);
     const p = b.pijlen[0]!;
     expect(p.vast).toBe("eind");
@@ -200,5 +201,21 @@ describe("G-5 (HT3, V280): de lijn van een naam begint aan de rand van de tekst"
     const oud = namen(verslagen(false));
     expect(oud.length).toBeGreaterThan(0);
     for (const x of oud) expect(inVak(x.lijn![0], x.vak), x.tekst).toBe(true);
+  });
+});
+
+describe("G-6 (HS28, V282): het nummer van de volgorde staat in de legenda, ook als het aan een vouwsymbool staat", () => {
+  it("Magneetdoos met pen en lus: een beeld met genummerde vouwen; de legenda heeft de regel \"Volgorde van de pijlen\"", () => {
+    const m = modelVan("magneetPen");
+    const metNummer = m.stappen.flatMap((s) => s.beelden).filter((b) => b.vouwen?.some((v) => v.nummer !== undefined));
+    expect(metNummer.length).toBeGreaterThan(0);
+    // (geen pijl heeft nog een nummer: tot stap G viel de regel daardoor uit de legenda)
+    expect(m.stappen.some((s) => s.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined)))).toBe(false);
+    const svg = legendaPagina(m, teksten("nl") as never, [], "voet");
+    expect(svg).toContain("data-legenda-nummer");
+    expect(svg).toContain(nl["legenda.nummer"]);
+    // zonder nummers geen regel (HS21: alleen wat de handleiding gebruikt)
+    const zonder = { ...m, stappen: m.stappen.map((s) => ({ ...s, beelden: s.beelden.map((b) => ({ ...b, vouwen: b.vouwen?.map(({ nummer: _n, ...v }) => v) })) })) };
+    expect(legendaPagina(zonder as never, teksten("nl") as never, [], "voet")).not.toContain("data-legenda-nummer");
   });
 });

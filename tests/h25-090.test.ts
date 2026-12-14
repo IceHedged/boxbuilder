@@ -310,7 +310,8 @@ describe("HT8, VT1 en VT2: het vouwsymbool", () => {
 
   it("VT1 d: de legenda; de boogpijl zonder vouwlijn blijft voor klappen en de proef (24 beelden)", () => {
     const r = rij("VT1");
-    expect(r).toContain('"Vouw: om de streep-punt-lijn, zoals de pijl wijst"');
+    // (V284, stap G: de tweede zin over de gestreepte boog van VT1 c is erbij gekomen)
+    expect(r).toContain('"Vouw: om de streep-punt-lijn, zoals de pijl wijst. Gestreept: de pijl gaat achter het vel langs."');
     expect(r).toContain('De regel van de boogpijl wordt "Klappen" (was "Vouwen, klappen")');
     // SP4: de oude sleutel blijft (de 19 oude kaarten, G22); de nieuwe sleutels komen erbij
     expect((nl as Record<string, string>)["legenda.pijlBoog"]).toBe("Vouwen, klappen");

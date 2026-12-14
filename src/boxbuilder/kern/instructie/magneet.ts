@@ -448,7 +448,10 @@ function folieBeelden(c: ReceptContext, uit: Beelden, t: FolieTafereel): Beeld[]
     b.richtlijnen = [...lijnWand, ...(los ? lijnKlep : [])];
     b.beweging = { actie: [sWandZ.id], richting: maal(n, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan([sWandZ]) };
     const vp = voorPunt(begin, maal(n, -1));
-    b.pijlen = [{ soort: "recht", van: vp, naar: plus(vp, maal(n, -1)), vast: "begin" }];
+    // MF3, V281 (bouwplan 0.9, stap G, tweede lezer; alleen `herzien`): ook deze pijl eindigt op de plaats van de strook
+    // (op de afgetekende lijnen op de wand); zij eindigde in het beeld op de bovenrand van de wand ("in de bak leggen")
+    const vpEind = plus(vp, maal(n, -AFSTAND));
+    b.pijlen = herzien(c.r) ? [{ soort: "recht", van: plus(vpEind, n), naar: vpEind, vast: "eind" }] : [{ soort: "recht", van: vp, naar: plus(vp, maal(n, -1)), vast: "begin" }];
     b.actieNaam = naamStrook;
   }
 
