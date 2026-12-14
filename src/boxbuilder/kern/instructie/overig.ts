@@ -324,8 +324,10 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   dd.maten.push({ van: lv, naar: ln, waarde: Math.round(ll * 10) / 10, naam: "lipje", hoofd: true, opzij: oz });
   // e. proef: de lus over de pen
   // e. de proef in de stand dicht (de lus over de pen)
-  // (PN3: de bak los in de kast: alles wat al bestaat)
-  const zicht = new Set([...(lusDeel ? heelDicht() : blokken).map((z) => z.id)]);
+  // (PN3: de bak los in de kast, met wat er al aan vastzit (HM3). Een onderdeel dat klaar is en nog los ligt (een klep,
+  // een lade, een schot), staat er niet in: het zit nog niet op zijn plaats.)
+  const vast = new Set([c.stap.onderdeel, lusDeel?.id].flatMap((id) => (id ? [...(c.samen?.get(id) ?? [id])] : [])).flatMap((id) => c.onderdelen.find((x) => x.id === id)?.blokken ?? []));
+  const zicht = new Set([...(lusDeel ? heelDicht().filter((z) => ids.has(z.id) || vast.has(z.id) || (z.volgt !== undefined && vast.has(z.volgt))) : blokken).map((z) => z.id)]);
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((z) => zicht.has(z.id));
   // SU2f (plan 0.8.1, P7, blinde lezer ronde 3): de proef staat in een andere stand (dicht) dan de beelden a–d; zij
   // heeft haar eigen groep en dus haar eigen camera (KH1): de camera waarin de sluiting te zien is

@@ -796,7 +796,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "K4", "A", "B1", "C1", "B2", "C2", "SK1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"],
+      "rest": ["K1", "K2", "K3", "K4", "A", "B1", "C1", "B2", "C2", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"],
       "actie": ["pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b"]
      }
     }
@@ -1084,7 +1084,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c09c87dc4e1e0db7",
+  "hash": "15b30ed5f8fd7a61",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

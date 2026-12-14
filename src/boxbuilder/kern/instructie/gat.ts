@@ -41,9 +41,6 @@ export function plaatOnderVel(b: Beeld): string[] {
     if (delen.some((d) => d.blok.min[u]! < c[u]! && c[u]! < d.blok.max[u]! && d.blok.min[v]! < c[v]! && c[v]! < d.blok.max[v]!)) continue;
     // het vlak van de plaat aan de kant van de kijker
     const kant = naarKijker[as]! >= 0 ? max[as]! : min[as]!;
-    const bedekt = b.papier.some((p) => p.punten.length >= 3 && p.punten.every((q) => Math.abs(q[as]! - kant) < 1) && binnen(p.punten, u, v, c[u]!, c[v]!) && !(p.gaten ?? []).some((g) => binnen(g, u, v, c[u]!, c[v]!)));
-    if (!bedekt) continue;
-    // het vel is al ingesneden (HS27b): een flap loopt door het gat van het ene vlak naar het andere → het gat is er
     const rand = (k: number, lager: boolean) => {
       const over = k === u ? v : u;
       const naast = delen.filter((d) => d.blok.min[over]! < c[over]! && c[over]! < d.blok.max[over]!);
@@ -51,6 +48,11 @@ export function plaatOnderVel(b: Beeld): string[] {
     };
     const gat = { u0: rand(u, true), u1: rand(u, false), v0: rand(v, true), v1: rand(v, false) };
     const inGat = (q: Vec3) => q[u]! > gat.u0 - 0.5 && q[u]! < gat.u1 + 0.5 && q[v]! > gat.v0 - 0.5 && q[v]! < gat.v1 + 0.5;
+    // (V275: het vel ligt óver het gat: het loopt verder dan de rand van het gat. Het papier van een lade of een
+    // deurtje dat ín de opening zit, in het vlak van de wand, bedekt de wand niet.)
+    const bedekt = b.papier.some((p) => p.punten.length >= 3 && p.punten.every((q) => Math.abs(q[as]! - kant) < 1) && binnen(p.punten, u, v, c[u]!, c[v]!) && !(p.gaten ?? []).some((g) => binnen(g, u, v, c[u]!, c[v]!)) && !p.punten.every(inGat));
+    if (!bedekt) continue;
+    // het vel is al ingesneden (HS27b): een flap loopt door het gat van het ene vlak naar het andere → het gat is er
     const dikte = max[as]! - min[as]!;
     const ingesneden = b.papier.some((p) => p.punten.every(inGat) && Math.max(...p.punten.map((q) => q[as]!)) - Math.min(...p.punten.map((q) => q[as]!)) > dikte - 0.5);
     if (ingesneden) continue;
@@ -66,6 +68,7 @@ export function plaatOnderVel(b: Beeld): string[] {
       ...(delen.some((d) => d.geest) ? { geest: true } : {}),
       ...(bekleed.size ? { bekleed: [...bekleed.values()] } : {}),
       ...(delen.find((d) => d.code)?.code ? { code: delen.find((d) => d.code)!.code! } : {}),
+      stukken: delen.map((d) => d.blok.id),
     };
     const ids = new Set(delen.map((d) => d.blok.id));
     const plaats = b.delen.indexOf(eerste);

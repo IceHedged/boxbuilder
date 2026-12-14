@@ -439,11 +439,38 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
+      // V274 (bouwplan 0.9, MT53): een klep aandrukken (`kiesCamera`): het zicht zoals BC2b het meet (de geest dekt af),
+      // na het afsnijden van de wanden. Onder 60 % in de camera van de groep: de eerste camera die 60 % haalt (eerst
+      // de tegenovergestelde), anders de beste. Een beeld dat 60 % haalt, verandert niet.
+      if (b.kiesCamera && heeftActie(b)) {
+        const alsGeestAfdekt = (k: Kijk) => {
+          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+          maakGeesten(kopie, 90, binnen || !!b.inBak);
+          const doel = doelVan(kopie);
+          return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
+        };
+        const nu = alsGeestAfdekt(b.camera);
+        if (nu < 0.6) {
+          let beste = { k: b.camera, zicht: nu };
+          for (const k of [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])]) {
+            const z = alsGeestAfdekt(k);
+            if (z > beste.zicht + 0.05) beste = { k, zicht: z };
+            if (z >= 0.6) break;
+          }
+          b.camera = beste.k;
+        }
+      }
       maakGeesten(b, 90, binnen || !!b.inBak);
       if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
+      // HT1 (bouwplan 0.9, ronde 0.9.0; V244, V275): een plaat met een gat onder een vel is één vlak. Hier, vóór het
+      // zicht wordt gemeten: door het gat is niets te zien (het vel ligt erover), dus telt de plaat als dicht (KH4).
+      // (het beeld van de andere kant begint bij de plaat mét het gat: daar ligt het vel niet tussen de kijker en de plaat)
+      const metGat: Beeld = { ...b, papier: b.papier.map((p) => ({ ...p })) };
+      // (eerst volgt elk paneel zijn stuk, O7: een omslag op een stuk dat geen geest is, blijft te zien)
       volgBlok(b);
+      if (HERZIEN_085.includes(m.template)) plaatOnderVel(b);
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
@@ -456,8 +483,9 @@ export function pasCameraToe(m: Beeldmodel): void {
         const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
-          const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+          const achter: Beeld = { ...metGat, camera: k, vanAchter: true, delen: metGat.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: metGat.papier.map((p) => ({ ...p, geest: false })) };
           maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
+          if (HERZIEN_085.includes(m.template)) plaatOnderVel(achter);
           const z = zicht(achter);
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;

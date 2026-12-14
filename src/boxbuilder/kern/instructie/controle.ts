@@ -300,7 +300,8 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
     for (const b of s.beelden) {
       for (const d of b.delen) if (d.rol === "actie") gedaan.add(d.blok.id);
       if (b.fout || b.soort === "snijden") continue;
-      const heeft = new Set(b.delen.map((d) => d.blok.id));
+      // (HT1: een plaat met een gat als één vlak staat er met al haar stukken)
+      const heeft = new Set(b.delen.flatMap((d) => [d.blok.id, ...(d.stukken ?? [])]));
       // HL8 (STOP 2): een beeld met een ander, volledig exemplaar van hetzelfde onderdeel (het vel van de rechterdeur op
       // de rechterdeur) mist het eerste exemplaar niet
       // (de kartonblokken van het exemplaar; het papier van een exemplaar staat ook in de lijst)
@@ -1055,13 +1056,16 @@ export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soo
   for (const s of m.stappen) {
     const hs = g.stappen.find((x) => x.nummer === s.nummer);
     const eigen = hs?.onderdeel ? g.onderdelen.find((x) => x.id === hs.onderdeel) : undefined;
-    if (eigen && hs && hs.soort !== "bouw" && !LOS.has(eigen.soort)) {
-      const vast = g.onderdelen.filter((x) => x.id !== eigen.id && wortel(x.id) === wortel(eigen.id));
+    if (eigen && hs && hs.soort !== "bouw") {
       for (const b of s.beelden) {
         if (b.fout) continue;
+        // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`, zoals BC10): dan telt dát onderdeel
+        const van = b.werkstuk !== undefined ? g.onderdelen.find((x) => x.id === b.werkstuk) : eigen;
+        if (!van || LOS.has(van.soort)) continue;
+        const vast = g.onderdelen.filter((x) => x.id !== van.id && wortel(x.id) === wortel(van.id));
         const heeft = new Set(b.delen.map((d) => d.blok.id));
         const mist = vast.filter((x) => x.blokken.some((id) => g.karton.has(id)) && !x.blokken.some((id) => g.karton.has(id) && heeft.has(id))).map((x) => x.id);
-        if (mist.length) uit.push(`${fmt(b)}: ${mist.join(", ")} zit vast aan ${eigen.id}, maar staat niet in het beeld`);
+        if (mist.length) uit.push(`${fmt(b)}: ${mist.join(", ")} zit vast aan ${van.id}, maar staat niet in het beeld`);
       }
     }
     const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);

@@ -27,6 +27,9 @@ export const PEN_ONDER = GRENS.lusjeRand + lus().afstandSneden / 2 + PEN_AFSTAND
 /** H28.12, PN1a: K4 is ten minste 30 hoog: het lijmvlak van het lipje (25, S4) + 5. */
 export const PEN_K4_MIN = LIJMVLAK + 5;
 
+/** H28.12, PN2 (V273): de berekende K4 is nooit lager dan 10 (GRENS.lusjeRand); onder de 30 van PN1a volgt de melding. */
+export const PEN_K4_LAAGST = GRENS.lusjeRand;
+
 /** H1.1: K4 past óm de voorwand: naar boven op 0,5 (zoals de kast haar platen afrondt). */
 const plaatMaat = (maat: number) => rondKarton(maat, "om");
 
@@ -49,7 +52,8 @@ export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[]
   // H28.12, PN1 (V251): met pen en lus ligt de lus op de voorwand ónder de vrije rand van K4 (S2): K4 is lager.
   // K4 = Ho − 0,5 − 27 − (de bovenkant van de hoogste opening in de voorwand, zoals MG20), naar boven op 0,5.
   const hoogsteOpening = openingen.length ? Math.max(...openingen.map((x) => x.y1)) : 0;
-  const k4Pen = bak.bekleed.hoogte - 0.5 - PEN_ONDER - hoogsteOpening;
+  // V273: een opening over (bijna) de hele hoogte (een deurtje) laat geen K4 over: K4 is dan PEN_K4_LAAGST, met de melding
+  const k4Pen = Math.max(bak.bekleed.hoogte - 0.5 - PEN_ONDER - hoogsteOpening, PEN_K4_LAAGST);
   // H28.13, MF1a (V255): de folie ligt óp de voorwand en óp K4: de kast is 2 × de dikte van de folie dieper
   const f = folieDikte(o.sluiting);
   // H28, MG14 (V8): de kast gaat uit van de beklede buitenmaat van de bak (D1). K1 = K3 = (Lo + 2uk) × (Wo + 2t): de

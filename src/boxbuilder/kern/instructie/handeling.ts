@@ -45,6 +45,8 @@ export interface BeeldDeel {
   bekleed?: { index: number; materiaal: Materiaal }[];
   /** De code op het deel (alleen kartondelen). */
   code?: string;
+  /** HT1 (V244): dit deel is een plaat met een gat als één vlak; de ids van haar stukken (BC10: zij staan in het beeld). */
+  stukken?: string[];
   /**
    * HS6, V126 (bouwplan 0.8.7): het deel ligt onder het actiedeel (een deksteun onder een dekseltje); zijn bovenkant is
    * gestippeld in de actiekleur te zien, over het beeld heen.
@@ -295,6 +297,11 @@ export interface Beeld {
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
   zonderGeest?: true;
+  /**
+   * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
+   * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).
+   */
+  kiesCamera?: true;
   /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
