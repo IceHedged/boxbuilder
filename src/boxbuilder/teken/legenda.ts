@@ -96,7 +96,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // SH3: een klein voorbeeld, zodat de loep ernaast past
   const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
   const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
-  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
+  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8),
+    // HT8, V287 (stap I): gebruikt de handleiding de inzet "van boven", dan staat haar uitleg bij de loep (ten hoogste vijf regels)
+    ...(inhoud.inzet ? breek(`${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}. ${tk.t("legenda.inzet")}`, k8.b, 3).slice(0, 5).map((r, i) => tekst(k8.x, k8.y + k8.h + 4 + i * 3.9, r, 3, i >= 2 ? 'data-legenda-inzet="1"' : "")) : onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`)),
+  );
   const k9 = kader(BLAD.marge + 120, 150, 27, h3);
   const k9b = kader(BLAD.marge + 149, 150, 27, h3);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));

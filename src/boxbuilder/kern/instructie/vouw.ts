@@ -76,7 +76,7 @@ export function voegVouwenSamen(vouwen: Vouw[]): Vouw[] {
 }
 
 /**
- * VT1 a (V261, voorlopig): een vouwlijn die korter is dan 4 mm (het strookje van een vel over de dikte van een bord, bij
+ * VT1 a (V261): een vouwlijn die korter is dan 4 mm (het strookje van een vel over de dikte van een bord, bij
  * de flappen aan een kopse kant) krijgt geen eigen boog: zij is een extra lijn van de vouw die aan haar eind begint.
  * De boog van 4 mm zou de lijn van 2 mm bedekken. Zonder buur houdt zij haar eigen teken.
  */

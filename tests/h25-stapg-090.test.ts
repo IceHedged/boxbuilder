@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { pasCameraToe } from "../src/boxbuilder/kern/instructie/camera";
 import { bc36 } from "../src/boxbuilder/kern/instructie/controle";
-import { isProefZin, PROEF_ZINNEN, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
+import { isProefZin, legendaInhoud, PROEF_ZINNEN, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -21,7 +21,7 @@ function modelVan(naam: string, camera = true): Beeldmodel {
   const sleutel = `${naam}:${camera}`;
   let m = modellen.get(sleutel);
   if (!m) {
-    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" ? nieuwOntwerpVan("o4", "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
+    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" || naam === "o1" ? nieuwOntwerpVan(naam, "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
     m = maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model;
     modellen.set(sleutel, m);
@@ -261,5 +261,114 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
     const oud = naamlijnen(false);
     expect(oud.map((x) => x.tekst)).toEqual(["P7"]);
     expect(lengte(oud[0]!.lijn!)).toBeGreaterThan(20);
+  });
+});
+
+describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij flappen haaks", () => {
+  function inzetBeelden(naam: string, taal: "nl" | "en" = "nl", herzien = true) {
+    const m: Beeldmodel = structuredClone(modelVan(naam, false));
+    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => FLAPPEN.test(b.zin.sleutel))).slice(0, 1);
+    pasCameraToe(m);
+    const tk = teksten(taal);
+    return kadersVanStap(m.stappen[0]!)
+      .filter(({ beeld }) => FLAPPEN.test(beeld.zin.sleutel))
+      .map(({ beeld, kader }) => ({ beeld, svg: beeldSvg(beeld, { ...tekenInstelling(m, tk, kader), herzien }) }));
+  }
+  const getallen = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((x) => Number(x[0]));
+  const lijnen = (svg: string, kenmerk: string) => [...svg.matchAll(new RegExp(`<path d="M([^"]+)"[^>]*${kenmerk}="1"`, "g"))].map((x) => getallen(x[1]!)).map(([x0, y0, x1, y1]) => ({ x0: x0!, y0: y0!, x1: x1!, y1: y1! }));
+
+  it("het model: een plaat die op haar rand staat, heeft de inzet; een oude kaart niet (G22)", () => {
+    for (const naam of ["magneetPen", "luikjesMagneet"]) {
+      const bs = beelden(modelVan(naam), FLAPPEN);
+      expect(bs.length, naam).toBeGreaterThan(0);
+      for (const b of bs) {
+        // de vouwlijnen staan rechtop als de plaat staat: dan de inzet, met de cirkel van de loep
+        const rechtop = b.vouwen!.some((v) => Math.abs(v.naar[1] - v.van[1]) > 0.99 * Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]));
+        expect(b.inzet, `${naam} ${b.id}`).toBe(rechtop && /Flappen$/.test(b.zin.sleutel) ? "vanBoven" : undefined);
+        if (b.inzet) expect(b.loep, `${naam} ${b.id}`).toBeDefined();
+      }
+      expect(bs.some((b) => b.inzet === "vanBoven"), naam).toBe(true);
+    }
+    expect(beelden(modelVan("o1"), FLAPPEN).some((b) => b.inzet)).toBe(false);
+  });
+
+  it("Doos met luikjes met magneet 23d: de plaat als balk, twee flappen (begin gestreept, eind haaks, uit elkaar), twee kwartbogen, de maat 8, \"van boven\"", () => {
+    const [x] = inzetBeelden("luikjesMagneet");
+    expect(x!.beeld.inzet).toBe("vanBoven");
+    const svg = x!.svg;
+    expect(svg).toContain('data-inzet="vanBoven"');
+    expect(svg).toContain(`>${nl["rolkort.vanBoven"]}</text>`);
+    // geen vergroting onder de cirkel: het is geen loep
+    expect(svg).not.toMatch(/data-loep="\d+:1"/);
+    const inzet = svg.slice(svg.indexOf('data-inzet="vanBoven"'));
+    expect((inzet.match(/data-inzet-plaat="1"/g) ?? []).length).toBeGreaterThan(0);
+    const begin = lijnen(inzet, "data-inzet-begin");
+    const eind = lijnen(inzet, "data-inzet-eind");
+    expect(begin).toHaveLength(2);
+    expect(eind).toHaveLength(2);
+    expect((inzet.match(/data-inzet-boog="1"/g) ?? []).length).toBe(2);
+    // de plaat ligt vlak op papier: de beginstand in haar verlengde (horizontaal), de eindstand haaks (verticaal), 9 mm
+    for (const l of begin) {
+      expect(Math.abs(l.y1 - l.y0)).toBeLessThan(0.01);
+      expect(Math.abs(l.x1 - l.x0)).toBeCloseTo(9, 1);
+    }
+    for (const l of eind) {
+      expect(Math.abs(l.x1 - l.x0)).toBeLessThan(0.01);
+      expect(Math.abs(l.y1 - l.y0)).toBeCloseTo(9, 1);
+    }
+    // de twee flappen gaan uit elkaar: de ene omhoog, de andere omlaag; zij beginnen de dikte van de plaat uit elkaar
+    expect(Math.sign(eind[0]!.y1 - eind[0]!.y0)).toBe(-Math.sign(eind[1]!.y1 - eind[1]!.y0));
+    const boven = eind.find((l) => l.y1 < l.y0)!;
+    const onder = eind.find((l) => l.y1 > l.y0)!;
+    expect(boven.y0).toBeLessThan(onder.y0);
+    // de maat van de flap staat in de inzet, niet in het beeld
+    expect(inzet).toMatch(/data-maat="flap"[\s\S]*>8<\/text>/);
+    expect(svg.slice(0, svg.indexOf('data-inzet="vanBoven"'))).not.toContain('data-maat="flap"');
+    // in het beeld zelf houdt elke vouw alleen haar lijn
+    const hoofd = svg.slice(0, svg.indexOf('data-loep="inzet"'));
+    const vouwen = [...hoofd.matchAll(/<g data-vouw="90"([^>]*)>/g)];
+    expect(vouwen.length).toBe(x!.beeld.vouwen!.length);
+    for (const v of vouwen) expect(v[1]).toContain('data-zonder-boog="1"');
+  });
+
+  it("links en rechts zijn gelijk aan het beeld: de balk ligt aan de kant van de plaat", () => {
+    for (const naam of ["luikjesMagneet", "magneetPen"]) {
+      const [x] = inzetBeelden(naam);
+      const svg = x!.svg;
+      // het beeld: het cirkeltje van de loep (het eind met de flappen) tegenover het midden van de codes van de plaat
+      const doel = /data-loep="inzet"[^>]*><circle cx="([\d.-]+)"/.exec(svg)!;
+      const code = /<text data-code="[^"]+" x="([\d.-]+)"/.exec(svg)!;
+      const plaatRechts = Number(code[1]) > Number(doel[1]);
+      // V287 f: het cirkeltje staat op het eind bij de inzet (rechts): de plaat ligt links ervan
+      expect(plaatRechts, naam).toBe(false);
+      const groot = [...svg.slice(svg.indexOf('data-loep="inzet"')).matchAll(/<circle cx="([\d.-]+)" cy="[\d.-]+" r="([\d.-]+)"/g)].find((x) => Number(x[2]) > 10)!;
+      expect(Number(doel[1]), naam).toBeLessThan(Number(groot[1]) - Number(groot[2]));
+      const inzet = svg.slice(svg.indexOf('data-inzet="vanBoven"'));
+      const balk = getallen(/<path d="([^"]+)"[^>]*data-inzet-plaat="1"/.exec(inzet)![1]!);
+      const xs = balk.filter((_, i) => i % 2 === 0);
+      const draai = lijnen(inzet, "data-inzet-eind")[0]!.x0;
+      expect((Math.min(...xs) + Math.max(...xs)) / 2 > draai, naam).toBe(plaatRechts);
+    }
+  });
+
+  it("Engels: \"from above\"; zonder `herzien` geen inzet in de tekening van een oude kaart", () => {
+    const [en0] = inzetBeelden("magneetPen", "en");
+    expect(en0!.svg).toContain(`>${en["rolkort.vanBoven"]}</text>`);
+    expect(en0!.svg).not.toContain(nl["rolkort.vanBoven"]);
+    const oud = inzetBeelden("o1", "nl", false);
+    expect(oud.length).toBeGreaterThan(0);
+    for (const o of oud) expect(o.svg).not.toContain("data-inzet");
+  });
+
+  it("de legenda legt de inzet uit als de handleiding haar gebruikt (HS21), in ten hoogste vijf regels bij de loep", () => {
+    const met = legendaPagina(modelVan("luikjesMagneet"), teksten("nl") as never, [], "voet");
+    expect(legendaInhoud(modelVan("luikjesMagneet")).inzet).toBe(true);
+    expect((met.match(/data-legenda-inzet="1"/g) ?? []).length).toBeGreaterThan(0);
+    expect((met.match(/data-legenda-inzet="1"/g) ?? []).length).toBeLessThanOrEqual(3);
+    expect(met.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Gestreept: de flap vóór het");
+    // een handleiding zonder flappen haaks: geen regel
+    expect(legendaInhoud(modelVan("o1")).inzet).toBe(false);
+    expect(legendaPagina(modelVan("o1"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
+    expect(Object.keys(en)).toContain("legenda.inzet");
   });
 });

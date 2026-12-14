@@ -542,10 +542,11 @@ describe("MF3 (kern): stuklijst en stappen", () => {
   });
 });
 
-describe("V258 (voorlopig, stap D): de dikte van de folie in de bediening", () => {
+describe("V258 (stap D): de dikte van de folie in de bediening", () => {
   it("het regeldocument noemt V258 met de grenzen 0,3 en 1,5 en het voorbeeld 0,8 → 120", () => {
     const r258 = rij(h2813, "V258");
-    expect(r258).toContain("Voorlopig (W6");
+    // stap I: het besluit staat er zonder "voorlopig" (akkoord bij STOP 2)
+    expect(r258).toContain("akkoord van de gebruiker bij STOP 2");
     expect(r258).toContain("0,3 tot 1,5");
     expect(r258).toContain("210,5 × 120");
     const dik = berekenTemplate(met({ ...FOLIE, magneet: { ...FOLIE.magneet!, d: 0.8 } }));

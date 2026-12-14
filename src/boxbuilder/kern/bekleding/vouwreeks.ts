@@ -925,7 +925,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // HS5, V99 (BK1): bij een strook met de naad achter-links gaat een smalle omslag om de opening 180° om de rand
         // (om de dikte); hij blijft niet plat en gaat niet haaks. De overlap aan het eind van de strook valt hier niet onder,
         // en een gedeeltelijke opening (OP7) houdt haar vouw (G1).
-        // (0.9.0, V262, voorlopig: niet de omslag die aan het strookje over de dikte van de bovenrand hangt; dat strookje
+        // (0.9.0, V262: niet de omslag die aan het strookje over de dikte van de bovenrand hangt; dat strookje
         // is al 180° om de rand en de omslag ligt er plat achter. Anders vouwde de omslag terug omhoog: Sieradendoos 3h)
         const nietPlat = naad !== undefined && !skelet0.some((b) => b.stuk) && smal && aanRand && !eindStrook && Math.abs(ouder.hoek) < Math.PI * 0.75;
         for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6) && !nietPlat) probeer(h, 0);

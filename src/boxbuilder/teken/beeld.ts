@@ -1146,7 +1146,7 @@ export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, n
 }
 
 /**
- * VT1 b, V263 (voorlopig): de plaats van de boog op elke vouwlijn (0 … 1; het midden = 0,5). De langste lijn kiest
+ * VT1 b, V263: de plaats van de boog op elke vouwlijn (0 … 1; het midden = 0,5). De langste lijn kiest
  * eerst. Raakt een boog een boog die er al staat (2,5 mm, gemeten over het deel van de boog na het eerste derde: twee
  * bogen die op één plaats beginnen en uit elkaar gaan, raken elkaar niet), dan schuift hij langs zijn lijn, in stappen
  * van 1 mm, zo dicht mogelijk bij het midden; de boog blijft tussen de einden van de lijn. Is er geen vrije plaats, dan
@@ -1566,8 +1566,10 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const dekkers = b.delen.filter((d) => !d.geest).map((d) => d.blok);
     // SH3: een vouw in het detail van de loep die op papier korter is dan 8 mm, staat in de loep (zoals de maten, SH3b)
     const inLoep = (v: Vouw) => !!b.loep && !t.klein && !t.alleenPlaats && vouwInLoep(b, v) && Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]) * s < 8;
-    const hier = b.vouwen.filter((v) => !inLoep(v));
-    const plaats = vouwPlaatsen(hier, P, s);
+    // HT8, V287: met de inzet "van boven" houdt elke vouw in het beeld alleen haar lijn; de bogen staan in de inzet
+    const metInzet = b.inzet === "vanBoven" && !!b.loep && !t.klein;
+    const hier = metInzet ? b.vouwen : b.vouwen.filter((v) => !inLoep(v));
+    const plaats = metInzet ? hier.map(() => null) : vouwPlaatsen(hier, P, s);
     // HS28, V263: het nummer staat aan het begin van de boog; een vouw zonder boog heeft geen nummer. De nummers in het
     // beeld zijn dan 1 … n in dezelfde volgorde (minder dan twee: geen nummer)
     const metNr = hier.map((v, i) => (plaats[i] !== null && v.nummer !== undefined ? v.nummer : undefined));
@@ -1590,7 +1592,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const r = loepStraal(k);
     bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
     const l = loepLijn(b, P, c, r);
-    hind.push({ soort: "loep", cirkel: { x: c.x, y: c.y, r } }, { soort: "loepvak", vak: { x0: c.x - 4, x1: c.x + 4, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }, ...(b.loepAantal && b.loepAantal > 1 ? [{ soort: "loepvak" as const, vak: { x0: c.x + 5, x1: c.x + 13, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }] : []), { soort: "loepdoel", cirkel: l.doel, lijn: l.lijn });
+    hind.push({ soort: "loep", cirkel: { x: c.x, y: c.y, r } }, { soort: "loepvak", vak: { x0: c.x - loepBijschrift(b, t).b / 2, x1: c.x + loepBijschrift(b, t).b / 2, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }, ...(b.loepAantal && b.loepAantal > 1 ? [{ soort: "loepvak" as const, vak: { x0: c.x + 5, x1: c.x + 13, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }] : []), { soort: "loepdoel", cirkel: l.doel, lijn: l.lijn });
   }
   for (const l of pijlVorm) hind.push({ soort: "pijl", lijn: l });
   // HS26: de getallen van de maten buiten de loep krijgen hun plek vóór de labels (de labels ontwijken ze)
@@ -1768,6 +1770,109 @@ export function symboolPlaatsen(symbolen: Beeld["symbolen"], k: Kader, t: BeeldT
   });
 }
 
+/** SH3; HT8, V287: de tekst onder de cirkel ("3:1", of "van boven" bij de inzet) en de breedte van haar vak (mm). */
+function loepBijschrift(b: Beeld, t: BeeldTeken): { tekst: string; b: number } {
+  if (b.inzet !== "vanBoven" || !b.loep) return { tekst: `${b.loep?.vergroting ?? ""}:1`, b: 8 };
+  const tekst = t.rolLabel("vanBoven");
+  return { tekst, b: tekst.length * 1.6 + 2 };
+}
+
+/**
+ * HT8, V287 (bouwplan 0.9, stap I; besluit 1 van STOP 3; schets `flappen-haaks-bovenaanzicht`): de inzet "van boven".
+ * De flappen aan één eind van de plaat (het eind van de loep), recht van boven gezien: de plaat is een balk; elke flap
+ * staat in haar beginstand (gestreept, in het verlengde van de plaat) en in haar eindstand (een dikke lijn in de
+ * actiekleur, haaks op de plaat), met één kwartboog van begin naar eind; de maat staat langs één flap. De kijker van
+ * het beeld staat onder: links en rechts zijn gelijk aan het beeld. `c`, `r`: de cirkel op papier.
+ */
+export function inzetVanBoven(b: Beeld, c: P2, r: number, t: BeeldTeken, naarKijker: Vec3): string[] {
+  const l = b.loep;
+  if (!l) return [];
+  const rechtop = (v: Vouw) => Math.abs(v.naar[1] - v.van[1]) > 0.99 * Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]);
+  const alle = (b.vouwen ?? []).filter(rechtop);
+  if (!alle.length) return [];
+  const vlak = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[2] - q[2]);
+  const eerste = [...alle].sort((p, q) => vlak(p.van, l.midden) - vlak(q.van, l.midden))[0]!;
+  // de vouwen van dit eind (de twee van een T liggen de dikte van de plaat uit elkaar); elke plaats en richting één keer
+  const eind = (v: Vouw): [number, number] => {
+    const [dx, dz] = [v.paneel[0] - v.van[0], v.paneel[2] - v.van[2]];
+    const n = Math.hypot(dx, dz) || 1;
+    return [dx / n, dz / n];
+  };
+  const groep: Vouw[] = [];
+  for (const v of alle) {
+    if (vlak(v.van, eerste.van) >= 8) continue;
+    const e = eind(v);
+    if (!groep.some((w) => vlak(w.van, v.van) < 0.3 && Math.hypot(eind(w)[0] - e[0], eind(w)[1] - e[1]) < 0.3)) groep.push(v);
+  }
+  // naar buiten langs de plaat: de beginstand van de flappen
+  const som = groep.reduce<[number, number]>((a, v) => [a[0] + v.vanaf[0], a[1] + v.vanaf[2]], [0, 0]);
+  const sl = Math.hypot(som[0], som[1]);
+  if (sl < 1e-6) return [];
+  const d: [number, number] = [som[0] / sl, som[1] / sl];
+  // papier: rechts = ±d; omhoog = y × rechts (een echt bovenaanzicht); het teken zo dat de kijker onder staat
+  let ex: [number, number] = d;
+  let eu: [number, number] = [ex[1], -ex[0]];
+  if (eu[0] * naarKijker[0] + eu[1] * naarKijker[2] > 0) [ex, eu] = [[-ex[0], -ex[1]], [-eu[0], -eu[1]]];
+  const flap = b.maten.find((x) => x.naam === "flap")?.waarde ?? 8;
+  const o: [number, number] = [groep.reduce((a, v) => a + v.van[0], 0) / groep.length, groep.reduce((a, v) => a + v.van[2], 0) / groep.length];
+  const karton = b.delen.filter((x) => x.blok.materiaal === "karton" && !x.geest).map((x) => x.blok);
+  const dwars = (x: number, z: number) => (x - o[0]) * eu[0] + (z - o[1]) * eu[1];
+  const dik = karton.length ? Math.max(...karton.flatMap((k) => [dwars(k.min[0], k.min[2]), dwars(k.max[0], k.min[2]), dwars(k.min[0], k.max[2]), dwars(k.max[0], k.max[2])].map(Math.abs))) * 2 : 2;
+  // de flap is 9 mm op papier; een dikke plaat (een aanslag) ten hoogste 5 mm
+  const si = Math.min(9 / Math.max(flap, 1e-6), 5 / Math.max(dik, 1e-6));
+  const buiten = d[0] * ex[0] + d[1] * ex[1];
+  const O = { x: c.x + buiten * 2.5, y: c.y };
+  const W = (x: number, z: number): P2 => ({ x: O.x + ((x - o[0]) * ex[0] + (z - o[1]) * ex[1]) * si, y: O.y - dwars(x, z) * si });
+  const R = (dx: number, dz: number): P2 => ({ x: (dx * ex[0] + dz * ex[1]) * 1, y: -(dx * eu[0] + dz * eu[1]) });
+  const uit: string[] = [];
+  // de plaat: een balk (haar omtrek van boven)
+  for (const k of karton) {
+    const q = [W(k.min[0], k.min[2]), W(k.max[0], k.min[2]), W(k.max[0], k.max[2]), W(k.min[0], k.max[2])];
+    uit.push(`<path d="${pad(q)}" fill="${KLEUR.karton}" stroke="${KLEUR.lijn}" stroke-width="0.3" data-inzet-plaat="1"/>`);
+  }
+  const L = flap * si;
+  const lijn = (a: P2, e: P2) => `M${n3(a.x)} ${n3(a.y)} L${n3(e.x)} ${n3(e.y)}`;
+  const flappen = groep.map((v) => {
+    const p0 = W(v.van[0], v.van[2]);
+    const begin = R(v.vanaf[0], v.vanaf[2]);
+    const e = eind(v);
+    return { p0, begin, eind: R(e[0], e[1]) };
+  });
+  // eerst de beginstand (gestreept), dan de eindstand, dan de bogen
+  for (const f of flappen) uit.push(`<path d="${lijn(f.p0, { x: f.p0.x + f.begin.x * L, y: f.p0.y + f.begin.y * L })}" stroke="#777" stroke-width="0.4" stroke-dasharray="1.2 0.8" fill="none" data-inzet-begin="1"/>`);
+  for (const f of flappen) uit.push(`<path d="${lijn(f.p0, { x: f.p0.x + f.eind.x * L, y: f.p0.y + f.eind.y * L })}" stroke="${t.actie}" stroke-width="0.9" stroke-linecap="round" fill="none" data-inzet-eind="1"/>`);
+  for (const f of flappen) {
+    const [a0, a1] = [Math.atan2(f.begin.y, f.begin.x), Math.atan2(f.eind.y, f.eind.x)];
+    let da = a1 - a0;
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+    const ra = L * 0.72;
+    const n = 14;
+    const pts = Array.from({ length: n + 1 }, (_, i) => ({ x: f.p0.x + Math.cos(a0 + (da * i) / n) * ra, y: f.p0.y + Math.sin(a0 + (da * i) / n) * ra }));
+    const top = pts[n]!;
+    const u: [number, number] = [-Math.sin(a1) * Math.sign(da), Math.cos(a1) * Math.sign(da)];
+    const kop = Math.min(PIJL.kop, ra * 0.45);
+    // de boog stopt op de basis van de punt
+    const tot = pts.filter((q) => Math.hypot(top.x - q.x, top.y - q.y) >= kop * 0.9);
+    const basis = { x: top.x - u[0] * kop * 0.95, y: top.y - u[1] * kop * 0.95 };
+    const dd = [...(tot.length ? tot : [pts[0]!]), basis].map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ");
+    uit.push(`<g data-inzet-boog="1"><path d="${dd}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${dd}" stroke="${t.actie}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([top.x, top.y], u, kop, t.actie)}</g>`);
+  }
+  // de maat langs de flap die op papier omhoog wijst (anders de eerste), aan de kant van de plaat
+  const f = [...flappen].sort((p, q) => p.eind.y - q.eind.y)[0]!;
+  const af = 3;
+  const A = { x: f.p0.x - f.begin.x * af, y: f.p0.y - f.begin.y * af };
+  const B = { x: A.x + f.eind.x * L, y: A.y + f.eind.y * L };
+  const tekst = t.getal(flap);
+  const T = { x: (A.x + B.x) / 2 - f.begin.x * 2.6, y: (A.y + B.y) / 2 - f.begin.y * 2.6 + 0.85 };
+  const kopM = Math.min(1.2, L / 3);
+  const hulp = `${lijn({ x: f.p0.x - f.begin.x * 0.6, y: f.p0.y - f.begin.y * 0.6 }, { x: A.x - f.begin.x, y: A.y - f.begin.y })} ${lijn({ x: f.p0.x + f.eind.x * L - f.begin.x * 0.6, y: f.p0.y + f.eind.y * L - f.begin.y * 0.6 }, { x: B.x - f.begin.x, y: B.y - f.begin.y })}`;
+  uit.push(
+    `<g data-maat="flap"><path d="${hulp} ${lijn(A, B)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none"/>${punt([A.x, A.y], [-f.eind.x, -f.eind.y], kopM, KLEUR.maat)}${punt([B.x, B.y], [f.eind.x, f.eind.y], kopM, KLEUR.maat)}<rect x="${n3(T.x - tekst.length * 0.9 - 0.4)}" y="${n3(T.y - 2.5)}" width="${n3(tekst.length * 1.8 + 0.8)}" height="3.3" rx="0.5" fill="#ffffff" fill-opacity="0.9"/><text x="${n3(T.x)}" y="${n3(T.y)}" font-family="sans-serif" font-size="3" text-anchor="middle" fill="${KLEUR.maat}">${esc(tekst)}</text></g>`,
+  );
+  return uit;
+}
+
 /** SH3, VT1: ligt het midden van een vouwlijn in het detail van de loep? */
 function vouwInLoep(b: Beeld, v: Vouw): boolean {
   const l = b.loep;
@@ -1824,6 +1929,21 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
     }
   }
   const { doel: { r: klein }, lijn: [plek, rand] } = loepLijn(b, P, c, r);
+  // HT8, V287: de inzet "van boven" in de cirkel van de loep (de vouw recht van boven), met haar naam onder de cirkel
+  const inzet = b.inzet === "vanBoven" ? inzetVanBoven(b, c, r, t, naarKijker) : undefined;
+  const bij = loepBijschrift(b, t);
+  if (inzet?.length)
+    return [
+      `<g data-loep="inzet" data-inzet="vanBoven">`,
+      `<circle cx="${n3(doel.x)}" cy="${n3(doel.y)}" r="${n3(klein)}" fill="none" stroke="#333" stroke-width="0.25"/>`,
+      `<path d="M${n3(plek.x)} ${n3(plek.y)} L${n3(rand.x)} ${n3(rand.y)}" stroke="#333" stroke-width="0.25"/>`,
+      `<defs><clipPath id="${id}"><circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}"/></clipPath></defs>`,
+      `<g clip-path="url(#${id})"><rect x="${n3(c.x - r)}" y="${n3(c.y - r)}" width="${n3(2 * r)}" height="${n3(2 * r)}" fill="${KLEUR.tafel}"/>${inzet.join("")}</g>`,
+      `<circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}" fill="none" stroke="#333" stroke-width="0.4"/>`,
+      `<rect x="${n3(c.x - bij.b / 2)}" y="${n3(c.y + r - 2.6)}" width="${n3(bij.b)}" height="4" rx="1" fill="#ffffff" stroke="#333" stroke-width="0.25"/>`,
+      `<text x="${n3(c.x)}" y="${n3(c.y + r + 0.4)}" font-family="sans-serif" font-size="2.8" text-anchor="middle" font-weight="bold" fill="#222" data-inzet-naam="1">${esc(bij.tekst)}</text>`,
+      `</g>`,
+    ].join("");
   return [
     `<g data-loep="${v}:1">`,
     `<circle cx="${n3(doel.x)}" cy="${n3(doel.y)}" r="${n3(klein)}" fill="none" stroke="#333" stroke-width="0.25"/>`,

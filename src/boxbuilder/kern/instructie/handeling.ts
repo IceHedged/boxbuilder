@@ -198,7 +198,7 @@ export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "dr
 const GROEP_FOLIE_BEELD = "folie";
 
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -214,7 +214,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbole
     for (const p of b.papier) stalen.add(p.materiaal.rol === "vouwkarton" ? "vouwkarton" : p.materiaal.soort);
   }
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length) };
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => !!b.inzet) };
 }
 
 /**
@@ -232,7 +232,7 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
@@ -240,6 +240,8 @@ export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: S
     stalen: [...STALEN_VAST, ...(["vouwkarton", "folie"] as const).filter((x) => g.stalen.includes(x))],
     // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
     vouw: g.vouw,
+    // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft
+    inzet: g.inzet,
   };
 }
 
@@ -309,6 +311,13 @@ export interface Beeld {
    * haar code: de flappen in hun beginstand (gestreept) zijn dan het enige doorzichtige in het beeld. Blok-id's.
    */
   dicht?: string[];
+  /**
+   * HT8, V287 (bouwplan 0.9, stap I; besluit 1 van STOP 3): de inzet "van boven" bij flappen haaks. De cirkel van de loep
+   * toont de vouw recht van boven: de plaat als balk, elke flap in haar beginstand (gestreept, in het verlengde van de
+   * plaat) en in haar eindstand (haaks), met één kwartboog per flap en de maat van de flap. In het beeld zelf houden
+   * de vouwen alleen hun lijn. Alleen als de vouwlijnen rechtop staan (de plaat staat op haar rand).
+   */
+  inzet?: "vanBoven";
   /**
    * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
    * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).

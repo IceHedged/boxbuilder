@@ -161,3 +161,25 @@ Een nieuwe agent zonder context las de 15 beelden die door G-1 … G-6 veranderd
 ## Wat de lezer goed las
 
 De nieuwe recepten: magneetfolie met lijm (3a–3e) en op het papier (8a–8f) zijn in handeling, deel en plaats goed gelezen, op de pijl van de strook na (G-4). Het vouwsymbool van VT1 (streep-punt-lijn met een boog) is in elk beeld als "vouw om deze lijn" gelezen; de richting klopt overal waar één boog per lijn staat. De proefsymbolen (BC36) zijn in elk proefbeeld gelezen. De codes naast de delen (HT1, HT2) zijn gelezen; geen enkel verschil in deel kwam door een code die ontbrak, behalve G-1 (de plaat zonder code, hersteld).
+
+## Stap I: de inzet "van boven" (O-8, HT8; besluit 1 van STOP 3)
+
+De gebruiker koos bij STOP 3: "bouwen in stap I". De inzet is gebouwd (regeldocument V287). Een lezer zonder kennis van de handleiding kreeg twee beelden zonder de zin eronder: Doos met luikjes met magneet 23d en Magneetdoos met pen en lus 4d.
+
+| Vraag | Wat de lezer las |
+| --- | --- |
+| Wat moet de maker doen? | "De twee smalle stroken die bij het korte eind van de plaat voorbij de rand uitsteken, haaks omvouwen, één naar voren en één naar achteren." |
+| Van welke kant kijk je in de cirkel? | "Je kijkt van boven op het eind van de plaat." |
+| De balk, de gestreepte en de dikke lijnen, de bogen | de plaat op haar dikte; "de stand van de flappen vóór het vouwen"; "de flappen na het vouwen, haaks op de plaat, één omhoog en één omlaag"; "de vouwbeweging, van de gestreepte stand naar de oranje stand" |
+| Hoeveel flappen, naar welke kant, welke hoek? | "Twee flappen op dit eind, elk naar een andere kant van de plaat, elk over ongeveer 90°. Samen met de plaat vormen ze een T." |
+| Het getal 8 | "De lengte van de bovenste flap", vermoedelijk in mm |
+| Ligt de plaat aan de juiste kant? | ja, in beide beelden |
+
+**O-8 is hiermee opgelost:** de lezer leest naar welke kant elke flap vouwt. Wat hij nog noemt (niet hersteld, in de tabel "Open" van het statusbestand als O-10):
+
+- Het hoofdbeeld is aan de einden van de plaat druk: de oranje contour van de flap, de vouwlijn en de gestreepte omtrek liggen over elkaar; het korte schuine streepje boven elk eind begrijpt hij niet.
+- "× 2" kan twee einden, twee flappen of twee platen zijn (het betekent: twee gelijke platen).
+- Gestreept heeft twee betekenissen: in de inzet "vóór het vouwen", bij het oog rechtsboven "verborgen".
+- Het cirkeltje staat om de onderhoek, terwijl de inzet "van boven" is.
+- De maat 8 staat bij één flap; een eenheid staat er niet bij (de legenda zegt: maten in mm).
+

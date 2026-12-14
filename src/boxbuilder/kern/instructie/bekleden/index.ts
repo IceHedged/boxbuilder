@@ -1107,6 +1107,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
             const d = min(midden(flap.vrij), midden(flap.vouwlijn));
             const van = flap.vouwlijn[e0]!;
             b.maten.push({ van, naar: plus(van, d), waarde: flap.maat, naam: "flap", hoofd: true, opzij: eenheid(min(flap.vouwlijn[e0]!, flap.vouwlijn[e1]!)) });
+            // HT8, V287 (stap I, besluit 1 van STOP 3): staat de plaat op haar rand (de vouwlijnen rechtop), dan toont de
+            // inzet "van boven" naar welke kant elke flap vouwt
+            if (kan && b.vouwen?.some((v) => Math.abs(eenheid(min(v.naar, v.van))[1]) > 0.99)) b.inzet = "vanBoven";
           }
         }
       }

@@ -7,7 +7,7 @@ import { plaatOnderVel } from "./gat";
 import { HERZIEN_085 } from "../herzien";
 import { matPunt, vlakAssen, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig, Vouw } from "./handeling";
 import { letterVan } from "./handeling";
 import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -751,7 +751,28 @@ export function zetLoep(b: Beeld): void {
     grens = LOEP_MAX;
     midden = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
   }
+  // HT8, V287: de inzet "van boven" heeft altijd haar cirkel, ook als de maat van de flap in het beeld zelf leesbaar is
+  if ((klein === undefined || !midden) && b.inzet && hoofd) {
+    klein = hoofd.waarde;
+    lang = hoofd.waarde;
+    midden = [(hoofd.van[0] + hoofd.naar[0]) / 2, (hoofd.van[1] + hoofd.naar[1]) / 2, (hoofd.van[2] + hoofd.naar[2]) / 2];
+  }
   if (klein === undefined || !midden) return;
+  // HT8, V287: de inzet staat rechts in het kader; de cirkel om het detail staat op het eind van de plaat dat daar het
+  // dichtst bij ligt (de twee einden zijn elkaars spiegelbeeld), dan loopt de lijn niet over de plaat en haar code
+  if (b.inzet && b.vouwen?.length) {
+    const m = KIJK_MAT[b.camera];
+    const mid = (v: Vouw): Vec3 => [(v.van[0] + v.naar[0]) / 2, (v.van[1] + v.naar[1]) / 2, (v.van[2] + v.naar[2]) / 2];
+    const afstand = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    const groep = (p: Vec3): Vec3 => {
+      const bij = b.vouwen!.map(mid).filter((q) => afstand(p, q) < 8);
+      return bij.reduce<Vec3>((a, q) => [a[0] + q[0] / bij.length, a[1] + q[1] / bij.length, a[2] + q[2] / bij.length], [0, 0, 0]);
+    };
+    const mm: Vec3 = midden;
+    const hier = groep([...b.vouwen].map(mid).sort((p, q) => afstand(p, mm) - afstand(q, mm))[0]!);
+    const rechts = groep([...b.vouwen].map(mid).sort((p, q) => projecteer(matPunt(m, q)).x - projecteer(matPunt(m, p)).x)[0]!);
+    if (afstand(hier, rechts) > 8) midden = [mm[0] + rechts[0] - hier[0], mm[1] + rechts[1] - hier[1], mm[2] + rechts[2] - hier[2]];
+  }
   // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;

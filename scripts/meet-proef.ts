@@ -2,7 +2,7 @@
 // De proef van de worker (`werkerOordeel`: `berekenTemplate` en `oordeel`, zoals handleiding.worker.ts; SD24) op de
 // 14 voorbeelden. Per voorbeeld: één keer opwarmen, dan vijf keer; de uitkomst is de mediaan. Schrijft
 // <MEET_MAP>/<MEET_NAAM>.json en toont de tabel; met MEET_NAAST=<naam> staat die meting ernaast (SD4). MEET_MAP is de
-// map van de ronde (bouwplan 0.9, RS1; voorlopig V238): standaard docs/0.9.0/snelheid; de metingen van 0.8.8 blijven in
+// map van de ronde (bouwplan 0.9, RS1; V238): standaard docs/0.9.0/snelheid; de metingen van 0.8.8 blijven in
 // docs/0.8.8/snelheid (MEET_MAP=docs/0.8.8/snelheid).
 // Een deel van de voorbeelden: MEET_VOORBEELD=sieradendoos,venster (dan geen bestand, tenzij MEET_NAAM is gezet).
 import { execSync } from "node:child_process";
