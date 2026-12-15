@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 160 80">
+  <g transform="translate(20 10)">
+    <g transform="scale(2)">
+      <path transform="rotate(90)" d="M0 0 H10 V-20 H0 Z"/>
+    </g>
+  </g>
+</svg>

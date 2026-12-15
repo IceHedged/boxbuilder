@@ -260,6 +260,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   // Bouwplan 0.9, MT55 (ronde 0.9.0): de Magneetdoos met pen en lus (PN1–PN3) en met magneetfolie (MF1–MF3)
   { template: "modulair", preset: "magneetPen", naam: "preset.magneetPen" },
   { template: "modulair", preset: "magneetFolie", naam: "preset.magneetFolie" },
+  // Hotfix 0.9.1, SV11 g (MT55): de inzet met een ingelezen SVG-vorm (de sleutel)
+  { template: "modulair", preset: "inzetEigen", naam: "preset.inzetEigen" },
 ];
 
 /**

@@ -311,7 +311,8 @@ describe("MT49 (FB2–FB4): bewaard voor 0.9", () => {
   });
   it("FB4: de verwijzingen // BL1 en // BL2 staan in de code", () => {
     expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");
-    expect(readFileSync("src/boxbuilder/kern/bouwstenen/uitsnede.ts", "utf8")).toContain("// BL2: SVG-pad inlezen, later (bouwplan 0.8.7, 2.1)");
+    // hotfix 0.9.1, SV10: de verwijzing // BL2 werd een verwijzing naar SV1–SV10 (BL2 is klaar)
+    expect(readFileSync("src/boxbuilder/kern/bouwstenen/uitsnede.ts", "utf8")).toContain("// SV1–SV10 (hotfix 0.9.1, H29.9): een SVG-pad inlezen als uitsnede");
   });
   it("FB3: F1–F11 staan in de tabel 'Open' van het statusbestand met de staat 'bewaard'", () => {
     const status = readFileSync("docs/status/0.8.8-herstel.md", "utf8");

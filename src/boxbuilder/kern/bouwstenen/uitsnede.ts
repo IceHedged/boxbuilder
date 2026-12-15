@@ -1,8 +1,9 @@
 // H29 (bouwplan 0.8.7, stap E): de uitsnedes van de gevouwen inzet. De vormen (IZ4, K6), open of met lippen (IZ6, K10),
 // de vingeruitsparing (IZ8), het voorwerp (IZ5, MD20) en de stukken van het plateau rond de gaten (3D). Alle maten in mm,
 // in de coördinaten van het plateau: vanaf de rillijnen linksvoor (V148), x naar rechts, y naar achter. Geen DOM.
-// BL2: SVG-pad inlezen, later (bouwplan 0.8.7, 2.1). `Uitsnede.vorm` is een gesloten lijst die een waarde erbij kan
-// krijgen; de veelhoek bewaart haar punten in mm (BL5).
+// SV1–SV10 (hotfix 0.9.1, H29.9): een SVG-pad inlezen als uitsnede; de parser staat in `kern/svgpad.ts`, een ingelezen
+// vorm is een gewone veelhoek met `naam` en `bron: "svg"` (SV8). `Uitsnede.vorm` is een gesloten lijst die een waarde
+// erbij kan krijgen; de veelhoek bewaart haar punten in mm (BL5).
 import { knip, zonderDubbel } from "../polygoon";
 
 export type Punt = [number, number];
@@ -38,6 +39,10 @@ export interface Uitsnede {
   vinger?: boolean;
   voorwerp?: Voorwerp;
   speling?: number;
+  /** SV6, SV8: de naam van een ingelezen vorm (≤ 80 tekens). */
+  naam?: string;
+  /** SV8: waar de vorm vandaan komt: "svg" = ingelezen (de punten zijn de vorm; de SVG wordt niet bewaard, K12). */
+  bron?: "svg";
 }
 
 /** IZ4–IZ6, IZ8: de standaardwaarden van een uitsnede. */
@@ -521,3 +526,104 @@ export function afstandVeelhoeken(a: Punt[], b: Punt[]): number {
   for (const p of b) for (let i = 0; i < a.length; i++) min = Math.min(min, afstandPuntLijn(p, a[i]!, a[(i + 1) % a.length]!));
   return min;
 }
+
+/**
+ * SV7 (hotfix 0.9.1, V290): de plaatsen waar een veelhoek smaller is dan `min` (3): twee randen zonder gedeeld
+ * hoekpunt, tegenover elkaar (de richtingen verschillen meer dan 120°), op minder dan `min` van elkaar, met het midden
+ * van de kortste verbinding binnen de vorm. Een scherpe punt van twee rechte randen is niet smal (het mes snijdt haar).
+ * Geeft per smal stuk één plaats (het midden), de dichtstbijzijnde eerst; plaatsen binnen `min` van elkaar tellen één keer.
+ */
+export function smallePlaatsen(p: readonly Punt[], min = 3): { plaats: Punt; breedte: number }[] {
+  const n = p.length;
+  if (n < 4) return [];
+  const rand = (i: number): [Punt, Punt] => [p[i]!, p[(i + 1) % n]!];
+  const richting = (i: number) => {
+    const [a, b] = rand(i);
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [(b[0] - a[0]) / l, (b[1] - a[1]) / l] as const;
+  };
+  // vakken van `min` groot: alleen randen in naburige vakken kunnen dichter dan `min` liggen
+  const vakken = new Map<string, number[]>();
+  for (let i = 0; i < n; i++) {
+    const [a, b] = rand(i);
+    for (let x = Math.floor(Math.min(a[0], b[0]) / min); x <= Math.floor(Math.max(a[0], b[0]) / min); x++)
+      for (let y = Math.floor(Math.min(a[1], b[1]) / min); y <= Math.floor(Math.max(a[1], b[1]) / min); y++) {
+        const k = `${x},${y}`;
+        (vakken.get(k) ?? vakken.set(k, []).get(k)!).push(i);
+      }
+  }
+  const gezien = new Set<string>();
+  const uit: { plaats: Punt; breedte: number }[] = [];
+  for (const [k, lijst] of vakken) {
+    const [vx, vy] = k.split(",").map(Number) as [number, number];
+    const buren: number[] = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) buren.push(...(vakken.get(`${vx + dx},${vy + dy}`) ?? []));
+    for (const i of lijst)
+      for (const j of buren) {
+        if (j <= i) continue;
+        const sleutel = `${i},${j}`;
+        if (gezien.has(sleutel)) continue;
+        gezien.add(sleutel);
+        // buren (een gedeeld hoekpunt) tellen niet
+        if (j - i <= 1 || (i === 0 && j === n - 1)) continue;
+        const [ri, rj] = [richting(i), richting(j)];
+        if (ri[0] * rj[0] + ri[1] * rj[1] > Math.cos((120 * Math.PI) / 180)) continue;
+        const [a, b] = rand(i);
+        const [c, d] = rand(j);
+        const kort = kortsteVerbinding(a, b, c, d);
+        if (kort.afstand >= min - 1e-9 || kort.afstand < 1e-9) continue;
+        const m: Punt = [(kort.p[0] + kort.q[0]) / 2, (kort.p[1] + kort.q[1]) / 2];
+        if (!binnenVeelhoek(m, p as Punt[])) continue;
+        uit.push({ plaats: m, breedte: kort.afstand });
+      }
+  }
+  uit.sort((x, y) => x.breedte - y.breedte || x.plaats[0] - y.plaats[0] || x.plaats[1] - y.plaats[1]);
+  return uit.filter((x, i) => uit.slice(0, i).every((y) => Math.hypot(x.plaats[0] - y.plaats[0], x.plaats[1] - y.plaats[1]) >= min));
+}
+
+/** De kortste verbinding tussen twee lijnstukken (die elkaar niet snijden); bij evenwijdige stukken het midden van hun overlap. */
+function kortsteVerbinding(a: Punt, b: Punt, c: Punt, d: Punt): { p: Punt; q: Punt; afstand: number } {
+  const lab = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const lcd = Math.hypot(d[0] - c[0], d[1] - c[1]);
+  if (lab > 1e-9 && lcd > 1e-9) {
+    const e: Punt = [(b[0] - a[0]) / lab, (b[1] - a[1]) / lab];
+    const f: Punt = [(d[0] - c[0]) / lcd, (d[1] - c[1]) / lcd];
+    if (Math.abs(e[0] * f[1] - e[1] * f[0]) < 1e-9) {
+      // evenwijdig: de overlap langs e
+      const s = (q: Punt) => (q[0] - a[0]) * e[0] + (q[1] - a[1]) * e[1];
+      const van = Math.max(0, Math.min(s(c), s(d)));
+      const tot = Math.min(lab, Math.max(s(c), s(d)));
+      if (tot > van + 1e-9) {
+        const t = (van + tot) / 2;
+        const p: Punt = [a[0] + e[0] * t, a[1] + e[1] * t];
+        const w = (p[0] - c[0]) * f[0] + (p[1] - c[1]) * f[1];
+        const q: Punt = [c[0] + f[0] * w, c[1] + f[1] * w];
+        return { p, q, afstand: Math.hypot(p[0] - q[0], p[1] - q[1]) };
+      }
+    }
+  }
+  const op = (x: Punt, s: Punt, e: Punt): Punt => {
+    const dx = e[0] - s[0];
+    const dy = e[1] - s[1];
+    const l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x[0] - s[0]) * dx + (x[1] - s[1]) * dy) / l2)) : 0;
+    return [s[0] + t * dx, s[1] + t * dy];
+  };
+  const kandidaten: [Punt, Punt][] = [
+    [a, op(a, c, d)],
+    [b, op(b, c, d)],
+    [op(c, a, b), c],
+    [op(d, a, b), d],
+  ];
+  let beste = kandidaten[0]!;
+  let min = Infinity;
+  for (const [p, q] of kandidaten) {
+    const l = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (l < min) {
+      min = l;
+      beste = [p, q];
+    }
+  }
+  return { p: beste[0], q: beste[1], afstand: min };
+}
+

@@ -100,7 +100,8 @@ describe.skipIf(!process.env.EXPORT085)("0.8.5: PDF van de voorbeelden van de mo
       // zoals de app: elk vlak heeft papier (BA5)
       const o = vulBekleding(kaal, berekenTemplate(kaal));
       const r = berekenTemplate(o);
-      const h = maakHandleidingVan(o, r, TAAL);
+    // hotfix 0.9.1 (SV9): PRINT=1 neemt de print 1:1 mee (de mal van een eigen vorm)
+    const h = maakHandleidingVan(o, r, TAAL, { aftekening: true, print: process.env.PRINT === "1" });
       const tk = teksten(TAAL);
       const { model } = maakBeeldmodel(o, r);
       const zinnen = model.stappen.flatMap((s) => s.beelden.map((b) => ({ stap: s.id, kop: zinTekst(tk, s.kop), beeld: b.id, soort: b.soort, vanAchter: !!b.vanAchter, zin: zinTekst(tk, b.zin) })));

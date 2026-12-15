@@ -14,6 +14,8 @@ export interface TegelTeksten {
   overzicht: string;
   titel: string;
   getal: (n: number) => string;
+  /** V296 (hotfix 0.9.1): "Leg de mal op de buitenkant.", alleen op een vel met een vorm uit een SVG. */
+  mal?: string;
 }
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
@@ -143,6 +145,8 @@ export function tegelSvg(
   if (b.links) delen.push(tekst(1.5, pagina.h / 2, `← ${b.links}`));
   if (b.boven) delen.push(tekst(pagina.b / 2, MARGE - 3, `↑ ${b.boven}`, 'text-anchor="middle"'));
   if (b.onder) delen.push(tekst(pagina.b / 2, pagina.h - 3, `↓ ${b.onder}`, 'text-anchor="middle"'));
+  // V296: op welke kant de mal komt (in de marge onder, links)
+  if (t.mal) delen.push(tekst(MARGE, pagina.h - 3, t.mal, 'data-mal="1"'));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${pagina.b}mm" height="${pagina.h}mm" viewBox="0 0 ${pagina.b} ${pagina.h}">${delen.join("\n")}</svg>`;
 }

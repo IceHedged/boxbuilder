@@ -23,6 +23,7 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   venster: { nl: "Doos met venster", en: "Box with a window" },
   magneetPen: { nl: "Magneetdoos met pen en lus", en: "Magnetic box with peg and loop" },
   magneetFolie: { nl: "Magneetdoos met magneetfolie", en: "Magnetic box with magnetic sheet" },
+  inzetEigen: { nl: "Inzet met eigen vorm", en: "Insert with own shape" },
 };
 
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */
@@ -36,7 +37,7 @@ export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwer
 }
 
 /** Bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): de voorwerpen van een voorbeeld heten in het Engels Engels ("Put Bottle in the cut-out", was "Flesje"). */
-const VOORWERP_EN: Record<string, string> = { Flesje: "Bottle" };
+const VOORWERP_EN: Record<string, string> = { Flesje: "Bottle", Sleutel: "Key" };
 function inTaal(o: Ontwerp, taal: "nl" | "en"): Ontwerp {
   if (taal === "nl" || !o.modulair) return o;
   const tekst = JSON.stringify(o.modulair).replace(/"naam":"([^"]*)"/g, (m, n: string) => (VOORWERP_EN[n] ? `"naam":"${VOORWERP_EN[n]}"` : m));
