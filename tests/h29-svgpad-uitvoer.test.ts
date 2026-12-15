@@ -99,13 +99,22 @@ describe("SV9: de vorm op de aftekentekening en in de print 1:1", () => {
     expect(gevonden).toBeGreaterThan(0);
   });
 
-  it("de handleiding gebruikt het bestaande recept (HS23, BC37): de omvattende rechthoek, 60 × 30", () => {
+  it("de handleiding: het recept van HS23/BC37 (de omvattende rechthoek, 60 × 30) met de mal van de print 1:1 (blinde lezer F-1)", () => {
     const o = metUitsnede(u);
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
     const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => b.zin)) as unknown as { sleutel: string; waarden: Record<string, string> }[];
-    const snij = zinnen.filter((z) => z.sleutel === "beeld.inzetUitsnede");
+    const snij = zinnen.filter((z) => z.sleutel === "beeld.inzetUitsnedeSvg");
     expect(snij).toHaveLength(1);
     expect([snij[0]!.waarden.l, snij[0]!.waarden.b]).toEqual(["60", "30"]);
+  });
+
+  it("blinde lezer F-1: dezelfde veelhoek zonder bron svg houdt de zin van 0.9.0 (HG2)", () => {
+    const { naam: _n, bron: _b, ...gewoon } = u;
+    const o = metUitsnede(gewoon);
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const sleutels = m.stappen.flatMap((s) => s.beelden.map((b) => (b.zin as unknown as { sleutel: string }).sleutel));
+    expect(sleutels).toContain("beeld.inzetUitsnede");
+    expect(sleutels).not.toContain("beeld.inzetUitsnedeSvg");
   });
 });
 

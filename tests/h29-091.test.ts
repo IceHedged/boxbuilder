@@ -138,5 +138,15 @@ describe("29.6, 29.10 en het gegevensmodel", () => {
   it("29.10: de voorlopige besluiten lopen door na V288", () => {
     expect(rij(h2910, "V289")).toContain("SV3");
     expect(rij(h2910, "V290")).toContain("SV7");
+    expect(rij(h2910, "V291")).toContain("SV10");
+    expect(rij(h2910, "V292")).toContain("SV6");
+    expect(rij(h2910, "V293")).toContain("27 combinaties");
+  });
+  it("V295: de zin van een eigen vorm verwijst naar de mal (F-1)", () => {
+    for (const t of ["SV9", "bron: \"svg\"", "Snijd langs de mal (print 1:1)", "beeld.inzetUitsnedeSvg", "HG2"]) expect(rij(h2910, "V295"), t).toContain(t);
+  });
+
+  it("V294: het besluit van de gebruiker over BC39 op twee ontwerpen van de matrix (BEKEND_091)", () => {
+    for (const t of ["akkoord van de gebruiker", "BC39", "modulair-svg-009@standaard", "modulair-svg-010@standaard", "BEKEND_091", "O-091-1"]) expect(rij(h2910, "V294"), t).toContain(t);
   });
 });

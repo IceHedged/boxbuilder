@@ -2459,6 +2459,7 @@
   "rolkort.lijmlip": "glue tab",
   "beeld.inzetOmtrek": "Cut {naam} from folding board: the outline, {l} × {b}.",
   "beeld.inzetUitsnede": "Cut the cut-out of {l} × {b}, {x} from left, {y} from front.",
+  "beeld.inzetUitsnedeSvg": "Cut along the 1:1 template: {l} × {b}, {x} from left, {y} from front.",
   "beeld.inzetUitsnedes": "Cut the {n} cut-outs; the largest: {l} × {b}, {x} from left, {y} from front.",
   "beeld.inzetRillen": "Crease the dashed lines with bone folder and ruler; a side is {z} wide.",
   "beeld.inzetLippen": "Fold the {n} flaps square, the same way as the sides.",

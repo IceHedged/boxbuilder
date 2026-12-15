@@ -2459,6 +2459,7 @@
   "rolkort.lijmlip": "lijmlip",
   "beeld.inzetOmtrek": "Snijd {naam} uit vouwkarton: de omtrek, {l} × {b}.",
   "beeld.inzetUitsnede": "Snijd de uitsnede van {l} × {b}, {x} van links, {y} van voor.",
+  "beeld.inzetUitsnedeSvg": "Snijd langs de mal (print 1:1): {l} × {b}, {x} van links, {y} van voor.",
   "beeld.inzetUitsnedes": "Snijd de {n} uitsnedes; de grootste: {l} × {b}, {x} van links, {y} van voor.",
   "beeld.inzetRillen": "Ril de gestreepte lijnen met vouwbeen en liniaal; een zijde is {z} breed.",
   "beeld.inzetLippen": "Vouw de {n} lippen haaks om, naar dezelfde kant als de zijden.",

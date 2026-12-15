@@ -80,6 +80,8 @@ export interface UitsnedeUitslag extends Omit<UitsnedeGeometrie, "lipMax"> {
   b: number;
   vorm: Uitsnede["vorm"];
   soort: Uitsnede["soort"];
+  /** SV9 (hotfix 0.9.1, blinde lezer F-1): alleen bij een vorm uit SVG: zijn naam (de handleiding noemt de mal). */
+  svgNaam?: string;
 }
 
 /** IZ9: de uitslag in mm, met de oorsprong linksonder (de buitenhoek van de uitslag). */
@@ -279,6 +281,8 @@ export function inzetUitslag(m: InzetMaten, uitsnedes: Uitsnede[] = []): InzetUi
         gaten: g.gaten.map(v),
         lippen: g.lippen.map((l) => ({ ...l, vouw: v(l.vouw) as [Punt, Punt], vlak: v(l.vlak) })),
         ...(g.midden !== undefined ? { midden: g.midden } : {}),
+        // SV9, blinde lezer F-1: een vorm uit SVG is niet met vier maten uit te zetten; de handleiding wijst naar de mal
+        ...(u.bron === "svg" ? { svgNaam: u.naam ?? "" } : {}),
       };
     }),
   };

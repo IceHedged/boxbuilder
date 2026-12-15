@@ -95,7 +95,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     // wat eruit gaat, ligt opgetild boven zijn gat (BC11: het beeld verschilt van a); de lippen blijven in het vel
     const til = 12;
     const los = uitGaten.map((x, i) => prismaBlok(`${z.id}.uitsnede${i + 1}`, z.code, "inzet", 1, x.map(([px, py]) => [px, u.breedte - py] as [number, number]), til, til + d));
-    const b = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin(meer ? "beeld.inzetUitsnedes" : "beeld.inzetUitsnede", { n: u.uitsnedes.length, l: g(s.l), b: g(s.b), x: g(s.links), y: g(s.voor) }), noemt: [z.code], delen: [...gesneden.map((x) => deel(x, "actie", stap, kleur)), ...los.map((x) => deel(x, "actie", stap, kleur))], symbolen: [{ soort: "snijden" }] });
+    const b = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin(meer ? "beeld.inzetUitsnedes" : s.svgNaam !== undefined ? "beeld.inzetUitsnedeSvg" : "beeld.inzetUitsnede", { n: u.uitsnedes.length, l: g(s.l), b: g(s.b), x: g(s.links), y: g(s.voor) }), noemt: [z.code], delen: [...gesneden.map((x) => deel(x, "actie", stap, kleur)), ...los.map((x) => deel(x, "actie", stap, kleur))], symbolen: [{ soort: "snijden" }] });
     b.pijlen = los.map((x) => {
       const m: Vec3 = [(x.min[0] + x.max[0]) / 2, d, (x.min[2] + x.max[2]) / 2];
       return { soort: "recht" as const, van: m, naar: [m[0], til - 1, m[2]] as Vec3, vast: "begin" as const };

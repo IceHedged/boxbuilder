@@ -965,6 +965,18 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
   "modulair-reeks086-189@standaard": { BC41: 1 },
 };
 
+/**
+ * V294 (hotfix 0.9.1, SV11 h; besluit van de gebruiker bij de STOP na stap E, 15 december 2026: "leg vast als bekend"):
+ * twee ontwerpen van de as "uitsnede uit SVG" waar BC39 een gebrek van het bestaande recept "uitsnede snijden" (IZ9,
+ * V148, HS23/BC37) zichtbaar maakt: twee maten in het snijbeeld van de inzet botsen. Per ontwerp het beeld en het
+ * aantal; alleen die bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld,
+ * een andere code of een ander ontwerp is rood. Herstel: een latere ronde (tabel "Open", O-091-1).
+ */
+export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {
+  "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 },
+  "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
+};
+
 export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
   let model = "geen";
   const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
@@ -990,6 +1002,15 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     if (!in_.length || in_.length > n) continue;
     fouten[code] = (fouten[code] ?? []).filter((f) => !in_.includes(f));
     bekend[code] = in_.length;
+  }
+  // V294: de bekende bevindingen van BC39 in het snijbeeld van de inzet (alleen in dat beeld, ten hoogste het aantal)
+  const b091 = BEKEND_091[c.id];
+  if (b091) {
+    const in_ = (fouten[b091.code] ?? []).filter((f) => f.startsWith(`beeld ${b091.beeld}: `));
+    if (in_.length && in_.length <= b091.aantal) {
+      fouten[b091.code] = (fouten[b091.code] ?? []).filter((f) => !in_.includes(f));
+      bekend[b091.code] = in_.length;
+    }
   }
   return { fouten, bekend };
 }

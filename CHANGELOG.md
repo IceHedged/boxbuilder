@@ -1,5 +1,19 @@
 # Wijzigingen
 
+## 0.9.1 – 15 december 2026 – hotfix: SVG-pad als uitsnede
+
+Hotfix 0.9.1 (stappen A t/m F, branch `hotfix-0.9.1-svg`): een eigen vorm uit een SVG-bestand als uitsnede van een inzet (F5, BL2, I16; regels SV1–SV11 in H29.9). **Geen bestaande uitvoer verandert (HG2): de referenties van alle kaarten en de matrixhash van elk ontwerp van 0.9.0 zijn gelijk; een bestand van 0.9.0 of 0.8.8 opent met dezelfde uitvoer (HG3).** Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.1-svg.md`; de stand en de open punten: `docs/status/0.9.1-svg.md`.
+
+**Versie:** 0.9.1 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+- **SVG inlezen** in de uitsnede-editor: een bestand kiezen of tekst plakken (een heel bestand, één `<path>` of alleen `d`); alle padcommando's, transformaties en eenheden; een venster met voorbeeld, maat en naam; "Plaatsen" in het midden van het plateau, in één stap van ongedaan maken. Een vorm die niet gesloten is, zichzelf kruist, uit meer vormen bestaat of te veel detail heeft, wordt geweigerd met reden en remedie.
+- **Te smal om te snijden:** een deel van een veelhoek smaller dan 3 mm krijgt een melding met de plaats in de editor (SV7).
+- De vorm staat op de aftekentekening en in de print 1:1; de handleiding zegt "Snijd langs de mal (print 1:1)" met de omvattende rechthoek en zijn plaats (SV9; herstel na de blinde lezer, F-1).
+- **Nieuwe voorbeeldkaart in de groep Modulair: "Inzet met eigen vorm"** (een sleutel).
+- De matrix kreeg de as "uitsnede uit SVG" (24 ontwerpen); twee bevindingen van BC39 in een bestaand recept staan als bekend (V294).
+- Blinde lezer van de nieuwe kaart: `docs/0.9.1/blinde-lezer.md`.
+- Nieuwe tests: `tests/h29-091.test.ts`, `tests/h29-svgpad.test.ts`, `tests/h29-svgpad-uitvoer.test.ts`, `tests/h27-matrix-091.test.ts`, `tests/ui/svg-091.spec.ts`.
+
 ## 0.9.0 – 14 december 2026 – bouwplan 0.9, ronde 0.9.0 (beeldtaal en sluiting)
 
 Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldtaal van de handleiding (het vouwsymbool, HT1–HT8) en twee sluitingen voor de Magneetdoos (pen en lus, magneetfolie). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos); **de 19 oude kaarten veranderen niet (G22) en een bestand van 0.8.8 opent met dezelfde uitvoer (G21).** Bij STOP 1, STOP 2 en STOP 3 (14 december 2026) heeft de gebruiker de voorstellen overgenomen (V238–V257, V258–V276, V277–V286) en de inzet "van boven" laten bouwen (V287). Geen nieuwe bibliotheken (W7). Alle details per stap: `docs/changelog/0.9.0-beeldtaal.md`; de stand, de metingen en de open punten: `docs/status/0.9.0-beeldtaal.md`.

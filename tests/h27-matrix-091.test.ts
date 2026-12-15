@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { leesSvgPad } from "../src/boxbuilder/kern/svgpad";
-import { matrix091Svg, MATRIX091_ASSEN, paarsgewijs086, paarsgewijs091, proefLicht, telling } from "./helpers/composities";
+import { BEKEND_091, matrix091Svg, MATRIX091_ASSEN, paarsgewijs086, paarsgewijs091, proefLicht, telling } from "./helpers/composities";
 import { SVG_VORMEN } from "./helpers/svg-vormen";
 
 describe("SV11 h: de uitsnede uit SVG paarsgewijs", () => {
@@ -49,6 +49,11 @@ describe("SV11 h: de uitsnede uit SVG paarsgewijs", () => {
       expect(tekst, c.id).toContain('"bron":"svg"');
       expect(tekst, c.id).toContain(`"naam":"${c.combinatie.vorm}"`);
     }
+  });
+
+  it("V294: BEKEND_091 noemt alleen twee ontwerpen van deze reeks, elk met BC39 in één beeld", () => {
+    expect(BEKEND_091).toEqual({ "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 }, "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 } });
+    for (const id of Object.keys(BEKEND_091)) expect(reeks.some((c) => c.id === id), id).toBe(true);
   });
 
   for (const c of reeks) {

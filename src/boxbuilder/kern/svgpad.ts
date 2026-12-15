@@ -644,7 +644,7 @@ export function svgVeelhoek(vorm: SvgVorm, breedteMm: number): SvgUitkomst<SvgVe
     if (v.length <= SVG.maxPunten) {
       if (kruising(v)) return { ok: false, weigering: { reden: "kruist" } };
       // SV6: het midden is het midden van de omvattende rechthoek van de punten zelf (een afgevlakte boog ligt tot 0,2
-      // binnen de echte boog), zodat "Plaatsen" de veelhoek precies in het midden van het plateau zet
+      // binnen de echte boog), zodat "Plaatsen" de veelhoek precies in het midden van het plateau zet (V292)
       const xs = v.map((q) => q[0]);
       const ys = v.map((q) => q[1]);
       const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
