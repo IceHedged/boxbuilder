@@ -567,22 +567,32 @@ export function leesSvgPad(invoer: SvgInvoer): SvgUitkomst<SvgVorm> {
 // ---------------------------------------------------------------------------------------------------------------
 // SV5: Douglas–Peucker op een gesloten veelhoek
 
-function dpKeten(p: readonly Punt[], van: number, tot: number, tol: number, houd: boolean[]): void {
+// RS3 (SV11 e): met een stapel in plaats van recursie, en met een teller: komen er meer punten dan `max`, dan stopt het
+// vereenvoudigen (de tolerantie is dan toch te klein, SV5). Dezelfde punten als Douglas–Peucker met recursie.
+function dpKeten(p: readonly Punt[], van0: number, tot0: number, tol: number, houd: boolean[], teller: { n: number; max: number }): boolean {
   const n = p.length;
-  let max = -1;
-  let k = -1;
-  for (let i = (van + 1) % n; i !== tot; i = (i + 1) % n) {
-    const a = afstandSegment(p[i]!, p[van]!, p[tot]!);
-    if (a > max) {
-      max = a;
-      k = i;
+  const stapel: number[] = [van0, tot0];
+  while (stapel.length > 0) {
+    const tot = stapel.pop()!;
+    const van = stapel.pop()!;
+    const a = p[van]!;
+    const b = p[tot]!;
+    let max = -1;
+    let k = -1;
+    for (let i = (van + 1) % n; i !== tot; i = (i + 1) % n) {
+      const d = afstandSegment(p[i]!, a, b);
+      if (d > max) {
+        max = d;
+        k = i;
+      }
+    }
+    if (k >= 0 && max > tol) {
+      houd[k] = true;
+      if (++teller.n > teller.max) return false;
+      stapel.push(k, tot, van, k);
     }
   }
-  if (k >= 0 && max > tol) {
-    houd[k] = true;
-    dpKeten(p, van, k, tol, houd);
-    dpKeten(p, k, tot, tol, houd);
-  }
+  return true;
 }
 
 function afstandSegment(p: Punt, a: Punt, b: Punt): number {
@@ -593,22 +603,27 @@ function afstandSegment(p: Punt, a: Punt, b: Punt): number {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
-/** SV5: Douglas–Peucker op een gesloten veelhoek: begin bij het eerste punt en het punt dat het verst ervan ligt. */
-export function vereenvoudig(p: readonly Punt[], tol: number): Punt[] {
+/**
+ * SV5: Douglas–Peucker op een gesloten veelhoek: begin bij het eerste punt en het punt dat het verst ervan ligt. Met
+ * `max`: null zodra de uitkomst meer dan `max` punten zou hebben.
+ */
+export function vereenvoudig(p: readonly Punt[], tol: number): Punt[];
+export function vereenvoudig(p: readonly Punt[], tol: number, max: number): Punt[] | null;
+export function vereenvoudig(p: readonly Punt[], tol: number, max = Infinity): Punt[] | null {
   const n = p.length;
   if (n <= 3) return [...p];
   let ver = 0;
-  let max = -1;
+  let maxA = -1;
   for (let i = 1; i < n; i++) {
     const a = Math.hypot(p[i]![0] - p[0]![0], p[i]![1] - p[0]![1]);
-    if (a > max) {
-      max = a;
+    if (a > maxA) {
+      maxA = a;
       ver = i;
     }
   }
   const houd = p.map((_, i) => i === 0 || i === ver);
-  dpKeten(p, 0, ver, tol, houd);
-  dpKeten(p, ver, 0, tol, houd);
+  const teller = { n: houd.filter(Boolean).length, max };
+  if (!dpKeten(p, 0, ver, tol, houd, teller) || !dpKeten(p, ver, 0, tol, houd, teller)) return null;
   return p.filter((_, i) => houd[i]);
 }
 
@@ -640,8 +655,8 @@ export function svgVeelhoek(vorm: SvgVorm, breedteMm: number): SvgUitkomst<SvgVe
   const t = SVG.tolerantie;
   for (let k = 0; t.begin + k * t.stap <= t.eind + 1e-9; k++) {
     const tol = Math.round((t.begin + k * t.stap) * 10) / 10;
-    const v = vereenvoudig(mm, tol);
-    if (v.length <= SVG.maxPunten) {
+    const v = vereenvoudig(mm, tol, SVG.maxPunten);
+    if (v) {
       if (kruising(v)) return { ok: false, weigering: { reden: "kruist" } };
       // SV6: het midden is het midden van de omvattende rechthoek van de punten zelf (een afgevlakte boog ligt tot 0,2
       // binnen de echte boog), zodat "Plaatsen" de veelhoek precies in het midden van het plateau zet (V292)
