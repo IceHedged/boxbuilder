@@ -1050,7 +1050,7 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
   });
 
   it("G25: de voorvoegsels van de latere rondes zijn vrij; die van 0.9.0 staan alleen in 25.13, 28.12, 28.13 en de stand", () => {
-    const LATER = ["VO", "DI", "LP", "TG", "LI", "GL", "KT", "VZ", "SF", "VL", "DH", "LW", "VV", "SV", "SPI", "BE", "VM", "LN", "LR", "FP", "LK", "SI", "TO", "ZN", "LO", "EG", "OZ"];
+    const LATER = ["VO", "DI", "LP", "TG", "LI", "GL", "KT", "VZ", "SF", "VL", "DH", "LW", "VV", "SPI", "BE", "VM", "LN", "LR", "FP", "LK", "SI", "TO", "ZN", "LO", "EG", "OZ"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");
@@ -1059,6 +1059,11 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
       expect(tel(heel, v), v).toBeGreaterThan(0);
       expect(tel(heel, v), v).toBe(tel(nieuw, v));
     }
+    // hotfix 0.9.1: SV (SV1–SV11) staat alleen in 29.9, de voorlopige besluiten in 29.10 en de rij van BL2 in 29.6 (klaar)
+    const h299 = heel.slice(heel.indexOf("### 29.9 SVG-pad"), heel.indexOf("## 30. Opening"));
+    const bl2 = heel.split(/\r?\n/).find((r) => r.startsWith("| BL2: een SVG-pad inlezen")) ?? "";
+    expect(tel(heel, "SV")).toBeGreaterThan(0);
+    expect(tel(heel, "SV")).toBe(tel(h299, "SV") + tel(bl2, "SV"));
     // RS is een regel van het bouwplan (RS1–RS5), geen regel van het regeldocument: alleen de verwijzing in 25.13
     expect(tel(heel, "RS")).toBe(tel(h2513, "RS"));
   });

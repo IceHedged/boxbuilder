@@ -32,6 +32,9 @@ const uitsnede = z.object({
   vinger: z.boolean().optional(),
   voorwerp: z.object({ id: z.string(), naam: z.string().max(80), vorm: vormUitsnede, l: positief, b: positief, h: positief }).optional(),
   speling: nietNegatief.optional(),
+  // hotfix 0.9.1, SV8 (G21): een ingelezen SVG-vorm; beide optioneel
+  naam: z.string().max(80).optional(),
+  bron: z.literal("svg").optional(),
 });
 
 const punt3 = z.object({ x: maat, y: maat, z: maat });

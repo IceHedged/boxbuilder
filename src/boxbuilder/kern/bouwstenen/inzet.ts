@@ -3,9 +3,9 @@
 // (IZ2: vouwkarton wordt niet bekleed). B6, G12: deze functie deelt geen code met de andere bouwsteen voor vakken.
 // Alle maten in mm; intern exact, afronden op één plaats (H1.1).
 import { rondKarton } from "../afronden";
-import { afstandVeelhoeken, straalVan, UITSNEDE, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeGeometrie } from "./uitsnede";
+import { afstandVeelhoeken, smallePlaatsen, straalVan, UITSNEDE, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeGeometrie } from "./uitsnede";
 
-export { geefVrij, plateauStukken, straalVan, stukken, uitsnedeGeometrie, uitsnedeMaat, uitsnedeVanVoorwerp, UITSNEDE, type Lip, type Punt, type Uitsnede, type UitsnedeGeometrie, type UitsnedeVorm, type Voorwerp } from "./uitsnede";
+export { geefVrij, plateauStukken, smallePlaatsen, straalVan, stukken, uitsnedeGeometrie, uitsnedeMaat, uitsnedeVanVoorwerp, UITSNEDE, type Lip, type Punt, type Uitsnede, type UitsnedeGeometrie, type UitsnedeVorm, type Voorwerp } from "./uitsnede";
 
 /** IZ2, MD21, IZ3, IZ8: de standaardwaarden. */
 export const INZET = {
@@ -29,6 +29,8 @@ export const INZET = {
   minStraal: UITSNEDE.minStraal,
   /** IZ8: de vingeruitsparing, Ø 15. */
   vinger: UITSNEDE.vinger,
+  /** SV7 (hotfix 0.9.1): een deel van de vorm smaller dan 3 is te smal om te snijden. */
+  minSmal: 3,
 } as const;
 
 /** De cel waarin de inzet komt: de netto maat (lengte en breedte) en de vrije hoogte boven de vloer. */
@@ -144,7 +146,7 @@ function plaatsVan(u: Uitsnede, hoogte: number): { links: number; voor: number; 
 }
 
 /** IZ7, IZ13, IZ15: de kaders van een inzet (in de lijst van de kaders: melding "kader-<code>", weigering "weiger.<code>"). */
-export type InzetKadercode = "inzetPlateau" | "inzetLaag" | "inzetHoog" | "inzetVoorwerp" | "inzetRand" | "inzetOverlap" | "inzetAfstand" | "inzetStraal" | "inzetVel" | "inzetLooprichting";
+export type InzetKadercode = "inzetPlateau" | "inzetLaag" | "inzetHoog" | "inzetVoorwerp" | "inzetRand" | "inzetOverlap" | "inzetAfstand" | "inzetStraal" | "inzetVel" | "inzetLooprichting" | "inzetSmal";
 
 /** MD21, IZ8, V147: het vel vouwkarton; `looprichting` = de zijde waarlangs de vezel loopt. */
 export interface InzetVel {
@@ -178,6 +180,13 @@ export function inzetKaders(cel: InzetCel, opties: InzetOpties = {}, uitsnedes: 
   vormen.forEach((p, i) => {
     const rand = Math.min(...p.map(([x, y]) => Math.min(x, y, m.tussenRil.lengte - x, m.tussenRil.breedte - y)));
     if (rand < INZET.marge - 1e-9) uit.push({ code: "inzetRand", waarden: { uitsnede: i + 1, marge: INZET.marge } });
+  });
+  // SV7 (hotfix 0.9.1, V290): een deel van een veelhoek dat smaller is dan 3 is te smal om te snijden; de plaats (het
+  // smalste stuk) gaat mee voor de editor
+  uitsnedes.forEach((u, i) => {
+    if (u.vorm !== "veelhoek") return;
+    const smal = smallePlaatsen(vormen[i]!, INZET.minSmal)[0];
+    if (smal) uit.push({ code: "inzetSmal", waarden: { uitsnede: i + 1, x: Math.round(smal.plaats[0] * 10) / 10, y: Math.round(smal.plaats[1] * 10) / 10, min: INZET.minSmal } });
   });
   // IZ8, IZ15 (INV8): twee uitsnedes overlappen niet en liggen ten minste 6 uit elkaar (langs hun vorm)
   for (let i = 0; i < vormen.length; i++) {

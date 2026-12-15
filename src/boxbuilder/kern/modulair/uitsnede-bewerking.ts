@@ -7,6 +7,7 @@ import { geefVrij, inzetKaders, UITSNEDE, uitsnedeVanVoorwerp, type InzetCel, ty
 import type { Ontwerp } from "../ontwerp";
 import type { PapierRegel } from "../papierbibliotheek";
 import { STANDAARD_VOUWKARTON } from "../vouwkarton";
+import type { SvgVeelhoek } from "../svgpad";
 
 /** Het vlak van het plateau tussen de rillijnen (V148). */
 export interface Vlak {
@@ -119,6 +120,17 @@ export function veelhoekUit(punten: Punt[], straal?: number): Uitsnede {
   return { vorm: "veelhoek", ...o, soort: "open", punten: punten.map(([x, y]) => [r2(x - o.x), r2(y - o.y)] as Punt), ...(straal ? { straal } : {}) };
 }
 
+/**
+ * SV6, SV8 (hotfix 0.9.1): "Plaatsen": de ingelezen vorm (`svgVeelhoek`, al op de maat) komt in het midden van het
+ * plateau als een gewone veelhoek, open (K10), met haar naam en `bron: "svg"`. De punten ten opzichte van het midden in
+ * mm, op 0,01 (zoals `veelhoekUit`).
+ */
+export function svgUitsnede(v: Pick<SvgVeelhoek, "punten">, vlak: Vlak, naam: string): Uitsnede {
+  const n = veelhoekUit(v.punten.map(([x, y]) => [x + vlak.lengte / 2, y + vlak.breedte / 2] as Punt));
+  const schoon = naam.trim().slice(0, 80);
+  return { ...n, ...(schoon ? { naam: schoon } : {}), bron: "svg" };
+}
+
 /** MU37: de punten van een veelhoek in het plateau (draai meegerekend). */
 export function puntenInPlateau(u: Uitsnede): Punt[] {
   const a = ((u.draai ?? 0) * Math.PI) / 180;
@@ -156,7 +168,7 @@ export function verwijderPunt(u: Uitsnede, i: number): Uitsnede {
 }
 
 /** MU36: de controles van IZ8 die bij een uitsnede horen (de editor kleurt haar en toont de melding met de remedie). */
-const VAN_EEN: readonly InzetKadercode[] = ["inzetRand", "inzetStraal", "inzetVel", "inzetLooprichting"];
+const VAN_EEN: readonly InzetKadercode[] = ["inzetRand", "inzetStraal", "inzetVel", "inzetLooprichting", "inzetSmal"];
 const VAN_TWEE: readonly InzetKadercode[] = ["inzetOverlap", "inzetAfstand"];
 
 /**
