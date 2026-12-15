@@ -10,7 +10,7 @@ import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
-import type { Ontwerp, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
+import type { Ontwerp, Sluiting, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
 import { isAantal } from "../../src/boxbuilder/kern/velden";
@@ -336,18 +336,23 @@ export type Combinatie086 = { [K in As]: (typeof MATRIX086_ASSEN)[K][number] };
  * telkens de beste van 40 willekeurige kandidaten (de meeste nieuwe paren), tot alle paren gedekt zijn.
  */
 export function paarsgewijs086(seed = SEED): Combinatie086[] {
-  const assen = Object.keys(MATRIX086_ASSEN) as As[];
-  const waarden = (a: As) => MATRIX086_ASSEN[a] as readonly string[];
+  return paarsgewijs(MATRIX086_ASSEN, seed * 1000 + 86) as Combinatie086[];
+}
+
+/** MT12, MT53: paarsgewijze combinaties van de waarden van de assen, met een vast zaad (zie `paarsgewijs086`). */
+export function paarsgewijs<T extends Record<string, readonly string[]>>(ASSEN: T, zaad: number): { [K in keyof T]: T[K][number] }[] {
+  const assen = Object.keys(ASSEN);
+  const waarden = (a: string) => ASSEN[a]!;
   const sleutel = (a: number, x: string, b: number, y: string) => `${a}=${x}|${b}=${y}`;
   const open = new Set<string>();
   for (let i = 0; i < assen.length; i++) for (let j = i + 1; j < assen.length; j++) for (const x of waarden(assen[i]!)) for (const y of waarden(assen[j]!)) open.add(sleutel(i, x, j, y));
-  const kans = willekeur(seed * 1000 + 86);
+  const kans = willekeur(zaad);
   const nieuw = (c: string[]) => {
     let n = 0;
     for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (open.has(sleutel(i, c[i]!, j, c[j]!))) n++;
     return n;
   };
-  const uit: Combinatie086[] = [];
+  const uit: { [K in keyof T]: T[K][number] }[] = [];
   while (open.size) {
     // (de eerste kandidaat begint bij een open paar: zo dekt elke ronde ten minste één paar)
     const [eerste] = open;
@@ -364,7 +369,7 @@ export function paarsgewijs086(seed = SEED): Combinatie086[] {
       if (s > score) [beste, score] = [c, s];
     }
     for (let i = 0; i < beste.length; i++) for (let j = i + 1; j < beste.length; j++) open.delete(sleutel(i, beste[i]!, j, beste[j]!));
-    uit.push(Object.fromEntries(assen.map((a, i) => [a, beste[i]])) as Combinatie086);
+    uit.push(Object.fromEntries(assen.map((a, i) => [a, beste[i]])) as { [K in keyof T]: T[K][number] });
   }
   return uit;
 }
@@ -483,6 +488,56 @@ export function matrix087Venster(): Compositie[] {
     })
     .filter((x) => x.aangenomen())
     .map(({ aangenomen: _a, ...x }) => x);
+}
+
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.0, stap F): de nieuwe as van 0.9.0, de sluiting van de Magneetdoos (H28.12 pen en lus;
+ * H28.13 magneetfolie onder het papier en op het papier), paarsgewijs met de assen van MT12. De basis is hier altijd
+ * de Magneetdoos (alleen die heeft deze sluiting, MG17).
+ */
+export const MATRIX090_ASSEN = {
+  maat: MATRIX086_ASSEN.maat,
+  drager: MATRIX086_ASSEN.drager,
+  lade: MATRIX086_ASSEN.lade,
+  dek: MATRIX086_ASSEN.dek,
+  deur: MATRIX086_ASSEN.deur,
+  greep: MATRIX086_ASSEN.greep,
+  sluiting: ["pen", "folie", "folie-papier"],
+} as const;
+export type Combinatie090 = { [K in keyof typeof MATRIX090_ASSEN]: (typeof MATRIX090_ASSEN)[K][number] };
+
+/** MT53: de sluiting van een combinatie van 0.9.0 (de standaardwaarden van H28.12 en H28.13). */
+export function sluiting090(soort: Combinatie090["sluiting"]): Sluiting {
+  if (soort === "pen") return { aantal: "auto", penLengte: 30, soort: "pen" };
+  return { aantal: "auto", penLengte: 30, soort: "magneet", magneet: { vorm: "blok", l: 10, b: 10, d: 0.5, paar: "folie", symmetrisch: true, ...(soort === "folie-papier" ? { opPapier: true } : {}) } };
+}
+
+export function paarsgewijs090(seed = SEED): Combinatie090[] {
+  return paarsgewijs(MATRIX090_ASSEN, seed * 1000 + 90);
+}
+
+/**
+ * MT53: één ontwerp per combinatie van 0.9.0: de combinatie van MT12 met de basis magneet (zoals `matrix087Magneet`),
+ * daarna de sluiting (in de app: het paneel Sluiting, MU43). Een eigen reeks (ids `modulair-sl-NNN@maat`); de nummers
+ * van de oudere reeksen blijven gelijk.
+ */
+export function matrix090Sluiting(): (Compositie & { combinatie: Combinatie090 })[] {
+  return paarsgewijs090().map((c, i) => {
+    const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+    const kaart = `modulair-sl-${String(i + 1).padStart(3, "0")}`;
+    const { sluiting, ...rest } = c;
+    return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, combinatie: c, maak: () => vulBekleding({ ...maakCombinatie086({ ...rest, basis: "magneet" as Combinatie086["basis"] }, maat, kaart), sluiting: sluiting090(sluiting) }) };
+  });
+}
+
+/** MT53: de template Magneetdoos (H28) met elke sluiting van 0.9.0, in de drie maatvarianten (ids `magneetdoos-sl-<sluiting>@maat`). */
+export function matrix090Magneetdoos(): Compositie[] {
+  return MATRIX090_ASSEN.sluiting.flatMap((s) =>
+    MAATVARIANTEN.map((v): Compositie => {
+      const kaart = `magneetdoos-sl-${s}`;
+      return { id: `${kaart}@${v.id}`, kaart, variant: v.id, maak: () => vulBekleding({ ...schaal(nieuwOntwerpVan("magneetdoos", "nl", undefined, kaart), v.factor), sluiting: sluiting090(s) }) };
+    }),
+  );
 }
 
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
@@ -820,6 +875,26 @@ export { BEKEND_IN_BEKLEEDSTAP };
  * (tests/fixtures/0.8.5/nullijn-modulair.json). In een nieuwe stap (steunen plaatsen, lussen, bak passen) telt elke
  * fout, ook van BC2b en BC3x.
  */
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.0; V276): bekende fouten van 0.8.8 die een nieuwe controle van 0.9.0 zichtbaar maakt.
+ * BC41 (VT2: een paneel vouwt zonder vouwlijn) in de stap "bak buiten bekleden" van een bak met één vak en een lade
+ * over een hele korte wand (die wand ontbreekt): het vel om de bak is daar in 0.8.8 al scheef getekend (hetzelfde beeld
+ * op main; 0.8.8 had geen controle die het zag). Niet hersteld in 0.9.0 (G20); zie de tabel "Open" van het statusbestand.
+ * Per ontwerp het aantal bevindingen dat bekend is: zij tellen apart (zoals BEKEND_IN_BEKLEEDSTAP) en mogen alleen
+ * dalen. Meer bevindingen, een andere code of een ander ontwerp is rood.
+ */
+export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  "modulair-reeks086-018@klein": { BC41: 1 },
+  "modulair-reeks086-025@standaard": { BC41: 1 },
+  "modulair-reeks086-075@standaard": { BC41: 1 },
+  "modulair-reeks086-119@standaard": { BC41: 1 },
+  "modulair-reeks086-139@standaard": { BC41: 1 },
+  "modulair-reeks086-155@standaard": { BC41: 1 },
+  "modulair-reeks086-161@standaard": { BC41: 1 },
+  "modulair-reeks086-181@standaard": { BC41: 1 },
+  "modulair-reeks086-189@standaard": { BC41: 1 },
+};
+
 export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
   let model = "geen";
   const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
@@ -837,6 +912,13 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     const [in_, buiten] = [[] as string[], [] as string[]];
     for (const f of fouten[code] ?? []) (bekleed.has(Number(/^beeld (\d+)/.exec(f)?.[1])) ? in_ : buiten).push(f);
     fouten[code] = buiten;
+    bekend[code] = in_.length;
+  }
+  // MT53 (V276): de bekende fouten van 0.8.8 die BC41 zichtbaar maakt (alleen in een bekleedstap, ten hoogste het bekende aantal)
+  for (const [code, n] of Object.entries(BEKEND_090[c.id] ?? {})) {
+    const in_ = (fouten[code] ?? []).filter((f) => bekleed.has(Number(/^beeld (\d+)/.exec(f)?.[1])));
+    if (!in_.length || in_.length > n) continue;
+    fouten[code] = (fouten[code] ?? []).filter((f) => !in_.includes(f));
     bekend[code] = in_.length;
   }
   return { fouten, bekend };

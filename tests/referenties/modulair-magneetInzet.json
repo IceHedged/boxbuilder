@@ -512,7 +512,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "magneet1", "magneet2"],
       "actie": ["K4"]
      }
     }
@@ -1139,7 +1139,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "473e274cb4f24938",
+  "hash": "e5d161b60915a7ca",
   "stappen": 12,
   "beelden": 57,
   "fouten": []

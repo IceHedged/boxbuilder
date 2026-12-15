@@ -237,9 +237,12 @@ const ontwerpSchema = z.object({
           l: positief,
           b: positief,
           d: positief,
-          paar: z.enum(["magneet", "staal"]),
+          // H28.13, MF1 (0.9.0; V257): "folie", alleen bij de sluiting van de Magneetdoos (V256)
+          paar: z.enum(["magneet", "staal", "folie"]),
           symmetrisch: z.boolean(),
           plaatsen: z.array(z.object({ x: nietNegatief, y: nietNegatief })).optional(),
+          // H28.13, MF2 (0.9.0; V257): de folie op het papier
+          opPapier: z.boolean().optional(),
         })
         .optional(),
     })

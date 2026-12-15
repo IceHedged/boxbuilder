@@ -251,7 +251,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
             break;
           }
           // MG26, MG4: de standaard is het blok 10 × 10 × 1,5, magneet + magneet
-          const oud: ModuleMagneet = huidig ?? { magneet: { vorm: MAGNEET_STANDAARD.vorm, l: MAGNEET_STANDAARD.l, b: MAGNEET_STANDAARD.b, d: MAGNEET_STANDAARD.d }, paar: MAGNEET_STANDAARD.paar };
+          const oud: ModuleMagneet = huidig ?? { magneet: { vorm: MAGNEET_STANDAARD.vorm, l: MAGNEET_STANDAARD.l, b: MAGNEET_STANDAARD.b, d: MAGNEET_STANDAARD.d }, paar: "magneet" };
           const vanger: ModuleMagneet = { ...oud, ...(g.paar ? { paar: g.paar } : {}), ...(g.magneet ? { magneet: { ...g.magneet } } : {}) };
           if (g.plaats === null) delete vanger.plaats;
           else if (g.plaats) vanger.plaats = g.plaats.map((q) => ({ x: q.x, y: q.y }));

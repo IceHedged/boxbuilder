@@ -1,5 +1,44 @@
 # Wijzigingen
 
+## 0.9.0 – 14 december 2026 – bouwplan 0.9, ronde 0.9.0 (beeldtaal en sluiting)
+
+Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldtaal van de handleiding (het vouwsymbool, HT1–HT8) en twee sluitingen voor de Magneetdoos (pen en lus, magneetfolie). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos); **de 19 oude kaarten veranderen niet (G22) en een bestand van 0.8.8 opent met dezelfde uitvoer (G21).** Bij STOP 1, STOP 2 en STOP 3 (14 december 2026) heeft de gebruiker de voorstellen overgenomen (V238–V257, V258–V276, V277–V286) en de inzet "van boven" laten bouwen (V287). Geen nieuwe bibliotheken (W7). Alle details per stap: `docs/changelog/0.9.0-beeldtaal.md`; de stand, de metingen en de open punten: `docs/status/0.9.0-beeldtaal.md`.
+
+**Versie:** 0.9.0 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+### Sluiting van de Magneetdoos (stap C, D, E: PN1–PN3, MF1–MF3)
+
+- **Pen en lus** op de Magneetdoos (was alleen op o4): kern, het paneel en het gereedschap Sluiting, 3D en het recept in de handleiding. **Magneetfolie** als sluiting: twee stroken, de dikte vrij te geven (0,3 tot 1,5), op het bord of op het papier.
+- Het gereedschap Sluiting is ook aan bij een modulaire doos met de basis Magneetdoos.
+- Twee nieuwe voorbeeldkaarten in de groep Modulair: **Magneetdoos met pen en lus** en **Magneetdoos met magneetfolie** (MT55).
+
+### De beeldtaal van de handleiding (stap E, G, H, I; alleen met `herzien`)
+
+- **VT1, VT2: één vouwsymbool** voor elk vouwbeeld: de vouwlijn als streep-punt in de actiekleur en een boog die de hoek toont (een kwart voor 90°, een half voor 180°); gestreept als de pijl achter het vel langs gaat. De controle BC41 toetst elk vouwbeeld.
+- **HT8: flappen haaks.** De plaat is dicht, met haar code en de maat van de flap; staat de plaat op haar rand, dan toont **de inzet "van boven"** naar welke kant elke flap vouwt (V287).
+- **HT1** het gat onder een vel dat nog niet is ingesneden, is niet meer te zien. **HT2** het label "magneet" en een grotere stip. **HT3** een label ligt vrij van lijnen en van andere labels (1 mm); de lijn van een naam begint aan de rand van de tekst en eindigt op het dichtstbijzijnde stuk van het eigen deel. **HT4** het staal vouwkarton in de legenda. **HT5** de tijd naast het teken "drogen". **HT6** de vellen met voet en schaal, maten vrij van de velrand. **HT7** de silhouetten in NODIG op één schaal per kolom; de zin over de tafel.
+- De legenda: "Vouw: om de streep-punt-lijn, zoals de pijl wijst. Gestreept: de pijl gaat achter het vel langs."; "Volgorde van de pijlen"; "Cirkel "van boven": de vouw recht van boven. Gestreept: de flap vóór het vouwen." (alleen als de handleiding het gebruikt, HS21).
+- Een plaat met een vorm (de T van een aanslag) houdt die vorm als zij plat ligt (V278).
+- De legenda noemt gestippeld papier ("Gestippeld: papier met bijna de kleur van karton", BT3) en magneetfolie ("Magneetfolie: de donkere strook; geel: het merk"), met een staal, alleen als de handleiding ze gebruikt (V288; antwoord van de gebruiker "regels in legenda").
+
+### Snelheid
+
+- De voorbeelden: 99 tot 120 % van de nulmeting in de cloud na stap I (grens 130 % en 1500 ms, RS2); `npm test` 70 s (grens 100 s, RS3); de matrix 337 s (grens 600 s, RS4). De export van StabApp is sneller (O7-1: 4143 ms, grens 5000). De generator van de vakindeling is sneller (O9-1); op de pc is `npm test` groen in 35,07 s (O9 en W1). Geen grens is ruimer gemaakt.
+- **Op de pc (`pc-090`): 103 tot 140 % van v0.8.8 op dezelfde pc; vijf rijen boven 130 % (RS2 niet gehaald).** De labelproef van HT3 is sneller gemaakt met dezelfde uitvoer (een rooster voor de randen, eerst de omhulling van een stuk; de 1698 SVG's van de export byte voor byte gelijk). Tweede meting op de pc (`pc-090b`): 105 tot 133 %; alleen de Magneetdoos met inzet ligt nog boven 130 %. Oorzaak gevonden met een profiel van de pc: het beeldmodel werd trager als een voorbeeld na andere voorbeelden werd gerekend, door de vergelijking van hoeken in `kern/stuk.ts` (`stukNaden`). Die rekent nu met de hoeken als getallen op een rij, met dezelfde uitkomst; in de cloud met node 26 is de Magneetdoos met inzet nu 79 % van v0.8.8. **Derde meting op de pc (`pc-090c`): 82 tot 112 % van v0.8.8, grootste tijd 701 ms: RS2 gehaald.**
+
+### Tests
+
+- Nieuw: `tests/h25-090.test.ts`, `tests/h28-090.test.ts`, `tests/h25-stapg-090.test.ts`, `tests/h27-matrix-090.test.ts`, `tests/ui/sluiting-090.spec.ts` en de tests bij de stappen C–E (zie het changelog per stap).
+- `npm test`: 5446 groen (0.8.8: 5122). Matrix: 1239 van 1239. Playwright: 210 groen. De referenties en de matrixhash zijn bij elke wijziging van een beeld opnieuw geschreven, met naam en reden (W4, `docs/changelog/0.9.0-beeldtaal.md`).
+
+### PDF's
+
+- Alle PDF's van de ronde in `docs/0.9.0/pdf/` (22), met contactbladen in `docs/0.9.0/contact/` (237) en de Engelse PDF `magneetPen-en.pdf`. De blinde lezer: `docs/0.9.0/blinde-lezer.md`; de eigen controle van elke pagina van twee kaarten: `docs/0.9.0/paginacontrole.md`.
+
+### Open na 0.9.0
+
+- Het recept van pen en lus in NODIG en een sleepbeweging als één stap in "ongedaan maken": ronde 0.9.1. De punten die al zo waren in 0.8.8: zie de tabel "Open" in het statusbestand.
+
 ## 0.8.8 – 13 december 2026 – bouwplan 0.8.8 (herstel en snelheid)
 
 Bouwplan 0.8.8 (stappen A t/m J, branch `0.8.8-herstel`): alleen herstel en snelheid; geen nieuwe functie (FB1–FB4, G17). De uitvoer van de snelheidsstappen is gelijk (de matrixhash van 1150 ontwerpen, SD21–SD24). Bij STOP 1 (12 december), STOP 2 en STOP 3 (13 december 2026) heeft de gebruiker de voorstellen overgenomen (V200–V213, V214–V219, V221–V237; V220 vervalt); wat 0.8.8 niet herstelt, gaat naar 0.9 (regeldocument 27.10: F1–F11 en R1–R7). Geen nieuwe bibliotheken (W7). Alle details per stap: `docs/changelog/0.8.8-herstel.md`; de stand, de metingen en de open punten: `docs/status/0.8.8-herstel.md`.

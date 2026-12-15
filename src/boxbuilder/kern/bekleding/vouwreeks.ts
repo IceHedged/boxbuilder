@@ -795,7 +795,11 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const z0 = Math.min(...skelet.map((b) => b.min[2]));
     return Math.hypot(w[0] - x0, w[2] - z0);
   };
-  const proef = (naad || metKlep || kraagvel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // HS18, V278 (bouwplan 0.9, stap G): het vel van een aanslag met uitstek (sneden in de binnenhoeken): is het basispaneel
+  // een rechthoek (de achterkant van het uitstek is groter dan de strook), dan past het in twee standen even goed op de
+  // plaat; de stand telt waarbij de rest van het vel op het karton komt (de rand om het eind van het uitstek)
+  const uitstekVel = soort === "schot" && u.naam === "schot" && !!u.sneden?.length;
+  const proef = (naad || metKlep || kraagvel || uitstekVel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   let naadGekozen = Infinity;
   for (const k of proef) {
@@ -921,7 +925,9 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // HS5, V99 (BK1): bij een strook met de naad achter-links gaat een smalle omslag om de opening 180° om de rand
         // (om de dikte); hij blijft niet plat en gaat niet haaks. De overlap aan het eind van de strook valt hier niet onder,
         // en een gedeeltelijke opening (OP7) houdt haar vouw (G1).
-        const nietPlat = naad !== undefined && !skelet0.some((b) => b.stuk) && smal && aanRand && !eindStrook;
+        // (0.9.0, V262: niet de omslag die aan het strookje over de dikte van de bovenrand hangt; dat strookje
+        // is al 180° om de rand en de omslag ligt er plat achter. Anders vouwde de omslag terug omhoog: Sieradendoos 3h)
+        const nietPlat = naad !== undefined && !skelet0.some((b) => b.stuk) && smal && aanRand && !eindStrook && Math.abs(ouder.hoek) < Math.PI * 0.75;
         for (const h of HOEKEN) if ((!wand || Math.abs(h) <= Math.PI * 0.75) && (vorige === undefined || Math.abs(h - vorige) < 1e-6) && !nietPlat) probeer(h, 0);
         const haaks = best;
         if (!wand) for (const kant of [1, -1]) for (const r of nietPlat ? [Math.PI, -Math.PI] : [Math.PI]) probeer(r, (kant * t) / 2);

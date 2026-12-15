@@ -10,8 +10,10 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import { gebruiktInBeelden, legendaInhoud, PROEF_ZINNEN, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { HERZIEN_085 } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
+import { eindRichting } from "./vouw";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
 import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, zichtbaarKarton, zichtDeel, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
@@ -298,7 +300,8 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
     for (const b of s.beelden) {
       for (const d of b.delen) if (d.rol === "actie") gedaan.add(d.blok.id);
       if (b.fout || b.soort === "snijden") continue;
-      const heeft = new Set(b.delen.map((d) => d.blok.id));
+      // (HT1: een plaat met een gat als één vlak staat er met al haar stukken)
+      const heeft = new Set(b.delen.flatMap((d) => [d.blok.id, ...(d.stukken ?? [])]));
       // HL8 (STOP 2): een beeld met een ander, volledig exemplaar van hetzelfde onderdeel (het vel van de rechterdeur op
       // de rechterdeur) mist het eerste exemplaar niet
       // (de kartonblokken van het exemplaar; het papier van een exemplaar staat ook in de lijst)
@@ -307,7 +310,9 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       // SC4, N52 (O19): schotten bekleden: elk vel toont alleen zijn eigen schot; een beeld met één schot mist de andere niet
       const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
       const losseSchotten = hs?.soort === "bekleed" && ["schotten", "steun"].includes(onderdelen.find((o) => o.id === hs.onderdeel)?.soort ?? "") && [...want].some((id) => heeft.has(id));
-      const mist = losseSchotten ? [] : [...want].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
+      // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`): dan staat dát onderdeel er heel in
+      const eigen = b.werkstuk !== undefined ? new Set(onderdelen.find((o) => o.id === b.werkstuk)?.exemplaren[0] ?? onderdelen.find((o) => o.id === b.werkstuk)?.blokken ?? []) : want;
+      const mist = losseSchotten ? [] : [...eigen].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
     }
   }
@@ -627,8 +632,8 @@ export function bc16(m: Beeldmodel): string[] {
 
 // ------------------------------------------------------------------ plan 0.8.1 (H25.10, N48): BC2b, BC3x, BC17–BC29
 
-export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC37" | "BC38" | "BC39" | "BC40";
-export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC37", "BC38", "BC39", "BC40"];
+export type BcExtra = "BC2b" | "BC3x" | "BC17" | "BC18" | "BC19" | "BC20" | "BC21" | "BC22" | "BC23" | "BC27" | "BC29" | "BC30" | "BC31" | "BC32" | "BC33" | "BC25" | "BC34" | "BC35" | "BC36" | "BC37" | "BC38" | "BC39" | "BC40" | "BC41";
+export const BC_EXTRA: readonly BcExtra[] = ["BC2b", "BC3x", "BC17", "BC18", "BC19", "BC20", "BC21", "BC22", "BC23", "BC27", "BC29", "BC30", "BC31", "BC32", "BC33", "BC25", "BC34", "BC35", "BC36", "BC37", "BC38", "BC39", "BC40", "BC41"];
 
 /** BC2b, KH4: als BC2, maar een geest dekt wél af (een beginner ziet de contour niet door een wand). */
 export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
@@ -957,10 +962,11 @@ export function bc22(m: Beeldmodel, tekst: (t: Tekst) => string, regels?: (zin: 
 }
 
 /** BC23, BT6: vouwen heeft een pijl; plaatsen en schuiven hebben een pijl of richtlijnen. */
+// VT1 (0.9.0): het vouwsymbool heeft zijn eigen boogpijl: een vouwbeeld met een vouwsymbool heeft een pijl
 export function bc23(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    if (b.soort === "vouwen" && b.pijlen.length === 0) uit.push(`${fmt(b)}: vouwen zonder pijl`);
+    if (b.soort === "vouwen" && b.pijlen.length === 0 && !b.vouwen?.length) uit.push(`${fmt(b)}: vouwen zonder pijl`);
     if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) uit.push(`${fmt(b)}: ${b.soort} zonder pijl en zonder richtlijnen`);
   }
   return uit;
@@ -1050,13 +1056,16 @@ export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soo
   for (const s of m.stappen) {
     const hs = g.stappen.find((x) => x.nummer === s.nummer);
     const eigen = hs?.onderdeel ? g.onderdelen.find((x) => x.id === hs.onderdeel) : undefined;
-    if (eigen && hs && hs.soort !== "bouw" && !LOS.has(eigen.soort)) {
-      const vast = g.onderdelen.filter((x) => x.id !== eigen.id && wortel(x.id) === wortel(eigen.id));
+    if (eigen && hs && hs.soort !== "bouw") {
       for (const b of s.beelden) {
         if (b.fout) continue;
+        // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`, zoals BC10): dan telt dát onderdeel
+        const van = b.werkstuk !== undefined ? g.onderdelen.find((x) => x.id === b.werkstuk) : eigen;
+        if (!van || LOS.has(van.soort)) continue;
+        const vast = g.onderdelen.filter((x) => x.id !== van.id && wortel(x.id) === wortel(van.id));
         const heeft = new Set(b.delen.map((d) => d.blok.id));
         const mist = vast.filter((x) => x.blokken.some((id) => g.karton.has(id)) && !x.blokken.some((id) => g.karton.has(id) && heeft.has(id))).map((x) => x.id);
-        if (mist.length) uit.push(`${fmt(b)}: ${mist.join(", ")} zit vast aan ${eigen.id}, maar staat niet in het beeld`);
+        if (mist.length) uit.push(`${fmt(b)}: ${mist.join(", ")} zit vast aan ${van.id}, maar staat niet in het beeld`);
       }
     }
     const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);
@@ -1201,6 +1210,11 @@ export function bc35(m: Beeldmodel): string[] {
     ...g.symbolen.filter((x) => !l.symbolen.includes(x)).map((x) => `symbool ${x} staat niet in de legenda`),
     ...g.pijlen.filter((x) => !l.pijlen.includes(x)).map((x) => `pijl ${x} staat niet in de legenda`),
     ...g.stalen.filter((x) => !l.stalen.includes(x)).map((x) => `materiaal ${x} staat niet in de legenda`),
+    // HT4 (0.9.0, V247): het staal vouwkarton heeft de streepjes van de beelden: het neemt het materiaal van het
+    // vouwkarton in de beelden (rol "vouwkarton": de tekenlaag geeft die rol altijd streepjes)
+    ...(l.stalen.includes("vouwkarton") && vouwkartonMateriaal(m)?.rol !== "vouwkarton" ? ["het staal vouwkarton heeft geen streepjes (geen vouwkarton in de beelden)"] : []),
+    // VT1 d (0.9.0): het vouwsymbool
+    ...(g.vouw && !l.vouw ? ["het vouwsymbool staat niet in de legenda"] : []),
   ];
 }
 
@@ -1208,7 +1222,7 @@ export function bc35(m: Beeldmodel): string[] {
 export function bc36(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    const proef = PROEF_ZINNEN.includes(b.zin.sleutel);
+    const proef = isProefZin(b.zin.sleutel, HERZIEN_085.includes(m.template));
     const heeft = b.symbolen.some((x) => x.soort === "controleer");
     if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
     if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);
@@ -1291,22 +1305,25 @@ export function bc37(m: Beeldmodel): string[] {
 export function bc40(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    const bij = b.pijlen.map((p) => (p.soort === "boog" ? paneelVanPijl(b, p.naar) : undefined));
+    // VT1 (0.9.0): op een herzien-kaart draagt het vouwsymbool het nummer van de boogpijl; het telt hier als pijl
+    const pijlen: { soort: string; naar: Vec3; nummer?: number }[] = [...b.pijlen, ...(b.vouwen ?? []).map((v) => ({ soort: "boog", naar: v.paneel, nummer: v.nummer }))];
+    const naam = (i: number) => (i < b.pijlen.length ? `pijl ${i + 1}` : `vouw ${i - b.pijlen.length + 1}`);
+    const bij = pijlen.map((p) => (p.soort === "boog" ? paneelVanPijl(b, p.naar) : undefined));
     const paren: [number, number][] = [];
     for (let i = 0; i < bij.length; i++) for (let j = i + 1; j < bij.length; j++) {
       const [pi, pj] = [bij[i], bij[j]];
       if (pi !== undefined && pj !== undefined && pi !== pj && overElkaar(b.papier[pi]!.punten, b.papier[pj]!.punten)) paren.push(pi < pj ? [i, j] : [j, i]);
     }
     const moet = new Set(paren.flat());
-    b.pijlen.forEach((p, i) => {
-      if (moet.has(i) && p.nummer === undefined) uit.push(`beeld ${b.id}: pijl ${i + 1} komt over een ander deel en heeft geen nummer`);
-      if (!moet.has(i) && p.nummer !== undefined) uit.push(`beeld ${b.id}: pijl ${i + 1} heeft een nummer zonder volgorde`);
+    pijlen.forEach((p, i) => {
+      if (moet.has(i) && p.nummer === undefined) uit.push(`beeld ${b.id}: ${naam(i)} komt over een ander deel en heeft geen nummer`);
+      if (!moet.has(i) && p.nummer !== undefined) uit.push(`beeld ${b.id}: ${naam(i)} heeft een nummer zonder volgorde`);
     });
-    const nrs = b.pijlen.flatMap((p) => (p.nummer === undefined ? [] : [p.nummer])).sort((x, y) => x - y);
+    const nrs = pijlen.flatMap((p) => (p.nummer === undefined ? [] : [p.nummer])).sort((x, y) => x - y);
     if (nrs.some((n, i) => n !== i + 1)) uit.push(`beeld ${b.id}: de nummers van de pijlen zijn niet 1 … ${nrs.length}`);
     for (const [onder, boven] of paren) {
-      const [a, c] = [b.pijlen[onder]!.nummer, b.pijlen[boven]!.nummer];
-      if (a !== undefined && c !== undefined && a > c) uit.push(`beeld ${b.id}: pijl ${boven + 1} (boven) heeft een lager nummer dan pijl ${onder + 1} (onder)`);
+      const [a, c] = [pijlen[onder]!.nummer, pijlen[boven]!.nummer];
+      if (a !== undefined && c !== undefined && a > c) uit.push(`beeld ${b.id}: ${naam(boven)} (boven) heeft een lager nummer dan ${naam(onder)} (onder)`);
     }
   }
   return uit;
@@ -1383,6 +1400,92 @@ export function beeldcontroleExtra(m: Beeldmodel, ctx: ControleContext, regels?:
     // HS26, BC39 (bouwplan 0.8.8): een label ligt vrij (teken/labelcontrole.ts)
     BC39: labels ? labels(m) : [],
     BC40: bc40(m),
+    BC41: bc41(m),
     BC30: bc30(m, { ...onderdelenVan(ctx.r, ctx.vlakken), stappen: ctx.stappen, karton: new Set(ctx.r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => b.id)) }),
   };
+}
+
+// ------------------------------------------------------------------ bouwplan 0.9, ronde 0.9.0 (H25.13): BC41
+
+/** De afstand van punt `p` tot de rechte lijn door `a` met de eenheidsrichting `u`. */
+function totLijn(p: Vec3, a: Vec3, u: Vec3): number {
+  const d: Vec3 = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const t = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
+  return Math.hypot(d[0] - t * u[0], d[1] - t * u[1], d[2] - t * u[2]);
+}
+
+/** Ligt een rand van de veelhoek op het lijnstuk `van`–`naar` (binnen `tol`; de dikte van het bord telt mee)? */
+function randOpLijn(punten: Vec3[], van: Vec3, naar: Vec3, tol: number): boolean {
+  const l = Math.hypot(naar[0] - van[0], naar[1] - van[1], naar[2] - van[2]);
+  if (l < 1e-6) return false;
+  const u: Vec3 = [(naar[0] - van[0]) / l, (naar[1] - van[1]) / l, (naar[2] - van[2]) / l];
+  return punten.some((p, i) => {
+    const q = punten[(i + 1) % punten.length]!;
+    const e = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    if (e < 0.5) return false;
+    if (totLijn(p, van, u) > tol || totLijn(q, van, u) > tol) return false;
+    const m: Vec3 = [(p[0] + q[0]) / 2 - van[0], (p[1] + q[1]) / 2 - van[1], (p[2] + q[2]) / 2 - van[2]];
+    const t = m[0] * u[0] + m[1] * u[1] + m[2] * u[2];
+    return t > -1 && t < l + 1;
+  });
+}
+
+/** Delen twee veelhoeken een rand (een paneel dat meegaat met een paneel dat vouwt)? */
+function deeltRand(a: Vec3[], b: Vec3[], tol: number): boolean {
+  return a.some((p, i) => {
+    const q = a[(i + 1) % a.length]!;
+    return Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) >= 0.5 && randOpLijn(b, p, q, tol);
+  });
+}
+
+/**
+ * BC41, VT2 (H25.13; bouwplan 0.9, ronde 0.9.0): in elk vouwbeeld heeft elke vouwlijn die in dat beeld vouwt ten minste
+ * één vouwsymbool (de lijn en de boog); geen ander beeld heeft een vouwlijn; de boog wijst in de richting van de vouw.
+ * Een paneel dat vouwt, is een paneel van het actievel: een rand ervan ligt op een vouwlijn, of het zit vast aan een
+ * paneel dat vouwt (het gaat mee). De dikte van het bord mag tussen de rand en de lijn liggen. Bij vouwkarton (geen vel) wijst elke boog naar een actiedeel. Alleen op de kaarten
+ * met `herzien` (G22): de andere kaarten hebben het teken niet.
+ */
+export function bc41(m: Beeldmodel): string[] {
+  if (!HERZIEN_085.includes(m.template)) return [];
+  const uit: string[] = [];
+  for (const b of alleBeelden(m)) {
+    const vouwen = b.vouwen ?? [];
+    if (b.soort !== "vouwen") {
+      if (vouwen.length) uit.push(`${fmt(b)}: ${vouwen.length} vouwlijnen in een beeld dat geen vouwbeeld is (${b.soort})`);
+      continue;
+    }
+    if (b.fout) continue;
+    if (vouwen.length === 0) {
+      uit.push(`${fmt(b)}: vouwbeeld zonder vouwsymbool`);
+      continue;
+    }
+    const lijnen = vouwen.flatMap((v) => [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])]);
+    // een vel om de rand van een bord ligt de dikte van het bord naast zijn vouwlijn (schuin over de rand: × √2)
+    const dikte = Math.max(2, ...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => Math.min(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!))));
+    const tol = Math.min(dikte, 4) * Math.SQRT2 + 0.6;
+    const panelen = b.papier.filter((p) => p.actie && !p.geest && p.punten.length >= 3);
+    // de panelen met een rand op een vouwlijn, en wat daaraan vastzit
+    const goed = new Set(panelen.filter((p) => lijnen.some(([a, c]) => randOpLijn(p.punten, a, c, tol))));
+    for (let ronde = 0, groeit = true; groeit && ronde < 12; ronde++) {
+      groeit = false;
+      for (const p of panelen) {
+        if (goed.has(p) || ![...goed].some((q) => deeltRand(p.punten, q.punten, 0.6))) continue;
+        goed.add(p);
+        groeit = true;
+      }
+    }
+    const zonder = panelen.filter((p) => !goed.has(p));
+    if (zonder.length) uit.push(`${fmt(b)}: ${zonder.length} panelen vouwen zonder vouwlijn (${zonder.slice(0, 3).map((p) => p.id).join(", ")}${zonder.length > 3 ? " …" : ""})`);
+    const actie = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
+    for (const v of vouwen) {
+      const mid: Vec3 = [(v.van[0] + v.naar[0]) / 2, (v.van[1] + v.naar[1]) / 2, (v.van[2] + v.naar[2]) / 2];
+      const e = eindRichting(v);
+      const naar: Vec3 = [v.paneel[0] - mid[0], v.paneel[1] - mid[1], v.paneel[2] - mid[2]];
+      if (naar[0] * e[0] + naar[1] * e[1] + naar[2] * e[2] <= 0) uit.push(`${fmt(b)}: de boog van een vouw wijst van het paneel af`);
+      if (Math.abs(v.hoek) < 10 || Math.abs(v.hoek) > 180) uit.push(`${fmt(b)}: een vouw van ${v.hoek}°`);
+      // vouwkarton (geen actievel): de boog wijst naar een actiedeel
+      if (panelen.length === 0 && actie.length && !actie.some((k) => [0, 1, 2].every((i) => v.paneel[i]! >= k.min[i]! - 2 && v.paneel[i]! <= k.max[i]! + 2))) uit.push(`${fmt(b)}: de boog van een vouw wijst niet naar een actiedeel`);
+    }
+  }
+  return uit;
 }

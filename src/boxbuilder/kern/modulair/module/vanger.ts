@@ -148,7 +148,8 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
         l: m.l,
         b: m.b,
         d: m.d,
-        paar: m.paar,
+        // V256 (0.9.0): een modulemagneet is magneet + magneet of magneet + staalplaatje, geen folie
+        paar: m.paar === "staal" ? "staal" : "magneet",
         lade: achter.id,
         wand: wand.id,
         inLade,
@@ -314,7 +315,7 @@ export function bouwModuleVangers(kleppen: readonly KlepSoort[], deuren: readonl
       l: m.l,
       b: m.b,
       d: m.d,
-      paar: m.paar,
+      paar: m.paar === "staal" ? "staal" : "magneet",
       lade: L.id,
       wand: W.id,
       inLade,

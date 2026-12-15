@@ -21,6 +21,8 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   theedoosMagneet: { nl: "Theedoos met magneten", en: "Tea box with magnets" },
   luikjesMagneet: { nl: "Doos met luikjes met magneet", en: "Box with hatches with a magnet" },
   venster: { nl: "Doos met venster", en: "Box with a window" },
+  magneetPen: { nl: "Magneetdoos met pen en lus", en: "Magnetic box with peg and loop" },
+  magneetFolie: { nl: "Magneetdoos met magneetfolie", en: "Magnetic box with magnetic sheet" },
 };
 
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */
@@ -29,7 +31,8 @@ export function voorbeeld(naam: VoorbeeldNaam, taal: "nl" | "en" = "nl"): Ontwer
   if (v.kaart) return inTaal(nieuwOntwerpVan("modulair", taal, naam, NAMEN[naam][taal]), taal);
   const par = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
   const o = nieuwOntwerpVan("modulair", taal, undefined, NAMEN[naam][taal]);
-  return inTaal(vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(v.invoer.Li), Wi: par(v.invoer.Wi), Hi: par(v.invoer.Hi) }, modulair: structuredClone(v.modulair), bekleding: [] }), taal);
+  const sluiting = (v as { sluiting?: Ontwerp["sluiting"] }).sluiting;
+  return inTaal(vulBekleding({ ...o, parameters: { ...o.parameters, Li: par(v.invoer.Li), Wi: par(v.invoer.Wi), Hi: par(v.invoer.Hi) }, modulair: structuredClone(v.modulair), ...(sluiting ? { sluiting: structuredClone(sluiting) } : {}), bekleding: [] }), taal);
 }
 
 /** Bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): de voorwerpen van een voorbeeld heten in het Engels Engels ("Put Bottle in the cut-out", was "Flesje"). */

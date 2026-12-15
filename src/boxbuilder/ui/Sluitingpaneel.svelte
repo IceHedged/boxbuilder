@@ -7,7 +7,7 @@
   import { templateInfo, type TemplateResultaat } from "../kern/templates";
   import { PEN } from "../kern/bouwstenen/sluiting";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
-  import { MAGNEET_LIJST, magneetVan, sleepMagneet } from "../kern/bouwstenen/magneet";
+  import { FOLIE_STANDAARD, MAGNEET_LIJST, MAGNEET_STANDAARD, magneetVan, sleepMagneet } from "../kern/bouwstenen/magneet";
   import type { Magneet, Sluiting } from "../kern/ontwerp";
 
   let { resultaat, symmetrie = $bindable(true) }: { resultaat: TemplateResultaat; symmetrie?: boolean } = $props();
@@ -34,21 +34,46 @@
     if (o.sluiting) delete o.sluiting.posities;
   }
 
-  // H28 (bouwplan 0.8.5, MM10): de magneetsluiting van de Magneetdoos. Pen en lus op de Magneetdoos hoort niet bij 0.8.5.
+  // H28 (bouwplan 0.8.5, MM10): de magneetsluiting van de Magneetdoos.
+  // H28.12, PN1 (bouwplan 0.9, ronde 0.9.0): ook "Pen en lus"; H28.13, MF1: het paar "folie + folie".
   // MG17, MU40 (bouwplan 0.8.7): ook de modulaire doos met de basis Magneetdoos (de sluiting gaat mee naar de basis)
   const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && o.modulair?.basis === "magneet"));
   const m = $derived(resultaat.magneet);
   const soort = $derived(o.sluiting?.soort ?? "magneet");
   const basis = (): Sluiting => ({ ...(o.sluiting ?? { aantal: "auto", penLengte: PEN.lengte }) });
   // MG1: de soort; "geen" bewaart de magneet en de plaatsen niet weg
-  function zetSoort(x: "magneet" | "geen") {
-    o.sluiting = { ...basis(), soort: x };
+  // PN1, PN2: met pen en lus volgt het aantal S3 (automatisch) en zijn de plaatsen die van de rand; bij een andere
+  // soort vervallen de versleepte plaatsen van pen en lus
+  function zetSoort(x: "magneet" | "pen" | "geen") {
+    const nieuw: Sluiting = { ...basis(), soort: x };
+    if (x === "pen") nieuw.aantal = "auto";
+    if (x === "pen" || soort === "pen") delete nieuw.posities;
+    o.sluiting = nieuw;
   }
   function zetMagneet(deel: Partial<Magneet>, losVanPlaats = false) {
     const nieuw: Magneet = { ...magneetVan(o.sluiting), ...deel };
     // MG13: een andere magneet of een ander aantal paren: terug naar automatisch
     if (losVanPlaats) delete nieuw.plaatsen;
+    // MF2: `opPapier` staat alleen bij folie in het bestand, en alleen als het aan staat
+    if (nieuw.paar !== "folie" || !nieuw.opPapier) delete nieuw.opPapier;
     o.sluiting = { ...basis(), soort: "magneet", magneet: nieuw };
+  }
+  // MF1 (V257): bij folie is b de breedte (10) en d de dikte (0,5); terug naar een magneet: de standaard (MG4)
+  function zetPaar(w: Magneet["paar"]) {
+    const was = magneetVan(o.sluiting).paar;
+    if (w === "folie") {
+      if (was !== "folie") zetMagneet({ vorm: "blok", l: FOLIE_STANDAARD.b, b: FOLIE_STANDAARD.b, d: FOLIE_STANDAARD.d, paar: "folie" }, true);
+    } else if (was === "folie") {
+      const { vorm, l, b, d } = MAGNEET_STANDAARD;
+      zetMagneet({ vorm, l, b, d, paar: w }, true);
+      if (o.sluiting) o.sluiting = { ...o.sluiting, aantal: "auto" };
+    } else zetMagneet({ paar: w });
+  }
+  const folie = $derived(m?.paar === "folie");
+  // MF1: de dikte van de folie is vrij te geven (0,3 … 1,5); de kast volgt (MF1a)
+  function zetFolieDikte(waarde: number) {
+    if (!Number.isFinite(waarde)) return;
+    zetMagneet({ d: Math.min(1.5, Math.max(0.3, Math.round(waarde * 10) / 10)) });
   }
   // MG4: de keuzelijst
   const lijstNaam = (x: Pick<Magneet, "vorm" | "l" | "b" | "d">) => `${t(`magneet.vorm.${x.vorm}`)} ${x.vorm === "schijf" ? `Ø ${g(x.l)} × ${g(x.d)}` : `${g(x.l)} × ${g(x.b)} × ${g(x.d)}`}`;
@@ -83,6 +108,15 @@
         <label class="vink"><input type="radio" name="sluiting-keuze" checked={geen} onchange={() => zetGeen(true)} data-testid="sluiting-geen" /> {t("sluitingpaneel.geen")}</label>
       </div>
     {/if}
+    {#if magneetdoos}
+      <!-- H28, MG1 en H28.12, PN1: de soort staat boven de plaatsen -->
+      <div class="keuze" role="radiogroup" aria-label={t("sluitingpaneel.soort")}>
+        <label class="vink"><input type="radio" name="sluiting-soort" checked={soort === "magneet"} onchange={() => zetSoort("magneet")} data-testid="sluiting-soort-magneet" /> {t("sluitingpaneel.soortMagneet")}</label>
+        <!-- H28.12, PN1: pen en lus op de Magneetdoos -->
+        <label class="vink"><input type="radio" name="sluiting-soort" checked={soort === "pen"} onchange={() => zetSoort("pen")} data-testid="sluiting-soort-pen" /> {t("sluitingpaneel.penEnLus")}</label>
+        <label class="vink"><input type="radio" name="sluiting-soort" checked={soort === "geen"} onchange={() => zetSoort("geen")} data-testid="sluiting-soort-geen" /> {t("sluitingpaneel.soortGeen")}</label>
+      </div>
+    {/if}
     {#if s}
       <p class="plaatsen" data-testid="sluiting-plaatsen">
         {#if s.vastgezet}<span data-tip={t("sluitingpaneel.vast")} data-testid="sluiting-slot">🔒</span>{/if}
@@ -94,18 +128,29 @@
     {/if}
     {#if magneetdoos}
       <!-- H28, MG1: soort; MG4: magneet; MG3: paar; MG12, MG13: plaats per paar; MG7: tussenlaag -->
-      <div class="keuze" role="radiogroup" aria-label={t("sluitingpaneel.soort")}>
-        <label class="vink"><input type="radio" name="sluiting-soort" checked={soort === "magneet"} onchange={() => zetSoort("magneet")} /> {t("sluitingpaneel.soortMagneet")}</label>
-        <label class="vink"><input type="radio" name="sluiting-soort" checked={soort === "geen"} onchange={() => zetSoort("geen")} /> {t("sluitingpaneel.soortGeen")}</label>
-      </div>
-      {#if m}
+      {#if m && folie}
+        <!-- H28.13, MF1: paar folie + folie: één strook op de voorwand en één in de voorklep; MF2: op het papier -->
+        <div class="rij"><span>{t("sluitingpaneel.paar")}</span>
+          <Keuzelijst testid="sluiting-paar" waarde={m.paar} label={t("sluitingpaneel.paar")} kies={(w) => zetPaar(w as Magneet["paar"])}
+            opties={[{ waarde: "magneet", tekst: t("sluitingpaneel.paarMagneet") }, { waarde: "staal", tekst: t("sluitingpaneel.paarStaal") }, { waarde: "folie", tekst: t("sluitingpaneel.paarFolie") }]} />
+        </div>
+        <p class="plaatsen" data-testid="sluiting-strook">{t("sluitingpaneel.strook")}: 2 × {g(m.l)} × {g(m.b)} mm</p>
+        <div class="rij">
+          <label>{t("sluitingpaneel.folieDikte")} <input type="number" step="0.1" min="0.3" max="1.5" value={m.d} onchange={(e) => zetFolieDikte(e.currentTarget.valueAsNumber)} data-testid="sluiting-folie-dikte" /></label>
+          <label>{#if m.vastgezet}<span data-tip={t("sluitingpaneel.vast")}>🔒</span>{/if} {t("sluitingpaneel.hoogte")} <input type="number" step="1" value={m.plaatsen[0]?.y} onchange={(e) => zetPlaats(0, "y", e.currentTarget.valueAsNumber)} /></label>
+        </div>
+        <label class="vink"><input type="checkbox" checked={!!m.opPapier} onchange={(e) => zetMagneet({ opPapier: e.currentTarget.checked })} data-testid="sluiting-op-papier" /> {t("sluitingpaneel.opPapier")}</label>
+        {#if m.vastgezet}<button class="klein" onclick={() => zetMagneet({}, true)}>{t("sluitingpaneel.automatisch")}</button>{/if}
+        <p class="plaatsen" data-testid="sluiting-tussenlaag">{t("sluitingpaneel.tussenlaag")}: {g(m.tussenlaag)} mm</p>
+        <p class="uitleg">{t(m.opPapier ? "sluitingpaneel.uitlegFolieOpPapier" : "sluitingpaneel.uitlegFolie")}</p>
+      {:else if m}
         <div class="rij"><span>{t("sluitingpaneel.magneet")}</span>
           <Keuzelijst waarde={String(gekozen)} label={t("sluitingpaneel.magneet")} kies={(w) => { const x = MAGNEET_LIJST[Number(w)]; if (x) zetMagneet({ ...x }, true); }}
             opties={[...(gekozen < 0 ? [{ waarde: "-1", tekst: lijstNaam(m) }] : []), ...MAGNEET_LIJST.map((x, i) => ({ waarde: String(i), tekst: lijstNaam(x) }))]} />
         </div>
         <div class="rij"><span>{t("sluitingpaneel.paar")}</span>
-          <Keuzelijst waarde={m.paar} label={t("sluitingpaneel.paar")} kies={(w) => zetMagneet({ paar: w as Magneet["paar"] })}
-            opties={[{ waarde: "magneet", tekst: t("sluitingpaneel.paarMagneet") }, { waarde: "staal", tekst: t("sluitingpaneel.paarStaal") }]} />
+          <Keuzelijst testid="sluiting-paar" waarde={m.paar} label={t("sluitingpaneel.paar")} kies={(w) => zetPaar(w as Magneet["paar"])}
+            opties={[{ waarde: "magneet", tekst: t("sluitingpaneel.paarMagneet") }, { waarde: "staal", tekst: t("sluitingpaneel.paarStaal") }, { waarde: "folie", tekst: t("sluitingpaneel.paarFolie") }]} />
         </div>
         <div class="rij"><span>{t("sluitingpaneel.aantalParen")}</span>
           <Keuzelijst waarde={String(o.sluiting?.aantal ?? "auto")} label={t("sluitingpaneel.aantalParen")} kies={zetAantal}
@@ -120,7 +165,7 @@
         {/each}
         <label class="vink"><input type="checkbox" checked={m.symmetrisch} onchange={(e) => zetMagneet({ symmetrisch: e.currentTarget.checked })} /> {t("sluitingpaneel.symmetrisch")}</label>
         {#if m.vastgezet}<button class="klein" onclick={() => zetMagneet({}, true)}>{t("sluitingpaneel.automatisch")}</button>{/if}
-        <p class="plaatsen">{t("sluitingpaneel.tussenlaag")}: {g(m.tussenlaag)} mm</p>
+        <p class="plaatsen" data-testid="sluiting-tussenlaag">{t("sluitingpaneel.tussenlaag")}: {g(m.tussenlaag)} mm</p>
         <p class="uitleg">{t("sluitingpaneel.uitlegMagneet")}</p>
       {/if}
     {/if}

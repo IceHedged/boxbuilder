@@ -7,7 +7,8 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, kantelen, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
-import type { Blok3D, Vec3 } from "./ruimte";
+import { vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
+import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
@@ -218,10 +219,10 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
 
 // ------------------------------------------------------------------ planning (BV1, BV2, BV5, BV7)
 
-type Taak = { soort: "fase"; o: string; f: number } | { soort: "samen"; s: Samenvoeging } | { soort: "sluiting"; delen: string[] } | { soort: "vanger"; index: number; paar: number };
+type Taak = { soort: "fase"; o: string; f: number } | { soort: "samen"; s: Samenvoeging } | { soort: "sluiting"; delen: string[] } | { soort: "vanger"; index: number; paar: number } | { soort: "folie" };
 
 /** BV7: de volgorde volgt uit de onderdelen, de fases van BV2 en de samenvoegingen. */
-function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[], magneet?: { wand: string; klep: string }, vangers: { wand: string; lade: string; paren: number }[] = []): Taak[] {
+function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[], magneet?: { wand: string; klep: string; opPapier?: boolean }, vangers: { wand: string; lade: string; paren: number }[] = []): Taak[] {
   const idx = new Map(onderdelen.map((o, i) => [o.id, i]));
   const taken: { taak: Taak; sleutel: string; na: string[]; prio: [number, number] }[] = [];
   const fk = (o: string, f: number) => `${o}#${f}`;
@@ -262,7 +263,14 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
   }
   // H28, MG8: de magneet zit in de voorklep vóór de voorklep op het linnen komt: buiten bekleden (fase 3) van het
   // onderdeel met de voorklep komt na fase 2 van het onderdeel met de voorwand (daar staat de magneetstap)
-  if (magneet && magneet.wand !== magneet.klep) taken.find((t) => t.sleutel === fk(magneet.klep, 3))?.na.push(fk(magneet.wand, 2));
+  if (magneet && !magneet.opPapier && magneet.wand !== magneet.klep) taken.find((t) => t.sleutel === fk(magneet.klep, 3))?.na.push(fk(magneet.wand, 2));
+  // H28.13, MF2, MF3 (bouwplan 0.9, ronde 0.9.0): de folie op het papier komt ná het bekleden van de twee onderdelen
+  // (fase 7) en vóór de samenvoeging waarin de voorwand en de voorklep samenkomen ("de bak op de kast")
+  if (magneet?.opPapier) {
+    const delen = [...new Set([magneet.wand, magneet.klep])];
+    taken.push({ taak: { soort: "folie" }, sleutel: "folie", na: delen.map((o) => fk(o, 7)), prio: [Math.max(...delen.map((o) => idx.get(o) ?? 0)), 7.2] });
+    for (const t of taken) if (t.taak.soort === "samen" && delen.every((d) => (t.taak as { s: Samenvoeging }).s.delen.includes(d))) t.na.push("folie");
+  }
   // MG22, MG25 (bouwplan 0.8.7): de ladevanger per paar, met de twee platen nog los: vóór het skelet van het onderdeel
   // met de achtergrens en van de lade (het papier dekt de magneten later af)
   vangers.forEach((v, index) => {
@@ -395,7 +403,13 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     vangerEerst.add(k);
     return { wand: vanBlok.get(v.wand) ?? "", lade: vanBlok.get(v.lade) ?? "", paren: eerste ? v.inLade.length : 0, herhaling: vangerAantal.get(k)! };
   });
-  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep } : undefined, vangers)) {
+  for (const taak of plan(onderdelen, samenvoegingen, sluitingDelen, magneetWand && magneetKlep ? { wand: magneetWand, klep: magneetKlep, ...(r.magneet?.opPapier ? { opPapier: true } : {}) } : undefined, vangers)) {
+    if (taak.soort === "folie") {
+      // MF3: de stap folie op het papier (zelfklevend), bij het onderdeel met de voorwand
+      const x = onderdelen.find((d) => d.id === magneetWand)!;
+      stap(x, 7, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneetfolie", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneetfolieOpPapier" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      continue;
+    }
     if (taak.soort === "vanger") {
       const v = r.vangers![taak.index]!;
       const lade = onderdelen.find((d) => d.id === vangers[taak.index]!.lade);
@@ -530,7 +544,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       if (onder.length) stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw: [], codes: [], scharnieren: onder, nieuw: strokenVan(onder) });
       // H28, MG8: de magneet komt vóór het bekleden van zijn plaat (zoals het scharnier onder het papier, N49): na het
       // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
-      if (r.magneet && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
+      if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: r.magneet.paar === "folie" ? "hkop.magneetfolie" : "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: r.magneet.paar === "folie" ? "huitleg.magneetfolie" : "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
     }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
@@ -630,6 +644,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (s.soort === "karton" || s.soort === "klaar") return;
     // GP4 (bouwplan 0.8.6): de knop wordt door een gat vastgezet: geen lijm, geen droogtijd
     if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
+    // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm, geen droogtijd
+    if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && sv.verbinding === "schuif") return;
     const lang = (sv?.verbinding === "lijm") || (s.vlak !== undefined && perVlak.get(s.vlak)?.type === "kast-buiten");
@@ -671,7 +687,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
-    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b);
+    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b, herzien(r));
     if (stap.aanzicht?.omgedraaid) b = omdraaien(b);
     else if (stap.aanzicht?.kantel) b = kantelen(b, stap.aanzicht.kantel);
     return opTafel(b);
@@ -680,7 +696,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
 }
 
 /** SC4: van elke soort schot (code) het eerste, plat (de dikte omhoog), naast elkaar met 15 ertussen. */
-function platteSchotten(blokken: Blok3D[]): Blok3D[] {
+function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   const uit: Blok3D[] = [];
   let z = 0;
   for (const code of [...new Set(blokken.map((b) => b.code))]) {
@@ -689,7 +705,22 @@ function platteSchotten(blokken: Blok3D[]): Blok3D[] {
     const vorm = { min: [0, 0, z] as Vec3, max: [m[0]!, m[2]!, z + m[1]!] as Vec3 };
     const { vorm: _weg, ...rest } = b;
     void _weg;
-    uit.push({ ...rest, ...vorm });
+    // V278 (bouwplan 0.9, stap G, blinde lezer G-2): een plaat met een vorm (de aanslag met een uitstek, MG24: een prisma
+    // langs de dikte) houdt die vorm als zij plat ligt: de langste maat langs x, de andere langs z, de dikte omhoog.
+    // (alleen op een kaart met `herzien`, G22; daarbuiten bleef het prisma in zijn oude assen staan)
+    const pr = metVorm && !b.vorm ? b.prisma : undefined;
+    const dikte = ([0, 1, 2] as const).reduce((k, i) => (b.max[i] - b.min[i] < b.max[k] - b.min[k] ? i : k), 0 as 0 | 1 | 2);
+    if (pr && pr.as === dikte) {
+      const [pa, pb] = vlakAssen(pr.as);
+      const langA = b.max[pa] - b.min[pa] >= b.max[pb] - b.min[pb];
+      const ruw = pr.punten.map(([u, w]): [number, number] => (langA ? [u - b.min[pa], w - b.min[pb]] : [w - b.min[pb], u - b.min[pa]]));
+      // (HS18: het vel ligt met zijn strook op de strook van de plaat, op de rand y = 0 van de uitslag, en loopt van daar
+      // over het uitstek: de strook – de rand waar de plaat over haar hele lengte loopt – komt op z = 0, het uitstek erna)
+      const breed = (zr: number) => { const xs = ruw.filter((q) => Math.abs(q[1] - zr) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
+      const om = breed(m[1]!) > breed(0) + 1e-6;
+      const punten = ruw.map(([x, w]): [number, number] => [x, z + (om ? m[1]! - w : w)]);
+      uit.push({ ...rest, ...vorm, prisma: { as: 1, punten: om ? punten.reverse() : punten } });
+    } else uit.push({ ...rest, ...vorm });
     z += m[1]! + 15;
   }
   return uit;
@@ -784,7 +815,7 @@ export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[
   // H28, MG8: de magneetstap komt vóór buiten bekleden van de voorwand (fase 2, hierboven) en vóór de stap waarin de
   // voorklep op het linnen komt
   const magneetStap = stappen.find((z) => z.magneet);
-  if (r.magneet && magneetStap) {
+  if (r.magneet && magneetStap && !r.magneet.opPapier) {
     const klepCode = r.blokken.find((b) => b.id === r.magneet!.klep)?.code;
     const klepStap = klepCode ? stappen.find((z) => z.soort !== "karton" && z.bouw.includes(klepCode)) : undefined;
     if (klepStap && klepStap.nummer < magneetStap.nummer) fouten.push(`magneet (stap ${magneetStap.nummer}) na de voorklep ${klepCode} (stap ${klepStap.nummer})`);

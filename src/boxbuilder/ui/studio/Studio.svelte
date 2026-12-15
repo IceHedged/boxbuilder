@@ -783,7 +783,9 @@
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
   // MU41: ook een modulaire doos met een lade (de ladevanger)
-  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
+  // Bouwplan 0.9, ronde 0.9.0 (besluit 4 bij STOP 2): ook een modulaire doos met de basis Magneetdoos, zoals de
+  // template Magneetdoos (magneten, folie of pen en lus zijn daar met dit gereedschap te slepen)
+  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || staat.ontwerp.modulair?.basis === "magneet" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar
@@ -1536,7 +1538,7 @@
         {:else if modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) && !resultaat.magneet}
           <span class="zacht">{t("box.hulp.vanger")}</span>
         {/if}
-        {#if !vk}<span class="zacht">{t(resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>{/if}
+        {#if !vk}<span class="zacht">{t(resultaat.magneet?.paar === "folie" ? "box.studio.optiesFolie" : resultaat.magneet ? "box.studio.optiesMagneet" : "box.studio.optiesSluiting")}</span>{/if}
       {:else if gereedschap === "vakken" && staat.segment && resultaat.segmenten[staat.segment]}
         <!-- 6.4: Vakken: rij erbij / weg, vakken ±, draai, gelijk, methode -->
         <Vakkenopties id={staat.segment} segment={resultaat.segmenten[staat.segment]!} />
@@ -1795,7 +1797,7 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
+    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>

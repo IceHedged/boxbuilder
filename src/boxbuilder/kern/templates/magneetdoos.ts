@@ -1,18 +1,37 @@
 // H28, MG14–MG16 (vanaf 0.8.5; bouwplan 0.8.5, MM9): template Magneetdoos = de bak van O2 (H11.1, met vakken) in
 // een kast K1 – K2 – K3 – K4 met een scharnierende voorklep K4 (H11.3). De magneten houden K4 tegen de voorwand
-// (MG1–MG13, bouwsteen magneet).
+// (MG1–MG13, bouwsteen magneet). H28.12 en H28.13 (bouwplan 0.9, ronde 0.9.0): de sluiting kan ook pen en lus zijn
+// (PN1–PN3, H13) of een paar stroken magneetfolie (MF1–MF3).
 import { bouwBak } from "../bouwstenen/bak";
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwMagneet, type WandOpening } from "../bouwstenen/magneet";
+import { bouwMagneet, folieDikte, type WandOpening } from "../bouwstenen/magneet";
+import { bouwSluiting, GRENS, LIJMVLAK, lus } from "../bouwstenen/sluiting";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import { standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif } from "../ruimte";
+import { rondKarton } from "../afronden";
 import { afgeleidOf, bakBlokken, bouwSegment, dikten, metCode, schotBlokken } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { groep, type Bouwplan, type OnderdeelDef } from "../bouwplan";
 import { bakBinnen, bakBuiten, binnen, kastVlakken, schotVlak } from "../bekleding/vlakken";
 
 const GRAAD = Math.PI / 180;
+
+/** H28.12, PN1: van het midden van de lus tot de klepkant (de vrije rand van K4), zoals O4. */
+export const PEN_AFSTAND = 12;
+/**
+ * H28.12, PN1 (V251): met pen en lus blijft de voorwand onder K4 zo ver vrij: 10 (de onderste snede tot de onderkant van
+ * de wand of tot de opening, SG5) + 5 (de helft van de afstand van de sneden, S5) + 12 (PEN_AFSTAND) = 27.
+ */
+export const PEN_ONDER = GRENS.lusjeRand + lus().afstandSneden / 2 + PEN_AFSTAND;
+/** H28.12, PN1a: K4 is ten minste 30 hoog: het lijmvlak van het lipje (25, S4) + 5. */
+export const PEN_K4_MIN = LIJMVLAK + 5;
+
+/** H28.12, PN2 (V273): de berekende K4 is nooit lager dan 10 (GRENS.lusjeRand); onder de 30 van PN1a volgt de melding. */
+export const PEN_K4_LAAGST = GRENS.lusjeRand;
+
+/** H1.1: K4 past óm de voorwand: naar boven op 0,5 (zoals de kast haar platen afrondt). */
+const plaatMaat = (maat: number) => rondKarton(maat, "om");
 
 /**
  * MG17, MG20 (bouwplan 0.8.7): de Magneetdoos, met de openingen in de voorwand van de modulaire doos (de basis magneet):
@@ -28,10 +47,20 @@ export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[]
   const uk = afgeleidOf(o, "uk", 1.5 * t);
   const g = afgeleidOf(o, "g", t + 1);
   const bak = bouwBak(Li, Wi, Hi, t, p);
+  // H28, MG1 (V12): de Magneetdoos heeft "Magneet" (standaard) of "Geen"; H28.12, PN1 (0.9.0): ook "Pen en lus"
+  const soort = o.sluiting?.soort ?? "magneet";
+  // H28.12, PN1 (V251): met pen en lus ligt de lus op de voorwand ónder de vrije rand van K4 (S2): K4 is lager.
+  // K4 = Ho − 0,5 − 27 − (de bovenkant van de hoogste opening in de voorwand, zoals MG20), naar boven op 0,5.
+  const hoogsteOpening = openingen.length ? Math.max(...openingen.map((x) => x.y1)) : 0;
+  // V273: een opening over (bijna) de hele hoogte (een deurtje) laat geen K4 over: K4 is dan PEN_K4_LAAGST, met de melding
+  const k4Pen = Math.max(bak.bekleed.hoogte - 0.5 - PEN_ONDER - hoogsteOpening, PEN_K4_LAAGST);
+  // H28.13, MF1a (V255): de folie ligt óp de voorwand en óp K4: de kast is 2 × de dikte van de folie dieper
+  const f = folieDikte(o.sluiting);
   // H28, MG14 (V8): de kast gaat uit van de beklede buitenmaat van de bak (D1). K1 = K3 = (Lo + 2uk) × (Wo + 2t): de
   // diepte zoals O4, zonder uk aan de voorkant, zodat K4 tegen de voorwand hangt. K2 = Ho; K4 = Ho − 0,5 (MG15: de
   // hoogte van K4 is afgeleid en vrij te geven). K3–K4 is een scharnier (spleet g), geen vaste hoek.
-  const kast = bouwKast({ L: bak.bekleed.lengte, uk, diepte: bak.bekleed.breedte + 2 * t, rug: bak.bekleed.hoogte, t, g, K4: afgeleidOf(o, "K4", bak.bekleed.hoogte - 0.5) });
+  const diepte = bak.bekleed.breedte + 2 * t + 2 * f;
+  const kast = bouwKast({ L: bak.bekleed.lengte, uk, diepte, rug: bak.bekleed.hoogte, t, g, K4: afgeleidOf(o, "K4", soort === "pen" ? k4Pen : bak.bekleed.hoogte - 0.5) });
   const K4 = kast.K4!;
   const { segment, schotten, meldingen } = bouwSegment(o, "bak", MAGNEETDOOS.segmenten.bak!, bak.netto, Hi, t + t + p);
   // H11.2: schot raakt het deksel als hs groter is dan de ruimte onder K3
@@ -55,8 +84,15 @@ export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[]
     ...schotBlokken(segment, t, "bak"),
   ];
 
-  // H28, MG1 (V12): de Magneetdoos heeft "Magneet" (standaard) of "Geen"; pen en lus komt later
-  const soort = o.sluiting?.soort ?? "magneet";
+  // H28.12, PN1, PN2 (0.9.0): pen en lus volgens H13: de pen aan een lipje op de binnenkant van K4, de lus door twee
+  // sneden in de voorwand. De voorwand is de bron van S3 (V252, zoals MG2). SP1: 0 sluitingen = geen pen en geen lus.
+  const sluiting = soort === "pen" ? bouwSluiting({ penAan: "K4", lusOp: "B2", rand: bak.B.lengte, afstand: PEN_AFSTAND, ...(o.sluiting ? { ontwerp: o.sluiting } : {}) }) : undefined;
+  if (soort === "pen") {
+    // PN1a, PN2: K4 is ten minste 30 hoog (het lijmvlak) en laat 27 vrij boven de onderkant van de wand of de opening
+    const max = plaatMaat(k4Pen);
+    if (K4.breedte < PEN_K4_MIN - 1e-9 || K4.breedte > max + 1e-9)
+      meldingen.push({ code: "pen-lus-plaats", waarden: { K4: K4.breedte, max, minimum: PEN_K4_MIN, ...(hoogsteOpening > 0 ? { opening: hoogsteOpening } : {}) } });
+  }
   const magneet =
     soort === "magneet"
       ? bouwMagneet({
@@ -70,7 +106,7 @@ export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[]
           p,
           l,
           // MG7: de speling = de afronding van de diepte van de kast
-          speling: K.breedte - (bak.bekleed.breedte + 2 * t),
+          speling: K.breedte - diepte,
           ...(openingen.length ? { openingen } : {}),
         })
       : undefined;
@@ -114,6 +150,8 @@ export function berekenMagneetdoos(o: Ontwerp, openingen: readonly WandOpening[]
     // H17.6, KB (MG16): botsingscontrole
     botsing: true,
     ...(magneet ? { magneet: magneet.magneet, hulpmiddelen: magneet.hulpmiddelen } : {}),
+    // H28.12, PN2 (V252): de voorwand is de bron: de plaatsen tellen vanaf haar linkerrand
+    ...(sluiting ? { sluiting: { ...sluiting, bron: "lus" as const } } : {}),
   };
 }
 

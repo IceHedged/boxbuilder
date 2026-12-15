@@ -1,6 +1,7 @@
 // H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
+import { HERZIEN_085 } from "../herzien";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
 
@@ -45,6 +46,8 @@ export interface BeeldDeel {
   bekleed?: { index: number; materiaal: Materiaal }[];
   /** De code op het deel (alleen kartondelen). */
   code?: string;
+  /** HT1 (V244): dit deel is een plaat met een gat als één vlak; de ids van haar stukken (BC10: zij staan in het beeld). */
+  stukken?: string[];
   /**
    * HS6, V126 (bouwplan 0.8.7): het deel ligt onder het actiedeel (een deksteun onder een dekseltje); zijn bovenkant is
    * gestippeld in de actiekleur te zien, over het beeld heen.
@@ -115,6 +118,26 @@ export interface BeeldPijl {
   nummer?: number;
 }
 
+/**
+ * H25.13, VT1 (bouwplan 0.9, ronde 0.9.0): het vouwsymbool: de vouwlijn (streep-punt, in de actiekleur) en een boogpijl
+ * om het midden van de lijn, in het vlak haaks op de lijn. Alleen op de kaarten met `herzien` (G22).
+ */
+export interface Vouw {
+  /** De vouwlijn (wereld), van eind tot eind van de vouw. */
+  van: Vec3;
+  naar: Vec3;
+  /** De richting (eenheid, haaks op de lijn) van de lijn naar het paneel vóór de vouw: daar begint de boog. */
+  vanaf: Vec3;
+  /** De hoek van de vouw in graden, met teken: rechtsom gezien langs van → naar (V241: 90 = haaks, 180 = plat om). */
+  hoek: number;
+  /** Het midden van het paneel ná de vouw (wereld): de boog wijst daarheen (BC41). */
+  paneel: Vec3;
+  /** HS28: de plaats in de volgorde, als de vouwen van het beeld een volgorde hebben. */
+  nummer?: number;
+  /** De rest van een kromme vouwlijn (de flappen in een boog, GP3): stukken lijn zonder eigen boogpijl. */
+  extra?: [Vec3, Vec3][];
+}
+
 /** BT7: richtlijn van een hoek van het actiedeel naar dezelfde hoek op het doel. */
 export interface Richtlijn {
   van: Vec3;
@@ -158,18 +181,45 @@ export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ri
  * Elk beeld met een van deze zinnen heeft het symbool "controleer" (BC36). "Haaks" (beeld.haaks) hoort er niet bij: dat
  * houdt de winkelhaak.
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+/**
+ * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
+ * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
+ */
+export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
+/** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
-/** HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd. */
-export type Staal = "karton" | "papier" | "linnen" | "vouwkarton" | "folie";
+/**
+ * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.
+ * V288 (0.9.0, stap I; besluit van de gebruiker na STOP 3: "regels in legenda"): "stippen" (BT3: papier met bijna de
+ * kleur van karton heeft stippen) en "magneetfolie" (MF3: de donkere strook met het gele merk), alleen als de beelden
+ * ze gebruiken en alleen op een kaart met `herzien` (G22).
+ */
+export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "magneetfolie";
 export const STALEN_VAST: readonly Staal[] = ["karton", "papier", "linnen"];
 /** HS21: de pijlsoorten die altijd in de legenda staan; "heenEnTerug" alleen als de handleiding hem gebruikt (MH9). */
 export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "draai"];
 /** De groep van de folie over een venster (`modulair/module/venster.ts`, GROEP_FOLIE). */
 const GROEP_FOLIE_BEELD = "folie";
 
+/**
+ * BT3, V288: de kleur van het eerste papier met stippen in de beelden (niet het vouwkarton: dat heeft streepjes; niet
+ * een magneet). Alleen op een kaart met `herzien`; anders undefined.
+ */
+export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): string | undefined {
+  if (!model.patroon?.length || !model.template || !HERZIEN_085.includes(model.template)) return undefined;
+  const patroon = new Set(model.patroon.map((k) => k.toLowerCase()));
+  for (const b of model.stappen.flatMap((s) => s.beelden)) {
+    for (const m of [...b.papier.map((p) => p.materiaal), ...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal)]) {
+      if (m.soort === "papier" && m.rol !== "vouwkarton" && m.rol !== "magneet" && patroon.has(m.kleur.toLowerCase())) return m.kleur;
+    }
+  }
+  return undefined;
+}
+
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -179,24 +229,45 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen">): { symbole
     for (const p of b.pijlen) pijlen.add(p.soort);
     for (const d of b.delen) {
       if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
+      // V288: de strook magneetfolie (MF3)
+      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
       for (const x of d.bekleed ?? []) if (x.materiaal.soort !== "karton") stalen.add(x.materiaal.rol === "vouwkarton" ? "vouwkarton" : x.materiaal.soort);
     }
     for (const p of b.papier) stalen.add(p.materiaal.rol === "vouwkarton" ? "vouwkarton" : p.materiaal.soort);
   }
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen] };
+  // V288: papier met stippen (BT3)
+  if (stippelPapier(model)) stalen.add("stippen");
+  // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => !!b.inzet) };
+}
+
+/**
+ * HT4 (H25.13, 0.9.0): het materiaal van het vouwkarton in de beelden (de inzet). Het staal van de legenda neemt
+ * hetzelfde materiaal: zo heeft het de streepjes van de beelden. BC35 leest het ook.
+ */
+export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude<Materiaal, { soort: "karton" }> | undefined {
+  for (const b of model.stappen.flatMap((s) => s.beelden)) {
+    for (const m of [...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal), ...b.papier.map((p) => p.materiaal)]) if (m.soort !== "karton" && m.rol === "vouwkarton") return m;
+  }
+  return undefined;
 }
 
 /**
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen">): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[] } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
-    stalen: [...STALEN_VAST, ...(["vouwkarton", "folie"] as const).filter((x) => g.stalen.includes(x))],
+    // V288: "stippen" direct na "papier"; "magneetfolie" als laatste
+    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
+    // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
+    vouw: g.vouw,
+    // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft
+    inzet: g.inzet,
   };
 }
 
@@ -240,6 +311,11 @@ export interface Beeld {
   /** SH1, SH2: de schaalgroep (onderdeel of samenvoeging). */
   groep: string;
   /**
+   * H28, PN3, MF3 (bouwplan 0.9, ronde 0.9.0): dit beeld toont een ander onderdeel dan dat van de stap (de bak met de
+   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel.
+   */
+  werkstuk?: string;
+  /**
    * SH1b (STOP 1, voorstel): dit beeld (een groot vel plat naast het werkstuk) heeft een eigen, kleinere schaal; de
    * andere beelden van de stap vullen hun kader. De schaal staat dan in het beeld zelf.
    */
@@ -257,6 +333,23 @@ export interface Beeld {
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
   zonderGeest?: true;
   /**
+   * HT8, V277 (bouwplan 0.9, stap G, blinde lezer G-1): de plaat van de flappen haaks blijft dicht (geen geest, KH5), met
+   * haar code: de flappen in hun beginstand (gestreept) zijn dan het enige doorzichtige in het beeld. Blok-id's.
+   */
+  dicht?: string[];
+  /**
+   * HT8, V287 (bouwplan 0.9, stap I; besluit 1 van STOP 3): de inzet "van boven" bij flappen haaks. De cirkel van de loep
+   * toont de vouw recht van boven: de plaat als balk, elke flap in haar beginstand (gestreept, in het verlengde van de
+   * plaat) en in haar eindstand (haaks), met één kwartboog per flap en de maat van de flap. In het beeld zelf houden
+   * de vouwen alleen hun lijn. Alleen als de vouwlijnen rechtop staan (de plaat staat op haar rand).
+   */
+  inzet?: "vanBoven";
+  /**
+   * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
+   * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).
+   */
+  kiesCamera?: true;
+  /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
    */
@@ -264,6 +357,8 @@ export interface Beeld {
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
+  /** VT1 (0.9.0): de vouwsymbolen van een vouwbeeld (alleen op de kaarten met `herzien`). */
+  vouwen?: Vouw[];
   richtlijnen: Richtlijn[];
   /**
    * HS23, V212 (bouwplan 0.8.8): de middenlijn van een deel (wereld), voor een maat "uit het midden": een streep-punt-

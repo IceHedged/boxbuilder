@@ -19,6 +19,9 @@ export type LetterLader = () => Promise<Letters>;
 
 async function alsBase64(url: string): Promise<string> {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  // O7-1 (0.9.0): de browser zet zelf om waar dat kan (WebView2 en Chromium vanaf 140); de uitkomst is dezelfde tekst
+  const snel = (bytes as Uint8Array & { toBase64?: () => string }).toBase64;
+  if (typeof snel === "function") return snel.call(bytes);
   let tekst = "";
   const stuk = 0x8000;
   for (let i = 0; i < bytes.length; i += stuk) tekst += String.fromCharCode(...bytes.subarray(i, i + stuk));

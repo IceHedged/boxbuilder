@@ -698,7 +698,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2.boven", "C2"],
+      "rest": ["A", "B1", "C1", "B2.boven", "C2", "magneet1", "magneet2"],
       "actie": ["K4"]
      }
     }
@@ -779,7 +779,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2.boven", "C2"],
-      "geest": ["C1", "B2.boven"]
+      "geest": ["C1"]
      }
     },
     {
@@ -802,7 +802,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2.boven", "C2"]
+      "rest": ["A", "B1", "C1", "B2.boven", "C2"],
+      "geest": ["C2"]
      }
     }
    ]
@@ -979,8 +980,7 @@
       "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     }
    ]
@@ -1803,7 +1803,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4c2ca9ad13c0439a",
+  "hash": "4a5f4d8634f951f8",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

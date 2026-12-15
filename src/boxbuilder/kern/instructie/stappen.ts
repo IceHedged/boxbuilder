@@ -1,6 +1,8 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { herzien } from "../herzien";
+import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
@@ -16,7 +18,7 @@ import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
-import { nieuwBeeld, PROEF_ZINNEN, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
@@ -264,7 +266,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     for (const b of beelden) eenCodePerStuk(b);
     // HS22, V209 (bouwplan 0.8.8): elk proefbeeld heeft het symbool "controleer" rechtsboven, als eerste symbool; de
     // winkelhaak (haaks) en "aandrukken" horen niet bij een proef
-    for (const b of beelden) if (PROEF_ZINNEN.includes(b.zin.sleutel)) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
+    // (PN3, V279: op een kaart met `herzien` ook de proef van pen en lus)
+    for (const b of beelden) if (isProefZin(b.zin.sleutel, herzien(r))) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {
@@ -329,6 +332,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   }
   // HS28 (bouwplan 0.8.8): nummers bij pijlen met een volgorde (pijlnummers.ts)
   for (const st of model.stappen) for (const b of st.beelden) nummerPijlen(b);
+  // H25.13, VT1 (bouwplan 0.9, ronde 0.9.0; G22): het vouwsymbool, alleen op de kaarten met `herzien`
+  const nieuwTeken = herzien(r);
+  for (const st of model.stappen) for (const b of st.beelden) zetVouwsymbolen(b, nieuwTeken);
   if (opties.camera !== false) {
     pasCameraToe(model);
     for (const st of model.stappen) for (const b of st.beelden) codeOpZichtbaarStuk(b);
@@ -387,6 +393,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // VN4 (bouwplan 0.8.7): de stap van de folie
   else if (s.soort === "greep" && s.greep === "folie") hulp.push(zin("hulp.folie"));
   // HS8, V57 (bouwplan 0.8.7): ook "lade passen" in de oudere templates: schuiven, geen lijm
+  // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm
+  else if (s.magneet && r0.magneet?.paar === "folie" && r0.magneet.opPapier) hulp.push(zin("hulp.vouwbeen"));
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
@@ -402,6 +410,11 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
         : [{ code: "magneet", lengte: v.l, breedte: v.b, aantal: 2, dikte: v.d, vorm: v.vorm }]
       : (r0.hulpmiddelen ?? []);
     for (const h of lijst) {
+      // MF3 (0.9.0): de stroken magneetfolie, met lengte × breedte
+      if (h.code === "magneetfolie" && !v) {
+        hulp.push(zin("hulp.magneetfolie", { n: String(h.aantal), maat: `${g(h.lengte)} × ${g(h.breedte)}` }, { naam: `hulpmiddel.magneetfolie${h.zelfklevend ? "Zelfklevend" : ""}.${h.aantal === 1 ? "een" : "meer"}` }));
+        continue;
+      }
       if (h.code !== "magneet" && h.code !== "staal") continue;
       const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
       hulp.push(zin(`hulp.${h.code}`, { n: String(h.aantal), maat }, { naam: `hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`, ...(h.code === "magneet" ? { vorm: `magneet.vorm.${h.vorm ?? "blok"}` } : {}) }));

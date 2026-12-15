@@ -306,7 +306,8 @@ export function voorbladTemplate(
   for (const h of r.hulpmiddelen ?? []) overig.push(hulpmiddelRegel(h, tk));
   // H28, MG11 (MM11): heeft het ontwerp magneten, dan één regel over veiligheid
   // MG25 (bouwplan 0.8.7): ook bij een ladevanger, en één regel voor alle magneten samen
-  if (r.magneet || r.vangers?.length) overig.push(tk.t("magneet.veiligheid"));
+  // MF3 (0.9.0): magneetfolie is geen losse magneet: geen regel over veiligheid
+  if ((r.magneet && r.magneet.paar !== "folie") || r.vangers?.length) overig.push(tk.t("magneet.veiligheid"));
   if (overig.length) {
     y += 2;
     uit.push(tekst(MARGE, y, tk.t("handleiding.overig"), 3.6, 'font-weight="bold"'));

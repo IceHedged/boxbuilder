@@ -25,23 +25,60 @@ export function stukNaden(blokken: readonly Blok3D[]): Map<string, "binnen" | bo
   const uit = new Map<string, "binnen" | boolean[]>();
   for (const groep of perStuk(blokken)) {
     const vlakken = groep.flatMap((b) => vlakkenVan(b));
+    // de hoeken van elk vlak als getallen op een rij (zelfde uitkomst als `zelfde` op de punten; alleen sneller: de
+    // vergelijking blijft snel, ook als de punten elders in het programma andere soorten rijen zijn)
+    const hoeken = new Map<Vlak3, Float64Array>(vlakken.map((v) => [v, plat(v)]));
     const binnen = new Set<Vlak3>();
     // de raakvlakken: tegengestelde normaal, in hetzelfde vlak, dezelfde hoeken (de delen liggen in een raster)
     for (const x of vlakken) for (const y of vlakken) {
       if (x.blok === y.blok || dot(x.normaal, y.normaal) > -0.999 || !inVlak(x, y)) continue;
-      if (x.punten.length === y.punten.length && x.punten.every((p) => y.punten.some((q) => zelfde(p, q)))) binnen.add(x);
+      if (x.punten.length !== y.punten.length) continue;
+      const [hx, hy] = [hoeken.get(x)!, hoeken.get(y)!];
+      let alle = true;
+      for (let i = 0; i < x.punten.length && alle; i++) {
+        let een = false;
+        for (let j = 0; j < y.punten.length && !een; j++) een = gelijk(hx, i, hy, j);
+        alle = een;
+      }
+      if (alle) binnen.add(x);
     }
     for (const v of binnen) uit.set(`${v.blok}#${v.index}`, "binnen");
     // de naad: een rand die ook een rand is van een vlak van een ander deel, met dezelfde normaal, in hetzelfde vlak
     const buiten = vlakken.filter((v) => !binnen.has(v));
     for (const x of buiten) {
       const buren = buiten.filter((y) => y.blok !== x.blok && dot(x.normaal, y.normaal) > 0.999 && inVlak(x, y));
-      const geen = randen(x).map((r) => buren.some((y) => randen(y).some((s) => zelfdeRand(r, s))));
+      const hx = hoeken.get(x)!;
+      const n = x.punten.length;
+      const geen = x.punten.map((_, i) => buren.some((y) => {
+        const hy = hoeken.get(y)!;
+        const m = y.punten.length;
+        for (let j = 0; j < m; j++) if (zelfdeRandOp(hx, i, (i + 1) % n, hy, j, (j + 1) % m)) return true;
+        return false;
+      }));
       if (geen.some(Boolean)) uit.set(`${x.blok}#${x.index}`, geen);
     }
   }
   return uit;
 }
+
+/** De hoeken van een vlak als getallen op een rij: x, y, z van elke hoek. */
+function plat(v: Vlak3): Float64Array {
+  const uit = new Float64Array(v.punten.length * 3);
+  v.punten.forEach((p, i) => {
+    uit[3 * i] = p[0];
+    uit[3 * i + 1] = p[1];
+    uit[3 * i + 2] = p[2];
+  });
+  return uit;
+}
+
+/** `zelfde` voor hoek i van a en hoek j van b (in de rijen van `plat`). */
+const gelijk = (a: Float64Array, i: number, b: Float64Array, j: number): boolean =>
+  Math.abs(a[3 * i]! - b[3 * j]!) < 1e-6 && Math.abs(a[3 * i + 1]! - b[3 * j + 1]!) < 1e-6 && Math.abs(a[3 * i + 2]! - b[3 * j + 2]!) < 1e-6;
+
+/** `zelfdeRand` voor de rand van hoek i naar i2 van a en de rand van hoek j naar j2 van b. */
+const zelfdeRandOp = (a: Float64Array, i: number, i2: number, b: Float64Array, j: number, j2: number): boolean =>
+  (gelijk(a, i, b, j) && gelijk(a, i2, b, j2)) || (gelijk(a, i, b, j2) && gelijk(a, i2, b, j));
 
 /**
  * H30, OP7: de randen die 3D tekent voor de blokken van een stuk (wereld): de randen van elk zijvlak dat niet binnen

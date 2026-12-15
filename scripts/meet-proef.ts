@@ -1,7 +1,9 @@
 // Bouwplan 0.8.8, SD1: de meting van `npm run meet` (scripts/meet.mjs bouwt dit bestand en start het met node).
 // De proef van de worker (`werkerOordeel`: `berekenTemplate` en `oordeel`, zoals handleiding.worker.ts; SD24) op de
 // 14 voorbeelden. Per voorbeeld: één keer opwarmen, dan vijf keer; de uitkomst is de mediaan. Schrijft
-// docs/0.8.8/snelheid/<MEET_NAAM>.json en toont de tabel; met MEET_NAAST=<naam> staat die meting ernaast (SD4).
+// <MEET_MAP>/<MEET_NAAM>.json en toont de tabel; met MEET_NAAST=<naam> staat die meting ernaast (SD4). MEET_MAP is de
+// map van de ronde (bouwplan 0.9, RS1; V238): standaard docs/0.9.0/snelheid; de metingen van 0.8.8 blijven in
+// docs/0.8.8/snelheid (MEET_MAP=docs/0.8.8/snelheid).
 // Een deel van de voorbeelden: MEET_VOORBEELD=sieradendoos,venster (dan geen bestand, tenzij MEET_NAAM is gezet).
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +12,7 @@ import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { werkerOordeel } from "../src/boxbuilder/ui/studio/handleidingoordeel";
 import { MEET_DELEN, MEET_KEREN, MEET_VOORBEELDEN, mediaan, meetTabel, type Meting, type MeetRij } from "./meet-tabel";
 
-const MAP = "docs/0.8.8/snelheid";
+const MAP = process.env.MEET_MAP ?? "docs/0.9.0/snelheid";
 const kies = process.env.MEET_VOORBEELD?.split(",");
 const naam = process.env.MEET_NAAM ?? "meting";
 const keren = Number(process.env.MEET_KEREN ?? MEET_KEREN);

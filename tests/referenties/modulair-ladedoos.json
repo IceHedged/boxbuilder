@@ -934,8 +934,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["CK1a"],
-      "geest": ["CK1a"]
+      "rest": ["CK1a"]
      }
     }
    ]
@@ -991,8 +990,7 @@
       "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     }
    ]
@@ -1095,8 +1093,7 @@
       "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     }
    ]
@@ -2112,7 +2109,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "f37c4fcacb5ab7d7",
+  "hash": "5e55bcc3c11b96a7",
   "stappen": 29,
   "beelden": 111,
   "fouten": []

@@ -10,6 +10,7 @@ import { openingRuimte, WAND } from "../modulair/bouw";
 import type { Kant } from "../modulair/boom";
 import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
 import { delenVan, g, zin, type ReceptContext } from "./recept";
+import { vouwenOmRand } from "./vouw";
 import { contextVan } from "../bekleding/uitslagen";
 import { vlakIdsVan } from "../bekleding/toewijzing";
 import { lidSleutel, vlakFase } from "../onderdelen";
@@ -221,6 +222,20 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
   const naam = vel ? { actieNaam: { code: vel } } : {};
   const insnijden: Beeld = { ...basis, ...leeg, ...naam, soort: "snijden", zin: zin("beeld.boogInsnijden", { t: g(t) }), noemt: codes, delen: rest, papier: [...papierRest, ...vellen], symbolen: [{ soort: "snijden" }], richtlijnen: lijnen };
   const omvouwen: Beeld = { ...basis, ...leeg, ...naam, soort: "vouwen", zin: zin("beeld.boogOmvouwen"), noemt: codes, delen: rest, papier: [...papierRest, ...gevouwen], symbolen: [{ soort: "aandrukken" }], pijlen };
+  // VT1 (0.9.0): de vouwlijn volgt de boog; één boogpijl per boog, bij de flap onderaan (zoals de pijl van BT6)
+  {
+    const alle = vouwenOmRand(gevouwen);
+    const perBoog = new Map<string, typeof alle>();
+    gevouwen.filter((q) => q.id.endsWith("-rand")).forEach((q, i) => {
+      const sleutel = q.id.replace(/-flap\d+-rand$/, "");
+      if (alle[i]) perBoog.set(sleutel, [...(perBoog.get(sleutel) ?? []), alle[i]!]);
+    });
+    const vouwen = [...perBoog.values()].map((vs) => {
+      const hoofd = vs[Math.floor(vs.length / 2)]!;
+      return { ...hoofd, extra: vs.filter((v) => v !== hoofd).map((v) => [v.van, v.naar] as [Vec3, Vec3]) };
+    });
+    if (vouwen.length) omvouwen.vouwen = vouwen;
+  }
   return verder([insnijden, omvouwen], c.stap.nummer, eerder.length);
 }
 
@@ -581,6 +596,9 @@ export function papierInsnijden(x: { plaat: Plaat; stap: number; groep: string; 
     const xm = gat.x + gat.l / 2;
     return { soort: "boog", van: W(xm, gat.y + f, tafel), via: W(xm, gat.y, t + 2), naar: W(xm, gat.y - Math.max(f - t, 1), t + ZICHT) };
   });
+  // VT1 (0.9.0): per rand van het gat één vouwlijn: de flap gaat om de rand naar de binnenkant
+  const vouwen = vouwenOmRand(gevouwen);
+  if (vouwen.length) b.vouwen = vouwen;
   uit.push(b);
   return uit;
 }

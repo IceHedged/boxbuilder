@@ -1,7 +1,7 @@
 // H27 (27.13), bouwplan 0.8.5, 3.5: de vier voorbeelden van de modulaire doos als gegevens (maten en boom).
 // Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
-import type { Parameter } from "../ontwerp";
+import type { Parameter, Sluiting } from "../ontwerp";
 import { legeRuimte, type Modulair } from "./boom";
 
 const vast = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
@@ -15,6 +15,8 @@ export interface Voorbeeld {
   modulair: Modulair;
   /** De kaart in het hoofdmenu (MU12); "Bak in bak" is alleen een test. */
   kaart: boolean;
+  /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van de basis magneet (PN1, MF1). Ontbreekt: de magneten van MG1. */
+  sluiting?: Sluiting;
 }
 
 /** De losse bak van de Naaidoos: lussen aan (MR20). */
@@ -226,6 +228,27 @@ export const VOORBEELDEN = {
         inhoud: { "0.0": [{ dek: { soort: "klep", venster: VENSTER_A } }], "0.1": [{ dek: { soort: "klep", venster: VENSTER_B } }] },
       },
     },
+    kaart: true,
+  },
+  /**
+   * Magneetdoos met pen en lus (bouwplan 0.9, ronde 0.9.0, MT55; regeldocument 28.12, PN1–PN3): basis magneet
+   * 200 × 110 × 70, twee vakken. De sluiting is pen en lus (H13): 2 pennen aan een lipje op K4, 2 lussen door de
+   * voorwand; geen magneten, geen inkeping.
+   */
+  magneetPen: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: { basis: "magneet", ruimte: legeRuimte(gelijkeIndeling("lengte", [2])) },
+    sluiting: { aantal: "auto", penLengte: 30, soort: "pen" },
+    kaart: true,
+  },
+  /**
+   * Magneetdoos met magneetfolie (bouwplan 0.9, ronde 0.9.0, MT55; regeldocument 28.13, MF1–MF3): basis magneet
+   * 200 × 110 × 70, één vak. De sluiting is een paar stroken magneetfolie (10 breed, 0,5 dik) onder het papier.
+   */
+  magneetFolie: {
+    invoer: { Li: 200, Wi: 110, Hi: 70 },
+    modulair: { basis: "magneet", ruimte: legeRuimte() },
+    sluiting: { aantal: "auto", penLengte: 30, soort: "magneet", magneet: { vorm: "blok", l: 10, b: 10, d: 0.5, paar: "folie", symmetrisch: true } },
     kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;

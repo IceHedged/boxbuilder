@@ -32,8 +32,10 @@ describe("HS22 (V209, K8): het symbool \"controleer\"", () => {
     expect(SYMBOLEN).not.toContain("controleer");
     expect(SYMBOLEN_EXTRA).toContain("controleer");
   });
-  it("de 12 zinnen van een proef bestaan; \"haaks\" hoort er niet bij (die houdt de winkelhaak)", () => {
-    expect(PROEF_ZINNEN).toHaveLength(12);
+  it("de 12 zinnen van een proef bestaan (0.9.0, MF3: + 2 voor de magneetfolie); \"haaks\" hoort er niet bij (die houdt de winkelhaak)", () => {
+    // V209: 12 zinnen; H28.13, MF3 (bouwplan 0.9, ronde 0.9.0): de proef van de folie, onder en op het papier
+    expect(PROEF_ZINNEN.filter((z) => !z.startsWith("beeld.folieProef"))).toHaveLength(12);
+    expect(PROEF_ZINNEN.filter((z) => z.startsWith("beeld.folieProef"))).toEqual(["beeld.folieProef", "beeld.folieProefDicht"]);
     for (const z of PROEF_ZINNEN) expect(NL[z], z).toBeTruthy();
     expect(PROEF_ZINNEN).not.toContain("beeld.haaks");
     expect(rij("HS22")).toContain("De winkelhaak blijft het symbool van \"haaks\"");

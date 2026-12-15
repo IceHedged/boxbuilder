@@ -47,12 +47,16 @@ describe("BC37, BC39, BC40: 0 op de voorbeelden", () => {
 });
 
 describe("HS28: de volgorde van twee vouwen over elkaar (twee openingen, 3e)", () => {
-  it("de overlap (onder) is 1, de laatste wand (erover) is 2; de andere pijlen hebben geen nummer", () => {
+  it("de overlap (onder) is 1, de laatste wand (erover) is 2; de andere vouwen hebben geen nummer (0.9.0, VT1: op het vouwsymbool)", () => {
     const b = beeldVan(vanCompositie("modulair-twee-openingen@standaard"), "3e");
-    const nrs = b.pijlen.map((p) => p.nummer).filter((n) => n !== undefined);
+    // bouwplan 0.9, ronde 0.9.0 (VT1, HS28 op het vouwsymbool): een kaart met `herzien` heeft in een vouwbeeld geen
+    // boogpijlen meer; het nummer van de volgorde staat op het vouwsymbool (`vouwen[].nummer`)
+    expect(b.pijlen.filter((p) => p.nummer !== undefined)).toEqual([]);
+    const vouwen = b.vouwen ?? [];
+    const nrs = vouwen.map((v) => v.nummer).filter((n) => n !== undefined);
     expect(nrs.sort()).toEqual([1, 2]);
-    const een = b.pijlen.findIndex((p) => p.nummer === 1);
-    const twee = b.pijlen.findIndex((p) => p.nummer === 2);
+    const een = vouwen.findIndex((v) => v.nummer === 1);
+    const twee = vouwen.findIndex((v) => v.nummer === 2);
     expect(een).toBeLessThan(twee);
   }, 60000);
 });

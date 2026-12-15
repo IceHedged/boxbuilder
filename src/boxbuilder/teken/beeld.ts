@@ -1,14 +1,15 @@
 // H25.2 (plan 0.8, N38–N41, BT1–BT11): één beeld → SVG. Drie kanalen: vulkleur = materiaal, contour = actie,
 // arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
-import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal } from "../kern/instructie/handeling";
+import type { Beeld, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal, Vouw } from "../kern/instructie/handeling";
+import { boogPunt, boogVanVouw } from "../kern/instructie/vouw";
 import { KLEUR, tint } from "../kern/instructie/kleur";
 import { eigenKarton, gladdeNaden, teZien, veelhoekenVan, zichtbaarKarton, type Veelhoek } from "../kern/instructie/raster";
 import { matPunt, matRichting, type Vec3 } from "../kern/ruimte";
 import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
 import { LOEP_STRAAL, puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
-import { punt, symboolSvg, zigzag } from "./symbolen";
+import { punt, DROGEN_TEKST, symboolSvg, zigzag } from "./symbolen";
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 type P2 = { x: number; y: number };
@@ -38,6 +39,8 @@ export interface BeeldTeken {
   inTaal?: (tekst: string) => string;
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
+  /** H25.13 (bouwplan 0.9, ronde 0.9.0): de beeldtaal van de kaarten met `herzien` (HT1–HT7); de 19 oude kaarten niet (G22). */
+  herzien?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
   klein?: boolean;
   /**
@@ -58,9 +61,27 @@ export type Vak = { x0: number; x1: number; y0: number; y1: number };
 /** HS26, BC39: wat een beeld op papier zet en wat een label niet mag raken. */
 export interface BeeldVerslag {
   /** `lijn`: de korte lijn naar het deel; `eigenDelen`: de delen van de tekst; `eindDelen`: wat vooraan ligt waar de lijn eindigt. */
-  teksten: { tekst: string; soort: "code" | "label" | "naam" | "vaknummer" | "maat"; vak: Vak; lijn?: [P2, P2]; eigenDelen?: string[]; eindDelen?: string[] }[];
+  teksten: { tekst: string; soort: "code" | "label" | "naam" | "vaknummer" | "maat"; vak: Vak; lijn?: [P2, P2]; eigenDelen?: string[]; eindDelen?: string[]; op?: LijnSoort[]; deel?: string; groep?: string }[];
   hindernissen: { soort: "symbool" | "letter" | "kubus" | "loep" | "loepvak" | "loepdoel" | "pijl" | "nummer"; vak?: Vak; cirkel?: { x: number; y: number; r: number }; lijn?: P2[] }[];
+  /**
+   * HT3 (H25.13, 0.9.0): het beeld is getekend met de strengere regels van `herzien`: `op` (de lijnen onder een tekst),
+   * `deel` (de plaat van een code) en `groep` (twee regels van één label) zijn ingevuld en BC39 keurt ze.
+   */
+  streng?: boolean;
 }
+
+/**
+ * H25.13, HT3 a (bouwplan 0.9, ronde 0.9.0): de lijnen waar een label niet op ligt: de getekende rand van een deel (ook
+ * de gestreepte rand van een geest), een maatlijn en een middenlijn; ook de korte lijn van een getal of een nummer dat
+ * naast zijn plaats staat (`verwijslijn`). In het verslag: `op` van een tekst.
+ */
+export type LijnSoort = "rand" | "geestrand" | "maatlijn" | "middenlijn" | "verwijslijn";
+
+/** HT3 c (H25.13, 0.9.0): een label op een arcering heeft een witte rand van 0,4 mm. */
+export const WITTE_RAND = 0.4;
+
+/** HT3 b (H25.13, 0.9.0): tussen twee labels is ten minste 1 mm lucht. */
+export const LABEL_LUCHT = 1;
 
 /** H25.8: tekst ten minste 2,8 mm (8 pt), ook codes, rolnamen en de letters van de kubus. */
 export const TEKST_MIN = 2.8;
@@ -279,6 +300,17 @@ function tekstVak(c: P2, tekst: string, grootte: number): Vak {
 }
 
 const raakt = (a: Vak, b: Vak) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const groei = (v: Vak, d: number): Vak => ({ x0: v.x0 - d, x1: v.x1 + d, y0: v.y0 - d, y1: v.y1 + d });
+
+/**
+ * HT3 a (0.9.0): de inkt van een tekst in haar vak: het vak heeft boven en onder 0,3 mm lucht en de hoogte van de
+ * letter met staart; een hoofdletter of een cijfer is 0,72 × de lettergrootte hoog. Een lijn door de lucht van het vak
+ * ligt niet op het label.
+ */
+const inkt = (v: Vak): Vak => {
+  const marge = Math.min(0.6, (v.y1 - v.y0) * 0.17);
+  return { x0: v.x0 + 0.05, x1: v.x1 - 0.05, y0: v.y0 + marge, y1: v.y1 - marge };
+};
 
 /** Loopt het lijnstuk a–e door het vak v (Liang–Barsky)? */
 function lijnDoorVak(a: P2, e: P2, v: Vak): boolean {
@@ -299,8 +331,120 @@ function lijnDoorVak(a: P2, e: P2, v: Vak): boolean {
   return true;
 }
 
+/** Het deel [t0, t1] van het lijnstuk a–e dat binnen het vak ligt (Liang–Barsky); niets: undefined. */
+function lijnInVak(a: P2, e: P2, v: Vak): [number, number] | undefined {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = e.x - a.x;
+  const dy = e.y - a.y;
+  for (const [p, q] of [[-dx, a.x - v.x0], [dx, v.x1 - a.x], [-dy, a.y - v.y0], [dy, v.y1 - a.y]] as const) {
+    if (p === 0) {
+      if (q <= 0) return undefined;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 >= t1 - 1e-9) return undefined;
+  }
+  return [t0, t1];
+}
+
+/** De omhulling van een veelhoek. */
+function omhullingVan(q: P2[]): Vak {
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const p of q) {
+    if (p.x < x0) x0 = p.x;
+    if (p.x > x1) x1 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.y > y1) y1 = p.y;
+  }
+  return { x0, x1, y0, y1 };
+}
+
+/**
+ * Ligt het punt zeker buiten de veelhoek met omhulling o? Dan geeft `binnen` false (buiten de omhulling snijdt de
+ * horizontale straal geen rand, of elke rand: een even aantal). Met een kleine marge in x, voor de afronding van het
+ * snijpunt. Alleen om sneller te rekenen; de uitkomst blijft die van `binnen`.
+ */
+const zekerBuiten = (o: Vak, x: number, y: number): boolean => y < o.y0 || y >= o.y1 || x > o.x1 + 1e-6 || x < o.x0 - 1e-6;
+
+/** Het rooster van de lijnproef (mm per vakje). */
+const ROOSTER = 8;
+const roosterSleutel = (gx: number, gy: number): number => (gx + 50000) * 100000 + (gy + 50000);
+
+/**
+ * HT3 a (H25.13, 0.9.0): de proef "welke lijnen lopen door dit vak?". De getekende randen: van elk stuk de echte randen
+ * (een vouwlijn van papier is geen rand; de snede van de BSP ook niet), alleen waar zij te zien zijn: een later,
+ * dekkend stuk over een rand bedekt hem (de stukken staan van achter naar voor). `hulplijnen`: de maatlijnen en de
+ * middenlijnen van het beeld (zij komen erbij terwijl de maten geplaatst worden).
+ */
+function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[]): (v: Vak) => LijnSoort[] {
+  let klaar: { Q: P2[][]; dekt: boolean[]; randLijnen: { a: P2; e: P2; i: number; soort: LijnSoort; x0: number; x1: number; y0: number; y1: number }[]; omhulling: Vak[]; rooster: Map<number, number[]> } | undefined;
+  // pas rekenen bij de eerste vraag (een beeld zonder labels vraagt niets)
+  const maak = () => {
+    const Q = frags.map((f) => f.punten.map(P));
+    const stijlVan = frags.map((f) => st.get(f.bron.id));
+    const randLijnen: NonNullable<typeof klaar>["randLijnen"] = [];
+    frags.forEach((f, i) => {
+      const q = Q[i]!;
+      const soort: LijnSoort = stijlVan[i]?.geest ? "geestrand" : "rand";
+      f.punten.forEach((_, k) => {
+        if (!f.rand[k] || f.vouw[k]) return;
+        const [a, e] = [q[k]!, q[(k + 1) % q.length]!];
+        randLijnen.push({ a, e, i, soort, x0: Math.min(a.x, e.x), x1: Math.max(a.x, e.x), y0: Math.min(a.y, e.y), y1: Math.max(a.y, e.y) });
+      });
+    });
+    // een rooster van vakjes van ROOSTER mm: welke randen (op volgorde) liggen in welk vakje (alleen om sneller te zoeken)
+    const rooster = new Map<number, number[]>();
+    randLijnen.forEach((r, k) => {
+      for (let gx = Math.floor(r.x0 / ROOSTER); gx <= Math.floor(r.x1 / ROOSTER); gx++)
+        for (let gy = Math.floor(r.y0 / ROOSTER); gy <= Math.floor(r.y1 / ROOSTER); gy++) {
+          const sleutel = roosterSleutel(gx, gy);
+          const lijst = rooster.get(sleutel);
+          if (lijst) lijst.push(k);
+          else rooster.set(sleutel, [k]);
+        }
+    });
+    return { Q, dekt: stijlVan.map((sf) => !sf?.geest && sf?.dekking === undefined), randLijnen, omhulling: Q.map(omhullingVan), rooster };
+  };
+  /** De randen die het vak v kunnen raken, in hun eigen volgorde (zoals de lijst ze heeft). */
+  const kandidaten = (v: Vak): number[] => {
+    const { rooster } = klaar!;
+    const [gx0, gx1, gy0, gy1] = [Math.floor(v.x0 / ROOSTER), Math.floor(v.x1 / ROOSTER), Math.floor(v.y0 / ROOSTER), Math.floor(v.y1 / ROOSTER)];
+    if (gx0 === gx1 && gy0 === gy1) return rooster.get(roosterSleutel(gx0, gy0)) ?? [];
+    const gezien = new Set<number>();
+    for (let gx = gx0; gx <= gx1; gx++) for (let gy = gy0; gy <= gy1; gy++) for (const k of rooster.get(roosterSleutel(gx, gy)) ?? []) gezien.add(k);
+    return [...gezien].sort((a, e) => a - e);
+  };
+  const teZienOp = (p: P2, i: number): boolean => {
+    const { Q, dekt, omhulling } = klaar!;
+    for (let j = i + 1; j < Q.length; j++) {
+      const o = omhulling[j]!;
+      if (!dekt[j] || p.x <= o.x0 || p.x >= o.x1 || p.y <= o.y0 || p.y >= o.y1 || !binnen(Q[j]!, p.x, p.y)) continue;
+      // op de rand van het latere stuk (twee vlakken delen een rand): te zien
+      if (Math.min(...Q[j]!.map((a, k) => afstandTotLijn(p, a, Q[j]![(k + 1) % Q[j]!.length]!))) > 0.1) return false;
+    }
+    return true;
+  };
+  return (v) => {
+    klaar ??= maak();
+    const uit = new Set<LijnSoort>();
+    for (const k of kandidaten(v)) {
+      const r = klaar.randLijnen[k]!;
+      if (r.x1 <= v.x0 || r.x0 >= v.x1 || r.y1 <= v.y0 || r.y0 >= v.y1 || uit.has(r.soort)) continue;
+      const stuk = lijnInVak(r.a, r.e, v);
+      if (!stuk) continue;
+      const [t0, t1] = stuk;
+      if ([t0 + (t1 - t0) * 0.1, (t0 + t1) / 2, t1 - (t1 - t0) * 0.1].some((f) => teZienOp({ x: r.a.x + (r.e.x - r.a.x) * f, y: r.a.y + (r.e.y - r.a.y) * f }, r.i))) uit.add(r.soort);
+    }
+    for (const h of hulplijnen) if (!uit.has(h.soort) && lijnInVak(h.a, h.e, v)) uit.add(h.soort);
+    return [...uit];
+  };
+}
+
 /** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
-function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster; lijnen?: P2[][]; loep?: { x: number; y: number; r: number } }): string[] {
+function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster; lijnen?: P2[][]; loep?: { x: number; y: number; r: number }; opLijnen?: (v: Vak) => LijnSoort[]; labelVakken?: Vak[]; uit?: { opArcering?: (v: Vak) => boolean } }): string[] {
   const uit: string[] = [];
   // HS26, BC39 (bouwplan 0.8.8): geen tekst op een pijl of op de lijn van de loep (de hele lijn, met de breedte van de pijl)
   const lijnen = opties.lijnen ?? [];
@@ -308,7 +452,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const w = { x0: v.x0 - 0.5, x1: v.x1 + 0.5, y0: v.y0 - 0.5, y1: v.y1 + 0.5 };
     return lijnen.some((l) => l.slice(1).some((e, i) => lijnDoorVak(l[i]!, e, w)));
   };
-  const teksten: { q: P2[]; tekst: string; kleur: string; code: boolean; deel?: string }[] = [];
+  const teksten: { q: P2[]; i: number; tekst: string; kleur: string; code: boolean; deel?: string }[] = [];
   // HS25 (bouwplan 0.8.8, blinde lezer J-5): de blokken van één plaat (OP7, `stuk`) delen één code; die staat op het
   // grootste vrije stuk van de hele plaat, niet alleen op het blok dat de code in het model draagt
   const sleutelVan = new Map(b.delen.map((d) => [d.blok.id, d.blok.stuk ?? d.blok.id]));
@@ -321,6 +465,23 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
   const Q = frags.map((f) => f.punten.map(P));
+  // de omhulling van elk stuk: een punt erbuiten ligt niet op het stuk (`zekerBuiten`; alleen om sneller te rekenen)
+  const O = Q.map(omhullingVan);
+  const opStuk = (j: number, c: P2): boolean => !zekerBuiten(O[j]!, c.x, c.y) && binnen(Q[j]!, c.x, c.y);
+  // HT3 (H25.13, 0.9.0; alleen `herzien`, G22). (a) Een label ligt niet op een getekende lijn: de randen waar zij te
+  // zien zijn, de maatlijnen en de middenlijnen. (b) Tussen twee labels is 1 mm lucht (`labelVakken`: de labels van
+  // dit beeld en de getallen van de maten en de doelvakken); twee regels van één label (`groep`) tellen als één.
+  const streng = !!t.herzien && opties.labels;
+  const opLijnen = opties.opLijnen ?? (() => []);
+  const opRand = (v: Vak): boolean => streng && opLijnen(inkt(v)).length > 0;
+  const labelVakken: { vak: Vak; groep?: string }[] = (opties.labelVakken ?? []).map((vak) => ({ vak }));
+  const teDicht = (v: Vak, groep?: string): boolean => {
+    if (!streng) return false;
+    const w = groei(v, LABEL_LUCHT);
+    return labelVakken.some((o) => !(groep !== undefined && o.groep === groep) && raakt(w, o.vak));
+  };
+  // HT3 c: de vlakken met een arcering (lijm) en het stuk waar zij bij getekend zijn
+  const gearceerd: { q: P2[]; i: number }[] = [];
   // HS26, BC39: de delen die op een punt van papier vooraan liggen (het bovenste stuk; bij papier ook het karton eronder)
   const bovenAan = (c: P2): string[] => {
     const uit2: string[] = [];
@@ -328,7 +489,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const f = frags[i]!;
       // een geest telt niet, behalve het actiedeel dat een geest is (HS22: de proef van de magneten; zijn contour staat er)
       const sf = st.get(f.bron.id);
-      if ((sf?.geest && !sf.actie) || !binnen(Q[i]!, c.x, c.y)) continue;
+      if ((sf?.geest && !sf.actie) || !opStuk(i, c)) continue;
       uit2.push(f.bron.deel, ...(f.bron.vastOp ? [f.bron.vastOp.split("#")[0]!] : []));
       if (!f.bron.id.startsWith("papier:")) break;
     }
@@ -347,7 +508,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (o.deel === deel || o.id.startsWith("papier:")) continue;
       const so = st.get(o.id);
       if (so?.geest || so?.dekking !== undefined) continue;
-      if (binnen(Q[j]!, c.x, c.y)) return true;
+      if (opStuk(j, c)) return true;
     }
     return false;
   };
@@ -387,6 +548,10 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     const q = f.punten.map(P);
+    if (streng && !s.geest) {
+      if (s.lijm) gearceerd.push({ q, i });
+      for (const l of lijmBij.get(i) ?? []) gearceerd.push({ q: l.punten!.map((p) => P(matPunt(m, p))), i });
+    }
     // G19 (bouwplan 0.8.8): BC39 tekent alleen de plaatsen; de vlakken en randen zijn tekst die niemand leest
     if (!t.alleenPlaats) {
       const vul = tint(s.kleur, licht(f.bron.normaal));
@@ -395,7 +560,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
       if (!s.geest && !t.alleenPlaats) {
         if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
-        else if (t.patroon.has(s.kleur.toLowerCase())) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));
+        // HT4 (H25.13, 0.9.0): vouwkarton heeft altijd zijn streepjes, ook in een kleur die ver van karton ligt (de
+        // legenda zegt "met streepjes")
+        else if (t.patroon.has(s.kleur.toLowerCase()) || s.vouwkarton) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));
         if (s.lijm) uit.push(`<path d="${pad(q)}" fill="${t.lijm}" fill-opacity="0.12" stroke="none"/>`, arcering(q, t.lijm, 1.2, 0.15, opties.venster));
       }
       // N40: een lijmstrook op een deel van het zijvlak
@@ -429,15 +596,15 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (!s.geest && opties.labels) {
       const g = perDeel.get(sleutel(f));
       const code = codeVan(f, s);
-      if (code && g?.f === f && g.a > 30) teksten.push({ q, tekst: code, kleur: "#3a3a3a", code: true, deel: sleutel(f) });
+      if (code && g?.f === f && g.a > 30) teksten.push({ q, i, tekst: code, kleur: "#3a3a3a", code: true, deel: sleutel(f) });
       const gl = grootste.get(f.bron.id);
       const tekst = s.op ? t.opLabel(s.op) : s.label ? `${t.rolLabel(s.label)}${s.labelCode ? ` ${s.labelCode}` : ""}` : undefined;
       if (tekst && gl?.f === f) {
         const w = Math.max(...q.map((p) => p.x)) - Math.min(...q.map((p) => p.x));
         const h = Math.max(...q.map((p) => p.y)) - Math.min(...q.map((p) => p.y));
-        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) teksten.push({ q, tekst, kleur: tint(s.kleur, 0.45), code: false });
+        if (w > tekst.length * 1.6 + 2 && h > 4 && gl.a > 25 && pastIn(q, tekst, TEKST_MIN)) teksten.push({ q, i, tekst, kleur: tint(s.kleur, 0.45), code: false });
         // HS25: past "plaat KL1" niet, dan staat de code alleen, als code (op het vel of ernaast)
-        else if (s.labelCode) teksten.push({ q, tekst: s.labelCode, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
+        else if (s.labelCode) teksten.push({ q, i, tekst: s.labelCode, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
       }
     }
   }
@@ -451,7 +618,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // over het eigen deel. Een latere tekst komt niet op zo'n lijn.
   const leiders: [P2, P2][] = [];
   const opAnderDeel = (c: P2, eigen: P2[][], ookPapier = true) =>
-    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && binnen(Q[i]!, c.x, c.y));
+    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && opStuk(i, c));
   // HS26, BC39: waar de lijn van een tekst eindigt en welke delen daar vooraan liggen
   // V229: ligt het deel nergens vooraan (BC2, BC2b), dan is er geen punt om op te eindigen: `eindDelen` blijft weg
   const nergens = new Set<P2>();
@@ -491,7 +658,78 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (!best) nergens.add(c0);
     return best ?? c0;
   };
-  function zetNaast(q: P2[], c00: P2, tekst: string, kleur: string, eigen: P2[][], eigenSleutels: string[]): boolean {
+  // HT3 c: ligt het vak op een arcering die daar te zien is (geen later, dekkend stuk van een ander vlak erover)?
+  const bovenop = (i: number, c: P2): boolean => {
+    const id = frags[i]!.bron.id;
+    for (let j = i + 1; j < frags.length; j++) {
+      const o = frags[j]!.bron;
+      const so = st.get(o.id);
+      if (o.id === id || so?.geest || so?.dekking !== undefined) continue;
+      if (opStuk(j, c)) return false;
+    }
+    return true;
+  };
+  const opArcering = (v: Vak): boolean =>
+    gearceerd.some(({ q, i }) => [[(v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2], [v.x0, v.y0], [v.x1, v.y0], [v.x1, v.y1], [v.x0, v.y1]].some(([x, y]) => binnen(q, x!, y!) && bovenop(i, { x: x!, y: y! })));
+  if (opties.uit) opties.uit.opArcering = opArcering;
+  /** HT3 c: de witte rand van 0,4 mm onder een tekst op een arcering (niets: geen arcering). */
+  const rand04 = (c: P2, tekst: string, grootte = TEKST_MIN): string[] => (streng && !t.alleenPlaats && opArcering(tekstVak(c, tekst, grootte)) ? [witteRand(c, tekst, grootte, true)] : []);
+  // HT3 a: een stuk is op een punt te zien: geen later, dekkend stuk van een ander deel erover (zoals BT12a: papier
+  // over karton telt niet; de code van een plaat staat op haar bekleding. Over papier telt ander papier wel.)
+  const teZienIn = (i: number, c: P2): boolean => {
+    const eigen = frags[i]!.bron;
+    const papier = eigen.id.startsWith("papier:");
+    for (let j = i + 1; j < frags.length; j++) {
+      const o = frags[j]!.bron;
+      if (o.deel === eigen.deel || (!papier && o.id.startsWith("papier:"))) continue;
+      const so = st.get(o.id);
+      if (so?.geest || so?.dekking !== undefined) continue;
+      if (opStuk(j, c)) return false;
+    }
+    return true;
+  };
+  /**
+   * HT3 a, b (alleen `herzien`): een vrije plek voor de tekst op de stukken `idx` van haar deel: op het zwaartepunt van
+   * het grootste stuk, anders op een raster over dat stuk, dan over de volgende stukken (de acht grootste). Vrij: het
+   * midden ligt op het stuk en het stuk is daar te zien; het vak raakt geen ander label, geen pijl en geen korte lijn,
+   * houdt 1 mm lucht en de inkt ligt op geen getekende lijn (zo blijft de tekst binnen de randen van het vlak; de snede
+   * van de BSP is geen rand).
+   */
+  const zoekOp = (idx: number[], tekst: string, groep?: string): P2 | undefined => {
+    const vrijHier = (c: P2): boolean => {
+      const k = tekstVak(c, tekst, TEKST_MIN);
+      return !bezet.some((o) => raakt(k, o)) && !teDicht(k, groep) && !opLijn(k) && !leiders.some(([a, e]) => lijnDoorVak(a, e, k)) && !opRand(k);
+    };
+    const stukken = idx.map((i) => ({ i, a: opp2(Q[i]!) })).filter((x) => x.a > 2).sort((x, y) => y.a - x.a).slice(0, 8);
+    for (const { i } of stukken) {
+      const q = Q[i]!;
+      const c0 = zwaartepunt(q);
+      if (!c0) continue;
+      // eerst de eigen randen van het stuk (goedkoop): een smalle strook heeft nergens plaats
+      const f = frags[i]!;
+      const eigenRand = q.flatMap((a, k): [P2, P2][] => (f.rand[k] && !f.vouw[k] ? [[a, q[(k + 1) % q.length]!]] : []));
+      const goed = (c: P2): boolean => {
+        if (!binnen(q, c.x, c.y)) return false;
+        const v = inkt(tekstVak(c, tekst, TEKST_MIN));
+        // (de volgorde van de proeven verandert de uitkomst niet; de duurste, de lijnen in `vrijHier`, als laatste)
+        return !eigenRand.some(([a, e]) => lijnInVak(a, e, v)) && teZienIn(i, c) && vrijHier(c);
+      };
+      if (goed(c0)) return c0;
+      const xs = q.map((p) => p.x);
+      const ys = q.map((p) => p.y);
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      const [nx, ny] = [Math.min(14, Math.max(3, Math.round(x1 - x0))), Math.min(14, Math.max(3, Math.round(y1 - y0)))];
+      const punten: { c: P2; d: number }[] = [];
+      for (let a = 1; a < nx; a++) for (let e = 1; e < ny; e++) {
+        const c = { x: x0 + ((x1 - x0) * a) / nx, y: y0 + ((y1 - y0) * e) / ny };
+        punten.push({ c, d: (c.x - c0.x) ** 2 + (c.y - c0.y) ** 2 });
+      }
+      punten.sort((a, e) => a.d - e.d);
+      for (const { c } of punten) if (goed(c)) return c;
+    }
+    return undefined;
+  };
+  function zetNaast(q: P2[], c00: P2, tekst: string, kleur: string, eigen: P2[][], eigenSleutels: string[], soort: "code" | "label" = "code", groep?: string): boolean {
     const c0 = zichtbaarPunt(eigen, eigenSleutels, c00);
     const xs = q.map((p) => p.x);
     const ys = q.map((p) => p.y);
@@ -499,29 +737,37 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const g = tekenGebied(t.kader);
     const inKader = (p: P2) => p.x - w / 2 >= g.x && p.x + w / 2 <= g.x + g.b && p.y - TEKST_MIN >= g.y && p.y + TEKST_MIN <= g.y + g.h;
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const mag = (c: P2, ookPapier: boolean | undefined) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)) && !opLijn(tekstVak(c, tekst, TEKST_MIN)) && (ookPapier === undefined || !opAnderDeel(c, eigen, ookPapier)) && !bezet.slice(vooraf).some((o) => lijnDoorVak(c, c0, o));
     const r0 = rondom(x0, x1, y0, y1, w);
     // HS26: ook net buiten elke rand van het deel (een schuine wand: onder haar onderrand), na de vier plekken op 2 mm
     const rond = [...r0.slice(0, 4), ...buitenRanden(eigen, w), ...r0.slice(4)];
-    let kandidaten = rond.filter((c) => mag(c, true));
-    // HS26 (bouwplan 0.8.8): nergens vrij naast het deel (het werkstuk staat op een groot vel): dan op het vel, niet op
-    // ander karton, liever dan op een pijl of een ander label
-    if (!kandidaten.length) kandidaten = rond.filter((c) => mag(c, false));
-    // HS26: ook daar niets: op een ander deel, met de lijn naar het eigen deel, liever dan over een andere tekst
-    if (!kandidaten.length) kandidaten = [...rond, ...rondom(x0 - 10, x1 + 10, y0 - 10, y1 + 10, w)].filter((c) => mag(c, undefined));
-    // HS26: in een vol beeld (het snijbeeld met veel kleine stroken) loopt elke korte lijn door een tekst: dan de plek
-    // waar zij door de minste teksten loopt; een dunne lijn door een code leest beter dan twee codes over elkaar
-    if (!kandidaten.length) {
-      const kruist = (c: P2) => bezet.slice(vooraf).filter((o) => lijnDoorVak(c, c0, o)).length;
-      const vrijVak = [...rond, ...rondom(x0 - 10, x1 + 10, y0 - 10, y1 + 10, w)].filter((c) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)) && !opLijn(tekstVak(c, tekst, TEKST_MIN)));
-      const best = vrijVak.reduce<P2 | undefined>((m, c) => (m === undefined || kruist(c) < kruist(m) ? c : m), undefined);
-      if (best) kandidaten = [best];
-    }
+    // HT3 a, b (`lijnVrij`, alleen `herzien`): de tekst ligt ook op geen getekende lijn en houdt 1 mm lucht
+    const kies = (lijnVrij: boolean): P2[] => {
+      const vakVrij = (c: P2) => inKader(c) && !bezet.some((o) => raakt(tekstVak(c, tekst, TEKST_MIN), o)) && !opLijn(tekstVak(c, tekst, TEKST_MIN)) && !(lijnVrij && (teDicht(tekstVak(c, tekst, TEKST_MIN), groep) || opRand(tekstVak(c, tekst, TEKST_MIN))));
+      const mag = (c: P2, ookPapier: boolean | undefined) => vakVrij(c) && (ookPapier === undefined || !opAnderDeel(c, eigen, ookPapier)) && !bezet.slice(vooraf).some((o) => lijnDoorVak(c, c0, o));
+      let k = rond.filter((c) => mag(c, true));
+      // HS26 (bouwplan 0.8.8): nergens vrij naast het deel (het werkstuk staat op een groot vel): dan op het vel, niet op
+      // ander karton, liever dan op een pijl of een ander label
+      if (!k.length) k = rond.filter((c) => mag(c, false));
+      // HS26: ook daar niets: op een ander deel, met de lijn naar het eigen deel, liever dan over een andere tekst
+      if (!k.length) k = [...rond, ...rondom(x0 - 10, x1 + 10, y0 - 10, y1 + 10, w)].filter((c) => mag(c, undefined));
+      // HS26: in een vol beeld (het snijbeeld met veel kleine stroken) loopt elke korte lijn door een tekst: dan de plek
+      // waar zij door de minste teksten loopt; een dunne lijn door een code leest beter dan twee codes over elkaar
+      if (!k.length) {
+        const kruist = (c: P2) => bezet.slice(vooraf).filter((o) => lijnDoorVak(c, c0, o)).length;
+        const vrijVak = [...rond, ...rondom(x0 - 10, x1 + 10, y0 - 10, y1 + 10, w)].filter(vakVrij);
+        const best = vrijVak.reduce<P2 | undefined>((m, c) => (m === undefined || kruist(c) < kruist(m) ? c : m), undefined);
+        if (best) k = [best];
+      }
+      return k;
+    };
+    let kandidaten = kies(streng);
+    // HT3: nergens een plek vrij van lijnen: een code vervalt niet (zij staat dan zoals in 0.8.8); een label vervalt
+    if (!kandidaten.length && streng && soort === "code") kandidaten = kies(false);
     // liefst een plek waar de lijn alleen over het eigen deel loopt
     const overAnder = (c: P2) => [0.2, 0.35, 0.5, 0.65, 0.8].some((f) => opAnderDeel({ x: c.x + (c0.x - c.x) * f, y: c.y + (c0.y - c.y) * f }, eigen));
     const naast = kandidaten.find((c) => !overAnder(c)) ?? kandidaten[0];
     if (!naast) return false;
-    bezet.push(tekstVak(naast, tekst, TEKST_MIN));
+    zet(tekstVak(naast, tekst, TEKST_MIN), groep);
     leiders.push([naast, c0]);
     // blinde lezer stap G, ronde 2 (19b): de lijn begint aan de rand van de tekst (met 0,2 mm lucht), niet in haar midden
     const v = tekstVak(naast, tekst, TEKST_MIN);
@@ -529,18 +775,31 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const uitVak = Math.min(ddx ? (v.x1 - v.x0) / 2 / Math.abs(ddx) : Infinity, ddy ? (v.y1 - v.y0) / 2 / Math.abs(ddy) : Infinity) + 0.2 / Math.max(Math.hypot(ddx, ddy), 1e-9);
     const begin = { x: naast.x + ddx * Math.min(uitVak, 1), y: naast.y + ddy * Math.min(uitVak, 1) };
     // HS26 (bouwplan 0.8.8): ligt het punt op het deel in het vak van de tekst zelf, dan raakt de tekst haar deel: geen lijn
+    const plaat = soort === "code" && eigenSleutels.length === 1 ? { deel: eigenSleutels[0]! } : {};
     if (uitVak >= 1) {
-      t.verslag?.teksten.push({ tekst, soort: "code", vak: v });
+      t.verslag?.teksten.push({ tekst, soort, vak: v, ...plaat, ...(groep !== undefined ? { groep } : {}) });
     } else {
-      uit.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${kleur}" stroke-width="0.15" fill="none" data-codelijn="${esc(tekst)}"/>`);
-      t.verslag?.teksten.push({ tekst, soort: "code", vak: v, lijn: [begin, c0], ...eindOp(c0, eigenSleutels) });
+      uit.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${kleur}" stroke-width="0.15" fill="none" ${soort === "code" ? `data-codelijn="${esc(tekst)}"` : 'data-labellijn="1"'}/>`);
+      t.verslag?.teksten.push({ tekst, soort, vak: v, lijn: [begin, c0], ...eindOp(c0, eigenSleutels), ...plaat, ...(groep !== undefined ? { groep } : {}) });
     }
-    uit.push(tekstOp(naast, tekst, TEKST_MIN, kleur, true).replace("<text ", `<text data-code="${esc(tekst)}" `));
+    uit.push(...rand04(naast, tekst), tekstOp(naast, tekst, TEKST_MIN, kleur, soort === "code").replace("<text ", soort === "code" ? `<text data-code="${esc(tekst)}" ` : '<text data-label="1" '));
     return true;
   }
   const bezet: Vak[] = [...(opties.bezet ?? [])];
+  /** Een geplaatste tekst: bezet, en een label voor de lucht van HT3 b. */
+  const zet = (v: Vak, groep?: string): void => {
+    bezet.push(v);
+    labelVakken.push(groep !== undefined ? { vak: v, groep } : { vak: v });
+  };
   // de teksten van dit beeld staan in bezet na de pijlen en maten van buiten (opties.bezet)
   const vooraf = bezet.length;
+  // HT3 d: de plaat van een code in het verslag. De code van een vel ("plaat KL1" past niet: "KL1") hoort bij de plaat
+  // met die code, als er één is.
+  const plaatVan = (deel: string, code: string): string => {
+    if (!deel.startsWith("papier:") && b.delen.some((d) => sleutelVan.get(d.blok.id) === deel)) return deel;
+    const platen = [...new Set(b.delen.filter((d) => !d.geest && (d.code ?? (d.blok.stuk ? stukCode.get(d.blok.stuk) : undefined)) === code).map((d) => sleutelVan.get(d.blok.id)!))];
+    return platen.length === 1 ? platen[0]! : deel;
+  };
   for (const x of [...teksten.filter((y) => y.code), ...teksten.filter((y) => !y.code)]) {
     const c0 = zwaartepunt(x.q);
     if (!c0) continue;
@@ -550,13 +809,31 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const k = tekstVak(c, x.tekst, TEKST_MIN);
       return [[k.x0, k.y0], [k.x1, k.y0], [k.x1, k.y1], [k.x0, k.y1]].every(([px, py]) => binnen(x.q, px!, py!));
     })];
-    const vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)) && !opLijn(tekstVak(c, x.tekst, TEKST_MIN)) && !leiders.some(([a, e]) => lijnDoorVak(a, e, tekstVak(c, x.tekst, TEKST_MIN))));
-    if (!vrij && !x.code) continue;
-    if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur, x.deel ? frags.flatMap((f, i) => (sleutel(f) === x.deel ? [Q[i]!] : [])) : [x.q], x.deel ? [x.deel] : [])) continue;
+    // HT3 (alleen `herzien`): de twee regels van één label (de naam van een vel boven "op B") delen hun `groep`
+    const bron = frags[x.i]!.bron;
+    const groep = x.code ? undefined : bron.id;
+    const plaat = x.code && x.deel !== undefined ? { deel: plaatVan(x.deel, x.tekst) } : {};
+    let vrij: P2 | undefined;
+    if (streng) {
+      // HT3 a, b: een vrije plek op het deel (de stukken van de plaat met deze code; voor een label de stukken van
+      // zijn vlak); anders naast het deel met een korte lijn (BT12). Een code vervalt niet; een label wel.
+      const eigenCode = x.code && x.deel !== undefined ? frags.flatMap((f, i) => (sleutel(f) === x.deel && !st.get(f.bron.id)?.geest && codeVan(f, st.get(f.bron.id)) === x.tekst ? [i] : [])) : [];
+      const idx = eigenCode.length ? eigenCode : frags.flatMap((f, i) => (f.bron.id === bron.id ? [i] : []));
+      vrij = zoekOp(idx, x.tekst, groep);
+      if (!vrij) {
+        const eigen = x.code && x.deel !== undefined ? frags.flatMap((f, i) => (sleutel(f) === x.deel ? [Q[i]!] : [])) : idx.map((i) => Q[i]!);
+        if (zetNaast(x.q, c0, x.tekst, x.kleur, eigen, [x.code && x.deel !== undefined ? x.deel : sleutel(frags[x.i]!)], x.code ? "code" : "label", groep)) continue;
+        if (!x.code) continue;
+      }
+    } else {
+      vrij = plaatsen.find((c) => !bezet.some((o) => raakt(tekstVak(c, x.tekst, TEKST_MIN), o)) && !opLijn(tekstVak(c, x.tekst, TEKST_MIN)) && !leiders.some(([a, e]) => lijnDoorVak(a, e, tekstVak(c, x.tekst, TEKST_MIN))));
+      if (!vrij && !x.code) continue;
+      if (!vrij && zetNaast(x.q, c0, x.tekst, x.kleur, x.deel ? frags.flatMap((f, i) => (sleutel(f) === x.deel ? [Q[i]!] : [])) : [x.q], x.deel ? [x.deel] : [])) continue;
+    }
     const c = vrij ?? c0;
-    bezet.push(tekstVak(c, x.tekst, TEKST_MIN));
-    t.verslag?.teksten.push({ tekst: x.tekst, soort: x.code ? "code" : "label", vak: tekstVak(c, x.tekst, TEKST_MIN) });
-    uit.push(tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
+    zet(tekstVak(c, x.tekst, TEKST_MIN), groep);
+    t.verslag?.teksten.push({ tekst: x.tekst, soort: x.code ? "code" : "label", vak: tekstVak(c, x.tekst, TEKST_MIN), ...plaat, ...(groep !== undefined ? { groep } : {}) });
+    uit.push(...rand04(c, x.tekst), tekstOp(c, x.tekst, TEKST_MIN, x.kleur, x.code).replace("<text ", x.code ? `<text data-code="${esc(x.tekst)}" ` : '<text data-label="1" '));
   }
   // HS6, V125 (bouwplan 0.8.7): een code die het beeld altijd toont (de scharniersteun achter de klep): ontbreekt zij
   // (afgedekt, BT12a), dan naast het grootste stuk van het deel, met een korte lijn
@@ -594,12 +871,15 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
         const c0 = zwaartepunt(g0.q);
         if (!c0) continue;
-        if (zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q), [k])) continue;
+        // HT3 a (alleen `herzien`): eerst een vrije plek op een van de stukken van het deel (ook een klein stuk)
+        const op = streng ? zoekOp(frags.flatMap((f, i) => (stukken.some((x) => x.f === f) ? [i] : [])), code) : undefined;
+        if (!op && zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q), [k])) continue;
         // HS26: onder de loep is de code niet te lezen (de loep dekt haar); daar staat zij niet
-        if (opties.loep && Math.hypot(c0.x - opties.loep.x, c0.y - opties.loep.y) < opties.loep.r + 3) continue;
-        bezet.push(tekstVak(c0, code, TEKST_MIN));
-        t.verslag?.teksten.push({ tekst: code, soort: "code", vak: tekstVak(c0, code, TEKST_MIN) });
-        uit.push(tekstOp(c0, code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(code)}" `));
+        if (!op && opties.loep && Math.hypot(c0.x - opties.loep.x, c0.y - opties.loep.y) < opties.loep.r + 3) continue;
+        const c = op ?? c0;
+        zet(tekstVak(c, code, TEKST_MIN));
+        t.verslag?.teksten.push({ tekst: code, soort: "code", vak: tekstVak(c, code, TEKST_MIN), deel: k });
+        uit.push(...rand04(c, code), tekstOp(c, code, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-code="${esc(code)}" `));
       }
     }
   }
@@ -625,14 +905,20 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const qs = act.map((f) => f.punten.map(P));
       const groot = qs.reduce((a, q) => (opp2(q) > opp2(a) ? q : a));
       let c0 = zwaartepunt(groot);
-      const vrijOp = (c: P2) => !bezet.some((o) => raakt(tekstVak(c, naam, TEKST_MIN), o)) && !opLijn(tekstVak(c, naam, TEKST_MIN));
+      // HT3 b: de naam van een vel boven of onder het label van hetzelfde vlak ("op B") is één label van twee regels
+      const groot0 = act[qs.indexOf(groot)]!;
+      const groep = groot0.bron.id;
+      const vrijOp = (c: P2, lijnVrij = streng, g: string | undefined = undefined) => !bezet.some((o) => raakt(tekstVak(c, naam, TEKST_MIN), o)) && !opLijn(tekstVak(c, naam, TEKST_MIN)) && !(lijnVrij && (teDicht(tekstVak(c, naam, TEKST_MIN), g) || opRand(tekstVak(c, naam, TEKST_MIN))));
       const inVlak = (c: P2) => {
         const k = tekstVak(c, naam, TEKST_MIN);
         return [[k.x0, k.y0], [k.x1, k.y0], [k.x1, k.y1], [k.x0, k.y1]].every(([px, py]) => binnen(groot, px!, py!));
       };
       if (c0) {
         const dy = TEKST_MIN * 1.25;
-        const op = [c0, { x: c0.x, y: c0.y - dy }, { x: c0.x, y: c0.y + dy }, { x: c0.x, y: c0.y - 2 * dy }, { x: c0.x, y: c0.y + 2 * dy }].find((c) => inVlak(c) && vrijOp(c));
+        let op = [c0, { x: c0.x, y: c0.y - dy }, { x: c0.x, y: c0.y + dy }, { x: c0.x, y: c0.y - 2 * dy }, { x: c0.x, y: c0.y + 2 * dy }].find((c) => inVlak(c) && vrijOp(c, streng, groep));
+        const regel2 = !!op && streng;
+        // HT3 a (alleen `herzien`): anders een vrije plek op een van de stukken van het deel
+        if (!op && streng) op = zoekOp(act.map((f) => frags.indexOf(f)), naam);
         let c = op;
         if (!c) {
           c0 = zichtbaarPunt(qs, [...new Set(act.map(sleutel))], c0);
@@ -644,13 +930,37 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
           const w = naam.length * TEKST_MIN * 0.55 + 0.6;
           const g = tekenGebied(t.kader);
           const klem = (p: P2): P2 => ({ x: Math.min(Math.max(p.x, g.x + w / 2), g.x + g.b - w / 2), y: Math.min(Math.max(p.y, g.y + TEKST_MIN), g.y + g.h - TEKST_MIN) });
-          const naast = rondom(x0, x1, y0, y1, w).map(klem);
-          c = naast.find(vrijOp) ?? naast[0]!;
-          uit.push(`<path d="M${n3(c.x)} ${n3(c.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${lijn}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
-          t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: tekstVak(c, naam, TEKST_MIN), lijn: [c, c0], ...eindOp(c0, [...new Set(act.map(sleutel))]) });
-        } else t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: tekstVak(c, naam, TEKST_MIN) });
-        bezet.push(tekstVak(c, naam, TEKST_MIN));
-        uit.push(tekstOp(c, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
+          const r0 = rondom(x0, x1, y0, y1, w);
+          // HT3 a, b (alleen `herzien`): ook net buiten elke rand van het deel; liefst vrij van lijnen en niet op een ander deel
+          const naast = (streng ? [...r0.slice(0, 4), ...buitenRanden(qs, w), ...r0.slice(4)] : r0).map(klem);
+          c = (streng ? (naast.find((p) => vrijOp(p) && !opAnderDeel(p, qs)) ?? naast.find((p) => vrijOp(p))) : undefined) ?? naast.find((p) => vrijOp(p, false)) ?? naast[0]!;
+          // HT3, V268, V286 (bouwplan 0.9, stap H, paginacontrole; alleen `herzien`): heeft het deel meer stukken (een vel
+          // met twee flappen aan weerszijden van een plaat), dan eindigt de lijn op het stuk dat het dichtst bij de tekst
+          // ligt: zij loopt niet dwars over de plaat en door haar code naar het verste stuk
+          if (streng && qs.length > 1) {
+            const eigenNaam = [...new Set(act.map(sleutel))];
+            const cc = c;
+            const ver = (p: P2) => Math.hypot(p.x - cc.x, p.y - cc.y);
+            for (const q of [...qs].sort((a, e) => opp2(e) - opp2(a)).slice(0, 8)) {
+              if (q === groot) continue;
+              const m = zwaartepunt(q);
+              if (!m || ver(m) >= ver(c0)) continue;
+              const p = zichtbaarPunt([q], eigenNaam, m);
+              if (!nergens.has(p) && ver(p) < ver(c0)) c0 = p;
+            }
+          }
+          // HT3, V280 (bouwplan 0.9, stap G, blinde lezer G-5; alleen `herzien`): de lijn van een naam begint aan de rand
+          // van de tekst (met 0,2 mm lucht), niet in haar midden: zij loopt niet door haar eigen letters (zoals de lijn
+          // van een code, 0.8.8). Ligt het punt op het deel in het vak van de tekst, dan is er geen lijn.
+          const vk = tekstVak(c, naam, TEKST_MIN);
+          const [ex, ey] = [c0.x - c.x, c0.y - c.y];
+          const uitVak = streng ? Math.min(ex ? (vk.x1 - vk.x0) / 2 / Math.abs(ex) : Infinity, ey ? (vk.y1 - vk.y0) / 2 / Math.abs(ey) : Infinity) + 0.2 / Math.max(Math.hypot(ex, ey), 1e-9) : 0;
+          const begin = { x: c.x + ex * Math.min(uitVak, 1), y: c.y + ey * Math.min(uitVak, 1) };
+          if (uitVak < 1) uit.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(c0.x)} ${n3(c0.y)}" stroke="${lijn}" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+          t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: vk, ...(uitVak < 1 ? { lijn: [begin, c0] as [P2, P2], ...eindOp(c0, [...new Set(act.map(sleutel))]) } : {}) });
+        } else t.verslag?.teksten.push({ tekst: naam, soort: "naam", vak: tekstVak(c, naam, TEKST_MIN), ...(regel2 ? { groep } : {}) });
+        zet(tekstVak(c, naam, TEKST_MIN), regel2 ? groep : undefined);
+        uit.push(...rand04(c, naam), tekstOp(c, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
       }
     }
   }
@@ -759,6 +1069,14 @@ function tekstOp(c: P2, tekst: string, grootte: number, kleur: string, vet: bool
   return `<text x="${n3(c.x)}" y="${n3(c.y + grootte * 0.35)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="middle" fill="${kleur}"${vet ? ' font-weight="bold"' : ""}>${esc(tekst)}</text>`;
 }
 
+/**
+ * HT3 c (H25.13, 0.9.0): de witte rand van 0,4 mm om een tekst op een arcering: dezelfde tekst in wit met een lijn van
+ * 0,8 mm (0,4 mm aan elke kant van de letter), onder de tekst zelf.
+ */
+function witteRand(c: P2, tekst: string, grootte: number, vet: boolean): string {
+  return `<text x="${n3(c.x)}" y="${n3(c.y + grootte * 0.35)}" font-family="sans-serif" font-size="${n3(grootte)}" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="${n3(2 * WITTE_RAND)}" stroke-linejoin="round"${vet ? ' font-weight="bold"' : ""} data-witte-rand="1">${esc(tekst)}</text>`;
+}
+
 /** BT6a (STOP 1): de vaste maten van de pijlen op papier (mm). */
 export const PIJL = { recht: 8, kop: 2.5, zigzag: 12, boog: 8, dikte: 0.5 } as const;
 
@@ -828,6 +1146,107 @@ function nummerSvg(p: BeeldPijl, a: P2, richting: P2, kleur: string, nummers?: {
   if (!nummers) return svg;
   nummers.push({ ...c, r: NUMMER.r, svg });
   return "";
+}
+
+/** H25.13, VT1 (bouwplan 0.9, ronde 0.9.0): de maten van het vouwsymbool op papier (mm). */
+export const VOUW = { straal: 4, lijn: 0.35, ritme: "3 0.8 0.4 0.8", boog: PIJL.dikte, achter: "1.2 0.8" } as const;
+
+/**
+ * VT1: het vouwsymbool: de vouwlijn (streep-punt, in de actiekleur, van eind tot eind) en de boogpijl om het midden
+ * van de lijn (straal 4 mm op papier, in het vlak haaks op de lijn). Het deel van de boog achter een deel (van je af)
+ * is gestreept. `s`: mm op papier per mm in de wereld; `naarKijker`: de richting naar de kijker (wereld).
+ */
+export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, naarKijker: Vec3, blokken: { min: Vec3; max: Vec3 }[], vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[], bij: number | null = 0.5): string {
+  const lijnen = [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])].map(([p, q]) => [P(p), P(q)] as [P2, P2]);
+  const lijn = lijnen.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ");
+  const lijnSvg = `<path d="${lijn}" stroke="${kleur}" stroke-width="${VOUW.lijn}" stroke-dasharray="${VOUW.ritme}" fill="none" data-vouwlijn="1"/>`;
+  if (bij === null) {
+    // V263: geen vrije plaats voor de boog: alleen de vouwlijn
+    vorm?.push(...lijnen.map(([p, q]) => [p, q]));
+    return `<g data-vouw="${Math.abs(v.hoek)}" data-zonder-boog="1">${lijnSvg}</g>`;
+  }
+  const boog = boogVanVouw(v, VOUW.straal / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter }));
+  const eind = boog.at(-1)!;
+  // de as van de punt: de raaklijn aan het eind van de boog (over de laatste punten, ten minste 0,3 mm)
+  let i = boog.length - 2;
+  while (i > 0 && Math.hypot(eind.x - boog[i]!.x, eind.y - boog[i]!.y) < 0.3) i--;
+  const tl = Math.hypot(eind.x - boog[i]!.x, eind.y - boog[i]!.y) || 1;
+  const u: [number, number] = [(eind.x - boog[i]!.x) / tl, (eind.y - boog[i]!.y) / tl];
+  const kop = PIJL.kop;
+  // de boog stopt op de basis van de punt
+  const tot = boog.filter((q) => Math.hypot(eind.x - q.x, eind.y - q.y) >= kop * 0.9);
+  const basis = { x: eind.x - u[0] * kop * 0.95, y: eind.y - u[1] * kop * 0.95, achter: eind.achter };
+  const punten = [...(tot.length ? tot : [boog[0]!]), basis];
+  // stukken vóór en achter het deel (een stuk van één punt telt niet)
+  const stukken: { achter: boolean; p: P2[] }[] = [];
+  for (const q of punten) {
+    const laatste = stukken.at(-1);
+    if (laatste && laatste.achter === q.achter) laatste.p.push(q);
+    else stukken.push({ achter: q.achter, p: laatste ? [laatste.p.at(-1)!, q] : [q] });
+  }
+  const d = (p: P2[]) => p.map((q, k) => `${k ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ");
+  const heel = d(punten);
+  const delen = stukken.filter((x) => x.p.length > 1).map((x) => `<path d="${d(x.p)}" stroke="${kleur}" stroke-width="${VOUW.boog}" fill="none"${x.achter ? ` stroke-dasharray="${VOUW.achter}" data-achter="1"` : ""}/>`);
+  vorm?.push(...lijnen.map(([a, b]) => [a, b]), boog);
+  const richting = { x: boog[0]!.x + (boog[1]!.x - boog[0]!.x), y: boog[0]!.y + (boog[1]!.y - boog[0]!.y) };
+  const nummer = v.nummer !== undefined ? nummerSvg({ soort: "boog", van: v.van, naar: v.naar, nummer: v.nummer }, boog[0]!, richting, kleur, nummers) : "";
+  return `<g data-vouw="${Math.abs(v.hoek)}"${Math.abs(bij - 0.5) > 1e-6 ? ` data-bij="${n3(bij)}"` : ""}>${lijnSvg}<path d="${heel}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/>${delen.join("")}${punt([eind.x, eind.y], u, kop, kleur)}${nummer}</g>`;
+}
+
+/**
+ * VT1 b, V263: de plaats van de boog op elke vouwlijn (0 … 1; het midden = 0,5). De langste lijn kiest
+ * eerst. Raakt een boog een boog die er al staat (2,5 mm, gemeten over het deel van de boog na het eerste derde: twee
+ * bogen die op één plaats beginnen en uit elkaar gaan, raken elkaar niet), dan schuift hij langs zijn lijn, in stappen
+ * van 1 mm, zo dicht mogelijk bij het midden; de boog blijft tussen de einden van de lijn. Is er geen vrije plaats, dan
+ * heeft de vouw alleen haar lijn (`null`).
+ */
+export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (number | null)[] {
+  const r = VOUW.straal / Math.max(s, 1e-6);
+  const lang = vouwen.map((v) => {
+    const [a, b] = [P(v.van), P(v.naar)];
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  });
+  const monsters = (v: Vouw, bij: number) => [1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((t) => P(boogPunt(v, r, t, bij)));
+  const staan: P2[][] = [];
+  const uit: (number | null)[] = vouwen.map(() => null);
+  // HT8, V277 (stap G, blinde lezer G-1): twee flappen die op één plaats beginnen en haaks uit elkaar gaan (een T: de
+  // flappen aan één eind van een schot): hun bogen samen lazen als één boog met twee punten. Elke boog schuift langs
+  // zijn lijn van het midden af, de ene naar de ene kant, de andere naar de andere (3,5 mm, of tot 1 mm van het eind).
+  const paar = new Set<number>();
+  for (let i = 0; i < vouwen.length; i++) {
+    if (paar.has(i)) continue;
+    const [vi, ai] = [vouwen[i]!, P(boogPunt(vouwen[i]!, r, 0))];
+    const j = vouwen.findIndex((vj, k) => {
+      if (k <= i || paar.has(k) || Math.abs(Math.abs(vi.hoek) - 90) > 1 || Math.abs(Math.abs(vj.hoek) - 90) > 1) return false;
+      const [aj, ei, ej] = [P(boogPunt(vj, r, 0)), P(boogPunt(vi, r, 1)), P(boogPunt(vj, r, 1))];
+      return Math.hypot(ai.x - aj.x, ai.y - aj.y) < 2.5 && Math.hypot(ei.x - ej.x, ei.y - ej.y) > VOUW.straal;
+    });
+    if (j < 0 || lang[i]! < 3 || lang[j]! < 3) continue;
+    const ui = { x: (P(vi.naar).x - P(vi.van).x) / lang[i]!, y: (P(vi.naar).y - P(vi.van).y) / lang[i]! };
+    const vj = vouwen[j]!;
+    const zelfde = (P(vj.naar).x - P(vj.van).x) * ui.x + (P(vj.naar).y - P(vj.van).y) * ui.y >= 0 ? 1 : -1;
+    const e = Math.min(3.5, Math.max(0, lang[i]! / 2 - 1), Math.max(0, lang[j]! / 2 - 1));
+    if (e < 1.5) continue;
+    uit[i] = 0.5 - e / lang[i]!;
+    uit[j] = 0.5 + (zelfde * e) / lang[j]!;
+    paar.add(i).add(j);
+    staan.push(monsters(vi, uit[i]!), monsters(vj, uit[j]!));
+  }
+  for (const i of vouwen.map((_, k) => k).sort((p, q) => lang[q]! - lang[p]! || p - q)) {
+    if (paar.has(i)) continue;
+    const l = lang[i]!;
+    const rand = l > 0 ? Math.min(0.5, VOUW.straal / l) : 0.5;
+    const kandidaten = [0.5];
+    for (let d = 1; l > 0 && 0.5 - d / l >= rand - 1e-9; d++) kandidaten.push(0.5 + d / l, 0.5 - d / l);
+    for (const bij of kandidaten) {
+      const m = monsters(vouwen[i]!, bij);
+      if (staan.some((x) => x.some((p) => m.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 2.5)))) continue;
+      uit[i] = bij;
+      staan.push(m);
+      break;
+    }
+  }
+  return uit;
 }
 
 function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[]): string {
@@ -928,11 +1347,89 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][],
  * BT8, BT8a (STOP 1): een maatlijn met hulplijnen en het getal (3 mm hoog). De hulplijnen lopen in het vlak van wat
  * gemeten wordt (`opzij`, in de wereld), dus onder dezelfde hoek als dat vlak in de tekening.
  */
-function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[] }): string {
+function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[]; lijnen?: { soort: LijnSoort; a: P2; e: P2 }[]; op?: (v: Vak) => LijnSoort[]; gebied?: Vak }): string {
+  const geo = maatRichting(m, P, midden);
+  if (!geo) return "";
+  const { a, b, l, u } = geo;
+  let nrm = geo.nrm;
+  const off = MAAT_AF;
+  const tekst = m.tegen ? m.tegen : t.getal(m.waarde);
+  const vakVan = (T: P2): Vak => ({ x0: T.x - tekst.length * 0.9 - 0.4, x1: T.x + tekst.length * 0.9 + 0.4, y0: T.y - 2.5, y1: T.y + 0.8 });
+  const lijn = (n: P2) => ({ A: { x: a.x + n.x * off, y: a.y + n.y * off }, B: { x: b.x + n.x * off, y: b.y + n.y * off } });
+  const plek = (n: P2, f: number, o: number) => {
+    const { A, B } = lijn(n);
+    return { x: A.x + (B.x - A.x) * f + n.x * o, y: A.y + (B.y - A.y) * f + n.y * o + 1 };
+  };
+  const eigenLijnen = (n: P2) => maatLijnen(a, b, n);
+  // HS26 (bouwplan 0.8.8): het getal raakt geen pijl, geen loep, geen symbool en geen ander getal: het schuift langs de
+  // maatlijn of verder van de lijn af; is daar niets vrij, dan staat de hele maat aan de andere kant van wat zij meet;
+  // nergens vrij: in het midden (zoals vóór 0.8.8)
+  let T = plek(nrm, 0.5, 2.6);
+  let verwijs: [P2, P2] | undefined;
+  if (vrij) {
+    // HT3 a (alleen `herzien`: `vrij.op`): meer plekken langs en naast de maatlijn (na die van 0.8.8)
+    const fijn = vrij.op ? [nrm, { x: -nrm.x, y: -nrm.y }].flatMap((n) => [4, 8, 14, 2.6, 6, 10].flatMap((o) => [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0, 1].map((f) => ({ n, T: plek(n, f, o) })))) : [];
+    const kandidaten = [...[nrm, { x: -nrm.x, y: -nrm.y }].flatMap((n) => [2.6, 6, 10].flatMap((o) => [0.5, 0.3, 0.7, 0.15, 0.85].map((f) => ({ n, T: plek(n, f, o) })))), ...fijn];
+    // HT3 a, b (alleen `herzien`: `vrij.op`): het getal ligt ook op geen getekende lijn (een rand, een middenlijn, een
+    // andere maatlijn of de eigen maatlijn met haar hulplijnen) en houdt 1 mm lucht tot een ander getal
+    const lijnVrij = (c: { n: P2; T: P2 }): boolean => {
+      const v = vakVan(c.T);
+      if (vrij.teksten.some((o) => raakt(groei(v, LABEL_LUCHT), o))) return false;
+      const i = inkt(v);
+      // de eigen lijnen lopen ook niet door een getal dat er al staat
+      return !eigenLijnen(c.n).some(([p, q]) => lijnInVak(p, q, i) || vrij.teksten.some((o) => lijnInVak(p, q, inkt(o)))) && !vrij.op!(i).length;
+    };
+    const vrije = kandidaten.filter((c) => tekstVrij(vakVan(c.T), vrij.hind, vrij.teksten));
+    const k = (vrij.op ? vrije.find(lijnVrij) : undefined) ?? vrije[0];
+    if (k) [nrm, T] = [k.n, k.T];
+    // HT3 (BT12; alleen `herzien`): past het getal nergens bij zijn maatlijn (een vol beeld), dan staat het op een vrije
+    // plek verderop, met een korte lijn naar het midden van de maatlijn
+    if (vrij.op && (!k || !lijnVrij(k))) {
+      const { A, B } = lijn(nrm);
+      const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      const g = vrij.gebied;
+      const ver = ringPlekken({ x: mid.x, y: mid.y + 0.85 }, [8, 11, 14, 18, 23, 29, 36]).find((p) => {
+        const v = vakVan(p);
+        return (!g || (v.x0 >= g.x0 && v.x1 <= g.x1 && v.y0 >= g.y0 && v.y1 <= g.y1)) && tekstVrij(v, vrij.hind, vrij.teksten) && lijnVrij({ n: nrm, T: p });
+      });
+      const van = ver ? lijnUitVak(vakVan(ver), mid) : undefined;
+      if (ver && van) [T, verwijs] = [ver, [van, mid]];
+    }
+    vrij.teksten.push(vakVan(T));
+  }
+  const { A, B } = lijn(nrm);
+  // HT3 a: de maatlijn en haar twee hulplijnen
+  vrij?.lijnen?.push(...eigenLijnen(nrm).map(([p, q]) => ({ soort: "maatlijn" as const, a: p, e: q })), ...(verwijs ? [{ soort: "verwijslijn" as const, a: verwijs[0], e: verwijs[1] }] : []));
+  const hulp = `M${n3(a.x + nrm.x * 0.6)} ${n3(a.y + nrm.y * 0.6)} L${n3(A.x + nrm.x)} ${n3(A.y + nrm.y)} M${n3(b.x + nrm.x * 0.6)} ${n3(b.y + nrm.y * 0.6)} L${n3(B.x + nrm.x)} ${n3(B.y + nrm.y)}`;
+  const kop = Math.min(1.2, l / 3);
+  const binnenPijl = l > 3 ? `${punt([A.x, A.y], [-u.x, -u.y], kop, KLEUR.maat)}${punt([B.x, B.y], [u.x, u.y], kop, KLEUR.maat)}` : `${punt([A.x, A.y], [u.x, u.y], 1.2, KLEUR.maat)}${punt([B.x, B.y], [-u.x, -u.y], 1.2, KLEUR.maat)}`;
+  verslag?.teksten.push({ tekst, soort: "maat", vak: vakVan(T), ...(verwijs ? { lijn: verwijs } : {}) });
+  const kort = verwijs ? `<path d="M${n3(verwijs[0].x)} ${n3(verwijs[0].y)} L${n3(verwijs[1].x)} ${n3(verwijs[1].y)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none" data-verwijslijn="1"/>` : "";
+  return `<g data-maat="${esc(m.naam)}"><path d="${hulp} M${n3(A.x)} ${n3(A.y)} L${n3(B.x)} ${n3(B.y)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none"/>${binnenPijl}${kort}<rect x="${n3(T.x - tekst.length * 0.9 - 0.4)}" y="${n3(T.y - 2.5)}" width="${n3(tekst.length * 1.8 + 0.8)}" height="3.3" rx="0.5" fill="#ffffff" fill-opacity="0.9"/><text x="${n3(T.x)}" y="${n3(T.y)}" font-family="sans-serif" font-size="3" text-anchor="middle" fill="${KLEUR.maat}">${esc(tekst)}</text></g>`;
+}
+
+/** HT3 (BT12): de plekken rond een punt voor een tekst die bij haar plaats niet past: 16 richtingen, van dichtbij naar ver. */
+function ringPlekken(c: P2, stralen: number[]): P2[] {
+  return stralen.flatMap((r) => Array.from({ length: 16 }, (_, i) => ({ x: c.x + r * Math.cos((i * Math.PI) / 8), y: c.y + r * Math.sin((i * Math.PI) / 8) })));
+}
+
+/** Het begin van een korte lijn van een tekstvak naar een punt: op de rand van het vak, met 0,2 mm lucht (niets: het punt ligt in het vak). */
+function lijnUitVak(v: Vak, naar: P2): P2 | undefined {
+  const c = { x: (v.x0 + v.x1) / 2, y: (v.y0 + v.y1) / 2 };
+  const [dx, dy] = [naar.x - c.x, naar.y - c.y];
+  const f = Math.min(dx ? (v.x1 - v.x0) / 2 / Math.abs(dx) : Infinity, dy ? (v.y1 - v.y0) / 2 / Math.abs(dy) : Infinity) + 0.2 / Math.max(Math.hypot(dx, dy), 1e-9);
+  return f >= 1 ? undefined : { x: c.x + dx * f, y: c.y + dy * f };
+}
+
+/** De afstand van de maatlijn tot wat zij meet (mm op papier). */
+const MAAT_AF = 3;
+
+/** BT8: de maat op papier: de twee punten, de lengte, de richting en de richting van de hulplijnen (zonder HS26). */
+function maatRichting(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2): { a: P2; b: P2; l: number; u: P2; nrm: P2 } | undefined {
   const a = P(m.van);
   const b = P(m.naar);
   const l = Math.hypot(b.x - a.x, b.y - a.y);
-  if (l < 0.3) return "";
+  if (l < 0.3) return undefined;
   const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   // de richting van de hulplijnen: in het vlak (opzij), anders loodrecht op papier, van het midden af
   let nrm = { x: -u.y, y: u.x };
@@ -945,41 +1442,29 @@ function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, ve
     const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     if ((c.x - midden.x) * nrm.x + (c.y - midden.y) * nrm.y < 0) nrm = { x: -nrm.x, y: -nrm.y };
   }
-  const off = 3;
-  const tekst = m.tegen ? m.tegen : t.getal(m.waarde);
-  const vakVan = (T: P2): Vak => ({ x0: T.x - tekst.length * 0.9 - 0.4, x1: T.x + tekst.length * 0.9 + 0.4, y0: T.y - 2.5, y1: T.y + 0.8 });
-  const lijn = (n: P2) => ({ A: { x: a.x + n.x * off, y: a.y + n.y * off }, B: { x: b.x + n.x * off, y: b.y + n.y * off } });
-  const plek = (n: P2, f: number, o: number) => {
-    const { A, B } = lijn(n);
-    return { x: A.x + (B.x - A.x) * f + n.x * o, y: A.y + (B.y - A.y) * f + n.y * o + 1 };
-  };
-  // HS26 (bouwplan 0.8.8): het getal raakt geen pijl, geen loep, geen symbool en geen ander getal: het schuift langs de
-  // maatlijn of verder van de lijn af; is daar niets vrij, dan staat de hele maat aan de andere kant van wat zij meet;
-  // nergens vrij: in het midden (zoals vóór 0.8.8)
-  let T = plek(nrm, 0.5, 2.6);
-  if (vrij) {
-    const kandidaten = [nrm, { x: -nrm.x, y: -nrm.y }].flatMap((n) => [2.6, 6, 10].flatMap((o) => [0.5, 0.3, 0.7, 0.15, 0.85].map((f) => ({ n, T: plek(n, f, o) }))));
-    const k = kandidaten.find((c) => tekstVrij(vakVan(c.T), vrij.hind, vrij.teksten));
-    if (k) [nrm, T] = [k.n, k.T];
-    vrij.teksten.push(vakVan(T));
-  }
-  const { A, B } = lijn(nrm);
-  const hulp = `M${n3(a.x + nrm.x * 0.6)} ${n3(a.y + nrm.y * 0.6)} L${n3(A.x + nrm.x)} ${n3(A.y + nrm.y)} M${n3(b.x + nrm.x * 0.6)} ${n3(b.y + nrm.y * 0.6)} L${n3(B.x + nrm.x)} ${n3(B.y + nrm.y)}`;
-  const kop = Math.min(1.2, l / 3);
-  const binnenPijl = l > 3 ? `${punt([A.x, A.y], [-u.x, -u.y], kop, KLEUR.maat)}${punt([B.x, B.y], [u.x, u.y], kop, KLEUR.maat)}` : `${punt([A.x, A.y], [u.x, u.y], 1.2, KLEUR.maat)}${punt([B.x, B.y], [-u.x, -u.y], 1.2, KLEUR.maat)}`;
-  verslag?.teksten.push({ tekst, soort: "maat", vak: vakVan(T) });
-  return `<g data-maat="${esc(m.naam)}"><path d="${hulp} M${n3(A.x)} ${n3(A.y)} L${n3(B.x)} ${n3(B.y)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none"/>${binnenPijl}<rect x="${n3(T.x - tekst.length * 0.9 - 0.4)}" y="${n3(T.y - 2.5)}" width="${n3(tekst.length * 1.8 + 0.8)}" height="3.3" rx="0.5" fill="#ffffff" fill-opacity="0.9"/><text x="${n3(T.x)}" y="${n3(T.y)}" font-family="sans-serif" font-size="3" text-anchor="middle" fill="${KLEUR.maat}">${esc(tekst)}</text></g>`;
+  return { a, b, l, u, nrm };
+}
+
+/** De maatlijn en haar twee hulplijnen bij de richting n. */
+function maatLijnen(a: P2, b: P2, n: P2): [P2, P2][] {
+  const [A, B] = [{ x: a.x + n.x * MAAT_AF, y: a.y + n.y * MAAT_AF }, { x: b.x + n.x * MAAT_AF, y: b.y + n.y * MAAT_AF }];
+  return [[A, B], [{ x: a.x + n.x * 0.6, y: a.y + n.y * 0.6 }, { x: A.x + n.x, y: A.y + n.y }], [{ x: b.x + n.x * 0.6, y: b.y + n.y * 0.6 }, { x: B.x + n.x, y: B.y + n.y }]];
 }
 
 /**
  * HS23, V212 (bouwplan 0.8.8, K8): de middenlijn van een deel: streep-punt (4 / 1 / 0,5 / 1 mm), 0,15 mm, zwart, op
  * papier 2 mm voorbij elk einde (de randen van het deel).
  */
-function middenlijnSvg(a: P2, c: P2): string {
+function middenlijnOpPapier(a: P2, c: P2): [P2, P2] | undefined {
   const l = Math.hypot(c.x - a.x, c.y - a.y);
-  if (l < 1e-6) return "";
+  if (l < 1e-6) return undefined;
   const u = { x: (c.x - a.x) / l, y: (c.y - a.y) / l };
-  const [p, q] = [{ x: a.x - u.x * 2, y: a.y - u.y * 2 }, { x: c.x + u.x * 2, y: c.y + u.y * 2 }];
+  return [{ x: a.x - u.x * 2, y: a.y - u.y * 2 }, { x: c.x + u.x * 2, y: c.y + u.y * 2 }];
+}
+function middenlijnSvg(a: P2, c: P2): string {
+  const lijn = middenlijnOpPapier(a, c);
+  if (!lijn) return "";
+  const [p, q] = lijn;
   return `<path d="M${n3(p.x)} ${n3(p.y)} L${n3(q.x)} ${n3(q.y)}" stroke="#111" stroke-width="0.15" stroke-dasharray="4 1 0.5 1" fill="none" data-middenlijn="1"/>`;
 }
 
@@ -1123,6 +1608,23 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const pijlVorm: P2[][] = [];
   const pijlNummers: { x: number; y: number; r: number; svg?: string }[] = [];
   const pijlen = b.pijlen.map((p) => pijlSvg(p, P, t.actie, pijlVorm, pijlNummers));
+  // VT1 (0.9.0): de vouwsymbolen (de vouwlijn en de boog om haar midden)
+  if (b.vouwen?.length) {
+    const naarKijker: Vec3 = [m[0] + m[4] + m[8], m[1] + m[5] + m[9], m[2] + m[6] + m[10]];
+    const dekkers = b.delen.filter((d) => !d.geest).map((d) => d.blok);
+    // SH3: een vouw in het detail van de loep die op papier korter is dan 8 mm, staat in de loep (zoals de maten, SH3b)
+    const inLoep = (v: Vouw) => !!b.loep && !t.klein && !t.alleenPlaats && vouwInLoep(b, v) && Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]) * s < 8;
+    // HT8, V287: met de inzet "van boven" houdt elke vouw in het beeld alleen haar lijn; de bogen staan in de inzet
+    const metInzet = b.inzet === "vanBoven" && !!b.loep && !t.klein;
+    const hier = metInzet ? b.vouwen : b.vouwen.filter((v) => !inLoep(v));
+    const plaats = metInzet ? hier.map(() => null) : vouwPlaatsen(hier, P, s);
+    // HS28, V263: het nummer staat aan het begin van de boog; een vouw zonder boog heeft geen nummer. De nummers in het
+    // beeld zijn dan 1 … n in dezelfde volgorde (minder dan twee: geen nummer)
+    const metNr = hier.map((v, i) => (plaats[i] !== null && v.nummer !== undefined ? v.nummer : undefined));
+    const rang = metNr.filter((n): n is number => n !== undefined).sort((p, q) => p - q);
+    const zoals = hier.map(({ nummer: _n, ...v }, i): Vouw => (metNr[i] !== undefined && rang.length > 1 ? { ...v, nummer: rang.indexOf(metNr[i]!) + 1 } : v));
+    pijlen.push(...zoals.map((v, i) => vouwSvg(v, P, s, t.actie, naarKijker, dekkers, pijlVorm, pijlNummers, plaats[i]!)));
+  }
   for (const c of pijlNummers) hind.push({ soort: "nummer", cirkel: { x: c.x, y: c.y, r: c.r }, vak: { x0: c.x - c.r, x1: c.x + c.r, y0: c.y - c.r, y1: c.y + c.r } });
   const symbolen = [...b.symbolen];
   if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
@@ -1130,7 +1632,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak);
   if (!t.klein) {
     if (t.letter !== false) hind.push({ soort: "letter", vak: { x0: k.x + 1.5, x1: k.x + 1.5 + b.id.length * 4 * 0.6, y0: k.y + 1.8, y1: k.y + 5.4 } });
-    symbolen.forEach((x, i) => hind.push({ soort: "symbool", vak: { x0: k.x + k.b - 7.5 - i * 9.5, x1: k.x + k.b - 1.5 - i * 9.5, y0: k.y + 1, y1: k.y + (x.tekst !== undefined && x.soort === "drogen" ? 7.6 : 7) } }));
+    symboolPlaatsen(symbolen, k, t).forEach((p) => hind.push({ soort: "symbool", vak: p.vak }));
     for (const v of kubusVak) hind.push({ soort: "kubus", vak: v });
   }
   if (b.loep && !t.klein) {
@@ -1138,7 +1640,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const r = loepStraal(k);
     bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
     const l = loepLijn(b, P, c, r);
-    hind.push({ soort: "loep", cirkel: { x: c.x, y: c.y, r } }, { soort: "loepvak", vak: { x0: c.x - 4, x1: c.x + 4, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }, ...(b.loepAantal && b.loepAantal > 1 ? [{ soort: "loepvak" as const, vak: { x0: c.x + 5, x1: c.x + 13, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }] : []), { soort: "loepdoel", cirkel: l.doel, lijn: l.lijn });
+    hind.push({ soort: "loep", cirkel: { x: c.x, y: c.y, r } }, { soort: "loepvak", vak: { x0: c.x - loepBijschrift(b, t).b / 2, x1: c.x + loepBijschrift(b, t).b / 2, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }, ...(b.loepAantal && b.loepAantal > 1 ? [{ soort: "loepvak" as const, vak: { x0: c.x + 5, x1: c.x + 13, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }] : []), { soort: "loepdoel", cirkel: l.doel, lijn: l.lijn });
   }
   for (const l of pijlVorm) hind.push({ soort: "pijl", lijn: l });
   // HS26: de getallen van de maten buiten de loep krijgen hun plek vóór de labels (de labels ontwijken ze)
@@ -1147,26 +1649,64 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   // SH3b: een maat buiten de loep die op papier ten minste 8 mm is, staat in het beeld zelf
   const inLoep = (x: BeeldMaat) => !!b.loep && [x.van, x.naar].every((p) => Math.hypot(p[0] - b.loep!.midden[0], p[1] - b.loep!.midden[1], p[2] - b.loep!.midden[2]) <= b.loep!.straal * 1.05);
   const maatVakken: Vak[] = [];
-  const maten = b.maten.filter((x) => !b.loep || (!inLoep(x) && x.waarde * s >= 8)).map((x) => maatSvg(x, P, midden, t, t.verslag, t.klein ? undefined : { hind, teksten: maatVakken }));
+  // HT3 a (0.9.0): de maatlijnen en de middenlijnen zijn hindernissen voor een label, zoals de randen van de delen
+  const hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[] = (b.middenlijnen ?? []).map((r) => middenlijnOpPapier(P(r.van), P(r.naar))).flatMap((l) => (l ? [{ soort: "middenlijn" as const, a: l[0], e: l[1] }] : []));
+  const opLijnen = maakLijnProef(frags, st, Pk, hulplijnen);
+  const matenHier = b.maten.filter((x) => !b.loep || (!inLoep(x) && x.waarde * s >= 8));
+  // HT3 a (alleen `herzien`): een getal ligt ook niet op de maatlijn van een maat die later komt (haar eerste richting)
+  const later = t.herzien && !t.klein ? matenHier.map((x) => { const g = maatRichting(x, P, midden); return g ? maatLijnen(g.a, g.b, g.nrm) : []; }) : [];
+  const maten = matenHier.map((x, i) => maatSvg(x, P, midden, t, t.verslag, t.klein ? undefined : { hind, teksten: maatVakken, lijnen: hulplijnen, gebied: { x0: g.x, x1: g.x + g.b, y0: g.y, y1: g.y + g.h }, ...(t.herzien ? { op: (v: Vak): LijnSoort[] => { const op = opLijnen(v); return op.length || !later.slice(i + 1).some((ls) => ls.some(([p, q]) => lijnInVak(p, q, v))) ? op : ["maatlijn"]; } } : {}) }));
   bezet.push(...maatVakken);
+  // HT3 b: de labels die er al staan (de getallen van de maten, de nummers van de doelvakken)
+  const labelVakken: Vak[] = [...maatVakken];
   // HS26: de nummers van de doelvakken staan vast vóór de labels (de labels ontwijken ze)
-  const vakNummers = new Map<NonNullable<Beeld["vak"]>, { w: P2; tekst: string }>();
+  const vakNummers = new Map<NonNullable<Beeld["vak"]>, { w: P2; tekst: string; lijn?: [P2, P2] }>();
   for (const vak of [b.vak, ...(b.vakken ?? [])]) {
     const c = vak?.nummer ? zwaartepunt(vak.punten.map(P)) : undefined;
     if (!vak?.nummer || !c) continue;
     const tekst = t.inTaal ? t.inTaal(vak.nummer) : vak.nummer;
     // HS26: een lang nummer ("1, 2 en 3") ligt met zijn hele vak naast de pijlen: anders boven of onder het midden
     const w0 = naastPijlen(c, b.pijlen.map((x) => pijlLijn(x, P)));
-    const w = [w0, ...[-5, 5, -9, 9, -13, 13].map((d) => ({ x: c.x, y: c.y + d }))].find((x) => tekstVrij(tekstVak(x, tekst, 4), hind, maatVakken)) ?? w0;
-    vakNummers.set(vak, { w, tekst });
-    t.verslag?.teksten.push({ tekst, soort: "vaknummer", vak: tekstVak(w, tekst, 4) });
+    // HT3 a (alleen `herzien`): ook links en rechts en schuin (na de plekken van 0.8.8)
+    const schuin = t.herzien ? [5, 9, 13].flatMap((d) => [[-d, 0], [d, 0], [-d, -d / 2], [d, -d / 2], [-d, d / 2], [d, d / 2]].map(([dx, dy]) => ({ x: c.x + dx!, y: c.y + dy! }))) : [];
+    const plekken = [w0, ...[-5, 5, -9, 9, -13, 13].map((d) => ({ x: c.x, y: c.y + d })), ...schuin];
+    const vrije = plekken.filter((x) => tekstVrij(tekstVak(x, tekst, 4), hind, maatVakken));
+    // HT3 a, b (alleen `herzien`): het nummer ligt ook op geen getekende lijn en houdt 1 mm lucht tot een ander label
+    const lijnVrij = (x: P2) => !labelVakken.some((o) => raakt(groei(tekstVak(x, tekst, 4), LABEL_LUCHT), o)) && !opLijnen(inkt(tekstVak(x, tekst, 4))).length;
+    let w = (t.herzien ? vrije.find(lijnVrij) : undefined) ?? vrije[0] ?? w0;
+    // HT3 (BT12; alleen `herzien`): past het nummer nergens in of bij zijn vak, dan staat het op een vrije plek verderop,
+    // met een korte lijn naar het midden van het vak
+    let lijn: [P2, P2] | undefined;
+    if (t.herzien && !t.klein && !lijnVrij(w)) {
+      const ver = ringPlekken(c, [8, 11, 14, 18, 23, 29, 36]).find((x) => {
+        const v = tekstVak(x, tekst, 4);
+        return v.x0 >= g.x && v.x1 <= g.x + g.b && v.y0 >= g.y && v.y1 <= g.y + g.h && tekstVrij(v, hind, maatVakken) && lijnVrij(x);
+      });
+      const van = ver ? lijnUitVak(tekstVak(ver, tekst, 4), c) : undefined;
+      if (ver && van) {
+        [w, lijn] = [ver, [van, c]];
+        hulplijnen.push({ soort: "verwijslijn", a: van, e: c });
+      }
+    }
+    vakNummers.set(vak, { w, tekst, ...(lijn ? { lijn } : {}) });
+    t.verslag?.teksten.push({ tekst, soort: "vaknummer", vak: tekstVak(w, tekst, 4), ...(lijn ? { lijn } : {}) });
     bezet.push(tekstVak(w, tekst, 4));
+    labelVakken.push(tekstVak(w, tekst, 4));
   }
   for (const h of hind) if (h.vak && h.soort !== "pijl") bezet.push(h.vak);
   for (const h of hind) if (h.soort === "loepdoel" && h.cirkel) bezet.push({ x0: h.cirkel.x - h.cirkel.r, x1: h.cirkel.x + h.cirkel.r, y0: h.cirkel.y - h.cirkel.r, y1: h.cirkel.y + h.cirkel.r });
   t.verslag?.hindernissen.push(...hind);
   const loepCirkel = hind.find((h) => h.soort === "loep")?.cirkel;
-  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet, lijnen: hind.flatMap((h) => (h.lijn ? [h.lijn] : [])), ...(loepCirkel ? { loep: loepCirkel } : {}) }));
+  const arcering04: { opArcering?: (v: Vak) => boolean } = {};
+  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet, lijnen: hind.flatMap((h) => (h.lijn ? [h.lijn] : [])), opLijnen, labelVakken, uit: arcering04, ...(loepCirkel ? { loep: loepCirkel } : {}) }));
+  // HT3 a (alleen `herzien`): het verslag noemt bij elke tekst de lijnen waar zij op ligt (BC39)
+  if (t.verslag && t.herzien && !t.klein) {
+    t.verslag.streng = true;
+    for (const x of t.verslag.teksten) {
+      const op = opLijnen(inkt(x.vak));
+      if (op.length) x.op = op;
+    }
+  }
   // HS6, V126 (bouwplan 0.8.7): de bovenkant van een deel onder het actiedeel, gestippeld in de actiekleur
   for (const d of b.delen.filter((x) => x.doorzien)) {
     const [l, h] = [d.blok.min, d.blok.max];
@@ -1181,7 +1721,9 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.4" stroke-dasharray="1.5 1" data-vak="1"/>`);
     // V81, F-6 (stap M2): een nummer onder een pijl schuift opzij (de pijl naar een dekseltje eindigt midden in zijn vak)
     const n = vakNummers.get(vak);
-    if (n) uit.push(tekstOp(n.w, n.tekst, 4, t.actie, true).replace("<text", '<text data-vaknummer="1"'));
+    if (n?.lijn) uit.push(`<path d="M${n3(n.lijn[0].x)} ${n3(n.lijn[0].y)} L${n3(n.lijn[1].x)} ${n3(n.lijn[1].y)}" stroke="${t.actie}" stroke-width="0.15" fill="none" data-verwijslijn="1"/>`);
+    // HT3 c (alleen `herzien`): op een arcering met een witte rand
+    if (n) uit.push(...(t.herzien && !t.alleenPlaats && arcering04.opArcering?.(tekstVak(n.w, n.tekst, 4)) ? [witteRand(n.w, n.tekst, 4, true)] : []), tekstOp(n.w, n.tekst, 4, t.actie, true).replace("<text", '<text data-vaknummer="1"'));
   }
   // BT7: richtlijnen
   for (const r of b.richtlijnen) {
@@ -1207,7 +1749,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   if (t.klein) return uit.join("\n");
   // LY3: de letter; 3.3: de symbolen rechtsboven; BT5: "doorzichtig" bij een geest
   if (t.letter !== false) uit.push(`<text x="${n3(k.x + 1.5)}" y="${n3(k.y + 5)}" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">${esc(b.id)}</text>`);
-  symbolen.forEach((x, i) => uit.push(symboolSvg(x.soort, k.x + k.b - 7.5 - i * 9.5, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, x.tekst !== undefined && t.inTaal ? t.inTaal(x.tekst) : x.tekst)));
+  symboolPlaatsen(symbolen, k, t).forEach((p) => uit.push(symboolSvg(p.soort, p.x, k.y + 1, 6, { actie: t.actie, lijm: t.lijm }, p.tekst, p.naast)));
   // BT11: oriëntatiekubus linksonder
   uit.push(kubus);
   return uit.join("\n");
@@ -1259,6 +1801,132 @@ function loepLijn(b: Beeld, P: (p: Vec3) => P2, c: P2, r: number): { doel: { x: 
   return { doel: { x: doel.x, y: doel.y, r: klein }, lijn: [plek, rand] };
 }
 
+/**
+ * 3.3: de symbolen rechtsboven in het kader, van rechts naar links (6 mm, 3,5 mm ertussen), met hun vak voor BC39.
+ * HT5 (H25.13, 0.9.0; alleen `herzien`): de tijd van "drogen" staat rechts naast het symbool; het vak van het symbool
+ * is het symbool met de tekst. Anders (0.8.8): de tijd onder het symbool, het vak 0,6 mm hoger.
+ */
+export function symboolPlaatsen(symbolen: Beeld["symbolen"], k: Kader, t: BeeldTeken): { soort: Beeld["symbolen"][number]["soort"]; x: number; tekst?: string; naast: boolean; vak: Vak }[] {
+  let rechts = k.x + k.b - 1.5;
+  return symbolen.map((s) => {
+    const tekst = s.tekst !== undefined && t.inTaal ? t.inTaal(s.tekst) : s.tekst;
+    const naast = !!t.herzien && s.soort === "drogen" && !!tekst;
+    const breed = 6 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(tekst!, 6) : 0);
+    const x = rechts - breed;
+    rechts = x - 3.5;
+    return { soort: s.soort, x, ...(tekst !== undefined ? { tekst } : {}), naast, vak: { x0: x, x1: x + breed, y0: k.y + 1, y1: k.y + (!naast && s.tekst !== undefined && s.soort === "drogen" ? 7.6 : 7) } };
+  });
+}
+
+/** SH3; HT8, V287: de tekst onder de cirkel ("3:1", of "van boven" bij de inzet) en de breedte van haar vak (mm). */
+function loepBijschrift(b: Beeld, t: BeeldTeken): { tekst: string; b: number } {
+  if (b.inzet !== "vanBoven" || !b.loep) return { tekst: `${b.loep?.vergroting ?? ""}:1`, b: 8 };
+  const tekst = t.rolLabel("vanBoven");
+  return { tekst, b: tekst.length * 1.6 + 2 };
+}
+
+/**
+ * HT8, V287 (bouwplan 0.9, stap I; besluit 1 van STOP 3; schets `flappen-haaks-bovenaanzicht`): de inzet "van boven".
+ * De flappen aan één eind van de plaat (het eind van de loep), recht van boven gezien: de plaat is een balk; elke flap
+ * staat in haar beginstand (gestreept, in het verlengde van de plaat) en in haar eindstand (een dikke lijn in de
+ * actiekleur, haaks op de plaat), met één kwartboog van begin naar eind; de maat staat langs één flap. De kijker van
+ * het beeld staat onder: links en rechts zijn gelijk aan het beeld. `c`, `r`: de cirkel op papier.
+ */
+export function inzetVanBoven(b: Beeld, c: P2, r: number, t: BeeldTeken, naarKijker: Vec3): string[] {
+  const l = b.loep;
+  if (!l) return [];
+  const rechtop = (v: Vouw) => Math.abs(v.naar[1] - v.van[1]) > 0.99 * Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2]);
+  const alle = (b.vouwen ?? []).filter(rechtop);
+  if (!alle.length) return [];
+  const vlak = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[2] - q[2]);
+  const eerste = [...alle].sort((p, q) => vlak(p.van, l.midden) - vlak(q.van, l.midden))[0]!;
+  // de vouwen van dit eind (de twee van een T liggen de dikte van de plaat uit elkaar); elke plaats en richting één keer
+  const eind = (v: Vouw): [number, number] => {
+    const [dx, dz] = [v.paneel[0] - v.van[0], v.paneel[2] - v.van[2]];
+    const n = Math.hypot(dx, dz) || 1;
+    return [dx / n, dz / n];
+  };
+  const groep: Vouw[] = [];
+  for (const v of alle) {
+    if (vlak(v.van, eerste.van) >= 8) continue;
+    const e = eind(v);
+    if (!groep.some((w) => vlak(w.van, v.van) < 0.3 && Math.hypot(eind(w)[0] - e[0], eind(w)[1] - e[1]) < 0.3)) groep.push(v);
+  }
+  // naar buiten langs de plaat: de beginstand van de flappen
+  const som = groep.reduce<[number, number]>((a, v) => [a[0] + v.vanaf[0], a[1] + v.vanaf[2]], [0, 0]);
+  const sl = Math.hypot(som[0], som[1]);
+  if (sl < 1e-6) return [];
+  const d: [number, number] = [som[0] / sl, som[1] / sl];
+  // papier: rechts = ±d; omhoog = y × rechts (een echt bovenaanzicht); het teken zo dat de kijker onder staat
+  let ex: [number, number] = d;
+  let eu: [number, number] = [ex[1], -ex[0]];
+  if (eu[0] * naarKijker[0] + eu[1] * naarKijker[2] > 0) [ex, eu] = [[-ex[0], -ex[1]], [-eu[0], -eu[1]]];
+  const flap = b.maten.find((x) => x.naam === "flap")?.waarde ?? 8;
+  const o: [number, number] = [groep.reduce((a, v) => a + v.van[0], 0) / groep.length, groep.reduce((a, v) => a + v.van[2], 0) / groep.length];
+  const karton = b.delen.filter((x) => x.blok.materiaal === "karton" && !x.geest).map((x) => x.blok);
+  const dwars = (x: number, z: number) => (x - o[0]) * eu[0] + (z - o[1]) * eu[1];
+  const dik = karton.length ? Math.max(...karton.flatMap((k) => [dwars(k.min[0], k.min[2]), dwars(k.max[0], k.min[2]), dwars(k.min[0], k.max[2]), dwars(k.max[0], k.max[2])].map(Math.abs))) * 2 : 2;
+  // de flap is 9 mm op papier; een dikke plaat (een aanslag) ten hoogste 5 mm
+  const si = Math.min(9 / Math.max(flap, 1e-6), 5 / Math.max(dik, 1e-6));
+  const buiten = d[0] * ex[0] + d[1] * ex[1];
+  const O = { x: c.x + buiten * 2.5, y: c.y };
+  const W = (x: number, z: number): P2 => ({ x: O.x + ((x - o[0]) * ex[0] + (z - o[1]) * ex[1]) * si, y: O.y - dwars(x, z) * si });
+  const R = (dx: number, dz: number): P2 => ({ x: (dx * ex[0] + dz * ex[1]) * 1, y: -(dx * eu[0] + dz * eu[1]) });
+  const uit: string[] = [];
+  // de plaat: een balk (haar omtrek van boven)
+  for (const k of karton) {
+    const q = [W(k.min[0], k.min[2]), W(k.max[0], k.min[2]), W(k.max[0], k.max[2]), W(k.min[0], k.max[2])];
+    uit.push(`<path d="${pad(q)}" fill="${KLEUR.karton}" stroke="${KLEUR.lijn}" stroke-width="0.3" data-inzet-plaat="1"/>`);
+  }
+  const L = flap * si;
+  const lijn = (a: P2, e: P2) => `M${n3(a.x)} ${n3(a.y)} L${n3(e.x)} ${n3(e.y)}`;
+  const flappen = groep.map((v) => {
+    const p0 = W(v.van[0], v.van[2]);
+    const begin = R(v.vanaf[0], v.vanaf[2]);
+    const e = eind(v);
+    return { p0, begin, eind: R(e[0], e[1]) };
+  });
+  // eerst de beginstand (gestreept), dan de eindstand, dan de bogen
+  for (const f of flappen) uit.push(`<path d="${lijn(f.p0, { x: f.p0.x + f.begin.x * L, y: f.p0.y + f.begin.y * L })}" stroke="#777" stroke-width="0.4" stroke-dasharray="1.2 0.8" fill="none" data-inzet-begin="1"/>`);
+  for (const f of flappen) uit.push(`<path d="${lijn(f.p0, { x: f.p0.x + f.eind.x * L, y: f.p0.y + f.eind.y * L })}" stroke="${t.actie}" stroke-width="0.9" stroke-linecap="round" fill="none" data-inzet-eind="1"/>`);
+  for (const f of flappen) {
+    const [a0, a1] = [Math.atan2(f.begin.y, f.begin.x), Math.atan2(f.eind.y, f.eind.x)];
+    let da = a1 - a0;
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+    const ra = L * 0.72;
+    const n = 14;
+    const pts = Array.from({ length: n + 1 }, (_, i) => ({ x: f.p0.x + Math.cos(a0 + (da * i) / n) * ra, y: f.p0.y + Math.sin(a0 + (da * i) / n) * ra }));
+    const top = pts[n]!;
+    const u: [number, number] = [-Math.sin(a1) * Math.sign(da), Math.cos(a1) * Math.sign(da)];
+    const kop = Math.min(PIJL.kop, ra * 0.45);
+    // de boog stopt op de basis van de punt
+    const tot = pts.filter((q) => Math.hypot(top.x - q.x, top.y - q.y) >= kop * 0.9);
+    const basis = { x: top.x - u[0] * kop * 0.95, y: top.y - u[1] * kop * 0.95 };
+    const dd = [...(tot.length ? tot : [pts[0]!]), basis].map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ");
+    uit.push(`<g data-inzet-boog="1"><path d="${dd}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="${dd}" stroke="${t.actie}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([top.x, top.y], u, kop, t.actie)}</g>`);
+  }
+  // de maat langs de flap die op papier omhoog wijst (anders de eerste), aan de kant van de plaat
+  const f = [...flappen].sort((p, q) => p.eind.y - q.eind.y)[0]!;
+  const af = 3;
+  const A = { x: f.p0.x - f.begin.x * af, y: f.p0.y - f.begin.y * af };
+  const B = { x: A.x + f.eind.x * L, y: A.y + f.eind.y * L };
+  const tekst = t.getal(flap);
+  const T = { x: (A.x + B.x) / 2 - f.begin.x * 2.6, y: (A.y + B.y) / 2 - f.begin.y * 2.6 + 0.85 };
+  const kopM = Math.min(1.2, L / 3);
+  const hulp = `${lijn({ x: f.p0.x - f.begin.x * 0.6, y: f.p0.y - f.begin.y * 0.6 }, { x: A.x - f.begin.x, y: A.y - f.begin.y })} ${lijn({ x: f.p0.x + f.eind.x * L - f.begin.x * 0.6, y: f.p0.y + f.eind.y * L - f.begin.y * 0.6 }, { x: B.x - f.begin.x, y: B.y - f.begin.y })}`;
+  uit.push(
+    `<g data-maat="flap"><path d="${hulp} ${lijn(A, B)}" stroke="${KLEUR.maat}" stroke-width="0.15" fill="none"/>${punt([A.x, A.y], [-f.eind.x, -f.eind.y], kopM, KLEUR.maat)}${punt([B.x, B.y], [f.eind.x, f.eind.y], kopM, KLEUR.maat)}<rect x="${n3(T.x - tekst.length * 0.9 - 0.4)}" y="${n3(T.y - 2.5)}" width="${n3(tekst.length * 1.8 + 0.8)}" height="3.3" rx="0.5" fill="#ffffff" fill-opacity="0.9"/><text x="${n3(T.x)}" y="${n3(T.y)}" font-family="sans-serif" font-size="3" text-anchor="middle" fill="${KLEUR.maat}">${esc(tekst)}</text></g>`,
+  );
+  return uit;
+}
+
+/** SH3, VT1: ligt het midden van een vouwlijn in het detail van de loep? */
+function vouwInLoep(b: Beeld, v: Vouw): boolean {
+  const l = b.loep;
+  return !!l && Math.hypot((v.van[0] + v.naar[0]) / 2 - l.midden[0], (v.van[1] + v.naar[1]) / 2 - l.midden[1], (v.van[2] + v.naar[2]) / 2 - l.midden[2]) <= l.straal * 1.05;
+}
+
 function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
   const l = b.loep!;
   const r = loepStraal(k);
@@ -1287,7 +1955,43 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   }
   // HS23: de middenlijn ook in de loep
   for (const x of b.middenlijnen ?? []) maten.unshift(middenlijnSvg(Pw(x.van), Pw(x.naar)));
+  // VT1 (0.9.0): het vouwsymbool van een vouw in het detail (de boog houdt 4 mm op papier)
+  const naarKijker: Vec3 = [m[0] + m[4] + m[8], m[1] + m[5] + m[9], m[2] + m[6] + m[10]];
+  const dekkers = b.delen.filter((d) => !d.geest).map((d) => d.blok);
+  for (const x of (b.vouwen ?? []).filter((y) => vouwInLoep(b, y))) maten.push(vouwSvg(x, Pw, s, t.actie, naarKijker, dekkers));
+  // HT2 b (0.9.0; alleen `herzien`): de stip op een magneet in de loep heeft het label "stip" met een korte lijn
+  if (t.herzien) {
+    const stip = b.delen.find((d) => d.blok.code === "stip" && !d.geest && Math.hypot(...([0, 1, 2] as const).map((i) => (d.blok.min[i] + d.blok.max[i]) / 2 - l.midden[i])) <= l.straal);
+    if (stip) {
+      const naam = t.rolLabel("stip");
+      const ms = Pw([0, 1, 2].map((i) => (stip.blok.min[i]! + stip.blok.max[i]!) / 2) as Vec3);
+      const half = { b: (naam.length * TEKST_MIN * 0.55 + 0.6) / 2, h: TEKST_MIN / 2 };
+      const past = (p: P2) => [[-half.b, -half.h], [half.b, -half.h], [half.b, half.h], [-half.b, half.h]].every(([dx, dy]) => Math.hypot(p.x + dx! - c.x, p.y + dy! - c.y) <= r - 0.8);
+      const plaatsen = [[1, -1], [-1, -1], [1, 1], [-1, 1]].flatMap(([dx, dy]) => [6, 5, 4.5].map((a) => ({ x: ms.x + dx! * (a + half.b * 0.5), y: ms.y + dy! * a })));
+      const w = plaatsen.find(past);
+      if (w) {
+        const naar = { x: ms.x + (w.x - ms.x) * 0.25, y: ms.y + (w.y - ms.y) * 0.25 };
+        maten.push(`<path d="M${n3(w.x)} ${n3(w.y)} L${n3(naar.x)} ${n3(naar.y)}" stroke="#555" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+        maten.push(tekstOp(w, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
+      }
+    }
+  }
   const { doel: { r: klein }, lijn: [plek, rand] } = loepLijn(b, P, c, r);
+  // HT8, V287: de inzet "van boven" in de cirkel van de loep (de vouw recht van boven), met haar naam onder de cirkel
+  const inzet = b.inzet === "vanBoven" ? inzetVanBoven(b, c, r, t, naarKijker) : undefined;
+  const bij = loepBijschrift(b, t);
+  if (inzet?.length)
+    return [
+      `<g data-loep="inzet" data-inzet="vanBoven">`,
+      `<circle cx="${n3(doel.x)}" cy="${n3(doel.y)}" r="${n3(klein)}" fill="none" stroke="#333" stroke-width="0.25"/>`,
+      `<path d="M${n3(plek.x)} ${n3(plek.y)} L${n3(rand.x)} ${n3(rand.y)}" stroke="#333" stroke-width="0.25"/>`,
+      `<defs><clipPath id="${id}"><circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}"/></clipPath></defs>`,
+      `<g clip-path="url(#${id})"><rect x="${n3(c.x - r)}" y="${n3(c.y - r)}" width="${n3(2 * r)}" height="${n3(2 * r)}" fill="${KLEUR.tafel}"/>${inzet.join("")}</g>`,
+      `<circle cx="${n3(c.x)}" cy="${n3(c.y)}" r="${n3(r)}" fill="none" stroke="#333" stroke-width="0.4"/>`,
+      `<rect x="${n3(c.x - bij.b / 2)}" y="${n3(c.y + r - 2.6)}" width="${n3(bij.b)}" height="4" rx="1" fill="#ffffff" stroke="#333" stroke-width="0.25"/>`,
+      `<text x="${n3(c.x)}" y="${n3(c.y + r + 0.4)}" font-family="sans-serif" font-size="2.8" text-anchor="middle" font-weight="bold" fill="#222" data-inzet-naam="1">${esc(bij.tekst)}</text>`,
+      `</g>`,
+    ].join("");
   return [
     `<g data-loep="${v}:1">`,
     `<circle cx="${n3(doel.x)}" cy="${n3(doel.y)}" r="${n3(klein)}" fill="none" stroke="#333" stroke-width="0.25"/>`,

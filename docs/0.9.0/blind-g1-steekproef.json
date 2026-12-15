@@ -1,0 +1,290 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "magneetFolie",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "3b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm een strook folie op B2, binnen de lijnen."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "magneetFolie",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "3e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Houd K4 tegen B2 en controleer vóór het bekleden of de stroken aantrekken."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7a",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8f",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Zet de bak in de kast, sluit K4 en controleer of de stroken aantrekken."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "magneetdoos-pen",
+    "pagina": "10.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "6d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm het lipje met de pen op K4; het lipje is 24 mm."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "klep-andere-camera",
+    "pagina": "38.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "31b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Zet de klep in het vak, de scharniersteun tegen de linkerwand."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "magneetdoos-pen",
+    "pagina": "10.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "6e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Sluit de doos: de lus gaat over de pen."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Plak een strook folie op B2, binnen de lijnen, en druk aan."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "magneetPen",
+    "pagina": "14.svg",
+    "stap": "kast.binnen:kast.binnen",
+    "kop": "Kast binnen bekleden",
+    "beeld": "10e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Vouw K4 90° omhoog: het scharnier draait licht."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8d",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Leg de kast plat. Teken op K4 de strook af: midden, 22 uit de rand."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "magneetFolie",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "3a",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Teken op B2 en K4 de strook af: op de middenlijn, 22,5 en 22 hoog."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7c",
+    "soort": "lijmen",
+    "vanAchter": false,
+    "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8e",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Plak de tweede strook op K4, binnen de lijnen, met het merk naar de plaat."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7e",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Sluit de doos: de lus gaat over de pen."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Haal de band door de sneden; de lus staat 4 mm hoog."
+  },
+  {
+    "bestand": "beeld-016.png",
+    "ontwerp": "magneetFolie",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "3d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm de tweede strook op K4, binnen de lijnen, met het merk naar de plaat."
+  },
+  {
+    "bestand": "beeld-017.png",
+    "ontwerp": "klep-andere-camera",
+    "pagina": "38.svg",
+    "stap": "samen.klepPlaatsen.klep",
+    "kop": "Klep in vak 1 plaatsen",
+    "beeld": "31c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de scharniersteun KS1 tegen de linkerwand; laat drogen onder gewicht."
+  },
+  {
+    "bestand": "beeld-018.png",
+    "ontwerp": "magneetPen",
+    "pagina": "15.svg",
+    "stap": "samen.bakOpKast",
+    "kop": "Bak op de kast",
+    "beeld": "11c",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de bak aan en laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-019.png",
+    "ontwerp": "magneetFolie",
+    "pagina": "06.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "3c",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg de tweede strook op de eerste. Merk de kant naar je toe."
+  },
+  {
+    "bestand": "beeld-020.png",
+    "ontwerp": "folie-op-papier",
+    "pagina": "12.svg",
+    "stap": "bak.magneet",
+    "kop": "Bak: magneetfolie",
+    "beeld": "8a",
+    "soort": "controleren",
+    "vanAchter": false,
+    "zin": "Teken op B2 de strook af: op de middenlijn, 22,5 hoog."
+  },
+  {
+    "bestand": "beeld-021.png",
+    "ontwerp": "magneetPen",
+    "pagina": "13.svg",
+    "stap": "samen.schottenPlaatsen.bak",
+    "kop": "Schotten in de bak plaatsen",
+    "beeld": "9b",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de schotten aan en laat drogen onder een gewicht."
+  },
+  {
+    "bestand": "beeld-022.png",
+    "ontwerp": "magneetPen",
+    "pagina": "12.svg",
+    "stap": "bak.binnen:bak.binnen",
+    "kop": "Bak binnen bekleden",
+    "beeld": "8e",
+    "soort": "aandrukken",
+    "vanAchter": false,
+    "zin": "Druk de flap van vel P2 aan tegen de wand."
+  },
+  {
+    "bestand": "beeld-023.png",
+    "ontwerp": "magneetPen",
+    "pagina": "11.svg",
+    "stap": "kast.sluiting",
+    "kop": "Kast: sluiting",
+    "beeld": "7d",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Lijm het lipje met de pen op K4; het lipje is 24 mm."
+  },
+  {
+    "bestand": "beeld-024.png",
+    "ontwerp": "magneetPen",
+    "pagina": "08.svg",
+    "stap": "schotten.bak.buiten:schotten",
+    "kop": "Schotten (bak) buiten bekleden",
+    "beeld": "4d",
+    "soort": "vouwen",
+    "vanAchter": false,
+    "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten."
+  },
+  {
+    "bestand": "vel-1.png",
+    "ontwerp": "magneetPen",
+    "pagina": "21.svg",
+    "soort": "vel"
+  },
+  {
+    "bestand": "vel-2.png",
+    "ontwerp": "magneetPen",
+    "pagina": "24.svg",
+    "soort": "vel"
+  },
+  {
+    "bestand": "nodig-1.png",
+    "ontwerp": "magneetPen",
+    "pagina": "05.svg",
+    "soort": "nodig"
+  },
+  {
+    "bestand": "nodig-2.png",
+    "ontwerp": "magneetPen",
+    "pagina": "12.svg",
+    "soort": "nodig"
+  }
+]

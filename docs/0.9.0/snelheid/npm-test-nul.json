@@ -1,0 +1,128 @@
+{
+ "naam": "npm-test-nul (ronde 0.9.0, stap A; commit cb33b1b0 = v0.8.8 + het bouwplan)",
+ "wandtijd_s": [
+  67.3,
+  70.6,
+  68.7
+ ],
+ "mediaan_s": 68.7,
+ "tests": {
+  "groen": 5122,
+  "rood": 0,
+  "overgeslagen": 51
+ },
+ "bestanden_aantal": 195,
+ "testtijd_s": 192,
+ "tests_boven_1s": [
+  30,
+  35,
+  30
+ ],
+ "o9_test_duur_ms": [
+  142,
+  125,
+  151
+ ],
+ "bestanden": [
+  {
+   "bestand": "tests/h9-handleiding-template.test.ts",
+   "ms": 24386,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h27-herstel-087.test.ts",
+   "ms": 14496,
+   "tests": 43
+  },
+  {
+   "bestand": "tests/stab/s10-stappenblad-kop.test.ts",
+   "ms": 12740,
+   "tests": 56
+  },
+  {
+   "bestand": "tests/h17-h19-handleiding.test.ts",
+   "ms": 12605,
+   "tests": 18
+  },
+  {
+   "bestand": "tests/h27-modules.test.ts",
+   "ms": 9865,
+   "tests": 168
+  },
+  {
+   "bestand": "tests/h25-sluiting.test.ts",
+   "ms": 7373,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/h27-matrix.test.ts",
+   "ms": 7106,
+   "tests": 565
+  },
+  {
+   "bestand": "tests/stab/s6-stappenblad-keten.test.ts",
+   "ms": 6101,
+   "tests": 7
+  },
+  {
+   "bestand": "tests/h27-beelden.test.ts",
+   "ms": 6086,
+   "tests": 17
+  },
+  {
+   "bestand": "tests/m7-pdf.test.ts",
+   "ms": 5265,
+   "tests": 2
+  },
+  {
+   "bestand": "tests/h25-tekenen.test.ts",
+   "ms": 5225,
+   "tests": 29
+  },
+  {
+   "bestand": "tests/h15-handleiding.test.ts",
+   "ms": 5130,
+   "tests": 12
+  },
+  {
+   "bestand": "tests/h25-skelet.test.ts",
+   "ms": 5119,
+   "tests": 23
+  },
+  {
+   "bestand": "tests/h25-samenvoegen.test.ts",
+   "ms": 4791,
+   "tests": 26
+  },
+  {
+   "bestand": "tests/stab/s3-handleiding.test.ts",
+   "ms": 4116,
+   "tests": 51
+  },
+  {
+   "bestand": "tests/stab/s3-stappenblad.test.ts",
+   "ms": 3840,
+   "tests": 15
+  },
+  {
+   "bestand": "tests/h20-scharnier-onder-papier.test.ts",
+   "ms": 3688,
+   "tests": 25
+  },
+  {
+   "bestand": "tests/h25-bekleden.test.ts",
+   "ms": 3600,
+   "tests": 86
+  },
+  {
+   "bestand": "tests/h15-uitslagen-scherm.test.ts",
+   "ms": 3543,
+   "tests": 13
+  },
+  {
+   "bestand": "tests/composities.test.ts",
+   "ms": 2962,
+   "tests": 97
+  }
+ ]
+}

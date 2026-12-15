@@ -1,7 +1,8 @@
 // H25 (plan 0.8): de recepten zonder eigen hoofdstuk: karton snijden (LY8), sluiting en lusje (SU2, SU3: in 0.8.0
 // W8 uitgebreid met sneden en lus; nu: plaatsen met lijm), scharnierstappen van een onderdeel (SN2) en "Klaar" (WS4).
 // Geen DOM.
-import { eigenBlokken } from "../onderdelen";
+import { herzien } from "../herzien";
+import { eigenBlokken, opTafel } from "../onderdelen";
 import { omhulling, type Blok3D } from "../ruimte";
 import { standBij, standVan, tafelHoeken } from "../stand";
 import { stapBlokken, context, werkstukBlokken } from "../handleiding";
@@ -163,25 +164,41 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
   let blokken = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
-  // SU2: de lus zit op een plaat van een ander onderdeel (bakkentoren: WB1 van helft B, al met helft A verbonden):
-  // dan het hele werkstuk dat al bestaat, dicht
-  if (!blokken.some((b) => b.id === s.lusOp)) {
-    const ids0 = new Set(c.stap.nieuw);
-    blokken = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids0.has(b.id)) && (b.materiaal === "karton" || ids0.has(b.id) || b.volgt));
-  }
   const ids = new Set(c.stap.nieuw);
-  const actie = blokken.filter((b) => ids.has(b.id));
-  const rest = blokken.filter((b) => !ids.has(b.id));
-  const lus = actie.filter((b) => b.code === "lus");
-  const lip = actie.filter((b) => b.code === "lipje" || b.code === "pen");
+  /** Het hele werkstuk dat al bestaat, dicht (voor de proef, en voor een lus op een ander onderdeel). */
+  const heelDicht = () => standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids.has(b.id)) && (b.materiaal === "karton" || ids.has(b.id) || b.volgt));
+  // H28.12, PN3 (bouwplan 0.9, ronde 0.9.0; S10): op de Magneetdoos zit de lus op de voorwand van de bak en het lipje op
+  // K4 van de kast, en de bak zit nog niet vast. De beelden a–c tonen de bak alleen (rechtop op de tafel); beeld d toont
+  // de kast plat; de proef (e) toont de bak los in de kast, dicht.
+  const lusDeel = s.bron === "lus" && !blokken.some((b) => b.id === s.lusOp) ? c.onderdelen.find((d) => d.blokken.includes(s.lusOp)) : undefined;
+  let lusBlokken = blokken;
+  if (lusDeel) {
+    const eigen = new Set(lusDeel.blokken);
+    lusBlokken = opTafel(heelDicht().filter((b) => eigen.has(b.id) || (ids.has(b.id) && b.code === "lus")));
+    blokken = blokken.filter((b) => b.code !== "lus");
+  } else if (!blokken.some((b) => b.id === s.lusOp)) {
+    // SU2: de lus zit op een plaat van een ander onderdeel (bakkentoren: WB1 van helft B, al met helft A verbonden):
+    // dan het hele werkstuk dat al bestaat, dicht
+    blokken = heelDicht();
+    lusBlokken = blokken;
+  }
+  /** De groep (schaal, camera) van de beelden met de lus: het onderdeel met de lus (PN3) of dat van de stap. */
+  const lusGroep = lusDeel ? { groep: lusDeel.id, werkstuk: lusDeel.id } : {};
+  // `rest`: wat er in de beelden met de lus (a–c) al staat; `restPen`: wat er in het beeld met het lipje (d) staat
+  const rest = lusBlokken.filter((b) => !ids.has(b.id));
+  const restPen = lusDeel ? blokken.filter((b) => !ids.has(b.id)) : rest;
+  const lus = lusBlokken.filter((b) => ids.has(b.id) && b.code === "lus");
+  const lip = blokken.filter((b) => ids.has(b.id) && (b.code === "lipje" || b.code === "pen"));
+  /** De lus in het beeld met het lipje: alleen als de lus in datzelfde tafereel staat. */
+  const lusBijPen = lusDeel ? [] : lus;
   const plaat = rest.find((b) => b.id === s.lusOp);
-  const penPlaat = rest.find((b) => b.id === s.penAan);
+  const penPlaat = restPen.find((b) => b.id === s.penAan);
   if (!lus.length || !lip.length || !plaat || !penPlaat) return opPlaats(c);
   const poten = lus.filter((b) => /[ab]$/.test(b.id));
   const sneden = poten.map((p) => snedeOp(p, plaat));
   const n = s.posities.length;
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
+  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin("beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
   // SU2g (plan 0.8.1, P7, blinde lezer ronde 4): de loep toont de sneden van één lus; bij meer lussen zegt het symbool
   // "× n" dat de handeling op elke plaats gebeurt (de zin noemt alle sneden)
@@ -204,7 +221,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const haaks = boog0.length && poten.length ? asRichting(dunsteAs(plaat), middenVan(boog0), middenVan(poten)) : undefined;
   const baan = haaksOfVrij(lus, rest, haaks, baan0);
   const begin = verplaats(lus, maal(baan.weg, baan.afstand));
-  const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lusDoor", { h: g(s.lus.hoogte) }), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  const b = uit.voeg({ ...lusGroep, soort: "plaatsen", zin: zin("beeld.lusDoor", { h: g(s.lus.hoogte) }), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
   b.actieNaam = { sleutel: "rolkort.band" }; // BT13
   b.beweging = { actie: lus.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(lus) };
@@ -219,7 +236,12 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const as = ([0, 1, 2] as const).filter((i) => i !== d0).reduce((x, i) => (Math.abs(middenAs(p, i) - middenAs(ander, i)) > Math.abs(middenAs(p, x) - middenAs(ander, x)) ? i : x));
     return uiteindeBinnen(`${p.id}-eind`, p, plaat, as, middenAs(p, as), middenAs(p, as) >= middenAs(ander, as) ? 1 : -1);
   });
-  const cc = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus.map((z) => ({ ...z })), () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  // PN3 (0.9.0, V260): op de bak van de Magneetdoos zit de lus laag op de voorwand; van achter gezien dekt de zijwand de
+  // uiteinden van de lus ernaast af (BC2b). Dan zijn de uiteinden van één lus het actiedeel, met "× n" (zoals SU2g)
+  const eenLus = !!lusDeel && n > 1;
+  const eersteLus = poten[0]?.id.slice(0, -1);
+  const actieEind = (z: Blok3D) => !eenLus || z.id.startsWith(`${eersteLus}`);
+  const cc = uit.voeg({ ...lusGroep, soort: "lijmen", zin: zin("beeld.lusVast"), noemt: ["lus"], delen: [...delenVan(rest, (z) => (z.id === s.lusOp ? "gastheer" : "rest")), ...delenVan(lus.map((z) => ({ ...z })), () => "rest"), ...delenVan(einden, (z) => (actieEind(z) ? "actie" : "rest"))], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }, ...(eenLus ? [{ soort: "herhaal" as const, tekst: `× ${n}` }] : [])] });
   cc.vanBinnen = true;
   cc.actieNaam = { sleutel: "rolkort.band" }; // BT13
   // N40: lijm op de plaat, onder de uiteinden
@@ -243,11 +265,19 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const la = ([0, 1, 2] as const).reduce((x, i) => (lipje.max[i]! - lipje.min[i]! > lipje.max[x]! - lipje.min[x]! ? i : x), 0 as 0 | 1 | 2);
   const ll = lipje.max[la]! - lipje.min[la]!;
   let lipD = lip;
-  let contact = contactVlakken(lip, rest, "alle", 1.5);
+  let contact = contactVlakken(lip, restPen, "alle", 1.5);
   // S4, BV4, SU1 (STOP 2): het lipje heeft een lijmvlak van ≥ 25 op de plaat met de pen (binnen, onder het
   // binnenpapier). Raakt het vrije deel de plaat niet (o4: het lipje steekt voorbij de rand van K4), dan ligt het in
   // dit beeld op de plaat, met een lijmdeel van 25 vanaf de rand; de lijm komt op de plaat
-  if (contact.length === 0) {
+  // PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): raakt het vrije deel alleen de snijkant van de plaat (de
+  // Magneetdoos: 0,6 × 8 mm), dan is dat geen lijmvlak: ook dan ligt het lipje met een lijmdeel van 25 op de plaat
+  // (alleen op een kaart met `herzien`, G22)
+  const vlakVan = (pts: [number, number, number][]) => {
+    const e = [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i]!)) - Math.min(...pts.map((q) => q[i]!))).sort((x, y) => y - x);
+    return e[0]! * e[1]!;
+  };
+  const alleenSnijkant = herzien(c.r) && contact.length > 0 && contact.every((k) => vlakVan(k.actie.punten as [number, number, number][]) < 25);
+  if (contact.length === 0 || alleenSnijkant) {
     const dp = dunsteAs(penPlaat);
     // (de kast ligt plat met de binnenkant boven: het lipje en de pen, die in de lus op de andere plaat haakt, liggen
     // aan de binnenkant)
@@ -276,15 +306,15 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
       return { ...kaal, id: `${lj.id}-lijmvlak`, min, max };
     });
     lipD = [...gezakt, ...delen];
-    contact = contactVlakken(lipD, rest, "alle", 1.5);
+    contact = contactVlakken(lipD, restPen, "alle", 1.5);
   }
-  const baan20 = vrijeBaan(lipD, [...rest, ...lus]);
+  const baan20 = vrijeBaan(lipD, [...restPen, ...lusBijPen]);
   if ("fout" in baan20) throw new Error(`HM2: ${baan20.fout} (${c.stap.id})`);
   // SU2e: ook het lipje komt haaks op de plaat met de pen, van de kant waar het ligt
   const haaks2 = asRichting(dunsteAs(penPlaat), middenVan(lipD), middenVan([penPlaat]));
-  const baan2 = haaksOfVrij(lipD, [...rest, ...lus], haaks2, baan20);
+  const baan2 = haaksOfVrij(lipD, [...restPen, ...lusBijPen], haaks2, baan20);
   const begin2 = verplaats(lipD, maal(baan2.weg, baan2.afstand));
-  const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lus, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  const dd = uit.voeg({ soort: "plaatsen", zin: zin("beeld.lipjePen", { l: g(ll), plaat: naamOpTekening(c.alle, s.penAan) }), noemt: ["lipje", naamOpTekening(c.alle, s.penAan)], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.actieNaam = { sleutel: "rolkort.lipje" }; // BT13
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   dd.beweging = { actie: lipD.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lipD) };
@@ -301,9 +331,14 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const oz: [number, number, number] = [0, 0, 0];
   oz[([0, 1, 2] as const).find((i) => i !== la && i !== dl)!] = 1;
   dd.maten.push({ van: lv, naar: ln, waarde: Math.round(ll * 10) / 10, naam: "lipje", hoofd: true, opzij: oz });
+  // PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): de pen heeft haar naam (de zin noemt haar; zij heeft geen code)
+  if (herzien(c.r)) dd.namen = [...(dd.namen ?? []), { blokken: begin2.filter((z) => z.code === "pen").map((z) => z.id), rol: "pen" }];
   // e. proef: de lus over de pen
   // e. de proef in de stand dicht (de lus over de pen)
-  const zicht = new Set([...blokken.map((z) => z.id)]);
+  // (PN3: de bak los in de kast, met wat er al aan vastzit (HM3). Een onderdeel dat klaar is en nog los ligt (een klep,
+  // een lade, een schot), staat er niet in: het zit nog niet op zijn plaats.)
+  const vast = new Set([c.stap.onderdeel, lusDeel?.id].flatMap((id) => (id ? [...(c.samen?.get(id) ?? [id])] : [])).flatMap((id) => c.onderdelen.find((x) => x.id === id)?.blokken ?? []));
+  const zicht = new Set([...(lusDeel ? heelDicht().filter((z) => ids.has(z.id) || vast.has(z.id) || (z.volgt !== undefined && vast.has(z.volgt))) : blokken).map((z) => z.id)]);
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, c.alle).filter((z) => zicht.has(z.id));
   // SU2f (plan 0.8.1, P7, blinde lezer ronde 3): de proef staat in een andere stand (dicht) dan de beelden a–d; zij
   // heeft haar eigen groep en dus haar eigen camera (KH1): de camera waarin de sluiting te zien is
@@ -320,6 +355,12 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     // SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op de eerste lus met zijn pen en lipje (binnen 20 mm);
     // de lussen liggen uit elkaar en zijn samen te groot voor een loep
     proef.loepDelen ??= [bg.id, ...pt.map((z) => z.id), ...dicht.filter((z) => (z.code === "pen" || z.code === "lipje") && ids.has(z.id) && Math.hypot(...middenVan([z]).map((v, i) => v - mb[i]!)) < 20).map((z) => z.id)];
+  }
+  // PN3, V279 (stap G, blinde lezer G-3): de proef noemt de lus en de pen; beide hebben in het beeld hun naam
+  if (herzien(c.r)) {
+    const bij = new Set(proef.loepDelen ?? dicht.map((z) => z.id));
+    const van = (code: string) => dicht.filter((z) => z.code === code && bij.has(z.id)).map((z) => z.id);
+    proef.namen = [...(proef.namen ?? []), ...(["lus", "pen"] as const).filter((x) => van(x).length).map((x) => ({ blokken: van(x), rol: x }))];
   }
   return uit.lijst;
 }

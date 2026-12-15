@@ -1,13 +1,15 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { legendaInhoud, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { legendaInhoud, nieuwBeeld, stippelPapier, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { HERZIEN_085 } from "../kern/herzien";
 import { KLEUR } from "../kern/instructie/kleur";
+import { deel as magneetDeel } from "../kern/instructie/magneet";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { beeldSvg } from "./beeld";
 import { breek, pagina, PAGINA, tekst, type HandleidingTeksten } from "./handleiding";
 import { BLAD, kernTekst, tekenInstelling } from "./stapblad";
-import { symboolSvg } from "./symbolen";
+import { DROGEN_TEKST, symboolSvg } from "./symbolen";
 
 const doos = (id: string, min: Vec3, max: Vec3, code = ""): Blok3D => ({ id, code, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", extra: Partial<BeeldDeel> = {}): BeeldDeel => ({ blok: b, rol, ...(b.code ? { code: b.code } : {}), ...extra });
@@ -34,14 +36,29 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // blinde lezer D-4): "Vouwkarton" als de handleiding een inzet heeft; HS21 (blinde lezer J-8): "Folie" als de
   // handleiding folie gebruikt. Met drie stalen staan zij op hun plaats van 0.8.5 (G1).
   const inhoud = legendaInhoud(model);
-  const vouwkarton = model.stappen.flatMap((s) => s.beelden).flatMap((b) => b.delen.flatMap((d) => d.bekleed ?? [])).map((x) => x.materiaal).find((m) => m.soort === "papier" && m.rol === "vouwkarton");
+  // H25.13 (0.9.0): de beeldtaal van de kaarten met `herzien` (HT5, HT7); de 19 oude kaarten houden hun legenda (G22)
+  const nieuweTaal = HERZIEN_085.includes(model.template);
+  // HT4 (0.9.0): het materiaal van het vouwkarton in de beelden (één bron met BC35)
+  const vouwkarton = vouwkartonMateriaal(model);
   const n = inhoud.stalen.length;
-  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : [33, 36];
+  // V288 (0.9.0): met "stippen" en "magneetfolie" kunnen het zes of zeven stalen zijn (alleen met `herzien`)
+  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : n === 5 ? [33, 36] : n === 6 ? [28, 29.5] : [24, 25.5];
+  // V288: op een kaart met `herzien` en vijf of meer stalen is het kader 36 hoog en de tekst ten hoogste vier regels
+  // (een smal kader breekt "Vouwkarton (de inzet): met streepjes; niet bekleed" in vier regels)
+  const [kh, regels] = nieuweTaal && n >= 5 ? [36, 4] : [40, 3];
   const alle = (m: { soort: "papier" | "linnen"; rol: string; kleur: string; vlak: string; stap: number }) => [0, 1, 2, 3, 4, 5].map((index) => ({ index, materiaal: m }));
   const staal = (x: Staal): { beeld: Partial<Beeld>; tekst: string } => {
+    // V288 (BT3): papier met bijna de kleur van karton heeft stippen, zoals in de beelden
+    if (x === "stippen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(stippelPapier(model) ?? "#e8dcc8", "papier")) })] }, tekst: tk.t("legenda.stippen") };
+    // V288 (MF3): de strook magneetfolie op een plaat, met het merk, in de kleuren van de beelden (`magneet.ts`)
+    if (x === "magneetfolie") {
+      const strook: Blok3D = { id: "strook.legenda", code: "magneetfolie", groep: "magneet", materiaal: "papier", min: [4, 2, 14], max: [56, 2.6, 26] };
+      const merk: Blok3D = { id: "merk.legenda", code: "merk", groep: "magneet", materiaal: "papier", min: [12, 2.6, 18], max: [20, 2.8, 22] };
+      return { beeld: { delen: [deel(doos("P", [0, 0, 0], [60, 2, 40])), magneetDeel(strook, "rest", 1), magneetDeel(merk, "rest", 1)] }, tekst: tk.t("legenda.magneetfolie") };
+    }
     if (x === "papier") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(sier, "papier")) })] }, tekst: tk.t("legenda.papier") };
     if (x === "linnen") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle(mat(linnen, "linnen")) })] }, tekst: tk.t("legenda.linnen") };
-    if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton && vouwkarton.soort !== "karton" ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkarton") };
+    if (x === "vouwkarton") return { beeld: { delen: [deel(plaat, "rest", { bekleed: alle({ ...mat(vouwkarton ? vouwkarton.kleur : KLEUR.karton, "papier"), rol: "vouwkarton" }) })] }, tekst: tk.t("legenda.vouwkartonStreepjes") };
     if (x === "folie") {
       // een plaat met een venster en de folie erover, zoals in de beelden (groep "folie")
       const rand = [doos("F1", [0, 0, 0], [60, 2, 10], "A"), doos("F2", [0, 0, 30], [60, 2, 40]), doos("F3", [0, 0, 10], [12, 2, 30]), doos("F4", [48, 0, 10], [60, 2, 30])];
@@ -51,9 +68,9 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     return { beeld: { delen: [deel(plaat)] }, tekst: tk.t("legenda.karton") };
   };
   inhoud.stalen.forEach((x, i) => {
-    const k = kader(BLAD.marge + i * ks, 33, kb, 40);
+    const k = kader(BLAD.marge + i * ks, 33, kb, kh);
     const v = staal(x);
-    uit.push(teken(voorbeeld(v.beeld), k), ...onder(k, v.tekst));
+    uit.push(teken(voorbeeld(v.beeld), k), ...breek(v.tekst, k.b, 3).slice(0, regels).map((r, j) => tekst(k.x, k.y + k.h + 4 + j * 3.9, r, 3, x === "stippen" || x === "magneetfolie" ? `data-legenda-staal="${x}"` : "")));
   });
   // contour = actie, arcering = lijm, geest = doorzichtig
   const wand = doos("W", [0, 2, 0], [60, 32, 2], "B");
@@ -66,7 +83,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const voor = doos("V", [0, 2, 38], [60, 32, 40], "B");
   uit.push(teken(voorbeeld({ delen: [deel(bodem), deel(wand), deel(voor, "rest", { geest: true })], doel: [{ blok: "A", index: 2 }] }), k6), ...onder(k6, tk.t("legenda.geest")));
   // richtlijnen, maat, loep, kubus
-  const k7 = kader(BLAD.marge, 150, 56, 35);
+  // VT1 d (0.9.0): met het vouwsymbool noemt de regel van de richtlijn de twee streep-punt-lijnen (vijf regels tekst):
+  // de drie kaders van deze rij zijn dan 29 mm hoog (was 35)
+  const h3 = inhoud.vouw ? 29 : 35;
+  const k7 = kader(BLAD.marge, 150, 56, h3);
   const zweef = doos("W", [0, 20, 0], [60, 50, 2], "B");
   uit.push(
     teken(
@@ -83,50 +103,71 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
       }),
       k7,
     ),
-    ...onder(k7, tk.t("legenda.richtlijn")),
+    ...(inhoud.vouw ? breek(tk.t("legenda.richtlijnVouw"), k7.b, 3).slice(0, 5).map((r, i) => tekst(k7.x, k7.y + k7.h + 4 + i * 3.9, r, 3)) : onder(k7, tk.t("legenda.richtlijn"))),
   );
-  const k8 = kader(BLAD.marge + 60, 150, 56, 35);
+  const k8 = kader(BLAD.marge + 60, 150, 56, h3);
   // SH3: een klein voorbeeld, zodat de loep ernaast past
   const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
   const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
-  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8), ...onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`));
-  const k9 = kader(BLAD.marge + 120, 150, 27, 35);
-  const k9b = kader(BLAD.marge + 149, 150, 27, 35);
+  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8),
+    // HT8, V287 (stap I): gebruikt de handleiding de inzet "van boven", dan staat haar uitleg bij de loep (ten hoogste vijf regels)
+    ...(inhoud.inzet ? breek(`${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}. ${tk.t("legenda.inzet")}`, k8.b, 3).slice(0, 5).map((r, i) => tekst(k8.x, k8.y + k8.h + 4 + i * 3.9, r, 3, i >= 2 ? 'data-legenda-inzet="1"' : "")) : onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`)),
+  );
+  const k9 = kader(BLAD.marge + 120, 150, 27, h3);
+  const k9b = kader(BLAD.marge + 149, 150, 27, h3);
   uit.push(teken(voorbeeld({ delen: [deel(wand)] }), k9), teken(voorbeeld({ delen: [deel(wand)], omgedraaid: true }), k9b), ...onder({ ...k9, b: 56 }, tk.t("legenda.kubus")));
   // pijlen en symbolen (rechts). Bouwplan 0.8.6, MH9: de dubbele pijl en de nieuwe symbolen alleen als de handleiding ze
   // gebruikt; zonder die staat alles op de plaats van 0.8.5 (G1).
-  const pijlSoorten: PijlSoort[] = inhoud.pijlen;
+  // VT1 d (0.9.0): de regel "Vouw" (het vouwsymbool) vóór de boogpijl; de boogpijl heet dan "Klappen" (V242)
+  const pijlSoorten: (PijlSoort | "vouw")[] = inhoud.pijlen.flatMap((p) => (p === "boog" && inhoud.vouw ? (["vouw", p] as const) : [p]));
   const symbolen = inhoud.symbolen;
   // HS28 (bouwplan 0.8.8, K8): het nummer bij een pijl (volgorde) als laatste regel, alleen als de handleiding het gebruikt
-  const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined)));
+  // V282 (bouwplan 0.9, stap G, blinde lezer G-6): sinds VT1 staat het nummer aan de boog van een vouwsymbool (V263): ook dan
+  const nummers = model.stappen.some((st) => st.beelden.some((b) => b.pijlen.some((p) => p.nummer !== undefined) || !!b.vouwen?.some((v) => v.nummer !== undefined)));
   const rijen = symbolen.length + (nummers ? 1 : 0);
   const nieuw = pijlSoorten.length > 4 || rijen > 9;
-  const pijlStap = nieuw ? 19 : 23;
+  // (zes regels pijlen: 15,5 mm per regel, zodat de symbolen eronder passen)
+  // Paginacontrole 0.9.0 (stap H): ook bij meer dan tien regels symbolen (met de regel van V282 erbij worden het er twaalf):
+  // anders staan zij 4,9 mm uit elkaar en sluit de zin over de tafel zonder wit aan op de laatste regel.
+  const pijlStap = nieuw ? (pijlSoorten.length > 5 || rijen > 10 ? 15.5 : 19) : 23;
   const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
   const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
   const symMaat = Math.min(5.6, symStap - 0.6);
   const X = 190;
   uit.push(tekst(X, 30, tk.t("legenda.pijlen"), 3.6, 'font-weight="bold"'));
   const pk = (y: number) => kader(X, y, 34, 22);
-  const pijl = (soort: PijlSoort, y: number) => {
+  const pijl = (soort: PijlSoort | "vouw", y: number) => {
     const k = pk(y);
+    if (soort === "vouw") {
+      // VT1: de vouwlijn (streep-punt, in de actiekleur) en de boog om haar midden (plat om, naar je toe)
+      uit.push(beeldSvg(voorbeeld({ vouwen: [{ van: [-12, 2, 20], naar: [52, 2, 20], vanaf: [0, 0, 1], hoek: -180, paneel: [20, 2, 8] }], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }));
+      // (V284, stap G: de zin noemt ook de gestreepte boog van VT1 c; drie regels, de eerste iets hoger)
+      const regels = breek(tk.t("legenda.vouw"), PAGINA.b - BLAD.marge - (X + 37), 3).slice(0, 3);
+      regels.forEach((r, i) => uit.push(tekst(X + 37, y + (regels.length > 2 ? 8 : 10) + i * 3.9, r, 3)));
+      return;
+    }
+    const klein = pijlStap < 19;
     // BT6a: de pijlen op hun echte grootte (vaste lengte, punt op de as)
     const p =
       soort === "boog"
-        ? { soort, van: [0, 2, 30] as Vec3, naar: [0, 40, 0] as Vec3, via: [0, 34, 26] as Vec3 }
+        ? klein
+          ? { soort, van: [0, 2, 22] as Vec3, naar: [0, 30, 0] as Vec3, via: [0, 25, 19] as Vec3 }
+          : { soort, van: [0, 2, 30] as Vec3, naar: [0, 40, 0] as Vec3, via: [0, 34, 26] as Vec3 }
         : soort === "draai"
           ? { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3, tekst: "180°" }
           : soort === "recht"
             ? { soort, van: [0, 2, 20] as Vec3, naar: [10, 2, 20] as Vec3, vast: "begin" as const }
             : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
-    uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(`legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
+    uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(soort === "boog" && inhoud.vouw ? "legenda.pijlKlappen" : `legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
   };
   pijlSoorten.forEach((p, i) => pijl(p, 33 + i * pijlStap));
   uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
   symbolen.forEach((s, i) => {
     const y = symKop + 3 + i * symStap;
-    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined));
-    uit.push(tekst(X + 8, y + 4, tk.t(`symbool.${s}`), 3));
+    // HT5 (0.9.0): de tijd naast het symbool "drogen", zoals in de beelden; de tekst van de regel schuift op
+    const naast = nieuweTaal && s === "drogen";
+    uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined, naast));
+    uit.push(tekst(X + 8 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(kernTekst(tk, "24 u"), symMaat) + 1 : 0), y + 4, tk.t(`symbool.${s}`), 3));
   });
   if (nummers) {
     const y = symKop + 3 + symbolen.length * symStap;
@@ -134,7 +175,8 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     uit.push(`<g data-legenda-nummer="1"><circle cx="${c.x}" cy="${c.y}" r="2" fill="#ffffff" stroke="${model.actiekleur}" stroke-width="0.3"/>${tekst(c.x, c.y + 1, "1", 2.8, `font-weight="bold" fill="${model.actiekleur}" text-anchor="middle"`)}</g>`);
     uit.push(tekst(X + 8, y + 4, tk.t("legenda.nummer"), 3));
   }
-  for (const [i, r] of breek(tk.t("legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));
+  // HT7 b (0.9.0): een hele zin over de tafel (de kaarten met `herzien`)
+  for (const [i, r] of breek(tk.t(nieuweTaal ? "legenda.tafelZin" : "legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));
   uit.push(tekst(BLAD.marge, PAGINA.h - 5, voet, 2.8, 'fill="#555"'));
   return pagina(uit, tk.t("legenda.kop"));
 }

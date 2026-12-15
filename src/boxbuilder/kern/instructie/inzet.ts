@@ -14,6 +14,7 @@ import { afstandVan, baanVrij, contactVlakken, middenVan, plus, voorPunt } from 
 import { vlakkenVan } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, DeelRol, Materiaal, Richtlijn } from "./handeling";
 import { Beelden, delenVan, g, richtlijnen, zijvlakMet, zin, type ReceptContext } from "./recept";
+import { vouwVan } from "./vouw";
 
 /** Iets boven het vel: zo liggen de lijnen op het vel vóór het vlak (TV2). */
 const ZICHT = 0.05;
@@ -153,6 +154,18 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       return [{ soort: "boog" as const, van: [vx, d, vz] as Vec3, via: [wx, k * 0.55, wz] as Vec3, naar: [nx, k * 0.85, nz] as Vec3 }];
     });
     lp.actieNaam = { code: z.code };
+    // VT1 (0.9.0): elke lip heeft haar vouwlijn: van plat in het vel naar haaks omhoog
+    lp.vouwen = lippen.flatMap(({ l }) => {
+      const [A, B] = l.vouw;
+      const M: Punt = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const c0 = l.vlak.reduce((m, p) => [m[0] + p[0] / l.vlak.length, m[1] + p[1] / l.vlak.length], [0, 0]);
+      const [ax, az] = naarVel(A);
+      const [bx, bz] = naarVel(B);
+      const [mx, mz] = naarVel(M);
+      const [cx, cz] = naarVel(c0 as Punt);
+      const v = vouwVan([ax, d, az], [bx, d, bz], [cx, d, cz], [mx, d + l.lengte / 2, mz]);
+      return v ? [v] : [];
+    });
   }
 
   // d. de vier zijden omvouwen langs de rillijnen; het plateau ligt plat op de tafel
@@ -168,6 +181,18 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     { soort: "boog", van: [L + H * 0.8, d, B / 2], via: [L + H * 0.6, H * 0.6, B / 2], naar: [L + 1, H * 0.85, B / 2] },
   ];
   dd.actieNaam = { code: z.code };
+  // VT1 (0.9.0): de vier rillijnen rond het plateau: elke zijde gaat van plat naar haaks omhoog
+  dd.vouwen = (
+    [
+      [[0, d, B], [L, d, B], [L / 2, d, B + H / 2], [L / 2, H / 2, B]],
+      [[L, d, 0], [L, d, B], [L + H / 2, d, B / 2], [L, H / 2, B / 2]],
+      [[0, d, 0], [L, d, 0], [L / 2, d, -H / 2], [L / 2, H / 2, 0]],
+      [[0, d, 0], [0, d, B], [-H / 2, d, B / 2], [0, H / 2, B / 2]],
+    ] as [Vec3, Vec3, Vec3, Vec3][]
+  ).flatMap(([p, q, voor, na]) => {
+    const v = vouwVan(p, q, voor, na);
+    return v ? [v] : [];
+  });
 
   // e. de vier lijmlippen lijmen: aan de binnenkant van de korte zijden (V143), en aandrukken
   const lang = L >= B;

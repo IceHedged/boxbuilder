@@ -2,9 +2,12 @@
 // schaal per onderdeel en per samenvoeging (KH3, SH1, SH2); een deel dat het actiedeel of het doelvlak voor meer dan
 // 15 % bedekt, wordt een geest (KH5); haalt het beeld dan nog geen 60 %, dan volgt een beeld van achter (KH4); een
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
-import { matPunt, type Vec3 } from "../ruimte";
+import { boogPunt } from "./vouw";
+import { plaatOnderVel } from "./gat";
+import { HERZIEN_085 } from "../herzien";
+import { matPunt, vlakAssen, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig, Vouw } from "./handeling";
 import { letterVan } from "./handeling";
 import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -258,6 +261,10 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       const w = wandVan(deel);
       if ((w ? perWand.get(w)! : n) / totaal <= 0.15) continue;
       const d = b.delen.find((x) => x.blok.id === deel);
+      // HT8, V277 (0.9.0): een plaat die het beeld dicht houdt (`dicht`), wordt geen geest; het vel erop ook niet
+      if (b.dicht?.includes(deel)) continue;
+      const pv = b.papier.find((x) => x.id === deel)?.vastOp?.split("#")[0];
+      if (pv && b.dicht?.includes(pv)) continue;
       if (d && !doelBlokken.has(deel) && !d.geest) {
         // GP3 (stap M): binnen in een losse bak (modulair) ook een staande prisma-wand (de duimuitsparing)
         if (doorsnede && !d.doorsnede && kanSnijden(d.blok, !!b.inBak)) {
@@ -302,6 +309,8 @@ export function tekenGebied(k: { x: number; y: number; b: number; h: number }): 
 export function puntenVanBeeld(b: Beeld): Vec3[] {
   const vh = veelhoekenVan(b).flatMap((v) => v.punten);
   const uit: Vec3[] = [...vh, ...b.pijlen.flatMap((p) => [p.van, p.naar, ...(p.via ? [p.via] : [])]), ...b.maten.flatMap((m) => [m.van, m.naar])];
+  // VT1 (0.9.0): de vouwlijn en de boog om haar midden (4 mm op papier; hier 10 mm in de wereld: de schaal volgt nog)
+  for (const v of b.vouwen ?? []) uit.push(v.van, v.naar, ...[0, 0.5, 1].map((t) => boogPunt(v, 10, t)));
   if (vh.length) {
     const y = Math.min(...vh.map((p) => p[1]));
     const xs = vh.map((p) => p[0]);
@@ -434,11 +443,38 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       // KH5a: binnen bekleden (de stap van een binnenvlak): doorsnede in plaats van geest
       const binnen = /:[^:]*binnen/.test(s.id);
+      // V274 (bouwplan 0.9, MT53): een klep aandrukken (`kiesCamera`): het zicht zoals BC2b het meet (de geest dekt af),
+      // na het afsnijden van de wanden. Onder 60 % in de camera van de groep: de eerste camera die 60 % haalt (eerst
+      // de tegenovergestelde), anders de beste. Een beeld dat 60 % haalt, verandert niet.
+      if (b.kiesCamera && heeftActie(b)) {
+        const alsGeestAfdekt = (k: Kijk) => {
+          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+          maakGeesten(kopie, 90, binnen || !!b.inBak);
+          const doel = doelVan(kopie);
+          return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
+        };
+        const nu = alsGeestAfdekt(b.camera);
+        if (nu < 0.6) {
+          let beste = { k: b.camera, zicht: nu };
+          for (const k of [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])]) {
+            const z = alsGeestAfdekt(k);
+            if (z > beste.zicht + 0.05) beste = { k, zicht: z };
+            if (z >= 0.6) break;
+          }
+          b.camera = beste.k;
+        }
+      }
       maakGeesten(b, 90, binnen || !!b.inBak);
       if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
+      // HT1 (bouwplan 0.9, ronde 0.9.0; V244, V275): een plaat met een gat onder een vel is één vlak. Hier, vóór het
+      // zicht wordt gemeten: door het gat is niets te zien (het vel ligt erover), dus telt de plaat als dicht (KH4).
+      // (het beeld van de andere kant begint bij de plaat mét het gat: daar ligt het vel niet tussen de kijker en de plaat)
+      const metGat: Beeld = { ...b, papier: b.papier.map((p) => ({ ...p })) };
+      // (eerst volgt elk paneel zijn stuk, O7: een omslag op een stuk dat geen geest is, blijft te zien)
       volgBlok(b);
+      if (HERZIEN_085.includes(m.template)) plaatOnderVel(b);
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
@@ -451,8 +487,9 @@ export function pasCameraToe(m: Beeldmodel): void {
         const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
-          const achter: Beeld = { ...b, camera: k, vanAchter: true, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+          const achter: Beeld = { ...metGat, camera: k, vanAchter: true, delen: metGat.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: metGat.papier.map((p) => ({ ...p, geest: false })) };
           maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
+          if (HERZIEN_085.includes(m.template)) plaatOnderVel(achter);
           const z = zicht(achter);
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
@@ -516,8 +553,47 @@ export function pasCameraToe(m: Beeldmodel): void {
       if (!nxt.symbolen.some((x) => x.soort === "meetNa")) nxt.symbolen.push({ soort: "meetNa" });
     });
   }
+  // HT1 (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): een plaat met een gat onder een vel dat
+  // nog niet is ingesneden, is één vlak
+  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
+  // HT2 b (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): de stip in de loep is ten minste 3 mm
+  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) groteStip(b);
+}
+
+/** HT2 b (V245): de stip op een magneet is in de loep ten minste zoveel mm op het papier (was 2, HS24: `STIP_LOEP`). */
+export const STIP_LOEP_090 = 3;
+
+/**
+ * HT2 b: is de stip (Ø 3) in de loep op schaal kleiner dan 3 mm, dan tekent de app haar 3 mm groot: het blok van de
+ * stip wordt om zijn midden vergroot. De vergroting van de loep verandert niet (V245).
+ */
+export function groteStip(b: Beeld): void {
+  const l = b.loep;
+  const s = b.schaal;
+  if (!l || !s) return;
+  b.delen = b.delen.map((d) => {
+    const pr = d.blok.prisma;
+    if (d.blok.code !== "stip" || d.geest || !pr) return d;
+    const c = [0, 1, 2].map((i) => (d.blok.min[i]! + d.blok.max[i]!) / 2);
+    if (Math.hypot(c[0]! - l.midden[0], c[1]! - l.midden[1], c[2]! - l.midden[2]) > l.straal) return d;
+    const breed = Math.max(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!));
+    const f = STIP_LOEP_090 / Math.max(breed * s * l.vergroting, 1e-6);
+    if (f <= 1 + 1e-9) return d;
+    const xs = pr.punten.map((q) => q[0]);
+    const ys = pr.punten.map((q) => q[1]);
+    const [mx, my] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    const punten = pr.punten.map((q) => [mx + (q[0] - mx) * f, my + (q[1] - my) * f] as [number, number]);
+    const [u, v] = vlakAssen(pr.as);
+    const min = [...d.blok.min] as Vec3;
+    const max = [...d.blok.max] as Vec3;
+    min[u] = Math.min(...punten.map((q) => q[0]));
+    max[u] = Math.max(...punten.map((q) => q[0]));
+    min[v] = Math.min(...punten.map((q) => q[1]));
+    max[v] = Math.max(...punten.map((q) => q[1]));
+    return { ...d, blok: { ...d.blok, min, max, prisma: { ...pr, punten } } };
+  });
 }
 
 /** SH3b: de maten die via gedeelde eindpunten aan `hoofd` vastzitten (een maatketting), met `hoofd`. */
@@ -675,7 +751,28 @@ export function zetLoep(b: Beeld): void {
     grens = LOEP_MAX;
     midden = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
   }
+  // HT8, V287: de inzet "van boven" heeft altijd haar cirkel, ook als de maat van de flap in het beeld zelf leesbaar is
+  if ((klein === undefined || !midden) && b.inzet && hoofd) {
+    klein = hoofd.waarde;
+    lang = hoofd.waarde;
+    midden = [(hoofd.van[0] + hoofd.naar[0]) / 2, (hoofd.van[1] + hoofd.naar[1]) / 2, (hoofd.van[2] + hoofd.naar[2]) / 2];
+  }
   if (klein === undefined || !midden) return;
+  // HT8, V287: de inzet staat rechts in het kader; de cirkel om het detail staat op het eind van de plaat dat daar het
+  // dichtst bij ligt (de twee einden zijn elkaars spiegelbeeld), dan loopt de lijn niet over de plaat en haar code
+  if (b.inzet && b.vouwen?.length) {
+    const m = KIJK_MAT[b.camera];
+    const mid = (v: Vouw): Vec3 => [(v.van[0] + v.naar[0]) / 2, (v.van[1] + v.naar[1]) / 2, (v.van[2] + v.naar[2]) / 2];
+    const afstand = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    const groep = (p: Vec3): Vec3 => {
+      const bij = b.vouwen!.map(mid).filter((q) => afstand(p, q) < 8);
+      return bij.reduce<Vec3>((a, q) => [a[0] + q[0] / bij.length, a[1] + q[1] / bij.length, a[2] + q[2] / bij.length], [0, 0, 0]);
+    };
+    const mm: Vec3 = midden;
+    const hier = groep([...b.vouwen].map(mid).sort((p, q) => afstand(p, mm) - afstand(q, mm))[0]!);
+    const rechts = groep([...b.vouwen].map(mid).sort((p, q) => projecteer(matPunt(m, q)).x - projecteer(matPunt(m, p)).x)[0]!);
+    if (afstand(hier, rechts) > 8) midden = [mm[0] + rechts[0] - hier[0], mm[1] + rechts[1] - hier[1], mm[2] + rechts[2] - hier[2]];
+  }
   // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;

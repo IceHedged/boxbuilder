@@ -99,7 +99,10 @@ export interface Sluiting {
   lusPositie?: Parameter;
   /** SG6: versleepte plaatsen langs de rand (vastgezet); ontbreekt = automatisch (S3). */
   posities?: number[];
-  /** H28, MG1 (vanaf 0.8.5, MM1): pen en lus (H13), magneet of geen; ontbreekt = het gedrag van 0.8.4. */
+  /**
+   * H28, MG1 (vanaf 0.8.5, MM1): pen en lus (H13), magneet of geen; ontbreekt = het gedrag van 0.8.4. H28.12, PN1
+   * (0.9.0): "pen" is ook te kiezen op de Magneetdoos (de template en de basis "magneet"); ontbreekt daar = "magneet".
+   */
   soort?: "pen" | "magneet" | "geen";
   /** H28, MG3, MG4, MG12 (MM2): de magneet; ontbreekt = de standaard (blok 10 × 10 × 1,5, magneet + magneet). */
   magneet?: Magneet;
@@ -113,12 +116,18 @@ export interface Magneet {
   b: number;
   /** MG4: de dikte. */
   d: number;
-  /** MG3: magneet + magneet (standaard) of magneet + staalplaatje. */
-  paar: "magneet" | "staal";
+  /**
+   * MG3: magneet + magneet (standaard) of magneet + staalplaatje. H28.13, MF1 (bouwplan 0.9, ronde 0.9.0; V257):
+   * "folie" = twee stroken magneetfolie; dan is `b` de breedte van de strook (10) en `d` de dikte (0,5); `l` telt niet
+   * (de lengte volgt uit de vrije rand van de voorklep). Alleen bij de sluiting van de Magneetdoos (V256).
+   */
+  paar: "magneet" | "staal" | "folie";
   /** MG12: de paren spiegelen om het midden van de voorwand (SG4). */
   symmetrisch: boolean;
   /** MG12: vastgezette plaats per paar op de voorwand (x van links, y van de onderkant); ontbreekt = automatisch (MG13). */
   plaatsen?: { x: number; y: number }[];
+  /** H28.13, MF2 (0.9.0; V257): de folie ligt op het papier (zelfklevend, na het bekleden); ontbreekt = onder het papier. */
+  opPapier?: boolean;
 }
 
 // H8.1, H9.1: wijzigingslog.

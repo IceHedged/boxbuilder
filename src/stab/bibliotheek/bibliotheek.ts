@@ -221,7 +221,7 @@ export class Bibliotheek {
 
 /** Een bestandssysteem in het geheugen (tests; in de browser met localStorage eronder). */
 export class GeheugenBestanden implements Bestanden {
-  bestanden = new Map<string, { tekst?: string; data?: Uint8Array; t: number }>();
+  bestanden = new Map<string, { tekst?: string; data?: Uint8Array; t: number; b64?: string }>();
   mapSet = new Set<string>();
   private klok = 1;
   constructor(private bewaar?: (b: GeheugenBestanden) => void) {}
@@ -283,11 +283,14 @@ export class GeheugenBestanden implements Bestanden {
   async gewijzigd(p: string) {
     return this.bestanden.get(p)?.t ?? 0;
   }
-  /** Voor localStorage: alles als JSON (tekstbestanden; binaire als base64). */
+  /** Voor localStorage: alles als JSON (tekstbestanden; binaire als base64).
+   * O7-1 (0.9.0): de base64 van een binair bestand wordt één keer gemaakt en bij het bestand bewaard (een bestand
+   * verandert niet: schrijven zet een nieuw bestand op die plaats). Zonder dat zet elke keer bewaren álle bestanden
+   * opnieuw om: bij een export van 13 bestanden 91 keer in plaats van 13 keer. */
   naarJson(): string {
     return JSON.stringify({
       m: [...this.mapSet],
-      b: [...this.bestanden].map(([k, v]) => [k, v.tekst ?? null, v.data ? btoa(String.fromCharCode(...v.data)) : null, v.t]),
+      b: [...this.bestanden].map(([k, v]) => [k, v.tekst ?? null, v.data ? (v.b64 ??= btoa(String.fromCharCode(...v.data))) : null, v.t]),
     });
   }
   static vanJson(s: string, bewaar?: (b: GeheugenBestanden) => void): GeheugenBestanden {

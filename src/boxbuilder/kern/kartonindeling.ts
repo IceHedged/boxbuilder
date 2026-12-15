@@ -51,17 +51,22 @@ function rechthoek(p: Plaat, label: string): PapierDeel {
 }
 
 /**
- * Label per exemplaar: blok-id als de regel gesplitst is (H14, G1), anders code + volgnummer. Bouwplan 0.8.6, B5 (K6 f):
- * met `naamPunt` (alleen modulair en magneetdoos, G1) een punt tussen een code die op een cijfer eindigt en het
- * volgnummer: "MC1.1" (stuk 1 van MC1), niet "MC11".
+ * Label per exemplaar: blok-id als de regel gesplitst is (H14, G1), anders code + volgnummer. H25.13, HT6 c (bouwplan
+ * 0.9, ronde 0.9.0; was B5 van 0.8.6: een punt, "MC1.1"): met `stukLetter` (alleen modulair en magneetdoos, G22) heeft
+ * een stuk van een code die op een cijfer eindigt dezelfde schrijfwijze als in de zin en in het beeld: "MC1a", "MC1b"
+ * (het id van het blok), niet "MC11" en niet "MC1.1".
  */
-export function plaatLabels(p: { code: string; aantal: number; label?: string; blokken?: string[] }, naamPunt = false): string[] {
+export function plaatLabels(p: { code: string; aantal: number; label?: string; blokken?: string[] }, stukLetter = false): string[] {
   if (p.blokken && p.blokken.length === p.aantal) return p.blokken;
   const naam = p.label ?? p.code;
-  const punt = naamPunt && /\d$/.test(naam) ? "." : "";
-  return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${punt}${i + 1}` : naam));
+  const letter = stukLetter && /\d$/.test(naam);
+  return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${letter ? stukNaam(i) : i + 1}` : naam));
 }
-const labels = (p: Plaat | Stukregel, naamPunt = false): string[] => plaatLabels(p as Plaat & Partial<Stukregel>, naamPunt);
+/** HT6 c: de letter van stuk i (0 → a, 1 → b … 25 → z, daarna aa, ab …), zoals de id's van de blokken. */
+export function stukNaam(i: number): string {
+  return i < 26 ? String.fromCharCode(97 + i) : stukNaam(Math.floor(i / 26) - 1) + String.fromCharCode(97 + (i % 26));
+}
+const labels = (p: Plaat | Stukregel, stukLetter = false): string[] => plaatLabels(p as Plaat & Partial<Stukregel>, stukLetter);
 
 /** Alle kartondelen (aantal uitgeschreven) op zo weinig mogelijk vellen grijsbord; één aftekening per vel. */
 export function kartonAftekeningen(platen: (Plaat | Stukregel)[], vel: VelMaat = GRIJSBORD): Aftekening[] {
@@ -414,7 +419,7 @@ export interface GrijsbordInstelling {
   /** SM21 (H5.1): schuine delen samen plaatsen (ontbreekt = aan; false = de indeling van 0.8.2). */
   samenPlaatsen?: boolean;
   /** Bouwplan 0.8.6, B5: "MC1.1" in plaats van "MC11" (`plaatLabels`; alleen modulair en magneetdoos). */
-  naamPunt?: boolean;
+  stukLetter?: boolean;
 }
 
 /**
@@ -423,7 +428,7 @@ export interface GrijsbordInstelling {
  * rechthoek om het deel). Kleine vellen eerst in de lijst (GB9, doel 4).
  */
 export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): GrijsbordIndeling {
-  const delen = platen.flatMap((p) => labels(p, instelling.naamPunt).map((label) => rechthoek(p, label)));
+  const delen = platen.flatMap((p) => labels(p, instelling.stukLetter).map((label) => rechthoek(p, label)));
   const meldingen: GrijsbordIndeling["meldingen"] = [];
   if (delen.length === 0) return { vellen: [], meldingen };
   const rand = instelling.velrand ?? 0;
@@ -473,7 +478,7 @@ export function grijsbordKeuze(g?: GrijsbordOntwerp, template?: string): { forma
     formaten = eigen.length ? eigen : keuze === "A4" ? [STANDAARD_FORMATEN[1]!] : lijst;
   }
   // bouwplan 0.8.6, B5 (G1): de punt in de namen alleen voor modulair en magneetdoos
-  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}), ...(template && herzien({ template }) ? { naamPunt: true } : {}) } };
+  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}), ...(template && herzien({ template }) ? { stukLetter: true } : {}) } };
 }
 
 /** H14, E6, E7, H24: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */

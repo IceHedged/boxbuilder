@@ -7,7 +7,7 @@
 // bestand (een deel van de matrix): MATRIXHASH=<pad>.
 import { writeFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
-import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
+import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
 
 const kies = process.env.GEVAL?.split(",");
 // Bouwplan 0.8.8, SD17: een deel van de matrix (DEEL=i/n: elk n-de ontwerp vanaf het i-de); `npm run test:matrix` start
@@ -15,8 +15,9 @@ const kies = process.env.GEVAL?.split(",");
 const deel = process.env.DEEL ? (process.env.DEEL.split("/").map(Number) as [number, number]) : undefined;
 const kaarten = composities().filter((c) => c.kaart.startsWith("modulair-") || c.kaart.startsWith("magneetdoos"));
 // MT12 (bouwplan 0.8.6): de paarsgewijze matrix van de nieuwe assen en 200 reeksen met de nieuwe gereedschappen;
-// bouwplan 0.8.7, stap G: dezelfde combinaties met de basis magneet
-const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
+// bouwplan 0.8.7, stap G: dezelfde combinaties met de basis magneet; bouwplan 0.9, MT53 (ronde 0.9.0): de sluiting
+// (pen en lus, magneetfolie, magneetfolie op het papier) paarsgewijs met de assen van MT12, en de template Magneetdoos
+const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster(), ...matrix090Sluiting(), ...matrix090Magneetdoos()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
 const bekend: Record<string, Record<string, number>> = {};
 const rood: string[] = [];
 // SD21, SD22: de matrixhash
