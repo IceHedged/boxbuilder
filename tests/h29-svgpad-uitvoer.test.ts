@@ -13,6 +13,7 @@ import { tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
 import { tegelSvg } from "../src/boxbuilder/teken/tegel";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Uitsnede } from "../src/boxbuilder/kern/bouwstenen/uitsnede";
 
@@ -115,6 +116,47 @@ describe("SV9: de vorm op de aftekentekening en in de print 1:1", () => {
     const sleutels = m.stappen.flatMap((s) => s.beelden.map((b) => (b.zin as unknown as { sleutel: string }).sleutel));
     expect(sleutels).toContain("beeld.inzetUitsnede");
     expect(sleutels).not.toContain("beeld.inzetUitsnedeSvg");
+  });
+});
+
+describe("V296 (besluit van de gebruiker, O-091-3): de mal op de buitenkant", () => {
+  const u = uitsnedeVan(VORM, "Proef");
+  const malPaginas = (o: Ontwerp, taal: "nl" | "en") =>
+    maakTemplateHandleiding(o, berekenTemplate(o), taal, { aftekening: true, print: true }).paginas.filter((p) => p.svg.includes('data-mal="1"'));
+
+  it("elke tegel van het vel vouwkarton met een vorm uit een SVG zegt het, in nl en en", () => {
+    const o = metUitsnede(u);
+    const nl = malPaginas(o, "nl");
+    expect(nl.length).toBeGreaterThan(0);
+    for (const p of nl) expect(p.svg).toContain("Leg de mal op de buitenkant.");
+    for (const p of malPaginas(o, "en")) expect(p.svg).toContain("Place the template on the outside.");
+    // alleen de tegels (print 1:1), niet de aftekentekening of de stappen
+    const tegels = maakTemplateHandleiding(o, berekenTemplate(o), "nl", { aftekening: true, print: true }).paginas.filter((p) => p.svg.includes("data-controle") && p.svg.includes("Vouwkarton"));
+    expect(nl.map((p) => p.titel)).toEqual(tegels.map((p) => p.titel));
+  });
+
+  it("een uitsnede zonder bron svg: geen regel (de print van 0.9.0, HG2)", () => {
+    const { naam: _n, bron: _b, ...gewoon } = u;
+    expect(malPaginas(metUitsnede(gewoon), "nl")).toHaveLength(0);
+  });
+
+  it("de print toont de vorm ongespiegeld, zoals in het SVG-bestand en van boven op het plateau (de sleutel: kop boven, baard links)", () => {
+    const o = structuredClone(voorbeeld("inzetEigen"));
+    const a = vel(o);
+    const d = a.delen.find((x) => x.sneden?.length)!;
+    const pts = d.sneden!.flatMap((l) => [l.van, l.naar]);
+    const [y0, y1] = [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))];
+    const [x0, x1] = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))];
+    const mx = (x0 + x1) / 2;
+    // de kop (breed) in de bovenste helft, de baard (alleen links van de steel) in de onderste
+    const breedte = (lo: number, hi: number) => {
+      const xs = pts.filter((p) => p.y >= lo && p.y <= hi).map((p) => p.x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(breedte(y0, y0 + (y1 - y0) * 0.3)).toBeGreaterThan(30);
+    const onder = pts.filter((p) => p.y > y0 + (y1 - y0) * 0.75);
+    expect(Math.min(...onder.map((p) => p.x))).toBeLessThan(mx - 8);
+    expect(Math.max(...onder.map((p) => p.x))).toBeLessThan(mx + 8);
   });
 });
 

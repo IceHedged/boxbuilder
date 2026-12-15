@@ -8,7 +8,7 @@ Hotfix 0.9.1 (stappen A t/m F, branch `hotfix-0.9.1-svg`): een eigen vorm uit ee
 
 - **SVG inlezen** in de uitsnede-editor: een bestand kiezen of tekst plakken (een heel bestand, één `<path>` of alleen `d`); alle padcommando's, transformaties en eenheden; een venster met voorbeeld, maat en naam; "Plaatsen" in het midden van het plateau, in één stap van ongedaan maken. Een vorm die niet gesloten is, zichzelf kruist, uit meer vormen bestaat of te veel detail heeft, wordt geweigerd met reden en remedie.
 - **Te smal om te snijden:** een deel van een veelhoek smaller dan 3 mm krijgt een melding met de plaats in de editor (SV7).
-- De vorm staat op de aftekentekening en in de print 1:1; de handleiding zegt "Snijd langs de mal (print 1:1)" met de omvattende rechthoek en zijn plaats (SV9; herstel na de blinde lezer, F-1).
+- De vorm staat op de aftekentekening en in de print 1:1; de handleiding zegt "Snijd langs de mal (print 1:1)" met de omvattende rechthoek en zijn plaats (SV9; herstel na de blinde lezer, F-1). Op de print 1:1 staat "Leg de mal op de buitenkant." (V296, besluit van de gebruiker).
 - **Nieuwe voorbeeldkaart in de groep Modulair: "Inzet met eigen vorm"** (een sleutel).
 - De matrix kreeg de as "uitsnede uit SVG" (24 ontwerpen); twee bevindingen van BC39 in een bestaand recept staan als bekend (V294).
 - Blinde lezer van de nieuwe kaart: `docs/0.9.1/blinde-lezer.md`.

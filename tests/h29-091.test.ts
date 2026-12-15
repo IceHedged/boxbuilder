@@ -146,6 +146,10 @@ describe("29.6, 29.10 en het gegevensmodel", () => {
     for (const t of ["SV9", "bron: \"svg\"", "Snijd langs de mal (print 1:1)", "beeld.inzetUitsnedeSvg", "HG2"]) expect(rij(h2910, "V295"), t).toContain(t);
   });
 
+  it("V296: het besluit van de gebruiker over de kant van de mal (O-091-3)", () => {
+    for (const t of ["antwoord van de gebruiker", "mal op buitenkant", "O-091-3", "Leg de mal op de buitenkant.", "print.malBuitenkant", "HG2"]) expect(rij(h2910, "V296"), t).toContain(t);
+  });
+
   it("V294: het besluit van de gebruiker over BC39 op twee ontwerpen van de matrix (BEKEND_091)", () => {
     for (const t of ["akkoord van de gebruiker", "BC39", "modulair-svg-009@standaard", "modulair-svg-010@standaard", "BEKEND_091", "O-091-1"]) expect(rij(h2910, "V294"), t).toContain(t);
   });

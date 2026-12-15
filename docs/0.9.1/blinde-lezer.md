@@ -24,7 +24,7 @@ De echte zinnen in `blind-f1-steekproef.json` zijn die van vóór het herstel (d
 | Verschil in handeling, deel of plaats (MH13) | **0** |
 | Bevinding over de nieuwe vorm (SV9) | **1 (F-1), hersteld** |
 | Bevindingen over bestaande recepten (0.8.x, niet in deze hotfix) | 14 (9 in f1, 5 in f2), open (O-091-2) |
-| Nieuw in f2, alleen voor een vrije vorm | 1 (spiegeling), open met voorstel (O-091-3) |
+| Nieuw in f2, alleen voor een vrije vorm | 1 (spiegeling, O-091-3), besloten en gebouwd (V296) |
 
 ## F-1: de sleutel is niet uit te meten (hersteld)
 
@@ -44,7 +44,7 @@ Herstel, alleen voor een uitsnede met `bron: "svg"` (zo verandert geen bestaande
 Een nieuwe agent, zonder context, kreeg alleen stap 5b (bladzijde 8) en de bladen A1 en B1 van de print 1:1 (bladzijde 32 en 33), na het herstel. Hij mat met het controlevierkant van 50 × 50 na.
 
 - **F-1 is opgelost.** Hij vindt de vorm op ware grootte ("de kop en de steel op pagina 32 (A1), de punt op pagina 33 (B1)"), meet 127 × 44 en de plaats (42 van de rillijnen links en rechts, 35,5 van boven en onder) op ongeveer 0,5 mm, en schrijft: "Plak A1 en B1 samen, leg de mal op VK1 en snijd langs de lijn."
-- **Nieuw en alleen voor een vrije vorm: de spiegeling (O-091-3, open, met voorstel).** Een sleutel is niet symmetrisch; niets zegt of de mal op de binnenkant of de buitenkant van VK1 gaat. Het regeldocument zegt niet welke kant de print 1:1 toont (IZ7, IZ9, SV9). Ik vul dat niet zelf in. Voorstel: de print toont de vorm zoals je hem van boven op het plateau ziet; de print 1:1 van een uitsnede met `bron: "svg"` krijgt een regel "Leg de mal op de buitenkant." Dit is een keuze voor de gebruiker.
+- **Nieuw en alleen voor een vrije vorm: de spiegeling (O-091-3, besloten: V296).** Een sleutel is niet symmetrisch; niets zegt of de mal op de binnenkant of de buitenkant van VK1 gaat. Het regeldocument zegt niet welke kant de print 1:1 toont (IZ7, IZ9, SV9). Ik vul dat niet zelf in. Voorstel: de print toont de vorm zoals je hem van boven op het plateau ziet; de print 1:1 van een uitsnede met `bron: "svg"` krijgt een regel "Leg de mal op de buitenkant." Dit was een keuze voor de gebruiker. **Besluit van de gebruiker: "mal op buitenkant" (V296).** De print 1:1 toont de vorm al ongespiegeld; elke tegel van het vel krijgt onderaan "Leg de mal op de buitenkant." (test in `tests/h29-svgpad-uitvoer.test.ts`).
 - De andere punten horen bij bestaande uitvoer en staan hieronder (10–14): geen nummer van het blad in de zin; hoe je twee bladen samenvoegt; "35,5 van links" volgt de isometrie, niet de print; de kop "vel 1 van 1" op een uitslag van twee bladen; 5a noemt alleen de omvattende maat 266 × 196.
 
 ## Bevindingen over bestaande recepten (niet hersteld, O-091-2)

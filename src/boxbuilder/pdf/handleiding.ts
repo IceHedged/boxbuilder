@@ -116,7 +116,8 @@ export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naa
 const ht6Van = (tk: HandleidingTeksten, voet: string): NonNullable<AftekenTeksten["ht6"]> => ({ voet, schaal: (n, groot) => tk.t(groot ? "afteken.schaalGroot" : "stapblad.schaal", { n }) });
 
 /** `ht6`: H25.13, HT6 (bouwplan 0.9, ronde 0.9.0): alleen voor de kaarten met `herzien` (G22). */
-export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false, ht6 = false): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
+// `metMal` (hotfix 0.9.1, V296): de delen (naam) met een uitsnede uit een SVG; hun tegels zeggen op welke kant de mal komt
+export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten, keuze: Exportkeuze, naamBuiten = false, ht6 = false, metMal: ReadonlySet<string> = new Set()): { inhoud: Pagina[]; print: Pagina[]; pastNiet: string[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
   const pastNiet: string[] = [];
@@ -150,6 +151,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
           overzicht: tk.t("print.overzicht"),
           titel,
           getal: tk.g,
+          // V296 (besluit van de gebruiker, O-091-3): de print toont de vorm zoals je hem van boven ziet
+          ...(a.delen.some((d) => metMal.has(d.deel.naam)) ? { mal: tk.t("print.malBuitenkant") } : {}),
         };
         print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, r.papier.kleur, tt) });
         for (const tegel of tegels) {
@@ -361,7 +364,9 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const papierDeel = papierPaginas(gesorteerd, tk, keuze, herzien(ontwerp), herzien(ontwerp));
   bij("papier", papierDeel.inhoud);
   // MD22: de vellen vouwkarton na het papier (aftekening en print 1:1, H6)
-  const vouwDeel = papierPaginas(vouwkarton, tk, keuze, false, herzien(ontwerp));
+  // V296: de inzetten met een vorm uit een SVG (SV8, `bron: "svg"`)
+  const metMal = new Set((r.vouwkarton ?? []).filter((d) => d.uitslag.uitsnedes.some((u) => u.svgNaam !== undefined)).map((d) => d.id));
+  const vouwDeel = papierPaginas(vouwkarton, tk, keuze, false, herzien(ontwerp), metMal);
   bij("papier", vouwDeel.inhoud);
   bij("print", [...grijs.print, ...papierDeel.print, ...vouwDeel.print]);
   const totaal = inhoud.length;

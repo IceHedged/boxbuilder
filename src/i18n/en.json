@@ -319,6 +319,7 @@
   "print.instructie": "Print at actual size (100 %)",
   "print.controle": "Measure: 50 × 50 mm",
   "print.overzicht": "Print 1:1 – tiles",
+  "print.malBuitenkant": "Place the template on the outside.",
   "export.aftekening": "Marking-out drawing",
   "export.print": "Print 1:1 on A4",
   "export.beide": "Both",
