@@ -4,13 +4,18 @@
   // greep op de rand verandert de maat; rechts de getallen, Open · Met lippen, Vingeruitsparing en het voorwerp (IZ5).
   // Een controle van IZ8 die faalt, kleurt de uitsnede en toont de melding met de remedie. Ctrl + Z, Ctrl + Y. Sluiten
   // bewaart (één stap, door `pasToe`, MK4). Alle rekenwerk in kern/modulair/uitsnede-bewerking.ts; hier alleen de muis.
+  // Hotfix 0.9.1, SV1–SV7: "SVG inlezen" opent een venster: een bestand kiezen of tekst plakken, de vorm met haar maat
+  // (vaste verhouding) en naam, en "Plaatsen" (midden van het plateau, één stap). Het XML leest ui/svg-lezen.ts, de vorm
+  // rekent kern/svgpad.ts. Een deel smaller dan 3 krijgt een rode stip op zijn plaats (SV7, inzetSmal).
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
   import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal } from "../../../i18n/taal.svelte";
-  import { straalVan, uitsnedeGeometrie, type Punt, type Uitsnede, type UitsnedeVorm } from "../../kern/bouwstenen/inzet";
+  import { smallePlaatsen, straalVan, uitsnedeGeometrie, INZET as INZET_MATEN, type Punt, type Uitsnede, type UitsnedeVorm } from "../../kern/bouwstenen/inzet";
+  import { beginMaat, leesSvgPad, svgVeelhoek, type SvgVorm, type SvgWeigering } from "../../kern/svgpad";
+  import { leesSvgTekst, naamVanBestand } from "../svg-lezen";
   import { celMaat } from "../../kern/modulair/plaats";
   import {
     begin,
@@ -22,6 +27,7 @@
     opnieuw,
     puntenInPlateau,
     sleepGreep,
+    svgUitsnede,
     veelhoekUit,
     verplaats,
     verplaatsPunt,
@@ -212,8 +218,9 @@
 
   // ---- toetsen (MU36, MU37): niet naar de Studio eronder ----
   function toets(e: KeyboardEvent) {
-    const typen = e.target instanceof HTMLInputElement || (e.target instanceof HTMLElement && e.target.getAttribute("role") === "combobox");
-    const ctrl = e.ctrlKey || e.metaKey;
+    const typen = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLElement && e.target.getAttribute("role") === "combobox");
+    // SV1: in het tekstvak van "SVG inlezen" horen Ctrl + Z en Delete bij de tekst
+    const ctrl = (e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLTextAreaElement);
     if (ctrl && (e.key === "z" || e.key === "Z")) {
       e.preventDefault();
       b = e.shiftKey ? opnieuw(b) : ongedaan(b);
@@ -226,6 +233,10 @@
   }
   /** Esc tijdens het tekenen stopt het tekenen; anders sluit hij zonder te bewaren. */
   function annuleer() {
+    if (svgOpen) {
+      svgOpen = null;
+      return;
+    }
     if (teken) {
       teken = null;
       return;
@@ -234,10 +245,82 @@
   }
   function opslaan() {
     if (teken) return;
+    if (svgOpen) return plaatsSvg();
     const f = bewaar($state.snapshot(b.nu) as Uitsnede[]);
     if (f) melding = f;
     else sluit();
   }
+
+  // ---- SV1–SV6: een SVG-pad inlezen ----
+  type SvgStaat = { tekst: string; bestand: string; vorm: SvgVorm | null; fout: SvgWeigering | null; genegeerd: number; l: number; b: number; naam: string; punten: Punt[] | null };
+  let svgOpen = $state<SvgStaat | null>(null);
+  function openSvg() {
+    teken = null;
+    svgOpen = { tekst: "", bestand: "", vorm: null, fout: null, genegeerd: 0, l: 0, b: 0, naam: "", punten: null };
+  }
+  /** SV1–SV4: lees de tekst (een bestand of geplakt); bij succes de beginmaat (SV3) en het voorbeeld (SV5). */
+  function leesSvg(tekst: string, bestand = "") {
+    if (!svgOpen) return;
+    const x = leesSvgTekst(tekst);
+    const r = x.ok ? leesSvgPad(x.invoer) : x;
+    if (!r.ok) {
+      svgOpen = { ...svgOpen, tekst, bestand, vorm: null, fout: r.weigering, genegeerd: 0, punten: null };
+      return;
+    }
+    const m = beginMaat(r.waarde, { lengte: L, breedte: B });
+    const naam = naamVanBestand(bestand) || svgOpen.naam || t("box.uitsnede.svgStandaardNaam");
+    svgOpen = { ...svgOpen, tekst, bestand, vorm: r.waarde, fout: null, genegeerd: x.ok ? x.genegeerd : 0, l: r2(m.l), b: r2(m.b), naam };
+    svgVoorbeeld();
+  }
+  const r2 = (n: number) => Math.round(n * 10) / 10;
+  /** SV5: de veelhoek op de maat van nu (het voorbeeld en wat "Plaatsen" neemt). */
+  function svgVoorbeeld() {
+    if (!svgOpen?.vorm) return;
+    const v = svgVeelhoek(svgOpen.vorm, svgOpen.l);
+    svgOpen = v.ok ? { ...svgOpen, fout: null, punten: v.waarde.punten } : { ...svgOpen, fout: v.weigering, punten: null };
+  }
+  /** SV6: de maat met vaste verhouding. */
+  function svgMaat(veld: "l" | "b", w: number) {
+    if (!svgOpen?.vorm || !Number.isFinite(w) || w <= 0) return;
+    const f = svgOpen.vorm.hoogte / svgOpen.vorm.breedte;
+    const l = veld === "l" ? w : w / f;
+    svgOpen = { ...svgOpen, l: r2(l), b: r2(l * f) };
+    svgVoorbeeld();
+  }
+  async function svgBestand(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (f) leesSvg(await f.text(), f.name);
+  }
+  /** SV6: "Plaatsen": de vorm in het midden van het plateau, één stap in Ctrl + Z. */
+  function plaatsSvg() {
+    if (!svgOpen?.vorm || !svgOpen.punten) return;
+    const u = svgUitsnede({ punten: svgOpen.punten }, { lengte: L, breedte: B }, svgOpen.naam || t("box.uitsnede.svgStandaardNaam"));
+    svgOpen = null;
+    zet([...lijst, u], lijst.length);
+  }
+  function svgFoutTekst(f: SvgWeigering): string {
+    const g1 = (n: number) => getal(taal.huidig, Math.round(n * 100) / 100);
+    const sg = f.segmenten ?? [];
+    const reden =
+      f.reden === "kruist"
+        ? sg.length === 0
+          ? t("box.svg.reden.kruistNa")
+          : sg.length === 1
+            ? vul(t("box.svg.reden.kruistEen"), { a: String(sg[0]) })
+            : vul(t("box.svg.reden.kruist"), { a: String(sg[0]), b: String(sg[1]) })
+        : f.reden === "open"
+          ? vul(t("box.svg.reden.open"), { segment: String(sg[0] ?? ""), x: g1(f.punt?.[0] ?? 0), y: g1(f.punt?.[1] ?? 0) })
+          : t(`box.svg.reden.${f.reden}`);
+    return `${reden} ${t(`box.svg.remedie.${f.reden}`)}`;
+  }
+  /** Het voorbeeld in het venster: de punten (mm, y naar boven) in een vak van 200 × 120. */
+  const voorbeeldPad = (p: Punt[]) => {
+    const xs = p.map((q) => q[0]);
+    const ys = p.map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const f = Math.min(190 / Math.max(x1 - x0, 1e-9), 110 / Math.max(y1 - y0, 1e-9));
+    return p.map((q, i) => `${i ? "L" : "M"}${(100 + (q[0] - (x0 + x1) / 2) * f).toFixed(2)} ${(60 - (q[1] - (y0 + y1) / 2) * f).toFixed(2)}`).join(" ") + "Z";
+  };
 
   // ---- de liniaal (mm) ----
   const streepjes = (n: number) => Array.from({ length: Math.floor(n / 10) + 1 }, (_, i) => i * 10);
@@ -257,6 +340,8 @@
       {#each VORMEN as v (v)}
         <button type="button" class="vorm" data-uitsnede-vorm={v} aria-pressed={v === "veelhoek" && !!teken} onclick={() => kiesVorm(v)}>{t(`box.inzet.vorm.${v}`)}</button>
       {/each}
+      <!-- SV1: een SVG-pad inlezen -->
+      <button type="button" class="vorm" data-uitsnede-svg aria-pressed={!!svgOpen} onclick={openSvg}>{t("box.uitsnede.svg")}</button>
       <span class="ruimte"></span>
       <Knop icoon="undo" tip={t("box.uitsnede.ongedaan")} grijs={b.terug.length ? null : t("box.uitsnede.ongedaan")} onclick={() => (b = ongedaan(b))} data-uitsnede-ongedaan />
       <Knop icoon="redo" tip={t("box.uitsnede.opnieuw")} grijs={b.vooruit.length ? null : t("box.uitsnede.opnieuw")} onclick={() => (b = opnieuw(b))} data-uitsnede-opnieuw />
@@ -283,6 +368,10 @@
             <path d={pad2(gx.omtrek)} class="lijf" onpointerdown={(e) => grijp(e, { soort: "lijf", i, van: mm(e), basis: x })} onclick={(e) => e.stopPropagation()} />
             {#each gx.snij as s, k (k)}<path d={pad2(s, false)} class="snede" />{/each}
             {#each gx.ril as r, k (k)}<path d={pad2(r, false)} class="ril" />{/each}
+            <!-- SV7: te smal om te snijden: een stip op elke plaats -->
+            {#if x.vorm === "veelhoek"}
+              {#each smallePlaatsen(gx.omtrek, INZET_MATEN.minSmal) as sm, k (k)}<circle cx={sm.plaats[0]} cy={sy(sm.plaats[1])} r="1.8" class="smal" data-uitsnede-smal={k}><title>{t("box.uitsnede.smal")}</title></circle>{/each}
+            {/if}
             {#if gekozen === i}
               {#if x.vorm === "veelhoek"}
                 {@const pp = puntenInPlateau(x)}
@@ -311,6 +400,38 @@
       </svg>
       <p class="uitleg">{teken ? t("box.uitsnede.veelhoekUitleg") : t("box.uitsnede.uitleg")}</p>
     </div>
+
+    <!-- SV1–SV6: het venster "SVG inlezen" -->
+    {#if svgOpen}
+      <div class="svgvenster" role="group" aria-label={t("box.uitsnede.svgTitel")} data-svg-venster>
+        <h3>{t("box.uitsnede.svgTitel")}</h3>
+        <label class="kies">{t("box.uitsnede.svgBestand")} <input type="file" accept=".svg,image/svg+xml" data-svg-bestand onchange={svgBestand} /></label>
+        <label for="svg-tekst">{t("box.uitsnede.svgPlak")}</label>
+        <textarea id="svg-tekst" rows="4" data-svg-tekst value={svgOpen.tekst} oninput={(e) => svgOpen && (svgOpen = { ...svgOpen, tekst: e.currentTarget.value })}></textarea>
+        <div class="rij"><button type="button" class="chip" data-svg-lees onclick={() => svgOpen && leesSvg(svgOpen.tekst, svgOpen.bestand)}>{t("box.uitsnede.svgLees")}</button></div>
+        {#if svgOpen.fout}<p class="fout" role="alert" data-svg-fout={svgOpen.fout.reden}>{svgFoutTekst(svgOpen.fout)}</p>{/if}
+        {#if svgOpen.vorm}
+          {#if svgOpen.genegeerd}<p class="uitleg" data-svg-genegeerd>{svgOpen.genegeerd === 1 ? t("box.uitsnede.svgGenegeerdEen") : vul(t("box.uitsnede.svgGenegeerd"), { n: String(svgOpen.genegeerd) })}</p>{/if}
+          {#if svgOpen.vorm.mmPerEenheid === null}<p class="uitleg">{t("box.uitsnede.svgZonderEenheid")}</p>{/if}
+          {#if svgOpen.punten}
+            <svg viewBox="0 0 200 120" class="voorbeeld" data-svg-voorbeeld><path d={voorbeeldPad(svgOpen.punten)} /></svg>
+            <p class="uitleg" data-svg-punten={svgOpen.punten.length}>{vul(t("box.uitsnede.svgPunten"), { n: String(svgOpen.punten.length) })}</p>
+          {/if}
+          <div class="velden">
+            <label for="svg-l">{t("box.uitsnede.svgBreedte")}</label>
+            <input id="svg-l" type="number" step="0.5" min="1" data-svg-l value={svgOpen.l} onchange={(e) => svgMaat("l", e.currentTarget.valueAsNumber)} />
+            <label for="svg-b">{t("box.uitsnede.svgHoogte")}</label>
+            <input id="svg-b" type="number" step="0.5" min="1" data-svg-b value={svgOpen.b} onchange={(e) => svgMaat("b", e.currentTarget.valueAsNumber)} />
+            <label for="svg-naam">{t("box.uitsnede.svgNaam")}</label>
+            <input id="svg-naam" type="text" maxlength="80" data-svg-naam value={svgOpen.naam} oninput={(e) => svgOpen && (svgOpen = { ...svgOpen, naam: e.currentTarget.value })} />
+          </div>
+        {/if}
+        <div class="rij">
+          <button type="button" class="chip" data-svg-plaats disabled={!svgOpen.punten} onclick={plaatsSvg}>{t("box.uitsnede.svgPlaats")}</button>
+          <button type="button" class="chip" data-svg-annuleer onclick={() => (svgOpen = null)}>{t("box.uitsnede.svgAnnuleer")}</button>
+        </div>
+      </div>
+    {/if}
 
     <!-- rechts: de getallen, de schakelaars en het voorwerp -->
     <div class="paneel">
@@ -378,6 +499,7 @@
 
 <style>
   .editor {
+    position: relative;
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr) 300px;
     gap: 12px;
@@ -485,6 +607,51 @@
   }
   .tekenpunt {
     fill: var(--vermiljoen);
+  }
+  .smal {
+    fill: var(--vermiljoen);
+    stroke: var(--papier);
+    stroke-width: 0.3;
+  }
+  .svgvenster {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 160px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--papier);
+    border: 1px solid var(--rand);
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--inkt) 20%, transparent);
+  }
+  .svgvenster h3 {
+    margin: 0 0 2px;
+    font-size: 1em;
+  }
+  .svgvenster textarea {
+    font: inherit;
+    font-family: monospace;
+    font-size: 0.85em;
+    resize: vertical;
+  }
+  .svgvenster .velden {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 8px;
+    align-items: center;
+  }
+  .voorbeeld {
+    width: 100%;
+    height: auto;
+    background: var(--hover);
+  }
+  .voorbeeld path {
+    fill: color-mix(in oklab, var(--inkt) 12%, transparent);
+    stroke: var(--inkt);
+    stroke-width: 0.8;
   }
   .paneel {
     display: flex;
