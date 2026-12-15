@@ -204,6 +204,11 @@ import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern
 import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
+import { leesSvgPad, svgVeelhoek } from "../../src/boxbuilder/kern/svgpad";
+import { svgUitsnede } from "../../src/boxbuilder/kern/modulair/uitsnede-bewerking";
+import type { Uitsnede } from "../../src/boxbuilder/kern/bouwstenen/uitsnede";
+import { celMaat } from "../../src/boxbuilder/kern/modulair/plaats";
+import { SVG_VORMEN, type SvgVormNaam } from "./svg-vormen";
 
 /** MT2: de twee maten van de matrix (de binnenmaat van de basisdoos). */
 export const MODULAIR_MATEN = [
@@ -538,6 +543,71 @@ export function matrix090Magneetdoos(): Compositie[] {
       return { id: `${kaart}@${v.id}`, kaart, variant: v.id, maak: () => vulBekleding({ ...schaal(nieuwOntwerpVan("magneetdoos", "nl", undefined, kaart), v.factor), sluiting: sluiting090(s) }) };
     }),
   );
+}
+
+/**
+ * SV11 h, MT53 (hotfix 0.9.1): de as "uitsnede uit SVG", paarsgewijs met de basis, de vakken, de plaats van de inzet,
+ * de maat van de doos, de maat van de vorm en de draai. Een eigen reeks (ids `modulair-svg-NNN@maat`); de nummers van
+ * de oudere reeksen blijven gelijk. De vorm komt zoals met "Plaatsen" (SV6): gelezen, op de maat, in het midden van het
+ * plateau van de cel; daarna het gereedschap "uitsnedes" (de editor bewaart zo). Alleen waar het gereedschap de vorm
+ * aannam (een vorm die niet past, weigert het; MR22).
+ */
+export const MATRIX091_ASSEN = {
+  maat: ["standaard", "klein"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  vakken: ["1", "2", "2x2"],
+  plaats: ["bodem", "niveau", "bak"],
+  vorm: Object.keys(SVG_VORMEN) as SvgVormNaam[],
+  // de langste zijde van de vorm ten opzichte van de ruimte in het plateau (zonder de rand van 7 aan elke kant, IZ15)
+  grootte: ["klein", "midden", "groot"],
+  draai: ["0", "30"],
+} as const;
+export type Combinatie091 = { [K in keyof typeof MATRIX091_ASSEN]: (typeof MATRIX091_ASSEN)[K][number] };
+
+export function paarsgewijs091(seed = SEED): Combinatie091[] {
+  return paarsgewijs(MATRIX091_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 91) as Combinatie091[];
+}
+
+const GROOTTE091 = { klein: 0.35, midden: 0.6, groot: 0.9 } as const;
+
+/** SV6: de vorm gelezen en op de maat, in het midden van het plateau van de inzet op `pad` (zoals de editor). */
+export function svgInCel(o: Ontwerp, pad: string, vorm: SvgVormNaam, grootte: Combinatie091["grootte"], draai: number): Uitsnede | null {
+  const inzet = celMaat(o, pad)?.inzet;
+  if (!inzet) return null;
+  const vlak = inzet.maten.tussenRil;
+  const r = leesSvgPad(SVG_VORMEN[vorm]);
+  if (!r.ok) throw new Error(`${vorm}: ${r.weigering.reden}`);
+  const f = GROOTTE091[grootte] * Math.min((vlak.lengte - 14) / r.waarde.breedte, (vlak.breedte - 14) / r.waarde.hoogte);
+  const v = svgVeelhoek(r.waarde, r.waarde.breedte * f);
+  if (!v.ok) throw new Error(`${vorm}: ${v.weigering.reden}`);
+  const u = svgUitsnede(v.waarde, vlak, vorm);
+  return draai ? { ...u, draai } : u;
+}
+
+export function matrix091Svg(): (Compositie & { combinatie: Combinatie091 })[] {
+  return paarsgewijs091()
+    .map((c, i) => {
+      const maat = MODULAIR_MATEN.find((m) => m.id === c.maat)!;
+      const kaart = `modulair-svg-${String(i + 1).padStart(3, "0")}`;
+      const loop = () => {
+        let o = basisdoos(maat, kaart);
+        const doe = (g: Gereedschap, pad: string) => (o = metGereedschap(o, g, pad).o);
+        doe({ soort: "basis", basis: c.basis === "bak-deksel" ? "bak" : c.basis }, "");
+        if (c.basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
+        doe({ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [...MODULAIR_VAKKEN[c.vakken]]) }, "");
+        if (c.plaats === "niveau") doe({ soort: "niveau" }, "0.0.0");
+        if (c.plaats === "bak") doe({ soort: "bak" }, "0.0.0");
+        const pad = c.plaats === "bak" ? "0.0.0/0.0.0" : "0.0.0";
+        doe({ soort: "inzet" } as Gereedschap, pad);
+        const u = svgInCel(o, pad, c.vorm, c.grootte, Number(c.draai));
+        if (!u) return { o, aangenomen: false };
+        const na = metGereedschap(o, { soort: "uitsnedes", uitsnedes: [u] } as Gereedschap, pad);
+        return { o: na.o, aangenomen: !na.geweigerd };
+      };
+      return { id: `${kaart}@${maat.id}`, kaart, variant: maat.id, combinatie: c, maak: () => loop().o, aangenomen: () => loop().aangenomen };
+    })
+    .filter((x) => x.aangenomen())
+    .map(({ aangenomen: _a, ...x }) => x);
 }
 
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */

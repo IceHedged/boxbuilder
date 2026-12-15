@@ -41,12 +41,14 @@ const NAMEN = [
   // bouwplan 0.9, MT55 (ronde 0.9.0)
   "Magneetdoos met pen en lus",
   "Magneetdoos met magneetfolie",
+  // hotfix 0.9.1, SV11 g (MT55)
+  "Inzet met eigen vorm",
 ];
 
-test("8.1: de 19 kaarten met de namen uit 8.1, de 4 van 0.8.5, de 4 van 0.8.6, de 3 van 0.8.7 en de 2 van 0.9.0, zonder codes", async ({ page }) => {
+test("8.1: de 19 kaarten met de namen uit 8.1, de 4 van 0.8.5, de 4 van 0.8.6, de 3 van 0.8.7, de 2 van 0.9.0 en de 1 van 0.9.1, zonder codes", async ({ page }) => {
   await page.goto("/");
   const kaarten = page.locator("[data-kaart] .nm b");
-  await expect(kaarten).toHaveCount(32);
+  await expect(kaarten).toHaveCount(33);
   expect((await kaarten.allTextContents()).sort()).toEqual([...NAMEN].sort());
 });
 
@@ -62,7 +64,7 @@ test("Z4: clamshell met lade open in 3D (zelfde stand als het voorblad, AZ4)", a
 test("TN1–TN3 (plan 0.8.2, A), BB-B8: op geen enkele kaart staat een maat; elke kaart heeft een naam", async ({ page }) => {
   await page.goto("/");
   const kaarten = page.locator("[data-kaart]");
-  await expect(kaarten).toHaveCount(32);
+  await expect(kaarten).toHaveCount(33);
   for (const tekst of await kaarten.allInnerTexts()) {
     expect(tekst.trim().length).toBeGreaterThan(0);
     expect(tekst).not.toMatch(/\d\s*×\s*\d/);

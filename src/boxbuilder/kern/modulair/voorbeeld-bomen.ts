@@ -2,12 +2,40 @@
 // Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
 import type { Parameter, Sluiting } from "../ontwerp";
+import type { Uitsnede } from "../bouwstenen/inzet";
+import { leesSvgPad, svgVeelhoek } from "../svgpad";
 import { legeRuimte, type Modulair } from "./boom";
 
 const vast = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
 /** VN2 (stap J): de vensters van de Doos met venster: het dek − 20 rondom (de klep 96 × 115). */
 const VENSTER_A = { x: 20, y: 20, l: 56, b: 75, folie: true };
 const VENSTER_B = { x: 20, y: 20, l: 56, b: 75 };
+
+/**
+ * Hotfix 0.9.1, SV11 g (MT55): de vorm van de kaart "Inzet met eigen vorm": een sleutel van 127 × 44 mm, zelf getekend
+ * als SVG (dezelfde tekst staat in tests/fixtures/svg/sleutel.svg en docs/0.9.1/sleutel.svg). Hij gebruikt de commando's
+ * M, H, V, Q, A en Z: de ring is een boog, de kraag twee kwadratische curven, de baard rechte lijnen met tanden van 6.
+ */
+export const SLEUTEL_SVG = {
+  d: "M46.17 19 H54 Q58 13 62 19 H124 A6 6 0 0 1 124 31 H120 V44 H114 V38 H108 V44 H102 V38 H96 V31 H62 Q58 37 54 31 H46.17 A22 22 0 1 1 46.17 19 Z",
+  width: "130mm",
+  height: "50mm",
+  viewBox: "0 0 130 50",
+} as const;
+
+/** SV5, SV6: de sleutel ingelezen en geplaatst zoals "Plaatsen" het doet (svgUitsnede): op zijn echte maat, in (x, y). */
+function sleutel(): Uitsnede {
+  const r = leesSvgPad(SLEUTEL_SVG);
+  if (!r.ok) throw new Error(`SV11 g: de sleutel is geweigerd (${r.weigering.reden})`);
+  const v = svgVeelhoek(r.waarde, r.waarde.breedte * (r.waarde.mmPerEenheid ?? 1));
+  if (!v.ok) throw new Error(`SV11 g: de sleutel is geweigerd (${v.weigering.reden})`);
+  // SV6: zoals "Plaatsen" in de editor (`svgUitsnede`; de test in h29-svgpad-uitvoer vergelijkt ze): in het midden
+  // van het plateau van de Lege basisdoos (IZ3: 198 × 128), de punten op 0,01. Hier zonder import (alleen gegevens).
+  const r2 = (n: number) => Math.round(n * 100) / 100 + 0;
+  const p = v.waarde.punten;
+  const maat = (i: 0 | 1) => r2(Math.max(...p.map((q) => q[i])) - Math.min(...p.map((q) => q[i])));
+  return { vorm: "veelhoek", x: 99, y: 64, l: maat(0), b: maat(1), soort: "open", punten: p.map(([px, py]) => [r2(px), r2(py)] as [number, number]), naam: "Sleutel", bron: "svg" };
+}
 
 export interface Voorbeeld {
   /** De binnenmaat van de basisdoos. */
@@ -249,6 +277,16 @@ export const VOORBEELDEN = {
     invoer: { Li: 200, Wi: 110, Hi: 70 },
     modulair: { basis: "magneet", ruimte: legeRuimte() },
     sluiting: { aantal: "auto", penLengte: 30, soort: "magneet", magneet: { vorm: "blok", l: 10, b: 10, d: 0.5, paar: "folie", symmetrisch: true } },
+    kaart: true,
+  },
+  /**
+   * Inzet met eigen vorm (hotfix 0.9.1, SV11 g, MT55; regeldocument 29.9): de Lege basisdoos (bak 200 × 130 × 70, één
+   * vak) met een inzet; de uitsnede is een ingelezen SVG-pad (de sleutel, SLEUTEL_SVG), open (K10), in het midden van het
+   * plateau (198 × 128: 99, 64).
+   */
+  inzetEigen: {
+    invoer: { Li: 200, Wi: 130, Hi: 70 },
+    modulair: { basis: "bak", ruimte: { vakindeling: gelijkeIndeling("lengte", [1]), inhoud: { "0.0": [{ module: { soort: "inzet", uitsnedes: [sleutel()] } }] } } },
     kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;

@@ -39,7 +39,8 @@ test("HM2, MU12: drie groepen met kop en aantal; alleen de naam onder de kaart",
   // 0.8.6 (MU26, K9): ook Sieradendoos, Theedoos, Doos met luikjes en Ladedoos
   // 0.8.7 (MU46): ook Magneetdoos met inzet, Magneetdoos met lade en Doos met venster
   // 0.9.0 (MT55): ook Magneetdoos met pen en lus en Magneetdoos met magneetfolie
-  await expect(page.locator('[data-groep="modulair"] [data-kaart]')).toHaveCount(12);
+  // hotfix 0.9.1 (SV11 g): ook de Inzet met eigen vorm
+  await expect(page.locator('[data-groep="modulair"] [data-kaart]')).toHaveCount(13);
   await expect(page.locator('[data-groep="dozen"] h3')).toContainText("Dozen");
   await expect(page.locator('[data-groep="dozen"] h3')).toContainText("13");
   await expect(page.locator('[data-groep="kasten"] h3')).toContainText("Kasten en lades");
