@@ -24,7 +24,7 @@ Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldt
 ### Snelheid
 
 - De voorbeelden: 99 tot 120 % van de nulmeting in de cloud na stap I (grens 130 % en 1500 ms, RS2); `npm test` 70 s (grens 100 s, RS3); de matrix 337 s (grens 600 s, RS4). De export van StabApp is sneller (O7-1: 4143 ms, grens 5000). De generator van de vakindeling is sneller (O9-1). Geen grens is ruimer gemaakt.
-- **Op de pc (`pc-090`): 103 tot 140 % van v0.8.8 op dezelfde pc; vijf rijen boven 130 % (RS2 niet gehaald).** De labelproef van HT3 is sneller gemaakt met dezelfde uitvoer (een rooster voor de randen, eerst de omhulling van een stuk; de 1698 SVG's van de export byte voor byte gelijk). Tweede meting op de pc (`pc-090b`): 105 tot 133 %; alleen de Magneetdoos met inzet ligt nog boven 130 %. Oorzaak gevonden met een profiel van de pc: het beeldmodel werd trager als een voorbeeld na andere voorbeelden werd gerekend, door de vergelijking van hoeken in `kern/stuk.ts` (`stukNaden`). Die rekent nu met de hoeken als getallen op een rij, met dezelfde uitkomst; in de cloud met node 26 is de Magneetdoos met inzet nu 79 % van v0.8.8. Een derde meting op de pc staat open.
+- **Op de pc (`pc-090`): 103 tot 140 % van v0.8.8 op dezelfde pc; vijf rijen boven 130 % (RS2 niet gehaald).** De labelproef van HT3 is sneller gemaakt met dezelfde uitvoer (een rooster voor de randen, eerst de omhulling van een stuk; de 1698 SVG's van de export byte voor byte gelijk). Tweede meting op de pc (`pc-090b`): 105 tot 133 %; alleen de Magneetdoos met inzet ligt nog boven 130 %. Oorzaak gevonden met een profiel van de pc: het beeldmodel werd trager als een voorbeeld na andere voorbeelden werd gerekend, door de vergelijking van hoeken in `kern/stuk.ts` (`stukNaden`). Die rekent nu met de hoeken als getallen op een rij, met dezelfde uitkomst; in de cloud met node 26 is de Magneetdoos met inzet nu 79 % van v0.8.8. **Derde meting op de pc (`pc-090c`): 82 tot 112 % van v0.8.8, grootste tijd 701 ms: RS2 gehaald.**
 
 ### Tests
 
@@ -37,7 +37,7 @@ Bouwplan 0.9, ronde 0.9.0 (stappen A t/m I, branch `0.9.0-beeldtaal`): de beeldt
 
 ### Open na 0.9.0
 
-- De snelheid op de pc (RS2; O9): een derde meting na de wijziging in `kern/stuk.ts`. Het recept van pen en lus in NODIG en een sleepbeweging als één stap in "ongedaan maken": ronde 0.9.1. De punten die al zo waren in 0.8.8: zie de tabel "Open" in het statusbestand.
+- O9: de rekentijd van de generator van de vakindeling in de volle run op de pc (`tests/h12-vakindeling.test.ts`). Het recept van pen en lus in NODIG en een sleepbeweging als één stap in "ongedaan maken": ronde 0.9.1. De punten die al zo waren in 0.8.8: zie de tabel "Open" in het statusbestand.
 
 ## 0.8.8 – 13 december 2026 – bouwplan 0.8.8 (herstel en snelheid)
 
