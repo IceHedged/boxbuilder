@@ -4,6 +4,8 @@
 **Voor:** Claude Code (uitvoering, in een cloudsessie op de repo `IceHedged/boxbuilder`) en de gebruiker (besluiten).
 **Vorige documenten:** het bouwplan 0.8.8, `docs/status/0.8.8-herstel.md` (de tabel "Open"), het regeldocument (27.10 "Bewaard voor 0.9", 28.6, 29.6, 30.2), het bouwplan 0.8.7 (deel A, hoofdstuk 4: CL1–CL14; deel B, hoofdstuk 10 en 12), het bouwplan 0.8.5 (hoofdstuk 9: SP1–SP10), de brainstorm 0.8.5 (hoofdstuk 2, 7, 8 en 9: I1–I16).
 **Bekeken voor dit document:** `main` op `16c24b0` (tag `v0.8.8`), het datamodel in `src/boxbuilder/kern/modulair/boom.ts`, het register en de modules in `kern/modulair/`, `kern/herzien.ts`, de matrix (`tests/h27-matrix.zwaar.test.ts`), de regels DK, LC, KP, DT, GP, OP en VN.
+**Wijziging 2 (15 december 2026; vervangt wijziging 1):** het SVG-pad (F5) komt in een eigen hotfix, **versie 0.9.1** (document "Bound – hotfix 0.9.1 SVG-pad als uitsnede", regels SV1–SV11). Ronde "vrije vorm" bouwt F5 niet meer; zij gebruikt de parser van de hotfix (VV7).
+**Gevolg voor de nummers.** De rondes houden hun nummer als naam: "ronde 0.9.1" is nog steeds de ronde materiaal. Maar de **versie, de tag, de branch, de map, het statusbestand en het changelog** van ronde 0.9.n (n ≥ 1) krijgen het nummer 0.9.(n+1). Hoofdstuk 10 geeft de tabel. Dit geldt voor K2, CL19, stap I (de versie) en bijlage 1. Voorbeeld: ronde 0.9.1 krijgt de branch `0.9.2-materiaal`, de versie 0.9.2 en de tag `v0.9.2`. Ronde 0.9.1 begint pas na de hotfix (VO1).
 
 ---
 
@@ -71,7 +73,8 @@
 | F1 schuifdeksel, F11a losse tussenwand | de geleider (nieuw) | – |
 | F1 valse bodem | de tussenbodem (DK), het lint | – |
 | F4a deurtje in een schot | de opening (H30), het deurtje | F4b (een vrij gat in een schot) |
-| F4b–d, F5 vrije vorm, spiegel | de uitsnede (`bouwstenen/uitsnede.ts`), de opening, het venster | het verdiepte bed (F6), het etiketvak (F11b) |
+| F5 SVG-pad (hotfix 0.9.1, wijziging 2) | de uitsnede en de veelhoek van 0.8.7 (`bouwstenen/uitsnede.ts`) | de vrije vorm (F4b–d, VV7) |
+| F4b–d vrije vorm, spiegel | de uitsnede (`bouwstenen/uitsnede.ts`), het SVG-pad (F5), de opening, het venster | het verdiepte bed (F6), het etiketvak (F11b) |
 | F6 verdiept bed, maat van het voorwerp | de vrije vorm, de voorwerpenlijst | het etiketvak (F11b) |
 | F2 lades, F3 lades boven elkaar | de lade (27.15), de losse bak, de frontplaat (H11.5, N14), de eigen borddikte | het omzetten van de Ladekast (F10) |
 | F10 toren, zwenkniveaus, ladetoren, eigen modules | alles hierboven | het omzetten (F10) |
@@ -84,7 +87,7 @@
 | **0.9.0** | Beeldtaal en sluiting | R1–R7, E-3, F-1, O7, O9, F7 | Elk nieuw beeld van 0.9 gebruikt de beeldtaal. Een betere BC39 (R3) vindt fouten in de nieuwe beelden meteen. F7 is klein en hangt van niets af. |
 | **0.9.1** | Materiaal | F8a (eigen borddikte), F11c (looprichting, tegenkasjeren) | Een module die na deze ronde komt, kent haar eigen dikte vanaf het begin. Zo is er later geen tweede ronde door alle modules nodig. |
 | **0.9.2** | Dek, deur en wand | F1, F4a, F11a | Deze ronde bouwt twee nieuwe bouwstenen, het lint en de geleider. Vijf functies gebruiken ze. |
-| **0.9.3** | Vrije vorm | F4b–d, F5, F6, O5 | Eén vorm en één recept voor het bekleden dienen vijf functies. |
+| **0.9.3** | Vrije vorm | F4b–d, F6, O5 | Eén vorm en één recept voor het bekleden dienen vier functies. Het SVG-pad (F5) komt uit de hotfix 0.9.1. |
 | **0.9.4** | Lades | F2, F3 | De frontplaat gebruikt de eigen dikte (0.9.1). De Ladekast (0.9.6) gebruikt F3. |
 | **0.9.5** | Nieuwe vormen | F10a (toren, zwenkniveaus, ladetoren, eigen modules), F11b (sierkeuzes) | Deze vormen gebruiken alle modules. Het etiketvak gebruikt het bed (0.9.3). |
 | **0.9.6** | Omzetten en herzien | F10b (oude templates omzetten), F9 (`herzien`; kraagdoos en chitsu), V37, B-5 | Een kaart die omgezet is, krijgt de nieuwe recepten zonder eigen werk. `herzien` is alleen nodig voor de rest. De oude referenties veranderen één keer, aan het eind. |
@@ -117,7 +120,7 @@ Elke keuze heeft een voorstel. **Zonder antwoord geldt het voorstel.** De gebrui
 | K9 | **Valklep** (F1). | Scharnier onder én boven. Onder: standaard met een klepstop (lint), zodat de klep op 90° blijft staan. Boven: open tot 110°, met de greep onder. | Zonder stop valt een klep met het scharnier onder tot op de tafel en scheurt het linnen. |
 | K10 | **Losse tussenwand** (F11a). | Een doorlopend schot tussen twee paar geleiders, met een lusje van lint aan de bovenrand. Alleen met de methode O1 (geen kruis). | Een kruis houdt de wand vast. |
 | K11 | **Spiegel** (F4d). | Een spiegel van acryl (gekocht, een hulpmiddel), standaard 1 mm dik. Hij ligt op de binnenkant van een klep, een dekseltje of het deksel van de basisdoos. Het binnenvel heeft een venster in de vorm van de spiegel en ligt 3 over de rand van de spiegel. | Glas is zwaar en breekt. Acryl is licht en de gebruiker kan het snijden. |
-| K12 | **SVG-pad** (F5). | De app leest één gesloten pad, zonder gaten en zonder kruising. Bogen worden een veelhoek met een afwijking van ten hoogste 0,2. Het ontwerp bewaart de punten, niet de SVG. | Het bestand blijft klein. De vorm is dezelfde op elke machine. |
+| K12 | **SVG-pad** (F5, hotfix 0.9.1, wijziging 2). | De app leest één gesloten pad, zonder gaten en zonder kruising. Bogen worden een veelhoek met een afwijking van ten hoogste 0,2. Ten hoogste 120 punten (SV5 van de hotfix). Het ontwerp bewaart de punten, niet de SVG. Eerst alleen voor de uitsnede van de inzet; in ronde 0.9.3 ook voor gat, venster, spiegel en bed (VV7). | Het bestand blijft klein. De vorm is dezelfde op elke machine. Veel punten maken 3D en de handleiding traag (TV1, RS2). |
 | K13 | **Verdiept bed** (F6). | Een plateau van 1 tot en met 3 lagen grijsbord op steunen. De bovenste lagen hebben een gat in de vorm van het voorwerp. Twee soorten: **bed** (de onderste laag is vol) en **door** (het voorwerp zakt tot de vloer). | Dit is de techniek uit de bronnen (M16, M17). |
 | K14 | **De cel neemt de maat van het voorwerp** (F6, MR8). | Aan of uit per vak. Aan: het voorwerp is de eigenaar van de netto maat van het vak (ME), en de doos groeit mee. Een rij neemt de grootste maat van haar vakken. | Eén eigenaar per maat (ME1). |
 | K15 | **Lade in een losse bak** (F2). | De lade opent pas als de bak uit de doos is. De doos krijgt geen opening. | Een opening door twee wanden tegelijk (de bak en de doos) vraagt een eigen constructie. |
@@ -189,7 +192,7 @@ De regels hieronder zijn **voorstellen**. In stap B van elke ronde schrijft Clau
 
 **Referenties.** HT1–HT7 en VT1 veranderen de beelden van `modulair` en `magneetdoos`. De oude kaarten veranderen niet (G22).
 
-### 6.1 Ronde 0.9.1 – materiaal
+### 6.1 Ronde 0.9.1 – materiaal (versie 0.9.2)
 
 **Doel.** Elk deel kent zijn dikte en zijn looprichting. Een nieuwe module van een latere ronde gebruikt dat vanaf het begin.
 
@@ -251,7 +254,7 @@ De regels hieronder zijn **voorstellen**. In stap B van elke ronde schrijft Clau
 
 ### 6.3 Ronde 0.9.3 – vrije vorm
 
-**Doel.** Eén vorm voor elke opening en één recept om een vrije opening te bekleden. Daarmee F4b–d, F5 en F6.
+**Doel.** Eén vorm voor elke opening en één recept om een vrije opening te bekleden. Daarmee F4b–d en F6. Het SVG-pad (F5) is gebouwd in de hotfix 0.9.1 (wijziging 2).
 
 | # | Regel | Bron |
 | --- | --- | --- |
@@ -264,10 +267,7 @@ De regels hieronder zijn **voorstellen**. In stap B van elke ronde schrijft Clau
 | SPI1 | **Spiegel** (K11). Een klep, een dekseltje of het deksel van de basisdoos kan een spiegel hebben aan de binnenkant. De vorm is een vorm van VV1. Rondom blijft ten minste 15 plaat. | F4d, I6 |
 | SPI2 | **Lagen.** De spiegel ligt op het kale karton van de binnenkant. Het binnenvel heeft een venster in de vorm van de spiegel, 3 kleiner rondom. Het binnenvel ligt dus 3 over de rand van de spiegel. | F4d |
 | SPI3 | **Dikte.** De spiegel maakt het dek dikker. KP8 en DK5 rekenen met die dikte. De spiegel staat in de stuklijst onder Hulpmiddelen (vorm, maat, dikte). | F4d |
-| SV1 | **SVG-pad** (K12). De uitsnede-editor leest een SVG-bestand of geplakte tekst met één `path`. De app leest M, L, H, V, C, S, Q, T, A en Z, absoluut en relatief. | F5, BL2, I16 |
-| SV2 | **Controle.** Het pad is gesloten, heeft geen gat en kruist zichzelf niet. Anders: weigering met reden. Een boog wordt een veelhoek met een afwijking van ten hoogste 0,2. | F5 |
-| SV3 | **Plaatsen.** De gebruiker schaalt de vorm (met vaste verhouding) en zet hem in de editor. IZ8 (de marges) geldt. Het ontwerp bewaart de punten en een naam. | F5 |
-| SV4 | De verwijzingen `// BL2` in de code worden de regels SV1–SV4. | F5, FB4 |
+| VV7 | **SVG-pad overal.** Het SVG-pad van de hotfix 0.9.1 (SV1–SV11 van dat document) geldt ook voor een gat, een venster, een spiegel en een bed (VV1). De parser `kern/svgpad.ts` verandert niet. Het recept VV3 vervangt het voorlopige recept (SV9) voor een ingelezen vorm in een inzet. De referenties van de voorbeeldkaart "Inzet met eigen vorm" veranderen daarom, met naam en reden. | F5, wijziging 2 |
 | BE1 | **Plateau van grijsbord** (K13). Een nieuwe module `plateau` in een cel met een vloer: 1 tot en met 3 lagen grijsbord op steunen. Eén plateau per cel. Niet in een cel met een andere module (zoals IZ12). | F6, I14 |
 | BE2 | **Soorten.** **Bed:** de onderste laag is vol; de lagen erboven hebben een gat in de vorm van het voorwerp. **Door:** alle lagen hebben het gat; het voorwerp zakt tot de vloer. | F6 |
 | BE3 | **Maten.** Het gat is het voorwerp + 2 × speling (standaard 1,0; bij glas 1,5; IZ3 van 0.8.5). De diepte van het bed = het aantal lagen met een gat × t. De bovenkant van het voorwerp ligt 2 tot 3 onder de bovenkant van het plateau of onder het deksel (IZ5 van 0.8.5). | F6, M14 |
@@ -392,15 +392,18 @@ W1 tot en met W15 van de bouwplannen 0.8.7 en 0.8.8 blijven gelden. Staat een nu
 
 ## 10. Namen
 
-| Ronde | Branch | Statusbestand | Changelog | Map |
-| --- | --- | --- | --- | --- |
-| 0.9.0 | `0.9.0-beeldtaal` | `docs/status/0.9.0-beeldtaal.md` | `docs/changelog/0.9.0-beeldtaal.md` | `docs/0.9.0/` |
-| 0.9.1 | `0.9.1-materiaal` | `docs/status/0.9.1-materiaal.md` | `docs/changelog/0.9.1-materiaal.md` | `docs/0.9.1/` |
-| 0.9.2 | `0.9.2-dek-deur-wand` | `docs/status/0.9.2-dek-deur-wand.md` | `docs/changelog/0.9.2-dek-deur-wand.md` | `docs/0.9.2/` |
-| 0.9.3 | `0.9.3-vrije-vorm` | `docs/status/0.9.3-vrije-vorm.md` | `docs/changelog/0.9.3-vrije-vorm.md` | `docs/0.9.3/` |
-| 0.9.4 | `0.9.4-lades` | `docs/status/0.9.4-lades.md` | `docs/changelog/0.9.4-lades.md` | `docs/0.9.4/` |
-| 0.9.5 | `0.9.5-vormen` | `docs/status/0.9.5-vormen.md` | `docs/changelog/0.9.5-vormen.md` | `docs/0.9.5/` |
-| 0.9.6 | `0.9.6-omzetten` | `docs/status/0.9.6-omzetten.md` | `docs/changelog/0.9.6-omzetten.md` | `docs/0.9.6/` |
+Na wijziging 2: de versie en de tag van een ronde staan in de tweede kolom. De hotfix 0.9.1 heeft een eigen plan.
+
+| Ronde | Versie en tag | Branch | Statusbestand | Changelog | Map |
+| --- | --- | --- | --- | --- | --- |
+| 0.9.0 | 0.9.0, `v0.9.0` | `0.9.0-beeldtaal` | `docs/status/0.9.0-beeldtaal.md` | `docs/changelog/0.9.0-beeldtaal.md` | `docs/0.9.0/` |
+| hotfix | 0.9.1, `v0.9.1` | `hotfix-0.9.1-svg` | `docs/status/0.9.1-svg.md` | `docs/changelog/0.9.1-svg.md` | `docs/0.9.1/` |
+| 0.9.1 | 0.9.2, `v0.9.2` | `0.9.2-materiaal` | `docs/status/0.9.2-materiaal.md` | `docs/changelog/0.9.2-materiaal.md` | `docs/0.9.2/` |
+| 0.9.2 | 0.9.3, `v0.9.3` | `0.9.3-dek-deur-wand` | `docs/status/0.9.3-dek-deur-wand.md` | `docs/changelog/0.9.3-dek-deur-wand.md` | `docs/0.9.3/` |
+| 0.9.3 | 0.9.4, `v0.9.4` | `0.9.4-vrije-vorm` | `docs/status/0.9.4-vrije-vorm.md` | `docs/changelog/0.9.4-vrije-vorm.md` | `docs/0.9.4/` |
+| 0.9.4 | 0.9.5, `v0.9.5` | `0.9.5-lades` | `docs/status/0.9.5-lades.md` | `docs/changelog/0.9.5-lades.md` | `docs/0.9.5/` |
+| 0.9.5 | 0.9.6, `v0.9.6` | `0.9.6-vormen` | `docs/status/0.9.6-vormen.md` | `docs/changelog/0.9.6-vormen.md` | `docs/0.9.6/` |
+| 0.9.6 | 0.9.7, `v0.9.7` | `0.9.7-omzetten` | `docs/status/0.9.7-omzetten.md` | `docs/changelog/0.9.7-omzetten.md` | `docs/0.9.7/` |
 
 Het statusbestand heeft bovenaan de tabel van de stappen (stap, staat, laatste commit), zoals 0.8.8 (W13). Het heeft de tabellen "Voorlopig" en "Open". De tabel "Open" neemt de open punten van de vorige ronde over.
 
@@ -427,6 +430,7 @@ Lees ook:
 - docs/Boxbuilder – bekleedregels kartonnage.md: H25, H27, H28, H29, H30 en de hoofdstukken die hoofdstuk 6
   van het bouwplan 0.9 voor deze ronde noemt
 - src/boxbuilder/kern/modulair/boom.ts, register.ts, contract.ts en modules.ts
+- de wijziging 2 bovenaan het bouwplan 0.9: de versie en de branch van de ronde staan in hoofdstuk 10
 
 Je draait in een cloudsessie. De gebruiker kijkt niet mee.
 Volg CL1–CL19 en VO1–VO4. Ontbreekt een document hierboven: stop en meld welk.
