@@ -17,6 +17,7 @@ import {
   soortOpening,
 } from "../src/boxbuilder/kern/bouwstenen/opening";
 import { stukNaden, stukRanden } from "../src/boxbuilder/kern/stuk";
+import { vlakkenVan, type Vlak3 } from "../src/boxbuilder/kern/zicht";
 import { blokTussen, omhulling, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
 import { veelhoekenVan, zichtDeel } from "../src/boxbuilder/kern/instructie/raster";
@@ -422,5 +423,46 @@ describe("H30, OP9: invariant INV7 (op een proefgeval)", () => {
     const f = inv7([{ ...ruimte!, id: "B1.gat1", delen: [{ id: "deur", blokken: ["D"] }] }], [...delen, deur, steun]);
     expect(f).toHaveLength(1);
     expect(f[0]).toMatch(/S/);
+  });
+});
+
+describe("H30, OP7: stukNaden rekent met de hoeken als getallen op een rij (0.9.0, RS2) en geeft dezelfde uitkomst", () => {
+  // de vorige vorm van stukNaden (0.8.8), letterlijk: de vergelijking per punt
+  const naief = (blokken: Blok3D[]): Map<string, "binnen" | boolean[]> => {
+    const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const zelfde = (a: Vec3, b: Vec3) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6 && Math.abs(a[2] - b[2]) < 1e-6;
+    const inVlak = (x: Vlak3, y: Vlak3) => Math.abs(dot(x.normaal, x.punten[0]!) - dot(x.normaal, y.punten[0]!)) < 1e-6;
+    const zelfdeRand = (a: [Vec3, Vec3], b: [Vec3, Vec3]) => (zelfde(a[0], b[0]) && zelfde(a[1], b[1])) || (zelfde(a[0], b[1]) && zelfde(a[1], b[0]));
+    const randen = (v: Vlak3): [Vec3, Vec3][] => v.punten.map((p, i) => [p, v.punten[(i + 1) % v.punten.length]!]);
+    const uit = new Map<string, "binnen" | boolean[]>();
+    const vlakken = blokken.flatMap((b) => vlakkenVan(b));
+    const binnen = new Set<Vlak3>();
+    for (const x of vlakken) for (const y of vlakken) {
+      if (x.blok === y.blok || dot(x.normaal, y.normaal) > -0.999 || !inVlak(x, y)) continue;
+      if (x.punten.length === y.punten.length && x.punten.every((p) => y.punten.some((q) => zelfde(p, q)))) binnen.add(x);
+    }
+    for (const v of binnen) uit.set(`${v.blok}#${v.index}`, "binnen");
+    const buiten = vlakken.filter((v) => !binnen.has(v));
+    for (const x of buiten) {
+      const buren = buiten.filter((y) => y.blok !== x.blok && dot(x.normaal, y.normaal) > 0.999 && inVlak(x, y));
+      const geen = randen(x).map((r) => buren.some((y) => randen(y).some((s) => zelfdeRand(r, s))));
+      if (geen.some(Boolean)) uit.set(`${x.blok}#${x.index}`, geen);
+    }
+    return uit;
+  };
+  const verschuif = (b: Blok3D, d: Vec3): Blok3D => ({ ...b, min: [b.min[0] + d[0], b.min[1] + d[1], b.min[2] + d[2]], max: [b.max[0] + d[0], b.max[1] + d[1], b.max[2] + d[2]] });
+
+  it("gelijk aan de vorige vorm: hele getallen, halve millimeters en een verschil onder 1e-6", () => {
+    const delen = gatBlokken(wandBlok(), [GAT], ASSEN);
+    for (const d of [[0, 0, 0], [0.5, 0.25, 0.125], [1e-7, -3e-7, 2e-7]] as Vec3[]) {
+      const blokken = delen.map((b) => verschuif(b, d));
+      expect([...stukNaden(blokken)]).toEqual([...naief(blokken)]);
+    }
+    // één deel 1e-7 opzij (nog dezelfde hoek) en één deel 1e-5 opzij (geen naad meer): zoals de vorige vorm
+    const klein = delen.map((b, i) => (i === 0 ? verschuif(b, [1e-7, 0, 0]) : b));
+    const groot = delen.map((b, i) => (i === 0 ? verschuif(b, [1e-5, 0, 0]) : b));
+    expect([...stukNaden(klein)]).toEqual([...naief(klein)]);
+    expect([...stukNaden(groot)]).toEqual([...naief(groot)]);
+    expect([...stukNaden(groot)]).not.toEqual([...stukNaden(delen)]);
   });
 });
