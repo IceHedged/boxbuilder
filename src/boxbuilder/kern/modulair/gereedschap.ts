@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -13,6 +13,7 @@ import { berekenTemplate } from "../templates";
 import { VENSTER, vensterFout, vensterMinimum, vensterStandaard } from "./module/venster";
 import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
+import { KLEPSTOP } from "../bouwstenen/lint";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
 export type Gereedschap =
@@ -43,7 +44,15 @@ export type Gereedschap =
    * DT1, MU18, MD16 (bouwplan 0.8.6): een deurtje in de cel; zonder kant: de volgende buitenwand (voor, rechts, achter,
    * links). Alleen `scharnier`: de scharnierzijde van het deurtje dat er al staat (een klik op zijn verticale rand).
    */
-  | { soort: "deur"; kant?: Kant; scharnier?: DeurScharnier }
+  | { soort: "deur"; kant?: Kant; scharnier?: DeurScharnier; schot?: boolean }
+  /**
+   * H27.25, KT1, VL2 (bouwplan 0.9, 0.9.3): de klepstop van de klep of de valklep in de cel, of (pad "") van het deksel
+   * van de scharnierdoos of de voorklep van de magneetdoos. null = uit; {} = aan met de standaard (KT1: α 100°, de linten
+   * afgeleid; VL2: 2 linten, α 90°).
+   */
+  | { soort: "klepstop"; klepstop: KlepStop | null }
+  /** H27.25, LW1 (bouwplan 0.9, 0.9.3): het doorlopende schot `wand` (0 = tussen rij 1 en 2) van de ruimte op `pad` los of vast. */
+  | { soort: "losseWand"; wand: number; aan: boolean }
   /**
    * MU41, MD24 (bouwplan 0.8.7): de magneet op de module in de cel (de ladevanger, MG22). Zonder velden: aan (de
    * standaard, MG26) of uit. `paar` en `vorm`/maat: de magneet wijzigen (en aanzetten); `plaats`: vastzetten (MG12), null
@@ -130,6 +139,49 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
       nieuw = g.basis === "bak" ? { ...m, basis: "bak" } : { ...rest, basis: g.basis };
       break;
     }
+    case "losseWand": {
+      // H27.25, LW1: een doorlopend schot van een ruimte (de doos of een losse bak) wordt een losse wand; de kaders
+      // (losseWandKruis, losseWandSchot, losseWandDrager) weigeren wat niet kan
+      const ruimte = ruimteOp(m, pad);
+      if (!ruimte) return weiger("cel");
+      const rijen = ruimte.vakindeling.rijen.length;
+      if (!Number.isInteger(g.wand) || g.wand < 0 || g.wand >= rijen - 1) return weiger("losseWandGeen");
+      const rest = (ruimte.losseWanden ?? []).filter((w) => w !== g.wand);
+      const wanden = g.aan ? [...rest, g.wand].sort((a, b) => a - b) : rest;
+      nieuw = wijzigRuimte(m, pad, (r) => {
+        const { losseWanden: _w, ...zonderWanden } = r;
+        void _w;
+        return wanden.length ? { ...zonderWanden, losseWanden: wanden } : zonderWanden;
+      });
+      break;
+    }
+    case "klepstop": {
+      const fout = klepstopBereik(g.klepstop);
+      if (fout) return fout;
+      if (pad === "") {
+        // H27.25, KT1: het deksel van de scharnierdoos of de voorklep van de magneetdoos
+        if (m.basis === "bak") return weiger("klepstopKlep");
+        const { klepstop: _k, ...rest } = m;
+        void _k;
+        nieuw = g.klepstop ? { ...rest, klepstop: { ...g.klepstop } } : rest;
+        break;
+      }
+      const cel = celOp(m, pad);
+      if (!cel) return weiger("cel");
+      const deur = deurIn(cel.niveau);
+      const dek = cel.niveau.dek;
+      if (deur && deur.scharnier === "onder") {
+        // VL2: een valklep heeft standaard een klepstop (2 linten, 90°): {} = de standaard (geen veld), null = "geen"
+        const ks = g.klepstop;
+        nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: ks === null ? { ...deur, klepstop: "geen" } : Object.keys(ks).length ? { ...deur, klepstop: { ...ks } } : zonder(deur, "klepstop") } : n)));
+        break;
+      }
+      // KT1: een klep (geen dekseltje: dat draait niet)
+      if (dek?.soort !== "klep") return weiger("klepstopKlep");
+      const ks = g.klepstop;
+      nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: ks ? { ...dek, klepstop: { ...ks } } : zonder(dek, "klepstop") } : n)));
+      break;
+    }
     case "vakken":
     case "indeling": {
       const ruimte = ruimteOp(m, pad);
@@ -181,7 +233,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           nieuw = wijzigNiveaus(m, pad, (niveaus) => [...niveaus, { drager: "kort" }]);
           break;
         case "deur": {
-          const uit = metDeur(o, m, pad, g.kant, g.scharnier);
+          const uit = metDeur(o, m, pad, g.kant, g.scharnier, g.schot);
           if ("reden" in uit) return uit;
           nieuw = uit;
           break;
@@ -207,6 +259,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: greep === "lipje" ? zonder(deur, "greep") : { ...deur, greep: greep as DekGreep } } : n)));
             break;
           }
+          // H27.25, VZ3: een valse bodem heeft alleen haar lusje
+          if (!lade && dek?.soort === "vals") return weiger("greep");
           if (!lade && dek && dek.soort !== "vast") {
             const nu = dek.greep ?? "lipje";
             const greep = g.greep ?? DEK_GREPEN[(DEK_GREPEN.indexOf(nu) + 1) % DEK_GREPEN.length]!;
@@ -295,7 +349,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           const r = berekenTemplate(o);
           const klep = (r.modulair?.kleppen ?? []).flatMap((k) => k.exemplaren.map((x) => ({ k, x }))).find((y) => y.x.pad === pad);
           const vast = (r.modulair?.dekken ?? []).find((d) => d.pad === pad && !d.tussen);
-          if (!dek || (!klep && !vast)) return weiger("vensterDek");
+          // H27.25, VN1: niet in een valse bodem of een schuifdeksel (geen klep, dekseltje of dichte bovenkant)
+          if (!dek || (!klep && !vast) || dek.soort === "vals" || dek.soort === "schuif") return weiger("vensterDek");
           const L = klep ? klep.k.lengte : vast!.lengte;
           const B = klep ? klep.k.breedte : vast!.breedte;
           const minimum = klep ? vensterMinimum(dek, klep.x.vrij ?? "voor") : vensterMinimum(dek, "voor");
@@ -376,7 +431,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // LC2: boven een lade ligt altijd een vast dek
           if (ladeIn(cel.niveau) && g.dek?.soort !== "vast") return weiger("ladeDek");
           // KP1 (bouwplan 0.8.6): een dekseltje of klep ligt alleen op het bovenste niveau van een vak
-          if (g.dek && g.dek.soort !== "vast" && cel.stap.niveau !== cel.niveaus.length - 1) return weiger("dekBoven");
+          // H27.25, SF1: een schuifdeksel ook; VZ1: een valse bodem juist niet (de kaderregel valsNiveau hieronder)
+          if (g.dek && g.dek.soort !== "vast" && g.dek.soort !== "vals" && cel.stap.niveau !== cel.niveaus.length - 1) return weiger("dekBoven");
           // DK1, DK7 (AR10): een dek mag op elke cel; een cel eronder zonder lade of deurtje geeft een melding, geen weigering
           // GP1, MR20, V39: onder een vast dek staan de lussen van een losse bak standaard uit
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) =>
@@ -527,6 +583,12 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
       const kant = d?.kant ?? l?.kant;
       if (!kant) continue;
       const soort = d ? "deur" : "lade";
+      // H27.25, DH1: een deurtje in een schot ligt niet in een buitenwand (de kaders deurSchot* gelden)
+      if (d?.schot) {
+        if (bakIn(cel.niveau) || cel.niveau.ruimte) uit.set(n.pad, weiger("celDeur"));
+        else if (v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === kant)) uit.set(n.pad, weiger("deurSteun"));
+        continue;
+      }
       if (!wanden.some((w) => w.kant === kant)) uit.set(n.pad, weiger(`${soort}Buitenwand`));
       else if (kant === "achter" && m.basis === "scharnier") uit.set(n.pad, weiger(`${soort}Kast`));
       // MG19 (bouwplan 0.8.7): achter ligt de rug van de kast (K2); voor ligt de voorklep K4: een knop raakt haar
@@ -537,7 +599,7 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
     }
   }
   // OP2, V118 (stap M, voorstel): een wand met een volle opening (de wand wordt stroken, H11.4) heeft geen tweede opening
-  const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
+  const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur && !n.deur.schot ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
   for (const x of openingen) {
     const wand = openingen.filter((y) => y.kant === x.kant);
     // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar in één wand: eigen weigering
@@ -675,7 +737,7 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
  * eerste buitenwand die mag, in de volgorde voor, rechts, achter, links, na de kant van het deurtje dat er al staat.
  * Alleen `scharnier` (een klik op een verticale rand): de scharnierzijde van het deurtje dat er staat.
  */
-function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: DeurScharnier): Modulair | Weigering {
+function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: DeurScharnier, schot?: boolean): Modulair | Weigering {
   const cel = celOp(m, pad);
   if (!cel) return weiger("cel");
   // DT1, LC1 (c): een cel in een losse bak of in de eigen ruimte van een cel staat niet aan een wand van de doos
@@ -687,12 +749,20 @@ function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: 
   if (bakIn(cel.niveau)) return weiger("celVol");
   const oud = deurIn(cel.niveau);
   // MU18: een klik op een verticale rand van het deurtje: alleen de scharnierzijde
-  if (oud && scharnier && !kant) return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...oud, scharnier } } : n)));
+  if (oud && scharnier && !kant && schot === undefined) return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...oud, scharnier } } : n)));
   const doos = doosMaten({ ...o, modulair: m });
   const v = doos.vakken.find((x) => x.rij === cel.stap.rij && x.vak === cel.stap.vak);
   if (!v) return weiger("cel");
   const wanden = buitenwanden(v, doos.netto);
+  // H27.25, DH1: in een schot (een zijde zonder buitenwand); de kaders (deurSchotKruis, deurSchotCel, deurLosseWand,
+  // valklepSchot) weigeren wat niet kan. Zonder `schot`: zoals het deurtje dat er staat.
+  const inSchot = schot ?? oud?.schot ?? false;
   const kanNiet = (k: Kant): Weigering | undefined => {
+    if (inSchot) {
+      if (wanden.some((x) => x.kant === k)) return weiger("deurSchotGeen");
+      if (v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === k)) return weiger("deurSteun");
+      return undefined;
+    }
     // DT1, LC1 (a), MR26
     if (!wanden.some((x) => x.kant === k)) return weiger("deurBuitenwand");
     // DT1, LC1 (b): de rug van de kast ligt voor de achterwand
@@ -710,13 +780,23 @@ function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: 
     gekozen = kant;
   } else {
     // MU18: de volgende wand na de huidige (of de eerste), die de cel raakt en mag
-    const start = oud ? LADE_KANTEN.indexOf(oud.kant) + 1 : 0;
+    // DH1: een klik op "In het schot" (of terug) begint bij de eerste zijde
+    const start = oud && schot === undefined ? LADE_KANTEN.indexOf(oud.kant) + 1 : 0;
     const volgorde = LADE_KANTEN.map((_, i) => LADE_KANTEN[(start + i) % LADE_KANTEN.length]!);
     const kan = volgorde.find((k) => !kanNiet(k));
     if (!kan) return kanNiet(volgorde.find((k) => wanden.some((w) => w.kant === k)) ?? volgorde[0]!)!;
     gekozen = kan;
   }
-  return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...(oud ?? {}), kant: gekozen, scharnier: scharnier ?? oud?.scharnier ?? "links" } } : n)));
+  const { schot: _s, ...zonderSchot } = oud ?? ({} as Partial<Deur>);
+  void _s;
+  return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...zonderSchot, kant: gekozen, scharnier: scharnier ?? oud?.scharnier ?? "links", ...(inSchot ? { schot: true } : {}) } } : n)));
+}
+
+/** H27.25, KT1: de hoek van een klepstop ligt tussen 90° en 120°; het aantal linten is 1 of 2. */
+function klepstopBereik(k: KlepStop | null): Weigering | undefined {
+  if (k?.hoek !== undefined && (!Number.isFinite(k.hoek) || k.hoek < KLEPSTOP.min - 1e-9 || k.hoek > KLEPSTOP.max + 1e-9)) return weiger("klepstopBereik", { min: KLEPSTOP.min, max: KLEPSTOP.max });
+  if (k?.linten !== undefined && k.linten !== 1 && k.linten !== 2) return weiger("klepstopBereik", { min: KLEPSTOP.min, max: KLEPSTOP.max });
+  return undefined;
 }
 
 function zonder<T extends object, K extends keyof T>(x: T, sleutel: K): T {

@@ -216,7 +216,7 @@ const nieuweOntwerpen = (): [string, Ontwerp][] => {
     ["losse wand in een losse bak", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] } } }] }, losseWanden: [0] })],
   ];
 };
-describe("INV1–INV7: de nieuwe ontwerpen", () => {
+describe("INV1–INV7, MT54: de nieuwe ontwerpen, dicht en open (INV5 met KB1–KB4 per graad; de lade, het schuifdeksel en de losse wand langs hun baan)", () => {
   it.each(nieuweOntwerpen())("%s", (_naam, o) => {
     expect(invarianten(berekenTemplate(o))).toEqual([]);
   });

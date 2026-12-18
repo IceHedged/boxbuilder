@@ -318,9 +318,9 @@ export interface DeurPlaats {
   blokken: string[];
   /** DT5: de aanslag (karton). */
   aanslag: string;
-  /** DT7: het scharnier (de beweging), `deurtje.<pad>`. */
   /** H27.25, KT1, VL2: de linten van de klepstop van een valklep onder (dichte stand), zoals bij een klep. */
   linten?: { klep: Vec3; zijkant: Vec3 }[];
+  /** DT7: het scharnier (de beweging), `deurtje.<pad>`. */
   draai: string;
 }
 

@@ -25,8 +25,8 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
   // H29 (bouwplan 0.8.7): de inzet was `proef` tot zijn bediening klaar was; stap F (MU34–MU45): `vrij`
   { soort: INZET as ModuleSoort<unknown>, status: "vrij" },
-  // H27.25, LW1–LW4 (bouwplan 0.9, ronde 0.9.2): `proef` tot de bediening klaar is (stap D, W16)
-  { soort: LOSSE_WAND as ModuleSoort<unknown>, status: "proef" },
+  // H27.25, LW1–LW4 (bouwplan 0.9, ronde 0.9.2): `proef` tot de bediening klaar was; stap D (W16): `vrij`
+  { soort: LOSSE_WAND as ModuleSoort<unknown>, status: "vrij" },
 ];
 
 /**

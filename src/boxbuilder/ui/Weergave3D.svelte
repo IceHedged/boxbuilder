@@ -126,6 +126,8 @@
     // rooktest (bouwplan 0.8.6, MT23): het blok onder een schermpunt (een steun onder een bak aanwijzen)
     (houder as HTMLDivElement & { blokOp?: unknown }).blokOp = (x: number, y: number) => w.blokOp(x, y);
     // rooktest (bouwplan 0.9, 0.9.2, MT56): de maten van een blok in beeld (de eigen dikte, DI1)
+    // rooktest (bouwplan 0.9, 0.9.3, MT56): de linten van de klepstoppen in beeld (lengte in mm)
+    (houder as HTMLDivElement & { linten?: unknown }).linten = () => w.lintenInBeeld();
     (houder as HTMLDivElement & { blokMaat?: unknown }).blokMaat = (id: string) => {
       const b = blokken.find((x) => x.id === id);
       return b ? [0, 1, 2].map((i) => Math.round((b.max[i]! - b.min[i]!) * 1000) / 1000) : null;

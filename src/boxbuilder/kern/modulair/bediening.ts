@@ -5,9 +5,10 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp } from "./boom";
 import { cellenVan } from "./cellen";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
+import { KLEPSTOP } from "../bouwstenen/lint";
 import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
 
@@ -84,13 +85,78 @@ export function deurGereedschap(o: Ontwerp, pad: string, rand?: DeurScharnier): 
   return nu && rand ? { soort: "deur", scharnier: rand } : { soort: "deur" };
 }
 
-/** MU18: de chips van het deurtje: de wand (in de volgorde van het gereedschap) en, als het er staat, de scharnierzijde. */
-export function deurKeuzes(o: Ontwerp, pad: string): { kanten: Keuze<Kant>[]; scharnieren: Keuze<DeurScharnier>[] } {
+/**
+ * MU18: de chips van het deurtje: de wand (in de volgorde van het gereedschap) en, als het er staat, de scharnierzijde.
+ * H27.25, VL1, DH1 (bouwplan 0.9, 0.9.3): + de scharnierzijden onder (valklep) en boven, en de schakelaar "In het schot"
+ * (de kanten zijn dan de schotten van de cel).
+ */
+export function deurKeuzes(o: Ontwerp, pad: string): { kanten: Keuze<Kant>[]; scharnieren: Keuze<DeurScharnier>[]; schot?: Keuze<"schot"> } {
   const nu = deurIn(celOp(modulair(o), pad)?.niveau);
   return {
-    kanten: LADE_KANTEN.map((k) => keuze(o, pad, k, nu?.kant === k, { soort: "deur", kant: k })),
-    scharnieren: nu ? (["links", "rechts"] as const).map((s) => keuze(o, pad, s, nu.scharnier === s, { soort: "deur", scharnier: s })) : [],
+    kanten: LADE_KANTEN.map((k) => keuze(o, pad, k, nu?.kant === k, { soort: "deur", kant: k, ...(nu?.schot ? { schot: true } : {}) })),
+    scharnieren: nu ? DEUR_SCHARNIEREN.map((s) => keuze(o, pad, s, nu.scharnier === s, { soort: "deur", scharnier: s })) : [],
+    ...(nu ? { schot: keuze(o, pad, "schot", !!nu.schot, { soort: "deur", schot: !nu.schot }) } : {}),
   };
+}
+
+/** MU18, H27.25 VL1: de scharnierzijden van een deurtje, in de volgorde van de chips. */
+export const DEUR_SCHARNIEREN: readonly DeurScharnier[] = ["links", "rechts", "onder", "boven"];
+
+/**
+ * H27.25, KT1, VL2 (bouwplan 0.9, 0.9.3): de klepstop van de cel `pad` (een klep of een valklep) of (pad "") van de
+ * basisdoos (het deksel van de scharnierdoos, de voorklep van de magneetdoos). `aan`: de schakelaar (grijs met de reden);
+ * `hoek` en `linten`: gekozen, of de standaard (KT1: 100°, de linten afgeleid; VL2: 90°, 2 linten); `vrij`: gekozen.
+ * Geen klep: undefined.
+ */
+export interface KlepstopKeuze {
+  aan: Keuze<"klepstop">;
+  hoek: { waarde: number; vrij: boolean };
+  linten: Keuze<"1" | "2">[];
+  /** VL2: de valklep heeft standaard een klepstop. */
+  valklep: boolean;
+}
+
+export function klepstopKeuzes(o: Ontwerp, pad: string): KlepstopKeuze | undefined {
+  const m = modulair(o);
+  let ks: KlepStop | undefined;
+  let valklep = false;
+  if (pad === "") {
+    if (m.basis === "bak") return undefined;
+    ks = m.klepstop;
+  } else {
+    const n = celOp(m, pad)?.niveau;
+    const deur = deurIn(n);
+    if (deur?.scharnier === "onder") {
+      valklep = true;
+      ks = deur.klepstop === "geen" ? undefined : (deur.klepstop ?? {});
+    } else if (n?.dek?.soort === "klep") ks = n.dek.klepstop;
+    else return undefined;
+  }
+  const aan = !!ks;
+  const hoek = ks?.hoek;
+  return {
+    aan: keuze(o, pad, "klepstop", aan, { soort: "klepstop", klepstop: aan ? null : {} }),
+    hoek: { waarde: hoek ?? (valklep ? 90 : KLEPSTOP.standaard), vrij: hoek !== undefined },
+    linten: aan ? (["1", "2"] as const).map((l) => keuze(o, pad, l, ks!.linten === Number(l), { soort: "klepstop", klepstop: ks!.linten === Number(l) ? zonderVeld(ks!, "linten") : { ...ks!, linten: Number(l) as 1 | 2 } })) : [],
+    valklep,
+  };
+}
+
+function zonderVeld<T extends object, K extends keyof T>(x: T, sleutel: K): T {
+  const { [sleutel]: _weg, ...rest } = x;
+  void _weg;
+  return rest as T;
+}
+
+/**
+ * H27.25, LW1 (bouwplan 0.9, 0.9.3): de schakelaars van de losse wanden van de ruimte op `pad` ("" = de doos, of de cel
+ * met de losse bak): één per doorlopend schot tussen twee rijen, grijs met de reden (de kaders van LW1).
+ */
+export function losseWandKeuzes(o: Ontwerp, pad: string): Keuze<string>[] {
+  const ruimte = ruimteOp(modulair(o), pad);
+  if (!ruimte || ruimte.vakindeling.rijen.length < 2) return [];
+  const los = new Set(ruimte.losseWanden ?? []);
+  return ruimte.vakindeling.rijen.slice(1).map((_, i) => keuze(o, pad, String(i + 1), los.has(i), { soort: "losseWand", wand: i, aan: !los.has(i) }));
 }
 
 /**
@@ -99,17 +165,42 @@ export function deurKeuzes(o: Ontwerp, pad: string): { kanten: Keuze<Kant>[]; sc
  */
 export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?: Kant): Gereedschap {
   if (soort === "vast") return { soort: "dek", dek: { soort: "vast" } };
+  // H27.25, VZ1, V324: een valse bodem is een losse plaat met een lusje: geen greep, geen deksteunen
+  if (soort === "vals") return { soort: "dek", dek: { soort: "vals" } };
   const nu = celOp(modulair(o), pad)?.niveau.dek;
   const blijft: Partial<Dek> = nu && nu.soort !== "vast" ? { drager: nu.drager, dragerSoort: nu.dragerSoort, greep: nu.greep, knop: nu.knop, speling: nu.speling } : {};
+  // KP3: de scharnierzijde van een klep (achter: geen veld); SF1 (V323): de schuifkant van een schuifdeksel (afgeleid:
+  // geen veld); SF2: de deksteunen van een schuifdeksel zijn afgeleid (geen drager of soort); KT1: de klepstop blijft
   const scharnier = soort === "klep" ? (kant ?? (nu?.soort === "klep" ? nu.kant : undefined)) : undefined;
-  const dek: Dek = { soort, ...Object.fromEntries(Object.entries(blijft).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}) };
+  const schuifkant = soort === "schuif" ? (kant ?? (nu?.soort === "schuif" ? nu.kant : undefined)) : undefined;
+  const extra: Partial<Dek> = soort === "schuif" ? { greep: blijft.greep, knop: blijft.knop } : { ...blijft, ...(soort === "klep" && nu?.soort === "klep" ? { klepstop: nu.klepstop } : {}) };
+  const dek: Dek = { soort, ...Object.fromEntries(Object.entries(extra).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}), ...(schuifkant ? { kant: schuifkant } : {}) };
   return { soort: "dek", dek };
 }
 
-/** MU16: de drie chips van de klep in de optiezone: Klep · Dekseltje · Dicht. */
+/**
+ * MU16: de chips van het dek in de optiezone. Op het bovenste niveau: Klep · Dekseltje · Schuifdeksel (H27.25, SF1) ·
+ * Dicht; lager: Tussenbodem · Valse bodem (VZ1). Grijs met de reden (de kaders van 27.25).
+ */
 export function klepKeuzes(o: Ontwerp, pad: string): Keuze<DekSoort>[] {
-  const nu = celOp(modulair(o), pad)?.niveau.dek?.soort;
-  return (["klep", "los", "vast"] as const).map((s) => keuze(o, pad, s, nu === s, klepGereedschap(o, pad, s)));
+  const cel = celOp(modulair(o), pad);
+  const nu = cel?.niveau.dek?.soort;
+  const bovenste = !cel || cel.stap.niveau === cel.niveaus.length - 1;
+  return (bovenste ? (["klep", "los", "schuif", "vast"] as const) : (["vast", "vals"] as const)).map((s) => keuze(o, pad, s, nu === s, s === "schuif" && nu !== "schuif" ? schuifGereedschap(o, pad) : klepGereedschap(o, pad, s)));
+}
+
+/**
+ * H27.25, SF1, V334 (voorlopig): de chip Schuifdeksel. De schuifkant is afgeleid (V323: een korte wand); is daar geen
+ * buitenwand, dan de eerste buitenwand die kan, in de volgorde voor, rechts, achter, links (de kant wordt dan gekozen).
+ */
+export function schuifGereedschap(o: Ontwerp, pad: string): Gereedschap {
+  const eerst = klepGereedschap(o, pad, "schuif");
+  if (!isWeigering(pasToe(o, eerst, pad))) return eerst;
+  for (const k of LADE_KANTEN) {
+    const g = klepGereedschap(o, pad, "schuif", k);
+    if (!isWeigering(pasToe(o, g, pad))) return g;
+  }
+  return eerst;
 }
 
 /**
@@ -128,7 +219,8 @@ export function dekSchakelaar(o: Ontwerp, pad: string): Keuze<"dicht" | "tussenb
 /** GP1, GP5: de cel heeft een greep: een lade, een deurtje, een dekseltje of een klep, of (stap K) een losse bak. */
 function heeftGreep(o: Ontwerp, pad: string): boolean {
   const n = celOp(modulair(o), pad)?.niveau;
-  return !!n && (!!ladeIn(n) || !!deurIn(n) || (!!n.dek && n.dek.soort !== "vast") || !!bakIn(n));
+  // H27.25, VZ3: een valse bodem heeft geen greep (het lusje is de enige greep)
+  return !!n && (!!ladeIn(n) || !!deurIn(n) || (!!n.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals") || !!bakIn(n));
 }
 
 /** MU19, GP5: van de cellen onder de muis (de binnenste eerst) de eerste met een greep; anders geen. */
@@ -152,7 +244,8 @@ export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
   const n = celOp(modulair(o), pad)?.niveau;
   const lade = ladeIn(n);
   const deur = deurIn(n);
-  const dek = n?.dek && n.dek.soort !== "vast" ? n.dek : undefined;
+  // H27.25, VZ3: een valse bodem heeft geen greep (het lusje)
+  const dek = n?.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals" ? n.dek : undefined;
   // GP1 (stap K): de losse bak: lussen · duimuitsparing · geen (na het dek: de volgorde van pasToe)
   const bak = bakIn(n);
   const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
@@ -301,7 +394,8 @@ export function vangerKeuzes(o: Ontwerp, pad: string): { module: "lade" | "klep"
  */
 export function vensterKeuzes(o: Ontwerp, pad: string): { venster: Keuze<"venster">; folie: Keuze<"folie"> | null; maat?: { x: number; y: number; l: number; b: number } } | null {
   const dek = celOp(modulair(o), pad)?.niveau.dek;
-  if (!dek) return null;
+  // H27.25, VN1: een valse bodem en een schuifdeksel hebben geen venster (geen chip)
+  if (!dek || dek.soort === "vals" || dek.soort === "schuif") return null;
   const v = dek.venster;
   const venster = keuze(o, pad, "venster" as const, !!v, { soort: "venster", aan: !v });
   if (!v) return { venster, folie: null };
@@ -351,4 +445,16 @@ export function dikteVanDoel(o: Ontwerp, pad: string, doel: DikteDoel): { waarde
   const veld =
     doel === "module" ? (bak ?? lade)?.dikte : doel === "drager" ? niveau.dragerDikte : doel === "deur" ? deurIn(niveau)?.dikte : doel === "dek" ? niveau.dek?.dikte : niveau.dek?.dragerDikte;
   return { waarde: veld ?? t, eigen: veld !== undefined };
+}
+
+/**
+ * H27.25, KT1, KT3, VL2 (bouwplan 0.9, 0.9.3): de linten van de klepstoppen voor 3D: per lint het scharnier (de klep:
+ * `klep.<pad>`, het deurtje: zijn `draai`) en de twee punten in de dichte stand. De UI rekent niets uit (MK4).
+ */
+export function klepstopLinten(r: TemplateResultaat): { draai: string; klep: [number, number, number]; zijkant: [number, number, number] }[] {
+  const m = r.modulair;
+  if (!m) return [];
+  const kleppen = (m.kleppen ?? []).flatMap((k) => k.exemplaren.flatMap((e) => (e.linten ?? []).map((l) => ({ draai: `klep.${e.pad}`, klep: l.klep, zijkant: l.zijkant }))));
+  const deuren = (m.deuren ?? []).flatMap((d) => d.exemplaren.flatMap((e) => (e.linten ?? []).map((l) => ({ draai: e.draai, klep: l.klep, zijkant: l.zijkant }))));
+  return [...kleppen, ...deuren];
 }

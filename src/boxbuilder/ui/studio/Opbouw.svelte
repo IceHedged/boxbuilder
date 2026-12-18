@@ -30,7 +30,9 @@
     if (k.soort === "venster") return t(k.folie ? "box.opbouw.vensterFolie" : "box.opbouw.venster");
     if (k.soort === "dek") {
       if (k.dek === "vast") return t(k.tussen ? "box.opbouw.tussenbodem" : "box.opbouw.dicht");
-      return vul(t(k.dek === "klep" ? "box.opbouw.klep" : "box.opbouw.dekseltje"), { greep: greep(k).toLowerCase() });
+      // H27.25, VZ3: een valse bodem heeft alleen een lusje; SF3: een schuifdeksel een greep
+      if (k.dek === "vals") return t("box.opbouw.vals");
+      return vul(t(k.dek === "klep" ? "box.opbouw.klep" : k.dek === "schuif" ? "box.opbouw.schuif" : "box.opbouw.dekseltje"), { greep: greep(k).toLowerCase() });
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };

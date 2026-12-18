@@ -53,10 +53,10 @@ describe("B1 (AR4, MU14): het register; de Studio toont een module met de status
       ["deurtje", "vrij"],
       // bouwplan 0.8.7 (AR4): een nieuwe module begint als proef; de inzet is vrij sinds stap F (MU34–MU45)
       ["inzet", "vrij"],
-      // bouwplan 0.9, ronde 0.9.2 (V330): de losse wand, proef tot haar bediening klaar is
-      ["losseWand", "proef"],
+      // bouwplan 0.9, ronde 0.9.2 (V330): de losse wand, vrij sinds stap D (de bediening, W16)
+      ["losseWand", "vrij"],
     ]);
-    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet"]);
+    expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet", "losseWand"]);
   });
   it("elk modulair gereedschap hoort bij een module uit het register", () => {
     expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] }); // + Dikte (0.9.2, DI5)

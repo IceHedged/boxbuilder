@@ -187,7 +187,8 @@ describe("MU18, MU19, MU20, MU23: wat de Studio van de kern vraagt voor het deur
     expect(k.kanten.find((x) => x.waarde === "links")?.weigering?.reden).toBe("weiger.deurBuitenwand.reden");
     expect(k.kanten.find((x) => x.waarde === "achter")).toMatchObject({ gereedschap: { soort: "deur", kant: "achter" } });
     expect(k.kanten.find((x) => x.waarde === "achter")?.weigering).toBeUndefined();
-    expect(k.scharnieren.map((x) => [x.waarde, x.aan])).toEqual([["links", true], ["rechts", false]]);
+    // H27.25, VL1 (bouwplan 0.9, 0.9.3): + onder (de valklep) en boven
+    expect(k.scharnieren.map((x) => [x.waarde, x.aan])).toEqual([["links", true], ["rechts", false], ["onder", false], ["boven", false]]);
     expect(k.scharnieren[1]!.gereedschap).toEqual({ soort: "deur", scharnier: "rechts" });
     expect(deurKeuzes(dicht3(), "0.2.0").scharnieren).toEqual([]);
   });

@@ -32,6 +32,11 @@ export interface ZijdePapier {
 export interface Beweging {
   scharnieren?: Scharnier[];
   lades?: Ladebeweging[];
+  /**
+   * H27.25, KT1, KT3 (bouwplan 0.9, 0.9.3): de linten van een klepstop: het punt op de klep (draait mee met het scharnier
+   * `draai`) en het punt op de zijkant, in de dichte stand. 3D tekent het lint als een lijn ertussen.
+   */
+  linten?: { draai: string; klep: Vec3; zijkant: Vec3 }[];
 }
 
 /** H21, SZ1–SZ5: weergave "Scharnieren": grijsbord doorzichtig, stroken in de accentkleur, assen gestippeld. */
@@ -155,6 +160,8 @@ export class Weergave {
   private openStand = 0;
   /** Bouwplan 0.8.6, B6 (O9): de lussen staand (open doos) en plat (dichte doos). */
   private lusDelen: { deel: THREE.Object3D; plat: boolean }[] = [];
+  /** H27.25, KT1: de linten van de klepstop: de lijn en haar twee ankers (het ene draait mee met de klep). */
+  private lintLijnen: { lijn: THREE.Line; klep: THREE.Object3D; zijkant: THREE.Object3D }[] = [];
   private ladeStand: Record<string, number> = {};
 
   private vlakPerId = new Map<string, THREE.Mesh>();
@@ -364,6 +371,7 @@ export class Weergave {
     this.scharnierGroepen = boom.scharnierGroepen;
     this.ladeGroepen = boom.ladeGroepen;
     this.dekselBoom = boom.deksel;
+    this.maakLinten(beweging?.linten ?? []);
 
     // B6 (O9): elke lus van band ook plat (`lusPlat`); `zetLussen` toont de staande of de platte
     this.lusDelen = [];
@@ -1129,8 +1137,63 @@ export class Weergave {
     if (this.frame === 0 && !this.weg) this.frame = requestAnimationFrame(this.teken);
   }
 
+  /**
+   * H27.25, KT1, KT3: een lint per klepstop. De ankers hangen in de groep van het scharnier (de klep) en in de groep
+   * erboven (de zijkant; een losse bak die omhoog gaat, neemt beide mee). De groepen staan nog dicht (hoek 0).
+   */
+  private maakLinten(linten: NonNullable<Beweging["linten"]>): void {
+    this.lintLijnen = [];
+    if (!linten.length) return;
+    this.model.updateMatrixWorld(true);
+    for (const l of linten) {
+      const groep = this.scharnierGroepen.get(l.draai)?.groep;
+      if (!groep) continue;
+      const anker = (ouder: THREE.Object3D, p: Vec3) => {
+        const a = new THREE.Object3D();
+        a.position.copy(ouder.worldToLocal(this.model.localToWorld(new THREE.Vector3(...p))));
+        ouder.add(a);
+        return a;
+      };
+      const klep = anker(groep, l.klep);
+      const zijkant = anker(groep.parent ?? this.model, l.zijkant);
+      const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...l.zijkant), new THREE.Vector3(...l.klep)]), new THREE.LineBasicMaterial({ color: KLEUR_SCHARNIER() }));
+      lijn.name = "lint";
+      lijn.renderOrder = 2;
+      this.model.add(lijn);
+      this.lintLijnen.push({ lijn, klep, zijkant });
+    }
+  }
+
+  /** KT1: de linten volgen de klep (vóór elk beeld). */
+  private werkLintenBij(): void {
+    if (!this.lintLijnen.length) return;
+    this.model.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    for (const { lijn, klep, zijkant } of this.lintLijnen) {
+      const pos = lijn.geometry.getAttribute("position") as THREE.BufferAttribute;
+      for (const [i, a] of [zijkant, klep].entries()) {
+        this.model.worldToLocal(a.getWorldPosition(v));
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      pos.needsUpdate = true;
+      lijn.geometry.computeBoundingSphere();
+    }
+  }
+
+  /** Rooktest (bouwplan 0.9, 0.9.3, MT56): het aantal linten van klepstoppen in beeld en hun lengte (mm). */
+  lintenInBeeld(): number[] {
+    this.werkLintenBij();
+    const v = new THREE.Vector3();
+    const w = new THREE.Vector3();
+    return this.lintLijnen.map(({ lijn }) => {
+      const pos = lijn.geometry.getAttribute("position") as THREE.BufferAttribute;
+      return Math.round(v.fromBufferAttribute(pos, 0).distanceTo(w.fromBufferAttribute(pos, 1)) * 10) / 10;
+    });
+  }
+
   private teken = (): void => {
     this.frame = 0;
+    this.werkLintenBij();
     let bezig = false;
     if (this.dekselOpen !== this.dekselDoel) {
       bezig = true;
