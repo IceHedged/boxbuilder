@@ -3,7 +3,7 @@
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { KADERS, ladeIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
@@ -102,6 +102,13 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         }
         // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
         if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // H27.25, SF1 (V323): een schuifdeksel op het bovenste niveau van een vak van de doos, door een buitenwand die het
+        // vak raakt; niet met de basis bak met deksel (MR28)
+        if (n.bron.dek?.soort === "schuif") {
+          const sk = schuifKant(n.bron.dek, r.netto);
+          const md = o.modulair ?? STANDAARD_MODULAIR;
+          if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || (md.basis === "bak" && md.deksel)) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+        }
         // H27.25, KT4, V318: de hoek van de klepstop is ten hoogste de hoek tot waar de klep vrij draait
         const ks = n.bron.dek?.soort === "klep" ? n.bron.dek.klepstop : undefined;
         if (ks?.hoek !== undefined) {

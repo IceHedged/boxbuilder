@@ -189,11 +189,54 @@ const nieuweOntwerpen = (): [string, Ontwerp][] => {
     ["klepstop", luik],
     ["klepstop basis", { ...naai, modulair: { ...naai.modulair, klepstop: {} } }],
     ["vals", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, {}] } })],
+    ["schuif", metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, dek: { soort: "schuif" } }))],
+    ["schuif in een vak", metRuimte("leeg", { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "schuif", kant: "rechts" } }] } })],
     ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
   ];
 };
 describe("INV1–INV7: de nieuwe ontwerpen", () => {
   it.each(nieuweOntwerpen())("%s", (_naam, o) => {
     expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+});
+
+describe("27.25 SF1–SF4: het schuifdeksel", () => {
+  const schuif = (dek: object = {}) => metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, dek: { soort: "schuif", ...dek } }));
+
+  it("SF2: deksteunen 2 × 199,5 × 61 (voor en achter), geleiders boven 5, de wand C rechts 130 × 63", () => {
+    const o = schuif();
+    const r = berekenTemplate(o);
+    const stukken = r.karton.map((k) => `${k.code}:${k.lengte}x${k.breedte}x${k.aantal}`);
+    expect(stukken.some((x) => /:199\.5x61x2$/.test(x))).toBe(true);
+    expect(stukken).toContain("GE1:199.5x5x2");
+    expect(stukken.some((x) => /^WO\d:130x63x1$/.test(x))).toBe(true);
+    expect(stukken.filter((x) => x.startsWith("C:"))).toEqual(["C:130x72x1"]);
+    expect(cel(o, "0.0.0").dek!.top).toBe(61);
+  });
+
+  it("SF3: het deksel SH1 200,5 × 127 schuift naar rechts over 200,5; het lipje aan de schuifkant", () => {
+    const o = schuif();
+    const r = berekenTemplate(o);
+    const sh = kaart(o, "SH1");
+    expect([sh.lengte, sh.breedte]).toEqual([200.5, 127]);
+    const l = r.lades!.find((x) => x.id === "schuif.0.0.0")!;
+    expect(l.richting).toEqual([1, 0, 0]);
+    expect(l.afstand).toBe(200.5);
+    expect(r.modulair!.kleppen![0]!.exemplaren[0]!.vrij).toBe("rechts");
+  });
+
+  it("SF1: standaard een korte wand (rechts); gekozen: links; geweigerd door een wand die het vak niet raakt (schuifKant)", () => {
+    expect(berekenTemplate(schuif({ kant: "links" })).lades!.find((x) => x.id.startsWith("schuif."))!.richting).toEqual([-1, 0, 0]);
+    const twee: Ruimte = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: { "0.0": [{ dek: { soort: "schuif", kant: "rechts" } }] } };
+    expect(kaderFouten(metRuimte("leeg", twee)).map((f) => f.code)).toContain("schuifKant");
+    const goed: Ruimte = { ...twee, inhoud: { "0.0": [{ dek: { soort: "schuif", kant: "links" } }] } };
+    expect(kaderFouten(metRuimte("leeg", goed)).map((f) => f.code)).not.toContain("schuifKant");
+    const deksel = { ...schuif(), modulair: { ...schuif().modulair!, deksel: true } };
+    expect(kaderFouten(deksel).map((f) => f.code)).toContain("schuifKant");
+  });
+
+  it("G21: de soort schuif gaat door het bestand", () => {
+    const o = schuif({ kant: "voor" });
+    expect(heen(o).modulair).toEqual(o.modulair);
   });
 });

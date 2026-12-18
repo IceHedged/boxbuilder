@@ -3407,5 +3407,11 @@
   "samen.valsPassen.uitleg": "Lay the false bottom on the supports all round, with the loop at the front. It must fit without force, with about 1 mm play per side, and come straight up by the loop. Do not glue.",
   "samen.schuifPassen.kop": "Slide {onderdeel} into compartment {vak}",
   "samen.schuifPassen.kopMeer": "Slide {onderdeel} in",
-  "samen.schuifPassen.uitleg": "Slide the lid over the low wall into the grooves between the lid supports and the guides. It must slide without force. If it sticks, sand the edge lightly. Do not glue."
+  "samen.schuifPassen.uitleg": "Slide the lid over the low wall into the grooves between the lid supports and the guides. It must slide without force. If it sticks, sand the edge lightly. Do not glue.",
+  "lid.geleider": "the guides",
+  "onderdeel.geleider.schuifdeksel": "Guides",
+  "samen.geleidersPlaatsen.kop": "Place the guides for {onderdeel} in compartment {vak}",
+  "samen.geleidersPlaatsen.kopMeer": "Place the guides for {onderdeel}",
+  "samen.geleidersPlaatsen.uitleg": "Glue a guide of {l} × {b} mm against the wall above each lid support along the sliding direction, its top level with the rim of the wall. Slide the lid in to check the groove before the glue is dry.",
+  "onderdeel.geleider.schuifdeksel#": "Guides of sliding lid {n1}"
 }

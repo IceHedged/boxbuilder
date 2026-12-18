@@ -3407,5 +3407,11 @@
   "samen.valsPassen.uitleg": "Leg de valse bodem met het lusje naar voren op de steunen rondom. Zij moet zonder kracht passen, met ongeveer 1 mm speling per zijde, en aan het lusje recht omhoog komen. Niet lijmen.",
   "samen.schuifPassen.kop": "{onderdeel} in vak {vak} schuiven",
   "samen.schuifPassen.kopMeer": "{onderdeel} schuiven",
-  "samen.schuifPassen.uitleg": "Schuif het deksel over de lage wand in de sleuven tussen de deksteunen en de geleiders. Het moet zonder kracht schuiven. Klemt het: schuur de rand licht bij. Niet lijmen."
+  "samen.schuifPassen.uitleg": "Schuif het deksel over de lage wand in de sleuven tussen de deksteunen en de geleiders. Het moet zonder kracht schuiven. Klemt het: schuur de rand licht bij. Niet lijmen.",
+  "lid.geleider": "de geleiders",
+  "onderdeel.geleider.schuifdeksel": "Geleiders",
+  "samen.geleidersPlaatsen.kop": "Geleiders voor {onderdeel} in vak {vak} plaatsen",
+  "samen.geleidersPlaatsen.kopMeer": "Geleiders voor {onderdeel} plaatsen",
+  "samen.geleidersPlaatsen.uitleg": "Lijm op elke deksteun langs de schuifrichting een geleider van {l} × {b} mm tegen de wand, met de bovenkant gelijk met de rand van de wand. Leg het deksel ertussen om de sleuf te controleren voor de lijm droog is.",
+  "onderdeel.geleider.schuifdeksel#": "Geleiders van schuifdeksel {n1}"
 }

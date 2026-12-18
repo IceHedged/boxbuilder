@@ -16,6 +16,7 @@ import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasre
 import { knopMaat } from "./grepen";
 import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
+import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -78,9 +79,14 @@ export function dekPlaat(soort: DekSoort, kant: Kant | undefined, b: number, h: 
   const s = speling ?? (soort === "vast" ? DEK_PAS.vast : DEK_PAS.dekseltje);
   const spleet: Record<Zijde, number> = { links: s, rechts: s, achter: s, voor: s };
   if (soort === "klep") spleet[kant ?? "achter"] = t + 1;
+  // H27.25, SF3: een schuifdeksel reikt aan de schuifkant tot de buitenkant van de lage wand (t = de wand): − (t + 2p)
+  if (soort === "schuif") spleet[kant ?? "rechts"] = -(t + 2 * p);
   const exact = { lengte: b - spleet.links - spleet.rechts - 2 * p, breedte: h - spleet.achter - spleet.voor - 2 * p };
   return { lengte: rondKarton(exact.lengte, "in"), breedte: rondKarton(exact.breedte, "in"), exact, spleet };
 }
+
+/** H27.25, SF1 (V323): de schuifkant van een schuifdeksel: gekozen, of een korte wand (K8), rechts als beide even lang zijn. */
+export const schuifKant = (dek: { kant?: Kant }, netto: { lengte: number; breedte: number }): Kant => dek.kant ?? (netto.lengte >= netto.breedte - 1e-9 ? "rechts" : "voor");
 
 /**
  * H27.23, KP3, V298 (bouwplan 0.9, 0.9.2): de dikte waarmee de spleet g van een klep rekent: de grootste van de klep en
@@ -186,13 +192,17 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         // KP8 (bouwplan 0.8.6): ligt er een deksel, een kast of de doos boven (`dicht`), dan ligt een dekseltje of klep met
         // een knop (knophoogte + 1) lager, zoals LT3
         const knop = dek.soort !== "vast" && dek.greep === "knop" && dicht ? knopMaat(dek.knop).hoogte + 1 : 0;
-        const top = rondKarton(Hr - basis - DEK_PAS.onderRand - tsDek(N - 1) - p - knop, "in");
+        // H27.25, SF2 (V322): een schuifdeksel ligt in de sleuf onder de geleider boven (5, met haar bovenkant gelijk met
+        // de wand): de deksteun = de onderkant van de sleuf − p
+        const schuif = dek.soort === "schuif";
+        const top = schuif ? rondKarton(Hr - basis - p - GELEIDER.breedte - p - sleufWijdte(dek.dikte ?? t, p) - p, "in") : rondKarton(Hr - basis - DEK_PAS.onderRand - tsDek(N - 1) - p - knop, "in");
         // LC2: het dek boven een lade op het bovenste niveau: de zijden afgeleid, de soort steun of richel
         const lade = ladeIn(niveaus[N - 1]);
         const soort = dek.dragerSoort ?? "steun";
         // KP5: bij een klep zijn de zijden afgeleid (haaks op het scharnier, de scharniersteun ertussen); rondom blijft
         const klep = dek.soort === "klep" ? { lijst: klepZijden(dek.kant ?? "achter", dek.drager === "rondom"), scharnier: dek.kant ?? "achter" } : {};
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(knop ? { verlaagd: knop } : {}), ...(dek.dragerDikte !== undefined ? { dikte: dek.dragerDikte } : {}) });
+        // SF2: de deksteunen van een schuifdeksel liggen langs de schuifrichting (afgeleid, zoals LC2)
+        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : schuif ? ladeDrager(schuifKant(dek, netto), v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(knop ? { verlaagd: knop } : {}), ...(dek.dragerDikte !== undefined ? { dikte: dek.dragerDikte } : {}) });
       }
     }
     const steunen = steunenVan(v.b, v.h, dragers, t, p);
@@ -228,7 +238,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
-        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.kant, v.b, v.h, klepDikte(bron.dek!, t), p, bron.dek!.speling?.waarde), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
+        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.soort === "schuif" ? schuifKant(bron.dek!, netto) : bron.dek!.kant, v.b, v.h, bron.dek!.soort === "schuif" ? t : klepDikte(bron.dek!, t), p, bron.dek!.speling?.waarde), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
       };
     });
@@ -544,7 +554,7 @@ function deurPlaat(o: Gebied, t: number, p: number): DeurInCel["plaat"] {
  * over de koppen van C (Li + 2t); C (links en rechts) ligt ertussen (Wi). Voor: links = −x; achter: links = +x; links:
  * links = achter; rechts: links = voor.
  */
-function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: number) => number {
+export function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: number) => number {
   const langsY = kant === "voor" || kant === "achter";
   const A = langsY ? netto.lengte : netto.breedte;
   const rand = langsY ? p + t : p;

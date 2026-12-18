@@ -179,6 +179,8 @@ export interface KlepPlaats {
    * zijkant (de deksteun of het schot), per lint. 3D tekent het lint ertussen.
    */
   linten?: { klep: Vec3; zijkant: Vec3 }[];
+  /** H27.25, SF2: de geleiders boven een schuifdeksel (blok-ids). */
+  geleiders?: string[];
   /** H27.25, LI2, VZ3, LW2: het lusje van lint (blok-id). */
   lusje?: string;
 }
@@ -231,6 +233,8 @@ export interface KlepSoort {
   venster?: DekVenster;
   /** H27.25, KT1–KT4: de klepstop van een klep. */
   klepstop?: KlepstopPlan;
+  /** H27.25, SF2, GL1: de geleiders boven een schuifdeksel (karton lengte × 5). */
+  geleiders?: { id: string; code: string; lengte: number; breedte: number; aantal: number };
   exemplaren: KlepPlaats[];
 }
 

@@ -281,7 +281,7 @@ export function inv7Doos(r: TemplateResultaat): string[] {
   const openingen: OpeningInRuimte[] = [];
   for (const op of plan) {
     const id = WAND[op.kant];
-    const lade = (r.lades ?? []).find((l) => l.id === op.pad);
+    const lade = (r.lades ?? []).find((l) => l.id === op.pad || l.id === `schuif.${op.pad}`); // H27.25, SF4: het schuifdeksel schuift door de lage wand
     const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
     const draait = deur ? new Set(deur.blokken) : undefined;
     const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : deur ? [{ id: deur.id, blokken: r.blokken.filter((b) => draait!.has(b.id) || (b.volgt && draait!.has(b.volgt))).map((b) => b.id) }] : [];
