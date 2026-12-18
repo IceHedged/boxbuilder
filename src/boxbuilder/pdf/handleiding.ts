@@ -325,7 +325,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const open = standVan(r, 1, werkstukBlokken(r));
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
   // GB8, GB13 (plan 0.6.1): de gekozen formaten (standaard, A4 of een eigen formaat) en de velrand
-  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template);
+  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template, ontwerp.looprichting);
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
   const grijsbordRegel = reeksen
     .map((x) => {

@@ -3314,5 +3314,13 @@
   "hulp.magneetfolie": "{n} {naam} {maat}",
   "hkop.magneetfolie": "{onderdeel}: magnetic sheet",
   "huitleg.magneetfolie": "Glue one strip of magnetic sheet on the front wall and one on the front flap. Do this before covering: the paper hides the sheet.",
-  "huitleg.magneetfolieOpPapier": "Stick one strip of self-adhesive magnetic sheet on the front wall and one on the front flap, on the paper."
+  "huitleg.magneetfolieOpPapier": "Stick one strip of self-adhesive magnetic sheet on the front wall and one on the front flap, on the paper.",
+  "melding.dikteCel": "The supports in compartment {vak} are {dikte} mm thick: the cell below is {mm} mm narrower ({nu} instead of {was}).",
+  "melding.dikteCel.remedie": "Choose \"As designed\" if the cell must keep its size.",
+  "melding.looprichtingDwars": "Grain across: the grain of {deel} runs across its fold.",
+  "melding.looprichtingDwars.remedie": "Turn the part on the sheet.",
+  "melding.kromTrekken": "This board can warp: {deel} is covered on one side only.",
+  "melding.kromTrekken.remedie": "Counter-line",
+  "hulpmiddel.kraft": "Kraft paper to counter-line (length × width)",
+  "bestand.waarschuwing.onbekend-veld": "The file has a field this version does not know ({pad}). The field was left out."
 }

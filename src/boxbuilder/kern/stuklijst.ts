@@ -91,7 +91,8 @@ function vrijeRegel(id: string, o: Onderdeel, afronding: Afronding): Stukregel {
 /** H14, E1: de stuklijst na uitzonderingen, vrije delen en verwijderde delen. */
 export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResultaat): Stuklijst {
   const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
-  const regels: Stukregel[] = resultaat.karton.map((p) => ({ ...p, exact: { ...p.exact }, label: p.code, dikte: t }));
+  // H27.23, DI4: een deel met een eigen dikte houdt haar; de rest t (E6)
+  const regels: Stukregel[] = resultaat.karton.map((p) => ({ ...p, exact: { ...p.exact }, label: p.code, dikte: p.dikte ?? t }));
   const vrij: Stukregel[] = [];
   const meldingen: TemplateMelding[] = [];
   const onderdelen = ontwerp.onderdelen ?? {};

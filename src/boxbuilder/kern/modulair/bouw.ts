@@ -11,7 +11,7 @@ import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from ".
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten } from "./cellen";
-import { kaderFouten, straalMeldingen } from "./kaders";
+import { dikteMeldingen, kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
 import type { Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
@@ -63,6 +63,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const kaders: TemplateMelding[] = kaderFouten(o, doos).map((f) => ({ code: `kader-${f.code}`, waarden: f.waarden }));
   // HS9, V110: wat de boog nog raakt (een schot, de arm van het binnenkruis): een melding, geen weigering
   kaders.push(...straalMeldingen(o, doos));
+  // H27.23, DI2, V303: een dikkere drager maakt de cel eronder smaller: een melding, geen weigering
+  kaders.push(...dikteMeldingen(o, doos));
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
   const { t, p } = dikten(o);
   const A = basis0.blokken.find((b) => b.id === "A");

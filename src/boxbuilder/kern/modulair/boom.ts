@@ -42,6 +42,10 @@ export interface Dek {
   magneet?: ModuleMagneet;
   /** MD25, VN1 (bouwplan 0.8.7): een venster in een klep, een dekseltje of een dichte bovenkant; ontbreekt = geen. */
   venster?: DekVenster;
+  /** H27.23, DI1 (bouwplan 0.9, 0.9.2): de eigen dikte van het dek (1–4, stap 0,5; V301); ontbreekt = t. */
+  dikte?: number;
+  /** H27.23, DI1: de eigen dikte van de deksteunen en de scharniersteun (alleen op het bovenste niveau); ontbreekt = t. */
+  dragerDikte?: number;
 }
 
 /**
@@ -76,6 +80,8 @@ export interface Niveau {
   drager?: DragerZijden;
   /** DR1 (MD17): de soort van de drager van dit niveau; ontbreekt = "steun" (G11: de uitvoer van 0.8.5). */
   dragerSoort?: DragerSoort;
+  /** H27.23, DI1, DI2 (bouwplan 0.9, 0.9.2): de eigen dikte van de drager van dit niveau (steun, richel); ontbreekt = t. */
+  dragerDikte?: number;
   /** De module in deze cel: een losse bak, of (vanaf 0.8.6, MD7, MD8) een lade. */
   module?: Module;
   /** DK1 (MD7): het dek op deze cel: een tussenbodem, of op het bovenste niveau een dichte bovenkant, dekseltje of klep. */
@@ -106,6 +112,8 @@ export interface LosseBak {
   duim?: boolean;
   /** GP3, V86: de straal van de duimuitsparing; ontbreekt = 10 (V25). */
   straal?: Parameter;
+  /** H27.23, DI1, DI3 (bouwplan 0.9, 0.9.2): de eigen dikte van de bak; ontbreekt = t. De buitenmaat blijft (V297). */
+  dikte?: number;
 }
 
 /** H27, LC1 (MD8): de wand waar een lade uit schuift. */
@@ -135,6 +143,8 @@ export interface Lade {
   straal?: Parameter;
   /** MD24, MG22 (bouwplan 0.8.7): de ladevanger; ontbreekt = geen (MG26). */
   vanger?: ModuleMagneet;
+  /** H27.23, DI1, LC3 (bouwplan 0.9, 0.9.2): de eigen dikte van de lade; ontbreekt = t. De buitenmaat blijft (V297). */
+  dikte?: number;
 }
 
 /**
@@ -173,6 +183,8 @@ export interface Deur {
   knop?: KnopMaat;
   /** MD24, MG24 (bouwplan 0.8.7): een magneet in de aanslag van het deurtje; ontbreekt = geen (MG26). */
   magneet?: ModuleMagneet;
+  /** H27.23, DI1, DT3 (bouwplan 0.9, 0.9.2): de eigen dikte van het deurtje; ontbreekt = t (V299: g = de dikte + 1). */
+  dikte?: number;
 }
 
 /** DT1 (MD10): het deurtje van een cel. */
@@ -420,4 +432,63 @@ export function herindeel(ruimte: Ruimte, nieuw: Vakindeling, op?: Bewerking): {
     if (bestaat(uit, rij, vak) || heeftInhoud(v)) uit.inhoud[k] = v;
   }
   return { ruimte: uit, zonderVak: zonderVak(uit) };
+}
+
+/** H27.23, DI5, V301 (bouwplan 0.9, 0.9.2): de toegestane eigen dikten: 1 tot en met 4, in stappen van 0,5. */
+export const DIKTEN: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4];
+
+/** H27.23, DI1: de dikte van een deel met een optioneel veld: het veld, of t van het ontwerp. */
+export const dikteVan = (veld: number | undefined, t: number): number => veld ?? t;
+
+/**
+ * H27.23, DI6 (bouwplan 0.9, 0.9.2): een dikte gelijk aan t is hetzelfde als geen veld. De boom zonder die velden, zodat
+ * de uitvoer letter voor letter gelijk is. Een boom zonder eigen dikte komt ongewijzigd terug (dezelfde objecten).
+ * `weg` kiest welke velden weggaan (standaard: die gelijk aan t; V303: ook de dragers die dikker zijn dan t).
+ */
+export function zonderDikteT(r: Ruimte, t: number, weg: (veld: string, waarde: unknown) => boolean = (_v, w) => w === t): Ruimte {
+  let anders = false;
+  const zonder = <T extends object>(x: T, velden: string[]): T => {
+    const weg1 = velden.filter((v) => weg(v, (x as Record<string, unknown>)[v]));
+    if (!weg1.length) return x;
+    anders = true;
+    const y = { ...x } as Record<string, unknown>;
+    for (const v of weg1) delete y[v];
+    return y as T;
+  };
+  const inhoud = Object.fromEntries(
+    Object.entries(r.inhoud).map(([k, niveaus]) => [
+      k,
+      niveaus.map((n0) => {
+        let n = zonder(n0, ["dragerDikte"]);
+        if (n.dek) {
+          const dek = zonder(n.dek, ["dikte", "dragerDikte"]);
+          if (dek !== n.dek) n = { ...n, dek };
+        }
+        if (n.deur) {
+          const deur = zonder(n.deur, ["dikte"]);
+          if (deur !== n.deur) n = { ...n, deur };
+        }
+        if (n.module && n.module.soort !== "inzet") {
+          let module = zonder(n.module, ["dikte"]);
+          if (module.soort === "bak") {
+            const ruimte = zonderDikteT(module.ruimte, t, weg);
+            if (ruimte !== module.ruimte) module = { ...module, ruimte };
+          }
+          if (module !== n.module) {
+            anders = true;
+            n = { ...n, module };
+          }
+        }
+        if (n.ruimte) {
+          const ruimte = zonderDikteT(n.ruimte, t, weg);
+          if (ruimte !== n.ruimte) {
+            anders = true;
+            n = { ...n, ruimte };
+          }
+        }
+        return n;
+      }),
+    ]),
+  );
+  return anders ? { ...r, inhoud } : r;
 }

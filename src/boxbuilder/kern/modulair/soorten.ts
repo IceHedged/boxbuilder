@@ -240,6 +240,8 @@ export const STEUN: ModuleSoort<Ontwerp> = {
     { code: "kader-vast", remedie: "melding.kader-vast.remedie" },
     // DR2 (bouwplan 0.8.6): de cel onder een richel is te laag
     { code: "kader-richel", remedie: "weiger.richel.remedie" },
+    // H27.23, DI2, V303 (bouwplan 0.9, 0.9.2): een dikkere drager maakt de cel eronder smaller
+    { code: "dikteCel", remedie: "melding.dikteCel.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
 };

@@ -3314,5 +3314,13 @@
   "hulp.magneetfolie": "{n} {naam} {maat}",
   "hkop.magneetfolie": "{onderdeel}: magneetfolie",
   "huitleg.magneetfolie": "Lijm een strook magneetfolie op de voorwand en een op de voorklep. Doe dit vóór het bekleden: het papier dekt de folie af.",
-  "huitleg.magneetfolieOpPapier": "Plak een strook zelfklevende magneetfolie op de voorwand en een op de voorklep, op het papier."
+  "huitleg.magneetfolieOpPapier": "Plak een strook zelfklevende magneetfolie op de voorwand en een op de voorklep, op het papier.",
+  "melding.dikteCel": "De steunen in vak {vak} zijn {dikte} mm dik: de cel eronder is {mm} mm smaller ({nu} in plaats van {was}).",
+  "melding.dikteCel.remedie": "Kies \"Zoals het ontwerp\" als de cel haar maat moet houden.",
+  "melding.looprichtingDwars": "Looprichting dwars: {deel} loopt dwars op zijn vouwlijn.",
+  "melding.looprichtingDwars.remedie": "Draai het deel op het vel.",
+  "melding.kromTrekken": "Deze plaat kan krom trekken: {deel} is maar aan één kant bekleed.",
+  "melding.kromTrekken.remedie": "Tegenkasjeren",
+  "hulpmiddel.kraft": "Kraftpapier om tegen te kasjeren (lengte × breedte)",
+  "bestand.waarschuwing.onbekend-veld": "Het bestand heeft een veld dat deze versie niet kent ({pad}). Het veld is weggelaten."
 }

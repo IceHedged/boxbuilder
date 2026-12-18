@@ -1,0 +1,281 @@
+// Bouwplan 0.9, ronde 0.9.1 "materiaal" (versie 0.9.2), stap C: de kern van DI1–DI6, LP1–LP3 en TG1–TG2 (regeldocument
+// 27.23, 27.24). De voorbeelden van 27.23 komen hier uit de echte uitvoer (`berekenTemplate`, `cellenVan`, de stuklijst
+// en de indeling), met het veld in het ontwerp. MT50: eerst rood (de velden bestonden niet).
+import { describe, expect, it } from "vitest";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
+import { materiaalVan } from "../src/boxbuilder/kern/materiaal";
+import type { Dek, Niveau } from "../src/boxbuilder/kern/modulair/boom";
+import { cellenVan, draagvlakVan } from "../src/boxbuilder/kern/modulair/cellen";
+import { kaderFouten, kleinsteNiveauhoogte } from "../src/boxbuilder/kern/modulair/kaders";
+import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+
+/** Een ontwerp met een veranderd niveau `i` in vak `sleutel` van de doos. */
+const metNiveau = (o: Ontwerp, sleutel: string, i: number, f: (n: Niveau) => Niveau): Ontwerp => {
+  const m = o.modulair!;
+  const vak = m.ruimte.inhoud[sleutel] ?? [{}];
+  return { ...o, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { ...m.ruimte.inhoud, [sleutel]: vak.map((n, k) => (k === i ? f(n) : n)) } } } };
+};
+/** De losse bak op niveau 2 van vak 1 (de Naaidoos) met een eigen dikte. */
+const naaiBak = (dikte: number) => metNiveau(voorbeeld("naaidoos"), "0.0", 1, (n) => ({ ...n, module: { ...(n.module as object), dikte } as Niveau["module"] }));
+const kaart = (o: Ontwerp, code: string) => {
+  const k = berekenTemplate(o).karton.find((x) => x.code === code);
+  if (!k) throw new Error(`geen ${code}`);
+  return k;
+};
+const cel = (o: Ontwerp, pad: string) => cellenVan(o).find((c) => c.pad === pad)!;
+const vergelijk = (o: Ontwerp) => {
+  const r = berekenTemplate(o);
+  return JSON.stringify({ karton: r.karton, blokken: r.blokken, bekleding: r.bekleding, meldingen: r.meldingen, hulpmiddelen: r.hulpmiddelen, modulair: r.modulair, linnen: r.linnenScharnieren });
+};
+
+describe("27.23 DI1, DI6: zonder het veld, of met de dikte t, dezelfde uitvoer", () => {
+  it("de Naaidoos met dikte 2 op de losse bak geeft dezelfde uitvoer als zonder (DI6)", () => {
+    expect(vergelijk(naaiBak(2))).toBe(vergelijk(voorbeeld("naaidoos")));
+  });
+  it.each<[VoorbeeldNaam, string, number, (n: Niveau) => Niveau]>([
+    ["naaidoos", "0.0", 1, (n) => ({ ...n, dragerDikte: 2 })],
+    ["luikjes", "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, dikte: 2, dragerDikte: 2 } })],
+    ["luikjes", "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, dikte: 2 }, dek: { ...n.dek!, dikte: 2 } })],
+    ["sieradendoos", "0.0", 0, (n) => ({ ...n, module: { ...(n.module as object), dikte: 2 } as Niveau["module"], dek: { ...n.dek!, dikte: 2 } })],
+  ])("%s, vak %s, niveau %i: dikte 2 = zonder (DI6)", (naam, sleutel, i, f) => {
+    expect(vergelijk(metNiveau(voorbeeld(naam), sleutel, i, f))).toBe(vergelijk(voorbeeld(naam)));
+  });
+});
+
+describe("27.23 DI2, DI3: de losse bak van 1,5 in de Naaidoos", () => {
+  const o = naaiBak(1.5);
+  it("MA1 113 × 144, MB1 116 × 50,5 (2×), MC1 144 × 50,5 (2×), met dikte 1,5", () => {
+    const r = berekenTemplate(o);
+    const k = (c: string) => r.karton.find((x) => x.code === c)!;
+    expect([k("MA1").lengte, k("MA1").breedte, k("MA1").aantal, k("MA1").dikte]).toEqual([113, 144, 1, 1.5]);
+    expect([k("MB1").lengte, k("MB1").breedte, k("MB1").aantal, k("MB1").dikte]).toEqual([116, 50.5, 2, 1.5]);
+    expect([k("MC1").lengte, k("MC1").breedte, k("MC1").aantal, k("MC1").dikte]).toEqual([144, 50.5, 2, 1.5]);
+    // de rest van de doos houdt t (geen veld)
+    expect(k("A").dikte).toBeUndefined();
+  });
+  it("de buitenmaat blijft: bekleed 116,4 × 147,4 × 50,7, speling 1,1 (V297)", () => {
+    const b = cel(o, "0.0.1").bak!;
+    expect(b.maten.bak.bekleed).toEqual(cel(voorbeeld("naaidoos"), "0.0.1").bak!.maten.bak.bekleed);
+    expect(b.maten.speling.lengte).toBeCloseTo(1.1, 9);
+    expect([b.maten.Li, b.maten.Wi, b.maten.Hi]).toEqual([113, 144, 49]);
+  });
+  it("het blok van de wand is 1,5 dik", () => {
+    const r = berekenTemplate(o);
+    const mb = r.blokken.filter((b) => b.code === "MB1");
+    expect(mb.length).toBe(2);
+    for (const b of mb) expect(Math.min(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2])).toBeCloseTo(1.5, 6);
+  });
+});
+
+describe("27.23 DI4: stuklijst en kartonindeling", () => {
+  it("de delen van 1,5 staan met dikte 1,5 in de stuklijst en op een eigen reeks vellen", () => {
+    const o = naaiBak(1.5);
+    const s = effectieveStuklijst(o, berekenTemplate(o));
+    const dikte = (c: string) => s.karton.find((x) => x.code === c)!.dikte;
+    expect([dikte("MA1"), dikte("MB1"), dikte("MC1")]).toEqual([1.5, 1.5, 1.5]);
+    for (const c of ["A", "B", "C", "K1", "K2", "K3", "SK", "ST1"]) expect(dikte(c), c).toBe(2);
+    const reeksen = grijsbordPerDikte(s);
+    expect(reeksen.map((x) => x.dikte)).toEqual([1.5, 2]);
+    const labels = (d: number) => reeksen.find((x) => x.dikte === d)!.vellen.flatMap((v) => v.aftekening.controle.map((c) => c.label));
+    expect(new Set(labels(1.5))).toEqual(new Set(["MA1", "MB11", "MB12", "MC11", "MC12"]));
+    expect(labels(2)).not.toContain("MA1");
+  });
+});
+
+describe("27.23 DI2: de steunen van niveau 2 met dikte 3 (de cel eronder wordt smaller)", () => {
+  const o = metNiveau(voorbeeld("naaidoos"), "0.0", 1, (n) => ({ ...n, dragerDikte: 3 }));
+  it("cel 0.0.0 is 142,8 breed (met t: 144,8); de melding dikteCel", () => {
+    expect(cel(o, "0.0.0").netto.breedte).toBeCloseTo(142.8, 9);
+    const m = berekenTemplate(o).meldingen.filter((x) => x.code === "dikteCel");
+    expect(m).toEqual([{ code: "dikteCel", waarden: { vak: 1, niveau: 1, dikte: 3, mm: 2, nu: 142.8, was: 144.8 } }]);
+  });
+  it("de steun blijft 118,5 × 47,5, dikte 3; papier 134,5 × 98; draagvlak 2,3", () => {
+    const st = kaart(o, "ST1");
+    expect([st.lengte, st.breedte, st.dikte]).toEqual([118.5, 47.5, 3]);
+    expect(draagvlakVan(o, "0.0.1").map((d) => Math.round(d.mm * 10) / 10)).toEqual([2.3, 2.3]);
+    const papier = berekenTemplate(o).bekleding.find((v) => v.id.startsWith("steunen"))!;
+    expect(JSON.stringify(papier)).toContain('"lengte":134.5,"breedte":98');
+  });
+  it("een dunnere drager (1,5): de cel 1 groter, geen melding (V303)", () => {
+    const dun = metNiveau(voorbeeld("naaidoos"), "0.0", 1, (n) => ({ ...n, dragerDikte: 1.5 }));
+    expect(cel(dun, "0.0.0").netto.breedte).toBeCloseTo(145.8, 9);
+    expect(berekenTemplate(dun).meldingen.some((x) => x.code === "dikteCel")).toBe(false);
+  });
+});
+
+describe("27.23, Welke dikte: dek, klep, deurtje en lade", () => {
+  it("DK3: een tussenbodem van 3 op niveau 1 van vak 1 (Naaidoos): steun 44, vloer 47,6", () => {
+    const zonder = metNiveau(voorbeeld("naaidoos"), "0.0", 0, (n) => ({ ...n, dek: { soort: "vast" } }));
+    const met = metNiveau(voorbeeld("naaidoos"), "0.0", 0, (n) => ({ ...n, dek: { soort: "vast", dikte: 3 } }));
+    expect(cel(zonder, "0.0.1").vloer).toBeCloseTo(47.6, 9);
+    expect(cel(met, "0.0.1").vloer).toBeCloseTo(47.6, 9);
+    expect(cel(zonder, "0.0.0").dek!.top).toBe(45);
+    expect(cel(met, "0.0.0").dek!.top).toBe(44);
+  });
+  it("DK5, DK9: een dichte bovenkant van 3 op vak 2 (Naaidoos): deksteun 95,5, het dek van 95,7 tot 99,1; dikte 3 in de stuklijst", () => {
+    const met = metNiveau(voorbeeld("naaidoos"), "0.1", 0, (n) => ({ ...n, dek: { soort: "vast", dikte: 3 } as Dek }));
+    const d = cel(met, "0.1.0").dek!;
+    expect(d.top).toBe(95.5);
+    expect(d.basis + d.top + 0.2).toBeCloseTo(95.7, 9);
+    const dek = berekenTemplate(met).karton.find((k) => k.code.startsWith("DK"))!;
+    expect([dek.lengte, dek.breedte, dek.dikte]).toEqual([117, 148, 3]);
+    const blok = berekenTemplate(met).blokken.find((b) => b.code === dek.code)!;
+    expect(blok.max[1] - blok.min[1]).toBeCloseTo(3, 9);
+  });
+  it("KP3, KP4, V298: een klep van 3 in de Doos met luikjes: g = 4, klep 75,5 × 84, deksteun 65,5, linnen 21,6 × 71,5", () => {
+    const met = metNiveau(voorbeeld("luikjes"), "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, dikte: 3 } }));
+    const kl = kaart(met, "KL1");
+    expect([kl.lengte, kl.breedte, kl.dikte]).toEqual([75.5, 84, 3]);
+    const k = berekenTemplate(met).modulair!.kleppen![0]!;
+    expect(k.scharniersteun!.hoogte).toBe(65.5);
+    expect(k.linnen!.breedte).toBeCloseTo(21.6, 9);
+    expect(k.linnen!.lengte).toBe(71.5);
+    expect(cel(met, "0.0.0").dek!.plaat.spleet.achter).toBe(4);
+  });
+  it("V298: een scharniersteun van 3 onder een klep van 2: ook g = 4; linnen (4 − 3,4) + 20 = 20,6", () => {
+    const met = metNiveau(voorbeeld("luikjes"), "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, dragerDikte: 3 } }));
+    expect(kaart(met, "KL1").breedte).toBe(84);
+    expect(kaart(met, "KL1").dikte).toBeUndefined();
+    expect(berekenTemplate(met).modulair!.kleppen![0]!.linnen!.breedte).toBeCloseTo(20.6, 9);
+    expect(kaart(met, "KS1").dikte).toBe(3);
+  });
+  it("DT3, DT4, V299: een deurtje van 3: 64 × 53, linnen 24 × 49", () => {
+    const met = metNiveau(voorbeeld("luikjes"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, dikte: 3 } }));
+    const de = kaart(met, "DE1");
+    expect([de.lengte, de.breedte, de.dikte]).toEqual([64, 53, 3]);
+    const d = berekenTemplate(met).modulair!.deuren![0]!;
+    expect([d.linnen.breedte, d.linnen.lengte]).toEqual([24, 49]);
+    expect(d.spleet.bekleed).toBe(4);
+  });
+  it("LC3: een lade van 1,5 in de Sieradendoos: buiten gelijk, bodem 250 × 157, zijwand 157 × 37,5", () => {
+    const met = metNiveau(voorbeeld("sieradendoos"), "0.0", 0, (n) => ({ ...n, module: { ...(n.module as object), dikte: 1.5 } as Niveau["module"] }));
+    const lb = kaart(met, "LB1");
+    const lz = kaart(met, "LZ1");
+    const lv = kaart(met, "LV1");
+    expect([lb.lengte, lb.breedte, lb.dikte]).toEqual([250, 157, 1.5]);
+    expect([lz.lengte, lz.breedte, lz.dikte]).toEqual([157, 37.5, 1.5]);
+    expect([lv.lengte, lv.breedte]).toEqual([253, 37.5]);
+    expect(cel(met, "0.0.0").lade!.maten.diepte).toBe(cel(voorbeeld("sieradendoos"), "0.0.0").lade!.maten.diepte);
+  });
+  it("MR18: met een losse bak van 1,5 is de kleinste hoogte 17,7 (met t: 18,2); een niveau van 18,1 past alleen met 1,5", () => {
+    expect(kleinsteNiveauhoogte(1.5, 0.2)).toBeCloseTo(17.7, 9);
+    // niveau 1 van vak 1 zo hoog dat niveau 2 (met de losse bak) netto 18,1 hoog is (tussen 17,7 en 18,2)
+    const hoog = (o: Ontwerp) => metNiveau(o, "0.0", 0, (n) => ({ ...n, hoogte: { waarde: 82.1, bron: "gebruiker", status: "vastgezet" } }));
+    const fout = (o: Ontwerp) => kaderFouten(o).filter((f) => f.code === "niveauhoogte" || f.code === "bakhoogte").map((f) => [f.code, f.waarden.min]);
+    expect(cel(hoog(naaiBak(1.5)), "0.0.1").netto.hoogte).toBeCloseTo(18.1, 9);
+    expect(fout(hoog(naaiBak(1.5)))).toEqual([]);
+    expect(fout(hoog(voorbeeld("naaidoos")))).not.toEqual([]);
+  });
+  it("MG5: een magneet 10 × 10 × 1,5 in een dekseltje van 1,5: 1,5 − 1,5 = 0 < 0,5: melding; met t (2): geen", () => {
+    const tedik = (o: Ontwerp) => berekenTemplate(o).meldingen.filter((m) => m.code === "magneet-te-dik");
+    const theedoos = voorbeeld("theedoosMagneet");
+    expect(tedik(theedoos)).toEqual([]);
+    const dun = metNiveau(theedoos, "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, dikte: 1.5 } }));
+    expect(tedik(dun)).toEqual([{ code: "magneet-te-dik", waarden: { rest: 0, minimum: 0.5 } }]);
+  });
+});
+
+describe("27.23 gegevensmodel (G21): het bestand", () => {
+  it("de velden blijven bewaard na opslaan en openen", () => {
+    let o = naaiBak(1.5);
+    o = metNiveau(o, "0.0", 1, (n) => ({ ...n, dragerDikte: 3 }));
+    o = { ...o, looprichting: { "karton:A": "x" }, tegenkasjeren: ["dek.bak.1.onder"] };
+    const terug = leesOntwerp(schrijfOntwerp(o));
+    expect("ontwerp" in terug ? terug.ontwerp : terug).toMatchObject({ looprichting: { "karton:A": "x" }, tegenkasjeren: ["dek.bak.1.onder"] });
+    const t = ("ontwerp" in terug ? terug.ontwerp : terug) as Ontwerp;
+    const n = t.modulair!.ruimte.inhoud["0.0"]![1]!;
+    expect(n.dragerDikte).toBe(3);
+    expect((n.module as { dikte?: number }).dikte).toBe(1.5);
+  });
+});
+
+/** De Lege basisdoos met een dek in vak 1 (V309: een kaart van `herzien`). */
+const legeMetDek = (dek: Dek, extra: Partial<Ontwerp> = {}): Ontwerp => {
+  const o = voorbeeld("leeg");
+  const m = o.modulair!;
+  return { ...o, ...extra, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { "0.0": [{ dek }] } } } };
+};
+const indeling = (o: Ontwerp) => {
+  const k = grijsbordKeuze(o.grijsbord, o.template, o.looprichting);
+  return grijsbordPerDikte(effectieveStuklijst(o, berekenTemplate(o)), k.formaten, k.instelling).flatMap((x) => x.vellen);
+};
+const plaatsVan = (o: Ontwerp, label: string) => {
+  for (const v of indeling(o)) for (const d of v.aftekening.delen) if (d.deel.label === label) return { vel: v.naam, gedraaid: d.gedraaid };
+  throw new Error(`geen ${label}`);
+};
+const papierVan = (o: Ontwerp) => berekenPapier(o, berekenTemplate(o));
+
+describe("27.23 LP1: de looprichting per deel", () => {
+  it("V304: karton is vrij; zonder keuze dezelfde indeling als 0.9.1", () => {
+    expect(plaatsVan(voorbeeld("leeg"), "A")).toEqual({ vel: "A5", gedraaid: true });
+    expect(plaatsVan({ ...voorbeeld("leeg"), looprichting: { "karton:A": "vrij" } }, "A")).toEqual({ vel: "A5", gedraaid: true });
+  });
+  it("A vastgezet op x: op A5 met de lengte langs de looprichting van het vel (N21)", () => {
+    expect(plaatsVan({ ...voorbeeld("leeg"), looprichting: { "karton:A": "x" } }, "A")).toEqual({ vel: "A5", gedraaid: true });
+  });
+  it("A vastgezet op y: niet gedraaid; 200 past niet in de breedte van A5 (148): op A4", () => {
+    expect(plaatsVan({ ...voorbeeld("leeg"), looprichting: { "karton:A": "y" } }, "A")).toEqual({ vel: "A4", gedraaid: false });
+  });
+  it("P1 (kruis, 382 × 312): de app kiest y (H5); vastgezet op x krijgt het deel x", () => {
+    const p1 = (o: Ontwerp) => papierVan(o).flatMap((r) => r.keuzes.flatMap((k) => k.optie.delen)).find((d) => d.label === "P1")!;
+    expect([p1(voorbeeld("leeg")).id, p1(voorbeeld("leeg")).looprichting]).toEqual(["bak.buiten:kruis", "y"]);
+    expect(p1({ ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "x" } }).looprichting).toBe("x");
+    expect(p1({ ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "vrij" } }).looprichting).toBeNull();
+  });
+});
+
+describe("27.23 LP3: de melding looprichtingDwars", () => {
+  const meldingen = (o: Ontwerp) => [...berekenTemplate(o).meldingen, ...papierVan(o).flatMap((r) => r.meldingen)].filter((m) => m.code === "looprichtingDwars");
+  it("P1 vastgezet op x: 382 > 150 en dwars op zijn vouwlijn: melding", () => {
+    expect(meldingen({ ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "x" } })).toEqual([{ code: "looprichtingDwars", waarden: { deel: "P1" } }]);
+  });
+  it("P1 op y (zoals de app) of vrij: geen melding", () => {
+    expect(meldingen({ ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "y" } })).toEqual([]);
+    expect(meldingen({ ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "vrij" } })).toEqual([]);
+  });
+  it("KL1 van de Doos met luikjes (75,5 × 85) dwars op het scharnier: geen melding (85 < 150)", () => {
+    expect(meldingen({ ...voorbeeld("luikjes"), looprichting: { "karton:KL1": "y" } })).toEqual([]);
+  });
+  it("V305: een klep van de Lege basisdoos (langer dan 150) dwars op haar scharnier: melding; langs: geen", () => {
+    const o = legeMetDek({ soort: "klep" });
+    const kl = kaart(o, "KL1");
+    expect(Math.max(kl.lengte, kl.breedte)).toBeGreaterThan(150);
+    expect(meldingen({ ...o, looprichting: { "karton:KL1": "y" } })).toEqual([{ code: "looprichtingDwars", waarden: { deel: "KL1" } }]);
+    expect(meldingen({ ...o, looprichting: { "karton:KL1": "x" } })).toEqual([]);
+  });
+});
+
+describe("27.23 TG1, TG2: tegenkasjeren", () => {
+  const p2 = (vlakken: string, papier: string | null) => ({ papier, vlakken, methode: "automatisch" as const });
+  const metBekleding = (o: Ontwerp, extra: { papier: string | null; vlakken: string; methode: "automatisch" }[]): Ontwerp => ({ ...o, bekleding: [...(o.bekleding ?? []), ...extra] });
+  const krom = (o: Ontwerp) => berekenTemplate(o).meldingen.filter((m) => m.code === "kromTrekken");
+  const dicht = () => metBekleding(legeMetDek({ soort: "vast" }), [p2("dek.bak.1.boven", "p2"), p2("dek.bak.1.onder", null)]);
+  it("de dichte bovenkant (198 × 128 = 253,44 cm²) met papier boven en niet onder: melding", () => {
+    expect([kaart(dicht(), "DK1").lengte, kaart(dicht(), "DK1").breedte]).toEqual([198, 128]);
+    expect(krom(dicht())).toEqual([{ code: "kromTrekken", waarden: { deel: "DK1", vlak: "dek.bak.1.onder" } }]);
+  });
+  it("beide kanten kaal of beide bekleed: geen melding", () => {
+    expect(krom(legeMetDek({ soort: "vast" }))).toEqual([]);
+    expect(krom(metBekleding(legeMetDek({ soort: "vast" }), [p2("dek.bak.1.boven", "p2"), p2("dek.bak.1.onder", "p2")]))).toEqual([]);
+  });
+  it("TG2: met Tegenkasjeren geen melding, en kraftpapier 194 × 124 bij de hulpmiddelen (V308)", () => {
+    const o = { ...dicht(), tegenkasjeren: ["dek.bak.1.onder"] };
+    expect(krom(o)).toEqual([]);
+    expect(berekenTemplate(o).hulpmiddelen?.filter((h) => h.code === "kraft")).toEqual([{ code: "kraft", lengte: 194, breedte: 124, aantal: 1 }]);
+    expect(berekenTemplate(dicht()).hulpmiddelen?.some((h) => h.code === "kraft") ?? false).toBe(false);
+  });
+  it("de dichte bovenkant van de Doos met luikjes (DK1 76,5 × 88 = 67,32 cm²) zonder papier onder: geen melding", () => {
+    const o = metBekleding(voorbeeld("luikjes"), [p2("dek.bak.3.boven", "p2"), p2("dek.bak.3.onder", null)]);
+    expect([kaart(o, "DK1").lengte, kaart(o, "DK1").breedte]).toEqual([76.5, 88]);
+    expect(krom(o)).toEqual([]);
+  });
+  it("V309: een oude kaart krijgt geen melding en geen kraftpapier", () => {
+    const o1 = { ...voorbeeld("leeg"), template: "o1" } as Ontwerp;
+    expect(materiaalVan({ ...o1, tegenkasjeren: ["x"] }, berekenTemplate(dicht()))).toEqual({ meldingen: [], hulpmiddelen: [] });
+  });
+});

@@ -42,6 +42,11 @@ export interface Plaat extends Karton {
    * "Achterkant lade" als het front met de halve maan een eigen code heeft (LH). Zonder: de naam van de code.
    */
   naam?: string;
+  /**
+   * H27.23, DI4 (bouwplan 0.9, 0.9.2): de eigen dikte van dit deel (een module of drager met een eigen dikte). Zonder:
+   * t van het ontwerp; de stuklijst neemt haar over (`Stukregel.dikte`, E6).
+   */
+  dikte?: number;
 }
 
 /**

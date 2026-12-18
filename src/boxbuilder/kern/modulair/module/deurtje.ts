@@ -120,13 +120,12 @@ function aanslagMetUitstek(d: NonNullable<CelMaten["deur"]>, a: ReturnType<typeo
 export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: number): void {
   if (cellen.length === 0) return;
   const ts = schotDikte(t, p);
-  const g = deurSpleet(t);
   const groepen: { sleutel: string; cellen: DeurCel[] }[] = [];
   for (const c of cellen) {
     const d = c.cel.deur!;
     const greep = dekGreep(d.bron.greep);
     const a = aanslagVan(d);
-    const sleutel = [d.kant, d.plaat.lengte, d.plaat.hoogte, d.bron.scharnier, greep, greep === "knop" ? JSON.stringify(knopMaat(d.bron.knop)) : "", a.lengte, a.hoogte, JSON.stringify(d.bron.magneet ?? null)].join("|");
+    const sleutel = [d.kant, d.plaat.lengte, d.plaat.hoogte, d.bron.scharnier, greep, greep === "knop" ? JSON.stringify(knopMaat(d.bron.knop)) : "", a.lengte, a.hoogte, JSON.stringify(d.bron.magneet ?? null), d.bron.dikte ?? ""].join("|");
     const x = groepen.find((y) => y.sleutel === sleutel);
     if (x) x.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -138,6 +137,10 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     const code = `DE${nr}`;
     const aCode = `AS${nr}`;
     const eerste = gr.cellen[0]!.cel.deur!;
+    // H27.23, DI1, DT3: de eigen dikte van het deurtje (td); de spleet g = td + 1. De wand en de aanslag houden t (V300).
+    const eigenDikte = eerste.bron.dikte;
+    const td = eigenDikte ?? t;
+    const g = deurSpleet(td);
     const L = eerste.plaat.lengte;
     const H = eerste.plaat.hoogte;
     const scharnier: DeurScharnier = eerste.bron.scharnier === "rechts" ? "rechts" : "links";
@@ -169,7 +172,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       const X0 = links ? gb.x0 + p + g + p : gb.x1 - p - g - p - L;
       const Y0 = (gb.y0 + gb.y1) / 2 - H / 2;
       const blok = `${code}${letter(e)}`;
-      const deurBlok = wandBlok(w, blok, code, GROEP_DEK, [X0, X0 + L], [Y0, Y0 + H], [0, t]);
+      const deurBlok = wandBlok(w, blok, code, GROEP_DEK, [X0, X0 + L], [Y0, Y0 + H], [0, td]);
       uit.blokken.push(deurBlok);
       deurIds.push(blok);
       const blokken = [blok];
@@ -197,12 +200,12 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       const ym = Y0 + H / 2;
       if (greep === "lipje") {
         const dl = LIPJE.dikte;
-        const vrij = LIPJE.vrij - (t + 2 * p);
+        const vrij = LIPJE.vrij - (td + 2 * p);
         const Yl: [number, number] = [ym - LIPJE.breedte / 2, ym + LIPJE.breedte / 2];
         const lip = (deel: string, X: [number, number], D: [number, number]): Blok3D => ({ ...wandBlok(w, `lipje.${blok}.${deel}`, "lipje", GROEP_LIPJE, X, Yl, D), materiaal: "papier", volgt: blok });
         const lipjes = [
-          lip("onder", [rand - s * LIPJE.lijm, rand], [t, t + dl]),
-          lip("rand", [rand + s * p, rand + s * (p + dl)], [-p - dl, t + dl]),
+          lip("onder", [rand - s * LIPJE.lijm, rand], [td, td + dl]),
+          lip("rand", [rand + s * p, rand + s * (p + dl)], [-p - dl, td + dl]),
           lip("boven", [rand - s * vrij, rand], [-p - dl, -p]),
         ];
         uit.blokken.push(...lipjes);
@@ -235,7 +238,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       const wandId = WANDPLAAT[kant];
       const sfx = e ? `.${e + 1}` : "";
       for (const zijde of ["buiten", "binnen"] as const) {
-        const D: [number, number] = zijde === "buiten" ? [-0.4, 0] : [t, t + 0.4];
+        const D: [number, number] = zijde === "buiten" ? [-0.4, 0] : [td, td + 0.4];
         const sid = `${id}.scharnier.${zijde}${sfx}`;
         const strook = (deel: string, X: [number, number], volgt: string): Blok3D => ({ ...wandBlok(w, `${sid}:${deel}`, "scharnier", `scharnier-${zijde}`, X, Ys, D), materiaal: "papier", volgt });
         uit.linnenScharnieren.push({
@@ -259,7 +262,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       (uit.plan.openingen ??= []).push({ kant, pad: c.cel.pad, z0: gb.y0, z1: gb.y1, wand: d.wand, strookOnder: 0, strookBoven: 0, soort: "gat", gebied: gb, scharnier });
     });
     // DT3: het karton van het deurtje; DT5: de aanslag
-    uit.karton.push({ ...plaat(code, L, H, "in"), exact: { lengte: eerste.plaat.exact.lengte, breedte: eerste.plaat.exact.hoogte }, aantal: n });
+    uit.karton.push({ ...plaat(code, L, H, "in"), exact: { lengte: eerste.plaat.exact.lengte, breedte: eerste.plaat.exact.hoogte }, aantal: n, ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
     uit.karton.push({ ...plaat(aCode, soort.aanslag.lengte, a0.hoogte, "in"), exact: u0 ? { lengte: u0.lengte, breedte: a0.exact.breedte } : a0.exact, aantal: n, ...(vormKarton ? { vorm: vormKarton } : {}) });
     // DT6, N54: een eigen vel buiten (omslag 15 aan de drie vrije randen, geen omslag aan de scharnierrand) en een spiegel
     // binnen, 2 van de rand
@@ -276,11 +279,11 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     const buitenZijde = k0;
     const binnenZijde = TEGENOVER[k0];
     uit.bekleding.push(
-      vlak(`${id}.buiten`, "buiten", "vrij-plaat", { Lo: L, Wo: t, Ho: H }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [buitenZijde, "boven", "onder", vrijeZijde(k0)] })), "plaatBekleden", {
+      vlak(`${id}.buiten`, "buiten", "vrij-plaat", { Lo: L, Wo: td, Ho: H }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [buitenZijde, "boven", "onder", vrijeZijde(k0)] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         extra: { plaat: { lengte: L, breedte: H, omslag: 15, zonderOmslag: scharnier } },
       }),
-      vlak(`${id}.binnen`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: t, Ho: H - 4 }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [binnenZijde] })), "plaatBekleden", {
+      vlak(`${id}.binnen`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: H - 4 }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [binnenZijde] })), "plaatBekleden", {
         extra: { plaat: { lengte: L - 4, breedte: H - 4, omslag: 0 } },
       }),
       // V101 (voorstel): de aanslag bekleed als een steun (MR2): papier (lengte + 2 × 8) × (2 × breedte + t), over de rand

@@ -1178,7 +1178,7 @@
   const aantalDelen = $derived(alleDelen.reduce((s, r) => s + r.aantal, 0));
   const kartonDm2 = $derived(Math.round(alleDelen.reduce((s, r) => s + r.lengte * r.breedte * r.aantal, 0) / 1000) / 10);
   const grijsbord = $derived.by(() => {
-    const k = grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template);
+    const k = grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template, staat.ontwerp.looprichting);
     return grijsbordPerDikte(stuklijst, k.formaten, k.instelling);
   });
   const aantalVellen = $derived(grijsbord.reduce((s, x) => s + x.vellen.length, 0));

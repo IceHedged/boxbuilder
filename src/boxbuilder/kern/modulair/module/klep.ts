@@ -4,10 +4,10 @@ import { plaat } from "../../bouwstenen/karton";
 import { schotDikte } from "../../bouwstenen/schotten";
 import { blokTussen, type Blok3D, type Vec3 } from "../../ruimte";
 import { STROOK_PER_KANT, type LinnenScharnier } from "../../scharnieren";
-import { type CelMaten } from "../cellen";
+import { type CelMaten, klepDikte } from "../cellen";
 import type { Kant } from "../boom";
 import { dekGreep, knopMaat, LIPJE } from "../grepen";
-import { type Steun } from "../steun";
+import { type Steun, steunTs } from "../steun";
 import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
 import { rondKarton } from "../../afronden";
 import { moduleMagneet } from "./vanger";
@@ -50,7 +50,7 @@ export function klepHoek(H: number, g: number, T: number): number {
 /**
  * H27, KP2–KP7, GP1–GP4 (bouwplan 0.8.6): de dekseltjes en kleppen. Het karton (DK6, KP3) en de deksteunen (DK5, KP5,
  * KP8) komen uit cellen.ts. Een dekseltje ligt midden in zijn vak; een klep ligt aan de scharnierzijde op de spleet
- * g = t + 1 (H11.3). Het dek ligt op de beklede deksteunen (hun bovenkant + 2p). Gelijke dekseltjes of kleppen zijn één
+ * g = t + 1 (H11.3; DI1: t = de dikste van klep en scharniersteun). Het dek ligt op de beklede deksteunen (hun bovenkant + 2p). Gelijke dekseltjes of kleppen zijn één
  * soort (× n). De scharniersteun (KP4) hoort bij de klep; het linnen ligt onder het papier van de onderzijde (KP6).
  */
 export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: number) => string, t: number, p: number): void {
@@ -62,7 +62,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null)].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? ""].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -85,9 +85,14 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const kant: Kant | undefined = bron.soort === "klep" ? (bron.kant ?? "achter") : undefined;
     const ks0 = deksteunen(eerste).find((s) => s.scharnier);
     const ksCode = ks0 ? `KS${++nr.ks}` : undefined;
+    // H27.23, DI1, KP3: de eigen dikte van de klep (td) en van haar scharniersteun (V298); de spleet g = de dikste + 1
+    const eigenDikte = bron.dikte;
+    const td = eigenDikte ?? t;
+    const spleet = klepDikte(bron, t) + 1;
+    const tsKs = ks0 ? steunTs(ks0, t, p) : ts;
     // KP4, BB8: de strook = de spleet tussen klep en scharniersteun (g − ts) + 2 × 10; lengte = de klep − 4
     const langsX = kant === "achter" || kant === "voor";
-    const linnen = kant ? { breedte: t + 1 - ts + 2 * STROOK_PER_KANT, lengte: (langsX ? L : B) - 4 } : undefined;
+    const linnen = kant ? { breedte: spleet - tsKs + 2 * STROOK_PER_KANT, lengte: (langsX ? L : B) - 4 } : undefined;
     const soort: KlepSoort = {
       id,
       soort: bron.soort as KlepSoort["soort"],
@@ -123,7 +128,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       const Z0 = o[2] + z0;
       const y0 = o[1] + dm.basis + dm.top + 2 * p;
       const blok = `${code}${letter(e)}`;
-      const plaatBlok = blokTussen(blok, code, GROEP_DEK, [X0, y0, Z0], [X0 + L, y0 + t, Z0 + B]);
+      const plaatBlok = blokTussen(blok, code, GROEP_DEK, [X0, y0, Z0], [X0 + L, y0 + td, Z0 + B]);
       // DK10, KP5: de deksteunen waarop het dek rust (de bovenkant van hun papier onder het papier van het dek)
       const dragers = uit.blokken
         .filter((z) => (z.groep === GROEP_STEUN || z.groep === "schot") && Math.abs(z.max[1] + 2 * p - y0) < 1e-6)
@@ -176,7 +181,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         const mz = (Z0 + Z0 + B) / 2;
         const afstand = LIPJE.vrij;
         const midden: [number, number] = !kant ? [mx, mz] : vrij === "voor" ? [mx, Z0 + B - afstand] : vrij === "achter" ? [mx, Z0 + afstand] : vrij === "rechts" ? [X0 + L - afstand, mz] : [X0 + afstand, mz];
-        const kb = knopBlok(`knop.${blok}`, [midden[0], y0 + t + p, midden[1]], 1, 1, knop, blok);
+        const kb = knopBlok(`knop.${blok}`, [midden[0], y0 + td + p, midden[1]], 1, 1, knop, blok);
         uit.blokken.push(kb);
         blokken.push(kb.id);
       }
@@ -187,11 +192,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         const draai = `klep.${c.cel.pad}`;
         // KP7: tot 100°; KP8 (voorstel): een klep die lager ligt voor haar knop, tot zij tegen de bovenrand van de wand
         // rust (de wand: Hr boven de beklede bodem, met het papier over de rand)
-        const hoek = dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), t + 1, t + 2 * p) : KLEP_HOEK;
+        const hoek = dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK;
         uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek, volgorde: 0, module: true });
         // KP4: de strook linnen: 10 onder de klep (onder het papier van de onderzijde, KP6), de spleet, en 10 op de
         // binnenkant van de scharniersteun
-        uit.linnenScharnieren.push(klepStrook(`${id}.scharnier${e ? `.${e + 1}` : ""}`, `${id}.linnen`, plaatBlok, ksBlok, kant, linnen, { punt, richting: as.map(Math.abs) as Vec3 }, draai, t + 1 - ts, p));
+        uit.linnenScharnieren.push(klepStrook(`${id}.scharnier${e ? `.${e + 1}` : ""}`, `${id}.linnen`, plaatBlok, ksBlok, kant, linnen, { punt, richting: as.map(Math.abs) as Vec3 }, draai, spleet - tsKs, p));
       } else {
         // KP2, MR29: een dekseltje gaat recht omhoog, na het deksel of de kast, tot boven de bovenrand van de wand
         const boven = o[1] + c.Hr;
@@ -209,27 +214,27 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     });
     if (venster) soort.venster = venster;
     // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
-    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}) });
+    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
     // VN4: de folie bij de hulpmiddelen
     if (venster?.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: n });
-    if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n });
+    if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n, ...(ks0.dikte !== undefined ? { dikte: ks0.dikte } : {}) });
     // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
     // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
     uit.bekleding.push(
-      vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: t, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
+      vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         extra: { plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}) } },
       }),
-      vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: t, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
+      vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt
     if (ks0 && ksCode) {
       uit.bekleding.push(
-        vlak(`${id}.scharniersteun`, "schotten", "schotpapier", { Lo: ks0.lengte, Wo: ts, Ho: ks0.hoogte }, ksIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
+        vlak(`${id}.scharniersteun`, "schotten", "schotpapier", { Lo: ks0.lengte, Wo: tsKs, Ho: ks0.hoogte }, ksIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
           zichtbaar: "open",
-          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + t, aantal: n }] },
+          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + (ks0.dikte ?? t), aantal: n }] },
         }),
       );
       // DR4: een scharniersteun die een richel is, gaat op de mal (zoals de richels)

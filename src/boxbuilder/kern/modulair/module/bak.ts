@@ -18,6 +18,10 @@ export function bouwBakken(bakken: BakVerzameld[], uit: ModuleDelen, bakId: (k: 
     const codes = { A: `MA${nr}`, B: `MB${nr}`, C: `MC${nr}` };
     const bak = b.maten.bak;
     const n = b.exemplaren.length;
+    // H27.23, DI1, DI3: de eigen dikte van de bak (wanden en bodem); de schotten erin houden t (V300)
+    const eigenDikte = b.exemplaren[0]!.cel.bak!.bron.dikte;
+    const td = eigenDikte ?? t;
+    const metDikte = <T extends object>(x: T): T => (eigenDikte !== undefined ? { ...x, dikte: eigenDikte } : x);
     // GP3, V25, V86 (stap K): de duimuitsparing in het midden van de bovenrand van de twee korte wanden (MR20: waar de
     // lussen zitten); past zij niet (OP3), dan geen uitsparing: de kaderregel (straalPast) meldt het
     const kortLangsZ = bak.A.lengte >= bak.A.breedte;
@@ -25,7 +29,7 @@ export function bouwBakken(bakken: BakVerzameld[], uit: ModuleDelen, bakId: (k: 
     const wandB = b.duim !== undefined && kort === "B" ? maanPlaat({ code: codes.B, ...bak.B, aantal: 2 * n }, b.duim) : undefined;
     const wandC = b.duim !== undefined && kort === "C" ? maanPlaat({ code: codes.C, ...bak.C, aantal: 2 * n }, b.duim) : undefined;
     const duimPlaat = wandB ?? wandC;
-    uit.karton.push({ code: codes.A, ...bak.A, aantal: n }, wandB ?? { code: codes.B, ...bak.B, aantal: 2 * n }, wandC ?? { code: codes.C, ...bak.C, aantal: 2 * n });
+    uit.karton.push(metDikte({ code: codes.A, ...bak.A, aantal: n }), metDikte(wandB ?? { code: codes.B, ...bak.B, aantal: 2 * n }), metDikte(wandC ?? { code: codes.C, ...bak.C, aantal: 2 * n }));
     const soort: BakSoort = { id, gastheer: gastId(b.gast), schuif: b.schuif, lussen: b.lussen, ...(duimPlaat ? { duim: b.duim! } : {}), codes, maten: b.maten, exemplaren: [] };
     const alleIds: string[] = [];
     const schotIds: string[] = [];
@@ -38,7 +42,7 @@ export function bouwBakken(bakken: BakVerzameld[], uit: ModuleDelen, bakId: (k: 
       // bakBlokken zet de bak met zijn midden op x = z = 0
       const dx = ex.hoek[0] + bak.karton.lengte / 2;
       const dz = ex.hoek[2] + bak.karton.breedte / 2;
-      const eigen = verschuif(bakBlokken(bak, t, 0, 0, GROEP_LOSSE_BAK, segment), [dx, ex.hoek[1], dz]).map((z): Blok3D => {
+      const eigen = verschuif(bakBlokken(bak, td, 0, 0, GROEP_LOSSE_BAK, segment), [dx, ex.hoek[1], dz]).map((z): Blok3D => {
         const id = `${naam[z.id]}${sfx}`;
         const code = codes[z.code as "A" | "B" | "C"];
         // GP3: een korte wand met de duimuitsparing is een prisma met de vorm van de plaat (B dwars op z, C dwars op x)
