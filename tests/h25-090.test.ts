@@ -1051,7 +1051,8 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
 
   it("G25: de voorvoegsels van de latere rondes zijn vrij; die van 0.9.0 staan alleen in 25.13, 28.12, 28.13 en de stand", () => {
     // ronde 0.9.1 (versie 0.9.2): DI, LP en TG staan in 27.23, 27.24 en de stand 0.9.2 (G25 daarvan: tests/h27-092.test.ts)
-    const LATER = ["VO", "LI", "GL", "KT", "VZ", "SF", "VL", "DH", "LW", "VV", "SPI", "BE", "VM", "LN", "LR", "FP", "LK", "SI", "TO", "ZN", "LO", "EG", "OZ"];
+    // ronde 0.9.2 (versie 0.9.3): LI, GL, KT, VZ, SF, VL, DH en LW staan in 27.25, 27.26 en de stand 0.9.3 (tests/h27-093.test.ts)
+    const LATER = ["VO", "VV", "SPI", "BE", "VM", "LN", "LR", "FP", "LK", "SI", "TO", "ZN", "LO", "EG", "OZ"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");
