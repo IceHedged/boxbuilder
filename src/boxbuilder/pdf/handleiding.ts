@@ -190,7 +190,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               ...(naamBuiten ? { naamBuiten } : {}),
               ...(ht6 ? { ht6: ht6Van(tk, voet) } : {}),
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
-              ...(ht6 ? { looprichting: true } : {}),
+              ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
             },
             r.papier.kleur,
           ),
@@ -248,7 +248,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               // HT6 (0.9.0): `stukLetter` staat alleen aan voor de kaarten met `herzien` (grijsbordKeuze)
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
-              ...(instelling.stukLetter ? { looprichting: true } : {}),
+              ...(instelling.stukLetter ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten

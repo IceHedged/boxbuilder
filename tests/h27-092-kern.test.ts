@@ -21,6 +21,7 @@ import { handelingVan } from "../src/boxbuilder/ui/geschiedenis";
 import { readFileSync } from "node:fs";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { handleidingLui } from "../src/boxbuilder/pdf/handleiding";
 import { klepSteunHoek } from "../src/boxbuilder/kern/modulair/modules";
 import { frontBlokken } from "../src/boxbuilder/kern/instructie/samenvoegen";
 import { blokTussen } from "../src/boxbuilder/kern/ruimte";
@@ -404,6 +405,15 @@ describe("27.23 DI4, V314 (stap G, blinde lezer G-1): NODIG noemt de eigen dikte
     expect(van("MA1")).toEqual([1.5]);
     expect(van("A")).toEqual([undefined]);
     expect(karton.filter((k) => k.code === "A").every((k) => !("dikte" in k))).toBe(true);
+  });
+  it("de stappagina: \"3 mm dik\" op een eigen regel onder TB1 (breekt niet over twee regels)", () => {
+    const o = voorbeeld("materiaal");
+    const p = handleidingLui(o, berekenTemplate(o), "nl").paginas.find((x) => x.titel.endsWith("tegenkasjeren"))!;
+    const regels = [...p.maak().matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!);
+    const i = regels.findIndex((r) => r.startsWith("TB1 ") && r.includes("117 × 148"));
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(regels[i]).not.toContain("dik");
+    expect(regels[i + 1]).toBe("3 mm dik");
   });
   it("zonder eigen dikte: geen dikte in NODIG (DI6)", () => {
     const o = voorbeeld("leeg");

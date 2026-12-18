@@ -53,6 +53,8 @@ export interface AftekenTeksten {
    * looprichting x of y krijgt een pijl met het teken ≋ (`Opmaak.pijlen`).
    */
   looprichting?: boolean;
+  /** LP2 (stap H): de naam van de pijl in de legenda bovenaan, alleen op een vel met een pijl ("looprichting"). */
+  looprichtingNaam?: string;
 }
 
 /** HT6 d (V249): de lucht tussen een maat en de velrand en tussen twee maten (mm op het papier). */
@@ -299,7 +301,8 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     namen.push({ label: d.label, midden, kader: l.kader, leider: l.leider ?? { van: l.anker, naar: dichtstePunt(l.kader, l.anker) } });
   }
   const pijlen = t.looprichting ? plaatsPijlen(a, P, s, { x: vlak.x, y: vlak.y, b: velB, h: velH }, namen, snijlijnen) : [];
-  pl.vast.push(...pijlen.map((p) => p.kader));
+  // BC39: geen maat op een pijl en geen verwijslijn door een pijl
+  if (pijlen.length) pl.hindernissen = pijlen.map((p) => p.kader);
   const segmentTekst = (sg: Segment) => (sg.schuin ? `${g(Math.abs(sg.dx))} × ${g(Math.abs(sg.dy))}` : g(sg.lengte));
   // H6, R4: alleen lange snijlijnen (20 mm of langer) krijgen hun maat op de hoofdtekening; korte stukken
   // staan in een inzet. Korte lijnen eerst: die hebben de minste ruimte.
@@ -360,11 +363,14 @@ function plaatsPijlen(a: Aftekening, P: (p: Punt) => Punt, s: number, vel: Kader
     { x: k.x + k.b, y: k.y + k.h },
     { x: k.x, y: k.y + k.h },
   ];
-  const vrij = (k: Kader) =>
-    k.x >= vel.x + LUCHT && k.y >= vel.y + LUCHT && k.x + k.b <= vel.x + vel.b - LUCHT && k.y + k.h <= vel.y + vel.h - LUCHT &&
+  // naast de naam mag de pijl ook rechts van of onder het vel liggen (een vel op de maat van het deel), niet voorbij de
+  // rechterkolom en niet in de voet van de pagina
+  const ruim: Kader = { x: vel.x, y: vel.y, b: Math.min(vel.b + 20, KOLOM.x - 4 - vel.x), h: Math.min(vel.h + 20, PAGINA.h - 14 - vel.y) };
+  const vrij = (k: Kader, g: Kader = vel) =>
+    k.x >= g.x + LUCHT && k.y >= g.y + LUCHT && k.x + k.b <= g.x + g.b - LUCHT && k.y + k.h <= g.y + g.h - LUCHT &&
     !namen.some((n) => overlappen(k, n.kader, LUCHT)) &&
     !uit.some((p) => overlappen(k, p.kader, LUCHT)) &&
-    !lijnen.some(([p, q]) => lijnRaaktKader(p, q, { x: k.x - LUCHT / 2, y: k.y - LUCHT / 2, b: k.b + LUCHT, h: k.h + LUCHT }));
+    !lijnen.some(([p, q]) => lijnRaaktKader(p, q, { x: k.x - LUCHT, y: k.y - LUCHT, b: k.b + 2 * LUCHT, h: k.h + 2 * LUCHT }));
   for (const [i, { d, kader, contour }] of delenOpPagina.entries()) {
     const lr = d.deel.looprichting ?? d.deel.uitslag?.looprichting ?? null;
     if (lr !== "x" && lr !== "y") continue;
@@ -401,7 +407,7 @@ function plaatsPijlen(a: Aftekening, P: (p: Punt) => Punt, s: number, vel: Kader
         ];
         for (const m of ring) {
           const k = kaderVan(m, liggend);
-          if (!vrij(k) || anderen.some((x) => overlappen(k, x))) continue;
+          if (!vrij(k, ruim) || anderen.some((x) => overlappen(k, x))) continue;
           plek = { label: d.label, midden: m, liggend, kader: k, naast: true };
           break;
         }
@@ -648,6 +654,11 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     if (soort === "papier") uit.push(`<rect x="${lx}" y="${y - 2}" width="8" height="4" fill="${papierKleur}" fill-opacity="0.35" stroke="#999" stroke-width="0.1"/>`);
     uit.push(tekst(lx + 10, y + 0.8, naam));
     lx += 12 + naam.length * 1.25;
+  }
+  // LP2 (stap H, de controle van de pagina's): de pijl met ≋ in de legenda, als het vel er een heeft
+  if (opmaak.pijlen.length && t.looprichtingNaam) {
+    uit.push(pijlSvg({ label: "", midden: { x: lx + PIJL_LENGTE / 2, y: 19 }, liggend: true, kader: { x: lx, y: 19 - PIJL_TEKEN / 2, b: PIJL_LENGTE, h: PIJL_TEKEN }, naast: false }).replace(' data-deel=""', ' data-legenda="looprichting"'));
+    uit.push(tekst(lx + PIJL_LENGTE + 2, 19.8, t.looprichtingNaam));
   }
 
   // H6, R7: geen afvalvlak en geen rasterlijnen over het vel; delen in een lichte kleur van het papier.

@@ -11,16 +11,22 @@ import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingDelen } from "../src/boxbuilder/pdf/handleiding";
 import { opmaakAftekening, PIJL_KLEIN, PIJL_LENGTE, PIJL_TEKEN, pijlSvg } from "../src/boxbuilder/teken/aftekentekening";
-import { overlappen } from "../src/boxbuilder/teken/labels";
+import { lijnRaaktKader, overlappen } from "../src/boxbuilder/teken/labels";
 
 /** De pijlen per pagina van de tekeningen (zonder handleiding): [deel, titel, "staand|P1", …]. */
-function pijlenPerPagina(o: Ontwerp): { deel: string; titel: string; pijlen: string[] }[] {
+function pijlenPerPagina(o: Ontwerp): { deel: string; titel: string; pijlen: string[]; legenda: string[] }[] {
   const r = berekenTemplate(o);
-  return handleidingDelen(o, r, "nl", { aftekening: true, print: false, handleiding: false }).paginas.map((p) => ({
-    deel: p.deel,
-    titel: p.titel,
-    pijlen: [...p.maak().matchAll(/data-looprichting="(\w+)" data-deel="([^"]+)"/g)].map((m) => `${m[1]}|${m[2]}`),
-  }));
+  return handleidingDelen(o, r, "nl", { aftekening: true, print: false, handleiding: false }).paginas.map((p) => {
+    const svg = p.maak();
+    const i = svg.indexOf('data-legenda="looprichting"');
+    return {
+      deel: p.deel,
+      titel: p.titel,
+      pijlen: [...svg.matchAll(/data-looprichting="(\w+)" data-deel="([^"]+)"/g)].map((m) => `${m[1]}|${m[2]}`),
+      // de legenda bovenaan: de pijl en het woord erachter
+      legenda: i < 0 ? [] : [...svg.slice(i).matchAll(/<text[^>]*>([^<]*)<\/text>/g)].slice(0, 1).map((m) => m[1]!),
+    };
+  });
 }
 
 const getal = (n: number) => String(n).replace(".", ",");
@@ -32,6 +38,9 @@ describe("27.23 LP2: de pijl met ≋ op de tekeningen (V306)", () => {
     const p1 = paginas.find((p) => p.titel.includes("P1"))!;
     expect(p1.pijlen).toEqual(["staand|P1"]);
     expect(paginas.filter((p) => p.deel === "grijsbord").flatMap((p) => p.pijlen)).toEqual([]);
+    // de legenda bovenaan noemt de pijl alleen op een vel met een pijl (stap H)
+    expect(p1.legenda).toEqual(["looprichting"]);
+    expect(paginas.filter((p) => p.deel === "grijsbord").flatMap((p) => p.legenda)).toEqual([]);
     // het binnenpapier P2 heeft ook een looprichting (H5): één pijl
     expect(paginas.find((p) => p.titel.includes("P2"))!.pijlen).toEqual(["staand|P2"]);
   });
@@ -52,7 +61,7 @@ describe("27.23 LP2: de pijl met ≋ op de tekeningen (V306)", () => {
   });
 
   it("G22, V309: een kaart die niet in `herzien` staat, krijgt geen pijl (O1)", () => {
-    expect(pijlenPerPagina(nieuwOntwerpVan("o1", "nl")).flatMap((p) => p.pijlen)).toEqual([]);
+    expect(pijlenPerPagina(nieuwOntwerpVan("o1", "nl")).flatMap((p) => [...p.pijlen, ...p.legenda])).toEqual([]);
   });
 
   it("V306: 12 mm, ≋ 3 mm; in het deel, raakt geen naam, geen maat en geen andere pijl (BC39)", () => {
@@ -92,6 +101,24 @@ describe("27.23 LP2: de pijl met ≋ op de tekeningen (V306)", () => {
     expect(m.pijlen).toHaveLength(1);
     expect(m.pijlen[0]!.naast).toBe(true);
     expect(m.namen.some((n) => overlappen(m.pijlen[0]!.kader, n.kader))).toBe(false);
+  });
+
+  it("stap H: geen verwijslijn van een maat door een pijl (Naaidoos, linnen: P10, P11), 1 mm lucht tot elke lijn", () => {
+    const o = voorbeeld("naaidoos");
+    const r = berekenTemplate(o);
+    const linnen = berekenPapier(o, r).find((p) => p.papier.soort === "linnen")!;
+    const m = opmaak(aftekeningen(linnen)[0]!, true);
+    expect(m.pijlen.map((p) => `${p.label}${p.naast ? " naast" : ""}`)).toEqual(["P9", "P10 naast", "P11 naast"]);
+    for (const p of m.pijlen) for (const l of m.labels) if (l.leider) expect(lijnRaaktKader(l.leider.van, l.leider.naar, p.kader), `${p.label} – ${l.tekst}`).toBe(false);
+  });
+
+  it("stap H: een strook op een vel van haar eigen maat (Schrijfdoos P1, 19 mm hoog op papier): de pijl naast de naam, onder het vel", () => {
+    const o = voorbeeld("schrijfdoos");
+    const a = berekenPapier(o, berekenTemplate(o)).flatMap((p) => aftekeningen(p)).find((x) => x.delen.some((d) => d.label === "P1"))!;
+    const m = opmaak(a, true);
+    const p = m.pijlen.find((x) => x.label === "P1")!;
+    expect(p.naast).toBe(true);
+    expect(p.kader.y).toBeGreaterThan(m.vlak.y + a.vel.hoogte * m.schaal);
   });
 
   it("de pijl: twee punten, ≋ als drie golfjes (geen letterteken)", () => {
