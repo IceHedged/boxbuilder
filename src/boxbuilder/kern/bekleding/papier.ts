@@ -147,7 +147,7 @@ function metLooprichting(ontwerp: Ontwerp, opties: Optie[], app: Map<string, "x"
       if (w === undefined) return d;
       app.set(d.id, d.looprichting);
       const looprichting = w === "vrij" ? null : w;
-      return { ...d, looprichting, ...(d.uitslag ? { uitslag: { ...d.uitslag, looprichting } } : {}) };
+      return { ...d, looprichting, appLooprichting: d.looprichting, ...(d.uitslag ? { uitslag: { ...d.uitslag, looprichting } } : {}) };
     }),
   }));
 }

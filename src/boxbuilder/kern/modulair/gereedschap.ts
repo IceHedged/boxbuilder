@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type DeurScharnier, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -58,6 +58,11 @@ export type Gereedschap =
   | { soort: "knop"; doorsnee?: number | null; hoogte?: number | null }
   /** MS5, MS7, MU21 (bouwplan 0.8.6): de speling per zijde van het dek op de cel; null = vrijgeven (de pasregel). */
   | { soort: "dekSpeling"; waarde: number | null }
+  /**
+   * H27.23, DI1, DI5 (bouwplan 0.9, 0.9.2): de eigen dikte van de module (losse bak of lade), de drager van het niveau,
+   * het dek, zijn deksteunen (en scharniersteun) of het deurtje in de cel; null = "Zoals het ontwerp" (het veld weg).
+   */
+  | { soort: "dikte"; doel: DikteDoel; waarde: number | null }
   /** GP3, V86 (bouwplan 0.8.6, stap K): de straal van de halve maan of de duimuitsparing in de cel; null = 10 (V25). */
   | { soort: "straal"; waarde: number | null }
   /** IZ11, IZ12, MU34 (bouwplan 0.8.7): een gevouwen inzet zonder uitsnede in de cel. */
@@ -71,6 +76,9 @@ export type Gereedschap =
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
+
+/** H27.23, DI5: waar het gereedschap Dikte op werkt (zie `dikteDoel` in bediening.ts). */
+export type DikteDoel = "module" | "drager" | "dek" | "dekDrager" | "deur";
 
 /** MR22: een weigering: de sleutels van de reden en de remedie (nl.json en en.json), met hun waarden. */
 export interface Weigering {
@@ -426,6 +434,30 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // GP1: lussen en de duimuitsparing samen kan niet: lussen aan haalt de duimuitsparing weg
           nieuw = wijzigBak(m, pad, (b) => (g.aan ? { ...zonder(zonder(b, "duim"), "straal"), lussen: true } : { ...b, lussen: false }));
           break;
+        case "dikte": {
+          // V301: een dikte van 1 tot en met 4, in stappen van 0,5
+          if (g.waarde !== null && !DIKTEN.includes(g.waarde)) return weiger("dikte", { min: DIKTEN[0]!, max: DIKTEN[DIKTEN.length - 1]! });
+          const zet = <T extends object>(x: T, veld: "dikte" | "dragerDikte"): T => (g.waarde === null ? zonder(x, veld as keyof T) : { ...x, [veld]: g.waarde });
+          if (g.doel === "module") {
+            const lade = ladeIn(cel.niveau);
+            // DI1: een losse bak of een lade (een inzet is vouwkarton: geen eigen borddikte)
+            if (!bak && !lade) return weiger("dikteGeen");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: zet((bak ?? lade)!, "dikte") } : n)));
+          } else if (g.doel === "drager") {
+            // MA5: niveau 1 ligt op de bodem en heeft geen drager
+            if (cel.stap.niveau === 0) return weiger("drager");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? zet(n, "dragerDikte") : n)));
+          } else if (g.doel === "deur") {
+            const deur = deurIn(cel.niveau);
+            if (!deur) return weiger("dikteGeen");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: zet(deur, "dikte") } : n)));
+          } else {
+            const dek = cel.niveau.dek;
+            if (!dek) return weiger("geenDek");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: zet(dek, g.doel === "dek" ? "dikte" : "dragerDikte") } : n)));
+          }
+          break;
+        }
         case "speling":
           if (!bak) return weiger("geenBak");
           nieuw = wijzigBak(m, pad, (b) => (g.waarde === null ? zonder(b, "speling") : { ...b, speling: vast(g.waarde) }));

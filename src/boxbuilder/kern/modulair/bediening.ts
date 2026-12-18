@@ -8,7 +8,7 @@ import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant } from "./boom";
 import { cellenVan } from "./cellen";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
-import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
+import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
 
 /** MB2: een chip van de optiezone: de waarde, of zij aan staat, wat een klik doet en (als het niet kan) waarom niet. */
@@ -306,4 +306,49 @@ export function vensterKeuzes(o: Ontwerp, pad: string): { venster: Keuze<"venste
   const venster = keuze(o, pad, "venster" as const, !!v, { soort: "venster", aan: !v });
   if (!v) return { venster, folie: null };
   return { venster, folie: keuze(o, pad, "folie" as const, !!v.folie, { soort: "venster", folie: !v.folie }), maat: { x: v.x, y: v.y, l: v.l, b: v.b } };
+}
+
+/**
+ * H27.23, DI5 (bouwplan 0.9, 0.9.2): waar het gereedschap Dikte op werkt, voor het blok onder de muis. Een steun of
+ * richel: de drager van het niveau dat erop rust; de deksteunen van het bovenste niveau en de scharniersteun van een
+ * klep: de deksteunen van het dek (V298). Een plaat van een dek, klep of dekseltje: het dek. Het deurtje: het deurtje (de
+ * aanslag houdt t, V300). Een losse bak of een lade (zonder hun schotten, V300): de module. Anders: undefined.
+ */
+export function dikteDoel(o: Ontwerp, r: TemplateResultaat, blok: string): { pad: string; doel: DikteDoel } | undefined {
+  const plan = r.modulair;
+  if (!plan) return undefined;
+  const paden = new Set(cellenVan(o).map((c) => c.pad));
+  for (const s of plan.steunen)
+    for (const ex of s.exemplaren)
+      for (const p of ex) {
+        if (p.blok !== blok) continue;
+        // ME1: de eigenaar is het niveau eronder; het niveau erboven heeft dezelfde voorvoegsel en het volgende nummer
+        const deel = p.eigenaar.split(".");
+        const boven = [...deel.slice(0, -1), String(Number(deel[deel.length - 1]) + 1)].join(".");
+        return paden.has(boven) ? { pad: boven, doel: "drager" } : { pad: p.eigenaar, doel: "dekDrager" };
+      }
+  for (const k of plan.kleppen ?? [])
+    for (const e of k.exemplaren) {
+      if (e.scharniersteun === blok) return { pad: e.pad, doel: "dekDrager" };
+      if (e.blokken.includes(blok) && blok !== e.magneet?.vlak && blok !== e.magneet?.steun) return { pad: e.pad, doel: "dek" };
+    }
+  const dek = plan.dekken?.find((d) => d.blok === blok);
+  if (dek) return { pad: dek.pad, doel: "dek" };
+  for (const d of plan.deuren ?? []) for (const e of d.exemplaren) if (e.blok === blok || (e.blokken.includes(blok) && blok !== e.aanslag)) return { pad: e.pad, doel: "deur" };
+  for (const l of plan.lades ?? []) for (const e of l.exemplaren) if (e.blokken.includes(blok)) return { pad: e.pad, doel: "module" };
+  for (const b of plan.bakken) for (const e of b.exemplaren) if (e.blokken.includes(blok)) return { pad: e.pad, doel: "module" };
+  return undefined;
+}
+
+/** H27.23, DI5: de dikte van het doel in de cel: het veld (eigen) of t van het ontwerp (`eigen` = false). */
+export function dikteVanDoel(o: Ontwerp, pad: string, doel: DikteDoel): { waarde: number; eigen: boolean } {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const niveau = celOp(m, pad)?.niveau;
+  if (!niveau) return { waarde: t, eigen: false };
+  const lade = ladeIn(niveau);
+  const bak = bakIn(niveau);
+  const veld =
+    doel === "module" ? (bak ?? lade)?.dikte : doel === "drager" ? niveau.dragerDikte : doel === "deur" ? deurIn(niveau)?.dikte : doel === "dek" ? niveau.dek?.dikte : niveau.dek?.dragerDikte;
+  return { waarde: veld ?? t, eigen: veld !== undefined };
 }

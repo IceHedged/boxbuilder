@@ -41,14 +41,14 @@ describe("W4, MU14: de modules van D, E en F zijn vrij; het venster toont hun ge
     for (const id of ["dek", "lade", "klep", "deurtje"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
   });
   it("MU14, MU15, MU16, MU18, MU19: Niveau, Bak, Lade, Klep, Deurtje en Greep; Greep hoort bij elke module met een greep", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] });
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] }); // + Dikte (0.9.2, DI5)
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet", "dikte"]);
     // een proefmodule: haar gereedschap alleen met ?proef=1; Greep blijft zolang één van zijn modules vrij is
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "deur", "greep", "inzet"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "bak", "klep", "deur", "greep", "inzet", "dikte"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet", "dikte"]);
     const geen: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "lade" || m.soort.id === "klep" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(false, geen)).toEqual(["niveau", "bak", "deur", "greep", "inzet", "dikte"]);
   });
 });
 

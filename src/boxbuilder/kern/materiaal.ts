@@ -13,6 +13,8 @@ export const KROM_OPPERVLAK = 100 * 100;
 export const KRAFT_RAND = 2;
 /** LP3, V305: een deel langer dan 150 (de langste zijde) met de looprichting dwars op zijn vouwlijn of buiglijn. */
 export const DWARS_LENGTE = 150;
+/** H27.23, AR10: de codes van de meldingen over het materiaal (elk met een remedie). */
+export const MATERIAALMELDINGEN: readonly string[] = ["kromTrekken", "looprichtingDwars"];
 
 /**
  * TG1, V307: de platen met een bekledingsvlak aan beide kanten (de vrije platen: dek, klep, dekseltje, deurtje; BK3,

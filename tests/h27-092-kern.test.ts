@@ -13,6 +13,10 @@ import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/v
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { dikteDoel, dikteVanDoel } from "../src/boxbuilder/kern/modulair/bediening";
+import { GEREEDSCHAP_MODULE } from "../src/boxbuilder/kern/modulair/register";
+import { handelingVan } from "../src/boxbuilder/ui/geschiedenis";
 
 /** Een ontwerp met een veranderd niveau `i` in vak `sleutel` van de doos. */
 const metNiveau = (o: Ontwerp, sleutel: string, i: number, f: (n: Niveau) => Niveau): Ontwerp => {
@@ -277,5 +281,60 @@ describe("27.23 TG1, TG2: tegenkasjeren", () => {
   it("V309: een oude kaart krijgt geen melding en geen kraftpapier", () => {
     const o1 = { ...voorbeeld("leeg"), template: "o1" } as Ontwerp;
     expect(materiaalVan({ ...o1, tegenkasjeren: ["x"] }, berekenTemplate(dicht()))).toEqual({ meldingen: [], hulpmiddelen: [] });
+  });
+});
+
+describe("27.23 DI5: het gereedschap Dikte (pasToe, dikteDoel)", () => {
+  const naai = voorbeeld("naaidoos");
+  const dikte = (o: Ontwerp, doel: "module" | "drager" | "dek" | "dekDrager" | "deur", waarde: number | null, pad: string) => pasToe(o, { soort: "dikte", doel, waarde }, pad);
+  it("Dikte 1,5 op de losse bak van niveau 2 = het veld dikte (DI1); null = zonder (Zoals het ontwerp)", () => {
+    const nieuw = dikte(naai, "module", 1.5, "0.0.1");
+    expect(isWeigering(nieuw)).toBe(false);
+    expect((nieuw as Ontwerp).modulair).toEqual(naaiBak(1.5).modulair);
+    expect(dikteVanDoel(nieuw as Ontwerp, "0.0.1", "module")).toEqual({ waarde: 1.5, eigen: true });
+    const terug = dikte(nieuw as Ontwerp, "module", null, "0.0.1") as Ontwerp;
+    expect(terug.modulair).toEqual(naai.modulair);
+    expect(dikteVanDoel(terug, "0.0.1", "module")).toEqual({ waarde: 2, eigen: false });
+  });
+  it("V301: 1,2 en 4,5 worden geweigerd (1 tot en met 4, stap 0,5)", () => {
+    for (const w of [1.2, 4.5, 0.5]) expect(dikte(naai, "module", w, "0.0.1")).toEqual({ reden: "weiger.dikte.reden", remedie: "weiger.dikte.remedie", waarden: { min: 1, max: 4 } });
+  });
+  it("MA5: niveau 1 heeft geen drager; een cel zonder bak of lade heeft geen module; geen dek = geenDek", () => {
+    expect(dikte(naai, "drager", 1.5, "0.0.0")).toMatchObject({ reden: "weiger.drager.reden" });
+    expect(dikte(voorbeeld("leeg"), "module", 1.5, "0.0.0")).toMatchObject({ reden: "weiger.dikteGeen.reden" });
+    expect(dikte(voorbeeld("leeg"), "dek", 1.5, "0.0.0")).toMatchObject({ reden: "weiger.geenDek.reden" });
+  });
+  it("de drager van niveau 2 (DI2) en het dek met zijn drager (DK3)", () => {
+    expect((dikte(naai, "drager", 1.5, "0.0.1") as Ontwerp).modulair).toEqual(metNiveau(naai, "0.0", 1, (n) => ({ ...n, dragerDikte: 1.5 })).modulair);
+    const dek = dikte(legeMetDek({ soort: "vast" }), "dek", 2.5, "0.0.0") as Ontwerp;
+    expect(dek.modulair?.ruimte.inhoud["0.0"]?.[0]?.dek).toEqual({ soort: "vast", dikte: 2.5 });
+  });
+  it("dikteDoel: het blok van de losse bak kiest de module; een steun kiest de drager van het niveau erboven", () => {
+    const r = berekenTemplate(naai);
+    const bak = r.modulair!.bakken.find((b) => b.exemplaren.some((e) => e.pad === "0.0.1"))!;
+    expect(dikteDoel(naai, r, bak.exemplaren.find((e) => e.pad === "0.0.1")!.blokken[0]!)).toEqual({ pad: "0.0.1", doel: "module" });
+    const steun = r.modulair!.steunen.flatMap((s) => s.exemplaren.flat()).find((p) => p.eigenaar === "0.0.0");
+    expect(steun).toBeDefined();
+    expect(dikteDoel(naai, r, steun!.blok)).toEqual({ pad: "0.0.1", doel: "drager" });
+    // een blok van de doos zelf (de bodem) heeft geen eigen dikte
+    expect(dikteDoel(naai, r, r.blokken.find((b) => b.code === "A")!.id)).toBeUndefined();
+  });
+  it("DI5: het gereedschap staat in het register bij de modules met een eigen dikte", () => {
+    expect([...GEREEDSCHAP_MODULE.dikte]).toEqual(["steun", "losseBak", "lade", "dek", "klep", "deurtje"]);
+  });
+  it("OM2: de handelingen looprichting (LP1) en tegenkasjeren (TG2) hebben hun eigen naam", () => {
+    const o = voorbeeld("leeg");
+    expect(handelingVan(o, { ...o, looprichting: { "karton:A": "x" } })).toEqual({ soort: "looprichting" });
+    expect(handelingVan(o, { ...o, tegenkasjeren: ["dek.bak.1.onder"] })).toEqual({ soort: "tegenkasjeren" });
+  });
+});
+
+describe("27.23 LP1: de looprichting die de app koos blijft bekend als de gebruiker het deel vastzet", () => {
+  it("P1 vastgezet op x: looprichting x, appLooprichting y (H5)", () => {
+    const o = { ...voorbeeld("leeg"), looprichting: { "bak.buiten:kruis": "x" as const } };
+    const deel = (x: Ontwerp) => papierVan(x).flatMap((r) => r.keuzes.flatMap((k) => k.optie.delen)).find((d) => d.id === "bak.buiten:kruis")!;
+    expect([deel(o).looprichting, deel(o).appLooprichting]).toEqual(["x", "y"]);
+    // zonder keuze: geen appLooprichting (de uitvoer verandert niet, DI6)
+    expect("appLooprichting" in deel(voorbeeld("leeg"))).toBe(false);
   });
 });
