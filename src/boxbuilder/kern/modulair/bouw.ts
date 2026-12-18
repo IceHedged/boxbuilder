@@ -24,6 +24,7 @@ import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
 import { BASIS_KLEP, klepstopPlan, voegBandToe } from "./module/klep";
 import { LINT } from "../bouwstenen/lint";
+import { metLosseWanden } from "./module/wand";
 
 /** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
 const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : m.basis === "magneet" ? MAGNEETDOOS : O2);
@@ -57,8 +58,10 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 }
 
 function bereken(o: Ontwerp): TemplateResultaat {
-  const r = berekenModules(o);
   const m = o.modulair ?? STANDAARD_MODULAIR;
+  const r0 = berekenModules(o);
+  // H27.25, LW1–LW3: de losse tussenwanden vervangen hun doorlopende schot (in de doos en in een losse bak)
+  const r = alleRuimtes(m).some((x) => x.ruimte.losseWanden?.length) ? metLosseWanden(r0, doosMaten(o), dikten(o).t, dikten(o).p) : r0;
   return m.klepstop ? metBasisKlepstop(r, m, m.klepstop) : r;
 }
 

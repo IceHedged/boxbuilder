@@ -349,9 +349,39 @@ export interface DeurSoort {
   exemplaren: DeurPlaats[];
 }
 
+/** H27.25, LW1–LW4 (V327, V331): een losse tussenwand (één soort per gastheer en maat), met haar vier geleiders. */
+export interface LosseWandSoort {
+  /** "losseWand", "losseWand2" … */
+  id: string;
+  /** TW1, TW2 … */
+  code: string;
+  /** "bak" (de doos) of de id van de losse bak. */
+  gastheer: string;
+  lengte: number;
+  hoogte: number;
+  /** GL1: de wijdte van de sleuf (t + 2p + 0,5). */
+  sleuf: number;
+  /** GL1: de geleiders (karton hoogte × 5), 4 per wand. */
+  geleiders: { id: string; code: string; lengte: number; breedte: number; aantal: number };
+  exemplaren: {
+    /** Het segment van de ruimte (MA7) en het nummer van het doorlopende schot (0 = tussen rij 1 en rij 2). */
+    segment: string;
+    wand: number;
+    /** Het blok van de wand en wat ermee omhoog gaat (het lusje). */
+    blok: string;
+    blokken: string[];
+    geleiders: string[];
+    lusje: string;
+    /** Het doorlopende schot dat de wand vervangt. */
+    schot: string;
+  }[];
+}
+
 export interface ModulairPlan {
   /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
   klepstop?: KlepstopPlan & { scharnier: string };
+  /** H27.25, LW1 (V330): de losse tussenwanden. */
+  losseWanden?: LosseWandSoort[];
   bakken: BakSoort[];
   steunen: SteunSoort[];
   /** MR27, DR6 (bouwplan 0.8.6): de cellen met een eigen ruimte. */

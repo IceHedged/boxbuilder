@@ -3392,9 +3392,9 @@
   "weiger.losseWandSchot.remedie": "Kies één vak in de rijen naast de losse wand.",
   "melding.kader-losseWandSchot": "Tegen de losse wand {wand} staat een kort schot.",
   "melding.kader-losseWandSchot.remedie": "Kies één vak in de rijen naast de losse wand.",
-  "weiger.losseWandDrager.reden": "Er staat een drager tegen de losse wand.",
+  "weiger.losseWandDrager.reden": "Er staat een drager tegen de losse wand of tegen haar geleiders.",
   "weiger.losseWandDrager.remedie": "Kies de drager aan de andere zijden.",
-  "melding.kader-losseWandDrager": "Tegen de losse wand {wand} staat een steun of richel (vak {vak}).",
+  "melding.kader-losseWandDrager": "Tegen de losse wand {wand} of haar geleiders staat een steun of richel (vak {vak}).",
   "melding.kader-losseWandDrager.remedie": "Kies de drager aan de andere zijden.",
   "onderdeel.valseBodem": "Valse bodem",
   "onderdeel.valseBodem#": "Valse bodem {n1}",
@@ -3413,5 +3413,14 @@
   "samen.geleidersPlaatsen.kop": "Geleiders voor {onderdeel} in vak {vak} plaatsen",
   "samen.geleidersPlaatsen.kopMeer": "Geleiders voor {onderdeel} plaatsen",
   "samen.geleidersPlaatsen.uitleg": "Lijm op elke deksteun langs de schuifrichting een geleider van {l} × {b} mm tegen de wand, met de bovenkant gelijk met de rand van de wand. Leg het deksel ertussen om de sleuf te controleren voor de lijm droog is.",
-  "onderdeel.geleider.schuifdeksel#": "Geleiders van schuifdeksel {n1}"
+  "onderdeel.geleider.schuifdeksel#": "Geleiders van schuifdeksel {n1}",
+  "onderdeel.losseWand": "Losse wand",
+  "onderdeel.losseWand#": "Losse wand {n1}",
+  "lid.losseWand": "de losse wand",
+  "onderdeel.geleider.losseWand": "Geleiders van de losse wand",
+  "onderdeel.geleider.losseWand#": "Geleiders van losse wand {n1}",
+  "samen.wandGeleidersPlaatsen.kop": "Geleiders voor {onderdeel} plaatsen",
+  "samen.wandGeleidersPlaatsen.uitleg": "Lijm op elke wand aan een einde van de losse wand twee geleiders van {l} × {b} mm, op de beklede bodem, met een sleuf van {s} mm ertussen. Zet de wand erin om de sleuf te controleren voor de lijm droog is.",
+  "samen.losseWandPassen.kop": "{onderdeel} plaatsen",
+  "samen.losseWandPassen.uitleg": "Schuif de wand van boven in de sleuven tussen de geleiders, met het lusje boven. Zij moet zonder kracht schuiven. Klemt zij: schuur de rand licht bij. Niet lijmen."
 }

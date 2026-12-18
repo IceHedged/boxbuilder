@@ -3,7 +3,7 @@
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { KADERS, ladeIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, doosMaten, geleiderZijden, schuifKant, wandZijde, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
@@ -59,6 +59,22 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
   for (const r of alleRuimteMaten(doos)) {
     // MA8 (a): ten hoogste 3 bakken in elkaar
     if (r.diepte > KADERS.bakken) uit.push({ code: "bakken", pad: r.pad, waarden: { max: KADERS.bakken } });
+    // H27.25, LW1 (V327, V331): een losse wand alleen bij de methode doorlopend; geen kort schot ertegen (één vak in de
+    // rijen ernaast) en geen drager tegen de wand of tegen haar geleiders (aan de wanden aan haar einden)
+    for (const i of r.bron.losseWanden ?? []) {
+      if (i < 0 || i >= r.maten.rijen.length - 1) continue;
+      const wand = i + 1;
+      if (r.maten.methode !== "doorlopend") {
+        uit.push({ code: "losseWandKruis", pad: r.pad, waarden: { wand } });
+        continue;
+      }
+      if ([i, i + 1].some((ri) => r.maten.rijen[ri]!.vakken.length > 1)) uit.push({ code: "losseWandSchot", pad: r.pad, waarden: { wand } });
+      const tegen = r.vakken.find((v) => {
+        const zijden = [wandZijde(r.maten, v.rij, i), ...geleiderZijden(r.bron, r.maten, v)];
+        return v.steunen.some((s) => zijden.includes(s.zijde));
+      });
+      if (tegen) uit.push({ code: "losseWandDrager", pad: tegen.niveaus[0]!.pad, waarden: { wand, vak: nummer(r, tegen.rij, tegen.vak) } });
+    }
     for (const v of r.vakken) {
       // MA8 (b): elke zijde van een vak ≥ vmin (V4)
       if (Math.min(v.b, v.h) < vmin - eps) uit.push({ code: "vak", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), maat: Math.min(v.b, v.h), vmin } });

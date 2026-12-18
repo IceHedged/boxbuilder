@@ -3392,9 +3392,9 @@
   "weiger.losseWandSchot.remedie": "Choose one compartment in the rows next to the loose wall.",
   "melding.kader-losseWandSchot": "A short divider stands against the loose wall {wand}.",
   "melding.kader-losseWandSchot.remedie": "Choose one compartment in the rows next to the loose wall.",
-  "weiger.losseWandDrager.reden": "A support stands against the loose wall.",
+  "weiger.losseWandDrager.reden": "A support stands against the loose wall or its guides.",
   "weiger.losseWandDrager.remedie": "Choose the support on the other sides.",
-  "melding.kader-losseWandDrager": "A support or ledge stands against the loose wall {wand} (compartment {vak}).",
+  "melding.kader-losseWandDrager": "A support or ledge stands against the loose wall {wand} or its guides (compartment {vak}).",
   "melding.kader-losseWandDrager.remedie": "Choose the support on the other sides.",
   "onderdeel.valseBodem": "False bottom",
   "onderdeel.valseBodem#": "False bottom {n1}",
@@ -3413,5 +3413,14 @@
   "samen.geleidersPlaatsen.kop": "Place the guides for {onderdeel} in compartment {vak}",
   "samen.geleidersPlaatsen.kopMeer": "Place the guides for {onderdeel}",
   "samen.geleidersPlaatsen.uitleg": "Glue a guide of {l} × {b} mm against the wall above each lid support along the sliding direction, its top level with the rim of the wall. Slide the lid in to check the groove before the glue is dry.",
-  "onderdeel.geleider.schuifdeksel#": "Guides of sliding lid {n1}"
+  "onderdeel.geleider.schuifdeksel#": "Guides of sliding lid {n1}",
+  "onderdeel.losseWand": "Loose wall",
+  "onderdeel.losseWand#": "Loose wall {n1}",
+  "lid.losseWand": "the loose wall",
+  "onderdeel.geleider.losseWand": "Guides of the loose wall",
+  "onderdeel.geleider.losseWand#": "Guides of loose wall {n1}",
+  "samen.wandGeleidersPlaatsen.kop": "Place the guides for {onderdeel}",
+  "samen.wandGeleidersPlaatsen.uitleg": "On each wall at an end of the loose wall, glue two guides of {l} × {b} mm on the covered bottom, with a slot of {s} mm between them. Put the wall in to check the slot before the glue is dry.",
+  "samen.losseWandPassen.kop": "Place {onderdeel}",
+  "samen.losseWandPassen.uitleg": "Slide the wall from above into the slots between the guides, with the loop at the top. It must slide without force. If it sticks: sand the edge lightly. Do not glue."
 }

@@ -149,6 +149,25 @@ export const dragerSoortVan = (n: Niveau): DragerSoort => n.dragerSoort ?? "steu
  * H27, MR1, MR2, MR17: de cellen van één ruimte met netto maat `netto` en ruimtehoogte `Hr` (van de beklede bodem tot
  * de bovenrand van de wand).
  */
+/**
+ * H27.25, LW1, LW4 (V327, V331): de wanden van een vak met de geleiders van een losse wand: de twee wanden aan de einden
+ * van het doorlopende schot (richting lengte: links en rechts; breedte: achter en voor), als het vak in een rij naast
+ * een losse wand ligt en die wand raakt.
+ */
+export function geleiderZijden(ruimte: Ruimte, maten: VakMaten, v: { rij: number; x: number; y: number; b: number; h: number }): Kant[] {
+  const los = (ruimte.losseWanden ?? []).filter((i) => i >= 0 && i < maten.rijen.length - 1);
+  if (maten.methode !== "doorlopend" || !(los.includes(v.rij) || los.includes(v.rij - 1))) return [];
+  const lengte = maten.richting === "lengte";
+  const [a0, la] = lengte ? [v.x, v.b] : [v.y, v.h];
+  return [...(a0 < 1e-6 ? [lengte ? ("links" as const) : ("achter" as const)] : []), ...(a0 + la > maten.A - 1e-6 ? [lengte ? ("rechts" as const) : ("voor" as const)] : [])];
+}
+
+/** H27.25, LW1: de zijde van een vak in rij `rij` die naar de losse wand `i` kijkt (of undefined). */
+export function wandZijde(maten: VakMaten, rij: number, i: number): Kant | undefined {
+  const lengte = maten.richting === "lengte";
+  return rij === i ? (lengte ? "voor" : "rechts") : rij === i + 1 ? (lengte ? "achter" : "links") : undefined;
+}
+
 export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false): { maten: VakMaten; vakken: VakCellen[] } {
   const ts = schotDikte(t, p);
   const maten = vakMaten(ruimte.vakindeling, netto, ts);
@@ -206,6 +225,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       }
     }
     const steunen = steunenVan(v.b, v.h, dragers, t, p);
+    const geleiders = geleiderZijden(ruimte, maten, v);
     const uit = niveaus.map((bron, i): NiveauMaat => {
       // MR1: de vakmaat min de steunen van de niveaus erboven; DR3: een richel maakt geen cel smaller; DK4: een steun op
       // een tussenbodem boven deze cel ook niet
@@ -221,10 +241,12 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek : undefined;
       // DR3, DK8, V38: de richels direct boven deze cel (een richel hangt alleen in de cel eronder, DR2)
       const r = (zijde: Steun["zijde"]) => somTs(steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel), t, p);
-      const lengte = v.b - (n("links") + n("rechts"));
-      const breedte = v.h - (n("achter") + n("voor"));
-      const x = v.x + n("links");
-      const y = v.y + n("achter");
+      // H27.25, LW4 (V327): naast een losse wand verliest de cel ts aan de wanden met geleiders (zoals een steun, MR2)
+      const gl = (zijde: Kant) => (geleiders.includes(zijde) ? ts : 0);
+      const lengte = v.b - (n("links") + n("rechts")) - (gl("links") + gl("rechts"));
+      const breedte = v.h - (n("achter") + n("voor")) - (gl("achter") + gl("voor"));
+      const x = v.x + n("links") + gl("links");
+      const y = v.y + n("achter") + gl("achter");
       const bakRuimte = richel ? { lengte: lengte - (r("links") + r("rechts")), breedte: breedte - (r("achter") + r("voor")), x: x + r("links"), y: y + r("achter") } : undefined;
       return {
         niveau: i,

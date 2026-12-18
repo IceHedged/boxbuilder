@@ -10,6 +10,7 @@ import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
 import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { klepstopHoek, klepstopLengte, lintAfstand, sleufWijdte, standaardLinten } from "../src/boxbuilder/kern/bouwstenen/lint";
@@ -180,6 +181,9 @@ describe("27.25 VZ1–VZ4: de valse bodem", () => {
   });
 });
 
+/** De Lege basisdoos met 2 rijen van één vak (LW1). */
+const tweeRijen = (richting: "lengte" | "breedte" = "lengte"): Ruimte["vakindeling"] => ({ richting, methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] });
+
 /** INV1–INV7 (KB, MT54): de nieuwe ontwerpen houden de invarianten (open en dicht, de banen van de bewegingen). */
 const nieuweOntwerpen = (): [string, Ontwerp][] => {
   const naai = voorbeeld("naaidoos", "nl") as Ontwerp & { modulair: Modulair };
@@ -194,6 +198,9 @@ const nieuweOntwerpen = (): [string, Ontwerp][] => {
     ["valklep onder", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "onder" } }))],
     ["valklep boven", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "boven" } }))],
     ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
+    ["losse wand", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] })],
+    ["losse wand (breedte)", metRuimte("leeg", { vakindeling: tweeRijen("breedte"), inhoud: {}, losseWanden: [0] })],
+    ["losse wand in een losse bak", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] } } }] }, losseWanden: [0] })],
   ];
 };
 describe("INV1–INV7: de nieuwe ontwerpen", () => {
@@ -287,5 +294,78 @@ describe("27.25 VL1–VL3: de valklep", () => {
   it("G21: scharnier onder met een klepstop gaat door het bestand", () => {
     const o = met({ scharnier: "onder", klepstop: { hoek: 95 } });
     expect(heen(o).modulair).toEqual(o.modulair);
+  });
+});
+
+describe("27.25 LW1–LW4: de losse tussenwand", () => {
+  const los = metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] });
+  const vast = metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: {} });
+
+  it("LW1: zonder het veld blijft het schot SL 199,5 × 68,5; los: het schot vervalt (stuklijst, 3D, schotpapier)", () => {
+    expect(kaart(vast, "SL")).toMatchObject({ lengte: 199.5, breedte: 68.5, aantal: 1 });
+    const r = berekenTemplate(los);
+    expect(r.karton.some((k) => k.code === "SL")).toBe(false);
+    expect(r.blokken.some((b) => b.groep === "schot")).toBe(false);
+    expect(r.bekleding.some((v) => v.id === "schotten")).toBe(false);
+  });
+
+  it("LW2: de wand TW1 198 × 68, 4 geleiders GW1 68 × 5 met een sleuf van 2,9, het lusje op 99", () => {
+    const r = berekenTemplate(los);
+    expect(kaart(los, "TW1")).toMatchObject({ lengte: 198, breedte: 68, aantal: 1 });
+    expect(kaart(los, "GW1")).toMatchObject({ lengte: 68, breedte: 5, aantal: 4 });
+    const w = r.modulair!.losseWanden![0]!;
+    expect(w).toMatchObject({ id: "losseWand", gastheer: "bak", lengte: 198, hoogte: 68, sleuf: 2.9 });
+    const blok = (id: string) => r.blokken.find((b) => b.id === id)!;
+    const tw = blok("TW1a");
+    // de sleuf: tussen de beklede geleiders (karton + p) 2,9; de wand (beklede dikte 2,4) erin
+    const [a, b] = ["GW1a", "GW1b"].map(blok);
+    expect(b!.min[2] - p - (a!.max[2] + p)).toBeCloseTo(sleufWijdte(t, p), 9);
+    expect(tw.max[2] - tw.min[2]).toBeCloseTo(t, 9);
+    // het lusje midden op de bovenrand: 99 van het linker einde van de wand
+    const lus = blok(w.exemplaren[0]!.lusje);
+    expect((lus.min[0] + lus.max[0]) / 2 - tw.min[0]).toBeCloseTo(99, 9);
+    expect(r.band).toContainEqual({ code: "lusjeLint", lengte: 40, breedte: 8, aantal: 1 });
+    // V329: aan beide zijden bekleed; de geleiders als een steun
+    expect(r.bekleding.map((v) => v.id)).toEqual(expect.arrayContaining(["losseWand.zijde", "losseWand.tegenzijde", "losseWand.geleiders"]));
+  });
+
+  it("LW3: de wand gaat 68 + 15 recht omhoog, na het deksel", () => {
+    const l = berekenTemplate(los).lades!.find((x) => x.id === "losseWand.bak.0")!;
+    expect(l).toMatchObject({ richting: [0, 1, 0], afstand: 83, naDeksel: true });
+    expect(l.blokken).toContain("TW1a");
+  });
+
+  it("LW4: twee gewone vakken; de cel verliest ts aan de wanden met geleiders: een losse bak rekent met 194,8", () => {
+    expect(cel(vast, "0.0.0").netto.lengte).toBeCloseTo(199.6, 9);
+    expect(cel(los, "0.0.0").netto.lengte).toBeCloseTo(199.6 - 2 * (t + 2 * p), 9);
+    expect(cel(los, "1.0.0").netto.lengte).toBeCloseTo(194.8, 9);
+    expect(cel(los, "0.0.0").netto.breedte).toBeCloseTo(cel(vast, "0.0.0").netto.breedte, 9);
+    const metBak = metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } } }] }, losseWanden: [0] });
+    expect(cel(metBak, "0.0.0").bak!.maten.bak.karton.lengte).toBeLessThanOrEqual(194.8);
+  });
+
+  it("LW1, V331: de kaders losseWandKruis, losseWandSchot en losseWandDrager", () => {
+    const codes = (r: Ruimte) => kaderFouten(metRuimte("leeg", r)).map((f) => f.code);
+    expect(codes({ vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] })).toEqual([]);
+    expect(codes({ vakindeling: { ...tweeRijen(), methode: "kruis" }, inhoud: {}, losseWanden: [0] })).toContain("losseWandKruis");
+    expect(codes({ vakindeling: { ...tweeRijen(), rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {}, losseWanden: [0] })).toContain("losseWandSchot");
+    // drager kort: steunen voor (tegen de wand) en achter; drager lang: links en rechts (tegen de geleiders, V331)
+    expect(codes({ vakindeling: tweeRijen(), inhoud: { "0.0": [{}, { drager: "kort" }] }, losseWanden: [0] })).toContain("losseWandDrager");
+    expect(codes({ vakindeling: tweeRijen(), inhoud: { "0.0": [{}, { drager: "lang" }] }, losseWanden: [0] })).toContain("losseWandDrager");
+    expect(berekenTemplate(metRuimte("leeg", { vakindeling: { ...tweeRijen(), methode: "kruis" }, inhoud: {}, losseWanden: [0] })).meldingen.map((m) => m.code)).toContain("kader-losseWandKruis");
+  });
+
+  it("LW1: in een losse bak vervalt het schot ML; de wand TW2 hoort bij de bak en gaat erin vóór de bak in de doos", () => {
+    const o = metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] } } }] } });
+    const r = berekenTemplate(o);
+    expect(r.karton.some((k) => /^ML/.test(k.code))).toBe(false);
+    const w = r.modulair!.losseWanden![0]!;
+    expect(w.gastheer).toBe(r.modulair!.bakken[0]!.id);
+    const plan = MODULAIR.bouwplan(r, r.bekleding);
+    expect(plan.samen.find((x) => x.id.startsWith("bakPassen"))!.na).toContain(`losseWandPassen.${w.id}`);
+  });
+
+  it("G21: het veld losseWanden gaat door het bestand", () => {
+    expect(heen(los).modulair).toEqual(los.modulair);
   });
 });

@@ -155,7 +155,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
  */
 export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan {
   const plan = r.modulair;
-  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length && !plan.deuren?.length && !plan.inzetten?.length)) return basis;
+  if (!plan || (plan.bakken.length === 0 && plan.steunen.length === 0 && !plan.celRuimtes?.length && !plan.dekken?.length && !plan.lades?.length && !plan.kleppen?.length && !plan.deuren?.length && !plan.inzetten?.length && !plan.losseWanden?.length)) return basis;
   const vanBlok = new Map<string, { deel: string; exemplaar: string }>();
   // VN6, OP7 (bouwplan 0.8.7): een dek met een venster is stukken (en de folie); elk hoort bij het dek
   for (const d of plan.dekken ?? []) for (const id of d.blokken ?? [d.blok]) vanBlok.set(id, { deel: d.id, exemplaar: "1" });
@@ -175,6 +175,12 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     });
   // H27.25, SF2: de geleiders boven een schuifdeksel zijn een eigen onderdeel (soort steun)
   for (const k of plan.kleppen ?? []) k.exemplaren.forEach((ex, e) => ex.geleiders?.forEach((id) => vanBlok.set(id, { deel: k.geleiders!.id, exemplaar: String(e + 1) })));
+  // H27.25, LW1, LW2: de losse wand (met haar lusje) en haar geleiders (soort steun)
+  for (const w of plan.losseWanden ?? [])
+    w.exemplaren.forEach((ex, e) => {
+      ex.blokken.forEach((id) => vanBlok.set(id, { deel: w.id, exemplaar: String(e + 1) }));
+      ex.geleiders.forEach((id) => vanBlok.set(id, { deel: w.geleiders.id, exemplaar: String(e + 1) }));
+    });
   // DT3, DT5 (bouwplan 0.8.6): een deurtje met zijn lipje of knop; de aanslag is een eigen onderdeel
   for (const d of plan.deuren ?? [])
     d.exemplaren.forEach((ex, e) => {
@@ -188,6 +194,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const delen: OnderdeelDef[] = [];
   const na = (gast: string) => {
     for (const s of plan.steunen.filter((x) => x.gastheer === gast)) delen.push(def(s.id, "steun"));
+    // H27.25, LW1, LW2: de geleiders van een losse wand (zoals steunen) en de wand (een plaat)
+    for (const w of (plan.losseWanden ?? []).filter((x) => x.gastheer === gast)) delen.push({ ...def(w.geleiders.id, "steun"), lid: "lid.geleider" }, { ...def(w.id, "plaat"), lid: "lid.losseWand" });
     // DK1, DK9 (bouwplan 0.8.6): een dek is een eigen onderdeel van de soort plaat, na de steunen van zijn gastheer
     for (const d of (plan.dekken ?? []).filter((x) => x.gastheer === gast)) delen.push(def(d.id, "plaat"));
     // KP2, KP3 (bouwplan 0.8.6): een dekseltje is een plaat; een klep (met haar scharniersteun) een eigen soort
@@ -232,6 +240,29 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       uitleg: { sleutel: `samen.steunenPlaatsen.uitleg.${hoogten.length > 1 ? "meer" : soort}`, waarden: { h: hoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
     });
   }
+  // H27.25, GL1, LW1: de geleiders van een losse wand: lijm, zoals de steunen (MR23); daarna schuift de wand erin (LW3)
+  for (const w of plan.losseWanden ?? []) {
+    const g = (x: number) => String(Math.round(x * 100) / 100).replace(".", ",");
+    samen.push(
+      {
+        id: `wandGeleidersPlaatsen.${w.id}`,
+        delen: [w.gastheer, w.geleiders.id],
+        verbinding: "lijm",
+        eerst: true,
+        kop: { sleutel: "samen.wandGeleidersPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${w.id}` } },
+        uitleg: { sleutel: "samen.wandGeleidersPlaatsen.uitleg", waarden: { l: g(w.geleiders.lengte), b: g(w.geleiders.breedte), s: g(w.sleuf) } },
+      },
+      {
+        id: `losseWandPassen.${w.id}`,
+        delen: [w.gastheer, w.id],
+        verbinding: "schuif",
+        blijftIn: true,
+        na: [`wandGeleidersPlaatsen.${w.id}`],
+        kop: { sleutel: "samen.losseWandPassen.kop", sleutels: { onderdeel: `onderdeel.${w.id}` } },
+        uitleg: { sleutel: "samen.losseWandPassen.uitleg", waarden: {} },
+      },
+    );
+  }
   // DR5 (bouwplan 0.8.6): richels plaatsen: lijm, zoals MR23, ná de steunen van dezelfde gastheer; de mal per hoogte
   for (const s of plan.steunen.filter((x) => x.richel)) {
     const mallen = [...new Set(s.exemplaren[0]!.map((x) => x.mal!))].sort((a, b) => b - a);
@@ -264,7 +295,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       delen: [b.gastheer, b.id],
       verbinding: "schuif",
       // H27.25, VZ4: een bak op een valse bodem komt na de valse bodem
-      na: [...kinderen, ...lager, ...(b.gastheer === "bak" ? basisNa : []), ...(plan.kleppen ?? []).filter((k) => k.soort === "vals" && k.gastheer === b.gastheer && k.exemplaren.some((e) => b.exemplaren.some((y) => y.vak === e.vak && e.niveau <= y.niveau))).map((k) => `valsPassen.${k.id}`)],
+      na: [...kinderen, ...lager, ...(b.gastheer === "bak" ? basisNa : []), ...(plan.kleppen ?? []).filter((k) => k.soort === "vals" && k.gastheer === b.gastheer && k.exemplaren.some((e) => b.exemplaren.some((y) => y.vak === e.vak && e.niveau <= y.niveau))).map((k) => `valsPassen.${k.id}`), ...(plan.losseWanden ?? []).filter((w) => w.gastheer === b.id).map((w) => `losseWandPassen.${w.id}`)],
       cel: b.exemplaren,
       kop:
         b.exemplaren.length > 1 || eerste.enigVak
