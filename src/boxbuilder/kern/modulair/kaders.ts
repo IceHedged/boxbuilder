@@ -3,7 +3,7 @@
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { KADERS, ladeIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { alleRuimteMaten, buitenwanden, doosMaten, geleiderZijden, schuifKant, wandZijde, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, deurSpleet, doosMaten, geleiderZijden, schuifKant, wandZijde, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
@@ -20,7 +20,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
+export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
 
 /** H27.25, VZ2 (V324): het geheime vak onder een valse bodem is standaard 15 en ten minste 8 hoog. */
 export const VALS = { hoogte: 15 } as const;
@@ -46,6 +46,9 @@ export const kleinsteNiveauhoogte = (t: number, p: number, bovenrand = 1.0): num
 export const kleinsteCelOnderRichel = (): number => RICHEL_HOOGTE + KADERS.bakhoogte;
 
 /** H27, MA8, MR18, MR9: alle plaatsen waar een ontwerp buiten de kaders valt. */
+/** H27.25, DH4 (V326): de cel voor een deurtje in een schot is ten minste het deurtje + g + 5 diep. */
+export const DEUR_SCHOT_RUIMTE = 5;
+
 export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kaderfout[] {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const vmin = o.instellingen.vmin ?? standaardInstellingen.vmin;
@@ -133,7 +136,23 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         }
         // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
         if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
-        if (n.deur) {
+        // H27.25, DH1, DH2, DH4, VL1 (V326, V333): een deurtje in een schot: alleen bij de methode doorlopend, niet als
+        // valklep, niet in een losse wand; de cel ervoor is ten minste het deurtje + g + 5 diep
+        const ds = n.bron.deur?.schot ? n.bron.deur : undefined;
+        if (ds && r.pad === "") {
+          const waarden = { vak: nummer(r, v.rij, v.vak) };
+          const kortSchot = r.maten.richting === "lengte" ? ds.kant === "links" || ds.kant === "rechts" : ds.kant === "achter" || ds.kant === "voor";
+          const ri = v.rij + (ds.kant === "rechts" || ds.kant === "voor" ? 1 : -1);
+          if (r.maten.methode !== "doorlopend") uit.push({ code: "deurSchotKruis", pad: n.pad, waarden });
+          else if (ds.scharnier === "onder" || ds.scharnier === "boven") uit.push({ code: "valklepSchot", pad: n.pad, waarden });
+          else if (!kortSchot && r.bron.losseWanden?.includes(Math.min(v.rij, ri))) uit.push({ code: "deurLosseWand", pad: n.pad, waarden });
+          else if (!n.deur?.schot) uit.push({ code: "deurSchotCel", pad: n.pad, waarden: { ...waarden, diepte: 0, min: DEUR_SCHOT_RUIMTE } });
+          else {
+            const min = n.deur.plaat.lengte + deurSpleet(ds.dikte ?? t) + DEUR_SCHOT_RUIMTE;
+            if (n.deur.schot.diepte < min - eps) uit.push({ code: "deurSchotCel", pad: n.pad, waarden: { ...waarden, diepte: Math.round(n.deur.schot.diepte * 100) / 100, min } });
+          }
+        }
+        if (n.deur && !n.deur.schot) {
           // DT2, H30, OP3: de opening van het deurtje is kleiner dan 20
           const dw = n.deur.weigering;
           if (dw) uit.push({ code: dw.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(dw.waarden ?? {}) } });

@@ -11,6 +11,13 @@ import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/v
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
+import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { existsSync } from "node:fs";
+import nl from "../src/i18n/nl.json";
+import en from "../src/i18n/en.json";
+import { contractFouten } from "../src/boxbuilder/kern/modulair/contract";
+import { DEURTJE, KLEP, LOSSE_WAND } from "../src/boxbuilder/kern/modulair/soorten";
+import { MODULES } from "../src/boxbuilder/kern/modulair/register";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { klepstopHoek, klepstopLengte, lintAfstand, sleufWijdte, standaardLinten } from "../src/boxbuilder/kern/bouwstenen/lint";
@@ -181,6 +188,9 @@ describe("27.25 VZ1–VZ4: de valse bodem", () => {
   });
 });
 
+/** De Lege basisdoos met 1 rij en vakken in de verhouding `aandelen` (DH1). */
+const tweeVakken = (aandelen: number[]): Ruimte["vakindeling"] => ({ richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: aandelen.map((aandeel) => ({ aandeel })) }] });
+
 /** De Lege basisdoos met 2 rijen van één vak (LW1). */
 const tweeRijen = (richting: "lengte" | "breedte" = "lengte"): Ruimte["vakindeling"] => ({ richting, methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] });
 
@@ -198,6 +208,9 @@ const nieuweOntwerpen = (): [string, Ontwerp][] => {
     ["valklep onder", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "onder" } }))],
     ["valklep boven", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "boven" } }))],
     ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
+    ["deurtje in een schot", metRuimte("leeg", { vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ dek: { soort: "vast" }, deur: { kant: "links", scharnier: "links", schot: true } }] } })],
+    ["deurtje in een schot (rechts)", metRuimte("leeg", { vakindeling: tweeVakken([1, 2]), inhoud: { "0.0": [{ dek: { soort: "vast" }, deur: { kant: "rechts", scharnier: "rechts", schot: true } }] } })],
+    ["deurtje in een doorlopend schot", metRuimte("leeg", { vakindeling: { richting: "breedte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 2, vakken: [{ aandeel: 1 }] }] }, inhoud: { "0.0": [{ dek: { soort: "vast" }, deur: { kant: "rechts", scharnier: "links", schot: true } }] } })],
     ["losse wand", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] })],
     ["losse wand (breedte)", metRuimte("leeg", { vakindeling: tweeRijen("breedte"), inhoud: {}, losseWanden: [0] })],
     ["losse wand in een losse bak", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] } } }] }, losseWanden: [0] })],
@@ -367,5 +380,73 @@ describe("27.25 LW1–LW4: de losse tussenwand", () => {
 
   it("G21: het veld losseWanden gaat door het bestand", () => {
     expect(heen(los).modulair).toEqual(los.modulair);
+  });
+});
+
+describe("27.25 DH1–DH4: het deurtje in een schot", () => {
+  const deur = { kant: "links" as const, scharnier: "links" as const, schot: true };
+  const o = metRuimte("leeg", { vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ dek: { soort: "vast" }, deur }] } });
+
+  it("DH1, DH2: het deurtje hoort bij vak 2 en ligt in SK1; de opening 113,5 × 52,5 van 8 tot 121,5 en 8 tot 60,5", () => {
+    const d = cel(o, "0.1.0").deur!;
+    expect(d.schot).toMatchObject({ id: "SK1", ervoor: "0.0.0", hs: 68.5 });
+    expect(d.gebied).toEqual({ x0: 8, x1: 121.5, y0: 8, y1: 60.5 });
+    expect([d.plaat.lengte, d.plaat.hoogte]).toEqual([108.5, 49.5]);
+    const r = berekenTemplate(o);
+    // het schot met het gat is een eigen plaat; SK1 vervalt
+    expect(r.karton.some((k) => k.code === "SK")).toBe(false);
+    expect(kaart(o, "SG1")).toMatchObject({ lengte: 129.5, breedte: 68.5, aantal: 1, gaten: [{ x: 8, y: 8, l: 113.5, b: 52.5, zonderFlap: "links" }] });
+    expect(r.blokken.filter((b) => b.stuk === "SK1").length).toBeGreaterThan(1);
+    // V332: het schotpapier blijft even groot
+    expect(r.bekleding.find((v) => v.id === "schotten")!.extra!.schotten).toEqual([{ code: "SG1", lengte: 129.5 + 16, breedte: 2 * 68.5 + t, aantal: 1 }]);
+  });
+
+  it("DH3: linnen 23 × 45,5 op het schot; aanslag 10 × 52,5 aan de kant van vak 2; de schotten gaan erna in de doos", () => {
+    const r = berekenTemplate(o);
+    const d = r.modulair!.deuren![0]!;
+    expect(d).toMatchObject({ schot: "SK1", linnen: { breedte: 23, lengte: 45.5 }, aanslag: { lengte: 10, hoogte: 52.5 } });
+    expect(r.linnenScharnieren!.every((s) => s.platen[0].startsWith("SK1"))).toBe(true);
+    const as = r.blokken.find((b) => b.id === "AS1a")!;
+    const sk = r.blokken.filter((b) => b.stuk === "SK1");
+    expect(as.min[0]).toBeGreaterThan(Math.max(...sk.map((b) => b.max[0])));
+    const plan = MODULAIR.bouwplan(r, r.bekleding);
+    expect(plan.samen.find((x) => x.id === "deurtjeInOpening.deurtje")!.delen[0]).toBe("schotten.bak");
+    const ids = handleidingStappen(o, r).map((x) => x.id);
+    const nr = (id: string) => ids.indexOf(`samen.${id}`);
+    expect(nr("deurtjeInOpening.deurtje")).toBeGreaterThan(0);
+    expect(nr("deurtjeBinnenScharnier.deurtje")).toBeGreaterThan(nr("deurtjeInOpening.deurtje"));
+    expect(nr("aanslagPlaatsen.deurtje")).toBeGreaterThan(nr("deurtjeBinnenScharnier.deurtje"));
+    expect(nr("schottenPlaatsen.bak")).toBeGreaterThan(nr("aanslagPlaatsen.deurtje"));
+  });
+
+  it("DH4: het deurtje draait tot 90° in vak 1 (131,47 ≥ 116,5); gelijke vakken (98,6): deurSchotCel", () => {
+    const s = berekenTemplate(o).scharnieren!.find((x) => x.id === "deurtje.0.1.0")!;
+    expect(graad(s.hoek)).toBe(90);
+    expect(cel(o, "0.1.0").deur!.schot!.diepte).toBeCloseTo(131.47, 2);
+    expect(kaderFouten(o)).toEqual([]);
+    const gelijk = metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.1": [{ dek: { soort: "vast" }, deur }] } });
+    expect(kaderFouten(gelijk)).toEqual([{ code: "deurSchotCel", pad: "0.1.0", waarden: { vak: 2, diepte: 98.6, min: 116.5 } }]);
+  });
+
+  it("DH2, VL1, V333: kruis, valklep en losse wand weigeren; zonder schot aan die kant: deurSchotCel", () => {
+    const codes = (r: Ruimte) => kaderFouten(metRuimte("leeg", r)).map((f) => f.code);
+    expect(codes({ vakindeling: { ...tweeVakken([2, 1]), methode: "kruis" }, inhoud: { "0.1": [{ deur }] } })).toContain("deurSchotKruis");
+    expect(codes({ vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ deur: { ...deur, scharnier: "onder" } }] } })).toContain("valklepSchot");
+    expect(codes({ vakindeling: tweeRijen(), inhoud: { "1.0": [{ deur: { kant: "achter", scharnier: "links", schot: true } }] }, losseWanden: [0] })).toContain("deurLosseWand");
+    expect(codes({ vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ deur: { ...deur, kant: "rechts" } }] } })).toContain("deurSchotCel");
+  });
+
+  it("G21: het veld schot gaat door het bestand", () => {
+    expect(heen(o).modulair).toEqual(o.modulair);
+  });
+});
+
+describe("MT52, AR3: het contract van de nieuwe en uitgebreide modules", () => {
+  const echt = { heeftTekst: (taal: "nl" | "en", x: string) => Object.hasOwn(taal === "nl" ? nl : en, x), bestaat: (pad: string) => existsSync(pad) };
+  it.each([LOSSE_WAND, KLEP, DEURTJE])("$id: contractFouten = 0", (m) => {
+    expect(contractFouten(m, echt)).toEqual([]);
+  });
+  it("de losse wand staat in het register (proef tot de bediening klaar is)", () => {
+    expect(MODULES.find((x) => x.soort.id === "losseWand")?.status).toBeDefined();
   });
 });

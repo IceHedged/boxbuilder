@@ -13,6 +13,7 @@ import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair
 import { doosMaten } from "./cellen";
 import { dikteMeldingen, kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
+import type { SchotOpening } from "./module/gedeeld";
 import type { DeurScharnier, Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
@@ -108,7 +109,8 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
   if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
-  const wanden = metOpeningen(basis, mod.plan.openingen ?? [], t);
+  // H27.25, DH2: een schot met een deurtje krijgt een gat
+  const wanden = metSchotOpeningen(metOpeningen(basis, mod.plan.openingen ?? [], t), mod.plan.schotOpeningen ?? []);
   // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
   const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
   // H28.12, PN2 (bouwplan 0.9, ronde 0.9.0): de lus van pen en lus ligt in het stuk van de voorwand boven de opening
@@ -333,6 +335,54 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     return { ...v, blokken: vervang(v.blokken) };
   });
   return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding: [...bekleding, ...spiegels] };
+}
+
+/**
+ * H27.25, DH2 (V332): een schot met het gat van een deurtje is een eigen plaat (code SG1 …, de maat van het schot met
+ * het gat, zonder flap aan de scharnierzijde); in 3D blokken zonder naad (OP7, `stuk` = het schot). Het schotpapier
+ * blijft even groot: het gaat over de opening en wordt na het drogen in de opening ingesneden en omgeslagen (zoals BK1).
+ */
+function metSchotOpeningen(w: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, ops: readonly SchotOpening[]): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+  if (ops.length === 0) return w;
+  const karton = w.karton.map((x) => ({ ...x }));
+  let blokken = [...w.blokken];
+  let bekleding = [...w.bekleding];
+  const codes = new Map<string, string>();
+  for (const op of ops) {
+    const sb = blokken.find((b) => b.id === op.schot);
+    const regel = sb && karton.find((x) => x.code === sb.code);
+    if (!sb || !regel) continue;
+    regel.aantal -= 1;
+    const g = op.gebied;
+    const gat: Gat = { x: g.x0, y: g.y0, l: r6(g.x1 - g.x0), b: r6(g.y1 - g.y0), zonderFlap: op.scharnier };
+    const maat = `${regel.code}|${regel.lengte}|${regel.breedte}|${gat.x},${gat.y},${gat.l},${gat.b},${op.scharnier}`;
+    if (!codes.has(maat)) {
+      const code = `SG${codes.size + 1}`;
+      codes.set(maat, code);
+      karton.push({ ...regel, code, aantal: 0, gaten: [gat] });
+    }
+    const code = codes.get(maat)!;
+    karton.find((x) => x.code === code)!.aantal += 1;
+    const stukken = gatBlokken({ ...sb, code }, [gat], wandAssen(op.kant));
+    blokken = blokken.flatMap((b) => (b.id === sb.id ? stukken : [b]));
+    bekleding = bekleding.map((v) => {
+      if (!v.blokken.some((b) => b.id === sb.id)) return v;
+      const schotten = v.extra?.schotten?.flatMap((x) => (x.code === regel.code ? [{ ...x, aantal: x.aantal - 1 }, { ...x, code, aantal: 1 }] : [x])).filter((x) => x.aantal > 0);
+      return { ...v, blokken: v.blokken.flatMap((b) => (b.id === sb.id ? stukken.map((x) => ({ ...b, id: x.id })) : [b])), ...(schotten ? { extra: { ...v.extra, schotten: voegPapierSamen(schotten) } } : {}) };
+    });
+  }
+  return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding };
+}
+
+/** Gelijk schotpapier (code en maat) samen tellen. */
+function voegPapierSamen<T extends { code: string; lengte: number; breedte: number; aantal: number }>(xs: T[]): T[] {
+  const uit: T[] = [];
+  for (const x of xs) {
+    const y = uit.find((z) => z.code === x.code && z.lengte === x.lengte && z.breedte === x.breedte);
+    if (y) y.aantal += x.aantal;
+    else uit.push({ ...x });
+  }
+  return uit;
 }
 
 /**

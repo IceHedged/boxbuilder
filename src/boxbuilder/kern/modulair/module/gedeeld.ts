@@ -325,9 +325,21 @@ export interface DeurPlaats {
 }
 
 /** DT1–DT7, GP1 (bouwplan 0.8.6): gelijke deurtjes zijn één soort: één onderdeel, hun stappen samen (× n). */
+/** H27.25, DH2 (V332): een gat in een schot voor een deurtje (x vanaf links gezien vanuit de cel ervoor, y vanaf de bodem). */
+export interface SchotOpening {
+  /** Het blok van het schot (SK1, SL1 …). */
+  schot: string;
+  kant: Kant;
+  pad: string;
+  gebied: Gebied;
+  scharnier: DeurScharnier;
+}
+
 export interface DeurSoort {
   /** Het onderdeel: "deurtje" (één soort), anders met een nummer. */
   id: string;
+  /** H27.25, DH1: het deurtje ligt in een schot (het blok van het eerste exemplaar). */
+  schot?: string;
   /** De code van het karton (DE1 …). */
   code: string;
   lengte: number;
@@ -380,6 +392,8 @@ export interface LosseWandSoort {
 export interface ModulairPlan {
   /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
   klepstop?: KlepstopPlan & { scharnier: string };
+  /** H27.25, DH2: de gaten in de schotten voor de deurtjes. */
+  schotOpeningen?: SchotOpening[];
   /** H27.25, LW1 (V330): de losse tussenwanden. */
   losseWanden?: LosseWandSoort[];
   bakken: BakSoort[];

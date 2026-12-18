@@ -328,6 +328,12 @@ export interface DeurInCel {
   weigering?: OpeningWeigering;
   /** DT3: het karton van het deurtje (lengte langs de wand, hoogte), exact en naar beneden op 0,5. */
   plaat: { lengte: number; hoogte: number; exact: { lengte: number; hoogte: number } };
+  /**
+   * H27.25, DH1–DH4: het deurtje ligt in een schot (SK of SL) aan de zijde `kant` van zijn cel. In de netto ruimte van
+   * de doos: het schot loopt langs as `langs` (0 = x, 2 = z) van `a0` tot `a1`, zijn midden dwars ligt op `midden`; het
+   * staat op de beklede bodem en is `hs` hoog. `ervoor`: de cel waarin het deurtje draait, `diepte` haaks op het schot.
+   */
+  schot?: { id: string; langs: 0 | 2; a0: number; a1: number; midden: number; hs: number; ervoor: string; diepte: number };
 }
 
 /** DT3 (voorstel): de spleet aan de scharnierzijde van een deurtje: g = t + 1 (H11.3, H18.1); H27.23, V299: t = de dikte van het deurtje. */
@@ -411,7 +417,9 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         const basis: CelMaten = { ...n, pad: maakPad(stappen), segment: voor.length === 0 ? SEGMENT_DOOS : pad, rij: v.rij, vak: v.vak };
         // DT1, DT2: een deurtje in een cel van de doos (zonder eigen ruimte)
         const deur = voor.length === 0 && !n.bron.ruimte ? deurIn(n.bron) : undefined;
-        const cel: CelMaten = deur ? { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) } : basis;
+        // H27.25, DH1: een deurtje in een schot (geen schot, kruis, valklep of losse wand: geen deurtje; de kaders melden het)
+        const inSchot = deur?.schot ? deurInSchot(deur, n, v, maten, vakken, ruimte, Hr, t, p) : undefined;
+        const cel: CelMaten = deur ? (deur.schot ? (inSchot ? { ...basis, deur: inSchot } : basis) : { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) }) : basis;
         // MR27, DR6 (MD13, DR10): een cel met een eigen ruimte heeft zelf geen module
         if (n.bron.ruimte) {
           const boven = v.niveaus[n.niveau + 1];
@@ -560,6 +568,73 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
 }
 
 /**
+ * H27.25, DH1, DH2 (V326, V332): het deurtje in het schot aan de zijde `kant` van zijn cel (de cel achter het schot). Een
+ * kort schot (SK) tussen twee vakken van een rij, of een doorlopend schot (SL) tussen twee rijen; alleen bij de methode
+ * doorlopend, niet in een losse wand en niet als valklep. De opening in de assen van het schot (x vanaf links gezien
+ * vanuit de cel ervoor, y vanaf de bodem): het deel van het schot tussen beide cellen, ten minste 8 van de rand van de
+ * plaat (OP3). Voorbeeld: SK 129,5 × 68,5: van 8 tot 121,5 en van 8 tot 60,5; deurtje 108,5 × 49,5.
+ */
+function deurInSchot(bron: Deur, n: NiveauMaat, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, Hr: number, t: number, p: number): DeurInCel | undefined {
+  if (maten.methode !== "doorlopend" || bron.scharnier === "onder" || bron.scharnier === "boven") return undefined;
+  const ts = schotDikte(t, p);
+  const kant = bron.kant;
+  const lengte = maten.richting === "lengte";
+  const plus = kant === "rechts" || kant === "voor";
+  // een kort schot staat tussen de vakken van een rij (richting lengte: links of rechts), een doorlopend tussen de rijen
+  const kort = lengte ? kant === "links" || kant === "rechts" : kant === "achter" || kant === "voor";
+  // de as waarlangs het schot loopt: x (0) of z (2); in de rechthoek van een vak: x = b, y = h
+  const langs: 0 | 2 = kant === "achter" || kant === "voor" ? 0 : 2;
+  const span = (x: VakCellen): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
+  const dwars = (x: VakCellen): [number, number] => (langs === 0 ? [x.y, x.y + x.h] : [x.x, x.x + x.b]);
+  let id: string;
+  let a0: number;
+  let a1: number;
+  let ervoor: VakCellen | undefined;
+  if (kort) {
+    const j = v.vak + (plus ? 1 : -1);
+    ervoor = vakken.find((x) => x.rij === v.rij && x.vak === j);
+    if (!ervoor) return undefined;
+    // schotBlokken: de korte schotten genummerd over de rijen (doorlopend: vakken − 1 per rij)
+    const nr = maten.rijen.slice(0, v.rij).reduce((som, r) => som + r.vakken.length - 1, 0) + Math.min(v.vak, j) + 1;
+    id = `SK${nr}`;
+    [a0, a1] = span(v);
+  } else {
+    const ri = v.rij + (plus ? 1 : -1);
+    if (ri < 0 || ri >= maten.rijen.length) return undefined;
+    const i = Math.min(v.rij, ri);
+    // DH1: niet in een losse wand (LW1)
+    if (ruimte.losseWanden?.includes(i)) return undefined;
+    const m = (span(v)[0] + span(v)[1]) / 2;
+    ervoor = vakken.find((x) => x.rij === ri && span(x)[0] <= m + EPS && span(x)[1] >= m - EPS);
+    if (!ervoor) return undefined;
+    id = `SL${i + 1}`;
+    [a0, a1] = [0, maten.A];
+  }
+  const midden = plus ? dwars(v)[1] + ts / 2 : dwars(v)[0] - ts / 2;
+  // van een maat langs het schot naar x in de plaat, vanaf links gezien vanuit de cel ervoor (zoals naarPlaat)
+  const X = (u: number) => (kant === "voor" || kant === "links" ? u - a0 : a1 - u);
+  const L = rondKarton(a1 - a0, "in");
+  const hs = schotHoogte(Hr + p, p);
+  const [c0, c1] = [Math.max(span(v)[0], span(ervoor)[0]), Math.min(span(v)[1], span(ervoor)[1])];
+  const hoogte = n.moduleHoogte ?? n.netto.hoogte;
+  const ruw: Gebied = { x0: Math.min(X(span(v)[0]), X(span(v)[1])), x1: Math.max(X(span(v)[0]), X(span(v)[1])), y0: n.vloer, y1: n.vloer + hoogte };
+  // OP3, DH2: ten minste 8 van de rand van de plaat; de drempel 8 boven de bodem
+  const gebied: Gebied = { x0: Math.max(STROOK_MIN, Math.min(X(c0), X(c1))), x1: Math.min(L - STROOK_MIN, Math.max(X(c0), X(c1))), y0: Math.max(STROOK_MIN, n.vloer), y1: Math.min(hs - STROOK_MIN, n.vloer + hoogte) };
+  // DH4: de diepte van de cel ervoor haaks op het schot (op niveau 1)
+  const cv = ervoor.niveaus[0]!;
+  const diepte = langs === 0 ? cv.netto.breedte : cv.netto.lengte;
+  return {
+    bron,
+    kant,
+    wand: { lengte: L, hoogte: hs },
+    ruw,
+    gebied,
+    plaat: deurPlaat(gebied, bron.dikte ?? t, p, bron.scharnier),
+    schot: { id, langs, a0, a1, midden, hs, ervoor: maakPad([{ rij: ervoor.rij, vak: ervoor.vak, niveau: 0 }]), diepte },
+  };
+}
+
+/**
  * DT3: het deurtje in de opening (karton): de opening is bekleed (2p kleiner); speling MS5 (1,0) aan de vrije zijden,
  * aan de scharnierzijde de spleet g = t + 1; het deurtje zelf is bekleed (2p); naar beneden op 0,5. Voorbeeld: opening
  * 70 × 56: 70 − 0,4 − 1,0 − 3 − 0,4 = 65,2 → 65; 56 − 0,4 − 2,0 − 0,4 = 53,2 → 53.
@@ -599,7 +674,7 @@ export function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (
  */
 function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p: number, sl: number): CelMaten[] {
   const deel = cellen.filter((c) => c.lade && !c.lade.vol && c.lade.gebied);
-  const deuren = cellen.filter((c) => c.deur);
+  const deuren = cellen.filter((c) => c.deur && !c.deur.schot);
   if (deel.length === 0 && deuren.length === 0) return cellen;
   const nieuw = new Map<string, LadeInCel>();
   const nieuweDeur = new Map<string, DeurInCel>();

@@ -4,6 +4,7 @@
 // bouwplan (MR21, MR23, MR24). De maten komen uit cellen.ts; hier staat geen formule dubbel. Geen DOM.
 // Bouwplan 0.8.7, HS10: elke module heeft haar eigen bestand in module/ (drager, bak, dek, lade, klep, deurtje, greep;
 // gedeeld: de groepen en de gegevens voor het bouwplan). Hier: het verzamelen (stap 1), de volgorde en het bouwplan.
+import { SEGMENT_DOOS } from "./boom";
 import { vlak } from "../bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
@@ -422,33 +423,38 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     const meer = d.exemplaren.length > 1;
     const vak = String(d.exemplaren[0]!.vak);
     const g = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+    // H27.25, DH3: een deurtje in een schot komt aan de schotten van de doos (het schot is één onderdeel met de andere):
+    // de buitenstrook op het kale karton vóór het bekleden van de schotten, de binnenstrook en de aanslag erna; daarna
+    // gaan de schotten in de doos
+    const gast = d.schot ? `schotten.${SEGMENT_DOOS}` : "bak";
     samen.push(
       {
         id: `deurtjeInOpening.${d.id}`,
-        delen: ["bak", d.id],
+        delen: [gast, d.id],
         verbinding: "linnen",
         vlak: `${d.id}.linnen.buiten`,
-        fase: { bak: 1, [d.id]: 1 },
-        voor: { bak: 3, [d.id]: 3 },
+        fase: { [gast]: 1, [d.id]: 1 },
+        voor: { [gast]: 3, [d.id]: 3 },
         kop: { sleutel: `samen.deurtjeInOpening.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${d.id}` }, waarden: { vak } },
         uitleg: { sleutel: `samen.deurtjeInOpening.uitleg.${d.scharnier}`, waarden: { g: g(d.spleet.bekleed), s: g(d.spleet.kaal), b: g(d.linnen.breedte), l: g(d.linnen.lengte) } },
       },
       {
         id: `deurtjeBinnenScharnier.${d.id}`,
-        delen: ["bak", d.id],
+        delen: [gast, d.id],
         verbinding: "linnen",
         vlak: `${d.id}.linnen.binnen`,
-        fase: { bak: 3, [d.id]: 3 },
-        voor: { bak: 6, [d.id]: 6 },
+        fase: { [gast]: 3, [d.id]: 3 },
+        voor: d.schot ? { [d.id]: 6 } : { bak: 6, [d.id]: 6 },
         kop: { sleutel: "samen.deurtjeBinnenScharnier.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
         uitleg: { sleutel: "samen.deurtjeBinnenScharnier.uitleg", waarden: { b: g(d.linnen.breedte), l: g(d.linnen.lengte) } },
       },
       {
         id: `aanslagPlaatsen.${d.id}`,
-        delen: ["bak", d.aanslag.id],
+        delen: [gast, d.aanslag.id],
         verbinding: "lijm",
         // GV4, N24: zoals de steunen een inzet: vóór elke andere samenvoeging met de doos (behalve het linnen onder het papier)
-        eerst: true,
+        // DH3: op een schot: ná het binnenscharnier (het schot is dan bekleed)
+        ...(d.schot ? { na: [`deurtjeBinnenScharnier.${d.id}`] } : { eerst: true as const }),
         kop: { sleutel: "samen.aanslagPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${d.id}` } },
         // MG24 (bouwplan 0.8.7): met een magneet het uitstek erbij
         uitleg: d.magneet ? { sleutel: "samen.aanslagPlaatsen.uitlegMagneet", waarden: { l: g(d.aanslag.lengte), h: g(d.aanslag.hoogte), u: g(AANSLAG.voor + d.magneet.uitstek.breedte) } } : { sleutel: "samen.aanslagPlaatsen.uitleg", waarden: { l: g(d.aanslag.lengte), h: g(d.aanslag.hoogte) } },

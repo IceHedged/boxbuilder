@@ -185,6 +185,7 @@ function schottenPerSegment(
     x.exemplaren.set(g.sleutel, ex);
     ex.ids.push(b.id);
   }
+  const inSchot = (r.modulair?.deuren ?? []).filter((d) => d.schot).flatMap((d) => [`deurtjeBinnenScharnier.${d.id}`, `aanslagPlaatsen.${d.id}`]);
   for (const x of perGastheer.values()) {
     const gastheer = x.gastheer;
     const segmenten = [...x.segmenten];
@@ -213,6 +214,8 @@ function schottenPerSegment(
       // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt. K5, DK4
       // (stap L): een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg)
       ...(cel?.opDek ? { na: [cel.opDek] } : { eerst: true as const }),
+      // H27.25, DH3: de schotten van de doos gaan erin als het deurtje in een schot hangt en zijn aanslag erop zit
+      ...(segmenten[0] === "bak" && !cel && inSchot.length ? { na: inSchot } : {}),
       ...(cel ? { celRuimte: cel.segment } : {}),
       kop: cel
         ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }

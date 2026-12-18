@@ -53,6 +53,8 @@ describe("B1 (AR4, MU14): het register; de Studio toont een module met de status
       ["deurtje", "vrij"],
       // bouwplan 0.8.7 (AR4): een nieuwe module begint als proef; de inzet is vrij sinds stap F (MU34–MU45)
       ["inzet", "vrij"],
+      // bouwplan 0.9, ronde 0.9.2 (V330): de losse wand, proef tot haar bediening klaar is
+      ["losseWand", "proef"],
     ]);
     expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet"]);
   });

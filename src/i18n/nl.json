@@ -3422,5 +3422,16 @@
   "samen.wandGeleidersPlaatsen.kop": "Geleiders voor {onderdeel} plaatsen",
   "samen.wandGeleidersPlaatsen.uitleg": "Lijm op elke wand aan een einde van de losse wand twee geleiders van {l} × {b} mm, op de beklede bodem, met een sleuf van {s} mm ertussen. Zet de wand erin om de sleuf te controleren voor de lijm droog is.",
   "samen.losseWandPassen.kop": "{onderdeel} plaatsen",
-  "samen.losseWandPassen.uitleg": "Schuif de wand van boven in de sleuven tussen de geleiders, met het lusje boven. Zij moet zonder kracht schuiven. Klemt zij: schuur de rand licht bij. Niet lijmen."
+  "samen.losseWandPassen.uitleg": "Schuif de wand van boven in de sleuven tussen de geleiders, met het lusje boven. Zij moet zonder kracht schuiven. Klemt zij: schuur de rand licht bij. Niet lijmen.",
+  "weiger.deurLosseWand.reden": "Een deurtje kan niet in een losse wand: de wand gaat eruit.",
+  "weiger.deurLosseWand.remedie": "Kies een vast schot of een buitenwand.",
+  "melding.kader-deurLosseWand": "Het deurtje in vak {vak} ligt in een losse wand.",
+  "melding.kader-deurLosseWand.remedie": "Kies een vast schot of een buitenwand.",
+  "module.losseWand": "Losse wand",
+  "samen.deurtjeInOpening.uitleg.onder": "Leg de doos op de wand met de opening, de buitenkant boven. Leg de valklep in de opening, onder (de scharnierzijde) {s} mm van de rand; met het papier wordt dat {g} mm. Lijm de strook linnen ({b} × {l}) over de spleet: 10 mm op de wand, 10 mm op de klep.",
+  "samen.deurtjeInOpening.uitleg.boven": "Leg de doos op de wand met de opening, de buitenkant boven. Leg de valklep in de opening, boven (de scharnierzijde) {s} mm van de rand; met het papier wordt dat {g} mm. Lijm de strook linnen ({b} × {l}) over de spleet: 10 mm op de wand, 10 mm op de klep.",
+  "box.klep.vals": "Valse bodem",
+  "box.klep.schuif": "Schuifdeksel",
+  "box.deur.scharnier.onder": "Onder",
+  "box.deur.scharnier.boven": "Boven"
 }
