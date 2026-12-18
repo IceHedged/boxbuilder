@@ -57,7 +57,7 @@ describe("27.23: de regels staan er, elk met een voorbeeld (MT50)", () => {
     expect(r).toMatch(/Voorbeeld:.*\d/);
   });
   it("de stand 0.9.2 in 27.10 noemt F8a en F11c met hun regels", () => {
-    for (const x of ["F8a", "DI1–DI6", "F11c", "LP1–LP3", "TG1–TG2", "27.23", "V297–V313"]) expect(stand, x).toContain(x);
+    for (const x of ["F8a", "DI1–DI6", "F11c", "LP1–LP3", "TG1–TG2", "27.23", "V297–V314"]) expect(stand, x).toContain(x);
   });
   it("G25: DI, LP en TG staan alleen in 27.23, 27.24 en de stand 0.9.2", () => {
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
@@ -229,7 +229,7 @@ describe("27.23, 27.24: het gegevensmodel en de voorlopige besluiten", () => {
     const gm = tussen("**Gegevensmodel 0.9.2 (G21).**", "### 27.24");
     for (const x of ["`LosseBak.dikte`", "`Lade.dikte`", "`Dek.dikte`", "`Deur.dikte`", "`Niveau.dragerDikte`", "`Dek.dragerDikte`", "`Plaat.dikte`", "`Ontwerp.looprichting`", "`Ontwerp.tegenkasjeren`", "`dikteCel`", "`looprichtingDwars`", "`kromTrekken`"]) expect(gm, x).toContain(x);
   });
-  it.each(reeks("V", 297, 313))("%s staat in 27.24", (v) => {
+  it.each(reeks("V", 297, 314))("%s staat in 27.24", (v) => {
     expect(rij(h2724, v), v).not.toBe("");
   });
   it("V297 noemt het verschil met het bouwplan en rekent de dikke bak na", () => {

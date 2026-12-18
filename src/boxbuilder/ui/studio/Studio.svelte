@@ -8,7 +8,7 @@
   import { scharnierHoeken } from "../../kern/ruimte";
   import Templateresultaat from "../Templateresultaat.svelte";
   import Materiaalmelding from "../Materiaalmelding.svelte";
-  import { MATERIAALMELDINGEN } from "../../kern/materiaal";
+  import { MATERIAALMELDINGEN, tegenkasjerenKanten } from "../../kern/materiaal";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
   import Vrijpaneel from "../Vrijpaneel.svelte";
   import Eigenschappen from "./Eigenschappen.svelte";
@@ -237,7 +237,8 @@
   // H15, H16: bekledingsvlakken en papier voor alle templates (H16.5)
   const vlakken = $derived(alleVlakken(staat.ontwerp, resultaat));
   const papier = $derived(berekenPapier(effectief, effectiefRes));
-  const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken));
+  // H27.23, TG2 (O-092-5): een kale kant met kraftpapier telt als bekleed
+  const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken, tegenkasjerenKanten(staat.ontwerp, resultaat).map((k) => k.vlak)));
   // H16.4, punt 5; H16.6, PZ1: in 3D de kleur van het papier op elk zijvlak, uit vlakIndexen (één bron, ook prisma's)
   const indexen = $derived(vlakken.map((v) => ({ id: v.id, ix: vlakIndexen(v, blokken) })));
   const zijden = $derived.by(() => {

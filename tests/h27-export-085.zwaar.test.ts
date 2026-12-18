@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -78,6 +78,12 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["magneetdoos-folie", () => matrix090Magneetdoos().find((c) => c.id === "magneetdoos-sl-folie@standaard")!.maak()],
   ["folie-op-papier", () => ({ ...voorbeeld("magneetFolie", TAAL), sluiting: sluiting090("folie-papier") })],
   ["klep-andere-camera", () => matrix090Sluiting().find((c) => c.id === "modulair-sl-012@standaard")!.maak()],
+  // bouwplan 0.9, ronde 0.9.1 (versie 0.9.2), stap G (blinde lezer): de nieuwe kaart staat bij de voorbeelden
+  // ("materiaal"); drie ontwerpen van de matrix met een gewijzigd beeld: een klep van 2,5 die tot 97,5° opent (V311 a),
+  // een lade van 4 met haar front als actiedeel (V311 b) en "bak passen" met een andere camera (V312)
+  ["klep-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-032@standaard")!.maak()],
+  ["lade-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-037@groot")!.maak()],
+  ["bak-camera", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-025@klein")!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

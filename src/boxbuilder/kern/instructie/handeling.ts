@@ -430,7 +430,8 @@ export interface Beeld {
 
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
-  karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
+  /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
+  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number }[];
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
   papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];

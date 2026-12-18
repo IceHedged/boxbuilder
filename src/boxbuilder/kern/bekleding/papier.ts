@@ -28,11 +28,14 @@ export interface PapierPerVlak extends PapierResultaat {
   meldingen: TemplateMelding[];
 }
 
-/** H16.4, punt 6: zichtbare vlakken zonder papier (geen fout: karton mag zichtbaar blijven). */
-export function nietBekleed(ontwerp: Ontwerp, vlakken: Bekledingsvlak[]): string[] {
+/**
+ * H16.4, punt 6: zichtbare vlakken zonder papier (geen fout: karton mag zichtbaar blijven). `kraft` (H27.23, TG2, V307;
+ * O-092-5): de kale kanten die kraftpapier krijgen (`tegenkasjerenKanten`); die tellen als bekleed.
+ */
+export function nietBekleed(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], kraft: readonly string[] = []): string[] {
   const papier = toewijzing(ontwerp, vlakken);
   const soorten = new Set((ontwerp.papiersoorten ?? []).map((p) => p.id));
-  return vlakken.filter((v) => v.zichtbaar !== "nooit" && v.groep !== "vrij" && !(papier[v.id] && soorten.has(papier[v.id]!))).map((v) => v.id);
+  return vlakken.filter((v) => v.zichtbaar !== "nooit" && v.groep !== "vrij" && !(papier[v.id] && soorten.has(papier[v.id]!)) && !kraft.includes(v.id)).map((v) => v.id);
 }
 
 /** K15: benodigde lengte van de rol: de onderkant van het laagste deel, naar boven op 5 cm; de baan wordt zo lang. */

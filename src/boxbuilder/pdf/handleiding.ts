@@ -189,6 +189,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               deelnaam: (label) => namen.get(label) ?? label,
               ...(naamBuiten ? { naamBuiten } : {}),
               ...(ht6 ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(ht6 ? { looprichting: true } : {}),
             },
             r.papier.kleur,
           ),
@@ -245,6 +247,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               kompact: true,
               // HT6 (0.9.0): `stukLetter` staat alleen aan voor de kaarten met `herzien` (grijsbordKeuze)
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { looprichting: true } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
@@ -345,7 +349,8 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
     bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp), vouwkartonLijst) }]);
   // HL3: snijoverzicht grijsbord (pagina 2)
   if (hand && hand.snijoverzicht) {
-    const snij = snijoverzicht(stuklijst);
+    // H27.23, LP2 (V309): de kolom Looprichting noemt de looprichting die de gebruiker voor een kartondeel vastzette
+    const snij = snijoverzicht(stuklijst, instelling.looprichting);
     bij("handleiding", [{ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) }]);
   }
 

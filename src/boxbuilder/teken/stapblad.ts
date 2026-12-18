@@ -162,7 +162,8 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     const maten = n.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]);
     const schaal = nieuw ? nodigSchaal(maten) : 5;
     for (const [i, k] of n.karton.entries()) {
-      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      // H27.23, DI4, V314: een deel met een eigen dikte: "TB1  Tussenbodem  1×  117 × 148  3 mm dik"
+      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}${k.dikte !== undefined ? `  ${tk.t("nodig.dikte", { d: tk.g(k.dikte) })}` : ""}`, 2.9);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = maten[i]!.map((v) => v / schaal) as [number, number];
       if (nieuw) {

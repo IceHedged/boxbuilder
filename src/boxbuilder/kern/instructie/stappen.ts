@@ -7,7 +7,7 @@ import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
-import type { Ontwerp } from "../ontwerp";
+import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
@@ -413,9 +413,10 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const s = c.stap;
   const r0 = c.r;
   const codes = s.soort === "karton" ? s.codes : s.bouw;
+  // H27.23, DI4, V314 (blinde lezer 0.9.2, G-1): een deel met een eigen dikte noemt haar ("3 mm dik")
   const karton = c.r.karton
     .filter((d) => codes.includes(d.code) && d.aantal > 0)
-    .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
+    .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}`, ...(d.dikte !== undefined && d.dikte !== (c.o.instellingen.t ?? standaardInstellingen.t) ? { dikte: d.dikte } : {}) }));
   const uitPapier: Nodig["papier"] = [];
   // H27.23, TG2 (V308): het kraftpapier staat onder Hulpmiddelen (niet in de papierlijst): "Kraftpapier 194 × 124"
   const kraft = s.kraft && s.vlak ? papier.flatMap((x) => x.keuzes).find((k) => k.laag === (c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak))?.optie.delen[0] : undefined;

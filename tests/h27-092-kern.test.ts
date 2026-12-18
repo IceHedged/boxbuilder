@@ -3,9 +3,10 @@
 // en de indeling), met het veld in het ontwerp. MT50: eerst rood (de velden bestonden niet).
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import { berekenPapier, nietBekleed } from "../src/boxbuilder/kern/bekleding/papier";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
-import { materiaalVan } from "../src/boxbuilder/kern/materiaal";
+import { materiaalVan, tegenkasjerenKanten } from "../src/boxbuilder/kern/materiaal";
 import type { Dek, Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, draagvlakVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { kaderFouten, kleinsteNiveauhoogte } from "../src/boxbuilder/kern/modulair/kaders";
@@ -284,6 +285,17 @@ describe("27.23 TG1, TG2: tegenkasjeren", () => {
     expect([kaart(o, "DK1").lengte, kaart(o, "DK1").breedte]).toEqual([76.5, 88]);
     expect(krom(o)).toEqual([]);
   });
+  it("O-092-5 (stap H): een kale kant met kraftpapier telt niet als \"niet bekleed\" (V307)", () => {
+    const o = { ...dicht(), tegenkasjeren: ["dek.bak.1.onder"] };
+    const r = berekenTemplate(o);
+    const kraft = tegenkasjerenKanten(o, r).map((k) => k.vlak);
+    expect(kraft).toEqual(["dek.bak.1.onder"]);
+    expect(nietBekleed(dicht(), alleVlakken(dicht()))).toContain("dek.bak.1.onder");
+    expect(nietBekleed(o, alleVlakken(o, r))).toContain("dek.bak.1.onder");
+    expect(nietBekleed(o, alleVlakken(o, r), kraft)).not.toContain("dek.bak.1.onder");
+    // de andere vlakken blijven zoals ze waren
+    expect(nietBekleed(o, alleVlakken(o, r), kraft)).toEqual(nietBekleed(o, alleVlakken(o, r)).filter((v) => v !== "dek.bak.1.onder"));
+  });
   it("V309: een oude kaart krijgt geen melding en geen kraftpapier", () => {
     const o1 = { ...voorbeeld("leeg"), template: "o1" } as Ontwerp;
     expect(materiaalVan({ ...o1, tegenkasjeren: ["x"] }, berekenTemplate(dicht()))).toEqual({ meldingen: [], hulpmiddelen: [] });
@@ -379,6 +391,24 @@ describe("27.23 TG2: de stap Tegenkasjeren in de handleiding (V308)", () => {
     expect(st.nodig.papier).toEqual([]);
     expect(st.nodig.hulp.map((h) => h.sleutel)).toEqual(["hulp.lijm", "hulp.vouwbeen", "hulp.kraft", "hulp.gewicht"]);
     expect(st.nodig.hulp.find((h) => h.sleutel === "hulp.kraft")!.waarden).toEqual({ maat: "194 × 124" });
+  });
+});
+
+describe("27.23 DI4, V314 (stap G, blinde lezer G-1): NODIG noemt de eigen dikte van een deel", () => {
+  it("Doos met eigen dikten: TB1 3 mm, MA1 1,5 mm; een deel met t (A) zonder dikte", () => {
+    const o = voorbeeld("materiaal");
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    const karton = m.model.stappen.flatMap((s) => s.nodig.karton);
+    const van = (code: string) => [...new Set(karton.filter((k) => k.code === code).map((k) => k.dikte))];
+    expect(van("TB1")).toEqual([3]);
+    expect(van("MA1")).toEqual([1.5]);
+    expect(van("A")).toEqual([undefined]);
+    expect(karton.filter((k) => k.code === "A").every((k) => !("dikte" in k))).toBe(true);
+  });
+  it("zonder eigen dikte: geen dikte in NODIG (DI6)", () => {
+    const o = voorbeeld("leeg");
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
+    expect(m.model.stappen.flatMap((s) => s.nodig.karton).some((k) => "dikte" in k)).toBe(false);
   });
 });
 
