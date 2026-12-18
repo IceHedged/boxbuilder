@@ -168,7 +168,8 @@ export function strookRondom(
     // van het gat komen na het drogen
     const plaat = deel ? { x0: ribben[i]!, y0: rand, x1: ribben[i]! + wanden[i]!, y1: rib } : { x0: -Infinity, y0: rand, x1: Infinity, y1: rib };
     // N54 (stap J): de scharnierzijde van een deurtje zonder flap; in de strook ligt de linkerrand van de wand rechts
-    const zonder = op.zonderFlap ? (op.zonderFlap === "links" ? "rechts" : "links") : undefined;
+    // H27.25, VL1: en de onderrand van de wand boven (y = rib − z)
+    const zonder = op.zonderFlap ? ({ links: "rechts", rechts: "links", onder: "boven", boven: "onder" } as const)[op.zonderFlap] : undefined;
     const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
     const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));

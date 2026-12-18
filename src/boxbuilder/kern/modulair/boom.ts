@@ -16,8 +16,20 @@ export const DRAGERSOORTEN: readonly DragerSoort[] = ["steun", "richel", "vakken
 /** H27, DR7 (MD17): de zijden van een drager; "geen" alleen bij de soort vakken (alleen de schotten dragen). */
 export type DragerZijden = Drager | "geen";
 
-/** H27, DK1 (bouwplan 0.8.6, MD9): de soort van een dek: vast (tussenbodem of dichte bovenkant), los (dekseltje), klep. */
-export type DekSoort = "vast" | "los" | "klep";
+/**
+ * H27, DK1 (bouwplan 0.8.6, MD9): de soort van een dek: vast (tussenbodem of dichte bovenkant), los (dekseltje), klep.
+ * H27.25, VZ1, SF1 (V330): + vals (een losse plaat op niveau 1, met een niveau erboven) en schuif (het bovenste niveau).
+ */
+export type DekSoort = "vast" | "los" | "klep" | "vals" | "schuif";
+
+/**
+ * H27.25, KT1, KT2 (V318, V330): de klepstop van een klep: de openingshoek α (90–120°, standaard 100°; ten hoogste de
+ * vrije hoek, KT4) en het aantal linten (ontbreekt = afgeleid uit de breedte: 2 boven 150, anders 1).
+ */
+export interface KlepStop {
+  hoek?: number;
+  linten?: 1 | 2;
+}
 
 /**
  * H27, DK1, DK2 (MD9): een dek op een cel. Op een niveau dat niet het bovenste is: een tussenbodem; die rust op de
@@ -30,8 +42,10 @@ export interface Dek {
   drager?: DragerZijden;
   /** DK2: de soort van de deksteunen (alleen op het bovenste niveau). */
   dragerSoort?: DragerSoort;
-  /** KP3: de scharnierzijde van een klep. */
+  /** KP3: de scharnierzijde van een klep; SF1 (V330): de schuifkant van een schuifdeksel. */
   kant?: "links" | "rechts" | "achter" | "voor";
+  /** H27.25, KT1 (V330): de klepstop van een klep; ontbreekt = geen. */
+  klepstop?: KlepStop;
   /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). */
   greep?: DekGreep;
   /** GP4, MD12: de maat van de knop (doorsnee × hoogte); ontbreekt = 10 × 10 (voorstel). */
@@ -96,6 +110,8 @@ export interface Niveau {
 export interface Ruimte {
   vakindeling: Vakindeling;
   inhoud: Record<string, Niveau[]>;
+  /** H27.25, LW1 (V330): de nummers van de doorlopende schotten die los zijn (0 = het schot tussen rij 1 en rij 2). */
+  losseWanden?: number[];
 }
 
 /** H27, MR4, MR16 (MD4, daar `Bak`): een losse bak met een eigen ruimte. */
@@ -168,8 +184,11 @@ export type BakGreep = (typeof BAK_GREPEN)[number];
 /** GP1: de greep van een losse bak uit zijn velden (lussen, duim). */
 export const bakGreep = (b: Pick<LosseBak, "lussen" | "duim">): BakGreep => (b.duim ? "duim" : b.lussen ? "lussen" : "geen");
 
-/** H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. */
-export type DeurScharnier = "links" | "rechts";
+/**
+ * H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. H27.25, VL1 (V330):
+ * + onder en boven (de valklep).
+ */
+export type DeurScharnier = "links" | "rechts" | "onder" | "boven";
 
 /**
  * H27, 27.17 (bouwplan 0.8.6, MD10): een deurtje in een buitenwand van een cel: de wand (`kant`), de scharnierzijde
@@ -185,6 +204,10 @@ export interface Deur {
   magneet?: ModuleMagneet;
   /** H27.23, DI1, DT3 (bouwplan 0.9, 0.9.2): de eigen dikte van het deurtje; ontbreekt = t (V299: g = de dikte + 1). */
   dikte?: number;
+  /** H27.25, VL2 (V330): de klepstop van een valklep onder; ontbreekt = 2 linten, α = 90°; "geen" = zonder. */
+  klepstop?: KlepStop | "geen";
+  /** H27.25, DH1 (V330): het deurtje ligt in het schot aan de zijde `kant` (niet in een buitenwand). */
+  schot?: boolean;
 }
 
 /** DT1 (MD10): het deurtje van een cel. */
@@ -222,6 +245,8 @@ export interface Modulair {
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
   ruimte: Ruimte;
+  /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier) of de voorklep (basis magneet); ontbreekt = geen. */
+  klepstop?: KlepStop;
 }
 
 /** H27, MA8 (MD5): de kaders. */

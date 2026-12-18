@@ -58,6 +58,8 @@ const moduleMagneet = z.object({
 });
 // H27.23, DI1, DI5, V301 (bouwplan 0.9, 0.9.2): een eigen dikte van 1 tot en met 4, in stappen van 0,5
 const eigenDikte = z.number().refine((d) => DIKTEN.includes(d), { params: { fout: "onbekende-waarde" } });
+// H27.25, KT1, KT2 (V318, V330): de klepstop: de hoek 90–120 en 1 of 2 linten
+const klepstop = z.object({ hoek: z.number().min(90).max(120).optional(), linten: z.union([z.literal(1), z.literal(2)]).optional() });
 const knopMaat = z.object({ doorsnee: parameter(positief).optional(), hoogte: parameter(positief).optional() });
 const ruimte: RuimteSchema = z.lazy(() =>
   z.object({
@@ -85,7 +87,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
             // bouwplan 0.8.6, MD7, MD9: het dek op de cel
             dek: z
               .object({
-                soort: z.enum(["vast", "los", "klep"]),
+                // H27.25, VZ1, SF1 (V330): + vals en schuif
+                soort: z.enum(["vast", "los", "klep", "vals", "schuif"]),
                 drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
                 dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
                 kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
@@ -100,19 +103,25 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 // H27.23, DI1: de eigen dikte van het dek en van zijn deksteunen (en de scharniersteun, V298)
                 dikte: eigenDikte.optional(),
                 dragerDikte: eigenDikte.optional(),
+                // H27.25, KT1: de klepstop van een klep
+                klepstop: klepstop.optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
             deur: z
               .object({
                 kant: z.enum(["voor", "achter", "links", "rechts"]),
-                scharnier: z.enum(["links", "rechts"]),
+                // H27.25, VL1 (V330): + onder en boven (de valklep)
+                scharnier: z.enum(["links", "rechts", "onder", "boven"]),
                 greep: z.enum(["lipje", "knop"]).optional(),
                 knop: knopMaat.optional(),
                 // bouwplan 0.8.7, MD24, MG24: de magneet in de aanslag
                 magneet: moduleMagneet.optional(),
                 // H27.23, DI1: de eigen dikte van het deurtje
                 dikte: eigenDikte.optional(),
+                // H27.25, VL2, DH1 (V330): de klepstop van een valklep onder; het deurtje in een schot
+                klepstop: z.union([klepstop, z.literal("geen")]).optional(),
+                schot: z.boolean().optional(),
               })
               .optional(),
             // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
@@ -121,9 +130,12 @@ const ruimte: RuimteSchema = z.lazy(() =>
         )
         .min(1),
     ),
+    // H27.25, LW1 (V330): de doorlopende schotten die los zijn
+    losseWanden: z.array(z.number().int().nonnegative()).optional(),
   }),
 ) as RuimteSchema;
-const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte });
+// H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
+const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional() });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({

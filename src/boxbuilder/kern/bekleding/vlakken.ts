@@ -76,8 +76,8 @@ export interface Opening {
    */
   x0?: number;
   x1?: number;
-  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. */
-  zonderFlap?: "links" | "rechts";
+  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. H27.25, VL1: ook onder of boven. */
+  zonderFlap?: "links" | "rechts" | "onder" | "boven";
   /**
    * GP3, BK4 (stap K): een halve maan of duimuitsparing in de bovenrand (z1 = de hoogte van de wand, z0 = z1 − straal):
    * de omvattende rechthoek is x0 … x1 × z0 … z1; de rand is een boog om het midden van de bovenrand.

@@ -60,9 +60,10 @@ export interface Gat {
   b: number;
   /**
    * DT4, N54 (bouwplan 0.8.6, stap J): het gat van een deurtje: aan de scharnierzijde (x klein = links, zoals van
-   * buiten gezien) heeft het papier geen flap; het linnen ligt daar (OP6: "papier insnijden").
+   * buiten gezien) heeft het papier geen flap; het linnen ligt daar (OP6: "papier insnijden"). H27.25, VL1: ook onder of
+   * boven (de valklep; y klein = onder).
    */
-  zonderFlap?: "links" | "rechts";
+  zonderFlap?: "links" | "rechts" | "onder" | "boven";
 }
 
 /**

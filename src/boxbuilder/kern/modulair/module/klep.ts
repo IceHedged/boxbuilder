@@ -14,7 +14,9 @@ import { moduleMagneet } from "./vanger";
 import { knopBlok, lipjeBlokken, voegKnopToe } from "./greep";
 import { steunRechthoek } from "./drager";
 import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, vensterSplits } from "./venster";
-import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
+import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type KlepstopPlan, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
+import { KLEPSTOP, LINT, klepstopMaat, standaardLinten } from "../../bouwstenen/lint";
+import type { KlepStop } from "../boom";
 
 /** KP2–KP7 (bouwplan 0.8.6): een cel met een dekseltje of een klep, met de steunen van haar vak. */
 export interface KlepCel {
@@ -30,6 +32,9 @@ export interface KlepCel {
 
 /** KP7: de draaias van een klep per scharnierzijde: de vrije rand gaat omhoog (rechterhand-regel). */
 const KLEP_AS: Record<Kant, Vec3> = { achter: [-1, 0, 0], voor: [1, 0, 0], links: [0, 0, 1], rechts: [0, 0, -1] };
+
+/** H27.25, KT1, V330: de vrije hoek (graden) van het deksel van de basis scharnier (K3, 105°, O2) en de voorklep van de basis magneet (K4, 90°). */
+export const BASIS_KLEP: Partial<Record<"bak" | "scharnier" | "magneet", { id: string; vrij: number }>> = { scharnier: { id: "K3", vrij: 105 }, magneet: { id: "K4", vrij: 90 } };
 
 /** KP7 (bouwplan 0.8.6): de klep draait van 0 tot ten minste 100°. */
 export const KLEP_HOEK = (100 * Math.PI) / 180;
@@ -78,7 +83,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? ""].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null)].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -132,6 +137,15 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const msCode = mvCode?.replace("MV", "MS");
     // VN1, VN2, VN5 (stap J): het venster, als het past (anders een melding en geen venster)
     let venster = bron.venster;
+    // H27.25, KT1–KT4 (V316–V320): de klepstop, uit het eerste exemplaar (gelijke kleppen zijn één soort)
+    const stop = kant && bron.klepstop && ks0 ? klepstopPlan(bron.klepstop, (vrijeHoek(eerste, kant, td, spleet, p) * 180) / Math.PI, langsX ? B : L, langsX ? L : B, kant, Math.min(...deksteunen(eerste).filter((s) => !s.scharnier).map((s) => s.hoogte), ks0.hoogte)) : undefined;
+    if (stop) {
+      soort.klepstop = stop;
+      // KT4, V318: een hoek boven de vrije hoek weigert het kader (kaders.ts); de app rekent dan met de vrije hoek
+      // KT3, V319: de lus hangt (L + b) ÷ 2 onder de as; ten minste 5 boven de vloer van de cel
+      const asBoven = eerste.cel.dek!.basis + eerste.cel.dek!.top + p - eerste.cel.vloer;
+      if (asBoven - (stop.L + stop.b) / 2 < KLEPSTOP.lus - 1e-9) uit.meldingen.push({ code: "klepstopLus", waarden: { code, lus: r6((stop.L + stop.b) / 2), as: r6(asBoven), min: KLEPSTOP.lus } });
+    }
     g.cellen.forEach((c, e) => {
       const dm = c.cel.dek!;
       const o = c.oorsprong;
@@ -209,7 +223,9 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         // KP7: tot 100°; KP8 (voorstel): een klep die lager ligt voor haar knop, tot zij tegen de bovenrand van de wand
         // rust (de wand: Hr boven de beklede bodem, met het papier over de rand)
         // H27.23, KP7 (V311): een dikke klep draait niet verder dan tot zij de steunen onder haar as raakt
-        const hoek = Math.min(dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK, klepSteunHoek(td, p));
+        // H27.25, KT4: met een klepstop draait de klep tot de hoek waarop het lint spant
+        const hoek = stop ? (stop.stopt * Math.PI) / 180 : vrijeHoek(c, kant, td, spleet, p);
+        if (stop) plaats.linten = stop.zijden.map((z) => lintPunten(kant, z, [X0, y0, Z0], L, B, stop, p));
         uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek, volgorde: 0, module: true });
         // KP4: de strook linnen: 10 onder de klep (onder het papier van de onderzijde, KP6), de spleet, en 10 op de
         // binnenkant van de scharniersteun
@@ -264,6 +280,8 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     }
     // KP4, KP6: de strook linnen van deze klep (× n) op de pagina Linnen; een eigen vlak per soort, zodat de stap
     // "klep en scharniersteun op het linnen" bij de klep hoort
+    // H27.25, LI1, V321: de linten van de klepstop in de stuklijst (band en lint): "lint 8 × (L + 2 × 20)", × het aantal
+    if (stop) voegBandToe(uit, "klepstop", stop.lengte, LINT.breedte, stop.linten * n);
     if (linnen) uit.bekleding.push(vlak(`${id}.linnen`, "kast", "binnenlinnen", { Lo: 0, Wo: 0, Ho: 0 }, [], "plaatBekleden", { zichtbaar: "open", extra: { stroken: [{ code: `${id}.scharnier`, breedte: linnen.breedte, lengte: linnen.lengte, aantal: n }] } }));
     // GP2: het lipje (linnen 15 × 60) in de stuklijst; GP4: de knop bij de hulpmiddelen
     if (greep === "lipje") {
@@ -292,6 +310,51 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
 }
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/** KP7, KP8, V311: de hoek (radialen) tot waar een klep zonder klepstop vrij draait. */
+function vrijeHoek(c: KlepCel, kant: Kant, td: number, spleet: number, p: number): number {
+  const dm = c.cel.dek!;
+  const y0 = c.oorsprong[1] + dm.basis + dm.top + 2 * p;
+  void kant;
+  return Math.min(dm.verlaagd ? klepHoek(c.oorsprong[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK, klepSteunHoek(td, p));
+}
+
+/**
+ * H27.25, KT1, KT2, V316–V320: de klepstop van een klep. `vrij` (graden): de vrije hoek; `diepte`: de klep haaks op de
+ * as; `breedte`: langs het scharnier (KT1: 2 linten boven 150); `vlak`: de hoogte van het vlak onder de as (de
+ * deksteun). Eén lint links bij een scharnier achter of voor, achter bij links of rechts (V320); twee: beide zijden.
+ */
+export function klepstopPlan(keuze: KlepStop, vrij: number, diepte: number, breedte: number, kant: Kant, vlak: number): KlepstopPlan {
+  const m = klepstopMaat(keuze.hoek, vrij, diepte, vlak);
+  const linten = keuze.linten ?? standaardLinten(breedte);
+  const zijden: Kant[] = kant === "achter" || kant === "voor" ? ["links", "rechts"] : ["achter", "voor"];
+  return { hoek: m.hoek, a: m.a, b: m.b, c: m.c, L: m.L, lengte: m.lengte, stopt: m.stopt, linten, zijden: zijden.slice(0, linten) };
+}
+
+/** LI1, V321: een band in de stuklijst; gelijke banden (code en maat) tellen op. */
+export function voegBandToe(uit: Pick<ModuleDelen, "band">, code: string, lengte: number, breedte: number, aantal: number): void {
+  const b = uit.band.find((x) => x.code === code && x.lengte === lengte && x.breedte === breedte);
+  if (b) b.aantal += aantal;
+  else uit.band.push({ code, lengte, breedte, aantal });
+}
+
+/**
+ * KT1, KT3: de punten van een lint in de dichte stand. Op de klep: a van de as, onder de plaat, 4 van de rand aan de
+ * zijde van het lint (het midden van het lint van 8). Op de zijkant: b onder de as en c vóór de as (recht onder het
+ * punt op de klep, V316), tegen de deksteun.
+ */
+function lintPunten(kant: Kant, zijde: Kant, hoek: Vec3, L: number, B: number, s: KlepstopPlan, p: number): { klep: Vec3; zijkant: Vec3 } {
+  const [X0, y0, Z0] = hoek;
+  const asY = y0 - p;
+  const half = LINT.breedte / 2;
+  // langs de as: de plaats van het lint (bij de rand aan zijn zijde); haaks: a van de as de klep in
+  const langs = zijde === "links" ? X0 + half : zijde === "rechts" ? X0 + L - half : zijde === "achter" ? Z0 + half : Z0 + B - half;
+  const zijkant = zijde === "links" ? X0 - 1 - p : zijde === "rechts" ? X0 + L + 1 + p : zijde === "achter" ? Z0 - 1 - p : Z0 + B + 1 + p;
+  const haaks = kant === "achter" ? Z0 - p + s.a : kant === "voor" ? Z0 + B + p - s.a : kant === "links" ? X0 - p + s.a : X0 + L + p - s.a;
+  const langsX = kant === "achter" || kant === "voor";
+  const punt = (y: number, l: number): Vec3 => (langsX ? [r6(l), r6(y), r6(haaks)] : [r6(haaks), r6(y), r6(l)]);
+  return { klep: punt(y0, langs), zijkant: punt(asY - s.b, zijkant) };
+}
 
 /**
  * GP2, KP3, V154: de vrije rand van een klep (tegenover het scharnier) of een dekseltje (de rand met de greep: de eerste

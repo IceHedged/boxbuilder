@@ -174,6 +174,30 @@ export interface KlepPlaats {
   scharniersteun?: string;
   /** MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun (blok-ids), en de vrije zijde. */
   magneet?: { vlak: string; steun: string; vrij: Kant };
+  /**
+   * H27.25, KT1, KT3: de linten van de klepstop in de dichte stand: het punt onder de klep (draait mee) en het punt op de
+   * zijkant (de deksteun of het schot), per lint. 3D tekent het lint ertussen.
+   */
+  linten?: { klep: Vec3; zijkant: Vec3 }[];
+  /** H27.25, LI2, VZ3, LW2: het lusje van lint (blok-id). */
+  lusje?: string;
+}
+
+/**
+ * H27.25, KT1–KT4 (V316–V320): de klepstop van een klep (of het deksel en de voorklep van de basis): de hoek, de punten
+ * a, b, c, de vrije lengte L, de lengte van het lint (L + 40), de hoek waarop het lint spant en de linten.
+ */
+export interface KlepstopPlan {
+  hoek: number;
+  a: number;
+  b: number;
+  c: number;
+  L: number;
+  lengte: number;
+  stopt: number;
+  linten: 1 | 2;
+  /** V320: de zijden van de cel waar de linten zitten. */
+  zijden: Kant[];
 }
 
 /**
@@ -205,6 +229,8 @@ export interface KlepSoort {
   magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
   /** MD25, VN1 (bouwplan 0.8.7): het venster in de klep of het dekseltje (als het past, VN2, VN5). */
   venster?: DekVenster;
+  /** H27.25, KT1–KT4: de klepstop van een klep. */
+  klepstop?: KlepstopPlan;
   exemplaren: KlepPlaats[];
 }
 
@@ -316,6 +342,8 @@ export interface DeurSoort {
 }
 
 export interface ModulairPlan {
+  /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
+  klepstop?: KlepstopPlan & { scharnier: string };
   bakken: BakSoort[];
   steunen: SteunSoort[];
   /** MR27, DR6 (bouwplan 0.8.6): de cellen met een eigen ruimte. */

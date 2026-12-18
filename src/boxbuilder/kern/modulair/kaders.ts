@@ -9,6 +9,7 @@ import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
 import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
 import { vouwkartonVan } from "../vouwkarton";
+import { BASIS_KLEP, klepSteunHoek } from "./module/klep";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -19,7 +20,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
+export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -47,6 +48,10 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
   const p = 0.2;
   const uit: Kaderfout[] = [];
   const eps = 1e-9;
+  // H27.25, KT4, V318: de klepstop van de basis: ten hoogste de vrije hoek (K3 105°, K4 90°)
+  const mb = o.modulair ?? STANDAARD_MODULAIR;
+  const bk = BASIS_KLEP[mb.basis];
+  if (mb.klepstop?.hoek !== undefined && bk && mb.klepstop.hoek > bk.vrij + eps) uit.push({ code: "klepstopHoek", pad: "", waarden: { vak: 0, hoek: mb.klepstop.hoek, max: bk.vrij } });
   for (const r of alleRuimteMaten(doos)) {
     // MA8 (a): ten hoogste 3 bakken in elkaar
     if (r.diepte > KADERS.bakken) uit.push({ code: "bakken", pad: r.pad, waarden: { max: KADERS.bakken } });
@@ -85,6 +90,12 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         }
         // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
         if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // H27.25, KT4, V318: de hoek van de klepstop is ten hoogste de hoek tot waar de klep vrij draait
+        const ks = n.bron.dek?.soort === "klep" ? n.bron.dek.klepstop : undefined;
+        if (ks?.hoek !== undefined) {
+          const vrij = Math.round(((klepSteunHoek(n.bron.dek!.dikte ?? t, p) * 180) / Math.PI) * 10) / 10;
+          if (ks.hoek > vrij + eps) uit.push({ code: "klepstopHoek", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoek: ks.hoek, max: vrij } });
+        }
         // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
         if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
         if (n.deur) {

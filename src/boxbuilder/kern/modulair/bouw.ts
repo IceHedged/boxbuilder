@@ -13,7 +13,7 @@ import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair
 import { doosMaten } from "./cellen";
 import { dikteMeldingen, kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
-import type { Kant } from "./boom";
+import type { DeurScharnier, Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
@@ -22,6 +22,8 @@ import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vang
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
+import { BASIS_KLEP, klepstopPlan, voegBandToe } from "./module/klep";
+import { LINT } from "../bouwstenen/lint";
 
 /** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
 const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : m.basis === "magneet" ? MAGNEETDOOS : O2);
@@ -55,6 +57,30 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 }
 
 function bereken(o: Ontwerp): TemplateResultaat {
+  const r = berekenModules(o);
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  return m.klepstop ? metBasisKlepstop(r, m, m.klepstop) : r;
+}
+
+
+/**
+ * H27.25, KT1–KT4 (V316–V320, V330): de klepstop van het deksel van de basis scharnier of de voorklep van de basis
+ * magneet. Het scharnier draait tot de hoek waarop het lint spant; de linten (2 boven 150) staan in de stuklijst. Het
+ * lint zit aan de zijwand (links, V320); a = b = c = 30 (V317).
+ */
+function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<Modulair["klepstop"]>): TemplateResultaat {
+  const basis = BASIS_KLEP[m.basis];
+  const s = basis && r.scharnieren?.find((x) => x.id === basis.id);
+  const plaat = basis && r.karton.find((k) => k.code === basis.id);
+  if (!basis || !s || !plaat) return r;
+  const stop = klepstopPlan(keuze, basis.vrij, plaat.breedte, plaat.lengte, "achter", Infinity);
+  const hoek = Math.sign(s.hoek) * ((stop.stopt * Math.PI) / 180);
+  const band = (r.band ?? []).map((b) => ({ ...b }));
+  voegBandToe({ band }, "klepstop", stop.lengte, LINT.breedte, stop.linten);
+  return { ...r, scharnieren: r.scharnieren!.map((x) => (x === s ? { ...x, hoek } : x)), band, modulair: { ...(r.modulair ?? { bakken: [], steunen: [], cellen: [] }), klepstop: { ...stop, scharnier: basis.id } } };
+}
+
+function berekenModules(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   // MA2, MA3: de basisdoos is O1, O2 of (MG17) de Magneetdoos, ongewijzigd
   const basis0 = basisTemplate(m).bereken(basisOntwerp(o));
@@ -326,7 +352,7 @@ function opStuk(s: LinnenScharnier, blokken: readonly Blok3D[]): LinnenScharnier
 }
 
 /** BK1, MD15 (stap I): de opening op de buitenmaat van de wand: links en rechts liggen tussen B, dus t verder. */
-function opBuitenmaat(o: WandOpening, t: number): { wand: Kant; z0: number; z1: number; x0: number; x1: number; zonderFlap?: "links" | "rechts" } {
+function opBuitenmaat(o: WandOpening, t: number): { wand: Kant; z0: number; z1: number; x0: number; x1: number; zonderFlap?: DeurScharnier } {
   const d = o.kant === "links" || o.kant === "rechts" ? t : 0;
   return { wand: o.kant, z0: o.gebied!.y0, z1: o.gebied!.y1, x0: r6(o.gebied!.x0 + d), x1: r6(o.gebied!.x1 + d), ...(o.scharnier ? { zonderFlap: o.scharnier } : {}) };
 }
